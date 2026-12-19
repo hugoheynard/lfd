@@ -7,6 +7,9 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { PublishedEvents } from "../../../programme/channels/index.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
+import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
+import { SessionHolderOfAddress } from "../../tickets/domain/ports/address-holders.js";
+import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { RegistrationRepository } from "../domain/ports/registration.repository.js";
 import { Registrant, type RegistrationLanguage } from "../domain/registrant.js";
 import {
@@ -47,6 +50,9 @@ export class RegisterCommand {
  * 2. Le rejeu : le même `requestId` et le même contenu ne font rien ; un autre
  *    contenu est refusé (409).
  * 3. La transaction, dans l'ordre de {@link SeatedRegistration}.
+ * 4. Plafonnée, la transaction est annulée ; une seconde, à part, demande
+ *    l'e-mail « vous avez déjà vos billets » (`fe.registration-capped:<requestId>`),
+ *    avec le lien des billets que l'adresse tient déjà.
  */
 @CommandHandler(RegisterCommand)
 export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
@@ -57,6 +63,9 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
     private readonly published: PublishedEvents,
     private readonly names: EntityNames,
     private readonly seated: SeatedRegistration,
+    private readonly sessionHolders: SessionHolderOfAddress,
+    private readonly holders: HolderTicketsReader,
+    private readonly mails: FolieEventMails,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
   ) {}
@@ -78,9 +87,7 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
       );
     } catch (error) {
       if (error instanceof AddressCapReached) {
-        // E2.3 : l'e-mail « vous avez déjà vos billets » (`folie-event.already-registered`,
-        // clé `fe.registration-capped:<requestId>`) se demandera ici, dans sa
-        // propre transaction : celle de l'inscription vient d'être annulée.
+        await this.tellAlreadyRegistered(event.legalEntityId, request, registrant);
         return;
       }
       if (
@@ -91,6 +98,21 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
       }
       throw error;
     }
+  }
+
+  /** Dans sa propre transaction : celle de l'inscription vient d'être annulée. */
+  private async tellAlreadyRegistered(
+    legalEntityId: string,
+    { requestId, sessionId }: RegistrationRequest,
+    registrant: Registrant,
+  ): Promise<void> {
+    await this.unitOfWork.run(async () => {
+      const holder = await this.sessionHolders.of(legalEntityId, sessionId, registrant.email);
+      const found = holder === null ? null : await this.holders.of(holder);
+      if (found !== null) {
+        await this.mails.alreadyRegistered(found, `fe.registration-capped:${requestId.trim()}`);
+      }
+    });
   }
 
   /**
@@ -118,7 +140,12 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
     if (legalEntityName === undefined) {
       throw new TicketIssuerUnknownError(event.legalEntityId);
     }
-    return { id: event.id, legalEntityName, venueName: event.venue?.name ?? null };
+    return {
+      id: event.id,
+      legalEntityId: event.legalEntityId,
+      legalEntityName,
+      venueName: event.venue?.name ?? null,
+    };
   }
 }
 

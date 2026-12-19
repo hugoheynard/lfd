@@ -291,10 +291,10 @@ const ALLOWED = {
   // Le socle, la plateforme, les lectures de la société, la médiathèque et
   // l'encaissement, par leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles
   // sociétés existent, « qui montre cette image ? », à quoi ses affiches
-  // répondent, et le paiement de ses commandes de billets (`plan-e4.md`, § 7).
-  // Les autres canaux s'ouvriront avec le lot qui s'en sert
-  // (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform", "legal-entities", "media", "payment"]),
+  // répondent, le paiement de ses commandes de billets (`plan-e4.md`, § 7) et
+  // les e-mails de ses billets (`plan-e2.md`, § 6). Les autres canaux
+  // s'ouvriront avec le lot qui s'en sert (`folie-event/concept.md`, § 7).
+  "folie-event": new Set(["staff", "platform", "legal-entities", "media", "payment", "mail"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -321,8 +321,9 @@ const ALLOWED = {
 };
 
 /**
- * Les blocs qui demandent des e-mails : tous les blocs métier (2026-11-06), et
- * `payment` pour l'avis à la comptabilité (décidé par Hugo le 2026-11-22).
+ * Les blocs qui demandent des e-mails : tous les blocs métier (2026-11-06),
+ * `payment` pour l'avis à la comptabilité (décidé par Hugo le 2026-11-22), et
+ * `folie-event` pour les billets de son public (`plan-e2.md`, § 6).
  */
 const MAIL_CLIENTS = [
   "staff",
@@ -335,6 +336,7 @@ const MAIL_CLIENTS = [
   "delivery",
   "packing",
   "recurring",
+  "folie-event",
 ];
 
 /**

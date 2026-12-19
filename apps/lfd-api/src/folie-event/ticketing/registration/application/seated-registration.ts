@@ -2,8 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { OpenSessions, type OpenSession } from "../../../programme/channels/index.js";
+import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SeatClaim } from "../../seats/domain/seat-claim.js";
+import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketCodes } from "../../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { Ticket } from "../../tickets/domain/ticket.js";
@@ -19,6 +21,7 @@ import { AddressCapReached, RequestAlreadyRecorded } from "./registration-rollba
 /** L'événement tel que la page publique l'a résolu, et ce que ses billets en copient. */
 export interface RegisteredEvent {
   readonly id: string;
+  readonly legalEntityId: string;
   readonly legalEntityName: string;
   readonly venueName: string | null;
 }
@@ -45,7 +48,9 @@ export interface SeatedRegistrationInput {
  *    pareil, adresse plafonnée comprise ;
  * 5. le plafond de l'adresse, EN DERNIER : dépassé, {@link AddressCapReached}
  *    annule la transaction, donc les places de l'étape 4 ;
- * 6. l'inscription et ses billets.
+ * 6. l'inscription et ses billets ;
+ * 7. l'e-mail `folie-event.tickets` (`fe.registration:<id>`), demandé dans la
+ *    même transaction : une inscription annulée n'envoie rien.
  *
  * Prendre les places AVANT de juger le plafond, puis les rendre par
  * l'annulation, est ce qui fait dire « complet » à une adresse plafonnée
@@ -63,6 +68,8 @@ export class SeatedRegistration {
     private readonly tickets: TicketRepository,
     private readonly codes: TicketCodes,
     private readonly ids: IdGenerator,
+    private readonly holders: HolderTicketsReader,
+    private readonly mails: FolieEventMails,
   ) {}
 
   /**
@@ -103,10 +110,14 @@ export class SeatedRegistration {
       throw new RequestAlreadyRecorded();
     }
     await this.tickets.issue(this.ticketsOf(registration.id, open, lines, input));
-    // E2.3 : c'est ici, dans cette transaction, que l'inscription demandera
-    // l'e-mail `folie-event.tickets` (clé `fe.registration:<id>`), avec le lien
-    // `AccessTokens.issue(registration.id)` et un QR par billet. Rien ne part
-    // avant que l'espace d'e-mails de Folie Event existe.
+    await this.sendTickets(registration.id);
+  }
+
+  private async sendTickets(registrationId: string): Promise<void> {
+    const found = await this.holders.of({ kind: "registration", id: registrationId });
+    if (found !== null) {
+      await this.mails.tickets(found, `fe.registration:${registrationId}`);
+    }
   }
 
   private ticketsOf(

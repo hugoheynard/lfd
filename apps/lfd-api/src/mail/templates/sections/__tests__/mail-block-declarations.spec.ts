@@ -16,8 +16,13 @@ function renderedHtml<K extends keyof B2bMails>(mail: K): string {
   return render(specimenDataOf(mail, "fr")).html;
 }
 
-const BRAND_OF_CHARTER = { lfc: "La Folie Coffee", lfd: "La Folie Douce", internal: null };
-const BRANDS = ["La Folie Coffee", "La Folie Douce"];
+const BRAND_OF_CHARTER = {
+  lfc: "La Folie Coffee",
+  lfd: "La Folie Douce",
+  internal: null,
+  folie_event: "Folie Event",
+};
+const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Event"];
 
 /**
  * L'enseigne du bandeau d'en-tête (`layout-header.ts`), ou `null` sans marque.
@@ -31,8 +36,8 @@ function brandOf(html: string): string | null {
 const MAILS = mailKeys();
 
 describe("les déclarations de l'éditeur par blocs (S4a)", () => {
-  it("couvrent les 46 e-mails du registre", () => {
-    expect(MAILS).toHaveLength(46);
+  it("couvrent les 53 e-mails du registre", () => {
+    expect(MAILS).toHaveLength(53);
     expect(new Set(MAILS)).toEqual(new Set(Object.keys(MAIL_LAYOUTS)));
   });
 
@@ -111,11 +116,11 @@ describe("les déclarations de l'éditeur par blocs (S4a)", () => {
   // Seize depuis `customer.marketing-confirm` (C1 du plan de désinscription, 2026-11-08),
   // dix-sept depuis `customer.order-revised` (2026-11-10), dix-huit depuis
   // `staff.link-payment-received` (2026-11-22).
-  it("vingt et un e-mails ont un bouton du modèle", () => {
+  it("vingt-cinq e-mails ont un bouton du modèle", () => {
     const withButton = MAILS.filter(
       (mail) => mailBlockDeclarationOf(mail).ctaDestination !== undefined,
     );
 
-    expect(withButton).toHaveLength(21);
+    expect(withButton).toHaveLength(25);
   });
 });

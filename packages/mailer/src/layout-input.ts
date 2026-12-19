@@ -112,6 +112,12 @@ export interface LayoutInput {
   /** L'image en ligne, sous le récapitulatif. */
   readonly image?: LayoutImage;
   /**
+   * D'autres images en ligne, à la suite de `image` et dans la même section :
+   * un QR par billet d'un e-mail de billetterie, quand une seule image ne
+   * suffit pas. Vide ou absent ⇒ rien de plus.
+   */
+  readonly images?: readonly LayoutImage[];
+  /**
    * L'itinéraire vers le point de retrait (plan `plan-textes-des-e-mails.md`,
    * S7) : un bouton secondaire, encadré plutôt que plein, pour ne pas
    * disputer sa place à l'action principale.

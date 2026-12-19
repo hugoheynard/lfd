@@ -42,6 +42,37 @@ describe("FolieEventOrderSettlement.onPaid (plan-e4 § 5.3)", () => {
     expect(scene.tickets.rows).toHaveLength(2);
   });
 
+  it("payée, la commande demande « vos billets » à l'acheteur : un QR par billet, son lien, sans IBAN, une seule fois", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+    const purchaseId = scene.purchaseOf(opened.id).id;
+
+    expect(scene.mail.queued).toMatchObject([
+      {
+        template: "folie-event.tickets",
+        idempotencyKey: `fe.purchase:${purchaseId}`,
+        subjects: [{ type: "folie_event_order", id: purchaseId }],
+        data: {
+          paid: true,
+          ticketsUrl: `https://fe.test/billets#purchase:${purchaseId}.ok`,
+        },
+      },
+    ]);
+    const data = JSON.stringify(scene.mail.queued[0]?.data);
+    expect(data).not.toMatch(/iban|bic/iu);
+    expect(scene.mail.queued[0]?.data).toMatchObject({ tickets: [{}, {}] });
+  });
+
+  it("refusée, la commande n'envoie pas de billets", async () => {
+    const scene = purchaseScene();
+    const { subject } = await paying(scene);
+    scene.locks.event = { ...LOCKED_EVENT, cancelled: true };
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+    expect(scene.mail.queued).toEqual([]);
+  });
+
   it("refuse un complément : une commande n'a qu'un paiement", async () => {
     const scene = purchaseScene();
     const { subject } = await paying(scene);

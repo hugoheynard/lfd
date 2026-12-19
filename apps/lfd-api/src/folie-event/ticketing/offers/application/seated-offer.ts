@@ -7,6 +7,7 @@ import {
   type CompanyWall,
   type OpenSession,
 } from "../../../programme/channels/index.js";
+import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { TicketIssuerUnknownError } from "../../registration/domain/registration-errors.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SeatClaim } from "../../seats/domain/seat-claim.js";
@@ -68,6 +69,7 @@ export class SeatedOffer {
     private readonly tickets: TicketRepository,
     private readonly codes: TicketCodes,
     private readonly ids: IdGenerator,
+    private readonly mails: FolieEventMails,
   ) {}
 
   /**
@@ -99,6 +101,7 @@ export class SeatedOffer {
     );
     await this.offers.add(issued.map(({ offer }) => offer));
     await this.tickets.issue(issued.map(({ ticket }) => ticket));
+    await this.tellRecipients(issued);
     return {
       legalEntityId: open.legalEntityId,
       eventTitle: open.title.fr,
@@ -140,6 +143,31 @@ export class SeatedOffer {
       priceCents: type.priceCents,
       mention: "invitation",
     };
+  }
+
+  /**
+   * Un e-mail `folie-event.offered` par billet (`fe.offered:<billet>`), dans la
+   * transaction de l'offre : une offre refusée n'envoie rien.
+   */
+  private async tellRecipients(
+    issued: readonly { readonly offer: TicketOffer; readonly ticket: Ticket }[],
+  ): Promise<void> {
+    for (const { offer, ticket } of issued) {
+      const offered = offer.snapshot();
+      const snapshot = ticket.snapshot();
+      await this.mails.offered(
+        {
+          holder: { kind: "offer", id: offered.id },
+          legalEntityId: offered.legalEntityId,
+          eventId: offered.eventId,
+          holderName: snapshot.holderName,
+          email: snapshot.holderEmail,
+          language: offered.language,
+          tickets: [snapshot],
+        },
+        `fe.offered:${snapshot.id}`,
+      );
+    }
   }
 
   private issued(

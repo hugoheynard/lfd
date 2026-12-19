@@ -1,0 +1,89 @@
+import type { FolieEventMailsCopy } from "../model/folie-event-mails.model.js";
+
+/** La famille « Folie Event », en anglais. */
+export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
+  "folie-event.tickets": {
+    kicker: "Your tickets",
+    subject: "{event}: your tickets",
+    title: "Your tickets are ready.",
+    intro:
+      "Hello,\n\nHere are your tickets: one QR code per seat, to show at the door on your phone or printed.",
+    introPaid:
+      "Hello,\n\nThank you for your purchase. Here are your tickets: one QR code per seat, to show at the door on your phone or printed.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    organizerLabel: "Organiser",
+    qrAlt: "Ticket {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "See my tickets",
+    footer: "This link opens your tickets: only share it with the people coming with you.",
+  },
+  "folie-event.already-registered": {
+    kicker: "Your tickets",
+    subject: "{event}: you already have your tickets",
+    title: "You already have your tickets.",
+    intro:
+      "Hello,\n\nThis address already holds the number of tickets allowed for this evening. Your tickets are still valid: find them through the link below.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    cta: "See my tickets",
+    footer: "You did not ask for anything? You can ignore this e-mail.",
+  },
+  "folie-event.ticket-links": {
+    kicker: "Your tickets",
+    subject: "The links to your tickets",
+    title: "Find your tickets.",
+    intro: "Hello,\n\nHere are the links to your tickets for the upcoming evenings:",
+    line: "{event} — {starts}\n{link}",
+    footer: "You did not ask for anything? You can ignore this e-mail.",
+  },
+  "folie-event.reminder": {
+    kicker: "It's tomorrow",
+    subject: "{event}: it's tomorrow",
+    title: "See you tomorrow.",
+    intro: "Hello,\n\nA quick reminder: your evening is coming up. Keep your tickets at hand.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    cta: "See my tickets",
+    footer:
+      "Not coming any more? Return your ticket from the link: the seat will go to someone else.",
+  },
+  "folie-event.ticket-cancelled": {
+    kicker: "Ticket cancelled",
+    subject: "{event}: a ticket cancelled",
+    title: "A ticket is cancelled.",
+    introByHolder: "Hello,\n\nYou returned this ticket: its seat is back on sale.",
+    introByTeam: "Hello,\n\nThe evening's team cancelled this ticket: it no longer lets anyone in.",
+    refund:
+      "This ticket was paid for: we will get back to you about its refund. There is nothing for you to do.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    codeLabel: "Ticket",
+    footer: "A question? Simply reply to this e-mail.",
+  },
+  "folie-event.event-cancelled": {
+    kicker: "Evening cancelled",
+    subject: "{event}: the evening is cancelled",
+    title: "The evening is cancelled.",
+    intro: "Hello,\n\nWe are sorry: this evening will not take place. Your tickets are cancelled.",
+    refund:
+      "Your tickets were paid for: we will get back to you about their refund. There is nothing for you to do.",
+    whenLabel: "Planned for",
+    whereLabel: "Where",
+    footer: "A question? Simply reply to this e-mail.",
+  },
+  "folie-event.offered": {
+    kicker: "Invitation",
+    subject: "{event}: your invitation",
+    title: "You are invited.",
+    intro:
+      "Hello,\n\nThe evening's team offers you this ticket. Show its QR code at the door, on your phone or printed.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    organizerLabel: "Organiser",
+    qrAlt: "Ticket {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "See my ticket",
+    footer: "This link opens your ticket: do not share it.",
+  },
+};

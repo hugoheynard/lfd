@@ -1,9 +1,10 @@
 # Folie Event — plan du lot E2 : ouvrir les inscriptions d'un événement gratuit
 
-> 🟨 **Plan, 2026-12-18. Bâti en partie sur la branche `feat/folie-event`, rien n'est
-> déployé** (2026-12-18) : E2.0 `f40e45f3b2`, E2.1 `ad19f7d17f`, E2.2 `cbeae17872`, E2.4
-> `b9d4bf9220`, E2.5 `32be29ef3b` et `11020f501f`. **Reste E2.3**, les e-mails, qui attend le
-> domaine d'envoi (§ 3, question 1), et le renvoi des billets d'E2.5. Contredit par `vitruve` le 2026-12-18 ; ses
+> 🟨 **Plan, 2026-12-18. Bâti sur la branche `feat/folie-event`, rien n'est déployé**
+> (2026-12-19) : E2.0 `f40e45f3b2`, E2.1 `ad19f7d17f`, E2.2 `cbeae17872`, E2.4
+> `b9d4bf9220`, E2.5 `32be29ef3b` et `11020f501f`, **E2.3 bâti le 2026-12-19, pas encore
+> commité** (les e-mails, le rappel, le renvoi des billets ; ce qui a été tranché est au
+> § 13). Contredit par `vitruve` le 2026-12-18 ; ses
 > objections sont traitées dans le texte. Il met en œuvre le lot E2 du
 > [`concept.md`](concept.md) (§ 13) pour le **serveur** et le back-office. La page
 > publique elle-même est le lot FE3 du plan des écrans, pas encore versé au dépôt : ce plan lui
@@ -434,3 +435,51 @@ E2.3 se fait après avoir vidé les demandes Folie Event en attente**, ou en les
 attend la maquette (FE0) et les portes des nouveaux fronts (FE1). E2 se prouve par ses
 e2e, et l'équipe peut déjà offrir des billets. Un événement gratuit se tient de bout en
 bout avec FE3 **et** la porte (E3).
+
+## 13. Bâti en E2.3 (2026-12-19) — ce que le texte ne tranchait pas
+
+- **L'espace** s'appelle `folie_event` (la valeur écrite en base), sa charte aussi ;
+  libellé « Folie Event — billetterie », enseigne « Folie Event » dans le bandeau.
+  Transactionnel seulement (`MAIL_SENDER_NATURES`), sans origine de désinscription. La
+  migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit les quatre
+  contraintes (`NOT VALID` puis `VALIDATE`) ; la précaution du retour arrière est au
+  runbook (« Revenir avant l'espace d'e-mails de Folie Event »). Les e-mails sont rangés
+  sous l'audience « client » de l'éditeur, famille « commande ».
+- **Un QR par billet** : la coquille `@lfd/mailer` gagne `images` (à la suite de
+  `image`, même section), sans changer d'un octet le rendu des autres e-mails.
+- **Le lien d'accès s'étend à la commande et au billet offert** : le jeton signe le
+  genre avec l'identifiant (`p-<commande>`, `o-<offre>` ; une inscription garde
+  `<id>.<mac>`). « Mes billets » ouvre ainsi les billets d'un achat ; « rendre » un
+  billet payé par ce lien répond le refus du plan-e4, § 13, point 3 (409).
+  ⚠️ **Doute écrit** : un **invité** peut rendre son billet offert par le lien de son
+  e-mail (sa place revient à la vente). Rien ne l'interdisait ; à confirmer.
+- **L'adresse du site** : une variable neuve, `FOLIE_EVENT_SITE_URL` (configuration,
+  Worker, déploiement, audit de démarrage). Absente, les e-mails partent avec le QR,
+  sans le bouton « mes billets », et « retrouver mes billets » n'envoie rien. ⚠️ La
+  variable GitHub `FOLIE_EVENT_SITE_URL` reste à poser avant le premier billet.
+- **L'achat payé** demande `folie-event.tickets` (`fe.purchase:<commande>`, « Merci pour
+  votre achat ») dans la transaction qui émet ses billets, paiement tardif compris.
+  Aucune coordonnée bancaire n'y figure.
+- **Les clés** : `fe.registration:<id>`, `fe.registration-capped:<requestId>`,
+  `fe.purchase:<commande>`, `fe.offered:<billet>`, `fe.cancelled:<billet>`,
+  `fe.event-cancelled:<détenteur>` (inscription, commande ou offre),
+  `fe.reminder:<inscription>`, `fe.links:<empreinte SHA-256 de l'adresse>:<heure>`,
+  `fe.resend:<clé d'intention>`. Sujets du suivi : `folie_event_registration`,
+  `folie_event_order`, `folie_event_ticket`.
+- **« Vous avez déjà vos billets »** donne le lien du détenteur le plus récent d'un
+  billet valide de l'adresse pour la séance (inscription ou commande) ; si le plafond ne
+  tient que par des places gardées, rien ne part.
+- **« Retrouver mes billets »** : `POST /folie-event/public/ticket-links { email,
+language }`, 202 toujours, 5 par minute et par IP ; « un par heure et par adresse »
+  est tenu par la clé de l'e-mail, sans second garde par adresse. La langue est celle
+  de la page.
+- **Le rappel** : `POST /folie-event/admin/reminders/sweep` (cron horaire), pour les
+  **inscriptions** seulement, comme le texte le dit. ⚠️ **Doute écrit** : un acheteur
+  n'a pas de rappel — `purchase` n'a pas de `reminded_at`, et l'ajouter serait une
+  migration que le plan ne prévoit pas.
+- **Renvoyer les billets** : `POST /folie-event/admin/registrations/:id/resend` et
+  `POST /folie-event/admin/purchases/:id/resend` (droit des inscrits, clé d'intention),
+  fait `folie_event_ticket.resent` sur l'événement, sans adresse. Plus aucun billet
+  valide : 409 nommé. Pas d'écran : le back-office n'a pas encore le bouton.
+- **Soirée annulée** : un e-mail par détenteur dont un billet vient d'être annulé —
+  inscription, commande (la phrase du remboursement) ou invité.

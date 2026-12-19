@@ -34,6 +34,8 @@ const NOT_SHOWN_AS_TEXT = new Set([
   // Texte de repli de l'image : un attribut `alt`, où un repère n'a pas sa place.
   "customer.order-placed|qrAlt",
   "customer.order-ready|qrAlt",
+  "folie-event.tickets|qrAlt",
+  "folie-event.offered|qrAlt",
   // Le ticket dure une heure : la forme « plusieurs heures » attend qu'il dure plus.
   "customer.password-reset|validityHours",
   // Branches qu'aucun cas de l'empreinte ne parcourt.

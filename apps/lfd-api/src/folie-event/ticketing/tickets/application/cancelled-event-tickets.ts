@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { TicketsOfCancelledEvent, type CancelledEvent } from "../../../programme/channels/index.js";
+import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
+import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
+import { holderOfTicket } from "../domain/ticket-holder.js";
+import type { TicketSnapshot } from "../domain/ticket.js";
 import { seatReturnsOf } from "../domain/returned-seats.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
 
@@ -11,13 +15,17 @@ import { TicketRepository } from "../domain/ports/ticket.repository.js";
  * l'annulation, l'événement déjà verrouillé en exclusif : chaque billet
  * valide passe annulé par l'écriture conditionnelle, et seuls ceux que cet
  * appel a réellement annulés rendent leur place — un porteur ou l'équipe qui
- * l'aurait annulé juste avant l'a déjà rendue.
+ * l'aurait annulé juste avant l'a déjà rendue. Chaque détenteur dont un
+ * billet vient d'être annulé reçoit `folie-event.event-cancelled`
+ * (`fe.event-cancelled:<détenteur>`), demandé dans la même transaction.
  */
 @Injectable()
 export class CancelledEventTickets extends TicketsOfCancelledEvent {
   constructor(
     private readonly tickets: TicketRepository,
     private readonly stock: SeatStock,
+    private readonly holders: HolderTicketsReader,
+    private readonly mails: FolieEventMails,
   ) {
     super();
   }
@@ -34,9 +42,23 @@ export class CancelledEventTickets extends TicketsOfCancelledEvent {
     for (const seats of seatReturnsOf(returned)) {
       await this.stock.giveBack(seats);
     }
-    // E2.3 : c'est ici, dans cette transaction, que chaque inscription de la
-    // soirée demandera l'e-mail `folie-event.event-cancelled` (clé
-    // `fe.event-cancelled:<inscription>`). Rien ne part avant que l'espace
-    // d'e-mails de Folie Event existe.
+    await this.tellHolders(returned);
+  }
+
+  /** Un e-mail par détenteur, dans l'ordre de ses billets. */
+  private async tellHolders(cancelled: readonly TicketSnapshot[]): Promise<void> {
+    const byHolder = new Map<string, TicketSnapshot[]>();
+    for (const ticket of cancelled) {
+      const { kind, id } = holderOfTicket(ticket);
+      const key = `${kind}:${id}`;
+      byHolder.set(key, [...(byHolder.get(key) ?? []), ticket]);
+    }
+    for (const tickets of byHolder.values()) {
+      const [first] = tickets;
+      const found = first === undefined ? null : await this.holders.of(holderOfTicket(first));
+      if (found !== null) {
+        await this.mails.eventCancelled(found, tickets);
+      }
+    }
   }
 }

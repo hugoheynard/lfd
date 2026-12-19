@@ -69,6 +69,7 @@ export interface CapabilitySnapshot {
   readonly hasStampListener: boolean;
   /** Les deux clés de la billetterie de Folie Event : le lien d'accès ET la signature du QR. */
   readonly hasFolieEventKeys: boolean;
+  readonly hasFolieEventSiteUrl: boolean;
 }
 
 /**
@@ -319,6 +320,14 @@ const CHECKS: readonly Check[] = [
       "s'inscrire à une soirée, voir ses billets et en rendre un répondent 503 : aucun billet n'est émis ; le programme et le back-office fonctionnent",
     severity: "degraded",
     present: (s) => s.hasFolieEventKeys,
+  },
+  {
+    capability: "Lien « mes billets » des e-mails de Folie Event",
+    setting: "FOLIE_EVENT_SITE_URL",
+    consequence:
+      "les e-mails des billets partent sans le lien « mes billets » : le QR de chaque billet y est, mais rendre un billet ou retrouver ses liens ne se fait pas depuis l'e-mail",
+    severity: "degraded",
+    present: (s) => s.hasFolieEventSiteUrl,
   },
   {
     capability: "Cache des numéros de journée",

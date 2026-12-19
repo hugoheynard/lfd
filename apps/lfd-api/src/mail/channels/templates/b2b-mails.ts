@@ -5,6 +5,15 @@ import type { CustomerAccessOpenedMailData } from "../../templates/customer-acce
 import type { HolderTransferredMailData } from "../../templates/holder-transferred-mail.js";
 import type { CustomerRequestMailData } from "../../templates/customer-request-mail.js";
 import type { DeliveryEnRouteMailData } from "../../templates/delivery-en-route-mail.js";
+import type {
+  FolieEventAlreadyRegisteredMailData,
+  FolieEventEventCancelledMailData,
+  FolieEventOfferedMailData,
+  FolieEventReminderMailData,
+  FolieEventTicketCancelledMailData,
+  FolieEventTicketLinksMailData,
+  FolieEventTicketsMailData,
+} from "../../templates/folie-event-mail-data.js";
 import type { InvoiceIssuedMailData } from "../../templates/invoice-issued-mail.js";
 import type { CreditNoteIssuedMailData } from "../../templates/credit-note-issued-mail.js";
 import type { QuoteSentMailData } from "../../templates/quote-sent-mail.js";
@@ -554,4 +563,22 @@ export interface B2bMails {
   "staff.pay-link-test": PayLinkTestMailData;
   /** **Une annonce aux abonnés de la vitrine.** Destinataire : le contact de l'agence. */
   "agency.vitrine-notice": VitrineNoticeMailData;
+  /**
+   * **Vos billets de Folie Event** : une inscription émise, un achat payé, ou
+   * le renvoi par l'équipe. Destinataire : la personne inscrite ou l'acheteur.
+   * Un QR par billet ; jamais de coordonnées bancaires. Cf. `folie-event-mails.ts`.
+   */
+  "folie-event.tickets": FolieEventTicketsMailData;
+  /** **Vous avez déjà vos billets** : une adresse au maximum redemande. */
+  "folie-event.already-registered": FolieEventAlreadyRegisteredMailData;
+  /** **Retrouver mes billets** : les liens des soirées à venir d'une adresse. */
+  "folie-event.ticket-links": FolieEventTicketLinksMailData;
+  /** **C'est demain** : le rappel de la veille, un par inscription ou achat. */
+  "folie-event.reminder": FolieEventReminderMailData;
+  /** **Un billet annulé** : rendu par son porteur, ou annulé par l'équipe. */
+  "folie-event.ticket-cancelled": FolieEventTicketCancelledMailData;
+  /** **La soirée est annulée** : un e-mail par inscription, achat ou offert. */
+  "folie-event.event-cancelled": FolieEventEventCancelledMailData;
+  /** **Un billet offert** : un e-mail par billet, à la personne invitée. */
+  "folie-event.offered": FolieEventOfferedMailData;
 }

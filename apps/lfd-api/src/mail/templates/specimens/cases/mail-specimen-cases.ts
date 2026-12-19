@@ -2,6 +2,7 @@ import type { ContentLocale } from "@lfd/contracts";
 
 import type { B2bMails } from "../../mail-templates.js";
 import { CUSTOMER_CASE_TABLES } from "./customer-specimen-cases.js";
+import { FOLIE_EVENT_CASE_TABLES } from "./folie-event-specimen-cases.js";
 import type {
   MailCaseTable,
   MailCaseTables,
@@ -26,6 +27,7 @@ export const MAIL_CASE_TABLES: MailCaseTables = {
   ...ORDER_ANSWER_CASE_TABLES,
   ...CUSTOMER_CASE_TABLES,
   ...TEAM_CASE_TABLES,
+  ...FOLIE_EVENT_CASE_TABLES,
 };
 
 /** La table des cas d'un e-mail. */

@@ -392,6 +392,31 @@ La migration `20261230090000_le_droit_des_comptes_d_encaissement` ajoute de mêm
 l'accorder**. Ne l'accorder qu'aux personnes qui décident qui encaisse
 ([`plan-e4.md`](../folie-event/plan-e4.md), § 6).
 
+## Revenir avant l'espace d'e-mails de Folie Event
+
+La migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit quatre
+contraintes du schéma `mail` à l'espace `folie_event` (billets, rappels, annulations ;
+[`plan-e2.md`](../folie-event/plan-e2.md), § 6 et § 10). Elle est additive, et elle ne se
+défait pas pour revenir en arrière.
+
+⚠️ **Le retour vers une version antérieure à E2.3 se fait après avoir vidé les demandes
+Folie Event en attente** : une demande `folie_event` encore à envoyer tomberait sur un code
+qui ne connaît pas cet espace, et la boîte d'envoi la relancerait sans fin. Avant le retour,
+couper l'envoi côté Folie Event (aucune inscription ni vente ouverte), attendre que ce
+compte soit nul, puis seulement revenir :
+
+```sql
+SELECT count(*) FROM "mail"."mail_request"
+ WHERE "brand" = 'folie_event' AND "status" IN ('requested', 'sending');
+```
+
+S'il ne tombe pas à zéro (Resend refuse, domaine en panne), ne pas écrire à la main dans
+`mail_request` : décider avec Hugo de les laisser échouer par le bloc avant le retour.
+
+L'expéditeur `tickets@folie-events.com` se règle **à l'écran** (E-mails › Folie Event ›
+Identité d'envoi), jamais par une migration ; le domaine `folie-events.com` est vérifié chez
+Resend (suivi des clics coupé, `plan-e2.md`, § 3).
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`

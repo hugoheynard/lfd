@@ -1,0 +1,232 @@
+import { Injectable } from "@nestjs/common";
+
+import { Mail, type MailSubject } from "../../../../mail/channels/requests/mail.js";
+import type { B2bMails } from "../../../../mail/channels/templates/b2b-mails.js";
+import type { TicketHolder } from "../../keys/domain/access-tokens.js";
+import { TicketSigner } from "../../keys/domain/ticket-signer.js";
+import type { HolderTickets } from "../../tickets/domain/ports/holder-tickets.reader.js";
+import { holderOfTicket, ticketTextIn } from "../../tickets/domain/ticket-holder.js";
+import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
+import { TicketLinks } from "./ticket-links.js";
+
+type Occasion = Pick<B2bMails["folie-event.tickets"], "eventTitle" | "startsAt" | "venueName">;
+
+/** Le sujet d'un e-mail, du point de vue du suivi : ce pour quoi il part. */
+function subjectOf(holder: TicketHolder, ticketId: string | null): MailSubject {
+  if (holder.kind === "registration") {
+    return { type: "folie_event_registration", id: holder.id };
+  }
+  if (holder.kind === "purchase") {
+    return { type: "folie_event_order", id: holder.id };
+  }
+  return { type: "folie_event_ticket", id: ticketId ?? holder.id };
+}
+
+/** La soirée, telle que le billet l'a copiée, dans la langue de son détenteur. */
+function occasionOf(ticket: TicketSnapshot, language: "fr" | "en"): Occasion {
+  const { print } = ticket;
+  return {
+    eventTitle: ticketTextIn(print.eventTitle, language),
+    startsAt: print.startsAt.toISOString(),
+    venueName: print.venueName,
+  };
+}
+
+/**
+ * **Les e-mails des billets de Folie Event** (`documentation/folie-event/plan-e2.md`,
+ * § 6), demandés par la porte `Mail` du bloc `mail` — TOUJOURS dans la
+ * transaction du geste qu'ils accompagnent : ils partent après
+ * l'enregistrement, par la boîte d'envoi, et une écriture annulée n'envoie
+ * rien. Aucun appel réseau ici.
+ *
+ * La clé d'idempotence vient de l'appelant, déterministe (`fe.registration:<id>`,
+ * `fe.cancelled:<billet>`…) : un geste rejoué ne double pas l'e-mail. Aucune
+ * adresse n'entre dans une clé ; aucun e-mail d'achat ne porte de coordonnées
+ * bancaires — le paiement est fait.
+ */
+@Injectable()
+export class FolieEventMails {
+  constructor(
+    private readonly mail: Mail,
+    private readonly signer: TicketSigner,
+    private readonly links: TicketLinks,
+  ) {}
+
+  /**
+   * **Vos billets** : un QR par billet encore valide. Rien ne part si aucun
+   * billet n'est valide — il n'y aurait rien à montrer à l'entrée.
+   *
+   * @returns `false` : aucun billet valide, rien n'est demandé.
+   */
+  async tickets(found: HolderTickets, idempotencyKey: string): Promise<boolean> {
+    const valid = found.tickets.filter((ticket) => ticket.state === "valid");
+    const [first] = valid;
+    if (first === undefined) {
+      return false;
+    }
+    await this.mail.send({
+      template: "folie-event.tickets",
+      to: found.email,
+      idempotencyKey,
+      subjects: [subjectOf(found.holder, first.id)],
+      data: {
+        ...occasionOf(first, found.language),
+        organizer: first.print.legalEntityName,
+        tickets: valid.map((ticket) => ({
+          code: ticket.code,
+          ticketTypeName: ticketTextIn(ticket.print.ticketTypeName, found.language),
+          qr: this.signer.sign(ticket.id),
+        })),
+        ticketsUrl: this.links.urlOf(found.holder),
+        paid: found.holder.kind === "purchase",
+        locale: found.language,
+      },
+    });
+    return true;
+  }
+
+  /** **Un billet offert** : un e-mail par billet, à la personne invitée. */
+  async offered(found: HolderTickets, idempotencyKey: string): Promise<void> {
+    const [ticket] = found.tickets;
+    if (ticket === undefined) {
+      return;
+    }
+    await this.mail.send({
+      template: "folie-event.offered",
+      to: found.email,
+      idempotencyKey,
+      subjects: [subjectOf(found.holder, ticket.id)],
+      data: {
+        ...occasionOf(ticket, found.language),
+        organizer: ticket.print.legalEntityName,
+        ticket: {
+          code: ticket.code,
+          ticketTypeName: ticketTextIn(ticket.print.ticketTypeName, found.language),
+          qr: this.signer.sign(ticket.id),
+        },
+        ticketsUrl: this.links.urlOf(found.holder),
+        locale: found.language,
+      },
+    });
+  }
+
+  /** **Vous avez déjà vos billets** : le lien de l'inscription qui les tient. */
+  async alreadyRegistered(found: HolderTickets, idempotencyKey: string): Promise<void> {
+    const [ticket] = found.tickets;
+    if (ticket === undefined) {
+      return;
+    }
+    await this.mail.send({
+      template: "folie-event.already-registered",
+      to: found.email,
+      idempotencyKey,
+      subjects: [subjectOf(found.holder, ticket.id)],
+      data: {
+        ...occasionOf(ticket, found.language),
+        ticketsUrl: this.links.urlOf(found.holder),
+        locale: found.language,
+      },
+    });
+  }
+
+  /** **C'est demain** : la soirée et le lien des billets. */
+  async reminder(found: HolderTickets, idempotencyKey: string): Promise<void> {
+    const ticket = found.tickets.find((candidate) => candidate.state === "valid");
+    if (ticket === undefined) {
+      return;
+    }
+    await this.mail.send({
+      template: "folie-event.reminder",
+      to: found.email,
+      idempotencyKey,
+      subjects: [subjectOf(found.holder, ticket.id)],
+      data: {
+        ...occasionOf(ticket, found.language),
+        ticketsUrl: this.links.urlOf(found.holder),
+        locale: found.language,
+      },
+    });
+  }
+
+  /**
+   * **Un billet annulé**, à l'adresse de son détenteur. Payé et annulé par
+   * l'équipe, l'e-mail dit que le remboursement suit — sans coordonnées.
+   */
+  async ticketCancelled(
+    found: HolderTickets,
+    ticket: TicketSnapshot,
+    by: "holder" | "team",
+  ): Promise<void> {
+    const language = found.language;
+    await this.mail.send({
+      template: "folie-event.ticket-cancelled",
+      to: found.email,
+      idempotencyKey: `fe.cancelled:${ticket.id}`,
+      subjects: [{ type: "folie_event_ticket", id: ticket.id }],
+      data: {
+        ...occasionOf(ticket, language),
+        code: ticket.code,
+        by,
+        paid: ticket.purchaseId !== null,
+        locale: language,
+      },
+    });
+  }
+
+  /**
+   * **Retrouver mes billets** : les liens des soirées à venir d'une adresse,
+   * en un e-mail. La clé (`fe.links:<empreinte>:<heure>`) en fait un par
+   * heure au plus ; aucune adresse n'y entre, seulement son empreinte.
+   */
+  async ticketLinks(
+    to: string,
+    language: "fr" | "en",
+    found: readonly HolderTickets[],
+    idempotencyKey: string,
+  ): Promise<void> {
+    const links = found.flatMap((holder) => {
+      const [ticket] = holder.tickets;
+      const ticketsUrl = this.links.urlOf(holder.holder);
+      // Sans site configuré, un lien vide ne mène nulle part : rien à envoyer.
+      return ticket === undefined || ticketsUrl === ""
+        ? []
+        : [
+            {
+              eventTitle: ticketTextIn(ticket.print.eventTitle, language),
+              startsAt: ticket.print.startsAt.toISOString(),
+              ticketsUrl,
+            },
+          ];
+    });
+    if (links.length === 0) {
+      return;
+    }
+    await this.mail.send({
+      template: "folie-event.ticket-links",
+      to,
+      idempotencyKey,
+      subjects: found.map((holder) => subjectOf(holder.holder, holder.tickets[0]?.id ?? null)),
+      data: { links, locale: language },
+    });
+  }
+
+  /** **La soirée est annulée** : un e-mail par détenteur. */
+  async eventCancelled(found: HolderTickets, cancelled: readonly TicketSnapshot[]): Promise<void> {
+    const [ticket] = cancelled;
+    if (ticket === undefined) {
+      return;
+    }
+    const holder = holderOfTicket(ticket);
+    await this.mail.send({
+      template: "folie-event.event-cancelled",
+      to: found.email,
+      idempotencyKey: `fe.event-cancelled:${holder.id}`,
+      subjects: [subjectOf(holder, ticket.id)],
+      data: {
+        ...occasionOf(ticket, found.language),
+        paid: holder.kind === "purchase",
+        locale: found.language,
+      },
+    });
+  }
+}

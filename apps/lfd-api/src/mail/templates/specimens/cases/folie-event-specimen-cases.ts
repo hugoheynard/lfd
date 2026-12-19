@@ -1,0 +1,60 @@
+import { specimenCase, specimenOnly, variantCase, YES_NO, yesNo } from "./case-builders.js";
+import type { MailCaseTables } from "./mail-specimen-case.types.js";
+
+const BY = ["holder", "team"] as const;
+
+/** Les cas des e-mails de Folie Event : un achat payé, qui annule un billet. */
+export const FOLIE_EVENT_CASE_TABLES: Pick<
+  MailCaseTables,
+  | "folie-event.tickets"
+  | "folie-event.already-registered"
+  | "folie-event.ticket-links"
+  | "folie-event.reminder"
+  | "folie-event.ticket-cancelled"
+  | "folie-event.event-cancelled"
+  | "folie-event.offered"
+> = {
+  "folie-event.tickets": {
+    cases: [
+      specimenCase("folie-event.tickets", "Une inscription gratuite"),
+      variantCase("folie-event.tickets", "paid", "Un achat payé", (data) => ({
+        ...data,
+        paid: true,
+      })),
+    ],
+    axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) }],
+  },
+  "folie-event.already-registered": specimenOnly("folie-event.already-registered"),
+  "folie-event.ticket-links": specimenOnly("folie-event.ticket-links"),
+  "folie-event.reminder": specimenOnly("folie-event.reminder"),
+  "folie-event.ticket-cancelled": {
+    cases: [
+      specimenCase("folie-event.ticket-cancelled", "Rendu par son porteur"),
+      variantCase("folie-event.ticket-cancelled", "team", "Annulé par l'équipe", (data) => ({
+        ...data,
+        by: "team",
+      })),
+      variantCase(
+        "folie-event.ticket-cancelled",
+        "teamPaid",
+        "Un billet payé annulé par l'équipe",
+        (data) => ({ ...data, by: "team", paid: true }),
+      ),
+    ],
+    axes: [
+      { id: "by", values: BY, of: (data) => data.by },
+      { id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) },
+    ],
+  },
+  "folie-event.event-cancelled": {
+    cases: [
+      specimenCase("folie-event.event-cancelled", "Des billets gratuits"),
+      variantCase("folie-event.event-cancelled", "paid", "Des billets payés", (data) => ({
+        ...data,
+        paid: true,
+      })),
+    ],
+    axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) }],
+  },
+  "folie-event.offered": specimenOnly("folie-event.offered"),
+};

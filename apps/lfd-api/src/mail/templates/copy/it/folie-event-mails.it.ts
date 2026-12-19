@@ -1,0 +1,90 @@
+import type { FolieEventMailsCopy } from "../model/folie-event-mails.model.js";
+
+/** La famille « Folie Event », en italiano. */
+export const FOLIE_EVENT_MAILS_IT: FolieEventMailsCopy = {
+  "folie-event.tickets": {
+    kicker: "I tuoi biglietti",
+    subject: "{event}: i tuoi biglietti",
+    title: "I tuoi biglietti sono pronti.",
+    intro:
+      "Buongiorno,\n\nEcco i tuoi biglietti: un QR per posto, da mostrare all'ingresso sul telefono o stampato.",
+    introPaid:
+      "Buongiorno,\n\nGrazie per l'acquisto. Ecco i tuoi biglietti: un QR per posto, da mostrare all'ingresso sul telefono o stampato.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    organizerLabel: "Organizzatore",
+    qrAlt: "Biglietto {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "Vedi i miei biglietti",
+    footer: "Questo link apre i tuoi biglietti: condividilo solo con chi viene con te.",
+  },
+  "folie-event.already-registered": {
+    kicker: "I tuoi biglietti",
+    subject: "{event}: hai già i tuoi biglietti",
+    title: "Hai già i tuoi biglietti.",
+    intro:
+      "Buongiorno,\n\nQuesto indirizzo ha già il numero di biglietti consentito per questa serata. I tuoi biglietti restano validi: li ritrovi dal link qui sotto.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    cta: "Vedi i miei biglietti",
+    footer: "Non hai chiesto nulla? Puoi ignorare questa e-mail.",
+  },
+  "folie-event.ticket-links": {
+    kicker: "I tuoi biglietti",
+    subject: "I link dei tuoi biglietti",
+    title: "Ritrova i tuoi biglietti.",
+    intro: "Buongiorno,\n\nEcco i link dei tuoi biglietti per le prossime serate:",
+    line: "{event} — {starts}\n{link}",
+    footer: "Non hai chiesto nulla? Puoi ignorare questa e-mail.",
+  },
+  "folie-event.reminder": {
+    kicker: "È domani",
+    subject: "{event}: è domani",
+    title: "Ci vediamo domani.",
+    intro:
+      "Buongiorno,\n\nUn piccolo promemoria: la tua serata si avvicina. Tieni i biglietti a portata di mano.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    cta: "Vedi i miei biglietti",
+    footer: "Non vieni più? Restituisci il biglietto dal link: il posto andrà a qualcun altro.",
+  },
+  "folie-event.ticket-cancelled": {
+    kicker: "Biglietto annullato",
+    subject: "{event}: un biglietto annullato",
+    title: "Un biglietto è annullato.",
+    introByHolder: "Buongiorno,\n\nHai restituito questo biglietto: il suo posto torna in vendita.",
+    introByTeam:
+      "Buongiorno,\n\nLo staff della serata ha annullato questo biglietto: non permette più di entrare.",
+    refund: "Questo biglietto era pagato: ti ricontatteremo per il rimborso. Non devi fare nulla.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    codeLabel: "Biglietto",
+    footer: "Una domanda? Rispondi semplicemente a questa e-mail.",
+  },
+  "folie-event.event-cancelled": {
+    kicker: "Serata annullata",
+    subject: "{event}: la serata è annullata",
+    title: "La serata è annullata.",
+    intro:
+      "Buongiorno,\n\nCi dispiace: questa serata non avrà luogo. I tuoi biglietti sono annullati.",
+    refund:
+      "I tuoi biglietti erano pagati: ti ricontatteremo per il rimborso. Non devi fare nulla.",
+    whenLabel: "Prevista il",
+    whereLabel: "Dove",
+    footer: "Una domanda? Rispondi semplicemente a questa e-mail.",
+  },
+  "folie-event.offered": {
+    kicker: "Invito",
+    subject: "{event}: il tuo invito",
+    title: "Sei invitato.",
+    intro:
+      "Buongiorno,\n\nLo staff della serata ti offre questo biglietto. Mostra il suo QR all'ingresso, sul telefono o stampato.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    organizerLabel: "Organizzatore",
+    qrAlt: "Biglietto {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "Vedi il mio biglietto",
+    footer: "Questo link apre il tuo biglietto: non condividerlo.",
+  },
+};

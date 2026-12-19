@@ -1,0 +1,75 @@
+import { SPECIMEN_MARK, SPECIMEN_URL, type MailSpecimens } from "./mail-specimen.types.js";
+
+/** Le début de l'exemple : une date fixe, jamais comparée à l'horloge — elle s'écrit, c'est tout. */
+const STARTS_AT = "2027-03-13T20:00:00.000Z";
+
+const OCCASION = {
+  eventTitle: `${SPECIMEN_MARK} — Nuit blanche`,
+  startsAt: STARTS_AT,
+  venueName: "La Folie Douce",
+} as const;
+
+const TICKETS_URL = `${SPECIMEN_URL}/billets#${SPECIMEN_MARK}`;
+
+const TICKET = { code: "EXEMPLE1", ticketTypeName: "Entrée", qr: `${SPECIMEN_MARK}.qr` } as const;
+
+/**
+ * **Les exemples des e-mails de Folie Event** (`plan-e2.md`, § 6) : une
+ * soirée, deux billets, le lien « mes billets » vers un domaine qui ne
+ * répond jamais.
+ */
+export const FOLIE_EVENT_SPECIMENS: Pick<
+  MailSpecimens,
+  | "folie-event.tickets"
+  | "folie-event.already-registered"
+  | "folie-event.ticket-links"
+  | "folie-event.reminder"
+  | "folie-event.ticket-cancelled"
+  | "folie-event.event-cancelled"
+  | "folie-event.offered"
+> = {
+  "folie-event.tickets": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      organizer: "EXEMPLE SAS",
+      tickets: [TICKET, { code: "EXEMPLE2", ticketTypeName: "Entrée", qr: `${SPECIMEN_MARK}.qr2` }],
+      ticketsUrl: TICKETS_URL,
+      paid: false,
+      locale,
+    }),
+  },
+  "folie-event.already-registered": {
+    family: "order",
+    data: (locale) => ({ ...OCCASION, ticketsUrl: TICKETS_URL, locale }),
+  },
+  "folie-event.ticket-links": {
+    family: "order",
+    data: (locale) => ({
+      links: [{ eventTitle: OCCASION.eventTitle, startsAt: STARTS_AT, ticketsUrl: TICKETS_URL }],
+      locale,
+    }),
+  },
+  "folie-event.reminder": {
+    family: "order",
+    data: (locale) => ({ ...OCCASION, ticketsUrl: TICKETS_URL, locale }),
+  },
+  "folie-event.ticket-cancelled": {
+    family: "order",
+    data: (locale) => ({ ...OCCASION, code: TICKET.code, by: "holder", paid: false, locale }),
+  },
+  "folie-event.event-cancelled": {
+    family: "order",
+    data: (locale) => ({ ...OCCASION, paid: false, locale }),
+  },
+  "folie-event.offered": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      organizer: "EXEMPLE SAS",
+      ticket: TICKET,
+      ticketsUrl: TICKETS_URL,
+      locale,
+    }),
+  },
+};

@@ -1,4 +1,3 @@
-import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
 import {
@@ -12,10 +11,19 @@ import {
   Tickets,
 } from "../../../registration/application/__tests__/registration-doubles.js";
 import {
-  RegistrationTicketsReader,
-  type RegistrationTickets,
-} from "../../domain/ports/registration-tickets.reader.js";
+  OpenableUnitOfWork,
+  RecordingMail,
+} from "../../../../../mail/channels/requests/__tests__/recording-mail.js";
 import {
+  folieEventMails,
+  HoldersFromTickets,
+} from "../../../mails/application/__tests__/mail-doubles.js";
+import {
+  HolderTicketsReader,
+  type HolderTickets,
+} from "../../domain/ports/holder-tickets.reader.js";
+import {
+  PaidTicketNotReturnableError,
   SessionStartedError,
   TicketAlreadyUsedError,
   TicketNotFoundError,
@@ -65,21 +73,47 @@ class EnteredMeanwhile extends Tickets {
   }
 }
 
+function paidTicket(id: string, purchaseId = "pu1"): Ticket {
+  return Ticket.issueForPurchase({
+    id,
+    code: `ABCD234${id.slice(-1)}`,
+    legalEntityId: "arcs",
+    eventId: "e1",
+    sessionId: "s1",
+    ticketTypeId: "t1",
+    purchaseId,
+    holderName: "Ana",
+    holderEmail: "ana@example.fr",
+    print: {
+      ...ticket(id).snapshot().print,
+      priceCents: 1500,
+      vatRatePercent: 5.5,
+      mention: "paid",
+    },
+    issuedAt: NOW,
+  });
+}
+
 function returning(at = NOW, make = (log: string[]) => new Tickets(log)) {
   const log: string[] = [];
   const tickets = make(log);
   tickets.rows.push(ticket("tk2"), ticket("tk3", "r2"));
   const stock = new Stock(log);
   stock.taken = 2;
+  const unitOfWork = new OpenableUnitOfWork();
+  const keys = new Keys();
+  const { mails, mail } = folieEventMails(keys, new Signer(), new RecordingMail(unitOfWork));
   const handler = new ReturnTicketHandler(
-    new Keys(),
+    keys,
     tickets,
     new Sessions(log, openSession()),
     stock,
-    new DirectUnitOfWork(),
+    new HoldersFromTickets(tickets),
+    mails,
+    unitOfWork,
     new FixedClock(at),
   );
-  return { log, stock, handler, tickets };
+  return { log, stock, handler, tickets, mail };
 }
 
 describe("ReturnTicketHandler — « je ne viens plus »", () => {
@@ -88,6 +122,51 @@ describe("ReturnTicketHandler — « je ne viens plus »", () => {
     await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
     expect(log).toEqual(["séance lue", "billet annulé", "places rendues"]);
     expect(stock.taken).toBe(1);
+  });
+
+  it("le billet rendu, son détenteur en est averti dans la même transaction, une fois", async () => {
+    const { handler, mail } = returning();
+    await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
+    await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
+    expect(mail.queued).toMatchObject([
+      {
+        template: "folie-event.ticket-cancelled",
+        to: "ana@example.fr",
+        idempotencyKey: "fe.cancelled:tk2",
+        subjects: [{ type: "folie_event_ticket", id: "tk2" }],
+        data: { by: "holder", paid: false, code: "ABCD2342" },
+      },
+    ]);
+  });
+
+  /**
+   * Le jeton d'une commande ouvre ses billets : un billet payé se trouve, et
+   * le refus est celui du plan-e4, § 13, point 3 — pas un 404.
+   */
+  it("un billet payé, ouvert par le jeton de sa commande : refusé, nommé, rien ne change", async () => {
+    const { handler, stock, tickets, mail } = returning();
+    tickets.rows.push(paidTicket("tk5"));
+    const refusal = handler.execute(new ReturnTicketCommand("purchase:pu1.ok", "tk5"));
+    await expect(refusal).rejects.toBeInstanceOf(PaidTicketNotReturnableError);
+    await expect(
+      handler.execute(new ReturnTicketCommand("purchase:pu1.ok", "tk5")),
+    ).rejects.toThrow(
+      "Un billet payé ne se rend pas en ligne : écrivez-nous pour un remboursement.",
+    );
+    expect(tickets.rows[2]?.isValid).toBe(true);
+    expect(stock.taken).toBe(2);
+    expect(mail.queued).toEqual([]);
+  });
+
+  it("le jeton d'une commande n'ouvre pas le billet d'une inscription, ni celui d'une autre commande", async () => {
+    const { handler, tickets } = returning();
+    tickets.rows.push(paidTicket("tk5", "pu2"));
+    await expect(
+      handler.execute(new ReturnTicketCommand("purchase:pu1.ok", "tk2")),
+    ).rejects.toBeInstanceOf(TicketNotFoundError);
+    await expect(
+      handler.execute(new ReturnTicketCommand("purchase:pu1.ok", "tk5")),
+    ).rejects.toBeInstanceOf(TicketNotFoundError);
   });
 
   it("refait, ne fait rien : la place ne revient qu'une fois", async () => {
@@ -171,20 +250,24 @@ describe("ReturnTicketHandler — « je ne viens plus »", () => {
   });
 });
 
-class Reader extends RegistrationTicketsReader {
-  constructor(private readonly found: RegistrationTickets | null) {
+class Reader extends HolderTicketsReader {
+  constructor(private readonly found: HolderTickets | null) {
     super();
   }
-  of(registrationId: string): Promise<RegistrationTickets | null> {
-    return Promise.resolve(this.found?.registrationId === registrationId ? this.found : null);
+  of(holder: { readonly kind: string; readonly id: string }): Promise<HolderTickets | null> {
+    const own = this.found?.holder;
+    return Promise.resolve(own?.kind === holder.kind && own.id === holder.id ? this.found : null);
   }
 }
 
 describe("ListMyTicketsHandler — mes billets", () => {
   const cancelled = ticket("tk3");
   cancelled.returnByHolder(NOW, STARTS);
-  const found: RegistrationTickets = {
-    registrationId: "r1",
+  const found: HolderTickets = {
+    holder: { kind: "registration", id: "r1" },
+    legalEntityId: "arcs",
+    eventId: "e1",
+    email: "ana@example.fr",
     holderName: "Ana",
     language: "fr",
     tickets: [ticket("tk2").snapshot(), cancelled.snapshot()],
@@ -217,6 +300,22 @@ describe("ListMyTicketsHandler — mes billets", () => {
         enteredAt: NOW.toISOString(),
       }),
     ]);
+  });
+
+  it("le jeton d'une commande ouvre ses billets payés, avec leur QR", async () => {
+    const paid = paidTicket("tk6");
+    const handler = new ListMyTicketsHandler(
+      new Keys(),
+      new Signer(),
+      new Reader({ ...found, holder: { kind: "purchase", id: "pu1" }, tickets: [paid.snapshot()] }),
+    );
+    const view = await handler.execute(new ListMyTicketsQuery("purchase:pu1.ok"));
+    expect(view.tickets).toEqual([
+      expect.objectContaining({ id: "tk6", mention: "paid", qr: "qr:tk6" }),
+    ]);
+    await expect(handler.execute(new ListMyTicketsQuery("pu1.ok"))).rejects.toThrow(
+      TicketNotFoundError,
+    );
   });
 
   it("un jeton faux ou absent : 404", async () => {

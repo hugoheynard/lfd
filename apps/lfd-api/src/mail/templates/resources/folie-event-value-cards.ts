@@ -1,0 +1,49 @@
+import { SAME_SENSE, type MailValueCards } from "./mail-value-card.types.js";
+
+/**
+ * **Les fiches des valeurs des e-mails de Folie Event**
+ * (`documentation/folie-event/plan-e2.md`, § 6) : la soirée et ses billets,
+ * tels que le billet les a copiés à son émission.
+ */
+export const FOLIE_EVENT_VALUE_CARDS: Pick<
+  MailValueCards,
+  "event" | "starts" | "code" | "tariff" | "link"
+> = {
+  event: {
+    label: "Titre de la soirée",
+    description:
+      "Le titre de la soirée, dans la langue de la personne, tel que le billet l'a copié.",
+    example: "EXEMPLE — Nuit blanche",
+    senses: {
+      "folie-event.tickets": SAME_SENSE,
+      "folie-event.already-registered": SAME_SENSE,
+      "folie-event.ticket-links": SAME_SENSE,
+      "folie-event.reminder": SAME_SENSE,
+      "folie-event.ticket-cancelled": SAME_SENSE,
+      "folie-event.event-cancelled": SAME_SENSE,
+      "folie-event.offered": SAME_SENSE,
+    },
+  },
+  starts: {
+    label: "Début de la soirée",
+    description: "Le jour et l'heure du début de la séance, à l'heure de Paris.",
+    example: "samedi 13 mars à 21:00",
+  },
+  code: {
+    label: "Code du billet",
+    description: "Les huit caractères du billet, ceux qui se dictent à la porte. Il n'ouvre rien.",
+    example: "EXEMPLE1",
+    senses: { "folie-event.tickets": SAME_SENSE, "folie-event.offered": SAME_SENSE },
+  },
+  tariff: {
+    label: "Tarif du billet",
+    description: "Le nom du tarif du billet, dans la langue de la personne.",
+    example: "Entrée",
+    senses: { "folie-event.tickets": SAME_SENSE, "folie-event.offered": SAME_SENSE },
+  },
+  link: {
+    label: "Lien des billets",
+    description: "Le lien « mes billets » d'une soirée, jeton compris.",
+    example: "https://exemple.invalid/billets#EXEMPLE",
+  },
+};

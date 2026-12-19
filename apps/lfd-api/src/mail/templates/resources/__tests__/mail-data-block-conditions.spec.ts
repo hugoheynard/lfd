@@ -66,7 +66,7 @@ function renderingsOf(mail: keyof B2bMails): readonly (readonly [string, LayoutI
 
 const PRESENT: Readonly<Record<MailDataBlockId, (input: LayoutInput) => boolean>> = {
   summary: (input) => (input.rows?.length ?? 0) > 0,
-  image: (input) => input.image !== undefined,
+  image: (input) => input.image !== undefined || (input.images?.length ?? 0) > 0,
   itinerary: (input) => input.itinerary !== undefined,
 };
 

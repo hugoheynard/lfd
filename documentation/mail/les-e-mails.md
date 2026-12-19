@@ -81,11 +81,16 @@ le compte des changements à publier (`copyPendingCount`) ne les compte pas.
 
 ### Les espaces
 
-Les e-mails sont rangés en **deux espaces** :
+Les e-mails sont rangés en **trois espaces** :
 
 - **La Folie Coffee — clients** : tous les e-mails aux clients ;
 - **La Folie Douce — équipe** : les e-mails à l'équipe, et les quatre
-  e-mails internes (rangés sous « Interne »).
+  e-mails internes (rangés sous « Interne ») ;
+- **Folie Event — billetterie** (`folie_event`) : les sept e-mails du public
+  d'un événement — billets, « déjà inscrit », liens, rappel, billet annulé,
+  soirée annulée, billet offert ([`plan-e2.md`](../folie-event/plan-e2.md), § 6).
+  Transactionnel seulement ; son expéditeur (`tickets@folie-events.com`, domaine
+  vérifié chez Resend) se règle à l'écran.
 
 Chaque espace a :
 
@@ -360,7 +365,7 @@ se donne à l'écran des rôles.
 
 - **`@lfd/mail-blocks`** (`packages/mail-blocks/src/`) : le contrat partagé
   API ↔ back-office — document, validation, ressources, espaces
-  (`MAIL_SPACES = ["lfc", "lfd"]`), charte et contraste, identité d'envoi,
+  (`MAIL_SPACES = ["lfc", "lfd", "folie_event"]`), charte et contraste, identité d'envoi,
   cadrage d'image.
 - **`@lfd/mailer`** (`packages/mailer/src/`) : le rendu HTML (coquille,
   document par blocs, charte, thème sombre) et le transport Resend

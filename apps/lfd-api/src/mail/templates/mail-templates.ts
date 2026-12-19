@@ -14,6 +14,15 @@ import { DEFAULT_MAIL_LOCALE, fill, fillNamed, mailCopyOf } from "./copy/mail-co
 import { contentOf } from "./order-mail-content.js";
 import type { MailCopy, OrderSettlementCopy } from "./copy/mail-copy.model.js";
 import { renderCollectionNoticeMail } from "./collection-notice-mail.js";
+import {
+  renderFolieEventAlreadyRegisteredMail,
+  renderFolieEventEventCancelledMail,
+  renderFolieEventOfferedMail,
+  renderFolieEventReminderMail,
+  renderFolieEventTicketCancelledMail,
+  renderFolieEventTicketLinksMail,
+  renderFolieEventTicketsMail,
+} from "./folie-event-mails.js";
 import { renderCustomerRequestMail } from "./customer-request-mail.js";
 import { renderCustomerAccessOpenedMail } from "./customer-access-opened-mail.js";
 import { renderHolderTransferredMail } from "./holder-transferred-mail.js";
@@ -240,6 +249,8 @@ function selfServiceLinkValidity(locale: ContentLocale): string {
  */
 const CUSTOMER_BRAND = "La Folie Coffee";
 const STAFF_BRAND = "La Folie Douce";
+/** L'enseigne du public d'un événement (`documentation/folie-event/plan-e2.md`, § 6). */
+const FOLIE_EVENT_BRAND = "Folie Event";
 
 /** La police de l'enseigne, si la marque en connaît l'URL. */
 function fontOf(brand: MailBranding): { readonly brandFontUrl?: string } {
@@ -298,6 +309,17 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
       ...input,
       ...fontOf(brand),
       brand: CUSTOMER_BRAND,
+    });
+
+  /**
+   * La coquille d'un courriel adressé au PUBLIC d'un événement de Folie Event :
+   * son enseigne, sans le recours de l'administrateur, comme un client.
+   */
+  const folieEventMail = (input: Omit<LayoutInput, "brand" | "supportEmail">): MailBody =>
+    renderLayoutWithLogo({
+      ...input,
+      ...fontOf(brand),
+      brand: FOLIE_EVENT_BRAND,
     });
 
   /** La coquille d'un courriel adressé à l'ÉQUIPE — la maison. */
@@ -377,6 +399,16 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
       };
     },
     "customer.delivery-en-route": (data) => renderDeliveryEnRouteMail(data, customerMail),
+    "folie-event.tickets": (data) => renderFolieEventTicketsMail(data, folieEventMail),
+    "folie-event.already-registered": (data) =>
+      renderFolieEventAlreadyRegisteredMail(data, folieEventMail),
+    "folie-event.ticket-links": (data) => renderFolieEventTicketLinksMail(data, folieEventMail),
+    "folie-event.reminder": (data) => renderFolieEventReminderMail(data, folieEventMail),
+    "folie-event.ticket-cancelled": (data) =>
+      renderFolieEventTicketCancelledMail(data, folieEventMail),
+    "folie-event.event-cancelled": (data) =>
+      renderFolieEventEventCancelledMail(data, folieEventMail),
+    "folie-event.offered": (data) => renderFolieEventOfferedMail(data, folieEventMail),
     "customer.order-delayed": (data) => renderOrderDelayedMail(data, customerMail),
     "customer.order-not-collected": (data) => renderOrderNotCollectedMail(data, customerMail),
     "customer.collection-notice": (data) => renderCollectionNoticeMail(data, customerMail),

@@ -52,6 +52,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_ticket_type.price_changed': onSubject("a changé l'échelle de prix de", TICKET_TYPE),
   'folie_event_ticket.offered': onSubject('a offert des billets pour', EVENT),
   'folie_event_ticket.cancelled': onSubject('a annulé un billet de', EVENT),
+  'folie_event_ticket.resent': onSubject('a renvoyé les billets de', EVENT),
   'folie_event_purchase.unfulfilled': onSubject('a encaissé, sans billets à donner,', PURCHASE),
   'folie_event_purchase.refunded_by_hand': onSubject('a remboursé à la main', PURCHASE),
   'folie_event_promo_code.declared': onSubject('a créé', PROMO_CODE),

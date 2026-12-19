@@ -12,6 +12,9 @@ export interface MailLinkCards {
   readonly secondaryLink?: MailResourceCard;
 }
 
+/** La page « mes billets » de Folie Event, le jeton dans l'adresse. */
+const FOLIE_EVENT_TICKETS = { label: "Ses billets de la soirée" };
+
 /** La liste des commandes : là où mènent les quatre boutons « Voir ma commande ». */
 const ORDER_LIST = { label: "Liste de ses commandes" };
 
@@ -75,4 +78,11 @@ export const MAIL_LINK_CARDS: { readonly [K in keyof B2bMails]: MailLinkCards } 
   "staff.link-payment-received": { cta: { label: "Ce que le paiement règle" } },
   "staff.pay-link-test": { cta: { label: "La page de paiement d'essai" } },
   "agency.vitrine-notice": {},
+  "folie-event.tickets": { cta: FOLIE_EVENT_TICKETS },
+  "folie-event.already-registered": { cta: FOLIE_EVENT_TICKETS },
+  "folie-event.ticket-links": {},
+  "folie-event.reminder": { cta: FOLIE_EVENT_TICKETS },
+  "folie-event.ticket-cancelled": {},
+  "folie-event.event-cancelled": {},
+  "folie-event.offered": { cta: FOLIE_EVENT_TICKETS },
 };

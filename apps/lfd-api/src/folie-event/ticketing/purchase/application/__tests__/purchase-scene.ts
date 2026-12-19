@@ -3,10 +3,16 @@ import { RecordingJournal } from "../../../../../platform/journal/__tests__/reco
 import type { OpenSession } from "../../../../programme/channels/index.js";
 import { VatRate } from "../../../../programme/channels/index.js";
 import {
+  folieEventMails,
+  HoldersFromTickets,
+} from "../../../mails/application/__tests__/mail-doubles.js";
+import {
   Codes,
+  Keys,
   Names,
   openSession,
   Sessions,
+  Signer,
   TICKET_TYPE,
   Tickets,
 } from "../../../registration/application/__tests__/registration-doubles.js";
@@ -52,6 +58,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   const notifier = new Notifier();
   const journal = new RecordingJournal();
   const bell = new PurchaseBell(notifier, journal, names, clock);
+  const { mails, mail } = folieEventMails(new Keys(), new Signer());
   const issuer = new PurchaseIssuer(
     sessions,
     names,
@@ -59,6 +66,8 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     tickets,
     new Codes(),
     new FixedIdGenerator("tk"),
+    new HoldersFromTickets(tickets),
+    mails,
   );
   const refusal = new PurchaseRefusal(stock, selections, purchases, bell);
   const late = new LatePayment(paid, issuer, refusal, purchases, selections, bell);
@@ -118,6 +127,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   return {
     ...scene,
     tickets,
+    mail,
     paid,
     notifier,
     journal,

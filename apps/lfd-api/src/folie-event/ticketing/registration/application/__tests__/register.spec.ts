@@ -1,8 +1,16 @@
-import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import {
+  OpenableUnitOfWork,
+  RecordingMail,
+} from "../../../../../mail/channels/requests/__tests__/recording-mail.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { OpenSession, PublishedEvent } from "../../../../programme/channels/index.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
+import {
+  folieEventMails,
+  HoldersFromTickets,
+  SessionHoldersFromTickets,
+} from "../../../mails/application/__tests__/mail-doubles.js";
 import { SessionFullError } from "../../../seats/domain/seat-errors.js";
 import {
   PaidTicketTypeError,
@@ -42,6 +50,11 @@ function world(options: WorldOptions = {}) {
   const registrations = new Registrations(log);
   const tickets = new Tickets(log);
   const ready = options.keysReady ?? true;
+  const unitOfWork = new OpenableUnitOfWork();
+  const keys = new Keys(ready);
+  const signer = new Signer(ready);
+  const holders = new HoldersFromTickets(tickets);
+  const { mails, mail } = folieEventMails(keys, signer, new RecordingMail(unitOfWork));
   const seated = new SeatedRegistration(
     new Sessions(log, options.open === undefined ? openSession() : options.open),
     new Addresses(log, tickets),
@@ -50,18 +63,23 @@ function world(options: WorldOptions = {}) {
     tickets,
     new Codes(),
     new FixedIdGenerator("fe"),
+    holders,
+    mails,
   );
   const handler = new RegisterHandler(
-    new Keys(ready),
-    new Signer(ready),
+    keys,
+    signer,
     registrations,
     new Published(options.event === undefined ? publishedEvent() : options.event),
     new Names(),
     seated,
-    new DirectUnitOfWork(),
+    new SessionHoldersFromTickets(tickets),
+    holders,
+    mails,
+    unitOfWork,
     new FixedClock(NOW),
   );
-  return { log, stock, registrations, tickets, handler };
+  return { log, stock, registrations, tickets, handler, mail };
 }
 
 function request(over: Partial<RegistrationRequest> = {}): RegistrationRequest {
@@ -216,5 +234,56 @@ describe("RegisterHandler — s'inscrire à une soirée gratuite", () => {
     registrations.blindOnce = true;
     await expect(register(handler)).resolves.toBeUndefined();
     expect(registrations.rows).toHaveLength(1);
+  });
+});
+
+describe("RegisterHandler — les e-mails de l'inscription (plan-e2, § 6)", () => {
+  it("une inscription émise demande « vos billets », dans sa transaction : un QR par billet et le lien", async () => {
+    const { handler, mail, registrations, tickets } = world();
+    await register(handler);
+    const id = registrations.rows[0]?.id ?? "";
+    const ticketIds = tickets.rows.map((ticket) => ticket.id);
+    expect(mail.queued).toMatchObject([
+      {
+        template: "folie-event.tickets",
+        to: "ana@example.fr",
+        idempotencyKey: `fe.registration:${id}`,
+        subjects: [{ type: "folie_event_registration", id }],
+        data: {
+          paid: false,
+          locale: "fr",
+          ticketsUrl: `https://fe.test/billets#registration:${id}.ok`,
+          tickets: ticketIds.map((ticketId) => ({ qr: `qr:${ticketId}` })),
+        },
+      },
+    ]);
+  });
+
+  it("rejouée, la demande ne redemande rien", async () => {
+    const { handler, mail } = world();
+    await register(handler);
+    await register(handler);
+    expect(mail.queued).toHaveLength(1);
+  });
+
+  it("au plafond : « vous avez déjà vos billets », avec le lien de l'inscription qui les tient", async () => {
+    const { handler, mail, registrations } = world();
+    await register(handler, { lines: [{ ticketTypeId: "t1", count: 4 }] });
+    await register(handler, { requestId: "req-2", lines: [{ ticketTypeId: "t1", count: 1 }] });
+    const id = registrations.rows[0]?.id ?? "";
+    expect(mail.queued.map(({ template, idempotencyKey }) => [template, idempotencyKey])).toEqual([
+      ["folie-event.tickets", `fe.registration:${id}`],
+      ["folie-event.already-registered", "fe.registration-capped:req-2"],
+    ]);
+    expect(mail.queued[1]?.data).toMatchObject({
+      ticketsUrl: `https://fe.test/billets#registration:${id}.ok`,
+    });
+  });
+
+  it("refusée (complète), elle n'envoie rien", async () => {
+    const full = openSession({ session: { ...openSession().session, capacity: 1 } });
+    const { handler, mail } = world({ open: full });
+    await expect(register(handler)).rejects.toThrow(SessionFullError);
+    expect(mail.queued).toEqual([]);
   });
 });

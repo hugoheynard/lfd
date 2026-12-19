@@ -195,12 +195,15 @@ export function senderHeaderOf(identity: MailSenderIdentity): string {
  * `la-desinscription-et-l-accord.md`, règle 9, lot U5) : `lfc` règle une
  * identité transactionnelle et une identité marketing ; `lfd`, l'espace de
  * l'équipe, n'envoie jamais de marketing (règle 19, 2026-11-08 — son origine
- * publique est nulle) et ne règle que la transactionnelle. Une table par
+ * publique est nulle) et ne règle que la transactionnelle ; `folie_event`
+ * n'envoie que des billets et leurs suites, sans marketing (`plan-e2.md`,
+ * § 6). Une table par
  * espace : un espace de plus ne compile pas sans sa ligne.
  */
 export const MAIL_SENDER_NATURES: Readonly<Record<MailSpace, readonly MailNature[]>> = {
   lfc: ["transactional", "marketing"],
   lfd: ["transactional"],
+  folie_event: ["transactional"],
 };
 
 /** L'espace règle-t-il une identité d'envoi pour cette nature ? */

@@ -28,23 +28,37 @@ const REGISTRY = b2bMailTemplates({
 });
 
 /**
- * Quatre publics : `customer.` (le client), `staff.` (l'équipe), `ops.`
+ * Cinq publics : `customer.` (le client), `staff.` (l'équipe), `ops.`
  * (l'exploitation — un courrier de contrôle que le déploiement s'envoie à
- * lui-même) et, depuis le 2026-10-18, `agency.` (un tiers qui travaille pour
- * la maison — l'agence de la vitrine). Seul le premier voit l'enseigne de la
- * boutique ; les autres relèvent de la maison.
+ * lui-même), `agency.` (un tiers qui travaille pour la maison — l'agence de la
+ * vitrine) et `folie-event.` (le public d'un événement de Folie Event). Le
+ * client voit l'enseigne de la boutique, le public de Folie Event la sienne ;
+ * les autres relèvent de la maison.
  */
-const AUDIENCES = ["customer.", "staff.", "ops.", "agency."] as const;
+const AUDIENCES = ["customer.", "staff.", "ops.", "agency.", "folie-event."] as const;
+
+const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Event"] as const;
 
 /** L'enseigne attendue, déduite du seul préfixe de la clé. */
-function expectedBrand(key: string): string {
+function expectedBrand(key: string): (typeof BRANDS)[number] {
+  if (key.startsWith("folie-event.")) {
+    return "Folie Event";
+  }
   return key.startsWith("customer.") ? "La Folie Coffee" : "La Folie Douce";
 }
 
-/** L'autre marque — celle qui ne doit apparaître nulle part dans ce message. */
-function forbiddenBrand(key: string): string {
-  return key.startsWith("customer.") ? "La Folie Douce" : "La Folie Coffee";
+/** Les autres marques — celles qui ne doivent apparaître nulle part dans ce message. */
+function forbiddenBrands(key: string): readonly string[] {
+  const expected = expectedBrand(key);
+  return BRANDS.filter((brand) => brand !== expected);
 }
+
+/** La coquille du public de la clé, et celles des autres. */
+const SHELLS: Readonly<Record<(typeof BRANDS)[number], string>> = {
+  "La Folie Coffee": "customerMail",
+  "La Folie Douce": "staffMail",
+  "Folie Event": "folieEventMail",
+} as const;
 
 describe("Les courriels se présentent sous la marque de leur destinataire", () => {
   const keys = Object.keys(REGISTRY);
@@ -70,19 +84,25 @@ describe("Les courriels se présentent sous la marque de leur destinataire", () 
   it("chaque clé nomme une marque, et une seule", () => {
     for (const key of keys) {
       const source = REGISTRY[key as keyof typeof REGISTRY].toString();
-      expect(source).not.toContain(forbiddenBrand(key));
+      for (const brand of forbiddenBrands(key)) {
+        expect(source).not.toContain(brand);
+      }
     }
   });
 
   it("les coquilles sont nommées d'après leur public", () => {
     for (const key of keys) {
       const source = REGISTRY[key as keyof typeof REGISTRY].toString();
-      const helper = key.startsWith("customer.") ? "customerMail" : "staffMail";
-      const other = key.startsWith("customer.") ? "staffMail" : "customerMail";
+      const expected = expectedBrand(key);
+      const helper = SHELLS[expected];
       // Tous les gabarits ne passent pas par une coquille « personne » : deux
       // courriels d'équipe rendent la mise en page directement. On n'exige donc
-      // pas la présence de la bonne — on interdit la mauvaise.
-      expect(source).not.toContain(other);
+      // pas la présence de la bonne — on interdit les mauvaises.
+      for (const [brand, other] of Object.entries(SHELLS)) {
+        if (brand !== expected) {
+          expect(source).not.toContain(other);
+        }
+      }
       if (source.includes("Mail(")) {
         expect(source).toContain(helper);
       }
@@ -95,7 +115,9 @@ describe("Les courriels se présentent sous la marque de leur destinataire", () 
     });
 
     expect(mail.html).toContain(expectedBrand("customer.password-reset"));
-    expect(mail.html).not.toContain(forbiddenBrand("customer.password-reset"));
+    for (const brand of forbiddenBrands("customer.password-reset")) {
+      expect(mail.html).not.toContain(brand);
+    }
     expect(mail.subject).toBe("Votre lien pour changer de mot de passe");
   });
 });

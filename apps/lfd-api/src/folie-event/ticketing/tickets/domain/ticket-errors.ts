@@ -67,3 +67,23 @@ export class PaidTicketNotReturnableError extends BusinessError {
     );
   }
 }
+
+/** Le renvoi vise une inscription ou une commande inconnue, ou hors du mur. */
+export class ResendTargetNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.tickets.resend_target_not_found",
+      "Cette inscription ou cette commande n'existe pas, ou elle appartient à une société que vous ne gérez pas : rechargez la liste des inscrits.",
+    );
+  }
+}
+
+/** Plus aucun billet valide : il n'y a rien à montrer à l'entrée, rien ne part. */
+export class NothingToResendError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.nothing_to_resend",
+      "Aucun billet valide à renvoyer : ils sont tous annulés ou déjà entrés. Pour une nouvelle place, offrez un billet depuis la liste des inscrits.",
+    );
+  }
+}

@@ -33,6 +33,7 @@ describe('groupMailSpaces', () => {
     expect(spaces.map((space) => space.title)).toEqual([
       'La Folie Coffee — clients',
       'La Folie Douce — équipe',
+      'Folie Event — billetterie',
     ]);
     expect(spaces[0]?.count).toBe(1);
     const lfd = spaces[1];
@@ -49,9 +50,9 @@ describe('groupMailSpaces', () => {
     expect(spaces[1]?.groups.map((group) => group.key)).toEqual(['internal']);
   });
 
-  it('garde les deux espaces même vides : chacun mène à sa charte', () => {
+  it('garde chaque espace même vide : chacun mène à sa charte', () => {
     const spaces = groupMailSpaces([]);
-    expect(spaces.map((space) => space.space)).toEqual(['lfc', 'lfd']);
+    expect(spaces.map((space) => space.space)).toEqual(['lfc', 'lfd', 'folie_event']);
     expect(spaces.every((space) => space.groups.length === 0)).toBe(true);
   });
 });

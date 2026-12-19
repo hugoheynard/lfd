@@ -260,6 +260,14 @@ process.env["FOLIE_EVENT_TICKET_KEYS"] = JSON.stringify([
   },
 ]);
 
+/**
+ * Le site public de Folie Event, racine du lien « mes billets » de ses
+ * e-mails : un domaine réservé, qui ne répond jamais. Écrasement dur, comme
+ * les clés : les e2e lisent le lien qu'ils attendent.
+ */
+export const TEST_FOLIE_EVENT_SITE_URL = "https://folie-events.test";
+process.env["FOLIE_EVENT_SITE_URL"] = TEST_FOLIE_EVENT_SITE_URL;
+
 /** URL de la base de test, une fois le défaut ci-dessus appliqué. */
 export function testDatabaseUrl(): string {
   return process.env["DATABASE_LFD_URL"] ?? DEFAULT_TEST_DATABASE_URL;

@@ -2,7 +2,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
-import { RegistrationTicketsReader } from "../domain/ports/registration-tickets.reader.js";
+import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import type { TicketSnapshot } from "../domain/ticket.js";
 import { TicketNotFoundError } from "../domain/ticket-errors.js";
 import type { FolieEventPublicTicketView, FolieEventPublicTicketsView } from "./ticket.views.js";
@@ -15,10 +15,11 @@ export class ListMyTicketsQuery {
 }
 
 /**
- * **Mes billets** (`plan-e2.md`, § 8.1) : les billets de l'inscription que le
- * jeton ouvre, annulés compris, chacun avec son QR signé — un billet entré
- * aussi, avec la mention de son entrée. Un jeton absent,
- * faux ou d'une inscription disparue répond 404, toujours le même.
+ * **Mes billets** (`plan-e2.md`, § 8.1) : les billets du détenteur que le
+ * jeton ouvre — une inscription, une commande payée ou un billet offert —,
+ * annulés compris, chacun avec son QR signé ; un billet entré aussi, avec la
+ * mention de son entrée. Un jeton absent, faux ou d'un détenteur disparu
+ * répond 404, toujours le même.
  */
 @QueryHandler(ListMyTicketsQuery)
 export class ListMyTicketsHandler implements IQueryHandler<
@@ -28,14 +29,14 @@ export class ListMyTicketsHandler implements IQueryHandler<
   constructor(
     private readonly tokens: AccessTokens,
     private readonly signer: TicketSigner,
-    private readonly registrations: RegistrationTicketsReader,
+    private readonly holders: HolderTicketsReader,
   ) {}
 
   /** @throws {TicketNotFoundError} le jeton n'ouvre rien. */
   async execute({ accessToken }: ListMyTicketsQuery): Promise<FolieEventPublicTicketsView> {
     this.signer.assertReady();
-    const registrationId = accessToken === null ? null : this.tokens.open(accessToken);
-    const found = registrationId === null ? null : await this.registrations.of(registrationId);
+    const holder = accessToken === null ? null : this.tokens.open(accessToken);
+    const found = holder === null ? null : await this.holders.of(holder);
     if (found === null) {
       throw new TicketNotFoundError();
     }

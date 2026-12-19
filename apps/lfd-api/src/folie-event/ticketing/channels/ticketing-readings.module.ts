@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { TicketsOfCancelledEvent } from "../../programme/channels/index.js";
+import { TICKET_MAIL_PROVIDERS } from "../mails/mail-providers.js";
 import { SeatStock } from "../seats/domain/ports/seat-stock.js";
 import { PrismaSeatStock } from "../seats/infrastructure/prisma-seat-stock.js";
 import { PrismaTakenSeats } from "../seats/infrastructure/prisma-taken-seats.js";
@@ -17,9 +18,9 @@ import { TakenSeats } from "./taken-seats.js";
  * programme ; deux modules qui s'importeraient l'un l'autre ne se
  * construiraient pas.
  *
- * La jauge et les billets y sont branchés pour l'annulation seulement, sans
- * être exportés : des adaptateurs sans état, que le module de la billetterie
- * branche aussi pour ses propres gestes.
+ * La jauge, les billets et leurs e-mails y sont branchés pour l'annulation
+ * seulement, sans être exportés : des adaptateurs sans état, que le module de
+ * la billetterie branche aussi pour ses propres gestes.
  */
 @Module({
   providers: [
@@ -27,6 +28,7 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
     { provide: TicketsOfCancelledEvent, useClass: CancelledEventTickets },
+    ...TICKET_MAIL_PROVIDERS,
   ],
   exports: [TakenSeats, TicketsOfCancelledEvent],
 })

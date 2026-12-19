@@ -1,0 +1,126 @@
+/**
+ * Les textes des **e-mails de Folie Event** (`documentation/folie-event/plan-e2.md`,
+ * § 6) — le public d'un événement : ses billets, ses liens, le rappel de la
+ * veille, et ce qui s'annule. Section par clé du registre (`B2bMails`).
+ *
+ * `{event}` est le titre de la soirée, dans la langue du destinataire.
+ */
+
+/** Les libellés de la soirée, communs aux e-mails qui la situent. */
+interface OccasionLabels {
+  /** L'intitulé de la ligne « quand ». */
+  readonly whenLabel: string;
+  /** L'intitulé de la ligne « où » ; la ligne manque sans lieu. */
+  readonly whereLabel: string;
+}
+
+/** **Vos billets** — une inscription, un achat, ou un renvoi par l'équipe. */
+export interface FolieEventTicketsCopy extends OccasionLabels {
+  /** Le sous-titre du bandeau d'en-tête, sous l'enseigne — rendu en capitales. */
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** Une inscription gratuite, ou un renvoi de ses billets. */
+  readonly intro: string;
+  /** Un achat payé. Jamais de coordonnées bancaires : le paiement est fait. */
+  readonly introPaid: string;
+  /** L'intitulé de la ligne de l'organisateur. */
+  readonly organizerLabel: string;
+  /** Le texte de remplacement du QR d'un billet. `{code}`. */
+  readonly qrAlt: string;
+  /** La légende sous le QR : le tarif, puis le code en clair. `{tariff}`, `{code}`. */
+  readonly qrCaption: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
+/** **Vous avez déjà vos billets** — une adresse au maximum redemande. */
+export interface FolieEventAlreadyRegisteredCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  readonly intro: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
+/** **Retrouver mes billets** — les liens des inscriptions à venir d'une adresse. */
+export interface FolieEventTicketLinksCopy {
+  readonly kicker: string;
+  readonly subject: string;
+  readonly title: string;
+  readonly intro: string;
+  /** Une soirée de la liste. `{event}`, `{starts}`, `{link}`. */
+  readonly line: string;
+  readonly footer: string;
+}
+
+/** **C'est demain** — le rappel de la veille. */
+export interface FolieEventReminderCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  readonly intro: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
+/** **Un billet annulé** — rendu par son porteur, ou annulé par l'équipe. */
+export interface FolieEventTicketCancelledCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** Le porteur l'a rendu : la place revient à la vente. */
+  readonly introByHolder: string;
+  /** L'équipe l'a annulé. */
+  readonly introByTeam: string;
+  /** Un billet payé annulé par l'équipe : le remboursement suit, sans coordonnées. */
+  readonly refund: string;
+  /** L'intitulé de la ligne du code du billet. */
+  readonly codeLabel: string;
+  readonly footer: string;
+}
+
+/** **La soirée est annulée** — un e-mail par inscription, achat ou billet offert. */
+export interface FolieEventEventCancelledCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  readonly intro: string;
+  /** Des billets payés : le remboursement suit, sans coordonnées. */
+  readonly refund: string;
+  readonly footer: string;
+}
+
+/** **Un billet offert** — par l'équipe, invitation comprise. */
+export interface FolieEventOfferedCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  readonly intro: string;
+  /** L'intitulé de la ligne de l'organisateur. */
+  readonly organizerLabel: string;
+  /** Le texte de remplacement du QR. `{code}`. */
+  readonly qrAlt: string;
+  /** La légende sous le QR. `{tariff}`, `{code}`. */
+  readonly qrCaption: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
+/** La famille « Folie Event », une section par clé du registre. */
+export interface FolieEventMailsCopy {
+  readonly "folie-event.tickets": FolieEventTicketsCopy;
+  readonly "folie-event.already-registered": FolieEventAlreadyRegisteredCopy;
+  readonly "folie-event.ticket-links": FolieEventTicketLinksCopy;
+  readonly "folie-event.reminder": FolieEventReminderCopy;
+  readonly "folie-event.ticket-cancelled": FolieEventTicketCancelledCopy;
+  readonly "folie-event.event-cancelled": FolieEventEventCancelledCopy;
+  readonly "folie-event.offered": FolieEventOfferedCopy;
+}

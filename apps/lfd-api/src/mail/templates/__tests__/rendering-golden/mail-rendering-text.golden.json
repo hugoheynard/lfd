@@ -486,5 +486,49 @@
     "accountless": {
       "textSha256": "6b5a84dcf3278da9f844284d7c8e1b293c03b906f4217816004e2b9c7b1c8804"
     }
+  },
+  "folie-event.tickets": {
+    "registration": {
+      "textSha256": "822fb7a659df51fb7dce2d1f7040d4ef851b30b6099dae81005108ef72285b70"
+    },
+    "paidWithoutLink": {
+      "textSha256": "2b9fd3e13cdc5a23ce86e73da24701a326d1376b97165ad9177bee61b46fa134"
+    }
+  },
+  "folie-event.already-registered": {
+    "only": {
+      "textSha256": "1490e0d090a2b0f429aa199607aef3d9a5c195c5a57cf595c218c799402332c3"
+    }
+  },
+  "folie-event.ticket-links": {
+    "two": {
+      "textSha256": "b055d71f07e8d075e22429e56766d7178ee423264f38880ffa77b2888810d6f3"
+    }
+  },
+  "folie-event.reminder": {
+    "only": {
+      "textSha256": "f849c0437aebdf7ad5e3026f2e2191e29700b521bb8bb6fccfb188f33b621232"
+    }
+  },
+  "folie-event.ticket-cancelled": {
+    "byHolder": {
+      "textSha256": "7a674edc9d73b9d946a5dc590ceb9625033cd2aba80ebaea9246e80c7492b625"
+    },
+    "byTeamPaid": {
+      "textSha256": "0cb5cac9597b90231eb3f3d3c1d0568406fe1be32f158b29a6a70f374cbffa6b"
+    }
+  },
+  "folie-event.event-cancelled": {
+    "free": {
+      "textSha256": "ab1e4081293be7e75bad30ceb17ec8f69b5e1f548c50cad15f3efd76c892a82d"
+    },
+    "paid": {
+      "textSha256": "1f35b668ed4103629acbcfa2eb48d13d7f8690b2ebfffbad3f037cd92c615049"
+    }
+  },
+  "folie-event.offered": {
+    "only": {
+      "textSha256": "3ef36860692013c611164c866d3253be0e503f9277d032278742f7af7a54b73d"
+    }
   }
 }

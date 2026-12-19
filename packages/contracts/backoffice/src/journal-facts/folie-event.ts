@@ -182,6 +182,16 @@ export const FOLIE_EVENT_FACTS = {
     reason: offerReason(),
     valueCents: cents(),
   }),
+  /**
+   * L'équipe a renvoyé l'e-mail des billets d'une inscription ou d'une
+   * commande (`plan-e2.md`, § 8.2) : le sujet est l'événement ; le détenteur
+   * par son genre et son identifiant, jamais son adresse.
+   */
+  "folie_event_ticket.resent": onRecord({
+    holderType: z.enum(["registration", "purchase"]),
+    holderId: z.string().min(1),
+    count: count(),
+  }),
   "folie_event_ticket.cancelled": onRecord({
     eventId: z.string().min(1),
     code: z.string().min(1),

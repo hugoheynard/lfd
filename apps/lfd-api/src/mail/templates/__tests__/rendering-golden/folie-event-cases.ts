@@ -1,0 +1,67 @@
+import type { MailCases } from "./mail-cases.type.js";
+
+const OCCASION = {
+  eventTitle: "Nuit blanche",
+  startsAt: "2027-03-13T20:00:00.000Z",
+  venueName: "La Folie Douce",
+} as const;
+
+const URL = "https://fe.test/billets#jeton";
+
+const TICKET = { code: "ABCD2345", ticketTypeName: "Entrée", qr: "billet.signature" } as const;
+
+/** Les cas des e-mails de Folie Event (`plan-e2.md`, § 6). */
+export const FOLIE_EVENT_CASES: Pick<
+  MailCases,
+  | "folie-event.tickets"
+  | "folie-event.already-registered"
+  | "folie-event.ticket-links"
+  | "folie-event.reminder"
+  | "folie-event.ticket-cancelled"
+  | "folie-event.event-cancelled"
+  | "folie-event.offered"
+> = {
+  "folie-event.tickets": {
+    registration: {
+      ...OCCASION,
+      organizer: "Folie SAS",
+      tickets: [TICKET, { code: "EFGH6789", ticketTypeName: "Entrée", qr: "billet.deux" }],
+      ticketsUrl: URL,
+      paid: false,
+      locale: "fr",
+    },
+    paidWithoutLink: {
+      ...OCCASION,
+      venueName: null,
+      organizer: "Folie SAS",
+      tickets: [TICKET],
+      ticketsUrl: "",
+      paid: true,
+      locale: "en",
+    },
+  },
+  "folie-event.already-registered": {
+    only: { ...OCCASION, ticketsUrl: URL, locale: "fr" },
+  },
+  "folie-event.ticket-links": {
+    two: {
+      links: [
+        { eventTitle: "Nuit blanche", startsAt: OCCASION.startsAt, ticketsUrl: URL },
+        { eventTitle: "Bal masqué", startsAt: "2027-04-10T19:30:00.000Z", ticketsUrl: URL },
+      ],
+      locale: "fr",
+    },
+  },
+  "folie-event.reminder": { only: { ...OCCASION, ticketsUrl: URL, locale: "fr" } },
+  "folie-event.ticket-cancelled": {
+    byHolder: { ...OCCASION, code: TICKET.code, by: "holder", paid: false, locale: "fr" },
+    byTeamPaid: { ...OCCASION, code: TICKET.code, by: "team", paid: true, locale: "fr" },
+  },
+  "folie-event.event-cancelled": {
+    free: { ...OCCASION, paid: false, locale: "fr" },
+    paid: { ...OCCASION, paid: true, locale: "fr" },
+  },
+  "folie-event.offered": {
+    only: { ...OCCASION, organizer: "Folie SAS", ticket: TICKET, ticketsUrl: URL, locale: "fr" },
+  },
+};

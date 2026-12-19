@@ -1,3 +1,4 @@
+import { imagesOf } from "./layout-images.js";
 import { charterOf, isRenderableUrl } from "./layout-fragments.js";
 import type { LayoutInput, LayoutRow, MailCta } from "./layout-input.js";
 import { effectiveSectionOrder, type LayoutSectionId } from "./layout-sections.js";
@@ -42,13 +43,11 @@ function rowsText(rows: readonly LayoutRow[] | undefined): string {
  * en clair d'un QR y est, et c'est lui qu'on lit quand on ne voit pas l'image.
  */
 function imageText(input: LayoutInput): string {
-  const image = input.image;
-  if (image === undefined) {
-    return "";
-  }
-  return [wrapText(image.alt), wrapText(image.caption ?? "")]
-    .filter((line) => line !== "")
-    .join("\n");
+  return imagesOf(input)
+    .map((image) =>
+      [wrapText(image.alt), wrapText(image.caption ?? "")].filter((line) => line !== "").join("\n"),
+    )
+    .join("\n\n");
 }
 
 /** Les huit sections du corps, en texte ; une section absente vaut la chaîne vide. */

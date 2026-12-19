@@ -2,6 +2,8 @@ import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
 import { company, EVENT_ROOT as ROOT, manage, poster } from "../folie-event-scene.js";
+import { linkAccount, paying, sellingEvent, settled } from "../folie-event-purchases-scene.js";
+import { body, register } from "../folie-event-registration-scene.js";
 import { READY, move, readyEvent } from "../folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -138,4 +140,27 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
       replay: "shown-once",
     };
   },
+  [routeKey("folie-event/ticketing/tickets/http/admin-resend.controller.ts", "resendRegistration")]:
+    async ({ ctx }) => {
+      const legalEntityId = await managedCompany(ctx, "552100554");
+      const event = await readyEvent(ctx, legalEntityId, await poster(ctx, 942));
+      await move(ctx, event.id, "publish", READY).expect(204);
+      const sent = body(event);
+      await register(ctx, event.slug, sent).expect(202);
+      const { id } = await ctx.prisma.folieEventRegistration.findUniqueOrThrow({
+        where: { requestId: sent.requestId },
+      });
+      return { sub: STAFF, path: `${ROOT}/registrations/${id}/resend` };
+    },
+  [routeKey("folie-event/ticketing/tickets/http/admin-resend.controller.ts", "resendPurchase")]:
+    async ({ ctx }) => {
+      const legalEntityId = await managedCompany(ctx, "552100554");
+      await linkAccount(ctx, legalEntityId);
+      const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 943), {
+        capacity: 10,
+      });
+      const buyer = await paying(ctx, event, 1);
+      await settled(ctx, buyer);
+      return { sub: STAFF, path: `${ROOT}/purchases/${buyer.purchaseId}/resend` };
+    },
 };

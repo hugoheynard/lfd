@@ -39,7 +39,7 @@ export interface RegisterInput {
  * impose (`register.ts`).
  */
 export class Registration {
-  private constructor(private readonly state: RegistrationSnapshot) {}
+  private constructor(private state: RegistrationSnapshot) {}
 
   /** @throws {InvalidRegistrationError} un identifiant de demande vide ou trop long. */
   static register(input: RegisterInput): Registration {
@@ -81,6 +81,19 @@ export class Registration {
    */
   isSameRequest(fingerprint: string): boolean {
     return this.state.requestFingerprint === fingerprint;
+  }
+
+  /**
+   * Le rappel de la veille (`plan-e2.md`, § 6) : une fois par inscription.
+   *
+   * @returns `false` : déjà rappelée, rien ne change et aucun e-mail ne part.
+   */
+  remind(at: Date): boolean {
+    if (this.state.remindedAt !== null) {
+      return false;
+    }
+    this.state = { ...this.state, remindedAt: at };
+    return true;
   }
 
   snapshot(): RegistrationSnapshot {

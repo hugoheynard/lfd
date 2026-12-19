@@ -262,6 +262,10 @@ jobs:
           # démarrer. ⚠️ La retirer de GitHub ne la retire pas du Worker.
           FOLIE_EVENT_ACCESS_KEY: ${{ secrets.FOLIE_EVENT_ACCESS_KEY }}
           FOLIE_EVENT_TICKET_KEYS: ${{ secrets.FOLIE_EVENT_TICKET_KEYS }}
+          # Le site public de Folie Event, racine du lien « mes billets » des
+          # e-mails (plan-e2, § 6). Une variable, pas un secret. Absente, les
+          # e-mails partent avec le QR, sans le lien.
+          FOLIE_EVENT_SITE_URL: ${{ vars.FOLIE_EVENT_SITE_URL }}
           # 🔴 La clé du coffre de champs — elle scelle les IBAN de nos clients au
           # repos (AES-256-GCM, 32 octets en base64).
           #
@@ -338,7 +342,7 @@ jobs:
                       CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_ANALYTICS_TOKEN \
                       CLOUDFLARE_API_CONTAINER_APPLICATION_ID \
                       VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT \
-                      FOLIE_EVENT_ACCESS_KEY FOLIE_EVENT_TICKET_KEYS \
+                      FOLIE_EVENT_ACCESS_KEY FOLIE_EVENT_TICKET_KEYS FOLIE_EVENT_SITE_URL \
                       RECOMPUTE_TOKEN \
                       FIELD_ENCRYPTION_KEY BAN_GEOCODER_URL ROUTE_PLANNER_URL ROUTE_PLANNER_TOKEN \
                       CATALOGUE_SNAPSHOT_MEMORY DIAGNOSTIC_SECRET DIAGNOSTIC_BASE_URL \

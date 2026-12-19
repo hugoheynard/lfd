@@ -256,6 +256,41 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "Le contact de l’agence",
     moment: "à chaque annonce aux abonnés de la vitrine",
   },
+  "folie-event.tickets": {
+    title: "Billets de Folie Event",
+    recipient: "La personne inscrite ou l’acheteur",
+    moment: "à l’inscription, au paiement, ou quand l’équipe renvoie les billets",
+  },
+  "folie-event.already-registered": {
+    title: "Vous avez déjà vos billets",
+    recipient: "La personne qui redemande des billets",
+    moment: "quand son adresse a déjà le maximum de billets de la soirée",
+  },
+  "folie-event.ticket-links": {
+    title: "Retrouver mes billets",
+    recipient: "La personne qui demande ses liens",
+    moment: "quand elle demande les liens de ses billets à venir",
+  },
+  "folie-event.reminder": {
+    title: "Rappel de la veille",
+    recipient: "La personne inscrite ou l’acheteur",
+    moment: "moins de 24 heures avant la soirée",
+  },
+  "folie-event.ticket-cancelled": {
+    title: "Billet annulé",
+    recipient: "Le porteur du billet",
+    moment: "quand il rend son billet, ou que l’équipe l’annule",
+  },
+  "folie-event.event-cancelled": {
+    title: "Soirée annulée",
+    recipient: "Chaque personne inscrite, acheteur ou invité",
+    moment: "quand l’équipe annule la soirée",
+  },
+  "folie-event.offered": {
+    title: "Billet offert",
+    recipient: "La personne invitée",
+    moment: "quand l’équipe lui offre un billet",
+  },
 };
 
 /** L"intitulé d"un e-mail ; sa clé, faute de mieux. */

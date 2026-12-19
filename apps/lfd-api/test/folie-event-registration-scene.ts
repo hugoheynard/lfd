@@ -55,10 +55,10 @@ export function register(
   return ctx.http().post(`${PUBLIC}/${slug}/registrations`).set("x-lfc-client-ip", ip).send(sent);
 }
 
-/** Le lien d'accès que l'e-mail portera (E2.3), fabriqué comme l'API le fabrique. */
+/** Le lien d'accès que l'e-mail porte, fabriqué comme l'API le fabrique. */
 export async function accessOf(ctx: E2eContext, requestId: string): Promise<string> {
   const row = await ctx.prisma.folieEventRegistration.findUniqueOrThrow({ where: { requestId } });
-  return ctx.app.get(AccessTokens, { strict: false }).issue(row.id);
+  return ctx.app.get(AccessTokens, { strict: false }).issue({ kind: "registration", id: row.id });
 }
 
 export function myTickets(ctx: E2eContext, token: string): request.Test {

@@ -30,7 +30,8 @@ describe("les espaces", () => {
     expect(mailSpaceOfCharter("internal")).toBe("lfd");
     expect(mailSpaceOfCharter("lfc")).toBe("lfc");
     expect(mailSpaceOfCharter("lfd")).toBe("lfd");
-    expect(MAIL_SPACES).toEqual(["lfc", "lfd"]);
+    expect(mailSpaceOfCharter("folie_event")).toBe("folie_event");
+    expect(MAIL_SPACES).toEqual(["lfc", "lfd", "folie_event"]);
   });
 
   it("ne reconnaît pas `internal` comme un espace", () => {

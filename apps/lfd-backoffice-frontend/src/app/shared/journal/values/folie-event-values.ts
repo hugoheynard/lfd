@@ -18,6 +18,12 @@ export const PURCHASE_UNFULFILLED_REASON = domain('raison d’une commande payé
   session_removed: 'Séance retirée du programme',
 });
 
+/** De qui l'équipe a renvoyé les billets (`folie_event_ticket.resent`). */
+export const TICKET_HOLDER_KIND = domain('détenteur de billets', {
+  registration: 'Une inscription',
+  purchase: 'Une commande',
+});
+
 export const FOLIE_EVENT_VALUES: ValueFamily = {
-  enums: [TICKET_OFFER_REASON, PURCHASE_UNFULFILLED_REASON],
+  enums: [TICKET_OFFER_REASON, PURCHASE_UNFULFILLED_REASON, TICKET_HOLDER_KIND],
 };

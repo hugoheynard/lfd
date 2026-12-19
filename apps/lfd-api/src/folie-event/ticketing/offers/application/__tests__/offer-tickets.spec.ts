@@ -5,12 +5,15 @@ import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { OpenSession } from "../../../../programme/channels/index.js";
+import { folieEventMails } from "../../../mails/application/__tests__/mail-doubles.js";
 import {
   Codes,
+  Keys,
   Names,
   NOW,
   openSession,
   Sessions,
+  Signer,
   STARTS,
   Stock,
   TICKET_TYPE,
@@ -56,6 +59,7 @@ function scene(open: Partial<OpenSession> = {}, companies: readonly string[] = [
   const stock = new Stock(log);
   const offers = new Offers(log);
   const journal = new RecordingJournal();
+  const { mails, mail } = folieEventMails(new Keys(), new Signer());
   const seated = new SeatedOffer(
     new Sessions(
       log,
@@ -68,6 +72,7 @@ function scene(open: Partial<OpenSession> = {}, companies: readonly string[] = [
     tickets,
     new Codes(),
     new FixedIdGenerator(),
+    mails,
   );
   const desk = new GuestDesk(new Scopes(companies), new Names(), journal, new DirectUnitOfWork());
   const clock = new FixedClock(NOW);
@@ -79,8 +84,42 @@ function scene(open: Partial<OpenSession> = {}, companies: readonly string[] = [
   );
   const offer = (sent = payload(), key = "k1") =>
     handler.execute(new OfferTicketsCommand("e1", sent, "staff-1", key));
-  return { log, tickets, stock, offers, journal, offer };
+  return { log, tickets, stock, offers, journal, offer, mail };
 }
+
+describe("OfferTicketsHandler — l'e-mail des billets offerts (plan-e2, § 6)", () => {
+  it("un e-mail par billet, à son invité, dans sa langue, avec son QR et son lien", async () => {
+    const { offer, mail, tickets, offers } = scene();
+    await offer();
+    expect(
+      mail.queued.map(({ template, to, idempotencyKey }) => [template, to, idempotencyKey]),
+    ).toEqual(
+      tickets.rows.map((ticket, i) => [
+        "folie-event.offered",
+        i < 2 ? "ana@example.fr" : "bob@example.fr",
+        `fe.offered:${ticket.id}`,
+      ]),
+    );
+    expect(mail.queued[2]?.data).toMatchObject({
+      locale: "en",
+      ticket: { qr: `qr:${tickets.rows[2]?.id ?? ""}` },
+      ticketsUrl: `https://fe.test/billets#offer:${offers.rows[2]?.id ?? ""}.ok`,
+    });
+  });
+
+  it("rejouée sous la même intention, l'offre ne redemande rien", async () => {
+    const { offer, mail } = scene();
+    await offer();
+    await offer();
+    expect(mail.queued).toHaveLength(3);
+  });
+
+  it("refusée (complète), rien ne part", async () => {
+    const { offer, mail } = scene({ session: { ...openSession().session, capacity: 2 } });
+    await expect(offer()).rejects.toThrow(SessionFullError);
+    expect(mail.queued).toEqual([]);
+  });
+});
 
 describe("OfferTicketsHandler — offrir des billets", () => {
   it("prend toutes les places d'un coup, puis émet une offre et un billet par place", async () => {

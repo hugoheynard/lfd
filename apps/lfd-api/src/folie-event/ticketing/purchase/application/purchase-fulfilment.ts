@@ -76,7 +76,7 @@ export class PurchaseFulfilment {
     await this.issuer.recordSold(purchase.snapshot(), prepared);
     selection.convert();
     await this.selections.save(selection);
-    await this.issuer.issue(prepared);
+    await this.issuer.issue(purchase.snapshot(), prepared);
     purchase.settle(at, "fulfilled");
     await this.purchases.save(purchase);
     return this.funnel.paid(selection.snapshot(), "applied");

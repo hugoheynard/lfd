@@ -37,12 +37,13 @@ function darkPaletteOf(charter: MailRenderCharter): DarkPalette {
 
 /**
  * La variante sombre de chaque charte de modèle AU DÉPART — la même pour les
- * trois. Gardée pour ses lecteurs ; le rendu lit la charte de l'envoi.
+ * chartes. Gardée pour ses lecteurs ; le rendu lit la charte de l'envoi.
  */
 export const MAIL_CHARTER_DARK: Readonly<Record<MailCharter, DarkPalette>> = {
   lfc: darkPaletteOf(STARTING_MAIL_CHARTER),
   lfd: darkPaletteOf(STARTING_MAIL_CHARTER),
   internal: darkPaletteOf(STARTING_MAIL_CHARTER),
+  folie_event: darkPaletteOf(STARTING_MAIL_CHARTER),
 };
 
 /** Les classes que le `<head>` d'un document réarrangé vise. */

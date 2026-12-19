@@ -31,6 +31,7 @@ const ALL_PRESENT: CapabilitySnapshot = {
   hasDayVersionsCache: true,
   hasStampListener: true,
   hasFolieEventKeys: true,
+  hasFolieEventSiteUrl: true,
 };
 
 function without(...keys: readonly (keyof CapabilitySnapshot)[]): CapabilitySnapshot {

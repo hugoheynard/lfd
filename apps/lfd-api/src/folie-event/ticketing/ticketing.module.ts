@@ -42,12 +42,8 @@ import { ListEventGuestsHandler } from "./guests/application/list-event-guests.j
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
 import { PrismaGuestListReader } from "./guests/infrastructure/prisma-guest-list.reader.js";
-import { AccessTokens } from "./keys/domain/access-tokens.js";
-import { TicketSigner } from "./keys/domain/ticket-signer.js";
 import { TicketVerificationKeys } from "./keys/domain/ticket-verification-keys.js";
-import { Ed25519TicketSigner } from "./keys/infrastructure/ed25519-ticket-signer.js";
 import { Ed25519VerificationKeys } from "./keys/infrastructure/ed25519-verification-keys.js";
-import { HmacAccessTokens } from "./keys/infrastructure/hmac-access-tokens.js";
 import { GetOfferReportHandler } from "./offers/application/get-offer-report.js";
 import { OfferTicketsHandler } from "./offers/application/offer-tickets.js";
 import { SeatedOffer } from "./offers/application/seated-offer.js";
@@ -95,18 +91,17 @@ import {
 import { PrismaSelectionRepository } from "./selection/infrastructure/prisma-selection.repository.js";
 import { FolieEventOrderSettlement } from "./purchase/application/folie-event-order-settlement.js";
 import { FUNNEL_CONTROLLERS, FUNNEL_PROVIDERS } from "./funnel/funnel-providers.js";
+import { MAIL_CONTROLLERS, MAIL_PROVIDERS, TICKET_MAIL_PROVIDERS } from "./mails/mail-providers.js";
 import { PROMO_CONTROLLERS, PROMO_PROVIDERS } from "./promo/promo-providers.js";
 import { PURCHASE_CONTROLLERS, PURCHASE_PROVIDERS } from "./purchase/purchase-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
 import { ReturnTicketHandler } from "./tickets/application/return-ticket.js";
-import { RegistrationTicketsReader } from "./tickets/domain/ports/registration-tickets.reader.js";
 import { TicketCodes } from "./tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "./tickets/domain/ports/ticket.repository.js";
 import { AdminTicketsController } from "./tickets/http/admin-tickets.controller.js";
 import { PublicTicketsController } from "./tickets/http/public-tickets.controller.js";
-import { PrismaRegistrationTicketsReader } from "./tickets/infrastructure/prisma-registration-tickets.reader.js";
 import { PrismaTicketRepository } from "./tickets/infrastructure/prisma-ticket.repository.js";
 import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.js";
 
@@ -153,6 +148,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...PURCHASE_CONTROLLERS,
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
+    ...MAIL_CONTROLLERS,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
@@ -166,7 +162,6 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: RegistrationRepository, useClass: PrismaRegistrationRepository },
     { provide: AddressTickets, useClass: PrismaAddressTickets },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
-    { provide: RegistrationTicketsReader, useClass: PrismaRegistrationTicketsReader },
     { provide: TicketCodes, useClass: RandomTicketCodes },
     { provide: OfferedTickets, useClass: PrismaOfferedTickets },
     { provide: TicketOfferRepository, useClass: PrismaTicketOfferRepository },
@@ -183,16 +178,6 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: DoorTicketTallyReader, useClass: PrismaDoorTicketTallyReader },
     { provide: DoorFlaggedPassagesReader, useClass: PrismaDoorFlaggedPassagesReader },
     { provide: TicketEntries, useClass: PrismaTicketEntries },
-    {
-      provide: AccessTokens,
-      useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
-      inject: [AppConfig],
-    },
-    {
-      provide: TicketSigner,
-      useFactory: (config: AppConfig) => new Ed25519TicketSigner(config.folieEventTicketKeys()),
-      inject: [AppConfig],
-    },
     {
       provide: TicketVerificationKeys,
       useFactory: (config: AppConfig) => new Ed25519VerificationKeys(config.folieEventTicketKeys()),
@@ -228,6 +213,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...PURCHASE_PROVIDERS,
     ...PROMO_PROVIDERS,
     ...FUNNEL_PROVIDERS,
+    ...TICKET_MAIL_PROVIDERS,
+    ...MAIL_PROVIDERS,
   ],
   exports: [FolieEventOrderSettlement],
 })

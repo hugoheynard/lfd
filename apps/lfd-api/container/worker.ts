@@ -184,6 +184,9 @@ const RUNTIME_KEYS = [
   // de démarrer.
   "FOLIE_EVENT_ACCESS_KEY",
   "FOLIE_EVENT_TICKET_KEYS",
+  // Le site public de Folie Event, où mène le lien « mes billets » de ses
+  // e-mails. Absent, les e-mails partent avec le QR, sans le lien.
+  "FOLIE_EVENT_SITE_URL",
   // 🔴 La clé du coffre de champs, qui scelle les IBAN de nos clients au repos.
   //
   // Sans elle dans cette liste, le container ne la recevrait JAMAIS — et comme
@@ -879,6 +882,21 @@ async function triggerPlannerSweep(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et demande le rappel de la veille des inscriptions de
+ * Folie Event (`documentation/folie-event/plan-e2.md`, § 6). Sur le cron
+ * HORAIRE : une heure manquée se rattrape à la suivante. Même porte et même
+ * jeton que la boîte d'envoi ; idempotent (`reminded_at` posé dans la
+ * transaction qui demande l'e-mail, conditionnellement).
+ */
+async function triggerFolieEventReminders(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/reminders/sweep");
+}
+
+/**
  * Les passages du cron horaire, chacun pour soi : l'échec de l'un ne prive
  * pas l'autre de son tour (`postSweep` l'écrit dans les logs du Worker).
  */
@@ -888,6 +906,7 @@ async function hourlySweeps(env: Env): Promise<void> {
     triggerDeliveryNotesReconcile(env),
     triggerFirstPaymentsReplay(env),
     triggerRecurringOccurrences(env),
+    triggerFolieEventReminders(env),
   ]);
 }
 

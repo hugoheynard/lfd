@@ -5,7 +5,7 @@ import {
   type OpenSession,
   type PublishedEvent,
 } from "../../../../programme/channels/index.js";
-import { AccessTokens } from "../../../keys/domain/access-tokens.js";
+import { AccessTokens, type TicketHolder } from "../../../keys/domain/access-tokens.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
 import { TicketSigner } from "../../../keys/domain/ticket-signer.js";
 import { SeatStock } from "../../../seats/domain/ports/seat-stock.js";
@@ -89,13 +89,25 @@ export class Keys extends AccessTokens {
   assertReady(): void {
     if (!this.ready) throw new TicketingKeysMissingError();
   }
-  issue(registrationId: string): string {
+  /** `registration:r1.ok` : le genre et l'identifiant en clair, la signature « ok ». */
+  issue(holder: TicketHolder): string {
     this.assertReady();
-    return `${registrationId}.ok`;
+    return `${holder.kind}:${holder.id}.ok`;
   }
-  open(token: string): string | null {
+  open(token: string): TicketHolder | null {
     this.assertReady();
-    return token.endsWith(".ok") ? token.slice(0, -".ok".length) : null;
+    if (!token.endsWith(".ok")) {
+      return null;
+    }
+    const body = token.slice(0, -".ok".length);
+    const [kind, id] = body.includes(":") ? body.split(":") : ["registration", body];
+    if (id === undefined || id === "") {
+      return null;
+    }
+    if (kind === "registration" || kind === "purchase" || kind === "offer") {
+      return { kind, id };
+    }
+    return null;
   }
 }
 
@@ -188,6 +200,19 @@ export class Registrations extends RegistrationRepository {
     );
     if (!taken) this.rows.push(registration);
     return Promise.resolve(!taken);
+  }
+  load(registrationId: string): Promise<Registration | null> {
+    return Promise.resolve(this.rows.find((row) => row.id === registrationId) ?? null);
+  }
+  /** Comme en base : posé une fois ; l'écriture suivante ne change rien. */
+  readonly reminded = new Set<string>();
+  saveReminder(registration: Registration): Promise<boolean> {
+    this.log.push("rappel posé");
+    if (this.reminded.has(registration.id)) {
+      return Promise.resolve(false);
+    }
+    this.reminded.add(registration.id);
+    return Promise.resolve(registration.snapshot().remindedAt !== null);
   }
 }
 

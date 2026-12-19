@@ -68,7 +68,7 @@ export class LatePayment {
     if (selection.retakePromo()) {
       await this.selections.save(selection);
     }
-    await this.issuer.issue(prepared);
+    await this.issuer.issue(snapshot, prepared);
     purchase.settle(at, fulfilment);
     await this.purchases.save(purchase);
     if (fulfilment === "overbooked") {

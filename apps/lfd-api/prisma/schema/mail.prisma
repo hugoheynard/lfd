@@ -25,7 +25,7 @@ model MailRequest {
   id              String               @id
   /// La clé du registre `B2bMails` (`customer.order-ready`).
   template        String               @db.VarChar(80)
-  /// L'espace du modèle, `lfc` ou `lfd` (CHECK en base, C3).
+  /// L'espace du modèle, `lfc`, `lfd` ou `folie_event` (CHECK en base, C3).
   brand           String               @db.VarChar(16)
   /// L'adresse du destinataire.
   recipient       String               @db.VarChar(320)
@@ -233,10 +233,10 @@ model MailDocumentVersion {
 }
 
 /// La charte graphique d'un espace d'e-mails (plan
-/// `plan-editeur-par-blocs.md`, § 25, C1) — `lfc` ou `lfd`. Pas de ligne = la
+/// `plan-editeur-par-blocs.md`, § 25, C1) — `lfc`, `lfd` ou `folie_event`. Pas de ligne = la
 /// charte de départ, calculée depuis les constantes du rendu.
 model MailCharter {
-  /// L'espace (`lfc`, `lfd`) ; `internal` est rangé dans `lfd`.
+  /// L'espace (`lfc`, `lfd`, `folie_event`) ; `internal` est rangé dans `lfd`.
   space            String    @id @db.VarChar(16)
   /// Monte à chaque écriture : le verrou entre deux rédacteurs.
   revision         Int
@@ -284,7 +284,7 @@ model MailCharterVersion {
 /// `marketing` sans ligne `marketing` part sous l'identité `transactional` de
 /// son espace. `lfd` n'a jamais de ligne `marketing` (contrainte en base).
 model MailSenderIdentity {
-  /// L'espace (`lfc`, `lfd`) ; `internal` est rangé dans `lfd`.
+  /// L'espace (`lfc`, `lfd`, `folie_event`) ; `internal` est rangé dans `lfd`.
   space          String   @db.VarChar(16)
   /// La nature des e-mails que l'identité signe : `transactional`, `marketing`.
   nature         String   @default("transactional") @db.VarChar(16)
@@ -317,7 +317,7 @@ model MailSenderIdentity {
 /// supprimer reviendrait à réécrire à quelqu'un qui a dit non.
 model MailMarketingPreference {
   id                  String    @id
-  /// L'espace qui écrit (`lfc` | `lfd`, CHECK en base).
+  /// L'espace qui écrit (`lfc` | `lfd` | `folie_event`, CHECK en base).
   space               String    @db.VarChar(16)
   /// L'adresse en minuscules ; `null` une fois effacée (seulement `unsubscribed`).
   recipientKey        String?   @map("recipient_key") @db.VarChar(320)

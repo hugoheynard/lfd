@@ -1,0 +1,91 @@
+import type { ContentLocale } from "@lfd/contracts";
+
+/**
+ * **La soirée**, telle qu'un e-mail de Folie Event la situe
+ * (`documentation/folie-event/plan-e2.md`, § 6) : la copie que le billet a
+ * gardée à son émission (§ 5.6), jamais la fiche relue — corriger la fiche
+ * ensuite ne change pas ce qu'on a promis.
+ */
+export interface FolieEventOccasion {
+  /** Le titre, déjà dans la langue du destinataire. */
+  readonly eventTitle: string;
+  /** Le début de la séance, en ISO 8601 ; l'e-mail l'écrit à l'heure de Paris. */
+  readonly startsAt: string;
+  /** `null` : la ligne « où » manque. */
+  readonly venueName: string | null;
+}
+
+/** Un billet dans un e-mail : son QR, son tarif, son code en clair. */
+export interface FolieEventMailTicket {
+  /** Le code court, celui qui se dicte à la porte. */
+  readonly code: string;
+  /** Le nom du tarif, dans la langue du destinataire. */
+  readonly ticketTypeName: string;
+  /** Le jeton signé que le QR porte (Ed25519, `plan-e2.md`, § 5.4). */
+  readonly qr: string;
+}
+
+/**
+ * **Vos billets** (`folie-event.tickets`) : une inscription émise, un achat
+ * payé, ou le renvoi demandé par l'équipe. Un QR par billet valide.
+ */
+export interface FolieEventTicketsMailData extends FolieEventOccasion {
+  /** La société qui organise, telle que le billet l'imprime. */
+  readonly organizer: string;
+  readonly tickets: readonly FolieEventMailTicket[];
+  /** Le lien « mes billets », jeton compris ; vide : pas de bouton. */
+  readonly ticketsUrl: string;
+  /** Un achat payé ? L'introduction remercie ; aucune coordonnée bancaire n'y figure jamais. */
+  readonly paid: boolean;
+  readonly locale: ContentLocale;
+}
+
+/** **Vous avez déjà vos billets** (`folie-event.already-registered`). */
+export interface FolieEventAlreadyRegisteredMailData extends FolieEventOccasion {
+  /** Le lien de l'inscription qui tient déjà les billets ; vide : pas de bouton. */
+  readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}
+
+/** Une soirée à venir dans « retrouver mes billets ». */
+export interface FolieEventTicketLink {
+  readonly eventTitle: string;
+  readonly startsAt: string;
+  readonly ticketsUrl: string;
+}
+
+/** **Retrouver mes billets** (`folie-event.ticket-links`). */
+export interface FolieEventTicketLinksMailData {
+  readonly links: readonly FolieEventTicketLink[];
+  readonly locale: ContentLocale;
+}
+
+/** **C'est demain** (`folie-event.reminder`). */
+export interface FolieEventReminderMailData extends FolieEventOccasion {
+  readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}
+
+/** **Un billet annulé** (`folie-event.ticket-cancelled`). */
+export interface FolieEventTicketCancelledMailData extends FolieEventOccasion {
+  readonly code: string;
+  /** `holder` : rendu par son porteur ; `team` : annulé par l'équipe. */
+  readonly by: "holder" | "team";
+  /** Un billet payé : la phrase du remboursement, sans coordonnées. */
+  readonly paid: boolean;
+  readonly locale: ContentLocale;
+}
+
+/** **La soirée est annulée** (`folie-event.event-cancelled`). */
+export interface FolieEventEventCancelledMailData extends FolieEventOccasion {
+  readonly paid: boolean;
+  readonly locale: ContentLocale;
+}
+
+/** **Un billet offert** (`folie-event.offered`) — un e-mail par billet. */
+export interface FolieEventOfferedMailData extends FolieEventOccasion {
+  readonly organizer: string;
+  readonly ticket: FolieEventMailTicket;
+  readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}

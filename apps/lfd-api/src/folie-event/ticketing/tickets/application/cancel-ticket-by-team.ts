@@ -4,8 +4,11 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { OpenSessions } from "../../../programme/channels/index.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SeatReturn } from "../../seats/domain/seat-claim.js";
+import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { GuestDesk, type GuestFact } from "../../shared/application/guest-desk.js";
+import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
+import { holderOfTicket } from "../domain/ticket-holder.js";
 import { TeamTicketNotFoundError } from "../domain/ticket-errors.js";
 import type { TeamCancellation, Ticket } from "../domain/ticket.js";
 
@@ -28,7 +31,9 @@ const TICKET_SUBJECT = "folie_event_ticket";
  *
  * L'ordre des verrous est celui de « rendre un billet » : l'événement (en
  * partage, par `OpenSessions`), puis le billet, puis la jauge. Seule la ligne
- * que cet appel a réellement annulée rend sa place.
+ * que cet appel a réellement annulée rend sa place. Son détenteur en est
+ * averti dans la même transaction (`folie-event.ticket-cancelled`,
+ * `fe.cancelled:<billet>`) ; payé, l'e-mail dit que le remboursement suit.
  */
 @CommandHandler(CancelTicketByTeamCommand)
 export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketByTeamCommand, void> {
@@ -37,6 +42,8 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
     private readonly tickets: TicketRepository,
     private readonly sessions: OpenSessions,
     private readonly stock: SeatStock,
+    private readonly holders: HolderTicketsReader,
+    private readonly mails: FolieEventMails,
     private readonly clock: Clock,
   ) {}
 
@@ -68,8 +75,17 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       if (done.seatReturns) {
         await this.giveBack(ticket);
       }
+      await this.tellHolder(ticket);
       return factOf(ticket, done);
     });
+  }
+
+  private async tellHolder(ticket: Ticket): Promise<void> {
+    const snapshot = ticket.snapshot();
+    const found = await this.holders.of(holderOfTicket(snapshot));
+    if (found !== null) {
+      await this.mails.ticketCancelled(found, snapshot, "team");
+    }
   }
 
   private async giveBack(ticket: Ticket): Promise<void> {

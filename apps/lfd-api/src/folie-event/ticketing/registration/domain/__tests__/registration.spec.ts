@@ -35,4 +35,12 @@ describe("Registration — une inscription", () => {
     expect(() => registered("  ")).toThrow(InvalidRegistrationError);
     expect(() => registered("x".repeat(101))).toThrow(InvalidRegistrationError);
   });
+
+  it("se rappelle une fois : le second rappel ne change rien", () => {
+    const registration = registered();
+    const later = new Date(AT.getTime() + 60_000);
+    expect(registration.remind(AT)).toBe(true);
+    expect(registration.remind(later)).toBe(false);
+    expect(registration.snapshot().remindedAt).toEqual(AT);
+  });
 });

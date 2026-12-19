@@ -3,15 +3,21 @@ import { RecordingJournal } from "../../../../../platform/journal/__tests__/reco
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { Scopes } from "../../../offers/application/__tests__/offer-doubles.js";
 import {
+  Keys,
   Names,
   NOW,
   openSession,
   Sessions,
+  Signer,
   STARTS,
   Stock,
   Tickets,
 } from "../../../registration/application/__tests__/registration-doubles.js";
 import { GuestDesk } from "../../../shared/application/guest-desk.js";
+import {
+  folieEventMails,
+  HoldersFromTickets,
+} from "../../../mails/application/__tests__/mail-doubles.js";
 import {
   InvalidTicketError,
   TeamTicketNotFoundError,
@@ -55,17 +61,42 @@ function teamScene(at = NOW, companies: readonly string[] = ["arcs"]) {
   stock.taken = 2;
   const journal = new RecordingJournal();
   const desk = new GuestDesk(new Scopes(companies), new Names(), journal, new DirectUnitOfWork());
+  const { mails, mail } = folieEventMails(new Keys(), new Signer());
   const handler = new CancelTicketByTeamHandler(
     desk,
     tickets,
     new Sessions(log, openSession()),
     stock,
+    new HoldersFromTickets(tickets),
+    mails,
     new FixedClock(at),
   );
   const cancel = (ticketId = "tk2", reason = "Doublon") =>
     handler.execute(new CancelTicketByTeamCommand(ticketId, reason, "staff-1"));
-  return { log, stock, journal, cancel, tickets };
+  return { log, stock, journal, cancel, tickets, mail };
 }
+
+describe("CancelTicketByTeamHandler — l'e-mail de l'annulation (plan-e2, § 6)", () => {
+  it("le détenteur est averti par l'équipe, une seule fois même refait", async () => {
+    const { cancel, mail } = teamScene();
+    await cancel();
+    await cancel();
+    expect(mail.queued).toMatchObject([
+      {
+        template: "folie-event.ticket-cancelled",
+        to: "ana@example.fr",
+        idempotencyKey: "fe.cancelled:tk2",
+        data: { by: "team", paid: false },
+      },
+    ]);
+  });
+
+  it("refusé (hors du mur), rien ne part", async () => {
+    const { cancel, mail } = teamScene(NOW, ["autre"]);
+    await expect(cancel()).rejects.toBeInstanceOf(TeamTicketNotFoundError);
+    expect(mail.queued).toEqual([]);
+  });
+});
 
 describe("CancelTicketByTeamHandler — l'équipe annule un billet", () => {
   it("avant la séance : annulé, la place revient, le geste se journalise sans nommer qui le tient", async () => {
@@ -140,8 +171,25 @@ describe("CancelledEventTickets — les billets d'une soirée annulée", () => {
     stock.taken = 4;
     tickets.rows[2]?.returnByHolder(NOW, STARTS);
     stock.taken = 3;
-    return { log, tickets, stock, port: new CancelledEventTickets(tickets, stock) };
+    const { mails, mail } = folieEventMails(new Keys(), new Signer());
+    const port = new CancelledEventTickets(tickets, stock, new HoldersFromTickets(tickets), mails);
+    return { log, tickets, stock, port, mail };
   }
+
+  it("un e-mail par détenteur dont un billet vient d'être annulé, une seule fois", async () => {
+    const { port, mail } = eventScene();
+    await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);
+    await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);
+    expect(mail.queued).toMatchObject([
+      {
+        template: "folie-event.event-cancelled",
+        to: "ana@example.fr",
+        idempotencyKey: "fe.event-cancelled:r1",
+        subjects: [{ type: "folie_event_registration", id: "r1" }],
+        data: { paid: false, locale: "fr" },
+      },
+    ]);
+  });
 
   it("annule chaque billet valide de la soirée, puis rend ses places, une remise par séance", async () => {
     const { log, tickets, stock, port } = eventScene();

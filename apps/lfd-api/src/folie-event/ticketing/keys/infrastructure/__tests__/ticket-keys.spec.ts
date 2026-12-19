@@ -61,18 +61,35 @@ describe("le QR d'un billet, signé en Ed25519 (§ 5.4)", () => {
 
 describe("le lien d'accès, en HMAC (§ 5.2)", () => {
   const tokens = new HmacAccessTokens(randomBytes(32));
+  const registration = { kind: "registration", id: "reg_01" } as const;
 
   it("ouvre l'inscription qu'il désigne, et rien d'autre", () => {
-    const token = tokens.issue("reg_01");
-    expect(tokens.open(token)).toBe("reg_01");
+    const token = tokens.issue(registration);
+    expect(token.startsWith("reg_01.")).toBe(true);
+    expect(tokens.open(token)).toEqual(registration);
     expect(tokens.open(token.replace("reg_01", "reg_02"))).toBeNull();
     expect(tokens.open(tampered(token))).toBeNull();
     expect(tokens.open("pas-un-jeton")).toBeNull();
   });
 
+  it("ouvre une commande et un billet offert, chacun pour son genre", () => {
+    const purchase = { kind: "purchase", id: "pur_01" } as const;
+    const offer = { kind: "offer", id: "off_01" } as const;
+    expect(tokens.open(tokens.issue(purchase))).toEqual(purchase);
+    expect(tokens.open(tokens.issue(offer))).toEqual(offer);
+  });
+
+  it("un jeton de commande ne s'ouvre pas comme une inscription du même identifiant", () => {
+    const asPurchase = tokens.issue({ kind: "purchase", id: "reg_01" });
+    const mac = asPurchase.slice(asPurchase.lastIndexOf(".") + 1);
+    expect(tokens.open(`reg_01.${mac}`)).toBeNull();
+    expect(tokens.open(asPurchase.replace("p-", "o-"))).toBeNull();
+    expect(tokens.open(`p-.${mac}`)).toBeNull();
+  });
+
   it("un jeton d'une autre clé ne s'ouvre pas", () => {
     const other = new HmacAccessTokens(randomBytes(32));
-    expect(tokens.open(other.issue("reg_01"))).toBeNull();
+    expect(tokens.open(other.issue(registration))).toBeNull();
   });
 
   it("sans clé, chaque usage le dit", () => {
