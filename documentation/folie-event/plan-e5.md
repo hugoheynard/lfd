@@ -6,7 +6,8 @@
 > **E5.3a** (`fb41e192c7`) : la lecture du billet reporté et réémis ;
 > **E5.3b** (`db1b8ffe6c`) : le report d'une séance, la demande de remboursement après
 > report, et le compteur d'échecs de l'exécuteur (dette d'E5.2) ;
-> **E5.4 bâti, pas commité** (2026-12-19) : le bilan d'un événement.
+> **E5.4 bâti, pas commité** (2026-12-19) : le bilan d'un événement ;
+> **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal.
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -1009,3 +1010,50 @@ venueId }`, droit `folie_event_programme`). La version vue est celle de
   retirent personne.
 - **Ce qu'E5.4 ne fait pas** : l'écran du bilan (front) ; un détail par séance ou par
   tarif.
+
+**E5.5** (aucune migration ; code sous
+`apps/lfd-api/src/folie-event/ticketing/fiscal-export/`, route
+`GET /folie-event/admin/fiscal-export?legalEntityId=&from=&to=`, droit
+`folie_event_fiscal`, `ZodQuery` strict) :
+
+- **« Comme La Folie Coffee » se lit comme la FORME du fichier, pas comme le
+  journal VE3.** L'export du commerce (`lafoliecoffee/accounting/`, ouvert le
+  2026-12-20) est un journal d'écritures **par pièce** — facture ou avoir numéroté,
+  compte client, comptes de produit et de TVA par taux de l'activité —, gardé et
+  exporté une fois. Folie Event n'a **aucune pièce** avant E5.6, et ses comptes
+  (`ENTITY_VAT_ACCOUNTS`, comptes de produit par activité) vivent dans le commerce,
+  que la matrice interdit d'importer. Écrire un VE3 sur des commandes sans numéro
+  de facture aurait inventé des pièces. E5.5 bâtit donc le registre du § 6.5 —
+  une ligne par vente d'origine — **dans le format des fichiers du commerce**
+  (`platform/csv` : `;`, virgule décimale, UTF-8 avec BOM, CRLF, tout cité,
+  injection de formule neutralisée), téléchargé en `text/csv`. **Le journal VE3 de la
+  billetterie et le « compte client commun » des particuliers (q12) sont à
+  E5.6**, avec les factures qu'ils exportent ; ses comptes devront être une
+  donnée de Folie Event (ou de `legal-entities`), pas une copie du commerce.
+- **Une lecture, pas une pièce** : le fichier se recalcule à chaque appel, rien
+  ne se garde (§ 9 « lecture seule »). Il se relit à l'identique tant que rien
+  ne bouge ; un remboursement le change, et c'est voulu — il dit l'état final.
+- **La période** : des jours de Paris, tous deux compris, au plus 366
+  (`FiscalPeriod`, refus nommés : à l'envers, trop longue, jour inexistant).
+  Une vente s'y place par `issued_at` **du billet d'origine** comparé à minuit
+  de Paris. Une société hors du mur (ou inconnue) répond 404.
+- **La chaîne d'un report** se suit en SQL (CTE récursive sur `reissued_from`) :
+  séance finale, lieu, état et date d'annulation viennent du dernier billet ;
+  le reste est imprimé sur le billet d'origine (`print_*`). Le remboursement
+  décidé est la somme des lignes de décision de toute la chaîne.
+- **Colonnes** : exploitant, événement, séance d'origine, séance finale, lieu
+  (final), tarif, mention (Payant / Offert / Gratuit), prix TTC, taux, code du
+  billet d'origine, commande (son identifiant : une commande n'a pas de
+  numéro), état de la commande, état du billet, remboursement décidé, émis le,
+  annulé le. Une valeur inconnue en base (mention, état, motif) refuse le
+  fichier entier, en nommant le billet, plutôt que d'écrire un mot inventé.
+- **Le montant d'un remboursement « à la main » n'est pas ajouté** (signalé
+  par E5.4). Un registre par billet n'en a pas besoin : la ligne dit le prix
+  payé, l'état de la commande « Remboursée à la main » et laisse le
+  remboursement décidé vide. Une colonne saisie au geste demanderait d'élargir
+  le corps de la route servie et ne vaudrait que pour l'avenir, alors
+  qu'E5.1b a remplacé ce geste par un vrai remboursement. Doute écrit : si le
+  cabinet demande ce montant (pour le VE3 d'E5.6, un avoir), il faudra
+  l'ajouter alors, colonne nullable additive, saisie facultative.
+- **Ce qu'E5.5 ne fait pas** : l'écran (front) ; le journal VE3 (E5.6) ;
+  SIBIL (E5.8).
