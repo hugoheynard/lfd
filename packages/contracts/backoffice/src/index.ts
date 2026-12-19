@@ -617,7 +617,9 @@ export type {
 } from "./production-plan-versions.js";
 export type {
   ProductionBatchQuery,
+  ProductionBatchSheet,
   ProductionBatchView,
+  ProductionSheetSettlement,
   ProductionDayStatus,
 } from "./production-sheet.js";
 export {

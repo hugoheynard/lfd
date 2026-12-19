@@ -4,9 +4,9 @@ import type {
   OrderStatus,
   OrderView,
   OutsideSettlementView,
-  AtelierSheet,
   SheetCustomer,
 } from "@lfd/contracts";
+import type { ProductionBatchSheet } from "@lfd/backoffice-contracts";
 
 import type { OrderOfferReason } from "../value-objects/order-offer.js";
 import type { OrderRevisionStamp } from "../services/order-sheet.js";
@@ -180,7 +180,7 @@ export abstract class OrderReader {
    * garde son propre statut — lui donner celui du plan le viderait dès l'arrêt
    * de la journée, c'est-à-dire au moment où on l'imprime.
    */
-  abstract listForProduction(date: string): Promise<readonly AtelierSheet[]>;
+  abstract listForProduction(date: string): Promise<readonly ProductionBatchSheet[]>;
 }
 
 /**

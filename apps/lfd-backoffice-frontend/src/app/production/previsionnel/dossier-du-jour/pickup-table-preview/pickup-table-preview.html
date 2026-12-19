@@ -1,0 +1,50 @@
+@for (site of sites(); track site.key) {
+  <article class="pt-sheet" data-pickup-site>
+    <header class="pt-head">
+      <p class="pt-batch">Lot du {{ dayLabel() }}</p>
+      <h2 class="pt-title">{{ site.label }} — retraits particuliers</h2>
+    </header>
+    <table class="pt-table">
+      <thead>
+        <tr>
+          <th scope="col">Heure</th>
+          <th scope="col">Client</th>
+          <th scope="col">Téléphone</th>
+          <th scope="col">Commande</th>
+          <th scope="col">Règlement</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of site.rows; track row.orderId) {
+          <tr data-pickup-row>
+            <td class="pt-time">
+              @if (row.fulfillment.window; as window) {
+                {{ windowLabel(window) }}
+              }
+            </td>
+            <td>
+              <span class="pt-name">{{ customerName(row) }}</span>
+              <span class="pt-reference">{{ row.reference }}</span>
+            </td>
+            <td class="pt-phone">{{ row.customerPhone }}</td>
+            <td>
+              <ul class="pt-lines">
+                @for (line of row.lines; track $index) {
+                  <li>{{ figure(line.quantity, line.saleUnit) }} {{ line.productName }}</li>
+                }
+              </ul>
+              @if (row.note !== '') {
+                <p class="pt-note">{{ row.note }}</p>
+              }
+            </td>
+            <td data-settlement>{{ row.settlement?.label ?? '' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="pt-summary" data-pickup-summary>
+      <span class="pt-summary-label">À préparer pour ce point de retrait :</span>
+      {{ summaryOf(site) }}
+    </p>
+  </article>
+}

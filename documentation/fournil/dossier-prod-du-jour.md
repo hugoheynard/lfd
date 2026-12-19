@@ -297,8 +297,19 @@ fenêtre d'impression la coche comme les autres et propose « Retraits
 particuliers : comme le réglage / un bon par commande / un tableau », qui
 envoie `layout` (rien quand le tirage suit le réglage).
 
-Reste à faire : l'onglet « Retraits particuliers » de l'aperçu à l'écran
-(Prévisionnel › Dossier du jour), qui montrerait le même tableau.
+L'aperçu (Prévisionnel › Dossier du jour) a un onglet « Retraits
+particuliers », présent dès qu'un particulier vient chercher sa commande : une
+feuille par point de retrait, mêmes colonnes et même classement que le PDF
+(`public-pickup-table.ts`, sur `compareDossierSheets`), récapitulatif « À
+préparer » dessous. La fiche du lot (`ProductionBatchSheet`,
+`GET admin/production/batch/:date`) porte pour cela `clientele`,
+`pickupSiteId`, `customerPhone` et `settlement`, composés par les fonctions
+mêmes de l'arrêt (`production-batch-sheet-extras.ts`) ; ces champs ne sont pas
+sur `AtelierSheet`, contrat partagé. Le rangement servi
+(`ProductionGroupingView.dossierPublicPickupLayout`) dit le format : en
+`table`, l'onglet Bons ne montre plus ces commandes, comme le papier. Une
+différence avec le papier : l'aperçu ne montre pas les options d'un article,
+que la fiche du lot ne porte pas.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

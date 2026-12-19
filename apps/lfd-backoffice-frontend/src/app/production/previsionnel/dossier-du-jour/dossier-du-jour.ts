@@ -23,12 +23,12 @@ import {
 } from 'fold-ng';
 import {
   compareDossierSheets,
+  type ProductionBatchSheet,
   type ProductionBatchView,
   type ProductionDayResuppliesView,
   type ProductionGroupingView,
   type SortableDossierSheet,
 } from '@lfd/backoffice-contracts';
-import type { AtelierSheet } from '@lfd/contracts';
 
 import { FicheProduction } from '../../fiche-production/fiche-production';
 import { productionRecap, recapSkus, resupplyPieces, totalPieces } from '../../production-recap';
@@ -46,14 +46,23 @@ import {
   type DossierPrintDialogData,
 } from './dossier-print-dialog/dossier-print-dialog';
 import { resupplySheetsOf } from './resupply-sheets';
+import { PickupTablePreview } from './pickup-table-preview/pickup-table-preview';
+import { publicPickupTableOf, sheetsOfBons } from './public-pickup-table';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-/** Les deux lectures d'un même lot. On ouvre sur la fabrication. */
+/** Les lectures d'un même lot. On ouvre sur la fabrication. */
 const VIEWS: readonly FoldViewToggleOption[] = [
   { value: 'recap', label: 'Récapitulatif', icon: 'list' },
   { value: 'bons', label: 'Bons', icon: 'receipt' },
 ];
+
+/** L'onglet du tableau, présent quand un particulier vient chercher sa commande. */
+const PICKUP_TABLE_VIEW: FoldViewToggleOption = {
+  value: 'pickups',
+  label: 'Retraits particuliers',
+  icon: 'list',
+};
 
 const DAY_LABEL = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
@@ -69,7 +78,7 @@ function isoDay(date: Date): string {
 }
 
 /** Ce que le tri lit d'une fiche : le nom et l'heure qu'elle affiche. */
-function sortKeyOf(sheet: AtelierSheet): SortableDossierSheet {
+function sortKeyOf(sheet: ProductionBatchSheet): SortableDossierSheet {
   const { customer, fulfillment, reference } = sheet;
   return {
     reference,
@@ -144,6 +153,7 @@ export function defaultDossierDate(): string {
     FoldLoadingStateComponent,
     FoldPopoverTriggerDirective,
     FoldViewToggleComponent,
+    PickupTablePreview,
     PlanVersionsSection,
   ],
   templateUrl: './dossier-du-jour.html',
@@ -172,7 +182,16 @@ export class DossierDuJour {
   readonly date = model<string>(defaultDossierDate());
 
   protected readonly view = signal<string>('recap');
-  protected readonly views = VIEWS;
+  /** L'onglet affiché : une journée sans retrait particulier ramène au récapitulatif. */
+  protected readonly shownView = computed(() =>
+    this.view() === PICKUP_TABLE_VIEW.value && this.pickupSites().length === 0
+      ? 'recap'
+      : this.view(),
+  );
+  /** L'onglet « Retraits particuliers » n'existe que s'il a une ligne à montrer. */
+  protected readonly views = computed<readonly FoldViewToggleOption[]>(() =>
+    this.pickupSites().length === 0 ? VIEWS : [...VIEWS, PICKUP_TABLE_VIEW],
+  );
 
   private readonly batch = signal<ProductionBatchView | null>(null);
   /** Le rangement servi des SKU du lot (plan des postes, § 3.7). `null` : pas lu. */
@@ -185,6 +204,15 @@ export class DossierDuJour {
       compareDossierSheets(order, sortKeyOf(left), sortKeyOf(right)),
     );
   });
+  /** Le tableau des retraits particuliers, rangé comme le papier. */
+  protected readonly pickupSites = computed(() => publicPickupTableOf(this.sheets()));
+  /**
+   * Les bons de l'onglet Bons : au format `table`, le papier ne tire pas de bon
+   * pour un retrait particulier — l'aperçu non plus.
+   */
+  protected readonly bonSheets = computed(() =>
+    sheetsOfBons(this.sheets(), this.grouping()?.dossierPublicPickupLayout ?? 'sheets'),
+  );
   /**
    * 🔴 Le rangement ou les rayons n'ont-ils pas pu être lus ?
    *

@@ -122,4 +122,25 @@ describe("GetProductionGroupingHandler — le rangement servi au front", () => {
       expect(view.entries[0]?.kind).not.toBe("off_catalog");
     },
   );
+
+  it("sert le format des retraits particuliers : l'aperçu retire des bons ce que le papier met au tableau", async () => {
+    const settings = new InMemoryDisplaySettings(
+      ProductionDisplaySettings.of({
+        showSubcategories: false,
+        grouping: "shelf",
+        dossierPublicPickupLayout: "table",
+      }),
+    );
+    const handler = new GetProductionGroupingHandler(
+      settings.reader(),
+      new GroupingSourceReading(
+        new FixedProductionArticles([article("QUI-8", "QUI", SAVORY)]),
+        new UnreadWorkstationOfProducts(),
+      ),
+    );
+
+    const view = await handler.execute(new GetProductionGroupingQuery(["QUI-8"]));
+
+    expect(view.dossierPublicPickupLayout).toBe("table");
+  });
 });

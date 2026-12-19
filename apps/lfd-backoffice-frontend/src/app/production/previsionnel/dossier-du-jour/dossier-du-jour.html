@@ -15,8 +15,8 @@
     <fold-view-toggle
       size="sm"
       ariaLabel="Lecture du lot"
-      [options]="views"
-      [value]="view()"
+      [options]="views()"
+      [value]="shownView()"
       (valueChange)="view.set($event)"
     />
     <p class="pr-count">
@@ -124,7 +124,11 @@
     } @else {
       <!-- Les deux vues sont un aperçu à l'écran ; le papier est le PDF du
            serveur (2026-10-06). -->
-      <section class="pr-view" [class.is-hidden]="view() !== 'recap'" aria-label="Récapitulatif">
+      <section
+        class="pr-view"
+        [class.is-hidden]="shownView() !== 'recap'"
+        aria-label="Récapitulatif"
+      >
         <!-- Les fiches de poste comptent commandes + réassorts : le total
              d'abord, la part de réassort en détail (R3d-bis, 2026-10-21). -->
         <article class="pr-sheet pr-recap">
@@ -205,13 +209,13 @@
         </article>
       </section>
 
-      <section class="pr-view" [class.is-hidden]="view() !== 'bons'" aria-label="Bons">
+      <section class="pr-view" [class.is-hidden]="shownView() !== 'bons'" aria-label="Bons">
         <div class="pr-stack">
-          @for (sheet of sheets(); track sheet.orderId; let i = $index) {
+          @for (sheet of bonSheets(); track sheet.orderId; let i = $index) {
             <app-fiche-production
               [sheet]="sheet"
               [rank]="i + 1"
-              [total]="sheets().length"
+              [total]="bonSheets().length"
               [dayLabel]="dayLabel()"
             />
           }
@@ -226,6 +230,18 @@
           }
         </div>
       </section>
+
+      <!-- Le tableau des retraits particuliers, une feuille par point de
+           retrait, comme le PDF du dossier. -->
+      @if (pickupSites().length > 0) {
+        <section
+          class="pr-view"
+          [class.is-hidden]="shownView() !== 'pickups'"
+          aria-label="Retraits particuliers"
+        >
+          <app-pickup-table-preview [sites]="pickupSites()" [dayLabel]="dayLabel()" />
+        </section>
+      }
     }
   }
 }

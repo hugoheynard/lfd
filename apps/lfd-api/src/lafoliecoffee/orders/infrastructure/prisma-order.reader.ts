@@ -14,7 +14,6 @@ import {
   type OrderStatus,
   type OrderView,
   type PaymentStatus,
-  type AtelierSheet,
   type RecurringDeltas,
   recurringDeltasSchema,
 } from "@lfd/contracts";
@@ -54,6 +53,12 @@ import {
   type OrderLineRow,
 } from "./order-line-row.js";
 import { productionWhere } from "./plan-filter.js";
+import type { ProductionBatchSheet } from "@lfd/backoffice-contracts";
+import {
+  PRODUCTION_BATCH_SHEET_EXTRAS_SELECT,
+  productionBatchSheetExtrasOf,
+  type ProductionBatchSheetExtrasRow,
+} from "./production-batch-sheet-extras.js";
 
 /** Une ligne de la vue, et ses options figées. */
 type ViewedLineRow = OrderLineRow & { readonly options: readonly OrderLineOptionRow[] };
@@ -400,7 +405,7 @@ export class PrismaOrderReader extends OrderReader {
    * Le lot d'une journée. La colonne est `@db.Date` : **égalité stricte** sur le
    * jour, pas d'intervalle à composer, et l'index posé sur elle sert.
    */
-  async listForProduction(date: string): Promise<readonly AtelierSheet[]> {
+  async listForProduction(date: string): Promise<readonly ProductionBatchSheet[]> {
     const rows = await this.prisma.order.findMany({
       where: {
         requestedDeliveryDate: new Date(`${date}T00:00:00.000Z`),
@@ -455,8 +460,10 @@ export class PrismaOrderReader extends OrderReader {
             },
           },
         },
-        placedBy: { select: { email: true, firstName: true, lastName: true } },
+        placedBy: { select: { email: true, firstName: true, lastName: true, phone: true } },
         lines: { select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true } },
+        // Le téléphone, le règlement et la clientèle du tableau des retraits.
+        ...PRODUCTION_BATCH_SHEET_EXTRAS_SELECT,
       },
     });
     return rows.map((row) => this.toSheet(row, date));
@@ -472,9 +479,11 @@ export class PrismaOrderReader extends OrderReader {
    * compte sur lequel le contact se replie. Trois choses que le fournil lit en
    * premier — d'où la composition ici, avec les jointures sous la main.
    */
-  private toSheet(row: ProductionRow, date: string): AtelierSheet {
+  private toSheet(row: ProductionRow, date: string): ProductionBatchSheet {
     const agreed = fulfillmentOf(row.fulfillment);
+    const contact = contactOf(agreed, row.company);
     return {
+      ...productionBatchSheetExtrasOf(row, contact, row.pickupAddress),
       orderId: row.id,
       reference: row.orderNumber,
       audience: "atelier",
@@ -492,7 +501,7 @@ export class PrismaOrderReader extends OrderReader {
             : parseAddress(row.pickupAddress),
         pickupLabel: pickupLabelOf(parseAddress(row.pickupAddress)),
         window: agreed.window.value,
-        contact: contactOf(agreed, row.company),
+        contact,
         signatureRequired: agreed.signatureRequired.value,
       },
       note: row.note,
@@ -517,7 +526,7 @@ export class PrismaOrderReader extends OrderReader {
 }
 
 /** Ce que Prisma rend pour une fiche de production. */
-interface ProductionRow {
+interface ProductionRow extends ProductionBatchSheetExtrasRow {
   readonly id: string;
   readonly orderNumber: string;
   readonly createdAt: Date;
@@ -536,6 +545,7 @@ interface ProductionRow {
     readonly email: string;
     readonly firstName: string;
     readonly lastName: string;
+    readonly phone: string;
   };
   readonly lines: readonly {
     readonly sku: string;

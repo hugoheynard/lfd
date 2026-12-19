@@ -4,6 +4,7 @@ import type { CatalogFamilyView } from "@lfd/contracts";
 import { serviceDaySchema } from "./day-version.js";
 import {
   type DossierLineOrder,
+  type DossierPublicPickupLayout,
   type DossierSheetOrder,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
@@ -267,6 +268,11 @@ export interface ProductionGroupingView {
   readonly dossierLineOrder?: DossierLineOrder;
   /** L'ordre des fiches de commande du dossier ; son aperçu à l'écran le suit. Facultatif de même. */
   readonly dossierSheetOrder?: DossierSheetOrder;
+  /**
+   * Le format des retraits particuliers du dossier : au format `table`,
+   * l'aperçu les retire des bons, comme le papier. Facultatif de même.
+   */
+  readonly dossierPublicPickupLayout?: DossierPublicPickupLayout;
   /** `false` : les rayons n'ont pas pu être lus — tout est en « Rayon inconnu ». */
   readonly shelvesKnown: boolean;
   /** `false` : en mode prod, les postes n'ont pas pu être lus — rangé par rayon. */
