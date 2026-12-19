@@ -89,6 +89,7 @@ import type {
 } from "../value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
 import { externalOrderNumberFor } from "../services/external-order-number-rule.js";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderLocale } from "../value-objects/order-locale.js";
 import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
@@ -163,6 +164,8 @@ export class Order {
   private intendedSettlementValue: IntendedSettlement | null = null;
   // Posé par `offerDelivery` seulement — la commande issue d'un reliquat.
   private deliveryOfferedValue = false;
+  // Posé par `compose` quand la saisie a établi un public des promotions ; `null` sinon.
+  private promotionBuyerKindValue: PromotionBuyerKind | null = null;
   private constructor(
     private readonly companyId: string | null,
     private readonly billedCompanyIdValue: string | null,
@@ -328,7 +331,7 @@ export class Order {
       draftedAmountsOf(input, fulfillment, vatMethod),
       input,
     );
-    return new Order(
+    const order = new Order(
       input.companyId,
       input.billedCompanyId,
       input.principal,
@@ -359,6 +362,8 @@ export class Order {
       notes,
       offer,
     );
+    order.promotionBuyerKindValue = input.promotionBuyerKind ?? null;
+    return order;
   }
 
   /**
@@ -781,6 +786,7 @@ export class Order {
       placedByUserId: this.placedByUserId,
       placedByStaffId: this.placedByStaffId,
       buyerKind: this.buyerKind,
+      promotionBuyerKind: this.promotionBuyerKindValue,
       placedOffPlan: this.offPlan,
       supply: this.supplyMark.supply,
       shelfSiteId: this.supplyMark.shelfSiteId,

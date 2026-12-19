@@ -2068,6 +2068,9 @@ export type {
   PromotionsSourceView,
   PromotionDecimalsExampleView,
   PromotionDecimalsView,
+  CounterFichePromotionAudienceValue,
+  CounterFichePromotionAudienceView,
+  ChangeCounterFichePromotionAudiencePayload,
 } from "./promotions.js";
 export {
   priceGridAudienceSchema,

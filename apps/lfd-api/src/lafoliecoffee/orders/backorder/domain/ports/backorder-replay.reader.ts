@@ -1,3 +1,4 @@
+import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 import type { ReplayableOrder } from "../../../domain/services/basket-discount-replay.js";
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
@@ -18,6 +19,12 @@ export interface BackorderOriginReplay {
    * née du reliquat la reprend telle quelle (§ 2).
    */
   readonly externalOrderNumber: ExternalOrderNumber | null;
+  /**
+   * Le public des promotions de l'origine (`promotionBuyerKindOf`) : le
+   * reliquat le prolonge, jamais le réglage du jour (§ 7, S3 du plan des
+   * fiches du comptoir).
+   */
+  readonly promotionBuyerKind: PromotionBuyerKind;
 }
 
 /**

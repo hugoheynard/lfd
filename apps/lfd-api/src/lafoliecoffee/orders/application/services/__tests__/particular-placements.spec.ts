@@ -1,5 +1,6 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { ProposedThirdPartyApps } from "../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
+import { counterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.doubles.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { CustomerCancellationDeadline } from "../../../cancellation/application/services/customer-cancellation-deadline.js";
 import { FixedCancellationSettings } from "../../../cancellation/application/commands/__tests__/customer-cancellation-doubles.js";
@@ -48,6 +49,7 @@ function scene() {
   const ports = {
     particulars: new FixedParticularStandings({ [PARTICULAR]: "particular" }),
     drafting: drafting(),
+    promotionBuyers: counterFichePromotionBuyer(),
     orders: capturingRepo(placed, trace),
     events: new RecordingPublisher(),
     unitOfWork: new DirectUnitOfWork(),

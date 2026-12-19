@@ -3,6 +3,7 @@ import {
   type StaffEntryShortcut,
   type StaffOrderSupply,
 } from "@lfd/contracts";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { CartAdjustments } from "./cart-adjustments.service.js";
@@ -91,6 +92,13 @@ export interface DraftPolicy {
    * récurrents, § 7). Absentes : la version en vigueur à la passation.
    */
   readonly salesTerms?: OrderSalesTerms;
+  /**
+   * Le public des promotions HÉRITÉ d'une commande d'origine — celui que le
+   * reliquat prolonge, jamais le réglage du jour
+   * (`plan-fiche-comptoir-et-promotions.md`, § 7, S3). Absent : la saisie
+   * d'une fiche l'établit elle-même.
+   */
+  readonly promotionBuyerKind?: PromotionBuyerKind;
 }
 
 /** La passation d'une personne : la dérogation se dépense, le créneau se juge. */
@@ -301,6 +309,9 @@ export class OrderDrafting {
         placedByUserId: parties.placedByUserId,
         placedByStaffId: parties.placedByStaffId,
         buyerKind: parties.buyerKind,
+        ...(parties.promotionBuyerKind === undefined
+          ? {}
+          : { promotionBuyerKind: parties.promotionBuyerKind }),
         // 🔴 Plus d'estampille de version (Q2, Hugo, 2026-10-17 — plan
         // documentation/catalogue/catalogue-synchronise.md §6, X0). Les lignes
         // portent leur snapshot (prix, nom, TVA) ; la colonne reste en base et

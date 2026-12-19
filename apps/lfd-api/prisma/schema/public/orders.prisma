@@ -199,6 +199,16 @@ model Order {
   /// par la migration `20261031100000_la_porte_de_passation`.
   buyerKind String @default("registered") @map("buyer_kind")
 
+  /// **Le public des promotions de cette commande** — `guest`, `registered`
+  /// ou `unknown` (ni invités ni inscrits), établi au serveur à la saisie
+  /// d'une fiche par l'équipe et figé comme `buyerKind`
+  /// (`documentation/promotions/plan-fiche-comptoir-et-promotions.md`).
+  /// `NULL` = se lit avec `buyer_kind` : toute commande qui ne vient pas de
+  /// cette saisie, et toutes celles d'avant la colonne. Tout ce qui rechiffre
+  /// une commande lit `promotion_buyer_kind ?? buyer_kind`. CHECK
+  /// `orders_promotion_buyer_kind_check`.
+  promotionBuyerKind String? @map("promotion_buyer_kind")
+
   /// **QUI commande, figé à la passation** — pas le tarif appliqué.
   ///
   /// Déduite par l'agrégat (`Order.toPersistence()` : société posée → `pro`,

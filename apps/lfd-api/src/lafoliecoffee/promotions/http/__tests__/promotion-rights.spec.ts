@@ -2,6 +2,7 @@ import {
   ADMIN_PERMISSION_KEY,
   ADMIN_RESOURCE_KEY,
 } from "../../../../platform/auth/admin-surface.keys.js";
+import { AdminCounterFicheAudienceController } from "../admin-counter-fiche-audience.controller.js";
 import { AdminPromotionsController } from "../admin-promotions.controller.js";
 
 /**
@@ -58,5 +59,28 @@ describe("l'écran Promotions — le seul endroit, sous b2b_pricing", () => {
       (route) => permissionsOf(proto, route) ?? [],
     );
     expect(granted.filter((permission) => permission.endsWith(":write"))).toEqual([]);
+  });
+});
+
+/**
+ * Le réglage des fiches du comptoir (`plan-fiche-comptoir-et-promotions.md`,
+ * § 7, S6) vit sous la même ressource : changer à quelles promotions une fiche
+ * a droit, c'est régler une promotion. Aucune migration n'accorde ce droit.
+ */
+describe("le réglage « Fiches du comptoir » — sous b2b_pricing, comme les promotions", () => {
+  const proto = AdminCounterFicheAudienceController.prototype;
+
+  it("est déclaré sur la ressource des règles de prix, et elle seule", () => {
+    expect(Reflect.getMetadata(ADMIN_RESOURCE_KEY, AdminCounterFicheAudienceController)).toEqual([
+      "b2b_pricing",
+    ]);
+  });
+
+  it("le changement n'ouvre aucune exception : b2b_pricing:write seul", () => {
+    expect(permissionsOf(proto, "change")).toBeUndefined();
+  });
+
+  it("la lecture n'ouvre aucune exception : b2b_pricing:read seul", () => {
+    expect(permissionsOf(proto, "read")).toBeUndefined();
   });
 });

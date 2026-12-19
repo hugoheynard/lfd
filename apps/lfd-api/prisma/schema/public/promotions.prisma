@@ -202,3 +202,23 @@ model PromotionSetting {
   @@map("promotion_settings")
   @@schema("public")
 }
+
+/// **À quelles promotions a droit une fiche sans compte, saisie au comptoir**
+/// — l'agrégat `CounterFichePromotionPolicy`
+/// (`documentation/promotions/plan-fiche-comptoir-et-promotions.md`, § 7).
+/// UNE ligne (`id = 'counter_fiche'`, CHECK), posée à `registered` par la
+/// migration `20261227090000_le_public_des_promotions_d_une_fiche`.
+model CounterFichePromotionPolicy {
+  /// Toujours `'counter_fiche'`.
+  id                            String   @id
+  /// `registered` | `guest` | `none` (CHECK).
+  counterFichePromotionAudience String   @map("counter_fiche_promotion_audience")
+  /// Compte les changements : la clé du fait qu'émet chacun.
+  revision                      Int
+  changedAt                     DateTime @map("changed_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a réglé ; `NULL` pour la ligne posée par la migration.
+  changedByStaffId              String?  @map("changed_by_staff_id")
+
+  @@map("counter_fiche_promotion_policy")
+  @@schema("public")
+}

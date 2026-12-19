@@ -5,6 +5,7 @@ import type { PricingCaller } from "../../../pricing/application/pricing-caller.
 import { ensureShopTillPickup } from "../../domain/services/shop-till-rules.js";
 import { REGISTERED_BUYER } from "../../domain/value-objects/order-buyer-kind.js";
 import { COUNTER_ENTRY } from "../../domain/value-objects/order-supply.js";
+import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftedOrder, DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
 import { ensureParticular } from "./particular-buyer-wall.js";
 
@@ -12,6 +13,8 @@ import { ensureParticular } from "./particular-buyer-wall.js";
 export interface CounterParticularOrderPreparationPorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: Pick<OrderDrafting, "draft">;
+  /** Le public des promotions de la fiche : compte, ou réglage des fiches du comptoir. */
+  readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
 }
 
 /**
@@ -48,6 +51,8 @@ export async function prepareCounterParticularOrder(
 ): Promise<DraftedOrder> {
   ensureShopTillPickup(payload.fulfillmentMethod);
   await ensureParticular(ports.particulars, payload.buyerUserId);
+  // Après le mur : une fiche refusée ne lit pas le réglage.
+  const promotionBuyerKind = await ports.promotionBuyers.of(payload.buyerUserId, policy);
   // Ni fermeture de la boutique aux particuliers, ni premier jour commandable :
   // l'équipe n'y est pas tenue (décidé par Hugo le 2026-11-23).
   return ports.drafting.draft(
@@ -57,6 +62,8 @@ export async function prepareCounterParticularOrder(
       placedByStaffId: staffUserId,
       // Saisie de l'équipe : jamais `guest` (CHECK `orders_buyer_kind_guest_shape`).
       buyerKind: REGISTERED_BUYER,
+      // Le public des promotions, lui, suit la fiche (compte, ou réglage).
+      promotionBuyerKind,
       // Le particulier ne passe pas outre la limite d'un produit dans son espace.
       exceedItemLimits: false,
       // L'équipe commande ce qu'il faut : pas de minimum d'achat (Hugo, 2026-11-23).

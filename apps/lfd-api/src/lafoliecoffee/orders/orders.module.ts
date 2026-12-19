@@ -217,6 +217,8 @@ import { PreferredPickupReader } from "./domain/ports/preferred-pickup.reader.js
 import { ShopQuoteController } from "./http/shop-quote.controller.js";
 import { OrderOperations } from "./application/services/order-operations.service.js";
 import { OrderDrafting } from "./application/services/order-drafting.service.js";
+import { CounterFichePromotionBuyer } from "./application/services/counter-fiche-promotion-buyer.js";
+import { PromotionsModule } from "../promotions/promotions.module.js";
 import { OrderCutoffNotice } from "./application/services/order-cutoff-notice.service.js";
 import { OrderPlanGate } from "./application/services/order-plan-gate.service.js";
 import { SameDayOrderReader } from "./domain/ports/same-day-order.reader.js";
@@ -460,6 +462,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     AccountModule,
     // L'application tierce choisie à la saisie du comptoir (`ThirdPartyAppChoices`).
     ThirdPartyAppsModule,
+    // Le réglage des fiches du comptoir (`CounterFichePromotionAudience`).
+    PromotionsModule,
   ],
   controllers: [
     ...CUSTOMER_CANCELLATION_CONTROLLERS,
@@ -538,6 +542,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le port d'une commande neuve suit toujours la marchandise, au prorata.
     { provide: OrderDeliveryVatReader, useClass: ProrataDeliveryVatReader },
     OrderDrafting,
+    // Le public des promotions d'une fiche saisie par l'équipe (plan-fiche-comptoir-et-promotions.md).
+    CounterFichePromotionBuyer,
     OrderCutoffNotice,
     // L'arrêt du plan opposé à la passation (lot O3) ; ses deux ports viennent
     // du fournil par `ProductionDeskFeedModule`.

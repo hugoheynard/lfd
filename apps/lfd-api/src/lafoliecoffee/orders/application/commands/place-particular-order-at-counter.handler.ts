@@ -1,6 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
@@ -49,10 +50,12 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
     private readonly intents: OncePerIntent,
     cancellationDeadline: CustomerCancellationDeadline,
     thirdPartyApps: ThirdPartyAppChoices,
+    promotionBuyers: CounterFichePromotionBuyer,
   ) {
     this.placement = new ShopTillParticularPlacement({
       particulars,
       drafting,
+      promotionBuyers,
       orders,
       events,
       unitOfWork,

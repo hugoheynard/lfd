@@ -124,6 +124,12 @@ const ADMITTED = new Map([
       "compte (plan d'annulation, C6.4, S3, 2026-10-13) ; un booléen en sort, le `sub` jamais",
   ],
   [
+    `${ACCOUNT_DIR}infrastructure/prisma-particular-login.reader.ts`,
+    "dit si une fiche saisie par l'équipe a un compte connectable : sans compte, le public " +
+      "des promotions suit le réglage des fiches du comptoir (`auth0_sub IS NOT NULL` en SQL, " +
+      "2026-12-19) ; un booléen en sort, le `sub` jamais",
+  ],
+  [
     `${ACCOUNT_DIR}infrastructure/prisma-particular.finder.ts`,
     "dit, sur la carte de recherche du comptoir, si le particulier a un compte connectable " +
       "(`auth0_sub IS NOT NULL` en SQL, 2026-11-20) ; un booléen en sort, le `sub` jamais",

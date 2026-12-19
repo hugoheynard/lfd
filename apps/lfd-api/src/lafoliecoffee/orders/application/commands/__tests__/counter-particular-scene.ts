@@ -1,5 +1,7 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
 import { ProposedThirdPartyApps } from "../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
+import type { CounterFichePromotionBuyer } from "../../services/counter-fiche-promotion-buyer.js";
+import { counterFichePromotionBuyer } from "../../services/__tests__/counter-fiche-promotion-buyer.doubles.js";
 import { DEFAULT_DELIVERY_AVAILABILITY, type PickupAddressView } from "@lfd/contracts";
 import { type CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
@@ -236,7 +238,9 @@ export function counterPayload(
 }
 
 /** Les deux passations sans société, l'estimation, et tout ce qu'ils ont touché. */
-export function counterScene() {
+export function counterScene(
+  promotionBuyers: CounterFichePromotionBuyer = counterFichePromotionBuyer(),
+) {
   const placed: OrderToPlace[] = [];
   const published = new RecordingPublisher();
   const durable = new RecordingDurable();
@@ -257,6 +261,7 @@ export function counterScene() {
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
     thirdPartyApps,
+    promotionBuyers,
   );
   // La commande offerte à un particulier : le même mur, la même composition.
   const offerer = new PlaceOfferedParticularOrderHandler(
@@ -268,6 +273,7 @@ export function counterScene() {
     durable,
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
+    promotionBuyers,
   );
   const cutoffNotice = new OrderCutoffNotice(
     deadlineOf({ cutoffs: { list: () => Promise.resolve([]) }, catalog }),
@@ -278,11 +284,13 @@ export function counterScene() {
     composition,
     cutoffNotice,
     thirdPartyApps,
+    promotionBuyers,
   );
   const offerEstimator = new EstimateOfferedParticularOrderHandler(
     particulars,
     composition,
     cutoffNotice,
+    promotionBuyers,
   );
   return { handler, offerer, estimator, offerEstimator, placed, published, durable };
 }

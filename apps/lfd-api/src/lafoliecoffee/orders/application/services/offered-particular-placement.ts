@@ -14,6 +14,7 @@ import type { OrderRepository, PlacedOrder } from "../../domain/ports/order.repo
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
 import type { PlaceOfferedParticularOrderResult } from "../commands/place-offered-particular-order.command.js";
 import { prepareOfferedParticularOrder } from "./offered-particular-order-preparation.js";
+import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
 import { publishOrderOffered } from "./order-offering.js";
 import type { StaffPlacementBinding } from "./staff-order-placement.js";
@@ -22,6 +23,7 @@ import type { StaffPlacementBinding } from "./staff-order-placement.js";
 export interface OfferedParticularPlacementPorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: OrderDrafting;
+  readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
   readonly orders: OrderRepository;
   readonly events: DomainEventPublisher;
   readonly unitOfWork: UnitOfWork;
@@ -59,7 +61,11 @@ export class OfferedParticularPlacement {
   ): Promise<PlaceOfferedParticularOrderResult> {
     const { payload } = request;
     const { order } = await prepareOfferedParticularOrder(
-      { particulars: this.ports.particulars, drafting: this.ports.drafting },
+      {
+        particulars: this.ports.particulars,
+        drafting: this.ports.drafting,
+        promotionBuyers: this.ports.promotionBuyers,
+      },
       request.staffUserId,
       payload,
       "checkout",

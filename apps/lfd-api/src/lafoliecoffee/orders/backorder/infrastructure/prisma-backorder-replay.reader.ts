@@ -3,6 +3,11 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
+import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion-buyer-kind.js";
+import {
+  buyerKindOf,
+  promotionBuyerKindColumnOf,
+} from "../../infrastructure/order-buyer-kind.column.js";
 import {
   frozenLabelOf,
   REVISABLE_ORDER_DISCOUNTS_SELECT,
@@ -40,6 +45,8 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountCents: true,
         discountTtcCents: true,
         externalOrderNumber: true,
+        buyerKind: true,
+        promotionBuyerKind: true,
         lines: { select: REVISABLE_LINE_SELECT, orderBy: { sku: "asc" } },
         discounts: REVISABLE_ORDER_DISCOUNTS_SELECT,
       },
@@ -64,6 +71,10 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountTtcCents: row.discountTtcCents,
       },
       externalOrderNumber: ExternalOrderNumber.stored(row.externalOrderNumber),
+      promotionBuyerKind: promotionBuyerKindOf({
+        buyerKind: buyerKindOf(row.id, row.buyerKind),
+        promotionBuyerKind: promotionBuyerKindColumnOf(row.id, row.promotionBuyerKind),
+      }),
     };
   }
 }

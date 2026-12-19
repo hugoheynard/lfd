@@ -93,6 +93,7 @@ export function placed(
     placedByUserId: state.placedByUserId,
     placedByStaffId: null,
     buyerKind: "registered",
+    promotionBuyerKind: null,
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,

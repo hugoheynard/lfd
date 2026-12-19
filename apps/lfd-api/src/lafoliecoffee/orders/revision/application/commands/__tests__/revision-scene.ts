@@ -376,6 +376,7 @@ function seed(): RevisableOrder {
     placedByUserId: "usr_1",
     placedByStaffId: null,
     buyerKind: "registered",
+    promotionBuyerKind: null,
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,

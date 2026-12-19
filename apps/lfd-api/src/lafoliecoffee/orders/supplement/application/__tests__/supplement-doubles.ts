@@ -90,6 +90,7 @@ export function originRecord(over: Partial<SupplementOriginRecord> = {}): Supple
     principal: null,
     placedByUserId: "usr_buyer",
     buyerKind: "registered",
+    promotionBuyerKind: "registered",
     fulfillment: {
       method: "pickup",
       deliveryZoneId: null,

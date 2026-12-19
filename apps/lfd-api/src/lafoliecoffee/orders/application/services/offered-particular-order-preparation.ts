@@ -4,6 +4,7 @@ import type { ParticularStandingReader } from "../../../account/domain/ports/par
 import type { PricingCaller } from "../../../pricing/application/pricing-caller.js";
 import { staffEntryOriginOf } from "../../domain/services/order-supply-rules.js";
 import { REGISTERED_BUYER } from "../../domain/value-objects/order-buyer-kind.js";
+import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftedOrder, DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
 import { offerPartyOf } from "./order-offering.js";
 import { ensureParticular } from "./particular-buyer-wall.js";
@@ -12,6 +13,8 @@ import { ensureParticular } from "./particular-buyer-wall.js";
 export interface OfferedParticularOrderPreparationPorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: Pick<OrderDrafting, "draft">;
+  /** Le public des promotions de la fiche : compte, ou réglage des fiches du comptoir. */
+  readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
 }
 
 /**
@@ -47,6 +50,8 @@ export async function prepareOfferedParticularOrder(
   policy: DraftPolicy,
 ): Promise<DraftedOrder> {
   await ensureParticular(ports.particulars, payload.buyerUserId);
+  // Après le mur : une fiche refusée ne lit pas le réglage.
+  const promotionBuyerKind = await ports.promotionBuyers.of(payload.buyerUserId, policy);
   return ports.drafting.draft(
     {
       companyId: null,
@@ -54,6 +59,8 @@ export async function prepareOfferedParticularOrder(
       placedByStaffId: staffUserId,
       // Saisie de l'équipe : jamais `guest` (CHECK `orders_buyer_kind_guest_shape`).
       buyerKind: REGISTERED_BUYER,
+      // Le public des promotions, lui, suit la fiche (compte, ou réglage).
+      promotionBuyerKind,
       exceedItemLimits: false,
       minimumsWaived: true,
       ...offerPartyOf(payload.offer),

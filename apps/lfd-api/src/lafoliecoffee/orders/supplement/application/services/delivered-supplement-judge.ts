@@ -250,6 +250,7 @@ function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
     principal: record.principal,
     placedByUserId: record.placedByUserId,
     buyerKind: record.buyerKind,
+    promotionBuyerKind: record.promotionBuyerKind,
     fulfillment: record.fulfillment,
     agreed: record.agreed,
     requestedDeliveryDate,

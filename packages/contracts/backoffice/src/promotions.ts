@@ -355,3 +355,25 @@ export interface PromotionListView {
   readonly editable: boolean;
   readonly promotions: readonly PromotionView[];
 }
+
+/**
+ * **À quelles promotions a droit une fiche sans compte, saisie au comptoir**
+ * (`documentation/promotions/plan-fiche-comptoir-et-promotions.md`) :
+ * `registered` — celles des particuliers inscrits (le défaut) ; `guest` —
+ * celles des invités ; `none` — ni l'une ni l'autre (seules « tous les
+ * particuliers » et « tout le monde » s'appliquent).
+ */
+export type CounterFichePromotionAudienceValue = "registered" | "guest" | "none";
+
+/** `GET /admin/promotions/settings/counter-fiche-audience`. */
+export interface CounterFichePromotionAudienceView {
+  readonly audience: CounterFichePromotionAudienceValue;
+}
+
+/**
+ * `PUT /admin/promotions/settings/counter-fiche-audience` — 204 ; 409 si le
+ * réglage dit déjà cette valeur. Vaut pour les saisies faites après.
+ */
+export interface ChangeCounterFichePromotionAudiencePayload {
+  readonly audience: CounterFichePromotionAudienceValue;
+}

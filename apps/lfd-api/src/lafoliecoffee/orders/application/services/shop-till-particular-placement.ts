@@ -16,6 +16,7 @@ import { ensureTotalSeen } from "../../domain/services/seen-total.js";
 import { counterOutsideSettlementOf } from "./counter-outside-settlement.js";
 import type { PlaceParticularOrderAtCounterResult } from "../commands/place-particular-order-at-counter.command.js";
 import { prepareCounterParticularOrder } from "./counter-particular-order-preparation.js";
+import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
 import type { StaffPlacementBinding } from "./staff-order-placement.js";
 
@@ -23,6 +24,7 @@ import type { StaffPlacementBinding } from "./staff-order-placement.js";
 export interface ShopTillParticularPlacementPorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: OrderDrafting;
+  readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
   readonly orders: OrderRepository;
   readonly events: DomainEventPublisher;
   readonly unitOfWork: UnitOfWork;
@@ -75,7 +77,11 @@ export class ShopTillParticularPlacement {
     // Sans société, la composition ne consulte jamais le registre des
     // dérogations : `waiverUsed` vaut `null` et n'est pas lu.
     const { order } = await prepareCounterParticularOrder(
-      { particulars: this.ports.particulars, drafting: this.ports.drafting },
+      {
+        particulars: this.ports.particulars,
+        drafting: this.ports.drafting,
+        promotionBuyers: this.ports.promotionBuyers,
+      },
       request.staffUserId,
       payload,
       "checkout",

@@ -195,6 +195,7 @@
   "test/counter-accounts-page.e2e-spec.ts": 8000,
   "test/counter-awaiting-shortfall-decision.e2e-spec.ts": 5000,
   "test/counter-customers.e2e-spec.ts": 4742,
+  "test/counter-fiche-promotion-audience.e2e-spec.ts": 6000,
   "test/counter-immediate-pickup.e2e-spec.ts": 4143,
   "test/counter-incomplete-handover-preview.e2e-spec.ts": 5211,
   "test/counter-incomplete-handover.e2e-spec.ts": 8289,

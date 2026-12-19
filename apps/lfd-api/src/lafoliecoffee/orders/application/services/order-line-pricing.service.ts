@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { saleUnitOfLine, type OrderLineInput as OrderLineRequest } from "@lfd/contracts";
 
 import type { PricingParties } from "../../../pricing/domain/loaded-pricer.js";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
+import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion-buyer-kind.js";
 
 /** La société servie, seule clé que le catalogue lit. */
 type ServedCompany = Pick<PricingParties, "companyId">;
@@ -12,6 +14,11 @@ type ServedCompany = Pick<PricingParties, "companyId">;
  * de la commande, jamais d'un corps de requête.
  */
 type ServedBuyer = Pick<PricingParties, "companyId" | "buyerKind"> & {
+  /**
+   * Le public des promotions quand il n'est pas la porte (cf. `OrderParties`) :
+   * c'est lui que les publics « invités » et « inscrits » lisent.
+   */
+  readonly promotionBuyerKind?: PromotionBuyerKind;
   /** L'équipe saisit : pas de minimum d'achat en pièces (cf. `OrderParties`). */
   readonly minimumsWaived?: boolean;
   /** L'équipe saisit : les articles « Équipe seulement » s'ouvrent (cf. `OrderParties`). */
@@ -500,7 +507,8 @@ export class OrderLinePricing {
         companyId: pricingCompanyOf(viewer),
         // La porte d'entrée de la route (L10) : un public « inscrits » ne
         // baisse le prix que derrière une route qui a résolu un `Principal`.
-        buyerKind: parties.buyerKind,
+        // Le public figé ou établi à la saisie d'une fiche l'emporte (B2).
+        buyerKind: promotionBuyerKindOf(parties),
       },
       at: requestedAt,
       caller,

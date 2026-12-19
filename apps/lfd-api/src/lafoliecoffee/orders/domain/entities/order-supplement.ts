@@ -3,6 +3,7 @@ import type { OrderFulfillment as AgreedFulfillment } from "@lfd/contracts";
 import type { BudgetCommitment } from "../value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
 import type { OrderOfferReason } from "../value-objects/order-offer.js";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderPricingRequest, PricedDraftInput } from "./order-priced-draft.js";
 import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./order-shapes.js";
@@ -23,6 +24,8 @@ export interface SupplementOrigin {
   readonly principal: OrderPrincipal | null;
   readonly placedByUserId: string;
   readonly buyerKind: OrderBuyerKind;
+  /** Le public des promotions de l'origine (`promotionBuyerKindOf`), recopié. */
+  readonly promotionBuyerKind: PromotionBuyerKind;
   readonly fulfillment: OrderFulfillmentInput;
   readonly agreed: AgreedFulfillment;
   /** La journée de l'origine, `@db.Date` à minuit UTC. */
@@ -64,6 +67,11 @@ export function supplementDraftOf(
     placedByUserId: origin.placedByUserId,
     placedByStaffId: input.placedByStaffId,
     buyerKind: origin.buyerKind,
+    // Le public de l'origine, écrit seulement s'il n'est pas sa porte : une
+    // commande qui n'en a pas établi garde la colonne nulle.
+    ...(origin.promotionBuyerKind === origin.buyerKind
+      ? {}
+      : { promotionBuyerKind: origin.promotionBuyerKind }),
     fulfillment: origin.fulfillment,
     agreed: origin.agreed,
     requestedDeliveryDate: origin.requestedDeliveryDate,

@@ -1,6 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
+import { CounterFichePromotionBuyer } from "../../../application/services/counter-fiche-promotion-buyer.js";
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../../platform/journal/journal.js";
@@ -77,10 +78,12 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     private readonly replays: BackorderReplayReader,
     private readonly journal: Journal,
     thirdPartyApps: ThirdPartyAppChoices,
+    promotionBuyers: CounterFichePromotionBuyer,
   ) {
     const ports = {
       particulars,
       drafting,
+      promotionBuyers,
       orders,
       events,
       unitOfWork,

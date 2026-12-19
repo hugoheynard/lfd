@@ -1,5 +1,6 @@
 import type { AdminOrderEstimatePayload, AdminPlaceOrderPayload } from "@lfd/contracts";
 
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { DraftPolicy } from "../../application/services/order-drafting.service.js";
 import type { RevisedFrom } from "../../revision/application/services/revised-line-pricing.js";
 import type { Backorder } from "../domain/entities/backorder.js";
@@ -25,13 +26,18 @@ import { backorderReplayOf } from "../domain/services/backorder-replay.js";
  * retard (décision 8). La dérogation d'heure limite se dépense (décision 10) :
  * c'est le seul couple « la dérogation se dépense, la surtaxe non ».
  */
-export function backorderPolicyOf(replayed: RevisedFrom): DraftPolicy {
+export function backorderPolicyOf(
+  replayed: RevisedFrom,
+  promotionBuyerKind?: PromotionBuyerKind,
+): DraftPolicy {
   return {
     deadlineWaiver: "consider",
     lateFee: "waive",
     offeredDelivery: true,
     replayed,
     windowRequester: null,
+    // Le public des promotions de l'origine : le reliquat la prolonge (S3).
+    ...(promotionBuyerKind === undefined ? {} : { promotionBuyerKind }),
   };
 }
 
@@ -113,7 +119,13 @@ export function backorderPricingFrom(
   origin: BackorderOriginReplay,
 ): BackorderPricing {
   backorder.ensureOpen();
-  return { origin, policy: backorderPolicyOf(backorderReplayOf(origin, backorder.lines)) };
+  return {
+    origin,
+    policy: backorderPolicyOf(
+      backorderReplayOf(origin, backorder.lines),
+      origin.promotionBuyerKind,
+    ),
+  };
 }
 
 /**

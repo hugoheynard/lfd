@@ -147,6 +147,8 @@ export class PrismaOrderRepository extends OrderRepository {
             placedByStaffId: state.placedByStaffId,
             // La porte de passation, posée par la route et figée (§ 13.7, L1).
             buyerKind: state.buyerKind,
+            // Le public des promotions établi à la saisie d'une fiche ; `NULL` = la porte.
+            promotionBuyerKind: state.promotionBuyerKind,
             placedOffPlan: state.placedOffPlan,
             // D'où vient la marchandise, figé par l'agrégat (plan du jour J, §11.1).
             supply: state.supply,

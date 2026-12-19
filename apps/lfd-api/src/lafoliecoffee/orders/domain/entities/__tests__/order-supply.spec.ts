@@ -102,6 +102,7 @@ function placed(
     placedByUserId: state.placedByUserId,
     placedByStaffId: state.placedByStaffId,
     buyerKind: "registered",
+    promotionBuyerKind: null,
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,

@@ -1,5 +1,6 @@
 import type { CustomerAudience } from "@lfd/contracts";
 import type { Instant } from "../../../../../platform/context/request-context.js";
+import { promotionBuyerKindOf } from "../../../domain/value-objects/order-promotion-buyer-kind.js";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { sameDayDoorOf } from "../../../../order-cutoffs/domain/same-day-doors.js";
@@ -292,6 +293,8 @@ export class OrderRevising {
       placedByUserId: order.placedByUserId,
       placedByStaffId: order.placedByStaffId,
       buyerKind: order.buyerKind,
+      // Le public figé à la saisie, jamais le réglage du jour (B1).
+      promotionBuyerKind: promotionBuyerKindOf(order),
       // La composition d'une modification ne juge pas l'heure limite : ses
       // gardes de délai sont celles de ce service, qui ont leur propre asker.
       exceedItemLimits: false,
@@ -525,6 +528,7 @@ function revisedInputOf(order: RevisableOrder, composed: ComposedDraft): PricedD
     placedByUserId: order.placedByUserId,
     placedByStaffId: order.placedByStaffId,
     buyerKind: order.buyerKind,
+    ...(order.promotionBuyerKind === null ? {} : { promotionBuyerKind: order.promotionBuyerKind }),
     catalogVersionId: order.catalogVersionId,
     // Le bon garde la part déjà déduite : l'agrégat la borne au nouveau total,
     // et la révision refuse qu'elle baisse (§ 2.3, R4). Dans l'unité de la méthode :

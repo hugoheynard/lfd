@@ -25,7 +25,10 @@ import type {
   OrderEntryShortcut,
   OrderSupply,
 } from "../../domain/value-objects/order-supply.js";
-import { buyerKindOf } from "../../infrastructure/order-buyer-kind.column.js";
+import {
+  buyerKindOf,
+  promotionBuyerKindColumnOf,
+} from "../../infrastructure/order-buyer-kind.column.js";
 import {
   frozenLabelOf,
   REVISABLE_ORDER_DISCOUNTS_SELECT,
@@ -101,6 +104,7 @@ export const REVISABLE_ORDER_SELECT = {
   placedByUserId: true,
   placedByStaffId: true,
   buyerKind: true,
+  promotionBuyerKind: true,
   status: true,
   paymentStatus: true,
   settlementVenue: true,
@@ -176,6 +180,7 @@ export interface RevisableOrderRow {
   readonly placedByUserId: string;
   readonly placedByStaffId: string | null;
   readonly buyerKind: string;
+  readonly promotionBuyerKind: string | null;
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly settlementVenue: SettlementVenueColumn | null;
@@ -246,6 +251,7 @@ export function toRevisableOrder(row: RevisableOrderRow, refunds: RefundPosition
     placedByUserId: row.placedByUserId,
     placedByStaffId: row.placedByStaffId,
     buyerKind: buyerKindOf(row.id, row.buyerKind),
+    promotionBuyerKind: promotionBuyerKindColumnOf(row.id, row.promotionBuyerKind),
     status: row.status,
     paymentStatus: row.paymentStatus,
     settlementVenue: row.settlementVenue,

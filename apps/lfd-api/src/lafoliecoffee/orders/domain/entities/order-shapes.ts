@@ -21,6 +21,7 @@ import type { IntendedSettlement } from "../value-objects/intended-settlement.js
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 import type { FrozenDiscountTerms } from "../services/frozen-discount-terms.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderLineInput, OrderLineSnapshot } from "../value-objects/order-line.js";
 import type { OrderLocale } from "../value-objects/order-locale.js";
@@ -129,6 +130,11 @@ export interface DraftOrderInput {
   readonly placedByStaffId: string | null;
   /** Sans compte ou reconnu, posé par la route (cf. `OrderBuyerKind`). */
   readonly buyerKind: OrderBuyerKind;
+  /**
+   * Le public des promotions, quand la saisie d'une fiche par l'équipe l'a
+   * établi (cf. `promotionBuyerKindOf`) ; absent = la porte.
+   */
+  readonly promotionBuyerKind?: PromotionBuyerKind;
   readonly fulfillment: OrderFulfillmentInput;
   /**
    * L'acheminement **convenu** — tranche, contact, signature — déjà figé avec sa
@@ -294,6 +300,8 @@ export interface OrderToPlace {
   readonly customerCancellableUntil: Date | null;
   readonly placedByStaffId: string | null;
   readonly buyerKind: OrderBuyerKind;
+  /** `orders.promotion_buyer_kind` — `null` : se lit avec `buyerKind`. */
+  readonly promotionBuyerKind: PromotionBuyerKind | null;
   readonly fulfillmentMethod: FulfillmentMethod;
   readonly deliveryZoneId: string | null;
   readonly deliveryAddress: BillingAddressPayload | null;

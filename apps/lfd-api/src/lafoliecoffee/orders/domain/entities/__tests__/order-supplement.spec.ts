@@ -49,6 +49,7 @@ const ORIGIN: SupplementOrigin = {
   principal: { companyId: "co_principal", seesAmount: true },
   placedByUserId: "usr_buyer",
   buyerKind: "registered",
+  promotionBuyerKind: "registered",
   fulfillment: {
     method: "delivery",
     deliveryZoneId: "zone_1",

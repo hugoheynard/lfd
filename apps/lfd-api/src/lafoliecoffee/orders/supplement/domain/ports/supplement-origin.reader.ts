@@ -14,6 +14,7 @@ import type {
 import type { ReplayableOrder } from "../../../domain/services/basket-discount-replay.js";
 import type { BudgetCommitment } from "../../../domain/value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
+import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../../../domain/value-objects/order-buyer-kind.js";
 import type { OrderOfferReason } from "../../../domain/value-objects/order-offer.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
@@ -44,6 +45,8 @@ export interface SupplementOriginRecord {
   readonly principal: OrderPrincipal | null;
   readonly placedByUserId: string;
   readonly buyerKind: OrderBuyerKind;
+  /** Le public des promotions de l'origine (`promotionBuyerKindOf`) : le complément le chiffre avec. */
+  readonly promotionBuyerKind: PromotionBuyerKind;
   readonly fulfillment: OrderFulfillmentInput;
   readonly agreed: AgreedFulfillment;
   /** La journée, `@db.Date` à minuit UTC ; `null` sans journée. */
