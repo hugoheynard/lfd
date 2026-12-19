@@ -106,4 +106,4 @@ un SKU inconnu rend 404. Fixtures en `daysAgo(n)`.
 
 1. Backend Q1 + extraction du périmètre partagé.
 2. Backend Q2 (barres, clients) et Q3 (santé).
-3. Front : la page, le classement, le panneau d'un produit, la liste « qui dort ».
+3. Front : la page, le classement, le panneau d'un produit, la liste « qui dort ». ✅ bâti le 2026-12-19.

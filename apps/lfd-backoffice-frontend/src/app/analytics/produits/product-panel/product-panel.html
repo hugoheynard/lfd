@@ -1,0 +1,68 @@
+<fold-panel-header [title]="title()" [subtitle]="subtitle()" />
+
+<div class="body">
+  <div class="section">
+    <fold-element-title
+      variant="title"
+      title="HT par jour, semaine ou mois"
+      subtitle="Avant remises de commande et livraison."
+    />
+    <fold-view-toggle
+      ariaLabel="Pas de temps des barres"
+      size="sm"
+      [options]="grainOptions"
+      [value]="grain()"
+      (valueChange)="chooseGrain($event)"
+    />
+    @switch (barsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des barres…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger l’évolution du produit">
+          <button foldButton (click)="loadBars()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (chart(); as option) {
+          <app-chart [option]="option" height="280px" />
+        }
+      }
+    }
+  </div>
+
+  <div class="section">
+    <fold-element-title variant="title" title="Ses clients" [subtitle]="clientsSubtitle()" />
+    @switch (clientsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des clients…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les clients du produit">
+          <button foldButton (click)="loadClients()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        <fold-data-table
+          narrowLayout="cards"
+          caption="Clients du produit"
+          [columns]="columns"
+          [rows]="clients()"
+          [rowKey]="rowKey"
+          [empty]="empty"
+        >
+          <ng-template foldCell="name" let-row>
+            @if (row.companyId; as id) {
+              <a [routerLink]="['/comptes-clients', id]">{{ row.name }}</a>
+            } @else {
+              {{ row.name }}
+            }
+          </ng-template>
+          <ng-template foldCell="quantity" let-row>{{ row.quantity }}</ng-template>
+          <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
+          <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+        </fold-data-table>
+      }
+    }
+  </div>
+</div>

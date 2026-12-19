@@ -1,0 +1,58 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.month-title {
+  min-width: 9rem;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.total-value {
+  font-size: var(--fold-text-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.total-note {
+  color: var(--fold-color-text-muted);
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-sku {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.delta {
+  &[data-tone='up'] {
+    color: var(--fold-color-success-text);
+  }
+
+  &[data-tone='down'] {
+    color: var(--fold-color-alert-text);
+  }
+}

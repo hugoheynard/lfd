@@ -1,0 +1,68 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Ce qui dort"
+    subtitle="Les produits servis au catalogue qui ne se commandent pas, ou plus."
+  />
+  <fold-view-toggle
+    ariaLabel="Seuil d’un produit endormi"
+    size="sm"
+    [options]="daysOptions"
+    [value]="days().toString()"
+    (valueChange)="chooseDays($event)"
+  />
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des produits endormis…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les produits endormis">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="lists">
+        <div class="list">
+          <fold-element-title
+            variant="caps"
+            [level]="3"
+            title="Jamais commandés"
+            subtitle="Toutes commandes confondues, avec leur jour d’arrivée au catalogue."
+          />
+          <fold-data-table
+            narrowLayout="cards"
+            caption="Produits jamais commandés"
+            [columns]="neverColumns"
+            [rows]="neverOrdered()"
+            [rowKey]="rowKey"
+            [empty]="neverEmpty"
+          >
+            <ng-template foldCell="name" let-row>{{ row.name }}</ng-template>
+            <ng-template foldCell="family" let-row>{{ row.family }}</ng-template>
+            <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
+          </fold-data-table>
+        </div>
+        <div class="list">
+          <fold-element-title
+            variant="caps"
+            [level]="3"
+            title="Endormis"
+            [subtitle]="asleepSubtitle()"
+          />
+          <fold-data-table
+            narrowLayout="cards"
+            caption="Produits endormis"
+            [columns]="asleepColumns"
+            [rows]="asleep()"
+            [rowKey]="rowKey"
+            [empty]="asleepEmpty"
+          >
+            <ng-template foldCell="name" let-row>{{ row.name }}</ng-template>
+            <ng-template foldCell="family" let-row>{{ row.family }}</ng-template>
+            <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
+          </fold-data-table>
+        </div>
+      </div>
+    }
+  }
+</fold-card>
