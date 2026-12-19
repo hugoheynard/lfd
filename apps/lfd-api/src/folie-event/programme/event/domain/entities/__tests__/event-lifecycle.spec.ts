@@ -20,6 +20,7 @@ const END = new Date("2026-03-21T02:00:00.000Z");
 const READY: PublicationConditions = {
   now: BEFORE,
   companyInService: true,
+  sellerCannotInvoice: [],
   venueInService: true,
   cardAccountsReady: [],
 };

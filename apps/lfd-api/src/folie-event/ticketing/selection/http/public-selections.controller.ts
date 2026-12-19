@@ -9,6 +9,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
   Req,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
@@ -20,6 +21,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ApplyPromoCodeCommand } from "../application/apply-promo-code.js";
 import { GetSelectionQuery } from "../application/get-selection.js";
+import { GiveBillingCommand } from "../application/give-billing.js";
 import { HoldSeatsCommand } from "../application/hold-seats.js";
 import { OpenSelectionCommand } from "../application/open-selection.js";
 import { ReleaseHoldCommand } from "../application/release-hold.js";
@@ -29,9 +31,11 @@ import type {
 } from "../application/selection.views.js";
 import {
   applyPromoCodeSchema,
+  giveBillingSchema,
   holdSeatsSchema,
   openSelectionSchema,
   type ApplyPromoCodePayload,
+  type GiveBillingPayload,
   type HoldSeatsPayload,
   type OpenSelectionPayload,
 } from "./selection-payloads.js";
@@ -63,6 +67,9 @@ function secretOf(header: string | undefined): string | null {
  *
  * Un code promo se pose sur la sélection, dans le corps (`POST …/:id/promo`) :
  * sa remise se déduit, ses tarifs cachés s'ouvrent.
+ *
+ * L'adresse de facturation se donne avant de payer (`PUT …/:id/billing`) :
+ * chaque achat payant a sa facture (`plan-e5.md`, § 12.5).
  *
  * Refus : soirée fermée ou complète (409), échue (409), une sélection déjà en
  * cours pour l'adresse (409), trop de sélections depuis la connexion (409),
@@ -131,6 +138,19 @@ export class PublicSelectionsController {
   ): Promise<void> {
     await this.commands.execute<ApplyPromoCodeCommand, void>(
       new ApplyPromoCodeCommand(selectionId, secretOf(secret), payload.code),
+    );
+  }
+
+  @Put(":selectionId/billing")
+  @Idempotent("par nature : la même adresse redonnée remplace la même adresse")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async giveBilling(
+    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Param("selectionId") selectionId: string,
+    @Body(new ZodBody(giveBillingSchema)) payload: GiveBillingPayload,
+  ): Promise<void> {
+    await this.commands.execute<GiveBillingCommand, void>(
+      new GiveBillingCommand(selectionId, secretOf(secret), payload),
     );
   }
 

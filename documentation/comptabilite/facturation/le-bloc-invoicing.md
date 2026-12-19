@@ -135,7 +135,8 @@ sequenceDiagram
   société et écrasée à chaque dépôt : la figer ne figerait pas l'image).
 - **L'application émettrice** est une valeur opaque que le bloc recopie
   sans l'interpréter, dans la colonne `invoice.issuing_application`
-  (`lafoliecoffee`, posée par `OrderInvoiceRequests`). Le value object
+  (`lafoliecoffee`, posée par `OrderInvoiceRequests` ; `folie-event`, posée
+  par `EventInvoiceRequests`). Le value object
   `IssuingApplication` n'en juge que la forme ; la liste admise est le
   `CHECK invoice_issuing_application_known`, qu'une application nouvelle
   étend par migration. Ni imprimée ni dans le Factur-X : c'est une donnée
@@ -143,6 +144,14 @@ sequenceDiagram
   porte celle de la facture qu'il corrige. La colonne n'a pas de défaut : une
   émission qui l'oublierait échoue en base, au lieu d'être classée en
   silence.
+- **`issueStandalone`** (la facture sans bon, corps v3) sert ce qui se vend
+  sans bon : la facture libre de La Folie Coffee et la commande de billets
+  de Folie Event (`folie-event/plan-e5.md`, § 12.5) ; son avoir passe par
+  `StandaloneCreditNotes.credit`.
+- **`IssuanceReadiness`** juge les parties sans rien écrire ; la requête
+  porte la sorte d'acheteur (`buyerKind`, absente = une société) — un
+  particulier n'a ni SIREN ni TVA à fournir. `isSellerRefusal` trie les
+  refus du vendeur de ceux de l'acheteur.
 - **Les refus** sont des codes (`seller_incomplete:vat_number`…), tous
   ensemble, dans une `InvoiceRequestRefusedError` (409). Les phrases sont à
   l'application, qui les traduit.
@@ -162,13 +171,20 @@ sequenceDiagram
   réglée est refusée par code (`invoice_already_settled`,
   `InvoiceSettlementRefusedError`) avant toute écriture.
 
-### 2.2 La porte unique et les gardes de bons
+### 2.2 Une porte unique par application, et les gardes de bons
 
-`OrderInvoiceRequests`
-(`lafoliecoffee/accounting/application/services/order-invoice-requests.ts`)
-est la **seule** classe de l'application qui injecte `Invoices`. Le test
-`order-invoice-requests-door.spec.ts` parcourt les fournisseurs de
-`AccountingModule` et échoue si une autre en dépend.
+Chaque application a **une seule** classe qui injecte `Invoices` (et,
+pour Folie Event, `StandaloneCreditNotes`), tenue par son propre test de
+porte, borné à ses modules :
+
+| Application     | Porte                                                                                              | Test                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| La Folie Coffee | `OrderInvoiceRequests` (`lafoliecoffee/accounting/application/services/order-invoice-requests.ts`) | `order-invoice-requests-door.spec.ts`, sur `AccountingModule` et ses imports |
+| Folie Event     | `EventInvoiceRequests` (`folie-event/ticketing/invoices/application/event-invoice-requests.ts`)    | `event-invoice-requests-door.spec.ts`, sur `FolieEventModule` et ses imports |
+
+Une porte pose l'application émettrice de chaque pièce qu'elle demande :
+l'application ne peut pas l'oublier. Les gardes de bons ci-dessous sont
+celles du commerce ; une commande de billets n'a pas de bon.
 
 Ses demandes de facture prennent des `GuardedOrderReferences`, type à
 constructeur privé que seul `guardOrders` fabrique
@@ -349,7 +365,11 @@ renomment pas :
 
 L'abonné `accounting.send-invoice-notice` reste à l'application : il
 appelle `InvoiceDocuments.ensureRendered(invoiceId)` (idempotent) **avant**
-d'envoyer l'e-mail. Le rendu des avoirs est au bloc
+d'envoyer l'e-mail. Il ne traite que les pièces de La Folie Coffee
+(`issuing_application = 'lafoliecoffee'`) : une pièce d'une autre application
+est ignorée, sans `invoice.notice_failed`. Folie Event rend les siennes
+après la validation de l'émission, et n'envoie aucun e-mail de facture (la
+facture se télécharge par « mes billets »). Le rendu des avoirs est au bloc
 (`render-credit-note-document.handler.ts`), sous son nom d'abonné
 d'origine, `accounting.render-credit-note-document` : une livraison en
 attente retrouve son abonné.

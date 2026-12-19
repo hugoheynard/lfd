@@ -292,9 +292,18 @@ const ALLOWED = {
   // l'encaissement, par leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles
   // sociétés existent, « qui montre cette image ? », à quoi ses affiches
   // répondent, le paiement de ses commandes de billets (`plan-e4.md`, § 7) et
-  // les e-mails de ses billets (`plan-e2.md`, § 6). Les autres canaux
-  // s'ouvriront avec le lot qui s'en sert (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform", "legal-entities", "media", "payment", "mail"]),
+  // les e-mails de ses billets (`plan-e2.md`, § 6), et la facture de chaque
+  // achat avec l'avoir de chaque remboursement (`plan-e5.md`, § 12.5). Les
+  // autres canaux s'ouvriront avec le lot qui s'en sert (`folie-event/concept.md`, § 7).
+  "folie-event": new Set([
+    "staff",
+    "platform",
+    "legal-entities",
+    "media",
+    "payment",
+    "mail",
+    "invoicing",
+  ]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -518,6 +527,12 @@ const PORT_SURFACE = {
   // `lafoliecoffee→payment` (`folie-event/plan-e4.md`, § 7). `payment →
   // folie-event` reste INTERDIT : il ne sait pas pour qui il encaisse.
   "folie-event→payment": "payment/channels/",
+  // Folie Event demande la facture de chaque achat et l'avoir de chaque
+  // remboursement (`folie-event/plan-e5.md`, § 12.5), par une seule classe
+  // (`EventInvoiceRequests`), et lit ce que la facture sait répondre — la
+  // figure de `lafoliecoffee→invoicing`. `invoicing → folie-event` reste
+  // INTERDIT : la facture ne sait pas pour qui elle émet.
+  "folie-event→invoicing": "invoicing/channels/",
 };
 
 /**

@@ -15,6 +15,7 @@ import { LatePayment } from "./late-payment.js";
 import { PurchaseIssuer } from "./purchase-issuer.js";
 import { PurchaseFunnel } from "./purchase-funnel.js";
 import { PurchaseLocks } from "./purchase-locks.js";
+import { PurchasePaidFacts } from "./purchase-paid-fact.js";
 import { PurchaseRefusal } from "./purchase-refusal.js";
 
 /**
@@ -31,6 +32,9 @@ import { PurchaseRefusal } from "./purchase-refusal.js";
  *   billets émis au prix payé (remise comprise) et au taux figés, le rang de
  *   l'échelle monte de ces places ;
  * - gardes déjà rendues : le paiement tardif ({@link LatePayment}).
+ *
+ * Des billets émis, le fait `folie_event_purchase.paid` part avec eux : la
+ * facture se demande après, hors de cette transaction (`plan-e5.md`, § 12.5).
  */
 @Injectable()
 export class PurchaseFulfilment {
@@ -42,6 +46,7 @@ export class PurchaseFulfilment {
     private readonly refusal: PurchaseRefusal,
     private readonly purchases: PurchaseRepository,
     private readonly funnel: PurchaseFunnel,
+    private readonly paidFacts: PurchasePaidFacts,
     private readonly clock: Clock,
   ) {}
 
@@ -63,6 +68,9 @@ export class PurchaseFulfilment {
     const paying = holds.filter(({ state }) => state === "paying");
     if (paying.length === 0) {
       const outcome = await this.late.settle({ purchase, event, selection, at });
+      if (outcome === "applied") {
+        await this.paidFacts.announce(purchase.id);
+      }
       return this.funnel.paid(selection.snapshot(), outcome);
     }
     const prepared = await this.issuer.prepare(
@@ -79,6 +87,7 @@ export class PurchaseFulfilment {
     await this.issuer.issue(purchase.snapshot(), prepared);
     purchase.settle(at, "fulfilled");
     await this.purchases.save(purchase);
+    await this.paidFacts.announce(purchase.id);
     return this.funnel.paid(selection.snapshot(), "applied");
   }
 

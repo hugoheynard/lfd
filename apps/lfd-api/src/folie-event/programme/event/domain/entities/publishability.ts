@@ -16,6 +16,12 @@ export interface PublicationConditions {
   /** Sans objet tant qu'aucun lieu n'est choisi. */
   readonly venueInService: boolean;
   readonly cardAccountsReady: CardAccountsReady;
+  /**
+   * Ce qui manque à la société pour facturer, en phrases, tel que la facture
+   * le relit (`plan-e5.md`, § 12.5) : chaque achat payant a sa facture. Vide :
+   * elle peut émettre.
+   */
+  readonly sellerCannotInvoice: readonly string[];
 }
 
 /**
@@ -67,8 +73,9 @@ function quoted(types: readonly TicketType[]): string {
 /** Tout ce qui empêche de publier ou de reprendre **maintenant**. */
 export function missingToPublish(
   content: EventContent,
-  { now, companyInService, venueInService, cardAccountsReady }: PublicationConditions,
+  conditions: PublicationConditions,
 ): readonly string[] {
+  const { now, companyInService, venueInService, cardAccountsReady } = conditions;
   const { details, sessions } = content;
   return [
     ...(companyInService
@@ -82,7 +89,12 @@ export function missingToPublish(
       ? []
       : ["ajoutez une séance à venir, elles ont toutes commencé"]),
     ...missingCardAccount(content, cardAccountsReady),
+    ...(sellsPaid(content) ? conditions.sellerCannotInvoice : []),
   ];
+}
+
+function sellsPaid({ ticketTypes }: EventContent): boolean {
+  return ticketTypes.some(({ priceCents }) => priceCents > 0);
 }
 
 /**

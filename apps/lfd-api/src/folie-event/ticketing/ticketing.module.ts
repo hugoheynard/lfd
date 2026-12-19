@@ -68,6 +68,7 @@ import {
   PrismaSeatStock,
 } from "./seats/infrastructure/prisma-seat-stock.js";
 import { GetSelectionHandler } from "./selection/application/get-selection.js";
+import { GiveBillingHandler } from "./selection/application/give-billing.js";
 import { HoldSeatsHandler } from "./selection/application/hold-seats.js";
 import { OpenSelectionHandler } from "./selection/application/open-selection.js";
 import { ReleaseHoldHandler } from "./selection/application/release-hold.js";
@@ -95,6 +96,7 @@ import { MAIL_CONTROLLERS, MAIL_PROVIDERS, TICKET_MAIL_PROVIDERS } from "./mails
 import { PROMO_CONTROLLERS, PROMO_PROVIDERS } from "./promo/promo-providers.js";
 import { PURCHASE_CONTROLLERS, PURCHASE_PROVIDERS } from "./purchase/purchase-providers.js";
 import { REFUND_CONTROLLERS, REFUND_PROVIDERS } from "./refunds/refund-providers.js";
+import { INVOICE_CONTROLLERS, INVOICE_PROVIDERS } from "./invoices/invoice-providers.js";
 import {
   FISCAL_EXPORT_CONTROLLERS,
   FISCAL_EXPORT_PROVIDERS,
@@ -153,6 +155,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     SelectionSweepController,
     ...PURCHASE_CONTROLLERS,
     ...REFUND_CONTROLLERS,
+    ...INVOICE_CONTROLLERS,
     ...REPORT_CONTROLLERS,
     ...FISCAL_EXPORT_CONTROLLERS,
     ...PROMO_CONTROLLERS,
@@ -217,10 +220,12 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     OpenSelectionHandler,
     HoldSeatsHandler,
     ReleaseHoldHandler,
+    GiveBillingHandler,
     GetSelectionHandler,
     SweepExpiredSelectionsHandler,
     ...PURCHASE_PROVIDERS,
     ...REFUND_PROVIDERS,
+    ...INVOICE_PROVIDERS,
     ...REPORT_PROVIDERS,
     ...FISCAL_EXPORT_PROVIDERS,
     ...PROMO_PROVIDERS,

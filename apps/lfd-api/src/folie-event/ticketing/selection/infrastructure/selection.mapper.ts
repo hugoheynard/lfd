@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 
-import type { Prisma } from "../../../../platform/database/client/client.js";
-import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
+import { Prisma } from "../../../../platform/database/client/client.js";
+import { CorruptedRecordError, isJsonRecord } from "../../../../platform/database/json-columns.js";
+import { BillingDetails, type BillingDetailsState } from "../domain/billing-details.js";
 import type { RegistrationLanguage } from "../../registration/domain/registrant.js";
 import { promoDiscountOf, type PromoDiscount } from "../../promo/domain/promo-discount.js";
 import type { PromoUse } from "../domain/promo-use.js";
@@ -80,6 +81,59 @@ export function toSelectionSnapshot(row: SelectionRow): SelectionSnapshot {
     payingUntil: row.payingUntil,
     holds: row.holds.map(holdOf),
     promo: row.promoUse === null ? null : promoUseOf(row.promoUse),
+    billing: billingOf(row.billing),
+  };
+}
+
+type BillingField = keyof BillingDetailsState;
+
+/** La colonne `billing` relue et revalidée ; une forme inattendue est une corruption. */
+function billingOf(value: unknown): BillingDetailsState | null {
+  if (value === null) {
+    return null;
+  }
+  if (!isJsonRecord(value)) {
+    throw new CorruptedRecordError("folie_event.selection.billing");
+  }
+  const text = (field: BillingField): string | null => {
+    const entry = value[field];
+    if (entry === null || typeof entry === "string") {
+      return entry;
+    }
+    throw new CorruptedRecordError("folie_event.selection.billing");
+  };
+  try {
+    return BillingDetails.of({
+      line1: text("line1") ?? "",
+      line2: text("line2"),
+      postalCode: text("postalCode") ?? "",
+      city: text("city") ?? "",
+      countryCode: text("countryCode") ?? "",
+      companyName: text("companyName"),
+      siren: text("siren"),
+      vatNumber: text("vatNumber"),
+    }).state;
+  } catch {
+    throw new CorruptedRecordError("folie_event.selection.billing");
+  }
+}
+
+/** L'adresse telle que la colonne la garde. */
+export function billingColumn(
+  billing: BillingDetailsState | null,
+): Prisma.InputJsonObject | typeof Prisma.DbNull {
+  if (billing === null) {
+    return Prisma.DbNull;
+  }
+  return {
+    line1: billing.line1,
+    line2: billing.line2,
+    postalCode: billing.postalCode,
+    city: billing.city,
+    countryCode: billing.countryCode,
+    companyName: billing.companyName,
+    siren: billing.siren,
+    vatNumber: billing.vatNumber,
   };
 }
 

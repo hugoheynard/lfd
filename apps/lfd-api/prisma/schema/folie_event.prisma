@@ -641,6 +641,10 @@ model FolieEventSelection {
   /// L'échéance du paiement, posée par « payer » : au plus `expires_at + 15 min`
   /// (`selection_paying_until_within`, en SQL), présente dès `paying`.
   payingUntil       DateTime?            @map("paying_until") @db.Timestamptz(3)
+  /// L'adresse de facturation donnée avant de payer (`plan-e5.md`, § 12.5) :
+  /// adresse, pays, raison sociale et SIREN facultatifs ; nulle tant que
+  /// l'acheteur ne l'a pas donnée. Un objet (`selection_billing_object`).
+  billing           Json?
   holds             FolieEventSeatHold[]
   purchase          FolieEventPurchase?
   promoUse          FolieEventPromoUse?
@@ -727,6 +731,9 @@ model FolieEventPurchase {
   refund               FolieEventOrderRefund?
   refundWishes         FolieEventRefundWish[]
   cancellationFailures FolieEventCancellationRefundFailure[]
+  invoice              FolieEventPurchaseInvoice?
+  invoiceRefusal       FolieEventPurchaseInvoiceRefusal?
+  creditNotes          FolieEventPurchaseCreditNote[]
 
   @@unique([selectionId], map: "purchase_one_per_selection")
   @@index([legalEntityId, eventId])
@@ -847,6 +854,7 @@ model FolieEventRefundDecision {
   cancellation        FolieEventCancellation?        @relation(fields: [eventCancellationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   lines               FolieEventRefundDecisionLine[]
   wishes              FolieEventRefundWish[]
+  creditNote          FolieEventPurchaseCreditNote?
 
   @@unique([eventCancellationId, purchaseId], map: "refund_decision_once_per_cancellation")
   @@index([purchaseId])
@@ -973,5 +981,59 @@ model FolieEventCancellationRefundFailure {
   @@id([eventCancellationId, purchaseId])
   @@index([legalEntityId, eventId])
   @@map("cancellation_refund_failure")
+  @@schema("folie_event")
+}
+
+/// **La facture d'une commande** (`plan-e5.md`, § 6.6 et § 12.5) — la
+/// billetterie : une au plus par commande, demandée à `invoicing` par l'abonné
+/// du fait `folie_event_purchase.paid`. `invoice_id` désigne une pièce sans
+/// clé (autre bloc). Un déclencheur refuse toute mise à jour et tout `DELETE`.
+model FolieEventPurchaseInvoice {
+  purchaseId    String             @id @map("purchase_id")
+  legalEntityId String             @map("legal_entity_id")
+  eventId       String             @map("event_id")
+  invoiceId     String             @unique @map("invoice_id")
+  issuedAt      DateTime           @map("issued_at") @db.Timestamptz(3)
+  purchase      FolieEventPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([legalEntityId, eventId])
+  @@map("purchase_invoice")
+  @@schema("folie_event")
+}
+
+/// **Une facture à reprendre** (`plan-e5.md`, § 12.5) — la billetterie :
+/// l'émission d'une commande refusée, ses refus nommés (`reasons`, jamais
+/// vide) et le nombre d'essais. Reprise, elle se met à jour ; `resolved_at`
+/// quand la facture est émise. Un déclencheur refuse tout `DELETE`.
+model FolieEventPurchaseInvoiceRefusal {
+  purchaseId    String             @id @map("purchase_id")
+  legalEntityId String             @map("legal_entity_id")
+  eventId       String             @map("event_id")
+  reasons       String[]
+  attempts      Int
+  refusedAt     DateTime           @map("refused_at") @db.Timestamptz(3)
+  resolvedAt    DateTime?          @map("resolved_at") @db.Timestamptz(3)
+  purchase      FolieEventPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([legalEntityId, eventId])
+  @@map("purchase_invoice_refusal")
+  @@schema("folie_event")
+}
+
+/// **L'avoir d'un remboursement** (`plan-e5.md`, § 12.5) — la billetterie :
+/// un au plus par décision de remboursement d'une commande facturée.
+/// `credit_note_id` désigne une pièce d'`invoicing` sans clé (autre bloc). Un
+/// déclencheur refuse toute mise à jour et tout `DELETE`.
+model FolieEventPurchaseCreditNote {
+  creditNoteId     String                   @id @map("credit_note_id")
+  purchaseId       String                   @map("purchase_id")
+  refundDecisionId String                   @unique @map("refund_decision_id")
+  legalEntityId    String                   @map("legal_entity_id")
+  issuedAt         DateTime                 @map("issued_at") @db.Timestamptz(3)
+  purchase         FolieEventPurchase       @relation(fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decision         FolieEventRefundDecision @relation(fields: [refundDecisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([purchaseId])
+  @@map("purchase_credit_note")
   @@schema("folie_event")
 }

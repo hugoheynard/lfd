@@ -13,7 +13,11 @@ import {
   StaffNotifier,
   type StaffNotice,
 } from "../../../../../staff/notifications/domain/ports/staff-notifier.js";
+import type { DurableFact } from "../../../../../platform/outbox/durable-event.js";
+import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
 import { EventLocks, type LockedEvent } from "../../../../programme/channels/index.js";
+import { BuyerInvoicing } from "../../../invoices/domain/ports/buyer-invoicing.js";
+import type { PurchaseInvoiceBuyer } from "../../../invoices/domain/purchase-invoice-buyer.js";
 import { PaidSeats } from "../../../seats/domain/ports/paid-seats.js";
 import type { ReturnedLine, SeatClaim } from "../../../seats/domain/seat-claim.js";
 import { PurchaseReader } from "../../domain/ports/purchase.reader.js";
@@ -212,5 +216,24 @@ export class Refunds extends RefundsDueReader {
   }
   cancelledTicketsOf(): Promise<number> {
     return Promise.resolve(this.cancelled);
+  }
+}
+
+/** La boîte d'envoi : les faits durables, dans l'ordre. */
+export class RecordingDurableFacts extends DurablePublisher {
+  readonly facts: DurableFact[] = [];
+  publish(fact: DurableFact): Promise<void> {
+    this.facts.push(fact);
+    return Promise.resolve();
+  }
+}
+
+/** `invoicing` qui juge l'acheteur : rien à redire, sauf ce que la scène lui fait dire. */
+export class JudgedBuyers extends BuyerInvoicing {
+  refusals: readonly string[] = [];
+  readonly judged: PurchaseInvoiceBuyer[] = [];
+  refusalsOf(_legalEntityId: string, buyer: PurchaseInvoiceBuyer): Promise<readonly string[]> {
+    this.judged.push(buyer);
+    return Promise.resolve(this.refusals);
   }
 }

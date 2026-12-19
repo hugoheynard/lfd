@@ -6,6 +6,7 @@ import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
 import type { Purchase } from "../../purchase/domain/purchase.js";
 import type { Ticket } from "../../tickets/domain/ticket.js";
 import { PurchaseTicketsReader } from "../domain/ports/purchase-tickets.reader.js";
+import { RefundCreditNotes } from "../domain/ports/refund-credit-notes.js";
 import { RefundDecisionRepository } from "../domain/ports/refund-decision.repository.js";
 import { WholePurchaseRefunds } from "../domain/ports/whole-purchase-refunds.reader.js";
 import {
@@ -49,9 +50,13 @@ const RETURN = "return";
  * l'événement en partage, la commande, puis les billets et la jauge, enfin
  * `payment`, qui reprend le sujet (idempotent) et verrouille son paiement.
  *
- * Billets annulés → demande à `payment` → décision écrite avec ses demandes.
- * Un refus à n'importe quelle étape défait tout : rien n'est annulé, rien
- * ne part. L'argent ne part qu'après le commit (l'exécuteur de `payment`).
+ * Billets annulés → demande à `payment` → décision écrite avec ses demandes
+ * → l'avoir, si la commande est facturée (`plan-e5.md`, § 12.5). Un refus à
+ * n'importe quelle étape défait tout : rien n'est annulé, rien ne part, aucun
+ * numéro n'est pris. L'argent ne part qu'après le commit (l'exécuteur de
+ * `payment`). L'avoir vient après la décision parce qu'il la désigne (clé
+ * étrangère) ; il prend le compteur de numérotation de la société en
+ * dernier, après tous les verrous de la billetterie.
  *
  * - Des billets : `requestAmount`, du montant exact des billets rendus — jamais
  *   le reste, qui rendrait aussi les billets encore valides. `payment` déduit
@@ -67,6 +72,7 @@ export class PurchaseRefunds {
     private readonly refunds: CardRefunds,
     private readonly decisions: RefundDecisionRepository,
     private readonly wholeRefunds: WholePurchaseRefunds,
+    private readonly creditNotes: RefundCreditNotes,
     private readonly ids: IdGenerator,
   ) {}
 
@@ -102,7 +108,7 @@ export class PurchaseRefunds {
       tickets.filter(({ id }) => decision.ticketIds.includes(id)),
       at,
     );
-    await this.write(purchase, decision, staffUserId);
+    await this.write(purchase, decision, staffUserId, at);
     return { decision, eventNumber: event.number };
   }
 
@@ -142,14 +148,31 @@ export class PurchaseRefunds {
       tickets.filter(({ id }) => decision.ticketIds.includes(id)),
       at,
     );
-    await this.write(purchase, decision, decidedBy);
+    await this.write(purchase, decision, decidedBy, at);
     return { decision, eventNumber: event.number };
   }
 
-  /** La demande à `payment`, puis la décision avec ses demandes : une pièce ne se complète pas. */
-  private async write(purchase: Purchase, decision: RefundDecision, by: string): Promise<void> {
+  /**
+   * La demande à `payment`, puis la décision avec ses demandes — une pièce ne
+   * se complète pas —, puis son avoir.
+   */
+  private async write(
+    purchase: Purchase,
+    decision: RefundDecision,
+    by: string,
+    at: Date,
+  ): Promise<void> {
     decision.recordRequests(await this.requestMoney(purchase, decision, by));
     await this.decisions.add(decision);
+    const { purchaseId, legalEntityId, reason } = decision.snapshot();
+    await this.creditNotes.creditDecision({
+      purchaseId,
+      legalEntityId,
+      decisionId: decision.id,
+      amount: decision.rendersRemainder ? "remainder" : decision.amountCents,
+      reason,
+      at,
+    });
   }
 
   /** Les demandes créées chez `payment` ; aucune pour des billets rendus à zéro euro. */

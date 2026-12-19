@@ -34,7 +34,19 @@ import { PurchaseIssuer } from "../purchase-issuer.js";
 import { PurchaseLocks } from "../purchase-locks.js";
 import { PurchasePaymentStart } from "../purchase-payment-start.js";
 import { PurchaseRefusal } from "../purchase-refusal.js";
-import { Notifier, Paid, ReadyAccounts } from "./purchase-doubles.js";
+import { PurchasePaidFacts } from "../purchase-paid-fact.js";
+import {
+  GiveBillingCommand,
+  GiveBillingHandler,
+} from "../../../selection/application/give-billing.js";
+import { ANA_ADDRESS } from "../../../selection/domain/__tests__/billing-fixtures.js";
+import {
+  JudgedBuyers,
+  Notifier,
+  Paid,
+  ReadyAccounts,
+  RecordingDurableFacts,
+} from "./purchase-doubles.js";
 
 /** Un tarif payant à 15 €, au taux de l'événement. */
 export const PAID_SESSION: Partial<OpenSession> = {
@@ -77,6 +89,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   const refusal = new PurchaseRefusal(stock, selections, purchases, bell);
   const late = new LatePayment(paid, issuer, refusal, purchases, selections, bell);
   const purchaseLocks = new PurchaseLocks(purchaseRows, locks, purchases);
+  const durableFacts = new RecordingDurableFacts();
   const fulfilment = new PurchaseFulfilment(
     purchaseLocks,
     selections,
@@ -85,6 +98,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     refusal,
     purchases,
     funnel,
+    new PurchasePaidFacts(durableFacts),
     clock,
   );
   const refunds = new RecordedRefunds();
@@ -99,6 +113,15 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     purchases,
   );
   const accounts = new ReadyAccounts();
+  const buyers = new JudgedBuyers();
+  const billing = new GiveBillingHandler(
+    scene.reader,
+    scene.secrets,
+    locks,
+    selections,
+    unitOfWork,
+    clock,
+  );
   const start = new PurchasePaymentStart(
     locks,
     selections,
@@ -107,6 +130,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     cards,
     accounts,
     scene.tally,
+    buyers,
     new FixedIdGenerator("p"),
     unitOfWork,
   );
@@ -127,6 +151,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     await scene.holder.execute(
       new HoldSeatsCommand(opened.id, opened.secret, "s1", [{ ticketTypeId: "t1", count }]),
     );
+    await billing.execute(new GiveBillingCommand(opened.id, opened.secret, ANA_ADDRESS));
     return opened;
   }
 
@@ -152,6 +177,10 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     wholeRefunds,
     payer,
     accounts,
+    buyers,
+    billing,
+    durableFacts,
+    purchaseLocks,
     holding,
     purchaseOf,
   };

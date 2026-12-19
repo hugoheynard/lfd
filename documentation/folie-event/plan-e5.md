@@ -7,7 +7,9 @@
 > **E5.3b** (`db1b8ffe6c`) : le report d'une séance, la demande de remboursement après
 > report, et le compteur d'échecs de l'exécuteur (dette d'E5.2) ;
 > **E5.4 bâti, pas commité** (2026-12-19) : le bilan d'un événement ;
-> **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal.
+> **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal ;
+> **E5.6 bâti, pas commité** (2026-12-20) : la facture de chaque achat et l'avoir de chaque
+> remboursement — le journal VE3 et le compte client commun restent (§ 12.6).
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -622,7 +624,7 @@ Ce paragraphe l'emporte sur les §§ 12.2 à 12.4.
    facture qui n'est pas la sienne est ignorée sans `notice_failed`), avec son test de
    régression. Un e-mail de facture de billetterie viendra avec son interrupteur.
 3. **BLOQUANT — un second injecteur d'`Invoices` fait rougir la porte d'architecture**
-   (`order-invoice-requests-door.spec.ts:85`). Retenu : la règle devient « **une seule
+   (`order-invoice-requests-door.spec.ts`). Retenu : la règle devient « **une seule
    classe par application** » ; le test du commerce est borné au module du commerce, et
    Folie Event a le sien pour `EventInvoiceRequests` ; `CLAUDE.md` § 3 (`invoicing`), le
    JSDoc de `invoicing/channels/requests/invoices.ts` et `le-bloc-invoicing.md` sont
@@ -1057,3 +1059,108 @@ venueId }`, droit `folie_event_programme`). La version vue est celle de
   l'ajouter alors, colonne nullable additive, saisie facultative.
 - **Ce qu'E5.5 ne fait pas** : l'écran (front) ; le journal VE3 (E5.6) ;
   SIBIL (E5.8).
+
+**E5.6** (migration `20270101160000_la_facture_des_achats_de_folie_event`, code sous
+`apps/lfd-api/src/folie-event/ticketing/invoices/`, routes
+`PUT /folie-event/public/selections/:id/billing`,
+`GET /folie-event/public/tickets/invoice` — le jeton de « mes billets » —,
+`GET /folie-event/admin/events/:id/invoice-refusals` et
+`POST /folie-event/admin/purchases/:id/invoice`, ces deux sous `folie_event_programme`) :
+
+- **L'application émettrice s'écrit `folie-event`, pas `folie_event`** : le § 6.6 dit
+  « élargie à `folie_event` », mais la forme d'un identifiant d'application
+  (`IssuingApplication`, `^[a-z][a-z0-9-]*$`) refuse le souligné. La contrainte
+  `invoice_issuing_application_known` admet `('lafoliecoffee', 'folie-event')`,
+  remplacée `NOT VALID` puis validée.
+- **L'adresse de facturation est un geste à part de la sélection** (`PUT …/billing`),
+  pas un champ de l'ouverture : à l'ouverture, aucun tarif n'est choisi, et élargir
+  le corps servi de `POST /public/selections` aurait cassé son schéma strict.
+  Elle vit sur la sélection (`selection.billing`, jsonb), pas sur la commande :
+  figée dès « payer » (la sélection ne change plus), relue par la facture.
+  `Selection.startPaying` refuse une place payante sans elle
+  (`BillingDetailsRequiredError`, 409) — l'invariant est dans l'agrégat.
+  Raison sociale ⇒ SIREN exigé (sans quoi `invoicing` refuserait la facture) ;
+  SIREN ou TVA sans raison sociale, refusés. La vue de la sélection rend
+  `billing` (champ ajouté).
+- **`Invoices.check` ne sert pas ici** : il juge une facture de bons
+  (`InvoiceRequest`, bons obligatoires). Le jugement des parties sans rien écrire est
+  la lecture `IssuanceReadiness`, qui apprend la sorte d'acheteur (`buyerKind`,
+  facultatif : absent, une société — rien ne change pour le commerce) ; `invoicing`
+  publie `isSellerRefusal` pour trier vendeur et acheteur. **À la publication** d'un
+  payant (et à la reprise de la vente), les refus du **vendeur** s'ajoutent aux
+  manques (`PublicationConditions.sellerCannotInvoice`). **À « payer »**, seuls ceux
+  de l'**acheteur** refusent (`BuyerNotInvoiceableError`) : une fiche de société qui
+  se dégrade après la publication n'arrête pas la vente, la facture refusée entre
+  dans « Factures à reprendre ».
+- **Le fait `folie_event_purchase.paid`** part de `PurchaseFulfilment` quand l'issue
+  est `applied` (billets émis, paiement tardif repris compris) — jamais sur un
+  `refused`. Durable seulement, sans entrée au journal : le journal a déjà
+  l'encaissement, et la facture y entre par `invoice.issued`.
+- **L'abonné `folie-event.invoice-paid-purchase`** demande la facture dans la
+  transaction de son reçu, verrous : événement en partage → commande → compteur de
+  numérotation (pris par `invoicing`, en dernier). Une ligne par **billet d'origine**
+  (un réémis au report ne se refacture pas), au prix payé et au taux imprimés ;
+  acheteur `one_off_person` (nom de la sélection) ou `one_off_business` (raison
+  sociale) ; payeur opaque = la commande ; carte (`48`), acquittée du total encaissé,
+  échéance = émission ; période de livraison = les jours des séances. Les billets
+  gratuits d'une commande payante n'ont pas de ligne.
+- **Un refus est retenu, pas relivré** : refus de `invoicing` (codes, mis en phrases),
+  refus de sa composition du vendeur (compte créancier manquant, levé sans code) ou
+  refus du domaine (adresse absente, corps impossible), tous avant le numéro → `purchase_invoice_refusal`
+  (essais comptés, refus du dernier essai), et le reçu est validé. Toute autre panne
+  remonte et le relais rejoue. **« L'abonné réessaie quand la donnée est corrigée »
+  se lit comme le geste de l'équipe** (`POST …/admin/purchases/:id/invoice`) : rien
+  ne dit à la billetterie qu'une fiche de société a été corrigée, et un balayage
+  automatique aurait rejoué des numéros d'essai sans fin. Reprise encore refusée :
+  409 qui dit ce qui manque.
+- **Le TTC encaissé fait foi, et ça ne tombe pas toujours** — ⚠️ point ouvert. Par
+  taux, le hors-taxe est celui dont la ventilation EN 16931 de la facture
+  (TVA = arrondi de la base × taux) retombe sur le TTC des billets (hors-taxe déduit,
+  ±1 centime). **Certains TTC n'ont aucun hors-taxe** (à 20 % : 99 c ; mesuré sur
+  1 € – 100 € : 5 % des totaux à 5,5 %, 9 % à 10 %, 17 % à 20 %). Ils sont refusés,
+  nommés, et vont dans « Factures à reprendre » — où la reprise échouera encore. Les
+  prix ronds passent ; une remise en pourcentage ou un prix dynamique au centime
+  peuvent tomber dessus. **À trancher avec le cabinet** : une remise ou un frais de
+  document d'un centime « arrondi » par taux, ou une TVA dérivée du TTC dans la
+  facture (`le-ttc-fait-foi.md`).
+- **`invoicing` compose le vendeur avec son compte créancier** (ICS et IBAN) pour
+  toute facture, carte comprise (`composedInvoiceSeller`) : une société sans ICS ne
+  peut ni publier un payant ni être facturée — la lecture lève
+  `accounting.legal_entity.cannot_collect` au lieu de rendre un code. Constaté, pas
+  changé (bloc `invoicing`) : la publication dit ce message comme un manque (et ne
+  juge pas la facture d'une société hors service, déjà refusée), « payer » le laisse
+  à la publication, l'abonné le retient dans « Factures à reprendre » ; les e2e de Folie Event dotent leurs deux sociétés d'un
+  ICS, d'un IBAN, de mentions et d'un préfixe. Une société de billetterie qui ne
+  prélève jamais devra quand même déclarer un ICS : à reprendre avec la facturation.
+- **Le PDF** se rend après la validation (`InvoiceRendering`, `AfterCommit`) ; le
+  commerce ne rend que les siennes (`send-invoice-notice` filtre sur
+  `issuing_application = 'lafoliecoffee'`, test de régression). Le téléchargement par
+  « mes billets » appelle `ensureRendered`, qui rend une pièce dont le rendu a échoué :
+  une lecture qui peut ranger un fichier la première fois — assumé (idempotent,
+  `invoicing` le décide), noté comme écart à « une lecture n'écrit rien ».
+  **Aucun e-mail de facture.**
+- **L'avoir vient APRÈS l'écriture de la décision**, pas avant comme le disait E5.1b :
+  `purchase_credit_note` désigne la décision (clé étrangère). Même transaction :
+  billets annulés → `requestAmount` → décision → avoir ; un refus de l'avoir
+  (`RefundCreditNoteRefusedError`, 409) défait tout. Port `RefundCreditNotes`
+  déclaré par le remboursement, tenu par `PurchaseCreditNotes`. Sans facture, rien.
+  **Un remboursement décidé avant l'émission** (la facture arrive quelques secondes
+  après le paiement) reçoit son avoir dans la transaction de l'émission
+  (`creditOutstanding`), pour que facture et avoirs disent ce qui a été gardé.
+- **La porte unique** : `EventInvoiceRequests` injecte seul `Invoices` et
+  `StandaloneCreditNotes` dans `FolieEventModule`
+  (`event-invoice-requests-door.spec.ts`) ; le test du commerce garde son module.
+  L'outil commun du parcours est sorti dans
+  `apps/lfd-api/src/platform/shared/__tests__/module-injections.ts`.
+- **Le VE3 de la billetterie et le « compte client commun » des particuliers (q9, q12)
+  ne sont PAS bâtis** : les comptes de vente et de TVA par activité vivent dans le
+  commerce (`ENTITY_VAT_ACCOUNTS`), que la matrice interdit à Folie Event, et leur
+  plan (comptes de produit de la billetterie, « 411 Particuliers billetterie » à
+  confirmer par le cabinet, une donnée de Folie Event ou de `legal-entities`) n'est
+  pas écrit. Les pièces portent ce qu'il lira : `issuing_application = 'folie-event'`,
+  `buyer_kind` (`one_off_person` → compte commun), payeur = la commande. Le journal
+  VE3 du commerce filtre déjà sur `lafoliecoffee`.
+- **Ce qu'E5.6 ne fait pas** : les écrans (adresse dans le parcours d'achat,
+  « Factures à reprendre », lien de la facture dans « mes billets ») ; l'e-mail de
+  facture (avec son interrupteur) ; la facture d'une commande `refunded_by_hand`
+  (aucune) ; le VE3 et le compte commun (ci-dessus).

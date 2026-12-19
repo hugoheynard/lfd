@@ -34,6 +34,9 @@
     "FolieEventRefundDecisionLine": "ticketing",
     "FolieEventRefundWish": "ticketing",
     "FolieEventOrderRefund": "ticketing",
-    "FolieEventCancellationRefundFailure": "ticketing"
+    "FolieEventCancellationRefundFailure": "ticketing",
+    "FolieEventPurchaseInvoice": "ticketing",
+    "FolieEventPurchaseInvoiceRefusal": "ticketing",
+    "FolieEventPurchaseCreditNote": "ticketing"
   }
 }

@@ -1,4 +1,5 @@
 import type { Registrant, RegistrationLanguage } from "../../registration/domain/registrant.js";
+import type { BillingDetailsState } from "./billing-details.js";
 import type { PromoUse } from "./promo-use.js";
 import type { PricedSeats, SeatHold } from "./seat-hold.js";
 import { InvalidSelectionError } from "./selection-errors.js";
@@ -34,6 +35,8 @@ export interface SelectionSnapshot {
   readonly holds: readonly SeatHold[];
   /** Le code posé sur la sélection ; `null` : aucun. */
   readonly promo: PromoUse | null;
+  /** L'adresse de facturation, exigée avant de payer une place payante ; `null` : pas donnée. */
+  readonly billing: BillingDetailsState | null;
 }
 
 export interface OpenSelectionInput {
@@ -100,5 +103,6 @@ export function openedSnapshot(input: OpenSelectionInput): SelectionSnapshot {
     payingUntil: null,
     holds: [],
     promo: null,
+    billing: null,
   };
 }

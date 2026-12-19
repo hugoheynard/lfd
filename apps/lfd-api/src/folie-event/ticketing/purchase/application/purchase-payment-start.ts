@@ -10,6 +10,9 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { EventLocks, type LockedEvent } from "../../../programme/channels/index.js";
 import { RegistrationClosedError } from "../../registration/domain/registration-errors.js";
 import { funnelPassages } from "../../funnel/domain/funnel-step.js";
+import { BuyerNotInvoiceableError } from "../../invoices/domain/invoice-errors.js";
+import { BuyerInvoicing } from "../../invoices/domain/ports/buyer-invoicing.js";
+import { purchaseInvoiceBuyer } from "../../invoices/domain/purchase-invoice-buyer.js";
 import { FunnelTally } from "../../funnel/domain/ports/funnel-tally.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
 import type { Selection } from "../../selection/domain/selection.js";
@@ -56,6 +59,7 @@ export class PurchasePaymentStart {
     private readonly cards: CardPayments,
     private readonly accounts: CardAccountsOfEntity,
     private readonly tally: FunnelTally,
+    private readonly buyerInvoicing: BuyerInvoicing,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
   ) {}
@@ -66,6 +70,8 @@ export class PurchasePaymentStart {
    * @throws {SelectionClosedError} le paiement est terminé.
    * @throws {EmptySelectionError} aucune place gardée.
    * @throws {PurchaseWithoutPriceError} des places gratuites seulement.
+   * @throws {BillingDetailsRequiredError} une place payante, sans adresse de facturation.
+   * @throws {BuyerNotInvoiceableError} la facture de cet acheteur ne pourrait pas s'émettre.
    * @throws {NoCardAccountForEventError} l'événement n'a pas de compte qui encaisse.
    * @throws {CardAccountNotReadyForEventError} ce compte n'est pas prêt pour la société.
    */
@@ -91,6 +97,7 @@ export class PurchasePaymentStart {
         return { purchase: existing.snapshot(), eventNumber: event.number };
       }
       await this.assertAccountReady(event);
+      await this.assertInvoiceable(event, selection, existing);
       const purchase = await this.startPaying(event, selection, existing, at);
       return { purchase, eventNumber: event.number };
     });
@@ -123,6 +130,27 @@ export class PurchasePaymentStart {
     const ready = await this.accounts.of(event.legalEntityId);
     if (!ready.includes(event.cardAccount)) {
       throw new CardAccountNotReadyForEventError();
+    }
+  }
+
+  /**
+   * La facture de cet acheteur pourra-t-elle s'émettre (`plan-e5.md`,
+   * § 12.5) ? Jugé avant d'engager l'argent ; une sélection sans adresse est
+   * refusée par l'agrégat, plus loin, dans ses mots.
+   */
+  private async assertInvoiceable(
+    event: LockedEvent,
+    selection: Selection,
+    existing: Purchase | null,
+  ): Promise<void> {
+    const { billing, name } = selection.snapshot();
+    if (billing === null || selection.totalCents === 0) {
+      return;
+    }
+    const buyer = purchaseInvoiceBuyer(existing?.id ?? selection.id, name, billing);
+    const refusals = await this.buyerInvoicing.refusalsOf(event.legalEntityId, buyer);
+    if (refusals.length > 0) {
+      throw new BuyerNotInvoiceableError(refusals);
     }
   }
 

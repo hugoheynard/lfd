@@ -14,6 +14,10 @@ import {
   type PurchaseTickets,
 } from "../../domain/ports/purchase-tickets.reader.js";
 import { RefundDecisionRepository } from "../../domain/ports/refund-decision.repository.js";
+import {
+  RefundCreditNotes,
+  type CreditedDecision,
+} from "../../domain/ports/refund-credit-notes.js";
 import type { RefundDecision, RefundDecisionSnapshot } from "../../domain/refund-decision.js";
 
 /** La projection, en mémoire : une ligne par commande, la dernière issue gagne. */
@@ -115,5 +119,18 @@ export class WholeFromDecisions extends WholePurchaseRefunds {
         (row) => row.purchaseId === purchaseId && row.scope === "whole_purchase",
       ),
     );
+  }
+}
+
+/** Les avoirs demandés, dans l'ordre ; un refus que la scène lui fait lever. */
+export class RecordingCreditNotes extends RefundCreditNotes {
+  readonly credited: CreditedDecision[] = [];
+  refusal: Error | null = null;
+  creditDecision(decision: CreditedDecision): Promise<void> {
+    if (this.refusal !== null) {
+      return Promise.reject(this.refusal);
+    }
+    this.credited.push(decision);
+    return Promise.resolve();
   }
 }

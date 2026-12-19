@@ -2,6 +2,8 @@ import {
   type EntityPaymentMethods,
   PaymentMethodsOfEntity,
 } from "../../../../../payment/channels/requests/index.js";
+import { IssuanceReadiness } from "../../../../../invoicing/channels/readings/issuance-readiness.js";
+import type { InvoiceRequestRefusal } from "../../../../../invoicing/channels/requests/index.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -148,6 +150,13 @@ class NoPaymentMethods extends PaymentMethodsOfEntity {
   }
 }
 
+/** La facture, qui ne refuse rien au vendeur : les événements de ces tests sont gratuits. */
+class ReadySeller extends IssuanceReadiness {
+  refusalsOf(): Promise<readonly InvoiceRequestRefusal[]> {
+    return Promise.resolve([]);
+  }
+}
+
 function scene(...rows: readonly Event[]) {
   const events = new InMemoryEvents(rows);
   const journal = new RecordingJournal();
@@ -159,7 +168,13 @@ function scene(...rows: readonly Event[]) {
     journal,
     new DirectUnitOfWork(),
   );
-  const checks = new PublicationChecks(desk, venues, new NoPaymentMethods(), new FixedClock(NOW));
+  const checks = new PublicationChecks(
+    desk,
+    venues,
+    new NoPaymentMethods(),
+    new ReadySeller(),
+    new FixedClock(NOW),
+  );
   const handler = new PublishEventsHandler(desk, events, checks);
   const publish = (...ids: readonly string[]) =>
     handler.execute(

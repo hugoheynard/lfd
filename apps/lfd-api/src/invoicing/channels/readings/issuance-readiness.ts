@@ -1,5 +1,6 @@
 import type {
   InvoiceBuyer,
+  InvoiceBuyerKind,
   InvoicePaymentMeans,
 } from "../../invoice/domain/entities/invoice.types.js";
 import type {
@@ -13,6 +14,11 @@ export interface IssuanceReadinessQuery {
   /** La société qui émettrait ; le bloc compose son vendeur comme à l'émission. */
   readonly legalEntityId: string;
   readonly buyer: InvoiceBuyer | null;
+  /**
+   * La sorte d'acheteur ; absente, une société de l'annuaire. Un particulier
+   * (`one_off_person`) n'a ni SIREN ni numéro de TVA à fournir.
+   */
+  readonly buyerKind?: InvoiceBuyerKind;
   readonly paymentMeans: InvoicePaymentMeans | null;
   /** La facture ne doit rien (total nul) : elle n'a pas de moyen, et n'est pas un prélèvement. */
   readonly nothingDue?: boolean;

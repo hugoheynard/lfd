@@ -58,6 +58,7 @@ export class GetSelectionHandler implements IQueryHandler<
       totalCents,
       discountCents: fullCents - totalCents,
       promo: live === null ? null : { code: live.code, ticketTypeIds: live.ticketTypeIds },
+      billing: found.billing,
     };
   }
 }

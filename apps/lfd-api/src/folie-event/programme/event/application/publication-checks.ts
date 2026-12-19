@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
+import { IssuanceReadiness } from "../../../../invoicing/channels/readings/issuance-readiness.js";
+import {
+  isSellerRefusal,
+  phraseOfSellerRefusal,
+} from "../../../../invoicing/channels/requests/index.js";
 import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/index.js";
+import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
@@ -23,9 +29,38 @@ export async function cardAccountsReady(
 }
 
 /**
+ * Ce qui manque à une société pour facturer, relu chez `invoicing` : le
+ * vendeur seul — identité, mentions, préfixe —, sans acheteur.
+ */
+async function sellerCannotInvoice(
+  readiness: IssuanceReadiness,
+  legalEntityId: string,
+): Promise<readonly string[]> {
+  try {
+    const refusals = await readiness.refusalsOf({
+      legalEntityId,
+      buyer: null,
+      paymentMeans: null,
+      commitmentRequirement: null,
+      budgetCommitment: null,
+      references: [],
+    });
+    return refusals.filter(isSellerRefusal).map(phraseOfSellerRefusal);
+  } catch (error: unknown) {
+    // La composition du vendeur refuse sans code ce qui lui manque (le compte
+    // créancier) : son message est le manque, dit dans les mots de la société.
+    if (error instanceof BusinessError) {
+      return [error.message];
+    }
+    throw error;
+  }
+}
+
+/**
  * Relit, au moment de mettre en ligne, si la société et le lieu servent
- * encore, et les comptes de carte prêts de chaque société — chez `payment`,
- * qui encaisse (`plan-e4.md`, § 6).
+ * encore, les comptes de carte prêts de chaque société — chez `payment`,
+ * qui encaisse (`plan-e4.md`, § 6) — et si elle peut facturer — chez
+ * `invoicing` : chaque achat payant a sa facture (`plan-e5.md`, § 12.5).
  */
 @Injectable()
 export class PublicationChecks {
@@ -33,6 +68,7 @@ export class PublicationChecks {
     private readonly desk: ProgrammeDesk,
     private readonly venues: VenueReader,
     private readonly methods: PaymentMethodsOfEntity,
+    private readonly readiness: IssuanceReadiness,
     private readonly clock: Clock,
   ) {}
 
@@ -49,8 +85,11 @@ export class PublicationChecks {
       }
     }
     const accounts = new Map<string, readonly string[]>();
+    const invoicing = new Map<string, readonly string[]>();
     for (const id of new Set(events.map(({ legalEntityId }) => legalEntityId))) {
       accounts.set(id, await cardAccountsReady(this.methods, id));
+      // Une société hors service se dit déjà : la facture ne se juge pas sur elle.
+      invoicing.set(id, companies.has(id) ? await sellerCannotInvoice(this.readiness, id) : []);
     }
     const now = this.clock.now();
     return ({ legalEntityId, venueId }) => ({
@@ -58,6 +97,7 @@ export class PublicationChecks {
       companyInService: companies.has(legalEntityId),
       venueInService: venueId !== null && venues.has(venueId),
       cardAccountsReady: accounts.get(legalEntityId) ?? [],
+      sellerCannotInvoice: invoicing.get(legalEntityId) ?? [],
     });
   }
 }

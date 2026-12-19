@@ -79,6 +79,20 @@ export class EmptySelectionError extends BusinessError {
   }
 }
 
+/**
+ * Une place payante se facture (`plan-e5.md`, § 12.5) : sans adresse de
+ * facturation, « payer » refuse avant d'engager quoi que ce soit.
+ */
+export class BillingDetailsRequiredError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.selection.billing_required",
+      "Chaque achat a sa facture : donnez votre adresse de facturation avant de payer.",
+    );
+  }
+}
+
+/** Une sélection mal formée : une durée de garde hors bornes, des places à zéro. */
 export class InvalidSelectionError extends DomainError {
   constructor(reason: string) {
     super("folie_event.selection.invalid", reason);

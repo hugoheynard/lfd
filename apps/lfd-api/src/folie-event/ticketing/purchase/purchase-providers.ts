@@ -10,6 +10,7 @@ import { OpenPurchaseHandler } from "./application/open-purchase.js";
 import { PaySelectionHandler } from "./application/pay-selection.js";
 import { PaymentAbandonment } from "./application/payment-abandonment.js";
 import { PurchaseBell } from "./application/purchase-bell.js";
+import { PurchasePaidFacts } from "./application/purchase-paid-fact.js";
 import { PurchaseFulfilment } from "./application/purchase-fulfilment.js";
 import { PurchaseFunnel } from "./application/purchase-funnel.js";
 import { PurchaseIssuer } from "./application/purchase-issuer.js";
@@ -50,6 +51,7 @@ export const PURCHASE_PROVIDERS: readonly Provider[] = [
   PurchaseRefusal,
   LatePayment,
   PurchaseFunnel,
+  PurchasePaidFacts,
   PurchaseFulfilment,
   PurchasePaymentStart,
   PaymentAbandonment,

@@ -60,6 +60,7 @@ function content(priceCents: number) {
 const conditions = (cardAccountsReady: readonly string[]): PublicationConditions => ({
   now: NOW,
   companyInService: true,
+  sellerCannotInvoice: [],
   venueInService: true,
   cardAccountsReady,
 });
@@ -98,5 +99,19 @@ describe("Écrire sur un payant en ligne : la même règle qu'à la publication 
 
   it("un geste qui ne touche ni aux prix ni au paiement ne relit pas le compte", () => {
     expect(missingToStayOnline(content(2500), null)).toEqual(["ajoutez une séance"]);
+  });
+});
+
+describe("Publier un payant : la société doit pouvoir facturer (plan-e5, § 12.5)", () => {
+  const cannot = "L'entité « Les Arcs » n'a pas de préfixe de numéro de facture.";
+
+  it("un payant ne se publie pas tant que la société ne facture pas, et la phrase le dit", () => {
+    const unready = { ...conditions(["lfc-stripe"]), sellerCannotInvoice: [cannot] };
+    expect(missingToPublish(content(2500), unready)).toEqual(["ajoutez une séance", cannot]);
+  });
+
+  it("un événement gratuit ne demande pas de facture", () => {
+    const unready = { ...conditions([]), sellerCannotInvoice: [cannot] };
+    expect(missingToPublish(content(0), unready)).toEqual(["ajoutez une séance"]);
   });
 });

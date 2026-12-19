@@ -8,6 +8,8 @@ import { holdsAtPaidPrice } from "../promo-use.js";
 import type { PricedSeats } from "../seat-hold.js";
 import { SelectionClosedError, SelectionExpiredError } from "../selection-errors.js";
 import { Selection } from "../selection.js";
+import { ANA_ADDRESS } from "./billing-fixtures.js";
+import { BillingDetails } from "../billing-details.js";
 
 // Les dates ne se comparent qu'entre elles et à l'instant donné aux méthodes.
 const OPENED = new Date("2026-03-01T10:00:00.000Z");
@@ -57,6 +59,8 @@ function holding(): Selection {
     at: at(1),
     nextId: () => `h${String((ids += 1))}`,
   });
+  // Une place payante se facture : l'adresse est donnée avant de payer.
+  selection.giveBilling(BillingDetails.of(ANA_ADDRESS), at(1));
   return selection;
 }
 

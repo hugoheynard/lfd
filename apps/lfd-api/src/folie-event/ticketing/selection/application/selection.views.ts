@@ -1,3 +1,5 @@
+import type { BillingDetailsState } from "../domain/billing-details.js";
+
 /** Une ligne de la sélection : des places gardées, à leur prix figé. */
 export interface FolieEventSelectionLineView {
   readonly id: string;
@@ -24,6 +26,8 @@ export interface FolieEventSelectionView {
   readonly discountCents: number;
   /** Le code posé ; `null` : aucun. Ses tarifs visés, cachés compris, sont ouverts à la sélection. */
   readonly promo: FolieEventSelectionPromoView | null;
+  /** L'adresse de facturation donnée ; `null` : pas encore — « payer » la demande pour une place payante. */
+  readonly billing: BillingDetailsState | null;
 }
 
 /** Le code posé sur une sélection, tel que l'acheteur le relit. */

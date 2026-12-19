@@ -17,6 +17,10 @@ export interface EventScene {
 export async function eventScene(ctx: E2eContext): Promise<EventScene> {
   const arcs = await company(ctx, "La Folie Douce Les Arcs", "552100554");
   const isere = await company(ctx, "La Folie Douce Val d'Isère", "732829320");
+  // Chaque achat payant a sa facture (plan-e5 § 12.5) : un payant ne se publie
+  // que pour une société qui facture.
+  await invoicing(ctx, arcs, ARCS_ISSUER);
+  await invoicing(ctx, isere, ISERE_ISSUER);
   const marieId = await hireMarie(ctx);
   await manage(ctx, E2E_STAFF_ID, [arcs, isere]);
   await manage(ctx, marieId, [arcs]);
@@ -34,7 +38,7 @@ export async function company(ctx: E2eContext, name: string, siren: string): Pro
       siren,
       rcs: `Chambéry B ${siren}`,
       shareCapitalCents: 1_000_000,
-      vatNumber: "",
+      vatNumber: frenchVatNumber(siren),
       address: {
         line1: "12 rue du Fournil",
         line2: "",
@@ -45,6 +49,75 @@ export async function company(ctx: E2eContext, name: string, siren: string): Pro
     })
     .expect(201);
   return jsonBody<{ id: string }>(response).id;
+}
+
+/** Ce qui distingue une société émettrice d'une autre : préfixe, ICS et IBAN sont uniques. */
+export interface Issuer {
+  readonly prefix: string;
+  readonly ics: string;
+  readonly iban: string;
+}
+
+const ARCS_ISSUER: Issuer = {
+  prefix: "ARC",
+  ics: "FR72ZZZ123456",
+  iban: "FR1420041010050500013M02606",
+};
+const ISERE_ISSUER: Issuer = {
+  prefix: "ISE",
+  ics: "FR19ZZZ654321",
+  iban: "FR7630006000011234567890189",
+};
+
+/** Le numéro de TVA intracommunautaire français d'un SIREN : sa clé, puis lui. */
+function frenchVatNumber(siren: string): string {
+  const key = (12 + 3 * (Number(siren) % 97)) % 97;
+  return `FR${String(key).padStart(2, "0")}${siren}`;
+}
+
+/**
+ * Ce qu'une société doit porter pour émettre : son compte créancier (la
+ * facture compose le vendeur avec lui), ses mentions de paiement et son
+ * préfixe.
+ */
+export async function invoicing(
+  ctx: E2eContext,
+  entityId: string,
+  { prefix, ics, iban }: Issuer,
+): Promise<void> {
+  await ctx
+    .asSub(ADMIN_SUB)
+    .put(`${ENTITIES}/${entityId}/creditor-identifier`)
+    .send({ ics })
+    .expect(204);
+  await ctx
+    .asSub(ADMIN_SUB)
+    .put(`${ENTITIES}/${entityId}/creditor-account`)
+    .send({
+      iban,
+      bic: "BNPAFRPP",
+      holder: "La Folie Douce",
+      line1: "12 rue du Fournil",
+      line2: "",
+      postalCode: "73000",
+      city: "Chambéry",
+      countryCode: "FR",
+    })
+    .expect(204);
+  await ctx
+    .asSub(ADMIN_SUB)
+    .put(`${ENTITIES}/${entityId}/invoice-payment-terms`)
+    .send({
+      latePenaltyRateBasisPoints: 1_415,
+      recoveryIndemnityCents: 4_000,
+      earlyPaymentDiscount: "néant",
+    })
+    .expect(204);
+  await ctx
+    .asSub(ADMIN_SUB)
+    .put(`${ENTITIES}/${entityId}/invoice-prefix`)
+    .send({ prefix })
+    .expect(204);
 }
 
 async function hireMarie(ctx: E2eContext): Promise<string> {

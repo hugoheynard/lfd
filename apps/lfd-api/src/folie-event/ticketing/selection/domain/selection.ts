@@ -1,6 +1,7 @@
 import type { PromoUseTerms } from "../../promo/domain/promo-code.js";
 import { openedTicketTypeIds, promoUseOf, totalCentsOf } from "./promo-use.js";
 import { isLive, type SeatHold } from "./seat-hold.js";
+import type { BillingDetails } from "./billing-details.js";
 import { assertHoldableSeats } from "./holdable-seats.js";
 import { exceedsAddressCap } from "./selection-address-cap.js";
 import {
@@ -17,6 +18,7 @@ import {
   type SelectionSnapshot,
 } from "./selection-snapshot.js";
 import {
+  BillingDetailsRequiredError,
   EmptySelectionError,
   InvalidSelectionError,
   SelectionAddressCapReached,
@@ -103,6 +105,18 @@ export class Selection {
       this.state = { ...this.state, promo };
     }
     return promo !== null;
+  }
+
+  /**
+   * L'acheteur donne son adresse de facturation (`plan-e5.md`, § 12.5),
+   * sélection ouverte ; une adresse redonnée remplace la précédente.
+   *
+   * @throws {SelectionExpiredError} l'échéance est passée.
+   * @throws {SelectionClosedError} le paiement est engagé ou terminé.
+   */
+  giveBilling(billing: BillingDetails, at: Date): void {
+    this.assertOpenAt(at);
+    this.state = { ...this.state, billing: billing.state };
   }
 
   /**
@@ -201,11 +215,15 @@ export class Selection {
    * @throws {SelectionExpiredError} l'échéance est passée.
    * @throws {SelectionClosedError} le paiement est déjà engagé, ou terminé.
    * @throws {EmptySelectionError} aucune place gardée.
+   * @throws {BillingDetailsRequiredError} une place payante, sans adresse de facturation.
    */
   startPaying(at: Date): readonly SeatHold[] {
     this.assertOpenAt(at);
     if (this.liveHolds.length === 0) {
       throw new EmptySelectionError();
+    }
+    if (this.totalCents > 0 && this.state.billing === null) {
+      throw new BillingDetailsRequiredError();
     }
     const { next, moved } = startPaying(this.state);
     this.state = next;

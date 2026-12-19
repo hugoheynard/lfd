@@ -84,6 +84,15 @@ export async function linkAccount(ctx: E2eContext, legalEntityId: string): Promi
     .expect(204);
 }
 
+/** L'adresse de facturation d'Ana, une particulière : chaque achat payant a sa facture. */
+export const ANA_BILLING = {
+  line1: "3 rue des Arcs",
+  postalCode: "73700",
+  city: "Bourg-Saint-Maurice",
+  countryCode: "FR",
+} as const;
+
+/** Ouvre une sélection, et y donne l'adresse de facturation d'Ana. */
 export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened> {
   const response = await ctx
     .http()
@@ -96,7 +105,22 @@ export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened
       language: "fr",
     })
     .expect(201);
-  return jsonBody<Opened>(response);
+  const selection = jsonBody<Opened>(response);
+  await billed(ctx, selection).expect(204);
+  return selection;
+}
+
+export function billed(
+  ctx: E2eContext,
+  selection: Opened,
+  billing: Readonly<Record<string, string | null>> = ANA_BILLING,
+): request.Test {
+  return ctx
+    .http()
+    .put(`${SELECTIONS}/${selection.id}/billing`)
+    .set("x-lfc-client-ip", nextIp())
+    .set(SECRET_HEADER, selection.secret)
+    .send(billing);
 }
 
 export function hold(

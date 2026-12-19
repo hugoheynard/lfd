@@ -217,7 +217,8 @@ src/
 │                   `folie_event`, routes sous `/folie-event`, aucune clé étrangère.
 │                   Distincte de `events`. N'importe que staff, platform, les
 │                   lectures de legal-entities, media/channels/carriers/,
-│                   payment/channels/ et mail/channels/ ; seule la racine l'importe.
+│                   payment/channels/, mail/channels/ et invoicing/channels/ ;
+│                   seule la racine l'importe.
 │                   Cf. folie-event/plan-e1.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals ;
 │                   il OBSERVE et ne possède rien
@@ -247,7 +248,7 @@ src/
 | **`legal-entities`** | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —                   | ✗                   | ✗            | ✗             | ✓          |
 | **`invoicing`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | —                   | ✗            | ✗             | ✓          |
 | **`folie-shop`**     | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | —            | ✗             | ✓          |
-| **`folie-event`**    | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
+| **`folie-event`**    | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | **port uniquement** | ✗            | —             | ✓          |
 | **`ops`**            | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`platform`**       | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | —          |
 | **`appBootstrap`**   | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓            | ✓             | ✓          |
@@ -408,8 +409,9 @@ Une seule suite de numéros par société émettrice, quelle que soit l'applicat
 qui vend. Il n'importe que `staff`, `platform`, et les canaux de
 `legal-entities` (l'identité imprimable) et de `payment` (le règlement du sujet
 `invoice`) ; il n'envoie aucun e-mail. L'application lui demande une facture ou
-un avoir (`channels/requests/`, une seule classe l'injecte :
-`OrderInvoiceRequests`), lit ce qu'il sait répondre (`channels/readings/`) et
+un avoir (`channels/requests/`, une seule classe **par application** l'injecte :
+`OrderInvoiceRequests` pour La Folie Coffee, `EventInvoiceRequests` pour Folie
+Event, chacune tenue par son test de porte), lit ce qu'il sait répondre (`channels/readings/`) et
 écoute ses faits (`channels/facts/`). Les clés étrangères déclarées qui
 traversent un propriétaire sont tenues par `prisma-model-ownership` (liste admise
 et datée dans `prisma-model-ownership-debt.json`).

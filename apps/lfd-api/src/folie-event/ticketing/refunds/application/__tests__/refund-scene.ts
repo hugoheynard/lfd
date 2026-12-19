@@ -25,6 +25,7 @@ import {
   Decisions,
   PurchaseTicketsFromRows,
   RecordingCardRefunds,
+  RecordingCreditNotes,
   WholeFromDecisions,
 } from "./refund-doubles.js";
 
@@ -48,6 +49,7 @@ export async function refundScene(
   await scene.settlement.onPaid(orderSubject(purchaseId), "pay", 1500 * count, "first");
   const decisions = new Decisions();
   const cardRefunds = new RecordingCardRefunds();
+  const creditNotes = new RecordingCreditNotes();
   const refunded = new RefundedTickets(
     scene.tickets,
     new Sessions(scene.log, openSession(PAID_SESSION)),
@@ -62,6 +64,7 @@ export async function refundScene(
     cardRefunds,
     decisions,
     new WholeFromDecisions(decisions),
+    creditNotes,
     new FixedIdGenerator("rd"),
   );
   const desk = new GuestDesk(
@@ -80,5 +83,5 @@ export async function refundScene(
   const ticketIds = scene.tickets.rows.map(({ id }) => id);
   const refund = (ids: readonly string[], key = "k1", id = purchaseId) =>
     handler.execute(new RefundPurchaseCommand(id, ids, "staff-1", key));
-  return { ...scene, purchaseId, decisions, cardRefunds, refunds, ticketIds, refund };
+  return { ...scene, purchaseId, decisions, cardRefunds, creditNotes, refunds, ticketIds, refund };
 }

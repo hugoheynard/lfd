@@ -9,6 +9,8 @@ import {
 } from "../../../../platform/outbox/durable-handler.js";
 import { INVOICE_ISSUED, InvoiceIssuedFact } from "../../../../invoicing/channels/facts/index.js";
 import { InvoiceDocuments } from "../../../../invoicing/channels/documents/invoice-documents.js";
+import { InvoiceById } from "../../../../invoicing/channels/readings/invoice-by-id.js";
+import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../../domain/services/issuing-application.js";
 import { InvoiceNoticeHoldReader } from "../../domain/ports/invoice-notice-holds.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 
@@ -42,6 +44,12 @@ export const SEND_INVOICE_NOTICE = "accounting.send-invoice-notice";
  * dans « Mes factures » dès son émission. Une facture sans retenue (le mode
  * automatique, ou émise avant la retenue) part comme toujours.
  *
+ * **Seules les pièces de La Folie Coffee** : `invoice.issued` est publié pour
+ * toute application qui facture (Folie Event aussi, `plan-e5.md`, § 12.5). Une
+ * pièce vendue par une autre application est ignorée — ni rendu, ni e-mail,
+ * ni `invoice.notice_failed` : elle n'est pas la sienne, et son application
+ * la rend elle-même. Une pièce introuvable est ignorée de même.
+ *
  * ⚠️ Un redémarrage entre la validation du reçu et l'envoi ne laisse aucune
  * trace d'envoi au journal : la facture, elle, reste dans « Mes factures ».
  * Le staff peut renvoyer l'e-mail (`ResendInvoiceNoticeCommand`, E6 (b)).
@@ -52,6 +60,7 @@ export class SendInvoiceNotice implements DurableSubscriber {
   private readonly logger = new Logger(SendInvoiceNotice.name);
 
   constructor(
+    private readonly invoices: InvoiceById,
     private readonly documents: InvoiceDocuments,
     private readonly sender: InvoiceNoticeSender,
     private readonly holds: InvoiceNoticeHoldReader,
@@ -61,6 +70,10 @@ export class SendInvoiceNotice implements DurableSubscriber {
 
   async handle(delivery: DurableDelivery): Promise<void> {
     const fact = InvoiceIssuedFact.fromPayload(delivery.payload);
+    const record = await this.invoices.byId(fact.invoiceId);
+    if (record?.issuingApplication !== LAFOLIECOFFEE_ISSUING_APPLICATION) {
+      return;
+    }
     const held = await this.holds.isUnsent(fact.invoiceId);
     const work = held ? this.renderLogged(fact.invoiceId) : this.sendLogged(fact.invoiceId);
     this.afterCommit.defer(() => this.work.track(work(), SEND_INVOICE_NOTICE), SEND_INVOICE_NOTICE);
