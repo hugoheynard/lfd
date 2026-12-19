@@ -56,6 +56,12 @@ tarif payant ne se publie toujours pas (E4).
 
 Hugo a validé les six propositions le 2026-12-18. Reste à nommer le domaine d'envoi de la question 1 : sans lui, E2.2 (les e-mails) ne se bâtit pas.
 
+**Le domaine est `folie-events.com`** (acheté par Hugo sur Cloudflare, annoncé le 2026-12-19).
+Reste à faire, par Hugo, avant de bâtir E2.3 : ajouter le domaine chez Resend (de
+préférence un sous-domaine d'envoi, par exemple `mail.folie-events.com`), poser chez
+Cloudflare les enregistrements DNS que Resend donne (SPF, DKIM, et un DMARC), attendre
+« vérifié », et **couper le suivi des clics** du domaine (§ 5, la mise en garde sur les liens).
+
 | #   | Question                                                                                                                              | Proposition                                                                                                                                                                                                           |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | **De quelle adresse partent les e-mails de Folie Event ?**                                                                            | Un espace d'e-mails à elle, comme `lfc` et `lfd`, avec son domaine vérifié chez Resend. **Bloquant** : sans domaine, aucun billet ne part. Le nom de domaine est aussi la question 1 du plan des écrans               |
