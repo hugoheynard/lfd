@@ -16,6 +16,8 @@ import {
 import { ProductionDayRepository } from "../../../day/index.js";
 import { ServiceDay } from "../../../day/index.js";
 import { DossierDispatch, type DossierOccasion } from "../services/dossier-dispatch.service.js";
+import { ProductionPaperRenderer } from "../services/production-paper.service.js";
+import { closedSnapshotOf } from "../services/production-paper-slots.js";
 
 /** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
 export const SEND_DOSSIER_ON_DAY_CLOSED = "production.send-dossier-on-close";
@@ -55,6 +57,7 @@ export class SendDossierOnDayClosed implements DurableSubscriber {
     private readonly notes: DeliveryNotesBornReader,
     private readonly afterCommit: AfterCommit,
     private readonly work: BackgroundWork,
+    private readonly renderer: ProductionPaperRenderer,
   ) {}
 
   async handle(delivery: DurableDelivery): Promise<void> {
@@ -68,7 +71,10 @@ export class SendDossierOnDayClosed implements DurableSubscriber {
     }
     const prepared = await this.dispatch.prepare();
     if (prepared.addressees.length > 0) {
-      await ensureDeliveryNotesBorn(this.notes, day);
+      // Les commandes du tableau des retraits particuliers n'impriment pas
+      // leur BL : le dossier ne les attend pas.
+      const awaited = await this.renderer.noteOrderIdsOf(closedSnapshotOf(day).orders);
+      await ensureDeliveryNotesBorn(this.notes, day, awaited);
     }
     const occasion: DossierOccasion = { at: event.closedAt, completed: false };
     this.afterCommit.defer(

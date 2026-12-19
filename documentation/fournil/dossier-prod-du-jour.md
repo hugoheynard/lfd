@@ -21,10 +21,10 @@ On n'imprime pas depuis le navigateur : le papier est toujours le PDF du
 serveur.
 
 Le PDF serveur ne bouge plus une fois tiré : il est archivé
-(`<jour>/dossier-du-jour-v18.pdf`, `DOSSIER_LAYOUT_VERSION` dans
+(`<jour>/dossier-du-jour-v19.pdf`, `DOSSIER_LAYOUT_VERSION` dans
 `day-dossier-pdf.ts`). Après un retirage qui ajoute des commandes, un second
 dossier « complété » est archivé à côté
-(`<jour>/dossier-du-jour-v18-retirage-<instant>.pdf`) ; l'original reste. Le
+(`<jour>/dossier-du-jour-v19-retirage-<instant>.pdf`) ; l'original reste. Le
 dossier ne porte **aucun prix ni total en euros** : le fournil fabrique, il ne
 facture pas.
 
@@ -97,6 +97,9 @@ attend pas pour se tirer ; l'e-mail, lui, part toujours une fois les BL nés. On
 ne peut pas tout retirer (`DossierWithoutPartError`). Un jour où les parties
 gardées n'ont rien à dire (aucun contenant, aucun événement), la couverture sort
 seule.
+
+**Les retraits particuliers se règlent en fiches ou en tableau** (décidé par
+Hugo le 2026-12-19) — voir « Le tableau des retraits particuliers » plus bas.
 
 **L'ordre se règle aussi** (« Ordre du dossier ») :
 
@@ -172,7 +175,7 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    **Suivie de son BL de transport, en deux exemplaires par défaut** (non chiffré ; décidé par Hugo le 2026-11-25 ; le nombre se règle dans Réglages › Production), dessiné par le commerce par
    le port `PlannedDeliveryNotesReader` (`production/channels/commerce/`) : le
    premier BL non annulé, lu au tirage. **Le dossier arrêté porte toujours
-   tous les BL** (décidé par Hugo le 2026-11-25) : une commande dont le BL
+   tous les BL** (décidé par Hugo le 2026-11-25), sauf ceux des commandes rangées au tableau des retraits particuliers : une commande dont le BL
    n'est pas encore né rend le tirage **non archivé** (journalisé « incomplet »),
    et le tirage suivant le refait ; un commerce muet laisse partir le dossier
    sans BL, non archivé de même. Une impression **provisoire** n'en porte
@@ -230,6 +233,67 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
      `apps/lfd-api/src/lafoliecoffee/orders/infrastructure/carnet-crates.ts`).
      Deux adresses du même carnet aux mêmes lignes : aucune consigne plutôt
      qu'une devinée. Une adresse libre, hors carnet, n'en porte jamais.
+
+### Le tableau des retraits particuliers
+
+Une commande de particulier qui vient chercher deux bûches au comptoir n'a pas
+besoin d'une fiche et de deux BL. Au format **tableau**, elle tient sur une
+ligne :
+
+| Point de retrait | Heure | Client             | Téléphone      | Commande                            | Règlement | Retiré |
+| ---------------- | ----- | ------------------ | -------------- | ----------------------------------- | --------- | ------ |
+| Boutique Centre  | 09:30 | Durand<br>ORD-1042 | 06 12 34 56 78 | • 1 Bûche vanille<br>_Bougie 7 ans_ | À régler  | ☐      |
+
+```mermaid
+flowchart LR
+  A[Arrêt du plan] --> Q{Particulier en retrait et format tableau ?}
+  Q -- oui --> T[Une ligne du tableau de son point de retrait]
+  Q -- non --> B[Une fiche et son BL]
+```
+
+- **Le réglage.** Réglages › Production › Dossier du jour, « Retraits
+  particuliers » : un bon par commande (`sheets`, le défaut) ou un tableau
+  (`table`). Il vit sur `production_display_settings.dossier_public_pickup_layout`
+  (`PUT admin/production/settings/display`, champ `dossierPublicPickupLayout`).
+  Le tableau est la partie `pickupTable` du dossier, entre les fiches et les
+  BL dans la liste des parties, avec ses exemplaires (un par défaut,
+  `production_dossier_copy_settings.pickup_table`).
+- **Qui y entre.** Une commande `clientele = public` **et** en retrait. Une
+  livraison garde sa fiche (le livreur a besoin de l'adresse), un pro aussi,
+  et une commande dont la clientèle est inconnue (figée avant la colonne).
+  Elle reste comptée par la couverture et les totaux.
+- **La page.** Une par point de retrait, portrait, titrée « <point de
+  retrait> — retraits particuliers », derrière les fiches. Les lignes vont de
+  l'heure la plus tôt à la plus tardive (sans heure en dernier), puis par
+  client et par référence. L'en-tête des colonnes se répète sur chaque page ;
+  une ligne ne se coupe pas entre deux pages, sauf plus haute qu'une page :
+  elle continue alors, marquée « (suite) ». Les options s'écrivent sous
+  l'article, la note du client en italique, un article au poids dans son
+  unité. En bas, « À préparer pour ce point de retrait » additionne les
+  produits (« Comté 1,25 kg · Croissant ×5 »). Ni QR, ni montant.
+- **Le téléphone et le règlement** sont figés à l'arrêt
+  (`OrderSheetDetails.customerPhone` et `settlement`) ; une commande figée
+  avant ces colonnes laisse les cases vides.
+- **Pas de BL imprimé pour elles** (décidé par Hugo le 2026-12-19). Le BL
+  naît quand même chez le commerce et reste consultable dans la commande ;
+  seule l'impression saute. Le tirage (« BL en cours de création ») et l'envoi
+  par e-mail (`DossierAwaitsDeliveryNotesError`) n'attendent que les BL des
+  commandes en fiche (`sheetOrderIdsOf`, `day-dossier-selection.ts`).
+- **Forcer l'autre format pour un tirage** : `?layout=sheets|table` sur
+  `dossier.pdf`, ou `layout` dans le corps d'une impression provisoire. Un
+  tirage qui s'écarte du réglage est un extrait, jamais archivé ; un dossier
+  déjà archivé garde son format. « Depuis #N » et les commandes choisies
+  s'appliquent au tableau, avec la même empreinte par commande.
+
+Code : `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-table.ts` (le classement et le récapitulatif,
+fonctions pures) et `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-table-pdf.ts` (le dessin), branchés
+dans `day-dossier-pdf.ts`.
+
+Reste à faire : l'écran (le choix du format, la partie dans « Parties et
+exemplaires », la case de la fenêtre d'impression, l'onglet « Retraits
+particuliers » de l'aperçu). D'ici là, la fenêtre d'impression ne connaît pas
+la partie `pickupTable` : un tirage où elle coche ses parties ne porte pas le
+tableau.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

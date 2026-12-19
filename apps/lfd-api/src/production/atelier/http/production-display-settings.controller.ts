@@ -30,7 +30,8 @@ export class ProductionDisplaySettingsController {
   /**
    * Afficher ou non les sous-catégories en intertitres, et ranger par rayon
    * (mode boutique) ou par poste (mode prod) ; l'ordre des produits et les
-   * pages « par tranche horaire » du dossier. Un champ absent : inchangé.
+   * pages « par tranche horaire » du dossier, ses parties, et le format des
+   * retraits particuliers (fiches ou tableau). Un champ absent : inchangé.
    */
   @Put("display")
   @Idempotent(
@@ -47,6 +48,7 @@ export class ProductionDisplaySettingsController {
         calendar: body.dossierCalendar,
         sheetOrder: body.dossierSheetOrder,
         hiddenParts: body.dossierHiddenParts,
+        publicPickupLayout: body.dossierPublicPickupLayout,
       }),
     );
   }

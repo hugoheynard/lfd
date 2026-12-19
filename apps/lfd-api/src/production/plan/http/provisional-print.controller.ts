@@ -17,7 +17,7 @@ import {
 } from "../application/queries/get-print-options.query.js";
 import { GetProvisionalPrintPdfQuery } from "../application/queries/get-provisional-print-pdf.query.js";
 import {
-  type ProvisionalPrintPayload,
+  type ProvisionalPrintBody,
   provisionalChoiceOf,
   provisionalPrintPayloadSchema,
 } from "./provisional-print.payload-schema.js";
@@ -62,7 +62,7 @@ export class ProvisionalPrintController {
   @HttpCode(HttpStatus.CREATED)
   async draw(
     @Param("date", DAY) date: string,
-    @Body(new ZodBody(provisionalPrintPayloadSchema)) payload: ProvisionalPrintPayload,
+    @Body(new ZodBody(provisionalPrintPayloadSchema)) payload: ProvisionalPrintBody,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
   ): Promise<CreatedIdResponse> {

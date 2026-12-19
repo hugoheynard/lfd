@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "./production-settings.js";
+import type { DossierPublicPickupLayout, ProductionGrouping } from "./production-settings.js";
 
 /**
  * **Une partie du dossier du jour** — ce que la fenêtre d'impression coche
@@ -116,4 +116,9 @@ export interface ProvisionalPrintPayload {
   readonly orders: ProvisionalPrintOrders;
   /** Absent : les nombres par défaut. */
   readonly copies?: ProductionDossierCopies;
+  /**
+   * Le format des retraits particuliers pour ce tirage ; absent : celui de la
+   * maison. Un tirage qui s'en écarte est un extrait, jamais archivé.
+   */
+  readonly layout?: DossierPublicPickupLayout;
 }

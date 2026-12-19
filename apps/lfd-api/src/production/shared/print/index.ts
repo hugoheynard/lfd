@@ -44,7 +44,7 @@ export {
 } from "./domain/services/line-tally.js";
 export type { TalliedLine } from "./domain/services/line-tally.js";
 export { countPaperRowsOf } from "./domain/services/made-to-order.js";
-export { drawLineMentions, lineMentionsHeight } from "./domain/services/line-mentions-pdf.js";
+export { lineMentions } from "./domain/services/line-mentions-pdf.js";
 export type { CountPaperRow } from "./domain/services/made-to-order.js";
 export { drawOrderSwatch } from "./domain/services/order-color-swatch.js";
 export { drawRouting } from "./domain/services/order-routing-pdf.js";

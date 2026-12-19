@@ -75,6 +75,7 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts,
+    dossierPublicPickupLayout,
   } = display;
   return {
     showSubcategories,
@@ -83,5 +84,6 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts: [...dossierHiddenParts],
+    dossierPublicPickupLayout,
   };
 }

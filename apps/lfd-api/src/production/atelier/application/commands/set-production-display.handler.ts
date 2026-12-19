@@ -48,6 +48,8 @@ export class SetProductionDisplayHandler implements ICommandHandler<
         dossierCalendar: command.dossier.calendar ?? previous.dossierCalendar,
         dossierSheetOrder: command.dossier.sheetOrder ?? previous.dossierSheetOrder,
         dossierHiddenParts: command.dossier.hiddenParts ?? previous.dossierHiddenParts,
+        dossierPublicPickupLayout:
+          command.dossier.publicPickupLayout ?? previous.dossierPublicPickupLayout,
       });
       if (previous.equals(next)) {
         return;

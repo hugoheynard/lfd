@@ -1,5 +1,6 @@
 import type {
   DossierLineOrder,
+  DossierPublicPickupLayout,
   DossierSheetOrder,
   HideableDossierPart,
   ProductionGrouping,
@@ -12,6 +13,8 @@ export interface DossierContentInput {
   readonly sheetOrder?: DossierSheetOrder | undefined;
   /** Toutes les parties retirées : la liste remplace celle en vigueur. */
   readonly hiddenParts?: readonly HideableDossierPart[] | undefined;
+  /** Les retraits particuliers en fiches ou en tableau. */
+  readonly publicPickupLayout?: DossierPublicPickupLayout | undefined;
 }
 
 /**

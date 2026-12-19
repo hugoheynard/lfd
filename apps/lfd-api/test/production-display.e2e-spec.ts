@@ -30,6 +30,7 @@ const DOSSIER = {
   dossierCalendar: true,
   dossierSheetOrder: "reference",
   dossierHiddenParts: [],
+  dossierPublicPickupLayout: "sheets",
 };
 
 const stubAdminVerifier = {
@@ -155,6 +156,7 @@ describe("Réglages › Production › Rangement des fiches", () => {
       dossierCalendar: false,
       dossierSheetOrder: "due_time_customer",
       dossierHiddenParts: ["cover", "deliveryNotes"],
+      dossierPublicPickupLayout: "table",
     };
     await staff()
       .put(DISPLAY)
@@ -195,6 +197,24 @@ describe("Réglages › Production › Rangement des fiches", () => {
         },
       }),
     ).rejects.toThrow(/production_display_settings_dossier_sheet_order/u);
+  });
+
+  it("refuse un format des retraits particuliers inconnu : en 400 à la route, par la contrainte en base", async () => {
+    await staff()
+      .put(DISPLAY)
+      .send({ showSubcategories: false, dossierPublicPickupLayout: "grid" })
+      .expect(400);
+
+    await expect(
+      ctx.prisma.productionDisplaySettings.create({
+        data: {
+          key: "house",
+          dossierPublicPickupLayout: "grid",
+          updatedAt: new Date(),
+          updatedByStaffId: E2E_STAFF_ID,
+        },
+      }),
+    ).rejects.toThrow(/production_display_settings_dossier_public_pickup_layout/u);
   });
 
   it("refuse un dossier sans aucune partie, en disant quoi faire", async () => {

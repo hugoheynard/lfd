@@ -201,4 +201,21 @@ describe("SetProductionDisplayHandler", () => {
     expect(settings.posed?.dossierHiddenParts).toEqual(["cover", "crates"]);
     expect(events.traced).toHaveLength(1);
   });
+
+  it("range les retraits particuliers en tableau, le garde au réglage suivant et le journalise", async () => {
+    const { handler, settings, events } = subject();
+
+    await handler.execute(
+      new SetProductionDisplayCommand(false, "staff-1", undefined, { publicPickupLayout: "table" }),
+    );
+    await handler.execute(
+      new SetProductionDisplayCommand(false, "staff-1", undefined, { sheetOrder: "customer" }),
+    );
+
+    expect(settings.posed?.dossierPublicPickupLayout).toBe("table");
+    expect(events.traced[0]?.journalFact().payload).toMatchObject({
+      dossierPublicPickupLayout: "table",
+      previous: { dossierPublicPickupLayout: "sheets" },
+    });
+  });
 });

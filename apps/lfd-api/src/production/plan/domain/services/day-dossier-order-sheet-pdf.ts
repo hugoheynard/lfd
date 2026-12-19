@@ -1,7 +1,7 @@
 import type { ProductionOrderSnapshot } from "../../../day/index.js";
 import { dossierSheetHeadOf, type DossierSheetHead } from "../../../shared/print/index.js";
 import { figureFontSize, lineFigure, piecesOfLines } from "../../../shared/print/index.js";
-import { drawLineMentions, lineMentionsHeight } from "../../../shared/print/index.js";
+import { lineMentions } from "../../../shared/print/index.js";
 import { drawRouting } from "../../../shared/print/index.js";
 import {
   BOLD,
@@ -74,12 +74,12 @@ function drawSheet(
   putCaps(doc, "FAIT", RIGHT - 8 * MM, y);
   y += 6 * MM;
   for (const line of order.lines) {
-    y = place.room(y, 10 * MM + lineMentionsHeight(line));
+    y = place.room(y, 10 * MM + lineMentions.height(line));
     put(doc, lineFigure(line), LEFT, y - 1.2 * MM, { size: figureFontSize(line, 18), bold: true });
     put(doc, line.productName, LEFT + 18 * MM, y, { size: 13, width: WIDTH - 70 * MM });
     putRight(doc, line.sku, RIGHT - 14 * MM, y + 1 * MM, 9);
     // Comme la fiche d'atelier : « SUR MESURE », puis les options.
-    const below = drawLineMentions(doc, line, { x: LEFT + 18 * MM, y, width: WIDTH - 70 * MM });
+    const below = lineMentions.draw(doc, line, { x: LEFT + 18 * MM, y, width: WIDTH - 70 * MM });
     // La case à cocher au stylo : on coche en remplissant le bac.
     doc
       .save()

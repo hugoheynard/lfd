@@ -74,4 +74,13 @@ describe("SetDossierCopiesHandler", () => {
     }
     expect(settings.writes).toEqual([]);
   });
+
+  it("un écran qui n'envoie pas le tableau des retraits garde son nombre en vigueur", async () => {
+    const { handler, settings } = subject(DossierCopySettings.of({ ...DEFAULTS, pickupTable: 3 }));
+    const { pickupTable: _absent, ...withoutTable } = THREE_NOTES;
+
+    await handler.execute(new SetDossierCopiesCommand(withoutTable, "staff-1"));
+
+    expect(settings.writes[0]?.copies).toEqual({ ...THREE_NOTES, pickupTable: 3 });
+  });
 });

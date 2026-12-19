@@ -49,6 +49,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
       },
       dossierCopies: {
         cover: 1,
@@ -59,6 +60,7 @@ describe("GetProductionSettingsHandler", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });
@@ -86,6 +88,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
       },
       dossierCopies: {
         cover: 1,
@@ -96,6 +99,7 @@ describe("GetProductionSettingsHandler", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });
@@ -110,6 +114,7 @@ describe("GetProductionSettingsHandler", () => {
       dossierCalendar: true,
       dossierSheetOrder: "reference",
       dossierHiddenParts: [],
+      dossierPublicPickupLayout: "sheets",
       grouping: "shelf",
     });
   });

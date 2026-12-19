@@ -2,6 +2,7 @@ import { type CatalogFamilyView } from "@lfd/contracts";
 import {
   compareDossierSheets,
   type DossierLineOrder,
+  type DossierPublicPickupLayout,
   type DossierSheetOrder,
   type WorkshopLineRole,
   resupplyTitleOf,
@@ -22,6 +23,8 @@ import {
   type GroupingSource,
   type ProductionGroup,
 } from "../../../shared/print/index.js";
+import { type PickupTableSite, pickupTableOf } from "./day-dossier-pickup-table.js";
+import { tabledOrderOf } from "./day-dossier-selection.js";
 
 /**
  * **Le dossier du jour** — ce que le fournil imprime le soir de l'arrêt :
@@ -106,8 +109,17 @@ export interface DayDossier {
    * 2026-10-21 — « que ça passe quand même dans le compte total »).
    */
   readonly recap: readonly DossierRecapGroup[];
-  /** Un bon par commande, dans l'ordre du réglage : deux tirages rendent la même pile. */
+  /**
+   * Toutes les commandes, dans l'ordre des fiches du réglage : deux tirages
+   * rendent la même pile. Celles du tableau des retraits particuliers y sont
+   * (la couverture les compte) ; seule leur fiche ne s'imprime pas.
+   */
   readonly sheets: readonly ProductionOrderSnapshot[];
+  /**
+   * Le tableau des retraits particuliers, un point de retrait par page ; vide
+   * au format `sheets`.
+   */
+  readonly pickupTable: readonly PickupTableSite[];
   /** Un bon par réassort, par point puis par identifiant — même raison. */
   readonly resupplySheets: readonly ProductionResupplySnapshot[];
   /**
@@ -155,6 +167,8 @@ export function dayDossierFrom(
   showSubcategories = false,
   lineOrder: DossierLineOrder = "quantity",
   sheetOrder: DossierSheetOrder = "reference",
+  /** Le format des retraits particuliers (2026-12-19) : `table` les sort des fiches. */
+  pickupLayout: DossierPublicPickupLayout = "sheets",
 ): DayDossier {
   const tallies = talliesOf(orders, resupplies);
   const compare = LINE_ORDERS[lineOrder];
@@ -162,6 +176,7 @@ export function dayDossierFrom(
   return {
     recap,
     sheets: sheetsIn(orders, sheetOrder),
+    pickupTable: pickupTableOf(orders.filter((order) => tabledOrderOf(order, pickupLayout))),
     resupplySheets: [...resupplies].sort(
       (left, right) =>
         siteLabelOf(left).localeCompare(siteLabelOf(right), "fr") ||

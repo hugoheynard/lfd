@@ -47,3 +47,14 @@ export function lineMentionsHeight(line: MentionedLine): number {
     (optionMentionOf(line, line.options ?? []) === "" ? 0 : OPTIONS_HEIGHT)
   );
 }
+
+/**
+ * Les mentions d'une ligne, en une entrée de la porte : les dessiner, réserver
+ * leur place, ou n'en lire que le texte des options (le tableau des retraits
+ * particuliers les écrit dans sa case).
+ */
+export const lineMentions = {
+  draw: drawLineMentions,
+  height: lineMentionsHeight,
+  optionsOf: optionMentionOf,
+} as const;

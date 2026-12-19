@@ -1,12 +1,13 @@
 import type { DossierCopyCounts } from "../../domain/entities/dossier-copy-settings.js";
 
 /**
- * Les nombres posés à l'écran. `crates` est facultatif : un écran servi avant
- * la partie « récupération de contenant » ne l'envoie pas, et le nombre
- * enregistré reste.
+ * Les nombres posés à l'écran. `crates` et `pickupTable` sont facultatifs :
+ * un écran servi avant la partie (« récupération de contenant », « tableau
+ * des retraits particuliers ») ne l'envoie pas, et le nombre enregistré reste.
  */
-export type DossierCopiesInput = Omit<DossierCopyCounts, "crates"> & {
+export type DossierCopiesInput = Omit<DossierCopyCounts, "crates" | "pickupTable"> & {
   readonly crates?: number | undefined;
+  readonly pickupTable?: number | undefined;
 };
 
 /** Régler les exemplaires du dossier pour la maison (Réglages › Production). */

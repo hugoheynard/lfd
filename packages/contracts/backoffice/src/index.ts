@@ -723,6 +723,7 @@ export type {
 export {
   compareDossierSheets,
   DOSSIER_LINE_ORDERS,
+  DOSSIER_PUBLIC_PICKUP_LAYOUTS,
   DOSSIER_SHEET_ORDERS,
   HIDEABLE_DOSSIER_PARTS,
   MAX_DOSSIER_COPIES,
@@ -738,6 +739,7 @@ export {
 } from "./production-settings.js";
 export type {
   DossierLineOrder,
+  DossierPublicPickupLayout,
   DossierSheetOrder,
   HideableDossierPart,
   SortableDossierSheet,

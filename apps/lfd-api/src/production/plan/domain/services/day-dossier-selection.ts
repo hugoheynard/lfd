@@ -1,3 +1,5 @@
+import type { DossierPublicPickupLayout } from "@lfd/backoffice-contracts";
+
 import type { ProductionOrderSnapshot } from "../../../day/index.js";
 import type { DossierRecapGroup } from "./day-dossier.js";
 import { DossierSelectionUnknownError } from "../errors/dossier-selection-errors.js";
@@ -11,7 +13,9 @@ import { DossierSelectionUnknownError } from "../errors/dossier-selection-errors
  * - `recap` : le total à produire d'un rayon (ou d'un poste) ;
  * - `calendar` : sa page « par tranche horaire » ;
  * - `orders` : la fiche de chaque commande ;
- * - `deliveryNotes` : le BL de transport derrière elle ;
+ * - `pickupTable` : le tableau des retraits particuliers, quand le format
+ *   les y range ({@link tabledOrderOf}) ;
+ * - `deliveryNotes` : le BL de transport derrière une fiche ;
  * - `resupplies` : la fiche de chaque réassort ;
  * - `functionSheets` : les fiches de fonction des événements du jour ;
  * - `crates` : la récupération de contenant, la dernière page.
@@ -24,6 +28,7 @@ export const DOSSIER_PARTS = [
   "recap",
   "calendar",
   "orders",
+  "pickupTable",
   "deliveryNotes",
   "resupplies",
   "functionSheets",
@@ -44,6 +49,7 @@ export const DEFAULT_DOSSIER_COPIES: Readonly<Record<DossierPart, number>> = {
   recap: 1,
   calendar: 1,
   orders: 1,
+  pickupTable: 1,
   deliveryNotes: 2,
   resupplies: 1,
   functionSheets: 1,
@@ -67,6 +73,8 @@ export interface DossierSelection {
   readonly orders: ReadonlySet<string> | "all";
   /** Absent : les nombres par défaut. */
   readonly copies?: DossierCopies;
+  /** Le format des retraits particuliers forcé pour ce tirage ; absent : celui de la maison. */
+  readonly layout?: DossierPublicPickupLayout;
 }
 
 /** Le nombre d'exemplaires d'une partie dans ce tirage. */
@@ -116,18 +124,22 @@ export function withHouseCopies(
 }
 
 /**
- * Vrai quand la sélection rend le dossier entier, aux nombres (`house`) et
- * aux parties (`houseParts`) de la maison — et donc le papier archivable : un
- * tirage à trois BL quand la maison en dit deux, ou avec les pages par tranche
- * horaire quand elle les retire, n'est pas le papier rangé.
+ * Vrai quand la sélection rend le dossier entier, aux nombres (`house`), aux
+ * parties (`houseParts`) et au format des retraits particuliers
+ * (`houseLayout`) de la maison — et donc le papier archivable : un tirage à
+ * trois BL quand la maison en dit deux, avec les pages par tranche horaire
+ * quand elle les retire, ou en tableau quand elle tire des fiches, n'est pas
+ * le papier rangé.
  */
 export function isWholeDossier(
   selection: DossierSelection,
   house: Readonly<Record<DossierPart, number>> = DEFAULT_DOSSIER_COPIES,
   houseParts: ReadonlySet<DossierPart> = ALL_PARTS,
+  houseLayout: DossierPublicPickupLayout = "sheets",
 ): boolean {
   const parts = partsOf(selection, houseParts);
   return (
+    (selection.layout ?? houseLayout) === houseLayout &&
     DOSSIER_PARTS.every(
       (part) =>
         parts.has(part) === houseParts.has(part) &&
@@ -136,6 +148,41 @@ export function isWholeDossier(
     selection.groups === "all" &&
     selection.orders === "all"
   );
+}
+
+/** Le format des retraits particuliers de ce tirage : celui qu'il force, sinon celui de la maison. */
+export function layoutOf(
+  selection: DossierSelection,
+  houseLayout: DossierPublicPickupLayout,
+): DossierPublicPickupLayout {
+  return selection.layout ?? houseLayout;
+}
+
+/**
+ * Vrai quand la commande va au **tableau des retraits particuliers** plutôt
+ * qu'en fiche et BL (décidé par Hugo le 2026-12-19) : au format `table`, une
+ * commande de particulier (`clientele = public`) en retrait. Une livraison
+ * garde sa fiche — le livreur a besoin de l'adresse —, et une commande dont
+ * la clientèle est inconnue (figée avant la colonne) aussi : on ne devine pas.
+ */
+export function tabledOrderOf(
+  order: Pick<ProductionOrderSnapshot, "clientele" | "fulfillmentMethod">,
+  layout: DossierPublicPickupLayout,
+): boolean {
+  return layout === "table" && order.clientele === "public" && order.fulfillmentMethod === "pickup";
+}
+
+/**
+ * Les commandes dont le BL s'imprime derrière une fiche : toutes, sauf celles
+ * que le tableau range. C'est ce que le tirage et l'e-mail attendent du
+ * commerce avant de partir — le BL d'une commande du tableau naît quand même,
+ * seule son impression saute.
+ */
+export function sheetOrderIdsOf(
+  orders: readonly Pick<ProductionOrderSnapshot, "orderId" | "clientele" | "fulfillmentMethod">[],
+  layout: DossierPublicPickupLayout,
+): readonly string[] {
+  return orders.filter((order) => !tabledOrderOf(order, layout)).map((order) => order.orderId);
 }
 
 /**

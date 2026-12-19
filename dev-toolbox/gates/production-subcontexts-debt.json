@@ -38,7 +38,7 @@
     "plan": 1,
     "quality": 1,
     "resupply": 0,
-    "shared-print": 39,
+    "shared-print": 38,
     "workstations": 5
   },
   "$r3": "R3 (2026-11-15) : day/index.ts rangé en six sections et ramené de 78 à 73 noms ; ce qu’un seul métier lit et qui n’appartient pas à l’agrégat lui est rendu. La taille de chaque index est désormais une dette décroissante (indexSize).",

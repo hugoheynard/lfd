@@ -887,27 +887,31 @@ model ProductionTrancheSettings {
 /// **Aucune journée** : exception écrite dans `test/day-change-triggers.e2e-spec.ts`.
 model ProductionDisplaySettings {
   /// Toujours `house` : il n'y a qu'un réglage.
-  key               String   @id
-  showSubcategories Boolean  @default(false) @map("show_subcategories")
+  key                       String   @id
+  showSubcategories         Boolean  @default(false) @map("show_subcategories")
   /// `shelf` (mode boutique, par rayon) ou `workstation` (mode prod, par
   /// poste) — CHECK en base. Ligne absente : `shelf`.
-  grouping          String   @default("shelf")
+  grouping                  String   @default("shelf")
   /// L'ordre des produits dans une catégorie du dossier du jour : `quantity`
   /// (le plus gros d'abord) ou `alphabetical` — CHECK en base.
-  dossierLineOrder  String   @default("quantity") @map("dossier_line_order")
+  dossierLineOrder          String   @default("quantity") @map("dossier_line_order")
   /// Le dossier du jour porte-t-il ses pages « par tranche horaire » ?
-  dossierCalendar   Boolean  @default(true) @map("dossier_calendar")
+  dossierCalendar           Boolean  @default(true) @map("dossier_calendar")
   /// L'ordre des fiches de commande du dossier du jour : `reference`,
   /// `due_time`, `customer` ou `due_time_customer` — CHECK en base.
-  dossierSheetOrder String   @default("reference") @map("dossier_sheet_order")
+  dossierSheetOrder         String   @default("reference") @map("dossier_sheet_order")
   /// Les parties que le dossier du jour ne porte pas — CHECK en base ; les
   /// pages « par tranche horaire » ont leur colonne, `dossier_calendar`.
-  dossierHiddenParts String[] @default([]) @map("dossier_hidden_parts")
-  updatedAt         DateTime @map("updated_at") @db.Timestamptz(6)
+  dossierHiddenParts        String[] @default([]) @map("dossier_hidden_parts")
+  /// Les commandes de particuliers en retrait au dossier du jour : `sheets`
+  /// (une fiche et son BL chacune) ou `table` (le tableau des retraits) —
+  /// CHECK en base.
+  dossierPublicPickupLayout String   @default("sheets") @map("dossier_public_pickup_layout")
+  updatedAt                 DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
-  updatedByStaffId  String   @map("updated_by_staff_id")
+  updatedByStaffId          String   @map("updated_by_staff_id")
   /// `null` : la fiche ne portait pas de nom au moment du geste — on n'en invente pas.
-  updatedByName     String?  @map("updated_by_name")
+  updatedByName             String?  @map("updated_by_name")
 
   @@map("production_display_settings")
   @@schema("production")
@@ -930,6 +934,7 @@ model ProductionDossierCopySettings {
   resupplies       Int      @default(1) @db.SmallInt
   functionSheets   Int      @default(1) @map("function_sheets") @db.SmallInt
   crates           Int      @default(1) @db.SmallInt
+  pickupTable      Int      @default(1) @map("pickup_table") @db.SmallInt
   updatedAt        DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId String   @map("updated_by_staff_id")

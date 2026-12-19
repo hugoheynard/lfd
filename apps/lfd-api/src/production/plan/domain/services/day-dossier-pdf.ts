@@ -9,6 +9,7 @@ import { drawCalendarPage } from "./day-dossier-calendar-pdf.js";
 import { drawDossierCover } from "./day-dossier-cover-pdf.js";
 import { drawOrder, lotBanner } from "./day-dossier-order-sheet-pdf.js";
 import { drawRecapGroup } from "./day-dossier-recap-pdf.js";
+import { drawPickupTable } from "./day-dossier-pickup-table-pdf.js";
 import { drawResupplySheet } from "./day-dossier-resupplies-pdf.js";
 import { cratePickupsOf } from "./day-dossier-crates.js";
 import { drawCratePickups } from "./day-dossier-crates-pdf.js";
@@ -48,7 +49,8 @@ import {
 
 /**
  * **Le dossier du jour, en PDF** — couverture, un rayon par page, un bon par
- * commande suivi de son BL, un bon par réassort, puis les fiches de fonction
+ * commande suivi de son BL, le tableau des retraits particuliers quand la
+ * maison les y range, un bon par réassort, puis les fiches de fonction
  * des événements du jour, en UN fichier
  * (`documentation/fournil/dossier-prod-du-jour.md`). Le lot est compté, chaque
  * bon numéroté, et aucun montant n'y figure. Déterministe : ses dates
@@ -155,6 +157,10 @@ export async function renderDayDossierPdf(
         print,
         orders: copies("orders"),
         deliveryNotes: copies("deliveryNotes"),
+      });
+      drawPickupTable(doc, pages, dossier.pickupTable, {
+        copies: copies("pickupTable"),
+        banner: lotBanner(stamp),
       });
       drawResupplies(doc, pages, dossier, { stamp, print, copies: copies("resupplies") });
       if (parts.has("functionSheets")) {
@@ -270,11 +276,18 @@ interface OrdersPass {
   readonly deliveryNotes: number;
 }
 
-/** Un bon par commande, chacun suivi de son BL — l'un, l'autre ou les deux. */
+/**
+ * Un bon par commande, chacun suivi de son BL — l'un, l'autre ou les deux.
+ * Une commande du tableau des retraits particuliers n'a ni l'un ni l'autre.
+ */
 function drawOrders(doc: Doc, pages: PaperPages, dossier: DayDossier, pass: OrdersPass): void {
   const room = (at: number, needed: number): number => pages.room(at, needed);
-  dossier.sheets.forEach((order, index) => {
-    const rank = `bon ${String(index + 1)}/${String(dossier.sheets.length)}`;
+  const tabled = new Set(
+    dossier.pickupTable.flatMap((site) => site.rows.map((row) => row.orderId)),
+  );
+  const sheets = dossier.sheets.filter((order) => !tabled.has(order.orderId));
+  sheets.forEach((order, index) => {
+    const rank = `bon ${String(index + 1)}/${String(sheets.length)}`;
     for (let copy = 0; copy < pass.orders; copy += 1) {
       const top = pages.open(`${order.reference} — Fiche de commande`);
       drawOrder(doc, order, { top, rank, stamp: pass.stamp, room }, pass.print);
@@ -372,7 +385,7 @@ export function drawRecapWithCalendars(
  * inatteignables les dossiers rangés des journées sans version (§ 1.10). Une
  * impression provisoire n'est pas archivée ici : elle ne la fait pas monter.
  */
-export const DOSSIER_LAYOUT_VERSION = "v18";
+export const DOSSIER_LAYOUT_VERSION = "v19";
 
 /** Le tirage dans le nom : l'arrêt, puis le dernier retirage s'il y en a un. */
 function printRunStamp(closedAt: Date, retakenAt: Date | null): string {

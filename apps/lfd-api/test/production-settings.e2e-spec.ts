@@ -94,6 +94,7 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
       },
       // Les exemplaires du dossier : un partout, deux BL.
       dossierCopies: {
@@ -105,6 +106,7 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });

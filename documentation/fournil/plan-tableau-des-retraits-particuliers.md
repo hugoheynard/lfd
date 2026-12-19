@@ -1,6 +1,6 @@
 # Plan — le tableau des retraits particuliers
 
-> **Plan validé** (2026-12-19). Rien n'est bâti. Décisions de Hugo du
+> **Plan validé** (2026-12-19). P1, P2 et P3 bâtis ; reste F1 (l'écran). Décisions de Hugo du
 > 2026-12-19 : pas de BL imprimé pour ces commandes ; une ligne par commande, les articles en liste dans la case ;
 > classé par point de retrait puis par heure ; le nom s'écrit à la main sur le
 > sac ; le téléphone en entier.
@@ -137,7 +137,7 @@ Vérifié le 2026-12-19 dans le code.
   - e2e : l'arrêt fige ces deux champs, et une commande d'avant la migration
     reste lisible.
 
-### Lot P2 — le réglage et la partie (API)
+### Lot P2 — le réglage et la partie (API) — bâti le 2026-12-19
 
 - Une nouvelle partie `pickupTable` dans `DOSSIER_PARTS`, entre `orders` et
   `deliveryNotes`, avec son nombre d'exemplaires (1 par défaut).
@@ -158,7 +158,7 @@ Vérifié le 2026-12-19 dans le code.
   l'envoi) ne compte plus les commandes rangées dans le tableau.
 - `DOSSIER_LAYOUT_VERSION` passe en `v19`.
 
-### Lot P3 — la mise en page (API)
+### Lot P3 — la mise en page (API) — bâti le 2026-12-19
 
 - Un nouveau fichier « day-dossier-pickup-table », à créer (le classement et le
   récapitulatif, en fonctions pures).

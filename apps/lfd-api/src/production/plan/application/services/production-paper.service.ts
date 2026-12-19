@@ -1,5 +1,6 @@
 import type { Buffer } from "node:buffer";
 
+import type { DossierPublicPickupLayout } from "@lfd/backoffice-contracts";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 
 import { BrandLogoSource } from "../../../../platform/brand/brand-logo.source.js";
@@ -42,19 +43,17 @@ import {
   type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
-  housePartsOf,
-  isWholeDossier,
+  layoutOf,
   partsOf,
+  sheetOrderIdsOf,
   withHouseCopies,
   selectedOrders,
   selectionNotice,
 } from "../../domain/services/day-dossier-selection.js";
+import { type HouseSettings, housePartsFor, wholeFor } from "./dossier-house-settings.js";
 import { closedSnapshotOf } from "./production-paper-slots.js";
 
-import {
-  type DossierCopyCounts,
-  DossierCopySettings,
-} from "../../domain/entities/dossier-copy-settings.js";
+import { DossierCopySettings } from "../../domain/entities/dossier-copy-settings.js";
 import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-settings.reader.js";
 
 export { dayDossierSlotOf, productionCountSlotOf } from "./production-paper-slots.js";
@@ -85,12 +84,6 @@ interface DossierInputs {
 export interface ProvisionalPaper {
   readonly bytes: Buffer;
   readonly functionSheetIds: readonly string[];
-}
-
-/** Les réglages de la maison qui font le dossier, lus une fois par tirage. */
-interface HouseSettings {
-  readonly copies: DossierCopyCounts;
-  readonly display: ProductionDisplaySettings;
 }
 
 /**
@@ -127,6 +120,18 @@ export class ProductionPaperRenderer {
   /** Les parties que la maison tire (Réglages › Production). */
   async houseParts(): Promise<ReadonlySet<DossierPart>> {
     return housePartsFor(await this.house());
+  }
+
+  /**
+   * Les commandes dont ce tirage imprime le BL, donc qu'il attend du commerce :
+   * toutes, sauf celles que le tableau des retraits particuliers range.
+   */
+  async noteOrderIdsOf(
+    orders: readonly ProductionOrderSnapshot[],
+    selection: DossierSelection = WHOLE_DOSSIER,
+  ): Promise<readonly string[]> {
+    const house = await this.house();
+    return sheetOrderIdsOf(orders, layoutOf(selection, house.display.dossierPublicPickupLayout));
   }
 
   /** Les réglages en vigueur, défauts compris. */
@@ -256,7 +261,8 @@ export class ProductionPaperRenderer {
     const parts = partsOf(chosen, housePartsFor(house));
     const selection = { ...withHouseCopies(chosen, house.copies), parts };
     const picked = { ...content, orders: selectedOrders(content.orders, selection) };
-    const inputs = await this.dossierInputsOf(picked, parts, house.display);
+    const layout = layoutOf(chosen, house.display.dossierPublicPickupLayout);
+    const inputs = await this.dossierInputsOf(picked, parts, house.display, layout);
     const dossier = dayDossierFrom(
       picked.orders,
       inputs.grouping.source,
@@ -264,6 +270,7 @@ export class ProductionPaperRenderer {
       house.display.showSubcategories,
       house.display.dossierLineOrder,
       house.display.dossierSheetOrder,
+      layout,
     );
     const calendar: readonly CalendarPage[] =
       inputs.tranches === null
@@ -311,6 +318,7 @@ export class ProductionPaperRenderer {
     snapshot: DossierContent,
     parts: ReadonlySet<DossierPart>,
     settings: ProductionDisplaySettings,
+    layout: DossierPublicPickupLayout,
   ): Promise<DossierInputs> {
     const { resupplies } = snapshot;
     const lines = [
@@ -318,6 +326,8 @@ export class ProductionPaperRenderer {
       ...resupplies.flatMap((resupply) => resupply.lines),
     ];
     const orderIds = snapshot.orders.map((order) => order.orderId);
+    // Le BL d'une commande du tableau ne s'imprime pas : il n'est ni lu ni attendu.
+    const noteIds = sheetOrderIdsOf(snapshot.orders, layout);
     const withSheets = parts.has("functionSheets");
     const withNotes = parts.has("deliveryNotes");
     const [marks, resupplyColors, logo, deliveryNotes, tranches, functionSheets] =
@@ -327,7 +337,7 @@ export class ProductionPaperRenderer {
         this.logo.load(),
         // Un dossier sans BL ne les lit pas, et ne les attend pas pour se ranger.
         withNotes
-          ? this.deliveryNotesOrNull(snapshot.serviceDay, orderIds)
+          ? this.deliveryNotesOrNull(snapshot.serviceDay, noteIds)
           : Promise.resolve(new Map<string, DeliveryNoteDrawing>()),
         // Le calendrier par tranche : les tranches de la fiche d'atelier.
         // Illisibles, le dossier part sans calendrier et n'est pas archivé.
@@ -353,7 +363,7 @@ export class ProductionPaperRenderer {
       missingDeliveryNotes:
         deliveryNotes === null || !withNotes
           ? 0
-          : orderIds.filter((orderId) => !deliveryNotes.has(orderId)).length,
+          : noteIds.filter((orderId) => !deliveryNotes.has(orderId)).length,
       tranches,
       functionSheets,
     };
@@ -378,13 +388,4 @@ export class ProductionPaperRenderer {
       return null;
     }
   }
-}
-
-function wholeFor(selection: DossierSelection, house: HouseSettings): boolean {
-  return isWholeDossier(selection, house.copies, housePartsFor(house));
-}
-
-/** Les parties réglées pour la maison. */
-function housePartsFor(house: HouseSettings): ReadonlySet<DossierPart> {
-  return housePartsOf(house.display.dossierCalendar, house.display.dossierHiddenParts);
 }

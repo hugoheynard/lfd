@@ -1,3 +1,5 @@
+import type { DossierPublicPickupLayout } from "@lfd/backoffice-contracts";
+
 import type {
   DossierCopies,
   DossierPart,
@@ -23,6 +25,8 @@ export interface ProvisionalChoice {
   readonly orders: ProvisionalOrderChoice;
   /** Absent : les nombres par défaut. */
   readonly copies?: DossierCopies;
+  /** Absent : le format des retraits particuliers de la maison. */
+  readonly layout?: DossierPublicPickupLayout;
 }
 
 /**
@@ -40,6 +44,7 @@ export function selectionOfChoice(
     groups: choice.groups,
     orders: orders.kind === "all" ? "all" : orders.kind === "since" ? changed : orders.orderIds,
     ...(choice.copies === undefined ? {} : { copies: choice.copies }),
+    ...(choice.layout === undefined ? {} : { layout: choice.layout }),
   };
 }
 
@@ -55,6 +60,7 @@ export interface PlainProvisionalChoice {
     | { readonly kind: "since"; readonly run: number }
     | { readonly kind: "chosen"; readonly orderIds: readonly string[] };
   readonly copies?: DossierCopies;
+  readonly layout?: DossierPublicPickupLayout;
 }
 
 export function plainChoiceOf(choice: ProvisionalChoice): PlainProvisionalChoice {
@@ -64,6 +70,7 @@ export function plainChoiceOf(choice: ProvisionalChoice): PlainProvisionalChoice
     groups: choice.groups === "all" ? "all" : [...choice.groups],
     orders: orders.kind === "chosen" ? { kind: "chosen", orderIds: [...orders.orderIds] } : orders,
     ...(choice.copies === undefined ? {} : { copies: choice.copies }),
+    ...(choice.layout === undefined ? {} : { layout: choice.layout }),
   };
 }
 

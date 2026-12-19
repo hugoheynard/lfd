@@ -1,8 +1,10 @@
 import {
   DOSSIER_LINE_ORDERS,
+  DOSSIER_PUBLIC_PICKUP_LAYOUTS,
   DOSSIER_SHEET_ORDERS,
   HIDEABLE_DOSSIER_PARTS,
   type DossierLineOrder,
+  type DossierPublicPickupLayout,
   type DossierSheetOrder,
   type HideableDossierPart,
   PRODUCTION_GROUPINGS,
@@ -88,6 +90,24 @@ function hiddenPartFrom(raw: string): HideableDossierPart {
   return known;
 }
 
+/** Un format des retraits particuliers que le CHECK de la base aurait dû refuser. */
+class UnknownPublicPickupLayoutError extends TechnicalError {
+  constructor(raw: string) {
+    super(
+      "production.display_settings.unknown_public_pickup_layout",
+      `Le format des retraits particuliers vaut « ${raw} », que le serveur ne connaît pas : vérifiez la contrainte de la table production_display_settings.`,
+    );
+  }
+}
+
+function publicPickupLayoutFrom(raw: string): DossierPublicPickupLayout {
+  const known = DOSSIER_PUBLIC_PICKUP_LAYOUTS.find((layout) => layout === raw);
+  if (known === undefined) {
+    throw new UnknownPublicPickupLayoutError(raw);
+  }
+  return known;
+}
+
 /** Adaptateur Prisma de la lecture du rangement du fournil. */
 @Injectable()
 export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySettingsReader {
@@ -105,6 +125,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
         dossierCalendar: true,
         dossierSheetOrder: true,
         dossierHiddenParts: true,
+        dossierPublicPickupLayout: true,
       },
     });
     return row === null
@@ -116,6 +137,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
           dossierCalendar: row.dossierCalendar,
           dossierSheetOrder: dossierSheetOrderFrom(row.dossierSheetOrder),
           dossierHiddenParts: row.dossierHiddenParts.map(hiddenPartFrom),
+          dossierPublicPickupLayout: publicPickupLayoutFrom(row.dossierPublicPickupLayout),
         });
   }
 }

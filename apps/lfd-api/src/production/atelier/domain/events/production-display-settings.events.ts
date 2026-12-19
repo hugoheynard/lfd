@@ -40,6 +40,7 @@ function chargeOf(state: ProductionDisplaySettingsState) {
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts,
+    dossierPublicPickupLayout,
   } = state;
   return {
     showSubcategories,
@@ -48,5 +49,6 @@ function chargeOf(state: ProductionDisplaySettingsState) {
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts: [...dossierHiddenParts],
+    dossierPublicPickupLayout,
   };
 }
