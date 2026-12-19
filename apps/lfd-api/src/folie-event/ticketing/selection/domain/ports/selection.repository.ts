@@ -21,9 +21,11 @@ export abstract class SelectionRepository {
   /**
    * Écrit l'état de la sélection et de ses gardes : les gardes neuves, et les
    * gardes que la sélection vient de rendre, chacune par une écriture
-   * conditionnelle sur `state = 'held'`.
+   * conditionnelle sur `state = 'held'` ; puis l'utilisation du code, dont le
+   * compteur bouge avec elle (une utilisation neuve se prend comme une place).
    *
    * @throws {SeatHoldAlreadyReleasedError} une garde était déjà rendue en base.
+   * @throws {PromoCodeUsedUpError} le code posé a servi autant de fois que prévu.
    */
   abstract save(selection: Selection): Promise<void>;
 }

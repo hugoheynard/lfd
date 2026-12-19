@@ -12,7 +12,8 @@ import type { PricedSeats } from "./seat-hold.js";
  * tarif, l'échelle lue à partir du rang déjà atteint (`GREATEST(high_water,
  * sold)`, lu sur la ligne verrouillée par la prise), à l'instant `at`. Une
  * prise à cheval sur une marche se coupe en deux gardes, chacune à son prix.
- * Le taux est celui que le tarif résout (`resolveVatRate`), figé avec le prix.
+ * Le taux est celui que le tarif résout (`resolveVatRate`), figé avec le prix,
+ * comme le plancher, sous lequel aucun code ne descend (`plan-e4.md`, § 5.6).
  */
 export function pricedSeatsOf(
   open: OpenSession,
@@ -33,6 +34,7 @@ export function pricedSeatsOf(
       unitPriceCents: slice.priceCents,
       vatRatePercent,
       priceRule: slice.rule,
+      floorCents: type.floorCents,
     }));
   });
 }

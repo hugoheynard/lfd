@@ -686,3 +686,27 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
   - **les e2e** publient un événement gratuit puis passent son tarif payant en SQL : la
     publication d'un payant reste refusée jusqu'à E4.6, et c'est la seule donnée de ces
     suites hors du domaine (`apps/lfd-api/test/folie-event-purchases-scene.ts`).
+- **Bâti en E4.5 (2026-12-19)** — les codes promo (`ticketing/promo/`) et le tarif caché ouvert
+  par un code. Ce que le texte ne tranchait pas, et ce qui a été retenu :
+  - **le propriétaire** : `promo_code` et `promo_use` sont à la billetterie (leur compteur bouge
+    dans la transaction de la sélection) ; un code ne vise que des tarifs de son événement, lus
+    au programme par une lecture neuve, `EventTicketTypes` ;
+  - **les lettres** se rangent en majuscules, uniques parmi les codes **en service** de
+    l'événement (`promo_code_unique_per_event`, partielle sur `archived_at IS NULL`) : archiver
+    libère les lettres. Elles ne se modifient pas ; le reste se modifie (`PUT`), le maximum
+    jamais sous `used` ;
+  - **un code par sélection** (`promo_use_one_per_selection`, qui tient aussi « un par code et
+    par sélection ») : reposé, le même ne fait rien ; un autre est refusé (409). Il arrive par
+    `POST /folie-event/public/selections/:id/promo { code }`, sélection ouverte seulement ;
+  - **l'utilisation recopie** la remise et les tarifs visés : changer le code ensuite ne touche
+    pas une sélection. Le compteur bouge dans la même instruction que la ligne
+    (`prisma-promo-uses.ts`) ; un paiement tardif repris au-delà du maximum compte
+    `overused`, pour que `used ≤ max_uses` tienne en SQL ;
+  - **le plancher est figé sur la garde** (`seat_hold.floor_cents`) : la remise est une fonction
+    de la sélection seule, la même à la lecture, au paiement et sur le billet ; le billet
+    imprime le **prix payé** ;
+  - **la fenêtre** se juge quand le code est posé, pas au paiement ; ses bornes s'envoient en
+    instants ISO ;
+  - **les droits** : le droit du programme (`folie_event_programme`), qui règle les prix ;
+  - **un code à 100 %**, ou dont la remise mène à zéro sans plancher, est permis : la commande
+    à 0 € est alors refusée au paiement (« rien à encaisser »), comme une sélection gratuite.

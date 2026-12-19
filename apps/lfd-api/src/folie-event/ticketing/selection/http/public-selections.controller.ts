@@ -18,6 +18,7 @@ import { Public } from "../../../../platform/auth/public.decorator.js";
 import { resolveClientIp } from "../../../../platform/security/client-ip.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ApplyPromoCodeCommand } from "../application/apply-promo-code.js";
 import { GetSelectionQuery } from "../application/get-selection.js";
 import { HoldSeatsCommand } from "../application/hold-seats.js";
 import { OpenSelectionCommand } from "../application/open-selection.js";
@@ -27,8 +28,10 @@ import type {
   FolieEventSelectionView,
 } from "../application/selection.views.js";
 import {
+  applyPromoCodeSchema,
   holdSeatsSchema,
   openSelectionSchema,
+  type ApplyPromoCodePayload,
   type HoldSeatsPayload,
   type OpenSelectionPayload,
 } from "./selection-payloads.js";
@@ -57,6 +60,9 @@ function secretOf(header: string | undefined): string | null {
  * `/folie-event/public/selections`. Le secret rendu à l'ouverture se présente
  * ensuite dans l'en-tête `X-Folie-Event-Selection` ; un secret absent ou faux
  * répond le même 404 qu'une sélection inconnue.
+ *
+ * Un code promo se pose sur la sélection, dans le corps (`POST …/:id/promo`) :
+ * sa remise se déduit, ses tarifs cachés s'ouvrent.
  *
  * Refus : soirée fermée ou complète (409), échue (409), une sélection déjà en
  * cours pour l'adresse (409), trop de sélections depuis la connexion (409),
@@ -110,6 +116,21 @@ export class PublicSelectionsController {
   ): Promise<void> {
     await this.commands.execute<HoldSeatsCommand, void>(
       new HoldSeatsCommand(selectionId, secretOf(secret), payload.sessionId, payload.lines),
+    );
+  }
+
+  @Post(":selectionId/promo")
+  @Idempotent(
+    "par nature : une sélection porte une utilisation au plus (promo_use_one_per_selection) ; le même code reposé ne prend rien de plus, un autre est refusé (409)",
+  )
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async applyPromo(
+    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Param("selectionId") selectionId: string,
+    @Body(new ZodBody(applyPromoCodeSchema)) payload: ApplyPromoCodePayload,
+  ): Promise<void> {
+    await this.commands.execute<ApplyPromoCodeCommand, void>(
+      new ApplyPromoCodeCommand(selectionId, secretOf(secret), payload.code),
     );
   }
 

@@ -1,5 +1,5 @@
 import type { SeatHold } from "./seat-hold.js";
-import type { SelectionSnapshot } from "./selection.js";
+import type { SelectionSnapshot } from "./selection-snapshot.js";
 
 /**
  * **Les gardes qu'un paiement a engagées** (`plan-e4.md`, § 5.3) : celles qui

@@ -34,6 +34,7 @@ describe("pricedSeatsOf", () => {
         unitPriceCents: 1500,
         vatRatePercent: null,
         priceRule: "base",
+        floorCents: null,
       },
       {
         ticketTypeId: "t2",
@@ -41,6 +42,7 @@ describe("pricedSeatsOf", () => {
         unitPriceCents: 2000,
         vatRatePercent: null,
         priceRule: "step:m1",
+        floorCents: null,
       },
     ]);
   });
@@ -66,7 +68,20 @@ describe("pricedSeatsOf", () => {
   it("garde un tarif gratuit à zéro, sans taux", () => {
     const priced = pricedSeatsOf(openSession(), [line("t1", 2)], new Map(), NOW);
     expect(priced).toEqual([
-      { ticketTypeId: "t1", count: 2, unitPriceCents: 0, vatRatePercent: null, priceRule: "base" },
+      {
+        ticketTypeId: "t1",
+        count: 2,
+        unitPriceCents: 0,
+        vatRatePercent: null,
+        priceRule: "base",
+        floorCents: null,
+      },
     ]);
+  });
+
+  it("fige le plancher du tarif avec le prix : aucun code ne descendra sous lui", () => {
+    const open = openSession({ ticketTypes: [{ ...PAID, floorCents: 1200 }] });
+    const priced = pricedSeatsOf(open, [line("t2", 1)], new Map(), NOW);
+    expect(priced.map(({ floorCents }) => floorCents)).toEqual([1200]);
   });
 });

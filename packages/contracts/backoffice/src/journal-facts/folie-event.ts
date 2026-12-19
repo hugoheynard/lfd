@@ -47,6 +47,19 @@ const onRecord = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
     }),
   );
 
+/** Un code promo : l'événement par son repère, et les réglages du code après le geste. */
+const onPromoCode = () =>
+  onRecord({
+    eventId: z.string().min(1),
+    number: z.string().min(1),
+    percentOff: z.number().int().nullable(),
+    amountOffCents: cents().nullable(),
+    ticketTypeIds: z.array(z.string().min(1)),
+    maxUses: z.number().int().nullable(),
+    validFrom: instant().nullable(),
+    validUntil: instant().nullable(),
+  });
+
 /**
  * Un accès de téléphone de porte : son nom en sujet, la séance et le titre de
  * la soirée en détail. Jamais le code ni le secret.
@@ -189,6 +202,17 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_purchase.refunded_by_hand": onRecord({
     eventId: z.string().min(1),
     totalCents: cents(),
+  }),
+  /**
+   * Un code promo d'un événement (`plan-e4.md`, § 5.6), cité par ses lettres :
+   * sa remise (pourcentage OU centimes), ses tarifs visés, son maximum et sa
+   * fenêtre, tels qu'ils sont après le geste.
+   */
+  "folie_event_promo_code.declared": onPromoCode(),
+  "folie_event_promo_code.revised": onPromoCode(),
+  "folie_event_promo_code.archived": onRecord({
+    eventId: z.string().min(1),
+    number: z.string().min(1),
   }),
   "folie_event_door_access.issued": onDoorAccess(),
   "folie_event_door_access.revoked": onDoorAccess(),

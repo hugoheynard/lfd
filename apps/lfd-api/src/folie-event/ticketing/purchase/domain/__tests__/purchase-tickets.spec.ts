@@ -38,6 +38,7 @@ function hold(over: Partial<SeatHold>): SeatHold {
     unitPriceCents: 1500,
     vatRatePercent: 5.5,
     priceRule: "base",
+    floorCents: null,
     state: "paying",
     heldAt: AT,
     releasedAt: null,

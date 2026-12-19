@@ -4,6 +4,8 @@ import type { SubjectPaidOutcome } from "../../../../payment/channels/subjects/i
 import type { LockedEvent } from "../../../programme/channels/index.js";
 import { PaidSeats } from "../../seats/domain/ports/paid-seats.js";
 import { paidHoldsOf } from "../../selection/domain/paid-holds.js";
+import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
+import { holdsAtPaidPrice } from "../../selection/domain/promo-use.js";
 import type { Selection } from "../../selection/domain/selection.js";
 import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import type { Purchase, PurchaseFulfilment } from "../domain/purchase.js";
@@ -28,6 +30,10 @@ export interface LateSettlement {
  * - `overbook` : les places sont reprises sans condition de jauge, les billets
  *   naissent, la commande note le dépassement et la cloche sonne ;
  * - `refund` : la commande passe « payée sans billets » et rend `refused`.
+ *
+ * Places reprises, l'utilisation du code l'est aussi, même au-delà de son
+ * maximum (`plan-e4.md`, § 5.6) : le dépassement est compté (`overused`).
+ * Sans place, elle reste rendue. Les billets impriment le prix payé.
  */
 @Injectable()
 export class LatePayment {
@@ -36,13 +42,16 @@ export class LatePayment {
     private readonly issuer: PurchaseIssuer,
     private readonly refusal: PurchaseRefusal,
     private readonly purchases: PurchaseRepository,
+    private readonly selections: SelectionRepository,
     private readonly bell: PurchaseBell,
   ) {}
 
   async settle(late: LateSettlement): Promise<SubjectPaidOutcome> {
     const { purchase, event, selection, at } = late;
     const snapshot = purchase.snapshot();
-    const prepared = await this.issuer.prepare(snapshot, paidHoldsOf(selection.snapshot()), at);
+    const { promo } = selection.snapshot();
+    const paidHolds = holdsAtPaidPrice(paidHoldsOf(selection.snapshot()), promo);
+    const prepared = await this.issuer.prepare(snapshot, paidHolds, at);
     if (prepared === null) {
       return this.refusal.refuse({ ...late, reason: "session_removed" });
     }
@@ -56,6 +65,9 @@ export class LatePayment {
       fulfilment = "overbooked";
     }
     await this.issuer.recordSold(snapshot, prepared);
+    if (selection.retakePromo()) {
+      await this.selections.save(selection);
+    }
     await this.issuer.issue(prepared);
     purchase.settle(at, fulfilment);
     await this.purchases.save(purchase);

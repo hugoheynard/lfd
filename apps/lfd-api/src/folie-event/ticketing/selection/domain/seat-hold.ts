@@ -17,6 +17,8 @@ export interface SeatHold {
   readonly vatRatePercent: number | null;
   /** `base`, `step:<id>` ou `manual:<id>` : la règle qui a donné le prix. */
   readonly priceRule: string;
+  /** Le plancher du tarif, figé avec le prix : une remise ne descend pas sous lui. */
+  readonly floorCents: number | null;
   readonly state: SeatHoldState;
   readonly heldAt: Date;
   /** Posée si et seulement si la garde est rendue. */
@@ -30,6 +32,7 @@ export interface PricedSeats {
   readonly unitPriceCents: number;
   readonly vatRatePercent: number | null;
   readonly priceRule: string;
+  readonly floorCents: number | null;
 }
 
 /** Une garde qui tient encore ses places : gardée, ou en cours de paiement. */

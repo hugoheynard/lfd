@@ -36,6 +36,7 @@ function holding(): Selection {
         unitPriceCents: 1500,
         vatRatePercent: 5.5,
         priceRule: "base",
+        floorCents: null,
       },
       {
         ticketTypeId: "t2",
@@ -43,6 +44,7 @@ function holding(): Selection {
         unitPriceCents: 2000,
         vatRatePercent: 5.5,
         priceRule: "base",
+        floorCents: null,
       },
     ],
     maxPerAddress: new Map(),

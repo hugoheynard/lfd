@@ -1,7 +1,20 @@
-import type { Registrant, RegistrationLanguage } from "../../registration/domain/registrant.js";
-import { isLive, type PricedSeats, type SeatHold } from "./seat-hold.js";
+import type { PromoUseTerms } from "../../promo/domain/promo-code.js";
+import { openedTicketTypeIds, promoUseOf, totalCentsOf } from "./promo-use.js";
+import { isLive, type SeatHold } from "./seat-hold.js";
 import { exceedsAddressCap } from "./selection-address-cap.js";
-import { abandonPayment, convertHolds, reopenHolds, startPaying } from "./selection-payment.js";
+import {
+  abandonPayment,
+  convertHolds,
+  expireHolds,
+  reopenHolds,
+  startPaying,
+} from "./selection-payment.js";
+import {
+  openedSnapshot,
+  type HoldInput,
+  type OpenSelectionInput,
+  type SelectionSnapshot,
+} from "./selection-snapshot.js";
 import {
   EmptySelectionError,
   InvalidSelectionError,
@@ -11,66 +24,13 @@ import {
   SelectionOtherEventError,
 } from "./selection-errors.js";
 
-/** Où en est une sélection. Des valeurs écrites : elles gardent leur nom. */
-export type SelectionState = "open" | "paying" | "paid" | "expired";
-/** Le sort d'un paiement tardif sans place, recopié de l'événement. */
-export type SelectionLatePaymentPolicy = "refund" | "overbook";
-
-const MINUTE_MS = 60_000;
-/** Les bornes du réglage de l'événement (`plan-e4.md`, § 5.1), retenues ici aussi. */
-const MIN_HOLD_MINUTES = 5;
-const MAX_HOLD_MINUTES = 30;
-
-export interface SelectionSnapshot {
-  readonly id: string;
-  /** L'empreinte du secret qui l'ouvre ; le secret n'est gardé nulle part. */
-  readonly secretHash: string;
-  readonly legalEntityId: string;
-  readonly eventId: string;
-  readonly email: string;
-  readonly name: string;
-  readonly language: RegistrationLanguage;
-  /** L'empreinte de l'IP cliente, pour compter les sélections d'une connexion. */
-  readonly clientIpHash: string;
-  readonly state: SelectionState;
-  readonly latePaymentPolicy: SelectionLatePaymentPolicy;
-  readonly createdAt: Date;
-  readonly expiresAt: Date;
-  readonly expiredAt: Date | null;
-  /** L'échéance du paiement, posée par « payer » ; `null` : jamais payée. */
-  readonly payingUntil: Date | null;
-  readonly holds: readonly SeatHold[];
-}
-
-export interface OpenSelectionInput {
-  readonly id: string;
-  readonly secretHash: string;
-  readonly buyer: Registrant;
-  readonly legalEntityId: string;
-  readonly eventId: string;
-  readonly clientIpHash: string;
-  /** La durée de garde de l'événement, au moment d'ouvrir. */
-  readonly holdMinutes: number;
-  readonly latePaymentPolicy: SelectionLatePaymentPolicy;
-  readonly at: Date;
-}
-
-export interface HoldInput {
-  readonly legalEntityId: string;
-  readonly eventId: string;
-  readonly sessionId: string;
-  /** Les places à garder, déjà prises dans la jauge, à leur prix. */
-  readonly priced: readonly PricedSeats[];
-  /** Par tarif, le maximum de places par adresse. */
-  readonly maxPerAddress: ReadonlyMap<string, number>;
-  /**
-   * Par tarif, ce que l'adresse tient à cette séance HORS de cette sélection :
-   * ses billets valides ou entrés, et les gardes de ses autres sélections.
-   */
-  readonly heldElsewhere: ReadonlyMap<string, number>;
-  readonly at: Date;
-  readonly nextId: () => string;
-}
+export type {
+  HoldInput,
+  OpenSelectionInput,
+  SelectionLatePaymentPolicy,
+  SelectionSnapshot,
+  SelectionState,
+} from "./selection-snapshot.js";
 
 /**
  * **Une sélection** (`plan-e4.md`, § 5.2) : un acheteur, une société, un
@@ -88,33 +48,7 @@ export class Selection {
 
   /** @throws {InvalidSelectionError} une durée de garde hors bornes. */
   static open(input: OpenSelectionInput): Selection {
-    const { holdMinutes, at, buyer } = input;
-    if (
-      !Number.isInteger(holdMinutes) ||
-      holdMinutes < MIN_HOLD_MINUTES ||
-      holdMinutes > MAX_HOLD_MINUTES
-    ) {
-      throw new InvalidSelectionError(
-        `Une sélection se garde de ${String(MIN_HOLD_MINUTES)} à ${String(MAX_HOLD_MINUTES)} minutes : corrigez la durée de garde de l'événement.`,
-      );
-    }
-    return new Selection({
-      id: input.id,
-      secretHash: input.secretHash,
-      legalEntityId: input.legalEntityId,
-      eventId: input.eventId,
-      email: buyer.email,
-      name: buyer.name,
-      language: buyer.language,
-      clientIpHash: input.clientIpHash,
-      state: "open",
-      latePaymentPolicy: input.latePaymentPolicy,
-      createdAt: at,
-      expiresAt: new Date(at.getTime() + holdMinutes * MINUTE_MS),
-      expiredAt: null,
-      payingUntil: null,
-      holds: [],
-    });
+    return new Selection(openedSnapshot(input));
   }
 
   static restore(snapshot: SelectionSnapshot): Selection {
@@ -141,9 +75,47 @@ export class Selection {
     return this.state.holds.filter(isLive);
   }
 
-  /** Le total des places tenues, en centimes TTC, sur les prix figés. */
+  /** Le total des places tenues, en centimes TTC, sur les prix figés, remise du code comprise. */
   get totalCents(): number {
-    return this.liveHolds.reduce((sum, hold) => sum + hold.count * hold.unitPriceCents, 0);
+    return totalCentsOf(this.state.holds, this.state.promo);
+  }
+
+  /** Les tarifs cachés qu'un code posé ouvre à cette sélection (`plan-e4.md`, § 5.6). */
+  get openedTicketTypeIds(): ReadonlySet<string> {
+    return openedTicketTypeIds(this.state.promo);
+  }
+
+  /**
+   * Pose un code, sélection ouverte. L'utilisation se compte en base à
+   * l'enregistrement, comme une place (`SelectionRepository.save`).
+   *
+   * @returns `false` : ce code y est déjà, rien ne change.
+   * @throws {SelectionExpiredError} l'échéance est passée.
+   * @throws {SelectionClosedError} la sélection n'est plus ouverte.
+   * @throws {PromoAlreadyAppliedError} un autre code y est déjà.
+   */
+  applyPromo(terms: PromoUseTerms, id: string, at: Date): boolean {
+    this.assertOpenAt(at);
+    const promo = promoUseOf(this.state.promo, terms, id, at);
+    if (promo !== null) {
+      this.state = { ...this.state, promo };
+    }
+    return promo !== null;
+  }
+
+  /**
+   * Un paiement tardif a repris ses places : l'utilisation rendue est reprise
+   * avec elles (`plan-e4.md`, § 5.6), même au-delà du maximum du code.
+   *
+   * @returns `false` : aucune utilisation rendue à reprendre.
+   */
+  retakePromo(): boolean {
+    const { promo } = this.state;
+    if (promo?.state !== "released") {
+      return false;
+    }
+    this.state = { ...this.state, promo: { ...promo, state: "converted", releasedAt: null } };
+    return true;
   }
 
   /**
@@ -207,7 +179,7 @@ export class Selection {
 
   /**
    * L'échéance : la sélection passe `expired` et rend toutes ses gardes
-   * `held`. Une sélection en cours de paiement n'échoit pas ici : sa garde
+   * `held`, et l'utilisation de son code. Une sélection en cours de paiement n'échoit pas ici : sa garde
    * tient jusqu'à l'échéance de son paiement (`plan-e4.md`, § 5.2, E4.4).
    *
    * @returns les gardes rendues ; `null` : pas encore échue, ou plus ouverte.
@@ -216,12 +188,9 @@ export class Selection {
     if (!this.isDueAt(at)) {
       return null;
     }
-    const released = this.state.holds
-      .filter(({ state }) => state === "held")
-      .map((hold) => ({ ...hold, state: "released" as const, releasedAt: at }));
-    this.replaceHolds(released);
-    this.state = { ...this.state, state: "expired", expiredAt: at };
-    return released;
+    const { next, moved } = expireHolds(this.state, at);
+    this.state = next;
+    return moved;
   }
 
   /**

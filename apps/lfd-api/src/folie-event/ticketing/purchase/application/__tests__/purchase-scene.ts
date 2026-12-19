@@ -59,7 +59,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     new FixedIdGenerator("tk"),
   );
   const refusal = new PurchaseRefusal(stock, selections, purchases, bell);
-  const late = new LatePayment(paid, issuer, refusal, purchases, bell);
+  const late = new LatePayment(paid, issuer, refusal, purchases, selections, bell);
   const purchaseLocks = new PurchaseLocks(purchaseRows, locks, purchases);
   const fulfilment = new PurchaseFulfilment(
     purchaseLocks,

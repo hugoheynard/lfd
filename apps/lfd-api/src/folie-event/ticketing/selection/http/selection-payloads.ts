@@ -24,3 +24,8 @@ export const holdSeatsSchema = z.strictObject({
 });
 
 export type HoldSeatsPayload = z.infer<typeof holdSeatsSchema>;
+
+/** Les lettres telles que tapées : la casse et les espaces autour ne comptent pas. */
+export const applyPromoCodeSchema = z.strictObject({ code: z.string().min(1).max(64) });
+
+export type ApplyPromoCodePayload = z.infer<typeof applyPromoCodeSchema>;

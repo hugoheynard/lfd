@@ -143,6 +143,8 @@ model FolieEventEvent {
   slugs              FolieEventEventSlug[]
   sessions           FolieEventSession[]
   ticketTypes        FolieEventTicketType[]
+  /// Les codes promo de l'événement (la billetterie).
+  promoCodes         FolieEventPromoCode[]
 
   @@unique([recurringEventId, originDay])
   @@index([legalEntityId, status])
@@ -613,6 +615,7 @@ model FolieEventSelection {
   payingUntil       DateTime?            @map("paying_until") @db.Timestamptz(3)
   holds             FolieEventSeatHold[]
   purchase          FolieEventPurchase?
+  promoUse          FolieEventPromoUse?
 
   @@index([eventId, clientIpHash, createdAt])
   @@index([state, expiresAt])
@@ -643,6 +646,8 @@ model FolieEventSeatHold {
   vatRatePercent Decimal?             @map("vat_rate_percent") @db.Decimal(5, 2)
   /// `base`, `step:<id>` ou `manual:<id>`.
   priceRule      String               @map("price_rule")
+  /// Le plancher du tarif, figé avec le prix : une remise ne descend pas sous lui.
+  floorCents     Int?                 @map("floor_cents")
   /// `held`, `paying`, `converted` ou `released`.
   state          String
   heldAt         DateTime             @map("held_at") @db.Timestamptz(3)
@@ -694,5 +699,70 @@ model FolieEventPurchase {
   @@index([legalEntityId, eventId])
   @@index([state])
   @@map("purchase")
+  @@schema("folie_event")
+}
+
+/// **Un code promo** (plan-e4, § 5.6) — la billetterie : un code d'un
+/// événement, en majuscules, unique parmi les codes en service de l'événement
+/// (`promo_code_unique_per_event`, partielle en SQL). Une remise en centimes OU
+/// en pourcentage entier (`promo_code_one_discount`), les tarifs visés sans clé,
+/// un maximum d'utilisations facultatif, une fenêtre facultative. `used` monte
+/// comme une place (`used < max_uses`) et redescend quand une utilisation est
+/// rendue ; `overused` compte celles qu'un paiement tardif a reprises au-delà.
+/// Un code s'archive ; un déclencheur refuse tout `DELETE`.
+model FolieEventPromoCode {
+  id             String               @id
+  legalEntityId  String               @map("legal_entity_id")
+  eventId        String               @map("event_id")
+  code           String
+  percentOff     Int?                 @map("percent_off")
+  amountOffCents Int?                 @map("amount_off_cents")
+  /// Les tarifs visés, par identifiant ; aucune clé : un tarif retiré ne bloque pas son code.
+  ticketTypeIds  String[]             @map("ticket_type_ids")
+  maxUses        Int?                 @map("max_uses")
+  used           Int                  @default(0)
+  overused       Int                  @default(0)
+  validFrom      DateTime?            @map("valid_from") @db.Timestamptz(3)
+  validUntil     DateTime?            @map("valid_until") @db.Timestamptz(3)
+  createdAt      DateTime             @map("created_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a créé ; aucune clé (autre bloc).
+  createdBy      String               @map("created_by")
+  archivedAt     DateTime?            @map("archived_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a archivé ; aucune clé (autre bloc).
+  archivedBy     String?              @map("archived_by")
+  event          FolieEventEvent      @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  uses           FolieEventPromoUse[]
+
+  @@index([legalEntityId, eventId])
+  @@map("promo_code")
+  @@schema("folie_event")
+}
+
+/// **L'utilisation d'un code par une sélection** (plan-e4, § 5.6) — la
+/// billetterie : une par sélection (`promo_use_one_per_selection`), la remise
+/// et les tarifs visés recopiés au moment où le code est posé. Elle suit les
+/// gardes de sa sélection : `held → paying → converted`, `held | paying →
+/// released`, `paying → held`, `released → converted` (paiement tardif repris) ;
+/// `released_at` si et seulement si rendue. Un déclencheur refuse tout `DELETE`.
+model FolieEventPromoUse {
+  id             String              @id
+  selectionId    String              @map("selection_id")
+  promoCodeId    String              @map("promo_code_id")
+  legalEntityId  String              @map("legal_entity_id")
+  eventId        String              @map("event_id")
+  code           String
+  percentOff     Int?                @map("percent_off")
+  amountOffCents Int?                @map("amount_off_cents")
+  ticketTypeIds  String[]            @map("ticket_type_ids")
+  /// `held`, `paying`, `converted` ou `released`.
+  state          String
+  takenAt        DateTime            @map("taken_at") @db.Timestamptz(3)
+  releasedAt     DateTime?           @map("released_at") @db.Timestamptz(3)
+  selection      FolieEventSelection @relation(fields: [selectionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  promoCode      FolieEventPromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([selectionId], map: "promo_use_one_per_selection")
+  @@index([promoCodeId])
+  @@map("promo_use")
   @@schema("folie_event")
 }

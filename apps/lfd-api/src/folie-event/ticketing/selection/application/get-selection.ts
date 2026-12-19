@@ -3,6 +3,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionSecrets } from "../domain/ports/selection-secrets.js";
+import { paidUnitPriceCents, totalCentsOf } from "../domain/promo-use.js";
 import { Selection } from "../domain/selection.js";
 import { assertSecretOpens } from "./selection-support.js";
 import type { FolieEventSelectionView } from "./selection.views.js";
@@ -15,8 +16,8 @@ export class GetSelectionQuery {
 }
 
 /**
- * **Ma sélection** (`plan-e4.md`, § 9) : les places gardées, leurs prix figés,
- * l'échéance et le total. Une sélection dont l'échéance est passée se lit
+ * **Ma sélection** (`plan-e4.md`, § 9) : les places gardées, leurs prix figés
+ * et payés, le code posé, l'échéance et le total remise déduite. Une sélection dont l'échéance est passée se lit
  * `expired`, sans ligne, même avant que le balayage ne rende ses places : la
  * lecture n'écrit rien.
  */
@@ -37,6 +38,10 @@ export class GetSelectionHandler implements IQueryHandler<
     const selection = Selection.restore(found);
     const due = selection.isDueAt(this.clock.now());
     const holds = due ? [] : selection.liveHolds;
+    const { promo } = found;
+    const live = due || promo?.state === "released" ? null : promo;
+    const totalCents = totalCentsOf(holds, live);
+    const fullCents = holds.reduce((sum, hold) => sum + hold.count * hold.unitPriceCents, 0);
     return {
       id: found.id,
       state: due ? "expired" : found.state,
@@ -47,9 +52,12 @@ export class GetSelectionHandler implements IQueryHandler<
         ticketTypeId: hold.ticketTypeId,
         count: hold.count,
         unitPriceCents: hold.unitPriceCents,
+        paidUnitPriceCents: paidUnitPriceCents(hold, live),
         vatRatePercent: hold.vatRatePercent,
       })),
-      totalCents: due ? 0 : selection.totalCents,
+      totalCents,
+      discountCents: fullCents - totalCents,
+      promo: live === null ? null : { code: live.code, ticketTypeIds: live.ticketTypeIds },
     };
   }
 }

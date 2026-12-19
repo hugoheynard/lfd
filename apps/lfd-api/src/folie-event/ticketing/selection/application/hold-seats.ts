@@ -40,6 +40,9 @@ export class HoldSeatsCommand {
  * « Fermé » et « complet » se disent à tous pareil ; le plafond de l'adresse
  * se juge en dernier et rend 202 sans rien garder, comme l'inscription.
  *
+ * Un tarif caché ne se garde que si le code posé sur la sélection le vise
+ * (`plan-e4.md`, § 5.6).
+ *
  * Une prise refusée « complet » rend d'abord les sélections échues qui gardent
  * des places à la même séance, puis réessaie une fois : un panier abandonné
  * ne ferme pas la vente en attendant le balayage.
@@ -95,7 +98,7 @@ export class HoldSeatsHandler implements ICommandHandler<HoldSeatsCommand, void>
         throw new RegistrationTargetNotFoundError();
       }
       selection.assertOpenAt(at);
-      const lines = sellableLines(open, command.lines, at);
+      const lines = sellableLines(open, command.lines, at, selection.openedTicketTypeIds);
       const { legalEntityId, eventId, session } = open;
       const heldElsewhere = await this.addresses.heldElsewhereUnderLock({
         legalEntityId,

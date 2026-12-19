@@ -12,6 +12,7 @@ import { SelectionRepository } from "../../domain/ports/selection.repository.js"
 import { SelectionSecrets } from "../../domain/ports/selection-secrets.js";
 import { isLive } from "../../domain/seat-hold.js";
 import { Selection, type SelectionSnapshot } from "../../domain/selection.js";
+import { PromoCounters } from "./promo-doubles.js";
 
 /**
  * Les doubles de la sélection, écrits à la main sur les ports. Ils partagent
@@ -41,8 +42,16 @@ export class Selections extends SelectionRepository {
     const row = this.rows.get(selectionId);
     return Promise.resolve(row === undefined ? null : Selection.restore(row));
   }
+  /** Les compteurs des codes, que l'écriture fait bouger avec l'utilisation, comme en base. */
+  readonly promoCounters = new PromoCounters();
   save(selection: Selection): Promise<void> {
     this.log.push("sélection écrite");
+    const before = this.rows.get(selection.id)?.promo ?? null;
+    try {
+      this.promoCounters.follow(before, selection.snapshot().promo);
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
     this.rows.set(selection.id, selection.snapshot());
     return Promise.resolve();
   }

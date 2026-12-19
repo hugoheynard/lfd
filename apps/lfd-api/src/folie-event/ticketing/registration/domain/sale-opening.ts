@@ -13,7 +13,7 @@ export interface SaleTicketType {
   readonly maxPerOrder: number;
   readonly salesOpenAt: Date | null;
   readonly salesCloseAt: Date | null;
-  /** Un tarif caché ne se prend qu'avec un code (E4.5). */
+  /** Un tarif caché ne se prend qu'avec un code qui le vise. */
   readonly hidden: boolean;
 }
 
@@ -65,19 +65,22 @@ export function openLines(
 /**
  * **La séance est-elle ouverte à cette sélection ?** (`plan-e4.md`, § 5.2) —
  * les mêmes conditions que {@link openLines}, un tarif payant compris. Un
- * tarif caché se refuse comme un tarif inconnu : sans code (E4.5), il
- * n'existe pas pour le public.
+ * tarif caché se refuse comme un tarif inconnu, SAUF si un code valide posé
+ * sur la sélection le vise (`plan-e4.md`, § 5.6) : sans lui, il n'existe pas
+ * pour le public.
  *
+ * @param openedHidden les tarifs cachés que le code de la sélection ouvre.
  * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée, hors fenêtre.
- * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que le maximum d'un tarif.
+ * @throws {InvalidRegistrationError} un tarif inconnu, caché sans code, plus que le maximum d'un tarif.
  */
 export function sellableLines(
   sale: SaleFacts,
   requested: readonly RequestedLine[],
   at: Date,
+  openedHidden: ReadonlySet<string> = new Set(),
 ): readonly AdmittedLine[] {
   return admittedLines(sale, requested, at, (type) => {
-    if (type.hidden) {
+    if (type.hidden && !openedHidden.has(type.id)) {
       throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
     }
   });

@@ -456,6 +456,18 @@
       "effects": ["creates"],
       "reason": "route publique, sans acteur ni clé de requête : un rejeu garde de nouvelles places, mais le plafond par adresse est jugé sous verrou (heldElsewhereUnderLock) sur la sélection unique de l'adresse (selection_one_unclosed_per_email), et l'échéance unique de la sélection rend tout ; le rejeu est borné, pas annulé",
       "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/promo/http/admin-promo-codes.controller.ts#declare",
+      "effects": ["creates"],
+      "reason": "par unicité : les lettres d'un code en service sont uniques par événement, sans égard à la casse (promo_code_unique_per_event, folie_event.promo_code, partielle sur archived_at IS NULL) ; rejouée, la création se heurte à l'index (INSERT … ON CONFLICT DO NOTHING) et est refusée (409 PromoCodeTakenError) avant tout fait au journal",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#applyPromo",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur : une utilisation par sélection (promo_use_one_per_selection, folie_event.promo_use) ; rejouée, la sélection relue sous son verrou porte déjà le code et Selection.applyPromo ne change rien — l'identifiant tiré n'est pas écrit, used ne monte pas ; un autre code est refusé (409)",
+      "verified": "2026-12-19"
     }
   ]
 }

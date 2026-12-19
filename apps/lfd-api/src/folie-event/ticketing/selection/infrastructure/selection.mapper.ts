@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import type { RegistrationLanguage } from "../../registration/domain/registrant.js";
+import { promoDiscountOf, type PromoDiscount } from "../../promo/domain/promo-discount.js";
+import type { PromoUse } from "../domain/promo-use.js";
 import type { SeatHold, SeatHoldState } from "../domain/seat-hold.js";
 import type {
   SelectionLatePaymentPolicy,
@@ -20,10 +22,12 @@ export const LIVE_HOLD_STATES: readonly SeatHoldState[] = ["held", "paying"];
 
 export const WITH_HOLDS = {
   holds: { orderBy: [{ heldAt: "asc" }, { id: "asc" }] },
+  promoUse: true,
 } satisfies Prisma.FolieEventSelectionInclude;
 
 export type SelectionRow = Prisma.FolieEventSelectionGetPayload<{ include: typeof WITH_HOLDS }>;
 type SeatHoldRow = SelectionRow["holds"][number];
+type PromoUseRow = NonNullable<SelectionRow["promoUse"]>;
 
 /**
  * L'empreinte d'une adresse sur une garde : SHA-256 de l'adresse rangée en
@@ -51,6 +55,7 @@ function holdOf(row: SeatHoldRow): SeatHold {
     unitPriceCents: row.unitPriceCents,
     vatRatePercent: row.vatRatePercent === null ? null : row.vatRatePercent.toNumber(),
     priceRule: row.priceRule,
+    floorCents: row.floorCents,
     state: known(HOLD_STATES, row.state, "seat_hold.state"),
     heldAt: row.heldAt,
     releasedAt: row.releasedAt,
@@ -74,6 +79,26 @@ export function toSelectionSnapshot(row: SelectionRow): SelectionSnapshot {
     expiredAt: row.expiredAt,
     payingUntil: row.payingUntil,
     holds: row.holds.map(holdOf),
+    promo: row.promoUse === null ? null : promoUseOf(row.promoUse),
+  };
+}
+
+function promoUseOf(row: PromoUseRow): PromoUse {
+  let discount: PromoDiscount;
+  try {
+    discount = promoDiscountOf(row.percentOff, row.amountOffCents);
+  } catch {
+    throw new CorruptedRecordError("folie_event.promo_use.discount");
+  }
+  return {
+    id: row.id,
+    promoCodeId: row.promoCodeId,
+    code: row.code,
+    discount,
+    ticketTypeIds: row.ticketTypeIds,
+    state: known(HOLD_STATES, row.state, "promo_use.state"),
+    takenAt: row.takenAt,
+    releasedAt: row.releasedAt,
   };
 }
 
@@ -94,6 +119,7 @@ export function holdRow(
     unitPriceCents: hold.unitPriceCents,
     vatRatePercent: hold.vatRatePercent,
     priceRule: hold.priceRule,
+    floorCents: hold.floorCents,
     state: hold.state,
     heldAt: hold.heldAt,
     releasedAt: hold.releasedAt,

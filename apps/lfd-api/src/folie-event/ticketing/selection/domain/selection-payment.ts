@@ -1,5 +1,6 @@
+import { movePromoUse } from "./promo-use.js";
 import type { SeatHold, SeatHoldState } from "./seat-hold.js";
-import type { SelectionSnapshot } from "./selection.js";
+import type { SelectionSnapshot } from "./selection-snapshot.js";
 
 const MINUTE_MS = 60_000;
 
@@ -11,7 +12,10 @@ const MINUTE_MS = 60_000;
  */
 export const PAYING_GRACE_MINUTES = 15;
 
-/** Une sélection après une transition, et les gardes que cette transition a fait bouger. */
+/**
+ * Une sélection après une transition, et les gardes que cette transition a
+ * fait bouger. L'utilisation du code suit ses gardes, dans le même mouvement.
+ */
 export interface MovedHolds {
   readonly next: SelectionSnapshot;
   readonly moved: readonly SeatHold[];
@@ -27,7 +31,17 @@ function moveHolds(
     .filter((hold) => hold.state === from)
     .map((hold) => ({ ...hold, state: to, releasedAt }));
   const holds = state.holds.map((hold) => moved.find(({ id }) => id === hold.id) ?? hold);
-  return { next: { ...state, holds }, moved };
+  const promo = movePromoUse(state.promo, from, to, releasedAt);
+  return { next: { ...state, holds, promo }, moved };
+}
+
+/**
+ * `open → expired` : l'échéance rend toutes les gardes `held`, et
+ * l'utilisation du code avec elles.
+ */
+export function expireHolds(state: SelectionSnapshot, at: Date): MovedHolds {
+  const { next, moved } = moveHolds(state, "held", "released", at);
+  return { next: { ...next, state: "expired", expiredAt: at }, moved };
 }
 
 /**

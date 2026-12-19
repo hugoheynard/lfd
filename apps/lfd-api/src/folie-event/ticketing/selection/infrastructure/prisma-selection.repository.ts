@@ -4,6 +4,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { SelectionRepository } from "../domain/ports/selection.repository.js";
 import { SeatHoldAlreadyReleasedError } from "../domain/selection-errors.js";
 import { Selection } from "../domain/selection.js";
+import { savePromoUse } from "./prisma-promo-uses.js";
 import { holdRow, toSelectionSnapshot, WITH_HOLDS } from "./selection.mapper.js";
 
 @Injectable()
@@ -14,7 +15,8 @@ export class PrismaSelectionRepository extends SelectionRepository {
 
   /** `ON CONFLICT DO NOTHING` : l'unicité partielle par adresse refuse sans lever. */
   async add(selection: Selection): Promise<boolean> {
-    const { holds, ...row } = selection.snapshot();
+    // Une sélection neuve n'a ni garde enregistrée ailleurs ni code : seules ses colonnes.
+    const { holds, promo: _promo, ...row } = selection.snapshot();
     const { count } = await this.prisma.folieEventSelection.createMany({
       data: [row],
       skipDuplicates: true,
@@ -44,7 +46,8 @@ export class PrismaSelectionRepository extends SelectionRepository {
    * Les gardes neuves s'insèrent ; une garde que la sélection vient de faire
    * bouger (`held → paying | released`, `paying → converted | released`)
    * s'écrit par `UPDATE … WHERE state = <l'état relu>`, et chacune doit l'être
-   * réellement : une seule écriture rend une garde, ou la convertit.
+   * réellement : une seule écriture rend une garde, ou la convertit. Puis
+   * l'utilisation du code, en dernier ({@link savePromoUse}).
    */
   async save(selection: Selection): Promise<void> {
     const snapshot = selection.snapshot();
@@ -80,5 +83,6 @@ export class PrismaSelectionRepository extends SelectionRepository {
         payingUntil: snapshot.payingUntil,
       },
     });
+    await savePromoUse(this.prisma, snapshot);
   }
 }

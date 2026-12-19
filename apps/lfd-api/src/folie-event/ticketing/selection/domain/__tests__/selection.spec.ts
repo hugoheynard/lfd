@@ -37,6 +37,7 @@ function seats(count: number, over: Partial<PricedSeats> = {}): PricedSeats {
     unitPriceCents: 1500,
     vatRatePercent: 5.5,
     priceRule: "base",
+    floorCents: null,
     ...over,
   };
 }

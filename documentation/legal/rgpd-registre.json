@@ -657,6 +657,24 @@
       "information": false
     },
     {
+      "colonne": "folie_event.promo_code.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a créé un code promo d'un événement de Folie Event (`folie_event.promo_code`, documentation/folie-event/plan-e4.md, § 5.6). Le code ne s'efface pas, il s'archive ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.promo_code.archived_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a archivé un code promo d'un événement de Folie Event (`folie_event.promo_code`, documentation/folie-event/plan-e4.md, § 5.6). Le code ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.purchase.refunded_by_hand_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -6,6 +6,7 @@ import type {
 } from "../../../../payment/channels/subjects/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
+import { holdsAtPaidPrice } from "../../selection/domain/promo-use.js";
 import type { Selection } from "../../selection/domain/selection.js";
 import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import { PurchaseNotFoundError } from "../domain/purchase-errors.js";
@@ -25,8 +26,9 @@ import { PurchaseRefusal } from "./purchase-refusal.js";
  *   commande porte `paid_at`, posé une fois avec les billets ;
  * - un complément : `refused`, une commande n'a qu'un paiement ;
  * - soirée annulée : `refused`, la commande est à rembourser ;
- * - gardes en cours de paiement : converties, billets émis au prix et au taux
- *   figés, le rang de l'échelle monte de ces places ;
+ * - gardes en cours de paiement : converties avec l'utilisation du code,
+ *   billets émis au prix payé (remise comprise) et au taux figés, le rang de
+ *   l'échelle monte de ces places ;
  * - gardes déjà rendues : le paiement tardif ({@link LatePayment}).
  */
 @Injectable()
@@ -55,11 +57,16 @@ export class PurchaseFulfilment {
     if (event.cancelled) {
       return this.refusal.refuse({ purchase, event, selection, at, reason: "event_cancelled" });
     }
-    const paying = selection.snapshot().holds.filter(({ state }) => state === "paying");
+    const { holds, promo } = selection.snapshot();
+    const paying = holds.filter(({ state }) => state === "paying");
     if (paying.length === 0) {
       return this.late.settle({ purchase, event, selection, at });
     }
-    const prepared = await this.issuer.prepare(purchase.snapshot(), paying, at);
+    const prepared = await this.issuer.prepare(
+      purchase.snapshot(),
+      holdsAtPaidPrice(paying, promo),
+      at,
+    );
     if (prepared === null) {
       return this.refusal.refuse({ purchase, event, selection, at, reason: "session_removed" });
     }
