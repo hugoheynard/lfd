@@ -78,6 +78,14 @@ export class Due extends DueSelectionsReader {
         .map(({ id }) => id),
     );
   }
+  payingDue(at: Date, limit: number): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.selections.rows.values()]
+        .filter((row) => Selection.restore(row).isPaymentDueAt(at))
+        .slice(0, limit)
+        .map(({ id }) => id),
+    );
+  }
   dueOfBuyer(eventId: string, email: string, at: Date): Promise<readonly string[]> {
     return Promise.resolve(
       this.dueRows(at)

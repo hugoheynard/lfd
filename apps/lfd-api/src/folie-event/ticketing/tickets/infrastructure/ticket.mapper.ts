@@ -14,7 +14,7 @@ import {
 
 /** Les états qu'un billet relu peut porter ; tout autre est une corruption. */
 export const TICKET_STATES: readonly TicketState[] = ["valid", "used", "cancelled"];
-const MENTIONS: readonly TicketMention[] = ["free", "invitation"];
+const MENTIONS: readonly TicketMention[] = ["free", "invitation", "paid"];
 const REASONS: readonly TicketCancellationReason[] = [
   "returned_by_holder",
   "cancelled_by_team",
@@ -41,6 +41,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
     ticketTypeId: row.ticketTypeId,
     registrationId: row.registrationId,
     offerId: row.offerId,
+    purchaseId: row.purchaseId,
     holderName: row.holderName,
     holderEmail: row.holderEmail,
     print: {
@@ -58,6 +59,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
         "folie_event.ticket.print_ticket_type_name",
       ),
       priceCents: row.printPriceCents,
+      vatRatePercent: row.printVatRatePercent === null ? null : row.printVatRatePercent.toNumber(),
       mention: oneOf(MENTIONS, row.printMention, "folie_event.ticket.print_mention"),
     },
     state: oneOf(TICKET_STATES, row.state, "folie_event.ticket.state"),
@@ -85,6 +87,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     ticketTypeId: ticket.ticketTypeId,
     registrationId: ticket.registrationId,
     offerId: ticket.offerId,
+    purchaseId: ticket.purchaseId,
     holderName: ticket.holderName,
     holderEmail: ticket.holderEmail,
     printLegalEntityName: print.legalEntityName,
@@ -93,6 +96,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     printVenueName: print.venueName,
     printTicketTypeName: localizedColumn(TICKET_LANGUAGES, print.ticketTypeName),
     printPriceCents: print.priceCents,
+    printVatRatePercent: print.vatRatePercent ?? null,
     printMention: print.mention,
     state: ticket.state,
     issuedAt: ticket.issuedAt,

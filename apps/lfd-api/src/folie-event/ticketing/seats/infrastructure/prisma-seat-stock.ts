@@ -73,11 +73,13 @@ export class PrismaSeatStock extends SeatStock {
     if (seats === 0) {
       throw new SeatsOverReturnedError();
     }
-    for (const { ticketTypeId, count } of returned.lines) {
+    for (const { ticketTypeId, count, paid = 0 } of returned.lines) {
+      // Une place payée rendue sort aussi de `sold` ; `high_water` garde le cliquet.
       const typed = await this.prisma.$executeRaw`
-        UPDATE "folie_event"."ticket_type_stock" SET "taken" = "taken" - ${count}
+        UPDATE "folie_event"."ticket_type_stock"
+           SET "taken" = "taken" - ${count}, "sold" = "sold" - ${paid}
          WHERE "ticket_type_id" = ${ticketTypeId} AND "legal_entity_id" = ${legalEntityId}
-           AND "taken" >= ${count}`;
+           AND "taken" >= ${count} AND "sold" >= ${paid}`;
       if (typed === 0) {
         throw new SeatsOverReturnedError();
       }

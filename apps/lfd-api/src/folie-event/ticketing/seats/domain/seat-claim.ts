@@ -57,6 +57,12 @@ export class SeatClaim {
 export interface ReturnedLine {
   readonly ticketTypeId: string;
   readonly count: number;
+  /**
+   * Parmi elles, les places PAYÉES — des billets de commande : elles sortent
+   * aussi de `sold`, le rang de l'échelle, que le cliquet `high_water` garde.
+   * Absent : aucune.
+   */
+  readonly paid?: number;
 }
 
 /** **Des places rendues** à une séance, par tarif, rangées comme une prise. */
@@ -86,9 +92,15 @@ function checkedLines<T extends ReturnedLine>(lines: readonly T[]): readonly T[]
     throw new InvalidSeatClaimError("Donnez au moins une place, à un tarif.");
   }
   const seen = new Set<string>();
-  for (const { ticketTypeId, count } of lines) {
+  for (const line of lines) {
+    const { ticketTypeId, count } = line;
     if (!isWhole(count, 1)) {
       throw new InvalidSeatClaimError("Le nombre de places d'un tarif est un entier d'au moins 1.");
+    }
+    if (line.paid !== undefined && (!isWhole(line.paid, 0) || line.paid > count)) {
+      throw new InvalidSeatClaimError(
+        "Les places payées rendues sont comprises dans les places rendues.",
+      );
     }
     if (seen.has(ticketTypeId)) {
       throw new InvalidSeatClaimError("Un même tarif ne se donne qu'une fois par demande.");

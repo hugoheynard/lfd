@@ -1,0 +1,180 @@
+import {
+  InvalidPurchaseError,
+  NoCardAccountForEventError,
+  NothingToRefundError,
+  PurchaseWithoutPriceError,
+} from "./purchase-errors.js";
+
+/**
+ * Où en est une commande. Des valeurs écrites : elles gardent leur nom.
+ * `paid_unfulfilled` : payée, sans place à donner ; `refunded_by_hand` :
+ * l'équipe l'a remboursée dans le tableau de bord du prestataire.
+ */
+export type PurchaseState = "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand";
+
+/**
+ * Ce que l'encaissement a pu donner : des billets dans la jauge, des billets
+ * au-delà de la jauge (la politique `overbook`), ou rien.
+ */
+export type PurchaseFulfilment = "fulfilled" | "overbooked" | "unfulfilled";
+
+export interface PurchaseSnapshot {
+  readonly id: string;
+  readonly selectionId: string;
+  readonly legalEntityId: string;
+  readonly eventId: string;
+  readonly email: string;
+  readonly name: string;
+  /** Toutes taxes comprises, figé à la naissance sur les prix des gardes. */
+  readonly totalCents: number;
+  /** Le compte qui encaisse, recopié de l'événement. */
+  readonly cardAccount: string;
+  /** Le paiement rattaché chez `payment` ; `null` : pas encore. */
+  readonly cardPaymentId: string | null;
+  readonly state: PurchaseState;
+  readonly overbooked: boolean;
+  readonly createdAt: Date;
+  readonly paidAt: Date | null;
+  readonly refundedByHandBy: string | null;
+  readonly refundedByHandAt: Date | null;
+}
+
+/** La sélection telle que la commande la recopie. */
+export interface PurchasedSelection {
+  readonly id: string;
+  readonly legalEntityId: string;
+  readonly eventId: string;
+  readonly email: string;
+  readonly name: string;
+}
+
+export interface OpenPurchaseInput {
+  readonly id: string;
+  readonly selection: PurchasedSelection;
+  readonly totalCents: number;
+  /** Le compte que l'événement a choisi ; `null` : aucun. */
+  readonly cardAccount: string | null;
+  readonly at: Date;
+}
+
+/**
+ * **Une commande Folie Event** (`plan-e4.md`, § 5.3) — le sujet
+ * `folie_event_order` que `payment` encaisse. Elle naît d'une sélection au
+ * moment de payer, avec son total et son compte, et n'a qu'un paiement.
+ *
+ * `open → paid | paid_unfulfilled → refunded_by_hand`. Payée une fois : un
+ * encaissement rejoué ne change rien. Remboursée à la main seulement quand il
+ * y a quelque chose à rendre (§ 13, point 5).
+ */
+export class Purchase {
+  private constructor(private state: PurchaseSnapshot) {}
+
+  /**
+   * @throws {PurchaseWithoutPriceError} rien à payer : la sélection est gratuite.
+   * @throws {NoCardAccountForEventError} l'événement n'a pas de compte qui encaisse.
+   */
+  static open({ id, selection, totalCents, cardAccount, at }: OpenPurchaseInput): Purchase {
+    if (!Number.isSafeInteger(totalCents) || totalCents < 0) {
+      throw new InvalidPurchaseError("Le total d'une commande est un nombre entier de centimes.");
+    }
+    if (totalCents === 0) {
+      throw new PurchaseWithoutPriceError();
+    }
+    if (cardAccount === null) {
+      throw new NoCardAccountForEventError();
+    }
+    return new Purchase({
+      id,
+      selectionId: selection.id,
+      legalEntityId: selection.legalEntityId,
+      eventId: selection.eventId,
+      email: selection.email,
+      name: selection.name,
+      totalCents,
+      cardAccount,
+      cardPaymentId: null,
+      state: "open",
+      overbooked: false,
+      createdAt: at,
+      paidAt: null,
+      refundedByHandBy: null,
+      refundedByHandAt: null,
+    });
+  }
+
+  static restore(snapshot: PurchaseSnapshot): Purchase {
+    return new Purchase(snapshot);
+  }
+
+  get id(): string {
+    return this.state.id;
+  }
+
+  /** Encaissée, avec ou sans billets : un encaissement rejoué ne refait rien. */
+  get isSettled(): boolean {
+    return this.state.state !== "open";
+  }
+
+  /**
+   * Rattache le paiement préparé chez `payment`.
+   *
+   * @returns `false` : un paiement y est déjà rattaché, rien ne change.
+   */
+  attachPayment(cardPaymentId: string): boolean {
+    if (this.state.cardPaymentId !== null) {
+      return false;
+    }
+    this.state = { ...this.state, cardPaymentId };
+    return true;
+  }
+
+  /**
+   * L'encaissement est arrivé : la commande passe payée à cet instant, une
+   * fois. Sans place à donner, elle est « à rembourser ».
+   *
+   * @returns `false` : déjà encaissée, rien ne change.
+   */
+  settle(at: Date, fulfilment: PurchaseFulfilment): boolean {
+    if (this.isSettled) {
+      return false;
+    }
+    this.state = {
+      ...this.state,
+      state: fulfilment === "unfulfilled" ? "paid_unfulfilled" : "paid",
+      overbooked: fulfilment === "overbooked",
+      paidAt: at,
+    };
+    return true;
+  }
+
+  /**
+   * L'équipe a remboursé dans le tableau de bord du prestataire (`plan-e4.md`,
+   * § 13, point 5) : aucun rapprochement automatique avant E5.
+   *
+   * @param cancelledPaidTickets les billets de la commande déjà annulés.
+   * @returns `false` : déjà remboursée, rien ne change.
+   * @throws {NothingToRefundError} rien n'est à rendre.
+   */
+  refundByHand(staffUserId: string, at: Date, cancelledPaidTickets: number): boolean {
+    if (this.state.state === "refunded_by_hand") {
+      return false;
+    }
+    const due =
+      this.state.state === "paid_unfulfilled" ||
+      (this.state.state === "paid" && cancelledPaidTickets > 0);
+    if (!due) {
+      throw new NothingToRefundError();
+    }
+    this.state = {
+      ...this.state,
+      state: "refunded_by_hand",
+      refundedByHandBy: staffUserId,
+      refundedByHandAt: at,
+    };
+    return true;
+  }
+
+  snapshot(): PurchaseSnapshot {
+    return this.state;
+  }
+}

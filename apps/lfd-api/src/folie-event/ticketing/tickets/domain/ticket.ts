@@ -1,97 +1,34 @@
-import type { Languages, Localized } from "../../../../platform/i18n/localized-text.js";
 import { ticketCode } from "./ticket-code.js";
 import {
   InvalidTicketError,
+  PaidTicketNotReturnableError,
   SessionStartedError,
   TicketAlreadyUsedError,
 } from "./ticket-errors.js";
+import {
+  MAX_CANCELLATION_NOTE,
+  type OfferedTicketInput,
+  type PurchasedTicketInput,
+  type RegisteredTicketInput,
+  type TicketCancellationReason,
+  type TicketEntryOutcome,
+  type TicketSnapshot,
+} from "./ticket-snapshot.js";
 
-/**
- * Les langues d'un texte copié sur un billet : celles des textes publics du
- * programme, recopiées ici parce que la billetterie n'entre pas chez lui
- * ailleurs que par sa porte. Le français fait foi.
- */
-export const TICKET_LANGUAGES: Languages<"fr", "fr" | "en"> = { source: "fr", all: ["fr", "en"] };
-
-export type TicketText = Localized<"fr", "fr" | "en">;
-
-/** `valid → used` à la porte, `valid → cancelled` ; un billet entré ne s'annule plus. */
-export type TicketState = "valid" | "used" | "cancelled";
-
-/**
- * Ce que l'entrée d'un billet dit à la porte (`plan-e3.md`, § 2) :
- * `admitted`, sa première entrée ; `duplicate`, il était déjà entré ;
- * `cancelled`, il était annulé et le téléphone ne le savait pas.
- */
-export type TicketEntryOutcome = "admitted" | "duplicate" | "cancelled";
-
-/** `free` : un billet gratuit pris par une inscription ; `invitation` : offert par l'équipe. */
-export type TicketMention = "free" | "invitation";
-
-/**
- * Pourquoi un billet a été annulé : rendu par qui le tient, annulé par
- * l'équipe, ou avec sa soirée. Des valeurs écrites : elles gardent leur nom.
- */
-export type TicketCancellationReason =
-  "returned_by_holder" | "cancelled_by_team" | "event_cancelled";
-
-/** Le motif que l'équipe écrit en annulant un billet, en caractères au plus. */
-export const MAX_CANCELLATION_NOTE = 500;
-
-/**
- * **Ce que le billet doit dire**, copié à son émission (`plan-e2.md`, § 5.6) :
- * la société, le spectacle et sa séance, le lieu, la catégorie, le prix ou la
- * gratuité. Corriger la fiche ensuite ne change pas un billet émis.
- */
-export interface TicketPrint {
-  readonly legalEntityName: string;
-  readonly eventTitle: TicketText;
-  readonly startsAt: Date;
-  readonly venueName: string | null;
-  readonly ticketTypeName: TicketText;
-  readonly priceCents: number;
-  readonly mention: TicketMention;
-}
-
-export interface TicketSnapshot {
-  readonly id: string;
-  readonly code: string;
-  readonly legalEntityId: string;
-  readonly eventId: string;
-  readonly sessionId: string;
-  readonly ticketTypeId: string;
-  /** L'inscription qui l'a émis, ou l'offre : l'une ou l'autre, jamais les deux. */
-  readonly registrationId: string | null;
-  readonly offerId: string | null;
-  readonly holderName: string;
-  readonly holderEmail: string;
-  readonly print: TicketPrint;
-  readonly state: TicketState;
-  readonly issuedAt: Date;
-  readonly cancelledAt: Date | null;
-  readonly cancellationReason: TicketCancellationReason | null;
-  /** Le motif écrit par l'équipe, seulement quand elle l'a annulé. */
-  readonly cancellationNote: string | null;
-  /** L'heure du serveur à sa première entrée, et le passage qui l'a faite : seulement s'il est entré. */
-  readonly firstEntryAt: Date | null;
-  readonly firstEntryPassage: string | null;
-}
-
-type IssuedInput = Omit<
-  TicketSnapshot,
-  | "state"
-  | "cancelledAt"
-  | "cancellationReason"
-  | "cancellationNote"
-  | "registrationId"
-  | "offerId"
-  | "firstEntryAt"
-  | "firstEntryPassage"
->;
-
-export type RegisteredTicketInput = IssuedInput & { readonly registrationId: string };
-
-export type OfferedTicketInput = IssuedInput & { readonly offerId: string };
+export {
+  MAX_CANCELLATION_NOTE,
+  TICKET_LANGUAGES,
+  type OfferedTicketInput,
+  type PurchasedTicketInput,
+  type RegisteredTicketInput,
+  type TicketCancellationReason,
+  type TicketEntryOutcome,
+  type TicketMention,
+  type TicketPrint,
+  type TicketSnapshot,
+  type TicketState,
+  type TicketText,
+} from "./ticket-snapshot.js";
 
 /** Ce que l'annulation par l'équipe a fait : la place ne revient qu'avant la séance. */
 export interface TeamCancellation {
@@ -130,7 +67,13 @@ export class Ticket {
     if (input.print.mention !== "free") {
       throw new InvalidTicketError("Un billet d'inscription porte la mention « gratuit ».");
     }
-    return new Ticket({ ...input, offerId: null, state: "valid", ...NOT_CANCELLED });
+    return new Ticket({
+      ...input,
+      offerId: null,
+      purchaseId: null,
+      state: "valid",
+      ...NOT_CANCELLED,
+    });
   }
 
   /**
@@ -147,7 +90,40 @@ export class Ticket {
     if (input.print.mention !== "invitation") {
       throw new InvalidTicketError("Un billet offert porte la mention « invitation ».");
     }
-    return new Ticket({ ...input, registrationId: null, state: "valid", ...NOT_CANCELLED });
+    return new Ticket({
+      ...input,
+      registrationId: null,
+      purchaseId: null,
+      state: "valid",
+      ...NOT_CANCELLED,
+    });
+  }
+
+  /**
+   * Un billet émis par une commande payée (`plan-e4.md`, § 5.4) : la mention
+   * « payé », le prix figé de sa garde et son taux, imprimés.
+   *
+   * @throws {InvalidTicketError} un code, un prix, un taux ou une mention qui ne vont pas.
+   */
+  static issueForPurchase(input: PurchasedTicketInput): Ticket {
+    ticketCode(input.code);
+    const { priceCents, vatRatePercent, mention } = input.print;
+    if (!Number.isSafeInteger(priceCents) || priceCents < 0) {
+      throw new InvalidTicketError("Le prix copié sur un billet est un nombre entier de centimes.");
+    }
+    if (priceCents > 0 && (vatRatePercent === undefined || vatRatePercent === null)) {
+      throw new InvalidTicketError("Un billet payé imprime le taux de TVA de son prix.");
+    }
+    if (mention !== "paid") {
+      throw new InvalidTicketError("Un billet de commande porte la mention « payé ».");
+    }
+    return new Ticket({
+      ...input,
+      registrationId: null,
+      offerId: null,
+      state: "valid",
+      ...NOT_CANCELLED,
+    });
   }
 
   /** Relu de la base ; ses invariants sont aussi tenus par ses contraintes. */
@@ -156,8 +132,11 @@ export class Ticket {
     if ((snapshot.state === "cancelled") !== (snapshot.cancelledAt !== null)) {
       throw new InvalidTicketError("Un billet annulé, et lui seul, porte sa date d'annulation.");
     }
-    if ((snapshot.registrationId === null) === (snapshot.offerId === null)) {
-      throw new InvalidTicketError("Un billet est émis par une inscription ou par une offre.");
+    const origins = [snapshot.registrationId, snapshot.offerId, snapshot.purchaseId];
+    if (origins.filter((origin) => origin !== null).length !== 1) {
+      throw new InvalidTicketError(
+        "Un billet est émis par une inscription, une offre ou une commande, une seule.",
+      );
     }
     // Un billet `used` relu sans son heure d'entrée reste lisible : une
     // version qui ne lit pas encore ces colonnes doit pouvoir le montrer.
@@ -180,6 +159,11 @@ export class Ticket {
   /** `null` : un billet offert, qu'aucun lien d'inscription n'ouvre. */
   get registrationId(): string | null {
     return this.state.registrationId;
+  }
+
+  /** La commande qui l'a émis ; `null` : un billet gratuit ou offert. */
+  get purchaseId(): string | null {
+    return this.state.purchaseId;
   }
 
   get legalEntityId(): string {
@@ -223,10 +207,16 @@ export class Ticket {
    * @param startsAt le début de la séance, lu au programme au moment du geste.
    * @returns `false` : déjà annulé, rien ne change — refait, le geste ne fait rien.
    * @throws {TicketAlreadyUsedError} le billet est entré.
+   * @throws {PaidTicketNotReturnableError} un billet payé : l'argent ne se rend pas en ligne.
    * @throws {SessionStartedError} la séance a commencé.
    */
   returnByHolder(at: Date, startsAt: Date): boolean {
     this.refuseIfUsed();
+    // Rendu en ligne, la place se revendrait et l'argent resterait encaissé
+    // (`plan-e4.md`, § 13, point 3) : seule l'équipe annule un billet payé.
+    if (this.state.purchaseId !== null) {
+      throw new PaidTicketNotReturnableError();
+    }
     if (!this.isValid) {
       return false;
     }

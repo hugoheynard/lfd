@@ -41,9 +41,10 @@ export class PrismaSelectionRepository extends SelectionRepository {
   }
 
   /**
-   * Les gardes neuves s'insèrent ; une garde que la sélection vient de rendre
-   * passe `released` par `UPDATE … WHERE state = 'held'`, et chacune doit
-   * l'être réellement : une seule écriture rend une garde.
+   * Les gardes neuves s'insèrent ; une garde que la sélection vient de faire
+   * bouger (`held → paying | released`, `paying → converted | released`)
+   * s'écrit par `UPDATE … WHERE state = <l'état relu>`, et chacune doit l'être
+   * réellement : une seule écriture rend une garde, ou la convertit.
    */
   async save(selection: Selection): Promise<void> {
     const snapshot = selection.snapshot();
@@ -53,13 +54,14 @@ export class PrismaSelectionRepository extends SelectionRepository {
     });
     const storedState = new Map(stored.map(({ id, state }) => [id, state]));
     const fresh = snapshot.holds.filter(({ id }) => !storedState.has(id));
-    const released = snapshot.holds.filter(
-      ({ id, state }) => state === "released" && storedState.get(id) === "held",
-    );
-    for (const hold of released) {
+    for (const hold of snapshot.holds) {
+      const before = storedState.get(hold.id);
+      if (before === undefined || before === hold.state) {
+        continue;
+      }
       const { count } = await this.prisma.folieEventSeatHold.updateMany({
-        where: { id: hold.id, state: "held" },
-        data: { state: "released", releasedAt: hold.releasedAt },
+        where: { id: hold.id, legalEntityId: snapshot.legalEntityId, state: before },
+        data: { state: hold.state, releasedAt: hold.releasedAt },
       });
       if (count !== 1) {
         throw new SeatHoldAlreadyReleasedError();
@@ -72,7 +74,11 @@ export class PrismaSelectionRepository extends SelectionRepository {
     }
     await this.prisma.folieEventSelection.update({
       where: { id: snapshot.id },
-      data: { state: snapshot.state, expiredAt: snapshot.expiredAt },
+      data: {
+        state: snapshot.state,
+        expiredAt: snapshot.expiredAt,
+        payingUntil: snapshot.payingUntil,
+      },
     });
   }
 }

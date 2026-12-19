@@ -423,11 +423,13 @@ model FolieEventTicket {
   eventId              String                  @map("event_id")
   sessionId            String                  @map("session_id")
   ticketTypeId         String                  @map("ticket_type_id")
-  /// L'inscription qui l'a émis, ou `null` pour un billet offert : l'une ou
-  /// l'autre, jamais les deux (`ticket_issued_by`, en SQL).
+  /// L'inscription, l'offre ou la commande qui l'a émis : une seule des trois
+  /// (`ticket_issued_by`, en SQL).
   registrationId       String?                 @map("registration_id")
   /// L'offre qui l'a émis ; une offre par billet.
   offerId              String?                 @unique @map("offer_id")
+  /// La commande qui l'a émis ; seul un billet de commande porte la mention `paid` (`ticket_paid_mention`, en SQL).
+  purchaseId           String?                 @map("purchase_id")
   holderName           String                  @map("holder_name")
   holderEmail          String                  @map("holder_email")
   printLegalEntityName String                  @map("print_legal_entity_name")
@@ -438,7 +440,9 @@ model FolieEventTicket {
   /// `{ fr, en? }`
   printTicketTypeName  Json                    @map("print_ticket_type_name")
   printPriceCents      Int                     @map("print_price_cents")
-  /// `free` ou `invitation`.
+  /// Le taux de TVA imprimé (`5.5`) ; `null` sur un billet gratuit. De 0 à 100 (en SQL).
+  printVatRatePercent  Decimal?                @map("print_vat_rate_percent") @db.Decimal(5, 2)
+  /// `free`, `invitation` ou `paid`.
   printMention         String                  @map("print_mention")
   /// `valid`, `used` (entré à la porte) ou `cancelled`.
   state                String
@@ -458,12 +462,14 @@ model FolieEventTicket {
   firstEntryPassage    String?                 @map("first_entry_passage")
   registration         FolieEventRegistration? @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   offer                FolieEventTicketOffer?  @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  purchase             FolieEventPurchase?     @relation(fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   session              FolieEventSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   ticketType           FolieEventTicketType    @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@index([legalEntityId, eventId])
   @@index([sessionId, holderEmail])
   @@index([registrationId])
+  @@index([purchaseId])
   @@index([ticketTypeId])
   @@index([sessionId, doorRev])
   @@map("ticket")
@@ -602,10 +608,15 @@ model FolieEventSelection {
   expiresAt         DateTime             @map("expires_at") @db.Timestamptz(3)
   /// Posée si et seulement si la sélection est `expired` (`selection_expiry`, en SQL).
   expiredAt         DateTime?            @map("expired_at") @db.Timestamptz(3)
+  /// L'échéance du paiement, posée par « payer » : au plus `expires_at + 15 min`
+  /// (`selection_paying_until_within`, en SQL), présente dès `paying`.
+  payingUntil       DateTime?            @map("paying_until") @db.Timestamptz(3)
   holds             FolieEventSeatHold[]
+  purchase          FolieEventPurchase?
 
   @@index([eventId, clientIpHash, createdAt])
   @@index([state, expiresAt])
+  @@index([state, payingUntil])
   @@index([legalEntityId, eventId])
   @@map("selection")
   @@schema("folie_event")
@@ -644,5 +655,44 @@ model FolieEventSeatHold {
   @@index([sessionId, emailHash])
   @@index([legalEntityId, eventId])
   @@map("seat_hold")
+  @@schema("folie_event")
+}
+
+/// **Une commande** (plan-e4, § 5.3) — la billetterie : elle naît d'une
+/// sélection au moment de payer, et c'est le sujet `folie_event_order` que
+/// `payment` encaisse. Une par sélection (`purchase_one_per_selection`). Total
+/// en centimes figé à sa naissance ; le compte qui encaisse, recopié de
+/// l'événement. `open → paid | paid_unfulfilled → refunded_by_hand` ;
+/// `paid_at` posé une fois (déclencheur), absent si et seulement si `open`
+/// (`purchase_paid`) ; `refunded_by_hand_by/at` ensemble, et seulement remboursée
+/// à la main (`purchase_refunded_by_hand`). Un déclencheur refuse tout `DELETE`.
+model FolieEventPurchase {
+  id               String              @id
+  selectionId      String              @map("selection_id")
+  legalEntityId    String              @map("legal_entity_id")
+  eventId          String              @map("event_id")
+  email            String
+  name             String
+  totalCents       Int                 @map("total_cents")
+  /// Le compte de `payment` qui encaisse, par son nom ; aucune clé (autre bloc).
+  cardAccount      String              @map("card_account")
+  /// Le paiement rattaché chez `payment` ; aucune clé (autre bloc).
+  cardPaymentId    String?             @map("card_payment_id")
+  /// `open`, `paid`, `paid_unfulfilled` ou `refunded_by_hand`.
+  state            String
+  /// Des places reprises au-delà de la jauge, sur la politique de l'événement.
+  overbooked       Boolean             @default(false)
+  createdAt        DateTime            @map("created_at") @db.Timestamptz(3)
+  paidAt           DateTime?           @map("paid_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a remboursée à la main ; aucune clé (autre bloc).
+  refundedByHandBy String?             @map("refunded_by_hand_by")
+  refundedByHandAt DateTime?           @map("refunded_by_hand_at") @db.Timestamptz(3)
+  selection        FolieEventSelection @relation(fields: [selectionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tickets          FolieEventTicket[]
+
+  @@unique([selectionId], map: "purchase_one_per_selection")
+  @@index([legalEntityId, eventId])
+  @@index([state])
+  @@map("purchase")
   @@schema("folie_event")
 }

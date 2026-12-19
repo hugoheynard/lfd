@@ -654,3 +654,35 @@ legal-entities` sont en E4.0, fermes (§ 11).
   - **le rang** se lit dans le `RETURNING GREATEST(high_water, sold)` de la prise du tarif
     (`RankedSeatStock`, même SQL que `SeatStock.take`) ;
   - `paying_until` n'est pas encore posé : il naît avec `pay` (E4.4).
+- **Bâti en E4.4 (2026-12-19)** — la commande (`ticketing/purchase/`), le sujet
+  `folie_event_order`, la frontière `folie-event → payment` (matrice et porte, restreinte à
+  `payment/channels/`). Ce que le texte ne tranchait pas, et ce qui a été retenu :
+  - **le premier verrou** est un port du programme, `EventLocks.share` (l'événement `FOR
+SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde retirée, payer,
+    `lockSubject` et le balayage le prennent en premier, même sans séance à nommer ;
+  - **le numéro de commande** du libellé chez le prestataire est l'identifiant de la commande :
+    aucun compteur neuf ;
+  - **payer des places gratuites** est refusé (409, nommé) : rien à encaisser ;
+  - **une commande abandonnée sans paiement rattaché** (le `prepare` a échoué, ou la
+    transaction 2) garde ses places jusqu'à `paying_until`, que le balayage rend sans rien
+    annuler ; « payer » rejoué avant l'échéance retente `prepare`. Un compte qui n'encaisse
+    pas pour la société est refusé par `payment` APRÈS la transaction 1 ;
+  - **les gardes d'un paiement** se reconnaissent sur la sélection : `paying`, `converted`, ou
+    rendues à l'instant où la sélection a échu (l'abandon du paiement) ; une garde rendue avant
+    « payer » ne l'est jamais à cet instant ;
+  - **le paiement tardif** reprend les places de toutes les séances ou d'aucune
+    (`PaidSeats.retake`, lignes verrouillées puis vérifiées) ; une séance ou un tarif retiré
+    du programme rend la commande « payée sans billets » ;
+  - **une place payée rendue** (l'équipe annule le billet) sort aussi de `sold` ; `high_water`
+    garde le cliquet ;
+  - **« À rembourser »** se lit par événement, `GET /folie-event/admin/events/:id/refunds-due`,
+    sous le droit des inscrits (`folie_event_guests`, le droit `folie_event_events` du § 9
+    n'existe pas) : les commandes `paid_unfulfilled`, et les commandes `paid` dont un billet
+    est annulé par l'équipe **ou avec sa soirée**. Le geste : `POST
+/folie-event/admin/purchases/:id/refunded-by-hand` ;
+  - **la cloche** de Folie Event s'adresse au droit des inscrits ; les faits
+    `folie_event_purchase.unfulfilled` (sans auteur) et `.refunded_by_hand` vont au journal ;
+  - **le balayage** reste une seule route, son rapport gagne `abandoned` et `settled` ;
+  - **les e2e** publient un événement gratuit puis passent son tarif payant en SQL : la
+    publication d'un payant reste refusée jusqu'à E4.6, et c'est la seule donnée de ces
+    suites hors du domaine (`apps/lfd-api/test/folie-event-purchases-scene.ts`).

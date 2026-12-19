@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import { OpenSessions } from "../../../programme/channels/index.js";
+import { EventLocks } from "../../../programme/channels/index.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionRepository } from "../domain/ports/selection.repository.js";
@@ -10,15 +10,16 @@ import { seatReturnsOfHolds } from "../domain/released-seats.js";
 /**
  * **Rendre les places d'une sélection échue** (`plan-e4.md`, § 5.2), chacune
  * dans sa propre transaction courte, dans l'ordre unique des verrous
- * (`plan-e5.md`, § 6.0) : l'événement en partage (par `OpenSessions`), la
- * sélection, la jauge, les gardes. Le balayage, la prise refusée « complet »
+ * (`plan-e5.md`, § 6.0) : l'événement en partage (`EventLocks`), la
+ * sélection, la jauge, les gardes — l'événement toujours, même pour une
+ * sélection qui ne garde rien. Le balayage, la prise refusée « complet »
  * et l'ouverture d'une sélection par le même acheteur passent tous par ici.
  */
 @Injectable()
 export class SelectionExpiry {
   constructor(
     private readonly reader: SelectionReader,
-    private readonly sessions: OpenSessions,
+    private readonly locks: EventLocks,
     private readonly selections: SelectionRepository,
     private readonly stock: SeatStock,
     private readonly unitOfWork: UnitOfWork,
@@ -43,11 +44,7 @@ export class SelectionExpiry {
       return false;
     }
     return this.unitOfWork.run(async () => {
-      // Toutes les séances d'une sélection sont du même événement : une suffit à le verrouiller.
-      const first = seen.holds[0];
-      if (first !== undefined) {
-        await this.sessions.of(first.sessionId);
-      }
+      await this.locks.share(seen.eventId);
       const selection = await this.selections.loadForUpdate(selectionId);
       const released = selection?.expire(at) ?? null;
       if (selection === null || released === null) {

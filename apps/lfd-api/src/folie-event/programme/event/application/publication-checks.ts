@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
@@ -7,12 +8,17 @@ import { VenueReader } from "../../venue/domain/ports/venue.reader.js";
 import type { Event } from "../domain/entities/event.js";
 import type { PublicationConditions } from "../domain/entities/publishability.js";
 
-/** Relit, au moment de mettre en ligne, si la société et le lieu servent encore. */
+/**
+ * Relit, au moment de mettre en ligne, si la société et le lieu servent
+ * encore, et les comptes de carte prêts de chaque société — chez `payment`,
+ * qui encaisse (`plan-e4.md`, § 6).
+ */
 @Injectable()
 export class PublicationChecks {
   constructor(
     private readonly desk: ProgrammeDesk,
     private readonly venues: VenueReader,
+    private readonly methods: PaymentMethodsOfEntity,
     private readonly clock: Clock,
   ) {}
 
@@ -28,11 +34,16 @@ export class PublicationChecks {
         venues.add(id);
       }
     }
+    const accounts = new Map<string, readonly string[]>();
+    for (const id of new Set(events.map(({ legalEntityId }) => legalEntityId))) {
+      accounts.set(id, (await this.methods.of(id))?.card.accounts ?? []);
+    }
     const now = this.clock.now();
     return ({ legalEntityId, venueId }) => ({
       now,
       companyInService: companies.has(legalEntityId),
       venueInService: venueId !== null && venues.has(venueId),
+      cardAccountsReady: accounts.get(legalEntityId) ?? [],
     });
   }
 }

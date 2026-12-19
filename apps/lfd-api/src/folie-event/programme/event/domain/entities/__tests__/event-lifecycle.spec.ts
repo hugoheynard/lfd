@@ -17,7 +17,12 @@ import { DEFAULT_PAYMENT } from "../event-payment.js";
 const BEFORE = new Date("2026-03-01T10:00:00.000Z");
 const START = new Date("2026-03-20T21:00:00.000Z");
 const END = new Date("2026-03-21T02:00:00.000Z");
-const READY: PublicationConditions = { now: BEFORE, companyInService: true, venueInService: true };
+const READY: PublicationConditions = {
+  now: BEFORE,
+  companyInService: true,
+  venueInService: true,
+  cardAccountsReady: [],
+};
 const VENUE = { id: "v1", legalEntityId: "arcs", inService: true };
 const SEEN = 4;
 

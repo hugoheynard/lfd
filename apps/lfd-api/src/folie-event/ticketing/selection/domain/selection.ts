@@ -1,6 +1,9 @@
 import type { Registrant, RegistrationLanguage } from "../../registration/domain/registrant.js";
 import { isLive, type PricedSeats, type SeatHold } from "./seat-hold.js";
+import { exceedsAddressCap } from "./selection-address-cap.js";
+import { abandonPayment, convertHolds, startPaying } from "./selection-payment.js";
 import {
+  EmptySelectionError,
   InvalidSelectionError,
   SelectionAddressCapReached,
   SelectionClosedError,
@@ -34,6 +37,8 @@ export interface SelectionSnapshot {
   readonly createdAt: Date;
   readonly expiresAt: Date;
   readonly expiredAt: Date | null;
+  /** L'échéance du paiement, posée par « payer » ; `null` : jamais payée. */
+  readonly payingUntil: Date | null;
   readonly holds: readonly SeatHold[];
 }
 
@@ -106,6 +111,7 @@ export class Selection {
       createdAt: at,
       expiresAt: new Date(at.getTime() + holdMinutes * MINUTE_MS),
       expiredAt: null,
+      payingUntil: null,
       holds: [],
     });
   }
@@ -121,6 +127,12 @@ export class Selection {
   /** L'échéance est-elle passée, la sélection encore ouverte ? Le balayage la rendra. */
   isDueAt(at: Date): boolean {
     return this.state.state === "open" && at.getTime() >= this.state.expiresAt.getTime();
+  }
+
+  /** Le paiement est engagé, et son échéance passée : le balayage annule l'intention. */
+  isPaymentDueAt(at: Date): boolean {
+    const until = this.state.payingUntil;
+    return this.state.state === "paying" && until !== null && at.getTime() >= until.getTime();
   }
 
   /** Les gardes qui tiennent encore des places. */
@@ -152,7 +164,7 @@ export class Selection {
     if (input.priced.some(({ count }) => !Number.isInteger(count) || count < 1)) {
       throw new InvalidSelectionError("Une garde porte au moins une place.");
     }
-    if (this.exceedsAddressCap(input)) {
+    if (exceedsAddressCap(this.liveHolds, input)) {
       throw new SelectionAddressCapReached();
     }
     const fresh = input.priced.map((seats): SeatHold => ({
@@ -188,7 +200,7 @@ export class Selection {
       throw new SelectionClosedError();
     }
     const released = { ...hold, state: "released" as const, releasedAt: at };
-    this.replaceHolds(new Map([[holdId, released]]));
+    this.replaceHolds([released]);
     return released;
   }
 
@@ -206,9 +218,57 @@ export class Selection {
     const released = this.state.holds
       .filter(({ state }) => state === "held")
       .map((hold) => ({ ...hold, state: "released" as const, releasedAt: at }));
-    this.replaceHolds(new Map(released.map((hold) => [hold.id, hold])));
+    this.replaceHolds(released);
     this.state = { ...this.state, state: "expired", expiredAt: at };
     return released;
+  }
+
+  /**
+   * **Payer** (`plan-e4.md`, § 5.3 et § 13, point 1) : permis avant
+   * l'échéance seulement, et une seule fois. Les gardes passent `paying`.
+   *
+   * @returns les gardes engagées dans le paiement.
+   * @throws {SelectionExpiredError} l'échéance est passée.
+   * @throws {SelectionClosedError} le paiement est déjà engagé, ou terminé.
+   * @throws {EmptySelectionError} aucune place gardée.
+   */
+  startPaying(at: Date): readonly SeatHold[] {
+    this.assertOpenAt(at);
+    if (this.liveHolds.length === 0) {
+      throw new EmptySelectionError();
+    }
+    const { next, moved } = startPaying(this.state);
+    this.state = next;
+    return moved;
+  }
+
+  /**
+   * L'encaissement : les gardes en cours de paiement deviennent des billets.
+   *
+   * @returns les gardes converties ; `null` : la sélection n'est pas en cours de paiement.
+   */
+  convert(): readonly SeatHold[] | null {
+    if (this.state.state !== "paying") {
+      return null;
+    }
+    const { next, moved } = convertHolds(this.state);
+    this.state = next;
+    return moved;
+  }
+
+  /**
+   * L'intention est annulée chez le prestataire : les gardes en cours de
+   * paiement rendent leurs places, la sélection échoit.
+   *
+   * @returns les gardes rendues ; `null` : la sélection n'est pas en cours de paiement.
+   */
+  abandonPayment(at: Date): readonly SeatHold[] | null {
+    if (this.state.state !== "paying") {
+      return null;
+    }
+    const { next, moved } = abandonPayment(this.state, at);
+    this.state = next;
+    return moved;
   }
 
   /**
@@ -228,22 +288,8 @@ export class Selection {
     return this.state;
   }
 
-  private exceedsAddressCap({ sessionId, priced, maxPerAddress, heldElsewhere }: HoldInput) {
-    const wanted = new Map<string, number>();
-    const add = (ticketTypeId: string, count: number) =>
-      wanted.set(ticketTypeId, (wanted.get(ticketTypeId) ?? 0) + count);
-    for (const hold of this.liveHolds) {
-      if (hold.sessionId === sessionId) add(hold.ticketTypeId, hold.count);
-    }
-    for (const seats of priced) add(seats.ticketTypeId, seats.count);
-    return [...wanted.entries()].some(([ticketTypeId, count]) => {
-      const cap = maxPerAddress.get(ticketTypeId);
-      return cap !== undefined && count + (heldElsewhere.get(ticketTypeId) ?? 0) > cap;
-    });
-  }
-
-  private replaceHolds(changed: ReadonlyMap<string, SeatHold>): void {
-    const holds = this.state.holds.map((hold) => changed.get(hold.id) ?? hold);
+  private replaceHolds(changed: readonly SeatHold[]): void {
+    const holds = this.state.holds.map((hold) => changed.find(({ id }) => id === hold.id) ?? hold);
     this.state = { ...this.state, holds };
   }
 }

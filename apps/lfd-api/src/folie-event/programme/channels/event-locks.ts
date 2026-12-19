@@ -1,0 +1,32 @@
+/**
+ * Ce que la vente lit de l'événement sous son verrou : de quoi refuser une
+ * soirée annulée, le compte qui encaisse et le repère de l'événement.
+ */
+export interface LockedEvent {
+  readonly legalEntityId: string;
+  /** `EV-2026-0042` : le repère que l'équipe reconnaît, sur le libellé d'un paiement. */
+  readonly number: string;
+  /** L'événement est annulé : rien ne s'y vend plus, un paiement qui arrive est refusé. */
+  readonly cancelled: boolean;
+  /** Le compte qui encaisse par carte, par son nom au registre de `payment` ; `null` : aucun. */
+  readonly cardAccount: string | null;
+}
+
+/**
+ * **Verrouiller l'événement en partage** (`plan-e5.md`, § 6.0, point 1) : le
+ * premier verrou de tout geste de vente — garder, rendre, payer, encaisser,
+ * balayer. Des ventes simultanées ne s'attendent pas entre elles ; une
+ * décision de l'équipe, qui prend l'événement en exclusif, passe avant ou
+ * après elles, jamais au milieu.
+ *
+ * Un port à part d'`OpenSessions`, qui verrouille aussi mais demande une
+ * séance : une sélection dont aucune place n'est gardée, une commande dont les
+ * gardes sont rendues n'ont pas de séance à nommer, et leur geste doit quand
+ * même prendre l'événement en premier.
+ *
+ * 🔴 À appeler **dans la transaction de l'appelant**, avant tout autre verrou.
+ */
+export abstract class EventLocks {
+  /** `null` : aucun événement sous cet identifiant. */
+  abstract share(eventId: string): Promise<LockedEvent | null>;
+}

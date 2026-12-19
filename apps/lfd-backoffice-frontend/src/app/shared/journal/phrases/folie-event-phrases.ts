@@ -18,6 +18,8 @@ const RECURRING_BARE: Noun = { the: '', a: 'un rendez-vous' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
 const TICKET_TYPE: Noun = { the: 'le tarif', a: 'un tarif' };
 const DOOR_ACCESS: Noun = { the: "l'accès de porte", a: 'un accès de porte' };
+/** Une commande de billets, citée par le repère de son événement. */
+const PURCHASE: Noun = { the: 'la commande de', a: 'une commande' };
 
 export const FOLIE_EVENT_PHRASES = {
   'folie_event_company_access.granted': onSubject('a ouvert une société de Folie Event', MANAGER),
@@ -49,6 +51,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_ticket_type.price_changed': onSubject("a changé l'échelle de prix de", TICKET_TYPE),
   'folie_event_ticket.offered': onSubject('a offert des billets pour', EVENT),
   'folie_event_ticket.cancelled': onSubject('a annulé un billet de', EVENT),
+  'folie_event_purchase.unfulfilled': onSubject('a encaissé, sans billets à donner,', PURCHASE),
+  'folie_event_purchase.refunded_by_hand': onSubject('a remboursé à la main', PURCHASE),
   'folie_event_door_access.issued': onSubject('a ouvert', DOOR_ACCESS),
   'folie_event_door_access.revoked': onSubject('a coupé', DOOR_ACCESS),
   'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),

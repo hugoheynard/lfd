@@ -10,6 +10,12 @@ export abstract class DueSelectionsReader {
   /** Celles qui gardent des places à cette séance : la prise refusée « complet » les rend d'abord. */
   abstract dueAtSession(sessionId: string, at: Date): Promise<readonly string[]>;
 
+  /**
+   * Celles dont le paiement est engagé et son échéance passée (`plan-e4.md`,
+   * § 5.2) : leur intention est à annuler, hors transaction, avant de rendre.
+   */
+  abstract payingDue(at: Date, limit: number): Promise<readonly string[]>;
+
   /** Celles de cet acheteur pour cet événement : elles ne l'empêchent pas d'en ouvrir une autre. */
   abstract dueOfBuyer(eventId: string, email: string, at: Date): Promise<readonly string[]>;
 }

@@ -657,6 +657,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.purchase.refunded_by_hand_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a déclaré une commande de Folie Event remboursée à la main dans le tableau de bord du prestataire (`folie_event.purchase`, documentation/folie-event/plan-e4.md, § 13, point 5). La commande ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.door_access.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

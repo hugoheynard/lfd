@@ -72,6 +72,7 @@ export function toSelectionSnapshot(row: SelectionRow): SelectionSnapshot {
     createdAt: row.createdAt,
     expiresAt: row.expiresAt,
     expiredAt: row.expiredAt,
+    payingUntil: row.payingUntil,
     holds: row.holds.map(holdOf),
   };
 }

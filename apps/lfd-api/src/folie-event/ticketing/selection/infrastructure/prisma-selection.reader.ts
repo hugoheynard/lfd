@@ -38,6 +38,16 @@ export class PrismaDueSelectionsReader extends DueSelectionsReader {
     return rows.map(({ id }) => id);
   }
 
+  async payingDue(at: Date, limit: number): Promise<readonly string[]> {
+    const rows = await this.prisma.folieEventSelection.findMany({
+      where: { state: "paying", payingUntil: { lte: at } },
+      orderBy: [{ payingUntil: "asc" }, { id: "asc" }],
+      take: limit,
+      select: { id: true },
+    });
+    return rows.map(({ id }) => id);
+  }
+
   async dueAtSession(sessionId: string, at: Date): Promise<readonly string[]> {
     const rows = await this.prisma.folieEventSelection.findMany({
       where: {

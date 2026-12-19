@@ -53,3 +53,17 @@ export class TicketAlreadyUsedError extends BusinessError {
     );
   }
 }
+
+/**
+ * Un billet payé ne se rend pas par son porteur (`plan-e4.md`, § 13, point 3) :
+ * la place se revendrait, l'argent resterait encaissé. L'équipe l'annule, et
+ * la commande entre dans « À rembourser ».
+ */
+export class PaidTicketNotReturnableError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.paid_not_returnable",
+      "Un billet payé ne se rend pas en ligne : écrivez-nous pour un remboursement.",
+    );
+  }
+}

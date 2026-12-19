@@ -288,12 +288,13 @@ const ALLOWED = {
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
   // connaissent pas (`plan-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
-  // Le socle, la plateforme, les lectures de la société et la médiathèque, par
-  // leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles sociétés existent, et
-  // « qui montre cette image ? », à quoi ses affiches répondent. Les
-  // autres canaux s'ouvriront avec le lot qui s'en sert
+  // Le socle, la plateforme, les lectures de la société, la médiathèque et
+  // l'encaissement, par leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles
+  // sociétés existent, « qui montre cette image ? », à quoi ses affiches
+  // répondent, et le paiement de ses commandes de billets (`plan-e4.md`, § 7).
+  // Les autres canaux s'ouvriront avec le lot qui s'en sert
   // (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform", "legal-entities", "media"]),
+  "folie-event": new Set(["staff", "platform", "legal-entities", "media", "payment"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -509,6 +510,12 @@ const PORT_SURFACE = {
   // cette image ? », et ne voit rien d'autre d'elle. `media → folie-event`
   // reste INTERDIT.
   "folie-event→media": "media/channels/carriers/",
+  // Folie Event encaisse ses commandes de billets par ce que `payment` déclare
+  // ET implémente (`channels/requests/`), et implémente le sujet
+  // `folie_event_order` qu'il déclare (`channels/subjects/`) — la figure de
+  // `lafoliecoffee→payment` (`folie-event/plan-e4.md`, § 7). `payment →
+  // folie-event` reste INTERDIT : il ne sait pas pour qui il encaisse.
+  "folie-event→payment": "payment/channels/",
 };
 
 /**

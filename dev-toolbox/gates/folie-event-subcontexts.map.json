@@ -24,6 +24,7 @@
     "FolieEventDoorPassage": "ticketing",
     "FolieEventDoorPresence": "ticketing",
     "FolieEventSelection": "ticketing",
-    "FolieEventSeatHold": "ticketing"
+    "FolieEventSeatHold": "ticketing",
+    "FolieEventPurchase": "ticketing"
   }
 }

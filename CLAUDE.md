@@ -216,8 +216,8 @@ src/
 ├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle ; schéma
 │                   `folie_event`, routes sous `/folie-event`, aucune clé étrangère.
 │                   Distincte de `events`. N'importe que staff, platform, les
-│                   lectures de legal-entities et media/channels/carriers/ ;
-│                   seule la racine l'importe.
+│                   lectures de legal-entities, media/channels/carriers/ et
+│                   payment/channels/ ; seule la racine l'importe.
 │                   Cf. folie-event/plan-e1.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals ;
 │                   il OBSERVE et ne possède rien
@@ -247,7 +247,7 @@ src/
 | **`legal-entities`** | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —                   | ✗                   | ✗            | ✗             | ✓          |
 | **`invoicing`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | —                   | ✗            | ✗             | ✓          |
 | **`folie-shop`**     | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | —            | ✗             | ✓          |
-| **`folie-event`**    | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
+| **`folie-event`**    | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
 | **`ops`**            | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`platform`**       | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | —          |
 | **`appBootstrap`**   | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓            | ✓             | ✓          |
@@ -381,7 +381,8 @@ Agnostique de l'application et du moyen : il ne connaît que
 `(subject_type, subject_id)`, et range un sous-dossier par moyen ; le
 prélèvement y viendra le jour où sa mécanique bancaire sortira de la
 facturation. Les blocs métier ne l'atteignent que par `payment/channels/`
-(`lafoliecoffee` aujourd'hui ; la matrice l'ouvre aussi à `invoicing`). Il DÉCLARE
+(`lafoliecoffee` et `folie-event`, qui y encaisse ses commandes de billets —
+`folie-event/plan-e4.md` § 7 ; la matrice l'ouvre aussi à `invoicing`). Il DÉCLARE
 `payment/channels/subjects/`, que chaque bloc sujet implémente et
 qu'`appBootstrap` relie. `payment` n'importe que `staff`, `platform`,
 `mail/channels/` — l'avis à la comptabilité d'un paiement par lien encaissé est

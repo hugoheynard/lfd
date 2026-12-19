@@ -1,0 +1,162 @@
+import type request from "supertest";
+
+import type { FixedClock } from "../src/platform/time/fixed-clock.js";
+import { E2E_CARD_ACCOUNT, cardPaid, e2eCardProviders } from "./card-payments.js";
+import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { nextEmail, nextIp } from "./folie-event-registration-scene.js";
+import { READY, move, put, readyEvent, type ReadyEvent } from "./folie-event-seats-scene.js";
+import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
+
+export const SELECTIONS = "/folie-event/public/selections";
+export const SECRET_HEADER = "X-Folie-Event-Selection";
+export const SWEEP = "/folie-event/admin/selections/sweep";
+const MINUTE_MS = 60_000;
+/** La durée de garde des événements de ces suites, et la grâce du paiement (§ 13, point 1). */
+export const HOLD_MINUTES = 10;
+export const PAYING_GRACE_MINUTES = 15;
+/** Le prix du tarif payant de ces suites, en centimes. */
+export const PRICE_CENTS = 1500;
+
+export interface Opened {
+  readonly id: string;
+  readonly secret: string;
+}
+
+export interface Paying extends Opened {
+  readonly purchaseId: string;
+  readonly providerRef: string;
+}
+
+export interface SellingOptions {
+  readonly capacity: number;
+  readonly policy?: "refund" | "overbook";
+  /** Une marche de volume : à partir de ce rang, ce prix. */
+  readonly step?: { readonly fromRank: number; readonly priceCents: number };
+}
+
+/**
+ * **Un événement payant publié.** 🔴 La seule donnée hors du domaine de ces
+ * suites : la publication d'un tarif payant reste refusée jusqu'à E4.6
+ * (`plan-e4.md`, § 11), et la commande ne s'éprouve que sur un tarif payant
+ * publié. L'événement est donc publié gratuit, réglé pour la carte, puis son
+ * tarif passe payant — et sa marche s'écrit — en SQL. À remplacer par la
+ * publication réelle dès E4.6.
+ */
+export async function sellingEvent(
+  ctx: E2eContext,
+  legalEntityId: string,
+  image: string,
+  { capacity, policy = "refund", step }: SellingOptions,
+): Promise<ReadyEvent> {
+  const event = await readyEvent(ctx, legalEntityId, image, { capacity });
+  await put(ctx, event.id, "payment", {
+    version: READY,
+    vatRatePercent: 5.5,
+    holdMinutes: HOLD_MINUTES,
+    latePaymentPolicy: policy,
+    paymentMethods: ["card"],
+    cardAccount: E2E_CARD_ACCOUNT,
+  }).expect(204);
+  await move(ctx, event.id, "publish", READY + 1).expect(204);
+  await ctx.prisma.folieEventTicketType.update({
+    where: { id: event.ticketTypeId },
+    data: { priceCents: PRICE_CENTS },
+  });
+  if (step !== undefined) {
+    await ctx.prisma.folieEventTicketTypePriceStep.create({
+      data: {
+        id: `step-${event.ticketTypeId}`,
+        ticketTypeId: event.ticketTypeId,
+        position: 0,
+        fromRank: step.fromRank,
+        priceCents: step.priceCents,
+      },
+    });
+  }
+  return event;
+}
+
+/** Le compte de carte des e2e, rattaché à la société. */
+export async function linkAccount(ctx: E2eContext, legalEntityId: string): Promise<void> {
+  await ctx
+    .asSub("staff-e2e")
+    .put(`/payment/admin/card-accounts/${E2E_CARD_ACCOUNT}/entities/${legalEntityId}`)
+    .expect(204);
+}
+
+export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened> {
+  const response = await ctx
+    .http()
+    .post(SELECTIONS)
+    .set("x-lfc-client-ip", nextIp())
+    .send({
+      eventSlug: event.slug,
+      email: nextEmail("acheteur"),
+      name: "Ana Lopez",
+      language: "fr",
+    })
+    .expect(201);
+  return jsonBody<Opened>(response);
+}
+
+export function hold(
+  ctx: E2eContext,
+  event: ReadyEvent,
+  selection: Opened,
+  count: number,
+): request.Test {
+  return ctx
+    .http()
+    .post(`${SELECTIONS}/${selection.id}/lines`)
+    .set("x-lfc-client-ip", nextIp())
+    .set(SECRET_HEADER, selection.secret)
+    .send({ sessionId: event.sessionId, lines: [{ ticketTypeId: event.ticketTypeId, count }] });
+}
+
+export function pay(ctx: E2eContext, selection: Opened, secret = selection.secret): request.Test {
+  return ctx
+    .http()
+    .post(`${SELECTIONS}/${selection.id}/pay`)
+    .set("x-lfc-client-ip", nextIp())
+    .set(SECRET_HEADER, secret);
+}
+
+/** Ouvre, garde, paie : la commande et l'intention qui l'encaissera. */
+export async function paying(ctx: E2eContext, event: ReadyEvent, count: number): Promise<Paying> {
+  const selection = await opened(ctx, event);
+  await hold(ctx, event, selection, count).expect(202);
+  const { purchaseId, collection } = jsonBody<{
+    purchaseId: string;
+    collection: { token: string };
+  }>(await pay(ctx, selection).expect(200));
+  return { ...selection, purchaseId, providerRef: collection.token.replace(/_secret$/u, "") };
+}
+
+export async function settled(ctx: E2eContext, buyer: Paying): Promise<void> {
+  await cardPaid(ctx, buyer.providerRef);
+}
+
+export function sweep(ctx: E2eContext) {
+  return ctx.http().post(SWEEP).set("x-lfc-recompute-token", TEST_RECOMPUTE_TOKEN);
+}
+
+/** Au-delà de l'échéance du paiement : le balayage annulera l'intention. */
+export function pastPaying(clock: FixedClock): void {
+  clock.set(new Date(clock.now().getTime() + (HOLD_MINUTES + PAYING_GRACE_MINUTES) * MINUTE_MS));
+}
+
+/** Les places que la jauge DOIT compter : billets valides ou entrés, gardes `held` ou `paying`. */
+export async function owed(ctx: E2eContext, sessionId: string): Promise<number> {
+  const tickets = await ctx.prisma.folieEventTicket.count({
+    where: { sessionId, state: { in: ["valid", "used"] } },
+  });
+  const holds = await ctx.prisma.folieEventSeatHold.aggregate({
+    where: { sessionId, state: { in: ["held", "paying"] } },
+    _sum: { count: true },
+  });
+  return tickets + (holds._sum.count ?? 0);
+}
+
+export function provider(ctx: E2eContext) {
+  return e2eCardProviders(ctx).provider;
+}

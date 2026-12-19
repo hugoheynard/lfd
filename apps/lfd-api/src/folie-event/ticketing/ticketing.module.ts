@@ -93,6 +93,8 @@ import {
   PrismaSelectionReader,
 } from "./selection/infrastructure/prisma-selection.reader.js";
 import { PrismaSelectionRepository } from "./selection/infrastructure/prisma-selection.repository.js";
+import { FolieEventOrderSettlement } from "./purchase/application/folie-event-order-settlement.js";
+import { PURCHASE_CONTROLLERS, PURCHASE_PROVIDERS } from "./purchase/purchase-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
@@ -120,7 +122,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
  *
  * La sélection (`plan-e4.md`, § 5.2) y garde des places, gratuites ou
  * payantes, dans la même jauge, jusqu'à son échéance ; un balayage du cron de
- * cinq minutes rend celles des sélections échues.
+ * cinq minutes rend celles des sélections échues. Payer fait naître la
+ * commande (§ 5.3), le sujet `folie_event_order` que le module exporte pour
+ * que `appBootstrap` le relie à `payment`.
  *
  * La porte (`plan-e3.md`, § 7) y ouvre l'accès des téléphones de porte :
  * derrière le droit de la porte côté équipe, derrière un jeton d'appareil
@@ -142,6 +146,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     PublicDoorController,
     PublicSelectionsController,
     SelectionSweepController,
+    ...PURCHASE_CONTROLLERS,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
@@ -214,6 +219,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ReleaseHoldHandler,
     GetSelectionHandler,
     SweepExpiredSelectionsHandler,
+    ...PURCHASE_PROVIDERS,
   ],
+  exports: [FolieEventOrderSettlement],
 })
 export class FolieEventTicketingModule {}

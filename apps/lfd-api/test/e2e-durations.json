@@ -344,6 +344,7 @@
   "test/folie-event-pricing.e2e-spec.ts": 12681,
   "test/folie-event-programme.e2e-spec.ts": 16095,
   "test/folie-event-public.e2e-spec.ts": 32243,
+  "test/folie-event-purchases.e2e-spec.ts": 17807,
   "test/folie-event-recurring.e2e-spec.ts": 21776,
   "test/folie-event-registration-keys.e2e-spec.ts": 11726,
   "test/folie-event-registration.e2e-spec.ts": 19701,

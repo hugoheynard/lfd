@@ -9,6 +9,11 @@ export interface PublicationConditions {
   readonly companyInService: boolean;
   /** Sans objet tant qu'aucun lieu n'est choisi. */
   readonly venueInService: boolean;
+  /**
+   * Les comptes de carte prêts de la société, tels que `payment` les rend
+   * (`PaymentMethodsOfEntity`) : rattachés à elle, secrets posés.
+   */
+  readonly cardAccountsReady: readonly string[];
 }
 
 /**
@@ -36,8 +41,7 @@ export function missingContent({
  * Ce qu'il manque pour vendre des tarifs payants, dit comme des gestes. La
  * vente payante n'est pas encore ouverte : la dernière ligne le dit toujours,
  * quand bien même tout le reste serait réglé. Que la société de l'événement
- * offre vraiment la carte se lit chez `payment`, que le programme n'atteint pas
- * encore.
+ * offre vraiment la carte se relit à la publication ({@link missingToPublish}).
  */
 function missingToSell(paid: readonly TicketType[], payment: PaymentSettings): readonly string[] {
   const untaxed = paid.filter((type) => resolveVatRate(payment, type) === null);
@@ -64,9 +68,13 @@ function quoted(types: readonly TicketType[]): string {
 /** Tout ce qui empêche de publier ou de reprendre **maintenant**. */
 export function missingToPublish(
   content: EventContent,
-  { now, companyInService, venueInService }: PublicationConditions,
+  { now, companyInService, venueInService, cardAccountsReady }: PublicationConditions,
 ): readonly string[] {
   const { details, sessions } = content;
+  const sellsByCard =
+    content.ticketTypes.some(({ priceCents }) => priceCents > 0) &&
+    content.payment.paymentMethods.includes("card") &&
+    content.payment.cardAccount !== null;
   return [
     ...(companyInService
       ? []
@@ -78,5 +86,15 @@ export function missingToPublish(
     ...(sessions.length === 0 || sessions.some((session) => session.startsAt > now)
       ? []
       : ["ajoutez une séance à venir, elles ont toutes commencé"]),
+    ...(sellsByCard && !cardAccountsReady.includes(content.payment.cardAccount ?? "")
+      ? [unreadyAccount(content.payment.cardAccount ?? "", cardAccountsReady)]
+      : []),
   ];
+}
+
+/** Le compte coché n'encaisse pas pour cette société : dire lesquels le peuvent. */
+function unreadyAccount(account: string, ready: readonly string[]): string {
+  return ready.length === 0
+    ? `faites rattacher un compte de carte prêt à la société : « ${account} » n'encaisse pas pour elle`
+    : `choisissez un compte qui encaisse pour la société (${ready.map((name) => `« ${name} »`).join(", ")}) : « ${account} » ne l'est pas`;
 }

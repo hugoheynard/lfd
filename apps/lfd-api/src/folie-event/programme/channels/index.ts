@@ -19,6 +19,14 @@ export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 
 /**
+ * ## Le premier verrou de la vente
+ *
+ * L'événement pris en partage avant tout autre verrou (`plan-e5.md`, § 6.0).
+ */
+export { EventLocks } from "./event-locks.js";
+export type { LockedEvent } from "./event-locks.js";
+
+/**
  * ## Le prix d'une place
  *
  * Un seul calcul pour la page, la garde et la simulation (`plan-e4.md`,

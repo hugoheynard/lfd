@@ -69,6 +69,16 @@ export class TooManySelectionsError extends BusinessError {
 }
 
 /** Une sélection mal formée : une durée de garde hors bornes, des places à zéro. */
+/** Payer une sélection vide : rien n'est gardé, rien n'est à payer. */
+export class EmptySelectionError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.selection.empty",
+      "Cette sélection ne garde aucune place : ajoutez des places avant de payer.",
+    );
+  }
+}
+
 export class InvalidSelectionError extends DomainError {
   constructor(reason: string) {
     super("folie_event.selection.invalid", reason);
@@ -96,7 +106,7 @@ export class SeatHoldAlreadyReleasedError extends TechnicalError {
   constructor() {
     super(
       "folie_event.selection.hold_already_released",
-      "Une place gardée a été rendue deux fois : rien n'a été écrit. Signalez-le à l'équipe technique avec l'heure de l'opération.",
+      "Une place gardée a été rendue ou payée deux fois : rien n'a été écrit. Signalez-le à l'équipe technique avec l'heure de l'opération.",
     );
   }
 }

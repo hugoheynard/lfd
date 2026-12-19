@@ -1,0 +1,135 @@
+import { PaySelectionCommand } from "../pay-selection.js";
+import { orderSubject } from "../purchase-subject.js";
+import { LOCKED_EVENT } from "./purchase-doubles.js";
+import { PAID_SESSION, purchaseScene } from "./purchase-scene.js";
+
+async function paying(scene: ReturnType<typeof purchaseScene>, count = 2) {
+  const opened = await scene.holding(count);
+  const { purchaseId } = await scene.payer.execute(
+    new PaySelectionCommand(opened.id, opened.secret),
+  );
+  return { opened, subject: orderSubject(purchaseId) };
+}
+
+describe("FolieEventOrderSettlement.onPaid (plan-e4 § 5.3)", () => {
+  it("convertit les gardes et émet les billets, payés, au prix et au taux figés, une seule fois", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    const from = scene.log.length;
+
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("applied");
+
+    expect(scene.log.slice(from)).toEqual([
+      "événement verrouillé",
+      "commande verrouillée",
+      "sélection verrouillée",
+      "séance lue",
+      "rang monté",
+      "sélection écrite",
+      "billets",
+      "commande écrite",
+    ]);
+    expect(scene.tickets.rows.map((ticket) => ticket.snapshot().print)).toEqual([
+      expect.objectContaining({ priceCents: 1500, vatRatePercent: 5.5, mention: "paid" }),
+      expect.objectContaining({ priceCents: 1500, vatRatePercent: 5.5, mention: "paid" }),
+    ]);
+    expect(scene.paid.sold).toEqual([{ ticketTypeId: "t1", count: 2 }]);
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("paid");
+    expect(scene.purchaseOf(opened.id).state).toBe("paid");
+    expect(scene.stock.taken).toBe(2);
+
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("already_applied");
+    expect(scene.tickets.rows).toHaveLength(2);
+  });
+
+  it("refuse un complément : une commande n'a qu'un paiement", async () => {
+    const scene = purchaseScene();
+    const { subject } = await paying(scene);
+    expect(await scene.settlement.onPaid(subject, "pay2", 500, "complement")).toBe("refused");
+    expect(scene.tickets.rows).toHaveLength(0);
+  });
+
+  it("refuse une soirée annulée : places rendues, commande à rembourser, cloche et journal", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    scene.locks.event = { ...LOCKED_EVENT, cancelled: true };
+
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("refused");
+
+    expect(scene.stock.taken).toBe(0);
+    expect(scene.tickets.rows).toHaveLength(0);
+    expect(scene.purchaseOf(opened.id).state).toBe("paid_unfulfilled");
+    expect(scene.notifier.notices.map(({ kind }) => kind)).toEqual([
+      "folie_event_purchase.unfulfilled",
+    ]);
+    expect(scene.journal.facts.map(({ type }) => type)).toEqual([
+      "folie_event_purchase.unfulfilled",
+    ]);
+    expect(scene.journal.facts[0]?.payload).toMatchObject({
+      reason: "event_cancelled",
+      totalCents: 3000,
+    });
+    expect(await scene.settlement.isCancelled(subject)).toBe(true);
+  });
+
+  it("le refus de la banque ne change rien : on réessaie sur la même intention", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    await scene.settlement.onPaymentFailed();
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("paying");
+    expect(scene.purchaseOf(opened.id).state).toBe("open");
+    expect(await scene.settlement.isCancelled(subject)).toBe(false);
+  });
+});
+
+describe("Le paiement tardif (plan-e4 § 5.3, § 13 point 4)", () => {
+  /** Le paiement est abandonné par le balayage, places rendues, puis la banque encaisse quand même. */
+  async function abandoned(scene: ReturnType<typeof purchaseScene>) {
+    const paid = await paying(scene);
+    scene.advance(26);
+    expect(await scene.sweeper.execute()).toEqual({ expired: 0, abandoned: 1, settled: 0 });
+    expect(scene.stock.taken).toBe(0);
+    return paid;
+  }
+
+  it("reprend les places s'il en reste, aux prix figés", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await abandoned(scene);
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("applied");
+    expect(scene.stock.taken).toBe(2);
+    expect(scene.tickets.rows).toHaveLength(2);
+    expect(scene.purchaseOf(opened.id)).toMatchObject({ state: "paid", overbooked: false });
+  });
+
+  it("sans place, sous « rembourser » : payée sans billets, refusée, cloche", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await abandoned(scene);
+    scene.paid.retakes = false;
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("refused");
+    expect(scene.tickets.rows).toHaveLength(0);
+    expect(scene.purchaseOf(opened.id).state).toBe("paid_unfulfilled");
+    expect(scene.journal.facts.map(({ payload }) => payload["reason"])).toEqual(["no_seat"]);
+  });
+
+  it("sans place, sous « dépasser la jauge » : billets émis au-delà, dépassement noté, cloche", async () => {
+    const scene = purchaseScene({
+      ...PAID_SESSION,
+      payment: { ...LATE_OVERBOOK },
+    });
+    const { opened, subject } = await abandoned(scene);
+    scene.paid.retakes = false;
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("applied");
+    expect(scene.log).toContain("places reprises au-delà de la jauge");
+    expect(scene.tickets.rows).toHaveLength(2);
+    expect(scene.purchaseOf(opened.id)).toMatchObject({ state: "paid", overbooked: true });
+    expect(scene.notifier.notices.map(({ kind }) => kind)).toEqual([
+      "folie_event_purchase.overbooked",
+    ]);
+  });
+});
+
+const LATE_OVERBOOK = {
+  vatRate: PAID_SESSION.payment?.vatRate ?? null,
+  holdMinutes: 10,
+  latePaymentPolicy: "overbook" as const,
+};

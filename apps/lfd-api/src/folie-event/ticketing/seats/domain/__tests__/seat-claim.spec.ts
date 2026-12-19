@@ -56,3 +56,22 @@ describe("SeatReturn", () => {
     );
   });
 });
+
+describe("SeatReturn — les places payées rendues (plan-e4, § 5.5)", () => {
+  it("sont comprises dans les places rendues", () => {
+    expect(
+      SeatReturn.of({
+        legalEntityId: "arcs",
+        sessionId: "s1",
+        lines: [{ ticketTypeId: "t1", count: 2, paid: 1 }],
+      }).lines,
+    ).toEqual([{ ticketTypeId: "t1", count: 2, paid: 1 }]);
+    expect(() =>
+      SeatReturn.of({
+        legalEntityId: "arcs",
+        sessionId: "s1",
+        lines: [{ ticketTypeId: "t1", count: 1, paid: 2 }],
+      }),
+    ).toThrow(InvalidSeatClaimError);
+  });
+});

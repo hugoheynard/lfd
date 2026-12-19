@@ -157,14 +157,26 @@ describe("Folie Event — la sélection", () => {
     const selection = await opened(event);
     await hold(event, selection, 4).expect(202);
     await ctx.http().post(SWEEP).expect(401);
-    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({ expired: 0 });
+    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({
+      expired: 0,
+      abandoned: 0,
+      settled: 0,
+    });
     pastExpiry();
     await hold(event, selection, 1).expect(409);
     expect(jsonBody<{ state: string }>(await readSelection(selection).expect(200)).state).toBe(
       "expired",
     );
-    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({ expired: 1 });
-    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({ expired: 0 });
+    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({
+      expired: 1,
+      abandoned: 0,
+      settled: 0,
+    });
+    expect(jsonBody<{ expired: number }>(await sweep().expect(200))).toEqual({
+      expired: 0,
+      abandoned: 0,
+      settled: 0,
+    });
     expect(await takenInBase(ctx, event.sessionId)).toBe(0);
     expect(await takenOfTicketType(event.ticketTypeId)).toBe(0);
     const row = await ctx.prisma.folieEventSelection.findUniqueOrThrow({

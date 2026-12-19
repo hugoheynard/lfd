@@ -1,3 +1,7 @@
+import {
+  type EntityPaymentMethods,
+  PaymentMethodsOfEntity,
+} from "../../../../../payment/channels/requests/index.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -133,6 +137,16 @@ class Venues extends VenueReader {
   }
 }
 
+/** Une société qui n'encaisse encore rien : les événements de ces tests sont gratuits. */
+class NoPaymentMethods extends PaymentMethodsOfEntity {
+  of(): Promise<EntityPaymentMethods | null> {
+    return Promise.resolve({
+      card: { available: false, accounts: [] },
+      transfer: { available: false },
+    });
+  }
+}
+
 function scene(...rows: readonly Event[]) {
   const events = new InMemoryEvents(rows);
   const journal = new RecordingJournal();
@@ -144,7 +158,7 @@ function scene(...rows: readonly Event[]) {
     journal,
     new DirectUnitOfWork(),
   );
-  const checks = new PublicationChecks(desk, venues, new FixedClock(NOW));
+  const checks = new PublicationChecks(desk, venues, new NoPaymentMethods(), new FixedClock(NOW));
   const handler = new PublishEventsHandler(desk, events, checks);
   const publish = (...ids: readonly string[]) =>
     handler.execute(

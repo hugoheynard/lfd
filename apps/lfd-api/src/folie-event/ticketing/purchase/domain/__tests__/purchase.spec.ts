@@ -1,0 +1,86 @@
+import {
+  NoCardAccountForEventError,
+  NothingToRefundError,
+  PurchaseWithoutPriceError,
+} from "../purchase-errors.js";
+import { Purchase } from "../purchase.js";
+
+// Les dates ne se comparent qu'entre elles.
+const BORN = new Date("2026-03-01T10:00:00.000Z");
+const PAID = new Date("2026-03-01T10:03:00.000Z");
+const LATER = new Date("2026-03-02T09:00:00.000Z");
+
+const SELECTION = {
+  id: "sel1",
+  legalEntityId: "arcs",
+  eventId: "e1",
+  email: "ana@example.fr",
+  name: "Ana",
+};
+
+function opened(totalCents = 3000, cardAccount: string | null = "lfc-stripe"): Purchase {
+  return Purchase.open({ id: "p1", selection: SELECTION, totalCents, cardAccount, at: BORN });
+}
+
+describe("Purchase (plan-e4 § 5.3)", () => {
+  it("naît ouverte, avec son total, son compte et sans paiement", () => {
+    expect(opened().snapshot()).toMatchObject({
+      selectionId: "sel1",
+      totalCents: 3000,
+      cardAccount: "lfc-stripe",
+      cardPaymentId: null,
+      state: "open",
+      paidAt: null,
+    });
+  });
+
+  it("refuse une sélection gratuite, et un événement sans compte qui encaisse", () => {
+    expect(() => opened(0)).toThrow(PurchaseWithoutPriceError);
+    expect(() => opened(3000, null)).toThrow(NoCardAccountForEventError);
+  });
+
+  it("n'a qu'un paiement rattaché", () => {
+    const purchase = opened();
+    expect(purchase.attachPayment("pay1")).toBe(true);
+    expect(purchase.attachPayment("pay2")).toBe(false);
+    expect(purchase.snapshot().cardPaymentId).toBe("pay1");
+  });
+
+  it("se paie une fois, à l'heure du premier encaissement", () => {
+    const purchase = opened();
+    expect(purchase.settle(PAID, "fulfilled")).toBe(true);
+    expect(purchase.settle(LATER, "unfulfilled")).toBe(false);
+    expect(purchase.snapshot()).toMatchObject({ state: "paid", paidAt: PAID, overbooked: false });
+  });
+
+  it("note le dépassement de jauge, et la commande payée sans billets", () => {
+    const overbooked = opened();
+    overbooked.settle(PAID, "overbooked");
+    expect(overbooked.snapshot()).toMatchObject({ state: "paid", overbooked: true });
+    const unfulfilled = opened();
+    unfulfilled.settle(PAID, "unfulfilled");
+    expect(unfulfilled.snapshot().state).toBe("paid_unfulfilled");
+  });
+
+  it("se rembourse à la main quand il y a à rendre, une fois, qui et quand", () => {
+    const unfulfilled = opened();
+    unfulfilled.settle(PAID, "unfulfilled");
+    expect(unfulfilled.refundByHand("marie", LATER, 0)).toBe(true);
+    expect(unfulfilled.refundByHand("paul", LATER, 0)).toBe(false);
+    expect(unfulfilled.snapshot()).toMatchObject({
+      state: "refunded_by_hand",
+      refundedByHandBy: "marie",
+      refundedByHandAt: LATER,
+    });
+    const cancelledTicket = opened();
+    cancelledTicket.settle(PAID, "fulfilled");
+    expect(cancelledTicket.refundByHand("marie", LATER, 1)).toBe(true);
+  });
+
+  it("refuse le remboursement d'une commande qui n'a rien à rendre", () => {
+    expect(() => opened().refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
+    const paid = opened();
+    paid.settle(PAID, "fulfilled");
+    expect(() => paid.refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
+  });
+});

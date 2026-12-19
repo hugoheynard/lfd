@@ -73,10 +73,11 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
   }
 
   private async giveBack(ticket: Ticket): Promise<void> {
-    const { legalEntityId, sessionId, ticketTypeId } = ticket.snapshot();
-    await this.stock.giveBack(
-      SeatReturn.of({ legalEntityId, sessionId, lines: [{ ticketTypeId, count: 1 }] }),
-    );
+    const { legalEntityId, sessionId, ticketTypeId, purchaseId } = ticket.snapshot();
+    // Une place payée sort aussi du rang de l'échelle ; sa commande entre dans « À rembourser ».
+    const line =
+      purchaseId === null ? { ticketTypeId, count: 1 } : { ticketTypeId, count: 1, paid: 1 };
+    await this.stock.giveBack(SeatReturn.of({ legalEntityId, sessionId, lines: [line] }));
   }
 }
 

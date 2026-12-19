@@ -16,11 +16,11 @@ describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
     await scene.holder.execute(
       new HoldSeatsCommand(opened.id, opened.secret, "s1", [{ ticketTypeId: "t1", count: 3 }]),
     );
-    expect(await scene.sweeper.execute()).toEqual({ expired: 0 });
+    expect(await scene.sweeper.execute()).toEqual({ expired: 0, abandoned: 0, settled: 0 });
     scene.advance(10);
-    expect(await scene.sweeper.execute()).toEqual({ expired: 1 });
+    expect(await scene.sweeper.execute()).toEqual({ expired: 1, abandoned: 0, settled: 0 });
     expect(scene.stock.taken).toBe(0);
-    expect(await scene.sweeper.execute()).toEqual({ expired: 0 });
+    expect(await scene.sweeper.execute()).toEqual({ expired: 0, abandoned: 0, settled: 0 });
     expect(scene.stock.taken).toBe(0);
   });
 
@@ -41,7 +41,7 @@ describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
     await scene.releaser.execute(new ReleaseHoldCommand(opened.id, opened.secret, lineId));
     expect(scene.stock.taken).toBe(0);
     scene.advance(10);
-    expect(await scene.sweeper.execute()).toEqual({ expired: 1 });
+    expect(await scene.sweeper.execute()).toEqual({ expired: 1, abandoned: 0, settled: 0 });
     expect(scene.stock.taken).toBe(0);
   });
 });

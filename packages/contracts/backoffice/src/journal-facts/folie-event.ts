@@ -175,6 +175,21 @@ export const FOLIE_EVENT_FACTS = {
     reason: z.string().min(1),
     seatReturned: z.boolean(),
   }),
+  /**
+   * Une commande payée sans billets (`plan-e4.md`, § 5.3) : l'argent est
+   * encaissé, à rembourser à la main. Écrit par l'encaissement, sans auteur ;
+   * le sujet est la commande, citée par le repère de son événement.
+   */
+  "folie_event_purchase.unfulfilled": onRecord({
+    eventId: z.string().min(1),
+    totalCents: cents(),
+    reason: z.enum(["no_seat", "event_cancelled", "session_removed"]),
+  }),
+  /** L'équipe a remboursé la commande dans le tableau de bord du prestataire (§ 13, point 5). */
+  "folie_event_purchase.refunded_by_hand": onRecord({
+    eventId: z.string().min(1),
+    totalCents: cents(),
+  }),
   "folie_event_door_access.issued": onDoorAccess(),
   "folie_event_door_access.revoked": onDoorAccess(),
 } as const satisfies JournalFactFamily;

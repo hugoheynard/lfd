@@ -2,7 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import { OpenSessions } from "../../../programme/channels/index.js";
+import { EventLocks } from "../../../programme/channels/index.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SeatReturn } from "../../seats/domain/seat-claim.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
@@ -29,7 +29,7 @@ export class ReleaseHoldCommand {
 export class ReleaseHoldHandler implements ICommandHandler<ReleaseHoldCommand, void> {
   constructor(
     private readonly reader: SelectionReader,
-    private readonly sessions: OpenSessions,
+    private readonly locks: EventLocks,
     private readonly selections: SelectionRepository,
     private readonly stock: SeatStock,
     private readonly secrets: SelectionSecrets,
@@ -45,11 +45,8 @@ export class ReleaseHoldHandler implements ICommandHandler<ReleaseHoldCommand, v
   async execute({ selectionId, secret, holdId }: ReleaseHoldCommand): Promise<void> {
     const seen = assertSecretOpens(this.secrets, await this.reader.byId(selectionId), secret);
     const at = this.clock.now();
-    const target = seen.holds.find(({ id }) => id === holdId);
     await this.unitOfWork.run(async () => {
-      if (target !== undefined) {
-        await this.sessions.of(target.sessionId);
-      }
+      await this.locks.share(seen.eventId);
       const selection = await this.selections.loadForUpdate(selectionId);
       if (selection === null) {
         throw new SelectionNotFoundError();

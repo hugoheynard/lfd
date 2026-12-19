@@ -1,0 +1,100 @@
+import type { Languages, Localized } from "../../../../platform/i18n/localized-text.js";
+
+/**
+ * Les langues d'un texte copié sur un billet : celles des textes publics du
+ * programme, recopiées ici parce que la billetterie n'entre pas chez lui
+ * ailleurs que par sa porte. Le français fait foi.
+ */
+export const TICKET_LANGUAGES: Languages<"fr", "fr" | "en"> = { source: "fr", all: ["fr", "en"] };
+
+export type TicketText = Localized<"fr", "fr" | "en">;
+
+/** `valid → used` à la porte, `valid → cancelled` ; un billet entré ne s'annule plus. */
+export type TicketState = "valid" | "used" | "cancelled";
+
+/**
+ * Ce que l'entrée d'un billet dit à la porte (`plan-e3.md`, § 2) :
+ * `admitted`, sa première entrée ; `duplicate`, il était déjà entré ;
+ * `cancelled`, il était annulé et le téléphone ne le savait pas.
+ */
+export type TicketEntryOutcome = "admitted" | "duplicate" | "cancelled";
+
+/**
+ * `free` : un billet gratuit pris par une inscription ; `invitation` : offert
+ * par l'équipe ; `paid` : émis par une commande payée (`plan-e4.md`, § 5.4).
+ */
+export type TicketMention = "free" | "invitation" | "paid";
+
+/**
+ * Pourquoi un billet a été annulé : rendu par qui le tient, annulé par
+ * l'équipe, ou avec sa soirée. Des valeurs écrites : elles gardent leur nom.
+ */
+export type TicketCancellationReason =
+  "returned_by_holder" | "cancelled_by_team" | "event_cancelled";
+
+/** Le motif que l'équipe écrit en annulant un billet, en caractères au plus. */
+export const MAX_CANCELLATION_NOTE = 500;
+
+/**
+ * **Ce que le billet doit dire**, copié à son émission (`plan-e2.md`, § 5.6) :
+ * la société, le spectacle et sa séance, le lieu, la catégorie, le prix ou la
+ * gratuité. Corriger la fiche ensuite ne change pas un billet émis.
+ */
+export interface TicketPrint {
+  readonly legalEntityName: string;
+  readonly eventTitle: TicketText;
+  readonly startsAt: Date;
+  readonly venueName: string | null;
+  readonly ticketTypeName: TicketText;
+  readonly priceCents: number;
+  /**
+   * Le taux de TVA imprimé (`5.5`), figé avec le prix ; absent ou `null` sur
+   * un billet gratuit, et sur les billets émis avant la vente payante.
+   */
+  readonly vatRatePercent?: number | null;
+  readonly mention: TicketMention;
+}
+
+export interface TicketSnapshot {
+  readonly id: string;
+  readonly code: string;
+  readonly legalEntityId: string;
+  readonly eventId: string;
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  /** L'inscription qui l'a émis, l'offre ou la commande : une seule des trois. */
+  readonly registrationId: string | null;
+  readonly offerId: string | null;
+  readonly purchaseId: string | null;
+  readonly holderName: string;
+  readonly holderEmail: string;
+  readonly print: TicketPrint;
+  readonly state: TicketState;
+  readonly issuedAt: Date;
+  readonly cancelledAt: Date | null;
+  readonly cancellationReason: TicketCancellationReason | null;
+  /** Le motif écrit par l'équipe, seulement quand elle l'a annulé. */
+  readonly cancellationNote: string | null;
+  /** L'heure du serveur à sa première entrée, et le passage qui l'a faite : seulement s'il est entré. */
+  readonly firstEntryAt: Date | null;
+  readonly firstEntryPassage: string | null;
+}
+
+type IssuedInput = Omit<
+  TicketSnapshot,
+  | "state"
+  | "cancelledAt"
+  | "cancellationReason"
+  | "cancellationNote"
+  | "registrationId"
+  | "offerId"
+  | "purchaseId"
+  | "firstEntryAt"
+  | "firstEntryPassage"
+>;
+
+export type RegisteredTicketInput = IssuedInput & { readonly registrationId: string };
+
+export type OfferedTicketInput = IssuedInput & { readonly offerId: string };
+
+export type PurchasedTicketInput = IssuedInput & { readonly purchaseId: string };

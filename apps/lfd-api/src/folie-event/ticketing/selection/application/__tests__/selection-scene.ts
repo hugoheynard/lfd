@@ -10,6 +10,13 @@ import {
   Sessions,
   Stock,
 } from "../../../registration/application/__tests__/registration-doubles.js";
+import { PaymentAbandonment } from "../../../purchase/application/payment-abandonment.js";
+import {
+  Cards,
+  Locks,
+  PurchaseRows,
+  Purchases,
+} from "../../../purchase/application/__tests__/purchase-doubles.js";
 import { HoldSeatsHandler } from "../hold-seats.js";
 import { OpenSelectionHandler } from "../open-selection.js";
 import { ReleaseHoldHandler } from "../release-hold.js";
@@ -45,7 +52,11 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
   const sessions = new Sessions(log, openSession(open));
   const unitOfWork = new DirectUnitOfWork();
   const ids = new FixedIdGenerator("sel");
-  const expiry = new SelectionExpiry(reader, sessions, selections, stock, unitOfWork);
+  const locks = new Locks(log);
+  const purchases = new Purchases(log);
+  const purchaseRows = new PurchaseRows(purchases);
+  const cards = new Cards(log);
+  const expiry = new SelectionExpiry(reader, locks, selections, stock, unitOfWork);
   const opener = new OpenSelectionHandler(
     new Published(publishedEvent()),
     sessions,
@@ -72,14 +83,24 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
   );
   const releaser = new ReleaseHoldHandler(
     reader,
-    sessions,
+    locks,
     selections,
     stock,
     secrets,
     unitOfWork,
     clock,
   );
-  const sweeper = new SweepExpiredSelectionsHandler(due, expiry, clock);
+  const abandonment = new PaymentAbandonment(
+    reader,
+    purchaseRows,
+    cards,
+    locks,
+    purchases,
+    selections,
+    stock,
+    unitOfWork,
+  );
+  const sweeper = new SweepExpiredSelectionsHandler(due, expiry, abandonment, clock);
   const advance = (minutes: number) => {
     clock.set(new Date(clock.now().getTime() + minutes * MINUTE));
   };
@@ -88,6 +109,13 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     clock,
     advance,
     selections,
+    reader,
+    secrets,
+    locks,
+    purchases,
+    purchaseRows,
+    cards,
+    unitOfWork,
     stock,
     ranked,
     addresses,
