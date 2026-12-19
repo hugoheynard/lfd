@@ -310,6 +310,12 @@ export const DOSSIER_SHEET_ORDER = domain('ordre des fiches du dossier', {
   due_time_customer: 'Par heure prévue, puis par client',
 });
 
+/** Le format des retraits particuliers au dossier du jour (`production_display_settings.updated`). */
+export const DOSSIER_PUBLIC_PICKUP_LAYOUT = domain('format des retraits particuliers', {
+  sheets: 'Un bon par commande',
+  table: 'Un tableau par point de retrait',
+});
+
 /** Une partie retirée du dossier du jour (`production_display_settings.updated`). */
 export const DOSSIER_PART = domain('partie du dossier', {
   cover: 'Couverture',
@@ -445,6 +451,7 @@ export const ORDERS_VALUES: ValueFamily = {
     PRODUCTION_GROUPING,
     DOSSIER_LINE_ORDER,
     DOSSIER_SHEET_ORDER,
+    DOSSIER_PUBLIC_PICKUP_LAYOUT,
     DOSSIER_PART,
     PRODUCTION_TRACKING_LEVEL,
     PRODUCTION_TRANCHE_MODE,
