@@ -606,3 +606,28 @@ legal-entities` sont en E4.0, fermes (§ 11).
   paiement** (tables de `payment`), pas sur la commande : la ligne existe dès `attach`, et
   relire la commande aurait ajouté une méthode à `SubjectSettlement` pour tous les blocs.
   Conséquence pour E4.4 : l'écran demande la clé **après** `pay` (qui fait `attach`).
+- **Bâti en E4.2 (2026-12-19)** — le tarif payant côté `programme`, la
+  publication d'un payant toujours refusée. Ce que le texte ne tranchait pas, et ce qui a
+  été retenu :
+  - **l'ordre de l'échelle** : `priceAt` rend le prix de la **dernière** marche atteinte
+    dans l'ordre de l'échelle (les marches écrites d'avance dans l'ordre de l'écran, puis
+    les prix à la main du plus ancien au plus récent), sinon le prix de départ. « La
+    première marche atteinte » du § 5.5 est lu comme « au premier des deux » du concept ;
+  - **un prix à la main** ne se modifie ni ne se retire : il est l'historique, signé ;
+    pour revenir en arrière, un autre prix à la main. Rejoué au même prix, il ne s'empile
+    pas. Il passe devant toute marche écrite d'avance ;
+  - **un tarif gratuit n'a pas d'échelle**, et un tarif qui en a une ne passe pas gratuit ;
+  - **le fait** s'écrit `folie_event_ticket_type.price_changed` (préfixe du bloc, comme
+    tous ses faits), avec `folie_event_event.payment_changed` pour le réglage du paiement ;
+  - **la recopie** : un rendez-vous porte le paiement et, par tarif modèle, le taux, les
+    bornes et « caché » ; l'échelle ne se recopie pas (ses dates seraient celles d'une
+    soirée). Une copie d'événement emporte les marches écrites d'avance, décalées comme la
+    vente, sans les prix à la main ;
+  - **un envoi qui ne dit pas** taux, bornes, « caché » ou paiement les garde : l'écran
+    d'aujourd'hui ne les connaît pas et ne doit pas les effacer. Les vues servies n'en
+    disent rien tant qu'aucun écran ne les lit ;
+  - **le compte** n'est vérifié que sur sa forme : le relire chez `payment`
+    (`PaymentMethodsOfEntity`) demande la flèche `folie-event → payment`, ouverte en E4.4.
+    Le manque « moyen coché et disponible sur l'entité » attend donc E4.4 ;
+  - **la simulation** vend chaque tarif jusqu'à son quota ou à la jauge, à l'instant de
+    la lecture ; des tarifs sans quota qui partagent la jauge sont comptés chacun seul.

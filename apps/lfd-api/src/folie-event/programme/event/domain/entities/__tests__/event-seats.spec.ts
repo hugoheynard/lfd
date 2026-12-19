@@ -9,6 +9,7 @@ import {
 import { Event } from "../event.js";
 import type { EventStatus } from "../event-lifecycle.js";
 import { NO_SEATS_IN_USE, type SeatsInUse } from "../seats-in-use.js";
+import { DEFAULT_PAYMENT } from "../event-payment.js";
 
 // Les dates sont le sujet : elles ne se comparent qu'entre elles, jamais à l'horloge.
 const START = new Date("2026-03-20T21:00:00.000Z");
@@ -23,6 +24,11 @@ const TICKET = {
   maxPerOrder: 6,
   salesOpenAt: null,
   salesCloseAt: null,
+  vatRate: null,
+  floorCents: null,
+  ceilingCents: null,
+  hidden: false,
+  steps: [],
 };
 const TICKET_INPUT = { ...TICKET };
 const SESSION_INPUT = {
@@ -60,6 +66,7 @@ function event(status: EventStatus): Event {
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    payment: DEFAULT_PAYMENT,
     offerQuota: null,
     version: SEEN,
   });

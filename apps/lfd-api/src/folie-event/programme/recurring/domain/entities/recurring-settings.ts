@@ -2,10 +2,17 @@ import { addDays, minutesOfDay } from "@lfd/contracts";
 
 import { buildLocalized } from "../../../../../platform/i18n/localized-text.js";
 import { assertQuotasWithin } from "../../../event/domain/entities/event-content.js";
+import {
+  checkedPayment,
+  DEFAULT_PAYMENT,
+  type PaymentSettings,
+  type PaymentSettingsInput,
+} from "../../../event/domain/entities/event-payment.js";
 import { assertSessionNumbers } from "../../../event/domain/entities/session-list.js";
 import {
   sayTicketType,
   ticketTypesFrom,
+  type TicketType,
   type TicketTypeInput,
 } from "../../../event/domain/entities/ticket-type-list.js";
 import { daysBetween } from "../../../event/domain/value-objects/paris-moment.js";
@@ -17,19 +24,42 @@ import {
 import { InvalidRecurringSettingsError } from "../errors/recurring-errors.js";
 import type { Cadence } from "../services/recurring-calendar.js";
 
-/** Un tarif modèle : ses bornes de vente se comptent en minutes **avant le début**. */
+/**
+ * Un tarif modèle : ses bornes de vente se comptent en minutes **avant le
+ * début**. Taux, plancher, plafond et « caché » absents de l'envoi : ceux du
+ * tarif modèle de même rang. L'échelle de prix ne se recopie pas : ses dates
+ * seraient celles d'une seule soirée.
+ */
 export interface TicketTemplateInput extends Pick<
   TicketTypeInput,
-  "name" | "priceCents" | "quota" | "maxPerOrder"
+  | "name"
+  | "priceCents"
+  | "quota"
+  | "maxPerOrder"
+  | "vatRatePercent"
+  | "floorCents"
+  | "ceilingCents"
+  | "hidden"
 > {
   readonly salesOpenMinutesBefore: number | null;
   /** Négatif : la vente se poursuit après le début. */
   readonly salesCloseMinutesBefore: number | null;
 }
 
-export interface TicketTemplate extends Omit<TicketTemplateInput, "name"> {
-  readonly id: string;
-  readonly name: LocalizedText;
+export interface TicketTemplate extends Pick<
+  TicketType,
+  | "id"
+  | "name"
+  | "priceCents"
+  | "quota"
+  | "maxPerOrder"
+  | "vatRate"
+  | "floorCents"
+  | "ceilingCents"
+  | "hidden"
+> {
+  readonly salesOpenMinutesBefore: number | null;
+  readonly salesCloseMinutesBefore: number | null;
 }
 
 interface Timetable extends Cadence {
@@ -44,11 +74,15 @@ interface Timetable extends Cadence {
 export interface RecurringSettingsInput extends Timetable {
   readonly title: LocalizedInput;
   readonly ticketTypes: readonly TicketTemplateInput[];
+  /** Absent : le rendez-vous garde les siens (`DEFAULT_PAYMENT` à sa déclaration). */
+  readonly payment?: PaymentSettingsInput | undefined;
 }
 
 export interface RecurringSettings extends Timetable {
   readonly title: LocalizedText;
   readonly ticketTypes: readonly TicketTemplate[];
+  /** Ce que chaque date recopie de comment l'événement se paie. */
+  readonly payment: PaymentSettings;
 }
 
 const MAX_EVERY_WEEKS = 4;
@@ -57,10 +91,15 @@ const MINUTES_A_DAY = 24 * 60;
 const MAX_MINUTES_BEFORE = MAX_PERIOD_DAYS * MINUTES_A_DAY;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
 
-/** @throws {InvalidRecurringSettingsError} un réglage impossible, nommé. */
+/**
+ * `held` : les réglages en place, d'où viennent ceux que l'envoi ne dit pas.
+ *
+ * @throws {InvalidRecurringSettingsError} un réglage impossible, nommé.
+ */
 export function checkedSettings(
   input: RecurringSettingsInput,
   nextId: () => string,
+  held: RecurringSettings | null = null,
 ): RecurringSettings {
   assertPeriod(input);
   if (!TIME.test(input.startTime) || minutesOfDay(input.startTime) >= MINUTES_A_DAY) {
@@ -68,7 +107,7 @@ export function checkedSettings(
   }
   assertSessionNumbers(input, "Horaires");
   assertBefore(input.opensMinutesBefore, 0, "L'ouverture de la page");
-  const ticketTypes = templatesFrom(input.ticketTypes, nextId);
+  const ticketTypes = templatesFrom(input.ticketTypes, nextId, held?.ticketTypes ?? []);
   assertQuotasWithin(input.capacity, ticketTypes);
   const { startsOn, endsOn, everyWeeks, startTime, durationMinutes } = input;
   const { doorsMinutesBefore, capacity, opensMinutesBefore } = input;
@@ -83,6 +122,10 @@ export function checkedSettings(
     capacity,
     opensMinutesBefore,
     ticketTypes,
+    payment:
+      input.payment === undefined
+        ? (held?.payment ?? DEFAULT_PAYMENT)
+        : checkedPayment(input.payment),
   };
 }
 
@@ -90,7 +133,7 @@ export function checkedSettings(
 export function sayTemplate(template: TicketTemplate): string {
   const { salesOpenMinutesBefore: opens, salesCloseMinutesBefore: closes } = template;
   return [
-    sayTicketType({ ...template, salesOpenAt: null, salesCloseAt: null }),
+    sayTicketType({ ...template, salesOpenAt: null, salesCloseAt: null, steps: [] }),
     ...(opens === null ? [] : [`vente dès ${String(opens)} min avant`]),
     ...(closes === null ? [] : [`jusqu'à ${String(closes)} min avant`]),
   ].join(", ");
@@ -122,20 +165,30 @@ function assertPeriod({ startsOn, endsOn, everyWeeks }: Cadence): void {
 function templatesFrom(
   inputs: readonly TicketTemplateInput[],
   nextId: () => string,
+  held: readonly TicketTemplate[],
 ): readonly TicketTemplate[] {
   const types = ticketTypesFrom(
     [],
-    inputs.map(({ name, priceCents, quota, maxPerOrder }) => ({
-      name,
-      priceCents,
-      quota,
-      maxPerOrder,
-      salesOpenAt: null,
-      salesCloseAt: null,
-    })),
+    inputs.map((input, i) => {
+      const was = held[i];
+      return {
+        name: input.name,
+        priceCents: input.priceCents,
+        quota: input.quota,
+        maxPerOrder: input.maxPerOrder,
+        salesOpenAt: null,
+        salesCloseAt: null,
+        vatRatePercent: input.vatRatePercent ?? keep(input, was, "vatRatePercent"),
+        floorCents: input.floorCents ?? keep(input, was, "floorCents"),
+        ceilingCents: input.ceilingCents ?? keep(input, was, "ceilingCents"),
+        hidden: input.hidden ?? was?.hidden ?? false,
+      };
+    }),
     nextId,
   );
-  return types.map(({ id, name, priceCents, quota, maxPerOrder }, i) => {
+  return types.map((type, i) => {
+    const { id, name, priceCents, quota, maxPerOrder } = type;
+    const { vatRate, floorCents, ceilingCents, hidden } = type;
     const salesOpenMinutesBefore = inputs[i]?.salesOpenMinutesBefore ?? null;
     const salesCloseMinutesBefore = inputs[i]?.salesCloseMinutesBefore ?? null;
     const of = `Tarif « ${name.fr} » : `;
@@ -149,8 +202,23 @@ function templatesFrom(
       throw new InvalidRecurringSettingsError(`${of}la vente doit fermer après son ouverture.`);
     }
     const bounds = { salesOpenMinutesBefore, salesCloseMinutesBefore };
-    return { id, name, priceCents, quota, maxPerOrder, ...bounds };
+    const pricing = { vatRate, floorCents, ceilingCents, hidden };
+    return { id, name, priceCents, quota, maxPerOrder, ...bounds, ...pricing };
   });
+}
+
+type Kept = "vatRatePercent" | "floorCents" | "ceilingCents";
+
+/** Ce que le tarif modèle de même rang disait, quand l'envoi ne dit rien ; `null` : posé vide. */
+function keep(
+  input: TicketTemplateInput,
+  was: TicketTemplate | undefined,
+  key: Kept,
+): number | null {
+  if (input[key] === null || was === undefined) {
+    return null;
+  }
+  return key === "vatRatePercent" ? (was.vatRate?.percent ?? null) : was[key];
 }
 
 function assertBefore(minutes: number | null, min: number, what: string): void {

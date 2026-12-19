@@ -4,6 +4,7 @@ import {
   type FolieEventEventSlug as SlugRow,
   type FolieEventSession as SessionRow,
   type FolieEventTicketType as TicketTypeRow,
+  type FolieEventTicketTypePriceStep as PriceStepRow,
 } from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import { localizedColumn, readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
@@ -12,19 +13,34 @@ import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
 import type { EventOrigin } from "../domain/entities/event-origin.js";
 import type { EventSnapshot } from "../domain/entities/event.js";
 import type { Session } from "../domain/entities/session-list.js";
+import type { PriceStep } from "../domain/entities/price-ladder.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
+import {
+  paymentColumns,
+  readPayment,
+  readTicketPricing,
+  ticketPricingColumns,
+} from "./pricing-columns.js";
 
 /** Ce qu'il faut pour relire un événement entier : ses lignes en service, et son adresse courante. */
 export const WITH_PARTS = {
   slugs: { where: { isCurrent: true } },
   sessions: { where: { archivedAt: null }, orderBy: [{ startsAt: "asc" }, { id: "asc" }] },
-  ticketTypes: { where: { archivedAt: null }, orderBy: [{ position: "asc" }, { id: "asc" }] },
+  ticketTypes: {
+    where: { archivedAt: null },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+    include: {
+      priceSteps: { where: { archivedAt: null }, orderBy: [{ position: "asc" }, { id: "asc" }] },
+    },
+  },
 } satisfies Prisma.FolieEventEventInclude;
 
 export type EventWithParts = EventRow & {
   readonly slugs: readonly SlugRow[];
   readonly sessions: readonly SessionRow[];
-  readonly ticketTypes: readonly TicketTypeRow[];
+  readonly ticketTypes: readonly (TicketTypeRow & {
+    readonly priceSteps: readonly PriceStepRow[];
+  })[];
 };
 
 export function toSnapshot(row: EventWithParts): EventSnapshot {
@@ -61,7 +77,16 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
       maxPerOrder: type.maxPerOrder,
       salesOpenAt: type.salesOpenAt,
       salesCloseAt: type.salesCloseAt,
+      ...readTicketPricing(type, "ticket_type"),
+      steps: type.priceSteps.map(({ id, fromRank, fromAt, priceCents, manualBy }): PriceStep => ({
+        id,
+        fromRank,
+        fromAt,
+        priceCents,
+        manualBy,
+      })),
     })),
+    payment: readPayment(row, "event"),
     status: row.status,
     cancellationReason: row.cancellationReason,
     archiveReason: row.archiveReason,
@@ -81,6 +106,7 @@ export function eventColumns(event: EventSnapshot) {
     venueId: event.venueId,
     themeId: event.themeId,
     offerQuota: event.offerQuota,
+    ...paymentColumns(event.payment),
     ...standingColumns(event),
   };
 }
@@ -112,9 +138,32 @@ export function sessionColumns({ id, ...columns }: Session) {
   return { id, columns };
 }
 
-export function ticketTypeColumns({ id, name, ...columns }: TicketType, position: number) {
+export function ticketTypeColumns(type: TicketType, position: number) {
+  const { id, name, priceCents, quota, maxPerOrder, salesOpenAt, salesCloseAt } = type;
   return {
     id,
-    columns: { ...columns, position, name: localizedColumn(FOLIE_EVENT_LANGUAGES, name) },
+    columns: {
+      priceCents,
+      quota,
+      maxPerOrder,
+      salesOpenAt,
+      salesCloseAt,
+      ...ticketPricingColumns(type),
+      position,
+      name: localizedColumn(FOLIE_EVENT_LANGUAGES, name),
+    },
   };
+}
+
+/** Les marches d'un tarif, à leur rang dans l'échelle. */
+export function priceStepRows({ id: ticketTypeId, steps }: TicketType) {
+  return steps.map(({ id, fromRank, fromAt, priceCents, manualBy }, position) => ({
+    id,
+    ticketTypeId,
+    position,
+    fromRank,
+    fromAt,
+    priceCents,
+    manualBy,
+  }));
 }

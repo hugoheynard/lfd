@@ -11,6 +11,7 @@ import { Event, type EventSnapshot } from "../event.js";
 import type { EventStatus, EventTransition } from "../event-lifecycle.js";
 import type { PublicationConditions } from "../publishability.js";
 import { NO_SEATS_IN_USE } from "../seats-in-use.js";
+import { DEFAULT_PAYMENT } from "../event-payment.js";
 
 // Les dates sont le sujet : elles ne se comparent qu'entre elles, jamais à l'horloge.
 const BEFORE = new Date("2026-03-01T10:00:00.000Z");
@@ -28,6 +29,11 @@ const TICKET = {
   maxPerOrder: 6,
   salesOpenAt: null,
   salesCloseAt: null,
+  vatRate: null,
+  floorCents: null,
+  ceilingCents: null,
+  hidden: false,
+  steps: [],
 };
 const TICKET_INPUT = { ...TICKET };
 const SESSION = { id: "s1", doorsAt: START, startsAt: START, endsAt: END, capacity: 500 };
@@ -50,6 +56,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     cancellationReason: status === "cancelled" ? "Neige" : null,
     archiveReason: null,
     origin: null,
+    payment: DEFAULT_PAYMENT,
     offerQuota: null,
     version: SEEN,
     ...over,

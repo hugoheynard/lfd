@@ -89,6 +89,11 @@ export const eventTicketTypesSchema = z.strictObject({
       maxPerOrder: z.number(),
       salesOpenAt: momentSchema.nullable(),
       salesCloseAt: momentSchema.nullable(),
+      /** Absents : le tarif garde les siens (`TicketTypeInput`). */
+      vatRatePercent: z.number().nullable().optional(),
+      floorCents: z.number().nullable().optional(),
+      ceilingCents: z.number().nullable().optional(),
+      hidden: z.boolean().optional(),
     }),
   ),
 }) satisfies z.ZodType<SetFolieEventTicketTypesPayload>;

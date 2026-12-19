@@ -22,6 +22,7 @@ import {
   SetEventTicketTypesHandler,
 } from "../set-event-ticket-types.js";
 import { WithdrawEventCommand, WithdrawEventHandler } from "../withdraw-event.js";
+import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // Les dates sont le sujet : l'horloge du test est fixée, rien ne la compare.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -37,6 +38,11 @@ const TICKET = {
   maxPerOrder: 6,
   salesOpenAt: null,
   salesCloseAt: null,
+  vatRate: null,
+  floorCents: null,
+  ceilingCents: null,
+  hidden: false,
+  steps: [],
 };
 
 function published(): Event {
@@ -57,6 +63,7 @@ function published(): Event {
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    payment: DEFAULT_PAYMENT,
     offerQuota: null,
     version: SEEN,
   });

@@ -3,6 +3,7 @@ import { InvalidOfferQuotaError } from "../../value-objects/offer-quota.js";
 import { EventNotEditableError } from "../../errors/event-errors.js";
 import type { EventStatus } from "../event-lifecycle.js";
 import { Event } from "../event.js";
+import { DEFAULT_PAYMENT } from "../event-payment.js";
 
 const SEEN = 4;
 
@@ -20,6 +21,7 @@ function event(status: EventStatus, offerQuota: number | null = null): Event {
     themeId: null,
     sessions: [],
     ticketTypes: [],
+    payment: DEFAULT_PAYMENT,
     status,
     cancellationReason: status === "cancelled" ? "Neige" : null,
     archiveReason: null,

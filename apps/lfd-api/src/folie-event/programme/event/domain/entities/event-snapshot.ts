@@ -1,6 +1,7 @@
 import type { EventDetails } from "./event-details.js";
 import type { Standing } from "./event-lifecycle.js";
 import type { EventOrigin } from "./event-origin.js";
+import type { PaymentSettings } from "./event-payment.js";
 import type { EventState } from "./event-state.js";
 import type { Session } from "./session-list.js";
 import type { TicketType } from "./ticket-type-list.js";
@@ -17,6 +18,7 @@ export interface EventIdentity {
 export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly sessions: readonly Session[];
   readonly ticketTypes: readonly TicketType[];
+  readonly payment: PaymentSettings;
   /** `null` : un événement isolé. */
   readonly origin: EventOrigin | null;
   /** Le nombre de billets offerts au plus ; `null` : sans quota. */
@@ -29,13 +31,14 @@ export function fromSnapshot(row: EventSnapshot): {
   readonly identity: EventIdentity;
   readonly state: EventState;
 } {
-  const { id, number, legalEntityId, sessions, ticketTypes, version, origin, offerQuota, ...rest } =
+  const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
-  const { status, cancellationReason, archiveReason, ...details } = rest;
+  const { offerQuota, ...others } = rest;
+  const { status, cancellationReason, archiveReason, ...details } = others;
   return {
     identity: { id, number, legalEntityId },
     state: {
-      content: { details, sessions, ticketTypes },
+      content: { details, sessions, ticketTypes, payment },
       standing: { status, cancellationReason, archiveReason },
       origin,
       offerQuota,
@@ -46,12 +49,13 @@ export function fromSnapshot(row: EventSnapshot): {
 
 /** L'inverse de `fromSnapshot` : la ligne que le dépôt écrit. */
 export function toSnapshot(identity: EventIdentity, state: EventState): EventSnapshot {
-  const { details, sessions, ticketTypes } = state.content;
+  const { details, sessions, ticketTypes, payment } = state.content;
   return {
     ...identity,
     ...details,
     sessions,
     ticketTypes,
+    payment,
     ...state.standing,
     origin: state.origin,
     offerQuota: state.offerQuota,

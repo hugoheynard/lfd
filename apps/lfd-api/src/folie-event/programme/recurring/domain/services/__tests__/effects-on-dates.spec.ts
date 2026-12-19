@@ -3,6 +3,7 @@ import type { EventContent } from "../../../../event/domain/entities/event-conte
 import type { EventStatus } from "../../../../event/domain/entities/event-lifecycle.js";
 import { effectsOnDates, type CalendarChange } from "../effects-on-dates.js";
 import type { PlannedDay } from "../recurring-calendar.js";
+import { DEFAULT_PAYMENT } from "../../../../event/domain/entities/event-payment.js";
 
 /**
  * Le tableau 5.5 (`plan-e1.md`), colonnes « modifier » et « raccourcir ».
@@ -32,6 +33,7 @@ const content = (capacity: number): EventContent => ({
   },
   sessions: [{ id: "s", doorsAt: START, startsAt: START, endsAt: END, capacity }],
   ticketTypes: [],
+  payment: DEFAULT_PAYMENT,
 });
 function date(status: EventStatus, { handEdited = false, day = DAY } = {}): Event {
   const born = Event.dateOf(

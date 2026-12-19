@@ -8,6 +8,7 @@
     "FolieEventEventSlug": "programme",
     "FolieEventSession": "programme",
     "FolieEventTicketType": "programme",
+    "FolieEventTicketTypePriceStep": "programme",
     "FolieEventEventNumberCounter": "programme",
     "FolieEventRecurringEvent": "programme",
     "FolieEventRecurringEventDay": "programme",

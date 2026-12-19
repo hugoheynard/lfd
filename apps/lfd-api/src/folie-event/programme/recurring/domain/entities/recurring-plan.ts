@@ -1,4 +1,5 @@
 import { assertSelectable, type Choice } from "../../../event/domain/entities/event-choices.js";
+import { samePayment, sayPayment } from "../../../event/domain/entities/event-payment.js";
 import { sameText, type LocalizedText } from "../../../shared/domain/localized-text.js";
 import { InvalidRecurringSettingsError } from "../errors/recurring-errors.js";
 import {
@@ -38,6 +39,7 @@ export type PlanChanges = { readonly [K in keyof Plain]?: Change<Plain[K]> } & {
   readonly venueId?: Change<string>;
   readonly rotation?: Change<readonly string[]>;
   readonly ticketTypes?: Change<readonly string[]>;
+  readonly payment?: Change<string>;
 };
 
 const MAX_ROTATION = 60;
@@ -71,7 +73,7 @@ export function checkedPlan(
     const themeId = held?.rotation.includes(theme.id) === true ? theme.id : null;
     assertSelectable(legalEntityId, { venue: null, theme }, { venueId: null, themeId });
   }
-  const settings = checkedSettings(input, nextId);
+  const settings = checkedSettings(input, nextId, held?.settings ?? null);
   const ticketTypes = settings.ticketTypes.map((type, i) => ({
     ...type,
     id: held?.settings.ticketTypes[i]?.id ?? type.id,
@@ -102,6 +104,9 @@ export function planChanges(from: RecurringPlan, to: RecurringPlan): PlanChanges
       ? {}
       : { rotation: { from: from.rotation, to: to.rotation } }),
     ...(sameList(...templates) ? {} : { ticketTypes: { from: templates[0], to: templates[1] } }),
+    ...(samePayment(a.payment, b.payment)
+      ? {}
+      : { payment: { from: sayPayment(a.payment), to: sayPayment(b.payment) } }),
   };
   return Object.keys(changes).length === 0 ? null : changes;
 }

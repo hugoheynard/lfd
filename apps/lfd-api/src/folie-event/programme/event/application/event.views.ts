@@ -36,8 +36,14 @@ export function eventView(record: EventRecord): FolieEventEventView {
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
     sessions: event.sessions.map((session) => sessionView(session, venue?.maxAttendance ?? null)),
-    ticketTypes: event.ticketTypes.map((type) => ({
-      ...type,
+    // Taux, bornes, « caché » et échelle n'y sont pas : aucun écran ne les lit encore,
+    // et l'écran renvoie la liste telle qu'il la reçoit.
+    ticketTypes: event.ticketTypes.map(({ id, name, priceCents, quota, maxPerOrder, ...type }) => ({
+      id,
+      name,
+      priceCents,
+      quota,
+      maxPerOrder,
       salesOpenAt: localOrNull(type.salesOpenAt),
       salesCloseAt: localOrNull(type.salesCloseAt),
     })),

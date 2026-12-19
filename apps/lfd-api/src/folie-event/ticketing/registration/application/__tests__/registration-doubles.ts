@@ -36,6 +36,11 @@ export const TICKET_TYPE = {
   maxPerOrder: 4,
   salesOpenAt: null,
   salesCloseAt: null,
+  vatRate: null,
+  floorCents: null,
+  ceilingCents: null,
+  hidden: false,
+  steps: [],
 };
 
 export function openSession(over: Partial<OpenSession> = {}): OpenSession {

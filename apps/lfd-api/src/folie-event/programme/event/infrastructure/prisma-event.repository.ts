@@ -10,6 +10,7 @@ import { EventRepository } from "../domain/ports/event.repository.js";
 import {
   birthColumns,
   eventColumns,
+  priceStepRows,
   standingColumns,
   sessionColumns,
   ticketTypeColumns,
@@ -89,6 +90,7 @@ export class PrismaEventRepository extends EventRepository {
     await this.saveSlug(snapshot);
     await this.saveSessions(snapshot, at);
     await this.saveTicketTypes(snapshot, at);
+    await this.savePriceSteps(snapshot, at);
   }
 
   /** Une adresse donnée reste à son événement ; il peut reprendre une de ses anciennes. */
@@ -160,6 +162,33 @@ export class PrismaEventRepository extends EventRepository {
     });
     for (const { id, columns } of lines.filter((line) => known.has(line.id))) {
       await this.prisma.folieEventTicketType.update({ where: { id }, data: columns });
+    }
+  }
+
+  /** Une marche retirée de l'échelle est archivée : une garde peut encore la citer. */
+  private async savePriceSteps(
+    { id: eventId, ticketTypes }: EventSnapshot,
+    at: Date,
+  ): Promise<void> {
+    const rows = ticketTypes.flatMap(priceStepRows);
+    const held = await this.prisma.folieEventTicketTypePriceStep.findMany({
+      where: { ticketType: { eventId }, archivedAt: null },
+      select: { id: true },
+    });
+    const known = new Set(held.map((row) => row.id));
+    await this.prisma.folieEventTicketTypePriceStep.updateMany({
+      where: {
+        ticketType: { eventId },
+        archivedAt: null,
+        id: { notIn: rows.map(({ id }) => id) },
+      },
+      data: { archivedAt: at },
+    });
+    await this.prisma.folieEventTicketTypePriceStep.createMany({
+      data: rows.filter(({ id }) => !known.has(id)),
+    });
+    for (const { id, ...columns } of rows.filter((row) => known.has(row.id))) {
+      await this.prisma.folieEventTicketTypePriceStep.update({ where: { id }, data: columns });
     }
   }
 }

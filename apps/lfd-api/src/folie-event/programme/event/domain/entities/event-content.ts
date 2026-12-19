@@ -4,7 +4,9 @@ import { CopyDayRequiredError, QuotaAboveCapacityError } from "../errors/event-e
 import { daysBetween, instantOf, shifted } from "../value-objects/paris-moment.js";
 import type { ChoiceIds } from "./event-choices.js";
 import { detailsChanges, type EventDetails } from "./event-details.js";
+import { samePayment, type PaymentSettings } from "./event-payment.js";
 import { sayTheSame } from "./line-changes.js";
+import type { PriceStep } from "./price-ladder.js";
 import {
   minutesBetween,
   saySession,
@@ -15,11 +17,12 @@ import {
 } from "./session-list.js";
 import { sayTicketType, type TicketType } from "./ticket-type-list.js";
 
-/** Ce que l'équipe saisit : la fiche, les séances et les tarifs. */
+/** Ce que l'équipe saisit : la fiche, les séances, les tarifs et comment l'événement se paie. */
 export interface EventContent {
   readonly details: EventDetails;
   readonly sessions: readonly Session[];
   readonly ticketTypes: readonly TicketType[];
+  readonly payment: PaymentSettings;
 }
 
 export interface CopyTarget {
@@ -50,12 +53,14 @@ export function assertQuotasWithin(
 /**
  * Le même contenu, ses séances et ses dates de vente décalées pour que la
  * première séance tombe `day`. Les horaires restent : 22 h reste 22 h. La date
- * d'ouverture de la page ne suit pas.
+ * d'ouverture de la page ne suit pas. L'échelle de prix suit, ses dates
+ * décalées comme la vente ; un changement à la main reste à l'original : il
+ * disait « maintenant », pas une date de la soirée.
  *
  * @throws {CopyDayRequiredError} il y a des séances, et aucun jour n'est donné.
  */
 export function copiedContent(
-  { details, sessions, ticketTypes }: EventContent,
+  { details, sessions, ticketTypes, payment }: EventContent,
   to: CopyTarget,
   choices: ChoiceIds,
 ): EventContent {
@@ -74,7 +79,11 @@ export function copiedContent(
       id: to.nextId(),
       salesOpenAt: moved(type.salesOpenAt),
       salesCloseAt: moved(type.salesCloseAt),
+      steps: type.steps
+        .filter((step) => step.manualBy === null)
+        .map((step): PriceStep => ({ ...step, id: to.nextId(), fromAt: moved(step.fromAt) })),
     })),
+    payment,
   };
 }
 
@@ -90,6 +99,7 @@ export function withKeptIds(held: EventContent, next: EventContent): EventConten
       ...line,
       id: held.ticketTypes[i]?.id ?? line.id,
     })),
+    payment: next.payment,
   };
 }
 
@@ -98,7 +108,8 @@ export function saysTheSame(a: EventContent, b: EventContent): boolean {
   return (
     detailsChanges(a.details, b.details) === null &&
     sayTheSame(a.sessions, b.sessions, saySession) &&
-    sayTheSame(a.ticketTypes, b.ticketTypes, sayTicketType)
+    sayTheSame(a.ticketTypes, b.ticketTypes, sayTicketType) &&
+    samePayment(a.payment, b.payment)
   );
 }
 

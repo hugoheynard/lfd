@@ -7,6 +7,7 @@ import { Event } from "../event.js";
 import type { EventContent } from "../event-content.js";
 import type { EventStatus } from "../event-lifecycle.js";
 import { NO_SEATS_IN_USE } from "../seats-in-use.js";
+import { DEFAULT_PAYMENT } from "../event-payment.js";
 
 /**
  * Les cases du tableau 5.5 (`plan-e1.md`) qui se jouent sur la date. Les dates
@@ -40,8 +41,14 @@ function content(prefix: string, capacity = 500): EventContent {
         maxPerOrder: 6,
         salesOpenAt: null,
         salesCloseAt: null,
+        vatRate: null,
+        floorCents: null,
+        ceilingCents: null,
+        hidden: false,
+        steps: [],
       },
     ],
+    payment: DEFAULT_PAYMENT,
   };
 }
 const IDENTITY = { id: "e1", number: "EV-2026-0042", legalEntityId: "arcs" };

@@ -55,7 +55,9 @@ export function dateContent(
         id: nextId(),
         salesOpenAt: before(salesOpenMinutesBefore),
         salesCloseAt: before(salesCloseMinutesBefore),
+        steps: [],
       }),
     ),
+    payment: settings.payment,
   };
 }

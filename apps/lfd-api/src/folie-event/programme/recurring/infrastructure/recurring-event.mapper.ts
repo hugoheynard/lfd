@@ -1,6 +1,12 @@
 import type { Prisma } from "../../../../platform/database/client/client.js";
 import { localizedColumn, readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
 import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
+import {
+  paymentColumns,
+  readPayment,
+  readTicketPricing,
+  ticketPricingColumns,
+} from "../../event/infrastructure/pricing-columns.js";
 import { dayColumn, readDayColumn } from "../../shared/infrastructure/day-column.js";
 import type { RecurringEventSnapshot } from "../domain/entities/recurring-event.js";
 import type { DayMark } from "../domain/services/recurring-calendar.js";
@@ -46,7 +52,9 @@ export function toSnapshot(row: RecurringRow): RecurringEventSnapshot {
       maxPerOrder: type.maxPerOrder,
       salesOpenMinutesBefore: type.salesOpenMinutesBefore,
       salesCloseMinutesBefore: type.salesCloseMinutesBefore,
+      ...readTicketPricing(type, "recurring_ticket_type"),
     })),
+    payment: readPayment(row, "recurring_event"),
     rotation: row.themes.map(({ themeId }) => themeId),
     marks: row.days.map(({ day, added, skipped, themeId }) => ({
       day: readDayColumn(day),
@@ -74,17 +82,21 @@ export function recurringColumns(recurring: RecurringEventSnapshot) {
     doorsMinutesBefore,
     capacity,
     opensMinutesBefore: rest.opensMinutesBefore,
+    ...paymentColumns(rest.payment),
     version: rest.version,
   };
 }
 
 export function templateRows({ id: recurringEventId, ticketTypes }: RecurringEventSnapshot) {
-  return ticketTypes.map(({ name, ...type }, position) => ({
-    ...type,
-    recurringEventId,
-    position,
-    name: localizedColumn(FOLIE_EVENT_LANGUAGES, name),
-  }));
+  return ticketTypes.map(
+    ({ name, vatRate, floorCents, ceilingCents, hidden, ...type }, position) => ({
+      ...type,
+      ...ticketPricingColumns({ vatRate, floorCents, ceilingCents, hidden }),
+      recurringEventId,
+      position,
+      name: localizedColumn(FOLIE_EVENT_LANGUAGES, name),
+    }),
+  );
 }
 
 export function rotationRows({ id, legalEntityId, rotation }: RecurringEventSnapshot) {

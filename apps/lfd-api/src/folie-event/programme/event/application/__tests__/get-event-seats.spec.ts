@@ -6,6 +6,7 @@ import { Event } from "../../domain/entities/event.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventReader, type EventRecord } from "../../domain/ports/event.reader.js";
 import { GetEventSeatsHandler, GetEventSeatsQuery } from "../get-event-seats.js";
+import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // Les dates sont le sujet : rien ne les compare à l'horloge.
 const START = new Date("2026-03-20T21:00:00.000Z");
@@ -37,6 +38,11 @@ function record(): EventRecord {
         maxPerOrder: 6,
         salesOpenAt: null,
         salesCloseAt: null,
+        vatRate: null,
+        floorCents: null,
+        ceilingCents: null,
+        hidden: false,
+        steps: [],
       },
       {
         id: "t2",
@@ -46,12 +52,18 @@ function record(): EventRecord {
         maxPerOrder: 6,
         salesOpenAt: null,
         salesCloseAt: null,
+        vatRate: null,
+        floorCents: null,
+        ceilingCents: null,
+        hidden: false,
+        steps: [],
       },
     ],
     status: "published",
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    payment: DEFAULT_PAYMENT,
     offerQuota: null,
     version: 1,
   });

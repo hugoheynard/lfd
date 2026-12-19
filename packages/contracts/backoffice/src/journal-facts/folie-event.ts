@@ -123,6 +123,18 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.archived": onEvent(),
   "folie_event_event.restored": onEvent(),
   "folie_event_event.offer_quota_changed": onEvent({ offerQuota: count().nullable() }),
+  /** Comment l'événement se paie (`plan-e4.md`, § 5.1), avant et après, en mots. */
+  "folie_event_event.payment_changed": onEvent({ from: z.string(), to: z.string() }),
+  /**
+   * L'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : ses marches avant et
+   * après, en mots. Le sujet est le tarif ; qui et quand sont ceux du fait.
+   */
+  "folie_event_ticket_type.price_changed": onRecord({
+    eventId: z.string().min(1),
+    number: z.string().min(1),
+    from: z.array(z.string()),
+    to: z.array(z.string()),
+  }),
   "folie_event_recurring_event.declared": onRecord(),
   "folie_event_recurring_event.changed": onRecord({
     changes: changes({
@@ -138,6 +150,7 @@ export const FOLIE_EVENT_FACTS = {
       opensMinutesBefore: minutes().nullable(),
       themes: z.string().nullable(),
       ticketTypes: z.string().nullable(),
+      payment: z.string(),
     }),
     updatedDates: count(),
     setAsideDates: count(),

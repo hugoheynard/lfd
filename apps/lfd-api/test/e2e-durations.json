@@ -341,6 +341,7 @@
   "test/folie-event-journal-wall.e2e-spec.ts": 10060,
   "test/folie-event-lifecycle.e2e-spec.ts": 15186,
   "test/folie-event-offered-tickets.e2e-spec.ts": 19336,
+  "test/folie-event-pricing.e2e-spec.ts": 12681,
   "test/folie-event-programme.e2e-spec.ts": 16095,
   "test/folie-event-public.e2e-spec.ts": 32243,
   "test/folie-event-recurring.e2e-spec.ts": 21776,

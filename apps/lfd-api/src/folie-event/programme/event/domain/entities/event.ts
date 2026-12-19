@@ -38,6 +38,18 @@ import type { SessionInput } from "./session-list.js";
 import type { TicketTypeInput } from "./ticket-type-list.js";
 import { assertPublishable, cancelled, moved } from "./event-standing.js";
 import {
+  DEFAULT_PAYMENT,
+  type PaymentSettings,
+  type PaymentSettingsInput,
+} from "./event-payment.js";
+import {
+  paymentSet,
+  priceStepsSet,
+  type LadderEdit,
+  type PriceChange,
+  type SaidChange,
+} from "./event-pricing.js";
+import {
   DRAFT_OR_ONLINE,
   DRAFT_ONLY,
   detailsCorrected,
@@ -70,7 +82,10 @@ export class Event {
   static draft(identity: EventIdentity, input: EventDetailsInput, choices: EventChoices): Event {
     assertSelectable(identity.legalEntityId, choices, null);
     const details = checkedDetails(input, idsOf(choices));
-    return new Event(identity, newState({ details, sessions: [], ticketTypes: [] }));
+    return new Event(
+      identity,
+      newState({ details, sessions: [], ticketTypes: [], payment: DEFAULT_PAYMENT }),
+    );
   }
 
   /** Une date d'un rendez-vous : un brouillon complet, qui vit ensuite sa vie. */
@@ -196,6 +211,24 @@ export class Event {
       (before, after) => assertTicketTypesHoldTaken(before, after, inUse),
     );
     return this.follow(next) ? edit.changes : null;
+  }
+
+  get payment(): PaymentSettings {
+    return this.state.content.payment;
+  }
+
+  /** Règle comment l'événement se paie (`event-pricing.ts`). `null` : rien ne change. */
+  setPayment(input: PaymentSettingsInput, seenVersion: number): SaidChange<string> | null {
+    const next = paymentSet(this.state, input, seenVersion, this.title);
+    this.state = next?.state ?? this.state;
+    return next?.change ?? null;
+  }
+
+  /** Règle l'échelle de prix d'un tarif (`event-pricing.ts`). `null` : rien ne change. */
+  setPriceSteps(edit: LadderEdit, nextId: () => string, seenVersion: number): PriceChange | null {
+    const next = priceStepsSet(this.state, edit, nextId, seenVersion, this.title);
+    this.state = next?.state ?? this.state;
+    return next?.change ?? null;
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */

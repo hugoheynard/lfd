@@ -8,6 +8,7 @@ import type {
 import { z } from "zod";
 
 import { idFilter } from "../../../../platform/shared/http/query-filters.js";
+import { paymentSettingsSchema } from "../../event/http/event-sales-payloads.js";
 import { localizedInputSchema, seenVersionSchema } from "../../shared/http/programme-payloads.js";
 
 /** La forme seulement : les refus de fond sont au domaine, dans ses mots. */
@@ -34,8 +35,15 @@ const recurringPlanSchema = z.strictObject({
       maxPerOrder: z.number(),
       salesOpenMinutesBefore: z.number().nullable(),
       salesCloseMinutesBefore: z.number().nullable(),
+      /** Absents : ceux du tarif modèle de même rang (`TicketTemplateInput`). */
+      vatRatePercent: z.number().nullable().optional(),
+      floorCents: z.number().nullable().optional(),
+      ceilingCents: z.number().nullable().optional(),
+      hidden: z.boolean().optional(),
     }),
   ),
+  /** Absent : le rendez-vous garde les siens. */
+  payment: paymentSettingsSchema.optional(),
 });
 
 export const declareRecurringEventSchema = recurringPlanSchema.extend({

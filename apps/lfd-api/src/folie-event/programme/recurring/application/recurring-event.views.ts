@@ -29,7 +29,16 @@ export function recurringEventView(record: RecurringEventRecord): FolieEventRecu
     doorsMinutesBefore,
     capacity,
     opensMinutesBefore,
-    ticketTypes,
+    // Taux, bornes et « caché » n'y sont pas : aucun écran ne les lit encore.
+    ticketTypes: ticketTypes.map((type) => ({
+      id: type.id,
+      name: type.name,
+      priceCents: type.priceCents,
+      quota: type.quota,
+      maxPerOrder: type.maxPerOrder,
+      salesOpenMinutesBefore: type.salesOpenMinutesBefore,
+      salesCloseMinutesBefore: type.salesCloseMinutesBefore,
+    })),
     rotation: record.recurring.rotation.flatMap((id) => record.themes.get(id) ?? []),
   };
 }

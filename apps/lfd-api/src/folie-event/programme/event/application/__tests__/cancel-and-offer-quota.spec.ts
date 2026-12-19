@@ -16,6 +16,7 @@ import { Event } from "../../domain/entities/event.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { CancelEventCommand, CancelEventHandler } from "../cancel-event.js";
 import { SetOfferQuotaCommand, SetOfferQuotaHandler } from "../set-offer-quota.js";
+import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // L'horloge est fixée : l'instant n'est que transmis à la billetterie.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -36,6 +37,7 @@ function published(): Event {
     themeId: null,
     sessions: [],
     ticketTypes: [],
+    payment: DEFAULT_PAYMENT,
     status: "published",
     cancellationReason: null,
     archiveReason: null,

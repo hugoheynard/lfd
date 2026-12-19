@@ -648,6 +648,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticket_type_price_step.manual_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a changé à la main le prix d'un tarif de Folie Event : l'historique des prix dit par qui (`folie_event.ticket_type_price_step`, documentation/folie-event/plan-e4.md, § 5.5). Une marche à la main ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.door_access.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

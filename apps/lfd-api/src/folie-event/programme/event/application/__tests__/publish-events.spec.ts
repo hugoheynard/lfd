@@ -19,6 +19,7 @@ import {
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { PublicationChecks } from "../publication-checks.js";
 import { PublishEventsCommand, PublishEventsHandler } from "../publish-events.js";
+import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // Les dates sont le sujet : l'horloge du test est fixée.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -49,12 +50,18 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
         maxPerOrder: 6,
         salesOpenAt: null,
         salesCloseAt: null,
+        vatRate: null,
+        floorCents: null,
+        ceilingCents: null,
+        hidden: false,
+        steps: [],
       },
     ],
     status: "draft",
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    payment: DEFAULT_PAYMENT,
     offerQuota: null,
     version: 1,
   });

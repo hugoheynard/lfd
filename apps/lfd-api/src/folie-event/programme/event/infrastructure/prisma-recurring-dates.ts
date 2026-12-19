@@ -10,6 +10,7 @@ import { DatesConflictError } from "../domain/errors/event-errors.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { RecurringDates } from "../domain/ports/recurring-dates.js";
 import { birthColumns, eventColumns, sessionColumns, ticketTypeColumns } from "./event.mapper.js";
+import { paymentColumns, ticketPricingColumns } from "./pricing-columns.js";
 
 @Injectable()
 export class PrismaRecurringDates extends RecurringDates {
@@ -85,16 +86,22 @@ export class PrismaRecurringDates extends RecurringDates {
     if (rows.some(({ legalEntityId }) => !scope.includes(legalEntityId))) {
       throw new CompanyNotManagedError();
     }
+    const payload = rows.map((row) => ({ ...row, ...paymentColumns(row.payment) }));
     await this.prisma.$executeRaw`
       UPDATE "folie_event"."event" e
       SET "title" = d."title", "text" = d."text", "poster_url" = d."posterUrl",
           "opens_at" = d."opensAt", "venue_id" = d."venueId", "theme_id" = d."themeId",
           "status" = d."status"::"folie_event"."event_status",
           "archive_reason" = d."archiveReason"::"folie_event"."archive_reason",
+          "vat_rate_percent" = d."vatRatePercent", "hold_minutes" = d."holdMinutes",
+          "late_payment_policy" = d."latePaymentPolicy", "payment_methods" = d."paymentMethods",
+          "card_account" = d."cardAccount",
           "version" = d."version"
-      FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS d(
+      FROM jsonb_to_recordset(${JSON.stringify(payload)}::jsonb) AS d(
         "id" text, "title" jsonb, "text" jsonb, "posterUrl" text, "opensAt" timestamptz,
-        "venueId" text, "themeId" text, "status" text, "archiveReason" text, "version" int)
+        "venueId" text, "themeId" text, "status" text, "archiveReason" text,
+        "vatRatePercent" numeric, "holdMinutes" int, "latePaymentPolicy" text,
+        "paymentMethods" text[], "cardAccount" text, "version" int)
       WHERE e."id" = d."id" AND e."legal_entity_id" = ANY(${companies})`;
     await this.saveLines(rows, ids, at);
   }
@@ -108,7 +115,12 @@ export class PrismaRecurringDates extends RecurringDates {
       lines.map((line) => ({ ...line, eventId })),
     );
     const ticketTypes = rows.flatMap(({ id: eventId, ticketTypes: lines }) =>
-      lines.map((line, position) => ({ ...line, eventId, position })),
+      lines.map((line, position) => ({
+        ...line,
+        ...ticketPricingColumns(line),
+        eventId,
+        position,
+      })),
     );
     const gone = (lines: readonly { readonly id: string }[]) => ({
       where: {
@@ -131,16 +143,21 @@ export class PrismaRecurringDates extends RecurringDates {
           "ends_at" = EXCLUDED."ends_at", "capacity" = EXCLUDED."capacity"`;
     await this.prisma.$executeRaw`
       INSERT INTO "folie_event"."ticket_type" ("id", "event_id", "position", "name", "price_cents",
-        "quota", "max_per_order", "sales_open_at", "sales_close_at")
+        "quota", "max_per_order", "sales_open_at", "sales_close_at", "vat_rate_percent",
+        "floor_cents", "ceiling_cents", "hidden")
       SELECT d."id", d."eventId", d."position", d."name", d."priceCents", d."quota",
-             d."maxPerOrder", d."salesOpenAt", d."salesCloseAt"
+             d."maxPerOrder", d."salesOpenAt", d."salesCloseAt", d."vatRatePercent",
+             d."floorCents", d."ceilingCents", d."hidden"
       FROM jsonb_to_recordset(${JSON.stringify(ticketTypes)}::jsonb) AS d(
         "id" text, "eventId" text, "position" int, "name" jsonb, "priceCents" int, "quota" int,
-        "maxPerOrder" int, "salesOpenAt" timestamptz, "salesCloseAt" timestamptz)
+        "maxPerOrder" int, "salesOpenAt" timestamptz, "salesCloseAt" timestamptz,
+        "vatRatePercent" numeric, "floorCents" int, "ceilingCents" int, "hidden" boolean)
       ON CONFLICT ("id") DO UPDATE
       SET "position" = EXCLUDED."position", "name" = EXCLUDED."name",
           "price_cents" = EXCLUDED."price_cents", "quota" = EXCLUDED."quota",
           "max_per_order" = EXCLUDED."max_per_order",
-          "sales_open_at" = EXCLUDED."sales_open_at", "sales_close_at" = EXCLUDED."sales_close_at"`;
+          "sales_open_at" = EXCLUDED."sales_open_at", "sales_close_at" = EXCLUDED."sales_close_at",
+          "vat_rate_percent" = EXCLUDED."vat_rate_percent", "floor_cents" = EXCLUDED."floor_cents",
+          "ceiling_cents" = EXCLUDED."ceiling_cents", "hidden" = EXCLUDED."hidden"`;
   }
 }

@@ -14,6 +14,14 @@ export const EVENT_FACTS = {
   archived: "folie_event_event.archived",
   restored: "folie_event_event.restored",
   offerQuotaChanged: "folie_event_event.offer_quota_changed",
+  paymentChanged: "folie_event_event.payment_changed",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const EVENT_SUBJECT = "folie_event_event";
+
+/** Des valeurs écrites : elles gardent leur nom. */
+export const TICKET_TYPE_FACTS = {
+  priceChanged: "folie_event_ticket_type.price_changed",
+} as const satisfies Readonly<Record<string, JournalFactType>>;
+
+export const TICKET_TYPE_SUBJECT = "folie_event_ticket_type";
