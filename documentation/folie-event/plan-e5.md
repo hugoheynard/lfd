@@ -4,8 +4,9 @@
 > **E5.1c** (`c376b2c94d`) : la demande de l'acheteur (q3) et l'aperçu ;
 > **E5.2** (`4ef64ffce4`) : l'annulation d'une soirée payante, son exécuteur et son suivi ;
 > **E5.3a** (`fb41e192c7`) : la lecture du billet reporté et réémis ;
-> **E5.3b bâti, pas commité** (2026-12-19) : le report d'une séance, la demande de
-> remboursement après report, et le compteur d'échecs de l'exécuteur (dette d'E5.2).
+> **E5.3b** (`db1b8ffe6c`) : le report d'une séance, la demande de remboursement après
+> report, et le compteur d'échecs de l'exécuteur (dette d'E5.2) ;
+> **E5.4 bâti, pas commité** (2026-12-19) : le bilan d'un événement.
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -973,3 +974,38 @@ venueId }`, droit `folie_event_programme`). La version vue est celle de
   billets » ne dit pas encore jusqu'à quand le remboursement après report se
   demande ; aucun e2e ne tue l'exécuteur entre le compte et la mise de côté (le
   compte est une écriture d'un rang, sous verrou).
+
+**E5.4** (aucune migration ; code sous
+`apps/lfd-api/src/folie-event/ticketing/report/`, route
+`GET /folie-event/admin/events/:id/report`, droit `folie_event_programme` — § 12.1) :
+
+- **Lu dans `folie_event` seul, en cinq requêtes de comptage**, la société dans chaque
+  `where` ; aucune ligne ne se charge pour être comptée en mémoire. Les formes sont
+  locales à la billetterie (`event-report.views.ts`), comme celles d'E5.2 : aucun
+  contrat du back-office ne bouge avant l'écran.
+- **Un billet se compte une fois, par sa vente.** Par origine (vendus, offerts,
+  gratuits) : émis = billets sans `reissued_from` ; tiennent = valides ou entrés ;
+  annulés = annulés **sauf** sous le motif `rescheduled`. Une chaîne de reports n'a
+  donc qu'un billet qui tient ou qui est annulé autrement, sans récursion. Les réémis
+  se comptent à part (`reissued`), les billets rendus par une décision aussi
+  (`refunded`). La valeur est celle des billets qui tiennent : le prix payé, la
+  valeur de l'offre (lue par `offer_id` ou `reissued_offer_id`), rien pour un gratuit.
+- **Deux nets, et c'est voulu.** Seule la ligne de décision porte un taux ; ce que
+  `payment` a rendu (`order_refund`) est par commande. Par taux : encaissé (prix payé
+  des billets vendus, réémis exclus), remboursement **décidé**, net = encaissé −
+  décidé. Au total : encaissé (`purchase.total_cents` des commandes payées),
+  décidé, **rendu** par `payment`, **à rendre** = Σ par commande de
+  max(décidé − rendu, 0), net = encaissé − rendu. Répartir le rendu d'une commande
+  entre ses taux aurait été inventer une répartition que personne n'a écrite.
+- **Une commande payée sans billet** (`paid_unfulfilled`) n'a pas de taux : son
+  encaissé se dit à part (`unticketedCents`) ; sa décision (sans ligne) rend tout son
+  encaissé.
+- **« Remboursé à la main » n'est pas déduit du net** : le montant rendu chez le
+  prestataire n'est écrit nulle part (E4). Le bilan dit le nombre de ces commandes et
+  leur encaissé (`refundedByHand`), sans fabriquer de montant. Doute : un écran qui
+  additionnerait les deux surévaluerait le net de ces commandes.
+- **Les présents** = billets entrés + entrées sans billet (`door_presence`, toutes
+  séances de l'événement, reportées comprises) ; les sorties se disent à part et ne
+  retirent personne.
+- **Ce qu'E5.4 ne fait pas** : l'écran du bilan (front) ; un détail par séance ou par
+  tarif.

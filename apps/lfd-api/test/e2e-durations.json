@@ -936,5 +936,6 @@
   "test/vitrine-xml.e2e-spec.ts": 3602,
   "test/volume-commitment-carry-over.e2e-spec.ts": 3505,
   "test/volume-ladder-carry-over.e2e-spec.ts": 4493,
-  "test/write-replay.e2e-spec.ts": 35238
+  "test/write-replay.e2e-spec.ts": 35238,
+  "test/folie-event-report.e2e-spec.ts": 12000
 }
