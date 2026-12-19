@@ -189,6 +189,16 @@ model ProductionOrder {
   cratePickupDay      String?  @map("crate_pickup_day") @db.VarChar(16)
   cratePickupMode     String?  @map("crate_pickup_mode") @db.VarChar(16)
   cratePickupEnd      String?  @map("crate_pickup_end") @db.VarChar(5)
+  /// Le TÉLÉPHONE à imprimer au tableau des retraits particuliers, figé à
+  /// l'arrêt : le contact convenu, sinon l'acheteur particulier, sinon le
+  /// détenteur du compte ; `''` quand aucun n'en porte. `null` : commande
+  /// figée avant la colonne.
+  sheetCustomerPhone  String?  @map("sheet_customer_phone")
+  /// Le RÈGLEMENT tel que le comptoir le lit, figé à l'arrêt :
+  /// `{ kind, label }`, libellé composé par le commerce, aucun montant. Forme
+  /// tenue par le CHECK `production_order_sheet_settlement_shape`. `null` :
+  /// rien à dire au comptoir, ou commande figée avant la colonne.
+  sheetSettlement     Json?    @map("sheet_settlement")
 
   /// Le COLISAGE, tel que le fournil le constate. `null` = pas encore fermé.
   ///

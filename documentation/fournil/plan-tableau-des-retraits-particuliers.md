@@ -1,6 +1,6 @@
 # Plan — le tableau des retraits particuliers
 
-> **Plan à valider** (2026-12-19). Rien n'est bâti. Décisions de Hugo du
+> **Plan validé** (2026-12-19). Rien n'est bâti. Décisions de Hugo du
 > 2026-12-19 : pas de BL imprimé pour ces commandes ; une ligne par commande, les articles en liste dans la case ;
 > classé par point de retrait puis par heure ; le nom s'écrit à la main sur le
 > sac ; le téléphone en entier.
@@ -53,7 +53,7 @@ flowchart LR
   Q -- non --> B[Fiche et BL par commande]
 ```
 
-## Ce qui est tranché, ce qu'il reste à trancher
+## Ce qui est tranché
 
 1. **Les BL de ces commandes — tranché par Hugo le 2026-12-19 : ils ne
    s'impriment pas.** Le format tableau existe pour sauver du papier, et les
@@ -66,15 +66,15 @@ flowchart LR
      pour se tirer.
    - La fenêtre d'impression peut toujours recocher la partie BL pour un
      tirage : c'est alors un extrait, jamais archivé.
-2. **Le QR de colisage.** Aujourd'hui, la fiche porte le QR que le poste de
+2. **Le QR de colisage — tranché par Hugo le 2026-12-19 : pas de QR.** Aujourd'hui, la fiche porte le QR que le poste de
    colisage scanne. Deux possibilités pour le tableau :
    - un petit QR en bout de ligne : chaque ligne devient plus haute, et on
      tient environ 12 lignes par page au lieu de 20 ;
    - rien : le colisage retrouve la commande par son nom ou sa référence à
      l'écran.
 
-   Je propose **rien** pour un premier temps. La colonne Client portera la
-   référence courte sous le nom, pour pouvoir la taper.
+   La colonne Client porte la référence courte sous le nom, pour pouvoir la
+   taper.
 
 3. **Les livraisons aux particuliers** gardent leur fiche : le livreur a besoin
    de l'adresse et du contact sur une feuille à lui. Le tableau ne concerne que
@@ -110,22 +110,25 @@ Vérifié le 2026-12-19 dans le code.
 - La mise en page vit dans `day-dossier-pdf.ts` (`DOSSIER_LAYOUT_VERSION = "v18"`),
   sur `paper-pdf-kit.ts`.
 
-### Lot P1 — figer ce que le tableau imprime (API, additif)
+### Lot P1 — figer ce que le tableau imprime (API, additif) — bâti le 2026-12-19
 
 - Ajout à `OrderSheetDetails` de deux champs, résolus par le commerce.
   - `customerPhone: string`. C'est le téléphone du contact convenu, sinon
-    celui de l'acheteur particulier (`users.phone`), sinon `""`.
+    celui de l'acheteur sur une commande sans société, sinon celui du
+    titulaire de la société, sinon `""`.
   - `settlement: SheetSettlement | null`. C'est un libellé déjà composé,
     `{ kind, label }` :
-    - `kind` vaut `to_collect`, `prepaid` ou `account` ;
+    - `kind` vaut `to_collect`, `prepaid`, `online` ou `account` ;
     - `label` est le texte de la colonne Règlement ;
     - le fournil met en page, il ne choisit rien.
 - Une migration **additive** ajoute deux colonnes nullables à
   `production.production_order` (`sheet_customer_phone`, `sheet_settlement`
   en jsonb).
   - Elles sont rangées par `production-order-sheet.columns.ts`.
-  - Une commande figée avant cette migration rend `null`, et le tableau omet
-    ces cases au lieu de les deviner.
+  - Une commande figée avant cette migration rend `""` et `null`, et le
+    tableau omet ces cases au lieu de les deviner.
+  - Une commande offerte, interne ou à total nul n'a pas de règlement
+    (`null`) : la case reste vide.
   - Le rollback supprime les colonnes ; le code qui les lit tolère `null`.
 - Un retirage fige les nouvelles commandes de la même façon.
 - Tests :

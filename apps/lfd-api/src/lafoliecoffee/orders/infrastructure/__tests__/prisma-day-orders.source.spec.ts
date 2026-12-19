@@ -17,8 +17,20 @@ const ROW: DayOrderRow = {
   placedByStaffId: null,
   clientele: "public",
   placedOffPlan: false,
+  settlementVenue: "shop_till",
+  thirdPartyAppName: null,
+  thirdPartyOrderReference: null,
+  paymentStatus: "not_required",
+  totalCents: 1200,
+  offerNature: null,
+  intendedSettlement: null,
   company: null,
-  placedBy: { firstName: "Jeanne", lastName: "Roux", email: "jeanne@exemple.fr" },
+  placedBy: {
+    firstName: "Jeanne",
+    lastName: "Roux",
+    email: "jeanne@exemple.fr",
+    phone: "06 12 34 56 78",
+  },
   lines: [
     {
       sku: "VIE-001",
@@ -136,5 +148,44 @@ describe("sourcedDayOrderOf — la récupération de contenant d'une livraison s
     const elsewhere = { ...CARNET_ROW, companyId: "cmp_2" };
     const sourced = sourcedDayOrderOf(RECURRING, new CarnetCrates([elsewhere]));
     expect(sourced.order.sheetDetails?.crate).toBeNull();
+  });
+});
+
+describe("sourcedDayOrderOf — le téléphone et le règlement du tableau des retraits", () => {
+  it("un particulier sans contact convenu fige le téléphone de l'acheteur", () => {
+    expect(sourcedDayOrderOf(ROW).order.sheetDetails?.customerPhone).toBe("06 12 34 56 78");
+  });
+
+  it('un particulier sans téléphone fige `""`, jamais un numéro inventé', () => {
+    const row = { ...ROW, placedBy: { ...ROW.placedBy, phone: "" } };
+    expect(sourcedDayOrderOf(row).order.sheetDetails?.customerPhone).toBe("");
+  });
+
+  it("une commande à régler à la boutique fige « À régler »", () => {
+    expect(sourcedDayOrderOf(ROW).order.sheetDetails?.settlement).toEqual({
+      kind: "to_collect",
+      label: "À régler",
+    });
+  });
+
+  it("une application tierce fige son nom et sa référence", () => {
+    const row: DayOrderRow = {
+      ...ROW,
+      settlementVenue: "third_party_app",
+      thirdPartyAppName: "Weezevent",
+      thirdPartyOrderReference: "8841",
+    };
+    expect(sourcedDayOrderOf(row).order.sheetDetails?.settlement).toEqual({
+      kind: "prepaid",
+      label: "Prépayé Weezevent n° 8841",
+    });
+  });
+
+  it("une commande payée par carte fige « Payé en ligne »", () => {
+    const row: DayOrderRow = { ...ROW, settlementVenue: null, paymentStatus: "paid" };
+    expect(sourcedDayOrderOf(row).order.sheetDetails?.settlement).toEqual({
+      kind: "online",
+      label: "Payé en ligne",
+    });
   });
 });

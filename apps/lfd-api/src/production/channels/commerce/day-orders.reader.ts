@@ -96,6 +96,22 @@ export interface SheetCrate {
   readonly pickupDay: "same_day" | "next_day";
 }
 
+/** Les genres de règlement que le comptoir distingue : encaisse-t-il ? */
+export const SHEET_SETTLEMENT_KINDS = ["to_collect", "prepaid", "online", "account"] as const;
+
+export type SheetSettlementKind = (typeof SHEET_SETTLEMENT_KINDS)[number];
+
+/**
+ * **Ce que la colonne Règlement du tableau des retraits dit au comptoir** —
+ * `to_collect` (« À régler », il encaisse), `prepaid`, `online` ou `account`
+ * — avec le libellé déjà composé par le commerce (« Prépayé Weezevent
+ * n° 8841 »). Aucun montant : le fournil met en page, il ne choisit rien.
+ */
+export interface SheetSettlement {
+  readonly kind: SheetSettlementKind;
+  readonly label: string;
+}
+
 /**
  * **Ce que le bon de commande imprime, au-delà de l'étiquette** — figé à
  * l'arrêt pour que le dossier envoyé soit le même papier que l'impression de
@@ -140,6 +156,18 @@ export interface OrderSheetDetails {
    * sans contenant, ou commande figée avant la colonne.
    */
   readonly crate: SheetCrate | null;
+  /**
+   * Le téléphone à appeler pour cette commande : celui du contact convenu,
+   * sinon celui de l'acheteur particulier, sinon celui du détenteur du
+   * compte ; `""` quand personne n'en a, ou commande figée avant la colonne.
+   */
+  readonly customerPhone: string;
+  /**
+   * Le règlement tel que le comptoir le lit ; `null` quand le commerce n'a
+   * rien à dire (commande offerte, interne, à total nul) ou commande figée
+   * avant la colonne — jamais deviné.
+   */
+  readonly settlement: SheetSettlement | null;
 }
 
 /**

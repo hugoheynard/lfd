@@ -34,6 +34,8 @@ const SHEET = {
   recurring: false,
   externalOrderNumber: null,
   crate: null,
+  customerPhone: "",
+  settlement: null,
 };
 
 /**

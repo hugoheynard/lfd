@@ -14,6 +14,8 @@ const DETAILS: OrderSheetDetails = {
   recurring: true,
   externalOrderNumber: null,
   crate: null,
+  customerPhone: "",
+  settlement: null,
 };
 
 describe("la journée et le colisage (plan colisage, K1)", () => {

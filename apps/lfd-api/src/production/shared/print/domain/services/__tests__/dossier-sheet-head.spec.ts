@@ -16,6 +16,8 @@ const DETAILS: OrderSheetDetails = {
   recurring: true,
   externalOrderNumber: null,
   crate: null,
+  customerPhone: "",
+  settlement: null,
 };
 
 function order(overrides: Partial<ProductionOrderSnapshot> = {}): ProductionOrderSnapshot {

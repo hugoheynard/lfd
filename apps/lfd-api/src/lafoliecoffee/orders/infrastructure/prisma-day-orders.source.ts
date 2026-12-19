@@ -1,4 +1,8 @@
-import { billingAddressPayloadSchema, type BillingAddressPayload } from "@lfd/contracts";
+import {
+  billingAddressPayloadSchema,
+  type BillingAddressPayload,
+  type PaymentStatus,
+} from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AddressKind, type Prisma } from "../../../platform/database/client/client.js";
@@ -14,6 +18,15 @@ import {
 } from "../domain/ports/order-carrier-facts.reader.js";
 import { DayOrdersSource, type SourcedDayOrder } from "../domain/ports/day-orders.source.js";
 import { contactOf, pickupLabelOf } from "./atelier-sheet-parts.js";
+import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
+import type { IntendedSettlement } from "../domain/value-objects/intended-settlement.js";
+import {
+  OUTSIDE_SETTLEMENT_SELECT,
+  outsideSettlementOf,
+  type OutsideSettlementColumns,
+} from "./outside-settlement.view.js";
+import { sheetCustomerPhoneOf } from "./sheet-customer-phone.js";
+import { sheetSettlementOf } from "./sheet-settlement.js";
 import { CarnetCrates, NO_CARNET_CRATES, sheetCrateOf } from "./carnet-crates.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
 import { subAccountNameOf } from "../domain/services/sub-account-name.js";
@@ -175,6 +188,12 @@ export const DAY_ORDER_SELECT = {
   placedByStaffId: true,
   clientele: true,
   placedOffPlan: true,
+  // Le règlement que le tableau des retraits imprime (`sheetSettlementOf`).
+  ...OUTSIDE_SETTLEMENT_SELECT,
+  paymentStatus: true,
+  totalCents: true,
+  offerNature: true,
+  intendedSettlement: true,
   company: {
     select: {
       enseigne: true,
@@ -188,7 +207,7 @@ export const DAY_ORDER_SELECT = {
       },
     },
   },
-  placedBy: { select: { firstName: true, lastName: true, email: true } },
+  placedBy: { select: { firstName: true, lastName: true, email: true, phone: true } },
   lines: {
     select: {
       sku: true,
@@ -292,7 +311,11 @@ function destinationOf(method: string, pickup: unknown, delivery: unknown): stri
 }
 
 /** Ce que la requête rend d'une commande, réduit à ce que le bon lit. */
-interface SheetSource {
+interface SheetSource extends OutsideSettlementColumns {
+  readonly paymentStatus: PaymentStatus;
+  readonly totalCents: number;
+  readonly offerNature: string | null;
+  readonly intendedSettlement: IntendedSettlement | null;
   readonly fulfillmentMethod: string;
   readonly fulfillment: Parameters<typeof fulfillmentOf>[0];
   readonly pickupAddress: unknown;
@@ -322,6 +345,7 @@ interface SheetSource {
     readonly firstName: string;
     readonly lastName: string;
     readonly email: string;
+    readonly phone: string;
   };
 }
 
@@ -341,6 +365,7 @@ function sheetDetailsOf(row: SheetSource, carnet: CarnetCrates): OrderSheetDetai
   const address =
     row.fulfillmentMethod === "delivery" ? addressOf(row.deliveryAddressSnapshot) : pickup;
   const window = agreed.window.value;
+  const contact = contactOf(agreed, row.company);
   return {
     // Un sous-compte se nomme avec son principal : « principal - sous-compte ».
     tradeName: subAccountNameOf(row.company) ?? row.company?.enseigne ?? "",
@@ -356,12 +381,24 @@ function sheetDetailsOf(row: SheetSource, carnet: CarnetCrates): OrderSheetDetai
             city: address.ville,
           },
     window: window === null ? null : { start: window.start, end: window.end },
-    contact: contactOf(agreed, row.company),
+    contact,
     signatureRequired: agreed.signatureRequired.value,
     note: row.note,
     recurring: row.placedByStaffId === null && row.fromSubscriptionId !== null,
     externalOrderNumber: row.externalOrderNumber,
     crate: row.fulfillmentMethod === "delivery" ? crateOf(row, address, carnet) : null,
+    // L'acheteur n'est le repli que sans société : un pro a son détenteur.
+    customerPhone: sheetCustomerPhoneOf(contact, row.company === null ? row.placedBy : null),
+    settlement: sheetSettlementOf(
+      settlementRegimeOf(
+        row.paymentStatus,
+        row.totalCents,
+        row.settlementVenue,
+        offerMarkOf(row.offerNature),
+        row.intendedSettlement,
+      ),
+      outsideSettlementOf(row),
+    ),
   };
 }
 

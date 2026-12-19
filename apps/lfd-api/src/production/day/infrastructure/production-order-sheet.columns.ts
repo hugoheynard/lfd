@@ -3,6 +3,7 @@ import type {
   OrderSheetDetails,
   SheetCrate,
 } from "../../channels/commerce/day-orders.reader.js";
+import { sheetSettlementColumnOf, storedSheetSettlementOf } from "./sheet-settlement.column.js";
 
 /**
  * **Le bon figé à l'arrêt, colonne par colonne** (E1b, 2026-10-06) — les deux
@@ -33,6 +34,8 @@ export const SHEET_COLUMNS = {
   cratePickupTime: true,
   cratePickupEnd: true,
   cratePickupDay: true,
+  sheetCustomerPhone: true,
+  sheetSettlement: true,
 } as const;
 
 /** Les colonnes telles que la base les rend — toutes nullables. */
@@ -57,6 +60,9 @@ export interface SheetRow {
   readonly cratePickupTime: string | null;
   readonly cratePickupEnd: string | null;
   readonly cratePickupDay: string | null;
+  readonly sheetCustomerPhone: string | null;
+  /** Le jsonb tel que Prisma le rend : relu par `storedSheetSettlementOf`. */
+  readonly sheetSettlement: unknown;
 }
 
 /** Ligne → bloc du domaine ; `null` pour une commande figée avant le lot. */
@@ -92,11 +98,17 @@ export function sheetDetailsOf(row: SheetRow): OrderSheetDetails | null {
     recurring: row.recurring ?? false,
     externalOrderNumber: row.externalOrderNumber,
     crate: crateOf(row),
+    // `NULL` = commande figée avant les colonnes : rien n'est deviné.
+    customerPhone: row.sheetCustomerPhone ?? "",
+    settlement: storedSheetSettlementOf(row.sheetSettlement),
   };
 }
 
-/** Bloc du domaine → colonnes ; tout à `null` quand le bloc est absent. */
-export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
+/**
+ * Bloc du domaine → colonnes ; tout à `null` quand le bloc est absent. Le
+ * règlement s'écrit en `DbNull` : un `null` nu ne s'écrit pas dans un jsonb.
+ */
+export function sheetRowOf(details: OrderSheetDetails | null) {
   return {
     tradeName: details?.tradeName ?? null,
     legalName: details?.legalName ?? null,
@@ -118,6 +130,8 @@ export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
     cratePickupTime: details?.crate?.pickupTime ?? null,
     cratePickupEnd: details?.crate?.pickupEnd ?? null,
     cratePickupDay: details?.crate?.pickupDay ?? null,
+    sheetCustomerPhone: details?.customerPhone ?? null,
+    sheetSettlement: sheetSettlementColumnOf(details?.settlement ?? null),
   };
 }
 

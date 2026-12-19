@@ -71,6 +71,8 @@ export const SPECIMEN_ORDER: ProductionOrderSnapshot = {
     recurring: false,
     externalOrderNumber: "PO-EXEMPLE-0778",
     crate: null,
+    customerPhone: "04 00 00 00 00",
+    settlement: { kind: "account", label: "Au compte" },
   },
 };
 

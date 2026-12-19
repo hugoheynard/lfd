@@ -81,6 +81,10 @@ describe("le bon figé à l'arrêt (E1b)", () => {
       // Une commande sans société ne donne pas de référence de commande.
       externalOrderNumber: null,
       crate: null,
+      // L'acheteur n'a pas de téléphone : rien n'est inventé.
+      customerPhone: "",
+      // Payée par carte à la passation.
+      settlement: { kind: "online", label: "Payé en ligne" },
     });
   });
 

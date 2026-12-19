@@ -713,6 +713,7 @@
   "test/production-line-steps.e2e-spec.ts": 8000,
   "test/production-normal-path.e2e-spec.ts": 8000,
   "test/production-order-off-plan.e2e-spec.ts": 8000,
+  "test/production-pickup-table-sheet.e2e-spec.ts": 16429,
   "test/production-plan-version-paper.e2e-spec.ts": 8000,
   "test/production-plan-version-resend.e2e-spec.ts": 8000,
   "test/production-plan-versions-read.e2e-spec.ts": 8000,
