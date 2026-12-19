@@ -1,16 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { addressSeatsUnderLock } from "../../selection/infrastructure/prisma-address-seats.js";
 import { AddressTickets } from "../domain/ports/address-tickets.js";
 
-/** Les billets qui comptent au plafond : entrer à la porte ne libère rien (`plan-e3.md`, § 6.3). */
-const HELD_STATES = ["valid", "used"];
-
 /**
- * Le verrou consultatif sur `(séance, adresse)`, puis le compte. La clé du
- * verrou est hachée par Postgres (`hashtextextended`) : deux couples
- * différents peuvent rarement tomber sur la même, et ne font alors que
- * s'attendre — jamais se mélanger.
+ * Le verrou consultatif sur `(séance, adresse)`, puis le compte : billets
+ * valides ou entrés, et places gardées par l'adresse dans ses sélections
+ * (`plan-e4.md`, § 5.2) — le même compte que la sélection juge.
  */
 @Injectable()
 export class PrismaAddressTickets extends AddressTickets {
@@ -18,18 +15,16 @@ export class PrismaAddressTickets extends AddressTickets {
     super();
   }
 
-  async heldUnderLock(
+  heldUnderLock(
     legalEntityId: string,
     sessionId: string,
     email: string,
   ): Promise<ReadonlyMap<string, number>> {
-    const key = `folie_event.registration:${sessionId}:${email}`;
-    await this.prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
-    const held = await this.prisma.folieEventTicket.groupBy({
-      by: ["ticketTypeId"],
-      where: { legalEntityId, sessionId, holderEmail: email, state: { in: HELD_STATES } },
-      _count: { _all: true },
+    return addressSeatsUnderLock(this.prisma, {
+      legalEntityId,
+      sessionId,
+      email,
+      exceptSelectionId: null,
     });
-    return new Map(held.map((group) => [group.ticketTypeId, group._count._all]));
   }
 }

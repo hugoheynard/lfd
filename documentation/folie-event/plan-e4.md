@@ -631,3 +631,26 @@ legal-entities` sont en E4.0, fermes (§ 11).
     Le manque « moyen coché et disponible sur l'entité » attend donc E4.4 ;
   - **la simulation** vend chaque tarif jusqu'à son quota ou à la jauge, à l'instant de
     la lecture ; des tarifs sans quota qui partagent la jauge sont comptés chacun seul.
+- **Bâti en E4.3 (2026-12-19)** — la sélection et la garde (`ticketing/selection/`), sans
+  paiement. Ce que le texte ne tranchait pas, et ce qui a été retenu :
+  - **une sélection porte UN événement** (`selection.event_id`) : l'unicité « une non close
+    par e-mail et par événement » se pose ainsi en SQL (`selection_one_unclosed_per_email`,
+    partielle sur `open`, `paying`). Plusieurs soirées = plusieurs sélections ;
+  - **une ligne ajoutée = une séance** (`POST …/:id/lines`, `{ sessionId, lines }`), dans
+    sa transaction : une séance complète est dite tout de suite, ce qui a été gardé avant
+    reste gardé ;
+  - **une garde par tranche de prix** : une prise à cheval sur une marche fait deux
+    `seat_hold`, chacune avec son prix, son taux et sa règle ; « une ligne » de l'écran est
+    une garde ;
+  - **une seconde sélection non close de la même adresse est refusée** (409, nommée), sans
+    fermer la première ; une sélection échue que le balayage n'a pas encore rendue l'est à
+    l'ouverture suivante du même acheteur ;
+  - **le compte par IP** se lit sur l'empreinte SHA-256 de `x-lfc-client-ip`
+    (`resolveClientIp`), rangée sur la sélection, sous un verrou consultatif sur
+    l'événement et l'IP ; la quatrième est refusée en 409 ;
+  - **le plafond par adresse** : un seul compte pour l'inscription et la sélection, sous le
+    verrou d'E2 — billets `valid`/`used` et gardes `held`/`paying` (par l'empreinte de
+    l'e-mail rangée sur la garde) ; la sélection y ajoute ses propres gardes, l'agrégat juge ;
+  - **le rang** se lit dans le `RETURNING GREATEST(high_water, sold)` de la prise du tarif
+    (`RankedSeatStock`, même SQL que `SeatStock.take`) ;
+  - `paying_until` n'est pas encore posé : il naît avec `pay` (E4.4).

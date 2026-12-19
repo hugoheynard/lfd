@@ -17,6 +17,7 @@ const FREE: SaleTicketType = {
   maxPerOrder: 4,
   salesOpenAt: null,
   salesCloseAt: null,
+  hidden: false,
 };
 
 function sale(over: Partial<SaleFacts> = {}, type: Partial<SaleTicketType> = {}): SaleFacts {

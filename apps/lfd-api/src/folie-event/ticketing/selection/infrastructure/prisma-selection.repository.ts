@@ -1,0 +1,78 @@
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { SelectionRepository } from "../domain/ports/selection.repository.js";
+import { SeatHoldAlreadyReleasedError } from "../domain/selection-errors.js";
+import { Selection } from "../domain/selection.js";
+import { holdRow, toSelectionSnapshot, WITH_HOLDS } from "./selection.mapper.js";
+
+@Injectable()
+export class PrismaSelectionRepository extends SelectionRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  /** `ON CONFLICT DO NOTHING` : l'unicité partielle par adresse refuse sans lever. */
+  async add(selection: Selection): Promise<boolean> {
+    const { holds, ...row } = selection.snapshot();
+    const { count } = await this.prisma.folieEventSelection.createMany({
+      data: [row],
+      skipDuplicates: true,
+    });
+    if (count === 1 && holds.length > 0) {
+      await this.prisma.folieEventSeatHold.createMany({
+        data: holds.map((hold) => holdRow(selection.snapshot(), hold)),
+      });
+    }
+    return count === 1;
+  }
+
+  async loadForUpdate(selectionId: string): Promise<Selection | null> {
+    const locked = await this.prisma.$queryRaw<readonly { id: string }[]>`
+      SELECT "id" FROM "folie_event"."selection" WHERE "id" = ${selectionId} FOR UPDATE`;
+    if (locked.length === 0) {
+      return null;
+    }
+    const row = await this.prisma.folieEventSelection.findUnique({
+      where: { id: selectionId },
+      include: WITH_HOLDS,
+    });
+    return row === null ? null : Selection.restore(toSelectionSnapshot(row));
+  }
+
+  /**
+   * Les gardes neuves s'insèrent ; une garde que la sélection vient de rendre
+   * passe `released` par `UPDATE … WHERE state = 'held'`, et chacune doit
+   * l'être réellement : une seule écriture rend une garde.
+   */
+  async save(selection: Selection): Promise<void> {
+    const snapshot = selection.snapshot();
+    const stored = await this.prisma.folieEventSeatHold.findMany({
+      where: { selectionId: snapshot.id, legalEntityId: snapshot.legalEntityId },
+      select: { id: true, state: true },
+    });
+    const storedState = new Map(stored.map(({ id, state }) => [id, state]));
+    const fresh = snapshot.holds.filter(({ id }) => !storedState.has(id));
+    const released = snapshot.holds.filter(
+      ({ id, state }) => state === "released" && storedState.get(id) === "held",
+    );
+    for (const hold of released) {
+      const { count } = await this.prisma.folieEventSeatHold.updateMany({
+        where: { id: hold.id, state: "held" },
+        data: { state: "released", releasedAt: hold.releasedAt },
+      });
+      if (count !== 1) {
+        throw new SeatHoldAlreadyReleasedError();
+      }
+    }
+    if (fresh.length > 0) {
+      await this.prisma.folieEventSeatHold.createMany({
+        data: fresh.map((hold) => holdRow(snapshot, hold)),
+      });
+    }
+    await this.prisma.folieEventSelection.update({
+      where: { id: snapshot.id },
+      data: { state: snapshot.state, expiredAt: snapshot.expiredAt },
+    });
+  }
+}

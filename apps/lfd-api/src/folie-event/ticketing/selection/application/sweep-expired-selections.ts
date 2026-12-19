@@ -1,0 +1,38 @@
+import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+
+import { Clock } from "../../../../platform/time/clock.js";
+import { DueSelectionsReader } from "../domain/ports/due-selections.reader.js";
+import { SelectionExpiry } from "./selection-expiry.js";
+
+/** Par passage : le cron repasse dans cinq minutes, une transaction par sélection. */
+const SWEEP_BATCH = 200;
+
+export interface FolieEventSelectionSweepReport {
+  readonly expired: number;
+}
+
+export class SweepExpiredSelectionsCommand {}
+
+/**
+ * **Le balayage des sélections échues** (`plan-e4.md`, § 5.2) : sur le cron de
+ * cinq minutes, chaque sélection ouverte dont l'échéance est passée rend ses
+ * places, dans sa propre transaction. Rejoué, il ne refait rien : une
+ * sélection n'échoit qu'une fois, et une garde ne rend ses places qu'une fois.
+ */
+@CommandHandler(SweepExpiredSelectionsCommand)
+export class SweepExpiredSelectionsHandler implements ICommandHandler<
+  SweepExpiredSelectionsCommand,
+  FolieEventSelectionSweepReport
+> {
+  constructor(
+    private readonly due: DueSelectionsReader,
+    private readonly expiry: SelectionExpiry,
+    private readonly clock: Clock,
+  ) {}
+
+  async execute(): Promise<FolieEventSelectionSweepReport> {
+    const at = this.clock.now();
+    const expired = await this.expiry.expireAll(await this.due.due(at, SWEEP_BATCH), at);
+    return { expired };
+  }
+}

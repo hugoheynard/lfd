@@ -1,0 +1,100 @@
+import { createHash } from "node:crypto";
+
+import type { Prisma } from "../../../../platform/database/client/client.js";
+import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
+import type { RegistrationLanguage } from "../../registration/domain/registrant.js";
+import type { SeatHold, SeatHoldState } from "../domain/seat-hold.js";
+import type {
+  SelectionLatePaymentPolicy,
+  SelectionSnapshot,
+  SelectionState,
+} from "../domain/selection.js";
+
+const LANGUAGES: readonly RegistrationLanguage[] = ["fr", "en"];
+const STATES: readonly SelectionState[] = ["open", "paying", "paid", "expired"];
+const POLICIES: readonly SelectionLatePaymentPolicy[] = ["refund", "overbook"];
+const HOLD_STATES: readonly SeatHoldState[] = ["held", "paying", "converted", "released"];
+
+/** Les gardes qui tiennent des places, pour le plafond par adresse. */
+export const LIVE_HOLD_STATES: readonly SeatHoldState[] = ["held", "paying"];
+
+export const WITH_HOLDS = {
+  holds: { orderBy: [{ heldAt: "asc" }, { id: "asc" }] },
+} satisfies Prisma.FolieEventSelectionInclude;
+
+export type SelectionRow = Prisma.FolieEventSelectionGetPayload<{ include: typeof WITH_HOLDS }>;
+type SeatHoldRow = SelectionRow["holds"][number];
+
+/**
+ * L'empreinte d'une adresse sur une garde : SHA-256 de l'adresse rangée en
+ * minuscules. Le plafond par adresse compte les gardes par elle, sans que
+ * l'adresse soit recopiée en clair sur chaque garde.
+ */
+export function emailHashOf(email: string): string {
+  return createHash("sha256").update(email, "utf8").digest("hex");
+}
+
+function known<T extends string>(values: readonly T[], value: string, column: string): T {
+  const found = values.find((candidate) => candidate === value);
+  if (found === undefined) {
+    throw new CorruptedRecordError(`folie_event.${column}`);
+  }
+  return found;
+}
+
+function holdOf(row: SeatHoldRow): SeatHold {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    ticketTypeId: row.ticketTypeId,
+    count: row.count,
+    unitPriceCents: row.unitPriceCents,
+    vatRatePercent: row.vatRatePercent === null ? null : row.vatRatePercent.toNumber(),
+    priceRule: row.priceRule,
+    state: known(HOLD_STATES, row.state, "seat_hold.state"),
+    heldAt: row.heldAt,
+    releasedAt: row.releasedAt,
+  };
+}
+
+export function toSelectionSnapshot(row: SelectionRow): SelectionSnapshot {
+  return {
+    id: row.id,
+    secretHash: row.secretHash,
+    legalEntityId: row.legalEntityId,
+    eventId: row.eventId,
+    email: row.email,
+    name: row.name,
+    language: known(LANGUAGES, row.language, "selection.language"),
+    clientIpHash: row.clientIpHash,
+    state: known(STATES, row.state, "selection.state"),
+    latePaymentPolicy: known(POLICIES, row.latePaymentPolicy, "selection.late_payment_policy"),
+    createdAt: row.createdAt,
+    expiresAt: row.expiresAt,
+    expiredAt: row.expiredAt,
+    holds: row.holds.map(holdOf),
+  };
+}
+
+/** La ligne d'une garde neuve. */
+export function holdRow(
+  selection: SelectionSnapshot,
+  hold: SeatHold,
+): Prisma.FolieEventSeatHoldCreateManyInput {
+  return {
+    id: hold.id,
+    selectionId: selection.id,
+    legalEntityId: selection.legalEntityId,
+    eventId: selection.eventId,
+    sessionId: hold.sessionId,
+    ticketTypeId: hold.ticketTypeId,
+    emailHash: emailHashOf(selection.email),
+    count: hold.count,
+    unitPriceCents: hold.unitPriceCents,
+    vatRatePercent: hold.vatRatePercent,
+    priceRule: hold.priceRule,
+    state: hold.state,
+    heldAt: hold.heldAt,
+    releasedAt: hold.releasedAt,
+  };
+}

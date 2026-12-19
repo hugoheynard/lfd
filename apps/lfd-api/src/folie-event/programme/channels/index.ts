@@ -10,13 +10,25 @@
  * (`documentation/folie-event/plan-e2.md`, § 5).
  */
 export { OpenSessions } from "./open-sessions.js";
-export type { OpenSession, OpenSessionStatus } from "./open-sessions.js";
+export type { OpenSession, OpenSessionPayment, OpenSessionStatus } from "./open-sessions.js";
 export { PublishedEvents } from "./published-events.js";
 export type { PublishedEvent, PublishedEventStatus, PublishedVenue } from "./published-events.js";
 export { OfferQuotas } from "./offer-quotas.js";
 export type { EventOfferQuota } from "./offer-quotas.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
+
+/**
+ * ## Le prix d'une place
+ *
+ * Un seul calcul pour la page, la garde et la simulation (`plan-e4.md`,
+ * § 5.1 et § 5.5) : des fonctions pures du programme, sans horloge ni base.
+ */
+export { priceSlices } from "../event/domain/entities/price-ladder.js";
+export type { PriceLadder, PriceSlice } from "../event/domain/entities/price-ladder.js";
+export { resolveVatRate } from "../event/domain/entities/vat-resolution.js";
+export type { LatePaymentPolicy } from "../event/domain/entities/event-payment.js";
+export { VatRate } from "../event/domain/value-objects/vat-rate.js";
 
 /**
  * ## Le mur entre sociétés

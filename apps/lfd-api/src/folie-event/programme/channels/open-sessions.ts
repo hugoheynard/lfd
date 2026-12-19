@@ -1,5 +1,7 @@
+import type { LatePaymentPolicy } from "../event/domain/entities/event-payment.js";
 import type { Session } from "../event/domain/entities/session-list.js";
 import type { TicketType } from "../event/domain/entities/ticket-type-list.js";
+import type { VatRate } from "../event/domain/value-objects/vat-rate.js";
 import type { LocalizedText } from "../shared/domain/localized-text.js";
 
 /**
@@ -7,6 +9,16 @@ import type { LocalizedText } from "../shared/domain/localized-text.js";
  * l'annulé et l'archivé, qu'aucune inscription ne distingue.
  */
 export type OpenSessionStatus = "published" | "paused" | "closed";
+
+/**
+ * Ce qu'une sélection fige de l'événement à sa création, et le taux que ses
+ * tarifs résolvent (`plan-e4.md`, § 5.1).
+ */
+export interface OpenSessionPayment {
+  readonly vatRate: VatRate | null;
+  readonly holdMinutes: number;
+  readonly latePaymentPolicy: LatePaymentPolicy;
+}
 
 /** Une séance et ce qui s'y vend, au moment de la lecture. */
 export interface OpenSession {
@@ -24,6 +36,8 @@ export interface OpenSession {
   readonly venueName: string | null;
   /** Le nombre de billets offerts au plus, pour tout l'événement ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** La durée d'une sélection, le sort d'un paiement tardif, le taux de l'événement. */
+  readonly payment: OpenSessionPayment;
 }
 
 /**

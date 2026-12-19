@@ -13,6 +13,8 @@ export interface SaleTicketType {
   readonly maxPerOrder: number;
   readonly salesOpenAt: Date | null;
   readonly salesCloseAt: Date | null;
+  /** Un tarif caché ne se prend qu'avec un code (E4.5). */
+  readonly hidden: boolean;
 }
 
 /**
@@ -53,14 +55,50 @@ export function openLines(
   requested: readonly RequestedLine[],
   at: Date,
 ): readonly AdmittedLine[] {
+  return admittedLines(sale, requested, at, (type) => {
+    if (type.priceCents !== 0) {
+      throw new PaidTicketTypeError();
+    }
+  });
+}
+
+/**
+ * **La séance est-elle ouverte à cette sélection ?** (`plan-e4.md`, § 5.2) —
+ * les mêmes conditions que {@link openLines}, un tarif payant compris. Un
+ * tarif caché se refuse comme un tarif inconnu : sans code (E4.5), il
+ * n'existe pas pour le public.
+ *
+ * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée, hors fenêtre.
+ * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que le maximum d'un tarif.
+ */
+export function sellableLines(
+  sale: SaleFacts,
+  requested: readonly RequestedLine[],
+  at: Date,
+): readonly AdmittedLine[] {
+  return admittedLines(sale, requested, at, (type) => {
+    if (type.hidden) {
+      throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
+    }
+  });
+}
+
+const UNKNOWN_TICKET_TYPE =
+  "Ce tarif n'existe pas, ou plus, pour cette soirée : rechargez la page.";
+
+function admittedLines(
+  sale: SaleFacts,
+  requested: readonly RequestedLine[],
+  at: Date,
+  judge: (type: SaleTicketType) => void,
+): readonly AdmittedLine[] {
   assertSessionOpen(sale, at);
   return requested.map(({ ticketTypeId, count }) => {
     const type = sale.ticketTypes.find(({ id }) => id === ticketTypeId);
     if (type === undefined) {
-      throw new InvalidRegistrationError(
-        "Ce tarif n'existe pas, ou plus, pour cette soirée : rechargez la page.",
-      );
+      throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
     }
+    judge(type);
     assertTicketTypeOnSale(type, at);
     if (count > type.maxPerOrder) {
       throw new InvalidRegistrationError(
@@ -93,9 +131,6 @@ function assertSessionOpen(sale: SaleFacts, at: Date): void {
 }
 
 function assertTicketTypeOnSale(type: SaleTicketType, at: Date): void {
-  if (type.priceCents !== 0) {
-    throw new PaidTicketTypeError();
-  }
   if (type.salesOpenAt !== null && type.salesOpenAt.getTime() > at.getTime()) {
     throw new RegistrationClosedError("Ce tarif n'est pas encore ouvert aux inscriptions.");
   }

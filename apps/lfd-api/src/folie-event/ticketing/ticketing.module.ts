@@ -65,8 +65,34 @@ import { RegistrationRepository } from "./registration/domain/ports/registration
 import { PublicRegistrationsController } from "./registration/http/public-registrations.controller.js";
 import { PrismaAddressTickets } from "./registration/infrastructure/prisma-address-tickets.js";
 import { PrismaRegistrationRepository } from "./registration/infrastructure/prisma-registration.repository.js";
+import { RankedSeatStock } from "./seats/domain/ports/ranked-seat-stock.js";
 import { SeatStock } from "./seats/domain/ports/seat-stock.js";
-import { PrismaSeatStock } from "./seats/infrastructure/prisma-seat-stock.js";
+import {
+  PrismaRankedSeatStock,
+  PrismaSeatStock,
+} from "./seats/infrastructure/prisma-seat-stock.js";
+import { GetSelectionHandler } from "./selection/application/get-selection.js";
+import { HoldSeatsHandler } from "./selection/application/hold-seats.js";
+import { OpenSelectionHandler } from "./selection/application/open-selection.js";
+import { ReleaseHoldHandler } from "./selection/application/release-hold.js";
+import { SelectionExpiry } from "./selection/application/selection-expiry.js";
+import { SweepExpiredSelectionsHandler } from "./selection/application/sweep-expired-selections.js";
+import { AddressSeats } from "./selection/domain/ports/address-seats.js";
+import { DueSelectionsReader } from "./selection/domain/ports/due-selections.reader.js";
+import { SelectionOpenings } from "./selection/domain/ports/selection-openings.js";
+import { SelectionReader } from "./selection/domain/ports/selection.reader.js";
+import { SelectionRepository } from "./selection/domain/ports/selection.repository.js";
+import { SelectionSecrets } from "./selection/domain/ports/selection-secrets.js";
+import { PublicSelectionsController } from "./selection/http/public-selections.controller.js";
+import { SelectionSweepController } from "./selection/http/selection-sweep.controller.js";
+import { CryptoSelectionSecrets } from "./selection/infrastructure/crypto-selection-secrets.js";
+import { PrismaAddressSeats } from "./selection/infrastructure/prisma-address-seats.js";
+import { PrismaSelectionOpenings } from "./selection/infrastructure/prisma-selection-openings.js";
+import {
+  PrismaDueSelectionsReader,
+  PrismaSelectionReader,
+} from "./selection/infrastructure/prisma-selection.reader.js";
+import { PrismaSelectionRepository } from "./selection/infrastructure/prisma-selection.repository.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
@@ -92,6 +118,10 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
  * derrière le droit des inscrits et le mur entre sociétés, que le programme
  * publie par sa porte.
  *
+ * La sélection (`plan-e4.md`, § 5.2) y garde des places, gratuites ou
+ * payantes, dans la même jauge, jusqu'à son échéance ; un balayage du cron de
+ * cinq minutes rend celles des sélections échues.
+ *
  * La porte (`plan-e3.md`, § 7) y ouvre l'accès des téléphones de porte :
  * derrière le droit de la porte côté équipe, derrière un jeton d'appareil
  * côté téléphone.
@@ -110,9 +140,18 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     AdminEventGuestsController,
     AdminDoorAccessesController,
     PublicDoorController,
+    PublicSelectionsController,
+    SelectionSweepController,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
+    { provide: RankedSeatStock, useClass: PrismaRankedSeatStock },
+    { provide: SelectionRepository, useClass: PrismaSelectionRepository },
+    { provide: SelectionReader, useClass: PrismaSelectionReader },
+    { provide: DueSelectionsReader, useClass: PrismaDueSelectionsReader },
+    { provide: SelectionOpenings, useClass: PrismaSelectionOpenings },
+    { provide: SelectionSecrets, useClass: CryptoSelectionSecrets },
+    { provide: AddressSeats, useClass: PrismaAddressSeats },
     { provide: RegistrationRepository, useClass: PrismaRegistrationRepository },
     { provide: AddressTickets, useClass: PrismaAddressTickets },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
@@ -169,6 +208,12 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     SearchDoorTicketsHandler,
     RecordDoorPassagesHandler,
     GetDoorCounterHandler,
+    SelectionExpiry,
+    OpenSelectionHandler,
+    HoldSeatsHandler,
+    ReleaseHoldHandler,
+    GetSelectionHandler,
+    SweepExpiredSelectionsHandler,
   ],
 })
 export class FolieEventTicketingModule {}

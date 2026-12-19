@@ -1,6 +1,7 @@
 /**
- * **Les billets valides ou entrés d'une adresse à une séance**, comptés sous un verrou
- * (`plan-e2.md`, § 5.2). Le verrou est consultatif, sur
+ * **Les places d'une adresse à une séance** — billets valides ou entrés, et
+ * places gardées dans ses sélections (`plan-e4.md`, § 5.2) —, comptées sous un
+ * verrou (`plan-e2.md`, § 5.2). Le verrou est consultatif, sur
  * `(séance, adresse)`, pris dans la transaction de l'appelant et relâché à sa
  * fin : deux demandes simultanées de la même adresse passent l'une après
  * l'autre, et la seconde compte les billets que la première vient d'émettre.
