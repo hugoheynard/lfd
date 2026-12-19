@@ -62,6 +62,19 @@ export interface CardPaymentLabel {
   readonly payer?: CardPaymentPayer;
 }
 
+/**
+ * **Le compte nommé par l'appelant, et la société pour qui il encaisse** — le
+ * sujet qui n'a pas de compte par défaut (une commande Folie Event, dont
+ * l'événement choisit son compte parmi ceux de sa société). Le bloc vérifie le
+ * rattachement et les secrets ; l'appelant ne contourne rien en nommant.
+ */
+export interface NamedCardAccount {
+  /** Le nom du compte au registre (`lfc-stripe`). */
+  readonly account: string;
+  /** La société qui vend : le compte doit lui être rattaché. */
+  readonly legalEntityId: string;
+}
+
 /** La ligne rattachée. */
 export interface AttachedCardPayment {
   readonly paymentId: string;
@@ -102,18 +115,22 @@ export type CardProviderSettlement =
  * L'ordre est celui d'aujourd'hui (`order-settlement.ts`) : l'intention est
  * créée HORS transaction (`prepare`), la ligne écrite DANS celle de
  * l'appelant (`attach`), et l'intention annulée au mieux si la transaction
- * échoue (`release`). Le compte est choisi par type de sujet (`default_for`) :
- * l'appelant n'en nomme aucun.
+ * échoue (`release`). Le compte est choisi par type de sujet (`default_for`),
+ * sauf si l'appelant en nomme un pour sa société (`NamedCardAccount`) ; après
+ * `attach`, tout geste suit le compte de la ligne.
  */
 export abstract class CardPayments {
   /**
-   * Crée l'intention chez le prestataire du compte de ce type de sujet.
-   * 🔴 HORS transaction. `tag` est opaque (`companyId` ou `personal`).
+   * Crée l'intention chez le prestataire du compte nommé, ou à défaut de
+   * celui de ce type de sujet. 🔴 HORS transaction. `tag` est opaque (`companyId` ou `personal`).
    * `label` est ce que le prestataire montre de l'intention ; un payeur
    * donné y devient un client du compte, créé au premier paiement.
    *
    * @throws {InvalidCardPaymentLabelError} une clé réservée, mal formée, ou trop de clés.
-   * @throws {NoCardAccountForSubjectTypeError} aucun compte pour ce type.
+   * @throws {NoCardAccountForSubjectTypeError} aucun compte nommé, ni pour ce type.
+   * @throws {CardAccountNotDeclaredError} compte nommé hors du registre.
+   * @throws {CardAccountNotLinkedToEntityError} compte nommé non rattaché à la société.
+   * @throws {CardAccountNotReadyError} compte nommé sans ses secrets.
    * @throws {CardAccountUnavailableError} compte non configuré.
    * @throws {CardProviderUnavailableError} réponse inexploitable.
    */
@@ -122,6 +139,7 @@ export abstract class CardPayments {
     amountCents: number,
     tag: string,
     label: CardPaymentLabel,
+    named?: NamedCardAccount,
   ): Promise<CardPaymentPreparation>;
 
   /**

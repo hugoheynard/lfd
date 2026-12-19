@@ -14,9 +14,14 @@
  * - un compte admis par la base et absent du registre laisse des paiements
  *   que plus aucun adaptateur ne sait relire, rembourser ni vérifier.
  *
- * La porte exige l'ÉGALITÉ STRICTE des deux listes. Un compte neuf est donc
- * une entrée au registre ET une migration qui élargit le CHECK, dans le même
- * passage.
+ * Le même registre est confronté au `CHECK card_account_entity_account_known`
+ * de `payment.card_account_entity` (les sociétés d'un compte) : un compte
+ * absent de ce CHECK ne se rattache à aucune société, donc ne vend pour aucun
+ * sujet qui nomme son compte.
+ *
+ * La porte exige l'ÉGALITÉ STRICTE du registre avec CHACUN des CHECK. Un compte
+ * neuf est donc une entrée au registre ET une migration qui élargit les deux
+ * CHECK, dans le même passage.
  *
  * Usage : `pnpm gate card-accounts`. Tests :
  * `node --test dev-toolbox/__tests__/card-accounts.test.mjs`.
@@ -30,6 +35,8 @@ import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 export const REGISTRY = "apps/lfd-api/src/platform/config/card-accounts.ts";
 export const MIGRATIONS = "apps/lfd-api/prisma/migrations";
 export const CONSTRAINT = "card_payment_account_known";
+/** Les CHECK que le registre doit égaler, chacun sur sa table. */
+export const CONSTRAINTS = [CONSTRAINT, "card_account_entity_account_known"];
 
 /** Les noms de `CARD_ACCOUNTS`, dans l'ordre du fichier ; `null` si le tableau manque. */
 export function registryAccounts(source) {
@@ -47,9 +54,9 @@ export function registryAccounts(source) {
  * `RENAME CONSTRAINT` ne pose aucune liste : la migration qui renomme le
  * CHECK le repose donc en toutes lettres.
  */
-export function checkAccounts(sql) {
+export function checkAccounts(sql, constraint = CONSTRAINT) {
   const pattern = new RegExp(
-    `"${CONSTRAINT}"\\s+CHECK\\s*\\(\\s*"account"\\s+IN\\s*\\(([^)]*)\\)\\s*\\)`,
+    `"${constraint}"\\s+CHECK\\s*\\(\\s*"account"\\s+IN\\s*\\(([^)]*)\\)\\s*\\)`,
     "gu",
   );
   const found = [...sql.matchAll(pattern)].at(-1);
@@ -60,7 +67,7 @@ export function checkAccounts(sql) {
 }
 
 /** Les écarts entre le registre et le CHECK — vide quand ils s'accordent. */
-export function accountDrift(registry, check) {
+export function accountDrift(registry, check, constraint = CONSTRAINT) {
   const problems = [];
   const duplicates = registry.filter((name, index) => registry.indexOf(name) !== index);
   for (const name of new Set(duplicates)) {
@@ -68,13 +75,13 @@ export function accountDrift(registry, check) {
   }
   for (const name of registry.filter((candidate) => !check.includes(candidate))) {
     problems.push(
-      `« ${name} » est au registre mais pas dans le CHECK ${CONSTRAINT} : ` +
+      `« ${name} » est au registre mais pas dans le CHECK ${constraint} : ` +
         "ses paiements seraient refusés par la base. Ajouter la migration qui élargit le CHECK.",
     );
   }
   for (const name of check.filter((candidate) => !registry.includes(candidate))) {
     problems.push(
-      `« ${name} » est admis par le CHECK ${CONSTRAINT} mais absent du registre : ` +
+      `« ${name} » est admis par le CHECK ${constraint} mais absent du registre : ` +
         "ses paiements ne seraient relus par aucun adaptateur. L'ajouter à CARD_ACCOUNTS.",
     );
   }
@@ -82,7 +89,7 @@ export function accountDrift(registry, check) {
 }
 
 /** Le CHECK de la dernière migration qui le pose : `{ migration, accounts }`, ou `null`. */
-export function latestCheck(root) {
+export function latestCheck(root, constraint = CONSTRAINT) {
   const dir = join(root, MIGRATIONS);
   const migrations = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -94,7 +101,7 @@ export function latestCheck(root) {
     if (!existsSync(file)) {
       continue;
     }
-    const accounts = checkAccounts(readFileSync(file, "utf8"));
+    const accounts = checkAccounts(readFileSync(file, "utf8"), constraint);
     if (accounts !== null) {
       latest = { migration, accounts };
     }
@@ -122,26 +129,38 @@ function main() {
     flag({ file: REGISTRY, message: "`export const CARD_ACCOUNTS = [ … ] as const;` introuvable" });
     process.exit(1);
   }
-  const check = latestCheck(root);
+  let failed = false;
+  for (const constraint of CONSTRAINTS) {
+    failed = !compareWith(root, registrySource, registry, constraint) || failed;
+  }
+  if (failed) {
+    process.exit(1);
+  }
+}
+
+/** Confronte le registre au CHECK nommé ; rend `false` (et signale) s'ils divergent. */
+function compareWith(root, registrySource, registry, constraint) {
+  const check = latestCheck(root, constraint);
   if (check === null) {
     console.error(`${FAIL} card-accounts\n`);
     // sans ligne : aucune migration ne porte le CHECK, il n'y a pas d'endroit à montrer
-    flag({ file: MIGRATIONS, message: `aucune migration ne pose le CHECK ${CONSTRAINT}` });
-    process.exit(1);
+    flag({ file: MIGRATIONS, message: `aucune migration ne pose le CHECK ${constraint}` });
+    return false;
   }
-  const problems = accountDrift(registry, check.accounts);
+  const problems = accountDrift(registry, check.accounts, constraint);
   if (problems.length > 0) {
     console.error(
-      `${FAIL} card-accounts : le registre (${REGISTRY}) et le CHECK de ${check.migration} divergent.\n`,
+      `${FAIL} card-accounts : le registre (${REGISTRY}) et le CHECK ${constraint} de ${check.migration} divergent.\n`,
     );
     for (const problem of problems) {
       flag({ file: REGISTRY, line: registryLine(registrySource, problem), message: problem });
     }
-    process.exit(1);
+    return false;
   }
   console.log(
-    `${OK} card-accounts : ${registry.length} compte(s) — le registre et le CHECK de ${check.migration} s'accordent.`,
+    `${OK} card-accounts : ${registry.length} compte(s) — le registre et le CHECK ${constraint} de ${check.migration} s'accordent.`,
   );
+  return true;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

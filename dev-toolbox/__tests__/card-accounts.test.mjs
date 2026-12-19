@@ -76,3 +76,32 @@ test("le dépôt d'aujourd'hui s'accorde", () => {
   assert.deepEqual(check.accounts, ["lfc-stripe"]);
   assert.equal(check.migration, "20261122110000_le_vocabulaire_du_paiement");
 });
+
+test("lit le CHECK des sociétés d'un compte, sous son propre nom", () => {
+  const sql =
+    `CONSTRAINT "card_payment_account_known" CHECK ("account" IN ('lfc-stripe'))\n` +
+    `CONSTRAINT "card_account_entity_account_known" CHECK ("account" IN ('lfc-stripe', 'le-arcs'))`;
+  assert.deepEqual(checkAccounts(sql, "card_account_entity_account_known"), [
+    "lfc-stripe",
+    "le-arcs",
+  ]);
+  assert.deepEqual(checkAccounts(sql), ["lfc-stripe"]);
+});
+
+test("un compte au registre absent du CHECK des sociétés rougit en le nommant", () => {
+  const problems = accountDrift(
+    ["lfc-stripe", "le-arcs"],
+    ["lfc-stripe"],
+    "card_account_entity_account_known",
+  );
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /le-arcs.*card_account_entity_account_known/u);
+});
+
+test("le dépôt d'aujourd'hui s'accorde aussi sur les sociétés des comptes", () => {
+  const root = fileURLToPath(new URL("../..", import.meta.url));
+  const check = latestCheck(root, "card_account_entity_account_known");
+  assert.notEqual(check, null);
+  assert.deepEqual(check.accounts, ["lfc-stripe"]);
+  assert.equal(check.migration, "20261230100000_les_societes_des_comptes_de_carte");
+});

@@ -41,6 +41,7 @@ import { CardCustomerReader } from "./domain/ports/card-customer.reader.js";
 import { CardCustomerRecorder } from "./domain/ports/card-customer.recorder.js";
 import { CardPaymentRepository } from "./domain/ports/card-payment.repository.js";
 import { CardProviders } from "./domain/ports/card-providers.js";
+import { SubjectCardAccountsReader } from "./domain/ports/subject-card-accounts.reader.js";
 import { CardRefundLedgerRepository } from "./domain/ports/card-refund-ledger.repository.js";
 import { CardRefundRequestLease } from "./domain/ports/card-refund-request.lease.js";
 import { CardRefundRequestRepository } from "./domain/ports/card-refund-request.repository.js";
@@ -78,6 +79,7 @@ import { PrismaSucceededCardRefundsReader } from "./infrastructure/prisma-succee
 import { PrismaPendingCardPaymentsReader } from "./infrastructure/prisma-pending-card-payments.reader.js";
 import { PrismaTakeoverReader } from "./infrastructure/prisma-takeover.reader.js";
 import { RegistryCardProviders } from "./infrastructure/registry-card-providers.js";
+import { PrismaSubjectCardAccountsReader } from "./infrastructure/prisma-subject-card-accounts.reader.js";
 
 /**
  * **Le bloc de l'encaissement par carte** (plan
@@ -160,6 +162,7 @@ import { RegistryCardProviders } from "./infrastructure/registry-card-providers.
     // Les sociétés d'un compte (folie-event/plan-e4.md, § 6).
     { provide: CardAccountEntitiesRepository, useClass: PrismaCardAccountEntitiesRepository },
     { provide: EntityCardAccountsReader, useClass: PrismaEntityCardAccountsReader },
+    { provide: SubjectCardAccountsReader, useClass: PrismaSubjectCardAccountsReader },
     LinkCardAccountEntityHandler,
   ],
   exports: [

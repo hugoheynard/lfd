@@ -790,7 +790,7 @@
     {
       "name": "card-accounts",
       "script": "dev-toolbox/gates/card-accounts.mjs",
-      "holds": "Les comptes d'encaissement par carte du registre (`platform/config/card-accounts.ts`) sont exactement ceux que le CHECK `payment_account_known` de la dernière migration qui le pose admet.",
+      "holds": "Les comptes d'encaissement par carte du registre (`platform/config/card-accounts.ts`) sont exactement ceux que le CHECK `card_payment_account_known` et le CHECK `card_account_entity_account_known` de la dernière migration qui pose chacun admettent.",
       "since": "2026-11-09",
       "doc": "documentation/payment/le-bloc-payment.md",
       "watch": [

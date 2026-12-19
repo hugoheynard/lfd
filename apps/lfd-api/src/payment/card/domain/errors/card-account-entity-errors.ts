@@ -40,3 +40,34 @@ export class ArchivedEntityNotLinkableError extends BusinessError {
     );
   }
 }
+
+/**
+ * Le compte nommé pour encaisser n'est pas rattaché à la société qui vend :
+ * `payment` n'encaisse pas pour une société par le compte d'une autre.
+ */
+export class CardAccountNotLinkedToEntityError extends BusinessError {
+  constructor(account: string, legalEntityId: string) {
+    super(
+      "card_account.not_linked_to_entity",
+      `Le compte d'encaissement « ${account} » n'est pas rattaché à la société ` +
+        `« ${legalEntityId} » : il ne peut pas encaisser pour elle. Rattachez le compte à la ` +
+        "société dans les comptes d'encaissement du back-office (droit « payment_accounts »), " +
+        "ou choisissez un compte déjà rattaché.",
+    );
+  }
+}
+
+/**
+ * Le compte nommé est rattaché, mais ses trois secrets ne sont pas posés dans
+ * l'environnement : il ne peut créer aucune intention.
+ */
+export class CardAccountNotReadyError extends BusinessError {
+  constructor(account: string) {
+    super(
+      "card_account.not_ready",
+      `Le compte d'encaissement « ${account} » n'est pas prêt : ses trois secrets ne sont pas ` +
+        "posés sur le serveur. Choisissez un autre compte de la société, ou demandez à " +
+        "l'administrateur technique de poser ses secrets avant de vendre par carte.",
+    );
+  }
+}

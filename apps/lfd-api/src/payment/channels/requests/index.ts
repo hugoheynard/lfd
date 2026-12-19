@@ -14,6 +14,7 @@ export {
   CardPayments,
   type CardPaymentSource,
   type CardProviderSettlement,
+  type NamedCardAccount,
   type PreparedCardPayment,
   type RetrievedCardPayment,
 } from "./card-payments.js";

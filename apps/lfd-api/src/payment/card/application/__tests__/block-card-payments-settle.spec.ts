@@ -1,4 +1,3 @@
-import { DeclaredCardAccountDefaults } from "../../../../platform/config/card-accounts.js";
 import { FixedIdGenerator } from "../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import { RegisteredSubjectSettlements } from "../../../channels/subjects/index.js";
@@ -11,7 +10,6 @@ import type { CardPaymentState } from "../../domain/value-objects/card-payment-s
 import { PaymentAccount } from "../../domain/value-objects/payment-account.js";
 import { PaymentSubject } from "../../domain/value-objects/payment-subject.js";
 import { BlockCardPayments } from "../block-card-payments.js";
-import { CardAccountChoice } from "../card-account-choice.js";
 import { IntentOutcomeRecorder } from "../intent-outcome-recorder.js";
 import {
   InMemoryCardPayments,
@@ -24,6 +22,7 @@ import {
 } from "./card-payment-doubles.js";
 import { RecordingLinkPaymentNotice } from "./recording-link-payment-notice.js";
 import { inMemoryCustomerResolution } from "./card-customer-doubles.js";
+import { orderAccountChoice } from "./card-account-choice-doubles.js";
 
 /** L'instant de l'horloge doublée — rien ne le compare à l'heure réelle. */
 const NOW = new Date("2030-01-10T09:00:00.000Z");
@@ -37,7 +36,7 @@ function harness() {
   const providers = new StaticCardProviders(new Map([["lfc-stripe", provider]]));
   const customers = inMemoryCustomerResolution(new FixedClock(NOW));
   const payments = new BlockCardPayments(
-    new CardAccountChoice(new DeclaredCardAccountDefaults({ order: "lfc-stripe" }), providers),
+    orderAccountChoice(providers, repo),
     providers,
     repo,
     new FixedIdGenerator("pay"),

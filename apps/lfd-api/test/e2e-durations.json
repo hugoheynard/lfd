@@ -626,6 +626,7 @@
   "test/pay-link-test.e2e-spec.ts": 12000,
   "test/pay-links.e2e-spec.ts": 3200,
   "test/payment-card-account-entities.e2e-spec.ts": 15000,
+  "test/payment-named-card-account.e2e-spec.ts": 15000,
   "test/payment-links.e2e-spec.ts": 5313,
   "test/payment-row-lock.e2e-spec.ts": 11389,
   "test/payments-journal.e2e-spec.ts": 6197,

@@ -10,8 +10,9 @@
  * sous les noms déclarés (`cardAccountSecrets`).
  *
  * 🔴 **Un compte neuf est une décision en quatre endroits**, et chacun est
- * tenu : ce fichier (ses noms, LITTÉRAUX), le `CHECK payment_account_known`
- * de la table (une migration — `lint:card-accounts` compare les deux), et
+ * tenu : ce fichier (ses noms, LITTÉRAUX), les `CHECK card_payment_account_known`
+ * et `card_account_entity_account_known` des deux tables (une migration —
+ * `lint:card-accounts` compare le registre à chacun), et
  * les trois listes que `container/__tests__/runtime-keys.spec.ts` confronte
  * (`env-readers.ts`, `RUNTIME_KEYS` du Worker, la boucle du workflow).
  *

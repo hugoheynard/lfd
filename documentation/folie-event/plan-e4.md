@@ -519,15 +519,15 @@ sélection et les plafonds par e-mail, pas une garde de personnel.
 
 Chacun se déploie seul ; aucun n'ouvre la vente avant E4.6.
 
-| Sous-lot | Contenu                                                                                                                                                                                                              | Déployable parce que                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **E4.0** | Le droit `payment_accounts`, sans l'accorder ; la table `card_account_entity`, son geste ; la flèche `payment → legal-entities` (matrice et porte) ; les lectures `CardAccountsOfEntity` et `PaymentMethodsOfEntity` | rien ne la lit encore                                                    |
-| **E4.1** | Le compte neuf (question 1) aux quatre endroits ; le choix par sujet dans les **quatre** appelants de `CardAccountChoice` (`prepare`, `adopt`, libellés, clé publique) et sa vérification                            | La Folie Coffee garde son chemin par défaut, ses e2e le prouvent         |
-| **E4.2** | Le tarif payant : taux, bornes, marches, `high_water`, `priceAt`, simulation, historique. La publication d'un payant **reste refusée**                                                                               | on écrit des prix, on n'en vend aucun                                    |
-| **E4.3** | La sélection et la garde, avec l'échéance et son balayage, sur des tarifs gratuits d'abord                                                                                                                           | une garde sans paiement ne coûte rien et éprouve la jauge                |
-| **E4.4** | La commande, le sujet `folie_event_order`, la frontière `folie-event → payment` (matrice et porte), le billet payé                                                                                                   | testé en e2e et en mode test du prestataire, publication toujours fermée |
-| **E4.5** | Codes promo et tarifs cachés                                                                                                                                                                                         | s'appuie sur la commande, sans l'ouvrir                                  |
-| **E4.6** | La publication d'un payant (carte seulement) ; la défense publique (§ 5.8) ; la mesure du parcours ; un essai réel de l'équipe sur un petit montant avant toute annonce                                              | la vente s'ouvre événement par événement, à la publication               |
+| Sous-lot | Contenu                                                                                                                                                                                                                                          | Déployable parce que                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| **E4.0** | Le droit `payment_accounts`, sans l'accorder ; la table `card_account_entity`, son geste ; la flèche `payment → legal-entities` (matrice et porte) ; les lectures `CardAccountsOfEntity` et `PaymentMethodsOfEntity`                             | rien ne la lit encore                                                    |
+| **E4.1** | Le choix du compte par sujet dans les quatre appelants de `CardAccountChoice` et sa vérification (compte rattaché à la société et prêt) ; la porte `card-accounts` lit aussi `card_account_entity_account_known`. Aucun compte neuf (§ 3 bis q1) | La Folie Coffee garde son chemin par défaut, ses e2e le prouvent         |
+| **E4.2** | Le tarif payant : taux, bornes, marches, `high_water`, `priceAt`, simulation, historique. La publication d'un payant **reste refusée**                                                                                                           | on écrit des prix, on n'en vend aucun                                    |
+| **E4.3** | La sélection et la garde, avec l'échéance et son balayage, sur des tarifs gratuits d'abord                                                                                                                                                       | une garde sans paiement ne coûte rien et éprouve la jauge                |
+| **E4.4** | La commande, le sujet `folie_event_order`, la frontière `folie-event → payment` (matrice et porte), le billet payé                                                                                                                               | testé en e2e et en mode test du prestataire, publication toujours fermée |
+| **E4.5** | Codes promo et tarifs cachés                                                                                                                                                                                                                     | s'appuie sur la commande, sans l'ouvrir                                  |
+| **E4.6** | La publication d'un payant (carte seulement) ; la défense publique (§ 5.8) ; la mesure du parcours ; un essai réel de l'équipe sur un petit montant avant toute annonce                                                                          | la vente s'ouvre événement par événement, à la publication               |
 
 ## 12. Ce que ce plan n'a pas vérifié
 
@@ -602,3 +602,7 @@ legal-entities` sont en E4.0, fermes (§ 11).
 - **MINEUR** — `Selection` `expired` ⇔ toutes ses gardes `released` ; `resolveVatRate`
   et la politique figée ont leurs tests de domaine ; `event.vat_rate_percent` se recopie
   sur les dates récurrentes (§ 8).
+- **Bâti en E4.1 (2026-12-19)** — la clé publique d'un sujet se relit sur **la ligne du
+  paiement** (tables de `payment`), pas sur la commande : la ligne existe dès `attach`, et
+  relire la commande aurait ajouté une méthode à `SubjectSettlement` pour tous les blocs.
+  Conséquence pour E4.4 : l'écran demande la clé **après** `pay` (qui fait `attach`).
