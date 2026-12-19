@@ -57,11 +57,11 @@ tarif payant ne se publie toujours pas (E4).
 Hugo a validé les six propositions le 2026-12-18. Reste à nommer le domaine d'envoi de la question 1 : sans lui, E2.2 (les e-mails) ne se bâtit pas.
 
 **Le domaine est `folie-events.com`, l'expéditeur `tickets@folie-events.com`** (choisi par
-Hugo le 2026-12-19). Reste à faire, par Hugo, avant de bâtir E2.3 : ajouter
-`folie-events.com` chez Resend, poser chez Cloudflare les enregistrements DNS que Resend
-donne (SPF, DKIM, et un DMARC), attendre « vérifié », **couper le suivi des clics** du
-domaine (§ 5, la mise en garde sur les liens), et, pour lire les réponses des acheteurs,
-faire suivre `tickets@` vers une vraie boîte (routage d'e-mails de Cloudflare).
+Hugo le 2026-12-19). **Vérifié chez Resend le 2026-12-19** : région Irlande, suivi des
+clics et des ouvertures coupé, réception activée (les réponses restent dans « Inboxes »,
+comme `lafoliecoffee.info` et `lfd-backoffice.com`) ; DKIM, `send`, `rsend`, MX et
+`_dmarc` (`p=none`) posés chez Cloudflare. Reste : régler l'expéditeur à l'écran quand
+l'espace d'e-mails de Folie Event existera (E2.3).
 
 | #   | Question                                                                                                                              | Proposition                                                                                                                                                                                                           |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
