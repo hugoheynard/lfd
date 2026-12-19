@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import type { PromotionListView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { promotionView } from '../promotion.testing';
 import { PromotionsService } from '../promotions.service';
 import { PromotionsPage } from './promotions-page';
@@ -13,6 +14,8 @@ async function render(list: () => Promise<PromotionListView>, pickupId?: string)
     imports: [PromotionsPage],
     providers: [
       provideRouter([]),
+      // Sans `b2b_pricing:read` : la carte « Fiches du comptoir » a sa propre spec.
+      { provide: PermissionsStore, useValue: { can: () => false } },
       {
         provide: PromotionsService,
         useValue: {

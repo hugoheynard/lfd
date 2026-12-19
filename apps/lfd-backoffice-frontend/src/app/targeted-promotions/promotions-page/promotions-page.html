@@ -92,6 +92,10 @@
           }
         </fold-tab-panel>
       </fold-nav-layout>
+
+      @if (showsCounterFiche()) {
+        <app-counter-fiche-audience-card />
+      }
     }
   }
 </fold-page-layout>

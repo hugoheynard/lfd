@@ -1,0 +1,67 @@
+<fold-card data-counter-fiche-audience>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Fiches du comptoir"
+    subtitle="Ne vaut que pour les fiches créées par l'équipe sans compte client, et seulement pour les commandes saisies ensuite. Un client qui a un vrai compte reste un inscrit."
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du réglage…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le réglage">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      <div class="body">
+        <fold-choice-group
+          label="Une fiche sans compte, au comptoir, reçoit les promotions…"
+          [columns]="3"
+          [value]="chosen()"
+          (valueChange)="choose($event)"
+          [disabled]="!canWrite() || pending()"
+          data-counter-fiche-audience-choice
+        >
+          <!-- Valeurs statiques : le groupe lit celles de ses cartes dès leur création. -->
+          <fold-choice-card
+            value="registered"
+            title="Comme les inscrits"
+            description="Les promotions des particuliers inscrits. C'est le défaut."
+          />
+          <fold-choice-card
+            value="guest"
+            title="Comme les invités"
+            description="Les promotions des particuliers invités, comme un client de passage en ligne."
+          />
+          <fold-choice-card
+            value="none"
+            title="Ni l'un ni l'autre"
+            description="Seules les promotions « tous les particuliers » et « tout le monde » s'appliquent."
+          />
+        </fold-choice-group>
+
+        @if (canWrite()) {
+          <div class="actions">
+            <button
+              foldButton
+              size="sm"
+              [disabled]="!canSave()"
+              [loading]="pending()"
+              (click)="save()"
+              data-counter-fiche-audience-save
+            >
+              Enregistrer
+            </button>
+          </div>
+        }
+
+        @if (failure(); as message) {
+          <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+        }
+      </div>
+    }
+  }
+</fold-card>

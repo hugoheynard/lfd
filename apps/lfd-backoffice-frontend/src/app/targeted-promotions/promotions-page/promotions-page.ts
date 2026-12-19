@@ -29,6 +29,8 @@ import {
   type FoldTabItem,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../auth/permissions.store';
+import { CounterFicheAudienceCard } from '../counter-fiche-audience-card/counter-fiche-audience-card';
 import { STATE_LABEL, STATE_VARIANT, summaryPhrase, windowPhrase } from '../promotion-format';
 import { PromotionsService } from '../promotions.service';
 
@@ -65,6 +67,7 @@ const TAB_KEYS: readonly PromotionsTab[] = ['active', 'scheduled', 'paused', 'cl
   selector: 'app-promotions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CounterFicheAudienceCard,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -83,6 +86,7 @@ const TAB_KEYS: readonly PromotionsTab[] = ['active', 'scheduled', 'paused', 'cl
 })
 export class PromotionsPage {
   private readonly api = inject(PromotionsService);
+  private readonly permissions = inject(PermissionsStore);
 
   /** Le point de retrait, depuis la fiche d'un site (paramètre de requête). */
   readonly pickupId = input<string | undefined>();
@@ -93,6 +97,10 @@ export class PromotionsPage {
   private readonly zoneNames = signal<ReadonlyMap<string, string>>(new Map());
   protected readonly tab = signal<PromotionsTab>('active');
 
+  /** La carte « Fiches du comptoir » : un réglage de `b2b_pricing`, pas de `lfc_site_settings`. */
+  protected readonly showsCounterFiche = computed(
+    () => this.pickupId() === undefined && this.permissions.can('b2b_pricing:read'),
+  );
   protected readonly editable = computed(() => this.view()?.editable ?? false);
   protected readonly promotions = computed(() => this.view()?.promotions ?? []);
   protected readonly tabs = computed<readonly FoldTabItem<PromotionsTab>[]>(() =>
