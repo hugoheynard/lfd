@@ -37,6 +37,10 @@ export class PrismaRefundTrackingReader extends RefundTrackingReader {
         tickets: { some: refundableTicketsOf(eventId, legalEntityId) },
       },
     });
+    const setAside = await this.prisma.folieEventCancellationRefundFailure.findMany({
+      where: { eventCancellationId: cancellation.id, legalEntityId, setAsideAt: { not: null } },
+      orderBy: [{ setAsideAt: "asc" }, { purchaseId: "asc" }],
+    });
     const { id, decidedBy, decidedAt, announcedPurchases, announcedCents } = cancellation;
     return {
       cancellation: { id, decidedBy, decidedAt, announcedPurchases, announcedCents },
@@ -45,6 +49,9 @@ export class PrismaRefundTrackingReader extends RefundTrackingReader {
       refundedCents: sum(decisions.map(({ purchase }) => purchase.refund?.refundedCents ?? 0)),
       remainingPurchases,
       lastProgressAt: latest(decisions.map((d) => d.decidedAt)),
+      setAside: setAside.flatMap(({ purchaseId, failures, lastError, setAsideAt }) =>
+        setAsideAt === null ? [] : [{ purchaseId, failures, lastError, setAsideAt }],
+      ),
     };
   }
 }

@@ -526,6 +526,14 @@
       "textSha256": "651a87551735fffa9061199fd838700ddbc5fbf41fb24a8e39d3502e5bc20bcd"
     }
   },
+  "folie-event.session-rescheduled": {
+    "free": {
+      "textSha256": "f8b73e63923f46bafadbbd3fe65ffce9bf216c93b11c74998812659ee745d91e"
+    },
+    "paid": {
+      "textSha256": "aaf48b40ad5e20a1fc46248a5eac7a267537610b672f2b7139d449a1d7a4792b"
+    }
+  },
   "folie-event.offered": {
     "only": {
       "textSha256": "3ef36860692013c611164c866d3253be0e503f9277d032278742f7af7a54b73d"

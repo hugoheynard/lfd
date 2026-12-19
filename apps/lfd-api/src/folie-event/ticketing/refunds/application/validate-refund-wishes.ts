@@ -81,10 +81,7 @@ export class ValidateRefundWishesHandler implements ICommandHandler<
     await this.desk.writeAll(async () => {
       const facts: GuestFact[] = [];
       for (const group of byPurchase(seen)) {
-        const fact = await this.granting.settle(group, staffUserId, at);
-        if (fact !== null) {
-          facts.push(fact);
-        }
+        facts.push(...(await this.granting.settle(group, staffUserId, at)));
       }
       await seal();
       return facts;

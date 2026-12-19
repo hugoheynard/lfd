@@ -13,6 +13,12 @@ export abstract class TicketRepository {
   /** Le billet, s'il est d'une de ces sociétés : le mur est dans la requête. */
   abstract loadWithin(ticketId: string, legalEntityIds: readonly string[]): Promise<Ticket | null>;
 
+  /**
+   * Les billets valides ET entrés d'une séance, de sa société seulement, dans
+   * l'ordre de leur identifiant : ceux qui tiennent une place (le report).
+   */
+  abstract standingOfSession(sessionId: string, legalEntityId: string): Promise<readonly Ticket[]>;
+
   /** Les billets encore valides d'un événement, de sa société seulement. */
   abstract validOfEvent(eventId: string, legalEntityId: string): Promise<readonly Ticket[]>;
 

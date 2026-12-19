@@ -26,6 +26,7 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
   | "folie-event.reminder"
   | "folie-event.ticket-cancelled"
   | "folie-event.event-cancelled"
+  | "folie-event.session-rescheduled"
   | "folie-event.offered"
 > = {
   "folie-event.tickets": {
@@ -61,6 +62,18 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
   "folie-event.event-cancelled": {
     family: "order",
     data: (locale) => ({ ...OCCASION, paid: false, locale }),
+  },
+  "folie-event.session-rescheduled": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      previousStartsAt: "2027-03-06T20:00:00.000Z",
+      organizer: "EXEMPLE SAS",
+      tickets: [TICKET],
+      ticketsUrl: TICKETS_URL,
+      refundUntil: null,
+      locale,
+    }),
   },
   "folie-event.offered": {
     family: "order",

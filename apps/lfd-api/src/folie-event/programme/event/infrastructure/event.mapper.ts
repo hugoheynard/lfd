@@ -62,12 +62,13 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     opensAt: row.opensAt,
     venueId: row.venueId,
     themeId: row.themeId,
-    sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity }) => ({
+    sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
       startsAt,
       endsAt,
       capacity,
+      rescheduledFrom,
     })),
     ticketTypes: row.ticketTypes.map((type) => ({
       id: type.id,

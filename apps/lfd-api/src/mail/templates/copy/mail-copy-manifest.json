@@ -4295,6 +4295,90 @@
         "fr": "Une question ? Répondez simplement à cet e-mail."
       }
     },
+    "folie-event.session-rescheduled": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Nouvelle date"
+      },
+      "subject": {
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
+        "fr": "{event} : la séance est reportée"
+      },
+      "title": {
+        "variables": [],
+        "required": [],
+        "fr": "La séance est reportée."
+      },
+      "intro": {
+        "variables": [
+          "formerly"
+        ],
+        "required": [
+          "formerly"
+        ],
+        "fr": "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vos places suivent : voici vos nouveaux billets. Les anciens ne permettent plus d'entrer."
+      },
+      "refund": {
+        "variables": [
+          "until"
+        ],
+        "required": [
+          "until"
+        ],
+        "fr": "La nouvelle date ne vous convient pas ? Demandez le remboursement de vos billets depuis le lien ci-dessous, jusqu'au {until} inclus."
+      },
+      "whenLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Nouvelle date"
+      },
+      "whereLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Où"
+      },
+      "organizerLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Organisateur"
+      },
+      "qrAlt": {
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
+        "fr": "Billet {code}"
+      },
+      "qrCaption": {
+        "variables": [
+          "tariff",
+          "code"
+        ],
+        "required": [
+          "tariff",
+          "code"
+        ],
+        "fr": "{tariff}\n{code}"
+      },
+      "cta": {
+        "variables": [],
+        "required": [],
+        "fr": "Voir mes billets"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Une question ? Répondez simplement à cet e-mail."
+      }
+    },
     "folie-event.offered": {
       "kicker": {
         "variables": [],

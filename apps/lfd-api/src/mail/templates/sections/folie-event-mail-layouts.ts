@@ -19,6 +19,7 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
     | "folie-event.reminder"
     | "folie-event.ticket-cancelled"
     | "folie-event.event-cancelled"
+    | "folie-event.session-rescheduled"
     | "folie-event.offered"
   >
 > = {
@@ -92,6 +93,19 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
       { id: "title", texts: texts("title") },
       { id: "body", texts: [...texts("intro"), ...variants({ refund: "Des billets payés" })] },
       { id: "summary", texts: OCCASION },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "folie-event.session-rescheduled": {
+    ctaDestination: TICKETS_CTA,
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      { id: "body", texts: [...texts("intro"), ...variants({ refund: "Des billets payés" })] },
+      { id: "summary", texts: [...OCCASION, ...texts("organizerLabel")] },
+      { id: "image", label: "Un QR par billet réémis", texts: texts("qrAlt", "qrCaption") },
+      { id: "cta", texts: texts("cta") },
       { id: "footer", texts: texts("footer") },
     ],
   },

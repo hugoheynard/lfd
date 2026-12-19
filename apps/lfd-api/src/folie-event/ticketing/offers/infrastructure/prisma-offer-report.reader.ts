@@ -24,7 +24,8 @@ function reasonOf(value: string): OfferReason {
 /**
  * Le bilan en une requête : chaque offre et son billet, comptés en base, la
  * société dans le `where`. Un billet entré compte avec les offerts donnés
- * (`plan-e3.md`, § 6.3).
+ * (`plan-e3.md`, § 6.3). Une offre reportée compte par son réémis (l'offre
+ * racine) ; le billet d'avant, annulé par le report, n'est pas une offre annulée.
  */
 @Injectable()
 export class PrismaOfferReportReader extends OfferReportReader {
@@ -37,9 +38,10 @@ export class PrismaOfferReportReader extends OfferReportReader {
       SELECT o."reason", o."offered_by",
              (count(*) FILTER (WHERE t."state" IN ('valid', 'used')))::int AS "valid_count",
              (coalesce(sum(o."value_cents") FILTER (WHERE t."state" IN ('valid', 'used')), 0))::int AS "valid_value_cents",
-             (count(*) FILTER (WHERE t."state" = 'cancelled'))::int AS "cancelled_count"
+             (count(*) FILTER (WHERE t."state" = 'cancelled' AND t."cancellation_reason" IS DISTINCT FROM 'rescheduled'))::int AS "cancelled_count"
         FROM "folie_event"."ticket_offer" o
-        JOIN "folie_event"."ticket" t ON t."offer_id" = o."id" AND t."legal_entity_id" = o."legal_entity_id"
+        JOIN "folie_event"."ticket" t
+          ON (t."offer_id" = o."id" OR t."reissued_offer_id" = o."id") AND t."legal_entity_id" = o."legal_entity_id"
        WHERE o."event_id" = ${eventId} AND o."legal_entity_id" = ${legalEntityId}
        GROUP BY o."reason", o."offered_by"
        ORDER BY o."reason", o."offered_by"`;

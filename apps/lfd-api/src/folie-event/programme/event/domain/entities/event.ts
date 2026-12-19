@@ -34,6 +34,11 @@ import {
 import type { CardAccountsReady, PublicationConditions } from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit } from "./event-edits.js";
 import type { SessionInput } from "./session-list.js";
+import {
+  sessionRescheduled,
+  type RescheduleInput,
+  type SessionMove,
+} from "./session-reschedule.js";
 import type { TicketTypeInput } from "./ticket-type-list.js";
 import { assertPublishable, cancelled, moved } from "./event-standing.js";
 import {
@@ -298,6 +303,18 @@ export class Event {
    */
   setBuyerRefundHours(value: number | null, seenVersion: number): boolean {
     return this.follow(buyerRefundSet(this.state, value, seenVersion, this.title));
+  }
+
+  /** Reporte une séance (`session-reschedule.ts`). `null` : elle est déjà reportée. */
+  rescheduleSession(
+    input: RescheduleInput,
+    newId: () => string,
+    seenVersion: number,
+    at: Date,
+  ): SessionMove | null {
+    const next = sessionRescheduled(this.state, this, input, newId, seenVersion, at);
+    this.state = next?.state ?? this.state;
+    return next?.move ?? null;
   }
 
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */

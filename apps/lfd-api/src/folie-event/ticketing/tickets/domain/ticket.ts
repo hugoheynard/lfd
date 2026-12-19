@@ -16,6 +16,7 @@ import {
   type OfferedTicketInput,
   type PurchasedTicketInput,
   type RegisteredTicketInput,
+  type ReissueTarget,
   type TicketCancellationReason,
   type TicketEntryOutcome,
   type TicketSnapshot,
@@ -27,6 +28,7 @@ export {
   type OfferedTicketInput,
   type PurchasedTicketInput,
   type RegisteredTicketInput,
+  type ReissueTarget,
   type TicketCancellationReason,
   type TicketEntryOutcome,
   type TicketMention,
@@ -45,6 +47,7 @@ export interface TeamCancellation {
 
 const NOT_CANCELLED = {
   reissuedFrom: null,
+  reissuedOfferId: null,
   cancelledAt: null,
   cancellationReason: null,
   cancellationNote: null,
@@ -264,6 +267,37 @@ export class Ticket {
     }
     this.cancel(at, "refunded", null);
     return { seatReturns: at.getTime() < startsAt.getTime() };
+  }
+
+  /**
+   * La séance est reportée (`plan-e5.md`, § 6.3) : ce billet passe annulé
+   * (motif `rescheduled`) et un neuf naît à la nouvelle séance, qui le
+   * désigne — même porteur, tarif, prix, taux et origine (l'offre racine pour
+   * un billet offert, `offer_id` étant unique).
+   *
+   * @returns le billet neuf ; `null` : ce billet n'est plus valide, rien ne change.
+   * @throws {InvalidTicketError} le code tiré pour le neuf ne va pas.
+   */
+  rescheduleTo(target: ReissueTarget, at: Date): Ticket | null {
+    if (!this.isValid) {
+      return null;
+    }
+    ticketCode(target.code);
+    const before = this.state;
+    this.cancel(at, "rescheduled", null);
+    return new Ticket({
+      ...before,
+      ...NOT_CANCELLED,
+      id: target.id,
+      code: target.code,
+      sessionId: target.sessionId,
+      offerId: null,
+      reissuedFrom: before.id,
+      reissuedOfferId: before.offerId ?? before.reissuedOfferId,
+      print: { ...before.print, startsAt: target.startsAt, venueName: target.venueName },
+      state: "valid",
+      issuedAt: at,
+    });
   }
 
   snapshot(): TicketSnapshot {

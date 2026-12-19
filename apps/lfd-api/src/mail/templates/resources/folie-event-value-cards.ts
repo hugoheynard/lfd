@@ -7,7 +7,7 @@ import { SAME_SENSE, type MailValueCards } from "./mail-value-card.types.js";
  */
 export const FOLIE_EVENT_VALUE_CARDS: Pick<
   MailValueCards,
-  "event" | "starts" | "code" | "tariff" | "link"
+  "event" | "starts" | "code" | "tariff" | "link" | "formerly" | "until"
 > = {
   event: {
     label: "Titre de la soirée",
@@ -21,6 +21,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.reminder": SAME_SENSE,
       "folie-event.ticket-cancelled": SAME_SENSE,
       "folie-event.event-cancelled": SAME_SENSE,
+      "folie-event.session-rescheduled": SAME_SENSE,
       "folie-event.offered": SAME_SENSE,
     },
   },
@@ -33,17 +34,35 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
     label: "Code du billet",
     description: "Les huit caractères du billet, ceux qui se dictent à la porte. Il n'ouvre rien.",
     example: "EXEMPLE1",
-    senses: { "folie-event.tickets": SAME_SENSE, "folie-event.offered": SAME_SENSE },
+    senses: {
+      "folie-event.tickets": SAME_SENSE,
+      "folie-event.session-rescheduled": SAME_SENSE,
+      "folie-event.offered": SAME_SENSE,
+    },
   },
   tariff: {
     label: "Tarif du billet",
     description: "Le nom du tarif du billet, dans la langue de la personne.",
     example: "Entrée",
-    senses: { "folie-event.tickets": SAME_SENSE, "folie-event.offered": SAME_SENSE },
+    senses: {
+      "folie-event.tickets": SAME_SENSE,
+      "folie-event.session-rescheduled": SAME_SENSE,
+      "folie-event.offered": SAME_SENSE,
+    },
   },
   link: {
     label: "Lien des billets",
     description: "Le lien « mes billets » d'une soirée, jeton compris.",
     example: "https://exemple.invalid/billets#EXEMPLE",
+  },
+  formerly: {
+    label: "Date d'avant le report",
+    description: "Le jour et l'heure où la séance devait avoir lieu, à l'heure de Paris.",
+    example: "samedi 6 mars à 21:00",
+  },
+  until: {
+    label: "Dernier jour du remboursement",
+    description: "La veille de la nouvelle date : le dernier jour où le remboursement se demande.",
+    example: "vendredi 12 mars",
   },
 };

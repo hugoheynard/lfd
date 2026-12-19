@@ -45,6 +45,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
     offerId: row.offerId,
     purchaseId: row.purchaseId,
     reissuedFrom: row.reissuedFrom,
+    reissuedOfferId: row.reissuedOfferId,
     holderName: row.holderName,
     holderEmail: row.holderEmail,
     print: {
@@ -92,6 +93,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     offerId: ticket.offerId,
     purchaseId: ticket.purchaseId,
     reissuedFrom: ticket.reissuedFrom,
+    reissuedOfferId: ticket.reissuedOfferId,
     holderName: ticket.holderName,
     holderEmail: ticket.holderEmail,
     printLegalEntityName: print.legalEntityName,

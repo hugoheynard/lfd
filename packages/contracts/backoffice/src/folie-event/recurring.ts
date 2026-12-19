@@ -5,6 +5,7 @@ import type {
   DuplicateFolieEventEventPayload,
   FolieEventEventStatus,
   PublishFolieEventEventsPayload,
+  RescheduleFolieEventSessionPayload,
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
@@ -184,6 +185,7 @@ export type FolieEventRequestBody =
   | DraftFolieEventEventPayload
   | CorrectFolieEventEventPayload
   | SetFolieEventSessionsPayload
+  | RescheduleFolieEventSessionPayload
   | SetFolieEventTicketTypesPayload
   | DuplicateFolieEventEventPayload
   | PublishFolieEventEventsPayload

@@ -1,9 +1,11 @@
-import { Controller, Get, Param } from "@nestjs/common";
-import { QueryBus } from "@nestjs/cqrs";
+import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
+import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { RetryCancellationRefundCommand } from "../application/retry-cancellation-refund.js";
 import type {
   FolieEventCancellationPreviewView,
   FolieEventRefundTrackingView,
@@ -14,13 +16,16 @@ import { TrackEventRefundsQuery } from "../application/track-event-refunds.js";
 /**
  * **Annuler une soirée payante : avant et après** (`plan-e5.md`, § 6.4 et
  * § 7), sous `/folie-event/admin` et le droit `folie_event_refunds` : l'aperçu
- * que la validation relit, et le suivi de l'exécuteur. Un événement d'une
- * autre société répond 404.
+ * que la validation relit, le suivi de l'exécuteur, et la relance d'une
+ * commande qu'il a mise de côté. Un événement d'une autre société répond 404.
  */
 @Controller("admin")
 @AdminSurface("folie_event_refunds")
 export class AdminEventCancellationController {
-  constructor(private readonly queries: QueryBus) {}
+  constructor(
+    private readonly queries: QueryBus,
+    private readonly commands: CommandBus,
+  ) {}
 
   @Get("events/:id/cancellation-preview")
   @AgentRead(
@@ -46,6 +51,20 @@ export class AdminEventCancellationController {
   ): Promise<FolieEventRefundTrackingView> {
     return this.queries.execute<TrackEventRefundsQuery, FolieEventRefundTrackingView>(
       new TrackEventRefundsQuery(id, staffUserId),
+    );
+  }
+
+  /** Une commande mise de côté après trop d'échecs revient au balayage, son compte à zéro. */
+  @Post("event-cancellations/:cancellationId/purchases/:purchaseId/retry")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Idempotent("pose un état : une commande déjà relancée ne s'écrit ni ne se journalise")
+  async retry(
+    @Param("cancellationId") cancellationId: string,
+    @Param("purchaseId") purchaseId: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<RetryCancellationRefundCommand, void>(
+      new RetryCancellationRefundCommand(cancellationId, purchaseId, staffUserId),
     );
   }
 }

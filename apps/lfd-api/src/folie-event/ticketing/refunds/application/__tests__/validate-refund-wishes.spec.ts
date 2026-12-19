@@ -115,6 +115,8 @@ describe("ValidateRefundWishesHandler — l'équipe valide en lot (plan-e5 § 12
         eventId: "e-other",
         state: "valid",
         refunded: false,
+        rescheduled: false,
+        reissued: false,
         purchaseClosed: false,
       },
       hoursBefore: 0,
@@ -127,5 +129,56 @@ describe("ValidateRefundWishesHandler — l'équipe valide en lot (plan-e5 § 12
       RefundWishesOfSeveralEventsError,
     );
     expect(scene.decisions.rows).toEqual([]);
+  });
+});
+
+describe("ValidateRefundWishesHandler — après un report (plan-e5 § 6.3, q5 et § 12.5)", () => {
+  /** Le report d'un billet de la scène : l'ancien annulé, son réémis à la nouvelle séance. */
+  function reschedule(scene: Awaited<ReturnType<typeof wishScene>>, index: number): string {
+    const before = scene.tickets.rows[index];
+    const after = before?.rescheduleTo(
+      {
+        id: `re${String(index)}`,
+        code: "JKMN2345",
+        sessionId: "s9",
+        startsAt: STARTS,
+        venueName: null,
+      },
+      scene.clock.now(),
+    );
+    if (after === null || after === undefined) throw new RangeError("billet valide attendu");
+    scene.tickets.rows.push(after);
+    return after.id;
+  }
+
+  it("une demande en attente sur un billet reporté tombe, sans défaire le lot", async () => {
+    const scene = await wishScene(2);
+    const [a, b] = two(scene.ticketIds);
+    await scene.ask(a);
+    await scene.ask(b);
+    reschedule(scene, 0);
+
+    await scene.validate(wishIdsOf(scene));
+
+    expect(scene.wishes.states()).toEqual(["session_rescheduled", "granted"]);
+    expect(scene.cardRefunds.amounts).toEqual([expect.objectContaining({ amountCents: 1500 })]);
+  });
+
+  it("la demande du réémis se rend sous le motif du report, même sans délai d'événement", async () => {
+    const scene = await wishScene(2, { hoursBefore: null });
+    const reissued = reschedule(scene, 0);
+    await scene.ask(reissued);
+
+    await scene.validate(wishIdsOf(scene));
+
+    expect([...scene.wishes.rows.values()]).toEqual([
+      expect.objectContaining({ reason: "rescheduled_refund", state: "granted" }),
+    ]);
+    expect(scene.decisions.rows).toEqual([
+      expect.objectContaining({ reason: "rescheduled_refund", scope: "tickets" }),
+    ]);
+    expect(scene.cardRefunds.amounts).toEqual([
+      expect.objectContaining({ amountCents: 1500, reason: "rescheduled_refund" }),
+    ]);
   });
 });

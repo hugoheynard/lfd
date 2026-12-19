@@ -43,6 +43,14 @@ export class PrismaTicketRepository extends TicketRepository {
     return row === null ? null : Ticket.restore(ticketSnapshotOf(row));
   }
 
+  async standingOfSession(sessionId: string, legalEntityId: string): Promise<readonly Ticket[]> {
+    const rows = await this.prisma.folieEventTicket.findMany({
+      where: { sessionId, legalEntityId, state: { in: ["valid", "used"] } },
+      orderBy: { id: "asc" },
+    });
+    return rows.map((row) => Ticket.restore(ticketSnapshotOf(row)));
+  }
+
   async validOfEvent(eventId: string, legalEntityId: string): Promise<readonly Ticket[]> {
     const rows = await this.prisma.folieEventTicket.findMany({
       where: { eventId, legalEntityId, state: "valid" },

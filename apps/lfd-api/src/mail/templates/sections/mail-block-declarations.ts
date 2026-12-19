@@ -75,6 +75,7 @@ const CHARTERS: PerMail<MailCharter> = {
   "folie-event.reminder": "folie_event",
   "folie-event.ticket-cancelled": "folie_event",
   "folie-event.event-cancelled": "folie_event",
+  "folie-event.session-rescheduled": "folie_event",
   "folie-event.offered": "folie_event",
 };
 
@@ -117,6 +118,7 @@ const FOLLOWS_RECIPIENT_LOCALE: ReadonlySet<keyof B2bMails> = new Set<keyof B2bM
   "folie-event.reminder",
   "folie-event.ticket-cancelled",
   "folie-event.event-cancelled",
+  "folie-event.session-rescheduled",
   "folie-event.offered",
 ]);
 
@@ -188,6 +190,7 @@ const NATURES: PerMail<MailNature> = {
   "folie-event.reminder": "transactional",
   "folie-event.ticket-cancelled": "transactional",
   "folie-event.event-cancelled": "transactional",
+  "folie-event.session-rescheduled": "transactional",
   "folie-event.offered": "transactional",
 };
 

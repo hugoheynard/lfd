@@ -1,5 +1,7 @@
 import { instantToLocal } from "@lfd/contracts";
 
+import { rescheduledRefundWindow } from "./rescheduled-refund-window.js";
+
 import type { PurchaseState } from "../../purchase/domain/purchase.js";
 import { TicketAlreadyUsedError } from "../../tickets/domain/ticket-errors.js";
 import type { TicketState } from "../../tickets/domain/ticket.js";
@@ -15,7 +17,6 @@ import {
  * Pourquoi l'acheteur demande : de lui-même (dans le délai de l'événement), ou
  * parce que sa séance a été reportée (`plan-e5.md`, q5 : jusqu'à la veille).
  * Des valeurs écrites, le même mot que le motif de la décision qui les accorde.
- * `rescheduled_refund` se LIT avant de s'écrire : aucun report n'en crée encore.
  */
 export const REFUND_WISH_REASONS = ["buyer_request", "rescheduled_refund"] as const;
 export type RefundWishReason = (typeof REFUND_WISH_REASONS)[number];
@@ -23,7 +24,12 @@ export type RefundWishReason = (typeof REFUND_WISH_REASONS)[number];
 export type RefundWishState = "pending" | "granted" | "lapsed";
 
 /** Pourquoi une demande tombe d'elle-même. Des valeurs écrites : elles gardent leur nom. */
-export const REFUND_WISH_LAPSES = ["ticket_used", "session_started", "ticket_refunded"] as const;
+export const REFUND_WISH_LAPSES = [
+  "ticket_used",
+  "session_started",
+  "ticket_refunded",
+  "session_rescheduled",
+] as const;
 export type RefundWishLapse = (typeof REFUND_WISH_LAPSES)[number];
 
 export interface RefundWishSnapshot {
@@ -50,6 +56,10 @@ export interface WishedTicket {
   readonly state: TicketState;
   /** Une décision l'a déjà rendu. */
   readonly refunded: boolean;
+  /** Annulé par un report : son réémis tient la place, et l'argent. */
+  readonly rescheduled: boolean;
+  /** Réémis par un report : il se rend jusqu'à la veille de sa séance (q5). */
+  readonly reissued: boolean;
   /** La commande qui l'a payé n'a plus rien à rendre : remboursée, à la main ou en entier. */
   readonly purchaseClosed: boolean;
 }
@@ -75,9 +85,11 @@ export type RefundWishVerdict = "grant" | RefundWishLapse;
  * ne l'a pas validée, et l'argent ne part que par une décision de
  * remboursement (« rien ne se rembourse sans une personne », § 2).
  *
- * `pending → granted | lapsed`, une fois. Le délai se juge à la demande ; à la
- * validation, une demande tombe d'elle-même si le billet est entré, déjà
- * remboursé, ou si la séance a commencé.
+ * `pending → granted | lapsed`, une fois. Le délai se juge à la demande : un
+ * billet réémis par un report se rend jusqu'à la veille de sa nouvelle séance
+ * (`rescheduled_refund`), sinon dans le délai de l'événement (`buyer_request`).
+ * À la validation, une demande tombe d'elle-même si le billet est entré, a
+ * été reporté, est déjà remboursé, ou si la séance a commencé.
  */
 export class RefundWish {
   private constructor(private state: RefundWishSnapshot) {}
@@ -93,7 +105,9 @@ export class RefundWish {
     if (ticket.purchaseId === null) {
       throw new RefundWishForUnpaidTicketError();
     }
-    if (hoursBefore === null) {
+    const afterReschedule =
+      ticket.reissued && at.getTime() < rescheduledRefundWindow(startsAt).closesAt.getTime();
+    if (hoursBefore === null && !afterReschedule) {
       throw new BuyerRefundNotOfferedError();
     }
     if (ticket.state === "used") {
@@ -102,9 +116,11 @@ export class RefundWish {
     if (ticket.state === "cancelled" || ticket.refunded || ticket.purchaseClosed) {
       throw new RefundWishTicketClosedError();
     }
-    const deadline = new Date(startsAt.getTime() - hoursBefore * HOUR_MS);
-    if (at.getTime() >= deadline.getTime()) {
-      throw new BuyerRefundWindowClosedError(instantToLocal(deadline));
+    if (!afterReschedule) {
+      const deadline = new Date(startsAt.getTime() - (hoursBefore ?? 0) * HOUR_MS);
+      if (at.getTime() >= deadline.getTime()) {
+        throw new BuyerRefundWindowClosedError(instantToLocal(deadline));
+      }
     }
     return new RefundWish({
       id,
@@ -112,7 +128,7 @@ export class RefundWish {
       purchaseId: ticket.purchaseId,
       legalEntityId: ticket.legalEntityId,
       eventId: ticket.eventId,
-      reason: "buyer_request",
+      reason: afterReschedule ? "rescheduled_refund" : "buyer_request",
       state: "pending",
       requestedAt: at,
       settledAt: null,
@@ -145,6 +161,9 @@ export class RefundWish {
     if (ticket.state === "used") {
       return "ticket_used";
     }
+    if (ticket.rescheduled) {
+      return "session_rescheduled";
+    }
     if (ticket.refunded || ticket.purchaseClosed) {
       return "ticket_refunded";
     }
@@ -168,6 +187,10 @@ export class RefundWish {
 
   get eventId(): string {
     return this.state.eventId;
+  }
+
+  get reason(): RefundWishReason {
+    return this.state.reason;
   }
 
   get isPending(): boolean {

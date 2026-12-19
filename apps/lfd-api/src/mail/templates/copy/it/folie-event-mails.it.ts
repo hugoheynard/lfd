@@ -72,6 +72,22 @@ export const FOLIE_EVENT_MAILS_IT: FolieEventMailsCopy = {
     whereLabel: "Dove",
     footer: "Una domanda? Rispondi semplicemente a questa e-mail.",
   },
+  "folie-event.session-rescheduled": {
+    kicker: "Nuova data",
+    subject: "{event}: la serata è rinviata",
+    title: "La serata è rinviata.",
+    intro:
+      "Buongiorno,\n\nLa serata prevista il {formerly} è rinviata. I tuoi posti ti seguono: ecco i nuovi biglietti. I vecchi non permettono più di entrare.",
+    refund:
+      "La nuova data non ti va bene? Chiedi il rimborso dei biglietti dal link qui sotto, fino al {until} compreso.",
+    whenLabel: "Nuova data",
+    whereLabel: "Dove",
+    organizerLabel: "Organizzatore",
+    qrAlt: "Biglietto {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "Vedi i miei biglietti",
+    footer: "Una domanda? Rispondi semplicemente a questa e-mail.",
+  },
   "folie-event.offered": {
     kicker: "Invito",
     subject: "{event}: il tuo invito",

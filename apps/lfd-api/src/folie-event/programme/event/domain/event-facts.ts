@@ -5,6 +5,7 @@ export const EVENT_FACTS = {
   drafted: "folie_event_event.drafted",
   detailsChanged: "folie_event_event.details_changed",
   sessionsChanged: "folie_event_event.sessions_changed",
+  sessionRescheduled: "folie_event_event.session_rescheduled",
   ticketTypesChanged: "folie_event_event.ticket_types_changed",
   published: "folie_event_event.published",
   withdrawn: "folie_event_event.withdrawn",

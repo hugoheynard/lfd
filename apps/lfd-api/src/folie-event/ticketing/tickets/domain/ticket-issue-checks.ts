@@ -51,18 +51,24 @@ export function checkPurchasedPrint(input: PurchasedTicketInput): void {
 
 /**
  * L'origine d'un billet relu (`plan-e5.md`, § 6.3) : une inscription, une
- * offre ou une commande, une seule ; ou aucune, pour un billet réémis d'une
- * offre — `offer_id` est unique, l'offre se lit en remontant `reissuedFrom`.
- * Que la racine soit bien une offre se tient en SQL, pas ici : le domaine ne
+ * offre, une commande ou, pour un billet réémis d'une offre, son offre racine
+ * — une seule. `offer_id` est unique (une offre, un billet) : le réémis porte
+ * l'offre dans `reissuedOfferId`. Qu'un réémis garde l'origine du billet qu'il
+ * remplace se tient en SQL (`ticket_reissue_keeps_origin`) : le domaine ne
  * voit pas l'ancien billet.
  *
- * @throws {InvalidTicketError} deux origines, ou aucune sans billet d'avant.
+ * @throws {InvalidTicketError} aucune origine ou plusieurs, ou une offre racine sans billet d'avant.
  */
 export function checkRestoredOrigin(snapshot: TicketSnapshot): void {
-  const origins = [snapshot.registrationId, snapshot.offerId, snapshot.purchaseId];
+  const origins = [
+    snapshot.registrationId,
+    snapshot.offerId,
+    snapshot.purchaseId,
+    snapshot.reissuedOfferId,
+  ];
   const count = origins.filter((origin) => origin !== null).length;
   const reissued = snapshot.reissuedFrom !== null;
-  if (count > 1 || (count === 0 && !reissued)) {
+  if (count !== 1 || (snapshot.reissuedOfferId !== null && !reissued)) {
     throw new InvalidTicketError(
       "Un billet est émis par une inscription, une offre ou une commande, une seule.",
     );

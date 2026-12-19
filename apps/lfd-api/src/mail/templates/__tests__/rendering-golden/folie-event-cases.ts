@@ -19,6 +19,7 @@ export const FOLIE_EVENT_CASES: Pick<
   | "folie-event.reminder"
   | "folie-event.ticket-cancelled"
   | "folie-event.event-cancelled"
+  | "folie-event.session-rescheduled"
   | "folie-event.offered"
 > = {
   "folie-event.tickets": {
@@ -60,6 +61,26 @@ export const FOLIE_EVENT_CASES: Pick<
   "folie-event.event-cancelled": {
     free: { ...OCCASION, paid: false, locale: "fr" },
     paid: { ...OCCASION, paid: true, locale: "fr" },
+  },
+  "folie-event.session-rescheduled": {
+    free: {
+      ...OCCASION,
+      previousStartsAt: "2027-03-06T20:00:00.000Z",
+      organizer: "Folie SAS",
+      tickets: [TICKET],
+      ticketsUrl: URL,
+      refundUntil: null,
+      locale: "fr",
+    },
+    paid: {
+      ...OCCASION,
+      previousStartsAt: "2027-03-06T20:00:00.000Z",
+      organizer: "Folie SAS",
+      tickets: [TICKET],
+      ticketsUrl: URL,
+      refundUntil: "2027-03-12",
+      locale: "fr",
+    },
   },
   "folie-event.offered": {
     only: { ...OCCASION, organizer: "Folie SAS", ticket: TICKET, ticketsUrl: URL, locale: "fr" },

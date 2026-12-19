@@ -286,6 +286,11 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "Chaque personne inscrite, acheteur ou invité",
     moment: "quand l’équipe annule la soirée",
   },
+  "folie-event.session-rescheduled": {
+    title: "Séance reportée",
+    recipient: "Chaque personne inscrite, acheteur ou invité de la séance",
+    moment: "quand l’équipe reporte la séance, avec les billets neufs",
+  },
   "folie-event.offered": {
     title: "Billet offert",
     recipient: "La personne invitée",

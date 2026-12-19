@@ -71,6 +71,22 @@ export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
     whereLabel: "Where",
     footer: "A question? Simply reply to this e-mail.",
   },
+  "folie-event.session-rescheduled": {
+    kicker: "New date",
+    subject: "{event}: the session has been rescheduled",
+    title: "The session has been rescheduled.",
+    intro:
+      "Hello,\n\nThe session planned for {formerly} has been rescheduled. Your seats follow: here are your new tickets. The old ones no longer let you in.",
+    refund:
+      "The new date doesn't suit you? Ask for a refund of your tickets from the link below, until {until} included.",
+    whenLabel: "New date",
+    whereLabel: "Where",
+    organizerLabel: "Organiser",
+    qrAlt: "Ticket {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "See my tickets",
+    footer: "A question? Simply reply to this email.",
+  },
   "folie-event.offered": {
     kicker: "Invitation",
     subject: "{event}: your invitation",

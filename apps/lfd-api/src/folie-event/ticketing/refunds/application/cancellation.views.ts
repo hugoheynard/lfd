@@ -38,4 +38,17 @@ export interface FolieEventRefundTrackingView {
   readonly refundedCents: number;
   /** La dernière commande traitée ; `null` : aucune encore. */
   readonly lastProgressAt: string | null;
+  /**
+   * Les commandes que l'exécuteur ne reprend plus après cinq échecs : leur
+   * dernier refus, à corriger avant de les relancer.
+   */
+  readonly setAside: readonly FolieEventSetAsideRefundView[];
+}
+
+/** Une commande mise de côté par l'exécuteur. */
+export interface FolieEventSetAsideRefundView {
+  readonly purchaseId: string;
+  readonly failures: number;
+  readonly lastError: string;
+  readonly setAsideAt: string;
 }

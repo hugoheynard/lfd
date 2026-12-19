@@ -1,17 +1,28 @@
 import { Module } from "@nestjs/common";
 
-import { PaidEventCancellations, TicketsOfCancelledEvent } from "../../programme/channels/index.js";
+import {
+  PaidEventCancellations,
+  TicketsOfCancelledEvent,
+  TicketsOfRescheduledSession,
+} from "../../programme/channels/index.js";
 import { TICKET_MAIL_PROVIDERS } from "../mails/mail-providers.js";
 import { PaidEventCancellationDesk } from "../refunds/application/paid-event-cancellation.js";
 import { CancellationPreviewReader } from "../refunds/domain/ports/cancellation-preview.reader.js";
 import { EventCancellationRepository } from "../refunds/domain/ports/event-cancellation.repository.js";
 import { PrismaCancellationPreviewReader } from "../refunds/infrastructure/prisma-cancellation-preview.reader.js";
 import { PrismaEventCancellationRepository } from "../refunds/infrastructure/prisma-event-cancellation.repository.js";
+import { RescheduledSessionTickets } from "../reschedule/application/rescheduled-session-tickets.js";
+import { LiveHoldsReader } from "../reschedule/domain/ports/live-holds.reader.js";
+import { SessionSeatMoves } from "../reschedule/domain/ports/session-seat-moves.js";
+import { PrismaLiveHoldsReader } from "../reschedule/infrastructure/prisma-live-holds.reader.js";
+import { PrismaSessionSeatMoves } from "../reschedule/infrastructure/prisma-session-seat-moves.js";
 import { SeatStock } from "../seats/domain/ports/seat-stock.js";
 import { PrismaSeatStock } from "../seats/infrastructure/prisma-seat-stock.js";
 import { PrismaTakenSeats } from "../seats/infrastructure/prisma-taken-seats.js";
 import { CancelledEventTickets } from "../tickets/application/cancelled-event-tickets.js";
+import { TicketCodes } from "../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../tickets/domain/ports/ticket.repository.js";
+import { RandomTicketCodes } from "../tickets/infrastructure/random-ticket-codes.js";
 import { PrismaTicketRepository } from "../tickets/infrastructure/prisma-ticket.repository.js";
 import { TakenSeats } from "./taken-seats.js";
 
@@ -19,13 +30,13 @@ import { TakenSeats } from "./taken-seats.js";
  * Ce que la billetterie tient pour le programme, branché pour qui l'importe :
  * ses lectures (`TakenSeats`) et ce que le programme lui demande
  * (`TicketsOfCancelledEvent`, `plan-e2.md`, § 7 ; `PaidEventCancellations`,
- * `plan-e5.md`, § 6.4). Un module à part du module
+ * `plan-e5.md`, § 6.4 ; `TicketsOfRescheduledSession`, § 6.3). Un module à part du module
  * de la billetterie : le programme l'importe, et la billetterie lit le
  * programme ; deux modules qui s'importeraient l'un l'autre ne se
  * construiraient pas.
  *
- * La jauge, les billets et leurs e-mails y sont branchés pour l'annulation
- * seulement, sans être exportés : des adaptateurs sans état, que le module de
+ * La jauge, les billets, leurs codes et leurs e-mails y sont branchés pour
+ * l'annulation et le report seulement, sans être exportés : des adaptateurs sans état, que le module de
  * la billetterie branche aussi pour ses propres gestes.
  */
 @Module({
@@ -38,8 +49,17 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: CancellationPreviewReader, useClass: PrismaCancellationPreviewReader },
     { provide: EventCancellationRepository, useClass: PrismaEventCancellationRepository },
     { provide: PaidEventCancellations, useClass: PaidEventCancellationDesk },
+    { provide: TicketCodes, useClass: RandomTicketCodes },
+    { provide: LiveHoldsReader, useClass: PrismaLiveHoldsReader },
+    { provide: SessionSeatMoves, useClass: PrismaSessionSeatMoves },
+    { provide: TicketsOfRescheduledSession, useClass: RescheduledSessionTickets },
     ...TICKET_MAIL_PROVIDERS,
   ],
-  exports: [TakenSeats, TicketsOfCancelledEvent, PaidEventCancellations],
+  exports: [
+    TakenSeats,
+    TicketsOfCancelledEvent,
+    PaidEventCancellations,
+    TicketsOfRescheduledSession,
+  ],
 })
 export class TicketingReadingsModule {}

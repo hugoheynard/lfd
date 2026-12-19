@@ -73,6 +73,22 @@ export const FOLIE_EVENT_MAILS_FR: FolieEventMailsCopy = {
     whereLabel: "Où",
     footer: "Une question ? Répondez simplement à cet e-mail.",
   },
+  "folie-event.session-rescheduled": {
+    kicker: "Nouvelle date",
+    subject: "{event} : la séance est reportée",
+    title: "La séance est reportée.",
+    intro:
+      "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vos places suivent : voici vos nouveaux billets. Les anciens ne permettent plus d'entrer.",
+    refund:
+      "La nouvelle date ne vous convient pas ? Demandez le remboursement de vos billets depuis le lien ci-dessous, jusqu'au {until} inclus.",
+    whenLabel: "Nouvelle date",
+    whereLabel: "Où",
+    organizerLabel: "Organisateur",
+    qrAlt: "Billet {code}",
+    qrCaption: "{tariff}\n{code}",
+    cta: "Voir mes billets",
+    footer: "Une question ? Répondez simplement à cet e-mail.",
+  },
   "folie-event.offered": {
     kicker: "Invitation",
     subject: "{event} : votre invitation",

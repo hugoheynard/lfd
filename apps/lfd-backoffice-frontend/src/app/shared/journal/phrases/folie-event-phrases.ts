@@ -36,6 +36,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.drafted': onSubject('a commencé', EVENT),
   'folie_event_event.details_changed': onSubjectChanges(EVENT),
   'folie_event_event.sessions_changed': onSubject('a changé les séances de', EVENT),
+  'folie_event_event.session_rescheduled': onSubject('a reporté une séance de', EVENT),
   'folie_event_event.ticket_types_changed': onSubject('a changé les tarifs de', EVENT),
   'folie_event_event.published': onSubject('a publié', EVENT),
   'folie_event_event.withdrawn': onSubject('a repassé en brouillon', EVENT),
@@ -60,6 +61,10 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_purchase.unfulfilled': onSubject('a encaissé, sans billets à donner,', PURCHASE),
   'folie_event_purchase.refunded_by_hand': onSubject('a remboursé à la main', PURCHASE),
   'folie_event_purchase.refunded': onSubject('a remboursé', PURCHASE),
+  'folie_event_purchase.cancellation_refund_retried': onSubject(
+    'a relancé le remboursement mis de côté de',
+    PURCHASE,
+  ),
   'folie_event_promo_code.declared': onSubject('a créé', PROMO_CODE),
   'folie_event_promo_code.revised': onSubject('a modifié', PROMO_CODE),
   'folie_event_promo_code.archived': onSubject('a archivé', PROMO_CODE),

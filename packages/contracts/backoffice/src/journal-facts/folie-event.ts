@@ -127,6 +127,16 @@ export const FOLIE_EVENT_FACTS = {
     }),
   }),
   "folie_event_event.sessions_changed": onLines(),
+  /**
+   * Une séance reportée (`plan-e5.md`, § 6.3) : l'ancienne et la nouvelle, en
+   * mots, le lieu de la nouvelle par son nom, et les billets réémis.
+   */
+  "folie_event_event.session_rescheduled": onEvent({
+    from: z.string(),
+    to: z.string(),
+    venue: z.string().nullable(),
+    tickets: count(),
+  }),
   "folie_event_event.ticket_types_changed": onLines(),
   "folie_event_event.published": onEvent(),
   "folie_event_event.withdrawn": onEvent(),
@@ -223,17 +233,34 @@ export const FOLIE_EVENT_FACTS = {
   /**
    * L'équipe a remboursé (`plan-e5.md`, § 6.2) : des billets d'une commande,
    * ou une commande payée sans place ; `buyer_request` quand elle valide les
-   * demandes de l'acheteur (§ 12.5) ; `event_cancelled` quand l'exécuteur
+   * demandes de l'acheteur (§ 12.5), `rescheduled_refund` celles faites après
+   * un report (§ 6.3) ; `event_cancelled` quand l'exécuteur
    * d'une soirée annulée rembourse une commande (§ 6.4). La décision écrite, sa portée et le
    * montant demandé à `payment` — `null` quand `payment` rend tout le reste.
    */
   "folie_event_purchase.refunded": onRecord({
     eventId: z.string().min(1),
     decisionId: z.string().min(1),
-    reason: z.enum(["team_gesture", "paid_unfulfilled", "buyer_request", "event_cancelled"]),
+    reason: z.enum([
+      "team_gesture",
+      "paid_unfulfilled",
+      "buyer_request",
+      "event_cancelled",
+      "rescheduled_refund",
+    ]),
     scope: z.enum(["tickets", "whole_purchase"]),
     tickets: count(),
     amountCents: cents().nullable(),
+  }),
+  /**
+   * L'équipe relance une commande que l'exécuteur d'une soirée annulée avait
+   * mise de côté après trop d'échecs (`plan-e5.md`, § 12.6) : l'annulation, et
+   * le nombre d'échecs remis à zéro.
+   */
+  "folie_event_purchase.cancellation_refund_retried": onRecord({
+    eventId: z.string().min(1),
+    eventCancellationId: z.string().min(1),
+    failures: count(),
   }),
   /**
    * Un code promo d'un événement (`plan-e4.md`, § 5.6), cité par ses lettres :

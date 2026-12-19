@@ -36,6 +36,7 @@ const NOT_SHOWN_AS_TEXT = new Set([
   "customer.order-ready|qrAlt",
   "folie-event.tickets|qrAlt",
   "folie-event.offered|qrAlt",
+  "folie-event.session-rescheduled|qrAlt",
   // Le ticket dure une heure : la forme « plusieurs heures » attend qu'il dure plus.
   "customer.password-reset|validityHours",
   // Branches qu'aucun cas de l'empreinte ne parcourt.

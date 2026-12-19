@@ -82,6 +82,24 @@ export interface FolieEventEventCancelledMailData extends FolieEventOccasion {
   readonly locale: ContentLocale;
 }
 
+/**
+ * **La séance est reportée** (`folie-event.session-rescheduled`) : la nouvelle
+ * date (l'occasion), celle d'avant, et un QR par billet réémis.
+ */
+export interface FolieEventSessionRescheduledMailData extends FolieEventOccasion {
+  /** Le début de la séance d'avant, en ISO 8601. */
+  readonly previousStartsAt: string;
+  readonly organizer: string;
+  readonly tickets: readonly FolieEventMailTicket[];
+  readonly ticketsUrl: string;
+  /**
+   * Le dernier jour (`AAAA-MM-JJ`, à Paris) où le remboursement se demande —
+   * la veille de la nouvelle date ; `null` : des billets non payés, la phrase manque.
+   */
+  readonly refundUntil: string | null;
+  readonly locale: ContentLocale;
+}
+
 /** **Un billet offert** (`folie-event.offered`) — un e-mail par billet. */
 export interface FolieEventOfferedMailData extends FolieEventOccasion {
   readonly organizer: string;

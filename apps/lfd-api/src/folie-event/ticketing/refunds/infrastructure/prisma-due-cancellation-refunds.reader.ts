@@ -10,7 +10,8 @@ import { refundableTicketsOf } from "./refundable-tickets.js";
 /**
  * Une annulation après l'autre, dans l'ordre de leur décision : les commandes
  * payées de la soirée qui ont encore un billet à rendre et aucune décision
- * pour cette annulation. Les annulations se comptent sur les doigts ; les
+ * pour cette annulation, sauf celles que l'exécuteur a mises de côté après
+ * trop d'échecs. Les annulations se comptent sur les doigts ; les
  * commandes, elles, se lisent par tranches.
  */
 @Injectable()
@@ -33,6 +34,7 @@ export class PrismaDueCancellationRefundsReader extends DueCancellationRefundsRe
           eventId,
           legalEntityId,
           refundDecisions: { none: { eventCancellationId: id } },
+          cancellationFailures: { none: { eventCancellationId: id, setAsideAt: { not: null } } },
           tickets: { some: refundableTicketsOf(eventId, legalEntityId) },
         },
         select: { id: true },

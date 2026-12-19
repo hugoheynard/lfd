@@ -235,6 +235,18 @@ export class Tickets extends TicketRepository {
       found !== undefined && walls.includes(found.legalEntityId) ? found : null,
     );
   }
+  standingOfSession(sessionId: string, wall: string): Promise<readonly Ticket[]> {
+    return Promise.resolve(
+      this.rows.filter((ticket) => {
+        const row = ticket.snapshot();
+        return (
+          (ticket.isValid || ticket.isUsed) &&
+          row.sessionId === sessionId &&
+          row.legalEntityId === wall
+        );
+      }),
+    );
+  }
   validOfEvent(eventId: string, wall: string): Promise<readonly Ticket[]> {
     return Promise.resolve(
       this.rows.filter((ticket) => {

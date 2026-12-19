@@ -17,6 +17,16 @@ export interface RefundTracking {
   readonly remainingPurchases: number;
   /** La dernière décision écrite ; `null` : aucune encore. */
   readonly lastProgressAt: Date | null;
+  /** Les commandes que l'exécuteur a mises de côté après trop d'échecs. */
+  readonly setAside: readonly SetAsideRefund[];
+}
+
+/** Une commande mise de côté : son dernier refus, à lire avant de la relancer. */
+export interface SetAsideRefund {
+  readonly purchaseId: string;
+  readonly failures: number;
+  readonly lastError: string;
+  readonly setAsideAt: Date;
 }
 
 /** **Le tableau de suivi** d'une annulation (`plan-e5.md`, § 6.4). `null` : la soirée n'a pas de décision. */

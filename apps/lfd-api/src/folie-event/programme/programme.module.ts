@@ -42,9 +42,11 @@ import { AdminEventVenuesController } from "./venue/http/admin-event-venues.cont
 import { AdminTicketedEventsController } from "./event/http/admin-ticketed-events.controller.js";
 import { AdminEventLifecycleController } from "./event/http/admin-event-lifecycle.controller.js";
 import { AdminPaidCancellationController } from "./event/http/admin-paid-cancellation.controller.js";
+import { AdminSessionRescheduleController } from "./event/http/admin-session-reschedule.controller.js";
 import { ArchiveEventHandler } from "./event/application/archive-event.js";
 import { CancelEventHandler } from "./event/application/cancel-event.js";
 import { CancelPaidEventHandler } from "./event/application/cancel-paid-event.js";
+import { RescheduleSessionHandler } from "./event/application/reschedule-session.js";
 import { PauseEventHandler } from "./event/application/pause-event.js";
 import { PublicationChecks } from "./event/application/publication-checks.js";
 import { PublishEventsHandler } from "./event/application/publish-events.js";
@@ -124,6 +126,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     AdminEventSalesController,
     AdminEventLifecycleController,
     AdminPaidCancellationController,
+    AdminSessionRescheduleController,
     AdminRecurringEventsController,
   ],
   providers: [
@@ -163,6 +166,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     ResumeEventHandler,
     CancelEventHandler,
     CancelPaidEventHandler,
+    RescheduleSessionHandler,
     ArchiveEventHandler,
     RestoreEventHandler,
     CorrectEventDetailsHandler,

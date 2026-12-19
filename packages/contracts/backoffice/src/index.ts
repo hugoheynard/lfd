@@ -2847,6 +2847,7 @@ export type {
   FolieEventTicketTypeInput,
   FolieEventTicketTypeView,
   PublishFolieEventEventsPayload,
+  RescheduleFolieEventSessionPayload,
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,

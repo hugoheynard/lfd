@@ -86,6 +86,17 @@ export interface SetFolieEventBuyerRefundPayload {
   readonly buyerRefundHoursBefore: number | null;
 }
 
+/**
+ * Reporter une séance (`plan-e5.md`, § 6.3 et § 12.2 q7) : sa nouvelle date,
+ * sa jauge et le lieu de la nouvelle séance (celui de l'événement : il ne
+ * change que si la séance est la seule). L'événement doit être suspendu.
+ */
+export interface RescheduleFolieEventSessionPayload {
+  readonly version: number;
+  readonly session: Omit<FolieEventSessionInput, "id">;
+  readonly venueId: string | null;
+}
+
 export interface DraftFolieEventEventPayload {
   readonly legalEntityId: string;
   readonly title: FolieEventTextInput;

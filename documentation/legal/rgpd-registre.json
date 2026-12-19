@@ -711,6 +711,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.cancellation_refund_failure.retried_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a relancé le remboursement d'une commande que l'exécuteur d'une soirée annulée de Folie Event avait mise de côté (`folie_event.cancellation_refund_failure`, documentation/folie-event/plan-e5.md, § 12.6). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.door_access.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -3,7 +3,9 @@
 > 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`), **E5.1b commité** (`23ba281730`) ;
 > **E5.1c** (`c376b2c94d`) : la demande de l'acheteur (q3) et l'aperçu ;
 > **E5.2** (`4ef64ffce4`) : l'annulation d'une soirée payante, son exécuteur et son suivi ;
-> **E5.3a bâti, pas commité** (2026-12-19) : la lecture du billet reporté et réémis.
+> **E5.3a** (`fb41e192c7`) : la lecture du billet reporté et réémis ;
+> **E5.3b bâti, pas commité** (2026-12-19) : le report d'une séance, la demande de
+> remboursement après report, et le compteur d'échecs de l'exécuteur (dette d'E5.2).
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -892,3 +894,82 @@ amountCents }`) écrit la décision et ne touche que les gratuits et offerts
   et la cloche ne sonne pas tant que d'autres commandes avancent. Il faut un geste
   « traiter à part » (écrire qu'on la sort de l'annulation, nommé) ou un compteur
   d'échecs qui la retire du balayage et sonne : à concevoir, avec le suivi.
+
+**E5.3b** (migration `20270101150000_le_report_des_seances_de_folie_event`, code sous
+`programme/event/` — `apps/lfd-api/src/folie-event/programme/event/domain/entities/session-reschedule.ts`,
+`apps/lfd-api/src/folie-event/programme/event/application/reschedule-session.ts` — et
+`ticketing/reschedule/`, canal `TicketsOfRescheduledSession` déclaré par le programme) :
+
+- **La route suit le reste du programme, pas le § 7 à la lettre** :
+  `POST /folie-event/admin/events/:id/sessions/:sessionId/reschedule`
+  (`{ version, session: { day, startTime, durationMinutes, doorsMinutesBefore, capacity },
+venueId }`, droit `folie_event_programme`). La version vue est celle de
+  l'événement, qui porte les séances ; une route par séance seule aurait dû la
+  retrouver. Rejouée sur une séance déjà reportée, elle ne fait rien (204).
+- **« La vente est fermée » = l'événement suspendu** (`paused`). Aucun état de
+  vente n'existe par séance ; suspendre est le geste que l'équipe connaît.
+  Reprendre la vente après le report est son geste à elle.
+- **Le lieu est celui de l'événement, pas de la séance** (vérifié le 2026-12-19 :
+  `session` n'a pas de lieu). q7 « date ET lieu » est donc tenue ainsi : le lieu
+  change avec le report **seulement si la séance reportée est la seule de
+  l'événement** (`VenueSharedBySessionsError` sinon, qui dit de faire un événement à
+  part). Donner un lieu par séance aurait touché la page publique, la porte, le
+  bilan et l'export : une décision à part, si un jour une soirée à plusieurs
+  séances change de salle pour une seule.
+- **L'ordre dans la transaction** : l'événement en exclusif (`load`), le domaine
+  juge (vente fermée, séance pas commencée, date à venir, lieu), la nouvelle
+  séance est écrite (`save`, l'ancienne archivée) **puis** la billetterie réémet —
+  les billets neufs désignent la séance neuve (clé étrangère). La billetterie
+  refuse (garde `held`/`paying`, billet entré, jauge < valides + entrés) et tout est
+  défait. Les places quittent `seat_stock.taken` de l'ancienne et entrent dans celui
+  de la nouvelle (`SessionSeatMoves`) ; `ticket_type_stock` ne bouge pas.
+- **Le réémis d'une offre porte `reissued_offer_id`, l'offre racine** — écart au
+  § 6.3 et à la consigne d'E5.3a (« remonter `reissued_from` par une CTE
+  récursive »). Un billet sans aucune origine cassait `holderOfTicket` : le report
+  d'une soirée avec un invité, puis son annulation, levait `TicketWithoutHolderError`
+  et défaisait l'annulation entière ; « mes billets » par le lien de l'offre, le
+  retour du billet et l'annulation par l'équipe tombaient pareil. Une CTE dans les
+  trois lecteurs de l'offre n'aurait rien réparé de cela. `offer_id` reste unique
+  (une offre, un billet) et reste sur le billet d'origine ; le réémis porte l'offre
+  dans une colonne non unique, recopiée de billet en billet (`ticket_reissue_keeps_origin`,
+  déclencheur : un réémis garde l'inscription, la commande ou l'offre racine du
+  billet qu'il remplace). `ticket_issued_by` devient « une seule parmi
+  l'inscription, l'offre, la commande et l'offre racine », posée `NOT VALID` puis
+  validée. Les lecteurs de l'offre (quota, bilan des offres, liste des invités) lisent
+  `offer_id OU reissued_offer_id` sans récursion ; le bilan ne compte pas comme
+  « annulé » un billet d'offre annulé par le report. E5.3a lisait un réémis d'offre
+  sans origine : ses deux tests de relecture disent maintenant l'offre racine.
+- **L'e-mail du report** `folie-event.session-rescheduled` (fr, en, it ; manifeste
+  régénéré, empreintes ajoutées) : un par détenteur, ses billets **neufs** (un QR
+  chacun — l'identifiant change, l'ancien QR ne passe plus), la date d'avant, la
+  nouvelle et son lieu ; payés, « jusqu'au {la veille} inclus ». Il part dans la
+  transaction du report, la clé porte la séance neuve (un second report repart).
+  L'écran du report n'existe pas encore (front à venir) : il devra rappeler
+  d'ouvrir des accès de porte à la nouvelle séance (§ 6.3, point 4).
+- **q5, « jusqu'à la veille »** : un billet réémis se rend sous le motif
+  `rescheduled_refund` jusqu'à minuit (heure de Paris) le jour de sa séance, même
+  si l'événement n'accorde aucun délai ; au-delà, le délai ordinaire de l'événement
+  reprend (`buyer_request`). Même route publique que q3 ; le motif se déduit du
+  billet, il ne se demande pas.
+- **Une demande en attente sur un billet reporté tombe** (`session_rescheduled`,
+  contrainte `refund_wish_lapse_reason` élargie) au lieu de faire échouer le lot :
+  le billet d'avant ne se rend plus, son réémis se demande à part. La validation en
+  lot écrit **une décision par motif** et par commande (`buyer_request` puis
+  `rescheduled_refund`) ; le fait `folie_event_purchase.refunded` admet
+  `rescheduled_refund` (contrat élargi).
+- **La dette (1) d'E5.2 est bâtie : le compteur d'échecs** (`cancellation_refund_failure`,
+  agrégat `CancellationRefundFailure`). Chaque refus de l'exécuteur compte, dans sa
+  propre transaction (celle de la commande vient d'être défaite), avec le refus
+  nommé ; au **cinquième** (vingt-cinq minutes de cron), la commande sort du
+  balayage et la cloche `folie_event_cancellation.refund_set_aside` sonne une fois
+  pour `folie_event_refunds:read`. Le suivi (`refund-tracking`) liste les commandes
+  mises de côté et leur dernier refus (`setAside`, champ ajouté). L'équipe corrige la
+  cause chez le prestataire (ou rembourse à la main), puis relance :
+  `POST /folie-event/admin/event-cancellations/:cancellationId/purchases/:purchaseId/retry`
+  (`folie_event_refunds`, fait `folie_event_purchase.cancellation_refund_retried`) —
+  le compte repart de zéro. Rejouée, la relance ne fait rien. Le seuil de cinq est
+  une proposition, pas une décision de Hugo.
+- **Ce qu'E5.3b ne fait pas** : l'écran du report et du suivi (front) ; « mes
+  billets » ne dit pas encore jusqu'à quand le remboursement après report se
+  demande ; aucun e2e ne tue l'exécuteur entre le compte et la mise de côté (le
+  compte est une écriture d'un rang, sous verrou).

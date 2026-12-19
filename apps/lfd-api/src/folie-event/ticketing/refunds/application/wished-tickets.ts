@@ -55,6 +55,8 @@ export class WishedTickets {
           eventId: row.eventId,
           state: row.state,
           refunded: refunded.has(row.id),
+          rescheduled: row.cancellationReason === "rescheduled",
+          reissued: row.reissuedFrom !== null,
           purchaseClosed: closed,
         },
         // Une séance retirée depuis garde l'heure copiée sur le billet.

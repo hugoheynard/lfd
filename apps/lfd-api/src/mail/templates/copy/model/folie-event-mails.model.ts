@@ -97,6 +97,30 @@ export interface FolieEventEventCancelledCopy extends OccasionLabels {
   readonly footer: string;
 }
 
+/**
+ * **La séance est reportée** (`plan-e5.md`, § 6.3) — un e-mail par
+ * inscription, achat ou billet offert : la nouvelle date, les billets neufs
+ * (les anciens ne passent plus la porte) et, payés, jusqu'à quand demander le
+ * remboursement.
+ */
+export interface FolieEventSessionRescheduledCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** La date d'avant. `{formerly}`. */
+  readonly intro: string;
+  /** Des billets payés : le remboursement se demande par le lien. `{until}`, le dernier jour. */
+  readonly refund: string;
+  readonly organizerLabel: string;
+  /** Le texte de remplacement du QR. `{code}`. */
+  readonly qrAlt: string;
+  /** La légende sous le QR. `{tariff}`, `{code}`. */
+  readonly qrCaption: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
 /** **Un billet offert** — par l'équipe, invitation comprise. */
 export interface FolieEventOfferedCopy extends OccasionLabels {
   readonly kicker: string;
@@ -122,5 +146,6 @@ export interface FolieEventMailsCopy {
   readonly "folie-event.reminder": FolieEventReminderCopy;
   readonly "folie-event.ticket-cancelled": FolieEventTicketCancelledCopy;
   readonly "folie-event.event-cancelled": FolieEventEventCancelledCopy;
+  readonly "folie-event.session-rescheduled": FolieEventSessionRescheduledCopy;
   readonly "folie-event.offered": FolieEventOfferedCopy;
 }

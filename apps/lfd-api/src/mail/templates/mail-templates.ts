@@ -19,6 +19,7 @@ import {
   renderFolieEventEventCancelledMail,
   renderFolieEventOfferedMail,
   renderFolieEventReminderMail,
+  renderFolieEventSessionRescheduledMail,
   renderFolieEventTicketCancelledMail,
   renderFolieEventTicketLinksMail,
   renderFolieEventTicketsMail,
@@ -408,6 +409,8 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
       renderFolieEventTicketCancelledMail(data, folieEventMail),
     "folie-event.event-cancelled": (data) =>
       renderFolieEventEventCancelledMail(data, folieEventMail),
+    "folie-event.session-rescheduled": (data) =>
+      renderFolieEventSessionRescheduledMail(data, folieEventMail),
     "folie-event.offered": (data) => renderFolieEventOfferedMail(data, folieEventMail),
     "customer.order-delayed": (data) => renderOrderDelayedMail(data, customerMail),
     "customer.order-not-collected": (data) => renderOrderNotCollectedMail(data, customerMail),

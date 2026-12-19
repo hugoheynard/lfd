@@ -32,10 +32,6 @@ export type TicketMention = "free" | "invitation" | "paid";
  * par un billet neuf qui le désigne (§ 6.3). Des valeurs écrites : elles
  * gardent leur nom.
  *
- * `rescheduled` se LIT avant de s'écrire : aucun geste ne le pose encore. Une
- * API qui le lit sait relire ce que le report écrira ; une plus ancienne y
- * verrait une ligne corrompue.
- *
  * Aucune contrainte SQL ne borne ces valeurs : le relecteur (`ticket.mapper.ts`)
  * est la seule garde.
  */
@@ -74,18 +70,19 @@ export interface TicketSnapshot {
   readonly ticketTypeId: string;
   /**
    * L'inscription qui l'a émis, l'offre ou la commande : une seule des trois —
-   * sauf un billet réémis d'une offre, qui n'en porte aucune (`offer_id` est
-   * unique) et se rattache à elle par `reissuedFrom`.
+   * sauf un billet réémis d'une offre, qui ne porte pas l'offre (`offer_id` est
+   * unique : une offre, un billet) mais son offre racine, `reissuedOfferId`.
    */
   readonly registrationId: string | null;
   readonly offerId: string | null;
   readonly purchaseId: string | null;
   /**
    * Le billet dont il est la réémission, à la nouvelle date d'un report
-   * (`plan-e5.md`, § 6.3) ; `null` : un billet d'origine. Se lit avant de
-   * s'écrire : aucun geste ne réémet encore.
+   * (`plan-e5.md`, § 6.3) ; `null` : un billet d'origine.
    */
   readonly reissuedFrom: string | null;
+  /** L'offre racine d'un billet offert réémis ; `null` sur tout autre billet. */
+  readonly reissuedOfferId: string | null;
   readonly holderName: string;
   readonly holderEmail: string;
   readonly print: TicketPrint;
@@ -110,6 +107,7 @@ type IssuedInput = Omit<
   | "offerId"
   | "purchaseId"
   | "reissuedFrom"
+  | "reissuedOfferId"
   | "firstEntryAt"
   | "firstEntryPassage"
 >;
@@ -119,3 +117,12 @@ export type RegisteredTicketInput = IssuedInput & { readonly registrationId: str
 export type OfferedTicketInput = IssuedInput & { readonly offerId: string };
 
 export type PurchasedTicketInput = IssuedInput & { readonly purchaseId: string };
+
+/** Où naît le billet réémis d'un report : la nouvelle séance, son heure et son lieu imprimés. */
+export interface ReissueTarget {
+  readonly id: string;
+  readonly code: string;
+  readonly sessionId: string;
+  readonly startsAt: Date;
+  readonly venueName: string | null;
+}

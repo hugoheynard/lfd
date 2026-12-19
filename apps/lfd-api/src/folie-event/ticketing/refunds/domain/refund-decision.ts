@@ -14,14 +14,17 @@ import { refundBlockOf, standingTicketsOf } from "./refund-blocks.js";
  * Pourquoi l'équipe rend l'argent (`plan-e5.md`, § 6.1). Des valeurs écrites :
  * elles gardent leur nom. `team_gesture`, `paid_unfulfilled` et
  * `buyer_request` (la demande de l'acheteur, validée par l'équipe) et
- * `event_cancelled` (l'exécuteur d'une soirée annulée) naissent ici ; le
- * report vient avec son geste.
+ * `event_cancelled` (l'exécuteur d'une soirée annulée) et `rescheduled_refund`
+ * (la demande faite après un report, validée par l'équipe) naissent ici.
  */
 export type RefundReason =
   "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled" | "buyer_request";
 
-/** Ce qui fait rendre des billets choisis : l'équipe d'elle-même, ou la demande de l'acheteur. */
-export type TicketRefundReason = "team_gesture" | "buyer_request";
+/**
+ * Ce qui fait rendre des billets choisis : l'équipe d'elle-même, la demande de
+ * l'acheteur, ou sa demande après un report.
+ */
+export type TicketRefundReason = "team_gesture" | "buyer_request" | "rescheduled_refund";
 
 /** Des billets de la commande, ou la commande entière. */
 export type RefundScope = "tickets" | "whole_purchase";

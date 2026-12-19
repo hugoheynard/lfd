@@ -95,7 +95,7 @@ export class PrismaGuestListReader extends GuestListReader {
     return row?.total ?? 0;
   }
 
-  /** Les billets de la page, rangés sous leur inscription ou leur offre. */
+  /** Les billets de la page, rangés sous leur inscription ou leur offre — réémis d'un report compris. */
   private async ticketsOf(
     rows: readonly GuestRow[],
     legalEntityId: string,
@@ -107,14 +107,18 @@ export class PrismaGuestListReader extends GuestListReader {
     const found = await this.prisma.folieEventTicket.findMany({
       where: {
         legalEntityId,
-        OR: [{ registrationId: { in: ids } }, { offerId: { in: ids } }],
+        OR: [
+          { registrationId: { in: ids } },
+          { offerId: { in: ids } },
+          { reissuedOfferId: { in: ids } },
+        ],
       },
       orderBy: [{ printStartsAt: "asc" }, { issuedAt: "asc" }, { id: "asc" }],
     });
     const byGuest = new Map<string, GuestTicket[]>();
     for (const row of found) {
       const ticket = ticketSnapshotOf(row);
-      const owner = ticket.registrationId ?? ticket.offerId;
+      const owner = ticket.registrationId ?? ticket.offerId ?? ticket.reissuedOfferId;
       if (owner === null) {
         continue;
       }

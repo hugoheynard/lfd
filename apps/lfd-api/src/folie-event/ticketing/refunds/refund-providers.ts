@@ -39,6 +39,10 @@ import { PrismaPurchaseTicketsReader } from "./infrastructure/prisma-purchase-ti
 import { PrismaRefundDecisionRepository } from "./infrastructure/prisma-refund-decision.repository.js";
 import { PrismaRefundWishes } from "./infrastructure/prisma-refund-wishes.js";
 import { PrismaWholePurchaseRefunds } from "./infrastructure/prisma-whole-purchase-refunds.js";
+import { CancellationRefundFailures } from "./application/cancellation-refund-failures.js";
+import { RetryCancellationRefundHandler } from "./application/retry-cancellation-refund.js";
+import { CancellationRefundFailureRepository } from "./domain/ports/cancellation-refund-failure.repository.js";
+import { PrismaCancellationRefundFailureRepository } from "./infrastructure/prisma-cancellation-refund-failure.repository.js";
 
 /**
  * **Le remboursement** (`plan-e5.md`, § 6 et § 12.5) : ce que la billetterie
@@ -78,6 +82,12 @@ export const REFUND_PROVIDERS: readonly Provider[] = [
   { provide: DueCancellationRefundsReader, useClass: PrismaDueCancellationRefundsReader },
   { provide: RefundTrackingReader, useClass: PrismaRefundTrackingReader },
   EventCancellationRefunds,
+  {
+    provide: CancellationRefundFailureRepository,
+    useClass: PrismaCancellationRefundFailureRepository,
+  },
+  CancellationRefundFailures,
+  RetryCancellationRefundHandler,
   PreviewEventCancellationHandler,
   TrackEventRefundsHandler,
   SweepEventCancellationRefundsHandler,

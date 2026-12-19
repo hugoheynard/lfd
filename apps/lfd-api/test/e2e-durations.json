@@ -356,6 +356,7 @@
   "test/folie-event-refunds.e2e-spec.ts": 15000,
   "test/folie-event-registration-keys.e2e-spec.ts": 11726,
   "test/folie-event-registration.e2e-spec.ts": 19701,
+  "test/folie-event-reschedule.e2e-spec.ts": 15000,
   "test/folie-event-seats.e2e-spec.ts": 25615,
   "test/folie-event-selections.e2e-spec.ts": 36164,
   "test/folie-event-tickets.e2e-spec.ts": 12340,

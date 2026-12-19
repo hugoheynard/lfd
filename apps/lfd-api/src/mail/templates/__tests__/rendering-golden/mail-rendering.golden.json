@@ -808,6 +808,18 @@
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
+  "folie-event.session-rescheduled": {
+    "free": {
+      "subject": "Nuit blanche : la séance est reportée",
+      "htmlSha256": "ccad79602ba1617e64a408bcb766666e5dc499519bba53b175a6d8540b438bb8",
+      "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
+    },
+    "paid": {
+      "subject": "Nuit blanche : la séance est reportée",
+      "htmlSha256": "fb7eea84a26a476d8e1dc242222c5b5835aafc8a3a967d78b49d5e4d62d94142",
+      "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
+    }
+  },
   "folie-event.offered": {
     "only": {
       "subject": "Nuit blanche : votre invitation",

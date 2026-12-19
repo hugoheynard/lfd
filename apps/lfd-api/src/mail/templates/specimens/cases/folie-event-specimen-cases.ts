@@ -12,6 +12,7 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
   | "folie-event.reminder"
   | "folie-event.ticket-cancelled"
   | "folie-event.event-cancelled"
+  | "folie-event.session-rescheduled"
   | "folie-event.offered"
 > = {
   "folie-event.tickets": {
@@ -55,6 +56,16 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
       })),
     ],
     axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) }],
+  },
+  "folie-event.session-rescheduled": {
+    cases: [
+      specimenCase("folie-event.session-rescheduled", "Des billets gratuits ou offerts"),
+      variantCase("folie-event.session-rescheduled", "paid", "Des billets payés", (data) => ({
+        ...data,
+        refundUntil: "2027-03-12",
+      })),
+    ],
+    axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.refundUntil !== null) }],
   },
   "folie-event.offered": specimenOnly("folie-event.offered"),
 };

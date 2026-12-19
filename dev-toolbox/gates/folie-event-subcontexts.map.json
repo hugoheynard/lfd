@@ -33,6 +33,7 @@
     "FolieEventRefundDecision": "ticketing",
     "FolieEventRefundDecisionLine": "ticketing",
     "FolieEventRefundWish": "ticketing",
-    "FolieEventOrderRefund": "ticketing"
+    "FolieEventOrderRefund": "ticketing",
+    "FolieEventCancellationRefundFailure": "ticketing"
   }
 }

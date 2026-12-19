@@ -3,11 +3,14 @@ import { Injectable } from "@nestjs/common";
 import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
 import type { GuestFact } from "../../shared/application/guest-desk.js";
 import { RefundWishRepository } from "../domain/ports/refund-wish.repository.js";
-import { RefundWish } from "../domain/refund-wish.js";
+import { RefundWish, type RefundWishReason } from "../domain/refund-wish.js";
 import { InvalidRefundWishError } from "../domain/refund-wish-errors.js";
 import { PurchaseRefunds } from "./purchase-refunds.js";
 import { refundFactOf } from "./refund-facts.js";
 import { WishedTickets } from "./wished-tickets.js";
+
+/** Une décision par motif, toujours dans cet ordre : deux lots écrivent pareil. */
+const WISH_REASON_ORDER: readonly RefundWishReason[] = ["buyer_request", "rescheduled_refund"];
 
 /** Les demandes d'une commande que l'équipe valide. */
 export interface WishesOfPurchase {
@@ -19,10 +22,12 @@ export interface WishesOfPurchase {
  * **Trancher les demandes d'une commande** (`plan-e5.md`, § 12.5), dans la
  * transaction de la validation. Sous le verrou de la commande (événement en
  * partage, puis commande, § 6.0), chaque demande encore en attente est jugée
- * sur son billet : entré, déjà remboursé ou séance commencée, elle tombe ;
- * sinon, elle est accordée. Les billets accordés se rendent par UNE décision
- * de remboursement (motif `buyer_request`), le même geste que l'équipe
- * (`PurchaseRefunds`) : billets annulés, demande à `payment`, décision.
+ * sur son billet : entré, reporté, déjà remboursé ou séance commencée, elle
+ * tombe ; sinon, elle est accordée. Les billets accordés se rendent par UNE
+ * décision de remboursement par motif — `buyer_request`, ou
+ * `rescheduled_refund` pour une demande faite après un report —, le même
+ * geste que l'équipe (`PurchaseRefunds`) : billets annulés, demande à
+ * `payment`, décision.
  *
  * Une demande déjà tranchée par un autre lot est ignorée.
  */
@@ -35,12 +40,12 @@ export class RefundWishGranting {
     private readonly refunds: PurchaseRefunds,
   ) {}
 
-  /** @returns le fait du remboursement ; `null` : toutes les demandes sont tombées. */
+  /** @returns les faits des remboursements ; vide : toutes les demandes sont tombées. */
   async settle(
     { purchaseId, wishIds }: WishesOfPurchase,
     staffUserId: string,
     at: Date,
-  ): Promise<GuestFact | null> {
+  ): Promise<readonly GuestFact[]> {
     const { purchase } = await this.locks.lock(purchaseId);
     const pending = await this.wishes.pendingForUpdate(purchaseId, wishIds);
     const judged = await this.wished.of(purchase.snapshot());
@@ -59,20 +64,31 @@ export class RefundWishGranting {
         wish.lapse(verdict, staffUserId, at);
       }
     }
-    const fact = await this.grant(purchaseId, granted, staffUserId, at);
+    const facts: GuestFact[] = [];
+    for (const reason of WISH_REASON_ORDER) {
+      const fact = await this.grant(
+        purchaseId,
+        granted.filter((wish) => wish.reason === reason),
+        reason,
+        { staffUserId, at },
+      );
+      if (fact !== null) {
+        facts.push(fact);
+      }
+    }
     for (const wish of pending) {
       if (!(await this.wishes.save(wish))) {
         throw new InvalidRefundWishError(`La demande ${wish.id} a changé sous son verrou.`);
       }
     }
-    return fact;
+    return facts;
   }
 
   private async grant(
     purchaseId: string,
     granted: readonly RefundWish[],
-    staffUserId: string,
-    at: Date,
+    reason: RefundWishReason,
+    { staffUserId, at }: { readonly staffUserId: string; readonly at: Date },
   ): Promise<GuestFact | null> {
     if (granted.length === 0) {
       return null;
@@ -82,7 +98,7 @@ export class RefundWishGranting {
       ticketIds: granted.map(({ ticketId }) => ticketId),
       staffUserId,
       at,
-      reason: "buyer_request",
+      reason,
     });
     for (const wish of granted) {
       wish.grant(made.decision.id, staffUserId, at);

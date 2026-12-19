@@ -72,10 +72,11 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
         };
   }
 
+  /** Le billet offert, puis ses réémissions à chaque report : le dernier est le bon. */
   private async ofOffer(holder: TicketHolder): Promise<HolderTickets | null> {
     const row = await this.prisma.folieEventTicketOffer.findUnique({
       where: { id: holder.id },
-      include: { ticket: true },
+      include: { ticket: true, reissuedTickets: { orderBy: [...ISSUE_ORDER] } },
     });
     if (row?.ticket == null) {
       return null;
@@ -87,7 +88,7 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
       holderName: row.ticket.holderName,
       email: row.ticket.holderEmail,
       language: languageOf(row.language),
-      tickets: [ticketSnapshotOf(row.ticket)],
+      tickets: [row.ticket, ...row.reissuedTickets].map(ticketSnapshotOf),
     };
   }
 }

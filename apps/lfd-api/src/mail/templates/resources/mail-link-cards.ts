@@ -84,5 +84,6 @@ export const MAIL_LINK_CARDS: { readonly [K in keyof B2bMails]: MailLinkCards } 
   "folie-event.reminder": { cta: FOLIE_EVENT_TICKETS },
   "folie-event.ticket-cancelled": {},
   "folie-event.event-cancelled": {},
+  "folie-event.session-rescheduled": { cta: FOLIE_EVENT_TICKETS },
   "folie-event.offered": { cta: FOLIE_EVENT_TICKETS },
 };

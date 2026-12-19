@@ -10,6 +10,7 @@ import type {
   FolieEventEventCancelledMailData,
   FolieEventOfferedMailData,
   FolieEventReminderMailData,
+  FolieEventSessionRescheduledMailData,
   FolieEventTicketCancelledMailData,
   FolieEventTicketLinksMailData,
   FolieEventTicketsMailData,
@@ -579,6 +580,8 @@ export interface B2bMails {
   "folie-event.ticket-cancelled": FolieEventTicketCancelledMailData;
   /** **La soirée est annulée** : un e-mail par inscription, achat ou offert. */
   "folie-event.event-cancelled": FolieEventEventCancelledMailData;
+  /** **La séance est reportée** : un e-mail par inscription, achat ou offert, ses billets neufs. */
+  "folie-event.session-rescheduled": FolieEventSessionRescheduledMailData;
   /** **Un billet offert** : un e-mail par billet, à la personne invitée. */
   "folie-event.offered": FolieEventOfferedMailData;
 }

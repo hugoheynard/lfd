@@ -263,6 +263,13 @@ const DECLARED_VARIABLES = {
   "folie-event.reminder": { subject: ["event"] },
   "folie-event.ticket-cancelled": { subject: ["event"] },
   "folie-event.event-cancelled": { subject: ["event"] },
+  "folie-event.session-rescheduled": {
+    subject: ["event"],
+    intro: ["formerly"],
+    refund: ["until"],
+    qrAlt: ["code"],
+    qrCaption: ["tariff", "code"],
+  },
   "folie-event.offered": { subject: ["event"], qrAlt: ["code"], qrCaption: ["tariff", "code"] },
 } as const satisfies MailCopyVariables;
 

@@ -20,6 +20,8 @@ const TICKET: WishedTicket = {
   eventId: "e1",
   state: "valid",
   refunded: false,
+  rescheduled: false,
+  reissued: false,
   purchaseClosed: false,
 };
 
@@ -62,7 +64,34 @@ describe("RefundWish — l'acheteur demande (plan-e5 § 12.5)", () => {
   });
 });
 
+describe("RefundWish — après un report, jusqu'à la veille (plan-e5 § 6.3, q5)", () => {
+  // La séance commence le 20 mars à 22 h, heure de Paris : la veille finit le 19 à minuit,
+  // soit 22 heures avant le début.
+  const EVE_CLOSES = hoursBefore(22);
+
+  it("un billet réémis se rend jusqu'à la veille, même sans délai d'événement", () => {
+    const wish = ask({ reissued: true }, null, hoursBefore(23));
+    expect(wish.snapshot().reason).toBe("rescheduled_refund");
+    expect(wish.reason).toBe("rescheduled_refund");
+  });
+
+  it("le jour même, la demande après report est fermée : le délai de l'événement reprend", () => {
+    expect(() => ask({ reissued: true }, null, EVE_CLOSES)).toThrow(BuyerRefundNotOfferedError);
+    expect(ask({ reissued: true }, 0, EVE_CLOSES).snapshot().reason).toBe("buyer_request");
+    expect(() => ask({ reissued: true }, 48, EVE_CLOSES)).toThrow(BuyerRefundWindowClosedError);
+  });
+
+  it("un billet d'origine reste au délai de l'événement", () => {
+    expect(ask({}, 48).snapshot().reason).toBe("buyer_request");
+  });
+});
+
 describe("RefundWish — la validation la tranche", () => {
+  it("un billet reporté depuis la demande la fait tomber : son réémis tient l'argent", () => {
+    const rescheduled = { ...TICKET, state: "cancelled" as const, rescheduled: true };
+    expect(RefundWish.verdictOf(rescheduled, STARTS, hoursBefore(1))).toBe("session_rescheduled");
+  });
+
   it("jugée sur le billet : entré, déjà remboursé, séance commencée la font tomber", () => {
     const before = hoursBefore(1);
     expect(RefundWish.verdictOf(TICKET, STARTS, before)).toBe("grant");

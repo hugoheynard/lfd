@@ -209,5 +209,6 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
     },
   },
   "folie-event.event-cancelled": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.session-rescheduled": FOLIE_EVENT_TICKETS,
   "folie-event.offered": FOLIE_EVENT_TICKETS,
 };

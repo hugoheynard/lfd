@@ -13,6 +13,7 @@ const NOT_DECIDED: FolieEventRefundTrackingView = {
   decidedCents: 0,
   refundedCents: 0,
   lastProgressAt: null,
+  setAside: [],
 };
 
 export class TrackEventRefundsQuery {
@@ -52,11 +53,12 @@ export class TrackEventRefundsHandler implements IQueryHandler<
     if (found === null) {
       return NOT_DECIDED;
     }
-    const { cancellation, lastProgressAt, ...counts } = found;
+    const { cancellation, lastProgressAt, setAside, ...counts } = found;
     return {
       cancellation: { ...cancellation, decidedAt: cancellation.decidedAt.toISOString() },
       ...counts,
       lastProgressAt: lastProgressAt?.toISOString() ?? null,
+      setAside: setAside.map((one) => ({ ...one, setAsideAt: one.setAsideAt.toISOString() })),
     };
   }
 }

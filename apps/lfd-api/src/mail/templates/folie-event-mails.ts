@@ -16,6 +16,7 @@ import type {
   FolieEventOccasion,
   FolieEventOfferedMailData,
   FolieEventReminderMailData,
+  FolieEventSessionRescheduledMailData,
   FolieEventTicketCancelledMailData,
   FolieEventTicketLinksMailData,
   FolieEventTicketsMailData,
@@ -208,6 +209,46 @@ export function renderFolieEventEventCancelledMail(
       rows: occasionRows(data, copy, data.locale),
       footer: copy.footer,
     }),
+  };
+}
+
+/** « samedi 13 mars », un jour du calendrier de Paris, dans la langue du destinataire. */
+function folieEventDay(day: string, locale: ContentLocale): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** **La séance est reportée** : la date d'avant, la nouvelle, les billets neufs ; payés, le remboursement. */
+export function renderFolieEventSessionRescheduledMail(
+  data: FolieEventSessionRescheduledMailData,
+  shell: FolieEventShell,
+): RenderedMail {
+  const copy = mailCopyOf(data.locale)["folie-event.session-rescheduled"];
+  const { images, attachments } = ticketImages(data.tickets, copy);
+  const intro = fill(copy.intro, { formerly: folieEventWhen(data.previousStartsAt, data.locale) });
+  const refund =
+    data.refundUntil === null
+      ? []
+      : [fill(copy.refund, { until: folieEventDay(data.refundUntil, data.locale) })];
+  return {
+    subject: sanitiseSubject(fill(copy.subject, { event: data.eventTitle })),
+    ...shell({
+      kicker: copy.kicker,
+      title: copy.title,
+      body: [intro, ...refund, data.eventTitle].join("\n\n"),
+      rows: [
+        ...occasionRows(data, copy, data.locale),
+        { label: copy.organizerLabel, value: data.organizer },
+      ],
+      images,
+      ...ctaOf(data.ticketsUrl, copy.cta),
+      footer: copy.footer,
+    }),
+    ...(attachments.length === 0 ? {} : { attachments }),
   };
 }
 

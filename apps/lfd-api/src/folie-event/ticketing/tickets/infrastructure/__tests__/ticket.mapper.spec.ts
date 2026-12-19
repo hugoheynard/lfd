@@ -20,6 +20,7 @@ function row(over: Partial<FolieEventTicket> = {}): FolieEventTicket {
     offerId: null,
     purchaseId: "pu1",
     reissuedFrom: null,
+    reissuedOfferId: null,
     holderName: "Ana",
     holderEmail: "ana@example.fr",
     printLegalEntityName: "Les Arcs SAS",
@@ -57,12 +58,13 @@ describe("ticket.mapper — un billet reporté et son réémis", () => {
     expect(ticketRowOf(snapshot)).toMatchObject({ reissuedFrom: "tk1", purchaseId: "pu1" });
   });
 
-  it("relit le réémis d'une offre, sans aucune origine", () => {
+  it("relit le réémis d'une offre, porté par son offre racine", () => {
     const snapshot = ticketSnapshotOf(
       row({
         id: "tk2",
         purchaseId: null,
         reissuedFrom: "tk1",
+        reissuedOfferId: "of1",
         printMention: "invitation",
         printVatRatePercent: null,
       }),
@@ -72,6 +74,7 @@ describe("ticket.mapper — un billet reporté et son réémis", () => {
       offerId: null,
       purchaseId: null,
       reissuedFrom: "tk1",
+      reissuedOfferId: "of1",
     });
   });
 

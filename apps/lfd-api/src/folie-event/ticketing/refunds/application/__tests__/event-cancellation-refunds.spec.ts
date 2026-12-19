@@ -3,14 +3,35 @@ import { Scopes } from "../../../offers/application/__tests__/offer-doubles.js";
 import { Notifier } from "../../../purchase/application/__tests__/purchase-doubles.js";
 import { Names } from "../../../registration/application/__tests__/registration-doubles.js";
 import { GuestDesk } from "../../../shared/application/guest-desk.js";
+import { SET_ASIDE_AFTER_FAILURES } from "../../domain/cancellation-refund-failure.js";
 import {
   DueCancellationRefundsReader,
   type DueCancellationRefund,
 } from "../../domain/ports/due-cancellation-refunds.reader.js";
+import { CancellationRefundFailures } from "../cancellation-refund-failures.js";
 import { EventCancellationRefunds } from "../event-cancellation-refunds.js";
+import { Failures } from "./failure-doubles.js";
 import { refundScene } from "./refund-scene.js";
 
 const HOUR_MS = 60 * 60 * 1000;
+
+/** Les commandes dues, sans celles que l'exécuteur a mises de côté. */
+class DueUnlessSetAside extends DueCancellationRefundsReader {
+  constructor(
+    private readonly inner: DueCancellationRefundsReader,
+    private readonly failures: Failures,
+  ) {
+    super();
+  }
+
+  async next(limit: number): Promise<readonly DueCancellationRefund[]> {
+    const due = await this.inner.next(limit);
+    return due.filter(
+      (o) =>
+        this.failures.rows.get(`${o.eventCancellationId}:${o.purchaseId}`)?.isSetAside !== true,
+    );
+  }
+}
 
 /** Les commandes dues, comme en base : une commande qui a sa décision pour l'annulation n'en est plus. */
 class DueFromDecisions extends DueCancellationRefundsReader {
@@ -54,13 +75,15 @@ async function executorScene(progressedAgoMs = 0) {
     scene.journal,
     new DirectUnitOfWork(),
   );
+  const failures = new Failures();
   const executor = new EventCancellationRefunds(
-    new DueFromDecisions([order], () => scene.decisions.rows),
+    new DueUnlessSetAside(new DueFromDecisions([order], () => scene.decisions.rows), failures),
     scene.refunds,
     desk,
     notifier,
+    new CancellationRefundFailures(failures, desk, notifier),
   );
-  return { ...scene, at, executor, notifier };
+  return { ...scene, at, executor, notifier, failures };
 }
 
 describe("EventCancellationRefunds — l'exécuteur d'une soirée annulée (plan-e5 § 6.4)", () => {
@@ -153,5 +176,31 @@ describe("EventCancellationRefunds — l'exécuteur d'une soirée annulée (plan
         audience: "folie_event_refunds:read",
       }),
     ]);
+  });
+
+  it("chaque refus est compté ; au cinquième, la commande sort du balayage et la cloche sonne une fois", async () => {
+    const scene = await executorScene(HOUR_MS / 2);
+    scene.cardRefunds.refusal = new RangeError("au-delà du reste");
+
+    for (let pass = 1; pass < SET_ASIDE_AFTER_FAILURES; pass += 1) {
+      await scene.executor.run(scene.at);
+    }
+    expect(scene.notifier.notices).toEqual([]);
+    expect(await scene.executor.run(scene.at)).toEqual({ refunded: 0, failed: 1 });
+
+    expect(scene.failures.rows.get(`ec1:${scene.purchaseId}`)?.snapshot()).toMatchObject({
+      failures: SET_ASIDE_AFTER_FAILURES,
+      lastError: "au-delà du reste",
+      setAsideAt: scene.at,
+    });
+    expect(scene.notifier.notices).toEqual([
+      expect.objectContaining({
+        kind: "folie_event_cancellation.refund_set_aside",
+        audience: "folie_event_refunds:read",
+      }),
+    ]);
+    // Mise de côté, elle n'est plus reprise : ni échec de plus, ni seconde cloche.
+    expect(await scene.executor.run(scene.at)).toEqual({ refunded: 0, failed: 0 });
+    expect(scene.notifier.notices).toHaveLength(1);
   });
 });

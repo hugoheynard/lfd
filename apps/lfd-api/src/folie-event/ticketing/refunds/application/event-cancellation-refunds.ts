@@ -7,6 +7,7 @@ import {
   DueCancellationRefundsReader,
   type DueCancellationRefund,
 } from "../domain/ports/due-cancellation-refunds.reader.js";
+import { CancellationRefundFailures } from "./cancellation-refund-failures.js";
 import { PurchaseRefunds } from "./purchase-refunds.js";
 import { refundFactOf } from "./refund-facts.js";
 
@@ -35,8 +36,10 @@ export interface EventCancellationRefundsReport {
  * processus mort n'est pas remboursée deux fois, l'unicité
  * `refund_decision_once_per_cancellation` le tient en base. Une commande
  * refusée (par `payment`, un billet qui change) n'arrête pas les autres : elle
- * est journalisée et reprise au passage suivant. Si une annulation n'a pas
- * avancé depuis une heure, la cloche sonne pour qui tient les remboursements.
+ * est journalisée, son échec compté, et reprise au passage suivant — jusqu'au
+ * cinquième échec, qui la met de côté (`CancellationRefundFailures`). Si une
+ * annulation n'a pas avancé depuis une heure, la cloche sonne pour qui tient
+ * les remboursements.
  */
 @Injectable()
 export class EventCancellationRefunds {
@@ -47,6 +50,7 @@ export class EventCancellationRefunds {
     private readonly refunds: PurchaseRefunds,
     private readonly desk: GuestDesk,
     private readonly notifier: StaffNotifier,
+    private readonly failures: CancellationRefundFailures,
   ) {}
 
   async run(at: Date): Promise<EventCancellationRefundsReport> {
@@ -86,6 +90,7 @@ export class EventCancellationRefunds {
         `Annulation ${eventCancellationId} : la commande ${purchaseId} n'a pas été remboursée.`,
         error,
       );
+      await this.failures.record(order, at, error instanceof Error ? error.message : String(error));
       return false;
     }
   }

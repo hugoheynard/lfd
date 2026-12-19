@@ -56,6 +56,8 @@ export type { CompanyWall } from "./company-walls.js";
  */
 export { TicketsOfCancelledEvent } from "./tickets-of-cancelled-event.js";
 export type { CancelledEvent } from "./tickets-of-cancelled-event.js";
+export { TicketsOfRescheduledSession } from "./tickets-of-rescheduled-session.js";
+export type { RescheduledSession } from "./tickets-of-rescheduled-session.js";
 export { PaidEventCancellations } from "./paid-event-cancellations.js";
 export type {
   PaidCancellationRequest,

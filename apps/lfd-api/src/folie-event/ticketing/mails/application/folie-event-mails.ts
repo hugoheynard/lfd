@@ -210,6 +210,44 @@ export class FolieEventMails {
     });
   }
 
+  /**
+   * **La séance est reportée** (`plan-e5.md`, § 6.3) : un e-mail par
+   * détenteur, ses billets neufs (un QR chacun : les anciens ne passent plus
+   * la porte), la date d'avant et, payés, le dernier jour pour demander le
+   * remboursement. La clé porte la séance neuve : un second report repart.
+   */
+  async sessionRescheduled(
+    found: HolderTickets,
+    reissued: readonly TicketSnapshot[],
+    previousStartsAt: Date,
+    refundUntil: string | null,
+  ): Promise<void> {
+    const [ticket] = reissued;
+    if (ticket === undefined) {
+      return;
+    }
+    const holder = holderOfTicket(ticket);
+    await this.mail.send({
+      template: "folie-event.session-rescheduled",
+      to: found.email,
+      idempotencyKey: `fe.session-rescheduled:${holder.id}:${ticket.sessionId}`,
+      subjects: [subjectOf(holder, ticket.id)],
+      data: {
+        ...occasionOf(ticket, found.language),
+        previousStartsAt: previousStartsAt.toISOString(),
+        organizer: ticket.print.legalEntityName,
+        tickets: reissued.map((one) => ({
+          code: one.code,
+          ticketTypeName: ticketTextIn(one.print.ticketTypeName, found.language),
+          qr: this.signer.sign(one.id),
+        })),
+        ticketsUrl: this.links.urlOf(holder),
+        refundUntil,
+        locale: found.language,
+      },
+    });
+  }
+
   /** **La soirée est annulée** : un e-mail par détenteur. */
   async eventCancelled(found: HolderTickets, cancelled: readonly TicketSnapshot[]): Promise<void> {
     const [ticket] = cancelled;

@@ -57,11 +57,24 @@ describe("Ticket — un billet offert", () => {
     expect(() => Ticket.restore({ ...snapshot, offerId: null })).toThrow(InvalidTicketError);
   });
 
-  it("relu, un billet réémis d'une offre ne porte aucune origine et désigne le billet d'avant", () => {
+  it("relu, un billet réémis d'une offre porte son offre racine et désigne le billet d'avant", () => {
     const snapshot = Ticket.issueAsOffer(offered()).snapshot();
-    const reissued = Ticket.restore({ ...snapshot, id: "tk2", offerId: null, reissuedFrom: "tk1" });
+    const reissued = Ticket.restore({
+      ...snapshot,
+      id: "tk2",
+      offerId: null,
+      reissuedOfferId: snapshot.offerId,
+      reissuedFrom: "tk1",
+    });
     expect(reissued.reissuedFrom).toBe("tk1");
     expect(reissued.registrationId).toBeNull();
+  });
+
+  it("relu, une offre racine sans billet d'avant est refusée", () => {
+    const snapshot = Ticket.issueAsOffer(offered()).snapshot();
+    expect(() =>
+      Ticket.restore({ ...snapshot, offerId: null, reissuedOfferId: snapshot.offerId }),
+    ).toThrow(InvalidTicketError);
   });
 
   it("relu, un réémis qui garde l'offre, ou qui se désigne lui-même, est refusé", () => {
