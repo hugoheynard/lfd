@@ -45,6 +45,19 @@ export class TicketAlreadyRefundedError extends BusinessError {
   }
 }
 
+/**
+ * Un billet reporté : il a été réémis à la nouvelle séance, et son argent
+ * avec lui. C'est le billet réémis qui se rend.
+ */
+export class RescheduledTicketNotRefundableError extends BusinessError {
+  constructor(ticketId: string) {
+    super(
+      "folie_event.refund.ticket_rescheduled",
+      `Le billet ${ticketId} a été reporté à une nouvelle séance : il ne se rembourse plus. Remboursez le billet réémis à sa place, qui figure dans la même commande.`,
+    );
+  }
+}
+
 /** Un billet a changé pendant le geste (entré à la porte, annulé ailleurs) : rien n'est fait. */
 export class RefundTicketsChangedError extends BusinessError {
   constructor() {

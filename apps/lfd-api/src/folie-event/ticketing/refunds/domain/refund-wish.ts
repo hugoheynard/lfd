@@ -11,8 +11,14 @@ import {
   RefundWishTicketClosedError,
 } from "./refund-wish-errors.js";
 
-/** Pourquoi l'acheteur demande : de lui-même. Le report ajoutera le sien. Des valeurs écrites. */
-export type RefundWishReason = "buyer_request";
+/**
+ * Pourquoi l'acheteur demande : de lui-même (dans le délai de l'événement), ou
+ * parce que sa séance a été reportée (`plan-e5.md`, q5 : jusqu'à la veille).
+ * Des valeurs écrites, le même mot que le motif de la décision qui les accorde.
+ * `rescheduled_refund` se LIT avant de s'écrire : aucun report n'en crée encore.
+ */
+export const REFUND_WISH_REASONS = ["buyer_request", "rescheduled_refund"] as const;
+export type RefundWishReason = (typeof REFUND_WISH_REASONS)[number];
 
 export type RefundWishState = "pending" | "granted" | "lapsed";
 

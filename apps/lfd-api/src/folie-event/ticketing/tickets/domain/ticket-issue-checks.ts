@@ -4,6 +4,7 @@ import type {
   OfferedTicketInput,
   PurchasedTicketInput,
   RegisteredTicketInput,
+  TicketSnapshot,
 } from "./ticket-snapshot.js";
 
 /**
@@ -45,5 +46,33 @@ export function checkPurchasedPrint(input: PurchasedTicketInput): void {
   }
   if (mention !== "paid") {
     throw new InvalidTicketError("Un billet de commande porte la mention « payé ».");
+  }
+}
+
+/**
+ * L'origine d'un billet relu (`plan-e5.md`, § 6.3) : une inscription, une
+ * offre ou une commande, une seule ; ou aucune, pour un billet réémis d'une
+ * offre — `offer_id` est unique, l'offre se lit en remontant `reissuedFrom`.
+ * Que la racine soit bien une offre se tient en SQL, pas ici : le domaine ne
+ * voit pas l'ancien billet.
+ *
+ * @throws {InvalidTicketError} deux origines, ou aucune sans billet d'avant.
+ */
+export function checkRestoredOrigin(snapshot: TicketSnapshot): void {
+  const origins = [snapshot.registrationId, snapshot.offerId, snapshot.purchaseId];
+  const count = origins.filter((origin) => origin !== null).length;
+  const reissued = snapshot.reissuedFrom !== null;
+  if (count > 1 || (count === 0 && !reissued)) {
+    throw new InvalidTicketError(
+      "Un billet est émis par une inscription, une offre ou une commande, une seule.",
+    );
+  }
+  if (snapshot.reissuedFrom === snapshot.id) {
+    throw new InvalidTicketError("Un billet ne peut pas être la réémission de lui-même.");
+  }
+  if (reissued && snapshot.offerId !== null) {
+    throw new InvalidTicketError(
+      "Un billet réémis d'une offre ne porte plus l'offre : elle reste sur le billet d'origine.",
+    );
   }
 }

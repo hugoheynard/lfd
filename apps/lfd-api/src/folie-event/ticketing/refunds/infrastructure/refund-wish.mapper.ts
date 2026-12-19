@@ -2,6 +2,7 @@ import type { FolieEventRefundWish } from "../../../../platform/database/client/
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import {
   REFUND_WISH_LAPSES,
+  REFUND_WISH_REASONS,
   type RefundWishSnapshot,
   type RefundWishState,
 } from "../domain/refund-wish.js";
@@ -14,7 +15,8 @@ export function refundWishSnapshotOf(row: FolieEventRefundWish): RefundWishSnaps
   if (state === undefined) {
     throw new CorruptedRecordError("folie_event.refund_wish.state");
   }
-  if (row.reason !== "buyer_request") {
+  const reason = REFUND_WISH_REASONS.find((known) => known === row.reason);
+  if (reason === undefined) {
     throw new CorruptedRecordError("folie_event.refund_wish.reason");
   }
   const lapseReason =
@@ -30,7 +32,7 @@ export function refundWishSnapshotOf(row: FolieEventRefundWish): RefundWishSnaps
     purchaseId: row.purchaseId,
     legalEntityId: row.legalEntityId,
     eventId: row.eventId,
-    reason: row.reason,
+    reason,
     state,
     requestedAt: row.requestedAt,
     settledAt: row.settledAt,

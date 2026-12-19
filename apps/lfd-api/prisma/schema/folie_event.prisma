@@ -439,6 +439,10 @@ model FolieEventTicket {
   offerId              String?                       @unique @map("offer_id")
   /// La commande qui l'a émis ; seul un billet de commande porte la mention `paid` (`ticket_paid_mention`, en SQL).
   purchaseId           String?                       @map("purchase_id")
+  /// Le billet dont il est la réémission, à la nouvelle date d'un report
+  /// (plan-e5, § 6.3) ; unique : un billet est réémis une fois au plus. Lu
+  /// avant d'être écrit : aucun geste ne réémet encore.
+  reissuedFrom         String?                       @unique @map("reissued_from")
   holderName           String                        @map("holder_name")
   holderEmail          String                        @map("holder_email")
   printLegalEntityName String                        @map("print_legal_entity_name")
@@ -476,6 +480,8 @@ model FolieEventTicket {
   ticketType           FolieEventTicketType          @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   refundLine           FolieEventRefundDecisionLine?
   refundWishes         FolieEventRefundWish[]
+  reissuedFromTicket   FolieEventTicket?             @relation("TicketReissue", fields: [reissuedFrom], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reissue              FolieEventTicket?             @relation("TicketReissue")
 
   @@index([legalEntityId, eventId])
   @@index([sessionId, holderEmail])
@@ -905,7 +911,7 @@ model FolieEventRefundWish {
   purchaseId    String                    @map("purchase_id")
   legalEntityId String                    @map("legal_entity_id")
   eventId       String                    @map("event_id")
-  /// `buyer_request` ; le report ajoutera le sien.
+  /// `buyer_request`, ou `rescheduled_refund` (après un report : lu, pas encore écrit).
   reason        String
   /// `pending`, `granted` ou `lapsed`.
   state         String

@@ -3,6 +3,7 @@ import {
   checkOfferedPrint,
   checkPurchasedPrint,
   checkRegisteredPrint,
+  checkRestoredOrigin,
 } from "./ticket-issue-checks.js";
 import {
   InvalidTicketError,
@@ -43,6 +44,7 @@ export interface TeamCancellation {
 }
 
 const NOT_CANCELLED = {
+  reissuedFrom: null,
   cancelledAt: null,
   cancellationReason: null,
   cancellationNote: null,
@@ -115,12 +117,7 @@ export class Ticket {
     if ((snapshot.state === "cancelled") !== (snapshot.cancelledAt !== null)) {
       throw new InvalidTicketError("Un billet annulé, et lui seul, porte sa date d'annulation.");
     }
-    const origins = [snapshot.registrationId, snapshot.offerId, snapshot.purchaseId];
-    if (origins.filter((origin) => origin !== null).length !== 1) {
-      throw new InvalidTicketError(
-        "Un billet est émis par une inscription, une offre ou une commande, une seule.",
-      );
-    }
+    checkRestoredOrigin(snapshot);
     // Un billet `used` relu sans son heure d'entrée reste lisible : une
     // version qui ne lit pas encore ces colonnes doit pouvoir le montrer.
     const entered = snapshot.firstEntryAt !== null;
@@ -142,6 +139,11 @@ export class Ticket {
   /** `null` : un billet offert, qu'aucun lien d'inscription n'ouvre. */
   get registrationId(): string | null {
     return this.state.registrationId;
+  }
+
+  /** Le billet dont il est la réémission (un report) ; `null` : un billet d'origine. */
+  get reissuedFrom(): string | null {
+    return this.state.reissuedFrom;
   }
 
   /** La commande qui l'a émis ; `null` : un billet gratuit ou offert. */

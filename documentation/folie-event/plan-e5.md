@@ -2,8 +2,8 @@
 
 > 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`), **E5.1b commité** (`23ba281730`) ;
 > **E5.1c** (`c376b2c94d`) : la demande de l'acheteur (q3) et l'aperçu ;
-> **E5.2 bâti, pas commité** (2026-12-19) : l'annulation d'une soirée payante, son
-> exécuteur et son suivi.
+> **E5.2** (`4ef64ffce4`) : l'annulation d'une soirée payante, son exécuteur et son suivi ;
+> **E5.3a bâti, pas commité** (2026-12-19) : la lecture du billet reporté et réémis.
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -841,3 +841,54 @@ amountCents }`) écrit la décision et ne touche que les gratuits et offerts
   `cancellation` vaut `null` et tout vaut zéro (pas de 404 : la soirée existe).
 - **Le fait `folie_event_purchase.refunded`** admet le motif `event_cancelled`
   (contrat élargi) ; l'annulation de la soirée garde son fait `folie_event_event.cancelled`.
+
+**E5.3a** (migration `20270101140000_la_reemission_des_billets_de_folie_event`) :
+
+- **La colonne `ticket.reissued_from` naît ici, pas en E5.3b.** Le § 6.3 met « la
+  migration » en E5.3b ; mais lire `reissued_from` demande la colonne (le client
+  Prisma la sélectionne), et une colonne nullable que rien n'écrit ne gêne pas l'API
+  d'avant. E5.3a l'ajoute donc — unique, clé vers le billet d'avant, `CHECK` « pas
+  lui-même » — **sans toucher `ticket_issued_by`** : son élargissement (« aucune
+  origine et un billet d'avant ») reste à E5.3b, avec le geste. Un réémis d'une
+  commande passe déjà la contrainte actuelle (il garde `purchase_id`).
+- **Le relecteur** admet le motif `rescheduled` et `reissued_from`. `Ticket.restore`
+  admet un billet sans origine s'il désigne un billet d'avant (le réémis d'une offre),
+  refuse un réémis qui garde `offer_id` et un billet qui se désigne lui-même
+  (`checkRestoredOrigin`, dans `ticket-issue-checks.ts`). Que la racine soit une offre
+  se tiendra en SQL (E5.3b) : le domaine ne voit pas l'ancien billet.
+- **Un billet reporté ne se rembourse pas** : `refundBlockOf` rend `rescheduled`
+  (aperçu) et la décision lève `RescheduledTicketNotRefundableError` (409) — l'argent a
+  suivi le billet réémis, qui se rend à sa place. **La portée l'ignore** :
+  `whole_purchase` se juge sur les billets que la commande tient encore
+  (`standingTicketsOf`), sans quoi une commande reportée ne serait plus jamais
+  « annulée » (`isCancelled`). Le jugement des billets quitte `refund-decision.ts`
+  (300 lignes passées) pour `apps/lfd-api/src/folie-event/ticketing/refunds/domain/refund-blocks.ts`. Les lectures SQL (`refundableTicketsOf`,
+  « À rembourser ») listent déjà les motifs qui gardent l'argent : `rescheduled` en est
+  exclu sans changement.
+- **`refund_wish.reason` se lit `rescheduled_refund`** (le mot du motif de décision
+  qui l'accordera), sans que la contrainte SQL l'admette encore : E5.3b l'élargit.
+- **Ce qu'E5.3a ne fait pas, et qu'E5.3b doit porter avec ses écritures** — rien de
+  cela ne casse la lecture, seulement le sens une fois le report écrit :
+  - les lecteurs qui trouvent un billet offert par `offer_id` (quota d'offerts
+    `prisma-offered-tickets.ts`, bilan des offres, liste des invités) ne voient pas son
+    réémis : le quota baisserait d'un billet à chaque report. Il leur faut remonter
+    `reissued_from` (CTE récursive : une séance peut être reportée deux fois) ;
+  - la validation en lot accorde toute demande sous le motif `buyer_request`
+    (`refund-wish-granting.ts`) : une demande `rescheduled_refund` devra donner une
+    décision `rescheduled_refund` ;
+  - une demande en attente sur un billet reporté passe `grant` au verdict, puis la
+    décision la refuse (`rescheduled`) et défait le lot : il faut la raison de chute
+    du report (§ 12.5, « l'événement reporté »), et la contrainte
+    `refund_wish_lapse_reason` élargie.
+- **Le gabarit `folie-event.event-cancelled`**, qui sert aux billets payés depuis
+  E5.2, disait « nous revenons vers vous pour leur remboursement » — un contact
+  qu'aucun mécanisme ne fait. Il dit maintenant « leur remboursement suit. Vous
+  n'avez rien à faire. » (fr, en, it ; manifeste régénéré, empreintes du seul cas
+  `paid` mises à jour). Il ne nomme pas le moyen de paiement : l'ancienne route
+  d'annulation peut encore finir en « remboursé à la main ».
+- **Dette laissée par E5.2, hors de ce lot** : une commande que `payment` refuse
+  toujours (au-delà du reste, par exemple) est retentée par l'exécuteur à chaque
+  passage, sans fin et sans geste pour l'en sortir — seul `Logger.error` la signale,
+  et la cloche ne sonne pas tant que d'autres commandes avancent. Il faut un geste
+  « traiter à part » (écrire qu'on la sort de l'annulation, nommé) ou un compteur
+  d'échecs qui la retire du balayage et sonne : à concevoir, avec le suivi.

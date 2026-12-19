@@ -56,6 +56,23 @@ describe("Ticket — un billet offert", () => {
     expect(() => Ticket.restore({ ...snapshot, registrationId: "r1" })).toThrow(InvalidTicketError);
     expect(() => Ticket.restore({ ...snapshot, offerId: null })).toThrow(InvalidTicketError);
   });
+
+  it("relu, un billet réémis d'une offre ne porte aucune origine et désigne le billet d'avant", () => {
+    const snapshot = Ticket.issueAsOffer(offered()).snapshot();
+    const reissued = Ticket.restore({ ...snapshot, id: "tk2", offerId: null, reissuedFrom: "tk1" });
+    expect(reissued.reissuedFrom).toBe("tk1");
+    expect(reissued.registrationId).toBeNull();
+  });
+
+  it("relu, un réémis qui garde l'offre, ou qui se désigne lui-même, est refusé", () => {
+    const snapshot = Ticket.issueAsOffer(offered()).snapshot();
+    expect(() => Ticket.restore({ ...snapshot, id: "tk2", reissuedFrom: "tk1" })).toThrow(
+      InvalidTicketError,
+    );
+    expect(() => Ticket.restore({ ...snapshot, offerId: null, reissuedFrom: "tk1" })).toThrow(
+      InvalidTicketError,
+    );
+  });
 });
 
 describe("Ticket — l'équipe annule", () => {

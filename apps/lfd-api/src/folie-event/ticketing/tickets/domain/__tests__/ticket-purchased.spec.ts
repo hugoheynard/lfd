@@ -62,6 +62,10 @@ describe("Ticket — un billet payé (plan-e4 § 5.4)", () => {
     const snapshot = Ticket.issueForPurchase(purchased()).snapshot();
     expect(() => Ticket.restore({ ...snapshot, registrationId: "r1" })).toThrow(InvalidTicketError);
     expect(() => Ticket.restore({ ...snapshot, purchaseId: null })).toThrow(InvalidTicketError);
+    // Réémis au report, il garde sa commande et désigne le billet d'avant.
+    expect(
+      Ticket.restore({ ...snapshot, id: "tk2", reissuedFrom: "tk1" }).purchaseId,
+    ).not.toBeNull();
   });
 
   /** § 13 point 3 : rendu en ligne, la place se revendrait et l'argent resterait encaissé. */

@@ -1,7 +1,9 @@
 import { TicketAlreadyUsedError } from "../../../tickets/domain/ticket-errors.js";
+import { refundBlockOf } from "../refund-blocks.js";
 import { RefundDecision, type PurchasedTicket, type TeamRefundInput } from "../refund-decision.js";
 import {
   InvalidRefundDecisionError,
+  RescheduledTicketNotRefundableError,
   PurchaseNotRefundableError,
   RefundTicketNotInPurchaseError,
   TicketAlreadyRefundedError,
@@ -136,5 +138,35 @@ describe("RefundDecision.decide (plan-e5 § 6.1)", () => {
     decision.recordRequests(["rq1"]);
     expect(decision.snapshot().paymentRequestIds).toEqual(["rq1"]);
     expect(() => decision.recordRequests(["rq2"])).toThrow(InvalidRefundDecisionError);
+  });
+});
+
+describe("Un billet reporté (plan-e5 § 6.3)", () => {
+  const rescheduled = ticket("tk1", { state: "cancelled", cancellationReason: "rescheduled" });
+
+  it("ne se rend pas : son argent a suivi le billet réémis", () => {
+    expect(refundBlockOf(rescheduled)).toBe("rescheduled");
+    expect(() =>
+      RefundDecision.decide(input({ tickets: [rescheduled, ticket("tk2")], ticketIds: ["tk1"] })),
+    ).toThrow(RescheduledTicketNotRefundableError);
+  });
+
+  it("le billet réémis de la même commande se rend, et rend la commande entière", () => {
+    const decision = RefundDecision.decide(
+      input({ tickets: [rescheduled, ticket("tk2")], ticketIds: ["tk2"] }),
+    );
+    expect(decision.snapshot().scope).toBe("whole_purchase");
+  });
+
+  it("à l'annulation de la soirée, la commande se rend en entier sans le billet reporté", () => {
+    const decision = RefundDecision.forEventCancellation({
+      ...input(),
+      tickets: [rescheduled, ticket("tk2")],
+      eventCancellationId: "ec1",
+    });
+    expect(decision?.snapshot()).toMatchObject({
+      scope: "whole_purchase",
+      lines: [{ ticketId: "tk2" }],
+    });
   });
 });

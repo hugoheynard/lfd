@@ -9,7 +9,7 @@ import type { Ticket } from "../../tickets/domain/ticket.js";
 import { PurchaseRefundWishes } from "../domain/ports/purchase-refund-wishes.reader.js";
 import { PurchaseTicketsReader } from "../domain/ports/purchase-tickets.reader.js";
 import { WholePurchaseRefunds } from "../domain/ports/whole-purchase-refunds.reader.js";
-import { refundBlockOf } from "../domain/refund-decision.js";
+import { refundBlockOf } from "../domain/refund-blocks.js";
 import { purchasedTicketOf } from "./purchase-refunds.js";
 import type {
   FolieEventRefundPreviewTicketView,

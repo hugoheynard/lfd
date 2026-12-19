@@ -5,8 +5,10 @@ import {
   InvalidRefundDecisionError,
   PurchaseNotRefundableError,
   RefundTicketNotInPurchaseError,
+  RescheduledTicketNotRefundableError,
   TicketAlreadyRefundedError,
 } from "./refund-errors.js";
+import { refundBlockOf, standingTicketsOf } from "./refund-blocks.js";
 
 /**
  * Pourquoi l'équipe rend l'argent (`plan-e5.md`, § 6.1). Des valeurs écrites :
@@ -20,9 +22,6 @@ export type RefundReason =
 
 /** Ce qui fait rendre des billets choisis : l'équipe d'elle-même, ou la demande de l'acheteur. */
 export type TicketRefundReason = "team_gesture" | "buyer_request";
-
-/** Pourquoi un billet ne se rend pas : entré, ou déjà rendu. `null` : il se rend. */
-export type RefundBlock = "used" | "refunded" | null;
 
 /** Des billets de la commande, ou la commande entière. */
 export type RefundScope = "tickets" | "whole_purchase";
@@ -95,12 +94,6 @@ export interface CancellationRefundInput {
   readonly at: Date;
 }
 
-/** Un billet annulé qui laisse son argent encaissé : il se rend sans être touché. */
-export const MONEY_KEPT: readonly TicketCancellationReason[] = [
-  "cancelled_by_team",
-  "event_cancelled",
-];
-
 /**
  * **Une décision de remboursement** (`plan-e5.md`, § 6.1) — ce que l'équipe
  * décide de rendre sur une commande, écrit avant que `payment` rende l'argent.
@@ -136,7 +129,9 @@ export class RefundDecision {
     }
     refuseUnlessPaid(state);
     const lines = linesOf(input.tickets, input.ticketIds);
-    const whole = input.tickets.every((ticket) => input.ticketIds.includes(ticket.id));
+    const whole = standingTicketsOf(input.tickets).every((ticket) =>
+      input.ticketIds.includes(ticket.id),
+    );
     return new RefundDecision({
       ...headerOf(input),
       reason: input.reason ?? "team_gesture",
@@ -167,7 +162,10 @@ export class RefundDecision {
     return new RefundDecision({
       ...headerOf(input),
       reason: "event_cancelled",
-      scope: refundable.length === input.tickets.length ? "whole_purchase" : "tickets",
+      scope:
+        refundable.length === standingTicketsOf(input.tickets).length
+          ? "whole_purchase"
+          : "tickets",
       eventCancellationId: input.eventCancellationId,
       lines: linesOf(input.tickets, ticketIds),
     });
@@ -274,24 +272,6 @@ function linesOf(
   });
 }
 
-/**
- * Ce qui empêche de rendre ce billet, le même jugement pour l'aperçu et pour
- * la décision : entré, ou déjà rendu (une décision, ou annulé sans argent gardé).
- */
-export function refundBlockOf(ticket: PurchasedTicket): RefundBlock {
-  if (ticket.refunded) {
-    return "refunded";
-  }
-  if (ticket.state === "used") {
-    return "used";
-  }
-  const reason = ticket.cancellationReason;
-  if (ticket.state === "cancelled" && (reason === null || !MONEY_KEPT.includes(reason))) {
-    return "refunded";
-  }
-  return null;
-}
-
 function refuseUnlessRefundable(ticket: PurchasedTicket): void {
   const block = refundBlockOf(ticket);
   if (block === "used") {
@@ -299,6 +279,9 @@ function refuseUnlessRefundable(ticket: PurchasedTicket): void {
   }
   if (block === "refunded") {
     throw new TicketAlreadyRefundedError(ticket.id);
+  }
+  if (block === "rescheduled") {
+    throw new RescheduledTicketNotRefundableError(ticket.id);
   }
   if (!Number.isSafeInteger(ticket.priceCents) || ticket.priceCents < 0) {
     throw new InvalidRefundDecisionError("Le prix d'un billet est un nombre entier de centimes.");

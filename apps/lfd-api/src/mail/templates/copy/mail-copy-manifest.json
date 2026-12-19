@@ -4277,7 +4277,7 @@
       "refund": {
         "variables": [],
         "required": [],
-        "fr": "Vos billets étaient payés : nous revenons vers vous pour leur remboursement. Vous n'avez rien à faire."
+        "fr": "Vos billets étaient payés : leur remboursement suit. Vous n'avez rien à faire."
       },
       "whenLabel": {
         "variables": [],

@@ -27,14 +27,20 @@ export type TicketMention = "free" | "invitation" | "paid";
 
 /**
  * Pourquoi un billet a été annulé : rendu par qui le tient, annulé par
- * l'équipe, avec sa soirée, ou remboursé (`plan-e5.md`, § 6.2 : un billet
- * remboursé est un billet annulé). Des valeurs écrites : elles gardent leur nom.
+ * l'équipe, avec sa soirée, remboursé (`plan-e5.md`, § 6.2 : un billet
+ * remboursé est un billet annulé), ou reporté — réémis à la nouvelle séance
+ * par un billet neuf qui le désigne (§ 6.3). Des valeurs écrites : elles
+ * gardent leur nom.
+ *
+ * `rescheduled` se LIT avant de s'écrire : aucun geste ne le pose encore. Une
+ * API qui le lit sait relire ce que le report écrira ; une plus ancienne y
+ * verrait une ligne corrompue.
  *
  * Aucune contrainte SQL ne borne ces valeurs : le relecteur (`ticket.mapper.ts`)
  * est la seule garde.
  */
 export type TicketCancellationReason =
-  "returned_by_holder" | "cancelled_by_team" | "event_cancelled" | "refunded";
+  "returned_by_holder" | "cancelled_by_team" | "event_cancelled" | "refunded" | "rescheduled";
 
 /** Le motif que l'équipe écrit en annulant un billet, en caractères au plus. */
 export const MAX_CANCELLATION_NOTE = 500;
@@ -66,10 +72,20 @@ export interface TicketSnapshot {
   readonly eventId: string;
   readonly sessionId: string;
   readonly ticketTypeId: string;
-  /** L'inscription qui l'a émis, l'offre ou la commande : une seule des trois. */
+  /**
+   * L'inscription qui l'a émis, l'offre ou la commande : une seule des trois —
+   * sauf un billet réémis d'une offre, qui n'en porte aucune (`offer_id` est
+   * unique) et se rattache à elle par `reissuedFrom`.
+   */
   readonly registrationId: string | null;
   readonly offerId: string | null;
   readonly purchaseId: string | null;
+  /**
+   * Le billet dont il est la réémission, à la nouvelle date d'un report
+   * (`plan-e5.md`, § 6.3) ; `null` : un billet d'origine. Se lit avant de
+   * s'écrire : aucun geste ne réémet encore.
+   */
+  readonly reissuedFrom: string | null;
   readonly holderName: string;
   readonly holderEmail: string;
   readonly print: TicketPrint;
@@ -93,6 +109,7 @@ type IssuedInput = Omit<
   | "registrationId"
   | "offerId"
   | "purchaseId"
+  | "reissuedFrom"
   | "firstEntryAt"
   | "firstEntryPassage"
 >;

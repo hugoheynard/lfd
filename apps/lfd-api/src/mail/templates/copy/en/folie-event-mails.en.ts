@@ -66,8 +66,7 @@ export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
     subject: "{event}: the evening is cancelled",
     title: "The evening is cancelled.",
     intro: "Hello,\n\nWe are sorry: this evening will not take place. Your tickets are cancelled.",
-    refund:
-      "Your tickets were paid for: we will get back to you about their refund. There is nothing for you to do.",
+    refund: "Your tickets were paid for: their refund will follow. There is nothing for you to do.",
     whenLabel: "Planned for",
     whereLabel: "Where",
     footer: "A question? Simply reply to this e-mail.",

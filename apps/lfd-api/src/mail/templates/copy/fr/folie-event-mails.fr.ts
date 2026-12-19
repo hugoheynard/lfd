@@ -68,8 +68,7 @@ export const FOLIE_EVENT_MAILS_FR: FolieEventMailsCopy = {
     title: "La soirée est annulée.",
     intro:
       "Bonjour,\n\nNous sommes désolés : cette soirée n'aura pas lieu. Vos billets sont annulés.",
-    refund:
-      "Vos billets étaient payés : nous revenons vers vous pour leur remboursement. Vous n'avez rien à faire.",
+    refund: "Vos billets étaient payés : leur remboursement suit. Vous n'avez rien à faire.",
     whenLabel: "Prévue le",
     whereLabel: "Où",
     footer: "Une question ? Répondez simplement à cet e-mail.",
