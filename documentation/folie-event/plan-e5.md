@@ -136,7 +136,7 @@ Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
 10. **TVA sur l'événement, exception possible par type de billet.**
 11. Export des ventes : le même que La Folie Coffee, par entité légale.
 12. **Certification anti-fraude : on avance** sans attendre l'avis écrit.
-13. **SIBIL dans E5** : un export au format SIBIL — sous-lot à ajouter au § 9.
+13. **SIBIL dans E5, par un réglage par événement** : chaque événement dit s’il relève de SIBIL (spectacle avec licence) ; seuls ceux-là entrent dans l’export au format SIBIL — sous-lot à ajouter au § 9.
 
 ## 4. Ce qui dépend d'E4
 
