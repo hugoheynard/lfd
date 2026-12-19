@@ -54,6 +54,8 @@ export interface ProductionDossierCopyCounts {
   readonly recap: number;
   readonly calendar: number;
   readonly orders: number;
+  /** Le tableau des retraits particuliers. */
+  readonly pickupTable: number;
   readonly deliveryNotes: number;
   readonly resupplies: number;
   readonly functionSheets: number;

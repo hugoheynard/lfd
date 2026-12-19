@@ -24,7 +24,13 @@ import {
 } from 'fold-ng';
 
 import { ProductionSettingsService } from '../production-settings.service';
-import { activePartsOf, DOSSIER_PART_LABELS, isCopyCount, partToggle } from '../dossier-parts';
+import {
+  activePartsOf,
+  DOSSIER_PART_LABELS,
+  isCopyCount,
+  isRemovablePart,
+  partToggle,
+} from '../dossier-parts';
 
 type CopyPart = keyof ProductionDossierCopyCounts;
 type CopyDraft = Readonly<Record<CopyPart, number | null>>;
@@ -61,6 +67,7 @@ export class DossierCopiesCard {
 
   protected readonly parts = DOSSIER_PART_LABELS;
   protected readonly max = MAX_DOSSIER_COPIES;
+  protected readonly removable = isRemovablePart;
 
   /** Les parties que la maison tire. */
   protected readonly active = computed(() => activePartsOf(this.display()));
@@ -74,7 +81,7 @@ export class DossierCopiesCard {
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
-  /** Les huit nombres valides, ou `null` : un champ vide ou hors de 1 à 5. */
+  /** Les neuf nombres valides, ou `null` : un champ vide ou hors de 1 à 5. */
   private readonly valid = computed(() => countsOf(this.draft()));
 
   protected readonly dirty = computed(() =>
@@ -137,21 +144,41 @@ function sameCounts(
   return DOSSIER_PART_LABELS.every(({ part }) => left[part] === right[part]);
 }
 
-/** Les huit nombres, ou `null` dès qu'un champ est vide ou hors de 1 à 5. */
+/** Les neuf nombres, ou `null` dès qu'un champ est vide ou hors de 1 à 5. */
 function countsOf(draft: CopyDraft): ProductionDossierCopyCounts | null {
-  const { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets, crates } =
-    draft;
+  const {
+    cover,
+    recap,
+    calendar,
+    orders,
+    pickupTable,
+    deliveryNotes,
+    resupplies,
+    functionSheets,
+    crates,
+  } = draft;
   if (
     isCopyCount(cover) &&
     isCopyCount(recap) &&
     isCopyCount(calendar) &&
     isCopyCount(orders) &&
+    isCopyCount(pickupTable) &&
     isCopyCount(deliveryNotes) &&
     isCopyCount(resupplies) &&
     isCopyCount(functionSheets) &&
     isCopyCount(crates)
   ) {
-    return { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets, crates };
+    return {
+      cover,
+      recap,
+      calendar,
+      orders,
+      pickupTable,
+      deliveryNotes,
+      resupplies,
+      functionSheets,
+      crates,
+    };
   }
   return null;
 }

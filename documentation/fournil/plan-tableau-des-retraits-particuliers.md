@@ -1,6 +1,6 @@
 # Plan — le tableau des retraits particuliers
 
-> **Plan validé** (2026-12-19). P1, P2 et P3 bâtis ; reste F1 (l'écran). Décisions de Hugo du
+> **Plan validé** (2026-12-19). P1, P2 et P3 bâtis ; F1 bâti le 2026-12-19, sauf l'onglet de l'aperçu. Décisions de Hugo du
 > 2026-12-19 : pas de BL imprimé pour ces commandes ; une ligne par commande, les articles en liste dans la case ;
 > classé par point de retrait puis par heure ; le nom s'écrit à la main sur le
 > sac ; le téléphone en entier.
@@ -184,7 +184,7 @@ Vérifié le 2026-12-19 dans le code.
   - e2e : le dossier arrêté avec le réglage `table`, un extrait forcé, et
     « depuis #N ».
 
-### Lot F1 — l'écran (back-office)
+### Lot F1 — l'écran (back-office) — bâti le 2026-12-19, sauf l'aperçu
 
 - Réglages › Production › Dossier du jour : le choix « Retraits
   particuliers », et la partie « Tableau des retraits » dans la carte
@@ -192,7 +192,8 @@ Vérifié le 2026-12-19 dans le code.
 - Fenêtre d'impression : la case de la partie, et le choix du format pour ce
   tirage.
 - L'aperçu à l'écran (onglet Bons) : un nouvel onglet « Retraits
-  particuliers » montre le même tableau.
+  particuliers » montre le même tableau. **Pas fait** : un onglet neuf et sa
+  lecture, hors de ce qui était trivial.
 
 ### Ce que le plan ne fait pas
 

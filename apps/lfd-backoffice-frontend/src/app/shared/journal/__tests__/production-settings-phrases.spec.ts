@@ -176,6 +176,18 @@ describe('le rangement du fournil (production_display_settings.updated)', () => 
 describe('le contenu du dossier (production_display_settings.updated)', () => {
   const base = { showSubcategories: false, grouping: 'shelf' };
 
+  it('dit le format des retraits particuliers', () => {
+    const toTable = fact('production_display_settings.updated', {
+      ...base,
+      dossierPublicPickupLayout: 'table',
+      previous: { ...base, dossierPublicPickupLayout: 'sheets' },
+    });
+    expect(sentence(toTable)).toBe(
+      'Colette Martin a rangé les retraits particuliers du dossier en tableau',
+    );
+    expect(renderFact(toTable).detail).toEqual([]);
+  });
+
   it('dit l’ordre alphabétique, sans parler des sous-catégories', () => {
     const sorted = fact('production_display_settings.updated', {
       ...base,

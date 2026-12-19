@@ -1,4 +1,3 @@
-import type { ProductionDossierPart } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
@@ -88,11 +87,7 @@ export class GetPrintOptionsHandler implements IQueryHandler<
         eventName,
       })),
       defaultCopies: { ...(copies ?? DossierCopySettings.defaults()).copies },
-      // La fenêtre servie ne connaît pas encore la partie du tableau des
-      // retraits particuliers : elle la recevra avec son écran.
-      defaultParts: labels.houseParts.filter(
-        (part): part is ProductionDossierPart => part !== "pickupTable",
-      ),
+      defaultParts: [...labels.houseParts],
     };
   }
 

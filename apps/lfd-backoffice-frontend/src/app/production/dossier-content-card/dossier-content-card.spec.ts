@@ -125,4 +125,15 @@ describe('DossierContentCard', () => {
       { showSubcategories: true, dossierSheetOrder: 'due_time_customer' },
     ]);
   });
+
+  it('le format des retraits particuliers part seul, et vaut « un bon » sans réglage', async () => {
+    const fixture = await boot({ showSubcategories: false });
+    const listbox = fixture.debugElement.query(By.css('[data-dossier-pickup-layout]'));
+    expect(listbox.componentInstance.value()).toBe('sheets');
+
+    listbox.triggerEventHandler('selectionChange', 'table');
+    await settle(fixture);
+
+    expect(wire.sent).toEqual([{ showSubcategories: false, dossierPublicPickupLayout: 'table' }]);
+  });
 });

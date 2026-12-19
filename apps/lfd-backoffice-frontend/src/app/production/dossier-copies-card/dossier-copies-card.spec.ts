@@ -106,6 +106,22 @@ describe('DossierCopiesCard', () => {
     expect(wire.saved).toBe(1);
   });
 
+  it('le tableau des retraits : pas de case à retirer, ses exemplaires partent', async () => {
+    const fixture = await boot();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-part="pickupTable"]')).toBeNull();
+    expect(el.querySelector('[data-fixed-part="pickupTable"]')?.textContent).toContain(
+      'Tableau des retraits particuliers',
+    );
+
+    type(fixture, 'pickupTable', 2);
+    await settle(fixture);
+    saveButton(fixture)?.click();
+    await settle(fixture);
+
+    expect(wire.sent).toEqual([{ ...FALLBACK_COPIES, pickupTable: 2 }]);
+  });
+
   it('un champ vidé bloque l’enregistrement', async () => {
     const fixture = await boot();
     type(fixture, 'orders', null);

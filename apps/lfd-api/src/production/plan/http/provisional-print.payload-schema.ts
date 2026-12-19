@@ -38,16 +38,10 @@ export const provisionalPrintPayloadSchema = z.object({
   layout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
 });
 
-/**
- * Le corps lu : celui du contrat, plus la partie `pickupTable`, que la
- * fenêtre servie ne connaît pas encore (elle arrive avec son écran).
- */
-export type ProvisionalPrintBody = z.infer<typeof provisionalPrintPayloadSchema>;
-
 export type { ProvisionalPrintPayload };
 
 /** Le choix du domaine. */
-export function provisionalChoiceOf(payload: ProvisionalPrintBody): ProvisionalChoice {
+export function provisionalChoiceOf(payload: ProvisionalPrintPayload): ProvisionalChoice {
   const { orders } = payload;
   return {
     parts: new Set(payload.parts),

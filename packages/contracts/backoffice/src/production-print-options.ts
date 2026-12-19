@@ -8,6 +8,8 @@ import type { DossierPublicPickupLayout, ProductionGrouping } from "./production
  * - `recap` : le total à produire d'un rayon (ou d'un poste) ;
  * - `calendar` : sa page « par tranche horaire » ;
  * - `orders` : la fiche de chaque commande ;
+ * - `pickupTable` : le tableau des retraits particuliers, une ligne par
+ *   commande, quand la maison (ou le tirage) choisit ce format ;
  * - `deliveryNotes` : le BL de transport derrière elle ;
  * - `resupplies` : la fiche de chaque réassort ;
  * - `functionSheets` : les fiches de fonction des événements du jour ;
@@ -18,6 +20,7 @@ export type ProductionDossierPart =
   | "recap"
   | "calendar"
   | "orders"
+  | "pickupTable"
   | "deliveryNotes"
   | "resupplies"
   | "functionSheets"

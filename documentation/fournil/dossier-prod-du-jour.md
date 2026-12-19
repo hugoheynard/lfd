@@ -289,11 +289,16 @@ Code : `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-tabl
 fonctions pures) et `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-table-pdf.ts` (le dessin), branchés
 dans `day-dossier-pdf.ts`.
 
-Reste à faire : l'écran (le choix du format, la partie dans « Parties et
-exemplaires », la case de la fenêtre d'impression, l'onglet « Retraits
-particuliers » de l'aperçu). D'ici là, la fenêtre d'impression ne connaît pas
-la partie `pickupTable` : un tirage où elle coche ses parties ne porte pas le
-tableau.
+À l'écran : le choix du format est dans la carte « Ordre du dossier »
+(`dossier-content-card`) ; la partie « Tableau des retraits particuliers » est
+dans « Parties et exemplaires » avec ses exemplaires, sans case « retirer »
+(`pickupTable` n'est pas une partie retirable : le format seul l'allume) ; la
+fenêtre d'impression la coche comme les autres et propose « Retraits
+particuliers : comme le réglage / un bon par commande / un tableau », qui
+envoie `layout` (rien quand le tirage suit le réglage).
+
+Reste à faire : l'onglet « Retraits particuliers » de l'aperçu à l'écran
+(Prévisionnel › Dossier du jour), qui montrerait le même tableau.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

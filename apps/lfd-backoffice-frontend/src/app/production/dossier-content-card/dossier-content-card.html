@@ -27,6 +27,15 @@
         <option [value]="order.value">{{ order.label }}</option>
       }
     </fold-select>
+    <fold-listbox
+      label="Retraits particuliers"
+      info="Le tableau range les commandes de particuliers en retrait, une ligne par commande, sans fiche ni BL imprimés. Les livraisons gardent leur fiche."
+      [options]="pickupLayouts"
+      [value]="view.dossierPublicPickupLayout ?? 'sheets'"
+      (selectionChange)="setPickupLayout($event)"
+      [disabled]="!canWrite() || busy()"
+      data-dossier-pickup-layout
+    />
   }
 
   @if (refusal(); as message) {

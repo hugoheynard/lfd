@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type {
   ProductionPrintOptionsView,
   ProvisionalPrintPayload,
@@ -164,7 +165,16 @@ describe('DossierPrintDialog — avant l’arrêt', () => {
     await settle();
 
     expect(api.draws[0]?.payload).toEqual({
-      parts: ['cover', 'recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
+      parts: [
+        'cover',
+        'recap',
+        'calendar',
+        'orders',
+        'pickupTable',
+        'deliveryNotes',
+        'resupplies',
+        'crates',
+      ],
       groups: 'all',
       orders: { kind: 'all' },
     });
@@ -232,6 +242,7 @@ describe('DossierPrintDialog — avant l’arrêt', () => {
       'Totaux par rayon',
       'Calendriers',
       'Fiches de commande',
+      'Tableau des retraits particuliers',
       'BL',
       'Fiches de réassort',
       'Récupération de contenant',
@@ -445,7 +456,15 @@ describe('DossierPrintDialog — après l’arrêt', () => {
     await settle();
 
     expect(api.frozen[0]).toEqual({
-      parts: ['recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
+      parts: [
+        'recap',
+        'calendar',
+        'orders',
+        'pickupTable',
+        'deliveryNotes',
+        'resupplies',
+        'crates',
+      ],
       groups: ['Pains'],
     });
   });
@@ -510,6 +529,7 @@ describe('DossierPrintDialog — les exemplaires de la maison', () => {
     recap: 1,
     calendar: 1,
     orders: 2,
+    pickupTable: 1,
     deliveryNotes: 3,
     resupplies: 1,
     functionSheets: 1,
@@ -589,5 +609,65 @@ describe('DossierPrintDialog — les pages par tranche horaire retirées au rég
       'resupplies',
       'crates',
     ]);
+  });
+});
+
+describe('DossierPrintDialog — format des retraits particuliers', () => {
+  const ARRESTED: ProductionPrintOptionsView = {
+    ...OPEN_DAY,
+    arrested: true,
+    changedSinceLast: false,
+  };
+
+  function chooseLayout(fixture: ComponentFixture<DossierPrintDialog>, value: string): void {
+    fixture.debugElement
+      .query(By.css('[data-pickup-layout]'))
+      .triggerEventHandler('selectionChange', value);
+  }
+
+  it('coche le tableau des retraits avec ses exemplaires', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED];
+    const { el } = await render(api);
+
+    expect(checkbox(el(), 'Tableau des retraits particuliers').checked).toBe(true);
+    expect(el().querySelector('[data-copies="pickupTable"]')).not.toBeNull();
+  });
+
+  it('forcer le tableau après l’arrêt : un extrait, le format en paramètre', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED];
+    const { fixture, printButton, settle } = await render(api);
+
+    chooseLayout(fixture, 'table');
+    await settle();
+    printButton().click();
+    await settle();
+
+    expect(api.frozen).toEqual([{ layout: 'table' }]);
+  });
+
+  it('forcer les bons avant l’arrêt : le format part dans le corps', async () => {
+    const api = new FakeApi();
+    api.views = [OPEN_DAY];
+    const { fixture, printButton, settle } = await render(api);
+
+    chooseLayout(fixture, 'sheets');
+    await settle();
+    printButton().click();
+    await settle();
+
+    expect(api.draws[0]?.payload.layout).toBe('sheets');
+  });
+
+  it('« comme le réglage » n’envoie aucun format', async () => {
+    const api = new FakeApi();
+    api.views = [OPEN_DAY];
+    const { printButton, settle } = await render(api);
+
+    printButton().click();
+    await settle();
+
+    expect(api.draws[0]?.payload).not.toHaveProperty('layout');
   });
 });

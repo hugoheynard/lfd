@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MAX_DOSSIER_COPIES } from '@lfd/backoffice-contracts';
 import type {
+  DossierPublicPickupLayout,
   PrintOptionRun,
   ProductionDossierCopies,
   ProductionDossierPart,
@@ -81,6 +82,18 @@ export function runLabel(print: PrintOptionRun): string {
 
 type LoadState = 'loading' | 'ready' | 'error';
 
+/** Le format des retraits particuliers pour CE tirage : celui de la maison, ou forcé. */
+export type PickupLayoutChoice = 'house' | DossierPublicPickupLayout;
+
+const PICKUP_LAYOUT_CHOICES: readonly {
+  readonly value: PickupLayoutChoice;
+  readonly label: string;
+}[] = [
+  { value: 'house', label: 'Comme le réglage' },
+  { value: 'sheets', label: 'Un bon par commande' },
+  { value: 'table', label: 'Un tableau par point de retrait' },
+];
+
 /**
  * **La fenêtre d'impression du dossier du jour** (
  * `documentation/fournil/dossier-prod-du-jour.md`).
@@ -127,6 +140,9 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   protected readonly partLabels = DOSSIER_PART_LABELS;
   protected readonly maxCopies = MAX_DOSSIER_COPIES;
   protected readonly runLabel = runLabel;
+  protected readonly pickupLayouts = PICKUP_LAYOUT_CHOICES;
+  /** Forcer le format fait du tirage un extrait, jamais archivé. */
+  protected readonly pickupLayout = signal<PickupLayoutChoice>('house');
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly options = signal<ProductionPrintOptionsView | null>(null);
@@ -357,7 +373,14 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
       groups: this.allGroups() ? 'all' : this.checkedGroups(),
       orders: this.ordersChoice(),
       ...this.copiesParam(),
+      ...this.layoutParam(),
     };
+  }
+
+  /** Rien quand le tirage suit le réglage de la maison. */
+  private layoutParam(): { readonly layout?: DossierPublicPickupLayout } {
+    const layout = this.pickupLayout();
+    return layout === 'house' ? {} : { layout };
   }
 
   /** Rien quand tout est au défaut : le corps et l'URL restent ceux d'avant. */
@@ -387,6 +410,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
         ? { orders: this.checkedOrders() }
         : {}),
       ...this.copiesParam(),
+      ...this.layoutParam(),
     };
   }
 

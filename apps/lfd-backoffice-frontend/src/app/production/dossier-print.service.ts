@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
+  DossierPublicPickupLayout,
   ProductionDossierCopies,
   ProductionDossierPart,
   ProductionPrintOptionsView,
@@ -24,6 +25,8 @@ export interface FrozenDossierSelection {
   readonly orders?: readonly string[];
   /** Les exemplaires des parties qui s'écartent du défaut ; absent : aucune. */
   readonly copies?: ProductionDossierCopies;
+  /** Le format des retraits particuliers forcé pour ce tirage ; absent : celui de la maison. */
+  readonly layout?: DossierPublicPickupLayout;
 }
 
 /**
@@ -101,6 +104,9 @@ export class DossierPrintService {
         'copies',
         copies.map(([part, count]) => `${part}:${String(count)}`).join(','),
       );
+    }
+    if (selection.layout !== undefined) {
+      params = params.set('layout', selection.layout);
     }
     return firstValueFrom(
       this.http.get(`${this.batchUrl(date)}/dossier.pdf`, { params, responseType: 'blob' }),

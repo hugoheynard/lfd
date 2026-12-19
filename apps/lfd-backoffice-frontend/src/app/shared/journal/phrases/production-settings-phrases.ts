@@ -77,6 +77,13 @@ function displayTerms(payload: Payload): Segment[] {
           `a classé les fiches de commande du dossier ${sheetOrderWords(payload['dossierSheetOrder'])}`,
         ]
       : []),
+    ...(changed('dossierPublicPickupLayout', 'sheets')
+      ? [
+          payload['dossierPublicPickupLayout'] === 'table'
+            ? 'a rangé les retraits particuliers du dossier en tableau'
+            : 'a rendu aux retraits particuliers du dossier un bon par commande',
+        ]
+      : []),
     ...hiddenPartTerms(payload['dossierHiddenParts'], previous?.['dossierHiddenParts']),
   ];
   if (terms.length === 0 || changed('showSubcategories', false)) {
@@ -263,6 +270,7 @@ const DOSSIER_COPY_PARTS: readonly (readonly [string, string])[] = [
   ['recap', 'totaux'],
   ['calendar', 'calendriers'],
   ['orders', 'fiches de commande'],
+  ['pickupTable', 'tableau des retraits particuliers'],
   ['deliveryNotes', 'BL'],
   ['resupplies', 'fiches de réassort'],
   ['functionSheets', 'fiches de fonction'],
@@ -355,6 +363,7 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       'dossierCalendar',
       'dossierSheetOrder',
       'dossierHiddenParts',
+      'dossierPublicPickupLayout',
       'previous',
     ]),
   'production_tracking_settings.updated': (fact) =>
