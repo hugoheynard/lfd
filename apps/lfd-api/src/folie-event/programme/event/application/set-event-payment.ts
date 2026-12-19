@@ -18,9 +18,10 @@ export class SetEventPaymentCommand {
 
 /**
  * Règle comment l'événement se paie (`plan-e4.md`, § 5.1) : taux de TVA,
- * durée d'une sélection, sort d'un paiement tardif, moyens et compte. Rien ne
- * se vend encore : la publication d'un tarif payant reste refusée. Rejoué aux
- * mêmes réglages, rien ne s'écrit.
+ * durée d'une sélection, sort d'un paiement tardif, moyens et compte. Un
+ * événement en ligne doit rester publiable ; que le compte encaisse pour la
+ * société se vérifie à la publication, et `payment` le revérifie à chaque
+ * paiement. Rejoué aux mêmes réglages, rien ne s'écrit.
  */
 @CommandHandler(SetEventPaymentCommand)
 export class SetEventPaymentHandler implements ICommandHandler<SetEventPaymentCommand, void> {

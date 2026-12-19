@@ -11,6 +11,7 @@ describe("promoDiscountOf — une remise, en pourcentage OU en centimes", () => 
     [null, null],
     [10, 300],
     [0, null],
+    [100, null],
     [101, null],
     [12.5, null],
     [null, 0],
@@ -43,6 +44,5 @@ describe("discountedUnitPriceCents — le prix d'une place après la remise (q9)
 
   it("sans plancher, ne descend jamais sous zéro", () => {
     expect(discountedUnitPriceCents(1500, null, { kind: "amount", cents: 9000 })).toBe(0);
-    expect(discountedUnitPriceCents(1500, null, { kind: "percent", percent: 100 })).toBe(0);
   });
 });

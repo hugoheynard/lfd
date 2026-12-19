@@ -1,5 +1,8 @@
 import type { PromoUseTerms } from "../../../promo/domain/promo-code.js";
-import { PromoAlreadyAppliedError } from "../../../promo/domain/promo-errors.js";
+import {
+  PromoAlreadyAppliedError,
+  PromoCodeMakesSelectionFreeError,
+} from "../../../promo/domain/promo-errors.js";
 import { Registrant } from "../../../registration/domain/registrant.js";
 import { holdsAtPaidPrice } from "../promo-use.js";
 import type { PricedSeats } from "../seat-hold.js";
@@ -141,5 +144,40 @@ describe("L'utilisation suit les gardes de sa sélection", () => {
     expect(holdsAtPaidPrice(holds, promo).map(({ unitPriceCents }) => unitPriceCents)).toEqual([
       1700, 1600,
     ]);
+  });
+});
+
+describe("Selection — un code ne rend aucune place payante gratuite (plan-e4, § 13)", () => {
+  const ALL_OFF: PromoUseTerms = {
+    promoCodeId: "pc2",
+    code: "TOUT",
+    discount: { kind: "amount", cents: 2000 },
+    ticketTypeIds: ["t2"],
+  };
+
+  it("refuse la pose quand une place gardée tomberait à 0 €, et ne pose rien", () => {
+    const selection = holding();
+    expect(() => selection.applyPromo(ALL_OFF, "u1", at(2))).toThrow(
+      PromoCodeMakesSelectionFreeError,
+    );
+    expect(selection.snapshot().promo).toBeNull();
+    expect(selection.totalCents).toBe(2 * 1999 + 2000);
+  });
+
+  it("refuse une place gardée après coup que le code posé rendrait gratuite", () => {
+    const selection = holding();
+    selection.applyPromo({ ...ALL_OFF, ticketTypeIds: ["t3"] }, "u1", at(2));
+    expect(() =>
+      selection.hold({
+        legalEntityId: "arcs",
+        eventId: "e1",
+        sessionId: "s1",
+        priced: [seats("t3", 1, 1500, null)],
+        maxPerAddress: new Map(),
+        heldElsewhere: new Map(),
+        at: at(3),
+        nextId: () => "h9",
+      }),
+    ).toThrow(PromoCodeMakesSelectionFreeError);
   });
 });

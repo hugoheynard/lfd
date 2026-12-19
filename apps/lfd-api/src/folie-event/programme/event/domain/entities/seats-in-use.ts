@@ -1,6 +1,7 @@
 import {
   CapacityBelowTakenError,
   EventHasTakenSeatsError,
+  FreeTicketTypeStaysFreeError,
   QuotaBelowTakenError,
   SessionHasTakenSeatsError,
   TicketTypeHasTakenSeatsError,
@@ -56,7 +57,11 @@ export function assertSessionsHoldTaken(
   }
 }
 
-/** Un tarif qui a des places prises ne s'enlève pas, et son quota ne descend pas sous ce qui est pris. */
+/**
+ * Un tarif qui a des places prises ne s'enlève pas, son quota ne descend pas
+ * sous ce qui est pris, et gratuit, il ne devient pas payant : ses inscrits ont
+ * eu leur place à 0 €.
+ */
 export function assertTicketTypesHoldTaken(
   before: EventContent,
   next: EventContent,
@@ -70,6 +75,9 @@ export function assertTicketTypesHoldTaken(
     const kept = next.ticketTypes.find(({ id }) => id === type.id);
     if (kept === undefined) {
       throw new TicketTypeHasTakenSeatsError(type.name.fr, taken);
+    }
+    if (type.priceCents === 0 && kept.priceCents > 0) {
+      throw new FreeTicketTypeStaysFreeError(type.name.fr, taken);
     }
     if (kept.quota !== null && kept.quota < taken) {
       throw new QuotaBelowTakenError(kept.name.fr, kept.quota, taken);

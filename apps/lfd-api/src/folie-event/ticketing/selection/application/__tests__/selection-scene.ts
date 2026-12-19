@@ -10,6 +10,7 @@ import {
   Sessions,
   Stock,
 } from "../../../registration/application/__tests__/registration-doubles.js";
+import { RecordingFunnelTally } from "../../../funnel/application/__tests__/funnel-doubles.js";
 import { PaymentAbandonment } from "../../../purchase/application/payment-abandonment.js";
 import {
   Cards,
@@ -56,7 +57,8 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
   const purchases = new Purchases(log);
   const purchaseRows = new PurchaseRows(purchases);
   const cards = new Cards(log);
-  const expiry = new SelectionExpiry(reader, locks, selections, stock, unitOfWork);
+  const tally = new RecordingFunnelTally();
+  const expiry = new SelectionExpiry(reader, locks, selections, stock, tally, unitOfWork);
   const opener = new OpenSelectionHandler(
     new Published(publishedEvent()),
     sessions,
@@ -77,6 +79,7 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     secrets,
     due,
     expiry,
+    tally,
     new FixedIdGenerator("hold"),
     unitOfWork,
     clock,
@@ -98,6 +101,7 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     purchases,
     selections,
     stock,
+    tally,
     unitOfWork,
   );
   const sweeper = new SweepExpiredSelectionsHandler(due, expiry, abandonment, clock);
@@ -123,5 +127,6 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     holder,
     releaser,
     sweeper,
+    tally,
   };
 }

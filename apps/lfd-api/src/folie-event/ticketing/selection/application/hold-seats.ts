@@ -9,6 +9,8 @@ import { sellableLines, type RequestedLine } from "../../registration/domain/sal
 import { RankedSeatStock } from "../../seats/domain/ports/ranked-seat-stock.js";
 import { SeatClaim } from "../../seats/domain/seat-claim.js";
 import { SessionFullError, TicketTypeSoldOutError } from "../../seats/domain/seat-errors.js";
+import { funnelPassages } from "../../funnel/domain/funnel-step.js";
+import { FunnelTally } from "../../funnel/domain/ports/funnel-tally.js";
 import { pricedSeatsOf } from "../domain/hold-pricing.js";
 import { AddressSeats } from "../domain/ports/address-seats.js";
 import { DueSelectionsReader } from "../domain/ports/due-selections.reader.js";
@@ -46,6 +48,9 @@ export class HoldSeatsCommand {
  * Une prise refusée « complet » rend d'abord les sélections échues qui gardent
  * des places à la même séance, puis réessaie une fois : un panier abandonné
  * ne ferme pas la vente en attendant le balayage.
+ *
+ * Une garde réussie compte l'étape `held` du parcours (§ 5.7), dans la même
+ * transaction.
  */
 @CommandHandler(HoldSeatsCommand)
 export class HoldSeatsHandler implements ICommandHandler<HoldSeatsCommand, void> {
@@ -57,6 +62,7 @@ export class HoldSeatsHandler implements ICommandHandler<HoldSeatsCommand, void>
     private readonly secrets: SelectionSecrets,
     private readonly due: DueSelectionsReader,
     private readonly expiry: SelectionExpiry,
+    private readonly tally: FunnelTally,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
@@ -125,6 +131,7 @@ export class HoldSeatsHandler implements ICommandHandler<HoldSeatsCommand, void>
         nextId: () => this.ids.next(),
       });
       await this.selections.save(selection);
+      await this.tally.count(funnelPassages({ legalEntityId, eventId }, [session.id], "held", at));
     });
   }
 }

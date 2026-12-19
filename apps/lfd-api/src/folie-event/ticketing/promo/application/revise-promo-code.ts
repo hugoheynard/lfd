@@ -51,7 +51,7 @@ export class RevisePromoCodeHandler implements ICommandHandler<RevisePromoCodeCo
       if (code === null || code.snapshot().eventId !== event.eventId) {
         throw new PromoCodeNotFoundError();
       }
-      if (!code.revise(command.terms, event.ticketTypeIds)) {
+      if (!code.revise(command.terms, event.ticketTypes)) {
         return null;
       }
       await this.codes.save(code);

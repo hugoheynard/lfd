@@ -93,3 +93,26 @@ export class PromoAlreadyAppliedError extends BusinessError {
     );
   }
 }
+
+/**
+ * Une remise qui mènerait un billet payant à 0 € (`plan-e4.md`, § 13) : pour
+ * faire moins, on offre le billet.
+ */
+export class PromoCodeMakesFreeError extends DomainError {
+  constructor(ticketTypes: readonly string[]) {
+    super(
+      "folie_event.promo_code.makes_free",
+      `Cette remise rendrait gratuit ${ticketTypes.map((name) => `« ${name} »`).join(", ")} : un code laisse au moins un centime à payer. Baissez la remise, posez un plancher au tarif, ou offrez le billet depuis la liste des inscrits.`,
+    );
+  }
+}
+
+/** Le code posé rendrait gratuite une place gardée : son tarif a baissé depuis. */
+export class PromoCodeMakesSelectionFreeError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.promo_code.makes_selection_free",
+      "Ce code rendrait gratuite une de vos places, ce qu'il ne fait pas : continuez sans code, ou écrivez-nous.",
+    );
+  }
+}

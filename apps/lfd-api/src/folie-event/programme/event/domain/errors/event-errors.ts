@@ -248,6 +248,16 @@ export class TicketTypeHasTakenSeatsError extends BusinessError {
   }
 }
 
+/** Gratuit reste gratuit pour ses inscrits (`plan-e4.md`, § 5.1). */
+export class FreeTicketTypeStaysFreeError extends BusinessError {
+  constructor(ticketType: string, taken: number) {
+    super(
+      "folie_event.event.free_ticket_type_stays_free",
+      `Le tarif « ${ticketType} » a déjà ${places(taken)} à 0 € : il ne devient pas payant. Pour vendre, ajoutez un autre tarif, payant.`,
+    );
+  }
+}
+
 export class QuotaBelowTakenError extends BusinessError {
   constructor(ticketType: string, quota: number, taken: number) {
     super(

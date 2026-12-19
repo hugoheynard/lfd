@@ -1,6 +1,7 @@
 import {
   CapacityBelowTakenError,
   EventHasTakenSeatsError,
+  FreeTicketTypeStaysFreeError,
   IllegalEventTransitionError,
   QuotaBelowTakenError,
   SessionHasTakenSeatsError,
@@ -106,6 +107,16 @@ describe("Event — les places prises (plan-e2, § 7)", () => {
     );
     expect(() => event("published").setTicketTypes([], next, SEEN, taken(1, 1))).toThrow(
       /« Entrée libre » a déjà 1 place prise/,
+    );
+  });
+
+  it("un tarif gratuit qui a des inscrits ne devient pas payant (plan-e4, § 5.1)", () => {
+    const paid = [{ ...TICKET_INPUT, priceCents: 1500 }];
+    expect(() => event("published").setTicketTypes(paid, next, SEEN, taken(2, 2))).toThrow(
+      FreeTicketTypeStaysFreeError,
+    );
+    expect(() => event("published").setTicketTypes(paid, next, SEEN, taken(2, 2))).toThrow(
+      /« Entrée libre » a déjà 2 places prises à 0 €.*ajoutez un autre tarif/,
     );
   });
 

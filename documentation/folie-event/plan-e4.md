@@ -683,9 +683,9 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
   - **la cloche** de Folie Event s'adresse au droit des inscrits ; les faits
     `folie_event_purchase.unfulfilled` (sans auteur) et `.refunded_by_hand` vont au journal ;
   - **le balayage** reste une seule route, son rapport gagne `abandoned` et `settled` ;
-  - **les e2e** publient un événement gratuit puis passent son tarif payant en SQL : la
-    publication d'un payant reste refusée jusqu'à E4.6, et c'est la seule donnée de ces
-    suites hors du domaine (`apps/lfd-api/test/folie-event-purchases-scene.ts`).
+  - **les e2e** publient un payant par les gestes de l'équipe depuis E4.6
+    (`apps/lfd-api/test/folie-event-purchases-scene.ts`) : plus aucune écriture Prisma
+    directe pour régler un tarif.
 - **Bâti en E4.5 (2026-12-19)** — les codes promo (`ticketing/promo/`) et le tarif caché ouvert
   par un code. Ce que le texte ne tranchait pas, et ce qui a été retenu :
   - **le propriétaire** : `promo_code` et `promo_use` sont à la billetterie (leur compteur bouge
@@ -708,5 +708,40 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
   - **la fenêtre** se juge quand le code est posé, pas au paiement ; ses bornes s'envoient en
     instants ISO ;
   - **les droits** : le droit du programme (`folie_event_programme`), qui règle les prix ;
-  - **un code à 100 %**, ou dont la remise mène à zéro sans plancher, est permis : la commande
-    à 0 € est alors refusée au paiement (« rien à encaisser »), comme une sélection gratuite.
+  - **un code ne mène jamais un billet payant à 0 €** : voir E4.6 ci-dessous.
+- **Bâti en E4.6 (2026-12-19)** — la vente payante ouverte, la mesure du parcours, la défense
+  publique vérifiée. ⚠️ **Ne part pas sur `main`** tant que l'expert-comptable n'a pas répondu sur
+  la vente sans facture (point 10). Ce que le texte ne tranchait pas, et ce qui a été retenu :
+  - **publier un payant** : un taux résolu par tarif payant, la carte cochée, le virement décoché
+    (« il arrive avec la facture »), un compte choisi, et ce compte prêt et rattaché à la société
+    (`PaymentMethodsOfEntity`, relu à la publication). Plus de refus « pas encore ouverte » ;
+  - **gratuit reste gratuit** : un tarif qui a des places prises à 0 € ne devient pas payant
+    (`FreeTicketTypeStaysFreeError`, 409). Un tarif gratuit SANS place prise d'un événement en
+    ligne peut passer payant : l'écriture ne relit pas le compte chez `payment` (seule la
+    publication le fait) ; un compte qui n'encaisse pas pour la société est alors refusé par
+    `payment` au moment de payer, avant toute intention ;
+  - **un code promo ne rend aucun billet payant gratuit** (§ 3 bis q9, « pour faire moins, on
+    offre le billet ») : refusés à la déclaration et à la modification — un pourcentage de 100,
+    et une remise qui, sur un tarif payant visé, amène à 0 € son prix le plus bas (prix de
+    départ ou marche) compte tenu de son plancher (un plancher nul ne protège pas). Un tarif
+    gratuit visé (caché, ouvert par le code) n'est pas concerné. Si le prix a baissé depuis, la
+    **pose** du code sur une sélection qui garde une place que la remise rendrait gratuite est
+    refusée (409), et une place gardée APRÈS la pose qui le serait aussi : aucun prix n'est
+    rajusté en silence ;
+  - **le parcours** (`ticketing/funnel/`, table `funnel_step`) : la clé porte aussi la société
+    (`legal_entity_id`, pour le mur de la lecture) ; une étape compte une fois **par séance** que
+    le geste touche, pas par place. `held` à chaque garde réussie, `paying` à chaque passage en
+    paiement (une reprise après un `prepare` refusé recompte), `paid` quand la commande donne ses
+    billets (une commande payée sans place ne compte pas), `expired` à l'échéance d'une sélection
+    ou à l'abandon d'un paiement, `failed` à chaque refus de la banque. `viewed`/`selected` :
+    `POST /folie-event/public/funnel { steps: [{ sessionId, step }] }`, 20 au plus, 204 toujours,
+    une séance inconnue ou d'un événement fermé se tait ; 30 appels par minute et par IP. Lecture :
+    `GET /folie-event/admin/events/:id/funnel`, sous le droit des inscrits (comme « À
+    rembourser »), totaux dans l'ordre du parcours puis détail par séance et par jour ;
+  - **la défense de « payer »** (points 1-2), vérifiée en e2e : après `expires_at`, « payer »
+    d'une sélection sans intention est refusé (409) et rien ne naît chez le prestataire ; rejoué
+    sur une intention déjà rattachée, il rend **la même** (l'acheteur finit de payer) sans
+    prolonger `paying_until` (= `expires_at + 15 min`) ; le balayage ne rend rien avant
+    `paying_until`, tout après ;
+  - **l'essai réel de l'équipe** sur un petit montant (§ 11) n'est pas un geste de code : il
+    reste à faire, après l'avis de l'expert-comptable.

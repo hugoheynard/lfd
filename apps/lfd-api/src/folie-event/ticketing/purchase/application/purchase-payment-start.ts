@@ -9,6 +9,8 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { EventLocks, type LockedEvent } from "../../../programme/channels/index.js";
 import { RegistrationClosedError } from "../../registration/domain/registration-errors.js";
+import { funnelPassages } from "../../funnel/domain/funnel-step.js";
+import { FunnelTally } from "../../funnel/domain/ports/funnel-tally.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
 import type { Selection } from "../../selection/domain/selection.js";
 import {
@@ -34,7 +36,8 @@ export interface StartedPurchase {
  * 1. {@link begin} — l'événement en partage, la commande, la sélection, ses
  *    gardes `held → paying`, la commande qui naît (ou reprend) avec son total.
  *    Le compte de l'événement est vérifié prêt chez `payment` avant toute
- *    écriture : refusé, rien ne change ;
+ *    écriture : refusé, rien ne change. L'étape `paying` du parcours (§ 5.7)
+ *    se compte ici, au passage seulement ;
  * 2. {@link attach} — l'événement, la commande verrouillée, la ligne de
  *    paiement rattachée chez `payment`. Si un autre « payer » l'a rattachée
  *    avant, rien n'est écrit : l'appelant libère son intention et relit celle
@@ -52,6 +55,7 @@ export class PurchasePaymentStart {
     private readonly purchases: PurchaseRepository,
     private readonly cards: CardPayments,
     private readonly accounts: CardAccountsOfEntity,
+    private readonly tally: FunnelTally,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
   ) {}
@@ -144,6 +148,11 @@ export class PurchasePaymentStart {
       existing.reprice(totalCents, event.cardAccount);
     }
     await this.selections.save(selection);
+    const { eventId, holds } = selection.snapshot();
+    const paying = holds.filter(({ state }) => state === "paying").map((hold) => hold.sessionId);
+    await this.tally.count(
+      funnelPassages({ legalEntityId: event.legalEntityId, eventId }, paying, "paying", at),
+    );
     if (existing !== null) {
       await this.purchases.save(purchase);
     } else {

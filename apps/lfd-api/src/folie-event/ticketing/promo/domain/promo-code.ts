@@ -1,5 +1,6 @@
 import { columnsOfDiscount, promoDiscountOf, type PromoDiscount } from "./promo-discount.js";
 import { promoCodeText } from "./promo-code-text.js";
+import { assertNeverFree, type PromoTarget } from "./promo-targets.js";
 import {
   InvalidPromoCodeError,
   PromoCodeArchivedError,
@@ -46,7 +47,7 @@ export interface DeclarePromoCodeInput {
   readonly code: string;
   readonly terms: PromoTermsInput;
   /** Les tarifs de l'événement, au moment de déclarer : un code ne vise qu'eux. */
-  readonly eventTicketTypeIds: readonly string[];
+  readonly eventTicketTypes: readonly PromoTarget[];
   readonly staffUserId: string;
   readonly at: Date;
 }
@@ -75,9 +76,12 @@ const MAX_USES = 1_000_000;
 export class PromoCode {
   private constructor(private state: PromoCodeSnapshot) {}
 
-  /** @throws {InvalidPromoCodeError} des lettres, une remise, des tarifs ou une fenêtre invalides. */
+  /**
+   * @throws {InvalidPromoCodeError} des lettres, une remise, des tarifs ou une fenêtre invalides.
+   * @throws {PromoCodeMakesFreeError} la remise rendrait gratuit un tarif payant visé.
+   */
   static declare(input: DeclarePromoCodeInput): PromoCode {
-    const terms = checkedTerms(input.terms, input.eventTicketTypeIds, 0);
+    const terms = checkedTerms(input.terms, input.eventTicketTypes, 0);
     return new PromoCode({
       id: input.id,
       legalEntityId: input.legalEntityId,
@@ -105,12 +109,13 @@ export class PromoCode {
    * @throws {PromoCodeArchivedError} le code est archivé.
    * @throws {PromoCodeMaxBelowUsedError} le maximum passerait sous les utilisations prises.
    * @throws {InvalidPromoCodeError} une remise, des tarifs ou une fenêtre invalides.
+   * @throws {PromoCodeMakesFreeError} la remise rendrait gratuit un tarif payant visé.
    */
-  revise(input: PromoTermsInput, eventTicketTypeIds: readonly string[]): boolean {
+  revise(input: PromoTermsInput, eventTicketTypes: readonly PromoTarget[]): boolean {
     if (this.state.archivedAt !== null) {
       throw new PromoCodeArchivedError();
     }
-    const terms = checkedTerms(input, eventTicketTypeIds, this.state.used);
+    const terms = checkedTerms(input, eventTicketTypes, this.state.used);
     if (sameTerms(this.state, terms)) {
       return false;
     }
@@ -159,7 +164,7 @@ type CheckedTerms = Pick<
 
 function checkedTerms(
   input: PromoTermsInput,
-  eventTicketTypeIds: readonly string[],
+  eventTicketTypes: readonly PromoTarget[],
   used: number,
 ): CheckedTerms {
   const discount = promoDiscountOf(input.percentOff, input.amountOffCents);
@@ -169,11 +174,13 @@ function checkedTerms(
       `Un code vise de 1 à ${String(MAX_TARGETS)} tarifs de l'événement : cochez ceux qu'il ouvre.`,
     );
   }
-  if (ticketTypeIds.some((id) => !eventTicketTypeIds.includes(id))) {
+  const targets = eventTicketTypes.filter(({ id }) => ticketTypeIds.includes(id));
+  if (targets.length !== ticketTypeIds.length) {
     throw new InvalidPromoCodeError(
       "Un des tarifs visés n'est pas de cet événement, ou n'y est plus : rechargez la page.",
     );
   }
+  assertNeverFree(discount, targets);
   const { maxUses, validFrom, validUntil } = input;
   if (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > MAX_USES)) {
     throw new InvalidPromoCodeError(

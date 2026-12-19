@@ -145,6 +145,8 @@ model FolieEventEvent {
   ticketTypes        FolieEventTicketType[]
   /// Les codes promo de l'événement (la billetterie).
   promoCodes         FolieEventPromoCode[]
+  /// Le parcours d'achat compté (la billetterie).
+  funnelSteps        FolieEventFunnelStep[]
 
   @@unique([recurringEventId, originDay])
   @@index([legalEntityId, status])
@@ -170,18 +172,20 @@ model FolieEventEventSlug {
 
 /// Une séance. Retirée, elle porte `archived_at` et garde son identifiant.
 model FolieEventSession {
-  id         String               @id
-  eventId    String               @map("event_id")
-  doorsAt    DateTime             @map("doors_at") @db.Timestamptz(3)
-  startsAt   DateTime             @map("starts_at") @db.Timestamptz(3)
-  endsAt     DateTime             @map("ends_at") @db.Timestamptz(3)
-  capacity   Int
-  archivedAt DateTime?            @map("archived_at") @db.Timestamptz(3)
-  event      FolieEventEvent      @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id          String                 @id
+  eventId     String                 @map("event_id")
+  doorsAt     DateTime               @map("doors_at") @db.Timestamptz(3)
+  startsAt    DateTime               @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime               @map("ends_at") @db.Timestamptz(3)
+  capacity    Int
+  archivedAt  DateTime?              @map("archived_at") @db.Timestamptz(3)
+  event       FolieEventEvent        @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   /// Les billets émis pour la séance (la billetterie) : une séance se retire, elle ne s'efface pas.
-  tickets    FolieEventTicket[]
+  tickets     FolieEventTicket[]
   /// Les places gardées à la séance (la billetterie).
-  seatHolds  FolieEventSeatHold[]
+  seatHolds   FolieEventSeatHold[]
+  /// Le parcours d'achat compté à la séance (la billetterie).
+  funnelSteps FolieEventFunnelStep[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -764,5 +768,25 @@ model FolieEventPromoUse {
   @@unique([selectionId], map: "promo_use_one_per_selection")
   @@index([promoCodeId])
   @@map("promo_use")
+  @@schema("folie_event")
+}
+
+/// **Le parcours d'achat** (`plan-e4.md`, § 5.7) : un compteur par événement,
+/// séance, étape et jour de Paris, sans personne. `viewed`, `selected`, `held`,
+/// `paying`, `paid`, `expired`, `failed` (en SQL) ; `count >= 0`. Monte d'un par
+/// `INSERT … ON CONFLICT DO UPDATE`, jamais écrit autrement.
+model FolieEventFunnelStep {
+  legalEntityId String            @map("legal_entity_id")
+  eventId       String            @map("event_id")
+  sessionId     String            @map("session_id")
+  step          String
+  day           DateTime          @db.Date
+  count         Int               @default(0)
+  event         FolieEventEvent   @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session       FolieEventSession @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([eventId, sessionId, step, day])
+  @@index([legalEntityId, eventId])
+  @@map("funnel_step")
   @@schema("folie_event")
 }

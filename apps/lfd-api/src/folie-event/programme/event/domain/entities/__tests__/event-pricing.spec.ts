@@ -235,12 +235,11 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
     };
   };
 
-  it("sans réglage : un taux, un moyen, et la vente toujours fermée", () => {
+  it("sans réglage : un taux et la carte", () => {
     expect(missingContent(content(null))).toEqual([
       "ajoutez une séance",
       "donnez un taux de TVA à l'événement, ou à « Plein »",
-      "cochez un moyen de paiement",
-      "mettez à 0 € « Plein » (la vente payante n'est pas encore ouverte)",
+      "cochez la carte, le seul moyen de paiement ouvert",
     ]);
   });
 
@@ -253,15 +252,20 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
         cardAccount: null,
       }),
     );
-    expect(missing).toContain("décochez le virement : il s'ouvrira avec la facture");
+    expect(missing).toContain("décochez le virement : il arrive avec la facture");
     expect(missing).toContain("choisissez le compte qui encaisse par carte");
   });
 
-  it("tout réglé, seule la fermeture de la vente payante reste", () => {
+  it("tout réglé, le payant se vend : il ne manque que la séance", () => {
     expect(missingContent(content({ ...PAYMENT, paymentMethods: ["card"] }))).toEqual([
       "ajoutez une séance",
-      "mettez à 0 € « Plein » (la vente payante n'est pas encore ouverte)",
     ]);
+  });
+
+  it("le virement seul ne vend pas : il faut la carte", () => {
+    const missing = missingContent(content({ ...PAYMENT, paymentMethods: ["transfer"] }));
+    expect(missing).toContain("cochez la carte, le seul moyen de paiement ouvert");
+    expect(missing).toContain("décochez le virement : il arrive avec la facture");
   });
 
   it("un tarif gratuit ne demande rien de tout cela", () => {

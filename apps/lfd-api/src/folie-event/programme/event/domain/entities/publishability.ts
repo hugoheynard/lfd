@@ -39,9 +39,9 @@ export function missingContent({
 
 /**
  * Ce qu'il manque pour vendre des tarifs payants, dit comme des gestes. La
- * vente payante n'est pas encore ouverte : la dernière ligne le dit toujours,
- * quand bien même tout le reste serait réglé. Que la société de l'événement
- * offre vraiment la carte se relit à la publication ({@link missingToPublish}).
+ * carte est le seul moyen ouvert : le virement attend la facture, qui seule
+ * montre l'IBAN (`plan-e4.md`, § 3 bis). Que la société de l'événement offre
+ * vraiment la carte se relit à la publication ({@link missingToPublish}).
  */
 function missingToSell(paid: readonly TicketType[], payment: PaymentSettings): readonly string[] {
   const untaxed = paid.filter((type) => resolveVatRate(payment, type) === null);
@@ -50,14 +50,11 @@ function missingToSell(paid: readonly TicketType[], payment: PaymentSettings): r
     ...(untaxed.length === 0
       ? []
       : [`donnez un taux de TVA à l'événement, ou à ${quoted(untaxed)}`]),
-    ...(methods.length === 0 ? ["cochez un moyen de paiement"] : []),
-    ...(methods.includes("transfer")
-      ? ["décochez le virement : il s'ouvrira avec la facture"]
-      : []),
+    ...(methods.includes("card") ? [] : ["cochez la carte, le seul moyen de paiement ouvert"]),
+    ...(methods.includes("transfer") ? ["décochez le virement : il arrive avec la facture"] : []),
     ...(methods.includes("card") && payment.cardAccount === null
       ? ["choisissez le compte qui encaisse par carte"]
       : []),
-    `mettez à 0 € ${quoted(paid)} (la vente payante n'est pas encore ouverte)`,
   ];
 }
 

@@ -9,7 +9,8 @@ export type PromoDiscount =
   | { readonly kind: "percent"; readonly percent: number }
   | { readonly kind: "amount"; readonly cents: number };
 
-const MAX_PERCENT = 100;
+/** 100 % rendrait le billet gratuit : pour faire moins, on l'offre (§ 3 bis, question 9). */
+const MAX_PERCENT = 99;
 const MAX_AMOUNT_CENTS = 10_000_000;
 const PERCENT_BASE = 100;
 
@@ -27,7 +28,9 @@ export function promoDiscountOf(
   }
   if (percentOff !== null) {
     if (!Number.isInteger(percentOff) || percentOff < 1 || percentOff > MAX_PERCENT) {
-      throw new InvalidPromoCodeError("Une remise en pourcentage est un nombre entier de 1 à 100.");
+      throw new InvalidPromoCodeError(
+        "Une remise en pourcentage est un nombre entier de 1 à 99 : pour un billet gratuit, offrez-le depuis la liste des inscrits.",
+      );
     }
     return { kind: "percent", percent: percentOff };
   }
@@ -54,8 +57,9 @@ export function columnsOfDiscount(discount: PromoDiscount): {
  * **Le prix d'UNE place après la remise** (`plan-e4.md`, § 5.6 et § 3 bis,
  * question 9) : la remise d'un pourcentage s'arrondit au centime INFÉRIEUR
  * (l'acheteur ne gagne jamais un centime d'arrondi sur la société), et le prix
- * ne descend jamais sous le plancher du tarif — ni sous zéro sans plancher. Un
- * code qui y mènerait est ramené au plancher.
+ * ne descend jamais sous le plancher du tarif, ni sous zéro. Un code qui
+ * mènerait une place payante à 0 € est refusé à sa déclaration
+ * (`assertNeverFree`) et à sa pose sur une sélection.
  */
 export function discountedUnitPriceCents(
   unitPriceCents: number,

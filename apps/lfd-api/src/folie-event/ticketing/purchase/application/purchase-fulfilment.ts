@@ -13,6 +13,7 @@ import { PurchaseNotFoundError } from "../domain/purchase-errors.js";
 import type { Purchase } from "../domain/purchase.js";
 import { LatePayment } from "./late-payment.js";
 import { PurchaseIssuer } from "./purchase-issuer.js";
+import { PurchaseFunnel } from "./purchase-funnel.js";
 import { PurchaseLocks } from "./purchase-locks.js";
 import { PurchaseRefusal } from "./purchase-refusal.js";
 
@@ -40,6 +41,7 @@ export class PurchaseFulfilment {
     private readonly late: LatePayment,
     private readonly refusal: PurchaseRefusal,
     private readonly purchases: PurchaseRepository,
+    private readonly funnel: PurchaseFunnel,
     private readonly clock: Clock,
   ) {}
 
@@ -60,7 +62,8 @@ export class PurchaseFulfilment {
     const { holds, promo } = selection.snapshot();
     const paying = holds.filter(({ state }) => state === "paying");
     if (paying.length === 0) {
-      return this.late.settle({ purchase, event, selection, at });
+      const outcome = await this.late.settle({ purchase, event, selection, at });
+      return this.funnel.paid(selection.snapshot(), outcome);
     }
     const prepared = await this.issuer.prepare(
       purchase.snapshot(),
@@ -76,7 +79,7 @@ export class PurchaseFulfilment {
     await this.issuer.issue(prepared);
     purchase.settle(at, "fulfilled");
     await this.purchases.save(purchase);
-    return "applied";
+    return this.funnel.paid(selection.snapshot(), "applied");
   }
 
   private async selectionOf(purchase: Purchase): Promise<Selection> {

@@ -3,6 +3,7 @@ import { PromoCode, type PromoTermsInput } from "../promo-code.js";
 import {
   InvalidPromoCodeError,
   PromoCodeArchivedError,
+  PromoCodeMakesFreeError,
   PromoCodeMaxBelowUsedError,
   PromoCodeNotValidError,
 } from "../promo-errors.js";
@@ -21,6 +22,10 @@ const TERMS: PromoTermsInput = {
   validUntil: at(5),
 };
 
+function target(id: string, lowestPriceCents: number, floorCents: number | null = null) {
+  return { id, name: id.toUpperCase(), lowestPriceCents, floorCents };
+}
+
 function declared(terms: Partial<PromoTermsInput> = {}, code = "  noel-25 ") {
   return PromoCode.declare({
     id: "pc1",
@@ -28,7 +33,7 @@ function declared(terms: Partial<PromoTermsInput> = {}, code = "  noel-25 ") {
     eventId: "e1",
     code,
     terms: { ...TERMS, ...terms },
-    eventTicketTypeIds: ["t1", "t2", "t3"],
+    eventTicketTypes: [target("t1", 1500), target("t2", 2000), target("t3", 0)],
     staffUserId: "staff",
     at: T0,
   });
@@ -94,28 +99,83 @@ describe("PromoCode — la fenêtre de validité", () => {
 describe("PromoCode.revise", () => {
   it("change les réglages, et ne fait rien rejoué à l'identique", () => {
     const code = declared();
-    expect(code.revise({ ...TERMS, percentOff: null, amountOffCents: 500 }, ["t1", "t2"])).toBe(
-      true,
-    );
+    expect(
+      code.revise({ ...TERMS, percentOff: null, amountOffCents: 500 }, [
+        target("t1", 1500),
+        target("t2", 2000),
+      ]),
+    ).toBe(true);
     expect(code.snapshot().discount).toEqual({ kind: "amount", cents: 500 });
-    expect(code.revise({ ...TERMS, percentOff: null, amountOffCents: 500 }, ["t1", "t2"])).toBe(
-      false,
-    );
+    expect(
+      code.revise({ ...TERMS, percentOff: null, amountOffCents: 500 }, [
+        target("t1", 1500),
+        target("t2", 2000),
+      ]),
+    ).toBe(false);
   });
 
   it("refuse un maximum sous les utilisations déjà prises", () => {
     const code = PromoCode.restore({ ...declared().snapshot(), used: 4 });
-    expect(() => code.revise({ ...TERMS, maxUses: 3 }, ["t1", "t2"])).toThrow(
-      PromoCodeMaxBelowUsedError,
+    expect(() =>
+      code.revise({ ...TERMS, maxUses: 3 }, [target("t1", 1500), target("t2", 2000)]),
+    ).toThrow(PromoCodeMaxBelowUsedError);
+    expect(code.revise({ ...TERMS, maxUses: 4 }, [target("t1", 1500), target("t2", 2000)])).toBe(
+      true,
     );
-    expect(code.revise({ ...TERMS, maxUses: 4 }, ["t1", "t2"])).toBe(true);
   });
 
   it("refuse de modifier un code archivé", () => {
     const code = declared();
     code.archive("staff", at(2));
-    expect(() => code.revise({ ...TERMS, maxUses: 20 }, ["t1", "t2"])).toThrow(
-      PromoCodeArchivedError,
+    expect(() =>
+      code.revise({ ...TERMS, maxUses: 20 }, [target("t1", 1500), target("t2", 2000)]),
+    ).toThrow(PromoCodeArchivedError);
+  });
+});
+
+describe("Un code ne rend aucun billet payant gratuit (plan-e4, § 13 — q9)", () => {
+  it("refuse 100 %", () => {
+    expect(() => declared({ percentOff: 100 })).toThrow(InvalidPromoCodeError);
+  });
+
+  it("refuse une remise qui atteint ou dépasse le prix le plus bas d'un tarif visé sans plancher", () => {
+    expect(() => declared({ percentOff: null, amountOffCents: 1500 })).toThrow(
+      PromoCodeMakesFreeError,
     );
+    expect(() => declared({ percentOff: null, amountOffCents: 1500 })).toThrow(
+      /rendrait gratuit « T1 ».*offrez le billet/,
+    );
+    expect(() => declared({ percentOff: null, amountOffCents: 1499 })).not.toThrow();
+  });
+
+  it("un plancher garde le tarif payant : la remise y est ramenée", () => {
+    expect(() =>
+      PromoCode.declare({
+        id: "pc1",
+        legalEntityId: "arcs",
+        eventId: "e1",
+        code: "GROS",
+        terms: { ...TERMS, ticketTypeIds: ["t1"], percentOff: null, amountOffCents: 9000 },
+        eventTicketTypes: [target("t1", 1500, 500)],
+        staffUserId: "staff",
+        at: T0,
+      }),
+    ).not.toThrow();
+  });
+
+  it("un tarif gratuit visé (caché, ouvert par le code) n'est pas « rendu gratuit »", () => {
+    expect(() =>
+      declared({ ticketTypeIds: ["t3"], percentOff: null, amountOffCents: 9000 }),
+    ).not.toThrow();
+  });
+
+  it("se juge aussi à la modification", () => {
+    const code = declared();
+    expect(() =>
+      code.revise({ ...TERMS, percentOff: null, amountOffCents: 2000 }, [
+        target("t1", 1500),
+        target("t2", 2000),
+      ]),
+    ).toThrow(PromoCodeMakesFreeError);
   });
 });

@@ -3,6 +3,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import { CardPayments } from "../../../../payment/channels/requests/index.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { EventLocks } from "../../../programme/channels/index.js";
+import { funnelPassages } from "../../funnel/domain/funnel-step.js";
+import { FunnelTally } from "../../funnel/domain/ports/funnel-tally.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SelectionReader } from "../../selection/domain/ports/selection.reader.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
@@ -26,7 +28,8 @@ export interface PaymentAbandonmentReport {
  * 1. `CardPayments.cancel` HORS transaction ;
  * 2. annulation confirmée (ou aucune intention rattachée) : une transaction
  *    courte rend les gardes, dans l'ordre unique des verrous — l'événement en
- *    partage, la commande, la sélection, la jauge, les gardes ;
+ *    partage, la commande, la sélection, la jauge, les gardes — et compte
+ *    l'étape `expired` du parcours (§ 5.7) ;
  * 3. déjà encaissée : `settleFromProvider` rejoue le webhook, les billets
  *    naissent ;
  * 4. autre réponse (en cours, prestataire injoignable) : rien, le passage
@@ -44,6 +47,7 @@ export class PaymentAbandonment {
     private readonly purchases: PurchaseRepository,
     private readonly selections: SelectionRepository,
     private readonly stock: SeatStock,
+    private readonly tally: FunnelTally,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -102,6 +106,14 @@ export class PaymentAbandonment {
         await this.stock.giveBack(seats);
       }
       await this.selections.save(selection);
+      await this.tally.count(
+        funnelPassages(
+          seen,
+          released.map(({ sessionId }) => sessionId),
+          "expired",
+          at,
+        ),
+      );
       return true;
     });
   }

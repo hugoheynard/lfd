@@ -18,6 +18,7 @@ import { LatePayment } from "../late-payment.js";
 import { PaySelectionHandler } from "../pay-selection.js";
 import { PurchaseBell } from "../purchase-bell.js";
 import { PurchaseFulfilment } from "../purchase-fulfilment.js";
+import { PurchaseFunnel } from "../purchase-funnel.js";
 import { PurchaseIssuer } from "../purchase-issuer.js";
 import { PurchaseLocks } from "../purchase-locks.js";
 import { PurchasePaymentStart } from "../purchase-payment-start.js";
@@ -43,6 +44,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   const scene = selectionScene(open);
   const { log, clock, stock, selections, purchases, purchaseRows, locks, cards, unitOfWork } =
     scene;
+  const funnel = new PurchaseFunnel(purchaseRows, scene.reader, scene.tally, clock);
   const tickets = new Tickets(log);
   const names = new Names();
   const sessions = new Sessions(log, openSession(open));
@@ -68,9 +70,10 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     late,
     refusal,
     purchases,
+    funnel,
     clock,
   );
-  const settlement = new FolieEventOrderSettlement(purchaseLocks, fulfilment, purchaseRows);
+  const settlement = new FolieEventOrderSettlement(purchaseLocks, fulfilment, purchaseRows, funnel);
   const accounts = new ReadyAccounts();
   const start = new PurchasePaymentStart(
     locks,
@@ -79,6 +82,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     purchases,
     cards,
     accounts,
+    scene.tally,
     new FixedIdGenerator("p"),
     unitOfWork,
   );

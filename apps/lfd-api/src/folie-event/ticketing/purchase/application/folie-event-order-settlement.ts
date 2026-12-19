@@ -13,6 +13,7 @@ import { PurchaseReader } from "../domain/ports/purchase.reader.js";
 import { PurchaseNotFoundError } from "../domain/purchase-errors.js";
 import type { PurchaseSnapshot } from "../domain/purchase.js";
 import { PurchaseFulfilment } from "./purchase-fulfilment.js";
+import { PurchaseFunnel } from "./purchase-funnel.js";
 import { PurchaseLocks } from "./purchase-locks.js";
 import { FOLIE_EVENT_ORDER_SUBJECT_TYPE } from "./purchase-subject.js";
 
@@ -26,6 +27,7 @@ import { FOLIE_EVENT_ORDER_SUBJECT_TYPE } from "./purchase-subject.js";
  * - **Payée** : {@link PurchaseFulfilment}.
  * - **Refusée par la banque** : rien ne bouge, les gardes restent en cours de
  *   paiement sur la même intention, jusqu'à son échéance : on réessaie dessus.
+ *   Le parcours d'achat compte le refus ({@link PurchaseFunnel}).
  * - **Un remboursement** : `payment` garde ses lignes ; aucun geste métier
  *   avant E5, où le remboursement se décide.
  * - **`claim` / `referencesSince`** : toute commande naît avant son paiement,
@@ -42,6 +44,7 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     private readonly locks: PurchaseLocks,
     private readonly fulfilment: PurchaseFulfilment,
     private readonly purchases: PurchaseReader,
+    private readonly funnel: PurchaseFunnel,
   ) {
     super();
   }
@@ -59,8 +62,9 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     return this.fulfilment.onPaid(subject.id, role);
   }
 
-  onPaymentFailed(): Promise<void> {
-    return Promise.resolve();
+  /** Rien ne bouge : on réessaie sur la même intention. Le parcours compte le refus. */
+  onPaymentFailed(subject: CardSubject): Promise<void> {
+    return this.funnel.failed(subject.id);
   }
 
   onRefundOutcome(): Promise<void> {

@@ -159,7 +159,10 @@ describe("Folie Event — payer une sélection", () => {
   });
 
   it("refuse le compte d'une autre société, sans rien créer chez le prestataire", async () => {
-    const event = await sellingEvent(ctx, isere, image, { capacity: 10 });
+    const event = await sellingEvent(ctx, isere, image, {
+      capacity: 10,
+      pricedAfterPublication: true,
+    });
     const selection = await opened(ctx, event);
     await hold(ctx, event, selection, 1).expect(202);
     const before = provider(ctx).issued.length;

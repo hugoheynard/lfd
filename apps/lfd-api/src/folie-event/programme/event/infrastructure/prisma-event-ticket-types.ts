@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
+import { readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { EventTicketTypes, type EventTicketTypeIds } from "../../channels/event-ticket-types.js";
+import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
 
 @Injectable()
 export class PrismaEventTicketTypes extends EventTicketTypes {
@@ -18,7 +20,13 @@ export class PrismaEventTicketTypes extends EventTicketTypes {
         number: true,
         ticketTypes: {
           where: { archivedAt: null },
-          select: { id: true },
+          select: {
+            id: true,
+            name: true,
+            priceCents: true,
+            floorCents: true,
+            priceSteps: { where: { archivedAt: null }, select: { priceCents: true } },
+          },
           orderBy: { position: "asc" },
         },
       },
@@ -29,7 +37,19 @@ export class PrismaEventTicketTypes extends EventTicketTypes {
           eventId: row.id,
           legalEntityId: row.legalEntityId,
           number: row.number,
-          ticketTypeIds: row.ticketTypes.map(({ id }) => id),
+          ticketTypes: row.ticketTypes.map((type) => ({
+            id: type.id,
+            name: readLocalizedColumn(
+              FOLIE_EVENT_LANGUAGES,
+              type.name,
+              "folie_event.ticket_type.name",
+            ).fr,
+            lowestPriceCents: Math.min(
+              type.priceCents,
+              ...type.priceSteps.map(({ priceCents }) => priceCents),
+            ),
+            floorCents: type.floorCents,
+          })),
         };
   }
 }

@@ -75,7 +75,7 @@ describe("FolieEventOrderSettlement.onPaid (plan-e4 § 5.3)", () => {
   it("le refus de la banque ne change rien : on réessaie sur la même intention", async () => {
     const scene = purchaseScene();
     const { opened, subject } = await paying(scene);
-    await scene.settlement.onPaymentFailed();
+    await scene.settlement.onPaymentFailed(subject);
     expect(scene.selections.rows.get(opened.id)?.state).toBe("paying");
     expect(scene.purchaseOf(opened.id).state).toBe("open");
     expect(await scene.settlement.isCancelled(subject)).toBe(false);

@@ -1,6 +1,7 @@
 import type { PromoUseTerms } from "../../promo/domain/promo-code.js";
 import { openedTicketTypeIds, promoUseOf, totalCentsOf } from "./promo-use.js";
 import { isLive, type SeatHold } from "./seat-hold.js";
+import { assertHoldableSeats } from "./holdable-seats.js";
 import { exceedsAddressCap } from "./selection-address-cap.js";
 import {
   abandonPayment,
@@ -93,10 +94,11 @@ export class Selection {
    * @throws {SelectionExpiredError} l'échéance est passée.
    * @throws {SelectionClosedError} la sélection n'est plus ouverte.
    * @throws {PromoAlreadyAppliedError} un autre code y est déjà.
+   * @throws {PromoCodeMakesSelectionFreeError} il rendrait gratuite une place payante gardée.
    */
   applyPromo(terms: PromoUseTerms, id: string, at: Date): boolean {
     this.assertOpenAt(at);
-    const promo = promoUseOf(this.state.promo, terms, id, at);
+    const promo = promoUseOf(this.state, terms, id, at);
     if (promo !== null) {
       this.state = { ...this.state, promo };
     }
@@ -134,9 +136,7 @@ export class Selection {
     if (input.legalEntityId !== this.state.legalEntityId || input.eventId !== this.state.eventId) {
       throw new SelectionOtherEventError();
     }
-    if (input.priced.some(({ count }) => !Number.isInteger(count) || count < 1)) {
-      throw new InvalidSelectionError("Une garde porte au moins une place.");
-    }
+    assertHoldableSeats(input.priced, this.state.promo);
     if (exceedsAddressCap(this.liveHolds, input)) {
       throw new SelectionAddressCapReached();
     }

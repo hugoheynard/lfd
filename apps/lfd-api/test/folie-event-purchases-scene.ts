@@ -4,7 +4,7 @@ import type { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { E2E_CARD_ACCOUNT, cardPaid, e2eCardProviders } from "./card-payments.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
 import { nextEmail, nextIp } from "./folie-event-registration-scene.js";
-import { READY, move, put, readyEvent, type ReadyEvent } from "./folie-event-seats-scene.js";
+import { READY, move, put, read, readyEvent, type ReadyEvent } from "./folie-event-seats-scene.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 export const SELECTIONS = "/folie-event/public/selections";
@@ -32,21 +32,25 @@ export interface SellingOptions {
   readonly policy?: "refund" | "overbook";
   /** Une marche de volume : à partir de ce rang, ce prix. */
   readonly step?: { readonly fromRank: number; readonly priceCents: number };
+  /**
+   * Publié gratuit, le tarif passe payant ensuite, sans places prises : le
+   * seul chemin par lequel un événement en ligne vend avec un compte que
+   * `payment` refuse (la publication, elle, vérifie le compte).
+   */
+  readonly pricedAfterPublication?: boolean;
 }
 
 /**
- * **Un événement payant publié.** 🔴 La seule donnée hors du domaine de ces
- * suites : la publication d'un tarif payant reste refusée jusqu'à E4.6
- * (`plan-e4.md`, § 11), et la commande ne s'éprouve que sur un tarif payant
- * publié. L'événement est donc publié gratuit, réglé pour la carte, puis son
- * tarif passe payant — et sa marche s'écrit — en SQL. À remplacer par la
- * publication réelle dès E4.6.
+ * **Un événement payant publié**, par les gestes de l'équipe seulement : un
+ * brouillon prêt, son paiement réglé pour la carte, son tarif à
+ * {@link PRICE_CENTS} (et sa marche), puis la publication — que la société
+ * ait un compte prêt (`linkAccount`) est vérifié à ce moment-là.
  */
 export async function sellingEvent(
   ctx: E2eContext,
   legalEntityId: string,
   image: string,
-  { capacity, policy = "refund", step }: SellingOptions,
+  { capacity, policy = "refund", step, pricedAfterPublication = false }: SellingOptions,
 ): Promise<ReadyEvent> {
   const event = await readyEvent(ctx, legalEntityId, image, { capacity });
   await put(ctx, event.id, "payment", {
@@ -57,23 +61,30 @@ export async function sellingEvent(
     paymentMethods: ["card"],
     cardAccount: E2E_CARD_ACCOUNT,
   }).expect(204);
-  await move(ctx, event.id, "publish", READY + 1).expect(204);
-  await ctx.prisma.folieEventTicketType.update({
-    where: { id: event.ticketTypeId },
-    data: { priceCents: PRICE_CENTS },
-  });
-  if (step !== undefined) {
-    await ctx.prisma.folieEventTicketTypePriceStep.create({
-      data: {
-        id: `step-${event.ticketTypeId}`,
-        ticketTypeId: event.ticketTypeId,
-        position: 0,
-        fromRank: step.fromRank,
-        priceCents: step.priceCents,
-      },
-    });
+  if (pricedAfterPublication) {
+    await move(ctx, event.id, "publish", READY + 1).expect(204);
+  }
+  await priced(ctx, event, step);
+  if (!pricedAfterPublication) {
+    await move(ctx, event.id, "publish", (await read(ctx, event.id)).version).expect(204);
   }
   return event;
+}
+
+/** Le tarif passe à {@link PRICE_CENTS}, tel que l'écran le renvoie ; puis sa marche, s'il en a une. */
+async function priced(ctx: E2eContext, event: ReadyEvent, step: SellingOptions["step"]) {
+  const { version, ticketTypes } = await read(ctx, event.id);
+  await put(ctx, event.id, "ticket-types", {
+    version,
+    ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+  }).expect(204);
+  if (step !== undefined) {
+    await put(ctx, event.id, `ticket-types/${event.ticketTypeId}/price-steps`, {
+      version: version + 1,
+      steps: [{ fromRank: step.fromRank, fromAt: null, priceCents: step.priceCents }],
+      manualPriceCents: null,
+    }).expect(204);
+  }
 }
 
 /** Le compte de carte des e2e, rattaché à la société. */

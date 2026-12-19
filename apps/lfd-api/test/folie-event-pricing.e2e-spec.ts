@@ -1,8 +1,8 @@
 /**
  * E2E du **tarif payant** de Folie Event (`plan-e4.md`, lot E4.2) : comment un
  * événement se paie, l'échelle de prix d'un tarif, la simulation de recette,
- * et la recopie sur les dates d'un rendez-vous. Rien ne se vend : la
- * publication d'un payant reste refusée.
+ * et la recopie sur les dates d'un rendez-vous. Publier un payant se prouve
+ * dans `folie-event-paid-publication.e2e-spec.ts`.
  *
  * Le vrai Postgres prouve ce que le code seul ne tient pas : les colonnes
  * `NUMERIC(5,2)` relues sans flottant, les refus de la base (marche hors
@@ -176,7 +176,7 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
     ).rejects.toThrow();
   });
 
-  it("garde le refus de publier un payant, et en dit les vrais gestes", async () => {
+  it("refuse de publier un payant sans réglage, et en dit les gestes", async () => {
     const { id } = await paidDraft();
     const posterUrl = await poster(ctx, 913);
     const event = await ctx.prisma.folieEventEvent.findUniqueOrThrow({ where: { id } });
@@ -199,8 +199,7 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
       .expect(409);
     const message = jsonBody<{ message: string }>(refused).message;
     expect(message).toContain("donnez un taux de TVA à l'événement, ou à « Plein tarif »");
-    expect(message).toContain("cochez un moyen de paiement");
-    expect(message).toContain("la vente payante n'est pas encore ouverte");
+    expect(message).toContain("cochez la carte, le seul moyen de paiement ouvert");
   });
 });
 

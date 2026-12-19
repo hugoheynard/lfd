@@ -94,6 +94,7 @@ import {
 } from "./selection/infrastructure/prisma-selection.reader.js";
 import { PrismaSelectionRepository } from "./selection/infrastructure/prisma-selection.repository.js";
 import { FolieEventOrderSettlement } from "./purchase/application/folie-event-order-settlement.js";
+import { FUNNEL_CONTROLLERS, FUNNEL_PROVIDERS } from "./funnel/funnel-providers.js";
 import { PROMO_CONTROLLERS, PROMO_PROVIDERS } from "./promo/promo-providers.js";
 import { PURCHASE_CONTROLLERS, PURCHASE_PROVIDERS } from "./purchase/purchase-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
@@ -126,7 +127,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
  * cinq minutes rend celles des sélections échues. Payer fait naître la
  * commande (§ 5.3), le sujet `folie_event_order` que le module exporte pour
  * que `appBootstrap` le relie à `payment`. Un code promo (§ 5.6) s'y pose,
- * pris comme une place, et ouvre ses tarifs cachés.
+ * pris comme une place, et ouvre ses tarifs cachés. Le parcours d'achat
+ * (§ 5.7) s'y compte, sans personne.
  *
  * La porte (`plan-e3.md`, § 7) y ouvre l'accès des téléphones de porte :
  * derrière le droit de la porte côté équipe, derrière un jeton d'appareil
@@ -150,6 +152,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     SelectionSweepController,
     ...PURCHASE_CONTROLLERS,
     ...PROMO_CONTROLLERS,
+    ...FUNNEL_CONTROLLERS,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
@@ -224,6 +227,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     SweepExpiredSelectionsHandler,
     ...PURCHASE_PROVIDERS,
     ...PROMO_PROVIDERS,
+    ...FUNNEL_PROVIDERS,
   ],
   exports: [FolieEventOrderSettlement],
 })

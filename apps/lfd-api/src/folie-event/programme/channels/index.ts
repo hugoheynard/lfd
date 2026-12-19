@@ -16,7 +16,7 @@ export type { PublishedEvent, PublishedEventStatus, PublishedVenue } from "./pub
 export { OfferQuotas } from "./offer-quotas.js";
 export type { EventOfferQuota } from "./offer-quotas.js";
 export { EventTicketTypes } from "./event-ticket-types.js";
-export type { EventTicketTypeIds } from "./event-ticket-types.js";
+export type { EventTicketTypeIds, EventTicketTypePrice } from "./event-ticket-types.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 

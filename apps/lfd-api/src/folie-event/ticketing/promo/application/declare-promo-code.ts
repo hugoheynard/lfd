@@ -57,7 +57,7 @@ export class DeclarePromoCodeHandler implements ICommandHandler<
       eventId: event.eventId,
       code: command.code,
       terms: command.terms,
-      eventTicketTypeIds: event.ticketTypeIds,
+      eventTicketTypes: event.ticketTypes,
       staffUserId: command.staffUserId,
       at: this.clock.now(),
     });

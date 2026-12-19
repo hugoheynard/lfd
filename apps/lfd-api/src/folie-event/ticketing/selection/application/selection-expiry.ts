@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { EventLocks } from "../../../programme/channels/index.js";
+import { funnelPassages } from "../../funnel/domain/funnel-step.js";
+import { FunnelTally } from "../../funnel/domain/ports/funnel-tally.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionRepository } from "../domain/ports/selection.repository.js";
@@ -14,6 +16,7 @@ import { seatReturnsOfHolds } from "../domain/released-seats.js";
  * sélection, la jauge, les gardes — l'événement toujours, même pour une
  * sélection qui ne garde rien. Le balayage, la prise refusée « complet »
  * et l'ouverture d'une sélection par le même acheteur passent tous par ici.
+ * L'échéance compte l'étape `expired` du parcours (§ 5.7), une fois par séance.
  */
 @Injectable()
 export class SelectionExpiry {
@@ -22,6 +25,7 @@ export class SelectionExpiry {
     private readonly locks: EventLocks,
     private readonly selections: SelectionRepository,
     private readonly stock: SeatStock,
+    private readonly tally: FunnelTally,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -54,6 +58,14 @@ export class SelectionExpiry {
         await this.stock.giveBack(seats);
       }
       await this.selections.save(selection);
+      await this.tally.count(
+        funnelPassages(
+          seen,
+          released.map(({ sessionId }) => sessionId),
+          "expired",
+          at,
+        ),
+      );
       return true;
     });
   }

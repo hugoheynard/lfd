@@ -5,7 +5,20 @@ export interface EventTicketTypeIds {
   /** `EV-2026-0042` : le repère que l'équipe reconnaît, au journal. */
   readonly number: string;
   /** Les tarifs en service de l'événement, cachés compris, retirés exclus. */
-  readonly ticketTypeIds: readonly string[];
+  readonly ticketTypes: readonly EventTicketTypePrice[];
+}
+
+/**
+ * Un tarif et le plus bas prix qu'il peut afficher : son prix de départ ou
+ * une marche de son échelle, la plus basse ; et son plancher, que rien ne
+ * franchit. Un code promo ne doit mener aucun payant à 0 € (`plan-e4.md`, § 13).
+ */
+export interface EventTicketTypePrice {
+  readonly id: string;
+  /** Le nom français, que l'équipe reconnaît. */
+  readonly name: string;
+  readonly lowestPriceCents: number;
+  readonly floorCents: number | null;
 }
 
 /**

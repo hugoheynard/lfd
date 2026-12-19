@@ -15,7 +15,7 @@ import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { nextIp } from "./folie-event-registration-scene.js";
 import { eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
-import type { ReadyEvent } from "./folie-event-seats-scene.js";
+import { put, read, type ReadyEvent } from "./folie-event-seats-scene.js";
 import {
   HOLD_MINUTES,
   PRICE_CENTS,
@@ -95,9 +95,13 @@ async function codeInBase(id: string) {
   return ctx.prisma.folieEventPromoCode.findUniqueOrThrow({ where: { id } });
 }
 
-/** Les réglages du tarif que l'écran d'aujourd'hui n'écrit pas encore pour un payant (cf. `sellingEvent`). */
+/** Le plancher ou « caché » du tarif, posés par l'équipe sur l'événement en ligne. */
 async function ticketType(event: ReadyEvent, data: { floorCents?: number; hidden?: boolean }) {
-  await ctx.prisma.folieEventTicketType.update({ where: { id: event.ticketTypeId }, data });
+  const { version, ticketTypes } = await read(ctx, event.id);
+  await put(ctx, event.id, "ticket-types", {
+    version,
+    ticketTypes: ticketTypes.map((type) => ({ ...type, ...data })),
+  }).expect(204);
 }
 
 describe("Folie Event — les codes promo, côté équipe", () => {
@@ -162,6 +166,7 @@ describe("Folie Event — les codes promo, côté équipe", () => {
 
   it("refuse un tarif d'un autre événement, et répond 404 hors du mur", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
+    await linkAccount(ctx, isere);
     const other = await sellingEvent(ctx, isere, image, { capacity: 10 });
     await admin()
       .post(codesOf(event.id))

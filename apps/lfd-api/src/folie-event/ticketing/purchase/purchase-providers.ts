@@ -11,6 +11,7 @@ import { PaySelectionHandler } from "./application/pay-selection.js";
 import { PaymentAbandonment } from "./application/payment-abandonment.js";
 import { PurchaseBell } from "./application/purchase-bell.js";
 import { PurchaseFulfilment } from "./application/purchase-fulfilment.js";
+import { PurchaseFunnel } from "./application/purchase-funnel.js";
 import { PurchaseIssuer } from "./application/purchase-issuer.js";
 import { PurchaseLocks } from "./application/purchase-locks.js";
 import { PurchasePaymentStart } from "./application/purchase-payment-start.js";
@@ -48,6 +49,7 @@ export const PURCHASE_PROVIDERS: readonly Provider[] = [
   PurchaseIssuer,
   PurchaseRefusal,
   LatePayment,
+  PurchaseFunnel,
   PurchaseFulfilment,
   PurchasePaymentStart,
   PaymentAbandonment,

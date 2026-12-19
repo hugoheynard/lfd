@@ -1,7 +1,11 @@
 import { discountedUnitPriceCents, type PromoDiscount } from "../../promo/domain/promo-discount.js";
 import type { PromoUseTerms } from "../../promo/domain/promo-code.js";
-import { PromoAlreadyAppliedError } from "../../promo/domain/promo-errors.js";
-import { isLive, type SeatHold, type SeatHoldState } from "./seat-hold.js";
+import {
+  PromoAlreadyAppliedError,
+  PromoCodeMakesSelectionFreeError,
+} from "../../promo/domain/promo-errors.js";
+import { isLive, type PricedSeats, type SeatHold, type SeatHoldState } from "./seat-hold.js";
+import type { SelectionSnapshot } from "./selection-snapshot.js";
 
 /** Les états d'une utilisation : ceux d'une garde, qu'elle suit. Des valeurs écrites. */
 export type PromoUseState = SeatHoldState;
@@ -32,9 +36,10 @@ export interface PromoUse {
  *
  * @returns l'utilisation neuve ; `null` : ce code y est déjà.
  * @throws {PromoAlreadyAppliedError} un autre code y est déjà.
+ * @throws {PromoCodeMakesSelectionFreeError} il rendrait gratuite une place payante gardée.
  */
 export function promoUseOf(
-  current: PromoUse | null,
+  { promo: current, holds }: SelectionSnapshot,
   terms: PromoUseTerms,
   id: string,
   at: Date,
@@ -45,7 +50,22 @@ export function promoUseOf(
     }
     throw new PromoAlreadyAppliedError(current.code);
   }
-  return { id, ...terms, state: "held", takenAt: at, releasedAt: null };
+  const use: PromoUse = { id, ...terms, state: "held", takenAt: at, releasedAt: null };
+  assertNoFreeSeat(holds.filter(isLive), use);
+  return use;
+}
+
+/**
+ * Un code ne rend jamais une place payante gratuite (`plan-e4.md`, § 13) :
+ * sa déclaration le refuse sur les prix du moment, et ceci le tient quand un
+ * tarif a baissé depuis — à la pose du code, et à chaque place gardée ensuite.
+ *
+ * @throws {PromoCodeMakesSelectionFreeError} une place payante tomberait à 0 €.
+ */
+export function assertNoFreeSeat(seats: readonly PricedSeats[], use: PromoUse | null): void {
+  if (seats.some((seat) => seat.unitPriceCents > 0 && paidUnitPriceCents(seat, use) <= 0)) {
+    throw new PromoCodeMakesSelectionFreeError();
+  }
 }
 
 /** L'utilisation suit ses gardes : `from → to`, rendue à `releasedAt`. Sinon, inchangée. */
@@ -69,7 +89,10 @@ export function openedTicketTypeIds(use: PromoUse | null): ReadonlySet<string> {
  * jamais sous le plancher figé de la garde (`discountedUnitPriceCents`). Une
  * utilisation rendue ne remet rien : sa sélection ne paie plus.
  */
-export function paidUnitPriceCents(hold: SeatHold, use: PromoUse | null): number {
+export function paidUnitPriceCents(
+  hold: Pick<SeatHold, "ticketTypeId" | "unitPriceCents" | "floorCents">,
+  use: PromoUse | null,
+): number {
   if (use === null || use.state === "released" || !use.ticketTypeIds.includes(hold.ticketTypeId)) {
     return hold.unitPriceCents;
   }

@@ -27,6 +27,7 @@
     "FolieEventSeatHold": "ticketing",
     "FolieEventPurchase": "ticketing",
     "FolieEventPromoCode": "ticketing",
-    "FolieEventPromoUse": "ticketing"
+    "FolieEventPromoUse": "ticketing",
+    "FolieEventFunnelStep": "ticketing"
   }
 }

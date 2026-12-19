@@ -72,10 +72,10 @@ describe("Publier un payant : le compte doit encaisser pour la société (plan-e
     );
   });
 
-  it("compte prêt : seule la fermeture de la vente payante reste refusée", () => {
-    const missing = missingToPublish(content(2500), conditions(["lfc-stripe"]));
-    expect(missing.some((line) => line.includes("compte"))).toBe(false);
-    expect(missing).toContain("mettez à 0 € « Plein » (la vente payante n'est pas encore ouverte)");
+  it("compte prêt : le payant se publie, il ne manque que la séance", () => {
+    expect(missingToPublish(content(2500), conditions(["lfc-stripe"]))).toEqual([
+      "ajoutez une séance",
+    ]);
   });
 
   it("un événement gratuit ne lit pas les comptes", () => {
