@@ -116,6 +116,28 @@ sequenceDiagram
 
 # Partie 2 — La technique
 
+## 3 bis. Ce que Hugo a tranché le 2026-12-19
+
+Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
+
+1. Droit à part `folie_event_refunds`. — 2. Remboursement billet par billet.
+2. **Annulation par l'acheteur hors annulation ou report : un réglage par
+   événement** (permise ou non, et jusqu'à quand).
+3. Une annulation d'événement ne rembourse pas les billets déjà entrés.
+4. Après un report, le billet reste valable ; remboursement sur demande jusqu'à la veille.
+5. Ces demandes sont validées en lot par une personne.
+6. **Un report change la date ET le lieu.** Il est refusé si la nouvelle jauge est
+   plus petite que les billets vendus, avec un message qui le dit.
+7. Le prix dynamique ne redescend jamais.
+8. **Une facture pour chaque achat, particulier compris** ; en comptabilité, les
+   particuliers sur un compte client commun (« 411 Particuliers billetterie »),
+   les sociétés qui le demandent sur leur propre compte. À confirmer avec l'expert-comptable.
+9. Tranché sans Hugo : `issueStandalone` et `StandaloneCreditNotes`.
+10. **TVA sur l'événement, exception possible par type de billet.**
+11. Export des ventes : le même que La Folie Coffee, par entité légale.
+12. **Certification anti-fraude : on avance** sans attendre l'avis écrit.
+13. **SIBIL dans E5** : un export au format SIBIL — sous-lot à ajouter au § 9.
+
 ## 4. Ce qui dépend d'E4
 
 Ce plan s'aligne sur [`plan-e4.md`](plan-e4.md) tel qu'il est commité (`e6943adb97`,

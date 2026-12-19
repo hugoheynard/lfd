@@ -94,6 +94,27 @@ sequenceDiagram
 
 # Partie 2 — La technique
 
+## 3 bis. Ce que Hugo a tranché le 2026-12-19
+
+Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
+
+1. **Compte** — chaque événement choisit son **entité légale** ; l'entité déclare
+   les **moyens de paiement** qu'elle offre (carte, banque, ou les deux), et
+   l'achat ne propose que ceux-là. ⚠️ Change le § 6 : le choix ne se fait plus
+   sur un compte, mais sur l'entité et ses moyens.
+2. **Public dès E4** — pas de garde « personnel seul ». Jusqu'à E5, un
+   remboursement se fait à la main dans Stripe.
+3. **TVA** — portée par l'**événement**, qu'un type de billet peut remplacer par
+   un autre taux (cf. E5, question 11).
+4. Le billet offert garde le prix et le taux du type. — 5. Pas de frais de service.
+5. Le palier monte au paiement et ne redescend jamais.
+6. **Paiement tardif sans place : un réglage par événement** — « rembourser »
+   (défaut) ou « dépasser la jauge ».
+7. `payment → legal-entities` s'ouvre en port uniquement (matrice et porte).
+8. Pas de code promo sous le prix plancher. — 10. Compteur d'entonnoir anonyme.
+9. **Durée du panier : un réglage par événement**, 10 minutes par défaut ;
+   une réservation en cours de paiement tient jusqu'à l'expiration du paiement.
+
 ## 4. Ce qui existe, ouvert le 2026-12-18
 
 Tout ce qui suit est vérifié le 2026-12-18 dans le worktree `feat/folie-event`.
