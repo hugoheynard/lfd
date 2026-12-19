@@ -120,23 +120,24 @@ sequenceDiagram
 
 Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
 
-1. Droit à part `folie_event_refunds`. — 2. Remboursement billet par billet.
-2. **Annulation par l'acheteur hors annulation ou report : un réglage par
+1. Droit à part `folie_event_refunds`.
+2. Remboursement billet par billet.
+3. **Annulation par l'acheteur hors annulation ou report : un réglage par
    événement** (permise ou non, et jusqu'à quand).
-3. Une annulation d'événement ne rembourse pas les billets déjà entrés.
-4. Après un report, le billet reste valable ; remboursement sur demande jusqu'à la veille.
-5. Ces demandes sont validées en lot par une personne.
-6. **Un report change la date ET le lieu.** Il est refusé si la nouvelle jauge est
+4. Une annulation d'événement ne rembourse pas les billets déjà entrés.
+5. Après un report, le billet reste valable ; remboursement sur demande jusqu'à la veille.
+6. Ces demandes sont validées en lot par une personne.
+7. **Un report change la date ET le lieu.** Il est refusé si la nouvelle jauge est
    plus petite que les billets vendus, avec un message qui le dit.
-7. Le prix dynamique ne redescend jamais.
-8. **Une facture pour chaque achat, particulier compris** ; en comptabilité, les
+8. Le prix dynamique ne redescend jamais.
+9. **Une facture pour chaque achat, particulier compris** ; en comptabilité, les
    particuliers sur un compte client commun (« 411 Particuliers billetterie »),
    les sociétés qui le demandent sur leur propre compte. À confirmer avec l'expert-comptable.
-9. Tranché sans Hugo : `issueStandalone` et `StandaloneCreditNotes`.
-10. **TVA sur l'événement, exception possible par type de billet.**
-11. Export des ventes : le même que La Folie Coffee, par entité légale.
-12. **Certification anti-fraude : on avance** sans attendre l'avis écrit.
-13. **SIBIL dans E5, par un réglage par événement** : chaque événement dit s’il relève de SIBIL (spectacle avec licence) ; seuls ceux-là entrent dans l’export au format SIBIL — sous-lot à ajouter au § 9.
+10. Tranché sans Hugo : `issueStandalone` et `StandaloneCreditNotes`.
+11. **TVA sur l'événement, exception possible par type de billet.**
+12. Export des ventes : le même que La Folie Coffee, par entité légale.
+13. **Certification anti-fraude : on avance** sans attendre l'avis écrit.
+14. **SIBIL dans E5, par un réglage par événement** : chaque événement dit s’il relève de SIBIL (spectacle avec licence) ; seuls ceux-là entrent dans l’export au format SIBIL — sous-lot à ajouter au § 9.
 
 ## 4. Ce qui dépend d'E4
 
