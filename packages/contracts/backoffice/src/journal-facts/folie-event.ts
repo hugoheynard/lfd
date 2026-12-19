@@ -139,6 +139,13 @@ export const FOLIE_EVENT_FACTS = {
   /** Comment l'événement se paie (`plan-e4.md`, § 5.1), avant et après, en mots. */
   "folie_event_event.payment_changed": onEvent({ from: z.string(), to: z.string() }),
   /**
+   * Jusqu'à combien d'heures avant sa séance l'acheteur peut demander un
+   * remboursement (`plan-e5.md`, § 12.2 q3) ; `null` : il ne le peut pas.
+   */
+  "folie_event_event.buyer_refund_changed": onEvent({
+    buyerRefundHoursBefore: count().nullable(),
+  }),
+  /**
    * L'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : ses marches avant et
    * après, en mots. Le sujet est le tarif ; qui et quand sont ceux du fait.
    */
@@ -215,13 +222,14 @@ export const FOLIE_EVENT_FACTS = {
   }),
   /**
    * L'équipe a remboursé (`plan-e5.md`, § 6.2) : des billets d'une commande,
-   * ou une commande payée sans place. La décision écrite, sa portée et le
+   * ou une commande payée sans place ; `buyer_request` quand elle valide les
+   * demandes de l'acheteur (§ 12.5). La décision écrite, sa portée et le
    * montant demandé à `payment` — `null` quand `payment` rend tout le reste.
    */
   "folie_event_purchase.refunded": onRecord({
     eventId: z.string().min(1),
     decisionId: z.string().min(1),
-    reason: z.enum(["team_gesture", "paid_unfulfilled"]),
+    reason: z.enum(["team_gesture", "paid_unfulfilled", "buyer_request"]),
     scope: z.enum(["tickets", "whole_purchase"]),
     tickets: count(),
     amountCents: cents().nullable(),

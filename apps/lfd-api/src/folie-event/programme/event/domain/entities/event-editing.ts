@@ -4,6 +4,7 @@ import {
   EventMustStayPublishableError,
   EventNotEditableError,
 } from "../errors/event-errors.js";
+import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import { assertQuotasHold, type EventContent } from "./event-content.js";
@@ -165,6 +166,21 @@ export function offerQuotaSet(
   }
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
   return advanced(state, { offerQuota: quota });
+}
+
+/** L'état après le délai de remboursement par l'acheteur réglé ; `null` : c'était déjà ce délai. */
+export function buyerRefundSet(
+  state: EventState,
+  value: number | null,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const hours = checkedBuyerRefundHours(value);
+  if (hours === state.buyerRefundHoursBefore) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { buyerRefundHoursBefore: hours });
 }
 
 /** L'état après une affiche remplacée à la médiathèque ; `null` : ce n'était pas la sienne. */

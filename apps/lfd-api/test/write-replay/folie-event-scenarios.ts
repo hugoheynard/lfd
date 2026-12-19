@@ -3,6 +3,7 @@ import { addDays, instantToLocal } from "@lfd/contracts";
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
 import { company, EVENT_ROOT as ROOT, manage, poster } from "../folie-event-scene.js";
 import { linkAccount, paying, sellingEvent, settled } from "../folie-event-purchases-scene.js";
+import { allowBuyerRefund, askRefund, purchaseAccess } from "../folie-event-refund-wishes-scene.js";
 import { body, register } from "../folie-event-registration-scene.js";
 import { READY, move, readyEvent } from "../folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
@@ -179,6 +180,29 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         sub: STAFF,
         path: `${ROOT}/purchases/${buyer.purchaseId}/refunds`,
         body: { ticketIds: tickets.map(({ id }) => id) },
+      };
+    },
+  [routeKey("folie-event/ticketing/refunds/http/admin-refund-wishes.controller.ts", "validate")]:
+    async ({ ctx }) => {
+      const legalEntityId = await managedCompany(ctx, "552100554");
+      await linkAccount(ctx, legalEntityId);
+      const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 945), {
+        capacity: 10,
+      });
+      await allowBuyerRefund(ctx, event.id, 48);
+      const buyer = await paying(ctx, event, 1);
+      await settled(ctx, buyer);
+      const [ticket] = await ctx.prisma.folieEventTicket.findMany({
+        where: { purchaseId: buyer.purchaseId },
+      });
+      await askRefund(ctx, purchaseAccess(ctx, buyer.purchaseId), ticket?.id ?? "").expect(204);
+      const wishes = await ctx.prisma.folieEventRefundWish.findMany({
+        where: { purchaseId: buyer.purchaseId },
+      });
+      return {
+        sub: STAFF,
+        path: `${ROOT}/refund-wishes/validate`,
+        body: { wishIds: wishes.map(({ id }) => id) },
       };
     },
 };

@@ -7,12 +7,15 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import type { FolieEventRevenueSimulationView } from "../application/revenue-simulation.views.js";
+import { SetBuyerRefundHoursCommand } from "../application/set-buyer-refund-hours.js";
 import { SetEventPaymentCommand } from "../application/set-event-payment.js";
 import { SetTicketTypePriceStepsCommand } from "../application/set-ticket-type-price-steps.js";
 import { SimulateRevenueQuery } from "../application/simulate-revenue.js";
 import {
+  buyerRefundSchema,
   eventPaymentSchema,
   priceStepsSchema,
+  type BuyerRefundBody,
   type EventPaymentBody,
   type PriceStepsBody,
 } from "./event-sales-payloads.js";
@@ -53,6 +56,20 @@ export class AdminEventSalesController {
     const { version, ...payment } = body;
     await this.commands.execute<SetEventPaymentCommand, void>(
       new SetEventPaymentCommand(id, payment, version, staffUserId),
+    );
+  }
+
+  /** Jusqu'à combien d'heures avant sa séance l'acheteur peut demander un remboursement. */
+  @Put(":id/buyer-refund")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejouée, le même délai ne s'écrit ni ne se journalise")
+  async setBuyerRefund(
+    @Param("id") id: string,
+    @Body(new ZodBody(buyerRefundSchema)) body: BuyerRefundBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetBuyerRefundHoursCommand, void>(
+      new SetBuyerRefundHoursCommand(id, body.buyerRefundHoursBefore, body.version, staffUserId),
     );
   }
 

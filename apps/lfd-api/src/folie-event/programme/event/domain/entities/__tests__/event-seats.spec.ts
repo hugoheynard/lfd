@@ -69,6 +69,7 @@ function event(status: EventStatus): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: SEEN,
   });
 }

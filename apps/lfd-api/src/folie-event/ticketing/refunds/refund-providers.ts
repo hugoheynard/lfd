@@ -1,34 +1,62 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { AskRefundHandler } from "./application/ask-refund.js";
+import { ListRefundWishesHandler } from "./application/list-refund-wishes.js";
 import { OrderRefundOutcomes } from "./application/order-refund-outcomes.js";
+import { PreviewRefundHandler } from "./application/preview-refund.js";
 import { PurchaseRefunds } from "./application/purchase-refunds.js";
 import { RefundPurchaseHandler } from "./application/refund-purchase.js";
+import { RefundWishGranting } from "./application/refund-wish-granting.js";
 import { RefundedTickets } from "./application/refunded-tickets.js";
+import { ValidateRefundWishesHandler } from "./application/validate-refund-wishes.js";
+import { WishedTickets } from "./application/wished-tickets.js";
 import { OrderRefundProjection } from "./domain/ports/order-refund.projection.js";
+import { PendingRefundWishesReader } from "./domain/ports/pending-refund-wishes.reader.js";
+import { PurchaseRefundWishes } from "./domain/ports/purchase-refund-wishes.reader.js";
 import { PurchaseTicketsReader } from "./domain/ports/purchase-tickets.reader.js";
 import { RefundDecisionRepository } from "./domain/ports/refund-decision.repository.js";
+import { RefundWishRepository } from "./domain/ports/refund-wish.repository.js";
 import { WholePurchaseRefunds } from "./domain/ports/whole-purchase-refunds.reader.js";
 import { AdminPurchaseRefundsController } from "./http/admin-purchase-refunds.controller.js";
+import { AdminRefundWishesController } from "./http/admin-refund-wishes.controller.js";
+import { PublicRefundWishesController } from "./http/public-refund-wishes.controller.js";
 import { PrismaOrderRefundProjection } from "./infrastructure/prisma-order-refund.projection.js";
+import { PrismaPendingRefundWishesReader } from "./infrastructure/prisma-pending-refund-wishes.reader.js";
+import { PrismaPurchaseRefundWishes } from "./infrastructure/prisma-purchase-refund-wishes.js";
 import { PrismaPurchaseTicketsReader } from "./infrastructure/prisma-purchase-tickets.reader.js";
 import { PrismaRefundDecisionRepository } from "./infrastructure/prisma-refund-decision.repository.js";
+import { PrismaRefundWishes } from "./infrastructure/prisma-refund-wishes.js";
 import { PrismaWholePurchaseRefunds } from "./infrastructure/prisma-whole-purchase-refunds.js";
 
 /**
- * **Le remboursement** (`plan-e5.md`, § 6) : ce que la billetterie sait de
- * l'argent rendu — la projection des issues de `payment`, et les décisions
- * de l'équipe, qui rendent des billets. Rangé à part pour que le module de la
+ * **Le remboursement** (`plan-e5.md`, § 6 et § 12.5) : ce que la billetterie
+ * sait de l'argent rendu — la projection des issues de `payment`, les
+ * décisions de l'équipe, qui rendent des billets, et les demandes des
+ * acheteurs, qu'elle valide en lot. Rangé à part pour que le module de la
  * billetterie reste lisible.
  */
-export const REFUND_CONTROLLERS: readonly Type[] = [AdminPurchaseRefundsController];
+export const REFUND_CONTROLLERS: readonly Type[] = [
+  AdminPurchaseRefundsController,
+  AdminRefundWishesController,
+  PublicRefundWishesController,
+];
 
 export const REFUND_PROVIDERS: readonly Provider[] = [
   { provide: OrderRefundProjection, useClass: PrismaOrderRefundProjection },
   { provide: WholePurchaseRefunds, useClass: PrismaWholePurchaseRefunds },
   { provide: RefundDecisionRepository, useClass: PrismaRefundDecisionRepository },
   { provide: PurchaseTicketsReader, useClass: PrismaPurchaseTicketsReader },
+  { provide: RefundWishRepository, useClass: PrismaRefundWishes },
+  { provide: PendingRefundWishesReader, useClass: PrismaPendingRefundWishesReader },
+  { provide: PurchaseRefundWishes, useClass: PrismaPurchaseRefundWishes },
   OrderRefundOutcomes,
   RefundedTickets,
   PurchaseRefunds,
   RefundPurchaseHandler,
+  PreviewRefundHandler,
+  WishedTickets,
+  RefundWishGranting,
+  AskRefundHandler,
+  ValidateRefundWishesHandler,
+  ListRefundWishesHandler,
 ];

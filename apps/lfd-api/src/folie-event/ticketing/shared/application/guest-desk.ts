@@ -38,24 +38,35 @@ export class GuestDesk {
 
   /** Le geste et son fait, ensemble ou pas du tout. `null` : rien n'a changé, rien ne s'inscrit. */
   async write(gesture: () => Promise<GuestFact | null>): Promise<void> {
-    await this.uow.run(async () => {
+    await this.writeAll(async () => {
       const fact = await gesture();
-      if (fact === null) {
+      return fact === null ? [] : [fact];
+    });
+  }
+
+  /** Un geste qui touche plusieurs sujets : ses faits, tous avec lui ou aucun. */
+  async writeAll(gesture: () => Promise<readonly GuestFact[]>): Promise<void> {
+    await this.uow.run(async () => {
+      const facts = await gesture();
+      if (facts.length === 0) {
         return;
       }
-      const { type, subjectType, subjectId, subjectLabel, legalEntityId, details } = fact;
-      const names = await this.names.namesOf([legalEntityId]);
-      await this.journal.append({
-        type,
-        subjectType,
-        subjectId,
-        payload: {
-          subjectLabel,
-          legalEntityId,
-          legalEntity: names.get(legalEntityId) ?? null,
-          ...details,
-        },
-      });
+      const names = await this.names.namesOf([
+        ...new Set(facts.map(({ legalEntityId }) => legalEntityId)),
+      ]);
+      for (const { type, subjectType, subjectId, subjectLabel, legalEntityId, details } of facts) {
+        await this.journal.append({
+          type,
+          subjectType,
+          subjectId,
+          payload: {
+            subjectLabel,
+            legalEntityId,
+            legalEntity: names.get(legalEntityId) ?? null,
+            ...details,
+          },
+        });
+      }
     });
   }
 }

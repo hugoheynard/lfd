@@ -8,7 +8,11 @@ import type { Ticket } from "../../tickets/domain/ticket.js";
 import { PurchaseTicketsReader } from "../domain/ports/purchase-tickets.reader.js";
 import { RefundDecisionRepository } from "../domain/ports/refund-decision.repository.js";
 import { WholePurchaseRefunds } from "../domain/ports/whole-purchase-refunds.reader.js";
-import { RefundDecision, type PurchasedTicket } from "../domain/refund-decision.js";
+import {
+  RefundDecision,
+  type PurchasedTicket,
+  type TicketRefundReason,
+} from "../domain/refund-decision.js";
 import { InvalidRefundDecisionError } from "../domain/refund-errors.js";
 import { RefundedTickets } from "./refunded-tickets.js";
 
@@ -18,6 +22,8 @@ export interface RefundOrder {
   readonly ticketIds: readonly string[];
   readonly staffUserId: string;
   readonly at: Date;
+  /** `team_gesture` par défaut ; `buyer_request` quand l'équipe valide des demandes. */
+  readonly reason?: TicketRefundReason;
 }
 
 /** La décision écrite, et le repère de son événement pour le journal. */
@@ -64,7 +70,8 @@ export class PurchaseRefunds {
    * @throws {TicketAlreadyUsedError} un billet est entré.
    * @throws {RefundTicketsChangedError} un billet a changé pendant le geste.
    */
-  async refund({ purchaseId, ticketIds, staffUserId, at }: RefundOrder): Promise<RefundMade> {
+  async refund(order: RefundOrder): Promise<RefundMade> {
+    const { purchaseId, ticketIds, staffUserId, at } = order;
     const { purchase, event } = await this.locks.lock(purchaseId);
     const { legalEntityId, eventId, state } = purchase.snapshot();
     const { tickets, refunded } = await this.purchaseTickets.ofPurchase(purchaseId, legalEntityId);
@@ -81,6 +88,7 @@ export class PurchaseRefunds {
       ticketIds,
       decidedBy: staffUserId,
       at,
+      ...(order.reason === undefined ? {} : { reason: order.reason }),
     });
     const rendered = new Set(decision.ticketIds);
     await this.refundedTickets.cancel(
@@ -125,7 +133,7 @@ export class PurchaseRefunds {
 }
 
 /** Le billet tel que la décision le juge : son prix payé et son taux, imprimés. */
-function purchasedTicketOf(ticket: Ticket, refunded: ReadonlySet<string>): PurchasedTicket {
+export function purchasedTicketOf(ticket: Ticket, refunded: ReadonlySet<string>): PurchasedTicket {
   const { id, state, cancellationReason, print } = ticket.snapshot();
   return {
     id,

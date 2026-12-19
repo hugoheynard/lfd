@@ -16,6 +16,10 @@ import { Event } from "../../domain/entities/event.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { CancelEventCommand, CancelEventHandler } from "../cancel-event.js";
 import { SetOfferQuotaCommand, SetOfferQuotaHandler } from "../set-offer-quota.js";
+import {
+  SetBuyerRefundHoursCommand,
+  SetBuyerRefundHoursHandler,
+} from "../set-buyer-refund-hours.js";
 import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // L'horloge est fixée : l'instant n'est que transmis à la billetterie.
@@ -43,6 +47,7 @@ function published(): Event {
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: SEEN,
   });
 }
@@ -122,6 +127,7 @@ function scene() {
     tickets,
     cancel: new CancelEventHandler(desk, events, tickets, clock),
     quota: new SetOfferQuotaHandler(desk, events, clock),
+    buyerRefund: new SetBuyerRefundHoursHandler(desk, events, clock),
   };
 }
 
@@ -152,6 +158,20 @@ describe("Le quota de billets offerts (plan-e2, § 5.5)", () => {
     expect(journal.facts[0]).toMatchObject({
       type: "folie_event_event.offer_quota_changed",
       payload: { number: "EV-2026-0001", offerQuota: 30 },
+    });
+  });
+});
+
+describe("Le remboursement demandé par l'acheteur (plan-e5, § 12.5)", () => {
+  it("s'enregistre et se journalise ; rejoué au même délai, ne s'écrit pas", async () => {
+    const { events, journal, buyerRefund } = scene();
+    await buyerRefund.execute(new SetBuyerRefundHoursCommand("e1", 48, SEEN, "marie"));
+    await buyerRefund.execute(new SetBuyerRefundHoursCommand("e1", 48, SEEN, "marie"));
+    expect(events.saved?.toPersistence().buyerRefundHoursBefore).toBe(48);
+    expect(journal.facts).toHaveLength(1);
+    expect(journal.facts[0]).toMatchObject({
+      type: "folie_event_event.buyer_refund_changed",
+      payload: { number: "EV-2026-0001", buyerRefundHoursBefore: 48 },
     });
   });
 });

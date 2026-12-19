@@ -5,8 +5,9 @@ import { NOTHING_TO_REPLAY, OncePerIntent } from "../../../../platform/intent/on
 import { Clock } from "../../../../platform/time/clock.js";
 import { PurchaseReader } from "../../purchase/domain/ports/purchase.reader.js";
 import { TeamPurchaseNotFoundError } from "../../purchase/domain/purchase-errors.js";
-import { GuestDesk, type GuestFact } from "../../shared/application/guest-desk.js";
-import { PurchaseRefunds, type RefundMade } from "./purchase-refunds.js";
+import { GuestDesk } from "../../shared/application/guest-desk.js";
+import { PurchaseRefunds } from "./purchase-refunds.js";
+import { refundFactOf } from "./refund-facts.js";
 
 export class RefundPurchaseCommand {
   constructor(
@@ -17,9 +18,6 @@ export class RefundPurchaseCommand {
     readonly intentKey: string,
   ) {}
 }
-
-const REFUNDED = "folie_event_purchase.refunded";
-const PURCHASE_SUBJECT = "folie_event_purchase";
 
 /**
  * **L'équipe rembourse** (`plan-e5.md`, § 6.2), sous le droit
@@ -76,27 +74,7 @@ export class RefundPurchaseHandler implements ICommandHandler<RefundPurchaseComm
     await this.desk.write(async () => {
       const made = await this.refunds.refund({ purchaseId, ticketIds, staffUserId, at });
       await seal();
-      return factOf(made);
+      return refundFactOf(made);
     });
   }
-}
-
-/** La commande par le repère de son événement, le montant et la portée ; jamais qui l'a payée. */
-function factOf({ decision, eventNumber }: RefundMade): GuestFact {
-  const { purchaseId, legalEntityId, eventId, reason, scope, lines } = decision.snapshot();
-  return {
-    type: REFUNDED,
-    subjectType: PURCHASE_SUBJECT,
-    subjectId: purchaseId,
-    subjectLabel: eventNumber,
-    legalEntityId,
-    details: {
-      eventId,
-      decisionId: decision.id,
-      reason,
-      scope,
-      tickets: lines.length,
-      amountCents: decision.rendersRemainder ? null : decision.amountCents,
-    },
-  };
 }

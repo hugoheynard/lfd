@@ -28,6 +28,7 @@ export const TICKET_HOLDER_KIND = domain('détenteur de billets', {
 export const REFUND_REASON = domain('motif d’un remboursement', {
   team_gesture: 'Geste de l’équipe',
   paid_unfulfilled: 'Payée sans billets',
+  buyer_request: 'Demande de l’acheteur',
 });
 
 /** Ce qu'un remboursement rend (`folie_event_purchase.refunded`). */

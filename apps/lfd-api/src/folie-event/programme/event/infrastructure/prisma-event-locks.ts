@@ -21,9 +21,11 @@ export class PrismaEventLocks extends EventLocks {
         number: string;
         status: string;
         card_account: string | null;
+        buyer_refund_hours_before: number | null;
       }[]
     >`
-      SELECT "legal_entity_id", "number", "status"::text AS "status", "card_account"
+      SELECT "legal_entity_id", "number", "status"::text AS "status", "card_account",
+             "buyer_refund_hours_before"
         FROM "folie_event"."event" WHERE "id" = ${eventId} FOR SHARE`;
     if (row === undefined) {
       return null;
@@ -33,6 +35,7 @@ export class PrismaEventLocks extends EventLocks {
       number: row.number,
       cancelled: row.status === "cancelled",
       cardAccount: row.card_account,
+      buyerRefundHoursBefore: row.buyer_refund_hours_before,
     };
   }
 }

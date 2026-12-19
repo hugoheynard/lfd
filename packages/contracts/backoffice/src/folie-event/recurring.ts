@@ -5,6 +5,7 @@ import type {
   DuplicateFolieEventEventPayload,
   FolieEventEventStatus,
   PublishFolieEventEventsPayload,
+  SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
 } from "./event.js";
@@ -24,6 +25,7 @@ import type {
   OfferFolieEventTicketsPayload,
   RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
+  ValidateFolieEventRefundWishesPayload,
 } from "./ticketing.js";
 import type { IssueFolieEventDoorAccessPayload } from "./door.js";
 
@@ -193,6 +195,8 @@ export type FolieEventRequestBody =
   | OfferFolieEventTicketsPayload
   | CancelFolieEventTicketPayload
   | RefundFolieEventPurchasePayload
+  | ValidateFolieEventRefundWishesPayload
+  | SetFolieEventBuyerRefundPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   /** Les poses d'accès, sans corps. */

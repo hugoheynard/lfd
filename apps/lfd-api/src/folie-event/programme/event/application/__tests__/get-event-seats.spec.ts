@@ -65,6 +65,7 @@ function record(): EventRecord {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: 1,
   });
   return { event: event.toPersistence(), venue: null, theme: null };

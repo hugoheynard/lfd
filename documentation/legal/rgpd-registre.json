@@ -693,6 +693,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.refund_wish.settled_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a tranché la demande de remboursement d'un acheteur de Folie Event (`folie_event.refund_wish`, documentation/folie-event/plan-e5.md, § 12.5). La demande ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.door_access.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

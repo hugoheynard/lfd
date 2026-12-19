@@ -63,6 +63,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: SEEN,
     ...over,
   });

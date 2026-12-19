@@ -10,9 +10,18 @@ export interface EventState {
   readonly origin: EventOrigin | null;
   /** Le nombre de billets offerts au plus ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
+  readonly buyerRefundHoursBefore: number | null;
   readonly version: number;
 }
 
 export function newState(content: EventContent, origin: EventOrigin | null = null): EventState {
-  return { content, standing: DRAFT, origin, offerQuota: null, version: 1 };
+  return {
+    content,
+    standing: DRAFT,
+    origin,
+    offerQuota: null,
+    buyerRefundHoursBefore: null,
+    version: 1,
+  };
 }

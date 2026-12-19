@@ -31,6 +31,7 @@ export const LOCKED_EVENT: LockedEvent = {
   number: "EV-2026-0042",
   cancelled: false,
   cardAccount: "lfc-stripe",
+  buyerRefundHoursBefore: null,
 };
 
 /** L'événement verrouillé en partage ; réglable par le test. */

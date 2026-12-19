@@ -66,6 +66,7 @@ function published(): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: SEEN,
   });
 }

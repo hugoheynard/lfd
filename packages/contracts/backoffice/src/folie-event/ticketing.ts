@@ -111,6 +111,14 @@ export interface RefundFolieEventPurchasePayload {
   readonly ticketIds: readonly string[];
 }
 
+/**
+ * Valider en lot des demandes de remboursement d'acheteurs (`plan-e5.md`,
+ * § 12.5), celles d'un seul événement.
+ */
+export interface ValidateFolieEventRefundWishesPayload {
+  readonly wishIds: readonly string[];
+}
+
 export interface SetFolieEventOfferQuotaPayload {
   readonly version: number;
   /** `null` : sans quota. */

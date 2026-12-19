@@ -10,11 +10,18 @@ import {
 
 /**
  * Pourquoi l'équipe rend l'argent (`plan-e5.md`, § 6.1). Des valeurs écrites :
- * elles gardent leur nom. Seuls `team_gesture` et `paid_unfulfilled` naissent
+ * elles gardent leur nom. `team_gesture`, `paid_unfulfilled` et
+ * `buyer_request` (la demande de l'acheteur, validée par l'équipe) naissent
  * ici ; l'annulation d'une soirée et le report viennent avec leurs gestes.
  */
 export type RefundReason =
-  "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled";
+  "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled" | "buyer_request";
+
+/** Ce qui fait rendre des billets choisis : l'équipe d'elle-même, ou la demande de l'acheteur. */
+export type TicketRefundReason = "team_gesture" | "buyer_request";
+
+/** Pourquoi un billet ne se rend pas : entré, ou déjà rendu. `null` : il se rend. */
+export type RefundBlock = "used" | "refunded" | null;
 
 /** Des billets de la commande, ou la commande entière. */
 export type RefundScope = "tickets" | "whole_purchase";
@@ -70,6 +77,8 @@ export interface TeamRefundInput {
   readonly ticketIds: readonly string[];
   readonly decidedBy: string;
   readonly at: Date;
+  /** Des billets choisis ; `team_gesture` par défaut. */
+  readonly reason?: TicketRefundReason;
 }
 
 /** Un billet annulé qui laisse son argent encaissé : il se rend sans être touché. */
@@ -113,7 +122,7 @@ export class RefundDecision {
     const whole = input.tickets.every((ticket) => input.ticketIds.includes(ticket.id));
     return new RefundDecision({
       ...headerOf(input),
-      reason: "team_gesture",
+      reason: input.reason ?? "team_gesture",
       scope: whole ? "whole_purchase" : "tickets",
       lines,
     });
@@ -220,15 +229,30 @@ function linesOf(
   });
 }
 
-function refuseUnlessRefundable(ticket: PurchasedTicket): void {
+/**
+ * Ce qui empêche de rendre ce billet, le même jugement pour l'aperçu et pour
+ * la décision : entré, ou déjà rendu (une décision, ou annulé sans argent gardé).
+ */
+export function refundBlockOf(ticket: PurchasedTicket): RefundBlock {
   if (ticket.refunded) {
-    throw new TicketAlreadyRefundedError(ticket.id);
+    return "refunded";
   }
   if (ticket.state === "used") {
-    throw new TicketAlreadyUsedError();
+    return "used";
   }
   const reason = ticket.cancellationReason;
   if (ticket.state === "cancelled" && (reason === null || !MONEY_KEPT.includes(reason))) {
+    return "refunded";
+  }
+  return null;
+}
+
+function refuseUnlessRefundable(ticket: PurchasedTicket): void {
+  const block = refundBlockOf(ticket);
+  if (block === "used") {
+    throw new TicketAlreadyUsedError();
+  }
+  if (block === "refunded") {
     throw new TicketAlreadyRefundedError(ticket.id);
   }
   if (!Number.isSafeInteger(ticket.priceCents) || ticket.priceCents < 0) {

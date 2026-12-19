@@ -80,6 +80,7 @@ function draft({ status, priceCents, payment }: Shape = DRAFT): Event {
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: SEEN,
   });
 }

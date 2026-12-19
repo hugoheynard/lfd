@@ -67,6 +67,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    buyerRefundHoursBefore: null,
     version: 1,
   });
 }

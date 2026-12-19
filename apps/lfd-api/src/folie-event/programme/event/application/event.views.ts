@@ -48,6 +48,7 @@ export function eventView(record: EventRecord): FolieEventEventView {
       salesCloseAt: localOrNull(type.salesCloseAt),
     })),
     offerQuota: event.offerQuota,
+    buyerRefundHoursBefore: event.buyerRefundHoursBefore,
   };
 }
 

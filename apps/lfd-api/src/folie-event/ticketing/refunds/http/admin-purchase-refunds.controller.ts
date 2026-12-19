@@ -1,11 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
-import { CommandBus } from "@nestjs/cqrs";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { PreviewRefundQuery } from "../application/preview-refund.js";
 import { RefundPurchaseCommand } from "../application/refund-purchase.js";
+import type { FolieEventRefundPreviewView } from "../application/refund.views.js";
 import { refundPurchaseSchema, type RefundPurchaseBody } from "./refund-payloads.js";
 
 /**
@@ -17,7 +20,24 @@ import { refundPurchaseSchema, type RefundPurchaseBody } from "./refund-payloads
 @Controller("admin")
 @AdminSurface("folie_event_refunds")
 export class AdminPurchaseRefundsController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  /** Avant de valider : les billets, leur prix payé, ce qui les retient, le compte qui a encaissé. */
+  @Get("purchases/:id/refund-preview")
+  @AgentRead(
+    "L'aperçu du remboursement d'une commande de Folie Event : ses billets, leur prix payé, ceux qui ne se rendent plus et le compte qui a encaissé",
+  )
+  preview(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventRefundPreviewView> {
+    return this.queries.execute<PreviewRefundQuery, FolieEventRefundPreviewView>(
+      new PreviewRefundQuery(id, staffUserId),
+    );
+  }
 
   /** Des billets d'une commande payée, ou une commande payée sans place, entière. */
   @Post("purchases/:id/refunds")

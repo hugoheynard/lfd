@@ -73,6 +73,17 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly ticketTypes: readonly FolieEventTicketTypeView[];
   /** Le nombre de billets que l'équipe peut offrir ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /**
+   * Jusqu'à combien d'heures avant sa séance l'acheteur peut demander le
+   * remboursement d'un billet payé ; `null` : il ne le peut pas.
+   */
+  readonly buyerRefundHoursBefore: number | null;
+}
+
+/** Le délai de remboursement par l'acheteur (`plan-e5.md`, § 12.2 q3) ; `null` : pas permis. */
+export interface SetFolieEventBuyerRefundPayload {
+  readonly version: number;
+  readonly buyerRefundHoursBefore: number | null;
 }
 
 export interface DraftFolieEventEventPayload {

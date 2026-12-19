@@ -10,6 +10,11 @@ export interface LockedEvent {
   readonly cancelled: boolean;
   /** Le compte qui encaisse par carte, par son nom au registre de `payment` ; `null` : aucun. */
   readonly cardAccount: string | null;
+  /**
+   * Jusqu'à combien d'heures avant sa séance l'acheteur peut demander le
+   * remboursement d'un billet payé ; `null` : il ne le peut pas (`plan-e5.md`, § 12.5).
+   */
+  readonly buyerRefundHoursBefore: number | null;
 }
 
 /**

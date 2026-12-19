@@ -1,3 +1,4 @@
+import type { SetFolieEventBuyerRefundPayload } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { seenVersionSchema } from "../../shared/http/programme-payloads.js";
@@ -20,6 +21,13 @@ export const paymentSettingsSchema = z.strictObject({
 
 export const eventPaymentSchema = paymentSettingsSchema.extend({ version: seenVersionSchema });
 export type EventPaymentBody = z.infer<typeof eventPaymentSchema>;
+
+/** La forme seulement : les bornes du délai sont au domaine. */
+export const buyerRefundSchema = z.strictObject({
+  version: seenVersionSchema,
+  buyerRefundHoursBefore: z.number().int().nullable(),
+}) satisfies z.ZodType<SetFolieEventBuyerRefundPayload>;
+export type BuyerRefundBody = z.infer<typeof buyerRefundSchema>;
 
 export const priceStepsSchema = z.strictObject({
   version: seenVersionSchema,

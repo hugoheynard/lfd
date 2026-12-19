@@ -1,8 +1,8 @@
 # Folie Event — plan du lot E5 : rembourser, annuler, reporter, justifier
 
-> 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`) ; **E5.1b bâti, pas commité**
-> (2026-12-19), sans la demande de l'acheteur (q3) ni l'aperçu. Ce qui a été tranché
-> en bâtissant est au § 12.6.
+> 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`), **E5.1b commité** (`23ba281730`) ;
+> **E5.1c bâti, pas commité** (2026-12-19) : la demande de l'acheteur (q3) et l'aperçu.
+> Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
 > connues (§ 3 bis)** : le § 12 dit ce qui change et **l'emporte sur le reste du texte**.
@@ -727,7 +727,55 @@ corps `{ ticketIds }`, droit `folie_event_refunds` seul, clé d'intention) :
   compte les mêmes billets. Les deux routes restent sous `folie_event_guests`.
 - **Le détenteur** reçoit l'e-mail « billet annulé » (variante équipe, « le
   remboursement suit ») pour chaque billet que le geste annule.
-- **Pas encore bâti** : la demande de l'acheteur (q3 : `buyer_refund_hours_before`
-  sur l'événement, `refund_wish`, route publique, validation en lot) — elle touche le
-  programme et une table neuve, assez pour un sous-lot à part (proposé : E5.1c) ; et
-  l'aperçu `GET …/purchases/:id/refund-preview` du § 7.
+- La demande de l'acheteur et l'aperçu sont le sous-lot **E5.1c**, ci-dessous.
+
+**E5.1c** (migration `20270101120000_la_demande_de_remboursement_de_folie_event`,
+code sous `ticketing/refunds/` et `programme/event/`) :
+
+- **Le délai est un réglage à part de l'événement**, pas un champ du paiement :
+  `PUT /folie-event/admin/events/:id/buyer-refund` (`{ version, buyerRefundHoursBefore }`,
+  droit `folie_event_programme`, fait `folie_event_event.buyer_refund_changed`), sur le
+  modèle du quota d'offerts. Le mettre dans `PaymentSettings` aurait élargi le contrat
+  servi `PUT …/payment` (schéma strict) et la table `recurring_event`. Conséquence
+  assumée : **une date de rendez-vous naît sans délai** (`null`, pas d'annulation par
+  l'acheteur) ; l'équipe le règle date par date. De 0 à 720 heures (trente jours), en
+  heures entières ; 0 = jusqu'au début de la séance.
+- **Le délai voyage par `EventLocks`** (`LockedEvent.buyerRefundHoursBefore`), lu sous
+  le verrou que la demande prend de toute façon (événement en partage, puis commande).
+- **La route publique suit « mes billets », pas le § 7 à la lettre** :
+  `POST /folie-event/public/tickets/:ticketId/refund-wish`, le jeton dans l'en-tête
+  `X-Folie-Event-Access` (jamais dans l'adresse) ; jeton absent, faux ou d'une autre
+  commande = le même 404. Anti-abus : 10 requêtes par minute et par IP (`@Throttle`),
+  idempotente par nature — une seule demande en attente par billet
+  (`refund_wish_one_pending_per_ticket`, unicité partielle), relue sous le verrou de la
+  commande avant d'en créer une (exception datée dans `write-idempotence-exceptions.json`).
+  Aucun e-mail de confirmation à l'acheteur en E5.1c.
+- **Le motif de décision `buyer_request`** est ajouté (contrainte élargie, contrat du
+  fait `folie_event_purchase.refunded` élargi) : la validation n'est ni un geste
+  spontané de l'équipe (`team_gesture`) ni un report (`rescheduled_refund`).
+  `RefundDecision.decide` accepte ce motif ; la portée se déduit toujours.
+- **`refund_wish.reason` n'admet que `buyer_request`** ; le report (E5.3b) élargira la
+  contrainte. Une demande tranchée ne change plus (déclencheur), aucune ne s'efface.
+- **« Tombe seule » se matérialise à la validation**, pas au scan : la liste
+  `GET …/admin/events/:id/refund-wishes` dit pour chaque demande ce que la validation en
+  ferait maintenant (`willLapse` : `ticket_used`, `ticket_refunded`, `session_started`),
+  et la validation écrit `lapsed` avec sa raison. Toucher la porte pour cela aurait
+  élargi le lot. Un billet annulé par l'équipe (l'argent gardé) s'accorde encore. Le
+  report ajoutera sa raison de chute.
+- **Validation en lot : `POST …/admin/refund-wishes/validate`** (`{ wishIds }`, 1 à 100,
+  clé d'intention, droit `folie_event_refunds`). **Les demandes d'un seul événement
+  par lot**, et **tout le lot dans une transaction** : l'événement en partage, puis les
+  commandes dans l'ordre de leur identifiant, puis leurs demandes `FOR UPDATE` — deux
+  lots ne se croisent pas. Une décision par commande (motif `buyer_request`) pour ses
+  demandes accordées, par le même `PurchaseRefunds` qu'E5.1b. Un refus (`payment`, un
+  billet qui change) défait tout le lot, nommé ; une demande déjà tranchée par un
+  autre lot est ignorée. Une demande tombée n'écrit aucun fait au journal.
+- **L'aperçu** `GET …/admin/purchases/:id/refund-preview` (droit `folie_event_refunds`)
+  : chaque billet, son prix payé et son taux, ce qui l'empêche de se rendre
+  (`refundBlockOf`, le même jugement que la décision), la demande de l'acheteur en
+  attente, et le compte qui a encaissé. Il ne lit pas `order_refund` (aucun lecteur
+  de la projection n'existe encore).
+- **« Mes billets » ne dit pas encore** si un billet a une demande en attente ni
+  jusqu'à quand on peut la faire : la vue publique n'a pas changé (front à venir).
+- `ticket.ts` passait 300 lignes : les contrôles d'émission vont dans
+  `ticket-issue-checks.ts`.

@@ -23,6 +23,8 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly origin: EventOrigin | null;
   /** Le nombre de billets offerts au plus ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
+  readonly buyerRefundHoursBefore: number | null;
   readonly version: number;
 }
 
@@ -33,7 +35,7 @@ export function fromSnapshot(row: EventSnapshot): {
 } {
   const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
-  const { offerQuota, ...others } = rest;
+  const { offerQuota, buyerRefundHoursBefore, ...others } = rest;
   const { status, cancellationReason, archiveReason, ...details } = others;
   return {
     identity: { id, number, legalEntityId },
@@ -42,6 +44,7 @@ export function fromSnapshot(row: EventSnapshot): {
       standing: { status, cancellationReason, archiveReason },
       origin,
       offerQuota,
+      buyerRefundHoursBefore,
       version,
     },
   };
@@ -59,6 +62,7 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     ...state.standing,
     origin: state.origin,
     offerQuota: state.offerQuota,
+    buyerRefundHoursBefore: state.buyerRefundHoursBefore,
     version: state.version,
   };
 }

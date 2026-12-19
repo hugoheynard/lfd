@@ -52,6 +52,7 @@ import {
   DRAFT_OR_ONLINE,
   DRAFT_ONLY,
   detailsCorrected,
+  buyerRefundSet,
   offerQuotaSet,
   posterRepointed,
   linesReplaced,
@@ -287,6 +288,16 @@ export class Event {
    */
   setOfferQuota(value: number | null, seenVersion: number): boolean {
     return this.follow(offerQuotaSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Règle jusqu'à quand l'acheteur peut demander un remboursement ; mêmes
+   * conditions que le quota d'offerts. `false` : c'était déjà ce délai.
+   *
+   * @throws {InvalidBuyerRefundHoursError} négatif, non entier ou au-delà de trente jours.
+   */
+  setBuyerRefundHours(value: number | null, seenVersion: number): boolean {
+    return this.follow(buyerRefundSet(this.state, value, seenVersion, this.title));
   }
 
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */

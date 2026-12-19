@@ -2847,6 +2847,7 @@ export type {
   FolieEventTicketTypeInput,
   FolieEventTicketTypeView,
   PublishFolieEventEventsPayload,
+  SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
 } from "./folie-event/event.js";
@@ -2891,6 +2892,7 @@ export type {
   OfferFolieEventTicketsPayload,
   RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
+  ValidateFolieEventRefundWishesPayload,
 } from "./folie-event/ticketing.js";
 export type {
   FolieEventDoorAccessIssuedView,

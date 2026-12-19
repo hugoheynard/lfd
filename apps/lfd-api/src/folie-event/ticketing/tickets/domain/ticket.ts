@@ -1,5 +1,10 @@
 import { ticketCode } from "./ticket-code.js";
 import {
+  checkOfferedPrint,
+  checkPurchasedPrint,
+  checkRegisteredPrint,
+} from "./ticket-issue-checks.js";
+import {
   InvalidTicketError,
   PaidTicketNotReturnableError,
   SessionStartedError,
@@ -60,13 +65,7 @@ export class Ticket {
    * @throws {InvalidTicketError} un code, un prix ou une mention qui ne vont pas.
    */
   static issueForRegistration(input: RegisteredTicketInput): Ticket {
-    ticketCode(input.code);
-    if (!Number.isSafeInteger(input.print.priceCents) || input.print.priceCents !== 0) {
-      throw new InvalidTicketError("Une inscription n'émet que des billets gratuits.");
-    }
-    if (input.print.mention !== "free") {
-      throw new InvalidTicketError("Un billet d'inscription porte la mention « gratuit ».");
-    }
+    checkRegisteredPrint(input);
     return new Ticket({
       ...input,
       offerId: null,
@@ -83,13 +82,7 @@ export class Ticket {
    * @throws {InvalidTicketError} un code, un prix ou une mention qui ne vont pas.
    */
   static issueAsOffer(input: OfferedTicketInput): Ticket {
-    ticketCode(input.code);
-    if (!Number.isSafeInteger(input.print.priceCents) || input.print.priceCents < 0) {
-      throw new InvalidTicketError("Le prix copié sur un billet est un nombre entier de centimes.");
-    }
-    if (input.print.mention !== "invitation") {
-      throw new InvalidTicketError("Un billet offert porte la mention « invitation ».");
-    }
+    checkOfferedPrint(input);
     return new Ticket({
       ...input,
       registrationId: null,
@@ -106,17 +99,7 @@ export class Ticket {
    * @throws {InvalidTicketError} un code, un prix, un taux ou une mention qui ne vont pas.
    */
   static issueForPurchase(input: PurchasedTicketInput): Ticket {
-    ticketCode(input.code);
-    const { priceCents, vatRatePercent, mention } = input.print;
-    if (!Number.isSafeInteger(priceCents) || priceCents < 0) {
-      throw new InvalidTicketError("Le prix copié sur un billet est un nombre entier de centimes.");
-    }
-    if (priceCents > 0 && (vatRatePercent === undefined || vatRatePercent === null)) {
-      throw new InvalidTicketError("Un billet payé imprime le taux de TVA de son prix.");
-    }
-    if (mention !== "paid") {
-      throw new InvalidTicketError("Un billet de commande porte la mention « payé ».");
-    }
+    checkPurchasedPrint(input);
     return new Ticket({
       ...input,
       registrationId: null,

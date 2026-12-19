@@ -27,6 +27,7 @@ function event(status: EventStatus, offerQuota: number | null = null): Event {
     archiveReason: null,
     origin: null,
     offerQuota,
+    buyerRefundHoursBefore: null,
     version: SEEN,
   });
 }
