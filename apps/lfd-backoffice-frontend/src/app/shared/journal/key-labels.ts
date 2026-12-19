@@ -281,6 +281,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   ownerUserId: 'Détenteur',
   pairing: 'Accord',
   parent: 'Famille parente',
+  payment: 'Paiement',
   parentId: 'Famille parente',
   percent: 'Taux',
   person: 'Personne',

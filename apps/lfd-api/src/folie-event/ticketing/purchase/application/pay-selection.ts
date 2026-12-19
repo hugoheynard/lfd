@@ -29,7 +29,8 @@ export class PaySelectionCommand {
  *
  * 1. transaction 1 — les gardes passent en cours de paiement, la commande naît ;
  * 2. `prepare` HORS transaction, sur le compte nommé de l'événement, pour sa
- *    société (`payment` vérifie le rattachement) ;
+ *    société (`payment` vérifie le rattachement). Refusé malgré la vérification
+ *    de la transaction 1, la sélection rouvre (`reopen`) et le refus remonte ;
  * 3. transaction 2 — `attach` rattache la ligne à la commande ; si elle tombe,
  *    `release` annule l'intention.
  *
@@ -58,6 +59,7 @@ export class PaySelectionHandler implements ICommandHandler<
    * @throws {SelectionNotFoundError} le secret n'ouvre pas la sélection.
    * @throws {SelectionExpiredError} l'échéance est passée, ou le paiement a été abandonné.
    * @throws {PurchaseAlreadyPaidError} la commande est déjà payée.
+   * @throws {CardAccountNotReadyForEventError} le compte de l'événement n'est pas prêt.
    */
   async execute({ selectionId, secret }: PaySelectionCommand): Promise<FolieEventPaymentStartView> {
     const seen = assertSecretOpens(this.secrets, await this.selections.byId(selectionId), secret);
@@ -70,13 +72,7 @@ export class PaySelectionHandler implements ICommandHandler<
     if (purchase.cardPaymentId !== null) {
       return this.reread(purchase, seen.state);
     }
-    const { prepared, collection } = await this.cards.prepare(
-      FOLIE_EVENT_ORDER_SUBJECT_TYPE,
-      purchase.totalCents,
-      purchase.legalEntityId,
-      purchaseLabel(eventNumber, purchase.id),
-      { account: purchase.cardAccount, legalEntityId: purchase.legalEntityId },
-    );
+    const { prepared, collection } = await this.prepare(purchase, eventNumber);
     let attached: boolean;
     try {
       attached = await this.start.attach(purchase, prepared);
@@ -90,6 +86,22 @@ export class PaySelectionHandler implements ICommandHandler<
     await this.cards.release(prepared);
     const winner = await this.purchases.ofSelection(selectionId);
     return this.reread(winner ?? purchase, seen.state);
+  }
+
+  /** Refusée, `prepare` n'a créé aucune intention : les gardes repassent `held`. */
+  private async prepare(purchase: PurchaseSnapshot, eventNumber: string) {
+    try {
+      return await this.cards.prepare(
+        FOLIE_EVENT_ORDER_SUBJECT_TYPE,
+        purchase.totalCents,
+        purchase.legalEntityId,
+        purchaseLabel(eventNumber, purchase.id),
+        { account: purchase.cardAccount, legalEntityId: purchase.legalEntityId },
+      );
+    } catch (error) {
+      await this.start.reopen(purchase);
+      throw error;
+    }
   }
 
   /** L'intention rattachée, relue chez le prestataire, sur le compte de sa ligne. */

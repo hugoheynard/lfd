@@ -444,6 +444,18 @@
       "effects": ["creates"],
       "reason": "ne crée aucun événement : il ranime celui du jour, et les identifiants tirés ne servent qu'aux lignes de séance et de tarif sans équivalent (withKeptIds) ; rejouée, RecurringEvent.resume trouve le jour déjà repris et rien ne s'écrit",
       "verified": "2026-12-17"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#open",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur : une seule sélection non close par adresse et par événement (selection_one_unclosed_per_email, folie_event.selection) ; rejouée, la seconde se heurte à l'index et est refusée (409) avant tout secret montré",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#hold",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur ni clé de requête : un rejeu garde de nouvelles places, mais le plafond par adresse est jugé sous verrou (heldElsewhereUnderLock) sur la sélection unique de l'adresse (selection_one_unclosed_per_email), et l'échéance unique de la sélection rend tout ; le rejeu est borné, pas annulé",
+      "verified": "2026-12-19"
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { BusinessError } from "../../../../../platform/shared/errors/app-error.js";
 import { RegistrationClosedError } from "../../../registration/domain/registration-errors.js";
 import { SelectionExpiredError } from "../../../selection/domain/selection-errors.js";
+import { HoldSeatsCommand } from "../../../selection/application/hold-seats.js";
 import {
+  CardAccountNotReadyForEventError,
   NoCardAccountForEventError,
   PurchaseWithoutPriceError,
 } from "../../domain/purchase-errors.js";
@@ -12,6 +14,12 @@ import { purchaseScene } from "./purchase-scene.js";
 /** Les étapes à partir d'un point du journal, pour lire l'ordre d'un seul geste. */
 function since(log: readonly string[], from: number): readonly string[] {
   return log.slice(from);
+}
+
+class PrepareRefused extends BusinessError {
+  constructor() {
+    super("test.prepare_refused", "Le compte n'est pas rattaché à la société.");
+  }
 }
 
 class AttachFailed extends BusinessError {
@@ -111,5 +119,67 @@ describe("PaySelectionHandler (plan-e4 § 5.3)", () => {
     for (const scene of [free, noAccount, cancelled]) {
       expect(scene.log.some((step) => step.startsWith("prepare"))).toBe(false);
     }
+  });
+
+  it("refuse un compte que payment ne dit pas prêt pour la société, avant toute écriture", async () => {
+    const scene = purchaseScene();
+    const opened = await scene.holding(2);
+    scene.accounts.ready = [];
+    const from = scene.log.length;
+
+    await expect(
+      scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret)),
+    ).rejects.toBeInstanceOf(CardAccountNotReadyForEventError);
+
+    expect(scene.accounts.asked).toEqual(["arcs"]);
+    expect(since(scene.log, from)).toEqual(["événement verrouillé", "sélection verrouillée"]);
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("open");
+    expect([...scene.purchases.rows.values()]).toEqual([]);
+  });
+
+  it("prepare refusé malgré tout : la sélection rouvre, ses gardes repassent held, la commande attend sans paiement", async () => {
+    const scene = purchaseScene();
+    const opened = await scene.holding(2);
+    scene.cards.prepareFails = new PrepareRefused();
+    const from = scene.log.length;
+
+    await expect(
+      scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret)),
+    ).rejects.toBeInstanceOf(PrepareRefused);
+
+    expect(since(scene.log, from).slice(-5)).toEqual([
+      "prepare refusé",
+      "événement verrouillé",
+      "commande verrouillée",
+      "sélection verrouillée",
+      "sélection écrite",
+    ]);
+    const selection = scene.selections.rows.get(opened.id);
+    expect(selection?.state).toBe("open");
+    expect(selection?.payingUntil).toBeNull();
+    expect(selection?.holds.map(({ state }) => state)).toEqual(["held"]);
+    expect(scene.purchaseOf(opened.id)).toMatchObject({ cardPaymentId: null, state: "open" });
+  });
+
+  it("après un refus, la sélection se modifie et le paiement suivant reprend son nouveau total", async () => {
+    const scene = purchaseScene();
+    const opened = await scene.holding(2);
+    scene.cards.prepareFails = new PrepareRefused();
+    await expect(
+      scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret)),
+    ).rejects.toBeInstanceOf(PrepareRefused);
+    await scene.holder.execute(
+      new HoldSeatsCommand(opened.id, opened.secret, "s1", [{ ticketTypeId: "t1", count: 1 }]),
+    );
+    scene.cards.prepareFails = null;
+
+    const view = await scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret));
+
+    expect(view.amountCents).toBe(4500);
+    expect(scene.purchaseOf(opened.id)).toMatchObject({
+      totalCents: 4500,
+      cardPaymentId: "pay_pi_1",
+    });
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("paying");
   });
 });

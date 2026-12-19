@@ -116,4 +116,13 @@ describe("Selection — payer (plan-e4 § 5.3, § 13 point 1)", () => {
       "t2",
     ]);
   });
+
+  it("rouvre un paiement refusé avant toute intention : gardes held, plus d'échéance de paiement", () => {
+    const selection = holding();
+    selection.startPaying(at(5));
+    expect(selection.reopenPayment()?.map(({ state }) => state)).toEqual(["held", "held"]);
+    expect(selection.snapshot()).toMatchObject({ state: "open", payingUntil: null });
+    expect(selection.reopenPayment()).toBeNull();
+    expect(selection.startPaying(at(6)).length).toBe(2);
+  });
 });

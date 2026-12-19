@@ -129,6 +129,30 @@ export class Purchase {
   }
 
   /**
+   * « Payer » reprend après un paiement que `payment` a refusé de préparer :
+   * la sélection a pu changer, la commande en reprend le total et le compte de
+   * l'événement. Seulement tant qu'aucun paiement n'y est rattaché.
+   *
+   * @returns `false` : un paiement est rattaché ou la commande est encaissée, rien ne change.
+   * @throws {PurchaseWithoutPriceError} rien à payer : la sélection est gratuite.
+   * @throws {NoCardAccountForEventError} l'événement n'a plus de compte qui encaisse.
+   */
+  reprice(totalCents: number, cardAccount: string | null): boolean {
+    if (this.state.cardPaymentId !== null || this.isSettled) {
+      return false;
+    }
+    const fresh = Purchase.open({
+      id: this.state.id,
+      selection: { ...this.state, id: this.state.selectionId },
+      totalCents,
+      cardAccount,
+      at: this.state.createdAt,
+    }).snapshot();
+    this.state = { ...this.state, totalCents: fresh.totalCents, cardAccount: fresh.cardAccount };
+    return true;
+  }
+
+  /**
    * L'encaissement est arrivé : la commande passe payée à cet instant, une
    * fois. Sans place à donner, elle est « à rembourser ».
    *

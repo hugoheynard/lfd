@@ -1,7 +1,7 @@
 import type { Registrant, RegistrationLanguage } from "../../registration/domain/registrant.js";
 import { isLive, type PricedSeats, type SeatHold } from "./seat-hold.js";
 import { exceedsAddressCap } from "./selection-address-cap.js";
-import { abandonPayment, convertHolds, startPaying } from "./selection-payment.js";
+import { abandonPayment, convertHolds, reopenHolds, startPaying } from "./selection-payment.js";
 import {
   EmptySelectionError,
   InvalidSelectionError,
@@ -79,7 +79,8 @@ export interface HoldInput {
  * rallonge pas le temps. La politique du paiement tardif est figée de même :
  * changer le réglage de l'événement ne touche pas une sélection ouverte.
  *
- * `open → paying → paid`, `open → expired`, `paying → expired`. Une sélection
+ * `open → paying → paid`, `open → expired`, `paying → expired`, `paying → open`
+ * (le paiement n'a pas pu être préparé). Une sélection
  * échue ne tient plus aucune place : `expire` rend toutes ses gardes.
  */
 export class Selection {
@@ -267,6 +268,20 @@ export class Selection {
       return null;
     }
     const { next, moved } = abandonPayment(this.state, at);
+    this.state = next;
+    return moved;
+  }
+
+  /**
+   * `payment` a refusé de préparer l'intention : rien n'est engagé, la sélection rouvre.
+   *
+   * @returns les gardes rouvertes ; `null` : la sélection n'est pas en cours de paiement.
+   */
+  reopenPayment(): readonly SeatHold[] | null {
+    if (this.state.state !== "paying") {
+      return null;
+    }
+    const { next, moved } = reopenHolds(this.state);
     this.state = next;
     return moved;
   }

@@ -83,4 +83,15 @@ describe("Purchase (plan-e4 § 5.3)", () => {
     paid.settle(PAID, "fulfilled");
     expect(() => paid.refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
   });
+
+  it("reprend son total et son compte tant qu'aucun paiement n'y est rattaché", () => {
+    const purchase = opened();
+    expect(purchase.reprice(4500, "lfc-other")).toBe(true);
+    expect(purchase.snapshot()).toMatchObject({ totalCents: 4500, cardAccount: "lfc-other" });
+    expect(() => purchase.reprice(0, "lfc-stripe")).toThrow(PurchaseWithoutPriceError);
+    expect(() => purchase.reprice(1500, null)).toThrow(NoCardAccountForEventError);
+    purchase.attachPayment("pay_1");
+    expect(purchase.reprice(1500, "lfc-stripe")).toBe(false);
+    expect(purchase.snapshot().totalCents).toBe(4500);
+  });
 });

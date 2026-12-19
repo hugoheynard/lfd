@@ -59,6 +59,14 @@ beforeEach(async () => {
 
 const admin = () => ctx.asSub("staff-e2e");
 
+async function selectionInBase(selectionId: string) {
+  const row = await ctx.prisma.folieEventSelection.findUniqueOrThrow({
+    where: { id: selectionId },
+    include: { holds: { orderBy: { id: "asc" } } },
+  });
+  return { state: row.state, holds: row.holds.map(({ state }) => state) };
+}
+
 async function ticketsOf(purchaseId: string) {
   return ctx.prisma.folieEventTicket.findMany({ where: { purchaseId }, orderBy: { id: "asc" } });
 }
@@ -160,6 +168,34 @@ describe("Folie Event — payer une sélection", () => {
     expect(
       await ctx.prisma.cardPayment.count({ where: { subjectType: "folie_event_order" } }),
     ).toBe(0);
+    // Refusé avant la transaction 1 : la sélection reste ouverte, aucune commande.
+    expect(await selectionInBase(selection.id)).toEqual({ state: "open", holds: ["held"] });
+    expect(await ctx.prisma.folieEventPurchase.count()).toBe(0);
+  });
+
+  it("prepare refusé : la sélection rouvre, ses gardes repassent held, et le paiement suivant aboutit", async () => {
+    const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
+    const selection = await opened(ctx, event);
+    await hold(ctx, event, selection, 1).expect(202);
+    provider(ctx).intentUnavailable = true;
+    await pay(ctx, selection).expect(500);
+    provider(ctx).intentUnavailable = false;
+
+    expect(await selectionInBase(selection.id)).toEqual({ state: "open", holds: ["held"] });
+    const purchase = await ctx.prisma.folieEventPurchase.findFirstOrThrow({
+      where: { selectionId: selection.id },
+    });
+    expect(purchase).toMatchObject({ state: "open", cardPaymentId: null });
+
+    await hold(ctx, event, selection, 1).expect(202);
+    const { amountCents } = jsonBody<{ amountCents: number }>(
+      await pay(ctx, selection).expect(200),
+    );
+    expect(amountCents).toBe(2 * PRICE_CENTS);
+    expect(await selectionInBase(selection.id)).toEqual({
+      state: "paying",
+      holds: ["paying", "paying"],
+    });
   });
 });
 

@@ -80,3 +80,16 @@ export class RefundsEventNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/**
+ * Le compte que l'événement a choisi n'est pas prêt à encaisser pour sa
+ * société (non rattaché, ou secrets manquants) : `payment` le refuserait.
+ */
+export class CardAccountNotReadyForEventError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.purchase.card_account_not_ready",
+      "Cette soirée ne peut pas être payée pour l'instant : le compte qui encaisse n'est pas prêt pour la société organisatrice. Vos places restent gardées jusqu'à leur échéance ; l'organisateur doit rattacher ou configurer ce compte.",
+    );
+  }
+}

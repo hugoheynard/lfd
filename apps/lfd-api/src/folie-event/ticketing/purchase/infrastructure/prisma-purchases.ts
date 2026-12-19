@@ -31,12 +31,14 @@ export class PrismaPurchaseRepository extends PurchaseRepository {
     return row === null ? null : Purchase.restore(purchaseSnapshotOf(row));
   }
 
-  /** Les colonnes qui bougent ; l'identité, le total et le compte ne changent jamais. */
+  /** Les colonnes qui bougent ; le total et le compte ne bougent que sans paiement rattaché (`reprice`). */
   async save(purchase: Purchase): Promise<void> {
     const { id, legalEntityId, ...row } = purchase.snapshot();
     await this.prisma.folieEventPurchase.updateMany({
       where: { id, legalEntityId },
       data: {
+        totalCents: row.totalCents,
+        cardAccount: row.cardAccount,
         cardPaymentId: row.cardPaymentId,
         state: row.state,
         overbooked: row.overbooked,

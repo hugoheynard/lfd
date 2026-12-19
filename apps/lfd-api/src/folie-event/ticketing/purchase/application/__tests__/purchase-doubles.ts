@@ -1,4 +1,5 @@
 import {
+  CardAccountsOfEntity,
   CardPayments,
   type AttachedCardPayment,
   type CardPaymentCancellation,
@@ -84,9 +85,21 @@ export class PurchaseRows extends PurchaseReader {
   }
 }
 
+/** Les comptes prêts de chaque société, chez `payment` ; réglable par le test. */
+export class ReadyAccounts extends CardAccountsOfEntity {
+  ready: readonly string[] = ["lfc-stripe"];
+  readonly asked: string[] = [];
+  of(legalEntityId: string): Promise<readonly string[]> {
+    this.asked.push(legalEntityId);
+    return Promise.resolve(this.ready);
+  }
+}
+
 /** Le prestataire, vu par le canal de `payment` : chaque appel s'inscrit au journal. */
 export class Cards extends CardPayments {
   attachFails: Error | null = null;
+  /** Le refus de `prepare` : aucune intention n'est créée. */
+  prepareFails: Error | null = null;
   cancellation: CardPaymentCancellation = { kind: "cancelled" };
   settlement: CardProviderSettlement = "settled";
   readonly named: { readonly account: string; readonly legalEntityId: string }[] = [];
@@ -101,6 +114,10 @@ export class Cards extends CardPayments {
     _label: unknown,
     named?: { readonly account: string; readonly legalEntityId: string },
   ): Promise<CardPaymentPreparation> {
+    if (this.prepareFails !== null) {
+      this.log.push("prepare refusé");
+      return Promise.reject(this.prepareFails);
+    }
     this.intents += 1;
     const providerRef = `pi_${String(this.intents)}`;
     this.log.push(`prepare ${providerRef}`);

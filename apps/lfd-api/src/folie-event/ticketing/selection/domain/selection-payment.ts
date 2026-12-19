@@ -56,3 +56,13 @@ export function abandonPayment(state: SelectionSnapshot, at: Date): MovedHolds {
   const { next, moved } = moveHolds(state, "paying", "released", at);
   return { next: { ...next, state: "expired", expiredAt: at }, moved };
 }
+
+/**
+ * `paying → open` : `payment` a refusé de préparer l'intention, aucun argent
+ * ne peut arriver — les gardes repassent `held` sous leur échéance d'origine,
+ * et la sélection se paie à nouveau ou échoit comme avant « payer ».
+ */
+export function reopenHolds(state: SelectionSnapshot): MovedHolds {
+  const { next, moved } = moveHolds(state, "paying", "held", null);
+  return { next: { ...next, state: "open", payingUntil: null }, moved };
+}

@@ -22,7 +22,7 @@ import { PurchaseIssuer } from "../purchase-issuer.js";
 import { PurchaseLocks } from "../purchase-locks.js";
 import { PurchasePaymentStart } from "../purchase-payment-start.js";
 import { PurchaseRefusal } from "../purchase-refusal.js";
-import { Notifier, Paid } from "./purchase-doubles.js";
+import { Notifier, Paid, ReadyAccounts } from "./purchase-doubles.js";
 
 /** Un tarif payant à 15 €, au taux de l'événement. */
 export const PAID_SESSION: Partial<OpenSession> = {
@@ -71,12 +71,14 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     clock,
   );
   const settlement = new FolieEventOrderSettlement(purchaseLocks, fulfilment, purchaseRows);
+  const accounts = new ReadyAccounts();
   const start = new PurchasePaymentStart(
     locks,
     selections,
     purchaseRows,
     purchases,
     cards,
+    accounts,
     new FixedIdGenerator("p"),
     unitOfWork,
   );
@@ -117,6 +119,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     journal,
     settlement,
     payer,
+    accounts,
     holding,
     purchaseOf,
   };
