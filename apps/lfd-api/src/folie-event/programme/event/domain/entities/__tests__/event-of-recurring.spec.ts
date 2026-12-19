@@ -77,7 +77,7 @@ describe("Event — une date de rendez-vous", () => {
     expect(event.toPersistence().origin?.handEdited).toBe(false);
     expect(edited().toPersistence().origin?.handEdited).toBe(true);
     const lines = date();
-    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE);
+    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE, []);
     expect(lines.toPersistence().origin?.handEdited).toBe(true);
   });
 

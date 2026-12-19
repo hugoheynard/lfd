@@ -6,7 +6,21 @@ import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import { VenueReader } from "../../venue/domain/ports/venue.reader.js";
 import type { Event } from "../domain/entities/event.js";
-import type { PublicationConditions } from "../domain/entities/publishability.js";
+import type {
+  CardAccountsReady,
+  PublicationConditions,
+} from "../domain/entities/publishability.js";
+
+/**
+ * Les comptes de carte prêts d'une société, relus chez `payment` : la même
+ * lecture pour publier et pour écrire sur un événement en ligne.
+ */
+export async function cardAccountsReady(
+  methods: PaymentMethodsOfEntity,
+  legalEntityId: string,
+): Promise<CardAccountsReady> {
+  return (await methods.of(legalEntityId))?.card.accounts ?? [];
+}
 
 /**
  * Relit, au moment de mettre en ligne, si la société et le lieu servent
@@ -36,7 +50,7 @@ export class PublicationChecks {
     }
     const accounts = new Map<string, readonly string[]>();
     for (const id of new Set(events.map(({ legalEntityId }) => legalEntityId))) {
-      accounts.set(id, (await this.methods.of(id))?.card.accounts ?? []);
+      accounts.set(id, await cardAccountsReady(this.methods, id));
     }
     const now = this.clock.now();
     return ({ legalEntityId, venueId }) => ({

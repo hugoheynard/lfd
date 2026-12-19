@@ -717,9 +717,14 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
     (`PaymentMethodsOfEntity`, relu à la publication). Plus de refus « pas encore ouverte » ;
   - **gratuit reste gratuit** : un tarif qui a des places prises à 0 € ne devient pas payant
     (`FreeTicketTypeStaysFreeError`, 409). Un tarif gratuit SANS place prise d'un événement en
-    ligne peut passer payant : l'écriture ne relit pas le compte chez `payment` (seule la
-    publication le fait) ; un compte qui n'encaisse pas pour la société est alors refusé par
-    `payment` au moment de payer, avant toute intention ;
+    ligne peut passer payant, aux conditions de la publication : toute écriture sur un événement
+    en ligne qui touche aux prix ou au paiement (tarifs, échelle d'un tarif, réglage du
+    paiement) relit le compte chez `payment` au moment d'écrire, et la même règle
+    (`missingToStayOnline`, qui partage `missingCardAccount` avec `missingToPublish`) refuse ce
+    qui le laisserait vendre sans taux, sans carte, avec le virement ou sur un compte qui
+    n'encaisse pas pour sa société (`EventMustStayPublishableError`, 409, rien d'écrit). Une
+    correction des textes ne relit pas le compte ; une date de rendez-vous ne se réécrit qu'en
+    brouillon. `payment` revérifie encore le compte au moment de payer, avant toute intention ;
   - **un code promo ne rend aucun billet payant gratuit** (§ 3 bis q9, « pour faire moins, on
     offre le billet ») : refusés à la déclaration et à la modification — un pourcentage de 100,
     et une remise qui, sur un tarif payant visé, amène à 0 € son prix le plus bas (prix de

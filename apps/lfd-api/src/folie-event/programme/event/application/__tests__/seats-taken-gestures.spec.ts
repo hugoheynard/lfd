@@ -23,6 +23,7 @@ import {
 } from "../set-event-ticket-types.js";
 import { WithdrawEventCommand, WithdrawEventHandler } from "../withdraw-event.js";
 import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
+import { ReadyCardAccounts } from "./card-accounts.js";
 
 // Les dates sont le sujet : l'horloge du test est fixée, rien ne la compare.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -149,7 +150,14 @@ function scene(bySession: number, byTicketType: number) {
   );
   const withdraw = new WithdrawEventHandler(desk, events, seats);
   const ids = new FixedIdGenerator();
-  const ticketTypes = new SetEventTicketTypesHandler(desk, events, ids, new FixedClock(NOW), seats);
+  const ticketTypes = new SetEventTicketTypesHandler(
+    desk,
+    events,
+    ids,
+    new FixedClock(NOW),
+    seats,
+    new ReadyCardAccounts(),
+  );
   return { log, journal, events, seats, withdraw, ticketTypes };
 }
 

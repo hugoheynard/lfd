@@ -45,7 +45,7 @@ function ids(prefix = "n") {
 
 function withTicket(over: Partial<TicketTypeInput> = {}): Event {
   const event = Event.draft(IDENTITY, INPUT, NONE);
-  event.setTicketTypes([ticket(over)], ids("t"), 1, NO_SEATS_IN_USE);
+  event.setTicketTypes([ticket(over)], ids("t"), 1, NO_SEATS_IN_USE, []);
   return event;
 }
 
@@ -56,33 +56,35 @@ describe("Event — comment il se paie (plan-e4, § 5.1)", () => {
 
   it("règle ses réglages, range les moyens, dit avant et après ; rejoué, rien", () => {
     const event = Event.draft(IDENTITY, INPUT, NONE);
-    const change = event.setPayment(PAYMENT, 1);
+    const change = event.setPayment(PAYMENT, 1, []);
     expect(change?.to).toBe(
       "TVA 5,5 %, garde 15 min, jauge dépassable, card + transfer, compte lfc-stripe",
     );
     expect(event.payment.paymentMethods).toEqual(["card", "transfer"]);
     expect(event.version).toBe(2);
-    expect(event.setPayment(PAYMENT, 2)).toBeNull();
-    expect(() => event.setPayment({ ...PAYMENT, holdMinutes: 20 }, 1)).toThrow(StaleVersionError);
+    expect(event.setPayment(PAYMENT, 2, [])).toBeNull();
+    expect(() => event.setPayment({ ...PAYMENT, holdMinutes: 20 }, 1, [])).toThrow(
+      StaleVersionError,
+    );
   });
 
   it.each([4, 31, 10.5])("refuse une garde de %p minutes", (holdMinutes) => {
     const event = Event.draft(IDENTITY, INPUT, NONE);
-    expect(() => event.setPayment({ ...PAYMENT, holdMinutes }, 1)).toThrow(
+    expect(() => event.setPayment({ ...PAYMENT, holdMinutes }, 1, [])).toThrow(
       InvalidPaymentSettingsError,
     );
   });
 
   it("refuse un nom de compte qui n'a pas la forme du registre", () => {
     const event = Event.draft(IDENTITY, INPUT, NONE);
-    expect(() => event.setPayment({ ...PAYMENT, cardAccount: "LFC Stripe" }, 1)).toThrow(
+    expect(() => event.setPayment({ ...PAYMENT, cardAccount: "LFC Stripe" }, 1, [])).toThrow(
       InvalidPaymentSettingsError,
     );
   });
 
   it("garde ses réglages quand il est copié", () => {
     const event = Event.draft(IDENTITY, INPUT, NONE);
-    event.setPayment(PAYMENT, 1);
+    event.setPayment(PAYMENT, 1, []);
     const copy = event.copyFor(
       { ...IDENTITY, id: "e2" },
       { day: null, slug: "copie", nextId: ids("c") },
@@ -116,6 +118,7 @@ describe("Le tarif payant : taux, bornes, caché", () => {
       ids("u"),
       2,
       NO_SEATS_IN_USE,
+      [],
     );
     const [type] = event.toPersistence().ticketTypes;
     expect(type).toMatchObject({
@@ -144,30 +147,31 @@ describe("Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
     const event = withTicket();
     const typeId = event.toPersistence().ticketTypes[0]?.id ?? "";
     const edit = { ticketTypeId: typeId, steps: [STEP], manual: null };
-    expect(event.setPriceSteps(edit, ids("s"), 2)).toEqual({
+    expect(event.setPriceSteps(edit, ids("s"), 2, [])).toEqual({
       ticketTypeId: typeId,
       ticketTypeName: "Plein tarif",
       from: [],
       to: ["dès le 101e billet : 30,00 €"],
     });
-    expect(event.setPriceSteps(edit, ids("x"), 3)).toBeNull();
+    expect(event.setPriceSteps(edit, ids("x"), 3, [])).toBeNull();
     expect(event.version).toBe(3);
   });
 
   it("refuse un tarif que l'événement n'a pas", () => {
     const edit = { ticketTypeId: "inconnu", steps: [STEP], manual: null };
-    expect(() => withTicket().setPriceSteps(edit, ids("s"), 2)).toThrow(UnknownEventLineError);
+    expect(() => withTicket().setPriceSteps(edit, ids("s"), 2, [])).toThrow(UnknownEventLineError);
   });
 
   it("garde l'échelle quand la liste des tarifs revient, et la tient dans les bornes", () => {
     const event = withTicket();
     const typeId = event.toPersistence().ticketTypes[0]?.id ?? "";
-    event.setPriceSteps({ ticketTypeId: typeId, steps: [STEP], manual: null }, ids("s"), 2);
+    event.setPriceSteps({ ticketTypeId: typeId, steps: [STEP], manual: null }, ids("s"), 2, []);
     event.setTicketTypes(
       [ticket({ id: typeId, name: { fr: "Plein" } })],
       ids("u"),
       3,
       NO_SEATS_IN_USE,
+      [],
     );
     expect(event.toPersistence().ticketTypes[0]?.steps).toHaveLength(1);
     expect(() =>
@@ -176,10 +180,17 @@ describe("Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
         ids("u"),
         4,
         NO_SEATS_IN_USE,
+        [],
       ),
     ).toThrow(/sort des bornes/u);
     expect(() =>
-      event.setTicketTypes([ticket({ id: typeId, priceCents: 0 })], ids("u"), 4, NO_SEATS_IN_USE),
+      event.setTicketTypes(
+        [ticket({ id: typeId, priceCents: 0 })],
+        ids("u"),
+        4,
+        NO_SEATS_IN_USE,
+        [],
+      ),
     ).toThrow(/ne passe pas gratuit/u);
   });
 
@@ -199,7 +210,7 @@ describe("Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
       1,
       NO_SEATS_IN_USE,
     );
-    event.setTicketTypes([ticket()], ids("t"), 2, NO_SEATS_IN_USE);
+    event.setTicketTypes([ticket()], ids("t"), 2, NO_SEATS_IN_USE, []);
     const typeId = event.toPersistence().ticketTypes[0]?.id ?? "";
     const dated = {
       fromRank: null,
@@ -207,7 +218,7 @@ describe("Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
       priceCents: 2800,
     };
     const manual = { priceCents: 2600, by: "marie", at: NOW };
-    event.setPriceSteps({ ticketTypeId: typeId, steps: [dated], manual }, ids("p"), 3);
+    event.setPriceSteps({ ticketTypeId: typeId, steps: [dated], manual }, ids("p"), 3, []);
     const copy = event.copyFor(
       { ...IDENTITY, id: "e2" },
       { day: "2026-03-27", slug: "copie", nextId: ids("c") },
@@ -224,7 +235,7 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
   const content = (payment: PaymentSettingsInput | null) => {
     const event = withTicket({ name: { fr: "Plein" } });
     if (payment !== null) {
-      event.setPayment(payment, 2);
+      event.setPayment(payment, 2, []);
     }
     const { sessions, ticketTypes } = event.toPersistence();
     return {

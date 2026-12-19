@@ -200,35 +200,37 @@ describe("Event — les tarifs", () => {
       ids(),
       1,
       NO_SEATS_IN_USE,
+      [],
     );
     const reordered = [
       ticket({ id: "n2", name: { fr: "Réduit" }, priceCents: 0 }),
       ticket({ id: "n1" }),
     ];
-    expect(event.setTicketTypes(reordered, ids("m"), 2, NO_SEATS_IN_USE)).toEqual({
+    expect(event.setTicketTypes(reordered, ids("m"), 2, NO_SEATS_IN_USE, [])).toEqual({
       added: [],
       changed: [],
       archived: [],
     });
     expect(event.toPersistence().ticketTypes.map(({ id }) => id)).toEqual(["n2", "n1"]);
-    expect(event.setTicketTypes(reordered, ids("m"), 3, NO_SEATS_IN_USE)).toBeNull();
+    expect(event.setTicketTypes(reordered, ids("m"), 3, NO_SEATS_IN_USE, [])).toBeNull();
   });
 
   it("dit l'ancien et le nouveau prix, au centime", () => {
     const event = draft();
-    event.setTicketTypes([ticket()], ids(), 1, NO_SEATS_IN_USE);
+    event.setTicketTypes([ticket()], ids(), 1, NO_SEATS_IN_USE, []);
     const changes = event.setTicketTypes(
       [ticket({ id: "n1", priceCents: 2505 })],
       ids("m"),
       2,
       NO_SEATS_IN_USE,
+      [],
     );
     expect(changes?.changed[0]).toMatch(/25,00 €.* → .*25,05 €/u);
   });
 
   it("un quota ne dépasse pas les places, dans les deux sens ; sans séance, il se saisit", () => {
     const event = draft();
-    event.setTicketTypes([ticket({ quota: 800 })], ids("t"), 1, NO_SEATS_IN_USE);
+    event.setTicketTypes([ticket({ quota: 800 })], ids("t"), 1, NO_SEATS_IN_USE, []);
     expect(() =>
       event.setSessions([session({ capacity: 500 })], ids(), 2, NO_SEATS_IN_USE),
     ).toThrow(QuotaAboveCapacityError);
@@ -239,7 +241,7 @@ describe("Event — les tarifs", () => {
       NO_SEATS_IN_USE,
     );
     expect(() =>
-      event.setTicketTypes([ticket({ id: "t1", quota: 801 })], ids("m"), 3, NO_SEATS_IN_USE),
+      event.setTicketTypes([ticket({ id: "t1", quota: 801 })], ids("m"), 3, NO_SEATS_IN_USE, []),
     ).toThrow(QuotaAboveCapacityError);
   });
 
@@ -252,7 +254,7 @@ describe("Event — les tarifs", () => {
       { maxPerOrder: 0 },
       { salesOpenAt: at("12:00"), salesCloseAt: at("12:00") },
     ]) {
-      expect(() => draft().setTicketTypes([ticket(bad)], ids(), 1, NO_SEATS_IN_USE)).toThrow(
+      expect(() => draft().setTicketTypes([ticket(bad)], ids(), 1, NO_SEATS_IN_USE, [])).toThrow(
         InvalidTicketTypeError,
       );
     }
@@ -271,6 +273,7 @@ describe("Event — la copie", () => {
       ids("t"),
       3,
       NO_SEATS_IN_USE,
+      [],
     );
 
     const copy = event

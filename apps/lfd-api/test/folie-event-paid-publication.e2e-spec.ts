@@ -4,10 +4,11 @@
  * cochée et prête pour la société, sans virement —, un tarif gratuit qui a des
  * inscrits ne devient pas payant, un code promo ne rend aucun billet payant
  * gratuit, et « payer » n'est permis qu'avant l'échéance, une seule fois, la
- * tenue bornée par `paying_until`.
+ * tenue bornée par `paying_until`. En ligne, chaque écriture sur les prix ou le
+ * paiement relit le compte chez `payment`, comme la publication.
  *
  * Le vrai Postgres prouve ce que les doubles ne tiennent pas : la lecture des
- * comptes chez `payment` au moment de publier, et l'échéance du paiement écrite
+ * comptes chez `payment` au moment de publier ou d'écrire, et l'échéance du paiement écrite
  * en base, que le balayage lit.
  */
 import { Clock } from "../src/platform/time/clock.js";
@@ -45,6 +46,7 @@ const clock = new FixedClock(new Date());
 const MINUTE_MS = 60_000;
 let ctx: E2eContext;
 let arcs: string;
+let isere: string;
 let image: string;
 
 beforeAll(async () => {
@@ -62,7 +64,7 @@ afterAll(async () => {
 beforeEach(async () => {
   clock.set(new Date());
   await ctx.reset();
-  ({ arcs } = await eventScene(ctx));
+  ({ arcs, isere } = await eventScene(ctx));
   image = await poster(ctx, 935);
 });
 
@@ -132,6 +134,66 @@ describe("Folie Event — publier un événement payant (plan-e4, § 5.1)", () =
     expect(jsonBody<{ message: string }>(refused).message).toContain(
       "a déjà 2 places prises à 0 € : il ne devient pas payant",
     );
+  });
+});
+
+describe("Folie Event — en ligne, une écriture qui vend relit le compte (§ 13)", () => {
+  /** Publié gratuit, la carte cochée sur le compte des e2e. */
+  async function freeOnline(legalEntityId: string) {
+    const event = await readyEvent(ctx, legalEntityId, image, { capacity: 10 });
+    await put(ctx, event.id, "payment", { version: READY, ...CARD }).expect(204);
+    await move(ctx, event.id, "publish", READY + 1).expect(204);
+    return event;
+  }
+
+  /** Le tarif passe à {@link PRICE_CENTS} ; la réponse, au statut attendu. */
+  async function madePaid(id: string, status: number) {
+    const { version, ticketTypes } = await read(ctx, id);
+    return put(ctx, id, "ticket-types", {
+      version,
+      ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+    }).expect(status);
+  }
+
+  it("un tarif rendu payant sans compte prêt est refusé, et rien ne s'écrit", async () => {
+    const event = await freeOnline(arcs);
+    const before = await read(ctx, event.id);
+    const refused = await madePaid(event.id, 409);
+    expect(jsonBody<{ message: string }>(refused).message).toContain(
+      `faites rattacher un compte de carte prêt à la société : « ${E2E_CARD_ACCOUNT} »`,
+    );
+    const after = await read(ctx, event.id);
+    expect(after.version).toBe(before.version);
+    expect(after.ticketTypes.map(({ priceCents }) => priceCents)).toEqual([0]);
+  });
+
+  it("le compte rattaché à la société : le tarif passe payant", async () => {
+    await linkAccount(ctx, arcs);
+    const event = await freeOnline(arcs);
+    await madePaid(event.id, 204);
+    expect((await read(ctx, event.id)).ticketTypes[0]?.priceCents).toBe(PRICE_CENTS);
+  });
+
+  it("un compte rattaché à une autre société est refusé dès l'écriture", async () => {
+    await linkAccount(ctx, arcs);
+    const event = await freeOnline(isere);
+    const refused = await madePaid(event.id, 409);
+    expect(jsonBody<{ message: string }>(refused).message).toContain(
+      `« ${E2E_CARD_ACCOUNT} » n'encaisse pas pour elle`,
+    );
+  });
+
+  it("la carte décochée sur un payant en ligne est refusée", async () => {
+    await linkAccount(ctx, arcs);
+    const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
+    const { version } = await read(ctx, event.id);
+    const refused = await put(ctx, event.id, "payment", {
+      version,
+      ...CARD,
+      paymentMethods: [],
+    }).expect(409);
+    expect(jsonBody<{ message: string }>(refused).message).toContain("cochez la carte");
+    expect((await read(ctx, event.id)).version).toBe(version);
   });
 });
 

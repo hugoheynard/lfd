@@ -32,12 +32,6 @@ export interface SellingOptions {
   readonly policy?: "refund" | "overbook";
   /** Une marche de volume : à partir de ce rang, ce prix. */
   readonly step?: { readonly fromRank: number; readonly priceCents: number };
-  /**
-   * Publié gratuit, le tarif passe payant ensuite, sans places prises : le
-   * seul chemin par lequel un événement en ligne vend avec un compte que
-   * `payment` refuse (la publication, elle, vérifie le compte).
-   */
-  readonly pricedAfterPublication?: boolean;
 }
 
 /**
@@ -50,7 +44,7 @@ export async function sellingEvent(
   ctx: E2eContext,
   legalEntityId: string,
   image: string,
-  { capacity, policy = "refund", step, pricedAfterPublication = false }: SellingOptions,
+  { capacity, policy = "refund", step }: SellingOptions,
 ): Promise<ReadyEvent> {
   const event = await readyEvent(ctx, legalEntityId, image, { capacity });
   await put(ctx, event.id, "payment", {
@@ -61,13 +55,8 @@ export async function sellingEvent(
     paymentMethods: ["card"],
     cardAccount: E2E_CARD_ACCOUNT,
   }).expect(204);
-  if (pricedAfterPublication) {
-    await move(ctx, event.id, "publish", READY + 1).expect(204);
-  }
   await priced(ctx, event, step);
-  if (!pricedAfterPublication) {
-    await move(ctx, event.id, "publish", (await read(ctx, event.id)).version).expect(204);
-  }
+  await move(ctx, event.id, "publish", (await read(ctx, event.id)).version).expect(204);
   return event;
 }
 

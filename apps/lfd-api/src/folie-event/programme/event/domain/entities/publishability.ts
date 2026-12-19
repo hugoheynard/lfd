@@ -3,23 +3,25 @@ import type { PaymentSettings } from "./event-payment.js";
 import type { TicketType } from "./ticket-type-list.js";
 import { resolveVatRate } from "./vat-resolution.js";
 
+/**
+ * Les comptes de carte prêts d'une société, tels que `payment` les rend
+ * (`PaymentMethodsOfEntity`) : rattachés à elle, secrets posés.
+ */
+export type CardAccountsReady = readonly string[];
+
 /** Ce que l'événement ne sait pas de lui-même, relu au moment de publier. */
 export interface PublicationConditions {
   readonly now: Date;
   readonly companyInService: boolean;
   /** Sans objet tant qu'aucun lieu n'est choisi. */
   readonly venueInService: boolean;
-  /**
-   * Les comptes de carte prêts de la société, tels que `payment` les rend
-   * (`PaymentMethodsOfEntity`) : rattachés à elle, secrets posés.
-   */
-  readonly cardAccountsReady: readonly string[];
+  readonly cardAccountsReady: CardAccountsReady;
 }
 
 /**
  * Ce qui manque au contenu pour être en ligne, chaque manque dit comme un geste
  * à faire. Vide : rien ne manque. Se vérifie à la publication, **et** à chaque
- * écriture ensuite : un tarif gratuit publié ne devient pas payant après coup.
+ * écriture ensuite ({@link missingToStayOnline}).
  */
 export function missingContent({
   details,
@@ -41,7 +43,7 @@ export function missingContent({
  * Ce qu'il manque pour vendre des tarifs payants, dit comme des gestes. La
  * carte est le seul moyen ouvert : le virement attend la facture, qui seule
  * montre l'IBAN (`plan-e4.md`, § 3 bis). Que la société de l'événement offre
- * vraiment la carte se relit à la publication ({@link missingToPublish}).
+ * vraiment la carte se relit chez `payment` ({@link missingCardAccount}).
  */
 function missingToSell(paid: readonly TicketType[], payment: PaymentSettings): readonly string[] {
   const untaxed = paid.filter((type) => resolveVatRate(payment, type) === null);
@@ -68,10 +70,6 @@ export function missingToPublish(
   { now, companyInService, venueInService, cardAccountsReady }: PublicationConditions,
 ): readonly string[] {
   const { details, sessions } = content;
-  const sellsByCard =
-    content.ticketTypes.some(({ priceCents }) => priceCents > 0) &&
-    content.payment.paymentMethods.includes("card") &&
-    content.payment.cardAccount !== null;
   return [
     ...(companyInService
       ? []
@@ -83,10 +81,45 @@ export function missingToPublish(
     ...(sessions.length === 0 || sessions.some((session) => session.startsAt > now)
       ? []
       : ["ajoutez une séance à venir, elles ont toutes commencé"]),
-    ...(sellsByCard && !cardAccountsReady.includes(content.payment.cardAccount ?? "")
-      ? [unreadyAccount(content.payment.cardAccount ?? "", cardAccountsReady)]
-      : []),
+    ...missingCardAccount(content, cardAccountsReady),
   ];
+}
+
+/**
+ * Ce qu'une écriture sur un événement **en ligne** doit lui laisser : le
+ * contenu complet et, s'il vend, un compte qui encaisse pour sa société — la
+ * même règle qu'à la publication, relue au moment d'écrire. Sans quoi un tarif
+ * gratuit passerait payant, ou la carte changerait de compte, sans que
+ * personne ne relise `payment`. `null` : le geste ne touche ni aux prix ni au
+ * paiement, le compte n'est pas relu.
+ */
+export function missingToStayOnline(
+  content: EventContent,
+  cardAccountsReady: CardAccountsReady | null,
+): readonly string[] {
+  return [
+    ...missingContent(content),
+    ...(cardAccountsReady === null ? [] : missingCardAccount(content, cardAccountsReady)),
+  ];
+}
+
+/**
+ * Le compte de carte choisi n'encaisse pas pour la société. Sans objet tant
+ * que rien n'est payant, ou que la carte ou le compte manquent (dits par
+ * {@link missingContent}).
+ */
+function missingCardAccount(
+  { ticketTypes, payment }: EventContent,
+  cardAccountsReady: CardAccountsReady,
+): readonly string[] {
+  const account = payment.cardAccount;
+  const sellsByCard =
+    ticketTypes.some(({ priceCents }) => priceCents > 0) &&
+    payment.paymentMethods.includes("card") &&
+    account !== null;
+  return sellsByCard && !cardAccountsReady.includes(account)
+    ? [unreadyAccount(account, cardAccountsReady)]
+    : [];
 }
 
 /** Le compte coché n'encaisse pas pour cette société : dire lesquels le peuvent. */

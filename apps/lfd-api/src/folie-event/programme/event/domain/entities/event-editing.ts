@@ -4,6 +4,7 @@ import {
   EventMustStayPublishableError,
   EventNotEditableError,
 } from "../errors/event-errors.js";
+import { checkedOfferQuota } from "../value-objects/offer-quota.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import { assertQuotasHold, type EventContent } from "./event-content.js";
 import {
@@ -15,7 +16,7 @@ import {
 import type { LinesEdit } from "./event-edits.js";
 import { isOnline } from "./event-lifecycle.js";
 import type { EventState } from "./event-state.js";
-import { missingContent } from "./publishability.js";
+import { missingToStayOnline, type CardAccountsReady } from "./publishability.js";
 
 /** Jusqu'où une saisie peut aller : certaines ne se font qu'en brouillon. */
 export interface EditScope {
@@ -56,9 +57,20 @@ export function assertEditable(
   }
 }
 
+/** Comment une saisie s'écrit. */
+export interface WriteChecks {
+  readonly byHand: boolean;
+  /**
+   * Les comptes de carte prêts de la société, relus chez `payment` pour un
+   * geste qui touche aux prix ou au paiement ; `null` pour les autres.
+   */
+  readonly cardAccountsReady: CardAccountsReady | null;
+}
+
 /**
- * Le contenu saisi par l'équipe. En ligne, l'événement doit rester publiable ;
- * une date de rendez-vous retient qu'elle a été retouchée à la main.
+ * Le contenu saisi par l'équipe. En ligne, l'événement doit rester publiable
+ * ({@link missingToStayOnline}) ; une date de rendez-vous retient qu'elle a été
+ * retouchée à la main.
  *
  * @throws {EventMustStayPublishableError} en ligne, il manquerait de quoi publier.
  */
@@ -66,9 +78,10 @@ export function written(
   state: EventState,
   content: EventContent,
   title: string,
-  { byHand }: { readonly byHand: boolean },
+  { byHand, cardAccountsReady }: WriteChecks,
 ): EventState {
-  const missing = isOnline(state.standing.status) ? missingContent(content) : [];
+  const online = isOnline(state.standing.status);
+  const missing = online ? missingToStayOnline(content, cardAccountsReady) : [];
   if (missing.length > 0) {
     throw new EventMustStayPublishableError(title, missing);
   }
@@ -82,7 +95,8 @@ export function written(
 /**
  * L'état après une liste de séances ou de tarifs remplacée ; `null` : rien ne
  * change, ou c'est un envoi rejoué sur une version déjà dépassée. `holdTaken`
- * refuse ce qui retirerait des places prises.
+ * refuse ce qui retirerait des places prises ; `cardAccountsReady` : voir
+ * {@link WriteChecks}.
  */
 export function linesReplaced(
   state: EventState,
@@ -91,6 +105,7 @@ export function linesReplaced(
   scope: EditScope,
   { next, changes, replayed }: LinesEdit,
   holdTaken: (before: EventContent, next: EventContent) => void,
+  cardAccountsReady: CardAccountsReady | null,
 ): EventState | null {
   if (changes === null || (replayed && seenVersion < state.version)) {
     return null;
@@ -98,7 +113,7 @@ export function linesReplaced(
   assertEditable(state, seenVersion, title, scope);
   holdTaken(state.content, next);
   assertQuotasHold(next);
-  return written(state, next, title, { byHand: true });
+  return written(state, next, title, { byHand: true, cardAccountsReady });
 }
 
 /** Des réglages corrigés par l'équipe, et ce qui a changé. */
@@ -128,5 +143,37 @@ export function detailsCorrected(
   assertEditable(state, seenVersion, title, { draftOnly: changes.venueId !== undefined });
   assertSelectable(legalEntityId, choices, before);
   const byHand = Object.keys(changes).some((key) => key !== "slug");
-  return { state: written(state, { ...state.content, details }, title, { byHand }), changes };
+  return {
+    state: written(state, { ...state.content, details }, title, {
+      byHand,
+      cardAccountsReady: null,
+    }),
+    changes,
+  };
+}
+
+/** L'état après le quota d'offerts réglé ; `null` : c'était déjà ce quota. */
+export function offerQuotaSet(
+  state: EventState,
+  value: number | null,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const quota = checkedOfferQuota(value);
+  if (quota === state.offerQuota) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { offerQuota: quota });
+}
+
+/** L'état après une affiche remplacée à la médiathèque ; `null` : ce n'était pas la sienne. */
+export function posterRepointed(state: EventState, from: string, to: string): EventState | null {
+  const { content } = state;
+  if (content.details.posterUrl !== from) {
+    return null;
+  }
+  return advanced(state, {
+    content: { ...content, details: { ...content.details, posterUrl: to } },
+  });
 }

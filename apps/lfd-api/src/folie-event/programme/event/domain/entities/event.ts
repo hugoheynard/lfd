@@ -2,7 +2,6 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { cancellationReason } from "../value-objects/cancellation-reason.js";
-import { checkedOfferQuota } from "../value-objects/offer-quota.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import {
   assertQuotasHold,
@@ -32,7 +31,7 @@ import {
   assertTicketTypesHoldTaken,
   type SeatsInUse,
 } from "./seats-in-use.js";
-import type { PublicationConditions } from "./publishability.js";
+import type { CardAccountsReady, PublicationConditions } from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit } from "./event-edits.js";
 import type { SessionInput } from "./session-list.js";
 import type { TicketTypeInput } from "./ticket-type-list.js";
@@ -53,8 +52,8 @@ import {
   DRAFT_OR_ONLINE,
   DRAFT_ONLY,
   detailsCorrected,
-  advanced,
-  assertEditable,
+  offerQuotaSet,
+  posterRepointed,
   linesReplaced,
 } from "./event-editing.js";
 import {
@@ -187,19 +186,22 @@ export class Event {
       DRAFT_ONLY,
       edit,
       (before, after) => assertSessionsHoldTaken(before, after, inUse),
+      null,
     );
     return this.follow(next) ? edit.changes : null;
   }
 
   /**
    * Remplace la liste des tarifs, dans l'ordre donné. Un tarif qui a des places
-   * prises reste, à son quota au moins. `null` : rien ne change.
+   * prises reste, à son quota au moins. En ligne, un payant demande un compte
+   * prêt, comme à la publication (`publishability.ts`). `null` : rien ne change.
    */
   setTicketTypes(
     inputs: readonly TicketTypeInput[],
     nextId: () => string,
     seenVersion: number,
     inUse: SeatsInUse,
+    cardAccountsReady: CardAccountsReady,
   ): LineChanges | null {
     const edit = ticketTypesEdit(this.state.content, inputs, nextId);
     const next = linesReplaced(
@@ -209,6 +211,7 @@ export class Event {
       DRAFT_OR_ONLINE,
       edit,
       (before, after) => assertTicketTypesHoldTaken(before, after, inUse),
+      cardAccountsReady,
     );
     return this.follow(next) ? edit.changes : null;
   }
@@ -218,27 +221,32 @@ export class Event {
   }
 
   /** Règle comment l'événement se paie (`event-pricing.ts`). `null` : rien ne change. */
-  setPayment(input: PaymentSettingsInput, seenVersion: number): SaidChange<string> | null {
-    const next = paymentSet(this.state, input, seenVersion, this.title);
+  setPayment(
+    input: PaymentSettingsInput,
+    seenVersion: number,
+    cardAccountsReady: CardAccountsReady,
+  ): SaidChange<string> | null {
+    const next = paymentSet(this.state, input, seenVersion, this.title, cardAccountsReady);
     this.state = next?.state ?? this.state;
     return next?.change ?? null;
   }
 
   /** Règle l'échelle de prix d'un tarif (`event-pricing.ts`). `null` : rien ne change. */
-  setPriceSteps(edit: LadderEdit, nextId: () => string, seenVersion: number): PriceChange | null {
-    const next = priceStepsSet(this.state, edit, nextId, seenVersion, this.title);
+  setPriceSteps(
+    edit: LadderEdit,
+    nextId: () => string,
+    seenVersion: number,
+    cardAccountsReady: CardAccountsReady,
+  ): PriceChange | null {
+    const { state, title } = this;
+    const next = priceStepsSet(state, edit, nextId, seenVersion, title, cardAccountsReady);
     this.state = next?.state ?? this.state;
     return next?.change ?? null;
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
   repointPoster(from: string, to: string): boolean {
-    if (this.state.content.details.posterUrl !== from) {
-      return false;
-    }
-    const { content } = this.state;
-    this.advance({ content: { ...content, details: { ...content.details, posterUrl: to } } });
-    return true;
+    return this.follow(posterRepointed(this.state, from, to));
   }
 
   /** Met en ligne. `false` : c'était déjà fait. */
@@ -278,13 +286,7 @@ export class Event {
    * @throws {InvalidOfferQuotaError} zéro, négatif ou non entier.
    */
   setOfferQuota(value: number | null, seenVersion: number): boolean {
-    const quota = checkedOfferQuota(value);
-    if (quota === this.state.offerQuota) {
-      return false;
-    }
-    assertEditable(this.state, seenVersion, this.title, DRAFT_OR_ONLINE);
-    this.advance({ offerQuota: quota });
-    return true;
+    return this.follow(offerQuotaSet(this.state, value, seenVersion, this.title));
   }
 
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */
@@ -341,9 +343,5 @@ export class Event {
   private follow(next: EventState | null): boolean {
     this.state = next ?? this.state;
     return next !== null;
-  }
-
-  private advance(change: Partial<Omit<EventState, "version">>): void {
-    this.state = advanced(this.state, change);
   }
 }

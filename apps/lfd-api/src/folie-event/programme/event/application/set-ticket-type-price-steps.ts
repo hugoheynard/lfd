@@ -1,5 +1,6 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/index.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
@@ -7,6 +8,7 @@ import type { PriceStepInput } from "../domain/entities/price-ladder.js";
 import { TICKET_TYPE_FACTS, TICKET_TYPE_SUBJECT } from "../domain/event-facts.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { changeEvent } from "./event-support.js";
+import { cardAccountsReady } from "./publication-checks.js";
 
 export class SetTicketTypePriceStepsCommand {
   constructor(
@@ -24,6 +26,7 @@ export class SetTicketTypePriceStepsCommand {
  * Règle l'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : les marches
  * écrites d'avance, et un changement à la main, daté de l'horloge et signé de
  * la personne. Chaque changement d'échelle laisse son fait, avant et après.
+ * En ligne, un tarif rendu payant demande un compte prêt, relu chez `payment`.
  */
 @CommandHandler(SetTicketTypePriceStepsCommand)
 export class SetTicketTypePriceStepsHandler implements ICommandHandler<
@@ -35,6 +38,7 @@ export class SetTicketTypePriceStepsHandler implements ICommandHandler<
     private readonly events: EventRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly methods: PaymentMethodsOfEntity,
   ) {}
 
   execute(command: SetTicketTypePriceStepsCommand): Promise<void> {
@@ -44,9 +48,10 @@ export class SetTicketTypePriceStepsHandler implements ICommandHandler<
     return changeEvent(
       { desk: this.desk, events: this.events, clock: this.clock },
       { id: command.eventId, staffUserId },
-      (event) => {
+      async (event) => {
+        const ready = await cardAccountsReady(this.methods, event.legalEntityId);
         const edit = { ticketTypeId: command.ticketTypeId, steps: command.steps, manual };
-        const change = event.setPriceSteps(edit, () => this.ids.next(), command.version);
+        const change = event.setPriceSteps(edit, () => this.ids.next(), command.version, ready);
         return change === null
           ? null
           : {

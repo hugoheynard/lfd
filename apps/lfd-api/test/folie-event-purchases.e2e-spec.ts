@@ -34,7 +34,6 @@ import {
 const clock = new FixedClock(new Date());
 let ctx: E2eContext;
 let arcs: string;
-let isere: string;
 let image: string;
 
 beforeAll(async () => {
@@ -52,7 +51,7 @@ afterAll(async () => {
 beforeEach(async () => {
   clock.set(new Date());
   await ctx.reset();
-  ({ arcs, isere } = await eventScene(ctx));
+  ({ arcs } = await eventScene(ctx));
   image = await poster(ctx, 934);
   await linkAccount(ctx, arcs);
 });
@@ -156,24 +155,6 @@ describe("Folie Event — payer une sélection", () => {
       PRICE_CENTS,
       PRICE_CENTS,
     ]);
-  });
-
-  it("refuse le compte d'une autre société, sans rien créer chez le prestataire", async () => {
-    const event = await sellingEvent(ctx, isere, image, {
-      capacity: 10,
-      pricedAfterPublication: true,
-    });
-    const selection = await opened(ctx, event);
-    await hold(ctx, event, selection, 1).expect(202);
-    const before = provider(ctx).issued.length;
-    await pay(ctx, selection).expect(409);
-    expect(provider(ctx).issued).toHaveLength(before);
-    expect(
-      await ctx.prisma.cardPayment.count({ where: { subjectType: "folie_event_order" } }),
-    ).toBe(0);
-    // Refusé avant la transaction 1 : la sélection reste ouverte, aucune commande.
-    expect(await selectionInBase(selection.id)).toEqual({ state: "open", holds: ["held"] });
-    expect(await ctx.prisma.folieEventPurchase.count()).toBe(0);
   });
 
   it("prepare refusé : la sélection rouvre, ses gardes repassent held, et le paiement suivant aboutit", async () => {

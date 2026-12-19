@@ -1,6 +1,10 @@
 import { Event } from "../event.js";
 import type { PaymentSettingsInput } from "../event-payment.js";
-import { missingToPublish, type PublicationConditions } from "../publishability.js";
+import {
+  missingToPublish,
+  missingToStayOnline,
+  type PublicationConditions,
+} from "../publishability.js";
 import { NO_SEATS_IN_USE } from "../seats-in-use.js";
 
 // Les dates ne se comparent qu'entre elles.
@@ -41,8 +45,9 @@ function content(priceCents: number) {
     () => `t${String((n += 1))}`,
     1,
     NO_SEATS_IN_USE,
+    [],
   );
-  event.setPayment(PAYMENT, 2);
+  event.setPayment(PAYMENT, 2, []);
   const { sessions, ticketTypes } = event.toPersistence();
   return {
     details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png" },
@@ -80,5 +85,18 @@ describe("Publier un payant : le compte doit encaisser pour la société (plan-e
 
   it("un événement gratuit ne lit pas les comptes", () => {
     expect(missingToPublish(content(0), conditions([]))).toEqual(["ajoutez une séance"]);
+  });
+});
+
+describe("Écrire sur un payant en ligne : la même règle qu'à la publication (plan-e4, § 13)", () => {
+  it("relit le compte quand le geste touche aux prix ou au paiement", () => {
+    expect(missingToStayOnline(content(2500), [])).toContain(
+      "faites rattacher un compte de carte prêt à la société : « lfc-stripe » n'encaisse pas pour elle",
+    );
+    expect(missingToStayOnline(content(2500), ["lfc-stripe"])).toEqual(["ajoutez une séance"]);
+  });
+
+  it("un geste qui ne touche ni aux prix ni au paiement ne relit pas le compte", () => {
+    expect(missingToStayOnline(content(2500), null)).toEqual(["ajoutez une séance"]);
   });
 });

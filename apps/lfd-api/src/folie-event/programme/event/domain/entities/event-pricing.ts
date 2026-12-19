@@ -7,6 +7,7 @@ import {
   type PaymentSettingsInput,
 } from "./event-payment.js";
 import type { EventState } from "./event-state.js";
+import type { CardAccountsReady } from "./publishability.js";
 import { sayStep, stepsFrom, type ManualPrice, type PriceStepInput } from "./price-ladder.js";
 
 /** Un changement dit en mots, pour le journal. */
@@ -29,6 +30,7 @@ interface Written<C> {
 /**
  * L'état après des réglages de paiement saisis ; `null` : ils disaient déjà
  * cela. En brouillon ou en ligne ; une date de rendez-vous retient la retouche.
+ * En ligne, le compte doit encaisser pour la société (`cardAccountsReady`).
  *
  * @throws {InvalidPaymentSettingsError} un réglage impossible.
  */
@@ -37,6 +39,7 @@ export function paymentSet(
   input: PaymentSettingsInput,
   seenVersion: number,
   title: string,
+  cardAccountsReady: CardAccountsReady,
 ): Written<SaidChange<string>> | null {
   const before = state.content.payment;
   const payment = checkedPayment(input);
@@ -45,7 +48,10 @@ export function paymentSet(
   }
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
   return {
-    state: written(state, { ...state.content, payment }, title, { byHand: true }),
+    state: written(state, { ...state.content, payment }, title, {
+      byHand: true,
+      cardAccountsReady,
+    }),
     change: { from: sayPayment(before), to: sayPayment(payment) },
   };
 }
@@ -59,7 +65,8 @@ export interface LadderEdit {
 
 /**
  * L'état après l'échelle d'un tarif réglée ; `null` : elle disait déjà cela.
- * Les places gardées et les billets ne bougent pas : leur prix est figé.
+ * Les places gardées et les billets ne bougent pas : leur prix est figé. En
+ * ligne, un tarif rendu payant demande un compte prêt (`cardAccountsReady`).
  *
  * @throws {UnknownEventLineError} un tarif que l'événement n'a pas.
  * @throws {InvalidPriceStepError} une marche impossible, ou hors des bornes.
@@ -70,6 +77,7 @@ export function priceStepsSet(
   nextId: () => string,
   seenVersion: number,
   title: string,
+  cardAccountsReady: CardAccountsReady,
 ): Written<PriceChange> | null {
   const { ticketTypes } = state.content;
   const type = ticketTypes.find(({ id }) => id === edit.ticketTypeId);
@@ -85,7 +93,10 @@ export function priceStepsSet(
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
   const next = ticketTypes.map((line) => (line.id === type.id ? { ...line, steps } : line));
   return {
-    state: written(state, { ...state.content, ticketTypes: next }, title, { byHand: true }),
+    state: written(state, { ...state.content, ticketTypes: next }, title, {
+      byHand: true,
+      cardAccountsReady,
+    }),
     change: { ticketTypeId: type.id, ticketTypeName: type.name.fr, from, to },
   };
 }
