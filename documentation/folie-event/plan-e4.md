@@ -1,5 +1,13 @@
-# Folie Event — plan du lot E4 : vendre, en essai interne
+# Folie Event — plan du lot E4 : vendre
 
+> 🔁 **Repris le 2026-12-19 avec les réponses de Hugo (§ 3 bis)** : l'entité légale et ses
+> moyens de paiement (§ 6), la vente au public dès E4 (§ 5.8), la TVA de l'événement (§ 5.1),
+> deux réglages par événement (§ 5.1). Là où le texte ancien et le § 3 bis divergent, le
+> § 3 bis et les sections reprises l'emportent.
+>
+> 🔁 **Contredit à nouveau par `vitruve` le 2026-12-19** : ses objections sont tranchées
+> au § 13, qui l'emporte sur le reste du texte.
+>
 > 📝 **Plan, 2026-12-18. Rien n'est bâti. Contredit par `vitruve` le 2026-12-18** : ses
 > trois bloquants et ses objections sérieuses sont repris dans le texte (§ 5.2, § 5.3,
 > § 5.5, § 5.6, § 6, § 7, § 9, § 10) et dans les questions (§ 3). Il met en œuvre le lot E4 du
@@ -117,6 +125,23 @@ Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
 11. **Durée du panier : un réglage par événement**, 10 minutes par défaut ;
     une réservation en cours de paiement tient jusqu'à l'expiration du paiement.
 
+### Ce que les réponses changent, en simple
+
+- **L'équipe choisit l'entité légale de l'événement** (déjà le cas, figée au premier
+  billet). Les **moyens de paiement** se lisent sur cette entité :
+  - **carte** — l'entité a au moins un compte Stripe rattaché et prêt ;
+  - **banque (virement)** — l'entité a un compte créancier confirmé.
+    L'achat ne propose que les moyens que l'entité a **et** que l'événement garde cochés.
+- 🔴 **Le virement arrive en E5, pas en E4.** Payer par virement demande de montrer
+  l'IBAN, et la règle de la maison est que l'IBAN ne paraît que **sur la facture**
+  (jamais dans un e-mail). La facture est E5 (question 9 d'E5 : une facture par achat).
+  E4 bâtit la carte et le **réglage** « virement » (refusé à la publication tant qu'E5
+  n'est pas là). Décidé par l'auteur du plan ; doute écrit au § 12.
+- **Le compte Stripe de La Folie Coffee** (`lfc-stripe`) peut être rattaché à son
+  entité : un événement de cette entité vend alors par carte **sans compte neuf**. Un
+  événement d'une autre entité attend qu'un compte Stripe soit ouvert à son nom et
+  déclaré (geste de Hugo : créer le compte, poser trois secrets).
+
 ## 4. Ce qui existe, ouvert le 2026-12-18
 
 Tout ce qui suit est vérifié le 2026-12-18 dans le worktree `feat/folie-event`.
@@ -159,9 +184,24 @@ Tout ce qui suit est vérifié le 2026-12-18 dans le worktree `feat/folie-event`
   centimes TTC). Obligatoire dès que le prix
   est positif ; un tarif gratuit n'en a pas besoin.
 - **Publier un payant** demande, en plus d'aujourd'hui : un taux sur chaque tarif
-  payant, un **compte d'encaissement prêt** de la société de l'événement (§ 6), et que
-  l'événement soit en **essai interne** tant que E5 n'est pas bâti (question 2). Ces
+  payant, un **compte d'encaissement prêt** de la société de l'événement (§ 6). Plus
+  d'« essai interne » (question 2 bis : public dès E4, § 5.8). Ces
   manques s'ajoutent à `missingContent` / `missingToPublish`, dits comme des gestes.
+- 🔁 **La TVA de l'événement** (question 3 bis) : `event.vat_rate_percent`
+  (`NUMERIC(5,2)`, nullable) porte le taux ; `ticket_type.vat_rate_percent` devient
+  **une exception**, nullable. Le taux d'un tarif = son exception, sinon celui de
+  l'événement. Publier un payant demande qu'un taux soit résolu pour chaque tarif payant.
+  Une seule fonction du domaine, `resolveVatRate(event, ticketType)`, sert la garde, le
+  billet et la simulation.
+- 🔁 **Deux réglages de l'événement**, avec défaut, sur l'agrégat `Event` :
+  - `hold_minutes` (défaut **10**, borné de 5 à 30) — la durée d'une sélection ;
+  - `late_payment_policy` (`refund` par défaut, ou `overbook`) — ce que fait un
+    paiement arrivé après l'échéance quand il n'y a plus de place (§ 5.3).
+    Les deux sont **figés sur la sélection** à sa création (`expires_at` calculé, politique
+    recopiée) : changer le réglage ne touche pas une sélection ouverte.
+- 🔁 **Les moyens acceptés** : `event.payment_methods` (tableau `card`, `transfer`).
+  Publier un payant demande au moins un moyen **coché et disponible** sur l'entité ;
+  `transfer` est refusé tant qu'E5 n'est pas bâti (« Ce que les réponses changent »).
 - **Gratuit reste gratuit** pour ses inscrits (concept § 4.11) : un tarif qui a des
   billets à 0 € ne devient pas payant. La règle d'aujourd'hui (« un tarif gratuit publié
   ne devient pas payant après coup ») reste.
@@ -185,7 +225,8 @@ unit_price_cents, vat_rate_percent, price_rule, state, email_hash)`, `state` dan
   `paying`, `converted`, `released`. Seule une transition `held → released` rend des places, par un
   `UPDATE … WHERE state = 'held' RETURNING` : une garde se rend une seule fois, même si
   l'échéance et le paiement se croisent.
-- **L'échéance** est posée à la création de la sélection, jamais repoussée. Un balayage
+- **L'échéance** est posée à la création de la sélection (`now + event.hold_minutes`,
+  § 5.1), jamais repoussée. Un balayage
   sur le cron de cinq minutes rend les gardes `held` échues.
 - 🔴 **Une garde en cours de paiement n'échoit pas seule.** Payer fait passer les gardes
   `held → paying`. Une garde `paying` ne se rend **jamais** tant que son intention peut
@@ -251,12 +292,18 @@ sequenceDiagram
   - commande déjà payée : `already_applied`. **L'émission est idempotente** : la commande
     porte `paid_at`, posé une fois, et les billets naissent avec lui ;
   - gardes rendues (le cas rare où le prestataire a encaissé après avoir confirmé
-    l'annulation) : on **reprend** les places s'il en reste, aux prix figés ; sinon la
-    commande passe `paid_unfulfilled` et **rend `refused`** : `payment` passe la ligne
-    payée et publie le fait avec `refused: true`
-    (`intent-outcome-recorder.ts:84-87`), le remboursement suivra le chemin habituel en
-    E5. Folie Event sonne **sa propre cloche** et publie
-    `folie_event_purchase.unfulfilled` (question 7).
+    l'annulation) : on **reprend** les places s'il en reste, aux prix figés ; sinon, selon la
+    **politique figée sur la sélection** (§ 5.1) :
+    - `overbook` : les places sont reprises **sans condition de jauge** (`UPDATE … SET
+taken = taken + n` sans le `WHERE` de capacité), les billets naissent, la commande
+      note `overbooked = true` et Folie Event sonne sa cloche ; la jauge affichée dit le
+      dépassement ;
+    - `refund` (défaut) : la
+      commande passe `paid_unfulfilled` et **rend `refused`** : `payment` passe la ligne
+      payée et publie le fait avec `refused: true`
+      (`intent-outcome-recorder.ts:84-87`), le remboursement suivra le chemin habituel en
+      E5. Folie Event sonne **sa propre cloche** et publie
+      `folie_event_purchase.unfulfilled` (question 7).
 - **`onPaymentFailed`** : les gardes restent `paying` sur la même intention (on réessaie
   dessus), jusqu'à l'échéance de l'intention (§ 5.2),
   pour réessayer sans tout ressaisir (concept § 4.2).
@@ -345,6 +392,26 @@ la ligne passe à`released`. Elle suit les gardes de sa sélection, dans le mêm
   **regroupée** par l'écran : la base est facturée à l'opération.
 - Le détail par type de téléphone (question 10) n'est pas dans ce lot.
 
+### 5.8 Vendre au public dès E4 (question 2 bis)
+
+- **Aucune garde « personnel seul »** : `FolieEventStaffBuyerGuard` n'existe pas.
+- 🔴 **Garder des places est public, donc se défend** : un robot qui garde toute la
+  jauge dix minutes, en boucle, ferme la vente sans rien payer.
+  - débit par adresse IP sur la création de sélection et l'ajout de ligne
+    (`@Throttle`, la forme de la route d'inscription) ;
+  - plafond par **adresse e-mail** sur toute la sélection (§ 5.2) et **une seule
+    sélection ouverte par e-mail et par événement** (unicité partielle en SQL sur
+    `state = 'open'`) ;
+  - le secret de la sélection (comme le lien des billets) est exigé pour la lire,
+    l'étendre et la payer.
+    Ce n'est pas une file d'attente (E7) : aucune vente à fort trafic avant elle.
+- **Rembourser avant E5** se fait à la main : l'équipe **annule les billets** dans le
+  back-office (geste d'E2.5, qui rend les places) **puis** rembourse dans Stripe.
+  L'écran d'annulation d'un billet payé le dit en toutes lettres. Ni l'un ni l'autre
+  ne se fait seul.
+- 🔴 **Facture** : la vente au public en E4 se fait **sans facture** (E5). Doute écrit
+  au § 12 : à faire confirmer par l'expert-comptable avant la première vente réelle.
+
 ## 6. Le compte par événement (payment)
 
 Le seul changement de fond hors de `folie-event` (concept § 8).
@@ -356,6 +423,13 @@ Le seul changement de fond hors de `folie-event` (concept § 8).
 | Une lecture `CardAccountsOfEntity` dans `payment/channels/requests/` : les comptes **prêts** (déclarés, secrets présents) d'une société                                                                                                                                                                                                                                                                                                                      | l'écran de l'événement ne propose que ceux-là ; la publication les vérifie                                                                            |
 | Un choix **par sujet** dans `CardAccountChoice`, utilisé par **les quatre appelants** : `prepare` (`block-card-payments.ts:68`) reçoit le compte nommé ; `adopt` (`:183`) et les libellés (`labels/block-card-payment-labels.ts:54`) **relisent le compte sur la ligne du paiement** ; la clé publique (`queries/get-card-publishable-key.handler.ts:20`) se demande **par commande** (`folie_event_order`, id), le compte relu sur la commande par le sujet | sans quoi trois des quatre lèvent `NoCardAccountForSubjectTypeError` : `folie_event_order` n'a pas de défaut. La Folie Coffee garde le choix par type |
 | `payment` **vérifie** que le compte nommé est rattaché à la société passée, et prêt ; sinon un refus nommé                                                                                                                                                                                                                                                                                                                                                   | encaisser pour une autre société est refusé par le bloc qui encaisse                                                                                  |
+
+🔁 **Les moyens de l'entité** : une lecture `PaymentMethodsOfEntity` dans
+`payment/channels/requests/` rend, pour une entité, `card` (au moins un compte rattaché
+et prêt, avec leurs noms) et `transfer` (compte créancier confirmé, lu par `payment` dans
+`legal-entities/channels/readings/` — `CreditorAccountOf.missingToCollect` vide). C'est
+`payment` qui la sert, puisque c'est lui qui encaisse ; `folie-event` ne lit pas
+`legal-entities` pour cela.
 
 L'événement garde le nom du compte (`event.card_account`, nullable). Le compte peut
 changer en cours de vente parmi ceux de la même société ; les paiements déjà faits
@@ -389,33 +463,36 @@ Toutes **additives** (`CLAUDE.md` § 0). Schéma `folie_event` sauf mention.
 | `ticket_type.vat_rate_percent` (`NUMERIC(5,2)`), `floor_cents`, `ceiling_cents`, `hidden` | taux entre 0 et 100 ; `floor ≤ price ≤ ceiling` quand posés                                                                                                                                                                                                                                                                                                                         |
 | `ticket_type_price_step`                                                                  | une marche : un seuil **ou** une date ; prix dans les bornes                                                                                                                                                                                                                                                                                                                        |
 | `ticket_type_stock.sold`, `high_water`                                                    | `0 ≤ sold ≤ taken`, `high_water ≥ sold`                                                                                                                                                                                                                                                                                                                                             |
-| `event.card_account`                                                                      | en texte, sans clé (autre bloc). Aucune colonne « public / essai » : l'ouverture au public est E5                                                                                                                                                                                                                                                                                   |
+| `event.card_account`                                                                      | en texte, sans clé (autre bloc). Aucune colonne « public / essai » : la vente s'ouvre à la publication (§ 5.8)                                                                                                                                                                                                                                                                      |
+| `event.vat_rate_percent`, `hold_minutes`, `late_payment_policy`, `payment_methods`        | taux entre 0 et 100 ; `hold_minutes` entre 5 et 30, défaut 10 ; politique dans `refund`, `overbook`, défaut `refund` ; moyens ⊂ `card`, `transfer`. Recopiés sur une date d'événement récurrent comme le reste (`plan-e1.md` § 5.4)                                                                                                                                                 |
+| `ticket_type.vat_rate_percent` devient l'exception                                        | nullable ; le taux résolu est exigé par l'agrégat à la publication, pas en SQL                                                                                                                                                                                                                                                                                                      |
+| `selection.expires_at`, `late_payment_policy`, `paying_until`                             | recopiés à la création, jamais modifiés ; `paying_until ≤ expires_at + 15 min` (§ 13)                                                                                                                                                                                                                                                                                               |
+| `purchase.state` (`open`, `paid`, `paid_unfulfilled`, `refunded_by_hand`), `overbooked`   | `paid_at` posé une fois ; `refunded_by_hand_by/at` ensemble                                                                                                                                                                                                                                                                                                                         |
 | `selection`, `seat_hold`                                                                  | une échéance non nulle ; `count > 0` ; aucun `DELETE` (déclencheur)                                                                                                                                                                                                                                                                                                                 |
 | `purchase` (sujet `folie_event_order`)                                                    | total `≥ 0` en centimes ; `purchase_one_per_selection` ; `paid_at` posé une fois ; aucun `DELETE`                                                                                                                                                                                                                                                                                   |
 | `promo_use`                                                                               | une par code et par sélection ; état `held`, `paying`, `converted`, `released`                                                                                                                                                                                                                                                                                                      |
 | `promo_code`                                                                              | `used ≤ max_uses` ; code unique par événement, insensible à la casse                                                                                                                                                                                                                                                                                                                |
 | `ticket.purchase_id`, `print_vat_rate_percent`, `print_mention` élargi                    | `ticket_issued_by` élargi, une origine et une seule                                                                                                                                                                                                                                                                                                                                 |
 | `funnel_step`                                                                             | `count ≥ 0`, clé `(event_id, session_id, step, day)`                                                                                                                                                                                                                                                                                                                                |
-| `payment.card_account_entity`                                                             | `account` dans la liste du registre ; un compte, une société                                                                                                                                                                                                                                                                                                                        |
+| `payment.card_account_entity`                                                             | `account` dans la liste du registre ; **unicité sur la paire** (compte, société) : un compte peut servir plusieurs sociétés (§ 13, point 6) ; **aucune suppression** (déclencheur)                                                                                                                                                                                                  |
 | `payment.card_payment_account_known`                                                      | élargi au compte neuf (question 1) : supprimer puis reposer dans la même migration, liste plus large. Un compte neuf se déclare en **quatre** endroits : `src/platform/config/card-accounts.ts`, ce `CHECK` (`lint:card-accounts`), et les listes que `container/__tests__/runtime-keys.spec.ts` confronte (`env-readers.ts`, `RUNTIME_KEYS` de `worker.ts`, la boucle du workflow) |
 
 ## 9. Les routes
 
-| Route                                                                                               | Qui                                                                                                          |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `POST /folie-event/public/selections`, `…/:id/lines`, `DELETE …/lines/:line` (rend la garde)        | staff connecté, garde `FolieEventStaffBuyerGuard`                                                            |
-| `GET /folie-event/public/selections/:id` (lignes, échéance, total)                                  | staff connecté (même garde) **et** le secret de la sélection, comme le lien des billets (`plan-e2.md` § 5.2) |
-| `POST /folie-event/public/selections/:id/pay` → instruction de collecte                             | même chose                                                                                                   |
-| `GET /folie-event/public/purchases/:id/card-key` → clé publique du compte de la commande            | même chose                                                                                                   |
-| `POST /folie-event/public/funnel`                                                                   | public, limité en débit                                                                                      |
-| `PUT /folie-event/admin/events/:id/card-account`, `…/ticket-types/:id/price-steps`, `…/promo-codes` | `folie_event_events`                                                                                         |
-| `GET /folie-event/admin/events/:id/revenue-simulation`, `…/funnel`, `…/orders`                      | `folie_event_events`                                                                                         |
-| `PUT /payment/admin/card-accounts/:account/entity`                                                  | droit neuf `payment_accounts`                                                                                |
+| Route                                                                                                                                                                                              | Qui                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `POST /folie-event/public/selections`, `…/:id/lines`, `DELETE …/lines/:line` (rend la garde)                                                                                                       | public, limité en débit par IP (§ 5.8) ; la ligne demande le secret de la sélection    |
+| `GET /folie-event/public/selections/:id` (lignes, échéance, total)                                                                                                                                 | public, avec le secret de la sélection, comme le lien des billets (`plan-e2.md` § 5.2) |
+| `POST /folie-event/public/selections/:id/pay` → instruction de collecte                                                                                                                            | même chose                                                                             |
+| `GET /folie-event/public/purchases/:id/card-key` → clé publique du compte de la commande                                                                                                           | même chose                                                                             |
+| `POST /folie-event/public/funnel`                                                                                                                                                                  | public, limité en débit                                                                |
+| `PUT /folie-event/admin/events/:id/payment` (moyens, compte, taux, durée de garde, politique), `PUT /folie-event/admin/events/:id/card-account`, `…/ticket-types/:id/price-steps`, `…/promo-codes` | `folie_event_events`                                                                   |
+| `GET /folie-event/admin/events/:id/revenue-simulation`, `…/funnel`, `…/orders`                                                                                                                     | `folie_event_events`                                                                   |
+| `PUT /payment/admin/card-accounts/:account/entity`                                                                                                                                                 | droit neuf `payment_accounts`                                                          |
 
 Tout `@Query` passe par `ZodQuery` ; une lecture sur un identifiant inconnu rend 404.
-🔴 **Toutes** les routes d'achat payant portent `FolieEventStaffBuyerGuard` en E4,
-lectures comprises. Le retirer est un changement de code du lot E5, pas un réglage :
-aucun public ne paie avant que rembourser et facturer existent.
+Les routes d'achat sont publiques (§ 5.8) ; leur défense est le débit, le secret de la
+sélection et les plafonds par e-mail, pas une garde de personnel.
 
 ## 10. Les tests
 
@@ -442,17 +519,25 @@ aucun public ne paie avant que rembourser et facturer existent.
 
 Chacun se déploie seul ; aucun n'ouvre la vente avant E4.6.
 
-| Sous-lot | Contenu                                                                                                                                                                                                                                                      | Déployable parce que                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| **E4.0** | Le droit `payment_accounts`, sans l'accorder ; la table `card_account_entity`, son geste et la lecture `CardAccountsOfEntity`                                                                                                                                | rien ne la lit encore                                                        |
-| **E4.1** | Le compte neuf (question 1) aux quatre endroits ; le choix par sujet dans les **quatre** appelants de `CardAccountChoice` (`prepare`, `adopt`, libellés, clé publique) et sa vérification ; la flèche `payment → legal-entities` si la question 8 la retient | La Folie Coffee garde son chemin par défaut, ses e2e le prouvent             |
-| **E4.2** | Le tarif payant : taux, bornes, marches, `high_water`, `priceAt`, simulation, historique. La publication d'un payant **reste refusée**                                                                                                                       | on écrit des prix, on n'en vend aucun                                        |
-| **E4.3** | La sélection et la garde, avec l'échéance et son balayage, sur des tarifs gratuits d'abord                                                                                                                                                                   | une garde sans paiement ne coûte rien et éprouve la jauge                    |
-| **E4.4** | La commande, le sujet `folie_event_order`, la frontière `folie-event → payment` (matrice et porte), le billet payé                                                                                                                                           | testé en e2e et en mode test du prestataire, publication toujours fermée     |
-| **E4.5** | Codes promo et tarifs cachés                                                                                                                                                                                                                                 | s'appuie sur la commande, sans l'ouvrir                                      |
-| **E4.6** | La publication d'un payant, achat réservé au staff par `FolieEventStaffBuyerGuard` ; la mesure du parcours ; l'essai réel de l'équipe sur un petit montant                                                                                                   | ouverte au staff seul ; l'ouverture au public est un changement de code d'E5 |
+| Sous-lot | Contenu                                                                                                                                                                                                              | Déployable parce que                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **E4.0** | Le droit `payment_accounts`, sans l'accorder ; la table `card_account_entity`, son geste ; la flèche `payment → legal-entities` (matrice et porte) ; les lectures `CardAccountsOfEntity` et `PaymentMethodsOfEntity` | rien ne la lit encore                                                    |
+| **E4.1** | Le compte neuf (question 1) aux quatre endroits ; le choix par sujet dans les **quatre** appelants de `CardAccountChoice` (`prepare`, `adopt`, libellés, clé publique) et sa vérification                            | La Folie Coffee garde son chemin par défaut, ses e2e le prouvent         |
+| **E4.2** | Le tarif payant : taux, bornes, marches, `high_water`, `priceAt`, simulation, historique. La publication d'un payant **reste refusée**                                                                               | on écrit des prix, on n'en vend aucun                                    |
+| **E4.3** | La sélection et la garde, avec l'échéance et son balayage, sur des tarifs gratuits d'abord                                                                                                                           | une garde sans paiement ne coûte rien et éprouve la jauge                |
+| **E4.4** | La commande, le sujet `folie_event_order`, la frontière `folie-event → payment` (matrice et porte), le billet payé                                                                                                   | testé en e2e et en mode test du prestataire, publication toujours fermée |
+| **E4.5** | Codes promo et tarifs cachés                                                                                                                                                                                         | s'appuie sur la commande, sans l'ouvrir                                  |
+| **E4.6** | La publication d'un payant (carte seulement) ; la défense publique (§ 5.8) ; la mesure du parcours ; un essai réel de l'équipe sur un petit montant avant toute annonce                                              | la vente s'ouvre événement par événement, à la publication               |
 
 ## 12. Ce que ce plan n'a pas vérifié
+
+- 🔁 **Vendre au public sans facture en E4** : pour une prestation à un particulier, une
+  note est due au-delà d'un montant (25 € TTC) ou si le client la demande. **Non tranché
+  par un juriste** ; à faire confirmer par l'expert-comptable avant la première vente
+  réelle — sinon E4.6 attend la facture d'E5.
+- 🔁 **Le virement repoussé à E5** : décidé par l'auteur pour tenir « IBAN seulement sur
+  la facture ». Si Hugo veut le virement avant, il faut d'abord trancher où l'IBAN se
+  montre à l'acheteur.
 
 - **Apple Pay et Google Pay** : supposés venir du formulaire Stripe déjà servi
   (`CardCollection` `embedded`). Le domaine du site d'achat doit être déclaré chez
@@ -462,3 +547,58 @@ Chacun se déploie seul ; aucun n'ouvre la vente avant E4.6.
   pas mesuré ; il le sera sur l'essai réel (base facturée à l'opération).
 - **La file à débit contrôlé** (E7) n'existe pas : aucune vente à fort trafic avant elle
   (concept § 11).
+
+## 13. Ce que `vitruve` a contredit le 2026-12-19, et ce qui est retenu
+
+Ce paragraphe l'emporte sur le reste du texte.
+
+1. **BLOQUANT — un robot tenait les places 50 minutes en appelant `pay` sans payer.**
+   Retenu :
+   - `pay` n'est permis qu'**avant** `expires_at`, une seule fois par sélection ;
+   - l'intention porte une échéance **`paying_until = expires_at + 15 min`**, au plus ;
+     le balayage l'annule passé ce temps (la règle « on ne rend qu'après annulation
+     confirmée » reste) ;
+   - une **seule sélection non close** (`open` **ou** `paying`) par e-mail et par
+     événement, et **au plus trois par IP et par événement** sur les 30 dernières minutes,
+     comptées en base (table, pas mémoire de processus) ;
+   - le risque restant (des e-mails non vérifiés, des IP qui tournent) est **accepté
+     jusqu'à E7** et écrit ici : une place tenue sans payer l'est au plus `hold_minutes +
+15` minutes.
+2. **BLOQUANT — le garde de débit cité limite par e-mail, et en mémoire.** Retenu : la
+   clé par IP est l'adresse cliente que pose la passerelle (`x-lfc-client-ip`, la même
+   que le limiteur global), et le compte « trois sélections par IP » vit **en base**
+   (point 1), donc juste sur plusieurs instances. `@Throttle` (en mémoire) reste un
+   premier filtre, sans être la défense.
+3. **BLOQUANT — le porteur peut rendre un billet payé** (`return-ticket.ts`), qui
+   revendrait la place en gardant l'argent. Retenu : en E4, **un billet issu d'une
+   commande ne se rend pas par son porteur** ; refus nommé : « Un billet payé ne se rend
+   pas en ligne : écrivez-nous pour un remboursement. » Seule l'équipe l'annule (E2.5),
+   et l'annulation d'un billet payé ouvre la commande dans « À rembourser » (point 5).
+4. **SÉRIEUX — `late_payment_policy` ne joue presque jamais.** Retenu : le réglage
+   reste (choix de Hugo), et l'écran le dit tel quel : « Rare : seulement si la banque
+   confirme un paiement après la fin du délai. » Un e2e `overbook` prouve que `taken`
+   peut dépasser la capacité, que la prise suivante est refusée, et que l'égalité du
+   § 10 tient.
+5. **SÉRIEUX — l'argent encaissé sans geste avant E5.** Retenu : une liste **« À
+   rembourser »** dans le back-office (commandes `paid_unfulfilled`, et commandes dont
+   un billet payé a été annulé par l'équipe), avec la cloche. Le geste « Remboursé à la
+   main » passe la commande `refunded_by_hand` (qui, quand) : **aucun rapprochement
+   automatique avec Stripe en E4**, c'est E5. Non vérifié : ce que `payment` fait d'un
+   remboursement fait dans le tableau de bord Stripe ; E4 ne s'y appuie pas.
+6. **SÉRIEUX — `lfc-stripe` sert sans doute plusieurs sociétés** (la facture payée par
+   carte du commerce porte un `legalEntityId`,
+   `prisma-card-invoice-outcomes.ts`, vérifié le 2026-12-19). Retenu : **unicité sur la
+   paire**, un compte peut être rattaché à plusieurs sociétés (§ 8).
+7. **SÉRIEUX — colonnes manquantes au § 8** : ajoutées.
+8. **SÉRIEUX — sous-lots** : `PaymentMethodsOfEntity` et la flèche `payment →
+legal-entities` sont en E4.0, fermes (§ 11).
+9. **SÉRIEUX — détacher un compte en pleine vente.** Retenu : **on ne détache pas** en
+   E4 ; la table n'a ni suppression ni geste de retrait. Un compte rattaché par erreur se
+   corrige par Hugo, à la main, avec le geste écrit dans le runbook le jour où il arrive.
+10. **SÉRIEUX — vendre sans facture.** Retenu : **condition de sortie** — E4.6 se bâtit
+    et se teste, mais **ne part pas sur `main`** tant que l'expert-comptable n'a pas
+    répondu sur la vente sans facture (ou que la facture d'E5 n'est pas là).
+
+- **MINEUR** — `Selection` `expired` ⇔ toutes ses gardes `released` ; `resolveVatRate`
+  et la politique figée ont leurs tests de domaine ; `event.vat_rate_percent` se recopie
+  sur les dates récurrentes (§ 8).
