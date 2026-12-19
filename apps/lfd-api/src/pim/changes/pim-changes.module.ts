@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { DayVersionsModule } from "../../platform/day-versions/day-versions.module.js";
-import { PimDatabaseModule } from "../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../database/pim-database.module.js";
 import { PimContents, VersionedPimContents } from "./application/pim-contents.js";
 import { PimVersionSource } from "./application/pim-version.source.js";
 import { PrunePimChangesHandler } from "./application/prune-pim-changes.js";

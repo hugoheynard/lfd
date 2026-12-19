@@ -1,7 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
 import { PrismaOptionGroupHoldersReader } from "../../../pim/catalogue/product/infrastructure/prisma-option-group-holders.reader.js";
-import { PimDatabaseModule } from "../../../pim/infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../../pim/database/pim-database.module.js";
 import { OptionGroupHoldersReader } from "../../../pim/reference/product-options/domain/ports/option-group-holders.reader.js";
 
 /**

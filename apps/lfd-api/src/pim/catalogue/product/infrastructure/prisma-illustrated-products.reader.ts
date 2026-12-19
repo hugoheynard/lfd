@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { IllustratedProductsReader } from "../domain/ports/illustrated-products.reader.js";
 
 /** Une requête pour toute la liste, regroupée par fiche — jamais une par fiche. */

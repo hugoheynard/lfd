@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { MediaLibraryCensus } from "../../platform/storage/media-library-census.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 
 /**
  * Le recensement du fonds, pour la carte OPS : un `count()` sur la table de la

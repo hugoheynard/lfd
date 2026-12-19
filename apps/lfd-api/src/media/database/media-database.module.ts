@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { PrismaService } from "../../platform/database/prisma.service.js";
 
 import { MediaPrismaService } from "./media-prisma.service.js";
 

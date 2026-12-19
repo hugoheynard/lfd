@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import type { WriteTicket } from "../../../../platform/journal/scoped-journal.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
 import {
   CatalogRevisionRepository,

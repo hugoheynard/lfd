@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../platform/database/client/client.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { MediaPalettes, type PaletteOutcome } from "../domain/ports/media-palettes.js";
 import type { ImagePalette } from "../domain/value-objects/image-palette.js";
 

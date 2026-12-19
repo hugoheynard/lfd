@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
 import { VatRate, type VatRateSnapshot } from "../domain/entities/vat-rate.js";
 import { VatRateConflictError } from "../domain/errors/vat-rate-errors.js";

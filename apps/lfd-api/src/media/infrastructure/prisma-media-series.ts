@@ -7,7 +7,7 @@ import {
   type MediaSeriesLabel,
   type MediaSeriesListing,
 } from "../domain/ports/media-series.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { dayColumn, readDayColumn } from "./series-day.js";
 
 /** L'agrégat d'une série, rangé et relu. */

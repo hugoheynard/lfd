@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductTalliesReader, type ProductTally } from "../domain/ports/product-tallies.reader.js";
 
 /** L'adaptateur : le NOMBRE des déclinaisons et la présence d'une signature, compté en base. */

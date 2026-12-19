@@ -16,7 +16,7 @@ import { AllergenMatrixController } from "./allergen-matrix/http/allergen-matrix
 import { PdfAllergenMatrixRenderer } from "./allergen-matrix/infrastructure/pdf-allergen-matrix.renderer.js";
 import { RepositoryAllergenMatrixSource } from "./allergen-matrix/infrastructure/repository-allergen-matrix.source.js";
 import { VatRatesModule } from "../reference/vat-rates/vat-rates.module.js";
-import { PimDatabaseModule } from "../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../database/pim-database.module.js";
 import { PimChangesModule } from "../changes/pim-changes.module.js";
 import { ArchiveCategoryHandler } from "./category/application/archive-category.js";
 import { ArchiveProductHandler } from "./product/lifecycle/archive-product.js";

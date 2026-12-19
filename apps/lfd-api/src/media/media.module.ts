@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { MediaDatabaseModule } from "./infra/database/media-database.module.js";
+import { MediaDatabaseModule } from "./database/media-database.module.js";
 
 import { BrowseMediaLibraryHandler } from "./application/browse-media-library.js";
 import { ListMediaCarriersHandler } from "./application/list-media-carriers.js";

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { MediaCarriers } from "../channels/carriers/media-carriers.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import {
   type LibraryQuery,
   MediaLibraryReader,

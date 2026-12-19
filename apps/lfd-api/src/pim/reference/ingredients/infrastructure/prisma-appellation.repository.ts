@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { localizedColumn, readLocalizedColumn } from "../../../shared/json-readers.js";
 import { AppellationAggregate } from "../domain/entities/appellation.entity.js";
 import { AppellationCodeTakenError } from "../domain/errors/ingredient-errors.js";

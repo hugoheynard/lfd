@@ -1,5 +1,5 @@
-import type { Prisma } from "../../../platform/database/client/client.js";
-import type { PrismaService } from "../../../platform/database/prisma.service.js";
+import type { Prisma } from "../../platform/database/client/client.js";
+import type { PrismaService } from "../../platform/database/prisma.service.js";
 
 /**
  * **L'accès du référentiel à la base — et rien qu'à SES tables.**

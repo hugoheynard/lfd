@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { CategoryNamesReader } from "../domain/ports/category-names.reader.js";
 
 /** Un `findMany` sur les identifiants demandés. */

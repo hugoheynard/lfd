@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import type { CategorySnapshot } from "../domain/entities/category.js";
 import { AllCategoriesReader } from "../domain/ports/all-categories.reader.js";
 import { CATEGORY_WITH_VAT, toCategory } from "./prisma-category.repository.js";

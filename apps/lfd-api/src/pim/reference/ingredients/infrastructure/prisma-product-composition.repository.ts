@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductComposition } from "../domain/entities/product-composition.entity.js";
 import { IngredientNotFoundError } from "../domain/errors/ingredient-errors.js";
 import { ProductCompositionRepository } from "../domain/ports/product-composition.repository.js";

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { journalVersion } from "../../../platform/day-versions/journal-version.js";
-import { PimPrismaService } from "../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../database/pim-prisma.service.js";
 import { PimChangeVersionReader } from "../domain/ports/pim-change-version.reader.js";
 
 /** `max(id)` et `count(*)` de `pim.pim_change`, en une requête. */

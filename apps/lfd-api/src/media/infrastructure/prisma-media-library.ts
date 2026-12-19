@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { altColumn } from "./alt-columns.js";
 
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { UuidGenerator } from "../../platform/id/uuid-generator.js";
 import { isUniqueViolation } from "../../platform/database/json-columns.js";
 import { MediaAlreadyRegisteredError } from "../domain/errors/media-library-errors.js";

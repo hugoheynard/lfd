@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { isUniqueViolation } from "../../../../platform/database/json-columns.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { CatalogReemissionJob } from "../domain/entities/catalog-reemission-job.js";
 import { ReemissionAlreadyRunningError } from "../domain/errors/reemission-errors.js";
 import { ReemissionJobRepository } from "../domain/ports/reemission-job.repository.js";

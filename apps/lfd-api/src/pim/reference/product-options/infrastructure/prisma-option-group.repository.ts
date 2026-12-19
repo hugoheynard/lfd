@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { OptionGroup } from "../domain/entities/option-group.js";
 import { OptionGroupRepository } from "../domain/ports/option-group.repository.js";
 import {

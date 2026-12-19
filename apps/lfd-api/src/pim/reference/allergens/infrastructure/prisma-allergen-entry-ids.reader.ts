@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { AllergenEntryIdsReader } from "../domain/ports/allergen-entry-ids.reader.js";
 
 /** Un `findMany` sur les codes demandés, dans la transaction de l'appelant quand il y en a une. */

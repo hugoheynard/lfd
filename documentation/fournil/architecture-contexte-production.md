@@ -319,7 +319,7 @@ autres.
 
 La piste pour aller plus loin, métier par métier : un client Prisma restreint
 par sous-contexte, sur le modèle de `PimPrismaService`
-(`apps/lfd-api/src/pim/infra/database/pim-prisma.service.ts`), qui n'expose
+(`apps/lfd-api/src/pim/database/pim-prisma.service.ts`), qui n'expose
 que ses modèles. Lire la table d'un autre métier ne serait plus interdit : ça
 ne compilerait plus.
 

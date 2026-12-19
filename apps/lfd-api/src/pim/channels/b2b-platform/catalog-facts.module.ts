@@ -8,7 +8,7 @@ import { OrderTimeLimitationModule } from "../../order-time-limitation/order-tim
 import { CatalogRulesEmitter } from "../../order-time-limitation/domain/ports/catalog-rules.emitter.js";
 import { CatalogEmitter } from "../../shared/catalog-emitter.js";
 import { CatalogReemission } from "../../shared/catalog-reemission.js";
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { SalesContextsModule } from "../../reference/sales-contexts/sales-contexts.module.js";
 import { VatRatesModule } from "../../reference/vat-rates/vat-rates.module.js";
 import { ProductOptionsModule } from "../../reference/product-options/product-options.module.js";

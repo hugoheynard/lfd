@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { CategoryIdsReader } from "../domain/ports/category-ids.reader.js";
 
 /** L'adaptateur : la seule colonne `id`. */

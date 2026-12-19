@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductImageUsage } from "../domain/ports/product-image-usage.js";
 
 /** Les fiches qui portent une URL sous l'un des rôles demandés — `product_media` seul. */

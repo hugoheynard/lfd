@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { NutritionValuesRepository } from "../domain/ports/nutrition-values.repository.js";
 import type { NutritionValues } from "../domain/value-objects/nutrition-declaration.js";
 

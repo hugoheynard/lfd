@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AllergensModule } from "../allergens/allergens.module.js";
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { CreateAppellationHandler } from "./application/create-appellation.js";
 import { CreateIngredientHandler } from "./application/create-ingredient.js";

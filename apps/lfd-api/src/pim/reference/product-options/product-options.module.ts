@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { ArchiveOptionGroupHandler } from "./application/archive-option-group.js";
 import { CreateOptionGroupHandler } from "./application/create-option-group.js";
 import { ListOptionGroupsHandler } from "./application/list-option-groups.js";

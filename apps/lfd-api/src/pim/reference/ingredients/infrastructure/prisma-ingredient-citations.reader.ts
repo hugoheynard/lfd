@@ -5,7 +5,7 @@ import {
   type IngredientCitations,
 } from "../domain/ports/ingredient-citations.reader.js";
 import { readLocalizedColumn } from "../../../shared/json-readers.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { citedUnion } from "../application/ingredient-allergen-support.js";
 
 const CODES = { allergens: { select: { entry: { select: { code: true } } } } } as const;

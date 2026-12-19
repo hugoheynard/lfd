@@ -1,6 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 
-import { MediaDatabaseModule } from "../../../media/infra/database/media-database.module.js";
+import { MediaDatabaseModule } from "../../../media/database/media-database.module.js";
 import { PrismaMediaLibraryCensus } from "../../../media/infrastructure/prisma-media-library-census.js";
 import { MediaLibraryCensus } from "../../../platform/storage/media-library-census.js";
 

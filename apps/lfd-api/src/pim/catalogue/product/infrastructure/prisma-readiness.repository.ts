@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductReadiness } from "../domain/entities/product-readiness.js";
 import { ReadinessRepository } from "../domain/ports/readiness.repository.js";
 

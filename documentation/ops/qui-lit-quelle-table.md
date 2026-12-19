@@ -33,7 +33,7 @@ modèle, et `pnpm gate prisma-schema-layout` vérifie que le rangement dit vrai.
 
 ## 3. Le mur du référentiel — `PimPrismaService`
 
-`apps/lfd-api/src/pim/infra/database/pim-prisma.service.ts` est une classe
+`apps/lfd-api/src/pim/database/pim-prisma.service.ts` est une classe
 abstraite qui **énumère** les délégués que le référentiel atteint (28 modèles
 du schéma `pim`, plus `$queryRaw`). Le module la fait pointer par
 `useExisting` sur l'unique `PrismaService` : une seule connexion, une surface

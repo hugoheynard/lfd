@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import type { SkuAvailability } from "../domain/ports/sku-availability.js";
 import type { Sku } from "../domain/value-objects/sku.value-object.js";
 

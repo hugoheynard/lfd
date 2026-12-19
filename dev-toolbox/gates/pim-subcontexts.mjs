@@ -18,7 +18,7 @@
  *
  * ## Les arêtes admises
  *
- * - tout le monde lit le noyau : `shared/`, `journal/`, `changes/`, `infra/` ;
+ * - tout le monde lit le noyau : `shared/`, `journal/`, `changes/`, `database/` ;
  *   le noyau ne lit que le noyau ;
  * - un référentiel de base (`reference/*`) lit un autre référentiel de base,
  *   jamais `catalogue` ni `channels` ;
@@ -68,7 +68,7 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const DEBT_FILE = join(HERE, "pim-subcontexts-debt.json");
 
 export const ROOT_CONTEXT = "(racine)";
-const CORE = ["shared", "journal", "changes", "infra"];
+const CORE = ["shared", "journal", "changes", "database"];
 const REFERENCES = ["vat-rates", "sales-contexts", "allergens", "ingredients", "product-options"];
 const OTL = "order-time-limitation";
 const isReference = (context) => context.startsWith("reference/");

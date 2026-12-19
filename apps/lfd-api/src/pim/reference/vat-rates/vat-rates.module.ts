@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { SalesContextsModule } from "../sales-contexts/sales-contexts.module.js";
 import { CreateVatRateHandler } from "./application/create-vat-rate.js";

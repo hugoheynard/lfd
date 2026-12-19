@@ -438,7 +438,7 @@ const PORT_SURFACE = {
   // ni ses tables, ni ses règles, ni son vocabulaire.
   //
   // ✓ **Les trois emprunts sont tombés** (vérifié le 2026-10-10) :
-  // `pim/infra/database` avec le schéma `media`, `pim/journal` le 2026-09-23
+  // `pim/database` avec le schéma `media`, `pim/journal` le 2026-09-23
   // (`platform/journal/scoped-journal.ts`), et le 2026-10-10 le texte
   // localisé et les lecteurs `jsonb` — leur mécanique est en
   // `platform/i18n/` et `platform/database/json-columns.ts`, la LISTE des

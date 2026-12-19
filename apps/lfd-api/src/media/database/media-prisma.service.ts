@@ -1,4 +1,4 @@
-import type { PrismaService } from "../../../platform/database/prisma.service.js";
+import type { PrismaService } from "../../platform/database/prisma.service.js";
 
 /**
  * **L'accès de la médiathèque à la base — et rien qu'à SA table.**
@@ -15,10 +15,8 @@ import type { PrismaService } from "../../../platform/database/prisma.service.js
  * `category_media` — ce sont les tables des porteurs, et elle leur pose la
  * question par `MediaCarriers`.
  *
- * ⚠️ Elle empruntait `PimPrismaService` jusqu'au 2026-09-23, quand sa table
- * vivait encore dans le schéma `pim`. Ce n'était pas qu'un détail de câblage :
- * tant qu'elle passait par la surface du référentiel, elle pouvait atteindre
- * les 47 modèles que celle-ci déclare.
+ * ⚠️ Elle n'emprunte pas `PimPrismaService` : passer par la surface du
+ * référentiel lui ouvrirait tous les modèles que celle-ci déclare.
  */
 export abstract class MediaPrismaService {
   abstract readonly mediaAsset: PrismaService["mediaAsset"];

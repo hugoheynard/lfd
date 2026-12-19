@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 import { currentTransaction } from "../../../../platform/database/transaction.store.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { SalesContextLock } from "../domain/ports/sales-context.lock.js";
 
 /** Le verrou demandé hors d'une unité de travail : un défaut de code, pas un refus. */

@@ -4,4 +4,4 @@ node_modules
 
 # Prisma — client généré (regénéré au postinstall via `prisma generate`)
 /src/platform/database/client/
-/src/pim/infra/database/client/
+/src/pim/database/client/
