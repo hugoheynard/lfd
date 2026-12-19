@@ -935,6 +935,14 @@ export const staffResourceSchema = z.enum([
    */
   "folie_event_door",
   /**
+   * **Les comptes d'encaissement** — rattacher un compte de carte à une
+   * société (`documentation/folie-event/plan-e4.md`, § 6) : c'est décider qui
+   * encaisse pour elle. À part de `card_payments`, qui suit et rembourse.
+   * Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine ne la
+   * donne qu'à l'administrateur.
+   */
+  "payment_accounts",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1139,6 +1147,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_settings: "Folie Event — Réglages",
   folie_event_guests: "Folie Event — Inscrits",
   folie_event_door: "Folie Event — Porte",
+  payment_accounts: "Comptes d'encaissement",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1293,6 +1302,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-18, Folie Event, E3.0) : en production,
     // accordée à l'écran.
     folie_event_door: "write",
+    // L'administrateur seul (2026-12-19, Folie Event, E4.0) : en production,
+    // accordée à l'écran.
+    payment_accounts: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

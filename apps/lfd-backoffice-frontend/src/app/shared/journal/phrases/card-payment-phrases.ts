@@ -2,6 +2,7 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import {
   byActor,
+  cite,
   inUnit,
   said,
   subject,
@@ -111,6 +112,18 @@ const unmatched: Phrase = (fact) =>
     ['eventType', 'account'],
   );
 
+const entityLinked: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a rattaché le compte d’encaissement '),
+      text(subjectLabelOf(fact) ?? '—'),
+      text(' à '),
+      ...cite({ the: 'la société', a: 'une société' }, fact.payload['legalEntity']),
+    ],
+    ['subjectLabel', 'legalEntity'],
+  );
+
 export const CARD_PAYMENT_PHRASES = {
   'card_payment.issued': issued,
   'card_payment.attempt_failed': attemptFailed,
@@ -118,4 +131,5 @@ export const CARD_PAYMENT_PHRASES = {
   'card_payment.retried': retried,
   'card_payment.settled_elsewhere': settledElsewhere,
   'card_payment.unmatched': unmatched,
+  'card_account.entity_linked': entityLinked,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

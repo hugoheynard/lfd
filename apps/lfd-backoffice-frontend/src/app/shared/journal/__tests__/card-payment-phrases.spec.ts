@@ -100,4 +100,21 @@ describe('les remboursements par carte', () => {
       'Un événement du prestataire (charge.refunded) est arrivé sur le compte lfc-stripe sans porter sur aucun de nos paiements',
     );
   });
+
+  it('dit le rattachement d’un compte à une société, et qui l’a fait', () => {
+    expect(
+      sentence({
+        type: 'card_account.entity_linked',
+        payload: {
+          subjectLabel: 'lfc-stripe',
+          legalEntity: { id: 'le_1', name: 'La Folie Douce' },
+        },
+        subjectType: 'card_account',
+        subjectId: 'lfc-stripe',
+        ...STAFF,
+      }),
+    ).toContain(
+      'Colette Martin a rattaché le compte d’encaissement lfc-stripe à la société « La Folie Douce »',
+    );
+  });
 });

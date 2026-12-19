@@ -488,7 +488,7 @@ Toutes **additives** (`CLAUDE.md` § 0). Schéma `folie_event` sauf mention.
 | `POST /folie-event/public/funnel`                                                                                                                                                                  | public, limité en débit                                                                |
 | `PUT /folie-event/admin/events/:id/payment` (moyens, compte, taux, durée de garde, politique), `PUT /folie-event/admin/events/:id/card-account`, `…/ticket-types/:id/price-steps`, `…/promo-codes` | `folie_event_events`                                                                   |
 | `GET /folie-event/admin/events/:id/revenue-simulation`, `…/funnel`, `…/orders`                                                                                                                     | `folie_event_events`                                                                   |
-| `PUT /payment/admin/card-accounts/:account/entity`                                                                                                                                                 | droit neuf `payment_accounts`                                                          |
+| `PUT /payment/admin/card-accounts/:account/entities/:legalEntityId`                                                                                                                                | droit neuf `payment_accounts`                                                          |
 
 Tout `@Query` passe par `ZodQuery` ; une lecture sur un identifiant inconnu rend 404.
 Les routes d'achat sont publiques (§ 5.8) ; leur défense est le débit, le secret de la

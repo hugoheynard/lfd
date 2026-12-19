@@ -1,0 +1,26 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// LES SOCIÉTÉS DES COMPTES DE CARTE — schéma `payment`
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Doc `documentation/folie-event/plan-e4.md`, § 6 et § 8.
+// Propriétaire : `src/payment/card/`.
+
+/// **Ce compte encaisse pour cette société** — table
+/// `payment.card_account_entity`. La clé est la paire : un compte sert
+/// plusieurs sociétés, une société a plusieurs comptes. `legal_entity_id` est
+/// opaque (aucune clé vers `legal_entities`). Ni mise à jour ni effacement
+/// (déclencheurs) : on ne détache pas un compte.
+model CardAccountEntity {
+  /// Le compte d'encaissement du registre (`lfc-stripe`).
+  account       String
+  /// L'identifiant opaque de la société, relu à `legal-entities` au rattachement.
+  legalEntityId String   @map("legal_entity_id")
+  /// La fiche staff qui a rattaché.
+  linkedBy      String   @map("linked_by")
+  linkedAt      DateTime @map("linked_at") @db.Timestamptz(6)
+
+  @@id([account, legalEntityId])
+  @@index([legalEntityId])
+  @@map("card_account_entity")
+  @@schema("payment")
+}

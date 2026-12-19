@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { cents, fact, payload, subjectLabel } from "./fact.js";
+import { cents, fact, named, payload, subjectLabel } from "./fact.js";
 
 /**
  * **L'encaissement par carte, ses remboursements** (plan
@@ -57,5 +57,13 @@ export const CARD_PAYMENT_FACTS = {
    */
   "card_payment.unmatched": fact(
     payload({ account: z.string().min(1), eventType: z.string().min(1) }),
+  ),
+  /**
+   * Un compte d'encaissement est rattaché à une société : il pourra encaisser
+   * pour elle (`documentation/folie-event/plan-e4.md`, § 6). Le sujet est le
+   * compte (`card_account`, son nom) ; un rattachement ne se retire pas.
+   */
+  "card_account.entity_linked": fact(
+    payload({ subjectLabel: subjectLabel(), legalEntity: named("legal_entity") }),
   ),
 } as const;

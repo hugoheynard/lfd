@@ -358,6 +358,10 @@ enum StaffResource {
   /// Accordée à l'écran.
   folie_event_door
 
+  /// LES COMPTES D'ENCAISSEMENT — rattacher un compte de carte à une société
+  /// (`documentation/folie-event/plan-e4.md`, § 6). Accordée à l'écran.
+  payment_accounts
+
   @@schema("public")
 }
 

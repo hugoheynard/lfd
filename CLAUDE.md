@@ -240,7 +240,7 @@ src/
 | **`delivery`**       | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | **port uniquement** | ✗                   | ✗     | —                   | **port uniquement** | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`packing`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | **port uniquement** | ✗     | ✗                   | —                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`mail`**           | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | —                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
-| **`payment`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | —                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
+| **`payment`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | —                   | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | ✗             | ✓          |
 | **`shop-cart`**      | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | —                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`recurring`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | —                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`events`**         | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | —        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
@@ -383,10 +383,12 @@ prélèvement y viendra le jour où sa mécanique bancaire sortira de la
 facturation. Les blocs métier ne l'atteignent que par `payment/channels/`
 (`lafoliecoffee` aujourd'hui ; la matrice l'ouvre aussi à `invoicing`). Il DÉCLARE
 `payment/channels/subjects/`, que chaque bloc sujet implémente et
-qu'`appBootstrap` relie. `payment` n'importe que `staff`, `platform` et
+qu'`appBootstrap` relie. `payment` n'importe que `staff`, `platform`,
 `mail/channels/` — l'avis à la comptabilité d'un paiement par lien encaissé est
 un besoin de toutes les applications qui encaissent, donc du bloc qui encaisse
-(§ 5 de la même doc). Ses faits gardent leur nom `card_payment.*` : ce sont des
+(§ 5 de la même doc) —, et `legal-entities/channels/readings/` : rattacher un
+compte de carte à une société en service, dire si elle encaisse par virement
+(décidé par Hugo le 2026-12-19, `folie-event/plan-e4.md` § 3 bis). Ses faits gardent leur nom `card_payment.*` : ce sont des
 valeurs écrites, elles ne se renomment pas.
 
 🔴 **`legal-entities` est la société qui vend et encaisse**

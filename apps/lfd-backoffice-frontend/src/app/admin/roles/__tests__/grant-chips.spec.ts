@@ -176,8 +176,10 @@ describe('grantGroups', () => {
    * (folie-event/plan-e2.md, § 3).
    * 98 le 2026-12-18 : `folie_event_door`, la porte de Folie Event
    * (folie-event/plan-e3.md, § 3).
+   * 99 le 2026-12-19 : `payment_accounts`, les comptes d'encaissement
+   * (folie-event/plan-e4.md, § 6).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(98);
+    expect(RESOURCE_COUNT).toBe(99);
   });
 });

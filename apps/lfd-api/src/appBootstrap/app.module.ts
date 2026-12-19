@@ -51,6 +51,7 @@ import { AccountingModule } from "../lafoliecoffee/accounting/accounting.module.
 import { PaymentsModule } from "../lafoliecoffee/payments/payments.module.js";
 import { CardPaymentModule } from "../payment/card/card-payment.module.js";
 import { CardPaymentFeedModule } from "./card-payment-feed.module.js";
+import { PaymentEntityReadingsModule } from "./payment-entity-readings.module.js";
 import { PayLinkModule } from "../payment/link/pay-link.module.js";
 import { PayLinkFeedModule } from "./pay-link-feed.module.js";
 import { BankTransferModule } from "../payment/transfer/bank-transfer.module.js";
@@ -283,6 +284,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // le compte des commandes et leur implémentation du canal retour.
     CardPaymentModule,
     CardPaymentFeedModule,
+    PaymentEntityReadingsModule,
     PayLinkModule,
     PayLinkFeedModule,
     // Le virement reçu (lot D1) : global, la facturation n'en atteint que le canal.

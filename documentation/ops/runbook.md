@@ -387,6 +387,11 @@ La migration `20261229090000_le_droit_de_la_porte_de_folie_event` ajoute de mêm
 accorder avant la mise en service de la porte
 ([`plan-e3.md`](../folie-event/plan-e3.md), § 11).
 
+La migration `20261230090000_le_droit_des_comptes_d_encaissement` ajoute de même
+`payment_accounts`, le rattachement d'un compte de carte à une société, **sans
+l'accorder**. Ne l'accorder qu'aux personnes qui décident qui encaisse
+([`plan-e4.md`](../folie-event/plan-e4.md), § 6).
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`

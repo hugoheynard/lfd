@@ -505,6 +505,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "N'ouvre encore rien. Permettra d'ouvrir l'accès d'un téléphone de porte pour une séance, et de le couper.",
   },
+  payment_accounts: {
+    read: "Montre à quelles sociétés chaque compte d'encaissement par carte est rattaché.",
+    write:
+      "Permet de rattacher un compte d'encaissement par carte à une société en service : il pourra encaisser pour elle. Un rattachement ne se retire pas.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

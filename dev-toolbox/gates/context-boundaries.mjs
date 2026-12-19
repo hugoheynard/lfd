@@ -260,8 +260,11 @@ const ALLOWED = {
   // déclare `channels/subjects/` et `appBootstrap` y branche chaque sujet
   // (2026-11-09, plan M2, §3.1). Le canal `mail` : l'avis à la comptabilité
   // d'un paiement par lien, le même pour toutes les applications qui
-  // encaissent (décidé par Hugo le 2026-11-22).
-  payment: new Set(["staff", "platform", "mail"]),
+  // encaissent (décidé par Hugo le 2026-11-22). Et les lectures de la société
+  // par son canal SEULEMENT (décidé par Hugo le 2026-12-19,
+  // `folie-event/plan-e4.md` § 3 bis, 8) : rattacher un compte de carte à une
+  // société en service, et dire si elle peut encaisser par virement.
+  payment: new Set(["staff", "platform", "mail", "legal-entities"]),
   // La plateforme seulement : le panier ne sait pas ce qu'est une commande, ni
   // qui lui demande ce qu'il contient.
   "shop-cart": new Set(["platform"]),
@@ -498,6 +501,10 @@ const PORT_SURFACE = {
   // Folie Event lit les sociétés qui tiennent des événements, rien de leur
   // compte (`folie-event/plan-e1.md`, § 6) : les LECTURES, pas les gestes.
   "folie-event→legal-entities": "legal-entities/channels/readings/",
+  // L'encaissement relit qu'une société existe et est en service avant d'y
+  // rattacher un compte, et son compte créancier (décidé par Hugo le
+  // 2026-12-19). `legal-entities → payment` reste interdit.
+  "payment→legal-entities": "legal-entities/channels/readings/",
   // Ses affiches viennent de la médiathèque : il implémente « qui affiche
   // cette image ? », et ne voit rien d'autre d'elle. `media → folie-event`
   // reste INTERDIT.

@@ -3861,6 +3861,15 @@
       "information": false
     },
     {
+      "colonne": "payment.card_account_entity.linked_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a rattaché un compte d'encaissement par carte à une société : c'est décider qui encaisse pour elle.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "payment.pay_link_test.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
