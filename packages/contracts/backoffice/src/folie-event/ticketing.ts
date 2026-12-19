@@ -119,6 +119,20 @@ export interface ValidateFolieEventRefundWishesPayload {
   readonly wishIds: readonly string[];
 }
 
+/**
+ * Annuler une soirée payante et rembourser ses acheteurs (`plan-e5.md`,
+ * § 6.4) : la version de l'événement, le motif, et ce que l'aperçu annonçait
+ * — la validation est refusée si la base ne dit plus la même chose.
+ */
+export interface CancelPaidFolieEventEventPayload {
+  readonly version: number;
+  readonly reason: string;
+  /** Les commandes payées à rembourser, lues sur l'aperçu. */
+  readonly purchases: number;
+  /** Le montant à rendre, en centimes, lu sur l'aperçu. */
+  readonly amountCents: number;
+}
+
 export interface SetFolieEventOfferQuotaPayload {
   readonly version: number;
   /** `null` : sans quota. */

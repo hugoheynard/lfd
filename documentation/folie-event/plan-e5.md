@@ -1,7 +1,9 @@
 # Folie Event — plan du lot E5 : rembourser, annuler, reporter, justifier
 
 > 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`), **E5.1b commité** (`23ba281730`) ;
-> **E5.1c bâti, pas commité** (2026-12-19) : la demande de l'acheteur (q3) et l'aperçu.
+> **E5.1c** (`c376b2c94d`) : la demande de l'acheteur (q3) et l'aperçu ;
+> **E5.2 bâti, pas commité** (2026-12-19) : l'annulation d'une soirée payante, son
+> exécuteur et son suivi.
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -779,3 +781,63 @@ code sous `ticketing/refunds/` et `programme/event/`) :
   jusqu'à quand on peut la faire : la vue publique n'a pas changé (front à venir).
 - `ticket.ts` passait 300 lignes : les contrôles d'émission vont dans
   `ticket-issue-checks.ts`.
+
+**E5.2** (migration `20270101130000_l_annulation_payante_de_folie_event`, code sous
+`ticketing/refunds/` et `programme/event/`, canal `PaidEventCancellations` déclaré par
+le programme) :
+
+- **Deux routes d'annulation, pas une.** `POST …/admin/events/:id/cancel`
+  (`folie_event_programme`) reste telle qu'elle est servie : elle annule tous les
+  billets, les payés gardant leur argent (ils vont à « À rembourser »). La nouvelle
+  `POST …/admin/events/:id/paid-cancellation` (`{ version, reason, purchases,
+amountCents }`) écrit la décision et ne touche que les gratuits et offerts
+  (`CancelledEventTickets.cancelUnpaid`). Refuser l'ancienne route sur une soirée payée
+  aurait retiré au front servi le seul moyen d'annuler tant que l'écran neuf n'existe
+  pas ; le front basculera sur la nouvelle.
+- **Le droit : `folie_event_refunds` seul** sur `paid-cancellation`, l'aperçu et le
+  suivi. Le § 7 demande `folie_event_events` **et** `folie_event_refunds` ;
+  `@AdminSurface` n'exprime que « l'un ou l'autre ». Le droit retenu est celui par
+  lequel seul l'argent part ; le mur des sociétés reste celui du programme. Un « et »
+  demanderait une garde à part : décision à reprendre si l'on veut les deux.
+- **La « version vue » de l'aperçu est son annonce** : le nombre de commandes payées
+  qui ont un billet à rendre et le montant de ces billets, relus sous le verrou
+  exclusif. Un achat payé, un remboursement ou un billet entré entre l'aperçu et la
+  validation change l'un des deux : `CancellationPreviewOutdatedError` (409), qui dit
+  le compte d'aujourd'hui. `event_cancellation` garde l'annonce validée ; une soirée ne
+  s'annule qu'une fois (`event_cancellation_once_per_event`). Rejouée au même motif,
+  l'annulation ne refait rien, aucune décision de plus.
+- **Ce que l'exécuteur rembourse, par commande** (`RefundDecision.forEventCancellation`)
+  : tous les billets qui se rendent encore selon `refundBlockOf` — valides, ou annulés
+  l'argent gardé (par l'équipe, ou par l'ancienne route) ; **jamais** un billet entré
+  (q4) ni un billet déjà rendu par une décision, demande accordée comprise (sans ce
+  filtre, `refund_decision_line_ticket_key` refuserait la décision entière). La portée
+  est `whole_purchase` si tous les billets de la commande sont rendus par elle. Le
+  billet valide passe `cancelled` motif `event_cancelled` (pas `refunded` : la ligne de
+  décision dit qu'il est rendu), sa place revient, le détenteur reçoit
+  `folie-event.event-cancelled` (clé par détenteur, la même que pour les gratuits).
+- **Les commandes dues se lisent en SQL** (`refundableTicketsOf`, le même jugement que
+  `refundBlockOf`) : payées, sans décision pour cette annulation, avec un billet à
+  rendre. Une commande traitée en sort d'elle-même ; une commande `paid_unfulfilled`
+  n'y entre pas — elle reste dans « À rembourser » (`requestRemainder`, une personne).
+- **Une commande refusée** (`payment` au-delà du reste, un billet qui change) défait sa
+  transaction, est journalisée (`Logger.error`) et reprise au passage suivant ; elle
+  n'arrête pas la tranche. Une commande qui échoue toujours reste « à traiter » au
+  suivi : on la relance chez `payment` ou on la rembourse à la main.
+- **Le lancement : le cron seul.** Le § 6.4 dit « lancé une fois après la validation ».
+  Le programme ne peut pas appeler l'exécuteur de la billetterie hors de la
+  transaction sans un second canal ni un post-commit que le dépôt n'a pas : le cron de
+  rafraîchissement (`folie-event/admin/event-cancellations/sweep`, cinq minutes,
+  `RecomputeGuard`, tranche de 100) le lance. Le suivi dit « 0 traitée » pendant au
+  plus cinq minutes.
+- **La cloche** : si une annulation a encore des commandes dues et n'a écrit aucune
+  décision depuis une heure (ou depuis la décision elle-même), une notification
+  `folie_event_cancellation.stalled` part à `folie_event_refunds:read`, une par arrêt
+  (la clé porte l'heure du dernier progrès).
+- **Le suivi** (`GET …/admin/events/:id/refund-tracking`) dit la décision validée, les
+  commandes traitées et restantes, le montant demandé à `payment` et ce que
+  `order_refund` dit rendu sur ces commandes. Il ne détaille pas encore les états
+  « demandé, émis, arrêté » de chaque demande : `payment` ne les publie pas à la
+  billetterie, et la projection n'en garde que le rendu. Sans décision,
+  `cancellation` vaut `null` et tout vaut zéro (pas de 404 : la soirée existe).
+- **Le fait `folie_event_purchase.refunded`** admet le motif `event_cancelled`
+  (contrat élargi) ; l'annulation de la soirée garde son fait `folie_event_event.cancelled`.

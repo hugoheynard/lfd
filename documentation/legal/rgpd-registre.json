@@ -693,6 +693,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.event_cancellation.decided_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a décidé d'annuler une soirée payante de Folie Event et de rembourser ses acheteurs (`folie_event.event_cancellation`, documentation/folie-event/plan-e5.md, § 6.4). La décision est une pièce et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.refund_wish.settled_by",
       "personne": "staff",
       "categorie": "auteur-geste",

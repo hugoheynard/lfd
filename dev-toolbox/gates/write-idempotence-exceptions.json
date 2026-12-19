@@ -2,6 +2,12 @@
   "$comment": "POST rangés « par nature » dont le handler crée, envoie un e-mail ou appelle le réseau, et dont la création ou l'envoi est gardé par une clé métier (index unique, clé d'e-mail dérivée du sujet). Chaque entrée : route (fichier#méthode), reason (la clé, où elle est), verified (date de la lecture du code). Plan : documentation/ops/l-idempotence-des-ecritures.md § 8, J4.",
   "exceptions": [
     {
+      "route": "apps/lfd-api/src/folie-event/programme/event/http/admin-paid-cancellation.controller.ts#cancel",
+      "effects": ["creates"],
+      "reason": "une décision par soirée : event_cancellation_once_per_event (index unique), écrite sous le verrou exclusif de l'événement ; rejouée au même motif, l'annulation ne change rien (Event.cancel rend null) et aucune décision ne s'écrit",
+      "verified": "2026-12-19"
+    },
+    {
       "route": "apps/lfd-api/src/folie-event/ticketing/refunds/http/public-refund-wishes.controller.ts#ask",
       "effects": ["creates"],
       "reason": "une seule demande en attente par billet : refund_wish_one_pending_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée, la demande en attente est trouvée et rien ne s'écrit",

@@ -11,7 +11,13 @@ import {
   TicketsOfCancelledEvent,
   type CancelledEvent,
 } from "../../../channels/tickets-of-cancelled-event.js";
+import {
+  PaidEventCancellations,
+  type PaidCancellationRequest,
+} from "../../../channels/paid-event-cancellations.js";
+import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { ProgrammeDesk } from "../../../shared/application/programme-desk.js";
+import { CancelPaidEventCommand, CancelPaidEventHandler } from "../cancel-paid-event.js";
 import { Event } from "../../domain/entities/event.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { CancelEventCommand, CancelEventHandler } from "../cancel-event.js";
@@ -91,6 +97,18 @@ class CancelledTickets extends TicketsOfCancelledEvent {
   }
 }
 
+class PaidCancellations extends PaidEventCancellations {
+  readonly requests: PaidCancellationRequest[] = [];
+  constructor(private readonly log: string[]) {
+    super();
+  }
+  decide(request: PaidCancellationRequest): Promise<void> {
+    this.log.push("décision écrite");
+    this.requests.push(request);
+    return Promise.resolve();
+  }
+}
+
 class Scopes extends CompanyScopes {
   of(staffUserId: string): Promise<CompanyScope> {
     return Promise.resolve(CompanyAccess.restore(staffUserId, [ARCS]).scope());
@@ -120,7 +138,10 @@ function scene() {
   const events = new LockedEvents(published(), log);
   const tickets = new CancelledTickets(log);
   const clock = new FixedClock(NOW);
+  const paid = new PaidCancellations(log);
   return {
+    paid,
+    cancelPaid: new CancelPaidEventHandler(desk, events, paid, new FixedIdGenerator("ec"), clock),
     log,
     journal,
     events,
@@ -145,6 +166,36 @@ describe("Annuler une soirée annule ses billets (plan-e2, § 7)", () => {
     await cancel.execute(new CancelEventCommand("e1", "Tempête", SEEN, "marie"));
     await cancel.execute(new CancelEventCommand("e1", "Tempête", SEEN, "marie"));
     expect(tickets.calls).toHaveLength(1);
+  });
+});
+
+describe("Annuler une soirée payante (plan-e5, § 6.4)", () => {
+  const SEEN_PREVIEW = { purchases: 3, amountCents: 4500 };
+
+  it("la décision s'écrit sous le verrou, avec l'aperçu lu, dans la transaction de l'annulation", async () => {
+    const { log, paid, journal, cancelPaid } = scene();
+    await cancelPaid.execute(
+      new CancelPaidEventCommand("e1", "Tempête", SEEN, SEEN_PREVIEW, "marie"),
+    );
+    expect(log).toEqual(["événement verrouillé", "décision écrite", "état écrit"]);
+    expect(paid.requests).toEqual([
+      {
+        event: { eventId: "e1", legalEntityId: ARCS },
+        cancellationId: "ec_000001",
+        decidedBy: "marie",
+        at: NOW,
+        seen: SEEN_PREVIEW,
+      },
+    ]);
+    expect(journal.facts.map(({ type }) => type)).toEqual(["folie_event_event.cancelled"]);
+  });
+
+  it("rejouée pour le même motif, aucune décision de plus", async () => {
+    const { paid, cancelPaid } = scene();
+    const command = new CancelPaidEventCommand("e1", "Tempête", SEEN, SEEN_PREVIEW, "marie");
+    await cancelPaid.execute(command);
+    await cancelPaid.execute(command);
+    expect(paid.requests).toHaveLength(1);
   });
 });
 

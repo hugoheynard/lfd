@@ -26,6 +26,14 @@ export interface RefundOrder {
   readonly reason?: TicketRefundReason;
 }
 
+/** Une commande d'une soirée annulée, que l'exécuteur rembourse au nom de qui a validé. */
+export interface CancellationRefundOrder {
+  readonly purchaseId: string;
+  readonly eventCancellationId: string;
+  readonly decidedBy: string;
+  readonly at: Date;
+}
+
 /** La décision écrite, et le repère de son événement pour le journal. */
 export interface RefundMade {
   readonly decision: RefundDecision;
@@ -90,14 +98,58 @@ export class PurchaseRefunds {
       at,
       ...(order.reason === undefined ? {} : { reason: order.reason }),
     });
-    const rendered = new Set(decision.ticketIds);
     await this.refundedTickets.cancel(
-      tickets.filter(({ id }) => rendered.has(id)),
+      tickets.filter(({ id }) => decision.ticketIds.includes(id)),
       at,
     );
-    decision.recordRequests(await this.requestMoney(purchase, decision, staffUserId));
-    await this.decisions.add(decision);
+    await this.write(purchase, decision, staffUserId);
     return { decision, eventNumber: event.number };
+  }
+
+  /**
+   * **L'exécuteur d'une soirée annulée** (`plan-e5.md`, § 6.4) rembourse une
+   * commande : tous ses billets qui se rendent encore, jugés sous le verrou —
+   * un billet entré ou déjà rendu par une décision reste où il est. Les billets
+   * valides passent annulés avec leur soirée. `null` : rien ne se rend plus.
+   *
+   * @throws {PurchaseNotFoundError} la commande n'existe pas.
+   * @throws {PurchaseNotRefundableError} la commande n'est plus payée.
+   * @throws {RefundTicketsChangedError} un billet a changé pendant le geste.
+   */
+  async refundForCancellation(order: CancellationRefundOrder): Promise<RefundMade | null> {
+    const { purchaseId, eventCancellationId, decidedBy, at } = order;
+    const { purchase, event } = await this.locks.lock(purchaseId);
+    const { legalEntityId, eventId, state } = purchase.snapshot();
+    const { tickets, refunded } = await this.purchaseTickets.ofPurchase(purchaseId, legalEntityId);
+    const decision = RefundDecision.forEventCancellation({
+      id: this.ids.next(),
+      purchase: {
+        id: purchaseId,
+        legalEntityId,
+        eventId,
+        state,
+        wholeRefunded: await this.wholeRefunds.isWholePurchaseRefunded(purchaseId),
+      },
+      tickets: tickets.map((ticket) => purchasedTicketOf(ticket, refunded)),
+      eventCancellationId,
+      decidedBy,
+      at,
+    });
+    if (decision === null) {
+      return null;
+    }
+    await this.refundedTickets.cancelWithEvent(
+      tickets.filter(({ id }) => decision.ticketIds.includes(id)),
+      at,
+    );
+    await this.write(purchase, decision, decidedBy);
+    return { decision, eventNumber: event.number };
+  }
+
+  /** La demande à `payment`, puis la décision avec ses demandes : une pièce ne se complète pas. */
+  private async write(purchase: Purchase, decision: RefundDecision, by: string): Promise<void> {
+    decision.recordRequests(await this.requestMoney(purchase, decision, by));
+    await this.decisions.add(decision);
   }
 
   /** Les demandes créées chez `payment` ; aucune pour des billets rendus à zéro euro. */

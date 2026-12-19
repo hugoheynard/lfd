@@ -5,7 +5,7 @@ import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import { holderOfTicket } from "../domain/ticket-holder.js";
-import type { TicketSnapshot } from "../domain/ticket.js";
+import type { Ticket, TicketSnapshot } from "../domain/ticket.js";
 import { seatReturnsOf } from "../domain/returned-seats.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
 
@@ -30,9 +30,25 @@ export class CancelledEventTickets extends TicketsOfCancelledEvent {
     super();
   }
 
-  async cancelAll({ eventId, legalEntityId }: CancelledEvent, at: Date): Promise<void> {
-    const valid = (await this.tickets.validOfEvent(eventId, legalEntityId)).filter((ticket) =>
-      ticket.cancelWithEvent(at),
+  async cancelAll(event: CancelledEvent, at: Date): Promise<void> {
+    await this.cancelWhere(event, at, () => true);
+  }
+
+  /**
+   * Les billets gratuits et offerts seulement (`plan-e5.md`, § 6.4) : ceux d'une
+   * commande restent valides, l'exécuteur de l'annulation les rembourse.
+   */
+  async cancelUnpaid(event: CancelledEvent, at: Date): Promise<void> {
+    await this.cancelWhere(event, at, (ticket) => ticket.purchaseId === null);
+  }
+
+  private async cancelWhere(
+    { eventId, legalEntityId }: CancelledEvent,
+    at: Date,
+    concerned: (ticket: Ticket) => boolean,
+  ): Promise<void> {
+    const valid = (await this.tickets.validOfEvent(eventId, legalEntityId)).filter(
+      (ticket) => concerned(ticket) && ticket.cancelWithEvent(at),
     );
     if (valid.length === 0) {
       return;

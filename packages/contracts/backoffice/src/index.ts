@@ -2889,6 +2889,7 @@ export type {
   FolieEventSessionSeatsView,
   FolieEventTicketState,
   FolieEventTicketTypeSeatsView,
+  CancelPaidFolieEventEventPayload,
   OfferFolieEventTicketsPayload,
   RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,

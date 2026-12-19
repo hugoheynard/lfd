@@ -344,6 +344,7 @@
   "test/folie-event-mails.e2e-spec.ts": 25000,
   "test/folie-event-offered-tickets.e2e-spec.ts": 19336,
   "test/folie-event-paid-publication.e2e-spec.ts": 13000,
+  "test/folie-event-paid-cancellation.e2e-spec.ts": 14000,
   "test/folie-event-pricing.e2e-spec.ts": 12681,
   "test/folie-event-programme.e2e-spec.ts": 16095,
   "test/folie-event-promo-codes.e2e-spec.ts": 14000,

@@ -22,6 +22,7 @@ import type {
 } from "./programme.js";
 import type {
   CancelFolieEventTicketPayload,
+  CancelPaidFolieEventEventPayload,
   OfferFolieEventTicketsPayload,
   RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
@@ -196,6 +197,7 @@ export type FolieEventRequestBody =
   | CancelFolieEventTicketPayload
   | RefundFolieEventPurchasePayload
   | ValidateFolieEventRefundWishesPayload
+  | CancelPaidFolieEventEventPayload
   | SetFolieEventBuyerRefundPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload

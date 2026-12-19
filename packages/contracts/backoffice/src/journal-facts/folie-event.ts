@@ -223,13 +223,14 @@ export const FOLIE_EVENT_FACTS = {
   /**
    * L'équipe a remboursé (`plan-e5.md`, § 6.2) : des billets d'une commande,
    * ou une commande payée sans place ; `buyer_request` quand elle valide les
-   * demandes de l'acheteur (§ 12.5). La décision écrite, sa portée et le
+   * demandes de l'acheteur (§ 12.5) ; `event_cancelled` quand l'exécuteur
+   * d'une soirée annulée rembourse une commande (§ 6.4). La décision écrite, sa portée et le
    * montant demandé à `payment` — `null` quand `payment` rend tout le reste.
    */
   "folie_event_purchase.refunded": onRecord({
     eventId: z.string().min(1),
     decisionId: z.string().min(1),
-    reason: z.enum(["team_gesture", "paid_unfulfilled", "buyer_request"]),
+    reason: z.enum(["team_gesture", "paid_unfulfilled", "buyer_request", "event_cancelled"]),
     scope: z.enum(["tickets", "whole_purchase"]),
     tickets: count(),
     amountCents: cents().nullable(),

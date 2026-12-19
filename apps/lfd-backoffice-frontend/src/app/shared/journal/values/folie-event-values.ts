@@ -29,6 +29,7 @@ export const REFUND_REASON = domain('motif d’un remboursement', {
   team_gesture: 'Geste de l’équipe',
   paid_unfulfilled: 'Payée sans billets',
   buyer_request: 'Demande de l’acheteur',
+  event_cancelled: 'Soirée annulée',
 });
 
 /** Ce qu'un remboursement rend (`folie_event_purchase.refunded`). */

@@ -944,6 +944,22 @@ async function triggerFolieEventSelectionSweep(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et rembourse une tranche des commandes des soirées
+ * payantes annulées de Folie Event (`documentation/folie-event/plan-e5.md`,
+ * § 6.4). Sur le cron de RAFRAÎCHISSEMENT : la décision est prise, l'exécuteur
+ * la mène au bout par tranches de cent commandes. Même porte et même jeton que
+ * la boîte d'envoi ; idempotent (une décision par annulation et par commande,
+ * unique en base).
+ */
+async function triggerFolieEventCancellationRefunds(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/event-cancellations/sweep");
+}
+
+/**
  * Les balayages du cron de rafraîchissement, chacun pour soi : un échec de
  * l'un (container qui répond mal, réseau) ne prive pas les suivants de leur
  * tour. Le prochain passage est dans cinq minutes ; l'échec ne fait pas
@@ -966,6 +982,7 @@ async function refreshSweeps(env: Env): Promise<void> {
     triggerPlannerSweep(env),
     triggerStockReservationSweep(env),
     triggerFolieEventSelectionSweep(env),
+    triggerFolieEventCancellationRefunds(env),
   ]);
 }
 

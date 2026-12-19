@@ -824,6 +824,7 @@ model FolieEventRefundDecision {
   /// Les demandes de remboursement rendues par `payment` ; aucune clé (autre bloc).
   paymentRequestIds   String[]                       @default([]) @map("payment_request_ids")
   purchase            FolieEventPurchase             @relation(fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cancellation        FolieEventCancellation?        @relation(fields: [eventCancellationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   lines               FolieEventRefundDecisionLine[]
   wishes              FolieEventRefundWish[]
 
@@ -831,6 +832,30 @@ model FolieEventRefundDecision {
   @@index([purchaseId])
   @@index([legalEntityId, eventId])
   @@map("refund_decision")
+  @@schema("folie_event")
+}
+
+/// La décision d'annuler une soirée payante et de rembourser ses acheteurs
+/// (`plan-e5.md`, § 6.4) : qui, quand, et ce que l'aperçu annonçait. Une par
+/// événement. L'exécuteur écrit ensuite une décision de remboursement par
+/// commande, qui la désigne. Ni modifiée ni supprimée (déclencheur).
+model FolieEventCancellation {
+  id                 String                     @id
+  /// L'événement annulé ; aucune clé, comme les décisions de remboursement.
+  eventId            String                     @map("event_id")
+  legalEntityId      String                     @map("legal_entity_id")
+  /// La fiche staff qui a validé ; aucune clé (autre bloc).
+  decidedBy          String                     @map("decided_by")
+  decidedAt          DateTime                   @map("decided_at") @db.Timestamptz(3)
+  /// Les commandes payées à rembourser, telles que l'aperçu validé les comptait.
+  announcedPurchases Int                        @map("announced_purchases")
+  /// Le montant à rendre, tel que l'aperçu validé l'annonçait.
+  announcedCents     Int                        @map("announced_cents")
+  refundDecisions    FolieEventRefundDecision[]
+
+  @@unique([eventId], map: "event_cancellation_once_per_event")
+  @@index([legalEntityId])
+  @@map("event_cancellation")
   @@schema("folie_event")
 }
 

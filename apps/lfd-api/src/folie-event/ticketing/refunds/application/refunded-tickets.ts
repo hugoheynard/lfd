@@ -48,6 +48,35 @@ export class RefundedTickets {
         }
       }
     }
+    await this.save(cancelled, seatsBack);
+    await this.tellHolder(cancelled);
+  }
+
+  /**
+   * Les billets d'une commande que l'annulation de sa soirée rembourse
+   * (`plan-e5.md`, § 6.4) : un billet valide passe annulé avec sa soirée (motif
+   * `event_cancelled`), sa place revient — rien ne s'y vend plus, mais la
+   * jauge reste juste —, et le détenteur reçoit l'e-mail de la soirée annulée,
+   * une fois (`fe.event-cancelled:<détenteur>`).
+   *
+   * @throws {RefundTicketsChangedError} un billet a changé pendant le geste : tout est défait.
+   */
+  async cancelWithEvent(refunded: readonly Ticket[], at: Date): Promise<void> {
+    const cancelled = refunded.filter((ticket) => ticket.cancelWithEvent(at));
+    await this.save(cancelled, cancelled);
+    const [first] = cancelled;
+    const found =
+      first === undefined ? null : await this.holders.of(holderOfTicket(first.snapshot()));
+    if (found !== null) {
+      await this.mails.eventCancelled(
+        found,
+        cancelled.map((ticket) => ticket.snapshot()),
+      );
+    }
+  }
+
+  /** Écrire les annulations, toutes ou aucune, puis rendre les places. */
+  private async save(cancelled: readonly Ticket[], seatsBack: readonly Ticket[]): Promise<void> {
     const written = await this.tickets.saveCancellations(cancelled);
     if (cancelled.some(({ id }) => !written.has(id))) {
       throw new RefundTicketsChangedError();
@@ -55,7 +84,6 @@ export class RefundedTickets {
     for (const returned of seatReturnsOf(seatsBack.map((ticket) => ticket.snapshot()))) {
       await this.stock.giveBack(returned);
     }
-    await this.tellHolder(cancelled);
   }
 
   /** Une séance retirée depuis garde l'heure copiée sur le billet. */

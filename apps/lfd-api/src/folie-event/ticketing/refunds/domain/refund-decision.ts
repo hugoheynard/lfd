@@ -11,8 +11,9 @@ import {
 /**
  * Pourquoi l'équipe rend l'argent (`plan-e5.md`, § 6.1). Des valeurs écrites :
  * elles gardent leur nom. `team_gesture`, `paid_unfulfilled` et
- * `buyer_request` (la demande de l'acheteur, validée par l'équipe) naissent
- * ici ; l'annulation d'une soirée et le report viennent avec leurs gestes.
+ * `buyer_request` (la demande de l'acheteur, validée par l'équipe) et
+ * `event_cancelled` (l'exécuteur d'une soirée annulée) naissent ici ; le
+ * report vient avec son geste.
  */
 export type RefundReason =
   "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled" | "buyer_request";
@@ -81,8 +82,24 @@ export interface TeamRefundInput {
   readonly reason?: TicketRefundReason;
 }
 
+/** Une commande que l'exécuteur d'une soirée annulée rembourse (`plan-e5.md`, § 6.4). */
+export interface CancellationRefundInput {
+  readonly id: string;
+  readonly purchase: RefundedPurchase;
+  /** TOUS les billets de la commande, payés par elle. */
+  readonly tickets: readonly PurchasedTicket[];
+  /** La décision d'annulation de la soirée. */
+  readonly eventCancellationId: string;
+  /** Qui a validé l'annulation : l'exécuteur décide en son nom. */
+  readonly decidedBy: string;
+  readonly at: Date;
+}
+
 /** Un billet annulé qui laisse son argent encaissé : il se rend sans être touché. */
-const MONEY_KEPT: readonly TicketCancellationReason[] = ["cancelled_by_team", "event_cancelled"];
+export const MONEY_KEPT: readonly TicketCancellationReason[] = [
+  "cancelled_by_team",
+  "event_cancelled",
+];
 
 /**
  * **Une décision de remboursement** (`plan-e5.md`, § 6.1) — ce que l'équipe
@@ -125,6 +142,34 @@ export class RefundDecision {
       reason: input.reason ?? "team_gesture",
       scope: whole ? "whole_purchase" : "tickets",
       lines,
+    });
+  }
+
+  /**
+   * L'annulation d'une soirée rembourse une commande : TOUS ses billets qui se
+   * rendent encore — valides, ou annulés l'argent gardé. Un billet entré reste
+   * (question 4), un billet déjà rendu par une décision aussi : c'est ce que
+   * `refund_decision_line_ticket_key` refuserait. `null` : rien ne se rend.
+   *
+   * @throws {PurchaseNotRefundableError} la commande n'est pas payée.
+   */
+  static forEventCancellation(input: CancellationRefundInput): RefundDecision | null {
+    const refundable = input.tickets.filter((ticket) => refundBlockOf(ticket) === null);
+    if (refundable.length === 0 || input.purchase.wholeRefunded) {
+      return null;
+    }
+    const state = input.purchase.state;
+    if (state === "paid_unfulfilled") {
+      return null;
+    }
+    refuseUnlessPaid(state);
+    const ticketIds = refundable.map(({ id }) => id);
+    return new RefundDecision({
+      ...headerOf(input),
+      reason: "event_cancelled",
+      scope: refundable.length === input.tickets.length ? "whole_purchase" : "tickets",
+      eventCancellationId: input.eventCancellationId,
+      lines: linesOf(input.tickets, ticketIds),
     });
   }
 
@@ -179,7 +224,7 @@ export class RefundDecision {
   }
 }
 
-function headerOf({ id, purchase, decidedBy, at }: TeamRefundInput) {
+function headerOf({ id, purchase, decidedBy, at }: TeamRefundInput | CancellationRefundInput) {
   return {
     id,
     purchaseId: purchase.id,
