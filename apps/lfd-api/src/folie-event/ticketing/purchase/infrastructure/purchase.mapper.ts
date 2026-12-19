@@ -5,7 +5,13 @@ import type {
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import type { PurchaseSnapshot, PurchaseState } from "../domain/purchase.js";
 
-const STATES: readonly PurchaseState[] = ["open", "paid", "paid_unfulfilled", "refunded_by_hand"];
+const STATES: readonly PurchaseState[] = [
+  "open",
+  "paid",
+  "paid_unfulfilled",
+  "refunded_by_hand",
+  "refunded",
+];
 
 function stateOf(value: string): PurchaseState {
   const found = STATES.find((state) => state === value);

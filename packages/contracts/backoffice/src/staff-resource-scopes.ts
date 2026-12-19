@@ -510,6 +510,15 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Permet de rattacher un compte d'encaissement par carte à une société en service : il pourra encaisser pour elle. Un rattachement ne se retire pas.",
   },
+  folie_event_refunds: {
+    read: "N'ouvre encore rien : les remboursements de Folie Event ne sont pas en service. Montrera ce qui reste à rendre et le suivi des remboursements des soirées des sociétés que la personne gère.",
+    write:
+      "N'ouvre encore rien. Permettra de rembourser un billet ou une commande, et de valider les demandes des acheteurs : l'argent parti ne revient pas.",
+  },
+  folie_event_fiscal: {
+    read: "N'ouvre encore rien : l'export fiscal de Folie Event n'est pas en service. Montrera la liste des billets d'une société sur une période, avec les noms des porteurs.",
+    write: "N'ouvre rien de plus que la lecture : l'export ne s'écrit pas.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

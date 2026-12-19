@@ -28,6 +28,9 @@
     "FolieEventPurchase": "ticketing",
     "FolieEventPromoCode": "ticketing",
     "FolieEventPromoUse": "ticketing",
-    "FolieEventFunnelStep": "ticketing"
+    "FolieEventFunnelStep": "ticketing",
+    "FolieEventRefundDecision": "ticketing",
+    "FolieEventRefundDecisionLine": "ticketing",
+    "FolieEventOrderRefund": "ticketing"
   }
 }

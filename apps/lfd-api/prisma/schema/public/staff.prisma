@@ -362,6 +362,15 @@ enum StaffResource {
   /// (`documentation/folie-event/plan-e4.md`, § 6). Accordée à l'écran.
   payment_accounts
 
+  /// LES REMBOURSEMENTS DE FOLIE EVENT — rembourser un billet ou une commande,
+  /// valider les demandes, suivre une annulation
+  /// (`documentation/folie-event/plan-e5.md`, § 3 bis). Accordée à l'écran.
+  folie_event_refunds
+
+  /// L'EXPORT FISCAL DE FOLIE EVENT — la liste des billets d'une société sur
+  /// une période, avec des noms (`plan-e5.md`, § 6.5). Accordée à l'écran.
+  folie_event_fiscal
+
   @@schema("public")
 }
 

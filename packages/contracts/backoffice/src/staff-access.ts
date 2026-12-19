@@ -943,6 +943,21 @@ export const staffResourceSchema = z.enum([
    */
   "payment_accounts",
   /**
+   * **Les remboursements de Folie Event** — rembourser un billet ou une
+   * commande, valider les demandes des acheteurs, suivre une annulation
+   * (`documentation/folie-event/plan-e5.md`, § 3 bis). Rendre de l'argent est
+   * à part du programme. Ajoutée sans être accordée : elle s'accorde à
+   * l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "folie_event_refunds",
+  /**
+   * **L'export fiscal de Folie Event** — la liste des billets d'une société
+   * sur une période, à remettre lors d'un contrôle (`plan-e5.md`, § 6.5). Elle
+   * contient des noms : à part du programme. Ajoutée sans être accordée : elle
+   * s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "folie_event_fiscal",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1148,6 +1163,8 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_guests: "Folie Event — Inscrits",
   folie_event_door: "Folie Event — Porte",
   payment_accounts: "Comptes d'encaissement",
+  folie_event_refunds: "Folie Event — Remboursements",
+  folie_event_fiscal: "Folie Event — Export fiscal",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1305,6 +1322,10 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-19, Folie Event, E4.0) : en production,
     // accordée à l'écran.
     payment_accounts: "write",
+    // L'administrateur seul (2026-12-19, Folie Event, E5.0) : en production,
+    // accordées à l'écran.
+    folie_event_refunds: "write",
+    folie_event_fiscal: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

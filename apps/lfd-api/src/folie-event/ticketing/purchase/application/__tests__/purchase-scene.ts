@@ -19,6 +19,11 @@ import {
 import { HoldSeatsCommand } from "../../../selection/application/hold-seats.js";
 import { OpenSelectionCommand } from "../../../selection/application/open-selection.js";
 import { selectionScene } from "../../../selection/application/__tests__/selection-scene.js";
+import { OrderRefundOutcomes } from "../../../refunds/application/order-refund-outcomes.js";
+import {
+  RecordedRefunds,
+  WholeRefunds,
+} from "../../../refunds/application/__tests__/refund-doubles.js";
 import { FolieEventOrderSettlement } from "../folie-event-order-settlement.js";
 import { LatePayment } from "../late-payment.js";
 import { PaySelectionHandler } from "../pay-selection.js";
@@ -82,7 +87,16 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     funnel,
     clock,
   );
-  const settlement = new FolieEventOrderSettlement(purchaseLocks, fulfilment, purchaseRows, funnel);
+  const refunds = new RecordedRefunds();
+  const wholeRefunds = new WholeRefunds();
+  const settlement = new FolieEventOrderSettlement(
+    purchaseLocks,
+    fulfilment,
+    purchaseRows,
+    funnel,
+    new OrderRefundOutcomes(refunds, clock),
+    wholeRefunds,
+  );
   const accounts = new ReadyAccounts();
   const start = new PurchasePaymentStart(
     locks,
@@ -132,6 +146,8 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     notifier,
     journal,
     settlement,
+    refunds,
+    wholeRefunds,
     payer,
     accounts,
     holding,

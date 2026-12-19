@@ -684,6 +684,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.refund_decision.decided_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a décidé de rembourser une commande de Folie Event (`folie_event.refund_decision`, documentation/folie-event/plan-e5.md, § 6.1). La décision est une pièce et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.door_access.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

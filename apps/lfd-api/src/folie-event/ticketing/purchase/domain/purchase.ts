@@ -8,9 +8,14 @@ import {
 /**
  * Où en est une commande. Des valeurs écrites : elles gardent leur nom.
  * `paid_unfulfilled` : payée, sans place à donner ; `refunded_by_hand` :
- * l'équipe l'a remboursée dans le tableau de bord du prestataire.
+ * l'équipe l'a remboursée dans le tableau de bord du prestataire ; `refunded` :
+ * tout l'encaissé est rendu par `payment` (`plan-e5.md`, § 6.1).
+ *
+ * `refunded` se LIT avant de s'écrire : aucun geste ne le pose encore, et
+ * `purchase_state` (SQL) ne l'admet qu'avec le remboursement. Une API qui le
+ * lit relit ce que la suivante écrira.
  */
-export type PurchaseState = "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand";
+export type PurchaseState = "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand" | "refunded";
 
 /**
  * Ce que l'encaissement a pu donner : des billets dans la jauge, des billets

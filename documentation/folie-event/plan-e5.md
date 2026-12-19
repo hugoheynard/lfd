@@ -1,5 +1,8 @@
 # Folie Event — plan du lot E5 : rembourser, annuler, reporter, justifier
 
+> 🏗️ **E5.0, E5.1a bâtis, pas commités** (2026-12-19) ; ce qui a été tranché en
+> bâtissant est au § 12.6.
+>
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
 > connues (§ 3 bis)** : le § 12 dit ce qui change et **l'emporte sur le reste du texte**.
 >
@@ -642,3 +645,43 @@ Ce paragraphe l'emporte sur les §§ 12.2 à 12.4.
   E5.8 s'arrête et le dit.
 - **MINEUR** — la facture ne lève pas la condition de sortie d'E4.6 (c'est l'avis de
   l'expert-comptable) ; les §§ 6.6 et 9 se lisent sous le § 12.
+
+### 12.6 Tranché en bâtissant
+
+**E5.0** (migration `20270101090000_les_droits_des_remboursements_de_folie_event`) :
+`folie_event_refunds` et `folie_event_fiscal`, valeurs de `StaffResource` seulement,
+accordées à l'administrateur par la graine et à l'écran en production. Le `write` de
+`folie_event_fiscal` n'ouvre rien de plus que la lecture : un export ne s'écrit pas.
+
+**E5.1a** (migration `20270101100000_les_decisions_de_remboursement_de_folie_event`,
+code sous `ticketing/refunds/`) :
+
+- **Il n'existe aucune contrainte SQL sur `ticket.cancellation_reason`** (vérifié le
+  2026-12-19 dans les migrations) : le § 6.2 parle d'« élargir la contrainte » en
+  E5.1b, il n'y en a pas. Le relecteur (`ticket.mapper.ts`) est la seule garde ;
+  E5.1a lui apprend `refunded`, et E5.1b n'a rien à élargir pour le billet. Ajouter
+  une contrainte sur ce motif serait une décision à part.
+- **La commande apprend à lire l'état `refunded`** (§ 6.1, « la commande passe
+  `refunded` ») sans que rien ne l'écrive : `purchase_state` (SQL) ne l'admet pas
+  encore. **E5.1b** élargit `purchase_state` et pose l'état — même découpage que le
+  motif du billet.
+- **La règle « `whole_purchase` seulement si tous les billets payés sont visés »
+  n'est pas en SQL** : elle lie deux tables écrites l'une après l'autre (décision,
+  puis lignes) ; un déclencheur différé serait la seule forme. Elle vivra dans
+  l'agrégat de la décision, en E5.1b. En SQL : motif, portée,
+  `event_cancellation_id` ⇔ motif `event_cancelled`, `paid_unfulfilled` ⇒
+  `whole_purchase`, un billet rendu une fois (`refund_decision_line_ticket_key`),
+  décisions et lignes ni modifiées ni supprimées (déclencheur).
+- **`refund_decision` et `order_refund` portent `legal_entity_id`** (et la décision
+  `event_id`) : le mur est dans la requête, et le suivi d'E5.2 lit par événement.
+- **Aucune écriture de décision en E5.1a** : ni agrégat ni dépôt d'écriture, faute
+  d'appelant (pas d'interface pour plus tard). `isCancelled` lit déjà la décision
+  `whole_purchase` (port étroit `WholePurchaseRefunds`) ; son cas vrai n'est éprouvé
+  qu'avec un double, l'e2e viendra avec le geste.
+- **`onRefundOutcome` recopie la position entière** de `payment` (`chargedCents`,
+  `refundedCents`) dans `order_refund`, à chaque issue, sans fait ni journal : la
+  projection est une écriture nue justifiée (`payment` recalcule, la billetterie
+  recopie). Une position incohérente (remboursé > encaissé) est refusée par le
+  domaine et par le `CHECK` ; elle défait la transaction de `payment`, ce qui est le
+  comportement voulu par le plan (« en SQL »), à surveiller si `payment` constate un
+  jour un remboursé hors plateforme au-delà de l'encaissé.

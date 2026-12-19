@@ -392,6 +392,11 @@ La migration `20261230090000_le_droit_des_comptes_d_encaissement` ajoute de mêm
 l'accorder**. Ne l'accorder qu'aux personnes qui décident qui encaisse
 ([`plan-e4.md`](../folie-event/plan-e4.md), § 6).
 
+La migration `20270101090000_les_droits_des_remboursements_de_folie_event` ajoute de
+même `folie_event_refunds` (rembourser, valider les demandes) et `folie_event_fiscal`
+(l'export fiscal, qui contient des noms), **sans les accorder**. Ne rien accorder avant
+la mise en service des remboursements ([`plan-e5.md`](../folie-event/plan-e5.md), § 9).
+
 ## Revenir avant l'espace d'e-mails de Folie Event
 
 La migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit quatre

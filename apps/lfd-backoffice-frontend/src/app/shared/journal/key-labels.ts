@@ -45,6 +45,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   aligned: 'Aligné sur le défaut',
   allergens: 'Allergènes',
   alt: 'Texte alternatif',
+  amountOffCents: 'Remise (montant)',
   // Lot C4 : le montant promis à l'annulation d'une payée (`order.cancelled`, `order.refund_issued`).
   announcedCents: 'Montant annoncé',
   announceFrom: 'Annonce',
@@ -223,6 +224,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   mayContain: 'Traces possibles',
   // Les textes des e-mails publiés (`mail_copy.published`, E4).
   mail: 'E-mail',
+  maxUses: 'Utilisations au plus',
   media: 'Visuels',
   method: 'Mode',
   mode: 'Mode',
@@ -242,6 +244,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   opensMinutesBefore: 'Ouverture de la page, avant le début',
   themes: 'Thèmes, dans l’ordre',
   ticketTypes: 'Tarifs',
+  ticketTypeIds: 'Tarifs visés',
   updatedDates: 'Dates mises à jour',
   setAsideDates: 'Dates sorties du calendrier',
   // Les billets offerts d'un événement, et l'annulation d'un billet.
@@ -284,6 +287,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   payment: 'Paiement',
   parentId: 'Famille parente',
   percent: 'Taux',
+  percentOff: 'Remise (%)',
   person: 'Personne',
   pickupAddress: 'Point de retrait',
   pickupAddressId: 'Point de retrait',
@@ -484,6 +488,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   userId: 'Personne',
   validFrom: 'Valable du',
   validTo: 'Valable jusqu’au',
+  validUntil: 'Valable jusqu’au',
   value: 'Valeur',
   variant: 'Déclinaison',
   variantId: 'Déclinaison',

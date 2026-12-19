@@ -164,3 +164,49 @@ const LATE_OVERBOOK = {
   holdMinutes: 10,
   latePaymentPolicy: "overbook" as const,
 };
+
+describe("Les issues de remboursement (plan-e5 § 6.1)", () => {
+  /** Une issue réussie, avec la position que `payment` recalcule après l'avoir écrite. */
+  function succeeded(subject: ReturnType<typeof orderSubject>, refundedCents: number) {
+    return {
+      kind: "succeeded" as const,
+      refundId: "rf1",
+      providerRef: "re_1",
+      amountCents: refundedCents,
+      currency: "eur",
+      requestId: "rq1",
+      position: {
+        subject,
+        chargedCents: 3000,
+        refundedCents,
+        refundedByNature: { return: refundedCents, adjustment: 0, unattributed: 0 },
+        inFlightByForm: { remainder: 0, amount: 0, unattributed: 0 },
+      },
+    };
+  }
+
+  it("recopie la position de payment dans la projection de la commande, avec sa société", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+
+    await scene.settlement.onRefundOutcome(subject, succeeded(subject, 1500));
+
+    const { id, legalEntityId } = scene.purchaseOf(opened.id);
+    expect([...scene.refunds.rows.values()]).toMatchObject([
+      { purchaseId: id, legalEntityId, paidCents: 3000, refundedCents: 1500 },
+    ]);
+  });
+
+  it("un remboursement partiel n'annule pas la commande ; une décision sur toute la commande, si", async () => {
+    const scene = purchaseScene();
+    const { subject } = await paying(scene);
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+    await scene.settlement.onRefundOutcome(subject, succeeded(subject, 1500));
+
+    expect(await scene.settlement.isCancelled(subject)).toBe(false);
+
+    scene.wholeRefunds.purchases.add(subject.id);
+    expect(await scene.settlement.isCancelled(subject)).toBe(true);
+  });
+});

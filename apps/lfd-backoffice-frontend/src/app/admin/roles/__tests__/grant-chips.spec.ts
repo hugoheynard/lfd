@@ -178,8 +178,10 @@ describe('grantGroups', () => {
    * (folie-event/plan-e3.md, § 3).
    * 99 le 2026-12-19 : `payment_accounts`, les comptes d'encaissement
    * (folie-event/plan-e4.md, § 6).
+   * 101 le 2026-12-19 : `folie_event_refunds` et `folie_event_fiscal`, les
+   * remboursements et l'export fiscal de Folie Event (folie-event/plan-e5.md, § 3 bis).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(99);
+    expect(RESOURCE_COUNT).toBe(101);
   });
 });

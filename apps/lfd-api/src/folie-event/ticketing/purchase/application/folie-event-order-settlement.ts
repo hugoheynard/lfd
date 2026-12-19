@@ -7,8 +7,11 @@ import {
   type SubjectPaidOutcome,
   type SubjectPaymentRole,
   type SubjectReference,
+  type SubjectRefundOutcome,
   SubjectSettlement,
 } from "../../../../payment/channels/subjects/index.js";
+import { OrderRefundOutcomes } from "../../refunds/application/order-refund-outcomes.js";
+import { WholePurchaseRefunds } from "../../refunds/domain/ports/whole-purchase-refunds.reader.js";
 import { PurchaseReader } from "../domain/ports/purchase.reader.js";
 import { PurchaseNotFoundError } from "../domain/purchase-errors.js";
 import type { PurchaseSnapshot } from "../domain/purchase.js";
@@ -28,8 +31,11 @@ import { FOLIE_EVENT_ORDER_SUBJECT_TYPE } from "./purchase-subject.js";
  * - **Refusée par la banque** : rien ne bouge, les gardes restent en cours de
  *   paiement sur la même intention, jusqu'à son échéance : on réessaie dessus.
  *   Le parcours d'achat compte le refus ({@link PurchaseFunnel}).
- * - **Un remboursement** : `payment` garde ses lignes ; aucun geste métier
- *   avant E5, où le remboursement se décide.
+ * - **Un remboursement** : sa position (encaissé, remboursé) se recopie dans
+ *   la projection de la commande ({@link OrderRefundOutcomes}).
+ * - **Annulée** : payée sans place à donner, ou remboursée en entier par une
+ *   décision de l'équipe (`plan-e5.md`, § 6.1). Un remboursement partiel
+ *   n'annule pas la commande : ses autres billets restent payés.
  * - **`claim` / `referencesSince`** : toute commande naît avant son paiement,
  *   qui naît par `attach`, avec sa ligne ; aucune intention d'avant le bloc à
  *   rapprocher. Le rattrapage d'un webhook perdu passe par le balayage des
@@ -45,6 +51,8 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     private readonly fulfilment: PurchaseFulfilment,
     private readonly purchases: PurchaseReader,
     private readonly funnel: PurchaseFunnel,
+    private readonly refundOutcomes: OrderRefundOutcomes,
+    private readonly wholeRefunds: WholePurchaseRefunds,
   ) {
     super();
   }
@@ -67,13 +75,23 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     return this.funnel.failed(subject.id);
   }
 
-  onRefundOutcome(): Promise<void> {
-    return Promise.resolve();
+  async onRefundOutcome(subject: CardSubject, outcome: SubjectRefundOutcome): Promise<void> {
+    const { id, legalEntityId } = await this.loaded(subject);
+    const { chargedCents, refundedCents } = outcome.position;
+    await this.refundOutcomes.record({
+      purchaseId: id,
+      legalEntityId,
+      paidCents: chargedCents,
+      refundedCents,
+    });
   }
 
-  /** Payée sans place à donner : la vente n'a pas eu lieu, l'argent est à rendre. */
+  /** Payée sans place à donner, ou remboursée en entier par décision : l'argent est à rendre. */
   async isCancelled(subject: CardSubject): Promise<boolean> {
-    return (await this.loaded(subject)).state === "paid_unfulfilled";
+    if ((await this.loaded(subject)).state === "paid_unfulfilled") {
+      return true;
+    }
+    return this.wholeRefunds.isWholePurchaseRefunded(subject.id);
   }
 
   async describe(subject: CardSubject): Promise<SubjectDescription> {
