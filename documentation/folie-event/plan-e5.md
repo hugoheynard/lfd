@@ -1,5 +1,8 @@
 # Folie Event — plan du lot E5 : rembourser, annuler, reporter, justifier
 
+> 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
+> connues (§ 3 bis)** : le § 12 dit ce qui change et **l'emporte sur le reste du texte**.
+>
 > 📝 **Plan, 2026-12-18. Rien n'est bâti. Contredit par vitruve le 2026-12-18** : ses
 > six bloquants et ses objections sérieuses sont repris dans le texte (§ 11 les range).
 > Il met en œuvre le lot E5 du [`concept.md`](concept.md) (§ 13) : remboursement,
@@ -500,3 +503,142 @@ l'attend** : on n'ouvre pas au public sans prévenir les acheteurs.
 | motif `refunded` sans découpage a/b                                                 | § 6.2, § 9   |
 | accès de porte de la nouvelle séance                                                | § 6.3        |
 | alignement sur plan-e4 commité (`purchase`, `print_vat_rate_percent`, garde staff)  | § 4          |
+
+## 12. La reprise du 2026-12-19 : E4 est bâti, Hugo a répondu
+
+Ce paragraphe l'emporte sur le reste du texte quand ils divergent.
+
+### 12.1 Ce qu'E4 a changé sous les pieds d'E5
+
+| Le plan supposait                                                    | E4 a bâti (vérifié le 2026-12-19)                                                                                                                                                         | E5 en fait                                                                                                          |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| achat réservé au personnel, E5.7 retire `FolieEventStaffBuyerGuard`  | **aucune garde** : le public achète dès E4 (§ 3 bis q2 d'E4) ; E4.6 ne part pas sur `main` sans l'avis de l'expert-comptable sur la vente sans facture                                    | **E5.7 disparaît** ; la facture d'E5.6 lève la condition de sortie d'E4.6                                           |
+| `lockSubject` à étendre, `onPaid` à faire refuser une soirée annulée | **déjà bâti** : `EventLocks.share` (`programme/channels/event-locks.ts`), `lockSubject` prend l'événement en partage puis la commande ; `purchase-fulfilment.ts` refuse `event_cancelled` | E5.2 ne garde que la décision d'annulation, l'exécuteur et le suivi                                                 |
+| la liste « à rembourser » naît en E5.1b                              | **déjà bâtie** : `GET admin/events/:id/refunds-due` (`paid_unfulfilled` et billets payés annulés par l'équipe), geste `refunded_by_hand`                                                  | E5.1b remplace « remboursé à la main » par un **vrai** remboursement ; `refunded_by_hand` reste pour les cas passés |
+| remise répartie par billet à calculer                                | **déjà portée** : le billet imprime le prix payé, remisé (E4.5)                                                                                                                           | E5 lit le prix payé du billet (`print_*`), sans recalcul                                                            |
+| un billet payé se rend par son porteur                               | **refusé** (`PaidTicketNotReturnableError`, E4.4)                                                                                                                                         | reste refusé hors du réglage d'annulation par l'acheteur (§ 12.2, q3)                                               |
+| droits `folie_event_events`                                          | **n'existe pas** : les droits sont `folie_event_programme`, `folie_event_guests`, `folie_event_settings`, `folie_event_door` (`staff-access.ts`, lu le 2026-12-19)                        | lire `folie_event_programme` partout où le § 7 dit `folie_event_events`                                             |
+| taux de TVA sur le tarif                                             | taux sur **l'événement**, exception par tarif ; imprimé sur le billet (`print_vat_rate_percent`)                                                                                          | bilan, facture et export lisent le billet                                                                           |
+
+### 12.2 Les réponses de Hugo, en mécanisme
+
+- **q3 — annulation par l'acheteur : un réglage par événement.** `event.buyer_refund_until`
+  (nullable ; un délai en heures avant le début de la séance, ou rien = pas
+  d'annulation par l'acheteur). Dans le délai, le porteur demande par son lien : une
+  ligne `refund_wish` (même table que le report), **validée en lot par une personne**
+  (règle « rien ne se rembourse sans une personne », § 2). Le billet reste valide tant
+  que la demande n'est pas validée.
+- **q7 — un report change la date ET le lieu.** La nouvelle séance porte sa date, son
+  lieu et sa capacité ; **refus** si la nouvelle capacité est plus petite que les places
+  prises sur l'ancienne (« La nouvelle salle a N places pour M billets vendus : agrandissez
+  la jauge ou remboursez d'abord »). L'e-mail du report dit le nouveau lieu.
+- **q9 — une facture pour chaque achat, particulier compris.** Elle n'est plus « sur
+  demande » : **E5.6 émet une facture à chaque commande payée**, dans `onPaid`, par
+  `issueStandalone` (q10) ; acheteur `one_off_person` par défaut (nom et e-mail de la
+  sélection), `one_off_business` si l'acheteur a donné une raison sociale. Un
+  remboursement d'une commande facturée émet son avoir (`StandaloneCreditNotes`) dans
+  la même transaction. Le « compte client commun » des particuliers est une affaire
+  d'export comptable (q12), pas de facture.
+  🔴 `onPaid` est dans la transaction de `payment` : émettre la facture **ne doit faire
+  aucun réseau** (le PDF se fabrique hors transaction, comme pour le commerce — à
+  vérifier dans `invoicing` avant d'écrire E5.6).
+- **q12 — export comme La Folie Coffee**, par entité légale : le même format que la
+  facturation du commerce, les particuliers de la billetterie sur un compte client
+  commun.
+- **q13 — on avance** sans l'avis écrit sur la certification.
+- **q14 — SIBIL dans E5, par un réglage par événement** : `event.sibil` (booléen) ; un
+  export au format SIBIL des seuls événements cochés (sous-lot **E5.8**). Le format
+  exact est à ouvrir sur la documentation publique de SIBIL avant de bâtir.
+
+### 12.3 Le virement (moyen « banque ») — sous-lot E5.9
+
+Dépend d'E5.6 : l'IBAN ne paraît que sur la facture (jamais dans un e-mail).
+
+- Une commande « par virement » naît au moment de payer, **sa facture émise tout de
+  suite**, avec l'IBAN de l'entité et une référence de virement ; la sélection passe
+  `paying` avec une échéance propre (`transfer_hold_days`, réglage de l'événement,
+  défaut 3 jours, jamais au-delà de la veille de la séance).
+- Les places restent prises jusqu'à l'échéance. L'équipe enregistre le virement reçu
+  par `payment/channels/requests/BankTransfers.record` (geste existant du bloc) ; les
+  billets naissent alors. Échu sans virement : places rendues, facture annulée par
+  avoir.
+- Publier un événement avec `transfer` coché demande un compte créancier confirmé
+  (`PaymentMethodsOfEntity.transfer`).
+
+### 12.4 Les sous-lots, repris
+
+| Sous-lot  | Contenu                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **E5.0**  | droits `folie_event_refunds`, `folie_event_fiscal`, sans les accorder                                                                      |
+| **E5.1a** | lire le motif `refunded` ; `refund_decision`, `order_refund`, `isCancelled` réel ; rien ne rembourse                                       |
+| **E5.1b** | rembourser des billets (`requestAmount`), `paid_unfulfilled` par `requestRemainder` ; « à rembourser » branché dessus ; q3 (`refund_wish`) |
+| **E5.2**  | la décision d'annulation d'une soirée payante, l'exécuteur, le suivi                                                                       |
+| **E5.3a** | lire `rescheduled` et `reissued_from`                                                                                                      |
+| **E5.3b** | le report (date, lieu, capacité — q7), `refund_wish` après report                                                                          |
+| **E5.4**  | le bilan                                                                                                                                   |
+| **E5.5**  | l'export fiscal, comme La Folie Coffee (q12)                                                                                               |
+| **E5.6**  | la facture à chaque achat et l'avoir (q9, q10), selon § 12.5                                                                               |
+| **E5.8**  | l'export SIBIL des événements cochés (q14)                                                                                                 |
+| **E5.9**  | le virement (§ 12.3)                                                                                                                       |
+
+E5.7 n'existe plus (§ 12.1). Les e-mails viennent d'E2.3.
+
+### 12.5 Ce que `vitruve` a contredit le 2026-12-19, et ce qui est retenu
+
+Ce paragraphe l'emporte sur les §§ 12.2 à 12.4.
+
+1. **BLOQUANT — une facture refusée dans `onPaid` défait le paiement** (l'émission exige
+   l'adresse de l'acheteur, et le SIREN pour une société :
+   `invoicing/invoice/domain/services/invoice-request-refusals.ts`, vérifié par vitruve le
+   2026-12-19 ; un refus remonte dans l'unité de travail de l'appelant). Retenu :
+   - **la facture ne s'émet PAS dans `onPaid`.** `onPaid` émet les billets et un fait
+     `folie_event_purchase.paid` (boîte d'envoi, même transaction) ; un abonné
+     `@DurableHandler` **de Folie Event** demande la facture dans **sa** transaction. Un
+     refus n'y touche ni l'argent ni les billets : la commande entre dans une liste
+     « Factures à reprendre », refus nommé, et l'abonné réessaie quand la donnée est
+     corrigée ;
+   - **l'adresse de facturation se demande à la sélection** (champ obligatoire dès
+     qu'un tarif est payant ; raison sociale et SIREN facultatifs, qui font passer
+     l'acheteur en `one_off_business`) ;
+   - **`Invoices.check`** est appelé à la publication d'un payant (le vendeur peut-il
+     facturer : identité, préfixe, conditions) et au passage à `paying` (l'acheteur).
+     Doute écrit : une adresse demandée à chaque particulier alourdit l'achat ; c'est le
+     prix de « une facture pour chaque achat » (q9). L'expert-comptable dira si une note
+     simplifiée suffit sous un montant.
+2. **BLOQUANT — l'e-mail de la facture partirait par le commerce.** Retenu : **aucun
+   e-mail de facture en E5** (règle « aucun e-mail finance sans interrupteur ») ; la
+   facture se télécharge par le lien « mes billets ». Le commerce **filtre**
+   `send-invoice-notice.handler.ts` sur `issuing_application = 'lafoliecoffee'` (une
+   facture qui n'est pas la sienne est ignorée sans `notice_failed`), avec son test de
+   régression. Un e-mail de facture de billetterie viendra avec son interrupteur.
+3. **BLOQUANT — un second injecteur d'`Invoices` fait rougir la porte d'architecture**
+   (`order-invoice-requests-door.spec.ts:85`). Retenu : la règle devient « **une seule
+   classe par application** » ; le test du commerce est borné au module du commerce, et
+   Folie Event a le sien pour `EventInvoiceRequests` ; `CLAUDE.md` § 3 (`invoicing`), le
+   JSDoc de `invoicing/channels/requests/invoices.ts` et `le-bloc-invoicing.md` sont
+   corrigés dans le même commit.
+
+- **SÉRIEUX — ordre des verrous de la facture.** Écrit : événement (partage) → commande
+  → compteur de numérotation de l'entité (`prisma-invoice-numbering.ts`) ; aucun chemin
+  ne prend le compteur avant un verrou de `folie_event`. Dans l'abonné, la facture se
+  prend seule, hors de la transaction de `payment`.
+- **SÉRIEUX — l'avoir et le remboursement.** Une transaction : billets annulés →
+  `requestAmount` (aucun réseau : `payment` exécute plus tard) → avoir
+  `StandaloneCreditNotes.credit`. Un refus de l'avoir défait le tout : rien n'est rendu,
+  l'équipe voit le refus nommé et réessaie. L'argent ne part qu'après le commit.
+- **SÉRIEUX — le virement (E5.9) est retiré d'E5.** Une route publique qui tient des
+  places des jours et fabrique une facture puis un avoir à chaque tentative est un abus
+  ouvert, et un virement tardif ou partiel n'a pas de traitement. Il demande sa propre
+  conception (virement réservé aux acheteurs validés par l'équipe, ou facture à
+  réception) : **plan à part, après E5**, à soumettre à Hugo.
+- **SÉRIEUX — l'annulation par l'acheteur.** La colonne s'appelle
+  `buyer_refund_hours_before` (entier nullable, heures avant le début ; nul = pas
+  d'annulation). Le délai se juge **à la demande**. Une demande en attente tombe seule
+  si le billet est scanné, la séance commencée ou l'événement reporté ; valider une
+  demande sur un billet `used` est refusé (`TicketAlreadyUsedError`).
+- **SÉRIEUX — « places prises » au report** = billets `valid` + `used` ; le report est
+  déjà refusé tant qu'une garde `held`/`paying` existe (§ 6.3).
+- **SÉRIEUX — SIBIL (E5.8)** : le format s'ouvre AVANT de bâtir ; s'il n'est pas public,
+  E5.8 s'arrête et le dit.
+- **MINEUR** — la facture ne lève pas la condition de sortie d'E4.6 (c'est l'avis de
+  l'expert-comptable) ; les §§ 6.6 et 9 se lisent sous le § 12.
