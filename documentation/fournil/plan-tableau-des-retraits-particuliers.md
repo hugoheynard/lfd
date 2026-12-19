@@ -1,7 +1,7 @@
 # Plan — le tableau des retraits particuliers
 
 > **Plan à valider** (2026-12-19). Rien n'est bâti. Décisions de Hugo du
-> 2026-12-19 : une ligne par commande, les articles en liste dans la case ;
+> 2026-12-19 : pas de BL imprimé pour ces commandes ; une ligne par commande, les articles en liste dans la case ;
 > classé par point de retrait puis par heure ; le nom s'écrit à la main sur le
 > sac ; le téléphone en entier.
 
@@ -53,18 +53,19 @@ flowchart LR
   Q -- non --> B[Fiche et BL par commande]
 ```
 
-## Ce qu'il faut trancher
+## Ce qui est tranché, ce qu'il reste à trancher
 
-1. **Les BL de ces commandes.** Ce sont eux qui font l'essentiel du papier.
-   - La règle en vigueur est « le dossier arrêté porte toujours tous les BL »
-     (décidé par Hugo le 2026-11-25).
-   - Je propose que le format tableau **n'imprime pas** le BL des commandes
-     qu'il range.
+1. **Les BL de ces commandes — tranché par Hugo le 2026-12-19 : ils ne
+   s'impriment pas.** Le format tableau existe pour sauver du papier, et les
+   BL en font l'essentiel.
+   - C'est une exception à « le dossier arrêté porte toujours tous les BL »
+     (décidé par Hugo le 2026-11-25), limitée aux commandes que le tableau
+     range.
    - Le BL continue de naître chez le commerce et reste consultable dans la
      commande. Seule l'impression saute. Le dossier n'attend donc pas ces BL
      pour se tirer.
-   - **À confirmer par Hugo.** Sans cela, le tableau ne fait gagner qu'un
-     tiers des feuilles.
+   - La fenêtre d'impression peut toujours recocher la partie BL pour un
+     tirage : c'est alors un extrait, jamais archivé.
 2. **Le QR de colisage.** Aujourd'hui, la fiche porte le QR que le poste de
    colisage scanne. Deux possibilités pour le tableau :
    - un petit QR en bout de ligne : chaque ligne devient plus haute, et on
@@ -142,7 +143,7 @@ Vérifié le 2026-12-19 dans le code.
   `PUT admin/production/settings/display`.
   - Avec la valeur `table`, les commandes `clientele = public` et
     `fulfillmentMethod = pickup` sortent des parties `orders` et
-    `deliveryNotes` (si la question 1 est tranchée ainsi), et entrent dans
+    `deliveryNotes` (la question 1), et entrent dans
     `pickupTable`.
   - Un dossier déjà archivé garde son format, comme pour les autres réglages.
 - La fenêtre d'impression peut forcer le format : `?layout=sheets|table`.
@@ -151,8 +152,7 @@ Vérifié le 2026-12-19 dans le code.
   aussi au tableau : il ne liste que les commandes retenues, et l'empreinte de
   chaque commande reste la même.
 - L'attente des BL (le tirage, et `DossierAwaitsDeliveryNotesError` à
-  l'envoi) ne compte plus les commandes rangées dans le tableau, si la
-  question 1 est tranchée ainsi.
+  l'envoi) ne compte plus les commandes rangées dans le tableau.
 - `DOSSIER_LAYOUT_VERSION` passe en `v19`.
 
 ### Lot P3 — la mise en page (API)
