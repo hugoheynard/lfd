@@ -1,0 +1,17 @@
+<section class="order-note" data-order-note>
+  <fold-textarea
+    [label]="t().cart.orderNote"
+    [optional]="true"
+    [optionalLabel]="t().cart.orderNoteOptional"
+    [hint]="t().cart.orderNoteHint"
+    [rows]="2"
+    [value]="note.value()"
+    (valueChange)="note.set($event)"
+    data-order-note-input
+  />
+  @if (note.tooLong()) {
+    <fold-callout variant="warning" data-order-note-too-long>{{
+      t().cart.orderNoteTooLong
+    }}</fold-callout>
+  }
+</section>

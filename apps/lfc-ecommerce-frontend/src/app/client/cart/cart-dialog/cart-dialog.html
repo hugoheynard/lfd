@@ -108,6 +108,11 @@
     @if (referenceAsked()) {
       <app-external-order-number-field />
     }
+    <!-- Le mot du client sur sa commande, facultatif : l'équipe le lit sur la
+         commande, les bons et la feuille de tournée. -->
+    @if (!cart.isEmpty()) {
+      <app-order-note-field />
+    }
 
     <app-cart-summary>
       @if (!ordersClosed() && !payNoteIsReason()) {

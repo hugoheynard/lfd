@@ -4303,6 +4303,34 @@
           "variables": []
         },
         {
+          "key": "cart.orderNote",
+          "fr": "Un mot pour nous",
+          "en": "A note for us",
+          "it": "Una nota per noi",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteHint",
+          "fr": "Une précision pour l’équipe : la porte, l’heure, la découpe…",
+          "en": "Anything the team should know: the door, the time, the slicing…",
+          "it": "Una precisazione per il team: la porta, l’orario, il taglio…",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteOptional",
+          "fr": "facultatif",
+          "en": "optional",
+          "it": "facoltativo",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteTooLong",
+          "fr": "Votre mot tient en 500 caractères au plus.",
+          "en": "Your note is 500 characters at most.",
+          "it": "La vostra nota ha al massimo 500 caratteri.",
+          "variables": []
+        },
+        {
           "key": "cart.closeEmpty",
           "fr": "Fermer",
           "en": "Close",

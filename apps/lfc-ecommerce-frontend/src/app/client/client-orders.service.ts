@@ -29,6 +29,7 @@ import { AUTH_CONFIG } from '../auth/auth.config';
 import { AuthFacade } from '../auth/auth.facade';
 import { HeldOrderPayment } from './held-order-payment.service';
 import { ClientBudgetCommitment } from './cart/budget-commitment.service';
+import { OrderNote } from './cart/order-note.service';
 import { ClientExternalOrderNumber } from './cart/external-order-number.service';
 import { ClientCart } from './cart/client-cart.service';
 import { SalesTermsConsent } from './cart/sales-terms-consent.service';
@@ -342,6 +343,7 @@ export class ClientOrders {
   private readonly voucher = inject(VoucherChoice);
   private readonly commitment = inject(ClientBudgetCommitment);
   private readonly reference = inject(ClientExternalOrderNumber);
+  private readonly note = inject(OrderNote);
   /** La case des CGV du panier : sa version part avec la commande, son refus la renouvelle. */
   private readonly salesTerms = inject(SalesTermsConsent);
   private readonly firm = inject(ClientCompany);
@@ -518,6 +520,7 @@ export class ClientOrders {
     };
     this.commitment.forget(workspace);
     this.reference.forget(workspace);
+    this.note.forget();
     this.intent.set(payment === null ? null : { orderId: placed.id, payment });
     // La tentative est close : la commande suivante en ouvrira une autre. Gardée
     // au-delà, elle ferait rendre CETTE commande au prochain panier.
@@ -577,7 +580,13 @@ export class ClientOrders {
     // Le devis affiché au clic — cf. `place`.
     const seen = this.cart.totals();
     const payload: PlaceShopOrderPayload = {
-      ...guestContentOf(service, lines, this.attemptKey(GUEST_WORKSPACE), this.locale.current()),
+      ...guestContentOf(
+        service,
+        lines,
+        this.attemptKey(GUEST_WORKSPACE),
+        this.locale.current(),
+        this.note.payload(),
+      ),
       salesTerms: this.salesTerms.accepted(),
       ...this.marketingConsent(),
       expectedTotalCents: seen.totalCents,
@@ -588,6 +597,7 @@ export class ClientOrders {
       return null;
     }
     const order = this.rememberGuest(placed, service, lines);
+    this.note.forget();
     return order;
   }
 
@@ -830,6 +840,7 @@ export class ClientOrders {
         this.attemptKey(workspace, voucherId),
         settlement,
         this.locale.current(),
+        this.note.payload(),
       ),
       // La version des CGV cochée au panier, `null` s'il n'y avait rien à cocher.
       // Un payeur interne accepte les CGV d'office : le serveur les fige.
@@ -979,6 +990,7 @@ function payloadOf(
   idempotencyKey: string,
   settlement: OrderSettlement | null,
   locale: LocaleCode,
+  note: string,
 ): Omit<PlaceOrderPayload, 'salesTerms' | 'expectedTotalCents'> {
   return {
     // 🔴 **Plus de `companyId` ici, et ce n'est plus au navigateur d'en parler.**
@@ -1001,7 +1013,8 @@ function payloadOf(
     // commande la garde, la personne non. Elle sert à estimer le profil de
     // séjour, en agrégé seulement.
     locale,
-    note: '',
+    // Le mot du client, saisi au panier : l'équipe le lit sur la commande.
+    note,
     // Une ligne au poids dit son unité : sans elle, le serveur lirait des pièces.
     // Et c'est l'unité FIGÉE à l'ajout qui part (`saisir-un-prix.md`, § 3).
     lines: lines.map((line) =>
@@ -1073,8 +1086,9 @@ function guestContentOf(
   }[],
   idempotencyKey: string,
   locale: LocaleCode,
+  note: string,
 ): Omit<PlaceOrderPayload, 'settlement' | 'salesTerms' | 'expectedTotalCents'> {
-  const { settlement, ...content } = payloadOf(service, lines, idempotencyKey, null, locale);
+  const { settlement, ...content } = payloadOf(service, lines, idempotencyKey, null, locale, note);
   // Un visiteur n'a pas de carnet : aucun identifiant d'adresse ne part d'ici,
   // quoi que porte le choix stocké.
   return { ...content, deliveryAddressId: null };

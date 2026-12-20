@@ -1026,6 +1026,16 @@ export interface ClientCopy {
     /** Sous le champ et le bouton : la référence dépasse la borne. */
     readonly externalOrderNumberTooLong: string;
     /**
+     * Le mot du client sur sa commande, au panier, facultatif : l'équipe le
+     * lit sur la commande et la feuille de tournée.
+     */
+    readonly orderNote: string;
+    readonly orderNoteHint: string;
+    /** Le mot du marqueur « facultatif » du champ. */
+    readonly orderNoteOptional: string;
+    /** Sous le champ et le bouton : la note dépasse la borne. */
+    readonly orderNoteTooLong: string;
+    /**
      * Le bouton d'un panier vide : il ferme le panneau (2026-10-09). Il disait
      * « Voir le rayon » et, ouvert depuis « Mes commandes », y ramenait.
      */

@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2242 textes
+## Sommaire — 2246 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -31,7 +31,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 126 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 130 |
 | [Règlement](#espace-pay) | `pay` | 21 |
 | [Confirmation](#espace-done) | `done` | 34 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2242** |
+| **Total** | | **2246** |
 
 ## Le parcours de commande
 
@@ -754,7 +754,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 126 textes.
+Source : `fr.ts · en.ts · it.ts` · 130 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -844,6 +844,10 @@ Source : `fr.ts · en.ts · it.ts` · 126 textes.
 | `cart.externalOrderNumberHint` | Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture. | The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice. | Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura. |  |
 | `cart.externalOrderNumberOptional` | facultatif | optional | facoltativo |  |
 | `cart.externalOrderNumberTooLong` | Votre référence de commande tient en 50 caractères au plus. | Your order reference is 50 characters at most. | Il vostro riferimento d’ordine ha al massimo 50 caratteri. |  |
+| `cart.orderNote` | Un mot pour nous | A note for us | Una nota per noi |  |
+| `cart.orderNoteHint` | Une précision pour l’équipe : la porte, l’heure, la découpe… | Anything the team should know: the door, the time, the slicing… | Una precisazione per il team: la porta, l’orario, il taglio… |  |
+| `cart.orderNoteOptional` | facultatif | optional | facoltativo |  |
+| `cart.orderNoteTooLong` | Votre mot tient en 500 caractères au plus. | Your note is 500 characters at most. | La vostra nota ha al massimo 500 caratteri. |  |
 | `cart.closeEmpty` | Fermer | Close | Chiudi |  |
 | `cart.whoTitle` | Qui passe cette commande ? | Who is placing this order? | Chi effettua questo ordine? |  |
 | `cart.whoHint` | Il nous faut un nom et une adresse pour vous envoyer votre QR de retrait. | We need a name and an address to send you your pickup QR. | Ci servono un nome e un indirizzo per inviarle il QR di ritiro. |  |
