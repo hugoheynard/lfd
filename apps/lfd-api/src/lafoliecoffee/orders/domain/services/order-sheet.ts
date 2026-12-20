@@ -252,6 +252,12 @@ export function sheetShowsTtc(sheet: {
   );
 }
 
+/** La note de l'adresse figée sur la commande, absente quand elle ne dit rien. */
+function addressNoteOf(order: OrderView): { readonly addressNote?: string } {
+  const addressNote = order.fulfillment.addressNote ?? "";
+  return addressNote === "" ? {} : { addressNote };
+}
+
 /** Ce que toute feuille porte, quelle que soit son audience. */
 function commonOf(order: OrderView, stamp: OrderRevisionStamp) {
   return {
@@ -261,6 +267,9 @@ function commonOf(order: OrderView, stamp: OrderRevisionStamp) {
     requestedFor: order.requestedDeliveryDate,
     fulfillment: fulfillmentOf(order),
     note: order.note,
+    // Écrite seulement quand l'adresse en a une : une feuille sans consignes
+    // se rend au bit près comme une feuille d'avant leur recopie.
+    ...addressNoteOf(order),
     origin: order.origin,
     issuedAt: issuedAtOf(order, stamp),
     revision: stamp.revision,

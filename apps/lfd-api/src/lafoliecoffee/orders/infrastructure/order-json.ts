@@ -3,9 +3,8 @@ import type { OrderFulfillment, PriceStepView } from "@lfd/contracts";
 import type { Prisma } from "../../../platform/database/client/client.js";
 
 /*
- * Les formes JSON qu'écrit la passation, sorties de `prisma-order.repository.ts`
- * pour qu'il reste sous les 300 lignes quand l'abandon du règlement y est entré
- * (2026-09-26). Aucune n'a changé en chemin.
+ * Les formes JSON qu'écrit la passation, hors de `prisma-order.repository.ts`
+ * pour qu'il reste sous les 300 lignes.
  */
 
 /**
@@ -27,6 +26,12 @@ export function toFulfillmentJson(agreed: OrderFulfillment): Prisma.InputJsonVal
       source: agreed.contact.source,
     },
     signatureRequired: { ...agreed.signatureRequired },
+    // Absentes d'une commande passée avant qu'on les fige : un avenant la
+    // réécrit sans les inventer.
+    ...(agreed.addressNote === undefined ? {} : { addressNote: agreed.addressNote }),
+    ...(agreed.procedure === undefined
+      ? {}
+      : { procedure: agreed.procedure.map((step) => ({ title: step.title, body: step.body })) }),
   };
 }
 

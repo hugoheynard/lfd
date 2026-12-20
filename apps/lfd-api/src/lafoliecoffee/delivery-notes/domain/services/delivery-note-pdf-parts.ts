@@ -149,15 +149,25 @@ export function articlesHeading(note: PrintableNote): string {
   return linesHeading(note.lines.filter((line) => line.quantity > 0));
 }
 
-/** La note de la commande, si elle existe. */
-export function noteRemark(doc: Doc, note: PrintableNote, top: number): number {
-  if (note.note === "") {
+/** Un texte libre sous son titre, rien s'il est vide. */
+function remark(doc: Doc, title: string, text: string, top: number): number {
+  if (text === "") {
     return top;
   }
   const y = top + 3 * MM;
-  putCaps(doc, "NOTE", LEFT, y);
-  put(doc, note.note, LEFT, y + 4.8 * MM, { size: 11, width: WIDTH });
+  putCaps(doc, title, LEFT, y);
+  put(doc, text, LEFT, y + 4.8 * MM, { size: 11, width: WIDTH });
   return doc.y + 2 * MM;
+}
+
+/**
+ * La note de la commande, puis les consignes de l'adresse figées à la
+ * passation — chacune seulement si elle existe, sous le titre que porte aussi
+ * le bon de commande.
+ */
+export function noteRemark(doc: Doc, note: PrintableNote, top: number): number {
+  const afterNote = remark(doc, "NOTE", note.note, top);
+  return remark(doc, "CONSIGNES DE L'ADRESSE", note.addressNote ?? "", afterNote);
 }
 
 /** La phrase qui empêche un comptable de classer le BL comme une facture. */

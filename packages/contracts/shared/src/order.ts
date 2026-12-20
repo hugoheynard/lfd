@@ -774,6 +774,26 @@ export interface OrderFulfillment {
   readonly window: FulfillmentDecision<FulfillmentWindow | null>;
   readonly contact: FulfillmentDecision<DeliveryContact | null>;
   readonly signatureRequired: FulfillmentDecision<boolean>;
+  /**
+   * La note de l'adresse du carnet (« sonner au 2 »), recopiée à la passation
+   * pour que les papiers de CETTE commande restent les mêmes d'un tirage à
+   * l'autre. Sans provenance : personne ne la choisit en commandant.
+   * Facultative : une commande passée avant qu'on la fige ne la porte pas, et
+   * se relit sans elle. `""` = l'adresse n'en a pas.
+   */
+  readonly addressNote?: string | undefined;
+  /**
+   * La procédure de livraison de l'adresse, figée au même instant, dans
+   * l'ordre des étapes — le texte seulement : le papier n'imprime pas les
+   * photos. Facultative pour la même raison que {@link addressNote}.
+   */
+  readonly procedure?: readonly FulfillmentProcedureStep[] | undefined;
+}
+
+/** Une étape de procédure de livraison, telle qu'une commande la fige. */
+export interface FulfillmentProcedureStep {
+  readonly title: string;
+  readonly body: string;
 }
 
 /**
@@ -788,6 +808,8 @@ export const orderFulfillmentSchema = z.object({
   window: decisionOf(fulfillmentWindowSchema.nullable()),
   contact: decisionOf(deliveryContactSchema.nullable()),
   signatureRequired: decisionOf(z.boolean()),
+  addressNote: z.string().optional(),
+  procedure: z.array(z.object({ title: z.string(), body: z.string() })).optional(),
 });
 
 /** Une commande, telle que la liste/le détail l'affichent. */

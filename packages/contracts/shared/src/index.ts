@@ -747,6 +747,7 @@ export type {
   FulfillmentDecision,
   FulfillmentSource,
   OrderFulfillment,
+  FulfillmentProcedureStep,
   OrderLineInput,
   PlaceOrderPayload,
   OrderSettlement,

@@ -1,5 +1,6 @@
 import {
   type DeliveryContact,
+  type FulfillmentProcedureStep,
   type FulfillmentWindow,
   type OrderFulfillment,
   type PickupOpening,
@@ -33,6 +34,10 @@ export interface FulfillmentDefaults {
   readonly deadlines?: readonly string[] | undefined;
   /** Les heures précises de l'adresse pour le jour servi : même règle de reprise. */
   readonly exactTimes?: readonly string[] | undefined;
+  /** La note de l'adresse livrée, recopiée telle quelle ; absente = `""`. */
+  readonly addressNote?: string | undefined;
+  /** La procédure de livraison de l'adresse, recopiée telle quelle ; absente = aucune étape. */
+  readonly procedure?: readonly FulfillmentProcedureStep[] | undefined;
 }
 
 /**
@@ -115,6 +120,10 @@ export function agreeFulfillment(
       value: signature,
       source: signature === defaults.signatureRequired ? "default" : "override",
     },
+    // Recopiées sans provenance : la commande ne les demande pas, elle fige
+    // ce que l'adresse dit à cet instant pour que ses papiers ne bougent plus.
+    addressNote: defaults.addressNote ?? "",
+    procedure: (defaults.procedure ?? []).map((step) => ({ title: step.title, body: step.body })),
   };
 }
 

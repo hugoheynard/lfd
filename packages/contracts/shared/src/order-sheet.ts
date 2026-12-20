@@ -450,6 +450,12 @@ const sheetCommonShape = {
   fulfillment: sheetFulfillmentSchema,
   note: z.string(),
   /**
+   * La note de l'adresse livrée (« sonner au 2 »), figée à la passation.
+   * Absente d'une commande passée avant qu'on la fige ; `""` quand l'adresse
+   * n'en a pas. Le client la lit aussi : c'est son adresse.
+   */
+  addressNote: z.string().optional(),
+  /**
    * Par quelle porte la commande est entrée. Le client le voit aussi, et c'est
    * voulu : « saisie par l'équipe » explique une commande qu'il ne se souvient
    * pas d'avoir passée.
@@ -473,6 +479,7 @@ interface SheetCommon {
   readonly requestedFor: string | null;
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
+  readonly addressNote?: string | undefined;
   readonly origin: OrderOrigin;
   readonly issuedAt: string;
   readonly revision: number;

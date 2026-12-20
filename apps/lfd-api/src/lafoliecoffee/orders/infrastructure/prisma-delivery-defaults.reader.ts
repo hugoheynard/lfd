@@ -36,17 +36,34 @@ export class PrismaDeliveryDefaultsReader extends DeliveryDefaultsReader {
         id: true,
         deliverySpecs: true,
         company: { select: { deliverySignatureRequired: true } },
+        // Le filtre de relation porte le mur de la procédure aussi : l'adresse
+        // est déjà sous `companyId`, la procédure le redit sur sa propre ligne.
+        deliveryProcedure: {
+          where: { companyId },
+          select: {
+            steps: { orderBy: { position: "asc" }, select: { title: true, body: true } },
+          },
+        },
       },
     });
     if (row === null) {
       return NO_DELIVERY_DEFAULTS;
     }
     const floor = row.company.deliverySignatureRequired;
+    const procedure = (row.deliveryProcedure?.steps ?? []).map((step) => ({
+      title: step.title,
+      body: step.body,
+    }));
     const specs = deliverySpecsSchema.safeParse(row.deliverySpecs);
     if (!specs.success) {
       // Une adresse sans consignes lisibles hérite : elle n'a jamais rien
       // décidé, et le socle de la société est ce qu'il reste de vrai.
-      return { ...NO_DELIVERY_DEFAULTS, signatureRequired: floor, bookAddressId: row.id };
+      return {
+        ...NO_DELIVERY_DEFAULTS,
+        signatureRequired: floor,
+        bookAddressId: row.id,
+        procedure,
+      };
     }
     const weekday = day === null ? null : weekdayOfDate(day);
     // Plusieurs créneaux le même jour : la passation CHOISIT, rien n'est
@@ -64,6 +81,8 @@ export class PrismaDeliveryDefaultsReader extends DeliveryDefaultsReader {
       deadlines: deadlinesFor(specs.data.deadlines, weekday),
       slots: daySlots,
       bookAddressId: row.id,
+      addressNote: specs.data.note,
+      procedure,
     };
   }
 }

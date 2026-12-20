@@ -517,6 +517,7 @@
   "test/ops-traffic.e2e-spec.ts": 4969,
   "test/ops-vitals.e2e-spec.ts": 1969,
   "test/order-abandon.e2e-spec.ts": 4946,
+  "test/order-address-instructions.e2e-spec.ts": 8000,
   "test/order-access.e2e-spec.ts": 6000,
   "test/order-account-cancel-history.e2e-spec.ts": 6363,
   "test/order-account-cancel-races.e2e-spec.ts": 11732,
