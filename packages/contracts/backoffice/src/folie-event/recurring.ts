@@ -8,6 +8,7 @@ import type {
   RescheduleFolieEventSessionPayload,
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
+  SetFolieEventSibilPayload,
   SetFolieEventTicketTypesPayload,
 } from "./event.js";
 import type {
@@ -201,6 +202,7 @@ export type FolieEventRequestBody =
   | ValidateFolieEventRefundWishesPayload
   | CancelPaidFolieEventEventPayload
   | SetFolieEventBuyerRefundPayload
+  | SetFolieEventSibilPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   /** Les poses d'accès, sans corps. */

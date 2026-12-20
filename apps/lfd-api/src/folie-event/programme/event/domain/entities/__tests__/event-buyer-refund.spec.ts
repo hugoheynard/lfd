@@ -31,6 +31,7 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     origin: null,
     offerQuota: null,
     buyerRefundHoursBefore,
+    reportsToSibil: false,
     version: SEEN,
   });
 }

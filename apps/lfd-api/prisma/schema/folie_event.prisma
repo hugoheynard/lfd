@@ -138,6 +138,9 @@ model FolieEventEvent {
   /// Jusqu'à combien d'heures avant le début de sa séance l'acheteur peut demander
   /// le remboursement d'un billet payé ; `null` : il ne le peut pas. De 0 à 720 (en SQL).
   buyerRefundHoursBefore Int?                      @map("buyer_refund_hours_before")
+  /// L'événement relève de SIBIL (déclaration de billetterie au ministère de la
+  /// Culture) ; réglé par l'équipe, faux par défaut.
+  reportsToSibil         Boolean                   @default(false) @map("reports_to_sibil")
   version                Int                       @default(1)
   recurringEvent         FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.

@@ -2850,6 +2850,7 @@ export type {
   RescheduleFolieEventSessionPayload,
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
+  SetFolieEventSibilPayload,
   SetFolieEventTicketTypesPayload,
 } from "./folie-event/event.js";
 export type {

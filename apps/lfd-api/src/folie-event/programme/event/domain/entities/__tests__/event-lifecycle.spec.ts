@@ -65,6 +65,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
     ...over,
   });

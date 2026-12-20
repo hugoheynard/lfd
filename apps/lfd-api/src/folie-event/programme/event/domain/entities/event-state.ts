@@ -12,6 +12,8 @@ export interface EventState {
   readonly offerQuota: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
+  /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
+  readonly reportsToSibil: boolean;
   readonly version: number;
 }
 
@@ -22,6 +24,7 @@ export function newState(content: EventContent, origin: EventOrigin | null = nul
     origin,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: 1,
   };
 }

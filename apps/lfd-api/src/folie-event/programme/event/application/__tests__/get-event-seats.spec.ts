@@ -66,6 +66,7 @@ function record(): EventRecord {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: 1,
   });
   return { event: event.toPersistence(), venue: null, theme: null };

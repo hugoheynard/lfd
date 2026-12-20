@@ -85,10 +85,12 @@ import { ListEventsHandler } from "./event/application/list-events.js";
 import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
 import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
 import { SetBuyerRefundHoursHandler } from "./event/application/set-buyer-refund-hours.js";
+import { SetEventSibilHandler } from "./event/application/set-event-sibil.js";
 import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
 import { SetEventPaymentHandler } from "./event/application/set-event-payment.js";
 import { SetTicketTypePriceStepsHandler } from "./event/application/set-ticket-type-price-steps.js";
 import { SimulateRevenueHandler } from "./event/application/simulate-revenue.js";
+import { AdminEventDeclarationsController } from "./event/http/admin-event-declarations.controller.js";
 import { AdminEventSalesController } from "./event/http/admin-event-sales.controller.js";
 import { EventReader } from "./event/domain/ports/event.reader.js";
 import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
@@ -124,6 +126,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     AdminEventThemesController,
     AdminTicketedEventsController,
     AdminEventSalesController,
+    AdminEventDeclarationsController,
     AdminEventLifecycleController,
     AdminPaidCancellationController,
     AdminSessionRescheduleController,
@@ -182,6 +185,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     SimulateRevenueHandler,
     SetOfferQuotaHandler,
     SetBuyerRefundHoursHandler,
+    SetEventSibilHandler,
     { provide: EventReader, useClass: PrismaEventReader },
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventNumbers, useClass: PrismaEventNumbers },

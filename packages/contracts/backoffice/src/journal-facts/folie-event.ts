@@ -156,6 +156,13 @@ export const FOLIE_EVENT_FACTS = {
     buyerRefundHoursBefore: count().nullable(),
   }),
   /**
+   * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
+   * ministère de la Culture (`plan-e5.md`, § 12.2 q14).
+   */
+  "folie_event_event.sibil_changed": onEvent({
+    reportsToSibil: z.boolean(),
+  }),
+  /**
    * L'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : ses marches avant et
    * après, en mots. Le sujet est le tarif ; qui et quand sont ceux du fait.
    */

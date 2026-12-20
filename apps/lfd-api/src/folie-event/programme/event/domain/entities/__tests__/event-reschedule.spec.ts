@@ -73,6 +73,7 @@ function event(status: EventStatus, sessions: readonly Session[] = [S1]): Event 
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
   });
 }

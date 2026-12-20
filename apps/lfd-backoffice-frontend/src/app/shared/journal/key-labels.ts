@@ -253,6 +253,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   // Les billets offerts d'un événement, et l'annulation d'un billet.
   offerQuota: 'Plafond de billets offerts',
   buyerRefundHoursBefore: 'Remboursement demandable jusqu’à (heures avant la séance)',
+  reportsToSibil: 'Déclaré à SIBIL',
   valueCents: 'Valeur offerte',
   seatReturned: 'Place remise en vente',
   archived: 'Retirés',

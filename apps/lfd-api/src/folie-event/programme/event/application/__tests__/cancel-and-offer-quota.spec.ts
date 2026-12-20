@@ -26,6 +26,7 @@ import {
   SetBuyerRefundHoursCommand,
   SetBuyerRefundHoursHandler,
 } from "../set-buyer-refund-hours.js";
+import { SetEventSibilCommand, SetEventSibilHandler } from "../set-event-sibil.js";
 import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
 
 // L'horloge est fixée : l'instant n'est que transmis à la billetterie.
@@ -54,6 +55,7 @@ function published(): Event {
     origin: null,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
   });
 }
@@ -149,6 +151,7 @@ function scene() {
     cancel: new CancelEventHandler(desk, events, tickets, clock),
     quota: new SetOfferQuotaHandler(desk, events, clock),
     buyerRefund: new SetBuyerRefundHoursHandler(desk, events, clock),
+    sibil: new SetEventSibilHandler(desk, events, clock),
   };
 }
 
@@ -223,6 +226,20 @@ describe("Le remboursement demandé par l'acheteur (plan-e5, § 12.5)", () => {
     expect(journal.facts[0]).toMatchObject({
       type: "folie_event_event.buyer_refund_changed",
       payload: { number: "EV-2026-0001", buyerRefundHoursBefore: 48 },
+    });
+  });
+});
+
+describe("Le réglage SIBIL (plan-e5, § 12.2 q14)", () => {
+  it("s'enregistre et se journalise ; rejoué au même réglage, ne s'écrit pas", async () => {
+    const { events, journal, sibil } = scene();
+    await sibil.execute(new SetEventSibilCommand("e1", true, SEEN, "marie"));
+    await sibil.execute(new SetEventSibilCommand("e1", true, SEEN, "marie"));
+    expect(events.saved?.toPersistence().reportsToSibil).toBe(true);
+    expect(journal.facts).toHaveLength(1);
+    expect(journal.facts[0]).toMatchObject({
+      type: "folie_event_event.sibil_changed",
+      payload: { number: "EV-2026-0001", reportsToSibil: true },
     });
   });
 });

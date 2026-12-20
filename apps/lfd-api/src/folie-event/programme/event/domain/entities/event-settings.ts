@@ -1,0 +1,38 @@
+import { buyerRefundSet, offerQuotaSet, sibilSet } from "./event-editing.js";
+import { EventFacets } from "./event-facets.js";
+
+/**
+ * Les réglages d'un événement qui ne touchent ni son contenu ni sa vente :
+ * le quota d'offerts, le délai de remboursement par l'acheteur, SIBIL. Tous
+ * se règlent sur la version vue, ni annulé ni archivé (`event-editing.ts`).
+ */
+export abstract class EventSettings extends EventFacets {
+  /**
+   * Règle le quota d'offerts ; permis tant que l'événement n'est ni annulé ni
+   * archivé. `false` : c'était déjà ce quota.
+   *
+   * @throws {InvalidOfferQuotaError} zéro, négatif ou non entier.
+   */
+  setOfferQuota(value: number | null, seenVersion: number): boolean {
+    return this.follow(offerQuotaSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Règle jusqu'à quand l'acheteur peut demander un remboursement ; mêmes
+   * conditions que le quota d'offerts. `false` : c'était déjà ce délai.
+   *
+   * @throws {InvalidBuyerRefundHoursError} négatif, non entier ou au-delà de trente jours.
+   */
+  setBuyerRefundHours(value: number | null, seenVersion: number): boolean {
+    return this.follow(buyerRefundSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Dit si l'événement relève de SIBIL, la déclaration de billetterie au
+   * ministère de la Culture ; mêmes conditions que le quota d'offerts.
+   * `false` : c'était déjà ce réglage.
+   */
+  setReportsToSibil(value: boolean, seenVersion: number): boolean {
+    return this.follow(sibilSet(this.state, value, seenVersion, this.title));
+  }
+}

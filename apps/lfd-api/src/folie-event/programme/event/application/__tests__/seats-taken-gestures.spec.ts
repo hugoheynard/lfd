@@ -67,6 +67,7 @@ function published(): Event {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
   });
 }

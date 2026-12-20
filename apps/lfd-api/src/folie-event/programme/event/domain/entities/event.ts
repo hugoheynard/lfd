@@ -1,5 +1,3 @@
-import { instantToLocal } from "@lfd/contracts";
-
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { cancellationReason } from "../value-objects/cancellation-reason.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
@@ -14,7 +12,7 @@ import {
   type EventDetailsChanges,
   type EventDetailsInput,
 } from "./event-details.js";
-import { type EventStatus, type EventTransition, type SetAsideReason } from "./event-lifecycle.js";
+import type { EventTransition, SetAsideReason } from "./event-lifecycle.js";
 import type { DateOrigin, ThemeCopy } from "./event-origin.js";
 import { newState, type EventState } from "./event-state.js";
 import {
@@ -41,11 +39,7 @@ import {
 } from "./session-reschedule.js";
 import type { TicketTypeInput } from "./ticket-type-list.js";
 import { assertPublishable, cancelled, moved } from "./event-standing.js";
-import {
-  DEFAULT_PAYMENT,
-  type PaymentSettings,
-  type PaymentSettingsInput,
-} from "./event-payment.js";
+import { DEFAULT_PAYMENT, type PaymentSettingsInput } from "./event-payment.js";
 import {
   paymentSet,
   priceStepsSet,
@@ -57,17 +51,11 @@ import {
   DRAFT_OR_ONLINE,
   DRAFT_ONLY,
   detailsCorrected,
-  buyerRefundSet,
-  offerQuotaSet,
   posterRepointed,
   linesReplaced,
 } from "./event-editing.js";
-import {
-  fromSnapshot,
-  toSnapshot,
-  type EventIdentity,
-  type EventSnapshot,
-} from "./event-snapshot.js";
+import { EventSettings } from "./event-settings.js";
+import { fromSnapshot, type EventIdentity, type EventSnapshot } from "./event-snapshot.js";
 
 export type { EventIdentity, EventSnapshot } from "./event-snapshot.js";
 
@@ -78,11 +66,10 @@ export type { EventIdentity, EventSnapshot } from "./event-snapshot.js";
  * Les places prises n'y entrent jamais : chaque vente attendrait alors la
  * personne qui corrige la fiche.
  */
-export class Event {
-  private constructor(
-    private readonly identity: EventIdentity,
-    private state: EventState,
-  ) {}
+export class Event extends EventSettings {
+  private constructor(identity: EventIdentity, state: EventState) {
+    super(identity, state);
+  }
 
   static draft(identity: EventIdentity, input: EventDetailsInput, choices: EventChoices): Event {
     assertSelectable(identity.legalEntityId, choices, null);
@@ -102,64 +89,6 @@ export class Event {
   static rehydrate(row: EventSnapshot): Event {
     const { identity, state } = fromSnapshot(row);
     return new Event(identity, state);
-  }
-
-  get id(): string {
-    return this.identity.id;
-  }
-
-  get number(): string {
-    return this.identity.number;
-  }
-
-  get legalEntityId(): string {
-    return this.identity.legalEntityId;
-  }
-
-  get title(): string {
-    return this.state.content.details.title.fr;
-  }
-
-  /** Le numéro et le premier jour : les dates d'un rendez-vous ont toutes le même titre. */
-  get label(): string {
-    const [first] = this.state.content.sessions;
-    return first === undefined
-      ? this.number
-      : `${this.number} (${instantToLocal(first.startsAt).day})`;
-  }
-
-  get slug(): string {
-    return this.state.content.details.slug;
-  }
-
-  get status(): EventStatus {
-    return this.state.standing.status;
-  }
-
-  get archiveReason(): SetAsideReason | null {
-    return this.state.standing.archiveReason;
-  }
-
-  get version(): number {
-    return this.state.version;
-  }
-
-  /** Le jour du calendrier qui l'a créée ; `null` : un événement isolé. */
-  get originDay(): string | null {
-    return this.state.origin?.day ?? null;
-  }
-
-  get handEdited(): boolean {
-    return this.state.origin?.handEdited ?? false;
-  }
-
-  get theme(): ThemeCopy<LocalizedText> {
-    const { themeId, posterUrl, text } = this.state.content.details;
-    return { themeId, posterUrl, text };
-  }
-
-  get venueId(): string | null {
-    return this.state.content.details.venueId;
   }
 
   /** Corrige textes, affiche, adresse, ouverture, lieu et thème ; en ligne, pas le lieu. `null` : rien ne change. */
@@ -222,10 +151,6 @@ export class Event {
     return this.follow(next) ? edit.changes : null;
   }
 
-  get payment(): PaymentSettings {
-    return this.state.content.payment;
-  }
-
   /** Règle comment l'événement se paie (`event-pricing.ts`). `null` : rien ne change. */
   setPayment(
     input: PaymentSettingsInput,
@@ -285,26 +210,6 @@ export class Event {
     return this.move("restore", seenVersion);
   }
 
-  /**
-   * Règle le quota d'offerts ; permis tant que l'événement n'est ni annulé ni
-   * archivé. `false` : c'était déjà ce quota.
-   *
-   * @throws {InvalidOfferQuotaError} zéro, négatif ou non entier.
-   */
-  setOfferQuota(value: number | null, seenVersion: number): boolean {
-    return this.follow(offerQuotaSet(this.state, value, seenVersion, this.title));
-  }
-
-  /**
-   * Règle jusqu'à quand l'acheteur peut demander un remboursement ; mêmes
-   * conditions que le quota d'offerts. `false` : c'était déjà ce délai.
-   *
-   * @throws {InvalidBuyerRefundHoursError} négatif, non entier ou au-delà de trente jours.
-   */
-  setBuyerRefundHours(value: number | null, seenVersion: number): boolean {
-    return this.follow(buyerRefundSet(this.state, value, seenVersion, this.title));
-  }
-
   /** Reporte une séance (`session-reschedule.ts`). `null` : elle est déjà reportée. */
   rescheduleSession(
     input: RescheduleInput,
@@ -350,10 +255,6 @@ export class Event {
     return new Event(identity, newState(copiedContent(this.state.content, to, idsOf(choices))));
   }
 
-  toPersistence(): EventSnapshot {
-    return toSnapshot(this.identity, this.state);
-  }
-
   private goOnline(
     transition: "publish" | "resume",
     conditions: PublicationConditions,
@@ -366,10 +267,5 @@ export class Event {
 
   private move(transition: EventTransition, seenVersion: number, check?: () => void): boolean {
     return this.follow(moved(this.state, transition, seenVersion, this, check));
-  }
-
-  private follow(next: EventState | null): boolean {
-    this.state = next ?? this.state;
-    return next !== null;
   }
 }

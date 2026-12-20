@@ -49,6 +49,7 @@ export function eventView(record: EventRecord): FolieEventEventView {
     })),
     offerQuota: event.offerQuota,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
+    reportsToSibil: event.reportsToSibil,
   };
 }
 

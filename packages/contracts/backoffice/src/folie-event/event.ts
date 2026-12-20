@@ -78,12 +78,23 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
    * remboursement d'un billet payé ; `null` : il ne le peut pas.
    */
   readonly buyerRefundHoursBefore: number | null;
+  /**
+   * L'événement relève de SIBIL, la déclaration trimestrielle de billetterie au
+   * ministère de la Culture (spectacle vivant sous licence).
+   */
+  readonly reportsToSibil: boolean;
 }
 
 /** Le délai de remboursement par l'acheteur (`plan-e5.md`, § 12.2 q3) ; `null` : pas permis. */
 export interface SetFolieEventBuyerRefundPayload {
   readonly version: number;
   readonly buyerRefundHoursBefore: number | null;
+}
+
+/** L'événement relève-t-il de SIBIL (`plan-e5.md`, § 12.2 q14) ? */
+export interface SetFolieEventSibilPayload {
+  readonly version: number;
+  readonly reportsToSibil: boolean;
 }
 
 /**

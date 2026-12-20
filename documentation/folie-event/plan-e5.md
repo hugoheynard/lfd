@@ -10,6 +10,8 @@
 > **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal ;
 > **E5.6 bâti, pas commité** (2026-12-20) : la facture de chaque achat et l'avoir de chaque
 > remboursement — le journal VE3 et le compte client commun restent (§ 12.6).
+> **E5.8 bâti, pas commité** (2026-12-20) : le seul réglage « relève de SIBIL » par
+> événement ; l'export au format SIBIL n'est pas bâti, le format n'étant pas publié (§ 12.6).
 > Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -1164,3 +1166,57 @@ venueId }`, droit `folie_event_programme`). La version vue est celle de
   « Factures à reprendre », lien de la facture dans « mes billets ») ; l'e-mail de
   facture (avec son interrupteur) ; la facture d'une commande `refunded_by_hand`
   (aucune) ; le VE3 et le compte commun (ci-dessus).
+
+**E5.8** (migration `20270101170000_la_declaration_sibil_de_folie_event`, code sous
+`apps/lfd-api/src/folie-event/programme/event/`, route
+`PUT /folie-event/admin/events/:id/sibil`, corps `{ version, reportsToSibil }`, droit
+`folie_event_programme`, fait `folie_event_event.sibil_changed`) :
+
+- **Le format s'est ouvert le 2026-12-20, et il n'est pas publié** (§ 12.5). Lu :
+  la page du ministère (`culture.gouv.fr/thematiques/theatre-spectacles/pour-les-professionnels/sibil-systeme-d-information-billetterie`),
+  sa FAQ, le décret n° 2017-926 cité. Ils disent **quoi** déclarer — par
+  représentation, le trimestre écoulé, avant le 10 du mois suivant : nom du
+  spectacle, domaine, lieu et type de lieu, nombre de billets et recette par
+  catégorie (payant, jeune, scolaire, exonérés — les gratuits y vont —,
+  abonnements et forfaits), les tarifs réduits dans le seul total ; une annulée
+  facultative — et que la collecte « pourra être automatisée depuis n'importe
+  quel système de billetterie ». **Aucun ne dit le format d'un fichier ni d'un
+  appel.** L'application (`sibil.culture.gouv.fr`) expose sa description technique
+  générée (`/v2/api-docs`, Swagger, version 2.24.16) : elle montre une route
+  `POST /api/v2/declarations/importCsv` (un fichier, **colonnes non décrites**),
+  deux formes de déclaration JSON qui ne s'accordent pas (`DeclarationV1DTO` :
+  payant, jeune, scolaire ; `DeclarationDTO` : plein, abonnements et forfaits,
+  total — recettes en nombre flottant, identifiants de spectacle, de lieu et de
+  domaine **internes à SIBIL**, `idExtBilletterie`) et une authentification par
+  compte déclarant. Ce n'est pas une documentation : rien n'y dit l'ordre ni
+  l'encodage des colonnes, laquelle des deux formes vaut, la référence des
+  domaines, ni un engagement de stabilité. **Aucun export n'est donc
+  fabriqué** ; aucune donnée n'a été envoyée (lectures anonymes seulement).
+- **Ce qui manque pour bâtir l'export**, à demander à `sibil.dgca@culture.gouv.fr`
+  (Hugo ou l'expert-comptable, pas le code) : la spécification du fichier d'import
+  (colonnes, séparateur, encodage, décimales) ou de l'API pour éditeurs de
+  billetterie, l'accès d'un éditeur (compte, jeton), et le référentiel des domaines
+  et types de lieu. Avec elle, l'export lira les seuls événements cochés, comme le
+  registre d'E5.5 (même mur, même période en jours de Paris) ; il demandera sans
+  doute une donnée par événement que nous n'avons pas (le **domaine** du spectacle,
+  la **licence** d'entrepreneur de la société).
+- **Le réglage s'appelle `reports_to_sibil`** (`reportsToSibil`), pas `sibil` comme le
+  § 12.2 : un booléen nu ne dit pas ce qui est vrai. Colonne `BOOLEAN NOT NULL
+DEFAULT false`, additive.
+- **Il se règle comme le délai d'E5.1c, par sa route à lui**, pas dans `PUT …/payment`
+  (schéma strict, contrat servi). Mêmes conditions : sur la version vue, en brouillon
+  ou en ligne, **jamais sur un événement annulé ou archivé**. Doute écrit : la
+  déclaration est trimestrielle et après coup ; un événement archivé avant d'être
+  coché ne pourra plus l'être. Si l'export le demande, le réglage s'ouvrira aux
+  archivés.
+- **Une date de rendez-vous naît décochée**, et une copie aussi (`newState`) : le
+  rendez-vous (`recurring_event`) ne porte pas le réglage, comme le délai d'E5.1c.
+  L'équipe coche date par date.
+- `event.ts` passait 300 lignes : la lecture
+  (`apps/lfd-api/src/folie-event/programme/event/domain/entities/event-facets.ts`) et
+  les réglages (quota d'offerts, délai, SIBIL —
+  `apps/lfd-api/src/folie-event/programme/event/domain/entities/event-settings.ts`) en
+  sortent par héritage ;
+  `Event` garde les gestes.
+- **Ce qu'E5.8 ne fait pas** : l'export SIBIL (ci-dessus) ; l'écran (la case à
+  cocher, front) ; la vue publique ne dit rien du réglage.

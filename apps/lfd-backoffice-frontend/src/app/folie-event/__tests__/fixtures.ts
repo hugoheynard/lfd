@@ -79,6 +79,7 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     ticketTypes: [],
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     ...change,
   };
 }

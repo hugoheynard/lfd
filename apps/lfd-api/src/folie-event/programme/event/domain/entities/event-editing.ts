@@ -183,6 +183,23 @@ export function buyerRefundSet(
   return advanced(state, { buyerRefundHoursBefore: hours });
 }
 
+/**
+ * L'état après le réglage SIBIL ; `null` : c'était déjà ce réglage. Mêmes
+ * conditions que le quota d'offerts : ni annulé, ni archivé, sur la version vue.
+ */
+export function sibilSet(
+  state: EventState,
+  value: boolean,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  if (value === state.reportsToSibil) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { reportsToSibil: value });
+}
+
 /** L'état après une affiche remplacée à la médiathèque ; `null` : ce n'était pas la sienne. */
 export function posterRepointed(state: EventState, from: string, to: string): EventState | null {
   const { content } = state;

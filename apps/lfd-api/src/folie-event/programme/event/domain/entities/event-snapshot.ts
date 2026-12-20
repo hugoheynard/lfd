@@ -25,6 +25,8 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly offerQuota: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
+  /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
+  readonly reportsToSibil: boolean;
   readonly version: number;
 }
 
@@ -35,7 +37,7 @@ export function fromSnapshot(row: EventSnapshot): {
 } {
   const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
-  const { offerQuota, buyerRefundHoursBefore, ...others } = rest;
+  const { offerQuota, buyerRefundHoursBefore, reportsToSibil, ...others } = rest;
   const { status, cancellationReason, archiveReason, ...details } = others;
   return {
     identity: { id, number, legalEntityId },
@@ -45,6 +47,7 @@ export function fromSnapshot(row: EventSnapshot): {
       origin,
       offerQuota,
       buyerRefundHoursBefore,
+      reportsToSibil,
       version,
     },
   };
@@ -63,6 +66,7 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     origin: state.origin,
     offerQuota: state.offerQuota,
     buyerRefundHoursBefore: state.buyerRefundHoursBefore,
+    reportsToSibil: state.reportsToSibil,
     version: state.version,
   };
 }

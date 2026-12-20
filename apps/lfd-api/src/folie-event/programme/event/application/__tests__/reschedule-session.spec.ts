@@ -73,6 +73,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     origin: null,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
   });
 }

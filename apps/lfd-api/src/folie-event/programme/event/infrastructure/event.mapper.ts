@@ -94,6 +94,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     origin: originOf(row),
     offerQuota: row.offerQuota,
     buyerRefundHoursBefore: row.buyerRefundHoursBefore,
+    reportsToSibil: row.reportsToSibil,
     version: row.version,
   };
 }
@@ -109,6 +110,7 @@ export function eventColumns(event: EventSnapshot) {
     themeId: event.themeId,
     offerQuota: event.offerQuota,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
+    reportsToSibil: event.reportsToSibil,
     ...paymentColumns(event.payment),
     ...standingColumns(event),
   };

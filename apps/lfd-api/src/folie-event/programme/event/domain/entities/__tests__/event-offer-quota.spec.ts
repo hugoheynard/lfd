@@ -28,6 +28,7 @@ function event(status: EventStatus, offerQuota: number | null = null): Event {
     origin: null,
     offerQuota,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: SEEN,
   });
 }

@@ -70,6 +70,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    reportsToSibil: false,
     version: 1,
   });
 }
