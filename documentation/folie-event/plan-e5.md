@@ -147,9 +147,15 @@ Ces réponses l'emportent sur les propositions du § 3 quand elles diffèrent.
 7. **Un report change la date ET le lieu.** Il est refusé si la nouvelle jauge est
    plus petite que les billets vendus, avec un message qui le dit.
 8. Le prix dynamique ne redescend jamais.
-9. **Une facture pour chaque achat, particulier compris** ; en comptabilité, les
-   particuliers sur un compte client commun (« 411 Particuliers billetterie »),
-   les sociétés qui le demandent sur leur propre compte. À confirmer avec l'expert-comptable.
+9. **Une facture pour chaque achat, particulier compris.** Rangement comptable
+   (décidé par Hugo le 2026-12-20) :
+   - **un journal de ventes propre à Folie Event**, distinct de celui de La Folie Coffee ;
+   - **des comptes clients par société émettrice** ;
+   - dans chaque société, **deux comptes communs de base** : `FEPART` (les
+     particuliers) et `FEPRO` (les professionnels) ;
+   - **un professionnel peut recevoir son compte individuel**, au choix de l'équipe ;
+     sans compte individuel, il tombe dans `FEPRO`.
+     Les numéros exacts (411…) restent à confirmer avec l'expert-comptable.
 10. Tranché sans Hugo : `issueStandalone` et `StandaloneCreditNotes`.
 11. **TVA sur l'événement, exception possible par type de billet.**
 12. Export des ventes : le même que La Folie Coffee, par entité légale.
@@ -1157,9 +1163,9 @@ venueId }`, droit `folie_event_programme`). La version vue est celle de
 - **Le VE3 de la billetterie et le « compte client commun » des particuliers (q9, q12)
   ne sont PAS bâtis** : les comptes de vente et de TVA par activité vivent dans le
   commerce (`ENTITY_VAT_ACCOUNTS`), que la matrice interdit à Folie Event, et leur
-  plan (comptes de produit de la billetterie, « 411 Particuliers billetterie » à
-  confirmer par le cabinet, une donnée de Folie Event ou de `legal-entities`) n'est
-  pas écrit. Les pièces portent ce qu'il lira : `issuing_application = 'folie-event'`,
+  plan n'est pas écrit. Ce qu'il bâtira est décidé (q9) : un journal propre, par
+  société émettrice `FEPART` et `FEPRO` de base, un compte individuel possible pour
+  un professionnel. Les pièces portent ce qu'il lira : `issuing_application = 'folie-event'`,
   `buyer_kind` (`one_off_person` → compte commun), payeur = la commande. Le journal
   VE3 du commerce filtre déjà sur `lafoliecoffee`.
 - **Ce qu'E5.6 ne fait pas** : les écrans (adresse dans le parcours d'achat,
