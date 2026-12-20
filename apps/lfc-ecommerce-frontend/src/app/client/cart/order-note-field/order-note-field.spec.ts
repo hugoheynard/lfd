@@ -46,7 +46,7 @@ describe('OrderNoteField (boutique)', () => {
   it('trop longue, elle se dit', async () => {
     const { host, fixture } = await render();
     const field = textarea(host);
-    field.value = 'x'.repeat(501);
+    field.value = 'x'.repeat(1001);
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 

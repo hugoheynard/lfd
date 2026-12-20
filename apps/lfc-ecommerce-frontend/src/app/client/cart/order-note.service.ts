@@ -1,12 +1,12 @@
 import { computed, Injectable, signal } from '@angular/core';
+import type { ORDER_NOTE_MAX_LENGTH } from '@lfd/contracts';
 
 /**
- * La longueur d'une note au panier. Le contrat ne borne pas la note
- * (`orderContentShape.note`) : la borne est celle de l'écran, assez longue pour
- * « sonner deux fois, la porte du fond », assez courte pour tenir sur la feuille
- * de tournée.
+ * La borne du contrat, recopiée en valeur : ce service est chargé au
+ * démarrage, et une valeur du baril `@lfd/contracts` y tirerait zod. Le type
+ * la tient égale à celle du contrat, que la passation applique.
  */
-export const ORDER_NOTE_MAX = 500;
+export const ORDER_NOTE_MAX: typeof ORDER_NOTE_MAX_LENGTH = 1000;
 
 /**
  * **Le mot du client sur sa commande**, saisi au panier.

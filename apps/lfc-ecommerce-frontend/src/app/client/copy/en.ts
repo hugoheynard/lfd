@@ -489,7 +489,7 @@ export const EN: ClientCopy = {
     orderNote: 'A note for us',
     orderNoteHint: 'Anything the team should know: the door, the time, the slicing…',
     orderNoteOptional: 'optional',
-    orderNoteTooLong: 'Your note is 500 characters at most.',
+    orderNoteTooLong: 'Your note is 1,000 characters at most.',
     closeEmpty: 'Close',
     whoTitle: 'Who is placing this order?',
     whoHint: 'We need a name and an address to send you your pickup QR.',

@@ -847,7 +847,7 @@ Source : `fr.ts · en.ts · it.ts` · 130 textes.
 | `cart.orderNote` | Un mot pour nous | A note for us | Una nota per noi |  |
 | `cart.orderNoteHint` | Une précision pour l’équipe : la porte, l’heure, la découpe… | Anything the team should know: the door, the time, the slicing… | Una precisazione per il team: la porta, l’orario, il taglio… |  |
 | `cart.orderNoteOptional` | facultatif | optional | facoltativo |  |
-| `cart.orderNoteTooLong` | Votre mot tient en 500 caractères au plus. | Your note is 500 characters at most. | La vostra nota ha al massimo 500 caratteri. |  |
+| `cart.orderNoteTooLong` | Votre mot tient en 1 000 caractères au plus. | Your note is 1,000 characters at most. | La vostra nota ha al massimo 1.000 caratteri. |  |
 | `cart.closeEmpty` | Fermer | Close | Chiudi |  |
 | `cart.whoTitle` | Qui passe cette commande ? | Who is placing this order? | Chi effettua questo ordine? |  |
 | `cart.whoHint` | Il nous faut un nom et une adresse pour vous envoyer votre QR de retrait. | We need a name and an address to send you your pickup QR. | Ci servono un nome e un indirizzo per inviarle il QR di ritiro. |  |

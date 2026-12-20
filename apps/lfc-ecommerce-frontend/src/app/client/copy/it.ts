@@ -494,7 +494,7 @@ export const IT: ClientCopy = {
     orderNote: 'Una nota per noi',
     orderNoteHint: 'Una precisazione per il team: la porta, l’orario, il taglio…',
     orderNoteOptional: 'facoltativo',
-    orderNoteTooLong: 'La vostra nota ha al massimo 500 caratteri.',
+    orderNoteTooLong: 'La vostra nota ha al massimo 1.000 caratteri.',
     closeEmpty: 'Chiudi',
     whoTitle: 'Chi effettua questo ordine?',
     whoHint: 'Ci servono un nome e un indirizzo per inviarle il QR di ritiro.',

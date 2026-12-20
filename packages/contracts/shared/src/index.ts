@@ -704,6 +704,7 @@ export {
   MAX_LINE_WEIGHT_GRAMS,
   MAX_LINE_OPTION_CHOICES,
   MAX_ORDER_LINES,
+  ORDER_NOTE_MAX_LENGTH,
   toCustomerQuote,
   toCustomerOrder,
   orderRefundStatusSchema,

@@ -4325,9 +4325,9 @@
         },
         {
           "key": "cart.orderNoteTooLong",
-          "fr": "Votre mot tient en 500 caractères au plus.",
-          "en": "Your note is 500 characters at most.",
-          "it": "La vostra nota ha al massimo 500 caratteri.",
+          "fr": "Votre mot tient en 1 000 caractères au plus.",
+          "en": "Your note is 1,000 characters at most.",
+          "it": "La vostra nota ha al massimo 1.000 caratteri.",
           "variables": []
         },
         {
