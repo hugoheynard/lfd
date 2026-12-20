@@ -6,6 +6,8 @@ import {
   OneOrderReader,
   view,
 } from "../../../orders/application/handlers/__tests__/order-placed-mail-doubles.js";
+import type { OrderView } from "@lfd/contracts";
+
 import type { OwnedOrder } from "../../../orders/domain/ports/order.reader.js";
 import { AT_PLACEMENT } from "../../../orders/domain/services/order-sheet.js";
 import { ART } from "../../../orders/domain/services/__tests__/client-sheet.fixture.js";
@@ -41,9 +43,13 @@ class FixedLogo extends BrandLogoSource {
   }
 }
 
-function owned(): OwnedOrder {
+/** Le dossier n'a pas demandé la procédure de livraison. */
+const WITHOUT_PROCEDURE = { withDeliveryProcedure: false };
+
+function owned(fulfillment?: OrderView["fulfillment"]): OwnedOrder {
+  const base = view({ id: "ord_1", orderNumber: "ORD-1042", companyId: "co_1" });
   return {
-    view: view({ id: "ord_1", orderNumber: "ORD-1042", companyId: "co_1" }),
+    view: fulfillment === undefined ? base : { ...base, fulfillment },
     companyId: "co_1",
     placedByUserId: "user_buyer",
     stripePaymentIntentId: null,
@@ -73,7 +79,10 @@ function reader(notes: readonly DeliveryNoteState[], order: OwnedOrder | null = 
 
 describe("ProductionPlannedDeliveryNotesReader", () => {
   it("dessine le BL prévu de la commande, sans aucun montant", async () => {
-    const drawings = await reader([plannedNote().toState()]).drawingsOf(["ord_1"]);
+    const drawings = await reader([plannedNote().toState()]).drawingsOf(
+      ["ord_1"],
+      WITHOUT_PROCEDURE,
+    );
     const text = await textOf(drawings.get("ord_1"));
     expect(text).toContain("BON DE LIVRAISON");
     expect(text).toContain("BL-1042-1");
@@ -83,17 +92,49 @@ describe("ProductionPlannedDeliveryNotesReader", () => {
   it("n'imprime aucun BL pour une commande dont le BL est annulé", async () => {
     const voided = plannedNote();
     voided.void(AT);
-    const drawings = await reader([voided.toState()]).drawingsOf(["ord_1"]);
+    const drawings = await reader([voided.toState()]).drawingsOf(["ord_1"], WITHOUT_PROCEDURE);
     expect(drawings.size).toBe(0);
   });
 
   it("n'imprime aucun BL pour une commande inconnue ou sans BL", async () => {
-    expect((await reader([plannedNote().toState()], null).drawingsOf(["ord_1"])).size).toBe(0);
-    expect((await reader([]).drawingsOf(["ord_1"])).size).toBe(0);
+    expect(
+      (await reader([plannedNote().toState()], null).drawingsOf(["ord_1"], WITHOUT_PROCEDURE)).size,
+    ).toBe(0);
+    expect((await reader([]).drawingsOf(["ord_1"], WITHOUT_PROCEDURE)).size).toBe(0);
   });
 
   it("ne lit rien pour une journée sans commande", async () => {
-    expect((await reader([]).drawingsOf([])).size).toBe(0);
+    expect((await reader([]).drawingsOf([], WITHOUT_PROCEDURE)).size).toBe(0);
+  });
+});
+
+describe("ProductionPlannedDeliveryNotesReader — la procédure de livraison", () => {
+  const withProcedure = (): OwnedOrder => {
+    const base = owned();
+    return owned({
+      ...base.view.fulfillment,
+      addressNote: "Porte du fond",
+      procedure: [{ title: "Portail", body: "Code 1234" }],
+    });
+  };
+
+  it("le dossier qui la demande la reçoit sur le BL, étapes numérotées", async () => {
+    const drawings = await reader([plannedNote().toState()], withProcedure()).drawingsOf(
+      ["ord_1"],
+      { withDeliveryProcedure: true },
+    );
+    const text = await textOf(drawings.get("ord_1"));
+    expect(text).toContain("DE LIVRAISON");
+    expect(text).toContain("1. Portail");
+    expect(text).toContain("Code 1234");
+  });
+
+  it("le dossier qui ne la demande pas ne la reçoit pas", async () => {
+    const drawings = await reader([plannedNote().toState()], withProcedure()).drawingsOf(
+      ["ord_1"],
+      WITHOUT_PROCEDURE,
+    );
+    expect(await textOf(drawings.get("ord_1"))).not.toContain("Code 1234");
   });
 });
 

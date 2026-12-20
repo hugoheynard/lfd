@@ -168,6 +168,25 @@ export interface OrderSheetDetails {
    * avant la colonne — jamais deviné.
    */
   readonly settlement: SheetSettlement | null;
+  /**
+   * La note de l'adresse livrée, figée sur la commande à sa passation
+   * (« sonner au 2 ») ; `""` sans consignes, commande passée avant qu'on la
+   * fige, ou commande figée au fournil avant la colonne. Toujours imprimée
+   * quand elle existe.
+   */
+  readonly addressNote: string;
+  /**
+   * La procédure de livraison de l'adresse, figée au même instant, dans
+   * l'ordre des étapes — le texte seulement. Vide dans les mêmes cas que
+   * {@link addressNote}. Imprimée au dossier si son réglage le demande.
+   */
+  readonly procedure: readonly SheetProcedureStep[];
+}
+
+/** Une étape de la procédure de livraison, telle que la commande l'a figée. */
+export interface SheetProcedureStep {
+  readonly title: string;
+  readonly body: string;
 }
 
 /**

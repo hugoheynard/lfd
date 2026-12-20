@@ -399,6 +399,9 @@ function sheetDetailsOf(row: SheetSource, carnet: CarnetCrates): OrderSheetDetai
       ),
       outsideSettlementOf(row),
     ),
+    // Figées sur la commande à la passation : le fournil les recopie à l'arrêt.
+    addressNote: agreed.addressNote ?? "",
+    procedure: (agreed.procedure ?? []).map((step) => ({ title: step.title, body: step.body })),
   };
 }
 

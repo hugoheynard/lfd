@@ -18,6 +18,8 @@ const DETAILS: OrderSheetDetails = {
   crate: null,
   customerPhone: "",
   settlement: null,
+  addressNote: "",
+  procedure: [],
 };
 
 function order(overrides: Partial<ProductionOrderSnapshot> = {}): ProductionOrderSnapshot {
@@ -51,6 +53,8 @@ describe("dossierSheetHeadOf", () => {
       signature: "Signature exigée à la remise",
       origin: "Panier récurrent",
       note: "Sonner deux fois",
+      addressNote: null,
+      procedure: [],
     });
   });
 
@@ -107,6 +111,31 @@ describe("dossierSheetHeadOf", () => {
       signature: null,
       origin: null,
       note: null,
+      addressNote: null,
+      procedure: [],
     });
+  });
+
+  it("dit la note de l'adresse, et la procédure une étape par phrase numérotée", () => {
+    const head = dossierSheetHeadOf(
+      order({
+        sheetDetails: {
+          ...DETAILS,
+          addressNote: "Porte du fond",
+          procedure: [
+            { title: "Portail", body: "Code 1234" },
+            { title: "Quai", body: "" },
+            { title: "", body: "Appeler en partant" },
+          ],
+        },
+      }),
+    );
+    expect(head.addressNote).toBe("Porte du fond");
+    expect(head.procedure).toEqual(["1. Portail — Code 1234", "2. Quai", "3. Appeler en partant"]);
+  });
+
+  it("une note de l'adresse faite de blancs vaut aucune consigne", () => {
+    const head = dossierSheetHeadOf(order({ sheetDetails: { ...DETAILS, addressNote: "  " } }));
+    expect(head.addressNote).toBeNull();
   });
 });

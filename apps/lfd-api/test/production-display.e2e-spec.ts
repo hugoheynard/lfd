@@ -31,6 +31,7 @@ const DOSSIER = {
   dossierSheetOrder: "reference",
   dossierHiddenParts: [],
   dossierPublicPickupLayout: "sheets",
+  dossierDeliveryProcedure: false,
 };
 
 const stubAdminVerifier = {
@@ -157,6 +158,7 @@ describe("Réglages › Production › Rangement des fiches", () => {
       dossierSheetOrder: "due_time_customer",
       dossierHiddenParts: ["cover", "deliveryNotes"],
       dossierPublicPickupLayout: "table",
+      dossierDeliveryProcedure: true,
     };
     await staff()
       .put(DISPLAY)

@@ -16,7 +16,8 @@ import {
 import { FixedTrancheReading } from "../../__tests__/tranche-reading-doubles.js";
 import { FixedPaperLogo } from "../../../../shared/print/application/__tests__/paper-logo-doubles.js";
 import { FixedPlannedDeliveryNotes } from "../../../../channels/commerce/__tests__/planned-delivery-notes-doubles.js";
-import { OrderSheetPaper } from "../../../../shared/print/index.js";
+import { OrderSheetPaper, ProductionDisplaySettings } from "../../../../shared/print/index.js";
+import { pdfPages } from "../../../../../platform/pdf/__tests__/pdf-text.js";
 import { ProductionPaperRenderer } from "../production-paper.service.js";
 import { GroupingSourceReading } from "../../../../workstations/index.js";
 import { placementPorts } from "../../../../workstations/application/__tests__/placement-doubles.js";
@@ -26,6 +27,10 @@ import { placementPorts } from "../../../../workstations/application/__tests__/p
  * elle se lit au tirage, par le port du commerce. La pastille de la fiche de
  * commande est éprouvée avec l'imprimerie (`order-sheet-paper.spec.ts`). Le jour et l'instant ne sont que recopiés, jamais comparés à
  * l'horloge.
+ *
+ * **La procédure de livraison** (décidé par Hugo le 2026-12-20) : le réglage
+ * de la maison décide si les bons la portent, et le fournil le transmet au
+ * dessin des BL — le commerce ne lit pas ses réglages.
  */
 const DAY = "2026-10-07";
 const CLOSED = new Date("2026-10-06T16:00:00.000Z");
@@ -116,5 +121,91 @@ describe("ProductionPaperRenderer.dossierOf — la pastille du bon de réassort 
 
     expect(resupplyColors.asked).toEqual([["site-v"]]);
     expect(tinted.bytes.equals(grey.bytes)).toBe(false);
+  });
+});
+
+/** Une livraison aux consignes figées : la note de l'adresse et une étape. */
+const DELIVERY: ProductionOrderSnapshot & ProducibleOrder = {
+  packed: null,
+  orderId: "ord-1",
+  rank: 1,
+  reference: "ORD-0001",
+  customerLabel: "Hôtel des Trois Ponts",
+  fulfillmentMethod: "delivery",
+  destination: "3 rue du Four",
+  dueAt: "07:30",
+  clientele: "pro",
+  siteId: null,
+  offPlan: false,
+  sheetDetails: {
+    tradeName: "Hôtel des Trois Ponts",
+    legalName: "SAS Trois Ponts",
+    pickupLabel: null,
+    address: { line1: "3 rue du Four", line2: "", postalCode: "73150", city: "Val d'Isère" },
+    window: null,
+    contact: null,
+    signatureRequired: false,
+    note: "",
+    recurring: false,
+    externalOrderNumber: null,
+    crate: null,
+    customerPhone: "",
+    settlement: null,
+    addressNote: "Porte du fond",
+    procedure: [{ title: "Portail", body: "Code 1234" }],
+  },
+  lines: [
+    { sku: "VIE-001", productName: "Croissant", quantity: 6, saleUnit: "piece", madeToOrder: null },
+  ],
+};
+
+function papersWithProcedure(withProcedure: boolean | null) {
+  const deliveryNotes = FixedPlannedDeliveryNotes.forEveryOrder();
+  const display = new InMemoryDisplaySettings(
+    withProcedure === null
+      ? null
+      : ProductionDisplaySettings.of({
+          showSubcategories: false,
+          grouping: "shelf",
+          dossierDeliveryProcedure: withProcedure,
+        }),
+  );
+  const papers = new ProductionPaperRenderer(
+    new GroupingSourceReading(...placementPorts()),
+    new OrderSheetPaper(new NoAdminOrigin(), new FixedOrderPrintColors(), new FixedPaperLogo()),
+    new FixedResupplyPrintColors(),
+    new FixedPaperLogo(),
+    deliveryNotes,
+    display.reader(),
+    new FixedTrancheReading(),
+    new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
+  );
+  return { papers, deliveryNotes };
+}
+
+function closedDelivery(): ProductionDay {
+  const day = ProductionDay.open(ServiceDay.of(DAY));
+  day.close([DELIVERY], new Set<string>(), CLOSED, null, []);
+  return day;
+}
+
+describe("ProductionPaperRenderer.dossierOf — la procédure de livraison", () => {
+  it("sans réglage posé : la note de l'adresse sur le bon, ni procédure ni demande au BL", async () => {
+    const { papers, deliveryNotes } = papersWithProcedure(null);
+    const text = pdfPages((await papers.dossierOf(closedDelivery())).bytes).join(" ");
+
+    expect(text).toContain("Porte du fond");
+    expect(text).not.toContain("Code 1234");
+    expect(deliveryNotes.options).toEqual([{ withDeliveryProcedure: false }]);
+  });
+
+  it("réglage coché : le bon porte les étapes, et le BL est dessiné avec elles", async () => {
+    const { papers, deliveryNotes } = papersWithProcedure(true);
+    const text = pdfPages((await papers.dossierOf(closedDelivery())).bytes).join(" ");
+
+    expect(text).toContain("1. Portail");
+    expect(text).toContain("Code 1234");
+    expect(deliveryNotes.options).toEqual([{ withDeliveryProcedure: true }]);
   });
 });

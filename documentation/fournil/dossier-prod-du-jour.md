@@ -101,6 +101,19 @@ seule.
 **Les retraits particuliers se règlent en fiches ou en tableau** (décidé par
 Hugo le 2026-12-19) — voir « Le tableau des retraits particuliers » plus bas.
 
+**La procédure de livraison se règle aussi** (décidé par Hugo le 2026-12-20).
+Une livraison porte les consignes de son adresse, figées sur la commande à sa
+passation : la note de l'adresse (« sonner au 2 ») et la procédure de
+livraison, une liste d'étapes. Le bon de commande et le BL du dossier
+impriment **toujours** la note, sous « CONSIGNES DE L'ADRESSE » ; la case
+**« Imprimer la procédure de livraison »** (carte « Ordre du dossier »,
+décochée par défaut) leur fait imprimer aussi les étapes, sous « PROCÉDURE DE
+LIVRAISON », une par ligne : « 1. Titre — texte ». Les photos ne
+s'impriment pas. Le fournil lit ce réglage et le transmet au dessin du BL
+(`PlannedDeliveryNotesOptions.withDeliveryProcedure`) : le commerce ne lit pas
+les réglages du dossier. Une fiche ou un BL tiré à l'unité hors du dossier
+n'imprime que la note.
+
 **L'ordre se règle aussi** (« Ordre du dossier ») :
 
 - **« Classer les produits par ordre alphabétique »** — dans chaque catégorie
@@ -120,7 +133,8 @@ Comme les exemplaires, ces réglages ne changent pas un dossier déjà rangé.
 Ils vivent sur la ligne du rangement du fournil
 (`production_display_settings.dossier_line_order`, `dossier_sheet_order`,
 `dossier_calendar` pour les pages « par tranche horaire », `dossier_hidden_parts`
-pour les autres parties,
+pour les autres parties, `dossier_delivery_procedure` pour la procédure de
+livraison,
 `PUT admin/production/settings/display`). Un tirage sans `?parts=` prend les
 parties de la maison (`housePartsOf`, `day-dossier-selection.ts`) ; les nommer
 toutes demande aussi celles que le réglage retire. La simulation du catalogue
@@ -343,6 +357,8 @@ le jour où la marchandise est attendue, pas celui où on la fabrique.
 | « Panier récurrent »                                                            | commerce : une commande issue d'un abonnement, non passée par le personnel — **figé**                      |
 | Les lignes à préparer, avec une case « Fait »                                   | les lignes figées de la commande                                                                           |
 | La note du client                                                               | commerce, la note de la commande — **figée**                                                               |
+| « CONSIGNES DE L'ADRESSE » : la note de l'adresse livrée                        | commerce, figée sur la commande à la passation — **recopiée à l'arrêt** (`sheet_address_note`)             |
+| « PROCÉDURE DE LIVRAISON », si le réglage est coché : « 1. Titre — texte »      | commerce, figée sur la commande à la passation — **recopiée à l'arrêt** (`sheet_delivery_procedure`)       |
 | Le QR de colisage                                                               | calculé depuis la référence, si l'adresse du back-office est configurée                                    |
 
 Une commande figée sans ces champs (journées les plus anciennes) garde un

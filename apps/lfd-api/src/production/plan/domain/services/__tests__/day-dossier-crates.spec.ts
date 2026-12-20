@@ -30,6 +30,8 @@ function details(overrides: Partial<OrderSheetDetails> = {}): OrderSheetDetails 
     crate: null,
     customerPhone: "",
     settlement: null,
+    addressNote: "",
+    procedure: [],
     ...overrides,
   };
 }

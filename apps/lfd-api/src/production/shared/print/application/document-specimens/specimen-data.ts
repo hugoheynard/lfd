@@ -73,6 +73,8 @@ export const SPECIMEN_ORDER: ProductionOrderSnapshot = {
     crate: null,
     customerPhone: "04 00 00 00 00",
     settlement: { kind: "account", label: "Au compte" },
+    addressNote: "EXEMPLE — Sonner à la réception, entrée de service à gauche.",
+    procedure: [{ title: "Quai", body: "EXEMPLE — Déposer les bacs au quai, côté cuisine." }],
   },
 };
 

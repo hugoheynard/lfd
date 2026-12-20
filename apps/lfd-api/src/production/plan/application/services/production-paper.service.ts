@@ -7,6 +7,7 @@ import { BrandLogoSource } from "../../../../platform/brand/brand-logo.source.js
 import {
   type DeliveryNoteDrawing,
   PlannedDeliveryNotesReader,
+  type PlannedDeliveryNotesOptions,
 } from "../../../channels/commerce/planned-delivery-notes.reader.js";
 import { ResupplyPrintColorsReader } from "../../../channels/commerce/resupply-print-colors.reader.js";
 import {
@@ -286,6 +287,7 @@ export class ProductionPaperRenderer {
         resupplyColors: inputs.resupplyColors,
         deliveryNotes: inputs.deliveryNotes ?? new Map(),
         functionSheets: inputs.functionSheets,
+        deliveryProcedure: house.display.dossierDeliveryProcedure,
       },
       calendar,
       { selection, notice: selectionNotice(picked.orders.length, content.orders.length) },
@@ -337,7 +339,9 @@ export class ProductionPaperRenderer {
         this.logo.load(),
         // Un dossier sans BL ne les lit pas, et ne les attend pas pour se ranger.
         withNotes
-          ? this.deliveryNotesOrNull(snapshot.serviceDay, noteIds)
+          ? this.deliveryNotesOrNull(snapshot.serviceDay, noteIds, {
+              withDeliveryProcedure: settings.dossierDeliveryProcedure,
+            })
           : Promise.resolve(new Map<string, DeliveryNoteDrawing>()),
         // Le calendrier par tranche : les tranches de la fiche d'atelier.
         // Illisibles, le dossier part sans calendrier et n'est pas archivé.
@@ -377,9 +381,10 @@ export class ProductionPaperRenderer {
   private async deliveryNotesOrNull(
     serviceDay: string,
     orderIds: readonly string[],
+    options: PlannedDeliveryNotesOptions,
   ): Promise<ReadonlyMap<string, DeliveryNoteDrawing> | null> {
     try {
-      return await this.deliveryNotes.drawingsOf(orderIds);
+      return await this.deliveryNotes.drawingsOf(orderIds, options);
     } catch (error) {
       this.logger.error(
         `Dossier du ${serviceDay} : bons de livraison illisibles, tiré sans eux et non archivé.`,

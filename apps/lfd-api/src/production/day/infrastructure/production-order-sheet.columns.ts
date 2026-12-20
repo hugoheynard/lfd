@@ -3,6 +3,10 @@ import type {
   OrderSheetDetails,
   SheetCrate,
 } from "../../channels/commerce/day-orders.reader.js";
+import {
+  sheetDeliveryProcedureColumnOf,
+  storedSheetDeliveryProcedureOf,
+} from "./sheet-delivery-procedure.column.js";
 import { sheetSettlementColumnOf, storedSheetSettlementOf } from "./sheet-settlement.column.js";
 
 /**
@@ -36,6 +40,8 @@ export const SHEET_COLUMNS = {
   cratePickupDay: true,
   sheetCustomerPhone: true,
   sheetSettlement: true,
+  sheetAddressNote: true,
+  sheetDeliveryProcedure: true,
 } as const;
 
 /** Les colonnes telles que la base les rend — toutes nullables. */
@@ -63,6 +69,9 @@ export interface SheetRow {
   readonly sheetCustomerPhone: string | null;
   /** Le jsonb tel que Prisma le rend : relu par `storedSheetSettlementOf`. */
   readonly sheetSettlement: unknown;
+  readonly sheetAddressNote: string | null;
+  /** Le jsonb tel que Prisma le rend : relu par `storedSheetDeliveryProcedureOf`. */
+  readonly sheetDeliveryProcedure: unknown;
 }
 
 /** Ligne → bloc du domaine ; `null` pour une commande figée avant le lot. */
@@ -101,6 +110,8 @@ export function sheetDetailsOf(row: SheetRow): OrderSheetDetails | null {
     // `NULL` = commande figée avant les colonnes : rien n'est deviné.
     customerPhone: row.sheetCustomerPhone ?? "",
     settlement: storedSheetSettlementOf(row.sheetSettlement),
+    addressNote: row.sheetAddressNote ?? "",
+    procedure: storedSheetDeliveryProcedureOf(row.sheetDeliveryProcedure),
   };
 }
 
@@ -132,6 +143,8 @@ export function sheetRowOf(details: OrderSheetDetails | null) {
     cratePickupDay: details?.crate?.pickupDay ?? null,
     sheetCustomerPhone: details?.customerPhone ?? null,
     sheetSettlement: sheetSettlementColumnOf(details?.settlement ?? null),
+    sheetAddressNote: details?.addressNote ?? null,
+    sheetDeliveryProcedure: sheetDeliveryProcedureColumnOf(details?.procedure ?? null),
   };
 }
 

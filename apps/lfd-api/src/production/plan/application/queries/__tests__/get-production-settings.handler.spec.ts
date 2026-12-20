@@ -50,6 +50,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
         dossierPublicPickupLayout: "sheets",
+        dossierDeliveryProcedure: false,
       },
       dossierCopies: {
         cover: 1,
@@ -89,6 +90,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
         dossierPublicPickupLayout: "sheets",
+        dossierDeliveryProcedure: false,
       },
       dossierCopies: {
         cover: 1,
@@ -115,6 +117,7 @@ describe("GetProductionSettingsHandler", () => {
       dossierSheetOrder: "reference",
       dossierHiddenParts: [],
       dossierPublicPickupLayout: "sheets",
+      dossierDeliveryProcedure: false,
       grouping: "shelf",
     });
   });

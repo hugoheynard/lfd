@@ -91,6 +91,8 @@ describe("renderDayDossierPdf — le bon figé à l'arrêt (E1b)", () => {
         crate: null,
         customerPhone: "",
         settlement: null,
+        addressNote: "",
+        procedure: [],
       },
     };
     const pages = pdfPages(
@@ -157,6 +159,8 @@ describe("renderDayDossierPdf — la référence de commande du client (§ 4)", 
         crate: null,
         customerPhone: "",
         settlement: null,
+        addressNote: "",
+        procedure: [],
       },
     };
   }

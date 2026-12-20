@@ -157,48 +157,57 @@ model ProductionOrder {
   ///
   /// Tout nullable : une commande figée avant le lot ne les porte pas.
   /// `legal_name` fait foi — non nul, le bloc est présent.
-  tradeName           String?  @map("trade_name")
-  legalName           String?  @map("legal_name")
-  pickupLabel         String?  @map("pickup_label")
-  addressLine1        String?  @map("address_line1")
-  addressLine2        String?  @map("address_line2")
-  addressPostalCode   String?  @map("address_postal_code")
-  addressCity         String?  @map("address_city")
-  windowStart         String?  @map("window_start") @db.VarChar(5)
-  windowEnd           String?  @map("window_end") @db.VarChar(5)
+  tradeName              String?  @map("trade_name")
+  legalName              String?  @map("legal_name")
+  pickupLabel            String?  @map("pickup_label")
+  addressLine1           String?  @map("address_line1")
+  addressLine2           String?  @map("address_line2")
+  addressPostalCode      String?  @map("address_postal_code")
+  addressCity            String?  @map("address_city")
+  windowStart            String?  @map("window_start") @db.VarChar(5)
+  windowEnd              String?  @map("window_end") @db.VarChar(5)
   /// `order` (convenu sur la commande) ou `holder` (détenteur du compte).
-  contactSource       String?  @map("contact_source")
-  contactName         String?  @map("contact_name")
-  contactPhone        String?  @map("contact_phone")
-  signatureRequired   Boolean? @map("signature_required")
-  note                String?
-  recurring           Boolean?
+  contactSource          String?  @map("contact_source")
+  contactName            String?  @map("contact_name")
+  contactPhone           String?  @map("contact_phone")
+  signatureRequired      Boolean? @map("signature_required")
+  note                   String?
+  recurring              Boolean?
   /// La référence de commande donnée par le client (son bon de commande),
   /// figée à l'arrêt avec le reste du bon (plan
   /// `reference-de-commande-du-client.md`, § 4). `null` : sans référence, ou
   /// commande figée avant la colonne. Une correction après l'arrêt ne la
   /// change pas — elle ne change pas la fabrication.
-  externalOrderNumber String?  @map("external_order_number")
+  externalOrderNumber    String?  @map("external_order_number")
   /// La RÉCUPÉRATION DE CONTENANT de l'adresse livrée, figée à l'arrêt avec
   /// le reste du bon (décidé par Hugo le 2026-12-06) : le mode (`fixed`,
   /// `slot`, `deadline`), l'heure fixe, le début du créneau ou l'échéance
   /// (`HH:mm`), la fin d'un créneau, et `same_day` ou `next_day`. Tenues
   /// ensemble par des CHECK. `null` : retrait, sans contenant, ou commande
   /// figée avant la colonne. Imprimée en fin de dossier.
-  cratePickupTime     String?  @map("crate_pickup_time") @db.VarChar(5)
-  cratePickupDay      String?  @map("crate_pickup_day") @db.VarChar(16)
-  cratePickupMode     String?  @map("crate_pickup_mode") @db.VarChar(16)
-  cratePickupEnd      String?  @map("crate_pickup_end") @db.VarChar(5)
+  cratePickupTime        String?  @map("crate_pickup_time") @db.VarChar(5)
+  cratePickupDay         String?  @map("crate_pickup_day") @db.VarChar(16)
+  cratePickupMode        String?  @map("crate_pickup_mode") @db.VarChar(16)
+  cratePickupEnd         String?  @map("crate_pickup_end") @db.VarChar(5)
   /// Le TÉLÉPHONE à imprimer au tableau des retraits particuliers, figé à
   /// l'arrêt : le contact convenu, sinon l'acheteur particulier, sinon le
   /// détenteur du compte ; `''` quand aucun n'en porte. `null` : commande
   /// figée avant la colonne.
-  sheetCustomerPhone  String?  @map("sheet_customer_phone")
+  sheetCustomerPhone     String?  @map("sheet_customer_phone")
   /// Le RÈGLEMENT tel que le comptoir le lit, figé à l'arrêt :
   /// `{ kind, label }`, libellé composé par le commerce, aucun montant. Forme
   /// tenue par le CHECK `production_order_sheet_settlement_shape`. `null` :
   /// rien à dire au comptoir, ou commande figée avant la colonne.
-  sheetSettlement     Json?    @map("sheet_settlement")
+  sheetSettlement        Json?    @map("sheet_settlement")
+  /// La NOTE DE L'ADRESSE livrée, figée sur la commande à la passation et
+  /// recopiée à l'arrêt ; `''` sans consignes. `null` : commande figée avant
+  /// la colonne. Toujours imprimée au bon du dossier quand elle existe.
+  sheetAddressNote       String?  @map("sheet_address_note")
+  /// La PROCÉDURE DE LIVRAISON de l'adresse, figée au même instant :
+  /// `[{ title, body }]` dans l'ordre des étapes (CHECK
+  /// `production_order_sheet_delivery_procedure_shape`). `null` : commande
+  /// figée avant la colonne. Imprimée au dossier selon son réglage.
+  sheetDeliveryProcedure Json?    @map("sheet_delivery_procedure")
 
   /// Le COLISAGE, tel que le fournil le constate. `null` = pas encore fermé.
   ///
@@ -907,6 +916,10 @@ model ProductionDisplaySettings {
   /// (une fiche et son BL chacune) ou `table` (le tableau des retraits) —
   /// CHECK en base.
   dossierPublicPickupLayout String   @default("sheets") @map("dossier_public_pickup_layout")
+  /// Les bons et BL du dossier du jour impriment-ils la procédure de
+  /// livraison figée sur la commande ? La note de l'adresse, elle, l'est
+  /// toujours.
+  dossierDeliveryProcedure  Boolean  @default(false) @map("dossier_delivery_procedure")
   updatedAt                 DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId          String   @map("updated_by_staff_id")

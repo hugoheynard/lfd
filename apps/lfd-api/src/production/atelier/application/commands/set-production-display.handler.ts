@@ -50,6 +50,8 @@ export class SetProductionDisplayHandler implements ICommandHandler<
         dossierHiddenParts: command.dossier.hiddenParts ?? previous.dossierHiddenParts,
         dossierPublicPickupLayout:
           command.dossier.publicPickupLayout ?? previous.dossierPublicPickupLayout,
+        dossierDeliveryProcedure:
+          command.dossier.deliveryProcedure ?? previous.dossierDeliveryProcedure,
       });
       if (previous.equals(next)) {
         return;

@@ -36,6 +36,14 @@
       [disabled]="!canWrite() || busy()"
       data-dossier-pickup-layout
     />
+    <fold-checkbox
+      label="Imprimer la procédure de livraison"
+      hint="Sur les fiches de commande et les BL du dossier, les étapes figées à la commande. Les consignes de l’adresse y sont toujours."
+      [checked]="view.dossierDeliveryProcedure === true"
+      (checkedChange)="setDeliveryProcedure($event)"
+      [disabled]="!canWrite() || busy()"
+      data-dossier-delivery-procedure
+    />
   }
 
   @if (refusal(); as message) {

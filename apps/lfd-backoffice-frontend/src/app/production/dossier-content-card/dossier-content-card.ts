@@ -47,7 +47,8 @@ export const PICKUP_LAYOUT_OPTIONS: readonly {
  * **L'ordre du dossier du jour** — celui des produits dans chaque catégorie
  * (Hugo, 2026-12-11) et celui des fiches de commande (Hugo, 2026-12-17) —
  * et le format des retraits particuliers (Hugo, 2026-12-19) : une fiche et
- * son BL par commande, ou une ligne du tableau des retraits.
+ * son BL par commande, ou une ligne du tableau des retraits — et la
+ * procédure de livraison sur les bons et BL (Hugo, 2026-12-20).
  *
  * Chaque réglage s'enregistre d'un geste, comme le rangement des fiches : seul le
  * champ touché part, et un refus remet la case à l'état servi.
@@ -96,6 +97,10 @@ export class DossierContentCard {
 
   protected setPickupLayout(layout: DossierPublicPickupLayout): Promise<void> {
     return this.save({ dossierPublicPickupLayout: layout });
+  }
+
+  protected setDeliveryProcedure(printed: boolean): Promise<void> {
+    return this.save({ dossierDeliveryProcedure: printed });
   }
 
   private async save(change: Omit<ProductionDisplayPayload, 'showSubcategories'>): Promise<void> {

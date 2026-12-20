@@ -21,6 +21,8 @@ export function publicDetails(
     crate: null,
     customerPhone: "06 12 34 56 78",
     settlement: { kind: "to_collect", label: "À régler" },
+    addressNote: "",
+    procedure: [],
     ...extra,
   };
 }

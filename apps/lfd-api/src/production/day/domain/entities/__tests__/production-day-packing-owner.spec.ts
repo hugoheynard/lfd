@@ -16,6 +16,8 @@ const DETAILS: OrderSheetDetails = {
   crate: null,
   customerPhone: "",
   settlement: null,
+  addressNote: "",
+  procedure: [],
 };
 
 describe("la journée et le colisage (plan colisage, K1)", () => {

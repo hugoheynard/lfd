@@ -41,6 +41,7 @@ function chargeOf(state: ProductionDisplaySettingsState) {
     dossierSheetOrder,
     dossierHiddenParts,
     dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   } = state;
   return {
     showSubcategories,
@@ -50,5 +51,6 @@ function chargeOf(state: ProductionDisplaySettingsState) {
     dossierSheetOrder,
     dossierHiddenParts: [...dossierHiddenParts],
     dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   };
 }

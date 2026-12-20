@@ -31,6 +31,8 @@ describe("fulfillmentLabelOf", () => {
       crate: null,
       customerPhone: "",
       settlement: null,
+      addressNote: "",
+      procedure: [],
     };
     expect(fulfillmentLabelOf({ ...BASE, sheetDetails: details })).toBe(
       "Retrait La Folie Coffee Village · pro",

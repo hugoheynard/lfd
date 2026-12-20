@@ -1,6 +1,7 @@
 import { pdfText } from "../../../../orders/domain/services/__tests__/pdf-text.js";
 import { ART } from "../../../../orders/domain/services/__tests__/client-sheet.fixture.js";
 import { renderCarrierNotePdf, renderClientNotePdf } from "../delivery-note-pdf.js";
+import { procedureText } from "../delivery-note-pdf-parts.js";
 import { carrierNoteOf, clientNoteOf } from "../delivery-note-sheet.js";
 import { handedOverNote, HEAD, PRO_BILLING } from "./delivery-note-sheet.fixture.js";
 
@@ -46,5 +47,21 @@ describe("le BL — les consignes de l'adresse", () => {
     expect(pdfText(await renderClientNotePdf(note, DELIVERY_ART))).not.toContain(
       "CONSIGNES DE L'ADRESSE",
     );
+  });
+});
+
+describe("procedureText — la procédure de livraison en clair", () => {
+  it("numérote les étapes dans l'ordre, sans tiret pour un titre ou un texte vide", () => {
+    expect(
+      procedureText([
+        { title: "Portail", body: "Code 1234" },
+        { title: "Quai", body: " " },
+        { title: "", body: "Appeler en partant" },
+      ]),
+    ).toBe("1. Portail — Code 1234\n2. Quai\n3. Appeler en partant");
+  });
+
+  it("sans étape, rien : le BL n'imprime pas le titre", () => {
+    expect(procedureText([])).toBe("");
   });
 });

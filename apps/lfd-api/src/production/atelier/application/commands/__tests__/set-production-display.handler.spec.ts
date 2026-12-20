@@ -218,4 +218,25 @@ describe("SetProductionDisplayHandler", () => {
       previous: { dossierPublicPickupLayout: "sheets" },
     });
   });
+
+  it("fait imprimer la procédure de livraison au dossier, la garde au réglage suivant et le journalise", async () => {
+    const { handler, settings, events } = subject();
+
+    await handler.execute(
+      new SetProductionDisplayCommand(false, "staff-1", undefined, { deliveryProcedure: true }),
+    );
+    await handler.execute(
+      new SetProductionDisplayCommand(false, "staff-1", undefined, { sheetOrder: "customer" }),
+    );
+    await handler.execute(
+      new SetProductionDisplayCommand(false, "staff-1", undefined, { deliveryProcedure: true }),
+    );
+
+    expect(settings.posed?.dossierDeliveryProcedure).toBe(true);
+    expect(events.traced).toHaveLength(2);
+    expect(events.traced[0]?.journalFact().payload).toMatchObject({
+      dossierDeliveryProcedure: true,
+      previous: { dossierDeliveryProcedure: false },
+    });
+  });
 });

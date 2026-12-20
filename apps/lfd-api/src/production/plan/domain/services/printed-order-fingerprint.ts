@@ -9,7 +9,7 @@ import type { ProductionOrderSnapshot } from "../../../day/index.js";
  * de tout ce que la fiche de commande et son en-tête portent — référence,
  * client, acheminement, échéance, lignes (article, nom, quantité, unité, sur
  * mesure, options) et le bloc du bon (adresse, fenêtre, contact, note,
- * référence de commande du client…).
+ * référence de commande du client, consignes de l'adresse…).
  *
  * « Modifiée depuis #N » = empreinte différente de celle gardée au tirage #N.
  * La commande servie au fournil ne porte aucun horodatage : l'empreinte évite
@@ -67,11 +67,22 @@ function sheetOf(details: OrderSheetDetails | null): unknown {
     // d'une commande sans référence reste celle que le tirage précédent a
     // gardée, et aucune fiche déjà tirée ne se dit « Modifiée » (§ 4).
     ...externalOrderNumberOf(details),
+    // Les consignes de l'adresse, de même : seulement quand il y en a.
+    ...addressInstructionsOf(details),
   ];
 }
 
 function externalOrderNumberOf(details: OrderSheetDetails): readonly unknown[] {
   return details.externalOrderNumber === null ? [] : [["ref", details.externalOrderNumber]];
+}
+
+function addressInstructionsOf(details: OrderSheetDetails): readonly unknown[] {
+  return [
+    ...(details.addressNote === "" ? [] : [["addressNote", details.addressNote]]),
+    ...(details.procedure.length === 0
+      ? []
+      : [["procedure", details.procedure.map((step) => [step.title, step.body])]]),
+  ];
 }
 
 /** L'empreinte de chaque commande, par `orderId`. */

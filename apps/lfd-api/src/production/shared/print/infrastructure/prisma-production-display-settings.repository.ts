@@ -26,6 +26,7 @@ export class PrismaProductionDisplaySettingsRepository extends ProductionDisplay
       dossierSheetOrder: settings.dossierSheetOrder,
       dossierHiddenParts: [...settings.dossierHiddenParts],
       dossierPublicPickupLayout: settings.dossierPublicPickupLayout,
+      dossierDeliveryProcedure: settings.dossierDeliveryProcedure,
       updatedAt: at,
       updatedByStaffId: author.staffUserId,
       updatedByName: author.name,

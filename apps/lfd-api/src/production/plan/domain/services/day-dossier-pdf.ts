@@ -96,6 +96,12 @@ export interface DossierPrint {
   readonly resupplyColors: ReadonlyMap<string, string>;
   readonly deliveryNotes: ReadonlyMap<string, DeliveryNoteDrawing>;
   readonly functionSheets?: readonly PreparedEventSheets[] | null;
+  /**
+   * Les bons portent la procédure de livraison figée sur la commande — le
+   * réglage `dossierDeliveryProcedure`. Absent : non. La note de l'adresse,
+   * elle, est toujours imprimée.
+   */
+  readonly deliveryProcedure?: boolean;
 }
 
 /**

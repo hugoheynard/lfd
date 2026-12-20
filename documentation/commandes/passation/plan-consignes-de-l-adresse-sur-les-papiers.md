@@ -1,10 +1,12 @@
 # Plan — les consignes de l'adresse sur la fiche de commande et le BL
 
-> **État : plan, rien de bâti** (2026-12-20). Demandé par Hugo le 2026-12-20 :
-> « j'ai besoin d'avoir les notes de l'adresse et procédures sur les fiches de
-> commande et les BL ». Décidé par Hugo le même jour : **figer à la
-> passation** ; la note de l'adresse **toujours** imprimée ; la procédure de
-> livraison **selon un réglage du dossier de prod**.
+> **État : bâti** — L1 et L2 au commit `01d0ad18df`, L3 au commit qui suit.
+> Décidé par Hugo le 2026-12-20 : **figer à la passation** ; la note de
+> l'adresse **toujours** imprimée ; la procédure de livraison **selon un
+> réglage du dossier de prod** (« Imprimer la procédure de livraison », éteint
+> par défaut). Les réponses du § 4 sont celles du plan. L3 demande une
+> migration additive (`20261228100000_les_consignes_de_l_adresse_au_dossier`) :
+> le dossier fige ses fiches en colonnes.
 
 ## 1. En deux mots
 

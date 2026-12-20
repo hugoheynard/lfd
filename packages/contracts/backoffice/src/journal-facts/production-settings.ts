@@ -50,7 +50,7 @@ const grouping = () => z.enum(PRODUCTION_GROUPINGS);
 /**
  * Le rangement du fournil. Les champs facultatifs sont absents des faits
  * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity`,
- * `true`, `reference`, aucune partie retirée et `sheets`.
+ * `true`, `reference`, aucune partie retirée, `sheets` et `false`.
  */
 const displaySettings = () =>
   payload({
@@ -61,6 +61,7 @@ const displaySettings = () =>
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
     dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
     dossierPublicPickupLayout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
+    dossierDeliveryProcedure: z.boolean().optional(),
   });
 
 /** Le niveau de suivi du fournil et sa marge, en minutes. */

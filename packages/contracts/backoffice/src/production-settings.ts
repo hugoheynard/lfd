@@ -110,6 +110,13 @@ export interface ProductionDisplayView {
    * le TYPE pour les fixtures ; le serveur l'émet toujours.
    */
   readonly dossierPublicPickupLayout?: DossierPublicPickupLayout;
+  /**
+   * Les bons de commande et les BL du dossier du jour impriment la procédure
+   * de livraison figée sur la commande (« 1. Titre — texte »). La note de
+   * l'adresse, elle, y est toujours. Sans réglage enregistré : `false`.
+   * Facultatif dans le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierDeliveryProcedure?: boolean;
 }
 
 /**
@@ -214,6 +221,7 @@ export const productionDisplayPayloadSchema = z
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
     dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
     dossierPublicPickupLayout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
+    dossierDeliveryProcedure: z.boolean().optional(),
   })
   .strict();
 export type ProductionDisplayPayload = z.infer<typeof productionDisplayPayloadSchema>;

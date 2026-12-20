@@ -31,6 +31,8 @@ const DETAILS: OrderSheetDetails = {
   crate: null,
   customerPhone: "",
   settlement: null,
+  addressNote: "",
+  procedure: [],
 };
 
 function order(externalOrderNumber: string | null): ProductionOrderSnapshot {

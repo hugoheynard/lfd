@@ -76,6 +76,7 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierSheetOrder,
     dossierHiddenParts,
     dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   } = display;
   return {
     showSubcategories,
@@ -85,5 +86,6 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierSheetOrder,
     dossierHiddenParts: [...dossierHiddenParts],
     dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   };
 }

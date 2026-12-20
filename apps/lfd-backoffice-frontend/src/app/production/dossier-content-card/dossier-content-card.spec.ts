@@ -61,7 +61,7 @@ async function settle(fixture: ComponentFixture<DossierContentCard>): Promise<vo
 
 function check(
   fixture: ComponentFixture<DossierContentCard>,
-  box: 'alphabetical',
+  box: 'alphabetical' | 'delivery-procedure',
   value: boolean,
 ): void {
   fixture.debugElement
@@ -135,5 +135,21 @@ describe('DossierContentCard', () => {
     await settle(fixture);
 
     expect(wire.sent).toEqual([{ showSubcategories: false, dossierPublicPickupLayout: 'table' }]);
+  });
+
+  it('la procédure de livraison part seule, décochée sans réglage servi', async () => {
+    const fixture = await boot({ showSubcategories: false });
+    expect(checked(fixture, 'delivery-procedure')).toBe(false);
+
+    check(fixture, 'delivery-procedure', true);
+    await settle(fixture);
+
+    expect(wire.sent).toEqual([{ showSubcategories: false, dossierDeliveryProcedure: true }]);
+  });
+
+  it('la procédure servie cochée se montre cochée', async () => {
+    const fixture = await boot({ showSubcategories: false, dossierDeliveryProcedure: true });
+
+    expect(checked(fixture, 'delivery-procedure')).toBe(true);
   });
 });

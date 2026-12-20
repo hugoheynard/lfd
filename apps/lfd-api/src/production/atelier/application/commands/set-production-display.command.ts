@@ -15,6 +15,8 @@ export interface DossierContentInput {
   readonly hiddenParts?: readonly HideableDossierPart[] | undefined;
   /** Les retraits particuliers en fiches ou en tableau. */
   readonly publicPickupLayout?: DossierPublicPickupLayout | undefined;
+  /** Les bons et BL portent la procédure de livraison. */
+  readonly deliveryProcedure?: boolean | undefined;
 }
 
 /**

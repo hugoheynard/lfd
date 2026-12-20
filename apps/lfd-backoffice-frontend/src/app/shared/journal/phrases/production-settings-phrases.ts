@@ -42,7 +42,8 @@ function closeTerms(raw: unknown): Segment[] {
 
 /**
  * Ce qui a changé du rangement du fournil : le mode, les sous-catégories,
- * l'ordre des produits et des fiches du dossier, ses pages « par tranche horaire ». Un champ
+ * l'ordre des produits et des fiches du dossier, ses pages « par tranche horaire »,
+ * la procédure de livraison sur ses bons. Un champ
  * absent d'un fait ancien valait son défaut. Sans rien d'autre de changé, la
  * phrase dit les sous-catégories.
  */
@@ -82,6 +83,13 @@ function displayTerms(payload: Payload): Segment[] {
           payload['dossierPublicPickupLayout'] === 'table'
             ? 'a rangé les retraits particuliers du dossier en tableau'
             : 'a rendu aux retraits particuliers du dossier un bon par commande',
+        ]
+      : []),
+    ...(changed('dossierDeliveryProcedure', false)
+      ? [
+          payload['dossierDeliveryProcedure'] === true
+            ? 'a fait imprimer la procédure de livraison sur les bons et BL du dossier'
+            : 'a retiré la procédure de livraison des bons et BL du dossier',
         ]
       : []),
     ...hiddenPartTerms(payload['dossierHiddenParts'], previous?.['dossierHiddenParts']),
@@ -364,6 +372,7 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       'dossierSheetOrder',
       'dossierHiddenParts',
       'dossierPublicPickupLayout',
+      'dossierDeliveryProcedure',
       'previous',
     ]),
   'production_tracking_settings.updated': (fact) =>

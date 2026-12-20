@@ -22,6 +22,7 @@ export {
   type SheetCrate,
   SHEET_SETTLEMENT_KINDS,
   type SheetSettlement,
+  type SheetProcedureStep,
   type SheetSettlementKind,
   type ProducibleLine,
   type ProductionLineOption,
@@ -150,6 +151,7 @@ export {
   type DeliveryNoteDrawing,
   DeliveryNotesBornReader,
   PlannedDeliveryNotesReader,
+  type PlannedDeliveryNotesOptions,
   SpecimenDeliveryNoteReader,
 } from "./planned-delivery-notes.reader.js";
 // L'envoi `(commande, rang)` (plan E7 reliquat, L3a, 2026-10-26) : une seule

@@ -126,6 +126,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
         dossierSheetOrder: true,
         dossierHiddenParts: true,
         dossierPublicPickupLayout: true,
+        dossierDeliveryProcedure: true,
       },
     });
     return row === null
@@ -138,6 +139,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
           dossierSheetOrder: dossierSheetOrderFrom(row.dossierSheetOrder),
           dossierHiddenParts: row.dossierHiddenParts.map(hiddenPartFrom),
           dossierPublicPickupLayout: publicPickupLayoutFrom(row.dossierPublicPickupLayout),
+          dossierDeliveryProcedure: row.dossierDeliveryProcedure,
         });
   }
 }

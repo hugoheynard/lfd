@@ -165,9 +165,34 @@ function remark(doc: Doc, title: string, text: string, top: number): number {
  * passation — chacune seulement si elle existe, sous le titre que porte aussi
  * le bon de commande.
  */
-export function noteRemark(doc: Doc, note: PrintableNote, top: number): number {
+export function noteRemark(
+  doc: Doc,
+  note: PrintableNote,
+  top: number,
+  procedure: readonly PrintedProcedureStep[] = [],
+): number {
   const afterNote = remark(doc, "NOTE", note.note, top);
-  return remark(doc, "CONSIGNES DE L'ADRESSE", note.addressNote ?? "", afterNote);
+  const afterAddress = remark(doc, "CONSIGNES DE L'ADRESSE", note.addressNote ?? "", afterNote);
+  return remark(doc, "PROCÉDURE DE LIVRAISON", procedureText(procedure), afterAddress);
+}
+
+/** Une étape de la procédure de livraison figée sur la commande. */
+export interface PrintedProcedureStep {
+  readonly title: string;
+  readonly body: string;
+}
+
+/**
+ * « 1. Titre — texte », une étape par ligne, dans l'ordre ; un titre ou un
+ * texte vide n'ajoute pas de tiret. `""` sans étape : rien ne s'imprime.
+ */
+export function procedureText(procedure: readonly PrintedProcedureStep[]): string {
+  return procedure
+    .map((step, index) => {
+      const words = [step.title.trim(), step.body.trim()].filter((part) => part !== "");
+      return `${String(index + 1)}. ${words.join(" — ")}`;
+    })
+    .join("\n");
 }
 
 /** La phrase qui empêche un comptable de classer le BL comme une facture. */
