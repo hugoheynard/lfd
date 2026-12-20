@@ -10,6 +10,8 @@
 > **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal ;
 > **E5.6 bâti, pas commité** (2026-12-20) : la facture de chaque achat et l'avoir de chaque
 > remboursement — le journal VE3 et le compte client commun restent (§ 12.6).
+> **E5.10 bâti** (2026-12-20) : le journal des ventes de la billetterie, ses comptes
+> par société et ses fichiers figés (§ 12.7) ; l'écran reste à faire.
 > **E5.8 bâti, pas commité** (2026-12-20) : le seul réglage « relève de SIBIL » par
 > événement ; l'export au format SIBIL n'est pas bâti, le format n'étant pas publié (§ 12.6).
 > Ce qui a été tranché en bâtissant est au § 12.6.
@@ -1226,3 +1228,150 @@ DEFAULT false`, additive.
   `Event` garde les gestes.
 - **Ce qu'E5.8 ne fait pas** : l'export SIBIL (ci-dessus) ; l'écran (la case à
   cocher, front) ; la vue publique ne dit rien du réglage.
+
+### 12.7 E5.10 — le journal des ventes de la billetterie
+
+Décidé par Hugo le 2026-12-20 (§ 3 bis, q9) : un journal propre à Folie Event, des
+comptes par société émettrice, `FEPART` et `FEPRO` communs de base, un compte
+individuel possible pour un professionnel.
+
+**En simple.** Chaque facture et chaque avoir de billets devient trois sortes de
+lignes dans un fichier que le cabinet importe : le client au TTC, la vente au HT par
+taux, la TVA par taux. Le client est `FEPART` pour un particulier, `FEPRO` pour une
+société, ou le compte à elle si l'équipe lui en a ouvert un. Un fichier se génère
+d'un geste, se garde tel quel, et une pièce n'y part qu'une fois — la même règle que
+le journal de La Folie Coffee, sur une suite à part.
+
+```mermaid
+flowchart LR
+  F[Facture ou avoir folie-event] --> K{Acheteur}
+  K -- particulier --> P[FEPART]
+  K -- société avec compte à elle --> I[son compte]
+  K -- société sans compte --> R[FEPRO]
+  P & I & R --> L[Lignes : client TTC, vente HT par taux, TVA par taux]
+  L --> X[Fichier figé, une pièce une fois]
+```
+
+**Ce qui existe, ouvert le 2026-12-20.**
+
+- `invoicing/channels/readings/entity-ledger.ts` : `EntityLedger.idsByEntity(app)`
+  et `pieces(ids)` rendent les pièces d'une application par société, ventilées par
+  taux. `folie-event → invoicing` est ouvert (E5.6).
+- Le journal du commerce (`lafoliecoffee/accounting/`) : `ledgerEntries`,
+  `ledgerCsv`, `LedgerExport` figé, `LedgerPending`. Folie Event ne l'importe pas
+  (matrice) ; il **reproduit la forme** — sept colonnes, `;`, BOM, CRLF — sans
+  partager le code : deux journaux qui divergeront (comptes, journal) se dupliquent
+  (CLAUDE.md, `lafoliecoffee/shared`). `platform/csv/csv-cells.ts` se partage.
+- Les comptes du commerce (`ENTITY_VAT_ACCOUNTS`, journal `VE3`, TVA `445700…`) sont
+  des constantes du commerce. Folie Event n'en recopie aucune (pas de valeur
+  inventée) : **ses comptes sont des réglages par société**, saisis par l'équipe.
+- Le payeur opaque d'une pièce de billets est la **commande** (`purchase.id`) ; sa
+  sorte se lit sur `selection.billing` : `companyName` nul → particulier ; sinon une
+  société, **toujours avec un SIREN** (`BillingDetails` le refuse sans).
+
+**Le modèle (contexte neuf `ticketing/ledger/`, schéma `folie_event`).**
+
+- `ledger_settings` — une ligne par société : `journal_code` (obligatoire, sans
+  défaut), `person_account` (défaut `FEPART`), `business_account` (défaut `FEPRO`),
+  `sales_accounts` et `vat_accounts` (liste `{ ratePercent, account }`). Agrégat
+  `LedgerSettings` : codes non vides, ≤ 20 caractères, lettres et chiffres
+  majuscules ; un taux une fois par liste ; les comptes de personne et de société
+  différents.
+- `business_ledger_account` — `(legal_entity_id, siren)` unique, `code`, posé par
+  l'équipe. Agrégat `BusinessLedgerAccount` : code au même format, différent de
+  `FEPART`/`FEPRO` de la société ; **figé une fois posé** (comme le
+  `payer_ledger_account` du commerce) — un compte qui change rendrait deux fichiers
+  incohérents. Un code unique par société (`UNIQUE (legal_entity_id, code)`).
+- `ledger_export` et `ledger_export_piece` — le fichier figé (référence
+  `<journal>-<année>-<rang sur 4>`, nom `<référence>_<premier>_<dernier>.csv`, CSV
+  gardé) et ses pièces, `invoice_id` **clé primaire** : une pièce ne part qu'une fois,
+  tenu par la base. Déclencheurs : ni `UPDATE` ni `DELETE`.
+- Le compte d'une pièce se décide **au moment du fichier** : une société qui reçoit
+  son compte après coup garde ses pièces passées en `FEPRO`.
+
+**Les refus (une pièce retenue ne bloque pas les autres).** Réglages absents ; un
+taux sans compte de vente ou de TVA ; une pièce déséquilibrée (HT + TVA ≠ TTC) ; une
+pièce dont la commande est introuvable. Chacun nomme la pièce et le geste
+(« réglez le compte de TVA à 5,5 % dans les réglages du journal de <société> »).
+
+**Les routes**, sous `folie_event_fiscal` (l'export fiscal a ce droit ; aucun droit
+neuf) :
+
+| Route                                                                          | Ce qu'elle fait                                       |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `GET /folie-event/admin/ledger/settings/:legalEntityId`                        | les réglages, ou leur absence                         |
+| `PUT /folie-event/admin/ledger/settings/:legalEntityId`                        | les pose (write)                                      |
+| `GET /folie-event/admin/ledger/business-accounts?legalEntityId=`               | les sociétés facturées, et leur compte s'il y en a    |
+| `PUT /folie-event/admin/ledger/business-accounts/:legalEntityId/:siren`        | ouvre le compte d'une société (write, une fois)       |
+| `GET /folie-event/admin/ledger/exports`                                        | par société : prêtes, retenues et pourquoi ; fichiers |
+| `POST /folie-event/admin/ledger/exports` `{ legalEntityId }` + clé d'intention | génère ; `409` nommé s'il n'y a rien                  |
+| `GET /folie-event/admin/ledger/exports/:exportId/file`                         | le CSV gardé                                          |
+
+**Migration** : additive, quatre tables neuves, aucun droit.
+
+**Tests** : domaine (agrégats, écritures, CSV, choix du compte), application
+(ports doublés : tri prêtes/retenues, une pièce une fois), e2e (facture et avoir
+réels par `invoicing`, `FEPART`/`FEPRO`/compte individuel, second fichier vide → 409,
+mur du droit).
+
+**Doutes écrits, tranchés sans Hugo.**
+
+- Le code du journal n'a pas de défaut : `VE3` est celui du commerce, et un code
+  inventé finirait chez le cabinet.
+- Aucun contrôle que le journal de Folie Event diffère de `VE3` : la billetterie ne
+  connaît pas les codes du commerce. Le cabinet le verra à l'import.
+- Les comptes de TVA sont réglés deux fois (commerce et billetterie) pour une même
+  société : la règle est celle de la société et devrait vivre dans
+  `legal-entities`. Le déplacer est un chantier à part.
+- Les numéros 411 exacts restent au cabinet : `FEPART`/`FEPRO` sont les codes
+  auxiliaires par défaut, modifiables dans les réglages.
+
+**Ce que `vitruve` a contredit le 2026-12-20, et ce qui est retenu.**
+
+- **BLOQUANT — l'avoir suit le compte de sa facture.** Table
+  `purchase_ledger_account` (`purchase_id` clé primaire, `legal_entity_id`,
+  `account`), écrite dans la transaction du **premier fichier** qui porte une pièce
+  de la commande, jamais modifiée (déclencheur). Toute pièce suivante de la même
+  commande (l'avoir) prend ce compte, même si la société a reçu entre-temps son
+  compte individuel. Sans ligne, le compte se choisit comme ci-dessus.
+- **SÉRIEUX — la sorte et le SIREN se lisent sur la pièce**, pas sur
+  `selection.billing` : `LedgerPiece` gagne `buyerKind` et `buyerSiren` (`null`
+  hors société), lus par `invoicing` sur l'acheteur figé. Ajout au canal, le
+  commerce ne les lit pas. Le refus « commande introuvable » disparaît.
+- **SÉRIEUX — un verrou par société** (`pg_advisory_xact_lock` sur
+  `folie_event_ledger:<legalEntityId>`) autour de « lire le reste, compter le rang,
+  écrire » ; le rang se compte **par société et par année**, `UNIQUE (legal_entity_id,
+reference)`. Une violation de `invoice_id` sous verrou ne peut pas arriver ; si
+  elle arrivait, elle sort en `409` nommé, pas en 500.
+- **SÉRIEUX — le code du journal.** Refusé s'il vaut `VE3` (le journal du commerce,
+  `ENTITY_VAT_ACCOUNTS.journal`, vérifié le 2026-12-20 ; constante nommée chez
+  Folie Event, qui ne l'importe pas) ; unique entre sociétés
+  (`UNIQUE (journal_code)`) ; **figé dès qu'un fichier existe** pour la société.
+- **SÉRIEUX — borne de départ** : aucune. Aucune facture `folie-event` n'existe en
+  production — la branche n'a jamais été déployée — donc aucune pièce n'a été
+  saisie à la main. Le premier fichier les prend toutes.
+- **SÉRIEUX — l'avoir** : le sens s'inverse (client au crédit, vente et TVA au
+  débit), les montants restent positifs ; le net du fichier compte l'avoir en
+  négatif. Testé sur un avoir réel en e2e.
+- **SÉRIEUX — le format** : celui de
+  `documentation/comptabilite/facturation/export-comptable-ve3.md`, décidé avec le
+  cabinet le 2026-12-04 ; un test compare l'en-tête aux sept colonnes de ce doc.
+- **MINEUR** — les taux se comparent en centièmes entiers (`Math.round(rate × 100)`) ;
+  `?legalEntityId=` par `ZodQuery` strict, société inconnue → 404 ; une société
+  étrangère n'achète pas en société aujourd'hui (SIREN exigé) : hors de ce lot.
+
+**Tranché en bâtissant E5.10.**
+
+- Cinq tables, pas quatre : `purchase_ledger_account` s'ajoute (arbitrage ci-dessus).
+  Elle porte `export_id`, le fichier qui l'a figée, et aucune clé vers `purchase` :
+  le payeur vient d'`invoicing`, opaque.
+- Les vues vivent dans `ticketing/ledger/application/ledger.views.ts`, comme celles
+  des factures : `contracts-audiences` refuse un contrat que seule l'API lit. Elles
+  iront au paquet avec l'écran.
+- Aucun fait n'est écrit au journal quand un fichier est généré : le fichier gardé
+  dit qui l'a fait et quand.
+- Doute : un compte commun (`FEPART`, `FEPRO`) changé dans les réglages après
+  l'ouverture d'un compte individuel peut prendre le même code que lui ; le refus
+  n'existe qu'à l'ouverture du compte individuel.
+- Vu : une société acheteuse doit donner son numéro de TVA pour que sa facture
+  s'émette (règle d'`invoicing`), le SIREN seul ne suffit pas.

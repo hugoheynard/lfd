@@ -1040,3 +1040,86 @@ model FolieEventPurchaseCreditNote {
   @@map("purchase_credit_note")
   @@schema("folie_event")
 }
+
+/// **Les réglages du journal des ventes d'une société** (`plan-e5.md`, § 12.7) —
+/// la billetterie : le code du journal (sans défaut, jamais `VE3`, unique entre
+/// sociétés, figé dès qu'un fichier existe), les comptes clients communs
+/// (`FEPART`, `FEPRO`) et les comptes de vente et de TVA par taux
+/// (`[{ ratePercent, account }]`).
+model FolieEventLedgerSettings {
+  legalEntityId    String   @id @map("legal_entity_id")
+  journalCode      String   @unique @map("journal_code")
+  personAccount    String   @default("FEPART") @map("person_account")
+  businessAccount  String   @default("FEPRO") @map("business_account")
+  salesAccounts    Json     @map("sales_accounts")
+  vatAccounts      Json     @map("vat_accounts")
+  updatedAt        DateTime @map("updated_at") @db.Timestamptz(3)
+  updatedByStaffId String   @map("updated_by_staff_id")
+
+  @@map("ledger_settings")
+  @@schema("folie_event")
+}
+
+/// **Le compte individuel d'une société acheteuse** (`plan-e5.md`, § 12.7) —
+/// la billetterie : posé une fois par l'équipe, jamais modifié ni supprimé
+/// (déclencheur) ; un code une fois par société émettrice.
+model FolieEventBusinessLedgerAccount {
+  legalEntityId   String   @map("legal_entity_id")
+  siren           String
+  code            String
+  openedAt        DateTime @map("opened_at") @db.Timestamptz(3)
+  openedByStaffId String   @map("opened_by_staff_id")
+
+  @@id([legalEntityId, siren])
+  @@unique([legalEntityId, code])
+  @@map("business_ledger_account")
+  @@schema("folie_event")
+}
+
+/// **Un fichier du journal des ventes** (`plan-e5.md`, § 12.7) — la
+/// billetterie : généré et gardé tel quel, ni modifié ni supprimé.
+model FolieEventLedgerExport {
+  id               String                        @id
+  reference        String
+  fileName         String                        @map("file_name")
+  legalEntityId    String                        @map("legal_entity_id")
+  journalCode      String                        @map("journal_code")
+  createdAt        DateTime                      @map("created_at") @db.Timestamptz(3)
+  createdByStaffId String                        @map("created_by_staff_id")
+  pieceCount       Int                           @map("piece_count")
+  netTtcCents      Int                           @map("net_ttc_cents")
+  firstNumber      String                        @map("first_number")
+  lastNumber       String                        @map("last_number")
+  csv              String
+  pieces           FolieEventLedgerExportPiece[]
+
+  @@unique([legalEntityId, reference])
+  @@map("ledger_export")
+  @@schema("folie_event")
+}
+
+/// **Une pièce partie au journal** — `invoice_id` clé primaire : une pièce ne
+/// part qu'une fois, tenu par la base. Ni modifiée ni supprimée.
+model FolieEventLedgerExportPiece {
+  invoiceId     String                 @id @map("invoice_id")
+  invoiceNumber String                 @map("invoice_number")
+  exportId      String                 @map("export_id")
+  export        FolieEventLedgerExport @relation(fields: [exportId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([exportId])
+  @@map("ledger_export_piece")
+  @@schema("folie_event")
+}
+
+/// **Le compte client d'une commande au journal** — écrit par le premier
+/// fichier qui porte une de ses pièces, jamais modifié : l'avoir suit le
+/// compte de sa facture.
+model FolieEventPurchaseLedgerAccount {
+  purchaseId    String @id @map("purchase_id")
+  legalEntityId String @map("legal_entity_id")
+  account       String
+  exportId      String @map("export_id")
+
+  @@map("purchase_ledger_account")
+  @@schema("folie_event")
+}

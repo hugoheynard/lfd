@@ -37,6 +37,11 @@
     "FolieEventCancellationRefundFailure": "ticketing",
     "FolieEventPurchaseInvoice": "ticketing",
     "FolieEventPurchaseInvoiceRefusal": "ticketing",
-    "FolieEventPurchaseCreditNote": "ticketing"
+    "FolieEventPurchaseCreditNote": "ticketing",
+    "FolieEventLedgerSettings": "ticketing",
+    "FolieEventBusinessLedgerAccount": "ticketing",
+    "FolieEventLedgerExport": "ticketing",
+    "FolieEventLedgerExportPiece": "ticketing",
+    "FolieEventPurchaseLedgerAccount": "ticketing"
   }
 }

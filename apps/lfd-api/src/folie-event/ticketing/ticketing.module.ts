@@ -101,6 +101,7 @@ import {
   FISCAL_EXPORT_CONTROLLERS,
   FISCAL_EXPORT_PROVIDERS,
 } from "./fiscal-export/fiscal-export-providers.js";
+import { LEDGER_CONTROLLERS, LEDGER_PROVIDERS } from "./ledger/ledger-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
@@ -158,6 +159,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...INVOICE_CONTROLLERS,
     ...REPORT_CONTROLLERS,
     ...FISCAL_EXPORT_CONTROLLERS,
+    ...LEDGER_CONTROLLERS,
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
     ...MAIL_CONTROLLERS,
@@ -228,6 +230,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...INVOICE_PROVIDERS,
     ...REPORT_PROVIDERS,
     ...FISCAL_EXPORT_PROVIDERS,
+    ...LEDGER_PROVIDERS,
     ...PROMO_PROVIDERS,
     ...FUNNEL_PROVIDERS,
     ...TICKET_MAIL_PROVIDERS,

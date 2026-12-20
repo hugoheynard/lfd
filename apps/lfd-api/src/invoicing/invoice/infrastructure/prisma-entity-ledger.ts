@@ -4,6 +4,7 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { EntityLedger, type LedgerPiece } from "../../channels/readings/entity-ledger.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import {
+  invoiceBuyerKindSchema,
   invoiceBuyerSchema,
   invoiceTypeSchema,
   vatBreakdownSchema,
@@ -19,6 +20,7 @@ const LEDGER_SELECT = {
   issuedOn: true,
   payerCompanyId: true,
   buyer: true,
+  buyerKind: true,
   totalHtCents: true,
   totalVatCents: true,
   totalTtcCents: true,
@@ -32,11 +34,15 @@ interface LedgerRow {
   readonly issuedOn: Date;
   readonly payerCompanyId: string;
   readonly buyer: unknown;
+  readonly buyerKind: string;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
   readonly vatBreakdown: unknown;
 }
+
+/** Une personne n'a pas de SIREN, quoi que porte la colonne. */
+const PERSON_BUYER_KIND = "one_off_person";
 
 /** L'ordre des rangs : celui des numéros. */
 const RANK_ORDER = [{ year: "asc" }, { rank: "asc" }] as const;
@@ -87,7 +93,9 @@ function ledgerPieceOf(row: LedgerRow): LedgerPiece {
   const buyer = invoiceBuyerSchema.safeParse(row.buyer);
   const vat = vatBreakdownSchema.safeParse(row.vatBreakdown);
   if (!type.success) throw unreadable(row, "type");
+  const kind = invoiceBuyerKindSchema.safeParse(row.buyerKind);
   if (!buyer.success) throw unreadable(row, "buyer");
+  if (!kind.success) throw unreadable(row, "buyer_kind");
   if (!vat.success) throw unreadable(row, "vat_breakdown");
   return {
     id: row.id,
@@ -96,6 +104,9 @@ function ledgerPieceOf(row: LedgerRow): LedgerPiece {
     issuedOn: row.issuedOn.toISOString().slice(0, ISO_DAY_LENGTH),
     payerCompanyId: row.payerCompanyId,
     buyerName: buyer.data.name,
+    buyerKind: kind.data,
+    buyerSiren:
+      kind.data === PERSON_BUYER_KIND || buyer.data.siren === "" ? null : buyer.data.siren,
     totalHtCents: row.totalHtCents,
     totalVatCents: row.totalVatCents,
     totalTtcCents: row.totalTtcCents,

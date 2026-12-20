@@ -341,6 +341,7 @@
   "test/folie-event-funnel.e2e-spec.ts": 12000,
   "test/folie-event-invoices.e2e-spec.ts": 14201,
   "test/folie-event-journal-wall.e2e-spec.ts": 10060,
+  "test/folie-event-ledger.e2e-spec.ts": 17933,
   "test/folie-event-lifecycle.e2e-spec.ts": 15186,
   "test/folie-event-mails.e2e-spec.ts": 25000,
   "test/folie-event-offered-tickets.e2e-spec.ts": 19336,

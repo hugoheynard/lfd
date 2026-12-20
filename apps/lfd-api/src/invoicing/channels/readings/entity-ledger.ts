@@ -1,3 +1,5 @@
+import type { InvoiceBuyerKind } from "../../invoice/domain/entities/invoice.types.js";
+
 /** La part d'un taux sur une pièce, relue de sa ventilation figée. */
 export interface LedgerVatShare {
   /** En pourcentage tel qu'écrit sur la pièce : `20`, `10`, `5.5`. */
@@ -19,6 +21,14 @@ export interface LedgerPiece {
   readonly payerCompanyId: string;
   /** La raison sociale de l'acheteur figée sur la pièce. */
   readonly buyerName: string;
+  /**
+   * La sorte d'acheteur figée sur la pièce : une application qui choisit le
+   * compte client selon qu'elle a vendu à une personne ou à une société la lit
+   * ici, jamais sur ses propres tables (l'avoir hérite de sa facture).
+   */
+  readonly buyerKind: InvoiceBuyerKind;
+  /** Le SIREN de l'acheteur figé, `null` pour une personne ou un SIREN vide. */
+  readonly buyerSiren: string | null;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;

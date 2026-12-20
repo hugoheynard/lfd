@@ -1,12 +1,13 @@
 import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
-import { company, EVENT_ROOT as ROOT, manage, poster } from "../folie-event-scene.js";
+import { company, EVENT_ROOT as ROOT, eventScene, manage, poster } from "../folie-event-scene.js";
 import { linkAccount, paying, sellingEvent, settled } from "../folie-event-purchases-scene.js";
 import { allowBuyerRefund, askRefund, purchaseAccess } from "../folie-event-refund-wishes-scene.js";
 import { body, register } from "../folie-event-registration-scene.js";
 import { READY, move, readyEvent } from "../folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
+import { OutboxRelay } from "../../src/platform/outbox/outbox-relay.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
 const EVENT = { title: { fr: "Années 80" }, venueId: null, themeId: null };
@@ -155,7 +156,7 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
     },
   [routeKey("folie-event/ticketing/tickets/http/admin-resend.controller.ts", "resendPurchase")]:
     async ({ ctx }) => {
-      const legalEntityId = await managedCompany(ctx, "552100554");
+      const { arcs: legalEntityId } = await eventScene(ctx);
       await linkAccount(ctx, legalEntityId);
       const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 943), {
         capacity: 10,
@@ -166,7 +167,7 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
     },
   [routeKey("folie-event/ticketing/refunds/http/admin-purchase-refunds.controller.ts", "refund")]:
     async ({ ctx }) => {
-      const legalEntityId = await managedCompany(ctx, "552100554");
+      const { arcs: legalEntityId } = await eventScene(ctx);
       await linkAccount(ctx, legalEntityId);
       const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 944), {
         capacity: 10,
@@ -184,7 +185,7 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
     },
   [routeKey("folie-event/ticketing/refunds/http/admin-refund-wishes.controller.ts", "validate")]:
     async ({ ctx }) => {
-      const legalEntityId = await managedCompany(ctx, "552100554");
+      const { arcs: legalEntityId } = await eventScene(ctx);
       await linkAccount(ctx, legalEntityId);
       const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 945), {
         capacity: 10,
@@ -205,4 +206,36 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         body: { wishIds: wishes.map(({ id }) => id) },
       };
     },
+  // Rejoué, un second fichier n'est pas généré, et le premier n'est pas refusé.
+  [routeKey("folie-event/ticketing/ledger/http/admin-ledger.controller.ts", "generate")]: async ({
+    ctx,
+  }) => {
+    // Une société qui facture : un payant ne se publie que pour elle.
+    const { arcs: legalEntityId } = await eventScene(ctx);
+    await linkAccount(ctx, legalEntityId);
+    const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 948), {
+      capacity: 10,
+    });
+    const buyer = await paying(ctx, event, 1);
+    await settled(ctx, buyer);
+    // L'abonné du fait « payée » émet la facture : la relayer.
+    const relay = ctx.app.get(OutboxRelay);
+    for (let round = 0; round < 4; round += 1) {
+      await relay.sweep();
+      await ctx.drain();
+    }
+    const rate = (ratePercent: number) => ({ ratePercent, account: "706100" });
+    await ctx
+      .asSub(STAFF)
+      .put(`${ROOT}/ledger/settings/${legalEntityId}`)
+      .send({
+        journalCode: "VEFE",
+        personAccount: "FEPART",
+        businessAccount: "FEPRO",
+        salesAccounts: [rate(20), rate(10), rate(5.5)],
+        vatAccounts: [rate(20), rate(10), rate(5.5)],
+      })
+      .expect(204);
+    return { sub: STAFF, path: `${ROOT}/ledger/exports`, body: { legalEntityId } };
+  },
 };
