@@ -1,3 +1,5 @@
+import type { FrozenVatShare } from "../../../domain/ports/cycle-orders.reader.js";
+
 /**
  * Une commande interne (un de nos restaurants), telle que son pointage la
  * montre : jamais facturée, elle n'est pas dans l'assiette.
@@ -15,6 +17,14 @@ export interface InHouseOrder {
   readonly receivedOn: string | null;
   /** La valeur gardée, TTC en centimes ; `null` : non gardée. */
   readonly offeredValueCents: number | null;
+  /** La TVA de cette valeur (`offered_vat_cents`), en centimes ; `null` : non gardée. */
+  readonly offeredVatCents: number | null;
+  /**
+   * Cette TVA par taux (`offered_vat_shares`), en centimes ; `null` : non
+   * gardée, ou d'une forme illisible. Pas de HT par taux : il se déduit au
+   * total seulement (`OrderOfferedValue`).
+   */
+  readonly offeredVatShares: readonly FrozenVatShare[] | null;
 }
 
 /**

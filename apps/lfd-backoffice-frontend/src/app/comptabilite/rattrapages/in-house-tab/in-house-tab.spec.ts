@@ -40,6 +40,8 @@ const order = (over: Partial<InHouseOrderView> = {}): InHouseOrderView => ({
   pointage: null,
   draftGestures: [],
   offeredValueCents: 3_600,
+  offeredVatCents: 188,
+  offeredVatByRate: [{ rate: 5.5, vatCents: 188 }],
   ...over,
 });
 
@@ -65,6 +67,7 @@ const VIEW: InHousePointageView = {
           pointage: { pointedAt: '2026-11-20T10:00:00.000Z', pointedByStaffId: 's_1', note: '' },
         }),
       ],
+      monthValue: { htCents: 10_236, vatByRate: [{ rate: 5.5, vatCents: 564 }], ttcCents: 10_800 },
     },
   ],
 };
@@ -121,6 +124,25 @@ describe('InHouseTab', () => {
     expect(page.textContent).toContain('36,00');
     expect(page.textContent).toContain('Aucune date de livraison');
     expect(page.textContent).toContain('pas remise');
+  });
+
+  it('écrit le total du mois du restaurant : HT, TVA par taux, TTC', async () => {
+    const { page } = await render();
+
+    const value = page.querySelector('[data-restaurant-value="co_resto"]')?.textContent ?? '';
+    expect(value).toContain('102,36');
+    expect(value).toContain('TVA 5,5 %');
+    expect(value).toContain('5,64');
+    expect(value).toContain('108,00');
+  });
+
+  it('« Exporter le mois » n’est offert que s’il y a un restaurant', async () => {
+    expect((await render()).page.querySelector('[data-export-month]')?.textContent).toContain(
+      'Exporter le mois',
+    );
+    TestBed.resetTestingModule();
+    const { page } = await render({ month: '2026-11', restaurants: [] });
+    expect(page.querySelector('[data-export-month]')).toBeNull();
   });
 
   it('« Pointer » seulement sans écart, « Retirer le pointage » sur une pointée, jamais l’annulation', async () => {

@@ -2266,10 +2266,12 @@ export {
   pointInHouseOrdersPayloadSchema,
 } from "./accounting-in-house-pointage.js";
 export type {
+  InHouseMonthValueView,
   InHouseOrderView,
   InHousePointageQuery,
   InHousePointageView,
   InHouseRestaurantView,
+  InHouseVatByRateView,
   PointInHouseOrdersPayload,
 } from "./accounting-in-house-pointage.js";
 export {

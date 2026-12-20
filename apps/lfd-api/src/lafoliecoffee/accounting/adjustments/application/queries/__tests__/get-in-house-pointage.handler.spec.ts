@@ -1,6 +1,9 @@
 import { OpenStopOrdersReader } from "../../../../../../delivery/channels/commerce/index.js";
 import { FixedPendingProposals } from "../../../../application/commands/__tests__/monthly-invoice-doubles.js";
-import { InHouseMonthInvalidError } from "../../../domain/errors/in-house-pointage-errors.js";
+import {
+  InHouseMonthInvalidError,
+  InHouseOfferedValueIncoherentError,
+} from "../../../domain/errors/in-house-pointage-errors.js";
 import {
   InHouseOrdersReader,
   type InHouseOrder,
@@ -27,6 +30,8 @@ function interne(id: string, overrides: Partial<InHouseOrder> = {}): InHouseOrde
     servedOn: "2026-03-10",
     receivedOn: "2026-03-10",
     offeredValueCents: 4_200,
+    offeredVatCents: 220,
+    offeredVatShares: [{ rate: 5.5, amountCents: 220 }],
     ...overrides,
   };
 }
@@ -137,6 +142,47 @@ describe("GetInHousePointage — les restaurants d'un mois", () => {
         site: { tradeName: "Annexe", legalName: "SAS Site" },
       }),
     ]);
+  });
+
+  it("porte par commande sa TVA, et par restaurant le total du mois : HT, TVA par taux, TTC", async () => {
+    const h = harness();
+    h.inHouse.orders = [
+      interne("1"),
+      interne("2", {
+        offeredValueCents: 1_200,
+        offeredVatCents: 200,
+        offeredVatShares: [{ rate: 20, amountCents: 200 }],
+      }),
+      interne("3", { companyId: "c_a", restaurantCompanyId: "c_a" }),
+    ];
+
+    const [alpha, bistrot] = (await h.read()).restaurants;
+
+    expect(bistrot?.orders[1]).toMatchObject({
+      offeredValueCents: 1_200,
+      offeredVatCents: 200,
+      offeredVatByRate: [{ rate: 20, vatCents: 200 }],
+    });
+    expect(bistrot?.monthValue).toEqual({
+      htCents: 5_400 - 420,
+      vatByRate: [
+        { rate: 5.5, vatCents: 220 },
+        { rate: 20, vatCents: 200 },
+      ],
+      ttcCents: 5_400,
+    });
+    expect(alpha?.monthValue).toEqual({
+      htCents: 3_980,
+      vatByRate: [{ rate: 5.5, vatCents: 220 }],
+      ttcCents: 4_200,
+    });
+  });
+
+  it("refuse le mois plutôt que d'y montrer un total faux, si une valeur gardée manque", async () => {
+    const h = harness();
+    h.inHouse.orders = [interne("1", { offeredVatShares: null })];
+
+    await expect(h.read()).rejects.toThrow(InHouseOfferedValueIncoherentError);
   });
 
   it("un mois sans interne : aucune carte, aucune autre lecture", async () => {

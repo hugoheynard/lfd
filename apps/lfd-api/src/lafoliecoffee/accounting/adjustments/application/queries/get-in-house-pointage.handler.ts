@@ -20,7 +20,12 @@ import { inHouseRestaurantsOf } from "./in-house-pointage.view.js";
  * Une passe de lectures pour tout le mois ; rien de l'assiette, du lot ni des
  * suivis de facturation. N'écrit rien.
  *
+ * Chaque restaurant porte le total du mois de ses commandes : HT, TVA par
+ * taux, TTC, sur la valeur gardée (la dernière, réévaluée par une correction
+ * du livré le cas échéant).
+ *
  * @throws {InHouseMonthInvalidError} mois mal écrit.
+ * @throws {InHouseOfferedValueIncoherentError} une valeur gardée qui ne se somme pas.
  */
 @QueryHandler(GetInHousePointageQuery)
 export class GetInHousePointageHandler implements IQueryHandler<
