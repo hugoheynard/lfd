@@ -13,6 +13,7 @@ import {
   type StoredBatchView,
 } from "../domain/ports/collection-batch.reader.js";
 import type { BatchCsvLine } from "../domain/services/collection-batch-csv.js";
+import { excludedOrderName } from "../domain/services/excluded-order-name.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import type { LotPayerRef } from "../domain/services/lot-payer-modes.js";
 import { batchCalendar, lineNotice, storedRejection } from "./collection-batch-views.js";
@@ -151,7 +152,8 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         id: true,
         orderNumber: true,
         createdAt: true,
-        company: { select: { raisonSociale: true } },
+        company: { select: { raisonSociale: true, enseigne: true } },
+        billedCompany: { select: { raisonSociale: true } },
       },
     });
     const orderOf = new Map(orders.map((order) => [order.id, order]));
@@ -165,7 +167,11 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
           {
             orderId: row.orderId,
             orderNumber: order.orderNumber,
-            companyName: order.company?.raisonSociale ?? "",
+            companyName: excludedOrderName({
+              legalName: order.company?.raisonSociale,
+              payerLegalName: order.billedCompany?.raisonSociale,
+              tradeName: order.company?.enseigne,
+            }),
             placedAt: order.createdAt.toISOString(),
             amountCents: row.amountCents,
             reason: row.exclusionReason,

@@ -544,7 +544,8 @@ describe("détacher un site (§2.1 ter, §2.1 quater)", () => {
 
     await constitute(entity);
     expect((await cycleOf(entity)).exclusions).toMatchObject([
-      { orderId, reason: "payer_detached" },
+      // Régression : un site sans raison sociale s'affichait sans nom.
+      { orderId, reason: "payer_detached", companyName: PRINCIPAL_NAME },
     ]);
 
     const admin = jsonBody<DetachedUnpaidOrdersView>(
