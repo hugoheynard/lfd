@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import {
   LEDGER_EXPORT_MISSING_CODES,
+  LEDGER_EXPORT_STOPPING_REASONS,
   type LedgerExportFileView,
   type LedgerExportsView,
 } from '@lfd/backoffice-contracts';
@@ -29,7 +30,8 @@ interface BlockedGroup {
 /**
  * **Export comptable** : un clic génère le fichier des pièces jamais parties et
  * le télécharge ; « Fichiers générés » les garde tous. Aucune confirmation ni
- * annulation (Hugo, 2026-12-17). Le premier fichier d'une société s'arrête à la
+ * annulation (Hugo, 2026-12-17). Un code comptable manquant arrête tout : il se
+ * crée d'abord (Hugo, 2026-12-21). Le premier fichier d'une société s'arrête à la
  * pièce choisie : il dit ce que le cabinet a déjà.
  */
 @Component({
@@ -104,10 +106,22 @@ export class LedgerExportBar {
     () => this.entity()?.blocked.some(({ code }) => code === LEDGER_EXPORT_MISSING_CODES) ?? false,
   );
 
+  /**
+   * Un code manque : rien ne part. Le premier fichier s'arrête à une pièce
+   * choisie, peut-être avant celle-ci : le serveur en juge.
+   */
+  protected readonly stopped = computed(
+    () =>
+      !this.needsStart() &&
+      (this.entity()?.blocked.some(({ code }) => LEDGER_EXPORT_STOPPING_REASONS.includes(code)) ??
+        false),
+  );
+
   protected readonly canExport = computed(
     () =>
       this.canWrite() &&
       !this.busy() &&
+      !this.stopped() &&
       (this.entity()?.readyCount ?? 0) > 0 &&
       (!this.needsStart() || this.upTo() !== null),
   );

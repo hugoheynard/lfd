@@ -280,6 +280,8 @@ export {
   LEDGER_CODE_MAX_LENGTH,
   LEDGER_CODE_PATTERN,
   LEDGER_EXPORT_MISSING_CODES,
+  LEDGER_EXPORT_STOPPING_REASONS,
+  LEDGER_EXPORT_SUNDRY_CODE_MISSING,
   type AssignedLedgerAccountView,
   type AssignLedgerAccountsPayload,
   type LedgerAccountsView,

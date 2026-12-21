@@ -67,7 +67,12 @@
   }
   @if (blocked().length > 0) {
     <fold-callout variant="warning" data-ledger-export-blocked>
-      Ces pièces restent à exporter :
+      @if (stopped()) {
+        Créer d'abord les codes comptables qui manquent : l'export attend, pour que tout parte dans
+        un seul fichier.
+      } @else {
+        Ces pièces restent à exporter :
+      }
       <ul class="blocked">
         @for (group of blocked(); track group.message) {
           <li>{{ group.numbers }} — {{ group.message }}</li>
