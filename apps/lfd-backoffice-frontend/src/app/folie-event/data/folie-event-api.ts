@@ -26,6 +26,11 @@ export class FolieEventApi {
     return firstValueFrom(this.http.get<T>(urlOf(path), { params: Object.fromEntries(sent) }));
   }
 
+  /** Un fichier. Un refus arrive lui aussi en `Blob` : le lire avec `blobRefusalMessage`. */
+  file(path: readonly string[]): Promise<Blob> {
+    return firstValueFrom(this.http.get(urlOf(path), { responseType: 'blob' }));
+  }
+
   /** Une création, sous la clé d'intention du geste. */
   create(
     path: readonly string[],

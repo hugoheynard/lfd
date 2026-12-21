@@ -5,6 +5,7 @@ import { permissionGuard } from '../auth/permission.guard';
 const PROGRAMME_READ = permissionGuard('folie_event_programme:read');
 const PROGRAMME_WRITE = permissionGuard('folie_event_programme:write');
 const SETTINGS_READ = permissionGuard('folie_event_settings:read');
+const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
 
 /**
  * Les routes de l'espace **Folie Events** — la billetterie
@@ -78,5 +79,12 @@ export const folieEventRoutes: Routes = [
     title: 'Sociétés gérées — Folie Events',
     loadComponent: () =>
       import('./company-access-page/company-access-page').then((m) => m.CompanyAccessPage),
+  },
+  {
+    // `?societe=` arrive dans l'`input()` du même nom.
+    path: 'journal',
+    canActivate: [FISCAL_READ],
+    title: 'Journal des ventes — Folie Events',
+    loadComponent: () => import('./journal-page/journal-page').then((m) => m.JournalPage),
   },
 ];

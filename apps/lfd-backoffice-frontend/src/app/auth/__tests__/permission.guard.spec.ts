@@ -78,6 +78,8 @@ describe('permissionGuard — redirige plutôt que de bloquer', () => {
     // L'éditeur d'e-mails et la médiathèque (2026-11-07).
     ['mail_templates:read', '/emails'],
     ['media_library:read', '/mediatheque'],
+    // Le journal des ventes de Folie Events, seul droit de la comptabilité.
+    ['folie_event_fiscal:read', '/folie-event/journal'],
   ] as const)('renvoie qui ne tient que %s vers %s', async (permission, path) => {
     const result = await guardWith([permission]);
 

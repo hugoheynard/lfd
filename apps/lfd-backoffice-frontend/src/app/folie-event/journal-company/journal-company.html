@@ -1,0 +1,90 @@
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading [message]="'Chargement du journal de ' + entity().name + '…'" />
+  }
+  @case ('error') {
+    <fold-empty-state
+      tone="alert"
+      [title]="'Impossible de charger le journal de ' + entity().name"
+      [subtitle]="loadError()"
+    >
+      <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    <div class="content">
+      <fold-card>
+        <fold-element-title
+          variant="title"
+          [title]="(settings() === null ? 'Réglez le journal de ' : 'Journal de ') + entity().name"
+          [subtitle]="settingsSummary()"
+          data-settings-title
+        >
+          @if (canWrite() || settings() !== null) {
+            <button
+              titleAction
+              foldButton
+              type="button"
+              [emphasis]="settings() === null ? 'solid' : 'outline'"
+              [intent]="settings() === null ? 'primary' : 'neutral'"
+              (click)="openSettings()"
+              data-open-settings
+            >
+              {{
+                settings() === null
+                  ? 'Régler le journal'
+                  : canWrite()
+                    ? 'Modifier les réglages'
+                    : 'Voir les réglages'
+              }}
+            </button>
+          }
+        </fold-element-title>
+      </fold-card>
+
+      @if (!canWrite()) {
+        <fold-callout variant="info" data-read-only>
+          Vous pouvez lire le journal et télécharger ses fichiers. Régler, ouvrir un compte et
+          générer un fichier demandent le droit d’écriture sur « Folie Event — Journal des ventes et
+          export fiscal ».
+        </fold-callout>
+      }
+      @if (refusal(); as message) {
+        <fold-callout variant="alert" announce data-refusal>
+          {{ message }}
+          <button actions foldButton type="button" size="sm" (click)="readAgain()">
+            Relire la page
+          </button>
+        </fold-callout>
+      }
+      @if (stale()) {
+        <fold-callout variant="alert" announce data-stale>
+          La page n’a pas pu être relue : elle montre l’état d’avant. Un fichier généré est gardé :
+          il apparaîtra dans « Fichiers générés ».
+          <button actions foldButton type="button" size="sm" (click)="readAgain()" data-refresh>
+            Relire la page
+          </button>
+        </fold-callout>
+      }
+
+      <app-fe-journal-pending-card
+        [entity]="entity()"
+        [canWrite]="canWrite()"
+        [enabled]="canGenerate()"
+        [busy]="generating()"
+        (generate)="generate()"
+      />
+      <app-fe-journal-files-card
+        [files]="entity().exports"
+        [downloading]="downloading()"
+        (download)="download($event)"
+      />
+      <app-fe-journal-accounts-card
+        [accounts]="accounts()"
+        [commonAccount]="settings()?.businessAccount ?? null"
+        [canWrite]="canWrite()"
+        (openAccount)="openAccount($event)"
+      />
+    </div>
+  }
+}

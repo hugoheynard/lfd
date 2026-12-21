@@ -3,7 +3,7 @@ import type {
   FolieEventLedgerEntityView,
   FolieEventLedgerExportCreatedView,
   FolieEventLedgerSettingsView,
-} from "../application/ledger.views.js";
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

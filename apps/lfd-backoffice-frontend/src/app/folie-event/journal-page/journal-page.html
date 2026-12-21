@@ -1,0 +1,44 @@
+<fold-page-layout icon="receipt" title="Journal des ventes" separator>
+  <p description>
+    Les factures et les avoirs de billets, dans un fichier que le cabinet comptable importe. Une
+    pièce ne part qu’une fois.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du journal…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de charger le journal"
+        [subtitle]="loadError()"
+      >
+        <button foldButton type="button" (click)="reload()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (options().length > 1) {
+          <fold-listbox
+            class="company"
+            label="Société"
+            [options]="options()"
+            [disabled]="generating()"
+            [value]="shown()[0]?.legalEntityId ?? null"
+            (selectionChange)="choose($event)"
+          />
+        }
+        @for (entity of shown(); track entity.legalEntityId) {
+          <app-fe-journal-company [entity]="entity" />
+        } @empty {
+          <fold-empty-state
+            icon="receipt"
+            title="Vous ne gérez aucune société"
+            subtitle="Le journal montre les sociétés qu’on vous a confiées dans « Sociétés gérées »."
+          />
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

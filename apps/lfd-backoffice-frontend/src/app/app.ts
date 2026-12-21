@@ -388,6 +388,11 @@ export class App {
     this.permissions.can('folie_event_settings:read'),
   );
 
+  /** Le journal des ventes de Folie Event : un droit à part, tenu par la comptabilité. */
+  protected readonly canSeeFolieEventJournal = computed(() =>
+    this.permissions.can('folie_event_fiscal:read'),
+  );
+
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
@@ -762,12 +767,15 @@ export class App {
     });
   }
 
-  /** L'entrée de l'espace Folie Events : le programme, sinon les sociétés gérées. */
+  /** L'entrée de l'espace Folie Events : le programme, sinon les sociétés gérées, sinon le journal. */
   private folieEventEntry(): string | null {
     if (this.canSeeFolieEvent()) {
       return '/folie-event';
     }
-    return this.canSeeFolieEventCompanies() ? '/folie-event/societes' : null;
+    if (this.canSeeFolieEventCompanies()) {
+      return '/folie-event/societes';
+    }
+    return this.canSeeFolieEventJournal() ? '/folie-event/journal' : null;
   }
 
   /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */

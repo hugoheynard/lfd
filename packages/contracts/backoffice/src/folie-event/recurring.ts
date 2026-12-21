@@ -31,6 +31,11 @@ import type {
   ValidateFolieEventRefundWishesPayload,
 } from "./ticketing.js";
 import type { IssueFolieEventDoorAccessPayload } from "./door.js";
+import type {
+  GenerateFolieEventLedgerExportPayload,
+  OpenFolieEventBusinessLedgerAccountPayload,
+  SetFolieEventLedgerSettingsPayload,
+} from "./ledger.js";
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
@@ -205,5 +210,8 @@ export type FolieEventRequestBody =
   | SetFolieEventSibilPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
+  | SetFolieEventLedgerSettingsPayload
+  | OpenFolieEventBusinessLedgerAccountPayload
+  | GenerateFolieEventLedgerExportPayload
   /** Les poses d'accès, sans corps. */
   | Readonly<Record<string, never>>;

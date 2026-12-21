@@ -1,4 +1,4 @@
-import type { FolieEventLedgerSettingsView } from "./ledger.views.js";
+import type { FolieEventLedgerSettingsView } from "@lfd/backoffice-contracts";
 
 import type { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
 import type { CompanyWall } from "../../../programme/channels/index.js";

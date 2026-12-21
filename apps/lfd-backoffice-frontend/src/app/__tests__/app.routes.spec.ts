@@ -251,7 +251,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'evenements/:id': 'events:read',
 
   // **Folie Events** — la billetterie (folie-event/plan-e1.md). Les sociétés
-  // gérées ont leur droit à elles.
+  // gérées et le journal des ventes ont leur droit à eux.
   'folie-event/evenements': 'folie_event_programme:read',
   'folie-event/evenements/:id': 'folie_event_programme:read',
   'folie-event/rendez-vous': 'folie_event_programme:read',
@@ -261,6 +261,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/lieux': 'folie_event_programme:read',
   'folie-event/themes': 'folie_event_programme:read',
   'folie-event/societes': 'folie_event_settings:read',
+  'folie-event/journal': 'folie_event_fiscal:read',
 
   // **Folie Shop** — l'espace de la seconde application (folie-shop/plan-catalogue.md,
   // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.

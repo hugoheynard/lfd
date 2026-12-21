@@ -1164,7 +1164,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_door: "Folie Event — Porte",
   payment_accounts: "Comptes d'encaissement",
   folie_event_refunds: "Folie Event — Remboursements",
-  folie_event_fiscal: "Folie Event — Export fiscal",
+  folie_event_fiscal: "Folie Event — Journal des ventes et export fiscal",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 

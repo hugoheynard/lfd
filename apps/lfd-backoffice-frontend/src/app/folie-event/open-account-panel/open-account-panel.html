@@ -1,0 +1,35 @@
+<fold-panel-header title="Ouvrir un compte" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="open-account" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="warning">
+      C’est définitif : ce code ne changera plus. Les commandes déjà parties au journal gardent leur
+      compte.
+    </fold-callout>
+    <fold-input
+      label="Code du compte"
+      hint="Celui que le cabinet donne à cette société : lettres majuscules et chiffres."
+      required
+      autocomplete="off"
+      [(value)]="code"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="open-account"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Ouvrir le compte
+  </button>
+</fold-panel-footer>

@@ -652,6 +652,18 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+        @if (canSeeFolieEventJournal()) {
+          <a
+            fold-menu-item
+            icon="receipt"
+            label="Journal des ventes"
+            routerLink="/folie-event/journal"
+            routerLinkActive
+            #feJournalRla="routerLinkActive"
+            [active]="feJournalRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
       }
 
       <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
@@ -1601,6 +1613,18 @@
             routerLinkActive
             #feCompaniesTile="routerLinkActive"
             [active]="feCompaniesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventJournal()) {
+          <a
+            fold-nav-tile
+            icon="receipt"
+            label="Journal des ventes"
+            routerLink="/folie-event/journal"
+            routerLinkActive
+            #feJournalTile="routerLinkActive"
+            [active]="feJournalTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

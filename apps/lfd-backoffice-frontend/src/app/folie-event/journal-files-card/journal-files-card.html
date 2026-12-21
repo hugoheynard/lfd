@@ -1,0 +1,42 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Fichiers générés"
+      subtitle="Gardés tels quels : un fichier se retélécharge à l’identique."
+    />
+    @if (files().length === 0) {
+      <fold-empty-state
+        icon="download"
+        title="Aucun fichier généré"
+        subtitle="Le premier fichier du journal apparaîtra ici."
+      />
+    } @else {
+      <fold-data-table
+        caption="Fichiers du journal des ventes"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="files()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="download" let-row>
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            icon="download"
+            [attr.aria-label]="'Télécharger ' + of(row).reference"
+            [attr.data-file]="of(row).id"
+            [disabled]="downloading() !== null"
+            [loading]="downloading() === of(row).id"
+            (click)="download.emit(of(row))"
+          >
+            Télécharger
+          </button>
+        </ng-template>
+      </fold-data-table>
+    }
+  </div>
+</fold-card>

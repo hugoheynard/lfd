@@ -1,0 +1,126 @@
+<fold-panel-header
+  title="Réglages du journal"
+  [subtitle]="data().companyName"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="ledger-settings" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-input
+      label="Code du journal"
+      required
+      autocomplete="off"
+      [hint]="journalHint()"
+      [readOnly]="!canWrite() || journalLocked()"
+      [value]="draft().journalCode"
+      (valueChange)="set({ journalCode: $event })"
+      data-journal-code
+    />
+    <fold-fieldset
+      legend="Comptes communs"
+      hint="Où partent les particuliers, et les sociétés sans compte à elles."
+    >
+      <div class="row">
+        <fold-input
+          label="Particuliers"
+          required
+          autocomplete="off"
+          [readOnly]="!canWrite()"
+          [value]="draft().personAccount"
+          (valueChange)="set({ personAccount: $event })"
+        />
+        <fold-input
+          label="Sociétés"
+          required
+          autocomplete="off"
+          [readOnly]="!canWrite()"
+          [value]="draft().businessAccount"
+          (valueChange)="set({ businessAccount: $event })"
+        />
+      </div>
+    </fold-fieldset>
+
+    <fold-callout variant="info">
+      Une pièce part seulement si chacun de ses taux a ses deux comptes, y compris à 0 %.
+    </fold-callout>
+    @for (row of draft().rates; track $index; let index = $index) {
+      <fold-fieldset [legend]="rateName(row, index)" data-rate>
+        <div class="row">
+          <fold-input
+            label="Taux (%)"
+            required
+            autocomplete="off"
+            [readOnly]="!canWrite()"
+            [errors]="rateErrors(row.rate)"
+            [value]="row.rate"
+            (valueChange)="setRate(index, { rate: $event })"
+          />
+          <fold-input
+            label="Compte de vente"
+            autocomplete="off"
+            [readOnly]="!canWrite()"
+            [value]="row.salesAccount"
+            (valueChange)="setRate(index, { salesAccount: $event })"
+          />
+          <fold-input
+            label="Compte de TVA"
+            autocomplete="off"
+            [readOnly]="!canWrite()"
+            [value]="row.vatAccount"
+            (valueChange)="setRate(index, { vatAccount: $event })"
+          />
+        </div>
+        @if (canWrite()) {
+          <div>
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="soft"
+              intent="neutral"
+              [attr.aria-label]="'Retirer : ' + rateName(row, index)"
+              (click)="removeRate(index)"
+              data-remove-rate
+            >
+              Retirer ce taux
+            </button>
+          </div>
+        }
+      </fold-fieldset>
+    }
+    @if (canWrite()) {
+      <div>
+        <button
+          foldButton
+          type="button"
+          emphasis="outline"
+          icon="plus"
+          (click)="addRate()"
+          data-add-rate
+        >
+          Ajouter un taux
+        </button>
+      </div>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    {{ canWrite() ? 'Annuler' : 'Fermer' }}
+  </button>
+  @if (canWrite()) {
+    <button
+      foldButton
+      type="submit"
+      form="ledger-settings"
+      intent="primary"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      Enregistrer
+    </button>
+  }
+</fold-panel-footer>

@@ -1365,9 +1365,6 @@ reference)`. Une violation de `invoice_id` sous verrou ne peut pas arriver ; si
 - Cinq tables, pas quatre : `purchase_ledger_account` s'ajoute (arbitrage ci-dessus).
   Elle porte `export_id`, le fichier qui l'a figée, et aucune clé vers `purchase` :
   le payeur vient d'`invoicing`, opaque.
-- Les vues vivent dans `ticketing/ledger/application/ledger.views.ts`, comme celles
-  des factures : `contracts-audiences` refuse un contrat que seule l'API lit. Elles
-  iront au paquet avec l'écran.
 - Aucun fait n'est écrit au journal quand un fichier est généré : le fichier gardé
   dit qui l'a fait et quand.
 - Doute : un compte commun (`FEPART`, `FEPRO`) changé dans les réglages après
@@ -1375,3 +1372,42 @@ reference)`. Une violation de `invoice_id` sous verrou ne peut pas arriver ; si
   n'existe qu'à l'ouverture du compte individuel.
 - Vu : une société acheteuse doit donner son numéro de TVA pour que sa facture
   s'émette (règle d'`invoicing`), le SIREN seul ne suffit pas.
+
+### 12.8 L'écran du journal
+
+Une page « Journal des ventes », `/folie-event/journal`, dans le menu Folie Events, sous
+`folie_event_fiscal:read`. Poser, ouvrir et générer demandent `write` ; sans lui, la
+page se lit et le dit.
+
+- **Une société à la fois.** Un sélecteur s'il y en a plusieurs, dans l'adresse
+  (`?societe=`). Dessous, trois parties :
+  1. **À exporter** : le nombre de pièces prêtes, leur liste (numéro, jour, acheteur,
+     compte, TTC, l'avoir en négatif) et le bouton « Générer le fichier », qui
+     télécharge aussitôt. Les pièces retenues sont à part, chacune avec ses raisons ;
+     elles n'empêchent pas les autres de partir, et la page le dit.
+  2. **Fichiers générés** : référence, jour, pièces, net, « Télécharger ».
+  3. **Comptes des sociétés clientes** : nom, SIREN, pièces, compte ou « FEPRO » (le
+     compte commun réglé). « Ouvrir un compte » demande le code et prévient :
+     définitif, et les commandes déjà parties au journal gardent leur compte.
+- **Les réglages** s'ouvrent dans un panneau : code du journal, comptes communs,
+  comptes de vente et de TVA par taux (une ligne par taux, les deux comptes côte à
+  côte). `FEPART` et `FEPRO` sont proposés ; le journal et les comptes par taux
+  restent vides, sans valeur suggérée. Le journal est verrouillé, avec sa raison, dès
+  qu'un fichier existe.
+- **Sans réglages**, la page commence par « Réglez le journal de <société> ».
+- **La génération est définitive** : le bouton demande confirmation, avec le nombre de
+  pièces et la société. La clé d'intention protège du double clic. Si le téléchargement
+  échoue, le fichier reste dans « Fichiers générés » et l'erreur le dit.
+- Les vues d'API sont dans
+  `packages/contracts/backoffice/src/folie-event/ledger.ts`.
+
+**Tranché en bâtissant l'écran** (2026-12-21) :
+
+- **Toutes les sociétés gérées s'affichent**, même sans facture : le journal se règle
+  avant la première vente.
+- Une personne qui n'a que `folie_event_fiscal` entre dans l'espace Folie Events et
+  arrive sur cette page.
+- Un taux dont un seul compte est rempli s'enregistre ; ses pièces sont retenues, et
+  le panneau le dit.
+- Si la page ne peut pas être relue après une génération, elle bloque un second
+  fichier jusqu'à relecture.

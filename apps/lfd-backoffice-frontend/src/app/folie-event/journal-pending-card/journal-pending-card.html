@@ -1,0 +1,62 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="À exporter" [subtitle]="summary()" />
+    @if (canWrite() && entity().ready.length > 0) {
+      <fold-inline-confirm
+        intent="primary"
+        [message]="confirmation()"
+        [labels]="{ confirm: 'Générer', cancel: 'Annuler' }"
+        (confirmed)="generate.emit()"
+      >
+        <button
+          foldButton
+          type="button"
+          intent="primary"
+          icon="download"
+          [disabled]="!enabled()"
+          [loading]="busy()"
+          data-generate
+        >
+          Générer le fichier
+        </button>
+      </fold-inline-confirm>
+    }
+    @if (entity().ready.length > 0) {
+      <fold-data-table
+        caption="Pièces prêtes à partir"
+        narrowLayout="cards"
+        zebra
+        [columns]="readyColumns"
+        [rows]="entity().ready"
+        [rowKey]="rowKey"
+        data-ready
+      />
+    } @else if (entity().blocked.length === 0) {
+      <fold-empty-state
+        icon="receipt"
+        title="Rien à exporter"
+        subtitle="Toutes les pièces émises sont déjà dans un fichier."
+      />
+    }
+    @if (entity().blocked.length > 0) {
+      <fold-callout variant="warning" data-blocked-summary>{{ blockedSummary() }}</fold-callout>
+      <fold-data-table
+        caption="Pièces retenues"
+        narrowLayout="cards"
+        zebra
+        [columns]="blockedColumns"
+        [rows]="entity().blocked"
+        [rowKey]="rowKey"
+        data-blocked
+      >
+        <ng-template foldCell="reasons" let-row>
+          <ul class="reasons">
+            @for (reason of reasonsOf(row); track reason) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </ng-template>
+      </fold-data-table>
+    }
+  </div>
+</fold-card>

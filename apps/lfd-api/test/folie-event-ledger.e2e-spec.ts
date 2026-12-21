@@ -10,7 +10,7 @@ import type {
   FolieEventBusinessLedgerAccountView,
   FolieEventLedgerEntityView,
   FolieEventLedgerSettingsView,
-} from "../src/folie-event/ticketing/ledger/application/ledger.views.js";
+} from "@lfd/backoffice-contracts";
 import { CSV_BOM } from "../src/platform/csv/csv-cells.js";
 import { OutboxRelay } from "../src/platform/outbox/outbox-relay.js";
 import { Clock } from "../src/platform/time/clock.js";
@@ -146,6 +146,12 @@ function generate() {
     .send({ legalEntityId: arcs });
 }
 
+async function journals(): Promise<readonly FolieEventLedgerEntityView[]> {
+  return jsonBody<readonly FolieEventLedgerEntityView[]>(
+    await admin().get(`${LEDGER}/exports`).expect(200),
+  );
+}
+
 /** Les lignes d'un fichier gardé, sans BOM ni en-tête. */
 async function fileRows(exportId: string): Promise<readonly (readonly string[])[]> {
   const response = await admin()
@@ -211,9 +217,7 @@ describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
     const third = jsonBody<{ id: string }>(await generate().expect(201));
     expect((await fileRows(third.id))[0]?.[ACCOUNT]).toBe('"FECHIRAC"');
 
-    const [entity] = jsonBody<readonly FolieEventLedgerEntityView[]>(
-      await admin().get(`${LEDGER}/exports`).expect(200),
-    );
+    const entity = (await journals()).find(({ legalEntityId }) => legalEntityId === arcs);
     expect(entity?.exports.map(({ reference }) => reference.slice(-4))).toEqual([
       "0003",
       "0002",
@@ -231,6 +235,12 @@ describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
       await admin().get(`${LEDGER}/settings/${arcs}`).expect(200),
     );
     expect(settings.settings?.journalLocked).toBe(true);
+  });
+
+  it("montre une société avant sa première facture : ses comptes se règlent d'avance", async () => {
+    expect(await journals()).toContainEqual(
+      expect.objectContaining({ legalEntityId: arcs, ready: [], blocked: [], exports: [] }),
+    );
   });
 
   it("refuse le journal du commerce, et tient le droit, le mur et des filtres stricts", async () => {

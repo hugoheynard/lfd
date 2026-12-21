@@ -516,8 +516,9 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "N'ouvre encore rien. Permettra de rembourser un billet ou une commande, et de valider les demandes des acheteurs : l'argent parti ne revient pas.",
   },
   folie_event_fiscal: {
-    read: "N'ouvre encore rien : l'export fiscal de Folie Event n'est pas en service. Montrera la liste des billets d'une société sur une période, avec les noms des porteurs.",
-    write: "N'ouvre rien de plus que la lecture : l'export ne s'écrit pas.",
+    read: "Lire le journal des ventes de billets d'une société : les pièces à exporter, les fichiers et les réglages. Ouvre aussi l'export fiscal, la liste de ses billets sur une période avec les noms des porteurs, qui n'a pas encore d'écran.",
+    write:
+      "Régler le journal des ventes, ouvrir le compte d'une société cliente et générer un fichier : une pièce n'y part qu'une fois. L'export fiscal, lui, ne s'écrit pas.",
   },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",

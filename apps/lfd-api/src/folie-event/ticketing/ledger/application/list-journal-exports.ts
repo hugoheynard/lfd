@@ -2,7 +2,7 @@ import type {
   FolieEventLedgerEntityView,
   FolieEventLedgerExportFileView,
   FolieEventLedgerPendingPieceView,
-} from "./ledger.views.js";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
@@ -19,9 +19,10 @@ export class ListJournalExportsQuery {
 }
 
 /**
- * **Le journal, société par société** — celles que la personne gère et qui
- * ont émis une pièce de billets ou un fichier : les pièces prêtes avec le
- * compte qu'elles prendraient, les retenues et pourquoi, les fichiers gardés.
+ * **Le journal, société par société** — toutes celles que la personne gère,
+ * même sans aucune pièce : ses comptes se règlent avant la première vente. Les
+ * pièces prêtes avec le compte qu'elles prendraient, les retenues et pourquoi,
+ * les fichiers gardés.
  */
 @QueryHandler(ListJournalExportsQuery)
 export class ListJournalExportsHandler implements IQueryHandler<
@@ -41,9 +42,7 @@ export class ListJournalExportsHandler implements IQueryHandler<
       this.backlog.issuedIds(),
       this.exports.list(wall.legalEntityIds),
     ]);
-    const entityIds = wall.legalEntityIds.filter(
-      (id) => issued.has(id) || files.some((file) => file.legalEntityId === id),
-    );
+    const entityIds = wall.legalEntityIds;
     const names = await this.names.namesOf(entityIds);
     return Promise.all(
       entityIds.map(async (id) => {

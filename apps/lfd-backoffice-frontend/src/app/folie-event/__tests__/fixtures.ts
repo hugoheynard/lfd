@@ -8,6 +8,11 @@ import type {
   FolieEventEventView,
   FolieEventGuestTicketView,
   FolieEventGuestView,
+  FolieEventBusinessLedgerAccountView,
+  FolieEventLedgerEntityView,
+  FolieEventLedgerExportFileView,
+  FolieEventLedgerReadyPieceView,
+  FolieEventLedgerSettings,
   FolieEventRecurringEventView,
   FolieEventThemeView,
   FolieEventVenueView,
@@ -227,4 +232,72 @@ export function doorCounter(
     flagged: { items: [], total: 0, offset: 0, limit: 20 },
     ...change,
   };
+}
+
+export function readyPiece(
+  id: string,
+  change: Partial<FolieEventLedgerReadyPieceView> = {},
+): FolieEventLedgerReadyPieceView {
+  return {
+    invoiceId: id,
+    number: `FE-${id}`,
+    kind: 'invoice',
+    issuedOn: '2030-01-10',
+    buyerName: 'Ada Lovelace',
+    totalTtcCents: 1250,
+    account: 'FEPART',
+    ...change,
+  };
+}
+
+export function ledgerFile(id: string): FolieEventLedgerExportFileView {
+  return {
+    id,
+    reference: `BIL-2030-${id}`,
+    fileName: `BIL-2030-${id}_FE-1_FE-2.csv`,
+    createdAt: '2030-01-11T10:00:00.000Z',
+    pieceCount: 2,
+    netTtcCents: -500,
+    firstNumber: 'FE-1',
+    lastNumber: 'FE-2',
+  };
+}
+
+export function ledgerEntity(
+  id: string,
+  change: Partial<FolieEventLedgerEntityView> = {},
+): FolieEventLedgerEntityView {
+  return {
+    legalEntityId: id,
+    name: `Société ${id}`,
+    ready: [readyPiece('1'), readyPiece('2')],
+    blocked: [],
+    exports: [],
+    ...change,
+  };
+}
+
+export function ledgerSettings(
+  change: Partial<FolieEventLedgerSettings> = {},
+): FolieEventLedgerSettings {
+  return {
+    journalCode: 'BIL',
+    personAccount: 'FEPART',
+    businessAccount: 'FEPRO',
+    salesAccounts: [
+      { ratePercent: 20, account: '706200' },
+      { ratePercent: 5.5, account: '706055' },
+    ],
+    vatAccounts: [{ ratePercent: 5.5, account: '445755' }],
+    journalLocked: false,
+    updatedAt: '2030-01-01T10:00:00.000Z',
+    ...change,
+  };
+}
+
+export function businessAccount(
+  siren: string,
+  code: string | null = null,
+): FolieEventBusinessLedgerAccountView {
+  return { siren, name: `Client ${siren}`, pieceCount: 3, code };
 }

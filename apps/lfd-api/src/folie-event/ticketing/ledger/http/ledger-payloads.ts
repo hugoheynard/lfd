@@ -2,7 +2,7 @@ import type {
   GenerateFolieEventLedgerExportPayload,
   OpenFolieEventBusinessLedgerAccountPayload,
   SetFolieEventLedgerSettingsPayload,
-} from "../application/ledger.views.js";
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { idFilter } from "../../../../platform/shared/http/query-filters.js";

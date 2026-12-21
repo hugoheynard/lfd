@@ -66,9 +66,11 @@ const LANDINGS: readonly {
   { permission: 'folie_shop_stock_value:read', path: '/folie-shop/stock/valeur' },
   // Ses achats : qui ne tient que les fournisseurs et les conteneurs.
   { permission: 'folie_shop_purchasing:read', path: '/folie-shop/achats' },
-  // Folie Events : le programme, ou seulement qui gère quelle société.
+  // Folie Events : le programme, ou seulement qui gère quelle société, ou
+  // seulement le journal des ventes.
   { permission: 'folie_event_programme:read', path: '/folie-event' },
   { permission: 'folie_event_settings:read', path: '/folie-event/societes' },
+  { permission: 'folie_event_fiscal:read', path: '/folie-event/journal' },
 ];
 
 /**

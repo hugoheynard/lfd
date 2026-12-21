@@ -1,8 +1,8 @@
 /**
- * Le journal des ventes de la billetterie, vu par l'équipe (les vues de la
- * route ; elles iront à `@lfd/backoffice-contracts` avec l'écran qui les lit), sous
+ * Le journal des ventes de la billetterie, vu par l'équipe, sous
  * `/folie-event/admin/ledger` et le droit `folie_event_fiscal`
- * (`documentation/folie-event/plan-e5.md`, § 12.7).
+ * (`plan-e5.md`, § 12.7) : ses réglages par société, les comptes des sociétés
+ * acheteuses, ce qui attend le journal et les fichiers gardés.
  */
 
 /** Le compte d'un taux. */

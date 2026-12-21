@@ -1,4 +1,4 @@
-import type { FolieEventBusinessLedgerAccountView } from "./ledger.views.js";
+import type { FolieEventBusinessLedgerAccountView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";

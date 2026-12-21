@@ -89,6 +89,7 @@
   "packages/contracts/backoffice/src/export-reader-keys.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/door.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/event.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/ledger.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/programme.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/recurring.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/ticketing.ts": "backoffice",
