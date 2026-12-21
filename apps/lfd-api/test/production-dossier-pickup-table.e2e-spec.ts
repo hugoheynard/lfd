@@ -24,6 +24,8 @@ import {
   bootstrapProductionDay,
   closePlan,
   place,
+  relayGate,
+  releaseRelay,
 } from "./production-day-fixture.js";
 
 const ROUTE = `/admin/production/batch/${SERVICE_DAY}/dossier.pdf`;
@@ -49,6 +51,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  relayGate.open = true;
   await ctx.reset();
   await createUser(ctx.prisma, { auth0Sub: MEMBER });
   sent.splice(0);
@@ -90,13 +93,23 @@ async function dossier(
   };
 }
 
-/** L'arrêt, sans que le commerce ne fasse jamais naître les BL. */
+/**
+ * L'arrêt, sans que le commerce ne fasse jamais naître les BL. Le relais est
+ * retenu le temps d'écarter sa livraison, et vidé avant : un passage déjà en
+ * vol la prendrait aussi.
+ *
+ * Régression : le relais partait seul après l'arrêt et créait parfois le BL
+ * avant qu'on l'écarte (CI du 2026-12-21).
+ */
 async function closeWithoutDeliveryNotes(): Promise<void> {
+  await ctx.drain();
+  relayGate.open = false;
   await closePlan(ctx);
   await ctx.prisma.outboxDelivery.updateMany({
     where: { subscriber: ON_PRODUCTION_DAY_CLOSED, deliveredAt: null },
     data: { deliveredAt: new Date() },
   });
+  await releaseRelay(ctx);
 }
 
 describe("le dossier arrêté au format tableau", () => {
@@ -156,7 +169,6 @@ describe("le dossier arrêté au format tableau", () => {
     await houseLayout("table");
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closeWithoutDeliveryNotes();
-    await ctx.drain();
 
     expect(sent.filter((mail) => mail.template === "staff.production-dossier")).toHaveLength(1);
     expect(await ctx.prisma.deliveryNote.count()).toBe(0);
