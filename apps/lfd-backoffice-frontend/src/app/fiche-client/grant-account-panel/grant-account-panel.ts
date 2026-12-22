@@ -113,7 +113,7 @@ export class GrantAccountPanel {
   /**
    * Le rythme se choisit avec le premier moyen seulement. Un moyen déjà posé peut
    * être programmé, et le serveur refuse alors tout changement de mode : l'exiger
-   * bloquerait l'accord. La fiche règle le mode juste en dessous.
+   * bloquerait l'accord. La fiche règle le mode sur la même carte.
    */
   protected readonly asksMode = computed(
     () => this.data()?.onAccount === false && this.view()?.chosen.length === 0,

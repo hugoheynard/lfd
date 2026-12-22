@@ -38,7 +38,7 @@
           }
         }
         <!-- En accordant seulement : confirmer un moyen ne touche pas au rythme, que
-             la fiche règle juste en dessous. -->
+             la fiche règle sur la même carte. -->
         @if (data(); as d) {
           @if (asksMode()) {
             <app-billing-mode-choice [companyId]="d.companyId" (choiceChange)="mode.set($event)" />

@@ -122,6 +122,17 @@
           </fold-callout>
         }
 
+        <!-- Le mode de facturation, sous la décision : il rythme les clôtures de TOUT
+             compte, au compte ou non — un client qui paie à la commande reçoit aussi
+             sa facture de période. Le rythme dit au-dessus est celui qu'il lit. -->
+        @if (company(); as c) {
+          <app-payer-billing-mode-card
+            nested
+            [company]="c"
+            (modeChange)="billingMode.set($event)"
+          />
+        }
+
         @if (companyId(); as id) {
           @if (settlesOnAccount() || accountingChoosesFirst()) {
             <!-- Le changement, rangé : c'est un geste de la comptabilité, daté et
@@ -446,18 +457,6 @@
               }
             }
           }
-        }
-
-        <!-- Le mode de facturation : il rythme les clôtures de TOUT compte, au
-           compte ou non — un client qui paie à la commande reçoit aussi sa
-           facture de période. Il vit donc ici quel que soit le crédit, et le
-           rythme affiché plus haut est celui qu'il lit. -->
-        @if (company(); as c) {
-          <app-payer-billing-mode-card
-            nested
-            [company]="c"
-            (modeChange)="billingMode.set($event)"
-          />
         }
       </div>
     </fold-page-section>
