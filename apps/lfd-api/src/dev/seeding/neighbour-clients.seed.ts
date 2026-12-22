@@ -352,7 +352,9 @@ async function refreshSite(
 /** Le terme mensuel, puis la porte d'activation — les gestes du staff. */
 async function activate({ commands, now }: ClientContext, companyId: string): Promise<void> {
   await asStaff(now, async () => {
-    await commands.execute(new GrantTermsCommand(companyId, [DeferredTerm.monthly]));
+    await commands.execute(
+      new GrantTermsCommand(companyId, [DeferredTerm.monthly], SEED_STAFF_SUB, "sepa_debit"),
+    );
     await commands.execute(new ActivateCompanyByStaffCommand(companyId, SEED_STAFF_SUB));
   });
 }

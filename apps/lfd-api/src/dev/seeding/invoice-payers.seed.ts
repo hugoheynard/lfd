@@ -44,7 +44,7 @@ export async function readyPayers(
 ): Promise<void> {
   for (const payer of payers) {
     await asStaff(at, async () => {
-      await grantMonthlyTerms(context, payer.companyId);
+      await grantMonthlyTerms(context, payer.companyId, staffId);
       await ensureBankAccount(context, payer);
       await ensureActiveMandate(context, payer.companyId, at);
       await ensureWeeklyMode(context, { legalEntityId, companyId: payer.companyId, staffId });
@@ -52,14 +52,18 @@ export async function readyPayers(
   }
 }
 
-async function grantMonthlyTerms(context: SeedContext, companyId: string): Promise<void> {
+async function grantMonthlyTerms(
+  context: SeedContext,
+  companyId: string,
+  staffId: string,
+): Promise<void> {
   const row = await context.prisma.company.findUniqueOrThrow({
     where: { id: companyId },
     select: { grantedTerms: true },
   });
   if (!row.grantedTerms.includes("monthly")) {
     await context.commands.execute(
-      new GrantTermsCommand(companyId, [...row.grantedTerms, "monthly"]),
+      new GrantTermsCommand(companyId, [...row.grantedTerms, "monthly"], staffId, "sepa_debit"),
     );
   }
 }

@@ -2898,3 +2898,11 @@ export {
   type InvoiceCardLinkView,
   type RevokeInvoiceCardLinkPayload,
 } from "./invoice-card-link.js";
+
+export {
+  initialCollectionMeansPayloadSchema,
+  type ChosenCollectionMeans,
+  type InitialCollectionMeansPayload,
+  type InitialCollectionMeansView,
+  type PayerMeansToConfirm,
+} from "./initial-collection-means.js";

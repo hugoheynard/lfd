@@ -37,7 +37,8 @@ export interface PayerMeansGestureInput {
  * l'appelant. Sous le verrou du payeur (K11), pris AVANT de lire les deux
  * historiques ; l'historique date le changement sur les clôtures du MODE du
  * payeur et refuse pendant un retour bancaire ou un changement programmé
- * (K1). Le même moyen redemandé n'écrit rien et ne journalise rien.
+ * (K1) — sauf le PREMIER choix, qui suit `chooseFirst`. Le même moyen redemandé
+ * n'écrit rien et ne journalise rien.
  */
 export async function changePayerCollectionMeans(
   ports: PayerMeansChangePorts,
@@ -52,16 +53,27 @@ export async function changePayerCollectionMeans(
     await ports.payerModes.segmentsOfPayer(entity.id, payer.id),
     await ports.modeDates.timelinesOf(entity.id),
   );
-  const change = history.change(
-    gesture.means,
-    { segmentId: ports.ids.next(), at, staffId: gesture.staffId, reason: gesture.reason },
-    closures,
-    {
-      opening: !(await ports.orderHistory.hasEverOrdered(payer.id)),
-      returnPending: await ports.bankReturns.hasPendingReturn(entity.id, payer.id),
-      pendingMode: closures.pendingChange(at),
-    },
-  );
+  const segment = {
+    segmentId: ports.ids.next(),
+    at,
+    staffId: gesture.staffId,
+    reason: gesture.reason,
+  };
+  const standing = {
+    opening: !(await ports.orderHistory.hasEverOrdered(payer.id)),
+    returnPending: await ports.bankReturns.hasPendingReturn(entity.id, payer.id),
+    pendingMode: closures.pendingChange(at),
+  };
+  // Rien n'est choisi : même le prélèvement s'écrit, sans quoi un choix ne se
+  // distinguerait pas de son absence. `mandated` ne joue pas : la comptabilité a
+  // le droit de sortir un payeur du prélèvement.
+  const change = history.chosen
+    ? history.change(gesture.means, segment, closures, standing)
+    : history.chooseFirst(gesture.means, segment, closures, {
+        ...standing,
+        mandated: false,
+        byAccounting: true,
+      });
   if (change === null) {
     return;
   }

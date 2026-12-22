@@ -7,6 +7,7 @@ import { AccountModule } from "../lafoliecoffee/account/account.module.js";
 import { PricingFollowJournalModule } from "./wiring/lafoliecoffee/pricing-follow-journal.module.js";
 import { SiteMandateRevocationModule } from "./wiring/lafoliecoffee/site-mandate-revocation.module.js";
 import { PublicPayerOpeningModule } from "./wiring/lafoliecoffee/public-payer-opening.module.js";
+import { AccountPaymentOpeningModule } from "./wiring/lafoliecoffee/account-payment-opening.module.js";
 import { CounterPayerOpeningModule } from "./wiring/lafoliecoffee/counter-payer-opening.module.js";
 import { CounterAccountOrdersModule } from "./wiring/lafoliecoffee/counter-account-orders.module.js";
 import { CommitmentTimingModule } from "./wiring/lafoliecoffee/commitment-timing.module.js";
@@ -356,6 +357,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     PricingFollowJournalModule,
     SiteMandateRevocationModule,
     PublicPayerOpeningModule,
+    AccountPaymentOpeningModule,
     CounterPayerOpeningModule,
     CounterAccountOrdersModule,
     CommitmentTimingModule,

@@ -53,6 +53,7 @@ import {
   NoKnownMembers,
   OwnerMembership,
 } from "./member-acts-doubles.js";
+import { RecordingAccountPaymentOpening } from "./account-payment-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 import { RecordingDurable } from "./durable-doubles.js";
@@ -305,8 +306,16 @@ describe("rejouer un geste du staff qui ne change rien", () => {
     await expectReplayIsNoop(b, () =>
       prefer.execute(new PreferFulfillmentByStaffCommand("c1", PREFERENCE)),
     );
-    const grant = new GrantTermsHandler(b.companies, b.events, b.uow);
-    await expectReplayIsNoop(b, () => grant.execute(new GrantTermsCommand("c1", ["monthly"])));
+    const grant = new GrantTermsHandler(
+      b.companies,
+      new RecordingAccountPaymentOpening(),
+      b.events,
+      b.uow,
+      NATURE_CLOCK,
+    );
+    await expectReplayIsNoop(b, () =>
+      grant.execute(new GrantTermsCommand("c1", ["monthly"], "staff_1", "sepa_debit")),
+    );
   });
 
   it("décertifier un extrait qui ne l'est pas n'écrit ni ne journalise rien", async () => {

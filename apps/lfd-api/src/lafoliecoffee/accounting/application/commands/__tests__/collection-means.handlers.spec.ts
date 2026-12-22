@@ -32,6 +32,7 @@ import {
 import {
   FixedPendingReturns,
   InMemoryPayerMeans,
+  meansRow,
   OnlyLe1,
   PayerMeansStore,
   RecordingPayerLock,
@@ -235,11 +236,24 @@ describe("SetPayerCollectionMeansHandler", () => {
     });
   });
 
+  it("choisir le prélèvement s'écrit la première fois, et n'écrit plus rien ensuite", async () => {
+    const w = world();
+    const debit = new SetPayerCollectionMeansCommand(
+      "le1",
+      PAYER.companyId,
+      "sepa_debit",
+      REASON,
+      "s",
+    );
+    await w.set.execute(debit);
+    await w.set.execute(debit);
+
+    expect(w.means.saves).toBe(1);
+    expect(w.means.rows[0]).toMatchObject({ means: "sepa_debit" });
+  });
+
   it("le même moyen redemandé : ni écriture ni fait", async () => {
     const w = world();
-    await w.set.execute(
-      new SetPayerCollectionMeansCommand("le1", PAYER.companyId, "sepa_debit", REASON, "s"),
-    );
     await w.set.execute(toTransfer(PAYER.companyId));
     await w.set.execute(toTransfer(PAYER.companyId));
 
@@ -399,6 +413,9 @@ describe("SetPayerCollectionMeansHandler — un seul changement en attente, mode
       });
     });
 
+    // Il a déjà choisi : c'est un changement, que le mode programmé bloque.
+    w.means.rows.push(meansRow(PAYER.companyId, "sepa_debit", paris("2026-09-01")));
+
     await expect(
       w.set.execute(
         new SetPayerCollectionMeansCommand(
@@ -411,7 +428,7 @@ describe("SetPayerCollectionMeansHandler — un seul changement en attente, mode
       ),
     ).rejects.toThrow(ModeChangeBlocksMeansChangeError);
     expect(w.lock.locked).toEqual([PAYER.companyId]);
-    expect(w.means.rows).toHaveLength(0);
+    expect(w.means.rows).toHaveLength(1);
     expect(w.events.published).toHaveLength(0);
   });
 });

@@ -22,6 +22,7 @@ import { RemoveContactByStaffCommand } from "../remove-contact-by-staff.command.
 import { RemoveContactByStaffHandler } from "../remove-contact-by-staff.handler.js";
 import { ChangeCompanyStatusCommand } from "../change-company-status.command.js";
 import { ChangeCompanyStatusHandler } from "../change-company-status.handler.js";
+import { RecordingAccountPaymentOpening } from "./account-payment-doubles.js";
 import { COMPANY_LABEL, journalNames } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
@@ -122,9 +123,13 @@ describe("Les actes du staff au journal", () => {
   it("nomme le délai de paiement accordé, et porte la liste ENTIÈRE", async () => {
     const events = new RecordingPublisher();
 
-    await new GrantTermsHandler(companies(), events, new DirectUnitOfWork()).execute(
-      new GrantTermsCommand("c1", ["monthly"]),
-    );
+    await new GrantTermsHandler(
+      companies(),
+      new RecordingAccountPaymentOpening(),
+      events,
+      new DirectUnitOfWork(),
+      new FixedClock(new Date(0)),
+    ).execute(new GrantTermsCommand("c1", ["monthly"], "staff_1", "sepa_debit"));
 
     expect(events.factTypes()).toEqual(["company.payment_terms_granted"]);
     // La liste entière, pas le delta : un retrait est le même geste qu'un ajout,

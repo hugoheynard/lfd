@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { collectionMeansSchema } from "./payer-collection-means.js";
+
 /**
  * Contrat de fil des **réglages d'entreprise** éditables en cours d'onboarding :
  * l'identité « souple » (enseigne + n° de TVA) et la condition de règlement
@@ -98,9 +100,19 @@ export type UpdatePaymentTermPayload = z.infer<typeof updatePaymentTermPayloadSc
  * envoyer l'état complet évite qu'un double clic laisse la fiche et la base en
  * désaccord.
  */
-export const grantTermsPayloadSchema = z.object({
-  grantedTerms: z.array(deferredTermSchema),
-});
+export const grantTermsPayloadSchema = z
+  .object({
+    grantedTerms: z.array(deferredTermSchema),
+    /**
+     * Comment le client réglera, choisi en lui accordant le paiement au compte
+     * (`documentation/comptabilite/plan-paiement-au-compte-en-procedure.md`).
+     */
+    collectionMeans: collectionMeansSchema.optional(),
+  })
+  .refine((payload) => payload.collectionMeans === undefined || payload.grantedTerms.length > 0, {
+    message: "un moyen ne se choisit pas en retirant le paiement au compte",
+    path: ["collectionMeans"],
+  });
 export type GrantTermsPayload = z.infer<typeof grantTermsPayloadSchema>;
 
 /**

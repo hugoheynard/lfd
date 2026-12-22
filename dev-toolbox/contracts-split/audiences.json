@@ -126,6 +126,7 @@
   "packages/contracts/backoffice/src/in-house-payer.ts": "backoffice",
   "packages/contracts/backoffice/src/in-house-recap.ts": "backoffice",
   "packages/contracts/backoffice/src/index.ts": "backoffice",
+  "packages/contracts/backoffice/src/initial-collection-means.ts": "backoffice",
   "packages/contracts/backoffice/src/invoice-card-link.ts": "backoffice",
   "packages/contracts/backoffice/src/invoice-dossier.ts": "backoffice",
   "packages/contracts/backoffice/src/invoice-recap.ts": "backoffice",

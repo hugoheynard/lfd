@@ -82,6 +82,7 @@ import { InvoiceIssuersReader } from "./domain/ports/invoice-issuers.reader.js";
 import { PrismaInvoiceIssuersReader } from "./infrastructure/prisma-invoice-issuers.reader.js";
 import { PublicPayerOpener } from "./application/public-payer-opener.js";
 import { CounterPayerOpener } from "./application/counter-payer-opener.js";
+import { AccountPaymentOpener } from "./application/account-payment-opener.js";
 import { PrismaBillingStatementRepository } from "./infrastructure/prisma-billing-statement.repository.js";
 import { PrismaStatementBuyerReader } from "./infrastructure/prisma-statement-buyer.reader.js";
 import { CancelledOrdersReader } from "./domain/ports/cancelled-orders.reader.js";
@@ -333,6 +334,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     PortfolioBillingReadiness,
     { provide: InvoiceIssuersReader, useClass: PrismaInvoiceIssuersReader },
     PublicPayerOpener,
+    AccountPaymentOpener,
     CounterPayerOpener,
     { provide: BillingStatementReader, useClass: PrismaBillingStatementReader },
     { provide: CancelledOrdersReader, useClass: PrismaCancelledOrdersReader },
@@ -458,9 +460,12 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `PublicPayerOpener` sort pour l'activation d'un organisme public, qui le
   // reçoit sous le token d'`account` (`appBootstrap/wiring/lafoliecoffee/public-payer-opening.module.ts`) ;
   // `CounterPayerOpener` de même pour l'ouverture d'un compte au comptoir
-  // (`appBootstrap/wiring/lafoliecoffee/counter-payer-opening.module.ts`).
+  // (`appBootstrap/wiring/lafoliecoffee/counter-payer-opening.module.ts`), et
+  // `AccountPaymentOpener` pour l'accord du paiement au compte
+  // (`appBootstrap/wiring/lafoliecoffee/account-payment-opening.module.ts`).
   exports: [
     PublicPayerOpener,
+    AccountPaymentOpener,
     CounterPayerOpener,
     CreditorReader,
     AccountOrderEngaging,

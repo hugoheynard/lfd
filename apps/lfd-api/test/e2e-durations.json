@@ -8,6 +8,7 @@
   "test/account-journal.e2e-spec.ts": 5746,
   "test/account-order-at-zero-pointage.e2e-spec.ts": 12016,
   "test/account-order-at-zero.e2e-spec.ts": 14405,
+  "test/account-payment-opening.e2e-spec.ts": 6200,
   "test/account.e2e-spec.ts": 3884,
   "test/accounting-adjustment-proposal-hold.e2e-spec.ts": 10234,
   "test/accounting-adjustment-proposals.e2e-spec.ts": 16459,

@@ -6,6 +6,7 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { CompanyChangedSinceReadError } from "../../../domain/errors/account-errors.js";
 import { TablePickupPointNames } from "../../../domain/ports/__tests__/table-pickup-point-names.js";
+import { RecordingAccountPaymentOpening } from "./account-payment-doubles.js";
 import { GrantTermsCommand } from "../grant-terms.command.js";
 import { GrantTermsHandler } from "../grant-terms.handler.js";
 import { PreferFulfillmentByStaffCommand } from "../prefer-fulfillment-by-staff.command.js";
@@ -79,9 +80,13 @@ function build() {
         ...inertStaffContactPorts(),
       ).execute(new UpdatePrimaryContactByStaffCommand("c1", "staff_1", HOLDER, revision)),
     terms: (revision) =>
-      new GrantTermsHandler(companies, events, uow).execute(
-        new GrantTermsCommand("c1", ["monthly"], revision),
-      ),
+      new GrantTermsHandler(
+        companies,
+        new RecordingAccountPaymentOpening(),
+        events,
+        uow,
+        NATURE_CLOCK,
+      ).execute(new GrantTermsCommand("c1", ["monthly"], "staff_1", "sepa_debit", revision)),
     preference: (revision) =>
       new PreferFulfillmentByStaffHandler(
         companies,

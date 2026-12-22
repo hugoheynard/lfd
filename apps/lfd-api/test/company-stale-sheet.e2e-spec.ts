@@ -13,6 +13,7 @@ import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js
 import { CompanyStatus } from "../src/platform/database/client/client.js";
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";
+import { declareIssuingEntity } from "./issuing-entity.js";
 
 /** Staff doublé : accepte n'importe quel jeton porteur comme staff synthétique. */
 const stubAdminVerifier = {
@@ -42,6 +43,7 @@ beforeEach(async () => {
     siret: "73282932000009",
   });
   companyId = company.id;
+  await declareIssuingEntity(staff());
 });
 
 function staff(): ReturnType<E2eContext["asSub"]> {
@@ -81,7 +83,7 @@ describe("la fiche périmée", () => {
     const refused = await staff()
       .patch(`/admin/companies/${companyId}/granted-terms`)
       .set("If-Match", ifMatch(read))
-      .send({ grantedTerms: ["monthly"] })
+      .send({ grantedTerms: ["monthly"], collectionMeans: "sepa_debit" })
       .expect(409);
 
     expect(refused.body).toMatchObject({ code: STALE_CODE });
@@ -96,7 +98,7 @@ describe("la fiche périmée", () => {
     await staff()
       .patch(`/admin/companies/${companyId}/granted-terms`)
       .set("If-Match", ifMatch(read))
-      .send({ grantedTerms: ["monthly"] })
+      .send({ grantedTerms: ["monthly"], collectionMeans: "sepa_debit" })
       .expect(204);
 
     const refused = await staff()
@@ -114,7 +116,7 @@ describe("la fiche périmée", () => {
       staff()
         .patch(`/admin/companies/${companyId}/granted-terms`)
         .set("If-Match", ifMatch(read))
-        .send({ grantedTerms: ["monthly"] });
+        .send({ grantedTerms: ["monthly"], collectionMeans: "sepa_debit" });
 
     await send().expect(204);
     await send().expect(204);

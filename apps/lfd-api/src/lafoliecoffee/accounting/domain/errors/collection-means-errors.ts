@@ -177,3 +177,59 @@ export class PublicPayerCardLinkRefusedError extends BusinessError {
     );
   }
 }
+
+/** Un autre moyen est déjà choisi : le changer est un geste de la comptabilité. */
+export class CollectionMeansAlreadyChosenError extends BusinessError {
+  constructor(
+    readonly payerName: string,
+    readonly means: CollectionMeans,
+  ) {
+    super(
+      "accounting.collection_means.already_chosen",
+      `« ${payerName} » règle déjà par ${COLLECTION_MEANS_LABELS[means]}. Reprenez ce moyen, ou ` +
+        `demandez à la comptabilité de le changer sur sa fiche, avec un motif.`,
+    );
+  }
+}
+
+/**
+ * **Ce premier choix revient à la comptabilité** (décidé par Hugo le
+ * 2026-12-22) : le client a déjà commandé au compte, ou un mandat signé le
+ * prélève. Sans ce refus, retirer l'accord puis le rendre au virement
+ * arrêterait un prélèvement sans le droit de le faire.
+ */
+export class FirstMeansNeedsAccountingError extends BusinessError {
+  constructor(
+    readonly payerName: string,
+    readonly means: CollectionMeans,
+  ) {
+    super(
+      "accounting.collection_means.first_choice_needs_accounting",
+      `« ${payerName} » a déjà commandé au compte ou a un mandat signé : le passer au moyen ` +
+        `« ${COLLECTION_MEANS_LABELS[means]} » revient à la comptabilité. Choisissez le ` +
+        `prélèvement, ou demandez-lui de poser le moyen d'abord.`,
+    );
+  }
+}
+
+/** Sans entité émettrice en service, personne n'émettrait la facture du compte. */
+export class NoIssuerForAccountPaymentError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.collection_means.no_issuer",
+      `Aucune entité émettrice n'est en service : personne ne facturerait ce client. Déclarez-en ` +
+        `une dans Comptabilité › Entités juridiques, puis accordez le paiement au compte.`,
+    );
+  }
+}
+
+/** Le moyen se confirme pour un client au compte ; sinon, il se choisit en accordant. */
+export class CollectionMeansWithoutAccountTermsError extends BusinessError {
+  constructor(readonly payerName: string) {
+    super(
+      "accounting.collection_means.not_on_account",
+      `« ${payerName} » ne commande pas au compte : son moyen se choisit en lui accordant le ` +
+        `paiement au compte, sur sa fiche.`,
+    );
+  }
+}

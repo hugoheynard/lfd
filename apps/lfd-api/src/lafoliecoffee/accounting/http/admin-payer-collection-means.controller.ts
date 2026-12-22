@@ -6,12 +6,15 @@ import {
   type SetPayerCollectionMeansPayload,
 } from "@lfd/contracts";
 
+import type { PayerMeansToConfirm } from "@lfd/backoffice-contracts";
+
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CancelPayerCollectionMeansCommand } from "../application/commands/cancel-payer-collection-means.command.js";
 import { SetPayerCollectionMeansCommand } from "../application/commands/set-payer-collection-means.command.js";
+import { ListPayersMeansToConfirmQuery } from "../application/queries/list-payers-means-to-confirm.query.js";
 import { GetPayerCollectionMeansQuery } from "../application/queries/get-payer-collection-means.query.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
@@ -30,6 +33,15 @@ export class AdminPayerCollectionMeansController {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
   ) {}
+
+  /** Les clients au compte dont personne n'a choisi le moyen : facturés au prélèvement par défaut. */
+  @Get(":id/payers/means-to-confirm")
+  @AgentRead("Les clients au compte dont le moyen de paiement reste à confirmer")
+  async toConfirm(@Param("id") id: string): Promise<readonly PayerMeansToConfirm[]> {
+    return this.queries.execute<ListPayersMeansToConfirmQuery, readonly PayerMeansToConfirm[]>(
+      new ListPayersMeansToConfirmQuery(id),
+    );
+  }
 
   /** Le moyen en vigueur, depuis quand, et le programmé. */
   @Get(":id/payers/:companyId/collection-means")

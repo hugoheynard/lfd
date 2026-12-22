@@ -544,7 +544,7 @@ async function seedContact(
 async function seedTerms({ commands, now }: ClientContext, companyId: string): Promise<void> {
   await asStaff(now, () =>
     commands.execute<GrantTermsCommand, void>(
-      new GrantTermsCommand(companyId, [DeferredTerm.monthly]),
+      new GrantTermsCommand(companyId, [DeferredTerm.monthly], SEED_STAFF_SUB, "sepa_debit"),
     ),
   );
   console.log("✓ Terme de règlement accordé (mensuel).");

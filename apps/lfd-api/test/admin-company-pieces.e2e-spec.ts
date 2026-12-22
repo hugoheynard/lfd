@@ -19,6 +19,7 @@ import {
 } from "../src/platform/database/client/client.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_ID, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";
+import { declareIssuingEntity } from "./issuing-entity.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 const PDF = Buffer.from("%PDF-1.4\nfake kbis", "latin1");
@@ -53,6 +54,7 @@ beforeEach(async () => {
     siret: "73282932000009",
   });
   companyId = company.id;
+  await declareIssuingEntity(staff());
 });
 
 /** Requête authentifiée en **staff** (le verifier doublé accepte le jeton). */
@@ -120,7 +122,7 @@ describe("pièces d'activation staff (Porte B)", () => {
 
     await staff()
       .patch(`/admin/companies/${companyId}/granted-terms`)
-      .send({ grantedTerms: ["monthly"] })
+      .send({ grantedTerms: ["monthly"], collectionMeans: "sepa_debit" })
       .expect(204);
 
     const company = await ctx.prisma.company.findUniqueOrThrow({ where: { id: companyId } });

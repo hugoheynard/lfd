@@ -1,14 +1,21 @@
 import {
+  CollectionMeansAlreadyChosenError,
   CollectionMeansChangePendingError,
+  FirstMeansNeedsAccountingError,
   CollectionMeansReasonRequiredError,
   CollectionMeansReasonTooLongError,
   CollectionMeansReturnPendingError,
   NoScheduledCollectionMeansError,
 } from "../errors/collection-means-errors.js";
 import { ModeChangeBlocksMeansChangeError } from "../errors/payer-change-pending-errors.js";
-import { collectionMeansAt, type PayerMeansEntry } from "../services/collection-means-timeline.js";
+import {
+  collectionMeansAt,
+  latestMeansOf,
+  type PayerMeansEntry,
+} from "../services/collection-means-timeline.js";
 import type { BillingMode } from "../value-objects/billing-mode.js";
 import {
+  DEFAULT_COLLECTION_MEANS,
   COLLECTION_MEANS_REASON_MAX,
   type CollectionMeans,
 } from "../value-objects/collection-means.js";
@@ -38,6 +45,16 @@ export interface PayerMeansStanding {
   readonly opening: boolean;
   readonly returnPending: boolean;
   readonly pendingMode: PendingModeChange | null;
+}
+
+/**
+ * Ce qu'un PREMIER choix demande de plus : `mandated` — un mandat actif
+ * prélève déjà ce payeur ; `byAccounting` — le geste vient de la comptabilité,
+ * et non de celui qui accorde le paiement au compte.
+ */
+export interface FirstMeansStanding extends PayerMeansStanding {
+  readonly mandated: boolean;
+  readonly byAccounting: boolean;
 }
 
 /** Un changement de mode programmé : ce qu'un refus nomme. */
@@ -170,6 +187,116 @@ export class PayerCollectionMeansHistory {
     ];
     this.fresh.add(gesture.segmentId);
     return { kind: "scheduled", from, to: means, effectiveAt, immediate, reason };
+  }
+
+  /** Quelqu'un a-t-il choisi ? Un segment vivant, programmé compris, est un choix. */
+  get chosen(): boolean {
+    return latestMeansOf(this.entries) !== null;
+  }
+
+  /**
+   * **Le premier choix du moyen** (`plan-paiement-au-compte-en-procedure.md`,
+   * § 2), sans rien de présélectionné.
+   *
+   * - Confirmer le prélèvement s'écrit, daté de la dernière clôture passée : la
+   *   période en cours se lisait déjà ainsi, aucune facture ni aucun lot ne
+   *   change.
+   * - Un payeur qui n'a jamais commandé au compte et que rien ne prélève choisit
+   *   librement, et **corrige** son choix : le segment en place est annulé, le
+   *   nouveau prend la même date.
+   * - Sinon, un moyen autre que le prélèvement revient à la comptabilité. Son
+   *   mode programmé ne la bloque pas : le moyen prend effet à la même clôture
+   *   que lui, qui est une frontière des deux rythmes.
+   *
+   * @returns le changement, ou `null` si ce moyen était déjà choisi.
+   * @throws {CollectionMeansAlreadyChosenError} un autre moyen est choisi, et des commandes l'ont suivi.
+   * @throws {FirstMeansNeedsAccountingError} ce choix revient à la comptabilité.
+   * @throws {CollectionMeansReturnPendingError} un retour bancaire attend.
+   */
+  chooseFirst(
+    means: CollectionMeans,
+    gesture: MeansGesture,
+    closures: PayerClosures,
+    standing: FirstMeansStanding,
+  ): PayerMeansChange | null {
+    const reason = reasonOf(gesture.reason);
+    const chosen = latestMeansOf(this.entries);
+    if (chosen === means) {
+      return null;
+    }
+    const free = standing.opening && !standing.mandated;
+    const next = closures.closureAfter(gesture.at);
+    const lastClosure = closures.previousClosureOf(next);
+    if (chosen !== null) {
+      if (!free) {
+        throw new CollectionMeansAlreadyChosenError(this.payer.name, chosen);
+      }
+      return this.replaceSince(lastClosure, means, { ...gesture, reason });
+    }
+    if (means === DEFAULT_COLLECTION_MEANS) {
+      return this.replaceSince(lastClosure, means, { ...gesture, reason });
+    }
+    if (!free && !standing.byAccounting) {
+      throw new FirstMeansNeedsAccountingError(this.payer.name, means);
+    }
+    if (standing.returnPending) {
+      throw new CollectionMeansReturnPendingError(this.payer.name);
+    }
+    if (standing.opening) {
+      return this.replaceSince(lastClosure, means, { ...gesture, reason });
+    }
+    const effectiveAt = standing.pendingMode?.effectiveFrom ?? next;
+    this.append(means, effectiveAt, { ...gesture, reason });
+    return {
+      kind: "scheduled",
+      from: DEFAULT_COLLECTION_MEANS,
+      to: means,
+      effectiveAt,
+      immediate: false,
+      reason,
+    };
+  }
+
+  /** `means` vaut dès `since` ; tout segment vivant qui y commence ou la suit est annulé. */
+  private replaceSince(
+    since: Date,
+    means: CollectionMeans,
+    gesture: MeansGesture,
+  ): PayerMeansChange {
+    const from = collectionMeansAt(this.entries, gesture.at).means;
+    this.entries = this.entries.map((entry) => {
+      if (entry.cancelledAt !== null || entry.effectiveFrom < since) {
+        return entry;
+      }
+      this.cancelled.add(entry.id);
+      return { ...entry, cancelledAt: gesture.at, cancelledByStaffId: gesture.staffId };
+    });
+    this.append(means, since, gesture);
+    return {
+      kind: "scheduled",
+      from,
+      to: means,
+      effectiveAt: since,
+      immediate: true,
+      reason: gesture.reason,
+    };
+  }
+
+  private append(means: CollectionMeans, effectiveFrom: Date, gesture: MeansGesture): void {
+    this.entries = [
+      ...this.entries,
+      {
+        id: gesture.segmentId,
+        effectiveFrom,
+        means,
+        reason: gesture.reason,
+        createdAt: gesture.at,
+        createdByStaffId: gesture.staffId,
+        cancelledAt: null,
+        cancelledByStaffId: null,
+      },
+    ];
+    this.fresh.add(gesture.segmentId);
   }
 
   /**

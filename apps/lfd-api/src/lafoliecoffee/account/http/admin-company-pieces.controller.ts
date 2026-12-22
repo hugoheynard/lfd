@@ -192,6 +192,8 @@ export class AdminCompanyPiecesController {
    * commercial. On reçoit l'ensemble complet plutôt qu'un ajout : l'écran
    * montre des interrupteurs, et deux clics rapides ne doivent pas laisser la
    * fiche et la base en désaccord.
+   *
+   * `collectionMeans` dit comment le client règlera.
    */
   @Patch(":companyId/granted-terms")
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -199,12 +201,19 @@ export class AdminCompanyPiecesController {
     "pose l'ensemble des crédits accordés : rejouée, l'agrégat les trouve identiques et rien n'est écrit ni journalisé",
   )
   async grantTerms(
+    @StaffUserId() staffUserId: string,
     @Param("companyId") companyId: string,
     @Body(new ZodBody(grantTermsPayloadSchema)) payload: GrantTermsPayload,
     @ExpectedRevision() expectedRevision: number | null,
   ): Promise<void> {
     await this.commands.execute<GrantTermsCommand, void>(
-      new GrantTermsCommand(companyId, payload.grantedTerms, expectedRevision),
+      new GrantTermsCommand(
+        companyId,
+        payload.grantedTerms,
+        staffUserId,
+        payload.collectionMeans ?? null,
+        expectedRevision,
+      ),
     );
   }
 
