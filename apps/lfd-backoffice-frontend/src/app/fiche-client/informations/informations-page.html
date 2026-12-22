@@ -319,6 +319,11 @@
                 [showDeliveries]="false"
                 (editBilling)="fiche.openStep('billing')"
               />
+              <!-- Sous l'adresse, parce que les deux s'impriment sur la facture. Sur un
+                   principal, ses sites ; sur un site, sa dérogation. -->
+              @if (fiche.company(); as c) {
+                <app-external-order-number-card [companyId]="c.id" [canManage]="canManage()" />
+              }
               @if (fiche.company()) {
                 @if (isSite() && fiche.company()?.hierarchy?.parent; as parent) {
                   <app-site-payment-note
@@ -356,13 +361,6 @@
                     [canManage]="canManage()"
                     (changed)="fiche.reload()"
                   />
-                }
-
-                <!-- La référence de commande du client, à côté du service Chorus : les
-                     deux parlent de SON bon de commande. Sur un principal, ses sites ;
-                     sur un site, sa dérogation. -->
-                @if (fiche.company(); as c) {
-                  <app-external-order-number-card [companyId]="c.id" [canManage]="canManage()" />
                 }
               }
             </fold-tab-panel>

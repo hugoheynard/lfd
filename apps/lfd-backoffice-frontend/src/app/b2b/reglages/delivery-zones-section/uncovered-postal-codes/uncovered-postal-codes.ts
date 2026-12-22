@@ -34,7 +34,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './uncovered-postal-codes.scss',
 })
 export class UncoveredPostalCodes {
-  /** Une adresse hors zone se corrige dans l'onglet Livraison du client. */
+  /** Une adresse hors zone se corrige dans l'onglet Livraison et retrait du client. */
   protected readonly tabParams = informationTabParams('delivery');
 
   private readonly zones = inject(DeliveryZonesService);

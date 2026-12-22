@@ -365,7 +365,7 @@ describe('InformationsPage — les onglets', () => {
       'Identité',
       'Utilisateurs',
       'Facturation et paiement',
-      'Livraison',
+      'Livraison et retrait',
       'Zone de danger',
     ]);
     expect(shown(host)?.querySelector('lfd-company-identity-card')).not.toBeNull();

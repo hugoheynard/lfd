@@ -25,7 +25,7 @@ const TABS: readonly FoldTabItem<InformationTab>[] = [
   { key: 'identity', label: 'Identité' },
   { key: 'users', label: 'Utilisateurs' },
   { key: 'billing', label: 'Facturation et paiement' },
-  { key: 'delivery', label: 'Livraison' },
+  { key: 'delivery', label: 'Livraison et retrait' },
   { key: 'danger', label: 'Zone de danger' },
 ];
 
