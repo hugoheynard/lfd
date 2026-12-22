@@ -1,7 +1,7 @@
 import { REFUND_SHORTFALL_ON_BILLING_SETTLED } from "../../src/lafoliecoffee/orders/application/handlers/refund-shortfall-on-billing-settled.handler.js";
 import { OutboxRelay } from "../../src/platform/outbox/outbox-relay.js";
 import { MAX_DELIVERY_ATTEMPTS } from "../../src/platform/outbox/retry-policy.js";
-import { serviceDay, type E2eContext } from "../e2e-harness.js";
+import type { E2eContext } from "../e2e-harness.js";
 import { createUser } from "../factories.js";
 import { handOver, payByCard, pickupSite, placeOrder } from "../order-factory.js";
 import { closeOrder, CROISSANT, MEMBER, SERVICE_DAY } from "../production-day-fixture.js";
@@ -48,7 +48,7 @@ export const CARD_PAYMENT_SCENARIOS: ScenarioSet = {
     const pickupId = await pickupPoint(ctx);
     const order = await placeOrder(ctx, {
       buyerUserId: buyer.id,
-      forDay: serviceDay(),
+      forDay: SERVICE_DAY,
       fulfillment: { method: "pickup", pickupSiteId: pickupId },
     });
     await payByCard(ctx, order);

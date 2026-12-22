@@ -101,7 +101,13 @@ export async function bootstrapProductionDay(extra: readonly E2eOverride[] = [])
   return { ctx, issued: cards.provider.issued };
 }
 
-/** Le jour servi par défaut : dans une semaine, jamais une date du calendrier. */
+/**
+ * Le jour servi par défaut : dans une semaine, jamais une date du calendrier.
+ *
+ * 🔴 Figé au chargement. Une commande que {@link closePlan} doit arrêter porte
+ * CETTE constante, jamais un `serviceDay()` rappelé : à minuit les deux
+ * divergent, et le plan arrêté est vide (409, CI du 2026-12-22).
+ */
 export const SERVICE_DAY = serviceDay();
 
 /** Passe une commande de retrait PAYÉE pour la journée servie. */
