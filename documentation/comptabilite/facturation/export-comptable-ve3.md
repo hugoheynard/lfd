@@ -146,6 +146,10 @@ pièce dont la ventilation est illisible refuse tout l'export (500, nommée).
 - **La facture d'un particulier n'entre jamais**, ni son avoir : sa vente y est déjà.
   Son acheteur porte `ledger_choice = retail` ; l'export l'écarte et en donne le
   nombre, et la base la refuse. Aucun geste ne crée encore cet acheteur.
+- **À l'écran**, sous la barre « Export comptable » : la date de départ de chaque
+  société (`company_finance:write`), et « Ventes à reprendre » avec « Réessayer »
+  (`b2b_accounting:write`). La barre dit combien de factures à des particuliers sont
+  écartées.
 
 ### 2.4 Le canal
 
@@ -237,8 +241,6 @@ mêlé, ventes seules, refus d'un second départ par la base), spec de la barre.
   lignes.
 - **Necoh** : son logiciel importe-t-il la huitième colonne, et le numéro de commande
   comme n° de pièce ?
-- **À l'écran** : dire les factures de particuliers écartées
-  (`retailInvoicesSetAside`).
 - Un taux ajouté après coup à une activité ne s'antidate pas : une vente ou une pièce
   déjà datée à ce taux resterait retenue.
 - Le code « clients divers » d'une société n'est pas comparé à ceux des clients :
