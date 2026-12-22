@@ -70,7 +70,7 @@ promotions.
 
 ### Les modes de paiement des comptes pros
 
-> 🟦 Bâti le 2026-12-22, pas encore en production.
+> ✅ En production depuis le 2026-12-22.
 
 En bas de page, deux barres à 100 % : la part des **comptes** par mode de
 paiement, et la part du **CA pro**. L'écart entre les deux dit quels modes
