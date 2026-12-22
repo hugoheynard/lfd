@@ -4,12 +4,14 @@ import { AccountingModule } from "../../../lafoliecoffee/accounting/accounting.m
 import { AccountOrderEngaging } from "../../../lafoliecoffee/accounting/application/services/account-order-engaging.js";
 import { AccountOrderRevaluing } from "../../../lafoliecoffee/accounting/application/services/account-order-revaluing.js";
 import { AccountOrderSettling } from "../../../lafoliecoffee/accounting/application/services/account-order-settling.js";
+import { PrismaOrderRetailSaleReader } from "../../../lafoliecoffee/accounting/retail-sales/infrastructure/prisma-order-retail-sale.reader.js";
 import {
   AccountOrderEngagement,
   AccountOrderEngagementReader,
 } from "../../../lafoliecoffee/orders/domain/ports/account-order-engagement.js";
 import { AccountOrderRevaluation } from "../../../lafoliecoffee/orders/domain/ports/account-order-revaluation.js";
 import { AccountOrderSettlement } from "../../../lafoliecoffee/orders/domain/ports/account-order-settlement.js";
+import { OrderRetailSaleReader } from "../../../lafoliecoffee/orders/domain/ports/order-retail-sale.reader.js";
 
 /**
  * Le fil qui relie **l'annulation d'une commande au compte à la
@@ -28,6 +30,9 @@ import { AccountOrderSettlement } from "../../../lafoliecoffee/orders/domain/por
  * Depuis le 2026-10-25, un quatrième : le solde d'une commande recale sa
  * ligne d'encaissement encore `due` sur le montant facturable (plan E6c2).
  *
+ * Un cinquième dit si la commande d'un particulier a sa vente enregistrée :
+ * son solde est alors gelé.
+ *
  * `@Global` pour la même raison que `LoyaltyVoucherModule` : le consommateur
  * est `orders`, et le câblage ne vit dans aucun des deux modules.
  *
@@ -42,12 +47,14 @@ import { AccountOrderSettlement } from "../../../lafoliecoffee/orders/domain/por
     { provide: AccountOrderEngagementReader, useExisting: AccountOrderEngaging },
     { provide: AccountOrderRevaluation, useExisting: AccountOrderRevaluing },
     { provide: AccountOrderSettlement, useExisting: AccountOrderSettling },
+    { provide: OrderRetailSaleReader, useExisting: PrismaOrderRetailSaleReader },
   ],
   exports: [
     AccountOrderEngagement,
     AccountOrderEngagementReader,
     AccountOrderRevaluation,
     AccountOrderSettlement,
+    OrderRetailSaleReader,
   ],
 })
 export class AccountOrderEngagementModule {}

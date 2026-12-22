@@ -40,6 +40,11 @@ import {
   MANUAL_INVOICING_PROVIDERS,
 } from "./manual-invoicing.providers.js";
 import { MANUAL_QUOTE_CONTROLLERS, MANUAL_QUOTE_PROVIDERS } from "./manual-quote.providers.js";
+import { PrismaOrderRetailSaleReader } from "./retail-sales/infrastructure/prisma-order-retail-sale.reader.js";
+import {
+  RETAIL_SALES_CONTROLLERS,
+  RETAIL_SALES_PROVIDERS,
+} from "./retail-sales/retail-sales.providers.js";
 import { AdminLedgerExportController } from "./http/admin-ledger-export.controller.js";
 import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
 import { Module } from "@nestjs/common";
@@ -299,6 +304,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...COLLECTION_TEST_CONTROLLERS,
     ...ACCOUNT_BANK_EXPORT_CONTROLLERS,
     ...ACCOUNTING_ADJUSTMENTS_CONTROLLERS,
+    ...RETAIL_SALES_CONTROLLERS,
   ],
   providers: [
     // La facturation et le prélèvement de l'entité : deux agrégats de
@@ -393,6 +399,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...MANUAL_QUOTE_PROVIDERS,
     ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
+    ...RETAIL_SALES_PROVIDERS,
     ...CARD_GROUPING_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,
     ...UNCONFIRMED_DELIVERIES_PROVIDERS,
@@ -471,6 +478,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountOrderEngaging,
     AccountOrderRevaluing,
     AccountOrderSettling,
+    // « Cette commande a-t-elle sa vente enregistrée ? », pour l'écrivain du solde.
+    PrismaOrderRetailSaleReader,
     // « Ce client est-il facturable ? », pour l'export des comptes clients
     // (`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts`).
     PortfolioBillingReadiness,

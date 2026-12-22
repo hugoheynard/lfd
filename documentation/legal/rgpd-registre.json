@@ -204,6 +204,15 @@
       "information": false
     },
     {
+      "colonne": "public.retail_sales_start.set_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a posé la date de départ des ventes aux particuliers d'une société (`retail_sales_start`, plan-factures-des-particuliers.md § 2.2).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_pointage_hold.updated_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

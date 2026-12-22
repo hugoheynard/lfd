@@ -49,6 +49,7 @@ import { PRODUCTION_PROBLEM_PHRASES } from './production-problem-phrases';
 import { PRODUCTION_WORKSTATION_PHRASES } from './production-workstation-phrases';
 import { QUALITY_CONTROL_SETTINGS_PHRASES } from './quality-control-settings-phrases';
 import { REFUND_PHRASES } from './refund-phrases';
+import { RETAIL_SALE_PHRASES } from './retail-sale-phrases';
 import { REFERENTIAL_PHRASES } from './referential-phrases';
 import { REFERENTIAL_SETTINGS_PHRASES } from './referential-settings-phrases';
 import { REFERENTIAL_PRODUCT_OPTION_PHRASES } from './referential-product-option-phrases';
@@ -235,6 +236,7 @@ export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
   ...POINTAGE_PHRASES,
   ...PROPOSAL_PHRASES,
   ...REFUND_PHRASES,
+  ...RETAIL_SALE_PHRASES,
   ...BACKORDER_PHRASES,
   ...ORDER_TRACE_PHRASES,
   ...CARD_INCREASE_PHRASES,

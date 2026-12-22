@@ -4,6 +4,10 @@
     "audiences": ["backoffice"],
     "route": "GET /admin/accounting/billing-cycle/current — appelée par comptabilite-dashboard.service.ts"
   },
+  "packages/contracts/backoffice/src/retail-sales.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/accounting/retail-sales, POST /admin/accounting/retail-sales/:orderId/retry et PUT /admin/accounting/legal-entities/:id/retail-sales-start — l'écran des ventes aux particuliers (plan-factures-des-particuliers.md, front à venir)"
+  },
   "packages/contracts/backoffice/src/product-sales.ts": {
     "audiences": ["backoffice"],
     "route": "GET /admin/growth/products — la page Produits de l'espace Analytics (lot 3 de plan-analytics-produit.md, front à venir)"

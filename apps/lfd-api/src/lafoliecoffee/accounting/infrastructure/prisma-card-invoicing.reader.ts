@@ -1,14 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  type CardSettlementPosition,
-  CardSettlementReader,
-} from "../../../payment/channels/requests/index.js";
+import { CardSettlementReader } from "../../../payment/channels/requests/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { orderCardSubject } from "../../orders/application/services/order-card-subject.js";
 import { COMMERCIAL_INVOICE } from "../../../invoicing/channels/body/index.js";
 import { CardInvoicingReader } from "../domain/ports/card-invoicing.reader.js";
 import type { CardInvoiceCandidate } from "../domain/services/card-invoicing.js";
+import { cardOrderMoneyOf } from "./card-order-money.js";
 import { toFrozenInvoiceOrder } from "./frozen-invoice-order.mapper.js";
 import {
   INVOICE_ORDER_FREE_DELIVERY_SELECT,
@@ -89,7 +87,7 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
       receivedOn: order.receivedOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
       settledOn: order.settledOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
       invoiced: invoiced > 0,
-      ...moneyOf(position),
+      ...cardOrderMoneyOf(position),
       follows,
       // La facture carte porte le LIVRÉ (plan E9, lot F) : les montants
       // facturables du solde, lus sur la colonne brute ; sans solde, le verdict
@@ -131,29 +129,4 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
       validTo: row.validTo,
     }));
   }
-}
-
-/** L'argent de la commande, tel que la facture carte le juge (plan M2, §6.1). */
-function moneyOf(
-  position: CardSettlementPosition | undefined,
-): Pick<
-  CardInvoiceCandidate,
-  | "chargedCents"
-  | "refundedCents"
-  | "adjustmentRefundedCents"
-  | "adjustmentPending"
-  | "adjustmentStopped"
-> {
-  const adjustments = (position?.openRequests ?? []).filter(
-    (request) => request.nature === "adjustment",
-  );
-  return {
-    chargedCents: position?.chargedCents ?? 0,
-    refundedCents: position?.refundedCents ?? 0,
-    adjustmentRefundedCents: position?.refundedByNature.adjustment ?? 0,
-    adjustmentPending: adjustments.some(
-      (request) => request.state === "to_issue" || request.state === "issued",
-    ),
-    adjustmentStopped: adjustments.some((request) => request.state === "stopped"),
-  };
 }
