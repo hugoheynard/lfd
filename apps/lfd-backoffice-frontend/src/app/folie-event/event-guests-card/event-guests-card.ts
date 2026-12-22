@@ -51,6 +51,7 @@ import {
   RefundPurchasePanel,
   type RefundPurchasePanelData,
 } from '../refund-purchase-panel/refund-purchase-panel';
+import { ResendTickets } from '../resend-tickets/resend-tickets';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -108,9 +109,9 @@ export interface TicketRow {
 /**
  * **Les inscrits** : les inscriptions, les achats et les billets offerts, les
  * plus récents d'abord, avec leurs billets et leur état. Recherche par nom ou
- * e-mail. Avec le droit d'écrire : offrir des billets, dire qui vient
- * avec un billet, l'annuler ; avec
- * celui des remboursements : rembourser une commande. Chacun prévient la fiche
+ * e-mail. Avec le droit d'écrire : offrir des billets, les renvoyer, dire qui
+ * vient avec un billet, l'annuler ; avec celui des remboursements : rembourser
+ * une commande. Chacun prévient la fiche
  * (`changed`), pour que les places suivent.
  */
 @Component({
@@ -126,6 +127,7 @@ export interface TicketRow {
     FoldLoadingStateComponent,
     FoldPaginatorComponent,
     FoldSearchComponent,
+    ResendTickets,
   ],
   templateUrl: './event-guests-card.html',
   styleUrl: './event-guests-card.scss',

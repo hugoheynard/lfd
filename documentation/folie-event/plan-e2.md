@@ -480,6 +480,7 @@ language }`, 202 toujours, 5 par minute et par IP ; « un par heure et par adres
 - **Renvoyer les billets** : `POST /folie-event/admin/registrations/:id/resend` et
   `POST /folie-event/admin/purchases/:id/resend` (droit des inscrits, clé d'intention),
   fait `folie_event_ticket.resent` sur l'événement, sans adresse. Plus aucun billet
-  valide : 409 nommé. Pas d'écran : le back-office n'a pas encore le bouton.
+  valide : 409 nommé. À l'écran, « Renvoyer les billets » dans la carte des inscrits, qui
+  montre l'adresse avant d'envoyer ; un billet offert n'a pas de renvoi.
 - **Soirée annulée** : un e-mail par détenteur dont un billet vient d'être annulé —
   inscription, commande (la phrase du remboursement) ou invité.

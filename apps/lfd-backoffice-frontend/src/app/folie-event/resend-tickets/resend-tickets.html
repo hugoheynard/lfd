@@ -1,0 +1,26 @@
+@if (validCount() > 0) {
+  <div class="resend">
+    <fold-inline-confirm
+      intent="primary"
+      [message]="question()"
+      [labels]="{ confirm: 'Oui, renvoyer', cancel: 'Annuler' }"
+      (confirmed)="resend()"
+    >
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        size="sm"
+        [attr.aria-label]="'Renvoyer les billets de ' + guest().name"
+        [disabled]="gesture.busy()"
+        [loading]="gesture.busy()"
+        data-resend
+      >
+        Renvoyer les billets
+      </button>
+    </fold-inline-confirm>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-resend-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+}

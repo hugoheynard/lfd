@@ -7,7 +7,7 @@ import type {
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { event, guest, guestTicket, settle } from '../__tests__/fixtures';
+import { event, guest, guestTicket, settle, notifyDouble } from '../__tests__/fixtures';
 import { type GuestsQuery, TicketingService } from '../data/ticketing.service';
 import { AttributeTicketPanel } from '../attribute-ticket-panel/attribute-ticket-panel';
 import { CancelTicketPanel } from '../cancel-ticket-panel/cancel-ticket-panel';
@@ -72,6 +72,7 @@ async function render(
   const open = vi.fn(() => ({ closed: Promise.resolve(closedWith) }));
   TestBed.configureTestingModule({
     providers: [
+      notifyDouble().provider,
       { provide: TicketingService, useValue: { guests } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
@@ -129,6 +130,7 @@ describe('EventGuestsCard', () => {
     const { root } = await render(false);
     expect(root.querySelector('[data-attribute]')).toBeNull();
     expect(root.querySelector('[data-cancel]')).toBeNull();
+    expect(root.querySelector('[data-resend]')).toBeNull();
     expect(root.querySelector('[data-offer]')).toBeNull();
   });
 

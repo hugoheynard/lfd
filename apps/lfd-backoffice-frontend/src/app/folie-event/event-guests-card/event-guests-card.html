@@ -103,6 +103,9 @@
                   </li>
                 }
               </ul>
+              @if (canWrite()) {
+                <app-fe-resend-tickets [guest]="row.guest" />
+              }
             </div>
           </fold-card>
         } @empty {

@@ -23,7 +23,7 @@ export interface GuestsQuery {
 
 /**
  * **La billetterie vue par l'équipe** (`plan-e2.md`, § 8.2) : les places, les
- * inscrits, les billets offerts et leur bilan, l'annulation d'un billet.
+ * inscrits, les billets offerts et leur bilan, le renvoi et l'annulation d'un billet.
  */
 @Injectable({ providedIn: 'root' })
 export class TicketingService {
@@ -58,6 +58,12 @@ export class TicketingService {
 
   setOfferQuota(eventId: string, payload: SetFolieEventOfferQuotaPayload): Promise<void> {
     return this.api.put([EVENTS, eventId, 'offer-quota'], payload);
+  }
+
+  /** À l'adresse de l'inscription ou de la commande ; un double clic n'envoie qu'un e-mail. */
+  resendTickets(kind: 'registration' | 'purchase', id: string, intentKey: string): Promise<void> {
+    const holders = kind === 'purchase' ? 'purchases' : 'registrations';
+    return this.api.send([holders, id, 'resend'], {}, intentKey);
   }
 
   attributeTicket(ticketId: string, payload: AttributeFolieEventTicketPayload): Promise<void> {
