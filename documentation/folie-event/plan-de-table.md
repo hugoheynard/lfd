@@ -1,0 +1,386 @@
+# Folie Event — le plan de table et les allergies
+
+> 🟨 **Conception, 2026-12-22. Seul T0, l'attribution d'un billet, est bâti** sur
+> `feat/folie-event`, serveur et back-office ; rien n'est déployé. Demande de Hugo : placer les
+> clients à table par glisser-déposer, donner un code à partager entre amis,
+> verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
+> doc avance les « tables » du lot E9 ([`concept.md`](concept.md), § 13). Les
+> choix qui attendent Hugo sont au § 7. Contredit par `vitruve` le même jour, ses dix
+> points sont intégrés.
+
+🔴 **Le plan de table est un système à part** (décidé par Hugo le 2026-12-22) : il
+servira ailleurs. Il a son module côté serveur et son paquet d'écrans ; Folie Event
+n'en est que le premier utilisateur (§ 9).
+
+# Partie 1 — En simple
+
+⚠️ **Tant que le site public n'existe pas, l'équipe saisit tout** : qui vient, qui
+veut être avec qui, les allergies. Le code et les liens personnels arrivent aux lots
+T4 et T5.
+
+## 1. L'idée
+
+```mermaid
+flowchart LR
+  A["L'équipe dessine la salle<br/>et ses tables"] --> D["Elle glisse les clients<br/>sur les places"]
+  B["Le client achète<br/>et reçoit un code"] --> C["Ses amis entrent le code<br/>depuis leur billet"]
+  C --> D
+  B --> E["Chaque convive déclare<br/>ses allergies"]
+  D --> F["La fiche de service<br/>table par table"]
+  E --> F
+```
+
+## 2. Les mots
+
+| Français    | Code          | Ce que c'est                                                                             |
+| ----------- | ------------- | ---------------------------------------------------------------------------------------- |
+| salle       | `room`        | un rectangle à la bonne taille, rattaché à un lieu ; réutilisable d'une soirée à l'autre |
+| table       | `diningTable` | un numéro, une forme, un nombre de places                                                |
+| place       | `tableSeat`   | une chaise numérotée autour d'une table                                                  |
+| réservation | `booking`     | les billets d'une même commande, inscription ou offre, pour une séance                   |
+| acheteur    | `buyer`       | qui a payé ou s'est inscrit ; il reste sur la commande                                   |
+| attribution | `attendee`    | **facultative** : qui vient avec ce billet, un nom et au besoin un e-mail                |
+| convive     | —             | la personne assise : un billet, attribué ou non                                          |
+| tablée      | `party`       | les réservations qui veulent être ensemble                                               |
+
+`seat` tout court reste la place de la **jauge**, dans la billetterie : les deux
+ne se mélangent pas.
+
+## 3. Ce que fait l'équipe
+
+1. **Dessiner la salle.** Largeur et longueur, puis des tables rondes ou
+   rectangulaires, avec leur nombre de places. La salle s'enregistre sur le lieu.
+2. **L'appliquer à une soirée.** La soirée en prend une **copie** : bouger une
+   table pour samedi ne change pas la salle des autres soirs.
+3. **Choisir les tarifs à table.** « Dîner » se place, « Entrée seule » non.
+4. **Placer.** À gauche, les réservations à placer ; à droite, la salle. On glisse
+   une réservation sur une table : ses convives prennent des places voisines. On
+   peut aussi déplacer un seul convive, d'une chaise à l'autre.
+5. **Verrouiller une tablée.** Deux réservations ou plus deviennent un bloc : on
+   en attrape une, tout suit. Déverrouiller rend chacune libre.
+
+**Ce que l'écran répond :**
+
+| Cas                                                   | Réponse                                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| La table n'a pas assez de places                      | refus, rien ne bouge : « Il manque 2 places à la table 7 »                    |
+| Assez de places, mais pas côte à côte                 | placé, avec un avertissement                                                  |
+| La tablée est plus grande que toutes les tables       | on la répartit sur plusieurs tables, puis on verrouille l'ensemble            |
+| On déplace une tablée verrouillée de plusieurs tables | l'écran demande autant de tables qu'il en faut ; tout bouge à la fin, ou rien |
+| Un billet est annulé ou remboursé                     | sa place se libère, le reste de la tablée ne bouge pas                        |
+| On réduit une table occupée                           | refus, avec les noms à déplacer d'abord                                       |
+| Moins de places à table que de billets « à table »    | avertissement permanent, avec l'écart                                         |
+
+Chaque glisser-déposer a son équivalent au clavier : « Placer à… » ouvre la liste
+des tables et leurs places libres.
+
+## 4. Le code à partager
+
+- Depuis ses billets, le client touche **« Inviter des amis »** et reçoit un code
+  court, avec un lien à envoyer.
+- L'ami achète **son** billet, puis entre le code. Un lien partagé le remplit tout
+  seul après l'achat.
+- Les deux réservations forment alors une **tablée**. Un troisième ami peut entrer
+  le code de l'un ou de l'autre : il rejoint la même.
+- **Le code exprime un souhait, il ne garantit pas la place.** L'écran le dit au
+  client : l'équipe décide.
+- Il ne donne **rien d'autre** : ni nom, ni billet, ni réduction. L'ami lit
+  seulement « Vous avez rejoint une tablée de 6 ».
+- Une demande qui arrive quand la tablée est déjà placée ne déplace personne :
+  l'équipe voit « 2 personnes veulent rejoindre la table 4 », et accepte ou refuse.
+- L'équipe forme aussi une tablée à la main, pour une demande par téléphone, et
+  en détache quelqu'un.
+- Après la **date limite** de la soirée, le client ne change plus rien seul.
+
+## 5. Les convives et leurs allergies
+
+**L'acheteur et la personne qui vient sont deux choses** (demandé par Hugo le
+2026-12-22). Aujourd'hui, quatre places achetées par M. Dupont font quatre billets
+« Dupont ». Demain, chaque billet peut porter en plus **une attribution** :
+
+- Elle est **facultative**. Sans elle, le billet est valable et s'affiche
+  « invité de Dupont ».
+- Elle vaut pour **toutes les soirées**, pas seulement à table.
+- L'acheteur la remplit, ou envoie à chacun **son lien** : l'ami y met son nom et
+  ses allergies, sans voir le reste de la commande.
+- Elle ne change ni le QR code, ni la facture, ni le droit d'être remboursé, qui
+  reste à l'acheteur. **Ce n'est pas une cession** (E6), qui tue le billet et en
+  émet un neuf.
+- On peut déclarer une allergie sur un billet non attribué. **Attribuer le billet à
+  quelqu'un d'autre efface l'allergie** : elle était celle d'une autre personne.
+  Corriger une faute dans le nom est un autre geste, qui la garde.
+- L'acheteur voit **qui a répondu**, jamais ce que l'ami a répondu.
+
+**Trois réponses, jamais confondues :**
+
+| Réponse            | Ce que voit la cuisine                 |
+| ------------------ | -------------------------------------- |
+| pas encore répondu | **« Sans réponse »**, à relancer       |
+| aucune allergie    | « Aucune »                             |
+| une ou plusieurs   | la liste, et une précision facultative |
+
+Une absence de réponse ne s'affiche **jamais** comme « aucune allergie ».
+
+**La liste proposée** est celle du référentiel : les 14 catégories réglementaires,
+puis les autres (sarrasin, maïs, coco), car un convive peut y être allergique même si
+la loi n'oblige pas à les afficher. On coche une famille entière, « fruits à coque »,
+ou un seul élément, « noisettes ».
+
+**La fiche de service** donne, table par table : la place, le nom, les allergies, la
+célébration, puis les totaux et les « sans réponse ». Elle porte l'heure de son
+impression, et l'écran signale tout changement survenu depuis.
+
+🔴 **Une allergie est une donnée de santé.** On demande un accord explicite, on ne
+la montre qu'à ceux qui en ont besoin, et on l'efface après la soirée (§ 11).
+
+### Une célébration
+
+Demandé par Hugo le 2026-12-22. Une réservation peut signaler **un anniversaire, un
+mariage ou une autre occasion**, avec une **note de détail** (« 40 ans, gâteau
+apporté, bougies au dessert »).
+
+- Le client la remplit après l'achat, ou l'équipe pour lui. Elle est facultative.
+- On peut dire **qui** est fêté, en choisissant un des billets de la réservation.
+- Elle se voit sur le plan de table et sur la fiche de service, avec sa table.
+- **« C'est une surprise »** : la fiche le dit en toutes lettres, et rien n'apparaît
+  sur le lien personnel des convives, ni sur leur tablée, ni dans un e-mail.
+- **C'est une information, pas une commande** : un gâteau à fournir se convient avec
+  l'équipe. L'écran le dit au client.
+
+## 6. Les allergènes de La Folie Coffee : partager, sans déménager
+
+Hugo propose d'extraire la base des allergènes. **D'accord pour une seule base ;
+je recommande de ne pas déplacer ses tables.** Le référentiel (PIM) la garde et
+**publie une lecture** que `seating` consomme.
+
+|                              | **Une porte de lecture (recommandé)** | Un bloc `allergens` à part                                                                                         |
+| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Une seule liste              | oui                                   | oui                                                                                                                |
+| Ce qui change au référentiel | un canal en plus                      | 22 fichiers qui l'importent hors de son dossier, plus une clé étrangère des ingrédients à couper                   |
+| Risque pour l'existant       | aucun geste existant ne change        | les étiquettes de produits **en vente** passent par là ; des tables en production à déplacer en trois déploiements |
+| Si on change d'avis          | seul `seating` voit la porte          | —                                                                                                                  |
+
+Le jour où une troisième application **écrit** des allergènes, l'extraction se
+rediscute. `seating` n'aura alors rien à changer.
+
+**Le vrai gain vient ensuite** : un menu composé de fiches du référentiel et des
+convives déclarés avec les mêmes clés, et l'écran peut dire « l'entrée ne convient
+pas à 3 personnes ». Hors de ce plan.
+
+## 7. Ce que Hugo doit trancher
+
+| #     | Question                                                                  | Proposition                                                                             |
+| ----- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1     | Les allergènes : une porte, ou un bloc extrait ?                          | une porte (§ 6)                                                                         |
+| 2     | On place à la **table**, ou à la **chaise** ?                             | à la chaise, remplie toute seule : c'est ce qui permet « à côté », et on peut l'ignorer |
+| 3     | Le code suffit-il à être placé ensemble ?                                 | non : un souhait, l'équipe décide                                                       |
+| 4     | Jusqu'à quand le client change-t-il ses réponses ?                        | 48 h avant, réglable par soirée ; ensuite, l'équipe le fait pour lui                    |
+| 5     | Combien de temps garde-t-on les allergies ?                               | 30 jours après la soirée ; **à faire valider par un juriste**                           |
+| 5 bis | Combien de temps garde-t-on le nom et l'e-mail des personnes attribuées ? | un an après la soirée ; **à faire valider avec le point 5**                             |
+| 6     | Les régimes (végétarien, sans porc…) ?                                    | pas dans ce plan : certains révèlent une religion, donnée aussi protégée que la santé   |
+| 7     | Quelle est la première soirée à table ?                                   | sa date décide si ce plan passe avant la revente (E6)                                   |
+
+---
+
+# Partie 2 — La technique
+
+## 8. Ce qui existe (ouvert le 2026-12-22)
+
+| Constat                                                                                                                             | Où                                                                                                                         | Conséquence                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `holder_name` / `holder_email` du billet sont ceux de l'acheteur, copiés de la commande                                             | `ticketing/purchase/domain/purchase-tickets.ts`                                                                            | l'attribution prend des colonnes neuves                             |
+| `holder_email` sert à compter les places d'un acheteur et à retrouver ses billets                                                   | `ticketing/selection/infrastructure/prisma-address-seats.ts`, `ticketing/tickets/infrastructure/prisma-address-holders.ts` | 🔴 ne jamais y écrire l'attribué : la limite par acheteur sauterait |
+| La porte affiche et cherche `holder_name`, sur une liste chargée hors réseau ; un billet n'y est renvoyé que si son **état** change | `ticketing/door/infrastructure/`, déclencheur `ticket_door_rev_changed`                                                    | étendre le déclencheur au nom attribué                              |
+| L'export fiscal ne lit aucun nom de porteur                                                                                         | `ticketing/fiscal-export/infrastructure/fiscal-sales.sql.ts`                                                               | rien à y changer                                                    |
+| Un billet meurt par cinq chemins : rendu, annulé par l'équipe, remboursé, soirée annulée, report                                    | `ticketing/tickets/domain/ticket.ts`                                                                                       | ne pas brancher la libération d'une chaise sur chacun (§ 10)        |
+| Un report émet un billet **neuf**, qui désigne l'ancien (`reissued_from`)                                                           | idem, `rescheduleTo`                                                                                                       | le plan se recopie en suivant ce lien                               |
+| Le jeton d'accès voyage dans un en-tête ; faux ou absent, il répond le même 404                                                     | `ticketing/tickets/http/public-tickets.controller.ts`                                                                      | même règle pour le lien d'un convive                                |
+| La liste des inscrits se lit par **événement**, paginée                                                                             | `ticketing/guests/`                                                                                                        | il faut une lecture par **séance**, entière                         |
+| `payment` sert déjà plusieurs applications par un sujet opaque                                                                      | `payment/channels/subjects/`                                                                                               | le même patron pour `seating`                                       |
+| La matrice des blocs refuse un bloc qu'elle ne nomme pas                                                                            | `dev-toolbox/gates/context-boundaries.mjs`                                                                                 | y ajouter `seating`, ici et dans `CLAUDE.md` § 3                    |
+| Le glisser-déposer Angular CDK est déjà employé                                                                                     | `livraison/rounds-board/`                                                                                                  | aucune dépendance neuve                                             |
+| Le site public n'est pas commencé                                                                                                   | [`plan-front.md`](plan-front.md)                                                                                           | les écrans du client attendent ; l'équipe peut saisir à sa place    |
+
+## 9. Un module à part, et un paquet d'écrans
+
+L'attribution appartient à la **billetterie** : c'est une propriété du billet, utile
+sans table. Tout le reste vit dans un bloc neuf, **`src/seating/`**, qui ne connaît ni
+billet, ni soirée, ni société.
+
+```mermaid
+flowchart LR
+  FE["folie-event"] -->|"implémente"| CH["seating<br/>channels/subjects"]
+  X["une autre application"] -.->|"implémente"| CH
+  S["seating<br/>salles, places, tablées,<br/>allergies, célébrations"] --> CH
+  S -->|"liste et libellés"| PIM["pim<br/>channels/allergens"]
+  UI["paquet seating-ui<br/>salle, glisser-déposer, fiche"] -->|"routes /seating"| S
+```
+
+| Pièce                        | Ce qu'elle porte                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `apps/lfd-api/src/seating/`  | le bloc : schéma Postgres `seating`, routes `/seating`, aucune clé étrangère qui entre ou sort               |
+| `seating/channels/subjects/` | ce que le bloc **demande** à l'application : un canal, comme `payment/channels/subjects/`                    |
+| `packages/seating-ui`        | les composants Angular : éditeur de salle, plan, liste à placer, fiche de service ; aucun mot de billetterie |
+| contrats                     | les formes de `/seating`, dans les contrats du back-office                                                   |
+
+**Ce que l'application fournit**, par sujet opaque `(subject_type, subject_id)` — pour
+Folie Event, `folie_event_session` et l'identifiant de la séance :
+
+- **le mur** : cette personne de l'équipe a-t-elle accès à ce sujet ? Le bloc ne sait
+  pas ce qu'est une société ; sans réponse positive, c'est un 404 ;
+- **les réservations vivantes** : leur référence, leur nom, et leurs convives. Un
+  convive a une référence, un nom ou rien, et un **numéro de personne** qui avance
+  quand quelqu'un d'autre prend sa place ;
+- **les remplacements** : quel convive en remplace un autre, après un report.
+
+Folie Event répond avec ses billets. Une autre application répondrait avec ses
+propres inscrits, sans que le bloc change.
+
+**La matrice** (`CLAUDE.md` § 3) : `seating` n'importe que `staff`, `platform` et
+`pim/channels/allergens/` ; `folie-event` l'atteint par `seating/channels/` seulement ;
+`seating → folie-event` est interdit. Le canal des allergènes est déclaré et tenu par
+le référentiel : `AllergenChoices.proposed()` (non archivés) et
+`AllergenChoices.describe(keys)` (archivés compris : une réponse d'hier reste lisible).
+**Folie Event n'importe donc pas le référentiel.**
+
+Les routes publiques (code, lien d'un convive) restent à l'application : c'est elle qui
+sait reconnaître son client. Elle appelle ensuite le bloc par son canal.
+
+## 10. Le modèle
+
+| Table (schéma `seating`) | Ce qu'elle porte                                                                                                          | Tenu par la base                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `room`                   | lieu, nom, dimensions en cm, tables du modèle (`jsonb`), version                                                          | dimensions positives                                                                                       |
+| `seating_plan`           | une par séance : dimensions, tarifs à table, repas servi ou non, date limite                                              | clé = `session_id`                                                                                         |
+| `dining_table`           | plan, numéro, forme, position, rotation, nombre de places                                                                 | numéro unique par plan ; places ≥ 1                                                                        |
+| `table_seat_assignment`  | séance, table, numéro de place, billet                                                                                    | **unique (table, place)** et **unique (billet)** : ni deux personnes sur une chaise, ni une sur deux       |
+| `party`                  | séance, verrouillée ou non                                                                                                | —                                                                                                          |
+| `party_booking`          | réservation (type, identifiant), séance, tablée, **code** ou rien                                                         | une tablée au plus par réservation et séance ; **code unique par séance**                                  |
+| `party_request`          | réservation, tablée visée, date, issue (`pending`, `accepted`, `declined`), qui a tranché                                 | une demande en attente au plus par réservation et séance                                                   |
+| `table_guest_allergies`  | billet, **`attendee_rev`**, réponse, choix (genre `category` ou `entry`, clé, libellé figé), précision, accord et sa date | réponse `none` ou `declared` ; `declared` a au moins un choix ou une précision ; sans ligne = sans réponse |
+| `booking_celebration`    | réservation, séance, genre (`birthday`, `wedding`, `other`), note, billet fêté, surprise ou non                           | une par réservation et séance ; `other` demande une note ; note bornée                                     |
+
+Dans ce tableau, « séance » se lit « sujet », et « billet » « convive » : des
+références opaques, jamais des clés étrangères. **Chaque table porte le sujet**, et
+chaque requête le met dans son `where`, après que l'application a accordé l'accès.
+
+**Côté billetterie**, `folie_event.ticket` gagne `attendee_name` et `attendee_email`
+(T0, bâti), puis en T3 `attendee_rev`, qui devient le numéro de personne, et en T4
+`guest_link_rev`.
+
+**L'agrégat est `SeatingPlan`**, par séance : tables, places, tablées. Méthodes :
+`placeBooking`, `moveGuest`, `placeParty`, `lock`, `unlock`, `resizeTable`,
+`removeTable`. Il refuse le manque de places et la table occupée qu'on réduit.
+Une tablée verrouillée bouge **entière ou pas du tout** : un seul enregistrement.
+
+**Deux personnes placent en même temps.** Chaque geste verrouille la ligne du plan
+(`FOR UPDATE`), recharge, applique, enregistre. On envoie un geste (« cette tablée
+à la table 7 »), jamais le plan entier : le second n'écrase pas le premier.
+
+**L'attribution** (billetterie). `attributeTo(person | null)`, refusée sur un billet
+annulé ou entré. La porte reçoit le nom attribué à côté de celui de l'acheteur, et
+cherche dans les deux. Au report, le billet neuf la garde. En T3 s'ajoute
+« corriger le nom », qui ne fait pas avancer `attendee_rev`.
+
+La réponse d'allergie garde l'`attendee_rev`
+qu'elle a lu : si celui du billet a avancé, elle ne s'affiche plus, et le balayage
+l'efface. On ne compare jamais deux noms : deux « Marie » sont deux personnes.
+
+**Le lien d'un convive.** Les jetons existants ne se révoquent pas
+(`ticketing/keys/domain/access-tokens.ts`). Celui-ci signe en plus
+`guest_link_rev` : en refaire un avance le numéro, et l'ancien meurt. Il n'affiche
+**jamais** une réponse enregistrée, seulement « réponse reçue le 12 », avec
+« remplacer » et « effacer ». L'acheteur qui refait le lien n'apprend donc rien.
+
+**La célébration** est à `seating`, lisible avec `seating_plans`. Un billet
+fêté qui meurt laisse la célébration, sans personne désignée. La note est un texte
+libre sur une personne : elle s'efface avec les allergies, et l'écran demande de ne
+pas y écrire d'allergie, que tous ceux qui placent pourraient alors lire.
+
+**La chaise d'un billet mort.** La lecture ne montre que les affectations dont le
+billet est dans les réservations vivantes, et chaque écriture commence par retirer les
+autres. Aucun des cinq chemins d'annulation n'est modifié, et un sixième serait
+couvert d'office.
+
+**Un report.** L'équipe choisit « reprendre le plan » sur la nouvelle séance :
+tables, tablées, codes, places et allergies suivent `reissuedFrom`. Les codes déjà
+partagés restent valides ; les liens des convives, eux, sont à renvoyer. L'accord
+vaut pour le même repas à une autre date : **à confirmer par le juriste**.
+
+**Rejoindre une tablée.** Le code vit sur la réservation, pas sur la tablée :
+fusionner deux tablées garde valides tous les codes déjà partagés. Il naît quand le
+client le demande : aucun e-mail de la billetterie ne change, et les billets vendus
+avant l'ouverture du plan sont couverts.
+
+| L'une et l'autre tablées                 | Quand l'ami entre le code                                                                |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| aucune n'est placée ni verrouillée       | elles fusionnent tout de suite                                                           |
+| l'une au moins est placée ou verrouillée | une demande attend, personne ne bouge                                                    |
+| l'équipe accepte                         | elles fusionnent ; chacun garde sa place, le verrou s'étend seulement si l'équipe le dit |
+| l'équipe refuse                          | rien ne change ; le client lit « l'équipe n'a pas pu vous réunir »                       |
+
+Détacher quelqu'un lui rend une tablée à lui, avec son code.
+
+**Le verrou couvre plusieurs tables.** Il porte sur la tablée, pas sur la table. La
+déplacer prend une liste de tables d'arrivée, dans une seule transaction.
+
+## 11. La sécurité et les données de santé
+
+| Règle                          | Comment                                                                                                                                                                                                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deux droits neufs              | `seating_plans` (placer) et `seating_allergies` (lire, saisir). La migration ajoute les valeurs, **elle ne les accorde à personne**                                                                                                                                                                             |
+| Placer sans voir les allergies | sans le second droit, la réponse du serveur **ne contient pas** le champ, et l'écran dit « allergies : accès réservé », pour que personne ne croie qu'il n'y en a pas                                                                                                                                           |
+| Consentement                   | case non cochée d'avance, texte versionné, date gardée ; le retirer efface la réponse                                                                                                                                                                                                                           |
+| Saisie par l'équipe            | permise pour un client au téléphone ; l'écran demande de confirmer son accord                                                                                                                                                                                                                                   |
+| Rien ne fuit ailleurs          | ni journal (« réponse modifiée », jamais laquelle), ni e-mail, ni billet, ni téléphone de porte, ni logs                                                                                                                                                                                                        |
+| La fiche de service imprimée   | seule sortie permise ; demande `seating_allergies`, et porte « données de santé, à détruire après le service »                                                                                                                                                                                                  |
+| Effacement                     | une route de balayage, sur le modèle des balayages du bloc, vide choix, précision et note de célébration à l'échéance, et **tout de suite** pour un billet mort ou réattribué. Livrée au même lot que la saisie (T3), avec une alerte si elle ne passe plus. Exception nommée à « pas de suppression physique » |
+| Sauvegardes                    | elles gardent la donnée jusqu'à leur propre expiration : durée **à relever** avant d'écrire la promesse faite au client                                                                                                                                                                                         |
+| Registre                       | la porte `rgpd-staff` ne verrait pas ces colonnes : inscrire les tables d'allergies et de célébration dans `ALL_PERSONAL_TABLES`, et y viser `attendee_name` et `attendee_email`. Vérifier s'il faut une analyse d'impact                                                                                       |
+| Le code de tablée              | 8 caractères, essais limités par adresse IP ; exige déjà un billet de la même séance ; inconnu ou d'une autre soirée : même réponse                                                                                                                                                                             |
+| Le lien d'un convive           | un jeton propre à **un** billet, dans un en-tête ; n'ouvre ni le QR code, ni l'annulation, ni la commande                                                                                                                                                                                                       |
+
+⚠️ À la cession (E6), le
+billet neuf naît **sans** les allergies de l'ancien porteur.
+
+## 12. Les écrans
+
+| Écran                                      | Où                            | Dépend du site public |
+| ------------------------------------------ | ----------------------------- | --------------------- |
+| Salles d'un lieu, éditeur de salle         | back-office, `lieux`          | non                   |
+| Plan de table d'une séance                 | back-office, `evenements/:id` | non                   |
+| Fiche de service, imprimable               | back-office                   | non                   |
+| « Qui vient ? », code de tablée, allergies | site public                   | **oui**               |
+
+## 13. Les lots
+
+| Lot   | Contenu                                                                                                        | On peut alors…                                       |
+| ----- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22 | savoir qui vient, à toutes les soirées               |
+| T1    | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                           | dessiner une salle                                   |
+| T2    | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                         | **placer une soirée**, demandes reçues par téléphone |
+| T3    | Canal des allergènes, allergies et célébrations saisies par l'équipe, fiche de service, effacement             | **servir un dîner**                                  |
+| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                              | brancher le site                                     |
+| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                  | laisser les clients faire seuls                      |
+| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                    | accueillir plus vite                                 |
+
+T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
+réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.
+
+## 14. Les tests
+
+- **Domaine** : manque de places, places voisines autour d'une table ronde (la 1
+  touche la dernière), tablée verrouillée indivisible, table occupée réduite,
+  fusion de deux tablées dont les deux codes restent valides.
+- **Attribution** : la limite de places par acheteur ne bouge pas ; un nom attribué
+  après chargement arrive au téléphone de porte ; réattribuer efface
+  l'allergie, même vers une personne du même nom ; corriger le nom la garde.
+- **Célébration** : une surprise n'est rendue par aucune route publique d'un convive.
+- **Lien et code** : un lien refait tue l'ancien et ne montre aucune réponse ; un code
+  partagé avant un report marche après ; chaque ligne du tableau des fusions.
+- **E2E** : deux placements simultanés sur la dernière chaise ; chacun des cinq
+  chemins d'annulation libère la chaise ; le mur entre sociétés ; la réponse sans
+  le droit `seating_allergies` ne contient pas le champ ; le lien d'un convive
+  n'ouvre pas un autre billet ; l'effacement à l'échéance.
+- **Écran** : placer et déplacer au clavier ; « sans réponse » n'est jamais rendu
+  comme « aucune ».

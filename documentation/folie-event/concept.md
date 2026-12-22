@@ -972,7 +972,7 @@ et accord du client avant toute campagne.
 | E6  | **Cession et revente**                                                                                                                                       | **quitter Weezevent** pour un événement            |
 | E7  | **File à débit contrôlé**, essai de charge                                                                                                                   | ouvrir une grosse vente                            |
 | E8  | **Pass et packages à tiroirs**, composites, entités secondaires et tableau de bord des reversements, et les options qu'ils contiennent                       | **basculer une saison entière**                    |
-| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                                                                     | être au niveau du marché                           |
+| E9  | Le reste de la V2 : tables ([`plan-de-table.md`](plan-de-table.md)), liste d'attente, règles de rythme, campagnes                                            | être au niveau du marché                           |
 
 L'ordre est voulu : un événement gratuit éprouve la jauge et la
 porte **sans argent en jeu**. Rien ne se vend au public avant E5 : vendre sans savoir
