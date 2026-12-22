@@ -1,10 +1,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Les exports comptables générés (journal VE3), et les pièces de chacun.
+// Les exports comptables générés (journal VE3), et ce que chacun contient.
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Propriétaire : `src/lafoliecoffee/accounting/`. Un clic écrit un export et
-// ses pièces dans une transaction ; rien ne se modifie ni ne s'efface ensuite
-// (déclencheurs `ledger_export_immutable` et `ledger_export_piece_immutable`).
+// Propriétaire : `src/lafoliecoffee/accounting/`. Un clic écrit un export, ses
+// pièces et ses ventes dans une transaction ; rien ne se modifie ni ne s'efface
+// ensuite (déclencheurs `ledger_export_immutable`,
+// `ledger_export_piece_immutable`, `ledger_export_retail_entry_immutable`).
+//
+// 🔴 Une facture à un acheteur `retail`, ou son avoir, n'entre dans aucun
+// fichier (déclencheur `ledger_export_piece_not_retail`, migration
+// `20261228120000_les_ventes_dans_l_export_comptable`) : sa vente y est déjà.
 
 /// Un fichier généré, gardé à l'octet près.
 model LedgerExport {
@@ -12,21 +17,23 @@ model LedgerExport {
   id               String   @id
   /// `VE3-2026-0001` : une suite par année, toutes sociétés confondues.
   reference        String   @unique
-  /// La référence, la première pièce, la dernière.
+  /// La référence, le premier numéro du fichier, le dernier.
   fileName         String   @map("file_name")
   /// La société émettrice, OPAQUE : elle est au bloc `legal-entities`.
   legalEntityId    String   @map("legal_entity_id")
   createdAt        DateTime @map("created_at") @db.Timestamptz(3)
   createdByStaffId String   @map("created_by_staff_id")
+  /// Pièces, ventes et mouvements.
   pieceCount       Int      @map("piece_count")
-  /// Factures moins avoirs.
+  /// Factures et ventes, moins avoirs et remboursements.
   netTtcCents      Int      @map("net_ttc_cents")
   firstNumber      String   @map("first_number")
   lastNumber       String   @map("last_number")
   /// Le texte exact du fichier, BOM compris.
   csv              String
 
-  pieces LedgerExportPiece[]
+  pieces        LedgerExportPiece[]
+  retailEntries LedgerExportRetailEntry[]
 
   @@index([legalEntityId])
   @@map("ledger_export")
@@ -44,5 +51,19 @@ model LedgerExportPiece {
 
   @@index([exportId])
   @@map("ledger_export_piece")
+  @@schema("public")
+}
+
+/// Une vente à un particulier, ou un de ses mouvements, partie. `entry_id` en
+/// clé primaire : elle ne part qu'une fois.
+model LedgerExportRetailEntry {
+  /// L'`id` de `retail_sale` ou de `retail_sale_movement` (des ULID).
+  entryId  String @id @map("entry_id")
+  exportId String @map("export_id")
+
+  export LedgerExport @relation(fields: [exportId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([exportId])
+  @@map("ledger_export_retail_entry")
   @@schema("public")
 }

@@ -1,4 +1,8 @@
-import type { OneOffBuyer, OneOffBuyerState } from "../entities/one-off-buyer.js";
+import type {
+  ManualLedgerChoice,
+  OneOffBuyer,
+  OneOffBuyerState,
+} from "../entities/one-off-buyer.js";
 
 /** Un acheteur ponctuel, en écriture : il se crée, il ne se supprime pas. */
 export abstract class OneOffBuyerRepository {
@@ -20,8 +24,13 @@ export interface OneOffBuyerSearchQuery {
   readonly limit: number;
 }
 
+/** Un acheteur qu'une facture libre peut reprendre. */
+export interface ManualOneOffBuyer extends OneOffBuyerState {
+  readonly ledgerChoice: ManualLedgerChoice;
+}
+
 /** Les acheteurs ponctuels déjà saisis, par nom — pour pré-remplir une saisie. */
 export abstract class OneOffBuyerSearch {
-  /** Les plus récents d'abord. */
-  abstract byName(query: OneOffBuyerSearchQuery): Promise<readonly OneOffBuyerState[]>;
+  /** Les plus récents d'abord ; jamais l'acheteur d'une vente à un particulier (`retail`). */
+  abstract byName(query: OneOffBuyerSearchQuery): Promise<readonly ManualOneOffBuyer[]>;
 }

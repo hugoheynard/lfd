@@ -7,10 +7,14 @@ export type OneOffBuyerKind = (typeof ONE_OFF_BUYER_KINDS)[number];
 /**
  * Le compte client de l'export VE3 (`plan-facture-libre.md`, § 2.10) :
  * `common` — « clients divers », le compte commun réglé sur la société
- * émettrice — ou `own`, un code à lui. Des VALEURS écrites.
+ * émettrice —, `own`, un code à lui, ou `retail` : sa vente est déjà dans
+ * l'export, ses factures n'y entrent jamais. Des VALEURS écrites.
  */
-export const ONE_OFF_LEDGER_CHOICES = ["common", "own"] as const;
+export const ONE_OFF_LEDGER_CHOICES = ["common", "own", "retail"] as const;
 export type OneOffLedgerChoice = (typeof ONE_OFF_LEDGER_CHOICES)[number];
+
+/** Les choix qu'admet l'acheteur d'une facture libre : jamais `retail`. */
+export type ManualLedgerChoice = Exclude<OneOffLedgerChoice, "retail">;
 
 const SIREN_PATTERN = /^[0-9]{9}$/u;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/u;

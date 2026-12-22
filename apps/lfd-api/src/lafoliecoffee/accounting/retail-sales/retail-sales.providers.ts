@@ -9,6 +9,7 @@ import { RecordRetailSaleOnRefundReversed } from "./application/handlers/record-
 import { RecordRetailSaleOnRefundSucceeded } from "./application/handlers/record-retail-sale-on-refund-succeeded.handler.js";
 import { GetRetailSalesStateHandler } from "./application/queries/get-retail-sales-state.handler.js";
 import { RetailSaleRecorder } from "./application/services/retail-sale-recorder.js";
+import { RetailLedgerReader } from "./domain/ports/retail-ledger.reader.js";
 import { RetailOrderMoneyReader, RetailOrderReader } from "./domain/ports/retail-order.reader.js";
 import { RetailSaleRepository } from "./domain/ports/retail-sale.repository.js";
 import {
@@ -21,6 +22,7 @@ import { AdminRetailSalesStartController } from "./http/admin-retail-sales-start
 import { AdminRetailSalesController } from "./http/admin-retail-sales.controller.js";
 import { CardRetailOrderMoneyReader } from "./infrastructure/card-retail-order-money.reader.js";
 import { PrismaOrderRetailSaleReader } from "./infrastructure/prisma-order-retail-sale.reader.js";
+import { PrismaRetailLedgerReader } from "./infrastructure/prisma-retail-ledger.reader.js";
 import { PrismaRetailOrderReader } from "./infrastructure/prisma-retail-order.reader.js";
 import { PrismaRetailSaleRepository } from "./infrastructure/prisma-retail-sale.repository.js";
 import {
@@ -37,6 +39,7 @@ export const RETAIL_SALES_PROVIDERS: readonly Provider[] = [
   { provide: RetailOrderMoneyReader, useClass: CardRetailOrderMoneyReader },
   { provide: RetailSalesStartRepository, useClass: PrismaRetailSalesStartRepository },
   { provide: RetailSalesStartConditionsReader, useClass: PrismaRetailSalesStartConditionsReader },
+  { provide: RetailLedgerReader, useClass: PrismaRetailLedgerReader },
   { provide: RetailSalesStateReader, useClass: PrismaRetailSalesStateReader },
   { provide: UnrecordedRetailSales, useClass: PrismaUnrecordedRetailSales },
   PrismaOrderRetailSaleReader,

@@ -3,7 +3,7 @@ import { InvalidLedgerDayError } from "../../errors/ledger-export-errors.js";
 import { ledgerCsv } from "../ledger-csv.js";
 import type { LedgerLine } from "../ledger-entries.js";
 
-const HEADER = '"Journal";"Date";"N° pièce";"Compte";"Libellé écriture";"Débit";"Crédit"';
+const HEADER = '"Journal";"Date";"N° pièce";"Compte";"Libellé écriture";"Débit";"Crédit";"Canal"';
 
 function line(overrides: Partial<LedgerLine> = {}): LedgerLine {
   return {
@@ -14,6 +14,7 @@ function line(overrides: Partial<LedgerLine> = {}): LedgerLine {
     label: "JACQUES CHIRAC SAS",
     debitCents: 12_000,
     creditCents: null,
+    channel: "virement",
     ...overrides,
   };
 }
@@ -30,13 +31,15 @@ describe("ledgerCsv — le journal VE3 au format du cabinet", () => {
     ]);
 
     expect(csv.split("\r\n").slice(1, 3)).toEqual([
-      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"CJACQUESCHIRAC";"JACQUES CHIRAC SAS";120,00;',
-      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"701400";"JACQUES CHIRAC SAS";;100,00',
+      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"CJACQUESCHIRAC";"JACQUES CHIRAC SAS";120,00;;"virement"',
+      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"701400";"JACQUES CHIRAC SAS";;100,00;"virement"',
     ]);
   });
 
   it("écrit 0,00 au débit de la ligne client d'une pièce à 0 €", () => {
-    expect(ledgerCsv([line({ debitCents: 0 })])).toContain('"JACQUES CHIRAC SAS";0,00;\r\n');
+    expect(ledgerCsv([line({ debitCents: 0 })])).toContain(
+      '"JACQUES CHIRAC SAS";0,00;;"virement"\r\n',
+    );
   });
 
   it("cite une raison sociale qui contient un point-virgule et neutralise une formule", () => {

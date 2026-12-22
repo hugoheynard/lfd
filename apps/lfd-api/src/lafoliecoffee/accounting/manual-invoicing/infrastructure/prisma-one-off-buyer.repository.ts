@@ -13,6 +13,7 @@ import {
   OneOffBuyerRepository,
   OneOffBuyerSearch,
   OneOffBuyersReader,
+  type ManualOneOffBuyer,
   type OneOffBuyerSearchQuery,
 } from "../domain/ports/one-off-buyer.repository.js";
 
@@ -63,15 +64,20 @@ export class PrismaOneOffBuyerSearch extends OneOffBuyerSearch {
     super();
   }
 
-  async byName(query: OneOffBuyerSearchQuery): Promise<readonly OneOffBuyerState[]> {
+  async byName(query: OneOffBuyerSearchQuery): Promise<readonly ManualOneOffBuyer[]> {
     const rows = await this.prisma.oneOffBuyer.findMany({
       where: {
+        ledgerChoice: { not: "retail" },
         name: { contains: query.text, mode: "insensitive" },
         ...(query.legalEntityId === undefined ? {} : { legalEntityId: query.legalEntityId }),
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: query.limit,
     });
-    return rows.map(stateOf);
+    return rows
+      .map(stateOf)
+      .flatMap(({ ledgerChoice, ...buyer }) =>
+        ledgerChoice === "retail" ? [] : [{ ...buyer, ledgerChoice }],
+      );
   }
 }

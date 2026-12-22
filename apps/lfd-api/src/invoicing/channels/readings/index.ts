@@ -26,7 +26,13 @@
  * demande ici. Cf. `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 3.
  */
 export { ChorusStandings } from "./chorus-standings.js";
-export { EntityLedger, type LedgerPiece, type LedgerVatShare } from "./entity-ledger.js";
+export {
+  EntityLedger,
+  type LedgerPiece,
+  type LedgerSettlement,
+  type LedgerSettlementMeans,
+  type LedgerVatShare,
+} from "./entity-ledger.js";
 export { EntityYearInvoices } from "./entity-year-invoices.js";
 export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads.js";
 export { InvoicedPayers, type InvoicedPayer } from "./invoiced-payers.js";

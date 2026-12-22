@@ -18,7 +18,7 @@ export class LedgerExportCreatedEvent implements JournaledEvent {
       payload: {
         subjectLabel: this.entityName,
         reference: this.ledgerExport.reference,
-        pieceCount: this.ledgerExport.pieces.length,
+        pieceCount: this.ledgerExport.pieceCount,
       },
     };
   }

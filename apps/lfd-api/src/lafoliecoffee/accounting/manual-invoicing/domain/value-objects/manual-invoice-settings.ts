@@ -89,6 +89,7 @@ export function manualInvoiceSettingsOf(settings: ManualInvoiceSettings): Manual
  *
  * @throws {InvalidManualInvoicingReferenceError} un délai hors bornes, un moyen inconnu.
  * @throws {InvalidLedgerCodeError} un code « clients divers » hors de la forme `C…`.
+ * @throws {ReservedLedgerCodeError} le code des ventes aux particuliers.
  */
 export function enteredManualInvoiceSettings(
   settings: ManualInvoiceSettings,

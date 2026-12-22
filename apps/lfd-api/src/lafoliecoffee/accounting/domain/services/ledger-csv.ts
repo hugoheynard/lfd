@@ -2,7 +2,7 @@ import { CSV_BOM, CSV_SEPARATOR, csvEuros, csvQuoted } from "../../../../platfor
 import { InvalidLedgerDayError } from "../errors/ledger-export-errors.js";
 import type { LedgerLine } from "./ledger-entries.js";
 
-/** L'en-tête du format du cabinet, sept colonnes. */
+/** L'en-tête du format du cabinet, huit colonnes. */
 export const LEDGER_CSV_HEADERS = [
   "Journal",
   "Date",
@@ -11,6 +11,7 @@ export const LEDGER_CSV_HEADERS = [
   "Libellé écriture",
   "Débit",
   "Crédit",
+  "Canal",
 ] as const;
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/u;
@@ -34,6 +35,7 @@ function lineRow(line: LedgerLine): string {
     csvQuoted(line.label),
     line.debitCents === null ? "" : csvEuros(line.debitCents),
     line.creditCents === null ? "" : csvEuros(line.creditCents),
+    csvQuoted(line.channel),
   ].join(CSV_SEPARATOR);
 }
 

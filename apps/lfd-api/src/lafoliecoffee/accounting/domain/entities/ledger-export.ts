@@ -11,6 +11,15 @@ export interface ExportedPiece {
   readonly signedTtcCents: number;
 }
 
+/** Une vente à un particulier, ou un de ses mouvements, partie dans un fichier. */
+export interface ExportedRetailEntry {
+  readonly entryId: string;
+  /** Le numéro de commande. */
+  readonly number: string;
+  /** En négatif pour un remboursement. */
+  readonly signedTtcCents: number;
+}
+
 export interface LedgerExportState {
   readonly id: string;
   readonly reference: string;
@@ -18,11 +27,14 @@ export interface LedgerExportState {
   readonly legalEntityId: string;
   readonly createdAt: Date;
   readonly createdByStaffId: string;
+  /** Pièces, ventes et mouvements. */
+  readonly pieceCount: number;
   readonly netTtcCents: number;
   readonly firstNumber: string;
   readonly lastNumber: string;
   readonly csv: string;
   readonly pieces: readonly ExportedPiece[];
+  readonly retailEntries: readonly ExportedRetailEntry[];
 }
 
 /** Ce qu'il faut pour générer un fichier. */
@@ -37,21 +49,24 @@ export interface LedgerExportDraft {
   readonly createdByStaffId: string;
   /** Dans l'ordre des rangs. */
   readonly pieces: readonly ExportedPiece[];
+  /** Après les pièces, dans l'ordre d'enregistrement. */
+  readonly retailEntries: readonly ExportedRetailEntry[];
   readonly csv: string;
 }
 
 /**
  * **Un fichier de l'export comptable**, généré et figé. Il n'a aucun geste
  * pour changer, s'annuler ou rendre ses pièces (Hugo, 2026-12-17) : c'est ce
- * qui garantit qu'une pièce ne part pas deux fois.
+ * qui garantit qu'une pièce ou une vente ne part pas deux fois.
  */
 export class LedgerExport {
   private constructor(private readonly state: LedgerExportState) {}
 
   /** @throws {NothingToExportError} aucun fichier vide : le cabinet n'a rien à importer. */
   static generate(draft: LedgerExportDraft): LedgerExport {
-    const first = draft.pieces[0];
-    const last = draft.pieces.at(-1);
+    const contents = [...draft.pieces, ...draft.retailEntries];
+    const first = contents[0];
+    const last = contents.at(-1);
     if (first === undefined || last === undefined) {
       throw new NothingToExportError(draft.entityName);
     }
@@ -63,11 +78,13 @@ export class LedgerExport {
       legalEntityId: draft.legalEntityId,
       createdAt: draft.createdAt,
       createdByStaffId: draft.createdByStaffId,
-      netTtcCents: draft.pieces.reduce((total, piece) => total + piece.signedTtcCents, 0),
+      pieceCount: contents.length,
+      netTtcCents: contents.reduce((total, one) => total + one.signedTtcCents, 0),
       firstNumber: first.number,
       lastNumber: last.number,
       csv: draft.csv,
       pieces: draft.pieces,
+      retailEntries: draft.retailEntries,
     });
   }
 

@@ -1,3 +1,5 @@
+import type { LedgerExportsView } from "@lfd/backoffice-contracts";
+
 import {
   EntityLedger,
   type LedgerPiece,
@@ -8,6 +10,7 @@ import { RecordingPublisher } from "../../../../../platform/events/__tests__/rec
 import { IdGenerator } from "../../../../../platform/id/id-generator.js";
 import { InMemoryGestureIntentLedger } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js";
+import { FixedStaffAuthorDirectory } from "../../../../../staff/directory/domain/__tests__/fixed-staff-author-directory.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { LedgerAccount } from "../../../domain/entities/ledger-code-register.js";
 import type { LedgerExport, LedgerExportState } from "../../../domain/entities/ledger-export.js";
@@ -20,6 +23,7 @@ import {
   LedgerExportStartMissingError,
   NothingToExportError,
 } from "../../../domain/errors/ledger-export-errors.js";
+import { InvoiceCardAccountsReader } from "../../../domain/ports/invoice-card-accounts.reader.js";
 import { LedgerAccountsReader } from "../../../domain/ports/ledger-code-register.repository.js";
 import {
   LedgerExportRepository,
@@ -29,6 +33,7 @@ import {
 import {
   AccountingActivity,
   BTOB_SALES_ACTIVITY_ID,
+  BTOC_SALES_ACTIVITY_ID,
 } from "../../../manual-invoicing/domain/entities/accounting-activity.js";
 import type { OneOffBuyerState } from "../../../manual-invoicing/domain/entities/one-off-buyer.js";
 import { AccountingActivitiesReader } from "../../../manual-invoicing/domain/ports/accounting-activity.repository.js";
@@ -39,6 +44,12 @@ import {
   defaultManualInvoiceSettings,
   type ManualInvoiceSettings,
 } from "../../../manual-invoicing/domain/value-objects/manual-invoice-settings.js";
+import {
+  RetailLedgerReader,
+  type RetailLedgerEntry,
+} from "../../../retail-sales/domain/ports/retail-ledger.reader.js";
+import { RetailSaleAmounts } from "../../../retail-sales/domain/value-objects/retail-sale-amounts.js";
+import { ListLedgerExportsHandler } from "../../queries/list-ledger-exports.handler.js";
 import { LedgerPending } from "../../ledger-pending.service.js";
 import { GenerateLedgerExportCommand } from "../generate-ledger-export.command.js";
 import { GenerateLedgerExportHandler } from "../generate-ledger-export.handler.js";
@@ -106,12 +117,47 @@ class ExportsReader extends LedgerExportsReader {
     );
   }
 
+  startedEntityIds(): Promise<ReadonlySet<string>> {
+    return Promise.resolve(new Set(this.exports.saved.map(({ legalEntityId }) => legalEntityId)));
+  }
+
   all(): Promise<readonly LedgerExportRecord[]> {
     return Promise.resolve([]);
   }
 
   fileOf(): Promise<null> {
     return Promise.resolve(null);
+  }
+}
+
+/** Les ventes et mouvements, moins ceux déjà partis, comme la base. */
+class Retail extends RetailLedgerReader {
+  constructor(
+    readonly recorded: RetailLedgerEntry[],
+    private readonly exports: Exports,
+  ) {
+    super();
+  }
+
+  pending(): Promise<readonly RetailLedgerEntry[]> {
+    const gone = new Set(
+      this.exports.saved.flatMap(({ retailEntries }) => retailEntries.map((one) => one.entryId)),
+    );
+    return Promise.resolve(this.recorded.filter((one) => !gone.has(one.id)));
+  }
+}
+
+/** Chaque lot demandé est retenu : le canal se lit en une fois. */
+class CardAccounts extends InvoiceCardAccountsReader {
+  readonly asked: (readonly string[])[] = [];
+
+  constructor(private readonly known: ReadonlyMap<string, readonly string[]>) {
+    super();
+  }
+
+  accountsOf(ids: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>> {
+    this.asked.push(ids);
+    return Promise.resolve(new Map([...this.known].filter(([id]) => ids.includes(id))));
   }
 }
 
@@ -158,6 +204,15 @@ const ACTIVITIES = [
     accounts: [
       { ratePercent: 20, effectiveFrom: SEED_DAY, account: "706100" },
       { ratePercent: 20, effectiveFrom: "2026-03-10", account: "706200" },
+    ],
+  }),
+  AccountingActivity.restore({
+    id: BTOC_SALES_ACTIVITY_ID,
+    name: "BTOC - ventes PF",
+    accounts: [
+      { ratePercent: 20, effectiveFrom: SEED_DAY, account: "701410" },
+      { ratePercent: 10, effectiveFrom: SEED_DAY, account: "701411" },
+      { ratePercent: 5.5, effectiveFrom: SEED_DAY, account: "701412" },
     ],
   }),
 ];
@@ -230,7 +285,27 @@ interface Manual {
   readonly pieceActivities?: ReadonlyMap<string, string>;
   readonly oneOffs?: readonly OneOffBuyerState[];
   readonly sundryCode?: string | null;
+  readonly retail?: readonly RetailLedgerEntry[];
+  readonly cardAccounts?: ReadonlyMap<string, readonly string[]>;
 }
+
+/** 21,00 € à 5,5 %, encaissés chez Stripe. */
+function retailEntry(overrides: Partial<RetailLedgerEntry> = {}): RetailLedgerEntry {
+  return {
+    id: "sale_1",
+    saleId: "sale_1",
+    kind: "retail_sale",
+    legalEntityId: ENTITY,
+    orderNumber: "CMD-1",
+    day: "2026-03-05",
+    amounts: RetailSaleAmounts.of([{ rate: 5.5, htCents: 1_990, vatCents: 110, ttcCents: 2_100 }]),
+    paymentAccounts: ["lfc-stripe"],
+    ...overrides,
+  };
+}
+
+const REFUND = retailEntry({ id: "mv_1", kind: "refund", day: "2026-03-08" });
+const CANCELLATION = retailEntry({ id: "mv_2", kind: "cancellation", day: "2026-03-09" });
 
 function piece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
   return {
@@ -244,6 +319,7 @@ function piece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
     vatShares: [{ rate: 20, taxableBaseCents: 10_000, vatCents: 2_000 }],
+    settlement: { invoiceId: overrides.id ?? "inv_1", means: "bank_transfer" },
     ...overrides,
   };
 }
@@ -252,6 +328,9 @@ interface World {
   readonly ledger: Ledger;
   readonly exports: Exports;
   readonly events: RecordingPublisher;
+  readonly retail: Retail;
+  readonly cards: CardAccounts;
+  readonly view: () => Promise<LedgerExportsView>;
   /** Une intention neuve à chaque appel, sauf clé donnée. */
   readonly generate: (upTo?: string | null, intentKey?: string) => Promise<string>;
   readonly csv: () => string;
@@ -262,6 +341,8 @@ function world(pieces: readonly LedgerPiece[], known = [ENTITY], manual: Manual 
   const exports = new Exports();
   const events = new RecordingPublisher();
   const clock = new FixedClock(new Date("2026-12-31T23:30:00.000Z"));
+  const retail = new Retail([...(manual.retail ?? [])], exports);
+  const cards = new CardAccounts(manual.cardAccounts ?? new Map());
   const pending = new LedgerPending(
     ledger,
     new ExportsReader(exports),
@@ -270,6 +351,8 @@ function world(pieces: readonly LedgerPiece[], known = [ENTITY], manual: Manual 
     new Activities(),
     new OneOffs(manual.oneOffs ?? []),
     new Settings(manual.sundryCode ?? null),
+    retail,
+    cards,
   );
   const handler = new GenerateLedgerExportHandler(
     new KnownEntities(known),
@@ -286,6 +369,15 @@ function world(pieces: readonly LedgerPiece[], known = [ENTITY], manual: Manual 
     ledger,
     exports,
     events,
+    retail,
+    cards,
+    view: () =>
+      new ListLedgerExportsHandler(
+        pending,
+        new ExportsReader(exports),
+        new KnownEntities(known),
+        new FixedStaffAuthorDirectory(),
+      ).execute(),
     generate: (upTo = null, intentKey) => {
       intents += 1;
       return handler.execute(
@@ -414,12 +506,12 @@ describe("GenerateLedgerExportHandler — une pièce ne part qu'une fois", () =>
 
     expect(w.exports.saved[0]?.netTtcCents).toBe(10_800);
     expect(w.csv().split("\r\n").slice(1, -1)).toEqual([
-      `"VE3";"02/03/2026";"FA-000001";"CCHIRAC";"JACQUES CHIRAC SAS";120,00;`,
-      `"VE3";"02/03/2026";"FA-000001";"701400";"JACQUES CHIRAC SAS";;100,00`,
-      `"VE3";"02/03/2026";"FA-000001";"445700";"JACQUES CHIRAC SAS";;20,00`,
-      `"VE3";"02/03/2026";"FA-000002";"CCHIRAC";"JACQUES CHIRAC SAS";;12,00`,
-      `"VE3";"02/03/2026";"FA-000002";"701400";"JACQUES CHIRAC SAS";10,00;`,
-      `"VE3";"02/03/2026";"FA-000002";"445700";"JACQUES CHIRAC SAS";2,00;`,
+      `"VE3";"02/03/2026";"FA-000001";"CCHIRAC";"JACQUES CHIRAC SAS";120,00;;"virement"`,
+      `"VE3";"02/03/2026";"FA-000001";"701400";"JACQUES CHIRAC SAS";;100,00;"virement"`,
+      `"VE3";"02/03/2026";"FA-000001";"445700";"JACQUES CHIRAC SAS";;20,00;"virement"`,
+      `"VE3";"02/03/2026";"FA-000002";"CCHIRAC";"JACQUES CHIRAC SAS";;12,00;"virement"`,
+      `"VE3";"02/03/2026";"FA-000002";"701400";"JACQUES CHIRAC SAS";10,00;;"virement"`,
+      `"VE3";"02/03/2026";"FA-000002";"445700";"JACQUES CHIRAC SAS";2,00;;"virement"`,
     ]);
     expect(w.events.published).toHaveLength(1);
     expect(w.ledger.applications).toEqual(["lafoliecoffee"]);
@@ -513,5 +605,156 @@ describe("GenerateLedgerExportHandler — les comptes", () => {
     await expect(
       world([person], [ENTITY], { oneOffs, sundryCode: null }).generate("FA-000001"),
     ).rejects.toBeInstanceOf(LedgerExportStartIncompleteError);
+  });
+});
+
+describe("GenerateLedgerExportHandler — les ventes aux particuliers", () => {
+  const rowsOf = (w: World): readonly string[] => w.csv().split("\r\n").slice(1, -1);
+
+  it("suivent les pièces, une écriture par vente et par mouvement, une seule fois", async () => {
+    const w = world([FIRST, SECOND], [ENTITY], { retail: [retailEntry(), REFUND, CANCELLATION] });
+    await w.generate("FA-000001");
+    await w.generate();
+
+    expect(rowsOf(w).slice(3)).toEqual([
+      `"VE3";"05/03/2026";"CMD-1";"CLFCCLIENPART";"Particulier CMD-1";21,00;;"stripe_lfc"`,
+      `"VE3";"05/03/2026";"CMD-1";"701412";"Particulier CMD-1";;19,90;"stripe_lfc"`,
+      `"VE3";"05/03/2026";"CMD-1";"445702";"Particulier CMD-1";;1,10;"stripe_lfc"`,
+      `"VE3";"08/03/2026";"CMD-1";"CLFCCLIENPART";"Particulier CMD-1 remboursement";;21,00;"stripe_lfc"`,
+      `"VE3";"08/03/2026";"CMD-1";"701412";"Particulier CMD-1 remboursement";19,90;;"stripe_lfc"`,
+      `"VE3";"08/03/2026";"CMD-1";"445702";"Particulier CMD-1 remboursement";1,10;;"stripe_lfc"`,
+      `"VE3";"09/03/2026";"CMD-1";"CLFCCLIENPART";"Particulier CMD-1 remboursement annulé";21,00;;"stripe_lfc"`,
+      `"VE3";"09/03/2026";"CMD-1";"701412";"Particulier CMD-1 remboursement annulé";;19,90;"stripe_lfc"`,
+      `"VE3";"09/03/2026";"CMD-1";"445702";"Particulier CMD-1 remboursement annulé";;1,10;"stripe_lfc"`,
+    ]);
+    expect(w.exports.saved.at(-1)).toMatchObject({
+      pieceCount: 4,
+      netTtcCents: 12_000 + 2_100,
+      firstNumber: "FA-000002",
+      lastNumber: "CMD-1",
+      fileName: "VE3-2027-0002_FA-000002_CMD-1.csv",
+    });
+    await expect(w.generate()).rejects.toBeInstanceOf(NothingToExportError);
+  });
+
+  it("n'entrent pas dans le premier fichier, et attendent le suivant", async () => {
+    const w = world([FIRST], [ENTITY], { retail: [retailEntry()] });
+    await w.generate("FA-000001");
+    expect(w.exports.saved[0]).toMatchObject({ pieceCount: 1, retailEntries: [] });
+
+    await w.generate();
+    expect(w.exports.saved[1]).toMatchObject({
+      pieceCount: 1,
+      firstNumber: "CMD-1",
+      lastNumber: "CMD-1",
+      pieces: [],
+    });
+  });
+
+  it("montrent leur société quand elle n'a plus aucune pièce émise à lire", async () => {
+    const w = world([FIRST], [ENTITY], { retail: [retailEntry()] });
+    await w.generate("FA-000001");
+    w.ledger.issued.splice(0);
+
+    expect((await w.view()).entities).toEqual([
+      expect.objectContaining({ legalEntityId: ENTITY, readyCount: 1, startChoices: null }),
+    ]);
+  });
+
+  it("retiennent la seule vente au taux sans compte, nommée, et ses mouvements avec elle", async () => {
+    const amounts = RetailSaleAmounts.of([
+      { rate: 2.1, htCents: 100, vatCents: 2, ttcCents: 102 },
+      { rate: 5.5, htCents: 1_990, vatCents: 110, ttcCents: 2_100 },
+    ]);
+    const held = retailEntry({ id: "sale_2", saleId: "sale_2", orderNumber: "CMD-2", amounts });
+    // Ce remboursement-là n'a que des taux connus : seul, il partirait sans sa vente.
+    const itsRefund = retailEntry({
+      id: "mv_9",
+      saleId: "sale_2",
+      orderNumber: "CMD-2",
+      kind: "refund",
+    });
+    const w = world([FIRST], [ENTITY], { retail: [held, retailEntry(), itsRefund] });
+    await w.generate("FA-000001");
+    const [entity] = (await w.view()).entities;
+    expect(entity?.readyCount).toBe(1);
+    expect(entity?.blocked.map(({ number }) => number)).toEqual(["CMD-2", "CMD-2"]);
+    expect(entity?.blocked[0]?.message).toMatch(/CMD-2.*2,1 %.*BTOC - ventes PF/u);
+
+    await w.generate();
+    expect(w.exports.saved.at(-1)?.retailEntries.map((one) => one.entryId)).toEqual(["sale_1"]);
+  });
+
+  it("écartent la facture d'un particulier et son avoir, et en disent le nombre", async () => {
+    const buyer: OneOffBuyerState = { ...commonPerson("oneoff_r"), ledgerChoice: "retail" };
+    const invoiced = piece({ id: "inv_r", number: "FA-000002", payerCompanyId: "oneoff_r" });
+    const credited = piece({ ...invoiced, id: "cn_r", number: "FA-000003", type: "381" });
+    const w = world([FIRST, invoiced, credited], [ENTITY], { oneOffs: [buyer] });
+
+    expect((await w.view()).entities).toEqual([
+      expect.objectContaining({
+        readyCount: 1,
+        blocked: [],
+        startChoices: ["FA-000001"],
+        retailInvoicesSetAside: 2,
+      }),
+    ]);
+    await w.generate("FA-000001");
+    await expect(w.generate()).rejects.toBeInstanceOf(NothingToExportError);
+  });
+});
+
+describe("GenerateLedgerExportHandler — le canal", () => {
+  const channels = (w: World): readonly string[] =>
+    w
+      .csv()
+      .split("\r\n")
+      .slice(1, -1)
+      .filter((row) => row.includes('"CCHIRAC"'))
+      .map((row) => row.split(";").at(-1) ?? "");
+
+  it("dit le moyen prévu, ou le compte qui a encaissé, et suit la facture qu'un avoir corrige", async () => {
+    const settled = (
+      id: string,
+      means: LedgerPiece["settlement"]["means"],
+      over: Partial<LedgerPiece> = {},
+    ): LedgerPiece => piece({ id, number: id, settlement: { invoiceId: id, means }, ...over });
+    const w = world(
+      [
+        settled("debit", "direct_debit"),
+        settled("transfer", "bank_transfer"),
+        settled("link", "card_due"),
+        settled("none", "none"),
+        settled("card", "card_paid"),
+        settled("two", "card_paid"),
+        settled("ghost", "card_paid"),
+        settled("credit", "card_paid", {
+          type: "381",
+          settlement: { invoiceId: "card", means: "card_paid" },
+        }),
+      ],
+      [ENTITY],
+      {
+        cardAccounts: new Map([
+          ["card", ["lfc-stripe"]],
+          ["two", ["lfc-caisse-epargne", "autre-compte"]],
+        ]),
+      },
+    );
+
+    await w.generate("credit");
+
+    expect(channels(w)).toEqual([
+      '"prelevement"',
+      '"virement"',
+      '"lien"',
+      '""',
+      '"stripe_lfc"',
+      '"ce_lfc+autre-compte"',
+      // Aucun paiement connu : rien n'est supposé.
+      '""',
+      '"stripe_lfc"',
+    ]);
+    expect(w.cards.asked).toEqual([["card", "two", "ghost"]]);
   });
 });

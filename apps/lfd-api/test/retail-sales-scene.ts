@@ -78,6 +78,7 @@ export async function sellingEntity(ctx: E2eContext, exported = true): Promise<s
           createdAt: new Date(daysAgo(1)),
           createdByStaffId: E2E_STAFF_ID,
           pieces: [{ invoiceId: "inv_1", number: "FA-1", signedTtcCents: 100 }],
+          retailEntries: [],
           csv: "VE3",
         }),
       ),

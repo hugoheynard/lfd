@@ -17,6 +17,7 @@
   "test/accounting-flow-rate.e2e-spec.ts": 19213,
   "test/accounting-ledger-accounts.e2e-spec.ts": 11057,
   "test/accounting-ledger-export.e2e-spec.ts": 12085,
+  "test/accounting-ledger-retail-export.e2e-spec.ts": 45000,
   "test/accounting-legal-entity.e2e-spec.ts": 7132,
   "test/accounting-order-adjustment-state.e2e-spec.ts": 22808,
   "test/accounting-pointage-budget.e2e-spec.ts": 13846,

@@ -1,8 +1,17 @@
 import { LEDGER_CODE_MAX_LENGTH, LEDGER_CODE_PATTERN } from "@lfd/backoffice-contracts";
 
-import { InvalidLedgerCodeError } from "../errors/ledger-account-errors.js";
+import {
+  InvalidLedgerCodeError,
+  ReservedLedgerCodeError,
+} from "../errors/ledger-account-errors.js";
 
 const PREFIX = "C";
+
+/**
+ * Le compte commun des ventes aux particuliers, dans l'export comptable :
+ * aucun client, ni les « clients divers », ne peut le porter.
+ */
+export const RETAIL_CUSTOMERS_LEDGER_CODE = "CLFCCLIENPART";
 
 /** Le premier rang d'un homonyme : le premier client garde le code nu. */
 const FIRST_HOMONYM_RANK = 2;
@@ -37,17 +46,24 @@ const TRAILING_FORM = new RegExp(`(?:^|[\\s,(])(?:${ANY_FORM})\\)?$`, "u");
 export class LedgerCode {
   private constructor(readonly value: string) {}
 
-  /** @throws {InvalidLedgerCodeError} */
+  /**
+   * @throws {InvalidLedgerCodeError}
+   * @throws {ReservedLedgerCodeError} le code des particuliers.
+   */
   static of(raw: string): LedgerCode {
     const value = raw.trim();
     if (!LEDGER_CODE_PATTERN.test(value) || value.length > LEDGER_CODE_MAX_LENGTH) {
       throw new InvalidLedgerCodeError(raw);
     }
+    if (value === RETAIL_CUSTOMERS_LEDGER_CODE) {
+      throw new ReservedLedgerCodeError(value);
+    }
     return new LedgerCode(value);
   }
 
   /**
-   * Le code proposé pour un nom, au premier rang libre. `null` quand le nom
+   * Le code proposé pour un nom, au premier rang libre, jamais celui des
+   * particuliers. `null` quand le nom
    * n'a ni lettre ni chiffre latin : un code ne s'invente pas.
    */
   static propose(legalName: string, taken: ReadonlySet<string>): LedgerCode | null {
@@ -59,7 +75,7 @@ export class LedgerCode {
       const suffix = rank < FIRST_HOMONYM_RANK ? "" : `-${String(rank)}`;
       const room = LEDGER_CODE_MAX_LENGTH - PREFIX.length - suffix.length;
       const value = `${PREFIX}${body.slice(0, room)}${suffix}`;
-      if (!taken.has(value)) {
+      if (value !== RETAIL_CUSTOMERS_LEDGER_CODE && !taken.has(value)) {
         return new LedgerCode(value);
       }
     }

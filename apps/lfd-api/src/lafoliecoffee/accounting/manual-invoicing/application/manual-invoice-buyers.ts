@@ -14,6 +14,7 @@ import {
   ManualInvoiceCompanyNotFoundError,
   OneOffBuyerNotFoundError,
   OneOffLedgerCodeUnproposableError,
+  RetailBuyerInManualInvoiceError,
   SundryCustomersCodeMissingError,
 } from "../domain/errors/manual-invoice-issuance-errors.js";
 import {
@@ -67,6 +68,7 @@ export class ManualInvoiceBuyers {
    * @throws {SundryCustomersCodeMissingError} « clients divers » sans code réglé.
    * @throws {OneOffLedgerCodeUnproposableError} le nom ne donne aucun code.
    * @throws {OneOffBuyerNotFoundError} le ponctuel repris est inconnu, ou d'une autre société.
+   * @throws {RetailBuyerInManualInvoiceError} le ponctuel repris est celui d'une vente à un particulier.
    */
   async resolve(
     payload: ManualInvoiceBuyerPayload,
@@ -122,6 +124,9 @@ export class ManualInvoiceBuyers {
     const [state] = await this.knownOneOffs.byIds([oneOffBuyerId]);
     if (state === undefined || state.legalEntityId !== legalEntityId) {
       throw new OneOffBuyerNotFoundError(oneOffBuyerId);
+    }
+    if (state.ledgerChoice === "retail") {
+      throw new RetailBuyerInManualInvoiceError(state.name);
     }
     if (state.ledgerChoice === "common" && context.settings.sundryCustomersLedgerCode === null) {
       throw new SundryCustomersCodeMissingError(context.entityName);

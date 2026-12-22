@@ -78,7 +78,8 @@ export function movementColumns(
   };
 }
 
-function movementOf(row: MovementRow): RetailSaleMovement {
+/** @throws {RetailSaleUnreadableError} une colonne à la forme inconnue. */
+export function movementOf(row: MovementRow): RetailSaleMovement {
   return {
     id: row.id,
     refundId: row.refundId,
