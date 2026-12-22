@@ -7,13 +7,31 @@ import { OrderRevisionGateway } from '../../order-revision/order-revision.gatewa
 import { ROWS } from '../order-rows.fixture';
 import { OrderDetail } from './order-detail';
 
+/** Laisse passer les lectures d'ouverture du tiroir. */
+const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
+
 describe('OrderDetail', () => {
   let fixture: ComponentFixture<OrderDetail>;
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  /** Ce que `GET /orders/:id` rend à l'ouverture ; `null` : lecture échouée. */
+  let opened: { readonly receiptAvailable?: boolean } | null = null;
+
+  /** Le tiroir rouvert sur un détail qui porte (ou non) `receiptAvailable`. */
+  const reopen = async (detail: { readonly receiptAvailable?: boolean } | null): Promise<void> => {
+    opened = detail;
+    fixture = TestBed.createComponent(OrderDetail);
+    fixture.componentRef.setInput('order', ROWS[0]);
+    fixture.detectChanges();
+    await settled();
+    fixture.detectChanges();
+  };
+  const receipt = (): HTMLButtonElement | null =>
+    el().querySelector<HTMLButtonElement>('button[data-receipt]');
   const stars = (): HTMLButtonElement[] => Array.from(el().querySelectorAll('button.star'));
 
   beforeEach(() => {
+    opened = null;
     TestBed.configureTestingModule({
       imports: [OrderDetail],
       providers: [
@@ -27,7 +45,16 @@ describe('OrderDetail', () => {
         {
           provide: OrderRevisionGateway,
           useValue: {
-            order: () => Promise.resolve(null),
+            order: () =>
+              Promise.resolve(
+                opened === null
+                  ? null
+                  : {
+                      revisability: { revisable: false, code: 'fulfilled', until: null },
+                      paymentStatus: 'paid',
+                      ...opened,
+                    },
+              ),
             changeRequest: () => Promise.resolve(null),
           },
         },
@@ -197,6 +224,27 @@ describe('OrderDetail', () => {
       expect(el().querySelector('button[data-delivery-note]')).toBeNull();
     },
   );
+
+  it('offre « Télécharger le reçu » après la confirmation, et remonte la demande', async () => {
+    await reopen({ receiptAvailable: true });
+    let asked = 0;
+    fixture.componentInstance.receiptRequested.subscribe(() => (asked += 1));
+
+    expect(receipt()?.textContent?.trim()).toBe('Télécharger le reçu');
+    expect(receipt()?.previousElementSibling?.textContent?.trim()).toBe(FR.orders.purchaseOrder);
+    receipt()?.click();
+    expect(asked).toBe(1);
+  });
+
+  it.each([
+    ['faux', { receiptAvailable: false }],
+    ['absent', {}],
+    ['illisible', null],
+  ])('ne montre aucun reçu quand `receiptAvailable` est %s', async (_case, detail) => {
+    await reopen(detail);
+    expect(receipt()).toBeNull();
+    expect(el().textContent).not.toContain(FR.orders.receipt);
+  });
 
   it('remonte le signalement sans choisir la surface qui l’accueille', () => {
     let raised = 0;

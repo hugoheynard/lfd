@@ -2,18 +2,20 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SectionTitle } from '@lfd/b2b-ui/order';
-import type { IssuedInvoiceSummaryView } from '@lfd/contracts';
+import type { AdminOrderView, IssuedInvoiceSummaryView } from '@lfd/contracts';
 import type {
   AdminDeliveryNoteView,
   OrderMailView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { FoldButtonComponent } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../../comptabilite/issued-invoices.service';
+import { NotifyService } from '../../notify.service';
 import { PdfPrinter } from '../../shared/print-pdf/pdf-printer';
 import { adminOrder } from '../__tests__/admin-order-fixture';
 import { DeliveryNotesService } from '../delivery-notes.service';
@@ -86,18 +88,24 @@ const MAIL: OrderMailView = {
 
 const PDF = new Blob(['%PDF-1.3'], { type: 'application/pdf' });
 
-async function render(notes: readonly AdminDeliveryNoteView[] = [NOTE]) {
+async function render(
+  notes: readonly AdminDeliveryNoteView[] = [NOTE],
+  order: AdminOrderView = adminOrder(),
+) {
   const printer = { print: vi.fn(), download: vi.fn() };
   const sheetPdf = vi.fn(async () => PDF);
+  const receiptPdf = vi.fn(async (_id: string): Promise<Blob> => PDF);
+  const notifyError = vi.fn();
   const permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'mail_sends:read'];
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       OrderMailsStore,
       { provide: PdfPrinter, useValue: printer },
+      { provide: NotifyService, useValue: { error: notifyError } },
       {
         provide: AdminOrdersService,
-        useValue: { sheetPdf, mails: async () => ({ items: [MAIL] }) },
+        useValue: { sheetPdf, receiptPdf, mails: async () => ({ items: [MAIL] }) },
       },
       {
         provide: DeliveryNotesService,
@@ -129,14 +137,14 @@ async function render(notes: readonly AdminDeliveryNoteView[] = [NOTE]) {
     },
   });
   const fixture = TestBed.createComponent(OrderDocumentsPanel);
-  fixture.componentRef.setInput('order', adminOrder());
+  fixture.componentRef.setInput('order', order);
   fixture.detectChanges();
   for (let i = 0; i < 3; i++) {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await fixture.whenStable();
     fixture.detectChanges();
   }
-  return { el: fixture.nativeElement as HTMLElement, printer, sheetPdf };
+  return { el: fixture.nativeElement as HTMLElement, printer, sheetPdf, receiptPdf, notifyError };
 }
 
 const group = (el: HTMLElement, key: string) => el.querySelector(`[data-doc-group="${key}"]`);
@@ -234,5 +242,45 @@ describe('OrderDocumentsPanel — l’onglet « Documents »', () => {
       'version d’origine non conservée (bon antérieur au 2026-11-25)',
     );
     expect(el.querySelector('[data-delivery-note-origin]')).toBeNull();
+  });
+
+  const receipt = (el: HTMLElement) => el.querySelector('[data-order-document="receipt"]');
+  const withReceipt = () => render([NOTE], { ...adminOrder(), receiptAvailable: true });
+
+  it('le reçu d’un particulier se range après les bons et factures, téléchargeable et imprimable', async () => {
+    const { el, printer, receiptPdf } = await withReceipt();
+    const row = receipt(el);
+    expect(row?.querySelector('.dr-title')?.textContent?.trim()).toBe('Reçu');
+    expect(row?.textContent).not.toMatch(/ticket|facture/iu);
+
+    row?.querySelector<HTMLButtonElement>('[data-doc-download]')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(receiptPdf).toHaveBeenCalledWith('ord_9');
+    expect(printer.download).toHaveBeenCalledWith(PDF, 'LFC-ORD-9-BOULANGERIE-MARTIN-SAS-recu.pdf');
+
+    row?.querySelector<HTMLButtonElement>('[data-doc-print]')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(printer.print).toHaveBeenCalledWith(PDF);
+  });
+
+  it('aucune ligne de reçu sans vente enregistrée, ni pour un pro', async () => {
+    const { el } = await render([NOTE], { ...adminOrder(), receiptAvailable: false });
+    expect(receipt(el)).toBeNull();
+    TestBed.resetTestingModule();
+    expect(receipt((await render()).el)).toBeNull();
+  });
+
+  it('un refus du reçu s’affiche avec la phrase du serveur, arrivée en fichier', async () => {
+    const { el, printer, receiptPdf, notifyError } = await withReceipt();
+    const refusal = new HttpErrorResponse({
+      status: 404,
+      error: new Blob([JSON.stringify({ message: 'La vente n’est pas encore enregistrée.' })]),
+    });
+    receiptPdf.mockRejectedValueOnce(refusal);
+    receipt(el)?.querySelector<HTMLButtonElement>('[data-doc-download]')?.click();
+    await vi.waitFor(() => {
+      expect(notifyError).toHaveBeenCalledWith(refusal, 'La vente n’est pas encore enregistrée.');
+    });
+    expect(printer.download).not.toHaveBeenCalled();
   });
 });

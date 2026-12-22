@@ -383,6 +383,15 @@ export class AdminOrdersService {
     );
   }
 
+  /** `GET /admin/orders/:id/recu.pdf` — le reçu d'une vente à un particulier. */
+  async receiptPdf(id: string): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${B2B_API_BASE}/admin/orders/${encodeURIComponent(id)}/recu.pdf`, {
+        responseType: 'blob',
+      }),
+    );
+  }
+
   async sheetPdf(id: string): Promise<Blob> {
     return firstValueFrom(
       this.http.get(`${B2B_API_BASE}/admin/orders/${encodeURIComponent(id)}/bon.pdf`, {

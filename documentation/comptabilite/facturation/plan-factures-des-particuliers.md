@@ -3,7 +3,7 @@
 > 🟡 **Plan validé par Hugo le 2026-12-22**, à bâtir : R1 à R4.
 > R1 et la partie API de R2 sont écrits
 > ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production ;
-> la partie API de R3 aussi (§ 2.3), ses boutons restent à poser.
+> R3 aussi (§ 2.3), téléchargements du client et de l'équipe compris.
 > Relu par `vitruve` le même jour, ses dix objections traitées.
 > Décidé par Hugo le même jour : un **reçu** par vente et une **facture sur
 > demande** seulement ; toutes les ventes dans l'export comptable sous

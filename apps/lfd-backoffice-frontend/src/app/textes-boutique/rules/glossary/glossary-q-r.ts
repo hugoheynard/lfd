@@ -19,6 +19,8 @@ export const GLOSSARY_Q_R: Readonly<Record<string, string>> = {
   reasonsFailed: 'Raisons illisibles',
   reasonsLoading: 'Chargement des raisons',
   reasonsRetry: 'Raisons — réessayer',
+  receipt: 'Reçu — bouton de téléchargement',
+  receiptFailed: 'Reçu non téléchargé',
   received: 'Reçue le',
   recapContent: 'Récapitulatif — contenu',
   recapDelivery: 'Récapitulatif — livraison',

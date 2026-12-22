@@ -5,6 +5,7 @@ import { orderDocumentFileName, type AdminOrderView } from '@lfd/contracts';
 import { FoldButtonComponent } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
+import { blobRefusalMessage } from '../../shared/download/blob-refusal';
 import { PdfPrinter } from '../../shared/print-pdf/pdf-printer';
 import { isOrderSheet } from '../commande-page/order-sheet-key';
 import { orderDocumentCustomer } from '../order-document-customer';
@@ -17,11 +18,22 @@ import { OrderSalesTermsCard } from '../order-sales-terms-card/order-sales-terms
 import { AdminOrdersService } from '../orders.service';
 
 /**
+ * Le reçu d'une vente à un particulier, bâti par le serveur sur la vente
+ * enregistrée. Jamais « ticket de caisse » ni « facture ».
+ */
+const RECEIPT: OrderDocument = {
+  key: 'receipt',
+  label: 'Reçu',
+  icon: 'receipt',
+  hint: 'Établi sur la vente enregistrée.',
+};
+
+/**
  * **L'onglet « Documents » d'une commande** — une seule liste, rangée par
  * groupes, chaque ligne sur le même modèle (`app-document-row`) :
  *
  * - **Pièces** : la confirmation de commande, les bons de livraison, la
- *   facture et les avoirs — chacune « Télécharger » et « Imprimer » ; une
+ *   facture et les avoirs, le reçu d'un particulier — chacune « Télécharger » et « Imprimer » ; une
  *   pièce qui n'existe pas encore dit pourquoi, sans bouton ;
  * - **Envois** : chaque e-mail, son objet, sa date, son étape ;
  * - **Conditions** : les CGV de la commande, avec leur PDF ;
@@ -61,36 +73,51 @@ export class OrderDocumentsPanel {
   );
   /** La confirmation de commande, en tête des pièces. */
   protected readonly sheet = computed(() => this.documents().filter((d) => isOrderSheet(d.key)));
-  /** Les autres pièces de la commande elle-même (la facture du mois), après les bons et factures. */
-  protected readonly others = computed(() => this.documents().filter((d) => !isOrderSheet(d.key)));
+  /**
+   * Les autres pièces de la commande elle-même, après les bons et factures : le
+   * reçu quand il existe, puis la facture du mois.
+   */
+  protected readonly others = computed<readonly OrderDocument[]>(() => [
+    ...(this.order().receiptAvailable === true ? [RECEIPT] : []),
+    ...this.documents().filter((d) => !isOrderSheet(d.key)),
+  ]);
   /** Le client que les documents impriment — il entre dans le nom des fichiers. */
   protected readonly customerName = computed(() => orderDocumentCustomer(this.order()));
 
   protected download(key: string): void {
-    void this.withSheet(key, (blob, order) => {
+    void this.withPdf(key, (blob, order) => {
       this.printer.download(
         blob,
-        orderDocumentFileName(order.orderNumber, orderDocumentCustomer(order), 'confirmation'),
+        orderDocumentFileName(
+          order.orderNumber,
+          orderDocumentCustomer(order),
+          key === RECEIPT.key ? 'recu' : 'confirmation',
+        ),
       );
     });
   }
 
   protected print(key: string): void {
-    void this.withSheet(key, (blob) => {
+    void this.withPdf(key, (blob) => {
       this.printer.print(blob);
     });
   }
 
   /**
-   * Le bon de commande est la seule pièce de la commande elle-même qui existe
-   * en PDF : c'est le MÊME document que celui du client, sous la même clé
-   * d'archive. La facture du mois n'a pas de bouton — elle est indisponible.
+   * Deux pièces de la commande elle-même existent en PDF : la confirmation — le
+   * MÊME document que celui du client, sous la même clé d'archive — et le reçu
+   * d'un particulier. La facture du mois n'a pas de bouton : elle est
+   * indisponible.
    */
-  private async withSheet(
+  private async withPdf(
     key: string,
     use: (blob: Blob, order: AdminOrderView) => void,
   ): Promise<void> {
     const order = this.order();
+    if (key === RECEIPT.key) {
+      await this.withReceipt(order, use);
+      return;
+    }
     if (!isOrderSheet(key)) {
       return;
     }
@@ -98,6 +125,18 @@ export class OrderDocumentsPanel {
       use(await this.api.sheetPdf(order.id), order);
     } catch {
       this.notify.error("La confirmation de commande n'a pas pu être lue.");
+    }
+  }
+
+  /** Un refus du reçu dit pourquoi la vente manque : la phrase du serveur, telle quelle. */
+  private async withReceipt(
+    order: AdminOrderView,
+    use: (blob: Blob, order: AdminOrderView) => void,
+  ): Promise<void> {
+    try {
+      use(await this.api.receiptPdf(order.id), order);
+    } catch (error) {
+      this.notify.error(error, await blobRefusalMessage(error));
     }
   }
 }

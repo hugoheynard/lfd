@@ -7673,6 +7673,20 @@
           "variables": []
         },
         {
+          "key": "orders.receipt",
+          "fr": "Télécharger le reçu",
+          "en": "Download the receipt",
+          "it": "Scarica la ricevuta",
+          "variables": []
+        },
+        {
+          "key": "orders.receiptFailed",
+          "fr": "Le reçu n’a pas pu être téléchargé. Réessayez dans un instant.",
+          "en": "The receipt could not be downloaded. Please try again in a moment.",
+          "it": "Non è stato possibile scaricare la ricevuta. Riprova tra un istante.",
+          "variables": []
+        },
+        {
           "key": "orders.reorder",
           "fr": "Recommander à l’identique",
           "en": "Order the same again",
