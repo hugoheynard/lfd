@@ -147,31 +147,48 @@ apporté, bougies au dessert »).
 - **C'est une information, pas une commande** : un gâteau à fournir se convient avec
   l'équipe. L'écran le dit au client.
 
-## 6. Les allergènes de La Folie Coffee : partager, sans déménager
+## 6. Les allergènes : un bloc à part, partagé
 
-Hugo propose d'extraire la base des allergènes. **D'accord pour une seule base ;
-je recommande de ne pas déplacer ses tables.** Le référentiel (PIM) la garde et
-**publie une lecture** que `seating` consomme.
+**Décidé par Hugo le 2026-12-22 : la liste des allergènes sort du référentiel.** Elle
+a deux usages, les fiches produit et les convives : elle n'appartient plus au
+catalogue.
 
-|                              | **Une porte de lecture (recommandé)** | Un bloc `allergens` à part                                                                                         |
-| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Une seule liste              | oui                                   | oui                                                                                                                |
-| Ce qui change au référentiel | un canal en plus                      | 22 fichiers qui l'importent hors de son dossier, plus une clé étrangère des ingrédients à couper                   |
-| Risque pour l'existant       | aucun geste existant ne change        | les étiquettes de produits **en vente** passent par là ; des tables en production à déplacer en trois déploiements |
-| Si on change d'avis          | seul `seating` voit la porte          | —                                                                                                                  |
+| Ce qui part dans le bloc `allergens`                   | Ce qui reste au référentiel (PIM)                              |
+| ------------------------------------------------------ | -------------------------------------------------------------- |
+| la liste : catégories, allergènes, libellés, archivage | ce que contient chaque produit et chaque ingrédient            |
+| ses règles : une mention officielle ne se modifie pas  | la matrice des allergènes, les étiquettes, la propagation      |
+| son écran de gestion                                   | la vérification d'une fiche, qui lit la liste chez `allergens` |
 
-Le jour où une troisième application **écrit** des allergènes, l'extraction se
-rediscute. `seating` n'aura alors rien à changer.
+**Ce que contient un produit et ce que craint un convive restent chacun chez soi** :
+seule la liste est commune, et chacun y renvoie par un code.
+
+**En deux temps, parce que des étiquettes en vente en dépendent :**
+
+1. **Le code d'abord.** Le bloc naît, il devient seul à lire et à écrire la liste, et le
+   référentiel passe par son canal. Les tables ne bougent pas : aucune migration, et un
+   retour arrière est un simple retour de code. **C'est assez pour `seating`.**
+2. **Les tables ensuite**, dans leur propre schéma, sans presser. La clé étrangère qui
+   relie les ingrédients à la liste est alors remplacée par un contrôle dans le code,
+   en trois déploiements.
+
+**Trois liens à traiter dans ce plan-là** (ouverts le 2026-12-22) : les deux tables
+comptent dans la version du référentiel (`pim-versioned-tables.ts`), donc changer un
+libellé doit continuer de la faire avancer ; leurs faits s'écrivent au journal du
+référentiel (`pim-journal.ts`) et gardent leurs noms ; l'adresse `/pim/allergens` et le
+droit `pim_catalog` sont déjà servis, et ne se retirent pas dans le même déploiement.
+
+Ce chantier touche la production : il se fait sur `dev`, avec **son propre plan**, à
+faire contredire par `vitruve` avant d'être bâti. Il précède le lot T3.
 
 **Le vrai gain vient ensuite** : un menu composé de fiches du référentiel et des
-convives déclarés avec les mêmes clés, et l'écran peut dire « l'entrée ne convient
+convives déclarés avec les mêmes codes, et l'écran peut dire « l'entrée ne convient
 pas à 3 personnes ». Hors de ce plan.
 
 ## 7. Ce que Hugo doit trancher
 
 | #     | Question                                                                  | Proposition                                                                             |
 | ----- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1     | Les allergènes : une porte, ou un bloc extrait ?                          | une porte (§ 6)                                                                         |
+| 1     | Les allergènes : une porte, ou un bloc extrait ?                          | ✅ **un bloc extrait** (Hugo, 2026-12-22, § 6)                                          |
 | 2     | On place à la **table**, ou à la **chaise** ?                             | à la chaise, remplie toute seule : c'est ce qui permet « à côté », et on peut l'ignorer |
 | 3     | Le code suffit-il à être placé ensemble ?                                 | non : un souhait, l'équipe décide                                                       |
 | 4     | Jusqu'à quand le client change-t-il ses réponses ?                        | 48 h avant, réglable par soirée ; ensuite, l'équipe le fait pour lui                    |
@@ -212,7 +229,8 @@ flowchart LR
   FE["folie-event"] -->|"implémente"| CH["seating<br/>channels/subjects"]
   X["une autre application"] -.->|"implémente"| CH
   S["seating<br/>salles, places, tablées,<br/>allergies, célébrations"] --> CH
-  S -->|"liste et libellés"| PIM["pim<br/>channels/allergens"]
+  S -->|"liste et libellés"| AL["allergens<br/>channels/choices"]
+  PIM["pim<br/>fiches produit"] -->|"mêmes codes"| AL
   UI["paquet seating-ui<br/>salle, glisser-déposer, fiche"] -->|"routes /seating"| S
 ```
 
@@ -237,9 +255,10 @@ Folie Event répond avec ses billets. Une autre application répondrait avec ses
 propres inscrits, sans que le bloc change.
 
 **La matrice** (`CLAUDE.md` § 3) : `seating` n'importe que `staff`, `platform` et
-`pim/channels/allergens/` ; `folie-event` l'atteint par `seating/channels/` seulement ;
-`seating → folie-event` est interdit. Le canal des allergènes est déclaré et tenu par
-le référentiel : `AllergenChoices.proposed()` (non archivés) et
+`allergens/channels/` ; `folie-event` l'atteint par `seating/channels/` seulement ;
+`seating → folie-event` est interdit. Le bloc
+`allergens` n'importe que `staff` et `platform` ; il déclare et tient lui-même son canal,
+que `pim` et `seating` lisent : `AllergenChoices.proposed()` (non archivés) et
 `AllergenChoices.describe(keys)` (archivés compris : une réponse d'hier reste lisible).
 **Folie Event n'importe donc pas le référentiel.**
 
@@ -354,15 +373,15 @@ billet neuf naît **sans** les allergies de l'ancien porteur.
 
 ## 13. Les lots
 
-| Lot   | Contenu                                                                                                        | On peut alors…                                       |
-| ----- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22 | savoir qui vient, à toutes les soirées               |
-| T1    | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                           | dessiner une salle                                   |
-| T2    | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                         | **placer une soirée**, demandes reçues par téléphone |
-| T3    | Canal des allergènes, allergies et célébrations saisies par l'équipe, fiche de service, effacement             | **servir un dîner**                                  |
-| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                              | brancher le site                                     |
-| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                  | laisser les clients faire seuls                      |
-| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                    | accueillir plus vite                                 |
+| Lot   | Contenu                                                                                                                    | On peut alors…                                       |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22             | savoir qui vient, à toutes les soirées               |
+| T1    | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                       | dessiner une salle                                   |
+| T2    | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                     | **placer une soirée**, demandes reçues par téléphone |
+| T3    | Allergies (après l'extraction du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement | **servir un dîner**                                  |
+| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                                          | brancher le site                                     |
+| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                              | laisser les clients faire seuls                      |
+| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                | accueillir plus vite                                 |
 
 T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
 réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.
