@@ -756,7 +756,7 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
   - **l'essai réel de l'équipe** sur un petit montant (§ 11) n'est pas un geste de code : il
     reste à faire, après l'avis de l'expert-comptable.
 
-## 14. Les écrans des réglages de vente (conçus le 2026-12-22)
+## 14. Les écrans des réglages de vente (bâtis le 2026-12-22)
 
 Tout part de la fiche d'un événement : un bouton « Vente » ouvre une page à part, parce
 qu'on y revient pendant toute la vente. Aucune entrée de menu nouvelle.

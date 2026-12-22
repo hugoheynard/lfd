@@ -12,6 +12,7 @@ import type {
   LegalEntityView,
 } from '@lfd/contracts';
 
+import { CardAccountsService } from '../../card-accounts.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { LegalEntityRecordsService } from '../../legal-entity-records.service';
 import { PermissionsStore } from '../../../auth/permissions.store';
@@ -193,7 +194,8 @@ const archiveButton = (
 async function render(
   api: FakeLegalEntities,
   panels: FakePanels = new FakePanels(),
-  granted = true,
+  granted: boolean | ((permission: string) => boolean) = true,
+  cardAccounts = { list: vi.fn(() => Promise.resolve([])) },
 ): Promise<ComponentFixture<LegalEntityDetailPage>> {
   TestBed.configureTestingModule({
     imports: [LegalEntityDetailPage],
@@ -203,7 +205,11 @@ async function render(
       { provide: LegalEntitiesService, useValue: api },
       { provide: FoldPanelHostService, useValue: panels },
       { provide: LegalEntityRecordsService, useValue: api },
-      { provide: PermissionsStore, useValue: { can: () => granted } },
+      { provide: CardAccountsService, useValue: cardAccounts },
+      {
+        provide: PermissionsStore,
+        useValue: { can: typeof granted === 'boolean' ? () => granted : granted },
+      },
       provideRouter([]),
     ],
   });
@@ -485,6 +491,24 @@ describe('LegalEntityDetailPage', () => {
     expect(host.querySelector('app-legal-entity-logo-card')).toBeNull();
     expect(host.querySelector('app-invoice-terms-card')).toBeNull();
     expect(host.querySelector('app-invoice-prefix-card')).toBeNull();
+  });
+
+  it('sans `payment_accounts:read`, ni carte des comptes de carte ni appel', async () => {
+    const cardAccounts = { list: vi.fn(() => Promise.resolve([])) };
+    const without = await render(
+      new FakeLegalEntities(),
+      new FakePanels(),
+      (permission) => permission !== 'payment_accounts:read',
+      cardAccounts,
+    );
+    const card = 'app-card-accounts-card';
+    expect((without.nativeElement as HTMLElement).querySelector(card)).toBeNull();
+    expect(cardAccounts.list).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    const withRight = await render(new FakeLegalEntities(), new FakePanels(), true, cardAccounts);
+    expect((withRight.nativeElement as HTMLElement).querySelector(card)).not.toBeNull();
+    expect(cardAccounts.list).toHaveBeenCalledOnce();
   });
 
   it('une lecture de l’émetteur en échec laisse la fiche et le dit', async () => {

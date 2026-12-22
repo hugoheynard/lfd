@@ -1,0 +1,80 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Si tout se vend"
+      subtitle="Une estimation, toutes taxes comprises. Rien n’est encaissé ici."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Calcul de la recette…" />
+      }
+      @case ('error') {
+        <fold-empty-state
+          tone="alert"
+          title="La recette n’a pas pu être calculée"
+          [subtitle]="loadError()"
+        >
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (simulation(); as current) {
+          @if (current.ticketTypes.length === 0) {
+            <fold-empty-state
+              icon="receipt"
+              title="Aucun tarif"
+              subtitle="Ajoutez un tarif sur la fiche de l’événement pour estimer sa recette."
+              data-empty
+            />
+          } @else {
+            <fold-field-list>
+              <fold-field label="Recette totale" data-total>{{ current.total }}</fold-field>
+              <fold-field label="Prix lus le">{{ current.at }}</fold-field>
+            </fold-field-list>
+            @for (type of current.ticketTypes; track type.id) {
+              <fold-card surface="sunken">
+                <div class="type" data-type>
+                  <fold-element-title
+                    variant="caps"
+                    [title]="type.name"
+                    [subtitle]="type.summary"
+                    [level]="3"
+                  />
+                  <ul class="list">
+                    @for (slice of type.slices; track $index) {
+                      <li>{{ slice }}</li>
+                    }
+                  </ul>
+                </div>
+              </fold-card>
+            }
+          }
+        }
+      }
+    }
+    <fold-callout variant="info" data-limits>
+      <ul class="list">
+        <li>
+          Toute la salle est comptée aux prix d’aujourd’hui : les ventes déjà faites, parfois à un
+          autre prix, ne sont pas prises en compte.
+        </li>
+        <li>Les changements de prix prévus à une date à venir ne sont pas comptés.</li>
+        <li>
+          Un tarif sans quota remplit la salle à lui seul. Avec plusieurs tarifs, le total peut donc
+          compter les mêmes places plusieurs fois.
+        </li>
+      </ul>
+    </fold-callout>
+    <div>
+      <a
+        foldButton
+        emphasis="outline"
+        [routerLink]="['/folie-event/evenements', eventId(), 'bilan']"
+        data-report
+      >
+        Voir l’argent encaissé dans le bilan
+      </a>
+    </div>
+  </div>
+</fold-card>

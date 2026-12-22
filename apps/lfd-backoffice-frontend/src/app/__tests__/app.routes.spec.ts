@@ -256,6 +256,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/evenements': 'folie_event_programme:read',
   'folie-event/evenements/:id': 'folie_event_programme:read',
   'folie-event/evenements/:id/bilan': 'folie_event_programme:read',
+  'folie-event/evenements/:id/vente': 'folie_event_programme:read',
   'folie-event/evenements/:id/remboursements': 'folie_event_refunds:read',
   'folie-event/rendez-vous': 'folie_event_programme:read',
   'folie-event/rendez-vous/nouveau': 'folie_event_programme:write',

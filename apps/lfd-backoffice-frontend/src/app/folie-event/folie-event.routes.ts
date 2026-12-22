@@ -40,6 +40,12 @@ export const folieEventRoutes: Routes = [
       import('./event-report-page/event-report-page').then((m) => m.EventReportPage),
   },
   {
+    path: 'evenements/:id/vente',
+    canActivate: [PROGRAMME_READ],
+    title: 'Vente — Folie Events',
+    loadComponent: () => import('./event-sale-page/event-sale-page').then((m) => m.EventSalePage),
+  },
+  {
     path: 'evenements/:id/remboursements',
     canActivate: [REFUNDS_READ],
     title: 'Remboursements — Folie Events',

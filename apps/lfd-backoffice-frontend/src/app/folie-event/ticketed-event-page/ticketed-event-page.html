@@ -11,6 +11,14 @@
       <a
         foldButton
         emphasis="outline"
+        [routerLink]="['/folie-event/evenements', current.id, 'vente']"
+        data-sale
+      >
+        Vente
+      </a>
+      <a
+        foldButton
+        emphasis="outline"
         [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
         data-report
       >

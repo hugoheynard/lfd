@@ -1,0 +1,82 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Encaissement"
+      subtitle="Choisir un compte, c’est accepter la carte : le seul moyen de paiement ouvert."
+    />
+    <fold-input
+      label="TVA de l’événement (%)"
+      hint="Vide : chaque tarif payant porte son propre taux."
+      optional
+      autocomplete="off"
+      [readOnly]="!editable()"
+      [errors]="vatErrors()"
+      [(value)]="vatRate"
+    />
+    <fold-listbox
+      label="Compte qui encaisse"
+      [disabled]="!editable()"
+      [options]="accountOptions()"
+      [value]="account()"
+      (selectionChange)="account.set($event)"
+    />
+    @if (accountsError(); as message) {
+      <fold-callout variant="alert" announce data-accounts-error>
+        Les comptes de la société n’ont pas pu être lus : {{ message }} Le compte actuel est gardé,
+        et le reste peut s’enregistrer.
+        <button
+          actions
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          (click)="loadAccounts()"
+          data-retry-accounts
+        >
+          Relire les comptes
+        </button>
+      </fold-callout>
+    } @else if (noneReady()) {
+      <fold-callout variant="warning" data-no-account>
+        Aucun compte de carte n’est prêt à encaisser pour la société de cet événement. Faites
+        rattacher un compte sur la fiche Finance de la société : on y voit aussi si le compte est
+        prêt.
+      </fold-callout>
+    }
+    <fold-number-input
+      label="Minutes pour payer"
+      hint="De 5 à 30. Pendant ce temps, les places choisies et leur prix sont gardés à l’acheteur."
+      required
+      integer
+      [min]="minHold"
+      [max]="maxHold"
+      [readOnly]="!editable()"
+      [(value)]="holdMinutes"
+    />
+    <fold-listbox
+      label="Si un paiement arrive trop tard et qu’il n’y a plus de place"
+      [disabled]="!editable()"
+      [options]="policies"
+      [value]="latePolicy()"
+      (selectionChange)="latePolicy.set($event)"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer l’encaissement
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

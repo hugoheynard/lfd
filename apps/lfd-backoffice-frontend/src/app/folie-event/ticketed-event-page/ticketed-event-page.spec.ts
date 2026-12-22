@@ -81,6 +81,13 @@ describe('TicketedEventPage', () => {
     expect(root.querySelector('app-fe-event-state-card')).not.toBeNull();
   });
 
+  it('mène à la page de vente, même sans le droit d’écrire', async () => {
+    const { root } = await render(event(), undefined, ['folie_event_programme:read']);
+    expect(root.querySelector('[data-sale]')?.getAttribute('href')).toBe(
+      '/folie-event/evenements/ev_1/vente',
+    );
+  });
+
   it('les inscrits ne s’affichent qu’avec leur droit ; les places, toujours', async () => {
     const without = await render(event());
     expect(without.root.querySelector('app-fe-event-seats-card')).not.toBeNull();

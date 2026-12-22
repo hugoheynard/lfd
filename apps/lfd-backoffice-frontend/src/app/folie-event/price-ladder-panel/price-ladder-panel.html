@@ -1,0 +1,173 @@
+<fold-panel-header title="Échelle de prix" [subtitle]="data().type.name.fr" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="price-ladder" class="content" (submit)="$event.preventDefault(); saveLadder()">
+    <fold-element-title
+      variant="title"
+      title="Les marches prévues"
+      [subtitle]="'Prix de départ : ' + basePrice()"
+    />
+    <p class="text" data-order>
+      L’ordre compte : quand plusieurs marches sont atteintes, la dernière de la liste donne le
+      prix.
+    </p>
+    @for (step of drafts(); track $index; let index = $index; let first = $first) {
+      <fold-card surface="sunken">
+        <div class="content" data-step>
+          <div class="row">
+            <fold-listbox
+              [label]="'La marche ' + (index + 1) + ' commence'"
+              [options]="triggers"
+              [value]="step.trigger"
+              (selectionChange)="set(index, { trigger: $event })"
+            />
+            @if (step.trigger === 'rank') {
+              <fold-number-input
+                [label]="'Marche ' + (index + 1) + ' : à partir du billet n°'"
+                hint="Les billets payés de ce tarif, toutes séances confondues."
+                required
+                integer
+                [min]="1"
+                [value]="step.rank"
+                (valueChange)="set(index, { rank: $event })"
+              />
+            } @else {
+              <fold-date
+                [label]="'Marche ' + (index + 1) + ' : à partir du'"
+                required
+                [value]="step.day"
+                (valueChange)="set(index, { day: $event })"
+              />
+              <fold-time
+                [label]="'Marche ' + (index + 1) + ' : à (heure de Paris)'"
+                required
+                [value]="step.time"
+                (valueChange)="set(index, { time: $event })"
+              />
+            }
+            <fold-input
+              [label]="'Prix de la marche ' + (index + 1) + ' (€)'"
+              required
+              autocomplete="off"
+              [errors]="amountErrors(step.price)"
+              [value]="step.price"
+              (valueChange)="set(index, { price: $event })"
+            />
+          </div>
+          <div class="actions">
+            @if (!first) {
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                emphasis="soft"
+                intent="neutral"
+                [attr.aria-label]="'Monter la marche ' + (index + 1)"
+                (click)="raise(index)"
+                data-raise
+              >
+                Monter
+              </button>
+            }
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="soft"
+              intent="neutral"
+              icon="bin"
+              [attr.aria-label]="'Retirer la marche ' + (index + 1)"
+              (click)="remove(index)"
+              data-remove
+            >
+              Retirer
+            </button>
+          </div>
+        </div>
+      </fold-card>
+    } @empty {
+      <p class="text" data-none>Aucune marche : le prix de départ vaut pour toute la vente.</p>
+    }
+    @if (ladderGesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-ladder-refusal>{{ message }}</fold-callout>
+    }
+    <div class="actions">
+      <button foldButton type="button" emphasis="outline" icon="plus" (click)="add()" data-add>
+        Ajouter une marche
+      </button>
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!canSaveLadder()"
+        [loading]="ladderGesture.busy()"
+        data-save-ladder
+      >
+        Enregistrer l’échelle
+      </button>
+    </div>
+  </form>
+
+  <section class="content">
+    <fold-element-title
+      variant="title"
+      title="Changer le prix maintenant"
+      subtitle="Ce prix l’emporte sur le prix de départ et sur toutes les marches. Il ne vaut que pour les ventes à venir."
+    />
+    @if (manualPrice(); as price) {
+      <fold-callout variant="warning" data-manual>
+        Un prix changé à la main est en vigueur : {{ price }}. Les marches prévues n’ont pas d’effet
+        tant qu’il est là.
+        <button
+          actions
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          [disabled]="busy()"
+          (click)="backToLadder()"
+          data-back
+        >
+          Reprendre l’échelle
+        </button>
+      </fold-callout>
+    }
+    @if (ladderChanged()) {
+      <p class="text" data-unsaved>
+        Les marches modifiées ci-dessus ne sont pas enregistrées : changer le prix maintenant ou
+        reprendre l’échelle les abandonne.
+      </p>
+    }
+    <fold-input
+      label="Nouveau prix (€)"
+      autocomplete="off"
+      [errors]="amountErrors(newPrice())"
+      [(value)]="newPrice"
+    />
+    @if (manualGesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-manual-refusal>{{ message }}</fold-callout>
+    }
+    <div class="actions">
+      <fold-inline-confirm
+        [message]="confirmation()"
+        [labels]="{ confirm: 'Oui, changer le prix', cancel: 'Annuler' }"
+        (confirmed)="changeNow()"
+      >
+        <button
+          foldButton
+          type="button"
+          emphasis="outline"
+          [disabled]="!canChangeNow()"
+          [loading]="manualGesture.busy()"
+          data-change-now
+        >
+          Changer le prix maintenant
+        </button>
+      </fold-inline-confirm>
+    </div>
+  </section>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+</fold-panel-footer>

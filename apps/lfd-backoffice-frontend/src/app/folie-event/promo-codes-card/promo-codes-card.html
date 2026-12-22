@@ -1,0 +1,121 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Codes promo"
+      subtitle="Une remise pour qui saisit le code, sur les tarifs que vous choisissez."
+    >
+      @if (editable() && state() === 'ready') {
+        <button
+          titleAction
+          foldButton
+          type="button"
+          emphasis="outline"
+          icon="plus"
+          (click)="open(null)"
+          data-create
+        >
+          Créer un code
+        </button>
+      }
+    </fold-element-title>
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des codes promo…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les codes promo n’ont pas pu être lus">
+          <button foldButton type="button" (click)="retry()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of inService(); track row.held.id) {
+          <fold-card surface="sunken">
+            <div class="code" data-code>
+              <ng-container [ngTemplateOutlet]="facts" [ngTemplateOutletContext]="{ row }" />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="outline"
+                    [attr.aria-label]="'Modifier le code ' + row.held.code"
+                    [disabled]="gesture.busy()"
+                    (click)="open(row.held)"
+                    data-edit
+                  >
+                    Modifier
+                  </button>
+                  <fold-inline-confirm
+                    [message]="
+                      'Archiver le code ' +
+                      row.held.code +
+                      ' ? Il ne reviendra pas. Les paniers qui le portent déjà le gardent.'
+                    "
+                    [labels]="{ confirm: 'Archiver', cancel: 'Annuler' }"
+                    (confirmed)="archive(row.held)"
+                  >
+                    <button
+                      foldButton
+                      type="button"
+                      size="sm"
+                      emphasis="soft"
+                      intent="neutral"
+                      [attr.aria-label]="'Archiver le code ' + row.held.code"
+                      [disabled]="gesture.busy()"
+                      [loading]="archiving() === row.held.id"
+                      data-archive
+                    >
+                      Archiver
+                    </button>
+                  </fold-inline-confirm>
+                </div>
+              }
+            </div>
+          </fold-card>
+        } @empty {
+          <fold-empty-state
+            icon="tag"
+            title="Aucun code en service"
+            subtitle="Sans code, chacun paie le prix affiché."
+          />
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        @if (archived().length > 0) {
+          <fold-disclosure data-archived>
+            <span summary>Codes archivés ({{ archived().length }})</span>
+            <div class="content">
+              @for (row of archived(); track row.held.id) {
+                <fold-card surface="sunken">
+                  <div class="code" data-archived-code>
+                    <ng-container [ngTemplateOutlet]="facts" [ngTemplateOutletContext]="{ row }" />
+                  </div>
+                </fold-card>
+              }
+            </div>
+          </fold-disclosure>
+        }
+      }
+    }
+  </div>
+</fold-card>
+
+<ng-template #facts let-row="row">
+  <fold-element-title
+    variant="caps"
+    [title]="row.held.code"
+    [subtitle]="row.discount"
+    [level]="3"
+  />
+  <fold-field-list>
+    <fold-field label="Tarifs visés">{{ row.targets }}</fold-field>
+    <fold-field label="Utilisations">{{ row.uses }}</fold-field>
+    <fold-field label="Validité (heure de Paris)">{{ row.window }}</fold-field>
+  </fold-field-list>
+  @if (row.overused) {
+    <p class="text" data-overused>{{ row.overused }}</p>
+  }
+</ng-template>

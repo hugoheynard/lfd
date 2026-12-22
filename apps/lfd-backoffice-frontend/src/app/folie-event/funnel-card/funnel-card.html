@@ -1,0 +1,39 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Parcours d’achat"
+      subtitle="Combien de fois chaque étape a été atteinte, toutes séances confondues."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement du parcours d’achat…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Le parcours d’achat n’a pas pu être lu">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (empty()) {
+          <fold-empty-state
+            icon="stats"
+            title="Personne n’est encore passé"
+            subtitle="Les étapes se comptent dès la première visite de la page publique."
+          />
+        } @else {
+          <fold-field-list>
+            @for (row of rows(); track row.step) {
+              <fold-field [label]="row.label" [attr.data-step]="row.step">{{
+                row.count
+              }}</fold-field>
+            }
+          </fold-field-list>
+          <p class="note">
+            Chaque étape se compte par séance : une commande sur deux séances compte deux fois.
+          </p>
+        }
+      }
+    }
+  </div>
+</fold-card>

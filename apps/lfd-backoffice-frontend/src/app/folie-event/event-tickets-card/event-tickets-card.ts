@@ -133,7 +133,7 @@ export class EventTicketsCard {
   /** Le prix posé à la main, s'il y en a un : il l'emporte sur le prix de départ. */
   protected priceInForce(id: string | null): string | null {
     const type = this.event().ticketTypes.find((held) => held.id === id);
-    const byHand = type?.steps.findLast((step) => step.byHand);
+    const byHand = type?.steps.filter((step) => step.byHand).at(-1);
     return byHand === undefined ? null : formatCents(byHand.priceCents);
   }
 

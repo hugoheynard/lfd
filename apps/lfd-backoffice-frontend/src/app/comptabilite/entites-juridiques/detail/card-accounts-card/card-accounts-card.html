@@ -1,0 +1,80 @@
+<fold-page-section
+  title="Comptes de carte"
+  description="Les comptes qui encaissent les paiements par carte pour cette société."
+  separator
+>
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture des comptes de carte…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Les comptes de carte n’ont pas pu être lus">
+        <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="accounts">
+        @for (row of rows(); track row.account) {
+          <div class="account" data-account>
+            <fold-element-title variant="caps" [title]="row.account" [level]="3" />
+            @if (row.since !== null) {
+              @if (row.ready) {
+                <p class="text">Prêt : il encaisse pour cette société depuis le {{ row.since }}.</p>
+              } @else {
+                <p class="text">Rattaché à cette société depuis le {{ row.since }}.</p>
+                <fold-callout appearance="inset" variant="warning" data-not-ready>
+                  Il ne peut pas encore encaisser. Ses clés ne sont pas posées sur le serveur :
+                  prévenez l’équipe technique.
+                </fold-callout>
+              }
+            } @else {
+              <p class="text">
+                Il n’encaisse pas pour cette société.
+                {{ row.ready ? 'Il est prêt.' : 'Il n’est pas encore prêt.' }}
+              </p>
+              @if (canLink()) {
+                <div class="actions">
+                  <fold-inline-confirm
+                    intent="primary"
+                    [message]="
+                      'Rattacher le compte ' +
+                      row.account +
+                      ' à ' +
+                      name() +
+                      ' ? Ça ne se retire pas.'
+                    "
+                    [labels]="{ confirm: 'Rattacher', cancel: 'Annuler' }"
+                    (confirmed)="link(row.account)"
+                  >
+                    <button
+                      foldButton
+                      type="button"
+                      emphasis="outline"
+                      [attr.aria-label]="'Rattacher à cette société le compte ' + row.account"
+                      [disabled]="gesture.busy()"
+                      [loading]="linking() === row.account"
+                      data-link
+                    >
+                      Rattacher à cette société
+                    </button>
+                  </fold-inline-confirm>
+                </div>
+              }
+            }
+          </div>
+        } @empty {
+          <fold-empty-state
+            icon="credit-card"
+            title="Aucun compte de carte"
+            subtitle="L’équipe technique en ouvre un avant de pouvoir le rattacher ici."
+          />
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout appearance="inset" variant="alert" announce data-refusal>{{
+            message
+          }}</fold-callout>
+        }
+      </div>
+    }
+  }
+</fold-page-section>
