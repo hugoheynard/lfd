@@ -293,6 +293,28 @@
               @if (fiche.company(); as c) {
                 @if (c.hierarchy.parent === null) {
                   <app-group-account-card [company]="c" (changed)="fiche.reload()" />
+                  @if (c.hierarchy.subAccounts.length === 0) {
+                    <!-- Sans site, le menu n'a pas d'entrée « Sous-comptes » : on y va d'ici. -->
+                    <fold-card data-no-sub-accounts>
+                      <fold-element-title
+                        cardHeader
+                        variant="title"
+                        icon="org-chart"
+                        title="Sous-comptes"
+                        subtitle="Ce client n'a aucun site. En créer un ou en rattacher un ouvre l'onglet Sous-comptes."
+                      >
+                        <a
+                          titleAction
+                          foldButton
+                          size="sm"
+                          emphasis="outline"
+                          [routerLink]="['/comptes-clients', c.id, 'sous-comptes']"
+                        >
+                          Ajouter un site
+                        </a>
+                      </fold-element-title>
+                    </fold-card>
+                  }
                 }
               }
 

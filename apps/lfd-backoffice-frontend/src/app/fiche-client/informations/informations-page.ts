@@ -12,13 +12,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FoldAsideLayoutComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldInlineConfirmComponent,
   FoldCardComponent,
+  FoldElementTitleComponent,
   FoldDisclosureComponent,
   FoldEmptyStateComponent,
   FoldListboxComponent,
@@ -139,6 +140,8 @@ const PHONE_QUERY = '(max-width: 768px)';
     FoldCalloutComponent,
     FoldInlineConfirmComponent,
     FoldCardComponent,
+    FoldElementTitleComponent,
+    RouterLink,
     FoldDisclosureComponent,
     FoldEmptyStateComponent,
     FoldListboxComponent,

@@ -32,7 +32,7 @@ va changer, puis **« Appliquer »**. À faire **avant** de valider un produit n
 
 **2. Le réserver à un compte** — sur la même ligne, **« Choisir les
 clients… »**, puis « Ajouter un client ». Ou, par l'autre bout, dans **Comptes clients**, ouvrir la fiche du
-client, onglet **« Articles réservés »**, champ **« Réserver un article à ce
+client, onglet **« Tarifs et articles »**, page **« Articles réservés »**, champ **« Réserver un article à ce
 compte »** : chercher le produit par son nom ou sa référence, l'ajouter.
 
 - Seuls les produits réglés sur **« Certains clients »** au geste 1 y sont

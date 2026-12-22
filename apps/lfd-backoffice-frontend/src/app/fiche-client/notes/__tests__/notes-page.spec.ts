@@ -217,11 +217,11 @@ describe('l’onglet Notes — qui le voit', () => {
       .filter((href) => /^\/(informations|notes|commandes)$/.test(href));
   }
 
-  it('l’onglet paraît entre Informations et Commandes pour qui a le droit', async () => {
+  it('l’onglet ferme le menu, pour qui a le droit', async () => {
     expect(await shellTabs([READ, 'b2b_orders:read'])).toEqual([
       '/informations',
-      '/notes',
       '/commandes',
+      '/notes',
     ]);
   });
 
