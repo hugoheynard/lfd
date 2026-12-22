@@ -30,12 +30,12 @@
  * ## L'intérieur du catalogue (L9)
  *
  * `catalogue/` se découpe à son tour : `shared` (le noyau du catalogue, qui
- * ne lit aucun voisin), `category`, `product`, `revision`, `history`
- * et `allergen-matrix`. Le sens admis :
+ * ne lit aucun voisin), `category`, `product`, `revision`, `history`,
+ * `allergen-matrix` et `search`. Le sens admis :
  *
  * - `category` lit `shared` ;
  * - `product` lit `shared` et `category` ;
- * - `revision`, `history` et `allergen-matrix` lisent `shared`,
+ * - `revision`, `history`, `allergen-matrix` et `search` lisent `shared`,
  *   `category` et `product`.
  *
  * Entre deux sous-contextes du catalogue, et de `channels` vers le
@@ -72,7 +72,15 @@ const CORE = ["shared", "journal", "changes", "database"];
 const REFERENCES = ["vat-rates", "sales-contexts", "allergens", "ingredients", "product-options"];
 const OTL = "order-time-limitation";
 const isReference = (context) => context.startsWith("reference/");
-const CATALOGUE = ["shared", "category", "product", "revision", "history", "allergen-matrix"];
+const CATALOGUE = [
+  "shared",
+  "category",
+  "product",
+  "revision",
+  "history",
+  "allergen-matrix",
+  "search",
+];
 const isCatalogue = (context) => context === "catalogue" || context.startsWith("catalogue/");
 /** Ce que chaque sous-contexte du catalogue lit chez ses voisins du catalogue. */
 const CATALOGUE_READS = {
@@ -87,6 +95,7 @@ const CATALOGUE_READS = {
     "catalogue/revision",
   ],
   "catalogue/allergen-matrix": ["catalogue/shared", "catalogue/category", "catalogue/product"],
+  "catalogue/search": ["catalogue/shared", "catalogue/category", "catalogue/product"],
 };
 
 /** La surface publique d'un sous-contexte du catalogue : `index.ts`, `domain/`, les faits. */
