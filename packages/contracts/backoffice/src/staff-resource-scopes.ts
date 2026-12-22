@@ -486,24 +486,22 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Poser les prix d'achat, les frais, les taux de change et les budgets, et tenir les factures et les avoirs des fournisseurs. Approuver ou refuser un inventaire ou une perte, régler le seuil au-dessus duquel il faut un accord, et accepter une commande qui dépasse le budget.",
   },
   folie_event_programme: {
-    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Ouvrira les événements, les rendez-vous, les lieux et les thèmes des sociétés que la personne gère, et d'aucune autre.",
+    read: "Voir les événements, les rendez-vous, les lieux et les thèmes des sociétés que la personne gère, et d'aucune autre : leurs réglages de vente, leurs codes promo et leur bilan.",
     write:
-      "N'ouvre encore rien. Permettra de préparer et de publier ces événements, et de tenir les lieux et les thèmes de ses sociétés.",
+      "Préparer, publier, suspendre et reporter ces événements, et régler leur vente : TVA, compte qui encaisse, prix, codes promo. Tenir les lieux et les thèmes de ses sociétés. Annuler une soirée qui a des acheteurs demande le droit des remboursements.",
   },
   folie_event_settings: {
-    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Montrera qui gère quelle société dans Folie Event.",
-    write:
-      "N'ouvre encore rien. Permettra de choisir les sociétés que chaque personne gère, la sienne comprise.",
+    read: "Voir qui gère quelle société dans Folie Event.",
+    write: "Choisir les sociétés que chaque personne gère, la sienne comprise.",
   },
   folie_event_guests: {
-    read: "N'ouvre encore rien : les inscriptions de Folie Event ne sont pas en service. Montrera les inscrits des soirées des sociétés que la personne gère, avec leurs noms et leurs e-mails.",
+    read: "Voir les inscrits, les acheteurs et les billets offerts des soirées des sociétés que la personne gère, avec leurs noms et leurs e-mails, et le parcours d'achat.",
     write:
-      "N'ouvre encore rien. Permettra d'offrir des billets et d'annuler celui d'un inscrit, pour les soirées de ses sociétés.",
+      "Offrir des billets, renvoyer ses billets à une personne, dire qui vient avec un billet et l'annuler, pour les soirées de ses sociétés. Marquer une commande remboursée à la main.",
   },
   folie_event_door: {
-    read: "N'ouvre encore rien : la porte de Folie Event n'est pas en service. Montrera les accès des téléphones de porte et le compteur des séances des sociétés que la personne gère.",
-    write:
-      "N'ouvre encore rien. Permettra d'ouvrir l'accès d'un téléphone de porte pour une séance, et de le couper.",
+    read: "Voir les accès des téléphones de porte et le compteur des séances des sociétés que la personne gère.",
+    write: "Ouvrir l'accès d'un téléphone de porte pour une séance, et le couper.",
   },
   payment_accounts: {
     read: "Montre à quelles sociétés chaque compte d'encaissement par carte est rattaché.",
