@@ -1,6 +1,7 @@
 # Plan — le paiement au compte, en procédure et sans moyen par défaut
 
-> 🟦 **Bâti le 2026-12-22 (L1, L2, L3), pas encore en production** ; plan validé par
+> ✅ **En production depuis le 2026-12-22 (L1, L2, L3)**, le refus d'un accord sans
+> moyen étant déployé après l'écran ; plan validé par
 > Hugo le même jour (D1, D2 et D3 comme proposé). Demandé par Hugo : accorder d'abord,
 > choisir ensuite le moyen et la périodicité, puis remplir ce que ce moyen
 > demande ; plus aucun moyen par défaut. Les affirmations sur l'existant ont été

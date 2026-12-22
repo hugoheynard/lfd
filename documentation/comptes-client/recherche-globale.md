@@ -1,6 +1,6 @@
 # La recherche globale du back-office
 
-**État : 🟦 bâtie sur `dev`** (demandée par Hugo le 2026-12-22), pas encore en production.
+**État : ✅ en production depuis le 2026-12-22** (demandée par Hugo le même jour).
 
 ## 1. En simple
 
