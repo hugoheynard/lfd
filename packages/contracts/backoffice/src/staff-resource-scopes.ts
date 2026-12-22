@@ -511,12 +511,12 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Permet de rattacher un compte d'encaissement par carte à une société en service : il pourra encaisser pour elle. Un rattachement ne se retire pas.",
   },
   folie_event_refunds: {
-    read: "N'ouvre encore rien : les remboursements de Folie Event ne sont pas en service. Montrera ce qui reste à rendre et le suivi des remboursements des soirées des sociétés que la personne gère.",
+    read: "Voir les demandes de remboursement des acheteurs et le suivi des remboursements des soirées des sociétés que la personne gère.",
     write:
-      "N'ouvre encore rien. Permettra de rembourser un billet ou une commande, et de valider les demandes des acheteurs : l'argent parti ne revient pas.",
+      "Rembourser un billet ou une commande, valider les demandes des acheteurs, et annuler une soirée payante en remboursant tout le monde : l'argent parti ne revient pas.",
   },
   folie_event_fiscal: {
-    read: "Lire le journal des ventes de billets d'une société : les pièces à exporter, les fichiers et les réglages. Ouvre aussi l'export fiscal, la liste de ses billets sur une période avec les noms des porteurs, qui n'a pas encore d'écran.",
+    read: "Lire le journal des ventes de billets d'une société : les pièces à exporter, les fichiers et les réglages. Ouvre aussi l'export fiscal, la liste de ses billets sur une période avec les noms des porteurs.",
     write:
       "Régler le journal des ventes, ouvrir le compte d'une société cliente et générer un fichier : une pièce n'y part qu'une fois. L'export fiscal, lui, ne s'écrit pas.",
   },

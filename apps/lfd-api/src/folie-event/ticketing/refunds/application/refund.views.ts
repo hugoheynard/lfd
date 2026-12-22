@@ -2,5 +2,6 @@
 export type {
   FolieEventRefundPreviewTicketView,
   FolieEventRefundPreviewView,
+  FolieEventRefundTotalView,
   FolieEventRefundWishView,
 } from "@lfd/backoffice-contracts";

@@ -1,15 +1,24 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { PreviewRefundQuery } from "../application/preview-refund.js";
 import { RefundPurchaseCommand } from "../application/refund-purchase.js";
-import type { FolieEventRefundPreviewView } from "../application/refund.views.js";
-import { refundPurchaseSchema, type RefundPurchaseBody } from "./refund-payloads.js";
+import type {
+  FolieEventRefundPreviewView,
+  FolieEventRefundTotalView,
+} from "../application/refund.views.js";
+import { TotalRefundQuery } from "../application/total-refund.js";
+import {
+  refundTotalQuerySchema,
+  type RefundTotalFilters,
+  refundPurchaseSchema,
+  type RefundPurchaseBody,
+} from "./refund-payloads.js";
 
 /**
  * **Rembourser** (`plan-e5.md`, § 6.2 et § 7), sous `/folie-event/admin` : le
@@ -36,6 +45,18 @@ export class AdminPurchaseRefundsController {
   ): Promise<FolieEventRefundPreviewView> {
     return this.queries.execute<PreviewRefundQuery, FolieEventRefundPreviewView>(
       new PreviewRefundQuery(id, staffUserId),
+    );
+  }
+
+  @Get("purchases/:id/refund-total")
+  @AgentRead("Ce que des billets choisis d'une commande de Folie Event rendraient, en centimes")
+  total(
+    @Param("id") id: string,
+    @Query(new ZodQuery(refundTotalQuerySchema)) filters: RefundTotalFilters,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventRefundTotalView> {
+    return this.queries.execute<TotalRefundQuery, FolieEventRefundTotalView>(
+      new TotalRefundQuery(id, filters.ticketIds, staffUserId),
     );
   }
 

@@ -24,6 +24,7 @@ export interface RefundTracking {
 /** Une commande mise de côté : son dernier refus, à lire avant de la relancer. */
 export interface SetAsideRefund {
   readonly purchaseId: string;
+  readonly buyerName: string;
   readonly failures: number;
   readonly lastError: string;
   readonly setAsideAt: Date;

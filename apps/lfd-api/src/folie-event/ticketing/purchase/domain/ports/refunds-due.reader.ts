@@ -15,6 +15,8 @@ export interface RefundDue {
   readonly reason: RefundDueReason;
   /** Les billets payés de la commande annulés, par l'équipe ou avec la soirée, que rien n'a encore rendus. */
   readonly cancelledTickets: number;
+  /** Ce qui reste à rendre, en centimes. */
+  readonly dueCents: number;
   readonly overbooked: boolean;
 }
 

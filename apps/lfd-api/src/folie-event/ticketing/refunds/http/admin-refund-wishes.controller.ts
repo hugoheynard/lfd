@@ -1,15 +1,24 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ListRefundWishesQuery } from "../application/list-refund-wishes.js";
-import type { FolieEventRefundWishView } from "../application/refund.views.js";
+import type {
+  FolieEventRefundWishView,
+  FolieEventRefundTotalView,
+} from "../application/refund.views.js";
 import { ValidateRefundWishesCommand } from "../application/validate-refund-wishes.js";
-import { validateRefundWishesSchema, type ValidateRefundWishesBody } from "./refund-payloads.js";
+import { TotalRefundWishesQuery } from "../application/total-refund-wishes.js";
+import {
+  refundWishesTotalQuerySchema,
+  type RefundWishesTotalFilters,
+  validateRefundWishesSchema,
+  type ValidateRefundWishesBody,
+} from "./refund-payloads.js";
 
 /**
  * **Les demandes de remboursement des acheteurs** (`plan-e5.md`, § 12.5), sous
@@ -34,6 +43,20 @@ export class AdminRefundWishesController {
   ): Promise<readonly FolieEventRefundWishView[]> {
     return this.queries.execute<ListRefundWishesQuery, readonly FolieEventRefundWishView[]>(
       new ListRefundWishesQuery(id, staffUserId),
+    );
+  }
+
+  @Get("events/:id/refund-wishes/total")
+  @AgentRead(
+    "Ce qu'un lot de demandes de remboursement de Folie Event rendrait s'il était validé maintenant, en centimes",
+  )
+  total(
+    @Param("id") id: string,
+    @Query(new ZodQuery(refundWishesTotalQuerySchema)) filters: RefundWishesTotalFilters,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventRefundTotalView> {
+    return this.queries.execute<TotalRefundWishesQuery, FolieEventRefundTotalView>(
+      new TotalRefundWishesQuery(id, filters.wishIds, staffUserId),
     );
   }
 

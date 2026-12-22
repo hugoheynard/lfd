@@ -57,17 +57,20 @@ export class RetryPurchaseInvoiceHandler implements ICommandHandler<
       throw new TeamPurchaseNotFoundError();
     }
     const at = this.clock.now();
-    await this.unitOfWork.run(async () => {
-      const outcome = await this.invoicing.invoice(purchaseId, at);
-      if (outcome.kind === "not_invoiced") {
+    const outcome = await this.unitOfWork.run(async () => {
+      const result = await this.invoicing.invoice(purchaseId, at);
+      if (result.kind === "not_invoiced") {
         throw new PurchaseNotInvoicedError();
       }
-      if (outcome.kind === "refused") {
-        throw new PurchaseInvoiceStillRefusedError(outcome.reasons);
+      if (result.kind === "issued") {
+        this.rendering.afterCommitOf(result.invoiceId);
       }
-      if (outcome.kind === "issued") {
-        this.rendering.afterCommitOf(outcome.invoiceId);
-      }
+      return result;
     });
+    // Après la transaction : levé dedans, il déferait l'essai et ses raisons, qui
+    // sont ce que « Factures à reprendre » montre.
+    if (outcome.kind === "refused") {
+      throw new PurchaseInvoiceStillRefusedError(outcome.reasons);
+    }
   }
 }

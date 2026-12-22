@@ -111,7 +111,20 @@ describe("Folie Event — la demande de remboursement de l'acheteur", () => {
     );
     expect(preview.tickets.map(({ pendingWish }) => pendingWish)).toEqual([true, false]);
 
+    const total = (path: string) => admin().get(`/folie-event/admin/${path}`);
+    const wishTotal = `events/${purchase.eventId}/refund-wishes/total?wishIds=`;
+    expect(jsonBody(await total(`${wishTotal}${pending[0]?.id},inconnue`).expect(200))).toEqual({
+      amountCents: PRICE_CENTS,
+    });
+    await total(wishTotal).expect(400);
+    const ticketTotal = `purchases/${purchase.buyer.purchaseId}/refund-total?ticketIds=${purchase.ticketIds.join(",")}`;
+    expect(jsonBody(await total(ticketTotal).expect(200))).toEqual({
+      amountCents: 2 * PRICE_CENTS,
+    });
+
     await validate(pending.map(({ id }) => id)).expect(204);
+    // Le billet rendu ne compte plus.
+    expect(jsonBody(await total(ticketTotal).expect(200))).toEqual({ amountCents: PRICE_CENTS });
 
     const decision = await ctx.prisma.folieEventRefundDecision.findFirstOrThrow({
       where: { purchaseId: purchase.buyer.purchaseId, legalEntityId: arcs },

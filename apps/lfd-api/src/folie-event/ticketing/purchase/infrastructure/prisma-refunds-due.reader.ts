@@ -35,13 +35,11 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
         ],
       },
       include: {
-        _count: {
-          select: { tickets: { where: MONEY_STILL_KEPT } },
-        },
+        tickets: { where: MONEY_STILL_KEPT, select: { printPriceCents: true } },
       },
       orderBy: [{ paidAt: "asc" }, { id: "asc" }],
     });
-    return rows.flatMap(({ _count, ...row }) => {
+    return rows.flatMap(({ tickets, ...row }) => {
       const purchase = purchaseSnapshotOf(row);
       if (purchase.paidAt === null) {
         return [];
@@ -56,7 +54,11 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
           state: purchase.state,
           paidAt: purchase.paidAt,
           reason: purchase.state === "paid_unfulfilled" ? "unfulfilled" : "tickets_cancelled",
-          cancelledTickets: _count.tickets,
+          cancelledTickets: tickets.length,
+          dueCents:
+            purchase.state === "paid_unfulfilled"
+              ? purchase.totalCents
+              : tickets.reduce((total, { printPriceCents }) => total + printPriceCents, 0),
           overbooked: purchase.overbooked,
         },
       ];

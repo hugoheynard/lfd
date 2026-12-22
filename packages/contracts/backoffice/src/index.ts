@@ -2980,6 +2980,7 @@ export type {
   FolieEventRefundDueView,
   FolieEventRefundPreviewTicketView,
   FolieEventRefundPreviewView,
+  FolieEventRefundTotalView,
   FolieEventRefundTrackingView,
   FolieEventRefundWishLapse,
   FolieEventRefundWishView,

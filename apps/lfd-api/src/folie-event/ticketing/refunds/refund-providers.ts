@@ -4,6 +4,8 @@ import { AskRefundHandler } from "./application/ask-refund.js";
 import { EventCancellationRefunds } from "./application/event-cancellation-refunds.js";
 import { PreviewEventCancellationHandler } from "./application/preview-event-cancellation.js";
 import { SweepEventCancellationRefundsHandler } from "./application/sweep-event-cancellation-refunds.js";
+import { TotalRefundHandler } from "./application/total-refund.js";
+import { TotalRefundWishesHandler } from "./application/total-refund-wishes.js";
 import { TrackEventRefundsHandler } from "./application/track-event-refunds.js";
 import { ListRefundWishesHandler } from "./application/list-refund-wishes.js";
 import { OrderRefundOutcomes } from "./application/order-refund-outcomes.js";
@@ -73,11 +75,13 @@ export const REFUND_PROVIDERS: readonly Provider[] = [
   PurchaseRefunds,
   RefundPurchaseHandler,
   PreviewRefundHandler,
+  TotalRefundHandler,
   WishedTickets,
   RefundWishGranting,
   AskRefundHandler,
   ValidateRefundWishesHandler,
   ListRefundWishesHandler,
+  TotalRefundWishesHandler,
   { provide: CancellationPreviewReader, useClass: PrismaCancellationPreviewReader },
   { provide: DueCancellationRefundsReader, useClass: PrismaDueCancellationRefundsReader },
   { provide: RefundTrackingReader, useClass: PrismaRefundTrackingReader },

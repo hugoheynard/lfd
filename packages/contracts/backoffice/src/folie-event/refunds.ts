@@ -67,6 +67,7 @@ export interface FolieEventRefundTrackingView {
 /** Une commande mise de côté par l'exécuteur. */
 export interface FolieEventSetAsideRefundView {
   readonly purchaseId: string;
+  readonly buyerName: string;
   readonly failures: number;
   readonly lastError: string;
   readonly setAsideAt: string;
@@ -106,6 +107,14 @@ export interface FolieEventRefundPreviewView {
   readonly tickets: readonly FolieEventRefundPreviewTicketView[];
 }
 
+/**
+ * Ce qu'une sélection rendrait : des billets d'une commande, ou un lot de
+ * demandes. Le serveur le calcule ; l'écran ne somme rien.
+ */
+export interface FolieEventRefundTotalView {
+  readonly amountCents: number;
+}
+
 /** Une demande de remboursement en attente, telle que l'équipe la valide. */
 export interface FolieEventRefundWishView {
   readonly id: string;
@@ -133,6 +142,8 @@ export interface FolieEventRefundDueView {
   /** `unfulfilled` : payée sans place ; `tickets_cancelled` : un billet payé annulé. */
   readonly reason: "unfulfilled" | "tickets_cancelled";
   readonly cancelledTickets: number;
+  /** Ce qui reste à rendre : l'encaissé d'une commande sans place, ou le prix payé de ces billets. */
+  readonly dueCents: number;
   readonly overbooked: boolean;
 }
 

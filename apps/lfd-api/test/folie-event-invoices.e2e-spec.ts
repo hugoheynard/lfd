@@ -225,6 +225,14 @@ describe("Folie Event — la facture de chaque achat (plan-e5 § 12.5)", () => {
       .asSub("staff-e2e")
       .post(`/folie-event/admin/purchases/${buyer.purchaseId}/invoice`)
       .expect(409);
+    // Régression : le refus défaisait sa propre trace, l'essai de l'équipe ne se comptait pas.
+    const retried = await ctx
+      .asSub("staff-e2e")
+      .get(`/folie-event/admin/events/${event.id}/invoice-refusals`)
+      .expect(200);
+    expect(jsonBody<readonly unknown[]>(retried)).toEqual([
+      expect.objectContaining({ purchaseId: buyer.purchaseId, attempts: 2 }),
+    ]);
 
     await ctx.prisma.folieEventSelection.update({
       where: { id: selection.id },
