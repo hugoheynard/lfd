@@ -195,6 +195,21 @@ la facture carte des pros.
   compte prévu à la Caisse d'Épargne (`lfc-caisse-epargne`) s'écrira `ce_lfc`. Un
   compte sans abréviation s'écrit sous son nom, jamais sous celui d'un autre.
 
+- **Les pièces des pros** disent aussi leur règlement, après le nom du client (Hugo,
+  2026-12-22) :
+
+  | Facture                     | Fin du libellé |
+  | --------------------------- | -------------- |
+  | acquittée par carte         | `stripe_lfc`   |
+  | à prélever                  | `prelevement`  |
+  | à régler par virement       | `virement`     |
+  | à payer par lien            | `lien`         |
+  | rien à payer, ou sans moyen | rien           |
+
+  `stripe_lfc` dit un argent reçu. Les trois autres disent le moyen **prévu** par la
+  facture : un prélèvement peut être rejeté, donc aucun compte n'y figure. L'avoir
+  prend la fin de la facture qu'il corrige. Les fichiers déjà partis ne changent pas.
+
 ## 3. Les lots
 
 | Lot | Contenu                                                                                   |
