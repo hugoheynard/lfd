@@ -71,6 +71,16 @@ export class NothingToRefundError extends BusinessError {
   }
 }
 
+/** Dire toute la commande remboursée ferait oublier l'argent de ses billets encore valides. */
+export class ValidTicketsRemainError extends BusinessError {
+  constructor(valid: number) {
+    super(
+      "folie_event.purchase.valid_tickets_remain",
+      `Cette commande a encore ${String(valid)} billet(s) valable(s) : la dire remboursée en entier ferait perdre leur argent à l'acheteur si la soirée s'annulait. Remboursez les seuls billets annulés avec « Rembourser ». Si l'argent est déjà parti chez le prestataire, ne remboursez pas une seconde fois : laissez la commande dans cette liste.`,
+    );
+  }
+}
+
 /** La liste « À rembourser » d'un événement inconnu, ou hors du mur. */
 export class RefundsEventNotFoundError extends ResourceNotFoundError {
   constructor() {

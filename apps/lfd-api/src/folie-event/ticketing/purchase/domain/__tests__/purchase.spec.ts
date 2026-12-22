@@ -1,6 +1,7 @@
 import {
   NoCardAccountForEventError,
   NothingToRefundError,
+  ValidTicketsRemainError,
   PurchaseWithoutPriceError,
 } from "../purchase-errors.js";
 import { Purchase } from "../purchase.js";
@@ -65,8 +66,8 @@ describe("Purchase (plan-e4 § 5.3)", () => {
   it("se rembourse à la main quand il y a à rendre, une fois, qui et quand", () => {
     const unfulfilled = opened();
     unfulfilled.settle(PAID, "unfulfilled");
-    expect(unfulfilled.refundByHand("marie", LATER, 0)).toBe(true);
-    expect(unfulfilled.refundByHand("paul", LATER, 0)).toBe(false);
+    expect(unfulfilled.refundByHand("marie", LATER, { cancelled: 0, valid: 0 })).toBe(true);
+    expect(unfulfilled.refundByHand("paul", LATER, { cancelled: 0, valid: 0 })).toBe(false);
     expect(unfulfilled.snapshot()).toMatchObject({
       state: "refunded_by_hand",
       refundedByHandBy: "marie",
@@ -74,14 +75,28 @@ describe("Purchase (plan-e4 § 5.3)", () => {
     });
     const cancelledTicket = opened();
     cancelledTicket.settle(PAID, "fulfilled");
-    expect(cancelledTicket.refundByHand("marie", LATER, 1)).toBe(true);
+    expect(cancelledTicket.refundByHand("marie", LATER, { cancelled: 1, valid: 0 })).toBe(true);
+  });
+
+  /** Régression : un seul billet annulé faisait dire la commande remboursée, ses billets valides oubliés. */
+  it("refuse de se dire remboursée tant qu'un billet payé reste valide", () => {
+    const paid = opened();
+    paid.settle(PAID, "fulfilled");
+    expect(() => paid.refundByHand("marie", LATER, { cancelled: 1, valid: 3 })).toThrow(
+      ValidTicketsRemainError,
+    );
+    expect(paid.snapshot().state).toBe("paid");
   });
 
   it("refuse le remboursement d'une commande qui n'a rien à rendre", () => {
-    expect(() => opened().refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
+    expect(() => opened().refundByHand("marie", LATER, { cancelled: 0, valid: 0 })).toThrow(
+      NothingToRefundError,
+    );
     const paid = opened();
     paid.settle(PAID, "fulfilled");
-    expect(() => paid.refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
+    expect(() => paid.refundByHand("marie", LATER, { cancelled: 0, valid: 0 })).toThrow(
+      NothingToRefundError,
+    );
   });
 
   it("passe remboursée quand payment a tout rendu, une fois ; ni ouverte, ni remboursée à la main", () => {
@@ -96,7 +111,7 @@ describe("Purchase (plan-e4 § 5.3)", () => {
     expect(opened().markRefunded()).toBe(false);
     const byHand = opened();
     byHand.settle(PAID, "unfulfilled");
-    byHand.refundByHand("marie", LATER, 0);
+    byHand.refundByHand("marie", LATER, { cancelled: 0, valid: 0 });
     expect(byHand.markRefunded()).toBe(false);
     expect(byHand.snapshot().state).toBe("refunded_by_hand");
   });

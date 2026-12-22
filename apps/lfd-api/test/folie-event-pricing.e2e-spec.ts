@@ -8,12 +8,16 @@
  * `NUMERIC(5,2)` relues sans flottant, les refus de la base (marche hors
  * bornes, `sold` au-delà de `taken`, une marche supprimée) et le mur.
  */
-import type { FolieEventEventView } from "@lfd/backoffice-contracts";
+import type {
+  FolieEventEventView,
+  FolieEventRevenueSimulationView as SimulationView,
+} from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
+import { resent } from "./folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 const EVENTS = `${EVENT_ROOT}/events`;
@@ -22,17 +26,6 @@ const TODAY = instantToLocal(new Date()).day;
 const PARTY_DAY = addDays(TODAY, 30);
 /** Une marche datée dans trois jours : jamais une date du calendrier. */
 const PRICE_RISES_ON = addDays(TODAY, 3);
-
-interface SimulationView {
-  readonly revenueCents: number;
-  readonly ticketTypes: readonly {
-    readonly id: string;
-    readonly seats: number;
-    readonly vatRatePercent: number | null;
-    readonly revenueCents: number;
-    readonly slices: readonly { readonly count: number; readonly priceCents: number }[];
-  }[];
-}
 
 let ctx: E2eContext;
 let arcs: string;
@@ -145,7 +138,7 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
       .expect(204);
     const view = jsonBody<FolieEventEventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
     const { version, ticketTypes } = view;
-    const renamed = ticketTypes.map((type) => ({ ...type, name: { fr: "Plein" } }));
+    const renamed = ticketTypes.map((type) => ({ ...resent(type), name: { fr: "Plein" } }));
     await admin()
       .put(`${EVENTS}/${id}/ticket-types`)
       .send({ version, ticketTypes: renamed })
@@ -157,6 +150,39 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
     expect(row.vatRatePercent?.toString()).toBe("20");
   });
 
+  it("l'écran relit tout ce qu'il règle : paiement, taux qui s'applique, bornes et échelle", async () => {
+    const { id, ticketTypeId } = await paidDraft();
+    await admin()
+      .put(`${EVENTS}/${id}/payment`)
+      .send({ version: 3, ...PAYMENT })
+      .expect(204);
+    const dated = { day: PRICE_RISES_ON, time: "12:00" };
+    await admin()
+      .put(`${EVENTS}/${id}/ticket-types/${ticketTypeId}/price-steps`)
+      .send({
+        version: 4,
+        steps: [{ fromRank: null, fromAt: dated, priceCents: 2000 }],
+        manualPriceCents: 1200,
+      })
+      .expect(204);
+
+    const view = jsonBody<FolieEventEventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
+
+    expect(view.payment).toEqual(PAYMENT);
+    expect(view.ticketTypes[0]).toMatchObject({
+      vatRatePercent: null,
+      resolvedVatRatePercent: 5.5,
+      floorCents: 1000,
+      ceilingCents: 3000,
+      hidden: false,
+      steps: [
+        { fromRank: null, fromAt: dated, priceCents: 2000, byHand: false },
+        { priceCents: 1200, byHand: true },
+      ],
+    });
+    expect(JSON.stringify(view)).not.toContain("staff");
+  });
+
   it("n'existe pas hors des sociétés de la personne", async () => {
     const { id } = await paidDraft(isere);
     await marie()
@@ -164,6 +190,7 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
       .send({ version: 3, ...PAYMENT })
       .expect(404);
     await marie().get(`${EVENTS}/${id}/revenue-simulation`).expect(404);
+    await marie().get(`${EVENTS}/${id}/card-accounts`).expect(404);
     await admin().get(`${EVENTS}/inconnu/revenue-simulation`).expect(404);
   });
 

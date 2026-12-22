@@ -21,6 +21,19 @@ export class CancellationPreviewOutdatedError extends BusinessError {
   }
 }
 
+/**
+ * L'annulation simple garderait l'argent : la soirée a des acheteurs. Elle
+ * passe par l'annulation qui les rembourse.
+ */
+export class EventHoldsPaidTicketsError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.event_cancellation.holds_paid_tickets",
+      "Des billets de cette soirée ont été payés : l'annuler ainsi garderait l'argent de ses acheteurs. Rechargez la page, puis annulez-la avec le droit « Folie Event — Remboursements » : l'écran dit alors ce qui sera rendu.",
+    );
+  }
+}
+
 /** Aucune commande de cette annulation n'a échoué sous ce nom, ou elle est hors du mur. */
 export class CancellationRefundFailureNotFoundError extends ResourceNotFoundError {
   constructor() {

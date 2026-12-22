@@ -1,10 +1,10 @@
+import type { FolieEventFunnelView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyWalls, OfferQuotas } from "../../../programme/channels/index.js";
 import { FunnelEventNotFoundError } from "../domain/funnel-errors.js";
 import { FUNNEL_STEPS } from "../domain/funnel-step.js";
 import { FunnelReader } from "../domain/ports/funnel.reader.js";
-import type { FolieEventFunnelView } from "./funnel.views.js";
 
 export class GetEventFunnelQuery {
   constructor(

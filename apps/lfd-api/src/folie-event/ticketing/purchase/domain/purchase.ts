@@ -2,8 +2,16 @@ import {
   InvalidPurchaseError,
   NoCardAccountForEventError,
   NothingToRefundError,
+  ValidTicketsRemainError,
   PurchaseWithoutPriceError,
 } from "./purchase-errors.js";
+
+/** Les billets d'une commande payée, au moment de la dire remboursée à la main. */
+export interface PurchaseTicketTally {
+  /** Annulés, leur argent encore encaissé. */
+  readonly cancelled: number;
+  readonly valid: number;
+}
 
 /**
  * Où en est une commande. Des valeurs écrites : elles gardent leur nom.
@@ -178,19 +186,27 @@ export class Purchase {
    * L'équipe a remboursé dans le tableau de bord du prestataire (`plan-e4.md`,
    * § 13, point 5) : aucun rapprochement automatique avant E5.
    *
-   * @param cancelledPaidTickets les billets de la commande déjà annulés.
+   * La commande entière sort alors de « À rembourser » et de l'annulation
+   * payante : tant qu'un de ses billets reste valide, on garderait son argent
+   * le jour où la soirée s'annule.
+   *
+   * @param tickets les billets de la commande : annulés l'argent gardé, et encore valides.
    * @returns `false` : déjà remboursée, rien ne change.
    * @throws {NothingToRefundError} rien n'est à rendre.
+   * @throws {ValidTicketsRemainError} un billet payé est encore valide.
    */
-  refundByHand(staffUserId: string, at: Date, cancelledPaidTickets: number): boolean {
+  refundByHand(staffUserId: string, at: Date, tickets: PurchaseTicketTally): boolean {
     if (this.state.state === "refunded_by_hand") {
       return false;
     }
     const due =
       this.state.state === "paid_unfulfilled" ||
-      (this.state.state === "paid" && cancelledPaidTickets > 0);
+      (this.state.state === "paid" && tickets.cancelled > 0);
     if (!due) {
       throw new NothingToRefundError();
+    }
+    if (tickets.valid > 0) {
+      throw new ValidTicketsRemainError(tickets.valid);
     }
     this.state = {
       ...this.state,

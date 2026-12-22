@@ -8,7 +8,7 @@
  * société se relit à `legal-entities`, le droit `payment_accounts` ferme la
  * route, et la table refuse qu'on efface un rattachement.
  */
-import type { StaffResource } from "@lfd/backoffice-contracts";
+import type { CardAccountView, StaffResource } from "@lfd/backoffice-contracts";
 
 import {
   CardAccountsOfEntity,
@@ -113,6 +113,20 @@ describe("payment — rattacher un compte de carte à une société", () => {
       subjectId: E2E_CARD_ACCOUNT,
       payload: { legalEntity: { id: arcs, name: "La Folie Douce Les Arcs" } },
     });
+  });
+
+  it("la liste dit chaque compte du registre, s'il est prêt, et ses sociétés", async () => {
+    const arcs = await company("La Folie Douce Les Arcs", "552100554");
+    const list = async () =>
+      jsonBody<readonly CardAccountView[]>(await admin().get(ACCOUNTS).expect(200));
+    expect(await list()).toEqual([{ account: E2E_CARD_ACCOUNT, ready: true, entities: [] }]);
+
+    await admin().put(link(E2E_CARD_ACCOUNT, arcs)).expect(204);
+
+    const [account] = await list();
+    expect(account?.entities.map(({ legalEntityId }) => legalEntityId)).toEqual([arcs]);
+    await hireMarie("folie_event_programme");
+    await marie().get(ACCOUNTS).expect(403);
   });
 
   it("un compte sert plusieurs sociétés", async () => {

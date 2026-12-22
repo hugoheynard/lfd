@@ -36,6 +36,12 @@ import type {
   OpenFolieEventBusinessLedgerAccountPayload,
   SetFolieEventLedgerSettingsPayload,
 } from "./ledger.js";
+import type {
+  DeclareFolieEventPromoCodePayload,
+  ReviseFolieEventPromoCodePayload,
+  SetFolieEventPaymentPayload,
+  SetFolieEventPriceStepsPayload,
+} from "./sales.js";
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
@@ -193,6 +199,10 @@ export type FolieEventRequestBody =
   | SetFolieEventSessionsPayload
   | RescheduleFolieEventSessionPayload
   | SetFolieEventTicketTypesPayload
+  | SetFolieEventPaymentPayload
+  | SetFolieEventPriceStepsPayload
+  | DeclareFolieEventPromoCodePayload
+  | ReviseFolieEventPromoCodePayload
   | DuplicateFolieEventEventPayload
   | PublishFolieEventEventsPayload
   | CancelFolieEventEventPayload

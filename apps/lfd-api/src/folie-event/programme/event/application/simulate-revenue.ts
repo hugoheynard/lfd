@@ -1,3 +1,4 @@
+import type { FolieEventRevenueSimulationView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
@@ -5,7 +6,6 @@ import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { EventNotFoundError } from "../domain/errors/event-errors.js";
 import { EventReader } from "../domain/ports/event.reader.js";
 import { simulateRevenue } from "../domain/services/revenue-simulation.js";
-import type { FolieEventRevenueSimulationView } from "./revenue-simulation.views.js";
 
 export class SimulateRevenueQuery {
   constructor(

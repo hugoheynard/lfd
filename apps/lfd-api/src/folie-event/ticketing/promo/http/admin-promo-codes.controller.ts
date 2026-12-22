@@ -1,3 +1,4 @@
+import type { FolieEventCreatedView, FolieEventPromoCodeView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -9,10 +10,6 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ArchivePromoCodeCommand } from "../application/archive-promo-code.js";
 import { DeclarePromoCodeCommand } from "../application/declare-promo-code.js";
 import { ListPromoCodesQuery } from "../application/list-promo-codes.js";
-import type {
-  FolieEventPromoCodeCreatedView,
-  FolieEventPromoCodeView,
-} from "../application/promo-code.views.js";
 import { RevisePromoCodeCommand } from "../application/revise-promo-code.js";
 import {
   declarePromoCodeSchema,
@@ -57,9 +54,9 @@ export class AdminPromoCodesController {
     @Param("id") id: string,
     @Body(new ZodBody(declarePromoCodeSchema)) body: DeclarePromoCodeBody,
     @StaffUserId() staffUserId: string,
-  ): Promise<FolieEventPromoCodeCreatedView> {
+  ): Promise<FolieEventCreatedView> {
     const { code, ...terms } = body;
-    return this.commands.execute<DeclarePromoCodeCommand, FolieEventPromoCodeCreatedView>(
+    return this.commands.execute<DeclarePromoCodeCommand, FolieEventCreatedView>(
       new DeclarePromoCodeCommand(id, code, termsOf(terms), staffUserId),
     );
   }

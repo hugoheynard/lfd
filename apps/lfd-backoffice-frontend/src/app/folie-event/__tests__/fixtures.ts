@@ -82,6 +82,13 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     opensAt: null,
     sessions: [],
     ticketTypes: [],
+    payment: {
+      vatRatePercent: null,
+      holdMinutes: 10,
+      latePaymentPolicy: 'refund',
+      paymentMethods: [],
+      cardAccount: null,
+    },
     offerQuota: null,
     buyerRefundHoursBefore: null,
     reportsToSibil: false,

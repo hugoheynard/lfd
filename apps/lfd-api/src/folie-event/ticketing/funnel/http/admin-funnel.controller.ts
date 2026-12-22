@@ -1,10 +1,10 @@
+import type { FolieEventFunnelView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
-import type { FolieEventFunnelView } from "../application/funnel.views.js";
 import { GetEventFunnelQuery } from "../application/get-event-funnel.js";
 
 /**

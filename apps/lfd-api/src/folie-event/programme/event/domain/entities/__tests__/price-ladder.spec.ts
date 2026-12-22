@@ -121,15 +121,14 @@ describe("stepsFrom — l'échelle saisie par l'équipe", () => {
     expect(() => stepsFrom(free, [], [step], null, nextId)).toThrow(/tarif gratuit/u);
   });
 
-  it("ajoute un prix à la main daté de maintenant, et garde ceux d'avant", () => {
+  it("un prix à la main, daté de maintenant, remplace celui d'avant", () => {
     const held = [rank("s1", 101, 2000), dated("m1", at(-5), 1800, "marie")];
     const manual = { priceCents: 1700, by: "paul", at: NOW };
     const steps = stepsFrom(BOUNDS, held, [], manual, nextId);
     expect(steps.map(({ priceCents, manualBy }) => [priceCents, manualBy])).toEqual([
-      [1800, "marie"],
       [1700, "paul"],
     ]);
-    expect(steps[1]?.fromAt).toBe(NOW);
+    expect(steps[0]?.fromAt).toBe(NOW);
   });
 
   it("n'empile pas le même prix à la main rejoué", () => {

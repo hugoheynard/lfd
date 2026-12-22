@@ -19,7 +19,10 @@ export function cancellationPreview(
   };
 }
 
-export function ticketType(priceCents: number): FolieEventTicketTypeView {
+export function ticketType(
+  priceCents: number,
+  change: Partial<FolieEventTicketTypeView> = {},
+): FolieEventTicketTypeView {
   return {
     id: `tt_${String(priceCents)}`,
     name: { fr: 'Entrée' },
@@ -28,5 +31,12 @@ export function ticketType(priceCents: number): FolieEventTicketTypeView {
     maxPerOrder: 6,
     salesOpenAt: null,
     salesCloseAt: null,
+    vatRatePercent: null,
+    resolvedVatRatePercent: null,
+    floorCents: null,
+    ceilingCents: null,
+    hidden: false,
+    steps: [],
+    ...change,
   };
 }

@@ -61,6 +61,8 @@ export interface LadderEdit {
   readonly ticketTypeId: string;
   readonly steps: readonly PriceStepInput[];
   readonly manual: ManualPrice | null;
+  /** Retire le prix posé à la main : l'échelle écrite d'avance reprend. */
+  readonly backToLadder?: boolean | undefined;
 }
 
 /**
@@ -85,7 +87,9 @@ export function priceStepsSet(
     throw new UnknownEventLineError("tarif");
   }
   const bounds = { ...type, name: type.name.fr, basePriceCents: type.priceCents };
-  const steps = stepsFrom(bounds, type.steps, edit.steps, edit.manual, nextId);
+  const current =
+    edit.backToLadder === true ? type.steps.filter((step) => step.manualBy === null) : type.steps;
+  const steps = stepsFrom(bounds, current, edit.steps, edit.manual, nextId);
   const [from, to] = [type.steps.map(sayStep), steps.map(sayStep)];
   if (from.join("\n") === to.join("\n")) {
     return null;

@@ -1,11 +1,16 @@
 import type {
   FolieEventEventSummaryView,
   FolieEventEventView,
+  FolieEventPaymentSettings,
   FolieEventSessionView,
+  FolieEventTicketTypeView,
 } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 
+import type { PaymentSettings } from "../domain/entities/event-payment.js";
 import { minutesBetween, totalCapacity, type Session } from "../domain/entities/session-list.js";
+import type { TicketType } from "../domain/entities/ticket-type-list.js";
+import { resolveVatRate } from "../domain/entities/vat-resolution.js";
 import type { EventRecord } from "../domain/ports/event.reader.js";
 import type { ParisMoment } from "../domain/value-objects/paris-moment.js";
 
@@ -36,21 +41,36 @@ export function eventView(record: EventRecord): FolieEventEventView {
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
     sessions: event.sessions.map((session) => sessionView(session, venue?.maxAttendance ?? null)),
-    // Taux, bornes, « caché » et échelle n'y sont pas : aucun écran ne les lit encore,
-    // et l'écran renvoie la liste telle qu'il la reçoit.
-    ticketTypes: event.ticketTypes.map(({ id, name, priceCents, quota, maxPerOrder, ...type }) => ({
-      id,
-      name,
-      priceCents,
-      quota,
-      maxPerOrder,
-      salesOpenAt: localOrNull(type.salesOpenAt),
-      salesCloseAt: localOrNull(type.salesCloseAt),
-    })),
+    ticketTypes: event.ticketTypes.map((type) => ticketTypeView(type, event.payment)),
+    payment: paymentView(event.payment),
     offerQuota: event.offerQuota,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     reportsToSibil: event.reportsToSibil,
   };
+}
+
+function ticketTypeView(
+  { vatRate, steps, salesOpenAt, salesCloseAt, ...type }: TicketType,
+  payment: PaymentSettings,
+): FolieEventTicketTypeView {
+  return {
+    ...type,
+    salesOpenAt: localOrNull(salesOpenAt),
+    salesCloseAt: localOrNull(salesCloseAt),
+    vatRatePercent: vatRate?.percent ?? null,
+    resolvedVatRatePercent: resolveVatRate(payment, { vatRate })?.percent ?? null,
+    steps: steps.map(({ id, fromRank, fromAt, priceCents, manualBy }) => ({
+      id,
+      fromRank,
+      fromAt: localOrNull(fromAt),
+      priceCents,
+      byHand: manualBy !== null,
+    })),
+  };
+}
+
+function paymentView({ vatRate, ...payment }: PaymentSettings): FolieEventPaymentSettings {
+  return { ...payment, vatRatePercent: vatRate?.percent ?? null };
 }
 
 function sessionView(session: Session, maxAttendance: number | null): FolieEventSessionView {

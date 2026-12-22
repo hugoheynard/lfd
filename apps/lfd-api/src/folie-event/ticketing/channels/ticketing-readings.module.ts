@@ -7,6 +7,7 @@ import {
 } from "../../programme/channels/index.js";
 import { TICKET_MAIL_PROVIDERS } from "../mails/mail-providers.js";
 import { PaidEventCancellationDesk } from "../refunds/application/paid-event-cancellation.js";
+import { UnpaidEventTickets } from "../refunds/application/unpaid-event-tickets.js";
 import { CancellationPreviewReader } from "../refunds/domain/ports/cancellation-preview.reader.js";
 import { EventCancellationRepository } from "../refunds/domain/ports/event-cancellation.repository.js";
 import { PrismaCancellationPreviewReader } from "../refunds/infrastructure/prisma-cancellation-preview.reader.js";
@@ -45,7 +46,7 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
     CancelledEventTickets,
-    { provide: TicketsOfCancelledEvent, useExisting: CancelledEventTickets },
+    { provide: TicketsOfCancelledEvent, useClass: UnpaidEventTickets },
     { provide: CancellationPreviewReader, useClass: PrismaCancellationPreviewReader },
     { provide: EventCancellationRepository, useClass: PrismaEventCancellationRepository },
     { provide: PaidEventCancellations, useClass: PaidEventCancellationDesk },

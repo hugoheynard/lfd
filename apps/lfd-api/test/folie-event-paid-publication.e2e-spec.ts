@@ -40,6 +40,7 @@ import {
   readyEvent,
   takeSeats,
   takenInBase,
+  resent,
 } from "./folie-event-seats-scene.js";
 
 const clock = new FixedClock(new Date());
@@ -83,7 +84,7 @@ async function paidDraft(payment: object) {
   const { version, ticketTypes } = await read(ctx, event.id);
   await put(ctx, event.id, "ticket-types", {
     version,
-    ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+    ticketTypes: ticketTypes.map((type) => ({ ...resent(type), priceCents: PRICE_CENTS })),
   }).expect(204);
   return event;
 }
@@ -108,6 +109,18 @@ describe("Folie Event — publier un événement payant (plan-e4, § 5.1)", () =
     );
   });
 
+  it("l'écran lit les mêmes manques sans publier, et plus rien une fois tout réglé", async () => {
+    const gaps = async (id: string) =>
+      jsonBody<{ missing: readonly string[] }>(
+        await ctx.asSub("staff-e2e").get(`${EVENT_ROOT}/events/${id}/publication-gaps`).expect(200),
+      ).missing;
+    const event = await paidDraft(CARD);
+    expect((await gaps(event.id)).join()).toContain("faites rattacher un compte de carte prêt");
+    await linkAccount(ctx, arcs);
+    expect(await gaps(event.id)).toEqual([]);
+    expect((await read(ctx, event.id)).status).toBe("draft");
+  });
+
   it("tout réglé et le compte rattaché : publié, et la place se paie", async () => {
     await linkAccount(ctx, arcs);
     const event = await paidDraft(CARD);
@@ -129,7 +142,7 @@ describe("Folie Event — publier un événement payant (plan-e4, § 5.1)", () =
     const { version, ticketTypes } = await read(ctx, event.id);
     const refused = await put(ctx, event.id, "ticket-types", {
       version,
-      ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+      ticketTypes: ticketTypes.map((type) => ({ ...resent(type), priceCents: PRICE_CENTS })),
     }).expect(409);
     expect(jsonBody<{ message: string }>(refused).message).toContain(
       "a déjà 2 places prises à 0 € : il ne devient pas payant",
@@ -151,7 +164,7 @@ describe("Folie Event — en ligne, une écriture qui vend relit le compte (§ 1
     const { version, ticketTypes } = await read(ctx, id);
     return put(ctx, id, "ticket-types", {
       version,
-      ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+      ticketTypes: ticketTypes.map((type) => ({ ...resent(type), priceCents: PRICE_CENTS })),
     }).expect(status);
   }
 

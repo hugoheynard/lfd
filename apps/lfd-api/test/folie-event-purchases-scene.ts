@@ -4,7 +4,15 @@ import type { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { E2E_CARD_ACCOUNT, cardPaid, e2eCardProviders } from "./card-payments.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
 import { nextEmail, nextIp } from "./folie-event-registration-scene.js";
-import { READY, move, put, read, readyEvent, type ReadyEvent } from "./folie-event-seats-scene.js";
+import {
+  READY,
+  move,
+  put,
+  read,
+  readyEvent,
+  type ReadyEvent,
+  resent,
+} from "./folie-event-seats-scene.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 export const SELECTIONS = "/folie-event/public/selections";
@@ -65,7 +73,7 @@ async function priced(ctx: E2eContext, event: ReadyEvent, step: SellingOptions["
   const { version, ticketTypes } = await read(ctx, event.id);
   await put(ctx, event.id, "ticket-types", {
     version,
-    ticketTypes: ticketTypes.map((type) => ({ ...type, priceCents: PRICE_CENTS })),
+    ticketTypes: ticketTypes.map((type) => ({ ...resent(type), priceCents: PRICE_CENTS })),
   }).expect(204);
   if (step !== undefined) {
     await put(ctx, event.id, `ticket-types/${event.ticketTypeId}/price-steps`, {

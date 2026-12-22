@@ -1,3 +1,4 @@
+import type { PurchaseTicketTally } from "../purchase.js";
 import type { PurchaseState } from "../purchase.js";
 
 /** Pourquoi une commande est à rembourser. */
@@ -30,6 +31,6 @@ export abstract class RefundsDueReader {
   /** Les plus anciennes d'abord. */
   abstract ofEvent(eventId: string, legalEntityId: string): Promise<readonly RefundDue[]>;
 
-  /** Les billets de cette commande annulés, que rien n'a encore rendus. */
-  abstract cancelledTicketsOf(purchaseId: string, legalEntityId: string): Promise<number>;
+  /** Les billets d'une commande : annulés l'argent gardé, et encore valides. */
+  abstract ticketsOf(purchaseId: string, legalEntityId: string): Promise<PurchaseTicketTally>;
 }

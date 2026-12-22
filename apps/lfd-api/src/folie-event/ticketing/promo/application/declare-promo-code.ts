@@ -1,3 +1,4 @@
+import type { FolieEventCreatedView } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
@@ -8,7 +9,6 @@ import { PromoCodeRepository } from "../domain/ports/promo-code.repository.js";
 import { PromoCode, type PromoTermsInput } from "../domain/promo-code.js";
 import { PromoCodeTakenError } from "../domain/promo-errors.js";
 import { PROMO_CODE_FACTS, PROMO_CODE_SUBJECT, promoCodeDetails } from "../domain/promo-facts.js";
-import type { FolieEventPromoCodeCreatedView } from "./promo-code.views.js";
 import { scopedPromoEvent } from "./promo-support.js";
 
 export class DeclarePromoCodeCommand {
@@ -29,7 +29,7 @@ export class DeclarePromoCodeCommand {
 @CommandHandler(DeclarePromoCodeCommand)
 export class DeclarePromoCodeHandler implements ICommandHandler<
   DeclarePromoCodeCommand,
-  FolieEventPromoCodeCreatedView
+  FolieEventCreatedView
 > {
   constructor(
     private readonly desk: GuestDesk,
@@ -44,7 +44,7 @@ export class DeclarePromoCodeHandler implements ICommandHandler<
    * @throws {InvalidPromoCodeError} des lettres, une remise, des tarifs ou une fenêtre invalides.
    * @throws {PromoCodeTakenError} un code en service porte déjà ces lettres.
    */
-  async execute(command: DeclarePromoCodeCommand): Promise<FolieEventPromoCodeCreatedView> {
+  async execute(command: DeclarePromoCodeCommand): Promise<FolieEventCreatedView> {
     const { event } = await scopedPromoEvent(
       this.desk,
       this.events,

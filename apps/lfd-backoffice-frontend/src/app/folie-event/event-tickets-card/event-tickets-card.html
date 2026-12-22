@@ -7,8 +7,8 @@
     />
     @if (paid()) {
       <fold-callout variant="info">
-        Un tarif payant ne se publie qu’avec un taux de TVA et un compte d’encaissement. Ces
-        réglages n’ont pas encore d’écran.
+        Un tarif payant ne se publie qu’avec un taux de TVA et un compte d’encaissement : réglez-les
+        sur la page « Vente ».
       </fold-callout>
     }
     @for (draft of drafts(); track $index; let index = $index; let first = $first) {
@@ -21,6 +21,12 @@
             [value]="draft.name"
             (valueChange)="set(index, { name: $event })"
           />
+          @if (priceInForce(draft.id); as price) {
+            <fold-callout variant="warning" data-price-in-force>
+              Ce tarif se vend {{ price }}, un prix posé à la main. Changer le prix ci-dessous n’y
+              fait rien : passez par la page « Vente ».
+            </fold-callout>
+          }
           <div class="row">
             <fold-input
               label="Prix (€)"

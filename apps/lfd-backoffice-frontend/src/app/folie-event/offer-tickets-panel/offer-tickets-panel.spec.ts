@@ -34,6 +34,12 @@ function ticketType(id: string): FolieEventTicketTypeView {
     maxPerOrder: 4,
     salesOpenAt: null,
     salesCloseAt: null,
+    vatRatePercent: null,
+    resolvedVatRatePercent: null,
+    floorCents: null,
+    ceilingCents: null,
+    hidden: false,
+    steps: [],
   };
 }
 

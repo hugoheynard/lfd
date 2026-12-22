@@ -1,7 +1,9 @@
 # Folie Event — plan du lot E4 : vendre
 
 > 🟨 **Bâti sur la branche `feat/folie-event`, côté serveur ; rien n'est déployé**
-> (2026-12-22) : de `710f2c2147` à `cb58d4eabf`. Les écrans d'achat ne sont pas commencés.
+> (2026-12-22) : de `710f2c2147` à `cb58d4eabf`. **Les écrans de réglage de l'équipe** sont
+> bâtis (§ 14, qui l'emporte pour l'annulation et le prix à la main). Les écrans d'achat ne
+> sont pas commencés.
 >
 > 🔁 **Repris le 2026-12-19 avec les réponses de Hugo (§ 3 bis)** : l'entité légale et ses
 > moyens de paiement (§ 6), la vente au public dès E4 (§ 5.8), la TVA de l'événement (§ 5.1),
@@ -350,8 +352,8 @@ sold - n AS before, high_water`. Au moment de garder, le rang de la i-ième plac
   page, la garde et la simulation. Elle n'a ni horloge ni base : `now` vient du `Clock`.
 - **Plancher et plafond** sont refusés par l'agrégat : une marche hors bornes ne
   s'enregistre pas.
-- **Changer un prix à la main** en pleine vente : une marche de plus, datée « maintenant »,
-  par une personne nommée. Les gardes et billets existants ne bougent pas : leur prix est
+- **Changer un prix à la main** en pleine vente : une marche datée « maintenant », par une
+  personne nommée ; elle remplace la précédente et se retire (§ 14.3). Les gardes et billets existants ne bougent pas : leur prix est
   figé.
 - **L'historique** : chaque changement d'échelle est un fait `ticket_type.price_changed`
   (qui, quand, avant, après), écrit avec l'état, dans la boîte d'envoi et le journal.
@@ -753,3 +755,83 @@ SHARE`, son numéro, son compte, « annulé ») : la sélection rendue, la garde
     `paying_until`, tout après ;
   - **l'essai réel de l'équipe** sur un petit montant (§ 11) n'est pas un geste de code : il
     reste à faire, après l'avis de l'expert-comptable.
+
+## 14. Les écrans des réglages de vente (conçus le 2026-12-22)
+
+Tout part de la fiche d'un événement : un bouton « Vente » ouvre une page à part, parce
+qu'on y revient pendant toute la vente. Aucune entrée de menu nouvelle.
+
+| Écran                                      | Adresse ou place                                 | Droit pour le voir                                          | Droit pour agir               |
+| ------------------------------------------ | ------------------------------------------------ | ----------------------------------------------------------- | ----------------------------- |
+| **Vente**                                  | `/folie-event/evenements/:id/vente`              | `folie_event_programme:read`                                | `folie_event_programme:write` |
+| — Encaissement (carte)                     | TVA, compte, durée de garde, paiement tardif     | le même                                                     | le même                       |
+| — Prix de chaque tarif (carte, panneaux)   | taux propre, bornes, caché ; échelle ; à la main | le même                                                     | le même                       |
+| — Si tout se vend (carte)                  | la simulation                                    | le même                                                     | —                             |
+| — Codes promo (carte, panneau)             | créer, modifier, archiver                        | le même                                                     | le même                       |
+| — Parcours d'achat (carte)                 | les totaux par étape                             | `folie_event_guests:read`                                   | —                             |
+| **Comptes de carte de la société** (carte) | la fiche Finance d'une entité juridique          | `company_finance:read` (la page) et `payment_accounts:read` | `payment_accounts:write`      |
+
+### 14.1 Ce que l'API ajoute
+
+- `FolieEventEventView.payment` (taux, durée, politique, moyens, compte) et, sur chaque
+  tarif, `vatRatePercent` (son exception), `resolvedVatRatePercent`, `floorCents`,
+  `ceilingCents`, `hidden`, `steps`. Des champs **ajoutés**. L'écran des tarifs renvoie des
+  champs choisis, pas la vue entière : il ne les efface pas (absents, le tarif garde les
+  siens).
+- `GET /folie-event/admin/events/:id/card-accounts` : les comptes de carte **prêts** de la
+  société de l'événement, relus chez `payment` (`PaymentMethodsOfEntity`), sous le mur.
+- `GET /payment/admin/card-accounts` (`payment_accounts:read`) : chaque compte du
+  registre, s'il est prêt, et les sociétés rattachées. Le rattachement existe déjà.
+- `GET /folie-event/admin/events/:id/publication-gaps` : ce que la publication refuserait
+  maintenant, par la règle même de la publication (facturation de la société comprise),
+  sans rien écrire.
+- `backToLadder` sur l'échelle d'un tarif : retirer le prix posé à la main.
+- Les vues de la simulation, des codes promo et du parcours passent dans les contrats.
+
+### 14.2 L'annulation simple refuse l'argent
+
+`POST events/:id/cancel` refuse (409) dès que la soirée porte de l'argent : une commande
+à rembourser, un billet payé entré, ou une commande payée sans place. Le compte est celui
+de l'aperçu de l'annulation payante (`CancellationPreviewReader`), relu **sous le verrou
+exclusif de l'événement**, dans la transaction. Le refus nomme la sortie : annuler avec le
+droit « Remboursements ». La règle est tenue par la billetterie (`UnpaidEventTickets`), devant
+l'annulation des billets que le programme demande déjà.
+
+**Une commande ne se dit « remboursée à la main » que sans billet valide.** Elle sortirait
+sinon tout entière de l'aperçu et de « À rembourser », et ses billets encore valides
+perdraient leur argent à l'annulation. Un billet seul se rend avec « Rembourser ».
+
+**Un paiement en cours au moment de l'annulation** n'est pas compté : refuser pour un panier
+abandonné bloquerait l'équipe. S'il aboutit, il est refusé sans place, la cloche sonne et la
+commande va à « À rembourser », pour un geste à la main.
+
+### 14.3 Ce que l'écran dit
+
+- **Choisir un compte, c'est accepter la carte** : le seul moyen ouvert. Sans compte, aucun
+  moyen n'est coché. Le virement ne se propose pas. Aucun compte prêt : l'écran dit de
+  faire rattacher un compte à la société, sur sa fiche Finance.
+- **Un compte choisi mais plus prêt reste affiché et repart tel quel** : changer la TVA ne
+  l'efface pas.
+- **Un prix changé à la main l'emporte sur le prix de départ et sur toute marche écrite
+  d'avance.** Un nouveau le remplace ; « Reprendre l'échelle » le retire. La carte des
+  tarifs, qui règle le prix de départ, dit alors quel prix est en vigueur.
+- **Une marche posée à la main ne se renvoie pas** avec l'échelle : seules les marches
+  écrites d'avance partent.
+- **Ce qui manque pour publier** se lit sur la page, tant que l'événement est en brouillon.
+- **Une date de rendez-vous** prévient, avant le premier enregistrement, qu'elle ne suivra
+  plus les changements de son rendez-vous.
+- **Un prix ne change que pour les ventes à venir** : places gardées et billets gardent le
+  leur.
+- **La simulation compte toute la salle aux prix d'aujourd'hui** : ni les ventes déjà
+  faites, ni les marches datées à venir. Un tarif sans quota y remplit la salle à lui seul.
+  La carte dit les trois, et renvoie au bilan pour l'argent encaissé.
+- **Un code promo** : ses lettres ne changent plus après la création. Les dates se
+  saisissent à l'heure de Paris et partent en instants.
+- **Une seule version d'événement** pour l'encaissement et les prix : pendant qu'un
+  enregistrement part, et jusqu'à la relecture, les autres attendent.
+
+### 14.4 Hors de ce lot
+
+- Le **rendez-vous** : ses dates recopient des réglages de paiement que l'API accepte déjà,
+  sans écran. D'ici là, chaque date payante se règle une par une.
+- Le graphique du parcours par jour et par séance : seuls les totaux se lisent.

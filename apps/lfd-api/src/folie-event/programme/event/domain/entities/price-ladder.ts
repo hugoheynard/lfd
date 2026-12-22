@@ -108,8 +108,10 @@ export function priceSlices(
 }
 
 /**
- * Les marches écrites d'avance, remplacées par celles de l'écran, puis les
- * changements à la main, qui restent, et le nouveau s'il y en a un.
+ * Les marches écrites d'avance, remplacées par celles de l'écran, puis le
+ * changement à la main : le nouveau remplace l'ancien, qui ne donnait plus
+ * aucun prix. Il ne s'en garde donc qu'un, et une borne ou le nombre de
+ * marches ne se heurte jamais à un prix que personne ne peut plus corriger.
  *
  * @throws {InvalidPriceStepError} une marche impossible, ou hors des bornes.
  */
@@ -134,9 +136,8 @@ export function stepsFrom(
       }
       return writtenStep(input.id ?? nextId(), input, of);
     }),
-    ...kept,
     ...(fresh === null
-      ? []
+      ? kept
       : [{ id: nextId(), fromRank: null, fromAt: fresh.at, ...manualOf(fresh) }]),
   ];
   if (bounds.basePriceCents === 0 && steps.length > 0) {

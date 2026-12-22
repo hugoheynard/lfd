@@ -30,6 +30,7 @@ import {
   readyEvent,
   takenInBase,
   type ReadyEvent,
+  resent,
 } from "./folie-event-seats-scene.js";
 
 let ctx: E2eContext;
@@ -101,7 +102,11 @@ describe("Folie Event — offrir des billets", () => {
     const later = { day: addDays(instantToLocal(new Date()).day, 10), time: "10:00" };
     await put(ctx, event.id, "ticket-types", {
       version,
-      ticketTypes: ticketTypes.map((type) => ({ ...type, salesOpenAt: later, salesCloseAt: null })),
+      ticketTypes: ticketTypes.map((type) => ({
+        ...resent(type),
+        salesOpenAt: later,
+        salesCloseAt: null,
+      })),
     }).expect(204);
     await register(ctx, event.slug, body(event)).expect(409);
     const ticketIds = await offered(ctx, event.id, offerBody(event, [recipient(nextEmail())]));

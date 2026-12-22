@@ -1,3 +1,7 @@
+import type {
+  DeclareFolieEventPromoCodePayload,
+  ReviseFolieEventPromoCodePayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { PromoTermsInput } from "../domain/promo-code.js";
@@ -16,10 +20,15 @@ const termsShape = {
   validUntil: z.iso.datetime({ offset: true }).nullable(),
 };
 
-export const promoTermsSchema = z.strictObject(termsShape);
+export const promoTermsSchema = z.strictObject(
+  termsShape,
+) satisfies z.ZodType<ReviseFolieEventPromoCodePayload>;
 export type PromoTermsBody = z.infer<typeof promoTermsSchema>;
 
-export const declarePromoCodeSchema = z.strictObject({ code: z.string().max(64), ...termsShape });
+export const declarePromoCodeSchema = z.strictObject({
+  code: z.string().max(64),
+  ...termsShape,
+}) satisfies z.ZodType<DeclareFolieEventPromoCodePayload>;
 export type DeclarePromoCodeBody = z.infer<typeof declarePromoCodeSchema>;
 
 /** Les instants de l'envoi, en dates. */

@@ -306,4 +306,26 @@ describe("Folie Event — le paiement échu, puis tardif", () => {
       expect.objectContaining({ reason: "tickets_cancelled", cancelledTickets: 1 }),
     ]);
   });
+
+  /** Régression : un billet annulé suffisait à dire la commande remboursée, et l'argent des autres s'oubliait. */
+  it("une commande qui garde un billet valide ne se dit pas remboursée à la main", async () => {
+    const event = await sellingEvent(ctx, arcs, image, { capacity: 4 });
+    const buyer = await paying(ctx, event, 2);
+    await settled(ctx, buyer);
+    const cancel = (id: string) =>
+      admin()
+        .post(`/folie-event/admin/tickets/${id}/cancel`)
+        .send({ reason: "Remboursé à la demande" })
+        .expect(204);
+    const byHand = () =>
+      admin().post(`/folie-event/admin/purchases/${buyer.purchaseId}/refunded-by-hand`);
+    const [first, second] = await ticketsOf(buyer.purchaseId);
+
+    await cancel(first?.id ?? "");
+    const refused = await byHand().expect(409);
+    expect(jsonBody<{ message: string }>(refused).message).toContain("1 billet(s) valable(s)");
+
+    await cancel(second?.id ?? "");
+    await byHand().expect(204);
+  });
 });

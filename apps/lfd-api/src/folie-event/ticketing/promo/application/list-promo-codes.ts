@@ -1,3 +1,4 @@
+import type { FolieEventPromoCodeView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { EventTicketTypes } from "../../../programme/channels/index.js";
@@ -5,7 +6,6 @@ import { GuestDesk } from "../../shared/application/guest-desk.js";
 import { PromoCodeReader } from "../domain/ports/promo-code.reader.js";
 import { columnsOfDiscount } from "../domain/promo-discount.js";
 import type { PromoCodeSnapshot } from "../domain/promo-code.js";
-import type { FolieEventPromoCodeView } from "./promo-code.views.js";
 import { scopedPromoEvent } from "./promo-support.js";
 
 export class ListPromoCodesQuery {

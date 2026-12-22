@@ -1,10 +1,13 @@
-import { Controller, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
-import { CommandBus } from "@nestjs/cqrs";
+import type { CardAccountView } from "@lfd/backoffice-contracts";
+import { Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { LinkCardAccountEntityCommand } from "../application/commands/link-card-account-entity.command.js";
+import { ListCardAccountsQuery } from "../application/queries/list-card-accounts.query.js";
 
 /**
  * **Les sociétés d'un compte d'encaissement par carte**
@@ -15,7 +18,18 @@ import { LinkCardAccountEntityCommand } from "../application/commands/link-card-
 @Controller("payment/admin/card-accounts")
 @AdminSurface("payment_accounts")
 export class AdminCardAccountEntitiesController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  @Get()
+  @AgentRead("Les comptes d'encaissement par carte, prêts ou non, et les sociétés de chacun")
+  list(): Promise<readonly CardAccountView[]> {
+    return this.queries.execute<ListCardAccountsQuery, readonly CardAccountView[]>(
+      new ListCardAccountsQuery(),
+    );
+  }
 
   /**
    * Rattache le compte à la société. Refus : compte hors du registre ou

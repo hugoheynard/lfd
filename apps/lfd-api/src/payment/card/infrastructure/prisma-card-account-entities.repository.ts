@@ -3,7 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { CardAccountEntities } from "../domain/entities/card-account-entities.js";
 import { CardAccountEntitiesRepository } from "../domain/ports/card-account-entities.repository.js";
-import { EntityCardAccountsReader } from "../domain/ports/entity-card-accounts.reader.js";
+import {
+  type CardAccountLink,
+  EntityCardAccountsReader,
+} from "../domain/ports/entity-card-accounts.reader.js";
 import type { PaymentAccount } from "../domain/value-objects/payment-account.js";
 
 /**
@@ -60,5 +63,12 @@ export class PrismaEntityCardAccountsReader extends EntityCardAccountsReader {
       orderBy: { account: "asc" },
     });
     return rows.map((row) => row.account);
+  }
+
+  links(): Promise<readonly CardAccountLink[]> {
+    return this.prisma.cardAccountEntity.findMany({
+      select: { account: true, legalEntityId: true, linkedAt: true },
+      orderBy: [{ linkedAt: "asc" }, { legalEntityId: "asc" }],
+    });
   }
 }

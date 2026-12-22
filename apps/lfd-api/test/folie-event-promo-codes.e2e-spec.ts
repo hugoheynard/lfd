@@ -15,7 +15,7 @@ import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { nextIp } from "./folie-event-registration-scene.js";
 import { eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
-import { put, read, type ReadyEvent } from "./folie-event-seats-scene.js";
+import { put, read, type ReadyEvent, resent } from "./folie-event-seats-scene.js";
 import {
   HOLD_MINUTES,
   PRICE_CENTS,
@@ -100,7 +100,7 @@ async function ticketType(event: ReadyEvent, data: { floorCents?: number; hidden
   const { version, ticketTypes } = await read(ctx, event.id);
   await put(ctx, event.id, "ticket-types", {
     version,
-    ticketTypes: ticketTypes.map((type) => ({ ...type, ...data })),
+    ticketTypes: ticketTypes.map((type) => ({ ...resent(type), ...data })),
   }).expect(204);
 }
 

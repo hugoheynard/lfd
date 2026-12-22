@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { TicketsOfCancelledEvent, type CancelledEvent } from "../../../programme/channels/index.js";
+import type { CancelledEvent } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
@@ -10,8 +10,8 @@ import { seatReturnsOf } from "../domain/returned-seats.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
 
 /**
- * **Les billets d'une soirée annulée** (`plan-e2.md`, § 7) : ce que le
- * programme demande, tenu par la billetterie. Dans la transaction de
+ * **Les billets d'une soirée annulée** (`plan-e2.md`, § 7), pour les deux
+ * annulations, la simple et celle qui rembourse. Dans la transaction de
  * l'annulation, l'événement déjà verrouillé en exclusif : chaque billet
  * valide passe annulé par l'écriture conditionnelle, et seuls ceux que cet
  * appel a réellement annulés rendent leur place — un porteur ou l'équipe qui
@@ -20,16 +20,15 @@ import { TicketRepository } from "../domain/ports/ticket.repository.js";
  * (`fe.event-cancelled:<détenteur>`), demandé dans la même transaction.
  */
 @Injectable()
-export class CancelledEventTickets extends TicketsOfCancelledEvent {
+export class CancelledEventTickets {
   constructor(
     private readonly tickets: TicketRepository,
     private readonly stock: SeatStock,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
-  ) {
-    super();
-  }
+  ) {}
 
+  /** Tous les billets valides : la soirée ne porte pas d'argent (`UnpaidEventTickets`). */
   async cancelAll(event: CancelledEvent, at: Date): Promise<void> {
     await this.cancelWhere(event, at, () => true);
   }

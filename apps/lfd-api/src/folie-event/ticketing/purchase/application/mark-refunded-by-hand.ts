@@ -41,6 +41,7 @@ export class MarkRefundedByHandHandler implements ICommandHandler<MarkRefundedBy
   /**
    * @throws {TeamPurchaseNotFoundError} la commande n'existe pas, ou est hors du mur.
    * @throws {NothingToRefundError} rien n'est à rendre.
+   * @throws {ValidTicketsRemainError} un billet payé est encore valide.
    */
   async execute({ purchaseId, staffUserId }: MarkRefundedByHandCommand): Promise<void> {
     const scope = await this.desk.scopeOf(staffUserId);
@@ -51,8 +52,8 @@ export class MarkRefundedByHandHandler implements ICommandHandler<MarkRefundedBy
     const at = this.clock.now();
     await this.desk.write(async () => {
       const { purchase, event } = await this.locks.lock(purchaseId);
-      const cancelled = await this.refunds.cancelledTicketsOf(purchaseId, seen.legalEntityId);
-      if (!purchase.refundByHand(staffUserId, at, cancelled)) {
+      const tickets = await this.refunds.ticketsOf(purchaseId, seen.legalEntityId);
+      if (!purchase.refundByHand(staffUserId, at, tickets)) {
         return null;
       }
       await this.purchases.save(purchase);

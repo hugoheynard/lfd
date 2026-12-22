@@ -112,6 +112,40 @@ async function amountsRequested(): Promise<readonly (number | null)[]> {
   return rows.map(({ amountCents }) => amountCents);
 }
 
+describe("Folie Event — l'annulation simple ne garde pas l'argent (plan-e4, § 14.2)", () => {
+  async function cancelSimply(eventId: string, status: number) {
+    const { version } = await read(ctx, eventId);
+    return admin()
+      .post(`${EVENTS}/${eventId}/cancel`)
+      .send({ version, reason: "Tempête" })
+      .expect(status);
+  }
+
+  /**
+   * Régression : un tarif repassé à 0 € après des ventes laissait l'annulation
+   * simple annuler les billets payés en gardant l'argent.
+   */
+  it("refuse, même le tarif repassé à 0 €, et rien ne bouge", async () => {
+    const { eventId } = await soldEvent();
+    await ctx.prisma.folieEventTicketType.updateMany({
+      where: { eventId },
+      data: { priceCents: 0 },
+    });
+
+    const refused = await cancelSimply(eventId, 409);
+
+    expect(jsonBody<{ message: string }>(refused).message).toContain("Remboursements");
+    expect(await ctx.prisma.folieEventTicket.count({ where: { eventId, state: "valid" } })).toBe(3);
+    const event = await ctx.prisma.folieEventEvent.findUniqueOrThrow({ where: { id: eventId } });
+    expect(event.status).toBe("published");
+  });
+
+  it("passe sur une soirée payante que personne n'a achetée", async () => {
+    const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
+    await cancelSimply(event.id, 204);
+  });
+});
+
 describe("Folie Event — annuler une soirée payante", () => {
   it("l'aperçu, la décision, puis l'exécuteur rembourse chaque commande une fois ; le suivi le dit", async () => {
     const { eventId } = await soldEvent();

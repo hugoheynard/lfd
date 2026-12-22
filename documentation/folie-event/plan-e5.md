@@ -1462,8 +1462,5 @@ gestes d'un seul tenant sont des panneaux.
   le nom de l'acheteur.
 - **Reprendre une facture encore refusée garde la trace de l'essai** : le refus était levé
   dans la transaction et défaisait ses propres raisons.
-- **Limite de l'annulation** : sans le droit des remboursements, l'écran juge sur les
-  tarifs du moment. Un tarif payant repassé à 0 € après des ventes laisse donc ouverte
-  l'ancienne route `cancel`, qui annule les billets en gardant l'argent (ils vont à « À
-  rembourser »). La fermer se fait au serveur : refuser `cancel` dès qu'un billet payé
-  tient.
+- **L'annulation simple refuse au serveur** dès que la soirée porte de l'argent, quel que
+  soit le prix du moment ([`plan-e4.md`](plan-e4.md), § 14.2).

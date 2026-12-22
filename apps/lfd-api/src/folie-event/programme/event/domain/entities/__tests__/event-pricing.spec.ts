@@ -194,6 +194,17 @@ describe("Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
     ).toThrow(/ne passe pas gratuit/u);
   });
 
+  it("retire le prix à la main : l'échelle reprend, et le tarif peut redevenir gratuit", () => {
+    const event = withTicket();
+    const typeId = event.toPersistence().ticketTypes[0]?.id ?? "";
+    const manual = { priceCents: 2600, by: "marie", at: NOW };
+    event.setPriceSteps({ ticketTypeId: typeId, steps: [], manual }, ids("s"), 2, []);
+    const back = { ticketTypeId: typeId, steps: [], manual: null, backToLadder: true };
+    expect(event.setPriceSteps(back, ids("x"), 3, [])?.to).toEqual([]);
+    const free = [ticket({ id: typeId, priceCents: 0 })];
+    expect(event.setTicketTypes(free, ids("u"), 4, NO_SEATS_IN_USE, [])).not.toBeNull();
+  });
+
   it("copie les marches écrites d'avance, décalées, et laisse les prix à la main", () => {
     const event = Event.draft(IDENTITY, INPUT, NONE);
     event.setSessions(

@@ -5,7 +5,10 @@ import {
 import { CardAccountUnavailableError } from "../../domain/errors/card-payment-errors.js";
 import type { CardProvider } from "../../domain/ports/card-provider.js";
 import { CardProviders } from "../../domain/ports/card-providers.js";
-import { EntityCardAccountsReader } from "../../domain/ports/entity-card-accounts.reader.js";
+import {
+  type CardAccountLink,
+  EntityCardAccountsReader,
+} from "../../domain/ports/entity-card-accounts.reader.js";
 import { PaymentAccount } from "../../domain/value-objects/payment-account.js";
 import {
   BlockCardAccountsOfEntity,
@@ -37,6 +40,10 @@ class Linked extends EntityCardAccountsReader {
 
   accountsOf(legalEntityId: string): Promise<readonly string[]> {
     return Promise.resolve(this.byEntity[legalEntityId] ?? []);
+  }
+
+  links(): Promise<readonly CardAccountLink[]> {
+    return Promise.resolve([]);
   }
 }
 

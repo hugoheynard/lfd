@@ -2927,6 +2927,29 @@ export type {
   SetFolieEventTicketTypesPayload,
 } from "./folie-event/event.js";
 export type {
+  DeclareFolieEventPromoCodePayload,
+  FolieEventCardAccountsView,
+  FolieEventFunnelCountView,
+  FolieEventFunnelStep,
+  FolieEventFunnelTotalView,
+  FolieEventFunnelView,
+  FolieEventLatePaymentPolicy,
+  FolieEventPaymentMethod,
+  FolieEventPaymentSettings,
+  FolieEventPriceStepInput,
+  FolieEventPriceStepView,
+  FolieEventPromoCodeView,
+  FolieEventPromoTerms,
+  FolieEventPublicationGapsView,
+  FolieEventRevenueSimulationView,
+  FolieEventRevenueSliceView,
+  FolieEventTicketTypeRevenueView,
+  ReviseFolieEventPromoCodePayload,
+  SetFolieEventPaymentPayload,
+  SetFolieEventPriceStepsPayload,
+} from "./folie-event/sales.js";
+export type { CardAccountEntityView, CardAccountView } from "./card-accounts.js";
+export type {
   ChangeFolieEventRecurringEventPayload,
   ChooseFolieEventDayThemePayload,
   DeclareFolieEventRecurringEventPayload,

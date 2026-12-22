@@ -11,6 +11,19 @@ export interface CancellationTally {
   readonly amountCents: number;
 }
 
+/** Ce qu'une soirée porte d'argent, billets rendables ou non. */
+export interface EventMoney extends Pick<CancellationTally, "purchases"> {
+  /** Les billets payés déjà entrés. */
+  readonly usedTickets: number;
+  /** Les commandes payées sans place. */
+  readonly unfulfilledPurchases: number;
+}
+
+/** Au moins un acheteur a payé, et tout ne lui a pas été rendu : l'annulation simple se refuse. */
+export function holdsMoney({ purchases, usedTickets, unfulfilledPurchases }: EventMoney): boolean {
+  return purchases > 0 || usedTickets > 0 || unfulfilledPurchases > 0;
+}
+
 export interface EventCancellationSnapshot {
   readonly id: string;
   readonly eventId: string;

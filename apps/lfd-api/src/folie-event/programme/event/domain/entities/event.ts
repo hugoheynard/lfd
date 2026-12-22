@@ -29,7 +29,11 @@ import {
   assertTicketTypesHoldTaken,
   type SeatsInUse,
 } from "./seats-in-use.js";
-import type { CardAccountsReady, PublicationConditions } from "./publishability.js";
+import {
+  missingToPublish,
+  type CardAccountsReady,
+  type PublicationConditions,
+} from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit } from "./event-edits.js";
 import type { SessionInput } from "./session-list.js";
 import {
@@ -178,6 +182,11 @@ export class Event extends EventSettings {
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
   repointPoster(from: string, to: string): boolean {
     return this.follow(posterRepointed(this.state, from, to));
+  }
+
+  /** Ce que la publication refuserait maintenant, sans rien changer. */
+  publicationGaps(conditions: PublicationConditions): readonly string[] {
+    return missingToPublish(this.state.content, conditions);
   }
 
   /** Met en ligne. `false` : c'était déjà fait. */

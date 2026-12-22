@@ -4,6 +4,7 @@ import type {
   FolieEventText,
   FolieEventTextInput,
 } from "./programme.js";
+import type { FolieEventPaymentSettings, FolieEventPriceStepView } from "./sales.js";
 
 /** Les événements tels que `/folie-event/admin/events` les rend et les reçoit. */
 
@@ -60,6 +61,17 @@ export interface FolieEventTicketTypeView {
   readonly maxPerOrder: number;
   readonly salesOpenAt: FolieEventMoment | null;
   readonly salesCloseAt: FolieEventMoment | null;
+  /** L'exception du tarif, en pourcentage ; `null` : le taux de l'événement. */
+  readonly vatRatePercent: number | null;
+  /** Le taux qui s'applique : l'exception, sinon celui de l'événement ; `null` : aucun. */
+  readonly resolvedVatRatePercent: number | null;
+  /** Ni une marche ni un code promo ne descend sous ce prix. */
+  readonly floorCents: number | null;
+  readonly ceilingCents: number | null;
+  /** Absent de la page publique : un code promo l'ouvre. */
+  readonly hidden: boolean;
+  /** L'échelle de prix, dans son ordre de lecture : la dernière marche atteinte l'emporte. */
+  readonly steps: readonly FolieEventPriceStepView[];
 }
 
 export interface FolieEventEventView extends FolieEventEventSummaryView {
@@ -71,6 +83,7 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly opensAt: FolieEventMoment | null;
   readonly sessions: readonly FolieEventSessionView[];
   readonly ticketTypes: readonly FolieEventTicketTypeView[];
+  readonly payment: FolieEventPaymentSettings;
   /** Le nombre de billets que l'équipe peut offrir ; `null` : sans quota. */
   readonly offerQuota: number | null;
   /**
@@ -151,6 +164,11 @@ export interface FolieEventTicketTypeInput {
   readonly maxPerOrder: number;
   readonly salesOpenAt: FolieEventMoment | null;
   readonly salesCloseAt: FolieEventMoment | null;
+  /** Absents de l'envoi, ces quatre réglages gardent leur valeur. */
+  readonly vatRatePercent?: number | null | undefined;
+  readonly floorCents?: number | null | undefined;
+  readonly ceilingCents?: number | null | undefined;
+  readonly hidden?: boolean | undefined;
 }
 
 /** Toute la liste, dans l'ordre de la page. */

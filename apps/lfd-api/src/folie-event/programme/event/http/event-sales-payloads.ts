@@ -1,4 +1,8 @@
-import type { SetFolieEventBuyerRefundPayload } from "@lfd/backoffice-contracts";
+import type {
+  SetFolieEventBuyerRefundPayload,
+  SetFolieEventPaymentPayload,
+  SetFolieEventPriceStepsPayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { seenVersionSchema } from "../../shared/http/programme-payloads.js";
@@ -19,7 +23,9 @@ export const paymentSettingsSchema = z.strictObject({
   cardAccount: z.string().nullable(),
 });
 
-export const eventPaymentSchema = paymentSettingsSchema.extend({ version: seenVersionSchema });
+export const eventPaymentSchema = paymentSettingsSchema.extend({
+  version: seenVersionSchema,
+}) satisfies z.ZodType<SetFolieEventPaymentPayload>;
 export type EventPaymentBody = z.infer<typeof eventPaymentSchema>;
 
 /** La forme seulement : les bornes du délai sont au domaine. */
@@ -42,5 +48,7 @@ export const priceStepsSchema = z.strictObject({
   ),
   /** Un nouveau prix à la main, dès maintenant ; `null` : aucun. */
   manualPriceCents: z.number().nullable(),
-});
+  /** Retire le prix posé à la main ; absent : il reste. */
+  backToLadder: z.boolean().optional(),
+}) satisfies z.ZodType<SetFolieEventPriceStepsPayload>;
 export type PriceStepsBody = z.infer<typeof priceStepsSchema>;

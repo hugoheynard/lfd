@@ -1,6 +1,9 @@
 import { DeclaredCardAccountDefaults } from "../../../../platform/config/card-accounts.js";
 import type { CardProviders } from "../../domain/ports/card-providers.js";
-import { EntityCardAccountsReader } from "../../domain/ports/entity-card-accounts.reader.js";
+import {
+  type CardAccountLink,
+  EntityCardAccountsReader,
+} from "../../domain/ports/entity-card-accounts.reader.js";
 import { SubjectCardAccountsReader } from "../../domain/ports/subject-card-accounts.reader.js";
 import { CardAccountChoice } from "../card-account-choice.js";
 import type { InMemoryCardPayments } from "./card-payment-doubles.js";
@@ -13,6 +16,10 @@ export class StaticEntityCardAccounts extends EntityCardAccountsReader {
 
   accountsOf(legalEntityId: string): Promise<readonly string[]> {
     return Promise.resolve(this.byEntity[legalEntityId] ?? []);
+  }
+
+  links(): Promise<readonly CardAccountLink[]> {
+    return Promise.resolve([]);
   }
 }
 

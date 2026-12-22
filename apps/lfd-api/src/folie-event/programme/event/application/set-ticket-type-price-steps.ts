@@ -19,6 +19,8 @@ export class SetTicketTypePriceStepsCommand {
     readonly manualPriceCents: number | null,
     readonly version: number,
     readonly staffUserId: string,
+    /** Retire le prix posé à la main : l'échelle écrite d'avance reprend. */
+    readonly backToLadder = false,
   ) {}
 }
 
@@ -50,7 +52,12 @@ export class SetTicketTypePriceStepsHandler implements ICommandHandler<
       { id: command.eventId, staffUserId },
       async (event) => {
         const ready = await cardAccountsReady(this.methods, event.legalEntityId);
-        const edit = { ticketTypeId: command.ticketTypeId, steps: command.steps, manual };
+        const edit = {
+          ticketTypeId: command.ticketTypeId,
+          steps: command.steps,
+          manual,
+          backToLadder: command.backToLadder,
+        };
         const change = event.setPriceSteps(edit, () => this.ids.next(), command.version, ready);
         return change === null
           ? null

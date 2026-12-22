@@ -1,4 +1,8 @@
-import type { FolieEventEventView } from "@lfd/backoffice-contracts";
+import type {
+  FolieEventEventView,
+  FolieEventTicketTypeInput,
+  FolieEventTicketTypeView,
+} from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { OpenSessions } from "../src/folie-event/programme/channels/index.js";
@@ -55,6 +59,15 @@ export function venue(ctx: E2eContext, legalEntityId: string): Promise<string> {
 
 export async function read(ctx: E2eContext, id: string): Promise<FolieEventEventView> {
   return jsonBody<FolieEventEventView>(await admin(ctx).get(`${EVENTS}/${id}`).expect(200));
+}
+
+/** Un tarif lu, tel qu'un écran le renvoie : l'échelle se règle à part, le taux résolu ne se saisit pas. */
+export function resent({
+  steps: _steps,
+  resolvedVatRatePercent: _resolved,
+  ...type
+}: FolieEventTicketTypeView): FolieEventTicketTypeInput {
+  return type;
 }
 
 export const put = (ctx: E2eContext, id: string, part: string, body: object) =>

@@ -13,6 +13,7 @@ import type {
   FolieEventMoment,
   FolieEventTicketTypeInput,
 } from '@lfd/backoffice-contracts';
+import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -58,8 +59,9 @@ const NEW_TICKET: TicketDraft = {
 
 /**
  * **Les tarifs**, dans l'ordre de la page publique. La liste s'enregistre d'un
- * bloc ; un tarif retiré est archivé, pas effacé. Un prix se prépare, mais un
- * événement payant ne se publie pas encore : c'est le serveur qui le dit.
+ * bloc ; un tarif retiré est archivé, pas effacé. Le prix saisi ici est celui de
+ * départ : la page « Vente » règle le taux, les bornes et l'échelle, qui restent
+ * tels quels quand la liste s'enregistre.
  */
 @Component({
   selector: 'app-fe-event-tickets-card',
@@ -126,6 +128,13 @@ export class EventTicketsCard {
     this.drafts.update((drafts) =>
       drafts.map((draft, i) => (i === index ? { ...draft, ...change } : draft)),
     );
+  }
+
+  /** Le prix posé à la main, s'il y en a un : il l'emporte sur le prix de départ. */
+  protected priceInForce(id: string | null): string | null {
+    const type = this.event().ticketTypes.find((held) => held.id === id);
+    const byHand = type?.steps.findLast((step) => step.byHand);
+    return byHand === undefined ? null : formatCents(byHand.priceCents);
   }
 
   protected priceErrors(price: string) {

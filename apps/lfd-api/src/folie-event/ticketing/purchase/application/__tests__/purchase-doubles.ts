@@ -23,7 +23,11 @@ import type { ReturnedLine, SeatClaim } from "../../../seats/domain/seat-claim.j
 import { PurchaseReader } from "../../domain/ports/purchase.reader.js";
 import { PurchaseRepository } from "../../domain/ports/purchase.repository.js";
 import { RefundsDueReader, type RefundDue } from "../../domain/ports/refunds-due.reader.js";
-import { Purchase, type PurchaseSnapshot } from "../../domain/purchase.js";
+import {
+  Purchase,
+  type PurchaseSnapshot,
+  type PurchaseTicketTally,
+} from "../../domain/purchase.js";
 
 /**
  * Les doubles de la commande, écrits à la main sur les ports. Ils partagent le
@@ -214,8 +218,8 @@ export class Refunds extends RefundsDueReader {
   ofEvent(): Promise<readonly RefundDue[]> {
     return Promise.resolve([]);
   }
-  cancelledTicketsOf(): Promise<number> {
-    return Promise.resolve(this.cancelled);
+  ticketsOf(): Promise<PurchaseTicketTally> {
+    return Promise.resolve({ cancelled: this.cancelled, valid: 0 });
   }
 }
 

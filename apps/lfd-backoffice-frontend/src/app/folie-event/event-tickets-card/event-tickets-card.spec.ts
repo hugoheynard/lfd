@@ -19,6 +19,12 @@ function ticket(id: string, priceCents: number): FolieEventTicketTypeView {
     maxPerOrder: 4,
     salesOpenAt: null,
     salesCloseAt: { day: '2030-01-10', time: '20:00' },
+    vatRatePercent: null,
+    resolvedVatRatePercent: null,
+    floorCents: null,
+    ceilingCents: null,
+    hidden: false,
+    steps: [],
   };
 }
 
@@ -116,6 +122,22 @@ describe('EventTicketsCard', () => {
     fixture.componentRef.setInput('event', event({ ticketTypes: [ticket('a', 1000)] }));
     await fixture.whenStable();
     expect(card.drafts()[0]?.price).toBe('15');
+  });
+
+  it('un prix posé à la main se dit sur son tarif, et sur lui seul', async () => {
+    const byHand = {
+      id: 'm_1',
+      fromRank: null,
+      fromAt: { day: '2030-01-02', time: '10:00' },
+      priceCents: 3000,
+      byHand: true,
+    };
+    const { root } = await render(
+      event({ ticketTypes: [{ ...ticket('a', 2000), steps: [byHand] }, ticket('b', 500)] }),
+    );
+    const said = root.querySelectorAll('[data-price-in-force]');
+    expect(said).toHaveLength(1);
+    expect(said[0]?.textContent).toMatch(/30,00/u);
   });
 
   it('garde le refus de l’API sous les yeux', async () => {

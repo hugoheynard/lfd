@@ -36,6 +36,7 @@ import { CardRefunds } from "../channels/requests/card-refunds.js";
 import { CardSettlementReader } from "../channels/requests/card-settlement.reader.js";
 import { SucceededCardRefundsReader } from "../channels/requests/succeeded-card-refunds.reader.js";
 import { CardAccountEntitiesRepository } from "./domain/ports/card-account-entities.repository.js";
+import { ListCardAccountsHandler } from "./application/queries/list-card-accounts.handler.js";
 import { EntityCardAccountsReader } from "./domain/ports/entity-card-accounts.reader.js";
 import { CardCustomerReader } from "./domain/ports/card-customer.reader.js";
 import { CardCustomerRecorder } from "./domain/ports/card-customer.recorder.js";
@@ -130,6 +131,7 @@ import { PrismaSubjectCardAccountsReader } from "./infrastructure/prisma-subject
     IntentRelabelPoster,
     { provide: CardPaymentLabels, useClass: BlockCardPaymentLabels },
     SweepIntentRelabelsHandler,
+    ListCardAccountsHandler,
     { provide: CardSettlementReader, useClass: PrismaCardSettlementReader },
     // L'argent rendu, par lot, que l'export des ventes lit (plan
     // `documentation/commandes/export/plan-export-des-ventes.md`, § 5).

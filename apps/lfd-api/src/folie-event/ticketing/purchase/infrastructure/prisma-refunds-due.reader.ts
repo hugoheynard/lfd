@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { RefundsDueReader, type RefundDue } from "../domain/ports/refunds-due.reader.js";
+import type { PurchaseTicketTally } from "../domain/purchase.js";
 import { purchaseSnapshotOf } from "./purchase.mapper.js";
 
 /** Les billets annulés qui laissent de l'argent encaissé : par l'équipe, ou avec la soirée. */
@@ -65,9 +66,12 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
     });
   }
 
-  cancelledTicketsOf(purchaseId: string, legalEntityId: string): Promise<number> {
-    return this.prisma.folieEventTicket.count({
-      where: { purchaseId, legalEntityId, ...MONEY_STILL_KEPT },
-    });
+  async ticketsOf(purchaseId: string, legalEntityId: string): Promise<PurchaseTicketTally> {
+    const mine = { purchaseId, legalEntityId };
+    const tickets = this.prisma.folieEventTicket;
+    return {
+      cancelled: await tickets.count({ where: { ...mine, ...MONEY_STILL_KEPT } }),
+      valid: await tickets.count({ where: { ...mine, state: "valid" } }),
+    };
   }
 }

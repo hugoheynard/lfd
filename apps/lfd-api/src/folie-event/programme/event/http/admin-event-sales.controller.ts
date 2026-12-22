@@ -1,3 +1,8 @@
+import type {
+  FolieEventCardAccountsView,
+  FolieEventPublicationGapsView,
+  FolieEventRevenueSimulationView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -6,7 +11,8 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
-import type { FolieEventRevenueSimulationView } from "../application/revenue-simulation.views.js";
+import { GetEventCardAccountsQuery } from "../application/get-event-card-accounts.js";
+import { GetPublicationGapsQuery } from "../application/get-publication-gaps.js";
 import { SetBuyerRefundHoursCommand } from "../application/set-buyer-refund-hours.js";
 import { SetEventPaymentCommand } from "../application/set-event-payment.js";
 import { SetTicketTypePriceStepsCommand } from "../application/set-ticket-type-price-steps.js";
@@ -41,6 +47,28 @@ export class AdminEventSalesController {
   ): Promise<FolieEventRevenueSimulationView> {
     return this.queries.execute<SimulateRevenueQuery, FolieEventRevenueSimulationView>(
       new SimulateRevenueQuery(id, staffUserId),
+    );
+  }
+
+  @Get(":id/card-accounts")
+  @AgentRead("Les comptes de carte prêts à encaisser pour la société d'un événement de Folie Event")
+  cardAccounts(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventCardAccountsView> {
+    return this.queries.execute<GetEventCardAccountsQuery, FolieEventCardAccountsView>(
+      new GetEventCardAccountsQuery(id, staffUserId),
+    );
+  }
+
+  @Get(":id/publication-gaps")
+  @AgentRead("Ce qui manque à un événement de Folie Event pour être publié maintenant")
+  publicationGaps(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventPublicationGapsView> {
+    return this.queries.execute<GetPublicationGapsQuery, FolieEventPublicationGapsView>(
+      new GetPublicationGapsQuery(id, staffUserId),
     );
   }
 
@@ -92,6 +120,7 @@ export class AdminEventSalesController {
         body.manualPriceCents,
         body.version,
         staffUserId,
+        body.backToLadder,
       ),
     );
   }
