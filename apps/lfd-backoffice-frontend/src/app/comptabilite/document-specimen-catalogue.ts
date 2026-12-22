@@ -7,6 +7,7 @@ export type SpecimenKey =
   | 'atelier-sheet'
   | 'round-paper'
   | 'rounds-dossier'
+  | 'retail-receipt'
   | 'invoice'
   | 'invoice-bank-transfer'
   | 'period-quote'
@@ -33,6 +34,7 @@ export const SPECIMEN_LABELS: Readonly<Record<SpecimenKey, string>> = {
   'atelier-sheet': "Fiche d'atelier",
   'round-paper': 'Feuille de tournée (livreur)',
   'rounds-dossier': 'Dossier des tournées du jour',
+  'retail-receipt': 'Reçu — vente à un particulier',
   invoice: 'Facture Factur-X',
   'invoice-bank-transfer': 'Facture Factur-X — virement',
   'period-quote': 'Devis de période (organisme public)',
@@ -68,7 +70,7 @@ function group(title: string, keys: readonly SpecimenKey[]): SpecimenGroup {
  * des prix, ceux qui n'en portent aucun (le fournil et le livreur ne lisent
  * jamais un montant — le bon de livraison de transport non plus, il voyage
  * avec la marchandise), les papiers du fournil pour la journée (compte à
- * produire, dossier du jour), la facture, le devis de période d'un organisme
+ * produire, dossier du jour), le reçu d'un particulier, la facture, le devis de période d'un organisme
  * public, les deux mandats SEPA, le récapitulatif de
  * commandes d'une société, le récapitulatif des BL d'un restaurant maison
  * (sans montant), la matrice des allergènes du catalogue, et les
@@ -77,6 +79,7 @@ function group(title: string, keys: readonly SpecimenKey[]): SpecimenGroup {
  */
 export const SPECIMEN_GROUPS: readonly SpecimenGroup[] = [
   group('Bons chiffrés', ['order-sheet-pro', 'order-sheet-public', 'delivery-note-client-pro']),
+  group('Reçus', ['retail-receipt']),
   group('Bons non chiffrés', [
     'atelier-sheet',
     'round-paper',

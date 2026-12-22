@@ -227,6 +227,7 @@ import { ShelfRevising } from "./revision/application/services/shelf-revising.se
 import { ResupplyModule } from "../resupply/resupply.module.js";
 import { SettingsSameDayOrderReader } from "./infrastructure/settings-same-day-order.reader.js";
 import { OrderLinePricing } from "./application/services/order-line-pricing.service.js";
+import { GetOrderReceiptAvailabilityHandler } from "./application/queries/get-order-receipt-availability.handler.js";
 import { GetAdminOrderHandler } from "./application/queries/get-admin-order.handler.js";
 import { GetOrderHandoverProofImageHandler } from "./application/queries/get-order-handover-proof-image.handler.js";
 import { GetOrderHandoverProofHandler } from "./application/queries/get-order-handover-proof.handler.js";
@@ -658,6 +659,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     PackingOrderBagLabelReader,
     GetOrderPaymentHandler,
     GetAdminOrderHandler,
+    GetOrderReceiptAvailabilityHandler,
     GetOrderHandoverProofHandler,
     GetOrderHandoverProofImageHandler,
     { provide: DeliveryDefaultsReader, useClass: PrismaDeliveryDefaultsReader },

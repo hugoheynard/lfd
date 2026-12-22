@@ -2,7 +2,8 @@
 
 > 🟡 **Plan validé par Hugo le 2026-12-22**, à bâtir : R1 à R4.
 > R1 et la partie API de R2 sont écrits
-> ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production.
+> ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production ;
+> la partie API de R3 aussi (§ 2.3), ses boutons restent à poser.
 > Relu par `vitruve` le même jour, ses dix objections traitées.
 > Décidé par Hugo le même jour : un **reçu** par vente et une **facture sur
 > demande** seulement ; toutes les ventes dans l'export comptable sous
@@ -138,7 +139,16 @@ la facture carte des pros.
   certifiée ([`../caisse/pas-de-logiciel-de-caisse.md`](../caisse/pas-de-logiciel-de-caisse.md)).
 - Le client connecté le télécharge depuis sa commande (`placed_by_user_id` dans le
   `where`) ; l'équipe, depuis la fiche. **Aucun e-mail neuf** : la confirmation
-  part déjà.
+  part déjà. Un invité n'a pas de route : il passe par l'équipe.
+- **Les routes** : `GET /orders/:orderId/recu.pdf` et
+  `GET /admin/orders/:orderId/recu.pdf` (`b2b_orders`). Au client, un seul `404` ; à
+  l'équipe, le `404` dit pourquoi la vente manque. `receiptAvailable`, sur le détail
+  de la commande des deux côtés, dit si le reçu existe ; absent pour un pro.
+- **Rendu à la demande, jamais archivé**, sans numéro propre : sa référence est le
+  numéro de commande. Un remboursement et son annulation y ont chacun leur ligne,
+  datée du jour où la vente l'a enregistré, puis « Net payé ».
+- **Les articles viennent du papier dont le solde vient** : la commande, ou la somme
+  de ses bons remis. S'ils ne font pas la vente au centime, le reçu est refusé.
 
 ### 2.4 La facture sur demande
 

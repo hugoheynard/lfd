@@ -40,6 +40,7 @@ import {
   MANUAL_INVOICING_PROVIDERS,
 } from "./manual-invoicing.providers.js";
 import { MANUAL_QUOTE_CONTROLLERS, MANUAL_QUOTE_PROVIDERS } from "./manual-quote.providers.js";
+import { PrismaClientRetailSaleReader } from "./retail-sales/infrastructure/prisma-client-retail-sale.reader.js";
 import { PrismaOrderRetailSaleReader } from "./retail-sales/infrastructure/prisma-order-retail-sale.reader.js";
 import {
   RETAIL_SALES_CONTROLLERS,
@@ -49,6 +50,7 @@ import { AdminLedgerExportController } from "./http/admin-ledger-export.controll
 import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
 import { Module } from "@nestjs/common";
 
+import { BrandModule } from "../../platform/brand/brand.module.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { DeliveryNotesModule } from "../delivery-notes/delivery-notes.module.js";
 import { CancelCollectionBatchHandler } from "./application/commands/cancel-collection-batch.handler.js";
@@ -262,7 +264,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // n'importent pas la comptabilité non plus.
   // `AccountModule` publie qui est un de nos restaurants ; il n'importe pas la
   // comptabilité non plus.
-  imports: [AccountModule, CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
+  // `BrandModule` porte le logo du reçu d'une vente à un particulier.
+  imports: [AccountModule, BrandModule, CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
   controllers: [
     AdminCollectionReturnsController,
     // Trois surfaces de l'application sur l'adresse des entités, à côté de
@@ -480,6 +483,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountOrderSettling,
     // « Cette commande a-t-elle sa vente enregistrée ? », pour l'écrivain du solde.
     PrismaOrderRetailSaleReader,
+    // « Ce client a-t-il un reçu pour cette commande ? », pour son détail.
+    PrismaClientRetailSaleReader,
     // « Ce client est-il facturable ? », pour l'export des comptes clients
     // (`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts`).
     PortfolioBillingReadiness,
