@@ -212,6 +212,18 @@ export class FirstMeansNeedsAccountingError extends BusinessError {
   }
 }
 
+/** On n'accorde pas le paiement au compte sans dire comment le client règle. */
+export class CollectionMeansRequiredError extends DomainError {
+  constructor(readonly payerName: string) {
+    super(
+      "accounting.collection_means.required",
+      `Dites comment « ${payerName} » réglera ses factures — prélèvement, virement ou carte par ` +
+        `lien — pour lui accorder le paiement au compte. Si l'écran ne le demande pas, ` +
+        `rechargez la page.`,
+    );
+  }
+}
+
 /** Sans entité émettrice en service, personne n'émettrait la facture du compte. */
 export class NoIssuerForAccountPaymentError extends BusinessError {
   constructor() {
