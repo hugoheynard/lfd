@@ -1,5 +1,8 @@
 import {
   declareInvoicePaymentPayloadSchema,
+  invoiceSearchQuerySchema,
+  type InvoiceSearchHit,
+  type InvoiceSearchQuery,
   type DeclareInvoicePaymentPayload,
   recordInvoiceDownloadsPayloadSchema,
   type RecordInvoiceDownloadsPayload,
@@ -12,6 +15,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   Res,
   StreamableFile,
 } from "@nestjs/common";
@@ -21,11 +25,14 @@ import type { Response } from "express";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import type { InvoiceDocument } from "../../documents/application/invoice-document-support.js";
 import { GetIssuedInvoiceDocumentQuery } from "../../documents/application/queries/get-issued-invoice-document.query.js";
 import { invoicePdfResponse } from "../../documents/http/invoice-pdf-response.js";
 import { DeclareInvoicePaymentCommand } from "../application/commands/declare-invoice-payment.command.js";
+import type { InvoiceCriterion } from "../domain/ports/invoice-finder.js";
+import { SearchInvoicesQuery } from "../application/queries/search-invoices.query.js";
 import { RecordInvoiceDownloadCommand } from "../application/commands/record-invoice-download.command.js";
 
 /**
@@ -70,6 +77,17 @@ export class AdminIssuedPiecesController {
     );
   }
 
+  /** Au plus cinq pièces, la plus récente d'abord : la recherche de l'en-tête. */
+  @Get("accounting/invoice-search")
+  @AgentRead("Des factures et avoirs émis, cherchés par numéro ou par total TTC exact")
+  search(
+    @Query(new ZodQuery(invoiceSearchQuerySchema)) query: InvoiceSearchQuery,
+  ): Promise<readonly InvoiceSearchHit[]> {
+    return this.queries.execute<SearchInvoicesQuery, readonly InvoiceSearchHit[]>(
+      new SearchInvoicesQuery(criterionOf(query)),
+    );
+  }
+
   /** Le PDF/A-3 Factur-X rangé : 404 nommé tant que le rendu n'est pas fait. */
   @Get("accounting/invoices/:invoiceId/pdf")
   async document(
@@ -81,4 +99,9 @@ export class AdminIssuedPiecesController {
     );
     return invoicePdfResponse(document, response);
   }
+}
+
+/** Le schéma garantit l'un des deux, et un seul. */
+function criterionOf({ q, totalCents }: InvoiceSearchQuery): InvoiceCriterion {
+  return totalCents === undefined ? { numberPart: q ?? "" } : { totalTtcCents: totalCents };
 }

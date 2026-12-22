@@ -104,6 +104,9 @@ import { ListCounterOpenedAccountsHandler } from "./application/queries/list-cou
 import { ConvertCounterAccountHandler } from "./application/commands/convert-counter-account.handler.js";
 import { CounterOpenedAccountsReader } from "./domain/ports/counter-opened-accounts.reader.js";
 import { PrismaCounterOpenedAccountsReader } from "./infrastructure/prisma-counter-opened-accounts.reader.js";
+import { SearchClientsHandler } from "./application/queries/search-clients.handler.js";
+import { ClientFinder } from "./domain/ports/client-finder.js";
+import { PrismaClientFinder } from "./infrastructure/prisma-client.finder.js";
 import { SearchCounterParticularsHandler } from "./application/queries/search-counter-particulars.handler.js";
 import { RegisterCounterParticularHandler } from "./application/commands/register-counter-particular.handler.js";
 import { AddCounterParticularEmailHandler } from "./application/commands/add-counter-particular-email.handler.js";
@@ -567,6 +570,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyWarningsCounter, useClass: PrismaCompanyWarningsCounter },
     ListDirectDebitBlocksHandler,
     ListCounterCustomersHandler,
+    SearchClientsHandler,
     SearchCounterParticularsHandler,
     RegisterCounterParticularHandler,
     AddCounterParticularEmailHandler,
@@ -581,6 +585,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AdminCompanyReader, useClass: PrismaAdminCompanyReader },
     { provide: DirectDebitBlockReader, useClass: PrismaDirectDebitBlockReader },
     { provide: CounterCustomerReader, useClass: PrismaCounterCustomerReader },
+    { provide: ClientFinder, useClass: PrismaClientFinder },
     { provide: ParticularFinder, useClass: PrismaParticularFinder },
     { provide: ParticularRegistry, useClass: PrismaParticularRegistry },
     { provide: CounterParticularFileRepository, useClass: PrismaCounterParticularFileRepository },

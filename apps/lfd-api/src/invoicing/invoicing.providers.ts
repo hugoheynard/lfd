@@ -30,6 +30,9 @@ import {
 import { InvoiceSellerSource } from "./invoice/domain/ports/invoice-seller-source.js";
 import { InvoiceCardSettlementRepository } from "./invoice/domain/ports/invoice-card-settlement.repository.js";
 import { InvoiceLock } from "./invoice/domain/ports/invoice-lock.js";
+import { SearchInvoicesHandler } from "./invoice/application/queries/search-invoices.handler.js";
+import { InvoiceFinder } from "./invoice/domain/ports/invoice-finder.js";
+import { PrismaInvoiceFinder } from "./invoice/infrastructure/prisma-invoice.finder.js";
 import { InvoiceReader } from "./invoice/domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "./invoice/domain/ports/invoice.repository.js";
 import { PrismaInvoiceDownloadLog } from "./invoice/infrastructure/prisma-invoice-download-log.js";
@@ -62,6 +65,7 @@ export const INVOICING_PORTS: readonly Provider[] = [
   { provide: InvoiceNumbering, useClass: PrismaInvoiceNumbering },
   { provide: InvoiceRepository, useClass: PrismaInvoiceRepository },
   { provide: InvoiceReader, useClass: PrismaInvoiceReader },
+  { provide: InvoiceFinder, useClass: PrismaInvoiceFinder },
   { provide: CreditableInvoiceReader, useClass: PrismaCreditableInvoiceReader },
   { provide: InvoiceSellerSource, useClass: PrismaInvoiceSellerSource },
   { provide: InvoiceFontSource, useClass: DiskInvoiceFontSource },
@@ -87,6 +91,7 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
   RecordInvoiceDownloadHandler,
   RenderCreditNoteDocument,
   GetIssuedInvoiceDocumentHandler,
+  SearchInvoicesHandler,
   GetInvoiceIssuerHandler,
 ];
 

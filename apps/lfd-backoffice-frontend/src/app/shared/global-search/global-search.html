@@ -1,0 +1,49 @@
+@if (available()) {
+  <fold-button-icon
+    class="opener"
+    size="lg"
+    icon="search"
+    tooltip="Rechercher"
+    (clicked)="expand()"
+  />
+
+  <div class="field" role="search">
+    <fold-combobox
+      size="sm"
+      filter="none"
+      clearOnSelect
+      ariaLabel="Rechercher un client, un contact, une commande, une facture, un produit ou un montant"
+      placeholder="Client, commande, produit, montant…"
+      resultLabel="résultats"
+      loadingText="Recherche…"
+      [emptyText]="emptyText()"
+      [options]="suggestions()"
+      [loading]="searching()"
+      [compareWith]="sameTarget"
+      [query]="query()"
+      (queryChange)="onQuery($event)"
+      (searchChange)="search($event)"
+      (selectionChange)="go($event)"
+    >
+      <ng-template #option let-o>
+        <span class="row">
+          <fold-icon [name]="o.value.icon" size="sm" />
+          <span class="text">
+            <span class="label">{{ o.label }}</span>
+            @if (o.value.detail !== '') {
+              <span class="detail">{{ o.value.detail }}</span>
+            }
+          </span>
+          <span class="kind">{{ o.value.kind }}</span>
+        </span>
+      </ng-template>
+    </fold-combobox>
+    <fold-button-icon
+      class="closer"
+      size="lg"
+      icon="close"
+      tooltip="Fermer la recherche"
+      (clicked)="close()"
+    />
+  </div>
+}

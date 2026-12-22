@@ -99,6 +99,8 @@ import { ProductRepository } from "./product/domain/ports/product.repository.js"
 import { CategoryController } from "./category/http/category.controller.js";
 import { ProductController } from "./product/http/product.controller.js";
 import { ProductIngredientAllergensController } from "./product/http/product-ingredient-allergens.controller.js";
+import { CatalogueSearchController } from "./search/http/catalogue-search.controller.js";
+import { SearchCatalogueHandler } from "./search/search-catalogue.js";
 import { ProductSaleUnitUsageController } from "./product/http/product-sale-unit-usage.controller.js";
 import { GetProductSaleUnitUsageHandler } from "./product/sale/get-product-sale-unit-usage.js";
 import { ProductMinQuantitiesController } from "./product/http/product-min-quantities.controller.js";
@@ -155,6 +157,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
   controllers: [
     AllergenMatrixController,
     CatalogRevisionController,
+    CatalogueSearchController,
     CategoryController,
     ProductController,
     ProductDeletionController,
@@ -177,6 +180,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     SetCategoryVatHandler,
     ArchiveCategoryHandler,
     ListCategoriesHandler,
+    SearchCatalogueHandler,
     GetCategoryDetailHandler,
     UpdateCategoryEditorialHandler,
     SetCategoryMediaHandler,

@@ -1506,6 +1506,15 @@ export type {
   SetCommerceOperationSelectionPayload,
   SetCommerceOperationVisibilityPayload,
 } from "./commerce-operations.js";
+export { invoiceSearchQuerySchema } from "./invoice-search.js";
+export type { InvoiceSearchHit, InvoiceSearchQuery } from "./invoice-search.js";
+export { clientSearchQuerySchema } from "./client-search.js";
+export type {
+  ClientSearchCompany,
+  ClientSearchContact,
+  ClientSearchQuery,
+  ClientSearchView,
+} from "./client-search.js";
 export {
   COUNTER_PARTICULAR_SEARCH_MAX_LENGTH,
   COUNTER_PARTICULAR_SEARCH_MIN_LENGTH,

@@ -16,6 +16,7 @@ export const PIM_CONTENT_KEYS = {
   activeSalesContexts: "pim-sales-contexts-active",
   appellations: "pim-appellations",
   ingredients: "pim-ingredients",
+  searchIndex: "pim-search-index",
 } as const;
 
 /** La clé d'une clé composée, ou `null` si l'objet ne l'admettrait pas. */
