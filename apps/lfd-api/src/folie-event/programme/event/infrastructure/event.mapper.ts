@@ -79,6 +79,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
       salesOpenAt: type.salesOpenAt,
       salesCloseAt: type.salesCloseAt,
       ...readTicketPricing(type, "ticket_type"),
+      templateId: type.templateId,
       steps: type.priceSteps.map(({ id, fromRank, fromAt, priceCents, manualBy }): PriceStep => ({
         id,
         fromRank,
@@ -154,6 +155,7 @@ export function ticketTypeColumns(type: TicketType, position: number) {
       salesOpenAt,
       salesCloseAt,
       ...ticketPricingColumns(type),
+      templateId: type.templateId ?? null,
       position,
       name: localizedColumn(FOLIE_EVENT_LANGUAGES, name),
     },

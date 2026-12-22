@@ -832,6 +832,48 @@ commande va à « À rembourser », pour un geste à la main.
 
 ### 14.4 Hors de ce lot
 
-- Le **rendez-vous** : ses dates recopient des réglages de paiement que l'API accepte déjà,
-  sans écran. D'ici là, chaque date payante se règle une par une.
+- Le **rendez-vous** a son § 15.
 - Le graphique du parcours par jour et par séance : seuls les totaux se lisent.
+
+## 15. Les rendez-vous payants (bâtis le 2026-12-22)
+
+Un rendez-vous règle la vente une fois ; chaque date la recopie en naissant, et la suit tant
+qu'elle est en brouillon et que personne ne l'a retouchée (`plan-e1.md`, § 5.5) : le
+paiement et, par tarif, le taux, les bornes et « caché » (§ 8).
+
+### 15.1 Ce que l'API ajoute
+
+- `FolieEventRecurringEventView.payment`, et sur chaque tarif modèle `vatRatePercent`,
+  `floorCents`, `ceilingCents`, `hidden`. Le plan envoyé les porte aussi, facultatifs :
+  absents, le rendez-vous et ses tarifs en place gardent les leurs.
+- `GET /folie-event/admin/companies/:legalEntityId/card-accounts`
+  (`folie_event_programme:read`) : les comptes de carte prêts d'une société que la personne
+  gère ; 404 hors du mur. Par société, parce qu'un rendez-vous en cours de création n'a pas
+  d'identifiant.
+
+### 15.2 L'identité d'un tarif
+
+- L'écran renvoie l'**identifiant** de chaque tarif modèle ; sans identifiant, c'est un tarif
+  neuf. Un identifiant que le rendez-vous n'a plus est refusé (409).
+- Chaque tarif d'une date retient le modèle dont il est la copie (`ticket_type.template_id`,
+  migration additive) : le rendez-vous le retrouve par là, y compris sur une date écartée
+  puis reprise. **Jamais par le rang ni par le nom** : un code promo vise un tarif par son
+  identifiant, et retirer un tarif en ferait remiser un autre.
+- Une copie d'événement et un tarif ajouté à la main n'ont pas de modèle.
+
+### 15.3 Ce que l'écran dit
+
+- Le formulaire du rendez-vous a une carte **Encaissement**, les mêmes champs que ceux d'un
+  événement (`payment-fields`), et par tarif sa TVA, son prix le plus bas, le plus haut et
+  « caché ». Changer de société, à la création, remet le compte à choisir.
+- Retirer un tarif prévient : un code promo qui ne visait que lui ne servira plus.
+- L'aperçu dit quelles dates suivent. Une date publiée garde ses réglages et se règle sur sa
+  page « Vente » ; une date en brouillon qui suit encore y propose le rendez-vous.
+
+### 15.4 Hors de ce lot
+
+- **L'échelle de prix et les codes promo restent par date** : une échelle a des dates et des
+  rangs propres à une soirée, un code a son compte d'utilisations. Poser une échelle détache
+  la date, un code non. Baisser le prix du rendez-vous peut donc rendre un code refusé à la
+  pose (il ne rend jamais gratuit), sans avertissement.
+- **Le délai de remboursement et SIBIL restent par date** ; les régler ne détache pas.

@@ -4,6 +4,7 @@ import type {
   CorrectFolieEventVenuePayload,
   DeclareFolieEventThemePayload,
   DeclareFolieEventVenuePayload,
+  FolieEventCardAccountsView,
   FolieEventCompanyAccessView,
   FolieEventCompanyView,
   FolieEventCreatedView,
@@ -28,6 +29,11 @@ export class ProgrammeService {
   /** Celles que la personne gère, archivées comprises. */
   companies(): Promise<readonly FolieEventCompanyView[]> {
     return this.api.get(['companies']);
+  }
+
+  /** Les comptes de carte prêts à encaisser pour cette société. */
+  cardAccountsOf(legalEntityId: string): Promise<FolieEventCardAccountsView> {
+    return this.api.get(['companies', legalEntityId, 'card-accounts']);
   }
 
   companyAccess(): Promise<FolieEventCompanyAccessView> {

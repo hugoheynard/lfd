@@ -201,6 +201,41 @@
                 (valueChange)="setTicket(index, { closeHoursBefore: $event })"
               />
             </div>
+            <div class="row">
+              <fold-input
+                label="TVA de ce tarif (%)"
+                hint="Vide : celle du rendez-vous."
+                optional
+                autocomplete="off"
+                [errors]="rateErrors(ticket.vatRate)"
+                [value]="ticket.vatRate"
+                (valueChange)="setTicket(index, { vatRate: $event })"
+              />
+              <fold-input
+                label="Prix le plus bas (€)"
+                hint="Aucun code promo ne descend en dessous."
+                optional
+                autocomplete="off"
+                [errors]="amountErrors(ticket.floor)"
+                [value]="ticket.floor"
+                (valueChange)="setTicket(index, { floor: $event })"
+              />
+              <fold-input
+                label="Prix le plus haut (€)"
+                hint="Une échelle de prix ne monte pas au-dessus."
+                optional
+                autocomplete="off"
+                [errors]="amountErrors(ticket.ceiling)"
+                [value]="ticket.ceiling"
+                (valueChange)="setTicket(index, { ceiling: $event })"
+              />
+            </div>
+            <fold-checkbox
+              label="Tarif caché"
+              hint="Il ne paraît pas sur la page publique : seul un code promo qui le vise l’ouvre."
+              [checked]="ticket.hidden"
+              (checkedChange)="setTicket(index, { hidden: $event })"
+            />
             <div class="actions">
               <button
                 foldButton
@@ -218,6 +253,22 @@
       } @empty {
         <p class="none">Aucun tarif. Il en faut un pour publier, même gratuit.</p>
       }
+    </div>
+  </fold-card>
+
+  <fold-card>
+    <div class="content" data-payment>
+      <fold-element-title
+        variant="title"
+        title="Encaissement"
+        subtitle="Pour les tarifs payants, recopié dans chaque date. Choisir un compte, c’est accepter la carte."
+      />
+      <app-fe-payment-fields
+        [draft]="draft().payment"
+        (draftChange)="set({ payment: $event })"
+        [saved]="savedPayment()"
+        [accounts]="accounts()"
+      />
     </div>
   </fold-card>
 </div>

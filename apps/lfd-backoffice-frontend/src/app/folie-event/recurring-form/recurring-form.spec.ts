@@ -4,15 +4,22 @@ import { By } from '@angular/platform-browser';
 import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
+import { CardAccounts } from '../data/card-accounts';
 import { NEW_RECURRING, NEW_TEMPLATE, type RecurringDraft } from '../data/recurring-draft';
 import { RecurringForm } from './recurring-form';
 
 @Component({
   imports: [RecurringForm],
-  template: `<app-fe-recurring-form [(draft)]="draft" [venues]="[]" [themes]="themes" />`,
+  template: `<app-fe-recurring-form
+    [(draft)]="draft"
+    [venues]="[]"
+    [themes]="themes"
+    [accounts]="accounts"
+  />`,
 })
 class Host {
   readonly draft = signal<RecurringDraft>(NEW_RECURRING);
+  readonly accounts = new CardAccounts();
   readonly themes = [
     { value: 't_1', label: 'Disco' },
     { value: 't_2', label: 'Funk' },

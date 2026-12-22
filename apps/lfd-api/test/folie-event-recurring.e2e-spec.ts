@@ -144,12 +144,18 @@ async function venueOf(id: string): Promise<string> {
   const view = await admin().get(`${RECURRING}/${id}`).expect(200);
   return jsonBody<FolieEventRecurringEventView>(view).venue.id;
 }
+/** Le plan que l'écran renvoie : les tarifs en place gardent leur identifiant. */
+async function planOf(id: string, over: object) {
+  const answer = await admin().get(`${RECURRING}/${id}`).expect(200);
+  const { venue: held, ticketTypes } = jsonBody<FolieEventRecurringEventView>(answer);
+  return { ...plan(held.id), ticketTypes, ...over };
+}
 async function preview(
   id: string,
   version: number,
   over: object,
 ): Promise<FolieEventRecurringPreviewView> {
-  const body = { ...plan(await venueOf(id), over), version };
+  const body = { ...(await planOf(id, over)), version };
   const answer = await admin().post(`${RECURRING}/${id}/preview`).send(body).expect(200);
   return jsonBody<FolieEventRecurringPreviewView>(answer);
 }
@@ -157,7 +163,7 @@ async function preview(
 async function change(id: string, over: object, seen: FolieEventRecurringPreviewView) {
   const dates = [...seen.updated, ...seen.setAside, ...seen.kept, ...seen.blocking];
   const body = {
-    ...plan(await venueOf(id), over),
+    ...(await planOf(id, over)),
     version: seen.version,
     dates: dates.map(({ id: dateOf, version }) => ({ id: dateOf, version })),
   };

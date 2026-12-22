@@ -92,7 +92,9 @@ describe("Folie Event — le mur entre sociétés", () => {
     const id = await hireMarie("folie_event_programme");
     expect(await mine()).toEqual([]);
 
+    await marie().get(`${MINE}/${arcs}/card-accounts`).expect(404);
     await admin().put(`${ACCESS}/${id}/companies/${arcs}`).expect(204);
+    await marie().get(`${MINE}/${arcs}/card-accounts`).expect(200, { accounts: [] });
     expect(await mine()).toEqual([{ id: arcs, name: "La Folie Douce Les Arcs", archived: false }]);
 
     await admin().delete(`${ACCESS}/${id}/companies/${arcs}`).expect(204);

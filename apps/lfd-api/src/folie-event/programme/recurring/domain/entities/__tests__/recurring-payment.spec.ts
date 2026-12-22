@@ -74,9 +74,15 @@ describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
   it("garde ce que l'envoi ne dit pas, et dit le paiement changé", () => {
     const recurring = declare(INPUT);
     const { payment: _unused, ...bare } = INPUT;
-    expect(recurring.change({ ...bare, ticketTypes: [TICKET] }, CHOICES, ids("c"), 1)).toBeNull();
+    expect(
+      recurring.change({ ...bare, ticketTypes: [{ ...TICKET, id: "n1" }] }, CHOICES, ids("c"), 1),
+    ).toBeNull();
     const changes = recurring.change(
-      { ...INPUT, payment: { ...PAYMENT, holdMinutes: 20 } },
+      {
+        ...INPUT,
+        ticketTypes: [{ ...TICKET, id: "n1" }],
+        payment: { ...PAYMENT, holdMinutes: 20 },
+      },
       CHOICES,
       ids("c"),
       1,
@@ -90,7 +96,7 @@ describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
   it("efface un taux de tarif modèle seulement quand l'envoi le dit vide", () => {
     const recurring = declare(INPUT);
     recurring.change(
-      { ...INPUT, ticketTypes: [{ ...TICKET, vatRatePercent: null }] },
+      { ...INPUT, ticketTypes: [{ ...TICKET, id: "n1", vatRatePercent: null }] },
       CHOICES,
       ids("c"),
       1,

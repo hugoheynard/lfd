@@ -29,13 +29,15 @@ const recurringPlanSchema = z.strictObject({
   themeIds: z.array(z.string().min(1)),
   ticketTypes: z.array(
     z.strictObject({
+      /** Absent : un tarif neuf. */
+      id: z.string().min(1).optional(),
       name: localizedInputSchema,
       priceCents: z.number(),
       quota: z.number().nullable(),
       maxPerOrder: z.number(),
       salesOpenMinutesBefore: z.number().nullable(),
       salesCloseMinutesBefore: z.number().nullable(),
-      /** Absents : ceux du tarif modèle de même rang (`TicketTemplateInput`). */
+      /** Absents : ceux que le tarif avait (`TicketTemplateInput`). */
       vatRatePercent: z.number().nullable().optional(),
       floorCents: z.number().nullable().optional(),
       ceilingCents: z.number().nullable().optional(),

@@ -123,8 +123,19 @@ export function recurring(
         maxPerOrder: 6,
         salesOpenMinutesBefore: null,
         salesCloseMinutesBefore: 120,
+        vatRatePercent: null,
+        floorCents: null,
+        ceilingCents: null,
+        hidden: false,
       },
     ],
+    payment: {
+      vatRatePercent: null,
+      holdMinutes: 10,
+      latePaymentPolicy: 'refund',
+      paymentMethods: [],
+      cardAccount: null,
+    },
     ...change,
   };
 }

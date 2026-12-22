@@ -29,11 +29,15 @@ async function render(companies: readonly FolieEventCompanyView[]) {
     venues: [venue('v_1', legalEntityId)],
     themes: [theme('t_1', legalEntityId)],
   }));
+  const cardAccountsOf = vi.fn(async (_company: string) => ({ accounts: ['compte-a'] }));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: RecurringEventsService, useValue: { declare } },
-      { provide: ProgrammeService, useValue: { companies: async () => companies, choicesOf } },
+      {
+        provide: ProgrammeService,
+        useValue: { companies: async () => companies, choicesOf, cardAccountsOf },
+      },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -42,7 +46,15 @@ async function render(companies: readonly FolieEventCompanyView[]) {
   await settle();
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, page: fixture.componentInstance, root, declare, choicesOf, navigate };
+  return {
+    fixture,
+    page: fixture.componentInstance,
+    root,
+    declare,
+    choicesOf,
+    cardAccountsOf,
+    navigate,
+  };
 }
 
 describe('RecurringCreatePage', () => {
@@ -64,6 +76,17 @@ describe('RecurringCreatePage', () => {
     expect(page.canSubmit()).toBe(false);
   });
 
+  it('changer de société relit ses comptes, et remet le compte à choisir', async () => {
+    const { fixture, page, cardAccountsOf } = await render([company('le_1'), company('le_2')]);
+    page.company.set('le_1');
+    await fixture.whenStable();
+    page.draft.set({ ...COMPLETE, payment: { ...COMPLETE.payment, account: 'compte-a' } });
+    page.company.set('le_2');
+    await fixture.whenStable();
+    expect(cardAccountsOf.mock.calls.map(([id]) => id)).toEqual(['le_1', 'le_2']);
+    expect(page.draft().payment.account).toBe('');
+  });
+
   it('changer de société remet le lieu et les thèmes à choisir', async () => {
     const { fixture, page } = await render([company('le_1'), company('le_2')]);
     page.company.set('le_1');
@@ -79,7 +102,7 @@ describe('RecurringCreatePage', () => {
     page.draft.set(COMPLETE);
     await page.submit();
     expect(declare).toHaveBeenCalledExactlyOnceWith(
-      { legalEntityId: 'le_1', ...planOf(COMPLETE) },
+      { legalEntityId: 'le_1', ...planOf(COMPLETE, null) },
       expect.any(String),
     );
     expect(navigate).toHaveBeenCalledWith(['/folie-event/rendez-vous', 'rec_new']);

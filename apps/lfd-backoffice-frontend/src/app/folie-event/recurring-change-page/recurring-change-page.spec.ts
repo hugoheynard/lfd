@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, recurring, refusal, settle, theme, venue } from '../__tests__/fixtures';
 import { ProgrammeService } from '../data/programme.service';
-import { planOf, recurringDraftOf } from '../data/recurring-draft';
+import { NEW_TEMPLATE, planOf, recurringDraftOf } from '../data/recurring-draft';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { RecurringChangePage } from './recurring-change-page';
 
@@ -42,7 +42,10 @@ async function render(preview: FolieEventRecurringPreviewView = PREVIEW) {
       provideRouter([]),
       provider,
       { provide: RecurringEventsService, useValue: { one, preview: previewFn, change } },
-      { provide: ProgrammeService, useValue: { choicesOf } },
+      {
+        provide: ProgrammeService,
+        useValue: { choicesOf, cardAccountsOf: async () => ({ accounts: [] }) },
+      },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -70,7 +73,10 @@ describe('RecurringChangePage', () => {
     page.edit(draft);
     expect(page.canPreview()).toBe(true);
     await page.showPreview();
-    expect(previewFn).toHaveBeenCalledExactlyOnceWith('rec_1', { version: 4, ...planOf(draft) });
+    expect(previewFn).toHaveBeenCalledExactlyOnceWith('rec_1', {
+      version: 4,
+      ...planOf(draft, recurring().payment),
+    });
     expect(page.preview()).toEqual(PREVIEW);
     expect(page.canSave()).toBe(true);
   });
@@ -82,6 +88,18 @@ describe('RecurringChangePage', () => {
     page.edit({ ...recurringDraftOf(recurring()), capacity: 190 });
     expect(page.preview()).toBeNull();
     expect(page.canSave()).toBe(false);
+  });
+
+  it('retirer un tarif en place prévient pour ses codes promo ; en ajouter un, non', async () => {
+    const { fixture, page, root } = await render();
+    const draft = recurringDraftOf(recurring());
+    const warned = () => root.querySelector('[data-dropped-ticket]') !== null;
+    page.edit({ ...draft, tickets: [...draft.tickets, NEW_TEMPLATE] });
+    await fixture.whenStable();
+    expect(warned()).toBe(false);
+    page.edit({ ...draft, tickets: [NEW_TEMPLATE] });
+    await fixture.whenStable();
+    expect(warned()).toBe(true);
   });
 
   it('une saisie incomplète ne se prévisualise pas', async () => {
@@ -112,7 +130,7 @@ describe('RecurringChangePage', () => {
         { id: 'b', version: 2 },
         { id: 'c', version: 3 },
       ],
-      ...planOf(draft),
+      ...planOf(draft, recurring().payment),
     });
     expect(navigate).toHaveBeenCalledWith(['/folie-event/rendez-vous', 'rec_1']);
   });

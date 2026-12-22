@@ -46,6 +46,7 @@ function content(prefix: string, capacity = 500): EventContent {
         ceilingCents: null,
         hidden: false,
         steps: [],
+        templateId: "tpl",
       },
     ],
     payment: DEFAULT_PAYMENT,

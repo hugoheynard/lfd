@@ -50,7 +50,7 @@ export function eventView(record: EventRecord): FolieEventEventView {
 }
 
 function ticketTypeView(
-  { vatRate, steps, salesOpenAt, salesCloseAt, ...type }: TicketType,
+  { vatRate, steps, salesOpenAt, salesCloseAt, templateId: _template, ...type }: TicketType,
   payment: PaymentSettings,
 ): FolieEventTicketTypeView {
   return {
@@ -69,7 +69,8 @@ function ticketTypeView(
   };
 }
 
-function paymentView({ vatRate, ...payment }: PaymentSettings): FolieEventPaymentSettings {
+/** Comment on paie, pour l'écran : l'événement et son rendez-vous le disent pareil. */
+export function paymentView({ vatRate, ...payment }: PaymentSettings): FolieEventPaymentSettings {
   return { ...payment, vatRatePercent: vatRate?.percent ?? null };
 }
 

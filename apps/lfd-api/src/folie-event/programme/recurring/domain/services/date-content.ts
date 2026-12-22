@@ -53,6 +53,7 @@ export function dateContent(
       ({ salesOpenMinutesBefore, salesCloseMinutesBefore, ...type }) => ({
         ...type,
         id: nextId(),
+        templateId: type.id,
         salesOpenAt: before(salesOpenMinutesBefore),
         salesCloseAt: before(salesCloseMinutesBefore),
         steps: [],

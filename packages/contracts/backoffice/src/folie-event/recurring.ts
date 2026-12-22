@@ -38,6 +38,7 @@ import type {
 } from "./ledger.js";
 import type {
   DeclareFolieEventPromoCodePayload,
+  FolieEventPaymentSettings,
   ReviseFolieEventPromoCodePayload,
   SetFolieEventPaymentPayload,
   SetFolieEventPriceStepsPayload,
@@ -68,11 +69,26 @@ export interface FolieEventTicketTemplateInput {
   readonly maxPerOrder: number;
   readonly salesOpenMinutesBefore: number | null;
   readonly salesCloseMinutesBefore: number | null;
+  /** Le tarif modèle en place ; absent : un tarif neuf. */
+  readonly id?: string | undefined;
+  /** Absents de l'envoi, ces quatre réglages gardent leur valeur. */
+  readonly vatRatePercent?: number | null | undefined;
+  readonly floorCents?: number | null | undefined;
+  readonly ceilingCents?: number | null | undefined;
+  readonly hidden?: boolean | undefined;
 }
 
-export interface FolieEventTicketTemplateView extends Omit<FolieEventTicketTemplateInput, "name"> {
+export interface FolieEventTicketTemplateView extends Omit<
+  FolieEventTicketTemplateInput,
+  "id" | "name" | "vatRatePercent" | "floorCents" | "ceilingCents" | "hidden"
+> {
   readonly id: string;
   readonly name: FolieEventText;
+  /** L'exception du tarif, en pourcentage ; `null` : le taux du rendez-vous. */
+  readonly vatRatePercent: number | null;
+  readonly floorCents: number | null;
+  readonly ceilingCents: number | null;
+  readonly hidden: boolean;
 }
 
 export interface FolieEventRecurringEventSummaryView extends Pick<
@@ -91,6 +107,8 @@ export interface FolieEventRecurringEventView
   /** Dans l'ordre ; un seul thème vaut pour toute la période. */
   readonly rotation: readonly FolieEventNamedChoice[];
   readonly ticketTypes: readonly FolieEventTicketTemplateView[];
+  /** Ce que chaque date recopie. */
+  readonly payment: FolieEventPaymentSettings;
 }
 
 /** La date créée pour un jour, telle que le calendrier la montre. */
@@ -160,6 +178,8 @@ export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
   /** La rotation ; vide, aucune date n'a de thème. */
   readonly themeIds: readonly string[];
   readonly ticketTypes: readonly FolieEventTicketTemplateInput[];
+  /** Absent : le rendez-vous garde les siens. */
+  readonly payment?: FolieEventPaymentSettings | undefined;
 }
 
 export interface DeclareFolieEventRecurringEventPayload extends FolieEventRecurringPlan {

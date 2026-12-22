@@ -201,7 +201,7 @@ describe("RecurringEvent — le changer", () => {
 
   it("dit ce qui change, l'ancien et le nouveau ; rejoué, rien ; dépassé, refusé", () => {
     const recurring = declare();
-    const dearer = { startTime: "19:00", ticketTypes: [{ ...TICKET, priceCents: 500 }] };
+    const dearer = { startTime: "19:00", ticketTypes: [{ ...TICKET, id: "n1", priceCents: 500 }] };
     expect(change(recurring, dearer, 1)).toEqual({
       startTime: { from: "18:00", to: "19:00" },
       ticketTypes: {

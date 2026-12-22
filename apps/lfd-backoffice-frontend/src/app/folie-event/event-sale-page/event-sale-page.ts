@@ -84,9 +84,12 @@ export class EventSalePage {
     const status = this.event()?.status;
     return this.canWrite() && (status === 'draft' || status === 'published' || status === 'paused');
   });
-  /** Une date qui suit encore son rendez-vous : le premier enregistrement l'en détache. */
+  /** Une date en brouillon qui suit encore son rendez-vous : le premier enregistrement l'en détache. */
   protected readonly leavesRecurring = computed(
-    () => this.editable() && this.event()?.origin?.handEdited === false,
+    () =>
+      this.editable() &&
+      this.event()?.status === 'draft' &&
+      this.event()?.origin?.handEdited === false,
   );
 
   constructor() {

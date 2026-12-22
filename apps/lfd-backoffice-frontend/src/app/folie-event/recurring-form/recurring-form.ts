@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import type { FolieEventPaymentSettings } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldDateComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
@@ -13,6 +15,9 @@ import {
 import { centsOf } from '../data/amounts';
 import { cadenceLabel } from '../data/labels';
 import { NEW_TEMPLATE, type RecurringDraft, type TemplateDraft } from '../data/recurring-draft';
+import type { CardAccounts } from '../data/card-accounts';
+import { amountErrors, rateErrors } from '../data/sale-draft';
+import { PaymentFields } from '../payment-fields/payment-fields';
 import { TextFields } from '../text-fields/text-fields';
 
 interface Option {
@@ -37,12 +42,14 @@ const CADENCES = [
   imports: [
     FoldButtonComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldNumberInputComponent,
     FoldTimeComponent,
+    PaymentFields,
     TextFields,
   ],
   templateUrl: './recurring-form.html',
@@ -52,8 +59,13 @@ export class RecurringForm {
   readonly draft = model.required<RecurringDraft>();
   readonly venues = input.required<readonly Option[]>();
   readonly themes = input.required<readonly Option[]>();
+  readonly accounts = input.required<CardAccounts>();
+  /** L'encaissement enregistré ; `null` à la création. */
+  readonly savedPayment = input<FolieEventPaymentSettings | null>(null);
 
   protected readonly cadences = CADENCES;
+  protected readonly rateErrors = rateErrors;
+  protected readonly amountErrors = amountErrors;
   protected readonly cadence = computed(() => {
     const { startsOn, everyWeeks } = this.draft();
     return startsOn === ''

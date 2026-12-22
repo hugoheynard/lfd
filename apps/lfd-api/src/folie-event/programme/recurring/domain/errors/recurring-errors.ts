@@ -105,3 +105,13 @@ export class PreparationInterruptedError extends BusinessError {
     );
   }
 }
+
+/** L'écran renvoie un tarif modèle que le rendez-vous n'a pas, ou deux fois le même. */
+export class UnknownTemplateError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.recurring_event.template_unknown",
+      "Un des tarifs n'est plus dans ce rendez-vous : rechargez la page, puis refaites votre changement.",
+    );
+  }
+}

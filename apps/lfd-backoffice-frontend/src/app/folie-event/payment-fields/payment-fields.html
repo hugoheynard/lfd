@@ -1,0 +1,59 @@
+<div class="fields">
+  <fold-input
+    label="TVA (%)"
+    hint="Vide : chaque tarif payant porte son propre taux."
+    optional
+    autocomplete="off"
+    [readOnly]="!editable()"
+    [errors]="vatErrors()"
+    [value]="draft().vatRate"
+    (valueChange)="set({ vatRate: $event })"
+  />
+  <fold-listbox
+    label="Compte qui encaisse"
+    [disabled]="!editable()"
+    [options]="accountOptions()"
+    [value]="draft().account"
+    (selectionChange)="set({ account: $event })"
+  />
+  @if (accounts().error(); as message) {
+    <fold-callout variant="alert" announce data-accounts-error>
+      Les comptes de la société n’ont pas pu être lus : {{ message }} Le compte actuel est gardé, et
+      le reste peut s’enregistrer.
+      <button
+        actions
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        (click)="accounts().reload()"
+        data-retry-accounts
+      >
+        Relire les comptes
+      </button>
+    </fold-callout>
+  } @else if (accounts().noneReady()) {
+    <fold-callout variant="warning" data-no-account>
+      Aucun compte de carte n’est prêt à encaisser pour la société. Faites rattacher un compte sur
+      la fiche Finance de la société : on y voit aussi si le compte est prêt.
+    </fold-callout>
+  }
+  <fold-number-input
+    label="Minutes pour payer"
+    hint="De 5 à 30. Pendant ce temps, les places choisies et leur prix sont gardés à l’acheteur."
+    required
+    integer
+    [min]="minHold"
+    [max]="maxHold"
+    [readOnly]="!editable()"
+    [value]="draft().holdMinutes"
+    (valueChange)="set({ holdMinutes: $event })"
+  />
+  <fold-listbox
+    label="Si un paiement arrive trop tard et qu’il n’y a plus de place"
+    [disabled]="!editable()"
+    [options]="policies"
+    [value]="draft().latePolicy"
+    (selectionChange)="set({ latePolicy: $event })"
+  />
+</div>

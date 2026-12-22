@@ -223,7 +223,10 @@ model FolieEventTicketType {
   ceilingCents   Int?                            @map("ceiling_cents")
   /// Un tarif caché ne s'affiche pas ; un code promo l'ouvre.
   hidden         Boolean                         @default(false)
+  /// Le tarif modèle du rendez-vous dont il est la copie ; `null` : ajouté à la main, ou un événement isolé.
+  templateId     String?                         @map("template_id")
   archivedAt     DateTime?                       @map("archived_at") @db.Timestamptz(3)
+  template       FolieEventRecurringTicketType?  @relation(fields: [templateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   event          FolieEventEvent                 @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   priceSteps     FolieEventTicketTypePriceStep[]
   /// Les billets émis à ce tarif (la billetterie) : un tarif se retire, il ne s'efface pas.
@@ -232,6 +235,7 @@ model FolieEventTicketType {
   seatHolds      FolieEventSeatHold[]
 
   @@index([eventId])
+  @@index([templateId])
   @@map("ticket_type")
   @@schema("folie_event")
 }
@@ -362,6 +366,8 @@ model FolieEventRecurringTicketType {
   hidden                  Boolean                  @default(false)
   archivedAt              DateTime?                @map("archived_at") @db.Timestamptz(3)
   recurringEvent          FolieEventRecurringEvent @relation(fields: [recurringEventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Ses copies, une par date.
+  ticketTypes             FolieEventTicketType[]
 
   @@index([recurringEventId])
   @@map("recurring_ticket_type")

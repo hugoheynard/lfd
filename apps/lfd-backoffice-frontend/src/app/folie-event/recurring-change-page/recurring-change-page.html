@@ -28,7 +28,15 @@
             (draftChange)="edit($event)"
             [venues]="venues()"
             [themes]="themes()"
+            [accounts]="accounts"
+            [savedPayment]="recurring()?.payment ?? null"
           />
+          @if (dropsTicket()) {
+            <fold-callout variant="warning" data-dropped-ticket>
+              Un tarif retiré disparaît des dates qui suivent le rendez-vous. Un code promo qui ne
+              visait que lui n’y servira plus.
+            </fold-callout>
+          }
           @if (preview(); as shown) {
             <app-fe-recurring-preview [preview]="shown" />
           }

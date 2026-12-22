@@ -144,20 +144,22 @@ export class PrismaRecurringDates extends RecurringDates {
     await this.prisma.$executeRaw`
       INSERT INTO "folie_event"."ticket_type" ("id", "event_id", "position", "name", "price_cents",
         "quota", "max_per_order", "sales_open_at", "sales_close_at", "vat_rate_percent",
-        "floor_cents", "ceiling_cents", "hidden")
+        "floor_cents", "ceiling_cents", "hidden", "template_id")
       SELECT d."id", d."eventId", d."position", d."name", d."priceCents", d."quota",
              d."maxPerOrder", d."salesOpenAt", d."salesCloseAt", d."vatRatePercent",
-             d."floorCents", d."ceilingCents", d."hidden"
+             d."floorCents", d."ceilingCents", d."hidden", d."templateId"
       FROM jsonb_to_recordset(${JSON.stringify(ticketTypes)}::jsonb) AS d(
         "id" text, "eventId" text, "position" int, "name" jsonb, "priceCents" int, "quota" int,
         "maxPerOrder" int, "salesOpenAt" timestamptz, "salesCloseAt" timestamptz,
-        "vatRatePercent" numeric, "floorCents" int, "ceilingCents" int, "hidden" boolean)
+        "vatRatePercent" numeric, "floorCents" int, "ceilingCents" int, "hidden" boolean,
+        "templateId" text)
       ON CONFLICT ("id") DO UPDATE
       SET "position" = EXCLUDED."position", "name" = EXCLUDED."name",
           "price_cents" = EXCLUDED."price_cents", "quota" = EXCLUDED."quota",
           "max_per_order" = EXCLUDED."max_per_order",
           "sales_open_at" = EXCLUDED."sales_open_at", "sales_close_at" = EXCLUDED."sales_close_at",
           "vat_rate_percent" = EXCLUDED."vat_rate_percent", "floor_cents" = EXCLUDED."floor_cents",
-          "ceiling_cents" = EXCLUDED."ceiling_cents", "hidden" = EXCLUDED."hidden"`;
+          "ceiling_cents" = EXCLUDED."ceiling_cents", "hidden" = EXCLUDED."hidden",
+          "template_id" = EXCLUDED."template_id"`;
   }
 }

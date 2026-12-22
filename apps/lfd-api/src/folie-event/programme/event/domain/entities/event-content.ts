@@ -77,6 +77,8 @@ export function copiedContent(
     ticketTypes: ticketTypes.map((type) => ({
       ...type,
       id: to.nextId(),
+      // La copie est un événement isolé : aucun rendez-vous ne la réécrit.
+      templateId: null,
       salesOpenAt: moved(type.salesOpenAt),
       salesCloseAt: moved(type.salesCloseAt),
       steps: type.steps
@@ -88,17 +90,20 @@ export function copiedContent(
 }
 
 /**
- * Le contenu réécrit garde l'adresse de la page, et les identifiants des lignes
- * qui restent, rang par rang : une séance ou un tarif ne change pas d'identité.
+ * Le contenu réécrit garde l'adresse de la page et les identifiants des lignes
+ * qui restent : une séance par son rang, un tarif par le modèle dont il est la
+ * copie. Un code promo vise un tarif par son identifiant : au rang, retirer un
+ * tarif en ferait remiser un autre.
  */
 export function withKeptIds(held: EventContent, next: EventContent): EventContent {
+  const copies = new Map(held.ticketTypes.map((line) => [line.templateId ?? null, line.id]));
   return {
     details: { ...next.details, slug: held.details.slug },
     sessions: next.sessions.map((line, i) => ({ ...line, id: held.sessions[i]?.id ?? line.id })),
-    ticketTypes: next.ticketTypes.map((line, i) => ({
-      ...line,
-      id: held.ticketTypes[i]?.id ?? line.id,
-    })),
+    ticketTypes: next.ticketTypes.map((line) => {
+      const template = line.templateId ?? null;
+      return { ...line, id: (template === null ? undefined : copies.get(template)) ?? line.id };
+    }),
     payment: next.payment,
   };
 }

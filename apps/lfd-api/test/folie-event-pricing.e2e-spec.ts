@@ -10,6 +10,8 @@
  */
 import type {
   FolieEventEventView,
+  FolieEventRecurringEventView,
+  FolieEventRecurringPreviewView,
   FolieEventRevenueSimulationView as SimulationView,
 } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
@@ -385,6 +387,41 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
       expect(date.vatRatePercent?.toString()).toBe("5.5");
       expect(date.ticketTypes[0]?.vatRatePercent?.toString()).toBe("20");
       expect(date.ticketTypes[0]?.floorCents).toBe(1500);
+    }
+
+    const view = jsonBody<FolieEventRecurringEventView>(
+      await admin().get(`${RECURRING}/${id}`).expect(200),
+    );
+    expect(view.payment).toEqual(PAYMENT);
+    const [full] = view.ticketTypes;
+    expect(full).toMatchObject({ vatRatePercent: 20, floorCents: 1500, hidden: false });
+
+    // Un tarif s'ajoute devant, le taux change : les dates suivent, « Plein » reste le même.
+    const { venue: held, rotation: _rotation, version, ...settings } = view;
+    const { id: _id, legalEntityId: _company, ...plan } = settings;
+    const body = {
+      ...plan,
+      venueId: held.id,
+      themeIds: [],
+      version,
+      payment: { ...PAYMENT, vatRatePercent: 10 },
+      ticketTypes: [{ ...full, id: undefined, name: { fr: "Prévente" }, priceCents: 1500 }, full],
+    };
+    const seen = jsonBody<FolieEventRecurringPreviewView>(
+      await admin().post(`${RECURRING}/${id}/preview`).send(body).expect(200),
+    );
+    expect(seen.updated).toHaveLength(2);
+    await admin()
+      .put(`${RECURRING}/${id}`)
+      .send({ ...body, dates: seen.updated.map((d) => ({ id: d.id, version: d.version })) })
+      .expect(204);
+    for (const before of dates) {
+      const after = jsonBody<FolieEventEventView>(
+        await admin().get(`${EVENTS}/${before.id}`).expect(200),
+      );
+      expect(after.payment.vatRatePercent).toBe(10);
+      expect(after.ticketTypes.map(({ name }) => name.fr)).toEqual(["Prévente", "Plein"]);
+      expect(after.ticketTypes[1]?.id).toBe(before.ticketTypes[0]?.id);
     }
   });
 });

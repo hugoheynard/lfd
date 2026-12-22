@@ -35,7 +35,12 @@
             <button foldButton actions type="button" (click)="loadChoices()">Réessayer</button>
           </fold-callout>
         } @else if (company() !== null) {
-          <app-fe-recurring-form [(draft)]="draft" [venues]="venues()" [themes]="themes()" />
+          <app-fe-recurring-form
+            [(draft)]="draft"
+            [venues]="venues()"
+            [themes]="themes()"
+            [accounts]="accounts"
+          />
         }
         @if (gesture.refusal(); as message) {
           <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>

@@ -13,6 +13,7 @@ import { event, notifyDouble, permissions, refusal, settle } from '../__tests__/
 import { simulation } from '../__tests__/sale-fixtures';
 import { SalesService } from '../data/sales.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import type { PaymentDraft } from '../data/payment-draft';
 import { SalePaymentCard } from '../sale-payment-card/sale-payment-card';
 import { EventSalePage } from './event-sale-page';
 
@@ -66,6 +67,11 @@ async function render(
   return { root, redraw, payment, disabled, publicationGaps, simulate, setPayment };
 }
 
+/** Une saisie, comme les champs partagés l'écrivent. */
+function edit(card: SalePaymentCard, change: Partial<PaymentDraft>): void {
+  card.draft.update((draft) => ({ ...draft, ...change }));
+}
+
 const origin = (handEdited: boolean) => ({
   recurringEventId: 'rec_1',
   day: '2030-01-10',
@@ -98,11 +104,19 @@ describe('EventSalePage', () => {
     expect(online.root.querySelector('app-fe-publication-gaps-card')).toBeNull();
   });
 
+  it('une date qui suit encore mène aux réglages de son rendez-vous', async () => {
+    const { root } = await render(async () => event({ origin: origin(false) }));
+    expect(root.querySelector('[data-to-recurring]')?.getAttribute('href')).toBe(
+      '/folie-event/rendez-vous/rec_1/modifier',
+    );
+  });
+
   it('prévient qu’une date quittera son rendez-vous, seulement si on peut la modifier', async () => {
     for (const [held, granted, warned] of [
       [event({ origin: origin(false) }), WRITER, true],
       [event({ origin: origin(true) }), WRITER, false],
       [event(), WRITER, false],
+      [event({ origin: origin(false), status: 'published' }), WRITER, false],
       [event({ origin: origin(false), status: 'cancelled' }), WRITER, false],
       [event({ origin: origin(false) }), ['folie_event_programme:read'], false],
     ] as const) {
@@ -137,15 +151,15 @@ describe('EventSalePage', () => {
       );
     const { redraw, payment, disabled, publicationGaps, simulate } = await render(one);
     expect(disabled('[data-terms]')).toBe(false);
-    payment().holdMinutes.set(15);
+    edit(payment(), { holdMinutes: 15 });
     await payment().save();
-    payment().vatRate.set('10');
+    edit(payment(), { vatRate: '10' });
     await redraw();
     expect(disabled('[data-terms]')).toBe(true);
     answer(event({ version: 8, ticketTypes, payment: { ...event().payment, holdMinutes: 15 } }));
     await redraw();
     expect(disabled('[data-terms]')).toBe(false);
-    expect(payment().vatRate()).toBe('10');
+    expect(payment().draft().vatRate).toBe('10');
     expect(payment().canSave()).toBe(true);
     expect(publicationGaps).toHaveBeenCalledTimes(2);
     expect(simulate).toHaveBeenCalledTimes(2);
@@ -157,7 +171,7 @@ describe('EventSalePage', () => {
       .mockResolvedValueOnce(event({ ticketTypes: [ticketType(1500)] }))
       .mockRejectedValueOnce(refusal('Base en maintenance.'));
     const { root, redraw, payment, disabled } = await render(one);
-    payment().holdMinutes.set(15);
+    edit(payment(), { holdMinutes: 15 });
     await payment().save();
     await redraw();
     expect(root.querySelector('[data-reread-error]')?.textContent).toContain('maintenance');

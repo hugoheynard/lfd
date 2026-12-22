@@ -23,6 +23,7 @@ import {
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
+import { CardAccounts } from '../data/card-accounts';
 import { Gesture } from '../data/gesture';
 import { choiceOptions } from '../data/labels';
 import { type ProgrammeChoices, ProgrammeService } from '../data/programme.service';
@@ -66,7 +67,13 @@ export class RecurringChangePage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly recurring = signal<FolieEventRecurringEventView | null>(null);
   private readonly choices = signal<ProgrammeChoices>({ venues: [], themes: [] });
+  protected readonly accounts = new CardAccounts();
   readonly draft = signal<RecurringDraft | null>(null);
+  /** Un tarif en place n'est plus dans la saisie : ses codes promo ne serviront plus. */
+  protected readonly dropsTicket = computed(() => {
+    const kept = new Set((this.draft()?.tickets ?? []).map(({ id }) => id));
+    return (this.recurring()?.ticketTypes ?? []).some(({ id }) => !kept.has(id));
+  });
   readonly preview = signal<FolieEventRecurringPreviewView | null>(null);
 
   protected readonly venues = computed(() =>
@@ -92,7 +99,7 @@ export class RecurringChangePage {
   });
   private readonly plan = computed(() => {
     const draft = this.draft();
-    return draft === null ? null : planOf(draft);
+    return draft === null ? null : planOf(draft, this.recurring()?.payment ?? null);
   });
   readonly canPreview = computed(
     () => this.changed() && this.plan() !== null && !this.gesture.busy(),
@@ -114,6 +121,7 @@ export class RecurringChangePage {
       const recurring = await this.api.one(id);
       this.choices.set(await this.programme.choicesOf(recurring.legalEntityId));
       this.recurring.set(recurring);
+      void this.accounts.follow(() => this.programme.cardAccountsOf(recurring.legalEntityId));
       this.edit(recurringDraftOf(recurring));
       this.state.set('ready');
     } catch {

@@ -53,7 +53,7 @@ const CALENDAR_ONLY: ReadonlySet<string> = new Set<keyof PlanChanges>([
 
 /**
  * Un lieu ou un thème archivé reste permis à qui l'avait déjà ; une autre
- * société, jamais. Les tarifs modèles gardent leur identifiant, rang par rang.
+ * société, jamais.
  */
 export function checkedPlan(
   legalEntityId: string,
@@ -73,13 +73,8 @@ export function checkedPlan(
     const themeId = held?.rotation.includes(theme.id) === true ? theme.id : null;
     assertSelectable(legalEntityId, { venue: null, theme }, { venueId: null, themeId });
   }
-  const settings = checkedSettings(input, nextId, held?.settings ?? null);
-  const ticketTypes = settings.ticketTypes.map((type, i) => ({
-    ...type,
-    id: held?.settings.ticketTypes[i]?.id ?? type.id,
-  }));
   return {
-    settings: { ...settings, ticketTypes },
+    settings: checkedSettings(input, nextId, held?.settings ?? null),
     venueId: venue.id,
     rotation: rotation.map(({ id }) => id),
   };

@@ -21,13 +21,13 @@ import {
   type LocalizedInput,
   type LocalizedText,
 } from "../../../shared/domain/localized-text.js";
-import { InvalidRecurringSettingsError } from "../errors/recurring-errors.js";
+import { InvalidRecurringSettingsError, UnknownTemplateError } from "../errors/recurring-errors.js";
 import type { Cadence } from "../services/recurring-calendar.js";
 
 /**
  * Un tarif modèle : ses bornes de vente se comptent en minutes **avant le
- * début**. Taux, plancher, plafond et « caché » absents de l'envoi : ceux du
- * tarif modèle de même rang. L'échelle de prix ne se recopie pas : ses dates
+ * début**. Taux, plancher, plafond et « caché » absents de l'envoi : ceux que
+ * le tarif d'identifiant `id` avait. L'échelle de prix ne se recopie pas : ses dates
  * seraient celles d'une seule soirée.
  */
 export interface TicketTemplateInput extends Pick<
@@ -41,6 +41,8 @@ export interface TicketTemplateInput extends Pick<
   | "ceilingCents"
   | "hidden"
 > {
+  /** Le tarif modèle en place ; absent : un tarif neuf. */
+  readonly id?: string | undefined;
   readonly salesOpenMinutesBefore: number | null;
   /** Négatif : la vente se poursuit après le début. */
   readonly salesCloseMinutesBefore: number | null;
@@ -95,6 +97,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
  * `held` : les réglages en place, d'où viennent ceux que l'envoi ne dit pas.
  *
  * @throws {InvalidRecurringSettingsError} un réglage impossible, nommé.
+ * @throws {UnknownTemplateError} un tarif que le rendez-vous n'a plus.
  */
 export function checkedSettings(
   input: RecurringSettingsInput,
@@ -167,10 +170,11 @@ function templatesFrom(
   nextId: () => string,
   held: readonly TicketTemplate[],
 ): readonly TicketTemplate[] {
+  const kept = keptTemplates(inputs, held);
   const types = ticketTypesFrom(
     [],
     inputs.map((input, i) => {
-      const was = held[i];
+      const was = kept[i];
       return {
         name: input.name,
         priceCents: input.priceCents,
@@ -187,7 +191,8 @@ function templatesFrom(
     nextId,
   );
   return types.map((type, i) => {
-    const { id, name, priceCents, quota, maxPerOrder } = type;
+    const { name, priceCents, quota, maxPerOrder } = type;
+    const id = kept[i]?.id ?? type.id;
     const { vatRate, floorCents, ceilingCents, hidden } = type;
     const salesOpenMinutesBefore = inputs[i]?.salesOpenMinutesBefore ?? null;
     const salesCloseMinutesBefore = inputs[i]?.salesCloseMinutesBefore ?? null;
@@ -207,9 +212,24 @@ function templatesFrom(
   });
 }
 
+/** Le tarif en place de chaque ligne envoyée ; `undefined` : un tarif neuf. */
+function keptTemplates(
+  inputs: readonly TicketTemplateInput[],
+  held: readonly TicketTemplate[],
+): readonly (TicketTemplate | undefined)[] {
+  const left = new Map(held.map((template) => [template.id, template]));
+  return inputs.map(({ id }) => {
+    const template = id === undefined ? undefined : left.get(id);
+    if (id !== undefined && !left.delete(id)) {
+      throw new UnknownTemplateError();
+    }
+    return template;
+  });
+}
+
 type Kept = "vatRatePercent" | "floorCents" | "ceilingCents";
 
-/** Ce que le tarif modèle de même rang disait, quand l'envoi ne dit rien ; `null` : posé vide. */
+/** Ce que le tarif en place disait, quand l'envoi ne dit rien ; `null` : posé vide. */
 function keep(
   input: TicketTemplateInput,
   was: TicketTemplate | undefined,

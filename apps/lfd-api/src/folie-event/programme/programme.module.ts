@@ -80,6 +80,7 @@ import { CorrectEventDetailsHandler } from "./event/application/correct-event-de
 import { DraftEventHandler } from "./event/application/draft-event.js";
 import { DuplicateEventHandler } from "./event/application/duplicate-event.js";
 import { GetEventHandler } from "./event/application/get-event.js";
+import { GetCompanyCardAccountsHandler } from "./access/application/get-company-card-accounts.js";
 import { GetEventCardAccountsHandler } from "./event/application/get-event-card-accounts.js";
 import { GetPublicationGapsHandler } from "./event/application/get-publication-gaps.js";
 import { GetEventSeatsHandler } from "./event/application/get-event-seats.js";
@@ -179,6 +180,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     DuplicateEventHandler,
     GetEventHandler,
     GetEventCardAccountsHandler,
+    GetCompanyCardAccountsHandler,
     GetPublicationGapsHandler,
     GetEventSeatsHandler,
     ListEventsHandler,

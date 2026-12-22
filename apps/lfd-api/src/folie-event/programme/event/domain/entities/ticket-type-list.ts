@@ -50,6 +50,12 @@ export interface TicketType {
   readonly hidden: boolean;
   /** L'échelle de prix, dans son ordre de lecture (`priceAt`). Elle se règle à part. */
   readonly steps: readonly PriceStep[];
+  /**
+   * Le tarif modèle du rendez-vous dont il est la copie : le rendez-vous le
+   * retrouve par là. `null` ou absent : un événement isolé, ou un tarif ajouté
+   * à la date.
+   */
+  readonly templateId?: string | null | undefined;
 }
 
 const MAX_TICKET_TYPES = 30;
@@ -118,7 +124,9 @@ function ticketTypeOf(id: string, input: TicketTypeInput, held: TicketType | nul
   }
   const { priceCents, quota, maxPerOrder } = input;
   const pricing = pricingOf(name.fr, input, held);
-  return { id, name, priceCents, quota, maxPerOrder, salesOpenAt, salesCloseAt, ...pricing };
+  const templateId = held?.templateId ?? null;
+  const sales = { salesOpenAt, salesCloseAt };
+  return { id, name, priceCents, quota, maxPerOrder, ...sales, ...pricing, templateId };
 }
 
 type Pricing = Pick<TicketType, "vatRate" | "floorCents" | "ceilingCents" | "hidden" | "steps">;

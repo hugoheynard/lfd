@@ -21,8 +21,10 @@ import {
 } from 'fold-ng';
 
 import { GestureIntents } from '../../shared/gesture-intents';
+import { CardAccounts } from '../data/card-accounts';
 import { Gesture } from '../data/gesture';
 import { choiceOptions, companyOptions } from '../data/labels';
+import { NO_ACCOUNT } from '../data/payment-draft';
 import { type ProgrammeChoices, ProgrammeService } from '../data/programme.service';
 import { NEW_RECURRING, planOf, type RecurringDraft } from '../data/recurring-draft';
 import { RecurringEventsService } from '../data/recurring-events.service';
@@ -63,12 +65,13 @@ export class RecurringCreatePage {
   protected readonly companies = computed(() => companyOptions(this.companyList()));
   readonly company = signal<string | null>(null);
   readonly draft = signal<RecurringDraft>(NEW_RECURRING);
+  protected readonly accounts = new CardAccounts();
   private readonly choices = signal(NO_CHOICES);
   protected readonly choicesFailed = signal(false);
   protected readonly venues = computed(() => choiceOptions(this.choices().venues, null));
   protected readonly themes = computed(() => choiceOptions(this.choices().themes, null));
   readonly canSubmit = computed(
-    () => this.company() !== null && planOf(this.draft()) !== null && !this.gesture.busy(),
+    () => this.company() !== null && planOf(this.draft(), null) !== null && !this.gesture.busy(),
   );
 
   constructor() {
@@ -92,7 +95,7 @@ export class RecurringCreatePage {
   }
 
   async submit(): Promise<void> {
-    const [legalEntityId, plan] = [this.company(), planOf(this.draft())];
+    const [legalEntityId, plan] = [this.company(), planOf(this.draft(), null)];
     if (!this.canSubmit() || legalEntityId === null || plan === null) {
       return;
     }
@@ -106,9 +109,17 @@ export class RecurringCreatePage {
     });
   }
 
-  /** Les lieux et les thèmes sont d'une seule société : en changer les remet à choisir. */
+  /** Les lieux, les thèmes et le compte sont d'une seule société : en changer les remet à choisir. */
   async loadChoices(company = this.company()): Promise<void> {
-    this.draft.update((draft) => ({ ...draft, venueId: null, themeIds: [] }));
+    this.draft.update((draft) => ({
+      ...draft,
+      venueId: null,
+      themeIds: [],
+      payment: { ...draft.payment, account: NO_ACCOUNT },
+    }));
+    void this.accounts.follow(
+      company === null ? null : () => this.programme.cardAccountsOf(company),
+    );
     this.choices.set(NO_CHOICES);
     this.choicesFailed.set(false);
     if (company === null) {
