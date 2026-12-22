@@ -132,11 +132,14 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
       "public.order_supplement",
       // Le doublon constaté cite la commande gardée.
       "public.orders",
+      // Une vente à un particulier à reprendre : une file, pas une pièce.
+      "public.unrecorded_retail_sale",
     ],
   },
   { table: "public.order_item_limit_overrides", referencedBy: [] },
   { table: "public.order_reviews", referencedBy: [] },
   { table: "public.payer_in_house", referencedBy: [] },
+  { table: "public.unrecorded_retail_sale", referencedBy: [] },
   { table: "public.payment_links", referencedBy: [] },
   { table: "public.payment_mandates", referencedBy: [] },
   {
@@ -181,6 +184,14 @@ export const RESET_EXEMPTIONS: readonly CoverageExemption[] = [
       "Trace de facturation d'un règlement par carte : elle ne s'efface pas avec la démo, " +
       "comme dans la purge du scénario. Une commande qui en porte une fait échouer le " +
       "rechargement, et c'est voulu.",
+  },
+  {
+    table: "public.retail_sale",
+    references: "public.orders",
+    reason:
+      "Une vente enregistrée ne s'efface pas (`retail_sale_immutable`) : l'export comptable se " +
+      "lit sur elle. Elle n'existe en développement que si on y a posé une date de départ ; une " +
+      "commande qui en porte une fait alors échouer le rechargement, et c'est voulu.",
   },
   {
     table: "public.promotion_delivery_zones",

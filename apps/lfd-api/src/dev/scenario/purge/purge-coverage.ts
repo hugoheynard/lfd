@@ -67,6 +67,8 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
       "public.order_supplement",
       // Le doublon constaté cite la commande gardée.
       "public.orders",
+      // Une vente à un particulier à reprendre : une file, pas une pièce.
+      "public.unrecorded_retail_sale",
     ],
   },
   // Les lignes partent en cascade avec leur commande.
@@ -74,6 +76,7 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   { table: "public.order_idempotency", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_item_limit_overrides", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_reviews", purgedIn: COMMERCE, referencedBy: [] },
+  { table: "public.unrecorded_retail_sale", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.account_alerts", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.staff_notifications", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.day_change", purgedIn: COMMERCE, referencedBy: [] },
@@ -257,5 +260,13 @@ export const SCENARIO_PURGE_EXEMPTIONS: readonly PurgeExemption[] = [
       "Trace de facturation d'un règlement par carte : elle ne s'efface pas avec la démo. " +
       "Une commande qui en porte une fait échouer la remise à l'état de base, et c'est voulu — " +
       "mieux vaut un refus nommé qu'une facture sans trace.",
+  },
+  {
+    table: "public.retail_sale",
+    references: "public.orders",
+    reason:
+      "Une vente enregistrée ne s'efface pas (`retail_sale_immutable`) : l'export comptable se " +
+      "lit sur elle. Elle n'existe en développement que si on y a posé une date de départ ; une " +
+      "commande qui en porte une fait alors échouer la remise à l'état de base, et c'est voulu.",
   },
 ];

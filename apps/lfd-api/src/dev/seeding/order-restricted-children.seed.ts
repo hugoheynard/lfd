@@ -51,6 +51,8 @@ export async function dropOrderRestrictedChildren(
   await prisma.orderShortfallDecision.deleteMany({ where: { order: orders } });
   await prisma.orderShortfall.deleteMany({ where: { order: orders } });
   await prisma.orderRevisionEntry.deleteMany({ where: { order: orders } });
+  // La file des ventes aux particuliers à reprendre ; une vente, elle, reste.
+  await prisma.unrecordedRetailSale.deleteMany({ where: { order: orders } });
   // Les projets de hausse par carte (plan S2) tiennent aussi la commande, et
   // leur déclencheur refuse le DELETE hors `orders.purge` — un réglage LOCAL,
   // qui ne vit que dans une transaction.

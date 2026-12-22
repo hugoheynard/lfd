@@ -94,6 +94,8 @@ async function purgeOrderChildren(
     await tx.orderShortfallDecision.deleteMany({ where: ofOrders }),
     await tx.orderShortfall.deleteMany({ where: ofOrders }),
     await tx.orderRevisionEntry.deleteMany({ where: ofOrders }),
+    // La file des ventes aux particuliers à reprendre ; une vente, elle, reste.
+    await tx.unrecordedRetailSale.deleteMany({ where: ofOrders }),
     // Un projet de hausse ne s'efface pas (déclencheur `*_no_delete`), sauf
     // sous `orders.purge`, posé ici et mort avec la transaction (plan S2).
     await purgeRevisionProposals(tx, ofOrders),
