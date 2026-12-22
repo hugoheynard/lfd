@@ -302,6 +302,11 @@ déployé est écrit dans le résumé de l'exécution.
 `✅ Graphe chargé — Val d'Isère → Arc 1800 : …` (≈ 51 min, 41,9 km au
 2026-09-29). Une valeur très différente est une carte à ne pas garder.
 
+Le dernier pas, « Vérifier que la carte répond en production », interroge le
+conteneur déployé pendant cinq minutes au plus. **Rouge, il dit que la carte est
+en service et ne répond pas** : revenir à la précédente (ci-dessous) — jusque-là,
+Tour manager ne propose plus rien.
+
 ## Revenir à la carte précédente
 
 L'ancienne image reste dans le registre Cloudflare. On redéploie son tag,

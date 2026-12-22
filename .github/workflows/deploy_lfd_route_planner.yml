@@ -221,3 +221,27 @@ jobs:
           sed -i "s/__IMAGE_TAG__/${MAP_TAG}/" wrangler.jsonc
           pnpm exec wrangler deploy
           echo "### Carte déployée : \`${MAP_TAG}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # Un graphe vérifié sur le runner ne prouve pas que le conteneur démarre chez
+      # Cloudflare. Sans ce pas, une carte qui ne répond jamais finit en vert, et
+      # la panne se découvre au fournil et dans Tour manager.
+      - name: Vérifier que la carte répond en production
+        env:
+          ROUTE_PLANNER_URL: ${{ vars.ROUTE_PLANNER_URL }}
+          ROUTE_PLANNER_TOKEN: ${{ secrets.ROUTE_PLANNER_TOKEN }}
+        run: |
+          set -uo pipefail
+          probe="${ROUTE_PLANNER_URL%/}/route/v1/driving/6.9797,45.4486;6.7713,45.5724?overview=false"
+          # Le premier appel réveille le conteneur : 5 minutes au plus.
+          for attempt in $(seq 1 30); do
+            body="$(curl --silent --max-time 20 \
+              --header "Authorization: Bearer ${ROUTE_PLANNER_TOKEN}" "$probe" || true)"
+            if [ "$(jq -r '.code // empty' <<<"$body" 2>/dev/null || true)" = "Ok" ]; then
+              echo "### ✅ La carte répond en production (essai ${attempt})" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "essai ${attempt} : $(jq -r '.message // "réponse illisible"' <<<"$body" 2>/dev/null || echo 'aucune réponse')"
+            sleep 10
+          done
+          echo "::error::La carte déployée ne répond pas. Revenir à la précédente : documentation/ops/planificateur-de-tournees.md, « Revenir à la carte précédente »."
+          exit 1
