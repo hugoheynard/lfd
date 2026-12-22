@@ -20,7 +20,7 @@ export abstract class AccountPaymentOpening {
   /**
    * Pose `means` chez chaque entité en service, au nom de `staffUserId`. Un
    * site facturé chez son principal n'a pas de moyen à lui : rien ne s'écrit.
-   * `null` n'est admis que si le payeur a déjà choisi chez toutes.
+   * `null` : rien n'est dit, rien ne s'écrit.
    */
   abstract open(
     payer: OpenedAccountPayer,

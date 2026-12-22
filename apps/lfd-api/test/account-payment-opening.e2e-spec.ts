@@ -115,15 +115,6 @@ describe("accorder le paiement au compte avec un moyen", () => {
     ).toBe(1);
   });
 
-  it("refuse un nouvel accord sans moyen (400), et n'accorde rien", async () => {
-    await declare();
-    const payer = await createCompany(ctx.prisma, { status: "active" });
-    const refused = await grant(payer.id, GRANTED).expect(400);
-    expect(refused.body).toMatchObject({ code: "accounting.collection_means.required" });
-    expect(await termsOf(payer.id)).toEqual([]);
-    await grant(payer.id, { grantedTerms: [], collectionMeans: "sepa_debit" }).expect(400);
-  });
-
   it("refuse sans entité en service (409), et n'accorde rien", async () => {
     const payer = await createCompany(ctx.prisma, { status: "active" });
     await grant(payer.id, { ...GRANTED, collectionMeans: "sepa_debit" }).expect(409);

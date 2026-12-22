@@ -193,8 +193,7 @@ export class AdminCompanyPiecesController {
    * montre des interrupteurs, et deux clics rapides ne doivent pas laisser la
    * fiche et la base en désaccord.
    *
-   * `collectionMeans` dit comment le client règlera : obligatoire à un nouvel
-   * accord tant que rien n'est choisi (400 sinon).
+   * `collectionMeans` dit comment le client règlera.
    */
   @Patch(":companyId/granted-terms")
   @HttpCode(HttpStatus.NO_CONTENT)

@@ -7,10 +7,7 @@ import {
 import { DomainEventPublisher } from "../../../platform/events/domain-event-publisher.js";
 import { IdGenerator } from "../../../platform/id/id-generator.js";
 import { BillingPayerNotFoundError } from "../domain/errors/billing-mode-errors.js";
-import {
-  CollectionMeansRequiredError,
-  NoIssuerForAccountPaymentError,
-} from "../domain/errors/collection-means-errors.js";
+import { NoIssuerForAccountPaymentError } from "../domain/errors/collection-means-errors.js";
 import type { FirstMeansStanding } from "../domain/entities/payer-collection-means-history.js";
 import { PayerCollectionMeansChangedEvent } from "../domain/events/collection-means.events.js";
 import type { LegalEntitySubject } from "../domain/events/legal-entity.events.js";
@@ -36,7 +33,7 @@ export const ACCOUNT_PAYMENT_MEANS_REASON = "Choisi avec le paiement au compte."
 /** Le geste, une fois le payeur et ses droits connus. */
 interface Opening {
   readonly payer: OpenedAccountPayer;
-  readonly means: CollectionMeans | null;
+  readonly means: CollectionMeans;
   readonly at: Date;
   readonly staffId: string;
   readonly facts: Pick<FirstMeansStanding, "opening" | "mandated">;
@@ -82,9 +79,11 @@ export class AccountPaymentOpener extends AccountPaymentOpening {
     if (collectionMeansPayerOf(standing, at).followed) {
       return;
     }
-    if (means !== null) {
-      ensureMeansAllowedFor(standing, means);
+    // Sans moyen dit, l'accord passe : l'écran en service n'en envoie pas encore.
+    if (means === null) {
+      return;
     }
+    ensureMeansAllowedFor(standing, means);
     const issuers = await this.issuers.activeIssuers();
     if (issuers.length === 0) {
       throw new NoIssuerForAccountPaymentError();
@@ -104,12 +103,6 @@ export class AccountPaymentOpener extends AccountPaymentOpening {
   private async openAt(entity: LegalEntitySubject, opening: Opening): Promise<void> {
     const { payer, means, at, staffId, facts } = opening;
     const history = await this.payerMeans.load(entity.id, payer);
-    if (means === null) {
-      if (!history.chosen) {
-        throw new CollectionMeansRequiredError(payer.name);
-      }
-      return;
-    }
     const closures = PayerTimeline.of(
       await this.payerModes.segmentsOfPayer(entity.id, payer.id),
       await this.modeDates.timelinesOf(entity.id),
