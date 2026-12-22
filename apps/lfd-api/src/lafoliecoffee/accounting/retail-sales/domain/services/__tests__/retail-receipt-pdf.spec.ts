@@ -78,6 +78,23 @@ describe("renderRetailReceiptPdf", () => {
     expect(text).toContain("Net payé");
   });
 
+  it("une commande sans TTC figé s'imprime hors taxe, jusqu'au total payé", async () => {
+    const papers = [paper([line({ unitPriceTtcCents: null, lineTotalTtcCents: null })])];
+    const text = await textOf(retailReceiptOf({ ...base, sale: sale(), papers, pretaxOnly: true }));
+    for (const said of [
+      "PU HT",
+      "Total HT",
+      "Articles HT",
+      "19,90",
+      "1,10",
+      "21,00",
+      PAID_ONLINE,
+    ]) {
+      expect(text).toContain(said);
+    }
+    expect(text).not.toContain("PU TTC");
+  });
+
   it("une longue commande se pagine, l'en-tête repris ; mêmes entrées, mêmes octets", async () => {
     const lines = Array.from({ length: 70 }, (_, index) =>
       line({ sku: `S-${String(index)}`, unitPriceTtcCents: 30, lineTotalTtcCents: 30 }),

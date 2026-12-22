@@ -1,6 +1,7 @@
 import type { Provider, Type } from "@nestjs/common";
 
 import { EstablishRetailInvoiceHandler } from "./application/commands/establish-retail-invoice.handler.js";
+import { RecordPastRetailSaleHandler } from "./application/commands/record-past-retail-sale.handler.js";
 import { RecordRetailSaleHandler } from "./application/commands/record-retail-sale.handler.js";
 import { RetryRetailSaleHandler } from "./application/commands/retry-retail-sale.handler.js";
 import { SendRetailInvoiceNoticeHandler } from "./application/commands/send-retail-invoice-notice.handler.js";
@@ -14,6 +15,8 @@ import { GetMyRetailReceiptPdfHandler } from "./application/queries/get-my-retai
 import { GetRetailInvoiceDeskHandler } from "./application/queries/get-retail-invoice-desk.handler.js";
 import { GetRetailReceiptSpecimenHandler } from "./application/queries/get-retail-receipt-specimen.handler.js";
 import { GetRetailSalesStateHandler } from "./application/queries/get-retail-sales-state.handler.js";
+import { PastRetailSaleDesk } from "./application/services/past-retail-sale-desk.js";
+import { PastRetailSaleEligibility } from "./application/services/past-retail-sale-eligibility.js";
 import { RetailInvoiceEligibility } from "./application/services/retail-invoice-eligibility.js";
 import { RetailReceiptDocuments } from "./application/services/retail-receipt-documents.js";
 import { RetailSaleRecorder } from "./application/services/retail-sale-recorder.js";
@@ -72,6 +75,9 @@ export const RETAIL_SALES_PROVIDERS: readonly Provider[] = [
   GetRetailInvoiceDeskHandler,
   RetailSaleRecorder,
   RecordRetailSaleHandler,
+  PastRetailSaleEligibility,
+  PastRetailSaleDesk,
+  RecordPastRetailSaleHandler,
   RetryRetailSaleHandler,
   SetRetailSalesStartHandler,
   GetRetailSalesStateHandler,

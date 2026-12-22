@@ -13,6 +13,7 @@ import { LedgerExportRepository } from "../src/lafoliecoffee/accounting/domain/p
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import type { CardRefundStatus } from "../src/payment/card/domain/ports/card-provider-types.js";
+import { Prisma } from "../src/platform/database/client/client.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { cardPaid, recordCardEvent } from "./card-payments.js";
 import { daysAgo, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -106,6 +107,33 @@ export function retry(ctx: E2eContext, orderId: string) {
     .set(INTENT_KEY, freshIntent());
 }
 
+/** « Enregistrer la vente passée ». */
+export function recordPast(ctx: E2eContext, orderId: string, key = freshIntent()) {
+  return staff(ctx)
+    .post(`/admin/accounting/retail-sales/${orderId}/record-past`)
+    .set(INTENT_KEY, key);
+}
+
+/**
+ * Ramène une commande à ce qu'en portait une d'avant le 2026-10-27 : `line_ht`,
+ * sans aucun montant TTC figé, ni sur elle, ni sur ses lignes, ni sur ses bons.
+ * Aucun chemin n'en crée plus : elle s'écrit donc ici.
+ */
+export async function withoutTtcDetail(ctx: E2eContext, orderId: string): Promise<void> {
+  const untaxed = {
+    vatMethod: "line_ht",
+    discountTtcCents: null,
+    voucherTtcCents: null,
+    deliveryFeeTtcCents: null,
+    ttcByRate: Prisma.DbNull,
+  };
+  const lines = { unitPriceTtcCents: null, lineTotalTtcCents: null };
+  await ctx.prisma.order.update({ where: { id: orderId }, data: untaxed });
+  await ctx.prisma.orderLine.updateMany({ where: { orderId }, data: lines });
+  await ctx.prisma.deliveryNote.updateMany({ where: { orderId }, data: untaxed });
+  await ctx.prisma.deliveryNoteLine.updateMany({ where: { note: { orderId } }, data: lines });
+}
+
 let buyers = 0;
 
 /** Un particulier passe commande ; un pain à 21,00 € sauf mention contraire. */
@@ -134,13 +162,15 @@ export async function pay(ctx: E2eContext, order: PlacedTestOrder): Promise<void
   await relayAll(ctx);
 }
 
+/** Remise maintenant, ou à l'instant dit. */
 export async function deliver(
   ctx: E2eContext,
   order: Pick<PlacedTestOrder, "orderNumber">,
+  at = new Date(),
 ): Promise<void> {
   await ctx.app
     .get(CommandBus)
-    .execute(new MarkOrderFulfilledCommand(order.orderNumber, E2E_STAFF_ID, new Date(), "scan"));
+    .execute(new MarkOrderFulfilledCommand(order.orderNumber, E2E_STAFF_ID, at, "scan"));
   await relayAll(ctx);
 }
 

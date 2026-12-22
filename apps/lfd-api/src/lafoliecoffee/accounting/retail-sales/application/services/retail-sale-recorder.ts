@@ -8,15 +8,12 @@ import { Journal } from "../../../../../platform/journal/journal.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderCreditNotes } from "../../../domain/ports/order-credit-notes.js";
 import { OrderInvoicingLock } from "../../../domain/ports/order-invoicing-lock.js";
-import { RetailSale } from "../../domain/entities/retail-sale.js";
+import type { RetailSale } from "../../domain/entities/retail-sale.js";
 import {
   InvalidRetailSaleAmountsError,
-  NoRetailSaleIssuerError,
   RetailSaleOrderNotFoundError,
   RetailSaleRefusedError,
   RetailSalesNotStartedError,
-  RetailSaleWithoutRateDetailError,
-  SeveralRetailSaleIssuersError,
 } from "../../domain/errors/retail-sale-errors.js";
 import {
   retailSaleFacts,
@@ -35,9 +32,10 @@ import {
   placedOnOf,
   retailOrderStanding,
   type RetailOrder,
-  type RetailOrderBilling,
   type RetailOrderMoney,
 } from "../../domain/services/retail-order.js";
+import { composeRetailSale } from "../../domain/services/retail-sale-composition.js";
+import { soleIssuerOf, type RetailSaleIssuer } from "../../domain/services/retail-sale-issuer.js";
 
 /**
  * Ce qui manque à la société, pas à la commande : rangé comme le reste, mais
@@ -48,12 +46,6 @@ const SETUP_REASONS: ReadonlySet<UnrecordedRetailSaleReason> = new Set([
   "several_issuers",
   "no_start_date",
 ]);
-
-/** Une société en service. */
-interface Issuer {
-  readonly id: string;
-  readonly name: string;
-}
 
 /**
  * **Enregistre la vente d'une commande de particulier, ou la met à jour de ses
@@ -106,7 +98,7 @@ export class RetailSaleRecorder {
     const issuers = await this.entities.list();
     const entityId = issuers.length === 1 ? (issuers[0]?.id ?? null) : null;
     try {
-      const issuer = soleIssuerOf(order, issuers);
+      const issuer = soleIssuerOf(order.orderNumber, issuers);
       if (!(await this.startCovers(order, issuer))) {
         return await this.closeWith(order, notASale("La commande est d'avant la date de départ."));
       }
@@ -114,7 +106,15 @@ export class RetailSaleRecorder {
       if (!paidForDelivery(order, standing.billing, money)) {
         return await this.closeWith(order, notASale("La commande est remboursée en totalité."));
       }
-      const sale = this.saleOf(order, issuer, standing.billing, money);
+      const sale = composeRetailSale({
+        id: this.ids.next(),
+        order,
+        legalEntityId: issuer.id,
+        billing: standing.billing,
+        amounts: deliveredAmountsOf(order),
+        money,
+        recordedAt: this.clock.now(),
+      });
       return await this.follow(order, sale, money);
     } catch (error: unknown) {
       return this.report(order, entityId, refusalOf(error));
@@ -125,12 +125,40 @@ export class RetailSaleRecorder {
     return this.follow(order, sale, await this.money.moneyOf(order.orderId));
   }
 
-  /** Suit les remboursements, écrit ce qui est neuf, et range ce qui ne passe pas. */
+  /**
+   * Écrit une vente jugée ailleurs — celle d'une commande passée, enregistrée à
+   * la main — et ses remboursements, par le chemin de toute vente. Ici un refus
+   * LÈVE : il se rend à qui a fait le geste, la file des ventes à reprendre n'en
+   * garde rien. À appeler sous le verrou de la commande et sa transaction.
+   *
+   * @throws {RetailSaleRefusedError} un remboursement que la vente ne porte pas.
+   */
+  async enter(order: RetailOrder, sale: RetailSale, money: RetailOrderMoney): Promise<void> {
+    const refused = await this.track(order, sale, money);
+    if (refused !== undefined) {
+      throw refused;
+    }
+    await this.unrecorded.close(order.orderId, this.clock.now());
+  }
+
+  /** Suit la vente, et range ce qui ne passe pas. */
   private async follow(
     order: RetailOrder,
     sale: RetailSale,
     money: RetailOrderMoney,
   ): Promise<RetailSaleRetryView> {
+    const refused = await this.track(order, sale, money);
+    return refused === undefined
+      ? this.closeWith(order, { outcome: sale.isNew ? "recorded" : "up_to_date", message: null })
+      : this.report(order, sale.toState().legalEntityId, refused);
+  }
+
+  /** Suit les remboursements et écrit ce qui est neuf ; rend le premier qui ne passe pas. */
+  private async track(
+    order: RetailOrder,
+    sale: RetailSale,
+    money: RetailOrderMoney,
+  ): Promise<RetailSaleRefusedError | undefined> {
     const [refused] = sale.followRefunds(money.refunds, money.chargedCents, {
       nextId: () => this.ids.next(),
       at: this.clock.now(),
@@ -143,41 +171,16 @@ export class RetailSaleRecorder {
       // Déjà facturée, la vente doit un avoir pour chaque mouvement neuf.
       await this.creditNotes.reconcile(order.orderId);
     }
-    return refused === undefined
-      ? this.closeWith(order, { outcome: sale.isNew ? "recorded" : "up_to_date", message: null })
-      : this.report(order, sale.toState().legalEntityId, refused);
+    return refused;
   }
 
   /** @throws {RetailSalesNotStartedError} la société n'a pas de date. */
-  private async startCovers(order: RetailOrder, issuer: Issuer): Promise<boolean> {
+  private async startCovers(order: RetailOrder, issuer: RetailSaleIssuer): Promise<boolean> {
     const start = await this.starts.loadForSale(issuer.id);
     if (start.startsOn === null) {
       throw new RetailSalesNotStartedError(order.orderNumber, issuer.name);
     }
     return start.covers(placedOnOf(order));
-  }
-
-  private saleOf(
-    order: RetailOrder,
-    issuer: Issuer,
-    billing: RetailOrderBilling,
-    money: RetailOrderMoney,
-  ): RetailSale {
-    if (billing.vatShares === null) {
-      throw new RetailSaleWithoutRateDetailError(order.orderNumber);
-    }
-    return RetailSale.record({
-      id: this.ids.next(),
-      orderId: order.orderId,
-      orderNumber: order.orderNumber,
-      legalEntityId: issuer.id,
-      settledOn: billing.settledOn,
-      amounts: deliveredAmountsOf(order),
-      billable: { totalCents: billing.totalCents, vatShares: billing.vatShares },
-      paymentAccounts: money.paymentAccounts,
-      refunds: money.refunds,
-      recordedAt: this.clock.now(),
-    });
   }
 
   private async report(
@@ -226,21 +229,6 @@ function refusalOf(error: unknown): Refusal {
     return { reason: "no_rate_detail", message: error.message };
   }
   throw error;
-}
-
-/**
- * La société qui vend. Une commande de particulier n'en nomme aucune : elle ne
- * se devine pas quand il y en a deux.
- */
-function soleIssuerOf(order: RetailOrder, issuers: readonly Issuer[]): Issuer {
-  const [issuer] = issuers;
-  if (issuer === undefined) {
-    throw new NoRetailSaleIssuerError(order.orderNumber);
-  }
-  if (issuers.length > 1) {
-    throw new SeveralRetailSaleIssuersError(order.orderNumber, issuers.length);
-  }
-  return issuer;
 }
 
 function notASale(message: string): RetailSaleRetryView {

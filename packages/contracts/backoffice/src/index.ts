@@ -312,6 +312,7 @@ export {
   establishRetailInvoicePayloadSchema,
   type EstablishedRetailInvoiceView,
   type EstablishRetailInvoicePayload,
+  type PastRetailSaleView,
   type RetailInvoiceCreatedView,
   type RetailInvoiceDeskView,
   type RetailInvoicePrefillView,

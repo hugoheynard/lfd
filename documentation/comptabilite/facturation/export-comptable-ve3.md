@@ -132,6 +132,10 @@ pièce dont la ventilation est illisible refuse tout l'export (500, nommée).
 
 ### 2.3 Les ventes aux particuliers
 
+- **Une vente passée, enregistrée à la main** (commande d'avant la date de départ,
+  [`plan-factures-des-particuliers.md`](plan-factures-des-particuliers.md), § 2.6) part
+  dans le fichier suivant, datée de son vrai jour de retrait ou de livraison : une
+  écriture peut donc être antérieure à celles des fichiers déjà partis.
 - **Une écriture par vente** et une par mouvement, après les pièces, dans l'ordre
   où elles ont été enregistrées. Les montants se lisent sur la vente.
 

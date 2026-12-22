@@ -108,4 +108,42 @@ describe("retailReceiptOf", () => {
       );
     }
   });
+
+  it("sans TTC figé, se lit hors taxe : articles et gestes font le HT de la vente", () => {
+    const { ttcTerms: _terms, ...money } = paper().money;
+    const untaxed = {
+      ...paper([
+        line({
+          unitPriceTtcCents: null,
+          lineTotalTtcCents: null,
+          unitPriceMillicents: 2_290_000,
+          lineTotalCents: 2_290,
+        }),
+      ]),
+      money: { ...money, discountCents: 300 },
+    };
+    const receipt = retailReceiptOf({
+      ...base,
+      sale: sale(),
+      papers: [untaxed],
+      pretaxOnly: true,
+    });
+    expect(receipt).toMatchObject({ lines: [], gestures: [], totalCents: 2_100 });
+    expect(receipt.pretax).toMatchObject({
+      articlesCents: 2_290,
+      gestures: [{ label: "Remise retrait Le Labo", cents: -300 }],
+      lines: [{ sku: "PAIN", unitPriceMillicents: 2_290_000, totalHtCents: 2_290 }],
+    });
+    expect(() =>
+      retailReceiptOf({ ...base, sale: sale(), papers: [paper()], pretaxOnly: true }),
+    ).not.toThrow();
+    expect(() =>
+      retailReceiptOf({
+        ...base,
+        sale: sale(),
+        papers: [paper([line({ lineTotalCents: 1_991 })])],
+        pretaxOnly: true,
+      }),
+    ).toThrow(RetailReceiptMismatchError);
+  });
 });

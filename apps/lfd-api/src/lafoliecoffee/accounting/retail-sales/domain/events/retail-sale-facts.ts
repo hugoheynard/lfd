@@ -6,7 +6,7 @@ const ORDER_SUBJECT = "order";
 
 /** Ce qu'un passage a ajouté à la vente, dans l'ordre où c'est arrivé. */
 export function retailSaleFacts(sale: RetailSale): readonly JournalFact[] {
-  const { orderId, orderNumber, amounts, settledOn } = sale.toState();
+  const { orderId, orderNumber, amounts, settledOn, recordedByStaffId } = sale.toState();
   const subject = { subjectType: ORDER_SUBJECT, subjectId: orderId };
   const movements = sale.newMovements.map((movement): JournalFact => ({
     ...subject,
@@ -20,7 +20,10 @@ export function retailSaleFacts(sale: RetailSale): readonly JournalFact[] {
     ? [
         {
           ...subject,
-          type: "order.retail_sale_recorded",
+          type:
+            recordedByStaffId === undefined
+              ? "order.retail_sale_recorded"
+              : "order.retail_sale_recorded_by_hand",
           payload: { subjectLabel: orderNumber, ttcCents: amounts.ttcCents, settledOn },
         },
         ...movements,

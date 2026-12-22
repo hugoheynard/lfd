@@ -1,4 +1,4 @@
-import { prorateRefund } from "@lfd/money";
+import { prorateRefund, type VatShare } from "@lfd/money";
 
 import type { OrderRateAmounts } from "../../../../orders/domain/value-objects/order-rate-amounts.js";
 import { InvalidRetailSaleAmountsError } from "../errors/retail-sale-errors.js";
@@ -71,6 +71,23 @@ export class RetailSaleAmounts {
   /** La TVA d'un taux ; zéro quand il n'y est pas. */
   vatOf(rate: number): number {
     return this.rates.find((part) => part.rate === rate)?.vatCents ?? 0;
+  }
+
+  /**
+   * Le premier taux dont la TVA n'est pas celle de ces parts ; `null` : la même
+   * partout. Un solde tait les taux sans TVA : un taux absent y vaut zéro.
+   */
+  vatDifferingFrom(shares: readonly VatShare[]): number | null {
+    const rates = new Set([...this.rates, ...shares].map((part) => part.rate));
+    for (const rate of rates) {
+      const settled = shares
+        .filter((share) => share.rate === rate)
+        .reduce((sum, share) => sum + share.amountCents, 0);
+      if (settled !== this.vatOf(rate)) {
+        return rate;
+      }
+    }
+    return null;
   }
 
   /** Ce qui reste après d'autres montants, taux par taux. */

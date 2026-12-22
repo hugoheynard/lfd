@@ -223,6 +223,16 @@ function gesturesOf(sheet: PricedPaper, ttc: boolean): readonly Gesture[] {
 }
 
 /**
+ * Les mêmes, en HT, publiés en centimes pour le reçu d'une vente dont la commande
+ * n'a pas figé ses montants TTC : il les additionne et contrôle leur somme.
+ */
+export function pretaxGesturesOf(
+  sheet: PricedPaper,
+): readonly { readonly label: string; readonly cents: number }[] {
+  return gesturesOf(sheet, false).map(({ label, pretaxCents }) => ({ label, cents: pretaxCents }));
+}
+
+/**
  * Les gestes **en TTC** (Hugo, 2026-10-09 : « en TTC recalculé »).
  *
  * La commande fige ses gestes HORS taxe et ne fige pas leur part de TVA par

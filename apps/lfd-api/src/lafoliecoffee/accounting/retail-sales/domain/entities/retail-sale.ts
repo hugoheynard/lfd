@@ -47,6 +47,11 @@ export interface RetailSaleState {
   /** Les ajustements antérieurs : le solde est déjà baissé d'autant. */
   readonly absorbedRefundIds: readonly string[];
   readonly recordedAt: Date;
+  /**
+   * La personne qui l'a enregistrée à la main, pour une commande d'avant la date
+   * de départ ; absent : elle s'est enregistrée seule.
+   */
+  readonly recordedByStaffId?: string;
 }
 
 /** Ce qu'il faut pour enregistrer une vente. */
@@ -98,7 +103,10 @@ export class RetailSale {
         billable.totalCents,
       );
     }
-    assertSameVat(state.orderNumber, state.amounts, billable.vatShares);
+    const differing = state.amounts.vatDifferingFrom(billable.vatShares);
+    if (differing !== null) {
+      throw new RetailSaleVatMismatchError(state.orderNumber, differing);
+    }
     const paymentAccounts = [...new Set(state.paymentAccounts)];
     if (paymentAccounts.length === 0 || paymentAccounts.some((account) => account === "")) {
       throw new RetailSaleWithoutPaymentAccountError(state.orderNumber);
@@ -215,22 +223,5 @@ export class RetailSale {
       this.movements.filter((m) => m.kind === "cancellation").map((m) => m.refundId),
     );
     return this.movements.filter((m) => m.kind === "refund" && !cancelled.has(m.refundId));
-  }
-}
-
-/** Le solde tait les taux sans TVA : un taux absent y vaut zéro. */
-function assertSameVat(
-  orderNumber: string,
-  amounts: RetailSaleAmounts,
-  shares: readonly VatShare[],
-): void {
-  const rates = new Set([...amounts.rates, ...shares].map((part) => part.rate));
-  for (const rate of rates) {
-    const settled = shares
-      .filter((share) => share.rate === rate)
-      .reduce((sum, share) => sum + share.amountCents, 0);
-    if (settled !== amounts.vatOf(rate)) {
-      throw new RetailSaleVatMismatchError(orderNumber, rate);
-    }
   }
 }

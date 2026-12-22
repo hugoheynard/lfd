@@ -204,6 +204,15 @@
       "information": false
     },
     {
+      "colonne": "public.retail_sale.recorded_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a enregistré à la main la vente d'une commande de particulier passée avant la date de départ (`retail_sale`, plan-factures-des-particuliers.md § 2.6) ; vide quand la vente s'est enregistrée seule.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.retail_sales_start.set_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

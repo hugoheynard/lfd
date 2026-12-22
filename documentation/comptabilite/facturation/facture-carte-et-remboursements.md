@@ -133,7 +133,7 @@ flowchart LR
 
 ## La facture d'un particulier
 
-> 🟡 L'API est écrite (2026-12-22), pas encore en production ; l'écran reste à faire.
+> 🟡 L'API et l'écran sont écrits (2026-12-22), pas encore en production.
 
 Un particulier a un reçu. S'il veut une facture, l'équipe l'établit depuis la fiche
 commande, avec le nom et l'adresse qu'il donne. **Aucun chemin automatique n'en
@@ -156,6 +156,10 @@ sequenceDiagram
   `admin/accounting/orders/:orderId/retail-invoice` : `GET` (peut-on l'établir, ce
   qu'on sait de l'acheteur, ou la facture), `POST` (l'établir), `POST …/notice`
   (« Envoyer »). Le PDF est celui de toute facture.
+- **L'écran** : la ligne « Facture » de l'onglet « Documents »
+  (`order-retail-invoice-card`), à la place de la carte des factures d'un pro.
+  Établir ouvre un formulaire prérempli et se confirme ; « Envoyer » aussi. Sans
+  vente enregistrée, le refus s'affiche sur un ton neutre.
 - **Les refus** : commande de pro, vente non enregistrée, facture déjà émise,
   vente entièrement remboursée. Aucun ne laisse de numéro ni d'acheteur.
 - **Les montants sont ceux de la vente**, HT et TVA par taux, jamais recalculés

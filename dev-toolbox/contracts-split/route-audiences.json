@@ -6,7 +6,7 @@
   },
   "packages/contracts/backoffice/src/retail-sales.ts": {
     "audiences": ["backoffice"],
-    "route": "GET /admin/accounting/retail-sales, POST /admin/accounting/retail-sales/:orderId/retry et PUT /admin/accounting/legal-entities/:id/retail-sales-start — l'écran des ventes aux particuliers (plan-factures-des-particuliers.md, front à venir)"
+    "route": "GET /admin/accounting/retail-sales, POST /admin/accounting/retail-sales/:orderId/retry, POST /admin/accounting/retail-sales/:orderId/record-past et PUT /admin/accounting/legal-entities/:id/retail-sales-start — l'écran des ventes aux particuliers (plan-factures-des-particuliers.md, front à venir)"
   },
   "packages/contracts/backoffice/src/product-sales.ts": {
     "audiences": ["backoffice"],

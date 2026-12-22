@@ -6,6 +6,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
+import { RecordPastRetailSaleCommand } from "../application/commands/record-past-retail-sale.command.js";
 import { RetryRetailSaleCommand } from "../application/commands/retry-retail-sale.command.js";
 import { GetRetailSalesStateQuery } from "../application/queries/get-retail-sales-state.query.js";
 
@@ -41,6 +42,22 @@ export class AdminRetailSalesController {
   ): Promise<RetailSaleRetryView> {
     return this.commands.execute<RetryRetailSaleCommand, RetailSaleRetryView>(
       new RetryRetailSaleCommand(orderId, staffUserId, intentKey),
+    );
+  }
+
+  /**
+   * « Enregistrer la vente passée » : une commande d'avant la date de départ, à sa
+   * vraie date. `409` : le refus, nommé, sans rien ranger ; `404` : commande inconnue.
+   */
+  @Post(":orderId/record-past")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async recordPast(
+    @Param("orderId") orderId: string,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    await this.commands.execute<RecordPastRetailSaleCommand, void>(
+      new RecordPastRetailSaleCommand(orderId, staffUserId, intentKey),
     );
   }
 }

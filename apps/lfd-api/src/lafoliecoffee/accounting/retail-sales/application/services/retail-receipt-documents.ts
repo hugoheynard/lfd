@@ -13,6 +13,7 @@ import { clientSheetOf } from "../../../../orders/domain/services/order-sheet.js
 import type { RetailSale } from "../../domain/entities/retail-sale.js";
 import { RetailReceiptSellerUnknownError } from "../../domain/errors/retail-receipt-errors.js";
 import { RetailOrderReader } from "../../domain/ports/retail-order.reader.js";
+import { deliveredRatesOf, type RetailOrder } from "../../domain/services/retail-order.js";
 import { type DeliveredPaper, retailReceiptOf } from "../../domain/services/retail-receipt.js";
 import { renderRetailReceiptPdf } from "../../domain/services/retail-receipt-pdf.js";
 
@@ -47,11 +48,16 @@ export class RetailReceiptDocuments {
     if (seller === null) {
       throw new RetailReceiptSellerUnknownError(legalEntityId);
     }
+    const order = await this.retailOrders.orderOf(owned.view.id);
+    if (order === null) {
+      throw new OrderNotFoundError(owned.view.id);
+    }
     const receipt = retailReceiptOf({
       sale,
       seller,
       method: owned.view.fulfillmentMethod,
-      papers: await this.papersOf(owned),
+      papers: await this.papersOf(order, owned),
+      pretaxOnly: deliveredRatesOf(order) === null,
     });
     return {
       bytes: await renderRetailReceiptPdf(receipt, { logo: await this.logo.load() }),
@@ -60,11 +66,10 @@ export class RetailReceiptDocuments {
   }
 
   /** Le livré, lu là où la vente l'a lu : la commande, ou la somme de ses bons remis. */
-  private async papersOf(owned: OwnedOrder): Promise<readonly DeliveredPaper[]> {
-    const order = await this.retailOrders.orderOf(owned.view.id);
-    if (order === null) {
-      throw new OrderNotFoundError(owned.view.id);
-    }
+  private async papersOf(
+    order: RetailOrder,
+    owned: OwnedOrder,
+  ): Promise<readonly DeliveredPaper[]> {
     return billingSumsNotes(order.partial, order.notes)
       ? this.notes.notesOf(owned)
       : [clientSheetOf(owned.view, owned.billedCustomer, owned.buyerPhone, owned.revision)];

@@ -4,6 +4,7 @@ import type { PrintableIdentityView } from "../../../../../legal-entities/channe
 import type { OrderRateAmounts } from "../../../../orders/domain/value-objects/order-rate-amounts.js";
 import {
   frozenTtcGesturesOf,
+  pretaxGesturesOf,
   type PricedPaper,
   type TtcGesture,
 } from "../../../../orders/domain/services/order-sheet-pdf-totals.js";
@@ -22,6 +23,10 @@ export interface DeliveredLine {
   readonly saleUnit?: "weight";
   readonly unitPriceTtcCents: number | null;
   readonly lineTotalTtcCents: number | null;
+  /** HT, en millicentimes ; au poids, le prix du kilo. */
+  readonly unitPriceMillicents: number;
+  /** HT. */
+  readonly lineTotalCents: number;
 }
 
 /** Un papier chiffré du livré : le bon de commande et le bon de livraison client en sont. */
@@ -37,6 +42,27 @@ export interface ReceiptLine {
   readonly saleUnit?: "weight";
   readonly unitPriceTtcCents: number;
   readonly totalTtcCents: number;
+}
+
+/** Un article livré, hors taxe. */
+export interface PretaxReceiptLine {
+  readonly sku: string;
+  readonly productName: string;
+  readonly quantity: number;
+  readonly saleUnit?: "weight";
+  readonly unitPriceMillicents: number;
+  readonly totalHtCents: number;
+}
+
+/**
+ * Le détail hors taxe d'une vente dont la commande n'a figé aucun montant TTC par
+ * taux (passée avant le 2026-10-27) : ses articles, puis ses gestes, font le HT
+ * de la vente.
+ */
+export interface PretaxReceiptDetail {
+  readonly lines: readonly PretaxReceiptLine[];
+  readonly articlesCents: number;
+  readonly gestures: readonly { readonly label: string; readonly cents: number }[];
 }
 
 /** Un remboursement, ou l'annulation d'un remboursement ; le montant est positif. */
@@ -58,6 +84,8 @@ export interface RetailReceipt {
   readonly articlesCents: number;
   /** Remises, bon de fidélité, port — signés, dans l'ordre du bon de commande. */
   readonly gestures: readonly TtcGesture[];
+  /** Présent, il remplace `lines`, `articlesCents` et `gestures`, alors vides. */
+  readonly pretax?: PretaxReceiptDetail;
   readonly totalCents: number;
   readonly rates: readonly OrderRateAmounts[];
   readonly movements: readonly ReceiptMovement[];
@@ -74,12 +102,19 @@ export interface RetailReceiptInput {
   readonly method: "pickup" | "delivery";
   /** Les papiers dont la vente est la somme : la commande, ou ses bons remis. */
   readonly papers: readonly DeliveredPaper[];
+  /** Les papiers n'ont pas figé leurs montants TTC : le détail se lit hors taxe. */
+  readonly pretaxOnly?: boolean;
 }
+
+/** Le détail imprimé, dans l'une ou l'autre convention. */
+type ReceiptDetail = Pick<RetailReceipt, "lines" | "articlesCents" | "gestures" | "pretax">;
 
 /**
  * **Le reçu d'une vente à un particulier.** Total, TVA et remboursements
  * viennent de la vente enregistrée ; les papiers du livré n'apportent que le
- * détail, qui doit retomber dessus au centime.
+ * détail, qui doit retomber dessus au centime : sur son TTC, ou sur son HT quand
+ * les papiers n'ont pas figé de TTC (`pretaxOnly`). Un TTC reconstitué ligne à
+ * ligne ne ferait pas toujours le total : on imprime ce qui a été figé.
  *
  * @throws {RetailReceiptWithoutTtcError}
  * @throws {RetailReceiptMismatchError}
@@ -87,23 +122,15 @@ export interface RetailReceiptInput {
 export function retailReceiptOf(input: RetailReceiptInput): RetailReceipt {
   const { sale, seller, method, papers } = input;
   const state = sale.toState();
-  const lines = mergedLines(papers.flatMap((paper) => linesOf(state.orderNumber, paper)));
-  const gestures = mergedGestures(papers.flatMap((paper) => gesturesOf(state.orderNumber, paper)));
-  const articlesCents = lines.reduce((sum, line) => sum + line.totalTtcCents, 0);
-  const detailCents = gestures.reduce((sum, gesture) => sum + gesture.cents, articlesCents);
-  const totalCents = state.amounts.ttcCents;
-  if (detailCents !== totalCents) {
-    throw new RetailReceiptMismatchError(state.orderNumber, detailCents, totalCents);
-  }
+  const detail =
+    input.pretaxOnly === true ? pretaxDetailOf(sale, papers) : ttcDetailOf(sale, papers);
   return {
     orderNumber: state.orderNumber,
     method,
     settledOn: state.settledOn,
     seller,
-    lines,
-    articlesCents,
-    gestures,
-    totalCents,
+    ...detail,
+    totalCents: state.amounts.ttcCents,
     rates: state.amounts.rates,
     movements: sale.movements.map((movement) => ({
       kind: movement.kind,
@@ -113,6 +140,58 @@ export function retailReceiptOf(input: RetailReceiptInput): RetailReceipt {
     netPaidCents: sale.remaining.ttcCents,
     asOf: sale.movements.at(-1)?.recordedAt ?? state.recordedAt,
   };
+}
+
+function ttcDetailOf(sale: RetailSale, papers: readonly DeliveredPaper[]): ReceiptDetail {
+  const { orderNumber, amounts } = sale.toState();
+  const lines = mergedLines(papers.flatMap((paper) => linesOf(orderNumber, paper)));
+  const gestures = mergedGestures(papers.flatMap((paper) => gesturesOf(orderNumber, paper)));
+  const articlesCents = lines.reduce((sum, line) => sum + line.totalTtcCents, 0);
+  assertMakes(orderNumber, articlesCents, gestures, amounts.ttcCents);
+  return { lines, articlesCents, gestures };
+}
+
+function pretaxDetailOf(sale: RetailSale, papers: readonly DeliveredPaper[]): ReceiptDetail {
+  const { orderNumber, amounts } = sale.toState();
+  const lines = papers.flatMap((paper) => paper.lines.flatMap(pretaxLineOf));
+  const gestures = mergedGestures(papers.flatMap(pretaxGesturesOf));
+  const articlesCents = lines.reduce((sum, line) => sum + line.totalHtCents, 0);
+  assertMakes(orderNumber, articlesCents, gestures, amounts.htCents);
+  return {
+    lines: [],
+    articlesCents: 0,
+    gestures: [],
+    pretax: { lines, articlesCents, gestures },
+  };
+}
+
+/** @throws {RetailReceiptMismatchError} */
+function assertMakes(
+  orderNumber: string,
+  articlesCents: number,
+  gestures: readonly TtcGesture[],
+  saleCents: number,
+): void {
+  const detailCents = gestures.reduce((sum, gesture) => sum + gesture.cents, articlesCents);
+  if (detailCents !== saleCents) {
+    throw new RetailReceiptMismatchError(orderNumber, detailCents, saleCents);
+  }
+}
+
+function pretaxLineOf(line: DeliveredLine): readonly PretaxReceiptLine[] {
+  const { sku, productName, quantity, saleUnit, unitPriceMillicents, lineTotalCents } = line;
+  return quantity <= 0
+    ? []
+    : [
+        {
+          sku,
+          productName,
+          quantity,
+          ...(saleUnit === undefined ? {} : { saleUnit }),
+          unitPriceMillicents,
+          totalHtCents: lineTotalCents,
+        },
+      ];
 }
 
 /** Un article à zéro n'est pas parti : il n'est pas sur le reçu. */

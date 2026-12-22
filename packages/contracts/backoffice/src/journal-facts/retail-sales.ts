@@ -12,6 +12,10 @@ export const RETAIL_SALE_FACTS = {
   "order.retail_sale_recorded": fact(
     payload({ subjectLabel: subjectLabel(), ttcCents: cents(), settledOn: day() }),
   ),
+  /** La même, enregistrée à la main pour une commande d'avant la date de départ. */
+  "order.retail_sale_recorded_by_hand": fact(
+    payload({ subjectLabel: subjectLabel(), ttcCents: cents(), settledOn: day() }),
+  ),
   /** Un remboursement est retiré de la vente enregistrée. */
   "order.retail_sale_refunded": fact(
     payload({ subjectLabel: subjectLabel(), amountCents: cents() }),

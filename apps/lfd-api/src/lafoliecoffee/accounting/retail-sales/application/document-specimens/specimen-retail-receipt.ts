@@ -83,6 +83,9 @@ function line(
     quantity,
     unitPriceTtcCents: ttcCents,
     lineTotalTtcCents: quantity * ttcCents,
+    // Le reçu d'exemple se lit en TTC : son HT, comme celui du papier, ne s'imprime pas.
+    unitPriceMillicents: 0,
+    lineTotalCents: 0,
   };
 }
 

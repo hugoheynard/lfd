@@ -21,11 +21,18 @@ import { putNameBlock } from "../../../../../platform/pdf/paper-name-block.js";
 import {
   articlesHeading,
   money,
-  perUnitSuffix,
-  quantityText,
 } from "../../../../orders/domain/services/order-sheet-pdf-format.js";
 import { paperHeader } from "../../../../orders/domain/services/order-sheet-pdf-header.js";
-import type { ReceiptLine, ReceiptMovement, RetailReceipt } from "./retail-receipt.js";
+import type { RetailReceipt } from "./retail-receipt.js";
+import {
+  articlesOf,
+  type ArticleText,
+  conventionOf,
+  totalLines,
+  type TotalLine,
+} from "./retail-receipt-rows.js";
+
+export { PAID_ONLINE } from "./retail-receipt-rows.js";
 
 /**
  * **Le reçu en PDF**, sur le kit papier et l'en-tête du bon de commande.
@@ -38,7 +45,6 @@ import type { ReceiptLine, ReceiptMovement, RetailReceipt } from "./retail-recei
  */
 
 const TITLE = "REÇU";
-export const PAID_ONLINE = "Payé par carte en ligne";
 export const INVOICE_ON_REQUEST = "Une facture peut être demandée à notre équipe.";
 
 const X_NAME = LEFT + 22 * MM;
@@ -56,13 +62,6 @@ const BOTTOM = PAGE_HEIGHT - MARGIN_Y - 4 * MM;
 /** Les colonnes de la TVA, par leur bord droit. */
 const RATE_COLUMNS = [LEFT + 60 * MM, LEFT + 95 * MM, LEFT + 130 * MM] as const;
 const RATE_ROW = 5 * MM;
-
-/** Une ligne du pavé de totaux. */
-interface TotalLine {
-  readonly label: string;
-  readonly value: string;
-  readonly strong?: true;
-}
 
 /** Les mentions du vendeur ; un siège « FR » s'écrit en toutes lettres. */
 function sellerLines({ seller }: RetailReceipt): readonly string[] {
@@ -103,7 +102,7 @@ function sellerBlock(doc: Doc, receipt: RetailReceipt, top: number): number {
   return y + 2 * MM + 1;
 }
 
-function tableHead(doc: Doc, top: number, heading: string | null): number {
+function tableHead(doc: Doc, top: number, convention: string, heading: string | null): number {
   let y = top + 5 * MM;
   if (heading !== null) {
     putCaps(doc, heading, LEFT, y);
@@ -111,57 +110,28 @@ function tableHead(doc: Doc, top: number, heading: string | null): number {
   }
   putCaps(doc, "Qté", LEFT, y);
   putCaps(doc, "Article", X_NAME, y);
-  putRight(doc, "PU TTC", X_UNIT_RIGHT, y, 9);
-  putRight(doc, "Total TTC", RIGHT, y, 9);
+  putRight(doc, `PU ${convention}`, X_UNIT_RIGHT, y, 9);
+  putRight(doc, `Total ${convention}`, RIGHT, y, 9);
   rule(doc, y + 4 * MM, 1);
   return y + 4 * MM + 1;
 }
 
 /** La hauteur d'un article : un nom long passe à la ligne et pousse la suite. */
-function rowHeight(doc: Doc, line: ReceiptLine): number {
+function rowHeight(doc: Doc, line: ArticleText): number {
   doc.font("Helvetica").fontSize(NAME_SIZE);
   const name = doc.heightOfString(line.productName, { width: NAME_WIDTH });
   return Math.max(LINE_HEIGHT, name) + 3.4 * MM;
 }
 
-function articleRow(doc: Doc, line: ReceiptLine, top: number): number {
+function articleRow(doc: Doc, line: ArticleText, top: number): number {
   const y = top + 1.9 * MM;
-  put(doc, quantityText(line), LEFT, y, { size: NAME_SIZE, bold: true });
-  const unit = money(line.unitPriceTtcCents) + perUnitSuffix(line);
-  putRight(doc, unit, X_UNIT_RIGHT, y, NAME_SIZE);
-  putRight(doc, money(line.totalTtcCents), RIGHT, y, NAME_SIZE, true);
+  put(doc, line.quantity, LEFT, y, { size: NAME_SIZE, bold: true });
+  putRight(doc, line.unit, X_UNIT_RIGHT, y, NAME_SIZE);
+  putRight(doc, line.total, RIGHT, y, NAME_SIZE, true);
   put(doc, line.productName, X_NAME, y, { size: NAME_SIZE, width: NAME_WIDTH });
   const bottom = top + rowHeight(doc, line);
   rule(doc, bottom, 0.6, ROW_GRAY);
   return bottom + 0.6;
-}
-
-function movementLine(movement: ReceiptMovement): TotalLine {
-  return movement.kind === "refund"
-    ? {
-        label: `Remboursement du ${longDate(movement.day)}`,
-        value: money(-movement.ttcCents),
-      }
-    : {
-        label: `Remboursement annulé le ${longDate(movement.day)}`,
-        value: money(movement.ttcCents),
-      };
-}
-
-/** Le pavé de totaux, dans l'ordre où il se lit. */
-function totalLines(receipt: RetailReceipt): readonly TotalLine[] {
-  return [
-    { label: "Articles", value: money(receipt.articlesCents) },
-    ...receipt.gestures.map(({ label, cents }) => ({ label, value: money(cents) })),
-    { label: "Total TTC", value: money(receipt.totalCents), strong: true },
-    { label: PAID_ONLINE, value: money(receipt.totalCents) },
-    ...(receipt.movements.length === 0
-      ? []
-      : [
-          ...receipt.movements.map(movementLine),
-          { label: "Net payé", value: money(receipt.netPaidCents), strong: true } as const,
-        ]),
-  ];
 }
 
 function totalLineHeight(doc: Doc, line: TotalLine): number {
@@ -215,15 +185,17 @@ function draw(doc: Doc, receipt: RetailReceipt, logo: Buffer): void {
     doc.addPage();
     return head(doc, receipt, logo) + 5 * MM;
   };
+  const convention = conventionOf(receipt);
   let y = tableHead(
     doc,
     sellerBlock(doc, receipt, head(doc, receipt, logo)),
-    articlesHeading(receipt.lines),
+    convention,
+    articlesHeading((receipt.pretax ?? receipt).lines),
   );
-  for (const line of receipt.lines) {
+  for (const line of articlesOf(receipt)) {
     if (y + rowHeight(doc, line) > BOTTOM) {
       doc.addPage();
-      y = tableHead(doc, head(doc, receipt, logo), null);
+      y = tableHead(doc, head(doc, receipt, logo), convention, null);
     }
     y = articleRow(doc, line, y);
   }

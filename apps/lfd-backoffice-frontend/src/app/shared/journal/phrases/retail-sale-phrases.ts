@@ -17,7 +17,8 @@ import {
 /**
  * **Les ventes aux particuliers**, telles que la comptabilité les enregistre.
  * Au passif pour la vente et ses mouvements : le système les écrit au solde,
- * personne ne les saisit. La date de départ et la facture, elles, sont des gestes.
+ * personne ne les saisit. La vente passée, la date de départ et la facture, elles,
+ * sont des gestes.
  */
 
 /** « la commande ORD-142 », liée à sa fiche ; « une commande » sans libellé. */
@@ -34,6 +35,20 @@ const recorded: Phrase = (fact) =>
       text('La vente de '),
       ...order(fact),
       text(' a été enregistrée en comptabilité : '),
+      inUnit('cents', fact.payload['ttcCents']),
+      text(' TTC, livrée le '),
+      inUnit('day', fact.payload['settledOn']),
+    ],
+    ['subjectLabel', 'ttcCents', 'settledOn'],
+  );
+
+const recordedByHand: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a enregistré à la main la vente passée de '),
+      ...order(fact),
+      text(' : '),
       inUnit('cents', fact.payload['ttcCents']),
       text(' TTC, livrée le '),
       inUnit('day', fact.payload['settledOn']),
@@ -109,6 +124,7 @@ const startSet: Phrase = (fact) => {
 
 export const RETAIL_SALE_PHRASES = {
   'order.retail_sale_recorded': recorded,
+  'order.retail_sale_recorded_by_hand': recordedByHand,
   'order.retail_sale_refunded': refunded,
   'order.retail_sale_refund_cancelled': refundCancelled,
   'order.retail_sale_unrecorded': unrecorded,

@@ -43,6 +43,7 @@ export function retailSaleOf(row: RetailSaleRow): RetailSale {
       paymentAccounts: row.paymentAccounts,
       absorbedRefundIds: row.absorbedRefundIds,
       recordedAt: row.recordedAt,
+      ...(row.recordedByStaffId === null ? {} : { recordedByStaffId: row.recordedByStaffId }),
     },
     row.movements.map(movementOf),
   );
@@ -60,6 +61,7 @@ export function retailSaleColumns(sale: RetailSale): Prisma.RetailSaleUncheckedC
     paymentAccounts: [...state.paymentAccounts],
     absorbedRefundIds: [...state.absorbedRefundIds],
     recordedAt: state.recordedAt,
+    recordedByStaffId: state.recordedByStaffId ?? null,
   };
 }
 

@@ -70,6 +70,8 @@ export function line(over: Partial<DeliveredLine> = {}): DeliveredLine {
     quantity: 1,
     unitPriceTtcCents: 2_100,
     lineTotalTtcCents: 2_100,
+    unitPriceMillicents: 1_990_000,
+    lineTotalCents: 1_990,
     ...over,
   };
 }

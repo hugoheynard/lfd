@@ -54,6 +54,17 @@ export interface EstablishedRetailInvoiceView {
   readonly notice: ManualInvoiceNoticeView;
 }
 
+/**
+ * « Enregistrer la vente passée », pour une commande d'avant la date de départ :
+ * `POST admin/accounting/retail-sales/:orderId/record-past`.
+ */
+export interface PastRetailSaleView {
+  /** Pourquoi elle ne peut pas être enregistrée ; `null` : le geste est offert. */
+  readonly refusal: string | null;
+  /** `AAAA-MM-JJ` — le jour que son écriture portera à l'export ; `null` avec un refus. */
+  readonly entryDay: string | null;
+}
+
 /** `GET admin/accounting/orders/:orderId/retail-invoice` */
 export interface RetailInvoiceDeskView {
   readonly orderId: string;
@@ -63,4 +74,6 @@ export interface RetailInvoiceDeskView {
   /** `null` quand elle ne peut pas être établie. */
   readonly prefill: RetailInvoicePrefillView | null;
   readonly invoice: EstablishedRetailInvoiceView | null;
+  /** Absent : la vente est enregistrée, ou la commande est celle d'un professionnel. */
+  readonly pastSale?: PastRetailSaleView;
 }

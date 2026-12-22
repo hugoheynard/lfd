@@ -1,3 +1,4 @@
+import { daysAgo } from "../e2e-harness.js";
 import { freshIntent, INTENT_KEY } from "../intent-key.js";
 import { deliver, pay, retailOrder, sellingEntity, setStart } from "../retail-sales-scene.js";
 import { routeKey, STAFF, staffOf, type ReplayWorld, type ScenarioSet } from "./scenario.js";
@@ -38,6 +39,15 @@ export const RETAIL_SALES_SCENARIOS: ScenarioSet = {
     await deliver(world.ctx, order);
     await setStart(world.ctx, entityId, today(world)).expect(204);
     return { sub: STAFF, path: `/admin/accounting/retail-sales/${order.id}/retry`, body: {} };
+  },
+
+  // Passée la veille de la date de départ : seul le geste enregistre sa vente.
+  [routeKey(`${HTTP}/admin-retail-sales.controller.ts`, "recordPast")]: async (world) => {
+    await setStart(world.ctx, await sellingEntity(world.ctx), today(world)).expect(204);
+    const order = await retailOrder(world.ctx, { placedAt: new Date(daysAgo(1)) });
+    await pay(world.ctx, order);
+    await deliver(world.ctx, order);
+    return { sub: STAFF, path: `/admin/accounting/retail-sales/${order.id}/record-past`, body: {} };
   },
 
   [routeKey(`${HTTP}/admin-order-retail-invoice.controller.ts`, "establish")]: async (world) => ({

@@ -7,6 +7,7 @@ import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import type { Invoice } from "../../../../../invoicing/channels/body/index.js";
 import { ManualInvoiceNoticeStatus } from "../../../manual-invoicing/application/manual-invoice-notice-status.js";
 import { RetailBuyerPrefillReader } from "../../domain/ports/retail-buyer-prefill.reader.js";
+import { PastRetailSaleDesk } from "../services/past-retail-sale-desk.js";
 import { RetailInvoiceEligibility } from "../services/retail-invoice-eligibility.js";
 import { GetRetailInvoiceDeskQuery } from "./get-retail-invoice-desk.query.js";
 
@@ -25,6 +26,7 @@ export class GetRetailInvoiceDeskHandler implements IQueryHandler<
     private readonly eligibility: RetailInvoiceEligibility,
     private readonly prefills: RetailBuyerPrefillReader,
     private readonly notices: ManualInvoiceNoticeStatus,
+    private readonly pastSales: PastRetailSaleDesk,
   ) {}
 
   async execute({ orderId }: GetRetailInvoiceDeskQuery): Promise<RetailInvoiceDeskView> {
@@ -34,6 +36,7 @@ export class GetRetailInvoiceDeskHandler implements IQueryHandler<
       const prefill = await this.prefills.prefillOf(orderId);
       return { orderId, orderNumber, refusal: null, prefill, invoice: null };
     }
+    const pastSale = standing.kind === "refused" ? await this.pastSales.of(orderId) : null;
     return {
       orderId,
       orderNumber,
@@ -43,6 +46,7 @@ export class GetRetailInvoiceDeskHandler implements IQueryHandler<
         standing.kind === "issued"
           ? await this.establishedOf(standing.invoice, standing.creditNotes)
           : null,
+      ...(pastSale === null ? {} : { pastSale }),
     };
   }
 

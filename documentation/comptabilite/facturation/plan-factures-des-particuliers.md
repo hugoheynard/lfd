@@ -5,7 +5,7 @@
 > ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production ;
 > R3 aussi (§ 2.3), téléchargements du client et de l'équipe compris. L'API de R4
 > est écrite ([`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md),
-> « La facture d'un particulier ») ; son écran reste à faire.
+> « La facture d'un particulier »), son écran aussi.
 > Relu par `vitruve` le même jour, ses dix objections traitées.
 > Décidé par Hugo le même jour : un **reçu** par vente et une **facture sur
 > demande** seulement ; toutes les ventes dans l'export comptable sous
@@ -32,7 +32,7 @@ flowchart LR
 | payée par carte chez nous, puis retirée ou livrée           | oui           | la vente n'est dans aucun fichier                   |
 | réglée sur la caisse de la boutique, ou par une application | non           | déjà encaissée ailleurs : elle compterait deux fois |
 | offerte, annulée, ou remboursée en totalité                 | non           | pas de vente                                        |
-| passée avant la date de départ                              | non           | le cabinet a pu la compter                          |
+| passée avant la date de départ                              | à la main     | le cabinet a pu la compter : l'équipe décide        |
 
 Exemple, 21,00 € TTC à 5,5 % :
 
@@ -132,6 +132,9 @@ la facture carte des pros.
 - Une vente qui ne peut pas s'enregistrer est montrée à la comptabilité, avec sa raison
   et « Réessayer », qui relit la date de départ. Jamais de silence.
 
+- **Une commande d'avant la date de départ** n'est pas une vente pour ce passage ;
+  la comptabilité peut l'enregistrer à la main (§ 2.6).
+
 ### 2.3 Le reçu
 
 - Un PDF titré « Reçu », bâti sur la vente : société, numéro de commande, jour,
@@ -228,6 +231,43 @@ la facture carte des pros.
 - Pas de fichier d'essai (Hugo, 2026-12-22) : le premier vrai fichier en tient lieu. Si
   l'import refusait la huitième colonne, la retirer du fichier suffit, les sept autres
   n'ont pas bougé.
+
+### 2.6 La vente passée, enregistrée à la main
+
+Décidé par Hugo le 2026-12-22 ; l'API est écrite, l'écran reste à faire. Une commande
+de particulier passée avant la date de départ a sa vente par **un geste, une commande à
+la fois** : reçu, facture possible, et une écriture à l'export datée de son vrai jour de
+retrait ou de livraison. Aucun passage de masse.
+
+```mermaid
+flowchart LR
+  C["Commande d'avant<br/>la date de départ"] --> G["Enregistrer la vente passée"]
+  G -->|"jugée comme toute vente"| V["Vente, à sa vraie date"]
+  G -->|"refus"| M["La raison, à l'écran"]
+```
+
+- **La route** : `POST admin/accounting/retail-sales/:orderId/record-past`
+  (`b2b_accounting:write`, clé d'intention), `204`. Un refus répond `409`, nommé, et
+  n'entre pas dans la file des ventes à reprendre.
+- **Mêmes conditions que l'enregistrement automatique, sauf la date**, par les mêmes
+  fonctions : payée par carte en ligne, soldée, l'argent qui tombe juste, pas remboursée
+  en totalité. L'écriture passe par `RetailSaleRecorder`.
+- **La date de départ doit être posée** : la première vente la fige, celle-ci comprise.
+  Une commande passée depuis cette date est refusée : elle s'enregistre seule, ou par
+  « Réessayer ».
+- **Ses remboursements**, déjà passés ou à venir, se suivent comme pour toute vente.
+- **Une commande sans montants par taux** (`line_ht`, passée avant le 2026-10-27) n'est
+  acceptée que si le calcul de la facture carte (`simulateInvoiceDossier`), sur ce qu'elle
+  a figé, redonne au centime le solde et la TVA de chacun de ses taux. Sinon elle est
+  refusée, et se passe à la main avec le cabinet. Son reçu se lit **hors taxe** jusqu'au
+  total TTC payé : un TTC reconstitué ligne à ligne ne ferait pas toujours ce total.
+- **Qui l'a enregistrée** se garde sur la vente (`retail_sale.recorded_by_staff_id`, vide
+  pour une vente automatique) et au journal (`order.retail_sale_recorded_by_hand`).
+- **L'écran** lit `pastSale` sur `GET admin/accounting/orders/:orderId/retail-invoice` :
+  `refusal` (vide : le geste est offert) et `entryDay`, le jour de l'écriture à l'export.
+  Le champ est absent dès que la vente existe, et pour un pro.
+- Le système ne sait pas ce que le cabinet a déjà compté : c'est à l'équipe de le
+  vérifier avant le geste (Q2).
 
 ## 3. Les lots
 

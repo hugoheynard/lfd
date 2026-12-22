@@ -41,6 +41,21 @@ describe('les ventes aux particuliers', () => {
     );
   });
 
+  it('dit la vente passée, et qui l’a enregistrée à la main', () => {
+    expect(
+      sentence({
+        ...saleFact('order.retail_sale_recorded_by_hand', {
+          ttcCents: 2_100,
+          settledOn: '2026-10-05',
+        }),
+        actorName: 'Colette Martin',
+        actorType: 'staff',
+      }),
+    ).toMatch(
+      /^Colette Martin a enregistré à la main la vente passée de la commande ORD-142 : 21,00 € TTC, livrée le .*2026/u,
+    );
+  });
+
   it('dit un remboursement retiré, puis rendu', () => {
     expect(sentence(saleFact('order.retail_sale_refunded', { amountCents: 500 }))).toBe(
       'Un remboursement de 5,00 € a été retiré de la vente de la commande ORD-142',

@@ -38,6 +38,9 @@ model RetailSale {
   /// Les ajustements réussis avant la vente : le solde est déjà baissé d'autant.
   absorbedRefundIds String[] @map("absorbed_refund_ids")
   recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// Qui l'a enregistrée à la main (commande d'avant la date de départ) ; NULL :
+  /// elle s'est enregistrée seule. Opaque : le staff est un autre bloc.
+  recordedByStaffId String?  @map("recorded_by_staff_id")
 
   movements    RetailSaleMovement[]
   /// L'acheteur de sa facture, si le client en a demandé une.

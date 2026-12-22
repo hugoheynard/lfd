@@ -52,11 +52,18 @@ export interface RetailOrderMoney extends CardOrderMoney {
   readonly refunds: readonly SaleRefund[];
 }
 
+/** Pourquoi la commande n'est pas, ou pas encore, une vente en ligne à un particulier. */
+export type NoRetailSaleCause =
+  "pro_order" | "cancelled" | "not_paid_online" | "unpaid" | "unsettled" | "nothing_delivered";
+
 /** Où en est la commande, avant de regarder son argent. */
 export type RetailOrderStanding =
   | { readonly kind: "settled"; readonly billing: RetailOrderBilling }
-  | { readonly kind: "waiting"; readonly message: string }
-  | { readonly kind: "not_a_sale"; readonly message: string };
+  | {
+      readonly kind: "waiting" | "not_a_sale";
+      readonly cause: NoRetailSaleCause;
+      readonly message: string;
+    };
 
 /** Le jour de passation, à Paris. */
 export function placedOnOf(order: Pick<RetailOrder, "placedAt">): string {
@@ -70,22 +77,28 @@ export function placedOnOf(order: Pick<RetailOrder, "placedAt">): string {
  */
 export function retailOrderStanding(order: RetailOrder): RetailOrderStanding {
   if (order.clientele !== "public") {
-    return notASale("Cette commande n'est pas celle d'un particulier.");
+    return notASale("pro_order", "Cette commande n'est pas celle d'un particulier.");
   }
   if (order.cancelled) {
-    return notASale("La commande est annulée.");
+    return notASale("cancelled", "La commande est annulée.");
   }
   if (order.regime !== "paid" && order.regime !== "due") {
-    return notASale("La commande n'est pas payée par carte en ligne : rien à enregistrer ici.");
+    return notASale(
+      "not_paid_online",
+      "La commande n'est pas payée par carte en ligne : rien à enregistrer ici.",
+    );
   }
   if (order.regime === "due" || order.paidAt === null) {
-    return waiting("La commande n'est pas encore payée : la vente s'enregistrera seule.");
+    return waiting("unpaid", "La commande n'est pas encore payée : la vente s'enregistrera seule.");
   }
   if (order.billing === null) {
-    return waiting("La commande n'est pas encore soldée : la vente s'enregistrera à la remise.");
+    return waiting(
+      "unsettled",
+      "La commande n'est pas encore soldée : la vente s'enregistrera à la remise.",
+    );
   }
   return order.billing.totalCents <= 0
-    ? notASale("Rien n'a été livré : pas de vente.")
+    ? notASale("nothing_delivered", "Rien n'a été livré : pas de vente.")
     : { kind: "settled", billing: order.billing };
 }
 
@@ -123,20 +136,28 @@ export function paidForDelivery(
  * @throws {InvalidRetailSaleAmountsError} ils ne tiennent pas entre eux.
  */
 export function deliveredAmountsOf(order: RetailOrder): RetailSaleAmounts {
+  const rates = deliveredRatesOf(order);
+  if (rates === null) {
+    throw new RetailSaleWithoutRateDetailError(order.orderNumber);
+  }
+  return RetailSaleAmounts.sumOf(rates);
+}
+
+/** Le détail par taux de chaque papier du livré ; `null` : l'un d'eux ne l'a pas figé. */
+export function deliveredRatesOf(
+  order: Pick<RetailOrder, "partial" | "notes" | "orderRates">,
+): readonly (readonly OrderRateAmounts[])[] | null {
   const details = billingSumsNotes(order.partial, order.notes)
     ? order.notes.map((note) => note.rates)
     : [order.orderRates];
   const known = details.filter((rates) => rates !== null);
-  if (known.length !== details.length) {
-    throw new RetailSaleWithoutRateDetailError(order.orderNumber);
-  }
-  return RetailSaleAmounts.sumOf(known);
+  return known.length === details.length ? known : null;
 }
 
-function notASale(message: string): RetailOrderStanding {
-  return { kind: "not_a_sale", message };
+function notASale(cause: NoRetailSaleCause, message: string): RetailOrderStanding {
+  return { kind: "not_a_sale", cause, message };
 }
 
-function waiting(message: string): RetailOrderStanding {
-  return { kind: "waiting", message };
+function waiting(cause: NoRetailSaleCause, message: string): RetailOrderStanding {
+  return { kind: "waiting", cause, message };
 }
