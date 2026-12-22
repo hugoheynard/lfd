@@ -1,6 +1,8 @@
 import { facturXArithmeticViolations } from "../facturx-arithmetic.js";
 import { admittedVatGapCents } from "../facturx-vat-gap.js";
 
+const INVOICE = "380";
+const CREDIT_NOTE = "381";
 const ORDER = { reference: "ORD-1", receivedOn: null };
 
 /** Le strict nécessaire d'un règlement à un taux : 100,00 € à 20 %, et sa TVA. */
@@ -32,6 +34,7 @@ describe("admittedVatGapCents", () => {
   it("un centime et demi par bon remis, pour un particulier qui a sa commande", () => {
     const person = (deliveryNoteNumbers?: readonly string[]) =>
       admittedVatGapCents({
+        type: INVOICE,
         buyerKind: "one_off_person",
         orders: [
           { ...ORDER, ...(deliveryNoteNumbers === undefined ? {} : { deliveryNoteNumbers }) },
@@ -45,13 +48,27 @@ describe("admittedVatGapCents", () => {
   });
 
   it("rien pour une société, ni pour la facture libre d'un particulier", () => {
-    expect(admittedVatGapCents({ buyerKind: "company", orders: [ORDER] })).toBeUndefined();
-    expect(admittedVatGapCents({ buyerKind: "one_off_business", orders: [ORDER] })).toBeUndefined();
-    expect(admittedVatGapCents({ buyerKind: "one_off_person", orders: [] })).toBeUndefined();
+    expect(
+      admittedVatGapCents({ type: INVOICE, buyerKind: "company", orders: [ORDER] }),
+    ).toBeUndefined();
+    expect(
+      admittedVatGapCents({ type: INVOICE, buyerKind: "one_off_business", orders: [ORDER] }),
+    ).toBeUndefined();
+    expect(
+      admittedVatGapCents({ type: INVOICE, buyerKind: "one_off_person", orders: [] }),
+    ).toBeUndefined();
+  });
+
+  it("un centime pour l'avoir de tout acheteur, et un par avoir antérieur", () => {
+    const company = { type: CREDIT_NOTE, buyerKind: "company", orders: [ORDER] } as const;
+    expect(admittedVatGapCents(company)).toBe(1);
+    expect(admittedVatGapCents({ ...company, orders: [] }, 2)).toBe(3);
   });
 
   it("compte l'arrondi que chaque avoir antérieur a pu laisser", () => {
-    expect(admittedVatGapCents({ buyerKind: "one_off_person", orders: [ORDER] }, 2)).toBe(3.5);
+    expect(
+      admittedVatGapCents({ type: INVOICE, buyerKind: "one_off_person", orders: [ORDER] }, 2),
+    ).toBe(3.5);
   });
 });
 

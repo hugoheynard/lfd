@@ -19,7 +19,6 @@ import { InvoiceReader } from "../../invoice/domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "../../invoice/domain/ports/invoice.repository.js";
 import { EntityLogo } from "../../../legal-entities/channels/readings/entity-logo.js";
 import { judgedFacturXml } from "../domain/services/facturx-judgement.js";
-import { admittedVatGapCents } from "../domain/services/facturx-vat-gap.js";
 import { renderInvoicePdf } from "../domain/services/invoice-pdf.js";
 import {
   invoiceDocumentFileName,
@@ -114,11 +113,11 @@ export class InvoiceDocumentRenderer extends InvoiceDocuments {
 
   /**
    * Les autres avoirs de la facture qu'un avoir corrige : leur arrondi compte
-   * dans l'écart admis à celui d'un particulier. Zéro, sans lecture, ailleurs.
+   * dans l'écart admis au sien. Zéro, sans lecture, pour une facture.
    */
   private async otherCreditNotesOf(invoice: Invoice): Promise<number> {
-    const { id, buyer, correctedInvoiceId, ...head } = invoice.toState();
-    if (!invoice.isCreditNote || admittedVatGapCents(head) === undefined) {
+    const { id, buyer, correctedInvoiceId } = invoice.toState();
+    if (!invoice.isCreditNote) {
       return 0;
     }
     const pieces = await this.invoices.byPayer(buyer.companyId);

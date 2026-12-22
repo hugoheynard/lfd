@@ -7,11 +7,13 @@ import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import {
   breakdownOf,
   issuedInvoice,
+  issueInput,
   line,
 } from "../../../channels/__tests__/invoicing-fixtures.js";
 import { Invoice } from "../../../channels/__tests__/invoicing-fixtures.js";
 import { InvoiceFontsUnavailableError } from "../../../channels/documents/index.js";
 import { InvoiceFontSource, type InvoicePdfFonts } from "../../../channels/documents/index.js";
+import { refundCreditNote } from "../../../invoice/domain/services/refund-credit-note.js";
 import { InvoiceRepository } from "../../../invoice/domain/ports/invoice.repository.js";
 import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { TEST_FONTS } from "../../../channels/__tests__/invoicing-fixtures.js";
@@ -204,6 +206,48 @@ describe("InvoiceDocumentRenderer — une pièce, un PDF, une fois", () => {
 
     expect(h.kept.saved).toEqual(["invoices/le_1/FA-LFD-2026-000002.pdf"]);
     expect(h.events.traced[0]?.journalFact().payload).toMatchObject({ kind: "credit_note" });
+  });
+
+  /**
+   * Régression : l'avoir d'un remboursement partiel d'un pro n'avait pas de PDF
+   * quand sa TVA s'écartait de base × taux de plus d'un demi-centime — à 20 %, un
+   * montant sur six (3 c, 9 c…).
+   */
+  it("rend chaque avoir partiel d'une société, et celui qui solde, quel que soit l'arrondi", async () => {
+    const corrected = Invoice.issue(
+      issueInput({
+        lines: [line("SIROP", 20, 1_000)],
+        vat: breakdownOf([line("SIROP", 20, 1_000)]),
+      }),
+    );
+    const notes: Invoice[] = [];
+    for (const cents of [3, 9, 15, 21, 1_152]) {
+      const refund = refundCreditNote(
+        corrected.toState().vat,
+        notes.map((note) => note.toState().vat),
+        cents,
+      );
+      if (refund === null) throw new Error("avoir impossible");
+      const rank = notes.length + 2;
+      notes.push(
+        Invoice.creditNote({
+          id: `inv_${String(rank)}`,
+          number: InvoiceNumber.compose("LFD", 2026, rank),
+          issuedOn: "2026-10-02",
+          corrected,
+          priorCreditNotes: [...notes],
+          orders: [],
+          lines: refund.lines,
+          vat: refund.vat,
+        }),
+      );
+    }
+    const h = harness([corrected, ...notes]);
+
+    for (const note of notes) {
+      expect(await h.renderer.ensure(note.id)).not.toBeNull();
+    }
+    expect(h.events.factTypes()).toEqual(notes.map(() => "invoice.document_rendered"));
   });
 
   it("une pièce absente : rien à rendre, rien au journal", async () => {
