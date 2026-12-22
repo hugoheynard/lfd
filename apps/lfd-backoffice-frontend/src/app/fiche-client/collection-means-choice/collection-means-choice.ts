@@ -277,6 +277,11 @@ export class CollectionMeansChoice {
     }
   }
 
+  /** Le conteneur referme le geste : rien n'est enregistré, le moyen qui fait foi revient. */
+  reset(): void {
+    this.keep();
+  }
+
   /** Revenir au moyen qui fait foi, sans rien enregistrer. */
   protected keep(): void {
     const standing = this.standing();

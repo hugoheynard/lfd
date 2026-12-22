@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
-  BILLING_RHYTHM_KIND_LABELS,
   DEFERRED_TERM_LABELS,
   MANDATE_STATUS_LABELS,
   publicPaymentDeadlineDays,
@@ -22,7 +21,6 @@ import {
   type CompanyBankAccountView,
   type DeferredTerm,
   type MintBlocker,
-  type PayerBillingModeView,
   type PaymentMandateView,
 } from '@lfd/contracts';
 import {
@@ -34,14 +32,12 @@ import {
   FoldElementTitleComponent,
   FoldPanelHostService,
   FoldPageSectionComponent,
-  FoldDisclosureComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
   type FoldTabItem,
 } from 'fold-ng';
 
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
-import { longDay } from '../../comptabilite/collection-month-wording';
 import { saveBlob } from '../../shared/download/save-blob';
 import { PayerBillingModeCard } from '../payer-billing-mode-card/payer-billing-mode-card';
 import {
@@ -51,17 +47,14 @@ import {
 import { ProofPanel, type ProofPanelData } from '../proof-panel/proof-panel';
 import { BankAccountSection } from '../bank-account-section/bank-account-section';
 import { BankTransferMeans } from '../bank-transfer-means/bank-transfer-means';
-import {
-  CollectionMeansChoice,
-  type ShownCollectionMeans,
-} from '../collection-means-choice/collection-means-choice';
+import { type ShownCollectionMeans } from '../collection-means-choice/collection-means-choice';
 import { MandateOptionsSection } from '../mandate-options-section/mandate-options-section';
 import { NotifyService } from '../../notify.service';
 import { MandatesService } from '../mandat/mandates.service';
 import { mintBlockerLines } from '../mandat/mint-blockers';
 import type { InitialCollectionMeansView } from '@lfd/backoffice-contracts';
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
-import { COLLECTION_MEANS_LABELS } from '../collection-means-choice/collection-means-labels';
+import { CollectionMeansCard } from '../collection-means-card/collection-means-card';
 import {
   GrantAccountPanel,
   type GrantAccountPanelData,
@@ -125,7 +118,7 @@ const PROOF_REPLACED_ON_SIGN =
     DatePipe,
     BankAccountSection,
     BankTransferMeans,
-    CollectionMeansChoice,
+    CollectionMeansCard,
     MandateOptionsSection,
     FoldPageSectionComponent,
     FoldCardComponent,
@@ -134,7 +127,6 @@ const PROOF_REPLACED_ON_SIGN =
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldElementTitleComponent,
-    FoldDisclosureComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
   ],
@@ -304,36 +296,15 @@ export class PaiementSection {
   ]);
 
   /** Ce qui est choisi pour ce client, lu sous le droit sociétés ; `null` tant qu'on ne sait pas. */
-  private readonly initialMeans = signal<InitialCollectionMeansView | null>(null);
-  protected readonly toConfirm = computed(() => this.initialMeans()?.toConfirm === true);
-
-  /**
-   * Pas encore au compte, mais il a déjà commandé ou signé un mandat : un moyen
-   * autre que le prélèvement se pose par la comptabilité, AVANT l'accord.
-   */
-  protected readonly accountingChoosesFirst = computed(() => {
-    const view = this.initialMeans();
-    return view !== null && view.requiresChoice && view.choices.length <= 1;
-  });
-
-  /** « Prélèvement SEPA » — ce qui est choisi, jamais ce que l'on regarde dans « Changer de moyen ». */
-  protected readonly standingLabel = computed(() => {
-    const chosen = this.initialMeans()?.chosen[0]?.means;
-    if (!this.settlesOnAccount()) {
-      return 'Paiement au compte';
-    }
-    if (chosen !== undefined) {
-      return COLLECTION_MEANS_LABELS[chosen];
-    }
-    return this.debitable() ? 'Prélèvement SEPA, mandat signé' : 'Paiement au compte';
-  });
+  protected readonly initialMeans = signal<InitialCollectionMeansView | null>(null);
+  private readonly toConfirm = computed(() => this.initialMeans()?.toConfirm === true);
 
   /** Où en est le dossier d'un client au compte. */
   protected readonly dossier = computed<{ label: string; variant: 'success' | 'warning' }>(() => {
     const ready = !this.toConfirm() && (this.withoutMandate() || this.debitable());
     return ready
-      ? { label: 'Accordé', variant: 'success' }
-      : { label: 'Accordé, à compléter', variant: 'warning' };
+      ? { label: 'Prêt', variant: 'success' }
+      : { label: 'À compléter', variant: 'warning' };
   });
 
   /** Accorder, ou confirmer le moyen : le même panneau, rien de coché. */
@@ -373,27 +344,6 @@ export class PaiementSection {
       this.initialMeans.set(null);
     }
   }
-
-  /**
-   * Le mode de facturation du payeur, tel que la carte du mode l'a lu ;
-   * `null` tant qu'il n'est pas lu (ou pas lisible, faute du droit
-   * comptabilité). Le rythme du paiement au compte, c'est lui : le crédit
-   * accordé n'en porte aucun.
-   */
-  protected readonly billingMode = signal<PayerBillingModeView | null>(null);
-
-  /** Le rythme dit en clair — le mode en vigueur, et le programmé s'il y en a un. */
-  protected readonly rhythm = computed<string | null>(() => {
-    const view = this.billingMode();
-    if (view === null) {
-      return null;
-    }
-    const current = BILLING_RHYTHM_KIND_LABELS[view.mode];
-    const said = view.since === null ? `${current} (mode non choisi)` : current;
-    return view.scheduled === null
-      ? said
-      : `${said} — programmé : ${BILLING_RHYTHM_KIND_LABELS[view.scheduled.mode]}, à partir du ${longDay(view.scheduled.effectiveAt)}`;
-  });
 
   /**
    * Le moyen que le choix montre, et l'entité qui encaisse ; `null` tant

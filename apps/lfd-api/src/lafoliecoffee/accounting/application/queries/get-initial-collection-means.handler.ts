@@ -12,7 +12,7 @@ import {
   allowedMeansFor,
   collectionMeansPayerOf,
 } from "../../domain/services/collection-means-payer.js";
-import { latestMeansOf } from "../../domain/services/collection-means-timeline.js";
+import { latestMeansEntryOf } from "../../domain/services/collection-means-timeline.js";
 import { isMeansUnconfirmed, settlesInOwnName } from "../../domain/services/unconfirmed-means.js";
 import {
   DEFAULT_COLLECTION_MEANS,
@@ -65,8 +65,16 @@ export class GetInitialCollectionMeansHandler implements IQueryHandler<
       })),
     );
     const chosen = held.flatMap(({ legalEntityId, entries }) => {
-      const means = latestMeansOf(entries);
-      return means === null ? [] : [{ legalEntityId, means }];
+      const latest = latestMeansEntryOf(entries);
+      return latest === null
+        ? []
+        : [
+            {
+              legalEntityId,
+              means: latest.means,
+              effectiveAt: latest.effectiveFrom > now ? latest.effectiveFrom.toISOString() : null,
+            },
+          ];
     });
     const free = !everOrdered && mandates.length === 0;
     return {

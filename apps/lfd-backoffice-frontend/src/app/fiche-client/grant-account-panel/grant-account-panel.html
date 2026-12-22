@@ -26,14 +26,22 @@
             (selectionChange)="means.set($event)"
             data-grant-means
           />
+          @if (byAccounting()) {
+            <fold-input
+              label="Motif"
+              required
+              hint="Une phrase, gardée au journal. S’il a déjà commandé au compte, ce moyen prend effet à sa prochaine clôture."
+              [(value)]="reason"
+              data-grant-reason
+            />
+          }
           @if (last(); as label) {
             <p class="said" data-grant-last>Dernier moyen&nbsp;: {{ label }}.</p>
           }
           @if (restricted()) {
             <fold-callout appearance="inset" variant="info" data-grant-restricted>
-              Seul ce moyen se choisit ici&nbsp;: ce client a déjà commandé au compte, ou a signé un
-              mandat. Un autre se pose d'abord par la comptabilité, sous «&nbsp;Changer de
-              moyen&nbsp;».
+              Ce client a déjà commandé au compte, ou a signé un mandat&nbsp;: un autre moyen se
+              choisit par la comptabilité.
             </fold-callout>
           }
         }

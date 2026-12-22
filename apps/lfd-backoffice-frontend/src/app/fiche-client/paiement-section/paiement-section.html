@@ -17,7 +17,7 @@
         />
       </div>
       @if (company(); as c) {
-        <app-payer-billing-mode-card nested [company]="c" (modeChange)="billingMode.set($event)" />
+        <app-payer-billing-mode-card nested [company]="c" />
       }
     </fold-page-section>
   </fold-card>
@@ -74,17 +74,13 @@
              d'autre ne s'affiche — RIB et mandat ne servent qu'à elle. -->
         <div class="pm-row" data-account-standing>
           <div class="pm-what">
-            <span class="pm-label">{{ standingLabel() }}</span>
+            <span class="pm-label">{{ settlesOnAccount() ? 'Accordé' : 'Non accordé' }}</span>
             <span class="pm-note">
               @if (settlesOnAccount()) {
-                @if (rhythm(); as said) {
-                  <span data-account-rhythm>Facturé au rythme de son mode&nbsp;: {{ said }}.</span>
-                } @else {
-                  <span data-account-rhythm>Facturé au rythme de son mode de facturation.</span>
-                }
-                Il peut toujours régler une commande à part, par carte.
+                Ses commandes sont portées à son compte. Il peut toujours en régler une à part, par
+                carte.
               } @else {
-                Non accordé&nbsp;: ce client règle chaque commande par carte.
+                Ce client règle chaque commande par carte.
               }
             </span>
           </div>
@@ -104,51 +100,25 @@
           </div>
         </div>
 
-        @if (settlesOnAccount() && toConfirm()) {
-          <fold-callout appearance="inset" variant="warning" data-means-to-confirm>
-            <strong>Moyen à confirmer.</strong> Personne n'a dit comment ce client règle&nbsp;: ses
-            factures partent au prélèvement en attendant.
-            <button
-              actions
-              foldButton
-              type="button"
-              size="sm"
-              intent="warning"
-              emphasis="soft"
-              (click)="openGrant()"
-            >
-              Confirmer
-            </button>
-          </fold-callout>
+        @if (settlesOnAccount() && companyId(); as id) {
+          <app-collection-means-card
+            [companyId]="id"
+            [view]="initialMeans()"
+            [signed]="debitable()"
+            (choose)="openGrant()"
+            (shownChange)="shownMeans.set($event)"
+            (saved)="onMeansSaved()"
+          />
         }
 
         <!-- Le mode de facturation, sous la décision : il rythme les clôtures de TOUT
              compte, au compte ou non — un client qui paie à la commande reçoit aussi
-             sa facture de période. Le rythme dit au-dessus est celui qu'il lit. -->
+             sa facture de période. -->
         @if (company(); as c) {
-          <app-payer-billing-mode-card
-            nested
-            [company]="c"
-            (modeChange)="billingMode.set($event)"
-          />
+          <app-payer-billing-mode-card nested [company]="c" />
         }
 
         @if (companyId(); as id) {
-          @if (settlesOnAccount() || accountingChoosesFirst()) {
-            <!-- Le changement, rangé : c'est un geste de la comptabilité, daté et
-                 motivé, pas une étape de la procédure. Avant l'accord, il ne se montre que si
-                 la comptabilité doit choisir la première. -->
-            <fold-disclosure>
-              <span summary>Changer de moyen</span>
-              <app-collection-means-choice
-                [companyId]="id"
-                [onAccount]="settlesOnAccount()"
-                (shownChange)="shownMeans.set($event)"
-                (saved)="onMeansSaved()"
-              />
-            </fold-disclosure>
-          }
-
           <!-- 2. Ce que le moyen demande. Un mandat déjà frappé se montre même sans
                accord : le cacher ferait croire qu'il n'existe pas. -->
           @if (settlesOnAccount() || mandate() !== null) {

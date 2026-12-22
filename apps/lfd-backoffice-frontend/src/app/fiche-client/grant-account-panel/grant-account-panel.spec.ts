@@ -5,8 +5,10 @@ import type { CollectionMeansName } from '@lfd/contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import { BillingModeChoice } from '../billing-mode-choice/billing-mode-choice';
+import { PayerCollectionMeansService } from '../facturation/payer-collection-means.service';
 import type { InitialBillingMode } from '../facturation/initial-billing-mode';
 import { GrantAccountPanel } from './grant-account-panel';
 
@@ -31,6 +33,13 @@ class FakeApi {
   initialCollectionMeans(): Promise<InitialCollectionMeansView> {
     return Promise.resolve(this.view);
   }
+  initialBillingMode() {
+    return Promise.resolve({
+      entities: [{ id: 'le1', name: 'X' }],
+      chosen: [],
+      requiresChoice: true,
+    });
+  }
   setInitialBillingMode(_id: string, payload: { mode: string }): Promise<void> {
     this.calls.push(`mode:${payload.mode}`);
     return Promise.resolve();
@@ -50,13 +59,28 @@ class FakeApi {
   }
 }
 
-async function render(view: Partial<InitialCollectionMeansView> = {}, onAccount = false) {
+async function render(
+  view: Partial<InitialCollectionMeansView> = {},
+  onAccount = false,
+  accounting = false,
+) {
   const api = new FakeApi({ ...FREE, ...view });
   const closed: unknown[] = [];
   TestBed.configureTestingModule({
     imports: [GrantAccountPanel],
     providers: [
       { provide: AdminCompaniesService, useValue: api },
+      { provide: PermissionsStore, useValue: { can: () => accounting } },
+      {
+        provide: PayerCollectionMeansService,
+        useValue: {
+          get: () => Promise.resolve({ allowedMeans: ['sepa_debit', 'bank_transfer'] }),
+          set: (entity: string, _company: string, payload: { means: string; reason: string }) => {
+            api.calls.push(`accounting:${entity}:${payload.means}:${payload.reason}`);
+            return Promise.resolve();
+          },
+        },
+      },
       { provide: FoldPanelRef, useValue: { close: (value?: unknown) => closed.push(value) } },
     ],
   });
@@ -71,6 +95,8 @@ async function render(view: Partial<InitialCollectionMeansView> = {}, onAccount 
     revision: 7,
     onAccount,
   });
+  // La lecture enchaîne plusieurs promesses : la première stabilité précède la vue.
+  await new Promise((resolve) => setTimeout(resolve));
   await fixture.whenStable();
   const panel = fixture.componentInstance;
   const host: HTMLElement = fixture.nativeElement;
@@ -138,11 +164,31 @@ describe('GrantAccountPanel', () => {
 
   it('dit le dernier moyen sans le cocher, et pourquoi les autres manquent', async () => {
     const { host, panel } = await render({
-      chosen: [{ legalEntityId: 'le1', means: 'bank_transfer' }],
+      chosen: [{ legalEntityId: 'le1', means: 'bank_transfer', effectiveAt: null }],
       choices: ['bank_transfer'],
     });
     expect(host.querySelector('[data-grant-last]')?.textContent).toContain('Virement bancaire');
     expect(host.querySelector('[data-grant-restricted]')).not.toBeNull();
     expect(panel['means']()).toBeNull();
+  });
+
+  it('avec le droit de la comptabilité, offre les autres moyens, contre un motif', async () => {
+    const { api, host, panel, pick, submit } = await render(
+      { onAccount: true, choices: ['sepa_debit'] },
+      true,
+      true,
+    );
+    expect(panel['options']().map((option) => option.label)).toEqual([
+      'Prélèvement SEPA',
+      'Virement bancaire',
+    ]);
+
+    await pick('bank_transfer', { kind: 'missing' });
+    expect(host.querySelector('[data-grant-blocker]')?.textContent).toContain('Dites pourquoi');
+
+    panel['reason'].set('À sa demande');
+    await pick('bank_transfer', { kind: 'missing' });
+    await submit();
+    expect(api.calls).toEqual(['accounting:le1:bank_transfer:À sa demande']);
   });
 });

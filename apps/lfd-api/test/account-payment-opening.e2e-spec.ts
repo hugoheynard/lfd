@@ -105,7 +105,7 @@ describe("accorder le paiement au compte avec un moyen", () => {
     expect(await living(payer.id)).toEqual(["card_link"]);
     expect(await initial(payer.id)).toMatchObject({
       onAccount: true,
-      chosen: [{ legalEntityId: id, means: "card_link" }],
+      chosen: [{ legalEntityId: id, means: "card_link", effectiveAt: null }],
       toConfirm: false,
     });
     expect(
@@ -205,6 +205,9 @@ describe("ce qui revient à la comptabilité", () => {
       means: "sepa_debit",
       scheduled: { means: "bank_transfer", effectiveAt: nextMonthlyClosure() },
     });
+    expect((await initial(payer.id)).chosen).toEqual([
+      { legalEntityId: id, means: "bank_transfer", effectiveAt: nextMonthlyClosure() },
+    ]);
   });
 });
 

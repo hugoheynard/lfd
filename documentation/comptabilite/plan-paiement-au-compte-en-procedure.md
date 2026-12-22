@@ -236,9 +236,11 @@ d'autre ne casse : les champs neufs sont facultatifs.
 
 ## 9. Ce que le bâti a précisé
 
-- **Avant l'accord, la comptabilité a où choisir** : quand le premier moyen lui
-  revient, « Changer de moyen » se montre sur un compte non accordé. Sans cela, le
-  refus aurait renvoyé vers un geste introuvable.
+- **Un seul bouton, quel que soit le droit.** La carte « Moyen de paiement »
+  (`fiche-client/collection-means-card/`), jumelle de celle du mode, dit l'état et
+  n'offre qu'un geste : « Choisir » tant que personne ne l'a fait, « Changer »
+  ensuite. Avec le droit de la comptabilité, le panneau offre aussi les moyens que
+  l'accord seul refuserait, contre un motif.
 - **La périodicité n'est demandée qu'avec le premier moyen.** Un moyen déjà posé
   peut être programmé, et bloque alors tout changement de mode (K1) : l'exiger
   aurait bloqué l'accord.

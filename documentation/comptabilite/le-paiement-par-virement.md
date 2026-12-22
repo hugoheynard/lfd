@@ -284,7 +284,7 @@ flowchart LR
 ## 6. Les écrans
 
 - **Back-office**, fiche client › Moyens de paiement : une fois le paiement au
-  compte accordé, « Changer de moyen » porte un `fold-view-toggle` des moyens
+  compte accordé, la carte « Moyen de paiement » déplie « Changer de moyen », qui porte un `fold-view-toggle` des moyens
   (`fiche-client/collection-means-choice/`) qui montre le dessous sans rien
   changer ; changer demande un motif, la confirmation annonce la date d'effet
   que le serveur posera. Un changement programmé ferme le choix et

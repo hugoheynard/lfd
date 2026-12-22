@@ -18,6 +18,8 @@ export type InitialCollectionMeansPayload = z.infer<typeof initialCollectionMean
 export interface ChosenCollectionMeans {
   readonly legalEntityId: string;
   readonly means: CollectionMeansName;
+  /** ISO — quand il prendra effet, s'il est programmé ; `null` : il vaut déjà. */
+  readonly effectiveAt: string | null;
 }
 
 export interface InitialCollectionMeansView {

@@ -5,7 +5,6 @@ import type {
   DeferredTerm,
   MandateSectionView,
   MintBlocker,
-  PayerBillingModeView,
   PaymentMandateView,
   SepaScheme,
 } from '@lfd/contracts';
@@ -174,31 +173,21 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
 
     expect(host.querySelector('[data-grant-open]')).not.toBeNull();
     expect(host.querySelector('app-bank-account-section')).toBeNull();
-    expect(host.querySelector('app-collection-means-choice')).toBeNull();
-  });
-
-  it('non accordé, mais le choix revient à la comptabilité : elle a où le faire', async () => {
-    const { host, settle } = render({
-      companyId: 'cmp_1',
-      initialMeans: { choices: ['sepa_debit'] },
-    });
-    await settle();
-
-    expect(host.querySelector('app-collection-means-choice')).not.toBeNull();
-    expect(host.querySelector('app-bank-account-section')).toBeNull();
+    expect(host.querySelector('app-collection-means-card')).toBeNull();
   });
 
   it('accordé au prélèvement : RIB et mandat en onglets, et ce qui manque se voit', async () => {
     const { host, section, settle } = render({
       companyId: 'cmp_1',
       grantedTerms: ['monthly'],
-      initialMeans: { chosen: [{ legalEntityId: 'le_1', means: 'sepa_debit' }] },
+      initialMeans: { chosen: [{ legalEntityId: 'le_1', means: 'sepa_debit', effectiveAt: null }] },
     });
     await settle();
 
     const standing = host.querySelector('[data-account-standing]')?.textContent ?? '';
-    expect(standing).toContain('Prélèvement SEPA');
-    expect(standing).toContain('Accordé, à compléter');
+    expect(standing).toContain('Accordé');
+    expect(standing).toContain('À compléter');
+    expect(host.querySelector('[data-means-state]')?.textContent).toContain('Prélèvement SEPA');
     expect(section['setupTabs']().map((tab) => [tab.label, tab.dot])).toEqual([
       ['Coordonnées bancaires', 'warning'],
       ['Mandat', 'warning'],
@@ -207,7 +196,7 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
     expect(host.querySelector('[data-grant-open]')).toBeNull();
   });
 
-  it('dit « à confirmer » quand personne n’a choisi, sans prétendre que c’est réglé', async () => {
+  it('dit « non choisi » quand personne n’a choisi, sans prétendre que c’est réglé', async () => {
     const { host, settle } = render({
       companyId: 'cmp_1',
       grantedTerms: ['monthly'],
@@ -215,9 +204,8 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
     });
     await settle();
 
-    expect(host.querySelector('[data-means-to-confirm]')?.textContent).toContain(
-      'Moyen à confirmer',
-    );
+    expect(host.querySelector('[data-means-state]')?.textContent).toBe('Moyen non choisi.');
+    expect(host.querySelector('[data-means-choose]')).not.toBeNull();
   });
 
   it('un mandat signé vaut choix : rien à confirmer, le dossier est prêt', async () => {
@@ -229,21 +217,23 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
     await settle();
 
     const standing = host.querySelector('[data-account-standing]')?.textContent ?? '';
-    expect(standing).toContain('Prélèvement SEPA, mandat signé');
-    expect(standing).not.toContain('à compléter');
-    expect(host.querySelector('[data-means-to-confirm]')).toBeNull();
+    expect(standing).toContain('Prêt');
+    expect(host.querySelector('[data-means-state]')?.textContent).toContain('par son mandat signé');
+    expect(host.querySelector('[data-means-choose]')).toBeNull();
   });
 
   it('au virement : aucun RIB, aucun mandat à réclamer', async () => {
     const { host, settle } = render({
       companyId: 'cmp_1',
       grantedTerms: ['monthly'],
-      initialMeans: { chosen: [{ legalEntityId: 'le_1', means: 'bank_transfer' }] },
+      initialMeans: {
+        chosen: [{ legalEntityId: 'le_1', means: 'bank_transfer', effectiveAt: null }],
+      },
     });
     await settle();
 
     expect(host.querySelector('app-bank-account-section')).toBeNull();
-    expect(host.textContent).not.toContain('à compléter');
+    expect(host.querySelector('[data-account-standing]')?.textContent).toContain('Prêt');
   });
 
   it('RETIRE le crédit quand on le rebascule', () => {
@@ -262,26 +252,12 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
 
   /**
    * Régression : le crédit accordé s'affichait « Mensuel » chez un client au
-   * mode HEBDOMADAIRE — le libellé du crédit tenait lieu de rythme.
+   * mode HEBDOMADAIRE — le libellé du crédit tenait lieu de rythme. Seule la
+   * carte du mode dit un rythme.
    */
-  it('dit le rythme du MODE de facturation, jamais celui du crédit', () => {
-    const { host, section } = render({ grantedTerms: ['monthly'] });
-
-    section['billingMode'].set({
-      legalEntityId: 'le_1',
-      payerCompanyId: 'cmp_1',
-      mode: 'weekly',
-      since: '2026-10-01',
-      scheduled: { mode: 'monthly', effectiveAt: '2026-12-01' },
-      changeLockedUntil: null,
-      upcomingClosures: [],
-    } satisfies PayerBillingModeView);
-    TestBed.tick();
-
-    const said = host.querySelector('[data-account-rhythm]')?.textContent ?? '';
-    expect(said).toContain('Hebdomadaire');
-    expect(said).toContain('programmé : Mensuel');
-    expect(host.textContent).not.toContain('Règlement périodique');
+  it('l’accord ne dit aucun rythme', () => {
+    const { host } = render({ grantedTerms: ['monthly'] });
+    expect(host.querySelector('[data-account-standing]')?.textContent).not.toContain('Mensuel');
   });
 
   it('ne le signale plus une fois accordé', () => {

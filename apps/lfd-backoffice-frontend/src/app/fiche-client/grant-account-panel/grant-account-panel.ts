@@ -15,6 +15,7 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldEmptyStateComponent,
+  FoldInputComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPanelHeaderComponent,
@@ -22,9 +23,11 @@ import {
   type FoldSelectItem,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import { BillingModeChoice } from '../billing-mode-choice/billing-mode-choice';
 import { COLLECTION_MEANS_LABELS } from '../collection-means-choice/collection-means-labels';
+import { PayerCollectionMeansService } from '../facturation/payer-collection-means.service';
 import {
   type InitialBillingMode,
   initialBillingModeMissing,
@@ -60,6 +63,7 @@ const ACCOUNT_TERM: DeferredTerm = 'monthly';
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldEmptyStateComponent,
+    FoldInputComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPanelHeaderComponent,
@@ -69,6 +73,8 @@ const ACCOUNT_TERM: DeferredTerm = 'monthly';
 })
 export class GrantAccountPanel {
   private readonly api = inject(AdminCompaniesService);
+  private readonly accounting = inject(PayerCollectionMeansService);
+  private readonly permissions = inject(PermissionsStore);
   private readonly ref = inject(FoldPanelRef<true>);
 
   readonly data = input<GrantAccountPanelData | undefined>(undefined);
@@ -76,6 +82,10 @@ export class GrantAccountPanel {
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<InitialCollectionMeansView | null>(null);
   protected readonly means = signal<CollectionMeansName | null>(null);
+  /** Les entités où la comptabilité pose le moyen, et les moyens qu'elle seule peut y poser. */
+  private readonly entityIds = signal<readonly string[]>([]);
+  private readonly accountingMeans = signal<readonly CollectionMeansName[]>([]);
+  protected readonly reason = signal('');
   protected readonly mode = signal<InitialBillingMode>({ kind: 'missing' });
   /** Le mode est enregistré avant l'accord : un second essai ne le repose pas. */
   private readonly modeSaved = signal(false);
@@ -84,19 +94,28 @@ export class GrantAccountPanel {
 
   protected readonly title = computed(() =>
     this.data()?.onAccount === true
-      ? 'Confirmer le moyen de paiement'
+      ? 'Choisir le moyen de paiement'
       : 'Accorder le paiement au compte',
   );
   protected readonly action = computed(() =>
-    this.data()?.onAccount === true ? 'Confirmer' : 'Accorder',
+    this.data()?.onAccount === true ? 'Enregistrer' : 'Accorder',
   );
 
   protected readonly options = computed((): readonly FoldSelectItem<CollectionMeansName>[] =>
-    (this.view()?.choices ?? []).map((value) => ({
+    [...(this.view()?.choices ?? []), ...this.accountingMeans()].map((value) => ({
       value,
       label: COLLECTION_MEANS_LABELS[value],
     })),
   );
+
+  /**
+   * Ce moyen-là se pose sous le droit de la comptabilité : le client a déjà
+   * commandé au compte ou signé un mandat. Il demande un motif, gardé au journal.
+   */
+  protected readonly byAccounting = computed(() => {
+    const means = this.means();
+    return means !== null && this.accountingMeans().includes(means);
+  });
 
   /** Le moyen qu'il avait déjà : dit, jamais coché. */
   protected readonly last = computed(() => {
@@ -104,10 +123,10 @@ export class GrantAccountPanel {
     return labels.length === 0 ? null : [...new Set(labels)].join(', ');
   });
 
-  /** Il manque des moyens : la comptabilité les pose, et l'écran dit pourquoi. */
+  /** Il manque des moyens, et ce n'est pas à cet utilisateur de les poser : l'écran le dit. */
   protected readonly restricted = computed(() => {
     const view = this.view();
-    return view !== null && view.requiresChoice && view.choices.length <= 1;
+    return view !== null && view.requiresChoice && this.options().length <= 1;
   });
 
   /**
@@ -127,6 +146,9 @@ export class GrantAccountPanel {
     }
     if (view.requiresChoice && this.means() === null) {
       return 'Choisissez comment ce client règle.';
+    }
+    if (this.byAccounting() && this.reason().trim() === '') {
+      return 'Dites pourquoi, en une phrase.';
     }
     return this.asksMode() && !this.modeSaved() && initialBillingModeMissing(this.mode())
       ? 'Choisissez le mode de facturation.'
@@ -148,11 +170,31 @@ export class GrantAccountPanel {
     }
     this.state.set('loading');
     try {
-      this.view.set(await this.api.initialCollectionMeans(companyId));
+      const view = await this.api.initialCollectionMeans(companyId);
+      await this.loadAccounting(companyId, view);
+      this.view.set(view);
       this.state.set('ready');
     } catch {
       this.state.set('error');
     }
+  }
+
+  /** Avec le droit de la comptabilité, rien de choisi encore : ses moyens s'offrent aussi. */
+  private async loadAccounting(companyId: string, view: InitialCollectionMeansView): Promise<void> {
+    const allowed =
+      this.permissions.can('b2b_collection_means:write') &&
+      this.permissions.can('b2b_accounting:read');
+    if (!allowed || !view.requiresChoice || view.chosen.length > 0) {
+      return;
+    }
+    const { entities } = await this.api.initialBillingMode(companyId);
+    const [first] = entities;
+    if (first === undefined) {
+      return;
+    }
+    const { allowedMeans } = await this.accounting.get(first.id, companyId);
+    this.entityIds.set(entities.map((entity) => entity.id));
+    this.accountingMeans.set(allowedMeans.filter((means) => !view.choices.includes(means)));
   }
 
   protected async submit(): Promise<void> {
@@ -190,7 +232,15 @@ export class GrantAccountPanel {
 
   private async saveMeans(data: GrantAccountPanelData): Promise<void> {
     const means = this.means();
-    if (data.onAccount && means !== null) {
+    if (means !== null && this.byAccounting()) {
+      const reason = this.reason().trim();
+      for (const entityId of this.entityIds()) {
+        await this.accounting.set(entityId, data.companyId, { means, reason });
+      }
+      if (data.onAccount) {
+        return;
+      }
+    } else if (data.onAccount && means !== null) {
       await this.api.confirmCollectionMeans(data.companyId, means);
       return;
     }
