@@ -209,7 +209,9 @@ la facture carte des pros.
   d'Épargne (`lfc-caisse-epargne`) s'écrira `ce_lfc`. Un compte sans abréviation s'écrit
   sous son nom, jamais sous celui d'un autre.
 - Les fichiers déjà partis se retéléchargent à l'identique, à sept colonnes.
-- Le nouveau format ne part en production qu'une fois l'import vérifié par Necoh (Q4).
+- Pas de fichier d'essai (Hugo, 2026-12-22) : le premier vrai fichier en tient lieu. Si
+  l'import refusait la huitième colonne, la retirer du fichier suffit, les sept autres
+  n'ont pas bougé.
 
 ## 3. Les lots
 
@@ -246,4 +248,3 @@ spec modifiée**.
 | Q1  | Une écriture par vente, avec le numéro de commande comme n° de pièce : son logiciel l'accepte ?                       | Necoh |
 | Q2  | Les ventes en ligne aux particuliers sont-elles déjà comptées autrement (relevé Stripe) ? Si oui, l'arrêter au départ | Necoh |
 | Q3  | Reçu pour tous et facture sur demande : d'accord ? Et des numéros de facture absents du fichier ?                     | Necoh |
-| Q4  | Son logiciel importe-t-il le fichier avec une huitième colonne `Canal` ? Un fichier d'essai à lui envoyer.            | Necoh |
