@@ -186,29 +186,30 @@ la facture carte des pros.
   recouper avec Stripe : le n° de pièce est le numéro de commande. Le jour est celui du
   retrait ou de la livraison, pas celui du paiement.
 
-- **Le libellé** de chaque ligne est `Particulier <n° de commande> <encaissement>`
-  (Hugo, 2026-12-22), par exemple `Particulier ORD-1042 stripe_lfc`, suivi de
-  `remboursement` ou `remboursement annulé` pour un mouvement. Aucun nom de client ne
-  part dans le fichier.
-- **L'encaissement** vient du compte qui a reçu le paiement (`card_payment.account`),
-  figé sur la vente et sur chaque mouvement : `lfc-stripe` s'écrit `stripe_lfc`. Le
-  compte prévu à la Caisse d'Épargne (`lfc-caisse-epargne`) s'écrira `ce_lfc`. Un
-  compte sans abréviation s'écrit sous son nom, jamais sous celui d'un autre.
+- **Le libellé** d'une vente est `Particulier <n° de commande>`, suivi de
+  `remboursement` ou `remboursement annulé` pour un mouvement (Hugo, 2026-12-22). Aucun
+  nom de client ne part dans le fichier. Celui d'une pièce pro reste le nom du client.
+- **Une huitième colonne, `Canal`**, à la fin du fichier et sur chaque ligne (Hugo,
+  2026-12-22), pour les ventes comme pour les pièces des pros :
 
-- **Les pièces des pros** disent aussi leur règlement, après le nom du client (Hugo,
-  2026-12-22) :
+  | Pièce                                                  | Canal         |
+  | ------------------------------------------------------ | ------------- |
+  | vente à un particulier, ou facture pro payée par carte | `stripe_lfc`  |
+  | facture à prélever                                     | `prelevement` |
+  | facture à régler par virement                          | `virement`    |
+  | facture à payer par lien                               | `lien`        |
+  | rien à payer, ou sans moyen                            | vide          |
 
-  | Facture                     | Fin du libellé |
-  | --------------------------- | -------------- |
-  | acquittée par carte         | `stripe_lfc`   |
-  | à prélever                  | `prelevement`  |
-  | à régler par virement       | `virement`     |
-  | à payer par lien            | `lien`         |
-  | rien à payer, ou sans moyen | rien           |
+  `stripe_lfc` dit un argent **reçu**. Les trois autres disent le moyen **prévu** : un
+  prélèvement peut être rejeté, donc aucun compte n'y figure. Un avoir prend le canal de
+  la facture qu'il corrige, un mouvement celui de son paiement.
 
-  `stripe_lfc` dit un argent reçu. Les trois autres disent le moyen **prévu** par la
-  facture : un prélèvement peut être rejeté, donc aucun compte n'y figure. L'avoir
-  prend la fin de la facture qu'il corrige. Les fichiers déjà partis ne changent pas.
+- **`stripe_lfc`** vient du compte qui a reçu le paiement (`card_payment.account`,
+  `lfc-stripe`), figé sur la vente et sur chaque mouvement. Le compte prévu à la Caisse
+  d'Épargne (`lfc-caisse-epargne`) s'écrira `ce_lfc`. Un compte sans abréviation s'écrit
+  sous son nom, jamais sous celui d'un autre.
+- Les fichiers déjà partis se retéléchargent à l'identique, à sept colonnes.
+- Le nouveau format ne part en production qu'une fois l'import vérifié par Necoh (Q4).
 
 ## 3. Les lots
 
@@ -245,3 +246,4 @@ spec modifiée**.
 | Q1  | Une écriture par vente, avec le numéro de commande comme n° de pièce : son logiciel l'accepte ?                       | Necoh |
 | Q2  | Les ventes en ligne aux particuliers sont-elles déjà comptées autrement (relevé Stripe) ? Si oui, l'arrêter au départ | Necoh |
 | Q3  | Reçu pour tous et facture sur demande : d'accord ? Et des numéros de facture absents du fichier ?                     | Necoh |
+| Q4  | Son logiciel importe-t-il le fichier avec une huitième colonne `Canal` ? Un fichier d'essai à lui envoyer.            | Necoh |
