@@ -91,7 +91,12 @@ describe('MailTemplatesPage — les e-mails', () => {
     const element = await render(() =>
       Promise.resolve({ mails: [ORDER_PLACED, ALERT], copyPendingCount: 0 }),
     );
-    expect(element.querySelectorAll('fold-card')).toHaveLength(2);
+    const spaces = [...element.querySelectorAll('[data-space]')];
+    expect(spaces.map((card) => card.getAttribute('data-space'))).toEqual([
+      'lfc',
+      'lfd',
+      'folie_event',
+    ]);
     const lfc = element.querySelector('[data-space="lfc"]');
     expect(lfc?.textContent).toContain('La Folie Coffee — clients');
     expect(lfc?.textContent).toContain('clients de La Folie Coffee');
