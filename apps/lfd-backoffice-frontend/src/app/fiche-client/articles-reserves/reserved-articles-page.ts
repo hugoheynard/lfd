@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type {
   CatalogAdminItemView,
   CompanyReservedArticlesView,
@@ -46,6 +47,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   selector: 'app-client-reserved-articles-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -76,6 +78,8 @@ export class ClientReservedArticlesPage {
   protected readonly canReserve = computed(
     () => this.canEdit() && this.permissions.can('lfc_catalog:read'),
   );
+  /** Le droit que la route du Catalogue publié exige : sans lui, le lien rebondirait. */
+  protected readonly canOpenCatalogue = computed(() => this.permissions.can('b2b_settings:read'));
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<CompanyReservedArticlesView>({ own: [], principal: null });
   private readonly articles = signal<readonly CatalogAdminItemView[]>([]);

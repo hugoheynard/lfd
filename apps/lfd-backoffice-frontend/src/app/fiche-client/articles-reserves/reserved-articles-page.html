@@ -13,6 +13,19 @@
       icon="tag"
       description="Les articles que ce compte est seul à pouvoir commander, avec ses sites."
     >
+      <!-- L'autre bout de la même liste : le produit, et tous ses clients. -->
+      @if (canOpenCatalogue()) {
+        <a
+          sectionActions
+          foldButton
+          size="sm"
+          emphasis="outline"
+          routerLink="/catalogue-publie"
+          data-published-catalogue
+        >
+          Voir le Catalogue publié
+        </a>
+      }
       <div class="stack">
         @if (canReserve()) {
           <fold-combobox
