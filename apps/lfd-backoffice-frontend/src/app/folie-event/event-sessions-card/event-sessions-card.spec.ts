@@ -4,10 +4,12 @@ import type {
   FolieEventSessionView,
   SetFolieEventSessionsPayload,
 } from '@lfd/backoffice-contracts';
+import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { event, notifyDouble, refusal } from '../__tests__/fixtures';
+import { event, notifyDouble, refusal, session, venue } from '../__tests__/fixtures';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { RescheduleSessionPanel } from '../reschedule-session-panel/reschedule-session-panel';
 import { EventSessionsCard } from './event-sessions-card';
 
 const SESSION: FolieEventSessionView = {
@@ -22,13 +24,18 @@ const SESSION: FolieEventSessionView = {
   exceedsVenue: false,
 };
 
-async function render(held: FolieEventEventView) {
+async function render(held: FolieEventEventView, rescheduled?: true) {
+  const open = vi.fn(() => ({ closed: Promise.resolve(rescheduled) }));
   const setSessions = vi.fn(
     async (_id: string, _payload: SetFolieEventSessionsPayload) => undefined,
   );
   const { provider } = notifyDouble();
   TestBed.configureTestingModule({
-    providers: [provider, { provide: TicketedEventsService, useValue: { setSessions } }],
+    providers: [
+      provider,
+      { provide: TicketedEventsService, useValue: { setSessions } },
+      { provide: FoldPanelHostService, useValue: { open } },
+    ],
   });
   const fixture = TestBed.createComponent(EventSessionsCard);
   fixture.componentRef.setInput('event', held);
@@ -37,7 +44,7 @@ async function render(held: FolieEventEventView) {
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, card: fixture.componentInstance, root, setSessions, changed };
+  return { fixture, card: fixture.componentInstance, root, setSessions, changed, open };
 }
 
 describe('EventSessionsCard', () => {
@@ -116,5 +123,35 @@ describe('EventSessionsCard', () => {
     await fixture.whenStable();
     expect(root.querySelector('[data-refusal]')?.textContent).toContain('500 personnes');
     expect(card.drafts()[0]?.capacity).toBe(500);
+  });
+
+  it('suspendu, chaque séance enregistrée se reporte, et l’événement n’est relu qu’après', async () => {
+    const venues = [venue('v_1')];
+    const held = event({ status: 'paused', sessions: [SESSION, session('s_2')] });
+    for (const rescheduled of [undefined, true] as const) {
+      TestBed.resetTestingModule();
+      const { fixture, root, open, changed } = await render(held, rescheduled);
+      expect(root.querySelector('[data-reschedule]')).toBeNull();
+      fixture.componentRef.setInput('editable', false);
+      fixture.componentRef.setInput('reschedulable', true);
+      fixture.componentRef.setInput('venues', venues);
+      await fixture.whenStable();
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-reschedule]');
+      expect(buttons.length).toBe(2);
+      buttons[0]?.click();
+      await fixture.whenStable();
+      expect(open).toHaveBeenCalledExactlyOnceWith(RescheduleSessionPanel, {
+        data: { event: held, session: SESSION, venues },
+      });
+      expect(changed).toHaveBeenCalledTimes(rescheduled === true ? 1 : 0);
+    }
+  });
+
+  it('en ligne, dit de suspendre pour reporter une séance', async () => {
+    const published = await render(event({ status: 'published', sessions: [SESSION] }));
+    expect(published.root.querySelector('[data-pause-first]')?.textContent).toContain('suspendez');
+    TestBed.resetTestingModule();
+    const draft = await render(event({ sessions: [SESSION] }));
+    expect(draft.root.querySelector('[data-pause-first]')).toBeNull();
   });
 });

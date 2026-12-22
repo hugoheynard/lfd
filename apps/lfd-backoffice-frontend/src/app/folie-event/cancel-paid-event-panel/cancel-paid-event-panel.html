@@ -1,0 +1,91 @@
+<fold-panel-header
+  title="Annuler et rembourser"
+  [subtitle]="event().title.fr + ' · ' + event().number"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="cancel-paid-event" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="warning">
+      C’est définitif : l’argent rendu ne se reprend pas. Pour une pause, choisissez plutôt «
+      Suspendre ».
+    </fold-callout>
+    <dl class="lines" data-preview>
+      <div class="line">
+        <dt>Commandes à rembourser</dt>
+        <dd data-purchases>{{ preview().purchases }}</dd>
+      </div>
+      <div class="line">
+        <dt>Billets remboursés</dt>
+        <dd data-tickets>{{ preview().tickets }}</dd>
+      </div>
+      <div class="line">
+        <dt>Montant rendu</dt>
+        <dd data-amount>{{ amount() }}</dd>
+      </div>
+      <div class="line">
+        <dt>Billets gratuits et offerts annulés</dt>
+        <dd data-free>{{ preview().freeTickets }}</dd>
+      </div>
+    </dl>
+    @if (preview().usedTickets > 0) {
+      <p class="note" data-used>
+        Billets déjà entrés : {{ preview().usedTickets }}. Ils restent, et ne sont pas remboursés.
+      </p>
+    }
+    @if (preview().unfulfilledPurchases > 0) {
+      <p class="note" data-unfulfilled>
+        Commandes payées sans place : {{ preview().unfulfilledPurchases }}. Cette annulation ne les
+        rembourse pas : elles restent dans « À rembourser ».
+      </p>
+    }
+    @if (preview().purchases > 0) {
+      <p class="note">Les remboursements sont lancés dans les cinq minutes qui suivent.</p>
+    }
+    <fold-textarea label="Motif" required [rows]="3" [(value)]="reason" />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (!cancellable()) {
+      <fold-callout variant="alert" announce data-moved>
+        L’événement n’est plus en ligne ni suspendu : il ne s’annule plus d’ici. Fermez ce panneau
+        et rechargez la page.
+      </fold-callout>
+    } @else if (reread() === 'done') {
+      <fold-callout variant="info" announce data-reread>
+        L’événement et le compte viennent d’être relus : vérifiez les chiffres ci-dessus, puis
+        validez à nouveau.
+      </fold-callout>
+    } @else if (reread() === 'failed') {
+      <fold-callout variant="alert" announce data-reread-failed>
+        Le compte n’a pas pu être relu : les chiffres ci-dessus ne sont peut-être plus vrais.
+        <button
+          actions
+          foldButton
+          type="button"
+          emphasis="outline"
+          [loading]="rereading()"
+          (click)="readAgain()"
+          data-retry
+        >
+          Relire
+        </button>
+      </fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Ne pas annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="cancel-paid-event"
+    intent="danger"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy() || rereading()"
+    data-submit
+  >
+    {{ action() }}
+  </button>
+</fold-panel-footer>

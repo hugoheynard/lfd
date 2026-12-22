@@ -14,7 +14,8 @@
 > par société et ses fichiers figés (§ 12.7, § 12.8) ;
 > **E5.8** (`62e25cf829`) : le seul réglage « relève de SIBIL » par
 > événement ; l'export au format SIBIL n'est pas bâti, le format n'étant pas publié (§ 12.6).
-> **Reste** : E5.9 (le virement), l'export SIBIL et les écrans, hors journal des ventes.
+> **Les écrans** du remboursement, de l'annulation, du report et du bilan sont bâtis (§ 12.9).
+> **Reste** : E5.9 (le virement) et l'export SIBIL.
 > Rien n'est déployé. Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
@@ -1450,3 +1451,19 @@ gestes d'un seul tenant sont des panneaux.
 - **Bilan** : les billets par origine, la porte, la recette par taux, l'argent rendu et à
   rendre ; « remboursé à la main » se dit à part, jamais déduit. Puis les factures à
   reprendre, chacune avec ce qui manque.
+
+**Tranché en bâtissant ces écrans** (2026-12-22) :
+
+- **Les totaux d'une sélection viennent du serveur** (un écran ne somme pas des
+  centimes) : `GET …/purchases/:id/refund-total?ticketIds=` et
+  `GET …/events/:id/refund-wishes/total?wishIds=`, qui ne comptent que ce que la
+  décision accorderait. Sans ce montant, rien ne se valide.
+- **« À rembourser » dit combien rendre** (`dueCents`), et une commande mise de côté dit
+  le nom de l'acheteur.
+- **Reprendre une facture encore refusée garde la trace de l'essai** : le refus était levé
+  dans la transaction et défaisait ses propres raisons.
+- **Limite de l'annulation** : sans le droit des remboursements, l'écran juge sur les
+  tarifs du moment. Un tarif payant repassé à 0 € après des ventes laisse donc ouverte
+  l'ancienne route `cancel`, qui annule les billets en gardant l'argent (ils vont à « À
+  rembourser »). La fermer se fait au serveur : refuser `cancel` dès qu'un billet payé
+  tient.

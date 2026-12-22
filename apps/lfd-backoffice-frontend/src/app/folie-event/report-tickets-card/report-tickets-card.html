@@ -1,0 +1,23 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Billets"
+      subtitle="« Valables » compte aussi les billets déjà entrés. La valeur est celle des billets valables."
+    />
+    <fold-data-table
+      caption="Billets par origine"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    />
+    @if (tickets().reissued > 0) {
+      <p class="note" data-reissued>{{ reissued() }}</p>
+    }
+    @if (tickets().refunded > 0) {
+      <p class="note" data-refunded>{{ refunded() }}</p>
+    }
+  </div>
+</fold-card>

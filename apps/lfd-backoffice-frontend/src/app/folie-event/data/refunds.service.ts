@@ -5,6 +5,7 @@ import type {
   FolieEventInvoiceRefusalView,
   FolieEventRefundDueView,
   FolieEventRefundPreviewView,
+  FolieEventRefundTotalView,
   FolieEventRefundTrackingView,
   FolieEventRefundWishView,
   FolieEventReportView,
@@ -56,6 +57,15 @@ export class RefundsService {
     return this.api.get([EVENTS, eventId, 'refund-wishes']);
   }
 
+  /** Ce que ce lot rendrait : une demande qui tomberait ne compte pas. */
+  async wishesTotal(eventId: string, wishIds: readonly string[]): Promise<number> {
+    const { amountCents } = await this.api.get<FolieEventRefundTotalView>(
+      [EVENTS, eventId, 'refund-wishes', 'total'],
+      { wishIds: wishIds.join(',') },
+    );
+    return amountCents;
+  }
+
   /** Toutes ensemble ou aucune, {@link MAX_WISHES_PER_LOT} au plus. */
   async validateWishes(wishIds: readonly string[], intentKey: string): Promise<void> {
     await this.api.send(['refund-wishes', 'validate'], { wishIds }, intentKey);
@@ -72,6 +82,15 @@ export class RefundsService {
 
   refundPreview(purchaseId: string): Promise<FolieEventRefundPreviewView> {
     return this.api.get([PURCHASES, purchaseId, 'refund-preview']);
+  }
+
+  /** Ce que ces billets rendraient ; ceux qui ne se rendent plus ne comptent pas. */
+  async refundTotal(purchaseId: string, ticketIds: readonly string[]): Promise<number> {
+    const { amountCents } = await this.api.get<FolieEventRefundTotalView>(
+      [PURCHASES, purchaseId, 'refund-total'],
+      { ticketIds: ticketIds.join(',') },
+    );
+    return amountCents;
   }
 
   /** `ticketIds` vide : une commande payée sans place, rendue entière. */

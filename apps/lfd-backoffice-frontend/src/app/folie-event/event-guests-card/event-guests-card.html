@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Les inscrits"
-      subtitle="Inscriptions et billets offerts, les plus récents d’abord."
+      subtitle="Inscriptions, achats et billets offerts, les plus récents d’abord."
     >
       @if (canOffer()) {
         <button titleAction foldButton emphasis="outline" icon="plus" (click)="offer()" data-offer>
@@ -36,16 +36,41 @@
                 [title]="row.guest.name"
                 [subtitle]="row.subtitle"
                 [level]="3"
-              />
+              >
+                @if (row.purchase; as purchase) {
+                  <div titleAction class="purchase">
+                    @if (purchase.badge; as badge) {
+                      <fold-badge
+                        [content]="badge.label"
+                        [variant]="badge.variant"
+                        data-purchase-state
+                      />
+                    }
+                    @if (purchase.refundable) {
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="outline"
+                        size="sm"
+                        [attr.aria-label]="'Rembourser la commande de ' + row.guest.name"
+                        (click)="refund(row.guest)"
+                        data-refund
+                      >
+                        Rembourser
+                      </button>
+                    }
+                  </div>
+                }
+              </fold-element-title>
               <ul class="tickets" [attr.aria-label]="'Billets de ' + row.guest.name">
                 @for (line of row.tickets; track line.ticket.id) {
                   <li class="ticket" data-ticket>
                     <span>{{ line.label }}</span>
-                    @if (line.ticket.state === 'valid') {
-                      <fold-badge content="Valide" variant="success" />
-                    } @else {
-                      <fold-badge content="Annulé" variant="neutral" />
-                    }
+                    <fold-badge
+                      [content]="line.badge.label"
+                      [variant]="line.badge.variant"
+                      data-ticket-state
+                    />
                     @if (line.cancellable) {
                       <button
                         foldButton
@@ -54,7 +79,7 @@
                         intent="neutral"
                         size="sm"
                         [attr.aria-label]="'Annuler le billet ' + line.ticket.code"
-                        (click)="cancel(row.guest.name, line.ticket)"
+                        (click)="cancel(row.guest, line.ticket)"
                         data-cancel
                       >
                         Annuler ce billet
@@ -69,7 +94,7 @@
           @if (search() === '') {
             <fold-empty-state
               title="Personne pour l’instant"
-              subtitle="Les inscriptions et les billets offerts s’affichent ici."
+              subtitle="Les inscriptions, les achats et les billets offerts s’affichent ici."
             >
               <fold-icon empty-icon name="team" />
             </fold-empty-state>

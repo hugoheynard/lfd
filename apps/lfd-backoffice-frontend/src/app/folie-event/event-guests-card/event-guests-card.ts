@@ -14,9 +14,12 @@ import type {
   FolieEventGuestsPageView,
   FolieEventGuestTicketView,
   FolieEventGuestView,
+  FolieEventTicketState,
 } from '@lfd/backoffice-contracts';
+import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldBadgeComponent,
+  type FoldBadgeVariant,
   FoldButtonComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
@@ -30,6 +33,7 @@ import {
 } from 'fold-ng';
 
 import { startLabel } from '../data/labels';
+import { PURCHASE_STATE_LABELS, PURCHASE_STATE_VARIANTS } from '../data/refund-labels';
 import { TicketingService } from '../data/ticketing.service';
 import {
   CancelTicketPanel,
@@ -39,6 +43,10 @@ import {
   OfferTicketsPanel,
   type OfferTicketsPanelData,
 } from '../offer-tickets-panel/offer-tickets-panel';
+import {
+  RefundPurchasePanel,
+  type RefundPurchasePanelData,
+} from '../refund-purchase-panel/refund-purchase-panel';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -57,24 +65,45 @@ const PAGINATOR_LABELS: FoldPaginatorLabels = {
   range: (start, end, total) => `${start}–${end} sur ${total}`,
 };
 
+interface Badge {
+  readonly label: string;
+  readonly variant: FoldBadgeVariant;
+}
+
+const TICKET_BADGES: Readonly<Record<FolieEventTicketState, Badge>> = {
+  valid: { label: 'Valide', variant: 'success' },
+  used: { label: 'Entré', variant: 'info' },
+  cancelled: { label: 'Annulé', variant: 'neutral' },
+};
+
 /** Une personne attendue, prête à lire. */
 export interface GuestRow {
   readonly guest: FolieEventGuestView;
   readonly subtitle: string;
+  /** `null` : rien n'a été payé. */
+  readonly purchase: PurchaseRow | null;
   readonly tickets: readonly TicketRow[];
+}
+
+export interface PurchaseRow {
+  /** `null` : payée, le cas ordinaire, qui ne se signale pas. */
+  readonly badge: Badge | null;
+  readonly refundable: boolean;
 }
 
 export interface TicketRow {
   readonly ticket: FolieEventGuestTicketView;
   readonly label: string;
+  readonly badge: Badge;
   readonly cancellable: boolean;
 }
 
 /**
- * **Les inscrits** : les inscriptions et les billets offerts, les plus récents
- * d'abord, avec leurs billets et leur état. Recherche par nom ou e-mail. Avec
- * le droit d'écrire : offrir des billets, annuler un billet ; chacun prévient
- * la fiche (`changed`), pour que les places suivent.
+ * **Les inscrits** : les inscriptions, les achats et les billets offerts, les
+ * plus récents d'abord, avec leurs billets et leur état. Recherche par nom ou
+ * e-mail. Avec le droit d'écrire : offrir des billets, annuler un billet ; avec
+ * celui des remboursements : rembourser une commande. Chacun prévient la fiche
+ * (`changed`), pour que les places suivent.
  */
 @Component({
   selector: 'app-fe-event-guests-card',
@@ -102,6 +131,8 @@ export class EventGuestsCard {
   readonly revision = input(0);
   /** Offrir et annuler : le droit d'écrire des inscrits. */
   readonly canWrite = input(false);
+  /** Rembourser une commande : le droit d'écrire des remboursements. */
+  readonly canRefund = input(false);
   readonly changed = output();
 
   protected readonly pageSize = GUESTS_PAGE_SIZE;
@@ -113,7 +144,7 @@ export class EventGuestsCard {
 
   protected readonly total = computed(() => this.result()?.total ?? 0);
   readonly rows = computed((): readonly GuestRow[] =>
-    (this.result()?.items ?? []).map((guest) => rowOf(guest, this.canWrite())),
+    (this.result()?.items ?? []).map((guest) => rowOf(guest, this.canWrite(), this.canRefund())),
   );
   /** Offrir demande une séance et un tarif. */
   protected readonly canOffer = computed(() => {
@@ -160,9 +191,18 @@ export class EventGuestsCard {
     }
   }
 
-  async cancel(holder: string, ticket: FolieEventGuestTicketView): Promise<void> {
+  async refund({ id, name }: FolieEventGuestView): Promise<void> {
+    const { closed } = this.panels.open<RefundPurchasePanelData, true>(RefundPurchasePanel, {
+      data: { purchaseId: id, buyerName: name },
+    });
+    if ((await closed) === true) {
+      this.changed.emit();
+    }
+  }
+
+  async cancel(guest: FolieEventGuestView, ticket: FolieEventGuestTicketView): Promise<void> {
     const { closed } = this.panels.open<CancelTicketPanelData, true>(CancelTicketPanel, {
-      data: { holder, ticket },
+      data: { holder: guest.name, ticket, paid: guest.purchase?.state === 'paid' },
     });
     if ((await closed) === true) {
       this.changed.emit();
@@ -175,16 +215,37 @@ const AT = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'medium',
 });
 
-function rowOf(guest: FolieEventGuestView, canWrite: boolean): GuestRow {
-  const when = AT.format(new Date(guest.at));
-  const how = guest.kind === 'offer' ? `Offert le ${when}` : `Inscrit le ${when}`;
+function rowOf(guest: FolieEventGuestView, canWrite: boolean, canRefund: boolean): GuestRow {
   return {
     guest,
-    subtitle: `${guest.email} · ${how}`,
+    subtitle: `${guest.email} · ${originOf(guest)} le ${AT.format(new Date(guest.at))}`,
+    purchase: purchaseRowOf(guest, canRefund),
     tickets: guest.tickets.map((ticket) => ({
       ticket,
       label: `${ticket.code} · ${ticket.ticketTypeName.fr} · ${startLabel(ticket.startsAt)}`,
+      badge: TICKET_BADGES[ticket.state],
       cancellable: canWrite && ticket.state === 'valid',
     })),
+  };
+}
+
+function originOf({ kind, purchase }: FolieEventGuestView): string {
+  if (purchase !== null) {
+    return `Payé ${formatCents(purchase.totalCents)}`;
+  }
+  return kind === 'offer' ? 'Offert' : 'Inscrit';
+}
+
+function purchaseRowOf({ purchase }: FolieEventGuestView, canRefund: boolean): PurchaseRow | null {
+  if (purchase === null) {
+    return null;
+  }
+  const { state } = purchase;
+  return {
+    badge:
+      state === 'paid'
+        ? null
+        : { label: PURCHASE_STATE_LABELS[state], variant: PURCHASE_STATE_VARIANTS[state] },
+    refundable: canRefund && (state === 'paid' || state === 'paid_unfulfilled'),
   };
 }

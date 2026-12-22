@@ -5,6 +5,12 @@
       C’est définitif : le billet ne passera plus la porte. Sa place revient à la vente si la séance
       n’a pas commencé.
     </fold-callout>
+    @if (data().paid) {
+      <fold-callout variant="warning" data-money-kept>
+        Ce billet a été payé : l’annuler garde l’argent. Pour le rendre, choisissez plutôt «
+        Rembourser » sur la commande.
+      </fold-callout>
+    }
     <fold-textarea label="Motif" required [rows]="3" [(value)]="reason" />
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>

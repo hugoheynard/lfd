@@ -31,6 +31,7 @@ import { saveBlob } from '../../shared/download/save-blob';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { JournalStore } from '../data/journal.store';
 import { LedgerService } from '../data/ledger.service';
+import { FiscalExportCard } from '../fiscal-export-card/fiscal-export-card';
 import { JournalAccountsCard } from '../journal-accounts-card/journal-accounts-card';
 import { JournalFilesCard } from '../journal-files-card/journal-files-card';
 import { JournalPendingCard } from '../journal-pending-card/journal-pending-card';
@@ -47,13 +48,14 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * **Le journal d'une société** : ses réglages, ce qui est à exporter, ses
- * fichiers, les comptes de ses clientes. Générer est définitif : le fichier
+ * fichiers, les comptes de ses clientes, l'export fiscal. Générer est définitif : le fichier
  * est gardé par le serveur même si son téléchargement échoue.
  */
 @Component({
   selector: 'app-fe-journal-company',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FiscalExportCard,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,

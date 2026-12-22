@@ -7,13 +7,31 @@
   />
   <p description>{{ event()?.number }} · {{ company() }}</p>
   @if (event(); as current) {
-    @if (canCopy()) {
-      <div pageActions>
+    <div pageActions>
+      <a
+        foldButton
+        emphasis="outline"
+        [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
+        data-report
+      >
+        Bilan
+      </a>
+      @if (canReadRefunds()) {
+        <a
+          foldButton
+          emphasis="outline"
+          [routerLink]="['/folie-event/evenements', current.id, 'remboursements']"
+          data-refunds
+        >
+          Remboursements
+        </a>
+      }
+      @if (canCopy()) {
         <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
           Copier
         </button>
-      </div>
-    }
+      }
+    </div>
   }
 
   @switch (state()) {
@@ -35,7 +53,8 @@
           <app-fe-event-state-card
             [event]="current"
             [canWrite]="canWrite()"
-            (changed)="refresh()"
+            [canRefund]="canRefund()"
+            (changed)="refresh(); ticketsMoved()"
           />
           <app-fe-event-details-card
             [event]="current"
@@ -47,9 +66,16 @@
           <app-fe-event-sessions-card
             [event]="current"
             [editable]="draftEditable()"
-            (changed)="refresh()"
+            [reschedulable]="reschedulable()"
+            [venues]="choices().venues"
+            (changed)="refresh(); ticketsMoved()"
           />
           <app-fe-event-tickets-card
+            [event]="current"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
+          <app-fe-event-after-sale-card
             [event]="current"
             [editable]="editable()"
             (changed)="refresh()"
@@ -69,6 +95,7 @@
               [event]="current"
               [revision]="ticketing()"
               [canWrite]="canWriteGuests()"
+              [canRefund]="canRefund()"
               (changed)="ticketsMoved()"
             />
           }

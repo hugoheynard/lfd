@@ -1,0 +1,63 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    [label]="eventTitle() ?? 'Événement'"
+    [routerLink]="['/folie-event/evenements', id()]"
+  />
+  <p description>Les billets, la porte et l’argent, tels qu’ils sont maintenant.</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du bilan…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de charger le bilan"
+        [subtitle]="loadError()"
+      >
+        <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (report(); as current) {
+        <div class="content">
+          @if (isEmpty(current)) {
+            <fold-empty-state
+              icon="receipt"
+              title="Rien à compter pour l’instant"
+              subtitle="Aucun billet vendu, offert ou gratuit, et personne à la porte."
+              data-empty
+            />
+          } @else {
+            <app-fe-report-tickets-card [tickets]="current.tickets" />
+            <fold-card>
+              <div class="content">
+                <fold-element-title
+                  variant="title"
+                  title="À la porte"
+                  subtitle="Les sorties se comptent à part : elles ne retirent personne."
+                />
+                <fold-field-list>
+                  <fold-field label="Personnes venues" data-attended>{{
+                    current.presence.attended
+                  }}</fold-field>
+                  <fold-field label="Dont avec billet" data-with-ticket>{{
+                    current.presence.ticketEntries
+                  }}</fold-field>
+                  <fold-field label="Dont sans billet" data-walk-ins>{{
+                    current.presence.walkIns
+                  }}</fold-field>
+                  <fold-field label="Sorties" data-exits>{{ current.presence.exits }}</fold-field>
+                </fold-field-list>
+              </div>
+            </fold-card>
+            <app-fe-report-money-card [revenue]="current.revenue" />
+          }
+          <app-fe-invoice-refusals-card [eventId]="id()" [canWrite]="canWrite()" />
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

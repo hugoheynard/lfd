@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import type { FolieEventCompanyView, FolieEventEventView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
@@ -25,6 +25,7 @@ import { companyName, companyOptions } from '../data/labels';
 import { type ProgrammeChoices, ProgrammeService } from '../data/programme.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventCopyPanel, type EventCopyPanelData } from '../event-copy-panel/event-copy-panel';
+import { EventAfterSaleCard } from '../event-after-sale-card/event-after-sale-card';
 import { EventDetailsCard } from '../event-details-card/event-details-card';
 import { EventDoorCard } from '../event-door-card/event-door-card';
 import { EventGuestsCard } from '../event-guests-card/event-guests-card';
@@ -46,6 +47,7 @@ type LoadState = 'loading' | 'error' | 'ready';
   selector: 'app-fe-ticketed-event-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EventAfterSaleCard,
     EventDetailsCard,
     EventDoorCard,
     EventGuestsCard,
@@ -59,6 +61,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    RouterLink,
   ],
   templateUrl: './ticketed-event-page.html',
   styleUrl: './ticketed-event-page.scss',
@@ -86,6 +89,10 @@ export class TicketedEventPage {
   protected readonly canWriteGuests = computed(() =>
     this.permissions.can('folie_event_guests:write'),
   );
+  protected readonly canReadRefunds = computed(() =>
+    this.permissions.can('folie_event_refunds:read'),
+  );
+  protected readonly canRefund = computed(() => this.permissions.can('folie_event_refunds:write'));
   protected readonly canReadDoor = computed(() => this.permissions.can('folie_event_door:read'));
   protected readonly canWriteDoor = computed(() => this.permissions.can('folie_event_door:write'));
   /** Monte quand un billet est offert ou annulé : les cartes de la billetterie se relisent. */
@@ -101,6 +108,10 @@ export class TicketedEventPage {
   /** Le lieu et les séances, en brouillon seulement. */
   protected readonly draftEditable = computed(
     () => this.canWrite() && this.event()?.status === 'draft',
+  );
+  /** Une séance se reporte la vente fermée : l'événement suspendu. */
+  protected readonly reschedulable = computed(
+    () => this.canWrite() && this.event()?.status === 'paused',
   );
   protected readonly company = computed(() =>
     companyName(this.companies(), this.event()?.legalEntityId ?? ''),
@@ -135,7 +146,7 @@ export class TicketedEventPage {
     }
   }
 
-  /** Un billet offert ou annulé : les places et le bilan changent. */
+  /** Un billet offert, annulé ou remboursé : les places et le bilan changent. */
   ticketsMoved(): void {
     this.ticketing.update((count) => count + 1);
   }

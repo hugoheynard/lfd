@@ -7,7 +7,7 @@ import { guestTicket, notifyDouble, refusal } from '../__tests__/fixtures';
 import { TicketingService } from '../data/ticketing.service';
 import { CancelTicketPanel } from './cancel-ticket-panel';
 
-async function render() {
+async function render(paid = false) {
   const cancelTicket = vi.fn(
     async (_id: string, _payload: CancelFolieEventTicketPayload) => undefined,
   );
@@ -21,7 +21,11 @@ async function render() {
     ],
   });
   const fixture = TestBed.createComponent(CancelTicketPanel);
-  fixture.componentRef.setInput('data', { holder: 'Ada Lovelace', ticket: guestTicket() });
+  fixture.componentRef.setInput('data', {
+    holder: 'Ada Lovelace',
+    ticket: guestTicket(),
+    paid,
+  });
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   return { fixture, panel: fixture.componentInstance, root, cancelTicket, close, notify };
@@ -34,6 +38,14 @@ describe('CancelTicketPanel', () => {
     expect(panel.canSubmit()).toBe(false);
     await panel.submit();
     expect(cancelTicket).not.toHaveBeenCalled();
+  });
+
+  it('avertit que l’argent est gardé, pour un billet payé seulement', async () => {
+    const free = await render();
+    expect(free.root.querySelector('[data-money-kept]')).toBeNull();
+    TestBed.resetTestingModule();
+    const paid = await render(true);
+    expect(paid.root.querySelector('[data-money-kept]')?.textContent).toContain('Rembourser');
   });
 
   it('envoie le motif rogné, et ferme sur true', async () => {

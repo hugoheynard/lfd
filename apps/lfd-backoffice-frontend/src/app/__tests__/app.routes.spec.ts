@@ -255,6 +255,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // gérées et le journal des ventes ont leur droit à eux.
   'folie-event/evenements': 'folie_event_programme:read',
   'folie-event/evenements/:id': 'folie_event_programme:read',
+  'folie-event/evenements/:id/bilan': 'folie_event_programme:read',
+  'folie-event/evenements/:id/remboursements': 'folie_event_refunds:read',
   'folie-event/rendez-vous': 'folie_event_programme:read',
   'folie-event/rendez-vous/nouveau': 'folie_event_programme:write',
   'folie-event/rendez-vous/:id': 'folie_event_programme:read',

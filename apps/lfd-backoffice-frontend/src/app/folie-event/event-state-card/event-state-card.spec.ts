@@ -4,14 +4,24 @@ import type { FolieEventEventView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
+import { cancellationPreview, ticketType } from '../__tests__/after-sale-fixtures';
 import { event, notifyDouble, refusal } from '../__tests__/fixtures';
+import { CancelEventPanel } from '../cancel-event-panel/cancel-event-panel';
+import { CancelPaidEventPanel } from '../cancel-paid-event-panel/cancel-paid-event-panel';
+import { RefundsService } from '../data/refunds.service';
 import type { EventMove } from '../data/ticketed-events.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventStateCard } from './event-state-card';
 
 const ORIGIN = { recurringEventId: 'rec_1', day: '2030-01-10', handEdited: false };
 
-async function render(held: FolieEventEventView, canWrite = true, cancelled?: true) {
+async function render(
+  held: FolieEventEventView,
+  canWrite = true,
+  cancelled?: true,
+  canRefund = false,
+) {
+  const preview = vi.fn(async (_id: string) => cancellationPreview());
   const move = vi.fn(async (_id: string, _move: EventMove, _version: number) => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(cancelled) }));
   const { notify, provider } = notifyDouble();
@@ -20,17 +30,19 @@ async function render(held: FolieEventEventView, canWrite = true, cancelled?: tr
       provideRouter([]),
       provider,
       { provide: TicketedEventsService, useValue: { move } },
+      { provide: RefundsService, useValue: { cancellationPreview: preview } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });
   const fixture = TestBed.createComponent(EventStateCard);
   fixture.componentRef.setInput('event', held);
   fixture.componentRef.setInput('canWrite', canWrite);
+  fixture.componentRef.setInput('canRefund', canRefund);
   const changed = vi.fn();
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, card: fixture.componentInstance, root, move, open, changed, notify };
+  return { fixture, card: fixture.componentInstance, root, move, open, preview, changed, notify };
 }
 
 const movesOf = async (held: FolieEventEventView, canWrite = true) => {
@@ -94,5 +106,74 @@ describe('EventStateCard', () => {
     const done = await render(event({ status: 'published' }), true, true);
     await done.card.cancel();
     expect(done.changed).toHaveBeenCalledOnce();
+  });
+
+  it('sans le droit de rembourser, un tarif payant retire le bouton et nomme le droit', async () => {
+    const held = event({ status: 'paused', ticketTypes: [ticketType(0), ticketType(1250)] });
+    const { card, root, open } = await render(held);
+    expect(root.querySelector('[data-cancel]')).toBeNull();
+    expect(root.querySelector('[data-needs-refunds]')?.textContent).toContain('Remboursements');
+    await card.cancel();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('sans le droit de rembourser, une soirée gratuite garde le panneau simple, sans aperçu', async () => {
+    const held = event({ status: 'published', ticketTypes: [ticketType(0)] });
+    const { card, open, preview } = await render(held);
+    await card.cancel();
+    expect(preview).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledExactlyOnceWith(CancelEventPanel, { data: { event: held } });
+  });
+
+  it('le droit de rembourser suffit pour annuler une soirée payante, même sans vente', async () => {
+    const held = event({ status: 'published', ticketTypes: [ticketType(1250)] });
+    const { card, root, open, changed } = await render(held, false, true, true);
+    expect(root.querySelector('[data-cancel]')).not.toBeNull();
+    await card.cancel();
+    expect(open).toHaveBeenCalledExactlyOnceWith(CancelPaidEventPanel, {
+      data: { event: held, preview: cancellationPreview() },
+    });
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('de l’argent en jeu ouvre le panneau payant, même si plus aucun tarif n’est payant', async () => {
+    for (const money of [{ purchases: 1 }, { usedTickets: 1 }, { unfulfilledPurchases: 1 }]) {
+      TestBed.resetTestingModule();
+      const held = event({ status: 'published', ticketTypes: [ticketType(0)] });
+      const { card, open, preview } = await render(held, true, undefined, true);
+      const seen = cancellationPreview(money);
+      preview.mockResolvedValueOnce(seen);
+      await card.cancel();
+      expect(open).toHaveBeenCalledExactlyOnceWith(CancelPaidEventPanel, {
+        data: { event: held, preview: seen },
+      });
+    }
+  });
+
+  it('rien à rembourser : le panneau simple, ou le droit du programme à demander', async () => {
+    const held = event({ status: 'published' });
+    const writer = await render(held, true, undefined, true);
+    await writer.card.cancel();
+    expect(writer.open).toHaveBeenCalledExactlyOnceWith(CancelEventPanel, {
+      data: { event: held },
+    });
+    TestBed.resetTestingModule();
+    const refunder = await render(held, false, undefined, true);
+    await refunder.card.cancel();
+    await refunder.fixture.whenStable();
+    expect(refunder.open).not.toHaveBeenCalled();
+    expect(refunder.root.querySelector('[data-needs-programme]')?.textContent).toContain(
+      'Programme',
+    );
+  });
+
+  it('un aperçu illisible se dit, et n’ouvre rien', async () => {
+    const held = event({ status: 'published', ticketTypes: [ticketType(1250)] });
+    const { fixture, card, root, open, preview } = await render(held, true, undefined, true);
+    preview.mockRejectedValueOnce(new Error('réseau'));
+    await card.cancel();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-refusal]')).not.toBeNull();
+    expect(open).not.toHaveBeenCalled();
   });
 });

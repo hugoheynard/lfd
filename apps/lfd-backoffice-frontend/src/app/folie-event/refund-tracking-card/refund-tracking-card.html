@@ -1,0 +1,100 @@
+@if (!absent()) {
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Suivi de l’annulation"
+        [subtitle]="summary()"
+        data-summary
+      />
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement du suivi…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Le suivi n’a pas pu être lu">
+            <button foldButton type="button" (click)="load()" data-retry-load>Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (tracking(); as current) {
+            @if (total() === 0) {
+              <fold-empty-state
+                icon="receipt"
+                title="Aucune commande à rembourser"
+                subtitle="Aucun billet payé n’était à rendre pour cette soirée."
+              />
+            } @else {
+              <fold-meter
+                label="Commandes traitées"
+                [value]="current.treatedPurchases"
+                [max]="total()"
+                [tone]="current.remainingPurchases === 0 ? 'success' : 'accent'"
+              />
+              <fold-field-list data-progress>
+                <fold-field label="Traitées">{{ progress() }}</fold-field>
+                <fold-field label="Demandé">{{ decided() }}</fold-field>
+                <fold-field label="Rendu">{{ refunded() }}</fold-field>
+                <fold-field
+                  label="Dernier progrès"
+                  [empty]="lastProgress() === null"
+                  placeholder="Aucun encore"
+                >
+                  {{ lastProgress() }}
+                </fold-field>
+              </fold-field-list>
+            }
+            @if (starting()) {
+              <fold-callout variant="info" data-starting>
+                Le premier passage part dans les cinq minutes.
+              </fold-callout>
+            }
+            @if (current.setAside.length > 0) {
+              <fold-callout variant="warning" data-set-aside-summary>
+                Ces commandes ont échoué trop de fois : elles ne repartent plus seules. Corrigez la
+                cause chez le prestataire, puis relancez-les.
+              </fold-callout>
+              <ul class="list" aria-label="Commandes mises de côté">
+                @for (one of current.setAside; track one.purchaseId) {
+                  <li>
+                    <fold-card surface="sunken">
+                      <div class="content" data-set-aside>
+                        <fold-element-title
+                          variant="bar"
+                          [title]="'Commande de ' + one.buyerName"
+                          [subtitle]="asideLabel(one)"
+                          [level]="3"
+                        >
+                          @if (canWrite()) {
+                            <button
+                              titleAction
+                              foldButton
+                              type="button"
+                              emphasis="outline"
+                              size="sm"
+                              [attr.aria-label]="'Relancer la commande de ' + one.buyerName"
+                              [disabled]="gesture.busy()"
+                              [loading]="retrying() === one.purchaseId"
+                              (click)="retry(one.purchaseId)"
+                              data-retry
+                            >
+                              Relancer
+                            </button>
+                          }
+                        </fold-element-title>
+                        <p class="text">{{ one.lastError }}</p>
+                      </div>
+                    </fold-card>
+                  </li>
+                }
+              </ul>
+            }
+            @if (gesture.refusal(); as message) {
+              <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+            }
+          }
+        }
+      }
+    </div>
+  </fold-card>
+}

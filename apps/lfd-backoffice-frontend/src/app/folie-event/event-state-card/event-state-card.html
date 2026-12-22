@@ -22,6 +22,12 @@
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
     }
+    @if (needsProgrammeRight()) {
+      <fold-callout variant="alert" announce data-needs-programme>
+        Il n’y a rien à rembourser sur cette soirée. Pour l’annuler, demandez le droit « Folie Event
+        — Programme », en écriture.
+      </fold-callout>
+    }
     @if (moves().length > 0 || cancellable()) {
       <div class="actions">
         @for (move of moves(); track move.move) {
@@ -37,11 +43,24 @@
           </button>
         }
         @if (cancellable()) {
-          <button foldButton intent="danger" emphasis="outline" (click)="cancel()" data-cancel>
+          <button
+            foldButton
+            intent="danger"
+            emphasis="outline"
+            [disabled]="gesture.busy()"
+            (click)="cancel()"
+            data-cancel
+          >
             Annuler l’événement
           </button>
         }
       </div>
+    }
+    @if (needsRefundRight()) {
+      <p class="note" data-needs-refunds>
+        Annuler cette soirée payante rembourse ses acheteurs : demandez le droit « Folie Event —
+        Remboursements », en écriture.
+      </p>
     }
     @if (archivable()) {
       <fold-danger-zone

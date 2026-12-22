@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type {
   FolieEventLedgerEntityView,
   FolieEventLedgerSettings,
@@ -19,6 +20,7 @@ import {
 } from '../__tests__/fixtures';
 import { JournalStore } from '../data/journal.store';
 import { LedgerService } from '../data/ledger.service';
+import { FiscalExportCard } from '../fiscal-export-card/fiscal-export-card';
 import { LedgerSettingsPanel } from '../ledger-settings-panel/ledger-settings-panel';
 import { OpenAccountPanel } from '../open-account-panel/open-account-panel';
 import { JournalCompany } from './journal-company';
@@ -43,6 +45,7 @@ async function render(scene: Scene = {}) {
   const businessAccounts = vi.fn(async (_id: string) => [businessAccount('552100554')]);
   const generate = vi.fn(async (_id: string, _key: string) => '0001');
   const file = vi.fn(async (_id: string) => new Blob(['x']));
+  const fiscalExport = vi.fn(async (_id: string, _from: string, _to: string) => new Blob(['x']));
   const open = vi.fn(() => ({ closed: Promise.resolve(closedWith) }));
   const { notify, provider } = notifyDouble();
   TestBed.configureTestingModule({
@@ -52,7 +55,7 @@ async function render(scene: Scene = {}) {
       permissions(...granted),
       {
         provide: LedgerService,
-        useValue: { entities, settings, businessAccounts, generate, file },
+        useValue: { entities, settings, businessAccounts, generate, file, fiscalExport },
       },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
@@ -68,7 +71,23 @@ async function render(scene: Scene = {}) {
   const root = fixture.nativeElement as HTMLElement;
   const text = (selector: string) => root.querySelector(selector)?.textContent ?? null;
   const sheet = fixture.componentInstance;
-  return { sheet, root, text, redraw, entities, settings, generate, file, open, notify };
+  const fiscalCard = () =>
+    fixture.debugElement.query(By.directive(FiscalExportCard))
+      .componentInstance as FiscalExportCard;
+  return {
+    sheet,
+    root,
+    text,
+    redraw,
+    entities,
+    settings,
+    generate,
+    file,
+    fiscalExport,
+    fiscalCard,
+    open,
+    notify,
+  };
 }
 
 describe('JournalCompany', () => {
@@ -159,6 +178,20 @@ describe('JournalCompany', () => {
     expect(root.querySelector('[data-open-account]')).toBeNull();
     await sheet.generate();
     expect(generate).not.toHaveBeenCalled();
+  });
+
+  it('l’export fiscal reste ouvert en lecture seule, journal non réglé', async () => {
+    const { root, redraw, fiscalCard, fiscalExport } = await render({
+      settings: null,
+      granted: ['folie_event_fiscal:read'],
+    });
+    fiscalCard().from.set('2030-01-01');
+    fiscalCard().to.set('2030-01-31');
+    await redraw();
+    root.querySelector<HTMLButtonElement>('[data-fiscal-export]')?.click();
+    await redraw();
+    expect(fiscalExport).toHaveBeenCalledExactlyOnceWith('le_1', '2030-01-01', '2030-01-31');
+    expect(saved).toEqual(['folie-event-ventes-2030-01-01-2030-01-31.csv']);
   });
 
   it('les panneaux reçoivent la société, et la page n’est relue que si quelque chose a changé', async () => {

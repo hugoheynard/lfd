@@ -1,0 +1,90 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="À rembourser"
+      subtitle="Commandes payées sans place, ou dont un billet payé a été annulé."
+    />
+    @if (!canRead()) {
+      <fold-callout variant="info" data-missing-right>
+        Cette liste montre des noms et des e-mails : elle demande le droit de lecture sur « Folie
+        Event — Inscrits ».
+      </fold-callout>
+    } @else {
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des commandes à rembourser…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Les commandes à rembourser n’ont pas pu être lues">
+            <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @for (row of rows(); track row.due.purchaseId) {
+            <fold-card surface="sunken">
+              <div class="due" data-due>
+                <fold-element-title
+                  variant="caps"
+                  [title]="row.due.name"
+                  [subtitle]="row.subtitle"
+                  [level]="3"
+                />
+                <p class="text">{{ row.reason }}</p>
+                @if (canRefund() || canMark()) {
+                  <div class="actions">
+                    @if (canRefund()) {
+                      <button
+                        foldButton
+                        type="button"
+                        size="sm"
+                        [attr.aria-label]="'Rembourser la commande de ' + row.due.name"
+                        [disabled]="gesture.busy()"
+                        (click)="refund(row.due)"
+                        data-refund
+                      >
+                        Rembourser
+                      </button>
+                    }
+                    @if (canMark()) {
+                      <fold-inline-confirm
+                        [message]="row.confirmation"
+                        [labels]="{ confirm: 'Oui, c’est déjà remboursé', cancel: 'Annuler' }"
+                        (confirmed)="markByHand(row.due)"
+                      >
+                        <button
+                          foldButton
+                          type="button"
+                          emphasis="soft"
+                          intent="neutral"
+                          size="sm"
+                          [attr.aria-label]="
+                            'Déjà remboursé à la main : commande de ' + row.due.name
+                          "
+                          [disabled]="gesture.busy()"
+                          [loading]="marking() === row.due.purchaseId"
+                          data-by-hand
+                        >
+                          Déjà remboursé à la main
+                        </button>
+                      </fold-inline-confirm>
+                    }
+                  </div>
+                }
+              </div>
+            </fold-card>
+          } @empty {
+            <fold-empty-state
+              icon="receipt"
+              title="Rien à rembourser"
+              subtitle="Aucune commande payée n’attend son argent."
+            />
+          }
+          @if (gesture.refusal(); as message) {
+            <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+          }
+        }
+      }
+    }
+  </div>
+</fold-card>

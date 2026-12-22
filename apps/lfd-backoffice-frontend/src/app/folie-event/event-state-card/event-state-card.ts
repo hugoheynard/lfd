@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { FolieEventEventView } from '@lfd/backoffice-contracts';
+import type {
+  FolieEventCancellationPreviewView,
+  FolieEventEventView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -15,11 +26,16 @@ import {
 import { NotifyService } from '../../notify.service';
 import { Gesture } from '../data/gesture';
 import { dayLabel, STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
+import { RefundsService } from '../data/refunds.service';
 import { type EventMove, TicketedEventsService } from '../data/ticketed-events.service';
 import {
   CancelEventPanel,
   type CancelEventPanelData,
 } from '../cancel-event-panel/cancel-event-panel';
+import {
+  CancelPaidEventPanel,
+  type CancelPaidEventPanelData,
+} from '../cancel-paid-event-panel/cancel-paid-event-panel';
 
 interface Move {
   readonly move: EventMove;
@@ -64,7 +80,8 @@ const MOVES: Readonly<Record<FolieEventEventView['status'], readonly Move[]>> = 
 
 const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
   draft: 'Seule l’équipe le voit. Tout se modifie encore.',
-  published: 'Prêt pour le public. Pour changer le lieu ou les séances, repassez-le en brouillon.',
+  published:
+    'Prêt pour le public. Pour changer le lieu ou les séances, repassez-le en brouillon ; pour reporter une séance déjà vendue, suspendez-le.',
   paused: 'Mis de côté sans être annulé.',
   cancelled: 'C’est définitif. Copiez-le pour refaire la soirée.',
   archived: 'Rangé. Restaurez-le pour le reprendre.',
@@ -74,6 +91,10 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
  * **L'état de l'événement et ses passages.** Seuls les gestes possibles
  * s'affichent ; un refus du serveur — la liste de ce qui manque pour publier —
  * reste sous les yeux pendant qu'on le règle.
+ *
+ * Annuler dépend de l'argent : une soirée payante demande le droit des
+ * remboursements, parce que l'annulation simple annulerait les billets en
+ * gardant l'argent.
  */
 @Component({
   selector: 'app-fe-event-state-card',
@@ -92,12 +113,15 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
 })
 export class EventStateCard {
   private readonly api = inject(TicketedEventsService);
+  private readonly refunds = inject(RefundsService);
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
   protected readonly gesture = new Gesture();
 
   readonly event = input.required<FolieEventEventView>();
   readonly canWrite = input(false);
+  /** Rembourser : le droit d'écrire aux remboursements. */
+  readonly canRefund = input(false);
   readonly changed = output();
 
   protected readonly label = computed(() => STATUS_LABELS[this.event().status]);
@@ -110,10 +134,22 @@ export class EventStateCard {
     const ownedByCalendar = status === 'archived' && origin !== null;
     return this.canWrite() && !ownedByCalendar ? MOVES[status] : [];
   });
-  readonly cancellable = computed(() => {
+  private readonly cancelOpen = computed(() => {
     const { status } = this.event();
-    return this.canWrite() && (status === 'published' || status === 'paused');
+    return status === 'published' || status === 'paused';
   });
+  private readonly hasPaidTicketType = computed(() =>
+    this.event().ticketTypes.some(({ priceCents }) => priceCents > 0),
+  );
+  readonly cancellable = computed(
+    () => this.cancelOpen() && (this.canRefund() || (this.canWrite() && !this.hasPaidTicketType())),
+  );
+  /** L'annulation existe, mais il manque à la personne le droit de rendre l'argent. */
+  readonly needsRefundRight = computed(
+    () => this.cancelOpen() && this.canWrite() && !this.canRefund() && this.hasPaidTicketType(),
+  );
+  /** L'aperçu n'a trouvé aucun argent : l'annulation simple est au droit du programme. */
+  protected readonly needsProgrammeRight = signal(false);
   readonly archivable = computed(
     () => this.canWrite() && this.event().status === 'draft' && this.event().origin === null,
   );
@@ -129,12 +165,57 @@ export class EventStateCard {
     this.changed.emit();
   }
 
+  /** Avec le droit de rembourser, l'aperçu dit d'abord s'il y a de l'argent en jeu. */
   async cancel(): Promise<void> {
+    if (!this.cancellable() || this.gesture.busy()) {
+      return;
+    }
+    this.needsProgrammeRight.set(false);
+    if (!this.canRefund()) {
+      return this.openUnpaid();
+    }
+    const event = this.event();
+    let preview = null as FolieEventCancellationPreviewView | null;
+    await this.gesture.run(
+      'Ce qu’il y a à rembourser n’a pas pu être lu : rien n’est annulé. Réessayez.',
+      async () => {
+        preview = await this.refunds.cancellationPreview(event.id);
+      },
+    );
+    if (preview === null) {
+      return;
+    }
+    if (this.hasPaidTicketType() || involvesMoney(preview)) {
+      return this.openPaid({ event, preview });
+    }
+    if (this.canWrite()) {
+      return this.openUnpaid();
+    }
+    this.needsProgrammeRight.set(true);
+  }
+
+  private async openUnpaid(): Promise<void> {
     const { closed } = this.panels.open<CancelEventPanelData, true>(CancelEventPanel, {
       data: { event: this.event() },
     });
-    if ((await closed) === true) {
+    this.reloadIf(await closed);
+  }
+
+  private async openPaid(data: CancelPaidEventPanelData): Promise<void> {
+    const { closed } = this.panels.open<CancelPaidEventPanelData, true>(CancelPaidEventPanel, {
+      data,
+    });
+    this.reloadIf(await closed);
+  }
+
+  private reloadIf(cancelled: true | undefined): void {
+    if (cancelled === true) {
       this.changed.emit();
     }
   }
+}
+
+/** Des billets payés, même entrés, ou une commande payée sans place. */
+function involvesMoney(preview: FolieEventCancellationPreviewView): boolean {
+  return preview.purchases > 0 || preview.usedTickets > 0 || preview.unfulfilledPurchases > 0;
 }

@@ -4,6 +4,7 @@ import { permissionGuard } from '../auth/permission.guard';
 
 const PROGRAMME_READ = permissionGuard('folie_event_programme:read');
 const PROGRAMME_WRITE = permissionGuard('folie_event_programme:write');
+const REFUNDS_READ = permissionGuard('folie_event_refunds:read');
 const SETTINGS_READ = permissionGuard('folie_event_settings:read');
 const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
 
@@ -30,6 +31,20 @@ export const folieEventRoutes: Routes = [
     title: 'Événement — Folie Events',
     loadComponent: () =>
       import('./ticketed-event-page/ticketed-event-page').then((m) => m.TicketedEventPage),
+  },
+  {
+    path: 'evenements/:id/bilan',
+    canActivate: [PROGRAMME_READ],
+    title: 'Bilan — Folie Events',
+    loadComponent: () =>
+      import('./event-report-page/event-report-page').then((m) => m.EventReportPage),
+  },
+  {
+    path: 'evenements/:id/remboursements',
+    canActivate: [REFUNDS_READ],
+    title: 'Remboursements — Folie Events',
+    loadComponent: () =>
+      import('./event-refunds-page/event-refunds-page').then((m) => m.EventRefundsPage),
   },
   {
     path: 'rendez-vous',

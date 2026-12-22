@@ -1,0 +1,67 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Après la vente" />
+    <form class="subject" (submit)="$event.preventDefault(); saveRefund()">
+      <fold-checkbox
+        label="L’acheteur peut demander son remboursement"
+        hint="L’équipe valide chaque demande : rien n’est rendu sans elle."
+        [disabled]="!open()"
+        [(checked)]="refundAllowed"
+      />
+      @if (refundAllowed()) {
+        <fold-number-input
+          label="Jusqu’à combien d’heures avant la séance"
+          hint="De 0 à 720 heures. 0 : jusqu’au début de la séance."
+          required
+          integer
+          [min]="0"
+          [max]="maxHours"
+          [readOnly]="!open()"
+          [(value)]="refundHours"
+        />
+      }
+      @if (refundGesture.refusal(); as message) {
+        <fold-callout variant="alert" announce data-refund-refusal>{{ message }}</fold-callout>
+      }
+      @if (open()) {
+        <div class="actions">
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canSaveRefund()"
+            [loading]="refundGesture.busy()"
+            data-save-refund
+          >
+            Enregistrer le remboursement
+          </button>
+        </div>
+      }
+    </form>
+    <form class="subject" (submit)="$event.preventDefault(); saveSibil()">
+      <fold-checkbox
+        label="L’événement relève de SIBIL"
+        hint="Pour un spectacle vivant sous licence : sa billetterie se déclare chaque trimestre au ministère de la Culture. L’export SIBIL n’existe pas encore : la déclaration se fait à la main."
+        [disabled]="!open()"
+        [(checked)]="sibil"
+      />
+      @if (sibilGesture.refusal(); as message) {
+        <fold-callout variant="alert" announce data-sibil-refusal>{{ message }}</fold-callout>
+      }
+      @if (open()) {
+        <div class="actions">
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canSaveSibil()"
+            [loading]="sibilGesture.busy()"
+            data-save-sibil
+          >
+            Enregistrer SIBIL
+          </button>
+        </div>
+      }
+    </form>
+  </div>
+</fold-card>

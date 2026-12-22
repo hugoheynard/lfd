@@ -1,0 +1,33 @@
+<fold-page-layout title="Remboursements" separator>
+  @if (canReadEvent()) {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      label="L’événement"
+      [routerLink]="['/folie-event/evenements', id()]"
+    />
+  }
+  <p description data-subject>{{ subject() }}</p>
+  <div class="content">
+    <app-fe-refund-tracking-card
+      [eventId]="id()"
+      [revision]="revision()"
+      [canWrite]="canRefund()"
+      (changed)="moneyMoved()"
+    />
+    <app-fe-refund-wishes-card
+      [eventId]="id()"
+      [revision]="revision()"
+      [canWrite]="canRefund()"
+      (changed)="moneyMoved()"
+    />
+    <app-fe-refunds-due-card
+      [eventId]="id()"
+      [revision]="revision()"
+      [canRead]="canReadGuests()"
+      [canRefund]="canRefund()"
+      [canMark]="canWriteGuests()"
+      (changed)="moneyMoved()"
+    />
+  </div>
+</fold-page-layout>

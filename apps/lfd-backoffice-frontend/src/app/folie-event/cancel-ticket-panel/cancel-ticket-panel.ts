@@ -20,6 +20,8 @@ export interface CancelTicketPanelData {
   /** À qui le billet a été donné : le panneau le rappelle. */
   readonly holder: string;
   readonly ticket: FolieEventGuestTicketView;
+  /** Le billet vient d'une commande payée : l'annuler garde l'argent. */
+  readonly paid: boolean;
 }
 
 /** **Annuler un billet**, avec son motif. Ferme sur `true`. */

@@ -16,13 +16,20 @@ import {
   FoldDateComponent,
   FoldElementTitleComponent,
   FoldNumberInputComponent,
+  FoldPanelHostService,
   FoldTimeComponent,
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
 import { hoursOf, minutesFromHours } from '../data/amounts';
 import { Gesture } from '../data/gesture';
+import { startLabel } from '../data/labels';
+import type { ProgrammeChoices } from '../data/programme.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import {
+  RescheduleSessionPanel,
+  type RescheduleSessionPanelData,
+} from '../reschedule-session-panel/reschedule-session-panel';
 
 interface SessionDraft {
   /** `null` : une séance neuve. */
@@ -46,7 +53,8 @@ const NEW_SESSION: SessionDraft = {
 
 /**
  * **Les séances** : le jour, l'heure de Paris, la durée et les places. La liste
- * s'enregistre d'un bloc ; une séance retirée est archivée, pas effacée.
+ * s'enregistre d'un bloc ; une séance retirée est archivée, pas effacée. Vente
+ * suspendue, une séance se reporte seule, par son panneau.
  */
 @Component({
   selector: 'app-fe-event-sessions-card',
@@ -66,10 +74,15 @@ const NEW_SESSION: SessionDraft = {
 export class EventSessionsCard {
   private readonly api = inject(TicketedEventsService);
   private readonly notify = inject(NotifyService);
+  private readonly panels = inject(FoldPanelHostService);
   protected readonly gesture = new Gesture();
 
   readonly event = input.required<FolieEventEventView>();
   readonly editable = input(false);
+  /** L'événement est suspendu, et la personne écrit au programme. */
+  readonly reschedulable = input(false);
+  /** Les lieux que le report peut proposer. */
+  readonly venues = input<ProgrammeChoices['venues']>([]);
   readonly changed = output();
 
   private readonly saved = computed(() => JSON.stringify(draftsOf(this.event())));
@@ -80,6 +93,10 @@ export class EventSessionsCard {
   });
   protected readonly exceedsVenue = computed(() =>
     this.event().sessions.some((session) => session.exceedsVenue),
+  );
+  /** En ligne, le serveur refuse le report : la vente doit d'abord être suspendue. */
+  protected readonly pauseFirst = computed(
+    () => this.event().status === 'published' && this.event().sessions.length > 0,
   );
   readonly canSave = computed(
     () =>
@@ -105,6 +122,25 @@ export class EventSessionsCard {
     this.drafts.update((drafts) =>
       drafts.map((draft, i) => (i === index ? { ...draft, ...change } : draft)),
     );
+  }
+
+  protected rescheduleLabel(id: string): string {
+    const held = this.event().sessions.find((session) => session.id === id);
+    return `Reporter la séance du ${startLabel(held?.startsAt ?? null)}`;
+  }
+
+  async reschedule(id: string): Promise<void> {
+    const event = this.event();
+    const session = event.sessions.find((held) => held.id === id);
+    if (!this.reschedulable() || session === undefined) {
+      return;
+    }
+    const { closed } = this.panels.open<RescheduleSessionPanelData, true>(RescheduleSessionPanel, {
+      data: { event, session, venues: this.venues() },
+    });
+    if ((await closed) === true) {
+      this.changed.emit();
+    }
   }
 
   async save(): Promise<void> {

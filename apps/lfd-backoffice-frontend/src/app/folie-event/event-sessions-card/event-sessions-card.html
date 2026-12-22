@@ -11,6 +11,9 @@
         permis : le maximum se tient à la porte.
       </fold-callout>
     }
+    @if (pauseFirst()) {
+      <p class="note" data-pause-first>Pour reporter une séance, suspendez d’abord l’événement.</p>
+    }
     @for (draft of drafts(); track $index; let index = $index) {
       <div class="row" data-session>
         <fold-date
@@ -65,9 +68,22 @@
             Retirer
           </button>
         }
+        @if (reschedulable() && draft.id !== null) {
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="rescheduleLabel(draft.id)"
+            (click)="reschedule(draft.id)"
+            data-reschedule
+          >
+            Reporter
+          </button>
+        }
       </div>
     } @empty {
-      <p class="none">Aucune séance. Il en faut une à venir pour publier.</p>
+      <p class="note">Aucune séance. Il en faut une à venir pour publier.</p>
     }
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>

@@ -1,0 +1,85 @@
+<fold-panel-header title="Reporter la séance" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="reschedule-session" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="warning">
+      C’est définitif : les billets sont réémis à la nouvelle date avec un nouveau QR, l’ancien ne
+      passe plus, et chaque détenteur reçoit un e-mail.
+    </fold-callout>
+    <div class="pair">
+      <fold-date
+        label="Nouveau jour"
+        required
+        [value]="draft().day"
+        (valueChange)="set({ day: $event })"
+      />
+      <fold-time
+        label="Début"
+        hint="À l’heure de Paris."
+        required
+        [value]="draft().startTime"
+        (valueChange)="set({ startTime: $event })"
+      />
+      <fold-number-input
+        label="Durée (heures)"
+        required
+        [step]="0.5"
+        [min]="0"
+        [value]="draft().hours"
+        (valueChange)="set({ hours: $event })"
+      />
+      <fold-number-input
+        label="Portes (minutes avant)"
+        integer
+        [min]="0"
+        [value]="draft().doors"
+        (valueChange)="set({ doors: $event })"
+      />
+      <fold-number-input
+        label="Places"
+        required
+        integer
+        [min]="1"
+        [value]="draft().capacity"
+        (valueChange)="set({ capacity: $event })"
+      />
+    </div>
+    @if (venueEditable()) {
+      <fold-listbox
+        label="Lieu"
+        placeholder="Aucun lieu"
+        [options]="venueOptions()"
+        [value]="draft().venueId"
+        (valueChange)="set({ venueId: $event })"
+      />
+    } @else {
+      <p class="note" data-venue-kept>
+        Lieu : {{ venueName() }}. Il ne change pas ici : l’événement a d’autres séances au même
+        lieu.
+      </p>
+    }
+    <ul class="note">
+      <li>Un billet payé peut être remboursé sur demande jusqu’à la veille de la nouvelle date.</li>
+      <li>Les accès de la porte sont à rouvrir pour la nouvelle séance.</li>
+      <li>L’événement reste suspendu : remettez-le en ligne ensuite.</li>
+    </ul>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Ne pas reporter
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="reschedule-session"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Reporter la séance
+  </button>
+</fold-panel-footer>

@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import type { FolieEventGuestsPageView } from '@lfd/backoffice-contracts';
+import type {
+  FolieEventGuestsPageView,
+  FolieEventGuestView,
+  FolieEventPurchaseState,
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +11,7 @@ import { event, guest, guestTicket, settle } from '../__tests__/fixtures';
 import { type GuestsQuery, TicketingService } from '../data/ticketing.service';
 import { CancelTicketPanel } from '../cancel-ticket-panel/cancel-ticket-panel';
 import { OfferTicketsPanel } from '../offer-tickets-panel/offer-tickets-panel';
+import { RefundPurchasePanel } from '../refund-purchase-panel/refund-purchase-panel';
 import { EventGuestsCard, GUESTS_PAGE_SIZE } from './event-guests-card';
 
 const PAGE: FolieEventGuestsPageView = {
@@ -51,8 +56,12 @@ const READY = {
   ],
 };
 
-async function render(canWrite: boolean, closedWith?: unknown) {
-  const guests = vi.fn(async (_id: string, _query: GuestsQuery) => PAGE);
+async function render(
+  canWrite: boolean,
+  closedWith?: unknown,
+  { items = PAGE.items, canRefund = false }: Scene = {},
+) {
+  const guests = vi.fn(async (_id: string, _query: GuestsQuery) => ({ ...PAGE, items }));
   const open = vi.fn(() => ({ closed: Promise.resolve(closedWith) }));
   TestBed.configureTestingModule({
     providers: [
@@ -63,6 +72,7 @@ async function render(canWrite: boolean, closedWith?: unknown) {
   const fixture = TestBed.createComponent(EventGuestsCard);
   fixture.componentRef.setInput('event', event({ status: 'published', ...READY }));
   fixture.componentRef.setInput('canWrite', canWrite);
+  fixture.componentRef.setInput('canRefund', canRefund);
   const changed = vi.fn();
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
@@ -71,6 +81,17 @@ async function render(canWrite: boolean, closedWith?: unknown) {
   const root = fixture.nativeElement as HTMLElement;
   return { fixture, card: fixture.componentInstance, root, guests, open, changed };
 }
+
+interface Scene {
+  readonly items?: FolieEventGuestsPageView['items'];
+  readonly canRefund?: boolean;
+}
+
+function buyer(state: FolieEventPurchaseState): FolieEventGuestView {
+  return guest({ kind: 'purchase', id: `pu_${state}`, purchase: { state, totalCents: 3000 } });
+}
+
+const plain = (text: string | null | undefined) => (text ?? '').replace(/\s/gu, ' ');
 
 describe('EventGuestsCard', () => {
   it('liste les personnes et leurs billets ; seul un billet valide s’annule', async () => {
@@ -103,7 +124,7 @@ describe('EventGuestsCard', () => {
 
   it('un billet annulé prévient la fiche ; un panneau refermé sans geste, non', async () => {
     const done = await render(true, true);
-    await done.card.cancel('Ada', guestTicket());
+    await done.card.cancel(guest(), guestTicket());
     expect(done.open).toHaveBeenCalledWith(CancelTicketPanel, expect.anything());
     expect(done.changed).toHaveBeenCalledOnce();
     TestBed.resetTestingModule();
@@ -111,5 +132,51 @@ describe('EventGuestsCard', () => {
     await dismissed.card.offer();
     expect(dismissed.open).toHaveBeenCalledWith(OfferTicketsPanel, expect.anything());
     expect(dismissed.changed).not.toHaveBeenCalled();
+  });
+
+  /** Régression : un billet entré à la porte s'affichait « Annulé ». */
+  it('un billet entré se lit « Entré », et ne s’annule plus', async () => {
+    const { root } = await render(true, undefined, {
+      items: [guest({ tickets: [guestTicket({ state: 'used' })] })],
+    });
+    expect(root.querySelector('[data-ticket-state]')?.textContent).toContain('Entré');
+    expect(root.querySelector('[data-cancel]')).toBeNull();
+  });
+
+  it('une commande payée dit son montant ; son état ne se signale que s’il sort de l’ordinaire', async () => {
+    const { root } = await render(false, undefined, {
+      items: [buyer('paid'), buyer('paid_unfulfilled'), buyer('refunded')],
+      canRefund: true,
+    });
+    const [paid, unfulfilled, refunded] = [...root.querySelectorAll('[data-guest]')];
+    expect(plain(paid?.textContent)).toContain('Payé 30,00 € le');
+    expect(paid?.querySelector('[data-purchase-state]')).toBeNull();
+    expect(paid?.querySelector('[data-refund]')).not.toBeNull();
+    expect(unfulfilled?.textContent).toContain('Payée sans place');
+    expect(unfulfilled?.querySelector('[data-refund]')).not.toBeNull();
+    expect(refunded?.textContent).toContain('Remboursée');
+    expect(refunded?.querySelector('[data-refund]')).toBeNull();
+  });
+
+  it('sans le droit des remboursements, pas de « Rembourser »', async () => {
+    const { root } = await render(true, undefined, { items: [buyer('paid')] });
+    expect(root.querySelector('[data-refund]')).toBeNull();
+  });
+
+  it('rembourser ouvre le panneau, et prévient la fiche', async () => {
+    const { card, open, changed } = await render(false, true, { canRefund: true });
+    await card.refund(buyer('paid'));
+    expect(open).toHaveBeenCalledExactlyOnceWith(RefundPurchasePanel, {
+      data: { purchaseId: 'pu_paid', buyerName: 'Ada Lovelace' },
+    });
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('annuler un billet payé le dit au panneau', async () => {
+    const { card, open } = await render(true);
+    await card.cancel(buyer('paid'), guestTicket());
+    expect(open).toHaveBeenCalledExactlyOnceWith(CancelTicketPanel, {
+      data: { holder: 'Ada Lovelace', ticket: guestTicket(), paid: true },
+    });
   });
 });
