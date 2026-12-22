@@ -1,9 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { SectionTitle, orderDocuments, type OrderDocument } from '@lfd/b2b-ui/order';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ORDER_DOC_INVOICE,
+  SectionTitle,
+  orderDocuments,
+  type OrderDocument,
+} from '@lfd/b2b-ui/order';
 import { orderDocumentFileName, type AdminOrderView } from '@lfd/contracts';
 import { FoldButtonComponent } from 'fold-ng';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { blobRefusalMessage } from '../../shared/download/blob-refusal';
 import { PdfPrinter } from '../../shared/print-pdf/pdf-printer';
@@ -14,6 +20,7 @@ import { HandoverProofCard } from '../handover-proof-card/handover-proof-card';
 import { OrderDeliveryNotesCard } from '../order-delivery-notes-card/order-delivery-notes-card';
 import { OrderInvoicesCard } from '../order-invoices-card/order-invoices-card';
 import { OrderMailsCard } from '../order-mails-card/order-mails-card';
+import { OrderRetailInvoiceCard } from '../order-retail-invoice-card/order-retail-invoice-card';
 import { OrderSalesTermsCard } from '../order-sales-terms-card/order-sales-terms-card';
 import { AdminOrdersService } from '../orders.service';
 
@@ -53,6 +60,7 @@ const RECEIPT: OrderDocument = {
     OrderDeliveryNotesCard,
     OrderInvoicesCard,
     OrderMailsCard,
+    OrderRetailInvoiceCard,
     OrderSalesTermsCard,
     SectionTitle,
   ],
@@ -63,10 +71,16 @@ export class OrderDocumentsPanel {
   readonly order = input.required<AdminOrderView>();
   /** Avancé après une décision de départ : les bons de livraison se relisent. */
   readonly notesRefresh = input(0);
+  /** Une pièce est née ou partie : la fiche se relit. */
+  readonly changed = output();
 
   private readonly api = inject(AdminOrdersService);
   private readonly printer = inject(PdfPrinter);
   private readonly notify = inject(NotifyService);
+  private readonly permissions = inject(PermissionsStore);
+
+  /** La commande d'un particulier : l'API ne sert ce champ que pour elle. */
+  protected readonly retail = computed(() => this.order().receiptAvailable !== undefined);
 
   private readonly documents = computed<readonly OrderDocument[]>(() =>
     orderDocuments(this.order()),
@@ -75,11 +89,20 @@ export class OrderDocumentsPanel {
   protected readonly sheet = computed(() => this.documents().filter((d) => isOrderSheet(d.key)));
   /**
    * Les autres pièces de la commande elle-même, après les bons et factures : le
-   * reçu quand il existe, puis la facture du mois.
+   * reçu quand il existe, puis la facture du mois — tue quand la ligne « Facture »
+   * d'un particulier dit déjà où elle en est.
    */
   protected readonly others = computed<readonly OrderDocument[]>(() => [
     ...(this.order().receiptAvailable === true ? [RECEIPT] : []),
-    ...this.documents().filter((d) => !isOrderSheet(d.key)),
+    ...this.documents().filter(
+      (d) =>
+        !isOrderSheet(d.key) &&
+        !(
+          d.key === ORDER_DOC_INVOICE &&
+          this.retail() &&
+          this.permissions.can('b2b_accounting:read')
+        ),
+    ),
   ]);
   /** Le client que les documents impriment — il entre dans le nom des fichiers. */
   protected readonly customerName = computed(() => orderDocumentCustomer(this.order()));

@@ -88,6 +88,16 @@ describe('OrderInvoicesCard', () => {
     expect(rows[1]?.textContent).toContain('PDF pas encore disponible');
   });
 
+  it('« avoirs seulement » tait la facture, et relit quand on le demande', async () => {
+    const { fixture, asked } = await boot(() => Promise.resolve({ invoices: [INVOICE, CREDIT] }));
+    fixture.componentRef.setInput('creditNotesOnly', true);
+    fixture.componentRef.setInput('refresh', 1);
+    await fixture.whenStable();
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('[data-order-invoice]');
+    expect([...rows].map((row) => row.getAttribute('data-order-invoice'))).toEqual(['cn_1']);
+    expect(asked).toEqual(['o_1', 'o_1']);
+  });
+
   it('ne rend rien sans pièce', async () => {
     const { fixture } = await boot(() => Promise.resolve({ invoices: [] }));
     expect(

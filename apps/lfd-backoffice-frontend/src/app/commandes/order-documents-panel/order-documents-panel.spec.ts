@@ -23,6 +23,8 @@ import { DocumentRow } from '../document-row/document-row';
 import { OrderDeliveryNotesCard } from '../order-delivery-notes-card/order-delivery-notes-card';
 import { OrderInvoicesCard } from '../order-invoices-card/order-invoices-card';
 import { OrderMailsCard } from '../order-mails-card/order-mails-card';
+import { OrderRetailInvoiceCard } from '../order-retail-invoice-card/order-retail-invoice-card';
+import { RetailInvoiceService } from '../retail-invoice.service';
 import { OrderMailsStore } from '../order-mails.store';
 import { AdminOrdersService } from '../orders.service';
 import { OrderDocumentsPanel } from './order-documents-panel';
@@ -91,18 +93,26 @@ const PDF = new Blob(['%PDF-1.3'], { type: 'application/pdf' });
 async function render(
   notes: readonly AdminDeliveryNoteView[] = [NOTE],
   order: AdminOrderView = adminOrder(),
+  permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'mail_sends:read'],
 ) {
   const printer = { print: vi.fn(), download: vi.fn() };
   const sheetPdf = vi.fn(async () => PDF);
   const receiptPdf = vi.fn(async (_id: string): Promise<Blob> => PDF);
   const notifyError = vi.fn();
-  const permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'mail_sends:read'];
+  const desk = vi.fn(async (orderId: string) => ({
+    orderId,
+    orderNumber: 'ORD-9',
+    refusal: null,
+    prefill: { name: 'Jeanne', addressLines: [], countryCode: null, email: null },
+    invoice: null,
+  }));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       OrderMailsStore,
       { provide: PdfPrinter, useValue: printer },
       { provide: NotifyService, useValue: { error: notifyError } },
+      { provide: RetailInvoiceService, useValue: { desk } },
       {
         provide: AdminOrdersService,
         useValue: { sheetPdf, receiptPdf, mails: async () => ({ items: [MAIL] }) },
@@ -131,6 +141,7 @@ async function render(
         OrderDeliveryNotesCard,
         OrderInvoicesCard,
         OrderMailsCard,
+        OrderRetailInvoiceCard,
         SectionTitle,
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -144,7 +155,14 @@ async function render(
     await fixture.whenStable();
     fixture.detectChanges();
   }
-  return { el: fixture.nativeElement as HTMLElement, printer, sheetPdf, receiptPdf, notifyError };
+  return {
+    el: fixture.nativeElement as HTMLElement,
+    printer,
+    sheetPdf,
+    receiptPdf,
+    notifyError,
+    desk,
+  };
 }
 
 const group = (el: HTMLElement, key: string) => el.querySelector(`[data-doc-group="${key}"]`);
@@ -268,6 +286,28 @@ describe('OrderDocumentsPanel — l’onglet « Documents »', () => {
     expect(receipt(el)).toBeNull();
     TestBed.resetTestingModule();
     expect(receipt((await render()).el)).toBeNull();
+  });
+
+  it('un particulier : une seule facture à l’écran, la sienne', async () => {
+    const { el, desk } = await withReceipt();
+    expect(desk).toHaveBeenCalledWith('ord_9');
+    expect(el.querySelector('[data-retail-invoice="issuable"]')).not.toBeNull();
+    expect(el.querySelector('app-order-invoices-card')).toBeNull();
+    expect(el.querySelector('[data-order-document="invoice"]')).toBeNull();
+  });
+
+  it('un pro : sa carte de factures, et aucune lecture de facture de particulier', async () => {
+    const { el, desk } = await render();
+    expect(desk).not.toHaveBeenCalled();
+    expect(el.querySelector('app-order-retail-invoice-card')).toBeNull();
+    expect(el.querySelector('app-order-invoices-card')).not.toBeNull();
+  });
+
+  it('un particulier sans le droit de lecture comptable : aucun appel, la ligne « Facture » reste', async () => {
+    const { el, desk } = await render([NOTE], { ...adminOrder(), receiptAvailable: true }, []);
+    expect(desk).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-retail-invoice]')).toBeNull();
+    expect(el.querySelector('[data-order-document="invoice"]')).not.toBeNull();
   });
 
   it('un refus du reçu s’affiche avec la phrase du serveur, arrivée en fichier', async () => {

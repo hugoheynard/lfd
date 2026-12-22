@@ -1,0 +1,144 @@
+@if (shown()) {
+  @if (loadError(); as message) {
+    <fold-callout variant="alert" data-retail-invoice-load-error data-doc-state>
+      {{ message }}
+      <button foldButton size="sm" emphasis="soft" [loading]="refreshing()" (click)="refresh()">
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+  @if (desk(); as view) {
+    @if (view.invoice; as invoice) {
+      <app-document-row icon="receipt" [meta]="meta(invoice)" data-retail-invoice="issued">
+        <!-- Le numéro mène à la pièce dans la comptabilité. -->
+        <a rowTitle [routerLink]="['/finance/factures', invoice.invoiceId]">{{ invoice.number }}</a>
+        <!-- Un @if par bouton : à deux racines, le bloc tomberait hors de `[rowActions]`. -->
+        @if (invoice.documentAvailable) {
+          <button
+            rowActions
+            foldButton
+            size="sm"
+            emphasis="soft"
+            (click)="download(invoice)"
+            data-doc-download
+          >
+            Télécharger
+          </button>
+        }
+        @if (invoice.documentAvailable) {
+          <button
+            rowActions
+            foldButton
+            size="sm"
+            emphasis="soft"
+            (click)="print(invoice)"
+            data-doc-print
+          >
+            Imprimer
+          </button>
+        }
+        @if (!invoice.documentAvailable) {
+          <button
+            rowActions
+            foldButton
+            size="sm"
+            emphasis="soft"
+            [loading]="refreshing()"
+            (click)="refresh()"
+            data-retail-invoice-refresh
+          >
+            Actualiser
+          </button>
+        }
+        <div rowBelow class="below">
+          @if (!invoice.documentAvailable) {
+            <p class="line" data-retail-invoice-preparing>
+              Le PDF se prépare. Il sera là dans un instant.
+            </p>
+          }
+          <p class="line" data-retail-invoice-notice>{{ noticeLine(invoice) }}</p>
+          @if (invoice.notice.state === 'held') {
+            @if (canWrite()) {
+              <div class="gesture">
+                <fold-inline-confirm
+                  intent="primary"
+                  keepOpenOnConfirm
+                  [message]="sendMessage(invoice)"
+                  [labels]="{ confirm: 'Envoyer la facture', cancel: 'Revenir' }"
+                  [loading]="sending()"
+                  [open]="confirming()"
+                  (openChange)="confirming.set($event)"
+                  (confirmed)="send(invoice)"
+                >
+                  <button
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="outline"
+                    icon="mail"
+                    data-retail-invoice-send
+                  >
+                    Envoyer
+                  </button>
+                </fold-inline-confirm>
+              </div>
+            } @else {
+              <p class="line" data-retail-invoice-right>
+                Envoyer la facture demande le droit d’écriture sur Comptabilité.
+              </p>
+            }
+          }
+          @if (sendError(); as message) {
+            <fold-callout
+              appearance="inset"
+              variant="alert"
+              announce
+              data-retail-invoice-send-error
+              >{{ message }}</fold-callout
+            >
+          }
+        </div>
+      </app-document-row>
+      @if (invoice.creditedTtcCents > 0) {
+        <app-order-invoices-card [orderId]="view.orderId" creditNotesOnly [refresh]="reads()" />
+      }
+    } @else if (view.refusal !== null) {
+      <app-document-row icon="receipt" title="Facture" data-retail-invoice="refused">
+        <fold-callout
+          rowBelow
+          appearance="inset"
+          [variant]="refusalTone()"
+          data-retail-invoice-refusal
+          >{{ view.refusal }}</fold-callout
+        >
+      </app-document-row>
+    } @else {
+      <app-document-row
+        icon="receipt"
+        title="Facture"
+        meta="Pas encore établie. Seulement si le client la demande."
+        data-retail-invoice="issuable"
+      >
+        @if (canWrite()) {
+          <button
+            rowActions
+            foldButton
+            size="sm"
+            emphasis="soft"
+            (click)="establish(view)"
+            data-retail-invoice-open
+          >
+            Établir la facture
+          </button>
+        }
+        @if (!canWrite()) {
+          <p rowBelow class="line" data-retail-invoice-right>
+            Établir la facture demande le droit d’écriture sur Comptabilité.
+          </p>
+        }
+      </app-document-row>
+    }
+  } @else if (loadError() === null) {
+    <fold-loading size="sm" message="Lecture de la facture…" />
+  }
+}
