@@ -11,7 +11,13 @@ import {
 } from '@angular/core';
 import type { InitialCollectionMeansView } from '@lfd/backoffice-contracts';
 import type { CollectionMeansName } from '@lfd/contracts';
-import { FoldButtonComponent, FoldCardComponent, FoldElementTitleComponent } from 'fold-ng';
+import {
+  FoldButtonComponent,
+  FoldCardComponent,
+  FoldElementTitleComponent,
+  FoldEmptyStateComponent,
+  FoldLoadingStateComponent,
+} from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { longDay } from '../../comptabilite/collection-month-wording';
@@ -28,11 +34,15 @@ const MEANS_SENTENCES: Readonly<Record<CollectionMeansName, string>> = {
   card_link: 'Chaque facture part avec un lien de paiement, qu’il règle par carte.',
 };
 
+/** Le prélèvement choisi, avant sa signature : rien ne part encore. */
+const UNSIGNED_DEBIT =
+  'Ses factures seront prélevées une fois son RIB saisi et le mandat signé, juste en dessous.';
+
 /** L'état, sa phrase, et le seul geste qui convient. */
 interface MeansState {
   readonly label: string;
   readonly sentence: string;
-  readonly gesture: 'choose' | 'change' | 'none';
+  readonly gesture: 'choose' | 'change';
 }
 
 /**
@@ -52,6 +62,8 @@ interface MeansState {
     FoldButtonComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
+    FoldEmptyStateComponent,
+    FoldLoadingStateComponent,
   ],
   templateUrl: './collection-means-card.html',
   styleUrl: './collection-means-card.scss',
@@ -62,10 +74,13 @@ export class CollectionMeansCard {
   readonly companyId = input.required<string>();
   /** Ce qui est choisi ; `null` : pas encore lu, ou illisible. */
   readonly view = input.required<InitialCollectionMeansView | null>();
+  /** La lecture a échoué : la carte le dit, et offre de recommencer. */
+  readonly failed = input(false);
   /** Un mandat signé et actif : il vaut choix du prélèvement. */
   readonly signed = input(false, { transform: booleanAttribute });
 
   readonly choose = output<void>();
+  readonly retry = output<void>();
   readonly shownChange = output<ShownCollectionMeans | null>();
   readonly saved = output<void>();
 
@@ -73,24 +88,23 @@ export class CollectionMeansCard {
   protected readonly changing = signal(false);
   protected readonly canChange = computed(() => this.permissions.can('b2b_collection_means:write'));
 
-  protected readonly means = computed<MeansState>(() => {
+  /** `null` : rien à dire encore, la carte charge ou a échoué. */
+  protected readonly means = computed<MeansState | null>(() => {
     const view = this.view();
     if (view === null) {
-      return {
-        label: 'Moyen de paiement non lu',
-        sentence: 'Rechargez la page pour savoir comment ce client règle.',
-        gesture: 'none',
-      };
+      return null;
     }
     const chosen = view.chosen[0];
     if (chosen !== undefined) {
       const label = COLLECTION_MEANS_LABELS[chosen.means];
       return {
-        label:
-          chosen.effectiveAt === null
-            ? label
-            : `${label}, à partir du ${longDay(chosen.effectiveAt)}`,
-        sentence: MEANS_SENTENCES[chosen.means],
+        // Faux pour `null` ET pour un champ absent : une API pas encore déployée ne
+        // l'envoie pas, et la carte ne doit pas tomber pour une date.
+        label: chosen.effectiveAt ? `${label}, à partir du ${longDay(chosen.effectiveAt)}` : label,
+        sentence:
+          chosen.means === 'sepa_debit' && !this.signed()
+            ? UNSIGNED_DEBIT
+            : MEANS_SENTENCES[chosen.means],
         gesture: 'change',
       };
     }

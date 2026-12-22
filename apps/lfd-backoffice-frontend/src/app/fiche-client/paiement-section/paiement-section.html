@@ -104,6 +104,8 @@
           <app-collection-means-card
             [companyId]="id"
             [view]="initialMeans()"
+            [failed]="meansFailed()"
+            (retry)="onMeansSaved()"
             [signed]="debitable()"
             (choose)="openGrant()"
             (shownChange)="shownMeans.set($event)"

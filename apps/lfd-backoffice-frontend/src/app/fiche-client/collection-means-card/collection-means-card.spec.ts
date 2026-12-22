@@ -91,4 +91,26 @@ describe('CollectionMeansCard', () => {
     expect(buttons()).toEqual([]);
     expect(host.querySelector('[data-means-accounting-only]')).not.toBeNull();
   });
+
+  it('charge sans rien affirmer, et une lecture échouée se relance', async () => {
+    const { fixture, host } = await render(null);
+    expect(host.querySelector('fold-loading')).not.toBeNull();
+    expect(host.querySelector('[data-means-state]')).toBeNull();
+
+    let retried = 0;
+    fixture.componentInstance.retry.subscribe(() => (retried += 1));
+    fixture.componentRef.setInput('failed', true);
+    await fixture.whenStable();
+    host.querySelector<HTMLButtonElement>('[data-means-retry]')?.click();
+    expect(retried).toBe(1);
+  });
+
+  /** Régression : sans date d'effet dans la réponse, la carte restait « en chargement ». */
+  it('une réponse sans date d’effet se lit comme un moyen en vigueur', async () => {
+    const older = JSON.parse(
+      '{"requiresChoice":true,"onAccount":true,"chosen":[{"legalEntityId":"le1","means":"sepa_debit"}],"choices":[],"toConfirm":false}',
+    ) as InitialCollectionMeansView;
+    const { host } = await render(older);
+    expect(host.querySelector('[data-means-state]')?.textContent).toBe('Prélèvement SEPA.');
+  });
 });

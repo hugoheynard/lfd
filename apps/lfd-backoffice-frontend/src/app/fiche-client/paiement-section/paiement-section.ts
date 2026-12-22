@@ -297,6 +297,7 @@ export class PaiementSection {
 
   /** Ce qui est choisi pour ce client, lu sous le droit sociétés ; `null` tant qu'on ne sait pas. */
   protected readonly initialMeans = signal<InitialCollectionMeansView | null>(null);
+  protected readonly meansFailed = signal(false);
   private readonly toConfirm = computed(() => this.initialMeans()?.toConfirm === true);
 
   /** Où en est le dossier d'un client au compte. */
@@ -338,9 +339,11 @@ export class PaiementSection {
 
   /** Sans réponse, la section ne dit rien du choix : elle n'invente ni moyen, ni « à confirmer ». */
   private async loadMeans(id: string): Promise<void> {
+    this.meansFailed.set(false);
     try {
       this.initialMeans.set(await this.companies.initialCollectionMeans(id));
     } catch {
+      this.meansFailed.set(true);
       this.initialMeans.set(null);
     }
   }
