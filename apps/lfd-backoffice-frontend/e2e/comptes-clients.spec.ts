@@ -20,9 +20,9 @@ async function ouverture(page: Page, api: ComptesApiDouble): Promise<void> {
 }
 
 /** La fiche d'un compte déjà ouvert. */
-async function fiche(page: Page, api: ComptesApiDouble): Promise<void> {
+async function fiche(page: Page, api: ComptesApiDouble, onglet = 'identite'): Promise<void> {
   await api.install(page);
-  await page.goto(`/comptes-clients/${COMPANY_ID}/informations`);
+  await page.goto(`/comptes-clients/${COMPANY_ID}/informations?onglet=${onglet}`);
 }
 
 /** La carte d'un interlocuteur, repérée par son adresse. */
@@ -88,7 +88,7 @@ test.describe("l'accès est un état du contact, rattrapable", () => {
     // injoignable : le dossier existe, le client est dehors, et son adresse est
     // déjà sur la fiche.
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'utilisateurs');
 
     const holder = carte(page, 'jean@comptoir.fr');
     await expect(holder.getByText("n'a pas d'accès")).toBeVisible();
@@ -105,7 +105,7 @@ test.describe("l'accès est un état du contact, rattrapable", () => {
     // L'API est idempotente sur l'adresse : deux boutons pour un geste, ce
     // serait deux façons de se tromper.
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'utilisateurs');
 
     const holder = carte(page, 'jean@comptoir.fr');
     await holder.getByRole('button', { name: "Créer l'accès" }).click();
@@ -129,7 +129,7 @@ function roleField(page: Page): ReturnType<Page['getByRole']> {
 test.describe('ajouter un interlocuteur', () => {
   test("exige le RÔLE, et l'e-mail seul suffit pour le reste", async ({ page }) => {
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'utilisateurs');
 
     await page.getByRole('button', { name: 'Ajouter un contact' }).click();
     await page.getByLabel('E-mail').fill('lea@comptoir.fr');
@@ -156,7 +156,7 @@ test.describe('ajouter un interlocuteur', () => {
 
   test('ne propose JAMAIS de faire un second détenteur', async ({ page }) => {
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'utilisateurs');
 
     await page.getByRole('button', { name: 'Ajouter un contact' }).click();
     await roleField(page).click();
@@ -197,9 +197,9 @@ test.describe('retirer un moyen de paiement', () => {
     // boutons ordinaires, et derrière une saisie.
     const api = new ComptesApiDouble();
     api.grantedTerms = ['monthly'];
-    await fiche(page, api);
+    await fiche(page, api, 'danger');
 
-    const zone = page.locator('fold-danger-zone');
+    const zone = page.locator('app-payment-removals-zone');
     await expect(zone).toBeVisible();
 
     // Nulle part ailleurs sur la fiche on ne peut retirer ce crédit.
@@ -217,10 +217,10 @@ test.describe('retirer un moyen de paiement', () => {
   test("ne montre AUCUNE zone de danger quand il n'y a rien à retirer", async ({ page }) => {
     // Une section « dangereuse » toujours affichée cesse d'être lue.
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'facturation-paiement');
 
     await expect(page.getByText('Moyens de paiement')).toBeVisible();
-    await expect(page.locator('fold-danger-zone')).toHaveCount(0);
+    await expect(page.locator('app-payment-removals-zone fold-danger-zone')).toHaveCount(0);
   });
 });
 
@@ -234,7 +234,7 @@ test.describe("préférence d'acheminement", () => {
     // page défile dans le shell, pas dans la fenêtre, et un test qui interroge
     // le mauvais conteneur ne prouve rien.
     const api = new ComptesApiDouble();
-    await fiche(page, api);
+    await fiche(page, api, 'livraison');
 
     const section = page.getByText("Préférences d'acheminement");
     await section.scrollIntoViewIfNeeded();
@@ -275,7 +275,7 @@ test.describe('corriger une adresse de livraison', () => {
         },
       },
     ];
-    await fiche(page, api);
+    await fiche(page, api, 'livraison');
 
     await page.getByRole('button', { name: "Actions de l'adresse" }).click();
     // `visible` : les menus fermés des autres lignes restent dans le DOM, et

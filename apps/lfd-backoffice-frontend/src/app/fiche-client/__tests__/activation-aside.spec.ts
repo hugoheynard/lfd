@@ -183,16 +183,16 @@ describe('rail Activation du compte', () => {
     expect(host.textContent).toContain('Compte résilié');
   });
 
-  it('offre « Mettre en pause » et « Résilier » sur un compte actif', () => {
+  it('n’offre que « Mettre en pause » sur un compte actif : résilier vit dans l’onglet Danger', () => {
     const { host } = render({ status: 'active' });
     const labels = [...host.querySelectorAll('button')].map((b) => b.textContent?.trim());
-    expect(labels).toEqual(['Mettre en pause', 'Résilier le compte']);
+    expect(labels).toEqual(['Mettre en pause']);
   });
 
-  it('offre « Réactiver » et « Résilier » sur un compte suspendu : une suspension est toujours humaine', () => {
+  it('n’offre que « Réactiver » sur un compte suspendu : une suspension est toujours humaine', () => {
     const { host } = render({ status: 'suspended' });
     const labels = [...host.querySelectorAll('button')].map((b) => b.textContent?.trim());
-    expect(labels).toEqual(['Réactiver le compte', 'Résilier le compte']);
+    expect(labels).toEqual(['Réactiver le compte']);
   });
 
   it("n'offre aucun geste sur un compte résilié", () => {

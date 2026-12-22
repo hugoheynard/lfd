@@ -396,7 +396,7 @@ Back-office, `apps/lfd-backoffice-frontend/src/app/` :
   ligne par sous-compte, « Créer un sous-compte »
   (`panels/sub-account-panel/`), « Rattacher un compte client existant »
   (`panels/attach-sub-account-panel/`). La case « compte de groupe, sans
-  livraison » vit dans l'onglet Informations, sous l'identité
+  livraison » vit dans Informations › Identité
   (`group-account-card/`, déplacée le 2026-10-20). Sur un
   sous-compte : le bandeau « Site de / Entité rattachée à »
   (`parent-banner/`), la carte des sous-comptes floutée sous un cadenas
@@ -420,7 +420,7 @@ Back-office, `apps/lfd-backoffice-frontend/src/app/` :
   derrière un `fold-inline-confirm`, sous `b2b_companies:write`.
 - **Sur la fiche de l'enfant, en lecture** : `follow-parent-toggle/` dit
   l'état de chaque aspect et sa date, dans son onglet (Contacts dans
-  Informations, Tarif dans Tarifs via `pricing-follow/`), avec « Régler depuis
+  Informations › Utilisateurs, Tarif dans Tarifs via `pricing-follow/`), avec « Régler depuis
   _Principal_ » ; le bandeau renvoie au même endroit. La forme de prélèvement
   (`payer-billing-mode-card/`) et les impayés détachés
   (`detached-unpaid-card/`) restent sur la fiche du site.

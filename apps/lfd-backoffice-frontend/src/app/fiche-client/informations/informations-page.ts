@@ -1,14 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
+  Injector,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
-  type WritableSignal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   FoldAsideLayoutComponent,
@@ -16,10 +19,14 @@ import {
   FoldCalloutComponent,
   FoldInlineConfirmComponent,
   FoldCardComponent,
+  FoldDisclosureComponent,
   FoldEmptyStateComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
+  FoldNavLayoutComponent,
   FoldPageSectionComponent,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
 } from 'fold-ng';
 import {
   CompanyActivationChecklist,
@@ -41,9 +48,14 @@ import { AdminCompaniesService } from '../../comptes-clients/admin-companies.ser
 import { CompanyDetailStore } from '../../comptes-clients/company-cache/company-detail.store';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { AccountDeletionZone } from '../account-deletion-zone/account-deletion-zone';
+import { AccountTerminationZone } from '../account-termination-zone/account-termination-zone';
 import { DeletedAccountBanner } from '../deleted-account-banner/deleted-account-banner';
 import { ActivationAside } from '../activation-aside/activation-aside';
 import { HolderPicker, type HolderChoice } from '../holder-picker/holder-picker';
+import {
+  PaymentRemovalsZone,
+  type PaymentRemovalKey,
+} from '../payment-removals-zone/payment-removals-zone';
 import { PaiementSection } from '../paiement-section/paiement-section';
 import { PayerBillingModeCard } from '../payer-billing-mode-card/payer-billing-mode-card';
 import { BillingModeChoice } from '../billing-mode-choice/billing-mode-choice';
@@ -56,6 +68,12 @@ import { FicheClientActions } from './fiche-client.actions';
 import { FicheClientFacade } from './fiche-client.facade';
 import { FicheClientPanels } from './fiche-client.panels';
 import { FicheClientStore } from './fiche-client.store';
+import {
+  informationTabs,
+  injectInformationTab,
+  tabOfStep,
+  type InformationTab,
+} from './information-tabs';
 import { followsBilling, openingSteps } from './activation-steps';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { SiteIdentityCard } from '../site-identity-card/site-identity-card';
@@ -68,15 +86,15 @@ import { GroupAccountCard } from '../group-account-card/group-account-card';
 import { InHousePayerCard } from '../in-house-payer-card/in-house-payer-card';
 import { KbisCertification } from '../kbis-certification/kbis-certification';
 import { frenchDay, kbisAgeNote, kbisAgeTone } from '../../comptes-clients/kbis-age-wording';
+import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { parisToday } from '../../shared/paris-today';
 import { kbisAgeOf } from '@lfd/backoffice-contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
 import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
-import { UiPrefsStore } from '../../shared/ui-prefs/ui-prefs.store';
 
-/** L'espace de rangement des sections repliées de cet onglet. */
-const FOLD_SCOPE = 'fiche-client.informations';
+/** Le seuil où le bandeau de la fiche se resserre aussi. */
+const PHONE_QUERY = '(max-width: 768px)';
 
 /**
  * Fiche **détail** d'un compte client (staff) — reflète l'**état d'activation**
@@ -109,6 +127,7 @@ const FOLD_SCOPE = 'fiche-client.informations';
     ReplacedWindowsAddresses,
   ],
   imports: [
+    NgTemplateOutlet,
     KbisCertification,
     GroupAccountCard,
     InHousePayerCard,
@@ -119,10 +138,14 @@ const FOLD_SCOPE = 'fiche-client.informations';
     FoldCalloutComponent,
     FoldInlineConfirmComponent,
     FoldCardComponent,
+    FoldDisclosureComponent,
     FoldEmptyStateComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldNavLayoutComponent,
     FoldPageSectionComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
     ChorusRoutingCard,
     ChorusServiceCard,
     ExternalOrderNumberCard,
@@ -136,8 +159,10 @@ const FOLD_SCOPE = 'fiche-client.informations';
     CompanyActivationChecklist,
     ActivationAside,
     AccountDeletionZone,
+    AccountTerminationZone,
     DeletedAccountBanner,
     PaiementSection,
+    PaymentRemovalsZone,
     FollowParentToggle,
     SiteIdentityCard,
     SiteNameCard,
@@ -168,31 +193,38 @@ export class InformationsPage {
    */
   protected readonly canManage = computed(() => this.permissions.can('b2b_companies:write'));
 
-  private readonly uiPrefs = inject(UiPrefsStore);
+  private readonly injector = inject(Injector);
+  private readonly tabState = injectInformationTab();
 
-  /**
-   * L'état replié de chaque section, retenu d'une visite à l'autre — le même
-   * mécanisme que la fiche produit. Un signal par clé, lu dans le stockage UNE
-   * fois : une lecture dans un `computed` en ferait une source de vérité que
-   * rien n'invalide.
-   */
-  private readonly openState = new Map<string, WritableSignal<boolean>>();
+  /** Un compte déjà supprimé n'a plus rien à supprimer : son onglet disparaît. */
+  protected readonly deletable = computed(() => {
+    const company = this.fiche.company();
+    return company !== null && company.archivedAt === null;
+  });
 
-  /** Le signal d'ouverture d'une section, créé à la demande, déployée par défaut. */
-  protected sectionOpen(key: string): WritableSignal<boolean> {
-    const existing = this.openState.get(key);
-    if (existing !== undefined) {
-      return existing;
-    }
-    const created = signal(this.uiPrefs.isOpen(FOLD_SCOPE, key, true));
-    this.openState.set(key, created);
-    return created;
+  /** Ce que la section de paiement dit retirable, montré dans l'onglet Danger. */
+  protected readonly removals = computed(() => this.payment()?.dangerous() ?? []);
+  protected readonly removing = computed(() => this.payment()?.busy() ?? false);
+
+  protected removePayment(key: PaymentRemovalKey): void {
+    void this.payment()?.runDanger(key);
   }
 
-  /** Le pli est un choix : on le retient. */
-  protected setSectionOpen(key: string, open: boolean): void {
-    this.sectionOpen(key).set(open);
-    this.uiPrefs.setOpen(FOLD_SCOPE, key, open);
+  /** Un compte supprimé garde l'onglet tant qu'il lui reste un crédit ou un mandat. */
+  protected readonly hasDangerTab = computed(() => this.deletable() || this.removals().length > 0);
+
+  protected readonly tabItems = computed(() =>
+    informationTabs(this.fiche.libSteps(), this.hasDangerTab()),
+  );
+
+  /** L'onglet de l'adresse, ou « Identité » quand il n'est pas offert à ce compte. */
+  protected readonly activeTab = computed<InformationTab>(() => {
+    const wanted = this.tabState.tab();
+    return this.tabItems().some((tab) => tab.key === wanted) ? wanted : 'identity';
+  });
+
+  protected chooseTab(tab: InformationTab): void {
+    void this.tabState.choose(tab);
   }
 
   /** Saisie d'ouverture — le strict nécessaire pour que la société existe. */
@@ -333,22 +365,66 @@ export class InformationsPage {
       this.fiche.libSteps().length > 0,
   );
 
+  private readonly phone = narrowViewport(PHONE_QUERY);
+
+  /**
+   * L'encart et la barre des onglets se collent-ils au bandeau ? Au téléphone, sur
+   * un compte créé. Un compte supprimé dit d'abord qu'il l'est : rien ne passe
+   * avant son bandeau.
+   */
+  protected readonly glued = computed(() => this.phone() && this.deletable());
+
+  /** Résilier s'offre à un compte ouvert, en pause comprise : ni en attente, ni déjà clos. */
+  protected readonly terminable = computed(
+    () => this.fiche.status() !== 'pending' && this.fiche.status() !== 'terminated',
+  );
+
+  /**
+   * La carte d'état du compte. Au téléphone, le bandeau dit déjà le statut : elle
+   * n'y reste que si elle porte un geste à faire — activer, ou rendre l'accès.
+   */
+  protected readonly showsStatusCard = computed(() => {
+    const status = this.fiche.status();
+    return !this.fiche.draft() && (!this.glued() || status === 'pending' || status === 'suspended');
+  });
+
+  /** L'encart prend-il la forme d'une bande qui se replie ? */
+  protected readonly foldsChecklist = computed(() => this.glued() && this.showChecklist());
+
+  /** Déployée d'office sur un compte en attente : ces pièces y sont le travail à faire. */
+  protected readonly checklistOpen = linkedSignal(() => this.fiche.status() === 'pending');
+
+  /** La ligne de la bande (mots de Hugo, 2026-12-22). */
+  protected readonly checklistSummary = computed(() => {
+    const count = this.fiche.libSteps().length;
+    if (count === 0) {
+      return this.checklistReady() ? 'Dossier complet' : 'Dossier incomplet';
+    }
+    return `Dossier incomplet · ${count} action${count > 1 ? 's' : ''} à mener`;
+  });
+
   /** La section des moyens de paiement, où se règlent le RIB et le mandat. */
   private readonly payment = viewChild(PaiementSection);
   /** La carte Chorus Pro, que l'étape « Fiche Chorus relevée » amène sous les yeux. */
   private readonly chorus = viewChild(ChorusRoutingCard);
 
   /**
-   * Le geste d'une ligne de l'encart. Le RIB et le mandat n'ont pas de panneau :
-   * ils vivent dans la section de paiement, qu'on amène sous les yeux.
+   * Le geste d'une ligne de l'encart : d'abord l'onglet où l'étape se règle,
+   * puis son geste. Le RIB, le mandat et la fiche Chorus n'ont pas de panneau,
+   * on amène leur carte sous les yeux — et une carte ne défile qu'affichée,
+   * d'où l'attente du rendu.
    */
-  protected onStepAction(key: string): void {
+  protected async onStepAction(key: string): Promise<void> {
+    const tab = tabOfStep(key);
+    if (tab !== null && tab !== this.activeTab()) {
+      await this.tabState.choose(tab);
+    }
     if (key === 'bank_account' || key === 'mandate') {
-      this.payment()?.reveal(key);
+      afterNextRender(() => this.payment()?.reveal(key), { injector: this.injector });
       return;
     }
     if (key === 'chorus') {
-      this.chorus()?.reveal();
+      afterNextRender(() => this.chorus()?.reveal(), { injector: this.injector });
       return;
     }
     this.fiche.openStep(key);

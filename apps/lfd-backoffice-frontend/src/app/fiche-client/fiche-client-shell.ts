@@ -146,7 +146,7 @@ const ALL_TABS: readonly GuardedTab[] = [
   },
   {
     key: 'facturation',
-    label: 'Facturation',
+    label: 'Factures',
     link: 'facturation',
     icon: 'receipt',
     permission: null,

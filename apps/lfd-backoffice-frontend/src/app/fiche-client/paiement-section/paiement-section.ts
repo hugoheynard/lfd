@@ -32,9 +32,7 @@ import {
   FoldCalloutComponent,
   FoldDateComponent,
   FoldCardComponent,
-  FoldDangerZoneComponent,
   FoldElementTitleComponent,
-  FoldInlineConfirmComponent,
   FoldPanelHostService,
   FoldPageSectionComponent,
   FoldTimelineComponent,
@@ -60,6 +58,10 @@ import { MandateOptionsSection } from '../mandate-options-section/mandate-option
 import { NotifyService } from '../../notify.service';
 import { MandatesService } from '../mandat/mandates.service';
 import { mintBlockerLines } from '../mandat/mint-blockers';
+import type {
+  PaymentRemoval,
+  PaymentRemovalKey,
+} from '../payment-removals-zone/payment-removals-zone';
 import { isProofConflict } from '../mandat/proof-conflict';
 
 /** Une ligne de la section : un moyen de règlement, et où il en est. */
@@ -69,22 +71,6 @@ interface PaymentMeanRow {
   readonly granted: boolean;
   /** Le client l'a demandé et il n'est pas encore accordé. */
   readonly requested: boolean;
-}
-
-/**
- * Un retrait possible, tel que la zone de danger l'affiche.
- *
- * `key` est soit un terme accordé, soit le mandat : une seule liste plutôt que
- * deux blocs, parce que du point de vue du client ce sont les mêmes dégâts —
- * quelque chose qu'il avait ne l'est plus.
- */
-interface DangerousAction {
-  readonly key: DeferredTerm | 'mandate';
-  readonly label: string;
-  readonly consequence: string;
-  readonly question: string;
-  /** Le mot exact à taper pour confirmer. */
-  readonly match: string;
 }
 
 /**
@@ -140,9 +126,7 @@ const PROOF_REPLACED_ON_SIGN =
     FoldDateComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
-    FoldDangerZoneComponent,
     FoldElementTitleComponent,
-    FoldInlineConfirmComponent,
     FoldTimelineComponent,
   ],
   templateUrl: './paiement-section.html',
@@ -207,6 +191,8 @@ export class PaiementSection {
    * ses étapes « RIB du client » et « Mandat SEPA signé » en dépendent.
    */
   readonly debitSetupChange = output<void>();
+  /** On demande l'onglet Danger, où se retirent un crédit ou un mandat. */
+  readonly openRemovals = output<void>();
 
   protected readonly mandate = signal<PaymentMandateView | null>(null);
   /** Le schéma FIGÉ sur le mandat, pas celui de l'entité : c'est lui que le lot prélève. */
@@ -242,7 +228,7 @@ export class PaiementSection {
   protected readonly needsBank = computed(() =>
     this.blockerLines().some((line) => line.place === 'bank'),
   );
-  protected readonly busy = signal(false);
+  readonly busy = signal(false);
 
   constructor() {
     // La raison sociale et le SIREN sont LUS ici : quand le panneau d'identité
@@ -430,7 +416,11 @@ export class PaiementSection {
    * danger du tout : une section « dangereuse » toujours affichée cesse d'être
    * lue au bout de trois fiches.
    */
-  protected readonly dangerous = computed<readonly DangerousAction[]>(() => {
+  readonly dangerous = computed<readonly PaymentRemoval[]>(() => {
+    // Un organisme public n'a qu'un moyen, qui ne se retire pas.
+    if (this.publicDeadline() !== null) {
+      return [];
+    }
     const credits = this.grantedTerms().map((term) => ({
       key: term,
       // On retire un RÉGIME — le paiement au compte —, pas une somme : le mot
@@ -493,7 +483,7 @@ export class PaiementSection {
   }
 
   /** Exécute un retrait confirmé de la zone de danger. */
-  protected async runDanger(key: DeferredTerm | 'mandate'): Promise<void> {
+  async runDanger(key: PaymentRemovalKey): Promise<void> {
     if (key === 'mandate') {
       await this.revoke();
       return;
@@ -635,28 +625,12 @@ export class PaiementSection {
   }
 
   /**
-   * Amène la zone de danger sous les yeux, plutôt que d'y dupliquer le geste.
-   *
-   * La révocation vit en bas de la fiche, derrière un mot à retaper — c'est
-   * voulu : une section dangereuse toujours visible cesse d'être lue. Mais elle
-   * était **introuvable depuis le mandat**, qui est l'endroit où l'on se pose la
-   * question. Le bouton ne révoque donc pas : il conduit.
-   *
-   * `smooth` et non un saut : un déplacement instantané vers une zone rouge fait
-   * croire à un changement d'écran, et on cherche alors ce qu'on vient de
-   * casser.
+   * Conduit à la zone de danger, plutôt que d'y dupliquer le geste : la question
+   * se pose devant le mandat, la révocation se confirme dans l'onglet Danger.
    */
   protected goToRevoke(): void {
-    this.dangerZone()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.openRemovals.emit();
   }
-
-  /**
-   * ⚠️ `viewChild` et non une référence de gabarit passée en paramètre : la zone
-   * de danger vit dans un `@if`, donc dans une vue imbriquée, et sa référence
-   * n'est pas visible depuis le bloc du mandat. Le compilateur le dit — encore
-   * faut-il ne pas prendre son refus pour un caprice.
-   */
-  private readonly dangerZone = viewChild('dangerZone', { read: ElementRef<HTMLElement> });
 
   /** La date saisie pour la signature — `AAAA-MM-JJ`, celle du papier. */
   protected readonly signedAt = signal('');

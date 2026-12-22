@@ -2,14 +2,6 @@
   display: block;
 }
 
-/* La zone de danger est devenue SŒUR de la carte, le titre de section étant
-   passé dedans. Elle pose donc son propre écart — sans lui, elle se collerait
-   à la carte et perdrait la distance qui est toute sa fonction. */
-fold-danger-zone {
-  display: block;
-  margin-top: var(--fold-space-lg);
-}
-
 /* ─── LE SOCLE ───────────────────────────────────────────────────────────────
    Il n'est pas une ligne de plus : c'est le plancher du système, actif pour
    tout le monde. Il prend donc une surface à lui — un fond doux et une bordure —
@@ -156,12 +148,6 @@ fold-danger-zone {
 .proof-pick:focus-within {
   outline: 2px solid var(--fold-color-primary);
   outline-offset: 1px;
-}
-
-.danger-lede {
-  margin: 0 0 var(--fold-space-sm);
-  font-size: var(--fold-text-sm);
-  color: var(--fold-color-text-muted);
 }
 
 /* Les mentions manquantes, une par ligne : une liste se relit, une phrase à virgules non. */

@@ -12,16 +12,18 @@
     dessous changent ; ceci ne change pas.
   -->
   <fold-page-section bleed stack class="masthead" foldSurface="chrome">
-    <!-- Le retour NOMME sa destination. « Retour » seul oblige à se souvenir
+    <!-- Trois blocs dans une grille : au téléphone, les actions montent sur la
+         ligne du retour et le nom garde la sienne. -->
+    <div class="masthead-head">
+      <!-- Le retour NOMME sa destination. « Retour » seul oblige à se souvenir
          d'où l'on vient — et on arrive ici depuis la liste, depuis le cockpit,
          depuis une recherche. Un lien, pas un bouton : c'est une navigation, et
          elle doit s'ouvrir dans un onglet si quelqu'un le demande. -->
-    <a class="masthead-back" routerLink="/commercial/comptes-clients">
-      <fold-icon name="chevron-left" size="sm" />
-      Comptes clients
-    </a>
+      <a class="masthead-back" routerLink="/commercial/comptes-clients">
+        <fold-icon name="chevron-left" size="sm" />
+        Comptes clients
+      </a>
 
-    <div class="masthead-head">
       <div class="masthead-identity">
         <h1 class="masthead-title">{{ title() }}</h1>
         @if (sheet(); as view) {
@@ -42,7 +44,7 @@
              « Contactée » au suivi commercial. Seulement à qui écrit la fiche. -->
         @if (canNoteContact()) {
           <button foldButton size="sm" emphasis="outline" icon="phone" (click)="noteContact()">
-            Noter un contact
+            <span class="masthead-action-label">Noter un contact</span>
           </button>
         }
         <button
@@ -52,7 +54,7 @@
           [emphasis]="isPinned() ? 'solid' : 'outline'"
           (click)="togglePin()"
         >
-          {{ isPinned() ? 'Épinglé' : 'Épingler' }}
+          <span class="masthead-action-label">{{ isPinned() ? 'Épinglé' : 'Épingler' }}</span>
         </button>
       </div>
     </div>

@@ -544,7 +544,7 @@ sa présence.
   la requête (`CompanyInvoicesReader`) : la société est l'acheteur, **ou** un bon
   de la pièce a été passé par elle — un site voit donc la facture entière de sa
   maison mère. Aucune donnée de paiement hormis la RUM figée.
-- **Back-office** : carte « Factures émises » de l'onglet « Facturation » de la
+- **Back-office** : carte « Factures émises » de l'onglet « Factures » de la
   fiche (`GET admin/companies/:companyId/invoices`), pièce sur
   `/comptabilite/factures/:id` (`GET admin/accounting/invoices/:invoiceId[/pdf]`,
   `b2b_accounting:read`).

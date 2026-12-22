@@ -271,20 +271,13 @@ describe('section Moyens de paiement — la zone de danger', () => {
     expect(inCards).not.toContain('Retirer');
   });
 
-  it('rassemble les retraits en zone de danger, avec le mot à taper', () => {
+  it('dit ce qui se retire, avec le mot à taper, sans l’afficher ici', () => {
     const { host, section } = render({ grantedTerms: ['monthly'] });
 
-    expect(host.querySelector('fold-danger-zone')).not.toBeNull();
+    expect(host.querySelector('fold-danger-zone')).toBeNull();
     expect(section['dangerous']()).toEqual([
       expect.objectContaining({ key: 'monthly', match: 'Paiement au compte' }),
     ]);
-  });
-
-  it("n'affiche aucune zone de danger quand il n'y a rien à retirer", () => {
-    // Une section « dangereuse » toujours affichée cesse d'être lue.
-    const { host } = render({});
-
-    expect(host.querySelector('fold-danger-zone')).toBeNull();
   });
 
   it('demande la fin de la RUM pour révoquer le mandat', async () => {

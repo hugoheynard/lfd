@@ -21,6 +21,7 @@ import { ParentBanner } from '../parent-banner/parent-banner';
 import { SubAccountNoticesCard } from '../sub-account-notices-card/sub-account-notices-card';
 import { SubAccountsCard } from '../sub-accounts-card/sub-accounts-card';
 import { SubAccountsHelp } from './sub-accounts-help';
+import { informationTabParams } from '../informations/information-tabs';
 
 /** Une ligne du rappel : un aspect, son état, et l'onglet où se trouve sa case. */
 export interface FollowReminder {
@@ -30,6 +31,8 @@ export interface FollowReminder {
   readonly since: string | null;
   readonly tab: string;
   readonly tabLabel: string;
+  /** Le sous-onglet visé, quand l'onglet en a. */
+  readonly params: Readonly<Record<string, string>>;
 }
 
 /**
@@ -37,10 +40,16 @@ export interface FollowReminder {
  * la facturation sur CET onglet (c'est elle qui fait un site), le tarif dans
  * Tarifs, les contacts en tête de la carte Contacts d'Informations.
  */
-const ASPECT_TABS: Readonly<Record<CompanyFollowAspect, { tab: string; tabLabel: string }>> = {
-  billing: { tab: 'sous-comptes', tabLabel: 'ci-dessus' },
-  pricing: { tab: 'tarifs', tabLabel: 'Tarifs' },
-  contacts: { tab: 'informations', tabLabel: 'Informations' },
+const ASPECT_TABS: Readonly<
+  Record<CompanyFollowAspect, Pick<FollowReminder, 'tab' | 'tabLabel' | 'params'>>
+> = {
+  billing: { tab: 'sous-comptes', tabLabel: 'ci-dessus', params: {} },
+  pricing: { tab: 'tarifs', tabLabel: 'Tarifs', params: {} },
+  contacts: {
+    tab: 'informations',
+    tabLabel: 'Informations',
+    params: informationTabParams('users'),
+  },
 };
 
 const ASPECTS: readonly CompanyFollowAspect[] = ['billing', 'pricing', 'contacts'];

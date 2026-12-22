@@ -480,38 +480,4 @@
       </div>
     </fold-page-section>
   </fold-card>
-
-  <!-- Zone de danger : elle reste HORS de la carte, à dessein. Tout ce qui
-       RETIRE quelque chose au client est rassemblé et tenu à distance des gestes
-       ordinaires — la mettre dans la même surface annulerait la distance qui est
-       toute sa fonction. Chaque action y demande le mot exact : retirer un
-       crédit ou une autorisation de prélever se répare mal, et se découvre au
-       pire moment — à la commande suivante, ou à l'échéance. -->
-  @if (dangerous().length > 0) {
-    <fold-danger-zone #dangerZone appearance="section" title="Zone de danger">
-      <p class="danger-lede">
-        Ces retraits prennent effet immédiatement pour le client. Tapez le mot demandé pour
-        confirmer.
-      </p>
-
-      @for (action of dangerous(); track action.key) {
-        <div class="pm-row">
-          <div class="pm-what">
-            <span class="pm-label">{{ action.label }}</span>
-            <span class="pm-note">{{ action.consequence }}</span>
-          </div>
-          <fold-inline-confirm
-            intent="danger"
-            [match]="action.match"
-            [message]="action.question"
-            [loading]="busy()"
-            [labels]="{ confirm: 'Retirer' }"
-            (confirmed)="runDanger(action.key)"
-          >
-            <button foldButton size="sm" emphasis="outline" intent="danger">Retirer</button>
-          </fold-inline-confirm>
-        </div>
-      }
-    </fold-danger-zone>
-  }
 }

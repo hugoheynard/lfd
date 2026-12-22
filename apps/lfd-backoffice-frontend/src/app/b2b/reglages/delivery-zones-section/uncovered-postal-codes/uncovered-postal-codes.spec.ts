@@ -59,7 +59,9 @@ describe('UncoveredPostalCodes', () => {
     expect(text(fixture)).toContain('73320');
     expect(text(fixture)).toContain('Tignes');
     expect(text(fixture)).toContain('et 1 autre');
-    expect(host.querySelector('a')?.getAttribute('href')).toBe('/comptes-clients/c1/informations');
+    expect(host.querySelector('a')?.getAttribute('href')).toBe(
+      '/comptes-clients/c1/informations?onglet=livraison',
+    );
   });
 
   it('« Ajouter un tarif » rend le code postal', async () => {

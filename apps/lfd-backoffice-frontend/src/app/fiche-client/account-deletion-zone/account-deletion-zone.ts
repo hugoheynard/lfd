@@ -25,7 +25,7 @@ const REASON_LABELS: Readonly<Record<Exclude<DeletionReasonChoice, 'other'>, str
 /**
  * « Supprimer le compte » — la zone de danger de la fiche staff.
  *
- * Distincte de la résiliation (rail Activation) : supprimer retire des listes
+ * Distincte de la résiliation (juste au-dessus, même onglet) : supprimer retire des listes
  * un compte créé par erreur ou en double, qui n'a jamais commandé ; résilier
  * clôt la relation avec un client qui part. Rien n'est effacé — le compte se
  * restaure.

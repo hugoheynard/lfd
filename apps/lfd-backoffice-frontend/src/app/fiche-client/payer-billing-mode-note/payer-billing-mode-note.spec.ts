@@ -137,7 +137,9 @@ describe('PayerBillingModeNote — le rappel du mode dans Facturation', () => {
     );
     const link = (fixture.nativeElement as HTMLElement).querySelector('a');
     expect(link?.textContent).toContain('Informations');
-    expect(link?.getAttribute('href')).toBe('/comptes-clients/c1/informations');
+    expect(link?.getAttribute('href')).toBe(
+      '/comptes-clients/c1/informations?onglet=facturation-paiement',
+    );
   });
 
   it('un site facturé chez son payeur nomme le payeur, sans lecture', async () => {

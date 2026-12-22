@@ -15,10 +15,11 @@ import { FoldCalloutComponent } from 'fold-ng';
 import { PermissionsStore } from '../../auth/permissions.store';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { LegalEntitiesService } from '../../comptabilite/legal-entities.service';
+import { informationTabParams } from '../informations/information-tabs';
 import { PayerBillingModeService } from '../facturation/payer-billing-mode.service';
 
 /**
- * **Le rappel du mode de facturation**, dans l'onglet Facturation : une ligne
+ * **Le rappel du mode de facturation**, dans l'onglet Factures : une ligne
  * qui dit le mode en vigueur et renvoie à Informations, où il se règle
  * (`payer-billing-mode-card`, déplacée le 2026-10-21 — un seul endroit pour
  * régler une chose).
@@ -34,6 +35,8 @@ import { PayerBillingModeService } from '../facturation/payer-billing-mode.servi
   templateUrl: './payer-billing-mode-note.html',
 })
 export class PayerBillingModeNote {
+  protected readonly tabParams = informationTabParams('billing');
+
   readonly company = input.required<AdminCompanyDetail>();
 
   private readonly entitiesApi = inject(LegalEntitiesService);

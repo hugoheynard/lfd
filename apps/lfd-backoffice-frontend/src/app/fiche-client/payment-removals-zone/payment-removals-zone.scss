@@ -1,0 +1,38 @@
+.lede {
+  margin: 0 0 var(--fold-space-sm);
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  padding: var(--fold-space-sm) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--fold-color-border-subtle);
+}
+
+/* Sous cette largeur, le geste passe à la ligne plutôt que de déborder. */
+.what {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: 2px;
+}
+
+fold-inline-confirm {
+  margin-inline-start: auto;
+}
+
+.label {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

@@ -116,12 +116,14 @@ lisent `isCompanyClosed`.
 
 ### 2.5 L'écran
 
-Fiche client, onglet Informations : la `fold-danger-zone` « Supprimer le
+Fiche client, Informations › Zone de danger : la `fold-danger-zone` « Supprimer le
 compte » (`fiche-client/account-deletion-zone/`), désarmée avec sa phrase
 quand il y a des commandes, un principal ou des sites ; un compte supprimé
 montre un bandeau (`deleted-account-banner/`) avec la date, l'auteur, le motif
-et « Restaurer le compte ». Le rail « État du compte » porte, lui, mettre en
-pause, réactiver et résilier.
+et « Restaurer le compte ». Juste au-dessus, « Résilier le compte »
+(`account-termination-zone/`), pour un compte actif ou en pause. Le rail « État du
+compte » porte activer, mettre en pause et réactiver ; au téléphone, il ne
+s'affiche que pour activer ou réactiver, et la pause rejoint la zone de danger.
 
 ## 3. Reste à faire
 

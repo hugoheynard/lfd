@@ -1,0 +1,17 @@
+/* Pause puis résiliation : du geste qui se défait à celui qui ne se défait pas. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
