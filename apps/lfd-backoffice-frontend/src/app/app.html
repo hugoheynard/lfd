@@ -903,7 +903,11 @@
       </p>
 
       @if (permissionsLoaded() && !noAccess()) {
-        <app-global-search />
+        <!-- Chargée une fois l'écran posé : ses contrats et ses formats pèsent
+             plus que la coquille ne peut porter au démarrage. -->
+        @defer (on idle) {
+          <app-global-search />
+        }
       }
 
       <div class="app-header-actions">
