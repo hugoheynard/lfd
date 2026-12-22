@@ -106,6 +106,8 @@ export const grantTermsPayloadSchema = z
     /**
      * Comment le client réglera, choisi en lui accordant le paiement au compte
      * (`documentation/comptabilite/plan-paiement-au-compte-en-procedure.md`).
+     * Obligatoire à un nouvel accord tant que rien n'est choisi : le serveur le
+     * juge, le contrat ne sait pas ce que ce client a déjà.
      */
     collectionMeans: collectionMeansSchema.optional(),
   })
