@@ -33,10 +33,13 @@ interface Harness {
   readonly errors: unknown[];
   readonly said: string[];
   readonly modes: { entity: string; company: string; mode: string }[];
+  /** Les accords posés à l'ouverture : `société:termes:moyen`. */
+  readonly grants: string[];
 }
 
 /** Le mode, posé par la route du premier choix : on peut le faire refuser. */
 let refuseMode: unknown = null;
+let refuseGrant = false;
 /** Les notes neutres de la dernière page montée. */
 let informed: string[] = [];
 
@@ -48,6 +51,7 @@ async function setup(create = vi.fn(() => Promise.resolve(CREATED))): Promise<Ha
   const errors: unknown[] = [];
   const said: string[] = [];
   const modes: { entity: string; company: string; mode: string }[] = [];
+  const grants: string[] = [];
   informed = [];
   TestBed.configureTestingModule({
     providers: [
@@ -69,9 +73,16 @@ async function setup(create = vi.fn(() => Promise.resolve(CREATED))): Promise<Ha
             modes.push({ entity: payload.legalEntityId, company, mode: payload.mode });
             return Promise.resolve();
           },
+          grantTerms: (company, terms, _revision, means): Promise<void> => {
+            if (refuseGrant) {
+              return Promise.reject(new Error('refusé'));
+            }
+            grants.push(`${company}:${terms.join()}:${String(means)}`);
+            return Promise.resolve();
+          },
         } satisfies Pick<
           AdminCompaniesService,
-          'create' | 'getById' | 'billingModeEntities' | 'setInitialBillingMode'
+          'grantTerms' | 'create' | 'getById' | 'billingModeEntities' | 'setInitialBillingMode'
         >,
       },
       {
@@ -127,7 +138,7 @@ async function setup(create = vi.fn(() => Promise.resolve(CREATED))): Promise<Ha
   vi.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(navigate);
   await Promise.resolve();
   await Promise.resolve();
-  return { page, fixture, fiche, create, navigate, errors, said, modes };
+  return { page, fixture, fiche, create, navigate, errors, said, modes, grants };
 }
 
 /** Remplit le bloc d'ouverture avec le minimum exigé. */
@@ -141,6 +152,7 @@ function fill(page: InformationsPage): void {
     vatNumber: '',
   });
   page['openingNature'].set('company');
+  page['openingPayment'].set('per_order');
   page['openingMode'].set({ kind: 'chosen', legalEntityId: 'le1', mode: 'weekly' });
   page['holder'].set({
     firstName: 'Jean',
@@ -208,6 +220,7 @@ describe('InformationsPage — ouverture d’un compte', () => {
       vatNumber: '',
     });
     page['openingNature'].set('company');
+    page['openingPayment'].set('per_order');
     page['openingMode'].set({ kind: 'not-required' });
 
     await page['createAccount']();
@@ -318,6 +331,59 @@ describe('InformationsPage — ouverture d’un compte', () => {
     // n'est pas celle du commercial.
     expect(page['identityDraft']().enseigne).toBe('  Le Comptoir  ');
     expect(fiche.creating()).toBe(false);
+  });
+});
+
+describe('Comment il paie se choisit à l’ouverture', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+    refuseMode = null;
+    refuseGrant = false;
+  });
+
+  it('rien n’est coché : le compte ne s’ouvre pas, et l’écran dit pourquoi', async () => {
+    const { page, fixture } = await setup();
+    fill(page);
+    page['openingPayment'].set(null);
+    fixture.detectChanges();
+
+    expect(page['canOpen']()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-opening-payment-missing]')).not.toBeNull();
+  });
+
+  it('au compte : l’accord part avec son moyen, après le mode', async () => {
+    const { page, grants, modes } = await setup();
+    fill(page);
+    page['openingPayment'].set('bank_transfer');
+    await page['createAccount']();
+
+    expect(modes).toHaveLength(1);
+    expect(grants).toEqual(['cmp_1:monthly:bank_transfer']);
+  });
+
+  it('à la commande : rien à accorder ; un organisme public n’a pas ce choix', async () => {
+    const { page, fixture, grants } = await setup();
+    fill(page);
+    await page['createAccount']();
+    expect(grants).toEqual([]);
+
+    page['openingPayment'].set(null);
+    page['chooseNature']('public');
+    page['identityDraft'].update((draft) => ({ ...draft, formeJuridique: 'public_state' }));
+    fixture.detectChanges();
+    expect(page['canOpen']()).toBe(true);
+  });
+
+  it('un accord refusé le dit : le compte existe, on va sur sa fiche', async () => {
+    refuseGrant = true;
+    const { page, errors, navigate } = await setup();
+    fill(page);
+    page['openingPayment'].set('sepa_debit');
+    await page['createAccount']();
+
+    expect(String(errors[0])).toContain("n'a pas pu être accordé");
+    expect(navigate).toHaveBeenCalled();
   });
 });
 

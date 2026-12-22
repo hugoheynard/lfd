@@ -91,6 +91,7 @@ import { parisToday } from '../../shared/paris-today';
 import { kbisAgeOf } from '@lfd/backoffice-contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
+import { OPENING_PAYMENT_OPTIONS, type OpeningPayment } from './opening-payment';
 import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
 
 /** Le seuil où le bandeau de la fiche se resserre aussi. */
@@ -301,9 +302,22 @@ export class InformationsPage {
   protected readonly openingModeMissing = computed(() =>
     initialBillingModeMissing(this.openingMode()),
   );
-  /** Ouvrir demande l'enseigne ET le mode ; la liste d'ouverture ne compte que l'enseigne. */
+  /**
+   * Comment il paiera — rien de coché. Un organisme public n'a pas ce choix : il
+   * règle au compte, par virement, et l'activation le pose.
+   */
+  protected readonly openingPayment = signal<OpeningPayment | null>(null);
+  protected readonly paymentOptions = OPENING_PAYMENT_OPTIONS;
+  protected readonly openingPaymentMissing = computed(
+    () => this.openingNature() !== 'public' && this.openingPayment() === null,
+  );
+  /** Ouvrir demande l'enseigne, le paiement ET le mode ; la liste d'ouverture ne compte que l'enseigne. */
   protected readonly canOpen = computed(
-    () => this.canCreate() && this.natureBlocker() === '' && !this.openingModeMissing(),
+    () =>
+      this.canCreate() &&
+      this.natureBlocker() === '' &&
+      !this.openingPaymentMissing() &&
+      !this.openingModeMissing(),
   );
 
   /** Le mode choisi à l'activation ; un site suit celui de son principal et n'en choisit pas. */
@@ -536,6 +550,7 @@ export class InformationsPage {
       this.identityDraft(),
       this.holder(),
       this.openingMode(),
+      this.openingNature() === 'public' ? null : this.openingPayment(),
     );
     if (id !== null) {
       void this.router.navigate(['/comptes-clients', id, 'informations'], { replaceUrl: true });

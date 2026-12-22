@@ -15,6 +15,8 @@ import { isStaleSheet } from '../../comptes-clients/sheet-revision';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import { NotifyService } from '../../notify.service';
 import type { HolderChoice } from '../holder-picker/holder-picker';
+import { COLLECTION_MEANS_LABELS } from '../collection-means-choice/collection-means-labels';
+import type { OpeningPayment } from './opening-payment';
 import type { InitialBillingMode } from '../facturation/initial-billing-mode';
 import { validUntil } from '../../admin/acces-en-attente/pending-access.model';
 
@@ -125,6 +127,30 @@ export class FicheClientActions {
       }
       this.notify.error(null, initialModeFailure(label, httpErrorMessage(error, '')));
       return false;
+    }
+  }
+
+  /**
+   * Accorde le paiement au compte dit à l'ouverture, avec son moyen. À la
+   * commande : rien à poser, c'est le socle. Le compte existe déjà : un échec ne
+   * défait rien, il se dit et se rattrape sur la fiche.
+   */
+  async applyOpeningPayment(companyId: string, payment: OpeningPayment | null): Promise<void> {
+    if (payment === null || payment === 'per_order') {
+      return;
+    }
+    const label = COLLECTION_MEANS_LABELS[payment];
+    try {
+      await this.service.grantTerms(companyId, ['monthly'], null, payment);
+      this.notify.success(`Paiement au compte accordé : ${label}.`);
+    } catch (error) {
+      const reason = httpErrorMessage(error, '');
+      const why = reason === '' ? '' : ` (${reason})`;
+      this.notify.error(
+        null,
+        `Le compte existe, mais le paiement au compte n'a pas pu être accordé${why}. ` +
+          'Accordez-le sur la fiche, onglet « Facturation et paiement ».',
+      );
     }
   }
 

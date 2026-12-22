@@ -116,6 +116,26 @@
                regard. Un bouton désactivé n'est pas focalisable : la phrase est
                donc du texte adjacent, lu dans l'ordre du document, et non un
                `aria-describedby` que personne n'atteindrait. -->
+          @if (openingNature() !== 'public') {
+            <fold-page-section
+              title="Comment il paie"
+              icon="banknote"
+              description="À la commande, par carte, ou au compte. Le RIB et le mandat se remplissent ensuite sur sa fiche."
+            >
+              <fold-card class="form">
+                <fold-listbox
+                  label="Paiement"
+                  required
+                  placeholder="Choisir comment il paie"
+                  [options]="paymentOptions"
+                  [value]="openingPayment()"
+                  (selectionChange)="openingPayment.set($event)"
+                  data-opening-payment
+                />
+              </fold-card>
+            </fold-page-section>
+          }
+
           <fold-page-section
             title="Mode de facturation"
             icon="calendar"
@@ -131,6 +151,10 @@
               <p class="open-blocker">Saisissez l'enseigne pour ouvrir le compte.</p>
             } @else if (natureBlocker(); as reason) {
               <p class="open-blocker" data-opening-nature-missing>{{ reason }}</p>
+            } @else if (openingPaymentMissing()) {
+              <p class="open-blocker" data-opening-payment-missing>
+                Choisissez comment ce client paie pour ouvrir le compte.
+              </p>
             } @else if (openingModeMissing()) {
               <p class="open-blocker" data-opening-mode-missing>
                 Choisissez le mode de facturation pour ouvrir le compte.
@@ -151,7 +175,7 @@
                ce qui reste à faire. Les masquer donnerait l'illusion d'un
                dossier terminé au moment où il commence. -->
           <fold-callout variant="info">
-            Adresses, KBIS, règlement et accès du client s'enregistrent
+            Adresses, KBIS, RIB et accès du client s'enregistrent
             <strong>section par section</strong>, dès que le compte est ouvert. Vous pourrez vous
             interrompre et reprendre : ce qui est enregistré est enregistré.
           </fold-callout>
