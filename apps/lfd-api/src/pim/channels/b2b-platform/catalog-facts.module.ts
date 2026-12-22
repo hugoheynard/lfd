@@ -2,7 +2,6 @@ import { CatalogFactsReader } from "./domain/ports/catalog-facts.reader.js";
 import { CatalogueCatalogFactsReader } from "./infrastructure/catalogue-catalog-facts.reader.js";
 import { Global, Module } from "@nestjs/common";
 
-import { AllergensModule } from "../../reference/allergens/allergens.module.js";
 import { CatalogueModule } from "../../catalogue/catalogue.module.js";
 import { OrderTimeLimitationModule } from "../../order-time-limitation/order-time-limitation.module.js";
 import { CatalogRulesEmitter } from "../../order-time-limitation/domain/ports/catalog-rules.emitter.js";
@@ -36,7 +35,6 @@ import { PublicationSequence } from "./products/publication-sequence.js";
   imports: [
     PimDatabaseModule,
     CatalogueModule,
-    AllergensModule,
     VatRatesModule,
     // Les contextes en service : la règle de complétude exige un taux pour
     // chacun (lot 2b).

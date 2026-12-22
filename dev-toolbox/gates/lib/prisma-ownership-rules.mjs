@@ -41,18 +41,27 @@ export function namesTableInSql(source, table) {
  * (`prisma.<modèle>`), par sa table en SQL, ou — s'il parle à Prisma — par la
  * relation suivie (`<relation>: {` dans un `select`, `include`, `where`).
  *
+ * `through` : la relation par laquelle on y arrive, quand le nom seul est trop
+ * courant (`entry` nomme aussi des écritures comptables). On n'accuse alors que
+ * `<through>: { select: { <relation>: {`.
+ *
  * @param {string} source
  * @param {string} model le délégué Prisma (`invoice`)
- * @param {{ table: string, relation: string }} declaration
+ * @param {{ table: string, relation: string, through?: string }} declaration
  */
-export function touchesDeclared(source, model, { table, relation }) {
+export function touchesDeclared(source, model, { table, relation, through }) {
   if (new RegExp(`\\bprisma\\s*\\.\\s*${model}\\b`, "u").test(source)) {
     return true;
   }
   if (namesTableInSql(source, table)) {
     return true;
   }
-  return /\bprisma\b/iu.test(source) && new RegExp(`\\b${relation}\\s*:\\s*\\{`, "u").test(source);
+  const followed = `${relation}\\s*:\\s*\\{`;
+  const path =
+    through === undefined
+      ? followed
+      : `${through}\\s*:\\s*\\{\\s*(?:select|include)\\s*:\\s*\\{\\s*${followed}`;
+  return /\bprisma\b/iu.test(source) && new RegExp(`\\b${path}`, "u").test(source);
 }
 
 /** `Invoice` → `invoice` : le nom du délégué Prisma d'un modèle. */

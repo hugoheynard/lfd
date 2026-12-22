@@ -20,7 +20,7 @@ import {
   type IngredientRecord,
 } from "../domain/ports/ingredient.repository.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
-import { AllergenEntryIdsReader } from "../../allergens/domain/ports/allergen-entry-ids.reader.js";
+import { AllergenEntryIdsReader } from "../../../../allergens/channels/choices/allergen-entry-ids.reader.js";
 
 interface AppellationJoin {
   readonly id: string;

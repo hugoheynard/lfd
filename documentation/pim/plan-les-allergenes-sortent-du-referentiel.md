@@ -1,6 +1,7 @@
 # Les allergènes sortent du référentiel — le plan
 
-> 📝 **Plan, 2026-12-22. Rien n'est bâti.** Décidé par Hugo le même jour : la liste
+> 🟨 **L'étape 1 est bâtie (2026-12-22) ; les étapes 2 et 3 ne le sont pas**, et
+> attendent une raison de plus. Le § 4 décrit l'état d'avant l'étape 1. Décidé par Hugo le même jour : la liste
 > des allergènes devient un bloc à part, parce qu'elle a deux usages — les fiches
 > produit, et les convives du plan de table (branche `feat/folie-event`).
 > Ce chantier touche la production ; il se fait sur `dev`. Contredit par `vitruve` le
@@ -150,6 +151,10 @@ Un dossier qu'une porte ne nomme pas est ignoré, pas refusé.
 | `pim-versioned-tables.spec.ts`                  | les deux adaptateurs changent de chemin : la spec les cherche sous `src/pim/`                                                                                                                                                        |
 | la table des schémas de `schema-ops.counter.ts` | rien : elle range par schéma Postgres, qui ne change pas                                                                                                                                                                             |
 
+Le nom de relation `entry` est trop courant : la porte accusait la lecture du journal
+comptable. La déclaration porte donc aussi `through`, la relation par laquelle on y arrive
+(`allergens`).
+
 En A1.1, les adaptateurs sont encore sous `pim/` alors que leurs tables sont promises à
 `allergens` : ils s'inscrivent en dette, et en sortent en A1.3. La porte refuse aussi bien
 un oubli qu'une dette périmée.
@@ -158,13 +163,13 @@ un oubli qu'une dette périmée.
 
 ### 5.5 Les sous-lots
 
-| Lot  | Contenu                                                                                                                                            | Preuve                                                                                        |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| A1.0 | un e2e témoin : les réponses des deux adresses, une fiche émise et la matrice, figées                                                              | il passe **avant** toute modification                                                         |
-| A1.1 | les portes et la matrice, sur un bloc encore vide                                                                                                  | `pnpm lint:gates`                                                                             |
-| A1.2 | `IncoProjector`, `AllergenNaming` et la lecture de saisie passent à `pim/catalogue/shared/`                                                        | suites existantes ; `allergen-queries.spec.ts` se coupe en deux, une moitié part avec le bloc |
-| A1.3 | le déménagement, les canaux et leurs doubles, le journal et le sien, le branchement                                                                | le témoin, et `pim-allergens.e2e-spec.ts` inchangé hors imports                               |
-| A1.4 | la doc : tout ce que rend `grep -rlE 'reference/allergens\|pim/allergens/' documentation`, en triant le code (à repointer) de la route (inchangée) | `doc-references`                                                                              |
+| Lot  | Contenu                                                                                                                                            | Preuve                                                                                     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| A1.0 | un e2e témoin : les réponses des deux adresses, une fiche émise et la matrice, figées                                                              | il passe **avant** toute modification                                                      |
+| A1.1 | les portes et la matrice, sur un bloc encore vide                                                                                                  | `pnpm lint:gates`                                                                          |
+| A1.2 | `IncoProjector`, `AllergenNaming` et la lecture de saisie passent à `pim/catalogue/shared/`                                                        | suites existantes ; celle des deux lectures se coupe en deux, une moitié part avec le bloc |
+| A1.3 | le déménagement, les canaux et leurs doubles, le journal et le sien, le branchement                                                                | le témoin, et `pim-allergens.e2e-spec.ts` inchangé hors imports                            |
+| A1.4 | la doc : tout ce que rend `grep -rlE 'reference/allergens\|pim/allergens/' documentation`, en triant le code (à repointer) de la route (inchangée) | `doc-references`                                                                           |
 
 Un seul déploiement. **Retour arrière : redéployer le code d'avant.**
 

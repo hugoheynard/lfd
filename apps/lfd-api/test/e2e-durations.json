@@ -58,6 +58,7 @@
   "test/admin-sales-oversight.e2e-spec.ts": 9100,
   "test/admin-subscriptions.e2e-spec.ts": 2590,
   "test/agent-reads.e2e-spec.ts": 14544,
+  "test/allergen-list-changes.e2e-spec.ts": 5900,
   "test/alerts-detached-lineage.e2e-spec.ts": 6446,
   "test/appointments.e2e-spec.ts": 8044,
   "test/audiences-stay-profile.e2e-spec.ts": 6013,

@@ -35,7 +35,7 @@ const SERVED_ADAPTERS = [
   "catalogue/product/infrastructure/prisma-editorial-reader.ts",
   "catalogue/product/infrastructure/prisma-readiness.repository.ts",
   "catalogue/product/infrastructure/prisma-detachment-lineage.reader.ts",
-  // Les référentiels.
+  // Les référentiels, et la liste des allergènes, qui est à un autre bloc.
   "catalogue/product/infrastructure/prisma-product-count.reader.ts",
   "reference/vat-rates/infrastructure/prisma-vat-rate.repository.ts",
   "catalogue/category/infrastructure/prisma-category-rate-usage.reader.ts",
@@ -46,8 +46,8 @@ const SERVED_ADAPTERS = [
   "catalogue/product/infrastructure/prisma-product-context-rates.reader.ts",
   "reference/ingredients/infrastructure/prisma-appellation.repository.ts",
   "reference/ingredients/infrastructure/prisma-ingredient.repository.ts",
-  "reference/allergens/infrastructure/prisma-allergen-entry-ids.reader.ts",
-  "reference/allergens/infrastructure/prisma-allergen-catalogue.reader.ts",
+  "../allergens/infrastructure/prisma-allergen-entry-ids.reader.ts",
+  "../allergens/infrastructure/prisma-allergen-catalogue.reader.ts",
 ] as const;
 
 const READ_ACCESS =

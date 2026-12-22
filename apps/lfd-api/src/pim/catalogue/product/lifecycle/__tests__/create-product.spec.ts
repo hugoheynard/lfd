@@ -6,8 +6,8 @@ import { v7 as uuidV7 } from "uuid";
 import {
   AllergenStore,
   InMemoryAllergenCatalogueReader,
-} from "../../../../reference/allergens/application/__tests__/in-memory-allergens.js";
-import { ArchivedAllergenDeclaredError } from "../../../../reference/allergens/domain/errors/allergen-errors.js";
+} from "../../../../../allergens/channels/choices/__tests__/in-memory-allergens.js";
+import { ArchivedAllergenDeclaredError } from "../../domain/errors/archived-allergen-declared.error.js";
 import { UuidGenerator } from "../../../../../platform/id/uuid-generator.js";
 import { Category } from "../../../category/domain/entities/category.js";
 import { CategoryArchivedError } from "../../../category/domain/errors/category-errors.js";

@@ -52,6 +52,12 @@ const BLOCK_OF = {
   //   n'atteint rien d'autre du référentiel.
   media: "media",
 
+  // ▸ LES ALLERGÈNES — la liste, et elle seule (décidé par Hugo le 2026-12-22,
+  //   `documentation/pim/plan-les-allergenes-sortent-du-referentiel.md`). Deux
+  //   usages, les fiches produit et le plan de table : elle n'est à aucun des
+  //   deux. Ce qu'un produit contient reste au référentiel.
+  allergens: "allergens",
+
   // ▸ LE FOURNIL — ce qu'on fabrique, dans son schéma à lui. Il ne connaît une
   //   commande que par un identifiant opaque et un snapshot ; le commerce le
   //   sert par le canal que la production publie (`channels/commerce/`).
@@ -200,7 +206,10 @@ const ALLOWED = {
   // fiches et ses familles. Il ne voit rien d'autre d'elle — ni ses tables, ni
   // ses règles. Les deux blocs sont donc des DEUX CÔTÉS d'un canal, comme
   // `handover` l'était seul à l'être.
-  pim: new Set(["staff", "platform", "media", "mail"]),
+  pim: new Set(["staff", "platform", "media", "mail", "allergens"]),
+  // Le socle (l'autorisation de ses routes) et la plateforme ; aucun bloc
+  // métier : la liste ne sait pas qui la lit, ni qui suit ses changements.
+  allergens: new Set(["staff", "platform"]),
   // 🔴 `media → pim` est autorisé pour UNE raison : la bibliothèque implémente
   // le canal que le référentiel déclare. Le sens de la flèche est celui de
   // l'IMPORT, pas celui de la donnée — c'est le PIM qui a besoin d'images.
@@ -300,6 +309,7 @@ const ALLOWED = {
     "production",
     "handover",
     "media",
+    "allergens",
     "delivery",
     "packing",
     "mail",
@@ -493,6 +503,10 @@ const PORT_SURFACE = {
   // d'autre d'elle (`le-catalogue.md`, § 4). `media → folie-shop` reste
   // INTERDIT : la médiathèque ne sait pas qui la branche.
   "folie-shop→media": "media/channels/",
+  // Le référentiel lit la liste (`channels/choices/`) et implémente « la liste a
+  // changé » (`channels/followers/`) : il réémet ses fiches.
+  // `allergens → pim` reste INTERDIT.
+  "pim→allergens": "allergens/channels/",
 };
 
 /**

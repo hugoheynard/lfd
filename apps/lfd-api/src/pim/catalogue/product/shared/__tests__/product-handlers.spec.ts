@@ -3,8 +3,8 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import {
   AllergenStore,
   InMemoryAllergenCatalogueReader,
-} from "../../../../reference/allergens/application/__tests__/in-memory-allergens.js";
-import { ArchivedAllergenDeclaredError } from "../../../../reference/allergens/domain/errors/allergen-errors.js";
+} from "../../../../../allergens/channels/choices/__tests__/in-memory-allergens.js";
+import { ArchivedAllergenDeclaredError } from "../../domain/errors/archived-allergen-declared.error.js";
 import { NutritionPartExceedsWholeError } from "../../domain/value-objects/nutrition-declaration.js";
 import { RecordingJournal } from "../../../../journal/__tests__/recording-journal.js";
 import { NotArchivedProductNotRestorableError } from "../../domain/errors/product-status-errors.js";

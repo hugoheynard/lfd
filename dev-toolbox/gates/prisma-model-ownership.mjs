@@ -82,6 +82,9 @@ const BLOCKS = new Set([
   //   déménagement l'aurait DÉSARMÉE au lieu de l'invoquer. C'est `vitruve` qui
   //   l'a relevé sur le plan, avant qu'une ligne soit écrite.
   "media",
+  // ▸ LES ALLERGÈNES (2026-12-22). Leurs tables sont encore dans le schéma `pim` ;
+  //   le propriétaire se lit par le bloc qui ÉCRIT.
+  "allergens",
   // ▸ LA LIVRAISON (2026-09-29). Ses tables sont dans le schéma `production`,
   //   mais le propriétaire se lit par le bloc qui ÉCRIT : sans cette ligne,
   //   `src/delivery/` serait ignoré, et n'importe quel bloc pourrait écrire

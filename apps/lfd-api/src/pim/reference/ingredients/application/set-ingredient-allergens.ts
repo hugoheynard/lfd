@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import { AllergenCatalogueReader } from "../../allergens/domain/ports/allergen-catalogue.reader.js";
+import { AllergenCatalogueReader } from "../../../../allergens/channels/choices/allergen-catalogue.reader.js";
 import { PIM_EVENTS, PimJournal } from "../../../journal/pim-journal.js";
 import {
   ArchivedIngredientAllergenError,

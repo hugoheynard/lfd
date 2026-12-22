@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
-import { AllergensModule } from "./reference/allergens/allergens.module.js";
 import { PimDocumentSpecimensModule } from "./catalogue/allergen-matrix/pim-document-specimens.module.js";
 import { CatalogueModule } from "./catalogue/catalogue.module.js";
 import { B2bPlatformModule } from "./channels/b2b-platform/b2b-platform.module.js";
@@ -37,7 +36,6 @@ import { ProductOptionsModule } from "./reference/product-options/product-option
 @Module({
   imports: [
     CatalogueModule,
-    AllergensModule,
     VatRatesModule,
     SalesContextsModule,
     ProductOptionsModule,
@@ -58,7 +56,6 @@ import { ProductOptionsModule } from "./reference/product-options/product-option
         path: "pim",
         children: [
           CatalogueModule,
-          AllergensModule,
           VatRatesModule,
           SalesContextsModule,
           ProductOptionsModule,
