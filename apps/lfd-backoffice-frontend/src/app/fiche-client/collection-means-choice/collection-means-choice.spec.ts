@@ -170,10 +170,12 @@ async function typeReason(
 }
 
 describe('CollectionMeansChoice — prélèvement ou virement', () => {
-  it('un payeur jamais changé : « prélèvement, par défaut », et la section montre le prélèvement', async () => {
+  it('un payeur jamais changé : « moyen à confirmer », et la section montre le prélèvement', async () => {
     const fixture = await boot(meansView());
 
-    expect(text(fixture)).toContain('Prélèvement SEPA, par défaut.');
+    expect(text(fixture)).toContain(
+      'Moyen à confirmer — facturé par Prélèvement SEPA en attendant.',
+    );
     expect(wire.shown.at(-1)?.means).toBe('sepa_debit');
     expect(wire.shown.at(-1)?.entity.id).toBe('le1');
     expect(find(fixture, '[data-means-change]')).toBeNull();
@@ -328,7 +330,9 @@ describe('CollectionMeansChoice — la carte par lien, au compte seulement', () 
     );
 
     expect(offered(fixture)).toEqual(['sepa_debit', 'bank_transfer', 'card_link']);
-    expect(text(fixture)).toContain('Carte bancaire, par lien, par défaut.');
+    expect(text(fixture)).toContain(
+      'Moyen à confirmer — facturé par Carte bancaire, par lien en attendant.',
+    );
   });
 
   it('le refus du serveur s’affiche tel quel', async () => {

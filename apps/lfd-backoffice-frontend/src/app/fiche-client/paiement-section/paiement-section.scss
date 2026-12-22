@@ -162,3 +162,10 @@
   border: 1px solid var(--fold-color-border-subtle);
   border-radius: var(--fold-radius-md);
 }
+
+/* Le RIB et le mandat, sous leurs onglets : l'écart sépare la barre de son panneau. */
+.pm-debit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}

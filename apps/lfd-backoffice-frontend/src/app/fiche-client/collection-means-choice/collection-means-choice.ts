@@ -36,16 +36,10 @@ import { longDay } from '../../comptabilite/collection-month-wording';
 import { LegalEntitiesService } from '../../comptabilite/legal-entities.service';
 import { NotifyService } from '../../notify.service';
 import { PayerBillingModeService } from '../facturation/payer-billing-mode.service';
+import { COLLECTION_MEANS_LABELS } from './collection-means-labels';
 import { PayerCollectionMeansService } from '../facturation/payer-collection-means.service';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'no-entity';
-
-/** Les moyens d'un paiement au compte, dans les mots de l'écran. */
-export const COLLECTION_MEANS_LABELS: Readonly<Record<CollectionMeansName, string>> = {
-  sepa_debit: 'Prélèvement SEPA',
-  bank_transfer: 'Virement bancaire',
-  card_link: 'Carte bancaire, par lien',
-};
 
 const MEANS_OPTIONS: readonly (FoldViewToggleOption & { readonly value: CollectionMeansName })[] = [
   { value: 'sepa_debit', icon: 'repeat', label: COLLECTION_MEANS_LABELS.sepa_debit },
@@ -111,6 +105,8 @@ export class CollectionMeansChoice {
 
   /** Le moyen que la section doit montrer dessous ; `null` : rien de lisible, la section garde le prélèvement. */
   readonly shownChange = output<ShownCollectionMeans | null>();
+  /** Un moyen vient d'être changé, programmé ou annulé : la section relit ce qui est choisi. */
+  readonly saved = output<void>();
 
   private readonly entitiesApi = inject(LegalEntitiesService);
   private readonly api = inject(PayerCollectionMeansService);
@@ -175,7 +171,7 @@ export class CollectionMeansChoice {
     }
     const label = COLLECTION_MEANS_LABELS[view.means];
     return view.since === null
-      ? `${label}, par défaut`
+      ? `Moyen à confirmer — facturé par ${label} en attendant`
       : `${label}, depuis le ${longDay(view.since)}`;
   });
 
@@ -339,6 +335,7 @@ export class CollectionMeansChoice {
     try {
       await gesture();
       await this.load();
+      this.saved.emit();
       this.notify.success(said());
     } catch (error) {
       this.refusal.set(httpErrorMessage(error, 'Le changement de moyen a été refusé.'));

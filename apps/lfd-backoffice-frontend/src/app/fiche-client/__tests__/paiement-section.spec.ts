@@ -9,10 +9,12 @@ import type {
   PaymentMandateView,
   SepaScheme,
 } from '@lfd/contracts';
+import type { InitialCollectionMeansView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { NotifyService } from '../../notify.service';
+import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import { MandatesService } from '../mandat/mandates.service';
 import { PaiementSection } from '../paiement-section/paiement-section';
 
@@ -84,6 +86,8 @@ function render(options: {
   readonly signRefusal?: HttpErrorResponse | null;
   /** La forme juridique de la société ; publique, la section n'offre aucun choix. */
   readonly legalForm?: string;
+  /** Ce qui est choisi pour ce client ; absent, personne n'a choisi. */
+  readonly initialMeans?: Partial<InitialCollectionMeansView>;
 }): Rendered {
   const calls = { reads: 0, signed: [] as string[][] };
   const refusals: string[] = [];
@@ -103,6 +107,20 @@ function render(options: {
           calls,
           options.signRefusal ?? null,
         ),
+      },
+      {
+        provide: AdminCompaniesService,
+        useValue: {
+          initialCollectionMeans: (): Promise<InitialCollectionMeansView> =>
+            Promise.resolve({
+              requiresChoice: true,
+              onAccount: (options.grantedTerms ?? []).length > 0,
+              chosen: [],
+              choices: ['sepa_debit', 'bank_transfer', 'card_link'],
+              toConfirm: false,
+              ...options.initialMeans,
+            }),
+        },
       },
       {
         provide: NotifyService,
@@ -150,64 +168,82 @@ describe('section Moyens de paiement — le socle et les crédits', () => {
     expect(host.textContent).toContain('il ne se retire pas');
   });
 
-  it('annonce les trois étapes du paiement différé, dans leur ordre', () => {
-    // L'ordre est RECOMMANDÉ, pas imposé : c'est un mode d'emploi, et la suite
-    // de tests vérifie qu'aucune étape n'est verrouillée par la précédente.
-    const { host } = render({});
-
-    expect(host.textContent).toContain('1 · Coordonnées bancaires');
-    expect(host.textContent).toContain('2 · Mandat SEPA');
-    expect(host.textContent).toContain('3 · Paiement au compte');
-  });
-
-  it('décrit la frise par des libellés, pas par des pastilles seules', async () => {
-    // Un libellé qui change se lit sans avoir appris le code couleur — et reste
-    // lisible quand on ne voit pas la pastille.
-    const { section, settle } = render({ companyId: 'cmp_1' });
+  it('non accordé : la décision seule, ni RIB ni mandat', async () => {
+    const { host, settle } = render({ companyId: 'cmp_1' });
     await settle();
 
-    const steps = section['steps']();
-    expect(steps.map((step) => step.label)).toEqual([
-      'Aucun RIB enregistré',
-      'Aucun mandat de prélèvement',
-      'Paiement au compte non accordé',
-    ]);
-    expect(steps.every((step) => step.done === false)).toBe(true);
+    expect(host.querySelector('[data-grant-open]')).not.toBeNull();
+    expect(host.querySelector('app-bank-account-section')).toBeNull();
+    expect(host.querySelector('app-collection-means-choice')).toBeNull();
   });
 
-  it('marque l’étape du règlement dès qu’un crédit est accordé, mandat ou pas', async () => {
-    // 🔴 La frise DÉCRIT, elle ne commande pas. Un commercial débloque un crédit
-    // devant son client et fait suivre le mandat : si l'étape 3 attendait
-    // l'étape 2, l'écran mentirait sur ce qui vient d'être fait.
-    const { section, settle } = render({ companyId: 'cmp_1', grantedTerms: ['monthly'] });
-    await settle();
-
-    const steps = section['steps']();
-    expect(steps[2]?.done).toBe(true);
-    expect(steps[1]?.done).toBe(false);
-  });
-
-  it('distingue un mandat RÉVOQUÉ d’un mandat absent', async () => {
-    // Les deux sont « pas de prélèvement possible », et ils ne se réparent pas
-    // du même geste : l'un n'a jamais existé, l'autre a été retiré.
-    const { section, settle } = render({
+  it('non accordé, mais le choix revient à la comptabilité : elle a où le faire', async () => {
+    const { host, settle } = render({
       companyId: 'cmp_1',
-      mandate: { ...ACTIVE_MANDATE, status: 'revoked', revokedAt: '2026-02-01T00:00:00.000Z' },
+      initialMeans: { choices: ['sepa_debit'] },
     });
     await settle();
 
-    expect(section['steps']()[1]?.label).toContain('••••3000');
-    expect(section['steps']()[1]?.done).toBe(false);
+    expect(host.querySelector('app-collection-means-choice')).not.toBeNull();
+    expect(host.querySelector('app-bank-account-section')).toBeNull();
   });
 
-  it('ACCORDE le mensuel sans toucher au socle', () => {
-    // Le paiement à la commande n'est pas un réglage : il reste offert quoi
-    // qu'on accorde. Accorder ajoute une possibilité, il n'en retire aucune.
-    const { granted, section } = render({});
+  it('accordé au prélèvement : RIB et mandat en onglets, et ce qui manque se voit', async () => {
+    const { host, section, settle } = render({
+      companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
+      initialMeans: { chosen: [{ legalEntityId: 'le_1', means: 'sepa_debit' }] },
+    });
+    await settle();
 
-    section['toggle']('monthly');
+    const standing = host.querySelector('[data-account-standing]')?.textContent ?? '';
+    expect(standing).toContain('Prélèvement SEPA');
+    expect(standing).toContain('Accordé, à compléter');
+    expect(section['setupTabs']().map((tab) => [tab.label, tab.dot])).toEqual([
+      ['Coordonnées bancaires', 'warning'],
+      ['Mandat', 'warning'],
+    ]);
+    expect(section['setupTab']()).toBe('bank');
+    expect(host.querySelector('[data-grant-open]')).toBeNull();
+  });
 
-    expect(granted.at(-1)).toEqual(['monthly']);
+  it('dit « à confirmer » quand personne n’a choisi, sans prétendre que c’est réglé', async () => {
+    const { host, settle } = render({
+      companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
+      initialMeans: { toConfirm: true },
+    });
+    await settle();
+
+    expect(host.querySelector('[data-means-to-confirm]')?.textContent).toContain(
+      'Moyen à confirmer',
+    );
+  });
+
+  it('un mandat signé vaut choix : rien à confirmer, le dossier est prêt', async () => {
+    const { host, settle } = render({
+      companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
+      mandate: ACTIVE_MANDATE,
+    });
+    await settle();
+
+    const standing = host.querySelector('[data-account-standing]')?.textContent ?? '';
+    expect(standing).toContain('Prélèvement SEPA, mandat signé');
+    expect(standing).not.toContain('à compléter');
+    expect(host.querySelector('[data-means-to-confirm]')).toBeNull();
+  });
+
+  it('au virement : aucun RIB, aucun mandat à réclamer', async () => {
+    const { host, settle } = render({
+      companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
+      initialMeans: { chosen: [{ legalEntityId: 'le_1', means: 'bank_transfer' }] },
+    });
+    await settle();
+
+    expect(host.querySelector('app-bank-account-section')).toBeNull();
+    expect(host.textContent).not.toContain('à compléter');
   });
 
   it('RETIRE le crédit quand on le rebascule', () => {
@@ -524,12 +560,13 @@ describe('section Moyens de paiement — les mentions manquantes du mandat', () 
   it('désactive « Frapper » et nomme chaque mention manquante, avec l’endroit où la saisir', async () => {
     const { host, section, settle } = render({
       companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
       mintBlockers: ['siren_missing', 'holder_legal_form_missing'],
     });
     await settle();
 
     expect(mintButton(host)?.disabled).toBe(true);
-    const callout = host.querySelector('fold-callout[variant="warning"]');
+    const callout = host.querySelector('[data-mint-blockers]');
     expect(callout?.textContent).toContain('le SIREN — Identité légale');
     expect(callout?.textContent).toContain(
       'la civilité ou forme juridique du titulaire du compte — Coordonnées bancaires',
@@ -540,6 +577,7 @@ describe('section Moyens de paiement — les mentions manquantes du mandat', () 
   it('propose le geste qui saisit chaque mention : l’identité légale, et le RIB', async () => {
     const { host, section, settle } = render({
       companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
       mintBlockers: ['company_name_missing', 'bank_account_missing'],
     });
     await settle();
@@ -556,19 +594,23 @@ describe('section Moyens de paiement — les mentions manquantes du mandat', () 
   });
 
   it('sans mention manquante, « Frapper » est armé et aucune liste ne s’affiche', async () => {
-    const { host, section, settle } = render({ companyId: 'cmp_1' });
+    const { host, section, settle } = render({ companyId: 'cmp_1', grantedTerms: ['monthly'] });
     await settle();
 
     expect(mintButton(host)?.disabled).toBe(false);
-    expect(host.querySelector('fold-callout[variant="warning"]')).toBeNull();
+    expect(host.querySelector('[data-mint-blockers]')).toBeNull();
     expect(section['canMint']()).toBe(true);
   });
 
   it('l’émetteur manquant se dit, sans geste : il ne se saisit pas sur la fiche client', async () => {
-    const { host, settle } = render({ companyId: 'cmp_1', mintBlockers: ['issuer_missing'] });
+    const { host, settle } = render({
+      companyId: 'cmp_1',
+      grantedTerms: ['monthly'],
+      mintBlockers: ['issuer_missing'],
+    });
     await settle();
 
-    const callout = host.querySelector('fold-callout[variant="warning"]');
+    const callout = host.querySelector('[data-mint-blockers]');
     expect(callout?.textContent).toContain('Comptabilité › Entités juridiques');
     expect(callout?.querySelectorAll('button').length).toBe(0);
   });
@@ -600,7 +642,7 @@ describe('section Moyens de paiement — les mentions manquantes du mandat', () 
     });
     await settle();
 
-    expect(host.querySelector('fold-callout[variant="warning"]')).toBeNull();
+    expect(host.querySelector('[data-mint-blockers]')).toBeNull();
   });
 });
 

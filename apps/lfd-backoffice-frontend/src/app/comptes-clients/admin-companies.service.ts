@@ -1,9 +1,14 @@
+import type {
+  InitialCollectionMeansPayload,
+  InitialCollectionMeansView,
+} from '@lfd/backoffice-contracts';
 import { GestureIntents, intentOptions, shownOnce } from '../shared/gesture-intents';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  CollectionMeansName,
   AdminCompaniesListQuery,
   BillingModeEntityView,
   AccountHolderPayload,
@@ -498,14 +503,38 @@ export class AdminCompaniesService {
     companyId: string,
     grantedTerms: readonly DeferredTerm[],
     revision: number | null,
+    collectionMeans: CollectionMeansName | null = null,
   ): Promise<void> {
     await firstValueFrom(
       this.http.patch<void>(
         `${B2B_API_BASE}/admin/companies/${companyId}/granted-terms`,
-        { grantedTerms: [...grantedTerms] } satisfies GrantTermsPayload,
+        {
+          grantedTerms: [...grantedTerms],
+          ...(collectionMeans === null ? {} : { collectionMeans }),
+        } satisfies GrantTermsPayload,
         revisionOptions(revision),
       ),
     );
+  }
+
+  /** Le premier choix du moyen de paiement au compte, fait ou à faire (droit sociétés). */
+  async initialCollectionMeans(companyId: string): Promise<InitialCollectionMeansView> {
+    return firstValueFrom(
+      this.http.get<InitialCollectionMeansView>(this.initialMeansUrl(companyId)),
+    );
+  }
+
+  /** Confirme le moyen d'un client **déjà** au compte ; en accordant, il part avec l'accord. */
+  async confirmCollectionMeans(companyId: string, means: CollectionMeansName): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(this.initialMeansUrl(companyId), {
+        means,
+      } satisfies InitialCollectionMeansPayload),
+    );
+  }
+
+  private initialMeansUrl(companyId: string): string {
+    return `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/collection-means/initial`;
   }
 
   /** Enregistre l'unique adresse de facturation. */
