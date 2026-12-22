@@ -43,6 +43,13 @@ export type FolieEventGuestKind = "registration" | "offer" | "purchase";
 /** `used` : le billet est entré à la porte ; il ne se rend ni ne s'annule plus. */
 export type FolieEventTicketState = "valid" | "used" | "cancelled";
 
+/** Qui vient avec un billet, quand ce n'est pas l'acheteur. */
+export interface FolieEventTicketAttendee {
+  readonly name: string;
+  /** `null` : inconnue. */
+  readonly email: string | null;
+}
+
 /** Un billet, tel qu'il a été émis : la séance et le tarif qu'il imprime. */
 export interface FolieEventGuestTicketView {
   readonly id: string;
@@ -58,6 +65,8 @@ export interface FolieEventGuestTicketView {
   readonly cancelledAt: string | null;
   /** L'heure de sa première entrée, ISO ; `null` s'il n'est pas entré. */
   readonly enteredAt: string | null;
+  /** Qui vient avec ce billet ; `null` : non attribué. */
+  readonly attendee: FolieEventTicketAttendee | null;
 }
 
 /** L'argent d'une commande payée. */
@@ -109,6 +118,11 @@ export interface OfferFolieEventTicketsPayload {
   readonly reason: string;
   readonly note: string;
   readonly recipients: readonly FolieEventOfferRecipientInput[];
+}
+
+/** Dire qui vient avec un billet ; `null` retire l'attribution. */
+export interface AttributeFolieEventTicketPayload {
+  readonly attendee: FolieEventTicketAttendee | null;
 }
 
 export interface CancelFolieEventTicketPayload {

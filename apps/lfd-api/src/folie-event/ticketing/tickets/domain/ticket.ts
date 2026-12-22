@@ -1,3 +1,4 @@
+import type { TicketAttendee } from "./ticket-attendee.js";
 import { ticketCode } from "./ticket-code.js";
 import {
   checkOfferedPrint,
@@ -10,6 +11,7 @@ import {
   PaidTicketNotReturnableError,
   SessionStartedError,
   TicketAlreadyUsedError,
+  TicketNotAttributableError,
 } from "./ticket-errors.js";
 import {
   MAX_CANCELLATION_NOTE,
@@ -55,6 +57,9 @@ const NOT_CANCELLED = {
   firstEntryPassage: null,
 };
 
+/** Un billet naît sans attribution. À part de {@link NOT_CANCELLED} : un billet réémis garde la sienne. */
+const UNATTRIBUTED = { attendeeName: null, attendeeEmail: null };
+
 /**
  * **Un billet**, une place (`plan-e2.md`, § 5.4). `valid → cancelled` ; un
  * billet annulé garde sa ligne, sa date et son motif. `valid → used` à la
@@ -76,6 +81,7 @@ export class Ticket {
       offerId: null,
       purchaseId: null,
       state: "valid",
+      ...UNATTRIBUTED,
       ...NOT_CANCELLED,
     });
   }
@@ -93,6 +99,7 @@ export class Ticket {
       registrationId: null,
       purchaseId: null,
       state: "valid",
+      ...UNATTRIBUTED,
       ...NOT_CANCELLED,
     });
   }
@@ -110,6 +117,7 @@ export class Ticket {
       registrationId: null,
       offerId: null,
       state: "valid",
+      ...UNATTRIBUTED,
       ...NOT_CANCELLED,
     });
   }
@@ -187,6 +195,26 @@ export class Ticket {
     }
     this.state = { ...this.state, state: "used", firstEntryAt: at, firstEntryPassage: passage };
     return "admitted";
+  }
+
+  /**
+   * Dit qui vient avec ce billet, ou plus personne en particulier (`null`).
+   * L'acheteur ne change pas : ce n'est pas une cession.
+   *
+   * @returns `false` : c'était déjà cette personne, rien ne change.
+   * @throws {TicketNotAttributableError} le billet est annulé ou entré.
+   */
+  attributeTo(attendee: TicketAttendee | null): boolean {
+    if (this.state.state !== "valid") {
+      throw new TicketNotAttributableError(this.state.state);
+    }
+    const attendeeName = attendee?.name ?? null;
+    const attendeeEmail = attendee?.email ?? null;
+    if (attendeeName === this.state.attendeeName && attendeeEmail === this.state.attendeeEmail) {
+      return false;
+    }
+    this.state = { ...this.state, attendeeName, attendeeEmail };
+    return true;
   }
 
   /**
@@ -272,7 +300,7 @@ export class Ticket {
   /**
    * La séance est reportée (`plan-e5.md`, § 6.3) : ce billet passe annulé
    * (motif `rescheduled`) et un neuf naît à la nouvelle séance, qui le
-   * désigne — même porteur, tarif, prix, taux et origine (l'offre racine pour
+   * désigne — même porteur, même attribution, tarif, prix, taux et origine (l'offre racine pour
    * un billet offert, `offer_id` étant unique).
    *
    * @returns le billet neuf ; `null` : ce billet n'est plus valide, rien ne change.

@@ -104,6 +104,7 @@ import {
 import { LEDGER_CONTROLLERS, LEDGER_PROVIDERS } from "./ledger/ledger-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
+import { AttributeTicketHandler } from "./tickets/application/attribute-ticket.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
 import { ReturnTicketHandler } from "./tickets/application/return-ticket.js";
@@ -205,6 +206,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     SeatedOffer,
     OfferTicketsHandler,
     GetOfferReportHandler,
+    AttributeTicketHandler,
     CancelTicketByTeamHandler,
     ListEventGuestsHandler,
     IssueDoorAccessHandler,

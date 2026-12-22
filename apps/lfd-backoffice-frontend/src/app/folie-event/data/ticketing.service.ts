@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import type {
+  AttributeFolieEventTicketPayload,
   CancelFolieEventTicketPayload,
   FolieEventGuestsPageView,
   FolieEventOfferedTicketsView,
@@ -57,6 +58,10 @@ export class TicketingService {
 
   setOfferQuota(eventId: string, payload: SetFolieEventOfferQuotaPayload): Promise<void> {
     return this.api.put([EVENTS, eventId, 'offer-quota'], payload);
+  }
+
+  attributeTicket(ticketId: string, payload: AttributeFolieEventTicketPayload): Promise<void> {
+    return this.api.put(['tickets', ticketId, 'attendee'], payload);
   }
 
   async cancelTicket(ticketId: string, payload: CancelFolieEventTicketPayload): Promise<void> {

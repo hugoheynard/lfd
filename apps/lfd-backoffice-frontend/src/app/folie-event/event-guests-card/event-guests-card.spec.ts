@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { event, guest, guestTicket, settle } from '../__tests__/fixtures';
 import { type GuestsQuery, TicketingService } from '../data/ticketing.service';
+import { AttributeTicketPanel } from '../attribute-ticket-panel/attribute-ticket-panel';
 import { CancelTicketPanel } from '../cancel-ticket-panel/cancel-ticket-panel';
 import { OfferTicketsPanel } from '../offer-tickets-panel/offer-tickets-panel';
 import { RefundPurchasePanel } from '../refund-purchase-panel/refund-purchase-panel';
@@ -108,8 +109,25 @@ describe('EventGuestsCard', () => {
     expect(root.querySelector('[data-offer]')).not.toBeNull();
   });
 
-  it('sans le droit d’écrire : ni offrir, ni annuler', async () => {
+  it('le nom de qui vient se lit sur son billet, et se change sans prévenir la fiche', async () => {
+    const marie = guestTicket({ attendee: { name: 'Marie Curie', email: null } });
+    const { root, card, open, guests, changed } = await render(true, true, {
+      items: [guest({ tickets: [guestTicket(), marie] })],
+    });
+    const named = [...root.querySelectorAll('[data-attendee]')].map((el) => el.textContent.trim());
+    expect(named).toEqual(['Pour Marie Curie']);
+    const before = guests.mock.calls.length;
+    await card.attribute(guest(), marie);
+    expect(open).toHaveBeenCalledExactlyOnceWith(AttributeTicketPanel, {
+      data: { holder: 'Ada Lovelace', ticket: marie },
+    });
+    expect(guests).toHaveBeenCalledTimes(before + 1);
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('sans le droit d’écrire : ni offrir, ni attribuer, ni annuler', async () => {
     const { root } = await render(false);
+    expect(root.querySelector('[data-attribute]')).toBeNull();
     expect(root.querySelector('[data-cancel]')).toBeNull();
     expect(root.querySelector('[data-offer]')).toBeNull();
   });

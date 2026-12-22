@@ -1,0 +1,43 @@
+<fold-panel-header title="Qui vient avec ce billet ?" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="attribute-ticket" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="info">
+      Le nom s’affiche à la porte, à côté de celui de {{ data().holder }}. Le billet, son QR code et
+      un éventuel remboursement restent à {{ data().holder }}. Aucun e-mail ne part.
+    </fold-callout>
+    <fold-input label="Nom" required [(value)]="name" />
+    <fold-input label="E-mail" hint="Facultatif." [(value)]="email" />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  @if (data().ticket.attendee !== null) {
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="gesture.busy()"
+      (click)="remove()"
+      data-remove
+    >
+      Retirer le nom
+    </button>
+  } @else {
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+      Fermer
+    </button>
+  }
+  <button
+    foldButton
+    type="submit"
+    form="attribute-ticket"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

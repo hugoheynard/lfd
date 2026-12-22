@@ -648,6 +648,24 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticket.attendee_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de la personne qui vient avec un billet de Folie Event, quand ce n'est pas l'acheteur : la reconnaître à la porte (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Facultatif. Durée à décider par Hugo (§ 7 du plan, un an proposé) ; aucune purge n'existe encore.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket.attendee_email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'adresse de cette personne, si l'équipe la connaît (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Aucun e-mail n'y part au 2026-12-22. Même durée à décider que le nom.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.ticket_offer.offered_by",
       "personne": "staff",
       "categorie": "auteur-geste",

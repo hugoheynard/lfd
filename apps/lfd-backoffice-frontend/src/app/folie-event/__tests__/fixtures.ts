@@ -169,6 +169,7 @@ export function guestTicket(
     state: 'valid',
     cancelledAt: null,
     enteredAt: null,
+    attendee: null,
     ...change,
   };
 }

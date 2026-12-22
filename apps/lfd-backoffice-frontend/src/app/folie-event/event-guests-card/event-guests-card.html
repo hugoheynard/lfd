@@ -66,12 +66,27 @@
                 @for (line of row.tickets; track line.ticket.id) {
                   <li class="ticket" data-ticket>
                     <span>{{ line.label }}</span>
+                    @if (line.attendee; as attendee) {
+                      <span data-attendee>{{ attendee }}</span>
+                    }
                     <fold-badge
                       [content]="line.badge.label"
                       [variant]="line.badge.variant"
                       data-ticket-state
                     />
-                    @if (line.cancellable) {
+                    @if (line.editable) {
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="soft"
+                        intent="neutral"
+                        size="sm"
+                        [attr.aria-label]="'Dire qui vient avec le billet ' + line.ticket.code"
+                        (click)="attribute(row.guest, line.ticket)"
+                        data-attribute
+                      >
+                        Qui vient ?
+                      </button>
                       <button
                         foldButton
                         type="button"

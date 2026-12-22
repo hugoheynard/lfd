@@ -54,6 +54,18 @@ export class TicketAlreadyUsedError extends BusinessError {
   }
 }
 
+/** Un billet annulé ou entré ne s'attribue plus : il n'attend plus personne. */
+export class TicketNotAttributableError extends BusinessError {
+  constructor(state: "used" | "cancelled") {
+    super(
+      "folie_event.tickets.not_attributable",
+      state === "used"
+        ? "Ce billet est déjà entré : le nom de la personne ne se change plus."
+        : "Ce billet est annulé : il ne s'attribue plus. Rechargez la liste des inscrits.",
+    );
+  }
+}
+
 /**
  * Un billet payé ne se rend pas par son porteur (`plan-e4.md`, § 13, point 3) :
  * la place se revendrait, l'argent resterait encaissé. L'équipe l'annule, et

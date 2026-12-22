@@ -23,6 +23,7 @@ import type {
   FolieEventTransitionPayload,
 } from "./programme.js";
 import type {
+  AttributeFolieEventTicketPayload,
   CancelFolieEventTicketPayload,
   CancelPaidFolieEventEventPayload,
   OfferFolieEventTicketsPayload,
@@ -232,6 +233,7 @@ export type FolieEventRequestBody =
   | SkipFolieEventDayPayload
   | ChooseFolieEventDayThemePayload
   | OfferFolieEventTicketsPayload
+  | AttributeFolieEventTicketPayload
   | CancelFolieEventTicketPayload
   | RefundFolieEventPurchasePayload
   | ValidateFolieEventRefundWishesPayload

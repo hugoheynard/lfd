@@ -37,6 +37,15 @@ export abstract class TicketRepository {
   abstract saveCancellation(ticket: Ticket): Promise<boolean>;
 
   /**
+   * Écrit l'attribution que la méthode métier vient de poser. Conditionnelle,
+   * comme {@link saveCancellation} : une annulation ou une entrée croisée passe
+   * avant ou après, jamais sous l'attribution.
+   *
+   * @returns `false` si le billet n'est plus valide en base : rien n'est écrit.
+   */
+  abstract saveAttendee(ticket: Ticket): Promise<boolean>;
+
+  /**
    * {@link saveCancellation} pour plusieurs billets, en une écriture par motif
    * et par instant : la même condition, `state = 'valid'`, ligne à ligne.
    *

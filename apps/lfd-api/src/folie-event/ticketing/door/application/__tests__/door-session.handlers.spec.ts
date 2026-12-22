@@ -38,6 +38,7 @@ function ticket(id: string, over: Partial<DoorTicket> = {}): DoorTicket {
     ticketTypeName: { fr: "Entrée" },
     state: "valid",
     holderName: "Ana Lopez",
+    attendeeName: null,
     firstEntryAt: null,
     ...over,
   };
@@ -190,6 +191,7 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
           ticketTypeId: "standard",
           state: "used",
           holderName: "Ana Lopez",
+          attendeeName: null,
           firstEntryAt: ENTERED.toISOString(),
         },
       ],
@@ -224,6 +226,7 @@ describe("chercher un billet à la porte", () => {
         ticketTypeId: "standard",
         state: "valid",
         holderName: "Ana Lopez",
+        attendeeName: null,
         firstEntryAt: null,
       },
     ]);

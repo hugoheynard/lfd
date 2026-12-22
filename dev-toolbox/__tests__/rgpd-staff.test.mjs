@@ -55,3 +55,9 @@ test("les colonnes d'acteur du journal d'activité sont candidates, pas le reste
   assert.equal(isCandidate("growth.activity_events.payload"), false);
   assert.equal(isCandidate("public.staff_audit.actor_id"), false);
 });
+
+test("la personne attribuée à un billet de Folie Event est candidate, l'acheteur reste hors registre", () => {
+  assert.equal(isCandidate("folie_event.ticket.attendee_name"), true);
+  assert.equal(isCandidate("folie_event.ticket.attendee_email"), true);
+  assert.equal(isCandidate("folie_event.ticket.holder_email"), false);
+});

@@ -463,6 +463,12 @@ model FolieEventTicket {
   reissuedOfferId      String?                       @map("reissued_offer_id")
   holderName           String                        @map("holder_name")
   holderEmail          String                        @map("holder_email")
+  /// Qui vient avec ce billet, quand ce n'est pas l'acheteur (`holder_name`) :
+  /// facultatif. `null` : non attribué. Jamais à la place de `holder_email`, sur
+  /// lequel se compte la limite de places par acheteur.
+  attendeeName         String?                       @map("attendee_name")
+  /// Seulement avec un nom (`ticket_attendee_named`, en SQL).
+  attendeeEmail        String?                       @map("attendee_email")
   printLegalEntityName String                        @map("print_legal_entity_name")
   /// `{ fr, en? }`
   printEventTitle      Json                          @map("print_event_title")
@@ -484,7 +490,7 @@ model FolieEventTicket {
   cancellationNote     String?                       @map("cancellation_note")
   /// Le numéro du dernier changement du billet pour la porte (plan-e3, § 6.4) :
   /// posé au commit par un déclencheur différé, à l'émission et à chaque
-  /// changement d'état, jamais écrit à la main. 0 : pas encore numéroté,
+  /// changement d'état ou de nom attribué, jamais écrit à la main. 0 : pas encore numéroté,
   /// transaction en cours — jamais commité.
   doorRev              BigInt                        @default(0) @map("door_rev")
   /// L'heure du serveur à la première entrée, et le passage qui l'a faite

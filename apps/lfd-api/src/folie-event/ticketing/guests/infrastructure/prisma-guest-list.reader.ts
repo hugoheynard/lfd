@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { Prisma } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import { purchaseStateOf } from "../../purchase/infrastructure/purchase.mapper.js";
@@ -25,6 +26,24 @@ interface GuestRow {
 /** `%` et `_` d'une recherche se lisent comme du texte, pas comme des jokers. */
 function containing(text: string): string {
   return `%${text.replace(/[\\%_]/g, (match) => `\\${match}`)}%`;
+}
+
+/**
+ * La recherche sur les personnes attribuées : l'un des billets de cette
+ * inscription, commande ou offre porte ce nom ou cette adresse. Le mur est
+ * répété ici : la sous-requête lit les billets, pas la liste déjà murée.
+ */
+function attendeeMatches(
+  owner: Prisma.Sql,
+  legalEntityId: string,
+  pattern: string | null,
+): Prisma.Sql {
+  return Prisma.sql`EXISTS (
+    SELECT 1 FROM "folie_event"."ticket" a
+     WHERE a."legal_entity_id" = ${legalEntityId}
+       AND (a."registration_id" = ${owner} OR a."purchase_id" = ${owner}
+            OR a."offer_id" = ${owner} OR a."reissued_offer_id" = ${owner})
+       AND (a."attendee_name" ILIKE ${pattern} OR a."attendee_email" ILIKE ${pattern}))`;
 }
 
 function kindOf(value: string): Guest["kind"] {
@@ -74,6 +93,7 @@ export class PrismaGuestListReader extends GuestListReader {
       ), found AS (
         SELECT * FROM guests
          WHERE ${pattern}::text IS NULL OR "name" ILIKE ${pattern} OR "email" ILIKE ${pattern}
+            OR ${attendeeMatches(Prisma.sql`guests."id"`, legalEntityId, pattern)}
       )
       SELECT f.*, (SELECT count(*) FROM found)::int AS "total"
         FROM found f
@@ -104,13 +124,16 @@ export class PrismaGuestListReader extends GuestListReader {
       SELECT (
         (SELECT count(*) FROM "folie_event"."registration" r
           WHERE r."event_id" = ${eventId} AND r."legal_entity_id" = ${legalEntityId}
-            AND (${pattern}::text IS NULL OR r."name" ILIKE ${pattern} OR r."email" ILIKE ${pattern}))
+            AND (${pattern}::text IS NULL OR r."name" ILIKE ${pattern} OR r."email" ILIKE ${pattern}
+              OR ${attendeeMatches(Prisma.sql`r."id"`, legalEntityId, pattern)}))
         + (SELECT count(*) FROM "folie_event"."purchase" p
           WHERE p."event_id" = ${eventId} AND p."legal_entity_id" = ${legalEntityId} AND p."state" <> 'open'
-            AND (${pattern}::text IS NULL OR p."name" ILIKE ${pattern} OR p."email" ILIKE ${pattern}))
+            AND (${pattern}::text IS NULL OR p."name" ILIKE ${pattern} OR p."email" ILIKE ${pattern}
+              OR ${attendeeMatches(Prisma.sql`p."id"`, legalEntityId, pattern)}))
         + (SELECT count(*) FROM "folie_event"."ticket" t
           WHERE t."event_id" = ${eventId} AND t."legal_entity_id" = ${legalEntityId} AND t."offer_id" IS NOT NULL
-            AND (${pattern}::text IS NULL OR t."holder_name" ILIKE ${pattern} OR t."holder_email" ILIKE ${pattern}))
+            AND (${pattern}::text IS NULL OR t."holder_name" ILIKE ${pattern} OR t."holder_email" ILIKE ${pattern}
+              OR ${attendeeMatches(Prisma.sql`t."offer_id"`, legalEntityId, pattern)}))
       )::int AS "total"`;
     return row?.total ?? 0;
   }
@@ -156,6 +179,10 @@ export class PrismaGuestListReader extends GuestListReader {
           state: ticket.state,
           cancelledAt: ticket.cancelledAt,
           enteredAt: ticket.firstEntryAt,
+          attendee:
+            ticket.attendeeName === null
+              ? null
+              : { name: ticket.attendeeName, email: ticket.attendeeEmail },
         },
       ]);
     }

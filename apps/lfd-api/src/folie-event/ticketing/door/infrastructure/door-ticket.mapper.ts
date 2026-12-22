@@ -3,7 +3,7 @@ import { TICKET_LANGUAGES } from "../../tickets/domain/ticket.js";
 import { oneOf, TICKET_STATES } from "../../tickets/infrastructure/ticket.mapper.js";
 import type { DoorTicket } from "../domain/door-roster.js";
 
-/** Les colonnes qu'un billet de la porte lit : jamais `holder_email`. */
+/** Les colonnes qu'un billet de la porte lit : jamais une adresse e-mail. */
 export const DOOR_TICKET_COLUMNS = {
   id: true,
   code: true,
@@ -11,6 +11,7 @@ export const DOOR_TICKET_COLUMNS = {
   printTicketTypeName: true,
   state: true,
   holderName: true,
+  attendeeName: true,
   firstEntryAt: true,
   doorRev: true,
 } as const;
@@ -23,6 +24,7 @@ export interface DoorTicketRow {
   readonly printTicketTypeName: unknown;
   readonly state: string;
   readonly holderName: string;
+  readonly attendeeName: string | null;
   readonly firstEntryAt: Date | null;
   readonly doorRev: bigint;
 }
@@ -40,6 +42,7 @@ export function doorTicketOf(row: DoorTicketRow): DoorTicket {
     ),
     state: oneOf(TICKET_STATES, row.state, "folie_event.ticket.state"),
     holderName: row.holderName,
+    attendeeName: row.attendeeName,
     firstEntryAt: row.firstEntryAt,
   };
 }

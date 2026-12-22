@@ -51,6 +51,7 @@ class Guests extends GuestListReader {
               state: "cancelled",
               cancelledAt: CANCELLED,
               enteredAt: null,
+              attendee: null,
             },
             {
               id: "k2",
@@ -62,6 +63,7 @@ class Guests extends GuestListReader {
               state: "used",
               cancelledAt: null,
               enteredAt: ENTERED,
+              attendee: null,
             },
           ],
         },
@@ -105,6 +107,7 @@ describe("ListEventGuestsHandler — les inscrits d'un événement", () => {
               state: "cancelled",
               cancelledAt: CANCELLED.toISOString(),
               enteredAt: null,
+              attendee: null,
             },
             {
               id: "k2",
@@ -116,6 +119,7 @@ describe("ListEventGuestsHandler — les inscrits d'un événement", () => {
               state: "used",
               cancelledAt: null,
               enteredAt: ENTERED.toISOString(),
+              attendee: null,
             },
           ],
         },

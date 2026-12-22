@@ -17,6 +17,8 @@ export interface FolieEventDoorTicketView {
   readonly ticketTypeId: string;
   readonly state: TicketState;
   readonly holderName: string;
+  /** Qui vient avec ce billet ; `null` : non attribué, il est « invité de » `holderName`. */
+  readonly attendeeName: string | null;
   /** L'heure du serveur à sa première entrée, ISO ; `null` s'il n'est pas entré. */
   readonly firstEntryAt: string | null;
 }
@@ -88,13 +90,14 @@ export interface FolieEventDoorPassagesView {
 
 /** Le billet, sans le nom du tarif : le tarif se lit dans `ticketTypes`. */
 export function doorTicketView(ticket: DoorTicket): FolieEventDoorTicketView {
-  const { id, code, ticketTypeId, state, holderName, firstEntryAt } = ticket;
+  const { id, code, ticketTypeId, state, holderName, attendeeName, firstEntryAt } = ticket;
   return {
     id,
     code,
     ticketTypeId,
     state,
     holderName,
+    attendeeName,
     firstEntryAt: firstEntryAt?.toISOString() ?? null,
   };
 }

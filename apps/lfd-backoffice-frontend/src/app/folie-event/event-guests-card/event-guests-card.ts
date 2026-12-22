@@ -36,6 +36,10 @@ import { startLabel } from '../data/labels';
 import { PURCHASE_STATE_LABELS, PURCHASE_STATE_VARIANTS } from '../data/refund-labels';
 import { TicketingService } from '../data/ticketing.service';
 import {
+  AttributeTicketPanel,
+  type AttributeTicketPanelData,
+} from '../attribute-ticket-panel/attribute-ticket-panel';
+import {
   CancelTicketPanel,
   type CancelTicketPanelData,
 } from '../cancel-ticket-panel/cancel-ticket-panel';
@@ -95,13 +99,17 @@ export interface TicketRow {
   readonly ticket: FolieEventGuestTicketView;
   readonly label: string;
   readonly badge: Badge;
-  readonly cancellable: boolean;
+  /** « Pour Marie Curie » ; `null` : non attribué. */
+  readonly attendee: string | null;
+  /** Un billet valide, avec le droit d'écrire : il s'annule et s'attribue. */
+  readonly editable: boolean;
 }
 
 /**
  * **Les inscrits** : les inscriptions, les achats et les billets offerts, les
  * plus récents d'abord, avec leurs billets et leur état. Recherche par nom ou
- * e-mail. Avec le droit d'écrire : offrir des billets, annuler un billet ; avec
+ * e-mail. Avec le droit d'écrire : offrir des billets, dire qui vient
+ * avec un billet, l'annuler ; avec
  * celui des remboursements : rembourser une commande. Chacun prévient la fiche
  * (`changed`), pour que les places suivent.
  */
@@ -200,6 +208,16 @@ export class EventGuestsCard {
     }
   }
 
+  async attribute(guest: FolieEventGuestView, ticket: FolieEventGuestTicketView): Promise<void> {
+    const { closed } = this.panels.open<AttributeTicketPanelData, true>(AttributeTicketPanel, {
+      data: { holder: guest.name, ticket },
+    });
+    // Aucune place ne bouge : seule la liste se relit.
+    if ((await closed) === true) {
+      await this.load();
+    }
+  }
+
   async cancel(guest: FolieEventGuestView, ticket: FolieEventGuestTicketView): Promise<void> {
     const { closed } = this.panels.open<CancelTicketPanelData, true>(CancelTicketPanel, {
       data: { holder: guest.name, ticket, paid: guest.purchase?.state === 'paid' },
@@ -224,7 +242,8 @@ function rowOf(guest: FolieEventGuestView, canWrite: boolean, canRefund: boolean
       ticket,
       label: `${ticket.code} · ${ticket.ticketTypeName.fr} · ${startLabel(ticket.startsAt)}`,
       badge: TICKET_BADGES[ticket.state],
-      cancellable: canWrite && ticket.state === 'valid',
+      attendee: ticket.attendee === null ? null : `Pour ${ticket.attendee.name}`,
+      editable: canWrite && ticket.state === 'valid',
     })),
   };
 }

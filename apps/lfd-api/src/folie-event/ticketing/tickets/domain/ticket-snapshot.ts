@@ -85,6 +85,9 @@ export interface TicketSnapshot {
   readonly reissuedOfferId: string | null;
   readonly holderName: string;
   readonly holderEmail: string;
+  /** Qui vient avec ce billet ; `null` : non attribué, il est « invité de » l'acheteur. */
+  readonly attendeeName: string | null;
+  readonly attendeeEmail: string | null;
   readonly print: TicketPrint;
   readonly state: TicketState;
   readonly issuedAt: Date;
@@ -100,6 +103,8 @@ export interface TicketSnapshot {
 type IssuedInput = Omit<
   TicketSnapshot,
   | "state"
+  | "attendeeName"
+  | "attendeeEmail"
   | "cancelledAt"
   | "cancellationReason"
   | "cancellationNote"

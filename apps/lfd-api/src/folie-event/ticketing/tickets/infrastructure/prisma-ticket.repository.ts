@@ -63,6 +63,15 @@ export class PrismaTicketRepository extends TicketRepository {
     return (await this.saveCancellations([ticket])).has(ticket.id);
   }
 
+  async saveAttendee(ticket: Ticket): Promise<boolean> {
+    const { id, legalEntityId, attendeeName, attendeeEmail } = ticket.snapshot();
+    const { count } = await this.prisma.folieEventTicket.updateMany({
+      where: { id, legalEntityId, state: "valid" },
+      data: { attendeeName, attendeeEmail },
+    });
+    return count === 1;
+  }
+
   async saveCancellations(tickets: readonly Ticket[]): Promise<ReadonlySet<string>> {
     const groups = new Map<string, TicketSnapshot[]>();
     for (const snapshot of tickets.map((ticket) => ticket.snapshot())) {

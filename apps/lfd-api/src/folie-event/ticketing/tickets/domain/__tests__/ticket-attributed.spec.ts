@@ -1,0 +1,90 @@
+import { TicketAttendee } from "../ticket-attendee.js";
+import { InvalidTicketError, TicketNotAttributableError } from "../ticket-errors.js";
+import { Ticket } from "../ticket.js";
+
+const NOW = new Date("2030-01-01T10:00:00.000Z");
+const STARTS = new Date("2030-01-10T21:00:00.000Z");
+
+function ticket(): Ticket {
+  return Ticket.issueForRegistration({
+    id: "tk1",
+    code: "ABCD2345",
+    legalEntityId: "arcs",
+    eventId: "e1",
+    sessionId: "s1",
+    ticketTypeId: "t1",
+    registrationId: "r1",
+    holderName: "Dupont",
+    holderEmail: "dupont@example.fr",
+    print: {
+      legalEntityName: "Les Arcs SAS",
+      eventTitle: { fr: "Années 80" },
+      startsAt: STARTS,
+      venueName: null,
+      ticketTypeName: { fr: "Entrée libre" },
+      priceCents: 0,
+      mention: "free",
+    },
+    issuedAt: NOW,
+  });
+}
+
+const marie = () => TicketAttendee.of({ name: "  Marie   Curie ", email: "Marie@Example.FR" });
+
+describe("Ticket — qui vient avec un billet", () => {
+  it("naît non attribué, puis porte le nom à côté de l'acheteur, qui ne change pas", () => {
+    const one = ticket();
+    expect(one.snapshot()).toMatchObject({ attendeeName: null, attendeeEmail: null });
+    expect(one.attributeTo(marie())).toBe(true);
+    expect(one.snapshot()).toMatchObject({
+      attendeeName: "Marie Curie",
+      attendeeEmail: "marie@example.fr",
+      holderName: "Dupont",
+      holderEmail: "dupont@example.fr",
+    });
+  });
+
+  it("la même personne ne change rien ; une autre adresse, si ; `null` retire tout", () => {
+    const one = ticket();
+    expect(one.attributeTo(null)).toBe(false);
+    one.attributeTo(marie());
+    expect(one.attributeTo(marie())).toBe(false);
+    expect(one.attributeTo(TicketAttendee.of({ name: "Marie Curie", email: null }))).toBe(true);
+    expect(one.attributeTo(null)).toBe(true);
+    expect(one.snapshot()).toMatchObject({ attendeeName: null, attendeeEmail: null });
+  });
+
+  it("un billet annulé ou entré ne s'attribue plus, et le refus dit lequel", () => {
+    const cancelled = ticket();
+    cancelled.cancelByTeam(NOW, "Doublon", STARTS);
+    expect(() => cancelled.attributeTo(marie())).toThrow(TicketNotAttributableError);
+    expect(() => cancelled.attributeTo(marie())).toThrow(/annulé/u);
+    const used = ticket();
+    used.markEntered(NOW, "p1");
+    expect(() => used.attributeTo(null)).toThrow(/déjà entré/u);
+  });
+
+  it("un report garde l'attribution sur le billet neuf", () => {
+    const one = ticket();
+    one.attributeTo(marie());
+    const next = one.rescheduleTo(
+      { id: "tk2", code: "ABCD2346", sessionId: "s2", startsAt: STARTS, venueName: null },
+      NOW,
+    );
+    expect(next?.snapshot()).toMatchObject({
+      attendeeName: "Marie Curie",
+      attendeeEmail: "marie@example.fr",
+    });
+  });
+});
+
+describe("TicketAttendee", () => {
+  it.each([
+    ["un nom vide", { name: "  ", email: null }],
+    ["un nom trop long", { name: "a".repeat(121), email: null }],
+    ["une adresse illisible", { name: "Marie", email: "marie" }],
+    ["une adresse vide", { name: "Marie", email: "" }],
+  ])("refuse %s", (_case, input) => {
+    expect(() => TicketAttendee.of(input)).toThrow(InvalidTicketError);
+  });
+});

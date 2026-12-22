@@ -256,6 +256,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   buyerRefundHoursBefore: 'Remboursement demandable jusqu’à (heures avant la séance)',
   reportsToSibil: 'Déclaré à SIBIL',
   valueCents: 'Valeur offerte',
+  attributed: 'Billet attribué à une personne',
   seatReturned: 'Place remise en vente',
   archived: 'Retirés',
   venue: 'Lieu',

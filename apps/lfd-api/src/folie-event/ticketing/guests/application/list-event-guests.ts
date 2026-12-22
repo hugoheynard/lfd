@@ -75,6 +75,7 @@ function guestView({ kind, id, name, email, at, purchase, tickets }: Guest): Fol
       state: ticket.state,
       cancelledAt: ticket.cancelledAt?.toISOString() ?? null,
       enteredAt: ticket.enteredAt?.toISOString() ?? null,
+      attendee: ticket.attendee,
     })),
   };
 }

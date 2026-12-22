@@ -259,6 +259,10 @@ export class Tickets extends TicketRepository {
     this.log.push("billet annulé");
     return Promise.resolve(!ticket.isValid);
   }
+  saveAttendee(ticket: Ticket): Promise<boolean> {
+    this.log.push("attribution écrite");
+    return Promise.resolve(ticket.isValid);
+  }
   /** Comme en base : seul un billet que la méthode métier vient d'annuler s'écrit. */
   saveCancellations(tickets: readonly Ticket[]): Promise<ReadonlySet<string>> {
     this.log.push("billets annulés");

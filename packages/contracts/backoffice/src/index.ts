@@ -2970,8 +2970,10 @@ export type {
   SkipFolieEventDayPayload,
 } from "./folie-event/recurring.js";
 export type {
+  AttributeFolieEventTicketPayload,
   CancelFolieEventTicketPayload,
   FolieEventGuestKind,
+  FolieEventTicketAttendee,
   FolieEventGuestPurchaseView,
   FolieEventGuestsPageView,
   FolieEventGuestTicketView,

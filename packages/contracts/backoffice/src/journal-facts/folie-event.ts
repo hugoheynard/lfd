@@ -216,6 +216,12 @@ export const FOLIE_EVENT_FACTS = {
     holderId: z.string().min(1),
     count: count(),
   }),
+  /** L'équipe a dit qui vient avec un billet, ou l'a retiré (`attributed: false`) ; jamais le nom. */
+  "folie_event_ticket.attributed": onRecord({
+    eventId: z.string().min(1),
+    code: z.string().min(1),
+    attributed: z.boolean(),
+  }),
   "folie_event_ticket.cancelled": onRecord({
     eventId: z.string().min(1),
     code: z.string().min(1),

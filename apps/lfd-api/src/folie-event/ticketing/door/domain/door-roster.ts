@@ -21,7 +21,10 @@ export interface DoorTicket {
   /** Le nom du tarif, tel que le billet le copie à son émission. */
   readonly ticketTypeName: TicketText;
   readonly state: TicketState;
+  /** L'acheteur, l'inscrit ou l'invité. */
   readonly holderName: string;
+  /** Qui vient avec ce billet ; `null` : non attribué. */
+  readonly attendeeName: string | null;
   /** L'heure du serveur à sa première entrée ; `null` s'il n'est pas entré. */
   readonly firstEntryAt: Date | null;
 }
