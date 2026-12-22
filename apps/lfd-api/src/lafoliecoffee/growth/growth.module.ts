@@ -123,6 +123,10 @@ import { PrismaProductClientsReader } from "./infrastructure/prisma-product-clie
 import { PrismaDormantProductsReader } from "./infrastructure/prisma-dormant-products.reader.js";
 import { GetRevenueBarsHandler } from "./application/queries/get-revenue-bars.handler.js";
 import { GetRevenueReportHandler } from "./application/queries/get-revenue-report.handler.js";
+import { GetRevenuePaymentModesHandler } from "./application/queries/get-revenue-payment-modes.handler.js";
+import { GetRevenuePaymentModesTrendHandler } from "./application/queries/get-revenue-payment-modes-trend.handler.js";
+import { PaymentModeTalliesReader } from "./domain/ports/payment-mode-tallies.reader.js";
+import { PrismaPaymentModeTalliesReader } from "./infrastructure/prisma-payment-mode-tallies.reader.js";
 import { RevenueReportReader } from "./domain/ports/revenue-report.reader.js";
 import { PrismaRevenueReportReader } from "./infrastructure/prisma-revenue-report.reader.js";
 import { AdminMadeToOrderReportsController } from "./http/admin-made-to-order-reports.controller.js";
@@ -256,6 +260,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: PortfolioMetricsReader, useClass: PrismaPortfolioMetricsReader },
     { provide: AcquisitionMetricsReader, useClass: PrismaAcquisitionMetricsReader },
     { provide: SectorRevenueReader, useClass: PrismaSectorRevenueReader },
+    { provide: PaymentModeTalliesReader, useClass: PrismaPaymentModeTalliesReader },
     { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
     { provide: ProductSalesReader, useClass: PrismaProductSalesReader },
     { provide: ProductTrendReader, useClass: PrismaProductTrendReader },
@@ -292,6 +297,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetProductClientsHandler,
     GetDormantProductsHandler,
     GetRevenueBarsHandler,
+    GetRevenuePaymentModesHandler,
+    GetRevenuePaymentModesTrendHandler,
     GetOrderAdoptionHandler,
     GetOrderAdoptionTrendHandler,
     GetMadeToOrderByClientHandler,

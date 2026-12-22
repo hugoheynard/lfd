@@ -8,10 +8,7 @@ import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.
 import type { RevenueActivityTally } from "../domain/revenue/revenue-activity.js";
 import type { DeliveryFeeTally, RevenueTally } from "../domain/revenue/revenue-report.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { GOODS_HT, revenueScope } from "./revenue-scope.sql.js";
-
-/** TTC − TVA : la définition de `revenueHtCentsOf` (`reporting/domain/services/sales-summary.ts`). */
-const REVENUE_HT = Prisma.sql`SUM("o"."total_cents" - "o"."vat_cents")::int`;
+import { GOODS_HT, REVENUE_HT, revenueScope } from "./revenue-scope.sql.js";
 
 /**
  * Le CA par jour, ses livraisons, son CA pro par code NAF et ses premiers clients : quatre requêtes, des `GROUP BY` côté

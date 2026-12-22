@@ -36,6 +36,7 @@ import {
   shareRowsOf,
   shiftMonth,
 } from '../revenue-format';
+import { RevenuePaymentModesCard } from '../revenue-payment-modes-card/revenue-payment-modes-card';
 import { RevenueShareCard } from '../revenue-share-card/revenue-share-card';
 import { RevenueService } from '../revenue.service';
 
@@ -67,6 +68,7 @@ const MONTH_KEY_LENGTH = 7;
     RevenueClientsCard,
     RevenueDeliveryCard,
     RevenueFigures,
+    RevenuePaymentModesCard,
     RevenueShareCard,
   ],
   templateUrl: './revenue-page.html',

@@ -26,3 +26,6 @@ export function revenueScope(span: DaySpan): Prisma.Sql {
 /** Marchandises HT : la définition de `goodsCents` (`revenue-scope.ts`), en SQL. */
 export const GOODS_HT = Prisma.sql`SUM(GREATEST(0,
   "o"."subtotal_cents" - "o"."discount_cents" - "o"."voucher_discount_cents"))::int`;
+
+/** TTC − TVA : la définition de `revenueHtCentsOf` (`reporting/domain/services/sales-summary.ts`). */
+export const REVENUE_HT = Prisma.sql`SUM("o"."total_cents" - "o"."vat_cents")::int`;

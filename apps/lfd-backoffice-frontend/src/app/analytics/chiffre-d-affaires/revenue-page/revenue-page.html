@@ -84,6 +84,11 @@
           <app-revenue-delivery-card [fees]="view.deliveryFees" />
 
           <app-revenue-clients-card [report]="view" />
+
+          <app-revenue-payment-modes-card
+            [period]="period()"
+            [month]="period() === 'month' ? month() : null"
+          />
         </div>
       }
     }
