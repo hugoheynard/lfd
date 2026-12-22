@@ -104,13 +104,54 @@
       }
     } @else if (view.refusal !== null) {
       <app-document-row icon="receipt" title="Facture" data-retail-invoice="refused">
-        <fold-callout
-          rowBelow
-          appearance="inset"
-          [variant]="refusalTone()"
-          data-retail-invoice-refusal
-          >{{ view.refusal }}</fold-callout
-        >
+        <div rowBelow class="below">
+          @if (pastEntryDay(); as entryDay) {
+            <p class="line" data-past-sale>
+              Commande d’avant la date de départ : sa vente n’est pas enregistrée, donc ni reçu, ni
+              facture.
+            </p>
+            @if (canWrite()) {
+              <div class="gesture">
+                <fold-inline-confirm
+                  intent="primary"
+                  keepOpenOnConfirm
+                  [message]="pastSaleMessage(entryDay)"
+                  [labels]="{ confirm: 'Enregistrer la vente', cancel: 'Revenir' }"
+                  [loading]="recording()"
+                  [open]="confirmingPast()"
+                  (openChange)="confirmingPast.set($event)"
+                  (confirmed)="recordPastSale()"
+                >
+                  <button
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="outline"
+                    data-past-sale-record
+                  >
+                    Enregistrer cette vente
+                  </button>
+                </fold-inline-confirm>
+              </div>
+            } @else {
+              <p class="line" data-retail-invoice-right>
+                Enregistrer cette vente demande le droit d’écriture sur Comptabilité.
+              </p>
+            }
+          } @else {
+            <fold-callout
+              appearance="inset"
+              [variant]="refusalTone()"
+              data-retail-invoice-refusal
+              >{{ view.refusal }}</fold-callout
+            >
+          }
+          @if (pastSaleError(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce data-past-sale-error>{{
+              message
+            }}</fold-callout>
+          }
+        </div>
       </app-document-row>
     } @else {
       <app-document-row

@@ -68,6 +68,7 @@ async function mount(
 ) {
   const desk = vi.fn((_id: string) => Promise.resolve(view));
   const sendNotice = vi.fn((_id: string, _key: string) => Promise.resolve());
+  const recordPastSale = vi.fn((_id: string, _key: string) => Promise.resolve());
   const ofOrder = vi.fn(() => Promise.resolve({ invoices: [] }));
   const document = vi.fn(() => Promise.resolve(PDF));
   const reloadMails = vi.fn(() => Promise.resolve());
@@ -78,7 +79,7 @@ async function mount(
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: RetailInvoiceService, useValue: { desk, sendNotice } },
+      { provide: RetailInvoiceService, useValue: { desk, sendNotice, recordPastSale } },
       { provide: IssuedInvoicesService, useValue: { ofOrder, document } },
       { provide: OrderMailsStore, useValue: { reload: reloadMails } },
       { provide: FoldPanelHostService, useValue: { open } },
@@ -102,6 +103,7 @@ async function mount(
     el: fixture.nativeElement as HTMLElement,
     desk,
     sendNotice,
+    recordPastSale,
     ofOrder,
     reloadMails,
     open,
@@ -262,6 +264,58 @@ describe('OrderRetailInvoiceCard', () => {
     const { el } = await mount(issued({ notice }));
     expect(text(el)).toContain(said);
     expect(el.querySelector('[data-retail-invoice-send]')).toBeNull();
+  });
+
+  describe('une commande d’avant la date de départ', () => {
+    const PAST: RetailInvoiceDeskView = {
+      ...refused('Sa vente n’est pas enregistrée.'),
+      pastSale: { refusal: null, entryDay: '2026-11-14' },
+    };
+
+    it('« Enregistrer cette vente » se confirme, avec le jour de l’écriture, puis relit', async () => {
+      const world = await mount(PAST, { receiptAvailable: false });
+      expect(text(world.el)).toContain('Commande d’avant la date de départ');
+      await click(world, 'Enregistrer cette vente');
+      expect(world.recordPastSale).not.toHaveBeenCalled();
+      expect(text(world.el)).toMatch(/prochain export comptable, au 14 nov\. 2026/u);
+      expect(text(world.el)).toContain('ne s’annule pas');
+
+      world.desk.mockResolvedValueOnce(ISSUABLE);
+      await click(world, 'Enregistrer la vente');
+      expect(world.recordPastSale).toHaveBeenCalledWith('ord_1', expect.any(String));
+      expect(world.changed).toHaveBeenCalledTimes(1);
+      expect(world.el.querySelector('[data-retail-invoice="issuable"]')).not.toBeNull();
+    });
+
+    it('refusée : la phrase du serveur, la même clé au réessai, rien n’est relu', async () => {
+      const world = await mount(PAST, { receiptAvailable: false });
+      world.recordPastSale.mockRejectedValue(
+        new HttpErrorResponse({ status: 409, error: { message: 'Remboursement en cours.' } }),
+      );
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await click(world, 'Enregistrer cette vente');
+        await click(world, 'Enregistrer la vente');
+      }
+      expect(text(world.el)).toContain('Remboursement en cours.');
+      expect(world.recordPastSale.mock.calls[1]?.[1]).toBe(world.recordPastSale.mock.calls[0]?.[1]);
+      expect(world.changed).not.toHaveBeenCalled();
+    });
+
+    it('sans droit d’écriture : le droit qu’il faut, sans geste', async () => {
+      const { el } = await mount(PAST, { receiptAvailable: false, permissions: READER });
+      expect(el.querySelector('[data-past-sale-record]')).toBeNull();
+      expect(text(el)).toContain('Enregistrer cette vente demande le droit d’écriture');
+    });
+
+    it('impossible à enregistrer : la raison de la facture, sans geste', async () => {
+      const view = {
+        ...refused('Sa vente n’est pas enregistrée.'),
+        pastSale: { refusal: 'Pas payée en ligne.', entryDay: null },
+      };
+      const { el } = await mount(view, { receiptAvailable: false });
+      expect(el.querySelector('[data-past-sale-record]')).toBeNull();
+      expect(text(el)).toContain('Sa vente n’est pas enregistrée.');
+    });
   });
 
   it('lecture en échec : la phrase du serveur, et « Réessayer »', async () => {

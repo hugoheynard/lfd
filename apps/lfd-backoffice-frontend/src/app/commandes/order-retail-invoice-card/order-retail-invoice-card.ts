@@ -102,6 +102,11 @@ export class OrderRetailInvoiceCard {
   protected readonly confirming = signal(false);
   protected readonly sending = signal(false);
   protected readonly sendError = signal<string | null>(null);
+  /** Le jour qu'aura l'écriture d'une vente passée ; `null` : le geste n'est pas offert. */
+  protected readonly pastEntryDay = computed(() => this.desk()?.pastSale?.entryDay ?? null);
+  protected readonly confirmingPast = signal(false);
+  protected readonly recording = signal(false);
+  protected readonly pastSaleError = signal<string | null>(null);
   /** Écarte la réponse d'une lecture dépassée par une autre. */
   private generation = 0;
 
@@ -111,6 +116,7 @@ export class OrderRetailInvoiceCard {
       untracked(() => {
         this.generation += 1;
         this.desk.set(null);
+        this.pastSaleError.set(null);
         if (id !== null) {
           void this.read(id);
         }
@@ -189,6 +195,33 @@ export class OrderRetailInvoiceCard {
     void this.withPdf(invoice, (blob) => {
       this.printer.print(blob);
     });
+  }
+
+  protected pastSaleMessage(entryDay: string): string {
+    return (
+      `La vente partira dans le prochain export comptable, au ${day(entryDay)}. ` +
+      'Vérifier avec le cabinet qu’il ne l’a pas déjà comptée. Une vente enregistrée ne s’annule pas.'
+    );
+  }
+
+  protected async recordPastSale(): Promise<void> {
+    const id = this.orderId();
+    if (id === null || this.recording()) {
+      return;
+    }
+    this.recording.set(true);
+    this.pastSaleError.set(null);
+    try {
+      await sentOnce(this.intents, `past-sale:${id}`, (key) => this.api.recordPastSale(id, key));
+      this.notify.success('Vente enregistrée : son reçu est disponible.');
+      await this.refresh();
+      this.changed.emit();
+    } catch (caught) {
+      this.pastSaleError.set(httpErrorMessage(caught, 'La vente n’a pas pu être enregistrée.'));
+    } finally {
+      this.recording.set(false);
+      this.confirmingPast.set(false);
+    }
   }
 
   protected async send(invoice: EstablishedRetailInvoiceView): Promise<void> {

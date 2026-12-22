@@ -46,6 +46,20 @@ export class RetailInvoiceService {
     return created.id;
   }
 
+  /**
+   * Enregistre la vente d'une commande passée avant la date de départ : elle part
+   * à l'export comptable, et son reçu devient disponible. Sans retour.
+   */
+  async recordPastSale(orderId: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${B2B_API_BASE}/admin/accounting/retail-sales/${encodeURIComponent(orderId)}/record-past`,
+        null,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
   /** « Envoyer » : l'e-mail retenu part, une fois. */
   async sendNotice(orderId: string, intentKey: string): Promise<void> {
     await firstValueFrom(
