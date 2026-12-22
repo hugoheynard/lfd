@@ -1,6 +1,6 @@
 /**
  * E2E du **lot rejeté par la banque** (plan
- * `documentation/comptabilite/prelevement/plan-lot-rejete-par-la-banque.md`).
+ * `documentation/comptabilite/prelevement/procedure-de-prelevement.md` § 4.1 bis).
  *
  * Ce que seul le vrai SQL prouve, et qui traverse les VRAIS déclencheurs et
  * contraintes : le CHECK du dépôt qui admet un lot rejeté, l'index « un lot

@@ -99,7 +99,7 @@ export class PrismaExpectedProductionReader extends ExpectedProductionReader {
           quantity: (known?.quantity ?? 0) + line.quantity,
           saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
           // Le marqueur scellé sur la ligne, jamais le catalogue du jour
-          // (`plan-sur-mesure-partout.md`, M3) ; `NULL` ne compte pas.
+          // (`le-sur-mesure.md`, M3) ; `NULL` ne compte pas.
           madeToOrderQuantity:
             (known?.madeToOrderQuantity ?? 0) + (line.madeToOrder === true ? line.quantity : 0),
         });

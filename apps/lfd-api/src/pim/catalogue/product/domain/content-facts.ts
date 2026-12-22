@@ -105,12 +105,12 @@ const CONTENT_FACTS: Readonly<Record<string, boolean>> = {
   [PIM_EVENTS.productVariantsAsTilesChanged]: true,
   // Le sur mesure change À QUI la fiche se vend, comme l'audience : un
   // signataire qui l'a relue ouverte voudrait la revoir réservée
-  // (`plan-articles-sur-mesure.md` § 13, D1).
+  // (`le-sur-mesure.md` § 13, D1).
   [PIM_EVENTS.productCustomRecipeChanged]: true,
-  // Le même fait, posé par déclinaison (`plan-sur-mesure-par-declinaison.md`, V1).
+  // Le même fait, posé par déclinaison (`le-sur-mesure.md`, V1).
   [PIM_EVENTS.variantCustomRecipeChanged]: true,
   // L'audience posée par déclinaison, comme celle de la fiche
-  // (`plan-audience-par-declinaison.md`, A8).
+  // (`les-declinaisons.md`, A8).
   [PIM_EVENTS.variantAudienceChanged]: true,
   // Les options de commande changent ce que le client peut demander sur la
   // ligne (« tranché ») : un signataire qui a relu la fiche sans elles
@@ -119,7 +119,7 @@ const CONTENT_FACTS: Readonly<Record<string, boolean>> = {
   [PIM_EVENTS.productOptionGroupDeactivated]: true,
   // La quantité minimale change ce qu'un client doit prendre : un signataire
   // qui a relu la fiche sans minimum voudrait la revoir avec
-  // (`plan-quantite-minimale.md`, M1).
+  // (`la-quantite-minimale.md`, M1).
   [PIM_EVENTS.productMinQuantitiesChanged]: true,
   // Changer de famille change les taux et les canaux hérités. Le même geste
   // écrit aussi `identity_saved`, déjà compté : ce fait-ci ne périme donc
@@ -131,7 +131,7 @@ const CONTENT_FACTS: Readonly<Record<string, boolean>> = {
   // peut rendre fausse une déclaration signée. Elle est donc du contenu.
   [PIM_EVENTS.productIngredientsSaved]: true,
   // Une déclinaison qui sort de la fiche change ce qu'elle vend : un
-  // signataire voudrait revoir la fiche sans elle (`plan-gestes-de-declinaison.md`).
+  // signataire voudrait revoir la fiche sans elle (`les-declinaisons.md`).
   [PIM_EVENTS.productVariantDiscontinued]: true,
   [PIM_EVENTS.productVariantDetached]: true,
   [PIM_EVENTS.productVariantRestored]: true,

@@ -60,12 +60,13 @@ votre site », et ne peuvent pas les commander. Le siège commande tout.
   lecture seule, la carte qui compte pour l'espace affiché — ce qu'elle ouvre
   et ferme, et si elle est la carte commune ou propre au site. Aucun réglage
   (§ 3.2).
-- **Back-office** : onglet « Carte » de la fiche d'un sous-compte
+- **Back-office** : les cartes sont rangées sous l'onglet « Sous-comptes » de la
+  fiche. Page « Carte » de la fiche d'un sous-compte
   (`/comptes-clients/:id/carte`, derrière `lfc_catalog:read`, en lecture seule
   sans `b2b_companies:write`), aux trois grains. Il dit ce qui compte pour le
   site ; la carte commune qu'il suit s'y lit sans se régler, avec « Faire une
   carte propre » ; une carte propre propose « Revenir à la carte commune »
-  (clé d'intention). Sur la fiche d'un principal, l'onglet **« Carte des
+  (clé d'intention). Sur la fiche d'un principal qui a des sites, la page **« Carte des
   sites »** (`/comptes-clients/:id/carte-des-sites`) règle la carte commune,
   sous clé d'intention. Chaque site de la liste du principal dit « Carte
   commune : … » ou « Carte propre : … » (`SubAccountView.menuState`), ou rien,

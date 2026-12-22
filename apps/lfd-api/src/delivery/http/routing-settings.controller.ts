@@ -16,7 +16,7 @@ import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les réglages du calcul de tournée** — détour, vitesse, départ au plus tôt,
- * durée maximale, temps d'arrêt (`plan-preparation-de-tournee.md`, L7-C13,
+ * durée maximale, temps d'arrêt (`preparer-la-tournee.md`, L7-C13,
  * L7-C15). Sous `delivery_settings`, comme la flotte et le départ, sur l'écran
  * « Point de départ ». Il n'injecte que les bus.
  */

@@ -5,7 +5,11 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
 import { CollectionBatchReader } from "../../domain/ports/collection-batch.reader.js";
 import { InvoiceDownloads } from "../../../../invoicing/channels/readings/invoice-downloads.js";
-import { InvoicePaymentDeclarationsReader } from "../../../../invoicing/channels/readings/index.js";
+import {
+  InvoiceCardSettlements,
+  InvoicePaymentDeclarationsReader,
+} from "../../../../invoicing/channels/readings/index.js";
+import { isCardToPay } from "../../../../invoicing/channels/body/index.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceRecapReader } from "../../domain/ports/invoice-recap.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
@@ -22,8 +26,9 @@ import { GetInvoiceRecapQuery } from "./issued-invoice-queries.js";
 /**
  * Les pièces émises sur un mois, toutes sociétés : leur période facturée, le
  * cycle de prélèvement qui les encaisse, et leur règlement vu de façon
- * optimiste — réglée sauf rejet bancaire non résolu ou virement échu non
- * reçu, jugé au jour de Paris comme « Virements en retard ».
+ * optimiste — réglée sauf rejet bancaire non résolu, virement échu non
+ * reçu (jugé au jour de Paris comme « Virements en retard »), ou facture à
+ * payer par carte que son lien n'a pas réglée.
  */
 @QueryHandler(GetInvoiceRecapQuery)
 export class GetInvoiceRecapHandler implements IQueryHandler<
@@ -39,6 +44,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
     private readonly downloads: InvoiceDownloads,
     private readonly authors: StaffAuthorDirectory,
     private readonly declarations: InvoicePaymentDeclarationsReader,
+    private readonly cardSettlements: InvoiceCardSettlements,
   ) {}
 
   async execute(query: GetInvoiceRecapQuery): Promise<InvoiceRecapView> {
@@ -46,7 +52,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
     const read = await this.recap.issuedBetween(fromDay, toDay);
     const collections = read.flatMap(({ collection }) => (collection === null ? [] : [collection]));
     const ids = read.map(({ invoice }) => invoice.id);
-    const [periods, nameCycle, downloads, declarations] = await Promise.all([
+    const [periods, nameCycle, downloads, declarations, cardSettled] = await Promise.all([
       this.periods.periodsOf(ids),
       readRecapCycleNamer(
         {
@@ -59,6 +65,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
       ),
       this.downloads.ofInvoices(ids),
       this.declarations.ofInvoices(ids),
+      this.cardSettlements.of(ids),
     ]);
     const names = await this.authors.identify([
       ...[...downloads.values()].flatMap((entries) => entries.map((entry) => entry.staffId)),
@@ -79,6 +86,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
         {
           unresolvedReturn: collection?.unresolvedReturn ?? false,
           declared: gestures[0]?.state ?? null,
+          awaitingCard: isCardToPay(invoice.toState()) && !cardSettled.has(invoice.id),
         },
         {
           fileName: fileNames[index] ?? `${invoice.toState().number}.pdf`,

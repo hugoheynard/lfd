@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AtelierSheet } from "@lfd/contracts";
+import type { AtelierSheet, OrderClientele } from "@lfd/contracts";
 
 /**
  * Les **fiches de fonction** d'un service : ce que le labo doit fabriquer pour
@@ -90,10 +90,39 @@ export interface ProductionDayStatus {
   readonly handedOverBehind: number;
 }
 
+/**
+ * **Ce que la colonne Règlement du tableau des retraits dit au comptoir** :
+ * encaisse-t-il (`to_collect`) ou non, et le libellé déjà composé par le
+ * commerce (« Prépayé Weezevent n° 8841 »). Aucun montant.
+ */
+export interface ProductionSheetSettlement {
+  readonly kind: "to_collect" | "prepaid" | "online" | "account";
+  readonly label: string;
+}
+
+/**
+ * Une fiche du lot, et ce que le tableau des retraits particuliers de l'aperçu
+ * lit en plus — composé par les mêmes fonctions que le dossier figé à l'arrêt,
+ * pour que l'écran et le papier disent le même numéro et le même règlement.
+ *
+ * Ces champs vivent ici et non sur `AtelierSheet` : la feuille d'atelier est
+ * un contrat partagé, ce supplément n'est servi qu'au back-office.
+ */
+export interface ProductionBatchSheet extends AtelierSheet {
+  /** `null` : commande d'avant la distinction pro / particulier. */
+  readonly clientele: OrderClientele | null;
+  /** Le point de retrait, opaque : deux points du même nom ne se confondent pas. `null` en livraison. */
+  readonly pickupSiteId: string | null;
+  /** Le téléphone en entier, `""` quand la commande n'en porte aucun. */
+  readonly customerPhone: string;
+  /** `null` : rien à dire au comptoir (offerte, interne, total nul). */
+  readonly settlement: ProductionSheetSettlement | null;
+}
+
 export interface ProductionBatchView {
   /** `AAAA-MM-JJ`, la journée servie. */
   readonly date: string;
-  readonly sheets: readonly AtelierSheet[];
+  readonly sheets: readonly ProductionBatchSheet[];
 }
 
 /**

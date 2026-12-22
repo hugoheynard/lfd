@@ -37,7 +37,7 @@ export const PROJECT_CATALOG_PRODUCT = "catalog.project-catalog-product";
  *    à SON audience — une ligne NEUVE naît « à valider » pour chaque clientèle
  *    que son audience contient (lot 3), et une ligne existante le redevient
  *    quand son audience s'élargit à une clientèle (Q1 de
- *    `plan-audience-par-declinaison.md`, décidé par Hugo le 2026-11-24) ;
+ *    `les-declinaisons.md`, décidé par Hugo le 2026-11-24) ;
  * 4. tout autre article de la fiche encore en vente est retiré — fiche
  *    inactive ou archivée, déclinaison devenue incomplète, SKU renommé ;
  * 5. les limites de commande des articles en vente de la fiche sont

@@ -16,7 +16,7 @@ import { LoadingRowView } from '../loading-row-view/loading-row-view';
 const PLAN_PADDING = 4;
 
 /**
- * **Le plancher vu de dessus** (`plan-geometrie-du-plancher.md`, G5) : le fond
+ * **Le plancher vu de dessus** (`geometrie-du-plancher.md`, G5) : le fond
  * à gauche, les portes à droite, les passages de roue, et chaque pile posée
  * portant les numéros de ses arrêts, du bas vers le haut. Lu au dépôt comme
  * sur le téléphone du livreur : le dessin s'étire sur la largeur disponible.

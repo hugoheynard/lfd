@@ -12,7 +12,7 @@ import { GetOrderQuery } from "./get-order.query.js";
  * propriétaire lu : personnel (`placedByUserId`) ou entreprise (membre).
  *
  * Le rôle est le rôle EFFECTIF dans la société de la commande
- * (`OrderAccessReader`, lot C1 de `plan-commandes-des-sites.md`) : l'`owner`
+ * (`OrderAccessReader`, `commandes-des-sites.md`) : l'`owner`
  * ou l'`admin` du principal lit la commande d'un site. L'adaptateur rend
  * `null` pour une commande personnelle, qu'on ne lui demande donc pas.
  */

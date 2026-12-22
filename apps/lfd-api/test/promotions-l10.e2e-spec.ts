@@ -299,7 +299,7 @@ describe("la mention au rayon (L10)", () => {
     )?.unitPriceMillicents;
 
     expect(item?.unitPriceMillicents).toBe(priceBefore);
-    // Sans texte réglé, la valeur seule, sans acheminement (`plan-texte-de-la-vignette.md`).
+    // Sans texte réglé, la valeur seule, sans acheminement (`promotions.md`, § 2.20).
     expect(item?.fulfillmentOffers).toEqual([{ effect: { kind: "percent", basisPoints: 2_000 } }]);
   });
 });

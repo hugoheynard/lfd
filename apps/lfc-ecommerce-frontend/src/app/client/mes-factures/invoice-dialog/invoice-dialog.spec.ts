@@ -88,6 +88,31 @@ describe('InvoiceDialog', () => {
     expect(means).toContain('figurent sur la facture (PDF)');
   });
 
+  it('une facture à payer par carte le dit, et « Payer la facture » mène à son lien', async () => {
+    const el = await render(
+      () => Promise.resolve({ ...SEPTEMBER_DETAIL, mandateReference: null, paidOn: null }),
+      {
+        companyId: 'cmp_1',
+        invoiceId: 'inv_1',
+        settlement: { status: 'card_expected', date: '2026-10-15', otherInvoicesOnDebit: 0 },
+        payByCardUrl: 'https://pay.example/p/inv_1',
+      },
+    );
+
+    expect(el.querySelector('[data-invoice-means]')?.textContent).toContain(
+      'Par carte bancaire, sur son lien de paiement',
+    );
+    expect(el.querySelector('[data-invoice-pay]')?.getAttribute('href')).toBe(
+      'https://pay.example/p/inv_1',
+    );
+  });
+
+  it('sans lien vivant, aucun bouton « Payer »', async () => {
+    const el = await render(() => Promise.resolve(SEPTEMBER_DETAIL));
+
+    expect(el.querySelector('[data-invoice-pay]')).toBeNull();
+  });
+
   it('une facture réglée par un virement reçu le dit, même ouverte sans sa ligne de liste', async () => {
     const el = await render(() =>
       Promise.resolve({

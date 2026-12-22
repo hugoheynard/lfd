@@ -202,6 +202,7 @@ function whereOf(criteria: AdminOrderListCriteria): Prisma.OrderWhereInput[] {
     companyWhere(criteria),
     ...criteria.searchTerms.map(searchWhere),
   ];
+  if (criteria.totalCents !== null) clauses.push({ totalCents: criteria.totalCents });
   if (criteria.status !== null) clauses.push({ status: criteria.status });
   if (
     criteria.hideCancelled &&

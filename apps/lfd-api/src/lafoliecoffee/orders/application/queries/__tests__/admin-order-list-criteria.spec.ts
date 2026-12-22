@@ -54,6 +54,11 @@ describe("adminOrderListCriteriaOf", () => {
     expect(criteriaOf({ q: "  Léa   Martin " }).searchTerms).toEqual(["Léa", "Martin"]);
   });
 
+  it("lit un total exact en centimes, et le laisse nul sinon", () => {
+    expect(criteriaOf({ totalCents: "4909" }).totalCents).toBe(4909);
+    expect(criteriaOf({}).totalCents).toBeNull();
+  });
+
   it("sans filtre, ne filtre rien", () => {
     expect(criteriaOf({})).toMatchObject({
       companyId: null,

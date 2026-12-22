@@ -1,6 +1,6 @@
 /**
  * **De quelles références cet article descend-il ?**
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis — les alertes).
+ * (`les-declinaisons.md`, L7d-bis — les alertes).
  *
  * Un port à lui (ISP), distinct de `SaleReferenceSuccessionReader` : celui-ci
  * descend la lignée vers la référence la plus récente, celui-là la remonte

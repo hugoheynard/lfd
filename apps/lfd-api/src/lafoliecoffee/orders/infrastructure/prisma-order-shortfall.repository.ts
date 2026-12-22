@@ -9,6 +9,7 @@ import {
   type ShortfallQuantity,
 } from "../domain/entities/order-shortfall.js";
 import { OrderShortfallRepository } from "../domain/ports/order-shortfall.repository.js";
+import { missingOptionsField, missingOptionsRead } from "./missing-options.json.js";
 
 /** Ce qu'il faut d'une ligne `order_shortfall` pour rendre l'agrégat. */
 export const SHORTFALL_STATE_SELECT = {
@@ -74,7 +75,12 @@ export class PrismaOrderShortfallRepository extends OrderShortfallRepository {
       lines:
         snapshot.lines === null
           ? Prisma.DbNull
-          : snapshot.lines.map((line) => ({ sku: line.sku, due: line.due, packed: line.packed })),
+          : snapshot.lines.map((line) => ({
+              sku: line.sku,
+              due: line.due,
+              packed: line.packed,
+              ...missingOptionsField(line.missingOptions),
+            })),
       clearedAt: snapshot.clearedAt,
       decidedAt: snapshot.decidedAt ?? null,
     };
@@ -104,7 +110,11 @@ export function shortfallLinesOf(value: Prisma.JsonValue): readonly ShortfallQua
     if (typeof sku !== "string" || typeof due !== "number" || typeof packed !== "number") {
       throw new ShortfallLinesUnreadableError();
     }
-    return { sku, due, packed };
+    const options = missingOptionsRead(entry["missingOptions"]);
+    if (options === null) {
+      throw new ShortfallLinesUnreadableError();
+    }
+    return { sku, due, packed, ...options };
   });
 }
 

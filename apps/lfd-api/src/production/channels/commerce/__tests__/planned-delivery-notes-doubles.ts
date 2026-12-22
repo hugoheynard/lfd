@@ -2,6 +2,7 @@ import {
   type DeliveryNoteDrawing,
   DeliveryNotesBornReader,
   PlannedDeliveryNotesReader,
+  type PlannedDeliveryNotesOptions,
   SpecimenDeliveryNoteReader,
 } from "../planned-delivery-notes.reader.js";
 import { put } from "../../../../platform/pdf/paper-pdf-kit.js";
@@ -15,10 +16,12 @@ export function noteDrawing(number: string): DeliveryNoteDrawing {
 
 /**
  * Le commerce doublé, côté BL : un BL par commande connue, ou aucun ; `failing`
- * simule un commerce muet. Compte les commandes demandées.
+ * simule un commerce muet. Compte les commandes demandées, et garde ce que le
+ * dossier a demandé au dessin.
  */
 export class FixedPlannedDeliveryNotes extends PlannedDeliveryNotesReader {
   readonly asked: string[][] = [];
+  readonly options: PlannedDeliveryNotesOptions[] = [];
 
   constructor(
     private readonly numbers: ReadonlyMap<string, string> = new Map(),
@@ -33,8 +36,12 @@ export class FixedPlannedDeliveryNotes extends PlannedDeliveryNotesReader {
     return new FixedPlannedDeliveryNotes(new Map(), false, true);
   }
 
-  drawingsOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, DeliveryNoteDrawing>> {
+  drawingsOf(
+    orderIds: readonly string[],
+    options: PlannedDeliveryNotesOptions,
+  ): Promise<ReadonlyMap<string, DeliveryNoteDrawing>> {
     this.asked.push([...orderIds]);
+    this.options.push(options);
     if (this.failing) {
       return Promise.reject(new TypeError("commerce muet"));
     }

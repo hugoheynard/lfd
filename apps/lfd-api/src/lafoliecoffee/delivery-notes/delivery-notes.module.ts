@@ -76,7 +76,7 @@ import {
  * `OrderProgressForDeliveryNote`, `OrdersToReconcileDeliveryNotes`) : il lit
  * la commande par eux, jamais dans ses tables. `DeliveryNoteFollower` répond
  * au port `DeliveryNoteFollowing`, relié dans
- * `appBootstrap/delivery-note-planning.module.ts` (plan E2, § 8.3).
+ * `appBootstrap/wiring/packing/delivery-note-planning.module.ts` (plan E2, § 8.3).
  *
  * Il publie aussi le guichet du livré corrigé (`DeliveredCorrectionDesk`),
  * que la validation à deux de la comptabilité injecte
@@ -139,7 +139,7 @@ import {
     ...DELIVERED_CORRECTION_PROVIDERS,
     // Le complément constaté après coup (§§ 35 et 36) : ce que les commandes
     // déclarent et que les bons de livraison répondent, relié dans
-    // `appBootstrap/delivery-note-planning.module.ts`.
+    // `appBootstrap/wiring/packing/delivery-note-planning.module.ts`.
     SupplementNoteBirth,
     SupplementOriginNotes,
     OrderEngagementAnswer,

@@ -7,7 +7,7 @@ import type {
 /**
  * Les catégories de la Folie Shop et leur gabarit, telles que les routes
  * `/folie-shop/admin/categories` les rendent et les reçoivent
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.3).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.3).
  */
 
 /** Les axes sur lesquels un produit se décline, dans leur ordre canonique (§ 9.3). */

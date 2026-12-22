@@ -209,7 +209,7 @@ export function carnetUrlOf(order: BoardOrder): string | null {
   const company = order.sheet?.addressBook?.companyId;
   return company === undefined
     ? null
-    : `/comptes-clients/${encodeURIComponent(company)}/informations`;
+    : `/comptes-clients/${encodeURIComponent(company)}/informations?onglet=livraison`;
 }
 
 /** « CMD-2041 · Val-d’Isère » sur la carte d'une commande à répartir. */

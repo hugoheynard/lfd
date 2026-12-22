@@ -13,7 +13,7 @@ import { ShopFavoritesPlannerFavoriteSkus } from "./infrastructure/shop-favorite
  * Contexte **favoris de la boutique** : les articles qu'un espace garde sous
  * le cœur (`documentation/commandes/boutique/les-favoris.md`). Il n'exporte
  * que la lecture qu'il fait pour le planificateur, que
- * `appBootstrap/recurring-feed.module.ts` relie.
+ * `appBootstrap/wiring/recurring/recurring-feed.module.ts` relie.
  */
 @Module({
   controllers: [MyFavoritesController],

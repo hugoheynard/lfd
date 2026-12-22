@@ -37,6 +37,16 @@ export const analyticsRoutes: Routes = [
           ),
       },
       {
+        // Ce qui se vend, produit par produit
+        // (`documentation/commandes/plan-analytics-produit.md`).
+        path: 'produits',
+        title: 'Produits — LFC B2B admin',
+        loadComponent: () =>
+          import('./produits/product-sales-page/product-sales-page').then(
+            (m) => m.ProductSalesPage,
+          ),
+      },
+      {
         path: 'croissance',
         title: 'Croissance — LFC B2B admin',
         loadComponent: () => import('./croissance/croissance-page').then((m) => m.CroissancePage),
@@ -61,7 +71,7 @@ export const analyticsRoutes: Routes = [
         // Un suivi À PART du CA web
         // (`commande-particulier-reglee-en-boutique.md`, § 4.2).
         path: 'a-regler-en-boutique',
-        title: 'À régler en boutique — LFC B2B admin',
+        title: 'Commandes réglées hors système — LFC B2B admin',
         loadComponent: () =>
           import('./a-regler-en-boutique/shop-till-orders-page/shop-till-orders-page').then(
             (m) => m.ShopTillOrdersPage,

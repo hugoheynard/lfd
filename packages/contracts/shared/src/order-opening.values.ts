@@ -18,7 +18,7 @@ export interface OrderOpeningView {
   readonly ordersOpenToB2c: boolean;
   /**
    * Le premier jour de service (`AAAA-MM-JJ`) que les pros peuvent commander,
-   * ou `null` : aucune restriction (plan `plan-premier-jour-commandable.md`,
+   * ou `null` : aucune restriction (`commandes/passation/ouverture-de-la-boutique.md`,
    * 2026-10-28). Une date passée ne restreint plus rien. Les exemptions et la
    * saisie de l'équipe passent outre.
    *

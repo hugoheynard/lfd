@@ -4,7 +4,7 @@
  *
  * Elles ne vivent pas chez nous : le rattachement se fait chez le fournisseur
  * d'identité, et notre base n'en garde rien (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, R1).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * C'est pour ça que cette liste n'est **pas** dans `AccountView` : la servir
  * avec `/me` mettrait un appel réseau sortant sur le chemin d'amorçage de
  * toutes les pages, pour une information qu'un seul écran affiche (R6).

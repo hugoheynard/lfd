@@ -2,8 +2,7 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 /**
  * **Le nom français de chaque clé de charge** — ce que le détail sous une
- * phrase affiche à gauche de la valeur (D4 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`).
+ * phrase affiche à gauche de la valeur (D4 du * `documentation/journalisation/architecture-journalisation.md`).
  *
  * Une table par NOM de clé, et non par type : `priceMillicents` se dit « Prix
  * HT » partout où il paraît. Les clés que plusieurs faits emploient dans deux
@@ -170,7 +169,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   firstName: 'Prénom',
   // Le franco (frais-et-livraison-offerte.md) : posé en 0a, appliqué au lot 1.
   freeDeliveryThresholdCents: 'Livraison offerte dès (HT)',
-  // Le premier jour commandable, par clientèle (plan-premier-jour-commandable.md, J3).
+  // Le premier jour commandable, par clientèle (commandes/passation/ouverture-de-la-boutique.md).
   firstServiceDayB2b: 'Commandes des professionnels à partir du',
   firstServiceDayB2c: 'Commandes des particuliers à partir du',
   focal: 'Point focal',

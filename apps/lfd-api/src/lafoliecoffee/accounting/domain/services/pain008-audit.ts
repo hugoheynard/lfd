@@ -175,7 +175,7 @@ export function auditCsv(xml: string): string {
 /**
  * Le verdict du contrôle, sans le CSV : le fichier déclare-t-il exactement ce
  * que ses lignes comptent et somment ? Le prélèvement d'essai le vérifie AVANT
- * de garder son fichier (plan `plan-prelevement-d-essai.md`, §1) — la même
+ * de garder son fichier (`prelevement-sepa.md` § 7 bis) — la même
  * relecture que le CSV, quelle que soit la séquence des blocs. Un montant
  * illisible ou un IBAN invalide (la banque rejetterait la ligne) rend le
  * fichier incohérent (décidé le 2026-10-24).

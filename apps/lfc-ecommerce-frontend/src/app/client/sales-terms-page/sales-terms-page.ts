@@ -20,7 +20,7 @@ import {
 
 /**
  * **`/cgv`** — l'adresse partageable des CGV (plan
- * `legal/plan-cgv-par-audience.md`, bandeau du 2026-10-15 : une seule page,
+ * `legal/cgv-par-audience.md`, Partie 1 : une seule page,
  * un switch, le côté gardé dans l'adresse).
  *
  * `/cgv?pour=pro` ouvre le texte professionnel — c'est le lien qu'une landing

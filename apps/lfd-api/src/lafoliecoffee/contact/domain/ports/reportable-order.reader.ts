@@ -7,7 +7,7 @@ export interface ReportableOrder {
   /**
    * La société DE LA COMMANDE, `null` pour une commande personnelle. C'est
    * elle qui fait foi pour l'audience et la société de la demande — jamais
-   * l'espace de travail (`plan-commandes-des-sites.md`, §7.3).
+   * l'espace de travail (`commandes-des-sites.md`, « La société d'un geste »).
    */
   readonly companyId: string | null;
   /**

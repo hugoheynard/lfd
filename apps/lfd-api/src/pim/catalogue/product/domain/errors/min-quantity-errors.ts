@@ -2,7 +2,7 @@ import { BusinessError, DomainError } from "../../../../../platform/shared/error
 
 /**
  * Un minimum qui ne dit rien de vendable : zéro, une, un nombre à
- * virgule (`documentation/catalogue/plan-quantite-minimale.md`, Q3).
+ * virgule (`documentation/catalogue/la-quantite-minimale.md`, Q3).
  */
 export class InvalidMinQuantityError extends DomainError {
   constructor(audience: string, quantity: number) {

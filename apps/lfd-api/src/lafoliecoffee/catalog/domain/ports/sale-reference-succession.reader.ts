@@ -1,6 +1,6 @@
 /**
  * **Sous quelle référence regrouper l'historique de ces articles ?**
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis).
+ * (`les-declinaisons.md`, L7d-bis).
  *
  * Un port à lui (ISP) : seuls les rapports par article (habitudes) posent la
  * question, en lecture seule — rien n'est réécrit, ni commande ni décision.

@@ -11,8 +11,7 @@ import {
 } from "../../domain/order-cutoff-waiver.repository.js";
 
 /**
- * Les faits des dérogations d'heure limite (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1,
+ * Les faits des dérogations d'heure limite (* `documentation/journalisation/architecture-journalisation.md`, lot 1,
  * 2026-09-19). La date n'est comparée à aucune horloge : c'est une donnée
  * recopiée telle quelle au journal.
  */

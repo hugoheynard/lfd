@@ -14,7 +14,7 @@ import {
  *
  * Délibérément PAS le `Principal` : la résolution n'a besoin que de ces deux
  * champs, et le `Principal` ne porte pas encore la preuve d'adresse (lot 2 du
- * plan `documentation/auth-inscription/plan-inscription-pro-seule.md`).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`).
  */
 export type FeatureSubject = {
   readonly email: string;
@@ -65,7 +65,7 @@ export function exemptionLookupEmail(subject: FeatureSubject): string | null {
  * 🔴 Une clé **non exemptible** (`customerMandate`) saute l'étape 1 même si
  * l'appelant dit « exempté » : c'est ici, et pas chez chaque appelant, que la
  * règle tient — une ligne d'exemption posée en base à la main n'ouvrirait
- * donc rien (plan `documentation/comptabilite/mandat/plan-mandat-client.md` §9 #2).
+ * donc rien (`documentation/comptabilite/mandat/le-mandat-cote-client.md`).
  *
  * Une dérogation dont la valeur n'est plus un niveau de la clé est **ignorée**,
  * jamais interprétée : deviner ce qu'un niveau disparu voulait dire ouvrirait ou

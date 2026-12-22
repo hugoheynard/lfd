@@ -10,6 +10,7 @@ import {
 } from 'fold-ng';
 
 import { returnAmount, returnBadge, returnSentence } from '../../collection-return-wording';
+import { informationTabParams } from '../../../fiche-client/informations/information-tabs';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'debtor', label: 'Débiteur' },
@@ -59,6 +60,9 @@ export class ReturnRows {
   protected readonly badge = returnBadge;
   protected readonly sentence = returnSentence;
   protected readonly amount = returnAmount;
+
+  /** Le mandat se révoque dans l'onglet Facturation et paiement. */
+  protected readonly paymentTab = informationTabParams('billing');
 
   protected informationsOf(row: CollectionReturnView): readonly string[] {
     return ['/comptes-clients', row.debtorCompanyId, 'informations'];

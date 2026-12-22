@@ -12,7 +12,7 @@ import { ReservationHoldersReader } from "../domain/ports/reservation-holders.re
 /**
  * **Le mur des articles réservés, pour ceux qui écrivent des lignes sans les
  * tarifer** — la création d'un abonnement et la dérogation d'une échéance
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, § 6).
+ * (`documentation/catalogue/le-sur-mesure.md`, § 6).
  *
  * Ces gestes ne résolvent pas le catalogue (vérifié le 2026-10-30) : la
  * garde est leur seul mur. Depuis la décision de Hugo du 2026-10-30, chacun

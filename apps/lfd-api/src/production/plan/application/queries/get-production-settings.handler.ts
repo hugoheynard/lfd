@@ -19,7 +19,7 @@ import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-setti
  * **La page Production › Réglages**, en une lecture.
  *
  * L'arrêt automatique n'est plus un réglage du fournil (2026-10-21,
- * `limites-de-commande/plan-une-seule-heure.md` §5) : il est servi EN
+ * `fournil/arret-du-plan.md` §5) : il est servi EN
  * LECTURE, tel que l'heure limite générale le fixe, rattrapage compris — la
  * page dit où il se règle. Depuis le lot R3a du réassort (2026-10-21), c'est
  * la plus tardive de cette heure et de l'heure du réassort. Les jours fermés se lisent d'aujourd'hui, à
@@ -75,6 +75,8 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts,
+    dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   } = display;
   return {
     showSubcategories,
@@ -83,5 +85,7 @@ function displayView(display: ProductionDisplaySettings): ProductionDisplayView 
     dossierCalendar,
     dossierSheetOrder,
     dossierHiddenParts: [...dossierHiddenParts],
+    dossierPublicPickupLayout,
+    dossierDeliveryProcedure,
   };
 }

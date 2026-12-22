@@ -115,6 +115,8 @@ describe('ClientFacturationPage — le mode de facturation', () => {
 
     expect(host.querySelector('app-payer-billing-mode-card')).toBeNull();
     const note = host.querySelector('[data-payer-mode-note]');
-    expect(note?.querySelector('a')?.getAttribute('href')).toBe('/comptes-clients/c1/informations');
+    expect(note?.querySelector('a')?.getAttribute('href')).toBe(
+      '/comptes-clients/c1/informations?onglet=facturation-paiement',
+    );
   });
 });

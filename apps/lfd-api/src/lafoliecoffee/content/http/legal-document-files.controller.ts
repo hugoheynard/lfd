@@ -14,7 +14,7 @@ import { SalesTermsDocumentParam } from "./sales-terms-document.pipe.js";
 
 /**
  * Téléchargement **public** des PDF de référence des CGV (plan
- * `legal/plan-cgv-par-audience.md`, C3, et C2′ remplacé le 2026-10-15) : les
+ * `legal/cgv-par-audience.md`, « Le PDF de référence ») : les
  * CGV particuliers comme professionnelles sont des conditions publiées — une
  * landing pro doit pouvoir donner les siennes sans connexion.
  *

@@ -63,7 +63,7 @@ const ALLERGEN_PLACES: Readonly<Record<string, string>> = ALLERGEN_DISPLAY.label
 
 /**
  * **La place des allergènes en boutique** (`storefront.allergen_display_changed`,
- * Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`).
+ * Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * « Colette Martin a réglé les allergènes de la boutique : Aussi dans la
  * galerie (avant : Sur la fiche ouverte seulement) ».

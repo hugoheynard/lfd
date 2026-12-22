@@ -1,6 +1,6 @@
 # Plan — éditer les textes de la boutique, avec aperçu et parcours simulés
 
-> **Statut : T0, T1 et T4 bâtis (2026-10-11) ; T5 à faire ; T2 et T3, voir le §10.** Écrit le 2026-10-11, contredit par
+> **Statut : T0, T1 et T4 bâtis (2026-10-11), T5 bâti (2026-12-18) ; T2 et T3, voir le §10.** Écrit le 2026-10-11, contredit par
 > `vitruve` le même jour (3 BLOQUANTS, 7 SÉRIEUX). **Le §10 l'emporte** sur
 > les sections 1 à 9 : il remplace notamment l'aperçu « vraie boutique en
 > production dans une iframe » par une **application d'aperçu séparée**.
@@ -365,22 +365,21 @@ posait dans `ShopCopyOverrides`, mais seul le dictionnaire général la lisait.
   reporte rien, et le remplacement reste orphelin — jamais servi, montré à
   l'éditeur.
 
-### T5 — ce qui reste
+### T5 — ce qui reste ✅ (2026-12-18)
 
-- **Les phrases écrites en fonctions** de la procédure de livraison
+- **`legacy/` est retiré** : l'espace pro de la génération précédente, que plus
+  aucune route n'atteignait, n'est pas traduit. Ses routes, ses drapeaux
+  (`FEATURE_PRO_SPACE`, `FEATURE_DASHBOARD`) et le cadre pro d'`app.html` sont
+  partis avec lui ; aucune adresse servie ne change. `ADDRESS_WRITER` n'est plus
+  fourni : les panneaux d'adresse du paquet qui le lisent ne sont ouverts que
+  par le back-office.
+- **Le pied de la boutique** : le nom de la barre des mentions passe par le
+  dictionnaire (`nav.legalMentions`) ; ses autres textes viennent du contenu
+  de la vitrine, pas des dictionnaires.
+- **Hors lot — les phrases écrites en fonctions** de la procédure de livraison
   (`deliveryProcedure.editor.stepNumber`, `.photoAlt`, `.reviseHeading`) :
   leur TYPE (`DeliveryProcedureEditorLabels`) et leur français vivent dans
   `packages/b2b-ui`, et servent aussi le back-office. Les réécrire en chaînes
   à jetons est un changement du paquet ; elles restent « non recensées ».
-- **Les gabarits `legacy/`**, non servis aujourd'hui (`FEATURE_PRO_SPACE =
-false`, vérifié le 2026-10-11) — l'espace pro hérité et son cadre
-  (`app.html`) : `legacy/commandes/reglement-page`, `legacy/orders/stripe-payment`,
-  `legacy/commandes/commande-page`, `legacy/commandes/recurring-order-panel`,
-  `legacy/commandes/occurrence-override-panel`, `legacy/footer/site-footer`,
-  `legacy/contact/contact-panel`, `legacy/dashboard/dashboard-page`,
-  `legacy/entreprises/*` (dix gabarits), `legacy/profil/*`, `legacy/reglages/*`.
-  À traduire s'ils reviennent en service, à retirer sinon.
-- **Le pied de la boutique** : l'`aria-label="Mentions"` de `client/foot` ;
-  ses autres textes viennent du contenu de la vitrine, pas des dictionnaires.
 - `auth/dev-auth0-signup-page` : écran de développement, absent du build de
   production — hors champ.

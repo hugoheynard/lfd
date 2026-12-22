@@ -83,7 +83,7 @@ describe('CutoffsSection — la limite générale', () => {
 });
 
 /**
- * Hugo, 2026-10-21 (`plan-une-seule-heure.md` §5) : l'heure limite générale
+ * Hugo, 2026-10-21 (`arret-du-plan.md` §5) : l'heure limite générale
  * déclenche l'arrêt du plan et vaut pour tout le monde ; l'écran le dit. Elle
  * ne dort plus — l'interrupteur est retiré.
  */

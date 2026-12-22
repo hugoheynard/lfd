@@ -37,6 +37,12 @@ export interface CompanyOwnerView {
   readonly firstName: string;
   readonly lastName: string;
   readonly email: string;
+  /**
+   * Le téléphone de SON COMPTE (`users.phone`), vide s'il n'en a pas donné.
+   * Facultatif au type : une vue construite ailleurs que par la liste staff
+   * n'a pas à le porter.
+   */
+  readonly phone?: string | undefined;
 }
 
 export interface AdminCompanyView {
@@ -156,7 +162,7 @@ export interface AdminCompanyDetailView extends AdminCompanyView {
   /**
    * La révision de la fiche lue : l'écran la renvoie en `If-Match` avec chaque
    * modification, et l'API refuse (409) une fiche réécrite entre-temps
-   * (`comptes-client/plan-fiche-perimee.md`).
+   * (`comptes-client/la-revision-de-la-fiche.md`).
    */
   readonly revision: number;
   /**

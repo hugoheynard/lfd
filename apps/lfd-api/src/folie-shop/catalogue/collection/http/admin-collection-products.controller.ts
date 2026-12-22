@@ -16,7 +16,7 @@ import {
 
 /**
  * **Les produits d'une collection de la Folie Shop** — y mettre un produit,
- * l'en sortir, les ranger dans l'ordre choisi (`plan-catalogue.md`, § 5.11).
+ * l'en sortir, les ranger dans l'ordre choisi (`le-catalogue.md`, § 5.11).
  * La collection se relit par `GET /folie-shop/admin/collections/:id`.
  */
 @Controller("admin/collections/:id/products")

@@ -112,7 +112,7 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
   },
   "customer.invoice-issued": {
     ctaDestination:
-      "la page « Mes factures » de son espace client ; absent quand l'adresse de la boutique n'est pas configurée",
+      "la page de paiement de la facture pour une facture à payer par carte, sinon la page « Mes factures » de son espace client ; absent quand l'adresse de la boutique n'est pas configurée",
     subject: SUBJECT,
     header: KICKER,
     sections: [
@@ -140,10 +140,14 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
             bankTransfer: "Facture au virement",
             publicDue: "Échéance d'un organisme public (Chorus Pro)",
             publicBankTransfer: "Règlement d'un organisme public (Chorus Pro)",
+            cardLink: "Facture à payer par carte",
           }),
         ],
       },
-      { id: "cta", texts: texts("cta") },
+      {
+        id: "cta",
+        texts: [...texts("cta"), ...variants({ payCta: "Facture à payer par carte" })],
+      },
       {
         id: "footer",
         texts: [

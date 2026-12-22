@@ -20,7 +20,7 @@
 > `pending` en une transaction, sous verrou sur la personne, refusée si la
 > personne est déjà rattachée. Elle arrive sur Mon compte, où « Compléter mon
 > dossier » rattrape un retour manqué. `/bienvenue` et son onboarding ne changent
-> pas. Détail et décisions : [`plan-inscription-pro-seule.md`](plan-inscription-pro-seule.md) §3.
+> pas. Détail et décisions : [`le-profil-et-l-ouverture-de-compte-pro.md`](le-profil-et-l-ouverture-de-compte-pro.md), « La porte pro ».
 
 ## La décision
 

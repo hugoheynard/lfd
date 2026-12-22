@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductWithoutVariantError } from "../domain/errors/product-invariant-errors.js";
 import { SkuAlreadyUsedError } from "../domain/errors/sku-errors.js";
 import type { Product, ProductSnapshot } from "../domain/entities/product.js";

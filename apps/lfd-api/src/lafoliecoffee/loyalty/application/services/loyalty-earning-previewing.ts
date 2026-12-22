@@ -14,7 +14,7 @@ const QUOTE_ORDER_ID = "quote";
 /**
  * La fidélité répond au devis : **combien de points rapporterait ce panier ?**
  * (plan des points, E1.2). Implémente le port que la commande déclare ; relié
- * dans `appBootstrap/loyalty-voucher.module.ts`.
+ * dans `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts`.
  *
  * 🔴 Par la fonction même du crédit ({@link earningFor}), sur une commande
  * de particulier au compte connectable : la règle d'assiette et d'ouverture

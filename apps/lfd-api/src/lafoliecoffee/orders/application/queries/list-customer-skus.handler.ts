@@ -20,7 +20,7 @@ import { requireKnownClient } from "../../../shared/company-snapshot/domain/know
  * serveur appliquera — et non celui d'il y a huit mois.
  *
  * Une déclinaison détachée ne fait qu'une ligne, sous sa référence la plus
- * récente (L7d-bis de `plan-pro-voit-les-declinaisons.md`) : le client a pris
+ * récente (L7d-bis de `les-declinaisons.md`) : le client a pris
  * le même article, sous deux références.
  *
  * Le SKU disparu du catalogue n'est pas filtré : il descend avec son dernier nom
@@ -62,7 +62,7 @@ export class ListCustomerSkusHandler implements IQueryHandler<
     // et depuis que le catalogue vient de la base, un par un serait une requête
     // par ligne.
     //
-    // Au lecteur de CE client (`plan-articles-sur-mesure.md`, S7) : ce qu'il
+    // Au lecteur de CE client (`le-sur-mesure.md`, S7) : ce qu'il
     // peut commander, et, verrouillé, ce qui est réservé à un autre compte.
     const items = await this.catalog.resolveMany(
       tallies.map((tally) => tally.sku),

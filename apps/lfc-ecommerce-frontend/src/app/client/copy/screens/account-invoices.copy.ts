@@ -69,6 +69,12 @@ export interface AccountInvoicesCopy {
   readonly statusTransferExpected: string;
   /** Au virement, échéance passée sans virement reçu. */
   readonly statusTransferOverdue: string;
+  /** À payer par carte, par son lien, avant l'échéance (`card_expected`). */
+  readonly statusCardExpected: string;
+  /** À payer par carte, échéance passée : toujours payable par son lien (`card_overdue`). */
+  readonly statusCardOverdue: string;
+  /** Le bouton qui mène au lien de paiement d'une facture à payer par carte. */
+  readonly payInvoice: string;
   /** Une facture à total nul : rien à régler (`nothing_due`). */
   readonly statusNothingDue: string;
   /** Ce que « En cours de traitement » promet. */
@@ -139,6 +145,8 @@ export interface AccountInvoicesCopy {
   readonly byTransfer: string;
   /** La facture réglée par un virement reçu : `{date}` = le jour du virement. */
   readonly settledByTransfer: string;
+  /** La facture à payer par carte, sur son lien de paiement (plan `plan-facture-payee-par-lien.md`, I2). */
+  readonly byCardLink: string;
   readonly orders: string;
   /** `{date}`. */
   readonly received: string;
@@ -200,6 +208,9 @@ export const ACCOUNT_INVOICES_FR: AccountInvoicesCopy = {
   statusProcessing: 'En cours de traitement',
   statusTransferExpected: 'Virement attendu',
   statusTransferOverdue: 'Virement en retard, échéance passée',
+  statusCardExpected: 'Paiement par carte attendu',
+  statusCardOverdue: 'Paiement par carte en retard, échéance passée',
+  payInvoice: 'Payer la facture',
   statusNothingDue: 'Rien à régler',
   processingHint: 'notre équipe s’en occupe',
   statusOn: 'le {date}',
@@ -247,6 +258,7 @@ export const ACCOUNT_INVOICES_FR: AccountInvoicesCopy = {
   directDebit: 'Prélèvement SEPA, mandat {rum}',
   paidByCard: 'Acquittée par carte le {date}',
   settledByTransfer: 'Réglée par virement le {date}',
+  byCardLink: 'Par carte bancaire, sur son lien de paiement',
   byTransfer:
     'Paiement au compte, par virement à réception de facture — référence à reporter : {reference}. Nos coordonnées bancaires figurent sur la facture (PDF).',
   orders: 'Commandes facturées',
@@ -306,6 +318,9 @@ export const ACCOUNT_INVOICES_EN: AccountInvoicesCopy = {
   statusProcessing: 'Being processed',
   statusTransferExpected: 'Bank transfer expected',
   statusTransferOverdue: 'Bank transfer overdue',
+  statusCardExpected: 'Card payment expected',
+  statusCardOverdue: 'Card payment overdue',
+  payInvoice: 'Pay the invoice',
   statusNothingDue: 'Nothing to pay',
   processingHint: 'our team is on it',
   statusOn: 'on {date}',
@@ -353,6 +368,7 @@ export const ACCOUNT_INVOICES_EN: AccountInvoicesCopy = {
   directDebit: 'SEPA direct debit, mandate {rum}',
   paidByCard: 'Paid by card on {date}',
   settledByTransfer: 'Paid by bank transfer on {date}',
+  byCardLink: 'By card, through its payment link',
   byTransfer:
     'Paid on account, by bank transfer on receipt of invoice — reference to quote: {reference}. Our bank details are on the invoice (PDF).',
   orders: 'Invoiced orders',
@@ -413,6 +429,9 @@ export const ACCOUNT_INVOICES_IT: AccountInvoicesCopy = {
   statusProcessing: 'In lavorazione',
   statusTransferExpected: 'Bonifico atteso',
   statusTransferOverdue: 'Bonifico in ritardo',
+  statusCardExpected: 'Pagamento con carta atteso',
+  statusCardOverdue: 'Pagamento con carta in ritardo',
+  payInvoice: 'Paga la fattura',
   statusNothingDue: 'Nulla da pagare',
   processingHint: 'se ne occupa il nostro team',
   statusOn: 'il {date}',
@@ -460,6 +479,7 @@ export const ACCOUNT_INVOICES_IT: AccountInvoicesCopy = {
   directDebit: 'Addebito diretto SEPA, mandato {rum}',
   paidByCard: 'Pagata con carta il {date}',
   settledByTransfer: 'Pagata con bonifico il {date}',
+  byCardLink: 'Con carta, tramite il suo link di pagamento',
   byTransfer:
     'Pagamento su conto, con bonifico al ricevimento della fattura — causale da indicare: {reference}. Le nostre coordinate bancarie sono sulla fattura (PDF).',
   orders: 'Ordini fatturati',

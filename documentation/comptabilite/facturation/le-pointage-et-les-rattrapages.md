@@ -701,7 +701,7 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 Dans le code : la lecture `OrderAdjustmentsReading`
 (`orders/supplement/application/services/`) compose ce que chaque
 propriétaire publie (`OrderSupplementLinksReader`, `OrderCorrectionsReader`,
-`ApprovedProposalsReader`, reliés par `appBootstrap/order-adjustment-readings.module.ts`) ;
+`ApprovedProposalsReader`, reliés par `appBootstrap/wiring/lafoliecoffee/order-adjustment-readings.module.ts`) ;
 la mention du bon est `note-adjustment-heading.ts` (`delivery-notes/`),
 figée dans la version du bon ; la carte est `order-adjustment-card/`
 (back-office), et la fiche partagée (`packages/b2b-ui`, `order-detail`)
@@ -882,8 +882,8 @@ un retrait, ni un arrêt, ni un bon.
 | `packing/channels/commerce/`                | `PackingWithdrawalDesk.closeUndelivered` et `UndeliveredClosurePreviewReader` : la feuille d'une commande qui ne partira jamais                              |
 
 Les liaisons de ports vivent dans `appBootstrap/` (par exemple
-`apps/lfd-api/src/appBootstrap/commerce-handover-adjustment.module.ts` et
-`apps/lfd-api/src/appBootstrap/delivery-note-planning.module.ts`).
+`apps/lfd-api/src/appBootstrap/wiring/handover/commerce-handover-adjustment.module.ts` et
+`apps/lfd-api/src/appBootstrap/wiring/packing/delivery-note-planning.module.ts`).
 
 ### 2. Les tables et leurs invariants
 

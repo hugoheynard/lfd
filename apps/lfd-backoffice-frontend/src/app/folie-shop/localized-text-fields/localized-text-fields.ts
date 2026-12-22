@@ -8,7 +8,7 @@ type Locale = keyof LocalizedDraft;
 /**
  * **Un texte du catalogue de la Folie Shop, dans ses trois langues** : le
  * français, qui fait foi, puis l'anglais et l'italien, facultatifs
- * (`plan-catalogue.md`, § 9.4). La boutique retombe sur le français quand une
+ * (`le-catalogue.md`, § 9.4). La boutique retombe sur le français quand une
  * traduction manque.
  */
 @Component({

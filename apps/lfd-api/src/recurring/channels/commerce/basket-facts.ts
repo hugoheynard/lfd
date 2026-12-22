@@ -29,7 +29,7 @@ export interface BasketFactSite {
 
 /**
  * **Un geste sur un panier récurrent** — écrit par le bloc dans la
- * transaction du geste (plan `plan-bloc-recurrent.md`, § 6.2). Le bloc ne
+ * transaction du geste (`commandes/paniers-recurrents/les-paniers-recurrents.md`). Le bloc ne
  * sait pas qui l'écoute : aujourd'hui l'avis au principal et la croissance.
  *
  * La charge ne porte ni lignes, ni adresse, ni note : un abonné n'a pas à

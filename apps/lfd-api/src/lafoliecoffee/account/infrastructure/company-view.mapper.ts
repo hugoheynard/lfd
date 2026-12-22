@@ -20,8 +20,8 @@ const IN_HOUSE_LIVE = {
 /**
  * Ce qu'une `CompanyView` lit d'une société — UNE sélection pour les deux
  * listes de `GET /me` : les sociétés propres et les sites atteints par
- * héritage (S6, `documentation/comptes-client/plan-entrer-dans-ses-sites.md`
- * §6). Deux copies divergeraient, et la boutique lit les deux de la même façon.
+ * héritage (S6, `documentation/comptes-client/entrer-dans-ses-sites.md`,
+ * « Ce que sert `GET /me` »). Deux copies divergeraient, et la boutique lit les deux de la même façon.
  */
 export const COMPANY_VIEW_SELECT = {
   id: true,

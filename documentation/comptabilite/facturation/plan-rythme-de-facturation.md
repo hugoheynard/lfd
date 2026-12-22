@@ -1,6 +1,10 @@
 # Plan — le rythme de facturation et de prélèvement
 
-> **Plan, doc-first**, écrit le 2026-10-12. Rien n'est bâti. Touche
+> **État (vérifié le 2026-12-18)** : R1 à R3 et M1 bâtis et commités (`7f64ed9b3`, `31c759120a` : `payer_billing_mode`, un mode par payeur et par entité) ; M4 marqué bâti au § 16, M2 et M3 non vérifiés.
+>
+> ⚠️ à trancher par Hugo : le bandeau « PAR CLIENT » ci-dessous et le bandeau « défini par l'entité, aucun rythme par payeur » se contredisent ; le code tient un mode par payeur (`PayerBillingMode`).
+
+> **Plan, doc-first**, écrit le 2026-10-12. Touche
 > **l'argent** et porte une **migration de données** : contredit par
 > `vitruve` avant Hugo. **Contredit le 2026-10-12 : quatre BLOQUANTS ; la
 > révision est au §9 et l'emporte sur les §2 à §5 là où ils divergent.**

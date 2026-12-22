@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 /**
  * La clôture de journée, **premier client de la boîte d'envoi** (plan
- * `documentation/journalisation/plan-boite-d-envoi.md`, §7 et §10).
+ * `documentation/journalisation/la-boite-d-envoi.md`, « Émettre »).
  *
  * Ce que seul le vrai Postgres prouve : que le fait tombe avec la clôture, que
  * l'abonné du commerce qui échoue est repris par le balayage, qu'une livraison

@@ -1,8 +1,8 @@
 # L'isolation de la livraison — ses tables, ses ports, ses journaux
 
-> ✅ **Référence**, écrite le 2026-09-30 avec le déménagement des tables dans le
-> schéma `delivery` ([`plan-schema-delivery.md`](plan-schema-delivery.md)).
-> Hugo : « on respecte vraiment le principe d'isolation, dialogue par port ».
+> ✅ **Référence.** Hugo (2026-09-30) : « attention, on respecte vraiment le
+> principe d'isolation, dialogue par port ». Les décisions du déménagement
+> dans le schéma `delivery` (SD-D1 à SD-D6), que le code cite, sont au § 5 bis.
 >
 > Ce document dit **ce qui est** : quelles tables appartiennent à la livraison,
 > par où elle parle aux autres blocs, et quelles portes empêchent de tricher.
@@ -175,7 +175,7 @@ flowchart LR
 Le canal publie **dix classes abstraites et deux faits durables** (relevés dans
 `delivery/channels/commerce/index.ts` le 2026-10-07). **Dix** classes sont
 déclarées **par la livraison**, implémentées **par le commerce**, et reliées
-dans `appBootstrap/delivery-feed.module.ts` :
+dans `appBootstrap/wiring/delivery/delivery-feed.module.ts` :
 
 | Port                            | Méthodes                                                                       | Implémenté par                                                           | Pour quoi                                                                                           |
 | ------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
@@ -230,9 +230,9 @@ deux faits durables** (relevés le 2026-10-07) :
 | `DeliveryOrdersBroughtBackFact` | fait durable `delivery.orders_brought_back`               | le retrait (`handover.record-orders-brought-back`)                                                                      | « Rapporter » — le commercial, ou la décision réglée d'avance : le retrait garde le retour                                                                                                   |
 
 Les deux ports du retrait sont reliés dans
-`appBootstrap/delivery-handover-feed.module.ts` ; `RoundPlacementsReader`, que
+`appBootstrap/wiring/delivery/delivery-handover-feed.module.ts` ; `RoundPlacementsReader`, que
 la livraison implémente elle-même, dans
-`appBootstrap/delivery-round-placements.module.ts`.
+`appBootstrap/wiring/delivery/delivery-round-placements.module.ts`.
 
 Le retrait répond à `DepartureHoldsReader` par le port que la production
 publie (`QualityHoldsReader`), au jour demandé de chaque commande — comme au
@@ -267,7 +267,7 @@ sans savoir qui écoute, ni qui les branche.
 | `production/channels/delivery/` (2026-10-04, option B) | deux faits durables : `production.day_closed` (l'arrêt du plan) et `production.day_retaken` (le retirage)                                                                                                                                                                  | deux abonnés `@DurableHandler`, `delivery.learn-arrested-plan` et `delivery.learn-retaken-plan`, rangent l'ensemble du jour dans `delivery_day_readiness` et sonnent le bureau ([composition automatique](../tournees/composition-automatique.md), § 2.2) ; le détail des commandes, elle le lit au commerce |
 | `packing/channels/delivery/` (2026-10-04, K2b)         | `BinDesk` — déclarer, annuler, partager un bac, proposer, « ces bacs sont-ils vivants ? » —, que la livraison **implémente** (`delivery/application/delivery-bin-desk.ts`) dans la transaction du colisage ; `ContainerManagedOrders`, que le colisage implémente lui-même | `BinDesk` est injecté dans huit handlers du colisage (et dans le lecteur de son tableau) ; trois handlers de la livraison — déclarer, annuler, partager un bac — lisent `ContainerManagedOrders` et refusent une commande gérée au colisage                                                                  |
 
-Le colisage est relié dans `appBootstrap/packing-delivery-feed.module.ts`. Les
+Le colisage est relié dans `appBootstrap/wiring/packing/packing-delivery-feed.module.ts`. Les
 faits du fournil n'ont pas de port à relier : un abonné `@DurableHandler` est
 découvert au démarrage.
 
@@ -315,15 +315,12 @@ tournées du bureau n'en suit aucun (relevé le 2026-10-07).
 | `packing.day_change`    | les tables du colisage (2026-10-04, K2)                                                                                                                                                                                     | les mêmes routes que le fournil : sa version **additionne** celle du colisage, par `PackingDayVersionReader` (`production/channels/packing/`, que le colisage implémente) |
 | `delivery.day_change`   | **sept** tables : `delivery_round`, `delivery_round_stop`, `delivery_stop_execution`, `delivery_bin_load`, `delivery_incident`, `stop_decision` ; `delivery_bin` par la journée des arrêts de sa commande (2026-10-01, PL4) | `GET admin/delivery/version` (suivie par le poste de colisage) ; `GET admin/delivery/my-round/version` (avec le commerce, par son port)                                   |
 
-**Jusqu'au 2026-09-30, les tables de livraison écrivaient dans le journal du
-fournil**, par douze déclencheurs branchés sur une fonction du fournil. C'était
-un dialogue direct en base, sans port, et la garde qui devait le voir ne
-regardait qu'une moitié du problème (elle comparait une fonction à son propre
-schéma, jamais au schéma de la table qui la déclenche). Effet de bord : les
-quatre écrans du fournil se relisaient **à chaque geste de tournée**, sans
-jamais lire une table de livraison.
+**Aucune table de livraison n'écrit dans le journal d'un autre bloc.** Un
+déclencheur qui écrirait chez le fournil serait un dialogue direct en base,
+sans port, et ferait relire les écrans du fournil à chaque geste de tournée
+sans qu'ils lisent jamais une table de livraison.
 
-Depuis le déménagement : la livraison a son journal, ses fonctions
+La livraison a son journal, ses fonctions
 (`record_day_change_by_service_day`, et `record_day_change_by_bin_order` pour
 le bac), sa route de version, et son **élagage** (7 jours), dans son bloc,
 déclenché par le même cron nocturne que celui du fournil
@@ -341,6 +338,43 @@ peut lire la livraison (`delivery_rounds:read` ou `delivery_loading:read`) :
 une tournée recomposée range la pile autrement (`watchedJournals`,
 `production/colisage/colisage.ts`). C'est **l'écran** qui suit les deux
 versions. Jamais un déclencheur qui écrit chez l'autre.
+
+## 5 bis. Le schéma `delivery` — les repères SD-D
+
+Décidé par Hugo le 2026-09-30 : « toutes les tables qu'on a faites pour
+chargement, simulations, etc., tout part dans le schéma delivery ».
+
+- **SD-D1 — un schéma à elle.** `delivery` est déclaré dans
+  `prisma/schema/datasource.prisma` ; les modèles vivent dans
+  `prisma/schema/delivery.prisma` en `@@schema("delivery")`, et
+  `platform/database/schema-ops.counter.ts` les compte sous `"delivery"`. Tout
+  ce qui naît au bloc `delivery` naît dans ce schéma.
+- **SD-D2 — un déplacement en deux déploiements.** Les tables ont quitté
+  `production` par `SET SCHEMA` (aucune ligne réécrite ; index, contraintes et
+  déclencheurs suivent), avec une vue de compatibilité par table pour l'ancien
+  binaire encore en service pendant `migrate deploy`
+  (`20260930140000_la_livraison_a_son_schema`), puis les vues sont tombées au
+  déploiement suivant (`20260930200000_les_vues_de_compatibilite_partent`).
+  C'est la forme à reprendre pour tout déplacement de table sur la base
+  vivante.
+- **SD-D3 — son journal, ses fonctions.** `delivery.day_change` et
+  `delivery.record_day_change_by_service_day()`, qualifiée par son schéma ;
+  côté code, `DeliveryDayVersionReader`, `DeliveryDayChangePruner` et
+  `PruneDeliveryDayChangesCommand`, tous dans `src/delivery/`, et la route
+  d'élagage `delivery-day-change-sweep.controller.ts`, appelée par le Worker
+  (`container/worker.ts`) dans le même cron nocturne que le fournil (§ 5).
+- **SD-D4 — l'écran compose, jamais la base.** Un écran qui a besoin de deux
+  journaux suit deux versions (`delivery-day-version.source.ts`, sous
+  `delivery_rounds:read` ou `delivery_loading:read`) ; aucun déclencheur
+  n'écrit chez l'autre.
+- **SD-D5 — la garde suit le schéma.** `test/day-change-triggers.e2e-spec.ts`
+  lit `pg_trigger` sur tous les schémas : schéma de la table = schéma de la
+  fonction = seul schéma cité dans son corps. Une exception se déplace avec sa
+  table, elle ne s'efface pas.
+- **SD-D6 — le retour arrière** d'un tel déplacement est une migration en
+  avant (`migrate deploy` ne rejoue rien à rebours), écrite et essayée en dev
+  avant la production ; une fois les vues de compatibilité tombées, l'ancien
+  binaire ne retrouve plus ses tables.
 
 ## 6. Les portes, et ce qu'elles ne voient pas
 
@@ -398,7 +432,7 @@ versions. Jamais un déclencheur qui écrit chez l'autre.
   de l'audit du 2026-10-07.
 - **Un besoin d'une donnée du commerce** : un port de plus dans
   `delivery/channels/commerce/`, implémenté côté `b2b/`, relié dans
-  `appBootstrap/delivery-feed.module.ts`. Jamais un `prisma.order…` dans
+  `appBootstrap/wiring/delivery/delivery-feed.module.ts`. Jamais un `prisma.order…` dans
   `delivery/`.
 - **Un besoin du retrait** : même forme — un port de plus dans
   `delivery/channels/handover/` (§ 4.1 bis), implémenté par le retrait.

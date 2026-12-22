@@ -1,6 +1,8 @@
 # Plan — revoir le bon remis en un seul panneau, et la validation à deux en réglage
 
-> 📝 **doc-first, rien n'est bâti** (2026-12-14). **Toutes les décisions sont
+> **État (vérifié le 2026-12-18)** : bâti et commité (`05f7a75c3`, migration `20261214180000_revoir_le_bon_remis`).
+>
+> 📝 Écrit le 2026-12-14. **Toutes les décisions sont
 > prises** (§ 5) ; le rejeu du § 2.7 est démontré impossible, le verrou le
 > remplace. Demandé par Hugo le
 > 2026-12-14. État de départ : [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)

@@ -36,7 +36,7 @@ const INHERITED_CEILING: StandingRole = "admin";
  * pour le principal de X, et rien pour ses enfants.
  *
  * 🔴 Lue par UNE requête seulement depuis S6 (2026-10-23,
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, R1) :
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif ») :
  * `readCompanyStanding` de ce dossier, qui porte les conditions (membership
  * propre qui ouvre ; au principal : acceptée, principal `active`, site lié et
  * non suspendu). Aucun lecteur de rôle ne l'appelle en direct —

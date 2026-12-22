@@ -1,6 +1,6 @@
 /**
  * E2E — **supprimer une fiche archivée**, sur un vrai Postgres
- * (`documentation/pim/plan-effacer-une-fiche-archivee.md`, v4, point 7).
+ * (`documentation/pim/la-fiche-supprimee.md`, v4, point 7).
  *
  * Un soft delete : la fiche passe `deleted`, la ligne reste. Ce que seul ce
  * niveau prouve : la valeur d'énumération ajoutée par migration, l'absence de

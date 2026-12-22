@@ -226,14 +226,14 @@ veut dire « le courriel est demandé » ; son issue se lit au suivi des e-mails
 table `public.backorder` (`prisma/schema/public/backorder.prisma`). Le
 contexte est celui des commandes : aucun autre bloc ne le lit.
 
-| Colonne                           | Rôle                                                                                      |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `origin_order_id` → `orders`      | `UNIQUE` : un reliquat par commande d'origine                                             |
-| `company_id`, `buyer_user_id`     | recopiés de l'origine, sans clé étrangère ; `company_id` nul pour un particulier          |
-| `lines` `jsonb`                   | `[{ sku, quantity, sale_unit }]`, quantités en grammes au poids                           |
-| `state`                           | `open`, `converted` ou `abandoned` (CHECK)                                                |
-| `converted_order_id` → `orders`   | `UNIQUE`, non nul **ssi** `converted` ; jamais l'origine (`backorder_not_its_own_origin`) |
-| `closed_at`, `closed_by_staff_id` | non nuls ssi l'état n'est pas `open` ; `closed_by_staff_id` est au registre RGPD          |
+| Colonne                           | Rôle                                                                                                                                                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `origin_order_id` → `orders`      | `UNIQUE` : un reliquat par commande d'origine                                                                                                                                                                                |
+| `company_id`, `buyer_user_id`     | recopiés de l'origine, sans clé étrangère ; `company_id` nul pour un particulier                                                                                                                                             |
+| `lines` `jsonb`                   | `[{ sku, quantity, sale_unit, missingOptions? }]`, quantités en grammes au poids ; `missingOptions` : les options du reste dites par le coliseur ([options de commande](../../catalogue/plan-options-de-commande.md), § 3.5) |
+| `state`                           | `open`, `converted` ou `abandoned` (CHECK)                                                                                                                                                                                   |
+| `converted_order_id` → `orders`   | `UNIQUE`, non nul **ssi** `converted` ; jamais l'origine (`backorder_not_its_own_origin`)                                                                                                                                    |
+| `closed_at`, `closed_by_staff_id` | non nuls ssi l'état n'est pas `open` ; `closed_by_staff_id` est au registre RGPD                                                                                                                                             |
 
 **Aucun prix dans le reliquat** : le prix se relit sur les lignes de la
 commande d'origine, qui ne bougent plus après la décision (la révision est

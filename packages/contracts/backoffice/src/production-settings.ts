@@ -22,7 +22,7 @@ export interface ProductionAutomaticCloseView {
  *
  * Depuis le 2026-10-21, le fournil ne règle plus ni mode ni heure : le plan
  * d'une journée s'arrête tout seul à la fin du rattrapage de l'heure limite
- * générale (`documentation/limites-de-commande/plan-une-seule-heure.md` §5).
+ * générale (`documentation/fournil/arret-du-plan.md` §5).
  * La page le montre en lecture ; il se règle dans Réglages › Commandes ›
  * Heure limite.
  */
@@ -54,6 +54,8 @@ export interface ProductionDossierCopyCounts {
   readonly recap: number;
   readonly calendar: number;
   readonly orders: number;
+  /** Le tableau des retraits particuliers. */
+  readonly pickupTable: number;
   readonly deliveryNotes: number;
   readonly resupplies: number;
   readonly functionSheets: number;
@@ -101,7 +103,29 @@ export interface ProductionDisplayView {
    * le serveur l'émet toujours.
    */
   readonly dossierHiddenParts?: readonly HideableDossierPart[];
+  /**
+   * Le format des commandes de particuliers en retrait au dossier du jour :
+   * une fiche et son BL par commande (`sheets`), ou une ligne du tableau des
+   * retraits (`table`). Sans réglage enregistré : `sheets`. Facultatif dans
+   * le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierPublicPickupLayout?: DossierPublicPickupLayout;
+  /**
+   * Les bons de commande et les BL du dossier du jour impriment la procédure
+   * de livraison figée sur la commande (« 1. Titre — texte »). La note de
+   * l'adresse, elle, y est toujours. Sans réglage enregistré : `false`.
+   * Facultatif dans le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierDeliveryProcedure?: boolean;
 }
+
+/**
+ * Les deux formats des retraits particuliers au dossier du jour : un bon par
+ * commande, ou un tableau par point de retrait
+ * (`documentation/fournil/dossier-prod-du-jour.md`).
+ */
+export const DOSSIER_PUBLIC_PICKUP_LAYOUTS = ["sheets", "table"] as const;
+export type DossierPublicPickupLayout = (typeof DOSSIER_PUBLIC_PICKUP_LAYOUTS)[number];
 
 /**
  * Les parties du dossier qu'on peut retirer, dans l'ordre du papier. Sans
@@ -196,6 +220,8 @@ export const productionDisplayPayloadSchema = z
     dossierCalendar: z.boolean().optional(),
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
     dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
+    dossierPublicPickupLayout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
+    dossierDeliveryProcedure: z.boolean().optional(),
   })
   .strict();
 export type ProductionDisplayPayload = z.infer<typeof productionDisplayPayloadSchema>;
@@ -304,8 +330,8 @@ const copyCount = z
   .max(MAX_DOSSIER_COPIES, `au plus ${String(MAX_DOSSIER_COPIES)} exemplaires`);
 
 /**
- * `PUT /admin/production/settings/dossier-copies` — les sept nombres, chacun
- * de 1 à 5 ; le domaine les rejuge.
+ * `PUT /admin/production/settings/dossier-copies` — un nombre par partie,
+ * chacun de 1 à 5 ; le domaine les rejuge.
  */
 export const productionDossierCopiesPayloadSchema = z
   .object({
@@ -319,6 +345,7 @@ export const productionDossierCopiesPayloadSchema = z
     // Facultatif : un écran servi avant la partie ne l'envoie pas, et garde
     // alors le nombre enregistré.
     crates: copyCount.optional(),
+    pickupTable: copyCount.optional(),
   })
   .strict();
 export type ProductionDossierCopiesPayload = z.infer<typeof productionDossierCopiesPayloadSchema>;

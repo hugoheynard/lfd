@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261101100000_les_heures_figees_des_remises
--- (documentation/promotions/plan-jours-et-heures.md, § 11).
+-- (documentation/promotions/promotions.md, § 2.18).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. Il se joue À LA MAIN, une fois,
 -- par l'URL DIRECTE. La migration reste inscrite « appliquée ».

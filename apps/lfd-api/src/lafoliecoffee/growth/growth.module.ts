@@ -107,8 +107,26 @@ import { GetOrderAdoptionHandler } from "./application/queries/get-order-adoptio
 import { OrderAdoptionReader } from "./domain/ports/order-adoption.reader.js";
 import { PrismaOrderAdoptionReader } from "./infrastructure/prisma-order-adoption.reader.js";
 import { AdminRevenueReportController } from "./http/admin-revenue-report.controller.js";
+import { AdminProductSalesController } from "./http/admin-product-sales.controller.js";
+import { GetProductSalesHandler } from "./application/queries/get-product-sales.handler.js";
+import { ProductSalesReader } from "./domain/ports/product-sales.reader.js";
+import { PrismaProductSalesReader } from "./infrastructure/prisma-product-sales.reader.js";
+import { AdminProductTrendController } from "./http/admin-product-trend.controller.js";
+import { GetProductTrendHandler } from "./application/queries/get-product-trend.handler.js";
+import { GetProductClientsHandler } from "./application/queries/get-product-clients.handler.js";
+import { GetDormantProductsHandler } from "./application/queries/get-dormant-products.handler.js";
+import { ProductTrendReader } from "./domain/ports/product-trend.reader.js";
+import { ProductClientsReader } from "./domain/ports/product-clients.reader.js";
+import { DormantProductsReader } from "./domain/ports/dormant-products.reader.js";
+import { PrismaProductTrendReader } from "./infrastructure/prisma-product-trend.reader.js";
+import { PrismaProductClientsReader } from "./infrastructure/prisma-product-clients.reader.js";
+import { PrismaDormantProductsReader } from "./infrastructure/prisma-dormant-products.reader.js";
 import { GetRevenueBarsHandler } from "./application/queries/get-revenue-bars.handler.js";
 import { GetRevenueReportHandler } from "./application/queries/get-revenue-report.handler.js";
+import { GetRevenuePaymentModesHandler } from "./application/queries/get-revenue-payment-modes.handler.js";
+import { GetRevenuePaymentModesTrendHandler } from "./application/queries/get-revenue-payment-modes-trend.handler.js";
+import { PaymentModeTalliesReader } from "./domain/ports/payment-mode-tallies.reader.js";
+import { PrismaPaymentModeTalliesReader } from "./infrastructure/prisma-payment-mode-tallies.reader.js";
 import { RevenueReportReader } from "./domain/ports/revenue-report.reader.js";
 import { PrismaRevenueReportReader } from "./infrastructure/prisma-revenue-report.reader.js";
 import { AdminMadeToOrderReportsController } from "./http/admin-made-to-order-reports.controller.js";
@@ -189,6 +207,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminGrowthController,
     AdminMadeToOrderReportsController,
     AdminRevenueReportController,
+    AdminProductSalesController,
+    AdminProductTrendController,
     AdminOrderAdoptionController,
     AdminShopTillOrdersController,
     AdminMarketController,
@@ -240,7 +260,12 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: PortfolioMetricsReader, useClass: PrismaPortfolioMetricsReader },
     { provide: AcquisitionMetricsReader, useClass: PrismaAcquisitionMetricsReader },
     { provide: SectorRevenueReader, useClass: PrismaSectorRevenueReader },
+    { provide: PaymentModeTalliesReader, useClass: PrismaPaymentModeTalliesReader },
     { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
+    { provide: ProductSalesReader, useClass: PrismaProductSalesReader },
+    { provide: ProductTrendReader, useClass: PrismaProductTrendReader },
+    { provide: ProductClientsReader, useClass: PrismaProductClientsReader },
+    { provide: DormantProductsReader, useClass: PrismaDormantProductsReader },
     { provide: OrderAdoptionReader, useClass: PrismaOrderAdoptionReader },
     { provide: MadeToOrderMonthlyReader, useClass: PrismaMadeToOrderMonthlyReader },
     { provide: MadeToOrderClientReader, useClass: PrismaMadeToOrderClientReader },
@@ -267,7 +292,13 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetSectorRevenueHandler,
     GetMadeToOrderMonthlyHandler,
     GetRevenueReportHandler,
+    GetProductSalesHandler,
+    GetProductTrendHandler,
+    GetProductClientsHandler,
+    GetDormantProductsHandler,
     GetRevenueBarsHandler,
+    GetRevenuePaymentModesHandler,
+    GetRevenuePaymentModesTrendHandler,
     GetOrderAdoptionHandler,
     GetOrderAdoptionTrendHandler,
     GetMadeToOrderByClientHandler,

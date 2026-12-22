@@ -11,7 +11,7 @@ import type { PendingBatchGesture } from '../pending-batch/pending-batch';
  * le fichier dans CENET » (fermé tant que le fichier de CE lot n'a pas été
  * téléchargé), le contrôle CSV en second, « Annuler » en retrait et seulement
  * avant dépôt ; « La banque a rejeté ce fichier » sur un lot déposé
- * seulement (plan `plan-lot-rejete-par-la-banque.md`).
+ * seulement (`procedure-de-prelevement.md` § 4.1 bis).
  *
  * Le dépôt et la signature se font sur CENET : l'outil ne les voit pas. D'où
  * l'aide d'une ligne qui rappelle l'ordre — « J'ai déposé » AVANT de signer.

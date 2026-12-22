@@ -1,6 +1,6 @@
 import { Logger, Module, type OnModuleInit } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { StartupReport } from "../../../platform/startup/startup-report.service.js";
 import { CreateSalesContextHandler } from "./application/create-sales-context.js";

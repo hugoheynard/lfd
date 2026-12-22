@@ -2,7 +2,7 @@ import type { CustomerAudience, SalesTermsDocument } from "@lfd/contracts";
 
 /**
  * **Les CGV qui s'appliquent à une clientèle** (plan
- * `legal/plan-cgv-par-audience.md`, C2″) : les professionnelles pour `b2b`,
+ * `legal/cgv-par-audience.md`, « Quelles CGV s'appliquent à une commande ») : les professionnelles pour `b2b`,
  * celles des particuliers sinon.
  *
  * 🔴 L'audience est celle qui TARIFE la commande (`audienceOf` : une société

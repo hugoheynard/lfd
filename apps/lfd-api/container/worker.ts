@@ -487,7 +487,7 @@ async function triggerSettlementReminders(env: Env): Promise<void> {
  * déposées et jamais rattachées (plan `documentation/fournil/le-controle-qualite.md`, D8),
  * puis le journal des journées du fournil, par sa propre route (la qualité et
  * la journée sont deux métiers du fournil) — puis celui de la
- * livraison (`documentation/livraisons/architecture/plan-schema-delivery.md`, SD-D3), par sa
+ * livraison (`documentation/livraisons/architecture/architecture-isolation-livraison.md`, SD-D3), par sa
  * propre route : le fournil ne connaît pas la livraison — et enfin la purge du
  * cache du géocodage à 365 jours (`documentation/legal/rgpd-purge-du-geocodage.md`),
  * et l'effacement des positions relevées au geste à 60 jours
@@ -626,7 +626,7 @@ async function postSweep(env: Env, token: string, path: string): Promise<void> {
  * Réveille le container et balaie la boîte d'envoi : livre les faits durables
  * que le chemin rapide n'a pas livrés — processus mort après la validation,
  * abonné en échec dont le délai est échu (plan
- * `documentation/journalisation/plan-boite-d-envoi.md`, §7 B3).
+ * `documentation/journalisation/la-boite-d-envoi.md`, « Relayer »).
  *
  * Sur le cron de RAFRAÎCHISSEMENT, pas sur un cron à lui : c'est déjà lui qui
  * réveille l'instance toutes les cinq minutes, et un fait en attente ne doit
@@ -850,7 +850,7 @@ async function triggerFirstPaymentsReplay(env: Env): Promise<void> {
 
 /**
  * Réveille le container et passe le planificateur des paniers récurrents
- * (`documentation/commandes/paniers-recurrents/plan-planificateur.md`) : les
+ * (`documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`) : les
  * échéances des paniers pros à sept jours deviennent des commandes. Sur le
  * cron HORAIRE : une échéance se passe une semaine avant son jour, et chaque
  * passage lit la base. Même porte et même jeton que la boîte d'envoi ;

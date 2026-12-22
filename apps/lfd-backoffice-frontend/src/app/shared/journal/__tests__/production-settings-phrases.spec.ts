@@ -176,6 +176,49 @@ describe('le rangement du fournil (production_display_settings.updated)', () => 
 describe('le contenu du dossier (production_display_settings.updated)', () => {
   const base = { showSubcategories: false, grouping: 'shelf' };
 
+  it('dit le format des retraits particuliers', () => {
+    const toTable = fact('production_display_settings.updated', {
+      ...base,
+      dossierPublicPickupLayout: 'table',
+      previous: { ...base, dossierPublicPickupLayout: 'sheets' },
+    });
+    expect(sentence(toTable)).toBe(
+      'Colette Martin a rangé les retraits particuliers du dossier en tableau',
+    );
+    expect(renderFact(toTable).detail).toEqual([]);
+  });
+
+  it('dit la procédure de livraison mise au dossier, puis retirée', () => {
+    const on = fact('production_display_settings.updated', {
+      ...base,
+      dossierDeliveryProcedure: true,
+      previous: { ...base, dossierDeliveryProcedure: false },
+    });
+    expect(sentence(on)).toBe(
+      'Colette Martin a fait imprimer la procédure de livraison sur les bons et BL du dossier',
+    );
+    expect(renderFact(on).detail).toEqual([]);
+    const off = fact('production_display_settings.updated', {
+      ...base,
+      dossierDeliveryProcedure: false,
+      previous: { ...base, dossierDeliveryProcedure: true },
+    });
+    expect(sentence(off)).toBe(
+      'Colette Martin a retiré la procédure de livraison des bons et BL du dossier',
+    );
+  });
+
+  it('ne dit rien de la procédure quand un fait ancien ne la porte pas', () => {
+    const old = fact('production_display_settings.updated', {
+      ...base,
+      dossierLineOrder: 'alphabetical',
+      previous: { ...base, dossierLineOrder: 'quantity', dossierDeliveryProcedure: false },
+    });
+    expect(sentence(old)).toBe(
+      'Colette Martin a classé les produits du dossier par ordre alphabétique',
+    );
+  });
+
   it('dit l’ordre alphabétique, sans parler des sous-catégories', () => {
     const sorted = fact('production_display_settings.updated', {
       ...base,

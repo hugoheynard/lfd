@@ -29,6 +29,7 @@ function nudges(over: Partial<OrderCustomerNudgesSnapshot> = {}): OrderCustomerN
     windowEnd: "10:00",
     pickupReminder: null,
     delayWarning: null,
+    settlementVenue: null,
     ...over,
   });
 }
@@ -151,5 +152,28 @@ describe("« Avertir le client »", () => {
 
     expect(subject.toSnapshot().delayWarning?.byStaffId).toBe("staff_lea");
     expect(subject.toSnapshot().pickupReminder?.byStaffId).toBe("staff_karim");
+  });
+});
+
+describe("les relances — une application tierce tient la relation", () => {
+  it("🔴 « Rappel au client » est refusé sur une commande d'application tierce", () => {
+    const subject = nudges({ settlementVenue: "third_party_app" });
+    expect(() => subject.remindPickup(minutesAfterEnd(15), "staff_karim", 15)).toThrow(
+      ReminderRefusedError,
+    );
+    expect(subject.toSnapshot().pickupReminder).toBeNull();
+  });
+
+  it("🔴 « Avertir le client » est refusé sur une commande d'application tierce", () => {
+    const subject = nudges({ ...NOT_READY, settlementVenue: "third_party_app" });
+    expect(() => subject.warnDelay(minutesAfterEnd(15), "staff_karim", 5)).toThrow(
+      DelayWarningRefusedError,
+    );
+  });
+
+  it("un prépayé en boutique se relance comme les autres", () => {
+    const subject = nudges({ settlementVenue: "shop_till_prepaid" });
+    subject.remindPickup(minutesAfterEnd(15), "staff_karim", 15);
+    expect(subject.toSnapshot().pickupReminder).not.toBeNull();
   });
 });

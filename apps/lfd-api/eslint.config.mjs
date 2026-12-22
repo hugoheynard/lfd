@@ -38,7 +38,7 @@ export default tseslint.config(
       "eslint.config.mjs",
       "src/platform/database/client/**",
       // Le second client Prisma, généré lui aussi — même raison, autre base.
-      "src/pim/infra/database/client/**",
+      "src/pim/database/client/**",
     ],
   },
   eslint.configs.recommended,

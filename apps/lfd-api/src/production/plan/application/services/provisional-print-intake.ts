@@ -39,8 +39,9 @@ export interface ProvisionalIntake {
  * « nouvelles ou modifiées depuis #N » — les empreintes gardées au tirage N.
  *
  * Les empreintes gardées sont celles des commandes dont la **fiche** part au
- * papier (`orders` coché) : « modifiée depuis #N » parle de la fiche qu'on a
- * en main, pas d'un total où la commande ne se voit pas.
+ * papier (`orders` ou `pickupTable` coché) : « modifiée depuis #N » parle de
+ * la fiche ou de la ligne qu'on a en main, pas d'un total où la commande ne
+ * se voit pas.
  */
 @Injectable()
 export class ProvisionalPrintIntake {
@@ -66,7 +67,12 @@ export class ProvisionalPrintIntake {
       this.versions.versionOf(day),
     ]);
     const selection = selectionOfChoice(choice, await this.changed(day, choice, content));
-    const printed = choice.parts.has("orders") ? selectedOrders(content.orders, selection) : [];
+    // Une commande se lit sur sa fiche ou sur sa ligne du tableau des retraits
+    // particuliers : son empreinte est la même dans les deux.
+    const printed =
+      choice.parts.has("orders") || choice.parts.has("pickupTable")
+        ? selectedOrders(content.orders, selection)
+        : [];
     return { content, selection, commerceVersion, fingerprints: printedFingerprintsOf(printed) };
   }
 

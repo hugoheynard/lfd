@@ -1,6 +1,6 @@
 /**
  * E2E — **chaque déclinaison en vignette, du référentiel jusqu'au rayon et à
- * la caisse** (`documentation/catalogue/plan-fin-du-sur-mesure.md`, V1).
+ * la caisse** (`documentation/catalogue/le-sur-mesure.md`, V1).
  *
  * Ce que seul ce niveau prouve : que le nom de la fiche traverse le fil
  * jusqu'à `catalog_items`, que `/shop/catalogue` sert une vignette par

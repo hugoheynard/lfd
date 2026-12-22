@@ -1,7 +1,7 @@
 /**
  * E2E — **pourquoi une déclinaison n'est pas proposée aux pros, et la
  * filiation du détachement au commerce**
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L6 et L7).
+ * (`documentation/catalogue/les-declinaisons.md`, L6 et L7).
  *
  * Ce que seul ce niveau prouve : qu'une déclinaison sans prix pro arrive à
  * la vue « Catalogue publié » sous la forme que le back-office lit pour dire

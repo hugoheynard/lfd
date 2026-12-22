@@ -10,7 +10,7 @@ import { ListMyLoginMethodsQuery } from "./list-my-login-methods.query.js";
  * C'est un appel réseau sortant, et c'est tout l'intérêt de lui donner sa
  * propre route : servie avec `/me`, cette liste mettrait un aller-retour Auth0
  * sur le chemin d'amorçage de toutes les pages, pour une information que seul
- * le profil affiche (plan `plan-rattachement-depuis-le-profil.md`, R6).
+ * le profil affiche (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  *
  * La vue laisse l'identifiant secondaire derrière elle : le retrait se demande
  * par le seul nom de connexion, et l'API le retrouve elle-même (§9.5).

@@ -17,6 +17,17 @@ export class ShortfallLetterWithoutDecisionError extends BusinessError {
   }
 }
 
+/** Une application tierce tient la relation avec son client : nous ne lui écrivons pas. */
+export class ShortfallLetterToThirdPartyCustomerError extends BusinessError {
+  constructor(reference: string) {
+    super(
+      "orders.shortfall_letter.third_party",
+      `La commande ${reference} est réglée par une application tierce : c'est elle qui prévient le client, aucun e-mail ne part de chez nous. ` +
+        "Passez par l'application pour lui annoncer le départ incomplet.",
+    );
+  }
+}
+
 /** Une fois par décision. */
 export class ShortfallCustomerAlreadyNotifiedError extends BusinessError {
   constructor(reference: string) {

@@ -6,7 +6,7 @@ import type {
 
 /**
  * Port de **lecture** du réglage sur mesure, pour le back-office (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 7, lot L1a).
+ * `documentation/catalogue/le-sur-mesure.md`, § 7, lot L1a).
  * Distinct de `CatalogReader` : la boutique ne lit pas ce port, et le mur qui
  * lira la réservation pour elle (L1b) vivra dans son lecteur à elle.
  */

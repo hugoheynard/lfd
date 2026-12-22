@@ -52,6 +52,8 @@ import { BudgetCommitmentFields } from '../budget-commitment-fields/budget-commi
 import { ClientBudgetCommitment } from '../budget-commitment.service';
 import { ExternalOrderNumberField } from '../external-order-number-field/external-order-number-field';
 import { ClientExternalOrderNumber } from '../external-order-number.service';
+import { OrderNoteField } from '../order-note-field/order-note-field';
+import { OrderNote } from '../order-note.service';
 import { SalesTermsConsent } from '../sales-terms-consent.service';
 import { CheckoutConsent } from '../../marketing/checkout-consent.service';
 import { MarketingConsentBox } from '../../marketing/marketing-consent-box/marketing-consent-box';
@@ -103,6 +105,7 @@ const AFTER_SIGN_IN = '/boutique';
   imports: [
     BudgetCommitmentFields,
     ExternalOrderNumberField,
+    OrderNoteField,
     EndedDiscountsCallout,
     RemovedLinesCallout,
     ReservedLinesCallout,
@@ -265,6 +268,7 @@ export class CartDialog {
     () => this.firm.company() !== null && !this.cart.isEmpty(),
   );
   private readonly reference = inject(ClientExternalOrderNumber);
+  private readonly note = inject(OrderNote);
 
   protected readonly t = inject(ClientCopyService).t;
   protected readonly cart = inject(ClientCart);
@@ -370,6 +374,10 @@ export class CartDialog {
     // La référence de commande du client, trop longue : la passation la refuserait.
     if (this.referenceAsked() && this.reference.tooLong()) {
       return c.externalOrderNumberTooLong;
+    }
+    // La note du client, trop longue : le champ le dit, le bouton attend.
+    if (this.note.tooLong()) {
+      return c.orderNoteTooLong;
     }
     // Les CGV publiées se cochent avant de commander (2026-10-26).
     if (this.salesTermsShown() && this.salesTerms.blocking()) {

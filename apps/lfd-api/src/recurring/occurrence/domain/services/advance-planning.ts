@@ -16,7 +16,7 @@ export interface AdvancePlan {
 
 /**
  * **Les échéances qui manquent à un panier**, de `max(début, aujourd'hui)` à
- * aujourd'hui + huit semaines (plan `plan-bloc-recurrent.md`, § 5). Seul un
+ * aujourd'hui + huit semaines (`commandes/paniers-recurrents/les-paniers-recurrents.md`). Seul un
  * panier servi — actif et d'une société — en reçoit ; un jour qui a déjà sa
  * ligne, quel que soit son état, n'en reçoit pas une seconde.
  *

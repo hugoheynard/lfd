@@ -21,7 +21,7 @@ export interface CompanyOrderSummaryRequestScope {
 }
 
 /**
- * Le récapitulatif, PARTAGÉ par ses trois formats (`plan-recapitulatif-des-commandes.md`,
+ * Le récapitulatif, PARTAGÉ par ses trois formats (`commandes/boutique/le-recapitulatif-des-commandes.md`,
  * §6.5) : membre de la société d'abord, plafond ensuite — les deux AVANT toute
  * lecture —, puis UNE lecture sous le mur de la liste. Un id absent du
  * résultat est hors du mur : refus qui le nomme, jamais un récapitulatif

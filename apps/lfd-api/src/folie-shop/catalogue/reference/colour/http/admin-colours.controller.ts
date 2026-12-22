@@ -31,7 +31,7 @@ import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decora
 /**
  * **Les couleurs de la Folie Shop** — lister, lire, déclarer, renommer,
  * changer la pastille, archiver, restaurer, supprimer depuis l'archive
- * (`plan-catalogue.md`, § 5.2 et § 5.7).
+ * (`le-catalogue.md`, § 5.2 et § 5.7).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/colours`.
  */

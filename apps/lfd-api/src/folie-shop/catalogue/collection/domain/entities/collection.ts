@@ -23,7 +23,7 @@ import type { CollectionSnapshot, DeclareCollectionInput } from "./collection-sn
 const NAME_FIELD = "nom de la collection";
 
 /**
- * **Une collection** — la mise en avant (`plan-catalogue.md`, § 5.11) : la
+ * **Une collection** — la mise en avant (`le-catalogue.md`, § 5.11) : la
  * catégorie range, la collection met en avant, dans l'ordre que l'équipe
  * choisit. Elle référence ses produits par identifiant ; ce qu'il faut en
  * savoir pour en accepter un lui est APPORTÉ par un port, et elle décide. Un

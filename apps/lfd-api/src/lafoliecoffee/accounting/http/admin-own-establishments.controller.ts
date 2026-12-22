@@ -18,7 +18,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 /**
  * **Nos établissements** — les sociétés clientes déclarées « à nous », seules
  * visées par le prélèvement d'essai (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`, Q1).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  * Sous `collection_test`, comme l'outil qu'elles ouvrent.
  */
 @Controller("admin/accounting/own-establishments")

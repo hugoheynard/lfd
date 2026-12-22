@@ -352,17 +352,6 @@ export type {
   CustomerCompanyRef,
 } from "./company-member.js";
 export {
-  supportChannelSchema,
-  supportSlotSchema,
-  activationSupportPayloadSchema,
-} from "./support.js";
-export type {
-  SupportChannel,
-  SupportSlot,
-  ActivationSupportPayload,
-  SupportRequestView,
-} from "./support.js";
-export {
   availabilityRulePayloadSchema,
   availabilityExceptionPayloadSchema,
   availabilityExceptionsPayloadSchema,
@@ -715,6 +704,7 @@ export {
   MAX_LINE_WEIGHT_GRAMS,
   MAX_LINE_OPTION_CHOICES,
   MAX_ORDER_LINES,
+  ORDER_NOTE_MAX_LENGTH,
   toCustomerQuote,
   toCustomerOrder,
   orderRefundStatusSchema,
@@ -757,6 +747,7 @@ export type {
   FulfillmentDecision,
   FulfillmentSource,
   OrderFulfillment,
+  FulfillmentProcedureStep,
   OrderLineInput,
   PlaceOrderPayload,
   OrderSettlement,
@@ -885,6 +876,7 @@ export type {
   OrderClientele,
   OrderHandoverLine,
   OrderHandoverView,
+  OutsideSettlementView,
   ShopTillSettlementView,
 } from "./order-handover.js";
 export {

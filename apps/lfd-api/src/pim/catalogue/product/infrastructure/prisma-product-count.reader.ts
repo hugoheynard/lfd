@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductCountReader } from "../../category/domain/ports/product-count.reader.js";
 
 /**
  * « Active » = tout sauf archivée — et sauf supprimée, qui est absente de tout
- * le référentiel (`plan-effacer-une-fiche-archivee.md`). La définition vit ICI,
+ * le référentiel (`la-fiche-supprimee.md`). La définition vit ICI,
  * en un seul endroit.
  */
 const OUT_OF_CATALOGUE: ("archived" | "deleted")[] = ["archived", "deleted"];

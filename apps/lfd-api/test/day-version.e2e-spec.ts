@@ -419,7 +419,7 @@ describe("la porte unique des versions de journée (D8)", () => {
   });
 
   /**
-   * Depuis le 2026-10-01 (`plan-droits-par-geste.md`, DG-D1), la version du
+   * Depuis le 2026-10-01 (`droits-par-geste.md`, DG-D1), la version du
    * fournil s'ouvre à n'importe lequel des quatre gestes du fournil et du
    * retrait — et plus à `b2b_orders:read`, qui ne les porte plus.
    */

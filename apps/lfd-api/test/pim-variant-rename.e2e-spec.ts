@@ -1,7 +1,7 @@
 /**
  * E2E du **renommage d'une déclinaison** — sur un vrai Postgres.
  *
- * Depuis le 2026-10-29 (`documentation/catalogue/plan-identite-de-declinaison.md`,
+ * Depuis le 2026-10-29 (`documentation/catalogue/les-declinaisons.md`,
  * I5), le crayon renomme le **libellé interne** (`{ label }`), et le nom de
  * boutique ne bouge pas ; il se change par `/shop-name`
  * (`pim-variant-identity.e2e-spec.ts`). Les intentions ci-dessous sont les

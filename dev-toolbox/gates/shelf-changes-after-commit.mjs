@@ -49,7 +49,7 @@ export const DEFERRED =
 export const ADMITTED = {
   "apps/lfd-api/src/lafoliecoffee/shared/shelf-changes/":
     "le signal lui-même : port, file, fenêtre, éventail des purges",
-  "apps/lfd-api/src/appBootstrap/shelf-changes.module.ts":
+  "apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/shelf-changes.module.ts":
     "la racine de composition relie le port, la fenêtre et les purges",
   "apps/lfd-api/src/lafoliecoffee/catalog/application/pro-shelf-purge.ts":
     "une purge (le magasin des rayons pro), appelée par l'éventail seulement",

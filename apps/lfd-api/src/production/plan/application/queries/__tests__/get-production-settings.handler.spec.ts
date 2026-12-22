@@ -49,6 +49,8 @@ describe("GetProductionSettingsHandler", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
+        dossierDeliveryProcedure: false,
       },
       dossierCopies: {
         cover: 1,
@@ -59,12 +61,13 @@ describe("GetProductionSettingsHandler", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });
 
   /**
-   * 2026-10-21 (`plan-une-seule-heure.md` §5) : l'arrêt automatique n'est plus
+   * 2026-10-21 (`arret-du-plan.md` §5) : l'arrêt automatique n'est plus
    * un réglage du fournil — il est lu de l'heure limite générale, rattrapage
    * compris, et servi en lecture.
    */
@@ -86,6 +89,8 @@ describe("GetProductionSettingsHandler", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
+        dossierDeliveryProcedure: false,
       },
       dossierCopies: {
         cover: 1,
@@ -96,6 +101,7 @@ describe("GetProductionSettingsHandler", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });
@@ -110,6 +116,8 @@ describe("GetProductionSettingsHandler", () => {
       dossierCalendar: true,
       dossierSheetOrder: "reference",
       dossierHiddenParts: [],
+      dossierPublicPickupLayout: "sheets",
+      dossierDeliveryProcedure: false,
       grouping: "shelf",
     });
   });

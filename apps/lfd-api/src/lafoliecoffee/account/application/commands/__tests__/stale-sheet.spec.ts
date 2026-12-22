@@ -6,6 +6,7 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { CompanyChangedSinceReadError } from "../../../domain/errors/account-errors.js";
 import { TablePickupPointNames } from "../../../domain/ports/__tests__/table-pickup-point-names.js";
+import { RecordingAccountPaymentOpening } from "./account-payment-doubles.js";
 import { GrantTermsCommand } from "../grant-terms.command.js";
 import { GrantTermsHandler } from "../grant-terms.handler.js";
 import { PreferFulfillmentByStaffCommand } from "../prefer-fulfillment-by-staff.command.js";
@@ -17,6 +18,7 @@ import { UpdatePrimaryContactByStaffHandler } from "../update-primary-contact-by
 import { AddressReaderWithA1, InMemoryCompanies } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -66,6 +68,7 @@ function build() {
         new FixedNatureNeighbours(),
         NATURE_CLOCK,
         new KnownInHousePayers(),
+        new RecordingDurable(),
       ).execute(new UpdateIdentityByStaffCommand("c1", IDENTITY, revision)),
     contact: (revision) =>
       new UpdatePrimaryContactByStaffHandler(
@@ -77,9 +80,13 @@ function build() {
         ...inertStaffContactPorts(),
       ).execute(new UpdatePrimaryContactByStaffCommand("c1", "staff_1", HOLDER, revision)),
     terms: (revision) =>
-      new GrantTermsHandler(companies, events, uow).execute(
-        new GrantTermsCommand("c1", ["monthly"], revision),
-      ),
+      new GrantTermsHandler(
+        companies,
+        new RecordingAccountPaymentOpening(),
+        events,
+        uow,
+        NATURE_CLOCK,
+      ).execute(new GrantTermsCommand("c1", ["monthly"], "staff_1", "sepa_debit", revision)),
     preference: (revision) =>
       new PreferFulfillmentByStaffHandler(
         companies,

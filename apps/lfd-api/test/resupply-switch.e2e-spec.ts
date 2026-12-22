@@ -1,7 +1,7 @@
 /**
  * E2E de **l'interrupteur du réassort** — Réglages › Production › Fournil,
  * global, éteint par défaut (décidé par Hugo le 2026-11-28 ;
- * `reassort-boutiques/plan-interrupteur-du-reassort.md`).
+ * `reassort-boutiques/interrupteur-du-reassort.md`).
  *
  * Ce qui ne s'éprouve qu'ici : le défaut sans ligne, le refus des écritures
  * par le vrai serveur alors que les lectures passent, et la lecture ouverte

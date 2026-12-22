@@ -313,7 +313,7 @@
             [readyLabel]="readyLabel()"
             (declareReady)="declareCurrent()"
             (reopen)="reopenCurrent()"
-            (reportShortfall)="shortfall.report($event)"
+            (reportShortfall)="shortfall.ask($event)"
             (deliveryNotePrinted)="afterDeliveryNotePrint()"
             [canWrite]="canWrite()"
             (simplePacked)="afterSimplePacked($event)"

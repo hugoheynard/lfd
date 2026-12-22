@@ -1,0 +1,161 @@
+<fold-page-layout icon="phone" title="Applications tierces">
+  <p description>
+    Les applications qui encaissent une commande particulier à notre place. La saisie du comptoir
+    les propose ; « Autre » reste possible pour une application absente de la liste. Une application
+    ne se supprime pas : on l’archive, et elle reste désarchivable.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture des applications tierces…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de lire les applications tierces">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      <div class="apps">
+        @if (refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+
+        @if (canWrite()) {
+          <fold-card>
+            <fold-element-title variant="title" title="Ajouter une application" />
+            <form class="form" (submit)="$event.preventDefault(); create()">
+              <fold-input
+                label="Nom"
+                required
+                autocomplete="off"
+                hint="Jusqu’à 60 caractères. Deux noms égaux à la casse près sont refusés."
+                [(value)]="newName"
+                data-new-name
+              />
+              <div class="actions">
+                <button
+                  foldButton
+                  type="submit"
+                  [disabled]="!canCreate()"
+                  [loading]="busyId() === 'create'"
+                  data-create
+                >
+                  Ajouter
+                </button>
+              </div>
+            </form>
+          </fold-card>
+        }
+
+        @if (active().length === 0) {
+          <fold-empty-state
+            title="Aucune application proposée"
+            subtitle="Ajoutez celles qui encaissent pour la boutique : la saisie du comptoir les proposera."
+            data-empty
+          >
+            <fold-icon empty-icon name="phone" />
+          </fold-empty-state>
+        } @else {
+          <fold-element-title variant="caps" title="Proposées à la saisie" />
+          @for (app of active(); track app.id) {
+            <fold-card data-active-app>
+              @if (renamingId() === app.id) {
+                <form class="form" (submit)="$event.preventDefault(); rename(app)">
+                  <fold-input
+                    label="Nouveau nom"
+                    required
+                    autocomplete="off"
+                    hint="Les commandes déjà notées gardent l’ancien nom."
+                    [(value)]="renameValue"
+                    data-rename-input
+                  />
+                  <div class="actions">
+                    <button
+                      foldButton
+                      type="submit"
+                      size="sm"
+                      [disabled]="busyId() !== null"
+                      [loading]="busyId() === app.id"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      foldButton
+                      type="button"
+                      size="sm"
+                      emphasis="outline"
+                      intent="neutral"
+                      (click)="cancelRename()"
+                    >
+                      Annuler
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <fold-element-title variant="title" [title]="app.name">
+                  @if (canWrite()) {
+                    <div titleAction class="actions">
+                      <button
+                        foldButton
+                        type="button"
+                        size="sm"
+                        emphasis="outline"
+                        [disabled]="busyId() !== null"
+                        (click)="startRename(app)"
+                        data-rename
+                      >
+                        Renommer
+                      </button>
+                      <button
+                        foldButton
+                        type="button"
+                        size="sm"
+                        emphasis="soft"
+                        intent="neutral"
+                        [disabled]="busyId() !== null"
+                        [loading]="busyId() === app.id"
+                        (click)="archive(app)"
+                        data-archive
+                      >
+                        Archiver
+                      </button>
+                    </div>
+                  }
+                </fold-element-title>
+              }
+            </fold-card>
+          }
+        }
+
+        @if (archived().length > 0) {
+          <fold-element-title
+            variant="caps"
+            title="Archivées"
+            subtitle="Plus proposées à la saisie ; les commandes passées gardent leur nom."
+          />
+          @for (app of archived(); track app.id) {
+            <fold-card data-archived-app>
+              <fold-element-title variant="title" [title]="app.name">
+                @if (canWrite()) {
+                  <button
+                    titleAction
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="outline"
+                    [disabled]="busyId() !== null"
+                    [loading]="busyId() === app.id"
+                    (click)="unarchive(app)"
+                    data-unarchive
+                  >
+                    Désarchiver
+                  </button>
+                }
+              </fold-element-title>
+            </fold-card>
+          }
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

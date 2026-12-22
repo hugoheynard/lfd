@@ -39,7 +39,7 @@ export const OrderProblemThrottleGuard = perAccountThrottleGuard({
  * les champs `reasonId` et `message`, et jusqu'à trois fichiers `photos`. La
  * personne vient du jeton ; nom et e-mail
  * sont pris au compte ; la société est celle de la COMMANDE, jamais l'espace
- * de travail (`plan-commandes-des-sites.md`, §7.3). Rend l'id de la demande.
+ * de travail (`commandes-des-sites.md`, « La société d'un geste »). Rend l'id de la demande.
  */
 @Controller("me/orders/:orderId/problems")
 export class MyOrderProblemsController {

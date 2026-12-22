@@ -1,6 +1,6 @@
 /**
  * **Parmi ces SKU de vente, lesquels désignent un article RETIRÉ ?**
- * (`plan-pro-voit-les-declinaisons.md`, L5, 2026-10-29).
+ * (`les-declinaisons.md`, L5, 2026-10-29).
  *
  * Un port à part plutôt qu'une méthode de plus sur `CatalogReader` (ISP) :
  * celui-là répond « qu'est-ce qui se vend », et un article retiré, par

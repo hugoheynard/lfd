@@ -98,7 +98,7 @@ const SKIP_DIRS = new Set(["__tests__", "node_modules", "dist", "client"]);
  * agit sur le compte d'un tiers (`…ByStaff`, plus cinq gestes nommés en clair).
  * Ce filtre reposait sur une règle — « le client qui modifie son adresse
  * n'engage que lui » — que Hugo a levée ce jour-là (« tout doit être
- * journalisé », plan `documentation/journalisation/plan-journal-d-activite.md`
+ * journalisé », `documentation/journalisation/architecture-journalisation.md`
  * §3, décision 1) : un geste du client sur son propre compte journalise aussi,
  * **sans ses coordonnées**, sous le même nom que le geste staff jumeau.
  *
@@ -338,7 +338,7 @@ const CATALOG_ZONE = "catalog";
  * **Les paniers récurrents** : ouvrir, suspendre, reprendre, déroger à une
  * échéance, arrêter. Tous des gestes du client, qui décident de ce qu'on
  * fabriquera et facturera sans qu'une commande soit repassée. Un BLOC entier
- * (`plan-bloc-recurrent.md`, § 4), d'où sa racine à part.
+ * (`commandes/paniers-recurrents/les-paniers-recurrents.md`), d'où sa racine à part.
  */
 const RECURRING_ZONE = "recurring";
 
@@ -420,7 +420,7 @@ function auditProduction(source, index, params, handler) {
 }
 
 /**
- * **La livraison** (2026-09-29, `plan-preparation-de-tournee.md`, lot 2) :
+ * **La livraison** (2026-09-29, `preparer-la-tournee.md`, lot 2) :
  * ajouter, corriger, retirer, réactiver un véhicule, choisir le départ. Un
  * BLOC entier, comme le fournil. Tous ses handlers, sans tri par nom : un
  * véhicule retiré sans trace de qui l'a retiré est une question à laquelle

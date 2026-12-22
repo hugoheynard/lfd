@@ -111,7 +111,10 @@ Migrations `20261112150000_le_droit_du_moyen_d_encaissement` (la ressource
 `b2b_collection_means`) et `20261112150100_le_moyen_d_encaissement_du_payeur`.
 
 - `CollectionMeans` = `sepa_debit` | `bank_transfer`
-  (`domain/value-objects/collection-means.ts`) ; aucune ligne = prélèvement.
+  (`domain/value-objects/collection-means.ts`) ; aucune ligne = personne n'a
+  choisi, et la lecture rend le prélèvement. Le premier choix s'écrit, même au
+  prélèvement, et se fait en accordant le paiement au compte
+  ([`plan-paiement-au-compte-en-procedure.md`](plan-paiement-au-compte-en-procedure.md)).
 - L'agrégat `PayerCollectionMeansHistory`
   (`domain/entities/payer-collection-means-history.ts`) a **son propre
   historique** : le moyen ne crée aucune clôture, il n'entre ni dans
@@ -280,8 +283,8 @@ flowchart LR
 
 ## 6. Les écrans
 
-- **Back-office**, fiche client › Moyens de paiement : le bloc « Paiement
-  différé » porte un `fold-view-toggle` Prélèvement SEPA / Virement bancaire
+- **Back-office**, fiche client › Moyens de paiement : une fois le paiement au
+  compte accordé, la carte « Moyen de paiement » déplie « Changer de moyen », qui porte un `fold-view-toggle` des moyens
   (`fiche-client/collection-means-choice/`) qui montre le dessous sans rien
   changer ; changer demande un motif, la confirmation annonce la date d'effet
   que le serveur posera. Un changement programmé ferme le choix et

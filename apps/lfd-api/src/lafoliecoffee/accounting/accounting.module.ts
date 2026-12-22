@@ -1,10 +1,12 @@
 import { AccountModule } from "../account/account.module.js";
+import { AdminInvoiceCardLinkController } from "./http/admin-invoice-card-link.controller.js";
 import { AdminIssuedInvoicesController } from "./http/admin-issued-invoices.controller.js";
 import { AdminCompanyPeriodQuotesController } from "./http/admin-company-period-quotes.controller.js";
 import { AdminPeriodQuotesController } from "./http/admin-period-quotes.controller.js";
 import { CompanyInvoicesController } from "./http/company-invoices.controller.js";
 import { BANK_TRANSFER_CONTROLLERS, BANK_TRANSFER_PROVIDERS } from "./bank-transfer.providers.js";
 import { BILLING_MODE_CONTROLLERS, BILLING_MODE_PROVIDERS } from "./billing-mode.providers.js";
+import { CARD_GROUPING_CONTROLLERS, CARD_GROUPING_PROVIDERS } from "./card-grouping.providers.js";
 import { CARD_INVOICE_PROVIDERS } from "./card-invoice.providers.js";
 import { PERIOD_QUOTE_PROVIDERS } from "./period-quote.providers.js";
 import { UNCONFIRMED_DELIVERIES_PROVIDERS } from "./unconfirmed-deliveries.providers.js";
@@ -80,6 +82,7 @@ import { InvoiceIssuersReader } from "./domain/ports/invoice-issuers.reader.js";
 import { PrismaInvoiceIssuersReader } from "./infrastructure/prisma-invoice-issuers.reader.js";
 import { PublicPayerOpener } from "./application/public-payer-opener.js";
 import { CounterPayerOpener } from "./application/counter-payer-opener.js";
+import { AccountPaymentOpener } from "./application/account-payment-opener.js";
 import { PrismaBillingStatementRepository } from "./infrastructure/prisma-billing-statement.repository.js";
 import { PrismaStatementBuyerReader } from "./infrastructure/prisma-statement-buyer.reader.js";
 import { CancelledOrdersReader } from "./domain/ports/cancelled-orders.reader.js";
@@ -91,6 +94,8 @@ import { CollectionCandidatesReader } from "./domain/ports/collection-candidates
 import { CompanyNamesReader } from "./domain/ports/company-names.reader.js";
 import { CollectionLock } from "./domain/ports/collection-lock.js";
 import { CollectionBatchLock } from "./domain/ports/collection-batch-lock.js";
+import { InvoiceCardLinks } from "./application/services/invoice-card-links.js";
+import { InvoicePayLinkOpener } from "./application/services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
 import { PrismaIssuedCreditNotesReader } from "./infrastructure/prisma-issued-credit-notes.reader.js";
@@ -279,11 +284,13 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminDetachedUnpaidController,
     CompanyDetachedUnpaidController,
     AdminIssuedInvoicesController,
+    AdminInvoiceCardLinkController,
     AdminLedgerExportController,
     AdminPeriodQuotesController,
     AdminCompanyPeriodQuotesController,
     CompanyInvoicesController,
     ...BILLING_MODE_CONTROLLERS,
+    ...CARD_GROUPING_CONTROLLERS,
     ...BANK_TRANSFER_CONTROLLERS,
     ...LEDGER_ACCOUNT_CONTROLLERS,
     ...MANUAL_INVOICING_CONTROLLERS,
@@ -327,6 +334,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     PortfolioBillingReadiness,
     { provide: InvoiceIssuersReader, useClass: PrismaInvoiceIssuersReader },
     PublicPayerOpener,
+    AccountPaymentOpener,
     CounterPayerOpener,
     { provide: BillingStatementReader, useClass: PrismaBillingStatementReader },
     { provide: CancelledOrdersReader, useClass: PrismaCancelledOrdersReader },
@@ -348,6 +356,10 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: IssuedCreditNotesReader, useClass: PrismaIssuedCreditNotesReader },
     // La seule porte par laquelle l'application demande une pièce (§ 3.3).
     OrderInvoiceRequests,
+    // La facture à payer par carte : son lien s'ouvre à l'émission, ses pages le lisent
+    // (`plan-facture-payee-par-lien.md`, I2).
+    InvoicePayLinkOpener,
+    InvoiceCardLinks,
     // Le bon à zéro reçoit sa ligne `nothing_due` à l'émission (plan des commandes à zéro, § 2.1).
     { provide: OrderBillableAmountsReader, useClass: PrismaOrderBillableAmountsReader },
     NothingDueRecording,
@@ -381,6 +393,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...MANUAL_QUOTE_PROVIDERS,
     ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
+    ...CARD_GROUPING_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,
     ...UNCONFIRMED_DELIVERIES_PROVIDERS,
     ...ACCOUNTING_ADJUSTMENTS_PROVIDERS,
@@ -390,7 +403,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...COLLECTION_PROCEDURE_PROVIDERS,
     ...ACCOUNT_BANK_EXPORT_PROVIDERS,
     ...COLLECTION_RETURN_PROVIDERS,
-    // Le prélèvement d'essai et nos établissements (plan `plan-prelevement-d-essai.md`).
+    // Le prélèvement d'essai et nos établissements (`prelevement-sepa.md` § 7 bis).
     ...COLLECTION_TEST_PROVIDERS,
     // La constitution automatique (PA3).
     { provide: CollectionAutopilotRuns, useClass: PrismaCollectionAutopilotRuns },
@@ -443,26 +456,29 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // qui dessine le MÊME document que la fiche d'exemple ; le logo, lui, se lit
   // au canal `EntityLogo` du bloc `legal-entities`.
   // `AccountOrderEngaging` sort pour la commande, qui le reçoit sous SES
-  // tokens (`appBootstrap/account-order-engagement.module.ts`).
+  // tokens (`appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`).
   // `PublicPayerOpener` sort pour l'activation d'un organisme public, qui le
-  // reçoit sous le token d'`account` (`appBootstrap/public-payer-opening.module.ts`) ;
+  // reçoit sous le token d'`account` (`appBootstrap/wiring/lafoliecoffee/public-payer-opening.module.ts`) ;
   // `CounterPayerOpener` de même pour l'ouverture d'un compte au comptoir
-  // (`appBootstrap/counter-payer-opening.module.ts`).
+  // (`appBootstrap/wiring/lafoliecoffee/counter-payer-opening.module.ts`), et
+  // `AccountPaymentOpener` pour l'accord du paiement au compte
+  // (`appBootstrap/wiring/lafoliecoffee/account-payment-opening.module.ts`).
   exports: [
     PublicPayerOpener,
+    AccountPaymentOpener,
     CounterPayerOpener,
     CreditorReader,
     AccountOrderEngaging,
     AccountOrderRevaluing,
     AccountOrderSettling,
     // « Ce client est-il facturable ? », pour l'export des comptes clients
-    // (`appBootstrap/customers-export.module.ts`).
+    // (`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts`).
     PortfolioBillingReadiness,
     // Les avoirs émis d'une période, que l'export des ventes compose
     // (`documentation/commandes/export/plan-export-des-ventes.md`, § 3.4).
     IssuedCreditNotesReader,
     // Le devis en attente d'une commande, que la correction d'engagement lit
-    // (`appBootstrap/period-quote-commitment.module.ts`, QD2).
+    // (`appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts`, QD2).
     PrismaQuotedOrdersReader,
   ],
 })

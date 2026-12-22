@@ -16,7 +16,7 @@ import { theSubject } from './referential-support';
 
 /**
  * **La quantité minimale d'une déclinaison** (`product.min_quantities_changed`,
- * `documentation/catalogue/plan-quantite-minimale.md`, M1). Les deux minimums
+ * `documentation/catalogue/la-quantite-minimale.md`, M1). Les deux minimums
  * sont dits dans la phrase, avant et après : ils tiennent en deux mots — et les
  * multiples de commande à leur suite quand le fait les porte
  * (`plan-multiple-de-commande.md`).

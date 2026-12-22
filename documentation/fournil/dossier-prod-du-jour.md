@@ -21,10 +21,10 @@ On n'imprime pas depuis le navigateur : le papier est toujours le PDF du
 serveur.
 
 Le PDF serveur ne bouge plus une fois tiré : il est archivé
-(`<jour>/dossier-du-jour-v18.pdf`, `DOSSIER_LAYOUT_VERSION` dans
+(`<jour>/dossier-du-jour-v19.pdf`, `DOSSIER_LAYOUT_VERSION` dans
 `day-dossier-pdf.ts`). Après un retirage qui ajoute des commandes, un second
 dossier « complété » est archivé à côté
-(`<jour>/dossier-du-jour-v18-retirage-<instant>.pdf`) ; l'original reste. Le
+(`<jour>/dossier-du-jour-v19-retirage-<instant>.pdf`) ; l'original reste. Le
 dossier ne porte **aucun prix ni total en euros** : le fournil fabrique, il ne
 facture pas.
 
@@ -98,6 +98,22 @@ ne peut pas tout retirer (`DossierWithoutPartError`). Un jour où les parties
 gardées n'ont rien à dire (aucun contenant, aucun événement), la couverture sort
 seule.
 
+**Les retraits particuliers se règlent en fiches ou en tableau** (décidé par
+Hugo le 2026-12-19) — voir « Le tableau des retraits particuliers » plus bas.
+
+**La procédure de livraison se règle aussi** (décidé par Hugo le 2026-12-20).
+Une livraison porte les consignes de son adresse, figées sur la commande à sa
+passation : la note de l'adresse (« sonner au 2 ») et la procédure de
+livraison, une liste d'étapes. Le bon de commande et le BL du dossier
+impriment **toujours** la note, sous « CONSIGNES DE L'ADRESSE » ; la case
+**« Imprimer la procédure de livraison »** (carte « Ordre du dossier »,
+décochée par défaut) leur fait imprimer aussi les étapes, sous « PROCÉDURE DE
+LIVRAISON », une par ligne : « 1. Titre — texte ». Les photos ne
+s'impriment pas. Le fournil lit ce réglage et le transmet au dessin du BL
+(`PlannedDeliveryNotesOptions.withDeliveryProcedure`) : le commerce ne lit pas
+les réglages du dossier. Une fiche ou un BL tiré à l'unité hors du dossier
+n'imprime que la note.
+
 **L'ordre se règle aussi** (« Ordre du dossier ») :
 
 - **« Classer les produits par ordre alphabétique »** — dans chaque catégorie
@@ -117,7 +133,8 @@ Comme les exemplaires, ces réglages ne changent pas un dossier déjà rangé.
 Ils vivent sur la ligne du rangement du fournil
 (`production_display_settings.dossier_line_order`, `dossier_sheet_order`,
 `dossier_calendar` pour les pages « par tranche horaire », `dossier_hidden_parts`
-pour les autres parties,
+pour les autres parties, `dossier_delivery_procedure` pour la procédure de
+livraison,
 `PUT admin/production/settings/display`). Un tirage sans `?parts=` prend les
 parties de la maison (`housePartsOf`, `day-dossier-selection.ts`) ; les nommer
 toutes demande aussi celles que le réglage retire. La simulation du catalogue
@@ -172,14 +189,14 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    **Suivie de son BL de transport, en deux exemplaires par défaut** (non chiffré ; décidé par Hugo le 2026-11-25 ; le nombre se règle dans Réglages › Production), dessiné par le commerce par
    le port `PlannedDeliveryNotesReader` (`production/channels/commerce/`) : le
    premier BL non annulé, lu au tirage. **Le dossier arrêté porte toujours
-   tous les BL** (décidé par Hugo le 2026-11-25) : une commande dont le BL
+   tous les BL** (décidé par Hugo le 2026-11-25), sauf ceux des commandes rangées au tableau des retraits particuliers : une commande dont le BL
    n'est pas encore né rend le tirage **non archivé** (journalisé « incomplet »),
    et le tirage suivant le refait ; un commerce muet laisse partir le dossier
    sans BL, non archivé de même. Une impression **provisoire** n'en porte
    aucun : les BL naissent à l'arrêt.
 4. **Une fiche par réassort** — « Fiche de réassort ».
 5. **Les fiches de fonction** des événements du jour
-   ([`../evenements/plan-evenements.md`](../evenements/plan-evenements.md)) —
+   ([`../evenements/les-evenements.md`](../evenements/les-evenements.md)) —
    par événement, un intercalaire « Événement : <nom> — fiches de fonction »
    qui liste les fiches et leurs pages, puis les pages des PDF déposés, dans
    l'ordre du rang, réduites pour tenir au-dessus du folio. Une page en
@@ -231,6 +248,83 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
      Deux adresses du même carnet aux mêmes lignes : aucune consigne plutôt
      qu'une devinée. Une adresse libre, hors carnet, n'en porte jamais.
 
+### Le tableau des retraits particuliers
+
+Une commande de particulier qui vient chercher deux bûches au comptoir n'a pas
+besoin d'une fiche et de deux BL. Au format **tableau**, elle tient sur une
+ligne :
+
+| Point de retrait | Heure | Client             | Téléphone      | Commande                            | Règlement | Retiré |
+| ---------------- | ----- | ------------------ | -------------- | ----------------------------------- | --------- | ------ |
+| Boutique Centre  | 09:30 | Durand<br>ORD-1042 | 06 12 34 56 78 | • 1 Bûche vanille<br>_Bougie 7 ans_ | À régler  | ☐      |
+
+```mermaid
+flowchart LR
+  A[Arrêt du plan] --> Q{Particulier en retrait et format tableau ?}
+  Q -- oui --> T[Une ligne du tableau de son point de retrait]
+  Q -- non --> B[Une fiche et son BL]
+```
+
+- **Le réglage.** Réglages › Production › Dossier du jour, « Retraits
+  particuliers » : un bon par commande (`sheets`, le défaut) ou un tableau
+  (`table`). Il vit sur `production_display_settings.dossier_public_pickup_layout`
+  (`PUT admin/production/settings/display`, champ `dossierPublicPickupLayout`).
+  Le tableau est la partie `pickupTable` du dossier, entre les fiches et les
+  BL dans la liste des parties, avec ses exemplaires (un par défaut,
+  `production_dossier_copy_settings.pickup_table`).
+- **Qui y entre.** Une commande `clientele = public` **et** en retrait. Une
+  livraison garde sa fiche (le livreur a besoin de l'adresse), un pro aussi,
+  et une commande dont la clientèle est inconnue (figée avant la colonne).
+  Elle reste comptée par la couverture et les totaux.
+- **La page.** Une par point de retrait, portrait, titrée « <point de
+  retrait> — retraits particuliers », derrière les fiches. Les lignes vont de
+  l'heure la plus tôt à la plus tardive (sans heure en dernier), puis par
+  client et par référence. L'en-tête des colonnes se répète sur chaque page ;
+  une ligne ne se coupe pas entre deux pages, sauf plus haute qu'une page :
+  elle continue alors, marquée « (suite) ». Les options s'écrivent sous
+  l'article, la note du client en italique, un article au poids dans son
+  unité. En bas, « À préparer pour ce point de retrait » additionne les
+  produits (« Comté 1,25 kg · Croissant ×5 »). Ni QR, ni montant.
+- **Le téléphone et le règlement** sont figés à l'arrêt
+  (`OrderSheetDetails.customerPhone` et `settlement`) ; une commande figée
+  avant ces colonnes laisse les cases vides.
+- **Pas de BL imprimé pour elles** (décidé par Hugo le 2026-12-19). Le BL
+  naît quand même chez le commerce et reste consultable dans la commande ;
+  seule l'impression saute. Le tirage (« BL en cours de création ») et l'envoi
+  par e-mail (`DossierAwaitsDeliveryNotesError`) n'attendent que les BL des
+  commandes en fiche (`sheetOrderIdsOf`, `day-dossier-selection.ts`).
+- **Forcer l'autre format pour un tirage** : `?layout=sheets|table` sur
+  `dossier.pdf`, ou `layout` dans le corps d'une impression provisoire. Un
+  tirage qui s'écarte du réglage est un extrait, jamais archivé ; un dossier
+  déjà archivé garde son format. « Depuis #N » et les commandes choisies
+  s'appliquent au tableau, avec la même empreinte par commande.
+
+Code : `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-table.ts` (le classement et le récapitulatif,
+fonctions pures) et `apps/lfd-api/src/production/plan/domain/services/day-dossier-pickup-table-pdf.ts` (le dessin), branchés
+dans `day-dossier-pdf.ts`.
+
+À l'écran : le choix du format est dans la carte « Ordre du dossier »
+(`dossier-content-card`) ; la partie « Tableau des retraits particuliers » est
+dans « Parties et exemplaires » avec ses exemplaires, sans case « retirer »
+(`pickupTable` n'est pas une partie retirable : le format seul l'allume) ; la
+fenêtre d'impression la coche comme les autres et propose « Retraits
+particuliers : comme le réglage / un bon par commande / un tableau », qui
+envoie `layout` (rien quand le tirage suit le réglage).
+
+L'aperçu (Prévisionnel › Dossier du jour) a un onglet « Retraits
+particuliers », présent dès qu'un particulier vient chercher sa commande : une
+feuille par point de retrait, mêmes colonnes et même classement que le PDF
+(`public-pickup-table.ts`, sur `compareDossierSheets`), récapitulatif « À
+préparer » dessous. La fiche du lot (`ProductionBatchSheet`,
+`GET admin/production/batch/:date`) porte pour cela `clientele`,
+`pickupSiteId`, `customerPhone` et `settlement`, composés par les fonctions
+mêmes de l'arrêt (`production-batch-sheet-extras.ts`) ; ces champs ne sont pas
+sur `AtelierSheet`, contrat partagé. Le rangement servi
+(`ProductionGroupingView.dossierPublicPickupLayout`) dit le format : en
+`table`, l'onglet Bons ne montre plus ces commandes, comme le papier. Une
+différence avec le papier : l'aperçu ne montre pas les options d'un article,
+que la fiche du lot ne porte pas.
+
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé
 `compte-a-produire-v2.pdf`) prennent le même cadre.
@@ -263,6 +357,8 @@ le jour où la marchandise est attendue, pas celui où on la fabrique.
 | « Panier récurrent »                                                            | commerce : une commande issue d'un abonnement, non passée par le personnel — **figé**                      |
 | Les lignes à préparer, avec une case « Fait »                                   | les lignes figées de la commande                                                                           |
 | La note du client                                                               | commerce, la note de la commande — **figée**                                                               |
+| « CONSIGNES DE L'ADRESSE » : la note de l'adresse livrée                        | commerce, figée sur la commande à la passation — **recopiée à l'arrêt** (`sheet_address_note`)             |
+| « PROCÉDURE DE LIVRAISON », si le réglage est coché : « 1. Titre — texte »      | commerce, figée sur la commande à la passation — **recopiée à l'arrêt** (`sheet_delivery_procedure`)       |
 | Le QR de colisage                                                               | calculé depuis la référence, si l'adresse du back-office est configurée                                    |
 
 Une commande figée sans ces champs (journées les plus anciennes) garde un

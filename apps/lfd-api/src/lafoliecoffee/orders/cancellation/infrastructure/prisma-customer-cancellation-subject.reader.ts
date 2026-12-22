@@ -32,6 +32,7 @@ export class PrismaCustomerCancellationSubjectReader extends CustomerCancellatio
         customerCancellableUntil: true,
         customerCancellationFixed: true,
         customerCancellationHoursBefore: true,
+        settlementVenue: true,
         placedBy: { select: { auth0Sub: true, status: true } },
       },
     });
@@ -55,6 +56,7 @@ export class PrismaCustomerCancellationSubjectReader extends CustomerCancellatio
         hasAccount: row.placedBy.auth0Sub !== null,
         active: row.placedBy.status !== "disabled",
       },
+      settlementVenue: row.settlementVenue,
     };
   }
 }

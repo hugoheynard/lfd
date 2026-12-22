@@ -20,7 +20,7 @@ import { SiteDeadlines } from "./site-deadlines.service.js";
  * production par vagues, V0).
  *
  * Implémente le port que la production déclare (`DueThresholdsReader`) ; relié
- * dans `appBootstrap/production-feed.module.ts`. Il lit deux ports du commerce
+ * dans `appBootstrap/wiring/production/production-feed.module.ts`. Il lit deux ports du commerce
  * — les commandes du jour et le réglage qui porte les marges —, résout le site
  * de chaque retrait (`SiteDeadlines`, lot T0) et passe le tout à la fonction
  * pure `deadlineThresholds`, qui porte la règle.

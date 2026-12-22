@@ -2,7 +2,7 @@ import type { FulfillmentWindow } from "@lfd/contracts";
 
 /**
  * **Les fenêtres qu'une zone impose un jour donné** (plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`, § 3.4).
+ * `documentation/livraisons/fenetres-de-livraison.md`, § 3.4).
  *
  * - `commercial` : la zone laisse décider l'adresse — ses fenêtres inscrites
  *   (`delivery_specs`) valent, et seul le pro est jugé ;

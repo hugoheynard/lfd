@@ -5,7 +5,7 @@ import { Module } from "@nestjs/common";
 import { AllergensModule } from "../../reference/allergens/allergens.module.js";
 import { CatalogueModule } from "../../catalogue/catalogue.module.js";
 import { OrderTimeLimitationModule } from "../../order-time-limitation/order-time-limitation.module.js";
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { CatalogReemissionRunner } from "./application/catalog-reemission-runner.js";
 import { GetCatalogReemissionHandler } from "./application/get-catalog-reemission.js";
 import { GetLatestCatalogReemissionHandler } from "./application/get-latest-catalog-reemission.js";

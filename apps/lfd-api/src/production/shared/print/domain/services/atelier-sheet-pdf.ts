@@ -182,7 +182,7 @@ function drawScan(doc: Doc, url: string, reference: string, y: number): void {
  *
  * `items` : les lignes de `countPaperRowsOf` — la part sur mesure d'un article
  * y a sa propre ligne, marquée « SUR MESURE » (plan
- * `plan-sur-mesure-partout.md`, Q2). « N articles » compte des références,
+ * `le-sur-mesure.md`, Q2). « N articles » compte des références,
  * pas des lignes.
  *
  * `sheet.planVersion` : la version du plan que le compte imprime, dite en

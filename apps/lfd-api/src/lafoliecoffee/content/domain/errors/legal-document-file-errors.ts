@@ -6,7 +6,7 @@ import {
 
 /**
  * Les refus du **PDF de référence des CGV** (plan
- * `legal/plan-cgv-par-audience.md`, C3). Lus par le staff qui dépose le
+ * `legal/cgv-par-audience.md`, « Le PDF de référence »). Lus par le staff qui dépose le
  * fichier, ou par un client qui veut le télécharger : chacun nomme le cas réel
  * et le geste qui en sort.
  */

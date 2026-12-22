@@ -148,14 +148,14 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
  * bacs, leur chargement et le départ (lot 4), puis le calculateur de tournée
  * (lot 7), par la route (lot 8), « Chronométrer » (lot 10 bis), et le
  * catalogue des bacs avec leurs contenances (lot 4 bis, tranche A)
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`). Code ici, tables
- * dans le schéma `delivery` depuis le 2026-09-30 (`plan-schema-delivery.md`,
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`). Code ici, tables
+ * dans le schéma `delivery` depuis le 2026-09-30 (`architecture-isolation-livraison.md`,
  * qui revient sur Q10).
  *
  * Il ne déclare PAS `DepartureCandidatesReader`, `DeliveryOrdersReader` ni
  * `DeliveryProductsReader` : ce
  * sont les ports qu'il publie et que le commerce implémente, relié dans la racine de composition
- * (`appBootstrap/delivery-feed.module.ts`). Le brancher ici obligerait ce
+ * (`appBootstrap/wiring/delivery/delivery-feed.module.ts`). Le brancher ici obligerait ce
  * module à connaître `b2b`, ce que la matrice interdit.
  *
  * Style de fichiers : commande et handler SÉPARÉS, comme le B2B et ses
@@ -284,7 +284,7 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
     RoutedTravelTimeReader,
   ],
   exports: [
-    // Les sources `delivery` et `my-round`, reliées au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Les sources `delivery` et `my-round`, reliées au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     DeliveryDayVersionSource,
     MyRoundDayVersionSource,
     DayComposer,

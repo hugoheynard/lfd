@@ -23,10 +23,14 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * - `in_house` — une commande interne d'un de nos restaurants (`offer_nature`
  *   = `in_house`) : une offre sans offrant, qui se comporte comme `offered`
  *   partout où l'argent est jugé, et se dit « Commande interne » ;
- * - `shop_till` — notée au comptoir pour un particulier, à régler à la caisse
- *   de la boutique. Son `paymentStatus` est `not_required`, comme une commande
- *   au compte : c'est le LIEU (`settlement_venue`, figé en base à la passation)
- *   qui la distingue, et il prime sur tout le reste.
+ * - `shop_till`, `shop_till_prepaid`, `third_party_app` — notée au comptoir
+ *   pour un particulier, réglée hors de chez nous : à la caisse de la boutique
+ *   au retrait, déjà à la caisse de la boutique, ou par une application tierce.
+ *   Son `paymentStatus` est `not_required`, comme une commande au compte :
+ *   c'est le LIEU (`settlement_venue`, figé en base à la passation) qui la
+ *   distingue, il prime sur tout sauf l'offre, et chaque lieu est son régime
+ *   ({@link regimeOfVenue}, exhaustif : un lieu de plus ne compile pas tant
+ *   qu'il n'a pas le sien).
  *
  * Pourquoi c'est une DÉDUCTION : `not_required` n'est écrit
  * que par `Order.deferPayment()` à la passation, et aucune écriture postérieure
@@ -62,13 +66,25 @@ export function settlementRegimeOf(
   if (offer) {
     return "offered";
   }
-  if (venue === "shop_till") {
-    return "shop_till";
+  if (venue !== null) {
+    return regimeOfVenue(venue);
   }
   if (paymentStatus === "not_required") {
     return totalCents > 0 || intended === "account" ? "account" : "free";
   }
   return DUE.has(paymentStatus) ? "due" : "paid";
+}
+
+/** Le régime d'un lieu hors de chez nous : un par lieu, sans défaut. */
+function regimeOfVenue(venue: SettlementVenue): SettlementRegime {
+  switch (venue) {
+    case "shop_till":
+      return "shop_till";
+    case "shop_till_prepaid":
+      return "shop_till_prepaid";
+    case "third_party_app":
+      return "third_party_app";
+  }
 }
 
 /**

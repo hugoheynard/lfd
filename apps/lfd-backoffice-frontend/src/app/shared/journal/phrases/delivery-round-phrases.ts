@@ -17,7 +17,7 @@ import {
 } from '../phrase';
 
 /**
- * **La composition des tournées** (`plan-preparation-de-tournee.md`, lot 3,
+ * **La composition des tournées** (`preparer-la-tournee.md`, lot 3,
  * C7) — le miroir de `DELIVERY_ROUND_FACTS` dans `@lfd/contracts`.
  *
  * Le sujet est la tournée, nommée par son véhicule ; le jour et le passage la

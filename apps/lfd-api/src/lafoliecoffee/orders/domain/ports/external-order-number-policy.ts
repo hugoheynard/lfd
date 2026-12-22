@@ -4,7 +4,7 @@
  * effectif de la société QUI COMMANDE, jamais celui de son payeur : sa valeur
  * propre, sinon « concerne aussi ses sites » de son principal, sinon non. Port étroit,
  * déclaré par la commande, implémenté par le compte client (qui possède le
- * réglage) ; `appBootstrap/external-order-number-policy.module.ts` les relie.
+ * réglage) ; `appBootstrap/wiring/lafoliecoffee/external-order-number-policy.module.ts` les relie.
  */
 export abstract class ExternalOrderNumberPolicy {
   /** `false` : ni valeur propre ni héritage coché, ou société inconnue. */

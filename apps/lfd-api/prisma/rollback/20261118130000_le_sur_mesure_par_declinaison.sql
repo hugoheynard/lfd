@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261118130000_le_sur_mesure_par_declinaison
--- (documentation/catalogue/plan-sur-mesure-par-declinaison.md, V4).
+-- (documentation/catalogue/le-sur-mesure.md, V4).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
 -- « appliquée ».

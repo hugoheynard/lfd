@@ -42,7 +42,7 @@ function boot(): {
 const button = (fixture: ComponentFixture<JourneyBar>): HTMLButtonElement | null =>
   (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.pay');
 
-/** La barre hors de la boutique (plan `plan-barre-qui-accompagne.md`, §2.2). */
+/** La barre hors de la boutique (`commandes/passation/parcours-de-service.md`). */
 describe('JourneyBar', () => {
   it('reprend le parcours à l’étape qui manque', () => {
     const { fixture, doors } = boot();

@@ -10,7 +10,7 @@ import type { FoldMeterTone } from 'fold-ng';
 import { halfLabel } from './delivery-loading';
 
 /**
- * **Le plan de chargement, dit à l'écran** (`plan-preparation-de-tournee.md`,
+ * **Le plan de chargement, dit à l'écran** (`preparer-la-tournee.md`,
  * lot 4 bis, L4b-C7, v2-5, tranche D). Des dérivations pures : le serveur
  * calcule le plan, l'écran le lit et le croise avec ce qui est déjà scanné.
  */

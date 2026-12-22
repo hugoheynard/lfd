@@ -10,8 +10,8 @@ import { UpdateStaffRoleHandler } from "../update-staff-role.handler.js";
 import { InMemoryRoles } from "./staff-role-doubles.js";
 
 /**
- * La précondition et la trace d'agent d'une redéfinition (plan
- * `plan-outils-agent-droits.md`, corrections après vitruve).
+ * La précondition et la trace d'agent d'une redéfinition (doc
+ * `outils-agent-droits.md`, « Une précondition, toujours »).
  */
 
 const ACTOR = "staff_auteur";

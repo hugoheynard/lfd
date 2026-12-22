@@ -2,7 +2,7 @@ import { promotionTermsPayloadSchema } from "../promotions.js";
 
 /**
  * Le texte d'une promotion sur les vignettes
- * (`documentation/promotions/plan-texte-de-la-vignette.md`) : FORME seule. Le
+ * (`documentation/promotions/promotions.md`, § 2.20) : FORME seule. Le
  * vide, les espaces de bord, la traduction sans français et la borne de 60
  * caractères sont l'affaire de l'agrégat, qui les nomme.
  */

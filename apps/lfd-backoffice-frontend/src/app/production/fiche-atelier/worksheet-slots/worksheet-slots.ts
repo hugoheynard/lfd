@@ -19,6 +19,7 @@ import {
   slots,
   type TrancheLabels,
 } from '../rules/workshop-deadlines';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /** Une quantité à déclarer sur une ligne. */
 export interface SlotRecord {
@@ -68,6 +69,7 @@ interface ShownSlot {
     FoldCardComponent,
     FoldElementTitleComponent,
     FoldMeterComponent,
+    OptionMention,
   ],
   templateUrl: './worksheet-slots.html',
   styleUrl: './worksheet-slots.scss',

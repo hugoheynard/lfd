@@ -14,7 +14,7 @@ import { reservedVisibilityOf } from "./reserved-visibility-column.js";
 
 /**
  * Les colonnes de décision, plus la visibilité réservée — ce que le mur lit sur
- * `catalog_item_overrides` (`plan-articles-sur-mesure.md`, § 4). Le sur mesure
+ * `catalog_item_overrides` (`le-sur-mesure.md`, § 4). Le sur mesure
  * n'y est plus depuis R3-1 (2026-11-02) : c'est un fait de la fiche, lu sur
  * `catalog_items.custom_recipe` ; `is_made_to_order` est une colonne morte.
  */

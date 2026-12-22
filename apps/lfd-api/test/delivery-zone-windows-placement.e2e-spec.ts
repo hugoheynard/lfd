@@ -1,6 +1,6 @@
 /**
  * E2E — **la passation juge les fenêtres de la zone** (plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`, lot Z2, D2, D3, D6).
+ * `documentation/livraisons/fenetres-de-livraison.md`, lot Z2, D2, D3, D6).
  *
  * Ce que seul le vrai chemin prouve : la zone est celle que le code postal
  * livré désigne (la règle des frais), sa grille remplace les fenêtres inscrites

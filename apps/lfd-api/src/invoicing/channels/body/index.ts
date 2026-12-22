@@ -24,3 +24,10 @@ export * from "../../documents/domain/services/invoice-printed-quantity.js";
 export * from "../../invoice/domain/errors/invoice-errors.js";
 export * from "../../invoice/domain/errors/invoice-not-found.error.js";
 export * from "../../invoice/domain/value-objects/invoice-discount-keys.js";
+
+/**
+ * **À payer par carte** (moyen 48 sans déjà payé) : la règle du bloc, que les
+ * lectures d'une application appliquent sans la recopier — une telle facture
+ * est impayée tant que `InvoiceCardSettlements` ne la dit pas réglée.
+ */
+export { isCardToPay } from "../../invoice/domain/entities/invoice-prepayment.js";

@@ -14,8 +14,7 @@ import { UserProfileRepository } from "../../domain/ports/user-profile.repositor
 
 /**
  * **Les noms qu'un fait des comptes fige** — la société, une adresse du
- * carnet (par son lieu), une personne —, lus au moment du geste (lot B du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, D5 et D6).
+ * carnet (par son lieu), une personne —, lus au moment du geste (lot B du * `documentation/journalisation/architecture-journalisation.md`, D5 et D6).
  *
  * Une seule raison d'exister : les handlers qui n'ont pas déjà chargé
  * l'agrégat. Ceux qui l'ont en main le nomment eux-mêmes (`companyNamed`) ;

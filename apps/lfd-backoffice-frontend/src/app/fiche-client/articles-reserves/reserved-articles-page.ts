@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type {
   CatalogAdminItemView,
   CompanyReservedArticlesView,
@@ -34,7 +35,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * **Articles réservés** — l'onglet de la fiche client (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 7, lot L1a) : les
+ * `documentation/catalogue/le-sur-mesure.md`, § 7, lot L1a) : les
  * articles réservés à ce compte, qu'on ajoute et qu'on retire ici, et ceux de
  * son principal, en lecture seule (ils se retirent sur SA fiche).
  *
@@ -46,6 +47,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   selector: 'app-client-reserved-articles-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -76,6 +78,8 @@ export class ClientReservedArticlesPage {
   protected readonly canReserve = computed(
     () => this.canEdit() && this.permissions.can('lfc_catalog:read'),
   );
+  /** Le droit que la route du Catalogue publié exige : sans lui, le lien rebondirait. */
+  protected readonly canOpenCatalogue = computed(() => this.permissions.can('b2b_settings:read'));
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<CompanyReservedArticlesView>({ own: [], principal: null });
   private readonly articles = signal<readonly CatalogAdminItemView[]>([]);

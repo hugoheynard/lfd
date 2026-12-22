@@ -178,9 +178,9 @@ export interface CompanyView {
 /**
  * Un site que la personne atteint **par héritage seul** : détentrice ou
  * administratrice ACCEPTÉE de son principal, principal actif, site non
- * suspendu (plan `documentation/comptes-client/plan-entrer-dans-ses-sites.md`,
- * R1, R5). Le sélecteur l'affiche « via » son principal ; y entrer DÉCLARE la
- * société (en-tête d'espace de travail) — il ne sert jamais d'office (R4).
+ * suspendu (`documentation/comptes-client/entrer-dans-ses-sites.md`).
+ * Le sélecteur l'affiche « via » son principal ; y entrer DÉCLARE la
+ * société (en-tête d'espace de travail) — il ne sert jamais d'office.
  */
 export interface ReachableSiteView {
   /**

@@ -1,7 +1,7 @@
 # TODO — une dérogation d'accès au journal porte un e-mail
 
-> **Mis de côté par Hugo le 2026-09-19**, pendant le lot B du
-> [plan des phrases](../journalisation/plan-phrases-du-journal.md) : le sujet dépasse le
+> **Mis de côté par Hugo le 2026-09-19**, en figeant les noms du journal
+> ([`architecture-journalisation.md` §13](../journalisation/architecture-journalisation.md#s13)) : le sujet dépasse le
 > journal, il touche à ce qu'est une dérogation. Rien n'est décidé.
 
 ## Le constat (vérifié le 2026-09-19)

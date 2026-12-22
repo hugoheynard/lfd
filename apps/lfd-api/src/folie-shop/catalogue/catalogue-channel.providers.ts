@@ -65,7 +65,7 @@ export const CATALOGUE_READINGS = [
 ] as const;
 
 /**
- * **Ce que le catalogue publie, câblé** (`plan-catalogue.md`, § 6, § 6.3) :
+ * **Ce que le catalogue publie, câblé** (`le-catalogue.md`, § 6, § 6.3) :
  * la vitrine filtrée et sa reconstruction, l'annonce des faits durables, et
  * chaque lecture publiée liée à son adaptateur. À part du module, qui
  * resterait sinon au-delà de la taille d'un fichier.

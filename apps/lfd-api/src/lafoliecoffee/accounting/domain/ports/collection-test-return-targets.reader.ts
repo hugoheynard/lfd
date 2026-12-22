@@ -12,7 +12,7 @@ export interface CollectionTestReturnTarget {
 /**
  * Port de lecture : les essais que ces `EndToEndId` (`ESS-…`) désignent, pour
  * l'aperçu et la confirmation d'un import de retours (plan
- * `plan-prelevement-d-essai.md`, §4 « Retours »).
+ * `prelevement-sepa.md` § 7 bis).
  */
 export abstract class CollectionTestReturnTargetsReader {
   abstract byEndToEndIds(

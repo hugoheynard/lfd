@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../../platform/database/client/client.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import {
   localizedColumn,
   optionalLocalizedColumn,

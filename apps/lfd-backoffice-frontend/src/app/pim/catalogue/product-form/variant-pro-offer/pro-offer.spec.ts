@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { proOfferCauseOf, proOfferNotesOf, settledAtCommerce, type ProOfferTab } from './pro-offer';
 
-/** L6 de `plan-pro-voit-les-declinaisons.md` : la cause réelle, lue dans la vue du commerce. */
+/** L6 de `les-declinaisons.md` : la cause réelle, lue dans la vue du commerce. */
 
 function variant(over: Partial<PublishedVariantView> = {}): PublishedVariantView {
   return {

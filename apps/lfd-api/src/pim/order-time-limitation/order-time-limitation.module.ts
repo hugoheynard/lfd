@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../database/pim-database.module.js";
 import { ExcludeProductFromLimitHandler } from "./application/exclude-product-from-limit.js";
 import { ExplainProductOrderTimeLimitHandler } from "./application/explain-product-order-time-limit.js";
 import { IncludeProductInLimitHandler } from "./application/include-product-in-limit.js";

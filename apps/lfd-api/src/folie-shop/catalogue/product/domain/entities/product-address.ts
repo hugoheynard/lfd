@@ -47,7 +47,7 @@ export function addressSnapshot(
 
 /**
  * **L'adresse de la page d'un produit** et ses textes pour les moteurs de
- * recherche (`plan-catalogue.md`, § 5.4, § 5.9). Le délégué du produit, comme
+ * recherche (`le-catalogue.md`, § 5.4, § 5.9). Le délégué du produit, comme
  * `ProductPresentation` : chaque geste vérifie d'abord que le produit se
  * modifie encore, puis rend `false` quand rien ne change.
  *

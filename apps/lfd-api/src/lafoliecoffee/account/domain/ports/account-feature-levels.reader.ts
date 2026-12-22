@@ -15,7 +15,7 @@ export type FeatureLevelsSubject = {
  *
  * Déclaré par le compte, IMPLÉMENTÉ par `feature-access`
  * (`ResolvedAccountFeatureLevels`), relié par
- * `appBootstrap/account-feature-levels.module.ts` : le compte ne lit pas les
+ * `appBootstrap/wiring/lafoliecoffee/account-feature-levels.module.ts` : le compte ne lit pas les
  * tables d'un autre contexte (`lint:prisma-model-ownership`), et
  * `FeatureAccessModule` importe déjà `AccountModule` — l'inverse ferait un
  * cycle (vérifié le 2026-11-05).

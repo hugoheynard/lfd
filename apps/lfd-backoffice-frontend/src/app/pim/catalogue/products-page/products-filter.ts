@@ -36,7 +36,7 @@ export const TO_REVIEW = 'to_review';
 /**
  * « Sans information précise » — les fiches dont une déclinaison est publiée
  * par précaution, sans déclaration d'allergènes (constat
- * `allergens_precautionary`, `plan-allergenes-jamais-bloquants.md`).
+ * `allergens_precautionary`, `pim/data-model/05-allergenes-gs1-inco.md`).
  */
 export const PRECAUTIONARY = 'precautionary';
 

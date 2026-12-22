@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type {
   BillingAddressView,
@@ -46,6 +47,7 @@ import {
   selector: 'lfd-company-addresses-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     AddressView,
     FoldPageSectionComponent,
     FoldCardComponent,
@@ -62,6 +64,11 @@ import {
   styleUrl: './company-addresses-card.scss',
 })
 export class CompanyAddressesCard {
+  /**
+   * L'adresse de facturation est-elle rendue ici ? La fiche du back-office la
+   * montre avec le règlement, à part des adresses de livraison.
+   */
+  readonly showBilling = input(true);
   /** L'adresse de facturation, ou `null` si non renseignée. */
   readonly billing = input<BillingAddressView | null>(null);
   /**
@@ -106,7 +113,7 @@ export class CompanyAddressesCard {
   readonly globalWindowMode = input<WindowMode>('deadline');
   /**
    * Les adresses dont la zone de livraison **génère** ses fenêtres (plan
-   * `plan-fenetres-par-zone.md`, D2) : celles du commercial n'y sont plus
+   * `fenetres-de-livraison.md`, D2) : celles du commercial n'y sont plus
    * proposées, et s'affichent grisées. Elles restent enregistrées (D3). Vide
    * par défaut.
    */
@@ -138,12 +145,30 @@ export class CompanyAddressesCard {
    * personne ne verrait, sur l'écran même où l'on cherche ce qui manque.
    */
   protected readonly description = computed(() => {
+    if (!this.showBilling()) {
+      return this.showDeliveries()
+        ? 'Les adresses où ce client se fait livrer.'
+        : 'Le point où ce client retire ses commandes.';
+    }
     if (this.showDeliveries()) {
       return 'Une adresse de facturation, une ou plusieurs adresses de livraison.';
     }
     return this.showPickup()
       ? 'Une adresse de facturation, et le point où ce client retire ses commandes.'
-      : 'Une adresse de facturation.';
+      : 'Celle qui figure sur les factures de ce client.';
+  });
+
+  /** Rien que la facturation : un seul sujet, donc une seule carte. */
+  protected readonly billingAlone = computed(
+    () => this.showBilling() && !this.showDeliveries() && !this.showPickup(),
+  );
+
+  /** Le titre nomme le seul sujet rendu, quand il n'y en a qu'un. */
+  protected readonly title = computed(() => {
+    if (!this.showBilling()) {
+      return this.showDeliveries() ? 'Adresses de livraison' : 'Point de retrait';
+    }
+    return this.showDeliveries() || this.showPickup() ? 'Adresses' : 'Adresse de facturation';
   });
 
   /** Adresse dont la confirmation de suppression est ouverte (état UI local). */

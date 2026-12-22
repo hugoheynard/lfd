@@ -75,7 +75,7 @@ export interface CatalogItem extends PricedSku {
   readonly weightMinGrams: number | null;
   readonly weightStepGrams: number | null;
   /**
-   * **La quantité minimale d'achat, par clientèle** (`plan-quantite-minimale.md`,
+   * **La quantité minimale d'achat, par clientèle** (`la-quantite-minimale.md`,
    * Q2), en pièces. Les DEUX sont portés, pas celui de l'audience lue : la
    * commande choisit le sien par sa propre clientèle (`minQuantityFor`), et un
    * double qui ignore l'audience reste ainsi substituable à la source.
@@ -88,7 +88,7 @@ export interface CatalogItem extends PricedSku {
    */
   readonly orderMultiples: CatalogOrderMultiples;
   /**
-   * **Réservé, et à qui pour ce lecteur** (`plan-articles-sur-mesure.md`, § 5).
+   * **Réservé, et à qui pour ce lecteur** (`le-sur-mesure.md`, § 5).
    * `other` chez un pro reconnu = verrouillé : le chemin qui facture le refuse
    * par son nom (`ReservedArticleRefusedError`).
    */

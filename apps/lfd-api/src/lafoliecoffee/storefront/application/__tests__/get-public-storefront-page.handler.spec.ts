@@ -299,7 +299,7 @@ describe("GetPublicStorefrontPageHandler — la place des allergènes (2026-10-2
 
 describe("GetPublicStorefrontPageHandler — les tuiles d'article (bascule du défaut, L3)", () => {
   /**
-   * Bascule (`plan-defaut-sous-sa-reference.md`, L3) : la tuile gardait la
+   * Bascule (`les-declinaisons.md`, L3) : la tuile gardait la
    * référence produit, que la boutique ne vend plus — elle disparaissait.
    */
   it("sert chaque fiche sous la référence de vente de son défaut, et laisse les autres", async () => {

@@ -67,7 +67,7 @@ export class PlatformContentController {
    * connexion (Hugo, 2026-10-15 : une landing pro doit pouvoir les donner).
    * Jamais rédigées, elles rendent leur titre et aucun article, en révision 0
    * — l'état « en cours de rédaction », jamais une 404 (plan
-   * `legal/plan-cgv-par-audience.md`, C1′).
+   * `legal/cgv-par-audience.md`, « Les textes »).
    *
    * Le texte porte son PDF en vigueur (`pdf`, `null` sans dépôt ou hors CGV) :
    * la boutique n'a plus à le deviner par une sonde `HEAD` (Hugo, 2026-10-15).

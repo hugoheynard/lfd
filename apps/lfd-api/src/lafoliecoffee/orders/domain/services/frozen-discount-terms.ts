@@ -25,7 +25,7 @@ export interface FrozenDiscountTerms {
   /** `placed` : figé à la passation ; `backfilled` : déduit de la promotion par la reprise. */
   readonly origin: FrozenTermsOrigin;
   /**
-   * Les jours et heures de la promotion (`plan-jours-et-heures.md`, § 11),
+   * Les jours et heures de la promotion (`promotions.md`, § 2.18),
    * `null` sans eux : un changement de créneau se juge contre eux (L9).
    */
   readonly hours: PromotionWeeklyHours | null;

@@ -45,12 +45,20 @@ export interface InvoiceDialogData {
    * d'ailleurs.
    */
   readonly settlement?: MyInvoiceSettlementView | null;
+  /** L'adresse du lien de paiement tant qu'elle se paie par carte et n'est pas réglée ; `null` sinon. */
+  readonly payByCardUrl?: string | null;
 }
 
 /** Les statuts d'une facture au virement pas encore réglée. */
 const TRANSFER_PENDING: ReadonlySet<MyInvoiceSettlementStatus> = new Set([
   'transfer_expected',
   'transfer_overdue',
+]);
+
+/** Les statuts d'une facture à payer par carte, sur son lien, pas encore réglée. */
+const CARD_PENDING: ReadonlySet<MyInvoiceSettlementStatus> = new Set([
+  'card_expected',
+  'card_overdue',
 ]);
 
 /**
@@ -85,11 +93,12 @@ export class InvoiceDialog {
     invoiceId: string,
     stack = false,
     settlement: MyInvoiceSettlementView | null = null,
+    payByCardUrl: string | null = null,
   ): void {
     panels.open<InvoiceDialogData, void>(InvoiceDialog, {
       side: dialogSide(),
       stack,
-      data: { companyId, invoiceId, settlement },
+      data: { companyId, invoiceId, settlement, payByCardUrl },
     });
   }
 
@@ -116,6 +125,8 @@ export class InvoiceDialog {
     return invoice === null ? '' : invoiceMeta(invoice, this.copy(), this.locale());
   });
 
+  protected readonly payByCardUrl = computed(() => this.data().payByCardUrl ?? null);
+
   protected readonly euros = formatCents;
   protected readonly rate = formatRate;
   protected readonly quantity = invoiceQuantity;
@@ -141,7 +152,8 @@ export class InvoiceDialog {
 
   /**
    * Le règlement : le virement reçu qui l'a réglée (servi sur la pièce, d'où
-   * qu'on l'ouvre), le virement attendu et la référence à reporter, le
+   * qu'on l'ouvre), le virement attendu et la référence à reporter, la carte
+   * attendue sur le lien de paiement, le
    * prélèvement et sa RUM, ou la carte qui l'a acquittée (E5a).
    */
   protected means(bill: IssuedInvoiceView): string {
@@ -153,6 +165,9 @@ export class InvoiceDialog {
     const status = this.data().settlement?.status;
     if (status !== undefined && TRANSFER_PENDING.has(status)) {
       return fill(this.copy().byTransfer, { reference: bill.number });
+    }
+    if (status !== undefined && CARD_PENDING.has(status)) {
+      return this.copy().byCardLink;
     }
     if (bill.mandateReference !== null) {
       return fill(this.copy().directDebit, { rum: bill.mandateReference });

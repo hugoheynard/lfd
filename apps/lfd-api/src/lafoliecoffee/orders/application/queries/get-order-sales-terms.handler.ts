@@ -6,7 +6,7 @@ import { OrderSalesTermsRecordReader } from "../../domain/ports/order-sales-term
 import { GetOrderSalesTermsQuery } from "./get-order-sales-terms.query.js";
 
 /**
- * **Les CGV d'une commande** (plan `legal/plan-cgv-par-audience.md`, C4) :
+ * **Les CGV d'une commande** (doc `legal/cgv-par-audience.md`, « La version sur la commande ») :
  * le texte, sa révision et le PDF en vigueur à sa passation. Lecture pure.
  *
  * @throws {OrderNotFoundError} aucune commande sous cet id.

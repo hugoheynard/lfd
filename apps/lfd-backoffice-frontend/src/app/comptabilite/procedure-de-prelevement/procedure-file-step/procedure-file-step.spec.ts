@@ -65,7 +65,7 @@ describe('l’onglet « Fichier » de la procédure', () => {
     expect(host(fixture).textContent).not.toContain('Marquer déposé');
   });
 
-  /** Plan `plan-lot-rejete-par-la-banque.md` § 7. */
+  /** `procedure-de-prelevement.md` § 4.1 bis. */
   it('un lot déposé : la barre propose « La banque a rejeté ce fichier »', async () => {
     const fixture = await render(
       procedureView({

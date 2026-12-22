@@ -12,8 +12,7 @@ export interface CustomerMandateAccessDeps {
 /**
  * Le **seuil commun** des gestes client sur le mandat : le mur, puis le drapeau.
  *
- * L'ordre est la règle (plan `documentation/comptabilite/mandat/plan-mandat-client.md`, fin du
- * §9) : non-membre **404** → rôle **403** → drapeau fermé **409** → règle
+ * L'ordre est la règle (`documentation/comptabilite/mandat/le-mandat-cote-client.md`) : non-membre **404** → rôle **403** → drapeau fermé **409** → règle
  * métier. Lire le drapeau d'abord dirait à un curieux « fermé » sur une société
  * qui n'est pas la sienne — donc qu'elle existe.
  *

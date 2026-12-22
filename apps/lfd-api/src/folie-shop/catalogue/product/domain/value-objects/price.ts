@@ -2,7 +2,7 @@ import { STORED_INTEGER_MAX } from "../../../shared/domain/stored-integer.js";
 import { InvalidPriceError } from "../errors/variant-errors.js";
 
 /**
- * Le **prix public TTC** d'une déclinaison, en centimes entiers (`plan-catalogue.md`,
+ * Le **prix public TTC** d'une déclinaison, en centimes entiers (`le-catalogue.md`,
  * § 5.4, § 8.2) : jamais de flottant, jamais de hors taxe. Il s'entend au
  * taux unique du catalogue (`FOLIE_SHOP_VAT_RATE`, § 9.1).
  *

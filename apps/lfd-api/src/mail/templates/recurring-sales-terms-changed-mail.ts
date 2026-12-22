@@ -6,7 +6,7 @@ import type { CustomerShell } from "./delivery-en-route-mail.js";
 
 /**
  * Les données de l'e-mail **« Nos conditions générales de vente changent »**
- * (plan `commandes/paniers-recurrents/plan-bloc-recurrent.md`, § 7).
+ * (`commandes/paniers-recurrents/les-paniers-recurrents.md`).
  * Destinataire : l'acheteur d'un panier récurrent actif ou en pause, à la
  * publication d'une nouvelle version des CGV — le dépôt de son PDF.
  *

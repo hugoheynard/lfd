@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { ArchiveAllergenCategoryHandler } from "./application/archive-allergen-category.js";
 import { ArchiveAllergenEntryHandler } from "./application/archive-allergen-entry.js";

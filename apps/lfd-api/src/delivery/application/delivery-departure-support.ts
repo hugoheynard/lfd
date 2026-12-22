@@ -84,7 +84,7 @@ export interface DepartureDeps {
  *   T1), dans la même transaction. Ses commandes ne sont ni dans les feuilles,
  *   ni dans les retenues, ni dans le fait de départ : ce sont des retraits ;
  * - **écrire le fait durable** — `delivery.round_departed` dans la boîte
- *   d'envoi, dans la même transaction (`plan-depart-durable.md`, DD1) : ici et
+ *   d'envoi, dans la même transaction (`a-la-porte.md`, DD1) : ici et
  *   pas dans les handlers, pour qu'aucune des deux portes ne l'oublie. Le
  *   retrait (la garde) et le commerce (le courriel) s'y abonnent.
  *

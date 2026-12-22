@@ -1,6 +1,8 @@
 # Plan A1 — retirer une commande inscrite au plan
 
-> 🟡 **2026-10-25 : A1.3 bâti, pas encore commité.** Les faits durables
+> **État (vérifié le 2026-12-18)** : A1.1 (`0fcb4c89a`), A1.2 (`2135bae0a`), A1.3 (`f1274c3d4`) et A1.4 (`a362a3823`, [plan A1.4](envoyer-la-reserve-en-boutique.md)) bâtis et commités.
+
+> 🟢 **A1.3 bâti et commité.** Les faits durables
 > `production.order_withdrawn_after_close` et `packing.sheet_withdrawn`, publiés
 > dans la transaction du retrait, sans abonné, journalisés
 > `production_day.order_withdrawn` / `packing_sheet.withdrawn` (libellés au
@@ -15,7 +17,7 @@
 > lecture pour l'aperçu et le compteur) ; la cloche reste muette quand
 > l'équipe annule elle-même, comme avant. E2E écrits, pas encore passés.
 
-> 🟡 **2026-10-25 : A1.2 bâti, pas encore commité.** Migration
+> 🟢 **A1.2 bâti et commité.** Migration
 > `20261025210000_retirer_une_commande_inscrite` (`order_withdrawal.after_inscription`,
 > `packing_order.withdrawn_at`). Le guichet du fournil prend l'autorisation ;
 > `PackingWithdrawalDesk` (`packing/channels/commerce/`) retire la feuille ou
@@ -28,7 +30,7 @@
 > faits et `order.cancelled` étendu restent au lot A1.3. E2E écrits, pas
 > encore passés.
 
-> 🟡 **2026-10-25 : A1.1 bâti, pas encore commité.** Le réglage
+> 🟢 **A1.1 bâti et commité.** Le réglage
 > `b2c_cancellable_until` (migration `20261025190000_jusqu_ou_un_particulier_annule`),
 > l'écran Réglages › Commandes, et l'autorisation calculée une fois par le
 > noyau (`CancellationAllowanceGate`). `before_packing` ne lève PAS encore le
@@ -36,7 +38,7 @@
 > bâti. Vérifié au bâti : l'arrêt automatique tombe au plus tôt à la fin de la
 > grâce (`production/day/domain/services/latest-order-cutoff.ts`, `planClosesAt`).
 
-> **Doc-first, 2026-10-25. Rien n'est bâti.** Premier lot né de
+> **Doc-first, 2026-10-25.** Premier lot né de
 > l'[étude de l'arrêt du plan](../etude-arret-du-plan-publication.md) (§ 5,
 > « A1 d'abord », Hugo le 2026-10-25). Touche l'argent (remboursement) et deux
 > migrations : contredit par `vitruve` le même jour (§ 6), corrigé ici.
@@ -45,9 +47,8 @@
 
 ## 0. A1 reprend les décisions de C7, pas sa mécanique
 
-Le geste a été conçu le 2026-10-13 par le plan C7,
-[`plan-annulation-apres-production.md`](plan-annulation-apres-production.md),
-jamais bâti (`packing_order` n'a pas de `withdrawn_at`). **Ses décisions de
+Le geste a été conçu le 2026-10-13 par le plan C7 (retiré, il reste dans
+l'historique git), jamais bâti (`packing_order` n'a pas de `withdrawn_at`). **Ses décisions de
 Hugo restent** ; **sa mécanique est remplacée** par celle du présent plan :
 le colisage a changé depuis (rendu à la réserve, gestes du manque, ports
 ouverts au commerce, réouverture de journée), et C7 § 3.2–3.3 ne tient plus.
@@ -183,12 +184,12 @@ bien avant. Test : annulée après l'arrêt → BL `voided`.
 
 ## 4. Décisions de Hugo (2026-10-25)
 
-| #   | Question                                     | Décision                                                                                                                                                                                                                                                 |
-| --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Retirer une commande **de société** inscrite | **Non.** Avant l'arrêt, le staff annule déjà, heure limite et grâce ignorées (R1) ; après l'arrêt, « c'est de la quantité » : départ incomplet ou avoir.                                                                                                 |
-| Q2  | Aller jusqu'au retrait au comptoir (C7b)     | **Non.** Jusqu'où un particulier peut annuler reste une **décision de l'admin**, au réglage : « arrêt du plan » ou « prête ».                                                                                                                            |
-| Q3  | Remboursement intégral après l'arrêt         | **Oui** (noyau C4).                                                                                                                                                                                                                                      |
-| Q4  | Le pain rendu par une annulation             | **Un geste pour le vendre** : « Envoyer en boutique », geste de superviseur à la Supervision (lot A1.4, [`plan-a1-4-envoyer-en-boutique.md`](plan-a1-4-envoyer-en-boutique.md)). Rien ne s'encaisse par notre système : la boutique le vend à sa caisse. |
+| #   | Question                                     | Décision                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Retirer une commande **de société** inscrite | **Non.** Avant l'arrêt, le staff annule déjà, heure limite et grâce ignorées (R1) ; après l'arrêt, « c'est de la quantité » : départ incomplet ou avoir.                                                                                                   |
+| Q2  | Aller jusqu'au retrait au comptoir (C7b)     | **Non.** Jusqu'où un particulier peut annuler reste une **décision de l'admin**, au réglage : « arrêt du plan » ou « prête ».                                                                                                                              |
+| Q3  | Remboursement intégral après l'arrêt         | **Oui** (noyau C4).                                                                                                                                                                                                                                        |
+| Q4  | Le pain rendu par une annulation             | **Un geste pour le vendre** : « Envoyer en boutique », geste de superviseur à la Supervision (lot A1.4, [`envoyer-la-reserve-en-boutique.md`](envoyer-la-reserve-en-boutique.md)). Rien ne s'encaisse par notre système : la boutique le vend à sa caisse. |
 
 **À vérifier au bâti (A1.1)** : l'arrêt automatique du plan doit tomber après
 la fin de la grâce (`order_cutoff.grace_minutes`) ; sinon une commande prise

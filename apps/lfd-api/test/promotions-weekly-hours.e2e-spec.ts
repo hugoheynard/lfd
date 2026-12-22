@@ -1,5 +1,5 @@
 /**
- * E2E de `documentation/promotions/plan-jours-et-heures.md`, sur le vrai
+ * E2E de `documentation/promotions/promotions.md`, § 2.18, sur le vrai
  * Postgres : une promotion « tous les jours de 17 h à 19 h » au panier.
  *
  * 1. elle se pose, se relit telle quelle (JSONB `conditions`, sans migration) ;

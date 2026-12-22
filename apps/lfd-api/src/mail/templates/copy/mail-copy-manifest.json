@@ -79,6 +79,16 @@
         "required": [],
         "fr": "À régler en boutique"
       },
+      "totalLabel.shopTillPrepaid": {
+        "variables": [],
+        "required": [],
+        "fr": "Réglée en boutique"
+      },
+      "totalLabel.thirdPartyApp": {
+        "variables": [],
+        "required": [],
+        "fr": "Réglée par une application"
+      },
       "totalLabel.offered": {
         "variables": [],
         "required": [],
@@ -852,6 +862,11 @@
         "required": [],
         "fr": "Rien ne sera facturé ni prélevé pour cette commande."
       },
+      "refundAtShopTill": {
+        "variables": [],
+        "required": [],
+        "fr": "Vous l'avez réglée à la caisse de la boutique : le remboursement se fait à la caisse de la boutique."
+      },
       "refundToCard": {
         "variables": [
           "amount"
@@ -1017,6 +1032,15 @@
         ],
         "fr": "Par virement (mandat administratif), en indiquant la référence {number} : les coordonnées bancaires figurent sur la facture jointe."
       },
+      "cardLink": {
+        "variables": [
+          "due"
+        ],
+        "required": [
+          "due"
+        ],
+        "fr": "Par carte bancaire, avant le {due}, avec le bouton « Payer la facture » ci-dessous."
+      },
       "totalLabel": {
         "variables": [],
         "required": [],
@@ -1026,6 +1050,11 @@
         "variables": [],
         "required": [],
         "fr": "Voir mes factures"
+      },
+      "payCta": {
+        "variables": [],
+        "required": [],
+        "fr": "Payer la facture"
       },
       "footer": {
         "variables": [],

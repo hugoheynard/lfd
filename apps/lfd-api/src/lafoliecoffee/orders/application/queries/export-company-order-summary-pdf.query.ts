@@ -2,7 +2,7 @@ import type { RequestedSummaryPeriod } from "./company-order-summary-support.js"
 
 /**
  * Le récapitulatif de commandes choisies, IMPRIMÉ
- * (`documentation/commandes/boutique/plan-recapitulatif-des-commandes.md`, lot R2) —
+ * (`documentation/commandes/boutique/le-recapitulatif-des-commandes.md`) —
  * une LECTURE murée comme le récapitulatif à l'écran. `period` : les bornes du
  * filtre affiché, imprimées telles quelles (§9) — les ids font foi.
  */

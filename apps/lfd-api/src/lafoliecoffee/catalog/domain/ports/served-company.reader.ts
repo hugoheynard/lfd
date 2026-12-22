@@ -22,7 +22,7 @@ export interface ServedCompany {
 /**
  * Port de **lecture** de la fabrique `CatalogViewers` : le statut d'une
  * société et pour qui ses articles réservés s'ouvrent, lus ensemble (plan
- * `plan-pros-en-cours-d-inscription.md`, lot P0). Une méthode (ISP) ;
+ * `pros-en-cours-d-inscription.md`). Une méthode (ISP) ;
  * l'adaptateur lit la requête partagée `readServedCompany`.
  */
 export abstract class ServedCompanyReader {

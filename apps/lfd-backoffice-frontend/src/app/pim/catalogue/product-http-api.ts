@@ -444,7 +444,7 @@ export class ProductHttpApi {
 
   /**
    * **Rebaptise une déclinaison** — son libellé interne, l'onglet
-   * (`plan-identite-de-declinaison.md`, I5).
+   * (`les-declinaisons.md`, I5).
    *
    * Le libellé seul : la référence est immuable — elle est dictée au labo et sert de
    * clé de rapprochement dans les envois — et les options décrivent l'article,
@@ -458,7 +458,7 @@ export class ProductHttpApi {
 
   /**
    * **Le nom de boutique d'une déclinaison**, et ses langues — enregistré seul
-   * (`plan-identite-de-declinaison.md`, § 3).
+   * (`les-declinaisons.md`, § 3).
    */
   setVariantShopName(productId: string, variantId: string, name: LocalizedText): Promise<void> {
     return this.put(`products/${productId}/variants/${variantId}/shop-name`, {
@@ -468,7 +468,7 @@ export class ProductHttpApi {
 
   /**
    * **Archive une déclinaison** — hors vente, en base ; sa référence n'est
-   * jamais réattribuée (`plan-gestes-de-declinaison.md`, G1).
+   * jamais réattribuée (`les-declinaisons.md`, G1).
    */
   async discontinueVariant(productId: string, variantId: string): Promise<void> {
     await firstValueFrom(
@@ -680,7 +680,7 @@ export class ProductHttpApi {
   }
 
   /**
-   * **L'audience d'une déclinaison** (`plan-audience-par-declinaison.md`, A1) —
+   * **L'audience d'une déclinaison** (`les-declinaisons.md`, A1) —
    * une écriture à part, journalisée par le serveur
    * (`product.variant_audience_changed`) ; `null` = elle suit sa fiche. Le
    * serveur refuse le défaut et une fiche qui ne montre pas chaque déclinaison.

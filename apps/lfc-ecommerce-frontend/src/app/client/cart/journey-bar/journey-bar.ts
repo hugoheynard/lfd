@@ -9,7 +9,7 @@ const SHOP = '/boutique';
 
 /**
  * **La barre du panier hors de la boutique** (plan
- * `documentation/commandes/passation/plan-barre-qui-accompagne.md`, §2.2).
+ * `documentation/commandes/passation/parcours-de-service.md`).
  *
  * Le shell la monte dès qu'un brouillon ou un choix existe, ailleurs que sur
  * la boutique — qui garde la sienne. Elle tranche ce que `CartBar` émet :

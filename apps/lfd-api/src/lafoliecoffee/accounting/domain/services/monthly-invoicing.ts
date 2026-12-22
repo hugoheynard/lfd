@@ -1,6 +1,7 @@
 import { instantToLocal } from "@lfd/contracts";
 
 import {
+  BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   SEPA_DIRECT_DEBIT,
   type InvoiceFreeDelivery,
@@ -14,7 +15,7 @@ import type { DossierHandoverFact, DossierStopFact } from "./invoice-dossier-his
 import { orderHistory } from "./invoice-dossier-history.js";
 import { isBillable } from "./invoice-billability.js";
 import type { FrozenInvoiceOrder } from "./invoice-dossier.types.js";
-import type { CollectionMeans } from "../value-objects/collection-means.js";
+import { isSelfPaidMeans, type CollectionMeans } from "../value-objects/collection-means.js";
 import type { InvoiceBudgetCommitment } from "../../../../invoicing/channels/body/index.js";
 
 /**
@@ -134,8 +135,10 @@ export interface MonthlyInvoicePlan {
  */
 export type MandateContext = Pick<
   VerdictContext,
-  "legalEntityId" | "follows" | "mandates" | "collectionForms" | "collectionMeansOf"
+  "legalEntityId" | "follows" | "mandates" | "collectionForms"
 > & {
+  /** Le moyen de la période du payeur — la carte par lien comprise, jamais la carte acquittée. */
+  readonly collectionMeansOf: (payerId: string) => CollectionMeans;
   /**
    * Le dernier moyen posé sur la fiche du payeur, programmé compris. Il ne joue
    * que pour un payeur SANS mandat ({@link meansOfGroup}). Absent : le moyen de
@@ -257,9 +260,10 @@ function byInvoiceKey(payer: PayerOrders, context: MandateContext): readonly Pay
 
 /**
  * Le moyen que la facture fige : celui de la période du payeur — sauf un payeur
- * passé au virement depuis, **sans aucun mandat actif** (décidé par Hugo le
- * 2026-12-16). Rien ne pourrait prélever sa facture ; au prélèvement, elle
- * n'imprimerait ni IBAN ni référence, et il ne saurait pas comment payer.
+ * passé depuis au virement ou à la carte par lien, **sans aucun mandat actif**
+ * (décidé par Hugo le 2026-12-16). Rien ne pourrait prélever sa facture ; au
+ * prélèvement, elle n'imprimerait ni IBAN ni référence, et il ne saurait pas
+ * comment payer.
  *
  * La même condition que le lot (`currentMeansOf`, `collection-assembly.ts`) et
  * que le suivi des virements (`transfer-trace.sql.ts`). Avec un mandat actif,
@@ -274,28 +278,37 @@ function meansOfGroup(
   const means = context.collectionMeansOf(payerId);
   const unmandated =
     mandate === null && !context.mandates.some((active) => active.companyId === payerId);
-  return unmandated && context.currentMeansOf?.(payerId) === "bank_transfer"
-    ? "bank_transfer"
-    : means;
+  const current = context.currentMeansOf?.(payerId);
+  return unmandated && current !== undefined && isSelfPaidMeans(current) ? current : means;
 }
 
 /**
  * Le moyen de paiement que la facture fige (BG-16, K10) : le virement pour
- * une période au virement ; sinon le prélèvement SEPA sous le mandat
- * effectif de ses bons — celui que le lot prendra. Sans mandat, `null` :
- * aucun moyen n'est écrit, et le lot la lit « prélèvement ».
+ * une période au virement ; la carte (48), sans mandat ni déjà payé, pour une
+ * période à la carte par lien — la facture que son lien règle ; sinon le
+ * prélèvement SEPA sous le mandat effectif de ses bons — celui que le lot
+ * prendra. Sans mandat, `null` : aucun moyen n'est écrit, et le lot la lit
+ * « prélèvement ».
  */
 export function invoicePaymentMeansOf(
   invoice: Pick<PayerInvoicePlan, "means"> & {
     readonly mandate: Pick<CollectionMandate, "reference"> | null;
   },
 ): InvoicePaymentMeans | null {
-  if (invoice.means === "bank_transfer") {
-    return { code: SEPA_CREDIT_TRANSFER };
+  switch (invoice.means) {
+    case "bank_transfer":
+      return { code: SEPA_CREDIT_TRANSFER };
+    case "card_link":
+      return { code: BANK_CARD };
+    case "sepa_debit":
+      return invoice.mandate === null
+        ? null
+        : { code: SEPA_DIRECT_DEBIT, mandateReference: invoice.mandate.reference };
+    default: {
+      const unknown: never = invoice.means;
+      return unknown;
+    }
   }
-  return invoice.mandate === null
-    ? null
-    : { code: SEPA_DIRECT_DEBIT, mandateReference: invoice.mandate.reference };
 }
 
 /**

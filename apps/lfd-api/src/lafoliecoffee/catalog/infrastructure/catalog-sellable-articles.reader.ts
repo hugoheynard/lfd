@@ -17,7 +17,7 @@ import { staffViewer } from "../domain/catalog-viewer.js";
  * Le fournil fabrique pour les pros ET pour la vitrine : on lit les deux
  * audiences, et un produit vendu aux deux ne paraît qu'une fois, sous le SKU
  * de VENTE de son défaut (`shopSkuOf`, la seule règle — la référence de la
- * déclinaison depuis la bascule de `plan-defaut-sous-sa-reference.md`, L3) et
+ * déclinaison depuis la bascule de `les-declinaisons.md`, L3) et
  * son unité par défaut — la clé des lignes de la fiche d'atelier.
  *
  * L'ordre est celui du catalogue : les familles par position, et dans chaque

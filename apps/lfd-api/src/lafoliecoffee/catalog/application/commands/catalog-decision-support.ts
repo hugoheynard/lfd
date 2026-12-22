@@ -20,7 +20,7 @@ import type { CatalogItemRepository } from "../../domain/ports/catalog-item.repo
  * l'agrégat, où le prochain appelant les trouvera aussi.
  *
  * **Journalisés depuis le 2026-09-19** (plan `journalisation/
- * plan-journal-d-activite.md`, lot 1, tranche (b)) : un fait par geste, écrit
+ * documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (b)) : un fait par geste, écrit
  * dans la même unité de travail que l'article — un journal en panne annule le
  * geste. L'auteur vient du contexte de requête, pas de `decidedBy`.
  *

@@ -3,7 +3,7 @@ import type { CustomerAudience } from '@lfd/contracts/shop-values';
 
 /**
  * **Le côté des CGV qu'on lit** — particulier ou pro (plan
- * `legal/plan-cgv-par-audience.md`, bandeau du 2026-10-15 : une seule page
+ * `legal/cgv-par-audience.md`, Partie 1 : une seule page
  * « CGV » avec un switch).
  *
  * C'est un choix d'AFFICHAGE, sans enjeu juridique : les deux textes sont

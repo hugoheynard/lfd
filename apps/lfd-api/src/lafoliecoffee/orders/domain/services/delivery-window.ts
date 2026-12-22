@@ -264,6 +264,8 @@ export function agreeWithWindow(
       // Les échéances ne valent reprise qu'en mode échéance.
       deadlines: mode === "deadline" ? defaults.deadlines : [],
       exactTimes: mode === "exact" ? defaults.deadlines : [],
+      addressNote: defaults.addressNote,
+      procedure: defaults.procedure,
     },
   );
   ensureDeliveryWindow({

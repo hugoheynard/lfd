@@ -34,7 +34,7 @@ import { SaleQuantityPipe } from '../../shared/sale-quantity/sale-quantity.pipe'
 
 /**
  * **Un arrêt de « Ma tournée »** — ce qu'il faut savoir à la porte
- * (`plan-ma-tournee.md`, MT-D5) : qui, où, quand, qui appeler, ce qu'on
+ * (`app-coursier-ma-tournee.md`, MT-D5) : qui, où, quand, qui appeler, ce qu'on
  * apporte, et comment entrer.
  *
  * **La fiche en évidence** (`parcours-du-livreur.md`, PL4) : le contenu de la

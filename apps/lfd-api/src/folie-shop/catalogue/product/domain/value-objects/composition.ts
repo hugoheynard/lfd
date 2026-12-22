@@ -3,7 +3,7 @@ import { InvalidCompositionError } from "../errors/garment-errors.js";
 /**
  * **Les fibres** qu'une étiquette peut citer, par code, avec leur libellé
  * français — le nom que le règlement (UE) n° 1007/2011, annexe I, impose sur
- * l'étiquette. Une liste fermée du domaine (`plan-catalogue.md`, § 5.5) :
+ * l'étiquette. Une liste fermée du domaine (`le-catalogue.md`, § 5.5) :
  * une fibre de plus est une ligne de plus, sans migration (la base range le
  * code dans un `jsonb`).
  *
@@ -54,7 +54,7 @@ export interface CompositionLineInput {
 const FULL = 100;
 
 /**
- * **La composition** d'un textile (`plan-catalogue.md`, § 5.5) : des fibres
+ * **La composition** d'un textile (`le-catalogue.md`, § 5.5) : des fibres
  * de la liste fermée, chacune une fois, chacune d'un pourcentage entier de 1
  * à 100, dont la somme fait exactement 100.
  *

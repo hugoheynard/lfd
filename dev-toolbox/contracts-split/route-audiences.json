@@ -4,6 +4,18 @@
     "audiences": ["backoffice"],
     "route": "GET /admin/accounting/billing-cycle/current — appelée par comptabilite-dashboard.service.ts"
   },
+  "packages/contracts/backoffice/src/product-sales.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/growth/products — la page Produits de l'espace Analytics (lot 3 de plan-analytics-produit.md, front à venir)"
+  },
+  "packages/contracts/backoffice/src/product-trend.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/growth/products/:sku/bars et /:sku/clients — la page Produits de l'espace Analytics (lot 3 de plan-analytics-produit.md, front à venir)"
+  },
+  "packages/contracts/backoffice/src/dormant-products.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/growth/products/dormant — la page Produits de l'espace Analytics (lot 3 de plan-analytics-produit.md, front à venir)"
+  },
   "packages/contracts/shop/src/my-invoices-archive.ts": {
     "audiences": ["shop"],
     "route": "GET /companies/:companyId/invoices.zip — appelée par la page « mes factures » de la boutique"

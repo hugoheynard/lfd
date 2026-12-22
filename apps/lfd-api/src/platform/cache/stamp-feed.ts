@@ -7,7 +7,7 @@
  * récent sur la connexion d'écoute, relecture complète faite après le
  * `LISTEN`) : sinon `null`, et la brique relit l'estampille en base comme pour
  * un sujet `per-request` (plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 2).
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`, § 1).
  */
 export abstract class StampFeed {
   /**

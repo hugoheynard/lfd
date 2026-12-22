@@ -9,7 +9,7 @@
  *
  * Or ces apps embarquent des fichiers que personne ne penserait à lister :
  * les clients Prisma sont générés DANS `src/` (`src/platform/database/client`,
- * `src/pim/infra/database/client`) puis émis dans `dist/` par tsc. Un `files`
+ * `src/pim/database/client`) puis émis dans `dist/` par tsc. Un `files`
  * ajouté pour « faire propre » — le réflexe naturel sur un paquet publié —
  * amputerait l'image sans que rien ne devienne rouge : le build passe, l'image
  * se construit, et le container meurt au DÉMARRAGE sur un module introuvable.

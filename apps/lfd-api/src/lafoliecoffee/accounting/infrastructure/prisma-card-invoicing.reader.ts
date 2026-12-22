@@ -57,6 +57,7 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
         paidAt: true,
         handedOverAt: true,
         receivedOn: true,
+        settledOn: true,
         externalOrderNumber: true,
       },
     });
@@ -86,6 +87,7 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
       handedOverAt: order.handedOverAt,
       // `@db.Date` : minuit UTC du jour, dont la date ISO EST le jour de Paris.
       receivedOn: order.receivedOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+      settledOn: order.settledOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
       invoiced: invoiced > 0,
       ...moneyOf(position),
       follows,

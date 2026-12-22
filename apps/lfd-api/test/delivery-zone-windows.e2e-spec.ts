@@ -1,7 +1,7 @@
 /**
  * E2E de la **grille de fenêtres d'une zone**
  * (`GET|PUT /admin/delivery-zones/:id/windows`, plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`, lot Z1).
+ * `documentation/livraisons/fenetres-de-livraison.md`, lot Z1).
  *
  * Ce que seul le vrai chemin prouve : la colonne neuve vaut `commercial` par
  * défaut, la grille s'écrit et se relit, le passage en `commercial` garde les

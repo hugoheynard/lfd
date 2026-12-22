@@ -17,7 +17,7 @@ import { PermissionsStore } from '../auth/permissions.store';
 import { declareAccessAgentTools } from './access-agent-tools';
 
 /**
- * Les outils agent des droits (plan `plan-outils-agent-droits.md`) : la
+ * Les outils agent des droits (`outils-agent-droits.md`) : la
  * lecture des vues servies, l'écriture d'UN élément avec précondition et
  * en-tête, et la garde — chaque refus sans aucun appel d'écriture.
  */

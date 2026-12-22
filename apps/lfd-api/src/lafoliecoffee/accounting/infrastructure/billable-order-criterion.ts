@@ -199,6 +199,52 @@ export function cardOrderAwaitingInvoiceWhere(): Prisma.OrderWhereInput {
   };
 }
 
+/**
+ * **L'assiette de la facture regroupée d'un pro qui paie par carte**
+ * (`plan-facture-carte-regroupee.md`, § 3.4, § 8.5), écrite une fois, à côté
+ * de {@link billableOrderWhere} et jamais mélangée à elle : une facture ne
+ * mêle jamais commandes au compte (prélevées) et commandes carte
+ * (acquittées). Commandes pro (`clientele` nul : d'avant la colonne, pro
+ * puisqu'elles ont une société), carte ENCAISSÉE (`paid`, `refunded`), non
+ * annulées, à total positif, SOLDÉES dans `[jour(from), jour(to)[` à Paris.
+ *
+ * Les filtres sont ceux de la facture par commande, pas ceux de la facture
+ * au compte : ni pointage, ni propositions, ni devis — l'argent y est déjà
+ * encaissé (§ 8.5). « Sans 380 » se lit à part (`invoice_order` ne déclare
+ * pas de relation vers `orders`) ; les restaurants maison s'écartent sur le
+ * payeur, en mémoire, comme pour la facture de période.
+ */
+export function cardGroupedOrderWhere(from: Date, to: Date): Prisma.OrderWhereInput {
+  return {
+    paymentStatus: { in: ["paid", "refunded"] },
+    status: { not: "cancelled" },
+    companyId: { not: null },
+    totalCents: { gt: 0 },
+    ...SETTLED,
+    settledOn: { gte: parisDayOf(from), lt: parisDayOf(to) },
+    // Sous `AND` : un appelant étale ce critère à côté de son propre `OR`.
+    AND: [{ OR: [{ clientele: "pro" }, { clientele: null }] }],
+  };
+}
+
+/**
+ * Les commandes rattachées à un payeur par TOUS les chemins : passées par
+ * lui, facturées à lui, par un de ses sites (principal, parent, suivi de
+ * facturation). Large : le payeur facturé de chaque commande se confirme
+ * ensuite par `billedPayerOf`.
+ */
+export function ordersOfPayerWhere(payerCompanyId: string): Prisma.OrderWhereInput {
+  return {
+    OR: [
+      { companyId: payerCompanyId },
+      { billedCompanyId: payerCompanyId },
+      { principalCompanyId: payerCompanyId },
+      { company: { parentCompanyId: payerCompanyId } },
+      { company: { follows: { some: { parentId: payerCompanyId } } } },
+    ],
+  };
+}
+
 /** Le jour de Paris d'un instant, sous la forme d'une colonne `@db.Date`. */
 function parisDayOf(instant: Date): Date {
   return dayColumnOf(instantToLocal(instant).day);

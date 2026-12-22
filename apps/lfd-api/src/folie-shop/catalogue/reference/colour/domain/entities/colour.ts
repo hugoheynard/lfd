@@ -22,7 +22,7 @@ export interface ColourSnapshot {
 }
 
 /**
- * **Une couleur** du catalogue (`plan-catalogue.md`, § 5.2) : un nom
+ * **Une couleur** du catalogue (`le-catalogue.md`, § 5.2) : un nom
  * traduisible et sa pastille.
  *
  * L'unicité du nom ne se voit pas d'ici — un agrégat ne voit pas ses frères.

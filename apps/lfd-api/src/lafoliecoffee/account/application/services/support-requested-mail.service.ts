@@ -1,4 +1,4 @@
-import type { SupportRequestView } from "@lfd/contracts";
+import type { SupportRequestView } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { Mail } from "../../../../mail/channels/requests/mail.js";

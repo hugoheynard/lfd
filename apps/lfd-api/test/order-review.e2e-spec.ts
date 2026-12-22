@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 /**
  * E2E du **visa des commandes** (plan
- * `documentation/commandes/back-office/plan-visa-des-commandes.md`, V2 et V4).
+ * `documentation/commandes/back-office/le-visa-des-commandes.md`, V2 et V4).
  *
  * Ce que seul le vrai SQL prouve : l'onglet « À vérifier » ne montre que le
  * périmètre (pro passée seule, après la mise en service, sans visa en cours

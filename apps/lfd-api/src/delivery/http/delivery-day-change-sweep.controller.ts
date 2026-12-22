@@ -13,7 +13,7 @@ export interface DeliveryDayChangeSweepReport {
 
 /**
  * Endpoint **batch** du balayage du journal des journées de la livraison
- * (`plan-schema-delivery.md`, SD-D3). Même porte machine-à-machine que
+ * (`architecture-isolation-livraison.md`, SD-D3). Même porte machine-à-machine que
  * `admin/production/quality/sweep` : le `RecomputeGuard` et son jeton.
  *
  * Appelé par le MÊME cron nocturne que le balayage du fournil

@@ -50,7 +50,7 @@ export const FOLLOW_PRODUCT = 'product';
 export type VariantAudienceChoice = CatalogueAudience | typeof FOLLOW_PRODUCT;
 
 /**
- * Les choix d'une déclinaison (`plan-audience-par-declinaison.md`, Q2) : suivre
+ * Les choix d'une déclinaison (`les-declinaisons.md`, Q2) : suivre
  * la fiche (en nommant son audience effective), puis les quatre audiences.
  * `productAudience` `null` = l'audience de la fiche n'est pas encore connue.
  */

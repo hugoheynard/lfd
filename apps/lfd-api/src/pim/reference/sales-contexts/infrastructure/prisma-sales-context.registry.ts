@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { SalesContextRegistry } from "../domain/ports/sales-context.registry.js";
 import type { SalesContext } from "../domain/value-objects/sales-context.js";
 import { bootstrapRootContext } from "../domain/value-objects/bootstrap-contexts.js";

@@ -5,7 +5,7 @@ import { renderFact } from '../render-fact';
 
 /**
  * La qualité de l'auteur, après son nom (décision de Hugo du 2026-10-30, §7
- * de `plan-phrases-du-journal.md`) — dite une seule fois par ligne.
+ * de `documentation/journalisation/architecture-journalisation.md`) — dite une seule fois par ligne.
  */
 describe('la qualité de l’auteur', () => {
   it('staff : « staff LFD — fonction », ou « staff LFD » sans fonction', () => {

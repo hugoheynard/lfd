@@ -98,7 +98,11 @@ const REQUEST = requestOf(issueInput());
 const CARD_REQUEST = requestOf(
   issueInput({
     paymentMeans: { code: BANK_CARD },
-    prepayment: { amountCents: issueInput().vat.totalCents, paidOn: issueInput().issuedOn },
+    prepayment: {
+      amountCents: issueInput().vat.totalCents,
+      paidOn: issueInput().issuedOn,
+      roundingCents: 0,
+    },
   }),
 );
 

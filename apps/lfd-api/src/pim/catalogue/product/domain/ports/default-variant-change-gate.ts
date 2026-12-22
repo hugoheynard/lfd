@@ -1,6 +1,6 @@
 /**
  * **Le changement de déclinaison par défaut est-il ouvert ?**
- * (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, § 10, D-b).
+ * (`documentation/catalogue/les-declinaisons.md`, § 10, D-b).
  *
  * Une politique de déploiement, pas un invariant de la fiche : le geste est
  * juste en soi (l'agrégat le tient, `Product.makeVariantDefault`), il a été

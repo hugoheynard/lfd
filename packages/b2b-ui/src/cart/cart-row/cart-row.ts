@@ -92,7 +92,7 @@ export class CartRow {
 
   /**
    * « Minimum 6 pièces » : le stepper s'y arrête, la ligne dit pourquoi (plan
-   * `catalogue/plan-quantite-minimale.md`, Q6). Au poids, le pas et les
+   * `catalogue/la-quantite-minimale.md`, Q6). Au poids, le pas et les
    * grammes le disent déjà.
    */
   protected readonly minimumText = computed(() =>

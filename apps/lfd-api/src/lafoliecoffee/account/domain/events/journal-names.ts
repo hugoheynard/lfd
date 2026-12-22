@@ -2,8 +2,7 @@ import type { DeliveryAddressBook } from "../entities/delivery-address-book.js";
 import { CompanyAddressNotFoundError } from "../errors/account-errors.js";
 
 /**
- * **Les noms que le journal fige** (lot B du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, D5 et D6,
+ * **Les noms que le journal fige** (lot B du * `documentation/journalisation/architecture-journalisation.md`, D5 et D6,
  * 2026-09-19).
  *
  * Un fait cite ce dont il parle avec son nom **du moment** : une société

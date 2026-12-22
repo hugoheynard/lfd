@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { altColumn } from "./alt-columns.js";
 
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { MediaLibraryWriter, type MediaDetails } from "../domain/ports/media-library-writer.js";
 
 @Injectable()

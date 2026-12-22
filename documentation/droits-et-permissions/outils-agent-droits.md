@@ -1,18 +1,42 @@
 # Les outils agent des droits
 
-> **État : bâti, éprouvé par des tests unitaires et e2e** (2026-10-15). Pas
-> encore éprouvé dans un navigateur contre l'API locale, comme les trousses de
-> la flotte ([`../livraisons/chargement/outils-agent-vehicules.md`](../livraisons/chargement/outils-agent-vehicules.md))
-> et de la médiathèque. Plan et décisions :
-> [`plan-outils-agent-droits.md`](plan-outils-agent-droits.md).
+> **État : bâti, éprouvé par des tests unitaires et e2e.** Pas encore éprouvé
+> dans un navigateur contre l'API locale, comme les trousses de la flotte
+> ([`../livraisons/chargement/outils-agent-vehicules.md`](../livraisons/chargement/outils-agent-vehicules.md))
+> et de la médiathèque.
 
-Une sixième trousse WebMCP, déclarée par l'écran **`/outils-agent`** selon les
+## Partie 1 — l'explication simple
+
+Une trousse WebMCP de plus, déclarée par l'écran **`/outils-agent`** selon les
 mêmes règles que les autres ([`../ops/outils-agent.md`](../ops/outils-agent.md)) :
 l'écran est l'interrupteur, les outils n'existent que tant qu'il est ouvert, et
 ils sont inertes tant qu'aucun agent ne pose `document.modelContext`. Demande
 de Hugo (2026-10-15) : lire et régler les droits de l'équipe sans le clic.
 
-## Qui les voit
+Un agent peut **lire** les rôles, les personnes et leurs droits effectifs, et
+**changer un seul élément à la fois** : accorder ou retirer un droit à un rôle,
+changer le rôle d'une personne. Il passe par les mêmes routes que l'écran, avec
+la session de la personne connectée. Il ne touche jamais à la gestion des
+droits elle-même, ni aux rôles `superadmin` et `admin` (Hugo, 2026-10-15 :
+« sauf superadmin et admin »), ni à la personne connectée. Chaque écriture
+relit l'état juste avant, et le serveur la refuse si l'état a changé entre-temps.
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant O as Outil (navigateur)
+    participant S as API
+    A->>O: role_grant(rôle, droit)
+    O->>S: GET admin/staff-roles
+    O->>O: la garde refuse ou laisse passer
+    O->>S: PUT admin/staff-roles/:key avec expectedPermissions
+    S-->>O: 409 si le rôle a changé, sinon le rôle relu
+    O-->>A: l'état entier, et ce qui a changé
+```
+
+## Partie 2 — technique
+
+### Qui les voit
 
 | Droit                | Ce qui est déclaré                                                             |
 | -------------------- | ------------------------------------------------------------------------------ |
@@ -20,11 +44,11 @@ de Hugo (2026-10-15) : lire et régler les droits de l'équipe sans le clic.
 | `staff_access:write` | en plus, les trois écritures — celui que `PUT` et `PATCH` opposent             |
 
 La route `/outils-agent` et son entrée de menu (rail et tuiles) s'ouvrent
-désormais à l'un des **six** droits (`staff_access:read` ajouté :
+à l'un des **six** droits (`staff_access:read` ajouté :
 `app.routes.ts`, `app.ts`, `__tests__/app.routes.spec.ts`). Aucun droit n'est
 écrit à un rôle.
 
-## Les huit outils
+### Les huit outils
 
 Code : [`agent/access-agent-tools.ts`](../../apps/lfd-backoffice-frontend/src/app/agent/access-agent-tools.ts)
 (lectures), [`agent/access-agent-write-tools.ts`](../../apps/lfd-backoffice-frontend/src/app/agent/access-agent-write-tools.ts)
@@ -69,7 +93,7 @@ ceux des écrans Rôles et Annuaire.
   role_grant ». La passerelle recopie les en-têtes de la requête vers l'API, et
   le CORS de l'API reflète ceux que le navigateur annonce (lu le 2026-10-15).
 
-## La garde — ce que l'agent ne touche pas
+### La garde — ce que l'agent ne touche pas
 
 Refusé **avant tout appel d'écriture**, avec la raison :
 
@@ -94,14 +118,14 @@ tient ce qu'il accorde (`StaffRoleDefinition.redefine` ne contrôle pas
 l'escalade, lu le 2026-10-15) — qui tient `staff_access:write` peut se donner
 n'importe quel droit, à l'écran comme par une route.
 
-## Ce qui n'y est pas, délibérément
+### Ce qui n'y est pas, délibérément
 
 - **créer ou archiver un rôle, inviter, suspendre, supprimer** — des gestes
   d'écran ;
 - **poser ou retirer une dérogation** — `staff_assign_role` les garde telles
   quelles, aucun outil ne les écrit.
 
-## Ce qui reste
+## Reste à faire
 
 - Éprouver la trousse dans un navigateur, pont posé à la main.
 - La précondition de la fiche se lit avant l'écriture sans verrou de ligne :

@@ -1,4 +1,9 @@
-import type { AddressWindowMode, DeliveryContact, FulfillmentWindow } from "@lfd/contracts";
+import type {
+  AddressWindowMode,
+  DeliveryContact,
+  FulfillmentProcedureStep,
+  FulfillmentWindow,
+} from "@lfd/contracts";
 
 /**
  * Les **réglages d'une adresse du carnet** qui préremplissent une commande :
@@ -43,6 +48,17 @@ export interface DeliveryDefaults {
    * autre maison, que la feuille de route servirait ensuite au livreur.
    */
   readonly bookAddressId: string | null;
+  /**
+   * La note de l'adresse (`delivery_specs.note`), `""` quand elle n'en a pas.
+   * Recopiée dans la commande pour que ses papiers l'impriment.
+   */
+  readonly addressNote: string;
+  /**
+   * Les étapes de la procédure de livraison de l'adresse, dans l'ordre
+   * `position`, texte seulement. Lue même quand les consignes sont
+   * illisibles : la procédure vit dans sa propre table.
+   */
+  readonly procedure: readonly FulfillmentProcedureStep[];
 }
 
 /** Aucun réglage : adresse dictée à la volée, ou adresse sans consignes. */
@@ -54,6 +70,8 @@ export const NO_DELIVERY_DEFAULTS: DeliveryDefaults = {
   deadlines: [],
   slots: [],
   bookAddressId: null,
+  addressNote: "",
+  procedure: [],
 };
 
 export abstract class DeliveryDefaultsReader {

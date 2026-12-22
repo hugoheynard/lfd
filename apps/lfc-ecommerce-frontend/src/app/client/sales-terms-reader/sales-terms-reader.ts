@@ -29,8 +29,7 @@ import {
 
 /**
  * **Les CGV, d'un côté ou de l'autre** — le contenu commun au dialogue du pied
- * de page et à la page `/cgv` (plan `legal/plan-cgv-par-audience.md`, bandeau
- * du 2026-10-15 : « une seule page CGV avec un switch Particulier / Pro »).
+ * de page et à la page `/cgv` (doc `legal/cgv-par-audience.md`, Partie 1 : « une seule page CGV avec un switch Particulier / Pro »).
  *
  * Le côté est une ENTRÉE et non un état : la page le tient dans l'adresse, le
  * dialogue dans un signal. Le composant ne fait qu'annoncer le côté demandé

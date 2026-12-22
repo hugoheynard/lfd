@@ -123,6 +123,9 @@
                  sous le contact : c'est ce qu'il cite au téléphone. Rien pour une
                  commande sans référence dont la société n'en donne pas. -->
             <app-order-external-order-number-card asideMiddle [order]="o" (corrected)="load()" />
+            <!-- Réglée par une application tierce : son nom, sa référence, ou le geste
+                 qui la note (`commande-particulier-reglee-en-boutique.md`, § 8.2). -->
+            <app-order-third-party-settlement-card asideMiddle [order]="o" (recorded)="load()" />
             <app-order-review-card asideMiddle [order]="o" (changed)="load()" />
 
             <!-- Les limites passées, juste sous le tableau : leur ligne porte le badge « hors délai ». -->

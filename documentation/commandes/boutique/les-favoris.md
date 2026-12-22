@@ -79,7 +79,7 @@ le référentiel pour une préférence.
   dans les dictionnaires (FR, EN, IT). Sur la vignette, il est le second arrêt
   de tabulation, à côté du nom qui ouvre la fiche (décidé par Hugo le
   2026-11-26, entorse assumée au « un seul arrêt par produit » du lot RGAA A2).
-- `legacy/data/favorites.service.ts` (le POC en mémoire) ne sert pas à la
+- favorites.service.ts (retiré avec legacy/) (le POC en mémoire) ne sert pas à la
   boutique.
 
 ### Reste à faire

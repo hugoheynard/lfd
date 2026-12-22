@@ -95,7 +95,8 @@ export class PrismaFeatureAccessBoardReader extends FeatureAccessBoardReader {
     return this.prisma.user.findMany({
       where: {
         OR: [...new Set(emails)].map((email) => ({
-          email: { equals: email, mode: "insensitive" as const },
+          // `''` est l'absence d'adresse d'une fiche du comptoir : elle ne répond jamais.
+          email: { equals: email, mode: "insensitive" as const, not: "" },
         })),
       },
       select: { email: true, emailVerified: true },

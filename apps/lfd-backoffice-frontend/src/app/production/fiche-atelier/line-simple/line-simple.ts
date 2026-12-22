@@ -6,6 +6,7 @@ import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { checkLeft, lineGestures } from '../rules/workshop-line-gestures';
 import { LineProblemNote } from '../line-problem-note/line-problem-note';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /**
  * **Une ligne « simple »** (`documentation/fournil/les-niveaux-de-suivi.md`) : ✅ « Fait » ou 🟥 « Problème », par produit.
@@ -17,7 +18,7 @@ import { LineProblemNote } from '../line-problem-note/line-problem-note';
 @Component({
   selector: 'app-line-simple',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldBadgeComponent, FoldButtonComponent, LineProblemNote],
+  imports: [FoldBadgeComponent, FoldButtonComponent, LineProblemNote, OptionMention],
   templateUrl: './line-simple.html',
   styleUrl: './line-simple.scss',
   host: {

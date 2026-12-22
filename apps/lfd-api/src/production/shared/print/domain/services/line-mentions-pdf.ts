@@ -16,7 +16,7 @@ const OPTIONS_HEIGHT = 5 * MM;
 
 /**
  * **Ce qu'une ligne de commande dit sous son nom**, sur la fiche d'atelier et
- * le bon du dossier du jour : « SUR MESURE » (`plan-sur-mesure-partout.md`,
+ * le bon du dossier du jour : « SUR MESURE » (`le-sur-mesure.md`,
  * M3), puis les options (« Tranchage : 2 × tranché »,
  * `plan-options-de-commande.md`, § 3.4). Les deux papiers les posent au même
  * endroit, par cette seule fonction. Rend la hauteur ajoutée ; `0` sans
@@ -47,3 +47,14 @@ export function lineMentionsHeight(line: MentionedLine): number {
     (optionMentionOf(line, line.options ?? []) === "" ? 0 : OPTIONS_HEIGHT)
   );
 }
+
+/**
+ * Les mentions d'une ligne, en une entrée de la porte : les dessiner, réserver
+ * leur place, ou n'en lire que le texte des options (le tableau des retraits
+ * particuliers les écrit dans sa case).
+ */
+export const lineMentions = {
+  draw: drawLineMentions,
+  height: lineMentionsHeight,
+  optionsOf: optionMentionOf,
+} as const;

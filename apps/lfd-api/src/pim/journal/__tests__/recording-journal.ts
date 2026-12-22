@@ -9,7 +9,7 @@ import { PimJournal, type PimJournalEntry } from "../pim-journal.js";
  *
  * Il confronte chaque fait au catalogue, strictement, avec la charge telle que
  * le journal réel l'écrit — la portée versée sous `blast`
- * (`appBootstrap/journal.module.ts`).
+ * (`appBootstrap/wiring/platform/journal.module.ts`).
  */
 export class RecordingJournal extends PimJournal {
   readonly entries: PimJournalEntry[] = [];

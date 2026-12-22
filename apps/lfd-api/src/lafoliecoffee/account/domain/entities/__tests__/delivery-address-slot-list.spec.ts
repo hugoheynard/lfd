@@ -53,14 +53,14 @@ describe("plusieurs créneaux par adresse — le carnet", () => {
     expect(specs).not.toHaveProperty("slots");
   });
 
-  /** Non-régression (plan-retrait-slots, S2) : l'ancien front n'envoie pas de liste. */
+  /** Non-régression (fenetres-de-livraison.md, S2) : l'ancien front n'envoie pas de liste. */
   it("une charge SANS liste conserve celle déjà rangée (onglet resté sur l'ancien front)", () => {
     const book = bookWith(TWO_SLOTS);
     book.edit("addr_1", payload());
     expect(specsOf(book)?.slotList).toEqual(TWO_SLOTS);
   });
 
-  /** Non-régression (plan-retrait-slots, S2) : la lecture exige une liste. */
+  /** Non-régression (fenetres-de-livraison.md, S2) : la lecture exige une liste. */
   it("une adresse neuve sans liste reçoit la liste vide", () => {
     expect(specsOf(bookWith())?.slotList).toEqual({ mode: "everyday", slots: [] });
   });

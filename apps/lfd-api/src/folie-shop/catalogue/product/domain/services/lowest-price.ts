@@ -8,7 +8,7 @@ export interface PriceChange {
   readonly toCents: number;
 }
 
-/** La fenêtre du prix de référence : 30 jours glissants (`plan-catalogue.md`, § 5.10). */
+/** La fenêtre du prix de référence : 30 jours glissants (`le-catalogue.md`, § 5.10). */
 export const REFERENCE_PRICE_WINDOW_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

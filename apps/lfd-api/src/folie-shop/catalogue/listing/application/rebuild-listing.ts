@@ -10,7 +10,7 @@ export class RebuildListingCommand {}
 
 /**
  * **Récrit la vitrine filtrée** de chaque produit en ligne, et vide celle des
- * produits qui n'y sont plus (`plan-catalogue.md`, § 6.3).
+ * produits qui n'y sont plus (`le-catalogue.md`, § 6.3).
  *
  * Le geste d'entretien de la projection : une fois après le déploiement qui
  * crée la table (elle naît vide, les produits déjà en ligne y entrent ici),

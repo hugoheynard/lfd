@@ -1,6 +1,6 @@
 /**
  * E2E — **la quantité minimale, de la saisie au référentiel jusqu'au rayon**
- * (`documentation/catalogue/plan-quantite-minimale.md`, M1 et M2).
+ * (`documentation/catalogue/la-quantite-minimale.md`, M1 et M2).
  *
  * Ce que seul ce niveau prouve : que la route écrit les minimums sous les
  * `CHECK` de la migration, que le détail les relit avec leur drapeau, que le

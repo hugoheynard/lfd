@@ -1,7 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { AtelierSheet } from '@lfd/contracts';
-import type { ProductionBatchView, ProductionDayResuppliesView } from '@lfd/backoffice-contracts';
+import type {
+  DossierPublicPickupLayout,
+  ProductionBatchSheet,
+  ProductionBatchView,
+  ProductionDayResuppliesView,
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +24,7 @@ import type { DossierPrintDialogData } from './dossier-print-dialog/dossier-prin
  */
 
 /** Une commande d'atelier, figée : ses dates ne sont comparées à aucune horloge. */
-const SHEET: AtelierSheet = {
+const SHEET: ProductionBatchSheet = {
   orderId: 'ord_1',
   reference: 'CMD-1',
   audience: 'atelier',
@@ -41,6 +45,10 @@ const SHEET: AtelierSheet = {
   revision: 0,
   externalOrderNumber: null,
   lines: [{ sku: 'CRO', productName: 'Croissant', quantity: 12 }],
+  clientele: 'pro',
+  pickupSiteId: null,
+  customerPhone: '',
+  settlement: null,
 };
 
 interface Doubles {
@@ -54,7 +62,11 @@ interface Doubles {
 const PDF = new Blob(['%PDF']);
 
 async function render(
-  day: { sheets?: readonly AtelierSheet[]; resupplies?: ProductionDayResuppliesView } = {},
+  day: {
+    sheets?: readonly ProductionBatchSheet[];
+    resupplies?: ProductionDayResuppliesView;
+    layout?: DossierPublicPickupLayout;
+  } = {},
 ): Promise<{ fixture: ComponentFixture<DossierDuJour>; doubles: Doubles }> {
   const doubles: Doubles = { opened: [], drawn: [], printed: [], downloaded: [], failure: null };
   const batch = async (date: string): Promise<ProductionBatchView> => ({
@@ -80,7 +92,12 @@ async function render(
       },
       {
         provide: WorkstationsService,
-        useValue: { grouping: async (skus: readonly string[]) => shelfGrouping(skus, []) },
+        useValue: {
+          grouping: async (skus: readonly string[]) => ({
+            ...shelfGrouping(skus, []),
+            dossierPublicPickupLayout: day.layout ?? 'sheets',
+          }),
+        },
       },
       {
         provide: DossierWhole,
@@ -276,5 +293,30 @@ describe('les réassorts au dossier', () => {
     expect(bon?.textContent).toContain('Réassort Village');
     expect(bon?.textContent).toContain('réassort 1/1');
     expect(bon?.textContent).not.toContain('€');
+  });
+});
+
+describe('les retraits particuliers à l’aperçu', () => {
+  const PARTICULAR: ProductionBatchSheet = {
+    ...SHEET,
+    orderId: 'ord_2',
+    reference: 'CMD-2',
+    customer: { tradeName: '', legalName: 'Paul Durand' },
+    clientele: 'public',
+    customerPhone: '06 12 34 56 78',
+    settlement: { kind: 'to_collect', label: 'À régler' },
+  };
+
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('au format tableau, l’onglet Retraits particuliers le montre et les Bons ne le portent plus', async () => {
+    const { fixture } = await render({ sheets: [SHEET, PARTICULAR], layout: 'table' });
+    const el = fixture.nativeElement as HTMLElement;
+    const page = fixture.componentInstance;
+
+    expect(page['views']().map((view) => view.value)).toEqual(['recap', 'bons', 'pickups']);
+    // Le papier ne tire pas de bon pour lui : l'aperçu non plus.
+    expect(el.querySelectorAll('app-fiche-production')).toHaveLength(1);
+    expect(el.querySelector('[data-pickup-row]')?.textContent).toContain('06 12 34 56 78');
   });
 });

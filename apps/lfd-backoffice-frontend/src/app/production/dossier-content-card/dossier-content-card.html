@@ -27,6 +27,23 @@
         <option [value]="order.value">{{ order.label }}</option>
       }
     </fold-select>
+    <fold-listbox
+      label="Retraits particuliers"
+      info="Le tableau range les commandes de particuliers en retrait, une ligne par commande, sans fiche ni BL imprimés. Les livraisons gardent leur fiche."
+      [options]="pickupLayouts"
+      [value]="view.dossierPublicPickupLayout ?? 'sheets'"
+      (selectionChange)="setPickupLayout($event)"
+      [disabled]="!canWrite() || busy()"
+      data-dossier-pickup-layout
+    />
+    <fold-checkbox
+      label="Imprimer la procédure de livraison"
+      hint="Sur les fiches de commande et les BL du dossier, les étapes figées à la commande. Les consignes de l’adresse y sont toujours."
+      [checked]="view.dossierDeliveryProcedure === true"
+      (checkedChange)="setDeliveryProcedure($event)"
+      [disabled]="!canWrite() || busy()"
+      data-dossier-delivery-procedure
+    />
   }
 
   @if (refusal(); as message) {

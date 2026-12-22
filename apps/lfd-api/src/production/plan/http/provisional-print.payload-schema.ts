@@ -1,4 +1,7 @@
-import type { ProvisionalPrintPayload } from "@lfd/backoffice-contracts";
+import {
+  DOSSIER_PUBLIC_PICKUP_LAYOUTS,
+  type ProvisionalPrintPayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { ProvisionalChoice } from "../domain/entities/provisional-print.js";
@@ -14,7 +17,8 @@ import { dossierCopiesSchema } from "./dossier-selection.query-schema.js";
  * - `groups` : `"all"`, ou les libellés de rayons ou de postes cochés ;
  * - `orders` : toutes (`all`), nouvelles ou modifiées depuis le tirage `run`
  *   (`since`), ou celles cochées (`chosen`) ;
- * - `copies` : les exemplaires par partie, absent : les nombres par défaut.
+ * - `copies` : les exemplaires par partie, absent : les nombres par défaut ;
+ * - `layout` : le format des retraits particuliers, absent : celui de la maison.
  */
 export const provisionalPrintPayloadSchema = z.object({
   parts: z.array(z.enum(DOSSIER_PARTS)).min(1, "cochez au moins une partie"),
@@ -31,6 +35,7 @@ export const provisionalPrintPayloadSchema = z.object({
     }),
   ]),
   copies: dossierCopiesSchema.optional(),
+  layout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
 });
 
 export type { ProvisionalPrintPayload };
@@ -44,5 +49,6 @@ export function provisionalChoiceOf(payload: ProvisionalPrintPayload): Provision
     orders:
       orders.kind === "chosen" ? { kind: "chosen", orderIds: new Set(orders.orderIds) } : orders,
     ...(payload.copies === undefined ? {} : { copies: payload.copies }),
+    ...(payload.layout === undefined ? {} : { layout: payload.layout }),
   };
 }

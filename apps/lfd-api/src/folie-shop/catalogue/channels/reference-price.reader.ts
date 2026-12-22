@@ -1,5 +1,5 @@
 /**
- * **Le prix de référence, par lot de SKU** (`plan-catalogue.md`, § 5.10) :
+ * **Le prix de référence, par lot de SKU** (`le-catalogue.md`, § 5.10) :
  * le plus bas pratiqué pendant les 30 jours qui précèdent `at`
  * (`lowestPriceOver`). Pour la promotion, qui barre un prix ; le catalogue
  * ne barre rien lui-même. Une requête pour tout le lot.

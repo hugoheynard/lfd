@@ -25,11 +25,6 @@
       "file": "apps/lfd-api/src/lafoliecoffee/loyalty/infrastructure/prisma-loyalty-ledger.reader.ts",
       "since": "2026-12-05",
       "reason": "faux positif : `expiresAt` est une colonne lue, les `Map` sont des index de calcul"
-    },
-    {
-      "file": "apps/lfd-api/src/invoicing/invoice/infrastructure/prisma-invoice-transfer-settlements.ts",
-      "since": "2026-12-05",
-      "reason": "faux positif : le motif `TTL` vient de `SETTLEMENT_SELECT`, les `Map` sont des index de lecture"
     }
   ],
   "lruCacheImports": []

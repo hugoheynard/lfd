@@ -80,6 +80,7 @@ import { QuotedCommitmentAccepting } from "./application/services/quoted-commitm
 import { ORDER_CUSTOMER_NUDGES_PROVIDERS } from "./order-customer-nudges.providers.js";
 import { ORDER_DAILY_SUMMARY_PROVIDERS } from "./order-daily-summary.providers.js";
 import { ORDER_NO_SHOW_PROVIDERS } from "./order-no-show.providers.js";
+import { ORDER_THIRD_PARTY_REFERENCE_PROVIDERS } from "./order-third-party-reference.providers.js";
 import { ORDER_LATE_TOLERANCE_PROVIDERS } from "./order-late-tolerance.providers.js";
 import { ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS } from "./order-item-limit-override.providers.js";
 import {
@@ -187,12 +188,14 @@ import { AdminOrderingGridController } from "./http/admin-ordering-grid.controll
 import { AdminCounterParticularOrdersController } from "./http/admin-counter-particular-orders.controller.js";
 import { AdminOfferedParticularOrdersController } from "./http/admin-offered-particular-orders.controller.js";
 import { AdminCounterNoShowController } from "./http/admin-counter-no-show.controller.js";
+import { AdminCounterThirdPartyReferenceController } from "./http/admin-counter-third-party-reference.controller.js";
 import { PlaceParticularOrderAtCounterHandler } from "./application/commands/place-particular-order-at-counter.handler.js";
 import { PlaceOfferedParticularOrderHandler } from "./application/commands/place-offered-particular-order.handler.js";
 import { EstimateParticularOrderAtCounterHandler } from "./application/queries/estimate-particular-order-at-counter.handler.js";
 import { EstimateOfferedParticularOrderHandler } from "./application/queries/estimate-offered-particular-order.handler.js";
 import { GetClientOrderingFactsHandler } from "./application/queries/get-client-ordering-facts.handler.js";
 import { AccountModule } from "../account/account.module.js";
+import { ThirdPartyAppsModule } from "../third-party-apps/index.js";
 import { QuoteShopCartHandler } from "./application/queries/quote-shop-cart.handler.js";
 import { QuoteMyShopCartHandler } from "./application/queries/quote-my-shop-cart.handler.js";
 import { ShopCartQuoting } from "./application/services/shop-cart-quoting.service.js";
@@ -214,6 +217,8 @@ import { PreferredPickupReader } from "./domain/ports/preferred-pickup.reader.js
 import { ShopQuoteController } from "./http/shop-quote.controller.js";
 import { OrderOperations } from "./application/services/order-operations.service.js";
 import { OrderDrafting } from "./application/services/order-drafting.service.js";
+import { CounterFichePromotionBuyer } from "./application/services/counter-fiche-promotion-buyer.js";
+import { PromotionsModule } from "../promotions/promotions.module.js";
 import { OrderCutoffNotice } from "./application/services/order-cutoff-notice.service.js";
 import { OrderPlanGate } from "./application/services/order-plan-gate.service.js";
 import { SameDayOrderReader } from "./domain/ports/same-day-order.reader.js";
@@ -455,6 +460,10 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ResupplyModule,
     // La fiche choisie au comptoir est-elle un particulier ? (`ParticularStandingReader`)
     AccountModule,
+    // L'application tierce choisie à la saisie du comptoir (`ThirdPartyAppChoices`).
+    ThirdPartyAppsModule,
+    // Le réglage des fiches du comptoir (`CounterFichePromotionAudience`).
+    PromotionsModule,
   ],
   controllers: [
     ...CUSTOMER_CANCELLATION_CONTROLLERS,
@@ -485,6 +494,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     AdminCounterParticularOrdersController,
     AdminOfferedParticularOrdersController,
     AdminCounterNoShowController,
+    AdminCounterThirdPartyReferenceController,
     AdminCounterOrderSheetController,
     AdminCounterLateToleranceController,
     AdminCounterAccountCeilingController,
@@ -532,6 +542,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le port d'une commande neuve suit toujours la marchandise, au prorata.
     { provide: OrderDeliveryVatReader, useClass: ProrataDeliveryVatReader },
     OrderDrafting,
+    // Le public des promotions d'une fiche saisie par l'équipe (plan-fiche-comptoir-et-promotions.md).
+    CounterFichePromotionBuyer,
     OrderCutoffNotice,
     // L'arrêt du plan opposé à la passation (lot O3) ; ses deux ports viennent
     // du fournil par `ProductionDeskFeedModule`.
@@ -557,7 +569,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetGuestOrderAdmissionHandler,
     PlaceOrderHandler,
     // Ce que les paniers récurrents déclarent et que le commerce implémente
-    // (`recurring/channels/commerce/`), relié par `appBootstrap/recurring-feed.module.ts`.
+    // (`recurring/channels/commerce/`), relié par `appBootstrap/wiring/recurring/recurring-feed.module.ts`.
     UnattendedOrderPlacement,
     { provide: UnattendedOrdering, useExisting: UnattendedOrderPlacement },
     RecurringOccurrencePlacement,
@@ -574,7 +586,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le paiement par carte, par le bloc `card-payment` (plan M2, lot P0.c2) :
     // les gestes du commerce sur le premier paiement, l'adoption d'une
     // intention d'avant le bloc, et l'implémentation `order` du canal retour
-    // — reliée par `appBootstrap/card-payment-feed.module.ts`.
+    // — reliée par `appBootstrap/wiring/payment/card-payment-feed.module.ts`.
     OrderCardPayments,
     { provide: OrderCardCancellation, useExisting: OrderCardPayments },
     { provide: OrderCardRetrieval, useExisting: OrderCardPayments },
@@ -609,7 +621,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...ORDER_REVIEW_PROVIDERS,
     VoucherRestitutionRefusal,
     // Lot C5 : la règle d'annulation et l'engagement comptable — le port est
-    // relié par `appBootstrap/account-order-engagement.module.ts`.
+    // relié par `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`.
     CancellationRule,
     CancellationAllowanceGate,
     CancellationPreview,
@@ -632,7 +644,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetOrderSummarySpecimenHandler,
     OrderSheetArchive,
     OrderSheetAttachment,
-    // La reprise de la confirmation d'ORD-35, reliée à la liste par `appBootstrap/post-deploy-operations.module.ts`.
+    // La reprise de la confirmation d'ORD-35, reliée à la liste par `appBootstrap/wiring/platform/post-deploy-operations.module.ts`.
     Ord35SheetOperation,
     // Le logo du bon (plan-bon-public §2.1), lu dans `assets/` comme les polices de la facture.
     // Le logo de la marque, lu par `platform/brand` (plan matrice des
@@ -757,6 +769,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...ORDER_CUSTOMER_NUDGES_PROVIDERS,
     ...ORDER_DAILY_SUMMARY_PROVIDERS,
     ...ORDER_NO_SHOW_PROVIDERS,
+    ...ORDER_THIRD_PARTY_REFERENCE_PROVIDERS,
     ...ORDER_LATE_TOLERANCE_PROVIDERS,
     ...ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS,
     { provide: OrderPaymentLinkReader, useClass: PrismaOrderPaymentLinkReader },
@@ -846,7 +859,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
       useClass: PrismaCounterAccountCeilingSettingReader,
     },
     // Le mur des gestes sur une commande EXISTANTE, héritage du principal
-    // compris (lot C1 de `plan-commandes-des-sites.md`) ; distinct de
+    // compris (`commandes-des-sites.md`) ; distinct de
     // `roleOf`, qui garde la passation et le devis.
     { provide: OrderAccessReader, useClass: PrismaOrderAccessReader },
     { provide: CompanyOrderListReader, useClass: PrismaCompanyOrderListReader },
@@ -905,7 +918,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Ce que dirait la passation d'un panier planifié, et sa passation, pour le planificateur.
     CommercePlannedBasketCheck,
     CommercePlannedColumnPlacement,
-    // La source du journal du commerce, reliée au registre par `appBootstrap/day-version-sources.module.ts`.
+    // La source du journal du commerce, reliée au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     OrdersDayVersionSource,
     // Le numéro de toutes les commandes, relié au registre au même endroit.
     AllOrdersVersionSource,
@@ -914,7 +927,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // pour être importés par le fournil : le token qu'il connaît est le sien.
     SitedDayOrders,
     CommerceTransferSites,
-    // Relié au port du réassort par `appBootstrap/resupply-arrival-feed.module.ts`.
+    // Relié au port du réassort par `appBootstrap/wiring/lafoliecoffee/resupply-arrival-feed.module.ts`.
     CommerceResupplyArrivals,
     PrismaHandoverSubjectReader,
     PrismaPendingOrdersReader,
@@ -932,7 +945,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le mur d'une commande existante, que le signalement d'un problème
     // (`lafoliecoffee/contact`) applique avec `isOrderVisible` : la règle d'accès d'une
     // commande, pas une seconde (`demandes-clients.md`, §6.4 ; héritage du
-    // principal depuis le lot C1 de `plan-commandes-des-sites.md`).
+    // principal (`commandes-des-sites.md`).
     OrderAccessReader,
     // Les commandes définitives, que la fidélité crédite (plan des points,
     // D3) : elle les lit par ce port, jamais dans les tables de la commande.
@@ -941,7 +954,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // fidélité et son écran lisent (plan des points, C5, §11 bis S4, S6).
     VoucherOrderReader,
     // Le numéro reçu sur un devis de période, relié au port de la comptabilité
-    // par `appBootstrap/period-quote-commitment.module.ts` (QD6).
+    // par `appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts` (QD6).
     QuotedCommitmentAccepting,
     // Les numéros des commandes qui ont rapporté des points, que l'historique
     // du client montre (plan des points, E1.1).

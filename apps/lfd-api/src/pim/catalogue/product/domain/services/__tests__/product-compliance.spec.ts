@@ -86,7 +86,7 @@ describe("productCompliance — le jugement unique d'une fiche", () => {
   /**
    * Régression : le pain sans blé — « aucun allergène » déclaré, un ingrédient
    * qui porte le gluten — était REFUSÉ à l'activation le matin du 2026-10-27 ;
-   * la contradiction est devenue une correction (`plan-allergenes-jamais-bloquants.md`).
+   * la contradiction est devenue une correction (`pim/data-model/05-allergenes-gs1-inco.md`).
    */
   it("le pain sans blé qui déclarait aucun allergène et citait le gluten se publie avec le gluten déclaré", () => {
     const findings = productCompliance([variant({})], ALL, RULES, ["gluten"], "both");
@@ -200,7 +200,7 @@ describe("productCompliance — le prix d'une audience manque", () => {
   });
 });
 
-/** L'audience par déclinaison (`plan-audience-par-declinaison.md`, A5). */
+/** L'audience par déclinaison (`les-declinaisons.md`, A5). */
 describe("productCompliance — chaque déclinaison jugée à SON audience", () => {
   const unpriced = { priceCents: null, proPriceMillicents: null };
 

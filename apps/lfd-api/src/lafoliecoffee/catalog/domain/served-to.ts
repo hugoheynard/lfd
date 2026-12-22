@@ -41,7 +41,7 @@ export interface ServableItem {
   /** Personne ne l'a encore validé pour les pros (Hugo, 2026-10-15, option 2). */
   readonly proReviewPending: boolean;
   /**
-   * Réservé à au moins une société (`plan-articles-sur-mesure.md`, S3) : jamais
+   * Réservé à au moins une société (`le-sur-mesure.md`, S3) : jamais
    * servi au public. Chez les pros, c'est `servedToViewer` qui décide qui y a droit.
    */
   readonly isReserved: boolean;
@@ -120,7 +120,7 @@ export function audienceIncludes(audience: CatalogAudience | null, viewer: ShopA
  *
  * 🔴 Ses lecteurs (l'éditeur de vitrine, les ventes d'opération) servent des
  * pages publiques : la branche pro ne dit donc « oui » que pour un article ni
- * réservé ni sur mesure (S3, `plan-articles-sur-mesure.md`). Un article servi
+ * réservé ni sur mesure (S3, `le-sur-mesure.md`). Un article servi
  * à quelques pros seulement n'est pas « servi à quelqu'un » au sens de la
  * vitrine.
  */

@@ -16,6 +16,7 @@ export const INVOICE_HEADER_SELECT = {
   totalVatCents: true,
   totalTtcCents: true,
   prepaidCents: true,
+  roundingCents: true,
   paidOn: true,
   correctsInvoiceId: true,
   buyer: true,

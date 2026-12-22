@@ -3,7 +3,7 @@ import type { StorefrontAllergenDisplay } from '@lfd/contracts';
 
 /**
  * **Où la boutique montre les allergènes** — réglage global de la vitrine
- * (Hugo, 2026-10-27, `plan-allergenes-en-boutique.md`).
+ * (Hugo, 2026-10-27, `pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * Servi sur TOUTE page de vitrine : {@link ShopStorefront} le pose ici dès
  * qu'une page arrive, sans appel de plus. Un service à part, sans dépendance,

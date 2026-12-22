@@ -30,7 +30,7 @@ function sizePath(id: string, code: string): string {
 
 /**
  * **Les grilles de tailles de la Folie Shop** — `/folie-shop/admin/size-charts`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1), sous le droit
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.1), sous le droit
  * `folie_shop_catalogue`. Seule la déclaration porte une clé d'intention :
  * les autres gestes posent une valeur ou un état, et se rejouent sans effet.
  */

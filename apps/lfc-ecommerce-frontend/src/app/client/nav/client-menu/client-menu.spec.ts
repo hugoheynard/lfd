@@ -96,7 +96,7 @@ describe('ClientMenu', () => {
    * 🔴 « Mon profil » EST UNE DESTINATION depuis le 2026-09-22 : il n'ouvre plus
    * de dialogue par-dessus un `<dialog>` modal, donc il n'y a plus d'ordre à
    * orchestrer — `go` ferme le menu puis navigue, comme toute autre entrée
-   * (plan `plan-page-mon-profil.md` §1).
+   * (`le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` »).
    */
   it('« Mon profil » ferme le menu et mène à `/mon-profil`', async () => {
     const fixture = boot();

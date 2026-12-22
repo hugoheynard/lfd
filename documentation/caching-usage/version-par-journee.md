@@ -90,7 +90,7 @@ leurs blocs.
 - Un journal inconnu est un 400 qui le nomme ; un journal non permis est
   **absent** de la réponse.
 - `platform/day-versions/` déclare le port `DayVersionSource` et sert la porte ;
-  chaque bloc l'implémente ; `appBootstrap/day-version-sources.module.ts` les
+  chaque bloc l'implémente ; `appBootstrap/wiring/platform/day-version-sources.module.ts` les
   relie en un `DayVersionRegistry`, qui refuse de se construire — l'API ne
   démarre pas — si un journal de `DAY_JOURNALS` n'a pas de source ou en a deux.
 - **`lint:day-version-door`** : aucune autre route « version » dans l'API, et

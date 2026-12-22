@@ -34,7 +34,7 @@ function boot(): void {
   });
 }
 
-/** L'interrupteur du réassort (plan-interrupteur-du-reassort.md) masque l'onglet du comptoir. */
+/** L'interrupteur du réassort (interrupteur-du-reassort.md) masque l'onglet du comptoir. */
 describe('le réassort du comptoir suit l’interrupteur', () => {
   it('éteint, l’onglet Réassort disparaît ; allumé, il revient', () => {
     enabled.set(false);

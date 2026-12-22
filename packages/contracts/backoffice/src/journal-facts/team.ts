@@ -55,7 +55,7 @@ const backfill = {
 };
 
 /**
- * **Le geste d'un outil agent** (plan `plan-outils-agent-droits.md`) : le nom
+ * **Le geste d'un outil agent** (`outils-agent-droits.md`) : le nom
  * de l'outil qui a écrit, lu dans l'en-tête `x-lfd-agent-tool`. Absent quand
  * le geste vient de l'écran. Une trace, pas une preuve : l'en-tête vient du
  * navigateur.

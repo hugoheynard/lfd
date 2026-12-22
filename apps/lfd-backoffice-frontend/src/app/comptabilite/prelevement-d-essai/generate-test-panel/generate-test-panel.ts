@@ -79,7 +79,7 @@ export function earliestCommonDay(debtors: readonly CollectionTestDebtorView[]):
 
 /**
  * **Générer un envoi de prélèvement d'essai** (plan
- * `plan-essai-a-plusieurs-debiteurs.md`, § 1.4) — un fichier, une ligne par
+ * `prelevement-sepa.md` § 7 bis) — un fichier, une ligne par
  * établissement coché, au plus `maxDebtorsPerFile`. Chaque ligne porte son
  * montant (au plus le plafond) et sa séquence ; l'échéance et le libellé sont
  * communs à l'envoi. L'écran ne fait que proposer : chaque refus est celui de

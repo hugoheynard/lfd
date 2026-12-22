@@ -364,15 +364,27 @@ function totals(doc: Doc, sheet: ClientSheet, handoverUrl: string, top: number):
   return Math.max(y, qrBottom);
 }
 
-/** La note du client, si elle existe. `pdfkit` l'habille dans la largeur utile. */
-function note(doc: Doc, sheet: ClientSheet, top: number): number {
-  if (sheet.note === "") {
+/** Le titre des consignes de l'adresse ; le BL écrit le même. */
+const ADDRESS_NOTE_TITLE = "CONSIGNES DE L'ADRESSE";
+
+/** Un bloc de texte libre sous son titre, rien s'il est vide. `pdfkit` l'habille dans la largeur utile. */
+function remark(doc: Doc, title: string, text: string, top: number): number {
+  if (text === "") {
     return top;
   }
   const y = top + 3 * MM;
-  putCaps(doc, "NOTE", CONTENT_LEFT, y);
-  put(doc, sheet.note, CONTENT_LEFT, y + 4.8 * MM, { size: 11, width: CONTENT_WIDTH });
+  putCaps(doc, title, CONTENT_LEFT, y);
+  put(doc, text, CONTENT_LEFT, y + 4.8 * MM, { size: 11, width: CONTENT_WIDTH });
   return doc.y + 2 * MM;
+}
+
+/**
+ * La note de commande, puis les consignes de l'adresse figées à la passation —
+ * dans cet ordre, chacune seulement si elle dit quelque chose.
+ */
+function notes(doc: Doc, sheet: ClientSheet, top: number): number {
+  const afterNote = remark(doc, "NOTE", sheet.note, top);
+  return remark(doc, ADDRESS_NOTE_TITLE, sheet.addressNote ?? "", afterNote);
 }
 
 /**
@@ -446,7 +458,7 @@ function draw(doc: Doc, sheet: ClientSheet, art: OrderSheetArt): void {
     doc.addPage();
     y = MARGIN_Y;
   }
-  footer(doc, sheet, note(doc, sheet, totals(doc, sheet, art.handoverUrl, y)));
+  footer(doc, sheet, notes(doc, sheet, totals(doc, sheet, art.handoverUrl, y)));
 }
 
 /**

@@ -13,7 +13,7 @@ export interface ItemReservation {
 }
 
 /**
- * Le verdict d'un article pour un lecteur (`plan-articles-sur-mesure.md`, § 5) :
+ * Le verdict d'un article pour un lecteur (`le-sur-mesure.md`, § 5) :
  * servi, listé non commandable, ou absent comme un SKU inconnu.
  */
 export type ViewerVerdict = "served" | "locked" | "absent";

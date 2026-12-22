@@ -20,6 +20,7 @@ const COPY_COLUMNS = {
   resupplies: true,
   functionSheets: true,
   crates: true,
+  pickupTable: true,
 } as const;
 
 /** Adaptateur Prisma de la lecture : la ligne relue repasse par l'agrégat. */

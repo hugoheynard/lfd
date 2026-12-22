@@ -2,7 +2,7 @@ import { InvalidCountryCodeError, InvalidRecycledShareError } from "../errors/ga
 import { ISO_COUNTRIES } from "./iso-countries.js";
 
 /**
- * **Un pays** par son code ISO 3166-1 alpha-2 (`plan-catalogue.md`, § 5.5),
+ * **Un pays** par son code ISO 3166-1 alpha-2 (`le-catalogue.md`, § 5.5),
  * tiré de la liste fermée de la norme ({@link ISO_COUNTRIES}) : une forme
  * juste (`XX`) ne suffit pas, le code doit être attribué. La saisie est
  * remise en majuscules.
@@ -43,7 +43,7 @@ export interface TraceabilityInput {
 const MAX_SHARE = 100;
 
 /**
- * **La traçabilité** d'un textile (`plan-catalogue.md`, § 5.5, § 9.5) : le
+ * **La traçabilité** d'un textile (`le-catalogue.md`, § 5.5, § 9.5) : le
  * pays de tissage ou de tricotage, celui de teinture ou d'impression, celui
  * de confection, et la part de matière recyclée en pourcentage entier de 0 à
  * 100. Chaque champ est facultatif : l'information environnementale n'est

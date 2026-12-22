@@ -238,7 +238,7 @@ function lineRowOf(
     quantity: line.quantity,
     saleUnit: line.saleUnit,
     // `NULL` écrit tel quel : « on ne savait pas » ne devient pas « non » en
-    // traversant (plan `plan-sur-mesure-partout.md`, M2).
+    // traversant (plan `le-sur-mesure.md`, M2).
     madeToOrder: line.madeToOrder ?? null,
     options: optionsColumnOf(line),
     ...carried.lines.get(`${key}/${line.sku}`),

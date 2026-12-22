@@ -96,7 +96,7 @@ flowchart TD
 | idem, transfert sans départ ; retrait sur place | l'échéance figée `dueAt`                                               | `due`           |
 
 - Le port est **déclaré par le colisage** et implémenté par la livraison
-  (relié dans `appBootstrap/packing-delivery-feed.module.ts`) : `packing →
+  (relié dans `appBootstrap/wiring/packing/packing-delivery-feed.module.ts`) : `packing →
 delivery` reste interdit, même forme que `BinDesk`.
 - Aucune marge de chargement n'est retirée au départ : les réglages de la
   livraison n'en ont pas.

@@ -34,7 +34,7 @@ const COLUMNS: readonly FoldTableColumn<FolieShopColourView>[] = [
 ];
 
 /**
- * **Les couleurs** de la Folie Shop (`plan-catalogue.md`, § 5.2) : en service
+ * **Les couleurs** de la Folie Shop (`le-catalogue.md`, § 5.2) : en service
  * ou archivées, et « Nouvelle couleur » (un nom unique, une pastille
  * `#RRGGBB`) qui mène à la couleur une fois déclarée.
  *

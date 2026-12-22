@@ -18,8 +18,7 @@ export interface AppointmentNamers {
 }
 
 /**
- * **Le nom du sujet d'un rendez-vous**, figé dans le fait (lot B du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, D6) : l'enseigne
+ * **Le nom du sujet d'un rendez-vous**, figé dans le fait (lot B du * `documentation/journalisation/architecture-journalisation.md`, D6) : l'enseigne
  * de la société, celle du prospect, sinon le nom que la personne a donné.
  *
  * Omis plutôt qu'inventé quand rien ne le dit — et jamais l'e-mail du contact,

@@ -6,7 +6,7 @@
  * `StaffAccessResolver` : `ops` n'importe que `platform`, et personne
  * n'importe `ops` — la médiathèque ne pourrait pas implémenter un port qu'il
  * déclarerait. La racine de composition relie les deux côtés
- * (`appBootstrap/media-library-census.module.ts`).
+ * (`appBootstrap/wiring/platform/media-library-census.module.ts`).
  *
  * Il tient en une méthode, et c'est voulu : lire `media_asset` depuis `ops`
  * en Prisma direct franchirait la frontière sans qu'aucun import ne le dise.

@@ -46,7 +46,7 @@ export function deadlinesOfDay(
 /**
  * Les créneaux que le CARNET déclare pour ce jour — la même lecture que
  * `slotsFor` du contrat (CA3b, plan composition automatique §14.1). Ne lit
- * que `slotList` depuis le retrait de l'ancien créneau unique (`plan-retrait-slots.md`).
+ * que `slotList` depuis le retrait de l'ancien créneau unique (`fenetres-de-livraison.md`).
  * À **heure précise**, ce sont ses heures, en créneaux sans largeur.
  */
 export function bookSlotsOfDay(

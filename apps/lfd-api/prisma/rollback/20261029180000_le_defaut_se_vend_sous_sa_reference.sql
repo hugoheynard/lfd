@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261029180000_le_defaut_se_vend_sous_sa_reference
--- (documentation/catalogue/plan-defaut-sous-sa-reference.md, révision 3).
+-- (documentation/catalogue/les-declinaisons.md, révision 3).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas : `migrate deploy` ne regarde que
 -- `prisma/migrations/*/migration.sql`. Il se joue À LA MAIN, une fois, par

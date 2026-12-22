@@ -3,7 +3,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import type { CompanyHierarchyView } from '@lfd/contracts';
-import { describe, expect, it } from 'vitest';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
@@ -113,7 +114,9 @@ function child(follows: CompanyHierarchyView['follows']): AdminCompanyDetail {
 async function boot(
   fiche: AdminCompanyDetail,
   can: (permission: string) => boolean = () => true,
+  onglet: string | null = null,
 ): Promise<ComponentFixture<InformationsPage>> {
+  const query = convertToParamMap(onglet === null ? {} : { onglet });
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -122,7 +125,10 @@ async function boot(
       provideHttpClientTesting(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { paramMap: convertToParamMap({ id: 'child_1' }) } },
+        useValue: {
+          snapshot: { paramMap: convertToParamMap({ id: 'child_1' }), queryParamMap: query },
+          queryParamMap: of(query),
+        },
       },
       {
         provide: AdminCompaniesService,
@@ -229,7 +235,8 @@ describe('InformationsPage — une ENTITÉ (ne suit pas la facturation)', () => 
    * ouverture de compte et cachait le RIB et le mandat de tous les clients.
    */
   it('ouvre le RIB et le mandat de la société, pas le mode ouverture', async () => {
-    const host = (await boot(child([]))).nativeElement as HTMLElement;
+    const host = (await boot({ ...child([]), grantedTerms: ['monthly'] }))
+      .nativeElement as HTMLElement;
 
     expect(host.querySelector('.pm-later')).toBeNull();
     expect(host.querySelector('app-bank-account-section')).not.toBeNull();
@@ -342,5 +349,149 @@ describe('InformationsPage — la carte du service Chorus', () => {
       .nativeElement as HTMLElement;
 
     expect(host.querySelector('app-chorus-service-card')).not.toBeNull();
+  });
+});
+
+describe('InformationsPage — les onglets', () => {
+  const labels = (host: HTMLElement): string[] =>
+    [...host.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim() ?? '');
+  const shown = (host: HTMLElement): HTMLElement | null =>
+    host.querySelector<HTMLElement>('fold-tab-panel:not([hidden])');
+
+  it('offre les cinq sujets, ouverts sur Identité', async () => {
+    const host = (await boot(child([]))).nativeElement as HTMLElement;
+
+    expect(labels(host)).toEqual([
+      'Identité',
+      'Utilisateurs',
+      'Facturation et paiement',
+      'Livraison et retrait',
+      'Zone de danger',
+    ]);
+    expect(shown(host)?.querySelector('lfd-company-identity-card')).not.toBeNull();
+  });
+
+  it('ouvre l’onglet de l’adresse, avec l’adresse de facturation près du paiement', async () => {
+    const host = (await boot(child([]), () => true, 'facturation-paiement'))
+      .nativeElement as HTMLElement;
+
+    expect(shown(host)?.textContent).toContain('Aucune adresse de facturation renseignée');
+    expect(shown(host)?.querySelector('app-paiement-section')).not.toBeNull();
+  });
+
+  it('ne parle plus de facturation dans Livraison', async () => {
+    const host = (await boot(child([]), () => true, 'livraison')).nativeElement as HTMLElement;
+
+    expect(shown(host)?.textContent).toContain('Adresses de livraison');
+    expect(shown(host)?.textContent).not.toContain('Aucune adresse de facturation');
+  });
+
+  it('retire la zone de danger d’un compte supprimé, et retombe sur Identité', async () => {
+    const archived = { ...child([]), archivedAt: '2026-09-10T08:00:00.000Z' };
+    const host = (await boot(archived, () => true, 'danger')).nativeElement as HTMLElement;
+
+    expect(labels(host)).not.toContain('Zone de danger');
+    expect(shown(host)?.querySelector('lfd-company-identity-card')).not.toBeNull();
+  });
+});
+
+describe('InformationsPage — l’encart au téléphone', () => {
+  const owed = (status: AdminCompanyDetail['status']): AdminCompanyDetail => ({
+    ...child([]),
+    status,
+    grantedTerms: ['monthly'],
+    warnings: [{ kind: 'mandat_absent', since: null }],
+    gate: { canActivate: true, blocking: [], checklist: [] },
+  });
+  const phone = (): void => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('tient sur une ligne pour un compte actif, et se déplie au toucher', async () => {
+    phone();
+    const fixture = await boot(owed('active'));
+    const host = fixture.nativeElement as HTMLElement;
+    const line = host.querySelector<HTMLButtonElement>('.checklist-fold button');
+
+    expect(line?.textContent).toContain('Dossier incomplet · 1 action à mener');
+    expect(host.querySelector('lfd-company-activation-checklist')).toBeNull();
+
+    line?.click();
+    fixture.detectChanges();
+    expect(host.querySelector('lfd-company-activation-checklist')?.textContent).toContain(
+      'RIB du client',
+    );
+  });
+
+  it('s’ouvre d’office pour un compte en attente', async () => {
+    phone();
+    const host = (await boot(owed('pending'))).nativeElement as HTMLElement;
+
+    expect(host.querySelector('.checklist-fold button')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    expect(host.querySelector('lfd-company-activation-checklist')).not.toBeNull();
+  });
+
+  it('laisse la barre des onglets seule sous le bandeau quand rien ne manque', async () => {
+    phone();
+    const host = (await boot({ ...owed('active'), grantedTerms: [], warnings: [] }))
+      .nativeElement as HTMLElement;
+
+    expect(host.querySelector('.glued')).not.toBeNull();
+    expect(host.querySelector('.checklist-band')).toBeNull();
+    expect(host.querySelector('fold-tabs')).not.toBeNull();
+  });
+
+  it('n’affiche ni la carte d’état ni la référence d’un compte actif, et garde la pause', async () => {
+    phone();
+    const host = (await boot(owed('active'))).nativeElement as HTMLElement;
+
+    expect(host.querySelector('app-activation-aside')).toBeNull();
+    expect(host.querySelector('lfd-company-reference-card')).toBeNull();
+    const zone = host.querySelector('app-account-termination-zone')?.textContent;
+    expect(zone).toContain('Mettre en pause');
+    expect(zone).toContain('Résilier le compte');
+  });
+
+  it('garde la carte d’un compte suspendu, qui rend l’accès', async () => {
+    phone();
+    const host = (await boot(owed('suspended'))).nativeElement as HTMLElement;
+
+    expect(host.querySelector('app-activation-aside')?.textContent).toContain(
+      'Réactiver le compte',
+    );
+  });
+});
+
+describe('InformationsPage — l’adresse de facturation', () => {
+  /** Régression : sous un créneau inconnu de fold, « Modifier » tombait dans le corps de la carte. */
+  it('porte son titre dans la carte, et son geste sur la ligne du titre', async () => {
+    const host = (await boot(company())).nativeElement as HTMLElement;
+    const section = [...host.querySelectorAll('fold-card fold-page-section')].find((node) =>
+      node.textContent?.includes('Adresse de facturation'),
+    );
+
+    expect(section?.querySelector('button')?.textContent).toMatch(/Modifier|Renseigner/);
+    expect(section?.querySelector('.section-body button')).toBeNull();
+  });
+});
+
+describe('InformationsPage — les retraits de paiement', () => {
+  it('vivent dans l’onglet Danger, et plus sous les moyens de paiement', async () => {
+    const fixture = await boot({ ...company(), grantedTerms: ['monthly'] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('app-paiement-section fold-danger-zone')).toBeNull();
+    expect(host.querySelector('app-payment-removals-zone')?.textContent).toContain(
+      'Retirer le paiement au compte',
+    );
   });
 });

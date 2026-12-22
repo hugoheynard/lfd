@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * **Le visa des commandes** — un commercial relit une commande qu'un client
- * pro a passée seul et la vise (`documentation/commandes/back-office/plan-visa-des-commandes.md`).
+ * pro a passée seul et la vise (`documentation/commandes/back-office/le-visa-des-commandes.md`).
  * Une trace : rien ne la lit pour bloquer quoi que ce soit.
  */
 

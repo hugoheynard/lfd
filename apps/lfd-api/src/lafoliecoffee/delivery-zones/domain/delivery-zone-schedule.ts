@@ -20,7 +20,7 @@ export interface DeliveryZoneScheduleState {
 
 /**
  * **La grille de fenêtres de livraison d'une zone** — sa source et ses règles
- * (plan `documentation/livraisons/plan-fenetres-par-zone.md`, § 3.3).
+ * (plan `documentation/livraisons/fenetres-de-livraison.md`, § 3.3).
  *
  * L'invariant de l'agrégat est le **chevauchement** : deux règles qui visent le
  * même jour à la même heure offriraient la même fenêtre deux fois. Les refus

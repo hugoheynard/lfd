@@ -177,6 +177,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       clientele: owned.clientele,
       entryOrigin: owned.entryOrigin,
       offer: owned.offer ?? null,
+      settledOutside: owned.settledOutside ?? null,
       placedBy: {
         customer: author.customer,
         company: author.company,

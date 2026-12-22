@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "./production-settings.js";
+import type { DossierPublicPickupLayout, ProductionGrouping } from "./production-settings.js";
 
 /**
  * **Une partie du dossier du jour** — ce que la fenêtre d'impression coche
@@ -8,6 +8,8 @@ import type { ProductionGrouping } from "./production-settings.js";
  * - `recap` : le total à produire d'un rayon (ou d'un poste) ;
  * - `calendar` : sa page « par tranche horaire » ;
  * - `orders` : la fiche de chaque commande ;
+ * - `pickupTable` : le tableau des retraits particuliers, une ligne par
+ *   commande, quand la maison (ou le tirage) choisit ce format ;
  * - `deliveryNotes` : le BL de transport derrière elle ;
  * - `resupplies` : la fiche de chaque réassort ;
  * - `functionSheets` : les fiches de fonction des événements du jour ;
@@ -18,6 +20,7 @@ export type ProductionDossierPart =
   | "recap"
   | "calendar"
   | "orders"
+  | "pickupTable"
   | "deliveryNotes"
   | "resupplies"
   | "functionSheets"
@@ -116,4 +119,9 @@ export interface ProvisionalPrintPayload {
   readonly orders: ProvisionalPrintOrders;
   /** Absent : les nombres par défaut. */
   readonly copies?: ProductionDossierCopies;
+  /**
+   * Le format des retraits particuliers pour ce tirage ; absent : celui de la
+   * maison. Un tirage qui s'en écarte est un extrait, jamais archivé.
+   */
+  readonly layout?: DossierPublicPickupLayout;
 }

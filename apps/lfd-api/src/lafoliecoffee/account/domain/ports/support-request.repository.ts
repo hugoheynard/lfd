@@ -1,4 +1,4 @@
-import type { ActivationSupportPayload, SupportRequestView } from "@lfd/contracts";
+import type { ActivationSupportPayload, SupportRequestView } from "@lfd/backoffice-contracts";
 
 /** Sur qui porte une demande : une société, ou à défaut la personne. */
 export interface SupportRequestScope {

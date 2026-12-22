@@ -31,7 +31,7 @@ import { PrismaSupplementOriginReader } from "./infrastructure/prisma-supplement
  * au jour de la passation de l'origine, ses écritures, et les deux
  * adaptateurs des commandes. Ce que les bons de livraison répondent (le bon
  * de l'origine, son engagement, le bon né remis) vient de
- * `appBootstrap/delivery-note-planning.module.ts`. À part du module, qui
+ * `appBootstrap/wiring/packing/delivery-note-planning.module.ts`. À part du module, qui
  * dépasse déjà la taille d'un fichier.
  *
  * Le remplacement d'un article (P7b, § 35, partie 7) vit dans les bons de

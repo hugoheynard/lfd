@@ -43,7 +43,7 @@ export interface ColourImagesGap {
 }
 
 /**
- * **Un manque** qui empêche la mise en ligne (`plan-catalogue.md`, § 5.6) :
+ * **Un manque** qui empêche la mise en ligne (`le-catalogue.md`, § 5.6) :
  * nommé, avec ce qu'il faut pour le dire et le corriger (les SKU, les
  * couleurs, l'axe concernés), et sa phrase.
  */
@@ -211,7 +211,7 @@ const CHECKS: readonly Check[] = [
 ];
 
 /**
- * **La règle de publication** (`plan-catalogue.md`, § 5.6) : ce qui manque au
+ * **La règle de publication** (`le-catalogue.md`, § 5.6) : ce qui manque au
  * produit pour être en ligne, confronté au gabarit de sa catégorie. Une
  * liste, pas un booléen : l'écran dit chaque manque, et le refus les énumère.
  * Vide : le produit est publiable.

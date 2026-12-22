@@ -3,7 +3,7 @@
  * (`documentation/livraisons/livreur/parcours-du-livreur.md`, PL4) — ce que la
  * livraison DÉCLARE et que le commerce implémente (`lafoliecoffee/orders/infrastructure/`,
  * depuis son journal `public.day_change`), relié dans
- * `appBootstrap/delivery-feed.module.ts`.
+ * `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  *
  * « Ma tournée » doit se relire quand une commande devient prête, et ce fait
  * vit au commerce : la livraison ne lit pas son journal en direct

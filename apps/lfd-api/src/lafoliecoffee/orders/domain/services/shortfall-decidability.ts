@@ -1,6 +1,7 @@
 import type { SettlementRegime } from "@lfd/contracts";
 
 import type { BusinessError } from "../../../../platform/shared/errors/app-error.js";
+import type { ShortfallQuantity } from "../entities/order-shortfall.js";
 import type {
   DepartingQuantity,
   ShortfallDecisionSubject,
@@ -111,9 +112,13 @@ export function decidabilityError(
  * l'aperçu du comptoir (C1b).
  */
 export function departingOf(
-  lines: readonly { readonly sku: string; readonly packed: number }[],
+  lines: readonly Pick<ShortfallQuantity, "sku" | "packed" | "missingOptions">[],
 ): readonly DepartingQuantity[] | null {
-  const departing = lines.map((line) => ({ sku: line.sku, quantity: line.packed }));
+  const departing = lines.map((line) => ({
+    sku: line.sku,
+    quantity: line.packed,
+    ...(line.missingOptions === undefined ? {} : { missingOptions: line.missingOptions }),
+  }));
   return departing.every((line) => line.quantity === 0) ? null : departing;
 }
 

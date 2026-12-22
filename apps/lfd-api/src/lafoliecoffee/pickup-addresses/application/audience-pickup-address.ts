@@ -8,7 +8,7 @@ import {
 /**
  * **Un point, pour UNE audience** — la seule forme que la boutique reçoit
  * (Hugo, 2026-10-31 : « chaque audience n'a le droit qu'à son information » ;
- * `documentation/promotions/plan-chaque-audience-son-information.md`, § 5).
+ * `documentation/promotions/promotions.md`, § 2.21).
  *
  * La vue complète porte une remise par acheteur type (`announcedFor`, dans
  * l'annonce des promotions) : le back-office en a besoin, un visiteur non. On

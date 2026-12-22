@@ -6,6 +6,9 @@ import type {
   PickupAddressView,
 } from '@lfd/contracts';
 import type {
+  ChangeCounterFichePromotionAudiencePayload,
+  CounterFichePromotionAudienceValue,
+  CounterFichePromotionAudienceView,
   SitePaletteView,
   PromotionDecimalsView,
   PromotionListView,
@@ -99,6 +102,25 @@ export class PromotionsService {
   private gesture(view: PromotionView, verb: string, body: object): Promise<void> {
     const path = `${this.base}/${encodeURIComponent(view.id)}/${verb}`;
     return this.write(path, 'post', body);
+  }
+
+  /**
+   * À quelle clientèle une fiche du comptoir sans compte prend ses promotions
+   * (`plan-fiche-comptoir-et-promotions.md`, § 4.5) — sous `b2b_pricing:read`.
+   */
+  async counterFicheAudience(): Promise<CounterFichePromotionAudienceValue> {
+    const view = await firstValueFrom(
+      this.http.get<CounterFichePromotionAudienceView>(
+        `${this.base}/settings/counter-fiche-audience`,
+      ),
+    );
+    return view.audience;
+  }
+
+  /** Change ce réglage (`b2b_pricing:write`) ; 409 s'il dit déjà cette valeur. */
+  changeCounterFicheAudience(audience: CounterFichePromotionAudienceValue): Promise<void> {
+    const body: ChangeCounterFichePromotionAudiencePayload = { audience };
+    return this.write(`${this.base}/settings/counter-fiche-audience`, 'put', body);
   }
 
   private async write(path: string, method: 'post' | 'put', body: object): Promise<void> {

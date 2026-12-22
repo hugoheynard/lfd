@@ -44,7 +44,7 @@ export type ProductNamer = (sku: string) => string;
 
 /**
  * Pourquoi le client ne peut plus commander l'article d'une ligne, ou `null`
- * — réservé à un autre compte (`plan-articles-sur-mesure.md`, Q1), hors de la
+ * — réservé à un autre compte (`le-sur-mesure.md`, Q1), hors de la
  * carte du sous-compte (`carte-des-sites.md`, § 3.6). Rendu par
  * l'appelant, qui a lu le catalogue au nom du client.
  */

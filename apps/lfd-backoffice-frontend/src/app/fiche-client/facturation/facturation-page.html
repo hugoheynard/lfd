@@ -65,6 +65,10 @@
       <app-payer-billing-mode-note [company]="company" />
     }
 
+    <!-- Sous le mode : la facture des paiements par carte, à chaque commande
+         ou regroupée (plan-facture-carte-regroupee.md, § 3.6). -->
+    <app-card-invoicing-choice [companyId]="id()" />
+
     <!-- Les factures émises (facture-emise.md) : les pièces
          figées, adressées à ce payeur. Le registre plus bas reste un relevé
          des commandes, pas des factures. -->

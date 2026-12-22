@@ -45,6 +45,12 @@ export const ORDER_ANSWER_CASE_TABLES: Pick<
           author: { kind: "self" },
         }),
       ),
+      variantCase(
+        "customer.order-cancelled",
+        "team-shop-till-prepaid",
+        "Par l'équipe, prépayée en boutique",
+        (data) => ({ ...data, regime: "shop_till_prepaid", refund: null }),
+      ),
       variantCase("customer.order-cancelled", "self-due", "Par le client, à régler", (data) => ({
         ...data,
         regime: "due",
@@ -105,7 +111,11 @@ export const ORDER_ANSWER_CASE_TABLES: Pick<
         values: ["team", "self", "member", "principal"],
         of: (data) => data.author?.kind ?? "team",
       },
-      { id: "regime", values: ["paid", "due", "account", "free"], of: (data) => data.regime },
+      {
+        id: "regime",
+        values: ["paid", "due", "account", "free", "shop_till_prepaid"],
+        of: (data) => data.regime,
+      },
       {
         id: "refund",
         values: ["announced", "none"],

@@ -109,6 +109,7 @@ const ISSUED: MonthlyInvoiceReport = {
   alreadyInvoiced: 0,
   unbillableOrders: 0,
   quoted: 0,
+  cardGrouped: { issued: [], blocked: [] },
 };
 
 interface Calendar {
@@ -278,6 +279,25 @@ describe("RunInvoiceAutopilot — une tentative par (entité, clôture)", () => 
     expect(h.runs.rows.get(`${ENTITY}:${OCT_1}`)).toMatchObject({
       outcome: "nothing_to_invoice",
       message: "Aucun bon à facturer ; 2 devis de période rangé(s)",
+    });
+  });
+
+  it("une clôture qui n'émet que des factures carte regroupées est `issued`, et les nomme à part", async () => {
+    const h = harness(() => ({
+      ...ISSUED,
+      issued: [],
+      blocked: [],
+      cardGrouped: {
+        issued: [{ payerCompanyId: "c_port", number: "FA-LFD-2026-000002" }],
+        blocked: [{ payerCompanyId: "c_quai", message: "SIREN manquant" }],
+      },
+    }));
+
+    await h.handler.execute();
+
+    expect(h.runs.rows.get(`${ENTITY}:${OCT_1}`)).toMatchObject({
+      outcome: "issued",
+      message: "1 facture(s) acquittée(s) par carte ; 1 payeur(s) signalé(s)",
     });
   });
 

@@ -3,7 +3,7 @@ import type { Fibre } from "../../product/domain/value-objects/composition.js";
 import type { Fit } from "../../product/domain/value-objects/fit.js";
 
 /**
- * **Une ligne de la vitrine filtrée** (`plan-catalogue.md`, § 6.3) : une
+ * **Une ligne de la vitrine filtrée** (`le-catalogue.md`, § 6.3) : une
  * déclinaison en ligne et ce que la boutique filtre sur elle. Tout s'y dérive
  * du produit ; la taille et la couleur restent des identifiants (leurs codes
  * et leurs noms se lisent au référentiel au moment de la lecture, et un

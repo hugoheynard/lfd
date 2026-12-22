@@ -5,7 +5,7 @@ import { millicentsOf } from '../../commercial/tarification/grille/price-field';
 
 /**
  * Un prix TTC saisi en euros → des **centimes entiers**, zéro compris : un
- * goodie offert a un prix de 0 € (`plan-catalogue.md`, § 9.7). `null` si
+ * goodie offert a un prix de 0 € (`le-catalogue.md`, § 9.7). `null` si
  * illisible ou plus fin que le centime — « 12,345 » est une saisie à reprendre,
  * pas un prix à arrondir. La lecture chiffre à chiffre est celle des grilles
  * du café (`millicentsOf`), sans flottant.

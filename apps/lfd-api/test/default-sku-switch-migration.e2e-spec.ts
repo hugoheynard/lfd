@@ -1,6 +1,6 @@
 /**
  * E2E de la **migration de bascule** — `20261029180000_le_defaut_se_vend_sous_sa_reference`,
- * rejouée (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, révision 3 :
+ * rejouée (`documentation/catalogue/les-declinaisons.md`, révision 3 :
  * sans alias, décision de Hugo du 2026-10-29).
  *
  * Ce que seul ce niveau prouve : le garde-fou compte dans les VRAIES tables,

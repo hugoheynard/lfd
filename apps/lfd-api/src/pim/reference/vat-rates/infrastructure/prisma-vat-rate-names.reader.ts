@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { VatRateNamesReader, type VatRateName } from "../domain/ports/vat-rate-names.reader.js";
 
 /** L'adaptateur : deux colonnes, rangées par pourcentage, en une requête. */

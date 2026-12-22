@@ -2,7 +2,7 @@ import { InvalidMinQuantityError } from "../errors/min-quantity-errors.js";
 
 /**
  * Les deux clientèles d'un minimum : à qui la fiche vend
- * (`documentation/catalogue/plan-quantite-minimale.md`, Q2). `both` n'en est
+ * (`documentation/catalogue/la-quantite-minimale.md`, Q2). `both` n'en est
  * pas une — une fiche « les deux » règle chacune de ses deux clientèles.
  */
 export type MinQuantityAudience = "pro" | "public";

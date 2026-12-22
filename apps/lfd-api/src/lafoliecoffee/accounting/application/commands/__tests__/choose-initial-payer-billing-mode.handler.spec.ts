@@ -1,4 +1,8 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import {
+  PayerCardInvoicingStore,
+  StorePayerCardInvoicingReader,
+} from "./card-invoicing-doubles.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -45,6 +49,7 @@ function world() {
     new InMemoryPayerModes(payers),
     new FixedOrderHistory(new Set()),
     new StorePayerMeansReader(new PayerMeansStore()),
+    new StorePayerCardInvoicingReader(new PayerCardInvoicingStore()),
     new RecordingPayerLock(),
     new FixedClock(NOW),
     new FixedIdGenerator("seg"),

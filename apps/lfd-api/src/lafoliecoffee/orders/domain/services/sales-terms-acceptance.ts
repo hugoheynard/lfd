@@ -4,7 +4,7 @@ import { SalesTermsOutdatedError } from "../errors/sales-terms-outdated.error.js
 
 /**
  * **Le client a-t-il coché les CGV en vigueur ?** (2026-10-26 ; plan
- * `legal/plan-cgv-par-audience.md`, C6) — la case du panier confrontée au
+ * `legal/cgv-par-audience.md`, « La case du panier ») — la case du panier confrontée au
  * texte de l'audience qui tarife la commande.
  *
  * - une révision en vigueur : il faut ce texte-là, à cette révision-là ;

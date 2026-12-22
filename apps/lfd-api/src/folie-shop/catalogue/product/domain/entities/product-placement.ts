@@ -16,7 +16,7 @@ export interface PlacementOwner {
 }
 
 /**
- * **Où le produit est rangé** (`plan-catalogue.md`, § 5.4) : sa catégorie.
+ * **Où le produit est rangé** (`le-catalogue.md`, § 5.4) : sa catégorie.
  * Le délégué du produit, comme `ProductAddress`. La catégorie lui est
  * APPORTÉE, lue sous le verrou de l'arbre par le geste ; sur un produit en
  * ligne, le nouveau gabarit passe par la garde de publication

@@ -8,7 +8,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Les CGV d'une commande**, vues du staff — le texte, sa révision et le PDF
- * en vigueur à sa passation (plan `legal/plan-cgv-par-audience.md`, C4, C4′).
+ * en vigueur à sa passation (doc `legal/cgv-par-audience.md`, « La version sur la commande »).
  *
  * Même surface que le détail de commande (`b2b_orders`, lecture par le
  * verbe) ; un contrôleur à part pour ne pas grossir `AdminOrdersController`.

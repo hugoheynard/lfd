@@ -96,7 +96,7 @@ import { PrismaSubjectCardAccountsReader } from "./infrastructure/prisma-subject
  * types de sujet — `CardAccountDefaults` (la valeur `order → lfc-stripe`) et
  * `SubjectSettlements` (l'implémenteur `order` de `lafoliecoffee/orders`).
  *
- * Branché au lot P0.c2 (2026-11-09) : `appBootstrap/card-payment-feed.module.ts`
+ * Branché au lot P0.c2 (2026-11-09) : `appBootstrap/wiring/payment/card-payment-feed.module.ts`
  * fournit les deux jetons et `AppModule` importe les deux modules ; le webhook
  * de `lafoliecoffee/payments` est retiré le même jour — les deux routes
  * `POST /payments/webhook` n'ont jamais coexisté.

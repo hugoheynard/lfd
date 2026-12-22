@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { ProductVatHoldersReader } from "../domain/ports/product-vat-holders.reader.js";
 
 /** Un `count` sur les dérogations des fiches, dans la transaction de l'appelant quand il y en a une. */

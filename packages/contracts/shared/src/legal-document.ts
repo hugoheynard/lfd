@@ -243,7 +243,7 @@ export const legalMentionSchema = z.enum(legalMentionOrder);
 
 /**
  * Le **document légal** qu'un chemin désigne — les cinq mentions et les CGV
- * professionnelles (plan `legal/plan-cgv-par-audience.md`, C1). C'est lui que
+ * professionnelles (doc `legal/cgv-par-audience.md`, « Les textes »). C'est lui que
  * lisent les routes des documents, publiques comme staff ; le pied de page,
  * lui, ne coche que des {@link legalMentionSchema}.
  */

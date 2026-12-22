@@ -163,7 +163,7 @@ export class MeController {
    * tenue par le fournisseur d'identité, donc la servir à l'amorçage mettrait un
    * appel réseau sortant sur le chemin de **toutes** les pages, pour une
    * information que seul le profil affiche (plan
-   * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, R6).
+   * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
    */
   @Get("identities")
   identities(@CurrentUser() user: Principal): Promise<LoginMethodsView> {

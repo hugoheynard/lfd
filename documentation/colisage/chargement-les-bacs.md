@@ -1,7 +1,7 @@
 # Les bacs — coliser, charger, partir
 
 > **Référence, état du code au 2026-09-29** (lot 2 bis et lot 4 bis du
-> [plan de préparation de tournée](../livraisons/tournees/plan-preparation-de-tournee.md)). Chaque
+> [plan de préparation de tournée](../livraisons/tournees/preparer-la-tournee.md)). Chaque
 > affirmation ci-dessous a été relue dans le code ce jour-là ; le plan garde
 > l'histoire et les décisions, ce document dit ce qui existe.
 >

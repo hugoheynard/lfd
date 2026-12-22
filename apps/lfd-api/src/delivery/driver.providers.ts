@@ -28,7 +28,7 @@ import { PrismaDriverRoundWall } from "./infrastructure/prisma-driver-round-wall
 import { PrismaDriverRoundsReader } from "./infrastructure/prisma-driver-rounds.reader.js";
 
 /**
- * **Le livreur** (`plan-ma-tournee.md`, MT2 et MT3), rangé à part pour que
+ * **Le livreur** (`app-coursier-ma-tournee.md`, MT2 et MT3), rangé à part pour que
  * `delivery.module.ts` reste lisible : l'affecter à une tournée (ses routes
  * vivent sur `DeliveryRoundsController`, sous `delivery_rounds`), puis sa
  * page « Ma tournée » sous `delivery_driving` — sa fiche et sa version
@@ -38,7 +38,7 @@ import { PrismaDriverRoundsReader } from "./infrastructure/prisma-driver-rounds.
  * `StaffPermissionHolders` et `StaffAuthorDirectory` viennent du module
  * global de l'annuaire (`StaffAuthorsModule`) ; `DeliveryProceduresReader`
  * `DeliveryStepPhotosReader`, `DeliveryOrderLinesReader` et
- * `CommerceDayVersionReader` du fil relié dans `appBootstrap/delivery-feed.module.ts`.
+ * `CommerceDayVersionReader` du fil relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  */
 export const DRIVER_CONTROLLERS: readonly Type[] = [
   MyDeliveryRoundController,

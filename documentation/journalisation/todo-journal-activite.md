@@ -61,16 +61,13 @@ vue fiscale sont en place.
 - Le volume (§ « Rétention et volume », § « Un index pour la recherche ») :
   tient aujourd'hui, pas sans y revenir.
 
-## Pris en charge par le plan
+## Ce qui est bâti
 
-[`plan-journal-d-activite.md`](plan-journal-d-activite.md) — c'est là que se lit
-l'avancement.
-
-- Les gestes qui échappent au journal (staff et clients) → **lot 1**.
-- L'index du filtre par personne, la recherche sans casse ni accents → **lot 2**.
-- Arriver au journal depuis une fiche, l'historique d'une fiche produit → **lot 3**.
-- La tranche fiscale pour la comptabilité (le mur) → **lot 4**.
-- La pagination des deux journaux → **lot 5**.
+Les gestes qui échappent au journal, l'index de la personne et la recherche,
+les liens vers le journal et l'historique d'une fiche produit, la tranche
+fiscale, la pagination des deux journaux et les phrases : décrits dans
+[`architecture-journalisation.md`](architecture-journalisation.md) (§8, §9,
+§13, §14).
 
 ## Ouvert, et pris par personne
 
@@ -139,5 +136,5 @@ est une migration à part — **déclenchée par la mesure**.
   journal, qui y écrit désormais deux `production_day.closed` (relevé le
   2026-09-19, tranche (d) du lot 1).
 - ~~La suppression d'un panier récurrent est physique~~ : pris par le lot R1
-  du [planificateur](../commandes/paniers-recurrents/plan-planificateur.md)
+  du [planificateur](../commandes/paniers-recurrents/les-paniers-recurrents.md)
   (2026-11-23) — le panier s'arrête au statut `cancelled`.

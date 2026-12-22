@@ -58,6 +58,7 @@ import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
 import { ManualCreditNoteNotice } from "../../manual-credit-note-notice.js";
 import { CreditManualInvoiceHandler } from "../credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "../issue-manual-invoice.handler.js";
+import { recordingPayLinkOpener } from "../../../../application/services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * Les doubles de l'émission d'une facture libre : l'émission réelle du bloc
@@ -233,6 +234,7 @@ export function manualWorld() {
     register,
     ids,
   );
+  const payLinkOpener = recordingPayLinkOpener();
   const emission = new ManualInvoiceEmission(
     requests,
     buyers,
@@ -240,6 +242,7 @@ export function manualWorld() {
     recorder,
     holds,
     events,
+    payLinkOpener.opener,
   );
   const handler = new IssueManualInvoiceHandler(
     preparation,
@@ -264,6 +267,7 @@ export function manualWorld() {
   );
   return {
     handler,
+    payLinks: payLinkOpener.links,
     preparation,
     emission,
     buyers,

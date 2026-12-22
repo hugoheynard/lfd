@@ -7,6 +7,7 @@ import type {
   EnterPackedResupplyLine,
   PackingFoundBody,
   PackingProblemBody,
+  PackingShortfallBody,
   PackingResuppliesView,
 } from '@lfd/backoffice-contracts';
 
@@ -67,8 +68,12 @@ export class PackingService {
    * commerce, qui attend une décision. La fiche reste ouverte. `409` sur un bac
    * complet ou fermé — le message du serveur se montre tel quel.
    */
-  async reportShortfall(date: string, orderId: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${this.orderUrl(date, orderId)}/shortfall`, {}));
+  async reportShortfall(
+    date: string,
+    orderId: string,
+    body: PackingShortfallBody = {},
+  ): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${this.orderUrl(date, orderId)}/shortfall`, body));
   }
 
   /**

@@ -10,7 +10,7 @@ export interface EffectiveParcel {
 
 /**
  * **Le colis d'une déclinaison, tel que l'expédition le prendra**
- * (`plan-catalogue.md`, § 5.6) : le sien s'il en déclare un, sinon le colis
+ * (`le-catalogue.md`, § 5.6) : le sien s'il en déclare un, sinon le colis
  * par défaut de la catégorie de son produit, sinon aucun — et la règle de
  * publication réclamera alors un poids.
  */

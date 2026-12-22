@@ -1,6 +1,6 @@
 /**
  * E2E — **le froid relayé à la livraison, par SKU de vente et toutes
- * audiences** (L0 de `documentation/catalogue/plan-pro-voit-les-declinaisons.md`).
+ * audiences** (L0 de `documentation/catalogue/les-declinaisons.md`).
  *
  * Régression (vitruve, 2026-10-29) : le miroir rendait le froid par SKU
  * PRODUIT, et le colisage comme la feuille d'arrêt le comparaient au SKU de la

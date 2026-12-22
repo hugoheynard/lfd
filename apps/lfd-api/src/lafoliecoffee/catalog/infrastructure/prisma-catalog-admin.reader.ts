@@ -204,7 +204,7 @@ export function allergensOf(
 
 /**
  * **Une liste servie par précaution n'est jamais complète** (règle B de
- * `documentation/pim/plan-allergenes-jamais-bloquants.md`) : elle ne porte que
+ * `documentation/pim/data-model/05-allergenes-gs1-inco.md`) : elle ne porte que
  * ce que la composition cite, et peut être VIDE. Le drapeau `incomplete`
  * interdit au gabarit d'écrire « Sans allergène » — le même aveu que pour une
  * liste amputée, et pour la même raison.

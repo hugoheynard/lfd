@@ -96,7 +96,7 @@ export class ListProductsHandler implements IQueryHandler<ListProductsQuery, Pro
       readCompletenessRules(this.contexts),
     ]);
     // Les archivées restent (l'onglet « Archivées ») ; les supprimées sortent
-    // de la liste, archives comprises (`plan-effacer-une-fiche-archivee.md`).
+    // de la liste, archives comprises (`la-fiche-supprimee.md`).
     const products = all.filter((product) => product.status !== "deleted");
     const audiences = new Map<string, Audience>(
       categories.map((category) => [category.id, category.audience]),

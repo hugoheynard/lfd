@@ -61,6 +61,7 @@ export function rowOf(invoice: Invoice, correctsNumber: string | null = null): I
     paymentMeans: data.paymentMeans === undefined ? null : stored(data.paymentMeans),
     nothingDue: data.nothingDue ?? false,
     prepaidCents: data.prepaidCents ?? null,
+    roundingCents: data.roundingCents ?? 0,
     paidOn: dateOf(data.paidOn),
     budgetCommitmentNumber: data.budgetCommitmentNumber ?? null,
     budgetCommitmentServiceCode: data.budgetCommitmentServiceCode ?? null,

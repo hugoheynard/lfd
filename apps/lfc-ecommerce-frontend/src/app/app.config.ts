@@ -19,9 +19,8 @@ import { identityConflictInterceptor } from './auth/identity-conflict';
 import { lastSignInInterceptor } from './auth/last-sign-in';
 import { invitationExpiredInterceptor } from './auth/invitation-expired';
 import { refusedIntentKeyInterceptor } from './client/gesture-intents';
-import { ADDRESS_WRITER, LFD_NOTIFY } from '@lfd/b2b-ui/panel';
+import { LFD_NOTIFY } from '@lfd/b2b-ui/panel';
 
-import { AddressesService } from './legacy/entreprises/addresses.service';
 import { NotifyService } from './notify.service';
 import { provideAuth } from './auth/auth.providers';
 import { workspaceUnreachableInterceptor } from './client/workspace-unreachable';
@@ -101,9 +100,6 @@ export const appConfig: ApplicationConfig = {
     // annoncent succès et échec sans rien savoir de nos toasts ni du filtrage
     // d'erreurs de `@lfd/endpoints`.
     { provide: LFD_NOTIFY, useExisting: NotifyService },
-    // L'écriture d'adresse, côté CLIENT : `/companies/:id/…`, murée par
-    // l'adhésion de la personne à l'entreprise.
-    { provide: ADDRESS_WRITER, useExisting: AddressesService },
     // Ce que les vraies personnes vivent, renvoyé à notre API : la sonde dit
     // que ce front est SERVI, ces trois mesures disent s'il est utilisable.
     provideWebVitals(OPS_NODE, AUTH_CONFIG.apiBaseUrl),

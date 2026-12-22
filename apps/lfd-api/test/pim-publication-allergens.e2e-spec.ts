@@ -163,7 +163,7 @@ describe("les allergènes suffisent, la nutrition ne remplace rien", () => {
   /**
    * 🔴 **Le cas 2 — l'état nommé de D3.** Des valeurs saisies, aucune
    * déclaration d'allergène. Refusé (409) jusqu'au 2026-10-27 ; depuis
-   * `plan-allergenes-jamais-bloquants.md` (règle B), la fiche se publie PAR
+   * `pim/data-model/05-allergenes-gs1-inco.md` (règle B), la fiche se publie PAR
    * PRÉCAUTION, sans qu'aucune déclaration soit inventée.
    */
   it("publie par précaution des valeurs nutritionnelles sans déclaration d’allergène", async () => {

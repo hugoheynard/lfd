@@ -22,7 +22,7 @@ import { RejectCollectionBatchByBankCommand } from "./reject-collection-batch-by
 
 /**
  * **« La banque a rejeté ce fichier »** (plan
- * `documentation/comptabilite/prelevement/plan-lot-rejete-par-la-banque.md`).
+ * `documentation/comptabilite/prelevement/procedure-de-prelevement.md` § 4.1 bis).
  *
  * Dans UNE transaction, et dans CET ordre :
  *

@@ -1,12 +1,14 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
+import { CounterFichePromotionBuyer } from "../../../application/services/counter-fiche-promotion-buyer.js";
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../../platform/journal/journal.js";
 import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { ParticularStandingReader } from "../../../../account/domain/ports/particular-standing.reader.js";
+import { ThirdPartyAppChoices } from "../../../../third-party-apps/index.js";
 import { CustomerCancellationDeadline } from "../../../cancellation/application/services/customer-cancellation-deadline.js";
 import { OfferedParticularPlacement } from "../../../application/services/offered-particular-placement.js";
 import type { DraftPolicy } from "../../../application/services/order-drafting.service.js";
@@ -75,15 +77,19 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     private readonly backorders: BackorderRepository,
     private readonly replays: BackorderReplayReader,
     private readonly journal: Journal,
+    thirdPartyApps: ThirdPartyAppChoices,
+    promotionBuyers: CounterFichePromotionBuyer,
   ) {
     const ports = {
       particulars,
       drafting,
+      promotionBuyers,
       orders,
       events,
       unitOfWork,
       durable,
       cancellationDeadline,
+      thirdPartyApps,
     };
     this.shopTill = new ShopTillParticularPlacement(ports);
     this.offered = new OfferedParticularPlacement(ports);

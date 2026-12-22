@@ -5,7 +5,7 @@ import type { GlobalVersionSubject, VersionReaders } from "@lfd/backoffice-contr
  * journée (`le-cache-du-back-office.md`, § 2.1 : la portée `global`).
  *
  * Même figure que {@link DayVersionSource} : `platform` déclare, le bloc qui
- * possède le journal implémente, `appBootstrap/day-version-sources.module.ts`
+ * possède le journal implémente, `appBootstrap/wiring/platform/day-version-sources.module.ts`
  * relie. Le droit et la fenêtre vivent avec la source.
  */
 export abstract class GlobalVersionSource {

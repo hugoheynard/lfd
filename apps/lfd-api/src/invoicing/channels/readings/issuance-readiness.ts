@@ -22,6 +22,11 @@ export interface IssuanceReadinessQuery {
   readonly paymentMeans: InvoicePaymentMeans | null;
   /** La facture ne doit rien (total nul) : elle n'a pas de moyen, et n'est pas un prélèvement. */
   readonly nothingDue?: boolean;
+  /**
+   * La facture porte un déjà-payé (BT-113) : sous le code 48, elle est
+   * acquittée ; sans lui, une carte reste à payer. Absent : aucun.
+   */
+  readonly prepaid?: boolean;
   readonly commitmentRequirement: PayerCommitmentRequirement | null;
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /** Les références des pièces citées, que l'engagement d'un payeur public nomme. */

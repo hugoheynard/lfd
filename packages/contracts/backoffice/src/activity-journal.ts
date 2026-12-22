@@ -25,7 +25,7 @@ import { z } from "zod";
  * ordre de déploiement que `comptabilite` : l'API d'abord.
  *
  * `folie_shop` — la seconde application, textile et goodies
- * (`documentation/folie-shop/plan-catalogue.md`, § 6.1) : ses faits portent le
+ * (`documentation/folie-shop/le-catalogue.md`, § 6.1) : ses faits portent le
  * préfixe `folie_shop_`. Même ordre de déploiement que `mediatheque`.
  *
  * `folie_event` — la billetterie événementielle

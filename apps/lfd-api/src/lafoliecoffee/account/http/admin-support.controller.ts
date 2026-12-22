@@ -1,5 +1,5 @@
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import type { SupportRequestView } from "@lfd/contracts";
+import type { SupportRequestView } from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

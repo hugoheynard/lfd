@@ -26,7 +26,7 @@ export function cancellable(batch: CollectionBatchView): boolean {
 /**
  * Le lot est-il mort — annulé, ou rejeté par la banque ? Il ne couvre plus sa
  * clôture : elle se prépare de nouveau (la règle `isDeadBatchStatus` du
- * serveur, plan `plan-lot-rejete-par-la-banque.md`).
+ * serveur, `procedure-de-prelevement.md` § 4.1 bis).
  */
 export function isDeadBatch(batch: Pick<CollectionBatchView, 'status'>): boolean {
   return batch.status === 'cancelled' || batch.status === 'rejected_by_bank';

@@ -622,7 +622,7 @@ flowchart TD
 **Dette notée**
 
 - ~~Le champ `slots` est conservé à côté de `slotList`.~~ **Fait le
-  2026-10-07** ([`plan-retrait-slots.md`](../clientele/plan-retrait-slots.md)) :
+  2026-10-07** ([`fenetres-de-livraison.md`](../fenetres-de-livraison.md)) :
   la migration `20261007210000_une_liste_de_creneaux_pour_chaque_adresse`
   donne une liste à chaque adresse, et le code ne lit et n'écrit plus que
   `slotList`. La clé `slots` dort encore dans les `jsonb` déjà écrits ; la

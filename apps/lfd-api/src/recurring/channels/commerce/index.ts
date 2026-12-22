@@ -1,7 +1,7 @@
 /**
  * **Le canal des paniers récurrents vers le commerce** — le seul point
  * d'entrée du bloc `recurring` pour un autre bloc (plan
- * `plan-bloc-recurrent.md`, § 6).
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * Ce que le bloc demande (déclaré ici, implémenté par le commerce) :
  */

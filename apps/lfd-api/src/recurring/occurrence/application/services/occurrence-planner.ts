@@ -8,7 +8,7 @@ import { advancePlan } from "../../domain/services/advance-planning.js";
 
 /**
  * **Ce qu'un geste sur un panier fait à ses échéances**, dans l'unité de
- * travail de l'appelant (plan `plan-bloc-recurrent.md`, § 5) : la création à
+ * travail de l'appelant (`commandes/paniers-recurrents/les-paniers-recurrents.md`) : la création à
  * l'avance, les jours tombés pendant une pause, l'arrêt. L'appelant sauve
  * ensuite le panier, dont la planification a avancé.
  */

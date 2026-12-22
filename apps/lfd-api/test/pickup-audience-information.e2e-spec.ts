@@ -1,7 +1,7 @@
 /**
  * E2E de la règle « **chaque audience ne reçoit que son information** » (Hugo,
- * 2026-10-31 ; `documentation/promotions/plan-chaque-audience-son-information.md`,
- * § 5) sur les deux routes des points de la boutique.
+ * 2026-10-31 ; `documentation/promotions/promotions.md`, § 2.21)
+ * sur les deux routes des points de la boutique.
  *
  * Trois remises distinctes au même point — une par acheteur type : pros
  * actifs, pros en cours d'inscription, particuliers. Chaque appel n'en reçoit

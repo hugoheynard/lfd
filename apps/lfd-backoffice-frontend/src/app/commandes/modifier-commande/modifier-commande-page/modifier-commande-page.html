@@ -163,6 +163,11 @@
                 <fold-callout variant="warning" data-item-limit-blocker>{{ message }}</fold-callout>
               }
 
+              @if (outsideSettlementGap(); as message) {
+                <fold-callout variant="warning" data-outside-settlement-gap>{{
+                  message
+                }}</fold-callout>
+              }
               @if (settlementRefund(); as message) {
                 <fold-callout variant="info" data-settlement-refund>{{ message }}</fold-callout>
               }

@@ -1,4 +1,7 @@
-import { LEDGER_EXPORT_MISSING_CODES } from "@lfd/backoffice-contracts";
+import {
+  LEDGER_EXPORT_MISSING_CODES,
+  LEDGER_EXPORT_SUNDRY_CODE_MISSING,
+} from "@lfd/backoffice-contracts";
 
 import {
   BusinessError,
@@ -8,8 +11,9 @@ import {
 
 /**
  * Ce qui retient une pièce hors de l'**export comptable** (journal VE3), et ce
- * qui refuse un export entier. Une pièce retenue n'arrête pas les autres : elle
- * reste à exporter, avec le message de son erreur à l'écran. Lus par la
+ * qui refuse un export entier. Une pièce retenue n'arrête pas les autres, sauf
+ * s'il lui manque un code comptable ({@link LedgerExportCodesMissingError}) :
+ * elle reste à exporter, avec le message de son erreur à l'écran. Lus par la
  * comptabilité sans le code sous les yeux : chacun nomme le geste de sortie.
  */
 
@@ -79,7 +83,7 @@ export class MissingLedgerCodeError extends BusinessError {
 export class SundryCustomersLedgerCodeMissingError extends BusinessError {
   constructor(readonly entityName: string) {
     super(
-      "accounting.ledger_export.sundry_customers_code_missing",
+      LEDGER_EXPORT_SUNDRY_CODE_MISSING,
       `Le compte « clients divers » de ${entityName} n'a pas de code. Le régler dans Comptabilité › Entités juridiques › Facture libre.`,
     );
   }
@@ -95,6 +99,23 @@ export class LedgerActivityMissingError extends TechnicalError {
     super(
       "accounting.ledger_export.activity_missing",
       `L'activité ${activityId} est introuvable. Signaler l'activité à l'équipe technique.`,
+    );
+  }
+}
+
+/**
+ * Un code comptable manque : rien ne part. Exporter le reste couperait la
+ * période en deux fichiers, dont un se découvre après coup (décidé par Hugo le
+ * 2026-12-21).
+ */
+export class LedgerExportCodesMissingError extends BusinessError {
+  constructor(
+    readonly invoiceNumbers: readonly string[],
+    reasons: readonly string[],
+  ) {
+    super(
+      "accounting.ledger_export.codes_to_create",
+      `Rien n'a été exporté : ${invoiceNumbers.join(", ")} ${invoiceNumbers.length === 1 ? "attend" : "attendent"} un code comptable. ${reasons.join(" ")} Puis relancer l'export.`,
     );
   }
 }

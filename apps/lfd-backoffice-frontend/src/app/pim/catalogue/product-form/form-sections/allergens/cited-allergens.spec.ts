@@ -44,7 +44,7 @@ describe('la composition en regard de la déclaration', () => {
   /**
    * Le cas du beurre : un ingrédient porteur d'un allergène, sur une fiche qui
    * affirme n'en avoir aucun. Plus un refus depuis le 2026-10-27 (règle A de
-   * `plan-allergenes-jamais-bloquants.md`) : l'encart annonce l'ajout.
+   * `pim/data-model/05-allergenes-gs1-inco.md`) : l'encart annonce l'ajout.
    */
   it('repère la composition qui dément un « aucun allergène »', () => {
     store['citedAllergensValue'].set(['milk']);

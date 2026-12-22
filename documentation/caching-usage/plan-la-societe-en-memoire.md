@@ -1,20 +1,7 @@
 # Plan — la société en mémoire
 
-> **État : 📐 plan, écrit le 2026-12-05**, à la demande de Hugo, après la
-> première mesure par route dans Sentry (`../ops/sentry.md`). Rien n'est bâti.
-> Contredit par `vitruve` avant d'être soumis (§ 9).
-
-> 🟦 **Bâti sur `dev` le 2026-12-05 (lots L1 et L2, pas encore en
-> production)** : le sujet `companies` est attaché
-> (`20261205110000_la_societe_sous_estampille`), la société en mémoire vit
-> dans `lafoliecoffee/shared/company-snapshot/` (`CompanySnapshots`), et les
-> trois lectures du lecteur de garde des commandes (statut, conditions
-> accordées et blocage du prélèvement, forme juridique) passent par elle.
-> La quatrième lecture du devis — la position de la personne dans la
-> société (`readCompanyStanding`) — joint les adhésions, que le sujet ne
-> surveille pas : elle reste en base. L3 (les autres lecteurs, la dette de
-> la porte) : 22 lecteurs migrés le 2026-12-05 (`705e4532e`) ; le suivi des
-> autres vit dans [`les-lecteurs-de-la-societe.md`](les-lecteurs-de-la-societe.md).
+> **État (vérifié le 2026-12-18)** : L0 à L2 bâtis, commités et en production : le sujet `companies` est attaché (`20261205110000_la_societe_sous_estampille`), la société en mémoire vit dans `lafoliecoffee/shared/company-snapshot/` (`CompanySnapshots`) et le devis la lit par elle, sauf `readCompanyStanding` (adhésions, hors sujet) qui reste en base.
+> L3 en cours au fil des chantiers (22 lecteurs migrés, `705e4532e`) ; le suivi vit dans [`les-lecteurs-de-la-societe.md`](les-lecteurs-de-la-societe.md). Objections de `vitruve` au § 9.
 
 ## En bref
 

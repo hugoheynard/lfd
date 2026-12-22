@@ -2,7 +2,7 @@ import type { PublishedEntryView } from '@lfd/backoffice-contracts';
 
 /**
  * **Pourquoi une déclinaison n'est pas proposée aux pros** — une clé par cause
- * réelle (`plan-pro-voit-les-declinaisons.md`, L6). Des clés, pas des libellés.
+ * réelle (`les-declinaisons.md`, L6). Des clés, pas des libellés.
  */
 export type ProOfferCause =
   | 'not_received'

@@ -4,7 +4,7 @@ import { DomainError } from "../../../platform/shared/errors/app-error.js";
 
 /**
  * **Où la boutique montre les allergènes** — réglage global de la vitrine
- * (Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`).
+ * (Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * `sheet` par défaut : la fiche ouverte seulement, la forme validée sur
  * maquette. `gallery` ajoute une mention compacte sur les cartes du rayon.

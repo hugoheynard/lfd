@@ -1,6 +1,6 @@
 /**
  * **Pour qui un article réservé s'ouvre**, vu d'une société servie
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, S1, § 5) : la
+ * (`documentation/catalogue/le-sur-mesure.md`, S1, § 5) : la
  * société elle-même, et son principal tant qu'il est `active` (Q8).
  *
  * 🔴 Fabriqué par la requête partagée (`readReservationHolders`) et par les

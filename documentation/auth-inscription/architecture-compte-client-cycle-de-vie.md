@@ -85,7 +85,7 @@ pas par « Mes entreprises ».
 > (`place-order.handler.ts`, `maySettleOnAccount`). Le handoff de l'app cliente
 > le voulait ainsi : « la commande est possible pendant la vérification ». Ce qui
 > ferme la commande aujourd'hui est un **flag global**, pas le statut : voir
-> [`plan-inscription-pro-seule.md`](plan-inscription-pro-seule.md) §2. Une règle
+> [`le-profil-et-l-ouverture-de-compte-pro.md`](le-profil-et-l-ouverture-de-compte-pro.md), « L'accès aux fonctionnalités ». Une règle
 > « un dossier `pending` ne commande pas » reste une décision à prendre (plan §8, Q6).
 
 **Une enseigne. C'est tout.**

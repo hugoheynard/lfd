@@ -1,6 +1,6 @@
 /**
  * E2E : **les décisions de catalogue entrent au journal**, dans la transaction
- * du geste (plan `documentation/journalisation/plan-journal-d-activite.md`,
+ * du geste (`documentation/journalisation/architecture-journalisation.md`,
  * lot 1, tranche (b), 2026-09-19).
  *
  * Ce que seule cette suite prouve : le fait est écrit dans la VRAIE table, sous

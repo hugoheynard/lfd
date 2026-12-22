@@ -101,7 +101,7 @@ describe("« perso » déclaré", () => {
 });
 
 /**
- * Les sites atteints par héritage (S6, `plan-entrer-dans-ses-sites.md`, R4) :
+ * Les sites atteints par héritage (S6, `entrer-dans-ses-sites.md`) :
  * déclarés, ils servent ; jamais d'office. Le prix servi sans en-tête ne
  * change pas pour un principal qui atteint aussi des sites.
  */

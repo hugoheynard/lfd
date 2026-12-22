@@ -13,7 +13,7 @@ export class DeleteProductCommand {
 /**
  * **Supprime** une fiche archivée — un soft delete (`deleted`), jamais un
  * `DELETE` : la ligne reste, le SKU reste pris au registre
- * (`documentation/pim/plan-effacer-une-fiche-archivee.md`, v4).
+ * (`documentation/pim/la-fiche-supprimee.md`, v4).
  *
  * L'émission part quand même : le fait porte `archived` au commerce
  * (`STATUS_OF.deleted`), et le miroir, qui l'a déjà retirée à l'archivage,

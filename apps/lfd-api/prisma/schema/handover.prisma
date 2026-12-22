@@ -66,7 +66,7 @@ model OrderHandover {
 ///
 /// Annoncée par la livraison par un fait durable, `delivery.round_departed`,
 /// écrit dans la boîte d'envoi DANS la transaction du départ (DD1,
-/// 2026-10-06, `plan-depart-durable.md` § 5 : `departAndFreeze`,
+/// 2026-10-06, `a-la-porte.md` § 5 : `departAndFreeze`,
 /// `delivery-departure-support.ts`, vérifié le 2026-10-07) ; tenue par le
 /// retrait, qui s'y abonne (`RecordRoundDeparted`, sa clé est la commande) ;
 /// lue par le fournil : un verdict qualité sur une commande partie est
@@ -81,7 +81,7 @@ model OrderDeparture {
   /// lot L3d). La garde est tenue par envoi : clé `(order_id, rank)`.
   rank       Int       @default(1)
   /// Nul : un retour est connu, son départ pas encore livré (la boîte
-  /// d'envoi ne garantit aucun ordre — `plan-depart-durable.md`, B1).
+  /// d'envoi ne garantit aucun ordre — `a-la-porte.md`, B1).
   departedAt DateTime? @map("departed_at")
   /// « Rapportée » (plan « À la porte », B3, LB-Q2) : l'arrêt est clos sans
   /// livraison, la commande est revenue — elle redevient contrôlable. Nul :

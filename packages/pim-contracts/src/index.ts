@@ -8,6 +8,14 @@ export {
   missingLocales,
 } from "./shared.js";
 
+export { catalogueSearchQuerySchema } from "./catalogue-search.js";
+export type {
+  CatalogueSearchCategory,
+  CatalogueSearchProduct,
+  CatalogueSearchQuery,
+  CatalogueSearchView,
+} from "./catalogue-search.js";
+
 export { localizedTextSchema, optionalLocalizedTextSchema } from "./localized.js";
 
 export {

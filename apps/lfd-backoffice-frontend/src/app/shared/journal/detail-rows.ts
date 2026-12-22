@@ -16,8 +16,7 @@ import { recordKeysOf } from './values';
 import { SALES_CONTEXT } from './values/referential-values';
 
 /**
- * **Le détail sous une phrase : tout ce qu'elle n'a pas dit** (D4 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`).
+ * **Le détail sous une phrase : tout ce qu'elle n'a pas dit** (D4 du * `documentation/journalisation/architecture-journalisation.md`).
  *
  * La phrase dit l'essentiel et déclare les clés qu'elle a consommées ; tout le
  * reste de la charge est rendu ici, clé par clé, **d'après le schéma qui la

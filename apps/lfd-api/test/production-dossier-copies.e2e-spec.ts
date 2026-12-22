@@ -30,6 +30,7 @@ const DEFAULTS = {
   resupplies: 1,
   functionSheets: 1,
   crates: 1,
+  pickupTable: 1,
 };
 
 const stubAdminVerifier = {
@@ -121,5 +122,25 @@ describe("les exemplaires du dossier", () => {
         },
       }),
     ).rejects.toThrow(/production_dossier_copy_settings_delivery_notes/u);
+  });
+
+  it("règle le tableau des retraits particuliers ; un écran qui ne l'envoie pas garde son nombre", async () => {
+    await staff()
+      .put(COPIES)
+      .send({ ...DEFAULTS, pickupTable: 2 })
+      .expect(204);
+    const { pickupTable: _absent, ...withoutTable } = DEFAULTS;
+    await staff()
+      .put(COPIES)
+      .send({ ...withoutTable, orders: 2 })
+      .expect(204);
+
+    expect((await settings()).dossierCopies).toEqual({ ...DEFAULTS, orders: 2, pickupTable: 2 });
+    await expect(
+      ctx.prisma.productionDossierCopySettings.update({
+        where: { key: "house" },
+        data: { pickupTable: 9 },
+      }),
+    ).rejects.toThrow(/production_dossier_copy_settings_pickup_table/u);
   });
 });

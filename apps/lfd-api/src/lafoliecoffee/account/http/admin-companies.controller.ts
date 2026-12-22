@@ -34,7 +34,14 @@ import type {
   AdminCompanyView,
 } from "../domain/ports/admin-company.reader.js";
 import { accountHolderPayloadSchema, type AccountHolderPayload } from "@lfd/contracts";
-import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
+import {
+  clientSearchQuerySchema,
+  hasStaffPermission,
+  type ClientSearchQuery,
+  type ClientSearchView,
+  type StaffPermission,
+} from "@lfd/backoffice-contracts";
+import { SearchClientsQuery } from "../application/queries/search-clients.query.js";
 import { adminCompaniesListQuery, type AdminCompaniesListQueryParams } from "./payloads.js";
 import { adminCreateCompanyPayloadSchema, type AdminCreateCompanyPayload } from "@lfd/contracts";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
@@ -82,6 +89,22 @@ export class AdminCompaniesController {
   warningsCount(): Promise<CompanyWarningsCountView> {
     return this.queries.execute<CountCompanyWarningsQuery, CompanyWarningsCountView>(
       new CountCompanyWarningsQuery(),
+    );
+  }
+
+  /**
+   * Les propositions de la recherche de l'en-tête : au plus six sociétés et six
+   * interlocuteurs. Déclarée avant `:companyId`, qui la capturerait.
+   */
+  @Get("search")
+  @AgentRead(
+    "Des clients professionnels et leurs interlocuteurs, cherchés par nom, numéro ou e-mail",
+  )
+  search(
+    @Query(new ZodQuery(clientSearchQuerySchema)) query: ClientSearchQuery,
+  ): Promise<ClientSearchView> {
+    return this.queries.execute<SearchClientsQuery, ClientSearchView>(
+      new SearchClientsQuery(query.q),
     );
   }
 
@@ -137,7 +160,7 @@ export class AdminCompaniesController {
 
   /**
    * La fiche staff. Le nombre d'étapes de procédure du carnet n'y sort qu'avec
-   * `delivery_procedures:read` (`plan-droits-par-geste.md`, DG-D8).
+   * `delivery_procedures:read` (`droits-par-geste.md`, DG-D8).
    */
   @Get(":companyId")
   @AgentRead("Le dossier d'un client : identité, contacts, adresses et état du compte")

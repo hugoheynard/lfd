@@ -37,7 +37,7 @@ export interface SettledReport {
  *   exigée (LB-Q5) — la tournée n'est pas écrite ;
  * - « Rapporter » CLÔT l'arrêt par la tournée, comme le commercial (LB-Q2),
  *   et écrit le fait durable du retour (`delivery.orders_brought_back`,
- *   `plan-depart-durable.md`, DD1) dans la même transaction.
+ *   `a-la-porte.md`, DD1) dans la même transaction.
  *
  * Aucune notification : la décision est prise, personne n'a à répondre.
  *

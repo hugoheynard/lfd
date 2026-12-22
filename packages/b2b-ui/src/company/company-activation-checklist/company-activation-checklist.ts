@@ -49,6 +49,8 @@ export interface CompanyActivationStep {
 export class CompanyActivationChecklist {
   /** Étapes restantes à compléter (les faites ne sont pas passées). */
   readonly steps = input.required<readonly CompanyActivationStep[]>();
+  /** Sans cadre ni fond : le conteneur porte déjà l'avertissement (une bande repliée). */
+  readonly plain = input(false);
   /** Toutes les pièces sont là (n'affiche la bannière que si vrai). */
   readonly ready = input(false);
   /** Texte de la bannière « prêt » (formulé par app). */

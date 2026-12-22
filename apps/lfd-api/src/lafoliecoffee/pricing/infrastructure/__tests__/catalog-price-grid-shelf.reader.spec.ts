@@ -87,7 +87,7 @@ describe("le rayon d'un public pour la grille de prix", () => {
     expect(catalog.viewers).toEqual([PRO_ANONYMOUS_VIEWER]);
   });
 
-  // Une suspendue est servie pro depuis le 2026-11-03 (`plan-suspendue-au-prix-pro.md`) ;
+  // Une suspendue est servie pro depuis le 2026-11-03 (`pros-en-cours-d-inscription.md`) ;
   // une terminée lit toujours le rayon public.
   it("le lecteur d'une société se décide comme la vitrine : une terminée au public", async () => {
     const viewers = new CatalogPriceGridViewerReader(

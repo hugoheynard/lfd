@@ -86,7 +86,7 @@ describe("CatalogSellableArticlesReader", () => {
     const articles = await new CatalogSellableArticlesReader(catalog).sellableArticles();
 
     // Sous la référence de la déclinaison par défaut depuis la bascule
-    // (`plan-defaut-sous-sa-reference.md`, L3) : `VIE-002` jusque-là.
+    // (`les-declinaisons.md`, L3) : `VIE-002` jusque-là.
     expect(articles.map((article) => article.sku)).toEqual([
       "VIE-002-1",
       "VIE-001-1",

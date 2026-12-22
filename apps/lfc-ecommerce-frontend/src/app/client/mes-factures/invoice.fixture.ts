@@ -119,3 +119,16 @@ export const SEPTEMBER_DETAIL: IssuedInvoiceView = {
   settledByTransferOn: null,
   documentAvailable: false,
 };
+
+/** Une facture à payer par carte, échéance passée : son lien reste payable (I2). */
+export const OCTOBER_CARD_OVERDUE: MyIssuedInvoiceView = {
+  ...SEPTEMBER,
+  invoiceId: 'inv_card',
+  number: 'FA-LFD-2026-000011',
+  issuedOn: '2026-10-31',
+  dueOn: '2026-11-15',
+  period: '2026-10',
+  periodLabel: 'du 1er au 31 octobre 2026',
+  settlement: { status: 'card_overdue', date: '2026-11-15', otherInvoicesOnDebit: 0 },
+  payByCardUrl: 'https://pay.example/p/inv_card',
+};

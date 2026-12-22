@@ -15,7 +15,7 @@
  * pour la boutique, retirée. Le sous-chemin reste, pour qu'une valeur ajoutée
  * ici ne repasse jamais par le baril et zod.
  *
- * Plan et décisions : `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.
+ * Doc : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ».
  */
 
 /**
@@ -34,7 +34,7 @@ export type VisibilityLevel = (typeof VISIBILITY_LEVELS)[number];
  *
  * ⚠️ Distincts de {@link VISIBILITY_LEVELS}, et c'est le sujet : masquer ne
  * ferme rien, `closed` si — la confusion que la contradiction du plan mandat
- * client a relevée (plan `documentation/comptabilite/mandat/plan-mandat-client.md`
+ * client a relevée (`documentation/comptabilite/mandat/le-mandat-cote-client.md`
  * §6 #1, 2026-09-14).
  */
 export const GATE_LEVELS = ["closed", "open"] as const;
@@ -93,7 +93,7 @@ export const FEATURE_CATALOGUE = {
       "La génération, le téléchargement et le dépôt du mandat de prélèvement depuis « Mon compte ». Fermé, les routes client du mandat refusent ; le staff garde tous ses gestes.",
     levels: GATE_LEVELS,
     defaultLevel: "closed",
-    // 🔴 Non exemptible (plan mandat client §8, 2026-09-14) : ce que la clé
+    // 🔴 Non exemptible (`le-mandat-cote-client.md`, 2026-09-14) : ce que la clé
     // ouvre produit une autorisation de débit opposable, pas un aperçu.
   },
   facebookLogin: {

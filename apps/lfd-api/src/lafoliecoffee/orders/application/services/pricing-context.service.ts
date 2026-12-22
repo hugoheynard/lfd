@@ -33,6 +33,7 @@ import type { CartAdjustments, PickupBuyer } from "./cart-adjustments.service.js
 import type { CustomerAudiences } from "./customer-audiences.service.js";
 import type { OrderContent } from "./order-content.js";
 import type { OrderLinePricing, ResolvedOrderLine } from "./order-line-pricing.service.js";
+import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion-buyer-kind.js";
 import type { OrderParties } from "./order-parties.js";
 import {
   priceRevisedLines,
@@ -63,7 +64,7 @@ export type LoadedPricing =
 /** Ce que le chargement du panier partiel reçoit du devis. */
 export interface CartPricingRequest {
   readonly resolved: readonly ResolvedOrderLine[];
-  readonly parties: Pick<OrderParties, "companyId" | "buyerKind">;
+  readonly parties: Pick<OrderParties, "companyId" | "buyerKind" | "promotionBuyerKind">;
   /** `null` : l'acheminement n'est pas encore choisi. */
   readonly fulfillment: ShopQuoteFulfillment | null;
 }
@@ -219,7 +220,8 @@ export class PricingContext {
       audience,
       companyId: request.parties.companyId,
       companyStatus,
-      buyerKind: request.parties.buyerKind,
+      // Le public des promotions, figé ou établi — jamais la porte seule (B2).
+      buyerKind: promotionBuyerKindOf(request.parties),
     };
     const routed = await this.routeOf(request.content, buyer, {
       frozenFee: request.frozenDeliveryFee,
@@ -268,7 +270,7 @@ export class PricingContext {
       audience,
       companyId: parties.companyId,
       companyStatus,
-      buyerKind: parties.buyerKind,
+      buyerKind: promotionBuyerKindOf(parties),
     };
     const routed = await this.cartRouteOf(request.fulfillment, buyer);
     if ("refusal" in routed) {

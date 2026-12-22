@@ -24,7 +24,7 @@ export interface OrderDeparture {
 /**
  * **« Quand partent ces commandes ? »** — port que le colisage DÉCLARE et que
  * la livraison IMPLÉMENTE (lot L2, 2026-10-14), relié dans
- * `appBootstrap/packing-delivery-feed.module.ts`.
+ * `appBootstrap/wiring/packing/packing-delivery-feed.module.ts`.
  *
  * Le poste de colisage range ce qui part le plus tôt d'abord : pour une
  * livraison, l'heure qui compte est le départ de sa tournée, pas la fenêtre

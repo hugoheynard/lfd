@@ -1,6 +1,6 @@
 /**
  * E2E du **« Retrait boutique sur stock »** saisi par le commercial (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, R1).
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`).
  *
  * Un client appelle le matin : « mettez-moi des croissants de côté, je passe à
  * 16 h ». Le commercial passe une commande sur la vitrine du point, pour

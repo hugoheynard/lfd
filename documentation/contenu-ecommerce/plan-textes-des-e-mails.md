@@ -128,7 +128,7 @@ anglais et en italien :
   `JournalingMailer(EffectiveCopyMailer(MAIL_TRANSPORT))` : il ouvre le
   périmètre du publié avant chaque envoi. Le publié se lit par le port
   `PublishedMailCopyReader`, que le mailer déclare (`platform/`) et que
-  `apps/lfd-api/src/appBootstrap/mail-copy-source.module.ts` relie au cache du contexte
+  `apps/lfd-api/src/appBootstrap/wiring/platform/mail-copy-source.module.ts` relie au cache du contexte
   (relu au plus toutes les 15 s, oublié à « Publier »). Lecture en échec :
   l'e-mail part avec le texte du code, et l'API le journalise. Seuls les
   textes que le code connaît, et dont les variables tiennent encore, sont

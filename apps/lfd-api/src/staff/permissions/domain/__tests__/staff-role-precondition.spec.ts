@@ -4,7 +4,7 @@ import { StaffRoleChangedSinceReadError } from "../staff-role-errors.js";
 import { StaffRoleDefinition } from "../staff-role-definition.js";
 import { roleUpdatedFact } from "../staff-role-facts.js";
 
-/** La précondition des outils agent, et leur trace (plan `plan-outils-agent-droits.md`). */
+/** La précondition des outils agent, et leur trace (`outils-agent-droits.md`). */
 
 function fournil(): StaffRoleDefinition {
   return StaffRoleDefinition.define({

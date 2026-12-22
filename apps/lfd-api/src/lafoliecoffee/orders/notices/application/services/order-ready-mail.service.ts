@@ -6,6 +6,7 @@ import { Mail } from "../../../../../mail/channels/requests/mail.js";
 import { OrderMailOrigins } from "../../../domain/ports/order-mail-origins.js";
 import { OrderRecipientReader } from "../../../domain/ports/order-recipient.reader.js";
 import { isCustomerNotified, OrderReader } from "../../../domain/ports/order.reader.js";
+import { customerMailsAllowed } from "../../../domain/value-objects/settlement-venue.js";
 import { handoverUrlOf } from "../../../domain/services/handover-url.js";
 import { OrderManageLink } from "../../../application/services/order-manage-link.js";
 import { clientSheetOf } from "../../../domain/services/order-sheet.js";
@@ -68,6 +69,10 @@ export class OrderReadyMail {
     // Une commande offerte qui ne prévient pas le client : aucun e-mail
     // automatique ; le rappel de retrait, geste de l'équipe, part quand même (décidé par Hugo le 2026-11-23, `la-commande-offerte.md`, § 2.9).
     if (!isCustomerNotified(owned) && options.reminder !== true) {
+      return false;
+    }
+    // Une application tierce tient la relation : pas même le rappel de l'équipe.
+    if (!customerMailsAllowed(owned.settlementVenue ?? null)) {
       return false;
     }
     const recipient = await this.recipients.findById(owned.placedByUserId);

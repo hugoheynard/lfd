@@ -18,8 +18,9 @@ import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoic
  * Appelé dans la transaction de l'émission, juste après l'issue rangée : la
  * retenue tombe avec la facture, et le fait `invoice.issued`, livré après la
  * validation, la trouve déjà. Les deux émetteurs d'une facture de clôture
- * l'appellent (`IssueMonthlyInvoicesHandler`, `PeriodQuoteInvoicing`) ; la
- * facture carte, hors clôture, part comme avant.
+ * l'appellent (`IssueMonthlyInvoicesHandler`, `PeriodQuoteInvoicing`), et
+ * la facture carte regroupée de la clôture (`CardGroupedPayerInvoicing`) ;
+ * la facture carte par commande, hors clôture, part comme avant.
  */
 @Injectable()
 export class InvoiceNoticeHolding {
@@ -29,7 +30,10 @@ export class InvoiceNoticeHolding {
     private readonly clock: Clock,
   ) {}
 
-  async holdIfManual(key: MonthlyInvoiceOutcomeKey, invoiceId: string): Promise<void> {
+  async holdIfManual(
+    key: Pick<MonthlyInvoiceOutcomeKey, "legalEntityId" | "periodClosesAt">,
+    invoiceId: string,
+  ): Promise<void> {
     if (await this.autoInvoicing.enabledFor(key.legalEntityId)) {
       return;
     }

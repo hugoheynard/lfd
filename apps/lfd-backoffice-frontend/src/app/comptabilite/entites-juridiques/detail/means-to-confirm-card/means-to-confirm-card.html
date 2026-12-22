@@ -1,0 +1,24 @@
+@if (failed()) {
+  <fold-callout appearance="inset" variant="warning" data-means-unread>
+    Les clients dont le moyen de paiement est à confirmer n’ont pas pu être lus.
+  </fold-callout>
+} @else if (payers().length > 0) {
+  <fold-disclosure data-means-to-confirm>
+    <span summary>{{ summary() }}</span>
+    <p class="said">
+      Personne n’a dit comment ils règlent&nbsp;: leurs factures partent au prélèvement en
+      attendant. Le moyen se confirme sur la fiche de chacun.
+    </p>
+    <ul class="payers">
+      @for (payer of payers(); track payer.companyId) {
+        <li>
+          <a
+            [routerLink]="['/comptes-clients', payer.companyId, 'informations']"
+            [queryParams]="billingTab"
+            >{{ payer.name }}</a
+          >
+        </li>
+      }
+    </ul>
+  </fold-disclosure>
+}

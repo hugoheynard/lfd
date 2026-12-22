@@ -107,7 +107,12 @@ export class PurchaseInvoicing {
       allowanceChargeReasons: [],
       vat: body.vat,
       paymentMeans: { code: BANK_CARD },
-      prepayment: { amountCents: purchase.totalCents, paidOn: instantToLocal(paidAt).day },
+      // Un seul paiement par commande, et le corps retombe sur son total : aucun arrondi.
+      prepayment: {
+        amountCents: purchase.totalCents,
+        paidOn: instantToLocal(paidAt).day,
+        roundingCents: 0,
+      },
       deliveryPeriod: { start: earliest(days, issuedOn), end: latest(days, issuedOn) },
     });
     await this.ledger.recordIssued({

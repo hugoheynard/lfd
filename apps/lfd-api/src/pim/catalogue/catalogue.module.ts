@@ -16,7 +16,7 @@ import { AllergenMatrixController } from "./allergen-matrix/http/allergen-matrix
 import { PdfAllergenMatrixRenderer } from "./allergen-matrix/infrastructure/pdf-allergen-matrix.renderer.js";
 import { RepositoryAllergenMatrixSource } from "./allergen-matrix/infrastructure/repository-allergen-matrix.source.js";
 import { VatRatesModule } from "../reference/vat-rates/vat-rates.module.js";
-import { PimDatabaseModule } from "../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../database/pim-database.module.js";
 import { PimChangesModule } from "../changes/pim-changes.module.js";
 import { ArchiveCategoryHandler } from "./category/application/archive-category.js";
 import { ArchiveProductHandler } from "./product/lifecycle/archive-product.js";
@@ -99,6 +99,8 @@ import { ProductRepository } from "./product/domain/ports/product.repository.js"
 import { CategoryController } from "./category/http/category.controller.js";
 import { ProductController } from "./product/http/product.controller.js";
 import { ProductIngredientAllergensController } from "./product/http/product-ingredient-allergens.controller.js";
+import { CatalogueSearchController } from "./search/http/catalogue-search.controller.js";
+import { SearchCatalogueHandler } from "./search/search-catalogue.js";
 import { ProductSaleUnitUsageController } from "./product/http/product-sale-unit-usage.controller.js";
 import { GetProductSaleUnitUsageHandler } from "./product/sale/get-product-sale-unit-usage.js";
 import { ProductMinQuantitiesController } from "./product/http/product-min-quantities.controller.js";
@@ -155,6 +157,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
   controllers: [
     AllergenMatrixController,
     CatalogRevisionController,
+    CatalogueSearchController,
     CategoryController,
     ProductController,
     ProductDeletionController,
@@ -177,6 +180,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     SetCategoryVatHandler,
     ArchiveCategoryHandler,
     ListCategoriesHandler,
+    SearchCatalogueHandler,
     GetCategoryDetailHandler,
     UpdateCategoryEditorialHandler,
     SetCategoryMediaHandler,
@@ -219,7 +223,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     RestoreProductVariantHandler,
     MakeVariantDefaultHandler,
     // Fermé du L1 à la bascule de la référence du défaut, ouvert par elle
-    // (`plan-defaut-sous-sa-reference.md`, L3) ; un retour arrière relie
+    // (`les-declinaisons.md`, L3) ; un retour arrière relie
     // `DefaultVariantChangeClosedUntilSwitch`.
     { provide: DefaultVariantChangeGate, useClass: DefaultVariantChangeOpen },
     SetCategoryAudienceHandler,
@@ -281,7 +285,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     ...CATALOGUE_READING_PORTS,
     EditorialReader,
     PublishedAllergensReader,
-    // L7 de `plan-pro-voit-les-declinaisons.md` : le fait d'une fiche née
+    // L7 de `les-declinaisons.md` : le fait d'une fiche née
     // d'un détachement porte l'ancienne référence de vente. Lecture seule.
     DetachmentLineageReader,
     ProductOptionActivationsReader,

@@ -60,11 +60,23 @@ describe("chercher un particulier au comptoir", () => {
         firstName: "Jean",
         lastName: "",
         maskedEmail: "j***@gmail.com",
+        hasEmail: true,
         maskedPhone: "06 •• •• •• 78",
         connectable: false,
         noShowCount: 0,
       },
     ]);
+  });
+
+  it("dit qu'une fiche n'a pas d'adresse plutôt que d'en masquer une inventée", async () => {
+    const handler = new SearchCounterParticularsHandler(
+      new FixedParticularFinder([{ ...JEAN, email: null }]),
+      new FixedNoShowCounts(),
+    );
+
+    const [card] = await handler.execute(new SearchCounterParticularsQuery("jean"));
+
+    expect(card).toMatchObject({ maskedEmail: "", hasEmail: false });
   });
 
   it("dit combien de commandes la personne n'est pas venue retirer, en une lecture", async () => {

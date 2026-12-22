@@ -65,7 +65,7 @@ qui se cumulent, du plus visible au plus grave.
 
 ### 3.1 Le lien de réservation client est un placeholder
 
-[`contact-panel.ts:38`](../../apps/lfc-ecommerce-frontend/src/app/legacy/contact/contact-panel/contact-panel.ts) :
+`contact-panel.ts` (retiré avec `legacy/` le 2026-12-18) :
 
 ```ts
 /** Lien de prise de rendez-vous — TODO : URL de réservation réelle. */
@@ -311,7 +311,7 @@ explicite, pas par oubli.
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Demande de support (écriture client)    | `account/http/support.controller.ts`, `application/commands/request-activation-support.handler.ts` |
 | Modèle `SupportRequest`                 | `prisma/schema/public/support.prisma` (~l.322)                                                     |
-| Contrat de la demande                   | `packages/contracts/shared/src/support.ts`                                                         |
+| Contrat de la demande                   | `packages/contracts/backoffice/src/support.ts`                                                         |
 | Lecture admin des sociétés (le booléen) | `account/infrastructure/prisma-admin-company.reader.ts`                                            |
 | Agrégat `Lead` + pipeline               | `growth/domain/entities/lead.ts`                                                                   |
 | Capture / transition de lead            | `growth/application/commands/`                                                                     |
@@ -319,4 +319,4 @@ explicite, pas par oubli.
 | Page Calendrier (ex-Acquisition)        | `commercial/calendrier/calendrier-page.ts`                                                         |
 | Onglet Calendrier                       | `commercial/calendrier/calendrier-page.ts`                                                         |
 | Seuils d'alerte (localStorage)          | `commercial/settings/acquisition-settings.service.ts`                                              |
-| Panneau contact client (placeholders)   | `contact/contact-panel/contact-panel.ts`                                                           |
+| Panneau contact client (placeholders)   | contact-panel.ts (retiré avec legacy/)                                                             |

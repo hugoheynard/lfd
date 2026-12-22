@@ -1,6 +1,6 @@
 /**
  * Ce que partagent les e2e du **bloc des paniers récurrents** (plan
- * `documentation/commandes/paniers-recurrents/plan-bloc-recurrent.md`) : les
+ * `documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`) : les
  * CGV publiées, un gabarit hebdomadaire, l'ouverture par la vraie route, et
  * le balayage par sa route machine.
  *

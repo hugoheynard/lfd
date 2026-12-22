@@ -24,7 +24,7 @@ import { type AddressesView, deliveryCountLabel, postalLine } from '../addresses
   styleUrl: './addresses-mobile-card.scss',
 })
 export class AddressesMobileCard {
-  /** Ce qui manque dans cette carte (plan `plan-mon-compte-a-completer.md` §2.3) — la page le calcule. */
+  /** Ce qui manque dans cette carte (`mon-compte-ce-qui-manque.md`, « La forme ») — la page le calcule. */
   readonly completion = input<readonly CompletionItem[]>([]);
   /** Compléter un élément : la page ouvre le dialogue de sa cible, le même que la synthèse du haut. */
   readonly completionAction = output<CompletionTarget>();

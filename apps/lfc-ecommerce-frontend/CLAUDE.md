@@ -27,9 +27,8 @@ commandes/
   en masse l'existant : on teste en priorité la **logique** (panels de formulaire,
   checkout, activation, tables), pas les vues purement présentationnelles.
 - **Services / helpers / modèles ne traînent pas à côté d'une page** : une page
-  est dans son dossier ; les fichiers non-composant vivent ailleurs (ex.
-  `entreprises/addresses.service.ts` reste, mais `entreprises-page` est dans son
-  propre dossier `entreprises-page/`).
+  est dans son dossier ; les fichiers non-composant vivent à côté, hors de
+  lui (ex. `client/stripe-loader.service.ts` à côté de `client/commande/`).
 - **Exception racine** : le composant `App` (bootstrappé, non routé) reste à
   `src/app/` aux côtés de `app.config.*` / `app.routes.*` — c'est la racine de
   l'app, pas une page.

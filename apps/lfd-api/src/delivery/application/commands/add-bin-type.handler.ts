@@ -4,10 +4,9 @@ import { UnitOfWork } from "../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../platform/events/domain-event-publisher.js";
 import { IdGenerator } from "../../../platform/id/id-generator.js";
 import { Clock } from "../../../platform/time/clock.js";
-import { BinType } from "../../domain/entities/bin-type.js";
 import { BinTypeAddedEvent } from "../../domain/events/bin-type.events.js";
 import { BinTypeRepository } from "../../domain/ports/bin-type.repository.js";
-import { ensureBinTypeNameFree } from "../bin-type-support.js";
+import { declareBinType, enterBinCatalogue } from "../bin-type-support.js";
 import { AddBinTypeCommand } from "./add-bin-type.command.js";
 
 /**
@@ -29,14 +28,9 @@ export class AddBinTypeHandler implements ICommandHandler<AddBinTypeCommand, str
   ) {}
 
   async execute(command: AddBinTypeCommand): Promise<string> {
-    const binType = BinType.declare({
-      ...command.payload,
-      id: this.ids.next(),
-      at: this.clock.now(),
-    });
+    const binType = declareBinType(command.payload, this.ids.next(), this.clock.now());
     await this.uow.run(async () => {
-      await ensureBinTypeNameFree(this.types, binType);
-      await this.types.save(binType);
+      await enterBinCatalogue(this.types, binType);
       await this.events.publishTraced(new BinTypeAddedEvent(binType));
     });
     return binType.id;

@@ -1,3 +1,4 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 
 import { COMPANY_BUYER_KIND, type Invoice } from "../../../../invoicing/channels/body/index.js";
@@ -54,6 +55,11 @@ export interface OrderCreditNoteRequest {
   /** Les bons de la facture que l'avoir reprend, avec leur commande. */
   readonly orders: readonly CitedOrder[];
   readonly amountCents: number;
+  /**
+   * La part de la facture que l'avoir ventile, nette de ses avoirs — celle
+   * d'une commande sur une facture regroupée ; absente : toute la facture.
+   */
+  readonly part?: InvoiceVatBreakdown;
 }
 
 /** Un avoir émis, ou le signal qui dit pourquoi il ne l'a pas été. */

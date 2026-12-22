@@ -4,7 +4,7 @@ import { JOURNAL_FACT_TYPES, JOURNAL_FACTS } from "../index.js";
 import type { JournalValueMeta } from "../fact.js";
 
 /**
- * **La boucle fermée du lot B** (plan `plan-phrases-du-journal.md`, D5 et D6,
+ * **La boucle fermée du lot B** (`documentation/journalisation/architecture-journalisation.md`, D5 et D6,
  * 2026-09-19) — sur le catalogue ENTIER, et non famille par famille.
  *
  * Trois règles, chacune avec ses exemptions écrites et leur raison :

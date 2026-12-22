@@ -7,7 +7,7 @@ import { loadCompanyOrderSummary } from "./company-order-summary-support.js";
 import { SummarizeCompanyOrdersQuery } from "./summarize-company-orders.query.js";
 
 /**
- * Récapitule des commandes sélectionnées (`plan-recapitulatif-des-commandes.md`,
+ * Récapitule des commandes sélectionnées (`commandes/boutique/le-recapitulatif-des-commandes.md`,
  * §6) — le format `json`. Garde, plafond, lecture et agrégation sont ceux de
  * {@link loadCompanyOrderSummary}, partagés avec le PDF et le tableur.
  */

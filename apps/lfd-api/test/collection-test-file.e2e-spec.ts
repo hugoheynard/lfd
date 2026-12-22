@@ -1,7 +1,7 @@
 /**
  * E2E de l'outil de prélèvement d'essai — **l'envoi à plusieurs débiteurs** :
  * un fichier, un `MsgId`, une ligne par établissement (plan
- * `documentation/comptabilite/prelevement/plan-essai-a-plusieurs-debiteurs.md`).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  * La scène commune vit dans `collection-test-scene.ts`.
  */
 import type { CollectionTestCreatedView } from "@lfd/backoffice-contracts";

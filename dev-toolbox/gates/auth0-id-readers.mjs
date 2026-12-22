@@ -100,6 +100,11 @@ const ADMITTED = new Map([
     "`auth0_sub IS NULL` est ce qui FAIT l'invité sans compte",
   ],
   [
+    `${ACCOUNT_DIR}infrastructure/prisma-counter-particular-file.repository.ts`,
+    "`auth0_sub IS NOT NULL` dit si la fiche particulier est connectable (une adresse " +
+      "ne s'ajoute qu'à une fiche sans connexion) ; un compte, jamais la valeur",
+  ],
+  [
     `${ACCOUNT_DIR}infrastructure/counter-buyer-guest-file.ts`,
     "`auth0_sub IS NULL` est ce qui FAIT l'acheteur sans accès d'un compte du comptoir",
   ],
@@ -117,6 +122,12 @@ const ADMITTED = new Map([
     "apps/lfd-api/src/lafoliecoffee/orders/cancellation/infrastructure/prisma-customer-cancellation-subject.reader.ts",
     "dit si l'acheteur peut se connecter : le lien d'annulation d'un invité ne vaut que sans " +
       "compte (plan d'annulation, C6.4, S3, 2026-10-13) ; un booléen en sort, le `sub` jamais",
+  ],
+  [
+    `${ACCOUNT_DIR}infrastructure/prisma-particular-login.reader.ts`,
+    "dit si une fiche saisie par l'équipe a un compte connectable : sans compte, le public " +
+      "des promotions suit le réglage des fiches du comptoir (`auth0_sub IS NOT NULL` en SQL, " +
+      "2026-12-19) ; un booléen en sort, le `sub` jamais",
   ],
   [
     `${ACCOUNT_DIR}infrastructure/prisma-particular.finder.ts`,

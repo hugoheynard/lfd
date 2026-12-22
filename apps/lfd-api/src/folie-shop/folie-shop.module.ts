@@ -8,7 +8,7 @@ import { FolieShopStockModule } from "./stock/stock.module.js";
 
 /**
  * **La Folie Shop** — la seconde application du processus, textile et goodies
- * (`documentation/folie-shop/plan-catalogue.md`, § 2–3).
+ * (`documentation/folie-shop/le-catalogue.md`, § 2–3).
  *
  * Ce module monte tout le bloc, et c'est ce qui le rend extractible : le jour
  * où une équipe, une charge ou l'isolement de la société textile le demande,

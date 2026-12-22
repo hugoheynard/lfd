@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * ── Les rapports du SUR MESURE (lot R) ──────────────────────────────────────
  *
- * `documentation/catalogue/plan-sur-mesure-partout.md`, § 5 ter : deux
+ * `documentation/catalogue/le-sur-mesure.md`, § 5 ter : deux
  * rapports, lus sur les lignes de commande qui scellent le marqueur
  * (`order_lines.made_to_order`).
  *

@@ -57,7 +57,7 @@ export function latestOrderCutoff(rules: readonly OrderCutoffRule[]): LatestOrde
 
 /**
  * **L'instant où le plan de `day` s'arrête tout seul** (Hugo, 2026-10-21 —
- * `limites-de-commande/plan-une-seule-heure.md` §5, Q3) : la fin du
+ * `fournil/arret-du-plan.md` §5, Q3) : la fin du
  * rattrapage de l'heure limite générale pour cette journée — l'instant où
  * plus aucune commande client ne peut passer. Plus tôt, une commande passée
  * dans le rattrapage avec une dérogation arriverait sur un plan déjà figé.

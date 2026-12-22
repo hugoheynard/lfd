@@ -10,7 +10,7 @@ import { DeliveryBinLabelsController } from "./http/delivery-bin-labels.controll
 /**
  * **Les étiquettes de bacs en PDF** (2026-10-25), rangées à part pour que
  * `delivery.module.ts` reste lisible. `BinLabelColorsReader` vient du fil
- * relié dans `appBootstrap/delivery-feed.module.ts` ; `BrandLogoSource` du
+ * relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts` ; `BrandLogoSource` du
  * `BrandModule` importé par le module ; `Clock` du `ContextModule` global.
  */
 export const BIN_LABELS_CONTROLLERS: readonly Type[] = [

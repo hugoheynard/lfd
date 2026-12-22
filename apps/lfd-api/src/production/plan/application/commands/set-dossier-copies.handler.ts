@@ -31,12 +31,17 @@ export class SetDossierCopiesHandler implements ICommandHandler<SetDossierCopies
   async execute(command: SetDossierCopiesCommand): Promise<void> {
     const { copies } = command;
     // Jugée AVANT toute lecture, avec le défaut à la place d'un nombre absent.
-    DossierCopySettings.of({ ...copies, crates: copies.crates ?? DEFAULT_DOSSIER_COPIES.crates });
+    DossierCopySettings.of({
+      ...copies,
+      crates: copies.crates ?? DEFAULT_DOSSIER_COPIES.crates,
+      pickupTable: copies.pickupTable ?? DEFAULT_DOSSIER_COPIES.pickupTable,
+    });
     await this.uow.run(async () => {
       const previous = (await this.reader.current()) ?? DossierCopySettings.defaults();
       const next = DossierCopySettings.of({
         ...copies,
         crates: copies.crates ?? previous.copies.crates,
+        pickupTable: copies.pickupTable ?? previous.copies.pickupTable,
       });
       if (previous.equals(next)) {
         return;

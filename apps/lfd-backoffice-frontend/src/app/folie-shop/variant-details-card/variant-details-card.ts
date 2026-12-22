@@ -53,7 +53,7 @@ export function supplierReferenceOf(
 }
 
 /**
- * **Une déclinaison** (`plan-catalogue.md`, § 5.4, § 5.7) : son prix TTC,
+ * **Une déclinaison** (`le-catalogue.md`, § 5.4, § 5.7) : son prix TTC,
  * son colis (le sien, ou celui de sa catégorie), son GTIN, sa référence
  * fournisseur ; la déclinaison par défaut ; arrêter, réactiver, et supprimer
  * depuis l'arrêt. Le domaine juge la clé du GTIN et les valeurs nulles, dans

@@ -289,7 +289,7 @@ export interface PublicStorefrontPageView {
   readonly deliveryDoorImage?: StorefrontImage | null;
   /**
    * **Où la boutique montre les allergènes** — réglage global de la vitrine
-   * (Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`) :
+   * (Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`) :
    * `sheet`, sur la fiche ouverte seulement ; `gallery`, aussi en mention
    * compacte sur les cartes du rayon. Servi sur TOUTE page, pour que la
    * boutique le lise sans appel de plus. Absent d'un serveur d'avant : `sheet`.

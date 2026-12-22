@@ -25,7 +25,7 @@ import {
 
 /**
  * **Le prélèvement d'essai et nos établissements** (plan
- * `plan-prelevement-d-essai.md`) — famille `accounting`. Sujet : la société.
+ * `prelevement-sepa.md` § 7 bis) — famille `accounting`. Sujet : la société.
  * À part d'`accounting-phrases.ts`, qui dépasse déjà la taille d'un fichier.
  * Jamais d'IBAN ni de RUM : un essai se dit par son `EndToEndId` et le
  * `MsgId` de son envoi (`ESS-…`). Un fait d'avant l'envoi à plusieurs

@@ -47,7 +47,7 @@ l'article **exclusif**, qui n'est vendu que pendant une opération (D3).
 | Délai de commande      | `apps/lfd-api/src/lafoliecoffee/order-cutoffs/domain/deadline/judge-order-deadline.ts`                                                          | un garde pur ; le panier ferme sur sa ligne la plus urgente ; une dérogation n'ouvre que la **grâce** (`:98-103`).                                                                                                                                                  |
 | Abonnements            | `open-basket.handler.ts`                                                                                                                        | ne consulte pas le catalogue. Aucun générateur n'écrit encore de commande depuis un abonnement.                                                                                                                                                                     |
 | Fuseau                 | `packages/contracts/shared/src/paris-time.ts:98` (`localToInstant`), porte `lint:business-day`                                                  | la porte ne scanne que la tarification (`SCAN_ROOTS`, `business-day.mjs:57`).                                                                                                                                                                                       |
-| Images                 | le PIM porte ses images par **URL** et répond déjà à la médiathèque (`appBootstrap/pim-catalogue-media-carriers.ts`)                            | l'image d'une opération s'ajoute à ce compte, **dans** le PIM.                                                                                                                                                                                                      |
+| Images                 | le PIM porte ses images par **URL** et répond déjà à la médiathèque (`appBootstrap/wiring/media/pim-catalogue-media-carriers.ts`)               | l'image d'une opération s'ajoute à ce compte, **dans** le PIM.                                                                                                                                                                                                      |
 | Écriture au PIM        | `@AdminSurface("pim_catalog")`, `pim/journal/pim-journal.ts`, porte `lint:journal-tracked`                                                      | toute écriture journalise dans la même unité de travail.                                                                                                                                                                                                            |
 
 ## Les décisions
@@ -457,6 +457,6 @@ servies à la boutique et enregistrées dans des vitrines.
 
 - **Des créneaux propres à l'opération** (le 24 au matin seulement) :
   `[pickupFrom, pickupUntil]` borne les jours ; les heures restent celles de la
-  maison. Voir `plan-creneaux-de-retrait.md`.
+  maison. Voir `../commandes/passation/les-creneaux-de-retrait-public.md`.
 - **La production** : le fournil voit les bûches comme les autres articles,
   par article (D5). Une vue « par opération » viendrait en plus.

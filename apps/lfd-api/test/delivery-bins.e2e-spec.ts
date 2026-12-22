@@ -1,6 +1,6 @@
 /**
  * E2E des **bacs** — le catalogue des types et la grille des contenances
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 4 bis,
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 4 bis,
  * tranche A).
  *
  * Ce que seul l'e2e prouve : l'aller-retour par les colonnes et le volume
@@ -364,7 +364,7 @@ describe("les bacs — les droits", () => {
    * Régression (audit `documentation/livraisons/audit-2026-10-07.md`, B4) :
    * « + Nouveau bac », au poste de colisage, lit ces formats, et un rôle qui
    * colise sans droit de livraison prenait 403. La porte s'ouvre à l'ÉCRITURE
-   * du colisage — celle du panneau « Bacs » (`plan-droits-par-geste.md`, 5.3) —
+   * du colisage — celle du panneau « Bacs » (`droits-par-geste.md`, 5.3) —
    * et pas à sa lecture : le support, qui la porte, reste dehors.
    */
   it("🔴 qui colise lit les formats de bac, sans la grille ni l'écriture — lire le colisage n'y suffit pas", async () => {

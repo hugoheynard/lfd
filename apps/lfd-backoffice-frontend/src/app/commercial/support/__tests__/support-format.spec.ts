@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SupportRequestView } from '@lfd/contracts';
+import type { SupportRequestView } from '@lfd/backoffice-contracts';
 
 import { availabilityLabel, isLate, waitingLabel } from '../support-format';
 

@@ -6,7 +6,7 @@ import type { OrderCutoffRule } from "../../day/domain/services/latest-order-cut
  *
  * Depuis le 2026-10-21, l'heure limite générale DÉCLENCHE l'arrêt du plan :
  * le plan d'une journée s'arrête tout seul à la fin de son rattrapage, et un
- * arrêt à la main plus tôt est refusé (`limites-de-commande/plan-une-seule-heure.md`
+ * arrêt à la main plus tôt est refusé (`fournil/arret-du-plan.md`
  * §5). Le fournil a besoin de la connaître, elle vit au commerce. Il DÉCLARE
  * donc ce port — `production → b2b` est interdit —, le commerce l'implémente,
  * la racine de composition les relie. Toujours en vigueur : l'interrupteur

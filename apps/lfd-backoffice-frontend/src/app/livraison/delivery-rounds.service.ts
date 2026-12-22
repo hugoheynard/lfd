@@ -27,7 +27,7 @@ function stopUrl(roundId: string, stopId: string): string {
 }
 
 /**
- * **La composition des tournées** (`plan-preparation-de-tournee.md`, lot 3),
+ * **La composition des tournées** (`preparer-la-tournee.md`, lot 3),
  * sous `delivery_rounds`.
  *
  * Aucun état, et aucun nouvel essai : une écriture refusée parce que la

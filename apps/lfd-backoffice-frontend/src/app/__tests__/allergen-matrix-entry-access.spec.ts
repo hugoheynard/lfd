@@ -14,7 +14,7 @@ import { PushNotificationsService } from '../shared/push/push-notifications.serv
 
 /**
  * **L'entrée « Matrice des allergènes »** (Hugo, 2026-10-20 ; plan
- * `pim/plan-matrice-des-allergenes.md`, AM3) : à part, juste sous le
+ * `pim/la-matrice-des-allergenes.md`) : à part, juste sous le
  * Catalogue, au rail ET aux tuiles, ouverte par le SEUL droit
  * `allergen_matrix:read` — `pim_catalog` n'y mène pas.
  */

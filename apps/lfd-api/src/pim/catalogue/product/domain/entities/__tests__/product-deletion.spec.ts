@@ -8,7 +8,7 @@ import { isLiveStatus, Product, type ProductStatus } from "../product.js";
 
 /**
  * **Supprimer une fiche archivée** — un soft delete
- * (`documentation/pim/plan-effacer-une-fiche-archivee.md`, v4, points 2 et 7).
+ * (`documentation/pim/la-fiche-supprimee.md`, v4, points 2 et 7).
  * Un seul garde-fou : la fiche est archivée. Une supprimée ne redevient rien.
  */
 const open = (): Product =>

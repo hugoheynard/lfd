@@ -1,6 +1,6 @@
 /**
- * **La trace d'un geste d'outil agent** dans une charge de fait (plan
- * `documentation/droits-et-permissions/plan-outils-agent-droits.md`).
+ * **La trace d'un geste d'outil agent** dans une charge de fait (doc
+ * `documentation/droits-et-permissions/outils-agent-droits.md`).
  *
  * `via.agentTool` nomme l'outil WebMCP qui a écrit, lu dans l'en-tête
  * `x-lfd-agent-tool`. Une TRACE et non une preuve : l'en-tête vient du

@@ -172,7 +172,7 @@ function statusFactType(from: StaffStatus, to: "active" | "suspended"): JournalF
  *
  * `agentTool` — l'outil agent qui a écrit (en-tête `x-lfd-agent-tool`), ou
  * `null` depuis l'écran : il pose `via` sur chacun des faits de l'édition
- * (plan `plan-outils-agent-droits.md`).
+ * (`outils-agent-droits.md`).
  */
 export function staffUserEditFacts(
   id: string,

@@ -1,7 +1,6 @@
 /**
  * E2E **une version plus récente d'une fiche de fonction**
- * (`documentation/evenements/plan-evenements.md`, « Une version plus récente
- * d'une fiche »).
+ * (`documentation/evenements/les-evenements.md`, § 2 et § 5).
  *
  * Ce que seul le vrai SQL et le vrai stockage prouvent :
  * - l'ancienne s'archive et reste au stockage, la nouvelle prend son rang —

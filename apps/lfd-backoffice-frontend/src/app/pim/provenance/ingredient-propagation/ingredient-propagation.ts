@@ -27,7 +27,7 @@ const NO_KEPT: ReadonlySet<string> = new Set();
 
 /**
  * **Propager l'allergène d'un ingrédient à ses fiches** — le bandeau qui suit
- * l'enregistrement (plan `pim/plan-propager-allergenes-d-un-ingredient.md`, § 4).
+ * l'enregistrement (plan `pim/data-model/05-allergenes-gs1-inco.md`, § 4).
  *
  * Il lit l'aperçu du serveur pour le diff reçu, dit le message chiffré, ouvre
  * le détail, et applique. Rien ne s'applique sans le clic (D5). Muet tant que

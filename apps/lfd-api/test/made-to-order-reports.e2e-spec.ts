@@ -1,6 +1,6 @@
 /**
  * E2E des **rapports du sur mesure** (lot R de
- * `documentation/catalogue/plan-sur-mesure-partout.md`, § 5 ter).
+ * `documentation/catalogue/le-sur-mesure.md`, § 5 ter).
  *
  * Ce que seul le vrai Postgres prouve : les sommes SQL par état du marqueur
  * scellé (`order_lines.made_to_order`), le mois et le jour lus à l'heure de
@@ -66,7 +66,7 @@ function yesterdayMorning(): Date {
 
 /**
  * Une société au compte, à laquelle l'article sur mesure est attribué : sans
- * réservation, il n'est servi à aucun pro (D3, § 13 de `plan-articles-sur-mesure.md`).
+ * réservation, il n'est servi à aucun pro (D3, § 13 de `le-sur-mesure.md`).
  */
 async function customerOf(enseigne: string) {
   const pro = await proCompany(enseigne);

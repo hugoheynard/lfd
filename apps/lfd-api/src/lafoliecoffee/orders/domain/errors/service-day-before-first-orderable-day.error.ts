@@ -43,7 +43,7 @@ export function frenchServiceDayOf(day: string): string {
 
 /**
  * La journée demandée précède le premier jour commandable de la clientèle de
- * qui commande (**409**, plan `plan-premier-jour-commandable.md`, 2026-10-28).
+ * qui commande (**409**, `commandes/passation/ouverture-de-la-boutique.md`, 2026-10-28).
  *
  * Le message nomme la date et le geste de sortie : en choisir une autre. Un
  * GARDE : la boutique ne propose pas de jour plus tôt, et ce refus n'arrive

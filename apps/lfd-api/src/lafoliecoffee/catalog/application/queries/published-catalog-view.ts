@@ -136,7 +136,7 @@ function entryViewOf(
 
 /**
  * Ce que la cellule lit de la fiche et de la déclinaison, sans l'article :
- * l'audience est celle de la DÉCLINAISON (`plan-audience-par-declinaison.md`,
+ * l'audience est celle de la DÉCLINAISON (`les-declinaisons.md`,
  * AD1), celle de la fiche quand rien ne la porte.
  */
 function cellInputOf(

@@ -67,6 +67,13 @@ export const DELIVERY_PURCHASE_LIBRARY_FACTS = {
   "delivery_purchase_vehicle_candidate.reactivated": fact(
     payload({ subjectLabel: subjectLabel(), candidate: vehicle() }),
   ),
+  /**
+   * Le candidat est acheté (lot B6) : il est devenu un véhicule de la flotte,
+   * dont la création a son propre fait. La charge est la fiche du candidat.
+   */
+  "delivery_purchase_vehicle_candidate.purchased": fact(
+    payload({ subjectLabel: subjectLabel(), candidate: vehicle() }),
+  ),
   "delivery_purchase_bin_candidate.declared": fact(
     payload({ subjectLabel: subjectLabel(), candidate: bin() }),
   ),
@@ -77,6 +84,10 @@ export const DELIVERY_PURCHASE_LIBRARY_FACTS = {
     payload({ subjectLabel: subjectLabel(), candidate: bin() }),
   ),
   "delivery_purchase_bin_candidate.reactivated": fact(
+    payload({ subjectLabel: subjectLabel(), candidate: bin() }),
+  ),
+  /** Le format candidat est mis en service : il est devenu un type de bac (lot B6). */
+  "delivery_purchase_bin_candidate.purchased": fact(
     payload({ subjectLabel: subjectLabel(), candidate: bin() }),
   ),
   /**

@@ -167,6 +167,25 @@ describe("un rôle créé à l'écran s'attribue, et n'ouvre que ce qu'il accord
     expect(me).toMatchObject({ role: "vendeur-marche", roleLabel: "Rôle vendeur-marche" });
   });
 
+  /**
+   * Régression : changer une fiche vers un rôle livré écrivait aussi l'ancien
+   * enum, que plus rien ne lit et qu'une écriture sans lui aurait laissé
+   * périmé derrière la clé.
+   */
+  it("attribué un rôle livré : la clé seule, l'ancien enum à NULL", async () => {
+    const id = await person("livre", "commercial");
+
+    await admin()
+      .patch(`/admin/staff-users/${id}`)
+      .send({ firstName: "Test", lastName: "livre", email: "livre@lfc.test", role: "admin" })
+      .expect(204);
+
+    const stored = await ctx.prisma.staffUser.findUniqueOrThrow({ where: { id } });
+    expect(stored).toMatchObject({ roleKey: "admin", role: null });
+    const me = jsonBody<StaffMeView>(await ctx.asSub("livre").get("/admin/me").expect(200));
+    expect(me).toMatchObject({ role: "admin" });
+  });
+
   it("refuse une clé qu'aucune définition ne porte", async () => {
     const id = await person("marche", "commercial");
 
@@ -296,7 +315,7 @@ describe("le déclencheur tient `role_key` en phase de l'ancien code", () => {
   });
 
   /**
-   * Régression évitée (plan `plan-droits-par-geste.md`, 5.2) : une fiche sans
+   * Régression évitée (plan `droits-par-geste.md`, 5.2) : une fiche sans
    * clé résolvait ses droits par `ROLE_GRANTS[role]`, tableau du code. Depuis
    * le 2026-10-01, `role_key` est `NOT NULL` : sans `role` ni `role_key`, la
    * base refuse la fiche plutôt que d'inventer un rôle.

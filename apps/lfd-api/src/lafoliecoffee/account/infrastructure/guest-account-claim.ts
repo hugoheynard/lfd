@@ -26,9 +26,9 @@ interface GuestFile {
 }
 
 /**
- * **L'invité qui devient le compte** (R1 du plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * corrigé par son §7).
+ * **L'invité qui devient le compte** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter).
  *
  * Appelé par `UnknownSubjectAdmission` quand AUCUN compte connectable ne
  * porte l'adresse du jeton — la règle anti-doublon a déjà parlé. Si la
@@ -91,8 +91,13 @@ export class GuestAccountClaim {
    * 2026-09-14, Prisma 7.8).
    */
   private async guestFilesOf(email: string): Promise<readonly GuestFile[]> {
+    // Un jeton sans adresse ne reprend rien : la fiche sans adresse d'un
+    // particulier du comptoir (`''`) lui répondrait sinon.
+    if (normalizeEmail(email) === "") {
+      return [];
+    }
     const candidates = await this.prisma.user.findMany({
-      where: { auth0Sub: null, email: { equals: email.trim(), mode: "insensitive" } },
+      where: { auth0Sub: null, email: { equals: email.trim(), mode: "insensitive", not: "" } },
       select: { id: true, email: true },
     });
     const target = normalizeEmail(email);

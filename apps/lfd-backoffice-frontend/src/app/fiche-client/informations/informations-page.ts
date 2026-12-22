@@ -1,24 +1,33 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
+  Injector,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FoldAsideLayoutComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldInlineConfirmComponent,
   FoldCardComponent,
+  FoldElementTitleComponent,
+  FoldDisclosureComponent,
   FoldEmptyStateComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
+  FoldNavLayoutComponent,
   FoldPageSectionComponent,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
 } from 'fold-ng';
 import {
   CompanyActivationChecklist,
@@ -40,9 +49,14 @@ import { AdminCompaniesService } from '../../comptes-clients/admin-companies.ser
 import { CompanyDetailStore } from '../../comptes-clients/company-cache/company-detail.store';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { AccountDeletionZone } from '../account-deletion-zone/account-deletion-zone';
+import { AccountTerminationZone } from '../account-termination-zone/account-termination-zone';
 import { DeletedAccountBanner } from '../deleted-account-banner/deleted-account-banner';
 import { ActivationAside } from '../activation-aside/activation-aside';
 import { HolderPicker, type HolderChoice } from '../holder-picker/holder-picker';
+import {
+  PaymentRemovalsZone,
+  type PaymentRemovalKey,
+} from '../payment-removals-zone/payment-removals-zone';
 import { PaiementSection } from '../paiement-section/paiement-section';
 import { PayerBillingModeCard } from '../payer-billing-mode-card/payer-billing-mode-card';
 import { BillingModeChoice } from '../billing-mode-choice/billing-mode-choice';
@@ -55,6 +69,12 @@ import { FicheClientActions } from './fiche-client.actions';
 import { FicheClientFacade } from './fiche-client.facade';
 import { FicheClientPanels } from './fiche-client.panels';
 import { FicheClientStore } from './fiche-client.store';
+import {
+  informationTabs,
+  injectInformationTab,
+  tabOfStep,
+  type InformationTab,
+} from './information-tabs';
 import { followsBilling, openingSteps } from './activation-steps';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { SiteIdentityCard } from '../site-identity-card/site-identity-card';
@@ -67,11 +87,16 @@ import { GroupAccountCard } from '../group-account-card/group-account-card';
 import { InHousePayerCard } from '../in-house-payer-card/in-house-payer-card';
 import { KbisCertification } from '../kbis-certification/kbis-certification';
 import { frenchDay, kbisAgeNote, kbisAgeTone } from '../../comptes-clients/kbis-age-wording';
+import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { parisToday } from '../../shared/paris-today';
 import { kbisAgeOf } from '@lfd/backoffice-contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
+import { OPENING_PAYMENT_OPTIONS, type OpeningPayment } from './opening-payment';
 import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
+
+/** Le seuil où le bandeau de la fiche se resserre aussi. */
+const PHONE_QUERY = '(max-width: 768px)';
 
 /**
  * Fiche **détail** d'un compte client (staff) — reflète l'**état d'activation**
@@ -104,6 +129,7 @@ import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
     ReplacedWindowsAddresses,
   ],
   imports: [
+    NgTemplateOutlet,
     KbisCertification,
     GroupAccountCard,
     InHousePayerCard,
@@ -114,10 +140,16 @@ import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
     FoldCalloutComponent,
     FoldInlineConfirmComponent,
     FoldCardComponent,
+    FoldElementTitleComponent,
+    RouterLink,
+    FoldDisclosureComponent,
     FoldEmptyStateComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldNavLayoutComponent,
     FoldPageSectionComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
     ChorusRoutingCard,
     ChorusServiceCard,
     ExternalOrderNumberCard,
@@ -131,8 +163,10 @@ import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
     CompanyActivationChecklist,
     ActivationAside,
     AccountDeletionZone,
+    AccountTerminationZone,
     DeletedAccountBanner,
     PaiementSection,
+    PaymentRemovalsZone,
     FollowParentToggle,
     SiteIdentityCard,
     SiteNameCard,
@@ -162,6 +196,40 @@ export class InformationsPage {
    * boutons que le serveur refusait (audit livraisons, § 3.3).
    */
   protected readonly canManage = computed(() => this.permissions.can('b2b_companies:write'));
+
+  private readonly injector = inject(Injector);
+  private readonly tabState = injectInformationTab();
+
+  /** Un compte déjà supprimé n'a plus rien à supprimer : son onglet disparaît. */
+  protected readonly deletable = computed(() => {
+    const company = this.fiche.company();
+    return company !== null && company.archivedAt === null;
+  });
+
+  /** Ce que la section de paiement dit retirable, montré dans l'onglet Danger. */
+  protected readonly removals = computed(() => this.payment()?.dangerous() ?? []);
+  protected readonly removing = computed(() => this.payment()?.busy() ?? false);
+
+  protected removePayment(key: PaymentRemovalKey): void {
+    void this.payment()?.runDanger(key);
+  }
+
+  /** Un compte supprimé garde l'onglet tant qu'il lui reste un crédit ou un mandat. */
+  protected readonly hasDangerTab = computed(() => this.deletable() || this.removals().length > 0);
+
+  protected readonly tabItems = computed(() =>
+    informationTabs(this.fiche.libSteps(), this.hasDangerTab()),
+  );
+
+  /** L'onglet de l'adresse, ou « Identité » quand il n'est pas offert à ce compte. */
+  protected readonly activeTab = computed<InformationTab>(() => {
+    const wanted = this.tabState.tab();
+    return this.tabItems().some((tab) => tab.key === wanted) ? wanted : 'identity';
+  });
+
+  protected chooseTab(tab: InformationTab): void {
+    void this.tabState.choose(tab);
+  }
 
   /** Saisie d'ouverture — le strict nécessaire pour que la société existe. */
   protected readonly identityDraft = signal<CompanyIdentityDraft>(EMPTY_COMPANY_IDENTITY_DRAFT);
@@ -237,9 +305,22 @@ export class InformationsPage {
   protected readonly openingModeMissing = computed(() =>
     initialBillingModeMissing(this.openingMode()),
   );
-  /** Ouvrir demande l'enseigne ET le mode ; la liste d'ouverture ne compte que l'enseigne. */
+  /**
+   * Comment il paiera — rien de coché. Un organisme public n'a pas ce choix : il
+   * règle au compte, par virement, et l'activation le pose.
+   */
+  protected readonly openingPayment = signal<OpeningPayment | null>(null);
+  protected readonly paymentOptions = OPENING_PAYMENT_OPTIONS;
+  protected readonly openingPaymentMissing = computed(
+    () => this.openingNature() !== 'public' && this.openingPayment() === null,
+  );
+  /** Ouvrir demande l'enseigne, le paiement ET le mode ; la liste d'ouverture ne compte que l'enseigne. */
   protected readonly canOpen = computed(
-    () => this.canCreate() && this.natureBlocker() === '' && !this.openingModeMissing(),
+    () =>
+      this.canCreate() &&
+      this.natureBlocker() === '' &&
+      !this.openingPaymentMissing() &&
+      !this.openingModeMissing(),
   );
 
   /** Le mode choisi à l'activation ; un site suit celui de son principal et n'en choisit pas. */
@@ -301,22 +382,66 @@ export class InformationsPage {
       this.fiche.libSteps().length > 0,
   );
 
+  private readonly phone = narrowViewport(PHONE_QUERY);
+
+  /**
+   * L'encart et la barre des onglets se collent-ils au bandeau ? Au téléphone, sur
+   * un compte créé. Un compte supprimé dit d'abord qu'il l'est : rien ne passe
+   * avant son bandeau.
+   */
+  protected readonly glued = computed(() => this.phone() && this.deletable());
+
+  /** Résilier s'offre à un compte ouvert, en pause comprise : ni en attente, ni déjà clos. */
+  protected readonly terminable = computed(
+    () => this.fiche.status() !== 'pending' && this.fiche.status() !== 'terminated',
+  );
+
+  /**
+   * La carte d'état du compte. Au téléphone, le bandeau dit déjà le statut : elle
+   * n'y reste que si elle porte un geste à faire — activer, ou rendre l'accès.
+   */
+  protected readonly showsStatusCard = computed(() => {
+    const status = this.fiche.status();
+    return !this.fiche.draft() && (!this.glued() || status === 'pending' || status === 'suspended');
+  });
+
+  /** L'encart prend-il la forme d'une bande qui se replie ? */
+  protected readonly foldsChecklist = computed(() => this.glued() && this.showChecklist());
+
+  /** Déployée d'office sur un compte en attente : ces pièces y sont le travail à faire. */
+  protected readonly checklistOpen = linkedSignal(() => this.fiche.status() === 'pending');
+
+  /** La ligne de la bande (mots de Hugo, 2026-12-22). */
+  protected readonly checklistSummary = computed(() => {
+    const count = this.fiche.libSteps().length;
+    if (count === 0) {
+      return this.checklistReady() ? 'Dossier complet' : 'Dossier incomplet';
+    }
+    return `Dossier incomplet · ${count} action${count > 1 ? 's' : ''} à mener`;
+  });
+
   /** La section des moyens de paiement, où se règlent le RIB et le mandat. */
   private readonly payment = viewChild(PaiementSection);
   /** La carte Chorus Pro, que l'étape « Fiche Chorus relevée » amène sous les yeux. */
   private readonly chorus = viewChild(ChorusRoutingCard);
 
   /**
-   * Le geste d'une ligne de l'encart. Le RIB et le mandat n'ont pas de panneau :
-   * ils vivent dans la section de paiement, qu'on amène sous les yeux.
+   * Le geste d'une ligne de l'encart : d'abord l'onglet où l'étape se règle,
+   * puis son geste. Le RIB, le mandat et la fiche Chorus n'ont pas de panneau,
+   * on amène leur carte sous les yeux — et une carte ne défile qu'affichée,
+   * d'où l'attente du rendu.
    */
-  protected onStepAction(key: string): void {
+  protected async onStepAction(key: string): Promise<void> {
+    const tab = tabOfStep(key);
+    if (tab !== null && tab !== this.activeTab()) {
+      await this.tabState.choose(tab);
+    }
     if (key === 'bank_account' || key === 'mandate') {
-      this.payment()?.reveal(key);
+      afterNextRender(() => this.payment()?.reveal(key), { injector: this.injector });
       return;
     }
     if (key === 'chorus') {
-      this.chorus()?.reveal();
+      afterNextRender(() => this.chorus()?.reveal(), { injector: this.injector });
       return;
     }
     this.fiche.openStep(key);
@@ -428,6 +553,7 @@ export class InformationsPage {
       this.identityDraft(),
       this.holder(),
       this.openingMode(),
+      this.openingNature() === 'public' ? null : this.openingPayment(),
     );
     if (id !== null) {
       void this.router.navigate(['/comptes-clients', id, 'informations'], { replaceUrl: true });

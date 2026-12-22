@@ -18,7 +18,7 @@ import {
  * Trois variantes bâties : `min_quantity`, la reprise du `minQuantity` d'une
  * règle de prix (jugée sur la quantité de la ligne, et 4ᵉ critère de
  * spécificité) ; `weekly_hours`, les jours et heures
- * (`documentation/promotions/plan-jours-et-heures.md`) ; `min_basket`, le
+ * (`documentation/promotions/promotions.md`, § 2.18) ; `min_basket`, le
  * panier minimum d'une promotion « Livraison offerte », en centimes HT, jugé
  * sur la base du franco (`frais-et-livraison-offerte.md`). Première
  * commande, code promo, limite d'usage sont prévus : chacun sera une variante

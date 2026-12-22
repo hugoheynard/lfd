@@ -87,7 +87,7 @@ const BASE_COLUMNS: readonly FoldTableColumn[] = [
 
 /**
  * **Comptabilité › Prélèvement d'essai** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`) —
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis) —
  * générer un `pain.008` d'un ou plusieurs débits sur nos établissements, le
  * télécharger, et suivre les essais : « à rembourser » si la banque a pu
  * prélever (Q4), rejet ou retour rattaché, « Marqué remboursé ».

@@ -3,7 +3,7 @@ import type { ReferenceStatus } from "../../../shared/domain/reference-status.js
 /**
  * Ce qu'il faut savoir d'une catégorie pour ranger une autre catégorie sous
  * elle : son état, et la chaîne de ses ancêtres. Un **fait** apporté à
- * l'agrégat, qui décide (`plan-catalogue.md`, § 5.3).
+ * l'agrégat, qui décide (`le-catalogue.md`, § 5.3).
  */
 export interface CategoryParent {
   readonly id: string;

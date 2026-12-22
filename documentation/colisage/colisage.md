@@ -55,13 +55,13 @@ flowchart LR
   BOOT -- "relie les ports" --> PACK
 ```
 
-| Canal                          | Déclaré par | Ce qu'il porte                                                                                                                                              | Implémenté par                                                                   |
-| ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `production/channels/packing/` | le fournil  | les cinq faits (§2.1), et les lecteurs `QualityHeldOrdersReader`, `PlannedDestinationsReader` (que le colisage lit)                                         | le fournil (`appBootstrap/packing-feed.module.ts`)                               |
-| idem                           | le fournil  | `PackedOrdersReader` (« cette commande est-elle colisée ? », pour l'état du jour et le contrôle qualité) et `PackingDayVersionReader` (la version du poste) | le colisage (`PrismaPackedOrdersReader`, `PrismaPackingDayVersionReader`)        |
-| idem                           | le fournil  | `ArrestedPlanHold` (2026-11-02) : le verrou PARTAGÉ de la journée, tenu jusqu'au `COMMIT` du geste ; rend « le plan est-il arrêté ? »                       | le fournil (`PrismaArrestedPlanHold`, relié par `packing-feed.module.ts`)        |
-| `packing/channels/delivery/`   | le colisage | `BinDesk` : déclarer, annuler, partager un bac ; proposer ; contenances ; moitiés libres ; `assertAtHand` (aucun bac chargé ni tournée partie) ; `liveBins` | la livraison (`DeliveryBinDesk`, `appBootstrap/packing-delivery-feed.module.ts`) |
-| idem                           | le colisage | `ContainerManagedOrders` : l'annulation d'un bac par la livraison refuse une commande que le colisage tient (seule route restante depuis le 2026-10-10)     | le colisage (`PrismaContainerManagedOrders`)                                     |
+| Canal                          | Déclaré par | Ce qu'il porte                                                                                                                                              | Implémenté par                                                                                  |
+| ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `production/channels/packing/` | le fournil  | les cinq faits (§2.1), et les lecteurs `QualityHeldOrdersReader`, `PlannedDestinationsReader` (que le colisage lit)                                         | le fournil (`appBootstrap/wiring/production/packing-feed.module.ts`)                            |
+| idem                           | le fournil  | `PackedOrdersReader` (« cette commande est-elle colisée ? », pour l'état du jour et le contrôle qualité) et `PackingDayVersionReader` (la version du poste) | le colisage (`PrismaPackedOrdersReader`, `PrismaPackingDayVersionReader`)                       |
+| idem                           | le fournil  | `ArrestedPlanHold` (2026-11-02) : le verrou PARTAGÉ de la journée, tenu jusqu'au `COMMIT` du geste ; rend « le plan est-il arrêté ? »                       | le fournil (`PrismaArrestedPlanHold`, relié par `packing-feed.module.ts`)                       |
+| `packing/channels/delivery/`   | le colisage | `BinDesk` : déclarer, annuler, partager un bac ; proposer ; contenances ; moitiés libres ; `assertAtHand` (aucun bac chargé ni tournée partie) ; `liveBins` | la livraison (`DeliveryBinDesk`, `appBootstrap/wiring/packing/packing-delivery-feed.module.ts`) |
+| idem                           | le colisage | `ContainerManagedOrders` : l'annulation d'un bac par la livraison refuse une commande que le colisage tient (seule route restante depuis le 2026-10-10)     | le colisage (`PrismaContainerManagedOrders`)                                                    |
 
 `production → packing` et `packing → delivery` restent interdits : le fournil
 publie sans savoir qui écoute, et le colisage déclare `BinDesk` sans savoir qui
@@ -382,7 +382,7 @@ déclaré et implémenté ici, implémentation `PackingSheetWithdrawalDesk`).
   quand le bac est fermé, et la Supervision compte les annulées après l'arrêt.
 
 - **Envoyer en boutique** (lot A1.4, bâti, pas encore commité ; plan
-  [`plan-a1-4-envoyer-en-boutique.md`](../commandes/annulation/plan-a1-4-envoyer-en-boutique.md)) :
+  [`../commandes/annulation/envoyer-la-reserve-en-boutique.md`](../commandes/annulation/envoyer-la-reserve-en-boutique.md)) :
   la réserve gagne `packing_stock.sent_to_shop`, et le libre devient
   reçu − rendu − au bac − envoyé en boutique − réservé.
   `PackingStock.sendToShop` refuse au-delà du libre

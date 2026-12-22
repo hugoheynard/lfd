@@ -15,7 +15,7 @@ export type ZoneWindows =
 /**
  * **Les fenêtres générées** d'une grille pour un jour — `null` = sans jour
  * choisi, les seules règles « tous les jours » (plan
- * `plan-fenetres-par-zone.md`, § 1 et § 3.3). Pure.
+ * `fenetres-de-livraison.md`, § 1 et § 3.3). Pure.
  *
  * - `slot` : chaque règle du jour découpée en morceaux
  *   `[start + k·pas, start + (k+1)·pas]`, du plus tôt au plus tard ;

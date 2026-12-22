@@ -11,7 +11,7 @@ import {
 
 /**
  * **Les fiches de fonction des événements du jour, lues pour le dossier**
- * (`documentation/evenements/plan-evenements.md`) — celles **en vigueur** à
+ * (`documentation/evenements/les-evenements.md`) — celles **en vigueur** à
  * chaque tirage : une fiche remplacée sort dans sa version la plus récente.
  *
  * Si les événements ne répondent pas, la panne est journalisée et le service

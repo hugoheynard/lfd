@@ -6,7 +6,7 @@ import { DeleteProductCommand } from "../lifecycle/delete-product.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 
 /**
- * **Supprimer une fiche archivée** (`documentation/pim/plan-effacer-une-fiche-archivee.md`,
+ * **Supprimer une fiche archivée** (`documentation/pim/la-fiche-supprimee.md`,
  * v4) — sous le même préfixe et le même mur que les fiches, dans son propre
  * contrôleur : `ProductController` dépasse déjà la taille d'un fichier.
  *

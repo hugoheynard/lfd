@@ -97,7 +97,7 @@ ligne. Le reçu sans commande est dans le menu de chaque ligne de la table.
   (`application/day-shelf-stock.ts:20`) est le seul à lui passer les
   prélèvements, lus par `ShelfDrawsReader` (déclaré par le réassort,
   implémenté par les commandes, relié par
-  `apps/lfd-api/src/appBootstrap/shelf-draws-feed.module.ts` depuis le 2026-11-03 — un
+  `apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/shelf-draws-feed.module.ts` depuis le 2026-11-03 — un
   câblage dans `OrdersModule` ferait un cycle). La Supervision les lit en
   une fois pour la journée (`drawsOn`, `DayShelfStock.allOn`), plus point
   par point.

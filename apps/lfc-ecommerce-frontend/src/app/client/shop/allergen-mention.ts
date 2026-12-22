@@ -13,7 +13,7 @@ export interface AllergenMentionForms {
 /**
  * **La mention compacte d'une carte du rayon** — quand la vitrine montre les
  * allergènes « aussi dans la galerie » (Hugo, 2026-10-27,
- * `plan-allergenes-en-boutique.md`). Des phrases, dans l'ordre de la fiche :
+ * `pim/data-model/05-allergenes-gs1-inco.md`). Des phrases, dans l'ordre de la fiche :
  * les allergènes (ou « Aucun allergène », déclaré ; ou « Information précise
  * non disponible » sous précaution) d'abord, les traces ensuite — jamais les
  * traces seules. La carte coupe à l'affichage ; le texte reste entier pour

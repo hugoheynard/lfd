@@ -50,7 +50,7 @@ describe("variantGaps", () => {
 
   /**
    * La déclaration d'allergènes n'est plus un manque (2026-10-27,
-   * `plan-allergenes-jamais-bloquants.md`) : la règle ne la lit plus du tout,
+   * `pim/data-model/05-allergenes-gs1-inco.md`) : la règle ne la lit plus du tout,
    * l'absence se sert par précaution (`effective-allergens.ts`).
    */
   it("ne compte plus les allergènes parmi les manques", () => {

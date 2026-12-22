@@ -28,6 +28,7 @@ export const SUPPLEMENT_ORIGIN: SupplementOrigin = {
   principal: null,
   placedByUserId: "usr_buyer",
   buyerKind: "registered",
+  promotionBuyerKind: "registered",
   fulfillment: {
     method: "delivery",
     deliveryZoneId: "zone_1",

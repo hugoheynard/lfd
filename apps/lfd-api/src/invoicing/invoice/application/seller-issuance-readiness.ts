@@ -23,7 +23,7 @@ export class SellerIssuanceReadiness extends IssuanceReadiness {
     return partyRefusals(
       seller?.facts ?? null,
       query.buyer,
-      settlementKindOf(query.paymentMeans, query.nothingDue ?? false),
+      settlementKindOf(query.paymentMeans, query.nothingDue ?? false, query.prepaid ?? false),
       { requirement: query.commitmentRequirement, commitment: query.budgetCommitment },
       query.references,
       query.buyerKind,

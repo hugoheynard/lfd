@@ -42,13 +42,21 @@ const MEASURE_ID = "measure";
  * relation.
  *
  * Le règlement suit `ON_ACCOUNT_ORDER` (`prisma-counter-account-outstanding.reader.ts`,
- * relu le 2026-11-29) : la caisse de la boutique, sinon au compte quand rien
- * n'est dû en ligne (`not_required`), sinon la carte.
+ * relu le 2026-11-29) : le lieu hors de chez nous d'abord — la caisse de la
+ * boutique (`shop_till` et `shop_till_prepaid`, la même caisse), ou
+ * l'application tierce —, sinon au compte quand rien n'est dû en ligne
+ * (`not_required`), sinon la carte. Chaque lieu est nommé : un lieu inconnu
+ * rend `NULL`, que `settlementOf` refuse plutôt que de le ranger au compte.
  */
 function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): Prisma.Sql {
   return Prisma.sql`
     SELECT o."fulfillment_method"::text AS fulfillment,
-           CASE WHEN o."settlement_venue" = 'shop_till' THEN 'shop_till'
+           CASE WHEN o."settlement_venue" IS NOT NULL THEN
+                  CASE o."settlement_venue"::text
+                    WHEN 'shop_till' THEN 'shop_till'
+                    WHEN 'shop_till_prepaid' THEN 'shop_till'
+                    WHEN 'third_party_app' THEN 'third_party_app'
+                  END
                 WHEN o."payment_status" = 'not_required' THEN 'account'
                 ELSE 'card' END AS settlement,
            to_char(date_trunc('week', o."requested_delivery_date"::timestamp), 'YYYY-MM-DD') AS week_start,
@@ -95,7 +103,7 @@ const COUNTS = Prisma.sql`COUNT(*)::int AS served,
 
 interface CellRow {
   readonly fulfillment: string;
-  readonly settlement: string;
+  readonly settlement: string | null;
   readonly served: number;
   readonly adjusted: number;
   readonly suffering: number;
@@ -204,10 +212,10 @@ function fulfillmentOf(value: string): FlowRateFulfillment {
   return known;
 }
 
-function settlementOf(value: string): FlowRateSettlement {
+function settlementOf(value: string | null): FlowRateSettlement {
   const known = FLOW_RATE_SETTLEMENTS.find((settlement) => settlement === value);
   if (known === undefined) {
-    throw new UnknownFlowRateModeError("règlement", value);
+    throw new UnknownFlowRateModeError("règlement", value ?? "lieu de règlement inconnu");
   }
   return known;
 }

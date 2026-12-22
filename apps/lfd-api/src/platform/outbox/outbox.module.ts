@@ -30,8 +30,8 @@ import { ReplayOutboxDeliveryHandler } from "./replay-outbox-delivery.handler.js
 import { SweepOutboxHandler } from "./sweep-outbox.handler.js";
 
 /**
- * La **boîte d'envoi** (plan `documentation/journalisation/plan-boite-d-envoi.md`,
- * BE1) : écrire un fait dans la transaction, le livrer au moins une fois, ne
+ * La **boîte d'envoi** (`documentation/journalisation/la-boite-d-envoi.md`) :
+ * écrire un fait dans la transaction, le livrer au moins une fois, ne
  * l'appliquer qu'une fois. `@Global` : les émetteurs injectent `DurablePublisher` sans réimport.
  */
 @Global()

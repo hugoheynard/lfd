@@ -16,8 +16,8 @@ import {
 /**
  * **La facture carte, acquittée** (lot E5a, plan
  * `facture-carte-et-remboursements.md`) : le moyen « carte »
- * (UNTDID 4461 code 48) et le déjà payé (BT-113) vont ensemble ; le reste dû
- * est nul. Les dates ne sont comparées qu'entre elles.
+ * (UNTDID 4461 code 48) porte le déjà payé (BT-113), qui ne vient qu'avec
+ * lui ; le reste dû est nul. Les dates ne sont comparées qu'entre elles.
  */
 
 const TTC = breakdownOf(LINES).totalCents;
@@ -28,7 +28,7 @@ function cardInput(overrides: Parameters<typeof issueInput>[0] = {}) {
     orders: [{ reference: "ORD-001", receivedOn: "2026-09-29" }],
     dueOn: ISSUED_ON,
     paymentMeans: { code: BANK_CARD },
-    prepayment: { amountCents: TTC, paidOn: PAID_ON },
+    prepayment: { amountCents: TTC, paidOn: PAID_ON, roundingCents: 0 },
     ...overrides,
   });
 }
@@ -38,12 +38,17 @@ describe("Invoice — la facture carte acquittée", () => {
     const invoice = Invoice.issue(cardInput());
 
     expect(invoice.isPrepaid).toBe(true);
-    expect(invoice.toState().prepayment).toEqual({ amountCents: TTC, paidOn: PAID_ON });
+    expect(invoice.toState().prepayment).toEqual({
+      amountCents: TTC,
+      paidOn: PAID_ON,
+      roundingCents: 0,
+    });
     expect(Invoice.restore(invoice.toState()).toState()).toEqual(invoice.toState());
   });
 
-  it("refuse la carte sans montant payé, et le montant payé sans la carte", () => {
-    expect(() => Invoice.issue(cardInput({ prepayment: null }))).toThrow(InvalidInvoiceError);
+  it("refuse le montant payé sans la carte", () => {
+    // La carte sans montant payé est la facture à payer par son lien,
+    // éprouvée par `invoice-card-to-pay.spec.ts`.
     expect(() => Invoice.issue(cardInput({ paymentMeans: null }))).toThrow(InvalidInvoiceError);
     expect(() =>
       Invoice.issue(cardInput({ paymentMeans: { code: "59", mandateReference: "RUM-1" } })),
@@ -51,9 +56,9 @@ describe("Invoice — la facture carte acquittée", () => {
   });
 
   it("refuse un déjà payé au-delà du TTC, nul, ou payé après l'émission", () => {
-    const over = { amountCents: TTC + 1, paidOn: PAID_ON };
-    const zero = { amountCents: 0, paidOn: PAID_ON };
-    const later = { amountCents: TTC, paidOn: "2026-10-01" };
+    const over = { amountCents: TTC + 1, paidOn: PAID_ON, roundingCents: 0 };
+    const zero = { amountCents: 0, paidOn: PAID_ON, roundingCents: 0 };
+    const later = { amountCents: TTC, paidOn: "2026-10-01", roundingCents: 0 };
     for (const prepayment of [over, zero, later]) {
       expect(() => Invoice.issue(cardInput({ prepayment }))).toThrow(InvalidInvoiceError);
     }

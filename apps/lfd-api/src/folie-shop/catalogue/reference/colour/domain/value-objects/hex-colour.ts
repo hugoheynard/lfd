@@ -3,7 +3,7 @@ import { InvalidHexColourError } from "../errors/colour-errors.js";
 const HEX = /^#[0-9A-F]{6}$/u;
 
 /**
- * La **pastille** d'une couleur, `#RRGGBB` (`plan-catalogue.md`, § 5.5).
+ * La **pastille** d'une couleur, `#RRGGBB` (`le-catalogue.md`, § 5.5).
  *
  * Rangée en majuscules : `#1a1a1a` et `#1A1A1A` sont la même couleur, et une
  * seule écriture évite qu'un changement de casse passe pour un changement.

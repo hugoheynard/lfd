@@ -18,6 +18,11 @@
   gap: var(--fold-space-md);
 }
 
+/* Une partie qu'on ne retire pas : son nom, sans case. */
+.fixed {
+  align-self: center;
+}
+
 .count {
   flex: 0 0 7rem;
 }

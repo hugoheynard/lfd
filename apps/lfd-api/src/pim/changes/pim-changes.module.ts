@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { DayVersionsModule } from "../../platform/day-versions/day-versions.module.js";
-import { PimDatabaseModule } from "../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../database/pim-database.module.js";
 import { PimContents, VersionedPimContents } from "./application/pim-contents.js";
 import { PimVersionSource } from "./application/pim-version.source.js";
 import { PrunePimChangesHandler } from "./application/prune-pim-changes.js";
@@ -17,7 +17,7 @@ import { PrismaPimChangePruner } from "./infrastructure/prisma-pim-change.pruner
  *
  * Il tient le journal `pim.pim_change` (lu, balayé — jamais écrit : ses
  * lignes naissent des déclencheurs), la source globale `pim` que
- * `appBootstrap/day-version-sources.module.ts` relie au registre, et
+ * `appBootstrap/wiring/platform/day-version-sources.module.ts` relie au registre, et
  * {@link PimContents}, la porte par laquelle les lectures du référentiel
  * servent leur contenu depuis l'objet tant que le numéro ne bouge pas.
  *

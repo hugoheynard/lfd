@@ -85,7 +85,7 @@ export interface PublishedVariantView {
   readonly public: PublishedPublicCellView;
   /**
    * L'audience de CETTE déclinaison, sur laquelle ses deux cellules sont
-   * jugées (`plan-audience-par-declinaison.md`, AD1) — celle de la fiche
+   * jugées (`les-declinaisons.md`, AD1) — celle de la fiche
    * quand la déclinaison la suit. Le serveur l'envoie toujours ; facultative
    * pour que les doublures d'écran d'avant elle restent valides.
    */

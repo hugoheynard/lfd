@@ -1,0 +1,85 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Modes de paiement des comptes pros"
+    subtitle="Combien de comptes règlent ainsi, et ce qu’ils pèsent dans le CA pro"
+  >
+    <fold-info
+      titleAction
+      label="Comment se compte un mode de paiement"
+      text="Les comptes pros qui ont commandé sur la période ; les particuliers, qui règlent en ligne, n’y sont pas. Un compte est rangé dans le mode qui porte le plus de son CA ; le CA, lui, est réparti commande par commande. Une commande au compte prend le moyen que son payeur avait ce jour-là : un changement de moyen ne réécrit pas le passé. « Moyen à confirmer » : le client est au compte, mais personne n’a dit comment il règle."
+    />
+  </fold-element-title>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des modes de paiement…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les modes de paiement">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (chart(); as option) {
+        <app-chart [option]="option" height="180px" aria-hidden="true" />
+      }
+      <fold-data-table
+        narrowLayout="cards"
+        caption="Modes de paiement des comptes pros"
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+        [empty]="empty"
+      >
+        <ng-template foldCell="label" let-row>{{ row.label }}</ng-template>
+        <ng-template foldCell="accounts" let-row>{{ row.accounts }}</ng-template>
+        <ng-template foldCell="accountsPercent" let-row>{{ row.accountsPercent }}</ng-template>
+        <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+        <ng-template foldCell="revenuePercent" let-row>{{ row.revenuePercent }}</ng-template>
+        <ng-template foldCell="delta" let-row>{{ row.delta }}</ng-template>
+      </fold-data-table>
+    }
+  }
+</fold-card>
+
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Évolution des modes de paiement"
+    subtitle="La part de chaque mode, sur 12 mois ou 8 semaines"
+  />
+  <div class="controls">
+    <fold-view-toggle
+      ariaLabel="Mesure de l’évolution"
+      size="sm"
+      [options]="measureOptions"
+      [value]="measure()"
+      (valueChange)="chooseMeasure($event)"
+    />
+    <fold-view-toggle
+      ariaLabel="Pas de temps de l’évolution"
+      size="sm"
+      [options]="grainOptions"
+      [value]="grain()"
+      (valueChange)="chooseGrain($event)"
+    />
+  </div>
+  @switch (trendState()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’évolution…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger l’évolution">
+        <button foldButton (click)="loadTrend()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (trendChart(); as option) {
+        <app-chart [option]="option" height="320px" />
+      } @else {
+        <fold-empty-state title="Aucune vente à un pro sur ces périodes." />
+      }
+    }
+  }
+</fold-card>

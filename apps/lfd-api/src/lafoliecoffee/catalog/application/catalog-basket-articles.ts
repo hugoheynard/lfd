@@ -12,7 +12,7 @@ import { SaleOperations } from "./sale-operations.service.js";
  * **Ce que les paniers récurrents demandent du catalogue** — le port qu'ils
  * déclarent, implémenté par le catalogue avec ses propres règles : l'unité de
  * vente, les opérations datées (D6), et le mur des articles réservés
- * (`plan-articles-sur-mesure.md`, § 6).
+ * (`le-sur-mesure.md`, § 6).
  */
 @Injectable()
 export class CatalogBasketArticles extends BasketArticles {

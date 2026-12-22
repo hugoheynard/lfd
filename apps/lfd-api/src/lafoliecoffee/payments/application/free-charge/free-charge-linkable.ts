@@ -25,7 +25,7 @@ const UNPAYABLE: Readonly<Record<Exclude<PaymentLinkStatus, "open">, "settled" |
 /**
  * **« Combien, et pour qui ? » pour une demande de paiement libre** (plan du lien vers
  * un sujet, §5.2) — l'implémentation `free_charge` de `LinkableSubject`,
- * reliée par `appBootstrap/pay-link-feed.module.ts`.
+ * reliée par `appBootstrap/wiring/payment/pay-link-feed.module.ts`.
  *
  * Payable tant qu'elle est ouverte : son montant, son libellé en référence,
  * le nom de la société en payeur, le libellé de l'origine en bénéficiaire,

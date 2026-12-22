@@ -5,9 +5,8 @@ import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 export const PRODUCTION_DAY_CLOSED = "production.day_closed";
 
 /**
- * **Une journée de fabrication vient d'être arrêtée** — fait DURABLE depuis le
- * 2026-10-04 (plan `documentation/journalisation/plan-boite-d-envoi.md`, §7 :
- * la clôture est le premier client de la boîte d'envoi).
+ * **Une journée de fabrication vient d'être arrêtée** — fait DURABLE, écrit
+ * dans la boîte d'envoi (`documentation/journalisation/la-boite-d-envoi.md`).
  *
  * Le fait appartient à la production : c'est elle qui décide qu'une journée
  * bascule. Le commerce l'apprend et en tire ses conséquences — ses commandes

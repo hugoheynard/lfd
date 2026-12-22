@@ -54,17 +54,23 @@
                 <fold-element-title
                   variant="title"
                   [title]="candidate.name"
-                  [subtitle]="
-                    candidate.archivedAt === null
-                      ? price(candidate.priceCentsExclVat)
-                      : price(candidate.priceCentsExclVat) +
-                        ' · ' +
-                        archivedOn(candidate.archivedAt)
-                  "
+                  [subtitle]="price(candidate.priceCentsExclVat) + life(candidate)"
                 >
                   @if (canWrite()) {
                     <div titleAction class="library-actions">
                       @if (candidate.archivedAt === null) {
+                        @if (canBuy() && candidate.purchasedAt === null) {
+                          <button
+                            foldButton
+                            emphasis="soft"
+                            size="sm"
+                            [disabled]="busyId() !== null"
+                            (click)="addToFleet(candidate)"
+                            data-add-to-fleet
+                          >
+                            Ajouter à la flotte
+                          </button>
+                        }
                         <button
                           foldButton
                           emphasis="outline"
@@ -175,17 +181,23 @@
                 <fold-element-title
                   variant="title"
                   [title]="candidate.name"
-                  [subtitle]="
-                    candidate.archivedAt === null
-                      ? price(candidate.unitPriceCentsExclVat) + ' l’unité'
-                      : price(candidate.unitPriceCentsExclVat) +
-                        ' l’unité · ' +
-                        archivedOn(candidate.archivedAt)
-                  "
+                  [subtitle]="price(candidate.unitPriceCentsExclVat) + ' l’unité' + life(candidate)"
                 >
                   @if (canWrite()) {
                     <div titleAction class="library-actions">
                       @if (candidate.archivedAt === null) {
+                        @if (canBuy() && candidate.purchasedAt === null) {
+                          <button
+                            foldButton
+                            emphasis="soft"
+                            size="sm"
+                            [disabled]="busyId() !== null"
+                            (click)="putIntoService(candidate)"
+                            data-put-into-service
+                          >
+                            Mettre en service
+                          </button>
+                        }
                         <button
                           foldButton
                           emphasis="outline"

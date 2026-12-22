@@ -2,7 +2,7 @@ import { perAccountThrottleGuard } from "../../../platform/security/per-account-
 
 /**
  * Le débit de `POST /me/password-link` : **trois demandes par heure et par
- * compte** (plan `documentation/auth-inscription/plan-page-mon-profil.md`, §3).
+ * compte** (`documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »).
  *
  * Trois, parce que le geste légitime se répète : on ne reçoit rien, on
  * regarde dans les indésirables, on redemande. Deux serait déjà frustrant. Une

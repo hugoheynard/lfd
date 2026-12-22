@@ -25,6 +25,15 @@ export const ACCOUNTING_FACTS = {
   /** Le mode de facturation d'un payeur est programmé, ou annulé (§16.6-7). */
   payerBillingModeChanged: "payer.billing_mode_changed",
   payerCollectionMeansChanged: "payer.collection_means_changed",
+  /**
+   * La facture des paiements par carte d'un payeur — par commande ou
+   * regroupée — est programmée, ou posée immédiatement ; ou un programmé
+   * est annulé (`plan-facture-carte-regroupee.md`, § 3.2).
+   */
+  payerCardInvoicingChanged: "payer.card_invoicing_changed",
+  payerCardInvoicingCancelled: "payer.card_invoicing_cancelled",
+  /** La facture regroupée d'un payeur n'est pas partie à sa clôture (§ 8.3). */
+  payerCardGroupedInvoiceBlocked: "payer.card_grouped_invoice_blocked",
   /** Le code comptable d'un payeur est validé, et figé. */
   payerLedgerCodeAssigned: "payer.ledger_code_assigned",
   /** Un fichier de l'export comptable est généré, pour toujours. */
@@ -103,7 +112,7 @@ export const ACCOUNT_BANK_EXPORT_FACT_TYPES = {
 
 /**
  * Les faits du prélèvement d'essai et de nos établissements (plan
- * `plan-prelevement-d-essai.md`). Sujet : la société ; JAMAIS un IBAN ni une RUM.
+ * `prelevement-sepa.md` § 7 bis). Sujet : la société ; JAMAIS un IBAN ni une RUM.
  */
 export const COLLECTION_TEST_FACT_TYPES = {
   establishmentDeclared: "collection.own_establishment_declared",

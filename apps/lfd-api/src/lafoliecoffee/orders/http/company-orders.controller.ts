@@ -48,9 +48,9 @@ export class CompanyOrdersController {
   /**
    * Liste les commandes de l'entreprise (membre) — et, pour son `owner` ou
    * son `admin`, celles de ses sites, chacune avec son site et son auteur
-   * (lot C1 de `plan-commandes-des-sites.md`). `?site=` restreint à une
+   * (`commandes-des-sites.md`). `?site=` restreint à une
    * société du périmètre ; `?from=&to=` bornent le jour de retrait/livraison,
-   * inclus (`plan-recapitulatif-des-commandes.md`, §6.6).
+   * inclus (`commandes/boutique/le-recapitulatif-des-commandes.md`).
    *
    * 🔴 **Rétrécie** — cf. {@link OrdersController.mine}. Le mur de cette route
    * protège une entreprise d'une autre ; il ne protégeait pas la machinerie de
@@ -84,7 +84,7 @@ export class CompanyOrdersController {
 
   /**
    * Le récapitulatif des commandes sélectionnées — une LECTURE, en `POST`
-   * parce que la sélection va dans le corps (`plan-recapitulatif-des-commandes.md`,
+   * parce que la sélection va dans le corps (`commandes/boutique/le-recapitulatif-des-commandes.md`,
    * §6.5). Même mur que la liste ; un id hors du mur → 404 qui le nomme.
    * `format` : `json` (l'écran), `pdf` (A4, lot R2) ou `csv` (tableur, lot R2) —
    * les trois sous les mêmes refus, le nom du fichier dans `Content-Disposition`.

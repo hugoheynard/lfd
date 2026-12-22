@@ -15,6 +15,7 @@
 
 <span class="co-name">
   {{ line().productName }}
+  <app-option-mention [line]="line()" />
   @if (line().awaitingProduction) {
     <app-awaiting-badge />
   }

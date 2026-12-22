@@ -102,7 +102,7 @@ export function vitrineItemOf(
   // Les allergènes et les prix au kilo de la boutique ne vont pas à
   // l'agence : son flux n'a pas été élargi (cf. `VitrineItemView`).
   // L'unité de vente non plus (P4 de `vente-au-poids.md`, 2026-10-28), ni la
-  // quantité minimale (M2 de `plan-quantite-minimale.md`, 2026-10-29), ni
+  // quantité minimale (M2 de `la-quantite-minimale.md`, 2026-10-29), ni
   // le multiple de commande (`plan-multiple-de-commande.md`), ni
   // les promotions qu'un acheminement ouvrirait (L10 des promotions), ni le
   // nom des promotions du prix affiché (2026-11-02), ni le kilo barré sous

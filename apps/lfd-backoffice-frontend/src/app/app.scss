@@ -12,6 +12,8 @@ fold-app-shell {
    Surface `chrome` (via `foldSurface`) : le thème remappe l'encre en clair ; on
    peint le fond avec le token d'entête — navy ici, la bonne nuance ailleurs. */
 .app-header {
+  /* La recherche ouverte au téléphone s'étend sur tout l'en-tête. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--fold-space-md, 1rem);

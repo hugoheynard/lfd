@@ -57,6 +57,8 @@ const noteCommonShape = {
   customer: sheetCustomerSchema,
   fulfillment: sheetFulfillmentSchema,
   note: z.string(),
+  /** Cf. {@link NoteCommon.addressNote}. */
+  addressNote: z.string().min(1).optional(),
   issuedAt: z.string().min(1),
   /** Cf. {@link NoteCommon.externalOrderNumber}. */
   externalOrderNumber: z.string().min(1).optional(),
@@ -72,6 +74,12 @@ interface NoteCommon {
   readonly customer: SheetCustomer;
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
+  /**
+   * La note de l'adresse livrée, figée sur la commande à la passation.
+   * **Absente = aucune** : un BL dont la commande n'en porte pas, et ses
+   * versions figées, se rendent au bit près sans elle.
+   */
+  readonly addressNote?: string;
   readonly issuedAt: string;
   /**
    * La référence de commande donnée par le client — lue sur la commande, pas

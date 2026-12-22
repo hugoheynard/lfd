@@ -63,8 +63,7 @@ function marksText(lines: readonly MarkLine[]): string {
 /**
  * **La matrice des allergènes** — chaque déclinaison, et les allergènes de
  * l'annexe II qu'elle contient ou peut contenir, à imprimer à chaque
- * changement de la gamme (plan `documentation/pim/plan-matrice-des-allergenes.md`,
- * AM3).
+ * changement de la gamme (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * L'écran ne calcule RIEN : la matrice arrive rangée par le serveur
  * (`IncoProjector`, plan §2). Il ne fait que la peindre — et tenir les trois

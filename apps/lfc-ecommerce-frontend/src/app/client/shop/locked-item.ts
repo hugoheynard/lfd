@@ -5,7 +5,7 @@ import type { ClientCopy } from '../copy/client-copy.model';
 /**
  * **Un article listé mais non commandable** — réservé à un autre compte et
  * réglé « visible, non commandable »
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, S2, S7, L3), ou hors
+ * (`documentation/catalogue/le-sur-mesure.md`, S2, S7, L3), ou hors
  * de la carte du site réglée « visible, verrouillé »
  * (`documentation/comptes-client/carte-des-sites.md`, § 3.4).
  *

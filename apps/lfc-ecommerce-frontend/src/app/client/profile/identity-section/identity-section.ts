@@ -26,7 +26,7 @@ const EMPTY: UserProfileDraft = { firstName: '', lastName: '', email: '', phone:
  * ## C'est un BROUILLON, et la section entière le dit
  *
  * Elle vient du dialogue `ProfilePanel`, dont elle garde la mécanique et perd la
- * coquille (plan `plan-page-mon-profil.md` §1). Ce qu'on tape ne part que sur
+ * coquille (`le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` »). Ce qu'on tape ne part que sur
  * « Enregistrer », et le bouton ne s'allume qu'une fois quelque chose modifié —
  * c'est ce qui la distingue, à l'œil, des méthodes de connexion juste dessous,
  * où chaque geste agit tout de suite. Sur une page, les deux comportements

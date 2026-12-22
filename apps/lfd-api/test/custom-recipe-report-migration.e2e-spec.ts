@@ -5,10 +5,10 @@
  * - `20261102240000_le_sur_mesure_au_referentiel` reporte l'ancien marqueur du
  *   commerce (`catalog_item_overrides.is_made_to_order`) sur la fiche du
  *   référentiel et sur tous ses articles
- *   (`documentation/catalogue/plan-articles-sur-mesure.md` § 13.3, 13.6-5) ;
+ *   (`documentation/catalogue/le-sur-mesure.md` § 13.3, 13.6-5) ;
  * - `20261118130000_le_sur_mesure_par_declinaison` reporte la case de la fiche
  *   sur chacune de ses déclinaisons
- *   (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V4).
+ *   (`documentation/catalogue/le-sur-mesure.md`, V4).
  *
  * La base de test est déjà migrée : l'override est posé « à l'ancienne », puis
  * le REPORT de la migration — ses instructions après les deux `ADD COLUMN`,

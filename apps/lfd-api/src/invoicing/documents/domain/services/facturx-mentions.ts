@@ -50,6 +50,14 @@ export function paymentTermsDescription(state: InvoiceHead): string {
 export const NOTHING_DUE_TEXT = "Net à payer : 0,00 € — rien à régler.";
 
 /**
+ * Le règlement d'une facture à payer par carte (code 48 sans déjà payé), sur
+ * le PDF. 🔴 Le lien n'est pas imprimé : il est révocable, alors qu'un PDF ne
+ * se réémet pas — la phrase dit où le trouver.
+ */
+export const CARD_LINK_TEXT =
+  "Carte bancaire, par le lien reçu par e-mail ou depuis votre espace client.";
+
+/**
  * L'échéance dite en clair. Une facture rien à payer le dit, sans échéance ;
  * une facture publique dit la condition de Chorus (le délai part du dépôt,
  * T1″) — choisie par la nature de l'acheteur figé. `dueOn === null` hors de

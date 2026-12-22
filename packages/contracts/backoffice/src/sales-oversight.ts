@@ -109,9 +109,9 @@ export interface SalesSheetStepsView {
     readonly requested: boolean;
     /** Le rythme et le moyen du payeur aujourd'hui ; `null` à la commande. */
     readonly rhythm: "weekly" | "semimonthly" | "monthly" | null;
-    readonly means: "sepa_debit" | "bank_transfer" | null;
+    readonly means: "sepa_debit" | "bank_transfer" | "card_link" | null;
   };
-  /** `not_applicable` : à la commande, ou au compte par virement. */
+  /** `not_applicable` : à la commande, ou au compte par virement ou par carte. */
   readonly debitReady: SalesDebitReadiness;
   /** `pickup` : retrait seul, ou groupe sans livraison. */
   readonly delivery: "address" | "pickup" | "missing";

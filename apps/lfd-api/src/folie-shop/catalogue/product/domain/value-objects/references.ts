@@ -7,7 +7,7 @@ export const MAKER_NAME_MAX_LENGTH = 120;
 
 /**
  * **La référence de modèle** d'un produit que la Folie Shop produit
- * (`plan-catalogue.md`, § 5.4) : celle de son patron ou de sa fiche
+ * (`le-catalogue.md`, § 5.4) : celle de son patron ou de sa fiche
  * technique, et l'atelier qui le fabrique s'il faut le dire.
  */
 export class ProductionReference {

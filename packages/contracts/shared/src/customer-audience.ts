@@ -4,17 +4,17 @@ import type { CompanyStatus } from "./customer-sheet.js";
  * **La clientèle d'une requête** : les pros (`b2b`) ou les particuliers (`b2c`).
  *
  * Elle règle ce que l'admin ouvre à l'une ou à l'autre — la remise d'un point de
- * retrait, la livraison. Cf. `documentation/livraisons/clientele/plan-remise-et-livraison-par-clientele.md`.
+ * retrait, la livraison. Cf. `documentation/livraisons/clientele/livraison-par-clientele.md`.
  */
 export type CustomerAudience = "b2b" | "b2c";
 
 /**
  * **B2B pour toute société qui n'est pas close** : `active`, `suspended`
  * (Q3, 2026-11-03 — une suspension ne touche qu'au crédit,
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md` § 5) et
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, « La société suspendue ») et
  * `pending` depuis le 2026-11-05 (Hugo : « le seul truc qu'on ne peut pas
  * faire sur un pending, c'est au compte » —
- * `documentation/comptes-client/plan-pros-en-cours-d-inscription.md` § 0).
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, Partie 1).
  *
  * `null` = aucune société agissante : un visiteur, ou l'espace perso → B2C.
  * `terminated` → B2C.

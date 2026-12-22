@@ -935,7 +935,7 @@ export const CATALOGUE: CatalogueCorpus = {
       },
       declaration: null,
       vat: {},
-      // Par plateau de six chez les pros (2026-10-29, plan-quantite-minimale.md).
+      // Par plateau de six chez les pros (2026-10-29, la-quantite-minimale.md).
       minQuantities: { pro: 6, public: null },
     },
     {
@@ -1132,7 +1132,7 @@ export const CATALOGUE: CatalogueCorpus = {
       },
       declaration: null,
       vat: {},
-      // Une recette sur mesure (2026-11-02, plan-articles-sur-mesure.md § 13,
+      // Une recette sur mesure (2026-11-02, le-sur-mesure.md § 13,
       // 13.6-5) : cochée et attribuée à personne, aucun pro ne la voit (D3).
       customRecipe: true,
     },

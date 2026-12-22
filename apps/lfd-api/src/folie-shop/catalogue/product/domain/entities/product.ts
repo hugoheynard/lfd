@@ -34,7 +34,7 @@ import { VariantDetails } from "./variant-details.js";
 const NAME_FIELD = "nom du produit";
 
 /**
- * **Un produit** du catalogue, ses déclinaisons comprises (`plan-catalogue.md`,
+ * **Un produit** du catalogue, ses déclinaisons comprises (`le-catalogue.md`,
  * § 5.4) : les règles qui comptent portent sur leur ensemble — une
  * combinaison n'est tenue qu'une fois, la déclinaison par défaut ne s'arrête
  * pas, retirer un axe porté est refusé.

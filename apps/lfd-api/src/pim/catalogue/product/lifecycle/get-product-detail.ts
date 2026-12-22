@@ -119,7 +119,7 @@ export class GetProductDetailHandler implements IQueryHandler<
       throw new UnknownProductDetail(query.id);
     }
     // Une supprimée est absente partout, son détail compris : un 404 nommé
-    // (`plan-effacer-une-fiche-archivee.md`, point 5). L'inconnue garde son
+    // (`la-fiche-supprimee.md`, point 5). L'inconnue garde son
     // `null` d'avant — un contrat servi qu'on ne change pas en passant.
     if (product.status === "deleted") {
       throw new ProductNotFoundError(query.id);
@@ -136,7 +136,7 @@ export class GetProductDetailHandler implements IQueryHandler<
     return {
       ...product.snapshot(),
       // Le libellé RÉSOLU, jamais `null` : l'onglet n'a pas à connaître la règle
-      // de repli (`plan-identite-de-declinaison.md`, I3).
+      // de repli (`les-declinaisons.md`, I3).
       variants: product.snapshot().variants.map((variant) => ({
         ...variant,
         internalLabel: product.variantInternalLabel(variant.id),

@@ -21,7 +21,7 @@ export interface ShopAllergenFacts {
   readonly codes: readonly string[] | null;
   /** Un code servi que le référentiel ne sait pas nommer : la liste est amputée. */
   readonly incomplete: boolean;
-  /** Servi par précaution (règle B de `plan-allergenes-jamais-bloquants.md`). */
+  /** Servi par précaution (règle B de `pim/data-model/05-allergenes-gs1-inco.md`). */
   readonly precautionary: boolean;
   /** `null` = reçu avant que le fil porte les libellés (2026-10-27). */
   readonly texts: AllergenTextsByLanguage | null;
@@ -29,7 +29,7 @@ export interface ShopAllergenFacts {
 
 /**
  * **Ce que la vitrine dit des allergènes, dans une langue** — ou rien, quand
- * elle ne sait pas (`documentation/pim/plan-allergenes-en-boutique.md`).
+ * elle ne sait pas (`documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * Rien (`null`) plutôt qu'un état deviné, dans trois cas : pas de libellés
  * reçus, pas de fiche, liste amputée d'un code innommable. Les trois se

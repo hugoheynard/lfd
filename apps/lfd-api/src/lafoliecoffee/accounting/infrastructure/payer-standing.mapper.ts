@@ -17,6 +17,7 @@ export function payerStandingSelect(at: Date) {
     enseigne: true,
     formeJuridique: true,
     status: true,
+    grantedTerms: true,
     follows: {
       where: {
         aspect: "billing" as const,
@@ -44,6 +45,7 @@ export interface PayerStandingRow extends NamedRow {
   readonly id: string;
   readonly formeJuridique: string;
   readonly status: string;
+  readonly grantedTerms: readonly string[];
   readonly follows: readonly {
     readonly companyId: string;
     readonly parentId: string;
@@ -60,6 +62,7 @@ export function payerStandingOf(row: PayerStandingRow): PayerStanding {
     active: row.status === ACTIVE_COMPANY,
     public: isPublicForm(row.formeJuridique),
     counterOpened: row.status === "counter_opened",
+    onAccount: row.grantedTerms.length > 0,
     follows: row.follows.map((follow) => ({
       companyId: follow.companyId,
       payerId: follow.parentId,

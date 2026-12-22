@@ -11,6 +11,7 @@ export const GLOSSARY_T_W: Readonly<Record<string, string>> = {
   telephone: 'Téléphone',
   termGrantedSub: 'Règlement au compte — accordé',
   termGrantedTransferSub: 'Règlement au compte — accordé, par virement',
+  termGrantedCardLinkSub: 'Règlement au compte — accordé, par carte sur lien',
   termMonthly: 'Règlement au compte',
   termNoneSub: 'Règlement au compte — sur demande',
   termParentSub: 'Règlement au compte — site facturé par sa maison mère',

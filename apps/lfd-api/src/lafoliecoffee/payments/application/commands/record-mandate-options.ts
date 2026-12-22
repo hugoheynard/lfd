@@ -30,7 +30,7 @@ const NO_PRECONDITION: MandateOptionsPrecondition = () => Promise.resolve();
  * (staff, ou client détenteur / facturation) a déjà décidé du droit d'agir.
  *
  * Extrait le 2026-09-14, quand le client a reçu le même geste que le staff
- * (plan `documentation/comptabilite/mandat/plan-mandat-client.md` §10) : la séquence ne s'écrit
+ * (`documentation/comptabilite/mandat/le-mandat-cote-client.md`) : la séquence ne s'écrit
  * qu'une fois, comme `recordCompanyBankAccount` pour le RIB.
  *
  * - **Refus 404 sans RIB** : les zones vivent sur sa ligne ; en créer une sans

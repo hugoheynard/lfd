@@ -40,7 +40,7 @@ export class OrderOpeningStore {
   /**
    * Le premier jour de service (`AAAA-MM-JJ`) posé pour la clientèle de
    * l'écran, ou `null` : aucun, réglage pas lu, ou clientèle inconnue (plan
-   * `plan-premier-jour-commandable.md`, lot J4). Une date passée est rendue
+   * `commandes/passation/ouverture-de-la-boutique.md`). Une date passée est rendue
    * telle quelle : le plus tard des deux avec le premier jour servi la
    * neutralise d'elle-même. Les exemptions ne se voient pas ici —
    * {@link OrderAdmissionStore} les demande au serveur.

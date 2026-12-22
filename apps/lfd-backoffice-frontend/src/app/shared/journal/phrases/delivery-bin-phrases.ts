@@ -15,7 +15,7 @@ import {
 } from '../phrase';
 
 /**
- * **Les bacs de la livraison** (`plan-preparation-de-tournee.md`, lot 4 bis
+ * **Les bacs de la livraison** (`preparer-la-tournee.md`, lot 4 bis
  * v2, tranche A) — le miroir des faits `delivery_bin_type.*` et
  * `delivery_bin_capacity.set` dans `@lfd/contracts`.
  *

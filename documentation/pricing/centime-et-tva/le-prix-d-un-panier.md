@@ -109,7 +109,7 @@ minute, `judging-order-deadline.service.spec.ts`).
 
 Une société **suspendue** est servie comme une active (prix, clientèle, CGV),
 sauf le crédit : pas de règlement au compte (S1,
-[`../../comptes-client/plan-suspendue-au-prix-pro.md`](../../comptes-client/plan-suspendue-au-prix-pro.md)).
+[`../../comptes-client/pros-en-cours-d-inscription.md`](../../comptes-client/pros-en-cours-d-inscription.md)).
 
 ### 2.5 La complétude
 

@@ -43,7 +43,7 @@ export interface MandateOptionsPanelData {
 /**
  * Le panneau des **options du mandat** — les zones facultatives 14 (code
  * débiteur) et 19 (numéro de contrat), que le client règle lui-même depuis le
- * 2026-09-14 (plan `plan-mandat-client.md` §10).
+ * 2026-09-14 (`le-mandat-cote-client.md`).
  *
  * Les zones sont **relues à l'ouverture** plutôt que passées par la carte : la
  * carte ne les montre pas, et un réglage rare ne mérite pas une lecture à

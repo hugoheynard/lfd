@@ -22,7 +22,7 @@ interface KeptReading {
 
 /**
  * **Les heures qu'on peut demander pour un code postal livré un jour donné**
- * (`GET /delivery-zones/windows`, plan `plan-fenetres-par-zone.md`, § 3.4 bis).
+ * (`GET /delivery-zones/windows`, plan `fenetres-de-livraison.md`, § 3.4 bis).
  *
  * En zone générée, la passation refuse toute heure hors de la grille de la
  * zone, pour le pro comme pour le particulier : l'écran propose donc la

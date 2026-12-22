@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { MediaCarriers } from "../channels/carriers/media-carriers.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import type { LibraryFilter } from "../domain/ports/media-library-reader.js";
 import { MediaPaletteStripReader } from "../domain/ports/media-palette-strip-reader.js";
 import type { StripImage } from "../domain/services/palette-strip.js";

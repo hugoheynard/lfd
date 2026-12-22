@@ -8,7 +8,7 @@ import type { ClassifiedReturn } from "./collection-return-import-support.js";
 
 /**
  * Rattache à son prélèvement d'essai une transaction `ESS-…` retenue à la
- * confirmation d'un import (plan `plan-prelevement-d-essai.md`, §4 « Retours »).
+ * confirmation d'un import (`prelevement-sepa.md` § 7 bis).
  * Charge l'ESSAI, le mute par sa méthode, le sauve, et le dit au journal —
  * aucune ligne de lot, aucune commande, aucun état d'encaissement n'est lu ni
  * écrit.

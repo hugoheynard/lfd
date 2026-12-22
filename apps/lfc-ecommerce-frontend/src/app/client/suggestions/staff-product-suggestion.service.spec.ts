@@ -167,7 +167,7 @@ describe('StaffProductSuggestion', () => {
     expect(pick.current()).toBeNull();
   });
 
-  /** `plan-articles-sur-mesure.md`, L3 : un article verrouillé n'est jamais suggéré. */
+  /** `le-sur-mesure.md`, L3 : un article verrouillé n'est jamais suggéré. */
   it('ne suggère jamais un article réservé à un autre compte', async () => {
     const { pick, http } = boot();
     pick.open('VIE-001');

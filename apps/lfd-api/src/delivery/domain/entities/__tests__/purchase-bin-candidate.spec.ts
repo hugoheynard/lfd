@@ -47,6 +47,7 @@ describe("PurchaseBinCandidate", () => {
       updatedAt: AT,
       updatedBy: ANNE,
       archivedAt: null,
+      purchase: null,
     });
   });
 

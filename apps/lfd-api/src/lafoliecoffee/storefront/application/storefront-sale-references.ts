@@ -13,7 +13,7 @@ export function tileProductSkusOf(page: PublicStorefrontPageView): readonly stri
 
 /**
  * **Chaque tuile sous la référence que la boutique vend**
- * (`plan-defaut-sous-sa-reference.md`, L3).
+ * (`les-declinaisons.md`, L3).
  *
  * L'éditeur enregistre une FICHE (sa référence produit) ; la boutique cherche
  * la tuile parmi les articles qu'elle vend, et le défaut se vend sous sa propre

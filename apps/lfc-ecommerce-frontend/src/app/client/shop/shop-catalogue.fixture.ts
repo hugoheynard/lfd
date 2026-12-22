@@ -142,7 +142,7 @@ export function operationCatalogue(state: ShopOperationState): ShopCatalogueView
 
 /**
  * **Un article réservé à un autre compte**, réglé « visible, non commandable »
- * (`plan-articles-sur-mesure.md`, L3) : le rayon reconnu le sert verrouillé.
+ * (`le-sur-mesure.md`, L3) : le rayon reconnu le sert verrouillé.
  */
 export const LOCKED_ITEM: ShopItemView = item({
   sku: 'PAT-SUR',

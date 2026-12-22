@@ -7,7 +7,7 @@ import {
 
 /**
  * **Le sur mesure sur le fil, par déclinaison depuis la v18**
- * (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V3) :
+ * (`documentation/catalogue/le-sur-mesure.md`, V3) :
  * obligatoire pour l'émetteur sur chaque déclinaison, toléré absent d'une
  * arrivée stockée d'avant — et la v17 relue garde son en-tête.
  */

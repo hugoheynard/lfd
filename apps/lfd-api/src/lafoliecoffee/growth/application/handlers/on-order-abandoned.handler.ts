@@ -1,11 +1,21 @@
-import { EventsHandler, type IEventHandler } from "@nestjs/cqrs";
+import { Injectable } from "@nestjs/common";
 
-import { BackgroundWork } from "../../../../platform/events/background-work.js";
-import { OrderAbandonedEvent } from "../../../orders/domain/events/order-abandoned.event.js";
+import type { DurableDelivery } from "../../../../platform/outbox/durable-event.js";
+import {
+  DurableHandler,
+  type DurableSubscriber,
+} from "../../../../platform/outbox/durable-handler.js";
+import {
+  ORDER_ABANDONED,
+  OrderAbandonedEvent,
+} from "../../../orders/domain/events/order-abandoned.event.js";
 import { ACTIVITY_TYPES } from "../../domain/activity-event.js";
 import { ActivityRecorder } from "../../domain/ports/activity-recorder.js";
 import { CustomerNamer } from "../../domain/ports/customer-namer.js";
 import { customerLabel } from "./order-fact-names.js";
+
+/** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
+export const RECORD_ORDER_ABANDONED = "lfc.growth.record-order-abandoned";
 
 /**
  * Abonné du journal : `order.abandoned` → le témoin immuable d'un **abandon de
@@ -16,21 +26,19 @@ import { customerLabel } from "./order-fact-names.js";
  * le jour où un client dira n'avoir jamais annulé.
  *
  * `record` et non `recordOrFail` : une table analytique indisponible n'a pas à
- * rendre l'abandon impossible — Stripe a déjà annulé l'intention.
+ * rendre l'abandon impossible — Stripe a déjà annulé l'intention. La clé
+ * `order.abandoned:<orderId>` tient un message rejoué : une seule trace.
  */
-@EventsHandler(OrderAbandonedEvent)
-export class OnOrderAbandoned implements IEventHandler<OrderAbandonedEvent> {
+@Injectable()
+@DurableHandler({ type: ORDER_ABANDONED, subscriber: RECORD_ORDER_ABANDONED })
+export class OnOrderAbandoned implements DurableSubscriber {
   constructor(
     private readonly recorder: ActivityRecorder,
     private readonly customers: CustomerNamer,
-    private readonly work: BackgroundWork,
   ) {}
 
-  handle(event: OrderAbandonedEvent): void {
-    void this.work.track(this.run(event), "on-order-abandoned");
-  }
-
-  private async run(event: OrderAbandonedEvent): Promise<void> {
+  async handle(delivery: DurableDelivery): Promise<void> {
+    const event = OrderAbandonedEvent.fromPayload(delivery.payload);
     const subject = await customerLabel(this.customers, event.placedByUserId);
     await this.recorder.record({
       type: ACTIVITY_TYPES.orderAbandoned,

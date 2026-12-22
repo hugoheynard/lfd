@@ -28,7 +28,7 @@ export interface ProductPreview {
 
 /**
  * Une déclinaison en vente : active et pourvue d'un prix — la même règle que
- * la projection de la vitrine (`plan-catalogue.md`, § 6.3).
+ * la projection de la vitrine (`le-catalogue.md`, § 6.3).
  */
 export function onSale(variant: FolieShopVariantView): boolean {
   return variant.status === 'active' && variant.priceCents !== null;

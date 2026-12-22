@@ -1,6 +1,6 @@
 /**
  * E2E : **le mur du rayon public sur les abonnements de particulier**
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, § 12).
+ * (`documentation/catalogue/le-sur-mesure.md`, § 12).
  *
  * Régression du 2026-10-30 : un abonnement en perso (`companyId` null) ne
  * passait aucun mur, et un particulier s'abonnait à un article masqué au

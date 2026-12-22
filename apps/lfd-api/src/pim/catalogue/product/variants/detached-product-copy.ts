@@ -13,7 +13,7 @@ import {
 
 /**
  * Les copies que le détachement d'une déclinaison fait de sa fiche d'origine
- * (`plan-gestes-de-declinaison.md`, D3) — ce que la fiche lit en `null`, et ce
+ * (`les-declinaisons.md`, D3) — ce que la fiche lit en `null`, et ce
  * que ses ports d'écriture attendent absent. Repassées par leurs fabriques :
  * une copie ne contourne pas la validation qu'un enregistrement subirait.
  */

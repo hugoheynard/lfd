@@ -11,10 +11,9 @@
 > [`points-de-fidelite.md`](points-de-fidelite.md)** (2026-09-26), qui fait
 > foi. Ce plan reste l'**histoire de la décision** : la demande, les deux
 > contradictions de `vitruve`, les réponses de Hugo. Il reste aussi la
-> référence des lots **C, E1, E2 et F**, qui ne sont pas bâtis.
+> référence du lot **F**, seul non bâti.
 
-**Statut** : 🟡 **partiel**, 2026-09-27. **Bâtis : A, B, C, D, E1, E2** (§4) — le programme
-est livrable fermé ; rien ne se convertit ni ne s'utilise encore (E1, C, E2). Touche **l'argent**
+**État (vérifié le 2026-12-18)** : A, B, C, D, E1 et E2 bâtis et commités ; reste F (ouvrir aux pros : le serveur refuse encore `openToPro`, `LoyaltyProNotYetOpenableError`). Touche **l'argent**
 (une remise qui réduit un total et sa TVA). **Contredit par `vitruve` le même
 jour : 3 BLOQUANT, 8 SÉRIEUX** — ce document est la version d'après, le §6 dit
 ce qui a changé. **Réécrit le même jour après les réponses de Hugo (§7)** :

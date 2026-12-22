@@ -1,0 +1,88 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+/* Une feuille par point de retrait, comme le papier : noir sur blanc. */
+.pt-sheet {
+  display: block;
+  padding: 14mm 12mm;
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-card);
+  color: #111;
+}
+
+.pt-head {
+  padding-bottom: 4mm;
+  border-bottom: 2px solid #111;
+}
+
+.pt-batch {
+  margin: 0 0 2mm;
+  font-size: 10pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pt-title {
+  margin: 0;
+  font-size: 18pt;
+  line-height: 1.1;
+}
+
+.pt-table {
+  width: 100%;
+  margin-top: 4mm;
+  border-collapse: collapse;
+}
+
+.pt-table th,
+.pt-table td {
+  padding: 2mm;
+  border-bottom: 1px solid #ccc;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pt-table th {
+  border-bottom: 1px solid #111;
+  font-size: 9pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pt-time,
+.pt-phone {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-name {
+  display: block;
+  font-weight: 700;
+}
+
+.pt-reference {
+  display: block;
+  font-size: 9pt;
+}
+
+.pt-lines {
+  margin: 0;
+  padding-left: 4mm;
+}
+
+.pt-note {
+  margin: 1mm 0 0;
+  font-style: italic;
+}
+
+.pt-summary {
+  margin: 4mm 0 0;
+}
+
+.pt-summary-label {
+  font-weight: 700;
+}

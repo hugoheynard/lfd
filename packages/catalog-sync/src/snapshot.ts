@@ -106,7 +106,7 @@ export type SyncAllergenLabels = z.infer<typeof syncAllergenLabelsSchema>;
  * libellés des allergènes servis, puis ceux des traces.
  *
  * Des libellés, pas des codes (décision (a) de Hugo, 2026-10-27,
- * `documentation/pim/plan-allergenes-en-boutique.md`) : la vitrine montre ce
+ * `documentation/pim/data-model/05-allergenes-gs1-inco.md`) : la vitrine montre ce
  * texte tel quel. Projetés ici, par le référentiel, pour la raison que
  * {@link syncAllergenLabelsSchema} donne déjà — le commerce n'a pas le
  * référentiel des allergènes, et une vitrine qui recopierait un dictionnaire
@@ -157,7 +157,7 @@ export type SyncSaleUnit = z.infer<typeof syncSaleUnitSchema>;
 
 /**
  * **La quantité minimale d'achat d'une déclinaison**, en pièces (v15,
- * `documentation/catalogue/plan-quantite-minimale.md`) : un minimum par
+ * `documentation/catalogue/la-quantite-minimale.md`) : un minimum par
  * clientèle, sans contexte de vente (Q2). `null` = aucun minimum. EFFECTIVE : l'émetteur a déjà résolu
  * l'héritage du défaut, et une déclinaison au poids n'en porte jamais.
  */
@@ -404,7 +404,7 @@ export const syncVariantSchema = z.object({
    *
    * `null` = on ne sait pas : un envoi d'avant ce champ (2026-10-27). `[]` =
    * aucune trace. Sous la règle B de
-   * `documentation/pim/plan-allergenes-jamais-bloquants.md`, l'union des
+   * `documentation/pim/data-model/05-allergenes-gs1-inco.md`, l'union des
    * allergènes déclarés du catalogue publié, moins ceux de la composition.
    *
    * ⚠️ **Ajouté sans changer de version**, comme `focal` : un fait durable émis
@@ -438,7 +438,7 @@ export const syncVariantSchema = z.object({
   allergenTexts: z.record(z.string().min(1), syncAllergenTextsSchema).nullable().default(null),
   /**
    * **Sur mesure** — une recette faite pour un ou quelques clients (v18,
-   * `documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1 et V3).
+   * `documentation/catalogue/le-sur-mesure.md`, V1 et V3).
    * Un fait de la DÉCLINAISON : le récepteur le pose sur l'article de ce SKU
    * et décide à quels comptes il est attribué — le référentiel ne connaît
    * aucune société.
@@ -459,7 +459,7 @@ export const syncVariantSchema = z.object({
   /**
    * **L'audience EFFECTIVE de cette déclinaison** — la sienne, sinon celle de
    * sa fiche, sinon celle de sa famille
-   * (`documentation/catalogue/plan-audience-par-declinaison.md`, A6). Le
+   * (`documentation/catalogue/les-declinaisons.md`, A6). Le
    * récepteur la pose sur l'article de ce SKU ; l'en-tête garde celle de la
    * fiche.
    *

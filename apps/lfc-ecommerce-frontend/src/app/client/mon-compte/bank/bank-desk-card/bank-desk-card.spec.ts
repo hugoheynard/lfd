@@ -114,7 +114,7 @@ describe('BankDeskCard', () => {
   });
 
   /**
-   * Plan `plan-mandat-client.md` §8 : enregistrer le RIB révoque le brouillon
+   * `le-mandat-cote-client.md` : enregistrer le RIB révoque le brouillon
    * côté serveur. La carte mandat proposerait sinon de télécharger un papier
    * que l'API refuse désormais.
    */

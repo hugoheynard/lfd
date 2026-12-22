@@ -18,7 +18,7 @@ export class SetProductSeoCommand {
 
 /**
  * Pose le titre et la description de la page du produit pour les moteurs de
- * recherche (`plan-catalogue.md`, § 5.9) ; `null` : la boutique prend le nom,
+ * recherche (`le-catalogue.md`, § 5.9) ; `null` : la boutique prend le nom,
  * ou le début de la description. Le fait les fige en français.
  */
 @CommandHandler(SetProductSeoCommand)

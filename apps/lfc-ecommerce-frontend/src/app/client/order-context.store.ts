@@ -120,7 +120,7 @@ const HOUSE_DRAFT_KEY = 'order.houseDraft';
 
 /**
  * **Le parcours en cours**, avant que le choix soit complet (plan
- * `documentation/commandes/passation/plan-barre-qui-accompagne.md`).
+ * `documentation/commandes/passation/parcours-de-service.md`).
  *
  * Ce qui a déjà été répondu — le jour, le mode, la maison — et rien de plus :
  * un brouillon n'est pas un mode de service, et rien ne le chiffre ni ne le
@@ -396,7 +396,7 @@ export class OrderContextStore {
 
     /**
      * **Une journée d'avant le premier jour commandable est ramenée à lui**
-     * (plan `plan-premier-jour-commandable.md`, lot J4). Le choix ou le
+     * (`commandes/passation/ouverture-de-la-boutique.md`). Le choix ou le
      * parcours ont pu être posés avant que la date le soit — ou par une
      * personne exemptée, dans un autre espace : la passation le refuserait.
      * Seule la journée bouge ; le lieu et l'heure restent ceux choisis.

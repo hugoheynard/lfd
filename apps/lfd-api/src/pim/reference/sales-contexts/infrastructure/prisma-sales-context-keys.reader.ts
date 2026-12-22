@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { SalesContextKeysReader } from "../domain/ports/sales-context-keys.reader.js";
 
 /** Un `findMany` de deux colonnes sur le registre — quelques lignes. */

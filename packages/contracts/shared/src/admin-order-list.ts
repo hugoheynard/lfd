@@ -283,6 +283,8 @@ export const adminOrdersQuerySchema = z
      * dans l'un de ces champs (« léa martin »).
      */
     q: z.string().trim().min(1).max(SEARCH_MAX_LENGTH).optional(),
+    /** Le total TTC exact, en centimes : à qui est ce virement de 49,09 € ? */
+    totalCents: z.coerce.number().int().nonnegative().optional(),
     /**
      * Quelle liste lire. Absent ou `orders` : les commandes, SANS les tentatives
      * de règlement par carte abandonnées. `abandoned_attempts` : ces seules

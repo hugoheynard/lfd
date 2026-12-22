@@ -20,7 +20,7 @@ export interface CompanyOrderSummaryCsvFile {
 }
 
 /**
- * **Le récapitulatif au tableur** (`plan-recapitulatif-des-commandes.md`, lot
+ * **Le récapitulatif au tableur** (`commandes/boutique/le-recapitulatif-des-commandes.md`, lot
  * R2) : le même récapitulatif que l'écran — mêmes refus —, daté par le `Clock`.
  */
 @QueryHandler(ExportCompanyOrderSummaryCsvQuery)

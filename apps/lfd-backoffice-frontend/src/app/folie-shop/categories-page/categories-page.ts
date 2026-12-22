@@ -63,7 +63,7 @@ const COLUMNS: readonly FoldTableColumn<CategoryRow>[] = [
 const DECLARE_SUBJECT = 'declare-category';
 
 /**
- * **L'arbre des catégories** de la Folie Shop (`plan-catalogue.md`, § 5.3) :
+ * **L'arbre des catégories** de la Folie Shop (`le-catalogue.md`, § 5.3) :
  * chaque catégorie sous son parent, rangée par rang puis par nom, avec ce que
  * son gabarit exige. « Nouvelle catégorie » (nom, parent, adresse, axes,
  * composition) mène à la catégorie, où se règlent le colis, le rang et le

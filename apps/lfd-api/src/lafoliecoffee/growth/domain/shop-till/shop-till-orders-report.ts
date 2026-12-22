@@ -1,4 +1,4 @@
-import type { ShopTillOrdersDay } from "@lfd/backoffice-contracts";
+import type { OutsideSettlementMode, ShopTillOrdersDay } from "@lfd/backoffice-contracts";
 
 import { dayNumberOf } from "../made-to-order/made-to-order-period.js";
 import { ShopTillOrdersReportPeriodError } from "../errors/shop-till-orders-report-errors.js";
@@ -36,8 +36,12 @@ export class ShopTillOrdersPeriod {
   }
 }
 
-/** Une commande à régler en boutique, telle que le rapport la range. */
+/** Une commande réglée hors système, telle que le rapport la range. */
 export interface ShopTillOrderEntry {
+  /** Le mode du règlement hors système (le lieu figé à la passation). */
+  readonly mode: OutsideSettlementMode;
+  /** Le nom de l'application figé à la passation (`third_party_app`), `null` sinon. */
+  readonly appName: string | null;
   /** Le jour de retrait, `AAAA-MM-JJ`. */
   readonly day: string;
   readonly siteId: string | null;
@@ -56,7 +60,7 @@ function keyOf(entry: ShopTillOrderEntry): string {
 }
 
 /**
- * **Les commandes à régler en boutique, par jour et par point de retrait** —
+ * **Des commandes réglées hors système, par jour et par point de retrait** —
  * le montant commandé, la part remise, et la part non retirée. Par jour croissant, puis par nom de
  * point.
  */

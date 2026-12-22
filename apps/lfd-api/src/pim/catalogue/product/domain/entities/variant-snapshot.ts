@@ -58,7 +58,7 @@ export interface VariantSnapshot {
   readonly isDiscontinued: boolean;
   /**
    * Le produit qu'elle est devenue par détachement
-   * (`plan-gestes-de-declinaison.md`, G2) — posé avec `isDiscontinued`, et ce
+   * (`les-declinaisons.md`, G2) — posé avec `isDiscontinued`, et ce
    * qui interdit de la désarchiver. Facultatif à la LECTURE de l'instantané
    * (absent = `null`) : les dizaines d'instantanés de test écrits avant lui
    * n'ont pas à le nommer ; l'agrégat le rend toujours.
@@ -66,14 +66,14 @@ export interface VariantSnapshot {
   readonly detachedToProductId?: string | null | undefined;
   /**
    * La déclinaison dont elle est la COPIE, quand un détachement l'a fait
-   * naître (`plan-pro-voit-les-declinaisons.md`, « Trace de la déclinaison
+   * naître (`les-declinaisons.md`, « Trace de la déclinaison
    * d'origine »). Posée à la naissance ({@link Variant.openDefaultFrom}),
    * jamais réécrite : un changement de défaut ne la déplace pas. Facultatif à
    * la LECTURE (absent = `null`), comme `detachedToProductId`.
    */
   readonly detachedFromVariantId?: string | null | undefined;
   /**
-   * Le **libellé interne** posé en propre (`plan-identite-de-declinaison.md`,
+   * Le **libellé interne** posé en propre (`les-declinaisons.md`,
    * I3) ; `null` = c'est le français du nom de boutique. Facultatif à la
    * LECTURE, comme `detachedToProductId`, pour les instantanés de test écrits
    * avant lui.
@@ -155,7 +155,7 @@ export interface VariantSnapshot {
   readonly hasBeenPublished: boolean;
   /**
    * La quantité minimale d'achat, en pièces, par audience
-   * (`plan-quantite-minimale.md`). `null` = aucun minimum pour l'audience. **Résolue** dans
+   * (`la-quantite-minimale.md`). `null` = aucun minimum pour l'audience. **Résolue** dans
    * l'instantané de l'agrégat : une déclinaison qui suit le défaut rend ici
    * celle du défaut, et une déclinaison au poids n'en rend jamais.
    */
@@ -177,7 +177,7 @@ export interface VariantSnapshot {
   readonly minQuantityFollowsDefault: boolean;
   /**
    * **Sur mesure** — une recette faite pour un ou quelques clients
-   * (`plan-sur-mesure-par-declinaison.md`, V1). Le référentiel ne connaît
+   * (`le-sur-mesure.md`, V1). Le référentiel ne connaît
    * aucune société : à qui l'article est attribué se décide au commerce.
    * Facultatif à la LECTURE (absent = `false`, la valeur de la colonne) ;
    * l'entité le rend toujours. Jamais résolu sur le défaut : chaque
@@ -185,7 +185,7 @@ export interface VariantSnapshot {
    */
   readonly customRecipe?: boolean | undefined;
   /**
-   * **Son audience propre** (`plan-audience-par-declinaison.md`, A1) ; `null` =
+   * **Son audience propre** (`les-declinaisons.md`, A1) ; `null` =
    * elle suit sa fiche, qui suit peut-être sa famille. Jamais posée sur le
    * défaut (A2), jamais résolue ici : l'audience effective se lit par
    * `effectiveAudience`, avec la fiche et la famille. Facultatif à la LECTURE

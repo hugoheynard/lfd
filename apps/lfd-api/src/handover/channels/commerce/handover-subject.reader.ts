@@ -1,5 +1,5 @@
 import type { SaleUnit } from "@lfd/money";
-import type { FulfillmentMethod, OrderStatus } from "@lfd/contracts";
+import type { FulfillmentMethod, OrderStatus, OutsideSettlementView } from "@lfd/contracts";
 
 /**
  * **Ce que le commerce sait d'une commande qu'on s'apprête à remettre.**
@@ -56,6 +56,13 @@ export interface HandoverSubject {
    * est remise comme une commande au compte (`settled`).
    */
   readonly settleAtShopTill: { readonly totalCents: number } | null;
+  /**
+   * Réglée hors de notre système : le mode, et pour une application tierce son
+   * nom et sa référence ; `null` sinon. Le comptoir l'AFFICHE (« déjà réglé en
+   * boutique », « réglé par {appli}, réf. … ») et ne juge rien dessus — le
+   * retrait se juge sur `settled`.
+   */
+  readonly settledOutside: OutsideSettlementView | null;
   readonly lines: readonly HandoverSubjectLine[];
 }
 

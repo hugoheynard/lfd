@@ -600,8 +600,8 @@ describe('MentionsPage', () => {
 });
 
 /**
- * Plan `legal/plan-cgv-par-audience.md` : la page des CGV porte deux textes, un
- * onglet chacun (C5), et le PDF de référence des deux (C3). Écrire demande
+ * Doc `legal/cgv-par-audience.md` : la page des CGV porte deux textes, un
+ * onglet chacun, et le PDF de référence des deux. Écrire demande
  * `lfc_legal:write` (C0).
  */
 describe('MentionsPage — les CGV par audience', () => {

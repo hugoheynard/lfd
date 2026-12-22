@@ -32,7 +32,7 @@ const FALLBACK_DOWNLOAD_NAME = "fiche-de-fonction.pdf";
 
 /**
  * **Les fiches de fonction d'un événement** — déposer, remplacer, télécharger, retirer
- * (`documentation/evenements/plan-evenements.md`, E2). La liste est servie
+ * (`documentation/evenements/les-evenements.md`, § 4). La liste est servie
  * avec le détail de l'événement.
  */
 @Controller("admin/events/:eventId/function-sheets")

@@ -209,7 +209,7 @@ export const DEMO_LEGAL_DOCUMENTS: Readonly<Record<LegalMention, DemoLegalDocume
  * {@link DEMO_LEGAL_DOCUMENTS}, plus celui des CGV professionnelles.
  *
  * ⚠️ Les CGV pro n'ont PAS de document de démonstration, et c'est voulu
- * (plan `legal/plan-cgv-par-audience.md`, C1′) : aucune ligne n'est semée, et
+ * (doc `legal/cgv-par-audience.md`, « Les textes ») : aucune ligne n'est semée, et
  * leur absence se lit « en cours de rédaction ». Un corps de démonstration
  * semé en développement aurait été la seule version jamais vue de cet état.
  */

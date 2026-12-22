@@ -95,12 +95,12 @@ supprime, une fois qu'aucun binaire en service ne les nomme.
 | `public.order_cutoff_settings.enabled`                              | 2026-10-21           | l'interrupteur de l'heure limite, §2                                                  |
 | ~~`public.order_cutoff_settings.resupply_subject_to_cutoff`~~       | 2026-10-21 (lot R3a) | retirée le 2026-11-02 (`20261102250000_le_reassort_sans_interrupteur`, ordre de Hugo) |
 | `public.order_cutoff_settings.same_day_allowed` (vue seulement)     | 2026-11-02 (lot L4)  | remplacée par les réglages par clientèle, §4                                          |
-| `production.production_settings.close_mode`, `close_at`, `alert_at` | 2026-10-21           | [`plan-une-seule-heure.md`](plan-une-seule-heure.md) §5                               |
+| `production.production_settings.close_mode`, `close_at`, `alert_at` | 2026-10-21           | [`arret-du-plan.md`](../fournil/arret-du-plan.md) §5                                  |
 
 ## 2. L'interrupteur — retiré le 2026-10-21
 
 L'heure limite générale déclenche l'arrêt du plan du fournil
-([`plan-une-seule-heure.md`](plan-une-seule-heure.md) §5) : une heure limite
+([`arret-du-plan.md`](../fournil/arret-du-plan.md) §5) : une heure limite
 qu'on coupe ne l'arrêterait plus. Elle est donc **toujours en vigueur** dès
 qu'elle est posée : `OrderCutoffsInForce`
 (`lafoliecoffee/order-cutoffs/domain/order-cutoffs-in-force.ts`, implémenté par

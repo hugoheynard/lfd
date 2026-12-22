@@ -211,6 +211,7 @@ function revisableOf(state: OrderToPlace): RevisableOrder {
     placedByUserId: state.placedByUserId,
     placedByStaffId: null,
     buyerKind: "registered",
+    promotionBuyerKind: null,
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,

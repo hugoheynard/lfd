@@ -2,7 +2,7 @@ import { DomainError } from "../../../../../platform/shared/errors/app-error.js"
 
 /**
  * Un libellé interne vide : l'onglet de la déclinaison n'aurait plus de nom
- * (`plan-identite-de-declinaison.md`, I5). Un 400 — la demande est mal formée,
+ * (`les-declinaisons.md`, I5). Un 400 — la demande est mal formée,
  * pas refusée par l'état de la fiche.
  */
 export class BlankVariantInternalLabelError extends DomainError {

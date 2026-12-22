@@ -248,7 +248,7 @@ export function itemInclude(viewer: CatalogViewer) {
  * le masquage chacune à sa façon jusqu'au 2026-09-21 (relevé par `vitruve`),
  * et rendre le seul rayon conscient de la réservation aurait fait diverger le
  * rayon et la caisse. `accessOf` applique `servedToViewer` — audience,
- * masquages, validations, S3, réservation (`plan-articles-sur-mesure.md`,
+ * masquages, validations, S3, réservation (`le-sur-mesure.md`,
  * § 5) ; `locked` n'arrive que chez le lecteur qui l'a demandé (S7).
  */
 export function servedItem(
@@ -425,7 +425,7 @@ function resolve(
 /**
  * Les traductions du nom servi : celles de la déclinaison, précédées du nom
  * de la fiche hors défaut. Le fait ne porte pas les traductions de la fiche :
- * elle reste en français (`plan-declinaisons-en-vignette.md`, V5).
+ * elle reste en français (`les-declinaisons.md`, V5).
  */
 function nameTranslationsOf(row: ItemRow): CatalogTranslations {
   const translations = translationsColumnOf(row.nameTranslations);

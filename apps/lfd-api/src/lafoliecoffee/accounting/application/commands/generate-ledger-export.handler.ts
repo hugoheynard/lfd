@@ -1,4 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import { LEDGER_EXPORT_STOPPING_REASONS } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 
 import type { LedgerPiece } from "../../../../invoicing/channels/readings/index.js";
@@ -14,12 +15,14 @@ import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.
 import {
   LedgerExportAlreadyStartedError,
   LedgerExportBoundUnknownError,
+  LedgerExportCodesMissingError,
   LedgerExportStartIncompleteError,
   LedgerExportStartMissingError,
 } from "../../domain/errors/ledger-export-errors.js";
 import { LedgerExportCreatedEvent } from "../../domain/events/ledger-export-created.event.js";
 import { LedgerExportRepository } from "../../domain/ports/ledger-exports.js";
 import { ledgerCsv } from "../../domain/services/ledger-csv.js";
+import type { BlockedLedgerPiece } from "../ledger-export-documents.js";
 import { LedgerPending, type EntityBacklog } from "../ledger-pending.service.js";
 import { GenerateLedgerExportCommand } from "./generate-ledger-export.command.js";
 
@@ -43,7 +46,8 @@ interface Entity {
 /**
  * **Génère l'export comptable d'une société** : les pièces jamais parties, en
  * un fichier gardé. Le verrou se prend avant toute lecture, et la base refuse
- * de toute façon une pièce déjà partie. Les pièces retenues restent à exporter.
+ * de toute façon une pièce déjà partie. Un code comptable qui manque arrête
+ * tout ; une pièce retenue pour une autre raison reste seule à exporter.
  *
  * Le premier fichier d'une société s'arrête à une pièce choisie, et doit être
  * complet jusqu'à elle : il dit ce que le cabinet a déjà.
@@ -54,6 +58,7 @@ interface Entity {
  * @throws {LedgerExportAlreadyStartedError}
  * @throws {LedgerExportBoundUnknownError}
  * @throws {LedgerExportStartIncompleteError}
+ * @throws {LedgerExportCodesMissingError}
  */
 @CommandHandler(GenerateLedgerExportCommand)
 export class GenerateLedgerExportHandler implements ICommandHandler<
@@ -119,6 +124,7 @@ export class GenerateLedgerExportHandler implements ICommandHandler<
     if (command.upTo !== null && blocked.length > 0) {
       throw new LedgerExportStartIncompleteError(blocked.map(({ piece }) => piece.number));
     }
+    assertCodesCreated(blocked);
     const createdAt = this.clock.now();
     const year = Number(instantToLocal(createdAt).day.slice(0, YEAR_LENGTH));
     return LedgerExport.generate({
@@ -132,6 +138,19 @@ export class GenerateLedgerExportHandler implements ICommandHandler<
       pieces: ready.map(({ piece }) => exportedPieceOf(piece)),
       csv: ledgerCsv(ready.flatMap(({ lines }) => lines)),
     });
+  }
+}
+
+/** Un code se crée avant d'exporter : sans lui, le reste partirait dans un fichier incomplet. */
+function assertCodesCreated(blocked: readonly BlockedLedgerPiece[]): void {
+  const uncoded = blocked.filter(({ reason }) =>
+    LEDGER_EXPORT_STOPPING_REASONS.includes(reason.code),
+  );
+  if (uncoded.length > 0) {
+    throw new LedgerExportCodesMissingError(
+      uncoded.map(({ piece }) => piece.number),
+      [...new Set(uncoded.map(({ reason }) => reason.message))],
+    );
   }
 }
 

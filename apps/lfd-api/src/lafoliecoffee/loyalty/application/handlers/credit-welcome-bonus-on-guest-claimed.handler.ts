@@ -6,9 +6,9 @@ import { CreditWelcomeBonusCommand } from "../commands/credit-welcome-bonus.comm
 
 /**
  * Une fiche invité vient de devenir un compte : devenir un compte, c'est
- * s'inscrire, et le bonus de bienvenue lui est dû (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * R1 et lot C). Le rattachement exige déjà la preuve de l'adresse, et l'écrit
+ * s'inscrire, et le bonus de bienvenue lui est dû (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 bis). Le rattachement exige déjà la preuve de l'adresse, et l'écrit
  * en base dans la même requête.
  *
  * À côté de `CreditPointsOnGuestClaimed` plutôt qu'en lui : deux gestes, deux

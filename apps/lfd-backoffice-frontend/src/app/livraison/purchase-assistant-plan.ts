@@ -7,7 +7,7 @@ import { centimetres, MM_PER_CM, mmToCm } from './delivery-bins';
 
 /**
  * Ce que l'assistant d'achat dessine et dit de la RÉPONSE du serveur
- * (`plan-geometrie-du-plancher.md`, G-D3) : le meilleur format, les bacs posés
+ * (`geometrie-du-plancher.md`, G-D3) : le meilleur format, les bacs posés
  * sur le plancher vu de dessus, les étages et leurs libellés. Séparé de la
  * saisie (`purchase-assistant.ts`), qui ne fait que bâtir la question.
  */

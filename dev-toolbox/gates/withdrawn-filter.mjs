@@ -92,7 +92,7 @@ const ALLOWED = new Set([
   // SKU EXISTE, pas s'il se vend — exemptée sur l'appel, avec sa raison.
   "apps/lfd-api/src/lafoliecoffee/operations/infrastructure/prisma-operation-sku.catalogue.ts",
   // Les articles RETIRÉS, que la tarification nomme dans son refus (L5 de
-  // `plan-pro-voit-les-declinaisons.md`, 2026-10-29) : exemptée sur l'appel —
+  // `les-declinaisons.md`, 2026-10-29) : exemptée sur l'appel —
   // elle cherche précisément ce que le filtre écarte.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-withdrawn-shop-skus.reader.ts",
   // Le semis de développement, et il PORTE le filtre : sa lecture demande
@@ -118,7 +118,7 @@ const ALLOWED = new Set([
   // d'un article retiré sans le remettre en vente.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-article-accesses.ts",
   // La lignée de détachement sous laquelle les rapports par article
-  // regroupent (`plan-pro-voit-les-declinaisons.md`, L7d-bis, 2026-10-30) :
+  // regroupent (`les-declinaisons.md`, L7d-bis, 2026-10-30) :
   // exempte et écrite — une filiation, pas une mise en vente ; la référence
   // la plus récente d'un historique peut être retirée.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-sale-reference-succession.reader.ts",
@@ -126,11 +126,11 @@ const ALLOWED = new Set([
   // lisent (L7d-bis, 2026-10-30) : exempte et écrite — un ancêtre est retiré
   // par construction (le détachement archive l'origine).
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-sale-reference-lineage.reader.ts",
-  // Le réglage sur mesure vu du back-office (`plan-articles-sur-mesure.md`,
+  // Le réglage sur mesure vu du back-office (`le-sur-mesure.md`,
   // L1a, 2026-10-30) : il PORTE le filtre (`...STILL_SOLD`) sur ses deux
   // lectures d'articles — on ne règle pas un article retiré.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-made-to-order-admin.reader.ts",
-  // Le rapprochement des attributions (`plan-fin-du-sur-mesure.md`, D5) :
+  // Le rapprochement des attributions (`le-sur-mesure.md`, D5) :
   // exempte et écrite — il lit les retirés pour retirer leurs attributions.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/custom-recipe-reconciliation.operation.ts",
   // La traduction des références du semis (bascule L3) : exempte et écrite

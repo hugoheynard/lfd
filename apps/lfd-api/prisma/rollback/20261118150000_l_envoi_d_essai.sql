@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261118150000_l_envoi_d_essai
--- (documentation/comptabilite/prelevement/plan-essai-a-plusieurs-debiteurs.md, §5.7).
+-- (documentation/comptabilite/prelevement/prelevement-sepa.md, §5.7).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
 -- « appliquée ».

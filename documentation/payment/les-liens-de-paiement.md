@@ -366,7 +366,7 @@ prestataire, qu'un remboursement ne rend pas.
 - **Où il vit** : `payment/link/test/`. C'est le seul sujet que le bloc
   `payment` possède lui-même — il n'est rien d'autre qu'un essai du bloc.
   `PayLinkTestModule` exporte ses deux implémenteurs, que
-  `appBootstrap/pay-link-feed.module.ts` et `card-payment-feed.module.ts`
+  `appBootstrap/wiring/payment/pay-link-feed.module.ts` et `card-payment-feed.module.ts`
   rangent comme ceux d'un bloc métier. `payment_test` est une valeur écrite
   dans `payment.pay_link` et `payment.card_payment` : elle ne se renomme pas.
 - **Sa table**, `payment.pay_link_test` : l'état (`sent`, `paid`, `refunded`,

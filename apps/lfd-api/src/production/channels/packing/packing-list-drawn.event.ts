@@ -32,7 +32,7 @@ export interface PackingListLine {
   readonly saleUnit: SaleUnit;
   /**
    * **Sur mesure**, tel que la journée l'a figé (plan
-   * `documentation/catalogue/plan-sur-mesure-partout.md`, M4). Additif et
+   * `documentation/catalogue/le-sur-mesure.md`, M4). Additif et
    * facultatif : un fait écrit avant le champ — ou une ligne d'avant le
    * marqueur — se relit `null`, « on ne savait pas », jamais `false`.
    */

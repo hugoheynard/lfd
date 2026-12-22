@@ -1,13 +1,10 @@
 # L'algorithme du plan de chargement
 
-> ✅ **Implémenté** — état du code relu le 2026-10-07 (le plafond de la caisse
-> borne les piles depuis le 2026-10-06). Ce document décrit ce que
-> fait `planLoading` aujourd'hui, ses arbitrages et ses limites. Les
-> décisions qui l'ont façonné vivent dans leurs plans :
-> [`plan-preparation-de-tournee.md`](../tournees/plan-preparation-de-tournee.md) (ordre,
-> volume, v2-4 et v2-5) et
-> [`plan-geometrie-du-plancher.md`](plan-geometrie-du-plancher.md) (G5, G-D4,
-> G-D4 ter).
+> ✅ **Implémenté.** Ce document décrit ce que fait `planLoading`, ses
+> arbitrages et ses limites. La géométrie qu'il partage avec l'assistant
+> d'achat (plancher, passages de roue, étages) est dans
+> [`geometrie-du-plancher.md`](geometrie-du-plancher.md) ; l'ordre et le volume
+> sont décidés dans [`../tournees/composition-automatique.md`](../tournees/composition-automatique.md).
 
 ## 1. Ce qu'il répond
 
@@ -91,7 +88,7 @@ type** :
   ouverte** ;
 - sinon, il ouvre une pile neuve.
 
-**Les étages d'une pile** (depuis le 2026-10-06, `553422d02`) :
+**Les étages d'une pile** :
 `min(maxStack, ⌊hauteur utile de la caisse ÷ hauteur extérieure du bac⌋)` —
 `stackLevels` (`floor/floor-geometry.ts`), la règle de l'assistant d'achat,
 appliquée par `FloorPlacer.levelsOf`. Deux mannes de 715 mm ne s'empilent
@@ -104,7 +101,7 @@ de véhicule, aucun plafond : `maxStack` seul.
 Une pile porte donc plusieurs arrêts : le bac chargé après, donc livré avant,
 est au-dessus.
 
-**Une rangée fermée ne grandit plus** (G-D4 ter, 2026-10-03). Une rangée est
+**Une rangée fermée ne grandit plus** (G-D4 ter). Une rangée est
 fermée dès qu'une pile chargée après elle a dû ouvrir une rangée plus près des
 portes. Sans cette règle, le premier arrêt montait sur une pile de son type
 ouverte au fond par le dernier arrêt : livré en premier, mais au fond du
@@ -124,19 +121,28 @@ règle ci-dessus de savoir si sa rangée est fermée.
   l'autre s'il est le seul à tenir.
 - Au sol, aucune pile sur un passage de roue : une rangée qui touche les
   passages commence au bord du passage gauche.
-- **Au-dessus d'un passage** (G5b, 2026-10-08) : une pile qui ne tient plus
+- **Au-dessus d'un passage** (G5b, décidé par Hugo le 2026-10-08 : « pourtant
+  le simulateur arrive à les placer ») : une pile qui ne tient plus
   au sol de la rangée ouverte peut monter sur un passage dont la hauteur est
   mesurée, contre la paroi, à partir de l'étage `k₀ = ⌈hauteur du passage ÷
 hauteur du bac⌉`, et `étages − k₀` bacs au plus — la règle de l'assistant
   d'achat (`overArchLevels`). Son placement le dit (`overArch` : flanc, étage
-  de départ, étages). Sans hauteur mesurée, rien n'y monte.
-- **Une pile qui ne tient pas sort seule** (G5c, 2026-10-08) : les suivantes
+  de départ, étages). Sans hauteur mesurée, rien n'y monte. Une pile au-dessus
+  d'un passage se pose contre la paroi de son flanc ; l'ordre des essais est :
+  sol de la rangée ouverte, puis dessus d'un passage de cette rangée, puis
+  rangée neuve. L'écran compte l'étage depuis 0 au sol (« à partir de
+  l'étage 2 » = deux bacs dessous).
+- **Une pile qui ne tient pas sort seule** (G5c, décidé par Hugo le
+  2026-10-08 : « livrer emporte sur léger désordre ») : les suivantes
   essaient encore la rangée ouverte, puis une rangée neuve ; l'alerte
-  `floor_over` ne nomme que les piles sorties. Jusque-là, toutes les
-  suivantes sortaient avec elle.
-- Le jeu entre bacs s'ajoute à l'empreinte : c'est un réglage depuis le
-  2026-10-08 (`bin_gap_cm`, 0 à 10 cm, 1 par défaut), lu par l'écran de
-  chargement et par la garde de « Proposer ».
+  `floor_over` ne nomme que les piles sorties.
+- Le jeu entre bacs s'ajoute à l'empreinte : c'est un réglage (G5a, décidé
+  par Hugo le 2026-10-08 : « ça doit être une donnée »),
+  `delivery_routing_settings.bin_gap_cm`, 0 à 10 cm, 1 par défaut (migration
+  additive `20261008090000_le_jeu_entre_bacs`), saisi sur la carte « Calcul
+  des tournées » de Livraison › Réglages › Point de départ, lu par l'écran de
+  chargement et par la garde de « Proposer ». `BIN_GAP_DEFAULT_CM`
+  (`value-objects/bin-gap.ts`) n'est plus que le défaut.
 - **Isothermes** : dans la caisse réfrigérée si le véhicule en a une (le froid
   reste compté en litres, sans position) ; sinon au sol, avec l'alerte
   `cold_bins_without_refrigeration`.
@@ -187,9 +193,9 @@ de piles, puisque les deux plans n'ont pas les mêmes piles.
 - **Il ne pèse pas** la place gagnée contre les bacs à manipuler (cf. §2).
 - **Il ne mesure pas la caisse froide** : un isotherme qui y part n'est borné
   que par `maxStack` (le froid reste compté en litres). Au sol, le plafond
-  borne chaque pile (G5e, vérifié depuis le 2026-10-06, § 3.2).
-- **Il ne pose rien par-dessus un passage de roue** (G5b), contrairement à
-  l'assistant d'achat.
+  borne chaque pile (G5e, § 3.2).
+- **Les tuiles et le dessin du plancher ne marquent pas** une pile posée
+  au-dessus d'un passage : seule la consigne de pose le dit.
 - **La feuille de route ne rappelle pas encore** les bacs « derrière » à leur
   arrêt : seul l'écran de chargement les montre.
 
@@ -212,6 +218,7 @@ tient pas, et `floor_over` quand compacter ne sauve rien. Le plafond a les
 siens dans `loading-plan-ceiling.spec.ts` : deux mannes dans une caisse de
 140 cm puis de 145 cm, une manne plus haute que la caisse, qui ne bloque pas
 les bacs suivants, l'isotherme en caisse réfrigérée, et la garde de capacité
-de la composition. Le cas où le plan compacté garde des bacs dehors
+de la composition. Les révisions G5a à G5c ont les leurs dans
+`loading-plan-floor-revised.spec.ts`. Le cas où le plan compacté garde des bacs dehors
 (`compacted` et `floor_over` ensemble) n'a pas de test (relevé le
 2026-10-07).

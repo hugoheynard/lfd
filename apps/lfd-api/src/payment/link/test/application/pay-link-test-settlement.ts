@@ -23,7 +23,7 @@ import { PayLinkTestRefundOutcomes } from "./pay-link-test-refund-outcomes.js";
 
 /**
  * **L'essai, sujet du bloc `payment`** — l'implémentation `payment_test` du
- * canal retour, reliée par `appBootstrap/card-payment-feed.module.ts`. Le
+ * canal retour, reliée par `appBootstrap/wiring/payment/card-payment-feed.module.ts`. Le
  * seul sujet que le bloc possède : il n'est rien d'autre qu'un essai du bloc.
  * Chaque méthode qui écrit tourne dans la transaction de `payment`, sous le
  * verrou de la ligne de l'essai.

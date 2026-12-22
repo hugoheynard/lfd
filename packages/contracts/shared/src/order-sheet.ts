@@ -157,7 +157,9 @@ export interface SheetFulfillment {
  * règlement par carte attendu ou à reprendre ; `paid` — encaissé ; `free` —
  * total nul ; `shop_till` — notée au comptoir pour un particulier, à régler
  * à la caisse de la boutique : notre système ne sait jamais qu'elle est
- * payée ; `offered` — offerte par l'équipe, avec son motif : rien n'est dû,
+ * payée ; `shop_till_prepaid` — déjà réglée à la caisse de la boutique,
+ * rien à encaisser au retrait ; `third_party_app` — réglée par une application
+ * tierce, qui tient la relation avec le client ; `offered` — offerte par l'équipe, avec son motif : rien n'est dû,
  * rien n'est facturé (`la-commande-offerte.md`) ; `in_house` — une commande
  * interne d'un de nos restaurants (offre de nature `in_house`) : un `offered`
  * qui n'a pas d'offrant, dit « Commande interne » partout où l'autre dit
@@ -170,6 +172,8 @@ export const settlementRegimeSchema = z.enum([
   "account",
   "free",
   "shop_till",
+  "shop_till_prepaid",
+  "third_party_app",
   "offered",
   "in_house",
 ]);
@@ -446,6 +450,12 @@ const sheetCommonShape = {
   fulfillment: sheetFulfillmentSchema,
   note: z.string(),
   /**
+   * La note de l'adresse livrée (« sonner au 2 »), figée à la passation.
+   * Absente d'une commande passée avant qu'on la fige ; `""` quand l'adresse
+   * n'en a pas. Le client la lit aussi : c'est son adresse.
+   */
+  addressNote: z.string().optional(),
+  /**
    * Par quelle porte la commande est entrée. Le client le voit aussi, et c'est
    * voulu : « saisie par l'équipe » explique une commande qu'il ne se souvient
    * pas d'avoir passée.
@@ -469,6 +479,7 @@ interface SheetCommon {
   readonly requestedFor: string | null;
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
+  readonly addressNote?: string | undefined;
   readonly origin: OrderOrigin;
   readonly issuedAt: string;
   readonly revision: number;

@@ -69,7 +69,7 @@ export class RecordingStaffNotifier extends StaffNotifier {
 
 /**
  * La boîte d'envoi, enregistrée : chaque fait durable écrit, une clé déjà vue
- * absorbée comme la vraie (`plan-depart-durable.md`, DD1).
+ * absorbée comme la vraie (`a-la-porte.md`, DD1).
  */
 export class RecordingDurable extends DurablePublisher {
   readonly facts: DurableFact[] = [];

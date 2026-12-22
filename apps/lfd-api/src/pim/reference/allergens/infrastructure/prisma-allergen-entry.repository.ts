@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
 import type { AllergenEntry } from "../domain/entities/allergen-entry.js";
 import { AllergenCodeTakenError } from "../domain/errors/allergen-errors.js";

@@ -4,7 +4,7 @@ import type { LegalDocumentFile } from "./entities/legal-document-file.js";
 
 /**
  * Port d'**écriture** des PDF de référence des CGV (plan
- * `legal/plan-cgv-par-audience.md`, C3).
+ * `legal/cgv-par-audience.md`, « Le PDF de référence »).
  *
  * Pas de `delete`, pas d'écriture de colonne : un dépôt se lit en agrégat
  * (`current`) et s'enregistre avec celui qu'il remplace (`deposit`).

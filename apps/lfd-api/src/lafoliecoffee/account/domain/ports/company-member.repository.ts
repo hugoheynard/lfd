@@ -1,4 +1,5 @@
 import type { AssignableRole, CompanyRole } from "../value-objects/company-role.js";
+import type { EmailAddress } from "../value-objects/email-address.js";
 
 /** Cycle de vie d'un accès, tel que la persistance le rend. */
 export type MemberStatus = "invited" | "active" | "disabled";
@@ -93,8 +94,11 @@ export abstract class CompanyMemberRepository {
    *
    * @throws {AccountEmailAmbiguousError} plusieurs comptes portent l'adresse.
    *   La colonne n'est pas unique ; choisir l'un d'eux serait arbitraire.
+   *
+   * Une `EmailAddress` refuse le vide : une fiche ouverte au comptoir sans
+   * adresse (`''`) ne répond jamais.
    */
-  abstract findAccountByEmail(email: string): Promise<KnownAccount | null>;
+  abstract findAccountByEmail(email: EmailAddress): Promise<KnownAccount | null>;
 
   /** Crée la personne, en attente de son premier mot de passe. Rend son id. */
   abstract createInvited(input: MemberToCreate): Promise<string>;
@@ -117,8 +121,8 @@ export abstract class CompanyMemberRepository {
 
   /**
    * Pose le **premier** `sub` d'une fiche invité (sans identité de connexion),
-   * et l'instant où elle devient un compte (`became_account_at`, plan
-   * `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`, §7 S1).
+   * et l'instant où elle devient un compte (`became_account_at`,
+   * `comptabilite/fidelite/points-de-fidelite.md`, § 4 ter).
    *
    * Distinct de {@link rebindSubject} : réaligner un `sub` périmé ne fait pas
    * d'un compte un compte une seconde fois. Conditionnel sur l'absence de

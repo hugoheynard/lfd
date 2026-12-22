@@ -3,7 +3,7 @@ import { pickupPointRef, type PickupPointRef } from "../events/journal-names.js"
 /**
  * **Le nom d'un point de retrait, au moment d'un geste** — ce que le journal
  * des comptes et des paniers fige à côté de l'id (décision de Hugo du
- * 2026-10-30, §7 de `documentation/journalisation/plan-phrases-du-journal.md`).
+ * 2026-10-30, §7 de `documentation/journalisation/architecture-journalisation.md`).
  *
  * Déclaré ici, par ceux qui le lisent ; implémenté par les points de retrait
  * (`lafoliecoffee/pickup-addresses/`), qui possèdent les sites. Une seule question, et le

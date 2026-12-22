@@ -180,7 +180,8 @@ export interface CardInvoiceSignalsView {
  * Ce que « Réessayer » a donné (`POST admin/accounting/card-invoices/:orderId/retry`) :
  * émise, de nouveau signalée, ou rien à émettre — déjà facturée, pas une
  * commande carte, pas encore payée ou retirée, solde pas encore posé (la
- * facture partira seule au solde), remboursée en totalité.
+ * facture partira seule au solde), regroupée (elle partira dans la facture de
+ * sa période, à la clôture), remboursée en totalité.
  */
 export type CardInvoiceOutcome =
   | "issued"
@@ -190,6 +191,7 @@ export type CardInvoiceOutcome =
   | "awaiting_payment"
   | "awaiting_handover"
   | "awaiting_settlement"
+  | "grouped"
   | "fully_refunded";
 
 export interface CardInvoiceRetryView {

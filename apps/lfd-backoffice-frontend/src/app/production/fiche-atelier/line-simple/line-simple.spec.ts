@@ -41,6 +41,16 @@ function render(line: WorkshopLine): { el: HTMLElement; events: string[] } {
 }
 
 describe('une ligne simple', () => {
+  it('dit les options à préparer, avec les mots des papiers', () => {
+    const { el } = render({
+      ...LINE,
+      options: [{ groupName: 'Tranchage', choiceLabel: 'tranché', quantity: 12 }],
+    });
+    expect(el.querySelector('[data-option-mention]')?.textContent).toContain(
+      'Tranchage : 12 × tranché',
+    );
+  });
+
   it('« Fait » dit le reste servi et le remonte', () => {
     const { el, events } = render(LINE);
     const done = el.querySelector<HTMLButtonElement>('[data-line-done-button]');

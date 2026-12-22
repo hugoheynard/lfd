@@ -32,6 +32,9 @@ export {
   PACKING_SHORTFALL_REPORTED,
   PackingShortfallPayloadError,
   PackingShortfallReportedEvent,
+  missingOptionsFrom,
+  reportedLineOf,
+  type MissingLineOption,
   type ShortfallReportedLine,
 } from "./packing-shortfall-reported.event.js";
 export {

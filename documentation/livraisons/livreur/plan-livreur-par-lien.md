@@ -22,7 +22,7 @@
 > la voie principale et ne change pas. Conception tranchée en amont :
 > [`a-la-porte.md`](a-la-porte.md) § 10 (« un lien à jeton par tournée ; qui
 > compose affecte le livreur ; le snapshot du départ se garde 90 jours ») et
-> L6-C5 de [`plan-preparation-de-tournee.md`](../tournees/plan-preparation-de-tournee.md).
+> L6-C5 de [`preparer-la-tournee.md`](../tournees/preparer-la-tournee.md).
 
 ## 0. Relevé de l'existant (vérifié dans le code le 2026-10-06)
 

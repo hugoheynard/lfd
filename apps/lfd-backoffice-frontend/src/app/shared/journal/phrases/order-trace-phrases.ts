@@ -46,6 +46,18 @@ const shortfallLetterSent: Phrase = (fact) =>
     ['subjectLabel'],
   );
 
+/** « Cécile Martin a noté la référence de l'application sur la commande ORD-142 : UE-4471 ». */
+const thirdPartyReferenceRecorded: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text("a noté la référence de l'application sur "),
+      ...order(fact),
+      text(` : ${optional(fact.payload['orderReference']) ?? ''}`),
+    ],
+    ['subjectLabel', 'orderReference'],
+  );
+
 const notePrinted: Phrase = (fact) => {
   const number = optional(fact.payload['noteNumber']);
   const version = fact.payload['contentVersion'];
@@ -156,6 +168,7 @@ const gestureMovedToNote: Phrase = (fact) => {
 export const ORDER_TRACE_PHRASES = {
   'order.shortfall_reported': shortfallReported,
   'order.shortfall_letter_sent': shortfallLetterSent,
+  'order.third_party_reference_recorded': thirdPartyReferenceRecorded,
   'delivery_note.printed': notePrinted,
   'order.delivered_corrected': deliveredCorrected,
   'order.supplement_recorded': supplementRecorded,

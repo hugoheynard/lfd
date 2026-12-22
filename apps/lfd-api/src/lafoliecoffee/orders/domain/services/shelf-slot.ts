@@ -6,7 +6,7 @@ import { COUNTER_ENTRY, type OrderEntryOrigin } from "../value-objects/order-sup
 /**
  * **Le créneau d'une commande sur stock est-il encore devant nous ?** — sa FIN
  * est après `nowTime` (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, § 3.1).
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`).
  * Un créneau en cours passe : le client peut arriver dans le quart d'heure,
  * le livreur partir dans la foulée.
  *

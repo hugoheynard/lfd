@@ -48,9 +48,21 @@ import {
 } from '../vehicle-load';
 import { sameZones, zoneOptionsOf } from '../vehicle-zones';
 
-/** Ajouter (`vehicle` absent) ou corriger un véhicule. */
+/**
+ * Un candidat de la bibliothèque d'achat qu'on ajoute à la flotte
+ * (`plan-bibliotheque-d-achat.md`, B-D2) : le formulaire d'ajout, pré-rempli de
+ * sa fiche, et l'envoi par la bibliothèque — qui crée le véhicule ET marque le
+ * candidat acheté.
+ */
+export interface VehiclePurchase {
+  readonly prefill: Pick<VehicleView, 'name' | 'cargo' | 'wheelArches' | 'refrigeration'>;
+  readonly send: (payload: VehiclePayload, intentKey: string) => Promise<void>;
+}
+
+/** Ajouter (`vehicle` absent), ajouter un candidat acheté (`purchase`) ou corriger un véhicule. */
 export interface VehicleDialogData {
   readonly vehicle?: VehicleView;
+  readonly purchase?: VehiclePurchase;
 }
 
 /** Les bornes du contrat (`vehiclePayloadSchema`), dites avant l'envoi. */
@@ -147,9 +159,11 @@ export class VehicleDialog implements FoldPanelContent<VehicleDialogData> {
   protected readonly isCreate = computed(() => this.data().vehicle === undefined);
   /** Ce que la fiche ENREGISTRÉE ne permet pas encore — lu du serveur, pas de la saisie. */
   protected readonly gaps = computed(() => this.data().vehicle?.gaps ?? []);
-  protected readonly title = computed(() =>
-    this.isCreate() ? 'Ajouter un véhicule' : 'Corriger le véhicule',
-  );
+  protected readonly isPurchase = computed(() => this.data().purchase !== undefined);
+  protected readonly title = computed(() => {
+    if (this.isPurchase()) return 'Ajouter à la flotte';
+    return this.isCreate() ? 'Ajouter un véhicule' : 'Corriger le véhicule';
+  });
 
   /** Ce qui empêche l'envoi, avec les mots du contrat — ou `''`. */
   protected readonly issue = computed(() => {
@@ -183,12 +197,12 @@ export class VehicleDialog implements FoldPanelContent<VehicleDialogData> {
   constructor() {
     // Une entrée requise n'est pas posée quand le constructeur tourne.
     effect(() => {
-      const vehicle = this.data().vehicle;
+      const { vehicle, purchase } = this.data();
       untracked(() => {
-        this.name.set(vehicle?.name ?? '');
+        this.name.set(vehicle?.name ?? purchase?.prefill.name ?? '');
         this.plate.set(vehicle?.plate ?? '');
         this.energy.set(vehicle?.energy ?? null);
-        this.load.set(loadDraftOf(vehicle));
+        this.load.set(loadDraftOf(vehicle ?? purchase?.prefill));
         this.allowedZoneIds.set(vehicle?.allowedZoneIds ?? []);
       });
     });
@@ -224,11 +238,14 @@ export class VehicleDialog implements FoldPanelContent<VehicleDialogData> {
       energy: this.energy(),
       allowedZoneIds: [...this.allowedZoneIds()],
     };
-    const vehicle = this.data().vehicle;
+    const { vehicle, purchase } = this.data();
     this.saving.set(true);
     this.refusal.set(null);
     try {
-      if (vehicle === undefined) {
+      if (purchase !== undefined) {
+        await purchase.send(payload, this.intents.keyFor('add'));
+        this.intents.done('add');
+      } else if (vehicle === undefined) {
         await this.api.addVehicle(payload, this.intents.keyFor('add'));
         this.intents.done('add');
       } else {

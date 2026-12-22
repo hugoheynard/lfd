@@ -33,7 +33,7 @@ export const StaffUserId = createParamDecorator(
  * Les permissions **résolues** de la personne qui appelle, posées par
  * `StaffAccessGuard` — pour une route dont la surface est ouverte mais dont
  * une PARTIE de la réponse relève d'un autre droit (la procédure de livraison
- * sur la feuille de route, `plan-droits-par-geste.md`, DG-D8).
+ * sur la feuille de route, `droits-par-geste.md`, DG-D8).
  *
  * Le contrôleur en tire une intention (« avec ou sans procédure ») qu'il passe
  * à la query : le masquage se fait au serveur, dans la lecture — pas à l'écran.

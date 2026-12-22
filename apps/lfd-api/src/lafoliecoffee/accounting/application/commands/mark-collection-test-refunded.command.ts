@@ -1,4 +1,4 @@
-/** « Marqué remboursé » (plan `plan-prelevement-d-essai.md`, Q4). */
+/** « Marqué remboursé » (`prelevement-sepa.md` § 7 bis). */
 export class MarkCollectionTestRefundedCommand {
   constructor(
     readonly testId: string,

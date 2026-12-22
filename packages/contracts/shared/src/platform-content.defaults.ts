@@ -51,7 +51,7 @@ export type LegalMention = (typeof legalMentionOrder)[number];
 
 /**
  * Les **documents légaux** que le staff rédige — les six mentions, plus les
- * CGV professionnelles (`documentation/legal/plan-cgv-par-audience.md`, C1).
+ * CGV professionnelles (`documentation/legal/cgv-par-audience.md`, « Les textes »).
  *
  * 🔴 Deux listes, et pas une : `salesTermsPro` n'est PAS une mention du
  * bandeau. Le pied de page coche des obligations, et les CGV n'en font qu'une

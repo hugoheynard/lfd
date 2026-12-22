@@ -1,6 +1,8 @@
 import {
   cardInvoiceDueOn,
+  cardInvoiceGroupedMessage,
   cardInvoiceVerdict,
+  reachesCardGrouping,
   outsideCardInvoicing,
   type CardInvoiceCandidate,
 } from "../card-invoicing.js";
@@ -28,6 +30,7 @@ function candidate(overrides: Partial<CardInvoiceCandidate> = {}): CardInvoiceCa
     paidAt: PLACED,
     handedOverAt: PLACED,
     receivedOn: "2026-09-15",
+    settledOn: "2026-09-15",
     invoiced: false,
     chargedCents: 1_000,
     refundedCents: 0,
@@ -227,5 +230,46 @@ describe("cardInvoiceDueOn", () => {
   it("le jour du paiement, jamais avant l'émission", () => {
     expect(cardInvoiceDueOn("2026-09-28", "2026-09-30")).toBe("2026-09-30");
     expect(cardInvoiceDueOn("2026-09-30", "2026-09-30")).toBe("2026-09-30");
+  });
+});
+
+/** `plan-facture-carte-regroupee.md`, § 3.3, § 8.1 : la facture regroupée attend sa clôture. */
+describe("cardInvoiceVerdict — regroupée (`grouped`)", () => {
+  const CLOSURE = new Date("2026-09-21T22:00:00.000Z");
+
+  it("soldée, sa clôture attendue : `grouped`, avant tout contrôle d'argent", () => {
+    expect(cardInvoiceVerdict(candidate(), CLOSURE)).toBe("grouped");
+    expect(cardInvoiceVerdict(candidate({ chargedCents: 1_200 }), CLOSURE)).toBe("grouped");
+    expect(
+      cardInvoiceVerdict(candidate({ paymentStatus: "refunded", refundedCents: 1_000 }), CLOSURE),
+    ).toBe("grouped");
+  });
+
+  it("placé APRÈS le solde : retirée sans solde, elle attend son solde", () => {
+    expect(cardInvoiceVerdict(candidate({ billableCents: null }), CLOSURE)).toBe(
+      "awaiting_settlement",
+    );
+    expect(cardInvoiceVerdict(candidate({ invoiced: true }), CLOSURE)).toBe("already_invoiced");
+    expect(cardInvoiceVerdict(candidate({ handedOverAt: null }), CLOSURE)).toBe(
+      "awaiting_handover",
+    );
+  });
+
+  it("aucune clôture attendue (facture par commande, ou issue déjà rangée) : le verdict d'avant", () => {
+    expect(cardInvoiceVerdict(candidate(), null)).toBe("issuable");
+    expect(cardInvoiceVerdict(candidate())).toBe("issuable");
+  });
+
+  it("le réglage ne se lit que pour une commande soldée qui n'a pas de facture", () => {
+    expect(reachesCardGrouping(candidate())).toBe(true);
+    expect(reachesCardGrouping(candidate({ billableCents: null }))).toBe(false);
+    expect(reachesCardGrouping(candidate({ invoiced: true }))).toBe(false);
+    expect(reachesCardGrouping(candidate({ paymentStatus: "not_required" }))).toBe(false);
+  });
+
+  it("la phrase dit le jour de la clôture, JJ/MM", () => {
+    expect(cardInvoiceGroupedMessage("2026-10-05")).toMatch(
+      /^Facture regroupée à la clôture du 05\/10/u,
+    );
   });
 });

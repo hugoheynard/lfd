@@ -50,7 +50,7 @@ class RecordingList extends CompanyOrderListReader {
   }
 }
 
-describe("ListCompanyOrdersHandler (lot C1 de plan-commandes-des-sites)", () => {
+describe("ListCompanyOrdersHandler (commandes-des-sites.md, « La liste »)", () => {
   it("passe au lecteur le demandeur, la société et le filtre de site — le mur des sites est dans SA requête", async () => {
     const list = new RecordingList();
     const handler = new ListCompanyOrdersHandler(new OwnRole("admin"), list);

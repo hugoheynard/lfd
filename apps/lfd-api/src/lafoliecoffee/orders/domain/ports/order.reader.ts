@@ -3,13 +3,15 @@ import type {
   OrderHandoverLine,
   OrderStatus,
   OrderView,
-  AtelierSheet,
+  OutsideSettlementView,
   SheetCustomer,
 } from "@lfd/contracts";
+import type { ProductionBatchSheet } from "@lfd/backoffice-contracts";
 
 import type { OrderOfferReason } from "../value-objects/order-offer.js";
 import type { OrderRevisionStamp } from "../services/order-sheet.js";
 import type { OrderEntryOrigin } from "../value-objects/order-supply.js";
+import { customerMailsAllowed, type SettlementVenue } from "../value-objects/settlement-venue.js";
 
 /**
  * Une commande **avec de quoi la murer** : la vue, plus les deux colonnes qui
@@ -38,6 +40,18 @@ export interface OwnedOrder {
    * Se lit par {@link isCustomerNotified}.
    */
   readonly customerNotified?: boolean;
+  /**
+   * Où le règlement se fait hors de chez nous, `null` sinon. Hors `OrderView` :
+   * les e-mails le lisent ({@link isCustomerNotified}) — une application
+   * tierce tient la relation avec son client. Absent : `null`.
+   */
+  readonly settlementVenue?: SettlementVenue | null;
+  /**
+   * Le règlement hors système, dans la forme du contrat : le mode, et pour une
+   * application tierce son nom et sa référence. Hors `OrderView` : seule la
+   * fiche du back-office le lit. Absent : `null`.
+   */
+  readonly settledOutside?: OutsideSettlementView | null;
   /**
    * Le motif d'une commande offerte, absent sinon. Hors `OrderView` : seule
    * la fiche du back-office le lit, le client ne le voit jamais (le texte peut
@@ -166,7 +180,7 @@ export abstract class OrderReader {
    * garde son propre statut — lui donner celui du plan le viderait dès l'arrêt
    * de la journée, c'est-à-dire au moment où on l'imprime.
    */
-  abstract listForProduction(date: string): Promise<readonly AtelierSheet[]>;
+  abstract listForProduction(date: string): Promise<readonly ProductionBatchSheet[]>;
 }
 
 /**
@@ -293,10 +307,15 @@ export interface HandoverOrder {
 
 /**
  * **Le client est-il prévenu ?** — la question que pose chaque e-mail
- * automatique d'une commande avant de partir. Les gestes de l'équipe (rappel
- * de retrait, avertissement de retard, avis de non-présentation, lettre du
- * départ incomplet) ne la posent pas : quelqu'un a décidé d'écrire.
+ * automatique d'une commande avant de partir : ni une offerte qui ne le
+ * prévient pas, ni une commande réglée par une application tierce
+ * (`customerMailsAllowed`). Les gestes de l'équipe (rappel de retrait,
+ * avertissement de retard, avis de non-présentation, lettre du départ
+ * incomplet) ne posent que la seconde question, dans leur agrégat :
+ * quelqu'un a décidé d'écrire, mais pas au client d'une application.
  */
-export function isCustomerNotified(order: Pick<OwnedOrder, "customerNotified">): boolean {
-  return order.customerNotified !== false;
+export function isCustomerNotified(
+  order: Pick<OwnedOrder, "customerNotified" | "settlementVenue">,
+): boolean {
+  return order.customerNotified !== false && customerMailsAllowed(order.settlementVenue ?? null);
 }

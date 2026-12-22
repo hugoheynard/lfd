@@ -53,6 +53,8 @@ export interface DeliveryNoteOrderHead {
   readonly customer: SheetCustomer;
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
+  /** La note de l'adresse figée sur la commande, `""` sans consignes. */
+  readonly addressNote: string;
   /** La référence de commande donnée par le client, `null` sans référence. */
   readonly externalOrderNumber: string | null;
 }
@@ -122,6 +124,8 @@ function commonOf(note: DeliveryNoteState, head: DeliveryNoteOrderHead) {
     customer: head.customer,
     fulfillment: head.fulfillment,
     note: head.note,
+    // Écrite seulement quand il y en a une, comme la référence ci-dessous.
+    ...(head.addressNote === "" ? {} : { addressNote: head.addressNote }),
     issuedAt: issuedAtOf(note),
     // Écrite seulement quand il y en a une : un BL sans référence, et ses
     // versions figées, se rendent au bit près comme avant.

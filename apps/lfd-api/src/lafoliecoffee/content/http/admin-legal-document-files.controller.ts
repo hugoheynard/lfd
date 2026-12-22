@@ -31,7 +31,7 @@ interface UploadedFilePart {
 
 /**
  * Le **PDF de référence** des CGV au back-office (Réglages › Légal › CGV) —
- * déposer, lister l'historique (plan `legal/plan-cgv-par-audience.md`, C3, C5).
+ * déposer, lister l'historique (doc `legal/cgv-par-audience.md`, « Le PDF de référence »).
  * Sous `lfc_legal` : déposer est une écriture, la garde de surface le tient.
  *
  * Le téléchargement n'est pas ici : il est public

@@ -7,6 +7,7 @@ import type { IssuedInvoiceView } from '@lfd/contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import { InvoiceCardLinkService } from '../invoice-card-link.service';
 import { IssuedInvoicesService } from '../issued-invoices.service';
 import { FactureEmisePage } from './facture-emise-page';
 
@@ -121,6 +122,14 @@ async function render(
             resent.push(invoiceId);
             return resendAnswer();
           },
+        },
+      },
+      {
+        // Une facture qui ne se paie pas par carte : la carte du lien ne montre rien.
+        provide: InvoiceCardLinkService,
+        useValue: {
+          read: () =>
+            Promise.resolve({ cardToPay: false, settledOn: null, url: null, overpaidCents: 0 }),
         },
       },
       {

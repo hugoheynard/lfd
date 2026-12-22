@@ -1,10 +1,12 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
 import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
@@ -47,15 +49,19 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
     durable: DurablePublisher,
     private readonly intents: OncePerIntent,
     cancellationDeadline: CustomerCancellationDeadline,
+    thirdPartyApps: ThirdPartyAppChoices,
+    promotionBuyers: CounterFichePromotionBuyer,
   ) {
     this.placement = new ShopTillParticularPlacement({
       particulars,
       drafting,
+      promotionBuyers,
       orders,
       events,
       unitOfWork,
       durable,
       cancellationDeadline,
+      thirdPartyApps,
     });
   }
 

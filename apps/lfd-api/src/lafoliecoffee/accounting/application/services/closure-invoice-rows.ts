@@ -1,4 +1,5 @@
 import type {
+  ClosureInvoicePaymentView,
   ClosureInvoiceRowView,
   MonthlyInvoiceView,
   MonthlyPeriodQuoteView,
@@ -8,6 +9,7 @@ import { instantToLocal } from "@lfd/contracts";
 import type { BoardClosure } from "../../adjustments/domain/services/closure-board.js";
 import type { BoardGroup } from "../../adjustments/domain/services/closure-board-group.js";
 import { upcomingInvoiceOf } from "../../adjustments/domain/services/upcoming-invoice.js";
+import type { CollectionMeans } from "../../domain/value-objects/collection-means.js";
 import type { PayerNames } from "../../domain/ports/payer-names.reader.js";
 import { lastDayOf } from "../../domain/services/invoicing-closures.js";
 
@@ -124,7 +126,10 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     payment:
       group.collectionMeans === null
         ? null
-        : { means: group.collectionMeans, mandateReference: group.mandateReference },
+        : {
+            means: upcomingMeansOf(group.collectionMeans),
+            mandateReference: group.mandateReference,
+          },
     commitmentNumber: group.budgetCommitmentNumber,
     number: null,
     notice: null,
@@ -174,3 +179,22 @@ function displayName(row: ClosureInvoiceRowView): string {
 }
 
 const NO_BLOCKERS = { orderBlockers: [], payerBlockers: [], retainedMessage: null } as const;
+
+/**
+ * Le moyen que la facture à émettre figera : celui du payeur, sauf la carte
+ * par lien, qui se fige en carte (code 48) — la valeur que la ligne d'une
+ * facture émise sert déjà.
+ */
+function upcomingMeansOf(means: CollectionMeans): ClosureInvoicePaymentView["means"] {
+  switch (means) {
+    case "sepa_debit":
+    case "bank_transfer":
+      return means;
+    case "card_link":
+      return "card";
+    default: {
+      const unknown: never = means;
+      return unknown;
+    }
+  }
+}

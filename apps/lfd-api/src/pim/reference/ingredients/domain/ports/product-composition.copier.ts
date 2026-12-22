@@ -2,7 +2,7 @@ import type { WriteTicket } from "../../../../../platform/journal/scoped-journal
 
 /**
  * **Recopie la composition d'une fiche sur une autre** — les ingrédients
- * qu'elle cite, dans leur ordre (`plan-gestes-de-declinaison.md`, D3).
+ * qu'elle cite, dans leur ordre (`les-declinaisons.md`, D3).
  *
  * Même montage que `IngredientCitationsReader` : déclaré et implémenté par la
  * provenance (`ingredients/`), qui possède `product_ingredient` ; le catalogue,

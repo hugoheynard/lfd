@@ -2,8 +2,7 @@ import type { LateFeeSetting } from "../../domain/late-fee-setting.js";
 import { OrderLateFeeRepository } from "../../domain/order-late-fee.repository.js";
 
 /**
- * Les faits de la surtaxe de retard (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1,
+ * Les faits de la surtaxe de retard (* `documentation/journalisation/architecture-journalisation.md`, lot 1,
  * 2026-09-19) : un fait par geste réel, l'avant et l'après.
  */
 export const FIVE_EUROS: LateFeeSetting = {

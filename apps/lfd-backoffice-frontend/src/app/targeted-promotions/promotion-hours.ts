@@ -7,7 +7,7 @@ import type {
 
 /**
  * **Les jours et heures d'une promotion, côté écran**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 8 et § 11) — pur :
+ * (`documentation/promotions/promotions.md`, § 2.18) — pur :
  * le brouillon de la condition `weekly_hours`, son contrat, ses refus et sa
  * phrase.
  *

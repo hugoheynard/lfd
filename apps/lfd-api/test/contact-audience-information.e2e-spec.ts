@@ -1,7 +1,7 @@
 /**
  * E2E de la règle « **chaque audience ne reçoit que son information** » (Hugo,
- * 2026-11-01 ; `documentation/promotions/plan-chaque-audience-son-information.md`,
- * § 7.1) sur les deux routes de la carte de contact de la boutique.
+ * 2026-11-01 ; `documentation/promotions/promotions.md`, § 2.21)
+ * sur les deux routes de la carte de contact de la boutique.
  *
  * Une carte et un numéro par public, plus un numéro partagé. Chaque appel ne
  * reçoit qu'une carte et ses numéros, et la réponse SÉRIALISÉE ne porte

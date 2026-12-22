@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2229 textes
+## Sommaire — 2246 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -31,19 +31,19 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 126 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 130 |
 | [Règlement](#espace-pay) | `pay` | 21 |
 | [Confirmation](#espace-done) | `done` | 34 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
 | **Le reste de la boutique** | | |
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
-| [La navigation](#espace-nav) | `nav` | 18 |
+| [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 310 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 316 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
-| [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 24 |
+| [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
-| [Mon compte (factures comprises)](#espace-account) | `account` | 542 |
+| [Mon compte (factures comprises)](#espace-account) | `account` | 547 |
 | [Le compte pro — le dictionnaire général](#espace-pro) | `pro` | 8 |
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2229** |
+| **Total** | | **2246** |
 
 ## Le parcours de commande
 
@@ -754,7 +754,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 126 textes.
+Source : `fr.ts · en.ts · it.ts` · 130 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -844,6 +844,10 @@ Source : `fr.ts · en.ts · it.ts` · 126 textes.
 | `cart.externalOrderNumberHint` | Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture. | The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice. | Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura. |  |
 | `cart.externalOrderNumberOptional` | facultatif | optional | facoltativo |  |
 | `cart.externalOrderNumberTooLong` | Votre référence de commande tient en 50 caractères au plus. | Your order reference is 50 characters at most. | Il vostro riferimento d’ordine ha al massimo 50 caratteri. |  |
+| `cart.orderNote` | Un mot pour nous | A note for us | Una nota per noi |  |
+| `cart.orderNoteHint` | Une précision pour l’équipe : la porte, l’heure, la découpe… | Anything the team should know: the door, the time, the slicing… | Una precisazione per il team: la porta, l’orario, il taglio… |  |
+| `cart.orderNoteOptional` | facultatif | optional | facoltativo |  |
+| `cart.orderNoteTooLong` | Votre mot tient en 1 000 caractères au plus. | Your note is 1,000 characters at most. | La vostra nota ha al massimo 1.000 caratteri. |  |
 | `cart.closeEmpty` | Fermer | Close | Chiudi |  |
 | `cart.whoTitle` | Qui passe cette commande ? | Who is placing this order? | Chi effettua questo ordine? |  |
 | `cart.whoHint` | Il nous faut un nom et une adresse pour vous envoyer votre QR de retrait. | We need a name and an address to send you your pickup QR. | Ci servono un nome e un indirizzo per inviarle il QR di ritiro. |  |
@@ -1065,7 +1069,7 @@ Source : `fr.ts · en.ts · it.ts` · 71 textes.
 
 ### La navigation — `nav`
 
-Source : `fr.ts · en.ts · it.ts` · 18 textes.
+Source : `fr.ts · en.ts · it.ts` · 19 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1083,6 +1087,7 @@ Source : `fr.ts · en.ts · it.ts` · 18 textes.
 | `nav.soon` | Bientôt | Soon | Presto |  |
 | `nav.close` | Fermer le menu | Close the menu | Chiudi il menu |  |
 | `nav.newTab` | {name} (nouvel onglet) | {name} (new tab) | {name} (nuova scheda) | `{name}` |
+| `nav.legalMentions` | Mentions | Legal notices | Note legali |  |
 | `nav.newOrder` | Nouvelle commande | New order | Nuovo ordine |  |
 | `nav.logout` | Se déconnecter | Sign out | Esci |  |
 | `nav.hello` | Bonjour {name}. | Hello {name}. | Ciao {name}. | `{name}` |
@@ -1105,7 +1110,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 310 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 316 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1332,6 +1337,12 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.payRefusedNote` | votre banque a refusé la carte | your bank declined the card | la tua banca ha rifiutato la carta |  |
 | `orders.payShopTill` | À régler en boutique | To pay at the shop | Da pagare in negozio |  |
 | `orders.payShopTillNote` | à la caisse de la boutique, au retrait | at the shop till, on collection | alla cassa del negozio, al ritiro |  |
+| `orders.payShopTillPrepaid` | Réglée en boutique | Paid at the shop | Pagato in negozio |  |
+| `orders.payShopTillPrepaidNote` | à la caisse de la boutique, rien à régler au retrait | at the shop till, nothing to pay on collection | alla cassa del negozio, nulla da pagare al ritiro |  |
+| `orders.payThirdPartyApp` | Réglée par une application | Paid through an app | Pagato tramite un’app |  |
+| `orders.payThirdPartyAppNote` | dans l’application où vous l’avez passée | in the app you ordered with | nell’app con cui hai ordinato |  |
+| `orders.payOffline` | Réglée hors ligne | Paid offline | Pagato offline |  |
+| `orders.payOfflineNote` | hors de notre site | outside our website | fuori dal nostro sito |  |
 | `orders.payInHouse` | Commande interne | Internal order | Ordine interno |  |
 | `orders.payInHouseNote` | sans facturation, rien à régler | not invoiced, nothing to pay | senza fatturazione, nulla da pagare |  |
 | `orders.settle` | Régler | Pay | Paga |  |
@@ -1490,7 +1501,7 @@ Source : `screens/order-cancel.copy.ts` · 57 textes.
 
 ### Payer par lien — la page publique /payer — `payLink`
 
-Source : `screens/pay-link.copy.ts` · 24 textes.
+Source : `screens/pay-link.copy.ts` · 25 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1512,6 +1523,7 @@ Source : `screens/pay-link.copy.ts` · 24 textes.
 | `payLink.payer` | Payeur | Payer | Pagatore |  |
 | `payLink.reference` | Référence | Reference | Riferimento |  |
 | `payLink.dueOn` | Échéance | Due date | Scadenza |  |
+| `payLink.overdue` | En retard | Overdue | In ritardo |  |
 | `payLink.submit` | Payer {amount} | Pay {amount} | Paga {amount} | `{amount}` |
 | `payLink.submitting` | Paiement en cours… | Payment in progress… | Pagamento in corso… |  |
 | `payLink.refused` | Le paiement a été refusé. Vérifiez votre carte ou essayez-en une autre. | The payment was declined. Check your card or try another one. | Il pagamento è stato rifiutato. Verificate la carta o provatene un’altra. |  |
@@ -1570,7 +1582,7 @@ Source : `screens/loyalty.copy.ts` · 38 textes.
 
 ### Mon compte (factures comprises) — `account`
 
-Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 542 textes.
+Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 547 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1860,6 +1872,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.termMonthly` | Paiement au compte | Payment on account | Pagamento a conto |  |
 | `account.termGrantedSub` | Accordé par votre commercial : vos commandes se règlent sur facture, au rythme de votre facturation. | Granted by your sales contact: your orders are settled on invoice, at your billing frequency. | Concesso dal vostro commerciale: gli ordini si saldano su fattura, alla frequenza della vostra fatturazione. |  |
 | `account.termGrantedTransferSub` | Paiement au compte, par virement à réception de facture. Nos coordonnées bancaires et la référence à reporter figurent sur chaque facture (PDF). | Paid on account, by bank transfer on receipt of invoice. Our bank details and the reference to quote are on each invoice (PDF). | Pagamento su conto, con bonifico al ricevimento della fattura. Le nostre coordinate bancarie e la causale da indicare sono su ogni fattura (PDF). |  |
+| `account.termGrantedCardLinkSub` | Paiement au compte, par carte bancaire : chaque facture arrive avec son lien de paiement, à régler avant l’échéance (Mes factures). | Paid on account, by card: each invoice comes with its payment link, to be paid before the due date (My invoices). | Pagamento su conto, con carta: ogni fattura arriva con il suo link di pagamento, da saldare entro la scadenza (Le mie fatture). |  |
 | `account.termRequestedSub` | Demande envoyée : votre commercial la valide. | Request sent: your sales contact will approve it. | Richiesta inviata: il vostro commerciale la convalida. |  |
 | `account.termNoneSub` | Sur demande : votre commercial l’accorde société par société. | On request: your sales contact grants it company by company. | Su richiesta: il vostro commerciale lo concede società per società. |  |
 | `account.termParentSub` | Ce site est facturé par sa maison mère : le règlement au compte suit le sien, et se demande en son nom. | This site is invoiced through its parent company: payment on account follows the parent’s terms and is requested in its name. | Questo sito è fatturato tramite la società madre: il pagamento a conto segue le sue condizioni e si richiede a suo nome. |  |
@@ -2062,6 +2075,9 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.statusProcessing` | En cours de traitement | Being processed | In lavorazione |  |
 | `account.invoices.statusTransferExpected` | Virement attendu | Bank transfer expected | Bonifico atteso |  |
 | `account.invoices.statusTransferOverdue` | Virement en retard, échéance passée | Bank transfer overdue | Bonifico in ritardo |  |
+| `account.invoices.statusCardExpected` | Paiement par carte attendu | Card payment expected | Pagamento con carta atteso |  |
+| `account.invoices.statusCardOverdue` | Paiement par carte en retard, échéance passée | Card payment overdue | Pagamento con carta in ritardo |  |
+| `account.invoices.payInvoice` | Payer la facture | Pay the invoice | Paga la fattura |  |
 | `account.invoices.statusNothingDue` | Rien à régler | Nothing to pay | Nulla da pagare |  |
 | `account.invoices.processingHint` | notre équipe s’en occupe | our team is on it | se ne occupa il nostro team |  |
 | `account.invoices.statusOn` | le {date} | on {date} | il {date} | `{date}` |
@@ -2109,6 +2125,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.directDebit` | Prélèvement SEPA, mandat {rum} | SEPA direct debit, mandate {rum} | Addebito diretto SEPA, mandato {rum} | `{rum}` |
 | `account.invoices.paidByCard` | Acquittée par carte le {date} | Paid by card on {date} | Pagata con carta il {date} | `{date}` |
 | `account.invoices.settledByTransfer` | Réglée par virement le {date} | Paid by bank transfer on {date} | Pagata con bonifico il {date} | `{date}` |
+| `account.invoices.byCardLink` | Par carte bancaire, sur son lien de paiement | By card, through its payment link | Con carta, tramite il suo link di pagamento |  |
 | `account.invoices.byTransfer` | Paiement au compte, par virement à réception de facture — référence à reporter : {reference}. Nos coordonnées bancaires figurent sur la facture (PDF). | Paid on account, by bank transfer on receipt of invoice — reference to quote: {reference}. Our bank details are on the invoice (PDF). | Pagamento su conto, con bonifico al ricevimento della fattura — causale da indicare: {reference}. Le nostre coordinate bancarie sono sulla fattura (PDF). | `{reference}` |
 | `account.invoices.orders` | Commandes facturées | Invoiced orders | Ordini fatturati |  |
 | `account.invoices.received` | reçue le {date} | received on {date} | ricevuta il {date} | `{date}` |

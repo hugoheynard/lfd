@@ -1,6 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { DeliveryAddressAddedByMemberEvent } from "../../domain/events/member-acts.event.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -29,8 +30,7 @@ const ADD_DELIVERY_GESTURE = "account.add-delivery-address";
  * le défaut — notamment quand c'est la première, cas qu'aucun écran ne demande
  * mais que le modèle exige.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) —
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) —
  * sous le nom du geste staff jumeau, sans coordonnée.
  *
  * **Une fois par intention** : la clé de l'écran est réclamée après le mur et
@@ -55,6 +55,7 @@ export class AddDeliveryAddressHandler implements ICommandHandler<
     private readonly names: AccountJournalNames,
     private readonly gestures: SiteGesturePublisher,
     private readonly intents: OncePerIntent,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: AddDeliveryAddressCommand): Promise<string> {
@@ -108,11 +109,12 @@ export class AddDeliveryAddressHandler implements ICommandHandler<
           command.payload,
         ),
       );
+      // Pièce d'activation « livraison » franchie (une fois par société et étape).
+      await this.durable.publish(
+        new CompanyStepReachedEvent(company.id, company.name, "delivery").durableFact(),
+      );
       await seal(addressId);
     });
-
-    // Pièce d'activation « livraison » franchie (journal idempotent par étape).
-    this.events.publish(new CompanyStepReachedEvent(company.id, company.name, "delivery"));
     return addressId;
   }
 }

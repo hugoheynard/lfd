@@ -212,9 +212,50 @@ que le repli existe, puis n'écriront plus que la table.
 
 ## 4. Resserrer — un déploiement plus tard
 
-Quand la production a tourné sur la clé : `role_key` passe `NOT NULL`, la
-colonne `role` et le repli disparaissent, l'e2e « table ↔ contrat » devient
-« la base neuve est semée depuis le contrat ». Plan à part, pas dans ce lot.
+Déjà fait : `role_key` est `NOT NULL` avec sa clé étrangère vers la
+définition, et le repli sur `ROLE_GRANTS` n'existe plus — le résolveur ne lit
+que `role_key` (`held-role.ts`). Reste la colonne `role` (l'ancien enum), son
+défaut `commercial` et le déclencheur `staff_users_role_key_sync`, qui remplit
+`role_key` depuis `role` pour qui n'écrit que l'enum.
+
+En release, une colonne ne disparaît pas dans le passage qui cesse de la lire
+(CLAUDE.md § 0). Deux déploiements :
+
+**R-1 — plus personne ne lit `role` ; toute écriture le met à nul.**
+
+- `HELD_ROLE_SELECT` et `HeldRoleRow` perdent `role` ; aucune lecture de
+  production ne sélectionne plus la colonne. Ses sept consommateurs suivent
+  (`staff-profiles.ts`, `staff-user.rows.ts`, `prisma-staff-access.resolver.ts`,
+  `prisma-staff-permission-holders.ts`, `staff-author-index.ts`,
+  `role-assignment.ts`, `held-role.ts`).
+- `roleColumns(key)` rend `{ roleKey: key, role: null }`, à **chaque**
+  écriture, création comme changement de rôle. Écrire `role` explicitement à
+  nul plutôt que l'omettre ferme les deux pièges relevés par `vitruve` le
+  2026-12-18 : le déclencheur (`BEFORE INSERT OR UPDATE OF role`, sans effet
+  quand `role` est nul) ne recopie rien dans la clé, et le défaut `commercial`
+  ne s'applique jamais à une création. Une fiche dont on change le rôle n'a
+  donc plus d'ancien enum à rejouer.
+- **Aucune migration** dans R-1 : pas de `DROP DEFAULT`, donc pas d'écart avec
+  le schéma Prisma et pas d'ordre de déploiement à tenir. Un retour arrière
+  du code seul est sûr : l'ancien code écrit les deux colonnes ensemble.
+- Une ancienne instance encore en vol écrit `role` et `role_key` à partir de
+  la même clé (`roleColumns`) : les deux restent cohérents.
+- La fiche racine (`bootstrap-admin.ts`) passe par `roleColumns` : sa clé
+  reste `admin`, son enum devient nul.
+- La requête d'état des lieux du § 6 lit `role_key`, plus `role`.
+- Restent écrivains de `role` en dehors de la production : les fixtures e2e
+  (`seedE2eStaff` dans `test/e2e-harness.ts` et les e2e qui écrivent
+  `role: "…"`), que le déclencheur couvre jusqu'à R-2.
+- Tests : unitaire de `roleColumns` (la clé, et `role` nul), e2e de
+  l'annuaire (créer une fiche et changer son rôle : `role_key` juste, `role`
+  nul), e2e des droits existantes vertes.
+
+**R-2 — un déploiement plus tard : la colonne s'en va.** Les fixtures e2e
+écrivent `roleKey`, la clé de cache `cache-subjects.ts` cesse de nommer
+`role` ; le déclencheur, la colonne `role` et l'enum
+Postgres `StaffRole` sont retirés ; le type `StaffRole` des contrats reste (il
+nomme les rôles livrés, graine comprise). L'e2e « table ↔ contrat » devient
+« la base neuve est semée depuis le contrat ».
 
 ## 5. Tests
 
@@ -250,16 +291,16 @@ SELECT d.key,
        d.label,
        d.archived_at,
        d.grants,
-       (SELECT count(*) FROM public.staff_users u WHERE u.role::text = d.key) AS porteurs
+       (SELECT count(*) FROM public.staff_users u WHERE u.role_key = d.key) AS porteurs
 FROM public.staff_role_definitions d
 ORDER BY d.key;
 
 -- les rôles portés par des fiches SANS définition (le §3.1 les créera)
-SELECT u.role::text AS role, count(*) AS porteurs
+SELECT u.role_key AS role, count(*) AS porteurs
 FROM public.staff_users u
-LEFT JOIN public.staff_role_definitions d ON d.key = u.role::text
+LEFT JOIN public.staff_role_definitions d ON d.key = u.role_key
 WHERE d.key IS NULL
-GROUP BY u.role;
+GROUP BY u.role_key;
 ```
 
 Tout écart entre `grants` et `ROLE_GRANTS` est une édition faite à l'écran qui

@@ -56,8 +56,7 @@ function noMarketing(): AccountMarketingConsent {
 }
 
 /**
- * **Ce qu'un geste sur une personne laisse au journal** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche
+ * **Ce qu'un geste sur une personne laisse au journal** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche
  * (c), 2026-09-19) — profil, accès, lien de mot de passe. Chacun passe par un
  * tiers (le fournisseur d'identité) : le fait s'écrit APRÈS lui, et jamais
  * quand il a refusé.

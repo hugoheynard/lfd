@@ -13,14 +13,19 @@
     <div class="parts">
       @for (entry of parts; track entry.part) {
         <div class="part">
+          @if (!removable(entry.part)) {
+            <span class="fixed" [attr.data-fixed-part]="entry.part">{{ entry.label }}</span>
+          }
           @for (active of shown(); track active) {
-            <fold-checkbox
-              [label]="entry.label"
-              [checked]="active.has(entry.part)"
-              (checkedChange)="toggle(entry.part, $event)"
-              [disabled]="!canWrite() || busy()"
-              [attr.data-part]="entry.part"
-            />
+            @if (removable(entry.part)) {
+              <fold-checkbox
+                [label]="entry.label"
+                [checked]="active.has(entry.part)"
+                (checkedChange)="toggle(entry.part, $event)"
+                [disabled]="!canWrite() || busy()"
+                [attr.data-part]="entry.part"
+              />
+            }
           }
           <fold-number-input
             class="count"

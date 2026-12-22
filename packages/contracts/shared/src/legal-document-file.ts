@@ -3,7 +3,7 @@ import type { LegalDocumentView } from "./legal-document.js";
 
 /**
  * **Un PDF de référence des CGV**, tel que l'écran du back-office le liste
- * (plan `documentation/legal/plan-cgv-par-audience.md`, C3).
+ * (doc `documentation/legal/cgv-par-audience.md`, « Le PDF de référence »).
  *
  * Le PDF est le document juridique ; les paragraphes en sont la lecture en
  * ligne. Chaque dépôt est une ligne neuve et un objet neuf : le dépôt suivant

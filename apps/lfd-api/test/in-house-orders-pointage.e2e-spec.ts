@@ -10,7 +10,9 @@
  *   restaurant, est refusé EN ENTIER : rien n'est pointé ;
  * - une interne pointée ne fait naître ni facture, ni ligne d'encaissement,
  *   ni ligne de lot, et le pointage par clôture la refuse toujours
- *   (« dans aucune facture à venir »).
+ *   (« dans aucune facture à venir ») ;
+ * - la carte du restaurant porte le total du mois (HT, TVA par taux, TTC),
+ *   lu sur la valeur gardée en base.
  *
  * Aucune date absolue : le mois est le dernier mois clos, les services y
  * tombent par `inLastClosedMonth` (relatif à maintenant).
@@ -130,6 +132,25 @@ describe("le pointage des restaurants", () => {
     expect(before.restaurants[0]?.orders).toEqual([
       expect.objectContaining({ orderId: order.id, gaps: [], pointage: null, totalCents: 0 }),
     ]);
+
+    const kept = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+      select: { offeredTotalCents: true, offeredVatCents: true },
+    });
+    const [seen] = before.restaurants[0]?.orders ?? [];
+    expect(kept.offeredVatCents).toBeGreaterThan(0);
+    expect(seen).toMatchObject({
+      offeredValueCents: kept.offeredTotalCents,
+      offeredVatCents: kept.offeredVatCents,
+    });
+    expect(seen?.offeredVatByRate.reduce((sum, share) => sum + share.vatCents, 0)).toBe(
+      kept.offeredVatCents,
+    );
+    expect(before.restaurants[0]?.monthValue).toEqual({
+      htCents: (kept.offeredTotalCents ?? 0) - (kept.offeredVatCents ?? 0),
+      vatByRate: seen?.offeredVatByRate,
+      ttcCents: kept.offeredTotalCents,
+    });
 
     await point(resto.companyId, [order.id]);
     const pointed = await monthView();

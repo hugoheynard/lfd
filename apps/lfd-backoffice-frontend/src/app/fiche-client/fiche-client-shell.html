@@ -8,20 +8,22 @@
     back-office, et un compte client n'avait pas de raison d'y échapper.
 
     Il porte ce qui vaut pour le compte ENTIER et non pour une de ses vues : d'où
-    l'on vient, qui c'est, dans quel état, et ce qu'il pèse. Les huit onglets en
+    l'on vient, qui c'est, dans quel état, et ce qu'il pèse. Les onglets en
     dessous changent ; ceci ne change pas.
   -->
   <fold-page-section bleed stack class="masthead" foldSurface="chrome">
-    <!-- Le retour NOMME sa destination. « Retour » seul oblige à se souvenir
+    <!-- Trois blocs dans une grille : au téléphone, les actions montent sur la
+         ligne du retour et le nom garde la sienne. -->
+    <div class="masthead-head">
+      <!-- Le retour NOMME sa destination. « Retour » seul oblige à se souvenir
          d'où l'on vient — et on arrive ici depuis la liste, depuis le cockpit,
          depuis une recherche. Un lien, pas un bouton : c'est une navigation, et
          elle doit s'ouvrir dans un onglet si quelqu'un le demande. -->
-    <a class="masthead-back" routerLink="/commercial/comptes-clients">
-      <fold-icon name="chevron-left" size="sm" />
-      Comptes clients
-    </a>
+      <a class="masthead-back" routerLink="/commercial/comptes-clients">
+        <fold-icon name="chevron-left" size="sm" />
+        Comptes clients
+      </a>
 
-    <div class="masthead-head">
       <div class="masthead-identity">
         <h1 class="masthead-title">{{ title() }}</h1>
         @if (sheet(); as view) {
@@ -42,7 +44,7 @@
              « Contactée » au suivi commercial. Seulement à qui écrit la fiche. -->
         @if (canNoteContact()) {
           <button foldButton size="sm" emphasis="outline" icon="phone" (click)="noteContact()">
-            Noter un contact
+            <span class="masthead-action-label">Noter un contact</span>
           </button>
         }
         <button
@@ -52,14 +54,13 @@
           [emphasis]="isPinned() ? 'solid' : 'outline'"
           (click)="togglePin()"
         >
-          {{ isPinned() ? 'Épinglé' : 'Épingler' }}
+          <span class="masthead-action-label">{{ isPinned() ? 'Épinglé' : 'Épingler' }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Les chiffres du compte, visibles depuis les HUIT onglets. Ils vivaient
-         au milieu du tableau de bord : il fallait y revenir pour savoir ce que
-         pesait le client dont on lisait les commandes.
+    <!-- Les chiffres du compte, visibles depuis toutes les pages : on sait ce
+         que pèse le client dont on lit les commandes.
 
          Rien quand la lecture a échoué : quatre cartes vides diraient « ce
          compte n'a rien acheté », ce qui est une autre affirmation. -->
@@ -73,27 +74,30 @@
       marge bouge. C'est le motif de la boutique, où la rangée de destinations
       termine la descente du bandeau au lieu de flotter sur le papier.
 
-      🔴 Elle était un rail LATÉRAL jusqu'au 2026-09-08, et sa raison écrite
-      tenait : « huit onglets débordaient et devenaient défilants — donc des
-      onglets qu'on ne voit qu'en balayant ». Le débordement est RÉEL et mesuré :
-      en `comfortable`, les huit font 1112 px pour 985 px utiles à 1440 px de
-      fenêtre, donc le dernier onglet est hors champ. (`compact` les ferait
-      tenir à 985 px pile.)
-
-      Le confort l'emporte quand même, et c'est un arbitrage assumé : fold fait
-      défiler seul depuis 0.15, et un onglet hors champ reste atteignable là où
-      un onglet replié à son icône ne se lit plus. C'est le compromis que la
-      boutique a déjà tranché pour ses six destinations.
+      Un sujet hors champ sur un écran étroit s'atteint en balayant : fold fait
+      défiler la barre seul.
     -->
     <fold-view-nav
       class="fc-tabs"
-      [items]="tabs()"
+      [items]="menu().tabs"
       direction="horizontal"
       size="comfortable"
       activeStyle="fill"
       background="transparent"
     />
   </fold-page-section>
+
+  <!-- Les pages du sujet ouvert, quand il en a plusieurs. -->
+  @if (menu().pages.length > 0) {
+    <fold-view-nav
+      class="fc-pages"
+      data-client-pages
+      [items]="menu().pages"
+      direction="horizontal"
+      size="compact"
+      activeStyle="underline"
+    />
+  }
 
   <router-outlet />
 </fold-page-layout>

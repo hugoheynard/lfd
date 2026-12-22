@@ -18,8 +18,7 @@ import { RequestPaymentTermCommand } from "./company-settings-commands.js";
  * ne touche jamais le terme convenu (staff-only), et demander le terme déjà en
  * vigueur retire la demande (rien « en attente »).
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) :
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) :
  * la demande d'avant et celle d'après.
  *
  * Un site facturé chez son principal ne DEMANDE pas : il règle selon le crédit

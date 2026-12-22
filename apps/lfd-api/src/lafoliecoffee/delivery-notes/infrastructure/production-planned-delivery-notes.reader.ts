@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import {
   type DeliveryNoteDrawing,
   PlannedDeliveryNotesReader,
+  type PlannedDeliveryNotesOptions,
   SpecimenDeliveryNoteReader,
 } from "../../../production/channels/commerce/index.js";
 import { BrandLogoSource } from "../../../platform/brand/brand-logo.source.js";
@@ -52,7 +53,10 @@ export class ProductionPlannedDeliveryNotesReader extends PlannedDeliveryNotesRe
     super();
   }
 
-  async drawingsOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, DeliveryNoteDrawing>> {
+  async drawingsOf(
+    orderIds: readonly string[],
+    options: PlannedDeliveryNotesOptions,
+  ): Promise<ReadonlyMap<string, DeliveryNoteDrawing>> {
     if (orderIds.length === 0) {
       return new Map();
     }
@@ -69,8 +73,13 @@ export class ProductionPlannedDeliveryNotesReader extends PlannedDeliveryNotesRe
         continue;
       }
       const note = carrierNoteOf(travelling, orderPartsOf(owned).head, facts.get(orderId));
+      // La procédure figée sur la commande, seulement si le dossier la demande.
+      const procedure = options.withDeliveryProcedure
+        ? (owned.view.fulfillment.procedure ?? [])
+        : [];
+      const undelivered = undeliveredOf(owned.view.lines, notes, travelling);
       drawings.set(orderId, (doc) => {
-        drawCarrierNote(doc, note, art, undeliveredOf(owned.view.lines, notes, travelling));
+        drawCarrierNote(doc, note, art, undelivered, [], procedure);
       });
     }
     return drawings;

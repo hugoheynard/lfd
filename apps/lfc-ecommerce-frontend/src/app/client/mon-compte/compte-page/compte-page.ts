@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CompanyActivationChecklist } from '@lfd/b2b-ui/company';
-import type { CompanyMemberRole } from '@lfd/contracts';
+import type { CollectionMeansName, CompanyMemberRole } from '@lfd/contracts';
 import {
   FoldButtonComponent,
   FoldEmptyStateComponent,
@@ -117,6 +117,18 @@ const BANK_ROLES: ReadonlySet<CompanyMemberRole> = new Set(['owner', 'admin', 'b
  * lecteur d'écran n'en lit qu'une. Les ancres du sommaire restent sur la
  * section.
  */
+/** Le moyen lu demande-t-il un mandat ? Un moyen pas encore lu, oui : le prélèvement est le cas courant. */
+function meansAsksMandate(means: CollectionMeansName | null): boolean {
+  switch (means) {
+    case 'sepa_debit':
+    case null:
+      return true;
+    case 'bank_transfer':
+    case 'card_link':
+      return false;
+  }
+}
+
 @Component({
   selector: 'app-compte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,7 +229,7 @@ export class ComptePage {
   private readonly bank = inject(ClientBankAccount);
 
   /**
-   * La carte mandat (plan `plan-mandat-client.md` §3, lot B) — trois conditions,
+   * La carte mandat (`le-mandat-cote-client.md`) — trois conditions,
    * toutes nécessaires :
    *
    * - **le rôle du RIB** : le mandat autorise à débiter le compte que ces rôles
@@ -229,8 +241,8 @@ export class ComptePage {
    * Le RIB est lu par ses propres cartes, montrées au même rôle : tant qu'elles
    * ne l'ont pas lu, `account()` vaut `null` et la carte mandat attend.
    *
-   * Et jamais pour un client **au virement** : il n'a rien à signer, rien ne
-   * sera prélevé. Un moyen pas encore lu (ou en échec) laisse la carte : le
+   * Et jamais pour un client **au virement** ni **à la carte par lien** : il
+   * n'a rien à signer, rien ne sera prélevé. Un moyen pas encore lu (ou en échec) laisse la carte : le
    * prélèvement est le cas courant, et la retirer sur une lecture manquée
    * ferait disparaître le mandat d'un client prélevé.
    */
@@ -239,7 +251,7 @@ export class ComptePage {
       this.client.managesBank() &&
       this.bank.account() !== null &&
       this.access.customerMandate() === 'open' &&
-      this.collectionMeans.means() !== 'bank_transfer',
+      meansAsksMandate(this.collectionMeans.means()),
   );
 
   private readonly document = inject(DOCUMENT);
@@ -250,7 +262,7 @@ export class ComptePage {
   private readonly panels = inject(FoldPanelHostService);
 
   /**
-   * **Ce qui manque au dossier** (plan `plan-mon-compte-a-completer.md` §2.2) —
+   * **Ce qui manque au dossier** (`mon-compte-ce-qui-manque.md`, « Ce que la page liste ») —
    * la synthèse du haut et les encarts des cartes lisent cette seule liste.
    * Vide tant que le verdict du serveur n'est pas lu, et s'il ne l'est jamais.
    */

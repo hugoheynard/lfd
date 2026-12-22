@@ -161,7 +161,8 @@ describe('LedgerExportBar', () => {
     ]);
   });
 
-  it('nomme les pièces retenues et mène aux codes comptables', async () => {
+  // Régression : un code oublié laissait partir les autres pièces, en deux fichiers.
+  it('bloque l’export tant qu’un code manque, et mène aux codes comptables', async () => {
     const api = new Api({
       entities: [
         entity({
@@ -189,7 +190,21 @@ describe('LedgerExportBar', () => {
     expect(element(fixture, '[data-ledger-export-codes]').getAttribute('href')).toBe(
       '/finance/codes-comptables',
     );
-    // Les pièces prêtes partent quand même.
+    expect(element(fixture, '[data-ledger-export-blocked]').textContent).toContain(
+      "Créer d'abord les codes comptables",
+    );
+    expect(button(fixture).disabled).toBe(true);
+  });
+
+  it('laisse partir le reste quand une pièce est retenue pour une autre raison', async () => {
+    const blocked = [
+      { number: 'FA-7', code: 'accounting.ledger_export.unknown_vat_rate', message: 'Taux.' },
+    ];
+    const fixture = await mount(new Api({ entities: [entity({ blocked })], files: [] }));
+
+    expect(element(fixture, '[data-ledger-export-blocked]').textContent).toContain(
+      'Ces pièces restent à exporter',
+    );
     expect(button(fixture).disabled).toBe(false);
   });
 

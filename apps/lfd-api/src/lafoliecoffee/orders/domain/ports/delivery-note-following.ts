@@ -5,7 +5,7 @@
  * préparer au bac fermé, remettre avec la commande, annuler avec elle.
  *
  * Déclaré par les commandes, implémenté par le contexte des bons de livraison
- * (`appBootstrap/delivery-note-planning.module.ts`). UN port pour les quatre
+ * (`appBootstrap/wiring/packing/delivery-note-planning.module.ts`). UN port pour les quatre
  * gestes, et c'est la décision du plan E2 (§ 8.3) : il remplace
  * `DeliveryNotePlanning` et `PlannedDeliveryNoteVoiding` d'E1. Chaque appelant
  * tourne dans SA propre unité de travail, après l'écriture conditionnelle de

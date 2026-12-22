@@ -27,7 +27,7 @@ import { VariantProOffer } from '../variant-pro-offer/variant-pro-offer';
 
 /**
  * **Sous la barre des déclinaisons, ce que le commerce en dit**
- * (`plan-pro-voit-les-declinaisons.md`, L6 et L7 d) : pourquoi une
+ * (`les-declinaisons.md`, L6 et L7 d) : pourquoi une
  * déclinaison montrée n’est pas proposée aux pros, et les décisions tarifaires
  * restées sur l’ancienne référence d’une fiche née d’un détachement.
  */

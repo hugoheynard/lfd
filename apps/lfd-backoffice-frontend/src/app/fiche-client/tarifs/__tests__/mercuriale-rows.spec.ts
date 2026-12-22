@@ -170,7 +170,7 @@ describe('les lignes datées à part (avenants, 2026-10-29)', () => {
   });
 });
 
-/** Q1 de `plan-articles-sur-mesure.md` : la ligne reste, l'écran dit pourquoi elle ne sert plus. */
+/** Q1 de `le-sur-mesure.md` : la ligne reste, l'écran dit pourquoi elle ne sert plus. */
 describe('lineNoteOf — un article réservé depuis à un autre compte', () => {
   const line = { sku: 'SUR-001', productName: 'Brioche', unitPriceMillicents: 1, minQuantity: 1 };
 

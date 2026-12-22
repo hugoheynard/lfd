@@ -106,7 +106,7 @@ export function garmentPayloadOf(
 }
 
 /**
- * **La fiche textile d'un produit** (`plan-catalogue.md`, § 5.5, § 9.5,
+ * **La fiche textile d'un produit** (`le-catalogue.md`, § 5.5, § 9.5,
  * § 9.6) : la composition par fibres et parts, l'entretien (un symbole par
  * famille), la traçabilité (pays de tissage, de teinture, de confection ; part
  * recyclée). Tout vient des listes fermées des vocabulaires ; « biologique »

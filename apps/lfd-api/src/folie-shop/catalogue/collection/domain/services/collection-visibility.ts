@@ -9,7 +9,7 @@ export interface CollectionShowing {
 
 /**
  * **La boutique montre-t-elle cette collection maintenant ?**
- * (`plan-catalogue.md`, § 5.11, § 6) En service, et `now` dans sa fenêtre :
+ * (`le-catalogue.md`, § 5.11, § 6) En service, et `now` dans sa fenêtre :
  * le début compris, la fin exclue ; un bord absent est ouvert.
  *
  * Il n'y a pas de geste « publier » sur une collection (décidé par Hugo le

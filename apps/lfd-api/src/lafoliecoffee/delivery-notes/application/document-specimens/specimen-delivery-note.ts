@@ -82,6 +82,7 @@ export function specimenDeliveryNote(now: Date): SpecimenDeliveryNote {
       customer: sheet.customer,
       fulfillment: sheet.fulfillment,
       note: sheet.note,
+      addressNote: sheet.addressNote ?? "",
       externalOrderNumber: sheet.externalOrderNumber,
     },
     billing: { variant: sheet.variant, customerPhone: sheet.customerPhone, money },

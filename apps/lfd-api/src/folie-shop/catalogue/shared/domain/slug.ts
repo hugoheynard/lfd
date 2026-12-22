@@ -1,6 +1,6 @@
 import { InvalidSlugError } from "./shared-errors.js";
 
-/** La longueur d'une adresse de page, au plus (`plan-catalogue.md`, § 5.5). */
+/** La longueur d'une adresse de page, au plus (`le-catalogue.md`, § 5.5). */
 export const SLUG_MAX_LENGTH = 80;
 
 // Minuscules, chiffres, tirets ; ni en tête ni en fin.

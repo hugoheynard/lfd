@@ -167,6 +167,18 @@ export const reglagesRoutes: Routes = [
           ),
       },
       {
+        // La liste que la saisie du comptoir propose quand une application a
+        // encaissé à notre place (`commande-particulier-reglee-en-boutique.md`, § 8.2),
+        // sous `lfc_order_settings` comme l'API `admin/third-party-apps`.
+        path: 'commandes/applications-tierces',
+        canActivate: [permissionGuard('lfc_order_settings:read')],
+        title: 'Applications tierces — LFC B2B admin',
+        loadComponent: () =>
+          import('./commandes/third-party-apps-page/third-party-apps-page').then(
+            (m) => m.ThirdPartyAppsPage,
+          ),
+      },
+      {
         path: 'commandes/annulation',
         canActivate: [permissionGuard('lfc_order_settings:read')],
         title: 'Annulation de commande — LFC B2B admin',
@@ -443,7 +455,7 @@ export const reglagesRoutes: Routes = [
       // redirige). UN écran paramétré par son segment français
       // (`legal-mention-slugs.ts`) : elles ont la même forme, et six
       // composants auraient divergé au premier correctif. Sous LEUR droit,
-      // `lfc_legal` (plan `legal/plan-cgv-par-audience.md`, C0) — elles ont
+      // `lfc_legal` (doc `legal/cgv-par-audience.md`, « Le droit `lfc_legal` ») — elles ont
       // gardé `b2b_settings` le temps du déménagement, et le commercial voyait
       // une entrée « Réglages » ouvrir sur les mentions légales.
       {

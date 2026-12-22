@@ -110,8 +110,13 @@ enum OrderEntryOrigin {
 /// `payment_status` reste `not_required`, et le lieu dit où l'argent sera
 /// pris. `NULL` sur toute autre commande. Forme tenue par le CHECK
 /// `orders_shop_till_shape` ; figé à la passation par un déclencheur.
+/// `shop_till_prepaid` : déjà réglée à la caisse de la boutique ;
+/// `third_party_app` : réglée par une application tierce, dont le nom (et la
+/// référence) sont copiés sur la commande (CHECK `orders_third_party_shape`).
 enum SettlementVenue {
   shop_till
+  shop_till_prepaid
+  third_party_app
 
   @@schema("public")
 }
@@ -193,6 +198,16 @@ model Order {
   /// ni saisie de l'équipe ». Les commandes d'avant la colonne sont reprises
   /// par la migration `20261031100000_la_porte_de_passation`.
   buyerKind String @default("registered") @map("buyer_kind")
+
+  /// **Le public des promotions de cette commande** — `guest`, `registered`
+  /// ou `unknown` (ni invités ni inscrits), établi au serveur à la saisie
+  /// d'une fiche par l'équipe et figé comme `buyerKind`
+  /// (`documentation/promotions/plan-fiche-comptoir-et-promotions.md`).
+  /// `NULL` = se lit avec `buyer_kind` : toute commande qui ne vient pas de
+  /// cette saisie, et toutes celles d'avant la colonne. Tout ce qui rechiffre
+  /// une commande lit `promotion_buyer_kind ?? buyer_kind`. CHECK
+  /// `orders_promotion_buyer_kind_check`.
+  promotionBuyerKind String? @map("promotion_buyer_kind")
 
   /// **QUI commande, figé à la passation** — pas le tarif appliqué.
   ///
@@ -280,8 +295,7 @@ model Order {
   /// avant le réglage = taux normal. Tenu par un CHECK.
   deliveryVatMode   String? @map("delivery_vat_mode")
 
-  // **Les CGV en vigueur à la passation** (`documentation/legal/plan-cgv-par-audience.md`,
-  // C4, C4′) — d'après l'audience qui a tarifé la commande (`audienceOf`).
+  // **Les CGV en vigueur à la passation** (`documentation/legal/cgv-par-audience.md`, « La version sur la commande ») — d'après l'audience qui a tarifé la commande (`audienceOf`).
   // Les trois `NULL` = commande passée avant la colonne : on n'en invente pas.
   /// `sales-terms` | `sales-terms-pro`. Tenu par un CHECK.
   salesTermsKey      String?            @map("sales_terms_key")
@@ -491,6 +505,15 @@ model Order {
   // Où le règlement se fera hors de chez nous (`SettlementVenue`), `null`
   // sinon. Figé à la passation : un déclencheur refuse sa modification.
   settlementVenue SettlementVenue? @map("settlement_venue")
+
+  // Le règlement par une application tierce (`settlement_venue =
+  // 'third_party_app'` seulement, CHECK `orders_third_party_shape`) : l'id de
+  // l'application de la liste (`null` pour « Autre », sans clé étrangère), la
+  // copie de son nom à la passation, et sa référence de commande. Figés par le
+  // même déclencheur que le lieu ; la référence se complète une fois.
+  thirdPartyAppId          String? @map("third_party_app_id")
+  thirdPartyAppName        String? @map("third_party_app_name")
+  thirdPartyOrderReference String? @map("third_party_order_reference")
 
   // Le règlement voulu à la passation (`IntendedSettlement`), `null` avant la
   // colonne. Une commande au compte à total nul n'est `account` que par lui.
@@ -949,7 +972,7 @@ model OrderLine {
 
   /// **L'article était-il « sur mesure » à la passation ?** Scellé comme
   /// `pickup_discount_eligible` (plan
-  /// `documentation/catalogue/plan-sur-mesure-partout.md`, M1) : le marqueur
+  /// `documentation/catalogue/le-sur-mesure.md`, M1) : le marqueur
   /// retiré demain ne réécrit pas la commande d'hier. Trois états : `NULL` =
   /// ligne écrite avant le lot, on ne savait pas — aucune reprise, le marqueur
   /// d'aujourd'hui a pu changer ; `false` / `true` affirmés.

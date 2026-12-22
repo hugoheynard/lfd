@@ -2,7 +2,7 @@ import { InvalidCollectionCoverError } from "../errors/collection-errors.js";
 
 /**
  * L'URL de médiathèque d'une couverture, sans blanc autour : c'est l'identité
- * d'une image à la médiathèque (`plan-catalogue.md`, § 5.8). Vide, ce n'est
+ * d'une image à la médiathèque (`le-catalogue.md`, § 5.8). Vide, ce n'est
  * pas une image.
  *
  * @throws {InvalidCollectionCoverError}

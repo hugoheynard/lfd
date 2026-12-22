@@ -63,6 +63,8 @@ const vehicleCandidate = (
   cargo: CARGO,
   wheelArches: null,
   priceCentsExclVat,
+  purchasedAt: null,
+  purchasedVehicleId: null,
 });
 
 // Grand : 6 bacs de 30 L = 180 L dans 100 × 100 × 50, jeu 0.
@@ -87,6 +89,8 @@ const binCandidate = (
   archivedAt,
   supplier: null,
   unitPriceCentsExclVat,
+  purchasedAt: null,
+  purchasedBinTypeId: null,
 });
 
 /** Le même format, en type de bac : au millimètre. */

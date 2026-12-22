@@ -19,7 +19,7 @@ transferts et de couleurs ; ce lot parle de la **règle qui refuse une
 commande**, et doit se tenir à côté de ce qu'il touche —
 [`architecture-heure-limite-de-commande.md`](../../limites-de-commande/architecture-heure-limite-de-commande.md),
 [`demontage-order-cutoff.md`](../../limites-de-commande/demontage-order-cutoff.md),
-[`plan-heure-limite-par-clientele.md`](../../limites-de-commande/plan-heure-limite-par-clientele.md) et
+[`schema-des-reglages.md`](../../limites-de-commande/schema-des-reglages.md) et
 [`../annulation/annulation-par-le-client.md`](../annulation/annulation-par-le-client.md).
 Les documents de commande vivent dans `commandes/` (CLAUDE.md §8). Le lot O1
 grossissait aussi d'un déplacement d'écran (taille S) à une question d'argent
@@ -137,7 +137,7 @@ avec la mention « non reprise, retirée au démontage ».
   sera **réécrit** au déploiement B du démontage.
 - ⚠️ « Par clientèle » n'existe pas : la ligne vaut pour tous les clients du
   commerce. Le B2C ne la lit déjà pas
-  ([`plan-heure-limite-par-clientele.md`](../../limites-de-commande/plan-heure-limite-par-clientele.md) §4,
+  ([`schema-des-reglages.md`](../../limites-de-commande/schema-des-reglages.md) §4,
   à vérifier au moment du lot) — l'écran le dit, il ne le règle pas.
 
 ### Option B — la règle générale devient le rang global de l'échelle PIM
@@ -390,7 +390,7 @@ encore sous l'ancien rendrait 403).
 vérifier) : le public **lit** la ligne générale. `PlaceShopOrderHandler`
 passe par `OrderDrafting.ensureNotTooLate`, qui oppose le repli du commerce à
 toute ligne sans limite d'article, sans distinguer la clientèle — le lot 1 de
-[`plan-heure-limite-par-clientele.md`](../../limites-de-commande/plan-heure-limite-par-clientele.md) §4
+[`schema-des-reglages.md`](../../limites-de-commande/schema-des-reglages.md) §4
 n'est pas bâti. La carte « Clientèle particulière » dit donc ce qui est vrai :
 la limite de l'article, sinon la limite générale, sans dérogation possible.
 
@@ -417,7 +417,7 @@ la limite de l'article, sinon la limite générale, sans dérogation possible.
 ## 6. Ce que ce plan n'a pas ouvert
 
 Les tuiles de l'accueil du back-office ; le texte de
-`plan-heure-limite-par-clientele.md` §4 sur ce que lit le public aujourd'hui ;
+`schema-des-reglages.md` §4 sur ce que lit le public aujourd'hui ;
 le détail de ce que `production-settings.e2e-spec.ts` fait de la route (le
 fichier la cite, son usage n'est pas relu).
 

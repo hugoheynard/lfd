@@ -16,7 +16,7 @@ export interface ActivationRefusal {
  * Lit le refus `catalogue.product.not_activatable` — `null` pour tout autre
  * erreur, que l'appelant traite comme avant. (La contradiction d'allergènes
  * n'est plus un refus depuis le 2026-10-27 : la composition corrige l'état
- * servi, `plan-allergenes-jamais-bloquants.md`.)
+ * servi, `pim/data-model/05-allergenes-gs1-inco.md`.)
  *
  * ⚠️ **Le serveur ne rend que du texte** : l'enveloppe d'erreur ne porte que
  * `code` et `message` (`app-error.filter.ts`, vérifié le 2026-10-15), et le

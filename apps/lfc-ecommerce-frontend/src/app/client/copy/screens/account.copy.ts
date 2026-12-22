@@ -174,8 +174,7 @@ export interface AccountCopy {
    * « Méthodes de connexion » — la seconde section de `/mon-profil`. Elle AGIT
    * tout de suite, là où l'identité au-dessus est un brouillon qu'on
    * enregistre : c'est pour que les deux puissent le dire sans mentir qu'elles
-   * vivent sur une page et non dans un dialogue (plan `plan-page-mon-profil.md`
-   * §0).
+   * vivent sur une page et non dans un dialogue (`le-profil-et-l-ouverture-de-compte-pro.md`).
    */
   readonly loginMethodsTitle: string;
   readonly loginMethodsSubtitle: string;
@@ -324,6 +323,11 @@ export interface AccountCopy {
    * mandat, et les coordonnées bancaires ne sont que sur la facture.
    */
   readonly termGrantedTransferSub: string;
+  /**
+   * Le crédit accordé, réglé par carte sur le lien de chaque facture (le
+   * staff l'a choisi) : pas de mandat, chaque facture porte son lien.
+   */
+  readonly termGrantedCardLinkSub: string;
   readonly termRequestedSub: string;
   readonly termNoneSub: string;
   /** Un site facturé par sa maison mère : le crédit est le sien, et se demande à son nom. */
@@ -511,8 +515,8 @@ export interface CompletionItemCopy {
 }
 
 /**
- * **Ce qui manque au dossier**, dit au client (plan
- * `documentation/comptes-client/plan-mon-compte-a-completer.md` §2.2). Les clés d'`items`
+ * **Ce qui manque au dossier**, dit au client (doc
+ * `documentation/comptes-client/mon-compte-ce-qui-manque.md`, « Ce que la page liste »). Les clés d'`items`
  * sont les éléments de la table du plan, et la liste est fermée : un élément de
  * plus est une ligne de plus dans les trois langues, pas une chaîne composée.
  */

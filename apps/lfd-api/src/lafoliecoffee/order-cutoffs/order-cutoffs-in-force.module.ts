@@ -30,7 +30,7 @@ import { CatalogueSnapshotModule } from "../catalog/catalogue-snapshot.module.js
     { provide: OrderCutoffSettingsReader, useClass: PrismaOrderCutoffSettingsReader },
     { provide: OrderCutoffsInForce, useClass: GeneralOrderCutoffInForce },
     // Ce que le référentiel lit de la règle générale (2026-10-21), relié par
-    // `appBootstrap/general-order-cutoff.module.ts`.
+    // `appBootstrap/wiring/pim/general-order-cutoff.module.ts`.
     CommerceGeneralOrderCutoffReader,
   ],
   exports: [

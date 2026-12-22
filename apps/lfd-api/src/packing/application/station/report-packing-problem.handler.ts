@@ -8,11 +8,11 @@ import { intentSubject } from "../../../platform/intent/intent-subject.js";
 import { DurablePublisher } from "../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { ArrestedPlanHold } from "../../../production/channels/packing/index.js";
-import { PackingShortfallReportedEvent } from "../../channels/commerce/index.js";
+import { PackingShortfallReportedEvent, reportedLineOf } from "../../channels/commerce/index.js";
 import type { PackingSheet } from "../../domain/entities/packing-sheet.js";
 import { PackingSheetRepository } from "../../domain/ports/packing-sheet.repository.js";
 import { PackingStockRepository } from "../../domain/ports/packing-stock.repository.js";
-import { presentLinesOf } from "../../domain/services/problem-lines.js";
+import { presentLinesOf, saidOptionsOf } from "../../domain/services/problem-lines.js";
 import type { ShortfallLine } from "../../domain/services/shortfall.js";
 import { holdArrestedPlan } from "../arrested-plan-support.js";
 import { lockedSheet } from "../containers/container-support.js";
@@ -40,6 +40,7 @@ import { ReportPackingProblemCommand } from "./report-packing-problem.command.js
  * @throws {PackingOrderNotDrawnYetError} @throws {ProblemOutsideSimplePickupError}
  * @throws {PackingSheetHandedOverError} @throws {ShortfallAlreadyAuthorizedError}
  * @throws {PackingLineNotFoundError} @throws {PresentBeyondDueError}
+ * @throws {MissingOptionsRefusedError}
  * @throws {NothingShortError} tout ce que la commande demande est là.
  */
 @CommandHandler(ReportPackingProblemCommand)
@@ -89,7 +90,7 @@ export class ReportPackingProblemHandler implements ICommandHandler<
         bag.adjust(line, stock);
         await this.stocks.save(stock);
       }
-      const lines = sheet.reportShortfall(now);
+      const lines = sheet.reportShortfall(now, saidOptionsOf(command.present));
       await this.sheets.save(sheet);
       await this.events.publishTracedAll(bag.events);
       await this.publishShortfall(sheet, lines, now, command.staffUserId);
@@ -110,7 +111,7 @@ export class ReportPackingProblemHandler implements ICommandHandler<
         sheet.reference,
         at,
         staffUserId,
-        lines.map((line) => ({ sku: line.sku, due: line.due, packed: line.packed })),
+        lines.map(reportedLineOf),
       ).durableFact(),
     );
   }

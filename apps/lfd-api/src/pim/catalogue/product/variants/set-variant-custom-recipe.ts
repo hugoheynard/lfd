@@ -19,7 +19,7 @@ export class SetVariantCustomRecipeCommand {
 
 /**
  * **Déclare une déclinaison sur mesure** — ou la rend ouverte
- * (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1).
+ * (`documentation/catalogue/le-sur-mesure.md`, V1).
  *
  * Le référentiel pose le FAIT ; à quels comptes l'article est attribué reste
  * au commerce. Cochée et sans compte attribué, la déclinaison n'est servie à

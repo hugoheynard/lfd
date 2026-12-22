@@ -15,6 +15,22 @@
       (clicked)="step(1)"
       data-month-next
     />
+    @if (view(); as loaded) {
+      @if (loaded.restaurants.length > 0) {
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          icon="download"
+          data-export-month
+          (click)="exportMonth()"
+        >
+          Exporter le mois
+        </button>
+      }
+    }
   </div>
   <p class="iht-lead">
     Les commandes de nos restaurants, par mois de service. Pointer, c’est constater que ce qui est
@@ -66,6 +82,14 @@
             </button>
           }
         </fold-element-title>
+
+        <fold-field-list [attr.data-restaurant-value]="card.restaurant.companyId">
+          <fold-field label="Total HT">{{ card.value.ht }}</fold-field>
+          @for (share of card.value.vat; track share.label) {
+            <fold-field [label]="share.label">{{ share.amount }}</fold-field>
+          }
+          <fold-field label="Total TTC">{{ card.value.ttc }}</fold-field>
+        </fold-field-list>
 
         <fold-data-table
           caption="Les commandes de ce restaurant"

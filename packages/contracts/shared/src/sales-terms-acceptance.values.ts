@@ -2,7 +2,7 @@ import type { SalesTermsDocument } from "./platform-content.defaults.js";
 
 /**
  * **Les CGV que le client a lues et cochées au panier** (demande de Hugo du
- * 2026-10-26 ; plan `documentation/legal/plan-cgv-par-audience.md`, C6) — le
+ * 2026-10-26 ; doc `documentation/legal/cgv-par-audience.md`, « La case du panier ») — le
  * texte et sa révision, tels que la boutique les a reçus avec ce qu'elle a
  * affiché.
  *

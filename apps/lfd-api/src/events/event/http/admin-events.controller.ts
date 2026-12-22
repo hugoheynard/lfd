@@ -37,7 +37,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Les événements** du back-office — la table, le détail, créer, renommer ou
- * déplacer, archiver (`documentation/evenements/plan-evenements.md`, E1). Sous la
+ * déplacer, archiver (`documentation/evenements/les-evenements.md`, § 4). Sous la
  * ressource `events` : lire pour les `GET`, écrire pour le reste.
  */
 @Controller("admin/events")

@@ -3,7 +3,7 @@ import type { DeliverySlot, DeliverySpecs, Weekday } from "./address.js";
 /**
  * Les **créneaux préférés d'un jour** — le seul point de lecture (plan
  * composition automatique §14.1). Ne lit que `slotList` : l'ancien `slots` est
- * retiré du code depuis le 2026-10-07 (`plan-retrait-slots.md`), chaque
+ * retiré du code depuis le 2026-10-07 (`fenetres-de-livraison.md`), chaque
  * adresse rangée ayant reçu sa liste par migration.
  *
  * `day` à `null` (jour pas encore choisi) : seuls les créneaux « tous les

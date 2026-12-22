@@ -6,8 +6,8 @@ import type { AccountCopy, CompletionCopy } from '../../copy/screens/account.cop
 import { canWriteAddresses } from '../addresses/addresses-section';
 
 /**
- * **Ce qui manque au dossier**, tel que Mon compte le dit — la table du §2.2 du
- * plan `documentation/comptes-client/plan-mon-compte-a-completer.md`, et rien d'autre.
+ * **Ce qui manque au dossier**, tel que Mon compte le dit — la table de
+ * `documentation/comptes-client/mon-compte-ce-qui-manque.md` (« Ce que la page liste »), et rien d'autre.
  *
  * Aucune règle d'activation ici : le serveur dit ce qui bloque (`ActivationGate`)
  * et ce qui empêche de générer le mandat (`mintBlockers`). Cette fonction ne

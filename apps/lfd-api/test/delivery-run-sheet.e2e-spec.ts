@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 /**
  * E2E de **la feuille de route du jour** (`GET admin/delivery/run-sheet`,
- * plan `documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 1), sur
+ * plan `documentation/livraisons/tournees/preparer-la-tournee.md`, lot 1), sur
  * le vrai Postgres jetable.
  *
  * Ce que seule cette suite prouve : le lien d'adresse est écrit à la passation
@@ -365,7 +365,7 @@ describe("la feuille de route du jour", () => {
 });
 
 /**
- * La procédure sous son propre droit (`plan-droits-par-geste.md`, DG-D8) : la
+ * La procédure sous son propre droit (`droits-par-geste.md`, DG-D8) : la
  * feuille s'ouvre sous `delivery_run_sheet` et la fiche sous `b2b_companies`,
  * mais le texte, les photos et le nombre d'étapes ne sortent qu'avec
  * `delivery_procedures:read`. Le masquage est AU SERVEUR : la réponse elle-même

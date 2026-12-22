@@ -47,6 +47,7 @@ function delivery(overrides: Partial<HandoverSubject> = {}): HandoverSubject {
     settled: true,
     awaitingShortfallDecision: false,
     settleAtShopTill: null,
+    settledOutside: null,
     fulfillmentMethod: "delivery",
     note: "",
     lines: [{ sku: "CRO", productName: "Croissant", quantity: 12, saleUnit: "piece" }],

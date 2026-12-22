@@ -12,8 +12,7 @@ import type { DeliveryProcedureStaffAction } from "./staff-address-acts.event.js
  * contacts, identité, préférence d'acheminement, délai demandé.
  *
  * Hors journal jusqu'au 2026-09-19, par une règle : « le client qui modifie son
- * adresse n'engage que lui ». Hugo l'a levée ce jour-là (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) :
+ * adresse n'engage que lui ». Hugo l'a levée ce jour-là (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) :
  * une adresse changée décide où part la prochaine commande, qui que soit
  * l'auteur, et « qui l'a changée » doit avoir une réponse.
  *

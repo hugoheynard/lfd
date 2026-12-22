@@ -164,6 +164,19 @@
 
             <ng-template foldCell="actions" let-row>
               <span class="actions">
+                @if (row.payByCardUrl; as url) {
+                  <a
+                    foldButton
+                    size="sm"
+                    emphasis="solid"
+                    intent="primary"
+                    icon="credit-card"
+                    [href]="url"
+                    [attr.data-pay]="row.invoiceId"
+                  >
+                    {{ copy().payInvoice }}
+                  </a>
+                }
                 <button
                   foldButton
                   size="sm"

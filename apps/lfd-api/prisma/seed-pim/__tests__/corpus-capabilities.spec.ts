@@ -130,7 +130,7 @@ describe("la commande mêlée du scénario de dev", () => {
   });
 });
 
-/** 13.6-5 de `plan-articles-sur-mesure.md` : le semis montre une fiche sur mesure. */
+/** 13.6-5 de `le-sur-mesure.md` : le semis montre une fiche sur mesure. */
 describe("le corpus — sur mesure", () => {
   it("coche une fiche, que le rejeu passe aux vrais handlers", () => {
     const custom = CATALOGUE.products.filter((candidate) => candidate.customRecipe === true);

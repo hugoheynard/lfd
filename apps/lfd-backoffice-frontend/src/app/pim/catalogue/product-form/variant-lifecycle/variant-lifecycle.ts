@@ -11,7 +11,7 @@ import { ProductFormStore } from '../product-form-store';
 
 /**
  * **Ce qui reste sous la barre des déclinaisons** : ce qui n'y retire rien
- * (`plan-gestes-de-declinaison.md`).
+ * (`les-declinaisons.md`).
  *
  * - d'où vient la fiche, si elle est née d'un détachement ;
  * - pour la déclinaison OUVERTE, si elle n'est pas le défaut : « en faire la

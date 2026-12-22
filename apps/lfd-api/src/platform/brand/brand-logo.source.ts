@@ -6,7 +6,7 @@ import type { Buffer } from "node:buffer";
  * allergènes).
  *
  * Un port de `platform/` et non d'un contexte (plan
- * `documentation/pim/plan-matrice-des-allergenes.md`, §2) : le référentiel et
+ * `documentation/pim/la-matrice-des-allergenes.md`) : le référentiel et
  * le commerce impriment le même logo, et `pim → b2b` est fermé. Le rendu
  * reste pur, l'adaptateur sait où vit le fichier.
  */

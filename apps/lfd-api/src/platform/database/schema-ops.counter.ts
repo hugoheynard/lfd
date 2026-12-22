@@ -353,7 +353,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   ProductionDossierRecipient: "production",
   ProductionDossierDispatch: "production",
   // La livraison : son code vit dans `src/delivery/`, ses tables dans son
-  // propre schéma depuis le 2026-09-30 (`plan-schema-delivery.md`, SD-D1). Un
+  // propre schéma depuis le 2026-09-30 (`architecture-isolation-livraison.md`, SD-D1). Un
   // pic sur la flotte est un geste de réglage, rare par nature.
   // Son journal de journée — alimenté par les déclencheurs, balayé la nuit.
   DeliveryDayChange: "delivery",
@@ -395,7 +395,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // par l'abonné à la clôture — quelques écritures par jour.
   DeliveryDayReadiness: "delivery",
   DeliveryDayReadinessShipment: "delivery",
-  // La boîte d'envoi (plan-boite-d-envoi, BE1) : le relais l'écrit surtout en
+  // La boîte d'envoi (la-boite-d-envoi.md) : le relais l'écrit surtout en
   // SQL brut — compté dans le seau brut ; seul le rejeu passe par ces modèles.
   OutboxMessage: "platform",
   OutboxDelivery: "platform",

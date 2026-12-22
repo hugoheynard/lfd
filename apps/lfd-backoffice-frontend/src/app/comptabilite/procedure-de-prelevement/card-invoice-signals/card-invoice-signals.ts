@@ -33,6 +33,7 @@ const RETRIED: Readonly<Record<CardInvoiceOutcome, string>> = {
   awaiting_payment: 'Pas encore payée : la facture partira à l’encaissement',
   awaiting_handover: 'Pas encore retirée : la facture partira au retrait',
   awaiting_settlement: 'Solde pas encore posé : la facture partira au solde',
+  grouped: 'Facture regroupée : elle partira à la clôture de la période',
   fully_refunded: 'Remboursée en totalité : pas de facture',
 };
 

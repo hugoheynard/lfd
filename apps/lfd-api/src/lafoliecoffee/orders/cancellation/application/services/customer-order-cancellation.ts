@@ -3,7 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { CustomerCancellationRefusedError } from "../../domain/errors/customer-cancellation-errors.js";
 import type { CancellingPrincipal } from "../../domain/ports/cancelling-member.reader.js";
 import type { CustomerCancellationSubject } from "../../domain/ports/customer-cancellation-subject.reader.js";
-import { tooLatePhraseOf } from "../../domain/services/customer-cancellation-refusal.js";
+import {
+  settledElsewherePhraseOf,
+  tooLatePhraseOf,
+} from "../../domain/services/customer-cancellation-refusal.js";
 import type { CustomerCancellationReason } from "../../domain/value-objects/customer-cancellation-reason.js";
 import { customerErrorOf } from "./customer-cancellation-translation.js";
 import { CustomerCancellationPolicyGate } from "./customer-cancellation-policy.js";
@@ -26,7 +29,8 @@ export class CustomerOrderCancellation {
   ) {}
 
   /**
-   * @throws {CustomerCancellationRefusedError} P2, ou la règle traduite.
+   * @throws {CustomerCancellationRefusedError} réglée à la boutique ou par une
+   *   application (l'annulation se demande à la boutique), P2, ou la règle traduite.
    * @throws {CustomerCancellationNotRecordedError} Stripe fermé, écriture ratée.
    */
   async cancel(input: {
@@ -37,6 +41,10 @@ export class CustomerOrderCancellation {
     /** Le principal par lequel le client atteint la commande d'un site (§7.9). */
     readonly fromPrincipal?: CancellingPrincipal | null;
   }): Promise<void> {
+    const elsewhere = settledElsewherePhraseOf(input.subject.settlementVenue);
+    if (elsewhere !== null) {
+      throw new CustomerCancellationRefusedError("not_allowed", elsewhere);
+    }
     const applied = await this.policy.windowOf(input.subject, input.now);
     if (applied !== null && applied.window.kind === "too_late") {
       throw new CustomerCancellationRefusedError("too_late", tooLatePhraseOf(applied.window.until));

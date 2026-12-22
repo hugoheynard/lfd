@@ -54,7 +54,7 @@ import { listedOf, type ListedOrder, type RowSource } from './order-rows';
  *
  * La liste d'une société rend aussi, pour son `owner` ou son `admin`, les
  * commandes de ses sites — chacune avec son `site` (plan
- * `documentation/comptes-client/plan-commandes-des-sites.md`, C1/C2). Le
+ * `documentation/comptes-client/commandes-des-sites.md`). Le
  * filtre par site est RELU au serveur (`?site=`), jamais appliqué ici : le mur
  * est dans sa requête, et une liste filtrée à la main montrerait ce que le
  * serveur aurait refusé de rendre.
@@ -65,7 +65,7 @@ import { listedOf, type ListedOrder, type RowSource } from './order-rows';
  *
  * ## Les jours de retrait ou de livraison
  *
- * Le filtre « du … au … » (`plan-recapitulatif-des-commandes.md`, lot R3) est
+ * Le filtre « du … au … » (`commandes/boutique/le-recapitulatif-des-commandes.md`) est
  * relu au serveur comme le site (`?from=&to=`, bornes incluses), et se combine
  * avec lui. Une commande sans date sort dès qu'une borne est posée.
  */

@@ -3,6 +3,7 @@ import type { DeferredTerm, DeliveryAddressView, FulfillmentPreferenceView } fro
 import { isCompanyIdentityOpenable, type CompanyIdentityDraft } from '@lfd/b2b-ui/company';
 
 import { CHANGE_HOLDER_EMAIL } from '../panels/contact-panel/contact-panel';
+import type { OpeningPayment } from './opening-payment';
 import type { InitialBillingMode } from '../facturation/initial-billing-mode';
 import type { HolderChoice } from '../holder-picker/holder-picker';
 import { FicheClientActions } from './fiche-client.actions';
@@ -99,11 +100,13 @@ export class FicheClientFacade {
     identity: CompanyIdentityDraft,
     holder: HolderChoice | null,
     billingMode: InitialBillingMode = { kind: 'not-required' },
+    payment: OpeningPayment | null = null,
   ): Promise<string | null> {
     const id = await this.actions.openAccount(identity, holder);
     if (id !== null) {
       // Avant la relecture : la carte du mode lit la fiche une fois rechargée.
       await this.actions.applyInitialBillingMode(id, billingMode);
+      await this.actions.applyOpeningPayment(id, payment);
       this.store.adopt(id);
       await this.store.load();
     }

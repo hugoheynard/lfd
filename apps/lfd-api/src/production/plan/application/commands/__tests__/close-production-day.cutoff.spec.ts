@@ -6,7 +6,7 @@ import { closedDay, closeScene, DAY, openDay, order } from "./close-production-d
 
 /**
  * Pas d'arrêt avant l'heure limite générale (Hugo, 2026-10-21 —
- * `limites-de-commande/plan-une-seule-heure.md` §4 Q1, §5). `NOW` est 20:00 à
+ * `fournil/arret-du-plan.md` §4 Q1, §5). `NOW` est 20:00 à
  * Paris, la veille de `DAY`.
  */
 describe("l'arrêt avant l'heure limite générale", () => {

@@ -111,7 +111,7 @@ export function openedFields(input: NewProductInput): ProductFields {
  * L'audience est celle que la déclinaison portait en propre, sinon celle que
  * la fiche d'origine POSE (`null` compris : la fiche neuve suit sa famille) —
  * jamais l'audience effective, qui figerait toute fiche détachée
- * (`plan-audience-par-declinaison.md`, AD1).
+ * (`les-declinaisons.md`, AD1).
  */
 export function detachedFields(
   origin: ProductFields,

@@ -1,0 +1,122 @@
+@if (canRead()) {
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture de la facture des paiements par carte…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de lire la facture des paiements par carte">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('no-entity') {
+      <fold-empty-state
+        title="Aucune entité émettrice en service"
+        subtitle="La facture des paiements par carte se règle chez l’entité qui émet les factures."
+      >
+        <fold-icon empty-icon name="receipt" />
+      </fold-empty-state>
+    }
+    @default {
+      <div class="choice">
+        @if (entityOptions().length > 1) {
+          <fold-listbox
+            label="Entité émettrice"
+            [options]="entityOptions()"
+            [value]="entityId()"
+            (selectionChange)="chooseEntity($event)"
+          />
+        }
+
+        <p class="state" data-card-invoicing-current>
+          Facture des paiements par carte&nbsp;: {{ current() }}.
+        </p>
+
+        @if (follows(); as payer) {
+          <p class="said" data-card-invoicing-follows>
+            Suit le réglage de <strong>{{ payer.name }}</strong
+            >&nbsp;: ce site est facturé à son nom.
+          </p>
+        }
+
+        <fold-view-toggle
+          ariaLabel="Comment se facturent les paiements par carte de ce client"
+          [options]="options"
+          [value]="shown()"
+          (valueChange)="choose($event)"
+          data-card-invoicing-toggle
+        />
+
+        @if (scheduled(); as next) {
+          <fold-callout appearance="inset" variant="info" data-card-invoicing-scheduled>
+            Programmé&nbsp;: {{ next.label }}, à partir de la clôture du {{ next.effectiveOn }} —
+            {{ next.reason }}
+            <div actions>
+              <fold-inline-confirm
+                intent="primary"
+                message="Garder le réglage en vigueur et retirer le changement programmé ?"
+                [labels]="{ confirm: 'Annuler le changement' }"
+                (confirmed)="cancelScheduled()"
+              >
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  [disabled]="!canWrite() || busy()"
+                  data-card-invoicing-cancel
+                >
+                  Annuler ce changement
+                </button>
+              </fold-inline-confirm>
+            </div>
+          </fold-callout>
+        }
+
+        @if (changing() && follows() === null) {
+          <div class="change" data-card-invoicing-change>
+            @if (!canWrite()) {
+              <p class="said" data-card-invoicing-no-write>
+                Seule la comptabilité peut changer ce réglage (droit « comptabilité » en écriture).
+              </p>
+            } @else if (!locked()) {
+              <fold-callout appearance="inset" variant="warning" data-card-invoicing-effective>
+                {{ effectiveSentence() }}
+              </fold-callout>
+              <fold-textarea
+                label="Motif du changement"
+                required
+                [rows]="2"
+                [hint]="'Une phrase, gardée au journal. Au plus ' + reasonMax + ' caractères.'"
+                [(value)]="reason"
+                data-card-invoicing-reason
+              />
+            }
+
+            @if (refusal(); as message) {
+              <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+            }
+
+            <div class="actions">
+              <button foldButton emphasis="outline" intent="neutral" (click)="keep()">
+                Garder le réglage actuel
+              </button>
+              @if (canWrite() && !locked()) {
+                <fold-inline-confirm
+                  intent="primary"
+                  [message]="effectiveSentence()"
+                  [labels]="{ confirm: 'Changer le réglage' }"
+                  (confirmed)="save()"
+                >
+                  <button foldButton [disabled]="!canSave()" data-card-invoicing-save>
+                    Enregistrer
+                  </button>
+                </fold-inline-confirm>
+              }
+            </div>
+          </div>
+        } @else if (refusal(); as message) {
+          <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+        }
+      </div>
+    }
+  }
+}

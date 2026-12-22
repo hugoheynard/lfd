@@ -97,7 +97,7 @@ export class ShelfCatalogue {
 
   /**
    * Le réglage sur mesure des articles qui en portent un, par SKU (plan
-   * `plan-articles-sur-mesure.md`, L1a). Absent = rien de réglé.
+   * `le-sur-mesure.md`, L1a). Absent = rien de réglé.
    */
   readonly marks = input<ReadonlyMap<string, MadeToOrderMarkView>>(new Map());
 
@@ -197,7 +197,7 @@ export class ShelfCatalogue {
 
   /**
    * L'audience de la LIGNE : celle de sa déclinaison quand le fait la porte
-   * (`plan-audience-par-declinaison.md`, AD1), sinon celle de la fiche.
+   * (`les-declinaisons.md`, AD1), sinon celle de la fiche.
    */
   protected audience(row: PublishedRow): string {
     return audienceLabel(row.variant.audience ?? row.entry.audience);

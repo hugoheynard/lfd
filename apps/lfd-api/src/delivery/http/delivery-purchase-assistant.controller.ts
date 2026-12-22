@@ -17,7 +17,7 @@ import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
 
 /**
  * **L'assistant d'achat** — combien de bacs de tel format tiennent dans tel
- * plancher (`plan-geometrie-du-plancher.md`, G-D3).
+ * plancher (`geometrie-du-plancher.md`, G-D3).
  *
  * Un `POST` parce que le scénario est un corps, pas parce qu'on écrit : la
  * route se lit sous `delivery_rounds:read`, le droit du simulateur — pas de

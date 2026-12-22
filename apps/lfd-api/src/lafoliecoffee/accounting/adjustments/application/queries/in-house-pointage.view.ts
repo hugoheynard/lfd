@@ -3,6 +3,10 @@ import type { InHouseOrderView, InHouseRestaurantView } from "@lfd/backoffice-co
 
 import type { InHouseOrder } from "../../domain/ports/in-house-orders.reader.js";
 import type { LivePointage } from "../../domain/ports/live-pointages.reader.js";
+import {
+  inHouseOrderVatByRate,
+  inHouseValueOf,
+} from "../../domain/services/in-house-month-value.js";
 import { inHouseGapsOf } from "../../domain/services/in-house-pointage.js";
 
 /** Ce que la vue d'un mois lit une fois pour toutes ses commandes. */
@@ -21,9 +25,12 @@ export interface InHouseFacts {
  * **Les restaurants d'un mois, et leurs commandes** : un restaurant par
  * carte, rangés par nom ; ses commandes dans l'ordre du port (jour de
  * service, numéro). « À pointer » compte celles qui n'ont pas de pointage
- * vivant, écarts compris : l'écart se règle d'abord.
+ * vivant, écarts compris : l'écart se règle d'abord. Chaque carte porte le
+ * total du mois (HT, TVA par taux, TTC) de ses commandes.
  *
  * Pur.
+ *
+ * @throws {InHouseOfferedValueIncoherentError} une valeur gardée qui ne se somme pas.
  */
 export function inHouseRestaurantsOf(
   orders: readonly InHouseOrder[],
@@ -45,6 +52,7 @@ export function inHouseRestaurantsOf(
         tradeName: name?.tradeName ?? null,
         toPoint: views.filter((view) => view.pointage === null).length,
         orders: views,
+        monthValue: inHouseValueOf(list),
       };
     })
     .sort((a, b) => (a.tradeName ?? a.legalName).localeCompare(b.tradeName ?? b.legalName));
@@ -84,5 +92,7 @@ function inHouseOrderViewOf(order: InHouseOrder, facts: InHouseFacts): InHouseOr
     hasDraft: draftGestures.length > 0,
     draftGestures,
     offeredValueCents: order.offeredValueCents,
+    offeredVatCents: order.offeredVatCents,
+    offeredVatByRate: inHouseOrderVatByRate(order),
   };
 }

@@ -16,6 +16,20 @@ describe("packing.shortfall_reported — le contrat relu par le commerce", () =>
     expect(PackingShortfallReportedEvent.fromPayload(event.durableFact().payload)).toEqual(event);
   });
 
+  it("porte les options des pièces manquantes quand elles sont dites, `[]` compris", () => {
+    const said = new PackingShortfallReportedEvent("ord_1", 1, "ORD-0001", AT, "s1", [
+      {
+        sku: "PAI",
+        due: 4,
+        packed: 3,
+        missingOptions: [{ groupName: "Tranchage", choiceLabel: "tranché", quantity: 1 }],
+      },
+      { sku: "CRO", due: 4, packed: 3, missingOptions: [] },
+    ]);
+
+    expect(PackingShortfallReportedEvent.fromPayload(said.durableFact().payload)).toEqual(said);
+  });
+
   /** Plan E7 reliquat, choix 15 : la clé porte l'instant, le rang va dans la charge. */
   it("porte le rang dans la charge, pas dans la clé", () => {
     const two = new PackingShortfallReportedEvent("ord_1", 2, "ORD-0001", AT, "s1", [
@@ -36,6 +50,10 @@ describe("packing.shortfall_reported — le contrat relu par le commerce", () =>
     ["un rang nul", { rank: 0 }],
     ["sans lignes", { lines: [] }],
     ["une quantité négative", { lines: [{ sku: "CRO", due: 4, packed: -1 }] }],
+    [
+      "une option manquante illisible",
+      { lines: [{ sku: "CRO", due: 4, packed: 0, missingOptions: [{ quantity: 1 }] }] },
+    ],
     ["un instant illisible", { reportedAt: "hier" }],
     ["sans référence", { reference: "" }],
   ])("refuse une charge %s", (_case, broken) => {

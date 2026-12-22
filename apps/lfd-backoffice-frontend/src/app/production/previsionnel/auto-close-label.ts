@@ -8,7 +8,7 @@ const TIME = new Intl.DateTimeFormat('fr-FR', {
 /**
  * **L'arrêt automatique encore à venir** de la journée que le bouton du soir
  * viserait, dit sur le bouton (Hugo, 2026-10-21 —
- * `limites-de-commande/plan-une-seule-heure.md` §5).
+ * `fournil/arret-du-plan.md` §5).
  *
  * Avant cet instant (la fin du rattrapage de l'heure limite générale), le
  * serveur refuse un arrêt à la main : le bouton ne le propose pas, il dit

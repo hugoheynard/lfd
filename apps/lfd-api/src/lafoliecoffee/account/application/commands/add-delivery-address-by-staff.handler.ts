@@ -2,6 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
@@ -47,6 +48,7 @@ export class AddDeliveryAddressByStaffHandler implements ICommandHandler<
     private readonly names: AccountJournalNames,
     private readonly gestures: SiteGesturePublisher,
     private readonly intents: OncePerIntent,
+    private readonly durable: DurablePublisher,
   ) {}
 
   execute(command: AddDeliveryAddressByStaffCommand): Promise<string> {
@@ -85,11 +87,13 @@ export class AddDeliveryAddressByStaffHandler implements ICommandHandler<
           command.payload,
         ),
       );
+      // Pièce « livraison » franchie (une fois par société et étape).
+      await this.durable.publish(
+        new CompanyStepReachedEvent(company.id, company.name, "delivery").durableFact(),
+      );
       await seal(created);
       return created;
     });
-    // Pièce « livraison » franchie : fait d'entonnoir, best-effort.
-    this.events.publish(new CompanyStepReachedEvent(company.id, company.name, "delivery"));
     return addressId;
   }
 }

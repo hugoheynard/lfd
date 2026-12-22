@@ -66,7 +66,7 @@ export async function aDraftFiche(staff: Staff, name: string): Promise<Fiche> {
  * posent, lot 2b) —, prix pro HT saisi. `audience` déroge à celle de la
  * famille avant l'activation ; `null` = elle hérite. `allergens` à `null` :
  * aucune déclaration — la fiche se publie par précaution depuis le
- * 2026-10-27 (`plan-allergenes-jamais-bloquants.md`, règle B).
+ * 2026-10-27 (`pim/data-model/05-allergenes-gs1-inco.md`, règle B).
  */
 export async function anActiveFiche(
   staff: Staff,

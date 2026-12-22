@@ -43,7 +43,7 @@ export interface AudiencePickupDiscount {
   readonly label?: DiscountLabelView | undefined;
   /**
    * Le **texte sur les vignettes** réglé sur la promotion
-   * (`plan-texte-de-la-vignette.md`), trois langues, repli sur le français ;
+   * (`promotions.md`, § 2.20), trois langues, repli sur le français ;
    * absent quand la promotion n'en a pas — l'écran dit alors le libellé, ou
    * la valeur seule, jamais un nom fabriqué (règle de Hugo, 2026-11-02).
    */

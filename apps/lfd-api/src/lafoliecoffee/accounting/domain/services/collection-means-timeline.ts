@@ -37,3 +37,22 @@ export function collectionMeansAt(
     ? { means: DEFAULT_COLLECTION_MEANS, since: null }
     : { means: inForce.means, since: inForce.effectiveFrom };
 }
+
+/**
+ * Le dernier moyen posé, en vigueur ou programmé : celui que quelqu'un a
+ * CHOISI. `null` : personne — à ne pas confondre avec le prélèvement, que
+ * `collectionMeansAt` rend alors par défaut.
+ */
+export function latestMeansEntryOf(entries: readonly PayerMeansEntry[]): PayerMeansEntry | null {
+  return (
+    entries
+      .filter((entry) => entry.cancelledAt === null)
+      .sort((a, b) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime())
+      .at(-1) ?? null
+  );
+}
+
+/** Le moyen de {@link latestMeansEntryOf}, seul. */
+export function latestMeansOf(entries: readonly PayerMeansEntry[]): CollectionMeans | null {
+  return latestMeansEntryOf(entries)?.means ?? null;
+}

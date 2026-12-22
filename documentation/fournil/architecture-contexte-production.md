@@ -215,7 +215,7 @@ les lit que par ces ports.
 
 Le noyau implémente aussi, sur ses tables, quatre ports de canal que la racine
 relie en `useExisting` par son module : `PrismaArrestedPlanHold` (le verrou
-partagé de l'arrêt, `appBootstrap/packing-feed.module.ts`),
+partagé de l'arrêt, `appBootstrap/wiring/production/packing-feed.module.ts`),
 `PrismaClosedPlansReader` (`production-desk-feed.module.ts`),
 `PrismaFrozenResuppliesReader` (`production-delivery-feed.module.ts`) et
 `PrismaAtelierSheetsReader` (`handover-feed.module.ts`).
@@ -319,7 +319,7 @@ autres.
 
 La piste pour aller plus loin, métier par métier : un client Prisma restreint
 par sous-contexte, sur le modèle de `PimPrismaService`
-(`apps/lfd-api/src/pim/infra/database/pim-prisma.service.ts`), qui n'expose
+(`apps/lfd-api/src/pim/database/pim-prisma.service.ts`), qui n'expose
 que ses modèles. Lire la table d'un autre métier ne serait plus interdit : ça
 ne compilerait plus.
 
@@ -364,7 +364,7 @@ chaque port à son adaptateur.
 
 Les faits sont **durables** : écrits dans la boîte d'envoi dans la même
 transaction que la journée, relayés après validation, repris en cas d'échec
-([`../journalisation/plan-boite-d-envoi.md`](../journalisation/plan-boite-d-envoi.md)).
+([`../journalisation/la-boite-d-envoi.md`](../journalisation/la-boite-d-envoi.md)).
 Rejouer l'arrêt réannonce le fait sous une clé neuve : c'est le filet.
 
 L'état de la journée (`GET admin/production/batch/:date/status`) rend trois

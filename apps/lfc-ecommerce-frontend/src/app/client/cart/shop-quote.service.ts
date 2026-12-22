@@ -273,7 +273,7 @@ export class ShopQuote {
 
   /**
    * **Les remises à heures finies depuis le devis précédent**
-   * (`documentation/promotions/plan-jours-et-heures.md`, § 8) — dites plutôt
+   * (`documentation/promotions/promotions.md`, § 2.18) — dites plutôt
    * qu'un total qui change sans explication.
    */
   readonly endedDiscounts = computed(() => this.view().endedDiscounts ?? []);

@@ -122,6 +122,11 @@ export const CUSTOMER_CASES: Pick<
       publicPaymentDeadlineDays: 30,
     },
     accountless: { ...INVOICE, invoicesUrl: "", accountless: true },
+    cardLink: {
+      ...INVOICE,
+      paymentMeans: null,
+      payByCardUrl: "https://boutique.lafoliedouce.fr/payer/tok_exemple",
+    },
   },
   "customer.quote-sent": {
     full: MANUAL_QUOTE,

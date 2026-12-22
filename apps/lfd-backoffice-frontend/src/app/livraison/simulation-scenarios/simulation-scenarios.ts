@@ -43,7 +43,7 @@ const READ_COLUMNS: readonly FoldTableColumn[] = [
 ];
 
 /**
- * **Les scénarios enregistrés** (`plan-preparation-de-tournee.md`, lot 9,
+ * **Les scénarios enregistrés** (`preparer-la-tournee.md`, lot 9,
  * L9-C7) : visibles de toute l'équipe qui lit les tournées ; dupliquer et
  * archiver demandent `delivery_rounds:write` (`canWrite`). Ouvrir est rendu
  * à la page, qui remplit l'écran.

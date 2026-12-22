@@ -264,7 +264,7 @@ export class CataloguePage {
   }
 
   /**
-   * **Le sur mesure d'un article** (plan `plan-articles-sur-mesure.md`, L1a) :
+   * **Le sur mesure d'un article** (plan `le-sur-mesure.md`, L1a) :
    * le panneau enregistre d’un coup ; fermé sur un enregistrement, les badges
    * du rayon sont relus — sur Annuler, rien n’a changé.
    */

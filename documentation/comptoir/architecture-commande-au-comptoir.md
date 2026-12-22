@@ -57,7 +57,7 @@ flowchart LR
   Chaque écran est gardé par **deux** permissions,
   `b2b_counter:read` et `b2b_place_order:write` (`COUNTER_ORDER_GUARDS`,
   `app.routes.ts`) — la seconde est sortie de `b2b_orders` le 2026-10-01
-  ([`plan-droits-par-geste.md`](../livraisons/droits/plan-droits-par-geste.md), 5.1 bis).
+  ([`droits-par-geste.md`](../livraisons/droits/droits-par-geste.md), 5.1 bis).
   La page lit la société par une source choisie selon `origin`
   (`counter-customers.service.ts` au comptoir) ; la case « enregistrer l'adresse
   au carnet » n'y existe pas (elle exigerait `b2b_companies:write`).

@@ -70,6 +70,7 @@ const activeUser: UserWithMemberships = {
   invitedBy: null,
   becameAccountAt: new Date(0),
   firstLoginAt: null,
+  counterRegisteredAt: null,
   createdAt: new Date(0),
   updatedAt: new Date(0),
   // Entrée il y a longtemps : accepté, il ouvre quel que soit l'âge de l'invitation.
@@ -532,7 +533,7 @@ describe("CustomerPrincipalResolver", () => {
   });
 
   /**
-   * S6 (`plan-entrer-dans-ses-sites.md`, R4) : les sites atteints par
+   * S6 (`entrer-dans-ses-sites.md`) : les sites atteints par
    * héritage sont portés À CÔTÉ des rattachements, jamais parmi eux — sans
    * quoi « le seul rattachement sert d'office » compterait un site.
    */

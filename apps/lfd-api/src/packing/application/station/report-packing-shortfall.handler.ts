@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../platform/database/unit-of-work.js";
 import { DurablePublisher } from "../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../platform/time/clock.js";
-import { PackingShortfallReportedEvent } from "../../channels/commerce/index.js";
+import { PackingShortfallReportedEvent, reportedLineOf } from "../../channels/commerce/index.js";
 import { PackingSheetRepository } from "../../domain/ports/packing-sheet.repository.js";
 import { lockedSheet } from "../containers/container-support.js";
 import { ReportPackingShortfallCommand } from "./report-packing-shortfall.command.js";
@@ -23,6 +23,7 @@ import { ReportPackingShortfallCommand } from "./report-packing-shortfall.comman
  *
  * @throws {PackingOrderNotDrawnYetError} @throws {PackedOrderSealedError}
  * @throws {ContainersCountedError} @throws {NothingShortError}
+ * @throws {PackingLineNotFoundError} @throws {MissingOptionsRefusedError}
  */
 @CommandHandler(ReportPackingShortfallCommand)
 export class ReportPackingShortfallHandler implements ICommandHandler<
@@ -45,7 +46,7 @@ export class ReportPackingShortfallHandler implements ICommandHandler<
         command.rank,
       );
       const now = this.clock.now();
-      const lines = sheet.reportShortfall(now);
+      const lines = sheet.reportShortfall(now, command.missingOptions);
       await this.sheets.save(sheet);
       await this.durable.publish(
         new PackingShortfallReportedEvent(
@@ -54,7 +55,7 @@ export class ReportPackingShortfallHandler implements ICommandHandler<
           sheet.reference,
           now,
           command.staffUserId,
-          lines.map((line) => ({ sku: line.sku, due: line.due, packed: line.packed })),
+          lines.map(reportedLineOf),
         ).durableFact(),
       );
     });

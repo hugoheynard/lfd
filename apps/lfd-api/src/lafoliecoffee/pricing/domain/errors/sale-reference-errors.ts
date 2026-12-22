@@ -1,6 +1,6 @@
 /**
  * **Les refus d'une décision tarifaire qui vise un article hors vente**
- * (`plan-pro-voit-les-declinaisons.md`, L5, 2026-10-29).
+ * (`les-declinaisons.md`, L5, 2026-10-29).
  *
  * Avant eux, une faute de frappe sur un SKU posait une mercuriale, un
  * engagement ou une règle qui ne s'appliquait JAMAIS — sans un mot. Le

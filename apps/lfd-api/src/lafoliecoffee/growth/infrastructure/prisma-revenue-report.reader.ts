@@ -7,31 +7,8 @@ import { RevenueReportReader } from "../domain/ports/revenue-report.reader.js";
 import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.js";
 import type { RevenueActivityTally } from "../domain/revenue/revenue-activity.js";
 import type { DeliveryFeeTally, RevenueTally } from "../domain/revenue/revenue-report.js";
-import { REVENUE_ORDER_STATUSES, REVENUE_PAYMENT_STATUSES } from "../domain/revenue-scope.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-
-/** TTC − TVA : la définition de `revenueHtCentsOf` (`reporting/domain/services/sales-summary.ts`). */
-const REVENUE_HT = Prisma.sql`SUM("o"."total_cents" - "o"."vat_cents")::int`;
-
-/** Marchandises HT : la définition de `goodsCents` (`revenue-scope.ts`), en SQL. */
-const GOODS_HT = Prisma.sql`SUM(GREATEST(0,
-  "o"."subtotal_cents" - "o"."discount_cents" - "o"."voucher_discount_cents"))::int`;
-
-/**
- * Les commandes qui comptent dans le CA — la règle de `revenueWhere`, en SQL —
- * sur les jours de passation à Paris. La borne brute sur `created_at`, élargie
- * d'un jour de chaque côté, garde l'index.
- */
-function revenueScope(span: DaySpan): Prisma.Sql {
-  return Prisma.sql`
-    WHERE "o"."created_at" >= ${span.from}::date - 1
-      AND "o"."created_at" < ${span.to}::date + 2
-      AND ${LOCAL_PLACED_AT}::date BETWEEN ${span.from}::date AND ${span.to}::date
-      AND "o"."status"::text IN (${Prisma.join([...REVENUE_ORDER_STATUSES])})
-      AND "o"."payment_status"::text IN (${Prisma.join([...REVENUE_PAYMENT_STATUSES])})
-      AND "o"."settlement_venue" IS NULL
-      AND "o"."offer_nature" IS NULL`;
-}
+import { GOODS_HT, REVENUE_HT, revenueScope } from "./revenue-scope.sql.js";
 
 /**
  * Le CA par jour, ses livraisons, son CA pro par code NAF et ses premiers clients : quatre requêtes, des `GROUP BY` côté

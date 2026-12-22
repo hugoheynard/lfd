@@ -11,7 +11,7 @@ import {
 
 /**
  * Le « Retrait boutique sur stock » du commercial (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, R2) :
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`) :
  * jour imposé, un créneau à venir ou « à partir de » une heure.
  */
 

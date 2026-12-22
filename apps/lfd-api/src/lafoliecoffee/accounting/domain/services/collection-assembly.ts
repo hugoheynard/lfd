@@ -5,7 +5,12 @@ import type { CollectionFormName } from "../value-objects/collection-form.js";
 import type { CollectionMeans } from "../value-objects/collection-means.js";
 import type { SepaScheme } from "../value-objects/sepa-scheme.js";
 import { billedPayerOf } from "./billed-payer.js";
-import { judgeMandate, type Verdict, type VerdictContext } from "./collection-verdict.js";
+import {
+  judgeMandate,
+  leavesInvoiceAlone,
+  type Verdict,
+  type VerdictContext,
+} from "./collection-verdict.js";
 import { debitsByScheme, nameOf } from "./collection-debit-drafts.js";
 import { isBillable } from "./invoice-billability.js";
 import type { Invoice } from "./invoice-dossier.types.js";
@@ -142,11 +147,33 @@ function judged(order: CollectableOrder, context: VerdictContext, input: Assembl
   ) {
     return { kind: "exclude", reason: "in_house_payer", payerId };
   }
-  return verdict.kind === "exclude" &&
-    verdict.reason === "no_mandate" &&
-    input.currentMeansOf?.(payerId) === "bank_transfer"
-    ? { kind: "bank_transfer", payerId: verdict.payerId }
-    : verdict;
+  if (verdict.kind !== "exclude" || verdict.reason !== "no_mandate") {
+    return verdict;
+  }
+  return selfPaidVerdictOf(input.currentMeansOf?.(payerId), verdict);
+}
+
+/**
+ * Un bon sans mandat d'un payeur passé depuis à un moyen que rien ne prélève
+ * sort du lot sous ce moyen ; au prélèvement (ou sans fiche), il reste exclu.
+ */
+function selfPaidVerdictOf(
+  current: CollectionMeans | undefined,
+  verdict: Verdict & { readonly kind: "exclude" },
+): Verdict {
+  switch (current) {
+    case "bank_transfer":
+      return { kind: "bank_transfer", payerId: verdict.payerId };
+    case "card_link":
+      return { kind: "card", payerId: verdict.payerId };
+    case "sepa_debit":
+    case undefined:
+      return verdict;
+    default: {
+      const unknown: never = current;
+      return unknown;
+    }
+  }
 }
 
 /** Une facture émise que le lot peut encaisser — sa pièce est figée ailleurs. */
@@ -165,7 +192,8 @@ export interface CollectableInvoice {
   readonly collectableOrderIds: readonly string[];
   /**
    * Le moyen qu'elle a figé (K2, K10) : `nothing_due` pour une facture
-   * rien à payer ; `bank_transfer` pour le code 58 ; `sepa_debit` sinon —
+   * rien à payer ; `bank_transfer` pour le code 58 ; `card` pour le code
+   * 48 ; `sepa_debit` sinon —
    * prélèvement sous mandat, ou aucun moyen écrit (sans mandat, ou d'avant
    * le chantier), qui se lit « prélèvement ».
    */
@@ -173,11 +201,11 @@ export interface CollectableInvoice {
 }
 
 /**
- * Le moyen d'une facture émise : celui d'un payeur, ou « rien à payer » —
- * une facture à total nul (plan des commandes à zéro, § 2.4), qu'aucun lot
- * ne prélève.
+ * Le moyen d'une facture émise : celui d'un payeur, la carte (code 48), ou
+ * « rien à payer » — une facture à total nul (plan des commandes à zéro,
+ * § 2.4). Ni la carte ni « rien à payer » ne se prélèvent.
  */
-export type InvoiceCollectionMeans = CollectionMeans | "nothing_due";
+export type InvoiceCollectionMeans = "sepa_debit" | "bank_transfer" | "card" | "nothing_due";
 
 /**
  * Ce que la ligne encaisse : l'arrêté d'une facture calculée (bons d'avant la
@@ -295,9 +323,7 @@ function collectInvoice(
   }
   const context = { ...input, collectionMeansOf: () => means };
   const verdicts = orders.map((order) => judged(order, context, input));
-  if (
-    verdicts.some((verdict) => verdict.kind === "elsewhere" || verdict.kind === "bank_transfer")
-  ) {
+  if (verdicts.some(leavesInvoiceAlone)) {
     return;
   }
   const excluded = verdicts.find((verdict) => verdict.kind === "exclude");

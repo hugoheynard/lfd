@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
+import { RevenuePaymentModesCard } from '../revenue-payment-modes-card/revenue-payment-modes-card';
 import { RevenueService } from '../revenue.service';
 import { RevenueShareCard } from '../revenue-share-card/revenue-share-card';
 import { RevenuePage } from './revenue-page';
@@ -32,6 +33,13 @@ class ChartStub {
 /** La carte des barres a sa propre lecture, et sa propre suite. */
 @Component({ selector: 'app-revenue-bars-card', template: '' })
 class BarsStub {}
+
+/** Les modes de paiement aussi. */
+@Component({ selector: 'app-revenue-payment-modes-card', template: '' })
+class PaymentModesStub {
+  readonly period = input.required<RevenuePeriodKey>();
+  readonly month = input<string | null>(null);
+}
 
 function reportOf(period: RevenuePeriodKey): RevenueReportView {
   return {
@@ -114,8 +122,8 @@ async function render(api: FakeApi) {
     providers: [provideRouter([]), { provide: RevenueService, useValue: api }],
   });
   TestBed.overrideComponent(RevenuePage, {
-    remove: { imports: [Chart, RevenueBarsCard] },
-    add: { imports: [ChartStub, BarsStub] },
+    remove: { imports: [Chart, RevenueBarsCard, RevenuePaymentModesCard] },
+    add: { imports: [ChartStub, BarsStub, PaymentModesStub] },
   });
   TestBed.overrideComponent(RevenueShareCard, {
     remove: { imports: [Chart] },

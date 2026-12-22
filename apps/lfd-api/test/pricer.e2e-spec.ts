@@ -418,7 +418,7 @@ describe("le mur, et la fenêtre", () => {
 
 /**
  * **Le changement de défaut ne fait plus glisser une décision**
- * (`plan-defaut-sous-sa-reference.md`, L3 — G4 rouvert). Tant que le défaut se
+ * (`les-declinaisons.md`, L3 — G4 rouvert). Tant que le défaut se
  * vendait sous la référence produit, une mercuriale posée sur elle passait à
  * la nouvelle déclinaison par défaut. Désormais elle vise `VIE-001-1`, et y
  * reste. Le changement de défaut est joué tel que le miroir le reçoit.

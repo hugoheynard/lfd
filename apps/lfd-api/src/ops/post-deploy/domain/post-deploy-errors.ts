@@ -2,7 +2,7 @@ import { BusinessError, ResourceNotFoundError } from "../../../platform/shared/e
 
 /**
  * Les refus des opérations après déploiement
- * (`documentation/ops/plan-operations-apres-deploiement.md`, § 3.6 et § 7).
+ * (`documentation/ops/les-operations-apres-deploiement.md`).
  * Lus par la personne qui clique, sans le code : chacun dit le geste de sortie.
  */
 

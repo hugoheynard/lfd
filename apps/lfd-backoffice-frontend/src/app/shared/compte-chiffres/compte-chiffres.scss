@@ -8,7 +8,7 @@
   gap: var(--fold-space-sm, 0.5rem);
 }
 
-.chiffre {
+.chiffre-mesure {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -63,4 +63,34 @@
 .on-chrome .chiffre {
   background: var(--fold-color-surface-card);
   border: 1px solid var(--fold-color-border);
+}
+
+/* Dans le bandeau d'un téléphone, une mesure tient sur une ligne : le libellé, puis
+   le chiffre, sans cadre. La tendance s'y tait ; le chiffre reste. */
+@media (max-width: 768px) {
+  .on-chrome {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fold-space-xs, 0.25rem) var(--fold-space-lg, 1rem);
+  }
+
+  .on-chrome .chiffre {
+    --fold-card-padding: 0;
+
+    background: transparent;
+    border: 0;
+  }
+
+  .on-chrome .chiffre-mesure {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .on-chrome .chiffre-value {
+    font-size: var(--fold-text-sm, 0.875rem);
+  }
+
+  .on-chrome .chiffre-trend {
+    display: none;
+  }
 }

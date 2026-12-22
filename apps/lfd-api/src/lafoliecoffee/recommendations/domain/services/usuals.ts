@@ -152,7 +152,7 @@ function before(a: PurchasedSku, aLast: string, b: PurchasedSku, bLast: string):
 
 /**
  * **L'historique d'une déclinaison détachée, sous une seule référence**
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis) : les jours de l'ancienne et
+ * (`les-declinaisons.md`, L7d-bis) : les jours de l'ancienne et
  * de la nouvelle s'additionnent sous la plus récente (`latest`, absente =
  * elle-même). Aucune commande ne porte les deux — l'origine archive la
  * déclinaison dans le geste du détachement (lu le 2026-10-30) —, donc un jour

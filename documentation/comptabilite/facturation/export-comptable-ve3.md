@@ -19,7 +19,9 @@ flowchart LR
     B["Export comptable"] --> Q["Les pièces jamais exportées"]
     Q --> F["Un fichier, téléchargé aussitôt"]
     F --> H["Fichiers générés<br/>retélécharger le même"]
-    Q -->|"ne peut pas s'écrire"| R["Reste à exporter<br/>avec sa raison"]
+    Q -->|"un code manque"| C["Export bloqué<br/>créer le code d'abord"]
+    C --> B
+    Q -->|"autre raison"| R["Reste à exporter<br/>avec sa raison"]
     R -->|"une fois corrigée"| Q
 ```
 
@@ -29,8 +31,12 @@ flowchart LR
   autres ; le suivant commence à la pièce d'après.
 - **Une pièce émise tard**, ou avec une date antérieure, part dans le fichier
   suivant.
-- **Une pièce qui ne peut pas s'écrire** (client sans code, taux sans compte) ne
-  bloque pas les autres : l'écran la nomme avec sa raison.
+- **Un code comptable qui manque arrête tout l'export** (Hugo, 2026-12-21) : le
+  bouton est grisé, l'écran nomme les pièces et mène à « Codes comptables ». Le
+  compte « clients divers » compte aussi. Une fois les codes créés, tout part dans
+  un seul fichier.
+- **Une pièce retenue pour une autre raison** (taux sans compte) ne bloque pas
+  les autres : l'écran la nomme avec sa raison.
 
 Ce que le système n'empêche pas : que le cabinet importe deux fois le même
 fichier. Son numéro unique le rend reconnaissable. Une erreur dans un fichier
@@ -61,8 +67,8 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
 - **Compte client** : le code figé du payeur
   ([`codes-comptables-des-clients.md`](codes-comptables-des-clients.md)), jamais
-  recalculé de la raison sociale, 13 caractères au plus. La pièce d'un client
-  sans code reste à exporter.
+  recalculé de la raison sociale, 13 caractères au plus. Un client sans
+  code bloque l'export.
 - **Livraison** : dans le 70140x de son taux, avec les marchandises.
 - Les tables sont une constante du domaine
   (`lafoliecoffee/accounting/domain/services/ledger-accounts.ts`). Rien ne les

@@ -14,6 +14,8 @@ function order(id: string, overrides: Partial<InHouseOrder> = {}): InHouseOrder 
     servedOn: "2026-03-10",
     receivedOn: "2026-03-10",
     offeredValueCents: 4_200,
+    offeredVatCents: 220,
+    offeredVatShares: [{ rate: 5.5, amountCents: 220 }],
     ...overrides,
   };
 }

@@ -72,6 +72,10 @@ afterAll(async () => {
 
 async function requestInTransaction(): Promise<string> {
   const requested = await unitOfWork.run(() => mail.send(RESTORED));
+  // Un destinataire posé : la demande existe toujours.
+  if (requested.requestId === null) {
+    throw new Error("la demande a été sautée : le destinataire était vide");
+  }
   return requested.requestId;
 }
 

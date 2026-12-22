@@ -2,6 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { sameBillingAddress } from "../../domain/services/billing-address.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { CompanyStepReachedEvent } from "../../domain/events/company-step-reached.event.js";
 import { BillingAddressSavedByStaffEvent } from "../../domain/events/staff-address-acts.event.js";
@@ -25,6 +26,7 @@ export class SaveBillingAddressByStaffHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly names: AccountJournalNames,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: SaveBillingAddressByStaffCommand): Promise<void> {
@@ -39,9 +41,10 @@ export class SaveBillingAddressByStaffHandler implements ICommandHandler<
       await this.events.publishTraced(
         new BillingAddressSavedByStaffEvent(company, command.payload),
       );
+      // Pièce « facturation » franchie (une fois par société et étape).
+      await this.durable.publish(
+        new CompanyStepReachedEvent(company.id, company.name, "billing").durableFact(),
+      );
     });
-    // Pièce « facturation » franchie : fait d'ENTONNOIR, best-effort et hors
-    // transaction — le perdre fausse une statistique, pas une responsabilité.
-    this.events.publish(new CompanyStepReachedEvent(company.id, company.name, "billing"));
   }
 }

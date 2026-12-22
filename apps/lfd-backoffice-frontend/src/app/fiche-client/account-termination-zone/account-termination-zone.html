@@ -1,0 +1,34 @@
+@if (pausable()) {
+  <fold-danger-zone appearance="section" title="Mettre le compte en pause">
+    <div class="zone">
+      <p>Le client ne peut plus commander, jusqu’à ce que l’équipe réactive son compte.</p>
+      <div class="actions">
+        <fold-inline-confirm
+          [labels]="{ confirm: 'Confirmer la pause' }"
+          (confirmed)="suspend.emit()"
+        >
+          <button foldButton emphasis="outline">Mettre en pause</button>
+        </fold-inline-confirm>
+      </div>
+    </div>
+  </fold-danger-zone>
+}
+<fold-danger-zone appearance="section" title="Résilier le compte">
+  <div class="zone">
+    <p>
+      Pour un client qui part. Il ne peut plus commander, et c’est définitif : reprendre avec lui
+      passe par l’ouverture d’un nouveau compte. Son historique reste consultable.
+    </p>
+    <div class="actions">
+      <fold-inline-confirm
+        intent="danger"
+        [labels]="{ confirm: 'Confirmer la résiliation' }"
+        (confirmed)="terminate.emit()"
+      >
+        <button foldButton emphasis="outline" intent="danger" icon="close">
+          Résilier le compte
+        </button>
+      </fold-inline-confirm>
+    </div>
+  </div>
+</fold-danger-zone>

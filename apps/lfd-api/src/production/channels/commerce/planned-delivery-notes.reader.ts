@@ -13,6 +13,20 @@ import type { Doc } from "../../../platform/pdf/paper-pdf-kit.js";
 export type DeliveryNoteDrawing = (doc: Doc) => void;
 
 /**
+ * Ce que le dossier demande au dessin de ses BL, au-delà de ce que le BL
+ * porte toujours. Le fournil le lit dans SES réglages et le transmet : le
+ * commerce ne lit pas les réglages du dossier.
+ */
+export interface PlannedDeliveryNotesOptions {
+  /**
+   * Imprimer la procédure de livraison figée sur la commande (« 1. Titre —
+   * texte »), sous les consignes de l'adresse. La note de l'adresse, elle,
+   * est toujours sur le BL.
+   */
+  readonly withDeliveryProcedure: boolean;
+}
+
+/**
  * **Le BL de transport de ces commandes, au moment d'imprimer le dossier**
  * (Hugo, 2026-10-25 : « imprimer le BL prévu avec chaque fiche de commande »).
  *
@@ -28,6 +42,7 @@ export abstract class PlannedDeliveryNotesReader {
    */
   abstract drawingsOf(
     orderIds: readonly string[],
+    options: PlannedDeliveryNotesOptions,
   ): Promise<ReadonlyMap<string, DeliveryNoteDrawing>>;
 }
 

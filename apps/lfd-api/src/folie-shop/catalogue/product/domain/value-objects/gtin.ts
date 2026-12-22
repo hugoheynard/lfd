@@ -8,7 +8,7 @@ const MODULUS = 10;
 const ODD_WEIGHT = 3;
 
 /**
- * **Un code-barres GS1** (`plan-catalogue.md`, § 5.5) : 8, 12, 13 ou 14
+ * **Un code-barres GS1** (`le-catalogue.md`, § 5.5) : 8, 12, 13 ou 14
  * chiffres, la clé de contrôle (le dernier chiffre) juste.
  *
  * Rangé **tel que saisi** : un EAN-13 reste un EAN-13, on ne le bourre pas à

@@ -95,6 +95,32 @@ describe("chercher un particulier", () => {
     expect(cards.map((c) => c.firstName)).toEqual(["Paul"]);
   });
 
+  it("trouve un téléphone saisi avec (0) après l'indicatif", async () => {
+    const agent = await counterAgent();
+    await createGuest(ctx.prisma, {
+      email: "paul@x.fr",
+      firstName: "Paul",
+      phone: "+33 (0)6 12 34 56 78",
+    });
+
+    const cards = await search(agent, "06 12 34");
+
+    expect(cards.map((c) => c.firstName)).toEqual(["Paul"]);
+  });
+
+  it("trouve un numéro étranger saisi en 00 par sa forme en +", async () => {
+    const agent = await counterAgent();
+    await createGuest(ctx.prisma, {
+      email: "john@x.co.uk",
+      firstName: "John",
+      phone: "0044 7911 123456",
+    });
+
+    const cards = await search(agent, "+44 7911 12");
+
+    expect(cards.map((c) => c.firstName)).toEqual(["John"]);
+  });
+
   it("n'expose pas le membre d'une société", async () => {
     const agent = await counterAgent();
     const company = await createCompany(ctx.prisma);
@@ -187,5 +213,64 @@ describe("inscrire un particulier", () => {
 
     expect(response.status).toBe(409);
     expect(await ctx.prisma.user.count()).toBe(1);
+  });
+
+  it("refuse le téléphone d'un particulier existant, écrit avec (0) après l'indicatif", async () => {
+    const agent = await counterAgent();
+    await createGuest(ctx.prisma, {
+      email: "lea@x.fr",
+      firstName: "Léa",
+      phone: "+33 (0)6 11 22 33 44",
+    });
+
+    const response = await register(agent, {
+      firstName: "Lea",
+      email: "autre@x.fr",
+      phone: "06 11 22 33 44",
+    });
+
+    expect(response.status).toBe(409);
+    expect(jsonBody<{ code: string }>(response).code).toBe(
+      "account.counter_particular.contact_taken",
+    );
+    expect(await ctx.prisma.user.count()).toBe(1);
+  });
+
+  it("refuse un numéro étranger déjà pris, écrit en 00 puis en +", async () => {
+    const agent = await counterAgent();
+    await createGuest(ctx.prisma, {
+      email: "john@x.co.uk",
+      firstName: "John",
+      phone: "0044 7911 123456",
+    });
+
+    const response = await register(agent, {
+      firstName: "Johnny",
+      email: "autre@x.co.uk",
+      phone: "+44 7911 123456",
+    });
+
+    expect(response.status).toBe(409);
+    expect(jsonBody<{ code: string }>(response).code).toBe(
+      "account.counter_particular.contact_taken",
+    );
+    expect(await ctx.prisma.user.count()).toBe(1);
+  });
+
+  it("n'oppose pas un numéro d'un autre indicatif aux mêmes chiffres", async () => {
+    const agent = await counterAgent();
+    await createGuest(ctx.prisma, {
+      email: "john@x.co.uk",
+      firstName: "John",
+      phone: "+44 6 11 22 33 44",
+    });
+
+    const response = await register(agent, {
+      firstName: "Lea",
+      email: "lea@x.fr",
+      phone: "+33 6 11 22 33 44",
+    });
+
+    expect(response.status).toBe(201);
   });
 });

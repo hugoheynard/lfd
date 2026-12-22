@@ -4,7 +4,7 @@ import type { MandatePaymentType } from "../value-objects/mandate-defaults.js";
 export type SequenceType = "RCUR" | "OOFF";
 
 /**
- * La séquence d'un **prélèvement d'essai** (plan `plan-prelevement-d-essai.md`,
+ * La séquence d'un **prélèvement d'essai** (`prelevement-sepa.md` § 7 bis,
  * §4 et Q7, Hugo 2026-10-22) : `FRST` en plus, pour éprouver ce que la banque
  * accepte. `FNAL` reste inexprimable — il peut faire clore la série du mandat.
  */

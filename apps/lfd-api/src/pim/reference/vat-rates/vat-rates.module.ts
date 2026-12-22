@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { SalesContextsModule } from "../sales-contexts/sales-contexts.module.js";
 import { CreateVatRateHandler } from "./application/create-vat-rate.js";
@@ -37,7 +37,7 @@ import { PrismaVatRateLock } from "./infrastructure/prisma-vat-rate.lock.js";
  * `VatRateUsageReader` (le compte de ce qui porte un taux) et
  * `VatRateContextUsageReader` (son usage par contexte) sont implémentés par la
  * racine sur ce que le catalogue publie, et reliés par
- * `appBootstrap/vat-rate-usage-feed.module.ts`.
+ * `appBootstrap/wiring/pim/vat-rate-usage-feed.module.ts`.
  */
 @Module({
   imports: [PimDatabaseModule, PimChangesModule, SalesContextsModule],

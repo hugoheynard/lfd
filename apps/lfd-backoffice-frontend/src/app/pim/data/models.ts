@@ -31,7 +31,7 @@ export type { Locale, LocalizedText, TranslatedLocale } from '@lfd/pim-contracts
 
 export type ProductKind = 'daily' | 'made_to_order' | 'resale';
 /**
- * `deleted` : une archivée supprimée (soft delete, `plan-effacer-une-fiche-archivee.md`).
+ * `deleted` : une archivée supprimée (soft delete, `la-fiche-supprimee.md`).
  * La liste ne la sert jamais ; l'état existe ici pour que le type suive le contrat.
  */
 export type ProductStatus = 'draft' | 'published' | 'archived' | 'deleted';
@@ -103,18 +103,18 @@ export interface Variant {
   sku: string;
   /** Le nom de BOUTIQUE, localisé : celui que lisent la vignette, le devis, l'atelier. */
   name: LocalizedText;
-  /** Le libellé INTERNE — l'onglet ; ne part jamais en boutique (`plan-identite-de-declinaison.md`). */
+  /** Le libellé INTERNE — l'onglet ; ne part jamais en boutique (`les-declinaisons.md`). */
   internalLabel: string;
   isDefault: boolean;
   isDiscontinued: boolean;
   /**
-   * **Sur mesure** (`plan-sur-mesure-par-declinaison.md`, V1) : une recette faite
+   * **Sur mesure** (`le-sur-mesure.md`, V1) : une recette faite
    * pour des comptes précis. Tant qu'aucun compte ne lui est attribué dans
    * Catalogue publié, aucun pro ne voit cette déclinaison.
    */
   customRecipe: boolean;
   /**
-   * **Son audience propre** (`plan-audience-par-declinaison.md`, A1) ; `null` =
+   * **Son audience propre** (`les-declinaisons.md`, A1) ; `null` =
    * elle suit sa fiche. Toujours `null` sur le défaut (A2).
    */
   audience: CatalogueAudience | null;
@@ -167,7 +167,7 @@ export interface Variant {
   pricingFollowsDefault: boolean;
   /**
    * La quantité minimale d'achat, en pièces, par audience — `null` = aucun
-   * minimum (`plan-quantite-minimale.md`). **Résolue** : une déclinaison qui
+   * minimum (`la-quantite-minimale.md`). **Résolue** : une déclinaison qui
    * suit le défaut porte les minimums du défaut, une déclinaison au poids
    * aucun.
    */

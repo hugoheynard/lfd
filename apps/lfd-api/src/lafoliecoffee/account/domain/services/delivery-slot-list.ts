@@ -1,10 +1,10 @@
 import type { DeliverySpecs, DeliverySpecsPayload, PreferredSlots } from "@lfd/contracts";
 
-/** « Aucun créneau » — la liste vide, plus `null` (plan `plan-retrait-slots.md`, sérieux 6). */
+/** « Aucun créneau » — la liste vide, plus `null` (plan `fenetres-de-livraison.md`, sérieux 6). */
 export const NO_SLOT_LIST: PreferredSlots = { mode: "everyday", slots: [] };
 
 /**
- * Les créneaux à écrire (CA3b ; plan `plan-retrait-slots.md`, S2).
+ * Les créneaux à écrire (CA3b ; plan `fenetres-de-livraison.md`, S2).
  *
  * - Une charge SANS `slotList` vient d'un onglet resté sur l'ancien front :
  *   la liste déjà rangée est **conservée**, jamais effacée.

@@ -7,6 +7,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
 import { CompanySiretSetEvent } from "../../domain/events/company-siret-set.event.js";
 import { CompanyStepReachedEvent } from "../../domain/events/company-step-reached.event.js";
@@ -36,6 +37,7 @@ export class UpdateIdentityByStaffHandler implements ICommandHandler<
     private readonly neighbours: BillingNatureNeighboursReader,
     private readonly clock: Clock,
     private readonly inHouse: InHousePayerReader,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: UpdateIdentityByStaffCommand): Promise<void> {
@@ -82,16 +84,20 @@ export class UpdateIdentityByStaffHandler implements ICommandHandler<
       await this.events.publishTraced(
         new CompanyIdentityCorrectedEvent(companyNamed(command.companyId, company), identity),
       );
+      // Pièce « TVA » franchie dès qu'un numéro est présent (une fois par société et étape).
+      if (company.vatNumber !== "" && company.vatNumber !== vatBefore) {
+        await this.durable.publish(
+          new CompanyStepReachedEvent(
+            command.companyId,
+            company.displayName(),
+            "vat",
+          ).durableFact(),
+        );
+      }
     });
 
-    // Pièce « TVA » franchie dès qu'un numéro est présent (idempotent par étape).
     if (company.siretDigits !== "" && company.siretDigits !== siretBefore) {
       this.events.publish(new CompanySiretSetEvent(command.companyId));
-    }
-    if (company.vatNumber !== "" && company.vatNumber !== vatBefore) {
-      this.events.publish(
-        new CompanyStepReachedEvent(command.companyId, company.displayName(), "vat"),
-      );
     }
   }
 }

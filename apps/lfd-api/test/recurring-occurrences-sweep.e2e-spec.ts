@@ -1,6 +1,6 @@
 /**
  * E2E — **le balayage des paniers récurrents** par sa vraie route machine
- * (plan `plan-bloc-recurrent.md`, § 5 et § 6.1) : il passe l'échéance dont le
+ * (`commandes/paniers-recurrents/les-paniers-recurrents.md`) : il passe l'échéance dont le
  * jour de passation est atteint, une seule fois, inscrit l'issue sur sa
  * ligne avec son fait durable, et laisse les paniers perso de côté.
  */

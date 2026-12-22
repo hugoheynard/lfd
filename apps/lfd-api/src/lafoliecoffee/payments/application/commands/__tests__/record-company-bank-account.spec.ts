@@ -20,8 +20,7 @@ import { silentGestures } from "../../../../account/application/commands/__tests
 import type { GestureActor } from "../../../../account/domain/events/site-gesture.fact.js";
 
 /**
- * Le fait `company.bank_account_changed` (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, 2026-09-19).
+ * Le fait `company.bank_account_changed` (* `documentation/journalisation/architecture-journalisation.md`, lot 1, 2026-09-19).
  *
  * Éprouvé sur la séquence partagée plutôt que sur chacun des deux handlers :
  * c'est elle qui l'écrit, pour le staff comme pour le client.

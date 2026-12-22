@@ -41,7 +41,7 @@ export class CompanyBankAccountController {
    * ⚠️ Amendé le 2026-09-14 : cette phrase disait « jamais », tout court. Le
    * PDF du mandat à signer (`GET :companyId/mandate/document.pdf`) rend l'IBAN
    * entier au même détenteur ou rôle facturation — assumé par Hugo, un mandat
-   * EPC porte l'IBAN du débiteur (plan `documentation/comptabilite/mandat/plan-mandat-client.md`
+   * EPC porte l'IBAN du débiteur (`documentation/comptabilite/mandat/le-mandat-cote-client.md`
    * §6 #3). Aucune réponse JSON ne le porte, toujours.
    */
   @Get(":companyId/bank-account")
@@ -81,7 +81,7 @@ export class CompanyBankAccountController {
    * ⚠️ Cette phrase disait « remplacer un compte déjà mandaté : aucune garde
    * ici, c'est l'écran qui le dit ». Depuis le 2026-09-14, le handler refuse en
    * **409** tant qu'un mandat est ACTIF (le changement de banque passe par le
-   * staff), et révoque le BROUILLON en cours sinon (plan mandat client §8).
+   * staff), et révoque le BROUILLON en cours sinon (`le-mandat-cote-client.md`).
    */
   @Put(":companyId/bank-account")
   @HttpCode(HttpStatus.NO_CONTENT)

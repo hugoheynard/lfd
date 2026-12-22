@@ -90,7 +90,7 @@ export const comptabiliteRoutes: Routes = [
       {
         // LE PRÉLÈVEMENT LFC SUR UNE ENTITÉ — ce que l'application règle sur
         // ce créancier ; la société elle-même se règle sous `/finance`
-        // (plan-espace-lfd-et-espace-lfc.md, § 2.3).
+        // (les-espaces-du-back-office.md).
         path: 'entites/:id/prelevement',
         title: 'Prélèvement par entité — LFC B2B admin',
         loadComponent: () =>

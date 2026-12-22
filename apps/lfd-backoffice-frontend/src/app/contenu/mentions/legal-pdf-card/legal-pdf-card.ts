@@ -36,7 +36,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
 
 /**
  * **Le document PDF de référence** d'un texte de CGV (plan
- * `legal/plan-cgv-par-audience.md`, C3, C5) : le PDF des juristes, dont les
+ * `legal/cgv-par-audience.md`, « Le PDF de référence ») : le PDF des juristes, dont les
  * articles de la page sont la lecture en ligne.
  *
  * Déposer, remplacer — un dépôt neuf remplace le précédent, qui reste dans

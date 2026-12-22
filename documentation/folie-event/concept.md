@@ -74,7 +74,7 @@ l'application n'est pas choisi. Marques et noms de domaine restent à vérifier.
 
 ⚠️ **À ne pas confondre avec le bloc `events`**, en production : lui range les
 journées d'event de la boulangerie et leurs fiches de fonction
-([`evenements/plan-evenements.md`](../evenements/plan-evenements.md)). Il ne
+([`evenements/les-evenements.md`](../evenements/les-evenements.md)). Il ne
 vend rien. Les deux restent séparés (§ 6, question 6).
 
 ## 3. Ce que fait le marché
@@ -700,7 +700,7 @@ pas sur des inscriptions.
 ## 7. La place du bloc
 
 La même forme que la Folie Shop
-([`folie-shop/plan-catalogue.md`](../folie-shop/plan-catalogue.md), § 2) : dans
+([`folie-shop/le-catalogue.md`](../folie-shop/le-catalogue.md), § 2) : dans
 la même API, et extractible.
 
 | Règle                                                              | État au 2026-12-17                        |

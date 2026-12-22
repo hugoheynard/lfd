@@ -12,9 +12,9 @@ import { ProductRepository } from "../domain/ports/product.repository.js";
 /**
  * **Ce que la Folie Shop répond à la médiathèque** (`media/channels/carriers/`) :
  * quels produits affichent une image, et le remplacement d'une image dans
- * leurs galeries (`plan-catalogue.md`, § 5.8). La racine de composition
+ * leurs galeries (`le-catalogue.md`, § 5.8). La racine de composition
  * l'ajoute aux porteurs que la médiathèque interroge ensemble
- * (`appBootstrap/media-carriers.module.ts`) : sans lui, la médiathèque
+ * (`appBootstrap/wiring/media/media-carriers.module.ts`) : sans lui, la médiathèque
  * supprimerait une image qu'un produit affiche.
  *
  * Un produit archivé porte encore ses images (il se restaure avec elles), et

@@ -91,6 +91,9 @@
     "selfFree": {
       "textSha256": "ba73a52b9e4eeed7426229dcdf45a5d37da9ae13756449a8eb95c19890c01d91"
     },
+    "teamShopTillPrepaid": {
+      "textSha256": "13d93f81764c71a30ed06f268ca9078a2f6a5c363adb6d1d2c9966b48b01193c"
+    },
     "selfDueNoDay": {
       "textSha256": "299b2764d1d576577a37e87f6a635d294404b708cd211c05c23886107f9796f3"
     },
@@ -141,6 +144,9 @@
     },
     "accountless": {
       "textSha256": "7906caff660db7821fcdba0770760680113bf39d73aea142551cd193f4dc7f21"
+    },
+    "cardLink": {
+      "textSha256": "5f39f220b305e5a2e59746261663eac8efa7214c8694ff46f16477eaeb1612d9"
     }
   },
   "customer.period-quote": {

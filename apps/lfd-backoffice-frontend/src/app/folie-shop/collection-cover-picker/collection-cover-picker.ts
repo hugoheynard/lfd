@@ -18,7 +18,7 @@ export interface CollectionCoverPickerData {
 
 /**
  * **Choisir la couverture d'une collection dans la médiathèque**
- * (`plan-catalogue.md`, § 5.11) — la recherche par étiquette, en panneau,
+ * (`le-catalogue.md`, § 5.11) — la recherche par étiquette, en panneau,
  * comme pour une galerie de produit. Ferme sur l'adresse choisie ; renoncer
  * ne rend rien. Le fonds n'est lu qu'ici, au geste.
  */

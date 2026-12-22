@@ -1,0 +1,18 @@
+/// **Les applications tierces** qui encaissent à notre place (
+/// `documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`,
+/// § 8.2). Une liste réglable ; une application ne s'efface pas, elle s'archive.
+/// Deux noms égaux sans casse ni espaces sont refusés par l'index unique
+/// `third_party_apps_name_normalized_key` sur `lower(btrim(name))`, posé en SQL
+/// (Prisma ne décrit pas un index d'expression). Aucune clé étrangère ne la
+/// vise : une commande en garde l'id et une copie du nom.
+model ThirdPartyApp {
+  id               String    @id
+  /// 1 à 60 caractères, non blanc (CHECK `third_party_apps_name_shape`).
+  name             String
+  archivedAt       DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt        DateTime  @map("created_at") @db.Timestamptz(6)
+  createdByStaffId String    @map("created_by_staff_id")
+
+  @@map("third_party_apps")
+  @@schema("public")
+}

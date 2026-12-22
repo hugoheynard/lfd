@@ -1,0 +1,21 @@
+-- RETOUR ARRIÈRE de 20261226100000_facture_carte_regroupee
+-- (documentation/comptabilite/facturation/plan-facture-carte-regroupee.md, G1).
+--
+-- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
+-- « appliquée ».
+--
+-- Le code d'avant ignore les deux tables : le retour arrière est le retour du
+-- code seul. ⚠️ Un réglage `per_period` écrit y resterait sans effet — le
+-- code d'avant facture chaque commande carte seule. Retirer les tables serait
+-- un resserrement ultérieur, sur décision de Hugo ; il efface les gestes du
+-- staff, et n'est PLUS possible dès qu'une facture regroupée est émise (son
+-- issue la cite, et une facture émise ne se défait pas) :
+--
+--   SELECT count(*) FROM public.card_grouped_invoice_outcome WHERE outcome = 'issued';  -- doit valoir 0
+--
+--   DROP TRIGGER card_grouped_invoice_outcome_final ON public.card_grouped_invoice_outcome;
+--   DROP FUNCTION public.card_grouped_invoice_outcome_final();
+--   DROP TABLE public.card_grouped_invoice_outcome;
+--   DROP TRIGGER payer_card_invoicing_append_only ON public.payer_card_invoicing;
+--   DROP FUNCTION public.payer_card_invoicing_append_only();
+--   DROP TABLE public.payer_card_invoicing;

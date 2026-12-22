@@ -8,7 +8,7 @@ import type { ShipmentRef } from "../../../production/channels/handover/index.js
  * validés ailleurs (`delivery.round_departed`, `delivery.orders_brought_back`,
  * livrés par la boîte d'envoi). Il n'y a aucune règle qui puisse la refuser —
  * le retrait ne juge pas un départ, il le retient. La seule garde est
- * l'ORDRE DES INSTANTS, tenue dans le `where` (`plan-depart-durable.md`, B1) :
+ * l'ORDRE DES INSTANTS, tenue dans le `where` (`a-la-porte.md`, B1) :
  * rejouée ou livrée en retard, une écriture ne recule jamais l'état.
  */
 export abstract class OrderDepartureRepository {

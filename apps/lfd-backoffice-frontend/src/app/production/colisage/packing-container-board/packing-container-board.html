@@ -53,6 +53,7 @@
           </span>
           <span class="cb-name">
             {{ line.productName }}
+            <app-option-mention [line]="line" />
             @if (showMadeToOrder() && line.madeToOrder === true) {
               <fold-badge variant="info" content="Sur mesure" data-made-to-order />
             }

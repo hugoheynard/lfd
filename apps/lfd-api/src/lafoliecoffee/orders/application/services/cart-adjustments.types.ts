@@ -21,7 +21,11 @@ export interface PickupBuyer {
   readonly companyId: string | null;
   /** Le statut que la clientèle a été tirée de — lu UNE fois, par `CustomerAudiences`. */
   readonly companyStatus: OrderCompanyStatus | null;
-  /** La porte d'entrée : posée par la route (devis) ou figée sur la commande (L1). */
+  /**
+   * Le PUBLIC des promotions (`promotionBuyerKindOf`) : la porte d'entrée
+   * posée par la route ou figée sur la commande (L1), sauf quand la saisie
+   * d'une fiche par l'équipe en a figé un autre — jamais la porte seule.
+   */
   readonly buyerKind: PromotionBuyerKind;
 }
 

@@ -61,7 +61,7 @@ describe('permissionGuard — redirige plutôt que de bloquer', () => {
   });
 
   /**
-   * Plan `plan-droits-par-geste.md`, 5.1 : qui ne tient qu'un geste du
+   * Plan `droits-par-geste.md`, 5.1 : qui ne tient qu'un geste du
    * fournil ou du retrait atterrit sur SA vue, au lieu de passer de 403 en 403.
    */
   it.each([

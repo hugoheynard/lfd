@@ -29,7 +29,8 @@ class InMemoryParticularRegistry extends ParticularRegistry {
   }
 
   holderOf(identity: ParticularIdentity): Promise<ParticularHolder | null> {
-    const byEmail = this.existing.find((p) => p.email === identity.email.value);
+    const email = identity.email?.value ?? null;
+    const byEmail = email === null ? undefined : this.existing.find((p) => p.email === email);
     if (byEmail !== undefined) {
       return Promise.resolve({ id: byEmail.id, firstName: byEmail.firstName, taken: "email" });
     }
@@ -69,7 +70,7 @@ describe("inscrire un particulier au comptoir", () => {
     const id = await handler.execute(new RegisterCounterParticularCommand("staff_1", JEAN, "k1"));
 
     expect(id).toBe("u_new_1");
-    expect(registry.registered.map((r) => [r.identity.email.value, r.by])).toEqual([
+    expect(registry.registered.map((r) => [r.identity.email?.value, r.by])).toEqual([
       ["jean@gmail.com", "staff_1"],
     ]);
     expect(ledger.resolutions).toEqual(["in tx"]);
@@ -119,6 +120,25 @@ describe("inscrire un particulier au comptoir", () => {
         ),
       ),
     ).rejects.toMatchObject({ existingId: "u_old", taken: "phone" });
+  });
+
+  it("inscrit deux personnes sans adresse : l'absence ne les rapproche jamais", async () => {
+    const registry = new InMemoryParticularRegistry([
+      { id: "u_old", firstName: "Paul", email: "", phoneKey: "0700000000" },
+    ]);
+    const { handler } = handlerWith(registry);
+
+    const id = await handler.execute(
+      new RegisterCounterParticularCommand(
+        "staff_1",
+        { firstName: "Jean", lastName: "Dupont", phone: "06 12 34 56 78" },
+        "k1",
+      ),
+    );
+
+    expect(id).toBe("u_new_1");
+    expect(registry.registered[0]?.identity.email).toBeNull();
+    expect(registry.registered[0]?.identity.lastName?.value).toBe("Dupont");
   });
 
   it("refuse une saisie sans téléphone avant toute lecture", async () => {

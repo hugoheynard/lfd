@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AllergensModule } from "../allergens/allergens.module.js";
-import { PimDatabaseModule } from "../../infra/database/pim-database.module.js";
+import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { CreateAppellationHandler } from "./application/create-appellation.js";
 import { CreateIngredientHandler } from "./application/create-ingredient.js";
@@ -73,7 +73,7 @@ import { IngredientCompositionCopier } from "./infrastructure/ingredient-composi
   // fiche (`ProductCompositionReader`), et l'écrivain qu'il déclare pour le
   // détachement d'une déclinaison (`ProductCompositionCopier`).
   // Exporté, pas fourni sous son token : c'est la racine qui relie les deux
-  // côtés (`appBootstrap/cited-allergens-feed.module.ts`).
+  // côtés (`appBootstrap/wiring/pim/cited-allergens-feed.module.ts`).
   exports: [
     PrismaCitedAllergensReader,
     PrismaIngredientCitationsReader,

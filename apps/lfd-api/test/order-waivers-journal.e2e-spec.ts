@@ -1,7 +1,6 @@
 /**
  * E2E : **la surtaxe de retard et les dérogations d'heure limite entrent au
- * journal**, dans la transaction du geste (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche (a),
+ * journal**, dans la transaction du geste (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (a),
  * 2026-09-19).
  *
  * Ce que seule cette suite prouve : le fait est écrit dans la VRAIE table, sous

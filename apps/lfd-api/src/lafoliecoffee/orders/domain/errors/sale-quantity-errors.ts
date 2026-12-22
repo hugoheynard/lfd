@@ -95,7 +95,7 @@ export class WeightArticleWithoutStepError extends BusinessError {
 
 /**
  * Moins de pièces que le minimum d'achat de l'article pour la clientèle de la
- * commande (`documentation/catalogue/plan-quantite-minimale.md`, Q5). Un 409 :
+ * commande (`documentation/catalogue/la-quantite-minimale.md`, Q5). Un 409 :
  * la quantité est bien formée, c'est la règle de vente de l'article qui la
  * refuse — et elle vaut au comptoir comme en ligne (Q6).
  */

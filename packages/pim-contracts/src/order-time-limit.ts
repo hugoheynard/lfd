@@ -133,7 +133,7 @@ export interface SetOrderTimeLimitResponse {
  * plus au référentiel mais dans Réglages › Commandes › Heure limite. `rule`
  * vaut `null` quand le commerce n'en a aucune. Elle est toujours en vigueur :
  * l'interrupteur qui la coupait (`enabled`) est retiré le 2026-10-21
- * (`limites-de-commande/plan-une-seule-heure.md` §5).
+ * (`fournil/arret-du-plan.md` §5).
  */
 export interface GeneralOrderCutoffView {
   readonly rule: {

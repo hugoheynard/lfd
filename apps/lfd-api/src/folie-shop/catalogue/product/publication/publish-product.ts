@@ -12,7 +12,7 @@ export class PublishProductCommand {
 }
 
 /**
- * **Met le produit en ligne** (`plan-catalogue.md`, § 5.6) : la règle de
+ * **Met le produit en ligne** (`le-catalogue.md`, § 5.6) : la règle de
  * publication est confrontée au gabarit de sa catégorie, lu dans la
  * transaction ; un seul manque et rien ne change (409, chaque manque nommé).
  * Republier un produit en ligne ne fait rien.

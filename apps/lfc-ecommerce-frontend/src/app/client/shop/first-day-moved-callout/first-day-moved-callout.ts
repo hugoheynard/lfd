@@ -10,7 +10,7 @@ import { OrderContextStore } from '../../order-context.store';
 
 /**
  * **La journée a été ramenée au premier jour commandable** — on le DIT (plan
- * `plan-premier-jour-commandable.md`, lot J4). L'effet de `OrderContextStore`
+ * `commandes/passation/ouverture-de-la-boutique.md`). L'effet de `OrderContextStore`
  * déplaçait la date en silence : la régression du 2026-10-13 (« je croyais
  * commander pour demain… »), sous une autre cause.
  *

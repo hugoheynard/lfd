@@ -5,7 +5,7 @@ import { z } from "zod";
  *
  * Gardée ici plutôt que dans `@lfd/backoffice-contracts` : aucun écran ne la
  * lit encore (les écrans viennent au lot C9, avec leur paquet de contrats,
- * `plan-catalogue.md` § 8.2). Elle y montera avec le premier lecteur.
+ * `le-catalogue.md` § 8.2). Elle y montera avec le premier lecteur.
  *
  * Forme seulement : un français vide passe ici et se fait refuser par le
  * domaine, qui le dit dans ses mots.

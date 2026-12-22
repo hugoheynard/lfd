@@ -183,8 +183,8 @@ export class StaffInvitationExpiredError extends AuthorizationError {
  * **La précondition d'une édition n'est plus vraie** : la fiche a été écrite
  * entre la lecture de l'appelant et son édition (identité, rôle, dérogations
  * ou statut). Renvoyer la fiche entière sur un état périmé effacerait en
- * silence le geste de quelqu'un d'autre — des dérogations, d'abord (plan
- * `plan-outils-agent-droits.md`, corrections après vitruve). Refus métier (409).
+ * silence le geste de quelqu'un d'autre — des dérogations, d'abord (doc
+ * `outils-agent-droits.md`, « Une précondition, toujours »). Refus métier (409).
  */
 export class StaffUserChangedSinceReadError extends BusinessError {
   constructor(readonly id: string) {

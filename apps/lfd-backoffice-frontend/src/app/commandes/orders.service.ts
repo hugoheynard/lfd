@@ -111,7 +111,7 @@ export class AdminOrdersService {
    */
   /**
    * Les CGV que la commande porte — texte, révision, PDF en vigueur à sa
-   * passation (plan `legal/plan-cgv-par-audience.md`, C4). `salesTerms: null`
+   * passation (doc `legal/cgv-par-audience.md`, « La version sur la commande »). `salesTerms: null`
    * pour une commande d'avant l'enregistrement.
    */
   async salesTerms(id: string): Promise<OrderSalesTermsResponse> {

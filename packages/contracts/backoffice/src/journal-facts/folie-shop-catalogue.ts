@@ -15,7 +15,7 @@ import {
 /**
  * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs,
  * les catégories, les produits et leurs déclinaisons, les collections
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.11 et § 6). Écrits
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.1 à 5.11 et § 6). Écrits
  * par les handlers de `folie-shop/catalogue/`, par `journal.append`, dans la
  * transaction du geste.
  *

@@ -45,11 +45,25 @@
 }
 
 .masthead-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template:
+    'back back' auto
+    'identity actions' auto / minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--fold-space-md, 0.75rem) var(--fold-space-lg, 1rem);
+}
+
+.masthead-back {
+  grid-area: back;
+  justify-self: start;
+}
+
+.masthead-identity {
+  grid-area: identity;
+}
+
+.masthead-actions {
+  grid-area: actions;
 }
 
 .masthead-identity {
@@ -109,7 +123,7 @@
   /* La largeur EXACTE de la bande : le contenu plus les deux gouttières qu'on
      vient d'annuler. `auto` ne convient pas — l'hôte est en `flex`, il se
      réduirait alors à son contenu et déborderait de 79 px à droite dès que les
-     huit onglets sont plus larges que la page. */
+     onglets sont plus larges que la page. */
   width: calc(100% + 2 * var(--fold-page-gutter, 1.25rem));
   max-width: none;
   /* ⚠️ **Et `--fold-nav-layout-gap: 0`**, pour la même raison de cascade :
@@ -132,4 +146,52 @@
      horizontale qui ne tient pas défile au lieu de rogner sa queue, avec la
      barre de défilement maison et `overscroll-behavior-x: contain`. En reposer
      une masquerait la sienne et rendrait le geste moins bon, pas meilleur. */
+}
+
+/* Les pages du sujet : la gouttière du layout les sépare déjà de la page, celle
+   que fold ajoute sous une barre autonome la doublerait. */
+.fc-pages {
+  --fold-nav-layout-gap: 0px;
+
+  /* L'ancre du routeur est un enfant vide du layout : dans le flux, elle ajoute
+     une gouttière de plus entre la rangée et la page. */
+  + router-outlet {
+    position: absolute;
+  }
+}
+
+/* Au téléphone, la bande prenait plus du tiers de l'écran avant la première
+   information. Les actions rejoignent la ligne du retour, réduites à leur icône ;
+   leur nom reste lu par un lecteur d'écran. */
+@media (max-width: 768px) {
+  .masthead {
+    --fold-page-section-gap: var(--fold-space-sm, 0.5rem);
+
+    padding-block-start: var(--fold-space-sm, 0.5rem);
+  }
+
+  .masthead-head {
+    grid-template:
+      'back actions' auto
+      'identity identity' auto / minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--fold-space-xs, 0.25rem) var(--fold-space-md, 0.75rem);
+  }
+
+  .masthead-title {
+    font-size: var(--fold-text-lg, 1.25rem);
+  }
+
+  .masthead-action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fc-tabs {
+    margin-block-start: 0;
+  }
 }

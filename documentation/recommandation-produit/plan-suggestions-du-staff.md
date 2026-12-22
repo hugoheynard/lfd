@@ -1,5 +1,7 @@
 # Plan — les suggestions décidées par le staff : ce qui reste
 
+> **État (vérifié le 2026-12-18)** : le lot A1 des audiences est bâti (`72b436c00`) ; les segments de RS8 qui l'attendaient restent à bâtir.
+
 > **Ce qui est bâti se lit dans [`suggestions-du-staff.md`](suggestions-du-staff.md)**
 > (doc d'état, 2026-10-18) : la règle, l'ordre, le panier, la fiche, l'accueil
 > et l'après-ajout, le filtre, l'aperçu, les chiffres estimés, l'écran, les

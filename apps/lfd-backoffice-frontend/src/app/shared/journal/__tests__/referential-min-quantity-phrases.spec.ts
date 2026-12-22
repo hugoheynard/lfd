@@ -5,7 +5,7 @@ import { renderFact, type FactInput, type RenderedFact } from '../render-fact';
 
 /**
  * **La quantité minimale d'une déclinaison** (`product.min_quantities_changed`,
- * `plan-quantite-minimale.md`, M1) : les deux minimums dits en entier, avant et après.
+ * `la-quantite-minimale.md`, M1) : les deux minimums dits en entier, avant et après.
  */
 
 function on(payload: Record<string, unknown>): FactInput {

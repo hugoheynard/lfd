@@ -6,7 +6,7 @@ const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
  * **Un premier jour commandable**, `AAAA-MM-JJ`, ou `null` pour « aucune
- * restriction » (plan `plan-premier-jour-commandable.md`, 2026-10-28).
+ * restriction » (`commandes/passation/ouverture-de-la-boutique.md`, 2026-10-28).
  *
  * Une JOURNÉE DE SERVICE, jamais un instant : elle se compare à d'autres
  * journées écrites de la même façon, l'ordre ISO étant l'ordre du calendrier.

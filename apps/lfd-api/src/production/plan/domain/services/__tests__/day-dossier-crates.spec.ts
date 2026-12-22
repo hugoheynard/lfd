@@ -28,6 +28,10 @@ function details(overrides: Partial<OrderSheetDetails> = {}): OrderSheetDetails 
     recurring: false,
     externalOrderNumber: null,
     crate: null,
+    customerPhone: "",
+    settlement: null,
+    addressNote: "",
+    procedure: [],
     ...overrides,
   };
 }

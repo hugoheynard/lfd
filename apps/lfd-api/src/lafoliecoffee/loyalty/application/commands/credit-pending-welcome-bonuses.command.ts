@@ -1,7 +1,7 @@
 /**
- * **La passe de nuit du bonus de bienvenue** (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * lot C) : les personnes devenues un compte depuis que le bonus est allumé,
+ * **La passe de nuit du bonus de bienvenue** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 bis) : les personnes devenues un compte depuis que le bonus est allumé,
  * adresse prouvée, sans ligne `welcome`. Elle rattrape un abonné perdu au
  * redémarrage, et la personne dont l'adresse n'a été prouvée qu'après coup.
  */

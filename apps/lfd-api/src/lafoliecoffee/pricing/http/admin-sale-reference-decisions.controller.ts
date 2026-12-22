@@ -17,7 +17,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Les décisions tarifaires debout sur une référence de vente**
- * (`plan-pro-voit-les-declinaisons.md`, L7) — la liste que la fiche née d'un
+ * (`les-declinaisons.md`, L7) — la liste que la fiche née d'un
  * détachement montre pour son ancienne référence, et le geste qui reporte
  * une mercuriale sur la nouvelle (`documentation/pricing/mercuriales/l-avenant-date.md`, § 6).
  */

@@ -7,8 +7,7 @@ export interface AccessedOrder {
 
 /**
  * **Le mur des gestes sur une commande EXISTANTE** (plan
- * `documentation/comptes-client/plan-commandes-des-sites.md`, §7.1, §7.4,
- * lot C1, 2026-10-21) : détail, bon, PDF, règlement, abandon, signalement.
+ * `documentation/comptes-client/commandes-des-sites.md`, « Deux murs ») : détail, bon, PDF, règlement, abandon, signalement.
  *
  * Distinct de `OrderGuardReader.roleOf`, et c'est tout le point : `roleOf`
  * garde la PASSATION, le DEVIS et la passation par l'équipe — la membership

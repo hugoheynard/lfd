@@ -201,7 +201,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminCatalogController,
     // L'écran Catalogue lu en une fois (`le-cache-du-back-office.md`, § 4.1).
     AdminCatalogScreenController,
-    // Le sur mesure et la réservation (`plan-articles-sur-mesure.md`, L1a).
+    // Le sur mesure et la réservation (`le-sur-mesure.md`, L1a).
     AdminMadeToOrderController,
     // L'interrupteur du cache des rayons pro (`le-rayon-en-cache.md`).
     AdminShelfCacheController,
@@ -246,7 +246,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ShopCatalogueOffers,
     CatalogViewers,
     // Le rayon reconnu passé par le magasin des rayons pro (C2) ; le magasin
-    // lui-même est relié par `appBootstrap/shop-shelf-cache.module.ts`.
+    // lui-même est relié par `appBootstrap/wiring/platform/shop-shelf-cache.module.ts`.
     RecognisedShelf,
     ReservedArticleGuard,
     { provide: ReservationHoldersReader, useClass: PrismaReservationHoldersReader },
@@ -316,13 +316,13 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // le relais vers la livraison lit.
     { provide: CatalogColdReader, useClass: PrismaCatalogColdReader },
     // Les articles retirés, que les éditeurs de décisions tarifaires nomment
-    // dans leur refus (L5 de `plan-pro-voit-les-declinaisons.md`).
+    // dans leur refus (L5 de `les-declinaisons.md`).
     { provide: WithdrawnShopSkusReader, useClass: PrismaWithdrawnShopSkusReader },
     // La filiation d'un article né d'un détachement, que le report d'un prix
     // négocié vérifie (`documentation/pricing/mercuriales/l-avenant-date.md`, § 6).
     { provide: DetachmentOriginReader, useClass: PrismaDetachmentOriginReader },
     // La lignée de détachement, sous laquelle les rapports par article
-    // regroupent (`plan-pro-voit-les-declinaisons.md`, L7d-bis).
+    // regroupent (`les-declinaisons.md`, L7d-bis).
     { provide: SaleReferenceSuccessionReader, useClass: PrismaSaleReferenceSuccessionReader },
     // La même lignée remontée, que les alertes lisent (L7d-bis).
     { provide: SaleReferenceLineageReader, useClass: PrismaSaleReferenceLineageReader },
@@ -349,7 +349,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // L'historique sort d'ici parce que l'écran de tarification en a besoin : sa
   // lecture datée doit rendre le tarif de CE jour-là, pas celui d'aujourd'hui.
   exports: [
-    // Le numéro de l'écran Catalogue, relié au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Le numéro de l'écran Catalogue, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CatalogAdminVersionSource,
     CatalogReader,
     ResupplyOnlyArticlesReader,

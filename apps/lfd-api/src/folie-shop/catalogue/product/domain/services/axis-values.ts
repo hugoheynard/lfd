@@ -26,7 +26,7 @@ interface SizeValue {
 
 /**
  * Le **produit cartésien** des valeurs demandées, chacune validée contre les
- * axes du produit et les faits du référentiel (`plan-catalogue.md`, § 5.4) —
+ * axes du produit et les faits du référentiel (`le-catalogue.md`, § 5.4) —
  * dans l'ordre taille, couleur, format, comme la boutique les affiche.
  *
  * Refuse : une valeur pour un axe non déclaré, un axe déclaré laissé vide,

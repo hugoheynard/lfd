@@ -301,6 +301,8 @@ export const ACCOUNT_EN: AccountCopy = {
     'Granted by your sales contact: your orders are settled on invoice, at your billing frequency.',
   termGrantedTransferSub:
     'Paid on account, by bank transfer on receipt of invoice. Our bank details and the reference to quote are on each invoice (PDF).',
+  termGrantedCardLinkSub:
+    'Paid on account, by card: each invoice comes with its payment link, to be paid before the due date (My invoices).',
   termRequestedSub: 'Request sent: your sales contact will approve it.',
   termNoneSub: 'On request: your sales contact grants it company by company.',
   termParentSub:

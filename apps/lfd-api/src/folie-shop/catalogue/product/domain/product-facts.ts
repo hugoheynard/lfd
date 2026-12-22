@@ -3,7 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 /**
  * Les faits du produit et de ses déclinaisons, sous les sujets
  * `folie_shop_product` et `folie_shop_variant`. Des valeurs écrites : elles
- * gardent leur nom (`plan-catalogue.md`, § 6, § 6.1).
+ * gardent leur nom (`le-catalogue.md`, § 6, § 6.1).
  */
 export const PRODUCT_FACTS = {
   drafted: "folie_shop_product.drafted",

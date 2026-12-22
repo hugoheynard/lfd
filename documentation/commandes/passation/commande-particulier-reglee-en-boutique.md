@@ -1,7 +1,11 @@
-# La commande d'un particulier, notée au comptoir, réglée à la caisse de la boutique
+# La commande d'un particulier, notée au comptoir, réglée hors de notre système
 
-> **Doc d'état, 2026-11-20.** Bâti le 2026-11-20, en production le même jour (`e30880295`). Les
-> décisions de Hugo sont datées ; ce qui reste à faire est au § 7.
+> **Doc d'état, 2026-12-18.** Le mode « à régler en boutique » est bâti depuis
+> le 2026-11-20 (`e30880295`) ; les trois autres modes de règlement, la fiche
+> sans e-mail et la liste des applications tierces le sont depuis le
+> 2026-12-18 (lots F0 à F2b) — § 8. **« Envoyer un lien de paiement » est
+> décidé, pas bâti** (§ 8.6). Les décisions de Hugo sont datées ; ce qui reste
+> à faire est au § 7.
 
 ## Partie 1 — en simple
 
@@ -10,6 +14,37 @@ pour samedi, je paierai en venant ». L'équipe note la commande au comptoir ;
 elle part au plan du fournil comme les autres ; samedi, le client la retire et
 **paie sur la caisse de la boutique** — la caisse certifiée, celle des clients
 de passage. Notre système, lui, **ne sait jamais qu'il a payé**.
+
+L'équipe choisit, à la saisie, **comment la commande se règle** (Hugo,
+2026-12-18) :
+
+| Mode à l'écran                       | Qui encaisse, et quand                         | État                         |
+| ------------------------------------ | ---------------------------------------------- | ---------------------------- |
+| **Paiement boutique à la réception** | la caisse certifiée de la boutique, au retrait | bâti                         |
+| **Prépaiement boutique**             | la caisse certifiée de la boutique, déjà fait  | bâti                         |
+| **Prépaiement application tierce**   | une application tierce (Uber Eats…), déjà fait | bâti                         |
+| **Envoyer un lien de paiement**      | nous, par carte, via un lien envoyé par e-mail | **décidé, pas bâti** (grisé) |
+
+Dans les trois premiers, notre système note seulement **où** l'argent a été ou
+sera pris. Une commande d'application tierce garde le nom de l'application et,
+si l'équipe la note, sa référence ; elle **n'écrit jamais au client** :
+l'application tient la relation. La fiche du particulier peut se passer
+d'e-mail ; on l'ajoute plus tard. Le rapport **« Commandes réglées hors
+système »** dit, par mode, le chiffre d'affaires qui passe ailleurs — au prix
+de la boutique, pas à celui qu'une application a facturé.
+
+```mermaid
+flowchart LR
+  S["Saisie particulier"] --> M{"Mode de règlement"}
+  M -->|"à la réception"| A["shop_till"]
+  M -->|"prépayé boutique"| B["shop_till_prepaid"]
+  M -->|"prépayé appli tierce"| C["third_party_app, nom et référence"]
+  M -.->|"lien de paiement, pas bâti"| D["règlement chez nous"]
+  A --> R["Retrait : encaisser X euros sur la caisse"]
+  B --> R2["Retrait : déjà réglé en boutique"]
+  C --> R3["Retrait : réglé par l'appli, réf."]
+  A & B & C --> H["Rapport hors système, par mode"]
+```
 
 ```mermaid
 flowchart LR
@@ -71,8 +106,8 @@ La saisie particulier (`comptoir/particular-order-page/`) :
   unité, pas) ;
 - **le panier** (`particular-cart/`) : point de retrait (par défaut celui du
   comptoir), jour, créneau public, note ; devis par `/estimate` ; la mention
-  « À régler à la caisse de la boutique, au retrait » ; aucun champ de
-  règlement ;
+  choix du mode de règlement (§ 8) ; aucun champ de montant reçu ni de moyen
+  de paiement ;
 - **la confirmation** : numéro, total TTC, lien vers la fiche.
 
 L'onglet « Modèles de réassort » n'est plus dans la barre du comptoir : la page
@@ -93,7 +128,8 @@ d'autre. Cette surface ne l'emploie donc pas.
   partie masqués, « compte » ou « invité », et le nombre de commandes non
   retirées. L'équipe **clique**, même sur un résultat unique.
 - **Ou créer** : `POST /admin/counter/particulars` (clé d'intention), avec
-  **e-mail, prénom, téléphone, tous obligatoires** (Hugo, 2026-11-20). La
+  **prénom et téléphone obligatoires**, nom de famille et e-mail facultatifs
+  (Hugo, 2026-12-18 ; § 8.5). La
   création refuse (409 `account.counter_particular.contact_taken`) un e-mail
   ou un téléphone normalisé déjà pris par un particulier, en nommant le prénom
   de la fiche. L'enveloppe d'erreur ne publie aucun identifiant : **l'écran
@@ -149,8 +185,9 @@ de commande (`settlementDecidedAtPlacement`), le prélèvement
   `revenueWhere` et `madeToOrderLinesFrom`. La comptent : la production, les
   habitudes, les co-achats et les audiences — c'est ce que la personne achète.
 - **Le rapport à part** (Hugo, 2026-11-20) : `GET /admin/growth/shop-till-orders?from=&to=`
-  sous `b2b_growth`, écran Analytics › À régler en boutique
-  (`analytics/a-regler-en-boutique/`). Par **jour de retrait** et par point :
+  sous `b2b_growth`, écran Analytics › Commandes réglées hors système
+  (`analytics/a-regler-en-boutique/`), ventilé par mode depuis le 2026-12-18
+  (§ 8.4). Par **jour de retrait** et par point :
   TTC commandé, remis (`fulfilled`) et non retiré, avec leurs nombres, sur 366
   jours au plus. « Commandé », « remis » — jamais « encaissé », et aucun total
   ne l'additionne au CA web.
@@ -172,7 +209,9 @@ NULL AND paid_at IS NULL AND stripe_payment_intent_id IS NULL)` — les
     `not_required`. L'agrégat ne suffirait pas : des écritures nues posent
     `failed` à l'annulation d'une commande non réglée. Annuler reste permis :
     le statut de la commande change, pas celui du règlement.
-- Seul `Order.settleAtShopTill()` pose le lieu, à la passation.
+- Le déclencheur et le no-show couvrent les trois lieux depuis
+  `20261226120100_la_forme_du_reglement_hors_systeme` (§ 8.3).
+- Seul l'agrégat `Order` pose le lieu, à la passation.
 - Retours arrière dans `apps/lfd-api/prisma/rollback/`.
 
 #### 4.4 Ce qui ne bouge pas
@@ -223,13 +262,14 @@ lui (Hugo, 2026-11-20).
   valeur d'enum dans la transaction qui l'ajoute), puis
   `20261120160100_la_trace_de_la_commande_non_retiree` : quatre colonnes
   (`no_show_at`/`_by_staff_id`, `no_show_notice_requested_at`/`_by_staff_id`)
-  et trois `CHECK` — `no_show` seulement sur `shop_till`, déclaration posée si
+  et trois `CHECK` — `no_show` seulement sur un lieu hors système
+  (`orders_no_show_outside_us`, § 8.3), déclaration posée si
   et seulement si `no_show`, demande d'e-mail seulement sur une `no_show`.
 - **« Le client n'est pas venu »** : `POST /admin/counter/particular-orders/:id/no-show`
   (clé d'intention, `b2b_place_order:write`), sur la fiche commande
   (`commandes/order-no-show/`) et au rail du retrait
   (`handover-shop/handover-no-show/`). L'agrégat `OrderNoShow` refuse hors
-  `shop_till`, une commande annulée, retirée (même en partie), déjà déclarée,
+  d'un lieu hors système (`isSettledOutsideUs`), une commande annulée, retirée (même en partie), déjà déclarée,
   ou **avant la fin du créneau** — sans créneau, 23:59 le jour du retrait.
   Pas d'automate : un client en retard d'un jour vient encore chercher son
   pain.
@@ -238,7 +278,7 @@ lui (Hugo, 2026-11-20).
   `order.no_show` au journal. Libellé « Non retirée ». Ligne « non retirées »
   du rapport à part. La fiche du particulier compte ses no-shows
   (`ParticularNoShowCountsReader`, déclaré et implémenté par `orders`, composé
-  par la recherche d'`account`, relié par `appBootstrap/particular-no-show-counts.module.ts`) ;
+  par la recherche d'`account`, relié par `appBootstrap/wiring/lafoliecoffee/particular-no-show-counts.module.ts`) ;
   aucune règle ne le bloque.
 - **L'e-mail se décide par un superviseur** (Hugo, 2026-11-20) : le no-show
   n'en envoie aucun. « Prévenir le client » (`POST …/:id/no-show-notice`,
@@ -258,6 +298,9 @@ lui (Hugo, 2026-11-20).
 | `counter-particular-order-readers` | régime affiché, montant au retrait, hors CA web, rapport, pas de points, révision    |
 | `counter-particular-shelf-prices`  | parité SKU par SKU avec la boutique, article et promotion des pros absents           |
 | `counter-particular-no-show`       | trop tôt refusé, déclaré après le créneau, sorti du retrait, e-mail sous supervision |
+| `counter-particular-prepaid`       | les deux modes prépayés : passation, régime, retrait, référence complétée une fois   |
+| `counter-particular-without-email` | fiche sans adresse, ajout de l'adresse, aucun e-mail demandé sans adresse            |
+| `third-party-apps`                 | la liste réglable : doublon refusé sans casse, archivage, « Autre » déjà listé       |
 
 ### 7. Ce qui reste
 
@@ -269,3 +312,171 @@ lui (Hugo, 2026-11-20).
 - **La date de dernière commande** n'est pas sur la carte de recherche :
   `orders` doit la publier comme il publie le compte des no-shows.
 - **Le cabinet** : la question du § 1, que Hugo pose lui-même.
+- **Envoyer un lien de paiement** : décidé, pas bâti (§ 8.6).
+
+### 8. Les modes de règlement (Hugo, 2026-12-18)
+
+#### 8.1 Le modèle : trois lieux, une seule famille
+
+`SettlementVenue` (`orders/domain/value-objects/settlement-venue.ts`) est **le
+lieu** du règlement hors de chez nous : `shop_till` (à la caisse, au retrait),
+`shop_till_prepaid` (à la caisse, déjà fait), `third_party_app` (par une
+application tierce, déjà fait). `payment_status` reste `not_required` pour les
+trois. Deux valeurs d'enum plutôt qu'une colonne « moment » : `shop_till` est
+lu avec le sens « l'argent est à prendre au retrait », et un « déjà payé » posé
+à côté ferait mentir chaque lecteur qui ne lit pas la seconde colonne.
+
+On ne compare pas un lieu à une valeur ; on lui pose une question nommée :
+
+- `isSettledOutsideUs(venue)` — vrai pour les trois : retrait seulement, révision
+  après l'arrêt, hors CA web et fidélité, no-show permis ;
+- `collectsAtHandover(venue)` — `shop_till` seul : le montant à encaisser au
+  comptoir (`settleAtShopTill`) ;
+- `customerMailsAllowed(venue)` — faux pour `third_party_app` (§ 8.7).
+
+`settlementRegimeOf` rend un régime par lieu (`regimeOfVenue`, `switch`
+exhaustif) : `shop_till`, `shop_till_prepaid`, `third_party_app`. À la saisie,
+le mode choisi se traduit par `counter-outside-settlement.ts` ; la saisie
+(`comptoir/particular-settlement/`) montre quatre cartes, la quatrième grisée.
+
+#### 8.2 L'application tierce : un nom, une référence
+
+**Une liste réglable, et « Autre »** : un nom libre seul donnerait « Uber
+Eats », « UberEats », « uber », et un rapport illisible. Réglages › Commandes ›
+Applications tierces (`reglages/commandes/applications-tierces`) tient la liste
+`third_party_apps` (id, nom, archivée) — contexte
+`lafoliecoffee/third-party-apps/`, routes `admin/third-party-apps` sous
+`lfc_order_settings` (la lecture aussi sous `b2b_place_order:write`, pour la
+saisie). L'agrégat `ThirdPartyAppList` refuse deux noms égaux sans casse ni
+espaces, archivées comprises (409), et n'efface rien (archiver, désarchiver) ;
+la base le tient aussi (index unique sur `lower(btrim(name))`). `orders` ne la
+lit que par la lecture nommée `ThirdPartyAppChoices`.
+
+À la saisie : une application de la liste, ou « Autre » avec un nom libre,
+**refusé s'il est celui d'une application non archivée** de la liste (dès le
+devis). Trois colonnes nullables sur `orders` :
+
+- `third_party_app_id` — l'application choisie, `NULL` pour « Autre » ; pas de
+  clé étrangère (une application archivée reste lisible) ;
+- `third_party_app_name` (1–60) — obligatoire pour `third_party_app` : le nom
+  du moment copié à la passation, ou le nom libre ;
+- `third_party_order_reference` (≤ 80) — facultative mais demandée en évidence ;
+  la fiche commande signale son absence.
+
+Value object `ThirdPartySettlement`. Les trois colonnes sont **figées** comme le
+lieu, sauf la référence, qui **se complète une fois** si elle était vide :
+`POST /admin/counter/particular-orders/:id/third-party-reference` (clé
+d'intention, `b2b_place_order:write`), agrégat `OrderThirdPartyReference`, fait
+`order.third_party_reference_recorded` au journal de la commande. Une
+référence posée ne se réécrit pas.
+
+#### 8.3 Ce que la base tient
+
+- `20261226120000_les_lieux_de_reglement_hors_systeme` — seule dans son
+  dossier : `ALTER TYPE "SettlementVenue" ADD VALUE` des deux lieux.
+- `20261226120100_la_forme_du_reglement_hors_systeme` (validée par
+  `…120110`) :
+  - les trois colonnes, et `CHECK orders_third_party_shape` : nom posé **si et
+    seulement si** `settlement_venue = 'third_party_app'`, id et référence
+    seulement là, jamais blancs ;
+  - `orders_shop_till_shape` couvre les trois lieux tel quel
+    (`settlement_venue IS NULL OR (…)`) ;
+  - le déclencheur `orders_settlement_venue_frozen` est recréé sur la fonction
+    `orders_settlement_outside_us_frozen`, qui écoute aussi les trois colonnes :
+    lieu figé, `not_required` jamais quitté par une commande hors système,
+    application figée, référence seulement de `NULL` à une valeur ;
+  - `orders_no_show_outside_us` remplace `orders_no_show_shop_till` : **un
+    no-show prépayé n'est pas remboursé** (Hugo, 2026-12-18).
+- `20261226120200_les_applications_tierces` — la table et son index unique.
+- `20261226120300_la_fiche_sans_adresse` (validée par `…120310`) — § 8.5.
+- Retours arrière dans `prisma/rollback/`. Une valeur d'enum ne se retire pas :
+  dès la première commande prépayée en production, la migration n'a plus de
+  retour arrière.
+
+#### 8.4 Ce que disent les lecteurs
+
+| Lecteur                         | `shop_till`          | `shop_till_prepaid`       | `third_party_app`                        |
+| ------------------------------- | -------------------- | ------------------------- | ---------------------------------------- |
+| régime                          | `shop_till`          | `shop_till_prepaid`       | `third_party_app`                        |
+| retrait (comptoir)              | encaisser X € TTC    | déjà réglé en boutique    | réglé par {appli}, réf. ou « non notée » |
+| accusé de commande (si e-mail)  | à régler en boutique | déjà réglée en boutique   | aucun e-mail (§ 8.7)                     |
+| annulation                      | `free`               | `shop_till_prepaid`       | `free`, sans e-mail                      |
+| CA web, fidélité                | exclus               | exclus                    | exclus                                   |
+| taux d'écoulement (`flow-rate`) | `shop_till`          | `shop_till` (même caisse) | `third_party_app`                        |
+
+**Le rapport « Commandes réglées hors système »** (`GET /admin/growth/shop-till-orders`,
+`get-shop-till-orders-report.handler.ts`) ventile en `groups` par mode, et par
+application (regroupée par nom normalisé, `lower(btrim(name))` : la même
+application choisie et saisie en « Autre » tombe sur la même ligne). `rows`
+garde le seul `shop_till`, le sens que lit le front déjà servi. Des montants
+**commandés, au prix de la boutique** — jamais encaissés, et pour une
+application, pas le prix qu'elle a facturé, que nous ne connaissons pas.
+
+Le retrait et la fiche commande lisent le règlement
+(`commandes/order-third-party-settlement-card/`, `OrderHandoverView`) ; la
+fiche dit qui a noté la commande et, pour une application, « l'application
+tierce prévient le client ».
+
+#### 8.5 La fiche particulier : e-mail facultatif, nom de famille
+
+- **`users.email` reste `NOT NULL` ; l'absence est la chaîne vide `''`**, comme
+  `first_name` et `phone` (Hugo, 2026-12-18 : une colonne nullable aurait
+  touché tous les sites d'envoi, la recherche d'invités, le rattachement et
+  Auth0).
+- **La base** : `users.counter_registered_at` (nullable), posée par
+  `ParticularRegistry.register` seulement, et `CHECK users_email_absent_shape` —
+  `email <> ''` OU `auth0_sub IS NOT NULL` OU `counter_registered_at IS NOT NULL`.
+  Deux formes ont le droit d'être sans adresse : la fiche ouverte au comptoir,
+  sans connexion, et le compte d'une personne inscrite elle-même dont le jeton
+  ne portait pas d'adresse (elle la renseigne dans son profil). Une ligne sans
+  connexion ni fiche de comptoir, elle, n'a personne à qui écrire : refusée.
+- **Le canal `mail`** saute une demande au destinataire vide : `mail.send` rend
+  `requestId: null`, rien n'est demandé — un seul point pour tous les envois.
+- **Les rapprochements par adresse** prennent un `EmailAddress`, qui refuse le
+  vide : `''` est inexprimable dans un `where`. Deux fiches sans adresse ne se
+  confondent jamais.
+- `ParticularIdentity` porte `email: EmailAddress | null` et `lastName` nullable.
+- **Ajouter l'e-mail** : `POST /admin/counter/particulars/:userId/email` (clé
+  d'intention, `b2b_place_order:write`, écran `comptoir/particular-email-add/`),
+  seulement sur une fiche particulier sans adresse ; refusé (409) si l'adresse
+  est celle de n'importe quelle autre fiche, invités compris, ou si la fiche
+  en a déjà une. Sans index unique sur `users.email`, la lecture puis
+  l'écriture se font sous `pg_advisory_xact_lock` sur l'adresse normalisée
+  (`prisma-email-address-holders.ts`).
+
+#### 8.6 Envoyer un lien de paiement — décidé, pas bâti
+
+Décision de Hugo, 2026-12-18 : documenté, pas fait pour le moment. La carte
+est grisée à la saisie.
+
+- Seul mode qui fait encaisser **chez nous** : `payment_status = 'pending'` puis
+  `paid` par le bloc `payment` ([`les-liens-de-paiement.md`](../../payment/les-liens-de-paiement.md)),
+  `settlement_venue = NULL`, donc **compté dans le CA web** et la fidélité.
+- Grisé tant que la fiche n'a pas d'e-mail (Stripe refuse une adresse vide).
+- À trancher le jour où on le bâtit : que fait le retrait si le lien n'est pas
+  payé le jour J — refus, comme toute commande non réglée, ou bascule vers la
+  caisse de la boutique, ce qui serait un changement de lieu, interdit par la
+  base aujourd'hui.
+
+#### 8.7 L'application tierce n'écrit jamais au client
+
+Une commande `third_party_app` **n'envoie aucun e-mail au client**, adresse ou
+non : ni accusé, ni annulation, ni non-retrait, ni retard, ni modification.
+La règle vit dans le domaine (`customerMailsAllowed`), lue par chaque endroit
+qui écrit au client (annulation, commande prête, manquants, relances,
+no-show). **Annulation permise**, sans e-mail ni geste chez nous : le
+remboursement éventuel se fait dans l'application. **Révision des quantités
+permise**, avec l'avertissement « écart de X € à régler dans l'application »
+(`modifier-commande/outside-settlement-gap.ts`) ; rien d'enregistré chez nous.
+
+#### 8.8 La commande prépayée en boutique : annuler et modifier
+
+Annulation et révision permises, comme toute commande réglée hors système : le
+plan du fournil doit dire juste. L'argent ne bouge pas chez nous.
+
+- **Révision** : « écart de X € à régler à la caisse de la boutique », en plus
+  ou en moins ; rien d'enregistré.
+- **Annulation** : régime `shop_till_prepaid`, jamais `free`. Si la fiche a une
+  adresse, l'e-mail dit « le remboursement se fait à la caisse de la
+  boutique », sans montant — jamais « Rien ne vous sera facturé ».
+- Le reliquat d'un particulier (`BACKORDER_PARTICULAR_VENUES`) ne change pas.

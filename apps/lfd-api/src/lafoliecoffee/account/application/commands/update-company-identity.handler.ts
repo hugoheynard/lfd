@@ -6,6 +6,7 @@ import { ensureInHouseStaysPrivate } from "../../domain/services/in-house-billin
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import type { Company } from "../../domain/entities/company.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
@@ -24,8 +25,7 @@ import { UpdateCompanyIdentityCommand } from "./company-settings-commands.js";
  * d'abord, puis on charge l'agrégat et on le mute par sa méthode métier
  * (`editSoftIdentity`, qui normalise et borne) — jamais une écriture de colonne.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) :
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) :
  * `company.identity_edited`, qui nomme les champs changés sans leurs valeurs.
  * Un envoi qui ne change rien n'écrit pas de fait.
  */
@@ -42,6 +42,7 @@ export class UpdateCompanyIdentityHandler implements ICommandHandler<
     private readonly neighbours: BillingNatureNeighboursReader,
     private readonly clock: Clock,
     private readonly inHouse: InHousePayerReader,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: UpdateCompanyIdentityCommand): Promise<void> {
@@ -89,17 +90,21 @@ export class UpdateCompanyIdentityHandler implements ICommandHandler<
           new CompanyIdentityEditedEvent(companyNamed(command.companyId, company), fields),
         );
       }
+      // Pièce d'activation « TVA » franchie dès qu'un numéro est présent : une
+      // fois par société et étape, seule la 1re fois compte.
+      if (fields.includes("vatNumber") && company.vatNumber !== "") {
+        await this.durable.publish(
+          new CompanyStepReachedEvent(
+            command.companyId,
+            company.displayName(),
+            "vat",
+          ).durableFact(),
+        );
+      }
     });
 
-    // Pièce d'activation « TVA » franchie dès qu'un numéro est présent. Le journal
-    // dédoublonne par (société, étape) : seule la 1re fois compte.
     if (fields.includes("siret")) {
       this.events.publish(new CompanySiretSetEvent(command.companyId));
-    }
-    if (fields.includes("vatNumber") && company.vatNumber !== "") {
-      this.events.publish(
-        new CompanyStepReachedEvent(command.companyId, company.displayName(), "vat"),
-      );
     }
   }
 }

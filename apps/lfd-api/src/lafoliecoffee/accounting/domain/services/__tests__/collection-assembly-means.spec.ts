@@ -4,6 +4,7 @@ import {
   assembleCollection,
   type AssemblyInput,
   type CollectableInvoice,
+  type InvoiceCollectionMeans,
 } from "../collection-assembly.js";
 import { ENTITY_ID, SEPTEMBER, mandate, order } from "./collection-fixtures.js";
 
@@ -42,7 +43,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
 function invoice(
   number: string,
   orders: readonly CollectableOrder[],
-  means: CollectionMeans,
+  means: InvoiceCollectionMeans,
 ): CollectableInvoice {
   return {
     invoiceId: `inv_${number}`,

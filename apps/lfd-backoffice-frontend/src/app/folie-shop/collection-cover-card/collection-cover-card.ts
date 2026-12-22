@@ -15,7 +15,7 @@ import {
 } from '../collection-cover-picker/collection-cover-picker';
 
 /**
- * **La couverture d'une collection** (`plan-catalogue.md`, § 5.11) : une image
+ * **La couverture d'une collection** (`le-catalogue.md`, § 5.11) : une image
  * de la médiathèque, choisie au geste (le fonds n'est lu qu'à ce moment), ou
  * aucune. Le domaine refuse une adresse que la médiathèque ne connaît pas.
  */

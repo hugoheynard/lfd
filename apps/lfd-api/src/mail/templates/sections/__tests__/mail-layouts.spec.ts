@@ -45,6 +45,9 @@ const NOT_SHOWN_AS_TEXT = new Set([
   "customer.order-placed|recapDiscountBase",
   // Le libellé d'une commande à régler en boutique : `order-placed-mail.spec.ts` le rend.
   "customer.order-placed|totalLabel.shopTill",
+  // Les deux lieux réglés d'avance (F0) : aucune commande ne les porte encore.
+  "customer.order-placed|totalLabel.shopTillPrepaid",
+  "customer.order-placed|totalLabel.thirdPartyApp",
   // Le libellé d'une commande offerte : `order-placed-mail.spec.ts` le rend.
   "customer.order-placed|totalLabel.offered",
   // Le libellé d'une commande interne : `order-placed-mail.spec.ts` le rend.

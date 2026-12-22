@@ -1,5 +1,5 @@
 /**
- * E2E de **la vitrine filtrée** de la Folie Shop (`documentation/folie-shop/plan-catalogue.md`,
+ * E2E de **la vitrine filtrée** de la Folie Shop (`documentation/folie-shop/le-catalogue.md`,
  * § 6.3, lot C8) : la projection `listing_variant` et la lecture `ListingReader`.
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : la

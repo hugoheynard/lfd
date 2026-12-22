@@ -22,7 +22,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Les articles sur mesure et leur réservation** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a) : régler la
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a) : régler la
  * visibilité, réserver à une société, retirer. Marquer « sur mesure » n'est
  * plus ici depuis R3-1 (2026-11-02, § 13 D2) : c'est la case de la fiche, au
  * référentiel (`PUT /pim/catalogue/products/:id/custom-recipe`).

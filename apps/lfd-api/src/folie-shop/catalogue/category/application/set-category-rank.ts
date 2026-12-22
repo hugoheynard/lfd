@@ -15,7 +15,7 @@ export class SetCategoryRankCommand {
 
 /**
  * Pose le rang de la catégorie parmi ses sœurs. Aucune liste n'est tenue par
- * le parent : le menu range par rang, puis par nom (`plan-catalogue.md`, § 5.3).
+ * le parent : le menu range par rang, puis par nom (`le-catalogue.md`, § 5.3).
  */
 @CommandHandler(SetCategoryRankCommand)
 export class SetCategoryRankHandler implements ICommandHandler<SetCategoryRankCommand, void> {

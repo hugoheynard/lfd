@@ -11,7 +11,7 @@ export interface ExpectedItem {
   readonly saleUnit: SaleUnit;
   /**
    * **La part sur mesure** de `quantity` — lignes dont la commande a scellé le
-   * marqueur (plan `documentation/catalogue/plan-sur-mesure-partout.md`, M3,
+   * marqueur (plan `documentation/catalogue/le-sur-mesure.md`, M3,
    * Q2 : la part sur mesure se compte à part). Une part, pas un second
    * article : l'attendu reste UN total par SKU, comme le compte qu'il annonce.
    * `0` = rien de sur mesure, ou des lignes d'avant le marqueur.

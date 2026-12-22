@@ -6,9 +6,9 @@ import { CreditClaimedGuestPointsCommand } from "../commands/credit-claimed-gues
 
 /**
  * Une fiche invité vient de devenir un compte : ses commandes définitives
- * rapportent leurs points **maintenant**, plutôt qu'à la nuit (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * §7 — « vos points sont là »).
+ * rapportent leurs points **maintenant**, plutôt qu'à la nuit (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter — « vos points sont là »).
  *
  * Abonné en mémoire, et c'est admis : `account` et `loyalty` sont du même bloc
  * (`lint:durable-cross-block`). Un redémarrage au mauvais moment ne perd

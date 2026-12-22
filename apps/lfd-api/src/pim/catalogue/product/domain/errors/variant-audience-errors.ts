@@ -2,7 +2,7 @@ import { BusinessError } from "../../../../../platform/shared/errors/app-error.j
 
 /**
  * Les refus de l'audience par déclinaison
- * (`documentation/catalogue/plan-audience-par-declinaison.md`, A2 et A3).
+ * (`documentation/catalogue/les-declinaisons.md`, A2 et A3).
  *
  * Des 409 : la demande est bien formée, c'est l'état de la fiche qui la
  * refuse. Le défaut suit toujours sa fiche — sinon « la fiche se vend à X »

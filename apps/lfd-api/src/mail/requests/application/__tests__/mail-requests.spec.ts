@@ -67,6 +67,32 @@ describe("request — la demande différée", () => {
   });
 });
 
+describe("un destinataire vide — une fiche particulier sans adresse", () => {
+  it("send : rien n'est demandé, ni ligne de suivi ni fait", async () => {
+    const scene = mailScene();
+    scene.probe.open = true;
+
+    await expect(scene.port.send({ ...SUSPENDED, to: "  " })).resolves.toEqual({
+      requestId: null,
+    });
+
+    expect(scene.requests.rows.size).toBe(0);
+    expect(scene.facts.facts).toEqual([]);
+    expect(scene.dispatch.sent).toEqual([]);
+  });
+
+  it("sendAndAwaitReceipt : aucun appel au fournisseur, aucun reçu", async () => {
+    const scene = mailScene();
+
+    await expect(scene.port.sendAndAwaitReceipt({ ...SUSPENDED, to: "" })).resolves.toEqual({
+      providerId: null,
+    });
+
+    expect(scene.dispatch.sent).toEqual([]);
+    expect(scene.requests.rows.size).toBe(0);
+  });
+});
+
 // L'abonné durable (S1b) : `deliver-requested-mail.spec.ts`.
 
 describe("sendAndAwaitReceipt — l'envoi immédiat", () => {

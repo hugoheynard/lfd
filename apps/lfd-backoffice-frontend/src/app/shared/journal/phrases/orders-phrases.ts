@@ -384,7 +384,7 @@ function customerCancelled(fact: PhraseFact, kind: 'customer' | 'guest'): Said {
 /**
  * Le compte principal dont l'auteur de l'annulation est membre, sans l'être
  * du site (`cancelledFromPrincipal`, lot C1 des sous-comptes, §7.9 de
- * `plan-commandes-des-sites.md`) : « Jean D., du compte principal « Groupe X »,
+ * `commandes-des-sites.md`) : « Jean D., du compte principal « Groupe X »,
  * a annulé la commande ORD-7 ». Absent d'une annulation par un membre du site.
  */
 const FROM_PRINCIPAL: Noun = { the: 'compte principal', a: 'compte principal' };
@@ -701,7 +701,7 @@ export const ORDERS_PHRASES = {
       ['before', 'after'],
     ),
 
-  // LA FLOTTE ET LE DÉPART (plan-preparation-de-tournee.md, lot 2).
+  // LA FLOTTE ET LE DÉPART (preparer-la-tournee.md, lot 2).
   'delivery_vehicle.added': onVehicle('a ajouté', ' à la flotte'),
   'delivery_vehicle.corrected': (fact) =>
     byActor(

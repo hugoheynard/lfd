@@ -43,11 +43,26 @@
 
         <fold-view-toggle
           ariaLabel="Comment ce client règle au compte"
-          [options]="options"
+          [options]="options()"
           [value]="shown()"
           (valueChange)="choose($event)"
           data-means-toggle
         />
+
+        @switch (cardLinkWithheld()) {
+          @case ('not_on_account') {
+            <p class="said" data-means-card-link-withheld="not_on_account">
+              La carte bancaire, par lien, ne se choisit que pour un client au compte&nbsp;:
+              accordez d’abord le paiement au compte, juste au-dessus, puis revenez la choisir.
+            </p>
+          }
+          @case ('refused') {
+            <p class="said" data-means-card-link-withheld="refused">
+              La carte bancaire, par lien, n’est pas proposée à ce client&nbsp;: un organisme public
+              règle par virement sur mandat administratif.
+            </p>
+          }
+        }
 
         @if (scheduled(); as next) {
           <fold-callout appearance="inset" variant="info" data-means-scheduled>

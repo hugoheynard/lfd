@@ -7,7 +7,7 @@ import { refusedEarly } from "./revision-seen.js";
 
 /**
  * **Le minimum d'une ligne GARDÉE qu'on change** — dérogation à R3 décidée par
- * Hugo le 2026-10-29 (`documentation/catalogue/plan-quantite-minimale.md`, M4).
+ * Hugo le 2026-10-29 (`documentation/catalogue/la-quantite-minimale.md`, M4).
  *
  * La commande de la scène porte 10 croissants, passée sans minimum ; le
  * catalogue en publie un ensuite (6 pour un pro). Seule une ligne gardée dont

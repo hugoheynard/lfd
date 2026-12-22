@@ -45,8 +45,15 @@ export interface VerdictContext {
    * FACTURE a figé pour un bon facturé (K2), celui de la période de son
    * solde pour un bon sans facture (K9). Un seul endroit où le lire.
    */
-  readonly collectionMeansOf: (payerId: string) => CollectionMeans;
+  readonly collectionMeansOf: (payerId: string) => JudgedMeans;
 }
+
+/**
+ * Le moyen sous lequel on juge un bon : celui d'un payeur (la carte par lien
+ * comprise), ou la carte (code 48) qu'une FACTURE a figée. Ni l'une ni
+ * l'autre n'est jamais prélevée.
+ */
+export type JudgedMeans = CollectionMeans | "card";
 
 export type Verdict =
   | { readonly kind: "debit"; readonly payerId: string; readonly mandate: CollectionMandate }
@@ -60,18 +67,60 @@ export type Verdict =
    * Le payeur règle ce bon par virement (K3) : il n'est ni prélevé ni
    * écarté — et jamais compté « sans mandat ». Rien ne s'écrit sur lui.
    */
-  | { readonly kind: "bank_transfer"; readonly payerId: string };
+  | { readonly kind: "bank_transfer"; readonly payerId: string }
+  /**
+   * La facture du bon se paie par carte (code 48), ou son payeur règle par
+   * carte sur le lien de chaque facture : comme un virement, il
+   * n'est ni prélevé ni écarté, jamais compté « sans mandat », et rien ne
+   * s'écrit sur lui. Une forme à part : celle du virement est servie.
+   */
+  | { readonly kind: "card"; readonly payerId: string };
 
 /**
  * Le verdict d'un bon, sans le jugement « facturable » : moyen d'encaissement
- * (un virement s'arrête là), payeur détaché, mandat effectif, créancier,
+ * (un virement ou une carte s'arrête là), payeur détaché, mandat effectif, créancier,
  * mandat ponctuel consommé, schéma déjà pris.
  */
 export function judgeMandate(order: JudgedOrder, context: VerdictContext): Verdict {
   const payerId = billedPayerOf(order, context.follows);
-  if (context.collectionMeansOf(payerId) === "bank_transfer") {
-    return { kind: "bank_transfer", payerId };
+  const means = context.collectionMeansOf(payerId);
+  switch (means) {
+    case "bank_transfer":
+      return { kind: "bank_transfer", payerId };
+    case "card":
+    case "card_link":
+      return { kind: "card", payerId };
+    case "sepa_debit":
+      return judgeDebit(order, payerId, context);
+    default: {
+      const unknown: never = means;
+      return unknown;
+    }
   }
+}
+
+/**
+ * Un bon qui laisse sa facture hors du lot, sans l'écarter : prélevé ailleurs,
+ * ou facture au virement ou à la carte — rien ne s'écrit sur elle.
+ */
+export function leavesInvoiceAlone(verdict: Verdict): boolean {
+  switch (verdict.kind) {
+    case "elsewhere":
+    case "bank_transfer":
+    case "card":
+      return true;
+    case "debit":
+    case "exclude":
+      return false;
+    default: {
+      const unknown: never = verdict;
+      return unknown;
+    }
+  }
+}
+
+/** Le jugement d'un bon au prélèvement : détachement, mandat, créancier, schéma. */
+function judgeDebit(order: JudgedOrder, payerId: string, context: VerdictContext): Verdict {
   if (payerId !== order.companyId) {
     const now = billingFollowAt(order.companyId, context.at, context.follows);
     if (now?.payerId !== payerId) {
@@ -123,7 +172,8 @@ export function isDebitedHereAt(
  * exactement un. Ce que la facture du mois fige (BG-16) : ni le schéma déjà
  * pris, ni le mandat ponctuel consommé, ni le détachement n'y entrent — ils
  * décident du LOT, pas du moyen de paiement que la facture annonce. Une
- * période au virement n'a pas de mandat sur sa facture (K3, BG-16) : `null`.
+ * période au virement n'a pas de mandat sur sa facture (K3, BG-16) : `null` ;
+ * une facture à la carte non plus.
  */
 export function effectiveMandateOf(
   order: JudgedOrder,
@@ -133,9 +183,32 @@ export function effectiveMandateOf(
   >,
 ): CollectionMandate | null {
   const payerId = billedPayerOf(order, context.follows);
-  if (context.collectionMeansOf(payerId) === "bank_transfer") {
-    return null;
+  return isDebitMeans(context.collectionMeansOf(payerId))
+    ? soleMandateOf(order, payerId, context)
+    : null;
+}
+
+/** Seul le prélèvement a un mandat ; le virement et la carte n'en ont pas (BG-16). */
+function isDebitMeans(means: JudgedMeans): boolean {
+  switch (means) {
+    case "sepa_debit":
+      return true;
+    case "bank_transfer":
+    case "card":
+    case "card_link":
+      return false;
+    default: {
+      const unknown: never = means;
+      return unknown;
+    }
   }
+}
+
+function soleMandateOf(
+  order: JudgedOrder,
+  payerId: string,
+  context: Pick<VerdictContext, "legalEntityId" | "mandates" | "collectionForms">,
+): CollectionMandate | null {
   const { candidates } = effectiveMandates(order, payerId, context);
   const [mandate, ...others] = candidates;
   if (mandate === undefined || others.length > 0) {

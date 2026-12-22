@@ -45,7 +45,7 @@ const UNKNOWN_FACEBOOK_LEVEL: VisibilityLevel = 'hidden';
 /**
  * **Les niveaux de l'accès aux fonctionnalités**, tels que le serveur les dit.
  *
- * Plan : `documentation/auth-inscription/plan-inscription-pro-seule.md` §4.
+ * Doc : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro ».
  *
  * Le planificateur (`orderPlanner`) ne se lit pas ici : il s'ouvre à une
  * société, et ces niveaux sont lus sans espace — `PlannerAccessStore` le

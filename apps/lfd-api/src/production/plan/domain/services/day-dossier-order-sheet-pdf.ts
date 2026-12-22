@@ -1,7 +1,7 @@
 import type { ProductionOrderSnapshot } from "../../../day/index.js";
 import { dossierSheetHeadOf, type DossierSheetHead } from "../../../shared/print/index.js";
 import { figureFontSize, lineFigure, piecesOfLines } from "../../../shared/print/index.js";
-import { drawLineMentions, lineMentionsHeight } from "../../../shared/print/index.js";
+import { lineMentions } from "../../../shared/print/index.js";
 import { drawRouting } from "../../../shared/print/index.js";
 import {
   BOLD,
@@ -45,7 +45,10 @@ export function drawOrder(
   place: SheetPlace,
   print: DossierPrint,
 ): void {
-  const end = drawSheet(doc, order, place, print.colors.get(order.orderId) ?? null);
+  const end = drawSheet(doc, order, place, {
+    color: print.colors.get(order.orderId) ?? null,
+    withProcedure: print.deliveryProcedure === true,
+  });
   const url = print.colisageUrlOf(order.reference);
   if (url !== "") {
     drawScan(doc, url, order.reference, place.room(end, SCAN_SIZE + 4 * MM));
@@ -56,16 +59,22 @@ function plural(count: number, word: string): string {
   return `${String(count)} ${word}${count > 1 ? "s" : ""}`;
 }
 
+/** Ce que le bon prend du tirage : sa pastille, et s'il porte la procédure. */
+interface SheetLook {
+  readonly color: string | null;
+  readonly withProcedure: boolean;
+}
+
 function drawSheet(
   doc: Doc,
   order: ProductionOrderSnapshot,
   place: SheetPlace,
-  color: string | null,
+  look: SheetLook,
 ): number {
   let y = place.top;
   putCaps(doc, `${lotBanner(place.stamp)} · ${place.rank.toUpperCase()}`, LEFT, y);
   const head = dossierSheetHeadOf(order);
-  y = drawHead(doc, order, head, y + 6 * MM, color);
+  y = drawHead(doc, order, head, y + 6 * MM, look.color);
   rule(doc, y, 2);
   // Un article au poids compte pour une ligne dans ce total (P6).
   const pieces = piecesOfLines(order.lines);
@@ -74,12 +83,12 @@ function drawSheet(
   putCaps(doc, "FAIT", RIGHT - 8 * MM, y);
   y += 6 * MM;
   for (const line of order.lines) {
-    y = place.room(y, 10 * MM + lineMentionsHeight(line));
+    y = place.room(y, 10 * MM + lineMentions.height(line));
     put(doc, lineFigure(line), LEFT, y - 1.2 * MM, { size: figureFontSize(line, 18), bold: true });
     put(doc, line.productName, LEFT + 18 * MM, y, { size: 13, width: WIDTH - 70 * MM });
     putRight(doc, line.sku, RIGHT - 14 * MM, y + 1 * MM, 9);
     // Comme la fiche d'atelier : « SUR MESURE », puis les options.
-    const below = drawLineMentions(doc, line, { x: LEFT + 18 * MM, y, width: WIDTH - 70 * MM });
+    const below = lineMentions.draw(doc, line, { x: LEFT + 18 * MM, y, width: WIDTH - 70 * MM });
     // La case à cocher au stylo : on coche en remplissant le bac.
     doc
       .save()
@@ -91,7 +100,10 @@ function drawSheet(
     rule(doc, y, 0.6, ROW_GRAY);
     y += 3 * MM;
   }
-  return drawNote(doc, head.note, y + 4 * MM, place.room);
+  return drawRemarks(doc, head, y + 4 * MM, {
+    room: place.room,
+    withProcedure: look.withProcedure,
+  });
 }
 
 /**
@@ -145,20 +157,34 @@ function drawMentions(doc: Doc, head: DossierSheetHead, top: number): number {
   return y;
 }
 
-/** La note du client, sous les lignes — comme sur la fiche de l'écran. */
-function drawNote(
+/**
+ * Sous les lignes : la note du client, comme sur la fiche de l'écran, puis
+ * les consignes de l'adresse, toujours, et la procédure de livraison quand le
+ * tirage la demande — chacune seulement si elle existe.
+ */
+function drawRemarks(
   doc: Doc,
-  note: string | null,
+  head: DossierSheetHead,
   top: number,
-  room: (at: number, needed: number) => number,
+  options: { readonly room: Room; readonly withProcedure: boolean },
 ): number {
-  if (note === null) {
+  const procedure = options.withProcedure ? head.procedure.join("\n") : "";
+  let y = drawRemark(doc, "NOTE DU CLIENT", head.note ?? "", top, options.room);
+  y = drawRemark(doc, "CONSIGNES DE L'ADRESSE", head.addressNote ?? "", y, options.room);
+  return drawRemark(doc, "PROCÉDURE DE LIVRAISON", procedure, y, options.room);
+}
+
+type Room = (at: number, needed: number) => number;
+
+/** Un texte libre sous son titre ; rien s'il est vide. */
+function drawRemark(doc: Doc, title: string, text: string, top: number, room: Room): number {
+  if (text === "") {
     return top;
   }
   const y = room(top, 16 * MM);
-  putCaps(doc, "NOTE DU CLIENT", LEFT, y);
-  put(doc, note, LEFT, y + 5 * MM, { size: 11, width: WIDTH });
-  return y + 5 * MM + doc.heightOfString(note, { width: WIDTH }) + 4 * MM;
+  putCaps(doc, title, LEFT, y);
+  put(doc, text, LEFT, y + 5 * MM, { size: 11, width: WIDTH });
+  return y + 5 * MM + doc.heightOfString(text, { width: WIDTH }) + 4 * MM;
 }
 
 /** Le QR de colisage, en bas du bon — il encode un NOM, déjà écrit en clair. */

@@ -1,6 +1,6 @@
 /**
  * E2E du **départ d'une livraison sur stock** (plan
- * `documentation/commandes/passation/plan-livraison-du-jour-sur-stock.md`,
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 4.3, § 4.5, lot D3).
  *
  * Une commande prise sur la vitrine ne passe ni au fournil ni au colisage :

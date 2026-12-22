@@ -1,10 +1,4 @@
-import {
-  roleGrantsSchema,
-  staffRoleSchema,
-  toRoleGrants,
-  type RoleGrants,
-  type StaffRole,
-} from "@lfd/backoffice-contracts";
+import { roleGrantsSchema, toRoleGrants, type RoleGrants } from "@lfd/backoffice-contracts";
 
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { keepsDirectory } from "../staff-access.policy.js";
@@ -66,18 +60,19 @@ export async function assignableRole(prisma: PrismaService, key: string): Promis
 }
 
 /**
- * Les colonnes de rôle d'une fiche : la clé, et l'enum le temps de la
- * transition — `NULL` pour un rôle hors enum (§3.5).
+ * Les colonnes de rôle d'une fiche : la clé, et l'ancien enum **toujours nul**.
  *
- * `role` est TOUJOURS écrit, même nul : la colonne a un défaut (`commercial`),
- * et le déclencheur de synchronisation recopierait ce défaut dans `role_key`.
+ * `role` est écrit explicitement à nul plutôt qu'omis, à la création comme au
+ * changement de rôle : omis, le défaut `commercial` s'appliquerait à une
+ * création, et le déclencheur `staff_users_role_key_sync` le recopierait dans
+ * la clé ; nul, le déclencheur ne fait rien et la clé écrite fait foi
+ * (`documentation/droits-et-permissions/plan-roles-lus-en-base.md`, § 4, R-1).
  */
 export function roleColumns(key: string): {
   readonly roleKey: string;
-  readonly role: StaffRole | null;
+  readonly role: null;
 } {
-  const builtIn = staffRoleSchema.safeParse(key);
-  return { roleKey: key, role: builtIn.success ? builtIn.data : null };
+  return { roleKey: key, role: null };
 }
 
 /**

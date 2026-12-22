@@ -12,6 +12,7 @@ import type { UncoveredPostalCodeView } from '@lfd/contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { DeliveryZonesService } from '../../delivery-zones.service';
+import { informationTabParams } from '../../../../fiche-client/informations/information-tabs';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -33,6 +34,9 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './uncovered-postal-codes.scss',
 })
 export class UncoveredPostalCodes {
+  /** Une adresse hors zone se corrige dans l'onglet Livraison et retrait du client. */
+  protected readonly tabParams = informationTabParams('delivery');
+
   private readonly zones = inject(DeliveryZonesService);
 
   /** Ajouter un tarif écrit une zone : sans le droit, on avertit sans proposer. */

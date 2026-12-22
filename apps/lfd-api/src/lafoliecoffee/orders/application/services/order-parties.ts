@@ -1,3 +1,4 @@
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../../domain/value-objects/order-buyer-kind.js";
 import type { OrderOfferReason } from "../../domain/value-objects/order-offer.js";
 
@@ -19,6 +20,15 @@ export interface OrderParties {
    * oublié ne compile pas.
    */
   readonly buyerKind: OrderBuyerKind;
+  /**
+   * Le public des promotions, quand il n'est pas la porte : posé par la
+   * saisie d'une fiche par l'équipe (fiche sans compte → le réglage des
+   * fiches du comptoir), hérité par la révision, le complément et le
+   * reliquat. Absent = `buyerKind` — chaque autre poseur n'a rien à dire.
+   * Le chiffrage le lit par `promotionBuyerKindOf`, jamais `buyerKind` seul
+   * (`documentation/promotions/plan-fiche-comptoir-et-promotions.md`, § 7, B2).
+   */
+  readonly promotionBuyerKind?: PromotionBuyerKind;
   /**
    * Celui qui saisit peut passer outre la limite d'un produit qui le permet :
    * l'équipe, avec le droit `lfc_product_limit_override`, lu en base par la

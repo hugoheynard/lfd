@@ -103,7 +103,7 @@ export interface ToolGroup {
  *   clé n'a pas de préfixe `pim_` — le contrat l'a nommée ainsi, et une valeur
  *   d'enum ne se renomme pas pour ranger un écran.
  * - `collection_test` : le prélèvement d'essai vit dans la Comptabilité, avec
- *   `b2b_accounting` (2026-10-22, plan `plan-prelevement-d-essai.md`) ; sa clé
+ *   `b2b_accounting` (2026-10-22, `prelevement-sepa.md` § 7 bis) ; sa clé
  *   n'a pas de préfixe d'outil.
  * - `pay_link_test` : le lien de paiement d'essai vit dans la Comptabilité, à
  *   côté du prélèvement d'essai (doc `payment/les-liens-de-paiement.md`, § 4 bis).
@@ -111,7 +111,7 @@ export interface ToolGroup {
  *   (Comptoir › Réassort, plan `commander.md § 6`, 2026-11-19) ;
  *   rangés au retrait, avec `handover_counter`, plutôt qu'en « Transverse ».
  * - `events` : les fiches de fonction d'un événement sortent avec le dossier de
- *   production du jour (`evenements/plan-evenements.md`) ; rangé au fournil,
+ *   production du jour (`evenements/les-evenements.md`) ; rangé au fournil,
  *   à côté de la production, plutôt qu'en « Transverse ».
  * - `invoicing_v1_conversion` (retiré) : la conversion des factures v1 vivait
  *   dans la Comptabilité ; un rôle qui le porte encore le voit rangé avec

@@ -82,7 +82,7 @@ const VAT_GAP_PREFIX = 'vat:';
  */
 const GAP_LABELS: Readonly<Record<string, string>> = {
   price: 'prix',
-  // Plus calculé depuis le 2026-10-27 (`plan-allergenes-jamais-bloquants.md`) :
+  // Plus calculé depuis le 2026-10-27 (`pim/data-model/05-allergenes-gs1-inco.md`) :
   // gardé pour relire les manques publiés avant.
   allergens: 'allergènes',
   pro_price: 'prix pro',
@@ -105,7 +105,7 @@ export function gapLabel(gap: string): string {
 
 /**
  * Une déclinaison sans déclaration d'allergènes, publiée par précaution
- * (règle B de `plan-allergenes-jamais-bloquants.md`, 2026-10-27).
+ * (règle B de `pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27).
  */
 const PRECAUTIONARY_TEXT =
   'publiée sans information précise : traces de tous les allergènes du catalogue — ' +

@@ -275,7 +275,7 @@ export class PromotionPage {
   protected readonly onDeliveryFee = computed(
     () => this.draft().fulfillmentKind === 'delivery_fee',
   );
-  /** Ce que la vignette dira de cette remise au panier (`plan-texte-de-la-vignette.md`). */
+  /** Ce que la vignette dira de cette remise au panier (`promotions.md`, § 2.20). */
   protected readonly tileTextPreview = computed(() => {
     const draft = this.draft();
     return tileTextPreview(draft.tileText, {

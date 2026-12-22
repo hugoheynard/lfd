@@ -7,11 +7,22 @@ import { OrderCancelledEvent } from "../order-cancelled.event.js";
  * se renomment que par migration de données.
  */
 describe("OrderCancelledEvent — aller-retour du fait durable", () => {
-  it.each(["free", "due", "account", "paid"] as const)("régime %s", (regime) => {
-    const event = new OrderCancelledEvent("o1", "ORD-1", "usr_1", "staff_1", "motif", regime, null);
+  it.each(["free", "due", "account", "paid", "shop_till_prepaid"] as const)(
+    "régime %s",
+    (regime) => {
+      const event = new OrderCancelledEvent(
+        "o1",
+        "ORD-1",
+        "usr_1",
+        "staff_1",
+        "motif",
+        regime,
+        null,
+      );
 
-    expect(OrderCancelledEvent.fromPayload(event.durableFact().payload)).toEqual(event);
-  });
+      expect(OrderCancelledEvent.fromPayload(event.durableFact().payload)).toEqual(event);
+    },
+  );
 
   it("un régime inconnu est un fait hors forme", () => {
     const payload = {

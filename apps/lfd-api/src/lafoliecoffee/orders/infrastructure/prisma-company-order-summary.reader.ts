@@ -53,7 +53,7 @@ type SummaryRow = Prisma.OrderGetPayload<{ select: typeof SUMMARY_SELECT }>;
 
 /**
  * Les commandes d'un récapitulatif, en UNE lecture, sous le mur de la liste
- * (`plan-recapitulatif-des-commandes.md`, §6.5). Pas de `CUSTOMER_VISIBLE` :
+ * (`commandes/boutique/le-recapitulatif-des-commandes.md`). Pas de `CUSTOMER_VISIBLE` :
  * une commande au paiement en attente ou refusé est lue pour être NOMMÉE
  * exclue, jamais sommée — c'est le domaine qui l'écarte.
  */

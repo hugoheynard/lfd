@@ -1,6 +1,6 @@
 /**
  * E2E — **les habitudes d'une déclinaison détachée tiennent sur une ligne**
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L7d-bis).
+ * (`documentation/catalogue/les-declinaisons.md`, L7d-bis).
  *
  * Ce que seul ce niveau prouve : qu'après un détachement par le référentiel,
  * relayé au commerce, une société qui a commandé sous l'ancienne référence

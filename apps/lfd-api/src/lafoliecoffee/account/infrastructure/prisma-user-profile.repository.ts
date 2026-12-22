@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { EmailAddress } from "../domain/value-objects/email-address.js";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { UserProfile } from "../domain/entities/user-profile.js";
@@ -34,11 +35,11 @@ export class PrismaUserProfileRepository extends UserProfileRepository {
     };
   }
 
-  async findIdByEmail(email: string): Promise<string | null> {
+  async findIdByEmail(email: EmailAddress): Promise<string | null> {
     // `users.email` n'a pas de contrainte d'unicité (la clé est `auth0_sub`) :
     // c'est donc bien une recherche, pas un `findUnique`.
     const row = await this.prisma.user.findFirst({
-      where: { email },
+      where: { email: email.value },
       select: { id: true },
     });
     return row?.id ?? null;

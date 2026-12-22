@@ -38,9 +38,11 @@
                     non suivi
                   }
                   ·
-                  <a [routerLink]="['/comptes-clients', c.id, reminder.tab]">{{
-                    reminder.tabLabel
-                  }}</a>
+                  <a
+                    [routerLink]="['/comptes-clients', c.id, reminder.tab]"
+                    [queryParams]="reminder.params"
+                    >{{ reminder.tabLabel }}</a
+                  >
                 </li>
               }
             </ul>

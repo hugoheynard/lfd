@@ -2,7 +2,7 @@ import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Les refus de la **réouverture** d'une journée (décision de Hugo du
- * 2026-10-14, `documentation/plan-de-lancement-2026-11-20.md`, §3).
+ * 2026-10-14).
  *
  * Un refus par cas réel, et non un « déjà commencé » : la personne qui lit le
  * message au Prod manager doit savoir QUOI a commencé, et donc à qui parler.

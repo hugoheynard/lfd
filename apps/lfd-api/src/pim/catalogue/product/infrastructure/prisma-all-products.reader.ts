@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import type { Product } from "../domain/entities/product.js";
 import { AllProductsReader } from "../domain/ports/all-products.reader.js";
 import { PRODUCT_INCLUDE, toProduct } from "./product-rows.js";

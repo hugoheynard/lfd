@@ -8,7 +8,7 @@ import type { FolieShopProductStatus } from "./product.js";
 /**
  * Les collections de la Folie Shop — la mise en avant, dans l'ordre que
  * l'équipe choisit — telles que les routes `/folie-shop/admin/collections`
- * les rendent et les reçoivent (`documentation/folie-shop/plan-catalogue.md`,
+ * les rendent et les reçoivent (`documentation/folie-shop/le-catalogue.md`,
  * § 5.11).
  *
  * Les instants sont des chaînes ISO 8601 : ce qui passe sur le fil est du

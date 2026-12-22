@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { UuidGenerator } from "../../platform/id/uuid-generator.js";
 import {
   MediaFailureLog,

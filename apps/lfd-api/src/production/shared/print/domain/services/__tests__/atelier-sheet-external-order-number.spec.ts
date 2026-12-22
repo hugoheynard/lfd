@@ -29,6 +29,10 @@ const DETAILS: OrderSheetDetails = {
   recurring: false,
   externalOrderNumber: null,
   crate: null,
+  customerPhone: "",
+  settlement: null,
+  addressNote: "",
+  procedure: [],
 };
 
 function order(externalOrderNumber: string | null): ProductionOrderSnapshot {

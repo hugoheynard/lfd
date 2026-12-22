@@ -190,7 +190,7 @@ describe("ActivateProductHandler — les allergènes", () => {
   });
 
   /**
-   * Retourné le 2026-10-27 (`plan-allergenes-jamais-bloquants.md`, règle B) :
+   * Retourné le 2026-10-27 (`pim/data-model/05-allergenes-gs1-inco.md`, règle B) :
    * une déclinaison sans déclaration se publie par précaution, avec un constat.
    */
   it("active une déclinaison sans déclaration d'allergènes, par précaution", async () => {

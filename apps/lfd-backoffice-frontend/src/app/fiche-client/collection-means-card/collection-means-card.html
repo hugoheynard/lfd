@@ -1,0 +1,50 @@
+<fold-card surface="sunken">
+  <fold-element-title
+    cardHeader
+    variant="title"
+    icon="banknote"
+    title="Moyen de paiement"
+    subtitle="Comment ce client règle ses factures de période. Un changement prend effet à une clôture : une période n’a qu’un moyen."
+  />
+
+  <div class="body">
+    @if (means(); as shown) {
+      <p class="state" data-means-state>{{ shown.label }}.</p>
+      <p class="said">{{ shown.sentence }}</p>
+
+      <!-- Montée même repliée : c'est elle qui dit à la section l'entité dont le
+         virement montre les coordonnées. -->
+      @if (shown.gesture === 'change') {
+        <app-collection-means-choice
+          [hidden]="!changing()"
+          [companyId]="companyId()"
+          [onAccount]="true"
+          (shownChange)="shownChange.emit($event)"
+          (saved)="onSaved()"
+        />
+      }
+
+      <div class="actions">
+        @if (shown.gesture === 'choose') {
+          <button foldButton (click)="choose.emit()" data-means-choose>Choisir le moyen</button>
+        } @else if (shown.gesture === 'change') {
+          @if (changing()) {
+            <button foldButton emphasis="outline" intent="neutral" (click)="close()">Fermer</button>
+          } @else if (canChange()) {
+            <button foldButton emphasis="outline" (click)="open()" data-means-change-open>
+              Changer de moyen
+            </button>
+          } @else {
+            <p class="said" data-means-accounting-only>Seule la comptabilité peut le changer.</p>
+          }
+        }
+      </div>
+    } @else if (failed()) {
+      <fold-empty-state tone="alert" title="Impossible de lire le moyen de paiement">
+        <button foldButton (click)="retry.emit()" data-means-retry>Réessayer</button>
+      </fold-empty-state>
+    } @else {
+      <fold-loading message="Lecture du moyen de paiement…" />
+    }
+  </div>
+</fold-card>

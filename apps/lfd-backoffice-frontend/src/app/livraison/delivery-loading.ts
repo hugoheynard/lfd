@@ -10,7 +10,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 
 /**
- * **Le chargement, en fonctions pures** (`plan-preparation-de-tournee.md`,
+ * **Le chargement, en fonctions pures** (`preparer-la-tournee.md`,
  * lot 4, v4 ; lot 4 bis, tranche B). Aucun chiffre n'est RÈGLE ici : l'état d'un arrêt vient du
  * serveur (`state`) ; on ne fait que le dire.
  *

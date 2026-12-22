@@ -42,6 +42,7 @@ export class DossierCopySettings {
       resupplies: copies.resupplies,
       functionSheets: copies.functionSheets,
       crates: copies.crates,
+      pickupTable: copies.pickupTable,
     });
   }
 

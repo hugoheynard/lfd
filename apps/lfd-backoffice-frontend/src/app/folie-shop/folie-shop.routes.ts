@@ -11,7 +11,7 @@ const PURCHASING_WRITE = permissionGuard('folie_shop_purchasing:write');
 
 /**
  * Les routes de l'espace **Folie Shop** — la seconde application, textile et
- * goodies (`documentation/folie-shop/plan-catalogue.md`, § 8.0). Un espace de
+ * goodies (`documentation/folie-shop/le-catalogue.md`, § 8.0). Un espace de
  * premier niveau et non une rubrique du référentiel du café : aucun écran du
  * PIM n'y est repris.
  *

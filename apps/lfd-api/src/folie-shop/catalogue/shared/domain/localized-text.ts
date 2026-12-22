@@ -9,7 +9,7 @@ import {
  * `platform/i18n` les boucle sans les connaître.
  *
  * Une liste à elle, et non celle du référentiel du café : le bloc n'importe
- * rien de `pim`, pas même un contrat (`plan-catalogue.md`, § 1). Le français
+ * rien de `pim`, pas même un contrat (`le-catalogue.md`, § 1). Le français
  * fait foi et la boutique y retombe quand une traduction manque (§ 9.4).
  */
 export const FOLIE_SHOP_LANGUAGES: Languages<"fr", "fr" | "en" | "it"> = {

@@ -303,6 +303,8 @@ export const ACCOUNT_IT: AccountCopy = {
     'Concesso dal vostro commerciale: gli ordini si saldano su fattura, alla frequenza della vostra fatturazione.',
   termGrantedTransferSub:
     'Pagamento su conto, con bonifico al ricevimento della fattura. Le nostre coordinate bancarie e la causale da indicare sono su ogni fattura (PDF).',
+  termGrantedCardLinkSub:
+    'Pagamento su conto, con carta: ogni fattura arriva con il suo link di pagamento, da saldare entro la scadenza (Le mie fatture).',
   termRequestedSub: 'Richiesta inviata: il vostro commerciale la convalida.',
   termNoneSub: 'Su richiesta: il vostro commerciale lo concede società per società.',
   termParentSub:

@@ -2,7 +2,7 @@
  * **Le tarif convenu d'un payeur** (plan `plan-clients-publics-chorus.md`,
  * § 6 sexies, QD8) : ce qu'un payeur sur devis de période a le droit de
  * commander. Déclaré par la commande, implémenté par la tarification, qui
- * possède la mercuriale ; `appBootstrap/negotiated-scope.module.ts` les relie.
+ * possède la mercuriale ; `appBootstrap/wiring/lafoliecoffee/negotiated-scope.module.ts` les relie.
  */
 export abstract class NegotiatedScope {
   /**

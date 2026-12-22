@@ -29,6 +29,7 @@ import { LegalEntitiesService } from '../../legal-entities.service';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../../legal-entity-state';
 import { MandateBankExportsService } from '../../mandate-bank-exports.service';
 import { BillingModesCard } from '../detail/billing-modes-card/billing-modes-card';
+import { MeansToConfirmCard } from '../detail/means-to-confirm-card/means-to-confirm-card';
 import { CollectionSettingsCard } from '../detail/collection-settings-card/collection-settings-card';
 import { MandateSettingsCard } from '../detail/mandate-settings-card/mandate-settings-card';
 import { SampleMandateActions } from '../detail/sample-mandate-actions/sample-mandate-actions';
@@ -64,6 +65,7 @@ import { TransferDueCard } from '../detail/transfer-due-card/transfer-due-card';
     SampleMandateActions,
     MandateSettingsCard,
     BillingModesCard,
+    MeansToConfirmCard,
     CollectionSettingsCard,
     TransferDueCard,
   ],

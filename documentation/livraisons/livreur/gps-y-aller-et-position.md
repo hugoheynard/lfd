@@ -397,7 +397,7 @@ dans `delivery/channels/commerce/` — une lecture et une **demande** de
 correction — et le commerce les implémente
 (`apps/lfd-api/src/lafoliecoffee/orders/infrastructure/prisma-delivery-address-points.reader.ts`,
 `apps/lfd-api/src/lafoliecoffee/account/application/services/commerce-delivery-address-point-corrector.ts`),
-relié dans `appBootstrap/delivery-feed.module.ts`. C'est le carnet qui décide,
+relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`. C'est le carnet qui décide,
 écrit et journalise ; la livraison n'importe rien du commerce.
 
 ### Ce qui est écrit (CC-D3)

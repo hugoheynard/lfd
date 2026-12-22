@@ -55,7 +55,7 @@ function axis(ids: readonly string[]): readonly (string | null)[] {
  * Combien de déclinaisons la génération créera : le croisement des valeurs
  * choisies (un axe sans valeur ne multiplie pas), moins les combinaisons déjà
  * tenues — arrêtées comprises, car une déclinaison arrêtée garde la sienne
- * (`plan-catalogue.md`, § 5.4). Le serveur reste juge : ce compte n'est
+ * (`le-catalogue.md`, § 5.4). Le serveur reste juge : ce compte n'est
  * qu'un aperçu.
  */
 export function missingCombinations(

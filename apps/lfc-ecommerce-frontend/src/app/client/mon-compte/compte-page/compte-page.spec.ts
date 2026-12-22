@@ -261,7 +261,7 @@ describe('ComptePage', () => {
   });
 
   /**
-   * Plan `plan-inscription-pro-seule.md` §4 : sous le niveau où l'on commande,
+   * `le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro » : sous le niveau où l'on commande,
    * règlement et préférences disparaissent — et le sommaire se renumérote sur
    * ce qui reste, sans trou ni ancre morte.
    */
@@ -288,7 +288,7 @@ describe('ComptePage', () => {
   });
 
   /**
-   * Plan `plan-mandat-client.md` §3, lot B : la carte mandat exige le rôle du
+   * `le-mandat-cote-client.md` : la carte mandat exige le rôle du
    * RIB, un RIB enregistré ET le drapeau ouvert. Elle suit le RIB — même rangée
    * au bureau, panneau suivant en pile — et le sommaire la compte.
    */
@@ -334,6 +334,13 @@ describe('ComptePage', () => {
       expect(el().querySelector('#compte-mandate')).toBeNull();
       expect(anchors()).not.toContain('compte-mandate');
       expect(anchors().length).toBe(8);
+    });
+
+    it('reste absent pour un client à la carte par lien : chaque facture porte son lien', () => {
+      fixture = boot([TOMMEUSES], { mandate: 'open', bank: RIB, means: 'card_link' });
+
+      expect(el().querySelector('#compte-mandate')).toBeNull();
+      expect(anchors()).not.toContain('compte-mandate');
     });
 
     it('reste absent sans RIB enregistré, même drapeau ouvert', () => {
@@ -437,7 +444,7 @@ describe('ComptePage', () => {
     expect(el().querySelector('app-identity-desk-card')).toBeNull();
   });
   /**
-   * Plan `plan-mon-compte-a-completer.md` §2.3 : comme la fiche staff, une
+   * Doc `mon-compte-ce-qui-manque.md`, « La forme » : comme la fiche staff, une
    * synthèse en tête avec un raccourci par élément, et un encart dans chaque
    * carte concernée.
    */

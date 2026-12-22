@@ -248,7 +248,7 @@ local le 2026-11-04). Elle est tenue par `lint:container-start`.
 
 Le service du rayon parle au port `ShopShelfCache`
 (`apps/lfd-api/src/lafoliecoffee/catalog/domain/ports/shop-shelf-cache.ts`), relié dans
-`apps/lfd-api/src/appBootstrap/shop-shelf-cache.module.ts` à
+`apps/lfd-api/src/appBootstrap/wiring/platform/shop-shelf-cache.module.ts` à
 `DurableObjectShopShelfCache` ou `NoShopShelfCache` ; les tests d'application
 tournent contre `InMemoryShopShelfCache`. Passer à Redis serait un adaptateur
 de plus. **Durable Object plutôt qu'Upstash** (Hugo, 2026-11-04) : un seul

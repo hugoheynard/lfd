@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import type { RateContextTally } from "../../category/domain/ports/category-rate-usage.reader.js";
 import { ProductRateUsageReader } from "../domain/ports/product-rate-usage.reader.js";
 

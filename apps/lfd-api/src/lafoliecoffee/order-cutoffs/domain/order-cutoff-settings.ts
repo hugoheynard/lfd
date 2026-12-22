@@ -34,7 +34,7 @@ const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
  *
  * Il portait aussi l'interrupteur de l'heure limite générale (lot O3) : retiré
  * le 2026-10-21, l'heure limite déclenche l'arrêt du plan et reste donc
- * toujours en vigueur (`limites-de-commande/plan-une-seule-heure.md` §5). La
+ * toujours en vigueur (`fournil/arret-du-plan.md` §5). La
  * colonne `enabled` reste en base, ni lue ni écrite.
  *
  * Pas un agrégat : un réglage sans transition ni règle de refus (CLAUDE.md

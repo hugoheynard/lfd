@@ -8,7 +8,7 @@ export interface Sellability {
 }
 
 /**
- * **Ces déclinaisons se vendent-elles ?** (`plan-catalogue.md`, § 6) Par lot
+ * **Ces déclinaisons se vendent-elles ?** (`le-catalogue.md`, § 6) Par lot
  * de SKU, en une requête : pour le panier et le stock. Le stock lui-même
  * n'entre pas dans la réponse : le catalogue ne le connaît pas.
  */

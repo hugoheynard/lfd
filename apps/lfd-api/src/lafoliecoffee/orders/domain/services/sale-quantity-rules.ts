@@ -79,7 +79,7 @@ export interface ArticleMinimumTerms {
 
 /**
  * **Le total d'un SKU atteint-il le minimum d'achat ?**
- * (`documentation/catalogue/plan-quantite-minimale.md`, Q3, Q5)
+ * (`documentation/catalogue/la-quantite-minimale.md`, Q3, Q5)
  *
  * Se lit sur la quantité FUSIONNÉE — une commande ne porte qu'une ligne par
  * SKU, et deux lignes de 3 font bien les 6 d'un minimum de 6. Un article au

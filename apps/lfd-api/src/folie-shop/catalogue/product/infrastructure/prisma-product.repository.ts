@@ -55,7 +55,7 @@ const MUTABLE_KEYS = Object.keys(
  * des prix reçoit les lignes du geste, et les adresses que le produit ne
  * tenait pas encore s'AJOUTENT à `product_slug` (aucune n'est retirée).
  *
- * **La vitrine filtrée se récrit ici** (`plan-catalogue.md`, § 6.3) : c'est
+ * **La vitrine filtrée se récrit ici** (`le-catalogue.md`, § 6.3) : c'est
  * le seul chemin par lequel un produit s'écrit, brouillon, geste sous la règle
  * de publication ou médiathèque compris. Publier, dépublier, changer un prix,
  * arrêter une déclinaison, poser une coupe ou une composition, déplacer,

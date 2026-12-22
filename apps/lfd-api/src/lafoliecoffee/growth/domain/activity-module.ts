@@ -244,6 +244,11 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // sous `b2b_collection_means` (plan paiement au compte par virement, T1).
     "payer.collection_means",
     "payer.ledger_code",
+    // La facture des paiements par carte d'un payeur (à chaque commande ou
+    // regroupée), réglée sous `b2b_accounting`, et le refus de sa facture
+    // regroupée (plan-facture-carte-regroupee.md).
+    "payer.card_invoicing",
+    "payer.card_grouped_invoice",
     // Le référentiel de la facture libre : les activités et leurs comptes
     // datés, les articles (plan-facture-libre.md, § 2.8).
     "accounting_activity.",
@@ -309,7 +314,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
   // `media_series.` : les séries du fonds (L3, 2026-10-10).
   mediatheque: ["media_asset.", "media_tag.", "media_series."],
   // La Folie Shop, la seconde application : un module à elle, parce que
-  // l'écran Journal filtre par application (`folie-shop/plan-catalogue.md`, § 6.1).
+  // l'écran Journal filtre par application (`folie-shop/le-catalogue.md`, § 6.1).
   folie_shop: [
     "folie_shop_size_chart.",
     "folie_shop_colour.",

@@ -1,6 +1,6 @@
 /**
- * **L'en-tête qui marque un geste d'outil agent** (plan
- * `documentation/droits-et-permissions/plan-outils-agent-droits.md`).
+ * **L'en-tête qui marque un geste d'outil agent** (doc
+ * `documentation/droits-et-permissions/outils-agent-droits.md`).
  *
  * Un outil WebMCP du back-office le pose avec son nom ; une route qui écrit
  * des droits le lit et le range dans son fait de journal (`via.agentTool`).

@@ -76,7 +76,12 @@
           @if (dueOn(); as due) {
             <div class="fact" data-due>
               <dt>{{ c().dueOn }}</dt>
-              <dd>{{ due }}</dd>
+              <dd>
+                {{ due }}
+                @if (overdue()) {
+                  <fold-badge variant="warning" data-overdue [content]="c().overdue" />
+                }
+              </dd>
             </div>
           }
         </dl>

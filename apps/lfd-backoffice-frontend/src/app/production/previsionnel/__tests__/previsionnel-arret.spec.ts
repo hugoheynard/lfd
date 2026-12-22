@@ -569,7 +569,7 @@ describe('le prévisionnel — arrêter le plan', () => {
   });
 
   /**
-   * Depuis le 2026-10-21 (`plan-une-seule-heure.md` §5), le plan s'arrête tout
+   * Depuis le 2026-10-21 (`arret-du-plan.md` §5), le plan s'arrête tout
    * seul à l'heure limite générale, et un arrêt à la main avant est refusé :
    * l'écran ne propose rien avant l'heure (Hugo, 2026-11-25).
    */

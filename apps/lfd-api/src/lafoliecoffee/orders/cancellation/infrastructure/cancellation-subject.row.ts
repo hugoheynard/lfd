@@ -1,6 +1,7 @@
 import type { CancellationSubject } from "../domain/ports/cancellation-subject.reader.js";
 import { offerMarkOf } from "../../domain/services/settlement-regime.js";
 import type { RefundPosition } from "../../domain/value-objects/refund-position.js";
+import type { SettlementVenue as SettlementVenueColumn } from "../../../../platform/database/client/client.js";
 
 /**
  * Ce que l'annulation staff lit d'une commande — partagé par la lecture sans
@@ -37,7 +38,7 @@ interface CancellationSubjectRow {
   readonly status: CancellationSubject["status"];
   readonly paymentStatus: CancellationSubject["paymentStatus"];
   readonly totalCents: number;
-  readonly settlementVenue: CancellationSubject["settlementVenue"];
+  readonly settlementVenue: SettlementVenueColumn | null;
   readonly intendedSettlement: CancellationSubject["intendedSettlement"];
   readonly requestedDeliveryDate: Date | null;
   readonly cancelledAt: Date | null;

@@ -1,7 +1,7 @@
 /**
  * **Les lots d'une application** : une opération après déploiement avance par
  * lots, et l'avancement est écrit après chacun
- * (`documentation/ops/plan-operations-apres-deploiement.md`, § 7.3).
+ * (`documentation/ops/les-operations-apres-deploiement.md`).
  */
 
 /** La taille d'un lot : assez petite pour que l'écran avance, assez grande pour ne pas écrire la trace à chaque ligne. */

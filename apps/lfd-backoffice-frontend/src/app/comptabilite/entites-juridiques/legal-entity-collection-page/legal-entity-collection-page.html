@@ -53,6 +53,8 @@
       <app-billing-modes-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
 
+    <app-means-to-confirm-card [entityId]="entity.id" />
+
     <!-- Un seul nombre de jours fixe l'avis et l'échéance. -->
     <fold-card>
       <app-collection-settings-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />

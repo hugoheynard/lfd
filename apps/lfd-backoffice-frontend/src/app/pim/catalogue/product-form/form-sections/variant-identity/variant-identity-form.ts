@@ -10,7 +10,7 @@ import { ProductFormStore } from '../../product-form-store';
 
 /**
  * **Identité de la déclinaison** — son nom de BOUTIQUE et ses langues
- * (`documentation/catalogue/plan-identite-de-declinaison.md`, I1, § 3).
+ * (`documentation/catalogue/les-declinaisons.md`, I1, § 3).
  *
  * Une carte à part, et non un champ de la carte Identité : celle-ci appartient
  * à la fiche, se verrouille hors du défaut et part avec « Tout enregistrer ».

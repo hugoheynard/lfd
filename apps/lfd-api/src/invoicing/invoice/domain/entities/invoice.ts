@@ -18,11 +18,11 @@ import {
   assertNothingDueShape,
   assertPaymentMeans,
   assertTransferPayee,
-  assertPrepayment,
   assertSha256,
   assertTotals,
   assertWithinCorrected,
 } from "./invoice-invariants.js";
+import { amountDueCents, assertCardToPayDue, assertPrepayment } from "./invoice-prepayment.js";
 import {
   assertCorrectable,
   assertDates,
@@ -94,7 +94,7 @@ export class Invoice {
       input.seller,
       input.buyer,
       input.orders.map((order) => order.reference),
-      settlementKindOf(input.paymentMeans, input.nothingDue ?? false),
+      settlementKindOf(input.paymentMeans, input.nothingDue ?? false, input.prepayment !== null),
       { requirement: input.commitmentRequirement ?? null, commitment },
     );
     const orders = input.orders;
@@ -108,6 +108,7 @@ export class Invoice {
     assertPaymentMeans(input.paymentMeans);
     assertTransferPayee(input.paymentMeans, input.seller.creditorIban);
     assertPrepayment(number, input.issuedOn, input.paymentMeans, input.prepayment, input.vat);
+    assertCardToPayDue(number, input);
     return new Invoice(
       {
         bodyVersion: INVOICE_BODY_V2,
@@ -220,6 +221,7 @@ export class Invoice {
     assertPaymentMeans(state.paymentMeans);
     assertNothingDueShape(state.number, state, state.vat);
     assertPrepayment(state.number, state.issuedOn, state.paymentMeans, state.prepayment, state.vat);
+    assertCardToPayDue(state.number, state);
     if (state.documentSha256 !== null) {
       assertSha256(state.documentSha256);
     }
@@ -281,15 +283,17 @@ export class Invoice {
 
   /**
    * **Acquittée** : payée par carte à la commande, en entier — moyen figé
-   * carte ET déjà payé égal au TTC. Le paiement est un fait bancaire, pas une
-   * déclaration : ni le bureau ni le récap ne peuvent la dire impayée, un
+   * carte ET déjà payé égal au TTC arrondi (BT-114) : rien n'est dû. Le
+   * paiement est un fait bancaire, pas une déclaration : ni le bureau ni le
+   * récap ne peuvent la dire impayée, un
    * remboursement passe par un avoir. Une facture au moyen carte prépayée en
    * partie n'est pas acquittée : son reste se déclare comme les autres.
    */
   get isAcquitted(): boolean {
     return (
       this.state.paymentMeans?.code === BANK_CARD &&
-      this.state.prepayment?.amountCents === this.state.vat.totalCents
+      this.state.prepayment !== null &&
+      amountDueCents(this.state) === 0
     );
   }
 

@@ -14,6 +14,10 @@ export interface OrderSettlementCopy {
   readonly account: string;
   /** Notée au comptoir pour un particulier : il réglera à la caisse de la boutique. */
   readonly shopTill: string;
+  /** Déjà réglée à la caisse de la boutique : rien à régler au retrait. */
+  readonly shopTillPrepaid: string;
+  /** Réglée par une application tierce. */
+  readonly thirdPartyApp: string;
   /** Offerte par l'équipe : rien n'est dû, rien ne sera facturé. */
   readonly offered: string;
   /** Une commande interne d'un de nos restaurants : ni facturée, ni encaissée. */

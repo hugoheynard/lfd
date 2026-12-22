@@ -1,0 +1,75 @@
+:host {
+  flex: 0 1 26rem;
+  min-width: 0;
+}
+
+.opener,
+.closer {
+  display: none;
+}
+
+.field fold-combobox {
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label,
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  font-weight: var(--fold-weight-medium);
+}
+
+.detail,
+.kind {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-xs);
+}
+
+/* Écran étroit : une loupe, qui ouvre le champ sur toute la largeur de l'en-tête. */
+@media (max-width: 768px) {
+  :host {
+    flex: 0 0 auto;
+  }
+
+  .opener {
+    display: inline-flex;
+  }
+
+  .field {
+    display: none;
+  }
+
+  :host(.is-expanded) .field {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--fold-space-sm);
+    padding-inline: var(--fold-space-sm);
+    background: var(--fold-color-bg-header);
+  }
+
+  .closer {
+    display: inline-flex;
+  }
+}

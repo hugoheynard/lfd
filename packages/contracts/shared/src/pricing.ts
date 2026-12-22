@@ -1816,7 +1816,7 @@ export const POSED_MERCURIALE_STATUS_LABELS: Readonly<Record<PosedMercurialeStat
  */
 /**
  * Pourquoi le client ne peut plus commander l'article d'une ligne posée :
- * réservé à un autre compte (`plan-articles-sur-mesure.md`, Q1), ou hors de
+ * réservé à un autre compte (`le-sur-mesure.md`, Q1), ou hors de
  * la carte du sous-compte (`carte-des-sites.md`, § 3.6). Réservé
  * ailleurs l'emporte.
  */

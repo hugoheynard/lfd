@@ -374,7 +374,7 @@ d'usage (`USE_LABELS`).
 déclaré par le référentiel, lu par lot ; implémenté par le commerce
 (`lafoliecoffee/catalog/infrastructure/prisma-sale-reference-usage.ts`,
 `PrismaSaleReferenceUsage`) ; relié par
-`appBootstrap/sale-reference-usage.module.ts`. Le handler lit le port et
+`appBootstrap/wiring/pim/sale-reference-usage.module.ts`. Le handler lit le port et
 passe la réponse au domaine.
 
 **La lecture de l'écran** : `GET /pim/catalogue/products/:id/sale-unit-usage`
@@ -467,7 +467,7 @@ reporter »).
 - **Le trou du défaut** : une déclinaison passée au poids (son SKU jamais
   servi) qui devient ensuite le défaut se vend sous le SKU de la fiche, déjà
   vendu à la pièce. Il se ferme avec
-  [`plan-defaut-sous-sa-reference.md`](../../catalogue/plan-defaut-sous-sa-reference.md).
+  [`catalogue/les-declinaisons.md`](../../catalogue/les-declinaisons.md).
   D'ici là, ne pas faire d'une déclinaison au poids le défaut d'une fiche
   déjà vendue à la pièce.
 

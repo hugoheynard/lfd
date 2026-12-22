@@ -28,7 +28,7 @@ import { ConfirmCollectionReturnImportCommand } from "./confirm-collection-retur
  * refuse l'ensemble, en la nommant.
  *
  * Une transaction `ESS-…` retenue est rattachée à son prélèvement d'essai
- * (`attachTestReturn`) — jamais à un lot (plan `plan-prelevement-d-essai.md`).
+ * (`attachTestReturn`) — jamais à un lot (`prelevement-sepa.md` § 7 bis).
  *
  * Rend les retours enregistrés ET le compte rendu du fichier (Hugo,
  * 2026-10-23) : lues, enregistrées, déjà enregistrées, introuvables, écartées.

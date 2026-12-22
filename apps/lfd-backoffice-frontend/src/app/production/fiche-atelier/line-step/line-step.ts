@@ -3,6 +3,7 @@ import { FoldBadgeComponent, FoldButtonComponent } from 'fold-ng';
 
 import type { WorkshopLine, WorkshopStepState } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /**
  * **Une ligne d'étape** (`fournil/un-produit-sur-plusieurs-postes.md`,
@@ -18,7 +19,7 @@ import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 @Component({
   selector: 'app-line-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldBadgeComponent, FoldButtonComponent],
+  imports: [FoldBadgeComponent, FoldButtonComponent, OptionMention],
   templateUrl: './line-step.html',
   styleUrl: './line-step.scss',
   host: { '[class.is-done]': "state() === 'done'", '[class.is-red]': "state() === 'red'" },

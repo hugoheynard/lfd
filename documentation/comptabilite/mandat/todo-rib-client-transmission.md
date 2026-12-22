@@ -22,7 +22,7 @@
   et côté client (vérifié le 2026-10-08, `record-company-bank-account.ts`).
 - Passage par `vitruve` avant d'ouvrir le geste à tous les clients.
 - **Le PDF du mandat rend l'IBAN à qui porte un jeton owner/billing**
-  (ajouté le 2026-09-14, plan `plan-mandat-client.md` §6 #3). Assumé :
+  (ajouté le 2026-09-14, `le-mandat-cote-client.md`). Assumé :
   un mandat EPC porte l'IBAN du débiteur. Mais un jeton volé permet désormais
   de LIRE le compte, plus seulement de le remplacer — la question « prise de
   compte » ci-dessus s'élargit d'autant.

@@ -17,7 +17,7 @@ import { shopSkuOf } from "../domain/shop-sku.js";
  *
  * Sur `catalog_items` et non `catalog_entries` : c'est la table que la caisse
  * résout déjà, et la seule dont la famille porte une clé étrangère. Le SKU de
- * commande est le SKU de VENTE (`shopSkuOf`, `plan-declinaisons-en-vignette.md`) :
+ * commande est le SKU de VENTE (`shopSkuOf`, `les-declinaisons.md`) :
  * celui du produit pour le défaut, le sien pour une déclinaison montrée en
  * vignette — la même règle qu'à la résolution du prix (`CatalogBackedProductCatalog`). Un article retiré
  * n'est pas rangé (`STILL_SOLD`) : la caisse l'a déjà refusé, et le devis ne

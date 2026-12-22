@@ -27,7 +27,7 @@ import { SettlementFirstCardPaymentReader } from "./infrastructure/settlement-fi
  * **Global**, comme `CardPaymentModule` : un bloc métier n'atteint que le
  * canal (`payment/channels/requests/`). Le jeton `LinkableSubjects` n'est pas
  * fourni ici : la racine de composition le pose
- * (`appBootstrap/pay-link-feed.module.ts`), seule à connaître les blocs qui
+ * (`appBootstrap/wiring/payment/pay-link-feed.module.ts`), seule à connaître les blocs qui
  * possèdent un sujet payable par lien.
  */
 @Global()

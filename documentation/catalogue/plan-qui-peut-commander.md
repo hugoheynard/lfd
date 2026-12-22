@@ -1,9 +1,9 @@
 # Plan — « Qui peut le commander » : un seul réglage au Catalogue publié
 
 > 🟦 Décidé par Hugo le 2026-12-17. Lot 1 en production depuis le 2026-12-17. Remplace le lot F3
-> de [`plan-fin-du-sur-mesure.md`](plan-fin-du-sur-mesure.md), jamais déployé,
+> de [`le-sur-mesure.md`](le-sur-mesure.md), jamais déployé,
 > et déplace au commerce la case « Sur mesure » du référentiel (D1 de
-> [`plan-articles-sur-mesure.md`](plan-articles-sur-mesure.md), § 13).
+> [`le-sur-mesure.md`](le-sur-mesure.md), § 13).
 
 ## 1. En simple
 

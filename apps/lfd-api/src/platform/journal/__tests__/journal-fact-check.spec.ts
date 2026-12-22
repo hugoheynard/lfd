@@ -1,8 +1,7 @@
 import { JournalFactCheck, JournalFactNotCataloguedError } from "../journal-fact-check.js";
 
 /**
- * La vérification à l'écriture, dans ses deux modes (D2 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`) : stricte sous les
+ * La vérification à l'écriture, dans ses deux modes (D2 du * `documentation/journalisation/architecture-journalisation.md`) : stricte sous les
  * harnais de test, indulgente en production — où l'écart se signale et le fait
  * s'écrit quand même.
  */

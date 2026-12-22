@@ -6,7 +6,7 @@
  * - `deposited` — déposé dans CENET ;
  * - `cancelled` — retiré par l'équipe AVANT dépôt ;
  * - `rejected_by_bank` — déposé, puis son fichier entier refusé par la
- *   banque (accusé PSR1). Terminal (plan `plan-lot-rejete-par-la-banque.md`).
+ *   banque (accusé PSR1). Terminal (`procedure-de-prelevement.md` § 4.1 bis).
  */
 export type CollectionBatchStatus = "constituted" | "deposited" | "cancelled" | "rejected_by_bank";
 

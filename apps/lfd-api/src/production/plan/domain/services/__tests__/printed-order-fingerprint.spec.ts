@@ -34,6 +34,10 @@ const SHEET = {
   recurring: false,
   externalOrderNumber: null,
   crate: null,
+  customerPhone: "",
+  settlement: null,
+  addressNote: "",
+  procedure: [],
 };
 
 /**
@@ -84,6 +88,20 @@ describe("l'empreinte d'une commande imprimée", () => {
 
     expect(given).not.toBe(without);
     expect(changed).not.toBe(given);
+  });
+
+  it("sans consignes de l'adresse, l'empreinte reste celle d'avant elles ; avec, elle change", () => {
+    const without = printedOrderFingerprint(frozen("ord_1", { sheetDetails: SHEET }));
+    const noted = printedOrderFingerprint(
+      frozen("ord_1", { sheetDetails: { ...SHEET, addressNote: "Porte du fond" } }),
+    );
+    const steps = printedOrderFingerprint(
+      frozen("ord_1", { sheetDetails: { ...SHEET, procedure: [{ title: "Quai", body: "" }] } }),
+    );
+
+    expect(without).toBe(BEFORE_REFERENCE.withSheet);
+    expect(noted).not.toBe(without);
+    expect(steps).not.toBe(without);
   });
 
   it("ne dépend pas de ce que la fiche n'imprime pas : l'état de colisage", () => {

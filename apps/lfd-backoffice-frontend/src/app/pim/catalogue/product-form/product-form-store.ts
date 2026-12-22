@@ -728,7 +728,7 @@ export class ProductFormStore {
 
   /**
    * Personne ne s'est prononcé : la déclinaison se publie par précaution
-   * (`plan-allergenes-jamais-bloquants.md`, règle B).
+   * (`pim/data-model/05-allergenes-gs1-inco.md`, règle B).
    */
   readonly allergensUndeclared = computed(() => !hasDeclared(this.declaration()));
 
@@ -874,7 +874,7 @@ export class ProductFormStore {
   readonly variants: Signal<readonly Variant[]> = this.variantsValue;
 
   /**
-   * **La filiation d'un détachement** (`plan-gestes-de-declinaison.md`, G2) :
+   * **La filiation d'un détachement** (`les-declinaisons.md`, G2) :
    * d'où vient la fiche, et ce que ses déclinaisons archivées sont devenues.
    */
   private readonly lineageValue = signal<ProductLineageView>({ origin: null, detachedTo: {} });
@@ -1098,7 +1098,7 @@ export class ProductFormStore {
    *
    * Quelqu'un a affirmé qu'il n'y en avait aucun, et la fiche cite un
    * ingrédient qui en porte un. Plus un refus depuis le 2026-10-27 (règle A de
-   * `plan-allergenes-jamais-bloquants.md`) : l'état servi ajoute ce qui est
+   * `pim/data-model/05-allergenes-gs1-inco.md`) : l'état servi ajoute ce qui est
    * cité, et l'encart le dit dans ses propres mots.
    */
   readonly citedContradictsNone = computed(
@@ -1872,7 +1872,7 @@ export class ProductFormStore {
 
   /**
    * Publiée sans déclaration d'allergènes : un toast d'information, qui ne
-   * demande rien (`plan-allergenes-jamais-bloquants.md`, §2). Lu sur le
+   * demande rien (`pim/data-model/05-allergenes-gs1-inco.md`, §2). Lu sur le
    * constat du serveur, jamais recalculé ; une lecture en échec se tait — la
    * publication, elle, a réussi.
    */
@@ -1941,7 +1941,7 @@ export class ProductFormStore {
    * « Déclinaison 2 » ferait enregistrer le repli comme s'il était un nom.
    */
   readonly variantTabs = computed(() =>
-    // Une archivée n'est plus un onglet (`plan-gestes-de-declinaison.md`, G1) :
+    // Une archivée n'est plus un onglet (`les-declinaisons.md`, G1) :
     // elle se liste à part, sous la barre ({@link archivedVariants}).
     this.variants()
       .filter((variant) => !variant.isDiscontinued)
@@ -2123,7 +2123,7 @@ export class ProductFormStore {
    * **Rebaptise une déclinaison**, celle qu'on désigne — pas forcément celle
    * qu'on édite.
    *
-   * Son libellé INTERNE seulement (`plan-identite-de-declinaison.md`, I5) : le
+   * Son libellé INTERNE seulement (`les-declinaisons.md`, I5) : le
    * nom de boutique se change dans la carte « Identité de la déclinaison ».
    * Relecture complète après coup, comme pour l'ajout : peindre l'onglet
    * d'avance ferait croire à un enregistrement que le serveur peut refuser.
@@ -2148,7 +2148,7 @@ export class ProductFormStore {
 
   /**
    * **Le nom de boutique enregistré** par la carte « Identité de la
-   * déclinaison » (`plan-identite-de-declinaison.md`, § 3) — posé sur la
+   * déclinaison » (`les-declinaisons.md`, § 3) — posé sur la
    * déclinaison SANS relire la fiche : une relecture effacerait les brouillons
    * des autres cartes, que cette carte n'enregistre pas. L'onglet ne change pas,
    * il lit le libellé interne.

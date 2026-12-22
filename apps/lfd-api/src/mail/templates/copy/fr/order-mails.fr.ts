@@ -20,6 +20,8 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
       due: "Reste à régler",
       account: "Porté à votre compte",
       shopTill: "À régler en boutique",
+      shopTillPrepaid: "Réglée en boutique",
+      thirdPartyApp: "Réglée par une application",
       offered: "Offerte",
       inHouse: "Commande interne — sans facturation",
     },

@@ -33,7 +33,7 @@ export class DetachProductVariantCommand {
 }
 
 /**
- * **Fait d'une déclinaison un produit** (`plan-gestes-de-declinaison.md`, G2).
+ * **Fait d'une déclinaison un produit** (`les-declinaisons.md`, G2).
  *
  * Nouvel id, nouvelle référence produit tirée comme à la création, nouvel
  * article `<SKU>-1` ; tout ce que la déclinaison voyait est copié en propre

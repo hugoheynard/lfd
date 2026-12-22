@@ -92,9 +92,9 @@ caractères (migration `20261226090000`), pour ceux qui étaient plus longs.
 
 ### 2.5 À l'export
 
-Les pièces d'un client sans code restent à exporter ; l'écran les nomme et mène à
-« Codes comptables ». Aucun compte par défaut. L'émission des factures n'est pas
-touchée.
+Un client facturé sans code bloque l'export de sa société (Hugo, 2026-12-21) :
+l'écran nomme ses pièces et mène à « Codes comptables ». Aucun compte par défaut.
+L'émission des factures n'est pas touchée.
 
 ## 3. Où ça vit
 

@@ -260,7 +260,7 @@ export class AccountSettlementNotGrantedError extends BusinessError {
  * `documentation/pricing/centime-et-tva/le-prix-d-un-panier.md` §6) : la
  * saisie de l'équipe s'aligne sur ce que le client a dans son espace (lot P0,
  * `test/served-company-status.e2e-spec.ts`) — son tarif à elle depuis le
- * 2026-11-03 (`documentation/comptes-client/plan-suspendue-au-prix-pro.md`),
+ * 2026-11-03 (`documentation/comptes-client/pros-en-cours-d-inscription.md`),
  * règlement immédiat. Levée aussi quand c'est le PAYEUR qui est suspendu
  * (décision 2 du même plan). Distinct d'{@link AccountSettlementNotGrantedError} : la cause
  * n'est pas un crédit absent, et rouvrir un délai n'y changerait rien.

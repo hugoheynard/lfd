@@ -3,9 +3,11 @@
 > 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)** (étape 1),
 > qui prime sur ce plan là où ils divergent.
 
-> 📝 **Plan v3.1, à valider par Hugo** — le § 9 bis prime sur les §§ 2 à 8.
+> **État (vérifié le 2026-12-18)** : E1 à E6 bâtis et commités, sur `dev` — le bloc `src/legal-entities/`, la société dans son schéma (`20261203110000_la_societe_dans_son_schema`).
+
+> 📝 **Plan v3.1** — le § 9 bis prime sur les §§ 2 à 8.
 > **Plan v3** (2026-12-02, branche `feat/invoicing`).
-> Aucune ligne n'est bâtie. Migration de données, frontière, comptes
+> Migration de données, frontière, comptes
 > créanciers : contredit par `vitruve` (§ 9).
 >
 > La v3 remplace les v1 et v2 : **chaque affirmation du § 1 a été ouverte

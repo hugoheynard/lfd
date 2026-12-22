@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { PublicationSequence } from "../products/publication-sequence.js";
 
 /**

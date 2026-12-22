@@ -18,7 +18,7 @@ const PASSWORD_RESET_GESTURE = "account.request-password-reset";
 /**
  * **Envoie à la personne un lien pour changer son mot de passe** — son propre
  * compte, son propre geste (plan
- * `documentation/auth-inscription/plan-page-mon-profil.md`, §3).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »).
  *
  * ## Ce qu'il ne réutilise pas, et pourquoi
  *

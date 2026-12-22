@@ -91,7 +91,7 @@ describe('la barre d’actions du lot', () => {
     expect(node(fixture, '[data-download-file]')).not.toBeNull();
   });
 
-  /** Plan `plan-lot-rejete-par-la-banque.md` : sur un lot déposé seulement. */
+  /** `procedure-de-prelevement.md` § 4.1 bis : sur un lot déposé seulement. */
   it('« La banque a rejeté ce fichier » sur un lot déposé, jamais avant ni sans le droit', async () => {
     const deposited = await render(
       collectionBatch({ status: 'deposited', lastDownloadedAt: DOWNLOADED_AT }),

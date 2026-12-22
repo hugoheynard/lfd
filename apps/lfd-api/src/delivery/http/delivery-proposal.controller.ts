@@ -55,7 +55,7 @@ type ProposalQuery = z.infer<typeof proposalQuerySchema>;
 
 /**
  * **Le calculateur de tournée** — Livraison → Tournées → « Situer »,
- * « Proposer », « Appliquer » (`plan-preparation-de-tournee.md`, lot 7).
+ * « Proposer », « Appliquer » (`preparer-la-tournee.md`, lot 7).
  *
  * Sous `delivery_rounds`, sans droit neuf (L7-C7) : proposer se lit, situer et
  * appliquer écrivent — c'est de la composition. Il n'injecte que les bus.

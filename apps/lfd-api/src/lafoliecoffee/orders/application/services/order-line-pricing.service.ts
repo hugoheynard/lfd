@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { saleUnitOfLine, type OrderLineInput as OrderLineRequest } from "@lfd/contracts";
 
 import type { PricingParties } from "../../../pricing/domain/loaded-pricer.js";
+import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
+import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion-buyer-kind.js";
 
 /** La société servie, seule clé que le catalogue lit. */
 type ServedCompany = Pick<PricingParties, "companyId">;
@@ -12,6 +14,11 @@ type ServedCompany = Pick<PricingParties, "companyId">;
  * de la commande, jamais d'un corps de requête.
  */
 type ServedBuyer = Pick<PricingParties, "companyId" | "buyerKind"> & {
+  /**
+   * Le public des promotions quand il n'est pas la porte (cf. `OrderParties`) :
+   * c'est lui que les publics « invités » et « inscrits » lisent.
+   */
+  readonly promotionBuyerKind?: PromotionBuyerKind;
   /** L'équipe saisit : pas de minimum d'achat en pièces (cf. `OrderParties`). */
   readonly minimumsWaived?: boolean;
   /** L'équipe saisit : les articles « Équipe seulement » s'ouvrent (cf. `OrderParties`). */
@@ -201,7 +208,7 @@ export class OrderLinePricing {
    * soit tenue au minimum même qu'une ligne nouvelle. Un SKU sorti du
    * catalogue est ABSENT de la table rendue, jamais présent à `null`.
    *
-   * 🔴 **Réservation levée, ici seulement** (`plan-articles-sur-mesure.md`,
+   * 🔴 **Réservation levée, ici seulement** (`le-sur-mesure.md`,
    * § 5, Q4) : ces SKU sont déjà commandés par cette commande. Sans la levée,
    * un article dont la réservation a changé tomberait absent, et son minimum
    * serait sauté en silence (`ensureKeptMinimums`). Les lignes NOUVELLES
@@ -411,7 +418,7 @@ export class OrderLinePricing {
     // l'exigence que les deux s'accordent — `quote-order-parity` le tient, et
     // un e2e du rayon vérifie qu'il annonce ce que le devis chiffre.
     //
-    // Et le LECTEUR porte la société (`plan-articles-sur-mesure.md`, § 6) : un
+    // Et le LECTEUR porte la société (`le-sur-mesure.md`, § 6) : un
     // article réservé à un autre compte est refusé par son nom, un `hidden`
     // reste inconnu.
     const catalogue = loaded ?? (await this.catalog.resolveMany([...quantities.keys()], viewer));
@@ -432,7 +439,7 @@ export class OrderLinePricing {
       });
     }
     // Puis le TOTAL de chaque SKU contre le minimum de SA clientèle
-    // (`plan-quantite-minimale.md`, Q5) — la même audience que le prix, donc
+    // (`la-quantite-minimale.md`, Q5) — la même audience que le prix, donc
     // le même minimum que le rayon a annoncé. Devis et passation passent ici.
     // L'équipe n'y est pas tenue (décidé par Hugo le 2026-11-23).
     for (const [sku, quantity] of parties.minimumsWaived === true ? [] : quantities) {
@@ -500,7 +507,8 @@ export class OrderLinePricing {
         companyId: pricingCompanyOf(viewer),
         // La porte d'entrée de la route (L10) : un public « inscrits » ne
         // baisse le prix que derrière une route qui a résolu un `Principal`.
-        buyerKind: parties.buyerKind,
+        // Le public figé ou établi à la saisie d'une fiche l'emporte (B2).
+        buyerKind: promotionBuyerKindOf(parties),
       },
       at: requestedAt,
       caller,

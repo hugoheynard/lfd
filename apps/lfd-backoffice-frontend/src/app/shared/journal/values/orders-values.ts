@@ -143,6 +143,7 @@ export const CANCELLATION_REGIME = domain('régime d’une annulation', {
   due: 'Carte non réglée, paiement fermé chez Stripe',
   account: 'Au compte, ni facturée ni prélevée',
   paid: 'Payée par carte, remboursée',
+  shop_till_prepaid: 'Réglée à la caisse de la boutique, remboursée à la caisse',
 });
 
 /** Ce que l'annulation par l'équipe a fait du bon de fidélité (`order.cancelled`, lot C3b). */
@@ -309,6 +310,12 @@ export const DOSSIER_SHEET_ORDER = domain('ordre des fiches du dossier', {
   due_time_customer: 'Par heure prévue, puis par client',
 });
 
+/** Le format des retraits particuliers au dossier du jour (`production_display_settings.updated`). */
+export const DOSSIER_PUBLIC_PICKUP_LAYOUT = domain('format des retraits particuliers', {
+  sheets: 'Un bon par commande',
+  table: 'Un tableau par point de retrait',
+});
+
 /** Une partie retirée du dossier du jour (`production_display_settings.updated`). */
 export const DOSSIER_PART = domain('partie du dossier', {
   cover: 'Couverture',
@@ -444,6 +451,7 @@ export const ORDERS_VALUES: ValueFamily = {
     PRODUCTION_GROUPING,
     DOSSIER_LINE_ORDER,
     DOSSIER_SHEET_ORDER,
+    DOSSIER_PUBLIC_PICKUP_LAYOUT,
     DOSSIER_PART,
     PRODUCTION_TRACKING_LEVEL,
     PRODUCTION_TRANCHE_MODE,

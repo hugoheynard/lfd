@@ -17,13 +17,13 @@ export type { PricingParties } from "./loaded-pricer.js";
  * Trois points à lire avant de « corriger » ce fichier :
  *
  * 1. **`productSku` et `variantSku` valent le même SKU, et c'est le modèle.**
- *    Le tarif est À PLAT (Hugo, 2026-10-29, `plan-pro-voit-les-declinaisons.md`) :
+ *    Le tarif est À PLAT (Hugo, 2026-10-29, `les-declinaisons.md`) :
  *    toute décision — mercuriale, plancher, palier, promotion, engagement — vise
  *    UNE référence de vente et ne vaut que pour elle. Une décision posée sur
  *    `P-X-1` n'atteint pas `P-X-2` ; seul le tarif de BASE peut suivre le
  *    défaut, et c'est le référentiel qui le dit (`pricingFollowsDefault`), pas
  *    ce contexte. Il n'y a donc aucun SKU produit à poser ici : depuis la
- *    bascule du 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3), la
+ *    bascule du 2026-10-29 (`les-declinaisons.md`, L3), la
  *    référence produit ne vend plus rien, le défaut compris (`shopSkuOf`), et
  *    une portée `product:P-X` ne vise aucun article — l'éditeur la refuse
  *    (`assertOnSale`) et le garde-fou de la bascule a vérifié qu'il n'en

@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { SupportRequestView } from "@lfd/contracts";
+import type { SupportRequestView } from "@lfd/backoffice-contracts";
 
 import { SupportRequestRepository } from "../../domain/ports/support-request.repository.js";
 import { ListSupportRequestsQuery } from "./list-support-requests.query.js";

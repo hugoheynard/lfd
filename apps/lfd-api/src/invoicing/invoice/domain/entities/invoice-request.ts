@@ -1,3 +1,5 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
 import type { Invoice, IssueInvoiceInput, IssueStandaloneInvoiceInput } from "./invoice.js";
 import type { StandaloneCreditAmount } from "../services/standalone-credit-note.js";
 import type { InvoiceOrderReference } from "./invoice.types.js";
@@ -38,6 +40,14 @@ export interface CreditNoteRequest {
   readonly priorCreditNotes: readonly Invoice[];
   readonly orders: readonly InvoiceOrderReference[];
   readonly amountCents: number;
+  /**
+   * **La part de la facture que l'avoir ventile**, déjà nette des avoirs qui
+   * l'ont reprise — taux par taux, base et TVA. Absente : toute la facture,
+   * moins tous ses avoirs. Une facture qui constate plusieurs paiements la
+   * donne pour qu'un remboursement ne se ventile que sur ce qu'il rembourse ;
+   * l'avoir reste aussi borné par ce que toute la facture porte encore.
+   */
+  readonly part?: InvoiceVatBreakdown;
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
  * E2E des **opérations après déploiement** —
- * `documentation/ops/plan-operations-apres-deploiement.md`, § 5 et § 7.
+ * `documentation/ops/les-operations-apres-deploiement.md`
  *
  * Ce que seul ce niveau prouve : le mur (`ops_post_deploy` lu en base), la
  * simulation qui n'écrit que sa trace, l'application en tâche au nom de qui

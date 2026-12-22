@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { EmailAddress } from "../domain/value-objects/email-address.js";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
@@ -92,7 +93,8 @@ export class PrismaCompanyMemberRepository extends CompanyMemberRepository {
     super();
   }
 
-  async findAccountByEmail(email: string): Promise<KnownAccount | null> {
+  async findAccountByEmail(address: EmailAddress): Promise<KnownAccount | null> {
+    const email = address.value;
     // L'adresse ne se compare jamais telle quelle : `Jean@X.fr` et `jean@x.fr`
     // sont la même boîte, et deux identités pour une boîte, c'est deux mots de
     // passe pour une seule personne.

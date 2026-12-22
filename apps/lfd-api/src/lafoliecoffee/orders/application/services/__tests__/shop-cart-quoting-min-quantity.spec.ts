@@ -3,7 +3,7 @@ import { catalogItem, quotingOf, type QuotingSetup } from "./shop-cart-quoting.d
 
 /**
  * **Le devis contre la quantité minimale d'achat** —
- * `documentation/catalogue/plan-quantite-minimale.md`, Q5 : chaque clientèle
+ * `documentation/catalogue/la-quantite-minimale.md`, Q5 : chaque clientèle
  * son minimum, lu sur le TOTAL d'un SKU, refusé avant la passation par la même
  * règle qu'elle (`OrderLinePricing`, que la passation emprunte aussi).
  */

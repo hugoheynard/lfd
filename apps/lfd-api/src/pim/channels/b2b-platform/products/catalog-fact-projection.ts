@@ -73,7 +73,7 @@ export function projectProductFact(input: ProductFactInput): CatalogProductFactB
       continue;
     }
     // Chaque déclinaison est jugée et émise à SON audience (A5, A6 de
-    // `plan-audience-par-declinaison.md`) ; l'en-tête garde celle de la fiche.
+    // `les-declinaisons.md`) ; l'en-tête garde celle de la fiche.
     const own = effectiveAudience(variant.audience ?? null, product.audience, family.audience);
     const missing = variantGaps(variant, input.percents, input.rules, own);
     if (missing.length > 0) {

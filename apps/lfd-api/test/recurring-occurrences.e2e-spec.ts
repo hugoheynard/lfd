@@ -1,6 +1,6 @@
 /**
  * E2E — **les échéances en lignes**, par leur dépôt (`OccurrenceRepository`,
- * plan `plan-bloc-recurrent.md`, § 5) contre le vrai Postgres.
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`) contre le vrai Postgres.
  *
  * Ce que seul le vrai SQL prouve : l'écriture sous condition d'état — une
  * échéance passée est close, deux écrivains partis du même état n'écrivent

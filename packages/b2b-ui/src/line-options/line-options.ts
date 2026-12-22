@@ -152,5 +152,29 @@ export function lineOptionMentions(
   );
 }
 
+/**
+ * **Les options d'une ligne, telles que l'équipe les lit** — « Tranchage :
+ * 2 × tranché », les mêmes mots que les papiers du fournil et le bon de
+ * livraison : un groupe par segment, le compte devant le choix quand il ne
+ * vaut pas pour toute la ligne. Le libellé est celui du référentiel, son
+ * pluriel ne se fabrique pas. `''` : aucune option.
+ */
+export function staffOptionMention(
+  line: { readonly quantity: number; readonly saleUnit?: OrderSaleUnit | undefined },
+  options: readonly {
+    readonly groupName: string;
+    readonly choiceLabel: string;
+    readonly quantity: number;
+  }[] = [],
+): string {
+  const groups = new Map<string, string[]>();
+  for (const option of options) {
+    const whole = line.saleUnit === 'weight' || option.quantity >= line.quantity;
+    const said = whole ? option.choiceLabel : `${String(option.quantity)} × ${option.choiceLabel}`;
+    groups.set(option.groupName, [...(groups.get(option.groupName) ?? []), said]);
+  }
+  return [...groups].map(([name, choices]) => `${name} : ${choices.join(', ')}`).join(' · ');
+}
+
 /** Les mots du back-office, qui ne parle que français. */
 export const FRENCH_OPTION_WORDS: LineOptionWords = { some: 'dont {n} {label}' };

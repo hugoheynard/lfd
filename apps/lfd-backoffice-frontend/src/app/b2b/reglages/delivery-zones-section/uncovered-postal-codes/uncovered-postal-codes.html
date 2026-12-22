@@ -15,9 +15,10 @@
             }
             <span class="code-companies">
               @for (company of code.companies; track company.id; let last = $last) {
-                <a [routerLink]="['/comptes-clients', company.id, 'informations']">{{
-                  company.name
-                }}</a
+                <a
+                  [routerLink]="['/comptes-clients', company.id, 'informations']"
+                  [queryParams]="tabParams"
+                  >{{ company.name }}</a
                 >{{ last ? '' : ', ' }}
               }
               @if (others(code) > 0) {

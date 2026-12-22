@@ -81,6 +81,13 @@ describe("le bon figé à l'arrêt (E1b)", () => {
       // Une commande sans société ne donne pas de référence de commande.
       externalOrderNumber: null,
       crate: null,
+      // L'acheteur n'a pas de téléphone : rien n'est inventé.
+      customerPhone: "",
+      // Payée par carte à la passation.
+      settlement: { kind: "online", label: "Payé en ligne" },
+      // Un retrait : aucune adresse livrée, donc aucune consigne figée.
+      addressNote: "",
+      procedure: [],
     });
   });
 
@@ -112,6 +119,48 @@ describe("le bon figé à l'arrêt (E1b)", () => {
     const pages = await dossierPages();
     expect(orderSheetPage(pages)).toContain("Camille Durand");
     expect(pages.join("")).not.toMatch(/undefined/);
+  });
+});
+
+describe("les consignes de l'adresse au dossier", () => {
+  it("les colonnes figées se relisent, la note toujours imprimée, la procédure selon le réglage", async () => {
+    await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
+    await closePlan(ctx);
+    await ctx.drain();
+    // Ce que la clôture fige d'une livraison à consignes, posé sur la ligne
+    // pour éprouver la relecture et le papier.
+    await ctx.prisma.productionOrder.updateMany({
+      where: { serviceDay: SERVICE_DAY },
+      data: {
+        sheetAddressNote: "Porte du fond",
+        sheetDeliveryProcedure: [{ title: "Portail", body: "Code 1234" }],
+      },
+    });
+    await ctx
+      .asSub(STAFF)
+      .put("/admin/production/settings/display")
+      .send({ showSubcategories: false, dossierDeliveryProcedure: true })
+      .expect(204);
+
+    const day = await ctx.app.get(ProductionDayRepository).load(ServiceDay.of(SERVICE_DAY));
+    expect(day.orders[0]?.sheetDetails).toMatchObject({
+      addressNote: "Porte du fond",
+      procedure: [{ title: "Portail", body: "Code 1234" }],
+    });
+    const sheet = orderSheetPage(await dossierPages());
+    expect(sheet).toContain("Porte du fond");
+    expect(sheet).toContain("1. Portail");
+  });
+
+  it("refuse en base une procédure qui n'est pas une liste", async () => {
+    await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
+    await closePlan(ctx);
+    await expect(
+      ctx.prisma.productionOrder.updateMany({
+        where: { serviceDay: SERVICE_DAY },
+        data: { sheetDeliveryProcedure: { title: "Portail" } },
+      }),
+    ).rejects.toThrow(/production_order_sheet_delivery_procedure_shape/u);
   });
 });
 

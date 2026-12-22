@@ -18,8 +18,7 @@ import { PHRASES } from './phrases/phrase-registry';
 
 /**
  * **Le moteur de phrases** — un fait du journal devient ce qu'un humain lit :
- * une phrase en segments, et le détail de tout ce qu'elle n'a pas dit (plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, lot C).
+ * une phrase en segments, et le détail de tout ce qu'elle n'a pas dit (* `documentation/journalisation/architecture-journalisation.md`, lot C).
  *
  * Un point d'entrée pour les trois écrans qui relisent le journal — le Journal,
  * sa tranche fiscale, et l'historique d'une fiche : deux traductions d'un même

@@ -19,7 +19,7 @@
 
 > 🟡 **Bâti en partie le 2026-09-14, et pas tout à fait comme ce document le
 > dit.** Le premier consommateur est arrivé par
-> [`../auth-inscription/plan-inscription-pro-seule.md`](../auth-inscription/plan-inscription-pro-seule.md) : un seul
+> [`../auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`](../auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md) : un seul
 > flag, **boutique** (`closed` · `browse` · `order`), sous le nom
 > **« accès aux fonctionnalités »** (`lafoliecoffee/feature-access/`, contrat
 > `feature-access`). Ce qui suit reste le design d'origine ; voici ce qui en
@@ -43,6 +43,9 @@
 > `FeatureAccessGuard` avec lui. Il ne reste que `customerMandate`, gardé dans
 > ses propres handlers. Les lignes de base des clés retirées sont gardées et
 > signalées à l'écran (`unknown_key`), jamais appliquées.
+>
+> **Exemption par société** : la clé `orderPlanner` s'exempte société par
+> société — [`exemption-par-societe.md`](exemption-par-societe.md).
 
 ---
 

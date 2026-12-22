@@ -458,7 +458,7 @@ export interface B2bMails {
    * comportements d'Auth0 ne sont vérifiés nulle part chez nous : un ticket
    * émis invalide-t-il le mot de passe courant avant d'être suivi, révoque-t-il
    * les sessions, que rend-il sur une identité sociale (plan
-   * `documentation/auth-inscription/plan-page-mon-profil.md`, §7.2). Un e-mail
+   * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »). Un e-mail
    * parti est parti — on n'y écrit pas une rassurance qu'on n'a pas vérifiée.
    *
    * ⚠️ `staff.password-reset` en porte une, lui : « votre mot de passe actuel

@@ -18,6 +18,7 @@ export const GLOSSARY_PAY_LINK: Readonly<Record<string, string>> = {
   payee: 'Bénéficiaire',
   payer: 'Payeur',
   reference: 'Référence',
+  overdue: 'Échéance passée — « en retard »',
   unfinished: 'Paiement inachevé',
   paidTitle: 'Payé — titre',
   paidSubtitle: 'Payé — sous-titre',

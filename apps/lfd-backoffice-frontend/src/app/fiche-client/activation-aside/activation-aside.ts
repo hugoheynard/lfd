@@ -26,6 +26,8 @@ import type { CompanyStatus } from '@lfd/contracts';
  * suspendu : l'écran affirmait le contraire du badge d'en-tête, et rien
  * n'offrait de rendre l'accès.
  *
+ * Résilier n'est pas ici : ce geste définitif vit dans l'onglet Danger.
+ *
  * Composant de présentation — il ne décide rien. La fiche calcule ce qui bloque
  * (le même verdict que le serveur) ; ici on ne fait que le dire.
  */
@@ -71,8 +73,6 @@ export class ActivationAside {
   readonly reactivate = output<void>();
   /** Coupe l'accès d'un compte actif — derrière une confirmation. */
   readonly suspend = output<void>();
-  /** Clôt la relation (terminal) — derrière une confirmation. */
-  readonly terminate = output<void>();
 
   protected readonly pending = computed(() => this.status() === 'pending');
   protected readonly activatable = computed(() => this.canActivate() && !this.modeMissing());

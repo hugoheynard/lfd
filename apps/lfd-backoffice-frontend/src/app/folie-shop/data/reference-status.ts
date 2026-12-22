@@ -3,7 +3,7 @@ import type { FoldTabItem } from 'fold-ng';
 
 /**
  * Les deux onglets d'une liste du référentiel : en service, ou archivés. Les
- * éléments supprimés ne se listent nulle part (plan-catalogue.md, § 5.7).
+ * éléments supprimés ne se listent nulle part (le-catalogue.md, § 5.7).
  */
 export function statusTabs(archivedLabel: string): readonly FoldTabItem<FolieShopListedStatus>[] {
   return [

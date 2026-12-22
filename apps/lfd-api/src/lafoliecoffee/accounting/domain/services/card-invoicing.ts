@@ -45,6 +45,13 @@ export interface CardInvoiceCandidate {
    * que la commande n'est pas reçue.
    */
   readonly receivedOn: string | null;
+  /**
+   * Le jour du SOLDE (`orders.settled_on`, `AAAA-MM-JJ`, Paris) — celui qui
+   * range la commande dans une période de son payeur, donc dans une facture
+   * regroupée (`plan-facture-carte-regroupee.md`, § 3.1). `null` tant que le
+   * solde n'est pas posé.
+   */
+  readonly settledOn: string | null;
   /** Une facture 380 couvre déjà le bon. */
   readonly invoiced: boolean;
   /**
@@ -96,6 +103,12 @@ export interface CardInvoiceCandidate {
  *   d'ajustement ≠ total dû (le commandé avant la remise, le facturable
  *   après). Le remboursement réglé réveille la facture
  *   (`issue-card-invoice-on-refund-settled`) ;
+ * - `grouped` — soldée, d'un payeur dont les paiements par carte se
+ *   facturent regroupés par période, et la facture regroupée de sa période
+ *   n'a pas encore été tentée : elle partira à la clôture
+ *   (`plan-facture-carte-regroupee.md`, § 3.3, § 8.1). Placé après le solde
+ *   (il faut le jour de solde pour connaître la période) et avant l'argent :
+ *   l'émission regroupée rejuge l'argent de chaque commande ;
  * - `fully_refunded` — les retours et les remboursements hors plateforme
  *   couvrent le facturable : pas de vente. Un AJUSTEMENT n'y compte pas : il
  *   rend un trop-perçu, il n'annule rien de ce qui a été vendu.
@@ -107,6 +120,7 @@ export type CardInvoiceVerdict =
   | "awaiting_payment"
   | "awaiting_handover"
   | "awaiting_settlement"
+  | "grouped"
   | "blocked"
   | "fully_refunded";
 
@@ -149,8 +163,39 @@ export function outsideCardInvoicing(scope: CardInvoiceScope): boolean {
  *
  * Avant la remise, l'argent se juge au COMMANDÉ ; après, au FACTURABLE du
  * solde — la facture porte le livré.
+ *
+ * @param awaitsGroupedClosure la clôture dont la facture regroupée attend
+ *        cette commande (`CardGroupingResolver`) ; `null` — une facture par
+ *        commande, ou la facture regroupée de sa période déjà tentée. L'émission
+ *        regroupée rejuge chaque commande avec `null` : elle n'y entre que si
+ *        elle serait `issuable` seule.
  */
-export function cardInvoiceVerdict(candidate: CardInvoiceCandidate): CardInvoiceVerdict {
+export function cardInvoiceVerdict(
+  candidate: CardInvoiceCandidate,
+  awaitsGroupedClosure: Date | null = null,
+): CardInvoiceVerdict {
+  const unsettled = verdictBeforeSettlement(candidate);
+  const billable = candidate.billableCents;
+  if (unsettled !== null || billable === null) {
+    return unsettled ?? "awaiting_settlement";
+  }
+  if (awaitsGroupedClosure !== null) {
+    return "grouped";
+  }
+  return settledVerdict(candidate, billable);
+}
+
+/**
+ * **Le verdict atteint-il le regroupement ?** — la commande est pro, encaissée,
+ * retirée et soldée, pas encore facturée. Avant, lire le réglage du payeur ne
+ * servirait à rien : le verdict répond sans lui.
+ */
+export function reachesCardGrouping(candidate: CardInvoiceCandidate): boolean {
+  return verdictBeforeSettlement(candidate) === null;
+}
+
+/** Les verdicts qui tombent avant le solde ; `null` : la commande est soldée. */
+function verdictBeforeSettlement(candidate: CardInvoiceCandidate): CardInvoiceVerdict | null {
   if (candidate.invoiced) {
     return "already_invoiced";
   }
@@ -163,10 +208,11 @@ export function cardInvoiceVerdict(candidate: CardInvoiceCandidate): CardInvoice
   if (candidate.handedOverAt === null) {
     return moneySquares(candidate, candidate.totalCents) ? "awaiting_handover" : "blocked";
   }
-  const billable = candidate.billableCents;
-  if (billable === null) {
-    return "awaiting_settlement";
-  }
+  return candidate.billableCents === null ? "awaiting_settlement" : null;
+}
+
+/** L'argent d'une commande soldée, jugé sur son facturable. */
+function settledVerdict(candidate: CardInvoiceCandidate, billable: number): CardInvoiceVerdict {
   if (!moneySquares(candidate, billable)) {
     return "blocked";
   }
@@ -200,6 +246,15 @@ export const CARD_INVOICE_AWAITS_REFUND =
 /** La phrase d'une facture carte retirée dont le solde n'est pas posé (`awaiting_settlement`). */
 export const CARD_INVOICE_AWAITS_SETTLEMENT =
   "La facture attend que le solde de la commande soit posé (remise complète et jour de réception) ; elle partira seule au solde.";
+
+/**
+ * La phrase d'une facture carte qui attend la facture regroupée de sa
+ * période (`grouped`) : le jour de la clôture, à Paris (« JJ/MM »).
+ */
+export function cardInvoiceGroupedMessage(closureDay: string): string {
+  const [, month, day] = closureDay.split("-");
+  return `Facture regroupée à la clôture du ${day ?? ""}/${month ?? ""} : elle partira avec les autres commandes de la période.`;
+}
 
 /** Le moyen d'une facture carte (BG-16) — le code seul. */
 export const CARD_PAYMENT_MEANS: InvoicePaymentMeans = { code: BANK_CARD };

@@ -4,7 +4,7 @@ import type { TestSequence } from "./pain008-document.js";
 
 /**
  * **Les références SEPA d'un envoi d'essai** (plan
- * `plan-essai-a-plusieurs-debiteurs.md`, §1.2).
+ * `prelevement-sepa.md` § 7 bis).
  *
  * | Champ        | Forme                       | Longueur |
  * | ------------ | --------------------------- | -------- |

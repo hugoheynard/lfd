@@ -44,6 +44,8 @@ export interface AdminOrderListCriteria {
   readonly fulfillmentTo: string | null;
   /** Chaque mot doit se trouver dans l'un des champs cherchés. Vide = pas de recherche. */
   readonly searchTerms: readonly string[];
+  /** Le total TTC exact, en centimes ; `null` = pas de filtre. */
+  readonly totalCents: number | null;
   /** L'ordre de la liste. */
   readonly sort: AdminOrderSort;
   /** Reprendre strictement après cette ligne ; `null` = première page. */

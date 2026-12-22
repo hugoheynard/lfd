@@ -64,7 +64,7 @@ function removeConfirmLabels(): FoldInlineConfirmLabels {
  * qu'on enregistre. Les deux ont vécu en dialogues empilés faute de pouvoir le
  * dire dans une même coquille — un « Annuler » commun aurait laissé croire
  * qu'il défait un rattachement. Sur une page, chaque section porte son
- * comportement sans mentir (plan `plan-page-mon-profil.md` §0) ; la logique
+ * comportement sans mentir (`le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` ») ; la logique
  * ci-dessous est celle du lot C, mot pour mot, moins l'en-tête et le pied de
  * dialogue (§2).
  *
@@ -72,7 +72,7 @@ function removeConfirmLabels(): FoldInlineConfirmLabels {
  *
  * Ce n'est pas un refus, c'est qu'il n'y a **rien** à retirer : la Management
  * API ne délie que des identités secondaires (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, §9.6).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * Un bouton qui lèverait toujours ferait croire à une protection.
  *
  * ## L'adresse de connexion vit ICI (Hugo, 2026-09-22)

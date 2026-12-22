@@ -50,6 +50,15 @@ import {
 import { defaultPickupIdOf, particularPickupsOf } from '../particular-order-draft';
 import { ParticularPicker } from '../particular-picker/particular-picker';
 import { particularShelfOf } from '../particular-shelf';
+import { ParticularEmailAdd } from '../particular-email-add/particular-email-add';
+import { contactLineOf, hasEmailOf } from '../particular-contact';
+import {
+  chosenAppNameOf,
+  ParticularSettlementDraft,
+  settlementChoiceOf,
+  settlementMentionOf,
+  settlementPayloadOf,
+} from '../particular-settlement-draft';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -59,6 +68,8 @@ const PLACE_INTENT = 'place';
 /** Ce que rend une passation, l'une ou l'autre : la valeur offerte quand elle l'est. */
 interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
   readonly offeredTotalCents?: number;
+  /** Où l'argent est ou sera pris, dit à la confirmation. */
+  readonly settlementMention?: string;
 }
 
 /**
@@ -68,8 +79,10 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * D'abord LA personne, choisie à l'écran ; ensuite le panier, au retrait
  * seulement, au prix et aux promotions de son espace — la liste montre son
  * rayon public, le serveur les applique, le devis les confirme. Les briques sont celles de la saisie pro :
- * la colonne des articles, le panier, le flux du devis. Aucun champ de
- * règlement : notre système ne sait jamais que la commande est payée.
+ * la colonne des articles, le panier, le flux du devis. Le mode de règlement
+ * dit OÙ l'argent est ou sera pris, hors de chez nous
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.1) : notre système ne sait
+ * jamais que la commande est payée.
  *
  * Avec le droit d'offrir (`b2b_offer_order:write`), la même saisie offre la
  * commande (`la-commande-offerte.md`, § 2.10) : le motif, le retrait ou
@@ -90,6 +103,7 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     ParticularCart,
+    ParticularEmailAdd,
     ParticularPicker,
     RouterLink,
     SourceProduits,
@@ -116,6 +130,10 @@ export class ParticularOrderPage {
     this.permissions.can('b2b_offer_order:write') ? this.offerDraft : null,
   );
   private readonly offerDraft = new ParticularOfferDraft();
+  /** Le mode de règlement : à la caisse au retrait par défaut. */
+  protected readonly settlementDraft = new ParticularSettlementDraft();
+  protected readonly contactLineOf = contactLineOf;
+  protected readonly hasEmailOf = hasEmailOf;
   protected readonly state = signal<LoadState>('loading');
   /** La liste : le rayon du particulier seul, jamais le catalogue entier. */
   protected readonly catalogue = signal<readonly CatalogItemView[]>([]);
@@ -153,6 +171,12 @@ export class ParticularOrderPage {
       offer !== null && offer.offering() ? offerChoiceOf(offer) : null,
       this.cart.toPayloadLines(),
     );
+    if (body !== null && !body.offered) {
+      // Le règlement part tel que choisi ; incomplet, il ne part pas et le panier retient.
+      const settlement = settlementPayloadOf(settlementChoiceOf(this.settlementDraft));
+      const payload = settlement === null ? body.payload : { ...body.payload, settlement };
+      return { key: `false:${estimateKeyOf(payload)}`, payload: { offered: false, payload } };
+    }
     return body === null
       ? null
       : { key: `${String(body.offered)}:${estimateKeyOf(body.payload)}`, payload: body };
@@ -209,6 +233,11 @@ export class ParticularOrderPage {
     this.person.set(null);
   }
 
+  /** L'e-mail ajouté : la fiche relue remplace celle qu'on montrait. */
+  protected onEmailAdded(card: CounterParticularCard): void {
+    this.person.set(card);
+  }
+
   protected onAdd(line: ProposedLine): void {
     this.cart.add(
       {
@@ -243,7 +272,11 @@ export class ParticularOrderPage {
     try {
       const placed = await placing;
       this.placeIntents.done(PLACE_INTENT);
-      this.placed.set(placed);
+      const choice = settlementChoiceOf(this.settlementDraft);
+      this.placed.set({
+        ...placed,
+        settlementMention: settlementMentionOf(choice.mode, chosenAppNameOf(choice)),
+      });
     } catch (error: unknown) {
       this.placeError.set(
         httpErrorMessage(error, 'La commande n’a pas pu être enregistrée. Réessayez.'),
@@ -276,12 +309,13 @@ export class ParticularOrderPage {
     void this.router.navigateByUrl(returnTargetOf(this.retour()));
   }
 
-  /** Le client suivant : tout repart de zéro, sauf le point du comptoir. */
+  /** Le client suivant : tout repart de zéro, sauf le point du comptoir et le mode de règlement. */
   protected next(): void {
     this.placed.set(null);
     this.person.set(null);
     this.cart.clear();
     this.offerDraft.clear();
+    this.settlementDraft.nextCustomer();
     this.window.set(null);
     this.note.set('');
     this.requestedDate.set(tomorrowIso());

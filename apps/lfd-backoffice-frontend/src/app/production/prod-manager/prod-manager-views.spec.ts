@@ -38,7 +38,7 @@ describe('les onglets de Prod manager', () => {
   });
 });
 
-/** L'interrupteur du réassort (plan-interrupteur-du-reassort.md) : éteint, l'onglet disparaît. */
+/** L'interrupteur du réassort (interrupteur-du-reassort.md) : éteint, l'onglet disparaît. */
 describe('les onglets de Prod manager, réassort éteint', () => {
   it('retire « Réassorts » et garde le prévisionnel', () => {
     const views = permittedProdManagerViews(

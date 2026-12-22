@@ -128,6 +128,8 @@ function requestOf(ask: SupplementPricingAsk): PricingRequest {
       placedByUserId: origin.placedByUserId,
       placedByStaffId: ask.staffUserId,
       buyerKind: origin.buyerKind,
+      // Le public des promotions de l'origine, figé : le complément la prolonge (B1).
+      promotionBuyerKind: origin.promotionBuyerKind,
       exceedItemLimits: false,
       minimumsWaived: true,
       staffEntry: true,

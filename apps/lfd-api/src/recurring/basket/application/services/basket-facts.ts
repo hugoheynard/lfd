@@ -19,7 +19,7 @@ const ONCE_PER_BASKET: readonly RecurringBasketFactType[] = [
 
 /**
  * **Écrit le fait durable d'un geste sur un panier** (plan
- * `plan-bloc-recurrent.md`, § 6.2). À appeler DANS l'unité de travail du
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`). À appeler DANS l'unité de travail du
  * geste : le fait part ou tombe avec l'écriture, et le principal du site y
  * est lu sous le verrou de sa ligne.
  *

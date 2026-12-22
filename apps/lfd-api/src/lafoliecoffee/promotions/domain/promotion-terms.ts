@@ -67,7 +67,7 @@ export interface PromotionTerms extends PromotionWindow {
   /** Les libellés Particuliers / Pros, facultatifs (§ 15.12 Q2). */
   readonly audienceLabels: PromotionAudienceLabels;
   /**
-   * Le texte sur les vignettes (`plan-texte-de-la-vignette.md`) ; `null` = la
+   * Le texte sur les vignettes (`promotions.md`, § 2.20) ; `null` = la
    * boutique dit la valeur seule. Il ne change pas QUAND la mention s'affiche.
    */
   readonly tileText: PromotionTileText | null;

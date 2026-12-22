@@ -1,7 +1,7 @@
 import type { Prisma } from "../../platform/database/client/client.js";
 
 import type { LibraryPosition, LibrarySort } from "../domain/value-objects/library-order.js";
-import type { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import type { MediaPrismaService } from "../database/media-prisma.service.js";
 import { ASSET_COLUMNS, type AssetRow } from "./library-rows.js";
 import { dayValue } from "./series-day.js";
 

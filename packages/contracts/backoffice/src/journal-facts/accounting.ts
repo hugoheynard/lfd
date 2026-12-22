@@ -9,6 +9,7 @@ import { billingRhythmKindSchema } from "@lfd/contracts";
 import { mandateStatusSchema } from "@lfd/contracts";
 import { collectionMeansSchema } from "@lfd/contracts";
 import { freeChargeNatureSchema } from "../payment-link.js";
+import { cardGroupingSchema } from "../payer-card-invoicing.js";
 import { COLLECTION_FACTS } from "./collection.js";
 import { COLLECTION_TEST_FACTS } from "./collection-test.js";
 import { CARD_PAYMENT_FACTS } from "./card-payment.js";
@@ -185,7 +186,8 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
-   * Le MOYEN d'encaissement d'un payeur — prélèvement ou virement (plan
+   * Le MOYEN d'encaissement d'un payeur — prélèvement, virement ou carte par
+   * lien (plan
    * `le-paiement-par-virement.md`, V10) ; sujet : le payeur.
    * `effectiveAt` : la prochaine clôture de sa suite, ou la dernière passée
    * quand `immediate`. `cancelled` : le passage à `from` est annulé, `to`
@@ -201,6 +203,52 @@ export const ACCOUNTING_FACTS = {
       cancelled: z.boolean(),
       immediate: z.boolean(),
       reason: z.string().nullable(),
+    }),
+  ),
+  /**
+   * La FACTURE DES PAIEMENTS PAR CARTE d'un payeur — une par commande ou
+   * regroupée par période (`plan-facture-carte-regroupee.md`, § 3.2) ;
+   * sujet : le payeur. `effectiveAt` : la prochaine clôture de sa suite, ou
+   * la dernière passée quand `immediate`.
+   */
+  "payer.card_invoicing_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      legalEntity: named("legal_entity"),
+      from: cardGroupingSchema,
+      to: cardGroupingSchema,
+      effectiveAt: instant(),
+      immediate: z.boolean(),
+      reason: z.string(),
+    }),
+  ),
+  /**
+   * Le changement programmé de la facture des paiements par carte d'un payeur
+   * est annulé avant sa prise d'effet ; sujet : le payeur. `from` ne vaudra
+   * pas, `to` reste en vigueur.
+   */
+  "payer.card_invoicing_cancelled": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      legalEntity: named("legal_entity"),
+      from: cardGroupingSchema,
+      to: cardGroupingSchema,
+      effectiveAt: instant(),
+    }),
+  ),
+  /**
+   * La FACTURE REGROUPÉE des paiements par carte d'un payeur n'a pas pu
+   * partir à sa clôture (`plan-facture-carte-regroupee.md`, § 8.3) ; sujet :
+   * le payeur. `message` : le refus en clair. Ses commandes reçoivent chacune
+   * leur facture seule. JAMAIS un montant non facturé.
+   */
+  "payer.card_grouped_invoice_blocked": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      legalEntity: named("legal_entity"),
+      periodClosesAt: instant(),
+      periodLabel: z.string().min(1),
+      message: z.string().min(1),
     }),
   ),
   /** Le code comptable d'un payeur est validé, et figé ; sujet : le payeur. */

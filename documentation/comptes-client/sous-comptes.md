@@ -17,6 +17,9 @@ ses déclinaisons ».
 
 > 🟡 Un durcissement est en préparation : [`plan-compte-de-groupe-durcissement.md`](plan-compte-de-groupe-durcissement.md)
 > (2026-11-11) — ce qu'un site voit des factures, le suivi `billing`, la résiliation d'un site.
+>
+> Un site qui suit la facturation d'un principal actif s'active tout seul :
+> [`activation-automatique-des-sites.md`](activation-automatique-des-sites.md).
 
 ## 0. Ce qui existe
 
@@ -358,20 +361,17 @@ les gestes sur le RIB et le mandat (membership propre seulement), et la
 carte d'un site, réglée par l'`owner`/`admin` du principal seuls
 (`MANAGING_ROLES`).
 
-Le mur n'avait pas **deux** voies, comme ce paragraphe l'a dit jusqu'au
-2026-10-23, mais **une dizaine** : `resolveCompany`, puis un lecteur de rôle
-par contexte, chacun avec sa copie de la condition. Ils lisent tous, depuis S6,
-**la même requête** — `readCompanyStanding`
+Le mur n'a pas **deux** voies mais **une dizaine** : `resolveCompany`, puis
+un lecteur de rôle par contexte. Ils lisent tous **la même requête** — `readCompanyStanding`
 (`src/lafoliecoffee/shared/company-standing/infrastructure/read-company-standing.ts`) —
 et `lint:company-role-readers` refuse un lecteur de plus. La conception et ses
 décisions (Q1 : le détenteur du principal lit la facturation du site ; Q2 :
 les courriels « aux membres » d'un site restent ceux de ses memberships
-propres) sont dans [`plan-entrer-dans-ses-sites.md`](plan-entrer-dans-ses-sites.md),
-qui remplace la conception « À faire — S6 » écrite ici auparavant.
+propres) sont dans [`entrer-dans-ses-sites.md`](entrer-dans-ses-sites.md).
 
-Côté boutique, le sélecteur qui DÉCLARE un site reste à bâtir ; le serveur
-sert déjà la liste (`GET /me`, `reachableSites`) et admet un site atteint
-déclaré par l'en-tête d'espace de travail.
+Côté boutique, le sélecteur d'espace propose les sites atteints et DÉCLARE
+celui qu'on choisit ; le serveur sert la liste (`GET /me`, `reachableSites`)
+et admet un site atteint déclaré par l'en-tête d'espace de travail.
 
 🔴 **Aucune route client ne résout vers le principal.** La résolution sert
 aux lectures serveur (prix, payeur, prélèvement), jamais à répondre « mes
@@ -396,7 +396,7 @@ Back-office, `apps/lfd-backoffice-frontend/src/app/` :
   ligne par sous-compte, « Créer un sous-compte »
   (`panels/sub-account-panel/`), « Rattacher un compte client existant »
   (`panels/attach-sub-account-panel/`). La case « compte de groupe, sans
-  livraison » vit dans l'onglet Informations, sous l'identité
+  livraison » vit dans Informations › Identité
   (`group-account-card/`, déplacée le 2026-10-20). Sur un
   sous-compte : le bandeau « Site de / Entité rattachée à »
   (`parent-banner/`), la carte des sous-comptes floutée sous un cadenas
@@ -420,7 +420,7 @@ Back-office, `apps/lfd-backoffice-frontend/src/app/` :
   derrière un `fold-inline-confirm`, sous `b2b_companies:write`.
 - **Sur la fiche de l'enfant, en lecture** : `follow-parent-toggle/` dit
   l'état de chaque aspect et sa date, dans son onglet (Contacts dans
-  Informations, Tarif dans Tarifs via `pricing-follow/`), avec « Régler depuis
+  Informations › Utilisateurs, Tarif dans Tarifs via `pricing-follow/`), avec « Régler depuis
   _Principal_ » ; le bandeau renvoie au même endroit. La forme de prélèvement
   (`payer-billing-mode-card/`) et les impayés détachés
   (`detached-unpaid-card/`) restent sur la fiche du site.
@@ -486,16 +486,16 @@ de l'ancien. Rattacher et détacher, chacun en sa propre écriture, passent.
 
 ## 6. Les lots
 
-| Lot      | Contenu                                                                                                                                                                                                                                                                                                                                                                     | État                                                                                                                                                                                  |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **S1**   | migration §5 ; `Company` porte son parent ; `company_follows` et ses ports ; gestes staff sous le verrou ; e2e `sub-accounts`                                                                                                                                                                                                                                               | ✅                                                                                                                                                                                    |
-| **S2**   | écrans admin §4                                                                                                                                                                                                                                                                                                                                                             | ✅ (badge des commandes non confirmé)                                                                                                                                                 |
-| **S3**   | `pricingCompanyId` résolu à la date ; Q6 bâtie ; e2e `sub-account-pricing`                                                                                                                                                                                                                                                                                                  | ✅                                                                                                                                                                                    |
-| **A1**   | agrégation des commandes, son propre plan ([`../commandes/bon-et-pieces/plan-agregation-des-commandes.md`](../commandes/bon-et-pieces/plan-agregation-des-commandes.md))                                                                                                                                                                                                    | hors de cette doc                                                                                                                                                                     |
-| **S4-0** | lot de prélèvement figé, état d'encaissement par commande                                                                                                                                                                                                                                                                                                                   | ✅                                                                                                                                                                                    |
-| **S4**   | `billing` : trois formes, frappe sur l'identité résolue, mandat à la date de clôture, impayés détachés, checklist §2.1 bis, payeur copié, garde « payeur suspendu », routes client §3 ; e2e `sub-account-billing`, `cycle-statements-payer`                                                                                                                                 | ✅ pour l'essentiel ; 🟡 brouillon de cycle encore par société (§2.1 ter) ; 🟡 entrée « abonnements » non retrouvée (§2.3) ; 🟡 aucun écran client des impayés détachés (§2.1 quater) |
-| **S5**   | `contacts` : lecture combinée — la période s'écrit, aucun lecteur ne la lit                                                                                                                                                                                                                                                                                                 | 🟡 à faire                                                                                                                                                                            |
-| **S6**   | côté client : une requête de rôle effectif pour tous les lecteurs du mur, sélecteur, e2e (le principal agit dans un sous-compte ; un sous-compte ne voit ni le principal ni ses frères ; détacher coupe) — [`plan-entrer-dans-ses-sites.md`](plan-entrer-dans-ses-sites.md) ; la part COMMANDES : [`plan-commandes-des-sites.md`](plan-commandes-des-sites.md) (2026-10-21) | 🟡 serveur bâti le 2026-10-23, sélecteur à faire                                                                                                                                      |
+| Lot      | Contenu                                                                                                                                                                                                                                                                                                                                                 | État                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **S1**   | migration §5 ; `Company` porte son parent ; `company_follows` et ses ports ; gestes staff sous le verrou ; e2e `sub-accounts`                                                                                                                                                                                                                           | ✅                                                                                                                                                                                    |
+| **S2**   | écrans admin §4                                                                                                                                                                                                                                                                                                                                         | ✅ (badge des commandes non confirmé)                                                                                                                                                 |
+| **S3**   | `pricingCompanyId` résolu à la date ; Q6 bâtie ; e2e `sub-account-pricing`                                                                                                                                                                                                                                                                              | ✅                                                                                                                                                                                    |
+| **A1**   | agrégation des commandes, son propre plan ([`../commandes/bon-et-pieces/plan-agregation-des-commandes.md`](../commandes/bon-et-pieces/plan-agregation-des-commandes.md))                                                                                                                                                                                | hors de cette doc                                                                                                                                                                     |
+| **S4-0** | lot de prélèvement figé, état d'encaissement par commande                                                                                                                                                                                                                                                                                               | ✅                                                                                                                                                                                    |
+| **S4**   | `billing` : trois formes, frappe sur l'identité résolue, mandat à la date de clôture, impayés détachés, checklist §2.1 bis, payeur copié, garde « payeur suspendu », routes client §3 ; e2e `sub-account-billing`, `cycle-statements-payer`                                                                                                             | ✅ pour l'essentiel ; 🟡 brouillon de cycle encore par société (§2.1 ter) ; 🟡 entrée « abonnements » non retrouvée (§2.3) ; 🟡 aucun écran client des impayés détachés (§2.1 quater) |
+| **S5**   | `contacts` : lecture combinée — la période s'écrit, aucun lecteur ne la lit                                                                                                                                                                                                                                                                             | 🟡 à faire                                                                                                                                                                            |
+| **S6**   | côté client : une requête de rôle effectif pour tous les lecteurs du mur, sélecteur, e2e (le principal agit dans un sous-compte ; un sous-compte ne voit ni le principal ni ses frères ; détacher coupe) — [`entrer-dans-ses-sites.md`](entrer-dans-ses-sites.md) ; la part COMMANDES : [`commandes-des-sites.md`](commandes-des-sites.md) (2026-10-21) | ✅ bâti (serveur et sélecteur)                                                                                                                                                        |
 
 🔴 **Condition de mise en service** (inchangée) : aucun vrai site ne s'ouvre
 avant que S4 soit en ligne en production.

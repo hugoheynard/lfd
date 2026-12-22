@@ -8,6 +8,7 @@ export {
   offeredChoicesOnly,
   optionChoicesField,
   settleLineOptions,
+  staffOptionMention,
   withChoiceQuantity,
 } from './line-options';
 export type { LineOptionChoice, LineOptionWords } from './line-options';

@@ -8,7 +8,7 @@ import {
   linesToCarryAll,
 } from './detached-decisions-lines';
 
-/** L7 de `plan-pro-voit-les-declinaisons.md` : la ligne d’une décision restée sur l’ancienne référence. */
+/** L7 de `les-declinaisons.md` : la ligne d’une décision restée sur l’ancienne référence. */
 
 function view(over: Partial<SaleReferenceDecisionView> = {}): SaleReferenceDecisionView {
   return {

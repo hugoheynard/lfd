@@ -412,7 +412,7 @@ const CHOSEN_WINDOW = { start: "07:00", end: "08:00" };
 /**
  * Un créneau encore devant l'horloge de la scène (midi à Paris) : le
  * commercial ne prend pas sur la vitrine pour un créneau fini (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`).
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`).
  */
 const AHEAD_WINDOW = { start: "16:00", end: "17:00" };
 
@@ -1312,7 +1312,7 @@ describe("PlaceOrderForCustomerHandler — un site facturé à son principal", (
 
 /**
  * Les CGV figées sur une saisie de l'équipe (plan
- * `legal/plan-cgv-par-audience.md`, C4′) — celles de l'audience du CLIENT,
+ * `legal/cgv-par-audience.md`, « La version sur la commande ») — celles de l'audience du CLIENT,
  * pas du commercial. L'écran les dira « applicables », pas « acceptées ».
  */
 describe("PlaceOrderForCustomerHandler — les CGV en vigueur", () => {

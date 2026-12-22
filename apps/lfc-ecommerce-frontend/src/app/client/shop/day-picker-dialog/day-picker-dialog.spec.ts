@@ -73,7 +73,7 @@ describe('DayPickerDialog', () => {
     expect(closed).toEqual([TODAY]);
   });
 
-  /** Plan `plan-barre-qui-accompagne.md` : plus de pied à lui, la barre du panier l'est. */
+  /** `commandes/passation/parcours-de-service.md` : plus de pied à lui, la barre du panier l'est. */
   it('🔴 porte la barre du panier en pied, et pas de pied de dialogue', async () => {
     const { el } = await boot([{ pickupAddressId: null, date: '2026-10-28', orderUntil: null }]);
     expect(el.querySelector('app-cart-bar')).not.toBeNull();

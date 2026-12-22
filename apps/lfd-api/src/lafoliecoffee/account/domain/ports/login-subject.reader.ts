@@ -4,7 +4,7 @@
  * Une seule question, posée deux fois par le rattachement d'une méthode de
  * connexion : avant, pour refuser tout de suite ce qui ouvrirait déjà un autre
  * compte ; après, pour détecter qu'une ligne est apparue pendant le geste et
- * défaire le rattachement (plan `plan-rattachement-depuis-le-profil.md`, §9.4).
+ * défaire le rattachement (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  *
  * Port à part et non une méthode de plus sur le dépôt du profil (ISP) : son
  * seul consommateur ne sait ni écrire un profil, ni en lire un — il cherche un

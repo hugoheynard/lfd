@@ -16,6 +16,7 @@ const COLUMNS = {
   totalVatCents: 55,
   totalTtcCents: 1055,
   prepaidCents: null,
+  roundingCents: 0,
   paidOn: null,
   correctsInvoiceId: null,
   buyer: { name: "Café", legalForm: "SAS" },

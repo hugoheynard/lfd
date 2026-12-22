@@ -4,8 +4,7 @@ import type { JournalFact, JournaledEvent } from "../../../platform/journal/jour
 import type { LateFeeSetting } from "./late-fee-setting.js";
 
 /**
- * **Les faits de la surtaxe de commande tardive** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, 2026-09-19).
+ * **Les faits de la surtaxe de commande tardive** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, 2026-09-19).
  *
  * La surtaxe est ce qu'une dérogation coûte au client. Quand il la conteste —
  * « on m'a facturé 5 € de retard, qui a décidé ça ? » —, la question est ce que

@@ -5,7 +5,7 @@ import {
 } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus des déclinaisons et des axes (`plan-catalogue.md`, § 5.4, § 9.3).
+ * Les refus des déclinaisons et des axes (`le-catalogue.md`, § 5.4, § 9.3).
  * Un axe se nomme comme l'écran le dit : la taille, la couleur, le format.
  */
 

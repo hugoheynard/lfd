@@ -13,7 +13,7 @@ import { ADDRESS_POINT_KINDS } from "../delivery-address-suggestions.js";
 import { companyMemberRoleSchema } from "@lfd/contracts";
 import { fulfillmentMethodSchema } from "@lfd/contracts";
 import { recurrenceSchema, subscriptionStatusSchema } from "@lfd/contracts";
-import { supportChannelSchema } from "@lfd/contracts";
+import { supportChannelSchema } from "../support.js";
 import { companyContactModeSchema } from "../company-contact-note.js";
 import { COMMITMENT_TIMINGS } from "@lfd/contracts";
 import {
@@ -629,7 +629,7 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
 
   /**
    * Une méthode de connexion de plus ouvre le même compte — Google, demain
-   * Facebook (plan `plan-rattachement-depuis-le-profil.md`, R7 amendé §9.5).
+   * Facebook (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
    *
    * 🔴 **Pas le `sub`.** L'identifiant de la personne chez le fournisseur est
    * exactement ce que six déploiements ont sorti du journal

@@ -17,7 +17,7 @@ export class ChangeProductSlugCommand {
 }
 
 /**
- * Donne ou change l'adresse de la page du produit (`plan-catalogue.md`,
+ * Donne ou change l'adresse de la page du produit (`le-catalogue.md`,
  * § 5.9). L'ancienne reste à lui et redirige tant qu'il est en ligne ; une
  * adresse tenue ou tenue jadis par un autre produit, même supprimé, est
  * refusée — la base tient la course entre deux saisies.

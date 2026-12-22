@@ -57,7 +57,7 @@ dans **Mon profil**, et y gagne trois choses :
    déclencher pour lui-même.
 
 **✅ Les trois questions ouvertes sont tranchées** (2026-09-22), dans
-[`auth-inscription/plan-page-mon-profil.md`](../auth-inscription/plan-page-mon-profil.md) §4 :
+[`auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`](../auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md), « La page `/mon-profil` » :
 
 - **`/mon-compte` sans société** redirige vers `/mon-profil` au lieu de servir
   la porte pro. Une adresse servie reste servie ; elle change de destination ;
@@ -77,7 +77,7 @@ page ne déplace pas le problème, elle lui retire sa cause.
 dialog ») :
 
 - les **méthodes de connexion** ont leur plan —
-  [`auth-inscription/plan-rattachement-depuis-le-profil.md`](../auth-inscription/plan-rattachement-depuis-le-profil.md) ;
+  [`auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`](../auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md) ;
 - le **changement de mot de passe** était déjà noté dans
   [`auth-inscription/todo-profil-client-auth0.md`](../auth-inscription/todo-profil-client-auth0.md)
   — avec sa contrainte : ne jamais afficher le ticket, qui marquerait prouvée
@@ -124,8 +124,7 @@ arbitrage restant à faire, c'était un alignement manquant.
 
 **Trouvé par la bande** : en cherchant pourquoi le rattachement Google depuis le
 profil serait dangereux (plan
-[`auth-inscription/plan-rattachement-depuis-le-profil.md`](../auth-inscription/plan-rattachement-depuis-le-profil.md)
-§8.1, bloquant B-1 de `vitruve`). Le rattachement ne créait pas la fragilité, il
+[`auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`](../auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md), « Les méthodes de connexion », bloquant B-1 de `vitruve`). Le rattachement ne créait pas la fragilité, il
 la rendait visible.
 
 ✅ **Aligné le 2026-09-22.** Tests 984/984, code de sortie 0, build AOT vert,

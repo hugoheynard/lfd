@@ -9,7 +9,7 @@ export interface CollectionTestDebtorRequest {
 
 /**
  * Génère un envoi d'essai — un fichier, de un à dix de nos établissements
- * débités (plan `plan-essai-a-plusieurs-debiteurs.md`). Rend l'id de
+ * débités (`prelevement-sepa.md` § 7 bis). Rend l'id de
  * l'envoi ; son fichier se télécharge ensuite, ses lignes se relisent dans la
  * liste « Essais ».
  */

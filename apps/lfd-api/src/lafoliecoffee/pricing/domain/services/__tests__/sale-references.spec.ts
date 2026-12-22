@@ -1,6 +1,6 @@
 /**
  * **Une décision tarifaire ne vise que ce qui se vend** (L5 de
- * `plan-pro-voit-les-declinaisons.md`). Avant, une faute de frappe posait une
+ * `les-declinaisons.md`). Avant, une faute de frappe posait une
  * décision qui ne s'appliquait jamais, sans un mot.
  */
 import type { SaleReferenceStanding } from "../../ports/sale-reference.reader.js";

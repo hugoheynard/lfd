@@ -28,6 +28,7 @@ import {
   MemoryInvoiceById,
   SEPTEMBER_2026,
 } from "./issued-invoice-doubles.js";
+import { RecordingInvoicePayLinks } from "./invoice-pay-link-doubles.js";
 
 /** Comparé aux tampons des retenues seulement, jamais au mur. */
 export const NOTICE_NOW = new Date("2026-09-30T20:05:00.000Z");
@@ -97,6 +98,7 @@ export function noticeWorld(options: { readonly contacts?: PayerNoticeContacts }
     events,
     uow,
     mails,
+    new RecordingInvoicePayLinks(),
   );
   const holds = new MemoryInvoiceNoticeHolds();
   const documents = new RecordingDocuments();

@@ -16,7 +16,7 @@ import {
 } from "../../../revision/domain/entities/__tests__/revisable-order.fixture.js";
 
 /**
- * **La livraison sur stock** (plan `plan-livraison-du-jour-sur-stock.md`,
+ * **La livraison sur stock** (`limites-de-commande/jour-meme-sur-stock.md`,
  * § 4.1) : une `shelf` livrée passe quand la saisie de l'équipe en ouvre la
  * porte et qu'un point fait départ des tournées ; la commande fige ce point
  * comme vitrine source. « Aujourd'hui » est un paramètre de l'agrégat, comparé

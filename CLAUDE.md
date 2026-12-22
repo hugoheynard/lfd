@@ -202,7 +202,7 @@ src/
 │                   schéma `events`, sans clé étrangère. Transverse : chaque
 │                   événement nomme ses applications. N'importe que staff et
 │                   platform, IMPLÉMENTE `production/channels/events/` ; seule la
-│                   racine l'importe. Cf. evenements/plan-evenements.md
+│                   racine l'importe. Cf. evenements/les-evenements.md
 ├── legal-entities/ ▸ LA SOCIÉTÉ — l'entité émettrice, son compte créancier, le gel
 │                   du titulaire ; schéma `legal_entities`, sans clé étrangère.
 │                   Cf. comptabilite/facturation/plan-legal-entities.md
@@ -212,7 +212,7 @@ src/
 ├── folie-shop/   ▸ LA FOLIE SHOP — la seconde application, textile et goodies ;
 │                   schéma `folie_shop`, routes sous `/folie-shop`, aucune clé
 │                   étrangère. N'importe que staff, platform et les canaux de
-│                   media ; seule la racine l'importe. Cf. folie-shop/plan-catalogue.md
+│                   media ; seule la racine l'importe. Cf. folie-shop/le-catalogue.md
 ├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle ; schéma
 │                   `folie_event`, routes sous `/folie-event`, aucune clé étrangère.
 │                   Distincte de `events`. N'importe que staff, platform, les
@@ -224,7 +224,8 @@ src/
 │                   il OBSERVE et ne possède rien
 ├── platform/     ▸ TECHNIQUE PURE — zéro connaissance métier
 │                   auth, config, database, mailer, bus, http, errors, cache…
-├── appBootstrap/ racine de composition : AppModule + les bindings de ports
+├── appBootstrap/ racine de composition : AppModule à la racine ; les bindings de
+│                   ports dans wiring/<bloc>/, rangés par le bloc qui DÉCLARE le port
 ├── dev/          ▸ L'OUTILLAGE — semis de démonstration ; même bloc que la racine
 │                   pour la porte : semer demande de faire tourner les VRAIS handlers
 └── main.ts
@@ -343,7 +344,7 @@ d'un envoi remis sans avoir été colisé. `handover → packing` reste interdit
 [`documentation/fournil/la-fiche-d-atelier.md`](documentation/fournil/la-fiche-d-atelier.md) §3).
 La production DÉCLARE `OvenWaitingOrdersReader` dans `production/channels/packing/`
 et le colisage l'IMPLÉMENTE (`BoardOvenWaitingOrdersReader`), avec la règle de
-la Supervision (`awaitingProduction`) ; `appBootstrap/packing-feed.module.ts` les
+la Supervision (`awaitingProduction`) ; `appBootstrap/wiring/production/packing-feed.module.ts` les
 relie, comme `PackedOrdersReader`. Le fournil ne lit aucune table du colisage, il
 lit une réponse ; `production → packing` reste interdit. Une panne du colisage ne
 retient pas la fiche d'atelier : `waitingOrders` vaut `null` et la panne est
@@ -497,7 +498,7 @@ en désaccord sans que personne le sache (`durable-cross-block`).
   `ROLE_GRANTS` n'est qu'une graine (base vierge, dev, e2e) : le runtime ne la
   lit pas. Seule exception, datée : la bascule des droits par geste
   (`20261001130200`,
-  [`documentation/livraisons/droits/plan-droits-par-geste.md`](documentation/livraisons/droits/plan-droits-par-geste.md)).
+  [`documentation/livraisons/droits/droits-par-geste.md`](documentation/livraisons/droits/droits-par-geste.md)).
 - **L'environnement se lit uniquement via `AppConfig`** (`src/platform/config/`) —
   interdiction ESLint de `process.env` partout ailleurs, allowlist explicite.
 

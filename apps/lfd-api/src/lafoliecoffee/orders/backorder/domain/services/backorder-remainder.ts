@@ -1,3 +1,4 @@
+import type { MissingOption } from "../../../domain/entities/order-shortfall.js";
 import type { BackorderOriginLine } from "../ports/backorder-origin.reader.js";
 import { BackorderLine } from "../value-objects/backorder-line.js";
 
@@ -5,6 +6,8 @@ import { BackorderLine } from "../value-objects/backorder-line.js";
 export interface DepartedQuantity {
   readonly sku: string;
   readonly quantity: number;
+  /** Les options de ce qui n'est pas parti, dites par le coliseur ; absent : rien de dit. */
+  readonly missingOptions?: readonly MissingOption[];
 }
 
 /**
@@ -20,6 +23,7 @@ export function backorderRemainderOf(
   departed: readonly DepartedQuantity[],
 ): readonly BackorderLine[] {
   const departedBySku = new Map<string, number>();
+  const saidBySku = new Map(departed.map((line) => [line.sku, line.missingOptions]));
   for (const line of departed) {
     departedBySku.set(line.sku, (departedBySku.get(line.sku) ?? 0) + line.quantity);
   }
@@ -35,7 +39,9 @@ export function backorderRemainderOf(
   for (const [sku, { quantity, saleUnit }] of orderedBySku) {
     const left = quantity - (departedBySku.get(sku) ?? 0);
     if (left > 0) {
-      remainder.push(BackorderLine.of({ sku, quantity: left, saleUnit }));
+      remainder.push(
+        BackorderLine.of({ sku, quantity: left, saleUnit, options: saidBySku.get(sku) }),
+      );
     }
   }
   return remainder;

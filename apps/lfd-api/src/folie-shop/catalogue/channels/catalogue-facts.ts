@@ -1,5 +1,5 @@
 /**
- * **Les faits durables du catalogue** (`plan-catalogue.md`, § 6) : écrits
+ * **Les faits durables du catalogue** (`le-catalogue.md`, § 6) : écrits
  * dans la boîte d'envoi de la plateforme, dans la transaction de l'état, et
  * livrés à chaque `@DurableHandler` qui s'y abonne. Un fait que personne
  * n'écoute encore reste écrit, sans livraison : il ne retient rien. Leur nom

@@ -74,6 +74,9 @@ export class ClientFoot {
    */
   private readonly t = inject(ClientCopyService).t;
 
+  /** Le nom de la barre des mentions, dans la langue de la boutique. */
+  protected readonly mentionsLabel = computed(() => this.t().nav.legalMentions);
+
   /**
    * Chaque réseau s'ouvre dans un nouvel onglet, et son NOM le dit (RGAA 13.2,
    * lot A3) : le libellé visible en tête, « nouvel onglet » à la suite.
@@ -134,8 +137,7 @@ export class ClientFoot {
    * ouverture de la mention demandée.
    *
    * Les CGV ont leur dialogue : deux textes et un switch Particulier / Pro
-   * derrière un seul lien (plan `legal/plan-cgv-par-audience.md`, bandeau du
-   * 2026-10-15). Le même contenu vit à l'adresse `/cgv`.
+   * derrière un seul lien (doc `legal/cgv-par-audience.md`, Partie 1).   *  Le même contenu vit à l'adresse `/cgv`.
    *
    * ⚠️ Chargé à la demande : le pied de page est dans le paquet initial, et
    * le switch avec ses deux textes le faisait passer au-dessus du budget

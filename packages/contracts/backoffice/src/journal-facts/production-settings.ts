@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   DOSSIER_LINE_ORDERS,
+  DOSSIER_PUBLIC_PICKUP_LAYOUTS,
   DOSSIER_SHEET_ORDERS,
   HIDEABLE_DOSSIER_PARTS,
   PRODUCTION_GROUPINGS,
@@ -29,6 +30,8 @@ const dossierCopies = () =>
     functionSheets: count(),
     // Absent des faits écrits avant la partie « récupération de contenant ».
     crates: count().optional(),
+    // Absent des faits écrits avant le tableau des retraits particuliers.
+    pickupTable: count().optional(),
   });
 
 const closeSettings = () =>
@@ -47,7 +50,7 @@ const grouping = () => z.enum(PRODUCTION_GROUPINGS);
 /**
  * Le rangement du fournil. Les champs facultatifs sont absents des faits
  * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity`,
- * `true`, `reference` et aucune partie retirée.
+ * `true`, `reference`, aucune partie retirée, `sheets` et `false`.
  */
 const displaySettings = () =>
   payload({
@@ -57,6 +60,8 @@ const displaySettings = () =>
     dossierCalendar: z.boolean().optional(),
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
     dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
+    dossierPublicPickupLayout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
+    dossierDeliveryProcedure: z.boolean().optional(),
   });
 
 /** Le niveau de suivi du fournil et sa marge, en minutes. */
@@ -92,7 +97,7 @@ export const PRODUCTION_SETTINGS_FACTS = {
   /**
    * Le mode ou une heure a changé. `before` est le réglage en vigueur, défaut compris.
    * Retiré le 2026-10-21 : l'arrêt du plan suit l'heure limite générale, il
-   * n'a plus de mode ni d'heure à lui (`limites-de-commande/plan-une-seule-heure.md`
+   * n'a plus de mode ni d'heure à lui (`fournil/arret-du-plan.md`
    * §5). Les lignes écrites avant restent lisibles.
    */
   "production_settings.close_changed": retired(

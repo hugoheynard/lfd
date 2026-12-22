@@ -1,6 +1,6 @@
 /**
  * E2E — **la matrice des allergènes**, sur un vrai Postgres (plan
- * `documentation/pim/plan-matrice-des-allergenes.md`, lots AM1 et AM2).
+ * `documentation/pim/la-matrice-des-allergenes.md`).
  *
  * Ce que seul ce niveau prouve : la matrice lit ce que la base a recollé —
  * deux tables pour une déclaration, un drapeau d'alignement, le référentiel

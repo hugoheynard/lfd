@@ -42,7 +42,8 @@ function closeTerms(raw: unknown): Segment[] {
 
 /**
  * Ce qui a changé du rangement du fournil : le mode, les sous-catégories,
- * l'ordre des produits et des fiches du dossier, ses pages « par tranche horaire ». Un champ
+ * l'ordre des produits et des fiches du dossier, ses pages « par tranche horaire »,
+ * la procédure de livraison sur ses bons. Un champ
  * absent d'un fait ancien valait son défaut. Sans rien d'autre de changé, la
  * phrase dit les sous-catégories.
  */
@@ -75,6 +76,20 @@ function displayTerms(payload: Payload): Segment[] {
     ...(changed('dossierSheetOrder', 'reference')
       ? [
           `a classé les fiches de commande du dossier ${sheetOrderWords(payload['dossierSheetOrder'])}`,
+        ]
+      : []),
+    ...(changed('dossierPublicPickupLayout', 'sheets')
+      ? [
+          payload['dossierPublicPickupLayout'] === 'table'
+            ? 'a rangé les retraits particuliers du dossier en tableau'
+            : 'a rendu aux retraits particuliers du dossier un bon par commande',
+        ]
+      : []),
+    ...(changed('dossierDeliveryProcedure', false)
+      ? [
+          payload['dossierDeliveryProcedure'] === true
+            ? 'a fait imprimer la procédure de livraison sur les bons et BL du dossier'
+            : 'a retiré la procédure de livraison des bons et BL du dossier',
         ]
       : []),
     ...hiddenPartTerms(payload['dossierHiddenParts'], previous?.['dossierHiddenParts']),
@@ -263,6 +278,7 @@ const DOSSIER_COPY_PARTS: readonly (readonly [string, string])[] = [
   ['recap', 'totaux'],
   ['calendar', 'calendriers'],
   ['orders', 'fiches de commande'],
+  ['pickupTable', 'tableau des retraits particuliers'],
   ['deliveryNotes', 'BL'],
   ['resupplies', 'fiches de réassort'],
   ['functionSheets', 'fiches de fonction'],
@@ -355,6 +371,8 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       'dossierCalendar',
       'dossierSheetOrder',
       'dossierHiddenParts',
+      'dossierPublicPickupLayout',
+      'dossierDeliveryProcedure',
       'previous',
     ]),
   'production_tracking_settings.updated': (fact) =>

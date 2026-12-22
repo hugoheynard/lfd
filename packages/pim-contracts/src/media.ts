@@ -140,7 +140,7 @@ export interface MediaCarrierView {
  * `home` pour la porte de l'accueil) ; `operation` = une opération datée du
  * référentiel (`id` = sa clé), ou la copie que le commerce en a reçue au push.
  * `folie_shop_product` = un produit du catalogue de la Folie Shop (`id` = son
- * identifiant), dans une de ses galeries (`folie-shop/plan-catalogue.md`, § 5.8).
+ * identifiant), dans une de ses galeries (`folie-shop/le-catalogue.md`, § 5.8).
  * `folie_shop_collection` = une collection de la Folie Shop (`id` = son
  * identifiant), par son image de couverture (même plan, § 5.11).
  * `folie_event_theme` = un thème de Folie Event (`id` = son identifiant), par

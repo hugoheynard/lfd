@@ -22,6 +22,17 @@ describe("settlementRegimeOf", () => {
   it("le lieu prime, même sur un total nul", () => {
     expect(settlementRegimeOf("not_required", 0, "shop_till", false, null)).toBe("shop_till");
   });
+  /**
+   * Régression : un lieu neuf tombait dans « au compte » (son statut est
+   * `not_required`), donc l'annulation disait « rien ne sera facturé ».
+   */
+  it.each(["shop_till_prepaid", "third_party_app"] as const)(
+    "🔴 un règlement hors système %s est son propre régime, jamais « au compte »",
+    (venue) => {
+      expect(settlementRegimeOf("not_required", 1250, venue, false, null)).toBe(venue);
+      expect(settlementRegimeOf("not_required", 0, venue, false, "account")).toBe(venue);
+    },
+  );
   it("🔴 une commande interne est « interne », ni offerte ni au compte", () => {
     expect(settlementRegimeOf("not_required", 0, null, "in_house", null)).toBe("in_house");
   });

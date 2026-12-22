@@ -17,7 +17,7 @@ export type AppSpaceKey =
  * qui entre et qui peut quoi. L'espace ouvert se lit sur
  * l'adresse, jamais dans un état retenu : un lien collé, une notification de
  * la cloche ou le bouton « précédent » ouvrent le bon menu sans rien savoir du
- * sélecteur (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.4).
+ * sélecteur (`documentation/comptabilite/les-espaces-du-back-office.md`).
  */
 export interface AppSpace {
   readonly key: AppSpaceKey;
@@ -55,7 +55,7 @@ export const APP_SPACES: readonly AppSpace[] = [
   },
   {
     // La seconde application, textile et goodies : un espace à elle, pas une
-    // rubrique du référentiel du café (folie-shop/plan-catalogue.md, § 8.0).
+    // rubrique du référentiel du café (folie-shop/le-catalogue.md, § 8.0).
     key: 'folie-shop',
     label: 'Folie Shop',
     description: 'Textile et goodies',

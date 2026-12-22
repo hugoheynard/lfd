@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 /**
  * E2E : **la journée de production entre au journal** — sa clôture, son
- * retirage et le réglage des contenants, dans la transaction du geste (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche (d),
+ * retirage et le réglage des contenants, dans la transaction du geste (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (d),
  * 2026-09-19).
  *
  * Ce que seule cette suite prouve, contre du vrai SQL :

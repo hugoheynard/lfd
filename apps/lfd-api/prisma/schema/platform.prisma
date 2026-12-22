@@ -2,7 +2,7 @@
 // PLATFORM — la boîte d'envoi, aucune connaissance métier
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Plan `documentation/journalisation/plan-boite-d-envoi.md`, lot BE1 (§7 et §8).
+// Doc `documentation/journalisation/la-boite-d-envoi.md`.
 // Code dans `src/platform/outbox/`. Le `type` et la `payload` d'un fait sont
 // des VALEURS opaques ici : le schéma ne sait pas ce qu'est une commande.
 

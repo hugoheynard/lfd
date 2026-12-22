@@ -84,6 +84,7 @@ export const REGIME_LABELS: Readonly<Record<ObservedCancellationRegime, string>>
   due: 'Par carte, pas encore réglée',
   account: 'Au compte',
   paid: 'Payée par carte',
+  shop_till_prepaid: 'Prépayée en boutique',
 };
 
 /** « Au compte — 42,50 € », et ce que la carte a encaissé quand elle a encaissé. */
@@ -105,6 +106,8 @@ export function seenAfter(seen: ObservedCancellationSeenView): string {
       return 'Annulée — la ligne d’encaissement est fermée : ni facturée, ni prélevée.';
     case 'paid':
       return 'Annulée — ce qui reste encaissé par carte est remboursé.';
+    case 'shop_till_prepaid':
+      return 'Annulée — le remboursement se fait à la caisse de la boutique.';
   }
 }
 

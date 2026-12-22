@@ -45,7 +45,7 @@ export function movedImages(
 }
 
 /**
- * **Une galerie du produit** (`plan-catalogue.md`, § 5.8) — la générale, ou
+ * **Une galerie du produit** (`le-catalogue.md`, § 5.8) — la générale, ou
  * celle d'une couleur, dont la première image sert de vignette dans les
  * listes. Les images viennent de la médiathèque (`ProductImagePicker`, lue au
  * geste seulement) ; l'ordre se règle en glissant une image, ou au clavier

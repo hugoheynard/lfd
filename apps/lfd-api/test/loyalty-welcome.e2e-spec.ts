@@ -1,6 +1,6 @@
 /**
- * E2E du **bonus de bienvenue** (lot C du plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`) :
+ * E2E du **bonus de bienvenue** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`) :
  * une personne qui devient un compte, adresse prouvée, reçoit les points du
  * réglage — une fois, quel que soit le nombre de passages.
  *

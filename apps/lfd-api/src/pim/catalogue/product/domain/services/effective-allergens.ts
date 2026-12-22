@@ -18,7 +18,7 @@ export interface EffectiveAllergens {
 
 /**
  * **L'UNIQUE application des deux règles** de
- * `documentation/pim/plan-allergenes-jamais-bloquants.md` (2026-10-27) —
+ * `documentation/pim/data-model/05-allergenes-gs1-inco.md` (2026-10-27) —
  * l'activation, la projection vers le commerce et la fiche la lisent toutes.
  *
  * - **A** — ce que la composition cite est déclaré : les codes cités entrent

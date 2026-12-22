@@ -115,9 +115,9 @@ export interface PromotionAudienceFacts {
  * suspendue), et non plus sur `audienceOf` : depuis le 2026-11-05, la
  * clientèle d'une société en attente est `b2b`, et une promotion « pros
  * actifs » déjà posée aurait admis les pending sans que personne l'ait
- * décidé (`documentation/comptes-client/plan-pros-en-cours-d-inscription.md`,
- * § 0 bis, point 1). Une suspendue est admise partout où l'active l'est
- * (Hugo, 2026-11-03, `plan-suspendue-au-prix-pro.md` § 5).
+ * décidé (`documentation/comptes-client/pros-en-cours-d-inscription.md`,
+ * « Les promotions »). Une suspendue est admise partout où l'active l'est
+ * (Hugo, 2026-11-03, `pros-en-cours-d-inscription.md`, « La société suspendue »).
  */
 export function audienceAdmits(
   audience: PromotionAudience,

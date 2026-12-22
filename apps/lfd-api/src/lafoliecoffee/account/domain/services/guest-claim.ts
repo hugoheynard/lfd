@@ -2,9 +2,9 @@ import { signInRouteOfSubject, type SignInRoute } from "../value-objects/sign-in
 
 /**
  * **Les connexions dont la preuve d'adresse est établie** — les seules qui
- * rattachent une fiche invité (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * R1 et §7 S6).
+ * rattachent une fiche invité (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter).
  *
  * - `email_code` : la connexion par code (`email|…`) — le code a été reçu dans
  *   la boîte, c'est la preuve même ;

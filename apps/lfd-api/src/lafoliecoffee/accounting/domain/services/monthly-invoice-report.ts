@@ -26,4 +26,17 @@ export interface MonthlyInvoiceReport {
    * de facture, ils attendent leur numéro d'engagement.
    */
   readonly quoted: number;
+  /**
+   * Les factures des paiements par carte regroupées de cette clôture
+   * (`plan-facture-carte-regroupee.md`, § 3.4) — comptées à part : acquittées,
+   * elles ne doivent rien et n'entrent pas dans le lot. Une clôture qui n'émet
+   * qu'elles a pourtant émis.
+   */
+  readonly cardGrouped: CardGroupedReport;
+}
+
+/** Les factures carte regroupées d'un passage : émises, et payeurs signalés. */
+export interface CardGroupedReport {
+  readonly issued: readonly { readonly payerCompanyId: string; readonly number: string }[];
+  readonly blocked: readonly { readonly payerCompanyId: string; readonly message: string }[];
 }

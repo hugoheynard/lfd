@@ -11,7 +11,7 @@ import type { BillingRhythmKind } from "@lfd/contracts";
 /**
  * `rejected_by_bank` : déposé, puis son fichier entier refusé par la banque
  * (accusé PSR1) — terminal, pas plus vivant qu'un lot annulé (plan
- * `documentation/comptabilite/prelevement/plan-lot-rejete-par-la-banque.md`).
+ * `documentation/comptabilite/prelevement/procedure-de-prelevement.md` § 4.1 bis).
  */
 export type CollectionBatchStatusView =
   "constituted" | "deposited" | "cancelled" | "rejected_by_bank";

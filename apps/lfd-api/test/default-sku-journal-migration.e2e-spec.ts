@@ -1,6 +1,6 @@
 /**
  * E2E de la **migration du journal** — `20261030100000_le_journal_parle_la_reference_de_vente`,
- * rejouée (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, § 16 :
+ * rejouée (`documentation/catalogue/les-declinaisons.md`, § 16 :
  * décision de Hugo du 2026-10-30, sur le précédent `tax_rate.*` → `vat_rate.*`).
  *
  * Ce que seul ce niveau prouve : sur le VRAI `growth.activity_events`, un fait

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type {
+  InHouseMonthValueView,
   InHouseOrderView,
   InHousePointageView,
   InHouseRestaurantView,
@@ -14,6 +15,8 @@ import {
   FoldDataTableComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
+  FoldFieldComponent,
+  FoldFieldListComponent,
   FoldIconComponent,
   FoldLinkComponent,
   FoldLoadingStateComponent,
@@ -36,7 +39,9 @@ import { day, euros } from '../../invoice-dossier-format';
 import { countOf, draftMarksOf, POINTAGE_GAP_LABELS } from '../../pointage-wording';
 import { matchesClient } from '../client-search';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
+import { inHouseMonthCsv, inHouseMonthFileName } from '../in-house-csv';
 import { shiftMonth } from '../shift-month';
+import { saveBlob } from '../../../shared/download/save-blob';
 import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
 /** Une commande interne telle que la table l'écrit : le gabarit n'indexe rien. */
@@ -63,6 +68,26 @@ export interface InHouseCard {
   readonly subtitle: string;
   readonly lines: readonly InHouseLine[];
   readonly pointable: readonly InHouseLine[];
+  /** Le total du mois, écrit : HT, TVA par taux, TTC. */
+  readonly value: InHouseCardValue;
+}
+
+/** Le total du mois d'un restaurant, tel que sa carte l'écrit. */
+export interface InHouseCardValue {
+  readonly ht: string;
+  readonly vat: readonly { readonly label: string; readonly amount: string }[];
+  readonly ttc: string;
+}
+
+function cardValueOf(value: InHouseMonthValueView): InHouseCardValue {
+  return {
+    ht: euros(value.htCents),
+    vat: value.vatByRate.map((share) => ({
+      label: `TVA ${String(share.rate).replace('.', ',')} %`,
+      amount: euros(share.vatCents),
+    })),
+    ttc: euros(value.ttcCents),
+  };
 }
 
 const COLUMNS: readonly FoldTableColumn[] = [
@@ -118,6 +143,7 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
             : `${countOf(restaurant.toPoint, 'commande à pointer', 'commandes à pointer')}`,
         lines,
         pointable: lines.filter((line) => line.pointable),
+        value: cardValueOf(restaurant.monthValue),
       };
     });
 }
@@ -142,6 +168,8 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
     FoldDataTableComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
+    FoldFieldComponent,
+    FoldFieldListComponent,
     FoldIconComponent,
     FoldLoadingStateComponent,
     OrderAdjustmentGestures,
@@ -210,6 +238,16 @@ export class InHouseTab {
         httpErrorMessage(caught, 'Les commandes des restaurants n’ont pas pu être lues.'),
       );
     }
+  }
+
+  /** « Exporter le mois » : le relevé valorisé, depuis la vue déjà lue. */
+  protected exportMonth(): void {
+    const view = this.view();
+    if (view === null) {
+      return;
+    }
+    const csv = inHouseMonthCsv(view);
+    saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), inHouseMonthFileName(view.month));
   }
 
   /** « Pointer » : une commande, ou toutes celles qui se pointent dans la carte. */

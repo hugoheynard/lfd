@@ -33,12 +33,14 @@ export type ClosureInvoiceStatusView =
 export type ClosureInvoiceDayKindView = "issued" | "planned" | "before" | "shelved";
 
 /**
- * Comment une facture se règle : prélèvement, virement, ou rien à payer (un
- * total nul). Figé sur une facture émise ; celui de la période du payeur pour
- * une facture à venir.
+ * Comment une facture se règle : prélèvement, virement, carte (code 48), ou
+ * rien à payer (un total nul). Figé sur une facture émise ; celui de la
+ * période du payeur pour une facture à venir. `card` n'est servi que sur une
+ * facture émise ; un front le lit avant que l'API ne l'envoie (étendre, puis
+ * servir).
  */
 export interface ClosureInvoicePaymentView {
-  readonly means: "sepa_debit" | "bank_transfer" | "nothing_due";
+  readonly means: "sepa_debit" | "bank_transfer" | "card" | "nothing_due";
   /** La RUM ; `null` sous `sepa_debit` : mandat manquant, elle ne sera pas prélevée. */
   readonly mandateReference: string | null;
 }

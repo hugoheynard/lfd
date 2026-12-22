@@ -146,7 +146,7 @@ export class PrismaPricingBoardReader extends PricingBoardReader {
     //
     // La clé est le SKU de VENTE (`shopSkuOf`) des deux côtés : l'historique
     // se lit par article depuis la bascule du défaut sous sa référence
-    // (`plan-defaut-sous-sa-reference.md`, L3, 2026-10-29). Il se lisait par
+    // (`les-declinaisons.md`, L3, 2026-10-29). Il se lisait par
     // SKU produit, qui coïncidait avec la vente du seul défaut.
     //
     // Seul le PRIX est repris du passé, pas le taux : le sujet de ce tableau est

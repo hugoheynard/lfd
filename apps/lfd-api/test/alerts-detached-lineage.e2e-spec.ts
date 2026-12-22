@@ -1,6 +1,6 @@
 /**
  * E2E — **les alertes suivent la lignée d'une déclinaison détachée**
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L7d-bis).
+ * (`documentation/catalogue/les-declinaisons.md`, L7d-bis).
  *
  * Ce que seul ce niveau prouve : qu'après un détachement par le référentiel,
  * relayé au commerce, l'évaluation d'un panier sous la nouvelle référence lit

@@ -13,7 +13,7 @@ const orderDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "jour attendu au 
 /**
  * **« Mes commandes » d'une société, sites compris** — `GET
  * /companies/:companyId/orders?site=…` (plan
- * `documentation/comptes-client/plan-commandes-des-sites.md`, lot C1,
+ * `documentation/comptes-client/commandes-des-sites.md`,
  * 2026-10-21).
  *
  * `site` filtre sur UNE société : le principal lui-même ou l'un de ses sites
@@ -24,7 +24,7 @@ export const companyOrdersQuerySchema = z.object({
   site: z.string().min(1).optional(),
   /**
    * Bornes INCLUSES sur le jour de retrait/livraison (`requested_delivery_date`)
-   * — plan `documentation/commandes/boutique/plan-recapitulatif-des-commandes.md`, §6.6.
+   * — `documentation/commandes/boutique/le-recapitulatif-des-commandes.md`
    * Une commande sans date sort de la liste dès qu'une borne est posée.
    */
   from: orderDaySchema.optional(),

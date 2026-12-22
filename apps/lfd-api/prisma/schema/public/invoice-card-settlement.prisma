@@ -1,0 +1,29 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Le règlement d'une facture par carte, payée par son lien.
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/invoicing/` (`InvoiceSubjectSettlement.onPaid`). Une
+// facture, un règlement : seul `refunded_cents` change, rien ne s'efface
+// (déclencheur `invoice_card_settlement_guard`, migration
+// `20261226130000_le_reglement_carte_de_la_facture`). C'est la seule lecture
+// de « réglée par carte » d'une facture à payer
+// (`documentation/comptabilite/facturation/plan-facture-payee-par-lien.md`, § 4).
+
+/// Une facture (380, moyen 48) réglée par un paiement par carte.
+model InvoiceCardSettlement {
+  /// Une facture, un règlement.
+  invoiceId     String   @id @map("invoice_id")
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// L'identifiant du paiement de `payment.card_payment`, OPAQUE : sans clé étrangère.
+  cardPaymentId String   @unique @map("card_payment_id")
+  /// Le montant réellement encaissé, en centimes (> 0).
+  amountCents   Int      @map("amount_cents")
+  /// Le remboursé connu de ce paiement, en centimes ; 0 ≤ remboursé ≤ encaissé.
+  refundedCents Int      @default(0) @map("refunded_cents")
+  /// L'instant de l'enregistrement.
+  settledAt     DateTime @map("settled_at") @db.Timestamptz(3)
+
+  @@index([settledAt])
+  @@map("invoice_card_settlement")
+  @@schema("public")
+}

@@ -88,7 +88,7 @@ describe("catalogAudienceOf", () => {
 });
 
 /**
- * S3 de `plan-articles-sur-mesure.md` : un article réservé ou sur mesure n'est
+ * S3 de `le-sur-mesure.md` : un article réservé ou sur mesure n'est
  * JAMAIS servi au public, quelle que soit son audience — et `servedToAnyone`,
  * que lisent la vitrine et les ventes d'opération, ne dit plus « oui » par sa
  * branche pro pour lui.

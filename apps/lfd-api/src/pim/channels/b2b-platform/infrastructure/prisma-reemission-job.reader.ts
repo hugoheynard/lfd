@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import type { CatalogReemissionJobSnapshot } from "../domain/entities/catalog-reemission-job.js";
 import { ReemissionJobReader } from "../domain/ports/reemission-job.reader.js";
 import { snapshotOf } from "./reemission-job.mapper.js";

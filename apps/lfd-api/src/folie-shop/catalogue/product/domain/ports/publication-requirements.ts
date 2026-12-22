@@ -4,7 +4,7 @@ import type { AxisFacts } from "./product-axis-sources.js";
 
 /**
  * Ce que la catégorie d'un produit exige pour qu'il soit en ligne : son
- * gabarit (`plan-catalogue.md`, § 5.3), lu au moment du geste. Un fait
+ * gabarit (`le-catalogue.md`, § 5.3), lu au moment du geste. Un fait
  * apporté ; c'est la règle de publication qui décide.
  */
 export interface CategoryRequirements {

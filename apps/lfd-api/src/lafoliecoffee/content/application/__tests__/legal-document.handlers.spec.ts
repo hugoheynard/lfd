@@ -44,7 +44,7 @@ describe("lire un document légal", () => {
   });
 
   /**
-   * C1′ (plan `legal/plan-cgv-par-audience.md`) : les CGV pro ne sont pas
+   * `legal/cgv-par-audience.md`, « Les textes » : les CGV pro ne sont pas
    * semées. Jamais rédigées, elles rendent LEUR titre et aucun article — l'état
    * « en cours de rédaction », jamais les CGV particuliers ni une absence.
    */

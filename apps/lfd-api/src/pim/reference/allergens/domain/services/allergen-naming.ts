@@ -8,7 +8,7 @@ import { IncoProjector } from "./inco-projector.js";
  * fois par lecture du référentiel, comme {@link IncoProjector}, pour que les
  * projections de canal restent pures.
  *
- * Ajoutée pour la boutique (`documentation/pim/plan-allergenes-en-boutique.md`,
+ * Ajoutée pour la boutique (`documentation/pim/data-model/05-allergenes-gs1-inco.md`,
  * décision (b) de Hugo, 2026-10-27) : le client lit ses allergènes dans sa
  * langue, et c'est le référentiel qui les nomme — la vitrine ne recopie aucun
  * dictionnaire. Une langue que le référentiel n'a pas traduite retombe sur le

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { publicInvoiceDueOn } from "../../../../invoicing/channels/documents/index.js";
 import {
+  BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   type InvoiceBuyer,
   type InvoicePaymentMeans,
@@ -37,12 +38,15 @@ export interface TermsContext {
 }
 
 const TRANSFER: InvoicePaymentMeans = { code: SEPA_CREDIT_TRANSFER };
+/** La carte par lien : 48 sans déjà payé — la facture que son lien règle. */
+const CARD_LINK: InvoicePaymentMeans = { code: BANK_CARD };
 
 /**
  * **Le moyen choisi d'une facture libre** (`plan-facture-libre.md`, § 2.5) :
  * le virement, à l'échéance saisie ou au délai réglé sur l'entité ; au
  * compte, pour un client de l'annuaire qui règle au virement, à son
- * échéance — un payeur au prélèvement est refusé, une facture sans bon
+ * échéance, ou par carte sur lien (48, à la même échéance ; le lien s'ouvre
+ * à l'émission) — un payeur au prélèvement est refusé, une facture sans bon
  * n'entre pas dans un lot ; offerte, rien à payer.
  */
 @Injectable()
@@ -78,19 +82,38 @@ export class ManualInvoiceTerms {
     if (buyer.kind !== "company") {
       throw new OnAccountWithoutCompanyError();
     }
+    // Le moyen d'abord : un payeur au prélèvement est refusé avant toute autre lecture.
+    const paymentMeans = await this.onAccountMeans(buyer.buyer, context);
     return {
       dueOn: await this.onAccountDueOn(buyer.buyer, context),
-      paymentMeans: TRANSFER,
+      paymentMeans,
       nothingDue: false,
     };
   }
 
-  /** L'échéance d'un payeur au virement : celle de sa forme publique, sinon le délai de l'entité. */
-  private async onAccountDueOn(buyer: InvoiceBuyer, context: TermsContext): Promise<string> {
+  /** Le moyen d'un payeur au compte : le virement ou la carte par lien ; le prélèvement est refusé. */
+  private async onAccountMeans(
+    buyer: InvoiceBuyer,
+    context: TermsContext,
+  ): Promise<InvoicePaymentMeans> {
     const entries = await this.means.entriesOf(context.legalEntityId, buyer.companyId);
-    if (collectionMeansAt(entries, context.at).means !== "bank_transfer") {
-      throw new OnAccountDirectDebitPayerError(buyer.name);
+    const { means } = collectionMeansAt(entries, context.at);
+    switch (means) {
+      case "bank_transfer":
+        return TRANSFER;
+      case "card_link":
+        return CARD_LINK;
+      case "sepa_debit":
+        throw new OnAccountDirectDebitPayerError(buyer.name);
+      default: {
+        const unknown: never = means;
+        return unknown;
+      }
     }
+  }
+
+  /** L'échéance d'un payeur au compte : celle de sa forme publique, sinon le délai de l'entité. */
+  private async onAccountDueOn(buyer: InvoiceBuyer, context: TermsContext): Promise<string> {
     const publicDueOn = publicInvoiceDueOn(context.issuedOn, buyer.legalForm);
     if (publicDueOn !== null) {
       return publicDueOn;

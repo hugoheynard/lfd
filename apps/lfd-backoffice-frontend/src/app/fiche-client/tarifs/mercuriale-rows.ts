@@ -74,7 +74,7 @@ export function lineNoteOf(line: PosedMercurialeLineView): string | null {
   if (line.status !== undefined) {
     parts.push(POSED_MERCURIALE_STATUS_LABELS[line.status]);
   }
-  // Réservé depuis à un autre compte (`plan-articles-sur-mesure.md`, Q1) : la
+  // Réservé depuis à un autre compte (`le-sur-mesure.md`, Q1) : la
   // ligne reste, le client ne peut plus le commander — l'écran le dit.
   if (line.lockedReason === 'reserved_to_other_account') {
     parts.push(RESERVED_ELSEWHERE_NOTE);

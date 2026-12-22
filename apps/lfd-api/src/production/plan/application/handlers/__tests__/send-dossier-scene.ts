@@ -42,7 +42,11 @@ import {
 import { InMemoryProductionStore } from "../../../../shared/print/application/__tests__/production-store-doubles.js";
 import { DossierDispatch } from "../../services/dossier-dispatch.service.js";
 import { PlanArrestBell } from "../../services/plan-arrest-bell.js";
-import { OrderSheetPaper, ProductionPaperArchive } from "../../../../shared/print/index.js";
+import {
+  OrderSheetPaper,
+  ProductionDisplaySettings,
+  ProductionPaperArchive,
+} from "../../../../shared/print/index.js";
 import { ProductionPaperRenderer } from "../../services/production-paper.service.js";
 import {
   FixedOrderPrintColors,
@@ -101,9 +105,11 @@ export function order(orderId: string, quantity: number): ProducibleOrder {
   };
 }
 
-export function closedDay(): ProductionDay {
+export function closedDay(
+  orders: readonly ProducibleOrder[] = [order("ord_1", 12)],
+): ProductionDay {
   const day = ProductionDay.open(ServiceDay.of(DAY));
-  day.close([order("ord_1", 12)], new Set<string>(), CLOSED, null);
+  day.close(orders, new Set<string>(), CLOSED, null);
   return day;
 }
 
@@ -193,6 +199,8 @@ export interface SceneOptions {
   readonly store?: ProductionDocumentStore;
   /** Les BL nés ou non, vus par la garde de l'envoi ; par défaut, tous nés. */
   readonly born?: FixedDeliveryNotesBorn;
+  /** Le rangement du fournil ; par défaut, personne ne l'a posé. */
+  readonly display?: ProductionDisplaySettings;
 }
 
 export function setup(
@@ -204,20 +212,21 @@ export function setup(
   const log = new DispatchTable();
   const bell = new Bell();
   const events = new RecordingPublisher();
+  const renderer = new ProductionPaperRenderer(
+    new GroupingSourceReading(...placementPorts(DOSSIER_ARTICLES)),
+    new OrderSheetPaper(new NoAdminOrigin(), new FixedOrderPrintColors(), new FixedPaperLogo()),
+    new FixedResupplyPrintColors(),
+    new FixedPaperLogo(),
+    FixedPlannedDeliveryNotes.forEveryOrder(),
+    new InMemoryDisplaySettings(options.display ?? null).reader(),
+    new FixedTrancheReading(),
+    new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
+  );
   const dispatch = new DossierDispatch(
     options.recipients ?? new RecipientsRows(rows),
     new Directory().put(staffCard()),
-    new ProductionPaperRenderer(
-      new GroupingSourceReading(...placementPorts(DOSSIER_ARTICLES)),
-      new OrderSheetPaper(new NoAdminOrigin(), new FixedOrderPrintColors(), new FixedPaperLogo()),
-      new FixedResupplyPrintColors(),
-      new FixedPaperLogo(),
-      FixedPlannedDeliveryNotes.forEveryOrder(),
-      new InMemoryDisplaySettings().reader(),
-      new FixedTrancheReading(),
-      new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
-      new FixedDossierCopySettings(),
-    ),
+    renderer,
     new ProductionPaperArchive(options.store ?? new InMemoryProductionStore()),
     log,
     mailer,
@@ -230,7 +239,7 @@ export function setup(
   const work = new BackgroundWork();
   const afterCommit = new AmbientAfterCommit();
   const handlers = {
-    closed: new SendDossierOnDayClosed(days, dispatch, born, afterCommit, work),
+    closed: new SendDossierOnDayClosed(days, dispatch, born, afterCommit, work, renderer),
     retaken: new SendDossierOnDayRetaken(days, dispatch, afterCommit, work),
   };
   return {

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
 import { SalesContextAggregate } from "../domain/entities/sales-context.entity.js";
 import { SalesContextKeyTakenError } from "../domain/errors/sales-context-errors.js";

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion-buyer-kind.js";
 import { offerMarkOf, settlementRegimeOf } from "../../domain/services/settlement-regime.js";
 import { BudgetCommitment } from "../../domain/value-objects/budget-commitment.js";
 import { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
@@ -71,7 +72,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
       regime: settlementRegimeOf(
         row.paymentStatus,
         row.totalCents,
-        row.settlementVenue,
+        order.settlementVenue,
         offerMarkOf(row.offerNature),
         row.intendedSettlement,
       ),
@@ -85,6 +86,8 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
       principal: order.principal,
       placedByUserId: order.placedByUserId,
       buyerKind: order.buyerKind,
+      // Le public figé de l'origine, sinon sa porte : jamais le réglage du jour (B1).
+      promotionBuyerKind: promotionBuyerKindOf(order),
       fulfillment: order.fulfillment,
       agreed: order.agreed,
       requestedDeliveryDate: row.requestedDeliveryDate,

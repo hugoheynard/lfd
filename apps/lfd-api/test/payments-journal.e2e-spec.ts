@@ -1,7 +1,6 @@
 /**
  * E2E : **le RIB et la révocation du mandat entrent au journal**, dans la
- * transaction du geste — staff ET client (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche
+ * transaction du geste — staff ET client (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche
  * (a), et §3 décision 1, 2026-09-19).
  *
  * Ce que seule cette suite prouve :

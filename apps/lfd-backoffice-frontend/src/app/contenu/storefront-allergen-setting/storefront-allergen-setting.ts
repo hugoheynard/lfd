@@ -16,7 +16,7 @@ export const ALLERGEN_DISPLAY_OPTIONS: readonly {
 
 /**
  * **La place des allergènes en boutique** — réglage global de la vitrine
- * (Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`).
+ * (Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * Enregistré au choix, à part de la composition : régler ne recompose rien,
  * et ne doit pas attendre « Enregistrer » ni refuser un éditeur ouvert. Le

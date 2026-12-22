@@ -196,7 +196,7 @@ model CatalogItem {
   weightStepGrams Int?   @map("weight_step_grams")
 
   /// **La quantité minimale d'achat** reçue du référentiel (fil v15,
-  /// `documentation/catalogue/plan-quantite-minimale.md`, M2), effective, en
+  /// `documentation/catalogue/la-quantite-minimale.md`, M2), effective, en
   /// pièces, par audience. `NULL` = pas de minimum pour cette audience.
   proMinQuantity    Int? @map("pro_min_quantity")
   publicMinQuantity Int? @map("public_min_quantity")
@@ -257,7 +257,7 @@ model CatalogItem {
   mayContain Json? @map("may_contain")
 
   /// **Servie par précaution** (règle B de
-  /// `documentation/pim/plan-allergenes-jamais-bloquants.md`) : personne ne
+  /// `documentation/pim/data-model/05-allergenes-gs1-inco.md`) : personne ne
   /// s'est prononcé sur les allergènes de la déclinaison. `allergens` porte
   /// alors les seuls allergènes de la composition — une liste VIDE ne se lit
   /// donc pas « aucun allergène » — et `may_contain` l'union du catalogue.
@@ -266,7 +266,7 @@ model CatalogItem {
 
   /// **Les libellés que le client lit, par langue** — `{ fr: { contains,
   /// mayContain }, en: …, it: … }`, nommés par le référentiel
-  /// (`documentation/pim/plan-allergenes-en-boutique.md`, 2026-10-27). La
+  /// (`documentation/pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27). La
   /// vitrine les sert tels quels : elle n'a aucun dictionnaire d'allergènes.
   /// `NULL` = on ne sait pas — une ligne reçue avant le champ, tant qu'un fait
   /// de sa fiche ne l'a pas réécrite ; la vitrine ne dit alors rien.
@@ -401,7 +401,7 @@ model CatalogItem {
   productName String? @map("product_name")
 
   /// **Sur mesure**, tel que le référentiel le dit de la fiche (fil v17,
-  /// `documentation/catalogue/plan-articles-sur-mesure.md` § 13, D1) — un
+  /// `documentation/catalogue/le-sur-mesure.md` § 13, D1) — un
   /// fait descendu sur chaque article. Sans réservation, l'article n'est
   /// servi à aucun pro ni au public (D3, dans `servedToViewer`).
   ///
@@ -457,7 +457,7 @@ model CatalogItem {
   override CatalogItemOverride?
 
   /// Les sociétés auxquelles l'article est réservé (plan
-  /// `documentation/catalogue/plan-articles-sur-mesure.md`, L1a). Vide = ouvert
+  /// `documentation/catalogue/le-sur-mesure.md`, L1a). Vide = ouvert
   /// à tous les pros, comme avant.
   reservations CatalogItemReservation[]
 
@@ -657,7 +657,7 @@ model CatalogItemOverride {
   decidedAt DateTime @updatedAt @map("decided_at")
 
   /// 🪦 **Colonne morte depuis le 2026-11-02** (R3-1 de
-  /// `documentation/catalogue/plan-articles-sur-mesure.md` § 13). Elle portait
+  /// `documentation/catalogue/le-sur-mesure.md` § 13). Elle portait
   /// le marqueur « sur mesure » posé au commerce ; ~~il ne restreint rien chez
   /// les pros (S4)~~ — le fait vit désormais sur la fiche du référentiel et
   /// descend en `catalog_items.custom_recipe`, où
@@ -683,7 +683,7 @@ model CatalogItemOverride {
 }
 
 /// **Un article réservé à une société** (plan
-/// `documentation/catalogue/plan-articles-sur-mesure.md`, § 4). Une ligne par
+/// `documentation/catalogue/le-sur-mesure.md`, § 4). Une ligne par
 /// couple : la clé unique, l'index « quels articles pour cette société » et
 /// l'auteur du geste ne tiennent pas dans une colonne tableau.
 ///

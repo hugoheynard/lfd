@@ -27,6 +27,7 @@
             <span class="ws-what">
               <span class="ws-name">{{ row.line.productName }}</span>
               <span class="ws-sub">{{ shownRow.sub }}</span>
+              <app-option-mention [line]="row.line" />
             </span>
             <span class="ws-progress">
               <fold-meter

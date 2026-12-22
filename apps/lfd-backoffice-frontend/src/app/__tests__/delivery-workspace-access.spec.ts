@@ -17,7 +17,7 @@ import { WorkspaceCatalogue } from '../shared/workspace-rail/workspaces';
 
 /**
  * **Qui entre dans l'espace Livraison, et par quelle porte**
- * (plan-preparation-de-tournee.md, lot 2, Q7/Q8) : la feuille de route sous
+ * (preparer-la-tournee.md, lot 2, Q7/Q8) : la feuille de route sous
  * `delivery_run_sheet`, la flotte et le départ sous `delivery_settings`, et
  * depuis le lot 3 les tournées sous `delivery_rounds` (Q12). Le rail et les
  * gardes doivent dire la même chose, rôle par rôle.
@@ -27,7 +27,7 @@ import { WorkspaceCatalogue } from '../shared/workspace-rail/workspaces';
 
 /**
  * Le rôle `livreur` n'a pas de valeur `StaffRole` : il vit par sa clé en base
- * (plan-ma-tournee.md, MT-D1 v2). Ses droits, résolus comme les autres.
+ * (app-coursier-ma-tournee.md, MT-D1 v2). Ses droits, résolus comme les autres.
  */
 const LIVREUR = 'livreur';
 const LIVREUR_PERMISSIONS = resolvePermissionsFromGrants({ delivery_driving: 'write' });

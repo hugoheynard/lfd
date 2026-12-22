@@ -11,7 +11,10 @@ import {
   type CancellationSubject,
 } from "../../domain/ports/cancellation-subject.reader.js";
 import type { CustomerCancellationSubject } from "../../domain/ports/customer-cancellation-subject.reader.js";
-import { customerRefusalOf } from "../../domain/services/customer-cancellation-refusal.js";
+import {
+  customerRefusalOf,
+  settledElsewherePhraseOf,
+} from "../../domain/services/customer-cancellation-refusal.js";
 import type { CancellableRegime } from "../../domain/services/order-cancellation.js";
 import { CancellationPreview } from "./cancellation-preview.js";
 import { CustomerCancellationPolicyGate } from "./customer-cancellation-policy.js";
@@ -59,6 +62,17 @@ export class CustomerCancellability {
     if (allowed !== true) {
       return refused(allowed);
     }
+    // Prépayée à la caisse de la boutique : le contrat de l'espace client n'a
+    // pas de mot pour « remboursée à la caisse » — l'annulation se demande à
+    // l'équipe, qui sait la dire.
+    // Une application tierce aussi : elle rembourse elle-même, et c'est la
+    // boutique qui annule (`settledElsewherePhraseOf`, la même règle que le geste).
+    if (
+      decision.regime === "shop_till_prepaid" ||
+      settledElsewherePhraseOf(subject.settlementVenue) !== null
+    ) {
+      return refused("not_allowed");
+    }
     const applied = await this.policy.windowOf(subject, now);
     if (applied === null) {
       return cancellable(null, staffSubject, decision.regime);
@@ -72,6 +86,9 @@ export class CustomerCancellability {
   }
 }
 
+/** Les régimes dont l'espace client sait dire l'argent. */
+type CustomerMoneyRegime = Exclude<CancellableRegime, "shop_till_prepaid">;
+
 function refused(
   code: CustomerCancellationRefusal,
   until: Date | null = null,
@@ -82,7 +99,7 @@ function refused(
 function cancellable(
   until: Date | null,
   subject: CancellationSubject,
-  regime: CancellableRegime,
+  regime: CustomerMoneyRegime,
 ): OrderCancellability {
   return {
     cancellable: true,
@@ -95,7 +112,7 @@ function cancellable(
 /** Ce qui arrivera à l'argent, par régime (C6.8). */
 function moneyOf(
   subject: CancellationSubject,
-  regime: CancellableRegime,
+  regime: CustomerMoneyRegime,
 ): CustomerCancellationMoney {
   switch (regime) {
     case "free":

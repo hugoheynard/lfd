@@ -50,6 +50,7 @@ import {
   PackingQuantityDialog,
   type PackingQuantityDialogData,
 } from '../packing-quantity-dialog/packing-quantity-dialog';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /** Au plus tant de sacs par bac — la borne du contrat, recopiée (zod hors du paquet). */
 const MAX_INNER_BAGS = 50;
@@ -123,6 +124,7 @@ function isMovingShare(data: unknown): data is MovingShare {
     FoldLoadingStateComponent,
     FoldNumberInputComponent,
     RouterLink,
+    OptionMention,
   ],
   providers: [PackingContainerGestures],
   templateUrl: './packing-container-board.html',

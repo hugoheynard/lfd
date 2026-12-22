@@ -1,4 +1,5 @@
 import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
+import { RecordingClosureCardGrouping } from "./card-grouped-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -49,6 +50,7 @@ import { CurrentContents } from "./live-content-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
+import { recordingPayLinkOpener } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * **Une facture par engagement budgétaire** (plan
@@ -171,6 +173,8 @@ function harness(
     clock,
     uow,
     new FixedInHousePayers(),
+    new RecordingClosureCardGrouping(),
+    recordingPayLinkOpener().opener,
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));

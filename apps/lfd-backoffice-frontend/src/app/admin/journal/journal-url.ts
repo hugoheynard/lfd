@@ -9,7 +9,7 @@ import { MODULE_LABELS } from './journal-line';
  *
  * Des **identifiants** seulement. La recherche libre `q` n'y entre jamais : un
  * terme cherché peut être un nom, et l'URL voyage dans les journaux de la
- * passerelle (plan `journalisation/plan-journal-d-activite.md`, lot 3). La
+ * passerelle (`documentation/journalisation/architecture-journalisation.md`, lot 3). La
  * période non plus : elle se recalcule depuis l'instant de lecture, et une
  * adresse ne doit pas dire autre chose le lendemain.
  *

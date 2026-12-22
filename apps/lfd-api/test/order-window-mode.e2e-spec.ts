@@ -279,7 +279,7 @@ describe("plusieurs créneaux par adresse (CA3b, §14.1)", () => {
   }
 
   /**
-   * Non-régression du retrait de `slots` (plan-retrait-slots, 2026-10-07) :
+   * Non-régression du retrait de `slots` (fenetres-de-livraison.md, 2026-10-07) :
    * la charge de l'ancien front porte encore `slots`, accepté et ignoré.
    */
   it("range la liste sans l'ancien créneau ; une charge SANS liste ne l'efface pas", async () => {

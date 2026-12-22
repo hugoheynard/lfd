@@ -9,8 +9,7 @@ import { UnknownLegalMentionError } from "../domain/errors/legal-document-errors
 
 /**
  * Valide le segment `:mention` des routes du PDF de référence : seuls les
- * deux textes de CGV en portent un (plan `legal/plan-cgv-par-audience.md`,
- * C3). Une autre mention rend **404**, comme une mention inconnue — le PDF
+ * deux textes de CGV en portent un (doc `legal/cgv-par-audience.md`, « Le PDF de référence »). Une autre mention rend **404**, comme une mention inconnue — le PDF
  * qu'on demande n'existe pas.
  */
 export class SalesTermsDocumentParam implements PipeTransform<string, SalesTermsDocument> {

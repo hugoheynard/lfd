@@ -1,13 +1,13 @@
 # Plan — la recommandation de produits
 
-> **Où on en est (2026-10-18)**
+> **Où on en est** (ligne A1 vérifiée le 2026-12-18)
 >
 > | Lot                                 | État                                                                                                                                                                                                            |
 > | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 > | **R0** — socle                      | ✅ bâti : contexte `lafoliecoffee/recommendations/`, filtre R4, compteurs d'audience anonymes (R5 bis)                                                                                                          |
 > | **RS** — suggestions du staff       | 🟡 en cours : panier, fiche, accueil, après-ajout, aperçu, chiffres bâtis ([`suggestions-du-staff.md`](suggestions-du-staff.md)) ; la suite dans [`plan-suggestions-du-staff.md`](plan-suggestions-du-staff.md) |
 > | **R2** — « souvent pris avec »      | ✅ bâti le 2026-10-18 au panier ([`suggestions-calculees.md`](suggestions-calculees.md)) ; chiffres du calculé bâtis (question tranchée le 2026-10-18 : dans le même partage) ; restent la fiche et l'accueil   |
-> | **A1** — tableau des audiences      | à faire ([`plan-audiences.md`](plan-audiences.md))                                                                                                                                                              |
+> | **A1** — tableau des audiences      | ✅ bâti (`72b436c00`), A3 aussi ; restent A2 et A4 ([`plan-audiences.md`](plan-audiences.md))                                                                                                                   |
 > | **R1** — « vos habituels » (pros)   | ✅ bâti le 2026-10-18 à l'accueil d'un pro ([`suggestions-calculees.md`](suggestions-calculees.md) §8) ; l'aperçu du staff ne le montre pas                                                                     |
 > | **R3** — « vos habituels » (public) | après l'avis du cabinet ([`historique-du-particulier.md`](historique-du-particulier.md))                                                                                                                        |
 > | **R4**, **R5** (lots)               | plus tard                                                                                                                                                                                                       |

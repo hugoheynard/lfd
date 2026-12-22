@@ -206,7 +206,7 @@ describe("shopCatalogueOf — l'unité de vente", () => {
   });
 });
 
-/** M2 de `plan-quantite-minimale.md` : le minimum de qui regarde, déjà résolu. */
+/** M2 de `la-quantite-minimale.md` : le minimum de qui regarde, déjà résolu. */
 describe("shopCatalogueOf — la quantité minimale", () => {
   const at = new Date("2026-10-01T00:00:00.000Z");
   const grid = { pro: 6, public: 2 };

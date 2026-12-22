@@ -1,7 +1,7 @@
 import { InvalidCollectionScheduleError } from "../errors/collection-errors.js";
 
 /**
- * **La fenêtre d'affichage d'une collection** (`plan-catalogue.md`, § 5.11) :
+ * **La fenêtre d'affichage d'une collection** (`le-catalogue.md`, § 5.11) :
  * un début et une fin, chacun facultatif. Sans début, elle s'affiche dès
  * qu'elle est en service ; sans fin, jusqu'à ce qu'on l'archive. La boutique
  * compare la fenêtre au `Clock` ; la collection ne refuse que la forme, une

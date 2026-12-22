@@ -6,7 +6,7 @@ import { ListDeadLettersQuery } from "./list-dead-letters.query.js";
 
 /**
  * **Les messages morts**, pour la carte de santé : ce qui ne repartira que par
- * le rejeu manuel (plan `plan-boite-d-envoi.md`, §8 ; écran du 2026-10-10).
+ * le rejeu manuel (`la-boite-d-envoi.md`, « Messages morts et rejeu »).
  * Un message mort qu'on ne voit pas est une divergence muette entre deux blocs.
  */
 @QueryHandler(ListDeadLettersQuery)

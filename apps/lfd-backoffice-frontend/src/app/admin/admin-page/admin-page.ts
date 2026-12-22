@@ -24,7 +24,7 @@ const ADMIN: WorkspaceRailItem = {
  *
  * ⚠️ Une exception depuis le 2026-09-14 : **l'accès aux fonctionnalités**
  * (`feature-access`) vit ici alors qu'il porte sur le commerce — c'est le plan
- * `plan-inscription-pro-seule.md` qui l'y range. La définition « les gens » n'en
+ * `le-profil-et-l-ouverture-de-compte-pro.md` qui l'y range. La définition « les gens » n'en
  * rend donc plus compte seule : ce qui se règle ici, c'est **qui entre, et
  * dans quoi**, d'une personne ou de tout le monde à la fois.
  *

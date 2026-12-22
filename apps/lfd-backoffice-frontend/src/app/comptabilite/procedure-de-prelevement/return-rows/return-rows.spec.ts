@@ -47,7 +47,7 @@ describe('ReturnRows', () => {
       collectionReturn({ gestures: { representRefusal: null, proposesRevocation: true } }),
     ]);
     expect(host(fixture).querySelector('[data-propose-revocation]')?.getAttribute('href')).toBe(
-      '/comptes-clients/co_port/informations',
+      '/comptes-clients/co_port/informations?onglet=facturation-paiement',
     );
   });
 

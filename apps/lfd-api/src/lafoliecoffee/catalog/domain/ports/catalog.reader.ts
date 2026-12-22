@@ -59,7 +59,7 @@ export interface ResolvedCatalogItem {
   readonly audience: SoldAudience;
   /**
    * **L'article est-il réservé, et à qui pour ce lecteur**
-   * (`plan-articles-sur-mesure.md`, § 5) — `servedToViewer` l'a déjà admis.
+   * (`le-sur-mesure.md`, § 5) — `servedToViewer` l'a déjà admis.
    * `other` chez un pro reconnu = listé non commandable (S2, S7) ; chez le
    * personnel, l'étiquette « réservé à un autre compte ».
    */
@@ -109,7 +109,7 @@ export interface ResolvedCatalogItem {
   readonly weightStepGrams: number | null;
   /**
    * **La quantité minimale d'achat**, en pièces, par clientèle
-   * (`plan-quantite-minimale.md`, M2) — effective, telle que publiée. La
+   * (`la-quantite-minimale.md`, M2) — effective, telle que publiée. La
    * vitrine en sert celle de qui regarde ; la commande ne la lit pas encore (M4).
    */
   readonly minQuantities: CatalogMinQuantities;
@@ -136,7 +136,7 @@ export interface ResolvedCatalogItem {
   readonly allergens: OrderLineAllergens | null;
   /**
    * **Ce que la vitrine dit des allergènes** — l'état et les libellés par
-   * langue (`plan-allergenes-en-boutique.md`, 2026-10-27). À côté de
+   * langue (`pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27). À côté de
    * {@link allergens}, pas à sa place : celui-là se fige dans une commande,
    * celui-ci se montre avant l'achat.
    */
@@ -190,7 +190,7 @@ export interface ResolvedCatalogItem {
  * composition est faite ici une seule fois — la laisser fuir donnerait autant de
  * versions de « quel prix s'applique » qu'il y a d'écrans.
  *
- * 🔴 **Le mur des articles réservés est ici** (`plan-articles-sur-mesure.md`,
+ * 🔴 **Le mur des articles réservés est ici** (`le-sur-mesure.md`,
  * § 5) : chaque méthode reçoit un `CatalogViewer`, jamais une audience seule.
  * Et **aucun cache clé par audience ne porte d'article réservé** : un futur
  * cache du rayon sera clé par société, ou ne gardera que les articles non
@@ -228,11 +228,11 @@ export abstract class CatalogReader {
   /**
    * L'article vendu sous ce **SKU de vente** (`shopSkuOf`) : la déclinaison
    * par défaut sous sa référence ; une autre déclinaison, seulement si sa fiche
-   * montre chaque déclinaison en vignette (`plan-declinaisons-en-vignette.md`,
+   * montre chaque déclinaison en vignette (`les-declinaisons.md`,
    * V4) — la caisse vend ce que la vitrine montre.
    *
    * 🔴 **Un SKU produit ne rend plus rien** depuis la bascule du 2026-10-29
-   * (`plan-defaut-sous-sa-reference.md`, L3). Il rendait le défaut, parce que
+   * (`les-declinaisons.md`, L3). Il rendait le défaut, parce que
    * la boutique l'avait toujours vendu sous lui. La migration de bascule a
    * réécrit toute référence produit stockée (commandes, paniers, brouillons,
    * fournil, colisage…) vers celle du défaut : il n'en reste nulle part, et

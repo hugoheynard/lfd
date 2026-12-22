@@ -23,7 +23,7 @@ export { ALL_DISCOUNT_AUDIENCES, pickupDiscountFor };
 
 /**
  * **Deux cases, une par clientèle.** Né comme « à qui s'applique la remise
- * d'un point » (D2 de `plan-remise-et-livraison-par-clientele.md`) ; la remise
+ * d'un point » (D2 de `livraison-par-clientele.md`) ; la remise
  * a depuis une valeur par clientèle (`pickupDiscountsSchema`), et la forme ne
  * sert plus qu'aux clientèles d'un retrait (`SiteView.pickupAudiences`).
  */
@@ -130,7 +130,7 @@ export const pickupAddressPayloadSchema = billingAddressPayloadSchema.extend({
   discounts: pickupDiscountsSchema.default({ b2b: null, b2c: null }),
   opening: pickupOpeningSchema.default({ publicOpening: null, proPickup: null }),
   /**
-   * Le point GPS du lieu (`plan-preparation-de-tournee.md`, Q9, 2026-09-29) :
+   * Le point GPS du lieu (`preparer-la-tournee.md`, Q9, 2026-09-29) :
    * d'ici partira le calcul des distances quand le point est le départ des
    * tournées. `null` l'efface.
    *
@@ -207,7 +207,7 @@ export interface PickupAddressView {
 /**
  * **Un point de retrait tel que la boutique le reçoit** — pour UNE audience
  * (Hugo, 2026-10-31 : « chaque audience n'a le droit qu'à son information » ;
- * `documentation/promotions/plan-chaque-audience-son-information.md`, § 5).
+ * `documentation/promotions/promotions.md`, § 2.21).
  *
  * Distincte de {@link PickupAddressView}, qui garde ses remises par clientèle
  * pour le back-office : celle-ci n'a STRUCTURELLEMENT aucun champ par

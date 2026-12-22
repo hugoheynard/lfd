@@ -34,7 +34,7 @@ export interface ProductionLineSnapshot {
   readonly saleUnit: SaleUnit;
   /**
    * **Sur mesure**, recopié de la commande à l'arrêt (plan
-   * `plan-sur-mesure-partout.md`, M2). `null` = on ne savait pas (ligne
+   * `le-sur-mesure.md`, M2). `null` = on ne savait pas (ligne
    * d'avant le marqueur), ou ligne de réassort — un réassort n'est pas une
    * commande client et ne porte pas le marqueur (Q7). Facultatif : absent
    * vaut `null` — un réassort et une ligne figée avant la colonne n'en

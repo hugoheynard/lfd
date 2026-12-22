@@ -1,5 +1,5 @@
 // Le schéma de la Folie Shop — la seconde application, textile et goodies
-// (documentation/folie-shop/plan-catalogue.md, § 2–3).
+// (documentation/folie-shop/le-catalogue.md, § 2–3).
 //
 // UN schéma pour tout le bloc `src/folie-shop/` : catalogue, puis stock,
 // commande et comptes, chacun en sous-contexte. Aucune clé étrangère n'entre

@@ -29,7 +29,7 @@ const API_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../apps/lfd-ap
 const ROOTS = ["src", "test", "container/__tests__"];
 
 /** Ce que `eslint.config.mjs` ignore : les clients Prisma générés. */
-const GENERATED = ["src/platform/database/client/", "src/pim/infra/database/client/"];
+const GENERATED = ["src/platform/database/client/", "src/pim/database/client/"];
 
 /** Tous les fichiers lintés, chemins relatifs à `apps/lfd-api`, triés. */
 export function lintedFiles(apiDir = API_DIR) {

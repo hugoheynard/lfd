@@ -133,6 +133,15 @@ export const MAX_LINE_QUANTITY = 10_000;
 export const MAX_ORDER_LINES = 100;
 
 /**
+ * La longueur d'une note de commande, saisie au panier de la boutique comme au
+ * back-office. Assez pour « sonner deux fois, la porte du fond, tranché fin »,
+ * assez court pour tenir sur la feuille de tournée. La route publique de la
+ * boutique la reçoit d'un inconnu : sans borne, n'importe quel texte entrerait
+ * en base et sur les documents.
+ */
+export const ORDER_NOTE_MAX_LENGTH = 1000;
+
+/**
  * **L'unité d'une ligne** (`documentation/pricing/vente-au-poids.md`, §2) :
  * `piece` — la quantité compte des pièces —, ou `weight` — elle compte des
  * GRAMMES, et le prix s'entend au kilo. La quantité reste un entier dans les
@@ -337,7 +346,10 @@ export const orderContentShape = {
    */
   deliveryContact: deliveryContactSchema.nullable().optional(),
   signatureRequired: z.boolean().optional(),
-  note: z.string().default(""),
+  note: z
+    .string()
+    .max(ORDER_NOTE_MAX_LENGTH, `note : ${String(ORDER_NOTE_MAX_LENGTH)} caractères au plus`)
+    .default(""),
   // Bornée comme la boutique l'est déjà (100) : un panier plus long qu'un
   // catalogue n'est pas une commande, c'est un accident ou une charge.
   lines: z.array(orderLineInputSchema).min(1, "au moins une ligne").max(MAX_ORDER_LINES),
@@ -762,6 +774,26 @@ export interface OrderFulfillment {
   readonly window: FulfillmentDecision<FulfillmentWindow | null>;
   readonly contact: FulfillmentDecision<DeliveryContact | null>;
   readonly signatureRequired: FulfillmentDecision<boolean>;
+  /**
+   * La note de l'adresse du carnet (« sonner au 2 »), recopiée à la passation
+   * pour que les papiers de CETTE commande restent les mêmes d'un tirage à
+   * l'autre. Sans provenance : personne ne la choisit en commandant.
+   * Facultative : une commande passée avant qu'on la fige ne la porte pas, et
+   * se relit sans elle. `""` = l'adresse n'en a pas.
+   */
+  readonly addressNote?: string | undefined;
+  /**
+   * La procédure de livraison de l'adresse, figée au même instant, dans
+   * l'ordre des étapes — le texte seulement : le papier n'imprime pas les
+   * photos. Facultative pour la même raison que {@link addressNote}.
+   */
+  readonly procedure?: readonly FulfillmentProcedureStep[] | undefined;
+}
+
+/** Une étape de procédure de livraison, telle qu'une commande la fige. */
+export interface FulfillmentProcedureStep {
+  readonly title: string;
+  readonly body: string;
 }
 
 /**
@@ -776,6 +808,8 @@ export const orderFulfillmentSchema = z.object({
   window: decisionOf(fulfillmentWindowSchema.nullable()),
   contact: decisionOf(deliveryContactSchema.nullable()),
   signatureRequired: decisionOf(z.boolean()),
+  addressNote: z.string().optional(),
+  procedure: z.array(z.object({ title: z.string(), body: z.string() })).optional(),
 });
 
 /** Une commande, telle que la liste/le détail l'affichent. */

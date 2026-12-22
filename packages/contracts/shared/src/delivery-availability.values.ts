@@ -62,7 +62,7 @@ export function resolveWindowMode(
 /**
  * Contrat de fil du **réglage de livraison** : à quelles clientèles la livraison
  * est proposée. Un réglage global, posé dans « E-commerce LFC → Réglages →
- * Livraison ». Cf. `documentation/livraisons/clientele/plan-remise-et-livraison-par-clientele.md`, D4.
+ * Livraison ». Cf. `documentation/livraisons/clientele/livraison-par-clientele.md`, « Le réglage ».
  */
 export interface DeliveryAvailabilityView {
   readonly openToB2b: boolean;

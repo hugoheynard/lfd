@@ -1,6 +1,6 @@
 /**
  * **La décision écrite de pré-notification** (Q6 du plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`,
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis,
  * Hugo, 2026-10-22). Un débit SEPA réel exige d'avertir le débiteur ; pour
  * nos propres établissements, cette décision tient lieu d'avis, et la page qui
  * les déclare l'affiche.

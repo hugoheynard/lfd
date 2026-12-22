@@ -7,6 +7,7 @@ import {
 } from "../../../invoice/domain/entities/invoice.types.js";
 import { centsAmount, dateElement, ratePercent, textElement } from "./facturx-format.js";
 import { dueFactsOf, paymentTermsDescription } from "./facturx-mentions.js";
+import { monetarySummation } from "./facturx-monetary-summation.js";
 import { publicDeadlineDaysOf } from "./public-invoice-due.js";
 import type {
   InvoiceAllowanceChargeReason,
@@ -269,28 +270,6 @@ function paymentTerms(state: InvoiceHead): string {
 
 function directDebitMandate(reference: string | null): string {
   return reference === null ? "" : textElement("ram:DirectDebitMandateID", reference);
-}
-
-/**
- * BG-22 — BT-106 Σ lignes, BT-108 frais, BT-107 remises, BT-109 HT, BT-110
- * TVA, BT-112 TTC, BT-113 déjà payé (facture carte, E5a), BT-115 à payer =
- * TTC − déjà payé. Aucun arrondi (BT-114).
- */
-function monetarySummation(state: InvoiceHead): string {
-  const { vat, prepayment } = state;
-  const prepaid = prepayment?.amountCents ?? 0;
-  return [
-    "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>",
-    textElement("ram:LineTotalAmount", centsAmount(vat.goodsHtCents)),
-    textElement("ram:ChargeTotalAmount", centsAmount(vat.chargesCents)),
-    textElement("ram:AllowanceTotalAmount", centsAmount(vat.allowancesCents)),
-    textElement("ram:TaxBasisTotalAmount", centsAmount(vat.taxableBaseCents)),
-    textElement("ram:TaxTotalAmount", centsAmount(vat.vatCents), ` currencyID="${CURRENCY}"`),
-    textElement("ram:GrandTotalAmount", centsAmount(vat.totalCents)),
-    prepayment === null ? "" : textElement("ram:TotalPrepaidAmount", centsAmount(prepaid)),
-    textElement("ram:DuePayableAmount", centsAmount(vat.totalCents - prepaid)),
-    "</ram:SpecifiedTradeSettlementHeaderMonetarySummation>",
-  ].join("");
 }
 
 /** BT-25 — la facture que l'avoir corrige. Sa date (BT-26) n'est pas figée sur l'avoir. */

@@ -24,6 +24,7 @@
 4. [L'auteur d'un geste](#s4)
 5. [L'écran Journal](#s5)
 6. [Les dérogations ne se réécrivent plus](#s6)
+   - [6 bis. L'histoire d'avant le journal : la reprise](#s6bis)
 7. [Ce qui le prouve](#s7)
 8. [Comment on en est arrivé là](#s8)
 9. [En cours, et ce qui reste ouvert](#s9)
@@ -127,8 +128,8 @@ Des **libellés figés**, pas des clés : une fiche supprimée ou un rôle renom
 demain ne change pas la phrase d'hier. `Person = { firstName, lastName }` ;
 `Grant = { resource, resourceLabel, action }` ; `Override = Grant & { effect }`.
 
-Depuis le 2026-09-19 (lot B de
-[`plan-phrases-du-journal.md`](../../journalisation/plan-phrases-du-journal.md)),
+Depuis le 2026-09-19 (les noms figés,
+[`architecture-journalisation.md` §13](../../journalisation/architecture-journalisation.md#s13)),
 **chaque charge ci-dessous porte aussi `subjectLabel`** : « Prénom Nom » de la
 fiche après le geste, ou le libellé du rôle après le geste. Les lignes d'avant
 ne l'ont pas ; leurs formes sont dans l'`history` du catalogue
@@ -221,7 +222,7 @@ nomme déjà l'auteur (`shared/journal/phrases/team-phrases.ts`).
 - **Un auteur sans nom** se dit selon sa nature : « Le système », « Un membre de
   l'équipe », « Un client » — jamais un identifiant.
 - **Une reprise se dit reprise** : une charge `backfilled: true` termine la
-  phrase par « (reprise) » ([`plan-reprise-du-journal-de-l-annuaire.md`](plan-reprise-du-journal-de-l-annuaire.md)).
+  phrase par « (reprise) » ([§ 6 bis](#s6bis)).
 - **La recherche** (barre en tête du journal, à partir de 2 caractères) trouve
   un fait par le nom de son auteur, par tout texte de sa charge — noms des
   personnes visées, valeurs avant/après, libellés — ou par l'identifiant exact
@@ -251,6 +252,56 @@ Ce diff est la matière de `staff_user.overrides_changed`. Avant, un
 du jour, pour un simple changement de téléphone.
 
 ---
+
+<a id="s6bis"></a>
+
+## 6 bis. L'histoire d'avant le journal : la reprise
+
+**En simple.** Le journal de l'annuaire n'existe que depuis le 2026-09-18. Les
+fiches créées avant n'avaient aucune trace : l'écran ne disait pas qui les
+avait créées ni invitées. Hugo a **attesté** l'auteur (« tous les users ont été
+créés par dev@lafoliedouce.com », « pour admin dev racine on l'attribue au
+système, les rôles n'ont pas changé », 2026-09-18). Une migration SQL a écrit,
+une seule fois, les faits qu'il atteste — marqués **reprise**, datés du jour de
+l'acte et rangés à leur place dans le journal. L'écran les termine par
+« (reprise) » : une trace reconstituée se distingue d'une trace vécue.
+
+**Technique** — migration
+`apps/lfd-api/prisma/migrations/20260918160000_reprise_du_journal_de_l_annuaire/migration.sql`,
+éprouvée par `apps/lfd-api/test/staff-journal-backfill.e2e-spec.ts`.
+
+| Fait repris          | Pour                                                                                                            | Daté de                                   | Auteur     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------- |
+| `staff_user.created` | chaque fiche sans `staff_user.created`, sauf la racine                                                          | `created_at`                              | la racine  |
+| `staff_user.created` | la fiche racine (`dev@lafoliedouce.com`, la valeur de `BOOTSTRAP_ADMIN_EMAIL`)                                  | `created_at`                              | le système |
+| `staff_user.invited` | chaque fiche sauf la racine, sans `staff_user.invited`, dont `invited_at` suit `created_at` de **60 s au plus** | `GREATEST(invited_at, created_at + 1 ms)` | la racine  |
+
+- **La charge** : `{ person, roleLabel }` (rôle actuel) ou
+  `{ person, kind: "invitation" }`, plus `backfilled: true` et
+  `source: "reprise attestée par Hugo le 2026-09-18"`.
+- **La règle des 60 s** : la création ouvre l'accès dans la foulée, donc un
+  `invited_at` collé à `created_at` est l'invitation de la création. Un
+  `invited_at` plus tardif est le **dernier** envoi — invitation ou changement
+  de mot de passe, la base ne le sait pas — et n'est pas repris. La route fige
+  `invited_at` avant l'`INSERT` qui pose `created_at` : d'où l'absence de borne
+  basse, et le `+ 1 ms` qui garde créer puis inviter dans l'ordre.
+- **Rangés à leur date** : l'`id` est un ULID fabriqué en SQL — 48 bits de
+  millisecondes tirés de `created_at` sans passer par `timestamptz`, base 32
+  de Crockford en majuscules, et 16 caractères dérivés de
+  `md5(type || subject_id)` pour qu'un rejeu donne le même `id`. Le tri et la
+  pagination (`id < before`) les intercalent avec les faits vécus.
+- **L'auteur est nommé, pas identifié** : `actor_type = 'staff'`,
+  `actor_id` NULL, `actor_name` et `actor_role` lus sur la fiche racine — aucun
+  `sub` n'entre au journal ; contrepartie : le filtre par acteur ne trouve pas
+  ces lignes. La racine elle-même : `actor_type = 'system'`, `actor_id` NULL.
+- **Sans doublon, rejouable** : `NOT EXISTS` sur (`type`, `subject_id`), clé
+  d'idempotence `…:reprise-2026-09-18` et `ON CONFLICT DO NOTHING`. Si la fiche
+  racine manque, rien n'est repris, sans échec (une migration qui lève
+  bloquerait tous les déploiements suivants).
+- **Pas repris** : les envois d'invitation antérieurs au dernier, les
+  changements de rôle, les dérogations et les suspensions (rien ne les date) ;
+  `granted_by_staff_id` des dérogations sans auteur reste vide — leur donner la
+  racine serait fabriquer un auteur.
 
 <a id="s7"></a>
 
@@ -299,8 +350,7 @@ le commit ; la porte `journal-tracked` couvre `staff/`.
 ### Déployé depuis
 
 - **L'avant/après, la recherche et la reprise de l'histoire** sont partis
-  ensemble le 2026-09-18 (fusion `68a54034`) — la reprise :
-  [`plan-reprise-du-journal-de-l-annuaire.md`](plan-reprise-du-journal-de-l-annuaire.md).
+  ensemble le 2026-09-18 — la reprise : [§ 6 bis](#s6bis).
 - **L'auteur est la fiche, plus le `sub`** — journal et colonnes d'auteur,
   déployé le 2026-09-18 (fusions `58b9c80e` et `bd11ff78`) :
   [`../../journalisation/architecture-journalisation.md`](../../journalisation/architecture-journalisation.md) §12.

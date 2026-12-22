@@ -4,7 +4,7 @@ import { Sku } from "../../value-objects/sku.value-object.js";
 import { Product } from "../product.js";
 
 /**
- * **Sur mesure, par déclinaison** (`plan-sur-mesure-par-declinaison.md`) :
+ * **Sur mesure, par déclinaison** (`le-sur-mesure.md`) :
  * décoché à la naissance, réversible, une seule déclinaison bascule (V1), le
  * défaut le porte comme les autres, une déclinaison ajoutée hérite du défaut,
  * et un détachement emporte

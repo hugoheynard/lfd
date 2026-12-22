@@ -274,7 +274,7 @@ describe("le mur staff — une décision mord tout de suite", () => {
   });
 
   /**
-   * L'écran des dérogations (DG7, `plan-droits-par-geste.md` DG-D9) : accorder
+   * L'écran des dérogations (DG7, `droits-par-geste.md` DG-D9) : accorder
    * puis retirer PAR LA ROUTE de la fiche, et l'effectif suit — au guard comme
    * dans la liste de l'annuaire, que le même résolveur calcule.
    *

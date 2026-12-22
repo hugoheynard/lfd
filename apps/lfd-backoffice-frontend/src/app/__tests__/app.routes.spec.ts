@@ -99,12 +99,12 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/clotures': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,
-  // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
+  // Le prélèvement d'essai et nos établissements (2026-10-22, prelevement-sepa.md § 7 bis).
   // Son propre droit, venu des Réglages le 2026-09-29 : ni `b2b_settings`, que
   // le commercial lit, ni `b2b_accounting`.
   'comptabilite/dossier-de-facturation': null,
 
-  // FINANCE — la société (plan-espace-lfd-et-espace-lfc.md, § 2.10) : chaque
+  // FINANCE — la société (les-espaces-du-back-office.md) : chaque
   // écran exige ce qu'exigent ses routes d'API. L'un ou l'autre à l'entrée ;
   // `company_finance` sur les vues Finance seules ; le récap et la fiche d'une
   // facture lisent des routes partagées avec La Folie Coffee, `b2b_accounting`.
@@ -237,6 +237,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'reglages/commandes/heure-limite': 'lfc_order_settings:read',
   'reglages/commandes/controle-qualite': 'lfc_order_settings:read',
   'reglages/commandes/annulation': 'lfc_order_settings:read',
+  'reglages/commandes/applications-tierces': 'lfc_order_settings:read',
 
   // **Médiathèque** — hors de `pim/`, derrière SA ressource : le mur que la
   // route serveur oppose (`@AdminSurface("media_library")`). Elle a eu la
@@ -263,7 +264,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/societes': 'folie_event_settings:read',
   'folie-event/journal': 'folie_event_fiscal:read',
 
-  // **Folie Shop** — l'espace de la seconde application (folie-shop/plan-catalogue.md,
+  // **Folie Shop** — l'espace de la seconde application (folie-shop/le-catalogue.md,
   // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.
   'folie-shop/produits': 'folie_shop_catalogue:read',
   'folie-shop/produits/:id': 'folie_shop_catalogue:read',
@@ -459,7 +460,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'pim/produits/:id': null,
   'pim/produits': null,
   // LA PRODUCTION est un ESPACE dont la coquille n'est PAS gardée depuis le
-  // 2026-10-01 (plan-droits-par-geste.md, DG-D1) : le plan du soir, la fiche
+  // 2026-10-01 (droits-par-geste.md, DG-D1) : le plan du soir, la fiche
   // d'atelier et le colisage sont trois droits, et chaque vue porte le sien.
   production: OPEN,
   // LE FOURNIL, sorti de la Production le 2026-10-06, sous la fiche d'atelier.
@@ -521,7 +522,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   ],
   // LA LIVRAISON est un ESPACE dont la coquille n'est PAS gardée : ses vues
   // relèvent de deux droits distincts, et un garde commun fermerait l'une à qui
-  // ne tient que l'autre (plan-preparation-de-tournee.md, lot 2). La coquille ne
+  // ne tient que l'autre (preparer-la-tournee.md, lot 2). La coquille ne
   // montre rien d'elle-même ; chaque vue porte son garde.
   // LE COURSIER (2026-10-03) : la page du livreur, hors de la Livraison.
   coursier: 'delivery_driving:read',
@@ -601,11 +602,13 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',
   'analytics/chiffre-d-affaires': null,
+  // Les ventes par produit (plan-analytics-produit.md).
+  'analytics/produits': null,
   'analytics/adoption-marketplace': null,
   'analytics/croissance': null,
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).
   'analytics/audiences': null,
-  // Les rapports du sur mesure (plan-sur-mesure-partout.md, lot R, 2026-10-30).
+  // Les rapports du sur mesure (le-sur-mesure.md, lot R, 2026-10-30).
   'analytics/sur-mesure': null,
   // Les commandes à régler en boutique, à part du CA web, sous le même droit
   // (commande-particulier-reglee-en-boutique.md, § 4.2).

@@ -16,7 +16,7 @@ export interface GalleryEntry {
 }
 
 /**
- * **Les galeries d'un produit** (`plan-catalogue.md`, § 5.8) : une galerie
+ * **Les galeries d'un produit** (`le-catalogue.md`, § 5.8) : une galerie
  * générale (ambiance, détails communs) et une galerie par couleur, chacune
  * ordonnée et sans doublon. Immuable : chaque geste rend de nouvelles galeries.
  *

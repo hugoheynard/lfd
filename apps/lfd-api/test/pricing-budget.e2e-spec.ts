@@ -146,7 +146,7 @@ async function coldOperationsOf(run: () => Promise<unknown>): Promise<number> {
  * règles, et une route publique n'a pas de personne dont lire l'exemption.
  * Elle n'est pas mise en cache, délibérément : un cache laissait passer des
  * devis et des commandes pendant sa durée après une fermeture posée en admin
- * (plan `plan-inscription-pro-seule.md` §2.1).
+ * (`le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités »).
  *
  * 🔴 **Il est passé de 6 à 7 le 2026-09-24, et voici laquelle.** Le devis
  * applique le garde des opérations datées (`SaleOperations.boundItems`, lot 3
@@ -166,7 +166,7 @@ async function coldOperationsOf(run: () => Promise<unknown>): Promise<number> {
  * 🔴 **De 7 à 8, puis de nouveau 7, le 2026-10-29** : le devis a lu
  * `sale_sku_alias` une fois, le temps que la bascule du défaut garde une table
  * de traduction ; elle est partie sans alias (décision de Hugo,
- * `documentation/catalogue/plan-defaut-sous-sa-reference.md`, révision 3), et
+ * `documentation/catalogue/les-declinaisons.md`, révision 3), et
  * la lecture avec elle. Le même jour, la lecture de plus qu'avait ajoutée le
  * tri des lignes d'unité périmée (`withoutStaleUnits`, commit d0b359c27) est
  * RETIRÉE : le tri et le prix lisent la même résolution du catalogue.

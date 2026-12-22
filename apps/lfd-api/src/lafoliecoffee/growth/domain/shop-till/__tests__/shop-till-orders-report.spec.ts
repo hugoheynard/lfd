@@ -7,6 +7,8 @@ import {
 
 // Des jours comparés entre eux seulement, jamais à l'horloge (exception étroite du §5).
 const entry = (over: Partial<ShopTillOrderEntry> = {}): ShopTillOrderEntry => ({
+  mode: "shop_till",
+  appName: null,
   day: "2026-11-21",
   siteId: "site_a",
   pickupLabel: "Boutique Croix-Rousse",

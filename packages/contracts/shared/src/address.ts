@@ -151,7 +151,7 @@ export const slotListByDaySchema = z.object({
  * n'en porte toujours qu'un.
  *
  * Elle a remplacé l'ancien créneau unique `slots`, retiré du code le
- * 2026-10-07 (`plan-retrait-slots.md`) ; la clé dort encore dans les `jsonb`
+ * 2026-10-07 (`fenetres-de-livraison.md`) ; la clé dort encore dans les `jsonb`
  * déjà écrits, et la lecture l'ignore. L'ordre et l'absence de chevauchement ne sont refusés
  * qu'à l'écriture (la charge), pas ici : les lectures réutilisent ce schéma.
  */
@@ -245,7 +245,7 @@ export type DeliverySpecs = z.infer<typeof deliverySpecsSchema>;
 
 /**
  * Les consignes telles qu'une **charge d'écriture** les porte — distinctes de
- * la lecture (plan `plan-retrait-slots.md`, bloquant 3 de `vitruve`).
+ * la lecture (plan `fenetres-de-livraison.md`, bloquant 3 de `vitruve`).
  *
  * `slotList` y est **facultative** : un onglet resté sur l'ancien front
  * n'envoie que `slots`, et le serveur garde alors la liste rangée (ou la liste

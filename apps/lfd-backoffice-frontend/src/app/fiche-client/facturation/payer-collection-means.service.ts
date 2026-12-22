@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { PayerMeansToConfirm } from '@lfd/backoffice-contracts';
 import type { PayerCollectionMeansView, SetPayerCollectionMeansPayload } from '@lfd/contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -35,6 +36,15 @@ export class PayerCollectionMeansService {
     payload: SetPayerCollectionMeansPayload,
   ): Promise<void> {
     await firstValueFrom(this.http.put<void>(this.url(legalEntityId, companyId), payload));
+  }
+
+  /** Les clients au compte dont personne n'a choisi le moyen, chez cette entité. */
+  async toConfirm(legalEntityId: string): Promise<readonly PayerMeansToConfirm[]> {
+    return firstValueFrom(
+      this.http.get<readonly PayerMeansToConfirm[]>(
+        `${BASE}/${encodeURIComponent(legalEntityId)}/payers/means-to-confirm`,
+      ),
+    );
   }
 
   async cancelScheduled(legalEntityId: string, companyId: string): Promise<void> {

@@ -7,7 +7,7 @@ import {
  * La société à qui l'on veut réserver un article n'existe pas.
  *
  * L'identifiant est opaque, sans clé étrangère (convention de la mercuriale,
- * `plan-articles-sur-mesure.md` § 4) : rien en base ne refuserait une ligne
+ * `le-sur-mesure.md` § 4) : rien en base ne refuserait une ligne
  * qui ne désigne personne. Le refus est donc posé ici, avant l'écriture.
  */
 export class ReservationCompanyNotFoundError extends ResourceNotFoundError {

@@ -23,7 +23,7 @@ import { world } from "./collection-world.js";
 import { sendAllQueued } from "./notice-doubles.js";
 
 /**
- * « La banque a rejeté ce fichier » (plan `plan-lot-rejete-par-la-banque.md`) :
+ * « La banque a rejeté ce fichier » (`procedure-de-prelevement.md` § 4.1 bis) :
  * l'ordre des écritures est la règle — verrou, lecture, lot, PUIS arrêtés
  * (le déclencheur des arrêtés lit le lot enregistré), PUIS commandes.
  */

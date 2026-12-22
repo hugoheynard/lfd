@@ -71,7 +71,7 @@ export function movedCodes(
 }
 
 /**
- * **Une grille de tailles** (`plan-catalogue.md`, § 5.1, § 5.7) : son nom, ses
+ * **Une grille de tailles** (`le-catalogue.md`, § 5.1, § 5.7) : son nom, ses
  * tailles dans l'ordre de la boutique (ranger, ajouter, retirer, restaurer),
  * le guide des mesures de chacune, et son cycle de vie. Une grille archivée
  * ne se modifie plus : le domaine le refuse, l'écran ne le propose pas.

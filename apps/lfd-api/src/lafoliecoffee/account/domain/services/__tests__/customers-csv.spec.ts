@@ -93,6 +93,13 @@ function firstBodyLine(csv: string): string {
 }
 
 describe("customersCsv", () => {
+  it("écrit « sans e-mail » pour une fiche sans adresse, plutôt qu'une case vide", () => {
+    const csv = customersCsv([
+      company({ primaryContact: { ...company().primaryContact, email: "" } }),
+    ]);
+    expect(cell(csv, "E-mail")).toBe("sans e-mail");
+  });
+
   it("🔴 met le SIRET entre guillemets — sans quoi le tableur en fait 8,12457E+13", () => {
     // La panne la plus courante d'un CSV, et la plus silencieuse : le fichier
     // s'ouvre, la colonne est là, et le numéro est faux.
@@ -151,16 +158,28 @@ describe("customersCsv", () => {
     expect(line).toContain('"Dupont ; Fils"');
   });
 
-  it("🔴 ne porte NI téléphone NI rue — chaque colonne est une donnée répandue", () => {
+  it("🔴 ne porte NI rue NI code postal — chaque colonne est une donnée répandue", () => {
     // Ce fichier part par courriel et se copie. Le test tient la décision, pas
     // le commentaire qui l'explique : ajouter une colonne se décide.
     const csv = customersCsv([company()]);
 
-    expect(csv).not.toContain("0479000000");
-    expect(csv.split("\r\n")[0]).not.toMatch(/téléphone|rue|code postal|ville/iu);
-    // L'e-mail, lui, est là : sans interlocuteur, une facture qui coince ne se
-    // débloque pas.
+    expect(csv.split("\r\n")[0]).not.toMatch(/rue|code postal|ville/iu);
     expect(csv).toContain("camille@fournil.fr");
+  });
+
+  it("donne le téléphone du compte détenteur, celui de la fiche à défaut, sans perdre le zéro", () => {
+    const owner = { firstName: "Léa", lastName: "Roux", email: "lea@fournil.fr" };
+
+    expect(
+      cell(
+        customersCsv([company({ owner: { ...owner, phone: "0611223344" } })]),
+        "Téléphone du détenteur",
+      ),
+    ).toBe("0611223344");
+    expect(
+      cell(customersCsv([company({ owner: { ...owner, phone: " " } })]), "Téléphone du détenteur"),
+    ).toBe("0479000000");
+    expect(firstBodyLine(customersCsv([company()]))).toContain('"0479000000"');
   });
 
   it("rend l'en-tête seul sur un portefeuille vide", () => {

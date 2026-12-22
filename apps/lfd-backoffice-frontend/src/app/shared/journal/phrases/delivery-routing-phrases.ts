@@ -20,7 +20,7 @@ import { DOORSTEP_RULE, PROPOSAL_MODE } from '../values/orders-values';
 import { orderList } from './delivery-round-phrases';
 
 /**
- * **Le calculateur de tournée** (`plan-preparation-de-tournee.md`, lot 7) — le
+ * **Le calculateur de tournée** (`preparer-la-tournee.md`, lot 7) — le
  * miroir de `DELIVERY_ROUTING_FACTS` dans `@lfd/contracts`.
  *
  * Les réglages se disent en entier, avant et après : cinq nombres tiennent en

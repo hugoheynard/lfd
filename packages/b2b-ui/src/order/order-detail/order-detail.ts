@@ -15,7 +15,7 @@ import {
   type TotalRow,
 } from '../order-pricing';
 import { NgTemplateOutlet } from '@angular/common';
-import { lineOptionMentions } from '../../line-options/line-options';
+import { staffOptionMention } from '../../line-options/line-options';
 import {
   FoldAsideLayoutComponent,
   FoldBadgeComponent,
@@ -540,9 +540,9 @@ export class OrderDetail {
     return saleQuantityLabel(line.quantity, line.saleUnit);
   }
 
-  /** « dont 2 tranché » — les options figées de la ligne, une mention par choix (G4). */
-  protected optionMentions(line: CustomerOrderLineView): readonly string[] {
-    return lineOptionMentions(line);
+  /** « Tranchage : 2 × tranché » — les options figées de la ligne, comme sur les papiers. */
+  protected optionMention(line: CustomerOrderLineView): string {
+    return staffOptionMention(line, line.optionChoices);
   }
 
   protected isAdded(line: CustomerOrderLineView): boolean {

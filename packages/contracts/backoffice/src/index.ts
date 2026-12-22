@@ -280,6 +280,8 @@ export {
   LEDGER_CODE_MAX_LENGTH,
   LEDGER_CODE_PATTERN,
   LEDGER_EXPORT_MISSING_CODES,
+  LEDGER_EXPORT_STOPPING_REASONS,
+  LEDGER_EXPORT_SUNDRY_CODE_MISSING,
   type AssignedLedgerAccountView,
   type AssignLedgerAccountsPayload,
   type LedgerAccountsView,
@@ -383,6 +385,17 @@ export {
   billingRhythmsCalendarQuerySchema,
   CALENDAR_MONTH_PATTERN,
 } from "./billing-rhythms-calendar.js";
+export {
+  CARD_GROUPINGS,
+  CARD_GROUPING_REASON_MAX,
+  cardGroupingSchema,
+  setPayerCardInvoicingPayloadSchema,
+} from "./payer-card-invoicing.js";
+export type {
+  CardGroupingName,
+  PayerCardInvoicingView,
+  SetPayerCardInvoicingPayload,
+} from "./payer-card-invoicing.js";
 export { inHousePayerPayloadSchema } from "./in-house-payer.js";
 export type { InHousePayerPayload, InHousePayerView } from "./in-house-payer.js";
 export type {
@@ -606,7 +619,9 @@ export type {
 } from "./production-plan-versions.js";
 export type {
   ProductionBatchQuery,
+  ProductionBatchSheet,
   ProductionBatchView,
+  ProductionSheetSettlement,
   ProductionDayStatus,
 } from "./production-sheet.js";
 export {
@@ -652,11 +667,13 @@ export {
   packingAllReadyBodySchema,
   packingFoundBodySchema,
   packingProblemBodySchema,
+  packingShortfallBodySchema,
 } from "./packing-simple-gestures.js";
 export type {
   PackingAllReadyBody,
   PackingFoundBody,
   PackingProblemBody,
+  PackingShortfallBody,
 } from "./packing-simple-gestures.js";
 export type { WorkshopWaitingOrders } from "./production-worksheet.js";
 export type { WorkshopLineProblem } from "./production-worksheet.js";
@@ -710,6 +727,7 @@ export type {
 export {
   compareDossierSheets,
   DOSSIER_LINE_ORDERS,
+  DOSSIER_PUBLIC_PICKUP_LAYOUTS,
   DOSSIER_SHEET_ORDERS,
   HIDEABLE_DOSSIER_PARTS,
   MAX_DOSSIER_COPIES,
@@ -725,6 +743,7 @@ export {
 } from "./production-settings.js";
 export type {
   DossierLineOrder,
+  DossierPublicPickupLayout,
   DossierSheetOrder,
   HideableDossierPart,
   SortableDossierSheet,
@@ -1487,26 +1506,41 @@ export type {
   SetCommerceOperationSelectionPayload,
   SetCommerceOperationVisibilityPayload,
 } from "./commerce-operations.js";
+export { invoiceSearchQuerySchema } from "./invoice-search.js";
+export type { InvoiceSearchHit, InvoiceSearchQuery } from "./invoice-search.js";
+export { clientSearchQuerySchema } from "./client-search.js";
+export type {
+  ClientSearchCompany,
+  ClientSearchContact,
+  ClientSearchQuery,
+  ClientSearchView,
+} from "./client-search.js";
 export {
   COUNTER_PARTICULAR_SEARCH_MAX_LENGTH,
   COUNTER_PARTICULAR_SEARCH_MIN_LENGTH,
   counterParticularCardSchema,
   counterParticularCreatePayloadSchema,
+  counterParticularEmailPayloadSchema,
   counterParticularSearchQuerySchema,
 } from "./counter-particular.js";
 export type {
   CounterParticularCard,
   CounterParticularCreatePayload,
+  CounterParticularEmailPayload,
   CounterParticularSearchQuery,
 } from "./counter-particular.js";
 export {
   counterParticularOrderEstimatePayloadSchema,
   counterParticularOrderPayloadSchema,
+  counterParticularSettlementSchema,
+  counterThirdPartyReferencePayloadSchema,
 } from "./counter-particular-order.js";
 export type {
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   CounterParticularPlacedOrderResponse,
+  CounterParticularSettlement,
+  CounterThirdPartyReferencePayload,
 } from "./counter-particular-order.js";
 export {
   offeredParticularOrderEstimatePayloadSchema,
@@ -1731,8 +1765,11 @@ export {
   type AudienceTopFamily,
 } from "./audiences.js";
 export {
+  OUTSIDE_SETTLEMENT_MODES,
   SHOP_TILL_ORDERS_MAX_PERIOD_DAYS,
   shopTillOrdersReportQuerySchema,
+  type OutsideSettlementGroup,
+  type OutsideSettlementMode,
   type ShopTillOrdersDay,
   type ShopTillOrdersReportQuery,
   type ShopTillOrdersReportView,
@@ -1762,6 +1799,37 @@ export {
   type RevenueShare,
   type RevenueTotals,
 } from "./revenue-report.js";
+export {
+  productSalesQuerySchema,
+  type ProductFamilyId,
+  type ProductFamilySales,
+  type ProductSalesFigures,
+  type ProductSalesPeriod,
+  type ProductSalesQuery,
+  type ProductSalesRow,
+  type ProductSalesTotals,
+  type ProductSalesView,
+} from "./product-sales.js";
+export {
+  productClientsQuerySchema,
+  productTrendQuerySchema,
+  type ProductClient,
+  type ProductClientsQuery,
+  type ProductClientsView,
+  type ProductTrendBar,
+  type ProductTrendFigures,
+  type ProductTrendQuery,
+  type ProductTrendView,
+} from "./product-trend.js";
+export {
+  DEFAULT_DORMANT_DAYS,
+  dormantProductsQuerySchema,
+  MAX_DORMANT_DAYS,
+  type AsleepProduct,
+  type DormantProduct,
+  type DormantProductsQuery,
+  type DormantProductsView,
+} from "./dormant-products.js";
 export {
   ADOPTION_HORIZONS,
   orderAdoptionQuerySchema,
@@ -2015,6 +2083,9 @@ export type {
   PromotionsSourceView,
   PromotionDecimalsExampleView,
   PromotionDecimalsView,
+  CounterFichePromotionAudienceValue,
+  CounterFichePromotionAudienceView,
+  ChangeCounterFichePromotionAudiencePayload,
 } from "./promotions.js";
 export {
   priceGridAudienceSchema,
@@ -2206,10 +2277,12 @@ export {
   pointInHouseOrdersPayloadSchema,
 } from "./accounting-in-house-pointage.js";
 export type {
+  InHouseMonthValueView,
   InHouseOrderView,
   InHousePointageQuery,
   InHousePointageView,
   InHouseRestaurantView,
+  InHouseVatByRateView,
   PointInHouseOrdersPayload,
 } from "./accounting-in-house-pointage.js";
 export {
@@ -2374,7 +2447,7 @@ export {
   type ManualNoticeSending,
   type ReviseManualInvoiceArticlePayload,
 } from "./manual-invoicing-references.js";
-// Le catalogue de la Folie Shop — écrans du back-office (plan-catalogue.md, § 8.0, C9a).
+// Le catalogue de la Folie Shop — écrans du back-office (le-catalogue.md, § 8.0).
 export type {
   FolieShopListedStatus,
   FolieShopLocalizedInput,
@@ -2924,3 +2997,49 @@ export type {
   OpenFolieEventBusinessLedgerAccountPayload,
   SetFolieEventLedgerSettingsPayload,
 } from "./folie-event/ledger.js";
+// Les applications tierces — la liste réglable (commande-particulier-reglee-en-boutique.md, § 8.2).
+export {
+  thirdPartyAppNamePayloadSchema,
+  thirdPartyAppsQuerySchema,
+  type ThirdPartyAppCreatedView,
+  type ThirdPartyAppNamePayload,
+  type ThirdPartyAppsQuery,
+  type ThirdPartyAppsView,
+  type ThirdPartyAppView,
+} from "./third-party-apps.js";
+export {
+  supportChannelSchema,
+  supportSlotSchema,
+  activationSupportPayloadSchema,
+  type SupportChannel,
+  type SupportSlot,
+  type ActivationSupportPayload,
+  type SupportRequestView,
+} from "./support.js";
+export {
+  revokeInvoiceCardLinkPayloadSchema,
+  type InvoiceCardLinkView,
+  type RevokeInvoiceCardLinkPayload,
+} from "./invoice-card-link.js";
+
+export {
+  DEFAULT_REVENUE_PAYMENT_MODE_GRAIN,
+  REVENUE_PAYMENT_MODE_GRAINS,
+  REVENUE_PAYMENT_MODES,
+  revenuePaymentModesTrendQuerySchema,
+  type RevenuePaymentMode,
+  type RevenuePaymentModeGrain,
+  type RevenuePaymentModePeriod,
+  type RevenuePaymentModeShare,
+  type RevenuePaymentModesTrendQuery,
+  type RevenuePaymentModesTrendView,
+  type RevenuePaymentModesView,
+} from "./revenue-payment-modes.js";
+
+export {
+  initialCollectionMeansPayloadSchema,
+  type ChosenCollectionMeans,
+  type InitialCollectionMeansPayload,
+  type InitialCollectionMeansView,
+  type PayerMeansToConfirm,
+} from "./initial-collection-means.js";

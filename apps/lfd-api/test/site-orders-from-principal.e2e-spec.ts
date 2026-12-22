@@ -1,7 +1,6 @@
 /**
  * E2E des **commandes des sites vues et touchées par le compte principal**
- * (plan `documentation/comptes-client/plan-commandes-des-sites.md`, lot C1,
- * §7) — une frontière de sécurité : le mur tenant.
+ * (doc `documentation/comptes-client/commandes-des-sites.md`) — une frontière de sécurité : le mur tenant.
  *
  * Ce que seul l'e2e prouve : l'héritage `effective-role` est lu par les vraies
  * requêtes (rattachement au principal ACCEPTÉ, principal `active`, parent
@@ -295,7 +294,7 @@ describe("la liste agrégée du principal (§2, §7.5, §7.6)", () => {
 
 /**
  * Ce bloc disait « commander pour un site reste fermé (§7.1, R8) » jusqu'au
- * 2026-10-23 : S6 l'ouvre (`plan-entrer-dans-ses-sites.md`, R1, R5) — une
+ * 2026-10-23 : S6 l'ouvre (`entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif ») — une
  * commande passée depuis un site est la commande du site. Les deux tests
  * sont retournés, pas affaiblis : ils prouvent désormais l'ouverture.
  */

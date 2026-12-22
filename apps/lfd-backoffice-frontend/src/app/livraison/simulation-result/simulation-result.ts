@@ -20,7 +20,7 @@ import {
 import { timeLabel } from '../run-sheet';
 
 /**
- * **La proposition simulée** (`plan-preparation-de-tournee.md`, lot 9,
+ * **La proposition simulée** (`preparer-la-tournee.md`, lot 9,
  * L9-C6) — la sœur de l'aperçu du calculateur (`route-planner`), au format du
  * lot 7. Une sœur et non une extraction : l'aperçu du lot 7 est tissé de
  * commandes (références, liens, non-situées, tournées gardées, « Appliquer »),

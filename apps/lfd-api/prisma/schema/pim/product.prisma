@@ -66,7 +66,7 @@ model Product {
   requiresCold Boolean @default(false) @map("requires_cold")
 
   /// **Sur mesure** — une recette faite pour un ou quelques clients (Hugo,
-  /// 2026-11-02, `documentation/catalogue/plan-articles-sur-mesure.md` § 13,
+  /// 2026-11-02, `documentation/catalogue/le-sur-mesure.md` § 13,
   /// D1). Un fait de la FICHE, toutes déclinaisons comprises ; le référentiel
   /// ne connaît aucune société : attribuer l'article à des comptes reste au
   /// commerce. Cochée et sans réservation, la fiche n'est servie à personne
@@ -74,7 +74,7 @@ model Product {
   ///
   /// ⚠️ **COLONNE MORTE** — plus lue ni écrite : le sur mesure est un fait de
   /// la DÉCLINAISON (`ProductVariant.customRecipe`,
-  /// `documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1 et V4).
+  /// `documentation/catalogue/le-sur-mesure.md`, V1 et V4).
   /// Elle reste en base (CLAUDE.md § 0) avec la valeur qu'elle avait au
   /// report `20261118130000_le_sur_mesure_par_declinaison`.
   customRecipe Boolean @default(false) @map("custom_recipe")
@@ -234,7 +234,7 @@ model ProductVariant {
   pricingFollowsDefault Boolean @default(false) @map("pricing_follows_default")
 
   /// Cette déclinaison **suit la quantité minimale de celle par défaut**
-  /// (`documentation/catalogue/plan-quantite-minimale.md`, Q1). `false` par
+  /// (`documentation/catalogue/la-quantite-minimale.md`, Q1). `false` par
   /// défaut ; sa matrice propre, si elle en a une, dort tant qu'elle suit.
   /// `CHECK` : le défaut ne se suit pas lui-même.
   minQuantityFollowsDefault Boolean @default(false) @map("min_quantity_follows_default")
@@ -294,7 +294,7 @@ model ProductVariant {
 
   /// **Sur mesure** — une recette faite pour un ou quelques clients, posée
   /// déclinaison par déclinaison (Hugo, 2026-11-18,
-  /// `documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1). Le
+  /// `documentation/catalogue/le-sur-mesure.md`, V1). Le
   /// référentiel ne connaît aucune société : attribuer l'article à des comptes
   /// reste au commerce. Cochée et sans réservation, la déclinaison n'est servie
   /// à personne (D3). Le défaut d'une fiche sans vignettes ne la porte jamais

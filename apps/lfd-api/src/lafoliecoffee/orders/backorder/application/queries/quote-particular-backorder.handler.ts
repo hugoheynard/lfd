@@ -1,5 +1,6 @@
 import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+import { CounterFichePromotionBuyer } from "../../../application/services/counter-fiche-promotion-buyer.js";
 
 import { ParticularStandingReader } from "../../../../account/domain/ports/particular-standing.reader.js";
 import { withCatalogueSnapshot } from "../../../../catalog/application/catalogue-snapshot-scope.js";
@@ -41,6 +42,7 @@ export class QuoteParticularBackorderHandler implements IQueryHandler<
     private readonly cutoffNotice: OrderCutoffNotice,
     private readonly backorders: BackorderRepository,
     private readonly replays: BackorderReplayReader,
+    private readonly promotionBuyers: CounterFichePromotionBuyer,
   ) {}
 
   /**
@@ -66,7 +68,11 @@ export class QuoteParticularBackorderHandler implements IQueryHandler<
     entry: ParticularBackorderQuoteEntry,
     policy: DraftPolicy,
   ): Promise<DraftedOrder> {
-    const ports = { particulars: this.particulars, drafting: this.drafting };
+    const ports = {
+      particulars: this.particulars,
+      drafting: this.drafting,
+      promotionBuyers: this.promotionBuyers,
+    };
     return entry.venue === "shop_till"
       ? prepareCounterParticularOrder(ports, staffUserId, entry.payload, "estimate", policy)
       : prepareOfferedParticularOrder(ports, staffUserId, entry.payload, "estimate", policy);

@@ -19,7 +19,7 @@ import { PrismaPostDeployRunRepository } from "./infrastructure/prisma-post-depl
 /**
  * **Après déploiement**, dans `ops`. La liste des opérations
  * (`POST_DEPLOY_OPERATIONS`) n'est PAS fournie ici : `ops` n'importe aucun
- * bloc métier, c'est `appBootstrap/post-deploy-operations.module.ts` qui la
+ * bloc métier, c'est `appBootstrap/wiring/platform/post-deploy-operations.module.ts` qui la
  * relie, en global.
  */
 @Module({

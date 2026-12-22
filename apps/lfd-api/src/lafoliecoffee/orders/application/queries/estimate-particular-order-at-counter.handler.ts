@@ -1,8 +1,11 @@
 import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
+import { counterOutsideSettlementOf } from "../services/counter-outside-settlement.js";
 import { prepareCounterParticularOrder } from "../services/counter-particular-order-preparation.js";
 import { OrderCutoffNotice } from "../services/order-cutoff-notice.service.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
@@ -17,7 +20,7 @@ import { EstimateParticularOrderAtCounterQuery } from "./estimate-particular-ord
  *
  * Un refus de la composition revient comme `refusal`, avec les mots de la
  * passation ; la fiche choisie qui n'est pas un particulier reste une erreur,
- * comme à la passation. Aucun avertissement : ni vitrine (la commande est
+ * comme à la passation ; le règlement choisi est jugé de même. Aucun avertissement : ni vitrine (la commande est
  * fabriquée), ni crédit (rien ne se règle chez nous).
  */
 @QueryHandler(EstimateParticularOrderAtCounterQuery)
@@ -29,15 +32,24 @@ export class EstimateParticularOrderAtCounterHandler implements IQueryHandler<
     private readonly particulars: ParticularStandingReader,
     private readonly drafting: OrderDrafting,
     private readonly cutoffNotice: OrderCutoffNotice,
+    private readonly thirdPartyApps: ThirdPartyAppChoices,
+    private readonly promotionBuyers: CounterFichePromotionBuyer,
   ) {}
 
   /** Le catalogue lu dans l'instantané : l'estimation chiffre, la passation fait foi. */
-  execute(query: EstimateParticularOrderAtCounterQuery): Promise<AdminOrderEstimateView> {
+  async execute(query: EstimateParticularOrderAtCounterQuery): Promise<AdminOrderEstimateView> {
+    // Le règlement est jugé comme à la passation : un nom d'application refusé
+    // l'est dès l'estimation, avant que l'équipe ne valide.
+    await counterOutsideSettlementOf(query.payload.settlement, this.thirdPartyApps);
     return withCatalogueSnapshot(() =>
       estimateParticularOrder(
         () =>
           prepareCounterParticularOrder(
-            { particulars: this.particulars, drafting: this.drafting },
+            {
+              particulars: this.particulars,
+              drafting: this.drafting,
+              promotionBuyers: this.promotionBuyers,
+            },
             query.staffUserId,
             query.payload,
             "estimate",

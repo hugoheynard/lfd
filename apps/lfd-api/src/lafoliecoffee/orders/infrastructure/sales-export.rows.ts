@@ -7,7 +7,7 @@ import type {
   SalesExportOrder,
 } from "../domain/ports/sales-export.reader.js";
 import { countsAsRevenue } from "../domain/services/sales-revenue-scope.js";
-import type { SettlementVenue } from "../domain/value-objects/settlement-venue.js";
+import type { SettlementVenue as SettlementVenueColumn } from "../../../platform/database/client/client.js";
 import { buyerKindOf } from "./order-buyer-kind.column.js";
 import {
   BILLABLE_SELECT,
@@ -82,7 +82,7 @@ export interface SalesExportOrderRow {
   readonly status: OrderStatus;
   readonly cancelledAt: Date | null;
   readonly paymentStatus: PaymentStatus;
-  readonly settlementVenue: SettlementVenue | null;
+  readonly settlementVenue: SettlementVenueColumn | null;
   readonly offerNature: string | null;
   readonly offeredTotalCents: number | null;
   readonly clientele: SalesExportClientele;
@@ -137,6 +137,7 @@ function lineOf(row: SalesExportLineRow): SalesExportLine {
 export function salesExportOrderOf(row: SalesExportOrderRow): SalesExportOrder {
   const offered = row.offerNature !== null;
   const settled = billableOf(row);
+  const settlementVenue = row.settlementVenue;
   return {
     orderId: row.id,
     orderNumber: row.orderNumber,
@@ -147,11 +148,11 @@ export function salesExportOrderOf(row: SalesExportOrderRow): SalesExportOrder {
     countsAsRevenue: countsAsRevenue({
       status: row.status,
       paymentStatus: row.paymentStatus,
-      settlementVenue: row.settlementVenue,
+      settlementVenue,
       offered,
     }),
     paymentStatus: row.paymentStatus,
-    settlementVenue: row.settlementVenue,
+    settlementVenue,
     offered,
     offerNature: row.offerNature,
     offeredTotalCents: row.offeredTotalCents,

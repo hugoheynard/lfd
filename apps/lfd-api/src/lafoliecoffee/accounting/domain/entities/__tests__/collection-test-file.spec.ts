@@ -28,7 +28,7 @@ import {
 
 /**
  * L'envoi d'essai à plusieurs débiteurs (plan
- * `plan-essai-a-plusieurs-debiteurs.md`) : un fichier, un `MsgId`, une ligne
+ * `prelevement-sepa.md` § 7 bis) : un fichier, un `MsgId`, une ligne
  * par établissement. Instants DONNÉS, comparés à eux seuls.
  */
 const SECOND_TEST_ID = "01JBQ7Z5K8M3QT9P2X4BE55B00";

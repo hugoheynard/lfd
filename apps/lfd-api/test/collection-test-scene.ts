@@ -3,7 +3,7 @@
  * le 2026-10-23 : boot, remise à zéro, et les mises en place communes.
  *
  * E2E du **prélèvement d'essai** et de **nos établissements** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  *
  * Ce que seul le vrai SQL et le vrai HTTP prouvent : le droit `collection_test`
  * (403 sans lui), la déclaration relue en base, le refus d'une société non

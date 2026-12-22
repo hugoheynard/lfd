@@ -467,7 +467,7 @@ mayContain, certified)` rend la liste des contradictions, par déclinaison. Pas
   rendant les codes que cite la composition d'un produit. Son adaptateur vit dans
   `ingredients/infrastructure/` et le **liage se fait dans `appBootstrap/`** :
   aucun des deux modules n'importe l'autre, donc pas de cycle, et la frontière
-  reste visible (`apps/lfd-api/src/appBootstrap/cited-allergens-feed.module.ts`). La dette
+  reste visible (`apps/lfd-api/src/appBootstrap/wiring/pim/cited-allergens-feed.module.ts`). La dette
   qu'on opposait ici — le lecteur Prisma des déclarations de déclinaisons, qui lisait les
   déclinaisons depuis `ingredients/` en SQL direct — est **remboursée le
   2026-10-27** : le lecteur est supprimé, et l'encart de composition d'une
@@ -480,15 +480,15 @@ mayContain, certified)` rend la liste des contradictions, par déclinaison. Pas
 
 #### Ce qui est bâti : le jugement unique (2026-10-27)
 
-> 🔄 **Décision retournée le soir même (2026-10-27).** La contradiction était
-> **bloquante** le matin (`ALLERGEN_CONTRADICTION_SEVERITY`, refus
-> `ProductAllergenContradictionError`). Hugo l'a retournée pour « diminuer la
-> friction admin » : un refus obligeait le staff à un geste de plus pour une
-> correction que la machine sait faire seule, et l'absence de déclaration
-> rendait invendable une fiche par ailleurs prête. Plan :
-> [`plan-allergenes-jamais-bloquants.md`](../plan-allergenes-jamais-bloquants.md).
-> La sévérité, le refus et les deux constats ont été retirés du code ; le
-> texte ci-dessous décrit l'état bâti après le retournement.
+> 🔴 **Les allergènes ne bloquent jamais une publication** (décidé par Hugo
+> le 2026-10-27, pour « diminuer la friction admin ») : une contradiction
+> entre composition et déclaration se corrige seule à l'état servi (règle A),
+> et l'absence de déclaration se publie avec précaution (règle B). Aucun
+> geste de plus pour le staff : une fiche en B est « À vérifier » dans la
+> table des produits (constat `allergens_precautionary`, un filtre la
+> retrouve), et un toast le dit à la publication, sans rien demander. Hugo
+> assume le risque DGCCRF d'une mention de précaution généralisée ; le
+> constat est là pour que ces fiches ne le restent pas.
 
 `productCompliance(variants résolues, taux, règles, allergènes cités)`
 (`apps/lfd-api/src/pim/catalogue/product/domain/services/product-compliance.ts`) rend **tous** les
@@ -527,9 +527,11 @@ range dans `catalog_items.may_contain` / `allergens_precautionary`
 catalogue du back-office et la ligne de commande figée lèvent `incomplete`
 sur une liste servie par précaution.
 
-**La boutique montre les allergènes et les traces** (2026-10-27, plan
-[`../plan-allergenes-en-boutique.md`](../plan-allergenes-en-boutique.md),
-décisions (a)–(c) de Hugo). Le fil porte `allergenTexts` — les **libellés**
+**La boutique montre les allergènes et les traces**, dus avant l'achat à
+distance même pour du non préemballé (règlement (UE) 1169/2011, art. 14 et
+44). Trois décisions de Hugo du 2026-10-27 : des **libellés**, pas des codes ;
+les libellés viennent **du référentiel**, dans le fil ; « Peut contenir »
+n'apparaît **jamais sans les allergènes**. Le fil porte `allergenTexts` — les **libellés**
 des allergènes servis et des traces, par langue (`fr`, `en`, `it`), nommés
 par le référentiel (`AllergenNaming`, une `IncoProjector` par langue ; une
 trace dont la mention est déjà parmi les allergènes n'est pas répétée),
@@ -549,7 +551,66 @@ boutique n'a aucun dictionnaire d'allergènes. La route pro (`/shop/catalogue/mi
 (`VitrineItemView`) n'en porte **pas** — non décidé. Les cartes du rayon n'en
 disent rien, sauf quand le réglage global de la vitrine (`storefront_settings`,
 page Vitrine du back-office) vaut « aussi dans la galerie » : une mention
-compacte en texte. Détail au §5 du plan.
+compacte en texte.
+
+- **Sur la fiche ouverte**, sous le prix et la description : « Allergènes »
+  (liste), puis « Peut contenir », plus discret ; « Aucun allergène » seul
+  quand c'est déclaré ; sous précaution, les allergènes de la composition puis
+  un `fold-callout` « Information précise non disponible », suivi de « Peut
+  contenir » et de la liste complète. Jamais dans le panier.
+- **Le réglage de la vitrine** : « Allergènes en boutique : sur la fiche
+  ouverte seulement | aussi dans la galerie », défaut « fiche ouverte
+  seulement ». Table `public.storefront_settings` (une ligne `main`, colonne
+  `allergen_display`, migration `20261027160000_la_place_des_allergenes_en_vitrine`),
+  à part de la révision de la vitrine : régler n'attend pas « Enregistrer ».
+  `GET|PUT /admin/storefront/settings` (ressource `b2b_storefront`), tracé
+  `storefront.allergen_display_changed`. La boutique le lit sur la page de
+  vitrine qu'elle charge déjà (`PublicStorefrontPageView.allergenDisplay`).
+  En mode galerie, la carte du rayon dit « Contient : … · Peut contenir : … »
+  (ou « Aucun allergène », ou « Information précise non disponible »), coupé à
+  deux lignes.
+- En mode « fiche seulement », la vue catalogue porte quand même les
+  libellés : la fiche s'ouvre depuis le catalogue déjà chargé, sans appel par
+  article.
+
+#### Propager l'allergène d'un ingrédient à ses fiches
+
+Après l'enregistrement des allergènes d'un ingrédient, l'écran de
+l'ingrédient montre un **aperçu** calculé par le serveur, puis « Appliquer à
+N fiches ». C'est le geste qui **écrit** les déclarations ; les règles A et B
+ne réécrivent rien.
+
+- **Ajout d'un allergène A**, pour chaque déclinaison d'une fiche en
+  brouillon ou publiée (`isLiveStatus`) qui cite l'ingrédient et porte **sa propre** déclaration (une
+  déclinaison alignée suit le défaut) : déjà déclaré → rien ; « aucun
+  allergène » ou liste sans A → A ajouté ; non renseignée → rien, listée « à
+  déclarer dans la fiche ». Un code porté en trace est **promu** : retiré de
+  « peut contenir », ajouté aux allergènes.
+- **Retrait d'un allergène R**, proposé seulement sur une déclinaison qui le
+  déclare et dont aucun autre ingrédient de la composition ne le porte ; une
+  case par déclinaison, cochée par défaut, à décocher quand R est voulu ; une
+  fiche publiée qui perdrait R est signalée. Un retrait qui vide la liste écrit
+  « aucun allergène ». Les traces ne sont pas lues pour un retrait.
+- Les déclinaisons arrêtées sont incluses. Une déclinaison que la déclaration
+  refuserait (code archivé qu'elle ne portait pas…) est exclue et listée avec
+  sa raison ; le reste s'applique — jamais d'échec global.
+- Les comptes du message forment une **partition** des fiches touchées, par
+  priorité : à perdre > à recevoir > bloquée > non renseignée > déjà conforme
+  > gardée par un autre ingrédient. « Publiées » est un sous-ensemble de « à
+  > recevoir » et de « à perdre ».
+
+Technique : `PreviewIngredientAllergenPropagation` et
+`ApplyIngredientAllergenPropagation`
+(`apps/lfd-api/src/pim/catalogue/product/regulatory/`), routes
+`GET|POST /pim/ingredients/:key/allergen-propagation`
+(`http/product-ingredient-allergens.controller.ts`), même droit que
+l'écriture des allergènes d'un ingrédient. L'application **recalcule
+l'aperçu** et n'applique que ce qu'il propose encore ; chaque déclinaison
+passe par le chemin de `save-variant-allergens.ts` (agrégat, port dédié,
+émission) dans une unité de travail, et le fait `product.allergens_saved`
+porte `fromIngredient`. La commande rend `void` ; le `POST` rend l'aperçu
+relu. Back-office : `pim/provenance/ingredient-propagation/` et
+`ingredient-propagation-panel/`.
 
 #### La maille du refus est le produit, celle du jugement la déclinaison
 
@@ -1191,7 +1252,7 @@ référentiel dérive n'est visitée par rien (D5).
 - **Étendre l'annexe II.** Voir plus haut : c'est un semis, pas une saisie.
 - **Traduire les libellés officiels au-delà de `fr`/`en`/`it`.** L'italien
   est posé depuis le 2026-10-20 (AM0 de
-  [`plan-matrice-des-allergenes.md`](../plan-matrice-des-allergenes.md)) ; une
+  [`la-matrice-des-allergenes.md`](../la-matrice-des-allergenes.md)) ; une
   quatrième langue demanderait le même démontage du verrou.
 - **Changer la forme de `may_contain`.** Il suit le même référentiel et le même
   chemin. Ce que D5 tranche est son **poids** face à la composition — il

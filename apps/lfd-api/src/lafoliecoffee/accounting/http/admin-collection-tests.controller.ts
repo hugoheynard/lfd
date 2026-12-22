@@ -46,7 +46,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Le prélèvement d'essai** — Comptabilité › Prélèvement › « Prélèvement
- * d'essai » (plan `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`).
+ * d'essai » (`documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  *
  * Sous `collection_test`, la ressource la plus dangereuse du bloc : elle
  * fabrique un fichier de débit réel. Le fichier porte l'IBAN du débiteur en

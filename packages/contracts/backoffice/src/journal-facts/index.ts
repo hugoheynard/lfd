@@ -20,8 +20,7 @@ import { TEAM_FACTS } from "./team.js";
  * `@lfd/contracts/journal-facts`.
  *
  * Chaque type écrit dans `growth.activity_events`, avec le schéma de sa
- * charge. C'est **la** liste (D1 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`) : les constantes
+ * charge. C'est **la** liste (D1 du * `documentation/journalisation/architecture-journalisation.md`) : les constantes
  * de types du backend s'y typent, et le journal y confronte chaque fait au
  * moment de l'écrire (D2).
  *

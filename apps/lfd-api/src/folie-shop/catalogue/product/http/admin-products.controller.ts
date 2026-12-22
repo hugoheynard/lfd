@@ -38,7 +38,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
  * **Les produits de la Folie Shop** — la liste, un produit, et les gestes sur
  * le produit lui-même : créer un brouillon, renommer, ranger dans une
  * catégorie, déclarer les axes, poser la référence de modèle, archiver,
- * restaurer, supprimer depuis l'archive (`plan-catalogue.md`, § 5.4, § 5.7). Les déclinaisons ont leur
+ * restaurer, supprimer depuis l'archive (`le-catalogue.md`, § 5.4, § 5.7). Les déclinaisons ont leur
  * contrôleur (`AdminProductVariantsController`).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/products`.

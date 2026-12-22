@@ -15,6 +15,7 @@ import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-erro
 import {
   LedgerExportAlreadyStartedError,
   LedgerExportBoundUnknownError,
+  LedgerExportCodesMissingError,
   LedgerExportStartIncompleteError,
   LedgerExportStartMissingError,
   NothingToExportError,
@@ -359,18 +360,42 @@ describe("GenerateLedgerExportHandler — une pièce ne part qu'une fois", () =>
     expect(numbersOf(w).at(-1)).toEqual(["FA-000002"]);
   });
 
-  it("laisse à exporter une pièce retenue, sans arrêter les autres", async () => {
+  // Régression : un code oublié laissait partir les autres pièces, en deux fichiers.
+  it("n'exporte rien tant qu'un client n'a pas de code, et le nomme", async () => {
     const orphan = piece({ ...SECOND, payerCompanyId: "co_neuf", buyerName: "LE NEUF" });
     const w = world([FIRST, orphan, THIRD]);
+    await w.generate("FA-000001");
+
+    const refusal = w.generate();
+    await expect(refusal).rejects.toBeInstanceOf(LedgerExportCodesMissingError);
+    await expect(refusal).rejects.toThrow(/FA-000002.*LE NEUF/u);
+    expect(w.exports.saved).toHaveLength(1);
+
+    // Son client reçoit un code : tout part ensemble.
+    w.ledger.issued[1] = SECOND;
+    await w.generate();
+    expect(numbersOf(w).at(-1)).toEqual(["FA-000002", "FA-000003"]);
+  });
+
+  it("n'exporte rien tant que « clients divers » n'a pas de code", async () => {
+    const person = piece({ ...SECOND, payerCompanyId: "oneoff_1", buyerName: "Jeanne Martin" });
+    const w = world([FIRST, person, THIRD], [ENTITY], { oneOffs: [commonPerson("oneoff_1")] });
+    await w.generate("FA-000001");
+
+    await expect(w.generate()).rejects.toBeInstanceOf(LedgerExportCodesMissingError);
+  });
+
+  it("laisse à exporter une pièce au taux sans compte, sans arrêter les autres", async () => {
+    const unknownRate = piece({
+      ...SECOND,
+      vatShares: [{ rate: 2.1, taxableBaseCents: 10_000, vatCents: 2_000 }],
+    });
+    const w = world([FIRST, unknownRate, THIRD]);
     await w.generate("FA-000001");
 
     await w.generate();
 
     expect(numbersOf(w).at(-1)).toEqual(["FA-000003"]);
-    // Son client reçoit un code : elle part au suivant, seule.
-    w.ledger.issued[1] = SECOND;
-    await w.generate();
-    expect(numbersOf(w).at(-1)).toEqual(["FA-000002"]);
   });
 
   it("compte un avoir en négatif, et le trace au journal de la société", async () => {

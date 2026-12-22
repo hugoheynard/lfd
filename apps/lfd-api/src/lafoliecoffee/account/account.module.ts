@@ -104,14 +104,24 @@ import { ListCounterOpenedAccountsHandler } from "./application/queries/list-cou
 import { ConvertCounterAccountHandler } from "./application/commands/convert-counter-account.handler.js";
 import { CounterOpenedAccountsReader } from "./domain/ports/counter-opened-accounts.reader.js";
 import { PrismaCounterOpenedAccountsReader } from "./infrastructure/prisma-counter-opened-accounts.reader.js";
+import { SearchClientsHandler } from "./application/queries/search-clients.handler.js";
+import { ClientFinder } from "./domain/ports/client-finder.js";
+import { PrismaClientFinder } from "./infrastructure/prisma-client.finder.js";
 import { SearchCounterParticularsHandler } from "./application/queries/search-counter-particulars.handler.js";
 import { RegisterCounterParticularHandler } from "./application/commands/register-counter-particular.handler.js";
+import { AddCounterParticularEmailHandler } from "./application/commands/add-counter-particular-email.handler.js";
+import { CounterParticularFileRepository } from "./domain/ports/counter-particular-file.repository.js";
+import { EmailAddressHolders } from "./domain/ports/email-address-holders.js";
+import { PrismaCounterParticularFileRepository } from "./infrastructure/prisma-counter-particular-file.repository.js";
+import { PrismaEmailAddressHolders } from "./infrastructure/prisma-email-address-holders.js";
 import { ParticularFinder } from "./domain/ports/particular-finder.js";
 import { ParticularRegistry } from "./domain/ports/particular-registry.js";
 import { PrismaParticularFinder } from "./infrastructure/prisma-particular.finder.js";
 import { PrismaParticularRegistry } from "./infrastructure/prisma-particular.registry.js";
 import { ParticularStandingReader } from "./domain/ports/particular-standing.reader.js";
+import { ParticularLoginReader } from "./domain/ports/particular-login.reader.js";
 import { PrismaParticularStandingReader } from "./infrastructure/prisma-particular-standing.reader.js";
+import { PrismaParticularLoginReader } from "./infrastructure/prisma-particular-login.reader.js";
 import { ListCompanyAddressesHandler } from "./application/queries/list-company-addresses.handler.js";
 import { GetMyCompanyActivationHandler } from "./application/queries/get-my-company-activation.handler.js";
 import { AccountReader } from "./domain/ports/account.reader.js";
@@ -431,14 +441,14 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SubscribeMyMarketingHandler,
     UnsubscribeMyMarketingHandler,
     AcceptMarketingPartnersHandler,
-    // Les méthodes de connexion (plan `plan-rattachement-depuis-le-profil.md`,
-    // lot B) : la liste et les deux gestes, plus l'alerte à l'adresse du compte.
+    // Les méthodes de connexion (`le-profil-et-l-ouverture-de-compte-pro.md`,
+    // « Les méthodes de connexion ») : la liste et les deux gestes, plus l'alerte à l'adresse du compte.
     ListMyLoginMethodsHandler,
     LinkLoginMethodHandler,
     RevokeLoginMethodHandler,
     SendLoginMethodLinkedMail,
     // « Changer mon mot de passe », depuis son profil (plan
-    // `plan-page-mon-profil.md`, §3) : chemin NEUF, et pas le geste staff
+    // `le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe ») : chemin NEUF, et pas le geste staff
     // rebranché — celui-ci rend le lien à son appelant, ce qui est exactement
     // ce qu'il ne faut pas ici.
     RequestPasswordResetHandler,
@@ -560,8 +570,10 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyWarningsCounter, useClass: PrismaCompanyWarningsCounter },
     ListDirectDebitBlocksHandler,
     ListCounterCustomersHandler,
+    SearchClientsHandler,
     SearchCounterParticularsHandler,
     RegisterCounterParticularHandler,
+    AddCounterParticularEmailHandler,
     OpenCounterAccountHandler,
     ListCounterOpenedAccountsHandler,
     ConvertCounterAccountHandler,
@@ -573,10 +585,15 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AdminCompanyReader, useClass: PrismaAdminCompanyReader },
     { provide: DirectDebitBlockReader, useClass: PrismaDirectDebitBlockReader },
     { provide: CounterCustomerReader, useClass: PrismaCounterCustomerReader },
+    { provide: ClientFinder, useClass: PrismaClientFinder },
     { provide: ParticularFinder, useClass: PrismaParticularFinder },
     { provide: ParticularRegistry, useClass: PrismaParticularRegistry },
+    { provide: CounterParticularFileRepository, useClass: PrismaCounterParticularFileRepository },
+    { provide: EmailAddressHolders, useClass: PrismaEmailAddressHolders },
     // La fiche choisie est-elle un particulier ? Lu par la commande notée au comptoir.
     { provide: ParticularStandingReader, useClass: PrismaParticularStandingReader },
+    // La fiche a-t-elle un compte ? Lu par la saisie d'une fiche pour figer le public des promotions.
+    { provide: ParticularLoginReader, useClass: PrismaParticularLoginReader },
     { provide: PendingAccessReader, useClass: PrismaPendingAccessReader },
     { provide: InvitationRenewal, useClass: PrismaInvitationRenewal },
     { provide: CounterOpeningAttestations, useClass: PrismaCounterOpeningAttestations },
@@ -612,7 +629,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyContactRepository, useClass: PrismaCompanyContactRepository },
     { provide: CompanyAddressRepository, useClass: PrismaCompanyAddressRepository },
     { provide: CompanyAddressReader, useClass: PrismaCompanyAddressReader },
-    // La procédure de livraison d'une adresse (plan `plan-procedure-de-livraison.md`) :
+    // La procédure de livraison d'une adresse (plan `procedure-de-livraison.md`) :
     // un dépôt pour l'agrégat, deux lectures étroites pour l'écran et la photo.
     { provide: DeliveryProcedureRepository, useClass: PrismaDeliveryProcedureRepository },
     // Sérialise les écritures d'une même procédure : il ne vit que sous l'unité de travail.
@@ -718,7 +735,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `StaffDirectory` : l'accès aux fonctionnalités fige l'auteur d'un écart par
   // le même port que la certification d'un KBIS (2026-09-14).
   exports: [
-    // Le numéro des comptes clients, relié au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Le numéro des comptes clients, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CompaniesVersionSource,
     SiteGesturePublisher,
     // N4e (2026-10-20) : les paniers récurrents nomment leur site et murent
@@ -749,6 +766,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // La commande d'un particulier notée au comptoir vérifie la fiche choisie
     // (commande-particulier-reglee-en-boutique.md, § 3).
     ParticularStandingReader,
+    // Le public des promotions d'une fiche saisie par l'équipe (plan-fiche-comptoir-et-promotions.md).
+    ParticularLoginReader,
     // La lecture publiée de la nature « maison » (restaurants-maison.md) :
     // les passations la liront pour décider du régime d'une commande.
     InHousePayerReader,

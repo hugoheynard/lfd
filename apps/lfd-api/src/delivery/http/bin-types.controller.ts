@@ -19,7 +19,7 @@ import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le catalogue des bacs** — Livraison → Bacs
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 4 bis, tranche A).
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 4 bis, tranche A).
  *
  * Sous `delivery_settings`, comme la flotte : la lecture s'ouvre aussi à qui
  * lit les tournées, et à qui colise (ci-dessous) ; archiver et réactiver sont
@@ -44,7 +44,7 @@ export class BinTypesController {
    * L'ÉCRITURE et pas la lecture du colisage : le poste ne lit les formats
    * que pour déclarer un bac neuf, et ce bouton n'existe qu'avec
    * `production_packing:write` (vérifié le 2026-10-07, `editable()`). C'est la
-   * porte du panneau « Bacs » (`plan-droits-par-geste.md`, 5.3), lectures
+   * porte du panneau « Bacs » (`droits-par-geste.md`, 5.3), lectures
    * comprises : qui ne fait que lire le colisage — le support — reste à 403.
    * On élargit une lecture, on ne déplace aucun droit.
    *

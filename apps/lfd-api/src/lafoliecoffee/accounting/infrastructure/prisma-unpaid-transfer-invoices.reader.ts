@@ -150,7 +150,7 @@ function toUnpaid(
     payerName: buyer.name,
     issuedOn: header.issuedOn.toISOString().slice(0, DAY_LENGTH),
     dueOn: header.dueOn.toISOString().slice(0, DAY_LENGTH),
-    remainingCents: header.totalTtcCents - (header.prepaidCents ?? 0),
+    remainingCents: header.totalTtcCents + header.roundingCents - (header.prepaidCents ?? 0),
     buyerLegalForm: buyer.legalForm,
     chorus,
   };

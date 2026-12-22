@@ -5,6 +5,8 @@ import {
   type PurchaseLibraryListQuery,
   purchaseLibraryListQuerySchema,
   type PurchaseVehicleCandidatesView,
+  type VehiclePayload,
+  vehiclePayloadSchema,
 } from "@lfd/backoffice-contracts";
 import {
   Body,
@@ -19,9 +21,14 @@ import {
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
-import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
+import {
+  AdminSurface,
+  RequireAlsoPermission,
+} from "../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../platform/auth/staff.decorator.js";
+import { IntentKey } from "../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
+import { AddPurchaseVehicleCandidateToFleetCommand } from "../application/commands/add-purchase-vehicle-candidate-to-fleet.command.js";
 import { ArchivePurchaseVehicleCandidateCommand } from "../application/commands/archive-purchase-vehicle-candidate.command.js";
 import { CorrectPurchaseVehicleCandidateCommand } from "../application/commands/correct-purchase-vehicle-candidate.command.js";
 import { DeclarePurchaseVehicleCandidateCommand } from "../application/commands/declare-purchase-vehicle-candidate.command.js";
@@ -108,5 +115,25 @@ export class PurchaseVehicleCandidatesController {
     await this.commands.execute<ReactivatePurchaseVehicleCandidateCommand, void>(
       new ReactivatePurchaseVehicleCandidateCommand(id, staffUserId),
     );
+  }
+
+  /**
+   * « Ajouter à la flotte » (B-D2) : le corps est la fiche COMPLÈTE du véhicule
+   * réel. B-D6 : le droit du simulateur ET celui de la flotte.
+   */
+  @Post(":id/add-to-fleet")
+  @RequireAlsoPermission("delivery_settings:write")
+  @HttpCode(HttpStatus.CREATED)
+  async addToFleet(
+    @Param("id") id: string,
+    @Body(new ZodBody(vehiclePayloadSchema)) payload: VehiclePayload,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    const vehicleId = await this.commands.execute<
+      AddPurchaseVehicleCandidateToFleetCommand,
+      string
+    >(new AddPurchaseVehicleCandidateToFleetCommand(id, payload, staffUserId, intentKey));
+    return { id: vehicleId };
   }
 }

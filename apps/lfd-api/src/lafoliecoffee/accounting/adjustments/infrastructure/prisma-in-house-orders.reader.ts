@@ -1,8 +1,10 @@
-import { IN_HOUSE_OFFER_NATURE } from "@lfd/contracts";
+import { IN_HOUSE_OFFER_NATURE, vatSharesSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import type { Prisma } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { dayColumnOf } from "../../infrastructure/billable-order-criterion.js";
+import type { FrozenVatShare } from "../../domain/ports/cycle-orders.reader.js";
 import { InHouseOrdersReader, type InHouseOrder } from "../domain/ports/in-house-orders.reader.js";
 
 /** `AAAA-MM-JJ`. */
@@ -11,6 +13,15 @@ const DAY_LENGTH = 10;
 /** `@db.Date` : minuit UTC, dont la date ISO EST le jour de Paris. */
 function dayOf(column: Date): string {
   return column.toISOString().slice(0, DAY_LENGTH);
+}
+
+/**
+ * Validé et non casté : un JSON d'une autre forme ne devient pas une
+ * ventilation, il rend `null`, et le relevé du restaurant le refuse.
+ */
+function vatSharesOf(value: Prisma.JsonValue | null): readonly FrozenVatShare[] | null {
+  const parsed = vatSharesSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 /**
@@ -41,6 +52,8 @@ export class PrismaInHouseOrdersReader extends InHouseOrdersReader {
         requestedDeliveryDate: true,
         receivedOn: true,
         offeredTotalCents: true,
+        offeredVatCents: true,
+        offeredVatShares: true,
       },
     });
     return rows.flatMap((row) =>
@@ -55,6 +68,8 @@ export class PrismaInHouseOrdersReader extends InHouseOrdersReader {
               servedOn: dayOf(row.requestedDeliveryDate),
               receivedOn: row.receivedOn === null ? null : dayOf(row.receivedOn),
               offeredValueCents: row.offeredTotalCents,
+              offeredVatCents: row.offeredVatCents,
+              offeredVatShares: vatSharesOf(row.offeredVatShares),
             },
           ],
     );

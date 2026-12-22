@@ -1,4 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import type { EmailAddress } from "../../domain/value-objects/email-address.js";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -25,8 +26,7 @@ import { personName } from "../../domain/events/journal-names.js";
  * change rien du tout.
  *
  * `@hors-transaction` le changement d'adresse part chez Auth0 AVANT la
- * transaction, qui ne peut pas l'annuler (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1). Le
+ * transaction, qui ne peut pas l'annuler (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1). Le
  * fait `user.profile_updated` s'écrit donc après sa réussite, dans la
  * transaction du profil : un journal en panne n'écrit pas le profil, mais
  * laisse l'adresse déjà changée chez Auth0 — le même écart qu'une panne de base
@@ -52,7 +52,7 @@ export class UpdateMyProfileHandler implements ICommandHandler<UpdateMyProfileCo
     const profile = UserProfile.revise(current.email, command);
 
     if (profile.emailChanged) {
-      await this.ensureEmailIsFree(profile.email.value, command.userId);
+      await this.ensureEmailIsFree(profile.email, command.userId);
       await this.identity.changeEmail(command.subject, profile.email.value);
     }
 
@@ -84,10 +84,10 @@ export class UpdateMyProfileHandler implements ICommandHandler<UpdateMyProfileCo
    * Refuse une adresse déjà rattachée à un **autre** compte. La retrouver sur le
    * compte courant n'est pas un conflit : c'est le cas où seul le nom change.
    */
-  private async ensureEmailIsFree(email: string, userId: string): Promise<void> {
+  private async ensureEmailIsFree(email: EmailAddress, userId: string): Promise<void> {
     const owner = await this.profiles.findIdByEmail(email);
     if (owner !== null && owner !== userId) {
-      throw new EmailAlreadyUsedError(email);
+      throw new EmailAlreadyUsedError(email.value);
     }
   }
 }

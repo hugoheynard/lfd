@@ -162,4 +162,4 @@ Hugo, le 2026-11-24 : le cookie des formules doit pouvoir être une
 vit sur la fiche et sur la famille (`pim.product.audience`,
 `pim.category.audience`) ; `ProductVariant` n'en porte pas, et le fait de fiche
 envoie une seule audience pour toutes ses déclinaisons. Plan :
-[`../catalogue/plan-audience-par-declinaison.md`](../catalogue/plan-audience-par-declinaison.md).
+[`../catalogue/les-declinaisons.md`](../catalogue/les-declinaisons.md).

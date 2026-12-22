@@ -6,7 +6,7 @@ import type { PublicationGap } from "../services/publication-gaps.js";
 
 /**
  * Les refus de la mise en ligne et de l'adresse d'un produit
- * (`plan-catalogue.md`, § 5.6, § 5.7, § 5.9). Chaque message nomme le cas et
+ * (`le-catalogue.md`, § 5.6, § 5.7, § 5.9). Chaque message nomme le cas et
  * le geste de sortie : il est lu par l'équipe du catalogue, sans le code sous
  * les yeux.
  */

@@ -9,7 +9,7 @@ import { AUTH_CONFIG } from './auth.config';
  * compte d'un fournisseur — sans rien changer à la session en cours.
  *
  * Elle sert le rattachement depuis le profil (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, R5).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * Ce qu'elle rend est l'**id_token brut** de ce second compte : la preuve que
  * l'API vérifie elle-même (émetteur, audience, fraîcheur) avant d'absorber
  * l'identité chez Auth0.

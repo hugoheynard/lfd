@@ -13,6 +13,11 @@ import { InvoiceFontSource } from "./documents/domain/ports/invoice-font-source.
 import { DiskInvoiceFontSource } from "./documents/infrastructure/disk-invoice-font-source.js";
 import { DeclareInvoicePaymentHandler } from "./invoice/application/commands/declare-invoice-payment.handler.js";
 import { RecordInvoiceDownloadHandler } from "./invoice/application/commands/record-invoice-download.handler.js";
+import { InvoiceCardBell } from "./invoice/application/card-link/invoice-card-bell.js";
+import { InvoiceCardReading } from "./invoice/application/card-link/invoice-card-reading.js";
+import { InvoiceCardRefundOutcomes } from "./invoice/application/card-link/invoice-card-refund-outcomes.js";
+import { InvoiceLinkableSubject } from "./invoice/application/card-link/invoice-linkable-subject.js";
+import { InvoiceSubjectSettlement } from "./invoice/application/card-link/invoice-subject-settlement.js";
 import { InvoiceIssuer } from "./invoice/application/invoice-issuer.js";
 import { StandaloneCreditNoteIssuer } from "./invoice/application/standalone-credit-note-issuer.js";
 import { CreditableInvoiceReader } from "./invoice/domain/ports/creditable-invoice.reader.js";
@@ -23,6 +28,11 @@ import {
   InvoicePaymentDeclarationsReader,
 } from "./invoice/domain/ports/invoice-payment-declarations.js";
 import { InvoiceSellerSource } from "./invoice/domain/ports/invoice-seller-source.js";
+import { InvoiceCardSettlementRepository } from "./invoice/domain/ports/invoice-card-settlement.repository.js";
+import { InvoiceLock } from "./invoice/domain/ports/invoice-lock.js";
+import { SearchInvoicesHandler } from "./invoice/application/queries/search-invoices.handler.js";
+import { InvoiceFinder } from "./invoice/domain/ports/invoice-finder.js";
+import { PrismaInvoiceFinder } from "./invoice/infrastructure/prisma-invoice.finder.js";
 import { InvoiceReader } from "./invoice/domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "./invoice/domain/ports/invoice.repository.js";
 import { PrismaInvoiceDownloadLog } from "./invoice/infrastructure/prisma-invoice-download-log.js";
@@ -30,6 +40,8 @@ import {
   PrismaInvoicePaymentDeclarationLog,
   PrismaInvoicePaymentDeclarationsReader,
 } from "./invoice/infrastructure/prisma-invoice-payment-declarations.js";
+import { PrismaInvoiceCardSettlementRepository } from "./invoice/infrastructure/prisma-invoice-card-settlement.repository.js";
+import { PrismaInvoiceLock } from "./invoice/infrastructure/prisma-invoice-lock.js";
 import { PrismaInvoiceSettlements } from "./invoice/infrastructure/prisma-invoice-settlements.js";
 import { PrismaInvoiceSellerSource } from "./invoice/infrastructure/prisma-invoice-seller-source.js";
 import { PrismaInvoiceReader } from "./invoice/infrastructure/prisma-invoice.reader.js";
@@ -53,6 +65,7 @@ export const INVOICING_PORTS: readonly Provider[] = [
   { provide: InvoiceNumbering, useClass: PrismaInvoiceNumbering },
   { provide: InvoiceRepository, useClass: PrismaInvoiceRepository },
   { provide: InvoiceReader, useClass: PrismaInvoiceReader },
+  { provide: InvoiceFinder, useClass: PrismaInvoiceFinder },
   { provide: CreditableInvoiceReader, useClass: PrismaCreditableInvoiceReader },
   { provide: InvoiceSellerSource, useClass: PrismaInvoiceSellerSource },
   { provide: InvoiceFontSource, useClass: DiskInvoiceFontSource },
@@ -62,6 +75,8 @@ export const INVOICING_PORTS: readonly Provider[] = [
     provide: InvoicePaymentDeclarationsReader,
     useClass: PrismaInvoicePaymentDeclarationsReader,
   },
+  { provide: InvoiceLock, useClass: PrismaInvoiceLock },
+  { provide: InvoiceCardSettlementRepository, useClass: PrismaInvoiceCardSettlementRepository },
 ];
 
 /** L'émission et le rendu, puis les gestes du bloc et la lecture de son PDF. */
@@ -76,7 +91,22 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
   RecordInvoiceDownloadHandler,
   RenderCreditNoteDocument,
   GetIssuedInvoiceDocumentHandler,
+  SearchInvoicesHandler,
   GetInvoiceIssuerHandler,
+];
+
+/**
+ * **La facture, sujet du bloc `payment`** (`plan-facture-payee-par-lien.md`,
+ * § 4.2) : les deux implémenteurs du canal des sujets, exportés pour que la
+ * racine de composition les range (`appBootstrap/wiring/payment/card-payment-feed.module.ts`,
+ * `appBootstrap/wiring/payment/pay-link-feed.module.ts`), et ce qu'ils composent.
+ */
+export const INVOICING_CARD_SUBJECT: readonly Provider[] = [
+  InvoiceCardReading,
+  InvoiceCardBell,
+  InvoiceCardRefundOutcomes,
+  InvoiceLinkableSubject,
+  InvoiceSubjectSettlement,
 ];
 
 /**
@@ -93,7 +123,10 @@ export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
   { provide: InvoiceSettlements, useClass: PrismaInvoiceSettlements },
 ];
 
-/** Les jetons que le module exporte : les ports du canal et ceux qu'il relaie. */
+/**
+ * Les jetons que le module exporte : les ports du canal, ceux qu'il relaie, et
+ * les deux implémenteurs du sujet `invoice` que seule la racine range.
+ */
 export const INVOICING_CHANNEL_EXPORTS = [
   Invoices,
   StandaloneCreditNotes,
@@ -102,4 +135,6 @@ export const INVOICING_CHANNEL_EXPORTS = [
   InvoiceDocuments,
   InvoiceFontSource,
   InvoicePaymentDeclarationsReader,
+  InvoiceLinkableSubject,
+  InvoiceSubjectSettlement,
 ];

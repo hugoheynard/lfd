@@ -6,7 +6,7 @@ import { TILE_TEXT_MAX_LENGTH, type DraftTileText } from '../promotion-tile-text
 /**
  * **« Texte sur les vignettes »** — ce que la boutique écrit sous le prix
  * d'un article quand cette remise au panier peut s'y appliquer
- * (`documentation/promotions/plan-texte-de-la-vignette.md`), avec l'aperçu
+ * (`documentation/promotions/promotions.md`, § 2.20), avec l'aperçu
  * de ce que le client lira. Elle ne juge rien : le serveur reste juge, et son
  * refus nommé revient à la page. Désactivée, elle ne publie aucun changement.
  */

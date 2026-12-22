@@ -4,7 +4,7 @@ import type { ProducedItemSnapshot, ProductionLineSnapshot } from "../../../../d
 
 /**
  * **Le marqueur « sur mesure » sur les papiers du fournil** (plan
- * `documentation/catalogue/plan-sur-mesure-partout.md`, M3).
+ * `documentation/catalogue/le-sur-mesure.md`, M3).
  *
  * Un MOT et jamais un pictogramme : un pictogramme sur papier noir et blanc ne
  * se lit pas sans légende. Pas d'astérisque non plus — le bon de livraison et

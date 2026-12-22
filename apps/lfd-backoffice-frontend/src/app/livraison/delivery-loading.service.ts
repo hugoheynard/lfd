@@ -25,7 +25,7 @@ function id(value: string): string {
 }
 
 /**
- * **Les bacs déclarés et le chargement** (`plan-preparation-de-tournee.md`,
+ * **Les bacs déclarés et le chargement** (`preparer-la-tournee.md`,
  * lot 4, v4 ; lot 4 bis, tranche B), sous `delivery_loading`.
  *
  * Plus de déclaration ni de partage de bac d'ici depuis K3c

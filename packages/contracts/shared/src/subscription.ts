@@ -12,7 +12,7 @@ import { fulfillmentMethodSchema, type FulfillmentMethod } from "./order.js";
  * **Panier récurrent** (abonnement) — un gabarit de commande qui se répète :
  * quelles lignes, à quel rythme, entre quelles dates, comment l'acheminer et
  * dans quel créneau. Le planificateur en passe une commande à chaque échéance
- * (`documentation/commandes/paniers-recurrents/plan-planificateur.md`).
+ * (`documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * En livraison, l'adresse est **libre** et figée, comme le coursier zéro
  * friction.
@@ -145,7 +145,7 @@ export interface AdminSubscriptionRow extends SubscriptionView {
   readonly placedByName: string;
 }
 
-/** L'état d'une échéance (`plan-bloc-recurrent.md`, § 5). */
+/** L'état d'une échéance (`commandes/paniers-recurrents/les-paniers-recurrents.md`). */
 export const recurringOccurrenceStateSchema = z.enum([
   "planned",
   "skipped",

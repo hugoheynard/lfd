@@ -250,7 +250,7 @@ describe("auditCsv — ce qu'il CONTRÔLE", () => {
   });
 });
 
-describe("le contrôle d'un prélèvement d'essai (plan `plan-prelevement-d-essai.md`)", () => {
+describe("le contrôle d'un prélèvement d'essai (`prelevement-sepa.md` § 7 bis)", () => {
   it.each(["RCUR", "FRST"] as const)(
     "relit un essai %s : une ligne, ESS-, COHÉRENT",
     (sequence) => {

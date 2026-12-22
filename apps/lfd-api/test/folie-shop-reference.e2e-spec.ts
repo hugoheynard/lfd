@@ -1,6 +1,6 @@
 /**
  * E2E du **référentiel du catalogue de la Folie Shop** — grilles de tailles et
- * couleurs, sous `/folie-shop/admin/…` (`documentation/folie-shop/plan-catalogue.md`,
+ * couleurs, sous `/folie-shop/admin/…` (`documentation/folie-shop/le-catalogue.md`,
  * § 5.1, § 5.2, § 5.7, lot C2).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : les

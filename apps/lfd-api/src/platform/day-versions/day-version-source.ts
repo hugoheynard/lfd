@@ -10,7 +10,7 @@ import { DAY_VERSIONS_FRESH_MS } from "./day-versions-card.js";
  *
  * `platform` DÉCLARE ce port et ne connaît aucun bloc : le commerce, le fournil
  * et la livraison l'IMPLÉMENTENT chacun dans leur propre code, et
- * `appBootstrap/day-version-sources.module.ts` les relie en un registre. La
+ * `appBootstrap/wiring/platform/day-version-sources.module.ts` les relie en un registre. La
  * porte ne lit donc aucune table : elle pose la question à qui la possède.
  *
  * Le droit vit AVEC la source, pas dans la porte : une version n'est rendue

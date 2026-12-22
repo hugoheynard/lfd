@@ -1,0 +1,27 @@
+/* Le dessin de la carte « Mode de facturation », sa voisine. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.state {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+}
+
+.said {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  max-width: 65ch;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+[hidden] {
+  display: none;
+}

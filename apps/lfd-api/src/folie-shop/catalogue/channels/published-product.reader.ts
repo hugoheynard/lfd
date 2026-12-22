@@ -50,7 +50,7 @@ export type PublishedProductLookup =
   | { readonly kind: "redirect"; readonly to: string };
 
 /**
- * **La fiche d'un produit en ligne, par son adresse** (`plan-catalogue.md`,
+ * **La fiche d'un produit en ligne, par son adresse** (`le-catalogue.md`,
  * § 6, § 8.2) : en un nombre de lectures fixe, quel que soit le nombre de
  * déclinaisons — jamais une par déclinaison.
  */

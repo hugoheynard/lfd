@@ -1,7 +1,7 @@
 /**
- * E2E de **l'invité qui devient le compte** (R1 du plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * lot A) : la première entrée d'un `sub` inconnu, par une connexion qui prouve
+ * E2E de **l'invité qui devient le compte** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter) : la première entrée d'un `sub` inconnu, par une connexion qui prouve
  * l'adresse, prend possession de l'unique fiche invité de cette adresse — et
  * ses commandes définitives rapportent aussitôt leurs points.
  *

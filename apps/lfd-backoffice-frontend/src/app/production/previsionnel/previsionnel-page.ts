@@ -335,7 +335,7 @@ export class PrevisionnelPage {
    */
   /**
    * Le plan visé s'arrête-t-il encore tout seul, plus tard (Hugo, 2026-10-21 —
-   * `plan-une-seule-heure.md` §5) ? Alors le bouton le dit, désactivé : un
+   * `arret-du-plan.md` §5) ? Alors le bouton le dit, désactivé : un
    * arrêt à la main avant l'heure limite est refusé par le serveur. L'instant
    * vient de la colonne (`closesAt`), calculé par le serveur.
    */

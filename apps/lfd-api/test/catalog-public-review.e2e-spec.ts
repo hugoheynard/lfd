@@ -204,7 +204,7 @@ describe("la validation avant la boutique publique", () => {
   /**
    * Un élargissement au public est un geste du référentiel à regarder avant la
    * vitrine : l'article attend de nouveau sa validation publique (décidé par
-   * Hugo le 2026-11-24, `documentation/catalogue/plan-audience-par-declinaison.md`, Q1).
+   * Hugo le 2026-11-24, `documentation/catalogue/les-declinaisons.md`, Q1).
    */
   it("un article né pour les pros attend sa validation publique quand son audience s'élargit", async () => {
     const active = await anActiveFiche(staff, "Financier", "pro");

@@ -102,3 +102,37 @@ export class PurchaseCandidateNotArchivedError extends BusinessError {
     );
   }
 }
+
+/** Ce que devient un candidat acheté, et où on le retrouve. */
+const PURCHASES: Readonly<
+  Record<PurchaseCandidateKind, { readonly gesture: string; readonly whereReal: string }>
+> = {
+  vehicle: {
+    gesture: "l'ajouter à la flotte",
+    whereReal: "retrouvez le véhicule dans Livraison → Véhicules",
+  },
+  bin: {
+    gesture: "le mettre en service",
+    whereReal: "retrouvez le type de bac dans Livraison → Bacs",
+  },
+};
+
+/** Acheter une seconde fois un candidat déjà acheté. */
+export class PurchaseCandidateAlreadyPurchasedError extends BusinessError {
+  constructor(kind: PurchaseCandidateKind, name: string) {
+    super(
+      `delivery.purchase_${kind}_candidate_already_purchased`,
+      `${NOUNS[kind].the} « ${name} » a déjà été acheté : ${PURCHASES[kind].whereReal}. Pour en acheter un second, déclarez un nouveau candidat.`,
+    );
+  }
+}
+
+/** Acheter un candidat archivé. */
+export class PurchaseCandidateArchivedNotPurchasableError extends BusinessError {
+  constructor(kind: PurchaseCandidateKind, name: string) {
+    super(
+      `delivery.purchase_${kind}_candidate_archived_not_purchasable`,
+      `${NOUNS[kind].the} « ${name} » est archivé : réactivez-le dans la bibliothèque d'achat avant de ${PURCHASES[kind].gesture}.`,
+    );
+  }
+}

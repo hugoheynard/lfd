@@ -2,7 +2,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les faits de la grille de tailles, sous le sujet `folie_shop_size_chart`.
- * Des valeurs écrites : elles gardent leur nom (`plan-catalogue.md`, § 6.1).
+ * Des valeurs écrites : elles gardent leur nom (`le-catalogue.md`, § 6.1).
  */
 export const SIZE_CHART_FACTS = {
   declared: "folie_shop_size_chart.declared",

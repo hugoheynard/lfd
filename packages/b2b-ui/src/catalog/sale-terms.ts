@@ -17,7 +17,7 @@ export interface SaleTerms {
   readonly weightMinGrams?: number | null | undefined;
   /**
    * Le minimum de pièces de l'article (plan
-   * `documentation/catalogue/plan-quantite-minimale.md`, Q4 et Q6) — absent ou
+   * `documentation/catalogue/la-quantite-minimale.md`, Q4 et Q6) — absent ou
    * `null` = pas de minimum ; sans effet au poids, qui a `weightMinGrams`.
    */
   readonly minQuantity?: number | null | undefined;

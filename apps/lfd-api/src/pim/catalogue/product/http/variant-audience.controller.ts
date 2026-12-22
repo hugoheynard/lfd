@@ -12,7 +12,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 
 /**
  * **À qui une déclinaison vend**
- * (`documentation/catalogue/plan-audience-par-declinaison.md`, A1), sous le
+ * (`documentation/catalogue/les-declinaisons.md`, A1), sous le
  * même préfixe et le même mur que les fiches, dans son propre contrôleur comme
  * le sur mesure : le sélecteur s'enregistre hors de « Tout enregistrer ».
  */

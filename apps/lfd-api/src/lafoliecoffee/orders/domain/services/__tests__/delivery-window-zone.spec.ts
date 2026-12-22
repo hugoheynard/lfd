@@ -7,7 +7,7 @@ import { COMMERCIAL_ZONE_WINDOWS, type ZoneWindowsOfDay } from "../../ports/zone
 import { agreeWithWindow, SUBSCRIPTION_WINDOW, windowsOfDay } from "../delivery-window.js";
 
 /**
- * Les fenêtres d'une zone générée (plan `plan-fenetres-par-zone.md`, D2, D3,
+ * Les fenêtres d'une zone générée (plan `fenetres-de-livraison.md`, D2, D3,
  * D6) : elles remplacent celles de l'adresse, et tout requérant y est jugé,
  * sauf le panier récurrent.
  */

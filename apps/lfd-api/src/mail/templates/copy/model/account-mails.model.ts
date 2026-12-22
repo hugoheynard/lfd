@@ -196,7 +196,7 @@ export interface MarketingConfirmCopy {
 /**
  * **« Nos conditions de vente changent »** — l'annonce d'une nouvelle version
  * des CGV à l'acheteur d'un panier récurrent, 30 jours avant qu'elle
- * s'applique (plan `plan-bloc-recurrent.md`, § 7). Elle dit la date d'effet
+ * s'applique (`commandes/paniers-recurrents/les-paniers-recurrents.md`). Elle dit la date d'effet
  * et le geste de sortie : arrêter le panier, sans frais.
  */
 export interface RecurringSalesTermsChangedCopy {

@@ -43,7 +43,7 @@ describe("BT-23 — le cadre de facturation", () => {
       issueInput({
         vat,
         paymentMeans: { code: BANK_CARD },
-        prepayment: { amountCents: vat.totalCents - 1, paidOn: "2026-09-28" },
+        prepayment: { amountCents: vat.totalCents - 1, paidOn: "2026-09-28", roundingCents: 0 },
       }),
     );
     expect(billingFramework(partial.toState())).toBe("B1");

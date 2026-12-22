@@ -79,6 +79,7 @@ const DECLARED_VARIABLES = {
     bankTransfer: ["due", "number"],
     publicDue: ["days"],
     publicBankTransfer: ["number"],
+    cardLink: ["due"],
   },
   "customer.quote-sent": {
     title: ["number"],

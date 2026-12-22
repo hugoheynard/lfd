@@ -13,7 +13,7 @@ const VIEWER = staffViewer("pro");
  *
  * Ce qu'il change : la source du prix, qui passe d'une constante compilée à la
  * base. L'IDENTIFIANT vendu est la référence de la déclinaison, défaut compris,
- * depuis la bascule du 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3) ;
+ * depuis la bascule du 2026-10-29 (`les-declinaisons.md`, L3) ;
  * la référence produit des commandes passées se traduit à l'entrée, pas ici.
  */
 
@@ -72,7 +72,7 @@ function reader(items: readonly ResolvedCatalogItem[]): CatalogReader {
 
 describe("le catalogue du checkout, branché sur la base", () => {
   /**
-   * La bascule (`plan-defaut-sous-sa-reference.md`, L3) : le défaut se vendait
+   * La bascule (`les-declinaisons.md`, L3) : le défaut se vendait
    * sous `VIE-001`, la référence de son produit, qui glissait au changement de
    * défaut. Il se vend sous la sienne ; la référence produit ne résout plus.
    */

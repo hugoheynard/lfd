@@ -10,7 +10,7 @@ import { Product } from "../product.js";
 import type { VariantSnapshot } from "../variant.js";
 
 /**
- * **Changer la déclinaison par défaut** (`plan-gestes-de-declinaison.md`, G4) :
+ * **Changer la déclinaison par défaut** (`les-declinaisons.md`, G4) :
  * celles qui suivaient le défaut suivent la nouvelle ; la nouvelle reçoit en
  * propre ce qu'elle voyait ; l'ancienne garde ses valeurs.
  */

@@ -17,15 +17,36 @@ export const PARTICULAR_WHERE = Prisma.sql`
 
 /**
  * La clé de rapprochement d'un téléphone, calculée en base — la même règle que
- * `phoneMatchKey` (domaine) : chiffres seuls, `+33` et `0033` ramenés à `0`.
- * Les deux changent ensemble.
+ * `phoneMatchKey` (domaine), qui la décrit : `+` de tête et chiffres seuls,
+ * `00` vaut `+`, un `(0)` disparaît d'un numéro international, `+33` se ramène
+ * au `0` national, tout autre indicatif garde sa forme internationale sans `+`.
+ * Les deux changent ensemble ; le moindre écart se voit dans
+ * `test/counter-particulars.e2e-spec.ts`.
+ *
+ * Les motifs n'ont pas de barre oblique inverse : `Prisma.sql` les mangerait.
  */
 export const PHONE_KEY = Prisma.sql`
   CASE
-    WHEN btrim(u.phone) LIKE '+33%'
-      THEN '0' || substr(regexp_replace(u.phone, '[^0-9]', '', 'g'), 3)
-    WHEN regexp_replace(u.phone, '[^0-9]', '', 'g') LIKE '0033%'
-      THEN '0' || substr(regexp_replace(u.phone, '[^0-9]', '', 'g'), 5)
+    WHEN u.phone ~ '^[[:space:]]*[+]'
+      OR regexp_replace(u.phone, '[^0-9]', '', 'g') LIKE '00%'
+      THEN (
+        SELECT CASE
+          WHEN international LIKE '33%' THEN '0' || substr(international, 3)
+          ELSE international
+        END
+        FROM (
+          SELECT CASE
+            WHEN u.phone ~ '^[[:space:]]*[+]' THEN cleaned
+            ELSE substr(cleaned, 3)
+          END AS international
+          FROM (
+            SELECT regexp_replace(
+              regexp_replace(u.phone, '[(][[:space:]]*0[[:space:]]*[)]', '', 'g'),
+              '[^0-9]', '', 'g'
+            ) AS cleaned
+          ) AS phone_cleaned
+        ) AS phone_international
+      )
     ELSE regexp_replace(u.phone, '[^0-9]', '', 'g')
   END
 `;

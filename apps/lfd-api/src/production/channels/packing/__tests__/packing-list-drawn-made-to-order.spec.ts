@@ -2,7 +2,7 @@ import { PackingListDrawnEvent, type PackingListOrder } from "../packing-list-dr
 
 /**
  * **La liste à coliser porte le marqueur « sur mesure »** (plan
- * `documentation/catalogue/plan-sur-mesure-partout.md`, M4). Additif : un
+ * `documentation/catalogue/le-sur-mesure.md`, M4). Additif : un
  * fait écrit avant le champ se relit sans lui — absent vaut « on ne savait
  * pas », jamais `false`.
  *

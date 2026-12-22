@@ -6,10 +6,16 @@ import {
   type InvoiceHead,
 } from "../../../invoice/domain/entities/invoice.types.js";
 import {
+  amountDueCents,
+  isCardToPay,
+  roundingCentsOf,
+} from "../../../invoice/domain/entities/invoice-prepayment.js";
+import {
   dueFactsOf,
   latePenaltiesText,
   operationText,
   settledText,
+  CARD_LINK_TEXT,
   NOTHING_DUE_TEXT,
   recoveryIndemnityText,
 } from "./facturx-mentions.js";
@@ -40,6 +46,14 @@ const HEAD: TextStyle = { size: 8, bold: true, color: MUTED };
 const SECTION: TextStyle = { size: 9, bold: true };
 const FOOT: TextStyle = { size: 7, color: MUTED, width: CONTENT_WIDTH, align: "center" };
 const GAP = 4 * MM;
+
+/** Le libellé de BT-114 sur le papier. */
+const ROUNDING_LABEL = "Arrondi";
+
+/** « −0,01 € » ou « +0,02 € » : un arrondi dit toujours son sens. */
+function signedEuros(cents: number): string {
+  return `${cents < 0 ? "−" : "+"}${euros(Math.abs(cents))}`;
+}
 
 const sum = (parts: readonly InvoiceVatPart[]): number =>
   parts.reduce((total, part) => total + part.amountCents, 0);
@@ -75,16 +89,24 @@ export function drawVatBreakdown(sheet: InvoiceSheet, state: Pick<InvoiceHead, "
   sheet.advance(row * (state.vat.categories.length + 1) + GAP);
 }
 
-/** Total HT, TVA et TTC, à droite — le TTC en gras. */
+/**
+ * Total HT, TVA et TTC, à droite — le TTC en gras —, puis l'arrondi (BT-114)
+ * quand la facture en porte un. Un devis n'a pas de « déjà payé » : il n'en
+ * porte jamais.
+ */
 export function drawTotals(
   sheet: InvoiceSheet,
-  state: Pick<InvoiceHead, "vat" | "correctedInvoiceId">,
+  state: Pick<InvoiceHead, "vat" | "correctedInvoiceId"> & {
+    readonly prepayment?: InvoiceHead["prepayment"];
+  },
 ): void {
   const ttc = state.correctedInvoiceId === null ? "Total TTC" : "Total TTC de l'avoir";
+  const rounding = roundingCentsOf({ prepayment: state.prepayment ?? null });
   const rows: readonly (readonly [string, string, boolean])[] = [
     ["Total HT", euros(state.vat.taxableBaseCents), false],
     ["Total TVA", euros(state.vat.vatCents), false],
     [ttc, euros(state.vat.totalCents), true],
+    ...(rounding === 0 ? [] : [[ROUNDING_LABEL, signedEuros(rounding), false] as const]),
   ];
   const width = 45 * MM;
   const line = sheet.heightOf("0", { size: 11 }) + 1 * MM;
@@ -146,7 +168,8 @@ export function drawMentions(sheet: InvoiceSheet, state: InvoiceHead): void {
 }
 
 /**
- * Le règlement figé (BG-16) : prélèvement, RUM, ICS ; la carte : acquittée ;
+ * Le règlement figé (BG-16) : prélèvement, RUM, ICS ; la carte : acquittée,
+ * ou à payer par son lien ;
  * le virement : le compte à créditer et la référence ; `null` quand seule
  * l'échéance de l'en-tête parle.
  */
@@ -160,8 +183,11 @@ function settlementBlock(state: InvoiceHead): MentionBlock | null {
           `Mandat (RUM) : ${reference}`,
           `Créancier (ICS) : ${state.seller.ics}`,
         ]),
-    ...(state.prepayment === null ? [] : [settledText(state), "Reste à payer : 0,00 €."]),
+    ...(state.prepayment === null
+      ? []
+      : [settledText(state), `Reste à payer : ${euros(amountDueCents(state))}.`]),
     ...(state.nothingDue ? [NOTHING_DUE_TEXT] : []),
+    ...(isCardToPay(state) ? [CARD_LINK_TEXT] : []),
   ];
   if (state.paymentMeans?.code === SEPA_CREDIT_TRANSFER) {
     return {

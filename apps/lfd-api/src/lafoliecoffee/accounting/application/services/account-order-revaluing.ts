@@ -10,7 +10,7 @@ import { OrderCollectionRepository } from "../../domain/ports/order-collection.r
  * rien à faire : elle naîtra du total relu de la commande.
  *
  * Implémente le port que la commande déclare ; relié dans
- * `appBootstrap/account-order-engagement.module.ts`. Dans l'unité de travail
+ * `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`. Dans l'unité de travail
  * de la révision, sous son verrou de ligne `orders`.
  */
 @Injectable()

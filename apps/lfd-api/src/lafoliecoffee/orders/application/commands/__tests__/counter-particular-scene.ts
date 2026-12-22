@@ -1,4 +1,7 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
+import { ProposedThirdPartyApps } from "../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
+import type { CounterFichePromotionBuyer } from "../../services/counter-fiche-promotion-buyer.js";
+import { counterFichePromotionBuyer } from "../../services/__tests__/counter-fiche-promotion-buyer.doubles.js";
 import { DEFAULT_DELIVERY_AVAILABILITY, type PickupAddressView } from "@lfd/contracts";
 import { type CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
@@ -212,6 +215,8 @@ export const STAFF = "staff_counter";
 export const PARTICULAR = "usr_particular";
 export const MEMBER = "usr_member";
 export const DISABLED = "usr_disabled";
+/** Les applications tierces que la liste réglable propose à la saisie. */
+export const LISTED_APPS = [{ id: "app_deliveroo", name: "Deliveroo" }] as const;
 
 /** Le panier par défaut : deux croissants, en retrait au labo, créneau choisi. */
 export function counterPayload(
@@ -233,7 +238,9 @@ export function counterPayload(
 }
 
 /** Les deux passations sans société, l'estimation, et tout ce qu'ils ont touché. */
-export function counterScene() {
+export function counterScene(
+  promotionBuyers: CounterFichePromotionBuyer = counterFichePromotionBuyer(),
+) {
   const placed: OrderToPlace[] = [];
   const published = new RecordingPublisher();
   const durable = new RecordingDurable();
@@ -243,6 +250,7 @@ export function counterScene() {
     [DISABLED]: "disabled",
   });
   const composition = drafting();
+  const thirdPartyApps = new ProposedThirdPartyApps(LISTED_APPS);
   const handler = new PlaceParticularOrderAtCounterHandler(
     particulars,
     composition,
@@ -252,6 +260,8 @@ export function counterScene() {
     durable,
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
+    thirdPartyApps,
+    promotionBuyers,
   );
   // La commande offerte à un particulier : le même mur, la même composition.
   const offerer = new PlaceOfferedParticularOrderHandler(
@@ -263,6 +273,7 @@ export function counterScene() {
     durable,
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
+    promotionBuyers,
   );
   const cutoffNotice = new OrderCutoffNotice(
     deadlineOf({ cutoffs: { list: () => Promise.resolve([]) }, catalog }),
@@ -272,11 +283,14 @@ export function counterScene() {
     particulars,
     composition,
     cutoffNotice,
+    thirdPartyApps,
+    promotionBuyers,
   );
   const offerEstimator = new EstimateOfferedParticularOrderHandler(
     particulars,
     composition,
     cutoffNotice,
+    promotionBuyers,
   );
   return { handler, offerer, estimator, offerEstimator, placed, published, durable };
 }

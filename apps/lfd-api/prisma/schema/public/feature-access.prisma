@@ -2,8 +2,8 @@
 // Accès aux fonctionnalités — les ÉCARTS au catalogue du code
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Propriétaire : `src/lafoliecoffee/feature-access/`. Plan :
-// `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.1.
+// Propriétaire : `src/lafoliecoffee/feature-access/`. Doc :
+// `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ».
 //
 // Le catalogue (clés, niveaux ordonnés, défauts) vit dans `@lfd/contracts`. Ces
 // deux tables ne portent que ce qui s'en écarte : « revenir au défaut » et

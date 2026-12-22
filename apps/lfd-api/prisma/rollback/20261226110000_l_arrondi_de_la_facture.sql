@@ -1,0 +1,23 @@
+-- RETOUR ARRIÈRE de 20261226110000_l_arrondi_de_la_facture
+-- (documentation/comptabilite/facturation/plan-facture-carte-regroupee.md, § 8.12).
+--
+-- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
+-- « appliquée ».
+--
+-- Le code d'avant ignore `rounding_cents` et n'écrit que 0 (le défaut) : le
+-- retour arrière est d'abord le retour du code seul. Remettre l'ancienne
+-- contrainte n'est possible que tant qu'aucune facture ne porte d'arrondi
+-- POSITIF (déjà payé > TTC) ; une facture émise ne se défait pas :
+--
+--   SELECT count(*) FROM public.invoice WHERE rounding_cents <> 0;  -- doit valoir 0
+--
+--   ALTER TABLE public.invoice ADD CONSTRAINT invoice_prepaid_bounds CHECK (
+--       prepaid_cents IS NULL OR (prepaid_cents > 0 AND prepaid_cents <= total_ttc_cents)
+--   ) NOT VALID;
+--   ALTER TABLE public.invoice VALIDATE CONSTRAINT invoice_prepaid_bounds;
+--   ALTER TABLE public.invoice DROP CONSTRAINT invoice_prepaid_rounded_bounds;
+--   ALTER TABLE public.invoice DROP CONSTRAINT invoice_rounding_only_prepaid;
+--   ALTER TABLE public.invoice DROP CONSTRAINT invoice_rounding_bounds;
+--   ALTER TABLE public.invoice DROP COLUMN rounding_cents;
+--
+-- Retirer la colonne est un resserrement, sur décision de Hugo seulement.

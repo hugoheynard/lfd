@@ -4,7 +4,7 @@ import type { BillingAddressPayload, GpsPoint } from "@lfd/contracts";
 
 /**
  * **Les bases paramétrables de la livraison** — les véhicules et le point de
- * départ des tournées (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`,
+ * départ des tournées (`documentation/livraisons/tournees/preparer-la-tournee.md`,
  * lot 2). Ce que la composition des tournées lira comme un réglage, jamais comme
  * une constante.
  */
@@ -22,7 +22,7 @@ export const vehicleCargoPayloadSchema = z.object({
 export type VehicleCargoPayload = z.infer<typeof vehicleCargoPayloadSchema>;
 
 /**
- * Les passages de roue (`plan-geometrie-du-plancher.md`, G-D2) : UNE paire
+ * Les passages de roue (`geometrie-du-plancher.md`, G-D2) : UNE paire
  * symétrique, en centimètres entiers — longueur le long du véhicule, saillie de
  * CHAQUE côté, distance depuis le fond, hauteur (des bacs s'empilent
  * par-dessus). Qu'ils tiennent dans le plancher, et

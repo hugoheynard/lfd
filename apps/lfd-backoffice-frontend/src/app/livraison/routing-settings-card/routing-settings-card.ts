@@ -38,7 +38,7 @@ type SettingsState =
     };
 
 /**
- * **Les réglages du calcul de tournée** (`plan-preparation-de-tournee.md`,
+ * **Les réglages du calcul de tournée** (`preparer-la-tournee.md`,
  * lot 7, L7-C13 et L7-C15) — une carte de l'écran « Point de départ ».
  *
  * Le détour et la vitesse moyenne ne se règlent plus : le vol d'oiseau a

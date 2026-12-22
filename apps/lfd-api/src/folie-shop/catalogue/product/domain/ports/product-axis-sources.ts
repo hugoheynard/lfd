@@ -26,7 +26,7 @@ export interface ColourFacts {
 
 /**
  * Ce que le référentiel sait des valeurs d'axe au moment d'un geste : des
- * **faits** apportés au produit, qui décide (`plan-catalogue.md`, § 5.4).
+ * **faits** apportés au produit, qui décide (`le-catalogue.md`, § 5.4).
  */
 export interface AxisFacts {
   /** La grille déclarée par le produit (ou proposée), `null` sans axe taille. */

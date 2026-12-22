@@ -24,7 +24,7 @@ type ApplyBody = z.infer<typeof ApplySchema>;
 
 /**
  * **Après déploiement** — les reprises qu'une image laisse à faire
- * (`documentation/ops/plan-operations-apres-deploiement.md`). Sous
+ * (`documentation/ops/les-operations-apres-deploiement.md`). Sous
  * `ops_post_deploy` : lire et SIMULER demandent la lecture (§ 7.8),
  * APPLIQUER l'écriture. La première route d'`ops` qui déclenche une écriture
  * métier (§ 7.12) — elle ne la fait pas elle-même : le commerce l'implémente

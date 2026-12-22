@@ -37,7 +37,7 @@ export interface DeclareCategoryInput {
 }
 
 /**
- * **Une catégorie** du catalogue et son gabarit (`plan-catalogue.md`, § 5.3).
+ * **Une catégorie** du catalogue et son gabarit (`le-catalogue.md`, § 5.3).
  *
  * Un agrégat ne voit pas ses frères : ce qu'il faut savoir de l'arbre (les
  * ancêtres d'un parent, les sous-catégories en service) lui est APPORTÉ par

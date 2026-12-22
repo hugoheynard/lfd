@@ -24,7 +24,7 @@ import { ShipmentRef } from "../../../production/channels/delivery/index.js";
  *    autre tournée ; elle n'est NI remise NI `fulfilled` — rien n'est attesté ;
  * 4. la décision, la tournée, le fait du journal ;
  * 5. le fait DURABLE `delivery.orders_brought_back`, dans la boîte d'envoi
- *    (`plan-depart-durable.md`, DD1, B2) : le retrait apprend que la commande
+ *    (`a-la-porte.md`, DD1, B2) : le retrait apprend que la commande
  *    est revenue — le fournil peut de nouveau la contrôler. Une décision
  *    annulée n'a pas de fait ; une décision validée est livrée au moins une
  *    fois, même à travers un redémarrage.

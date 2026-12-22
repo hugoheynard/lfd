@@ -13,7 +13,7 @@ export interface ReceivedCatalogItem extends PimFacts {
   /**
    * L'audience de CET article — celle que le fait porte pour sa déclinaison,
    * sinon celle de l'en-tête (fait d'avant le champ ;
-   * `plan-audience-par-declinaison.md`, A6).
+   * `les-declinaisons.md`, A6).
    */
   readonly audience: CatalogAudience;
   /**
@@ -87,7 +87,7 @@ export function awaitsReview(audience: CatalogAudience, viewer: ShopAudience): b
 /**
  * L'audience d'un article existant **s'élargit-elle** à cette clientèle ? Alors
  * il attend de nouveau d'être validé pour elle — décidé par Hugo le 2026-11-24
- * (`plan-audience-par-declinaison.md`, Q1), pour une fiche comme pour une
+ * (`les-declinaisons.md`, Q1), pour une fiche comme pour une
  * déclinaison : un geste du staff au référentiel reste un geste à regarder
  * avant la vitrine. Une colonne vide se lit `both` (`audienceIncludes`) : elle
  * ne s'élargit donc jamais.
@@ -132,7 +132,7 @@ export interface EntryVariant {
   /** L'étiquette publique proposée, en centimes TTC — `null` si le fait n'en porte pas. */
   readonly publicTtcCents: number | null;
   /**
-   * L'audience de la déclinaison (`plan-audience-par-declinaison.md`, AD1) ;
+   * L'audience de la déclinaison (`les-declinaisons.md`, AD1) ;
    * absente d'une entrée écrite avant elle — la cellule lit alors la fiche.
    */
   readonly audience?: CatalogAudience | undefined;

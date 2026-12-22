@@ -1,6 +1,6 @@
 /**
  * E2E des **droits du staff sous estampille** — plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 3.
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`, § 2.
  *
  * La fiche lue par `sub` est gardée sous le sujet `staff`, poussé par
  * l'écoute. Ce que la vraie base dit : un rôle modifié et une suspension

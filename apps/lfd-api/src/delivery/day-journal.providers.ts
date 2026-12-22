@@ -9,7 +9,7 @@ import { PrismaDeliveryDayChangePruner } from "./infrastructure/prisma-delivery-
 import { PrismaDeliveryDayVersionReader } from "./infrastructure/prisma-delivery-day-version.reader.js";
 
 /**
- * **Le journal des journées de la livraison** (`plan-schema-delivery.md`,
+ * **Le journal des journées de la livraison** (`architecture-isolation-livraison.md`,
  * SD-D3), rangé à part pour que `delivery.module.ts` reste lisible : lire la
  * version d'une journée (la source `delivery` de la porte
  * `admin/versions`), et balayer les traces anciennes. Deux ports, deux

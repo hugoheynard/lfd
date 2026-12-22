@@ -24,12 +24,12 @@ pas un mode d'acheminement — une `shelf` est un **retrait**, ou une
 remise, le BL et la facture suivent ce mode. La vitrine où elle prend sa part
 est figée en `orders.shelf_site_id` : le point de retrait, ou le point de
 départ des tournées pour une livraison
-([`plan-livraison-du-jour-sur-stock.md`](../commandes/passation/plan-livraison-du-jour-sur-stock.md)).
+(§ 8 bis).
 `placed_off_plan` reste un simple badge et ne la remplace pas.
 
 Trois portes sur le même circuit :
 
-|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         | Commercial — « Retrait boutique sur stock »                                     |
+|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         | Commercial — « Commande sur stock »                                             |
 | ------------ | -------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
 | Qui passe    | le client                                          | l'équipe, depuis `/comptoir`                   | le commercial, depuis la saisie (au téléphone)                                  |
 | Point        | celui qu'il choisit                                | celui ouvert dans la bande du comptoir         | celui qu'il choisit                                                             |
@@ -121,7 +121,7 @@ flowchart LR
   lui passe les prélèvements, lus par le port `ShelfDrawsReader`
   (`lafoliecoffee/resupply/domain/shelf-draws.reader.ts:24`), déclaré par le réassort et
   implémenté par les commandes (`lafoliecoffee/orders/infrastructure/prisma-shelf-draws.reader.ts:25`),
-  relié par `apps/lfd-api/src/appBootstrap/shelf-draws-feed.module.ts` (2026-11-03).
+  relié par `apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/shelf-draws-feed.module.ts` (2026-11-03).
 - **Toute baisse d'une quantité reçue** (corriger une ligne réceptionnée,
   corriger ou retirer une ligne du réassort sans commande) passe par
   `ReceivedStockLowering.lower` (`lafoliecoffee/resupply/application/received-stock-lowering.ts:34`),
@@ -312,6 +312,97 @@ sequenceDiagram
 - **Le badge « Sur stock »** : liste des Commandes, Supervision (colonnes
   Retrait / livraison et Colisage, par `DaySupervisionView.shelfOrderIds`).
 
+## 8 bis. La commande sur stock du commercial — retrait ou livraison
+
+### Partie 1 — l'explication simple
+
+Un client pro appelle : « je passe à 16 h prendre dix croissants », ou
+« livrez-les-moi cet après-midi ». Le commercial choisit **« Commande sur
+stock »** dans la saisie, puis **Retrait** ou **Livraison** (décidé par Hugo
+le 2026-12-13). Dans les deux cas la marchandise est déjà en vitrine : rien
+ne passe au fournil ni au colisage. En livraison, elle est prise sur la
+vitrine du **point de départ des tournées**, et le livreur la met dans le
+camion sans bac — « jetée dans le camion » (Hugo, 2026-12-13).
+
+Le **Retrait immédiat** reste le geste du comptoir : le client est devant,
+la commande est remise aussitôt.
+
+```mermaid
+flowchart LR
+  C["le commercial saisit une commande sur stock"] --> R{"retrait ou livraison"}
+  R -->|"retrait"| V["vitrine du point choisi, créneau à venir ou à partir de"]
+  R -->|"livraison"| D["vitrine du point de départ, créneau de zone à venir"]
+  V --> Q["file du comptoir, Prête dès la saisie"]
+  D --> T["tournée, arrêt En vrac, chargé sans bac"]
+```
+
+### Partie 2 — technique
+
+- **Le choix à l'écran** : `acheminement-commande`
+  (`apps/lfd-backoffice-frontend/src/app/commandes/nouvelle-commande/acheminement-commande/`),
+  entrée `shelfOffered` — réservé à la saisie d'une commande neuve ; la
+  conversion d'un reliquat et la modification montent le même composant sans
+  prendre en vitrine. L'envoi porte `supply: "shelf"`, sans `entryShortcut`
+  (`draft-payload.ts`). Le brouillon ne garde ni la nature ni le Total HT
+  d'une prise en vitrine (`draftPretaxOf`), comme pour le Retrait immédiat.
+- **La vitrine source** est figée en `orders.shelf_site_id`
+  (migration `20261213120000_la_vitrine_d_une_commande_sur_stock`) ; la
+  livraison sur stock est admise par `20261213140000_la_livraison_sur_stock`.
+  Le point de départ est servi à la saisie par
+  `GET /admin/orders/shelf-delivery-source`
+  (`lafoliecoffee/orders/http/admin-shelf-delivery-source.controller.ts`), le
+  reste de la vitrine par `GET /admin/orders/shelf-stock/:siteId`
+  (`admin-staff-shelf-stock.controller.ts`), tous deux sous
+  `b2b_place_order:write`. Le réglage « vend sans le stock reçu » de la
+  vitrine source vaut pour toute commande sur stock saisie par l'équipe,
+  retrait ou livraison (Hugo, 2026-12-13).
+- **L'heure** : la garde du créneau fini est dans `OrderDrafting.ensureCircuit`
+  et ne vise que l'origine `commercial` ; l'estimation la rend en refus. Le
+  client en ligne garde `pickupLeftToday`, le comptoir n'a aucune garde.
+- **Au comptoir** : la file porte `fromShelf: boolean` (`HandoverQueueEntry`) ;
+  `counterReadyAtOf` (`apps/lfd-api/src/handover/domain/services/counter-readiness.ts`)
+  dit qu'une commande prise en vitrine est prête dès sa saisie, ce qui donne
+  « Prête » et impute un retard au client, pas à la cuisine. La coche par
+  produit est dessinée par l'écran (`shelfPreparationOf`,
+  `apps/lfd-backoffice-frontend/src/app/handover-shop/handover-detail/shelf-preparation.ts`),
+  cochée d'office.
+- **En livraison** : la livraison déclare `LooseLoadOrdersReader`
+  (`apps/lfd-api/src/delivery/channels/commerce/loose-load-orders.reader.ts`),
+  que le commerce implémente (`lafoliecoffee/orders/infrastructure/prisma-loose-load-orders.reader.ts`),
+  relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`. `looseLoadStateOf`
+  (`delivery/domain/entities/departure-readiness.ts`) tient pour chargé l'arrêt
+  d'une commande sur stock **sans bac** ; un bac déclaré quand même se charge
+  comme les autres. L'écran de chargement affiche « En vrac — à mettre dans le
+  camion » (`delivery/application/delivery-loading-view.ts`), et « Partir »
+  ne bloque pas sur cet arrêt. Aucun geste ne trace que le livreur l'a prise :
+  limite assumée « pour le moment » (Hugo, 2026-12-13). Les tournées ne
+  servent pas encore (Hugo, 2026-12-13) : la commande part hors de l'outil.
+
+### Reste à faire, et questions ouvertes
+
+- « 30 min » est écrit en dur sous le règlement : le serveur ne sert pas
+  `shelf_hold_minutes` à l'écran.
+- Le geste « chargé en vrac » coché par le livreur ; une notification au
+  bureau de livraison quand une livraison sur stock arrive après la
+  composition ; la livraison du jour sur stock passée en ligne par le client ;
+  le rattrapage de `shelf_site_id` sur les commandes anciennes, puis le retrait
+  du repli `pickupAddress`.
+- La préparation en boutique **au geste** : une table du retrait par produit
+  préparé, un réglage « d'office » ou « au geste », le geste « Préparé » au
+  comptoir. D'ici là, « Prête » dit que la part est comptée, pas que quelqu'un
+  a mis le produit de côté : la caisse de la boutique peut encore le vendre.
+- La commande **à produire** pour aujourd'hui reste refusée à l'équipe (le
+  réglage « jour même », `OrderPlanGate.ensureNotTooSoon`, et l'heure limite,
+  `OrderDrafting.ensureNotTooLate`) : elle demandera un geste nommé, sur le
+  modèle de [`passer-outre-la-limite-d-un-produit.md`](passer-outre-la-limite-d-un-produit.md),
+  et un plan à part.
+- Questions ouvertes : au lien, garder la tenue de 30 min ou tenir jusqu'au
+  créneau ? Un point sans reçu réceptionné : cacher le choix ou le montrer
+  vide (il est montré, avec la raison) ? La vitrine source d'une livraison :
+  le point de départ, imposé, ou un point choisi (ce serait un transfert) ?
+  Sans tournée au dépôt, la commande reste « à répartir » : prévenir le
+  commercial plutôt que refuser ?
+
 ## 9. La boutique
 
 - **« Aujourd'hui » dans le choix du jour** quand `/fulfillment-days` le sert :
@@ -442,9 +533,7 @@ avec son retour dans `prisma/rollback/`.
   pas été ouverts pour aujourd'hui ; la vue détail `AdminOrderView` ne porte
   pas `supply`.
 
-- **La préparation en boutique, au geste** (plan
-  [`plan-retrait-du-jour-sur-stock.md`](../commandes/passation/plan-retrait-du-jour-sur-stock.md),
-  § 3.4) : une table du retrait par produit préparé, un réglage « d'office »
+- **La préparation en boutique, au geste** (§ 8 bis) : une table du retrait par produit préparé, un réglage « d'office »
   ou « au geste », le geste « Préparé » au comptoir. D'ici là, « Prête » dit
   que la part est comptée, pas que quelqu'un a mis le produit de côté : la
   caisse de la boutique peut encore le vendre.

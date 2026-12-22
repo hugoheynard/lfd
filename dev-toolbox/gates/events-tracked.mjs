@@ -16,8 +16,8 @@
  * il ne se voit qu'un jour de malchance, en CI, sur un test qui n'a rien à voir.
  * D'où ce filet.
  *
- * Depuis le 2026-10-04 (plan `documentation/journalisation/plan-boite-d-envoi.md`,
- * §7), elle couvre aussi les abonnés DURABLES (`@DurableHandler`). Eux ne
+ * Depuis le 2026-10-04 (`documentation/journalisation/la-boite-d-envoi.md`,
+ * « S'abonner »), elle couvre aussi les abonnés DURABLES (`@DurableHandler`). Eux ne
  * s'inscrivent pas eux-mêmes : c'est le relais qui les appelle, et c'est LUI
  * qui doit passer par `this.work.track(` — sans quoi `drain()` rendrait la main
  * avant leur livraison. Et un abonné durable n'ouvre pas d'unité de travail :

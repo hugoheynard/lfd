@@ -7,7 +7,7 @@ import { OccurrenceTransitionRefusedError } from "../errors/occurrence-errors.js
 export const PLACEMENT_LEAD_DAYS = 7;
 
 /**
- * Les états d'une échéance (plan `plan-bloc-recurrent.md`, § 5) :
+ * Les états d'une échéance (`commandes/paniers-recurrents/les-paniers-recurrents.md`) :
  *
  * - `planned` : créée à l'avance, à passer ;
  * - `skipped` : le client l'a sautée — il peut la rétablir ;

@@ -163,7 +163,7 @@ export class ProductTile {
    * article courant n'en porte pas, et rien ne change pour lui.
    */
   /**
-   * **Un article réservé à un autre compte** (`plan-articles-sur-mesure.md`,
+   * **Un article réservé à un autre compte** (`le-sur-mesure.md`,
    * L3) : grisé, sa raison à la place du « + », sans pastille de quantité. Le
    * nom, seul arrêt de la tuile, est décrit par cette raison — le lecteur
    * d'écran l'entend en ouvrant, pas seulement en parcourant.

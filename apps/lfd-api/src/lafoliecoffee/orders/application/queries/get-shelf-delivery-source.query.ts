@@ -1,5 +1,5 @@
 /**
  * Query : la vitrine d'où part une livraison sur stock, pour la saisie de
- * l'équipe (plan `documentation/commandes/passation/plan-livraison-du-jour-sur-stock.md`, § 7).
+ * l'équipe (`documentation/limites-de-commande/jour-meme-sur-stock.md`).
  */
 export class GetShelfDeliverySourceQuery {}

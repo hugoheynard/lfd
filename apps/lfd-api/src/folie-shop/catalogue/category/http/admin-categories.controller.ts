@@ -46,7 +46,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
  * **Les catégories de la Folie Shop** — l'arbre, une catégorie, et ses gestes :
  * déclarer, renommer, changer le gabarit, déplacer, ranger, changer
  * l'adresse, poser les textes pour les moteurs de recherche, archiver,
- * restaurer, supprimer depuis l'archive (`plan-catalogue.md`, § 5.3, § 5.7, § 5.9).
+ * restaurer, supprimer depuis l'archive (`le-catalogue.md`, § 5.3, § 5.7, § 5.9).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/categories`.
  */

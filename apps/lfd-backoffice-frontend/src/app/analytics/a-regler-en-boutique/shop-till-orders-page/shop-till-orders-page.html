@@ -1,14 +1,16 @@
-<fold-page-layout icon="stats" title="À régler en boutique">
+<fold-page-layout icon="stats" title="Commandes réglées hors système">
   <p description>
-    Les commandes de particuliers notées au comptoir et réglées à la caisse de la boutique, par jour
-    de retrait et par point. Montants commandés et remis, TTC : jamais encaissés chez nous, et
-    jamais comptés dans le chiffre d’affaires web.
+    Les commandes de particuliers notées au comptoir et réglées ailleurs que chez nous — à la caisse
+    de la boutique ou par une application tierce —, par mode, puis par jour de retrait et par point.
+    Montants commandés et remis, TTC, au prix de la boutique : jamais encaissés chez nous, et jamais
+    comptés dans le chiffre d’affaires web. Pour une application tierce, c’est notre prix, pas celui
+    qu’elle a facturé.
   </p>
 
   <fold-card>
     <fold-element-title
       variant="title"
-      title="Commandes notées au comptoir, à régler en boutique"
+      title="Période"
       subtitle="Les non retirées sont commandées, jamais remises : un montant perdu, pas une dette."
     />
     <form class="period" (submit)="$event.preventDefault(); load()">
@@ -21,7 +23,7 @@
     }
     @switch (state()) {
       @case ('loading') {
-        <fold-loading message="Chargement des commandes à régler en boutique…" />
+        <fold-loading message="Chargement des commandes réglées hors système…" />
       }
       @case ('error') {
         <fold-empty-state tone="alert" title="Impossible de charger le rapport">
@@ -29,24 +31,29 @@
         </fold-empty-state>
       }
       @default {
-        @if (report(); as view) {
-          @if (view.rows.length === 0) {
-            <fold-empty-state
-              title="Aucune commande sur la période"
-              subtitle="Aucune commande de particulier notée au comptoir n’est à retirer sur ces jours."
-            />
-          } @else {
-            <fold-data-table
-              density="compact"
-              narrowLayout="cards"
-              caption="Commandes à régler en boutique, par jour et par point"
-              [columns]="columns"
-              [rows]="view.rows"
-              [rowKey]="rowKey"
-            />
-          }
+        @if (groups().length === 0) {
+          <fold-empty-state
+            title="Aucune commande sur la période"
+            subtitle="Aucune commande de particulier réglée hors système n’est à retirer sur ces jours."
+          />
         }
       }
     }
   </fold-card>
+
+  @if (state() === 'ready') {
+    @for (group of groups(); track groupKey(group)) {
+      <fold-card data-outside-group>
+        <fold-element-title variant="title" [title]="groupTitle(group)" />
+        <fold-data-table
+          density="compact"
+          narrowLayout="cards"
+          [caption]="groupTitle(group) + ', par jour et par point'"
+          [columns]="columns"
+          [rows]="group.rows"
+          [rowKey]="rowKey"
+        />
+      </fold-card>
+    }
+  }
 </fold-page-layout>

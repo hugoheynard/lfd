@@ -40,7 +40,7 @@ export function parseExpectedRevision(header: string | string[] | undefined): nu
 
 /**
  * Lit la **révision de la fiche** sur laquelle le geste a été décidé, dans
- * l'en-tête `If-Match` (`comptes-client/plan-fiche-perimee.md`). Le handler la
+ * l'en-tête `If-Match` (`comptes-client/la-revision-de-la-fiche.md`). Le handler la
  * passe à `Company.ensureReadAt`.
  */
 export const ExpectedRevision = createParamDecorator(

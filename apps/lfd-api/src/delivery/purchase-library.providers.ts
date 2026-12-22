@@ -11,6 +11,8 @@ import { PurchaseScenariosReader } from "./domain/ports/purchase-scenarios.reade
 import { PurchaseScenariosController } from "./http/purchase-scenarios.controller.js";
 import { PrismaPurchaseScenarioRepository } from "./infrastructure/prisma-purchase-scenario.repository.js";
 import { PrismaPurchaseScenariosReader } from "./infrastructure/prisma-purchase-scenarios.reader.js";
+import { AddPurchaseVehicleCandidateToFleetHandler } from "./application/commands/add-purchase-vehicle-candidate-to-fleet.handler.js";
+import { PutPurchaseBinCandidateIntoServiceHandler } from "./application/commands/put-purchase-bin-candidate-into-service.handler.js";
 import { ArchivePurchaseBinCandidateHandler } from "./application/commands/archive-purchase-bin-candidate.handler.js";
 import { ArchivePurchaseVehicleCandidateHandler } from "./application/commands/archive-purchase-vehicle-candidate.handler.js";
 import { CorrectPurchaseBinCandidateHandler } from "./application/commands/correct-purchase-bin-candidate.handler.js";
@@ -36,9 +38,10 @@ import { PrismaPurchaseVehicleCandidatesReader } from "./infrastructure/prisma-p
 /**
  * **La bibliothèque d'achat** (`plan-bibliotheque-d-achat.md`, lots B1 et B3), rangée
  * à part pour que `delivery.module.ts` reste lisible : ses contrôleurs, ses
- * handlers, ses ports et leurs adaptateurs. Rien ici n'ÉCRIT la flotte ni le
- * catalogue des bacs (B-D1) ; le tableau croisé (B2) les LIT, par leurs ports
- * de lecture liés dans `delivery.module.ts`.
+ * handlers, ses ports et leurs adaptateurs. Le tableau croisé (B2) LIT la
+ * flotte et le catalogue des bacs, par leurs ports de lecture liés dans
+ * `delivery.module.ts`. Un seul geste les ÉCRIT : l'achat d'un candidat (B6),
+ * par la construction ordinaire du réel.
  */
 export const PURCHASE_LIBRARY_CONTROLLERS: readonly Type[] = [
   PurchaseVehicleCandidatesController,
@@ -57,6 +60,8 @@ export const PURCHASE_LIBRARY_PROVIDERS: readonly Provider[] = [
   ArchivePurchaseBinCandidateHandler,
   ReactivatePurchaseBinCandidateHandler,
   ListPurchaseBinCandidatesHandler,
+  AddPurchaseVehicleCandidateToFleetHandler,
+  PutPurchaseBinCandidateIntoServiceHandler,
   CrossPurchaseTableHandler,
   RecordPurchaseScenarioHandler,
   ReplacePurchaseScenarioHandler,

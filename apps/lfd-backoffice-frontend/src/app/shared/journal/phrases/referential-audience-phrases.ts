@@ -26,7 +26,7 @@ const OF_CATEGORY: Noun = { the: 'de la famille', a: 'd’une famille' };
 
 /**
  * « « Professionnels » » ; `null` : la fiche suit sa famille, la déclinaison
- * suit sa fiche (`plan-audience-par-declinaison.md`, A1).
+ * suit sa fiche (`les-declinaisons.md`, A1).
  */
 function quoted(raw: unknown, inherited = 'celle de sa famille'): Segment[] {
   if (raw === null) {

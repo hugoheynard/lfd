@@ -10,7 +10,7 @@ import { Sku } from "../../value-objects/sku.value-object.js";
 import { Product } from "../product.js";
 
 /**
- * **L'audience par déclinaison** (`plan-audience-par-declinaison.md`, A1–A4) :
+ * **L'audience par déclinaison** (`les-declinaisons.md`, A1–A4) :
  * héritage à trois niveaux, le défaut suit toujours sa fiche (A2), toute
  * audience est admise (A4), une déclinaison ajoutée naît `null`, et le détachement donne à
  * la fiche neuve l'audience propre de sa déclinaison sinon celle que la fiche

@@ -24,7 +24,7 @@ export interface AllergenMatrixFile {
 /**
  * **La matrice des allergènes** — `GET /pim/allergen-matrix`, son tableur et
  * son PDF, sous le droit `allergen_matrix` (plan
- * `documentation/pim/plan-matrice-des-allergenes.md`, AM1–AM3).
+ * `documentation/pim/la-matrice-des-allergenes.md`).
  *
  * Les fichiers passent par `HttpClient` et non par un lien : l'intercepteur
  * pose le jeton staff, qu'un `<a href>` vers l'API n'enverrait pas.

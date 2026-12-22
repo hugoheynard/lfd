@@ -6,7 +6,7 @@ import { FOLIE_SHOP_ADMIN_BASE } from './folie-shop-api';
 
 /**
  * **L'entretien de la vitrine filtrée** — `POST /folie-shop/admin/listing/rebuild`
- * (`documentation/folie-shop/plan-catalogue.md`, § 6.3). Idempotente : la
+ * (`documentation/folie-shop/le-catalogue.md`, § 6.3). Idempotente : la
  * relancer réécrit les mêmes lignes. L'API répond 204, sans compte ni message.
  */
 @Injectable({ providedIn: 'root' })

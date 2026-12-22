@@ -22,7 +22,7 @@ export type ProductKind = z.infer<typeof productKindSchema>;
 /**
  * État de publication — rendu seulement (jamais un payload). `deleted` n'est
  * jamais SERVI par l'API (une supprimée est absente de toute lecture) ; il est
- * au type parce que c'est l'état de l'agrégat (`plan-effacer-une-fiche-archivee.md`).
+ * au type parce que c'est l'état de l'agrégat (`la-fiche-supprimee.md`).
  */
 export type ProductStatus = "draft" | "published" | "archived" | "deleted";
 
@@ -340,7 +340,7 @@ export interface VariantView {
   readonly pricingFollowsDefault: boolean;
   /**
    * **La quantité minimale d'achat**, en pièces, par audience
-   * (`plan-quantite-minimale.md`). `null` = aucun minimum.
+   * (`la-quantite-minimale.md`). `null` = aucun minimum.
    *
    * ⚠️ **Résolue** comme le tarif : une déclinaison qui suit le défaut rend ici
    * les minimums du défaut, et une déclinaison au poids aucun.
@@ -360,13 +360,13 @@ export interface VariantView {
   readonly minQuantityFollowsDefault: boolean;
   /**
    * **Sur mesure** — une recette faite pour un ou quelques clients, posée sur
-   * CETTE déclinaison (`plan-sur-mesure-par-declinaison.md`, V1). Cochée,
+   * CETTE déclinaison (`le-sur-mesure.md`, V1). Cochée,
    * aucun pro ne la voit tant qu'aucun compte ne lui est attribué dans
    * Catalogue publié. Jamais résolue sur le défaut : chacune porte la sienne.
    */
   readonly customRecipe: boolean;
   /**
-   * **Son audience propre** (`plan-audience-par-declinaison.md`, A1) ; `null`
+   * **Son audience propre** (`les-declinaisons.md`, A1) ; `null`
    * = elle suit sa fiche. Jamais posée sur le défaut, jamais résolue : la
    * fiche dit la sienne (`effectiveAudience` de la fiche). Le serveur
    * l'envoie toujours ; facultative dans le contrat pour que les doublures
@@ -579,7 +579,7 @@ export type ProductDetailView = ProductView & {
 };
 
 /**
- * **La filiation d'un détachement** (`plan-gestes-de-declinaison.md`, G2) —
+ * **La filiation d'un détachement** (`les-declinaisons.md`, G2) —
  * des deux côtés, avec les noms du moment pour que l'écran pose un lien.
  */
 export interface ProductLineageView {
@@ -646,7 +646,7 @@ export type SetProductColdRequirementPayload = z.infer<
 /**
  * **Sur mesure** — la case d'une déclinaison
  * (`PUT /pim/catalogue/products/:id/variants/:variantId/custom-recipe`,
- * `documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1). L'état de
+ * `documentation/catalogue/le-sur-mesure.md`, V1). L'état de
  * la case.
  */
 export const setVariantCustomRecipePayloadSchema = z.strictObject({
@@ -666,7 +666,7 @@ export type SetProductAudiencePayload = z.infer<typeof setProductAudiencePayload
 /**
  * **À qui une déclinaison vend** — sa propre audience, ou `null` pour suivre
  * sa fiche (`PUT /pim/catalogue/products/:id/variants/:variantId/audience`,
- * `documentation/catalogue/plan-audience-par-declinaison.md`, A1). La forme
+ * `documentation/catalogue/les-declinaisons.md`, A1). La forme
  * seule : le défaut et la fiche sans vignettes sont refusés par le référentiel.
  */
 export const setVariantAudiencePayloadSchema = z.strictObject({
@@ -676,7 +676,7 @@ export type SetVariantAudiencePayload = z.infer<typeof setVariantAudiencePayload
 
 /**
  * **La quantité minimale d'une déclinaison**, en pièces : un minimum pro,
- * un minimum public, `null` = aucun — sans contexte (`plan-quantite-minimale.md`, Q2).
+ * un minimum public, `null` = aucun — sans contexte (`la-quantite-minimale.md`, Q2).
  */
 export const variantMinQuantitiesSchema = z.strictObject({
   pro: z.number().int().nullable(),
@@ -737,7 +737,7 @@ export type SetProductVatPayload = z.infer<typeof setProductVatPayloadSchema>;
  * accepterait les trois ferait d'un renommage un remplacement.
  *
  * Le crayon de la barre des déclinaisons : il renomme le **libellé interne**
- * seulement (`plan-identite-de-declinaison.md`, I5). Un texte, pas un
+ * seulement (`les-declinaisons.md`, I5). Un texte, pas un
  * `LocalizedText` : le libellé ne se traduit pas, il ne part pas en boutique.
  */
 export const renameProductVariantPayloadSchema = z.object({

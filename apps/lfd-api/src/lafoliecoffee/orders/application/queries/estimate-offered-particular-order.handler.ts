@@ -1,5 +1,6 @@
 import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
 import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
@@ -33,6 +34,7 @@ export class EstimateOfferedParticularOrderHandler implements IQueryHandler<
     private readonly particulars: ParticularStandingReader,
     private readonly drafting: OrderDrafting,
     private readonly cutoffNotice: OrderCutoffNotice,
+    private readonly promotionBuyers: CounterFichePromotionBuyer,
   ) {}
 
   /** Le catalogue lu dans l'instantané : l'estimation chiffre, la passation fait foi. */
@@ -41,7 +43,11 @@ export class EstimateOfferedParticularOrderHandler implements IQueryHandler<
       estimateParticularOrder(
         () =>
           prepareOfferedParticularOrder(
-            { particulars: this.particulars, drafting: this.drafting },
+            {
+              particulars: this.particulars,
+              drafting: this.drafting,
+              promotionBuyers: this.promotionBuyers,
+            },
             query.staffUserId,
             query.payload,
             "estimate",

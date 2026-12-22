@@ -104,6 +104,21 @@ describe("le courriel « commande annulée par l'équipe »", () => {
     expect(rendered.html).toContain(sentence);
   });
 
+  it("🔴 prépayée en boutique : le remboursement se fait à la caisse, sans montant ni « rien facturé »", () => {
+    const rendered = mail({
+      sheet: sheet(),
+      regime: "shop_till_prepaid",
+      voucher: null,
+      refund: null,
+      locale: "fr",
+    });
+
+    expect(rendered.html).toContain("le remboursement se fait à la caisse de la boutique");
+    expect(rendered.html).not.toContain("Rien ne vous sera facturé");
+    expect(rendered.html).not.toContain("Rien ne sera facturé");
+    expect(rendered.html).not.toMatch(/\d+,\d{2}\s€/u);
+  });
+
   it("payée par carte (lot C4) : le montant à rendre sur la même carte, dès l'annulation", () => {
     const rendered = mail({
       sheet: sheet(),
@@ -218,7 +233,7 @@ describe("customer.order-cancelled — qui a annulé (lot C6)", () => {
     expect(html).toContain("Léa P. a annulé la commande ORD-4812 de Café des Halles");
   });
 
-  /** Lot C1 des sous-comptes (`plan-commandes-des-sites.md`, §7.9). */
+  /** Sous-comptes (`commandes-des-sites.md`, « L'annulation par le principal »). */
   it("un membre du compte principal : son nom et l'enseigne du principal", () => {
     const html = mail({
       ...base,

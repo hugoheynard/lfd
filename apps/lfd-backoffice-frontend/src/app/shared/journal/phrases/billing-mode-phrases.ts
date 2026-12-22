@@ -13,7 +13,7 @@ import {
   type PhraseFact,
   type Segment,
 } from '../phrase';
-import { BILLING_RHYTHM_KIND, COLLECTION_MEANS } from '../values/accounting-values';
+import { BILLING_RHYTHM_KIND, CARD_GROUPING, COLLECTION_MEANS } from '../values/accounting-values';
 import { billingRhythm, ENTITY, entity } from './accounting-phrases';
 
 /**
@@ -220,9 +220,102 @@ const payerLedgerCodeAssigned: Phrase = (fact) => {
   );
 };
 
+/** Un réglage de facture carte, dans la phrase : « à chaque commande », « regroupée ». */
+function grouping(raw: unknown): Segment {
+  return valueIn(CARD_GROUPING, raw, { inSentence: true });
+}
+
+/**
+ * « a programmé la facture des paiements par carte de « Le Bistrot » chez
+ * « X » : regroupée, à partir de la clôture du … (au lieu de à chaque
+ * commande) — motif : … » (`plan-facture-carte-regroupee.md`, § 3.2).
+ */
+const payerCardInvoicingChanged: Phrase = (fact) => {
+  const immediate = fact.payload['immediate'] === true;
+  const reason = fact.payload['reason'];
+  return byActor(
+    fact,
+    [
+      text(
+        immediate
+          ? 'a passé la facture des paiements par carte de '
+          : 'a programmé la facture des paiements par carte de ',
+      ),
+      ...payer(fact),
+      text(' chez '),
+      ...cite(ENTITY[''], fact.payload['legalEntity']),
+      text(' : '),
+      grouping(fact.payload['to']),
+      ...(immediate
+        ? [text(', dès maintenant')]
+        : [text(', à partir de la clôture du '), inUnit('instant', fact.payload['effectiveAt'])]),
+      text(' (au lieu de '),
+      grouping(fact.payload['from']),
+      text(')'),
+      ...(typeof reason === 'string' && reason.trim() !== ''
+        ? [text(' — motif : '), value(reason)]
+        : []),
+    ],
+    ['subjectLabel', 'legalEntity', 'from', 'to', 'effectiveAt', 'immediate', 'reason'],
+  );
+};
+
+/**
+ * « a annulé le passage de « Le Bistrot » à la facture regroupée prévu à la
+ * clôture du … chez « X » : elle reste à chaque commande ».
+ */
+const payerCardInvoicingCancelled: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a annulé le changement de la facture des paiements par carte de '),
+      ...payer(fact),
+      text(' prévu à la clôture du '),
+      inUnit('instant', fact.payload['effectiveAt']),
+      text(' chez '),
+      ...cite(ENTITY[''], fact.payload['legalEntity']),
+      text(' : '),
+      grouping(fact.payload['from']),
+      text(' ne vaudra pas, '),
+      grouping(fact.payload['to']),
+      text(' reste en vigueur'),
+    ],
+    ['subjectLabel', 'legalEntity', 'from', 'to', 'effectiveAt'],
+  );
+
+/**
+ * « a signalé la facture regroupée de « Le Bistrot », du 5 au 11 octobre
+ * 2026 : « refus » » — la facture carte regroupée n'est pas partie à sa
+ * clôture (`plan-facture-carte-regroupee.md`, § 8.3) ; jamais un montant.
+ */
+const payerCardGroupedInvoiceBlocked: Phrase = (fact) => {
+  const period = fact.payload['periodLabel'];
+  const message = fact.payload['message'];
+  return byActor(
+    fact,
+    [
+      text('a signalé la facture regroupée des paiements par carte de '),
+      ...payer(fact),
+      text(' chez '),
+      ...cite(ENTITY[''], fact.payload['legalEntity']),
+      text(', '),
+      value(typeof period === 'string' ? period : '—'),
+      text(' (clôture du '),
+      inUnit('instant', fact.payload['periodClosesAt']),
+      text(') : « '),
+      value(typeof message === 'string' ? message : '—'),
+      text(' »'),
+    ],
+    ['subjectLabel', 'legalEntity', 'periodClosesAt', 'periodLabel', 'message'],
+  );
+};
+
 export const BILLING_MODE_PHRASES = {
   'legal_entity.billing_mode_dates_changed': billingModeDatesChanged,
   'payer.billing_mode_changed': payerBillingModeChanged,
   'payer.collection_means_changed': payerCollectionMeansChanged,
   'payer.ledger_code_assigned': payerLedgerCodeAssigned,
+  'payer.card_invoicing_changed': payerCardInvoicingChanged,
+  'payer.card_invoicing_cancelled': payerCardInvoicingCancelled,
+  'payer.card_grouped_invoice_blocked': payerCardGroupedInvoiceBlocked,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

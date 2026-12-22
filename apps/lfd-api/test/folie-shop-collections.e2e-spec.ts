@@ -1,6 +1,6 @@
 /**
  * E2E des **collections de la Folie Shop**, sous `/folie-shop/admin/collections`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.7, § 5.9, § 5.11, lot C7).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.7, § 5.9, § 5.11, lot C7).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : l'ordre
  * choisi se relit à travers la vraie table ; un produit archivé garde sa place

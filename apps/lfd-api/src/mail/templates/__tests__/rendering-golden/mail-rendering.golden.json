@@ -117,6 +117,11 @@
       "htmlSha256": "6131d22b3bda506d92518049c7d7f7bbd377d9adc02edd5fbfe46e1cabc84247",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
+    "teamShopTillPrepaid": {
+      "subject": "Commande ORD-4812 annulée",
+      "htmlSha256": "8e3db6c02474fbfa16c3038744a8d92379cca5d0622beed3829ce41475a11caf",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
     "selfDueNoDay": {
       "subject": "Commande ORD-4812 annulée",
       "htmlSha256": "5a2af0a5aef6747e322bf999ef1b7760218586e50d4e3c04658fee11d16002c8",
@@ -196,6 +201,11 @@
     "accountless": {
       "subject": "Votre facture FA-LFD-2026-000001 — CRAZEATIVITY",
       "htmlSha256": "4cabcda300c1a37e2be5544c1fe4206274679543066dba34fe1c6b7b616d6641",
+      "attachmentsSha256": "1acc23c2ee05f869cce7dc3ca27107216c38c6e574509a03a31673e3174a0867"
+    },
+    "cardLink": {
+      "subject": "Votre facture FA-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "b94835ba464ff010a6702b7608019fa3e865980bd4d733d0b8d8cbae98840d6e",
       "attachmentsSha256": "1acc23c2ee05f869cce7dc3ca27107216c38c6e574509a03a31673e3174a0867"
     }
   },

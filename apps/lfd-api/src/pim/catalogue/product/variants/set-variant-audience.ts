@@ -20,7 +20,7 @@ export class SetVariantAudienceCommand {
 
 /**
  * **Pose à qui une déclinaison vend** — ou la rend à sa fiche
- * (`documentation/catalogue/plan-audience-par-declinaison.md`, A1–A4, A8).
+ * (`documentation/catalogue/les-declinaisons.md`, A1–A4, A8).
  *
  * Toute audience, plus large ou plus étroite que la fiche. Les refus — le
  * défaut suit toujours sa fiche, une fiche sans vignettes ne montrerait pas

@@ -1,6 +1,6 @@
 /**
- * **Les sociétés suspendues et terminées existantes** — ce que le lot P0 du
- * plan `documentation/comptes-client/plan-pros-en-cours-d-inscription.md`
+ * **Les sociétés suspendues et terminées existantes** — ce que la décision « pro ou pas » de
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`
  * change chez elles, sorti pour que Hugo tranche société par société (Q9).
  *
  * Depuis P0, une société SUSPENDUE est servie au prix public (rayon, devis,

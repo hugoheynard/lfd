@@ -14,7 +14,7 @@ export interface ShelfLineMark {
 /**
  * **La préparation en boutique d'une commande prise en vitrine** — l'étape
  * unique qui remplace le four et le bac (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, § 3.4).
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`).
  */
 export interface ShelfPreparation {
   readonly done: number;

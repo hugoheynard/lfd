@@ -14,7 +14,7 @@ export const PROMOTION_TILE_TEXT_MAX_LENGTH = 60;
 
 /**
  * **Le texte d'une promotion sur les vignettes**
- * (`documentation/promotions/plan-texte-de-la-vignette.md`) — même forme qu'un
+ * (`documentation/promotions/promotions.md`, § 2.20) — même forme qu'un
  * libellé : le français, et l'anglais et l'italien `null` = repli sur le
  * français. Le texte entier `null` = la boutique dit la valeur seule.
  */

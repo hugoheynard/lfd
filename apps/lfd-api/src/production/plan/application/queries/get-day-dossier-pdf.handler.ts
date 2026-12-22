@@ -8,7 +8,7 @@ import { ProductionPaperArchive, type ProductionPaper } from "../../../shared/pr
 import { ProductionPaperRenderer, dayDossierSlotOf } from "../services/production-paper.service.js";
 import { closedSnapshotOf } from "../services/production-paper-slots.js";
 import { DossierDeliveryNotesPendingError } from "../../domain/errors/dossier-delivery-notes-errors.js";
-import { partsOf } from "../../domain/services/day-dossier-selection.js";
+import { type DossierSelection, partsOf } from "../../domain/services/day-dossier-selection.js";
 import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
 
 /**
@@ -25,7 +25,8 @@ import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
  * dossier tiré entre-temps sortait sans BL sans le dire. L'e-mail obéit à la
  * même règle (`ensureDeliveryNotesBorn`). Une fois rangé, il est relu sans
  * cette lecture ; réglé sans BL, il ne les attend pas. Un extrait qui demande les BL obéit à la même règle ; un
- * extrait sans BL se tire tout de suite.
+ * extrait sans BL se tire tout de suite. Les commandes rangées au tableau des
+ * retraits particuliers n'impriment pas leur BL : rien ne les attend.
  *
  * @throws {DossierDeliveryNotesPendingError} des BL ne sont pas encore nés.
  */
@@ -47,7 +48,7 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
     if (await this.renderer.isHouseDossier(query.selection)) {
       return this.archive.storedOr(slot, async () => {
         if ((await this.renderer.houseParts()).has("deliveryNotes")) {
-          await this.ensureNotesBorn(day);
+          await this.ensureNotesBorn(day, query.selection);
         }
         return this.renderer.dossierOf(day);
       });
@@ -56,13 +57,14 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
     const { bytes } = await this.renderer.dossierOf(day, query.selection);
     const parts = partsOf(query.selection, await this.renderer.houseParts());
     if (parts.has("deliveryNotes")) {
-      await this.ensureNotesBorn(day);
+      await this.ensureNotesBorn(day, query.selection);
     }
     return { bytes, fileName: slot.fileName.replace(/\.pdf$/u, "-extrait.pdf") };
   }
 
-  private async ensureNotesBorn(day: ProductionDay): Promise<void> {
-    const orderIds = closedSnapshotOf(day).orders.map((order) => order.orderId);
+  /** Les BL que ce tirage imprime — pas ceux des commandes du tableau des retraits particuliers. */
+  private async ensureNotesBorn(day: ProductionDay, selection: DossierSelection): Promise<void> {
+    const orderIds = await this.renderer.noteOrderIdsOf(closedSnapshotOf(day).orders, selection);
     const missing = await this.notes.withoutNote(orderIds);
     if (missing.length > 0) {
       throw new DossierDeliveryNotesPendingError(missing.length);

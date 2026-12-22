@@ -26,8 +26,7 @@ export class JournalFactNotCataloguedError extends TechnicalError {
 export type JournalFactReport = (message: string) => void;
 
 /**
- * **La vérification à l'écriture** (D2 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`) : chaque fait est
+ * **La vérification à l'écriture** (D2 du * `documentation/journalisation/architecture-journalisation.md`) : chaque fait est
  * confronté au catalogue `@lfd/contracts/journal-facts` au moment de l'écrire.
  *
  * - **strict** (tests unitaires et e2e) : l'écart **lève** — c'est ce qui rend

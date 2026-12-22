@@ -16,7 +16,7 @@ import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **D'où partent les tournées** — un point de retrait, référencé
- * (`plan-preparation-de-tournee.md`, Q9). Sous `delivery_settings`, comme la
+ * (`preparer-la-tournee.md`, Q9). Sous `delivery_settings`, comme la
  * flotte. Il n'injecte que les bus.
  */
 @Controller("admin/delivery/departure")

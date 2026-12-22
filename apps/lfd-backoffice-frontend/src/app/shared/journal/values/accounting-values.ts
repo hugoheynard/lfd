@@ -29,6 +29,14 @@ export const BILLING_RHYTHM_KIND = domain('rythme de facturation', BILLING_RHYTH
 export const COLLECTION_MEANS = domain('moyen d’encaissement', {
   sepa_debit: 'Prélèvement SEPA',
   bank_transfer: 'Virement bancaire',
+  // « au paiement par carte » : la phrase du journal dit « passé au … ».
+  card_link: 'Paiement par carte, par lien',
+});
+
+/** Comment se facturent les paiements par carte d'un pro : `CARD_GROUPINGS` des contrats. */
+export const CARD_GROUPING = domain('facture des paiements par carte', {
+  per_order: 'À chaque commande',
+  per_period: 'Regroupée',
 });
 
 /** La nature d'une demande de paiement libre — le registre des contrats. */
@@ -271,6 +279,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     SEPA_SCHEME,
     BILLING_RHYTHM_KIND,
     COLLECTION_MEANS,
+    CARD_GROUPING,
     MANDATE_STATUS,
     FREE_CHARGE_NATURE,
     DRAFT_VOIDING_CAUSE,

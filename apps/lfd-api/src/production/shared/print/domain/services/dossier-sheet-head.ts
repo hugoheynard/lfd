@@ -35,6 +35,13 @@ export interface DossierSheetHead {
   readonly signature: string | null;
   readonly origin: string | null;
   readonly note: string | null;
+  /** La note de l'adresse figée sur la commande, `null` sans consignes : toujours imprimée. */
+  readonly addressNote: string | null;
+  /**
+   * La procédure de livraison, une phrase par étape (« 1. Titre — texte »),
+   * vide sans procédure. Le dossier ne l'imprime que si son réglage le demande.
+   */
+  readonly procedure: readonly string[];
 }
 
 const NO_TIME = "Sans heure convenue";
@@ -56,6 +63,8 @@ export function dossierSheetHeadOf(order: ProductionOrderSnapshot): DossierSheet
       signature: null,
       origin: null,
       note: null,
+      addressNote: null,
+      procedure: [],
     };
   }
   const delivery = order.fulfillmentMethod === "delivery";
@@ -74,7 +83,18 @@ export function dossierSheetHeadOf(order: ProductionOrderSnapshot): DossierSheet
     signature: delivery && details.signatureRequired ? SIGNATURE : null,
     origin: details.recurring ? ORDER_ORIGIN_LABELS.recurring : null,
     note: details.note === "" ? null : details.note,
+    addressNote: details.addressNote.trim() === "" ? null : details.addressNote,
+    procedure: details.procedure.map(procedureStepLine),
   };
+}
+
+/** « 1. Titre — texte » ; un titre ou un texte vide n'ajoute pas de tiret. */
+function procedureStepLine(
+  step: NonNullable<ProductionOrderSnapshot["sheetDetails"]>["procedure"][number],
+  index: number,
+): string {
+  const words = [step.title.trim(), step.body.trim()].filter((part) => part !== "");
+  return `${String(index + 1)}. ${words.join(" — ")}`;
 }
 
 /**

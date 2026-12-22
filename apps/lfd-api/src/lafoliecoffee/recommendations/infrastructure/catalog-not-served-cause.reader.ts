@@ -17,7 +17,7 @@ import type { NotServedCause } from "../domain/services/suggestion-alerts.js";
  * Le paramétrage est lu entier, une fois par appel — l'alerte ne l'appelle
  * qu'avec des SKU déjà refusés, rarement plus d'une poignée.
  *
- * Par SKU de VENTE (`plan-defaut-sous-sa-reference.md`, L3) : il filtrait par
+ * Par SKU de VENTE (`les-declinaisons.md`, L3) : il filtrait par
  * référence produit, donc toutes les déclinaisons d'une fiche, tant que le
  * défaut se vendait sous elle.
  */

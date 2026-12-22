@@ -11,7 +11,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
 
 /**
  * **Les listes fermées de la fiche textile** — fibres, symboles d'entretien,
- * coupes, pays — avec leurs libellés français (`plan-catalogue.md`, § 5.5) :
+ * coupes, pays — avec leurs libellés français (`le-catalogue.md`, § 5.5) :
  * l'écran les propose telles que le domaine les tient.
  */
 @Controller("admin/garment-vocabulary")

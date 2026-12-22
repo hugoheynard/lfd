@@ -40,7 +40,7 @@ const COLUMNS: readonly FoldTableColumn<EventSummaryView>[] = [
 const CREATE_SUBJECT = 'create-event';
 
 /**
- * **Les événements** (`documentation/evenements/plan-evenements.md`, E1) — la
+ * **Les événements** (`documentation/evenements/les-evenements.md`, § 4) — la
  * table, et « Créer un événement » dans un popover (nom + date) qui mène au
  * détail une fois créé.
  */

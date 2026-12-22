@@ -102,7 +102,7 @@ describe("une fiche créée au référentiel apparaît sur la plateforme", () =>
       [fiche.variantSku]: [
         "price",
         // Les allergènes ne sont plus un manque depuis le 2026-10-27
-        // (`plan-allergenes-jamais-bloquants.md`). Lot S : une base sans règles vaut « prix saisi » — il manque le prix
+        // (`pim/data-model/05-allergenes-gs1-inco.md`). Lot S : une base sans règles vaut « prix saisi » — il manque le prix
         // pro de la déclinaison, plus un rapport (`pro_price_rule`, d'avant).
         "pro_price",
         "vat:b2b",
@@ -133,7 +133,7 @@ describe("une fiche créée au référentiel apparaît sur la plateforme", () =>
 });
 
 /**
- * Les allergènes ne bloquent plus (`documentation/pim/plan-allergenes-jamais-bloquants.md`,
+ * Les allergènes ne bloquent plus (`documentation/pim/data-model/05-allergenes-gs1-inco.md`,
  * 2026-10-27) : ce que la composition cite s'ajoute à l'état servi, et une
  * fiche sans déclaration part en vente par précaution.
  */

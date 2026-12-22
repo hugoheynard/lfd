@@ -12,7 +12,7 @@ import { defaultSalesTermsSide, salesTermsDocumentOf } from '../sales-terms-side
  *
  * Les quatre autres mentions gardent `LegalDocumentPanel` ; les CGV ont le
  * leur parce qu'elles portent deux textes et un switch (plan
- * `legal/plan-cgv-par-audience.md`, bandeau du 2026-10-15). Le contenu est
+ * `legal/cgv-par-audience.md`, Partie 1). Le contenu est
  * celui de `/cgv` — `SalesTermsReader` — pour qu'un lien partagé et le pied de
  * page montrent la même chose.
  *

@@ -155,7 +155,7 @@ function allergensOf(variant: VariantRecord, naming: AllergenNaming, context: Al
  * pure.
  *
  * Le fil porte l'état SERVI (`effectiveAllergens`, règles A et B de
- * `plan-allergenes-jamais-bloquants.md`), jamais la déclaration enregistrée.
+ * `pim/data-model/05-allergenes-gs1-inco.md`), jamais la déclaration enregistrée.
  * Sous B, `allergens` porte les seuls cités — vide si la composition est
  * muette — et c'est `allergensPrecautionary` qui empêche le récepteur de lire
  * cette liste vide comme « aucun allergène ». Le fil porte les traces.
@@ -226,7 +226,7 @@ function labelsOf(inco: IncoProjector, declared: readonly string[]): SyncAllerge
 
 /**
  * **Ce que le client lit, langue par langue** — les libellés des allergènes
- * servis, puis ceux des traces (`documentation/pim/plan-allergenes-en-boutique.md`,
+ * servis, puis ceux des traces (`documentation/pim/data-model/05-allergenes-gs1-inco.md`,
  * décisions (a) et (b) de Hugo, 2026-10-27).
  *
  * Mêmes mentions que {@link labelsOf} : l'annexe II dédoublonnée (blé et seigle

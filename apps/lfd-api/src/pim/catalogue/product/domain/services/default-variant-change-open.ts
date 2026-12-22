@@ -1,7 +1,7 @@
 import { DefaultVariantChangeGate } from "../ports/default-variant-change-gate.js";
 
 /**
- * La porte OUVERTE, reliée depuis la bascule (`plan-defaut-sous-sa-reference.md`,
+ * La porte OUVERTE, reliée depuis la bascule (`les-declinaisons.md`,
  * L3) : le défaut se vend sous sa propre référence, et changer de défaut ne
  * déplace plus rien de ce qui est posé sur une référence de vente.
  *

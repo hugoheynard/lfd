@@ -104,7 +104,7 @@ export type ResolveCollectionReturnPayload = z.infer<typeof resolveCollectionRet
  * Ce qu'un fichier de la banque dit d'une transaction, et ce qu'on en ferait
  * (R5b). `matched` et `collection_test` seuls s'enregistrent à la
  * confirmation : le second rattache le retour à son prélèvement d'essai
- * (`ESS-…`, plan `plan-prelevement-d-essai.md`) — jamais à un lot.
+ * (`ESS-…`, `prelevement-sepa.md` § 7 bis) — jamais à un lot.
  */
 export type ImportedReturnStatusView =
   | "matched"

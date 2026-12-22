@@ -26,7 +26,7 @@ function sheetPath(eventId: string, sheetId: string): string {
 
 /**
  * **Les événements et leurs fiches de fonction** — les routes `/admin/events`
- * (`documentation/evenements/plan-evenements.md`, E1–E2), sous la ressource
+ * (`documentation/evenements/les-evenements.md`, § 4), sous la ressource
  * `events`.
  */
 @Injectable({ providedIn: 'root' })

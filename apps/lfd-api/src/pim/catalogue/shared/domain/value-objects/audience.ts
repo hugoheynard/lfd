@@ -25,7 +25,7 @@ export function audience(raw: string): Audience {
 
 /**
  * La clientèle **réelle**, sur trois niveaux
- * (`plan-audience-par-declinaison.md`, A1) : celle de la déclinaison si elle
+ * (`les-declinaisons.md`, A1) : celle de la déclinaison si elle
  * en a posé une, sinon celle de sa fiche, sinon celle de sa famille. Pour la
  * fiche elle-même (l'en-tête, son défaut), `variantAudience` vaut `null` : le
  * défaut n'a jamais d'audience propre.

@@ -19,8 +19,16 @@ import {
   type FoldPanelDefaults,
 } from 'fold-ng';
 
-import type { OrderSaleUnit } from '@lfd/contracts';
+import type { LineOptionMention, OrderSaleUnit } from '@lfd/contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
+
+import {
+  carriesOptions,
+  MissingOptionsAnswers,
+  needsAnswer,
+  type ShortLine,
+} from '../missing-options/missing-options';
+import { MissingOptionsFields } from '../missing-options-fields/missing-options-fields';
 
 /** Une ligne de la commande : ce qu'on demande d'elle, borné de 0 à `max`. */
 export interface PackingPiecesLine {
@@ -31,7 +39,12 @@ export interface PackingPiecesLine {
   readonly max: number;
   /** La valeur de départ : « tout est là » pour « Problème », 0 pour « Pièces retrouvées ». */
   readonly initial: number;
+  /** Les options de la ligne : « Problème » demande celles des pièces absentes. */
+  readonly options?: readonly LineOptionMention[] | undefined;
 }
+
+/** Par SKU, les options des pièces absentes — les seules lignes qui en portent. */
+export type MissingOptionsBySku = ReadonlyMap<string, LineOptionMention[]>;
 
 /**
  * Ce que le poste confie au dialogue : les lignes et le geste à appeler. Le
@@ -47,7 +60,10 @@ export interface PackingPiecesDialogData {
   readonly lines: readonly PackingPiecesLine[];
   readonly busy: Signal<boolean>;
   readonly refusal: Signal<string | null>;
-  readonly submit: (quantities: ReadonlyMap<string, number>) => Promise<boolean>;
+  readonly submit: (
+    quantities: ReadonlyMap<string, number>,
+    missingOptions?: MissingOptionsBySku,
+  ) => Promise<boolean>;
 }
 
 /**
@@ -65,6 +81,7 @@ export interface PackingPiecesDialogData {
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
+    MissingOptionsFields,
   ],
   templateUrl: './packing-pieces-dialog.html',
   styleUrl: './packing-pieces-dialog.scss',
@@ -75,6 +92,7 @@ export class PackingPiecesDialog implements FoldPanelContent<PackingPiecesDialog
   readonly data = input.required<PackingPiecesDialogData>();
 
   private readonly panel = inject(FoldPanelRef);
+  protected readonly answers = new MissingOptionsAnswers();
 
   /** Ce qui a été tapé, par SKU ; une ligne absente garde sa valeur de départ. */
   private readonly typed = signal<ReadonlyMap<string, number | null>>(new Map());
@@ -95,9 +113,28 @@ export class PackingPiecesDialog implements FoldPanelContent<PackingPiecesDialog
     );
   });
 
+  /** Les lignes dont des pièces à option manquent, à la quantité dite. */
+  private readonly short = computed<readonly ShortLine[]>(() => {
+    const quantities = this.quantities();
+    return this.data()
+      .lines.flatMap((line) => {
+        const packed = quantities.get(line.sku) ?? null;
+        return packed === null ? [] : [{ ...line, quantity: line.max, packed }];
+      })
+      .filter(carriesOptions);
+  });
+
+  /** La ligne à interroger, si ses options ne se devinent pas. */
+  protected askedOf(sku: string): ShortLine | null {
+    return this.short().find((line) => line.sku === sku && needsAnswer(line)) ?? null;
+  }
+
   protected readonly confirmable = computed(() => {
     const values = [...this.quantities().values()];
     if (values.some((value) => value === null)) {
+      return false;
+    }
+    if (this.short().some((line) => this.answers.problemOf(line) !== null)) {
       return false;
     }
     return !this.data().needsOne || values.some((value) => (value ?? 0) > 0);
@@ -125,7 +162,10 @@ export class PackingPiecesDialog implements FoldPanelContent<PackingPiecesDialog
       quantities.set(sku, value ?? 0);
     }
     this.tried.set(true);
-    if (await data.submit(quantities)) {
+    const missingOptions = new Map(
+      this.short().map((line) => [line.sku, this.answers.bodyOf(line)] as const),
+    );
+    if (await data.submit(quantities, missingOptions)) {
       this.panel.close();
     }
   }

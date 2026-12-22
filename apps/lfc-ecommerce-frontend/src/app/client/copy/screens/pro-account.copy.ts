@@ -3,7 +3,7 @@ import type { LocaleCode } from '../../client-locale.service';
 /**
  * Ce que dit l'ouverture de compte pro, dans les trois langues : la porte
  * `/ouverture-compte-pro`, la carte « Compléter mon dossier » et la promesse
- * « la boutique ouvre bientôt » (plan `plan-inscription-pro-seule.md` §3).
+ * « la boutique ouvre bientôt » (`le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro »).
  *
  * ⚠️ (2026-09-14) Ce dictionnaire n'est PAS encore rangé dans `ClientCopy` :
  * `client-copy.model.ts` et ses trois langues étaient en cours de modification

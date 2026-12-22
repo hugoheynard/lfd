@@ -40,6 +40,7 @@ export function nudgeSnapshot(
     windowEnd: "10:00",
     pickupReminder: null,
     delayWarning: null,
+    settlementVenue: null,
     ...over,
   };
 }

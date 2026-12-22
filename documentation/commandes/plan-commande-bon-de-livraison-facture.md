@@ -286,7 +286,7 @@ M1 refuse une commande inscrite au fournil (`standingBlockOf`,
 `order-revisability.ts` ; `noteAtBakery`, `revise-order.handler.ts`). La seule
 issue est de rouvrir toute la journée. Un client qui appelle à 7 h pour annuler
 n'a pas de réponse. Le plan C7
-([`annulation/plan-annulation-apres-production.md`](annulation/plan-annulation-apres-production.md))
+([`annulation/plan-a1-retirer-une-commande-inscrite.md`](annulation/plan-a1-retirer-une-commande-inscrite.md))
 ne vise que les particuliers, et n'est pas bâti.
 
 **Ce qu'il faut.**

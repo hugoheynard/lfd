@@ -66,7 +66,7 @@ const BLOCK_OF = {
   handover: "handover",
 
   // ▸ LA LIVRAISON — la flotte, le départ des tournées, puis les tournées
-  //   elles-mêmes (2026-09-29, `plan-preparation-de-tournee.md`, lot 2). Ses
+  //   elles-mêmes (2026-09-29, `preparer-la-tournee.md`, lot 2). Ses
   //   tables vivent dans SON schéma, `delivery`, depuis la migration
   //   `20260930140000_la_livraison_a_son_schema` (Q10 révisée, vérifié le
   //   2026-10-07) ; son code ici. Elle DÉCLARE `channels/commerce/` — ce que
@@ -108,11 +108,11 @@ const BLOCK_OF = {
   //   `shop-cart/channels/` SEULEMENT ; lui n'importe que la plateforme.
   "shop-cart": "shop-cart",
   // ▸ LES PANIERS RÉCURRENTS (`documentation/commandes/paniers-recurrents/
-  //   plan-bloc-recurrent.md`, § 4). Son schéma `recurring`, sans clé
+  //   commandes/paniers-recurrents/les-paniers-recurrents.md`). Son schéma `recurring`, sans clé
   //   étrangère. Il DÉCLARE ce dont il a besoin (`channels/commerce/`) et le
   //   commerce l'implémente ; `recurring → lafoliecoffee` reste INTERDIT.
   recurring: "recurring",
-  // ▸ LES ÉVÉNEMENTS (`documentation/evenements/plan-evenements.md`). Son
+  // ▸ LES ÉVÉNEMENTS (`documentation/evenements/les-evenements.md`). Son
   //   schéma `events`, sans clé étrangère qui sort. Transverse aux
   //   applications : il n'importe que le socle et la plateforme, et seule la
   //   racine l'importe.
@@ -130,7 +130,7 @@ const BLOCK_OF = {
   //   SEULEMENT.
   invoicing: "invoicing",
   // ▸ LA FOLIE SHOP — la seconde application, textile et goodies
-  //   (`documentation/folie-shop/plan-catalogue.md`, § 2–3). Son schéma
+  //   (`documentation/folie-shop/le-catalogue.md`, § 2–3). Son schéma
   //   `folie_shop`, ses routes sous `/folie-shop`, aucune clé étrangère qui
   //   entre ou sort : le bloc doit pouvoir partir dans sa propre application.
   //   Il n'atteint que le socle, la plateforme et les canaux de la
@@ -286,7 +286,7 @@ const ALLOWED = {
   // Le socle (l'autorisation de ses routes), la plateforme et la médiathèque
   // par ses canaux SEULEMENT (`PORT_SURFACE`) ; aucun bloc métier, et
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
-  // connaissent pas (`plan-catalogue.md`, § 8.1).
+  // connaissent pas (`le-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
   // Le socle, la plateforme, les lectures de la société, la médiathèque et
   // l'encaissement, par leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles
@@ -455,7 +455,7 @@ const PORT_SURFACE = {
   // ni ses tables, ni ses règles, ni son vocabulaire.
   //
   // ✓ **Les trois emprunts sont tombés** (vérifié le 2026-10-10) :
-  // `pim/infra/database` avec le schéma `media`, `pim/journal` le 2026-09-23
+  // `pim/database` avec le schéma `media`, `pim/journal` le 2026-09-23
   // (`platform/journal/scoped-journal.ts`), et le 2026-10-10 le texte
   // localisé et les lecteurs `jsonb` — leur mécanique est en
   // `platform/i18n/` et `platform/database/json-columns.ts`, la LISTE des
@@ -490,7 +490,7 @@ const PORT_SURFACE = {
   "lafoliecoffee→recurring": "recurring/channels/",
   // Les ÉVÉNEMENTS implémentent ce que le fournil déclare : les fiches de
   // fonction en vigueur d'un jour de service, pour le dossier du jour
-  // (`evenements/plan-evenements.md`). `production → events` reste INTERDIT :
+  // (`evenements/les-evenements.md`). `production → events` reste INTERDIT :
   // le fournil ne sait pas qui lui fournit des fiches.
   "events→production": "production/channels/events/",
   // Le commerce lit la société (identité, compte créancier) et pose le gel du
@@ -507,7 +507,7 @@ const PORT_SURFACE = {
   "invoicing→payment": "payment/channels/",
   // La Folie Shop porte des images par la médiathèque : elle implémente
   // « qui affiche cette image ? » comme le référentiel, et ne voit rien
-  // d'autre d'elle (`plan-catalogue.md`, § 4). `media → folie-shop` reste
+  // d'autre d'elle (`le-catalogue.md`, § 4). `media → folie-shop` reste
   // INTERDIT : la médiathèque ne sait pas qui la branche.
   "folie-shop→media": "media/channels/",
   // Folie Event lit les sociétés qui tiennent des événements, rien de leur

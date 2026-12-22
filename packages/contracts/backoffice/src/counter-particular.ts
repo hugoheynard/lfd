@@ -27,8 +27,13 @@ export const counterParticularCardSchema = z.object({
   firstName: z.string(),
   /** Vide pour un invité : la boutique ne demande pas de nom de famille. */
   lastName: z.string(),
-  /** En partie masquée : `j***@gmail.com`. */
+  /** En partie masquée : `j***@gmail.com` ; vide si la fiche n'a pas d'adresse. */
   maskedEmail: z.string(),
+  /**
+   * `false` : la fiche n'a pas d'adresse, aucun e-mail ne lui part. Facultatif
+   * au contrat : un serveur plus ancien ne l'envoie pas.
+   */
+  hasEmail: z.boolean().optional(),
   /** En partie masqué : `06 •• •• •• 12` ; vide si la fiche n'en a pas. */
   maskedPhone: z.string(),
   /** `true` : un compte où la personne se connecte ; `false` : une fiche invitée. */
@@ -41,10 +46,20 @@ export const counterParticularCardSchema = z.object({
 });
 export type CounterParticularCard = z.infer<typeof counterParticularCardSchema>;
 
-/** La création explicite d'une fiche invitée : les trois champs sont exigés. */
+/**
+ * La création explicite d'une fiche invitée : prénom et téléphone exigés ;
+ * l'adresse et le nom de famille facultatifs (une chaîne vide vaut absence).
+ */
 export const counterParticularCreatePayloadSchema = z.object({
   firstName: z.string().max(200),
-  email: z.string().max(320),
+  lastName: z.string().max(200).optional(),
+  email: z.string().max(320).optional(),
   phone: z.string().max(60),
 });
 export type CounterParticularCreatePayload = z.infer<typeof counterParticularCreatePayloadSchema>;
+
+/** L'adresse ajoutée à une fiche ouverte au comptoir sans e-mail. */
+export const counterParticularEmailPayloadSchema = z.object({
+  email: z.string().max(320),
+});
+export type CounterParticularEmailPayload = z.infer<typeof counterParticularEmailPayloadSchema>;

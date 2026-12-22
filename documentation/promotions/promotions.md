@@ -13,8 +13,7 @@
 > promotion de panier cumulable ne se pose en production.
 >
 > **Études en cours, non bâties** :
-> [`plan-jours-et-heures.md`](plan-jours-et-heures.md) (promotions
-> récurrentes), [`plan-remises-acquises.md`](plan-remises-acquises.md) (la
+> [`plan-remises-acquises.md`](plan-remises-acquises.md) (la
 > remise acquise face à la révision) et
 > [`plan-remise-par-ligne.md`](plan-remise-par-ligne.md) (remise par ligne,
 > prix barré).
@@ -128,7 +127,7 @@ livraison. Voir le § 2.19.
   vignettes** réglé sur la promotion (« −20 % client Folie Coffee », fr/en/it,
   60 caractères au plus, repli sur le français), sinon par **la valeur seule**
   (« −20 % », « −5,00 € ») — jamais par l'acheminement
-  ([plan](plan-texte-de-la-vignette.md), bâti le 2026-11-01). Elle se dit
+  (décidé par Hugo le 2026-11-01, § 2.20). Elle se dit
   quand la promotion vise ce lecteur et cet article, qu'un de ses
   acheminements lui est ouvert et que sa mercuriale l'admet ; hors de ses
   heures, ses heures suivent le texte. La remise se chiffre au panier, une
@@ -154,7 +153,7 @@ livraison. Voir le § 2.19.
   acheteur type — société active (`b2b`), société **en attente**
   (`b2bPending`), particulier (`b2c`) — mais la boutique n'en reçoit
   **qu'une**, celle de qui regarde (Hugo, 2026-10-31 : « chaque audience n'a
-  le droit qu'à son information » ; [plan](plan-chaque-audience-son-information.md)).
+  le droit qu'à son information » ; § 2.21).
   `GET /pickup-addresses` (public) sert celle des particuliers, ou celle des
   pros actifs avec `?audience=pro` (la vitrine pro, publique par choix) ;
   `GET /pickup-addresses/mine` sert celle de l'audience **établie** de
@@ -693,7 +692,7 @@ Factur-X et ses bons les portent pour toujours.
 **Jouée en production le 2026-11-01** par l'opération après déploiement
 « remises des commandes », qui enveloppait les trois passes : simulée à zéro
 (« tout à 0 »), puis retirée avec sa voisine des mercuriales
-([`../ops/plan-operations-apres-deploiement.md`](../ops/plan-operations-apres-deploiement.md), § 8).
+([`../ops/les-operations-apres-deploiement.md`](../ops/les-operations-apres-deploiement.md), « Les opérations en service »).
 Le script et `--refresh-drifted` restent le secours documenté ci-dessus ; le
 script des mercuriales (`backfill:mercuriale-promotion-policies`) est retiré.
 
@@ -762,7 +761,7 @@ pickupId }` ou `{ method: "delivery", zoneId }`. Admission
   commande peut être servie d'une façon que les deux admettent ; témoins :
   chaque point et chaque zone nommés, « un autre point », « une autre zone »,
   « livraison sans zone ».
-- **Ports, sans cycle** (`appBootstrap/promotion-fulfillment-targets.module.ts`) :
+- **Ports, sans cycle** (`appBootstrap/wiring/lafoliecoffee/promotion-fulfillment-targets.module.ts`) :
   `promotions` déclare `DeliveryZoneDirectory` et `PickupPointDirectory`
   (existence et libellés) ; `delivery-zones` déclare
   `PromotionsTargetingZoneReader`. Aucun module n'importe l'autre.
@@ -775,8 +774,7 @@ pickupId }` ou `{ method: "delivery", zoneId }`. Admission
 - **Journal** : les nouveaux faits nomment les points et les zones par leurs
   libellés ; les faits passés restent tels qu'écrits.
 - **Contrat de la boutique** (`packages/contracts/shared/src/promotion-offer.ts`) :
-  depuis le 2026-11-01 ([plan](plan-texte-de-la-vignette.md)), une offre ne
-  porte plus d'acheminement — l'effet, le texte réglé dans la langue du rayon
+  une offre ne porte pas d'acheminement (§ 2.20) — l'effet, le texte réglé dans la langue du rayon
   (`text`, absent = la valeur seule) et les heures. Le serveur a déjà retiré
   ce qu'aucun acheminement ouvert au lecteur n'applique (`offerOpenTo`) :
   la livraison fermée à sa clientèle (`/delivery-availability`), et les
@@ -893,7 +891,7 @@ discussion ; voici ce qui en reste opposable.
   vit, sans jamais révéler qu'une adresse a un compte.
 - **Le pro en cours d'inscription** est un pro, pas un particulier (Hugo,
   2026-10-30) ; ses réglages vivent dans
-  [`plan-pros-en-cours-d-inscription.md`](../comptes-client/plan-pros-en-cours-d-inscription.md).
+  [`pros-en-cours-d-inscription.md`](../comptes-client/pros-en-cours-d-inscription.md).
 - **Deux points d'application, cumul entre eux** (2026-10-30) : la ligne
   (l'étage `promotion`, scellable par la mercuriale, bornée par la limite de
   prix) puis le panier (sans scellement ni limite de prix). Dans un même
@@ -932,55 +930,94 @@ exclusions par famille et par produit », supprimé le 2026-10-31) : ses
 exclusions et son assiette éligible ont été reprises telles quelles par les
 promotions à la bascule (L12), qui les ont remplacées.
 
-### 2.18 Jours et heures (2026-10-31, serveur et écrans bâtis)
+### 2.18 Jours et heures
 
-Plan : [`plan-jours-et-heures.md`](plan-jours-et-heures.md) (§ 11 fait foi).
-Une condition `weekly_hours` — instant jugé (`ordered_at`, la commande ;
-`handover_at`, le début du créneau choisi, sa fin sans début), annonce hors
-des heures, plages `{weekdays, start, end}` à la pendule de Paris, une plage
-ne passe pas minuit (fin `24:00` admise), jours fériés ignorés. Toujours une
-remise **au panier** (refus à la pose au prix affiché). Rangée dans le JSONB
-`promotions.conditions` ; les heures se figent aussi sur la remise
-(`order_discounts.weekly_hours`, migration `20261101100000`), pour que L9 juge
-un changement de créneau contre elles. Le juge de Paris est celui des
-suggestions (`clockRangeCovers`, `weeklyMomentOf` dans `@lfd/contracts`).
-Le devis de la boutique porte le créneau (décision du 2026-10-31) :
-`requestedDeliveryDate` et `requestedWindow`, facultatifs, validés comme à la
-passation (`orderContentShape`) ; l'instant jugé sort de la même fonction
-(`handoverMomentOf`), donc une promotion `handover_at` est chiffrée au panier
-comme à la caisse (parité éprouvée par `promotions-weekly-hours.e2e-spec.ts`).
-Sans créneau, rien n'est promis : le devis ne la chiffre pas. La boutique
-envoie le créneau choisi et redemande le devis quand il change
-(`cart/shop-quote.service.ts`). Le panier relu après la fin d'une
-plage porte `endedDiscounts` (« a pris fin à 19 h »).
+Une promotion peut ne valoir qu'à certaines heures et revenir d'elle-même
+(« −50 % sur le pain, tous les jours de 17 h à 19 h » : l'anti-gaspi demandé
+par Hugo le 2026-10-31). La récurrence s'inscrit **dans** la période : hors
+période rien, dans la période seulement aux jours et heures dits.
 
-**Écrans** (2026-10-31). Back-office : dans la carte « Quand, et à quelles
-conditions ? », en « Remise sur le panier » seulement
+**Le modèle.** Une condition `weekly_hours`
+(`apps/lfd-api/src/lafoliecoffee/promotions/domain/promotion-weekly-hours.ts`,
+variante de `promotion-condition.ts`) :
+
+- `moment` — l'instant jugé, réglé par promotion : `ordered_at` (la
+  passation) ou `handover_at` (le début du créneau choisi ; sa fin pour un
+  créneau sans début ; sans créneau, la promotion ne s'applique pas —
+  `orders/domain/services/handover-moment.ts`) ;
+- `announceOutside` — hors des heures, la boutique dit les heures, ou se tait ;
+- `windows` — des plages `{weekdays, start, end}` en `HH:MM`, heure murale
+  d'Europe/Paris (une plage de 2 h à 3 h n'existe pas le dernier dimanche de
+  mars et vaut deux fois le dernier dimanche d'octobre).
+
+Refus à la pose (`domain/errors/promotion-hours-errors.ts`) : aucune plage,
+aucun jour, heure mal formée, fin ≤ début, deux plages qui se chevauchent un
+même jour. Une plage ne passe pas minuit (fin `24:00` admise ; une soirée
+s'écrit en deux plages, Hugo, 2026-10-31). Les jours fériés sont ignorés : les
+fermetures datées d'un point de retrait suffisent. **Une promotion à heures
+est toujours une remise au panier** : refus à la pose au prix affiché, dont le
+rayon ne connaît pas de créneau.
+
+**Où elle vit.** Dans le JSONB `promotions.conditions` ; les heures se figent
+aussi sur la remise de la commande (`order_discounts.weekly_hours`, migration
+`20261101100000_les_heures_figees_des_remises`, `hours` dans
+`orders/domain/services/frozen-discount-terms.ts`). Le juge de Paris est
+partagé avec les suggestions :
+`apps/lfd-api/src/lafoliecoffee/shared/weekly-clock/weekly-clock.ts`
+(`clockRangeCovers`, `weeklyMomentOf`).
+
+**Le calcul.** Le serveur ne met rien en cache qui expire aux bornes : la
+promotion et ses heures se jugent à chaque requête. Le devis de la boutique
+porte le créneau (`requestedDeliveryDate`, `requestedWindow`, facultatifs,
+validés comme à la passation) et l'instant jugé sort de la même fonction
+(`handoverMomentOf`) : une promotion `handover_at` est chiffrée au panier
+comme à la caisse (parité éprouvée par
+`apps/lfd-api/test/promotions-weekly-hours.e2e-spec.ts`). La boutique envoie
+le créneau choisi et redemande le devis quand il change
+(`cart/shop-quote.service.ts`). Un panier relu après la fin d'une plage porte
+`endedDiscounts` (« a pris fin à 19 h »,
+`orders/domain/services/ended-basket-promotions.ts`) plutôt qu'un total qui
+change sans explication.
+
+**Recouvrement** (`promotion-overlap.ts`, `weeklyHoursMeet`) : deux
+promotions non cumulables de même `moment` se recouvrent si leurs plages se
+croisent ; de `moment` différent, dès que leurs jours se croisent.
+
+**Révision.** Une remise à heures acquise à la passation est rejouée comme
+toute remise de panier (le prix verrouillé,
+[`plan-remises-acquises.md`](plan-remises-acquises.md) § 10) : l'heure de la
+révision ne la retire pas. Pour `handover_at`, un changement de créneau se
+juge contre les heures figées (L9, § 2.6) ; hors des heures, il est refusé par
+`SlotOutsidePromotionHoursError`
+(`orders/domain/errors/fulfillment-promotion-errors.ts`,
+`orders/domain/services/slot-promotion-hours.ts`), qui nomme la promotion et
+ses heures.
+
+**Écrans.** Back-office : dans la carte « Quand, et à quelles conditions ? »,
+en « Remise sur le panier » seulement
 (`targeted-promotions/promotion-hours-fieldset/`), une case « Seulement
 certains jours et heures » ouvre l'heure jugée (« À la commande » / « Au
 créneau de retrait ou de livraison »), des plages — jours à cocher, raccourcis
 « Tous les jours » et « Du lundi au vendredi », heures de début et de fin,
 case « Jusqu'à minuit » (`24:00`, que le contrôle d'heure ne sait pas dire) —
 et la case « Hors des heures, la boutique dit les heures ». Les refus du
-domaine (fin ≤ début, chevauchement un même jour, aucun jour, aucune plage)
-sont dits avant l'envoi (`apps/lfd-backoffice-frontend/src/app/targeted-promotions/promotion-hours.ts`) ; le résumé dit « le mardi et
-le jeudi de 17 h à 19 h, à la commande ». Au prix affiché, les heures restent
-au brouillon mais ne partent pas. Le brouillon porte toutes les conditions :
-jusqu'au 2026-10-31, `termsOf` les réécrivait depuis la seule quantité
-minimum, et une promotion à heures ré-enregistrée perdait ses heures.
-Boutique : une offre de rayon hors de ses heures se dit avec elles
+domaine sont dits avant l'envoi
+(`apps/lfd-backoffice-frontend/src/app/targeted-promotions/promotion-hours.ts`) ;
+le résumé dit « le mardi et le jeudi de 17 h à 19 h, à la commande ». Au prix
+affiché, les heures restent au brouillon mais ne partent pas. Le brouillon
+porte toutes les conditions, pour qu'une promotion ré-enregistrée garde ses
+heures. Boutique : une offre de rayon active se dit comme les autres ; hors de
+ses heures, elle se dit avec elles si `announceOutside`
 (« −50 % en retrait, mardi et jeudi de 17 h à 19 h » ; « pour un créneau … »
-quand l'heure jugée est le créneau), active elle se dit comme avant ; au
-panier, `endedDiscounts` s'affiche en encadré informatif
-(`cart/ended-discounts-callout/`). L'offre de connexion (`signInOffer`) ne dit
-pas encore ses heures.
+quand l'heure jugée est le créneau,
+`apps/lfc-ecommerce-frontend/src/app/client/shop/promotion-offers.ts`), sinon
+elle se tait ; au panier, `endedDiscounts` s'affiche en encadré informatif
+(`cart/ended-discounts-callout/`).
 
-**Runbook — déploiement** : 🔴 **aucune promotion à heures posée avant que
-le déploiement soit fini**, sur toutes les instances. Le lecteur d'avant
-refuse toute condition inconnue et charge les promotions en bloc : une
-instance ancienne qui lit une promotion à heures fait tomber **toutes** les
-promotions. Au lancement commercial, une variante de condition se livre en
-deux temps (lecteur, puis écriture).
+**Runbook — déploiement** : 🔴 une **nouvelle variante** de condition se livre
+en deux temps (lecteur, puis écriture). Le lecteur refuse toute condition
+inconnue et charge les promotions en bloc : une instance ancienne qui lit une
+condition qu'elle ne connaît pas fait tomber **toutes** les promotions.
 
 ### 2.19 Livraison offerte
 
@@ -1014,6 +1051,84 @@ Le détail (calcul, figé, révision, documents, facture, écrans) vit dans
 
 ---
 
+### 2.20 Le texte sur les vignettes
+
+Décidé par Hugo le 2026-11-01 : la vignette dit un **texte réglé en admin**
+plutôt qu'un prix net calculé (« pour éviter de rentrer dans des détails
+calculés obscurs ») ; aucun calcul de prix n'en dépend.
+
+- **Le champ** : « Texte sur les vignettes », facultatif, par promotion,
+  remise au panier seulement — colonnes `tile_text_fr/en/it` (migration
+  `20261101120000_le_texte_des_vignettes`), 60 caractères au plus
+  (`PROMOTION_TILE_TEXT_MAX_LENGTH`,
+  `apps/lfd-api/src/lafoliecoffee/promotions/domain/promotion-tile-text.ts`).
+  Refus : trop long, texte non canonique, langue étrangère sans le français
+  (`domain/errors/promotion-tile-text-errors.ts`).
+- **Quand il s'affiche** : exactement quand la mention s'affiche — la
+  promotion vise ce lecteur, cet article (portée `@lfd/contracts/promotion-scope`),
+  un de ses acheminements lui est ouvert (`offerOpenTo`), et pour un pro sa
+  mercuriale l'admet.
+- **Ce qui s'affiche** : le texte dans la langue du rayon, repli sur le
+  français ; vide, **la valeur seule** (« −20 % », « −5,00 € »), jamais
+  l'acheminement. Le serveur choisit le texte
+  (`apps/lfd-api/src/lafoliecoffee/catalog/application/shop-catalogue-offers.ts`,
+  champ `text` de `packages/contracts/shared/src/promotion-offer.ts`) ; le
+  front ne fabrique aucun libellé. Le prix de la vignette reste le prix
+  affiché : la remise se chiffre au panier.
+- **Où** : vignette et fiche produit de la boutique ; sur la page d'une
+  promotion du back-office, le champ et l'aperçu de ce qui sera lu
+  (`targeted-promotions/promotion-tile-text-fieldset/`,
+  `targeted-promotions/promotion-tile-text.ts`).
+- **Tests** : `apps/lfd-api/test/promotions-tile-text.e2e-spec.ts`,
+  `catalog/application/__tests__/shop-catalogue-tile-text.spec.ts`.
+
+### 2.21 Chaque audience ne reçoit que son information
+
+Règle de Hugo du 2026-10-31 : « chaque audience n'a le droit qu'à son
+information ».
+
+- **Public par choix** : le tarif public et les remises des particuliers pour
+  tous ; le tarif pro de liste et les remises pros pour qui demande la vue pro
+  (`?audience=pro`, la vitrine, un lien donné aux prospects).
+- **Une seule part par appel** : un appel ne reçoit que l'information de
+  l'audience qu'il déclare (route publique) ou que son principal établit
+  (route connectée), jamais les trois clientèles d'un coup.
+- **Établi, jamais déclaré** : la clientèle « pros en cours d'inscription »
+  ne sort que pour une personne connectée dont la société est en attente ;
+  `?audience=pending` rend 400.
+- **Jamais public** : ce qui est propre à un client (mercuriale, remise
+  réservée à une société, conditions négociées).
+
+La forme est toujours la même, **deux routes et une vue sans champ par
+clientèle** — une route `@Public()` ne résout aucun principal :
+
+| Sujet             | Route publique (audience déclarée)        | Route connectée (audience établie) | Vue servie                                                              |
+| ----------------- | ----------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| Points de retrait | `GET /pickup-addresses` (`?audience=pro`) | `GET /pickup-addresses/mine`       | `AudiencePickupAddressView` (`packages/contracts/shared/src/pickup.ts`) |
+| Carte de contact  | `GET /contact-settings` (`?audience=pro`) | `GET /me/contact-settings`         | `AudienceContactSettingsView` (`lafoliecoffee/contact/`)                |
+
+La vue des points est fabriquée champ par champ par `audiencePickupAddressOf`
+(`apps/lfd-api/src/lafoliecoffee/pickup-addresses/application/audience-pickup-address.ts`) ;
+le back-office garde la vue complète (`PickupAddressView.discounts`, trois
+clientèles) et celle des deux cartes. Une société en attente lit la remise
+« en cours d'inscription » sur les points, mais la carte des particuliers
+(`ContactSenderAudience`, la règle de ses messages). Le prix au kilo du rayon
+ne sert que celui de son audience
+(`catalog/application/shop-catalogue-price-per-kg.ts`). Côté boutique, le
+magasin des points se vide au changement de lecteur.
+
+Gardés par décision de Hugo (2026-11-01) : « Connectez-vous pour −X % » à
+l'invité (une incitation qui n'annonce jamais plus que ce qu'il recevra), et
+les horaires de retrait des pros visibles d'un visiteur (pas une condition
+commerciale).
+
+Tenue par des e2e qui sérialisent la réponse et y cherchent les clés
+`b2b`, `b2bPending`, `b2c` : `apps/lfd-api/test/pickup-audience-information.e2e-spec.ts`,
+`apps/lfd-api/test/contact-audience-information.e2e-spec.ts`. Aucune porte
+statique : elle demanderait un analyseur de types.
+
+---
+
 ## Limites connues et reste à faire
 
 - **La règle de portée vit en une seule copie** (2026-10-31) :
@@ -1042,9 +1157,9 @@ Le détail (calcul, figé, révision, documents, facture, écrans) vit dans
   de prix moyen (une ligne au prix des bons, l'arrondi dit à part) —
   [`facture-emise.md`](../comptabilite/facturation/facture-emise.md), « Le
   rendu Factur-X ». Reste du plan (§ 17) : option documentée, non bâtie.
-- **Jours et heures, remises acquises** : études en cours,
-  [`plan-jours-et-heures.md`](plan-jours-et-heures.md) et
-  [`plan-remises-acquises.md`](plan-remises-acquises.md).
+- **Remises acquises** : [`plan-remises-acquises.md`](plan-remises-acquises.md).
+- **Jours et heures** : la limite d'usage (« les 10 dernières
+  baguettes ») est une autre condition, non bâtie.
 - **Comparaison avec Salesforce B2C Commerce** (écarts classés par valeur et
   coût) : [`comparaison-salesforce.md`](comparaison-salesforce.md).
 - **Annonce et offre de connexion** : une seule remise annoncée, même quand

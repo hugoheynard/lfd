@@ -22,7 +22,7 @@ const DEPOSIT_GESTURE = "content.deposit-legal-document-file";
 
 /**
  * Dépose un PDF de référence et rend **son identifiant** (plan
- * `legal/plan-cgv-par-audience.md`, C3, C3′).
+ * `legal/cgv-par-audience.md`, « Le PDF de référence »).
  *
  * L'ordre compte : l'objet R2 d'abord, la ligne ensuite. Si la ligne échoue,
  * un objet reste sans ligne — inoffensif, aucune lecture ne le désigne, et on
@@ -34,7 +34,7 @@ const DEPOSIT_GESTURE = "content.deposit-legal-document-file";
  * n'est que daté (`supersededAt`). La base refuse tout le reste.
  *
  * **Le dépôt publie** (décidé par Hugo le 2026-11-25, Q-B7 du plan
- * `commandes/paniers-recurrents/plan-bloc-recurrent.md`, § 7) : dans la
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`) : dans la
  * transaction du dépôt, il émet `content.sales_terms_published` — la
  * révision du texte au moment du dépôt et ce PDF figé. Tout dépôt vise un
  * texte de CGV (`SalesTermsDocument` n'en connaît pas d'autre). Un texte

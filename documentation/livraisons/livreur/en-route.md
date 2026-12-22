@@ -1,11 +1,8 @@
 # « Votre livraison est en route »
 
-> 📘 **Doc d'état** (2026-10-06). Ancien plan du lot PL3
-> (bâti le 2026-10-01, `2932bb364`), devenu doc d'état quand le départ est
-> passé en fait durable (lot DD1, 2026-10-06, `375f82225` ; sa conception :
-> [`plan-depart-durable.md`](plan-depart-durable.md), gardé comme document de
-> décision). Ce que DD1 a tranché pour le courriel est au § 1 ; les décisions
-> PL3-D1 à PL3-D4 sont gardées en fin de document, datées.
+> 📘 **Doc d'état.** Le départ d'une tournée est un fait durable ; la garde qui
+> passe au livreur au même instant est dans [`a-la-porte.md`](a-la-porte.md) § 5.
+> Les décisions PL3-D1 à PL3-D4 sont en fin de document, datées.
 
 Quand une tournée part, chaque client dont la commande est dans la tournée
 reçoit un courriel « Votre livraison est en route ». La livraison ne sait pas

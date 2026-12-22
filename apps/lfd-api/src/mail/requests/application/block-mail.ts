@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 
 import type { B2bMails } from "../../templates/mail-templates.js";
 import { mailSpaceOf } from "../../templates/sections/mail-block-declarations.js";
@@ -41,11 +41,22 @@ function checked(demand: TypedDemand): CheckedMailDemand {
 }
 
 /**
+ * Vrai si la demande n'a personne à qui partir : une fiche particulier ouverte
+ * au comptoir peut n'avoir pas d'adresse, et `users.email` dit l'absence par la
+ * chaîne vide (`users_email_absent_shape`).
+ */
+function hasNoRecipient(demand: TypedDemand): boolean {
+  return demand.to.trim() === "";
+}
+
+/**
  * Le bloc implémente sa propre porte : le type du modèle s'arrête ici, une
  * fois le compilateur passé chez l'appelant ; chaque geste a son service.
  */
 @Injectable()
 export class BlockMail extends Mail {
+  private readonly logger = new Logger(BlockMail.name);
+
   constructor(
     private readonly requester: MailRequester,
     private readonly immediate: ImmediateMailSender,
@@ -53,13 +64,38 @@ export class BlockMail extends Mail {
     super();
   }
 
+  /**
+   * Sans destinataire, rien n'est demandé : ni ligne de suivi, ni fait, ni
+   * appel au fournisseur — un seul point pour tous les envoyeurs, qui n'ont
+   * pas à le savoir. La trace dit le modèle et la clé, jamais une donnée.
+   */
   async send<K extends DeferrableMailTemplate>(
     demand: DeferredMailDemand<K>,
   ): Promise<MailRequested> {
+    if (hasNoRecipient(demand)) {
+      this.traceSkipped(demand);
+      return { requestId: null };
+    }
     return { requestId: await this.requester.request(checked(demand)) };
   }
 
+  /** Sans destinataire, rien n'est accepté : le reçu est celui d'un envoi à blanc. */
   sendAndAwaitReceipt<K extends keyof B2bMails>(demand: MailDemand<K>): Promise<MailAcceptance> {
+    if (hasNoRecipient(demand)) {
+      this.traceSkipped(demand);
+      return Promise.resolve({ providerId: null });
+    }
     return this.immediate.sendAndAwaitReceipt(checked(demand));
+  }
+
+  private traceSkipped(demand: TypedDemand): void {
+    this.logger.log(
+      JSON.stringify({
+        event: "mail.skipped_no_recipient",
+        message: "pas d'adresse, rien envoyé",
+        template: demand.template,
+        idempotencyKey: demand.idempotencyKey,
+      }),
+    );
   }
 }

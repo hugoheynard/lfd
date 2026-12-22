@@ -335,10 +335,9 @@ Documents d'état : [`../comptabilite/facturation/README.md`](../comptabilite/fa
 [`../comptabilite/facturation/facture-emise.md`](../comptabilite/facturation/facture-emise.md),
 [`../comptabilite/facturation/facture-carte-et-remboursements.md`](../comptabilite/facturation/facture-carte-et-remboursements.md),
 [`../comptabilite/facturation/le-prelevement-suit-la-facture.md`](../comptabilite/facturation/le-prelevement-suit-la-facture.md),
-[`../comptabilite/prelevement/procedure-de-prelevement.md`](../comptabilite/prelevement/procedure-de-prelevement.md),
+[`../comptabilite/prelevement/procedure-de-prelevement.md`](../comptabilite/prelevement/procedure-de-prelevement.md) (§ 4.1 bis pour le lot rejeté par la banque),
 [`../comptabilite/prelevement/lot-de-prelevement-fige.md`](../comptabilite/prelevement/lot-de-prelevement-fige.md),
-[`../comptabilite/prelevement/retours-bancaires.md`](../comptabilite/prelevement/retours-bancaires.md),
-[`../comptabilite/prelevement/plan-lot-rejete-par-la-banque.md`](../comptabilite/prelevement/plan-lot-rejete-par-la-banque.md).
+[`../comptabilite/prelevement/retours-bancaires.md`](../comptabilite/prelevement/retours-bancaires.md).
 
 ```mermaid
 flowchart TD
@@ -481,4 +480,4 @@ flowchart LR
 | Annuler, modifier après l'arrêt du plan, par décision (A1, A2)                                 | 🟧   | [`plan-commande-bon-de-livraison-facture.md`](plan-commande-bon-de-livraison-facture.md) § 11.2                         |
 | L'arrêt du plan comme une publication, avec des ajustements après coup                         | 🟧   | étude prévue, pas encore écrite                                                                                         |
 | Réception avec réserve, avoir (R1, R2) ; vente hors plan nommée, statuts morts (H1, H2)        | 🟧   | [`plan-commande-bon-de-livraison-facture.md`](plan-commande-bon-de-livraison-facture.md) § 11.3, § 11.4                 |
-| Un particulier annule après l'arrêt du plan (C7)                                               | 🟧   | [`annulation/plan-annulation-apres-production.md`](annulation/plan-annulation-apres-production.md)                      |
+| Un particulier annule après l'arrêt du plan (C7)                                               | 🟧   | [`annulation/plan-a1-retirer-une-commande-inscrite.md`](annulation/plan-a1-retirer-une-commande-inscrite.md)            |

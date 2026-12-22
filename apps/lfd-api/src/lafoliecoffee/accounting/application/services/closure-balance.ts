@@ -9,6 +9,7 @@ import type {
 
 import type { OrderCollectionStateName } from "../../domain/entities/order-collection.js";
 import type { InvoiceCollectionFacts } from "../../domain/ports/invoice-settlement-facts.reader.js";
+import type { InvoiceCollectionMeans } from "../../domain/services/collection-assembly.js";
 import type { CollectionMeans } from "../../domain/value-objects/collection-means.js";
 import { settlementOf } from "../../domain/services/invoice-settlement.js";
 
@@ -19,11 +20,13 @@ export interface BalancedInvoice {
   readonly name: string;
   readonly totalCents: number;
   readonly dueOn: string | null;
-  readonly means: CollectionMeans | "nothing_due";
+  readonly means: InvoiceCollectionMeans;
   /** Absent : aucun prélèvement, aucun virement, aucun bon fermé. */
   readonly facts: InvoiceCollectionFacts | undefined;
   /** L'état de chacun de ses bons à régler. */
   readonly orderStates: readonly OrderCollectionStateName[];
+  /** Un paiement par carte la règle (`InvoiceCardSettlements`) — lu pour le moyen carte seul. */
+  readonly cardSettled: boolean;
 }
 
 /** Ce que le fichier ferait aujourd'hui des factures encore à prélever. */
@@ -112,6 +115,7 @@ export function clientNameOf(row: Pick<ClosureInvoiceRowView, "tradeName" | "leg
 /**
  * **La case d'une facture émise — la première règle qui s'applique gagne.**
  *
+ * 0. Au moyen carte : réglée par son lien, sinon à regarder.
  * 1. Son règlement, quand il est dit : rien à payer, virement, ligne d'un lot
  *    vivant ou retour de la banque (`settlementOf`, la table de « Mes factures »).
  * 2. Sinon elle attend d'être prélevée : le verdict du fichier aujourd'hui.
@@ -121,6 +125,33 @@ export function clientNameOf(row: Pick<ClosureInvoiceRowView, "tradeName" | "leg
  *    société. Mieux vaut une case à regarder qu'une facture rangée au hasard.
  */
 export function placeOf(
+  invoice: BalancedInvoice,
+  verdicts: CollectionVerdicts | null,
+  today: string,
+): Placement {
+  switch (invoice.means) {
+    case "card":
+      return invoice.cardSettled ? place("settled") : CARD_PLACE;
+    case "sepa_debit":
+    case "bank_transfer":
+    case "nothing_due":
+      return settledPlaceOf(invoice, verdicts, today);
+    default: {
+      const unknown: never = invoice.means;
+      return unknown;
+    }
+  }
+}
+
+/**
+ * Une facture à la carte (code 48) ne se prélève pas, et n'attend pas de
+ * virement : réglée quand son lien l'a payée, elle est sinon IMPAYÉE et se
+ * regarde (`to_check`, compté au manque) — à l'inverse du virement, tenu pour
+ * reçu. Une carte acquittée n'est pas une facture de clôture.
+ */
+const CARD_PLACE: Placement = { name: "to_check", reason: null };
+
+function settledPlaceOf(
   invoice: BalancedInvoice,
   verdicts: CollectionVerdicts | null,
   today: string,
@@ -148,6 +179,10 @@ export function placeOf(
       return place(transfer ? "transfer_received" : "settled");
     case "card_paid":
       return place("settled");
+    // Une facture à payer par carte est rangée avant (`placeOf`) ; la table reste totale.
+    case "card_expected":
+    case "card_overdue":
+      return CARD_PLACE;
     case "collected":
       return place("in_collection");
     case "collection_rejected":
@@ -216,15 +251,25 @@ function closedPlaceOf(states: readonly OrderCollectionStateName[]): Placement |
 
 /** Une facture à venir : son moyen, et le mandat que l'émission y mettrait. */
 function forecastOf(row: ClosureInvoiceRowView): Placement {
-  if (row.ttcCents === 0 || row.payment?.means === "nothing_due") {
+  const means = row.payment?.means;
+  if (row.ttcCents === 0 || means === "nothing_due") {
     return place("nothing_due");
   }
-  if (row.payment?.means === "bank_transfer") {
-    return place("transfer_expected");
+  switch (means) {
+    case "bank_transfer":
+      return place("transfer_expected");
+    case "card":
+      return CARD_PLACE;
+    case "sepa_debit":
+    case undefined:
+      return row.payment?.mandateReference == null
+        ? { name: "not_collectable", reason: "no_mandate" }
+        : place("in_collection");
+    default: {
+      const unknown: never = means;
+      return unknown;
+    }
   }
-  return row.payment?.mandateReference == null
-    ? { name: "not_collectable", reason: "no_mandate" }
-    : place("in_collection");
 }
 
 function place(name: ClosureBalanceCaseName): Placement {

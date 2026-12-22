@@ -13,7 +13,7 @@ import { Product } from "../product.js";
 
 /**
  * **Archiver, détacher, désarchiver une déclinaison**
- * (`plan-gestes-de-declinaison.md`, G1 et G2) : l'agrégat porte les refus, et
+ * (`les-declinaisons.md`, G1 et G2) : l'agrégat porte les refus, et
  * une déclinaison sortie de la vente reste dans l'agrégat, rang compris.
  */
 
@@ -167,7 +167,7 @@ describe("Product.detachVariant", () => {
     });
   });
 
-  /** « Trace de la déclinaison d'origine » (`plan-pro-voit-les-declinaisons.md`, 2026-10-30). */
+  /** « Trace de la déclinaison d'origine » (`les-declinaisons.md`, 2026-10-30). */
   it("la déclinaison copiée garde la déclinaison dont elle est née", () => {
     const born = detach(product());
 

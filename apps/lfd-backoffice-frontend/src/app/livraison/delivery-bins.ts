@@ -11,7 +11,7 @@ import {
 
 /**
  * **Les types de bacs** — la logique pure de l'écran « Bacs » et de son
- * dialogue (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 4
+ * dialogue (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 4
  * bis v2, tranche A).
  *
  * Les bornes sont celles du contrat : le domaine les tient et refuse de toute
@@ -82,7 +82,11 @@ function draftOfMm(dimensions: BinTypeDimensions): DimensionsDraft {
 }
 
 /** Le formulaire prérempli par un type existant, ou vide. */
-export function binDraftOf(bin: BinTypeView | undefined): BinTypeDraft {
+export function binDraftOf(
+  bin:
+    | Pick<BinTypeView, 'name' | 'outer' | 'inner' | 'isotherm' | 'maxStack' | 'divisible'>
+    | undefined,
+): BinTypeDraft {
   if (bin === undefined) {
     return {
       name: '',

@@ -7,7 +7,7 @@ import { ListCompanyReservedArticlesQuery } from "./list-company-reserved-articl
 
 /**
  * La section « Articles réservés » de la fiche client (plan
- * `plan-articles-sur-mesure.md`, § 7) : les siens, et ceux de son principal,
+ * `le-sur-mesure.md`, § 7) : les siens, et ceux de son principal,
  * en lecture seule.
  *
  * @throws {ReservationCompanyNotFoundError} la société n'existe pas.

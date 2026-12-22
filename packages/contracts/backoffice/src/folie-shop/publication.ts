@@ -3,7 +3,7 @@ import type { FolieShopProductStatus } from "./product.js";
 
 /**
  * Les manques qui empêchent la mise en ligne d'un produit de la Folie Shop
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.6), tels que
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.6), tels que
  * `GET /folie-shop/admin/products/:id/publication-gaps` et la fiche du produit
  * les rendent. Chacun porte sa phrase française, lisible sans le code.
  */

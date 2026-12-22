@@ -198,7 +198,7 @@ export interface VariantAllergenGapView {
   /**
    * Les codes cités par la composition du PRODUIT et absents de la déclaration
    * de CETTE déclinaison — ce que l'état SERVI y ajoute depuis le 2026-10-27
-   * (règle A de `plan-allergenes-jamais-bloquants.md` ; la déclaration
+   * (règle A de `pim/data-model/05-allergenes-gs1-inco.md` ; la déclaration
    * enregistrée n'est pas réécrite), jamais un retrait : un
    * allergène déclaré à la main (contamination croisée d'atelier) n'est pas
    * contredit par une composition qui l'ignore.
@@ -267,7 +267,7 @@ export type ComplianceSeverity = z.infer<typeof complianceSeveritySchema>;
  *   traces de tout le catalogue publié. Toujours un avertissement.
  *
  * ⚠️ `allergens_cited_not_declared` / `allergens_contradict_none` ont disparu
- * le 2026-10-27 (`plan-allergenes-jamais-bloquants.md`) : la composition
+ * le 2026-10-27 (`pim/data-model/05-allergenes-gs1-inco.md`) : la composition
  * corrige l'état servi au lieu de refuser. `allergens` n'est plus un manque
  * calculé, et ne vit plus que dans des manques publiés avant.
  */

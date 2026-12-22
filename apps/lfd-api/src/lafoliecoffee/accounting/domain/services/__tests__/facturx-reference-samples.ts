@@ -125,7 +125,7 @@ function cardWithReference(): Invoice {
       vat,
       dueOn: "2026-09-30",
       paymentMeans: { code: BANK_CARD },
-      prepayment: { amountCents: vat.totalCents, paidOn: "2026-09-28" },
+      prepayment: { amountCents: vat.totalCents, paidOn: "2026-09-28", roundingCents: 0 },
     }),
   );
 }

@@ -4,7 +4,7 @@ import { ArticleOffMenuError } from "./article-off-menu.error.js";
 
 /**
  * **Un article réservé à un autre compte**, demandé pour celui-ci
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, S2) — distinct de
+ * (`documentation/catalogue/le-sur-mesure.md`, S2) — distinct de
  * l'article inconnu : il existe, le client l'a vu « visible, non commandable »,
  * et la phrase doit dire pourquoi la demande échoue.
  *

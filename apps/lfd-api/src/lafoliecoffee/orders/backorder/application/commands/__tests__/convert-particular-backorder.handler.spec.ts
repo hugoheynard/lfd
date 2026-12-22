@@ -1,4 +1,8 @@
 import { DirectUnitOfWork } from "../../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { ProposedThirdPartyApps } from "../../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
+import type { PromotionBuyerKind } from "../../../../../promotions/domain/promotion-targeting.js";
+import type { CounterFichePromotionBuyer } from "../../../../application/services/counter-fiche-promotion-buyer.js";
+import { counterFichePromotionBuyer } from "../../../../application/services/__tests__/counter-fiche-promotion-buyer.doubles.js";
 import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
 import { inMemoryIntents } from "../../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { RecordingJournal } from "../../../../../../platform/journal/__tests__/recording-journal.js";
@@ -82,6 +86,9 @@ function scene(
       quantity: 5,
     }),
   ],
+  // Le public des promotions de l'origine, et le réglage du jour qu'il doit emporter.
+  origin: { readonly promotionBuyerKind?: PromotionBuyerKind } = {},
+  promotionBuyers: CounterFichePromotionBuyer = counterFichePromotionBuyer(),
 ) {
   const placed: OrderToPlace[] = [];
   const composition = drafting();
@@ -90,7 +97,7 @@ function scene(
     [MEMBER]: "company_member",
   });
   const backorders = new InMemoryBackorders([seeded]);
-  const replays = new FixedBackorderReplays(originReplay({ lines: originLines }));
+  const replays = new FixedBackorderReplays(originReplay({ lines: originLines, ...origin }));
   const journal = new RecordingJournal();
   const convert = new ConvertParticularBackorderHandler(
     particulars,
@@ -105,6 +112,8 @@ function scene(
     backorders,
     replays,
     journal,
+    new ProposedThirdPartyApps(),
+    promotionBuyers,
   );
   const quote = new QuoteParticularBackorderHandler(
     particulars,
@@ -118,6 +127,7 @@ function scene(
     ),
     backorders,
     replays,
+    promotionBuyers,
   );
   return { convert, quote, placed, backorders, journal };
 }
@@ -510,5 +520,27 @@ describe("QuoteParticularBackorderHandler — frontières", () => {
     );
 
     expect(view.amounts?.totalCents).toBe(300);
+  });
+});
+
+/**
+ * Le reliquat prolonge sa commande d'origine : il en garde le public des
+ * promotions, même quand le réglage du jour dirait autre chose
+ * (`plan-fiche-comptoir-et-promotions.md`, § 7, S3).
+ */
+describe("ConvertParticularBackorderHandler — le public des promotions", () => {
+  it("hérite du public de l'origine, jamais du réglage du jour", async () => {
+    const { convert, placed } = scene(
+      particularBackorder(),
+      undefined,
+      { promotionBuyerKind: "unknown" },
+      counterFichePromotionBuyer({ audience: "guest" }),
+    );
+
+    await convert.execute(
+      new ConvertParticularBackorderCommand(STAFF, BACKORDER, shopTill(300), KEY, false),
+    );
+
+    expect(placed[0]).toMatchObject({ buyerKind: "registered", promotionBuyerKind: "unknown" });
   });
 });

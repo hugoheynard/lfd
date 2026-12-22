@@ -28,7 +28,7 @@ class StatusGuard implements SettlementGuard {
 
 /**
  * Le compte se juge aussi au statut du PAYEUR (Hugo, 2026-11-03,
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md` § 5, décision 2).
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, « La société suspendue »).
  */
 describe("accountStanding — le statut du payeur", () => {
   /** Régression : un site actif réglait au compte d'un principal suspendu. */

@@ -2,7 +2,7 @@ import { holderIds } from "../../domain/reservation-holders.js";
 import { reservationHoldersOf } from "../read-reservation-holders.js";
 
 /**
- * Pour qui un article réservé s'ouvre (`plan-articles-sur-mesure.md`, S1, Q8) :
+ * Pour qui un article réservé s'ouvre (`le-sur-mesure.md`, S1, Q8) :
  * la société, et son principal tant qu'il est `active` — la règle de
  * `inheritedSiteWhere`.
  */

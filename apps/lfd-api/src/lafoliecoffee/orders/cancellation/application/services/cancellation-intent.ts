@@ -19,7 +19,7 @@ export interface CancellationIntent {
   readonly policy: CancellationPolicyApplied | null;
   /**
    * Le principal par lequel un client a atteint la commande d'un site
-   * (`plan-commandes-des-sites.md`, §7.9) ; absent ou `null` sinon — l'équipe
+   * (`commandes-des-sites.md`, « L'annulation par le principal ») ; absent ou `null` sinon — l'équipe
    * et l'invité ne le posent jamais.
    */
   readonly fromPrincipal?: CancellingPrincipal | null;

@@ -30,6 +30,8 @@ function meansView(over: Partial<PayerCollectionMeansView> = {}): PayerCollectio
     payerCompanyId: 'c1',
     followsPayer: null,
     means: 'sepa_debit',
+    onAccount: true,
+    allowedMeans: ['sepa_debit', 'bank_transfer', 'card_link'],
     since: null,
     scheduled: null,
     ...over,
@@ -168,10 +170,12 @@ async function typeReason(
 }
 
 describe('CollectionMeansChoice — prélèvement ou virement', () => {
-  it('un payeur jamais changé : « prélèvement, par défaut », et la section montre le prélèvement', async () => {
+  it('un payeur jamais changé : « moyen à confirmer », et la section montre le prélèvement', async () => {
     const fixture = await boot(meansView());
 
-    expect(text(fixture)).toContain('Prélèvement SEPA, par défaut.');
+    expect(text(fixture)).toContain(
+      'Moyen à confirmer — facturé par Prélèvement SEPA en attendant.',
+    );
     expect(wire.shown.at(-1)?.means).toBe('sepa_debit');
     expect(wire.shown.at(-1)?.entity.id).toBe('le1');
     expect(find(fixture, '[data-means-change]')).toBeNull();
@@ -280,5 +284,71 @@ describe('CollectionMeansChoice — prélèvement ou virement', () => {
 
     expect(find(fixture, '[data-means-no-read]')).not.toBeNull();
     expect(wire.shown).toEqual([null]);
+  });
+});
+
+describe('CollectionMeansChoice — la carte par lien, au compte seulement', () => {
+  const offered = (fixture: ComponentFixture<CollectionMeansChoice>): string[] =>
+    (toggle(fixture).componentInstance as FoldViewToggleComponent)
+      .options()
+      .map((option) => option.value);
+
+  it('un payeur au compte se voit offrir la carte par lien', async () => {
+    const fixture = await boot(meansView());
+
+    expect(offered(fixture)).toEqual(['sepa_debit', 'bank_transfer', 'card_link']);
+    expect(find(fixture, '[data-means-card-link-withheld]')).toBeNull();
+  });
+
+  it('un payeur pas au compte ne se la voit pas offrir, et l’écran pointe le geste à faire d’abord', async () => {
+    const fixture = await boot(
+      meansView({ onAccount: false, allowedMeans: ['sepa_debit', 'bank_transfer'] }),
+    );
+
+    expect(offered(fixture)).toEqual(['sepa_debit', 'bank_transfer']);
+    expect(
+      find(fixture, '[data-means-card-link-withheld="not_on_account"]')?.textContent,
+    ).toContain('accordez d’abord le paiement au compte');
+  });
+
+  it('un organisme public au compte ne se la voit pas offrir non plus', async () => {
+    const fixture = await boot(
+      meansView({ allowedMeans: ['bank_transfer'], means: 'bank_transfer' }),
+    );
+
+    expect(offered(fixture)).toEqual(['bank_transfer']);
+    expect(find(fixture, '[data-means-card-link-withheld="refused"]')).not.toBeNull();
+  });
+
+  it('le moyen qui fait foi reste montré même s’il n’est plus permis', async () => {
+    const fixture = await boot(
+      meansView({
+        means: 'card_link',
+        onAccount: false,
+        allowedMeans: ['sepa_debit', 'bank_transfer'],
+      }),
+    );
+
+    expect(offered(fixture)).toEqual(['sepa_debit', 'bank_transfer', 'card_link']);
+    expect(text(fixture)).toContain(
+      'Moyen à confirmer — facturé par Carte bancaire, par lien en attendant.',
+    );
+  });
+
+  it('le refus du serveur s’affiche tel quel', async () => {
+    const fixture = await boot(meansView());
+    wire.refuse = new HttpErrorResponse({
+      status: 409,
+      error: {
+        message:
+          '« Le Bistrot » ne commande pas au compte : accordez d’abord le paiement au compte.',
+      },
+    });
+    await choose(fixture, 'card_link');
+    await typeReason(fixture, 'demande du client');
+    confirms(fixture).at(-1)?.triggerEventHandler('confirmed', '');
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('« Le Bistrot » ne commande pas au compte');
   });
 });

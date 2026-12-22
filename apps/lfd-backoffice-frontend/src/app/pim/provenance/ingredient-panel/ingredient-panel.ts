@@ -310,7 +310,7 @@ export class IngredientPanel {
   /**
    * Se ferme sur le DIFF des codes quand un réglage a changé les allergènes —
    * la page en tire l'aperçu de propagation (plan
-   * `pim/plan-propager-allergenes-d-un-ingredient.md`, § 4) ; sur `true` sinon.
+   * `pim/data-model/05-allergenes-gs1-inco.md`, § 4) ; sur `true` sinon.
    */
   private async run(
     action: () => Promise<IngredientAllergenChange | undefined | void>,

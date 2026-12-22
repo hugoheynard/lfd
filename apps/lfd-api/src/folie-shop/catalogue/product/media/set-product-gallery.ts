@@ -19,7 +19,7 @@ export class SetProductGalleryCommand {
 
 /**
  * Pose la **galerie générale** d'un produit — ambiance, détails communs à
- * toutes ses couleurs (`plan-catalogue.md`, § 5.8) : l'ordre est celui de la
+ * toutes ses couleurs (`le-catalogue.md`, § 5.8) : l'ordre est celui de la
  * boutique. Chaque image doit être déposée à la médiathèque ; une image deux
  * fois est refusée. La même galerie renvoyée ne s'écrit pas.
  */

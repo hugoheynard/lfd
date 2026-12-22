@@ -37,6 +37,16 @@ export const ORDER_SHORTFALL_FACTS = {
    * il est au suivi des e-mails. 🔴 Type irréversible.
    */
   "order.shortfall_letter_sent": fact(payload({ subjectLabel: subjectLabel() })),
+  /**
+   * **La référence de l'application tierce notée après la passation**
+   * (`commande-particulier-reglee-en-boutique.md`, § 8.2) — une fois, sur une
+   * commande réglée par une application dont la référence était vide. Le
+   * sujet est la COMMANDE ; qui et quand viennent du contexte ;
+   * `orderReference` la référence notée. 🔴 Type irréversible.
+   */
+  "order.third_party_reference_recorded": fact(
+    payload({ subjectLabel: subjectLabel(), orderReference: z.string().min(1) }),
+  ),
   "order.shortfall_decided": fact(
     payload({
       subjectLabel: subjectLabel().optional(),

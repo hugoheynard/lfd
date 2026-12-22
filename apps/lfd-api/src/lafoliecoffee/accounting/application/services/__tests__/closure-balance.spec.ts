@@ -21,6 +21,7 @@ function invoice(overrides: Partial<BalancedInvoice> = {}): BalancedInvoice {
     means: "sepa_debit",
     facts: undefined,
     orderStates: ["due"],
+    cardSettled: false,
     ...overrides,
   };
 }

@@ -6,7 +6,7 @@ export const STALE_SHEET_CODE = 'account.company.changed_since_read';
 
 /**
  * L'en-tête qui dit à l'API sur quelle révision de la fiche le geste a été
- * décidé (`comptes-client/plan-fiche-perimee.md`). `null` : l'appelant n'a pas
+ * décidé (`comptes-client/la-revision-de-la-fiche.md`). `null` : l'appelant n'a pas
  * lu de fiche, rien n'est envoyé et rien n'est comparé.
  */
 export function revisionOptions(revision: number | null): { readonly headers?: HttpHeaders } {

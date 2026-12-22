@@ -73,7 +73,7 @@ export interface Principal {
   /**
    * Sociétés que la personne atteint SANS y être rattachée — les sites d'un
    * principal dont elle est détentrice ou administratrice (S6,
-   * `plan-entrer-dans-ses-sites.md`). Calculées par l'adaptateur du port
+   * `entrer-dans-ses-sites.md`). Calculées par l'adaptateur du port
    * {@link PrincipalResolver} : cette couche ne sait pas ce qu'est un site.
    *
    * Elles ne servent JAMAIS d'office (R4) : seule une déclaration d'espace de

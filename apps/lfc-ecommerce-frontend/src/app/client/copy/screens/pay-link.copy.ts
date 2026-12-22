@@ -29,6 +29,8 @@ export interface PayLinkCopy {
   readonly payer: string;
   readonly reference: string;
   readonly dueOn: string;
+  /** L'échéance est passée : le lien reste payable, il n'expire pas. */
+  readonly overdue: string;
   /** `{amount}` reçoit le montant mis en forme. */
   readonly submit: string;
   readonly submitting: string;
@@ -58,6 +60,7 @@ const FR: PayLinkCopy = {
   payer: 'Payeur',
   reference: 'Référence',
   dueOn: 'Échéance',
+  overdue: 'En retard',
   submit: 'Payer {amount}',
   submitting: 'Paiement en cours…',
   refused: 'Le paiement a été refusé. Vérifiez votre carte ou essayez-en une autre.',
@@ -85,6 +88,7 @@ const EN: PayLinkCopy = {
   payer: 'Payer',
   reference: 'Reference',
   dueOn: 'Due date',
+  overdue: 'Overdue',
   submit: 'Pay {amount}',
   submitting: 'Payment in progress…',
   refused: 'The payment was declined. Check your card or try another one.',
@@ -113,6 +117,7 @@ const IT: PayLinkCopy = {
   payer: 'Pagatore',
   reference: 'Riferimento',
   dueOn: 'Scadenza',
+  overdue: 'In ritardo',
   submit: 'Paga {amount}',
   submitting: 'Pagamento in corso…',
   refused: 'Il pagamento è stato rifiutato. Verificate la carta o provatene un’altra.',

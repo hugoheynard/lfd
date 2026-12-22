@@ -20,7 +20,7 @@ import type {
 
 /**
  * **Les déclinaisons d'un produit** et leurs règles d'ensemble
- * (`plan-catalogue.md`, § 5.4, § 5.7) : une combinaison n'est portée que par
+ * (`le-catalogue.md`, § 5.4, § 5.7) : une combinaison n'est portée que par
  * une déclinaison non supprimée ; la déclinaison par défaut est unique par
  * construction (`defaultId`) et toujours active ; chaque prix posé s'inscrit
  * dans l'historique.

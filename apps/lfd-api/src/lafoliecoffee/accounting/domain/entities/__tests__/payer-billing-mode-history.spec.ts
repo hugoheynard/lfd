@@ -2,6 +2,7 @@ import {
   NoScheduledPayerBillingModeError,
   PayerBillingModeChangePendingError,
 } from "../../errors/billing-mode-errors.js";
+import { CardInvoicingChangeBlocksModeChangeError } from "../../errors/card-invoicing-errors.js";
 import { MeansChangeBlocksModeChangeError } from "../../errors/payer-change-pending-errors.js";
 import { defaultModes, paris } from "../../services/__tests__/billing-mode-fixtures.js";
 import { ModeDatesTimeline } from "../../services/mode-dates-timeline.js";
@@ -12,9 +13,9 @@ import { PayerBillingModeHistory, type PayerModeEntry } from "../payer-billing-m
 const PAYER = { id: "cmp_1", name: "Le Bistrot" };
 const gesture = (at: Date) => ({ segmentId: "seg_new", at, staffId: "staff_1" });
 /** Le payeur a déjà commandé : le changement est programmé. */
-const ORDERED = { opening: false, pendingMeans: null };
+const ORDERED = { opening: false, pendingMeans: null, pendingCardInvoicing: null };
 /** Le payeur n'a jamais commandé : première condition de l'immédiat. */
-const OPENING = { opening: true, pendingMeans: null };
+const OPENING = { opening: true, pendingMeans: null, pendingCardInvoicing: null };
 
 function entry(effectiveFrom: Date, mode: BillingMode): PayerModeEntry {
   return {
@@ -220,6 +221,7 @@ describe("PayerBillingModeHistory — un seul changement en attente, mode et moy
       history().change("weekly", gesture(paris("2026-10-08")), defaultModes(), {
         opening: false,
         pendingMeans: { means: "bank_transfer", effectiveFrom: paris("2026-11-01") },
+        pendingCardInvoicing: null,
       });
 
     expect(attempt).toThrow(MeansChangeBlocksModeChangeError);
@@ -231,8 +233,42 @@ describe("PayerBillingModeHistory — un seul changement en attente, mode et moy
       history().change("weekly", gesture(paris("2026-10-08")), defaultModes(), {
         opening: true,
         pendingMeans: { means: "bank_transfer", effectiveFrom: paris("2026-11-01") },
+        pendingCardInvoicing: null,
       });
 
     expect(attempt).toThrow(MeansChangeBlocksModeChangeError);
+  });
+});
+
+describe("PayerBillingModeHistory — un réglage de facture carte programmé retient le mode", () => {
+  it("refuse le mode, en nommant le réglage, sa date et le geste de sortie", () => {
+    const attempt = (): unknown =>
+      history().change("weekly", gesture(paris("2026-10-08")), defaultModes(), {
+        opening: false,
+        pendingMeans: null,
+        pendingCardInvoicing: { grouping: "per_period", effectiveFrom: paris("2026-11-01") },
+      });
+
+    expect(attempt).toThrow(CardInvoicingChangeBlocksModeChangeError);
+    expect(attempt).toThrow(
+      /passe déjà à la facture regroupée par période le 1er novembre 2026.*annulez d'abord le changement de facture des paiements par carte programmé/u,
+    );
+  });
+
+  it("le même mode redemandé n'est pas un fait : rien n'est refusé", () => {
+    const h = history();
+    h.change("weekly", gesture(paris("2026-10-08")), defaultModes(), {
+      opening: true,
+      pendingMeans: null,
+      pendingCardInvoicing: null,
+    });
+
+    expect(
+      h.change("weekly", gesture(paris("2026-10-08", "12:00")), defaultModes(), {
+        opening: true,
+        pendingMeans: null,
+        pendingCardInvoicing: { grouping: "per_period", effectiveFrom: paris("2026-11-01") },
+      }),
+    ).toBeNull();
   });
 });

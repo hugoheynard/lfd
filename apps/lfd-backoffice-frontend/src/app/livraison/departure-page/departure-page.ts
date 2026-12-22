@@ -32,7 +32,7 @@ type DepartureState =
 const PICKUP_POINTS = '/reglages/sites';
 
 /**
- * **D'où partent les tournées** (`plan-preparation-de-tournee.md`, lot 2b, Q9).
+ * **D'où partent les tournées** (`preparer-la-tournee.md`, lot 2b, Q9).
  *
  * Un site RÉFÉRENCÉ, jamais recopié : l'adresse du labo n'a qu'une source, et
  * elle se corrige sur l'écran des sites. Il n'y a plus de site par défaut

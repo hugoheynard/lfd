@@ -1,7 +1,8 @@
 import type { IssuanceReadiness } from "../../../invoicing/channels/readings/index.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
+import { BANK_CARD, SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
+import type { CardGroupedIssue } from "../domain/ports/card-grouped-closure-invoicing.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
@@ -13,7 +14,10 @@ import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-or
 import { publicInvoiceDueOn } from "../../../invoicing/channels/documents/index.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
-import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";
+import type {
+  CardGroupedReport,
+  MonthlyInvoiceReport,
+} from "../domain/services/monthly-invoice-report.js";
 import {
   invoicePaymentMeansOf,
   type PayerInvoicePlan,
@@ -148,9 +152,10 @@ function settlementTermsOf(
 /**
  * L'échéance figée d'une facture du mois. Un organisme public : date de
  * facture + délai légal de sa forme (T1′ — l'échéance au plus tôt, celle qui
- * compte part du dépôt sur Chorus). Sinon, seul le virement change
- * d'échéance ; le prélèvement et la facture sans mandat gardent celle du
- * cycle (Hugo, 2026-11-13).
+ * compte part du dépôt sur Chorus). Sinon, le virement et la carte par lien
+ * (décidé par Hugo le 2026-12-18) prennent l'échéance du virement ; le
+ * prélèvement et la facture sans mandat gardent celle du cycle (Hugo,
+ * 2026-11-13).
  */
 function dueOnOf(
   buyer: StatementBuyer | null,
@@ -162,7 +167,9 @@ function dueOnOf(
   if (publicDueOn !== null) {
     return publicDueOn;
   }
-  return meansCode === SEPA_CREDIT_TRANSFER ? issuance.transferDueOn : issuance.collectionDueOn;
+  return meansCode === SEPA_CREDIT_TRANSFER || meansCode === BANK_CARD
+    ? issuance.transferDueOn
+    : issuance.collectionDueOn;
 }
 
 export function outcomeKey(payer: PayerInvoicePlan, issuance: Issuance): MonthlyInvoiceOutcomeKey {
@@ -185,6 +192,7 @@ export function report(
   issues: readonly PayerIssue[],
   alreadyInvoiced: number,
   invoices: readonly PayerInvoicePlan[],
+  cardGrouped: readonly CardGroupedIssue[],
 ): MonthlyInvoiceReport {
   return {
     periodClosesAt: issuance.period.closesAt.toISOString(),
@@ -203,6 +211,26 @@ export function report(
     alreadyInvoiced,
     unbillableOrders: invoices.reduce((sum, invoice) => sum + invoice.unbillable.length, 0),
     quoted: issues.filter((issue) => issue.kind === "quoted").length,
+    cardGrouped: cardGroupedReportOf(cardGrouped),
+  };
+}
+
+/**
+ * Les regroupées émises PAR CE PASSAGE et les payeurs signalés ; une issue
+ * déjà émise ou vide n'y figure pas.
+ */
+export function cardGroupedReportOf(issues: readonly CardGroupedIssue[]): CardGroupedReport {
+  return {
+    issued: issues.flatMap((issue) =>
+      issue.kind === "issued"
+        ? [{ payerCompanyId: issue.payerCompanyId, number: issue.number }]
+        : [],
+    ),
+    blocked: issues.flatMap((issue) =>
+      issue.kind === "blocked"
+        ? [{ payerCompanyId: issue.payerCompanyId, message: issue.message }]
+        : [],
+    ),
   };
 }
 

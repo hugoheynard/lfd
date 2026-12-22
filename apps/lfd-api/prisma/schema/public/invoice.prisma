@@ -99,10 +99,15 @@ model Invoice {
 
   /// Ce qu'une facture carte a déjà encaissé (BT-113, lot E5a), en centimes ;
   /// avec `paidOn`, ou aucun des deux. Jamais sur un avoir, jamais au-delà du
-  /// TTC (contraintes de `20261009000000_la_facture_carte`).
-  prepaidCents Int?      @map("prepaid_cents")
+  /// TTC augmenté de l'arrondi (`invoice_prepaid_rounded_bounds`).
+  prepaidCents  Int?      @map("prepaid_cents")
   /// Le jour local de l'encaissement par carte — « acquittée le … ».
-  paidOn       DateTime? @map("paid_on") @db.Date
+  paidOn        DateTime? @map("paid_on") @db.Date
+  /// L'arrondi (BT-114), en centimes signés : reste à payer = TTC + arrondi −
+  /// déjà payé. Non nul sur une facture acquittée seulement, |arrondi| ≤ 1 000 c,
+  /// et le déjà payé borné par le TTC arrondi
+  /// (`20261226110000_l_arrondi_de_la_facture`).
+  roundingCents Int       @default(0) @map("rounding_cents")
 
   /// L'engagement budgétaire (BT-13) et le code service (BT-10) d'une facture
   /// d'organisme public, figés à l'INSERT ; recopiés par l'avoir. NULL = aucun.
@@ -124,9 +129,12 @@ model Invoice {
   chorusDeposits     InvoiceChorusDeposit[]
   /// Le virement reçu qui la règle (`invoice_transfer_settlement`) ; aucun sinon.
   transferSettlement InvoiceTransferSettlement?
+  /// Le paiement par carte qui la règle (`invoice_card_settlement`) ; aucun sinon.
+  cardSettlement     InvoiceCardSettlement?
   /// Le devis de période dont la facture est née (P2 bis) ; aucun pour les autres.
   periodQuote        PeriodQuote?
   cardOutcome        CardInvoiceOutcome?
+  cardGroupedOutcome CardGroupedInvoiceOutcome?
   collectionLines    CollectionBatchLineInvoice[]
   /// Le remboursement par carte que cet avoir constate (plan M2, lot P1) —
   /// un au plus.

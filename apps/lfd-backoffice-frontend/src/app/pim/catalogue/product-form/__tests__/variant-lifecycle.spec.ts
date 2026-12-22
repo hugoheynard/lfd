@@ -16,7 +16,7 @@ import { VariantRetirement } from '../variant-retirement/variant-retirement';
 
 /**
  * **Archiver, détacher, désarchiver une déclinaison**
- * (`plan-gestes-de-declinaison.md`, G1 et G2), et en faire le défaut (G4) : une archivée n'est plus un
+ * (`les-declinaisons.md`, G1 et G2), et en faire le défaut (G4) : une archivée n'est plus un
  * onglet, elle se liste à part ; les gestes relisent le serveur ; détacher
  * ouvre la nouvelle fiche.
  */
@@ -262,7 +262,7 @@ describe('<app-variant-lifecycle>', () => {
 
   /**
    * Rouvert par la bascule de la référence du défaut
-   * (`plan-defaut-sous-sa-reference.md`, L3) : désactivé du L1 à la bascule.
+   * (`les-declinaisons.md`, L3) : désactivé du L1 à la bascule.
    */
   it('fait de la déclinaison ouverte le défaut', async () => {
     const api = new FakeApi();

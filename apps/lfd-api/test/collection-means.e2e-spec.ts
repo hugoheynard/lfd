@@ -205,6 +205,19 @@ describe("le moyen d'encaissement d'un payeur", () => {
   });
 });
 
+/**
+ * Ce payeur a déjà choisi le prélèvement : la suite est un CHANGEMENT, que K1
+ * garde. Un premier choix, lui, prend effet à la même clôture que le mode
+ * (`account-payment-opening.e2e-spec.ts`).
+ */
+async function alreadyDebited(entityId: string, companyId: string): Promise<void> {
+  await staff()
+    .put(route(entityId, companyId))
+    .set(INTENT_KEY, freshIntent())
+    .send({ means: "sepa_debit", reason: "Son choix à l'ouverture" })
+    .expect(204);
+}
+
 describe("un seul changement en attente par payeur, mode et moyen confondus (K1, K11)", () => {
   const modeRoute = (entityId: string, companyId: string): string =>
     `${BASE}/${entityId}/payers/${companyId}/billing-mode`;
@@ -216,6 +229,7 @@ describe("un seul changement en attente par payeur, mode et moyen confondus (K1,
     await ordered(meansFirst.id);
     await ordered(modeFirst.id);
     await toTransfer(id, meansFirst.id);
+    await alreadyDebited(id, modeFirst.id);
     await staff()
       .put(modeRoute(id, modeFirst.id))
       .set(INTENT_KEY, freshIntent())
@@ -246,13 +260,14 @@ describe("un seul changement en attente par payeur, mode et moyen confondus (K1,
     ).toBe(0);
     expect(
       await ctx.prisma.payerCollectionMeans.count({ where: { payerCompanyId: modeFirst.id } }),
-    ).toBe(0);
+    ).toBe(1);
   });
 
   it("deux gestes simultanés sur le même payeur : un seul passe, l'autre lit le premier et refuse", async () => {
     const id = await declare();
     const payer = await createCompany(ctx.prisma, { raisonSociale: "Le Disputé SAS" });
     await ordered(payer.id);
+    await alreadyDebited(id, payer.id);
 
     const [mode, means] = await Promise.all([
       staff().put(modeRoute(id, payer.id)).set(INTENT_KEY, freshIntent()).send({ mode: "weekly" }),
@@ -266,6 +281,7 @@ describe("un seul changement en attente par payeur, mode et moyen confondus (K1,
     const written =
       (await ctx.prisma.payerBillingMode.count({ where: { payerCompanyId: payer.id } })) +
       (await ctx.prisma.payerCollectionMeans.count({ where: { payerCompanyId: payer.id } }));
-    expect(written).toBe(1);
+    // Le prélèvement choisi d'abord, et un seul des deux gestes simultanés.
+    expect(written).toBe(2);
   });
 });

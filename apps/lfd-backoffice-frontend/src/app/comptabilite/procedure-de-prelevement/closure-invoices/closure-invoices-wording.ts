@@ -42,6 +42,8 @@ export function paymentBadgeOf(payment: ClosureInvoicePaymentView | null | undef
       return null;
     case 'bank_transfer':
       return { label: 'Virement', variant: 'info' };
+    case 'card':
+      return { label: 'Carte bancaire', variant: 'info' };
     case 'nothing_due':
       return { label: 'Rien à payer', variant: 'neutral' };
     case 'sepa_debit':

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { CitedAllergensReader } from "../domain/ports/cited-allergens.reader.js";
-import { PimPrismaService } from "../../../infra/database/pim-prisma.service.js";
+import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { citedUnion } from "../application/ingredient-allergen-support.js";
 
 /**

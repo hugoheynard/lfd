@@ -9,7 +9,7 @@ export interface GtinHolder {
 }
 
 /**
- * Le port de lecture qui sert l'unicité du code-barres (`plan-catalogue.md`,
+ * Le port de lecture qui sert l'unicité du code-barres (`le-catalogue.md`,
  * § 5.4) : « qui porte ce GTIN ? », dans tout le catalogue, parmi les
  * déclinaisons non supprimées. Le fait est apporté au produit, qui refuse ;
  * la base tient la même règle (`variant_gtin_key_key`) contre une saisie

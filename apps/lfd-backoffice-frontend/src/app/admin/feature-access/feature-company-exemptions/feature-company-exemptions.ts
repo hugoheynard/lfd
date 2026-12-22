@@ -26,7 +26,7 @@ export interface ExemptibleCompanyOption {
  * **Les sociétés exemptées d'une clé** qui s'ouvre société par société
  * (`orderPlanner`). Exempter une société l'ouvre à qui agit dans SON espace,
  * et à personne d'autre : ni ses sites, ni son principal (doc
- * `documentation/b2b/plan-exemption-par-societe.md`, § 2).
+ * `documentation/b2b/exemption-par-societe.md`, Partie 1).
  *
  * Le sélecteur ne propose que les sociétés dont le compte n'est pas supprimé
  * (le serveur le refuse aussi) et qui ne sont pas déjà dans la liste. Ce

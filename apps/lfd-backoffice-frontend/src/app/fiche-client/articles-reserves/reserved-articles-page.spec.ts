@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { CompanyReservedArticlesView, ReservedArticleView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -49,6 +50,7 @@ async function render(api: FakeMadeToOrder, canWrite: boolean | ((permission: st
   TestBed.configureTestingModule({
     imports: [ClientReservedArticlesPage],
     providers: [
+      provideRouter([]),
       { provide: MadeToOrderService, useValue: api },
       { provide: CatalogueService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can } },
@@ -100,6 +102,18 @@ describe('ClientReservedArticlesPage', () => {
     expect(text(fixture)).toContain('Hérités de Maison mère');
     expect(text(fixture)).toContain('Pain du chef');
     expect(text(fixture)).toContain("n'est pas actif");
+  });
+
+  it('mène au Catalogue publié, seulement avec le droit de l’ouvrir', async () => {
+    const link = (fixture: ComponentFixture<ClientReservedArticlesPage>) =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-published-catalogue]');
+
+    const open = await render(new FakeMadeToOrder(), (right) => right === 'b2b_settings:read');
+    expect(link(open)?.getAttribute('href')).toBe('/catalogue-publie');
+
+    TestBed.resetTestingModule();
+    const closed = await render(new FakeMadeToOrder(), (right) => right !== 'b2b_settings:read');
+    expect(link(closed)).toBeNull();
   });
 
   it('sans droit d’écriture, ni ajout ni retrait', async () => {

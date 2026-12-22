@@ -25,7 +25,7 @@ export type { NewSize };
 import type { SizeChartSnapshot } from "./size-chart-snapshot.js";
 
 /**
- * **La grille de tailles** — l'échelle d'un vêtement (`plan-catalogue.md`, § 5.1).
+ * **La grille de tailles** — l'échelle d'un vêtement (`le-catalogue.md`, § 5.1).
  *
  * Elle porte l'ORDRE de ses tailles (c'est lui que la boutique affiche) et le
  * guide des mesures de chacune. Aucune taille ne sort jamais de la grille :

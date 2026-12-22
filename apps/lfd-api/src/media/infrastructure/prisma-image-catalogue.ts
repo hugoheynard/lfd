@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { readAltColumn } from "./alt-columns.js";
 
 import { ImageCatalogue, type CatalogueImage } from "../../pim/channels/media/image-catalogue.js";
-import { MediaPrismaService } from "../infra/database/media-prisma.service.js";
+import { MediaPrismaService } from "../database/media-prisma.service.js";
 import { storedAlt } from "../domain/value-objects/alt-text.js";
 
 /**

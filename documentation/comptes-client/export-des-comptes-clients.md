@@ -7,8 +7,8 @@
 
 Un fichier, une ligne par compte (les comptes supprimés n'y sont pas). Il dit :
 
-- **qui est le client** : identité, statut, interlocuteur, sous-compte ou non, et
-  de quel compte principal ;
+- **qui est le client** : identité, statut, interlocuteur, téléphone du
+  détenteur, sous-compte ou non, et de quel compte principal ;
 - **ce qu'il commande** : nombre de commandes, retraits, livraisons, part saisie
   par l'équipe, chiffre d'affaires HT et TTC ;
 - **comment il est livré** : créneau, échéance ou heure fixe, et les heures ;
@@ -37,8 +37,9 @@ mandat signé ; c'est son encaissement qui attendra.
 **Ce que le fichier ne dit pas** : si le contenu du Kbis correspond à la fiche.
 Le back-office ne lit pas les PDF ; la personne qui vérifie l'extrait le compare.
 
-Le fichier porte un nom et un e-mail par société. Ni téléphone, ni rue, ni IBAN,
-ni référence de mandat.
+Le fichier porte un nom, un e-mail et le téléphone du détenteur par société
+(celui de son compte, celui de la fiche à défaut). Ni rue, ni IBAN, ni référence
+de mandat.
 
 ## Partie technique
 
@@ -54,5 +55,5 @@ lectures et les passe à une fonction pure, `customersCsv`.
 | `MandateStandingsReader`                      | déclarée par la comptabilité, implémentée par `payments` |
 | `DeliveryAvailabilityReader`                  | le réglage général de livraison                          |
 
-`appBootstrap/customers-export.module.ts` relie celles qui feraient un cycle. Le
+`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts` relie celles qui feraient un cycle. Le
 nombre de requêtes ne dépend pas du nombre de comptes.

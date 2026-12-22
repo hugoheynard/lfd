@@ -16,7 +16,7 @@ const SCENARIOS = `${B2B_API_BASE}/admin/delivery/simulator/scenarios`;
 const FROM_DAY = `${B2B_API_BASE}/admin/delivery/simulator/from-day`;
 
 /**
- * **Les scénarios du simulateur** (`plan-preparation-de-tournee.md`, lot 9,
+ * **Les scénarios du simulateur** (`preparer-la-tournee.md`, lot 9,
  * L9-C7 et L9-C8) : lire sous `delivery_rounds:read`, enregistrer, dupliquer
  * et archiver sous `delivery_rounds:write`. Partir d'une journée est une
  * lecture : rien n'est écrit dans la vraie composition.

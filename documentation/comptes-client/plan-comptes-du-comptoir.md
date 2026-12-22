@@ -1,9 +1,6 @@
 # Plan — les comptes du comptoir (doc-first, 2026-11-28)
 
-> 📐 **Doc-first : aucune ligne de code.** Le plan touche l'argent (un crédit
-> sans moyen d'encaisser) et une frontière (qui commande à crédit) :
-> **`vitruve` avant Hugo** (CLAUDE.md § 9 bis). Chaque affirmation sur
-> l'existant cite un fichier ouvert le 2026-11-28.
+> **État (vérifié le 2026-12-18)** : K1 à K5 bâtis, commités et en production (`20261128003100_le_compte_ouvert_au_comptoir` et suivantes, page des comptes du comptoir `0e8804b21`/`daf7a8578`) ; rien ne reste des lots du § 5.
 
 ## 1. En deux mots
 
@@ -61,7 +58,7 @@ flowchart LR
 - **Le comptoir crée déjà des clients** : `register-counter-particular`
   (particuliers) et `admin-counter-customers.controller.ts` (lecture).
   Aucune création de société pro au comptoir.
-- **La règle du 2026-11-05** (`plan-pros-en-cours-d-inscription.md` § 0 bis) :
+- **La règle du 2026-11-05** (`pros-en-cours-d-inscription.md`, Partie 1) :
   « le seul truc qu'on ne peut pas faire sur un pending, c'est au compte ».
   **Elle reste vraie** : un compte ouvert au comptoir n'est pas un pending.
 
@@ -97,7 +94,7 @@ vérifier »).
   période close reste-t-elle facturable plus tard ?).
 - **Transitions** : `counter_opened → pending` (le commerce complète la
   fiche ; le parcours d'activation normal reprend) ou `→ active` directement
-  si le verdict d'activation existant (`plan-mon-compte-a-completer.md`) est
+  si le verdict d'activation existant (`mon-compte-ce-qui-manque.md`) est
   vert — aucune garde neuve ; `→ terminated` comme les autres. Jamais
   `pending → counter_opened`.
 - **Audience** : pro (`audienceOf` rend `b2b`), comme un pending.

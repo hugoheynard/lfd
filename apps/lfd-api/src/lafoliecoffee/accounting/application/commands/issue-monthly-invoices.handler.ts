@@ -15,6 +15,7 @@ import {
   PeriodNotYetInvoiceableError,
 } from "../../domain/errors/monthly-invoice-errors.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
+import { CardGroupedClosureInvoicing } from "../../domain/ports/card-grouped-closure-invoicing.js";
 import { CollectionMandatesReader } from "../../domain/ports/collection-mandates.reader.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";
 import { CreditorReader } from "../../domain/ports/creditor.reader.js";
@@ -67,6 +68,7 @@ import { liveGroupUnderLock } from "../live-invoice-group.js";
 import { unique } from "../unique-ids.js";
 import { InHousePayersReader } from "../../../account/domain/ports/in-house-payers.reader.js";
 import { InvoiceNoticeHolding } from "../services/invoice-notice-holding.js";
+import { InvoicePayLinkOpener } from "../services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js";
@@ -95,8 +97,10 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  * - émise la **veille de la clôture** (jour local), échéance = la date de
  *   prélèvement du lot qui la prendra (`invoiceDueDay`) — sauf au virement :
  *   le jour d'émission plus le réglage de l'entité (`transferDueDay`, V6) ;
- * - moyen figé (BG-16) : le virement si SA période l'est (K10) ; sinon le
- *   mandat effectif, aucun pour la facture des bons sans mandat ;
+ * - moyen figé (BG-16) : le virement si SA période l'est (K10), la carte (48)
+ *   si elle est à la carte par lien — son lien de paiement s'ouvre alors dans
+ *   la transaction de la facture ; sinon le mandat effectif, aucun pour la
+ *   facture des bons sans mandat ;
  * - un refus (manque nommé, numérotation, base) : la facture n'est pas
  *   émise, le payeur est **signalé** — rangé dans `invoice_monthly_outcome`,
  *   journalisé (`invoice.signalled`, dans la transaction de l'issue) — et les
@@ -114,7 +118,9 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   le tableau du pointage ne le range pas non plus ;
  * - interrupteur de l'émission automatique coupé : l'e-mail de la facture est
  *   retenu dans sa transaction (`InvoiceNoticeHolding`), jusqu'à « Envoyer
- *   aux clients ».
+ *   aux clients » ;
+ * - puis les factures regroupées des payeurs qui paient par carte
+ *   (`CardGroupedClosureInvoicing`), à part ; le rapport ne les compte pas.
  *
  * ⚠️ L'échéance est celle du calendrier AU JOUR de l'émission : un lot
  * préparé tard (D4) prélève après elle ; la facture ne se réécrit pas.
@@ -152,6 +158,8 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
     private readonly inHouse: InHousePayersReader,
+    private readonly cardGrouped: CardGroupedClosureInvoicing,
+    private readonly payLinks: InvoicePayLinkOpener,
   ) {}
 
   async execute(command: IssueMonthlyInvoicesCommand): Promise<MonthlyInvoiceReport> {
@@ -181,7 +189,15 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     for (const invoice of plan.toIssue) {
       issues.push(await this.issueFor(invoice, issuance));
     }
-    return report(issuance, issues, invoiced.size, plan.toIssue);
+    // Les factures regroupées des paiements par carte, à part : jamais mêlées
+    // aux bons au compte (`plan-facture-carte-regroupee.md`, § 3.4).
+    const cardGrouped = await this.cardGrouped.issueAt(
+      { id: command.legalEntityId, name: issuance.creditor.name },
+      calendar,
+      closesAt,
+      at,
+    );
+    return report(issuance, issues, invoiced.size, plan.toIssue, cardGrouped);
   }
 
   /** Tout ce qu'on lit avant la première facture — une fois pour tous les payeurs. */
@@ -278,6 +294,10 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           await requestOf(payer, issuance, this.ids.next(), this.requests),
           "account",
         );
+        // Une facture à la carte par lien : son lien s'ouvre dans la même
+        // transaction (S10). Une clôture rejouée ne la réémet pas
+        // (`alreadyInvoiced`), donc n'en ouvre pas de second.
+        await this.payLinks.openFor(invoice);
         await this.outcomes.recordIssued(key, invoice.id);
         await this.notices.holdIfManual(key, invoice.id);
         return {

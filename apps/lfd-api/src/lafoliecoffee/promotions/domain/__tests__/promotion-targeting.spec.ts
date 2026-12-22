@@ -35,7 +35,7 @@ describe("audienceAdmits — les publics de clientèle contre le statut relu en 
   it.each<Row>([
     ["pros", "active", "registered", true],
     // P0 : une société en attente est servie en pro ; une suspendue aussi depuis
-    // le 2026-11-03, et admise partout où l'active l'est (`plan-suspendue-au-prix-pro.md`).
+    // le 2026-11-03, et admise partout où l'active l'est (`pros-en-cours-d-inscription.md`).
     ["pros", "pending", "registered", true],
     ["pros", "suspended", "registered", true],
     ["pros", null, "guest", false],

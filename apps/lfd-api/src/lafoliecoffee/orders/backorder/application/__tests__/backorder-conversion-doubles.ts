@@ -1,5 +1,6 @@
 import type { CartAdjustment } from "@lfd/contracts";
 import { lineTotalCents, pieces } from "@lfd/money";
+import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 
 import type { RevisableDiscount } from "../../../domain/services/basket-discount-replay.js";
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
@@ -125,6 +126,7 @@ export function originReplay(
     readonly lines?: readonly OrderLineSnapshot[];
     readonly discounts?: readonly RevisableDiscount[];
     readonly externalOrderNumber?: ExternalOrderNumber | null;
+    readonly promotionBuyerKind?: PromotionBuyerKind;
   } = {},
 ): BackorderOriginReplay {
   return {
@@ -139,6 +141,7 @@ export function originReplay(
       discountTtcCents: null,
     },
     externalOrderNumber: over.externalOrderNumber ?? null,
+    promotionBuyerKind: over.promotionBuyerKind ?? "registered",
   };
 }
 

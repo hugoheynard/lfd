@@ -61,7 +61,7 @@ export interface AdminDeliveryZoneView extends DeliveryZoneView {
 /**
  * Une ligne de la liste des zones du back-office (`GET /admin/delivery-zones`) :
  * la zone et ses remplacements, plus la source de ses fenêtres de livraison
- * (plan `plan-fenetres-par-zone.md`). Distincte d'{@link AdminDeliveryZoneView},
+ * (plan `fenetres-de-livraison.md`). Distincte d'{@link AdminDeliveryZoneView},
  * que le calcul du frais lit et qui n'a rien à faire de la source.
  */
 export interface AdminDeliveryZoneListView extends AdminDeliveryZoneView {

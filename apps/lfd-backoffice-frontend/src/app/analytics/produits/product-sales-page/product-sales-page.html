@@ -1,0 +1,123 @@
+<fold-page-layout icon="package" title="Produits">
+  <p description>Ce qui se vend, comment un produit évolue, et ce qui dort au catalogue.</p>
+
+  <div pageActions class="actions">
+    @if (period() === 'month' && shownMonth() !== null) {
+      <div class="month" data-products-month>
+        <fold-button-icon
+          icon="chevron-left"
+          size="xs"
+          tooltip="Mois précédent"
+          (clicked)="stepMonth(-1)"
+          data-month-previous
+        />
+        <span class="month-title" data-month-title>{{ monthTitle() }}</span>
+        <fold-button-icon
+          icon="chevron-right"
+          size="xs"
+          tooltip="Mois suivant"
+          [disabled]="month() === null"
+          (clicked)="stepMonth(1)"
+          data-month-next
+        />
+      </div>
+    }
+    <fold-view-toggle
+      ariaLabel="Période des ventes par produit"
+      size="sm"
+      [options]="periodOptions"
+      [value]="period()"
+      (valueChange)="choosePeriod($event)"
+    />
+  </div>
+
+  <div class="sections">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des ventes par produit…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les ventes par produit">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (view()) {
+          <fold-card>
+            <fold-element-title variant="title" title="Somme des produits" [subtitle]="span()">
+              <fold-info
+                titleAction
+                label="Ce que compte la somme des produits"
+                text="Les mêmes commandes que le chiffre d’affaires. Le chiffre d’un produit est le HT de ses lignes avant les remises portées par la commande (remise, bon de réduction) et sans la livraison : la somme des produits n’est donc pas le CA marchandises. Répartir une remise de commande sur ses lignes inventerait une précision qu’on n’a pas."
+              />
+            </fold-element-title>
+            <div class="total">
+              <span class="total-value" data-lines-total>{{ linesTotal() }} HT</span>
+              <span class="total-note">avant remises de commande et livraison</span>
+              <span class="total-note" data-goods-gap>
+                CA marchandises de la période : {{ goodsTotal() }} HT · écart : {{ gap() }}
+              </span>
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <fold-element-title
+              variant="title"
+              title="Par famille"
+              subtitle="La somme de ses produits, comparée à la période précédente."
+            />
+            <fold-data-table
+              narrowLayout="cards"
+              caption="Ventes par famille"
+              [columns]="familyColumns"
+              [rows]="families()"
+              [rowKey]="familyKey"
+              [empty]="familiesEmpty"
+            >
+              <ng-template foldCell="name" let-row>{{ row.name }}</ng-template>
+              <ng-template foldCell="products" let-row>{{ row.products }}</ng-template>
+              <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+              <ng-template foldCell="delta" let-row>
+                <span class="delta" [attr.data-tone]="row.delta.tone">{{ row.delta.label }}</span>
+              </ng-template>
+            </fold-data-table>
+          </fold-card>
+
+          <fold-card>
+            <fold-element-title
+              variant="title"
+              title="Classement des produits"
+              subtitle="Du plus vendu au moins vendu. Un produit ouvre son évolution et ses clients."
+            />
+            <fold-data-table
+              narrowLayout="cards"
+              caption="Classement des produits"
+              clickable
+              [columns]="productColumns"
+              [rows]="products()"
+              [rowKey]="productKey"
+              [empty]="productsEmpty"
+              (rowClick)="openProduct($event)"
+            >
+              <ng-template foldCell="name" let-row>
+                <span class="product">
+                  <span>{{ row.name }}</span>
+                  <span class="product-sku">{{ row.sku }}</span>
+                </span>
+              </ng-template>
+              <ng-template foldCell="family" let-row>{{ row.family }}</ng-template>
+              <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
+              <ng-template foldCell="quantity" let-row>{{ row.quantity }}</ng-template>
+              <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+              <ng-template foldCell="delta" let-row>
+                <span class="delta" [attr.data-tone]="row.delta.tone">{{ row.delta.label }}</span>
+              </ng-template>
+            </fold-data-table>
+          </fold-card>
+        }
+      }
+    }
+
+    <app-dormant-products-card />
+  </div>
+</fold-page-layout>

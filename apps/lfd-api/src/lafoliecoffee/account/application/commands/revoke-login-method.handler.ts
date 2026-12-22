@@ -14,7 +14,7 @@ import { RevokeLoginMethodCommand } from "./revoke-login-method.command.js";
  * C'est la raison d'être de la forme `DELETE /me/identities/:provider` : un
  * identifiant chez un tiers dans un chemin s'écrit dans tous les journaux
  * d'accès, et c'est exactement la panne du 2026-09-18 sous une autre forme
- * (plan `plan-rattachement-depuis-le-profil.md`, §9.5). Le nom de connexion,
+ * (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »). Le nom de connexion,
  * lui, est déjà public — il voyage dans chaque URL d'autorisation.
  *
  * ⚠️ **Aucun refus « dernière méthode ».** La Management API ne délie que des

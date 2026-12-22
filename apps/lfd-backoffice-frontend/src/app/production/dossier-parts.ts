@@ -17,6 +17,7 @@ export const DOSSIER_PART_LABELS: readonly {
   { part: 'recap', label: 'Totaux par rayon' },
   { part: 'calendar', label: 'Calendriers' },
   { part: 'orders', label: 'Fiches de commande' },
+  { part: 'pickupTable', label: 'Tableau des retraits particuliers' },
   { part: 'deliveryNotes', label: 'BL' },
   { part: 'resupplies', label: 'Fiches de réassort' },
   { part: 'functionSheets', label: 'Fiches de fonction' },
@@ -50,6 +51,7 @@ export const FALLBACK_COPIES: ProductionDossierCopyCounts = {
   recap: 1,
   calendar: 1,
   orders: 1,
+  pickupTable: 1,
   deliveryNotes: 2,
   resupplies: 1,
   functionSheets: 1,
@@ -64,6 +66,14 @@ export function isCopyCount(value: number | null | undefined): value is number {
     value >= 1 &&
     value <= MAX_DOSSIER_COPIES
   );
+}
+
+/**
+ * Une partie que la maison peut retirer : toutes sauf le tableau des retraits
+ * particuliers, que le format des retraits allume ou éteint à lui seul.
+ */
+export function isRemovablePart(part: ProductionDossierPart): boolean {
+  return part === 'calendar' || HIDEABLE_DOSSIER_PARTS.some((known) => known === part);
 }
 
 /** Les parties que la maison tire : ni retirées, ni calendriers éteints. */

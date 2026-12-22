@@ -34,6 +34,7 @@ function order(overrides: Partial<CardInvoiceCandidate> = {}): CardInvoiceCandid
     paidAt: PAID,
     handedOverAt: RETRAIT,
     receivedOn: "2026-09-30",
+    settledOn: "2026-09-30",
     invoiced: false,
     chargedCents: 1_000,
     refundedCents: 0,
@@ -83,7 +84,7 @@ describe("IssueCardInvoiceHandler — les deux ordres d'arrivée", () => {
       issuedOn: "2026-09-30",
       dueOn: "2026-09-30",
       paymentMeans: { code: "48" },
-      prepayment: { amountCents: 1_000, paidOn: "2026-09-29" },
+      prepayment: { amountCents: 1_000, paidOn: "2026-09-29", roundingCents: 0 },
       orders: [{ reference: "ORD-001", receivedOn: "2026-09-30" }],
     });
     expect(linkedOrderIds(w.invoices.inserted[0])).toEqual(["o_1"]);

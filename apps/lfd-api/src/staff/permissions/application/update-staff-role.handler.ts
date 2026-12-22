@@ -18,8 +18,8 @@ import { UpdateStaffRoleCommand } from "./staff-role.commands.js";
  * secondes à s'appliquer — sur cette instance ; les autres gardent leur cache
  * jusqu'à expiration, défaut assumé et écrit au plan.
  *
- * La **précondition** facultative (`expectedPermissions`, plan
- * `plan-outils-agent-droits.md`) refuse d'écrire sur un rôle qui a changé
+ * La **précondition** facultative (`expectedPermissions`, doc
+ * `outils-agent-droits.md`) refuse d'écrire sur un rôle qui a changé
  * depuis la lecture de l'appelant : l'écran ne l'envoie pas, les outils agent
  * toujours.
  */

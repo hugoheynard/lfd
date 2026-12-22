@@ -28,12 +28,12 @@ type LoadState = 'idle' | 'ready' | 'error';
 
 /**
  * **Les décisions tarifaires restées sur l’ancienne référence**
- * (`plan-pro-voit-les-declinaisons.md`, L7 d) — sur une fiche née d’un
+ * (`les-declinaisons.md`, L7 d) — sur une fiche née d’un
  * détachement.
  *
  * Le tarif est à plat : une mercuriale, une règle, un plancher posés sur
  * l’ancienne référence ne valent que pour elle, et le détachement ne les
- * déplace pas (D2 de `plan-gestes-de-declinaison.md`). L’écran les liste, et
+ * déplace pas (D2 de `les-declinaisons.md`). L’écran les liste, et
  * chacune se reporte sur la nouvelle référence : une mercuriale par un avenant
  * daté (`documentation/pricing/mercuriales/l-avenant-date.md`, § 6), les autres familles par
  * une décision neuve, le gabarit en remplaçant sa ligne

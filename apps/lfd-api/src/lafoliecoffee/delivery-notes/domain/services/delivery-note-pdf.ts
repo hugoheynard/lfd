@@ -39,6 +39,7 @@ import {
   noteHeader,
   noteParties,
   noteRemark,
+  type PrintedProcedureStep,
   type PrintableNote,
 } from "./delivery-note-pdf-parts.js";
 import {
@@ -243,7 +244,9 @@ export async function renderCarrierNotePdf(
  * autre tient** — le dossier du jour du fournil le joint à chaque bon de
  * commande (Hugo, 2026-10-25). Le même dessin que `renderCarrierNotePdf`, au
  * point près : il tourne ses propres pages quand le tableau déborde. Sans
- * folio : la numérotation appartient au document qui le tient.
+ * folio : la numérotation appartient au document qui le tient. La procédure
+ * de livraison n'y est que si le document qui le tient la demande : le BL
+ * lui-même ne la porte pas.
  */
 export function drawCarrierNote(
   doc: Doc,
@@ -251,12 +254,13 @@ export function drawCarrierNote(
   art: DeliveryNoteArt,
   undelivered: readonly UndeliveredLine[] = [],
   replacing: readonly ReplacingMention[] = [],
+  procedure: readonly PrintedProcedureStep[] = [],
 ): void {
   const columns: Columns = { skuRight: RIGHT, heads: () => undefined, row: () => undefined };
   const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered, replacing) };
   const top = noteParties(doc, note, noteHeader(doc, note, art.logo));
   const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top), replacing);
-  noteFooter(doc, note, receiptAtBottom(doc, noteRemark(doc, note, end)), []);
+  noteFooter(doc, note, receiptAtBottom(doc, noteRemark(doc, note, end, procedure)), []);
 }
 
 /** Les colonnes chiffrées : PU et total, TTC quand le BL en porte (bon public). */

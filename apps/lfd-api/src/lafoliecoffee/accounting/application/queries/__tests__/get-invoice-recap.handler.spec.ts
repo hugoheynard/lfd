@@ -8,7 +8,9 @@ import {
   type InvoiceDownloadEntry,
 } from "../../../../../invoicing/channels/readings/invoice-downloads.js";
 import {
+  InvoiceCardSettlements,
   InvoicePaymentDeclarationsReader,
+  type InvoiceCardSettlementRecord,
   type InvoicePaymentDeclaration,
 } from "../../../../../invoicing/channels/readings/index.js";
 import {
@@ -62,7 +64,7 @@ const CARD = Invoice.issue(
     number: InvoiceNumber.compose("LFD", 2026, 2),
     buyer: { ...BUYER, companyId: "c_card", name: "Café Rouge", legalForm: "SAS" },
     paymentMeans: { code: "48" },
-    prepayment: { amountCents: 100, paidOn: "2026-09-12" },
+    prepayment: { amountCents: 100, paidOn: "2026-09-12", roundingCents: 0 },
   }),
 );
 const NO_MANDATE = Invoice.issue(
@@ -89,6 +91,27 @@ class FixedDeclarations extends InvoicePaymentDeclarationsReader {
   }
 }
 
+class FixedCardSettlements extends InvoiceCardSettlements {
+  constructor(private readonly settled: readonly string[] = []) {
+    super();
+  }
+  of(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, InvoiceCardSettlementRecord>> {
+    const records = invoiceIds
+      .filter((id) => this.settled.includes(id))
+      .map((invoiceId): [string, InvoiceCardSettlementRecord] => [
+        invoiceId,
+        {
+          invoiceId,
+          cardPaymentId: `cp_${invoiceId}`,
+          amountCents: 100,
+          refundedCents: 0,
+          settledAt: new Date(0),
+        },
+      ]);
+    return Promise.resolve(new Map(records));
+  }
+}
+
 class NoAuthors extends StaffAuthorDirectory {
   identify(): Promise<StaffAuthors> {
     return Promise.resolve(StaffAuthors.none());
@@ -100,6 +123,7 @@ function handler(
   periods: FixedInvoicePeriods,
   gestures: ReadonlyMap<string, readonly Gesture[]> = new Map(),
   downloads: ReadonlyMap<string, readonly InvoiceDownloadEntry[]> = new Map(),
+  cardSettled: readonly string[] = [],
 ): GetInvoiceRecapHandler {
   const batches = new FixedBatches();
   batches.batches = [
@@ -114,6 +138,7 @@ function handler(
     new FixedDownloads(downloads),
     new NoAuthors(),
     new FixedDeclarations(gestures),
+    new FixedCardSettlements(cardSettled),
   );
 }
 
@@ -264,16 +289,72 @@ describe("monthBounds", () => {
 
 describe("settlementOf", () => {
   it("un avoir n'appelle aucun paiement, même avec un rejet sur la ligne", () => {
-    expect(settlementOf(true, { unresolvedReturn: true, declared: "unpaid" })).toEqual({
+    expect(
+      settlementOf(true, { unresolvedReturn: true, declared: "unpaid", awaitingCard: true }),
+    ).toEqual({
       settlement: "not_applicable",
       unpaidReason: null,
     });
   });
 });
 
+describe("settlementOf — la facture à payer par carte", () => {
+  const AWAITING = { unresolvedReturn: false, declared: null, awaitingCard: true } as const;
+
+  it("est impayée tant que son lien ne l'a pas réglée", () => {
+    expect(settlementOf(false, AWAITING)).toEqual({
+      settlement: "unpaid",
+      unpaidReason: "card_unpaid",
+    });
+  });
+
+  it("le dernier geste du staff fait foi, comme pour les autres", () => {
+    expect(settlementOf(false, { ...AWAITING, declared: "paid" })).toEqual({
+      settlement: "paid",
+      unpaidReason: null,
+    });
+  });
+});
+
+describe("GetInvoiceRecapHandler — la facture à payer par carte", () => {
+  const TO_PAY = Invoice.issue(
+    issueInput({
+      id: "inv_9",
+      number: InvoiceNumber.compose("LFD", 2026, 9),
+      paymentMeans: { code: "48" },
+      prepayment: null,
+    }),
+  );
+
+  async function rowOf(cardSettled: readonly string[]) {
+    const recap = new MemoryRecap([{ invoice: TO_PAY, tradeName: null, collection: null }]);
+    const view = await handler(
+      recap,
+      new FixedInvoicePeriods(new Map()),
+      new Map(),
+      new Map(),
+      cardSettled,
+    ).execute(new GetInvoiceRecapQuery("2026-10"));
+    return view.rows[0];
+  }
+
+  it("sans règlement par carte : impayée, au moyen carte", async () => {
+    expect(await rowOf([])).toMatchObject({
+      paymentMeans: "card",
+      settlement: "unpaid",
+      unpaidReason: "card_unpaid",
+      acquitted: false,
+    });
+  });
+
+  it("réglée par son lien : payée", async () => {
+    expect(await rowOf(["inv_9"])).toMatchObject({ settlement: "paid", unpaidReason: null });
+  });
+});
+
 describe("recapRowOf — acquitted", () => {
   const FILE = { fileName: "f.pdf", downloads: [], declarations: [] };
-  const NO_FACTS = { unresolvedReturn: false, declared: null };
+  const NO_FACTS = { unresolvedReturn: false, declared: null, awaitingCard: false };
 
   it("lit le prédicat du bloc de la facture : carte prépayée en entier oui, le reste non", () => {
     const ttc = DEBIT.toState().vat.totalCents;
@@ -282,7 +363,7 @@ describe("recapRowOf — acquitted", () => {
         id: "inv_7",
         number: InvoiceNumber.compose("LFD", 2026, 7),
         paymentMeans: { code: "48" },
-        prepayment: { amountCents: ttc, paidOn: DEBIT.toState().issuedOn },
+        prepayment: { amountCents: ttc, paidOn: DEBIT.toState().issuedOn, roundingCents: 0 },
       }),
     );
     const rowOf = (invoice: Invoice): boolean | undefined =>

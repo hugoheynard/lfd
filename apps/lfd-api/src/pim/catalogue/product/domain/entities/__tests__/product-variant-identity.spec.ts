@@ -3,7 +3,7 @@ import { Sku } from "../../value-objects/sku.value-object.js";
 import { Product } from "../product.js";
 
 /**
- * **Les deux noms d'une déclinaison** (`plan-identite-de-declinaison.md`,
+ * **Les deux noms d'une déclinaison** (`les-declinaisons.md`,
  * I1–I5, § 3) : le libellé interne de l'onglet et le nom de boutique.
  */
 

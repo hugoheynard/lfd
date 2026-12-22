@@ -68,7 +68,7 @@
 
 Suit « Ma tournée » ([`app-coursier-ma-tournee.md`](app-coursier-ma-tournee.md)) : la page du
 livreur, son mur « sa tournée ». La conception d'origine du lot 6 (L6-C1 à
-L6-C14) est dans [`plan-preparation-de-tournee.md`](../tournees/plan-preparation-de-tournee.md),
+L6-C14) est dans [`preparer-la-tournee.md`](../tournees/preparer-la-tournee.md),
 « Plus tard » → Lot 6.
 
 ## 1. Les gestes, sur la carte d'un arrêt
@@ -225,10 +225,10 @@ Au départ, `delivery` demande au retrait par `delivery/channels/handover/` :
 `DepartureHoldsReader` — le départ **refuse** une commande retenue au contrôle
 qualité, en nommant l'arrêt.
 
-**La garde passe par la boîte d'envoi** depuis le 2026-10-06 (lot DD1,
-`375f82225` ; la conception et les objections de `vitruve` sont dans
-[`plan-depart-durable.md`](plan-depart-durable.md), gardé comme document de
-décision). Le départ écrit, dans sa transaction et depuis `departAndFreeze`
+**La garde passe par la boîte d'envoi**, jamais par le bus en mémoire : un
+abonné en mémoire appelé après validation perd la garde au premier
+redémarrage, et le retrait croit alors encore au fournil une commande partie.
+Le départ écrit, dans sa transaction et depuis `departAndFreeze`
 (le chemin commun du poste de chargement et du livreur), le fait durable
 `delivery.round_departed` ; une décision « Rapporter » — du commercial ou
 réglée d'avance — écrit `delivery.orders_brought_back`. Les deux faits sont
@@ -252,16 +252,21 @@ connu est nul ou `<=` et le retour nul ou `<`. Un fait plus ancien que l'état
 ne fait rien.
 
 Un retour livré **avant** son départ crée donc la ligne seul, `departed_at`
-nul : la colonne l'accepte depuis la migration additive
-`20261007180000_le_retour_avant_le_depart`. Sans elle, ce retour se perdait,
-et le départ livré en retard remettait la commande « partie ». Le départ,
+nul (migration additive `20261007180000_le_retour_avant_le_depart`) : sans
+cela, ce retour se perdrait, et le départ livré en retard remettrait la
+commande « partie ». Le départ,
 plus ancien, ne l'efface pas. Aucun lecteur ne lit `departed_at` pour décider
 (vérifié le 2026-10-07) : le fournil, qui lit « partie » par
 `OrderCustodyReader`, et la preuve de livraison lisent `returned_at` nul.
 
-Les annonces en mémoire d'avant (`DepartedOrdersAnnouncer`,
-`BroughtBackOrdersAnnouncer`, appelées après validation par `AfterCommit`)
-perdaient la garde à un redémarrage : retirées. Le fournil lit « partie » par
+Aucun abonné en mémoire ne double ces faits : il reconstruirait le double
+envoi, et le relais de la boîte d'envoi les livre au premier réveil après la
+validation (mesuré en e2e, `test/delivery-departure-durable.e2e-spec.ts`). Un
+départ rejoué après un retour laisse la commande revenue
+(`test/delivery-departure-durable.e2e-spec.ts`) ; un départ d'une commande
+déjà remise ne la « repart » pas
+(`handover/application/handlers/__tests__/record-departure-handlers.spec.ts`).
+Le fournil lit « partie » par
 `production/channels/handover/` (`OrderCustodyReader`) : un verdict qualité sur
 une **commande** partie est refusé (« La commande est partie : le produit
 n'est plus là. ») ; un verdict de **ligne** reste permis (LB-Q1). Une commande

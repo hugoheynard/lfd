@@ -39,7 +39,7 @@ interface OrdersBlock {
 
 /**
  * **Les bons de commande inclus** du récapitulatif (plan
- * `documentation/commandes/boutique/plan-recapitulatif-des-commandes.md`, §10) —
+ * `documentation/commandes/boutique/le-recapitulatif-des-commandes.md`) —
  * repliés par défaut : le récapitulatif se lit d'abord, la liste sert à
  * pointer.
  *

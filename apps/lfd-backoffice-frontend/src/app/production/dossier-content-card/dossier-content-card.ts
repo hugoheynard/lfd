@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   DOSSIER_SHEET_ORDERS,
+  type DossierPublicPickupLayout,
   type DossierSheetOrder,
   type ProductionDisplayPayload,
   type ProductionDisplayView,
@@ -19,6 +20,7 @@ import {
   FoldCardComponent,
   FoldCheckboxComponent,
   FoldElementTitleComponent,
+  FoldListboxComponent,
   FoldSelectComponent,
 } from 'fold-ng';
 
@@ -32,9 +34,21 @@ const SHEET_ORDER_LABELS: Readonly<Record<DossierSheetOrder, string>> = {
   due_time_customer: 'Par heure prévue, puis par client',
 };
 
+/** Le format des retraits particuliers, dans les mots de l'équipe. */
+export const PICKUP_LAYOUT_OPTIONS: readonly {
+  readonly value: DossierPublicPickupLayout;
+  readonly label: string;
+}[] = [
+  { value: 'sheets', label: 'Un bon par commande' },
+  { value: 'table', label: 'Un tableau par point de retrait' },
+];
+
 /**
  * **L'ordre du dossier du jour** — celui des produits dans chaque catégorie
- * (Hugo, 2026-12-11) et celui des fiches de commande (Hugo, 2026-12-17).
+ * (Hugo, 2026-12-11) et celui des fiches de commande (Hugo, 2026-12-17) —
+ * et le format des retraits particuliers (Hugo, 2026-12-19) : une fiche et
+ * son BL par commande, ou une ligne du tableau des retraits — et la
+ * procédure de livraison sur les bons et BL (Hugo, 2026-12-20).
  *
  * Chaque réglage s'enregistre d'un geste, comme le rangement des fiches : seul le
  * champ touché part, et un refus remet la case à l'état servi.
@@ -47,6 +61,7 @@ const SHEET_ORDER_LABELS: Readonly<Record<DossierSheetOrder, string>> = {
     FoldCardComponent,
     FoldCheckboxComponent,
     FoldElementTitleComponent,
+    FoldListboxComponent,
     FoldSelectComponent,
   ],
   templateUrl: './dossier-content-card.html',
@@ -76,6 +91,16 @@ export class DossierContentCard {
   protected setSheetOrder(value: string): Promise<void> {
     const order = DOSSIER_SHEET_ORDERS.find((known) => known === value);
     return order === undefined ? Promise.resolve() : this.save({ dossierSheetOrder: order });
+  }
+
+  protected readonly pickupLayouts = PICKUP_LAYOUT_OPTIONS;
+
+  protected setPickupLayout(layout: DossierPublicPickupLayout): Promise<void> {
+    return this.save({ dossierPublicPickupLayout: layout });
+  }
+
+  protected setDeliveryProcedure(printed: boolean): Promise<void> {
+    return this.save({ dossierDeliveryProcedure: printed });
   }
 
   private async save(change: Omit<ProductionDisplayPayload, 'showSubcategories'>): Promise<void> {

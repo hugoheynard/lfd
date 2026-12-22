@@ -115,7 +115,7 @@ describe("receivedProductOf — l'unité de vente", () => {
   });
 });
 
-/** Fil v15 (`plan-quantite-minimale.md`, M2) : les minimums effectifs, rangés tels quels. */
+/** Fil v15 (`la-quantite-minimale.md`, M2) : les minimums effectifs, rangés tels quels. */
 describe("receivedProductOf — la quantité minimale", () => {
   it("range les minimums reçus sur l'article", () => {
     const grid = { pro: 6, public: 2 };
@@ -169,7 +169,7 @@ describe("receivedProductOf — le multiple de commande", () => {
 });
 
 /**
- * Le sur mesure (`plan-sur-mesure-par-declinaison.md`, V3) : celui de la
+ * Le sur mesure (`le-sur-mesure.md`, V3) : celui de la
  * déclinaison (v18) gagne ; absent, celui de la fiche (v17) ; absent des deux,
  * la valeur reste ABSENTE — jamais lue `false` : un fait en vol réécrirait
  * sinon un article reporté à `true` et l'ouvrirait au public.

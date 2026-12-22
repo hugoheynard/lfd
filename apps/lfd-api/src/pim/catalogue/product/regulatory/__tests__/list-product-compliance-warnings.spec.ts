@@ -81,7 +81,7 @@ describe("ListProductComplianceWarningsHandler — le jugement unique, sur la ta
   /**
    * Régression : le matin du 2026-10-27, « aucun allergène » contredit par la
    * composition était un constat BLOQUANT ; la composition corrige désormais
-   * l'état servi, sans constat (`plan-allergenes-jamais-bloquants.md`).
+   * l'état servi, sans constat (`pim/data-model/05-allergenes-gs1-inco.md`).
    */
   it("ne signale plus « aucun allergène » contredit par la composition", async () => {
     const product = tarte({

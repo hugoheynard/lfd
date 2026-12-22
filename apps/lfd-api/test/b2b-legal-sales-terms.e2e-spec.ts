@@ -1,6 +1,5 @@
 /**
- * E2E des **CGV par audience** (plan `documentation/legal/plan-cgv-par-audience.md`,
- * lots 0 à 2) — sur un vrai Postgres et le vrai stockage objet de test.
+ * E2E des **CGV par audience** (doc `documentation/legal/cgv-par-audience.md`) *  — sur un vrai Postgres et le vrai stockage objet de test.
  *
  * Ce que seul ce niveau prouve :
  *

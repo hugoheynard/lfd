@@ -47,7 +47,7 @@ describe("CatalogViewers — la fabrique unique (plan pros en cours d'inscriptio
   );
 
   // Une suspendue est servie pro, à son tarif, depuis le 2026-11-03 (Hugo,
-  // `plan-suspendue-au-prix-pro.md` § 5) : couverte par le `describe.each` ci-dessus.
+  // `pros-en-cours-d-inscription.md`, « La société suspendue ») : couverte par le `describe.each` ci-dessus.
 
   it("🔴 une société supprimée est fermée comme une terminée, même active", async () => {
     const viewers = new CatalogViewers(

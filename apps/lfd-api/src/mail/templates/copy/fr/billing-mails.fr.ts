@@ -28,8 +28,10 @@ export const BILLING_MAILS_FR: BillingMailsCopy = {
     publicDue: "{days} jours à compter de la réception de la facture sur Chorus Pro",
     publicBankTransfer:
       "Par virement (mandat administratif), en indiquant la référence {number} : les coordonnées bancaires figurent sur la facture jointe.",
+    cardLink: "Par carte bancaire, avant le {due}, avec le bouton « Payer la facture » ci-dessous.",
     totalLabel: "Total TTC",
     cta: "Voir mes factures",
+    payCta: "Payer la facture",
     footer:
       "Cette facture est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message.",
     accountlessFooter: "Pour toute question, répondez à cet e-mail.",

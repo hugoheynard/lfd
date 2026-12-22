@@ -1,5 +1,6 @@
 import {
   type DossierLineOrder,
+  type DossierPublicPickupLayout,
   type DossierSheetOrder,
   HIDEABLE_DOSSIER_PARTS,
   type HideableDossierPart,
@@ -22,11 +23,20 @@ export interface ProductionDisplaySettingsState {
   readonly dossierSheetOrder: DossierSheetOrder;
   /** Les parties que le dossier ne porte pas, sans doublon, dans l'ordre du papier. */
   readonly dossierHiddenParts: readonly HideableDossierPart[];
+  /** Les commandes de particuliers en retrait : une fiche chacune, ou le tableau. */
+  readonly dossierPublicPickupLayout: DossierPublicPickupLayout;
+  /** Les bons et BL du dossier impriment la procédure de livraison figée sur la commande. */
+  readonly dossierDeliveryProcedure: boolean;
 }
 
 /** Les champs du contenu du dossier, qu'on peut taire. */
 type DossierContentKey =
-  "dossierLineOrder" | "dossierCalendar" | "dossierSheetOrder" | "dossierHiddenParts";
+  | "dossierLineOrder"
+  | "dossierCalendar"
+  | "dossierSheetOrder"
+  | "dossierHiddenParts"
+  | "dossierPublicPickupLayout"
+  | "dossierDeliveryProcedure";
 
 /** Ce qu'on pose : le contenu du dossier, absent, vaut son défaut. */
 export type ProductionDisplaySettingsValues = Omit<
@@ -44,7 +54,9 @@ export type ProductionDisplaySettingsValues = Omit<
  * dans chaque groupe, un intertitre par sous-catégorie ou par rayon.
  * `dossierLineOrder`, `dossierCalendar` et `dossierSheetOrder` ne règlent que
  * le dossier du jour (Hugo, 2026-12-11 et 2026-12-17), comme
- * `dossierHiddenParts`, qui ne peut pas le vider. La garde de bascule en mode
+ * `dossierHiddenParts`, qui ne peut pas le vider, et
+ * `dossierPublicPickupLayout` (Hugo, 2026-12-19) et `dossierDeliveryProcedure`
+ * (Hugo, 2026-12-20). La garde de bascule en mode
  * prod lit les postes, et vit dans le cas d'usage qui pose le réglage.
  */
 export class ProductionDisplaySettings implements ProductionDisplaySettingsState {
@@ -55,15 +67,26 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
     readonly dossierCalendar: boolean,
     readonly dossierSheetOrder: DossierSheetOrder,
     readonly dossierHiddenParts: readonly HideableDossierPart[],
+    readonly dossierPublicPickupLayout: DossierPublicPickupLayout,
+    readonly dossierDeliveryProcedure: boolean,
   ) {}
 
   /**
    * Personne n'a rien réglé : mode boutique, sans sous-catégories ; au
    * dossier, le plus gros d'abord, les pages par tranche horaire, et les
-   * fiches par numéro de commande.
+   * fiches par numéro de commande, sans la procédure de livraison.
    */
   static defaults(): ProductionDisplaySettings {
-    return new ProductionDisplaySettings(false, "shelf", "quantity", true, "reference", []);
+    return new ProductionDisplaySettings(
+      false,
+      "shelf",
+      "quantity",
+      true,
+      "reference",
+      [],
+      "sheets",
+      false,
+    );
   }
 
   /** @throws {DossierWithoutPartError} plus aucune partie au dossier. */
@@ -80,6 +103,8 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
       calendar,
       values.dossierSheetOrder ?? "reference",
       HIDEABLE_DOSSIER_PARTS.filter((part) => hidden.has(part)),
+      values.dossierPublicPickupLayout ?? "sheets",
+      values.dossierDeliveryProcedure ?? false,
     );
   }
 
@@ -90,7 +115,9 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
       this.dossierLineOrder === other.dossierLineOrder &&
       this.dossierCalendar === other.dossierCalendar &&
       this.dossierSheetOrder === other.dossierSheetOrder &&
-      this.dossierHiddenParts.join() === other.dossierHiddenParts.join()
+      this.dossierHiddenParts.join() === other.dossierHiddenParts.join() &&
+      this.dossierPublicPickupLayout === other.dossierPublicPickupLayout &&
+      this.dossierDeliveryProcedure === other.dossierDeliveryProcedure
     );
   }
 }

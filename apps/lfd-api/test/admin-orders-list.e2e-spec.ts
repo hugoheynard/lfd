@@ -350,6 +350,17 @@ describe("GET /admin/orders — filtres", () => {
     expect((await list("?status=fulfilled")).rows).toHaveLength(0);
   });
 
+  it("filtre par total TTC exact, au centime", async () => {
+    const scene = await seedScene();
+    const pro = (await list("?clientele=pro")).rows[0];
+    const total = pro?.totalCents ?? 0;
+
+    const same = (await list(`?totalCents=${String(total)}`)).rows;
+    expect(same.map((row) => row.orderNumber)).toContain(scene.pro);
+    expect(same.every((row) => row.totalCents === total)).toBe(true);
+    expect((await list("?totalCents=1")).rows).toEqual([]);
+  });
+
   it("trouve un particulier par son nom, sans égard à la casse ni à l'ordre des mots", async () => {
     const scene = await seedScene();
 

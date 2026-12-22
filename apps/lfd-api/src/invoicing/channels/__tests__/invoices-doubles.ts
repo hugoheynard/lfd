@@ -16,6 +16,7 @@ import { SELLER, SELLER_FACTS } from "../../invoice/domain/entities/__tests__/in
 import { InvoiceIssuedBeforePreviousError } from "../../invoice/domain/errors/invoice-errors.js";
 import { InvoiceSellerSource } from "../../invoice/domain/ports/invoice-seller-source.js";
 import { InvoiceRepository } from "../../invoice/domain/ports/invoice.repository.js";
+import { InvoiceLock } from "../../invoice/domain/ports/invoice-lock.js";
 import type { ComposedInvoiceSeller } from "../../invoice/domain/services/invoice-seller-composition.js";
 import { InvoiceNumbering } from "../../numbering/domain/ports/invoice-numbering.js";
 import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-number.js";
@@ -159,6 +160,7 @@ export function memoryStandaloneCreditNotes(
     ports.events,
     ports.uow,
     ports.durable,
+    new RecordingInvoiceLock(),
   );
 }
 
@@ -167,4 +169,22 @@ export function memoryReadiness(
   sellers: InvoiceSellerSource = new FixedSellerSource(),
 ): IssuanceReadiness {
   return new SellerIssuanceReadiness(sellers);
+}
+
+/**
+ * Le verrou d'une facture, en mémoire : il note les factures verrouillées,
+ * dans l'ordre, dans un journal que l'appelant peut partager avec d'autres
+ * doublés pour éprouver l'ordre des gestes.
+ */
+export class RecordingInvoiceLock extends InvoiceLock {
+  constructor(
+    readonly log: string[] = [],
+    private readonly known: (invoiceId: string) => boolean = () => true,
+  ) {
+    super();
+  }
+  lock(invoiceId: string): Promise<boolean> {
+    this.log.push(`lock:${invoiceId}`);
+    return Promise.resolve(this.known(invoiceId));
+  }
 }

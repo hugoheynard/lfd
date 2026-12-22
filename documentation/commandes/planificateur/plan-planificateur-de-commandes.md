@@ -371,7 +371,7 @@ Le commerce implémente `PlannedDayPlacement`, sur le modèle exact de
   (`/admin/planner/sweep`) n'est pas gardé : fermer la clé n'arrête pas la
   conversion des cases déjà remplies. La résolution vit au commerce
   (`feature-access`) ; le bloc la demande par le port `PlannerAccess` de
-  `recurring/channels/commerce/`, relié dans `appBootstrap/recurring-feed.module.ts`.
+  `recurring/channels/commerce/`, relié dans `appBootstrap/wiring/recurring/recurring-feed.module.ts`.
 - **En haut** : la date de départ, et « Ajouter un jour », un choix de date
   (jusqu'au dernier jour planifiable) qui ajoute ce jour seul. Un jour déjà
   affiché est ignoré ; le contrôle s'éteint quand tous les jours sont là.

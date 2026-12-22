@@ -369,7 +369,7 @@ describe("OrderRevising.revisabilityOf — une commande sur stock (L5)", () => {
 
 /**
  * Le créneau d'une commande sur stock (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`,
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 3.1) : un créneau qui CHANGE doit être encore devant nous, pour tous ; un
  * créneau inchangé n'est pas rejugé. Il est 10 h ; la scène a posé 7 h – 8 h.
  */
@@ -418,7 +418,7 @@ describe("ReviseOrderHandler — le créneau d'une commande sur stock", () => {
 
 /**
  * **La révision d'une livraison sur stock** (plan
- * `plan-livraison-du-jour-sur-stock.md`, § 4.1) : sa vitrine est le point de
+ * `limites-de-commande/jour-meme-sur-stock.md`) : sa vitrine est le point de
  * départ figé à la passation ; un créneau qui change se juge dans les mots de
  * la livraison. Il est 10 h : l'échéance inscrite « avant 10 h » est finie.
  */

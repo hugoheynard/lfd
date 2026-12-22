@@ -27,3 +27,23 @@ export class UnsettledCardInvoicePreparationError extends TechnicalError {
     );
   }
 }
+
+/**
+ * Le remboursement d'une commande portée par une facture regroupée, dont la
+ * commande ne se relit plus (§ 8.2) : sa part ne peut pas se calculer. Un
+ * défaut de données, jamais un cas métier : il remonte, et le remboursement
+ * reste à rapprocher.
+ */
+export class GroupedRefundOrderMissingError extends TechnicalError {
+  constructor(
+    readonly orderId: string,
+    readonly invoiceNumber: string,
+  ) {
+    super(
+      "accounting.card_invoice.grouped_refund_order_missing",
+      `La commande ${orderId} de la facture regroupée ${invoiceNumber} ne se relit plus : la part ` +
+        "à créditer de son remboursement ne peut pas se calculer. Aucun avoir émis ; le signaler " +
+        "à l'équipe technique.",
+    );
+  }
+}

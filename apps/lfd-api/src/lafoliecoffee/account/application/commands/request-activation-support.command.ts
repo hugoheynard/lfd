@@ -1,4 +1,4 @@
-import type { ActivationSupportPayload } from "@lfd/contracts";
+import type { ActivationSupportPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Demande d'être contacté par l'équipe commerciale.

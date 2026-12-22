@@ -331,7 +331,7 @@ describe("les exemptions à la fermeture", () => {
 
 /**
  * Le premier jour commandable, par clientèle (plan
- * `plan-premier-jour-commandable.md`, 2026-10-28) : le réglage, le refus 409
+ * `commandes/passation/ouverture-de-la-boutique.md`, 2026-10-28) : le réglage, le refus 409
  * qui nomme la date, l'admission par personne, l'exemption, et l'équipe libre.
  */
 describe("le premier jour commandable", () => {

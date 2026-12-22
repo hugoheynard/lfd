@@ -9,8 +9,8 @@ import {
 /**
  * **L'heure murale de la semaine, à Paris** — le seul juge de « tel jour, de
  * telle heure à telle heure », partagé par les suggestions (RS8) et les
- * promotions à jours et heures (`documentation/promotions/plan-jours-et-heures.md`,
- * § 8 « un seul évaluateur de Paris »).
+ * promotions à jours et heures (`documentation/promotions/promotions.md`, § 2.18)
+ *.
  *
  * Un seul juge, et non une lecture par contexte : deux lectures de « est-ce
  * dans la plage ? » finiraient par diverger sur la borne de fin ou sur une

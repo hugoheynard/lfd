@@ -1,0 +1,80 @@
+<fold-panel-header [title]="title()" [subtitle]="data()?.companyName ?? ''" />
+
+<div class="body">
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture des moyens de paiement…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de lire les moyens de paiement">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (view(); as v) {
+        @if (!v.requiresChoice) {
+          <p class="said" data-grant-follows>
+            Ce site est facturé chez son principal&nbsp;: il règle comme lui.
+          </p>
+        } @else {
+          <fold-listbox
+            label="Comment il règle ses factures"
+            required
+            placeholder="Choisir un moyen"
+            [options]="options()"
+            [value]="means()"
+            (selectionChange)="means.set($event)"
+            data-grant-means
+          />
+          @if (byAccounting()) {
+            <fold-input
+              label="Motif"
+              required
+              hint="Une phrase, gardée au journal. S’il a déjà commandé au compte, ce moyen prend effet à sa prochaine clôture."
+              [(value)]="reason"
+              data-grant-reason
+            />
+          }
+          @if (last(); as label) {
+            <p class="said" data-grant-last>Dernier moyen&nbsp;: {{ label }}.</p>
+          }
+          @if (restricted()) {
+            <fold-callout appearance="inset" variant="info" data-grant-restricted>
+              Ce client a déjà commandé au compte, ou a signé un mandat&nbsp;: un autre moyen se
+              choisit par la comptabilité.
+            </fold-callout>
+          }
+        }
+        <!-- En accordant seulement : confirmer un moyen ne touche pas au rythme, que
+             la fiche règle sur la même carte. -->
+        @if (data(); as d) {
+          @if (asksMode()) {
+            <app-billing-mode-choice [companyId]="d.companyId" (choiceChange)="mode.set($event)" />
+          }
+        }
+      }
+    }
+  }
+
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-grant-error>
+      {{ message }}
+    </fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  @if (state() === 'ready' && blocker(); as reason) {
+    <p class="blocker" data-grant-blocker>{{ reason }}</p>
+  }
+  <button foldButton emphasis="outline" intent="neutral" (click)="close()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="blocker() !== null"
+    [loading]="saving()"
+    (click)="submit()"
+    data-grant-submit
+  >
+    {{ action() }}
+  </button>
+</footer>

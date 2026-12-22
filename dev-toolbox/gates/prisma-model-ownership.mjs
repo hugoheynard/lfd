@@ -104,11 +104,11 @@ const BLOCKS = new Set([
   //   `src/shop-cart/` serait ignoré et le catalogue pourrait relire
   //   `shop_carts` en direct sans que rien ne rougisse.
   "shop-cart",
-  // ▸ LES PANIERS RÉCURRENTS (`plan-bloc-recurrent.md`, § 4). Sans cette
+  // ▸ LES PANIERS RÉCURRENTS (`commandes/paniers-recurrents/les-paniers-recurrents.md`). Sans cette
   //   ligne, `src/recurring/` serait ignoré, et la fiche client ou le
   //   catalogue pourraient relire `recurring.basket` sans que rien ne rougisse.
   "recurring",
-  // ▸ LES ÉVÉNEMENTS (`plan-evenements.md`). Sans cette ligne, `src/events/`
+  // ▸ LES ÉVÉNEMENTS (`les-evenements.md`). Sans cette ligne, `src/events/`
   //   serait ignoré, et le fournil pourrait relire `events.function_sheet` en
   //   direct au lieu du port qu'il déclare.
   "events",
@@ -121,7 +121,7 @@ const BLOCKS = new Set([
   //   reçoive son premier fichier : sans cette ligne, `src/invoicing/` serait
   //   ignoré, et les tables qu'il recevra seraient lisibles de partout.
   "invoicing",
-  // ▸ LA FOLIE SHOP (`folie-shop/plan-catalogue.md`, § 8.1). Armée AVANT que
+  // ▸ LA FOLIE SHOP (`folie-shop/le-catalogue.md`, § 8.1). Armée AVANT que
   //   le bloc reçoive son premier modèle : sans cette ligne, `src/folie-shop/`
   //   serait ignoré, et le commerce du café pourrait lire le schéma
   //   `folie_shop` sans que rien ne rougisse.

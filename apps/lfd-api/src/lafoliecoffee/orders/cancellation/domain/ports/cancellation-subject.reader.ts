@@ -35,7 +35,7 @@ export interface CancellationSubject {
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly totalCents: number;
-  /** Où le règlement se fera hors de chez nous — `shop_till`, ou `null`. */
+  /** Où le règlement se fait hors de chez nous (`SettlementVenue`), ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
   /** Le règlement voulu à la passation, `null` avant la colonne. */
   readonly intendedSettlement: IntendedSettlement | null;

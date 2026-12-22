@@ -7,8 +7,7 @@ import type { MandateCompany } from "./payment-mandate.events.js";
 
 /**
  * Fait : **le RIB d'une société est posé ou remplacé** —
- * `company.bank_account_changed`, par le staff comme par le client (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1 et §3
+ * `company.bank_account_changed`, par le staff comme par le client (* `documentation/journalisation/architecture-journalisation.md`, lot 1 et §3
  * décision 1, 2026-09-19).
  *
  * Jusque-là, seul un brouillon de mandat révoqué laissait une trace

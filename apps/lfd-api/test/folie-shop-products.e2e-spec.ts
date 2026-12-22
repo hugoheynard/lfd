@@ -1,6 +1,6 @@
 /**
  * E2E des **produits de la Folie Shop** et de leurs déclinaisons, sous
- * `/folie-shop/admin/products` (`documentation/folie-shop/plan-catalogue.md`,
+ * `/folie-shop/admin/products` (`documentation/folie-shop/le-catalogue.md`,
  * § 5.4, § 5.7, § 5.10, lot C4).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : la

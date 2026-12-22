@@ -11,7 +11,7 @@ model PayerCollectionMeans {
   /// Opaque, comme `payer_billing_mode.payer_company_id`.
   payerCompanyId     String    @map("payer_company_id")
   effectiveFrom      DateTime  @map("effective_from") @db.Timestamptz(3)
-  /// `sepa_debit` | `bank_transfer`.
+  /// `sepa_debit` | `bank_transfer` | `card_link`.
   means              String
   reason             String
   cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)

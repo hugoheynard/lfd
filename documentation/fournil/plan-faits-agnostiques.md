@@ -1,13 +1,6 @@
 # Plan — les mots vrais entre le fournil et le colisage
 
-> Plan du 2026-11-15, **v3** (v1 contredite par `vitruve` le même jour : la
-> branche `legacy` est morte, il faut la retirer, pas la renommer ; v2
-> contredite : l’adaptateur doit continuer d’écrire `packing`, le bail du
-> relais, le retour arrière, l’accord sur le schéma). Pas
-> commencé. Porte un retrait de colonne et un renommage de valeurs stockées
-> (noms d'abonnés durables) : `vitruve` avant le bâti, le lecteur de migrations
-> avant tout push. Pré-release (CLAUDE.md §0, décision de Hugo du
-> 2026-10-04) : un contrat se casse dans le même déploiement.
+> **État (vérifié le 2026-12-18)** : rien n'est bâti (plan v3 du 2026-11-15, relu par `vitruve`). Il porte un retrait de colonne et un renommage de valeurs stockées (noms d'abonnés durables) : depuis la release du 2026-12-04, ce renommage se fait en trois déploiements — étendre, basculer, resserrer — et aucun contrat servi ne se casse dans le même déploiement (CLAUDE.md § 0) ; `vitruve` avant le bâti, le lecteur de migrations avant tout push.
 
 ## 1. En simple
 
@@ -119,7 +112,7 @@ Ce qui ment, ce sont des mots qui ne disent plus rien de vrai :
    `packing/application/**/__tests__/` qui l'importent, `packing.module.ts`,
    `packing-resupply-listing.ts`, `packing-list-withdrawal.ts`,
    `test/packing-reopen-withdrawal-race.e2e-spec.ts`, et les plans qui les
-   citent (`commandes/annulation/plan-annulation-apres-production.md`,
+   citent (`../commandes/annulation/plan-a1-retirer-une-commande-inscrite.md`,
    `formules/plan-tarification-des-formules.md`).
    Migration de données, même déploiement :
 

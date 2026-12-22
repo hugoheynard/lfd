@@ -8,7 +8,7 @@ import type { FulfillmentSource, OrderSaleUnit } from "@lfd/contracts";
 import type { OrderClientele } from "@lfd/contracts";
 
 /**
- * **« Ma tournée » — ce que voit le livreur** (`documentation/livraisons/livreur/plan-ma-tournee.md`,
+ * **« Ma tournée » — ce que voit le livreur** (`documentation/livraisons/livreur/app-coursier-ma-tournee.md`,
  * MT-D4, MT-D5 v2).
  *
  * Routes (`admin/delivery/my-round…`, sous `delivery_driving`) :

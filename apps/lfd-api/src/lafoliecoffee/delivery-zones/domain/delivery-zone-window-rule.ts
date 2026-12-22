@@ -41,7 +41,7 @@ export interface DeliveryZoneWindowRuleState {
  * porte les refus qui ne regardent qu'elle — la plage vide, le pas qui ne
  * divise pas la plage, le badge vide. Le chevauchement regarde l'ensemble et
  * appartient à {@link DeliveryZoneSchedule}. Aucune capacité (plan
- * `plan-fenetres-par-zone.md`, D4).
+ * `fenetres-de-livraison.md`, D4).
  */
 export class DeliveryZoneWindowRule {
   private constructor(

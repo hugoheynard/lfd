@@ -1,3 +1,4 @@
+import { DOSSIER_PUBLIC_PICKUP_LAYOUTS } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import {
@@ -22,6 +23,8 @@ import {
  * - `copies` : `partie:nombre`, séparés par des virgules
  *   (`?copies=deliveryNotes:3,orders:2`) ; une partie absente garde son
  *   nombre par défaut.
+ * - `layout` : `sheets` ou `table`, le format des retraits particuliers
+ *   forcé pour ce tirage ; absent, celui de la maison.
  *
  * Un paramètre absent vaut « tout » (`parts` : les parties réglées pour la
  * maison) ; présent mais vide, il est refusé — une
@@ -80,6 +83,7 @@ export const dossierSelectionQuerySchema = z.object({
     .optional(),
   orders: commaListed.optional(),
   copies: copiesListed.optional(),
+  layout: z.enum(DOSSIER_PUBLIC_PICKUP_LAYOUTS).optional(),
 });
 
 export type DossierSelectionQuery = z.infer<typeof dossierSelectionQuerySchema>;
@@ -91,5 +95,6 @@ export function dossierSelectionOf(query: DossierSelectionQuery): DossierSelecti
     groups: query.groups === undefined ? "all" : new Set(query.groups),
     orders: query.orders === undefined ? "all" : new Set(query.orders),
     ...(query.copies === undefined ? {} : { copies: query.copies }),
+    ...(query.layout === undefined ? {} : { layout: query.layout }),
   };
 }

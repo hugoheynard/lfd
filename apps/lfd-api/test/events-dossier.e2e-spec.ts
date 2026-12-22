@@ -1,7 +1,6 @@
 /**
  * E2E **les fiches de fonction au dossier du jour**
- * (`documentation/evenements/plan-evenements.md`, « L'impression dans le
- * dossier » et « Une version plus récente d'une fiche »).
+ * (`documentation/evenements/les-evenements.md`, § 5).
  *
  * Ce que seuls le vrai SQL, le vrai stockage et le vrai câblage prouvent :
  * - le dossier d'un jour qui a un événement joint ses fiches à la fin, et le

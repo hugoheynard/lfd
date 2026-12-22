@@ -121,11 +121,12 @@ export interface PointageClosureGroupView {
    */
   readonly orders?: readonly PointageOrderView[];
   /**
-   * Comment le payeur règle sur la période : `sepa_debit` (prélèvement) ou
-   * `bank_transfer` (virement). `null` : une facture reprise depuis, dont la
+   * Comment le payeur règle sur la période : `sepa_debit` (prélèvement),
+   * `bank_transfer` (virement) ou `card_link` (carte, par le lien de la
+   * facture). `null` : une facture reprise depuis, dont la
    * vue ne relit pas le moyen. Facultatif : un serveur plus ancien ne le sert pas.
    */
-  readonly collectionMeans?: "sepa_debit" | "bank_transfer" | null;
+  readonly collectionMeans?: "sepa_debit" | "bank_transfer" | "card_link" | null;
   /** La RUM du mandat effectif du groupe ; `null` : aucun. */
   readonly mandateReference: string | null;
   /** Le numéro d'engagement du groupe (organisme public) ; `null` : aucun. */

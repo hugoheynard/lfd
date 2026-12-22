@@ -16,7 +16,7 @@ const NEW_PARTICULAR_TARGET = "new-counter-particular";
 /**
  * Inscrit au comptoir une fiche particulier **neuve**, et seulement neuve.
  *
- * Si l'adresse ou le téléphone répond déjà à un particulier, le geste est
+ * Si l'adresse (quand elle est saisie) ou le téléphone répond déjà à un particulier, le geste est
  * refusé en nommant la fiche : l'équipe la choisit dans la recherche. Jamais
  * de rattachement silencieux — c'est toute la différence avec l'invité de la
  * boutique, retrouvé par son adresse.
@@ -55,8 +55,10 @@ export class RegisterCounterParticularHandler implements ICommandHandler<
         gesture: REGISTER_PARTICULAR_GESTURE,
         subject: intentSubject(NEW_PARTICULAR_TARGET, {
           firstName: identity.firstName.value,
-          email: identity.email.value,
+          email: identity.email?.value ?? null,
           phoneKey: identity.phoneKey,
+          // Absent, il laisse l'empreinte d'une saisie sans nom inchangée.
+          ...(identity.lastName === null ? {} : { lastName: identity.lastName.value }),
         }),
       },
       CREATED_ID_REPLAY,

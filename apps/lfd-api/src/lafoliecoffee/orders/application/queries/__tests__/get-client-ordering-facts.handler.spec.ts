@@ -20,7 +20,10 @@ import {
   type OrderCompanyStatus,
   type OrderRole,
 } from "../../../domain/ports/order-guard.reader.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import type { OrderPayerReader } from "../../../domain/ports/order-payer.reader.js";
 import { intakeAt } from "../../commands/__tests__/intake-doubles.js";
+import { FixedOrderPayers, ownPayers } from "../../commands/__tests__/payer-doubles.js";
 import type { OrderIntake } from "../../services/order-intake.service.js";
 import { GetClientOrderingFactsHandler } from "../get-client-ordering-facts.handler.js";
 import { GetClientOrderingFactsQuery } from "../get-client-ordering-facts.query.js";
@@ -39,12 +42,22 @@ class FixedGuard extends OrderGuardReader {
     super();
   }
 
-  companyStatusOf(): Promise<OrderCompanyStatus | null> {
-    return Promise.resolve(this.status);
+  companyStatusOf(companyId: string): Promise<OrderCompanyStatus | null> {
+    return Promise.resolve(this.statusOf(companyId));
   }
 
-  settlesOnAccount(): Promise<AccountSettlementStanding> {
-    return Promise.resolve(this.settlement);
+  settlesOnAccount(companyId: string): Promise<AccountSettlementStanding> {
+    return Promise.resolve(this.creditOf(companyId));
+  }
+
+  /** Le même statut pour toute société ; une sous-classe le fait varier. */
+  protected statusOf(_companyId: string): OrderCompanyStatus | null {
+    return this.status;
+  }
+
+  /** Le même crédit pour toute société ; une sous-classe le fait varier. */
+  protected creditOf(_companyId: string): AccountSettlementStanding {
+    return this.settlement;
   }
 
   isPublicPayer(): Promise<boolean> {
@@ -105,6 +118,7 @@ function handler(
     readonly inHouse?: InHousePayerReader;
     readonly menus?: SubAccountMenuReader;
     readonly particular?: ParticularStandingReader;
+    readonly payers?: OrderPayerReader;
   } = {},
 ): GetClientOrderingFactsHandler {
   return new GetClientOrderingFactsHandler(
@@ -113,11 +127,83 @@ function handler(
     parts.inHouse ?? new FixedInHouse(),
     parts.menus ?? new FixedMenus(),
     parts.particular ?? new FixedParticular(),
+    parts.payers ?? ownPayers(),
+    new FixedClock(new Date(0)),
   );
 }
 
 const company = (companyId = "c1") =>
   new GetClientOrderingFactsQuery({ kind: "company", companyId });
+
+/** Le crédit tel que la garde le lit, société par société : seul le principal en a. */
+class CreditOfPrincipal extends FixedGuard {
+  constructor(private readonly principalStatus: OrderCompanyStatus = "active") {
+    super("active", "none");
+  }
+
+  protected override statusOf(companyId: string): OrderCompanyStatus | null {
+    return companyId === "principal" ? this.principalStatus : "active";
+  }
+
+  protected override creditOf(companyId: string): AccountSettlementStanding {
+    return companyId === "principal" ? "granted" : "none";
+  }
+}
+
+/** Le site `site` suit `principal` en facturation. */
+function siteFollowingPrincipal(payerStatus: "active" | "suspended" = "active") {
+  return new FixedOrderPayers(
+    new Map([
+      [
+        "site",
+        {
+          companyId: "site",
+          companyName: "Le site",
+          groupWithoutDelivery: false,
+          billingFollow: {
+            payerId: "principal",
+            payerName: "Le principal",
+            payerStatus,
+            payerInHouse: false,
+          },
+          principalId: "principal",
+          followsPricing: false,
+          inHouse: false,
+        },
+      ],
+    ]),
+  );
+}
+
+describe("GetClientOrderingFactsHandler — le règlement au compte d'un site", () => {
+  /**
+   * Régression : la lecture jugeait le crédit du site lui-même et disait
+   * « Jamais accordé » pour un site qui commande au compte de son principal.
+   */
+  it("lit le crédit du principal qu'un site suit en facturation", async () => {
+    const view = await handler({
+      guard: new CreditOfPrincipal(),
+      payers: siteFollowingPrincipal(),
+    }).execute(company("site"));
+
+    expect(view.accountSettlement).toBe("granted");
+  });
+
+  it("un principal suspendu ne fait plus régler ses sites au compte", async () => {
+    const view = await handler({
+      guard: new CreditOfPrincipal("suspended"),
+      payers: siteFollowingPrincipal("suspended"),
+    }).execute(company("site"));
+
+    expect(view.accountSettlement).toBe("none");
+  });
+
+  it("une société qui paie seule garde son propre crédit", async () => {
+    const view = await handler({ guard: new CreditOfPrincipal() }).execute(company("site"));
+
+    expect(view.accountSettlement).toBe("none");
+  });
+});
 
 describe("GetClientOrderingFactsHandler — une société", () => {
   it("rend sa clientèle, son ouverture et ses faits, la boutique ouverte", async () => {

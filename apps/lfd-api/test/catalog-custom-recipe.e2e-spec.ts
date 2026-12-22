@@ -1,6 +1,6 @@
 /**
  * E2E — **le sur mesure, de la case d'une déclinaison jusqu'au mur du
- * catalogue** (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`).
+ * catalogue** (`documentation/catalogue/le-sur-mesure.md`).
  *
  * Ce que seul ce niveau prouve : la route du référentiel écrit la colonne de
  * la déclinaison et le journal ; le fait v18 descend jusqu'à

@@ -21,8 +21,8 @@ import { PrismaPayLinkTestRepository } from "./infrastructure/prisma-pay-link-te
  * lui-même, l'abonné qui rembourse et les routes d'équipe.
  *
  * Il EXPORTE ses deux implémenteurs du canal des sujets : la racine de
- * composition les range aux deux fils (`appBootstrap/pay-link-feed.module.ts`
- * et `appBootstrap/card-payment-feed.module.ts`), comme ceux d'un bloc métier.
+ * composition les range aux deux fils (`appBootstrap/wiring/payment/pay-link-feed.module.ts`
+ * et `appBootstrap/wiring/payment/card-payment-feed.module.ts`), comme ceux d'un bloc métier.
  * `PayLinks`, `CardRefunds` et les ports du staff et du `mail` sont globaux.
  */
 @Module({

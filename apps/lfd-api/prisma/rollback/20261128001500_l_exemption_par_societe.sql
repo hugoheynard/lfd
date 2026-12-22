@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261128001500_l_exemption_par_societe
--- (documentation/b2b/plan-exemption-par-societe.md, § 2.4).
+-- (documentation/b2b/exemption-par-societe.md, « La table »).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
 -- « appliquée ».

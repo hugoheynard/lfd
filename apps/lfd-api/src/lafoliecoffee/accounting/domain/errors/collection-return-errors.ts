@@ -68,7 +68,7 @@ export class ReturnOnUndepositedBatchError extends BusinessError {
  * Un retour arrive sur une ligne d'un lot DÉCLARÉ rejeté par la banque : si
  * la banque a réellement exécuté la remise, ses commandes, rendues à
  * prélever, l'ont peut-être été une seconde fois par le lot reconstitué
- * (plan `plan-lot-rejete-par-la-banque.md`, § 0.3). Le message dit le cas
+ * (`procedure-de-prelevement.md` § 4.1 bis). Le message dit le cas
  * et le geste de sortie, qui se fait hors de l'outil.
  */
 export class ReturnOnRejectedBatchError extends BusinessError {

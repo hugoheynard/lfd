@@ -33,7 +33,7 @@ export interface VariantIncompleteFinding {
 
 /**
  * Une déclinaison sans déclaration d'allergènes, servie PAR PRÉCAUTION
- * (règle B de `plan-allergenes-jamais-bloquants.md`, 2026-10-27) : allergènes
+ * (règle B de `pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27) : allergènes
  * de sa composition, traces de tout le catalogue. Toujours un avertissement —
  * la fiche se publie, le constat est là pour qu'elle ne le reste pas.
  */
@@ -79,7 +79,7 @@ export type ComplianceFinding =
  * `audience` : la clientèle EFFECTIVE de la fiche. Chaque déclinaison est
  * jugée contre la SIENNE ({@link variantAudience}) : un prix n'est exigé que
  * pour les audiences qu'elle vise, et une déclinaison `resupply` n'en exige
- * aucun (`plan-audience-par-declinaison.md`, A5).
+ * aucun (`les-declinaisons.md`, A5).
  *
  * Une déclinaison arrêtée n'est jugée sur rien : elle ne se vend plus.
  */

@@ -3,7 +3,7 @@ import type { FolieShopLocalizedInput } from "./catalogue-text.js";
 /**
  * Les corps des gestes de présentation d'un produit de la Folie Shop — fiche
  * textile, coupe, galeries, textes pour les moteurs de recherche
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.5, § 5.8, § 5.9). Des
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.5, § 5.8, § 5.9). Des
  * codes des listes fermées que `GET /folie-shop/admin/vocabularies` nomme ;
  * le domaine refuse, dans ses mots, une fibre inconnue, une somme qui ne fait
  * pas 100, un pays inconnu ou une image en double.

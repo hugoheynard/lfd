@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 /**
  * E2E de **l'activation automatique des sites portés** (plan
- * `documentation/comptes-client/plan-activation-automatique-des-sites.md`,
- * § 2.2, § 2.5, § 2.7).
+ * `documentation/comptes-client/activation-automatique-des-sites.md`).
  *
  * Ce que seul le vrai SQL prouve : la joignabilité se lit dans la transaction
  * du geste (le numéro qu'il vient d'écrire y est vu), la colonne

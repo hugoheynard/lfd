@@ -1,6 +1,6 @@
 /**
  * E2E de **`POST /me/password-link`** — « changer mon mot de passe », depuis son
- * profil (plan `documentation/auth-inscription/plan-page-mon-profil.md`, §3).
+ * profil (`documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »).
  *
  * Une seule frontière **sortante** est doublée, et c'est celle qui parle à un
  * tenant distant : le fournisseur d'identité. Tout le reste est réel — le

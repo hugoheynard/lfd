@@ -7,7 +7,7 @@ import {
 
 /**
  * **La quantité minimale sur le fil, depuis la v15**
- * (`documentation/catalogue/plan-quantite-minimale.md`, M2) : obligatoire pour
+ * (`documentation/catalogue/la-quantite-minimale.md`, M2) : obligatoire pour
  * l'émetteur, tolérée absente d'une arrivée stockée d'avant.
  */
 

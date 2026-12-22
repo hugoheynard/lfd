@@ -16,7 +16,7 @@ const LANDINGS: readonly {
   /** Une porte qui n'existe que réassort allumé : éteint, elle renverrait en rond. */
   readonly requiresResupply?: true;
 }[] = [
-  // EN TÊTE (plan-ma-tournee.md, MT-D7 v2) : le livreur n'a que ce droit, et
+  // EN TÊTE (app-coursier-ma-tournee.md, MT-D7 v2) : le livreur n'a que ce droit, et
   // sans cette entrée le garde le laisserait passer partout, de 403 en 403.
   // Seuls le livreur et l'admin le tiennent ; l'admin, qui a tout, n'est
   // jamais redirigé.
@@ -25,7 +25,7 @@ const LANDINGS: readonly {
   { permission: 'b2b_growth:read', path: '/commercial' },
   { permission: 'b2b_orders:read', path: '/commandes' },
   // Une entrée par geste du fournil et du retrait (2026-10-01,
-  // `documentation/livraisons/droits/plan-droits-par-geste.md`, 5.1) : sans elles, qui ne tient que le colisage
+  // `documentation/livraisons/droits/droits-par-geste.md`, 5.1) : sans elles, qui ne tient que le colisage
   // serait laissé passer de 403 en 403, comme le livreur avant sa ligne.
   { permission: 'production_worksheet:read', path: '/fournil' },
   { permission: 'production_plan:read', path: '/prod-manager' },
@@ -57,7 +57,7 @@ const LANDINGS: readonly {
   { permission: 'mail_templates:read', path: '/emails' },
   { permission: 'media_library:read', path: '/mediatheque' },
   { permission: 'exports:read', path: '/export-des-ventes' },
-  // Finance (plan-espace-lfd-et-espace-lfc.md, § 2.10) : qui ne tient que
+  // Finance (les-espaces-du-back-office.md) : qui ne tient que
   // `company_finance` atterrit sur son tableau de bord.
   { permission: 'company_finance:read', path: '/finance' },
   // Le stock de la Folie Shop : qui ne tient que l'entrepôt atterrit sur lui.

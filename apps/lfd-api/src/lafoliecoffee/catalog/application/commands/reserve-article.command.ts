@@ -1,6 +1,6 @@
 /**
  * Réserve un article à une société (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a). Ses sites
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a). Ses sites
  * en héritent tant que le principal est actif (Q3, Q8) — ce que le mur du
  * lot L1b lira.
  */

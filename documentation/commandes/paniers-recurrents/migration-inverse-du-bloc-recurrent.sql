@@ -1,6 +1,6 @@
 -- La migration INVERSE du bloc des paniers récurrents
 -- (`20261125090000_le_bloc_des_paniers_recurrents`, plan
--- `documentation/commandes/paniers-recurrents/plan-bloc-recurrent.md`, § 8 bis).
+-- `documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`).
 --
 -- Ce n'est PAS une migration du dépôt : un retour arrière, gardé prêt parce
 -- que la migration est irréversible par simple redéploiement de l'image

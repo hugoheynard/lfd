@@ -1,6 +1,6 @@
 /**
  * E2E du **droit `allergen_matrix`** (Hugo, 2026-10-20 ; plan
- * `documentation/pim/plan-matrice-des-allergenes.md`, §2 « Droit ») : la
+ * `documentation/pim/la-matrice-des-allergenes.md`) : la
  * matrice a son droit à elle, et `pim_catalog` n'y suffit plus — lire la
  * matrice n'est pas rédiger une fiche. Les rôles sont posés en base, comme
  * la production les garde : la migration n'accorde rien.

@@ -4,8 +4,7 @@ import type { JournalFact, JournaledEvent } from "../../../../platform/journal/j
 import type { ContainerRule } from "../services/production-worksheet.js";
 
 /**
- * **Les faits du réglage des contenants** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche (d),
+ * **Les faits du réglage des contenants** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (d),
  * 2026-09-19).
  *
  * Le contenant d'un SKU décide ce que la fiche d'atelier annonce au four

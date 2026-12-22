@@ -33,7 +33,7 @@ model Storefront {
 }
 
 /// **Les réglages globaux de la vitrine**, en une ligne : `id = 'main'`
-/// (Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`).
+/// (Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`).
 ///
 /// À part de `storefront` et de sa RÉVISION : régler ne recompose rien, et ne
 /// doit pas refuser un éditeur ouvert. Pas de ligne semée : absente, chaque

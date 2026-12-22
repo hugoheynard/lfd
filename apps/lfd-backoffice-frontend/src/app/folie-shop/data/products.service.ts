@@ -43,7 +43,7 @@ function variantPath(id: string, variantId: string): string {
 
 /**
  * **Les produits de la Folie Shop** — `/folie-shop/admin/products`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.4, § 5.7). La liste et
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.4, § 5.7). La liste et
  * le produit se lisent chacun en un appel, déclinaisons comprises ; la
  * création porte une clé d'intention.
  */

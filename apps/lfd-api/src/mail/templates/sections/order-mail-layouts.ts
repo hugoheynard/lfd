@@ -14,6 +14,8 @@ const SETTLEMENTS = {
   due: "Commande à régler",
   account: "Commande au compte",
   shopTill: "Commande à régler à la caisse de la boutique",
+  shopTillPrepaid: "Commande déjà réglée à la caisse de la boutique",
+  thirdPartyApp: "Commande réglée par une application tierce",
   offered: "Commande offerte",
   inHouse: "Commande interne d'un de nos restaurants",
 };
@@ -223,6 +225,7 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
           nothingBilled: "Commande gratuite",
           nothingCharged: "Carte non débitée",
           nothingInvoiced: "Commande au compte",
+          refundAtShopTill: "Prépayée en boutique : remboursement à la caisse",
           refundToCard: "Payée par carte : remboursement annoncé",
           alreadyRefunded: "Payée par carte : déjà remboursée",
           voucherReturned: "Bon de fidélité rendu",

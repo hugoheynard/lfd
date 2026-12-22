@@ -24,7 +24,7 @@ import { FOLIE_EVENT_ORDER_SUBJECT_TYPE } from "./purchase-subject.js";
 /**
  * **La commande Folie Event, sujet du bloc `payment`** (`plan-e4.md`, § 5.3 et
  * § 7) — l'implémentation `folie_event_order` du canal retour, reliée par
- * `appBootstrap/card-payment-feed.module.ts`. Chaque méthode qui écrit tourne
+ * `appBootstrap/wiring/payment/card-payment-feed.module.ts`. Chaque méthode qui écrit tourne
  * dans la transaction de `payment`, sous le verrou de la commande, pris après
  * l'événement en partage ({@link PurchaseLocks}).
  *

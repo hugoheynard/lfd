@@ -63,6 +63,14 @@
                 </div>
               }
               <p class="dpd-count">Exemplaires : de chaque document, de 1 à {{ maxCopies }}.</p>
+              <fold-listbox
+                label="Retraits particuliers"
+                info="Forcer un format fait de ce tirage un extrait, jamais archivé."
+                [options]="pickupLayouts"
+                [value]="pickupLayout()"
+                (selectionChange)="pickupLayout.set($event)"
+                data-pickup-layout
+              />
             </fold-fieldset>
 
             @if (groupNames().length > 0) {

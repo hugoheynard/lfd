@@ -68,6 +68,32 @@ promotions.
 - Ce n'est pas une perte certaine : sans livraison offerte, certains auraient
   commandé moins. Une zone dont le tarif est à zéro n'y figure pas.
 
+### Les modes de paiement des comptes pros
+
+> 🟦 Bâti le 2026-12-22, pas encore en production.
+
+En bas de page, deux barres à 100 % : la part des **comptes** par mode de
+paiement, et la part du **CA pro**. L'écart entre les deux dit quels modes
+pèsent plus que leur nombre. Dessous, l'évolution : une barre à 100 % par mois
+(12) ou par semaine (8), en comptes ou en CA.
+
+| Mode                             | Ce que c'est                                      |
+| -------------------------------- | ------------------------------------------------- |
+| Prélèvement SEPA, virement, lien | une commande au compte, et le moyen de son payeur |
+| Carte à la commande              | une commande encaissée en ligne                   |
+
+- **Les comptes pros qui ont commandé** sur la période. Les particuliers règlent
+  en ligne : ils n'y sont pas, comme dans « Par activité ».
+- **Un compte est compté une fois**, dans le mode qui porte le plus de son CA. Le
+  CA, lui, se range commande par commande : un mode peut donc avoir du CA et
+  aucun compte.
+- **Le moyen est celui du jour de la commande** : un client passé au virement en
+  décembre reste au prélèvement en novembre. Un site prend le moyen du payeur
+  copié sur sa commande.
+- **« Moyen à confirmer »** : un client au compte dont personne n'a dit comment il
+  règle, ni choix ni mandat signé. Il est facturé au prélèvement par défaut ; dès
+  qu'un choix existe, ses commandes passées se relisent au prélèvement.
+
 ### Ce qui compte, et ce qui ne compte pas
 
 | Compté                                                      | Pas compté                                  |
@@ -90,6 +116,16 @@ les factures ni la comptabilité.
   additionné par l'écran.
 - **Barres** : `GET /admin/growth/revenue/bars?grain=day|week|month`, une seule
   requête, les mêmes cases que le rapport (`domain/revenue/revenue-bars.ts`).
+- **Modes de paiement** : `GET /admin/growth/revenue/payment-modes` (les
+  paramètres du rapport) et `GET /admin/growth/revenue/payment-modes/trend?grain=week|month`,
+  contrat `packages/contracts/backoffice/src/revenue-payment-modes.ts`. Une
+  requête chacun, additionnée en base par compte et par mode ; le mode principal
+  se choisit dans `domain/revenue/revenue-payment-modes.ts`. Le moyen à la date
+  vient de la comptabilité
+  (`accounting/infrastructure/collection-means-at.sql.ts`, traduction de
+  `collectionMeansAt`). La facture, elle, prend le moyen de la période où la
+  commande est soldée : une commande passée juste avant un changement peut y
+  porter l'autre moyen.
 - **Périmètre** : les constantes de
   `apps/lfd-api/src/lafoliecoffee/growth/domain/revenue-scope.ts`, les mêmes que
   les autres lecteurs de CA. Le HT est le TTC moins la TVA, comme l'export des

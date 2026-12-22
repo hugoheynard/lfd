@@ -44,3 +44,44 @@
   margin: 0;
   color: var(--fold-color-text-secondary);
 }
+
+/* Au téléphone, l'encart et la barre des onglets vont d'un bord à l'autre, collés
+   au bandeau. Deux écarts à reprendre au-dessus : `fold-page-layout` en pose un
+   entre ses enfants, et le `router-outlet` de la coquille, vide, compte pour un.
+   La mise en page à rail perd ses retraits, que chaque bloc reprend pour lui. */
+.glued {
+  margin-block-start: calc(-2 * var(--fold-page-gap, 16px));
+
+  .fiche {
+    --fold-aside-layout-pad: 0 0 var(--fold-space-2xl);
+    --fold-aside-layout-pad-sm: 0 0 var(--fold-space-2xl);
+  }
+
+  fold-tab-panel,
+  app-activation-aside {
+    margin-inline: var(--fold-space-md);
+  }
+}
+
+/* La barre collée laisse son premier titre respirer. */
+.glued fold-tab-panel {
+  padding-block-start: var(--fold-space-md);
+}
+
+/* Premier enfant, `bleed` remonterait aussi du retrait haut de la page. */
+.checklist-band {
+  --fold-page-pad-top: 0px;
+}
+
+.checklist-fold {
+  --fold-disclosure-summary-color: var(--fold-color-warning-text);
+
+  background: var(--fold-color-warning-surface);
+  border-width: 0 0 1px;
+  border-color: var(--fold-color-warning-border);
+  border-radius: 0;
+}
+
+.checklist-line {
+  font-size: var(--fold-text-sm);
+}

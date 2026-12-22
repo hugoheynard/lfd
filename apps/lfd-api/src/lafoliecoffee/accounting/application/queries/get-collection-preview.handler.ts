@@ -13,6 +13,7 @@ import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { calendarCycleAt } from "../../domain/services/calendar-cycles.js";
 import type { DebitDraft } from "../../domain/services/collection-assembly.js";
+import { excludedOrderName } from "../../domain/services/excluded-order-name.js";
 import type { LotPayerRef } from "../../domain/services/lot-payer-modes.js";
 import { readLotPayerModes } from "../lot-payer-modes-support.js";
 import { CollectionAssemblyReaders } from "../collection-constitution-ports.js";
@@ -114,7 +115,11 @@ function toView(read: ReadAssembly): Omit<CollectionPreviewOpenView, "payerModes
     ({ order, reason }) => ({
       orderId: order.orderId,
       orderNumber: order.orderNumber,
-      companyName: read.companyNames.get(order.companyId) ?? order.companyId,
+      companyName: excludedOrderName({
+        legalName: read.companyNames.get(order.companyId),
+        payerLegalName:
+          order.billedCompanyId === null ? undefined : read.companyNames.get(order.billedCompanyId),
+      }),
       placedAt: order.placedAt.toISOString(),
       amountCents: order.totalCents,
       reason,

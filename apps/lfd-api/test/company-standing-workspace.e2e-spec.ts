@@ -1,6 +1,6 @@
 /**
  * E2E de **l'espace de travail d'un héritier** (plan
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, R4, R5) — le
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`) — le
  * mur tenant, côté résolution de la société.
  *
  * Ce que seul l'e2e prouve : le `Principal` relu en base porte les sites

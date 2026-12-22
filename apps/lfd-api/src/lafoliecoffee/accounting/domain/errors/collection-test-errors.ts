@@ -8,7 +8,7 @@ import type { BankExportExclusionReason } from "../ports/mandates-for-bank-expor
 
 /**
  * Les refus du **prélèvement d'essai** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`). Lus
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis). Lus
  * par la comptabilité sans le code sous les yeux : chacun nomme le cas et le
  * geste de sortie. Aucun ne porte d'IBAN — un message part au client HTTP tel
  * quel.

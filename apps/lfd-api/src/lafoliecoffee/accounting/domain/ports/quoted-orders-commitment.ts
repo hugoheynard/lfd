@@ -14,7 +14,7 @@ export interface QuotedCommitmentReceipt {
  * `plan-clients-publics-chorus.md`, § 6 sexies, QD6, v4 B1). Déclaré par la
  * comptabilité, implémenté par la commande, qui possède `orders` et la règle
  * (`OrderBudgetCommitment.acceptQuoted`) ; relié par
- * `appBootstrap/period-quote-commitment.module.ts`.
+ * `appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts`.
  *
  * Appelé dans la transaction de « Engagement reçu », sous le verrou des
  * lignes `orders` que le geste a pris : chaque commande doit être dans ce

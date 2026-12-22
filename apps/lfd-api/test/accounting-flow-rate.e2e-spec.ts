@@ -174,7 +174,7 @@ const COUNTER = "/admin/counter/particular-orders";
  * aujourd'hui, après la fin de son créneau — par les routes du comptoir,
  * comme dans `counter-particular-no-show.e2e-spec.ts`.
  */
-async function shopTillNoShow(): Promise<string> {
+async function shopTillNoShow(settlement?: Readonly<Record<string, unknown>>): Promise<string> {
   const particular = await createUser(ctx.prisma, { auth0Sub: "auth0|taux-particulier" });
   const site = jsonBody<CreatedPickupResponse>(
     await admin()
@@ -201,6 +201,7 @@ async function shopTillNoShow(): Promise<string> {
     requestedWindow: { start: "07:00", end: "08:00" },
     note: "",
     lines: [{ sku: "VIE-001-1", quantity: 6 }],
+    ...(settlement === undefined ? {} : { settlement }),
   };
   clock.pinned = new Date(placedDaysAgo(3));
   const seen = jsonBody<AdminOrderEstimateView>(
@@ -315,6 +316,33 @@ describe("le taux de commandes sans rattrapage", () => {
       rate: 100,
     });
   });
+
+  /**
+   * Régression : le SQL rangeait « au compte » tout lieu autre que `shop_till`
+   * (leur statut est `not_required`).
+   */
+  it.each([
+    ["prépayée en boutique — la même caisse", { venue: "shop_till_prepaid" }, "shop_till"],
+    [
+      "réglée par une application tierce",
+      { venue: "third_party_app", appName: "Uber Eats" },
+      "third_party_app",
+    ],
+  ])(
+    "🔴 une commande %s se range sous son règlement, jamais au compte",
+    async (_, settlement, expected) => {
+      await shopTillNoShow(settlement);
+
+      const view = await flowRate(addDays(today(), -7), addDays(today(), 1));
+
+      expect(view.detail.bySettlement.find((row) => row.settlement === expected)).toMatchObject({
+        served: 1,
+      });
+      expect(view.detail.bySettlement.find((row) => row.settlement === "account")).toMatchObject({
+        served: 0,
+      });
+    },
+  );
 
   it("🔴 une période qui finit avant le jour de mesure est « non mesurée », sans taux", async () => {
     const view = await flowRate(

@@ -539,7 +539,7 @@ export class AccountExistsUnderAnotherSignInError extends BusinessError {
 /**
  * **Le compte tiers présenté ouvre déjà un AUTRE compte chez nous.**
  *
- * 🔴 Le refus qui compte (plan `plan-rattachement-depuis-le-profil.md`, R3).
+ * 🔴 Le refus qui compte (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * Sans lui, rattacher absorberait l'identité secondaire dans ce compte-ci : le
  * `sub` de l'autre compte ne produirait plus jamais de jeton, sa ligne
  * deviendrait inatteignable — avec ses commandes et son historique — et
@@ -689,8 +689,8 @@ export class DeliveryAddressBookStaleError extends BusinessError {
 /**
  * La fiche invité visée par une ouverture d'accès est devenue un compte
  * **entre-temps** : la personne est entrée elle-même, par code ou par Google,
- * pendant que le commercial ouvrait son accès (R1 du plan
- * `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`, 2026-10-11).
+ * pendant que le commercial ouvrait son accès (
+ * `comptabilite/fidelite/points-de-fidelite.md`, 2026-10-11).
  *
  * Écraser son `sub` par l'identité à mot de passe la mettrait dehors du compte
  * qu'elle vient d'ouvrir. On refuse, et le même geste, refait, la trouve

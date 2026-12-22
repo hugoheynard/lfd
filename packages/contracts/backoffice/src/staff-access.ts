@@ -84,7 +84,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **La matrice des allergènes** — la lire et l'exporter (JSON, tableur,
    * PDF), en lecture seule (Hugo, 2026-10-20,
-   * `documentation/pim/plan-matrice-des-allergenes.md` §2). Un droit à elle,
+   * `documentation/pim/la-matrice-des-allergenes.md`). Un droit à elle,
    * et pas `pim_catalog` : afficher la matrice au comptoir n'est pas rédiger
    * une fiche. Il s'accorde à l'écran ; la graine ne le donne qu'à
    * l'administrateur.
@@ -118,14 +118,14 @@ export const staffResourceSchema = z.enum([
    * 🔴 Elle ouvrait cinq métiers jusqu'au 2026-10-01 : les commandes, le plan
    * du soir, la fiche d'atelier, le colisage et le retrait au comptoir — si
    * bien que coliser emportait le droit de passer une commande. Chaque geste a
-   * désormais sa ressource (`documentation/livraisons/droits/plan-droits-par-geste.md`).
+   * désormais sa ressource (`documentation/livraisons/droits/droits-par-geste.md`).
    */
   "b2b_orders",
   /**
    * **Passer une commande pour un client pro** — le devis, le brouillon, ce
    * qu'on peut lui vendre et son historique pour composer, puis la passation
    * (`POST /admin/orders`). Sortie de `b2b_orders` le 2026-10-01 (plan
-   * `plan-droits-par-geste.md`, 5.1 bis).
+   * `droits-par-geste.md`, 5.1 bis).
    *
    * Une ressource à **une action utile** : `write`. Il n'y a rien à « lire »
    * dans le geste de passer une commande — les routes de lecture qu'il ouvre
@@ -159,7 +159,7 @@ export const staffResourceSchema = z.enum([
   "b2b_orders_shortfall",
   /**
    * **Le visa des commandes** — `POST /admin/orders/:id/review` et
-   * `…/review/withdraw` (`documentation/commandes/back-office/plan-visa-des-commandes.md`).
+   * `…/review/withdraw` (`documentation/commandes/back-office/le-visa-des-commandes.md`).
    * Un commercial relit et vise une commande qu'un client pro a passée seul :
    * une trace, rien ne se bloque. La lecture ouvre l'onglet « À vérifier » ;
    * accordée à l'écran, aucune migration ne la donne à un rôle.
@@ -280,8 +280,8 @@ export const staffResourceSchema = z.enum([
   /**
    * **La finance de la société** — l'espace Finance du back-office : entités
    * juridiques, factures, export VE3, Chorus Pro, liens de paiement (décidé par
-   * Hugo le 2026-12-10, `documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`,
-   * § 2.6). Elle ouvre l'espace, elle ne remplace pas les murs plus étroits
+   * Hugo le 2026-12-10, `documentation/comptabilite/les-espaces-du-back-office.md`,
+   * § « Le droit `company_finance` »). Elle ouvre l'espace, elle ne remplace pas les murs plus étroits
    * (`pay_link_test`, `staff_access`). Tant que la bascule n'est pas faite, les
    * routes que seul cet espace lit l'acceptent À CÔTÉ de leur droit actuel.
    * Accordée à l'écran.
@@ -365,7 +365,7 @@ export const staffResourceSchema = z.enum([
    * **Le prélèvement d'essai** — déclarer nos établissements, générer un
    * fichier `pain.008` d'essai sur l'un d'eux, le télécharger, marquer un essai
    * remboursé (2026-10-22,
-   * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`).
+   * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
    *
    * Distincte de `b2b_accounting` : c'est la ressource la plus dangereuse du
    * bloc, elle fabrique un fichier de débit réel hors de tout lot. La graine ne
@@ -444,7 +444,7 @@ export const staffResourceSchema = z.enum([
    * pour tester en production.
    *
    * Une ressource à elle, et pas `b2b_settings` (décidé le 2026-09-14, plan
-   * `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.4) : ouvrir ou couper
+   * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ») : ouvrir ou couper
    * la vente en ligne pèse plus que corriger une zone de livraison. L'un change
    * un frais pour un secteur ; l'autre décide si quelqu'un peut commander.
    */
@@ -470,8 +470,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **Le légal** — les mentions de la boutique (mentions légales, CGV
    * particuliers et professionnels, confidentialité, cookies, accessibilité)
-   * et le PDF de référence des CGV (`documentation/legal/plan-cgv-par-audience.md`,
-   * C0). Détachée de `b2b_settings` le 2026-10-15 : le commercial qui règle
+   * et le PDF de référence des CGV (`documentation/legal/cgv-par-audience.md`, « Le droit `lfc_legal` »). Détachée de `b2b_settings` le 2026-10-15 : le commercial qui règle
    * les retraits n'a pas à voir une entrée « Légal ». Accordée à l'écran.
    */
   "lfc_legal",
@@ -511,7 +510,7 @@ export const staffResourceSchema = z.enum([
    * **Le sur mesure** — marquer un article sur mesure, régler sa visibilité
    * aux autres pros, le réserver à une société ou l'en retirer, et lire qui
    * en est réservataire. Détaché de `lfc_catalog` (Hugo, 2026-10-30,
-   * `documentation/catalogue/plan-articles-sur-mesure.md`) : décider du
+   * `documentation/catalogue/le-sur-mesure.md`) : décider du
    * masquage n'emporte pas de dire à qui un article est réservé. Elle
    * s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
    */
@@ -582,7 +581,7 @@ export const staffResourceSchema = z.enum([
 
   // ── `production.` — LE FOURNIL ──────────────────────────────────────────
   // Sortis de `b2b_orders` le 2026-10-01, un par geste
-  // (`documentation/livraisons/droits/plan-droits-par-geste.md`, DG-D1 et 5.1). La
+  // (`documentation/livraisons/droits/droits-par-geste.md`, DG-D1 et 5.1). La
   // version de journée du fournil s'ouvre à n'importe lequel des quatre.
   /**
    * **Le plan du soir** — l'état de la journée, le lot du jour, le prévisionnel.
@@ -646,7 +645,7 @@ export const staffResourceSchema = z.enum([
 
   // ── `delivery.` — LA LIVRAISON ──────────────────────────────────────────
   // Un droit par geste, créé quand son écran existe (Hugo, 2026-09-29 —
-  // `documentation/livraisons/tournees/plan-preparation-de-tournee.md`, Q7/Q8) : une
+  // `documentation/livraisons/tournees/preparer-la-tournee.md`, Q7/Q8) : une
   // valeur de cette liste ne se retire pas, un droit créé pour un lot jamais
   // bâti resterait pour toujours.
   /**
@@ -718,7 +717,7 @@ export const staffResourceSchema = z.enum([
    *
    * Le rôle `livreur` n'a pas de valeur `StaffRole` : il vit par sa clé en
    * base, créé à l'écran — sa migration a été retirée avant la mise en ligne
-   * (2026-10-01, `plan-droits-par-geste.md`, DG-D6). Le réglage visé lui
+   * (2026-10-01, `droits-par-geste.md`, DG-D6). Le réglage visé lui
    * donne ce droit ET `delivery_doorstep`, les gestes à la porte (AP-D9) :
    * deux ressources sur le même rôle, accordées à l'écran
    * (`tableau-droits-livraison.md`). Pas `delivery_loading` : celui-là ouvre
@@ -747,7 +746,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **Les procédures de livraison**, côté staff — les étapes et leurs photos
    * sur la fiche d'un client. Sorties de `b2b_companies` le 2026-10-01 (plan
-   * `plan-droits-par-geste.md`, DG-D1).
+   * `droits-par-geste.md`, DG-D1).
    */
   "delivery_procedures",
   /**
@@ -835,7 +834,7 @@ export const staffResourceSchema = z.enum([
   "ops_health",
   /**
    * **Les opérations après déploiement** — les reprises de données qu'un
-   * déploiement laisse à faire (`documentation/ops/plan-operations-apres-deploiement.md`).
+   * déploiement laisse à faire (`documentation/ops/les-operations-apres-deploiement.md`).
    * `read` : voir la liste et SIMULER ; `write` : APPLIQUER, c'est-à-dire
    * écrire en production. Aucune migration ne l'accorde : il se règle à
    * l'écran, avant le déploiement qui en a besoin (§ 7.9).
@@ -862,7 +861,7 @@ export const staffResourceSchema = z.enum([
   "exports",
   /**
    * **Les événements** — la table des événements, leur détail et leurs
-   * fiches de fonction (`documentation/evenements/plan-evenements.md`).
+   * fiches de fonction (`documentation/evenements/les-evenements.md`).
    * `read` : voir la table et le détail, télécharger une fiche ; `write` :
    * créer, renommer, déplacer, déposer, retirer. Sans préfixe : la clé est le
    * nom du bloc, transverse aux applications. Ajoutée sans être accordée :
@@ -872,7 +871,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **Le catalogue de la Folie Shop** — tailles, couleurs, catégories,
    * produits et déclinaisons du textile et des goodies
-   * (`documentation/folie-shop/plan-catalogue.md`, § 8). Une autre
+   * (`documentation/folie-shop/le-catalogue.md`, § 8). Une autre
    * application que le café : préfixée par son bloc, aucun droit du café ne
    * l'ouvre. Ajoutée sans être accordée : elle s'accorde à l'écran ; la
    * graine ne la donne qu'à l'administrateur.
@@ -1218,7 +1217,7 @@ export type RoleGrants = Partial<Readonly<Record<StaffResource, StaffAction>>>;
  * resserre. Tout le reste est un élargissement ou une reconduction.
  *
  * 🔴 **Une GRAINE, plus une source ni un miroir** (2026-10-01,
- * `documentation/livraisons/droits/plan-droits-par-geste.md`, DG-D5 et 5.2). Le
+ * `documentation/livraisons/droits/droits-par-geste.md`, DG-D5 et 5.2). Le
  * runtime ne la lit plus : une fiche résout ses droits par la définition de
  * son rôle en base (`staff_users.role_key` est `NOT NULL`). Elle ne sert qu'à
  * semer une base vierge : celle des e2e à chaque remise à zéro, et une base de

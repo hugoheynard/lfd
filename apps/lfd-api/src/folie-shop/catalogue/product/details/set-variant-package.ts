@@ -24,7 +24,7 @@ export class SetVariantPackageCommand {
 
 /**
  * Pose le colis d'une déclinaison — ses dimensions et son poids — ou, avec
- * `null`, la rend au colis par défaut de sa catégorie (`plan-catalogue.md`,
+ * `null`, la rend au colis par défaut de sa catégorie (`le-catalogue.md`,
  * § 5.4, § 5.6). Le même colis renvoyé ne s'écrit pas.
  */
 @CommandHandler(SetVariantPackageCommand)

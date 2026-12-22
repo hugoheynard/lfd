@@ -56,7 +56,7 @@ import { PrismaUndeliveredStopsReader } from "./infrastructure/prisma-undelivere
  *
  * « Commande déposée » (B1, « Remis au client » jusqu'au 2026-10-25) et « Déposé avec preuve » (B2) s'y ajoutent, sur
  * un même `DoorstepHandover` : `DoorstepHandoverAttestor`
- * vient du fil du retrait (`appBootstrap/delivery-handover-feed.module.ts`).
+ * vient du fil du retrait (`appBootstrap/wiring/delivery/delivery-handover-feed.module.ts`).
  *
  * La décision du commercial (B3) s'y ajoute : son ouverture au signalement,
  * la liste « À décider » et les deux réponses, sous `delivery_decisions`
@@ -66,7 +66,7 @@ import { PrismaUndeliveredStopsReader } from "./infrastructure/prisma-undelivere
  * d'avance (B3 bis, `StopDecisionBySetting`) s'applique au signalement même.
  *
  * `DeliveryOrderStatesReader` vient du fil du commerce
- * (`appBootstrap/delivery-feed.module.ts`) ; `ProductionDocumentStore` du
+ * (`appBootstrap/wiring/delivery/delivery-feed.module.ts`) ; `ProductionDocumentStore` du
  * `ContextModule` global ; `DriverRoundsReader` de `driver.providers.ts`.
  */
 export const DOORSTEP_CONTROLLERS: readonly Type[] = [

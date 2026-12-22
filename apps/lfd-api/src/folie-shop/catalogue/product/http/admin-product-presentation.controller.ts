@@ -19,7 +19,7 @@ import {
 
 /**
  * **Ce qu'un produit de la Folie Shop montre** : sa fiche textile, sa coupe,
- * sa galerie générale et la galerie de chaque couleur (`plan-catalogue.md`,
+ * sa galerie générale et la galerie de chaque couleur (`le-catalogue.md`,
  * § 5.4, § 5.5, § 5.8). Chaque geste pose une valeur entière ; la lecture du
  * produit (`GET /folie-shop/admin/products/:id`) les rend, et les listes
  * fermées se lisent sur `GET /folie-shop/admin/garment-vocabulary`.

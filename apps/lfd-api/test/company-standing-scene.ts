@@ -4,7 +4,7 @@ import { company, customer, member } from "./order-customer-cancel-scene.js";
 
 /**
  * **La famille des e2e de S6** (plan
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, §3) : un
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`) : un
  * principal, deux sites frères, un détenteur par société, et les héritiers du
  * principal. Rattachements ACCEPTÉS, semés par Prisma (dette de
  * `test/factories.ts`) ; tous les gestes passent par HTTP.

@@ -12,7 +12,7 @@ export class UnpublishProductCommand {
 }
 
 /**
- * **Sort le produit de la boutique** (`plan-catalogue.md`, § 5.7) : une
+ * **Sort le produit de la boutique** (`le-catalogue.md`, § 5.7) : une
  * pause, il redevient brouillon et se republie quand on veut. Refusé sur un
  * produit qui n'est pas en ligne (409).
  */

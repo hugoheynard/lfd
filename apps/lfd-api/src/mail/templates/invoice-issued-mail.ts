@@ -46,6 +46,13 @@ export interface InvoiceIssuedMailData {
    * (décidé par Hugo le 2026-11-12).
    */
   readonly bankTransferReference: string | null;
+  /**
+   * La page de paiement d'une facture à payer par carte, par son lien ;
+   * `null` (ou absent d'une demande rangée avant) pour tout autre moyen, ou
+   * quand le lien n'est plus vivant. Présente, elle remplace « Mes factures »
+   * comme bouton.
+   */
+  readonly payByCardUrl?: string | null;
   /** Le lien vers « Mes factures » ; vide quand l'origine de la boutique n'est pas connue. */
   readonly invoicesUrl: string;
   /** Le PDF/A-3 Factur-X de la facture, ou `null` : rendu en échec, l'e-mail part sans. */
@@ -91,7 +98,7 @@ export function renderInvoiceIssuedMail(
       title,
       body: bodyOf(data, copy),
       rows: rowsOf(data, copy),
-      ...(data.invoicesUrl === "" ? {} : { cta: { label: copy.cta, url: data.invoicesUrl } }),
+      ...ctaOf(data, copy),
       footer: data.accountless === true ? copy.accountlessFooter : copy.footer,
     }),
     ...(data.document === null
@@ -140,8 +147,26 @@ function dueValueOf(data: InvoiceIssuedMailData, copy: InvoiceIssuedCopy): strin
   return days === null ? data.dueOn : fill(copy.publicDue, { days: String(days) });
 }
 
-/** La ligne « Règlement » : le virement et sa référence, sinon le moyen figé, sinon rien. */
+/** Le bouton : payer la facture par son lien, sinon « Mes factures », sinon aucun. */
+function ctaOf(
+  data: InvoiceIssuedMailData,
+  copy: InvoiceIssuedCopy,
+): { readonly cta?: { readonly label: string; readonly url: string } } {
+  const payUrl = data.payByCardUrl ?? null;
+  if (payUrl !== null) {
+    return { cta: { label: copy.payCta, url: payUrl } };
+  }
+  return data.invoicesUrl === "" ? {} : { cta: { label: copy.cta, url: data.invoicesUrl } };
+}
+
+/**
+ * La ligne « Règlement » : la carte par son lien, le virement et sa
+ * référence, sinon le moyen figé, sinon rien.
+ */
 function paymentRow(data: InvoiceIssuedMailData, copy: InvoiceIssuedCopy): readonly LayoutRow[] {
+  if ((data.payByCardUrl ?? null) !== null) {
+    return [{ label: copy.paymentLabel, value: fill(copy.cardLink, { due: data.dueOn }) }];
+  }
   if (data.bankTransferReference !== null && (data.publicPaymentDeadlineDays ?? null) !== null) {
     const value = fill(copy.publicBankTransfer, { number: data.bankTransferReference });
     return [{ label: copy.paymentLabel, value }];

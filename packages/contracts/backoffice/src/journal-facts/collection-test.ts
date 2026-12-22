@@ -4,7 +4,7 @@ import { cents, day, fact, named, payload, subjectLabel } from "./fact.js";
 
 /**
  * **Le prélèvement d'essai et nos établissements** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`) —
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis) —
  * rangés dans la famille `accounting`, où l'étale `accounting.ts`.
  *
  * Sujet : la SOCIÉTÉ (`company`), nommée par sa raison sociale — un essai se

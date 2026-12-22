@@ -71,7 +71,7 @@ export abstract class CompletedOrderReader {
   /**
    * Le même parcours, borné aux commandes PASSÉES par cette personne
    * (`placed_by_user_id`) — le crédit immédiat d'une fiche invité qui vient de
-   * devenir un compte (plan `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`, §7).
+   * devenir un compte (`comptabilite/fidelite/points-de-fidelite.md`, § 4 ter).
    */
   abstract listCompletedPlacedBy(
     userId: string,

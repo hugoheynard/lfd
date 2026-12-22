@@ -1,0 +1,50 @@
+/// La FACTURE DES PAIEMENTS PAR CARTE d'un payeur chez une entité — une par
+/// commande (`per_order`) ou regroupée par période de son mode (`per_period`)
+/// (`plan-facture-carte-regroupee.md`, § 3.1). Son PROPRE historique,
+/// append-only comme `payer_collection_means` : il ne crée aucune clôture, il
+/// lit celles du mode du payeur pour se dater. AUCUNE ligne = `per_order`.
+/// Le motif est obligatoire. Déclencheur append-only, CHECK et index unique
+/// partiel : dans le `migration.sql` (`20261226100000_facture_carte_regroupee`).
+/// Propriétaire : `src/lafoliecoffee/accounting/`.
+model PayerCardInvoicing {
+  id                 String    @id
+  legalEntityId      String    @map("legal_entity_id")
+  /// Opaque, comme `payer_collection_means.payer_company_id` ; l'entité aussi.
+  payerCompanyId     String    @map("payer_company_id")
+  effectiveFrom      DateTime  @map("effective_from") @db.Timestamptz(3)
+  /// `per_order` | `per_period`.
+  grouping           String
+  reason             String
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancelledByStaffId String?   @map("cancelled_by_staff_id")
+  createdAt          DateTime  @map("created_at") @db.Timestamptz(3)
+  createdByStaffId   String    @map("created_by_staff_id")
+
+  @@index([legalEntityId, payerCompanyId, effectiveFrom], map: "payer_card_invoicing_entity_payer_effective_from_idx")
+  @@map("payer_card_invoicing")
+  @@schema("public")
+}
+
+/// **L'issue de la facture regroupée d'un payeur pour UNE clôture**
+/// (`plan-facture-carte-regroupee.md`, § 8.3) : émise, vide (aucune commande)
+/// ou signalée. Distincte de `invoice_monthly_outcome`. Une issue `issued` ne
+/// se défait pas (déclencheur `card_grouped_invoice_outcome_final`).
+/// Propriétaire : `src/lafoliecoffee/accounting/`.
+model CardGroupedInvoiceOutcome {
+  legalEntityId  String   @map("legal_entity_id")
+  /// Opaque.
+  payerCompanyId String   @map("payer_company_id")
+  periodClosesAt DateTime @map("period_closes_at") @db.Timestamptz(3)
+  /// `issued` | `empty` | `blocked` (CHECK en base).
+  outcome        String
+  invoiceId      String?  @unique @map("invoice_id")
+  invoice        Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// Le refus, en clair, pour `blocked`.
+  message        String?
+  recordedAt     DateTime @map("recorded_at") @db.Timestamptz(3)
+  updatedAt      DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([legalEntityId, payerCompanyId, periodClosesAt])
+  @@map("card_grouped_invoice_outcome")
+  @@schema("public")
+}

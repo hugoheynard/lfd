@@ -13,9 +13,7 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
-  BILLING_RHYTHM_KIND_LABELS,
   DEFERRED_TERM_LABELS,
-  deferredTermSchema,
   MANDATE_STATUS_LABELS,
   publicPaymentDeadlineDays,
   SEPA_SCHEME_LABELS,
@@ -23,7 +21,6 @@ import {
   type CompanyBankAccountView,
   type DeferredTerm,
   type MintBlocker,
-  type PayerBillingModeView,
   type PaymentMandateView,
 } from '@lfd/contracts';
 import {
@@ -32,17 +29,15 @@ import {
   FoldCalloutComponent,
   FoldDateComponent,
   FoldCardComponent,
-  FoldDangerZoneComponent,
   FoldElementTitleComponent,
-  FoldInlineConfirmComponent,
   FoldPanelHostService,
   FoldPageSectionComponent,
-  FoldTimelineComponent,
-  type FoldTimelineNode,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
+  type FoldTabItem,
 } from 'fold-ng';
 
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
-import { longDay } from '../../comptabilite/collection-month-wording';
 import { saveBlob } from '../../shared/download/save-blob';
 import { PayerBillingModeCard } from '../payer-billing-mode-card/payer-billing-mode-card';
 import {
@@ -52,39 +47,30 @@ import {
 import { ProofPanel, type ProofPanelData } from '../proof-panel/proof-panel';
 import { BankAccountSection } from '../bank-account-section/bank-account-section';
 import { BankTransferMeans } from '../bank-transfer-means/bank-transfer-means';
-import {
-  CollectionMeansChoice,
-  type ShownCollectionMeans,
-} from '../collection-means-choice/collection-means-choice';
+import { type ShownCollectionMeans } from '../collection-means-choice/collection-means-choice';
 import { MandateOptionsSection } from '../mandate-options-section/mandate-options-section';
 import { NotifyService } from '../../notify.service';
 import { MandatesService } from '../mandat/mandates.service';
 import { mintBlockerLines } from '../mandat/mint-blockers';
+import type { InitialCollectionMeansView } from '@lfd/backoffice-contracts';
+import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
+import { CollectionMeansCard } from '../collection-means-card/collection-means-card';
+import {
+  GrantAccountPanel,
+  type GrantAccountPanelData,
+} from '../grant-account-panel/grant-account-panel';
+import type {
+  PaymentRemoval,
+  PaymentRemovalKey,
+} from '../payment-removals-zone/payment-removals-zone';
 import { isProofConflict } from '../mandat/proof-conflict';
 
-/** Une ligne de la section : un moyen de règlement, et où il en est. */
-interface PaymentMeanRow {
-  readonly term: DeferredTerm;
-  readonly label: string;
-  readonly granted: boolean;
-  /** Le client l'a demandé et il n'est pas encore accordé. */
-  readonly requested: boolean;
-}
+/** Les deux onglets de ce qu'un prélèvement demande. */
+type DebitSetupTab = 'bank' | 'mandate';
 
-/**
- * Un retrait possible, tel que la zone de danger l'affiche.
- *
- * `key` est soit un terme accordé, soit le mandat : une seule liste plutôt que
- * deux blocs, parce que du point de vue du client ce sont les mêmes dégâts —
- * quelque chose qu'il avait ne l'est plus.
- */
-interface DangerousAction {
-  readonly key: DeferredTerm | 'mandate';
-  readonly label: string;
-  readonly consequence: string;
-  readonly question: string;
-  /** Le mot exact à taper pour confirmer. */
-  readonly match: string;
+/** Le point d'un onglet où il manque quelque chose. */
+function missingDot(missing: boolean): Pick<FoldTabItem<DebitSetupTab>, 'dot' | 'dotLabel'> {
+  return missing ? { dot: 'warning', dotLabel: 'à compléter' } : {};
 }
 
 /**
@@ -132,7 +118,7 @@ const PROOF_REPLACED_ON_SIGN =
     DatePipe,
     BankAccountSection,
     BankTransferMeans,
-    CollectionMeansChoice,
+    CollectionMeansCard,
     MandateOptionsSection,
     FoldPageSectionComponent,
     FoldCardComponent,
@@ -140,19 +126,20 @@ const PROOF_REPLACED_ON_SIGN =
     FoldDateComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
-    FoldDangerZoneComponent,
     FoldElementTitleComponent,
-    FoldInlineConfirmComponent,
-    FoldTimelineComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
   ],
   templateUrl: './paiement-section.html',
   styleUrl: './paiement-section.scss',
 })
 export class PaiementSection {
   private readonly mandates = inject(MandatesService);
+  private readonly companies = inject(AdminCompaniesService);
   /** Les intentions des gestes du mandat (dépôt du scan, révocation) : un double clic ne refait rien. */
   private readonly mandateIntents = new GestureIntents();
   private readonly notify = inject(NotifyService);
+  private readonly panels = inject(FoldPanelHostService);
 
   /**
    * La société concernée ; `null` tant qu'elle n'existe pas (mode ouverture).
@@ -207,6 +194,8 @@ export class PaiementSection {
    * ses étapes « RIB du client » et « Mandat SEPA signé » en dépendent.
    */
   readonly debitSetupChange = output<void>();
+  /** On demande l'onglet Danger, où se retirent un crédit ou un mandat. */
+  readonly openRemovals = output<void>();
 
   protected readonly mandate = signal<PaymentMandateView | null>(null);
   /** Le schéma FIGÉ sur le mandat, pas celui de l'entité : c'est lui que le lot prélève. */
@@ -242,7 +231,7 @@ export class PaiementSection {
   protected readonly needsBank = computed(() =>
     this.blockerLines().some((line) => line.place === 'bank'),
   );
-  protected readonly busy = signal(false);
+  readonly busy = signal(false);
 
   constructor() {
     // La raison sociale et le SIREN sont LUS ici : quand le panneau d'identité
@@ -253,6 +242,13 @@ export class PaiementSection {
       this.siren();
       if (id !== null) {
         void this.load(id);
+      }
+    });
+    effect(() => {
+      const id = this.companyId();
+      this.grantedTerms();
+      if (id !== null) {
+        void this.loadMeans(id);
       }
     });
   }
@@ -272,143 +268,111 @@ export class PaiementSection {
     this.bankRead = true;
   }
 
-  /** Amène l'étape du RIB sous les yeux : c'est là que se saisissent ses mentions. */
+  /** Amène l'onglet du RIB sous les yeux : c'est là que se saisissent ses mentions. */
   protected goToBank(): void {
-    this.bankStep()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.reveal('bank_account');
   }
 
-  private readonly bankStep = viewChild('bankStep', { read: ElementRef<HTMLElement> });
-  private readonly mandateStep = viewChild('mandateStep', { read: ElementRef<HTMLElement> });
+  private readonly debitSetup = viewChild('debitSetup', { read: ElementRef<HTMLElement> });
 
   /**
-   * Amène sous les yeux l'étape qu'une ligne de l'encart d'activation réclame —
-   * le RIB ou le mandat. Pas de panneau : les deux se règlent ici, en place.
+   * Amène sous les yeux ce qu'une ligne de l'encart d'activation réclame — le RIB
+   * ou le mandat, chacun dans son onglet.
    */
   reveal(step: 'bank_account' | 'mandate'): void {
-    const target = step === 'bank_account' ? this.bankStep() : this.mandateStep();
-    target?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.chosenTab.set(step === 'bank_account' ? 'bank' : 'mandate');
+    this.debitSetup()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /**
-   * Le mode de facturation du payeur, tel que la carte du mode l'a lu ;
-   * `null` tant qu'il n'est pas lu (ou pas lisible, faute du droit
-   * comptabilité). Le rythme du paiement au compte, c'est lui : le crédit
-   * accordé n'en porte aucun.
-   */
-  protected readonly billingMode = signal<PayerBillingModeView | null>(null);
+  /** L'onglet choisi à la main ; `null` : le premier où il manque quelque chose. */
+  protected readonly chosenTab = signal<DebitSetupTab | null>(null);
+  protected readonly setupTab = computed<DebitSetupTab>(
+    () =>
+      this.chosenTab() ?? (this.bankAccount() !== null && !this.debitable() ? 'mandate' : 'bank'),
+  );
+  protected readonly setupTabs = computed((): readonly FoldTabItem<DebitSetupTab>[] => [
+    { key: 'bank', label: 'Coordonnées bancaires', ...missingDot(this.bankAccount() === null) },
+    { key: 'mandate', label: 'Mandat', ...missingDot(!this.debitable()) },
+  ]);
 
-  /** Le rythme dit en clair — le mode en vigueur, et le programmé s'il y en a un. */
-  protected readonly rhythm = computed<string | null>(() => {
-    const view = this.billingMode();
-    if (view === null) {
-      return null;
+  /** Ce qui est choisi pour ce client, lu sous le droit sociétés ; `null` tant qu'on ne sait pas. */
+  protected readonly initialMeans = signal<InitialCollectionMeansView | null>(null);
+  protected readonly meansFailed = signal(false);
+  private readonly toConfirm = computed(() => this.initialMeans()?.toConfirm === true);
+
+  /** Où en est le dossier d'un client au compte. */
+  protected readonly dossier = computed<{ label: string; variant: 'success' | 'warning' }>(() => {
+    const ready = !this.toConfirm() && (this.withoutMandate() || this.debitable());
+    return ready
+      ? { label: 'Prêt', variant: 'success' }
+      : { label: 'À compléter', variant: 'warning' };
+  });
+
+  /** Accorder, ou confirmer le moyen : le même panneau, rien de coché. */
+  protected async openGrant(): Promise<void> {
+    const id = this.companyId();
+    if (id === null) {
+      return;
     }
-    const current = BILLING_RHYTHM_KIND_LABELS[view.mode];
-    const said = view.since === null ? `${current} (mode non choisi)` : current;
-    return view.scheduled === null
-      ? said
-      : `${said} — programmé : ${BILLING_RHYTHM_KIND_LABELS[view.scheduled.mode]}, à partir du ${longDay(view.scheduled.effectiveAt)}`;
-  });
+    const saved = await this.panels.open<GrantAccountPanelData, true>(GrantAccountPanel, {
+      disableClose: true,
+      data: {
+        companyId: id,
+        companyName: this.companyName(),
+        revision: this.company()?.revision ?? null,
+        onAccount: this.settlesOnAccount(),
+      },
+    }).closed;
+    if (saved === true) {
+      this.notify.success('Paiement au compte enregistré.');
+      await this.loadMeans(id);
+      this.debitSetupChange.emit();
+    }
+  }
 
-  protected readonly rows = computed<readonly PaymentMeanRow[]>(() => {
-    const granted = this.grantedTerms();
-    return deferredTermSchema.options.map((term) => ({
-      term,
-      label: DEFERRED_TERM_LABELS[term],
-      granted: granted.includes(term),
-      requested: this.requestedTerm() === term && !granted.includes(term),
-    }));
-  });
+  protected onMeansSaved(): void {
+    const id = this.companyId();
+    if (id !== null) {
+      void this.loadMeans(id);
+    }
+  }
 
-  /** Un crédit accordé signifie « facturé puis encaissé », donc un mandat à avoir. */
+  /** Sans réponse, la section ne dit rien du choix : elle n'invente ni moyen, ni « à confirmer ». */
+  private async loadMeans(id: string): Promise<void> {
+    this.meansFailed.set(false);
+    try {
+      this.initialMeans.set(await this.companies.initialCollectionMeans(id));
+    } catch {
+      this.meansFailed.set(true);
+      this.initialMeans.set(null);
+    }
+  }
+
   /**
    * Le moyen que le choix montre, et l'entité qui encaisse ; `null` tant
    * qu'il n'est pas lu (ou illisible) : la section montre alors le
    * prélèvement, comme avant que le virement existe.
    */
   protected readonly shownMeans = signal<ShownCollectionMeans | null>(null);
-  /** Le dessous suit le choix : le virement n'a ni RIB ni mandat. */
-  protected readonly byTransfer = computed(() => this.shownMeans()?.means === 'bank_transfer');
+  /** Le moyen montré : celui qu'on regarde, sinon le choisi, sinon le prélèvement. */
+  protected readonly means = computed(
+    () => this.shownMeans()?.means ?? this.initialMeans()?.chosen[0]?.means ?? 'sepa_debit',
+  );
+  /** Le dessous suit le choix : le virement et la carte par lien n'ont ni RIB ni mandat. */
+  protected readonly withoutMandate = computed(() => {
+    switch (this.means()) {
+      case 'sepa_debit':
+        return false;
+      case 'bank_transfer':
+      case 'card_link':
+        return true;
+    }
+  });
 
   protected readonly settlesOnAccount = computed(() => this.grantedTerms().length > 0);
 
   /** Un mandat sur lequel on peut prélever aujourd'hui. */
   protected readonly debitable = computed(() => this.mandate()?.status === 'active');
-
-  /**
-   * **La frise : les coordonnées, l'autorisation, l'ouverture.**
-   *
-   * Rail **vertical**, aucune
-   * icône de statut, et ce sont les **libellés qui portent l'état** — « Aucun RIB
-   * enregistré » plutôt qu'une pastille éteinte à côté de « RIB ». Un libellé
-   * qui change se lit sans avoir appris le code couleur, et il reste lisible
-   * quand on ne voit pas la pastille. Les icônes des nœuds, elles, ne disent
-   * pas l'état mais le **sujet** — et ce sont les mêmes que celles des trois
-   * titres d'étape en dessous, pour qu'on retrouve d'un coup d'œil à quel bloc
-   * chaque ligne de la frise renvoie.
-   *
-   * ⚠️ `credit-card`, `banknote`, `contracts`, `repeat` : des noms du jeu fold,
-   * vérifiés contre `FOLD_BUILTIN_ICONS`. `card` et `file` n'en font PAS partie,
-   * et le typecheck ne l'aurait pas dit — seul le build AOT lit les gabarits.
-   *
-   * 🔴 La frise **décrit**, elle ne commande pas. Aucune étape n'est verrouillée
-   * par la précédente : un commercial débloque un crédit devant son client et
-   * fait suivre le mandat. Bloquer le geste pour tenir une belle séquence ferait
-   * perdre la vente que la séquence sert — c'est ce que le callout « Rien pour
-   * encaisser » accompagne, au lieu de l'empêcher.
-   */
-  protected readonly steps = computed<readonly FoldTimelineNode[]>(() => {
-    const account = this.bankAccount();
-    const mandate = this.mandate();
-    const granted = this.grantedTerms();
-
-    return [
-      {
-        key: 'rib',
-        id: null,
-        icon: 'banknote',
-        label: account === null ? 'Aucun RIB enregistré' : `RIB enregistré — ••••${account.last4}`,
-        done: account !== null,
-      },
-      {
-        key: 'mandate',
-        id: null,
-        icon: 'contracts',
-        label: this.mandateStepLabel(mandate),
-        done: this.debitable(),
-      },
-      {
-        key: 'terms',
-        id: null,
-        icon: 'repeat',
-        label:
-          granted.length === 0
-            ? 'Paiement au compte non accordé'
-            : granted.map((term) => DEFERRED_TERM_LABELS[term]).join(', ') + ' — accordé',
-        done: granted.length > 0,
-      },
-    ];
-  });
-
-  /**
-   * Le libellé de l'étape du mandat, qui distingue trois états que la seule
-   * pastille confondrait : jamais signé, signé et actif, signé puis révoqué.
-   *
-   * Un mandat révoqué n'est PAS « aucun mandat » : il dit qu'on a eu
-   * l'autorisation et qu'on ne l'a plus, ce qui ne se répare pas du même geste.
-   */
-  private mandateStepLabel(mandate: PaymentMandateView | null): string {
-    if (mandate === null) {
-      return 'Aucun mandat de prélèvement';
-    }
-    // Les quatre chiffres n'existent que sur un mandat Stripe ; un mandat frappé
-    // ici n'en a pas. On nomme donc par la RUM, qui est toujours renseignée.
-    const suffix = mandate.last4 === '' ? mandate.reference : `••••${mandate.last4}`;
-    if (mandate.status === 'active') {
-      return `Mandat signé, actif — ${suffix}`;
-    }
-    return `Mandat ${MANDATE_STATUS_LABELS[mandate.status].toLowerCase()} — ${suffix}`;
-  }
 
   protected readonly statusLabel = computed(() => {
     const status = this.mandate()?.status;
@@ -420,7 +384,11 @@ export class PaiementSection {
    * danger du tout : une section « dangereuse » toujours affichée cesse d'être
    * lue au bout de trois fiches.
    */
-  protected readonly dangerous = computed<readonly DangerousAction[]>(() => {
+  readonly dangerous = computed<readonly PaymentRemoval[]>(() => {
+    // Un organisme public n'a qu'un moyen, qui ne se retire pas.
+    if (this.publicDeadline() !== null) {
+      return [];
+    }
     const credits = this.grantedTerms().map((term) => ({
       key: term,
       // On retire un RÉGIME — le paiement au compte —, pas une somme : le mot
@@ -483,7 +451,7 @@ export class PaiementSection {
   }
 
   /** Exécute un retrait confirmé de la zone de danger. */
-  protected async runDanger(key: DeferredTerm | 'mandate'): Promise<void> {
+  async runDanger(key: PaymentRemovalKey): Promise<void> {
     if (key === 'mandate') {
       await this.revoke();
       return;
@@ -593,8 +561,6 @@ export class PaiementSection {
     }
   }
 
-  private readonly panels = inject(FoldPanelHostService);
-
   /**
    * Ouvre le mandat émis — le voir, le télécharger, l'envoyer au client.
    *
@@ -625,28 +591,12 @@ export class PaiementSection {
   }
 
   /**
-   * Amène la zone de danger sous les yeux, plutôt que d'y dupliquer le geste.
-   *
-   * La révocation vit en bas de la fiche, derrière un mot à retaper — c'est
-   * voulu : une section dangereuse toujours visible cesse d'être lue. Mais elle
-   * était **introuvable depuis le mandat**, qui est l'endroit où l'on se pose la
-   * question. Le bouton ne révoque donc pas : il conduit.
-   *
-   * `smooth` et non un saut : un déplacement instantané vers une zone rouge fait
-   * croire à un changement d'écran, et on cherche alors ce qu'on vient de
-   * casser.
+   * Conduit à la zone de danger, plutôt que d'y dupliquer le geste : la question
+   * se pose devant le mandat, la révocation se confirme dans l'onglet Danger.
    */
   protected goToRevoke(): void {
-    this.dangerZone()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.openRemovals.emit();
   }
-
-  /**
-   * ⚠️ `viewChild` et non une référence de gabarit passée en paramètre : la zone
-   * de danger vit dans un `@if`, donc dans une vue imbriquée, et sa référence
-   * n'est pas visible depuis le bloc du mandat. Le compilateur le dit — encore
-   * faut-il ne pas prendre son refus pour un caprice.
-   */
-  private readonly dangerZone = viewChild('dangerZone', { read: ElementRef<HTMLElement> });
 
   /** La date saisie pour la signature — `AAAA-MM-JJ`, celle du papier. */
   protected readonly signedAt = signal('');

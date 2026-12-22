@@ -4303,6 +4303,34 @@
           "variables": []
         },
         {
+          "key": "cart.orderNote",
+          "fr": "Un mot pour nous",
+          "en": "A note for us",
+          "it": "Una nota per noi",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteHint",
+          "fr": "Une précision pour l’équipe : la porte, l’heure, la découpe…",
+          "en": "Anything the team should know: the door, the time, the slicing…",
+          "it": "Una precisazione per il team: la porta, l’orario, il taglio…",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteOptional",
+          "fr": "facultatif",
+          "en": "optional",
+          "it": "facoltativo",
+          "variables": []
+        },
+        {
+          "key": "cart.orderNoteTooLong",
+          "fr": "Votre mot tient en 1 000 caractères au plus.",
+          "en": "Your note is 1,000 characters at most.",
+          "it": "La vostra nota ha al massimo 1.000 caratteri.",
+          "variables": []
+        },
+        {
           "key": "cart.closeEmpty",
           "fr": "Fermer",
           "en": "Close",
@@ -5660,6 +5688,13 @@
           "en": "{name} (new tab)",
           "it": "{name} (nuova scheda)",
           "variables": ["name"]
+        },
+        {
+          "key": "nav.legalMentions",
+          "fr": "Mentions",
+          "en": "Legal notices",
+          "it": "Note legali",
+          "variables": []
         },
         {
           "key": "nav.newOrder",
@@ -7237,6 +7272,48 @@
           "variables": []
         },
         {
+          "key": "orders.payShopTillPrepaid",
+          "fr": "Réglée en boutique",
+          "en": "Paid at the shop",
+          "it": "Pagato in negozio",
+          "variables": []
+        },
+        {
+          "key": "orders.payShopTillPrepaidNote",
+          "fr": "à la caisse de la boutique, rien à régler au retrait",
+          "en": "at the shop till, nothing to pay on collection",
+          "it": "alla cassa del negozio, nulla da pagare al ritiro",
+          "variables": []
+        },
+        {
+          "key": "orders.payThirdPartyApp",
+          "fr": "Réglée par une application",
+          "en": "Paid through an app",
+          "it": "Pagato tramite un’app",
+          "variables": []
+        },
+        {
+          "key": "orders.payThirdPartyAppNote",
+          "fr": "dans l’application où vous l’avez passée",
+          "en": "in the app you ordered with",
+          "it": "nell’app con cui hai ordinato",
+          "variables": []
+        },
+        {
+          "key": "orders.payOffline",
+          "fr": "Réglée hors ligne",
+          "en": "Paid offline",
+          "it": "Pagato offline",
+          "variables": []
+        },
+        {
+          "key": "orders.payOfflineNote",
+          "fr": "hors de notre site",
+          "en": "outside our website",
+          "it": "fuori dal nostro sito",
+          "variables": []
+        },
+        {
           "key": "orders.payInHouse",
           "fr": "Commande interne",
           "en": "Internal order",
@@ -8374,6 +8451,13 @@
           "fr": "Échéance",
           "en": "Due date",
           "it": "Scadenza",
+          "variables": []
+        },
+        {
+          "key": "payLink.overdue",
+          "fr": "En retard",
+          "en": "Overdue",
+          "it": "In ritardo",
           "variables": []
         },
         {
@@ -10699,6 +10783,13 @@
           "variables": []
         },
         {
+          "key": "account.termGrantedCardLinkSub",
+          "fr": "Paiement au compte, par carte bancaire : chaque facture arrive avec son lien de paiement, à régler avant l’échéance (Mes factures).",
+          "en": "Paid on account, by card: each invoice comes with its payment link, to be paid before the due date (My invoices).",
+          "it": "Pagamento su conto, con carta: ogni fattura arriva con il suo link di pagamento, da saldare entro la scadenza (Le mie fatture).",
+          "variables": []
+        },
+        {
           "key": "account.termRequestedSub",
           "fr": "Demande envoyée : votre commercial la valide.",
           "en": "Request sent: your sales contact will approve it.",
@@ -12107,6 +12198,27 @@
           "variables": []
         },
         {
+          "key": "account.invoices.statusCardExpected",
+          "fr": "Paiement par carte attendu",
+          "en": "Card payment expected",
+          "it": "Pagamento con carta atteso",
+          "variables": []
+        },
+        {
+          "key": "account.invoices.statusCardOverdue",
+          "fr": "Paiement par carte en retard, échéance passée",
+          "en": "Card payment overdue",
+          "it": "Pagamento con carta in ritardo",
+          "variables": []
+        },
+        {
+          "key": "account.invoices.payInvoice",
+          "fr": "Payer la facture",
+          "en": "Pay the invoice",
+          "it": "Paga la fattura",
+          "variables": []
+        },
+        {
           "key": "account.invoices.statusNothingDue",
           "fr": "Rien à régler",
           "en": "Nothing to pay",
@@ -12422,6 +12534,13 @@
           "en": "Paid by bank transfer on {date}",
           "it": "Pagata con bonifico il {date}",
           "variables": ["date"]
+        },
+        {
+          "key": "account.invoices.byCardLink",
+          "fr": "Par carte bancaire, sur son lien de paiement",
+          "en": "By card, through its payment link",
+          "it": "Con carta, tramite il suo link di pagamento",
+          "variables": []
         },
         {
           "key": "account.invoices.byTransfer",

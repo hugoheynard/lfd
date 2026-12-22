@@ -141,7 +141,7 @@ siteOverrides: { siteId, enabled | null }[] }`, agrégat
   `GET /me/external-order-number` sur la société du contexte.
 - **Le port** déclaré par `orders`, `ExternalOrderNumberPolicy.acceptsFor`,
   implémenté par `account` en une requête et relié dans
-  `appBootstrap/external-order-number-policy.module.ts`.
+  `appBootstrap/wiring/lafoliecoffee/external-order-number-policy.module.ts`.
 
 ## 2. La commande et la passation (contexte `orders`)
 
@@ -287,7 +287,7 @@ casserait le rendu d'une pièce pas encore rangée.
 ## 8. Les écrans
 
 - **Back-office** :
-  - fiche client, onglet Informations, carte
+  - fiche client, Informations › Facturation et paiement, carte
     `fiche-client/external-order-number-card/` (principal : deux cases et la
     liste des sites « Comme le principal / Oui / Non » ; site : sa valeur et
     son choix ; société seule : une case) ;

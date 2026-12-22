@@ -29,6 +29,7 @@ import type { IntendedSettlement } from "../../../domain/value-objects/intended-
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import { ensureShopTillStaysPickup } from "../services/shop-till-revision.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
+import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../../../domain/value-objects/order-buyer-kind.js";
 import type { OrderVatMethod } from "../../../domain/value-objects/order-vat-method.js";
 import type {
@@ -64,6 +65,12 @@ export interface RevisableOrder {
   readonly placedByStaffId: string | null;
   /** Figé à la passation et RELU ici : la révision ne connaît pas la route d'origine (§ 13.7). */
   readonly buyerKind: OrderBuyerKind;
+  /**
+   * Le public des promotions figé à la saisie d'une fiche, `null` : se lit
+   * avec `buyerKind`. Tout ce qui rechiffre la commande lit
+   * `promotionBuyerKindOf`, jamais le réglage du jour.
+   */
+  readonly promotionBuyerKind: PromotionBuyerKind | null;
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly totalCents: number;
@@ -72,7 +79,7 @@ export interface RevisableOrder {
    * pour que la commande reste offerte (`offerCarriedOn`).
    */
   readonly offer?: OrderOfferReason;
-  /** Où le règlement se fera hors de chez nous, figé à la passation — `shop_till`, ou `null`. */
+  /** Où le règlement se fait hors de chez nous, figé à la passation (`SettlementVenue`), ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
   /**
    * Le règlement voulu à la passation, `null` avant la colonne : une commande

@@ -30,7 +30,7 @@ import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decora
 /**
  * **Les grilles de tailles de la Folie Shop** — la grille elle-même : la
  * lister, la lire, la déclarer, la renommer, l'archiver, la restaurer, la
- * supprimer depuis l'archive (`plan-catalogue.md`, § 5.1 et § 5.7). Ses
+ * supprimer depuis l'archive (`le-catalogue.md`, § 5.1 et § 5.7). Ses
  * tailles ont leur contrôleur (`admin-sizes.controller.ts`).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/size-charts`.

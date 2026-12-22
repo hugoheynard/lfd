@@ -87,7 +87,7 @@ export class GetPrintOptionsHandler implements IQueryHandler<
         eventName,
       })),
       defaultCopies: { ...(copies ?? DossierCopySettings.defaults()).copies },
-      defaultParts: labels.houseParts,
+      defaultParts: [...labels.houseParts],
     };
   }
 

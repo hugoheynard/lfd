@@ -6,7 +6,7 @@ import type {
 
 /**
  * Les mots du sur mesure, partagés par l'article (catalogue publié) et la
- * fiche client (plan `plan-articles-sur-mesure.md`, § 7).
+ * fiche client (plan `le-sur-mesure.md`, § 7).
  */
 
 /** Ce que voient les autres professionnels d'un article réservé. */

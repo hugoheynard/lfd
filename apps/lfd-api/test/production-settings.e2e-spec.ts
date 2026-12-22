@@ -68,7 +68,7 @@ async function holderOf(key: string, grants: readonly RoleGrant[]): Promise<requ
 }
 
 /**
- * Depuis le 2026-10-21 (`limites-de-commande/plan-une-seule-heure.md` §5),
+ * Depuis le 2026-10-21 (`fournil/arret-du-plan.md` §5),
  * l'arrêt automatique n'est plus un réglage du fournil : il suit l'heure
  * limite générale, et la page le lit.
  */
@@ -94,6 +94,8 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         dossierCalendar: true,
         dossierSheetOrder: "reference",
         dossierHiddenParts: [],
+        dossierPublicPickupLayout: "sheets",
+        dossierDeliveryProcedure: false,
       },
       // Les exemplaires du dossier : un partout, deux BL.
       dossierCopies: {
@@ -105,6 +107,7 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         resupplies: 1,
         functionSheets: 1,
         crates: 1,
+        pickupTable: 1,
       },
     });
   });

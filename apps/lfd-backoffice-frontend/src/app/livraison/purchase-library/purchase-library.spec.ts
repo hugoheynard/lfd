@@ -10,13 +10,19 @@ import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import { BinTypeDialog, type BinTypeDialogData } from '../bin-type-dialog/bin-type-dialog';
 import { PurchaseLibraryService } from '../purchase-library.service';
 import { PurchaseVehicleCandidateDialog } from '../purchase-vehicle-candidate-dialog/purchase-vehicle-candidate-dialog';
+import { VehicleDialog, type VehicleDialogData } from '../vehicle-dialog/vehicle-dialog';
 import { PurchaseLibrary } from './purchase-library';
 
 const AUTHOR = { staffUserId: 's1', name: 'Hugo', role: 'admin' };
 
-function vehicle(id: string, archivedAt: string | null = null): PurchaseVehicleCandidateView {
+function vehicle(
+  id: string,
+  archivedAt: string | null = null,
+  purchasedAt: string | null = null,
+): PurchaseVehicleCandidateView {
   return {
     id,
     name: `Trafic ${id}`,
@@ -29,6 +35,8 @@ function vehicle(id: string, archivedAt: string | null = null): PurchaseVehicleC
     cargo: { lengthCm: 250, widthCm: 170, heightCm: 130, volumeLiters: 5525 },
     wheelArches: null,
     priceCentsExclVat: id === 'v1' ? 2_500_000 : null,
+    purchasedAt,
+    purchasedVehicleId: purchasedAt === null ? null : `veh_${id}`,
   };
 }
 
@@ -48,6 +56,8 @@ const BIN: PurchaseBinCandidateView = {
   maxStack: 5,
   supplier: 'Dupont',
   unitPriceCentsExclVat: 1250,
+  purchasedAt: null,
+  purchasedBinTypeId: null,
 };
 
 interface Wire {
@@ -56,6 +66,7 @@ interface Wire {
   archived: string[];
   refuse: string | null;
   opened: { component: unknown; data: unknown }[];
+  bought: string[];
 }
 
 let wire: Wire;
@@ -64,7 +75,7 @@ async function boot(
   vehicles: PurchaseVehicleCandidateView[] | null,
   grants: readonly StaffPermission[] = ['delivery_rounds:read', 'delivery_rounds:write'],
 ): Promise<ComponentFixture<PurchaseLibrary>> {
-  wire = { vehicles, reads: [], archived: [], refuse: null, opened: [] };
+  wire = { vehicles, reads: [], archived: [], refuse: null, opened: [], bought: [] };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [PurchaseLibrary],
@@ -79,6 +90,10 @@ async function boot(
               : Promise.resolve({ candidates: wire.vehicles });
           },
           binCandidates: () => Promise.resolve({ candidates: [BIN] }),
+          addVehicleToFleet: (id: string, _payload: unknown, intentKey: string) => {
+            wire.bought.push(`${id}:${intentKey}`);
+            return Promise.resolve();
+          },
           archiveVehicleCandidate: (id: string) => {
             wire.archived.push(id);
             return wire.refuse === null
@@ -186,5 +201,76 @@ describe('PurchaseLibrary', () => {
     const fixture = await boot(null);
     expect(host(fixture).querySelector('[data-vehicles-error]')).not.toBeNull();
     expect(host(fixture).querySelectorAll('[data-bin-candidate]')).toHaveLength(1);
+  });
+});
+
+describe('PurchaseLibrary — acheter un candidat (B6)', () => {
+  const BOTH: readonly StaffPermission[] = [
+    'delivery_rounds:read',
+    'delivery_rounds:write',
+    'delivery_settings:write',
+  ];
+
+  it('« Ajouter à la flotte » ouvre le formulaire du véhicule, pré-rempli du candidat', async () => {
+    const fixture = await boot([vehicle('v1')], BOTH);
+    host(fixture).querySelector<HTMLButtonElement>('[data-add-to-fleet]')?.click();
+    await settle(fixture);
+
+    expect(wire.opened).toHaveLength(1);
+    const [opened] = wire.opened;
+    expect(opened?.component).toBe(VehicleDialog);
+    const data = opened?.data as VehicleDialogData;
+    expect(data.purchase?.prefill).toMatchObject({
+      name: 'Trafic v1',
+      cargo: vehicle('v1').cargo,
+      wheelArches: null,
+      refrigeration: null,
+    });
+    await data.purchase?.send({ name: 'Trafic blanc' }, 'k1');
+    expect(wire.bought).toEqual(['v1:k1']);
+  });
+
+  it('« Mettre en service » ouvre le formulaire du type de bac, pré-rempli', async () => {
+    const fixture = await boot([], BOTH);
+    host(fixture).querySelector<HTMLButtonElement>('[data-put-into-service]')?.click();
+    await settle(fixture);
+
+    const [opened] = wire.opened;
+    expect(opened?.component).toBe(BinTypeDialog);
+    expect((opened?.data as BinTypeDialogData).purchase?.prefill).toMatchObject({
+      name: 'Caisse Dupont 50',
+      outer: BIN.outer,
+      inner: BIN.inner,
+      maxStack: 5,
+      divisible: false,
+    });
+  });
+
+  it('un candidat acheté dit « acheté le … » et n’a plus le bouton', async () => {
+    const fixture = await boot([vehicle('v1', null, '2026-03-02T10:00:00.000Z')], BOTH);
+
+    expect(host(fixture).textContent).toContain('acheté le 2 mars 2026');
+    expect(host(fixture).querySelector('[data-add-to-fleet]')).toBeNull();
+    expect(host(fixture).querySelector('[data-correct]')).not.toBeNull();
+  });
+
+  it('un candidat archivé n’a pas le bouton', async () => {
+    const fixture = await boot([vehicle('v1', '2026-02-01T10:00:00.000Z')], BOTH);
+    expect(host(fixture).querySelector('[data-add-to-fleet]')).toBeNull();
+  });
+
+  it('sans le droit de la flotte, le bouton est caché — le simulateur ne crée pas un réel', async () => {
+    const fixture = await boot([vehicle('v1')]);
+    expect(host(fixture).querySelector('[data-add-to-fleet]')).toBeNull();
+    expect(host(fixture).querySelector('[data-put-into-service]')).toBeNull();
+    expect(host(fixture).querySelector('[data-correct]')).not.toBeNull();
+  });
+
+  it('sans le droit du simulateur, le droit de la flotte seul ne montre rien', async () => {
+    const fixture = await boot(
+      [vehicle('v1')],
+      ['delivery_rounds:read', 'delivery_settings:write'],
+    );
+    expect(host(fixture).querySelector('[data-add-to-fleet]')).toBeNull();
   });
 });

@@ -54,7 +54,7 @@ flowchart LR
 - **D3 — pas de rapatriement par ce chantier.** Ce geste existe depuis le
   2026-10-11 : la première entrée par code e-mail ou Google, adresse prouvée, pose
   son `sub` sur l'unique fiche invité de l'adresse (rien n'est réécrit sur les
-  commandes) — [`plan-bienvenue-et-invite-rattache.md`](../../comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md).
+  commandes) — [`points-de-fidelite.md`](../../comptabilite/fidelite/points-de-fidelite.md).
 - **D4 — un règlement interrompu perd le paiement, pas la commande.** Aucune route
   publique de reprise (`retrieveIntent` rendrait un secret vivant) ; non réglée, la
   commande expire. 🔴 **Rien ne se règle au comptoir** (Hugo, 2026-10-11 : « soit on

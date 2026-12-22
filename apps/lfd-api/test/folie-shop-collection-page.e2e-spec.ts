@@ -1,6 +1,6 @@
 /**
  * E2E de **la collection elle-même** à la Folie Shop — fenêtre, adresse,
- * archivage, couverture, journal, droit (`documentation/folie-shop/plan-catalogue.md`,
+ * archivage, couverture, journal, droit (`documentation/folie-shop/le-catalogue.md`,
  * § 5.7, § 5.9, § 5.11, lot C7). Ses produits : `folie-shop-collections`.
  *
  * Ce que ces e2e éprouvent : la base refuse une fenêtre à l'envers ; une

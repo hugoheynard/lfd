@@ -58,13 +58,13 @@ export const VITRINE_DELIVERY_HEADER = "vitrine-delivery";
  */
 /*
  * `allergens` n'y passe pas (2026-10-27) : la boutique les montre depuis le
- * plan `documentation/pim/plan-allergenes-en-boutique.md`, qui n'a pas décidé
+ * plan `documentation/pim/data-model/05-allergenes-gs1-inco.md`, qui n'a pas décidé
  * de les servir à l'agence. Élargir ce flux public est une décision à part.
  * Les prix au kilo non plus (2026-10-28) : `saisir-un-prix.md` laisse le
  * flux de la vitrine hors de son périmètre, ni le kilo barré sous une
  * promotion (2026-11-04, `saisir-un-prix.md`). L'unité de vente non plus
  * (2026-10-28, P4 de `vente-au-poids.md`). La quantité minimale non plus
- * (2026-10-29, M2 de `plan-quantite-minimale.md`). Les promotions qu'un
+ * (2026-10-29, M2 de `la-quantite-minimale.md`). Les promotions qu'un
  * acheminement ouvrirait non plus (2026-10-30, L10 du plan des promotions) :
  * l'agence n'a pas de panier où les choisir. La description longue non
  * plus (2026-11-25) : Hugo l'a décidée pour la fiche de la boutique, pas

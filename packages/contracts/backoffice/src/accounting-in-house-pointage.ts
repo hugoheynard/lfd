@@ -27,6 +27,32 @@ export interface InHouseOrderView extends PointageOrderView {
   readonly servedOn: string;
   /** La valeur gardée (`offered_total_cents`), TTC en centimes ; `null` : non gardée. */
   readonly offeredValueCents: number | null;
+  /** La TVA de cette valeur (`offered_vat_cents`), en centimes ; `null` : non gardée. */
+  readonly offeredVatCents: number | null;
+  /**
+   * Cette TVA par taux (`offered_vat_shares`), triée par taux. Toujours
+   * remplie : une valeur absente ou incohérente fait refuser la lecture du
+   * mois plutôt que d'y montrer un total faux.
+   */
+  readonly offeredVatByRate: readonly InHouseVatByRateView[];
+}
+
+/** La TVA d'un taux, en centimes. `rate` en pourcentage (`5.5`). */
+export interface InHouseVatByRateView {
+  readonly rate: number;
+  readonly vatCents: number;
+}
+
+/**
+ * Ce que les commandes internes d'un restaurant valaient sur le mois, non
+ * annulées : la somme des valeurs gardées, en centimes entiers, sans arrondi.
+ * Le HT se déduit au total (TTC − TVA) : la commande ne garde pas de HT par
+ * taux.
+ */
+export interface InHouseMonthValueView {
+  readonly htCents: number;
+  readonly vatByRate: readonly InHouseVatByRateView[];
+  readonly ttcCents: number;
 }
 
 /** Un restaurant et ses commandes internes du mois. */
@@ -37,6 +63,8 @@ export interface InHouseRestaurantView {
   /** Ses commandes pas encore pointées, écarts compris. */
   readonly toPoint: number;
   readonly orders: readonly InHouseOrderView[];
+  /** Le total du mois sur ses commandes. */
+  readonly monthValue: InHouseMonthValueView;
 }
 
 export interface InHousePointageView {

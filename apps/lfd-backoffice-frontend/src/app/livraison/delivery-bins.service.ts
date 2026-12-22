@@ -18,7 +18,7 @@ const PURCHASE_ASSISTANT = `${B2B_API_BASE}/admin/delivery/purchase-assistant`;
 
 /**
  * **Les bacs de la livraison** — le catalogue des types et la grille des
- * contenances (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot
+ * contenances (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot
  * 4 bis v2, tranche A). Lecture sous `delivery_settings:read` ou
  * `delivery_rounds:read`, écriture sous `delivery_settings:write`. Le
  * catalogue des types (`binTypes`) se lit aussi sous `production_packing:write`
@@ -61,7 +61,7 @@ export class DeliveryBinsService {
   }
 
   /**
-   * L'assistant d'achat (`plan-geometrie-du-plancher.md`, G-D3) : un POST
+   * L'assistant d'achat (`geometrie-du-plancher.md`, G-D3) : un POST
    * parce que le scénario est un corps, mais une LECTURE — rien n'est écrit,
    * sous `delivery_rounds:read`. Les refus 400 remontent tels quels.
    */

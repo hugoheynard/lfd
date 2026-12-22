@@ -22,7 +22,7 @@ import { NoDayContentsCache } from "./no-day-contents-cache.js";
 /**
  * La porte des versions — `admin/versions`. Le registre qu'elles lisent (`VersionRegistry`)
  * n'est PAS fourni ici : `platform` ne connaît aucun
- * bloc, et c'est `appBootstrap/day-version-sources.module.ts` (global) qui le
+ * bloc, et c'est `appBootstrap/wiring/platform/day-version-sources.module.ts` (global) qui le
  * construit à partir des sources des blocs.
  *
  * L'objet des journées est un fait de déploiement : le Durable Object quand la

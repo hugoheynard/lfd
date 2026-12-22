@@ -50,6 +50,7 @@ import { StaffAuth } from './auth/staff-auth';
 import { StaffLoginPage } from './auth/staff-login/staff-login';
 import { PushNotificationsService } from './shared/push/push-notifications.service';
 import { NewVersionBanner } from './shared/new-version-banner/new-version-banner';
+import { GlobalSearch } from './shared/global-search/global-search';
 import { NotificationBell } from './shared/notifications/notification-bell/notification-bell';
 import { BRAND_PINK_TINT } from './shared/menu-tints';
 import { groupRailItems, WorkspaceRailStore } from './shared/workspace-rail/workspace-rail.store';
@@ -101,6 +102,7 @@ import { AppSpaceSwitcher } from './shared/app-space-switcher/app-space-switcher
     FoldSpinnerComponent,
     FoldSurfaceDirective,
     FoldToastContainerComponent,
+    GlobalSearch,
     NewVersionBanner,
     NotificationBell,
     StaffLoginPage,

@@ -1,0 +1,26 @@
+@if (actions().length > 0) {
+  <fold-danger-zone appearance="section" title="Retirer un moyen de paiement">
+    <p class="lede">
+      Ces retraits prennent effet immédiatement pour le client. Tapez le mot demandé pour confirmer.
+    </p>
+
+    @for (action of actions(); track action.key) {
+      <div class="row">
+        <div class="what">
+          <span class="label">{{ action.label }}</span>
+          <span class="note">{{ action.consequence }}</span>
+        </div>
+        <fold-inline-confirm
+          intent="danger"
+          [match]="action.match"
+          [message]="action.question"
+          [loading]="busy()"
+          [labels]="{ confirm: 'Retirer' }"
+          (confirmed)="remove.emit(action.key)"
+        >
+          <button foldButton size="sm" emphasis="outline" intent="danger">Retirer</button>
+        </fold-inline-confirm>
+      </div>
+    }
+  </fold-danger-zone>
+}

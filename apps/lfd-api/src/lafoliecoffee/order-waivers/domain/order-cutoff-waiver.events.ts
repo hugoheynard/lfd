@@ -3,8 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 import type { JournalFact, JournaledEvent } from "../../../platform/journal/journal-fact.js";
 
 /**
- * **Les faits des dérogations d'heure limite** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, 2026-09-19).
+ * **Les faits des dérogations d'heure limite** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, 2026-09-19).
  *
  * Une dérogation laisse passer une commande que la règle refusait, et elle
  * déclenche la surtaxe. La ligne garde son auteur tant qu'elle vit — mais une

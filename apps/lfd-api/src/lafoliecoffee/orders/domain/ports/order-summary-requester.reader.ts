@@ -1,6 +1,6 @@
 /**
  * Port de **lecture** du nom de la société au nom de qui un récapitulatif
- * imprimé est demandé (`plan-recapitulatif-des-commandes.md`, lot R2) — la
+ * imprimé est demandé (`commandes/boutique/le-recapitulatif-des-commandes.md`) — la
  * société de l'URL, qu'aucune commande comptée ne nomme forcément : un
  * principal peut récapituler les seules commandes de ses sites.
  *

@@ -181,14 +181,24 @@ function latest(left: Date | null, right: Date | null): Date | null {
  * `invoice_autopilot_run` et les issues « passées » restent : une clôture qui
  * ne range que des devis est `nothing_to_invoice`, et la phrase les compte
  * (plan `plan-clients-publics-chorus.md`, § 6 sexies, v5 S3).
+ *
+ * Les factures carte regroupées (`plan-facture-carte-regroupee.md`, § 3.7)
+ * comptent dans les deux nombres : une clôture qui n'émet qu'elles a émis, et
+ * la phrase les nomme à part, « acquittée(s) par carte ».
  */
 function issueOf(report: MonthlyInvoiceReport): InvoiceAutopilotIssue {
-  const counts = { issuedCount: report.issued.length, signalledCount: report.blocked.length };
-  const signaled =
-    report.blocked.length === 0 ? null : `${String(report.blocked.length)} payeur(s) signalé(s)`;
+  const { cardGrouped } = report;
+  const issuedCount = report.issued.length + cardGrouped.issued.length;
+  const signalledCount = report.blocked.length + cardGrouped.blocked.length;
+  const counts = { issuedCount, signalledCount };
+  const signaled = signalledCount === 0 ? null : `${String(signalledCount)} payeur(s) signalé(s)`;
   const quoted = report.quoted === 0 ? null : `${String(report.quoted)} devis de période rangé(s)`;
-  if (report.issued.length > 0) {
-    return { ...counts, outcome: "issued", message: joined(signaled, quoted) };
+  const byCard =
+    cardGrouped.issued.length === 0
+      ? null
+      : `${String(cardGrouped.issued.length)} facture(s) acquittée(s) par carte`;
+  if (issuedCount > 0) {
+    return { ...counts, outcome: "issued", message: joined(byCard, signaled, quoted) };
   }
   return {
     ...counts,

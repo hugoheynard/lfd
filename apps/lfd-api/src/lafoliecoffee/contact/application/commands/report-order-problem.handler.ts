@@ -105,7 +105,7 @@ export class ReportOrderProblemHandler implements ICommandHandler<
     const { actor } = command;
     const order = await this.fulfilledOrder(command.orderId, actor.userId);
     // La société de la COMMANDE, jamais l'espace de travail (§7.3 de
-    // `plan-commandes-des-sites.md`) : un membre du principal qui signale sur
+    // `commandes-des-sites.md`) : un membre du principal qui signale sur
     // la commande d'un site écrit la demande AU NOM DU SITE.
     const audience = await this.audiences.of(order.companyId);
     const reason = await offeredReason(

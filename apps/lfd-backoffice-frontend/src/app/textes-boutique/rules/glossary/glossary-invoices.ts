@@ -6,6 +6,7 @@
 export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   settledByTransfer: 'Facture réglée par virement — date',
   byTransfer: 'Virement attendu — référence à reporter',
+  byCardLink: 'Règlement par carte, sur le lien de paiement',
   noneFilteredTitle: 'Rien pour ces filtres — titre',
   noneFiltered: 'Rien pour ces filtres — texte',
   forbiddenTitle: 'Accès réservé — titre',
@@ -41,6 +42,9 @@ export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   statusNothingDue: 'Statut : rien à régler',
   statusTransferExpected: 'Statut : virement attendu',
   statusTransferOverdue: 'Statut : virement en retard',
+  statusCardExpected: 'Statut : paiement par carte attendu',
+  statusCardOverdue: 'Statut : paiement par carte en retard',
+  payInvoice: 'Bouton « Payer la facture » (lien de paiement)',
   statusClosed: 'Statut : clôturée',
   statusProcessing: 'Statut : en cours de traitement',
   processingHint: 'En cours de traitement — précision',

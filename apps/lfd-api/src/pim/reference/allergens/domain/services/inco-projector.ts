@@ -125,7 +125,7 @@ export class IncoProjector {
    * dans l'un ni dans l'autre : ils sont à {@link project}.
    *
    * Ajouté pour la colonne « Autres » de la matrice (Q3 du plan
-   * `plan-matrice-des-allergenes.md`) : `incomplete` confond le sarrasin, qu'on
+   * `la-matrice-des-allergenes.md`) : `incomplete` confond le sarrasin, qu'on
    * sait nommer, et un code que personne ne connaît, qu'il faut revoir.
    */
   outsideAnnex(codes: readonly string[]): OutsideAnnexProjection {

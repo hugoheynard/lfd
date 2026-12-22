@@ -2,7 +2,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les faits de la couleur, sous le sujet `folie_shop_colour`. Des valeurs
- * écrites : elles gardent leur nom (`plan-catalogue.md`, § 6.1).
+ * écrites : elles gardent leur nom (`le-catalogue.md`, § 6.1).
  */
 export const COLOUR_FACTS = {
   declared: "folie_shop_colour.declared",

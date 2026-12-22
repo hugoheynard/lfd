@@ -13,7 +13,7 @@ chacun ne parle que de ce qui est à lui.
 flowchart TD
   CH["channels<br/>ce qu'on publie au commerce et à la médiathèque"]
   subgraph CAT["catalogue"]
-    R["revision · history · allergen-matrix<br/>ceux qui lisent les fiches"]
+    R["revision · history · allergen-matrix · search<br/>ceux qui lisent les fiches"]
     P["product<br/>la fiche et ses déclinaisons"]
     C["category<br/>les familles"]
     S["shared<br/>le noyau du catalogue"]

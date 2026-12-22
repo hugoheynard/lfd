@@ -1,7 +1,7 @@
 import type { OwnEstablishment } from "../entities/own-establishment.js";
 
 /**
- * Port d'ÉCRITURE de nos établissements (plan `plan-prelevement-d-essai.md`,
+ * Port d'ÉCRITURE de nos établissements (`prelevement-sepa.md` § 7 bis,
  * Q1) : il prend et rend l'agrégat. Une société jamais déclarée n'a pas de
  * ligne — `load` rend `null`.
  */

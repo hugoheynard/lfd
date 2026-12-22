@@ -26,7 +26,7 @@ export interface StandingDecision {
 
 /**
  * Port de **lecture** : les décisions tarifaires EN VIGUEUR ou programmées qui
- * visent une référence de vente (`plan-pro-voit-les-declinaisons.md`, L7).
+ * visent une référence de vente (`les-declinaisons.md`, L7).
  *
  * « Debout » = non archivée, et dont la fenêtre n'est pas close à `at` — une
  * décision en pause en est (elle reprendra), une décision expirée non. Le

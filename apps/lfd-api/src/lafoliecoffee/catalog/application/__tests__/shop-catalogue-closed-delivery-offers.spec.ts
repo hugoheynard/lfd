@@ -67,7 +67,7 @@ describe("la mention d'acheminement selon la livraison de la clientèle", () => 
    * « −20 % livraison » sur les vignettes, alors qu'on ne livre pas les particuliers.
    */
   it("un particulier sans livraison lit la valeur seule, sans acheminement", async () => {
-    // Depuis `plan-texte-de-la-vignette.md`, la mention ne cite plus
+    // Depuis `promotions.md`, § 2.20, la mention ne cite plus
     // l'acheminement : ce qui reste à éprouver ici est qu'elle se dit, parce
     // que le retrait lui est ouvert (le filtre est éprouvé par `offerOpenTo`).
     const offers = await mentions([BOTH], "public", { openToB2c: false });

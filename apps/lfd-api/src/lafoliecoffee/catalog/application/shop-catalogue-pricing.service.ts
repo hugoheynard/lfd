@@ -154,12 +154,12 @@ export class ShopCataloguePricing {
     // donc le prix d'étiquette. La déduction est la même que celle qui pilotait
     // déjà la mercuriale ; elle nomme simplement ce qu'elle voulait dire.
     //
-    // Le lecteur d'une société porte sa réservation (`plan-articles-sur-mesure.md`,
+    // Le lecteur d'une société porte sa réservation (`le-sur-mesure.md`,
     // § 6) : le rayon reconnu liste aussi, verrouillé, ce qui est réservé à un
     // autre compte et réglé « visible, non commandable » (S7).
     //
     // Et c'est la fabrique qui décide si la société est servie en pro
-    // (`plan-pros-en-cours-d-inscription.md`, P0) : servie au public, elle ne
+    // (`pros-en-cours-d-inscription.md`) : servie au public, elle ne
     // passe PAS son identifiant au tarificateur — ni mercuriale, ni tarif de canal.
     return (await this.shelf(companyId, buyerKind, language)).view;
   }

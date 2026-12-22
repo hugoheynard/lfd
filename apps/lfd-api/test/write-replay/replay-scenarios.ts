@@ -14,6 +14,7 @@ import { FOLIE_SHOP_SCENARIOS } from "./folie-shop-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
 import { IDENTITY_SCENARIOS } from "./identity-scenarios.js";
+import { INVOICE_CARD_LINK_SCENARIOS } from "./invoice-card-link-scenarios.js";
 import { INVOICE_RECAP_SCENARIOS } from "./invoice-recap-scenarios.js";
 import { MAIL_SCENARIOS } from "./mail-scenarios.js";
 import { MANUAL_INVOICE_SCENARIOS } from "./manual-invoice-scenarios.js";
@@ -32,6 +33,7 @@ import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
 import { SUBSTITUTION_SCENARIOS } from "./substitution-scenarios.js";
+import { THIRD_PARTY_APP_SCENARIOS } from "./third-party-app-scenarios.js";
 import { DELIVERED_REVIEW_SCENARIOS } from "./delivered-review-scenarios.js";
 
 /**
@@ -45,6 +47,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...BACKORDER_SCENARIOS,
   ...CARD_PAYMENT_SCENARIOS,
   ...IDENTITY_SCENARIOS,
+  ...INVOICE_CARD_LINK_SCENARIOS,
   ...INVOICE_RECAP_SCENARIOS,
   ...MAIL_SCENARIOS,
   ...MANUAL_INVOICE_SCENARIOS,
@@ -54,6 +57,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...COMMERCE_SCENARIOS,
   ...CONTACT_SCENARIOS,
   ...COUNTER_SCENARIOS,
+  ...THIRD_PARTY_APP_SCENARIOS,
   ...DELIVERED_CORRECTION_SCENARIOS,
   ...DELIVERED_SUPPLEMENT_SCENARIOS,
   ...SUBSTITUTION_SCENARIOS,

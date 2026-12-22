@@ -4,6 +4,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { KbisUploadedByMemberEvent } from "../../domain/events/member-acts.event.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { DocumentStore } from "../../../../platform/storage/document-store.js";
@@ -45,6 +46,7 @@ export class UploadKbisHandler implements ICommandHandler<UploadKbisCommand, voi
     private readonly ids: IdGenerator,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: UploadKbisCommand): Promise<void> {
@@ -71,7 +73,7 @@ export class UploadKbisHandler implements ICommandHandler<UploadKbisCommand, voi
     return {
       store: this.store,
       companies: this.companies,
-      events: this.events,
+      durable: this.durable,
       clock: this.clock,
       ids: this.ids,
       uow: this.uow,

@@ -10,7 +10,7 @@ import { OrderCollectionRepository } from "../../domain/ports/order-collection.r
  * (`PrismaOrderCollectionRepository.load`).
  *
  * Implémente le port que la commande déclare ; relié dans
- * `appBootstrap/account-order-engagement.module.ts`.
+ * `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`.
  */
 @Injectable()
 export class AccountOrderSettling extends AccountOrderSettlement {

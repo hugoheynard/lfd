@@ -36,6 +36,7 @@ function subject(overrides: Partial<HandoverSubject> = {}): HandoverSubject {
     settled: true,
     awaitingShortfallDecision: false,
     settleAtShopTill: null,
+    settledOutside: null,
     fulfillmentMethod: "pickup",
     note: "",
     lines: [{ sku: "VIE-001", productName: "Croissant", quantity: 2, saleUnit: "piece" }],
@@ -190,6 +191,20 @@ describe.each(READERS)("$name — la commande à régler en boutique", ({ read }
     const view = await read(subject(), null, new FixedQualityHolds());
 
     expect(view.settleAtShopTill).toBeNull();
+  });
+
+  it("dit qu'une commande est déjà réglée par une application, avec sa référence", async () => {
+    const settledOutside = {
+      venue: "third_party_app",
+      appName: "Uber Eats",
+      orderReference: "UE-4471",
+    } as const;
+
+    const view = await read(subject({ settledOutside }), null, new FixedQualityHolds());
+
+    expect(view.settledOutside).toEqual(settledOutside);
+    expect(view.settleAtShopTill).toBeNull();
+    expect(view.blockedReason).toBeNull();
   });
 });
 

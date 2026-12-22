@@ -27,7 +27,7 @@ function cardInvoice(): Invoice {
       vat: VAT,
       dueOn: "2026-09-30",
       paymentMeans: { code: BANK_CARD },
-      prepayment: { amountCents: VAT.totalCents, paidOn: "2026-09-28" },
+      prepayment: { amountCents: VAT.totalCents, paidOn: "2026-09-28", roundingCents: 0 },
     }),
   );
 }

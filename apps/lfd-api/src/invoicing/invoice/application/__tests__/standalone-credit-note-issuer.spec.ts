@@ -7,6 +7,7 @@ import {
   CountingNumbering,
   MemoryCreditableInvoices,
   MemoryInvoices,
+  RecordingInvoiceLock,
 } from "../../../channels/__tests__/invoices-doubles.js";
 import { InvoiceNumbering } from "../../../numbering/domain/ports/invoice-numbering.js";
 import { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
@@ -56,11 +57,12 @@ async function afterInvoice(): Promise<CountingNumbering> {
   return numbering;
 }
 
-async function world(numbering?: (pieces: MemoryInvoices) => InvoiceNumbering) {
+async function world(numbering?: (pieces: MemoryInvoices) => InvoiceNumbering, log: string[] = []) {
   const pieces = new MemoryInvoices();
   pieces.inserted.push(INVOICE);
   const events = new RecordingPublisher();
   const durable = new Durable();
+  const lock = new RecordingInvoiceLock(log);
   const issuer = new StandaloneCreditNoteIssuer(
     new MemoryCreditableInvoices(pieces),
     numbering?.(pieces) ?? (await afterInvoice()),
@@ -69,8 +71,9 @@ async function world(numbering?: (pieces: MemoryInvoices) => InvoiceNumbering) {
     events,
     new DirectUnitOfWork(),
     durable,
+    lock,
   );
-  return { pieces, events, durable, issuer };
+  return { pieces, events, durable, issuer, lock };
 }
 
 function request(
@@ -119,6 +122,22 @@ describe("StandaloneCreditNoteIssuer", () => {
     expect(note.totalTtcCents).toBe(1_000);
     expect(w.events.factTypes()).toEqual(["invoice.credit_note_issued"]);
     expect(w.durable.facts.map((fact) => fact.type)).toEqual(["invoice.credit_note_issued"]);
+  });
+
+  it("prend le verrou de la facture corrigée avant de lire et de numéroter", async () => {
+    const log: string[] = [];
+    const counting = await afterInvoice();
+    class LoggedNumbering extends InvoiceNumbering {
+      next(entityId: string, issuedOn: string): Promise<InvoiceNumber> {
+        log.push("number");
+        return counting.next(entityId, issuedOn);
+      }
+    }
+    const w = await world(() => new LoggedNumbering(), log);
+
+    await w.issuer.credit(request());
+
+    expect(log).toEqual([`lock:${INVOICE.id}`, "number"]);
   });
 
   it("refuse une facture inconnue sans prendre de numéro", async () => {

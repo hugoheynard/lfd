@@ -2,7 +2,7 @@ import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * **Un article que le rayon pro de ce compte ne sert pas**, demandé dans un
- * abonnement pro (`plan-articles-sur-mesure.md`, § 12, décision de Hugo du
+ * abonnement pro (`le-sur-mesure.md`, § 12, décision de Hugo du
  * 2026-10-30) : audience publique seule, en attente de validation pro, masqué
  * au rayon pro, réservé ailleurs sans être montré, ou référence inconnue.
  *

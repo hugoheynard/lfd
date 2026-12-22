@@ -11,7 +11,7 @@ export class DayVersionRegistryMisassembledError extends TechnicalError {
       "day_versions.registry_misassembled",
       `Le registre des versions est mal monté : ${detail}. Chaque sujet du contrat ` +
         "(`DAY_JOURNALS`, `GLOBAL_VERSION_SUBJECTS`) doit avoir exactement une source, " +
-        "reliée dans `appBootstrap/day-version-sources.module.ts`.",
+        "reliée dans `appBootstrap/wiring/platform/day-version-sources.module.ts`.",
     );
   }
 }

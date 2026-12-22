@@ -4,7 +4,7 @@
  * balises, suffisante pour CE rendu (aucun élément lu ici ne s'imbrique dans
  * lui-même), PAS pour un XML venu d'ailleurs.
  *
- * Ce qui est rejoué : BR-CO-10 à BR-CO-16 (BT-114, l'arrondi, jamais écrit), BR-S-08 et BR-S-09 (arrondi au
+ * Ce qui est rejoué : BR-CO-10 à BR-CO-16 (BT-114, l'arrondi, compté quand il est écrit), BR-S-08 et BR-S-09 (arrondi au
  * centime près, quel que soit le sens d'arrondi), et, sur une ligne qui porte
  * une remise (BG-27) ou un frais (BG-28) en montant, `BT-131 =
  * arrondi(BT-129 × BT-146) − BT-136 + BT-141` au centime exact. Une ligne sans
@@ -51,6 +51,9 @@ export function facturXArithmeticViolations(xml: string): readonly string[] {
       valueOf(totals, "ram:TotalPrepaidAmount") === null
         ? 0
         : read.cents(totals, "ram:TotalPrepaidAmount"),
+    // BT-114 est facultatif : absent, l'arrondi est nul.
+    rounding:
+      valueOf(totals, "ram:RoundingAmount") === null ? 0 : read.cents(totals, "ram:RoundingAmount"),
     due: read.cents(totals, "ram:DuePayableAmount"),
   };
   const lineAllowanceViolations = blocks(xml, "ram:IncludedSupplyChainTradeLineItem").flatMap(
@@ -72,6 +75,7 @@ interface Summation {
   readonly tax: number;
   readonly grand: number;
   readonly prepaid: number;
+  readonly rounding: number;
   readonly due: number;
 }
 
@@ -112,7 +116,11 @@ function documentRules(
     ],
     ["BR-CO-14 Σ BT-117 = BT-110", total(taxes.map((t) => t.vat)), sums.tax],
     ["BR-CO-15 BT-112 = BT-109 + BT-110", sums.taxBasis + sums.tax, sums.grand],
-    ["BR-CO-16 BT-115 = BT-112 − BT-113 (sans arrondi)", sums.grand - sums.prepaid, sums.due],
+    [
+      "BR-CO-16 BT-115 = BT-112 − BT-113 + BT-114",
+      sums.grand - sums.prepaid + sums.rounding,
+      sums.due,
+    ],
   ];
   return rules
     .filter(([, expected, written]) => expected !== written)

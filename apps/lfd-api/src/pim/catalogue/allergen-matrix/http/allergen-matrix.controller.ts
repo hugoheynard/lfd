@@ -33,7 +33,7 @@ function filtersOf(query: AllergenMatrixQuery): MatrixFilters {
 
 /**
  * **La matrice des allergènes** — `GET /pim/allergen-matrix` et son tableur
- * (plan `documentation/pim/plan-matrice-des-allergenes.md`, lot AM1).
+ * (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * En lecture, sous SON droit `allergen_matrix` (Hugo, 2026-10-20, plan §2) :
  * lire la matrice n'est pas rédiger une fiche, `pim_catalog` n'y suffit plus.

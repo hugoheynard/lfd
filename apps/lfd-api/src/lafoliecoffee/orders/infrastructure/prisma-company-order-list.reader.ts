@@ -25,12 +25,12 @@ type ListRow = Prisma.OrderGetPayload<{ select: typeof LIST_SELECT }>;
 
 /**
  * « Mes commandes » d'une société et de ses sites, murée DANS le `where`
- * (`plan-commandes-des-sites.md`, §7.5) : la société elle-même, OU une
+ * (`commandes-des-sites.md`, « La liste ») : la société elle-même, OU une
  * société dont elle est le parent ACTUEL et où le demandeur hérite — membre
- * `owner`/`admin` ACCEPTÉ de la société listée, celle-ci `active`. Le filtre
+ * ACCEPTÉ de la société listée, celle-ci `active` (`inheritedSiteWhere`). Le filtre
  * de site s'ajoute en `AND` : il ne peut que rétrécir le périmètre — comme
  * le filtre de jour de retrait/livraison, bornes incluses
- * (`plan-recapitulatif-des-commandes.md`, §6.6).
+ * (`commandes/boutique/le-recapitulatif-des-commandes.md`).
  */
 @Injectable()
 export class PrismaCompanyOrderListReader extends CompanyOrderListReader {

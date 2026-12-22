@@ -1427,7 +1427,7 @@ et pourquoi.
 - **La carte de santé** : `ops` déclare `MailBacklogReadings`
   (`apps/lfd-api/src/ops/health/mail-backlog-readings.port.ts`) ; le bloc publie
   `MailBacklogSurvey` (`apps/lfd-api/src/mail/channels/requests/mail-backlog-survey.ts`) ;
-  `apps/lfd-api/src/appBootstrap/mail-backlog-readings.module.ts` relie les deux. Les deux
+  `apps/lfd-api/src/appBootstrap/wiring/ops/mail-backlog-readings.module.ts` relie les deux. Les deux
   relevés (« En attente », « Échecs définitifs ») passent APRÈS ceux du
   courrier : la carte n'en montre que trois, le tableau tous.
 - **Le Worker** appelle la veille dans la même fonction que le balayeur,

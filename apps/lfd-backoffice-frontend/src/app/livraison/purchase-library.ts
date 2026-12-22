@@ -249,3 +249,23 @@ const ARCHIVED_DAY = new Intl.DateTimeFormat('fr-FR', {
 export function archivedOnLabel(archivedAt: string): string {
   return `archivé le ${ARCHIVED_DAY.format(new Date(archivedAt))}`;
 }
+
+/** « acheté le 12 septembre 2026 » — le jour à Paris (B-D2). */
+export function purchasedOnLabel(purchasedAt: string): string {
+  return `acheté le ${ARCHIVED_DAY.format(new Date(purchasedAt))}`;
+}
+
+/**
+ * Ce que le sous-titre d'un candidat ajoute à son prix : « · acheté le … »,
+ * « · archivé le … », les deux, ou rien.
+ */
+export function candidateLifeLabel(candidate: {
+  readonly archivedAt: string | null;
+  readonly purchasedAt: string | null;
+}): string {
+  const parts = [
+    candidate.purchasedAt === null ? null : purchasedOnLabel(candidate.purchasedAt),
+    candidate.archivedAt === null ? null : archivedOnLabel(candidate.archivedAt),
+  ].filter((part): part is string => part !== null);
+  return parts.map((part) => ` · ${part}`).join('');
+}

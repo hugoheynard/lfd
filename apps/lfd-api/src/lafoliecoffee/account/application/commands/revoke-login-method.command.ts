@@ -4,7 +4,7 @@
  * Elle se désigne par son seul **nom de connexion** (`google-oauth2`) : c'est
  * l'API qui retrouve l'identifiant secondaire chez le fournisseur. Le faire
  * porter par l'appelant aurait mis un identifiant tiers dans une URL, donc dans
- * tous les journaux d'accès (plan `plan-rattachement-depuis-le-profil.md`, §9.5).
+ * tous les journaux d'accès (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  */
 export class RevokeLoginMethodCommand {
   constructor(

@@ -2,7 +2,7 @@ import type { FolieShopListedStatus, FolieShopLocalizedText } from "./catalogue-
 
 /**
  * Les couleurs de la Folie Shop, telles que les routes
- * `/folie-shop/admin/colours` les rendent (`documentation/folie-shop/plan-catalogue.md`, § 5.2).
+ * `/folie-shop/admin/colours` les rendent (`documentation/folie-shop/le-catalogue.md`, § 5.2).
  */
 export interface FolieShopColourView {
   readonly id: string;

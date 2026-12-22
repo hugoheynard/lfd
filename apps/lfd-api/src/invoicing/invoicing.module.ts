@@ -3,6 +3,7 @@ import { Global, Module } from "@nestjs/common";
 import { AdminIssuedPiecesController } from "./invoice/http/admin-issued-pieces.controller.js";
 import { AdminInvoiceIssuerController } from "./issuer/http/admin-invoice-issuer.controller.js";
 import {
+  INVOICING_CARD_SUBJECT,
   INVOICING_HANDLERS,
   INVOICING_PORTS,
   INVOICING_CHANNEL_EXPORTS,
@@ -21,6 +22,9 @@ import { InvoiceById } from "./channels/readings/invoice-by-id.js";
 import { InvoicedPayers } from "./channels/readings/invoiced-payers.js";
 import { InvoiceHeaders } from "./channels/readings/invoice-headers.js";
 import { InvoiceRecap } from "./channels/readings/invoice-recap.js";
+import { InvoiceCardRetentions } from "./channels/readings/invoice-card-retentions.js";
+import { InvoiceCardSettlements } from "./channels/readings/invoice-card-settlements.js";
+import { InvoiceCardRetentionReading } from "./invoice/application/card-link/invoice-card-retention-reading.js";
 import { InvoiceTransferSettlements } from "./channels/readings/invoice-transfer-settlements.js";
 import { IssuedCreditNotes } from "./channels/readings/issued-credit-notes.js";
 import { IssuerSettings } from "./channels/readings/issuer-settings.js";
@@ -36,6 +40,7 @@ import { PrismaInvoiceById } from "./invoice/infrastructure/prisma-invoice-by-id
 import { PrismaInvoicedPayers } from "./invoice/infrastructure/prisma-invoiced-payers.js";
 import { PrismaInvoiceHeaders } from "./invoice/infrastructure/prisma-invoice-headers.js";
 import { PrismaInvoiceRecap } from "./invoice/infrastructure/prisma-invoice-recap.js";
+import { PrismaInvoiceCardSettlements } from "./invoice/infrastructure/prisma-invoice-card-settlements.js";
 import { PrismaInvoiceTransferSettlements } from "./invoice/infrastructure/prisma-invoice-transfer-settlements.js";
 import { PrismaIssuedCreditNotes } from "./invoice/infrastructure/prisma-issued-credit-notes.js";
 import { PrismaIssuerSettings } from "./invoice/infrastructure/prisma-issuer-settings.js";
@@ -54,7 +59,8 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
  * racine de composition l'importe une fois, et les ports du canal se
  * résolvent partout.
  *
- * Il sert ses lectures nommées (`channels/readings/`), émet, rend, tient
+ * Il sert ses lectures nommées (`channels/readings/`), émet, rend, règle par
+ * carte la facture que son lien encaisse (le sujet `invoice` de `payment`), tient
  * les réglages de l'émetteur et leurs routes, et transmet les factures
  * d'organisme public (le dépôt sur Chorus Pro, `transmission/`). Il n'exporte que les ports de
  * son canal (`INVOICING_CHANNEL_EXPORTS`).
@@ -75,6 +81,8 @@ const READINGS = [
   CHORUS_STANDINGS_READING,
   { provide: TransferInvoiceCandidates, useClass: PrismaTransferInvoiceCandidates },
   { provide: InvoiceTransferSettlements, useClass: PrismaInvoiceTransferSettlements },
+  { provide: InvoiceCardSettlements, useClass: PrismaInvoiceCardSettlements },
+  { provide: InvoiceCardRetentions, useClass: InvoiceCardRetentionReading },
 ];
 
 @Global()
@@ -88,6 +96,7 @@ const READINGS = [
     ...READINGS,
     ...INVOICING_PORTS,
     ...INVOICING_HANDLERS,
+    ...INVOICING_CARD_SUBJECT,
     ...INVOICING_CHANNEL_PORTS,
     ...TRANSMISSION_PROVIDERS,
   ],

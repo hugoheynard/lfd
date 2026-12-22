@@ -21,7 +21,7 @@ flowchart LR
   C --> J["Devis, passation, révision,<br/>panier récurrent<br/>refus 409 hors multiple"]
 ```
 
-C'est le jumeau du minimum ([`plan-quantite-minimale.md`](plan-quantite-minimale.md)) :
+C'est le jumeau du minimum ([`la-quantite-minimale.md`](la-quantite-minimale.md)) :
 même niveau (la déclinaison, avec « suit le défaut »), même forme (une valeur
 par audience, `null` = aucune), même fil, même juge. Il existe déjà un pas pour
 la vente au poids (`weightStepGrams`) : le multiple est son pendant en pièces.
