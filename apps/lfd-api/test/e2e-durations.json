@@ -802,6 +802,7 @@
   "test/resupply-transfer-reception.e2e-spec.ts": 3520,
   "test/resupply-transfer.e2e-spec.ts": 4014,
   "test/resupply-village-flow.e2e-spec.ts": 3334,
+  "test/retail-invoices.e2e-spec.ts": 78000,
   "test/retail-receipt.e2e-spec.ts": 31707,
   "test/retail-sales.e2e-spec.ts": 93984,
   "test/retention-purges.e2e-spec.ts": 4073,

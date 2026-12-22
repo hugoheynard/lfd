@@ -2,11 +2,13 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import {
   byActor,
+  cite,
   inUnit,
   said,
   subject,
   subjectLabelOf,
   text,
+  type Noun,
   type Phrase,
   type PhraseFact,
   type Segment,
@@ -15,7 +17,7 @@ import {
 /**
  * **Les ventes aux particuliers**, telles que la comptabilité les enregistre.
  * Au passif pour la vente et ses mouvements : le système les écrit au solde,
- * personne ne les saisit. La date de départ, elle, est un geste.
+ * personne ne les saisit. La date de départ et la facture, elles, sont des gestes.
  */
 
 /** « la commande ORD-142 », liée à sa fiche ; « une commande » sans libellé. */
@@ -23,6 +25,8 @@ function order(fact: PhraseFact): Segment[] {
   const label = subjectLabelOf(fact);
   return label === null ? [text('une commande')] : [text('la commande '), subject(fact, label)];
 }
+
+const THE_INVOICE: Noun = { the: 'la facture', a: 'une facture' };
 
 const recorded: Phrase = (fact) =>
   said(
@@ -70,6 +74,21 @@ const unrecorded: Phrase = (fact) =>
     ['subjectLabel', 'message'],
   );
 
+const invoiceIssued: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a établi, à la demande du client, '),
+      ...cite(THE_INVOICE, fact.payload['invoice']),
+      text(' de '),
+      ...order(fact),
+      text(' : '),
+      inUnit('cents', fact.payload['totalCents']),
+      text(' TTC'),
+    ],
+    ['subjectLabel', 'invoice', 'totalCents'],
+  );
+
 const startSet: Phrase = (fact) => {
   const label = subjectLabelOf(fact);
   const entity =
@@ -93,5 +112,6 @@ export const RETAIL_SALE_PHRASES = {
   'order.retail_sale_refunded': refunded,
   'order.retail_sale_refund_cancelled': refundCancelled,
   'order.retail_sale_unrecorded': unrecorded,
+  'order.retail_invoice_issued': invoiceIssued,
   'legal_entity.retail_sales_start_set': startSet,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

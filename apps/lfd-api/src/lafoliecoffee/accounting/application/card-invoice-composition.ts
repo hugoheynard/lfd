@@ -214,7 +214,7 @@ function groupedGapMessage(
 }
 
 /** La pièce citée d'une facture carte : son seul bon. */
-function citedOrderOf(candidate: CardInvoiceCandidate): CitedOrder {
+export function citedOrderOf(candidate: CardInvoiceCandidate): CitedOrder {
   return {
     orderId: candidate.orderId,
     reference: candidate.orderNumber,

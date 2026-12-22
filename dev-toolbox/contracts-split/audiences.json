@@ -242,6 +242,7 @@
   "packages/contracts/backoffice/src/resupply-receipt.ts": "backoffice",
   "packages/contracts/backoffice/src/resupply-switch.ts": "backoffice",
   "packages/contracts/backoffice/src/resupply-template.ts": "backoffice",
+  "packages/contracts/backoffice/src/retail-invoices.ts": "backoffice",
   "packages/contracts/backoffice/src/retail-sales.ts": "backoffice",
   "packages/contracts/backoffice/src/revenue-payment-modes.ts": "backoffice",
   "packages/contracts/backoffice/src/revenue-report.ts": "backoffice",

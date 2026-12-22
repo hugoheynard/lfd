@@ -145,7 +145,9 @@ pièce dont la ventilation est illisible refuse tout l'export (500, nommée).
 - **Un taux sans compte** retient la vente seule, nommée, et ses mouvements avec elle.
 - **La facture d'un particulier n'entre jamais**, ni son avoir : sa vente y est déjà.
   Son acheteur porte `ledger_choice = retail` ; l'export l'écarte et en donne le
-  nombre, et la base la refuse. Aucun geste ne crée encore cet acheteur.
+  nombre, et la base la refuse. « Établir la facture » le crée
+  ([`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md), « La
+  facture d'un particulier »), avant comme après l'export de la vente.
 - **À l'écran**, sous la barre « Export comptable » : la date de départ de chaque
   société (`company_finance:write`), et « Ventes à reprendre » avec « Réessayer »
   (`b2b_accounting:write`). La barre dit combien de factures à des particuliers sont

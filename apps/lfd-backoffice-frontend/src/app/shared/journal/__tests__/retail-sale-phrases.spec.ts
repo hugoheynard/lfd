@@ -56,6 +56,21 @@ describe('les ventes aux particuliers', () => {
     );
   });
 
+  it('dit la facture établie, son numéro et qui l’a établie', () => {
+    expect(
+      sentence({
+        ...saleFact('order.retail_invoice_issued', {
+          invoice: { id: 'inv_1', name: 'FA-LFC-2026-000012' },
+          totalCents: 2_100,
+        }),
+        actorName: 'Colette Martin',
+        actorType: 'staff',
+      }),
+    ).toBe(
+      'Colette Martin a établi, à la demande du client, la facture « FA-LFC-2026-000012 » de la commande ORD-142 : 21,00 € TTC',
+    );
+  });
+
   it('dit la date de départ posée, puis retirée', () => {
     expect(sentence(startFact('2026-12-22'))).toMatch(
       /^Colette Martin a fixé la date de départ des ventes aux particuliers de « CRZ » au .*2026/u,

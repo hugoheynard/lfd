@@ -96,6 +96,7 @@ export class Invoice {
       input.orders.map((order) => order.reference),
       settlementKindOf(input.paymentMeans, input.nothingDue ?? false, input.prepayment !== null),
       { requirement: input.commitmentRequirement ?? null, commitment },
+      input.buyerKind,
     );
     const orders = input.orders;
     const nothingDue = input.nothingDue ?? false;

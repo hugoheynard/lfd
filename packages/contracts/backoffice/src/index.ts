@@ -309,6 +309,14 @@ export {
   type UnrecordedRetailSaleView,
 } from "./retail-sales.js";
 export {
+  establishRetailInvoicePayloadSchema,
+  type EstablishedRetailInvoiceView,
+  type EstablishRetailInvoicePayload,
+  type RetailInvoiceCreatedView,
+  type RetailInvoiceDeskView,
+  type RetailInvoicePrefillView,
+} from "./retail-invoices.js";
+export {
   declareInvoicePaymentPayloadSchema,
   INVOICE_RECAP_SELECTION_MAX,
   invoiceRecapArchiveQuerySchema,

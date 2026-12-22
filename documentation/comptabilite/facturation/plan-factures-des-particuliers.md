@@ -3,7 +3,9 @@
 > 🟡 **Plan validé par Hugo le 2026-12-22**, à bâtir : R1 à R4.
 > R1 et la partie API de R2 sont écrits
 > ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production ;
-> R3 aussi (§ 2.3), téléchargements du client et de l'équipe compris.
+> R3 aussi (§ 2.3), téléchargements du client et de l'équipe compris. L'API de R4
+> est écrite ([`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md),
+> « La facture d'un particulier ») ; son écran reste à faire.
 > Relu par `vitruve` le même jour, ses dix objections traitées.
 > Décidé par Hugo le même jour : un **reçu** par vente et une **facture sur
 > demande** seulement ; toutes les ventes dans l'export comptable sous
@@ -167,7 +169,9 @@ la facture carte des pros.
 - **L'écart admis** entre TVA et base × taux est de moins d'un centime et demi **par
   bon de livraison**, pour un `one_off_person` seulement. Le contrôle maison
   (`rateRules`) reçoit cette borne de la facture. Le Schematron EN 16931 officiel
-  tolère moins d'un euro (BR-S-09, BR-CO-17, lu le 2026-12-22).
+  tolère moins d'un euro (BR-S-09, BR-CO-17, lu le 2026-12-22). Un avoir y ajoute un
+  centime par avoir antérieur : celui qui solde hérite de leurs arrondis (mesuré,
+  jusqu'à 2,6 centimes après trois remboursements partiels).
 - **Le XML se juge avant le numéro** : un refus ne laisse ni trou, ni facture sans PDF.
 - Un remboursement annulé après son avoir se signale : comme pour un pro, aucune pièce
   inverse n'est émise. L'export, lui, est juste, puisqu'il lit les mouvements.

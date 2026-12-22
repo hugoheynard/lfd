@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { cents, day, fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
+import { cents, day, fact, named, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
 
 /**
  * **Les ventes aux particuliers** telles que la comptabilité les enregistre.
@@ -23,6 +23,10 @@ export const RETAIL_SALE_FACTS = {
   /** La vente, ou l'un de ses remboursements, n'a pas pu s'enregistrer ; `message` : le refus en clair. */
   "order.retail_sale_unrecorded": fact(
     payload({ subjectLabel: subjectLabel(), message: z.string().min(1) }),
+  ),
+  /** Une facture est établie à la demande du client ; son acheteur n'est pas nommé ici. */
+  "order.retail_invoice_issued": fact(
+    payload({ subjectLabel: subjectLabel(), invoice: named("invoice"), totalCents: cents() }),
   ),
   /** La date de départ est posée, changée, ou retirée (`null`) ; sujet : la société émettrice. */
   "legal_entity.retail_sales_start_set": fact(

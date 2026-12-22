@@ -9,10 +9,7 @@ import { CustomerDocumentStore } from "../../../platform/storage/customer-docume
 import { DocumentStore } from "../../../platform/storage/document-store.js";
 import { Clock } from "../../../platform/time/clock.js";
 import type { Invoice } from "../../invoice/domain/entities/invoice.js";
-import {
-  InvoiceDocumentConflictError,
-  InvoiceXmlInconsistentError,
-} from "../domain/errors/invoice-document-errors.js";
+import { InvoiceDocumentConflictError } from "../domain/errors/invoice-document-errors.js";
 import {
   InvoiceDocumentRenderedEvent,
   InvoiceDocumentRenderFailedEvent,
@@ -21,8 +18,8 @@ import { InvoiceFontSource } from "../domain/ports/invoice-font-source.js";
 import { InvoiceReader } from "../../invoice/domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "../../invoice/domain/ports/invoice.repository.js";
 import { EntityLogo } from "../../../legal-entities/channels/readings/entity-logo.js";
-import { facturXArithmeticViolations } from "../domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../domain/services/facturx-xml.js";
+import { judgedFacturXml } from "../domain/services/facturx-judgement.js";
+import { admittedVatGapCents } from "../domain/services/facturx-vat-gap.js";
 import { renderInvoicePdf } from "../domain/services/invoice-pdf.js";
 import {
   invoiceDocumentFileName,
@@ -95,11 +92,7 @@ export class InvoiceDocumentRenderer extends InvoiceDocuments {
 
   private async render(invoice: Invoice): Promise<InvoiceDocument> {
     const state = invoice.toState();
-    const xml = renderFacturXml(invoice);
-    const violations = facturXArithmeticViolations(xml);
-    if (violations.length > 0) {
-      throw new InvoiceXmlInconsistentError(state.number, violations);
-    }
+    const xml = judgedFacturXml(invoice, await this.otherCreditNotesOf(invoice));
     const bytes = await renderInvoicePdf({
       invoice,
       xml,
@@ -117,6 +110,21 @@ export class InvoiceDocumentRenderer extends InvoiceDocuments {
       );
     });
     return { fileName: invoiceDocumentFileName(state), bytes };
+  }
+
+  /**
+   * Les autres avoirs de la facture qu'un avoir corrige : leur arrondi compte
+   * dans l'écart admis à celui d'un particulier. Zéro, sans lecture, ailleurs.
+   */
+  private async otherCreditNotesOf(invoice: Invoice): Promise<number> {
+    const { id, buyer, correctedInvoiceId, ...head } = invoice.toState();
+    if (!invoice.isCreditNote || admittedVatGapCents(head) === undefined) {
+      return 0;
+    }
+    const pieces = await this.invoices.byPayer(buyer.companyId);
+    return pieces.filter(
+      (piece) => piece.id !== id && piece.toState().correctedInvoiceId === correctedInvoiceId,
+    ).length;
   }
 
   /** Range sous la clé, sauf si elle porte déjà ces octets ; refuse d'en écraser d'autres. */

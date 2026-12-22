@@ -1,5 +1,6 @@
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/index.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/index.js";
+import { OrderCreditNotes } from "../../../domain/ports/order-credit-notes.js";
 import { OrderInvoicingLock } from "../../../domain/ports/order-invoicing-lock.js";
 import { RetailSale } from "../../domain/entities/retail-sale.js";
 import { RetailSalesStart } from "../../domain/entities/retail-sales-start.js";
@@ -61,6 +62,16 @@ export class RecordingLock extends OrderInvoicingLock {
   lock(orderId: string): Promise<void> {
     this.locked.push(orderId);
     return Promise.resolve();
+  }
+}
+
+/** Retient les commandes dont on a demandé les avoirs. */
+export class RecordingCreditNotes extends OrderCreditNotes {
+  readonly asked: string[] = [];
+
+  reconcile(orderId: string): Promise<number> {
+    this.asked.push(orderId);
+    return Promise.resolve(0);
   }
 }
 

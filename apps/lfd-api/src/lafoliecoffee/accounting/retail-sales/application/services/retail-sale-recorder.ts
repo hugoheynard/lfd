@@ -6,6 +6,7 @@ import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import { IdGenerator } from "../../../../../platform/id/id-generator.js";
 import { Journal } from "../../../../../platform/journal/journal.js";
 import { Clock } from "../../../../../platform/time/clock.js";
+import { OrderCreditNotes } from "../../../domain/ports/order-credit-notes.js";
 import { OrderInvoicingLock } from "../../../domain/ports/order-invoicing-lock.js";
 import { RetailSale } from "../../domain/entities/retail-sale.js";
 import {
@@ -78,6 +79,7 @@ export class RetailSaleRecorder {
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
+    private readonly creditNotes: OrderCreditNotes,
   ) {}
 
   /** @throws {RetailSaleOrderNotFoundError} */
@@ -136,6 +138,10 @@ export class RetailSaleRecorder {
     if (sale.isNew || sale.newMovements.length > 0) {
       await this.sales.save(sale);
       await this.journal.appendAll(retailSaleFacts(sale));
+    }
+    if (sale.newMovements.length > 0) {
+      // Déjà facturée, la vente doit un avoir pour chaque mouvement neuf.
+      await this.creditNotes.reconcile(order.orderId);
     }
     return refused === undefined
       ? this.closeWith(order, { outcome: sale.isNew ? "recorded" : "up_to_date", message: null })

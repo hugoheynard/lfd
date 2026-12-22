@@ -8,6 +8,7 @@ import {
   InMemoryRetailSales,
   InMemoryStarts,
   InMemoryUnrecorded,
+  RecordingCreditNotes,
   RecordingLock,
   retailMoney,
   retailOrder,
@@ -32,6 +33,7 @@ function world() {
     new FixedIdGenerator("rs"),
     new FixedClock(new Date(0)),
     new DirectUnitOfWork(),
+    new RecordingCreditNotes(),
   );
   const handler = new RetryRetailSaleHandler(recorder, inMemoryIntents(), new DirectUnitOfWork());
   return {

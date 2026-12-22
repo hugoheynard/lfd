@@ -12,6 +12,10 @@ import { invoicesOfRecords } from "../../../invoicing/channels/readings/index.js
  * jointure `invoice_order` × `orders` est à l'application
  * (`visibleInvoiceIds`) ; le canal de la facture applique « payeur ou
  * ajoutée » (`PayerInvoices`).
+ *
+ * La commande passée par un particulier reste la sienne quand elle est ensuite
+ * rattachée à une société : sa facture porte son nom et son adresse, et la
+ * société ne la lit pas.
  */
 @Injectable()
 export class PrismaCompanyInvoicesReader extends CompanyInvoicesReader {
@@ -52,6 +56,7 @@ export class PrismaCompanyInvoicesReader extends CompanyInvoicesReader {
         FROM "public"."invoice_order" io
         JOIN "public"."orders" o ON o."id" = io."order_id"
        WHERE o."company_id" = ${companyId}
+         AND o."clientele"::text IS DISTINCT FROM 'public'
          AND (${invoiceId}::text IS NULL OR io."invoice_id" = ${invoiceId})`;
     return rows.map((row) => row.invoice_id);
   }

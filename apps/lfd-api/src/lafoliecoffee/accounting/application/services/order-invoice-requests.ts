@@ -1,7 +1,11 @@
 import type { InvoiceVatBreakdown } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 
-import { COMPANY_BUYER_KIND, type Invoice } from "../../../../invoicing/channels/body/index.js";
+import {
+  COMPANY_BUYER_KIND,
+  type Invoice,
+  type InvoiceBuyerKind,
+} from "../../../../invoicing/channels/body/index.js";
 import {
   StandaloneCreditNotes,
   type InvoiceRequest,
@@ -81,6 +85,9 @@ export type OrderCreditNoteOutcome =
  *   devient le signal du rapprochement : la boucle de l'appelant continue.
  * - **L'application émettrice** est posée ici, à `lafoliecoffee`, sur toute
  *   demande de facture ; un avoir hérite de celle de la facture corrigée.
+ * - **La facture d'une vente à un particulier** a sa propre demande
+ *   (`invoiceIndividual`) : elle cite sa commande comme une facture carte, mais
+ *   pour un acheteur ponctuel. Aucun chemin automatique ne l'appelle.
  *
  * Elle s'exécute dans l'unité de travail de l'appelant (l'émetteur la
  * rejoint).
@@ -143,6 +150,42 @@ export class OrderInvoiceRequests {
   }
 
   /**
+   * Juge la facture d'une vente à un particulier sans rien écrire : les
+   * parties, les montants, et son XML complet, dont la TVA est reprise de la
+   * vente.
+   *
+   * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses phrases.
+   * @throws {InvoiceXmlInconsistentError} le XML ne tient pas.
+   */
+  async checkIndividual(request: ApplicationInvoiceRequest): Promise<void> {
+    try {
+      await this.issuer.check(issuedByThisApplication(request, INDIVIDUAL_BUYER_KIND));
+    } catch (error: unknown) {
+      throw translatedRefusal(error);
+    }
+  }
+
+  /**
+   * Émet la facture d'une vente à un particulier et lie sa commande : c'est par
+   * ce lien que le rapprochement des remboursements lui donne ses avoirs. Déjà
+   * réglée par carte : aucune ligne d'encaissement.
+   *
+   * @throws ce que {@link checkIndividual} refuse — sans numéro consommé.
+   */
+  async invoiceIndividual(request: OrderInvoiceRequest): Promise<Invoice> {
+    let invoice: Invoice;
+    try {
+      invoice = await this.issuer.issue(
+        issuedByThisApplication(request.invoice, INDIVIDUAL_BUYER_KIND),
+      );
+    } catch (error: unknown) {
+      throw translatedRefusal(error);
+    }
+    await this.links.link(invoice, request.cited);
+    return invoice;
+  }
+
+  /**
    * Émet une facture **sans bon** — la facture libre
    * (`plan-facture-libre.md`, § 2.12) —, vendue par La Folie Coffee. La sorte
    * d'acheteur est celle de l'appelant : une société, ou un acheteur
@@ -193,14 +236,20 @@ export class OrderInvoiceRequests {
   }
 }
 
+/** L'acheteur d'une vente à un particulier. */
+const INDIVIDUAL_BUYER_KIND = "one_off_person" satisfies InvoiceBuyerKind;
+
 /**
  * La demande telle que l'émetteur la reçoit : vendue par La Folie Coffee, à
- * une société de l'annuaire — une facture de bons n'a pas d'acheteur ponctuel.
+ * une société de l'annuaire, sauf la facture d'une vente à un particulier.
  */
-function issuedByThisApplication(request: ApplicationInvoiceRequest): InvoiceRequest {
+function issuedByThisApplication(
+  request: ApplicationInvoiceRequest,
+  buyerKind: InvoiceBuyerKind = COMPANY_BUYER_KIND,
+): InvoiceRequest {
   return {
     ...request,
     issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
-    buyerKind: COMPANY_BUYER_KIND,
+    buyerKind,
   };
 }

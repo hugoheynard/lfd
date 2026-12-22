@@ -1,6 +1,9 @@
 import type { Buffer } from "node:buffer";
 
-import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types.js";
+import {
+  COMPANY_BUYER_KIND,
+  type InvoiceHead,
+} from "../../../invoice/domain/entities/invoice.types.js";
 import type { InvoiceDocument } from "../entities/invoice-document.types.js";
 import {
   CONTENT_WIDTH,
@@ -63,6 +66,22 @@ function sellerLines(state: InvoiceHead): readonly string[] {
       : `SIREN ${seller.siren} — RCS ${seller.rcs.trim()}`,
     ...(seller.vatNumber === "" ? [] : [`TVA intracommunautaire ${seller.vatNumber}`]),
   ];
+}
+
+/**
+ * L'acheteur sous son nom. Un particulier n'a pas de SIREN : la ligne se tait. Le
+ * pays d'un acheteur ponctuel est saisi en code ; celui d'une société s'imprime
+ * comme sa fiche l'écrit.
+ */
+function buyerLinesOf({ buyer, buyerKind }: InvoiceHead): readonly string[] {
+  return [
+    buyer.legalForm,
+    ...(buyerKind === COMPANY_BUYER_KIND
+      ? buyer.billingAddressLines
+      : buyer.billingAddressLines.map(printedCountry)),
+    ...(buyer.siren === "" ? [] : [`SIREN ${buyer.siren}`]),
+    ...(buyer.vatNumber === "" ? [] : [`TVA intracommunautaire ${buyer.vatNumber}`]),
+  ].filter((line) => line !== "");
 }
 
 /** Le bloc de la pièce, aligné à droite : ce qu'un service comptable cherche d'abord. */
@@ -158,12 +177,7 @@ function drawParty(sheet: InvoiceSheet, party: PartyBlock, x: number, y: number)
  */
 export function drawParties(sheet: InvoiceSheet, state: InvoiceHead): void {
   const { buyer, seller } = state;
-  const buyerLines = [
-    buyer.legalForm,
-    ...buyer.billingAddressLines,
-    `SIREN ${buyer.siren}`,
-    ...(buyer.vatNumber === "" ? [] : [`TVA intracommunautaire ${buyer.vatNumber}`]),
-  ].filter((line) => line !== "");
+  const buyerLines = buyerLinesOf(state);
   const delivery = state.deliveryAddressLines ?? [];
   const top = sheet.y;
   const sellerHeight = drawParty(

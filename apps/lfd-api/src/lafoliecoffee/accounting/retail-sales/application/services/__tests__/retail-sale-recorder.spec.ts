@@ -10,6 +10,7 @@ import {
   InMemoryRetailSales,
   InMemoryStarts,
   InMemoryUnrecorded,
+  RecordingCreditNotes,
   RecordingLock,
   retailMoney,
   retailOrder,
@@ -36,6 +37,7 @@ function world(given: World = {}) {
   const sales = new InMemoryRetailSales();
   const unrecorded = new InMemoryUnrecorded();
   const journal = new RecordingJournal();
+  const creditNotes = new RecordingCreditNotes();
   const recorder = new RetailSaleRecorder(
     lock,
     orders,
@@ -48,8 +50,10 @@ function world(given: World = {}) {
     new FixedIdGenerator("rs"),
     new FixedClock(new Date(0)),
     new DirectUnitOfWork(),
+    creditNotes,
   );
   return {
+    creditNotes,
     lock,
     orders,
     money,
@@ -240,5 +244,17 @@ describe("RetailSaleRecorder — ce qui se range", () => {
       "base injoignable",
     );
     await expect(world({ order: null }).record()).rejects.toThrow(RetailSaleOrderNotFoundError);
+  });
+});
+
+describe("RetailSaleRecorder — la facture déjà établie", () => {
+  it("fait rapprocher ses avoirs à chaque mouvement neuf, et jamais sinon", async () => {
+    const w = world();
+    await w.record();
+    expect(w.creditNotes.asked).toEqual([]);
+    w.money.money = retailMoney({ refundedCents: 500, refunds: [refund("re_1", 500)] });
+    await w.record();
+    await w.record();
+    expect(w.creditNotes.asked).toEqual(["ord_1"]);
   });
 });

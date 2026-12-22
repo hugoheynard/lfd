@@ -8,7 +8,11 @@ import {
   RefundCreditLinks,
   RefundsToCreditReader,
   type CreditableRefund,
+  type RetailRefund,
 } from "../domain/ports/refunds-to-credit.js";
+import type { RetailSale } from "../retail-sales/domain/entities/retail-sale.js";
+import { RetailSaleRepository } from "../retail-sales/domain/ports/retail-sale.repository.js";
+import { vatBreakdownOfSale } from "../retail-sales/domain/services/retail-invoice-vat.js";
 
 /**
  * Les remboursements réussis d'une commande (plan
@@ -17,13 +21,16 @@ import {
  * rapprochement suppose pour ventiler le dernier avoir au reste exact), et
  * leur rapprochement dans `public.refund_credit`, la table de la
  * comptabilité. Lecture seule ; deux lectures, sans jointure : `refund_id`
- * est un identifiant opaque, sans clé étrangère vers `payment.card_refund`.
+ * est un identifiant opaque, sans clé étrangère vers `payment.card_refund`. La
+ * vente à un particulier, si la commande en a une, dit ce qu'elle a fait de
+ * chacun.
  */
 @Injectable()
 export class PrismaRefundsToCreditReader extends RefundsToCreditReader {
   constructor(
     private readonly cards: CardSettlementReader,
     private readonly prisma: PrismaService,
+    private readonly sales: RetailSaleRepository,
   ) {
     super();
   }
@@ -38,14 +45,34 @@ export class PrismaRefundsToCreditReader extends RefundsToCreditReader {
       select: { refundId: true, creditNoteId: true },
     });
     const byRefund = new Map(credits.map((credit) => [credit.refundId, credit.creditNoteId]));
-    return refunds.map((refund) => ({
-      refundId: refund.refundId,
-      amountCents: refund.amountCents,
-      nature: refund.nature,
-      creditNoteId: byRefund.get(refund.refundId) ?? null,
-      reconciled: byRefund.has(refund.refundId),
-    }));
+    const sale = await this.sales.load(orderId);
+    return refunds.map((refund) => {
+      const retail = sale === null ? undefined : retailRefundOf(sale, refund.refundId);
+      const creditNoteId = byRefund.get(refund.refundId) ?? null;
+      return {
+        refundId: refund.refundId,
+        amountCents: refund.amountCents,
+        nature: refund.nature,
+        creditNoteId,
+        // Un mouvement noté « sans avoir » avant sa facture attend encore le sien.
+        reconciled: retail === undefined ? byRefund.has(refund.refundId) : creditNoteId !== null,
+        ...(retail === undefined ? {} : { retail }),
+      };
+    });
   }
+}
+
+/** Ce que la vente a fait du remboursement ; `undefined` : absorbé avant elle. */
+function retailRefundOf(sale: RetailSale, refundId: string): RetailRefund | undefined {
+  if (sale.toState().absorbedRefundIds.includes(refundId)) {
+    return undefined;
+  }
+  const movement = sale.movements.find(
+    (candidate) => candidate.kind === "refund" && candidate.refundId === refundId,
+  );
+  return movement === undefined
+    ? { kind: "untracked" }
+    : { kind: "movement", part: vatBreakdownOfSale(movement.amounts) };
 }
 
 /**
@@ -54,6 +81,9 @@ export class PrismaRefundsToCreditReader extends RefundsToCreditReader {
  * plus jamais dans le carnet. Une ligne par remboursement (`refund_id`, clé
  * primaire) ; une ligne déjà là est une course que le verrou de la commande
  * aurait dû empêcher, donc une panne — la transaction de l'avoir est annulée.
+ * Une exception : le mouvement d'une vente à un particulier, noté « ajustement
+ * sans avoir » avant qu'elle soit facturée, prend son avoir une fois (la base
+ * n'admet que ce changement).
  */
 @Injectable()
 export class PrismaRefundCreditLinks extends RefundCreditLinks {
@@ -61,8 +91,18 @@ export class PrismaRefundCreditLinks extends RefundCreditLinks {
     super();
   }
 
-  link(refundId: string, creditNoteId: string, at: Date): Promise<void> {
-    return this.write(refundId, { creditNoteId, reason: "credit_note" }, at);
+  async link(refundId: string, creditNoteId: string, at: Date): Promise<void> {
+    const movements = await this.prisma.retailSaleMovement.count({ where: { refundId } });
+    if (movements > 0) {
+      const { count } = await this.prisma.refundCredit.updateMany({
+        where: { refundId, reason: "adjustment", creditNoteId: null },
+        data: { reason: "credit_note", creditNoteId },
+      });
+      if (count === 1) {
+        return;
+      }
+    }
+    await this.write(refundId, { creditNoteId, reason: "credit_note" }, at);
   }
 
   noteAdjustment(refundId: string, at: Date): Promise<void> {

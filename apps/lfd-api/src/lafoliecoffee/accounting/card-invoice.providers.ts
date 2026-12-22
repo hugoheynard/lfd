@@ -15,6 +15,7 @@ import { CardInvoiceOutcomes } from "./domain/ports/card-invoice-outcomes.js";
 import { CardInvoiceScopeReader } from "./domain/ports/card-invoice-scope.reader.js";
 import { CardInvoiceSignalsReader } from "./domain/ports/card-invoice-signals.reader.js";
 import { CardInvoicingReader } from "./domain/ports/card-invoicing.reader.js";
+import { OrderCreditNotes } from "./domain/ports/order-credit-notes.js";
 import { OrderInvoicesReader } from "./domain/ports/order-invoices.reader.js";
 import { OrderInvoicingLock } from "./domain/ports/order-invoicing-lock.js";
 import { RefundCreditLinks, RefundsToCreditReader } from "./domain/ports/refunds-to-credit.js";
@@ -46,6 +47,7 @@ export const CARD_INVOICE_PROVIDERS: readonly Provider[] = [
   { provide: RefundsToCreditReader, useClass: PrismaRefundsToCreditReader },
   { provide: RefundCreditLinks, useClass: PrismaRefundCreditLinks },
   RefundReconciler,
+  { provide: OrderCreditNotes, useExisting: RefundReconciler },
   IssueCardInvoiceHandler,
   ReconcileRefundsHandler,
   IssueCardInvoiceOnFulfilled,

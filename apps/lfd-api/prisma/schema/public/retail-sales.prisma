@@ -39,7 +39,9 @@ model RetailSale {
   absorbedRefundIds String[] @map("absorbed_refund_ids")
   recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
 
-  movements RetailSaleMovement[]
+  movements    RetailSaleMovement[]
+  /// L'acheteur de sa facture, si le client en a demandé une.
+  invoiceBuyer OneOffBuyer?
 
   @@index([legalEntityId])
   @@map("retail_sale")

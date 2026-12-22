@@ -11,11 +11,11 @@ dans [`../arbitrages-en-absence.md`](../arbitrages-en-absence.md).
 
 ## La règle
 
-| Régime            | Facture                                         | Remboursement                       |
-| ----------------- | ----------------------------------------------- | ----------------------------------- |
-| Pro **au compte** | facture du mois                                 | pas de carte, donc pas d'avoir      |
-| Pro **par carte** | **une facture acquittée par commande, retirée** | **un avoir** du montant remboursé   |
-| Public            | jamais                                          | suivi (statut, journal), sans avoir |
+| Régime            | Facture                                         | Remboursement                     |
+| ----------------- | ----------------------------------------------- | --------------------------------- |
+| Pro **au compte** | facture du mois                                 | pas de carte, donc pas d'avoir    |
+| Pro **par carte** | **une facture acquittée par commande, retirée** | **un avoir** du montant remboursé |
+| Particulier       | sur demande, jamais seule                       | un avoir s'il a une facture       |
 
 - **La facture suit la livraison** : elle naît quand la commande est **retirée
   ET payée**, dans n'importe quel ordre. Datée du jour de l'émission (`Clock`) ;
@@ -130,6 +130,57 @@ flowchart LR
   au-delà de ce que la facture porte encore.
 - La facture du mois n'attrape jamais une commande carte (critère
   `payment_status = not_required`, éprouvé en e2e).
+
+## La facture d'un particulier
+
+> 🟡 L'API est écrite (2026-12-22), pas encore en production ; l'écran reste à faire.
+
+Un particulier a un reçu. S'il veut une facture, l'équipe l'établit depuis la fiche
+commande, avec le nom et l'adresse qu'il donne. **Aucun chemin automatique n'en
+émet** : `outsideCardInvoicing` écarte toujours une commande publique.
+
+```mermaid
+sequenceDiagram
+  participant E as équipe
+  participant V as vente enregistrée
+  participant I as invoicing
+  E->>V: Établir la facture (nom, adresse, pays)
+  V->>V: verrou de la commande, refus nommés
+  V->>I: juge la demande et son XML, à blanc
+  V->>I: acheteur, facture, numéro
+  V->>V: e-mail retenu, avoirs des remboursements déjà passés
+  E->>I: télécharger, ou Envoyer
+```
+
+- **Les routes** (`b2b_accounting`), sous
+  `admin/accounting/orders/:orderId/retail-invoice` : `GET` (peut-on l'établir, ce
+  qu'on sait de l'acheteur, ou la facture), `POST` (l'établir), `POST …/notice`
+  (« Envoyer »). Le PDF est celui de toute facture.
+- **Les refus** : commande de pro, vente non enregistrée, facture déjà émise,
+  vente entièrement remboursée. Aucun ne laisse de numéro ni d'acheteur.
+- **Les montants sont ceux de la vente**, HT et TVA par taux, jamais recalculés
+  (`retail-invoice-vat.ts`). Une remise, un bon ou un port sur plusieurs taux se
+  répartit au centime pour retomber sur le HT de chacun (BR-S-08). Le TTC est ce que
+  le client a payé, sans arrondi (BT-114).
+- **L'écart entre TVA et base × taux** est admis sous un centime et demi par bon
+  remis, pour cette facture seule (`facturx-vat-gap.ts`). Un avoir ajoute un
+  centime par avoir antérieur : celui qui solde prend le reste exact, et avec lui
+  les arrondis des précédents. Toute autre pièce garde le demi-centime.
+- **Le XML se juge avant le numéro**, facture et avoirs (`assertRetailXmlStands`).
+- **L'acheteur** est un `one_off_buyer` : `person`, `ledger_choice = retail`,
+  `order_id` unique vers la vente. La facture libre ne le propose pas.
+- **Les avoirs suivent la vente** : `RefundReconciler` en émet un par mouvement, du
+  montant exact du mouvement. Un ajustement d'avant la vente n'en a pas, puisque la
+  vente est déjà baissée ; un ajustement d'après en a un, puisque la facture porte
+  le montant entier. L'enregistrement d'un mouvement relance le rapprochement.
+- **Un remboursement qui échoue après son avoir** sonne la cloche du paiement ;
+  aucune pièce inverse n'est émise. L'export reste juste, il lit les mouvements.
+- **L'e-mail est retenu** dès l'émission ; « Envoyer » n'est offert que si une
+  adresse a été saisie. Un avoir n'en envoie aucun.
+- **Elle n'entre jamais dans l'export** : sa vente y est
+  ([`export-comptable-ve3.md`](export-comptable-ve3.md)).
+- **Le client n'a pas de route** pour la lire : l'équipe la lui remet. Une société à
+  qui la commande est rattachée ensuite ne la voit pas dans « Mes factures ».
 
 ## Les écrans
 

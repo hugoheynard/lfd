@@ -179,6 +179,7 @@ exactement ses gardes :
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | bons au compte (facture du mois, devis de période) | `ACCOUNT_ORDER_GUARDS` : reçu, soldé, pointé, rattrapage en attente — drapeaux obligatoires, `false` / `null` écrits par leur producteur |
 | facture carte                                      | `CARD_ORDER_GUARDS` : reçu seul                                                                                                          |
+| facture d'une vente à un particulier               | `CARD_ORDER_GUARDS`, par `invoiceIndividual` : acheteur `one_off_person`, jamais automatique                                             |
 
 L'avoir ne passe pas par les gardes, comme avant le déménagement. Les refus
 restent dits tous ensemble : si une garde échoue, l'application lit

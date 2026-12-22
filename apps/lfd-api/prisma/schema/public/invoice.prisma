@@ -392,6 +392,9 @@ enum RefundCreditReason {
 /// - le déclencheur `refund_credit_written_once` (`BEFORE UPDATE`) : une ligne
 ///   ne change plus — l'écriture conditionnée d'`order_refund_credit_note_once`,
 ///   conservée.
+///   Seule exception (`20261228130000_la_facture_d_un_particulier`) : le
+///   remboursement que porte un mouvement de vente à un particulier, noté
+///   `adjustment` avant que la vente soit facturée, prend son avoir une fois.
 model RefundCredit {
   /// L'`id` de `payment.card_refund` — opaque, sans clé étrangère.
   refundId     String             @id @map("refund_id")
