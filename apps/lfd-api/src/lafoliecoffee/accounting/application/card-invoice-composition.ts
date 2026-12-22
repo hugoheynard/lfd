@@ -3,6 +3,7 @@ import { instantToLocal } from "@lfd/contracts";
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
 import { UnsettledCardInvoicePreparationError } from "../domain/errors/card-invoice-errors.js";
 import { InvoiceIssuanceBlockedError } from "../domain/errors/invoice-issuance-blocked.error.js";
+import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { groupedPaidOn, groupedRounding } from "../domain/services/card-grouped-invoice.js";
 import {
   CARD_PAYMENT_MEANS,
@@ -21,6 +22,7 @@ import {
 import { isBillable } from "../domain/services/invoice-billability.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import type { Invoice as ComputedInvoice } from "../domain/services/invoice-dossier.types.js";
+import { invoicePeriodOf } from "../domain/services/invoicing-closures.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
 import {
   invoiceIssuanceBlockers,
@@ -36,6 +38,8 @@ export interface CardInvoiceDraft {
   readonly id: string;
   /** `AAAA-MM-JJ` — la date d'émission. */
   readonly issuedOn: string;
+  /** La période du payeur, pour une facture regroupée ; absente pour une commande seule. */
+  readonly period?: BillingCycle;
 }
 
 /** La facture acquittée composée — ou son refus, en clair, avant tout numéro. */
@@ -113,6 +117,7 @@ export async function composeCardInvoice(
         id: draft.id,
         legalEntityId: entityId,
         issuedOn: draft.issuedOn,
+        ...(draft.period === undefined ? {} : { billingPeriod: invoicePeriodOf(draft.period) }),
         dueOn: cardInvoiceDueOn(paidOn, draft.issuedOn),
         buyer,
         deliveryAddressLines: null,

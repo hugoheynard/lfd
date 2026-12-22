@@ -26,6 +26,7 @@ import { billableOrderWhere } from "../src/lafoliecoffee/accounting/infrastructu
 import { nextClosureAfter } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import {
   invoicingMomentOf,
+  invoicePeriodOf,
   periodLabelOf,
 } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { BillingRhythm } from "../src/lafoliecoffee/accounting/domain/value-objects/billing-rhythm.js";
@@ -330,6 +331,12 @@ describe("la facture regroupée d'un payeur hebdomadaire qui paie par carte", ()
         select: { outcome: true, invoiceId: true, periodClosesAt: true },
       }),
     ).toEqual([{ outcome: "issued", invoiceId: invoice?.id, periodClosesAt: weekEnd }]);
+    // La facture porte la SEMAINE de son payeur, premier et dernier jour inclus.
+    expect(
+      [invoice?.billingPeriodStart, invoice?.billingPeriodEnd].map((at) =>
+        at?.toISOString().slice(0, 10),
+      ),
+    ).toEqual(Object.values(invoicePeriodOf({ startsAt: weekStart, closesAt: weekEnd })));
     // Rien de prélevable : l'assiette du lot ne voit aucune commande carte.
     expect(
       await ctx.prisma.order.count({
@@ -393,7 +400,13 @@ describe("la facture regroupée d'un payeur hebdomadaire qui paie par carte", ()
     expect(others).toEqual([]);
     expect(alone?.id).not.toBe(grouped?.id);
     expect(alone?.orders.map((line) => line.orderId)).toEqual([late.orderId]);
-    expect(alone).toMatchObject({ totalTtcCents: late.totalCents, prepaidCents: late.totalCents });
+    expect(alone).toMatchObject({
+      totalTtcCents: late.totalCents,
+      prepaidCents: late.totalCents,
+      // La facture d'une commande seule n'a pas de période.
+      billingPeriodStart: null,
+      billingPeriodEnd: null,
+    });
   });
 
   it("une semaine à cheval sur deux mois : deux factures, une par mois", async () => {

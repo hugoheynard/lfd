@@ -89,6 +89,7 @@ function pieceLines(state: InvoiceDocument): readonly string[] {
   return [
     `N° ${state.number}`,
     `Date d'émission : ${day(state.issuedOn)}`,
+    ...billingPeriodLines(state),
     ...deliveryLines(state),
     ...dueLines(state),
     ...(state.correctedInvoiceNumber === null
@@ -97,6 +98,20 @@ function pieceLines(state: InvoiceDocument): readonly string[] {
     ...(state.creditReason === undefined ? [] : [creditReasonText(state.creditReason)]),
     ...budgetCommitmentLines(state),
   ];
+}
+
+/**
+ * « Période : du … au … » : la période du payeur, premier et dernier jour inclus,
+ * telle que la facture l'a figée ; rien sur une pièce qui n'en a pas.
+ */
+export function billingPeriodLines(state: Pick<InvoiceHead, "billingPeriod">): readonly string[] {
+  const period = state.billingPeriod;
+  if (period === undefined) {
+    return [];
+  }
+  return period.start === period.end
+    ? [`Période : le ${day(period.start)}`]
+    : [`Période : du ${day(period.start)} au ${day(period.end)}`];
 }
 
 /**

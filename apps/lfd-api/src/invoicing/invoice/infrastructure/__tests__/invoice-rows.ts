@@ -63,6 +63,8 @@ export function rowOf(invoice: Invoice, correctsNumber: string | null = null): I
     prepaidCents: data.prepaidCents ?? null,
     roundingCents: data.roundingCents ?? 0,
     paidOn: dateOf(data.paidOn),
+    billingPeriodStart: dateOf(data.billingPeriodStart),
+    billingPeriodEnd: dateOf(data.billingPeriodEnd),
     budgetCommitmentNumber: data.budgetCommitmentNumber ?? null,
     budgetCommitmentServiceCode: data.budgetCommitmentServiceCode ?? null,
     createdAt: new Date(0),

@@ -42,6 +42,8 @@ import { InvoicePaymentTerms } from "../../../../invoicing/channels/issuer/index
 const SPECIMEN_SEQUENCE = 999_999;
 /** L'échéance sans moyen : trente jours, comme les mentions de paiement le diraient. */
 const DUE_AFTER_DAYS = 30;
+/** Une semaine de payeur, qui se clôt le jour de l'exemple et couvre ses quatre bons. */
+const PERIOD_DAYS_BEFORE = 6;
 
 const SELLER: InvoiceSeller = {
   legalEntityId: "specimen-legal-entity",
@@ -186,6 +188,7 @@ export function specimenInvoice(now: Date, means: InvoiceSpecimenMeans = "none")
     id: "specimen-invoice",
     number: InvoiceNumber.compose(SPECIMEN_PREFIX, Number(today.slice(0, 4)), SPECIMEN_SEQUENCE),
     issuedOn: today,
+    billingPeriod: { start: addDays(today, -PERIOD_DAYS_BEFORE), end: today },
     dueOn: specimenDueOn(today, means),
     sellerFacts: SELLER_FACTS,
     seller: SELLER,

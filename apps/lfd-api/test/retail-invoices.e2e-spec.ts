@@ -195,6 +195,8 @@ async function expectInvoiceIsSale(orderId: string): Promise<void> {
     totalVatCents: sale?.vatCents,
     totalTtcCents: sale?.ttcCents,
     prepaidCents: sale?.ttcCents,
+    // Une vente n'a pas de période à dire.
+    billingPeriodStart: null,
     paymentMeans: { code: "48" },
   });
   // Rendue : son XML a passé les contrôles.

@@ -254,6 +254,18 @@ export interface InvoicePrepayment {
 }
 
 /**
+ * **La période facturée** (BT-73, BT-74) : celle du payeur — semaine, quinzaine,
+ * mois —, premier et dernier jour INCLUS. Un bon rattrapé peut avoir été livré
+ * avant elle : elle dit la période que la facture clôt, pas ses livraisons.
+ */
+export interface InvoiceBillingPeriod {
+  /** `AAAA-MM-JJ`. */
+  readonly start: string;
+  /** `AAAA-MM-JJ`, au plus tôt `start`. */
+  readonly end: string;
+}
+
+/**
  * Tout ce que la facture fige, sauf ses lignes (`le-bloc-invoicing.md`,
  * § 5). Le rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
  */
@@ -281,6 +293,11 @@ export interface InvoiceHead {
   /** `null` quand elle ne diffère pas de l'adresse de facturation. */
   readonly deliveryAddressLines: readonly string[] | null;
   readonly orders: readonly InvoiceOrderReference[];
+  /**
+   * La période d'une facture périodique. Absente : une facture qui n'en a pas,
+   * une pièce émise avant qu'elle soit figée, ou un avoir, qui n'en porte jamais.
+   */
+  readonly billingPeriod?: InvoiceBillingPeriod;
   readonly vat: InvoiceVatBreakdown;
   readonly mentions: InvoiceMentions;
   /** `null` : aucun mandat unique à l'émission, un avoir, ou rien à payer. */
@@ -341,9 +358,10 @@ export type InvoiceState = InvoiceStateV2 | InvoiceStateV3;
 /**
  * La tête d'une pièce, sans son corps : ce qu'un avoir recopie de la facture
  * qu'il corrige. Les motifs de document et la livraison d'un corps v3 sont
- * du corps : l'avoir les reprend ou non selon son propre corps.
+ * du corps : l'avoir les reprend ou non selon son propre corps. La période
+ * facturée reste à la facture : un avoir n'en porte pas.
  */
-export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
+export function invoiceHeadOf(state: InvoiceState): Omit<InvoiceHead, "billingPeriod"> {
   if (state.bodyVersion === INVOICE_BODY_V3) {
     const {
       bodyVersion: _version,
@@ -351,11 +369,12 @@ export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
       allowanceChargeReasons: _reasons,
       deliveryPeriod: _delivery,
       creditReason: _reason,
+      billingPeriod: _period,
       ...head
     } = state;
     return head;
   }
-  const { bodyVersion: _version, lines: _lines, ...head } = state;
+  const { bodyVersion: _version, lines: _lines, billingPeriod: _period, ...head } = state;
   return head;
 }
 

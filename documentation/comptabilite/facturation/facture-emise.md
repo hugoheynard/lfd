@@ -99,6 +99,18 @@ flowchart LR
 - Le vendeur (« Émetteur ») et l'acheteur (« Facturé à ») sont à la même
   hauteur, sous le logo et le numéro ; l'adresse de livraison, si elle diffère,
   se lit sous l'acheteur.
+- **La période sur la facture** (décidé par Hugo le 2026-12-22) : une facture
+  périodique l'imprime sous sa date d'émission, « Période : du 14/12/2026 au
+  20/12/2026 », ou « Période : le … » pour un seul jour.
+  - C'est celle **du payeur** (semaine, quinzaine, mois…), premier et dernier jour
+    inclus, la même que l'e-mail « votre facture » : le dernier jour est la veille de
+    la clôture (`invoicePeriodOf`).
+  - La portent la facture de période d'un payeur (clôture ou « Engagement reçu » sur
+    un devis) et la facture carte regroupée. Pas la facture carte d'une commande, la
+    facture libre, celle d'un particulier, ni un avoir.
+  - Figée à l'émission (`invoice.billing_period_start` / `billing_period_end`, les deux
+    ou aucun, dans l'ordre). Une pièce émise avant n'en a pas, et son PDF ne change
+    jamais.
 - Le règlement est à gauche, les conditions de paiement à droite, à la même
   hauteur ; sans règlement à dire, les conditions prennent la gauche. Une
   mention par ligne. Un escompte dont le texte
@@ -478,9 +490,11 @@ nouvelle.
   SIREN vendeur et acheteur en schéma `0002` (BR-FR-10/11) passent.
 - **R008** : `ApplicableHeaderTradeDelivery` est vide sans lieu de livraison
   distinct ni date de livraison unique ; le XSD l'exige quand même.
-- **BG-14, période de facturation** (2026-10-31) : une pièce de plusieurs bons
-  porte BT-73/BT-74, du premier au dernier bon livré (`billingPeriod`,
-  `facturx-settlement.ts`) ; une pièce d'un seul bon garde BT-72. Ne vide pas
+- **BG-14, période de facturation** : BT-73/BT-74 sont la période figée quand la
+  facture en a une, même si un bon rattrapé a été livré avant elle ; une facture d'un
+  seul bon garde alors aussi BT-72. Sans période figée, une pièce de plusieurs bons
+  écrit du premier au dernier bon livré, une pièce d'un seul bon BT-72 seulement
+  (`billingPeriod`, `facturx-settlement.ts`). Ne vide pas
   R008 (le bloc livraison reste sans donnée vraie à y mettre).
 
 **Mustang en CI** (depuis le 2026-11-01, demande de Hugo). Mustang 2.26.0,

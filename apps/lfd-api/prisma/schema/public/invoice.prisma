@@ -114,6 +114,12 @@ model Invoice {
   budgetCommitmentNumber      String? @map("budget_commitment_number")
   budgetCommitmentServiceCode String? @map("budget_commitment_service_code")
 
+  /// La période du payeur, premier et dernier jour INCLUS, d'une facture
+  /// périodique ; les deux ou aucun, jamais sur un avoir
+  /// (`CHECK invoice_billing_period`). NULL = une pièce sans période, ou d'avant.
+  billingPeriodStart DateTime? @map("billing_period_start") @db.Date
+  billingPeriodEnd   DateTime? @map("billing_period_end") @db.Date
+
   bodyVersion Int @map("body_version")
 
   /// Le document rendu (Factur-X), posé une fois après l'émission.

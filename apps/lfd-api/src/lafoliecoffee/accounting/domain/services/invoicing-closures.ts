@@ -1,5 +1,6 @@
 import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
 
+import type { InvoiceBillingPeriod } from "../../../../invoicing/channels/body/index.js";
 import { BillingCycleBoundaryError } from "../errors/accounting-errors.js";
 import {
   InvalidPeriodClosureError,
@@ -216,6 +217,15 @@ export function periodLabelOf(period: BillingCycle): string {
     return `du ${dayName(first.day)} ${monthName(first.month)} au ${lastText}`;
   }
   return `du ${dayName(first.day)} au ${lastText}`;
+}
+
+/**
+ * La période telle qu'une facture la fige : premier et dernier jour inclus, à
+ * Paris. Les mêmes jours que {@link periodLabelOf}, que l'e-mail « votre facture »
+ * écrit en toutes lettres.
+ */
+export function invoicePeriodOf(period: BillingCycle): InvoiceBillingPeriod {
+  return { start: instantToLocal(period.startsAt).day, end: lastDayOf(period.closesAt) };
 }
 
 /**
