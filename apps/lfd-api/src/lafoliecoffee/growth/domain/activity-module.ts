@@ -266,6 +266,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // `card-payment` (plan M2, lot P1.b, 2026-11-10) : demandes émises,
     // arrêtées, relancées, rendues autrement — sous la ressource `card_payments`.
     "card_payment.",
+    // Le compte de carte rattaché à la société qui encaisse.
+    "card_account.",
     // Le réglage de la comptabilité — aujourd'hui le plafond de ces liens.
     "accounting_settings.",
     // La fidélité, sous `b2b_accounting` : le ratio, les bons et les
@@ -353,6 +355,13 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_event_theme.",
     "folie_event_event.",
     "folie_event_recurring_event.",
+    // Les billets et leurs prix, les achats et leurs remboursements, les codes
+    // promo, et l'accès des téléphones à la porte.
+    "folie_event_ticket_type.",
+    "folie_event_ticket.",
+    "folie_event_purchase.",
+    "folie_event_promo_code.",
+    "folie_event_door_access.",
   ],
 };
 
