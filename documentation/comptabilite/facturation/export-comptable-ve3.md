@@ -5,9 +5,10 @@
 > par Hugo le 2026-12-04 ; une pièce ne part qu'une fois, décidé par lui le
 > 2026-12-17.
 >
-> 🟡 **Écrit, pas encore en production** : les ventes aux particuliers et la
-> colonne « Canal » (décidées par Hugo le 2026-12-22). Le nouveau format ne part
-> qu'une fois l'import vérifié par Necoh.
+> ✅ **En production depuis le 2026-12-23** : les ventes aux particuliers et la
+> colonne « Canal » (décidées par Hugo le 2026-12-22). La colonne est dans tout
+> fichier généré depuis ; prévenir Necoh avant le premier. Aucune vente ne
+> s'enregistre tant que la date de départ de la société n'est pas choisie.
 
 ## 1. En deux mots
 

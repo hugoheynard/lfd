@@ -1,11 +1,12 @@
 # Plan — les ventes aux particuliers : reçu, facture sur demande, export comptable
 
-> 🟡 **Plan validé par Hugo le 2026-12-22**, à bâtir : R1 à R4.
-> R1 et la partie API de R2 sont écrits
-> ([`export-comptable-ve3.md`](export-comptable-ve3.md)), pas encore en production ;
-> R3 aussi (§ 2.3), téléchargements du client et de l'équipe compris. L'API de R4
-> est écrite ([`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md),
-> « La facture d'un particulier »), son écran aussi.
+> ✅ **R1 à R4 en production depuis le 2026-12-23** (validé par Hugo le 2026-12-22) :
+> l'enregistrement des ventes, l'export
+> ([`export-comptable-ve3.md`](export-comptable-ve3.md)), le reçu (§ 2.3) et la
+> facture sur demande
+> ([`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md),
+> « La facture d'un particulier »). Rien ne s'enregistre avant que la date de
+> départ soit choisie dans Finance › Récap des factures.
 > Relu par `vitruve` le même jour, ses dix objections traitées.
 > Décidé par Hugo le même jour : un **reçu** par vente et une **facture sur
 > demande** seulement ; toutes les ventes dans l'export comptable sous
@@ -234,7 +235,7 @@ la facture carte des pros.
 
 ### 2.6 La vente passée, enregistrée à la main
 
-Décidé par Hugo le 2026-12-22 ; l'API est écrite, l'écran reste à faire. Une commande
+Décidé par Hugo le 2026-12-22 ; en production depuis le 2026-12-23. Une commande
 de particulier passée avant la date de départ a sa vente par **un geste, une commande à
 la fois** : reçu, facture possible, et une écriture à l'export datée de son vrai jour de
 retrait ou de livraison. Aucun passage de masse.

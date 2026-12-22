@@ -133,7 +133,7 @@ flowchart LR
 
 ## La facture d'un particulier
 
-> 🟡 L'API et l'écran sont écrits (2026-12-22), pas encore en production.
+> ✅ En production depuis le 2026-12-23.
 
 Un particulier a un reçu. S'il veut une facture, l'équipe l'établit depuis la fiche
 commande, avec le nom et l'adresse qu'il donne. **Aucun chemin automatique n'en
