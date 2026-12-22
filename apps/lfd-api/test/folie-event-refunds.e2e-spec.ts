@@ -6,6 +6,7 @@
  * commande dont TOUS les billets sont rendus d'un geste est annulée pour
  * `payment` ; un billet sur deux ne l'annule pas.
  */
+import type { FolieEventGuestsPageView } from "../src/folie-event/ticketing/guests/application/guest.views.js";
 import { FolieEventOrderSettlement } from "../src/folie-event/ticketing/purchase/application/folie-event-order-settlement.js";
 import { orderSubject } from "../src/folie-event/ticketing/purchase/application/purchase-subject.js";
 import { Clock } from "../src/platform/time/clock.js";
@@ -91,6 +92,32 @@ async function amountRequests(purchase: PaidPurchase): Promise<readonly (number 
 function isCancelled(purchaseId: string): Promise<boolean> {
   return ctx.app.get(FolieEventOrderSettlement).isCancelled(orderSubject(purchaseId));
 }
+
+/** Régression : les acheteurs manquaient à la liste des inscrits, aucune commande ne s'y trouvait. */
+describe("Folie Event — les acheteurs parmi les inscrits", () => {
+  it("une commande payée s'y lit avec ses billets et son montant, une commande qui attend son paiement non", async () => {
+    const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
+    const buyer = await paying(ctx, event, 2);
+    const read = async (query = "") =>
+      jsonBody<FolieEventGuestsPageView>(
+        await admin().get(`/folie-event/admin/events/${event.id}/guests${query}`).expect(200),
+      );
+    expect(await read()).toMatchObject({ total: 0, items: [] });
+
+    await settled(ctx, buyer);
+
+    const page = await read();
+    expect(page.total).toBe(1);
+    expect(page.items[0]).toMatchObject({
+      kind: "purchase",
+      id: buyer.purchaseId,
+      purchase: { state: "paid", totalCents: 2 * PRICE_CENTS },
+    });
+    expect(page.items[0]?.tickets.map(({ state }) => state)).toEqual(["valid", "valid"]);
+    expect(await read("?offset=10")).toMatchObject({ total: 1, items: [] });
+    expect(await read("?q=introuvable")).toMatchObject({ total: 0 });
+  });
+});
 
 describe("Folie Event — rembourser billet par billet", () => {
   it("deux gestes successifs : chacun ne rend que son billet, le troisième est refusé ; la commande n'est pas annulée", async () => {

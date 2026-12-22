@@ -63,6 +63,14 @@ export class LedgerService {
     return id;
   }
 
+  /**
+   * L'export fiscal : une ligne par billet vendu, offert ou gratuit, du premier
+   * au dernier jour compris (366 au plus). Relu à chaque appel, jamais gardé.
+   */
+  fiscalExport(legalEntityId: string, from: string, to: string): Promise<Blob> {
+    return this.api.file(['fiscal-export'], { legalEntityId, from, to });
+  }
+
   /** Le fichier gardé, à l'identique à chaque fois. */
   file(exportId: string): Promise<Blob> {
     return this.api.file([LEDGER, 'exports', exportId, 'file']);

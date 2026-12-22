@@ -1,3 +1,4 @@
+import type { PurchaseState } from "../../../purchase/domain/purchase.js";
 import type { TicketState, TicketText } from "../../../tickets/domain/ticket.js";
 
 /** Un billet tel qu'il a été émis, avec la séance et le tarif qu'il imprime. */
@@ -14,13 +15,15 @@ export interface GuestTicket {
   readonly enteredAt: Date | null;
 }
 
-/** Une inscription et ses billets, ou une offre et son billet. */
+/** Une inscription ou une commande payée et ses billets, ou une offre et son billet. */
 export interface Guest {
-  readonly kind: "registration" | "offer";
+  readonly kind: "registration" | "offer" | "purchase";
   readonly id: string;
   readonly name: string;
   readonly email: string;
   readonly at: Date;
+  /** `null` : rien n'a été payé. */
+  readonly purchase: { readonly state: PurchaseState; readonly totalCents: number } | null;
   readonly tickets: readonly GuestTicket[];
 }
 
@@ -41,8 +44,8 @@ export interface GuestPage {
 
 /**
  * **Les personnes attendues à un événement** (`plan-e2.md`, § 8.2), lues sur
- * les tables de la billetterie : les inscriptions et les billets offerts,
- * la plus récente d'abord.
+ * les tables de la billetterie : les inscriptions, les commandes
+ * payées et les billets offerts, la plus récente d'abord.
  */
 export abstract class GuestListReader {
   abstract page(search: GuestSearch): Promise<GuestPage>;

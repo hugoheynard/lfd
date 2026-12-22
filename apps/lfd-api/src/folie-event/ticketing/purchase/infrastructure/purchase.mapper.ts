@@ -13,7 +13,7 @@ const STATES: readonly PurchaseState[] = [
   "refunded",
 ];
 
-function stateOf(value: string): PurchaseState {
+export function purchaseStateOf(value: string): PurchaseState {
   const found = STATES.find((state) => state === value);
   if (found === undefined) {
     throw new CorruptedRecordError("folie_event.purchase.state");
@@ -33,7 +33,7 @@ export function purchaseSnapshotOf(row: PurchaseRow): PurchaseSnapshot {
     totalCents: row.totalCents,
     cardAccount: row.cardAccount,
     cardPaymentId: row.cardPaymentId,
-    state: stateOf(row.state),
+    state: purchaseStateOf(row.state),
     overbooked: row.overbooked,
     createdAt: row.createdAt,
     paidAt: row.paidAt,

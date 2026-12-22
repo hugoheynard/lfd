@@ -162,6 +162,7 @@ export function guest(change: Partial<FolieEventGuestView> = {}): FolieEventGues
     name: 'Ada Lovelace',
     email: 'ada@test.fr',
     at: '2030-01-02T10:00:00.000Z',
+    purchase: null,
     tickets: [guestTicket()],
     ...change,
   };

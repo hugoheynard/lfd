@@ -1,4 +1,5 @@
 import type { FolieEventText } from "./programme.js";
+import type { FolieEventPurchaseState } from "./refunds.js";
 
 /**
  * La billetterie, vue par l'équipe : les places, les inscrits, les billets
@@ -33,8 +34,11 @@ export interface FolieEventSeatsView {
   readonly ticketTypes: readonly FolieEventTicketTypeSeatsView[];
 }
 
-/** `registration` : la personne s'est inscrite ; `offer` : l'équipe lui a offert un billet. */
-export type FolieEventGuestKind = "registration" | "offer";
+/**
+ * `registration` : la personne s'est inscrite ; `offer` : l'équipe lui a offert un
+ * billet ; `purchase` : elle a payé sa commande.
+ */
+export type FolieEventGuestKind = "registration" | "offer" | "purchase";
 
 /** `used` : le billet est entré à la porte ; il ne se rend ni ne s'annule plus. */
 export type FolieEventTicketState = "valid" | "used" | "cancelled";
@@ -56,15 +60,23 @@ export interface FolieEventGuestTicketView {
   readonly enteredAt: string | null;
 }
 
-/** Une personne attendue : une inscription et ses billets, ou un billet offert. */
+/** L'argent d'une commande payée. */
+export interface FolieEventGuestPurchaseView {
+  readonly state: FolieEventPurchaseState;
+  readonly totalCents: number;
+}
+
+/** Une personne attendue : une inscription ou une commande et ses billets, ou un billet offert. */
 export interface FolieEventGuestView {
   readonly kind: FolieEventGuestKind;
-  /** L'identifiant de l'inscription, ou celui de l'offre. */
+  /** L'identifiant de l'inscription, de l'offre ou de la commande. */
   readonly id: string;
   readonly name: string;
   readonly email: string;
-  /** Quand elle s'est inscrite, ou quand on lui a offert le billet, ISO. */
+  /** Quand elle s'est inscrite, a payé, ou quand on lui a offert le billet, ISO. */
   readonly at: string;
+  /** `null` : rien n'a été payé (inscription ou offre). */
+  readonly purchase: FolieEventGuestPurchaseView | null;
   readonly tickets: readonly FolieEventGuestTicketView[];
 }
 

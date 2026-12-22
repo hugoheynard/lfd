@@ -34,11 +34,12 @@ class Guests extends GuestListReader {
       total: 7,
       guests: [
         {
-          kind: "offer",
+          kind: "purchase",
           id: "o1",
           name: "Léa Martin",
           email: "lea@exemple.fr",
           at: AT,
+          purchase: { state: "paid", totalCents: 3000 },
           tickets: [
             {
               id: "k1",
@@ -87,11 +88,12 @@ describe("ListEventGuestsHandler — les inscrits d'un événement", () => {
     await expect(read()).resolves.toEqual({
       items: [
         {
-          kind: "offer",
+          kind: "purchase",
           id: "o1",
           name: "Léa Martin",
           email: "lea@exemple.fr",
           at: AT.toISOString(),
+          purchase: { state: "paid", totalCents: 3000 },
           tickets: [
             {
               id: "k1",

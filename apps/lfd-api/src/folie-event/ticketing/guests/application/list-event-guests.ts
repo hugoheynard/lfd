@@ -22,7 +22,7 @@ export class ListEventGuestsQuery {
 
 /**
  * **Les inscrits d'un événement** pour l'équipe (`plan-e2.md`, § 8.2) : les
- * inscriptions et les billets offerts, avec noms, e-mails et billets. Le mur
+ * inscriptions, les commandes payées et les billets offerts, avec noms, e-mails et billets. Le mur
  * entre sociétés est celui du programme : l'événement se cherche dans les
  * sociétés de la personne, et la liste se lit dans la sienne.
  */
@@ -57,13 +57,14 @@ export class ListEventGuestsHandler implements IQueryHandler<
   }
 }
 
-function guestView({ kind, id, name, email, at, tickets }: Guest): FolieEventGuestView {
+function guestView({ kind, id, name, email, at, purchase, tickets }: Guest): FolieEventGuestView {
   return {
     kind,
     id,
     name,
     email,
     at: at.toISOString(),
+    purchase,
     tickets: tickets.map((ticket) => ({
       id: ticket.id,
       code: ticket.code,

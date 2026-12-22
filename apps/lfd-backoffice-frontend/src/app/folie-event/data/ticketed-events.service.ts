@@ -9,6 +9,9 @@ import type {
   FolieEventEventSummaryView,
   FolieEventEventView,
   PublishFolieEventEventsPayload,
+  RescheduleFolieEventSessionPayload,
+  SetFolieEventBuyerRefundPayload,
+  SetFolieEventSibilPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
 } from '@lfd/backoffice-contracts';
@@ -59,6 +62,23 @@ export class TicketedEventsService {
 
   setTicketTypes(id: string, payload: SetFolieEventTicketTypesPayload): Promise<void> {
     return this.api.put([EVENTS, id, 'ticket-types'], payload);
+  }
+
+  /** L'événement doit être suspendu ; les billets sont réémis à la nouvelle date. */
+  reschedule(
+    id: string,
+    sessionId: string,
+    payload: RescheduleFolieEventSessionPayload,
+  ): Promise<void> {
+    return this.api.post([EVENTS, id, 'sessions', sessionId, 'reschedule'], payload);
+  }
+
+  setBuyerRefund(id: string, payload: SetFolieEventBuyerRefundPayload): Promise<void> {
+    return this.api.put([EVENTS, id, 'buyer-refund'], payload);
+  }
+
+  setSibil(id: string, payload: SetFolieEventSibilPayload): Promise<void> {
+    return this.api.put([EVENTS, id, 'sibil'], payload);
   }
 
   move(id: string, move: EventMove, version: number): Promise<void> {

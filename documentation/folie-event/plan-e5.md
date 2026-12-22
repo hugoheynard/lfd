@@ -1412,3 +1412,41 @@ page se lit et le dit.
   le panneau le dit.
 - Si la page ne peut pas être relue après une génération, elle bloque un second
   fichier jusqu'à relecture.
+
+### 12.9 Les écrans du remboursement, de l'annulation, du report et du bilan
+
+Aucune nouvelle entrée de menu : tout part de la fiche d'un événement. Deux sujets ont
+leur page, parce qu'on y revient des jours durant et qu'on en partage l'adresse ; les
+gestes d'un seul tenant sont des panneaux.
+
+| Écran                                    | Adresse ou place                              | Droit pour le voir            | Droit pour agir                                       |
+| ---------------------------------------- | --------------------------------------------- | ----------------------------- | ----------------------------------------------------- |
+| **Remboursements**                       | `/folie-event/evenements/:id/remboursements`  | `folie_event_refunds:read`    | `folie_event_refunds:write`                           |
+| **Bilan**                                | `/folie-event/evenements/:id/bilan`           | `folie_event_programme:read`  | `folie_event_programme:write` (reprendre une facture) |
+| **Rembourser une commande** (panneau)    | depuis « Les inscrits » et « Remboursements » | `folie_event_refunds:write`   | le même                                               |
+| **Annuler une soirée payante** (panneau) | carte « État » de la fiche                    | `folie_event_refunds:write`   | le même                                               |
+| **Reporter une séance** (panneau)        | carte « Les séances », événement suspendu     | `folie_event_programme:write` | le même                                               |
+| **Après la vente** (carte)               | la fiche : délai de l'acheteur, SIBIL         | `folie_event_programme:read`  | `folie_event_programme:write`                         |
+| **Export fiscal** (carte)                | page « Journal des ventes »                   | `folie_event_fiscal:read`     | —                                                     |
+
+- **Les acheteurs entrent dans « Les inscrits »** : la liste ne montrait que les
+  inscriptions et les offerts, et rien ne menait à une commande payée. Une commande
+  payée s'y lit avec son montant, son état et ses billets ; une commande qui attend son
+  paiement n'y est pas.
+- **Remboursements**, dans cet ordre : le suivi de l'annulation (seulement si la soirée
+  payante a été annulée), les demandes des acheteurs (cochées, validées ensemble), « À
+  rembourser » (qui demande aussi `folie_event_guests:read`, sinon la page le dit).
+- **Rembourser** : l'aperçu, les billets cochés à la main (aucun d'office), le total,
+  puis « Rembourser 30,00 € ». Un billet qui ne se rend pas reste visible avec sa
+  raison. Une commande payée sans place se rend entière, sans choix.
+- **Annuler** : avec le droit des remboursements, l'écran lit l'aperçu et le panneau dit
+  combien de personnes, de billets et d'euros. Sans argent en jeu, le panneau simple
+  reste. Une personne sans ce droit **ne peut pas** annuler une soirée qui a un tarif
+  payant : l'ancienne route annulerait les billets en gardant l'argent ; l'écran dit
+  quel droit demander.
+- **Reporter** : proposé sur un événement suspendu et une séance à venir. Le lieu ne se
+  change que si la séance est la seule. Le panneau dit que les billets sont réémis, que
+  chaque détenteur reçoit un e-mail, et que les accès de la porte sont à rouvrir.
+- **Bilan** : les billets par origine, la porte, la recette par taux, l'argent rendu et à
+  rendre ; « remboursé à la main » se dit à part, jamais déduit. Puis les factures à
+  reprendre, chacune avec ce qui manque.
