@@ -2,12 +2,12 @@
 
 > 🟨 **Plan, 2026-12-18. Bâti sur la branche `feat/folie-event`, rien n'est déployé**
 > (2026-12-19) : E2.0 `f40e45f3b2`, E2.1 `ad19f7d17f`, E2.2 `cbeae17872`, E2.4
-> `b9d4bf9220`, E2.5 `32be29ef3b` et `11020f501f`, **E2.3 bâti le 2026-12-19, pas encore
-> commité** (les e-mails, le rappel, le renvoi des billets ; ce qui a été tranché est au
+> `b9d4bf9220`, E2.5 `32be29ef3b` et `11020f501f`, E2.3
+> `82e2b5cc16` (les e-mails, le rappel, le renvoi des billets ; ce qui a été tranché est au
 > § 13). Contredit par `vitruve` le 2026-12-18 ; ses
 > objections sont traitées dans le texte. Il met en œuvre le lot E2 du
 > [`concept.md`](concept.md) (§ 13) pour le **serveur** et le back-office. La page
-> publique elle-même est le lot FE3 du plan des écrans, pas encore versé au dépôt : ce plan lui
+> publique elle-même est le lot FE3 du plan des écrans ([`plan-front.md`](plan-front.md)) : ce plan lui
 > prépare ses routes. Il suit [`plan-e1.md`](plan-e1.md), bâti. Les questions pour
 > Hugo sont au § 3.
 

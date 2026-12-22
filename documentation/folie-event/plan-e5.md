@@ -6,20 +6,21 @@
 > **E5.3a** (`fb41e192c7`) : la lecture du billet reporté et réémis ;
 > **E5.3b** (`db1b8ffe6c`) : le report d'une séance, la demande de remboursement après
 > report, et le compteur d'échecs de l'exécuteur (dette d'E5.2) ;
-> **E5.4 bâti, pas commité** (2026-12-19) : le bilan d'un événement ;
-> **E5.5 bâti, pas commité** (2026-12-20) : l'export fiscal ;
-> **E5.6 bâti, pas commité** (2026-12-20) : la facture de chaque achat et l'avoir de chaque
-> remboursement — le journal VE3 et le compte client commun restent (§ 12.6).
-> **E5.10 bâti** (2026-12-20) : le journal des ventes de la billetterie, ses comptes
-> par société et ses fichiers figés (§ 12.7) ; l'écran reste à faire.
-> **E5.8 bâti, pas commité** (2026-12-20) : le seul réglage « relève de SIBIL » par
+> **E5.4** (`5b80c8e5f1`) : le bilan d'un événement ;
+> **E5.5** (`276514a829`) : l'export fiscal ;
+> **E5.6** (`525d0286aa`) : la facture de chaque achat et l'avoir de chaque
+> remboursement ;
+> **E5.10** (`654de26463`, écran `5efc891a0c`) : le journal des ventes de la billetterie, ses comptes
+> par société et ses fichiers figés (§ 12.7, § 12.8) ;
+> **E5.8** (`62e25cf829`) : le seul réglage « relève de SIBIL » par
 > événement ; l'export au format SIBIL n'est pas bâti, le format n'étant pas publié (§ 12.6).
-> Ce qui a été tranché en bâtissant est au § 12.6.
+> **Reste** : E5.9 (le virement), l'export SIBIL et les écrans, hors journal des ventes.
+> Rien n'est déployé. Ce qui a été tranché en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
 > connues (§ 3 bis)** : le § 12 dit ce qui change et **l'emporte sur le reste du texte**.
 >
-> 📝 **Plan, 2026-12-18. Rien n'est bâti. Contredit par vitruve le 2026-12-18** : ses
+> 📝 **Plan, 2026-12-18. Contredit par vitruve le 2026-12-18** : ses
 > six bloquants et ses objections sérieuses sont repris dans le texte (§ 11 les range).
 > Il met en œuvre le lot E5 du [`concept.md`](concept.md) (§ 13) : remboursement,
 > annulation, report, facture, bilan, export fiscal. À la fin, on peut **ouvrir au

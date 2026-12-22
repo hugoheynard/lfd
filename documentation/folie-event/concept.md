@@ -1,7 +1,8 @@
 # Folie Event — le concept de la billetterie
 
-> 📝 **Doc concept, 2026-12-17. Rien n'est bâti**, sauf le dossier vide
-> `apps/lfd-api/src/folie-event/`. Demande de Hugo : une application de
+> 📝 **Doc concept, 2026-12-17.** Sur la branche `feat/folie-event`, le serveur des lots E1 à
+> E5 est bâti, sauf le virement et l'export SIBIL ; rien n'est déployé, et ni le site public
+> ni l'application de scan ne sont commencés (2026-12-22). Demande de Hugo : une application de
 > billetterie événementielle, dans l'esprit de Weezevent, rangée comme la Folie
 > Shop. Cette doc dit **quoi** faire et dans quel ordre ; elle propose, Hugo
 > tranche (§ 6). Le plan technique vient après, et passera par `vitruve` : il

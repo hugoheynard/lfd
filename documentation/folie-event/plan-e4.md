@@ -1,5 +1,8 @@
 # Folie Event — plan du lot E4 : vendre
 
+> 🟨 **Bâti sur la branche `feat/folie-event`, côté serveur ; rien n'est déployé**
+> (2026-12-22) : de `710f2c2147` à `cb58d4eabf`. Les écrans d'achat ne sont pas commencés.
+>
 > 🔁 **Repris le 2026-12-19 avec les réponses de Hugo (§ 3 bis)** : l'entité légale et ses
 > moyens de paiement (§ 6), la vente au public dès E4 (§ 5.8), la TVA de l'événement (§ 5.1),
 > deux réglages par événement (§ 5.1). Là où le texte ancien et le § 3 bis divergent, le
@@ -8,7 +11,7 @@
 > 🔁 **Contredit à nouveau par `vitruve` le 2026-12-19** : ses objections sont tranchées
 > au § 13, qui l'emporte sur le reste du texte.
 >
-> 📝 **Plan, 2026-12-18. Rien n'est bâti. Contredit par `vitruve` le 2026-12-18** : ses
+> 📝 **Plan, 2026-12-18. Contredit par `vitruve` le 2026-12-18** : ses
 > trois bloquants et ses objections sérieuses sont repris dans le texte (§ 5.2, § 5.3,
 > § 5.5, § 5.6, § 6, § 7, § 9, § 10) et dans les questions (§ 3). Il met en œuvre le lot E4 du
 > [`concept.md`](concept.md) (§ 13) : paiement, compte par événement, codes promo, prix

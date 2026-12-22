@@ -1,0 +1,353 @@
+# Folie Event — plan des écrans
+
+> 📝 **Plan, 2026-12-17. Rien n'est bâti.** Il complète
+> [`concept.md`](concept.md), qui dit quoi faire : ici, **comment sont faits les
+> écrans**, en Angular. Hugo a demandé « le top absolu des pratiques Angular ».
+> Les choix ci-dessous sont des propositions ; les questions ouvertes sont au § 10.
+> Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte,
+> et ce qui reste à prouver est au § 8.
+
+# Partie 1 — En simple
+
+## 1. Trois applications, parce qu'il y a trois usages
+
+```mermaid
+flowchart TB
+  C["Le client<br/>sur son téléphone"] --> S["Le site public<br/>rendu par le serveur"]
+  P["La porte<br/>parfois sans réseau"] --> D["L'application de scan<br/>installée sur le téléphone"]
+  E["L'équipe, la compta"] --> B["Le back-office existant<br/>espace Folie Event"]
+  S & D & B --> G["La passerelle"] --> A["L'API<br/>bloc folie-event"]
+```
+
+| Application     | Ce qui compte                                     | Forme                                                       |
+| --------------- | ------------------------------------------------- | ----------------------------------------------------------- |
+| **Site public** | s'ouvrir vite, se partager, se trouver sur Google | Angular avec rendu serveur (SSR), dans un Worker Cloudflare |
+| **Scan**        | marcher sans réseau, toute la nuit                | Angular sans SSR, application web installable               |
+| **Gestion**     | retrouver les outils de l'équipe                  | un espace de `lfd-backoffice-frontend`, comme la Folie Shop |
+
+Les réunir ferait payer à chacune les contraintes des autres : le client
+téléchargerait le scanner, et le mode hors ligne garderait de vieilles pages de vente.
+
+**Aucun Docker** pour ces écrans : ce sont des fichiers, plus un petit programme de
+rendu pour le site public.
+
+## 2. Ce que le client doit ressentir
+
+- La page de l'événement s'affiche **tout de suite**, même un soir d'ouverture.
+- Le prix et les places sont ceux **du moment**, jamais ceux d'une page gardée.
+- Trois écrans : choisir, payer, recevoir. Pas de compte.
+- Un réseau qui coupe pendant l'achat ne lui fait rien perdre ni payer deux fois.
+
+---
+
+# Partie 2 — La technique
+
+## 3. Ce qui existe, ouvert le 2026-12-17
+
+| Fait                                                                                                                | Où                                                                        | Conséquence                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Aucune application du dépôt ne fait de SSR                                                                          | `pnpm-workspace.yaml` (`overrides`), les deux `angular.json`              | tout est à éprouver : c'est l'objet de la maquette (§ 8)             |
+| `@angular/ssr` et `platform-server` y figurent seulement en `overrides`                                             | `pnpm-workspace.yaml`                                                     | les ajouter au catalogue et aux dépendances de l'app                 |
+| Angular 22.1.2 : `OnPush` est le défaut, l'hydratation incrémentale aussi ; `withIncrementalHydration` est déprécié | types de `@angular/core` et `@angular/platform-browser`                   | ne rien écrire pour les activer                                      |
+| Signal Forms et `httpResource` sont publics depuis 22.0                                                             | types de `@angular/forms/signals` et `@angular/common/http`               | on peut s'appuyer dessus                                             |
+| fold-ng 0.41.0 s'annonce « SSR-ready »                                                                              | son `package.json`                                                        | annoncé, **pas essayé** : il lit `window` à plusieurs endroits       |
+| Le paiement de la boutique passe par Stripe dans la page                                                            | `apps/lfc-ecommerce-frontend/src/app/client/`                             | à reprendre seulement si la banque retenue est Stripe (concept, § 8) |
+| Mesure et erreurs des fronts                                                                                        | `packages/front-ops`                                                      | à reprendre ; sa tenue côté serveur est à essayer                    |
+| 21 scripts de portes nomment un front **en dur**                                                                    | `dev-toolbox/gates/`, plus les listes `watch` de `lint/lint-backend.json` | 🔴 un front neuf n'est pas gardé tant qu'on ne l'y ajoute pas        |
+| Une page publique est déjà composée au bord, anonyme, avec un vrai 404                                              | `apps/lfc-ecommerce-frontend/functions/boutique/article/[sku].ts`         | le précédent à lire avant d'écrire le rendu                          |
+| Sentry **garde l'adresse** de la page                                                                               | `strip`, dans `packages/front-ops/src/sentry.ts`                          | un lien secret y partirait : à corriger avant le premier billet      |
+| Le registre d'intentions est unique par `(acteur, clé)` et n'a pas d'acteur pour un acheteur sans compte            | `documentation/ops/l-idempotence-des-ecritures.md`, § 2                   | le § 4.2 en définit un                                               |
+| L'API compte 300 requêtes par minute et par IP                                                                      | `apps/lfd-api/wrangler.jsonc`, `RATE_LIMITER`                             | trop peu pour un lieu dont tout le public partage un wifi (§ 4.5)    |
+
+## 4. Le site public — `apps/folie-event-site`
+
+### 4.1 Le rendu, route par route
+
+| Route                                 | Rendu                  | Cache partagé                    |
+| ------------------------------------- | ---------------------- | -------------------------------- |
+| Accueil, événement, festival          | `RenderMode.Server`    | oui, **60 secondes**, sans purge |
+| Mentions, conditions, confidentialité | `RenderMode.Prerender` | oui                              |
+| Sélection, paiement                   | `RenderMode.Client`    | **`no-store`**                   |
+| Billet, cession, revente d'un billet  | `RenderMode.Client`    | **`no-store`**, `noindex`        |
+
+🔴 **Le rendu serveur est toujours anonyme.** Il ne lit ni cookie, ni jeton, ni code
+promo. Une page gardée en cache est la même pour tous : elle ne contient rien qui
+dépende de la personne. Un tarif caché ou une invitation se demande depuis le
+navigateur, après le chargement.
+
+🔴 **Une page gardée ne porte ni places restantes ni prix dynamique.** Elle porte le
+nom, la date, le lieu, l'affiche, les conditions. Le prix et la disponibilité
+arrivent par une lecture à part, dans un emplacement de taille réservée. Les données
+structurées pour Google suivent la même règle : pas de prix dynamique dedans.
+
+⚠️ **Angular l'y mettrait tout seul.** Une lecture faite pendant le rendu serveur est
+recopiée dans le HTML, et le navigateur la reprend sans relire. La lecture du prix et
+des places ne part donc **que dans le navigateur**, et un test cherche ces champs dans
+le HTML rendu : contrôler les en-têtes ne le verrait pas.
+
+Cette lecture sera la plus appelée un soir d'ouverture. Elle se garde quelques
+secondes côté serveur, **une fois pour tous**. Elle informe ; seul le geste qui garde
+la place fait foi, et il rend le prix figé.
+
+**La clé de cache est fabriquée, jamais l'adresse reçue** : chemin canonique, langue et
+**version du site**. Les paramètres (`utm_…`, `?x=1`) n'y entrent pas, sans quoi chacun
+coûterait un rendu et une lecture de la base. La passerelle ne sait normaliser que
+deux chemins exacts (`gateway/src/cache-key.ts`) : l'étendre à un chemin qui porte un
+identifiant fait partie de FE3. La version dans la clé évite qu'une page gardée demande
+les fichiers JavaScript d'un déploiement remplacé.
+
+**Pas de purge en V1.** Soixante secondes de retard sur un texte sont acceptables, et
+mettre en pause une vente agit tout de suite, puisque l'API refuse le geste. Purger
+demanderait un appel de l'API vers le site, qui créerait un cycle entre les Workers.
+
+Un événement inconnu ou retiré répond un **vrai 404**. Une API en panne rend la
+dernière page gardée **de la même version et de moins d'une heure**, sinon un 503 jamais
+gardé. La boutique répond 200 dans ce cas parce que son `index.html` reste utile ; ici,
+sans l'événement, il n'y a rien à montrer.
+
+### 4.2 L'achat
+
+- **L'écran n'a aucune autorité.** Prix, places, échéance et total viennent de l'API.
+  Le compte à rebours part de l'échéance rendue par l'API et de **son** heure, pas de
+  l'horloge du téléphone.
+- **L'acheteur sans compte est identifié par sa sélection.** Le navigateur tire un
+  secret aléatoire de 128 bits **avant** le premier appel ; l'API n'en garde que
+  l'empreinte, unique. Rejouer la création rend la même sélection. Ce secret est ensuite
+  l'acteur de chaque geste : jamais un acteur commun à tous les visiteurs.
+- **Il vit dans un cookie `HttpOnly`, `Secure`, `SameSite=Lax`**, posé par l'API et
+  expirant avec la sélection. Il survit à une redirection bancaire et à un onglet tué.
+  Jusqu'à cette réponse, le secret attend dans `sessionStorage`, effacé ensuite.
+  ⚠️ Un retour de banque en `POST` ne porterait pas ce cookie : l'adresse de retour doit
+  alors rediriger en `GET` avant de lire la sélection.
+- **Ne pas payer deux fois se tient en base, pas à l'écran** : une seule tentative de
+  paiement vivante par sélection. C'est une exigence posée au plan backend de E4 ;
+  aujourd'hui rien ne la tient.
+- **« Payé » se lit sur l'API**, jamais sur le retour du prestataire. L'écran de retour
+  dit « paiement en cours de confirmation » et relit. Le billet part par e-mail même si
+  la page est fermée.
+- **Le paiement est derrière une interface du front** : un formulaire dans la page ou
+  une redirection vers la banque donnent les mêmes états (en cours, confirmé, refusé,
+  expiré). La banque n'étant pas choisie, le parcours ne doit pas en dépendre.
+- **Un événement gratuit** saute le paiement.
+- **La file d'attente** est un état du parcours : l'API répond « il faut un
+  laissez-passer », l'écran montre le rang. Elle arrive au lot E7, mais l'état existe
+  dès la sélection.
+
+### 4.3 Les liens secrets
+
+Le lien d'un billet **est** le billet. Le jeton est opaque et vit dans le **fragment**
+de l'adresse (`#…`), que le navigateur n'envoie pas au serveur.
+
+- **Il y reste.** L'effacer casserait le rechargement et le favori, au pire moment :
+  devant la porte. On accepte donc qu'il figure dans l'historique du téléphone.
+- Le billet ouvert est **gardé sur le téléphone** pour s'afficher sans réseau, jusqu'au
+  lendemain de la séance. Un billet cédé peut alors encore s'afficher ; la porte le refuse.
+- Il voyage vers l'API dans un en-tête, jamais dans une adresse.
+- `Referrer-Policy: no-referrer`, et aucun script tiers sur ces pages.
+- **Sentry** : retirer le fragment de l'adresse **et** des fils d'Ariane, dans
+  `packages/front-ops`. Ce paquet sert deux fronts en service : modification à part,
+  testée, avant FE3.
+- **Resend** : vérifier que le suivi des clics est coupé ; il peut perdre ou journaliser
+  le fragment.
+
+### 4.4 L'hébergement : une seule origine
+
+```mermaid
+flowchart LR
+  N["Navigateur"] --> G["lfd-gateway<br/>domaine Folie Event"]
+  G -->|"/api/…"| A["lfd-api"]
+  G -->|"le reste"| W["Worker folie-event-site<br/>assets + rendu"]
+  W -->|"point d'entrée limité :<br/>lire un événement publié"| A
+```
+
+La passerelle reçoit le domaine, sert l'API d'abord, puis le site : la forme de
+`lafoliecoffee.info` aujourd'hui. On y gagne trois choses :
+
+- **pas de CORS** pour le site, et des cookies de première partie ;
+- **la vraie IP du client** sur chaque appel du navigateur ;
+- un site **sans adresse publique** à lui, donc pas de seconde porte.
+
+C'est aussi ce qui impose un **Worker avec assets** : un projet Pages ne peut pas être
+la cible d'une liaison interne.
+
+🔴 **Le rendu ne repasse pas par la passerelle.** Il arriverait sans IP de client, et
+tout le rendu partagerait un compteur ; accepter une IP recopiée ouvrirait le trou que
+la passerelle ferme. Le Worker de l'API expose donc un **point d'entrée nommé** qui ne
+sait que lire un événement publié et une liste d'événements, sans en-tête relayé. Ce
+n'est pas un second chemin public. Son appel jusqu'à Nest, et le compteur qu'il y
+consomme, sont à décrire dans le plan backend de E2.
+
+Une liaison se résout à la publication, d'où l'ordre **API, site, passerelle**, sans
+cycle.
+
+- **Hôtes autorisés** : Angular refuse en 400 un hôte absent de `allowedHosts`. La
+  liste nomme le domaine public et celui d'essai, jamais un joker.
+- **Sécurité du contenu** : `autoCsp` ne marche pas avec le SSR (doc Angular), et un
+  nonce dans une page gardée serait le même pour tous. À éprouver : des empreintes des
+  scripts en ligne.
+
+### 4.5 La limite de débit
+
+Trois cents requêtes par minute et par IP suffisent à une personne, pas à mille
+derrière le wifi du lieu ou l'adresse d'un opérateur. Il faut des limites **propres à
+Folie Event** avant FE4 : par sélection pour l'acheteur, par appareil pour la porte, et
+une limite par IP plus haute, réservée aux routes qui n'ont pas encore d'identité. Les
+chiffres sortent de l'essai de charge. Ne pas relever la limite de toute l'API.
+
+## 5. L'application de scan — `apps/folie-event-door`
+
+- **Angular sans SSR**, installée sur l'écran d'accueil, avec le service worker
+  d'Angular pour ouvrir sans réseau.
+- **Elle est servie par la passerelle sur son propre sous-domaine**, avec l'API sur la
+  même origine : ni CORS, ni stockage partagé avec le site public.
+- **L'accès est celui d'un appareil, pour une séance.** Un responsable l'ouvre par un QR
+  code à usage unique. Il donne **deux droits distincts** :
+
+  | Droit                               | S'éteint                                                                            |
+  | ----------------------------------- | ----------------------------------------------------------------------------------- |
+  | **scanner** et lire la liste        | à la fin du service, vérifié aussi sans réseau                                      |
+  | **déposer** les passages déjà faits | sept jours après ; il n'écrit que pour cet appareil et cette séance, et ne lit rien |
+
+  Sans le second, un renfort dont l'accès expire avant le retour du réseau perdrait ses
+  passages. Un passage fait après la fin du service est gardé mais signalé.
+
+- ⚠️ **La limite à dire à l'équipe** : un téléphone sans réseau n'apprend pas qu'on lui a
+  retiré son accès. Il s'arrête seul à l'heure de fin, pas avant.
+- **IndexedDB** garde la séance chargée et les passages. Un passage est écrit
+  **avant** d'afficher le vert : un téléphone qui s'éteint ne le perd pas.
+- Chaque passage porte un identifiant créé sur le téléphone ; l'API accepte deux fois
+  le même lot sans compter deux entrées.
+- **Le stockage du navigateur peut être effacé** sous pression. L'application demande
+  un stockage durable (`navigator.storage.persist()`), que Safari accorde selon ses
+  propres critères, et **affiche** la réponse. Avant l'ouverture, un écran « prêt »
+  contrôle billets chargés, caméra, stockage, heure et batterie.
+- **Le téléphone ne garde que le nécessaire** : identifiants de billets, état, nom si
+  la recherche par nom est ouverte. Jamais d'e-mail. Tout est effacé à la fin du
+  service, **sauf** les passages pas encore reçus par l'API.
+- **Aucune mise à jour pendant un service** : une version neuve se télécharge, mais ne
+  s'applique que sur un geste, refusé tant qu'une séance est ouverte. Un déploiement ne
+  touche donc pas un téléphone en plein scan.
+- **Lire le QR code** : l'API native du navigateur est expérimentale et n'est pas
+  partout. On embarque un décodeur, chargé avec l'application et non à la demande.
+- ⚠️ **La vibration** promise par le concept (§ 4.4) n'est pas disponible dans tous les
+  navigateurs courants, et à notre connaissance pas sur iPhone. Le résultat doit se
+  comprendre **sans elle** : plein écran, mot, icône et son distincts.
+
+Si l'essai de nuit échoue (caméra lente, stockage effacé), le repli est la même
+application dans Capacitor, que la boutique utilise déjà.
+
+## 6. La gestion
+
+Un dossier `apps/lfd-backoffice-frontend/src/app/folie-event/`, route `/folie-event`,
+suivant les règles de ce front. Aucun code n'y est partagé avec le site par copie.
+
+## 7. Les règles Angular
+
+| Sujet       | Règle                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| Détection   | zoneless, `OnPush` par défaut, jamais `Eager`                                                                       |
+| État        | `signal` et `computed` ; `effect` seulement vers l'extérieur (stockage, caméra) ; pas de bibliothèque d'état        |
+| Lecture     | `httpResource`, réponse typée par le contrat ; prix, places et tout ce qui est personnel : **navigateur seulement** |
+| Écriture    | `HttpClient`, par une méthode nommée du service de la fonctionnalité                                                |
+| RxJS        | pour les vrais flux (annulation, reprises)                                                                          |
+| Formulaires | Signal Forms ; l'API revalide tout                                                                                  |
+| Découpage   | un dossier par fonctionnalité, une route chargée à la demande, aucun import entre fonctionnalités                   |
+| Chargement  | `@defer` sous la ligne de flottaison et pour le paiement ; jamais sur le bouton d'achat                             |
+| Navigateur  | `window`, caméra et stockage derrière un service ; `afterNextRender` pour le DOM                                    |
+| Serveur     | aucun état dans une variable de module : deux visiteurs le partageraient                                            |
+| Images      | `NgOptimizedImage`, dimensions fixées, l'affiche en priorité                                                        |
+| Argent      | lu en centimes, formaté, jamais calculé                                                                             |
+| Dates       | affichées à l'heure du lieu, rendues identiques par le serveur et le navigateur                                     |
+| Composants  | fold-ng d'abord ; un manque se corrige dans fold-ng                                                                 |
+
+**Les contrats** : `packages/contracts/folie-event`, un paquet à part, pour que le site
+n'embarque pas les types de la boulangerie. Les écrans ne chargent pas `zod`.
+
+### Ce que la CI refuse
+
+| Contrôle                                                         | Seuil                                                 |
+| ---------------------------------------------------------------- | ----------------------------------------------------- |
+| Poids du JavaScript de la page événement                         | fixé après la maquette, sur la mesure                 |
+| Accessibilité (axe) sur chaque écran                             | zéro erreur                                           |
+| Parcours d'achat sous Playwright, Chromium **et** WebKit         | gratuit, payé, refusé, expiré, réseau coupé           |
+| Erreur d'hydratation dans la console                             | zéro                                                  |
+| Deux visiteurs simultanés, données croisées                      | zéro                                                  |
+| `no-store` et cache, route par route                             | conforme au § 4.1                                     |
+| Prix, places ou jeton dans le HTML rendu ou dans un envoi Sentry | zéro                                                  |
+| Page gardée d'une version, ouverte après un déploiement          | s'hydrate, bouton d'achat actif                       |
+| Scan, réseau coupé puis rendu, accès expiré entre-temps          | aucun passage perdu, aucun **envoi** compté deux fois |
+
+**Objectifs en usage réel**, au 75ᵉ centile sur mobile : contenu principal en moins de
+2,5 s (LCP), réaction sous 200 ms (INP), décalage sous 0,1 (CLS).
+
+## 8. La maquette d'abord
+
+Une page d'événement fictive, sur un Worker d'essai non référencé, **sans donnée
+réelle ni paiement**. Elle ne touche ni à la passerelle ni à l'API de production : un
+**second Worker d'essai** joue l'API, avec le même point d'entrée nommé. Elle répond à
+six questions :
+
+1. fold-ng se rend-il sur le serveur et s'hydrate-t-il sans erreur ?
+2. Angular tourne-t-il dans un Worker, sous la limite d'une seconde au démarrage ?
+3. Le cache tient-il, **avec la version dans la clé**, quand on déploie par-dessus ? Il
+   est propre à chaque centre de données : combien de rendus en fait-on vraiment ?
+4. Quelle politique de sécurité du contenu tient avec ce cache ?
+5. Le Worker sert-il ses fichiers quand c'est un autre Worker qui l'appelle ?
+6. Combien pèse la page, et en combien de temps s'affiche-t-elle sur un vrai téléphone ?
+
+⚠️ La doc de Cloudflare ne dit pas si ce cache marche sur `workers.dev`. S'il n'y marche
+pas, la question 3 demande un sous-domaine d'essai sur une zone que nous avons déjà.
+
+Un **second essai**, séparé, porte sur le scan : un iPhone et un Android, dans le noir,
+en mode avion, pendant plusieurs heures.
+
+**Si fold-ng échoue**, on le corrige. **Si Angular échoue dans un Worker**, le repli est
+le rendu au build des pages d'événement, refait à chaque publication.
+
+## 9. Les lots
+
+| Lot | Contenu                                                                                                                                                                 | Dépend de |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| FE0 | La maquette et l'essai de scan (§ 8)                                                                                                                                    | rien      |
+| FE1 | Les 21 portes, le pre-push, le calcul de périmètre de la CI, axe et les contrats, étendus aux nouvelles applications ; `front-ops` (§ 4.3). **Un vrai lot**, à découper | FE0       |
+| FE2 | Gestion : événements, séances, tarifs                                                                                                                                   | E1        |
+| FE3 | Site : page événement, inscription gratuite, billet ; passerelle : domaine, liaison, clé de cache                                                                       | E2        |
+| FE4 | Scan, accès par appareil ; limites de débit propres (§ 4.5)                                                                                                             | E3        |
+| FE5 | Site : sélection, paiement, prix du moment ; mesure du parcours                                                                                                         | E4        |
+| FE6 | Gestion : remboursement, annulation, bilan ; site : report                                                                                                              | E5        |
+| FE7 | Cession et revente                                                                                                                                                      | E6        |
+| FE8 | File d'attente, essai de charge page comprise                                                                                                                           | E7        |
+| FE9 | Pass et packages                                                                                                                                                        | E8        |
+
+**FE1 avant tout écran** : une porte qui nomme ses dossiers en dur ignore un dossier
+neuf sans rien dire.
+
+**Déploiement** : l'API, puis le site et le scan, puis la passerelle **quand elle
+change**. Le site et le scan ont chacun leur workflow et se déploient seuls.
+
+**Ce que ce plan demande au backend**, à reprendre dans les plans de E2 à E4, qui
+passeront par `vitruve` : la sélection comme acteur, une seule tentative de paiement
+vivante, le point d'entrée de lecture, l'accès par appareil et ses deux droits.
+
+## 10. Ce que Hugo doit trancher
+
+| #   | Question                                              | Proposition                                                                                                                                     |
+| --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Quel domaine ?                                        | Un domaine propre à Folie Event ; le nom n'est pas choisi. La maquette n'en a pas besoin                                                        |
+| 2   | L'équipe de scan a-t-elle surtout des iPhone ?        | À savoir avant FE4 : c'est ce qui décide entre web et Capacitor                                                                                 |
+| 3   | Le site est-il en plusieurs langues ?                 | Français et anglais dès FE3, une adresse par langue : l'ajouter après change toutes les adresses                                                |
+| 4   | La banque est-elle Stripe ?                           | Question 3 du concept ; nécessaire avant FE5                                                                                                    |
+| 5   | Le téléphone de la porte garde-t-il les **noms** ?    | Oui si la recherche par nom doit marcher sans réseau, effacés à la fin du service ; c'est une donnée personnelle sur un téléphone parfois prêté |
+| 6   | Un renfort peut-il utiliser son téléphone personnel ? | Oui, avec un accès d'un soir ; on accepte qu'il ne soit pas révocable hors ligne                                                                |
+
+## 11. Les sources
+
+Lues le 2026-12-17 : Angular, [SSR](https://angular.dev/guide/ssr) et
+[sécurité](https://angular.dev/best-practices/security) ; Cloudflare,
+[assets](https://developers.cloudflare.com/workers/static-assets/) et
+[limites](https://developers.cloudflare.com/workers/platform/limits/) ; MDN,
+[vibration](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate) et
+[lecture de codes](https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API) ;
+WebKit, [stockage](https://webkit.org/blog/14403/updates-to-storage-policy/). Les
+tableaux de compatibilité de MDN n'ont pas pu être lus : l'absence sur iPhone reste à
+confirmer par l'essai.
