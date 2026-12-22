@@ -314,11 +314,14 @@ Tour manager ne propose plus rien.
 ne dit pas pourquoi : la sortie du conteneur se lit dans le tableau de bord
 Cloudflare → Containers → `lfd-route-planner-osrm` → Logs.
 
-**« mapping failed: Invalid argument »** : le disque refuse la projection de
-l'index en mémoire. L'image essaie `/dev/shm`, puis un `tmpfs`, puis `/tmp`, et
+**« mapping failed: Invalid argument »** : l'index (`savoie.osrm.fileIndex`) est
+VIDE, ou l'emplacement refuse sa projection en mémoire. Aux trois emplacements à
+la fois, c'est qu'il est vide : `osrm-extract` le crée lisible par root seul, et
+`docker build`, qui ne l'est pas sur le runner, l'embarque sans contenu ni erreur
+(constaté le 2026-12-22). `build-graph.sh` le rend lisible, et la construction de
+l'image échoue sur un fichier vide. L'image essaie `/dev/shm`, puis un `tmpfs`, puis `/tmp`, et
 journalise « carte servie depuis … ». « aucun emplacement ne permet de servir la
-carte » veut dire que les trois ont échoué. Changer de carte n'y fait rien
-(constaté le 2026-12-22).
+carte » veut dire que les trois ont échoué.
 
 ## Revenir à la carte précédente
 

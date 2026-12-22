@@ -24,6 +24,12 @@ WORKDIR /data
 # Le graphe MLD (profil car) : `savoie.osrm.*`. Aucun autre fichier du
 # contexte n'est lu.
 COPY savoie.osrm.* /data/
+# Un fichier illisible pour qui construit arrive VIDE, sans erreur, et
+# `osrm-routed` meurt au démarrage sur « mapping failed: Invalid argument » :
+# la construction échoue ici plutôt qu'en production.
+RUN for file in /data/savoie.osrm.*; do \
+      [ -s "$file" ] || { echo "carte incomplète : $file est vide"; exit 1; }; \
+    done
 
 EXPOSE 5000
 # `--max-table-size 200` : le `/table` refuse au-delà de 200 points (100 par
@@ -31,9 +37,8 @@ EXPOSE 5000
 # refuser nommément avant d'atteindre cette borne (L8-C2).
 #
 # 🔴 L'index (`.fileIndex`) est servi depuis la MÉMOIRE. `osrm-routed` le projette
-# (`mmap`), et le disque d'un Cloudflare Container peut le refuser — « mapping
-# failed: Invalid argument », celui de l'image comme la couche inscriptible. Un
-# système de fichiers en mémoire l'accepte. Les autres fichiers se lisent
+# (`mmap`), et le système de fichiers de l'image chez Cloudflare Containers peut
+# le refuser. Un système de fichiers en mémoire l'accepte. Les autres fichiers se lisent
 # normalement : ils restent dans l'image, par des liens.
 #
 # Le script essaie plusieurs emplacements et passe au suivant quand
