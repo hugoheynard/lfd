@@ -186,9 +186,14 @@ la facture carte des pros.
   recouper avec Stripe : le n° de pièce est le numéro de commande. Le jour est celui du
   retrait ou de la livraison, pas celui du paiement.
 
-- **Le libellé** de chaque ligne est `Particulier <n° de commande>` (Hugo, 2026-12-22),
-  suivi de `remboursement` ou `remboursement annulé` pour un mouvement. Aucun nom de
-  client ne part dans le fichier.
+- **Le libellé** de chaque ligne est `Particulier <n° de commande> <encaissement>`
+  (Hugo, 2026-12-22), par exemple `Particulier ORD-1042 stripe_lfc`, suivi de
+  `remboursement` ou `remboursement annulé` pour un mouvement. Aucun nom de client ne
+  part dans le fichier.
+- **L'encaissement** vient du compte qui a reçu le paiement (`card_payment.account`),
+  figé sur la vente et sur chaque mouvement : `lfc-stripe` s'écrit `stripe_lfc`. Le
+  compte prévu à la Caisse d'Épargne (`lfc-caisse-epargne`) s'écrira `ce_lfc`. Un
+  compte sans abréviation s'écrit sous son nom, jamais sous celui d'un autre.
 
 ## 3. Les lots
 
