@@ -1,6 +1,6 @@
 import type { SeatingDoor } from "@lfd/backoffice-contracts";
 
-import { doorPose, doorWarnings, freeDoor, nearestWall, onWall } from "../doors";
+import { doorMeasures, doorPose, doorWarnings, freeDoor, nearestWall, onWall } from "../doors";
 import { newTable } from "../room-draft";
 
 const ROOM = { widthCm: 1000, lengthCm: 800 };
@@ -27,6 +27,16 @@ describe("une porte se colle au mur", () => {
     expect(nearestWall({ xCm: 990, yCm: 402 }, 90, ROOM)).toEqual({ wall: "right", atCm: 400 });
     expect(nearestWall({ xCm: 300, yCm: 900 }, 90, ROOM)).toEqual({ wall: "bottom", atCm: 300 });
     expect(nearestWall({ xCm: -40, yCm: 400 }, 90, ROOM)).toEqual({ wall: "left", atCm: 400 });
+  });
+
+  it("se centre dans son mur quand elle passe près du milieu", () => {
+    expect(nearestWall({ xCm: 509, yCm: 0 }, 90, ROOM, 10).atCm).toBe(500);
+    expect(nearestWall({ xCm: 512, yCm: 0 }, 90, ROOM, 10).atCm).toBe(510);
+  });
+
+  it("se mesure de ses bords aux coins du mur", () => {
+    expect(doorMeasures(door({ atCm: 200 }), ROOM).map(({ cm }) => cm)).toEqual([155, 755]);
+    expect(doorMeasures(door({ wall: "left", atCm: 45 }), ROOM).map(({ cm }) => cm)).toEqual([710]);
   });
 
   it("sans dépasser du coin", () => {

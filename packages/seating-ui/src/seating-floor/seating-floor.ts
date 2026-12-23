@@ -28,6 +28,8 @@ import {
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
 import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
+import { FloorGuides } from "../floor-guides/floor-guides";
+import { alignedAt, type Guide, measuresAround } from "../model/alignment";
 import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
@@ -95,6 +97,9 @@ const PADDING_CM = 60;
 const GRID_CM = 100;
 /** À la souris, une table s'aligne sur ce pas. */
 const SNAP_CM = 5;
+/** L'aimant : si près d'un alignement, en pixels, la table s'y pose. */
+const MAGNET_PX = 8;
+const MIN_LABEL_CM = 22;
 const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le silence après lequel un déplacement au clavier part. */
@@ -125,7 +130,7 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
 @Component({
   selector: "lfd-seating-floor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorDoors, FoldButtonIconComponent],
+  imports: [FloorDoors, FloorGuides, FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
   host: {
@@ -201,6 +206,24 @@ export class SeatingFloor {
   private readonly moving = linkedSignal<readonly FloorTable[], TableMove | null>({
     source: () => this.tables(),
     computation: () => null,
+  });
+  /** Les alignements suivis pendant le glisser. */
+  protected readonly guides = signal<readonly Guide[]>([]);
+  /** Un grand espace se dessine plus petit : noms et cotes y grandissent d'autant. */
+  protected readonly labelSize = computed(() =>
+    Math.max(MIN_LABEL_CM, Math.max(this.widthCm(), this.lengthCm()) / 45),
+  );
+  /** Ce qui sépare la table choisie, ou la copie qu'on pose, des murs et de ses voisines. */
+  protected readonly measures = computed(() => {
+    if (!this.canCopy()) {
+      return [];
+    }
+    const copy = this.copy();
+    const shown = this.shown();
+    const key = this.moving()?.key ?? this.selectedKey();
+    const table = copy ?? shown.find((held) => held.key === key);
+    const others = copy === null ? shown.filter((held) => held.key !== key) : shown;
+    return table === undefined ? [] : measuresAround(table, others, this.room());
   });
   private readonly aim = signal<DropTarget | null>(null);
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
@@ -376,6 +399,14 @@ export class SeatingFloor {
     return pointInRoom(box, this.view(), clientX, clientY);
   }
 
+  /** La portée de l'aimant sur le plan, au zoom du moment ; ⌘ ou Ctrl tenu le coupe. */
+  protected readonly magnetFor = (event: PointerEvent): number => {
+    const { width } = this.canvas().nativeElement.getBoundingClientRect();
+    return event.metaKey || event.ctrlKey || width === 0
+      ? 0
+      : (MAGNET_PX * this.view().width) / width;
+  };
+
   protected grabTable(event: PointerEvent, table: FloorTable): void {
     // Un déplacement au clavier encore en attente part avant qu'on en commence un autre.
     this.settle();
@@ -485,10 +516,14 @@ export class SeatingFloor {
         xCm: snapped(point.xCm - offset.xCm),
         yCm: snapped(point.yCm - offset.yCm),
       };
+      // Une copie s'aligne aussi sur son originale.
+      const others = this.tables().filter((other) => copies || other.key !== table.key);
+      const aligned = alignedAt(table, to, others, this.room(), this.magnetFor(event));
+      this.guides.set(aligned.guides);
       if (copies) {
-        this.copy.set({ ...table, ...insideRoom(table, to, this.room()) });
+        this.copy.set({ ...table, ...aligned.point });
       } else {
-        this.moveTo(table, to);
+        this.moving.set({ key: table.key, ...aligned.point });
       }
     } else {
       this.ghost.set({ ...point, initials: held.grab.occupant.initials });
@@ -547,6 +582,7 @@ export class SeatingFloor {
   }
 
   private letGo(): void {
+    this.guides.set([]);
     clearTimeout(this.longPress);
     this.held = null;
     this.dragging = false;

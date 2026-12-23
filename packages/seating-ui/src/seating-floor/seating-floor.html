@@ -41,6 +41,8 @@
       [selectedIndex]="selectedDoor()"
       [preview]="doorPreview()"
       [pointAt]="followDoor"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
       (doorSelected)="doorSelected.emit($event)"
       (doorMoved)="doorMoved.emit($event)"
     />
@@ -156,5 +158,6 @@
       <text font-size="18" dy="0.35em">{{ held.initials }}</text>
     </g>
     }
+    <g lfdFloorGuides [guides]="guides()" [measures]="measures()" [labelSize]="labelSize()" />
   </svg>
 </div>

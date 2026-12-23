@@ -1,0 +1,26 @@
+:host {
+  pointer-events: none;
+}
+
+.guide {
+  stroke: var(--fold-color-alert);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.measure {
+  stroke: var(--fold-color-primary);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+rect {
+  fill: var(--fold-color-primary);
+}
+
+text {
+  fill: var(--fold-color-on-primary);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,5 +1,6 @@
 import type { SeatingDoor, SeatingTableLayout, SeatingWall } from "@lfd/backoffice-contracts";
 
+import { type Measure, measure } from "./alignment";
 import { type FloorPoint, type FloorSize, type Footprint, overlaps } from "./geometry";
 import { type LayoutWarning, withChairs } from "./room-draft";
 
@@ -59,8 +60,17 @@ export function onWall(
   return { wall, atCm: Math.round(at) };
 }
 
-/** La porte se colle au mur le plus proche du pointeur. */
-export function nearestWall(point: FloorPoint, widthCm: number, room: FloorSize): DoorSpot {
+/**
+ * La porte se colle au mur le plus proche du pointeur.
+ *
+ * @param reachCm à cette distance du milieu du mur, elle s'y centre ; zéro : jamais.
+ */
+export function nearestWall(
+  point: FloorPoint,
+  widthCm: number,
+  room: FloorSize,
+  reachCm = 0,
+): DoorSpot {
   const x = Math.min(Math.max(point.xCm, 0), room.widthCm);
   const y = Math.min(Math.max(point.yCm, 0), room.lengthCm);
   const distances: readonly (readonly [SeatingWall, number, number])[] = [
@@ -70,7 +80,23 @@ export function nearestWall(point: FloorPoint, widthCm: number, room: FloorSize)
     ["left", x, y],
   ];
   const [wall, , at] = distances.reduce((best, one) => (one[1] < best[1] ? one : best));
-  return onWall(wall, Math.round(at / SNAP_CM) * SNAP_CM, widthCm, room);
+  const middle = wallLength(wall, room) / 2;
+  const centred = reachCm > 0 && Math.abs(at - middle) <= reachCm;
+  return onWall(wall, centred ? middle : Math.round(at / SNAP_CM) * SNAP_CM, widthCm, room);
+}
+
+/** De chaque coin de son mur au bord de la porte. */
+export function doorMeasures(door: SeatingDoor, room: FloorSize): readonly Measure[] {
+  const { wall, atCm, widthCm } = door;
+  const length = wallLength(wall, room);
+  const across = wall === "top" || wall === "bottom";
+  const fixed = wall === "right" ? room.widthCm : wall === "bottom" ? room.lengthCm : 0;
+  const on = (at: number): FloorPoint =>
+    across ? { xCm: at, yCm: fixed } : { xCm: fixed, yCm: at };
+  return [
+    measure(on(0), on(atCm - widthCm / 2)),
+    measure(on(atCm + widthCm / 2), on(length)),
+  ].filter(({ cm }) => cm >= 1);
 }
 
 /** Sans glisser : au milieu du premier mur libre, en commençant par celui du bas. */

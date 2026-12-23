@@ -100,16 +100,21 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Déplacer** : la glisser, d'un mur à l'autre au besoin, ou les flèches.
 - **Signalé, jamais refusé** : une table dans le passage d'une porte, deux portes qui se
   chevauchent. **Refusé par le serveur** : une porte qui dépasse de son mur.
+- **Repères** : une table glissée s'aligne sur les bords et le milieu des autres, et sur le
+  milieu de l'espace ; un trait dit sur quoi. Une porte se centre dans son mur. ⌘ ou Ctrl tenu
+  coupe l'aimant.
+- **Cotes** : la table choisie dit sa distance, de plateau à plateau, à ce qu'elle rencontre
+  de chaque côté, table ou mur ; la porte choisie, à chaque coin de son mur. Les chaises ne
+  comptent pas dans une cote.
 - **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
   n'est pas enregistré. **Suppr** retire l'objet choisi.
 - **Le plan d'une soirée** copie les portes à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
-À venir : alignement magnétique avec repères et cotes, poignées de redimensionnement,
-déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+À venir : poignées de redimensionnement, déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
 
 Code : `seating/shared/domain/doors.ts` (la règle), `packages/seating-ui/src/` :
-`model/doors.ts`, `floor-doors/`, `element-library/`, `model/draft-history.ts`.
+`model/doors.ts`, `model/alignment.ts`, `floor-doors/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
 
 | Lot | Contenu                                                            | Migration |
 | --- | ------------------------------------------------------------------ | --------- |

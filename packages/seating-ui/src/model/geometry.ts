@@ -222,7 +222,7 @@ function cornersOf(table: Footprint): readonly FloorPoint[] {
 }
 
 /** La demi-emprise de la table, tournée, sur chaque axe de la salle. */
-function halfExtentOf(table: SeatingTableLayout): FloorPoint {
+export function halfExtentOf(table: Footprint): FloorPoint {
   if (table.shape === "round") {
     return { xCm: table.widthCm / 2, yCm: table.widthCm / 2 };
   }

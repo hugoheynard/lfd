@@ -9,7 +9,9 @@ import {
 } from "@angular/core";
 import type { SeatingDoor } from "@lfd/backoffice-contracts";
 
+import { FloorGuides } from "../floor-guides/floor-guides";
 import {
+  doorMeasures,
   doorName,
   doorPath,
   doorPose,
@@ -25,7 +27,6 @@ export interface DoorMove extends DoorSpot {
   readonly index: number;
 }
 
-const MIN_LABEL_CM = 22;
 const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le long du mur : vers la droite ou vers le bas, on s'éloigne de son début. */
@@ -41,6 +42,7 @@ const ALONG: Readonly<Record<string, number>> = {
   // Un groupe SVG, pas un élément HTML : il vit dans le dessin de la salle.
   selector: "g[lfdFloorDoors]",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FloorGuides],
   templateUrl: "./floor-doors.html",
   styleUrl: "./floor-doors.scss",
 })
@@ -53,6 +55,10 @@ export class FloorDoors {
   readonly preview = input<SeatingDoor | null>(null);
   /** Du pointeur au sol ; seule la salle sait où elle est à l'écran. */
   readonly pointAt = input.required<(spot: PointerSpot) => FloorPoint | null>();
+
+  /** La portée de l'aimant, telle que la salle est agrandie ; zéro : coupé. */
+  readonly magnetFor = input.required<(event: PointerEvent) => number>();
+  readonly labelSize = input.required<number>();
 
   readonly doorSelected = output<number>();
   readonly doorMoved = output<DoorMove>();
@@ -80,10 +86,15 @@ export class FloorDoors {
     return door === null ? null : this.shapeOf(door);
   });
 
-  /** Un grand espace se dessine plus petit : les noms y grandissent d'autant. */
-  protected readonly labelSize = computed(() =>
-    Math.max(MIN_LABEL_CM, Math.max(this.room().widthCm, this.room().lengthCm) / 45),
-  );
+  /** Les distances aux coins : la porte qu'on amène, qu'on déplace, ou qu'on a choisie. */
+  protected readonly measures = computed(() => {
+    const coming = this.preview();
+    const move = this.moving();
+    const index = move?.index ?? this.selectedIndex();
+    const held = index === null ? undefined : this.doors()[index];
+    const door = coming ?? (held === undefined ? null : { ...held, ...(move ?? {}) });
+    return door === null || !this.editable() ? [] : doorMeasures(door, this.room());
+  });
 
   private shapeOf(door: SeatingDoor) {
     const { xCm, yCm, rotationDeg } = doorPose(door, this.room());
@@ -123,7 +134,10 @@ export class FloorDoors {
     }
     const point = this.pointAt()(spotOf(event));
     if (point !== null) {
-      this.moving.set({ index: held.index, ...nearestWall(point, held.widthCm, this.room()) });
+      this.moving.set({
+        index: held.index,
+        ...nearestWall(point, held.widthCm, this.room(), this.magnetFor()(event)),
+      });
     }
   }
 

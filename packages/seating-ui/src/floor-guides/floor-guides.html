@@ -1,0 +1,28 @@
+@for (guide of guides(); track $index) {
+<svg:line
+  class="guide"
+  [attr.x1]="guide.from.xCm"
+  [attr.y1]="guide.from.yCm"
+  [attr.x2]="guide.to.xCm"
+  [attr.y2]="guide.to.yCm"
+  data-guide
+/>
+} @for (item of labels(); track $index) {
+<svg:line
+  class="measure"
+  [attr.x1]="item.from.xCm"
+  [attr.y1]="item.from.yCm"
+  [attr.x2]="item.to.xCm"
+  [attr.y2]="item.to.yCm"
+/>
+<svg:g [attr.transform]="item.transform" data-measure>
+  <svg:rect
+    rx="4"
+    [attr.x]="-item.width / 2"
+    [attr.y]="-item.height / 2"
+    [attr.width]="item.width"
+    [attr.height]="item.height"
+  />
+  <svg:text dy="0.35em" [attr.font-size]="labelSize()">{{ item.text }}</svg:text>
+</svg:g>
+}

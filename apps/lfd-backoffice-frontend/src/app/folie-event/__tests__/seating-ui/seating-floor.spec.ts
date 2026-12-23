@@ -59,6 +59,41 @@ describe('SeatingFloor', () => {
     expect(moved).toHaveBeenLastCalledWith({ key: 'b', xCm: 925, yCm: 500 });
   });
 
+  it('près d’un alignement, la table s’y pose ; repère et cotes se montrent le temps du geste', async () => {
+    const { root, send, moved } = await render('draw');
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', pointer('pointermove', 694, 200));
+    expect(root.querySelector('[data-guide]')).not.toBeNull();
+    // Du mur du haut, puis de la table 2 en dessous.
+    expect(root.querySelectorAll('[data-measure]')).toHaveLength(4);
+    await send('.canvas', pointer('pointerup', 694, 200));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'a', xCm: 700, yCm: 200 });
+    expect(root.querySelector('[data-guide]')).toBeNull();
+  });
+
+  it('⌘ tenu coupe l’aimant', async () => {
+    const { root, send, moved } = await render('draw');
+    const free = (type: 'pointermove' | 'pointerup') =>
+      Object.defineProperty(pointer(type, 694, 200), 'metaKey', { value: true });
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', free('pointermove'));
+    expect(root.querySelector('[data-guide]')).toBeNull();
+    await send('.canvas', free('pointerup'));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'a', xCm: 695, yCm: 200 });
+  });
+
+  it('les cotes suivent la table choisie en dessinant, jamais en plaçant', async () => {
+    const drawing = await render('draw');
+    drawing.fixture.componentRef.setInput('selectedKey', 'a');
+    await drawing.fixture.whenStable();
+    expect(drawing.root.querySelector('[data-measure]')?.textContent).toContain('1,25 m');
+    TestBed.resetTestingModule();
+    const placing = await render('place');
+    placing.fixture.componentRef.setInput('selectedKey', 'a');
+    await placing.fixture.whenStable();
+    expect(placing.root.querySelector('[data-measure]')).toBeNull();
+  });
+
   it('un clic choisit sans déplacer ; un geste interrompu n’envoie rien', async () => {
     const { send, moved, selected } = await render('draw');
     await send('[data-table="1"]', pointer('pointerdown', 200, 200));
