@@ -13,6 +13,7 @@ import type {
   SeatingServiceGuestView,
   SeatingServiceSheetView,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { vi } from 'vitest';
@@ -30,6 +31,9 @@ export function layout(
     lengthCm: 150,
     rotationDeg: 0,
     seats: 4,
+    arrangement: 'around',
+    sections: [],
+    closedSeats: [],
     ...change,
   };
 }
@@ -44,6 +48,22 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
     tables: [layout(1)],
     archived: false,
     version: 3,
+    ...change,
+  };
+}
+
+export function tableModel(change: Partial<SeatingTableModelView> = {}): SeatingTableModelView {
+  return {
+    id: 'model_1',
+    place: { type: 'folie_event_venue', id: 'v_1' },
+    name: 'Banquet',
+    shape: 'rectangle',
+    widthCm: 240,
+    lengthCm: 80,
+    seats: 8,
+    arrangement: 'facing',
+    archived: false,
+    version: 2,
     ...change,
   };
 }

@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { SeatingRef } from "../../channels/subjects/index.js";
 import { layoutOf } from "../../shared/domain/table-layout.js";
-import type { PlanSnapshot, SeatingPlan } from "../domain/entities/seating-plan.js";
+import type { PlanSnapshot, PlanTable, SeatingPlan } from "../domain/entities/seating-plan.js";
 import {
   SeatingPlanAlreadyOpenError,
   SeatingPlanNotOpenError,
@@ -96,12 +96,16 @@ export class PrismaSeatingPlanRepository extends SeatingPlanRepository {
     for (const table of changes.changedTables) {
       await this.prisma.seatingDiningTable.updateMany({
         where: { ...key, id: table.id },
-        data: layoutOf(table),
+        data: tableColumns(table),
       });
     }
     if (changes.addedTables.length > 0) {
       await this.prisma.seatingDiningTable.createMany({
-        data: changes.addedTables.map((table) => ({ id: table.id, ...key, ...layoutOf(table) })),
+        data: changes.addedTables.map((table) => ({
+          id: table.id,
+          ...key,
+          ...tableColumns(table),
+        })),
       });
     }
     if (changes.seated.length > 0) {
@@ -123,6 +127,15 @@ export class PrismaSeatingPlanRepository extends SeatingPlanRepository {
       });
     }
   }
+}
+
+function tableColumns(table: PlanTable) {
+  const { sections, closedSeats, ...columns } = layoutOf(table);
+  return {
+    ...columns,
+    sections: sections.map((seats) => [...seats]),
+    closedSeats: [...closedSeats],
+  };
 }
 
 function planColumns(plan: PlanSnapshot) {

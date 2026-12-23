@@ -52,6 +52,7 @@ beforeEach(async () => {
   await gesture(ctx, event.sessionId, "placements", {
     bookingRefs: [dupont.ref],
     tableIds: [tableId(opened, 3)],
+    sectionNumber: null,
   }).expect(204);
   await declares(event.sessionId, given, "SH");
 });

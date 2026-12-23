@@ -7,24 +7,24 @@ import {
   linkedSignal,
   output,
 } from "@angular/core";
-import type { SeatingTableLayout, SeatingTableShape } from "@lfd/backoffice-contracts";
-import {
-  FoldButtonComponent,
-  FoldCalloutComponent,
-  FoldListboxComponent,
-  FoldNumberInputComponent,
-} from "fold-ng";
+import type { SeatingTableLayout } from "@lfd/backoffice-contracts";
+import { FoldButtonComponent, FoldCalloutComponent, FoldNumberInputComponent } from "fold-ng";
 
-import { centimetresOf, MAX_SEATS, MAX_TABLE_NUMBER, metresOf } from "../model/room-draft";
+import {
+  type FurnitureDraft,
+  FurnitureFields,
+  furnitureFrom,
+} from "../furniture-fields/furniture-fields";
+import { layoutOf, MAX_TABLE_NUMBER, metresOf } from "../model/room-draft";
+import { evenSizes, sectionsFrom } from "../model/table-sections";
+import { TableSectionsField } from "../table-sections-field/table-sections-field";
 
 /** La saisie : des mètres, et des champs qu'on peut laisser vides un instant. */
-export interface TableDraft {
+export interface TableDraft extends FurnitureDraft {
   readonly number: number | null;
-  readonly shape: SeatingTableShape;
-  readonly width: number | null;
-  readonly length: number | null;
   readonly rotationDeg: number | null;
-  readonly seats: number | null;
+  /** Les places de chaque partie ; vide : d'un seul tenant. */
+  readonly parts: readonly number[];
 }
 
 /**
@@ -38,8 +38,9 @@ export interface TableDraft {
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldListboxComponent,
     FoldNumberInputComponent,
+    FurnitureFields,
+    TableSectionsField,
   ],
   templateUrl: "./table-form.html",
   styleUrl: "./table-form.scss",
@@ -54,11 +55,6 @@ export class TableForm {
 
   readonly changed = output<SeatingTableLayout>();
 
-  protected readonly shapes = [
-    { value: "round" as const, label: "Ronde" },
-    { value: "rectangle" as const, label: "Rectangulaire" },
-  ];
-  protected readonly maxSeats = MAX_SEATS;
   protected readonly maxNumber = MAX_TABLE_NUMBER;
 
   /** Une relecture qui ne change rien à la table garde la saisie en cours. */
@@ -87,7 +83,16 @@ export class TableForm {
   });
 
   set(change: Partial<TableDraft>): void {
-    this.draft.update((draft) => ({ ...draft, ...change }));
+    this.draft.update((draft) => {
+      const next = { ...draft, ...change };
+      // Un autre nombre de places se repartage entre les mêmes parties.
+      const resplit =
+        change.seats !== undefined && change.parts === undefined && next.parts.length > 1;
+      const parts = Math.min(next.parts.length, next.seats ?? 0);
+      return resplit && parts > 0
+        ? { ...next, parts: parts === 1 ? [] : evenSizes(next.seats ?? 0, parts) }
+        : next;
+    });
     if (this.live()) {
       this.apply();
     }
@@ -109,49 +114,30 @@ function draftOf(table: SeatingTableLayout): TableDraft {
     length: metresOf(table.lengthCm),
     rotationDeg: table.rotationDeg,
     seats: table.seats,
+    arrangement: table.arrangement,
+    parts: table.sections.map((seats) => seats.length),
   };
 }
 
-/** `null` : il manque quelque chose. Une ronde n'a qu'un diamètre, et pas d'angle. */
+/** `null` : il manque quelque chose. Une ronde n'a pas d'angle. */
 function layoutFrom(draft: TableDraft, table: SeatingTableLayout): SeatingTableLayout | null {
-  const { number, shape, seats } = draft;
-  const round = shape === "round";
-  const widthCm = centimetresOf(draft.width);
-  const lengthCm = round ? widthCm : centimetresOf(draft.length);
-  const rotationDeg = round ? 0 : draft.rotationDeg;
-  if (
-    number === null ||
-    seats === null ||
-    widthCm === null ||
-    lengthCm === null ||
-    rotationDeg === null
-  ) {
+  const { number, parts } = draft;
+  const furniture = furnitureFrom(draft);
+  const rotationDeg = draft.shape === "round" ? 0 : draft.rotationDeg;
+  const sections = furniture === null ? null : sectionsFrom(furniture, parts);
+  if (number === null || furniture === null || rotationDeg === null || sections === null) {
     return null;
   }
   const { xCm, yCm } = table;
-  return { number, shape, xCm, yCm, widthCm, lengthCm, rotationDeg, seats };
+  // Une place retirée n'est plus désactivée : elle n'existe plus.
+  const closedSeats = table.closedSeats.filter((seat) => seat <= furniture.seats);
+  return { number, xCm, yCm, rotationDeg, ...furniture, sections, closedSeats };
 }
 
 function sameDraft(a: TableDraft, b: TableDraft): boolean {
-  return (
-    a.number === b.number &&
-    a.shape === b.shape &&
-    a.width === b.width &&
-    a.length === b.length &&
-    a.rotationDeg === b.rotationDeg &&
-    a.seats === b.seats
-  );
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 function sameTable(a: SeatingTableLayout, b: SeatingTableLayout): boolean {
-  return (
-    a.number === b.number &&
-    a.shape === b.shape &&
-    a.xCm === b.xCm &&
-    a.yCm === b.yCm &&
-    a.widthCm === b.widthCm &&
-    a.lengthCm === b.lengthCm &&
-    a.rotationDeg === b.rotationDeg &&
-    a.seats === b.seats
-  );
+  return JSON.stringify(layoutOf(a)) === JSON.stringify(layoutOf(b));
 }

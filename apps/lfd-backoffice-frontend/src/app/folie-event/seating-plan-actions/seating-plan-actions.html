@@ -1,3 +1,14 @@
+@if (venueId(); as venue) {
+  <a
+    foldButton
+    emphasis="outline"
+    icon="grid"
+    [routerLink]="['/folie-event/lieux', venue, 'tables']"
+    data-library
+  >
+    Bibliothèque de tables
+  </a>
+}
 <a
   foldButton
   emphasis="outline"

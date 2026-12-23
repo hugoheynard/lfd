@@ -104,10 +104,12 @@ export class GuestNotSeatedHereError extends ResourceNotFoundError {
 }
 
 export class NotEnoughSeatsError extends BusinessError {
-  constructor(missing: number, tables: readonly number[]) {
+  /** @param section la partie visée, « B » ; `null` : la table entière. */
+  constructor(missing: number, tables: readonly number[], section: string | null = null) {
+    const where = `${section === null ? "" : `dans la partie ${section}, `}${atTables(tables)}`;
     super(
       "seating.plan.not_enough_seats",
-      `Il manque ${String(missing)} ${missing === 1 ? "place" : "places"} ${atTables(tables)}.`,
+      `Il manque ${String(missing)} ${missing === 1 ? "place" : "places"} ${where}.`,
     );
   }
 }
@@ -117,6 +119,24 @@ export class SeatTakenError extends BusinessError {
     super(
       "seating.seat.taken",
       `La place ${String(seatNumber)} de la table ${String(table)} est prise par ${occupant}.`,
+    );
+  }
+}
+
+export class ClosedSeatError extends BusinessError {
+  constructor(seatNumber: number, table: number) {
+    super(
+      "seating.seat.closed",
+      `La place ${String(seatNumber)} de la table ${String(table)} est désactivée : choisissez-en une autre, ou réactivez-la dans « Arranger les tables ».`,
+    );
+  }
+}
+
+export class UnknownSectionError extends DomainError {
+  constructor() {
+    super(
+      "seating.section.unknown",
+      "Cette table n'est plus découpée ainsi : rechargez le plan, puis choisissez la partie à nouveau.",
     );
   }
 }

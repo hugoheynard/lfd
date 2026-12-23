@@ -3143,7 +3143,12 @@ export type {
   SeatingRoomView,
   SeatingSeatView,
   SeatingSubjectRef,
+  SeatingTableFurniture,
   SeatingTableLayout,
+  SeatingTableModelView,
+  SeatingArrangement,
+  AddSeatingTableModelPayload,
+  CorrectSeatingTableModelPayload,
   SeatingTableShape,
 } from "./seating/seating.js";
 export type {

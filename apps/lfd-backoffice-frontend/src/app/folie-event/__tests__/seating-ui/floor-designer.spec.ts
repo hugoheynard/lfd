@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { FloorDesigner } from '@lfd/seating-ui';
 import { describe, expect, it, vi } from 'vitest';
 
-import { click, layout } from '../seating-fixtures';
+import { click, layout, pick, tableModel } from '../seating-fixtures';
 
 async function render(editable = true) {
   const fixture = TestBed.createComponent(FloorDesigner);
@@ -24,10 +24,10 @@ async function render(editable = true) {
 }
 
 describe('FloorDesigner', () => {
-  it('propose le premier numéro libre', async () => {
+  it('propose la suite des numéros', async () => {
     const { root, added } = await render();
     click(root, '[data-add]');
-    expect(added).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ number: 2 }));
+    expect(added).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ number: 4 }));
   });
 
   it('prévient quand deux tables se chevauchent', async () => {
@@ -42,7 +42,7 @@ describe('FloorDesigner', () => {
     designer.select('b');
     await fixture.whenStable();
     click(root, '[data-duplicate]');
-    expect(added).toHaveBeenCalledWith(expect.objectContaining({ number: 2, seats: 4 }));
+    expect(added).toHaveBeenCalledWith(expect.objectContaining({ number: 4, seats: 4 }));
     designer.select('b');
     designer.remove();
     expect(removed).toHaveBeenCalledExactlyOnceWith('b');
@@ -67,5 +67,44 @@ describe('FloorDesigner', () => {
     fixture.componentRef.setInput('busy', false);
     await fixture.whenStable();
     expect(document.activeElement).toBe(root.querySelector('[data-table="1"]'));
+  });
+
+  it('pose un modèle de la bibliothèque en un clic', async () => {
+    const { fixture, root, added } = await render();
+    expect(root.querySelector('[data-models]')).toBeNull();
+    fixture.componentRef.setInput('models', [tableModel()]);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-model]')?.textContent).toContain('Banquet · 8 places');
+    click(root, '[data-model]');
+    expect(added).toHaveBeenCalledWith(
+      expect.objectContaining({ widthCm: 240, seats: 8, arrangement: 'facing' }),
+    );
+  });
+
+  it('un clic sur une chaise la désactive, un second la rouvre ; il en reste une', async () => {
+    const { fixture, designer, root } = await render();
+    const changed = vi.fn();
+    designer.changed.subscribe(changed);
+    click(root, '[data-seat="1-2"]');
+    expect(changed).toHaveBeenLastCalledWith({
+      key: 'a',
+      layout: expect.objectContaining({ closedSeats: [2] }),
+    });
+    fixture.componentRef.setInput('tables', [
+      { ...layout(1, { closedSeats: [1, 2, 3] }), key: 'a' },
+    ]);
+    await fixture.whenStable();
+    expect(pick(root, '[data-seat="1-2"]').querySelector('.cross')).not.toBeNull();
+    expect(pick(root, '[data-table="1"]').getAttribute('aria-label')).toContain(
+      'places désactivées : 1, 2, 3',
+    );
+    changed.mockClear();
+    designer.toggleSeat({ key: 'a', seatNumber: 4 });
+    expect(changed).not.toHaveBeenCalled();
+    designer.toggleSeat({ key: 'a', seatNumber: 2 });
+    expect(changed).toHaveBeenLastCalledWith({
+      key: 'a',
+      layout: expect.objectContaining({ closedSeats: [1, 3] }),
+    });
   });
 });

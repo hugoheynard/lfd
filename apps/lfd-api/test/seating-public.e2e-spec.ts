@@ -147,6 +147,7 @@ describe("le code entre amis", () => {
     await gesture(ctx, event.sessionId, "placements", {
       bookingRefs: [dupont.ref],
       tableIds: [tableId(opened, 4)],
+      sectionNumber: null,
     }).expect(204);
     const martin = await booked(ctx, event, "Martin", 1);
     const code = await partyCode(ctx, dupont.ref);

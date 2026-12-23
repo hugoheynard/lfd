@@ -25,7 +25,24 @@
         Table rectangulaire
       </button>
     </div>
-    } @for (warning of warnings(); track warning.message) {
+    @if (models().length > 0) {
+    <div class="actions" role="group" aria-label="Bibliothèque de tables" data-models>
+      @for (model of models(); track model.id) {
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="soft"
+        icon="plus"
+        [disabled]="!canAct()"
+        (click)="add(model)"
+        [attr.data-model]="model.id"
+      >
+        {{ model.name }} · {{ seatCountLabel(model.seats) }}
+      </button>
+      }
+    </div>
+    } } @for (warning of warnings(); track warning.message) {
     <fold-callout variant="warning" announce data-warning>{{ warning.message }}</fold-callout>
     }
     <lfd-seating-floor
@@ -38,11 +55,14 @@
       [flagged]="flagged()"
       (tableSelected)="select($event)"
       (tableMoved)="move($event)"
+      (duplicateAsked)="duplicate($event.key, $event.at)"
+      (seatToggled)="toggleSeat($event)"
     />
     <p class="hint">
       {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
       seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez une table pour la
-      déplacer. Au clavier : choisissez-la, puis les flèches. }
+      déplacer, avec Alt pour en poser une copie ; au doigt, un appui long la duplique. Cliquez une
+      chaise pour la désactiver. Au clavier : choisissez une table, puis les flèches. }
     </p>
   </div>
   <section class="settings" aria-label="Réglages de la table">
@@ -57,6 +77,22 @@
       (changed)="apply($event)"
     />
     @if (editable()) {
+    <fold-disclosure #open="foldDisclosure">
+      <span summary>Désactiver des places</span>
+      @if (open.open()) {
+      <div class="actions" data-seats>
+        @for (seat of seats(); track seat.number) {
+        <fold-checkbox
+          size="sm"
+          [label]="'Place ' + seat.number"
+          [checked]="seat.open"
+          [disabled]="!canAct()"
+          (checkedChange)="toggleSeat({ key: table.key, seatNumber: seat.number })"
+        />
+        }
+      </div>
+      }
+    </fold-disclosure>
     <div class="actions">
       <button
         foldButton

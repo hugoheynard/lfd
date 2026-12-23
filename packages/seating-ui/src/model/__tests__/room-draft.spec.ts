@@ -4,7 +4,7 @@ import { overlaps, sticksOut } from "../geometry";
 import {
   centimetresOf,
   duplicateOf,
-  firstFreeNumber,
+  freeNumberAfter,
   hasDuplicateNumber,
   newTable,
   outsideWarning,
@@ -23,17 +23,21 @@ function table(number: number, xCm = 200, yCm = 200): SeatingTableLayout {
     lengthCm: 150,
     rotationDeg: 0,
     seats: 8,
+    arrangement: "around",
+    sections: [],
+    closedSeats: [],
   };
 }
 
-describe("firstFreeNumber", () => {
-  it("comble le premier trou", () => {
-    expect(firstFreeNumber([])).toBe(1);
-    expect(firstFreeNumber([table(1), table(2), table(4)])).toBe(3);
+describe("freeNumberAfter", () => {
+  it("suit la numérotation de la salle, comme celle de la caisse", () => {
+    expect(freeNumberAfter(0, [])).toBe(1);
+    expect(freeNumberAfter(410, [table(410), table(411), table(500)])).toBe(412);
   });
 
-  it("dit quand il n'y en a plus", () => {
-    expect(firstFreeNumber(Array.from({ length: 999 }, (_, index) => table(index + 1)))).toBeNull();
+  it("n'a pas de plafond à 999 ; au bout des entiers, dit qu'il n'y en a plus", () => {
+    expect(freeNumberAfter(999, [])).toBe(1000);
+    expect(freeNumberAfter(2_147_483_647, [])).toBeNull();
   });
 });
 
@@ -53,6 +57,34 @@ describe("ajouter et dupliquer", () => {
       xCm: 100,
       yCm: 100,
     });
+  });
+
+  it("une table neuve prend la suite du plus grand numéro", () => {
+    expect(newTable("round", ROOM, [table(410)])).toMatchObject({ number: 411 });
+  });
+
+  it("un modèle de la bibliothèque se pose tel quel", () => {
+    const banquet = {
+      shape: "rectangle",
+      widthCm: 240,
+      lengthCm: 80,
+      seats: 8,
+      arrangement: "facing",
+    } as const;
+    expect(newTable(banquet, ROOM, [])).toMatchObject({ ...banquet, number: 1 });
+  });
+
+  it("dupliquer pose la copie à côté de l'originale, découpe comprise", () => {
+    const held = {
+      ...table(410, 700, 500),
+      sections: [
+        [1, 2, 3, 4],
+        [5, 6, 7, 8],
+      ],
+    };
+    const copy = duplicateOf(held, { widthCm: 2000, lengthCm: 1500 }, [held]);
+    expect(copy).toMatchObject({ number: 411, sections: held.sections });
+    expect(Math.hypot((copy?.xCm ?? 0) - 700, (copy?.yCm ?? 0) - 500)).toBeLessThan(300);
   });
 
   it("dupliquer garde la forme et les places, sous un autre numéro", () => {

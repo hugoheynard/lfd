@@ -11,6 +11,7 @@ import { FoldButtonComponent, FoldCardComponent, FoldElementTitleComponent } fro
 
 import { CelebrationLine } from "../celebration-line/celebration-line";
 import { type Occupant, seatCountLabel, seatKey } from "../model/placement";
+import { sectionName, sectionOf } from "../model/table-sections";
 
 /** **Qui est à cette table**, chaise par chaise : le dessin, en toutes lettres. */
 @Component({
@@ -30,10 +31,13 @@ export class TableSeats {
 
   readonly guestMoveAsked = output<string>();
 
+  protected readonly sectionName = sectionName;
   protected readonly seats = computed(() => {
-    const { id, seatList } = this.table();
-    return seatList.map(({ number }) => ({
+    const { id, seatList, sections } = this.table();
+    const open = seatList.filter(({ number }) => !this.table().closedSeats.includes(number));
+    return open.map(({ number }) => ({
       number,
+      section: sectionOf(sections, number),
       occupant: this.occupants().get(seatKey(id, number)) ?? null,
     }));
   });
@@ -41,6 +45,6 @@ export class TableSeats {
     const free = this.seats().filter(({ occupant }) => occupant === null).length;
     return free === 0
       ? "Complète."
-      : `${seatCountLabel(free)} ${free > 1 ? "libres" : "libre"} sur ${this.table().seats}.`;
+      : `${seatCountLabel(free)} ${free > 1 ? "libres" : "libre"} sur ${this.seats().length}.`;
   });
 }

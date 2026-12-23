@@ -28,7 +28,7 @@ function scene(row: PlanSnapshot | null = snapshot({ subject: SESSION })) {
   const desk = new PlanDesk(wallsOf(application), plans, journal, new DirectUnitOfWork());
   const place = (bookingRef: string, staffUserId = INSIDER, subject = SESSION) =>
     new PlaceSeatingBookingsHandler(desk).execute(
-      new PlaceSeatingBookingsCommand({ subject, staffUserId }, [bookingRef], ["t7"]),
+      new PlaceSeatingBookingsCommand({ subject, staffUserId }, [bookingRef], ["t7"], null),
     );
   return { log, application, plans, journal, desk, place };
 }

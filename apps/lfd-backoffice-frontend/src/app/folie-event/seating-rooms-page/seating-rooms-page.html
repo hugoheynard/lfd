@@ -6,8 +6,17 @@
     Une salle sert de modèle : chaque soirée en prend une copie. La corriger ne change pas les plans
     de table déjà ouverts.
   </p>
-  @if (canWrite()) {
-    <div pageActions>
+  <div pageActions>
+    <a
+      foldButton
+      emphasis="outline"
+      icon="grid"
+      [routerLink]="['/folie-event/lieux', id(), 'tables']"
+      data-library
+    >
+      Bibliothèque de tables
+    </a>
+    @if (canWrite()) {
       <a
         foldButton
         intent="primary"
@@ -17,8 +26,8 @@
       >
         Nouvelle salle
       </a>
-    </div>
-  }
+    }
+  </div>
 
   <div class="content">
     <fold-tabs

@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  AddSeatingTableModelPayload,
   ArchiveSeatingRoomPayload,
   CarrySeatingPlanPayload,
   CorrectSeatingRoomPayload,
+  CorrectSeatingTableModelPayload,
   DecideSeatingPartyRequestPayload,
   DetachSeatingBookingPayload,
   DrawSeatingRoomPayload,
@@ -22,6 +24,7 @@ import type {
   SeatingServiceSheetView,
   SeatingSubjectRef,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -76,6 +79,27 @@ export class SeatingApi {
 
   moveRoom(id: string, to: 'archive' | 'restore', version: number): Promise<void> {
     return this.post(['rooms', id, to], { version });
+  }
+
+  /** La bibliothèque de tables d'un lieu, modèles archivés compris. */
+  tableModels(place: SeatingSubjectRef): Promise<readonly SeatingTableModelView[]> {
+    return firstValueFrom(
+      this.http.get<readonly SeatingTableModelView[]>(urlOf(['table-models']), {
+        params: { placeType: place.type, placeId: place.id },
+      }),
+    );
+  }
+
+  addTableModel(payload: AddSeatingTableModelPayload): Promise<Created> {
+    return this.create(['table-models'], payload);
+  }
+
+  correctTableModel(id: string, payload: CorrectSeatingTableModelPayload): Promise<void> {
+    return this.put(['table-models', id], payload);
+  }
+
+  moveTableModel(id: string, to: 'archive' | 'restore', version: number): Promise<void> {
+    return this.post(['table-models', id, to], { version });
   }
 
   plan(subject: SeatingSubjectRef): Promise<SeatingPlanLookupView> {
@@ -188,6 +212,7 @@ export class SeatingApi {
     path: readonly string[],
     body:
       | DrawSeatingRoomPayload
+      | AddSeatingTableModelPayload
       | OpenSeatingPlanPayload
       | CarrySeatingPlanPayload
       | SeatingTableLayout
@@ -215,6 +240,7 @@ export class SeatingApi {
     path: readonly string[],
     body:
       | CorrectSeatingRoomPayload
+      | CorrectSeatingTableModelPayload
       | SeatingPlanSettingsPayload
       | SeatingTableLayout
       | LockSeatingPartyPayload

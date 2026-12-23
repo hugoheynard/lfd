@@ -6,6 +6,8 @@
 export { SeatingFloor } from "./seating-floor/seating-floor";
 export { FloorDesigner, type TableChange } from "./floor-designer/floor-designer";
 export { TableForm } from "./table-form/table-form";
+export { TableModelForm, type TableModelDescription } from "./table-model-form/table-model-form";
+export { spacePerGuestCm } from "./model/table-sections";
 export { RoomEditor } from "./room-editor/room-editor";
 export { type PartyDetachment, type PartyLock, SeatingBoard } from "./seating-board/seating-board";
 export { PartyRequests, type RequestDecision } from "./party-requests/party-requests";

@@ -84,6 +84,17 @@ import { PrismaGuestAllergiesRepository } from "./service/infrastructure/prisma-
 import { PrismaServiceDataEraser } from "./service/infrastructure/prisma-service-data.eraser.js";
 import { PrismaServiceDataReader } from "./service/infrastructure/prisma-service-data.reader.js";
 import { SeatingWalls } from "./shared/application/seating-walls.js";
+import { AddSeatingTableModelHandler } from "./table-model/application/add-table-model.js";
+import { ArchiveSeatingTableModelHandler } from "./table-model/application/archive-table-model.js";
+import { CorrectSeatingTableModelHandler } from "./table-model/application/correct-table-model.js";
+import { ListSeatingTableModelsHandler } from "./table-model/application/list-table-models.js";
+import { RestoreSeatingTableModelHandler } from "./table-model/application/restore-table-model.js";
+import { TableModelDesk } from "./table-model/application/table-model-desk.js";
+import { TableModelReader } from "./table-model/domain/ports/table-model.reader.js";
+import { TableModelRepository } from "./table-model/domain/ports/table-model.repository.js";
+import { SeatingTableModelsController } from "./table-model/http/seating-table-models.controller.js";
+import { PrismaTableModelReader } from "./table-model/infrastructure/prisma-table-model.reader.js";
+import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-table-model.repository.js";
 
 /**
  * Les salles, les plans et le service. `SeatingApplications`, `SeatingJournal` et
@@ -92,6 +103,7 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
 @Module({
   controllers: [
     SeatingRoomsController,
+    SeatingTableModelsController,
     SeatingPlansController,
     SeatingPlacementsController,
     SeatingServiceController,
@@ -101,6 +113,8 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
   providers: [
     { provide: SeatingRoomRepository, useClass: PrismaSeatingRoomRepository },
     { provide: SeatingRoomReader, useClass: PrismaSeatingRoomReader },
+    { provide: TableModelRepository, useClass: PrismaTableModelRepository },
+    { provide: TableModelReader, useClass: PrismaTableModelReader },
     { provide: SeatingPlanRepository, useClass: PrismaSeatingPlanRepository },
     { provide: SeatingPlanReader, useClass: PrismaSeatingPlanReader },
     { provide: GuestAllergiesRepository, useClass: PrismaGuestAllergiesRepository },
@@ -134,6 +148,12 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     CorrectSeatingRoomHandler,
     ArchiveSeatingRoomHandler,
     RestoreSeatingRoomHandler,
+    TableModelDesk,
+    ListSeatingTableModelsHandler,
+    AddSeatingTableModelHandler,
+    CorrectSeatingTableModelHandler,
+    ArchiveSeatingTableModelHandler,
+    RestoreSeatingTableModelHandler,
     GetSeatingPlanHandler,
     OpenSeatingPlanHandler,
     ConfigureSeatingPlanHandler,

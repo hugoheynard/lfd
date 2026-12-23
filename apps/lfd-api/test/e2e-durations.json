@@ -855,6 +855,7 @@
   "test/schema.e2e-spec.ts": 3674,
   "test/seating-carry.e2e-spec.ts": 62294,
   "test/seating-given.e2e-spec.ts": 27000,
+  "test/seating-library.e2e-spec.ts": 18353,
   "test/seating-placement.e2e-spec.ts": 25463,
   "test/seating-public.e2e-spec.ts": 67323,
   "test/seating-service.e2e-spec.ts": 28832,

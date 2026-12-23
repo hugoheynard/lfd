@@ -11,9 +11,16 @@ import {
   LockedPartyError,
   NotEnoughSeatsError,
   SeatingTableNotFoundError,
+  UnknownSectionError,
 } from "../errors/plan-errors.js";
-import { areAdjacent } from "../services/adjacent-seats.js";
-import { fillTables, missingSeats, type SeatPosition } from "../services/fill-tables.js";
+import { areOpenNeighbours, openSeats } from "../services/adjacent-seats.js";
+import {
+  fillTables,
+  missingSeats,
+  type FillableTable,
+  type SeatPosition,
+} from "../services/fill-tables.js";
+import { onlySection, sectionName, shareSection } from "../services/table-sections.js";
 import { GuestRoster } from "./guest-roster.js";
 import { PartyBook, type Party } from "./party-book.js";
 import {
@@ -125,7 +132,9 @@ export class SeatingPlan {
       return true;
     }
     const chosen = new Set(positions.map(({ seatNumber }) => seatNumber));
-    return !areAdjacent(this.table(first.tableId).seats, chosen);
+    const { seats, sections, closedSeats } = this.table(first.tableId);
+    const open = openSeats(seats, closedSeats);
+    return !areOpenNeighbours(open, chosen) && !shareSection(sections, chosen);
   }
 
   /**
@@ -153,7 +162,7 @@ export class SeatingPlan {
   /**
    * `false` : elle était déjà ainsi.
    *
-   * @throws {TableOccupiedError} des convives sont assis sur les places retirées.
+   * @throws {TableOccupiedError} des convives sont assis sur les places retirées ou désactivées.
    */
   changeTable(id: string, layout: TableLayout): boolean {
     const current = this.table(id);
@@ -163,6 +172,7 @@ export class SeatingPlan {
     }
     assertTableSet([...this.tables.filter((table) => table.id !== id), next]);
     this.seats.assertEmptyBeyond(current, next.seats, this.label);
+    this.seats.assertEmptyAt(current, next.closedSeats, this.label);
     this.tablesById.set(id, next);
     return this.touched();
   }
@@ -185,18 +195,26 @@ export class SeatingPlan {
    * tables remplies dans l'ordre reçu. Tous leurs convives, ou aucun. Les
    * places qu'ils avaient comptent comme libres.
    *
+   * @param sectionNumber la partie visée d'une seule table découpée ; `null` : au mieux.
    * @throws {NotEnoughSeatsError}
+   * @throws {UnknownSectionError}
    */
-  placeBookings(bookingRefs: readonly string[], tableIds: readonly string[]): Placement | null {
+  placeBookings(
+    bookingRefs: readonly string[],
+    tableIds: readonly string[],
+    sectionNumber: number | null = null,
+  ): Placement | null {
     const refs = this.parties.withLocked(bookingRefs);
     const moving = this.guests.guestsOf(refs).map(({ ref }) => ref);
     const tables = [...new Set(tableIds)].map((id) => this.table(id));
-    const fillable = tables.map((table) => this.seats.fillable(table, new Set(moving)));
+    const wide = tables.map((table) => this.seats.fillable(table, new Set(moving)));
+    const fillable = sectionNumber === null ? wide : [withinSection(tables, wide, sectionNumber)];
     const missing = missingSeats(moving.length, fillable);
     if (missing > 0) {
       throw new NotEnoughSeatsError(
         missing,
         tables.map(({ number }) => number),
+        sectionNumber === null ? null : sectionName(sectionNumber),
       );
     }
     const placed = fillTables(moving, fillable);
@@ -312,6 +330,23 @@ export class SeatingPlan {
     }
     return table;
   }
+}
+
+/** @throws {UnknownSectionError} plusieurs tables, ou une partie que la table n'a pas. */
+function withinSection(
+  [table, ...others]: readonly PlanTable[],
+  [fillable]: readonly FillableTable[],
+  sectionNumber: number,
+): FillableTable {
+  if (
+    table === undefined ||
+    fillable === undefined ||
+    others.length > 0 ||
+    table.sections[sectionNumber - 1] === undefined
+  ) {
+    throw new UnknownSectionError();
+  }
+  return { ...fillable, taken: onlySection(table.sections, sectionNumber, fillable.taken) };
 }
 
 function samePosition(a: SeatPosition | null, b: SeatPosition | null): boolean {

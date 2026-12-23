@@ -89,6 +89,7 @@ async function prepared(): Promise<void> {
   await gesture(ctx, event.sessionId, "placements", {
     bookingRefs: [dupont.ref],
     tableIds: [tableId(opened, 3)],
+    sectionNumber: null,
   }).expect(204);
   await admin
     .put(`${planPath(event.sessionId)}/bookings/${dupont.ref}/celebration`)

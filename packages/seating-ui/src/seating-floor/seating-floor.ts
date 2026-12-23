@@ -19,14 +19,14 @@ import {
   type Chair,
   CHAIR_CM,
   chairsOf,
-  type DropTarget,
-  dropTargetAt,
   type FloorPoint,
   type FloorTable,
   insideRoom,
   pointInRoom,
 } from "../model/geometry";
+import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
+import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
 /** Dessiner : les tables bougent. Placer : les convives bougent. */
@@ -37,6 +37,17 @@ export interface TableMove extends FloorPoint {
   readonly key: string;
 }
 
+/** Une copie demandée ; `at` nul : au plus près de l'originale. */
+export interface TableCopy {
+  readonly key: string;
+  readonly at: FloorPoint | null;
+}
+
+export interface SeatToggle {
+  readonly key: string;
+  readonly seatNumber: number;
+}
+
 export interface GuestDrop extends DropTarget {
   readonly guestRef: string;
 }
@@ -44,9 +55,15 @@ export interface GuestDrop extends DropTarget {
 interface DrawnChair extends Chair {
   readonly occupant: Occupant | null;
   readonly aimed: boolean;
+  readonly section: number | null;
+  readonly closed: boolean;
 }
 
 interface DrawnTable {
+  /** Les parties d'une table découpée, celle qu'un dépôt vise signalée. */
+  readonly sections: readonly (DrawnSection & { readonly aimed: boolean })[];
+  /** Un long numéro s'écrit plus petit. */
+  readonly numberSize: number;
   readonly table: FloorTable;
   readonly chairs: readonly DrawnChair[];
   readonly aimed: boolean;
@@ -55,7 +72,13 @@ interface DrawnTable {
 }
 
 type Grab =
-  | { readonly kind: "table"; readonly table: FloorTable; readonly offset: FloorPoint }
+  | {
+      readonly kind: "table";
+      readonly table: FloorTable;
+      readonly offset: FloorPoint;
+      /** Alt était tenu : on pose une copie, l'originale ne bouge pas. */
+      readonly copies: boolean;
+    }
   | { readonly kind: "guest"; readonly occupant: Occupant; readonly tableKey: string };
 
 interface Held {
@@ -79,6 +102,8 @@ const FULL_WIDTH = 100;
 const ZOOMS = [25, 50, 75, FULL_WIDTH, 150, 200, 300] as const;
 /** La plus petite cible qu'un doigt atteint sans hésiter, en pixels. */
 const TOUCH_TARGET_PX = 44;
+/** Le doigt posé si longtemps sans bouger demande une copie. */
+const LONG_PRESS_MS = 600;
 /** Près du bord, un glisser fait défiler la salle agrandie. */
 const EDGE_PX = 40;
 const EDGE_STEP_PX = 16;
@@ -101,6 +126,11 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
   imports: [FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
+  host: {
+    "(document:keydown.alt)": "watchAlt($event)",
+    "(document:keyup.alt)": "copying.set(false)",
+    "(window:blur)": "copying.set(false)",
+  },
 })
 export class SeatingFloor {
   readonly widthCm = input.required<number>();
@@ -121,10 +151,15 @@ export class SeatingFloor {
   readonly tableSelected = output<string>();
   readonly tableMoved = output<TableMove>();
   readonly guestDropped = output<GuestDrop>();
+  /** Alt + clic, ou un appui long au doigt : la table à copier. */
+  readonly duplicateAsked = output<TableCopy>();
+  /** Une chaise cliquée en dessinant : à désactiver, ou à remettre en service. */
+  readonly seatToggled = output<SeatToggle>();
 
   private readonly canvas = viewChild.required<ElementRef<SVGSVGElement>>("canvas");
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport");
 
+  protected readonly sectionName = sectionName;
   protected readonly chairRadius = CHAIR_CM / 2;
   /** La largeur du cadre sur un écran tactile ; `null` : à la souris, ou pas encore mesurée. */
   private readonly touchWidthPx = signal<number | null>(null);
@@ -160,15 +195,26 @@ export class SeatingFloor {
   });
   private readonly aim = signal<DropTarget | null>(null);
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
+  /** La copie qu'on promène avant de la poser. */
+  protected readonly copy = signal<FloorTable | null>(null);
+  /** Alt est tenu : le curseur dit qu'on copiera. */
+  protected readonly copying = signal(false);
   private held: Held | null = null;
   private dragging = false;
   private quiet: ReturnType<typeof setTimeout> | undefined;
+  private longPress: ReturnType<typeof setTimeout> | undefined;
+  /** Ce geste a déjà copié la table : le clic qui le suit ne choisit pas l'originale. */
+  private copied = false;
 
   private readonly view = computed(() => ({
     x: -PADDING_CM,
     y: -PADDING_CM,
     width: this.widthCm() + 2 * PADDING_CM,
     height: this.lengthCm() + 2 * PADDING_CM,
+  }));
+  private readonly room = computed(() => ({
+    widthCm: this.widthCm(),
+    lengthCm: this.lengthCm(),
   }));
   protected readonly viewBox = computed(() => {
     const { x, y, width, height } = this.view();
@@ -197,15 +243,32 @@ export class SeatingFloor {
         ...chair,
         occupant: occupants.get(seatKey(table.key, chair.number)) ?? null,
         aimed: aimed && aim.seatNumber === chair.number,
+        section: sectionOf(table.sections, chair.number),
+        closed: table.closedSeats.includes(chair.number),
       }));
       const celebration = this.celebrating().get(table.key) ?? null;
-      return { table, chairs, aimed, celebration, label: this.nameOf(table, chairs, celebration) };
+      const sections = drawnSections(table).map((section) => ({
+        ...section,
+        aimed: aimed && aim.sectionNumber === section.number,
+      }));
+      return {
+        table,
+        chairs,
+        sections,
+        aimed: aimed && aim.sectionNumber === null,
+        numberSize: numberSizeOf(table, sections.length),
+        celebration,
+        label: this.nameOf(table, chairs, celebration),
+      };
     });
   });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => clearTimeout(this.quiet));
+    destroyRef.onDestroy(() => {
+      clearTimeout(this.quiet);
+      clearTimeout(this.longPress);
+    });
     afterNextRender(() => this.followTouchScreen(destroyRef));
   }
 
@@ -231,16 +294,19 @@ export class SeatingFloor {
     celebration: string | null,
   ): string {
     const taken = chairs.filter(({ occupant }) => occupant !== null).length;
+    const open = table.seats - table.closedSeats.length;
     const shape = table.shape === "round" ? "ronde" : "rectangulaire";
     const parts = [
       `Table ${table.number}`,
       shape,
-      this.mode() === "place"
-        ? `${taken} places prises sur ${table.seats}`
-        : `${table.seats} places`,
+      this.mode() === "place" ? `${taken} places prises sur ${open}` : `${open} places`,
     ];
     return [
       ...parts,
+      ...(table.closedSeats.length === 0
+        ? []
+        : [`places désactivées : ${table.closedSeats.join(", ")}`]),
+      ...(table.sections.length === 0 ? [] : [`découpée en ${table.sections.length} parties`]),
       ...(celebration === null ? [] : [`on y fête : ${celebration}`]),
       ...(this.flagged().has(table.number) ? ["à vérifier"] : []),
     ].join(", ");
@@ -294,14 +360,61 @@ export class SeatingFloor {
   protected grabTable(event: PointerEvent, table: FloorTable): void {
     // Un déplacement au clavier encore en attente part avant qu'on en commence un autre.
     this.settle();
-    this.tableSelected.emit(table.key);
+    this.copied = false;
+    const copies = event.altKey && this.canCopy();
+    if (!copies) {
+      this.tableSelected.emit(table.key);
+    }
+    if (event.pointerType === "touch" && this.canCopy()) {
+      this.longPress = setTimeout(() => this.askCopy(table, null), LONG_PRESS_MS);
+    }
     const point = this.pointAt(event);
     if (this.mode() === "draw" && point !== null) {
       this.grab(event, {
         kind: "table",
         table,
+        copies,
         offset: { xCm: point.xCm - table.xCm, yCm: point.yCm - table.yCm },
       });
+    }
+  }
+
+  private canCopy(): boolean {
+    return this.mode() === "draw" && this.editable();
+  }
+
+  private askCopy({ key }: FloorTable, at: FloorPoint | null): void {
+    this.letGo();
+    this.copied = true;
+    this.duplicateAsked.emit({ key, at });
+  }
+
+  /** Le pointeur sait qu'Alt est tenu même quand le clavier parle à une autre fenêtre. */
+  protected watchAlt(event: Event): void {
+    const held = (event instanceof MouseEvent || event instanceof KeyboardEvent) && event.altKey;
+    this.copying.set(held && this.canCopy());
+  }
+
+  /** Dessiner : une chaise cliquée se désactive, ou revient. */
+  protected clickChair(event: Event, table: FloorTable, seatNumber: number): void {
+    if (this.canCopy()) {
+      event.stopPropagation();
+      this.seatToggled.emit({ key: table.key, seatNumber });
+    }
+  }
+
+  /** Le clic d'un lecteur d'écran choisit la table ; celui qui finit une copie, non. */
+  protected clickTable(table: FloorTable): void {
+    if (!this.copied) {
+      this.tableSelected.emit(table.key);
+    }
+    this.copied = false;
+  }
+
+  /** Au doigt, l'appui long ouvrirait le menu du navigateur par-dessus la copie. */
+  protected holdMenu(event: Event): void {
+    if (this.copied || this.held !== null) {
+      event.preventDefault();
     }
   }
 
@@ -335,6 +448,7 @@ export class SeatingFloor {
         return;
       }
       this.dragging = true;
+      clearTimeout(this.longPress);
     }
     if (held.grab.kind === "table") {
       this.scrollNear(event);
@@ -347,10 +461,16 @@ export class SeatingFloor {
       return;
     }
     if (held.grab.kind === "table") {
-      this.moveTo(held.grab.table, {
-        xCm: snapped(point.xCm - held.grab.offset.xCm),
-        yCm: snapped(point.yCm - held.grab.offset.yCm),
-      });
+      const { table, offset, copies } = held.grab;
+      const to = {
+        xCm: snapped(point.xCm - offset.xCm),
+        yCm: snapped(point.yCm - offset.yCm),
+      };
+      if (copies) {
+        this.copy.set({ ...table, ...insideRoom(table, to, this.room()) });
+      } else {
+        this.moveTo(table, to);
+      }
     } else {
       this.ghost.set({ ...point, initials: held.grab.occupant.initials });
     }
@@ -362,7 +482,12 @@ export class SeatingFloor {
       return;
     }
     const target = held.grab.kind === "guest" ? this.targetAt(event) : null;
+    const copy = this.copy();
     this.letGo();
+    if (held.grab.kind === "table" && held.grab.copies) {
+      this.askCopy(held.grab.table, copy === null ? null : { xCm: copy.xCm, yCm: copy.yCm });
+      return;
+    }
     if (!dragging) {
       return;
     }
@@ -378,11 +503,19 @@ export class SeatingFloor {
     if (target.tableKey !== grab.tableKey) {
       return false;
     }
-    return (
-      target.seatNumber === null ||
-      this.occupants().get(seatKey(target.tableKey, target.seatNumber))?.guestRef ===
-        grab.occupant.guestRef
+    if (target.seatNumber === null) {
+      return target.sectionNumber === this.sectionOfGuest(grab);
+    }
+    const seated = this.occupants().get(seatKey(target.tableKey, target.seatNumber));
+    return seated?.guestRef === grab.occupant.guestRef;
+  }
+
+  private sectionOfGuest({ occupant, tableKey }: Extract<Grab, { kind: "guest" }>): number | null {
+    const table = this.tables().find(({ key }) => key === tableKey);
+    const seat = Array.from({ length: table?.seats ?? 0 }, (_, index) => index + 1).find(
+      (number) => this.occupants().get(seatKey(tableKey, number))?.guestRef === occupant.guestRef,
     );
+    return table === undefined || seat === undefined ? null : sectionOf(table.sections, seat);
   }
 
   /** Échap, ou un geste interrompu par le système : tout revient. */
@@ -395,9 +528,11 @@ export class SeatingFloor {
   }
 
   private letGo(): void {
+    clearTimeout(this.longPress);
     this.held = null;
     this.dragging = false;
     this.ghost.set(null);
+    this.copy.set(null);
     this.aim.set(null);
   }
 
@@ -427,8 +562,7 @@ export class SeatingFloor {
   }
 
   private moveTo(table: FloorTable, point: FloorPoint): void {
-    const room = { widthCm: this.widthCm(), lengthCm: this.lengthCm() };
-    this.moving.set({ key: table.key, ...insideRoom(table, point, room) });
+    this.moving.set({ key: table.key, ...insideRoom(table, point, this.room()) });
   }
 
   protected settle(): void {
@@ -444,6 +578,14 @@ export class SeatingFloor {
       this.tableMoved.emit(move);
     }
   }
+}
+
+/** 40 centimètres de haut, sauf si le numéro déborderait de la table, ou de sa partie. */
+function numberSizeOf(table: FloorTable, parts: number): number {
+  const text = String(table.number).length + (parts > 0 ? 2 : 0);
+  const long = Math.max(table.widthCm, table.lengthCm) / Math.max(parts, 1);
+  const room = Math.min(Math.min(table.widthCm, table.lengthCm) * 1.4, long);
+  return Math.max(12, Math.min(40, room / (text * 0.65)));
 }
 
 function edgeStep(at: number, low: number, high: number): number {

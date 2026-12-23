@@ -87,7 +87,11 @@ describe("le mur du plan de table", () => {
     const plan = await openedPlan(ctx, other, [table(1, 4)]);
     const lise = ctx.asSub(LISE);
     const opening = { roomId: null, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] };
-    const placing = { bookingRefs: [guests.ref], tableIds: [tableId(plan, 1)] };
+    const placing = {
+      bookingRefs: [guests.ref],
+      tableIds: [tableId(plan, 1)],
+      sectionNumber: null,
+    };
     const answers = [
       await lise.get(planPath(other.sessionId)).expect(404),
       await lise

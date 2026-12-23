@@ -20,6 +20,7 @@ import {
   request,
   room,
   source,
+  tableModel,
 } from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
 import { SeatingSettingsPanel } from '../seating-settings-panel/seating-settings-panel';
@@ -27,7 +28,7 @@ import { SeatingPlanPage } from './seating-plan-page';
 
 const WRITE: readonly StaffPermission[] = ['seating_plans:read', 'seating_plans:write'];
 const SESSION = { type: 'folie_event_session', id: 's_1' };
-const PLACEMENT = { bookingRefs: ['A'], tableIds: ['t_1'] };
+const PLACEMENT = { bookingRefs: ['A'], tableIds: ['t_1'], sectionNumber: null };
 
 async function render(
   held: SeatingPlanView | null,
@@ -37,6 +38,7 @@ async function render(
   const api = {
     plan: vi.fn(async () => lookup(held, sources)),
     rooms: vi.fn(async () => [room(), room({ id: 'old', archived: true })]),
+    tableModels: vi.fn(async () => [tableModel(), tableModel({ id: 'old', archived: true })]),
     openPlan: vi.fn(async () => undefined),
     carryPlan: vi.fn(async () => undefined),
     decideRequest: vi.fn(async () => undefined),

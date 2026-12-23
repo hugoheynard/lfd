@@ -10,18 +10,32 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import type { SeatingTableLayout, SeatingTableShape } from "@lfd/backoffice-contracts";
+import type {
+  SeatingTableFurniture,
+  SeatingTableLayout,
+  SeatingTableModelView,
+  SeatingTableShape,
+} from "@lfd/backoffice-contracts";
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
+  FoldDisclosureComponent,
   FoldElementTitleComponent,
   FoldInlineConfirmComponent,
 } from "fold-ng";
 
 import { keepFocus } from "../focus/keep-focus";
-import type { FloorTable } from "../model/geometry";
-import { duplicateOf, newTable, outsideWarning, overlapWarning } from "../model/room-draft";
-import { SeatingFloor, type TableMove } from "../seating-floor/seating-floor";
+import type { FloorPoint, FloorTable } from "../model/geometry";
+import {
+  duplicateOf,
+  layoutOf,
+  newTable,
+  outsideWarning,
+  overlapWarning,
+} from "../model/room-draft";
+import { seatCountLabel } from "../model/placement";
+import { SeatingFloor, type SeatToggle, type TableMove } from "../seating-floor/seating-floor";
 import { TableForm } from "../table-form/table-form";
 
 export interface TableChange {
@@ -42,6 +56,8 @@ type Selection = { readonly key: string } | { readonly number: number };
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
+    FoldDisclosureComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
     SeatingFloor,
@@ -60,6 +76,8 @@ export class FloorDesigner {
   readonly busy = input(false, { transform: booleanAttribute });
   /** Chaque réglage remonte à la saisie, sans bouton. */
   readonly live = input(false, { transform: booleanAttribute });
+  /** La bibliothèque du lieu : ce qu'on pose en un clic. */
+  readonly models = input<readonly SeatingTableModelView[]>([]);
 
   readonly added = output<SeatingTableLayout>();
   readonly changed = output<TableChange>();
@@ -75,6 +93,14 @@ export class FloorDesigner {
         ) ?? null);
   });
   protected readonly selectedKey = computed(() => this.selected()?.key ?? null);
+  /** Les places de la table choisie, désactivées ou non : le dessin, au clavier. */
+  protected readonly seats = computed(() => {
+    const table = this.selected();
+    return Array.from({ length: table?.seats ?? 0 }, (_, index) => ({
+      number: index + 1,
+      open: table?.closedSeats.includes(index + 1) !== true,
+    }));
+  });
   protected readonly taken = computed(() => {
     const key = this.selectedKey();
     return new Set(this.tables().flatMap((table) => (table.key === key ? [] : [table.number])));
@@ -93,8 +119,9 @@ export class FloorDesigner {
     () => new Set(this.warnings().flatMap(({ numbers }) => [...numbers])),
   );
   protected readonly seatCount = computed(() =>
-    this.tables().reduce((sum, { seats }) => sum + seats, 0),
+    this.tables().reduce((sum, { seats, closedSeats }) => sum + seats - closedSeats.length, 0),
   );
+  protected readonly seatCountLabel = seatCountLabel;
   protected readonly canAct = computed(() => this.editable() && !this.busy());
 
   private readonly form = viewChild(TableForm);
@@ -113,14 +140,30 @@ export class FloorDesigner {
     this.selection.set({ key });
   }
 
-  add(shape: SeatingTableShape): void {
-    this.insert(newTable(shape, this.room(), this.tables()));
+  /** Une table ordinaire, ou la copie d'un modèle de la bibliothèque. */
+  add(furniture: SeatingTableShape | SeatingTableFurniture): void {
+    this.insert(newTable(furniture, this.room(), this.tables()));
   }
 
-  duplicate(): void {
-    const table = this.selected();
-    if (table !== null) {
-      this.insert(duplicateOf(table, this.room(), this.tables()));
+  /** @param at où poser la copie ; `null` : au plus près de l'originale. */
+  duplicate(key = this.selectedKey(), at: FloorPoint | null = null): void {
+    const table = this.tables().find((held) => held.key === key);
+    const copy = table === undefined ? null : duplicateOf(table, this.room(), this.tables());
+    this.insert(copy === null || at === null ? copy : { ...copy, ...at });
+  }
+
+  /** Désactive une place, ou la remet en service ; il en reste toujours une ouverte. */
+  toggleSeat({ key, seatNumber }: SeatToggle): void {
+    const table = this.tables().find((held) => held.key === key);
+    if (!this.canAct() || table === undefined) {
+      return;
+    }
+    const closed = table.closedSeats.includes(seatNumber)
+      ? table.closedSeats.filter((seat) => seat !== seatNumber)
+      : [...table.closedSeats, seatNumber].sort((a, b) => a - b);
+    if (closed.length < table.seats) {
+      this.selection.set({ key });
+      this.changed.emit({ key, layout: { ...layoutOf(table), closedSeats: closed } });
     }
   }
 
@@ -154,10 +197,4 @@ export class FloorDesigner {
       this.elementOf("[data-add]")?.focus();
     }
   }
-}
-
-/** Les champs du contrat, sans la clé d'écran. */
-export function layoutOf(table: SeatingTableLayout): SeatingTableLayout {
-  const { number, shape, xCm, yCm, widthCm, lengthCm, rotationDeg, seats } = table;
-  return { number, shape, xCm, yCm, widthCm, lengthCm, rotationDeg, seats };
 }

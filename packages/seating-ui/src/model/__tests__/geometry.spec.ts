@@ -1,5 +1,6 @@
 import type { FloorTable } from "../geometry";
-import { chairsOf, dropTargetAt, insideRoom, overlaps, pointInRoom, sticksOut } from "../geometry";
+import { dropTargetAt } from "../drop-target";
+import { chairsOf, insideRoom, overlaps, pointInRoom, sticksOut } from "../geometry";
 
 function round(change: Partial<FloorTable> = {}): FloorTable {
   return {
@@ -12,6 +13,9 @@ function round(change: Partial<FloorTable> = {}): FloorTable {
     lengthCm: 160,
     rotationDeg: 0,
     seats: 8,
+    arrangement: "around",
+    sections: [],
+    closedSeats: [],
     ...change,
   };
 }
@@ -73,10 +77,15 @@ describe("dropTargetAt", () => {
   it("vise la chaise la plus proche, sinon la table, sinon rien", () => {
     const table = round();
     const [first] = chairsOf(table);
-    expect(dropTargetAt([table], first ?? table)).toEqual({ tableKey: "r", seatNumber: 1 });
+    expect(dropTargetAt([table], first ?? table)).toEqual({
+      tableKey: "r",
+      seatNumber: 1,
+      sectionNumber: null,
+    });
     expect(dropTargetAt([table], { xCm: 500, yCm: 500 })).toEqual({
       tableKey: "r",
       seatNumber: null,
+      sectionNumber: null,
     });
     expect(dropTargetAt([table], { xCm: 50, yCm: 50 })).toBeNull();
   });

@@ -56,6 +56,9 @@ export function table(number: number, seats: number): SeatingTableLayout {
     lengthCm: 150,
     rotationDeg: 0,
     seats,
+    arrangement: "around",
+    sections: [],
+    closedSeats: [],
   };
 }
 

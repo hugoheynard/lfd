@@ -16,6 +16,8 @@ import { FoldButtonComponent } from 'fold-ng';
 export class SeatingPlanActions {
   readonly eventId = input.required<string>();
   readonly sessionId = input.required<string>();
+  /** Le lieu, pour qui peut arranger les tables ; `null` : pas d'accès à sa bibliothèque. */
+  readonly venueId = input<string | null>(null);
   readonly busy = input(false);
 
   readonly settingsAsked = output();

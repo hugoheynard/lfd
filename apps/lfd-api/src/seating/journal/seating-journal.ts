@@ -2,7 +2,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ScopedJournal } from "../../platform/journal/scoped-journal.js";
 
-export type SeatingSubjectType = "seating_room" | "seating_plan";
+export type SeatingSubjectType = "seating_room" | "seating_table_model" | "seating_plan";
 
 /** Des valeurs écrites : elles gardent leur nom. */
 export const SEATING_FACTS = {
@@ -10,6 +10,10 @@ export const SEATING_FACTS = {
   roomCorrected: "seating_room.corrected",
   roomArchived: "seating_room.archived",
   roomRestored: "seating_room.restored",
+  tableModelAdded: "seating_table_model.added",
+  tableModelCorrected: "seating_table_model.corrected",
+  tableModelArchived: "seating_table_model.archived",
+  tableModelRestored: "seating_table_model.restored",
   planOpened: "seating_plan.opened",
   planConfigured: "seating_plan.configured",
   tableAdded: "seating_plan.table_added",

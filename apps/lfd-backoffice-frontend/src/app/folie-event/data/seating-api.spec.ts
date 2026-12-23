@@ -29,11 +29,19 @@ describe('SeatingApi', () => {
 
   it('un geste part à l’adresse de sa séance', async () => {
     const { api, http } = setup();
-    const placed = api.place(SESSION, { bookingRefs: ['A'], tableIds: ['t_1'] });
+    const placed = api.place(SESSION, {
+      bookingRefs: ['A'],
+      tableIds: ['t_1'],
+      sectionNumber: null,
+    });
     const sent = http.expectOne(({ url }) =>
       url.endsWith('/seating/plans/folie_event_session/s_1/placements'),
     );
-    expect(sent.request.body).toEqual({ bookingRefs: ['A'], tableIds: ['t_1'] });
+    expect(sent.request.body).toEqual({
+      bookingRefs: ['A'],
+      tableIds: ['t_1'],
+      sectionNumber: null,
+    });
     sent.flush(null);
     await placed;
   });

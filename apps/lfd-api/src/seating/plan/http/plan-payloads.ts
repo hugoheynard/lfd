@@ -34,6 +34,7 @@ export type PlanSettingsBody = z.infer<typeof planSettingsSchema>;
 export const placeBookingsSchema = z.strictObject({
   bookingRefs: refs,
   tableIds: refs,
+  sectionNumber: z.number().int().min(1).nullable(),
 }) satisfies z.ZodType<PlaceSeatingBookingsPayload>;
 export type PlaceBookingsBody = z.infer<typeof placeBookingsSchema>;
 

@@ -32,6 +32,21 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       tables: [table(1, 8)],
     },
   }),
+  [routeKey("seating/table-model/http/seating-table-models.controller.ts", "add")]: async ({
+    ctx,
+  }) => ({
+    sub: STAFF,
+    path: "/seating/table-models",
+    body: {
+      place: { type: "folie_event_venue", id: await venueOf(ctx, await evening(ctx, 978)) },
+      name: "Banquet",
+      shape: "rectangle",
+      widthCm: 240,
+      lengthCm: 80,
+      seats: 8,
+      arrangement: "facing",
+    },
+  }),
   [routeKey("seating/plan/http/seating-plans.controller.ts", "open")]: async ({ ctx }) => {
     const event = await evening(ctx, 972);
     return {

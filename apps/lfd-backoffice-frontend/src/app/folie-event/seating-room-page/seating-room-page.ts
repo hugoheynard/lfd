@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { SeatingRoomView } from '@lfd/backoffice-contracts';
+import type { SeatingRoomView, SeatingTableModelView } from '@lfd/backoffice-contracts';
 import { type RoomDrawing, RoomEditor } from '@lfd/seating-ui';
 import {
   FoldBackLinkComponent,
@@ -70,6 +70,8 @@ export class SeatingRoomPage implements HasPendingChanges {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly room = signal<SeatingRoomView | null>(null);
+  /** La bibliothèque du lieu : ce qu'on pose en un clic. */
+  protected readonly models = signal<readonly SeatingTableModelView[]>([]);
   protected readonly rereading = signal(false);
   protected readonly busy = computed(() => this.gesture.busy() || this.rereading());
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
@@ -96,6 +98,10 @@ export class SeatingRoomPage implements HasPendingChanges {
     // Le geste part souvent du bas de la page : son refus vient sous les yeux.
     effect(() => this.refusal()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     effect(() => this.leaving()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+    effect(() => {
+      const place = this.id();
+      untracked(() => void this.loadModels(place));
+    });
     effect(() => {
       const roomId = this.roomId();
       untracked(() => void this.load(roomId));
@@ -131,6 +137,19 @@ export class SeatingRoomPage implements HasPendingChanges {
       this.state.set('ready');
     } catch {
       this.state.set('error');
+    }
+  }
+
+  /** Une bibliothèque illisible n'empêche pas de poser une table ordinaire : on le dit. */
+  private async loadModels(venueId: string): Promise<void> {
+    if (!this.canWrite()) {
+      return;
+    }
+    try {
+      const models = await this.api.tableModels(venuePlace(venueId));
+      this.models.set(models.filter(({ archived }) => !archived));
+    } catch (error) {
+      this.notify.error(error, 'La bibliothèque de tables n’a pas pu être lue.');
     }
   }
 

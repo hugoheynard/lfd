@@ -59,3 +59,31 @@ function previous(seat: number, seats: number): number {
 function next(seat: number, seats: number): number {
   return seat === seats ? 1 : seat + 1;
 }
+
+/** Les places où l'on peut s'asseoir, dans l'ordre du cercle. */
+export function openSeats(seats: number, closed: readonly number[]): readonly number[] {
+  return Array.from({ length: seats }, (_, index) => index + 1).filter(
+    (seat) => !closed.includes(seat),
+  );
+}
+
+/** Deux personnes de part et d'autre d'une place désactivée sont voisines. */
+export function areOpenNeighbours(open: readonly number[], chosen: ReadonlySet<number>): boolean {
+  return areAdjacent(open.length, ranksIn(open, chosen));
+}
+
+/** Comme {@link pickSeats}, parmi les seules places ouvertes. */
+export function pickOpenSeats(
+  open: readonly number[],
+  taken: ReadonlySet<number>,
+  count: number,
+): readonly number[] {
+  return pickSeats(open.length, ranksIn(open, taken), count).flatMap((rank) =>
+    open.slice(rank - 1, rank),
+  );
+}
+
+/** Le rang de ces places parmi les ouvertes, à partir de 1. */
+function ranksIn(open: readonly number[], seats: ReadonlySet<number>): ReadonlySet<number> {
+  return new Set(open.flatMap((seat, index) => (seats.has(seat) ? [index + 1] : [])));
+}

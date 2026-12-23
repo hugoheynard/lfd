@@ -21,6 +21,10 @@ const onRoom = () =>
     }),
   );
 
+/** Un modèle de table, sans son nom. */
+const onTableModel = () =>
+  fact(payload({ placeType: z.string().min(1), placeId: z.string().min(1), seatCount: count() }));
+
 /** Un geste sur un plan : `planSubjectType` nomme l'application qui en répond. */
 const onPlan = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
   fact(payload({ planSubjectType: z.string().min(1), ...extra }));
@@ -33,6 +37,10 @@ export const SEATING_FACTS = {
   "seating_room.corrected": onRoom(),
   "seating_room.archived": onRoom(),
   "seating_room.restored": onRoom(),
+  "seating_table_model.added": onTableModel(),
+  "seating_table_model.corrected": onTableModel(),
+  "seating_table_model.archived": onTableModel(),
+  "seating_table_model.restored": onTableModel(),
   /** `roomId` : la salle copiée ; `null` : une salle vide. */
   "seating_plan.opened": onPlan({
     roomId: z.string().min(1).nullable(),

@@ -7,12 +7,18 @@ import {
   linkedSignal,
   output,
 } from "@angular/core";
-import type { SeatingTableLayout } from "@lfd/backoffice-contracts";
+import type { SeatingTableLayout, SeatingTableModelView } from "@lfd/backoffice-contracts";
 import { FoldButtonComponent, FoldInputComponent, FoldNumberInputComponent } from "fold-ng";
 
-import { FloorDesigner, layoutOf, type TableChange } from "../floor-designer/floor-designer";
+import { FloorDesigner, type TableChange } from "../floor-designer/floor-designer";
 import type { FloorTable } from "../model/geometry";
-import { centimetresOf, hasDuplicateNumber, metresOf, type RoomDrawing } from "../model/room-draft";
+import {
+  centimetresOf,
+  hasDuplicateNumber,
+  layoutOf,
+  metresOf,
+  type RoomDrawing,
+} from "../model/room-draft";
 
 export interface RoomDraft {
   readonly name: string;
@@ -42,6 +48,9 @@ export class RoomEditor {
   readonly room = input<RoomDrawing | null>(null);
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
+
+  /** La bibliothèque du lieu. */
+  readonly models = input<readonly SeatingTableModelView[]>([]);
 
   readonly saved = output<RoomDrawing>();
 

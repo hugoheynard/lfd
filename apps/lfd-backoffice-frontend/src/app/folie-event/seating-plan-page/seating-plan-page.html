@@ -13,6 +13,7 @@
       pageActions
       [eventId]="id()"
       [sessionId]="sessionId()"
+      [venueId]="canWrite() ? (lookup()?.place?.id ?? null) : null"
       [busy]="busy()"
       (settingsAsked)="settle()"
     />
@@ -57,6 +58,7 @@
               [widthCm]="current.widthCm"
               [lengthCm]="current.lengthCm"
               [tables]="tables()"
+              [models]="models()"
               [editable]="canWrite()"
               [busy]="busy()"
               (added)="addTable($event)"

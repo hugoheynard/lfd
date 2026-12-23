@@ -20,9 +20,17 @@
       Cochez plusieurs tables pour répartir le groupe. Elles se remplissent dans l’ordre où vous les
       cochez.
     </p>
-    } @if (missing(); as seats) {
+    @if (sectionOptions().length > 0) {
+    <fold-listbox
+      label="Dans quelle partie ?"
+      [options]="sectionOptions()"
+      [value]="section()"
+      (selectionChange)="section.set($event)"
+      data-section-choice
+    />
+    } } @if (missing(); as seats) {
     <fold-callout variant="warning" announce data-missing>
-      Il manque {{ seats }} : cochez une table de plus.
+      Il manque {{ seats }} : cochez une table de plus, ou une autre partie.
     </fold-callout>
     }
   </form>

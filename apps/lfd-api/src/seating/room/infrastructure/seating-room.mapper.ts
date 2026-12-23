@@ -1,7 +1,12 @@
 import type { SeatingRoom as RoomRow } from "../../../platform/database/client/client.js";
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
 import type { TableLayout } from "../../shared/domain/table-layout.js";
-import { readTableShape } from "../../shared/infrastructure/table-shape.js";
+import {
+  readSeatNumbers,
+  readTableArrangement,
+  readTableSections,
+  readTableShape,
+} from "../../shared/infrastructure/table-shape.js";
 import type { RoomSnapshot } from "../domain/entities/seating-room.js";
 
 const FIELD = "seating.room.tables";
@@ -42,6 +47,9 @@ function toTable(value: unknown): TableLayout {
     lengthCm: read("lengthCm"),
     rotationDeg: read("rotationDeg"),
     seats: read("seats"),
+    arrangement: readTableArrangement(value["arrangement"], FIELD),
+    sections: readTableSections(value["sections"], FIELD),
+    closedSeats: readSeatNumbers(value["closedSeats"], FIELD),
   };
 }
 
@@ -52,7 +60,11 @@ export function toRoomColumns(room: RoomSnapshot) {
     name,
     widthCm,
     lengthCm,
-    tables: tables.map((table) => ({ ...table })),
+    tables: tables.map((table) => ({
+      ...table,
+      sections: table.sections.map((seats) => [...seats]),
+      closedSeats: [...table.closedSeats],
+    })),
     archivedAt,
     version,
   };

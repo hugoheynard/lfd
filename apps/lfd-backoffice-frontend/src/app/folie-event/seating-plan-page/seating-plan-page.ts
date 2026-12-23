@@ -19,6 +19,7 @@ import type {
   SeatingRoomView,
   SeatingSubjectRef,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import {
   FloorDesigner,
@@ -97,6 +98,8 @@ export class SeatingPlanPage implements HasPendingChanges {
   protected readonly state = signal<LoadState>('loading');
   protected readonly lookup = signal<SeatingPlanLookupView | null>(null);
   protected readonly rooms = signal<readonly SeatingRoomView[]>([]);
+  /** La bibliothèque du lieu : ce qu'on pose en un clic. */
+  protected readonly models = signal<readonly SeatingTableModelView[]>([]);
   protected readonly view = signal<View>('guests');
   protected readonly viewOptions = [
     { value: 'guests', label: 'Placer les convives' },
@@ -161,6 +164,7 @@ export class SeatingPlanPage implements HasPendingChanges {
     try {
       const lookup = await this.api.plan(this.subject());
       this.rooms.set(await this.roomsFor(lookup));
+      this.models.set(await this.modelsFor(lookup));
       this.lookup.set(lookup);
       this.view.set(this.firstView(lookup));
       this.state.set('ready');
@@ -178,6 +182,21 @@ export class SeatingPlanPage implements HasPendingChanges {
       return [];
     }
     return (await this.api.rooms(place)).filter(({ archived }) => !archived);
+  }
+
+  /** Une bibliothèque illisible n'empêche pas de poser une table ordinaire : on le dit. */
+  private async modelsFor({
+    place,
+  }: SeatingPlanLookupView): Promise<readonly SeatingTableModelView[]> {
+    if (place === null || !this.canWrite()) {
+      return [];
+    }
+    try {
+      return (await this.api.tableModels(place)).filter(({ archived }) => !archived);
+    } catch (error) {
+      this.notify.error(error, 'La bibliothèque de tables n’a pas pu être lue.');
+      return [];
+    }
   }
 
   /** Une salle encore vide commence par ses tables. */

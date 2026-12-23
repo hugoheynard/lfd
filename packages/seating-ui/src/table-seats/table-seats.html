@@ -11,7 +11,10 @@
     <ol class="seats">
       @for (seat of seats(); track seat.number) {
       <li class="seat" [attr.data-seat-line]="seat.number">
-        <span class="number">Place {{ seat.number }}</span>
+        <span class="number"
+          >Place {{ seat.number }}{{ seat.section === null ? "" : " · " + sectionName(seat.section)
+          }}</span
+        >
         @if (seat.occupant; as occupant) {
         <span class="name">{{ occupant.name }}</span>
         @if (editable()) {

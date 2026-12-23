@@ -108,6 +108,15 @@ export const folieEventRoutes: Routes = [
     loadComponent: () => import('./venues-page/venues-page').then((m) => m.VenuesPage),
   },
   {
+    path: 'lieux/:id/tables',
+    canActivate: [SEATING_READ],
+    title: 'Bibliothèque de tables — Folie Events',
+    loadComponent: () =>
+      import('./seating-table-models-page/seating-table-models-page').then(
+        (m) => m.SeatingTableModelsPage,
+      ),
+  },
+  {
     path: 'lieux/:id/salles',
     canActivate: [SEATING_READ],
     title: 'Salles — Folie Events',

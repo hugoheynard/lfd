@@ -15,9 +15,15 @@ export interface SeatingSubjectRef {
 
 export type SeatingTableShape = "round" | "rectangle";
 
+/**
+ * Où sont les chaises : `around`, tout autour ; `facing`, sur les deux grands
+ * côtés seulement, les bouts vides. Une table ronde est toujours `around`.
+ */
+export type SeatingArrangement = "around" | "facing";
+
 /** Une table dans la salle. Longueurs en centimètres ; `xCm`, `yCm` : son CENTRE. */
 export interface SeatingTableLayout {
-  /** Unique dans la salle, de 1 à 999. */
+  /** Unique dans la salle ; tout entier à partir de 1, celui de la caisse par exemple. */
   readonly number: number;
   readonly shape: SeatingTableShape;
   readonly xCm: number;
@@ -30,6 +36,45 @@ export interface SeatingTableLayout {
   readonly rotationDeg: number;
   /** De 1 à 60. */
   readonly seats: number;
+  readonly arrangement: SeatingArrangement;
+  /**
+   * Une grande table découpée pour plusieurs groupes : les numéros de place de
+   * chaque partie, dans l'ordre. Vide : d'un seul tenant ; sinon toutes ses places y
+   * sont, chacune une fois.
+   */
+  readonly sections: readonly (readonly number[])[];
+  /**
+   * Les places désactivées, dans l'ordre : personne ne s'y assoit, et elles ne
+   * comptent dans aucun total. Les autres gardent leur numéro.
+   */
+  readonly closedSeats: readonly number[];
+}
+
+/** Une table sans sa place dans la salle : ce qu'un modèle retient. */
+export type SeatingTableFurniture = Pick<
+  SeatingTableLayout,
+  "shape" | "widthCm" | "lengthCm" | "seats" | "arrangement"
+>;
+
+/** **Un modèle de table** d'un lieu, à poser dans une salle ou un plan, qui en prend une copie. */
+export interface SeatingTableModelView extends SeatingTableFurniture {
+  readonly id: string;
+  readonly place: SeatingSubjectRef;
+  readonly name: string;
+  readonly archived: boolean;
+  readonly version: number;
+}
+
+export interface AddSeatingTableModelPayload extends SeatingTableFurniture {
+  readonly place: SeatingSubjectRef;
+  readonly name: string;
+}
+
+export interface CorrectSeatingTableModelPayload extends Omit<
+  AddSeatingTableModelPayload,
+  "place"
+> {
+  readonly version: number;
 }
 
 export interface SeatingRoomView {
@@ -174,7 +219,7 @@ export interface CorrectSeatingRoomPayload extends Omit<DrawSeatingRoomPayload, 
   readonly version: number;
 }
 
-/** Archiver ou restaurer une salle : la version que l'écran a vue. */
+/** Archiver ou restaurer une salle, ou un modèle de table : la version que l'écran a vue. */
 export interface ArchiveSeatingRoomPayload {
   readonly version: number;
 }
@@ -200,6 +245,8 @@ export interface SeatingPlanSettingsPayload {
  * ne bouge.
  */
 export interface PlaceSeatingBookingsPayload {
+  /** La partie visée, à partir de 1, d'une seule table découpée ; `null` : au mieux. */
+  readonly sectionNumber: number | null;
   readonly bookingRefs: readonly string[];
   readonly tableIds: readonly string[];
 }

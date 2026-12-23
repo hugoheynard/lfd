@@ -278,7 +278,8 @@ passe la référence tirée du jeton, jamais une valeur de la requête.
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `room`                   | lieu, nom, dimensions en cm, tables du modèle (`jsonb`), version                                                          | dimensions positives                                                                                       |
 | `seating_plan`           | une par séance : dimensions, tarifs à table, repas servi ou non, date limite                                              | clé = `session_id`                                                                                         |
-| `dining_table`           | plan, numéro, forme, position, rotation, nombre de places                                                                 | numéro unique par plan ; places ≥ 1                                                                        |
+| `dining_table`           | plan, numéro, forme, position, rotation, places, répartition, parties, places désactivées                                 | numéro unique par plan ; places ≥ 1                                                                        |
+| `table_model`            | lieu, nom, forme, dimensions, places, répartition, version                                                                | dimensions positives ; s'archive, ne s'efface pas                                                          |
 | `table_seat_assignment`  | séance, table, numéro de place, billet                                                                                    | **unique (table, place)** et **unique (billet)** : ni deux personnes sur une chaise, ni une sur deux       |
 | `party`                  | séance, verrouillée ou non                                                                                                | —                                                                                                          |
 | `party_booking`          | réservation (type, identifiant), séance, tablée                                                                           | une tablée au plus par réservation et séance                                                               |
@@ -359,6 +360,29 @@ Détacher quelqu'un lui rend une tablée à lui, avec son code.
 
 **Le verrou couvre plusieurs tables.** Il porte sur la tablée, pas sur la table. La
 déplacer prend une liste de tables d'arrivée, dans une seule transaction.
+
+### La bibliothèque, les numéros, les parties et les places désactivées
+
+Code : `apps/lfd-api/src/seating/table-model/`, `plan/domain/services/{table-sections,adjacent-seats}.ts`
+et `packages/seating-ui/src/model/table-sections.ts`.
+
+- **La bibliothèque est au lieu**, comme les salles : c'est son mobilier, et le mur entre
+  sociétés s'y tient déjà. Une table posée est une **copie** du modèle ; le corriger ne
+  change ni salle, ni plan. Routes : `/seating/table-models`.
+- **Un numéro de table est un entier libre**, à partir de 1 : celui de la caisse, par
+  exemple. Une table ajoutée ou dupliquée prend le numéro libre qui suit.
+- **Les chaises** sont tout autour, ou face à face sur les deux grands côtés. L'écran dit
+  la largeur de table par convive, au côté le plus serré, et prévient sous 60 cm.
+- **Une grande table se découpe en 2 à 6 parties**, une par groupe. Elle garde un numéro ;
+  « 410 B » désigne sa deuxième partie. Le serveur ne connaît que la liste des places de
+  chaque partie : c'est l'écran qui coupe en travers, pour qu'on s'y fasse face. Un groupe
+  s'assoit dans la partie visée, ou dans la plus petite où il tient ; dans une même partie,
+  il n'est pas « dispersé ».
+- **Une place désactivée** garde son numéro, ne reçoit personne et ne compte dans aucun
+  total. On ne désactive pas une place occupée, et il en reste toujours une ouverte.
+
+**Ce qui n'y est pas** : la fiche de service ne nomme pas la partie ; une table ne se
+glisse pas encore depuis la bibliothèque, elle se pose d'un clic.
 
 ## 11. La sécurité et les données de santé
 
@@ -495,14 +519,14 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 
 ## 12. Les écrans
 
-| Écran                              | Où                            | Dépend du site public |
-| ---------------------------------- | ----------------------------- | --------------------- |
-| Salles d'un lieu, éditeur de salle | back-office, `lieux`          | non                   |
-| Plan de table d'une séance         | back-office, `evenements/:id` | non                   |
-| Fiche de service, imprimable       | back-office                   | non                   |
-| « Votre table », sous les billets  | site public, `/billets`       | **oui**               |
-| Page d'un convive                  | site public, `/convive`       | **oui**               |
-| Invitation d'un ami                | site public, `/invitation`    | **oui**               |
+| Écran                                                        | Où                            | Dépend du site public |
+| ------------------------------------------------------------ | ----------------------------- | --------------------- |
+| Salles et bibliothèque de tables d'un lieu, éditeur de salle | back-office, `lieux`          | non                   |
+| Plan de table d'une séance                                   | back-office, `evenements/:id` | non                   |
+| Fiche de service, imprimable                                 | back-office                   | non                   |
+| « Votre table », sous les billets                            | site public, `/billets`       | **oui**               |
+| Page d'un convive                                            | site public, `/convive`       | **oui**               |
+| Invitation d'un ami                                          | site public, `/invitation`    | **oui**               |
 
 ### Les écrans du client, tels qu'ils sont bâtis
 
@@ -550,6 +574,14 @@ Code : `apps/folie-event-site/src/app/{tickets-page/table-section,guest-page,inv
 
 T4 et T6 sont bâtis côté serveur (§ 11 ter). T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
 réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.
+
+**Demandé par Hugo le 2026-12-23, à concevoir** (rien n'est bâti) :
+
+- des **salles décorées** : murs, portes, bar, passage d'un espace à l'autre, et un
+  avertissement quand une table bloque une porte ;
+- **plusieurs salles reliées** dans une même soirée ;
+- **tout au glisser** : une salle dans la soirée, une table de la bibliothèque dans la
+  salle, des gens sur les tables.
 
 ## 14. Les tests
 

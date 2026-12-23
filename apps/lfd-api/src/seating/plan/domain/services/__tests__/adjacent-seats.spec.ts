@@ -45,8 +45,9 @@ describe("choisir des places", () => {
 });
 
 describe("remplir des tables", () => {
-  const seven = { id: "t7", seats: 3, taken: set(2) };
-  const eight = { id: "t8", seats: 4, taken: set() };
+  const whole = { sections: [], closedSeats: [] };
+  const seven = { id: "t7", seats: 3, taken: set(2), ...whole };
+  const eight = { id: "t8", seats: 4, taken: set(), ...whole };
 
   it("compte ce qui manque", () => {
     expect(missingSeats(8, [seven, eight])).toBe(2);

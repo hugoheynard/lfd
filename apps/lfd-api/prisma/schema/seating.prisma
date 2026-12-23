@@ -24,6 +24,28 @@ model SeatingRoom {
   @@schema("seating")
 }
 
+/// **Un modèle de table**, le mobilier d'un lieu. Une table posée en est une COPIE.
+model SeatingTableModel {
+  id          String    @id
+  placeType   String    @map("place_type")
+  placeId     String    @map("place_id")
+  name        String
+  /// `round` ou `rectangle`.
+  shape       String
+  widthCm     Int       @map("width_cm")
+  lengthCm    Int       @map("length_cm")
+  seats       Int
+  /// `around` ou `facing`.
+  arrangement String
+  /// Un modèle ne s'efface pas, il s'archive.
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  version     Int       @default(1)
+
+  @@index([placeType, placeId])
+  @@map("table_model")
+  @@schema("seating")
+}
+
 /// **Le plan d'un sujet** — la racine : chaque geste verrouille sa ligne.
 model SeatingPlan {
   subjectType        String   @map("subject_type")
@@ -58,6 +80,12 @@ model SeatingDiningTable {
   lengthCm    Int    @map("length_cm")
   rotationDeg Int    @default(0) @map("rotation_deg")
   seats       Int
+  /// `around`, tout autour ; `facing`, sur les deux grands côtés.
+  arrangement String @default("around")
+  /// Les places de chaque partie (`[[1, 2], [3, 4]]`) ; vide : d'un seul tenant.
+  sections    Json   @default("[]")
+  /// Les places où personne ne s'assoit.
+  closedSeats Int[]  @default([]) @map("closed_seats")
 
   plan        SeatingPlan             @relation(fields: [subjectType, subjectId], references: [subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
   assignments SeatingSeatAssignment[]

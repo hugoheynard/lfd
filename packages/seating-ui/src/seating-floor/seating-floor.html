@@ -20,14 +20,16 @@
   <svg
     #canvas
     class="canvas"
+    [class.copying]="copying()"
     role="group"
     [attr.aria-label]="label()"
     [attr.viewBox]="viewBox()"
     [style.inline-size.%]="zoom()"
-    (pointermove)="drag($event)"
+    (pointermove)="watchAlt($event); drag($event)"
     (pointerup)="release($event)"
     (pointercancel)="abandon()"
     (keydown.escape)="abandon()"
+    (contextmenu)="holdMenu($event)"
   >
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
@@ -44,7 +46,7 @@
       [attr.aria-pressed]="item.table.key === selectedKey()"
       [attr.transform]="transformOf(item.table)"
       (pointerdown)="grabTable($event, item.table)"
-      (click)="tableSelected.emit(item.table.key)"
+      (click)="clickTable(item.table)"
       (keydown)="pressKey($event, item.table)"
       (keyup)="releaseKey($event)"
       (blur)="settle()"
@@ -62,9 +64,28 @@
         [attr.height]="item.table.lengthCm"
         [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
       />
-      }
-      <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
-      @if (item.celebration !== null) {
+      } @for (section of item.sections; track section.number) {
+      <path
+        class="section"
+        [class.aimed]="section.aimed"
+        [attr.d]="section.path"
+        [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
+        [attr.data-section]="section.number"
+      />
+      <text
+        class="number"
+        dy="0.35em"
+        [attr.font-size]="item.numberSize"
+        [attr.x]="section.label.xCm"
+        [attr.y]="section.label.yCm"
+      >
+        {{ item.table.number }} {{ section.name }}
+      </text>
+      } @empty {
+      <text class="number" [attr.font-size]="item.numberSize" dy="0.35em">
+        {{ item.table.number }}
+      </text>
+      } @if (item.celebration !== null) {
       <g class="celebration" transform="translate(46 -22)" data-celebration>
         <title>{{ item.celebration }}</title>
         <circle r="15" />
@@ -78,21 +99,44 @@
         class="chair"
         [class.taken]="chair.occupant !== null"
         [class.aimed]="chair.aimed"
+        [class.closed]="chair.closed"
+        [class.clickable]="mode() === 'draw' && editable()"
         [class.movable]="chair.occupant !== null && mode() === 'place' && editable()"
         [attr.transform]="transformOf(chair)"
         (pointerdown)="grabChair($event, item.table, chair.occupant)"
+        (click)="clickChair($event, item.table, chair.number)"
         [attr.data-seat]="item.table.number + '-' + chair.number"
+        [attr.data-section]="chair.section"
       >
         <title>
           Table {{ item.table.number }}, place {{ chair.number }} : {{ chair.occupant?.name ??
-          "libre" }}
+          (chair.closed ? "désactivée" : "libre") }}{{ chair.section === null ? "" : ", partie " +
+          sectionName(chair.section) }}
         </title>
         <circle [attr.r]="chairRadius" />
+        @if (chair.closed) {
+        <path class="cross" d="M-15 -15L15 15M15 -15L-15 15" />
+        }
         <text font-size="18" dy="0.35em">{{ chair.occupant?.initials ?? chair.number }}</text>
         @if (labels() === "names" && chair.occupant; as occupant) {
         <text class="name" font-size="18" [attr.dy]="chairRadius + 18">{{ occupant.name }}</text>
         }
       </g>
+      }
+    </g>
+    } @if (copy(); as held) {
+    <g class="copy" aria-hidden="true" [attr.transform]="transformOf(held)" data-copy>
+      @if (held.shape === "round") {
+      <circle [attr.r]="held.widthCm / 2" />
+      } @else {
+      <rect
+        rx="8"
+        [attr.x]="-held.widthCm / 2"
+        [attr.y]="-held.lengthCm / 2"
+        [attr.width]="held.widthCm"
+        [attr.height]="held.lengthCm"
+        [attr.transform]="'rotate(' + held.rotationDeg + ')'"
+      />
       }
     </g>
     } @if (ghost(); as held) {

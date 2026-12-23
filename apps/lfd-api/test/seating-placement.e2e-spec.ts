@@ -60,7 +60,11 @@ describe("dessiner, ouvrir, placer, déplacer", () => {
     expect(opened).toMatchObject({ capacity: 8, guestCount: 3, seatedCount: 0, version: 1 });
 
     const one = tableId(opened, 1);
-    await send("placements", { bookingRefs: [dupont.ref], tableIds: [one] }).expect(204);
+    await send("placements", {
+      bookingRefs: [dupont.ref],
+      tableIds: [one],
+      sectionNumber: null,
+    }).expect(204);
     const placed = await now();
     expect(Object.values(seatsIn(placed)).sort()).toEqual(["1#1", "1#2", "1#3"]);
     expect(placed).toMatchObject({ seatedCount: 3, version: 2 });
@@ -103,7 +107,11 @@ describe("dessiner, ouvrir, placer, déplacer", () => {
     const { id } = jsonBody<{ id: string }>(await add());
     expect(jsonBody<{ id: string }>(await add()).id).toBe(id);
 
-    await send("placements", { bookingRefs: [dupont.ref], tableIds: [id] }).expect(204);
+    await send("placements", {
+      bookingRefs: [dupont.ref],
+      tableIds: [id],
+      sectionNumber: null,
+    }).expect(204);
     const path = `${planPath(event.sessionId)}/tables/${id}`;
     const occupied = await ctx.asSub(ADMIN).delete(path).expect(409);
     expect(occupied.body).toMatchObject({ code: "seating.table.occupied" });
@@ -117,7 +125,7 @@ describe("dessiner, ouvrir, placer, déplacer", () => {
   it("un tarif qui ne s'assoit plus rend ses places", async () => {
     const dupont = await booked(ctx, event, "Dupont", 1);
     const plan = await openedPlan(ctx, event, [table(1, 4)]);
-    const where = { bookingRefs: [dupont.ref], tableIds: [tableId(plan, 1)] };
+    const where = { bookingRefs: [dupont.ref], tableIds: [tableId(plan, 1)], sectionNumber: null };
     await send("placements", where).expect(204);
     await ctx
       .asSub(ADMIN)
@@ -142,7 +150,9 @@ describe("deux personnes placent en même temps", () => {
     const plan = await openedPlan(ctx, event, [table(7, 1)]);
     const tableIds = [tableId(plan, 7)];
     const answers = await Promise.all(
-      [dupont, martin].map(({ ref }) => send("placements", { bookingRefs: [ref], tableIds })),
+      [dupont, martin].map(({ ref }) =>
+        send("placements", { bookingRefs: [ref], tableIds, sectionNumber: null }),
+      ),
     );
     expect(answers.map(({ status }) => status).sort()).toEqual([204, 409]);
     expect(answers.find(({ status }) => status === 409)?.body).toMatchObject({
@@ -159,9 +169,13 @@ describe("un billet meurt", () => {
     const plan = await openedPlan(ctx, event, [table(7, 2)]);
     const tableIds = [tableId(plan, 7)];
     const [gone = "", stays = ""] = dupont.tickets;
-    await send("placements", { bookingRefs: [dupont.ref], tableIds }).expect(204);
+    await send("placements", { bookingRefs: [dupont.ref], tableIds, sectionNumber: null }).expect(
+      204,
+    );
     const before = seatsIn(await now())[stays];
-    await send("placements", { bookingRefs: [martin.ref], tableIds }).expect(409);
+    await send("placements", { bookingRefs: [martin.ref], tableIds, sectionNumber: null }).expect(
+      409,
+    );
 
     await cancelTicket(ctx, gone).expect(204);
     const read1 = await now();
@@ -170,7 +184,9 @@ describe("un billet meurt", () => {
     expect(read1.version).toBe(2);
     expect(await ctx.prisma.seatingSeatAssignment.count()).toBe(2);
 
-    await send("placements", { bookingRefs: [martin.ref], tableIds }).expect(204);
+    await send("placements", { bookingRefs: [martin.ref], tableIds, sectionNumber: null }).expect(
+      204,
+    );
     const after = await now();
     expect(seatsIn(after)).toMatchObject({ [stays]: before });
     expect(after.seatedCount).toBe(2);
@@ -194,7 +210,7 @@ describe("une tablée verrouillée", () => {
         .expect(204);
     await lock(true);
 
-    const alone = { bookingRefs: [dupont.ref], tableIds: [seven] };
+    const alone = { bookingRefs: [dupont.ref], tableIds: [seven], sectionNumber: null };
     const refused = await send("placements", alone).expect(409);
     expect(refused.body).toMatchObject({ message: "Il manque 2 places à la table 7." });
     expect((await now()).seatedCount).toBe(0);

@@ -1,9 +1,11 @@
 import {
+  ClosedSeatError,
   NotEnoughSeatsError,
   SeatTakenError,
   TableOccupiedError,
   UnknownSeatError,
 } from "../errors/plan-errors.js";
+import type { TableSections } from "../../../shared/domain/table-layout.js";
 import type { FillableTable, SeatPosition } from "../services/fill-tables.js";
 
 export interface SeatAssignment extends SeatPosition {
@@ -15,6 +17,8 @@ export interface SeatedTable {
   readonly id: string;
   readonly number: number;
   readonly seats: number;
+  readonly sections: TableSections;
+  readonly closedSeats: readonly number[];
 }
 
 /** Comment un refus nomme un convive. */
@@ -58,16 +62,25 @@ export class SeatBook {
   }
 
   /** La table telle que la voient ceux qui bougent : leurs propres places y sont libres. */
-  fillable({ id, seats }: SeatedTable, moving: ReadonlySet<string>): FillableTable {
+  fillable(
+    { id, seats, sections, closedSeats }: SeatedTable,
+    moving: ReadonlySet<string>,
+  ): FillableTable {
     const others = this.at(id).filter(({ guestRef }) => !moving.has(guestRef));
-    return { id, seats, taken: new Set(others.map(({ seatNumber }) => seatNumber)) };
+    return {
+      id,
+      seats,
+      sections,
+      closedSeats,
+      taken: new Set(others.map(({ seatNumber }) => seatNumber)),
+    };
   }
 
   /** @throws {NotEnoughSeatsError} la table est pleine. */
   firstFree(table: SeatedTable): number {
     const { taken } = this.fillable(table, new Set());
     for (let seat = 1; seat <= table.seats; seat += 1) {
-      if (!taken.has(seat)) {
+      if (!taken.has(seat) && !table.closedSeats.includes(seat)) {
         return seat;
       }
     }
@@ -76,11 +89,15 @@ export class SeatBook {
 
   /**
    * @throws {UnknownSeatError} cette table n'a pas cette place.
+   * @throws {ClosedSeatError}
    * @throws {SeatTakenError}
    */
   assertFree(table: SeatedTable, seatNumber: number, label: GuestLabel): void {
     if (!Number.isSafeInteger(seatNumber) || seatNumber < 1 || seatNumber > table.seats) {
       throw new UnknownSeatError(table.number, table.seats);
+    }
+    if (table.closedSeats.includes(seatNumber)) {
+      throw new ClosedSeatError(seatNumber, table.number);
     }
     const occupant = this.at(table.id).find((seated) => seated.seatNumber === seatNumber);
     if (occupant !== undefined) {
@@ -91,6 +108,17 @@ export class SeatBook {
   /** @throws {TableOccupiedError} des convives sont assis au-delà des `kept` premières places. */
   assertEmptyBeyond(table: SeatedTable, kept: number, label: GuestLabel): void {
     const seated = this.at(table.id).filter(({ seatNumber }) => seatNumber > kept);
+    if (seated.length > 0) {
+      throw new TableOccupiedError(
+        table.number,
+        seated.map(({ guestRef }) => label(guestRef)),
+      );
+    }
+  }
+
+  /** @throws {TableOccupiedError} quelqu'un est assis sur une place à désactiver. */
+  assertEmptyAt(table: SeatedTable, closing: readonly number[], label: GuestLabel): void {
+    const seated = this.at(table.id).filter(({ seatNumber }) => closing.includes(seatNumber));
     if (seated.length > 0) {
       throw new TableOccupiedError(
         table.number,

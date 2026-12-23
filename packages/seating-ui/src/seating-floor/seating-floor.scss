@@ -130,6 +130,72 @@ text {
   }
 }
 
+/* Les parties d'une table découpée : une couleur par groupe, et sa lettre. */
+.section {
+  stroke: var(--fold-color-surface-card);
+  stroke-width: 4;
+  pointer-events: none;
+
+  &.aimed {
+    stroke: var(--fold-color-primary-strong);
+    stroke-width: 8;
+  }
+}
+
+.section[data-section="1"] {
+  fill: var(--fold-color-primary-surface);
+}
+
+.chair[data-section="1"] circle {
+  stroke: var(--fold-color-primary);
+  stroke-width: 5;
+}
+
+.section[data-section="2"] {
+  fill: var(--fold-color-success-surface);
+}
+
+.chair[data-section="2"] circle {
+  stroke: var(--fold-color-success);
+  stroke-width: 5;
+}
+
+.section[data-section="3"] {
+  fill: var(--fold-color-warning-surface);
+}
+
+.chair[data-section="3"] circle {
+  stroke: var(--fold-color-warning);
+  stroke-width: 5;
+}
+
+.section[data-section="4"] {
+  fill: var(--fold-color-info-surface);
+}
+
+.chair[data-section="4"] circle {
+  stroke: var(--fold-color-info);
+  stroke-width: 5;
+}
+
+.section[data-section="5"] {
+  fill: var(--fold-color-alert-surface);
+}
+
+.chair[data-section="5"] circle {
+  stroke: var(--fold-color-alert);
+  stroke-width: 5;
+}
+
+.section[data-section="6"] {
+  fill: var(--fold-color-surface-sunken);
+}
+
+.chair[data-section="6"] circle {
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 5;
+}
+
 /* Ce qu'on fête à cette table : une étoile, dite en toutes lettres à côté du plan. */
 .celebration {
   circle {
@@ -145,6 +211,44 @@ text {
 .movable {
   cursor: grab;
   touch-action: none;
+}
+
+.copying .table.movable {
+  cursor: copy;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+/* Une place désactivée : barrée, en rouge ; la croix se lit sans la couleur. */
+.chair.closed {
+  circle {
+    fill: var(--fold-color-alert-surface);
+    stroke: var(--fold-color-alert);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--fold-color-alert-text);
+    font-weight: var(--fold-weight-bold);
+  }
+}
+
+.cross {
+  /* Dessous : le numéro reste lisible. */
+  stroke: var(--fold-color-alert);
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+/* La copie qu'on promène, avant de la poser. */
+.copy {
+  fill: var(--fold-color-primary-surface);
+  stroke: var(--fold-color-primary);
+  stroke-width: 6;
+  stroke-dasharray: 16 10;
+  pointer-events: none;
 }
 
 .ghost {

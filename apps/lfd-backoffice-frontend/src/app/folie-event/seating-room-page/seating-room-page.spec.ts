@@ -6,7 +6,7 @@ import { RoomEditor } from '@lfd/seating-ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
-import { layout, room } from '../__tests__/seating-fixtures';
+import { layout, room, tableModel } from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
 import { SeatingRoomPage } from './seating-room-page';
 
@@ -16,6 +16,7 @@ const DRAWING = { name: 'Orangerie', widthCm: 1000, lengthCm: 800, tables: [layo
 async function render(roomId: string | undefined, granted = WRITE, held = room()) {
   const api = {
     room: vi.fn(async (_id: string) => held),
+    tableModels: vi.fn(async () => [tableModel()]),
     drawRoom: vi.fn(async () => ({ id: 'room_9' })),
     correctRoom: vi.fn(async () => undefined),
     moveRoom: vi.fn(async () => undefined),

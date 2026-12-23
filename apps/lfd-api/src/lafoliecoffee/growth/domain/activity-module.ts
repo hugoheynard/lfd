@@ -365,6 +365,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // Le plan de table (`folie-event/plan-de-table.md`) : un système à part, rangé
     // sous sa première application tant qu'il n'en a qu'une.
     "seating_room.",
+    "seating_table_model.",
     "seating_plan.",
     "seating_guest_allergies.",
     "seating_celebration.",

@@ -264,6 +264,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/rendez-vous/:id/modifier': 'folie_event_programme:write',
   'folie-event/lieux': 'folie_event_programme:read',
   // Le plan de table a son droit à lui : placer n'est pas tenir le programme.
+  'folie-event/lieux/:id/tables': 'seating_plans:read',
   'folie-event/lieux/:id/salles': 'seating_plans:read',
   'folie-event/lieux/:id/salles/nouvelle': 'seating_plans:write',
   'folie-event/lieux/:id/salles/:roomId': 'seating_plans:read',
