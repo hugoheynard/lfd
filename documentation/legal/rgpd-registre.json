@@ -669,7 +669,7 @@
       "colonne": "folie_event.ticket.attendee_name",
       "personne": "client",
       "categorie": "identite",
-      "finalite": "Le nom de la personne qui vient avec un billet de Folie Event, quand ce n'est pas l'acheteur : la reconnaître à la porte (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Facultatif. Durée à décider par Hugo (§ 7 du plan, un an proposé) ; aucune purge n'existe encore.",
+      "finalite": "Le nom de la personne qui vient avec un billet de Folie Event, quand ce n'est pas l'acheteur : la reconnaître à la porte (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Copié, avec le nom de l'acheteur, sur les téléphones de la porte le temps de la séance, puis effacé à la fin ou à la prochaine ouverture de l'application (documentation/folie-event/plan-scan.md, § 2). Facultatif. Durée à décider par Hugo (§ 7 du plan, un an proposé) ; aucune purge n'existe encore.",
       "conservation": "a-decider",
       "purge": null,
       "information": false

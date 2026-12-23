@@ -37,6 +37,7 @@ const FRONTS = [
   "apps/lfd-backoffice-frontend/",
   "apps/lfc-ecommerce-frontend/",
   "apps/folie-event-site/",
+  "apps/folie-event-door/",
 ];
 const SOURCE = /\.(ts|mts|html)$/u;
 const BUDGET_TRIGGERS = [

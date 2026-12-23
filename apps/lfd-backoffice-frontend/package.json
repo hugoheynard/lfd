@@ -53,12 +53,12 @@
     "@lfd/storefront-layout": "workspace:*",
     "@sentry/angular": "catalog:",
     "@stripe/stripe-js": "catalog:",
-    "barcode-detector": "3.2.6",
+    "barcode-detector": "catalog:",
     "d3": "^7.9.0",
     "d3-sankey": "^0.12.3",
     "echarts": "^6.1.0",
     "fold-ng": "catalog:",
-    "idb": "8.0.4",
+    "idb": "catalog:",
     "jsqr": "1.4.0",
     "maplibre-gl": "5.6.0",
     "pmtiles": "4.3.0",
@@ -66,7 +66,7 @@
     "rxjs": "catalog:",
     "tslib": "catalog:",
     "web-vitals": "catalog:",
-    "zxing-wasm": "3.1.9"
+    "zxing-wasm": "catalog:"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "catalog:",

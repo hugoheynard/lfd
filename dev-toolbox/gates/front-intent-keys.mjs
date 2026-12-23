@@ -43,6 +43,7 @@ const FRONTS = [
   "apps/lfd-backoffice-frontend/src",
   "apps/lfc-ecommerce-frontend/src",
   "apps/folie-event-site/src",
+  "apps/folie-event-door/src",
 ];
 export const ADMITTED_FILE = "dev-toolbox/gates/front-intent-keys-admitted.json";
 

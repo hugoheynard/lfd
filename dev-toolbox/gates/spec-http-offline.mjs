@@ -33,6 +33,7 @@ const ROOTS = [
   "apps/lfc-ecommerce-frontend",
   "apps/lfd-backoffice-frontend",
   "apps/folie-event-site",
+  "apps/folie-event-door",
   "packages",
 ];
 

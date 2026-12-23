@@ -1,0 +1,13 @@
+{
+  // Flags stricts hérités de la base. Pas d'`angularCompilerOptions` ici : un
+  // bloc enfant remplacerait celui des flags.
+  "extends": "../../tsconfig.flags.frontend.json",
+  "compileOnSave": false,
+  "compilerOptions": {
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }]
+}

@@ -112,6 +112,12 @@ catalog:
   "@auth0/auth0-spa-js": 2.24.1
   "@stripe/stripe-js": 9.13.0
   qrcode-generator: 2.0.4
+  "@axe-core/playwright": 4.14.0
+  # Le lecteur de codes à la caméra (back-office, porte de Folie Event) et sa base
+  # locale. `barcode-detector` attend exactement CE moteur : les deux se montent ensemble.
+  barcode-detector: 3.2.6
+  zxing-wasm: 3.1.9
+  idb: 8.0.4
   # Observabilité des fronts. Déclarées ICI parce que `@lfd/front-ops` est
   # consommé en SOURCE (mapping tsconfig) : ses dépendances doivent être
   # résolvables depuis chaque app, donc chacune les déclare — même raison que
