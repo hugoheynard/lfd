@@ -32,15 +32,16 @@ export function eventSummaryView({ event, venue, theme }: EventRecord): FolieEve
   };
 }
 
-export function eventView(record: EventRecord): FolieEventEventView {
-  const { event, venue } = record;
+/** @param maxAttendance sa jauge exploitable ; `null` : sans lieu. */
+export function eventView(record: EventRecord, maxAttendance: number | null): FolieEventEventView {
+  const { event } = record;
   return {
     ...eventSummaryView(record),
     text: event.text,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
-    sessions: event.sessions.map((session) => sessionView(session, venue?.maxAttendance ?? null)),
+    sessions: event.sessions.map((session) => sessionView(session, maxAttendance)),
     ticketTypes: event.ticketTypes.map((type) => ticketTypeView(type, event.payment)),
     payment: paymentView(event.payment),
     offerQuota: event.offerQuota,

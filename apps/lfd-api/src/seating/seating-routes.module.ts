@@ -11,6 +11,7 @@ import {
   SeatingTableReader,
 } from "./channels/guests/index.js";
 import { CodedInvitations } from "./guests/application/coded-invitations.js";
+import { PlaceSpaces } from "./channels/places/index.js";
 import { GuestPlans } from "./guests/application/guest-plans.js";
 import { OwnAnswers } from "./guests/application/own-answers.js";
 import { OwnCelebrations } from "./guests/application/own-celebrations.js";
@@ -61,6 +62,7 @@ import { RoomDesk } from "./room/application/room-desk.js";
 import { SeatingRoomReader } from "./room/domain/ports/seating-room.reader.js";
 import { SeatingRoomRepository } from "./room/domain/ports/seating-room.repository.js";
 import { SeatingRoomsController } from "./room/http/seating-rooms.controller.js";
+import { PrismaPlaceSpaces } from "./room/infrastructure/prisma-place-spaces.js";
 import { PrismaSeatingRoomReader } from "./room/infrastructure/prisma-seating-room.reader.js";
 import { PrismaSeatingRoomRepository } from "./room/infrastructure/prisma-seating-room.repository.js";
 import { EraseCelebrationHandler } from "./service/application/erase-celebration.js";
@@ -113,6 +115,7 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
   providers: [
     { provide: SeatingRoomRepository, useClass: PrismaSeatingRoomRepository },
     { provide: SeatingRoomReader, useClass: PrismaSeatingRoomReader },
+    { provide: PlaceSpaces, useClass: PrismaPlaceSpaces },
     { provide: TableModelRepository, useClass: PrismaTableModelRepository },
     { provide: TableModelReader, useClass: PrismaTableModelReader },
     { provide: SeatingPlanRepository, useClass: PrismaSeatingPlanRepository },
@@ -177,6 +180,7 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
     SweepServiceDataHandler,
   ],
   exports: [
+    PlaceSpaces,
     SeatingInvitations,
     SeatingTableReader,
     SeatingGuestAnswers,

@@ -39,6 +39,7 @@ import { Gesture } from '../data/gesture';
 import { cadenceLabel, choiceLabel, dayLabel } from '../data/labels';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { EventSpacesCard } from '../event-spaces-card/event-spaces-card';
 import {
   CalendarDayPanel,
   type CalendarDayPanelData,
@@ -55,6 +56,7 @@ type LoadState = 'loading' | 'error' | 'ready';
   selector: 'app-fe-recurring-calendar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EventSpacesCard,
     FoldBackLinkComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
@@ -91,6 +93,10 @@ export class RecurringCalendarPage {
   protected readonly addOpen = signal(false);
   readonly newDay = signal('');
 
+  protected readonly spaceHolder = computed(() => ({
+    type: 'recurring-events' as const,
+    id: this.id(),
+  }));
   protected readonly canWrite = computed(() => this.permissions.can('folie_event_programme:write'));
   protected readonly toPrepare = computed(() => daysToPrepare(this.calendar().days).length);
   protected readonly description = computed(() => {

@@ -86,6 +86,8 @@ export interface SeatingRoomView {
   readonly id: string;
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly tables: readonly SeatingTableLayout[];
@@ -215,6 +217,8 @@ export interface SeatingPlanLookupView {
 export interface DrawSeatingRoomPayload {
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly tables: readonly SeatingTableLayout[];

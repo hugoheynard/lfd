@@ -44,6 +44,7 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
     id: 'room_1',
     place: { type: 'folie_event_venue', id: 'v_1' },
     name: 'Folie Ground',
+    maxAttendance: 120,
     widthCm: 1000,
     lengthCm: 800,
     tables: [layout(1)],

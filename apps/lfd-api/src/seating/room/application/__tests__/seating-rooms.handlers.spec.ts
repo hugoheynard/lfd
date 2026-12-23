@@ -18,7 +18,7 @@ import { ArchiveSeatingRoomCommand, ArchiveSeatingRoomHandler } from "../archive
 import { DrawSeatingRoomCommand, DrawSeatingRoomHandler } from "../draw-room.js";
 import { RoomDesk } from "../room-desk.js";
 
-const DRAWING = { name: "Grande salle", ...FLOOR, tables: [table()] };
+const DRAWING = { name: "Grande salle", maxAttendance: null, ...FLOOR, tables: [table()] };
 const NOW = new Date();
 
 function scene() {

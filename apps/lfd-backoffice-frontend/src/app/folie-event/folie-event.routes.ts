@@ -114,6 +114,20 @@ export const folieEventRoutes: Routes = [
     loadComponent: () => import('./venues-page/venues-page').then((m) => m.VenuesPage),
   },
   {
+    path: 'lieux/nouveau',
+    canActivate: [PROGRAMME_WRITE],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Nouveau lieu — Folie Events',
+    loadComponent: () => import('./venue-page/venue-page').then((m) => m.VenuePage),
+  },
+  {
+    path: 'lieux/:id',
+    canActivate: [PROGRAMME_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Lieu — Folie Events',
+    loadComponent: () => import('./venue-page/venue-page').then((m) => m.VenuePage),
+  },
+  {
     path: 'lieux/:id/tables',
     canActivate: [SEATING_READ],
     title: 'Bibliothèque de tables — Folie Events',

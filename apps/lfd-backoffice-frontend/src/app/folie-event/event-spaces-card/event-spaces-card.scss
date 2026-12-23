@@ -1,0 +1,18 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-md);
+}
+
+.spaces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--fold-space-sm);
+  inline-size: 100%;
+}
+
+.note {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}

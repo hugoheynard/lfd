@@ -15,8 +15,10 @@ import {
   recurring,
   refusal,
   settle,
+  spaceChoice,
 } from '../__tests__/fixtures';
 import { RecurringEventsService } from '../data/recurring-events.service';
+import { SpacesService } from '../data/spaces.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { CalendarDayPanel } from '../calendar-day-panel/calendar-day-panel';
 import { RecurringCalendarPage } from './recurring-calendar-page';
@@ -63,6 +65,7 @@ async function render(closedWith?: true) {
         useValue: { one: async () => recurring(), calendar, prepare, addDay },
       },
       { provide: TicketedEventsService, useValue: { publishAll } },
+      { provide: SpacesService, useValue: { of: async () => spaceChoice() } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });

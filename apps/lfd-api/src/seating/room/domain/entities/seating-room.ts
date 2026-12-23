@@ -8,10 +8,16 @@ import {
   type Floor,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
-import { ArchivedRoomError, InvalidRoomNameError } from "../errors/room-errors.js";
+import {
+  ArchivedRoomError,
+  InvalidRoomAttendanceError,
+  InvalidRoomNameError,
+} from "../errors/room-errors.js";
 
 export interface RoomDrawing extends Floor {
   readonly name: string;
+  /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly tables: readonly TableLayout[];
 }
 
@@ -30,12 +36,16 @@ function checked(drawing: RoomDrawing): RoomDrawing {
   if (name === "" || name.length > MAX_NAME) {
     throw new InvalidRoomNameError(MAX_NAME);
   }
+  const { maxAttendance } = drawing;
+  if (maxAttendance !== null && (!Number.isSafeInteger(maxAttendance) || maxAttendance < 1)) {
+    throw new InvalidRoomAttendanceError();
+  }
   const floor = checkedFloor(drawing);
   assertTableSet(drawing.tables);
   const tables = drawing.tables
     .map((table) => checkedTable(table, floor))
     .sort((a, b) => a.number - b.number);
-  return { name, ...floor, tables };
+  return { name, maxAttendance, ...floor, tables };
 }
 
 /**
@@ -134,6 +144,7 @@ export class SeatingRoom {
 function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
   return (
     a.name === b.name &&
+    a.maxAttendance === b.maxAttendance &&
     a.widthCm === b.widthCm &&
     a.lengthCm === b.lengthCm &&
     a.tables.length === b.tables.length &&

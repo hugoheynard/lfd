@@ -43,6 +43,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.paused': onSubject('a suspendu', EVENT),
   'folie_event_event.resumed': onSubject('a remis en ligne', EVENT),
   'folie_event_event.cancelled': onSubject('a annulé', EVENT),
+  'folie_event_event.spaces_chosen': onSubject('a dit où se tient', EVENT),
   'folie_event_event.archived': onSubject('a archivé', EVENT),
   'folie_event_event.restored': onSubject('a restauré', EVENT),
   'folie_event_event.offer_quota_changed': onSubject(
@@ -80,6 +81,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),
   'folie_event_recurring_event.changed': onSubjectChanges(RECURRING),
   'folie_event_recurring_event.prepared': onSubject('a préparé les dates de', RECURRING_BARE),
+  'folie_event_recurring_event.spaces_chosen': onSubject('a dit où se tient', RECURRING),
   'folie_event_recurring_event.day_skipped': onSubject('a sauté un jour dans', RECURRING),
   'folie_event_recurring_event.day_resumed': onSubject('a repris un jour sauté dans', RECURRING),
   'folie_event_recurring_event.day_added': onSubject('a ajouté un jour à', RECURRING_BARE),

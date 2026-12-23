@@ -77,6 +77,12 @@ export class SeatingTableModelsPage {
     this.models().filter(({ archived }) => archived === (this.tab() === 'archived')),
   );
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
+  protected readonly backTab = { onglet: 'espaces' };
+  /** La page du lieu, ou ses seuls espaces pour qui ne tient pas le programme. */
+  protected readonly back = computed(() => {
+    const venue = ['/folie-event/lieux', this.id()];
+    return this.permissions.can('folie_event_programme:read') ? venue : [...venue, 'salles'];
+  });
 
   protected readonly rowKey = (row: SeatingTableModelView): string => row.id;
   protected readonly columns: readonly FoldTableColumn<SeatingTableModelView>[] = [

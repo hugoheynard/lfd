@@ -75,7 +75,14 @@ describe("le mur du plan de table", () => {
     const unknown = await lise.get(`${ROOMS}/inconnue`).expect(404);
     expect(walled.body).toMatchObject({ code: "seating.room.not_found" });
     expect(unknown.body).toMatchObject({ code: "seating.room.not_found" });
-    const drawing = { version: 1, name: "Prise", widthCm: 500, lengthCm: 500, tables: [] };
+    const drawing = {
+      version: 1,
+      name: "Prise",
+      maxAttendance: null,
+      widthCm: 500,
+      lengthCm: 500,
+      tables: [],
+    };
     await lise.put(`${ROOMS}/${id}`).send(drawing).expect(404);
     await lise.post(`${ROOMS}/${id}/archive`).send({ version: 1 }).expect(404);
     const kept = await ctx.asSub(ADMIN).get(`${ROOMS}/${id}`).expect(200);

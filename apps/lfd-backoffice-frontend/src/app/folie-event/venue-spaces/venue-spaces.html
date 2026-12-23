@@ -1,0 +1,81 @@
+<section class="content">
+  <div class="heading">
+    <fold-element-title
+      variant="title"
+      title="Les espaces"
+      subtitle="Un espace sert de modèle : chaque soirée en prend une copie. Le corriger ne change pas les plans de table déjà ouverts."
+    />
+    <div class="actions">
+      <a
+        foldButton
+        emphasis="outline"
+        icon="grid"
+        [routerLink]="['/folie-event/lieux', venueId(), 'tables']"
+        data-library
+      >
+        Bibliothèque de tables
+      </a>
+      @if (canWrite()) {
+        <a
+          foldButton
+          intent="primary"
+          icon="plus"
+          [routerLink]="['/folie-event/lieux', venueId(), 'salles', 'nouvelle']"
+          data-create
+        >
+          Nouvel espace
+        </a>
+      }
+    </div>
+  </div>
+  <fold-tabs
+    #bar="foldTabs"
+    direction="horizontal"
+    size="compact"
+    activeStyle="fill"
+    background="transparent"
+    [tabs]="tabs"
+    [activeKey]="tab()"
+    (activeKeyChange)="tab.set($event)"
+  />
+  <fold-tab-panel [tabs]="bar" [key]="tab()">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des espaces…" />
+      }
+      @case ('error') {
+        <fold-empty-state
+          tone="alert"
+          title="Impossible de charger les espaces"
+          subtitle="Ce lieu n’existe pas, ou il appartient à une société que vous ne gérez pas."
+        >
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (rows().length === 0) {
+          <fold-empty-state
+            icon="grid"
+            [title]="tab() === 'active' ? 'Aucun espace' : 'Rien d’archivé'"
+            [subtitle]="
+              tab() === 'active'
+                ? 'Dessinez l’espace une fois : vous le choisirez ensuite pour chaque soirée.'
+                : 'Les espaces que vous archivez se retrouvent ici.'
+            "
+          />
+        } @else {
+          <fold-data-table
+            caption="Espaces du lieu"
+            narrowLayout="cards"
+            zebra
+            clickable
+            [columns]="columns"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+            (rowClick)="open($event)"
+          />
+        }
+      }
+    }
+  </fold-tab-panel>
+</section>

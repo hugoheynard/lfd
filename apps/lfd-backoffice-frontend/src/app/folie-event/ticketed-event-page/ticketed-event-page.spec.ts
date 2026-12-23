@@ -12,11 +12,13 @@ import {
   permissions,
   session,
   settle,
+  spaceChoice,
   venue,
 } from '../__tests__/fixtures';
 import { DoorService } from '../data/door.service';
 import { EventCopyPanel } from '../event-copy-panel/event-copy-panel';
 import { ProgrammeService } from '../data/programme.service';
+import { SpacesService } from '../data/spaces.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { TicketingService } from '../data/ticketing.service';
 import { TicketedEventPage } from './ticketed-event-page';
@@ -56,6 +58,7 @@ async function render(
         useValue: { counter: async () => doorCounter(), accesses: async () => [] },
       },
       { provide: TicketedEventsService, useValue: { one } },
+      { provide: SpacesService, useValue: { of: async () => spaceChoice() } },
       {
         provide: ProgrammeService,
         useValue: { companies: async () => [company('le_1')], choicesOf },

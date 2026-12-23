@@ -5,8 +5,8 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import type {
   FolieEventCompanyView,
   FolieEventVenueDetails,
@@ -15,15 +15,11 @@ import type {
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldDangerZoneComponent,
+  FoldCardComponent,
+  FoldElementTitleComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldNumberInputComponent,
-  FoldPanelBodyComponent,
-  type FoldPanelDefaults,
-  FoldPanelFooterComponent,
-  FoldPanelHeaderComponent,
-  FoldPanelRef,
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
@@ -31,15 +27,6 @@ import { GestureIntents } from '../../shared/gesture-intents';
 import { Gesture } from '../data/gesture';
 import { companyName, companyOptions } from '../data/labels';
 import { ProgrammeService } from '../data/programme.service';
-
-export interface VenuePanelData {
-  /** `null` : une fiche neuve. */
-  readonly held: FolieEventVenueView | null;
-  readonly companies: readonly FolieEventCompanyView[];
-  readonly canWrite: boolean;
-  /** Les salles du lieu : `seating_plans:read`. Sans lui, l'accès n'apparaît pas. */
-  readonly canReadRooms?: boolean;
-}
 
 export interface VenueDraft {
   readonly legalEntityId: string | null;
@@ -53,65 +40,75 @@ export interface VenueDraft {
 }
 
 /**
- * **Un lieu** : créer, corriger, archiver, restaurer. Archivé, il se lit et se
- * restaure. Un refus du serveur reste dans le panneau, la saisie avec. Ferme sur
- * `true` quand quelque chose a changé.
+ * **La fiche d'un lieu** : créer, corriger, remettre en service. Archivé, il se lit et se
+ * restaure. Un refus du serveur reste sur la carte, la saisie avec.
  */
 @Component({
-  selector: 'app-fe-venue-panel',
+  selector: 'app-fe-venue-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldDangerZoneComponent,
+    FoldCardComponent,
+    FoldElementTitleComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldNumberInputComponent,
-    FoldPanelBodyComponent,
-    FoldPanelFooterComponent,
-    FoldPanelHeaderComponent,
   ],
-  templateUrl: './venue-panel.html',
-  styleUrl: './venue-panel.scss',
+  templateUrl: './venue-card.html',
+  styleUrl: './venue-card.scss',
 })
-export class VenuePanel {
-  static readonly foldPanel: FoldPanelDefaults = { side: 'auto', width: 'md' };
-
+export class VenueCard {
   private readonly api = inject(ProgrammeService);
   private readonly notify = inject(NotifyService);
-  private readonly ref = inject<FoldPanelRef<true>>(FoldPanelRef);
-  private readonly router = inject(Router);
   private readonly intents = new GestureIntents();
   protected readonly gesture = new Gesture();
 
-  readonly data = input.required<VenuePanelData>();
-  /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
-  readonly draft = linkedSignal(() => draftOf(this.data()));
+  /** `null` : un lieu neuf. */
+  readonly held = input<FolieEventVenueView | null>(null);
+  readonly companies = input<readonly FolieEventCompanyView[]>([]);
+  readonly canWrite = input(false);
+  /** Enregistré : l'identifiant du lieu, neuf ou corrigé. */
+  readonly saved = output<string>();
 
-  protected readonly held = computed(() => this.data().held);
+  /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
+  readonly draft = linkedSignal(() => draftOf(this.held(), this.companies()));
+
   protected readonly archived = computed(() => this.held()?.status === 'archived');
-  protected readonly editable = computed(() => this.data().canWrite && !this.archived());
-  protected readonly companies = computed(() => companyOptions(this.data().companies));
+  protected readonly editable = computed(() => this.canWrite() && !this.archived());
+  protected readonly options = computed(() => companyOptions(this.companies()));
   protected readonly company = computed(() =>
-    companyName(this.data().companies, this.draft().legalEntityId ?? ''),
+    companyName(this.companies(), this.draft().legalEntityId ?? ''),
   );
-  readonly canSubmit = computed(() => {
-    const draft = this.draft();
-    const changed = JSON.stringify(draft) !== JSON.stringify(draftOf(this.data()));
-    return this.editable() && changed && !this.gesture.busy() && payloadOf(draft) !== null;
+  /** Tous ses espaces ont une jauge : leur somme remplace le nombre saisi. */
+  protected readonly summed = computed(() => {
+    const held = this.held();
+    return held !== null && held.spaceCount > 0 && held.spacesWithoutLimit === 0;
   });
+  protected readonly attendanceHint = computed(() => {
+    const held = this.held();
+    if (this.summed()) {
+      return 'La somme des jauges de ses espaces. Elle se règle sur chaque espace.';
+    }
+    const missing = held?.spacesWithoutLimit ?? 0;
+    const wait =
+      missing === 0
+        ? ''
+        : ` ${missing > 1 ? `${missing} espaces n’ont` : '1 espace n’a'} pas encore de jauge : une fois toutes saisies, leur somme prendra le relais.`;
+    return `Le maximum autorisé en même temps. Vendre plus de places reste possible, et vous sera signalé.${wait}`;
+  });
+  /** Une saisie attend d'être enregistrée : la page retient la sortie. */
+  readonly dirty = computed(
+    () =>
+      this.editable() &&
+      JSON.stringify(this.draft()) !== JSON.stringify(draftOf(this.held(), this.companies())),
+  );
+  readonly canSubmit = computed(
+    () => this.dirty() && !this.gesture.busy() && payloadOf(this.draft()) !== null,
+  );
 
   set(change: Partial<VenueDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
-  }
-
-  protected close(): void {
-    this.ref.close();
-  }
-
-  async showRooms(venueId: string): Promise<void> {
-    this.ref.close();
-    await this.router.navigate(['/folie-event/lieux', venueId, 'salles']);
   }
 
   async submit(): Promise<void> {
@@ -123,34 +120,46 @@ export class VenuePanel {
     const held = this.held();
     await this.play('Lieu enregistré.', async () => {
       if (held === null) {
-        await this.api.declareVenue(
+        const { id } = await this.api.declareVenue(
           { legalEntityId, ...details },
           this.intents.keyFor('declare-venue'),
         );
-      } else {
-        await this.api.correctVenue(held.id, { version: held.version, ...details });
+        return id;
       }
+      await this.api.correctVenue(held.id, { version: held.version, ...details });
+      return held.id;
     });
   }
 
-  async move(to: 'archive' | 'restore'): Promise<void> {
+  async restore(): Promise<void> {
     const held = this.held();
     if (held !== null) {
-      await this.play(to === 'archive' ? 'Lieu archivé.' : 'Lieu remis en service.', () =>
-        this.api.moveVenue(held.id, to, held.version),
-      );
+      await this.play('Lieu remis en service.', async () => {
+        await this.api.moveVenue(held.id, 'restore', held.version);
+        return held.id;
+      });
     }
   }
 
-  private async play(success: string, send: () => Promise<void>): Promise<void> {
-    if (await this.gesture.run('L’enregistrement n’a pas abouti : réessayez.', send)) {
+  private async play(success: string, send: () => Promise<string>): Promise<void> {
+    let id = '';
+    const done = await this.gesture.run(
+      'L’enregistrement n’a pas abouti : réessayez.',
+      async () => {
+        id = await send();
+      },
+    );
+    if (done) {
       this.notify.success(success);
-      this.ref.close(true);
+      this.saved.emit(id);
     }
   }
 }
 
-function draftOf({ held, companies }: VenuePanelData): VenueDraft {
+function draftOf(
+  held: FolieEventVenueView | null,
+  companies: readonly FolieEventCompanyView[],
+): VenueDraft {
   return held === null
     ? {
         legalEntityId: onlyCompany(companies),
@@ -166,7 +175,7 @@ function draftOf({ held, companies }: VenuePanelData): VenueDraft {
         legalEntityId: held.legalEntityId,
         name: held.name,
         ...held.address,
-        maxAttendance: held.maxAttendance,
+        maxAttendance: held.enteredMaxAttendance,
       };
 }
 

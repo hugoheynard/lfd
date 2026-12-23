@@ -31,6 +31,15 @@
       [value]="draft().length"
       (valueChange)="set({ length: $event })"
     />
+    <fold-number-input
+      label="Jauge (personnes)"
+      integer
+      [min]="1"
+      [readOnly]="!editable()"
+      [value]="draft().maxAttendance"
+      (valueChange)="set({ maxAttendance: $event })"
+      data-max-attendance
+    />
     @if (editable()) {
     <button
       foldButton

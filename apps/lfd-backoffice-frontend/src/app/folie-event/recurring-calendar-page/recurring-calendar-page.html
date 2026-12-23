@@ -63,6 +63,7 @@
         @if (gesture.refusal(); as message) {
           <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
         }
+        <app-fe-event-spaces-card [holder]="spaceHolder()" [editable]="canWrite()" />
         @if (canWrite()) {
           <div class="batch">
             <span

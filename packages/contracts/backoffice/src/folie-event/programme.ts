@@ -77,6 +77,13 @@ export interface FolieEventVenueDetails {
 }
 
 export interface FolieEventVenueView extends FolieEventVenueDetails {
+  /** La somme des jauges de ses espaces si tous en ont une ; sinon le nombre saisi. */
+  readonly maxAttendance: number;
+  /** Le nombre saisi sur la fiche. */
+  readonly enteredMaxAttendance: number;
+  /** Ses espaces en service. */
+  readonly spaceCount: number;
+  readonly spacesWithoutLimit: number;
   readonly id: string;
   readonly legalEntityId: string;
   readonly status: FolieEventRecordStatus;

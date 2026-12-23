@@ -35,5 +35,10 @@ export class WeekSessionCard {
     const { taken, capacity } = this.session();
     return `${taken} / ${capacity} places${this.full() ? ', complet' : ''}`;
   });
+  /** Ses espaces, plus précis que le lieu ; sinon le lieu. */
+  protected readonly where = computed(() => {
+    const { spaces, venueName } = this.session();
+    return spaces.length > 0 ? spaces.join(', ') : venueName;
+  });
   protected readonly full = computed(() => this.session().taken >= this.session().capacity);
 }

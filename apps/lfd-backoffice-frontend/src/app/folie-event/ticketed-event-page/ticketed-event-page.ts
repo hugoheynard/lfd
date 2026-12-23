@@ -33,6 +33,7 @@ import { EventOffersCard } from '../event-offers-card/event-offers-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
 import { EventSeatingCard } from '../event-seating-card/event-seating-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
+import { EventSpacesCard } from '../event-spaces-card/event-spaces-card';
 import { EventStateCard } from '../event-state-card/event-state-card';
 import { EventTicketsCard } from '../event-tickets-card/event-tickets-card';
 
@@ -56,6 +57,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     EventSeatingCard,
     EventSeatsCard,
     EventSessionsCard,
+    EventSpacesCard,
     EventStateCard,
     EventTicketsCard,
     FoldBackLinkComponent,
@@ -112,6 +114,8 @@ export class TicketedEventPage {
   protected readonly draftEditable = computed(
     () => this.canWrite() && this.event()?.status === 'draft',
   );
+  /** L'objet ne change qu'avec l'événement : la carte des espaces ne se relit pas pour rien. */
+  protected readonly spaceHolder = computed(() => ({ type: 'events' as const, id: this.id() }));
   /** Une séance se reporte la vente fermée : l'événement suspendu. */
   protected readonly reschedulable = computed(
     () => this.canWrite() && this.event()?.status === 'paused',

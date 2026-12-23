@@ -23,6 +23,15 @@ export class InvalidRoomNameError extends DomainError {
   }
 }
 
+export class InvalidRoomAttendanceError extends DomainError {
+  constructor() {
+    super(
+      "seating.room.attendance_invalid",
+      "La jauge d'un espace est un nombre entier de personnes, à partir de 1, ou rien.",
+    );
+  }
+}
+
 export class ArchivedRoomError extends BusinessError {
   constructor(name: string) {
     super(

@@ -55,6 +55,10 @@ export class ProgrammeService {
     return this.api.get(['venues'], { status, legalEntityId });
   }
 
+  venue(id: string): Promise<FolieEventVenueView> {
+    return this.api.get(['venues', id]);
+  }
+
   declareVenue(
     payload: DeclareFolieEventVenuePayload,
     intentKey: string,

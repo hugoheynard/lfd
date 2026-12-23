@@ -25,6 +25,8 @@ export { SeatingSessions } from "./seating-sessions.js";
 export type { SeatingSession, SeatingTicketType } from "./seating-sessions.js";
 export { SeatingSourceSessions } from "./seating-source-sessions.js";
 export type { SeatingSourceSession } from "./seating-source-sessions.js";
+export { EventSpaces } from "./event-spaces.js";
+export type { EventSpace } from "./event-spaces.js";
 export { WeekSessions } from "./week-sessions.js";
 export type { WeekSession } from "./week-sessions.js";
 export { VenueCompanies } from "./venue-companies.js";

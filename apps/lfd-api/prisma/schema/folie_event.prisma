@@ -335,6 +335,24 @@ model FolieEventRecurringEventDay {
   @@schema("folie_event")
 }
 
+/// **Où se tient un événement**, ou un événement récurrent (`plan-des-salles.md`, S0) :
+/// les espaces choisis, par leur identifiant au plan de table, sans clé étrangère (autre
+/// bloc). Une date sans choix propre suit son événement récurrent : rien n'est recopié.
+model FolieEventSpaceChoice {
+  /// `event` ou `recurring_event`.
+  holderType    String   @map("holder_type")
+  holderId      String   @map("holder_id")
+  legalEntityId String   @map("legal_entity_id")
+  /// Faux : pas de choix propre, on suit l'événement récurrent.
+  chosen        Boolean
+  spaceIds      String[] @map("space_ids")
+  version       Int      @default(1)
+
+  @@id([holderType, holderId])
+  @@map("space_choice")
+  @@schema("folie_event")
+}
+
 /// La rotation des thèmes ; une seule ligne, le même thème toute la période.
 model FolieEventRecurringEventTheme {
   recurringEventId String                   @map("recurring_event_id")

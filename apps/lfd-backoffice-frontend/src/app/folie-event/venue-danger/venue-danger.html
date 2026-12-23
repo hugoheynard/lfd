@@ -1,0 +1,11 @@
+@if (gesture.refusal(); as message) {
+  <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+}
+<fold-danger-zone
+  appearance="section"
+  intent="warning"
+  title="Archiver"
+  actionLabel="Archiver"
+  message="Il ne se choisit plus pour une nouvelle soirée. Celles qui l’utilisent le gardent, mais ne pourront plus être publiées. On peut le remettre en service."
+  (confirmed)="archive()"
+/>

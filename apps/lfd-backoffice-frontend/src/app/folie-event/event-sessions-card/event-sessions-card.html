@@ -7,8 +7,8 @@
     />
     @if (exceedsVenue()) {
       <fold-callout variant="warning">
-        Une séance compte plus de places que le lieu n’admet de personnes en même temps. C’est
-        permis : le maximum se tient à la porte.
+        Une séance compte plus de places que la jauge des espaces choisis, ou du lieu entier si
+        aucun ne l’est. C’est permis : le maximum se tient à la porte.
       </fold-callout>
     }
     @if (pauseFirst()) {

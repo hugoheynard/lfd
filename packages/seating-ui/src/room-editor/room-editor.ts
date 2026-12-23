@@ -22,6 +22,7 @@ import {
 
 export interface RoomDraft {
   readonly name: string;
+  readonly maxAttendance: number | null;
   /** En mètres ; `null` pendant la saisie. */
   readonly width: number | null;
   readonly length: number | null;
@@ -29,7 +30,13 @@ export interface RoomDraft {
 }
 
 /** Une salle neuve, le temps qu'on saisisse la vraie taille. */
-const NEW_ROOM: RoomDrawing = { name: "", widthCm: 1500, lengthCm: 1000, tables: [] };
+const NEW_ROOM: RoomDrawing = {
+  name: "",
+  maxAttendance: null,
+  widthCm: 1500,
+  lengthCm: 1000,
+  tables: [],
+};
 
 /**
  * **Dessiner une salle** : sa taille, puis ses tables. Tout est un brouillon
@@ -79,12 +86,12 @@ export class RoomEditor {
   });
 
   private readonly drawing = computed<RoomDrawing | null>(() => {
-    const { name, width, length, tables } = this.draft();
+    const { name, maxAttendance, width, length, tables } = this.draft();
     const widthCm = centimetresOf(width);
     const lengthCm = centimetresOf(length);
     return name.trim() === "" || widthCm === null || lengthCm === null || hasDuplicateNumber(tables)
       ? null
-      : { name: name.trim(), widthCm, lengthCm, tables: tables.map(layoutOf) };
+      : { name: name.trim(), maxAttendance, widthCm, lengthCm, tables: tables.map(layoutOf) };
   });
   /** Quitter perdrait quelque chose, même un dessin encore impossible à enregistrer. */
   readonly dirty = computed(() => {
@@ -124,13 +131,14 @@ export class RoomEditor {
   }
 }
 
-function drawingOf({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
-  return { name, widthCm, lengthCm, tables: tables.map(layoutOf) };
+function drawingOf({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
+  return { name, maxAttendance, widthCm, lengthCm, tables: tables.map(layoutOf) };
 }
 
-function draftOf({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDraft {
+function draftOf({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDraft {
   return {
     name,
+    maxAttendance,
     width: metresOf(widthCm),
     length: metresOf(lengthCm),
     tables: tables.map((table) => ({ ...table, key: `held-${table.number}` })),
@@ -143,14 +151,15 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
 }
 
 function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
-  const plain = ({ name, width, length, tables }: RoomDraft): string =>
-    JSON.stringify({ name, width, length, tables: tables.map(layoutOf) });
+  const plain = ({ name, maxAttendance, width, length, tables }: RoomDraft): string =>
+    JSON.stringify({ name, maxAttendance, width, length, tables: tables.map(layoutOf) });
   return plain(a) === plain(b);
 }
 
-function sorted({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
+function sorted({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
   return {
     name,
+    maxAttendance,
     widthCm,
     lengthCm,
     tables: [...tables].sort((a, b) => a.number - b.number),

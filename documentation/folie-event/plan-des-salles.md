@@ -63,9 +63,34 @@ elle reçoit le suivant, et l'écran le dit.
   (`packages/seating-ui/src/model/geometry.ts`).
 - **Au clavier** : chaque glisser garde un équivalent, une liste « Ajouter… ».
 
-| Lot | Contenu                                                       | Migration |
-| --- | ------------------------------------------------------------- | --------- |
-| S0  | le mot « espace », et le choix des espaces d'un événement     | additive  |
-| S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit | non       |
-| S2  | le décor d'une salle : blocs, zones, portes, sorties          | additive  |
-| S3  | plusieurs salles dans une soirée, glissées, avec passages     | additive  |
+### Où se tient un événement (S0, bâti)
+
+Un lieu (« La Folie Douce Les Arcs ») contient des espaces. Un événement choisit son lieu,
+puis un ou plusieurs de ses espaces.
+
+- **Jauge d'un espace** : combien de personnes y tiennent en même temps, facultative.
+- **Maximum d'un lieu** : la somme des jauges de ses espaces en service, si **tous** en ont
+  une ; sinon le nombre saisi sur la fiche du lieu, qui dit combien d'espaces attendent.
+- **Jauge exploitable d'un événement** : la somme de ses espaces choisis. Aucun choix, ou une
+  jauge manquante : celle du lieu. Elle sert à l'avertissement d'une séance trop grande et au
+  compteur de la porte. Elle ne change jamais seule le nombre de places en vente.
+- **Événement récurrent** : son choix vaut pour toutes ses dates, sauf celles qui ont le leur.
+  Rien n'est recopié : le changer là-bas change les dates qui le suivent.
+- **Même endroit, même heure** : signalé sur l'événement et au calendrier de la semaine,
+  jamais refusé.
+- **Changer de lieu** : les espaces de l'ancien lieu ne comptent plus.
+- **Limite** : la copie d'un événement n'emporte pas ses espaces, ils se choisissent à nouveau.
+
+🔴 La somme des jauges n'est pas une autorisation. Si le maximum officiel du lieu est plus
+bas, les jauges des espaces doivent en tenir compte : la porte affiche leur somme.
+
+Code : `programme/spaces/` (le choix), `programme/venue/domain/venue-attendance.ts` (les deux
+sommes), canal `seating/channels/places/` (les espaces, déclaré et tenu par le plan de table)
+et `programme/channels/event-spaces.ts` (lu par le tableau de bord).
+
+| Lot | Contenu                                                            | Migration |
+| --- | ------------------------------------------------------------------ | --------- |
+| S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement | additive  |
+| S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit      | non       |
+| S2  | le décor d'une salle : blocs, zones, portes, sorties               | additive  |
+| S3  | plusieurs salles dans une soirée, glissées, avec passages          | additive  |

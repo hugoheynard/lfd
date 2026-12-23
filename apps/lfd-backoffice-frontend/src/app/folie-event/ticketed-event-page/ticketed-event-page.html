@@ -71,6 +71,12 @@
             [venueEditable]="draftEditable()"
             (changed)="refresh()"
           />
+          <app-fe-event-spaces-card
+            [holder]="spaceHolder()"
+            [revision]="current.version"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
           <app-fe-event-sessions-card
             [event]="current"
             [editable]="draftEditable()"

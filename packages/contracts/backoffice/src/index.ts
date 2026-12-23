@@ -3049,6 +3049,12 @@ export type {
   FolieEventWeekSessionView,
 } from "./folie-event/dashboard.js";
 export type {
+  ChooseFolieEventSpacesPayload,
+  FolieEventSpaceChoiceView,
+  FolieEventSpaceClashView,
+  FolieEventSpaceOptionView,
+} from "./folie-event/spaces.js";
+export type {
   FolieEventDoorAccessIssuedView,
   FolieEventDoorAccessState,
   FolieEventDoorAccessView,

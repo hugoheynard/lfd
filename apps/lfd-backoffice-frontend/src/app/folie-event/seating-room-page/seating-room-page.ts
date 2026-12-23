@@ -75,6 +75,12 @@ export class SeatingRoomPage implements HasPendingChanges {
   protected readonly rereading = signal(false);
   protected readonly busy = computed(() => this.gesture.busy() || this.rereading());
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
+  protected readonly backTab = { onglet: 'espaces' };
+  /** La page du lieu, ou ses seuls espaces pour qui ne tient pas le programme. */
+  protected readonly back = computed(() => {
+    const venue = ['/folie-event/lieux', this.id()];
+    return this.permissions.can('folie_event_programme:read') ? venue : [...venue, 'salles'];
+  });
   protected readonly archived = computed(() => this.room()?.archived ?? false);
   protected readonly editable = computed(() => this.canWrite() && !this.archived());
 

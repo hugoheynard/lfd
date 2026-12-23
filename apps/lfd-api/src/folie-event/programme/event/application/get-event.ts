@@ -2,6 +2,7 @@ import type { FolieEventEventView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
+import { EventAttendances } from "../../spaces/application/event-attendances.js";
 import { EventNotFoundError } from "../domain/errors/event-errors.js";
 import { EventReader } from "../domain/ports/event.reader.js";
 import { eventView } from "./event.views.js";
@@ -19,6 +20,7 @@ export class GetEventHandler implements IQueryHandler<GetEventQuery, FolieEventE
   constructor(
     private readonly scopes: CompanyScopes,
     private readonly reader: EventReader,
+    private readonly attendances: EventAttendances,
   ) {}
 
   async execute(query: GetEventQuery): Promise<FolieEventEventView> {
@@ -26,6 +28,8 @@ export class GetEventHandler implements IQueryHandler<GetEventQuery, FolieEventE
     if (record === null) {
       throw new EventNotFoundError();
     }
-    return eventView(record);
+    const { event, venue } = record;
+    const attendance = venue === null ? null : await this.attendances.of(event, venue);
+    return eventView(record, attendance?.max ?? null);
   }
 }

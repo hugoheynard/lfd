@@ -28,6 +28,15 @@ import { PrismaThemeReader } from "./theme/infrastructure/prisma-theme.reader.js
 import { ThemeRepository } from "./theme/domain/ports/theme.repository.js";
 import { PrismaThemeRepository } from "./theme/infrastructure/prisma-theme.repository.js";
 import { AdminEventThemesController } from "./theme/http/admin-event-themes.controller.js";
+import { ChooseSpacesHandler } from "./spaces/application/choose-spaces.js";
+import { EventAttendances } from "./spaces/application/event-attendances.js";
+import { GetSpaceChoiceHandler } from "./spaces/application/get-space-choice.js";
+import { SpaceChoiceRepository } from "./spaces/domain/ports/space-choice.repository.js";
+import { SpaceHolders } from "./spaces/domain/ports/space-holders.js";
+import { AdminSpaceChoicesController } from "./spaces/http/admin-space-choices.controller.js";
+import { PrismaSpaceChoiceRepository } from "./spaces/infrastructure/prisma-space-choice.repository.js";
+import { PrismaSpaceHolders } from "./spaces/infrastructure/prisma-space-holders.js";
+import { VenueAttendances } from "./venue/application/venue-attendances.js";
 import { ArchiveVenueHandler } from "./venue/application/archive-venue.js";
 import { CorrectVenueHandler } from "./venue/application/correct-venue.js";
 import { DeclareVenueHandler } from "./venue/application/declare-venue.js";
@@ -138,6 +147,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     AdminPaidCancellationController,
     AdminSessionRescheduleController,
     AdminRecurringEventsController,
+    AdminSpaceChoicesController,
   ],
   providers: [
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
@@ -217,6 +227,12 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     ListVenuesHandler,
     RestoreVenueHandler,
     { provide: VenueReader, useClass: PrismaVenueReader },
+    VenueAttendances,
+    EventAttendances,
+    { provide: SpaceHolders, useClass: PrismaSpaceHolders },
+    { provide: SpaceChoiceRepository, useClass: PrismaSpaceChoiceRepository },
+    GetSpaceChoiceHandler,
+    ChooseSpacesHandler,
     { provide: VenueRepository, useClass: PrismaVenueRepository },
     ListPublicEventsHandler,
     ListPublicAddressesHandler,

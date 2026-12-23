@@ -20,6 +20,7 @@ export function toRoomSnapshot(row: RoomRow): RoomSnapshot {
     id: row.id,
     place: { type: row.placeType, id: row.placeId },
     name: row.name,
+    maxAttendance: row.maxAttendance,
     widthCm: row.widthCm,
     lengthCm: row.lengthCm,
     tables: row.tables.map(toTable),
@@ -57,9 +58,10 @@ function toTable(value: unknown): TableLayout {
 
 /** Les colonnes qu'un geste réécrit ; l'identité et le lieu ne changent jamais. */
 export function toRoomColumns(room: RoomSnapshot) {
-  const { name, widthCm, lengthCm, tables, archivedAt, version } = room;
+  const { name, maxAttendance, widthCm, lengthCm, tables, archivedAt, version } = room;
   return {
     name,
+    maxAttendance,
     widthCm,
     lengthCm,
     tables: tables.map((table) => ({

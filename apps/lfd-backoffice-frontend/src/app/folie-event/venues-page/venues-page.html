@@ -3,9 +3,15 @@
 
   @if (canCreate()) {
     <div pageActions>
-      <button foldButton intent="primary" icon="plus" (click)="open(null)" data-create>
+      <a
+        foldButton
+        intent="primary"
+        icon="plus"
+        routerLink="/folie-event/lieux/nouveau"
+        data-create
+      >
         Nouveau lieu
-      </button>
+      </a>
     </div>
   }
 
@@ -49,18 +55,16 @@
               "
             />
           } @else {
-            <fold-card>
-              <fold-data-table
-                caption="Lieux"
-                narrowLayout="cards"
-                zebra
-                clickable
-                [columns]="columns()"
-                [rows]="rows()"
-                [rowKey]="rowKey"
-                (rowClick)="open($event)"
-              />
-            </fold-card>
+            <fold-data-table
+              caption="Lieux"
+              narrowLayout="cards"
+              zebra
+              clickable
+              [columns]="columns()"
+              [rows]="rows()"
+              [rowKey]="rowKey"
+              (rowClick)="open($event)"
+            />
           }
         }
       }

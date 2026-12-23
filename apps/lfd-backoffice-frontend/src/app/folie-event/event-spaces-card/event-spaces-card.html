@@ -1,0 +1,105 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Où ça se tient"
+      [subtitle]="
+        recurring()
+          ? 'Pour toutes les dates, sauf celles qui ont leur propre choix.'
+          : 'Un ou plusieurs espaces du lieu. La jauge s’y adapte.'
+      "
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des espaces…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les espaces n’ont pas pu être lus">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (choice(); as current) {
+          @if (current.venueId === null) {
+            <p class="note" data-no-venue>Choisissez d’abord le lieu de l’événement.</p>
+          } @else if (current.spaces.length === 0) {
+            <p class="note" data-no-space>
+              Ce lieu n’a pas encore d’espace.
+              <a
+                [routerLink]="['/folie-event/lieux', current.venueId]"
+                [queryParams]="{ onglet: 'espaces' }"
+                >En dessiner un</a
+              >
+            </p>
+          } @else {
+            @for (clash of clashes(); track clash.key) {
+              <fold-callout variant="warning" data-clash>
+                <a [routerLink]="clash.link">{{ clash.title }}</a> se tient au même endroit à la
+                même heure : {{ clash.where }}.
+              </fold-callout>
+            }
+            <div class="spaces" role="group" aria-label="Espaces">
+              @for (space of current.spaces; track space.id) {
+                <fold-checkbox
+                  [label]="
+                    space.name +
+                    (space.archived ? ' (archivé)' : '') +
+                    (space.maxAttendance === null
+                      ? ' — jauge à saisir'
+                      : ' — ' + space.maxAttendance + ' personnes')
+                  "
+                  [checked]="selected().has(space.id)"
+                  [disabled]="!editable() || gesture.busy()"
+                  (checkedChange)="toggle(space.id, $event)"
+                  [attr.data-space]="space.id"
+                />
+              }
+            </div>
+            @if (current.attendance; as attendance) {
+              <p class="note" data-attendance>
+                Jauge exploitable : <strong>{{ attendance.max }} personnes</strong>,
+                {{
+                  attendance.fromSpaces
+                    ? 'la somme des espaces choisis.'
+                    : 'celle de tout le lieu : choisissez des espaces qui ont tous une jauge.'
+                }}
+              </p>
+            }
+            @if (current.follows) {
+              <p class="note" data-follows>
+                Cette date suit son événement récurrent. Choisir ici ne changera qu’elle.
+              </p>
+            } @else if (current.recurringEventId !== null && editable()) {
+              <button
+                foldButton
+                type="button"
+                emphasis="soft"
+                intent="neutral"
+                [disabled]="gesture.busy()"
+                (click)="follow()"
+                data-follow
+              >
+                Suivre l’événement récurrent
+              </button>
+            }
+          }
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        @if (editable() && (choice()?.spaces ?? []).length > 0) {
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canSave()"
+            [loading]="gesture.busy()"
+            data-save
+          >
+            Enregistrer
+          </button>
+        }
+      }
+    }
+  </form>
+</fold-card>

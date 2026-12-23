@@ -8,4 +8,5 @@ export const VENUE_FACTS = {
   restored: "folie_event_venue.restored",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
+/** Le lieu au journal, et tel que le plan de table le désigne : une valeur écrite. */
 export const VENUE_SUBJECT = "folie_event_venue";

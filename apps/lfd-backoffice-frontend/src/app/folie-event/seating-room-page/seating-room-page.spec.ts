@@ -11,7 +11,13 @@ import { SeatingApi } from '../data/seating-api';
 import { SeatingRoomPage } from './seating-room-page';
 
 const WRITE: readonly StaffPermission[] = ['seating_plans:read', 'seating_plans:write'];
-const DRAWING = { name: 'Orangerie', widthCm: 1000, lengthCm: 800, tables: [layout(1)] };
+const DRAWING = {
+  name: 'Orangerie',
+  maxAttendance: 90,
+  widthCm: 1000,
+  lengthCm: 800,
+  tables: [layout(1)],
+};
 
 async function render(roomId: string | undefined, granted = WRITE, held = room()) {
   const api = {

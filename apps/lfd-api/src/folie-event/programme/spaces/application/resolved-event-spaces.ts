@@ -1,0 +1,37 @@
+import { Injectable } from "@nestjs/common";
+
+import { PlaceSpaces } from "../../../../seating/channels/places/index.js";
+import { EventSpaces, type EventSpace } from "../../channels/event-spaces.js";
+import { VENUE_SUBJECT } from "../../venue/domain/venue-facts.js";
+import { effectiveSpaces } from "../domain/entities/space-choice.js";
+import { SpaceHolders } from "../domain/ports/space-holders.js";
+
+/** Le choix est au programme, les espaces au plan de table : ils se rejoignent ici. */
+@Injectable()
+export class ResolvedEventSpaces extends EventSpaces {
+  constructor(
+    private readonly holders: SpaceHolders,
+    private readonly spaces: PlaceSpaces,
+  ) {
+    super();
+  }
+
+  async of(
+    eventIds: readonly string[],
+    legalEntityIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly EventSpace[]>> {
+    const holders = eventIds.map((id) => ({ type: "event" as const, id }));
+    const held = (await this.holders.of(holders, legalEntityIds)).filter(
+      ({ own, recurring }) => (own ?? recurring ?? []).length > 0,
+    );
+    const venues = [...new Set(held.flatMap(({ venueId }) => venueId ?? []))];
+    const spaces = await this.spaces.in(VENUE_SUBJECT, venues);
+    return new Map(
+      held.map(({ holder, venueId, own, recurring }) => {
+        const ofVenue = spaces.filter(({ placeId }) => placeId === venueId);
+        const chosen = effectiveSpaces(own, recurring, ofVenue);
+        return [holder.id, chosen.map(({ id, name }) => ({ id, name }))];
+      }),
+    );
+  }
+}

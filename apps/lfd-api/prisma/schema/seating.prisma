@@ -10,6 +10,8 @@ model SeatingRoom {
   placeType  String    @map("place_type")
   placeId    String    @map("place_id")
   name       String
+  /// Combien de personnes y tiennent en même temps ; nul : pas encore dit.
+  maxAttendance Int?   @map("max_attendance")
   widthCm    Int       @map("width_cm")
   lengthCm   Int       @map("length_cm")
   /// Les tables du modèle (`SeatingTableLayout[]`), relues et validées par l'agrégat.

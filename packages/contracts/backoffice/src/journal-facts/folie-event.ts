@@ -144,6 +144,8 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.resumed": onEvent(),
   "folie_event_event.cancelled": onEvent({ reason: z.string().min(1) }),
   "folie_event_event.archived": onEvent(),
+  /** Où il se tient, par nom ; `null` : il suit son événement récurrent. */
+  "folie_event_event.spaces_chosen": onEvent({ spaces: z.array(z.string()).nullable() }),
   "folie_event_event.restored": onEvent(),
   "folie_event_event.offer_quota_changed": onEvent({ offerQuota: count().nullable() }),
   /** Comment l'événement se paie (`plan-e4.md`, § 5.1), avant et après, en mots. */
@@ -201,6 +203,9 @@ export const FOLIE_EVENT_FACTS = {
     count: count(),
     firstDay: day(),
     lastDay: day(),
+  }),
+  "folie_event_recurring_event.spaces_chosen": onRecord({
+    spaces: z.array(z.string()).nullable(),
   }),
   "folie_event_recurring_event.day_skipped": onDay(),
   "folie_event_recurring_event.day_resumed": onDay(),

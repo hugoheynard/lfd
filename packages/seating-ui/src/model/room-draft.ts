@@ -17,6 +17,8 @@ import {
 /** Ce que l'éditeur rend : une salle entière, telle que dessinée. */
 export interface RoomDrawing extends FloorSize {
   readonly name: string;
+  /** Combien de personnes y tiennent ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly tables: readonly SeatingTableLayout[];
 }
 

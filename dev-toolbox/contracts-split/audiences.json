@@ -99,6 +99,7 @@
   "packages/contracts/backoffice/src/folie-event/refunds.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/report.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/sales.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/spaces.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/ticketing.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/article-label.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/catalogue-text.ts": "backoffice",

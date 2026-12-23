@@ -1,3 +1,4 @@
+import type { ChooseFolieEventSpacesPayload } from "./spaces.js";
 import type {
   CancelFolieEventEventPayload,
   CorrectFolieEventEventPayload,
@@ -226,6 +227,7 @@ export type FolieEventRequestBody =
   | DeclareFolieEventPromoCodePayload
   | ReviseFolieEventPromoCodePayload
   | DuplicateFolieEventEventPayload
+  | ChooseFolieEventSpacesPayload
   | PublishFolieEventEventsPayload
   | CancelFolieEventEventPayload
   | DeclareFolieEventRecurringEventPayload

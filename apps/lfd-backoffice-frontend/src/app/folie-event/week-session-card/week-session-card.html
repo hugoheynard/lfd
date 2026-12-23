@@ -12,8 +12,11 @@
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }
   <span class="title">{{ session().title }}</span>
-  @if (session().venueName; as venue) {
-    <span class="venue">{{ venue }}</span>
+  @if (where(); as place) {
+    <span class="venue">{{ place }}</span>
+  }
+  @if (session().clashes) {
+    <fold-badge content="Espace déjà pris" variant="warning" data-clash />
   }
   @if (badge(); as status) {
     <fold-badge [content]="status.label" [variant]="status.variant" />

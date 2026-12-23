@@ -19,11 +19,12 @@ describe('RoomEditor', () => {
     const { editor, saved } = await render(null);
     expect(editor.canSave()).toBe(false);
     expect(editor.dirty()).toBe(false);
-    editor.set({ name: ' Orangerie ', width: 12.5, length: 8 });
+    editor.set({ name: ' Orangerie ', maxAttendance: 90, width: 12.5, length: 8 });
     editor.add(layout(1));
     editor.save();
     expect(saved).toHaveBeenCalledExactlyOnceWith({
       name: 'Orangerie',
+      maxAttendance: 90,
       widthCm: 1250,
       lengthCm: 800,
       tables: [layout(1)],

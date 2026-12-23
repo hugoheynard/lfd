@@ -60,7 +60,12 @@ class OldPlan extends SeatingPlanSnapshots {
 
 const ROOM = SeatingRoom.draw(
   { id: "r1", place: PLACE },
-  { name: "Grande salle", ...FLOOR, tables: [table({ number: 1 }), table({ number: 2 })] },
+  {
+    name: "Grande salle",
+    maxAttendance: null,
+    ...FLOOR,
+    tables: [table({ number: 1 }), table({ number: 2 })],
+  },
 ).toPersistence();
 
 function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource[] = []) {

@@ -15,6 +15,7 @@ import type {
   FolieEventLedgerSettings,
   FolieEventRecurringEventView,
   FolieEventThemeView,
+  FolieEventSpaceChoiceView,
   FolieEventVenueView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -44,6 +45,9 @@ export function venue(id: string, legalEntityId = 'le_1'): FolieEventVenueView {
     name: `Lieu ${id}`,
     address: { line1: '1 rue', line2: '', postalCode: '75001', city: 'Paris', countryCode: 'FR' },
     maxAttendance: 200,
+    enteredMaxAttendance: 200,
+    spaceCount: 0,
+    spacesWithoutLimit: 0,
     status: 'active',
     version: 3,
   };
@@ -324,4 +328,24 @@ export function businessAccount(
   code: string | null = null,
 ): FolieEventBusinessLedgerAccountView {
   return { siren, name: `Client ${siren}`, pieceCount: 3, code };
+}
+
+/** Un lieu à deux espaces, dont le premier est choisi. */
+export function spaceChoice(
+  over: Partial<FolieEventSpaceChoiceView> = {},
+): FolieEventSpaceChoiceView {
+  const space = { archived: false, maxAttendance: 120, chosen: false };
+  return {
+    version: 4,
+    venueId: 'v_1',
+    follows: false,
+    recurringEventId: null,
+    spaces: [
+      { ...space, id: 'ground', name: 'Folie Ground', chosen: true },
+      { ...space, id: 'atelier', name: 'L’Atelier', maxAttendance: null },
+    ],
+    attendance: { max: 120, fromSpaces: true },
+    clashes: [],
+    ...over,
+  };
 }

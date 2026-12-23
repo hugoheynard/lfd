@@ -273,6 +273,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   transferAllowed: 'Billets payés et gratuits, à donner à quelqu’un d’autre',
   transferInvitations: 'Invitations, à donner à quelqu’un d’autre',
   reportsToSibil: 'Déclaré à SIBIL',
+  spaces: 'Espaces',
   valueCents: 'Valeur offerte',
   attributed: 'Billet attribué à une personne',
   seatReturned: 'Place remise en vente',

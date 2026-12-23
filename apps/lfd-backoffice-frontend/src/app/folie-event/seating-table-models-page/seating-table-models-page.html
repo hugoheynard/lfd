@@ -3,7 +3,8 @@
     pageEyebrow
     icon="arrow-back"
     label="Espaces du lieu"
-    [routerLink]="['/folie-event/lieux', id(), 'salles']"
+    [routerLink]="back()"
+    [queryParams]="backTab"
   />
   <p description>
     Le mobilier de ce lieu, à poser en un clic. Une table posée est une copie : corriger un modèle

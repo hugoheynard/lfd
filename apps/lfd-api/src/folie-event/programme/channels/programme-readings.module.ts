@@ -23,6 +23,11 @@ import { PublishedEvents } from "./published-events.js";
 import { SeatingSessions } from "./seating-sessions.js";
 import { SeatingSourceSessions } from "./seating-source-sessions.js";
 import { PrismaWeekSessions } from "../event/infrastructure/prisma-week-sessions.js";
+import { EventAttendances } from "../spaces/application/event-attendances.js";
+import { ResolvedEventSpaces } from "../spaces/application/resolved-event-spaces.js";
+import { SpaceHolders } from "../spaces/domain/ports/space-holders.js";
+import { PrismaSpaceHolders } from "../spaces/infrastructure/prisma-space-holders.js";
+import { EventSpaces } from "./event-spaces.js";
 import { WeekSessions } from "./week-sessions.js";
 import { VenueCompanies } from "./venue-companies.js";
 import { TransferRules } from "./transfer-rules.js";
@@ -45,6 +50,9 @@ import { TransferRules } from "./transfer-rules.js";
     { provide: SeatingSourceSessions, useClass: PrismaSeatingSourceSessions },
     { provide: VenueCompanies, useClass: PrismaVenueCompanies },
     { provide: WeekSessions, useClass: PrismaWeekSessions },
+    EventAttendances,
+    { provide: SpaceHolders, useClass: PrismaSpaceHolders },
+    { provide: EventSpaces, useClass: ResolvedEventSpaces },
     { provide: EventLocks, useClass: PrismaEventLocks },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
     { provide: CompanyWalls, useClass: ScopedCompanyWalls },
@@ -60,6 +68,7 @@ import { TransferRules } from "./transfer-rules.js";
     SeatingSourceSessions,
     VenueCompanies,
     WeekSessions,
+    EventSpaces,
     EventLocks,
     CompanyWalls,
   ],

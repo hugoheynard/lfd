@@ -3,12 +3,17 @@ import {
   TableNumberTakenError,
 } from "../../../../shared/domain/layout-errors.js";
 import { FLOOR, table } from "../../../../shared/domain/__tests__/tables.fixture.js";
-import { ArchivedRoomError, InvalidRoomNameError } from "../../errors/room-errors.js";
+import {
+  ArchivedRoomError,
+  InvalidRoomAttendanceError,
+  InvalidRoomNameError,
+} from "../../errors/room-errors.js";
 import { SeatingRoom, type RoomDrawing } from "../seating-room.js";
 
 const PLACE = { type: "venue", id: "v1" };
 const drawing = (over: Partial<RoomDrawing> = {}): RoomDrawing => ({
   name: "Grande salle",
+  maxAttendance: null,
   ...FLOOR,
   tables: [table({ number: 2 }), table({ number: 1 })],
   ...over,
@@ -27,6 +32,12 @@ describe("une salle", () => {
     expect(() => draw({ name: "  " })).toThrow(InvalidRoomNameError);
     expect(() => draw({ name: "a".repeat(121) })).toThrow(InvalidRoomNameError);
     expect(() => draw({ tables: [table(), table()] })).toThrow(TableNumberTakenError);
+  });
+
+  it("a une jauge entière, ou aucune", () => {
+    expect(draw({ maxAttendance: 120 }).toPersistence().maxAttendance).toBe(120);
+    expect(() => draw({ maxAttendance: 0 })).toThrow(InvalidRoomAttendanceError);
+    expect(() => draw({ maxAttendance: 1.5 })).toThrow(InvalidRoomAttendanceError);
   });
 
   it("se corrige et avance de version ; le même dessin ne change rien, même en retard", () => {

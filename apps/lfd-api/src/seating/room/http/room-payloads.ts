@@ -8,6 +8,7 @@ const versionSchema = z.number().int().min(1);
 
 const drawing = {
   name: z.string(),
+  maxAttendance: z.number().nullable(),
   widthCm: z.number(),
   lengthCm: z.number(),
   tables: z.array(tableLayoutSchema),
