@@ -32,7 +32,7 @@ interface AppellationJoin {
 }
 
 interface AllergenJoin {
-  readonly entry: { readonly code: string };
+  readonly entryCode: string;
 }
 
 interface IngredientRow {
@@ -56,7 +56,7 @@ interface IngredientRow {
  */
 const WITH_APPELLATION = {
   appellation: true,
-  allergens: { select: { entry: { select: { code: true } } } },
+  allergens: { select: { entryCode: true } },
   _count: { select: { products: true } },
 } as const;
 
@@ -70,7 +70,7 @@ function toAggregate(row: IngredientRow): IngredientAggregate {
     appellationId: row.appellationId,
     // L'agrégat range et déduplique : l'ordre des lignes de liaison n'est pas
     // une donnée, et on ne lui en demande donc pas un.
-    allergens: row.allergens.map((link) => link.entry.code),
+    allergens: row.allergens.map((link) => link.entryCode),
     declaresNoAllergen: row.declaresNoAllergen,
     archivedAt: row.archivedAt,
   });
@@ -128,7 +128,7 @@ export class PrismaIngredientRepository extends IngredientRepository {
   async findByKey(key: string): Promise<IngredientAggregate | null> {
     const row = await this.prisma.ingredient.findUnique({
       where: { key },
-      include: { allergens: { select: { entry: { select: { code: true } } } } },
+      include: { allergens: { select: { entryCode: true } } },
     });
     return row === null ? null : toAggregate(row);
   }
@@ -188,18 +188,16 @@ export class PrismaIngredientRepository extends IngredientRepository {
    * est appelé par TOUS les gestes de l'ingrédient — renommer une matière
    * réécrirait sinon ses liaisons à chaque fois, pour rien.
    *
-   * La traduction code → identifiant technique est la lecture que le
-   * référentiel d'allergènes publie (`AllergenEntryIdsReader`) : le fil et le
-   * journal parlent en codes, la base joint par identifiant. Le code s'écrit à
-   * côté du lien, et ne se lit pas encore : seul `entry_id` est sûr d'être
-   * rempli. Un code absent du référentiel est refusé — le handler l'a déjà
-   * vérifié, mais un dépôt ne suppose pas son appelant.
+   * L'allergène est désigné par son code. Son identifiant s'écrit encore à côté,
+   * par la lecture que la liste publie (`AllergenEntryIdsReader`), et ne se lit
+   * plus. Un code absent de la liste est refusé — le handler l'a déjà vérifié,
+   * mais un dépôt ne suppose pas son appelant.
    */
   private async linkAllergens(ingredientId: string, codes: readonly string[]): Promise<void> {
     const [current, idOfCode] = await Promise.all([
       this.prisma.ingredientAllergen.findMany({
         where: { ingredientId },
-        select: { entryId: true },
+        select: { entryCode: true },
       }),
       this.allergenEntries.idsOfCodes(codes),
     ]);
@@ -209,21 +207,21 @@ export class PrismaIngredientRepository extends IngredientRepository {
         if (entryId === undefined) {
           throw new UnknownIngredientAllergenError(code);
         }
-        return [entryId, code] as const;
+        return [code, entryId] as const;
       }),
     );
-    const held = new Set(current.map((link) => link.entryId));
-    const dropped = [...held].filter((entryId) => !wanted.has(entryId));
-    const added = [...wanted].filter(([entryId]) => !held.has(entryId));
+    const held = new Set(current.map((link) => link.entryCode));
+    const dropped = [...held].filter((entryCode) => !wanted.has(entryCode));
+    const added = [...wanted].filter(([entryCode]) => !held.has(entryCode));
 
     if (dropped.length > 0) {
       await this.prisma.ingredientAllergen.deleteMany({
-        where: { ingredientId, entryId: { in: dropped } },
+        where: { ingredientId, entryCode: { in: dropped } },
       });
     }
     if (added.length > 0) {
       await this.prisma.ingredientAllergen.createMany({
-        data: added.map(([entryId, entryCode]) => ({ ingredientId, entryId, entryCode })),
+        data: added.map(([entryCode, entryId]) => ({ ingredientId, entryId, entryCode })),
       });
     }
   }

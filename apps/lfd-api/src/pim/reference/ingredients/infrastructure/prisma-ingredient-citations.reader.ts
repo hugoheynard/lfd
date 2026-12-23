@@ -8,7 +8,7 @@ import { readLocalizedColumn } from "../../../shared/json-readers.js";
 import { PimPrismaService } from "../../../database/pim-prisma.service.js";
 import { citedUnion } from "../application/ingredient-allergen-support.js";
 
-const CODES = { allergens: { select: { entry: { select: { code: true } } } } } as const;
+const CODES = { allergens: { select: { entryCode: true } } } as const;
 
 /**
  * La provenance sert au catalogue les fiches qui citent un ingrédient, et ce
@@ -42,14 +42,14 @@ export class PrismaIngredientCitationsReader extends IngredientCitationsReader {
     const byProduct = new Map<string, string[][]>();
     for (const row of others) {
       const lists = byProduct.get(row.productId) ?? [];
-      lists.push(row.ingredient.allergens.map((allergen) => allergen.entry.code));
+      lists.push(row.ingredient.allergens.map((allergen) => allergen.entryCode));
       byProduct.set(row.productId, lists);
     }
     return {
       ingredient: {
         key: ingredient.key,
         name: readLocalizedColumn(ingredient.name, "ingredient.name").fr,
-        allergens: citedUnion([ingredient.allergens.map((allergen) => allergen.entry.code)]),
+        allergens: citedUnion([ingredient.allergens.map((allergen) => allergen.entryCode)]),
       },
       products: productIds.map((productId) => ({
         productId,

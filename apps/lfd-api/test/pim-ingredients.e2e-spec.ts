@@ -385,7 +385,7 @@ describe("les allergènes d'un ingrédient", () => {
     expect((await ingredients())[0]?.allergens).toEqual(["SH", "UW"]);
   });
 
-  it("écrit le code à côté du lien, et lit encore une ligne qui ne le porte pas", async () => {
+  it("écrit le code et le lien, et la base refuse une ligne sans code", async () => {
     await anIngredient("praline");
     const put = (codes: string[]) =>
       staff().put(`${INGREDIENTS}/praline/allergens`).send({ codes }).expect(200);
@@ -400,13 +400,12 @@ describe("les allergènes d'un ingrédient", () => {
       { entryId: "alg_SH", entryCode: "SH" },
     ]);
 
-    // La ligne qu'écrit le code d'avant, pendant le déploiement : le lien seul.
     const { id } = await ctx.prisma.ingredient.findUniqueOrThrow({ where: { key: "praline" } });
-    await ctx.prisma.$executeRaw`
-      INSERT INTO "pim"."ingredient_allergen" ("ingredient_id", "entry_id")
-      VALUES (${id}, 'alg_UW')`;
-    const praline = (await ingredients()).find(({ key }) => key === "praline");
-    expect(praline?.allergens).toEqual(["AM", "SH", "UW"]);
+    await expect(
+      ctx.prisma.$executeRaw`
+        INSERT INTO "pim"."ingredient_allergen" ("ingredient_id", "entry_id")
+        VALUES (${id}, 'alg_UW')`,
+    ).rejects.toThrow(/entry_code/u);
 
     await put(["SH"]);
     expect(await links()).toEqual([{ entryId: "alg_SH", entryCode: "SH" }]);

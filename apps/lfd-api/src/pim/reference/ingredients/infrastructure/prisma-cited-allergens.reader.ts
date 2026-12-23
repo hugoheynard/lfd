@@ -19,13 +19,13 @@ export class PrismaCitedAllergensReader extends CitedAllergensReader {
       where: { productId: { in: [...productIds] } },
       select: {
         productId: true,
-        ingredient: { select: { allergens: { select: { entry: { select: { code: true } } } } } },
+        ingredient: { select: { allergens: { select: { entryCode: true } } } },
       },
     });
     const byProduct = new Map<string, string[][]>();
     for (const row of rows) {
       const lists = byProduct.get(row.productId) ?? [];
-      lists.push(row.ingredient.allergens.map((allergen) => allergen.entry.code));
+      lists.push(row.ingredient.allergens.map((allergen) => allergen.entryCode));
       byProduct.set(row.productId, lists);
     }
     return new Map([...byProduct].map(([productId, lists]) => [productId, citedUnion(lists)]));
