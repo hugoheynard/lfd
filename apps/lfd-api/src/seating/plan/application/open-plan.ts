@@ -7,16 +7,14 @@ import { intentSubject } from "../../../platform/intent/intent-subject.js";
 import { NOTHING_TO_REPLAY, OncePerIntent } from "../../../platform/intent/once-per-intent.js";
 import type { SeatingRef, SeatingSubject } from "../../channels/subjects/index.js";
 import { SEATING_FACTS, SeatingJournal } from "../../journal/seating-journal.js";
-import { SeatingRoomNotFoundError } from "../../room/domain/errors/room-errors.js";
-import { SeatingRoomReader } from "../../room/domain/ports/seating-room.reader.js";
 import { SeatingWalls, type GrantedSubject } from "../../shared/application/seating-walls.js";
-import type { DecoratedFloor } from "../../shared/domain/doors.js";
-import { seatCount, type TableLayout } from "../../shared/domain/table-layout.js";
+import { seatCount } from "../../shared/domain/table-layout.js";
 import { SeatingPlan } from "../domain/entities/seating-plan.js";
 import { RescheduledPlanToCarryError } from "../domain/errors/plan-errors.js";
 import { SeatingPlanSnapshots } from "../domain/ports/seating-plan-snapshots.js";
 import { SeatingPlanRepository } from "../domain/ports/seating-plan.repository.js";
 import { planEntry } from "./plan-desk.js";
+import { RoomCopier, type RoomCopy } from "./room-copier.js";
 
 export class OpenSeatingPlanCommand {
   constructor(
@@ -37,7 +35,7 @@ export class OpenSeatingPlanCommand {
 export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCommand, void> {
   constructor(
     private readonly walls: SeatingWalls,
-    private readonly rooms: SeatingRoomReader,
+    private readonly rooms: RoomCopier,
     private readonly plans: SeatingPlanRepository,
     private readonly snapshots: SeatingPlanSnapshots,
     private readonly journal: SeatingJournal,
@@ -67,18 +65,11 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     const granted = await this.walls.subject(ref, staffUserId);
     await this.assertNothingToCarry(granted);
     const { subject } = granted;
-    const { widthCm, lengthCm, doors, partitions, blocks, tables } = await this.floorOf(
-      opening,
-      subject,
-    );
+    const { space, tables } = await this.floorOf(opening, subject);
     const plan = SeatingPlan.open(
       {
         subject: ref,
-        widthCm,
-        lengthCm,
-        doors,
-        partitions,
-        blocks,
+        space,
         tables: tables.map((table) => ({ ...table, id: this.ids.next() })),
         seatedCategoryIds: opening.seatedCategoryIds,
       },
@@ -114,18 +105,14 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     }
   }
 
-  /** @throws {SeatingRoomNotFoundError} inconnue, ou d'un autre lieu que celui de la soirée. */
-  private async floorOf(
+  private floorOf(
     { roomId, widthCm, lengthCm }: OpenSeatingPlanPayload,
-    { place }: SeatingSubject,
-  ): Promise<DecoratedFloor & { readonly tables: readonly TableLayout[] }> {
-    if (roomId === null) {
-      return { widthCm, lengthCm, doors: [], partitions: [], blocks: [], tables: [] };
+    subject: SeatingSubject,
+  ): Promise<RoomCopy> {
+    if (roomId !== null) {
+      return this.rooms.copy(roomId, subject);
     }
-    const room = await this.rooms.one(roomId);
-    if (room === null || room.place.type !== place?.type || room.place.id !== place.id) {
-      throw new SeatingRoomNotFoundError();
-    }
-    return room.drawingToCopy();
+    const bare = { name: "", roomId, widthCm, lengthCm, doors: [], partitions: [], blocks: [] };
+    return Promise.resolve({ space: bare, tables: [] });
   }
 }

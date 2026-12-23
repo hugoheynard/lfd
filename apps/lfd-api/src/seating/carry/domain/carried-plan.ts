@@ -28,11 +28,7 @@ export function carriedPlan(
   return SeatingPlan.rehydrate(
     {
       subject,
-      widthCm: source.widthCm,
-      lengthCm: source.lengthCm,
-      doors: source.doors,
-      partitions: source.partitions,
-      blocks: source.blocks,
+      spaces: source.spaces,
       servesMeal: source.servesMeal,
       guestDeadlineHours: source.guestDeadlineHours,
       seatedCategoryIds: source.seatedCategoryIds.filter((id) => known.has(id)),

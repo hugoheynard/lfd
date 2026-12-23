@@ -43,6 +43,11 @@ import { OpenSeatingPlanHandler } from "./plan/application/open-plan.js";
 import { PlaceSeatingBookingsHandler } from "./plan/application/place-bookings.js";
 import { PlanDesk } from "./plan/application/plan-desk.js";
 import { ReleaseSeatingBookingsHandler } from "./plan/application/release-bookings.js";
+import { AddSeatingSpaceHandler } from "./plan/application/add-space.js";
+import { MoveSeatingSpaceHandler } from "./plan/application/move-space.js";
+import { RemoveSeatingSpaceHandler } from "./plan/application/remove-space.js";
+import { RoomCopier } from "./plan/application/room-copier.js";
+import { SeatingSpacesController } from "./plan/http/seating-spaces.controller.js";
 import { RemoveSeatingTableHandler } from "./plan/application/remove-table.js";
 import { SeatingPlanReader } from "./plan/domain/ports/seating-plan.reader.js";
 import { SeatingPlanRepository } from "./plan/domain/ports/seating-plan.repository.js";
@@ -107,6 +112,7 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
     SeatingRoomsController,
     SeatingTableModelsController,
     SeatingPlansController,
+    SeatingSpacesController,
     SeatingPlacementsController,
     SeatingServiceController,
     SeatingAllergiesController,
@@ -163,6 +169,10 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
     AddSeatingTableHandler,
     ChangeSeatingTableHandler,
     RemoveSeatingTableHandler,
+    RoomCopier,
+    AddSeatingSpaceHandler,
+    MoveSeatingSpaceHandler,
+    RemoveSeatingSpaceHandler,
     PlaceSeatingBookingsHandler,
     MoveSeatingGuestHandler,
     ReleaseSeatingBookingsHandler,

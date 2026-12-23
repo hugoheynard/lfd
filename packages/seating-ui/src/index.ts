@@ -4,7 +4,8 @@
  * serveur et rend l'état relu. Il ne connaît aucun mot de billetterie, ni aucune adresse.
  */
 export { SeatingFloor } from "./seating-floor/seating-floor";
-export { FloorDesigner, type TableChange } from "./floor-designer/floor-designer";
+export { FloorDesigner, type SpaceMove, type TableChange } from "./floor-designer/floor-designer";
+export { spaceName } from "./model/spaces";
 export { TableForm } from "./table-form/table-form";
 export { TableModelForm, type TableModelDescription } from "./table-model-form/table-model-form";
 export { spacePerGuestCm } from "./model/table-sections";

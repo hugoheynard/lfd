@@ -1,5 +1,5 @@
 import { TableNumberTakenError } from "../../../../shared/domain/layout-errors.js";
-import { FLOOR, table } from "../../../../shared/domain/__tests__/tables.fixture.js";
+import { table } from "../../../../shared/domain/__tests__/tables.fixture.js";
 import type { SeatingBooking } from "../../../../channels/subjects/index.js";
 import {
   BookingNotSeatedHereError,
@@ -11,7 +11,7 @@ import {
   UnknownSeatError,
 } from "../../errors/plan-errors.js";
 import { SeatingPlan, type PlanSnapshot } from "../seating-plan.js";
-import { booking, DINNER, ENTRY, seated, snapshot, SUBJECT } from "./plan.fixture.js";
+import { booking, DINNER, ENTRY, seated, snapshot, SPACE, SUBJECT } from "./plan.fixture.js";
 
 const load = (live: readonly SeatingBooking[], over: Partial<PlanSnapshot> = {}) =>
   SeatingPlan.rehydrate(snapshot(over), live);
@@ -28,26 +28,26 @@ const versionOf = (plan: SeatingPlan) => plan.toPersistence().version;
 describe("ouvrir un plan", () => {
   const opening = {
     subject: SUBJECT,
-    ...FLOOR,
-    doors: [
-      {
-        name: "Entrée",
-        wall: "top",
-        atCm: 500,
-        widthCm: 90,
-        flipped: false,
-        emergency: false,
-      } as const,
-    ],
-    partitions: [],
-    blocks: [],
+    space: {
+      ...SPACE,
+      doors: [
+        {
+          name: "Entrée",
+          wall: "top",
+          atCm: 500,
+          widthCm: 90,
+          flipped: false,
+          emergency: false,
+        } as const,
+      ],
+    },
     tables: [{ id: "t1", ...table() }],
     seatedCategoryIds: [DINNER],
   };
 
   it("copie les tables et les portes, personne d'assis, 48 heures de délai", () => {
     expect(SeatingPlan.open(opening, [DINNER, ENTRY]).toPersistence()).toMatchObject({
-      doors: opening.doors,
+      spaces: [{ number: 1, xCm: 0, yCm: 0, ...opening.space }],
       tables: opening.tables,
       seatedCategoryIds: [DINNER],
       servesMeal: false,

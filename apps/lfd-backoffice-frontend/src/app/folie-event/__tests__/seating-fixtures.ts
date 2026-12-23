@@ -6,6 +6,7 @@ import type {
   SeatingPartyRequestView,
   SeatingPartyView,
   SeatingPlanLookupView,
+  SeatingPlanSpaceView,
   SeatingPlanSourceView,
   SeatingPlanTableView,
   SeatingPlanView,
@@ -101,6 +102,26 @@ export function party(
   return { id: 'p_1', locked: false, bookingRefs, scattered: false, ...change };
 }
 
+/** Un espace nu de 10 m sur 8 m, à l'origine. */
+export function space(
+  number: number,
+  change: Partial<SeatingPlanSpaceView> = {},
+): SeatingPlanSpaceView {
+  return {
+    number,
+    name: `Espace ${number}`,
+    roomId: `room_${number}`,
+    xCm: 0,
+    yCm: 0,
+    widthCm: 1000,
+    lengthCm: 800,
+    doors: [],
+    partitions: [],
+    blocks: [],
+    ...change,
+  };
+}
+
 /** Un plan cohérent : les chaises et les comptes se lisent des réservations. */
 export function plan(
   bookings: readonly SeatingBookingView[],
@@ -123,11 +144,7 @@ export function plan(
     subject: { type: 'folie_event_session', id: 's_1' },
     label: 'Soirée du jeudi',
     place: { type: 'folie_event_venue', id: 'v_1' },
-    widthCm: 1000,
-    lengthCm: 800,
-    doors: [],
-    partitions: [],
-    blocks: [],
+    spaces: [space(1)],
     categories: [
       { id: 'dinner', name: 'Dîner' },
       { id: 'entry', name: 'Entrée seule' },
@@ -257,9 +274,9 @@ export function panelRef() {
 }
 
 /** Un pixel vaut un centimètre, et le coin de la salle est en (0, 0) : l'air autour fait 60. */
-export function layOutFloor(widthCm = 1000, lengthCm = 800): void {
+export function layOutFloor(widthCm = 1000, lengthCm = 800, air = 60): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(-60, -60, widthCm + 120, lengthCm + 120),
+    new DOMRect(-air, -air, widthCm + 2 * air, lengthCm + 2 * air),
   );
 }
 

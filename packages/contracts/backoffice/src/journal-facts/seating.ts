@@ -29,6 +29,10 @@ const onTableModel = () =>
 const onPlan = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
   fact(payload({ planSubjectType: z.string().min(1), ...extra }));
 
+/** Un espace et les tables qu'il apporte ou emporte. */
+const onSpace = () =>
+  onPlan({ roomId: z.string().min(1).nullable(), tableCount: count(), seatCount: count() });
+
 /** Une table, par son numéro. */
 const onTable = () => onPlan({ tableNumber: z.number().int(), seatCount: count() });
 
@@ -52,6 +56,10 @@ export const SEATING_FACTS = {
     servesMeal: z.boolean(),
     guestDeadlineHours: count(),
   }),
+  /** `roomId` : l'espace copié ; retiré, `null` s'il avait été dessiné vide. */
+  "seating_plan.space_added": onSpace(),
+  "seating_plan.space_moved": onPlan({ spaceNumber: z.number().int() }),
+  "seating_plan.space_removed": onSpace(),
   "seating_plan.table_added": onTable(),
   "seating_plan.table_changed": onTable(),
   "seating_plan.table_removed": onTable(),

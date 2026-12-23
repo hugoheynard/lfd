@@ -44,6 +44,7 @@ async function render(
     decideRequest: vi.fn(async () => undefined),
     place: vi.fn(async (): Promise<void> => undefined),
     addTable: vi.fn(async () => undefined),
+    addSpace: vi.fn(async () => undefined),
     changeTable: vi.fn(async () => undefined),
   };
   const open = vi.fn(() => ({ closed: Promise.resolve(true) }));
@@ -231,6 +232,26 @@ describe('SeatingPlanPage', () => {
     const { fixture, page, root, api, notify } = await render(plan([booking('A', [null])]));
     api.plan.mockRejectedValueOnce(new Error('réseau'));
     await page.place(PLACEMENT);
+    await fixture.whenStable();
+    expect(notify.error).toHaveBeenCalledOnce();
+    expect(root.querySelector('lfd-seating-board')).not.toBeNull();
+  });
+
+  it('un espace ajouté dit les numéros qui ont changé', async () => {
+    const { fixture, page, root, api } = await render(plan([]));
+    const payload = { roomId: 'room_1', xCm: 1000, yCm: 0 };
+    await page.addSpace(payload);
+    await fixture.whenStable();
+    expect(api.addSpace).toHaveBeenCalledExactlyOnceWith(SESSION, payload);
+    expect(root.querySelector('[data-outcome]')?.textContent).toBe(
+      'Folie Ground : ajouté au plan. Le numéro 1 était déjà pris : sa table a reçu le suivant.',
+    );
+  });
+
+  it('les espaces du lieu illisibles n’empêchent pas de lire un plan ouvert', async () => {
+    const { page, api, root, fixture, notify } = await render(plan([]));
+    api.rooms.mockRejectedValueOnce(new Error('panne'));
+    await page.load();
     await fixture.whenStable();
     expect(notify.error).toHaveBeenCalledOnce();
     expect(root.querySelector('lfd-seating-board')).not.toBeNull();

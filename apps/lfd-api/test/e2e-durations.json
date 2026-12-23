@@ -867,6 +867,7 @@
   "test/seating-placement.e2e-spec.ts": 25463,
   "test/seating-public.e2e-spec.ts": 67323,
   "test/seating-service.e2e-spec.ts": 28832,
+  "test/seating-spaces.e2e-spec.ts": 25000,
   "test/seating-wall.e2e-spec.ts": 21366,
   "test/served-company-status.e2e-spec.ts": 5427,
   "test/shelf-delivery-departure.e2e-spec.ts": 4000,

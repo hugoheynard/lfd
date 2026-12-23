@@ -1,0 +1,68 @@
+:host {
+  outline: none;
+}
+
+.room {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 6;
+}
+
+.space.selected .room {
+  stroke: var(--fold-color-primary);
+}
+
+.grid {
+  fill: none;
+  stroke: var(--fold-color-border-subtle);
+  stroke-width: 1;
+}
+
+/* Le mur commun s'efface : on passe d'un espace à l'autre. */
+.passage {
+  fill: none;
+  stroke: var(--fold-color-surface-card);
+  stroke-width: 14;
+}
+
+.tag {
+  outline: none;
+
+  rect {
+    fill: var(--fold-color-surface-card);
+    stroke: var(--fold-color-border);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &.movable {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  &.selected rect {
+    fill: var(--fold-color-primary-surface);
+    stroke: var(--fold-color-primary);
+  }
+
+  &:focus-visible rect {
+    stroke: var(--fold-color-primary);
+    stroke-width: 3px;
+  }
+}
+
+text {
+  fill: var(--fold-color-text);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.ghost {
+  opacity: 0.6;
+  pointer-events: none;
+
+  .room {
+    stroke: var(--fold-color-primary);
+    stroke-dasharray: 24 14;
+  }
+}

@@ -1,6 +1,6 @@
 # Folie Event — des salles décorées, reliées, et tout au glisser
 
-> 🟨 **Bâti en partie** (2026-12-23) : S0, S1 et S2a ; le reste est un plan. Demandé par Hugo le même jour. Il complète
+> 🟨 **Bâti en partie** (2026-12-23) : S0, S1, S2a et S3 ; le reste est un plan. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
 > rectangle avec ses tables, et une soirée en prend **une** copie à l'ouverture de son plan.
 
@@ -39,8 +39,9 @@ distingue sans la couleur.
 **On prévient, on ne refuse pas**, comme pour deux tables qui se chevauchent aujourd'hui.
 🔴 L'outil aide à voir ; il ne dit pas qu'une salle est aux normes de sécurité.
 
-**Une soirée peut avoir plusieurs salles** posées côte à côte. Deux salles se rejoignent
-par un **passage**, une ouverture dans leurs murs. Si une table porte un numéro déjà pris,
+**Une soirée peut avoir plusieurs salles** posées côte à côte. Là où deux salles se touchent,
+leur mur s'ouvre tout seul : c'est le **passage**. Si l'une y a une porte, le mur reste et on
+passe par la porte. Si une table porte un numéro déjà pris,
 elle reçoit le suivant, et l'écran le dit.
 
 ## Ce que Hugo doit trancher
@@ -54,11 +55,6 @@ elle reçoit le suivant, et l'écran le dit.
 - **Le décor** est une liste rangée avec la salle, comme ses tables, et copiée avec elle
   dans le plan : `kind` (`block`, `zone`, `door`, `exit`), nom, position, dimensions,
   rotation. Une seule règle de validation, partagée par la salle et le plan.
-- **Plusieurs salles** : le plan reste un seul sol. Chaque salle posée y est un rectangle
-  avec sa position ; ses tables et son décor sont décalés d'autant. Ni les places, ni les
-  tablées, ni les codes ne changent. Un plan déjà ouvert devient un plan à une salle.
-- **Déplacer une salle** emporte ses tables et leurs convives ; **la retirer** demande
-  qu'elle soit vide, comme une table aujourd'hui.
 - **Les avertissements** se calculent à l'écran, avec la géométrie qui existe déjà
   (`packages/seating-ui/src/model/geometry.ts`).
 - **Au clavier** : chaque glisser garde un équivalent, une liste « Ajouter… ».
@@ -139,15 +135,49 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
+### Plusieurs espaces dans une soirée (S3, bâti)
+
+Dans « Arranger les tables », la bibliothèque montre d'abord les espaces du lieu qui ne sont
+pas encore dans le plan.
+
+- **Poser** : glisser un espace jusque sur le plan, ou « + », qui le met contre le plus à droite.
+  Il apporte ses tables et son décor. Ses murs s'aimantent à ceux des autres ; deux espaces se
+  touchent, ils ne se recouvrent jamais.
+- **Un numéro de table déjà pris** reçoit le premier libre après lui, et l'écran le dit. Les
+  tables déjà là gardent le leur : le client et la porte lisent « Table 7, place 3 ».
+- **Déplacer** : par son étiquette, ou les flèches. Ses tables et leurs convives le suivent.
+- **Retirer** : seulement si personne n'y est assis, et jamais le dernier. Ses tables partent.
+- **Le passage** ne s'enregistre pas, il se déduit : au moins 60 cm de mur commun, sans porte.
+  Le mur reste derrière un bar, un meuble ou une zone non concernée posés contre lui.
+- **Une table** passe d'un espace à l'autre, à la souris ou aux flèches ; jamais dans le vide
+  entre eux. Les alertes disent de quel espace elles parlent.
+
+Le plan range une liste d'espaces (`seating.plan.spaces`), chacun avec sa position et son décor
+dans **son** repère : une porte dit toujours « mur du haut » de son espace. L'origine du plan ne
+bouge pas, un espace posé à gauche a une position négative. L'espace d'une table n'est pas
+écrit : c'est celui où est son centre. Un plan ouvert avant n'a qu'un espace, sans nom, que
+l'écran appelle « Espace 1 ».
+
+**Revenir en arrière** (`20270103160000`) : recréer `width_cm`, `length_cm`, `doors`,
+`partitions` et `blocks` depuis `spaces->0`, puis retirer `spaces`. Sans perte seulement tant
+qu'un plan n'a qu'un espace, à l'origine ; au-delà, les autres espaces sont perdus.
+
+**Limites** : un espace ne se tourne pas ; un « Espace 1 » d'avant ne dit pas d'où il vient, donc
+l'espace du lieu qu'il copie peut être ajouté une seconde fois ; il est une copie, corriger l'espace du lieu ne change
+pas un plan ouvert ; la fiche de service dit la table, pas l'espace.
+
+Code : `seating/plan/domain/entities/plan-floor.ts` (les règles),
+`packages/seating-ui/src/model/spaces.ts` (l'aimant et les passages), `floor-spaces/` (le dessin).
+
 À venir : déplacement du plan à la main.
 
 Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
 `model/{doors,partitions,blocks,free-outline,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
 
-| Lot | Contenu                                                                                  | Migration |
-| --- | ---------------------------------------------------------------------------------------- | --------- |
-| S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement                       | additive  |
-| S2a | ✅ bâti (2026-12-23) : portes, cloisons, bars, meubles, zones, la bibliothèque à glisser | additive  |
-| S1  | ✅ bâti (2026-12-23) : glisser une table depuis la bibliothèque                          | non       |
-| S2b | le reste du décor : formes rondes                                                        | additive  |
-| S3  | plusieurs salles dans une soirée, glissées, avec passages                                | additive  |
+| Lot | Contenu                                                                                  | Migration                                        |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement                       | additive                                         |
+| S2a | ✅ bâti (2026-12-23) : portes, cloisons, bars, meubles, zones, la bibliothèque à glisser | additive                                         |
+| S1  | ✅ bâti (2026-12-23) : glisser une table depuis la bibliothèque                          | non                                              |
+| S2b | le reste du décor : formes rondes                                                        | additive                                         |
+| S3  | ✅ bâti (2026-12-23) : plusieurs espaces dans une soirée, glissés, avec passages         | cinq colonnes remplacées, avant tout déploiement |

@@ -1,11 +1,6 @@
 import type { SeatingBooking, SeatingRef } from "../../../channels/subjects/index.js";
-import { checkedBlocks } from "../../../shared/domain/blocks.js";
-import { checkedDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
-import { checkedPartitions } from "../../../shared/domain/partitions.js";
 import {
   assertTableSet,
-  checkedFloor,
-  checkedTable,
   sameLayout,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
@@ -24,6 +19,7 @@ import {
 } from "../services/fill-tables.js";
 import { onlySection, sectionName, shareSection } from "../services/table-sections.js";
 import { GuestRoster } from "./guest-roster.js";
+import { PlanFloor, shifted, type PlanPoint, type SpaceToPlace } from "./plan-floor.js";
 import { PartyBook, type Party } from "./party-book.js";
 import {
   checkedSettings,
@@ -31,7 +27,13 @@ import {
   sameSettings,
   type PlanSettings,
 } from "./plan-settings.js";
-import type { OpeningPlan, Placement, PlanSnapshot, PlanTable } from "./plan-snapshot.js";
+import type {
+  OpeningPlan,
+  Placement,
+  PlanSnapshot,
+  PlanTable,
+  SpaceTables,
+} from "./plan-snapshot.js";
 import { SeatBook, type GuestLabel } from "./seat-book.js";
 
 export type { OpeningPlan, Placement, PlanSnapshot, PlanTable } from "./plan-snapshot.js";
@@ -51,7 +53,7 @@ export class SeatingPlan {
 
   private constructor(
     readonly subject: SeatingRef,
-    readonly floor: DecoratedFloor,
+    private currentFloor: PlanFloor,
     private currentSettings: PlanSettings,
     private readonly tablesById: Map<string, PlanTable>,
     private readonly seats: SeatBook,
@@ -64,11 +66,7 @@ export class SeatingPlan {
 
   /** Un plan neuf : la copie d'une salle, ou une salle vide. */
   static open(opening: OpeningPlan, categoryIds: readonly string[]): SeatingPlan {
-    const size = checkedFloor(opening);
-    const partitions = checkedPartitions(opening.partitions, size);
-    const blocks = checkedBlocks(opening.blocks, size);
-    const doors = checkedDoors(opening.doors, size, partitions);
-    const floor = { ...size, partitions, blocks, doors };
+    const floor = PlanFloor.of(opening.space);
     assertTableSet(opening.tables);
     const settings = checkedSettings(
       {
@@ -79,7 +77,7 @@ export class SeatingPlan {
       new Set(categoryIds),
     );
     const tables = opening.tables.map(
-      (table) => [table.id, { id: table.id, ...checkedTable(table, floor) }] as const,
+      (table) => [table.id, { id: table.id, ...floor.checked(table) }] as const,
     );
     return new SeatingPlan(
       opening.subject,
@@ -95,19 +93,10 @@ export class SeatingPlan {
 
   /** @param live les réservations vivantes, lues APRÈS le verrou de la ligne quand on écrit. */
   static rehydrate(row: PlanSnapshot, live: readonly SeatingBooking[]): SeatingPlan {
-    const {
-      seatedCategoryIds,
-      servesMeal,
-      guestDeadlineHours,
-      widthCm,
-      lengthCm,
-      doors,
-      partitions,
-      blocks,
-    } = row;
+    const { seatedCategoryIds, servesMeal, guestDeadlineHours } = row;
     return new SeatingPlan(
       row.subject,
-      { widthCm, lengthCm, doors, partitions, blocks },
+      PlanFloor.rehydrate(row.spaces),
       { seatedCategoryIds, servesMeal, guestDeadlineHours },
       new Map(row.tables.map((table) => [table.id, table])),
       new SeatBook(row.assignments),
@@ -115,6 +104,10 @@ export class SeatingPlan {
       row.version,
       live,
     );
+  }
+
+  get floor(): PlanFloor {
+    return this.currentFloor;
   }
 
   get roster(): GuestRoster {
@@ -168,7 +161,7 @@ export class SeatingPlan {
   }
 
   addTable(id: string, layout: TableLayout): void {
-    const table = { id, ...checkedTable(layout, this.floor) };
+    const table = { id, ...this.floor.checked(layout) };
     assertTableSet([...this.tablesById.values(), table]);
     this.tablesById.set(id, table);
     this.touched();
@@ -181,7 +174,7 @@ export class SeatingPlan {
    */
   changeTable(id: string, layout: TableLayout): boolean {
     const current = this.table(id);
-    const next = { id, ...checkedTable(layout, this.floor) };
+    const next = { id, ...this.floor.checked(layout) };
     if (sameLayout(current, next)) {
       return false;
     }
@@ -203,6 +196,61 @@ export class SeatingPlan {
     this.tablesById.delete(id);
     this.touched();
     return table;
+  }
+
+  /**
+   * Pose un espace et ses tables, données dans son repère. Une table dont le numéro est pris
+   * reçoit le premier libre après lui.
+   */
+  addSpace(space: SpaceToPlace, tables: readonly PlanTable[]): SpaceTables {
+    const floor = this.floor.with(space);
+    const taken = new Set([...this.tables, ...tables].map(({ number }) => number));
+    const held = new Set(this.tables.map(({ number }) => number));
+    const added = tables.map((table) => {
+      const number = held.has(table.number) ? freeAfter(table.number, taken) : table.number;
+      taken.add(number);
+      return { id: table.id, ...floor.checked(shifted({ ...table, number }, space)) };
+    });
+    assertTableSet([...this.tablesById.values(), ...added]);
+    this.currentFloor = floor;
+    added.forEach((table) => this.tablesById.set(table.id, table));
+    this.touched();
+    return { roomId: space.roomId, tables: added };
+  }
+
+  /** Ses tables et leurs convives le suivent ; `false` : il y était déjà. */
+  moveSpace(number: number, to: PlanPoint): boolean {
+    const from = this.floor.space(number);
+    if (from.xCm === to.xCm && from.yCm === to.yCm) {
+      return false;
+    }
+    const carried = this.tablesIn(number);
+    this.currentFloor = this.floor.moved(number, to);
+    const by = { xCm: to.xCm - from.xCm, yCm: to.yCm - from.yCm };
+    carried.forEach((table) => this.tablesById.set(table.id, shifted(table, by)));
+    return this.touched();
+  }
+
+  /**
+   * Il emporte ses tables.
+   *
+   * @throws {TableOccupiedError} quelqu'un est assis à l'une d'elles.
+   */
+  removeSpace(number: number): SpaceTables {
+    const { roomId } = this.floor.space(number);
+    const tables = this.tablesIn(number);
+    const floor = this.floor.without(number);
+    tables.forEach((table) => {
+      this.seats.assertEmptyBeyond(table, 0, this.label);
+    });
+    this.currentFloor = floor;
+    tables.forEach(({ id }) => this.tablesById.delete(id));
+    this.touched();
+    return { roomId, tables };
+  }
+
+  private tablesIn(number: number): readonly PlanTable[] {
+    return this.tables.filter((table) => this.floor.spaceAt(table)?.number === number);
   }
 
   /**
@@ -315,7 +363,7 @@ export class SeatingPlan {
   toPersistence(): PlanSnapshot {
     return {
       subject: this.subject,
-      ...this.floor,
+      spaces: this.floor.spaces,
       ...this.currentSettings,
       tables: this.tables,
       assignments: this.seats.all,
@@ -366,4 +414,12 @@ function withinSection(
 
 function samePosition(a: SeatPosition | null, b: SeatPosition | null): boolean {
   return a?.tableId === b?.tableId && a?.seatNumber === b?.seatNumber;
+}
+
+function freeAfter(number: number, taken: ReadonlySet<number>): number {
+  let next = number + 1;
+  while (taken.has(next)) {
+    next += 1;
+  }
+  return next;
 }

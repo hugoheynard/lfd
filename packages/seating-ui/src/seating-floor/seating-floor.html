@@ -32,6 +32,21 @@
     (keydown.escape)="abandon()"
     (contextmenu)="holdMenu($event)"
   >
+    @if (spaces().length > 0) {
+    <g
+      lfdFloorSpaces
+      [spaces]="spaces()"
+      [editable]="mode() === 'draw' && editable()"
+      [selectedNumber]="selectedSpace()"
+      [preview]="spacePreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (spaceSelected)="spaceSelected.emit($event)"
+      (spaceDragged)="draggedSpace.set($event)"
+      (spaceMoved)="spaceMoved.emit($event)"
+    />
+    } @else {
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
     <g
@@ -79,7 +94,7 @@
       (doorSelected)="doorSelected.emit($event)"
       (doorMoved)="doorMoved.emit($event)"
     />
-    @for (item of drawn(); track item.table.key) {
+    } @for (item of drawn(); track item.table.key) {
     <g
       class="table"
       role="button"

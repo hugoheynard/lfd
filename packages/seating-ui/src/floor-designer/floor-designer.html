@@ -1,6 +1,19 @@
 <div class="designer" [class.with-shelf]="editable()">
   @if (editable()) {
   <section class="shelf" aria-label="Bibliothèque">
+    @if (roomShelf().length > 0) {
+    <fold-element-title variant="title" title="Espaces" />
+    <lfd-element-library
+      label="Espaces du lieu à glisser dans le plan"
+      [items]="roomShelf()"
+      [landing]="spacePreview() !== null"
+      [disabled]="!canAct()"
+      (carried)="aimSpace($event)"
+      (dropped)="dropSpace($event)"
+      (cancelled)="cancelSpace()"
+      (added)="addSpace($event)"
+    />
+    }
     <fold-element-title variant="title" title="Tables" />
     <lfd-element-library
       label="Tables à glisser dans l’espace"
@@ -32,6 +45,12 @@
       mode="draw"
       [widthCm]="widthCm()"
       [lengthCm]="lengthCm()"
+      [spaces]="spaces()"
+      [selectedSpace]="selectedSpace()"
+      [spacePreview]="spacePreview()"
+      [air]="air()"
+      (spaceSelected)="selectSpace($event)"
+      (spaceMoved)="moveSpace($event)"
       [tables]="tables()"
       [editable]="canAct()"
       [selectedKey]="selectedKey()"
@@ -75,7 +94,8 @@
       bibliothèque jusque sur le plan. Glissez une table pour la déplacer, avec Alt pour en poser
       une copie ; au doigt, un appui long la duplique. Près d’un alignement, elle s’y pose ; ⌘ ou
       Ctrl tenu coupe l’aimant. Cliquez une chaise pour la désactiver. Au clavier : choisissez une
-      table, puis les flèches{{ live() ? " ; Suppr la retire" : "" }}. }
+      table, puis les flèches{{ live() ? " ; Suppr la retire" : "" }}. @if (spaces().length > 0) {
+      Glissez un espace par son étiquette : ses tables et leurs convives le suivent. } }
     </p>
   </div>
   <section class="settings" aria-label="Réglages de l’objet choisi">
@@ -146,6 +166,30 @@
         </button>
       </fold-inline-confirm>
       }
+    </div>
+    } } @else if (space(); as held) {
+    <fold-element-title variant="title" [title]="held.name" />
+    <p class="hint">{{ held.about }}</p>
+    @if (editable() && spaces().length > 1) {
+    <p class="hint">Le retirer emporte ses tables ; personne ne doit y être assis.</p>
+    <div class="actions">
+      <fold-inline-confirm
+        confirmIcon="bin"
+        [loading]="busy()"
+        (confirmed)="removeSpace(held.space.number)"
+      >
+        <button
+          foldButton
+          type="button"
+          emphasis="soft"
+          intent="neutral"
+          icon="bin"
+          [disabled]="!canAct()"
+          data-remove-space
+        >
+          Retirer l’espace
+        </button>
+      </fold-inline-confirm>
     </div>
     } } @else if (door(); as held) {
     <fold-element-title variant="title" [title]="held.name" />
@@ -223,7 +267,8 @@
     </div>
     } } @else {
     <p class="hint">
-      Choisissez une table{{ decorates() ? " ou un élément" : "" }} pour voir ses réglages.
+      Choisissez une table{{ decorates() ? " ou un élément" : spaces().length > 0 ? " ou un espace"
+      : "" }} pour voir ses réglages.
     </p>
     }
   </section>

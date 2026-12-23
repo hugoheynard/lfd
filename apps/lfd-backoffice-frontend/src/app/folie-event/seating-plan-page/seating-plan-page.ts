@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type {
+  AddSeatingSpacePayload,
   MoveSeatingGuestPayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
@@ -27,6 +28,7 @@ import {
   type PartyLock,
   type RequestDecision,
   SeatingBoard,
+  type SpaceMove,
   type TableChange,
 } from '@lfd/seating-ui';
 import {
@@ -173,15 +175,23 @@ export class SeatingPlanPage implements HasPendingChanges {
     }
   }
 
-  /** Les salles ne servent qu'à ouvrir un plan. */
+  /** Ce qu'on ouvre, puis ce qu'on ajoute. Un plan déjà ouvert se montre même sans elles. */
   private async roomsFor({
     plan,
     place,
   }: SeatingPlanLookupView): Promise<readonly SeatingRoomView[]> {
-    if (plan !== null || place === null || !this.canWrite()) {
+    if (place === null || !this.canWrite()) {
       return [];
     }
-    return (await this.api.rooms(place)).filter(({ archived }) => !archived);
+    try {
+      return (await this.api.rooms(place)).filter(({ archived }) => !archived);
+    } catch (error) {
+      if (plan === null) {
+        throw error;
+      }
+      this.notify.error(error, 'Les autres espaces du lieu n’ont pas pu être lus.');
+      return [];
+    }
   }
 
   /** Une bibliothèque illisible n'empêche pas de poser une table ordinaire : on le dit. */
@@ -284,6 +294,40 @@ export class SeatingPlanPage implements HasPendingChanges {
       accepted ? 'Demande acceptée. Personne n’a changé de place.' : 'Demande refusée.',
       () => this.api.decideRequest(this.subject(), requestId, { accepted }),
     );
+  }
+
+  addSpace(payload: AddSeatingSpacePayload): Promise<void> {
+    return this.play(this.spaceAdded(payload.roomId), () =>
+      this.api.addSpace(this.subject(), payload),
+    );
+  }
+
+  moveSpace({ number, to }: SpaceMove): Promise<void> {
+    return this.play('Espace déplacé, avec ses tables.', () =>
+      this.api.moveSpace(this.subject(), number, to),
+    );
+  }
+
+  removeSpace(number: number): Promise<void> {
+    return this.play('Espace retiré, avec ses tables.', () =>
+      this.api.removeSpace(this.subject(), number),
+    );
+  }
+
+  /** Une table dont le numéro est pris en change : l'équipe le lit, elle l'a peut-être en tête. */
+  private spaceAdded(roomId: string): string {
+    const room = this.rooms().find(({ id }) => id === roomId);
+    const taken = new Set(this.plan()?.tables.map(({ number }) => number));
+    const renamed = (room?.tables ?? [])
+      .map(({ number }) => number)
+      .filter((one) => taken.has(one));
+    const added = `${room?.name ?? 'L’espace'} : ajouté au plan.`;
+    if (renamed.length === 0) {
+      return added;
+    }
+    return renamed.length === 1
+      ? `${added} Le numéro ${renamed[0]} était déjà pris : sa table a reçu le suivant.`
+      : `${added} Les numéros ${renamed.join(', ')} étaient déjà pris : ces tables ont reçu les suivants.`;
   }
 
   addTable(table: SeatingTableLayout): Promise<void> {

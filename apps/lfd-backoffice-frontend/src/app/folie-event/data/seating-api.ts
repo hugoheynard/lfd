@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  AddSeatingSpacePayload,
   AddSeatingTableModelPayload,
   ArchiveSeatingRoomPayload,
   CarrySeatingPlanPayload,
@@ -12,6 +13,7 @@ import type {
   FormSeatingPartyPayload,
   LockSeatingPartyPayload,
   MoveSeatingGuestPayload,
+  MoveSeatingSpacePayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
   RecordSeatingAllergiesPayload,
@@ -118,6 +120,22 @@ export class SeatingApi {
     return this.put([...planPath(subject), 'settings'], payload);
   }
 
+  addSpace(subject: SeatingSubjectRef, payload: AddSeatingSpacePayload): Promise<void> {
+    return this.create<void>([...planPath(subject), 'spaces'], payload);
+  }
+
+  moveSpace(
+    subject: SeatingSubjectRef,
+    number: number,
+    payload: MoveSeatingSpacePayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'spaces', String(number)], payload);
+  }
+
+  removeSpace(subject: SeatingSubjectRef, number: number): Promise<void> {
+    return this.erase([...planPath(subject), 'spaces', String(number)]);
+  }
+
   async addTable(subject: SeatingSubjectRef, table: SeatingTableLayout): Promise<void> {
     await this.create([...planPath(subject), 'tables'], table);
   }
@@ -216,6 +234,7 @@ export class SeatingApi {
       | OpenSeatingPlanPayload
       | CarrySeatingPlanPayload
       | SeatingTableLayout
+      | AddSeatingSpacePayload
       | FormSeatingPartyPayload,
   ): Promise<T> {
     const url = urlOf(path);
@@ -243,6 +262,7 @@ export class SeatingApi {
       | CorrectSeatingTableModelPayload
       | SeatingPlanSettingsPayload
       | SeatingTableLayout
+      | MoveSeatingSpacePayload
       | LockSeatingPartyPayload
       | DecideSeatingPartyRequestPayload
       | RecordSeatingAllergiesPayload

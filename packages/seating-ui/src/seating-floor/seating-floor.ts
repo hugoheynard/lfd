@@ -22,20 +22,30 @@ import {
   CHAIR_CM,
   chairsOf,
   type FloorPoint,
+  type FloorSize,
   type FloorTable,
-  insideRoom,
   pointInRoom,
 } from "../model/geometry";
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
 import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
 import { FloorBlocks } from "../floor-blocks/floor-blocks";
-import { solidFootprints } from "../model/blocks";
+import { FloorSpaces } from "../floor-spaces/floor-spaces";
+import {
+  alignedIn,
+  type FloorSpace,
+  frameOf,
+  measuresIn,
+  nearestSpace,
+  shifted,
+  steppedTo,
+  tablesIn,
+} from "../model/spaces";
 import { FloorPartitions } from "../floor-partitions/floor-partitions";
 import { straightFootprints, type WalledRoom } from "../model/partitions";
 import { FloorScale } from "../floor-guides/floor-scale";
 import { FloorGuides } from "../floor-guides/floor-guides";
-import { type Aligned, alignedAt, type Guide, measuresAround } from "../model/alignment";
+import type { Aligned, Guide } from "../model/alignment";
 import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
@@ -107,7 +117,8 @@ const SNAP_CM = 5;
 const MAGNET_PX = 8;
 const MIN_LABEL_CM = 22;
 /** Ce qui se choisit ou s'attrape ; le reste du dessin est du vide. */
-const OBJECTS = "[data-table], [data-seat], [data-door], [data-partition], [data-block], .handle";
+const OBJECTS =
+  "[data-table], [data-seat], [data-space-tag], [data-door], [data-partition], [data-block], .handle";
 const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le silence après lequel un déplacement au clavier part. */
@@ -138,7 +149,14 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
 @Component({
   selector: "lfd-seating-floor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorBlocks, FloorDoors, FloorGuides, FloorPartitions, FoldButtonIconComponent],
+  imports: [
+    FloorBlocks,
+    FloorDoors,
+    FloorGuides,
+    FloorPartitions,
+    FloorSpaces,
+    FoldButtonIconComponent,
+  ],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
   providers: [FloorScale],
@@ -149,8 +167,15 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
   },
 })
 export class SeatingFloor {
-  readonly widthCm = input.required<number>();
-  readonly lengthCm = input.required<number>();
+  /** Les dimensions de l'espace qu'on dessine ; lues seulement sans `spaces`. */
+  readonly widthCm = input(0);
+  readonly lengthCm = input(0);
+  /** Les espaces d'un plan, chacun avec son décor ; vide : on dessine un seul espace. */
+  readonly spaces = input<readonly FloorSpace[]>([]);
+  readonly selectedSpace = input<number | null>(null);
+  readonly spacePreview = input<FloorSpace | null>(null);
+  /** L'air voulu de chaque côté du plan, au moins celui d'une chaise : de quoi y poser un espace. */
+  readonly air = input<FloorSize>({ widthCm: 0, lengthCm: 0 });
   readonly tables = input.required<readonly FloorTable[]>();
   readonly mode = input.required<FloorMode>();
   /** Sans lui, on regarde et on choisit une table, rien ne bouge. */
@@ -179,6 +204,8 @@ export class SeatingFloor {
   readonly outlineOpen = input(false, { transform: booleanAttribute });
   readonly selectedNode = input<number | null>(null);
 
+  readonly spaceSelected = output<number>();
+  readonly spaceMoved = output<FloorSpace>();
   readonly doorSelected = output<number>();
   readonly partitionSelected = output<number>();
   readonly partitionMoved = output<SeatingPartition>();
@@ -240,7 +267,7 @@ export class SeatingFloor {
   protected readonly guides = signal<readonly Guide[]>([]);
   /** Un grand espace se dessine plus petit : noms et cotes y grandissent d'autant. */
   protected readonly labelSize = computed(() =>
-    Math.max(MIN_LABEL_CM, Math.max(this.widthCm(), this.lengthCm()) / 45),
+    Math.max(MIN_LABEL_CM, Math.max(this.frame().widthCm, this.frame().lengthCm) / 45),
   );
   /** Ce qui sépare la table choisie, ou la copie qu'on pose, des murs et de ses voisines. */
   protected readonly measures = computed(() => {
@@ -252,9 +279,8 @@ export class SeatingFloor {
     const key = this.moving()?.key ?? this.selectedKey();
     const table = copy ?? shown.find((held) => held.key === key);
     const others = copy === null ? shown.filter((held) => held.key !== key) : shown;
-    return table === undefined
-      ? []
-      : measuresAround(table, [...others, ...this.fixed()], this.room());
+    const space = table === undefined ? null : nearestSpace(this.areas(), table);
+    return table === undefined || space === null ? [] : measuresIn(space, table, others);
   });
   private readonly aim = signal<DropTarget | null>(null);
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
@@ -274,12 +300,49 @@ export class SeatingFloor {
   /** Ce geste a déjà copié la table : le clic qui le suit ne choisit pas l'originale. */
   private copied = false;
 
-  private readonly view = computed(() => ({
-    x: -PADDING_CM,
-    y: -PADDING_CM,
-    width: this.widthCm() + 2 * PADDING_CM,
-    height: this.lengthCm() + 2 * PADDING_CM,
-  }));
+  /** Pendant un glisser il ne bouge pas : le dessin fuirait sous le pointeur. */
+  private readonly frame = computed(() =>
+    this.spaces().length === 0
+      ? { xCm: 0, yCm: 0, widthCm: this.widthCm(), lengthCm: this.lengthCm() }
+      : frameOf(this.spaces()),
+  );
+  private readonly view = computed(() => {
+    const { xCm, yCm, widthCm, lengthCm } = this.frame();
+    const { air, labelSize } = { air: this.air(), labelSize: this.labelSize() };
+    const least = this.spaces().length === 0 ? PADDING_CM : Math.max(PADDING_CM, 2.2 * labelSize);
+    const [across, down] = [Math.max(air.widthCm, least), Math.max(air.lengthCm, least)];
+    return {
+      x: xCm - across,
+      y: yCm - down,
+      width: widthCm + 2 * across,
+      height: lengthCm + 2 * down,
+    };
+  });
+  /** L'espace qu'on déplace, le temps que l'hôte rende le plan : ses tables le suivent. */
+  protected readonly draggedSpace = linkedSignal<readonly FloorSpace[], FloorSpace | null>({
+    source: () => this.spaces(),
+    computation: () => null,
+  });
+  /** Les sols où une table peut être. */
+  private readonly areas = computed<readonly FloorSpace[]>(() => {
+    const dragged = this.draggedSpace();
+    return this.spaces().length === 0
+      ? [
+          {
+            number: 0,
+            name: "",
+            roomId: null,
+            xCm: 0,
+            yCm: 0,
+            widthCm: this.widthCm(),
+            lengthCm: this.lengthCm(),
+            doors: this.doors(),
+            partitions: this.room().partitions ?? [],
+            blocks: this.shownBlocks(),
+          },
+        ]
+      : this.spaces().map((space) => (space.number === dragged?.number ? dragged : space));
+  });
   /** La cloison qu'on déplace, le temps que l'hôte la rende. */
   protected readonly draggedPartition = linkedSignal<
     readonly SeatingPartition[],
@@ -303,12 +366,7 @@ export class SeatingFloor {
       ),
     };
   });
-  /** Une table s'aligne et se mesure aussi sur les cloisons droites, les bars et les meubles. */
   protected readonly walls = computed(() => straightFootprints(this.room().partitions ?? []));
-  private readonly fixed = computed(() => [
-    ...this.walls(),
-    ...solidFootprints(this.shownBlocks()),
-  ]);
   protected readonly viewBox = computed(() => {
     const { x, y, width, height } = this.view();
     return `${x} ${y} ${width} ${height}`;
@@ -322,9 +380,17 @@ export class SeatingFloor {
   /** Les tables là où elles sont à l'instant, déplacement en cours compris. */
   private readonly shown = computed(() => {
     const move = this.moving();
-    return this.tables().map((table) =>
-      table.key === move?.key ? { ...table, xCm: move.xCm, yCm: move.yCm } : table,
-    );
+    const space = this.draggedSpace();
+    const from = this.spaces().find(({ number }) => number === space?.number);
+    const carried = new Set(from === undefined ? [] : tablesIn(from, this.spaces(), this.tables()));
+    return this.tables().map((table) => {
+      if (table.key === move?.key) {
+        return { ...table, xCm: move.xCm, yCm: move.yCm };
+      }
+      return space !== null && from !== undefined && carried.has(table)
+        ? shifted(shifted(table, from, -1), space)
+        : table;
+    });
   });
 
   protected readonly drawn = computed<readonly DrawnTable[]>(() => {
@@ -451,7 +517,20 @@ export class SeatingFloor {
 
   /** Une table qu'on amène s'aligne comme une table qu'on déplace. */
   alignedTable(table: FloorTable, to: FloorPoint, reachCm: number): Aligned {
-    return alignedAt(table, to, [...this.tables(), ...this.fixed()], this.room(), reachCm);
+    return this.aligned(table, to, this.tables(), reachCm);
+  }
+
+  /** Dans l'espace visé, ou le plus proche. */
+  private aligned(
+    table: FloorTable,
+    to: FloorPoint,
+    others: readonly FloorTable[],
+    reachCm: number,
+  ): Aligned {
+    const space = nearestSpace(this.areas(), to);
+    return space === null
+      ? { point: to, guides: [] }
+      : alignedIn(space, table, to, others, reachCm);
   }
 
   /** L'aimant d'un élément qu'on amène, sans l'événement qui le porte. */
@@ -615,13 +694,7 @@ export class SeatingFloor {
       };
       // Une copie s'aligne aussi sur son originale.
       const others = this.tables().filter((other) => copies || other.key !== table.key);
-      const aligned = alignedAt(
-        table,
-        to,
-        [...others, ...this.fixed()],
-        this.room(),
-        this.magnetFor(event),
-      );
+      const aligned = this.aligned(table, to, others, this.magnetFor(event));
       this.guides.set(aligned.guides);
       if (copies) {
         this.copy.set({ ...table, ...aligned.point });
@@ -709,7 +782,10 @@ export class SeatingFloor {
     const step = event.shiftKey ? BIG_STEP_CM : STEP_CM;
     const move = this.moving();
     const from = move?.key === table.key ? move : table;
-    this.moveTo(table, { xCm: from.xCm + arrow.xCm * step, yCm: from.yCm + arrow.yCm * step });
+    this.moveTo(table, from, {
+      xCm: from.xCm + arrow.xCm * step,
+      yCm: from.yCm + arrow.yCm * step,
+    });
   }
 
   /** Plusieurs appuis ne font qu'un déplacement : il part quand les flèches se taisent. */
@@ -719,8 +795,8 @@ export class SeatingFloor {
     }
   }
 
-  private moveTo(table: FloorTable, point: FloorPoint): void {
-    this.moving.set({ key: table.key, ...insideRoom(table, point, this.room()) });
+  private moveTo(table: FloorTable, from: FloorPoint, point: FloorPoint): void {
+    this.moving.set({ key: table.key, ...steppedTo(this.areas(), table, from, point) });
   }
 
   protected settle(): void {

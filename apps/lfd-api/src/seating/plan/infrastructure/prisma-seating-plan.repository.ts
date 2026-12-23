@@ -139,27 +139,18 @@ function tableColumns(table: PlanTable) {
 }
 
 function planColumns(plan: PlanSnapshot) {
-  const {
-    widthCm,
-    lengthCm,
-    doors,
-    partitions,
-    blocks,
-    seatedCategoryIds,
-    servesMeal,
-    guestDeadlineHours,
-    version,
-  } = plan;
+  const { spaces, seatedCategoryIds, servesMeal, guestDeadlineHours, version } = plan;
   return {
-    widthCm,
-    lengthCm,
-    doors: doors.map((door) => ({ ...door })),
-    partitions: partitions.map((partition) => ({ ...partition })),
-    blocks: blocks.map((block) => ({
-      ...block,
-      leftArm: block.leftArm === null ? null : { ...block.leftArm },
-      rightArm: block.rightArm === null ? null : { ...block.rightArm },
-      outline: block.outline.map((node) => ({ ...node })),
+    spaces: spaces.map(({ doors, partitions, blocks, ...space }) => ({
+      ...space,
+      doors: doors.map((door) => ({ ...door })),
+      partitions: partitions.map((partition) => ({ ...partition })),
+      blocks: blocks.map((block) => ({
+        ...block,
+        leftArm: block.leftArm === null ? null : { ...block.leftArm },
+        rightArm: block.rightArm === null ? null : { ...block.rightArm },
+        outline: block.outline.map((node) => ({ ...node })),
+      })),
     })),
     seatedCategoryIds: [...seatedCategoryIds],
     servesMeal,

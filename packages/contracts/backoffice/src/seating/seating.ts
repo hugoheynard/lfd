@@ -229,17 +229,32 @@ export interface SeatingPartyView {
   readonly scattered: boolean;
 }
 
+/**
+ * **Un espace posé dans un plan**, copié du lieu avec son décor. `xCm`, `yCm` : son coin en
+ * haut à gauche, dans le repère du plan, au besoin négatifs. Portes, cloisons et blocs sont
+ * dans SON repère. Une table lui appartient quand son centre est dedans.
+ */
+export interface SeatingPlanSpaceView {
+  readonly number: number;
+  /** Vide : l'écran dit « Espace » et son numéro. */
+  readonly name: string;
+  readonly roomId: string | null;
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly widthCm: number;
+  readonly lengthCm: number;
+  readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
+}
+
 export interface SeatingPlanView {
   readonly subject: SeatingSubjectRef;
   readonly label: string;
   /** Le lieu dont les salles s'appliquent ; `null` : aucun. */
   readonly place: SeatingSubjectRef | null;
-  readonly widthCm: number;
-  readonly lengthCm: number;
-  /** Copiées de l'espace à l'ouverture du plan. */
-  readonly doors: readonly SeatingDoor[];
-  readonly partitions: readonly SeatingPartition[];
-  readonly blocks: readonly SeatingBlock[];
+  /** Un au moins ; ils se touchent au plus. Les tables du plan sont dans le même repère qu'eux. */
+  readonly spaces: readonly SeatingPlanSpaceView[];
   readonly categories: readonly SeatingCategoryView[];
   readonly seatedCategoryIds: readonly string[];
   readonly servesMeal: boolean;
@@ -336,6 +351,19 @@ export interface OpenSeatingPlanPayload {
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly seatedCategoryIds: readonly string[];
+}
+
+/** Pose un autre espace du lieu dans le plan, avec ses tables ; son coin en haut à gauche. */
+export interface AddSeatingSpacePayload {
+  readonly roomId: string;
+  readonly xCm: number;
+  readonly yCm: number;
+}
+
+/** Déplace un espace, ses tables et leurs convives. */
+export interface MoveSeatingSpacePayload {
+  readonly xCm: number;
+  readonly yCm: number;
 }
 
 export interface SeatingPlanSettingsPayload {

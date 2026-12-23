@@ -1,8 +1,9 @@
-import type { E2eContext } from "../e2e-harness.js";
+import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { eventScene, poster } from "../folie-event-scene.js";
 import { READY, move, readyEvent, type ReadyEvent } from "../folie-event-seats-scene.js";
 import {
   booked,
+  drawRoom,
   openedPlan,
   planPath,
   rescheduled,
@@ -91,6 +92,16 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: `${planPath(event.sessionId)}/parties`,
       body: { bookingRefs: [dupont.ref, martin.ref] },
+    };
+  },
+  [routeKey("seating/plan/http/seating-spaces.controller.ts", "add")]: async ({ ctx }) => {
+    const event = await evening(ctx, 979);
+    await openedPlan(ctx, event, []);
+    const drawn = await drawRoom(ctx, await venueOf(ctx, event), [table(1, 8)]).expect(201);
+    return {
+      sub: STAFF,
+      path: `${planPath(event.sessionId)}/spaces`,
+      body: { roomId: jsonBody<{ id: string }>(drawn).id, xCm: 2_000, yCm: 0 },
     };
   },
 };

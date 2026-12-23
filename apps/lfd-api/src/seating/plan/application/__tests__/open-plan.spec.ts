@@ -28,6 +28,7 @@ import {
 } from "../../domain/errors/plan-errors.js";
 import { SeatingPlanSnapshots } from "../../domain/ports/seating-plan-snapshots.js";
 import { OpenSeatingPlanCommand, OpenSeatingPlanHandler } from "../open-plan.js";
+import { RoomCopier } from "../room-copier.js";
 
 class OneRoomReader extends SeatingRoomReader {
   constructor(private readonly room: RoomSnapshot) {
@@ -78,7 +79,7 @@ function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource
   const journal = new RecordingSeatingJournal();
   const handler = new OpenSeatingPlanHandler(
     wallsOf(application),
-    new OneRoomReader({ ...ROOM, ...over }),
+    new RoomCopier(new OneRoomReader({ ...ROOM, ...over })),
     plans,
     new OldPlan(),
     journal,
@@ -102,7 +103,9 @@ describe("ouvrir le plan d'une soirée", () => {
   it("copie la salle, ses tables avec leur propre identifiant", async () => {
     const { plans, journal, open } = scene();
     await open({ roomId: "r1" });
-    expect(plans.row).toMatchObject(FLOOR);
+    expect(plans.row).toMatchObject({
+      spaces: [{ number: 1, name: "Grande salle", roomId: "r1", xCm: 0, yCm: 0, ...FLOOR }],
+    });
     expect(plans.row?.tables.map(({ id, number }) => [id, number])).toEqual([
       ["table_000001", 1],
       ["table_000002", 2],
@@ -118,7 +121,10 @@ describe("ouvrir le plan d'une soirée", () => {
   it("sans salle, prend les dimensions demandées et aucune table", async () => {
     const { plans, open } = scene();
     await open({});
-    expect(plans.row).toMatchObject({ widthCm: 500, lengthCm: 600, tables: [] });
+    expect(plans.row).toMatchObject({
+      spaces: [{ name: "", roomId: null, widthCm: 500, lengthCm: 600 }],
+      tables: [],
+    });
   });
 
   it.each<[string, SeatingRef]>([

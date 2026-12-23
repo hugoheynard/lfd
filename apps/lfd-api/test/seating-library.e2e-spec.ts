@@ -282,6 +282,8 @@ describe("portes, cloisons et bar d'un espace", () => {
         seatedCategoryIds: [mine.ticketTypeId],
       })
       .expect(204);
-    expect(await planOf(ctx, mine.sessionId)).toMatchObject({ doors, partitions, blocks });
+    expect(await planOf(ctx, mine.sessionId)).toMatchObject({
+      spaces: [{ name: "Grande salle", doors, partitions, blocks }],
+    });
   });
 });

@@ -11,9 +11,12 @@ import {
   viewChild,
 } from "@angular/core";
 import type {
+  AddSeatingSpacePayload,
+  MoveSeatingSpacePayload,
   SeatingBlock,
   SeatingDoor,
   SeatingPartition,
+  SeatingRoomView,
   SeatingTableLayout,
   SeatingTableModelView,
 } from "@lfd/backoffice-contracts";
@@ -62,7 +65,7 @@ import {
   NEW_DOOR,
   NEW_EXIT,
 } from "../model/doors";
-import type { FloorPoint, FloorTable } from "../model/geometry";
+import type { FloorPoint, FloorSize, FloorTable } from "../model/geometry";
 import {
   duplicateOf,
   layoutOf,
@@ -72,6 +75,20 @@ import {
   placedOf,
   stockWarning,
 } from "../model/room-draft";
+import {
+  besideAll,
+  comingSpace,
+  type FloorSpace,
+  landingOf,
+  madeFor,
+  roomOf,
+  shifted,
+  sizeLabel,
+  spaceAt,
+  spaceIcon,
+  spaceName,
+  tablesIn,
+} from "../model/spaces";
 import { PartitionForm } from "../partition-form/partition-form";
 import {
   newPartition,
@@ -88,9 +105,14 @@ export interface TableChange {
   readonly layout: SeatingTableLayout;
 }
 
+export interface SpaceMove {
+  readonly number: number;
+  readonly to: MoveSeatingSpacePayload;
+}
+
 /** L'élément choisi, tables à part. */
 interface DecorChoice {
-  readonly kind: "door" | "partition" | "block";
+  readonly kind: "door" | "partition" | "block" | "space";
   readonly id: number;
 }
 
@@ -100,6 +122,11 @@ export interface DecorChange {
   readonly partitions?: readonly SeatingPartition[];
   readonly blocks?: readonly SeatingBlock[];
 }
+
+/** L'air autour d'un plan dont on déplace les espaces. */
+const AIR_CM = 200;
+/** Un mur s'aimante de plus loin qu'une table. */
+const SPACE_MAGNET = 3;
 
 /** La table choisie : par sa clé, ou par son numéro tant que l'hôte ne l'a pas rendue. */
 type Selection = { readonly key: string } | { readonly number: number };
@@ -140,8 +167,13 @@ type Selection = { readonly key: string } | { readonly number: number };
 export class FloorDesigner {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly widthCm = input.required<number>();
-  readonly lengthCm = input.required<number>();
+  /** Les dimensions de l'espace qu'on dessine ; lues seulement sans `spaces`. */
+  readonly widthCm = input(0);
+  readonly lengthCm = input(0);
+  /** Les espaces d'un plan ; vide : on dessine un seul espace. */
+  readonly spaces = input<readonly FloorSpace[]>([]);
+  /** Les espaces du lieu, à poser dans le plan. */
+  readonly rooms = input<readonly SeatingRoomView[]>([]);
   readonly tables = input.required<readonly FloorTable[]>();
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
@@ -158,6 +190,9 @@ export class FloorDesigner {
   readonly blocks = input<readonly SeatingBlock[]>([]);
 
   readonly decorChanged = output<DecorChange>();
+  readonly spaceAdded = output<AddSeatingSpacePayload>();
+  readonly spaceMoved = output<SpaceMove>();
+  readonly spaceRemoved = output<number>();
   readonly added = output<SeatingTableLayout>();
   readonly changed = output<TableChange>();
   readonly removed = output<string>();
@@ -221,14 +256,83 @@ export class FloorDesigner {
     partitions: this.partitions(),
     blocks: this.blocks(),
   }));
+  protected readonly space = computed(() => {
+    const number = this.chosen("space");
+    const space = this.spaces().find((held) => held.number === number);
+    if (space === undefined) {
+      return null;
+    }
+    const tables = tablesIn(space, this.spaces(), this.tables()).length;
+    const held = `${tables} ${tables > 1 ? "tables" : "table"}`;
+    return { space, name: spaceName(space), about: `${sizeLabel(space)}, ${held}.` };
+  });
+  protected readonly selectedSpace = computed(() => this.space()?.space.number ?? null);
+  /** Un même endroit n'est pas deux fois dans la soirée. */
+  protected readonly roomShelf = computed(() => {
+    const placed = new Set(this.spaces().map(({ roomId }) => roomId));
+    return this.rooms()
+      .filter(({ id }) => !placed.has(id))
+      .map((room) => ({
+        key: room.id,
+        label: room.name,
+        detail: sizeLabel(room),
+        icon: spaceIcon(room),
+      }));
+  });
+  protected readonly spacePreview = signal<FloorSpace | null>(null);
+  /** Un espace en route : le plan recule d'un bout à l'autre du geste, pour lui faire de la place. */
+  private readonly coming = signal<SeatingRoomView | null>(null);
+  protected readonly air = computed<FloorSize>(() => {
+    const room = this.coming();
+    if (room !== null) {
+      return { widthCm: room.widthCm + AIR_CM, lengthCm: room.lengthCm + AIR_CM };
+    }
+    const cm = this.spaces().length > 0 && this.canPlace() ? AIR_CM : 0;
+    return { widthCm: cm, lengthCm: cm };
+  });
+  private readonly canPlace = computed(() => this.editable() && this.rooms().length > 0);
+
+  private readonly areas = computed<readonly FloorSpace[]>(() =>
+    this.spaces().length > 0
+      ? this.spaces()
+      : [
+          {
+            number: 0,
+            name: "",
+            roomId: null,
+            xCm: 0,
+            yCm: 0,
+            widthCm: this.widthCm(),
+            lengthCm: this.lengthCm(),
+            doors: this.doors(),
+            partitions: this.partitions(),
+            blocks: this.blocks(),
+          },
+        ],
+  );
+  /** Chaque espace se juge dans son repère ; à plusieurs, l'alerte dit lequel. */
+  private readonly areaWarnings = computed(() =>
+    this.areas().flatMap((space) => {
+      const tables = tablesIn(space, this.areas(), this.tables()).map((table) =>
+        shifted(table, space, -1),
+      );
+      const room = roomOf(space);
+      const prefix = this.areas().length > 1 ? `${spaceName(space)} : ` : "";
+      return [
+        outsideWarning(tables, room),
+        ...blockWarnings(space.blocks, tables, room),
+        ...partitionWarnings(tables, room),
+        ...doorWarnings(space.doors, tables, room),
+      ]
+        .filter((warning) => warning !== null)
+        .map((warning) => ({ ...warning, message: prefix + warning.message }));
+    }),
+  );
   protected readonly warnings = computed(() =>
     [
       overlapWarning(this.tables()),
-      outsideWarning(this.tables(), this.room()),
       stockWarning(this.models(), this.tables()),
-      ...blockWarnings(this.blocks(), this.tables(), this.room()),
-      ...partitionWarnings(this.tables(), this.room()),
-      ...doorWarnings(this.doors(), this.tables(), this.room()),
+      ...this.areaWarnings(),
     ]
       .filter((warning) => warning !== null)
       // Une sortie de secours bouchée se lit la première.
@@ -279,6 +383,10 @@ export class FloorDesigner {
 
   selectPartition(number: number): void {
     this.choose({ kind: "partition", id: number });
+  }
+
+  selectSpace(number: number): void {
+    this.choose({ kind: "space", id: number });
   }
 
   selectBlock(number: number): void {
@@ -493,11 +601,63 @@ export class FloorDesigner {
     }
   }
 
+  /** L'espace se montre où il se poserait, contre ses voisins. */
+  protected aimSpace({ key, spot }: ItemSpot): void {
+    const room = this.rooms().find(({ id }) => id === key) ?? null;
+    this.coming.set(room);
+    const point = this.floor().landingAt(spot);
+    if (room === null || point === null) {
+      this.spacePreview.set(null);
+      return;
+    }
+    const corner = { xCm: point.xCm - room.widthCm / 2, yCm: point.yCm - room.lengthCm / 2 };
+    const reach = SPACE_MAGNET * this.floor().reachOf();
+    this.spacePreview.set(comingSpace(room, landingOf(room, corner, this.spaces(), reach)));
+  }
+
+  protected dropSpace(dropped: ItemSpot): void {
+    this.aimSpace(dropped);
+    const space = this.spacePreview();
+    this.cancelSpace();
+    this.insertSpace(space?.roomId ?? null, space);
+  }
+
+  protected cancelSpace(): void {
+    this.spacePreview.set(null);
+    this.coming.set(null);
+  }
+
+  /** Sans glisser : contre le plus à droite. */
+  addSpace(roomId: string): void {
+    this.insertSpace(roomId, besideAll(this.spaces()));
+  }
+
+  private insertSpace(roomId: string | null, at: FloorPoint | null): void {
+    if (this.canAct() && roomId !== null && at !== null) {
+      this.spaceAdded.emit({ roomId, xCm: at.xCm, yCm: at.yCm });
+    }
+  }
+
+  protected moveSpace({ number, xCm, yCm }: FloorSpace): void {
+    if (this.canAct()) {
+      this.spaceMoved.emit({ number, to: { xCm, yCm } });
+    }
+  }
+
+  removeSpace(number: number): void {
+    if (this.canAct()) {
+      this.spaceRemoved.emit(number);
+      this.elementOf("[data-element] button")?.focus();
+    }
+  }
+
   private tableFrom(key: string): SeatingTableLayout | null {
     const wanted = tableOf(key, this.models());
     return wanted === null
       ? null
-      : newTable(wanted.furniture, this.room(), this.tables(), wanted.modelId);
+      : madeFor(this.areas(), this.tables(), (space, tables) =>
+          newTable(wanted.furniture, space, tables, wanted.modelId),
+        );
   }
 
   /** Une table ordinaire ou un modèle, à un endroit libre. */
@@ -528,7 +688,13 @@ export class FloorDesigner {
   /** @param at où poser la copie ; `null` : au plus près de l'originale. */
   duplicate(key = this.selectedKey(), at: FloorPoint | null = null): void {
     const table = this.tables().find((held) => held.key === key);
-    const copy = table === undefined ? null : duplicateOf(table, this.room(), this.tables());
+    const home = table === undefined ? null : spaceAt(this.areas(), table);
+    const copy =
+      table === undefined || home === null
+        ? null
+        : madeFor([home], this.tables(), (space, tables) =>
+            duplicateOf(shifted(table, space, -1), space, tables),
+          );
     this.insert(copy === null || at === null ? copy : { ...copy, ...at });
   }
 
