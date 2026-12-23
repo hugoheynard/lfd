@@ -73,12 +73,15 @@ export class EventOffersCard {
   readonly changed = output();
 
   readonly quota = linkedSignal(() => this.event().offerQuota);
+  readonly perStaff = linkedSignal(() => this.event().offerQuotaPerStaff);
   readonly canSave = computed(
     () =>
       this.canSetQuota() &&
       !this.gesture.busy() &&
-      this.quota() !== this.event().offerQuota &&
-      (this.quota() === null || (this.quota() ?? 0) >= 0),
+      (this.quota() !== this.event().offerQuota ||
+        this.perStaff() !== this.event().offerQuotaPerStaff) &&
+      (this.quota() ?? 0) >= 0 &&
+      (this.perStaff() ?? 0) >= 0,
   );
 
   protected readonly state = signal<LoadState>('loading');
@@ -138,8 +141,9 @@ export class EventOffersCard {
     }
     const { id, version } = this.event();
     const offerQuota = this.quota();
+    const offerQuotaPerStaff = this.perStaff();
     const done = await this.gesture.run('Le quota n’a pas pu être enregistré.', () =>
-      this.api.setOfferQuota(id, { version, offerQuota }),
+      this.api.setOfferQuota(id, { version, offerQuota, offerQuotaPerStaff }),
     );
     if (done) {
       this.notify.success('Quota d’offerts enregistré.');

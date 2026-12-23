@@ -1,3 +1,4 @@
+import { OfferLinkRepository } from "../../../invitations/domain/ports/offer-link.repository.js";
 import { EventMessageRepository } from "../../../messages/domain/ports/event-message.repository.js";
 import { Listings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
@@ -112,6 +113,33 @@ class Messages extends EventMessageRepository {
   }
 }
 
+/** Un lien d'invitation suit la séance, comme un message en cours. */
+class Links extends OfferLinkRepository {
+  readonly followed: (readonly string[])[] = [];
+  add(): Promise<void> {
+    return Promise.resolve();
+  }
+  sessionOf(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  load(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  saveClosing(): Promise<void> {
+    return Promise.resolve();
+  }
+  offerOf(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  claim(): Promise<void> {
+    return Promise.resolve();
+  }
+  follow(...move: readonly [string, string, string]): Promise<void> {
+    this.followed.push(move);
+    return Promise.resolve();
+  }
+}
+
 function scene() {
   const log: string[] = [];
   const tickets = new Tickets(log);
@@ -120,6 +148,7 @@ function scene() {
   const moves = new Moves();
   const { mails, mail } = folieEventMails(new Keys(), new Signer());
   const messages = new Messages();
+  const links = new Links();
   const port = new RescheduledSessionTickets(
     tickets,
     new Listings(),
@@ -130,15 +159,17 @@ function scene() {
     new HoldersFromTickets(tickets),
     mails,
     messages,
+    links,
   );
-  return { tickets, holds, moves, mail, messages, port, log };
+  return { tickets, holds, moves, mail, messages, links, port, log };
 }
 
 describe("RescheduledSessionTickets — réémettre les billets d'une séance reportée (plan-e5, § 6.3)", () => {
   it("chaque billet valide passe reporté, un neuf naît sur la nouvelle séance, les places suivent", async () => {
-    const { port, tickets, moves, messages } = scene();
+    const { port, tickets, moves, messages, links } = scene();
 
     expect(await port.reissue(REQUEST)).toBe(3);
+    expect(links.followed).toEqual(messages.followed);
     expect(messages.followed).toEqual([
       [REQUEST.legalEntityId, REQUEST.fromSessionId, REQUEST.to.sessionId],
     ]);

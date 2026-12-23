@@ -1,0 +1,88 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Liens d’invitation"
+      subtitle="Un lien à donner à un partenaire ou à un artiste : chaque adresse y prend une place, jusqu’au nombre que vous fixez."
+    >
+      @if (canOpen()) {
+        <button titleAction foldButton emphasis="outline" icon="plus" (click)="open()" data-open>
+          Créer un lien
+        </button>
+      }
+    </fold-element-title>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des liens…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les liens n’ont pas pu être lus">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of rows(); track row.link.id) {
+          <fold-card surface="sunken">
+            <div class="content" data-link>
+              <fold-element-title
+                variant="caps"
+                [title]="row.title"
+                [subtitle]="row.subtitle"
+                [level]="3"
+              >
+                <fold-badge
+                  titleAction
+                  [content]="row.badge.label"
+                  [variant]="row.badge.variant"
+                  data-state
+                />
+              </fold-element-title>
+              <p class="note">{{ row.claimed }} · {{ row.until }}</p>
+              @if (row.link.note !== '') {
+                <p class="note">{{ row.link.note }}</p>
+              }
+              @if (row.link.url; as url) {
+                <p class="url" data-url>{{ url }}</p>
+              }
+              @if (canWrite() && row.link.closedAt === null) {
+                <div class="actions">
+                  @if (row.link.url; as url) {
+                    <button
+                      foldButton
+                      type="button"
+                      emphasis="outline"
+                      size="sm"
+                      [attr.aria-label]="'Copier le lien ' + row.title"
+                      (click)="copy(url)"
+                      data-copy
+                    >
+                      Copier le lien
+                    </button>
+                  }
+                  <button
+                    foldButton
+                    type="button"
+                    emphasis="soft"
+                    intent="neutral"
+                    size="sm"
+                    [disabled]="gesture.busy()"
+                    [attr.aria-label]="'Fermer le lien ' + row.title"
+                    (click)="close(row.link)"
+                    data-close
+                  >
+                    Fermer ce lien
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+        } @empty {
+          <p class="note" data-none>Aucun lien créé.</p>
+        }
+      }
+    }
+  </div>
+</fold-card>

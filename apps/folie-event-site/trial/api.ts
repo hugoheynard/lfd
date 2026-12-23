@@ -1,7 +1,9 @@
 import {
   FOLIE_EVENT_ACCESS_HEADER,
+  FOLIE_EVENT_INVITATION_HEADER,
   type FolieEventLiveSaleView,
   type FolieEventPublicEventView,
+  type FolieEventPublicInvitationView,
   type FolieEventPublicResaleView,
   type FolieEventPublicTicketsView,
   type FolieEventPublicTransferView,
@@ -147,6 +149,35 @@ function trialOffer(): FolieEventTransferOfferView {
   };
 }
 
+/** Le jeton du lien d'invitation de l'essai : il donne une seule place. */
+const INVITATION = 'invitation-d-essai';
+let claimed = false;
+
+/** Lire l'invitation, et y prendre la place. */
+function invitation(request: Request, pathname: string): Response | null {
+  if (request.headers.get(FOLIE_EVENT_INVITATION_HEADER) !== INVITATION) {
+    return null;
+  }
+  if (pathname.endsWith('/accept')) {
+    claimed = true;
+    return new Response(null, { status: 202 });
+  }
+  const { title, sessions, venue, minimumAge, entryConditions } = trialEvent(EVENT);
+  return Response.json(
+    {
+      state: claimed ? 'over' : 'open',
+      eventTitle: title,
+      startsAt: sessions[0]?.startsAt ?? '',
+      venueName: venue?.name ?? null,
+      ticketTypeName: { fr: 'Carré VIP' },
+      organizer: 'Société imaginaire',
+      minimumAge,
+      entryConditions,
+    } satisfies FolieEventPublicInvitationView,
+    { headers: { 'cache-control': 'no-store' } },
+  );
+}
+
 /** Proposer, reprendre, lire et accepter un billet donné. */
 function transfer(request: Request, pathname: string): Response | null {
   const access = request.headers.get(FOLIE_EVENT_ACCESS_HEADER);
@@ -269,6 +300,10 @@ function personal(request: Request, pathname: string): Response | null {
     returned = false;
     gift = 'none';
     return new Response(null, { status: 202 });
+  }
+  const invited = invitation(request, pathname);
+  if (invited !== null) {
+    return invited;
   }
   // Avant tout jeton : aucun de ces billets n'est placé (`table.ts` a répondu pour les autres).
   if (pathname.endsWith('/table')) {

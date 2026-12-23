@@ -37,6 +37,16 @@ export class OfferQuotaReachedError extends BusinessError {
   }
 }
 
+/** Chaque personne de l'équipe a sa part ; la sienne serait dépassée. */
+export class StaffOfferQuotaReachedError extends BusinessError {
+  constructor(quota: number, held: number, requested: number) {
+    super(
+      "folie_event.offers.staff_quota_reached",
+      `Chaque personne de l'équipe peut offrir ${String(quota)} billets pour cet événement, et vous en avez déjà offert ${String(held)} : il vous en reste ${String(Math.max(quota - held, 0))}, et vous en offrez ${String(requested)}. Offrez-en moins, ou demandez à relever cette limite sur la fiche de l'événement.`,
+    );
+  }
+}
+
 /** Une offre mal formée : un motif inconnu, une personne sans nom, une note trop longue. */
 export class InvalidOfferError extends DomainError {
   constructor(reason: string) {

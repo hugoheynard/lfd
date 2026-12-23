@@ -58,7 +58,11 @@ describe('EventOffersCard', () => {
     expect(card.canSave()).toBe(false);
     card.quota.set(null);
     await card.save();
-    expect(setOfferQuota).toHaveBeenCalledExactlyOnceWith('ev_1', { version: 7, offerQuota: null });
+    expect(setOfferQuota).toHaveBeenCalledExactlyOnceWith('ev_1', {
+      version: 7,
+      offerQuota: null,
+      offerQuotaPerStaff: null,
+    });
     expect(changed).toHaveBeenCalledOnce();
   });
 

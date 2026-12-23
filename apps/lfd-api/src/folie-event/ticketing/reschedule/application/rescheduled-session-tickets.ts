@@ -6,6 +6,7 @@ import {
   type RescheduledSession,
 } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
+import { OfferLinkRepository } from "../../invitations/domain/ports/offer-link.repository.js";
 import { EventMessageRepository } from "../../messages/domain/ports/event-message.repository.js";
 import { rescheduledRefundWindow } from "../../refunds/domain/rescheduled-refund-window.js";
 import { ResaleListingRepository } from "../../resale/domain/ports/resale-listing.repository.js";
@@ -49,6 +50,7 @@ export class RescheduledSessionTickets extends TicketsOfRescheduledSession {
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
     private readonly messages: EventMessageRepository,
+    private readonly links: OfferLinkRepository,
   ) {
     super();
   }
@@ -67,6 +69,7 @@ export class RescheduledSessionTickets extends TicketsOfRescheduledSession {
     );
     await this.listings.closeAll({ legalEntityId, eventId, sessionId: fromSessionId }, session.at);
     await this.messages.follow(legalEntityId, fromSessionId, to.sessionId);
+    await this.links.follow(legalEntityId, fromSessionId, to.sessionId);
     const pairs = this.reissued(valid, session);
     const [first] = pairs;
     const cancelled = await this.tickets.saveCancellations(pairs.map(({ before }) => before));

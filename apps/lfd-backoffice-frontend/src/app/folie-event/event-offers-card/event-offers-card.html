@@ -15,6 +15,15 @@
         [readOnly]="!canSetQuota()"
         [(value)]="quota"
       />
+      <fold-number-input
+        label="Et par personne de l’équipe"
+        hint="Vide : sans limite. Ses liens d’invitation y comptent."
+        optional
+        integer
+        [min]="0"
+        [readOnly]="!canSetQuota()"
+        [(value)]="perStaff"
+      />
       @if (canSetQuota()) {
         <button
           foldButton

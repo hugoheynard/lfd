@@ -59,6 +59,7 @@ function published(): Event {
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
@@ -216,8 +217,8 @@ describe("Annuler une soirée payante (plan-e5, § 6.4)", () => {
 describe("Le quota de billets offerts (plan-e2, § 5.5)", () => {
   it("s'enregistre et se journalise ; rejoué, ne s'écrit pas", async () => {
     const { events, journal, quota } = scene();
-    await quota.execute(new SetOfferQuotaCommand("e1", 30, SEEN, "marie"));
-    await quota.execute(new SetOfferQuotaCommand("e1", 30, SEEN, "marie"));
+    await quota.execute(new SetOfferQuotaCommand("e1", { offerQuota: 30 }, SEEN, "marie"));
+    await quota.execute(new SetOfferQuotaCommand("e1", { offerQuota: 30 }, SEEN, "marie"));
     expect(events.saved?.toPersistence().offerQuota).toBe(30);
     expect(journal.facts).toHaveLength(1);
     expect(journal.facts[0]).toMatchObject({

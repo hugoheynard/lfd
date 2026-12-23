@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { OfferLinkRepository } from "../invitations/domain/ports/offer-link.repository.js";
+import { PrismaOfferLinkRepository } from "../invitations/infrastructure/prisma-offer-links.js";
 import { EventMessageRepository } from "../messages/domain/ports/event-message.repository.js";
 import { PrismaEventMessageRepository } from "../messages/infrastructure/prisma-event-message.repository.js";
 import {
@@ -53,6 +55,7 @@ import { TakenSeats } from "./taken-seats.js";
 @Module({
   providers: [
     { provide: EventMessageRepository, useClass: PrismaEventMessageRepository },
+    { provide: OfferLinkRepository, useClass: PrismaOfferLinkRepository },
     { provide: TakenSeats, useClass: PrismaTakenSeats },
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },

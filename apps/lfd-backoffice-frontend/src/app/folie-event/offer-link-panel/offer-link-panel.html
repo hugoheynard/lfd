@@ -1,0 +1,77 @@
+<fold-panel-header
+  title="Créer un lien d’invitation"
+  [subtitle]="data().event.title.fr + ' · ' + data().event.number"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="offer-link" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout>
+      Qui reçoit ce lien peut le passer à d’autres : c’est le nombre de places qui le limite.
+    </fold-callout>
+    <fold-listbox
+      label="Séance"
+      required
+      placeholder="Choisir une séance"
+      [options]="sessions()"
+      [value]="chosenSession()"
+      (selectionChange)="sessionId.set($event)"
+    />
+    <fold-listbox
+      label="Tarif"
+      required
+      placeholder="Choisir un tarif"
+      [options]="ticketTypes()"
+      [value]="chosenTicketType()"
+      (selectionChange)="ticketTypeId.set($event)"
+    />
+    <fold-listbox
+      label="Motif"
+      required
+      placeholder="Choisir un motif"
+      [options]="reasons"
+      [value]="reason()"
+      (selectionChange)="reason.set($event)"
+    />
+    <fold-number-input
+      label="Nombre de places"
+      hint="Une par adresse e-mail. Un billet rendu ensuite n’en libère pas."
+      required
+      integer
+      [min]="1"
+      [max]="maxClaimsAllowed"
+      [(value)]="maxClaims"
+    />
+    <fold-date
+      label="Dernier jour"
+      hint="Le lien s’arrête aussi au début de la séance."
+      required
+      [(value)]="expiresOn"
+    />
+    <fold-textarea
+      label="Note"
+      optional
+      hint="Pour l’équipe : à qui ce lien est donné, par exemple."
+      [rows]="2"
+      [(value)]="note"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="soft" intent="neutral" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="offer-link"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Créer le lien
+  </button>
+</fold-panel-footer>

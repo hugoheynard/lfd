@@ -74,6 +74,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

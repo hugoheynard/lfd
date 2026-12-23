@@ -92,6 +92,7 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     minimumAge: null,
     entryConditions: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

@@ -1,3 +1,4 @@
+import type { OfferQuotaInput } from "../value-objects/offer-quota.js";
 import type { PartnerLogo } from "../value-objects/partner-logos.js";
 import type { ResaleSettings } from "../value-objects/resale-settings.js";
 import type { TransferRules } from "../value-objects/transfer-rules.js";
@@ -19,12 +20,12 @@ import { EventFacets } from "./event-facets.js";
  */
 export abstract class EventSettings extends EventFacets {
   /**
-   * Règle le quota d'offerts ; permis tant que l'événement n'est ni annulé ni
+   * Règle le quota d'offerts de l'événement et celui de chaque personne ; permis tant que l'événement n'est ni annulé ni
    * archivé. `false` : c'était déjà ce quota.
    *
    * @throws {InvalidOfferQuotaError} zéro, négatif ou non entier.
    */
-  setOfferQuota(value: number | null, seenVersion: number): boolean {
+  setOfferQuota(value: OfferQuotaInput, seenVersion: number): boolean {
     return this.follow(offerQuotaSet(this.state, value, seenVersion, this.title));
   }
 
@@ -75,6 +76,10 @@ export abstract class EventSettings extends EventFacets {
    */
   setPartnerLogos(value: readonly PartnerLogo[], seenVersion: number): boolean {
     return this.follow(partnerLogosSet(this.state, value, seenVersion, this.title));
+  }
+
+  get offerQuotaPerStaff(): number | null {
+    return this.state.offerQuotaPerStaff;
   }
 
   get partnerLogos(): readonly PartnerLogo[] {

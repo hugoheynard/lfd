@@ -71,6 +71,7 @@ function event(status: EventStatus): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

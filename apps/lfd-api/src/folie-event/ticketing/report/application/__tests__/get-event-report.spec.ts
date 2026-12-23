@@ -13,7 +13,7 @@ class Events extends OfferQuotas {
     this.walls.push(legalEntityIds);
     return Promise.resolve(
       eventId === "e1" && legalEntityIds.includes("arcs")
-        ? { eventId, legalEntityId: "arcs", offerQuota: null }
+        ? { eventId, legalEntityId: "arcs", title: "Années 80", offerQuota: null }
         : null,
     );
   }

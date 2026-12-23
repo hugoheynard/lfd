@@ -109,6 +109,11 @@
             />
           }
           @if (canReadGuests()) {
+            <app-fe-event-offer-links-card
+              [event]="current"
+              [revision]="ticketing()"
+              [canWrite]="canWriteGuests()"
+            />
             <app-fe-event-guests-card
               [event]="current"
               [revision]="ticketing()"

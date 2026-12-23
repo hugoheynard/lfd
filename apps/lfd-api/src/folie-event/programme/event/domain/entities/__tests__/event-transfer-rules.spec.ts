@@ -37,6 +37,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     ...rules,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },

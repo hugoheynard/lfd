@@ -175,6 +175,8 @@ export interface SetFolieEventOfferQuotaPayload {
   readonly version: number;
   /** `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Par personne de l'équipe. Absent : sa valeur reste ; `null` : sans limite. */
+  readonly offerQuotaPerStaff?: number | null | undefined;
 }
 
 /** Les billets émis par une offre, dans l'ordre des personnes. */
@@ -208,4 +210,35 @@ export interface FolieEventOfferReportView {
   readonly cancelledCount: number;
   readonly byReason: readonly FolieEventOfferByReasonView[];
   readonly byStaff: readonly FolieEventOfferByStaffView[];
+}
+
+/** Ouvrir un lien d'invitation (`plan-outils-equipe.md`, § 8) : une place par adresse. */
+export interface OpenFolieEventOfferLinkPayload {
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  /** Une valeur de `FolieEventOfferReason`. */
+  readonly reason: string;
+  readonly note: string;
+  /** De 1 à 500. */
+  readonly maxClaims: number;
+  /** Le dernier jour du lien, à Paris, compris. */
+  readonly expiresOn: string;
+}
+
+export interface FolieEventOfferLinkView {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  readonly reason: FolieEventOfferReason;
+  readonly note: string;
+  readonly maxClaims: number;
+  /** Les places prises ; un billet rendu ensuite n'en libère pas. */
+  readonly claimed: number;
+  readonly expiresAt: string;
+  /** Le nom de qui l'a créé ; `null` : la fiche n'existe plus. */
+  readonly createdBy: string | null;
+  readonly createdAt: string;
+  readonly closedAt: string | null;
+  /** L'adresse à donner ; `null` : fermé, sans le droit d'offrir, ou le site n'est pas configuré. */
+  readonly url: string | null;
 }

@@ -1,0 +1,27 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.note,
+.url {
+  margin: 0;
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+}
+
+/* L'adresse porte un jeton : longue, elle passe à la ligne et se sélectionne d'un clic. */
+.url {
+  font-size: var(--fold-text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

@@ -1,5 +1,5 @@
 import { CompanyWalls, type CompanyWall } from "../../../../programme/channels/index.js";
-import { OfferedTickets } from "../../domain/ports/offered-tickets.js";
+import { OfferedTickets, type HeldOffers } from "../../domain/ports/offered-tickets.js";
 import { TicketOfferRepository } from "../../domain/ports/ticket-offer.repository.js";
 import type { TicketOffer } from "../../domain/ticket-offer.js";
 import type { Tickets } from "../../../registration/application/__tests__/registration-doubles.js";
@@ -28,14 +28,15 @@ export class Offered extends OfferedTickets {
   ) {
     super();
   }
-  heldUnderLock(_wall: string, eventId: string): Promise<number> {
+  /** Combien, parmi eux, viennent de la personne qui offre ; tous, sauf dit autrement. */
+  byStaff: number | null = null;
+  heldUnderLock(_wall: string, eventId: string): Promise<HeldOffers> {
     this.log.push("offres verrouillées");
-    return Promise.resolve(
-      this.tickets.rows.filter((ticket) => {
-        const row = ticket.snapshot();
-        return (ticket.isValid || ticket.isUsed) && row.eventId === eventId && row.offerId !== null;
-      }).length,
-    );
+    const total = this.tickets.rows.filter((ticket) => {
+      const row = ticket.snapshot();
+      return (ticket.isValid || ticket.isUsed) && row.eventId === eventId && row.offerId !== null;
+    }).length;
+    return Promise.resolve({ total, byStaff: this.byStaff ?? total });
   }
 }
 

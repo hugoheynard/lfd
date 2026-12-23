@@ -24,6 +24,7 @@ const PERSONAL_PAGES: ReadonlySet<string> = new Set([
   '/achat',
   '/billets',
   '/billets/recevoir',
+  '/billets/invitation',
   '/billets/retrouver',
   '/invitation',
   '/convive',

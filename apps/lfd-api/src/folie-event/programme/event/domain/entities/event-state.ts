@@ -13,6 +13,8 @@ export interface EventState {
   readonly origin: EventOrigin | null;
   /** Le nombre de billets offerts au plus ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Le nombre de billets que chaque personne de l'équipe peut offrir ; `null` : sans limite. */
+  readonly offerQuotaPerStaff: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
   /** Les billets payés et gratuits se cèdent à quelqu'un d'autre. */
@@ -34,6 +36,7 @@ export function newState(content: EventContent, origin: EventOrigin | null = nul
     standing: DRAFT,
     origin,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     ...DEFAULT_TRANSFER_RULES,
     resale: DEFAULT_RESALE_SETTINGS,

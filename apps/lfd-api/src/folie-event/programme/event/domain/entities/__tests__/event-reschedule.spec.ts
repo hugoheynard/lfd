@@ -74,6 +74,7 @@ function event(status: EventStatus, sessions: readonly Session[] = [S1]): Event 
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

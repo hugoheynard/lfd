@@ -916,6 +916,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.offer_link.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a créé un lien d'invitation à une soirée de Folie Event : ses places comptent dans sa part d'offerts (`folie_event.offer_link`, documentation/folie-event/plan-outils-equipe.md, § 8). Le lien ne s'efface pas, il se ferme ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.promo_code.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -139,6 +139,22 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         },
       };
     },
+  [routeKey("folie-event/ticketing/invitations/http/admin-offer-links.controller.ts", "open")]:
+    async ({ ctx }) => {
+      const event = await writtenTo(ctx, 954);
+      return {
+        sub: STAFF,
+        path: `${ROOT}/events/${event.id}/offer-links`,
+        body: {
+          sessionId: event.sessionId,
+          ticketTypeId: event.ticketTypeId,
+          reason: "partner",
+          note: "",
+          maxClaims: 5,
+          expiresOn: addDays(instantToLocal(new Date()).day, 2),
+        },
+      };
+    },
   [routeKey("folie-event/ticketing/messages/http/admin-event-messages.controller.ts", "send")]:
     async ({ ctx }) => {
       const event = await writtenTo(ctx, 952);

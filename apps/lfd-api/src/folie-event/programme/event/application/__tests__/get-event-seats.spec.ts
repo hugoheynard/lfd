@@ -67,6 +67,7 @@ function record(): EventRecord {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

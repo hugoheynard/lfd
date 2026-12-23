@@ -124,6 +124,8 @@ export type CancelEventBody = z.infer<typeof cancelEventSchema>;
 export const offerQuotaSchema = z.strictObject({
   version: seenVersionSchema,
   offerQuota: z.number().int().nullable(),
+  /** Absent : la limite par personne garde sa valeur. */
+  offerQuotaPerStaff: z.number().int().nullable().optional(),
 }) satisfies z.ZodType<SetFolieEventOfferQuotaPayload>;
 export type OfferQuotaBody = z.infer<typeof offerQuotaSchema>;
 

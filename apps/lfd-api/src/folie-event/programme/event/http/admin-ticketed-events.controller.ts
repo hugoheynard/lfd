@@ -126,7 +126,7 @@ export class AdminTicketedEventsController {
     );
   }
 
-  /** Le nombre de billets que l'équipe peut offrir pour l'événement. */
+  /** Le nombre de billets que l'équipe peut offrir pour l'événement, et par personne. */
   @Put(":id/offer-quota")
   @HttpCode(204)
   @Idempotent("pose une valeur : rejouée, le même quota ne s'écrit ni ne se journalise")
@@ -136,7 +136,7 @@ export class AdminTicketedEventsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<SetOfferQuotaCommand, void>(
-      new SetOfferQuotaCommand(id, body.offerQuota, body.version, staffUserId),
+      new SetOfferQuotaCommand(id, body, body.version, staffUserId),
     );
   }
 

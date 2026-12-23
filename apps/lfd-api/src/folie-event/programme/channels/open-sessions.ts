@@ -37,6 +37,8 @@ export interface OpenSession {
   readonly venueName: string | null;
   /** Le nombre de billets offerts au plus, pour tout l'événement ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Et par personne de l'équipe ; `null` : sans limite. */
+  readonly offerQuotaPerStaff: number | null;
   /** La durée d'une sélection, le sort d'un paiement tardif, le taux de l'événement. */
   readonly payment: OpenSessionPayment;
   /** Comment les billets payés se revendent (`plan-e6.md`, § 6.1). */

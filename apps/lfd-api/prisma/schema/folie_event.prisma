@@ -129,6 +129,8 @@ model FolieEventEvent {
   archiveReason          FolieEventArchiveReason?  @map("archive_reason")
   /// Le nombre de billets offerts au plus ; `null` : sans quota. Positif (`event_offer_quota_positive`, en SQL).
   offerQuota             Int?                      @map("offer_quota")
+  /// Le nombre de billets que chaque personne de l'équipe peut offrir ; `null` : sans limite. Positif (en SQL).
+  offerQuotaPerStaff     Int?                      @map("offer_quota_per_staff")
   /// Le taux de TVA des tarifs, en pourcentage (`5.5`) ; `null` : chaque tarif payant porte le sien. De 0 à 100 (en SQL).
   vatRatePercent         Decimal?                  @map("vat_rate_percent") @db.Decimal(5, 2)
   /// La durée d'une sélection, de 5 à 30 minutes (en SQL).
@@ -220,6 +222,8 @@ model FolieEventSession {
   resaleListings         FolieEventResaleListing[]
   /// Les messages envoyés à ses inscrits (la billetterie).
   messages FolieEventEventMessage[]
+  /// Les liens d'invitation qui donnent une place à cette séance (la billetterie).
+  offerLinks FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -256,6 +260,8 @@ model FolieEventTicketType {
   tickets        FolieEventTicket[]
   /// Les places gardées à ce tarif (la billetterie).
   seatHolds      FolieEventSeatHold[]
+  /// Les liens d'invitation qui donnent ce tarif (la billetterie).
+  offerLinks FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([templateId])
@@ -655,6 +661,8 @@ model FolieEventTicketOffer {
   ticket          FolieEventTicket?
   /// Les réémissions de son billet, à chaque report.
   reissuedTickets FolieEventTicket[] @relation("ReissuedOfferTickets")
+  /// La prise d'un lien d'invitation qui l'a faite ; aucune : l'équipe l'a offerte elle-même.
+  linkClaim FolieEventOfferLinkClaim?
 
   @@index([legalEntityId, eventId])
   @@map("ticket_offer")
@@ -1300,5 +1308,49 @@ model FolieEventEventMessageRecipient {
 
   @@id([messageId, addressPrint])
   @@map("event_message_recipient")
+  @@schema("folie_event")
+}
+
+/// Un lien d'invitation (`documentation/folie-event/plan-outils-equipe.md`, § 8).
+/// Il se ferme ; il ne se réécrit ni ne s'efface (`offer_link_is_kept`, en SQL).
+model FolieEventOfferLink {
+  id            String                     @id
+  legalEntityId String                     @map("legal_entity_id")
+  eventId       String                     @map("event_id")
+  /// Suit la séance qui la remplace, à un report.
+  sessionId     String                     @map("session_id")
+  ticketTypeId  String                     @map("ticket_type_id")
+  /// `artist`, `press`, `partner`, `commercial` ou `other` (en SQL).
+  reason        String
+  note          String
+  /// De 1 à 500 (en SQL).
+  maxClaims     Int                        @map("max_claims")
+  expiresAt     DateTime                   @map("expires_at") @db.Timestamptz(3)
+  /// La fiche staff de qui l'a créé, au quota de qui comptent ses places ; aucune clé (autre bloc).
+  createdBy     String                     @map("created_by")
+  createdAt     DateTime                   @map("created_at") @db.Timestamptz(3)
+  closedAt      DateTime?                  @map("closed_at") @db.Timestamptz(3)
+  session       FolieEventSession          @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ticketType    FolieEventTicketType       @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  claims        FolieEventOfferLinkClaim[]
+
+  @@index([legalEntityId, eventId])
+  @@index([sessionId])
+  @@index([ticketTypeId])
+  @@map("offer_link")
+  @@schema("folie_event")
+}
+
+/// Une place prise par un lien : une par adresse, dont seule l'empreinte est gardée.
+model FolieEventOfferLinkClaim {
+  linkId       String                @map("link_id")
+  addressPrint String                @map("address_print")
+  offerId      String                @unique @map("offer_id")
+  claimedAt    DateTime              @map("claimed_at") @db.Timestamptz(3)
+  link         FolieEventOfferLink   @relation(fields: [linkId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  offer        FolieEventTicketOffer @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([linkId, addressPrint])
+  @@map("offer_link_claim")
   @@schema("folie_event")
 }

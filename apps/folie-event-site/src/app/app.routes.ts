@@ -25,6 +25,12 @@ export const routes: Routes = [
       import('./receive-ticket-page/receive-ticket-page').then((m) => m.ReceiveTicketPage),
   },
   {
+    path: 'billets/invitation',
+    title: 'Vous êtes invité — Folie Event',
+    loadComponent: () =>
+      import('./accept-invitation-page/accept-invitation-page').then((m) => m.AcceptInvitationPage),
+  },
+  {
     path: 'billets/retrouver',
     title: 'Retrouver mes billets — Folie Event',
     loadComponent: () =>

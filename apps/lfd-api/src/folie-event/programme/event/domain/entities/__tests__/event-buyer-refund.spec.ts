@@ -32,6 +32,7 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore,
     transferAllowed: true,
     transferInvitations: false,
