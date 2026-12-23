@@ -2,13 +2,13 @@
 
 /** Les billets d'une origine, comptés une fois par vente : un réémis prend la place de son billet d'avant. */
 export interface FolieEventReportTally {
-  /** Les billets émis à l'origine, sans les réémis d'un report. */
+  /** Les places émises à l'origine, sans les réémis d'un report ; une place revendue en reste une. */
   readonly issued: number;
   /** Ceux qui tiennent encore : valides ou entrés. */
   readonly standing: number;
   /** Ceux qui sont entrés à la porte. */
   readonly used: number;
-  /** Ceux qui sont annulés, sauf par un report (leur réémis les remplace). */
+  /** Ceux qui sont annulés, sauf par un report, un don ou une revente (un autre billet les remplace). */
   readonly cancelled: number;
   /** La valeur de ceux qui tiennent : le prix payé, la valeur de l'offre, rien pour un gratuit. */
   readonly valueCents: number;
@@ -22,6 +22,15 @@ export interface FolieEventReportRateFigures {
   readonly collectedCents: number;
   /** Ce que les décisions de remboursement rendent à ce taux. */
   readonly refundDecidedCents: number;
+}
+
+/** Les billets revendus d'un client à un autre (`plan-e6.md`, § 6.6). */
+export interface FolieEventReportResales {
+  readonly count: number;
+  /** Ce que les acheteurs ont payé, déjà compté dans la recette. */
+  readonly soldCents: number;
+  /** Ce qui est dû aux vendeurs, remboursé ou non. */
+  readonly dueCents: number;
 }
 
 /** Les compteurs de la porte, toutes séances de l'événement. */
@@ -65,6 +74,7 @@ export interface FolieEventReportView {
     readonly free: FolieEventReportTally;
     readonly reissued: number;
     readonly refunded: number;
+    readonly resold: FolieEventReportResales;
   };
   readonly presence: FolieEventReportPresence;
   readonly revenue: FolieEventReportRevenue;

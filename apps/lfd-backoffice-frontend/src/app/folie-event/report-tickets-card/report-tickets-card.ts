@@ -24,7 +24,7 @@ const COLUMNS: readonly FoldTableColumn<TicketsRow>[] = [
 
 /**
  * **Les billets du bilan**, par origine. Un billet reporté se compte une fois ;
- * les réémis et les remboursés se disent donc à part, hors du tableau.
+ * les réémis, les revendus et les remboursés se disent donc à part, hors du tableau.
  */
 @Component({
   selector: 'app-fe-report-tickets-card',
@@ -51,6 +51,12 @@ export class ReportTicketsCard {
     return count > 1
       ? `${String(count)} billets réémis après un report : ils remplacent les billets d’avant et ne s’ajoutent pas aux émis.`
       : '1 billet réémis après un report : il remplace le billet d’avant et ne s’ajoute pas aux émis.';
+  });
+  /** La place compte une fois : ce qui a changé de mains se dit à part, et n'ajoute rien à la recette. */
+  protected readonly resold = computed(() => {
+    const { count, soldCents, dueCents } = this.tickets().resold;
+    const what = count > 1 ? `${String(count)} billets revendus` : '1 billet revendu';
+    return `${what} d’un client à un autre : ${formatCents(soldCents)} payés par les acheteurs, ${formatCents(dueCents)} pour les vendeurs. La recette les compte déjà.`;
   });
   protected readonly refunded = computed(() => {
     const count = this.tickets().refunded;

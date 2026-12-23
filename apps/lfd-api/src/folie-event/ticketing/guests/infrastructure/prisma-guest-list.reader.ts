@@ -182,6 +182,7 @@ export class PrismaGuestListReader extends GuestListReader {
           cancelledAt: ticket.cancelledAt,
           enteredAt: ticket.firstEntryAt,
           given: ticket.cancellationReason === "transferred",
+          resold: ticket.cancellationReason === "resold",
           holder:
             ticket.transferId === null
               ? null

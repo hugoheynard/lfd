@@ -5,7 +5,10 @@
  * vendeur est remboursé une fois, du montant promis.
  */
 import type {
+  FolieEventGuestsPageView,
   FolieEventRefundDueView,
+  FolieEventReportView,
+  FolieEventResalesPageView,
   SetFolieEventResalePayload,
 } from "@lfd/backoffice-contracts";
 import type {
@@ -21,7 +24,7 @@ import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { cardProvidersOverride } from "./card-payments.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
-import { cancelTicket } from "./folie-event-guests-scene.js";
+import { PAUL_SUB, cancelTicket, hirePaul } from "./folie-event-guests-scene.js";
 import {
   HOLD_MINUTES,
   linkAccount,
@@ -41,12 +44,13 @@ import {
 } from "./folie-event-purchases-scene.js";
 import { enter, purchaseAccess } from "./folie-event-refund-wishes-scene.js";
 import { ACCESS_HEADER, TICKETS, myTickets, nextIp } from "./folie-event-registration-scene.js";
-import { eventScene, poster } from "./folie-event-scene.js";
+import { MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
 import {
   EVENTS,
   PUBLIC,
   put,
   read,
+  readyEvent,
   takenInBase,
   type ReadyEvent,
 } from "./folie-event-seats-scene.js";
@@ -63,6 +67,7 @@ const AT_PAID_PRICE: Resale = {
 const clock = new FixedClock(new Date());
 let ctx: E2eContext;
 let arcs: string;
+let isere: string;
 let image: string;
 
 beforeAll(async () => {
@@ -80,7 +85,7 @@ afterAll(async () => {
 beforeEach(async () => {
   clock.set(new Date());
   await ctx.reset();
-  ({ arcs } = await eventScene(ctx));
+  ({ arcs, isere } = await eventScene(ctx));
   image = await poster(ctx, 961);
   await linkAccount(ctx, arcs);
 });
@@ -478,5 +483,68 @@ describe("Folie Event — l'argent du vendeur", () => {
     clock.set(new Date(clock.now().getTime() + 60 * MINUTE_MS));
     await relayAll();
     expect(await decisionsOf(seller.purchaseId)).toEqual([refundOf(1_000)]);
+  });
+});
+
+describe("Folie Event — les reventes vues par l'équipe", () => {
+  it("la liste dit qui vend, qui a acheté et si le vendeur est remboursé ; le bilan compte une place", async () => {
+    const event = await reselling(2, { price: "seller", feeCents: 100 });
+    const seller = await selling(event, 1_200);
+    clock.set(new Date(clock.now().getTime() + MINUTE_MS));
+    const waiting = await selling(event, 1_000);
+    const buyer = await payingResale(event);
+    await settled(ctx, buyer);
+    await relayAll();
+    await holdResale(event, await opened(ctx, event)).expect(202);
+
+    const resales = (query = "") => admin().get(`${EVENTS}/${event.id}/resales${query}`);
+    const page = jsonBody<FolieEventResalesPageView>(await resales().expect(200));
+    expect(page.total).toBe(2);
+    expect(page.items).toEqual([
+      expect.objectContaining({
+        id: (await listingOf(waiting)).id,
+        state: "listed",
+        sale: null,
+      }),
+      expect.objectContaining({
+        id: (await listingOf(seller)).id,
+        state: "sold",
+        askedCents: 1_200,
+        heldUntil: null,
+        sale: { buyerName: "Ana Lopez", soldCents: 1_200, dueCents: 1_100, refunded: true },
+      }),
+    ]);
+    expect(page.items[0]?.heldUntil).toMatch(/T/u);
+    const second = jsonBody<FolieEventResalesPageView>(
+      await resales("?offset=1&limit=1").expect(200),
+    );
+    expect(second.items.map(({ state }) => state)).toEqual(["sold"]);
+
+    const report = jsonBody<FolieEventReportView>(
+      await admin().get(`${EVENTS}/${event.id}/report`).expect(200),
+    );
+    expect(report.tickets).toMatchObject({
+      sold: { issued: 2, standing: 2, cancelled: 0, valueCents: PRICE_CENTS + 1_200 },
+      resold: { count: 1, soldCents: 1_200, dueCents: 1_100 },
+    });
+    expect(report.revenue).toMatchObject({
+      collectedCents: 2 * PRICE_CENTS + 1_200,
+      refundDecidedCents: 1_100,
+    });
+
+    const guests = jsonBody<FolieEventGuestsPageView>(
+      await admin().get(`${EVENTS}/${event.id}/guests`).expect(200),
+    );
+    expect(guests.items.find(({ id }) => id === seller.purchaseId)?.tickets).toEqual([
+      expect.objectContaining({ state: "cancelled", resold: true, given: false }),
+    ]);
+  });
+
+  it("hors du mur, ou sans le droit des inscrits : rien ne se lit", async () => {
+    await hirePaul(ctx, [arcs]);
+    const theirs = await readyEvent(ctx, isere, image);
+    await ctx.asSub(PAUL_SUB).get(`${EVENTS}/${theirs.id}/resales`).expect(404);
+    await ctx.asSub(MARIE_SUB).get(`${EVENTS}/${theirs.id}/resales`).expect(403);
+    await admin().get(`${EVENTS}/inconnu/resales`).expect(404);
   });
 });

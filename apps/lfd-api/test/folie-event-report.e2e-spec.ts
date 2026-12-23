@@ -169,6 +169,7 @@ describe("Folie Event — le bilan d'un événement", () => {
       free: { issued: 0, standing: 0, used: 0, cancelled: 0, valueCents: 0 },
       reissued: 0,
       refunded: 1,
+      resold: { count: 0, soldCents: 0, dueCents: 0 },
     });
     expect(decided.revenue.byRate).toEqual([
       {

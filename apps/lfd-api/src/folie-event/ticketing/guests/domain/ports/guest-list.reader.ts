@@ -15,6 +15,8 @@ export interface GuestTicket {
   readonly enteredAt: Date | null;
   /** Annulé parce que donné : un autre billet de la ligne le remplace. */
   readonly given: boolean;
+  /** Annulé parce que revendu : la place est à un autre client, d'une autre commande. */
+  readonly resold: boolean;
   /** Qui l'a reçu, s'il a été donné ; `null` : il est à la personne de la ligne. */
   readonly holder: { readonly name: string; readonly email: string } | null;
   /** Qui vient avec ce billet ; `null` : non attribué. */

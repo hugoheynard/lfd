@@ -1,7 +1,8 @@
 # Folie Event — E6 : céder et revendre son billet
 
-> 🚧 **Bâti au 2026-12-23 : céder (E6.2), mettre en vente (E6.3), acheter une revente et rembourser le
-> vendeur (E6.4). Reste le suivi au back-office (E6.5).**
+> ✅ **Bâti le 2026-12-23, les cinq lots** : céder, mettre en vente, acheter une revente, rembourser le
+> vendeur, suivre au back-office. **Pas encore ouvert au public** : il manque l'accord de
+> l'expert-comptable et une ligne aux conditions de vente (§ 3), une vraie carte de test et Safari.
 > Les huit propositions du § 3 sont **actées par Hugo le 2026-12-23**. Il suit [`plan-e5.md`](plan-e5.md) (rembourser,
 > reporter) et précise le § 4.8 de [`concept.md`](concept.md).
 
@@ -232,8 +233,15 @@ rendu. L'e-mail au vendeur part avec la décision, pas avant.
 
 - **Factures** : l'acheteur a la sienne, au prix payé ; le vendeur a un avoir du montant rendu. En
   « prix du moment » à 35 € sur un billet payé 20 € : 20 − 20 + 35 = 35 € encaissés pour une place.
-- **Le bilan** comptera une revente à part : ni une annulation ordinaire, ni une place de plus. 🚧 E6.5 :
-  aujourd'hui, une revente y compte un billet émis et un annulé de plus ; l'argent, lui, y est juste.
+- **Le bilan** compte une revente à part : ni une annulation ordinaire, ni une place de plus. L'ancien
+  billet se retire des émis et des annulés ; `tickets.resold` dit combien de billets ont changé de mains,
+  ce que les acheteurs ont payé et ce qui revient aux vendeurs. La recette les compte déjà : ces montants
+  ne s'y ajoutent pas.
+- **La liste des reventes** (`GET admin/events/:id/resales`, droit des inscrits), sur la page
+  « Remboursements » de l'événement : celles en vente d'abord, dans l'ordre où elles partiront, puis les
+  plus récentes ; qui vend, à quelles conditions, qui a acheté, et si le vendeur est remboursé.
+- **La liste des inscrits** dit « Donné » avec le nom et l'adresse du nouveau porteur, et « Revendu » ;
+  la porte reçoit les deux (`given`, `resold`), au lieu de « annulé ».
 - **Le journal et l'export fiscal** voient une annulation et une vente, chacune avec son numéro. Les
   listes fermées de motifs (`ticket.mapper.ts`, `fiscal-export-labels.ts`, `credit-note-reasons.ts`)
   connaissent `resold` : un motif inconnu ferait échouer tout l'export.
@@ -256,13 +264,13 @@ inchangés, après chacun.
 
 ## 9. Les lots
 
-| Lot  | Contenu                                                                                             | On peut alors              |
-| ---- | --------------------------------------------------------------------------------------------------- | -------------------------- |
-| E6.1 | ✅ Les réglages, leur écran                                                                         | décider par événement      |
-| E6.2 | ✅ La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte    | **donner son billet**      |
-| E6.3 | ✅ La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe         | voir qui veut revendre     |
-| E6.4 | ✅ L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée | **revendre sans l'équipe** |
-| E6.5 | Le back-office : les annonces, les reventes au bilan, le porteur d'un billet cédé dans les inscrits | suivre et dépanner         |
+| Lot  | Contenu                                                                                                | On peut alors              |
+| ---- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
+| E6.1 | ✅ Les réglages, leur écran                                                                            | décider par événement      |
+| E6.2 | ✅ La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte       | **donner son billet**      |
+| E6.3 | ✅ La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe            | voir qui veut revendre     |
+| E6.4 | ✅ L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée    | **revendre sans l'équipe** |
+| E6.5 | ✅ Le back-office : les annonces, les reventes au bilan, le porteur d'un billet cédé dans les inscrits | suivre et dépanner         |
 
 E6.2 ne bouge pas d'argent : il peut partir le premier. E6.3 ne s'ouvre pas au public sans E6.4.
 

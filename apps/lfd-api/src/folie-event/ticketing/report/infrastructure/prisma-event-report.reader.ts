@@ -7,9 +7,17 @@ import {
   type MoneyFigures,
   type PresenceFigures,
   type RateFigures,
+  type ResaleFigures,
   type TicketTally,
 } from "../domain/ports/event-report.reader.js";
-import { moneyOf, presenceOf, ratesOf, refundedTicketsOf, ticketsOf } from "./event-report.sql.js";
+import {
+  moneyOf,
+  presenceOf,
+  ratesOf,
+  refundedTicketsOf,
+  resalesOf,
+  ticketsOf,
+} from "./event-report.sql.js";
 
 /** Une origine de billet, telle que la requête la range. */
 type TicketKind = "sold" | "offered" | "free";
@@ -22,7 +30,7 @@ interface TallyRow extends TicketTally {
 const NO_TICKET: TicketTally = { issued: 0, standing: 0, used: 0, cancelled: 0, valueCents: 0 };
 
 /**
- * Le bilan en cinq requêtes de comptage, toutes sur `folie_event`, la société
+ * Le bilan en six requêtes de comptage, toutes sur `folie_event`, la société
  * dans chaque `where` : rien ne se charge pour être compté en mémoire.
  */
 @Injectable()
@@ -37,6 +45,9 @@ export class PrismaEventReportReader extends EventReportReader {
     );
     const [refunded] = await this.prisma.$queryRaw<readonly { readonly count: number }[]>(
       refundedTicketsOf(eventId, legalEntityId),
+    );
+    const [resales] = await this.prisma.$queryRaw<readonly ResaleFigures[]>(
+      resalesOf(eventId, legalEntityId),
     );
     const [presence] = await this.prisma.$queryRaw<readonly PresenceFigures[]>(
       presenceOf(eventId, legalEntityId),
@@ -53,6 +64,7 @@ export class PrismaEventReportReader extends EventReportReader {
       free: tallyOf(tallies, "free"),
       reissued: tallies.reduce((sum, row) => sum + row.reissued, 0),
       refundedTickets: refunded?.count ?? 0,
+      resales: resales ?? { count: 0, soldCents: 0, dueCents: 0 },
       presence: presence ?? { ticketEntries: 0, walkIns: 0, exits: 0 },
       rates,
       money: money ?? EMPTY_MONEY,

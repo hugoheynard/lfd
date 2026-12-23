@@ -1,9 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { FolieEventResaleListing as ListingRow } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
-import { RESALE_PRICES } from "../../../programme/channels/index.js";
-import { oneOf } from "../../tickets/infrastructure/ticket.mapper.js";
 import {
   ResaleListingReader,
   type FreeListingsScope,
@@ -14,29 +11,8 @@ import {
   type ListingsScope,
   type SessionListings,
 } from "../domain/ports/resale-listing.repository.js";
-import {
-  ResaleListing,
-  type ResaleListingSnapshot,
-  type ResaleListingState,
-} from "../domain/resale-listing.js";
-
-const STATES: readonly ResaleListingState[] = ["listed", "withdrawn", "closed", "sold"];
-
-/** Une garde qui tient encore son annonce. */
-const LIVE_HOLD = { state: { in: ["held", "paying"] } };
-
-function snapshotOf(row: ListingRow): ResaleListingSnapshot {
-  const { soldCents, dueCents, soldPurchaseId, ...others } = row;
-  return {
-    ...others,
-    price: oneOf(RESALE_PRICES, row.price, "folie_event.resale_listing.price"),
-    state: oneOf(STATES, row.state, "folie_event.resale_listing.state"),
-    sale:
-      soldCents === null || dueCents === null || soldPurchaseId === null
-        ? null
-        : { soldCents, dueCents, purchaseId: soldPurchaseId },
-  };
-}
+import { ResaleListing, type ResaleListingSnapshot } from "../domain/resale-listing.js";
+import { listingSnapshotOf, LIVE_HOLD } from "./resale-listing.mapper.js";
 
 function saleColumns({ sale }: ResaleListingSnapshot) {
   return {
@@ -137,7 +113,7 @@ export class PrismaResaleListingRepository extends ResaleListingRepository {
       where: { id: { in: locked.map(({ id }) => id) } },
       orderBy: [{ listedAt: "asc" }, { id: "asc" }],
     });
-    return rows.map((row) => ResaleListing.restore(snapshotOf(row)));
+    return rows.map((row) => ResaleListing.restore(listingSnapshotOf(row)));
   }
 
   async closeAll({ legalEntityId, eventId, sessionId }: ListingsScope, at: Date): Promise<number> {
@@ -166,14 +142,14 @@ export class PrismaResaleListingReader extends ResaleListingReader {
     const rows = await this.prisma.folieEventResaleListing.findMany({
       where: { ticketId: { in: [...ticketIds] }, state: "listed" },
     });
-    return new Map(rows.map((row) => [row.ticketId, snapshotOf(row)]));
+    return new Map(rows.map((row) => [row.ticketId, listingSnapshotOf(row)]));
   }
 
   async soldOf(ticketIds: readonly string[]): Promise<ReadonlyMap<string, ResaleListingSnapshot>> {
     const rows = await this.prisma.folieEventResaleListing.findMany({
       where: { ticketId: { in: [...ticketIds] }, state: "sold" },
     });
-    return new Map(rows.map((row) => [row.ticketId, snapshotOf(row)]));
+    return new Map(rows.map((row) => [row.ticketId, listingSnapshotOf(row)]));
   }
 
   async freeOf({
@@ -194,12 +170,12 @@ export class PrismaResaleListingReader extends ResaleListingReader {
       },
       orderBy: [{ listedAt: "asc" }, { id: "asc" }],
     });
-    return rows.map(snapshotOf);
+    return rows.map(listingSnapshotOf);
   }
 
   async byId(listingId: string): Promise<ResaleListingSnapshot | null> {
     const row = await this.prisma.folieEventResaleListing.findUnique({ where: { id: listingId } });
-    return row === null ? null : snapshotOf(row);
+    return row === null ? null : listingSnapshotOf(row);
   }
 
   sessionsWithListings(): Promise<readonly SessionWithListings[]> {

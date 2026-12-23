@@ -2951,6 +2951,12 @@ export type {
   SetFolieEventTransferPayload,
 } from "./folie-event/event.js";
 export type {
+  FolieEventResaleSaleView,
+  FolieEventResalesPageView,
+  FolieEventResaleState,
+  FolieEventResaleView,
+} from "./folie-event/resales.js";
+export type {
   DeclareFolieEventPromoCodePayload,
   FolieEventCardAccountsView,
   FolieEventFunnelCountView,
@@ -3038,6 +3044,7 @@ export type {
 export type {
   FolieEventReportPresence,
   FolieEventReportPresenceFigures,
+  FolieEventReportResales,
   FolieEventReportRateFigures,
   FolieEventReportRateRevenue,
   FolieEventReportRevenue,

@@ -29,8 +29,13 @@ describe('ReportTicketsCard', () => {
     const some = await render({ reissued: 3, refunded: 1 });
     expect(some.querySelector('[data-reissued]')?.textContent).toContain('3 billets réémis');
     expect(some.querySelector('[data-refunded]')?.textContent).toContain('1 billet dont');
+    const sold = await render({ resold: { count: 2, soldCents: 3500, dueCents: 3000 } });
+    expect(sold.querySelector('[data-resold]')?.textContent?.replace(/\s/gu, ' ')).toContain(
+      '2 billets revendus d’un client à un autre : 35,00 € payés par les acheteurs, 30,00 €',
+    );
     const none = await render({ reissued: 0, refunded: 0 });
     expect(none.querySelector('[data-reissued]')).toBeNull();
     expect(none.querySelector('[data-refunded]')).toBeNull();
+    expect(none.querySelector('[data-resold]')).toBeNull();
   });
 });

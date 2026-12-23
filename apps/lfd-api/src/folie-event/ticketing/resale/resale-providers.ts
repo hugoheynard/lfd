@@ -6,6 +6,7 @@ import { PrismaSeatStockLocks } from "../seats/infrastructure/prisma-seat-stock-
 import { PrismaTakenSeats } from "../seats/infrastructure/prisma-taken-seats.js";
 import { CloseEndedListingsHandler } from "./application/close-ended-listings.js";
 import { HoldResaleTicketsHandler } from "./application/hold-resale-tickets.js";
+import { ListEventResalesHandler } from "./application/list-event-resales.js";
 import { ListTicketHandler } from "./application/list-ticket.js";
 import { LiveListings } from "./application/live-listings.js";
 import { RefundSoldListing } from "./application/refund-sold-listing.js";
@@ -15,10 +16,13 @@ import { ResoldTickets } from "./application/resold-tickets.js";
 import { RetryResaleRefundHandler } from "./application/retry-resale-refund.js";
 import { TicketResaleViews } from "./application/ticket-resale-views.js";
 import { WithdrawListingHandler } from "./application/withdraw-listing.js";
+import { EventResalesReader } from "./domain/ports/event-resales.reader.js";
 import { ResaleListingReader } from "./domain/ports/resale-listing.reader.js";
 import { ResaleListingRepository } from "./domain/ports/resale-listing.repository.js";
+import { AdminEventResalesController } from "./http/admin-event-resales.controller.js";
 import { AdminResaleRefundsController } from "./http/admin-resale-refunds.controller.js";
 import { PublicResaleController } from "./http/public-resale.controller.js";
+import { PrismaEventResalesReader } from "./infrastructure/prisma-event-resales.reader.js";
 import {
   PrismaResaleListingReader,
   PrismaResaleListingRepository,
@@ -28,6 +32,7 @@ import {
 export const TICKET_RESALE_CONTROLLERS: readonly Type[] = [
   PublicResaleController,
   AdminResaleRefundsController,
+  AdminEventResalesController,
 ];
 
 export const TICKET_RESALE_PROVIDERS: readonly Provider[] = [
@@ -46,4 +51,6 @@ export const TICKET_RESALE_PROVIDERS: readonly Provider[] = [
   ResaleRefunds,
   RefundSoldListing,
   RetryResaleRefundHandler,
+  { provide: EventResalesReader, useClass: PrismaEventResalesReader },
+  ListEventResalesHandler,
 ];

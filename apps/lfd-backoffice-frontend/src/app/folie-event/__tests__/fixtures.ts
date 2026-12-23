@@ -173,6 +173,7 @@ export function guestTicket(
     cancelledAt: null,
     enteredAt: null,
     given: false,
+    resold: false,
     holder: null,
     attendee: null,
     ...change,

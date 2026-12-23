@@ -3,6 +3,7 @@ import type {
   AttributeFolieEventTicketPayload,
   CancelFolieEventTicketPayload,
   FolieEventGuestsPageView,
+  FolieEventResalesPageView,
   FolieEventOfferedTicketsView,
   FolieEventOfferReportView,
   FolieEventSeatsView,
@@ -38,6 +39,17 @@ export class TicketingService {
     const text = q.trim();
     return this.api.get([EVENTS, eventId, 'guests'], {
       q: text === '' ? undefined : text,
+      offset: String(offset),
+      limit: String(limit),
+    });
+  }
+
+  /** Les reventes : celles en vente d'abord, puis les plus récentes. */
+  resales(
+    eventId: string,
+    { offset, limit }: { readonly offset: number; readonly limit: number },
+  ): Promise<FolieEventResalesPageView> {
+    return this.api.get([EVENTS, eventId, 'resales'], {
       offset: String(offset),
       limit: String(limit),
     });

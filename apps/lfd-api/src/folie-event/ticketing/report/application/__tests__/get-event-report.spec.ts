@@ -27,6 +27,7 @@ const FIGURES: EventReportFigures = {
   free: NONE,
   reissued: 0,
   refundedTickets: 0,
+  resales: { count: 0, soldCents: 0, dueCents: 0 },
   presence: { ticketEntries: 0, walkIns: 0, exits: 0 },
   rates: [{ vatRatePercent: 5.5, collectedCents: 3000, refundDecidedCents: 0 }],
   money: {

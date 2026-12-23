@@ -8,15 +8,20 @@ import { Prisma } from "../../../../platform/database/client/client.js";
  * qui est annulé autrement, quel que soit le nombre de reports. Un billet donné
  * (`transferred`) suit la même règle : ni une vente, ni une annulation. « Réémis »
  * ne compte que les reports : chacun annule un billet sous `rescheduled`.
+ *
+ * Une revente (`resold`, `plan-e6.md`, § 6.6) annule un billet et en émet un autre
+ * pour la même place : l'ancien se retire des émis et des annulés, et la place
+ * compte une fois, au prix du dernier acheteur.
  */
 export function ticketsOf(eventId: string, legalEntityId: string): Prisma.Sql {
   return Prisma.sql`
     SELECT k."kind",
-           (count(*) FILTER (WHERE k."reissued_from" IS NULL))::int AS "issued",
+           (count(*) FILTER (WHERE k."reissued_from" IS NULL)
+            - count(*) FILTER (WHERE k."cancellation_reason" = 'resold'))::int AS "issued",
            (count(*) FILTER (WHERE k."state" IN ('valid', 'used')))::int AS "standing",
            (count(*) FILTER (WHERE k."state" = 'used'))::int AS "used",
            (count(*) FILTER (WHERE k."state" = 'cancelled'
-                              AND k."cancellation_reason" NOT IN ('rescheduled', 'transferred')))::int AS "cancelled",
+                              AND k."cancellation_reason" NOT IN ('rescheduled', 'transferred', 'resold')))::int AS "cancelled",
            (count(*) FILTER (WHERE k."cancellation_reason" = 'rescheduled'))::int AS "reissued",
            (coalesce(sum(CASE k."kind" WHEN 'sold' THEN k."print_price_cents"
                                        WHEN 'offered' THEN o."value_cents"
@@ -40,6 +45,20 @@ export function refundedTicketsOf(eventId: string, legalEntityId: string): Prism
       FROM "folie_event"."refund_decision_line" l
       JOIN "folie_event"."refund_decision" d ON d."id" = l."decision_id"
      WHERE d."event_id" = ${eventId} AND d."legal_entity_id" = ${legalEntityId}`;
+}
+
+/**
+ * Les reventes : ce que les acheteurs ont payé, et ce qui est dû aux vendeurs,
+ * remboursé ou non. L'argent est déjà dans la recette ({@link moneyOf}) : ceci dit
+ * d'où il vient, et ne s'y ajoute pas.
+ */
+export function resalesOf(eventId: string, legalEntityId: string): Prisma.Sql {
+  return Prisma.sql`
+    SELECT (count(*))::int AS "count",
+           (coalesce(sum(l."sold_cents"), 0))::int AS "soldCents",
+           (coalesce(sum(l."due_cents"), 0))::int AS "dueCents"
+      FROM "folie_event"."resale_listing" l
+     WHERE l."event_id" = ${eventId} AND l."legal_entity_id" = ${legalEntityId} AND l."state" = 'sold'`;
 }
 
 /**

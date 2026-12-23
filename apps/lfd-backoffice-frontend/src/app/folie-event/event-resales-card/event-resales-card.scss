@@ -1,0 +1,14 @@
+.content,
+.resale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.resale {
+  gap: var(--fold-space-sm);
+}
+
+.text {
+  margin: 0;
+}
