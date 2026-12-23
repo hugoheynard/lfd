@@ -4,6 +4,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'evenements/:slug', renderMode: RenderMode.Server },
   { path: 'achat', renderMode: RenderMode.Server },
   { path: 'billets', renderMode: RenderMode.Server },
+  { path: 'billets/recevoir', renderMode: RenderMode.Server },
   { path: 'billets/retrouver', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

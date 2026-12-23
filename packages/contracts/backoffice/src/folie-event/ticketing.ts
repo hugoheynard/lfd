@@ -65,6 +65,10 @@ export interface FolieEventGuestTicketView {
   readonly cancelledAt: string | null;
   /** L'heure de sa première entrée, ISO ; `null` s'il n'est pas entré. */
   readonly enteredAt: string | null;
+  /** Annulé parce que donné à quelqu'un : un autre billet de la ligne le remplace. */
+  readonly given: boolean;
+  /** Qui l'a reçu, si la personne de la ligne le lui a donné ; `null` : il est à elle. */
+  readonly holder: { readonly name: string; readonly email: string } | null;
   /** Qui vient avec ce billet ; `null` : non attribué. */
   readonly attendee: FolieEventTicketAttendee | null;
 }

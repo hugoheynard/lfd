@@ -2,6 +2,7 @@ import type {
   SetFolieEventBuyerRefundPayload,
   SetFolieEventPaymentPayload,
   SetFolieEventPriceStepsPayload,
+  SetFolieEventTransferPayload,
 } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
@@ -34,6 +35,14 @@ export const buyerRefundSchema = z.strictObject({
   buyerRefundHoursBefore: z.number().int().nullable(),
 }) satisfies z.ZodType<SetFolieEventBuyerRefundPayload>;
 export type BuyerRefundBody = z.infer<typeof buyerRefundSchema>;
+
+/** La forme seulement : la combinaison sans effet se refuse au domaine. */
+export const transferRulesSchema = z.strictObject({
+  version: seenVersionSchema,
+  transferAllowed: z.boolean(),
+  transferInvitations: z.boolean(),
+}) satisfies z.ZodType<SetFolieEventTransferPayload>;
+export type TransferRulesBody = z.infer<typeof transferRulesSchema>;
 
 export const priceStepsSchema = z.strictObject({
   version: seenVersionSchema,

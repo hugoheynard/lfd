@@ -3,6 +3,7 @@ import type {
   FolieEventEventView,
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSibilPayload,
+  SetFolieEventTransferPayload,
 } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,11 +18,14 @@ async function render(held: FolieEventEventView, editable = true) {
   const setSibil = vi.fn(
     async (_id: string, _payload: SetFolieEventSibilPayload): Promise<void> => undefined,
   );
+  const setTransferRules = vi.fn(
+    async (_id: string, _payload: SetFolieEventTransferPayload): Promise<void> => undefined,
+  );
   const { provider } = notifyDouble();
   TestBed.configureTestingModule({
     providers: [
       provider,
-      { provide: TicketedEventsService, useValue: { setBuyerRefund, setSibil } },
+      { provide: TicketedEventsService, useValue: { setBuyerRefund, setTransferRules, setSibil } },
     ],
   });
   const fixture = TestBed.createComponent(EventAfterSaleCard);
@@ -36,6 +40,7 @@ async function render(held: FolieEventEventView, editable = true) {
     card: fixture.componentInstance,
     root,
     setBuyerRefund,
+    setTransferRules,
     setSibil,
     changed,
   };
@@ -76,6 +81,41 @@ describe('EventAfterSaleCard', () => {
     expect(setBuyerRefund).toHaveBeenLastCalledWith('ev_1', {
       version: 8,
       buyerRefundHoursBefore: null,
+    });
+  });
+
+  it('les invitations se permettent en plus, avec la version vue', async () => {
+    const { card, setTransferRules, changed } = await render(event());
+    expect(card.canSaveTransfer()).toBe(false);
+    card.transferInvitations.set(true);
+    await card.saveTransfer();
+    expect(setTransferRules).toHaveBeenCalledExactlyOnceWith('ev_1', {
+      version: 7,
+      transferAllowed: true,
+      transferInvitations: true,
+    });
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('plus rien ne se donne : les invitations se décochent, se figent, et partent à faux', async () => {
+    const { fixture, card, root, setTransferRules } = await render(
+      event({ transferInvitations: true }),
+    );
+    const invitations = (): HTMLInputElement | undefined =>
+      [...root.querySelectorAll('fold-checkbox')]
+        .find((box) => box.textContent?.includes('Les invitations aussi'))
+        ?.querySelector('input') ?? undefined;
+    expect(invitations()?.checked).toBe(true);
+    expect(invitations()?.disabled).toBe(false);
+    card.transferAllowed.set(false);
+    await fixture.whenStable();
+    expect(invitations()?.checked).toBe(false);
+    expect(invitations()?.disabled).toBe(true);
+    await card.saveTransfer();
+    expect(setTransferRules).toHaveBeenCalledExactlyOnceWith('ev_1', {
+      version: 7,
+      transferAllowed: false,
+      transferInvitations: false,
     });
   });
 
@@ -129,6 +169,9 @@ describe('EventAfterSaleCard', () => {
       expect(card.canSaveSibil()).toBe(false);
       expect(root.querySelector('[data-save-refund]')).toBeNull();
       expect(root.querySelector('[data-save-sibil]')).toBeNull();
+      card.transferAllowed.set(false);
+      expect(card.canSaveTransfer()).toBe(false);
+      expect(root.querySelector('[data-save-transfer]')).toBeNull();
     }
   });
 });

@@ -29,6 +29,16 @@ import {
   TicketNotFoundError,
 } from "../../domain/ticket-errors.js";
 import { Ticket } from "../../domain/ticket.js";
+import {
+  Decisions,
+  PurchaseTicketsFromRows,
+} from "../../../refunds/application/__tests__/refund-doubles.js";
+import {
+  Rules,
+  Transfers,
+  TransfersRead,
+} from "../../../transfer/application/__tests__/transfer-doubles.js";
+import { TicketTransferViews } from "../../../transfer/application/ticket-transfer-views.js";
 import { ListMyTicketsHandler, ListMyTicketsQuery } from "../list-my-tickets.js";
 import { ReturnTicketCommand, ReturnTicketHandler } from "../return-ticket.js";
 
@@ -54,6 +64,22 @@ function ticket(id: string, registrationId = "r1"): Ticket {
     },
     issuedAt: NOW,
   });
+}
+
+/** « Mes billets » sur des ports doublés ; aucune cession tant qu'un test n'en pose pas. */
+function listing(reader: HolderTicketsReader, ready = true, transfers = new Transfers()) {
+  const views = new TicketTransferViews(
+    new TransfersRead(transfers),
+    new Rules(),
+    new PurchaseTicketsFromRows({ rows: [] }, new Decisions()),
+  );
+  return new ListMyTicketsHandler(
+    new Keys(ready),
+    new Signer(ready),
+    reader,
+    views,
+    new FixedClock(NOW),
+  );
 }
 
 /** Un autre geste a fait entrer le billet entre la lecture et l'écriture conditionnelle. */
@@ -274,7 +300,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
   };
 
   it("rend les billets du jeton, un QR pour chaque billet valide seulement", async () => {
-    const handler = new ListMyTicketsHandler(new Keys(), new Signer(), new Reader(found));
+    const handler = listing(new Reader(found));
     const view = await handler.execute(new ListMyTicketsQuery("r1.ok"));
     expect(view.tickets.map(({ id, state, qr }) => ({ id, state, qr }))).toEqual([
       { id: "tk2", state: "valid", qr: "qr:tk2" },
@@ -286,11 +312,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
   it("un billet entré garde son QR, avec l'heure de son entrée", async () => {
     const entered = ticket("tk4");
     entered.markEntered(NOW, "p1");
-    const handler = new ListMyTicketsHandler(
-      new Keys(),
-      new Signer(),
-      new Reader({ ...found, tickets: [entered.snapshot()] }),
-    );
+    const handler = listing(new Reader({ ...found, tickets: [entered.snapshot()] }));
     const view = await handler.execute(new ListMyTicketsQuery("r1.ok"));
     expect(view.tickets).toEqual([
       expect.objectContaining({
@@ -304,9 +326,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
 
   it("le jeton d'une commande ouvre ses billets payés, avec leur QR", async () => {
     const paid = paidTicket("tk6");
-    const handler = new ListMyTicketsHandler(
-      new Keys(),
-      new Signer(),
+    const handler = listing(
       new Reader({ ...found, holder: { kind: "purchase", id: "pu1" }, tickets: [paid.snapshot()] }),
     );
     const view = await handler.execute(new ListMyTicketsQuery("purchase:pu1.ok"));
@@ -319,7 +339,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
   });
 
   it("un jeton faux ou absent : 404", async () => {
-    const handler = new ListMyTicketsHandler(new Keys(), new Signer(), new Reader(found));
+    const handler = listing(new Reader(found));
     await expect(handler.execute(new ListMyTicketsQuery("r2.ok"))).rejects.toThrow(
       TicketNotFoundError,
     );
@@ -329,7 +349,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
   });
 
   it("sans clés : 503", async () => {
-    const handler = new ListMyTicketsHandler(new Keys(false), new Signer(false), new Reader(found));
+    const handler = listing(new Reader(found), false);
     await expect(handler.execute(new ListMyTicketsQuery("r1.ok"))).rejects.toThrow(
       TicketingKeysMissingError,
     );

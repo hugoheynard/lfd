@@ -17,6 +17,7 @@ export const EVENT_FACTS = {
   offerQuotaChanged: "folie_event_event.offer_quota_changed",
   paymentChanged: "folie_event_event.payment_changed",
   buyerRefundChanged: "folie_event_event.buyer_refund_changed",
+  transferChanged: "folie_event_event.transfer_changed",
   sibilChanged: "folie_event_event.sibil_changed",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 

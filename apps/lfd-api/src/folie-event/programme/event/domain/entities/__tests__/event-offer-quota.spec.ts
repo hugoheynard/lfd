@@ -28,6 +28,8 @@ function event(status: EventStatus, offerQuota: number | null = null): Event {
     origin: null,
     offerQuota,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil: false,
     version: SEEN,
   });

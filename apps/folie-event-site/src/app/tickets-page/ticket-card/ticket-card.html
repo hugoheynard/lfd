@@ -6,7 +6,13 @@
       <p>{{ venue }}</p>
     }
     <p>{{ ticket().ticketTypeName.fr }} · {{ price() }}</p>
-    @if (ticket().state === 'cancelled') {
+    @if (given(); as gift) {
+      <fold-badge content="Donné" />
+      <p data-given>
+        Vous l’avez donné à {{ gift.recipientName }}, qui a reçu son propre billet. Celui-ci n’entre
+        plus.
+      </p>
+    } @else if (ticket().state === 'cancelled') {
       <fold-badge content="Annulé" />
       <p>Ce billet n’entre plus.</p>
     } @else {
@@ -25,10 +31,39 @@
     }
     @if (refundAsked()) {
       <fold-callout variant="success" announce data-refund-asked>
-        Demande envoyée. Votre billet reste valable tant qu’elle n’est pas acceptée.
+        Demande envoyée. Le billet reste valable tant qu’elle n’est pas acceptée.
       </fold-callout>
+    } @else if (given()?.refundUntil; as until) {
+      <p>La soirée a été reportée : demandez votre argent jusqu’au {{ day(until) }} inclus.</p>
+      <fold-inline-confirm
+        [message]="
+          'Accepté, le remboursement annule le billet de ' +
+          given()?.recipientName +
+          '. Continuer ?'
+        "
+        [labels]="{ confirm: 'Demander', cancel: 'Non' }"
+        [loading]="gesture.busy()"
+        (confirmed)="askRefund()"
+      >
+        <button foldButton type="button" emphasis="outline" intent="neutral" data-refund-given>
+          Demander un remboursement
+        </button>
+      </fold-inline-confirm>
     } @else if (open()) {
-      @if (ticket().mention === 'paid') {
+      @if (ticket().transfer; as transfer) {
+        <app-give-ticket
+          [ticketId]="ticket().id"
+          [transfer]="transfer"
+          [token]="token()"
+          (changed)="changed.emit()"
+        />
+      }
+      @if (received() && ticket().mention === 'paid') {
+        <p data-received>
+          Ce billet vous a été donné : si la soirée est annulée, c’est la personne qui l’a payé qui
+          est remboursée.
+        </p>
+      } @else if (ticket().mention === 'paid') {
         <fold-inline-confirm
           message="Demander le remboursement de ce billet ?"
           [labels]="{ confirm: 'Demander', cancel: 'Non' }"

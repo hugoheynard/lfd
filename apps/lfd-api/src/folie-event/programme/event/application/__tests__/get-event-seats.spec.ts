@@ -66,6 +66,8 @@ function record(): EventRecord {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil: false,
     version: 1,
   });

@@ -6,6 +6,7 @@ import {
 } from "../errors/event-errors.js";
 import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
+import { checkedTransferRules, type TransferRules } from "../value-objects/transfer-rules.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import { assertQuotasHold, type EventContent } from "./event-content.js";
 import {
@@ -181,6 +182,24 @@ export function buyerRefundSet(
   }
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
   return advanced(state, { buyerRefundHoursBefore: hours });
+}
+
+/** L'état après les règles de cession des billets ; `null` : c'étaient déjà celles-là. */
+export function transferRulesSet(
+  state: EventState,
+  value: TransferRules,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const { transferAllowed, transferInvitations } = checkedTransferRules(value);
+  if (
+    transferAllowed === state.transferAllowed &&
+    transferInvitations === state.transferInvitations
+  ) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { transferAllowed, transferInvitations });
 }
 
 /**

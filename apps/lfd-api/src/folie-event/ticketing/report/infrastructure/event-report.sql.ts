@@ -5,7 +5,9 @@ import { Prisma } from "../../../../platform/database/client/client.js";
  * ne compte pas une vente de plus : il remplace son billet d'avant, annulé
  * sous le motif `rescheduled` — d'où « émis » sans les réémis, et « annulés »
  * sans les reportés. Une chaîne de reports n'a donc qu'un billet qui tient ou
- * qui est annulé autrement, quel que soit le nombre de reports.
+ * qui est annulé autrement, quel que soit le nombre de reports. Un billet donné
+ * (`transferred`) suit la même règle : ni une vente, ni une annulation. « Réémis »
+ * ne compte que les reports : chacun annule un billet sous `rescheduled`.
  */
 export function ticketsOf(eventId: string, legalEntityId: string): Prisma.Sql {
   return Prisma.sql`
@@ -14,8 +16,8 @@ export function ticketsOf(eventId: string, legalEntityId: string): Prisma.Sql {
            (count(*) FILTER (WHERE k."state" IN ('valid', 'used')))::int AS "standing",
            (count(*) FILTER (WHERE k."state" = 'used'))::int AS "used",
            (count(*) FILTER (WHERE k."state" = 'cancelled'
-                              AND k."cancellation_reason" IS DISTINCT FROM 'rescheduled'))::int AS "cancelled",
-           (count(*) FILTER (WHERE k."reissued_from" IS NOT NULL))::int AS "reissued",
+                              AND k."cancellation_reason" NOT IN ('rescheduled', 'transferred')))::int AS "cancelled",
+           (count(*) FILTER (WHERE k."cancellation_reason" = 'rescheduled'))::int AS "reissued",
            (coalesce(sum(CASE k."kind" WHEN 'sold' THEN k."print_price_cents"
                                        WHEN 'offered' THEN o."value_cents"
                                        ELSE 0 END)

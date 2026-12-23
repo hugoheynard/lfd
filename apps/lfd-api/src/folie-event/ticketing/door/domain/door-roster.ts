@@ -21,7 +21,9 @@ export interface DoorTicket {
   /** Le nom du tarif, tel que le billet le copie à son émission. */
   readonly ticketTypeName: TicketText;
   readonly state: TicketState;
-  /** L'acheteur, l'inscrit ou l'invité. */
+  /** Annulé parce que donné à quelqu'un : la porte le dit, au lieu de « annulé ». */
+  readonly given: boolean;
+  /** L'acheteur, l'inscrit, l'invité, ou qui a reçu le billet. */
   readonly holderName: string;
   /** Qui vient avec ce billet ; `null` : non attribué. */
   readonly attendeeName: string | null;

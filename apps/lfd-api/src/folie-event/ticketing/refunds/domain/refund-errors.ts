@@ -45,6 +45,16 @@ export class TicketAlreadyRefundedError extends BusinessError {
   }
 }
 
+/** Un billet donné : c'est celui du nouveau porteur qui se rend, vers la carte qui a payé. */
+export class TransferredTicketNotRefundableError extends BusinessError {
+  constructor(ticketId: string) {
+    super(
+      "folie_event.refund.ticket_transferred",
+      `Le billet ${ticketId} a été donné à quelqu'un : il ne se rembourse plus. Remboursez le billet du nouveau porteur, qui figure dans la même commande.`,
+    );
+  }
+}
+
 /**
  * Un billet reporté : il a été réémis à la nouvelle séance, et son argent
  * avec lui. C'est le billet réémis qui se rend.

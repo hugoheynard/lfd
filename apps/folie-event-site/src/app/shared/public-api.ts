@@ -4,6 +4,7 @@ import {
   FOLIE_EVENT_ACCESS_HEADER,
   type FolieEventRegistrationPayload,
   type FolieEventTicketLinksPayload,
+  type FolieEventTransferPayload,
 } from '@lfd/folie-event-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -13,6 +14,9 @@ export const PUBLIC_API = '/api/lfd/folie-event/public';
 export const accessHeaders = (token: string): Record<string, string> => ({
   [FOLIE_EVENT_ACCESS_HEADER]: token,
 });
+
+const transferOf = (ticketId: string): string =>
+  `${PUBLIC_API}/tickets/${encodeURIComponent(ticketId)}/transfer`;
 
 /** Les gestes du public. Les lectures passent par `httpResource`, dans leur écran. */
 @Injectable({ providedIn: 'root' })
@@ -38,6 +42,27 @@ export class PublicApi {
 
   askRefund(token: string, ticketId: string): Promise<void> {
     return this.onTicket(token, ticketId, 'refund-wish');
+  }
+
+  /** Le destinataire reçoit un lien ; le billet reste à moi tant qu'il ne l'a pas accepté. */
+  giveTicket(token: string, ticketId: string, to: FolieEventTransferPayload): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(transferOf(ticketId), to, { headers: accessHeaders(token) }),
+    );
+  }
+
+  takeBackTicket(token: string, ticketId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(transferOf(ticketId), { headers: accessHeaders(token) }),
+    );
+  }
+
+  acceptTicket(token: string): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${PUBLIC_API}/transfers/accept`, null, {
+        headers: accessHeaders(token),
+      }),
+    );
   }
 
   invoice(token: string): Promise<Blob> {

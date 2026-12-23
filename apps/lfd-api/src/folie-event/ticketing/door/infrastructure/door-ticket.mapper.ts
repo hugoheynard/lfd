@@ -10,6 +10,7 @@ export const DOOR_TICKET_COLUMNS = {
   ticketTypeId: true,
   printTicketTypeName: true,
   state: true,
+  cancellationReason: true,
   holderName: true,
   attendeeName: true,
   firstEntryAt: true,
@@ -23,6 +24,7 @@ export interface DoorTicketRow {
   readonly ticketTypeId: string;
   readonly printTicketTypeName: unknown;
   readonly state: string;
+  readonly cancellationReason: string | null;
   readonly holderName: string;
   readonly attendeeName: string | null;
   readonly firstEntryAt: Date | null;
@@ -41,6 +43,7 @@ export function doorTicketOf(row: DoorTicketRow): DoorTicket {
       "folie_event.ticket.print_ticket_type_name",
     ),
     state: oneOf(TICKET_STATES, row.state, "folie_event.ticket.state"),
+    given: row.cancellationReason === "transferred",
     holderName: row.holderName,
     attendeeName: row.attendeeName,
     firstEntryAt: row.firstEntryAt,

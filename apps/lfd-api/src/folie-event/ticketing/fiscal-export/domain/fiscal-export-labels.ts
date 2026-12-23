@@ -12,7 +12,7 @@ const TICKET_STATES: Readonly<Record<string, string>> = {
   used: "Entré",
 };
 
-/** Le dernier billet d'une chaîne n'est jamais `rescheduled` : son réémis le suit. */
+/** Le dernier billet d'une chaîne n'est jamais `rescheduled` ni `transferred` : son réémis le suit. */
 const CANCELLATIONS: Readonly<Record<string, string>> = {
   returned_by_holder: "Annulé par son détenteur",
   cancelled_by_team: "Annulé par l'équipe",

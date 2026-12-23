@@ -10,8 +10,9 @@ import { rescheduledRefundWindow } from "../../refunds/domain/rescheduled-refund
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketCodes } from "../../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
-import { holderOfTicket } from "../../tickets/domain/ticket-holder.js";
-import type { Ticket, TicketSnapshot } from "../../tickets/domain/ticket.js";
+import { audienceOf } from "../../tickets/domain/ticket-audience.js";
+import { isHeldBy } from "../../tickets/domain/ticket-holder.js";
+import type { Ticket } from "../../tickets/domain/ticket.js";
 import { LiveHoldsReader } from "../domain/ports/live-holds.reader.js";
 import { SessionSeatMoves } from "../domain/ports/session-seat-moves.js";
 import { assertReissuable } from "../domain/reschedule-checks.js";
@@ -97,26 +98,29 @@ export class RescheduledSessionTickets extends TicketsOfRescheduledSession {
     });
   }
 
-  /** Un e-mail par détenteur : ses billets neufs, et, payés, le dernier jour pour demander. */
+  /**
+   * Un e-mail par détenteur : ses billets neufs, et, payés, le dernier jour pour
+   * demander. Un autre à qui a payé des billets donnés depuis : c'est lui, et
+   * pas leur porteur, qui peut en demander l'argent (`plan-e6.md`, § 5).
+   */
   private async tellHolders(
     done: readonly Reissue[],
     previous: Date,
     session: RescheduledSession,
   ): Promise<void> {
-    const byHolder = new Map<string, TicketSnapshot[]>();
-    for (const { after } of done) {
-      const snapshot = after.snapshot();
-      const { kind, id } = holderOfTicket(snapshot);
-      const key = `${kind}:${id}`;
-      byHolder.set(key, [...(byHolder.get(key) ?? []), snapshot]);
-    }
     const { lastDay } = rescheduledRefundWindow(session.to.startsAt);
-    for (const reissued of byHolder.values()) {
-      const [first] = reissued;
-      const found = first === undefined ? null : await this.holders.of(holderOfTicket(first));
-      if (found !== null && first !== undefined) {
-        const paid = first.purchaseId !== null;
-        await this.mails.sessionRescheduled(found, reissued, previous, paid ? lastDay : null);
+    for (const { holder, tickets } of audienceOf(done.map(({ after }) => after.snapshot()))) {
+      const found = await this.holders.of(holder);
+      if (found === null) {
+        continue;
+      }
+      const refundUntil = holder.kind === "purchase" ? lastDay : null;
+      const own = tickets.filter((ticket) => isHeldBy(ticket, holder));
+      const given = tickets.filter((ticket) => !isHeldBy(ticket, holder));
+      for (const group of [own, given]) {
+        if (group.length > 0) {
+          await this.mails.sessionRescheduled(found, group, previous, refundUntil);
+        }
       }
     }
   }

@@ -28,6 +28,7 @@ const ticket = (over: Partial<FolieEventPublicTicketView> = {}): FolieEventPubli
   qr: 'jeton-signe',
   cancelledAt: null,
   enteredAt: null,
+  transfer: null,
   ...over,
 });
 
@@ -49,7 +50,12 @@ function open(fragment: string | null) {
 
 async function holding(...tickets: FolieEventPublicTicketView[]) {
   const page = open(TOKEN);
-  const view: FolieEventPublicTicketsView = { holderName: 'Ana Lopez', language: 'fr', tickets };
+  const view: FolieEventPublicTicketsView = {
+    holderName: 'Ana Lopez',
+    language: 'fr',
+    received: false,
+    tickets,
+  };
   page.http.expectOne(API).flush(view);
   await page.fixture.whenStable();
   const click = async (selector: string) => {
@@ -134,5 +140,74 @@ describe('mes billets', () => {
     );
     expect(host.querySelector('[data-give-back]')).toBeNull();
     expect(host.querySelector('app-qr-code')).not.toBeNull();
+  });
+
+  it('propose un billet à quelqu’un, puis relit la liste', async () => {
+    const { fixture, host, http, click } = await holding(
+      ticket({ transfer: { state: 'allowed' } }),
+    );
+    await click('[data-give]');
+    const fields = [...host.querySelectorAll<HTMLInputElement>('app-give-ticket input')];
+    ['Paul Roy', 'paul@example.fr'].forEach((value, index) => {
+      const field = fields[index];
+      if (field === undefined) throw new Error('champ absent');
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await fixture.whenStable();
+    await click('app-give-ticket button[type="submit"]');
+    const sent = http.expectOne({ method: 'POST', url: `${API}/t1/transfer` });
+    expect(sent.request.body).toEqual({ name: 'Paul Roy', email: 'paul@example.fr' });
+    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    sent.flush(null);
+    await vi.waitFor(() => {
+      TestBed.tick();
+      http.expectOne(API);
+    });
+  });
+
+  it('un billet proposé garde son QR et peut se reprendre', async () => {
+    const { host, http, click } = await holding(
+      ticket({ transfer: { state: 'offered', recipientName: 'Paul Roy' } }),
+    );
+    expect(host.querySelector('app-qr-code')).not.toBeNull();
+    expect(host.querySelector('[data-offered]')?.textContent).toContain('Paul Roy');
+    await click('[data-take-back]');
+    http.expectOne({ method: 'DELETE', url: `${API}/t1/transfer` });
+  });
+
+  it('un billet donné ne propose l’argent qu’après un report', async () => {
+    const gone = { state: 'cancelled', qr: null, mention: 'paid', priceCents: 1500 } as const;
+    const { host } = await holding(
+      ticket({
+        ...gone,
+        transfer: { state: 'given', recipientName: 'Paul Roy', refundUntil: null },
+      }),
+      ticket({
+        ...gone,
+        id: 't2',
+        transfer: { state: 'given', recipientName: 'Léa', refundUntil: '2030-01-04' },
+      }),
+    );
+    const [plain, rescheduled] = [...host.querySelectorAll('app-ticket-card')];
+    expect(plain?.querySelector('[data-given]')?.textContent).toContain('Paul Roy');
+    expect(plain?.querySelector('[data-refund-given]')).toBeNull();
+    expect(rescheduled?.textContent).toContain('vendredi 4 janvier 2030');
+    expect(rescheduled?.querySelector('[data-refund-given]')).not.toBeNull();
+  });
+
+  it('un billet payé reçu de quelqu’un : ni remboursement, ni facture', async () => {
+    const { fixture, host, http } = open(TOKEN);
+    http.expectOne(API).flush({
+      holderName: 'Paul Roy',
+      language: 'fr',
+      received: true,
+      tickets: [ticket({ mention: 'paid', priceCents: 1500, transfer: { state: 'allowed' } })],
+    } satisfies FolieEventPublicTicketsView);
+    await fixture.whenStable();
+    expect(host.querySelector('[data-received]')).not.toBeNull();
+    expect(host.querySelector('[data-refund]')).toBeNull();
+    expect(host.querySelector('[data-invoice]')).toBeNull();
+    expect(host.querySelector('[data-give]')).not.toBeNull();
   });
 });

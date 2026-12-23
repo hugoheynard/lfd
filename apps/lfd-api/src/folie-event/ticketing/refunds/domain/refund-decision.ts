@@ -7,6 +7,7 @@ import {
   RefundTicketNotInPurchaseError,
   RescheduledTicketNotRefundableError,
   TicketAlreadyRefundedError,
+  TransferredTicketNotRefundableError,
 } from "./refund-errors.js";
 import { refundBlockOf, standingTicketsOf } from "./refund-blocks.js";
 
@@ -285,6 +286,9 @@ function refuseUnlessRefundable(ticket: PurchasedTicket): void {
   }
   if (block === "rescheduled") {
     throw new RescheduledTicketNotRefundableError(ticket.id);
+  }
+  if (block === "transferred") {
+    throw new TransferredTicketNotRefundableError(ticket.id);
   }
   if (!Number.isSafeInteger(ticket.priceCents) || ticket.priceCents < 0) {
     throw new InvalidRefundDecisionError("Le prix d'un billet est un nombre entier de centimes.");

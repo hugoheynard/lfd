@@ -8,9 +8,10 @@ import {
   FoldInlineConfirmComponent,
 } from 'fold-ng';
 
-import { formatHour, formatMoment, formatPrice } from '../../shared/format';
+import { formatDay, formatHour, formatMoment, formatPrice } from '../../shared/format';
 import { Gesture } from '../../shared/gesture';
 import { PublicApi } from '../../shared/public-api';
+import { GiveTicket } from '../give-ticket/give-ticket';
 import { QrCode } from '../../shared/qr-code/qr-code';
 
 const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as const;
@@ -18,7 +19,8 @@ const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as co
 /**
  * Un billet : son QR, et le geste qu'il permet. Un billet gratuit ou offert se
  * rend, et sa place revient à la vente. Un billet payé se rembourse sur demande :
- * il reste valable tant que l'équipe n'a pas répondu.
+ * il reste valable tant que l'équipe n'a pas répondu. Donné, il n'est plus à moi :
+ * reste le remboursement, si la soirée est reportée depuis et que je l'ai payé.
  */
 @Component({
   selector: 'app-ticket-card',
@@ -28,6 +30,7 @@ const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as co
     FoldCalloutComponent,
     FoldCardComponent,
     FoldInlineConfirmComponent,
+    GiveTicket,
     QrCode,
   ],
   templateUrl: './ticket-card.html',
@@ -39,10 +42,17 @@ export class TicketCard {
 
   readonly ticket = input.required<FolieEventPublicTicketView>();
   readonly token = input.required<string>();
+  /** On me l'a donné : son argent est à qui l'a payé. */
+  readonly received = input(false);
   /** Le billet a changé : la liste se relit. */
   readonly changed = output();
 
   protected readonly refundAsked = signal(false);
+
+  protected readonly given = computed(() => {
+    const transfer = this.ticket().transfer;
+    return transfer?.state === 'given' ? transfer : null;
+  });
 
   protected readonly price = computed(() => {
     const { mention, priceCents } = this.ticket();
@@ -57,6 +67,7 @@ export class TicketCard {
 
   protected readonly moment = formatMoment;
   protected readonly hour = formatHour;
+  protected readonly day = formatDay;
 
   protected async giveBack(): Promise<void> {
     if (await this.gesture.run(() => this.api.returnTicket(this.token(), this.ticket().id))) {

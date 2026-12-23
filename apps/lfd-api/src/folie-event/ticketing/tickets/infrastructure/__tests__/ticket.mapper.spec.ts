@@ -21,6 +21,7 @@ function row(over: Partial<FolieEventTicket> = {}): FolieEventTicket {
     purchaseId: "pu1",
     reissuedFrom: null,
     reissuedOfferId: null,
+    transferId: null,
     holderName: "Ana",
     holderEmail: "ana@example.fr",
     attendeeName: null,

@@ -6,7 +6,12 @@
     @if (view(); as mine) {
       <p>Au nom de {{ mine.holderName }}</p>
       @for (ticket of mine.tickets; track ticket.id) {
-        <app-ticket-card [ticket]="ticket" [token]="access" (changed)="reload()" />
+        <app-ticket-card
+          [ticket]="ticket"
+          [token]="access"
+          [received]="mine.received"
+          (changed)="reload()"
+        />
       } @empty {
         <fold-callout>Aucun billet pour ce lien.</fold-callout>
       }

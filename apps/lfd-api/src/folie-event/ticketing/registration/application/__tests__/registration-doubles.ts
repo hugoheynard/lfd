@@ -104,7 +104,7 @@ export class Keys extends AccessTokens {
     if (id === undefined || id === "") {
       return null;
     }
-    if (kind === "registration" || kind === "purchase" || kind === "offer") {
+    if (kind === "registration" || kind === "purchase" || kind === "offer" || kind === "transfer") {
       return { kind, id };
     }
     return null;

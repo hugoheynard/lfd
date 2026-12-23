@@ -1,6 +1,7 @@
 /**
  * Ce que la vente lit de l'événement sous son verrou : de quoi refuser une
- * soirée annulée, le compte qui encaisse et le repère de l'événement.
+ * soirée annulée, le compte qui encaisse, le repère de l'événement, et ce que
+ * l'acheteur peut faire de son billet.
  */
 export interface LockedEvent {
   readonly legalEntityId: string;
@@ -15,6 +16,10 @@ export interface LockedEvent {
    * remboursement d'un billet payé ; `null` : il ne le peut pas (`plan-e5.md`, § 12.5).
    */
   readonly buyerRefundHoursBefore: number | null;
+  /** Les billets payés et gratuits se cèdent à quelqu'un d'autre (`plan-e6.md`, § 5). */
+  readonly transferAllowed: boolean;
+  /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
+  readonly transferInvitations: boolean;
 }
 
 /**

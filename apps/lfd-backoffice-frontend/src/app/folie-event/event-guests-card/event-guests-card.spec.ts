@@ -126,6 +126,27 @@ describe('EventGuestsCard', () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
+  it('un billet donné dit « Donné », et le neuf dit à qui', async () => {
+    const { root } = await render(true, true, {
+      items: [
+        guest({
+          tickets: [
+            guestTicket({ state: 'cancelled', given: true }),
+            guestTicket({
+              id: 'tk_2',
+              holder: { name: 'Paul Roy', email: 'paul@exemple.fr' },
+            }),
+          ],
+        }),
+      ],
+    });
+    const [old, fresh] = [...root.querySelectorAll('[data-ticket]')];
+    expect(old?.querySelector('[data-ticket-state]')?.textContent).toContain('Donné');
+    expect(fresh?.querySelector('[data-holder]')?.textContent).toBe(
+      'Donné à Paul Roy (paul@exemple.fr)',
+    );
+  });
+
   it('sans le droit d’écrire : ni offrir, ni attribuer, ni annuler', async () => {
     const { root } = await render(false);
     expect(root.querySelector('[data-attribute]')).toBeNull();

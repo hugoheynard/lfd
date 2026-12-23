@@ -26,8 +26,10 @@ import {
   SetBuyerRefundHoursCommand,
   SetBuyerRefundHoursHandler,
 } from "../set-buyer-refund-hours.js";
+import { SetTransferRulesCommand, SetTransferRulesHandler } from "../set-transfer-rules.js";
 import { SetEventSibilCommand, SetEventSibilHandler } from "../set-event-sibil.js";
 import { DEFAULT_PAYMENT } from "../../domain/entities/event-payment.js";
+import { InvitationsAloneTransferableError } from "../../domain/value-objects/transfer-rules.js";
 
 // L'horloge est fixée : l'instant n'est que transmis à la billetterie.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -55,6 +57,8 @@ function published(): Event {
     origin: null,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil: false,
     version: SEEN,
   });
@@ -151,6 +155,7 @@ function scene() {
     cancel: new CancelEventHandler(desk, events, tickets, clock),
     quota: new SetOfferQuotaHandler(desk, events, clock),
     buyerRefund: new SetBuyerRefundHoursHandler(desk, events, clock),
+    transfer: new SetTransferRulesHandler(desk, events, clock),
     sibil: new SetEventSibilHandler(desk, events, clock),
   };
 }
@@ -227,6 +232,33 @@ describe("Le remboursement demandé par l'acheteur (plan-e5, § 12.5)", () => {
       type: "folie_event_event.buyer_refund_changed",
       payload: { number: "EV-2026-0001", buyerRefundHoursBefore: 48 },
     });
+  });
+});
+
+describe("Les billets qui se cèdent (plan-e6, § 5)", () => {
+  const ALL = { transferAllowed: true, transferInvitations: true };
+
+  it("s'enregistre et se journalise ; rejoué aux mêmes règles, ne s'écrit pas", async () => {
+    const { events, journal, log, transfer } = scene();
+    await transfer.execute(new SetTransferRulesCommand("e1", ALL, SEEN, "marie"));
+    await transfer.execute(new SetTransferRulesCommand("e1", ALL, SEEN, "marie"));
+    expect(events.saved?.toPersistence()).toMatchObject(ALL);
+    expect(log.filter((step) => step === "fiche écrite")).toHaveLength(1);
+    expect(journal.facts).toHaveLength(1);
+    expect(journal.facts[0]).toMatchObject({
+      type: "folie_event_event.transfer_changed",
+      payload: { number: "EV-2026-0001", ...ALL },
+    });
+  });
+
+  it("les invitations seules : refusé, rien ne s'écrit ni ne se journalise", async () => {
+    const { events, journal, transfer } = scene();
+    const alone = { transferAllowed: false, transferInvitations: true };
+    await expect(
+      transfer.execute(new SetTransferRulesCommand("e1", alone, SEEN, "marie")),
+    ).rejects.toThrow(InvitationsAloneTransferableError);
+    expect(events.saved).toBeNull();
+    expect(journal.facts).toHaveLength(0);
   });
 });
 

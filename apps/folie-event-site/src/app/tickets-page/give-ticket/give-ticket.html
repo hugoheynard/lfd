@@ -1,0 +1,63 @@
+@if (offeredTo(); as recipient) {
+  <p data-offered>
+    Proposé à {{ recipient }}, qui a reçu un lien par e-mail. Tant que ce n’est pas accepté, le
+    billet reste à vous.
+  </p>
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    [loading]="gesture.busy()"
+    (click)="takeBack()"
+    data-take-back
+  >
+    Reprendre mon billet
+  </button>
+} @else if (writing()) {
+  <form (submit)="$event.preventDefault(); give()">
+    <fold-input label="Son nom" autocomplete="off" required [(value)]="name" />
+    <fold-input
+      label="Son e-mail"
+      type="email"
+      autocomplete="off"
+      required
+      hint="Le lien pour accepter le billet y est envoyé."
+      [(value)]="email"
+    />
+    <div class="gestures">
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!ready()"
+        [loading]="gesture.busy()"
+      >
+        Envoyer
+      </button>
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        (click)="writing.set(false)"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+} @else {
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    (click)="writing.set(true)"
+    data-give
+  >
+    Donner ce billet
+  </button>
+}
+@if (gesture.refusal(); as message) {
+  <fold-callout variant="alert" announce data-transfer-refusal>{{ message }}</fold-callout>
+}

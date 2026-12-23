@@ -66,6 +66,9 @@
                 @for (line of row.tickets; track line.ticket.id) {
                   <li class="ticket" data-ticket>
                     <span>{{ line.label }}</span>
+                    @if (line.holder; as holder) {
+                      <span data-holder>{{ holder }}</span>
+                    }
                     @if (line.attendee; as attendee) {
                       <span data-attendee>{{ attendee }}</span>
                     }

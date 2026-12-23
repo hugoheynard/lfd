@@ -54,7 +54,8 @@ export class PrismaPendingRefundWishesReader extends PendingRefundWishesReader {
           state: ticket.state,
           refunded: ticketRow.refundLine !== null,
           rescheduled: ticket.cancellationReason === "rescheduled",
-          reissued: ticket.reissuedFrom !== null,
+          // Ne se juge qu'à la demande ; celle-ci est déjà faite.
+          reissued: false,
           purchaseClosed: isPurchaseClosed(purchase.state, purchaseRow.refundDecisions.length > 0),
         },
       };

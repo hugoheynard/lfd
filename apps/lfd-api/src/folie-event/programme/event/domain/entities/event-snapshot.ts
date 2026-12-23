@@ -25,6 +25,10 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly offerQuota: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
+  /** Les billets payés et gratuits se cèdent à quelqu'un d'autre. */
+  readonly transferAllowed: boolean;
+  /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
+  readonly transferInvitations: boolean;
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
   readonly version: number;
@@ -38,7 +42,8 @@ export function fromSnapshot(row: EventSnapshot): {
   const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
   const { offerQuota, buyerRefundHoursBefore, reportsToSibil, ...others } = rest;
-  const { status, cancellationReason, archiveReason, ...details } = others;
+  const { transferAllowed, transferInvitations, ...described } = others;
+  const { status, cancellationReason, archiveReason, ...details } = described;
   return {
     identity: { id, number, legalEntityId },
     state: {
@@ -47,6 +52,8 @@ export function fromSnapshot(row: EventSnapshot): {
       origin,
       offerQuota,
       buyerRefundHoursBefore,
+      transferAllowed,
+      transferInvitations,
       reportsToSibil,
       version,
     },
@@ -66,6 +73,8 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     origin: state.origin,
     offerQuota: state.offerQuota,
     buyerRefundHoursBefore: state.buyerRefundHoursBefore,
+    transferAllowed: state.transferAllowed,
+    transferInvitations: state.transferInvitations,
     reportsToSibil: state.reportsToSibil,
     version: state.version,
   };

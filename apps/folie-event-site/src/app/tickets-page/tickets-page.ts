@@ -56,9 +56,12 @@ export class TicketsPage {
     const error = this.reading.error();
     return error === undefined ? null : refusalOf(error);
   });
-  protected readonly hasPaid = computed(
-    () => this.view()?.tickets.some(({ mention }) => mention === 'paid') ?? false,
-  );
+  protected readonly hasPaid = computed(() => {
+    const mine = this.view();
+    return (
+      mine !== null && !mine.received && mine.tickets.some(({ mention }) => mention === 'paid')
+    );
+  });
 
   constructor() {
     afterNextRender(() => this.inBrowser.set(true));

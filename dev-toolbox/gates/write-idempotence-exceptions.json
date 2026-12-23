@@ -14,6 +14,18 @@
       "verified": "2026-12-19"
     },
     {
+      "route": "apps/lfd-api/src/folie-event/ticketing/transfer/http/public-transfers.controller.ts#offer",
+      "effects": ["creates"],
+      "reason": "une seule offre vivante par billet : ticket_transfer_one_offered_per_ticket (unicité partielle en SQL), relue avant d'en créer une ; rejouée au même destinataire, rien ne s'écrit ni ne part (folie-event-transfers.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/transfer/http/public-transfers.controller.ts#accept",
+      "effects": ["creates"],
+      "reason": "l'offre se relit FOR UPDATE : acceptée, elle rend la main avant d'émettre ; ticket_reissued_from_key (unique) tient aussi le billet neuf ; trois acceptations simultanées n'en émettent qu'un (folie-event-transfers.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
       "route": "apps/lfd-api/src/folie-event/ticketing/refunds/http/public-refund-wishes.controller.ts#ask",
       "effects": ["creates"],
       "reason": "une seule demande en attente par billet : refund_wish_one_pending_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée, la demande en attente est trouvée et rien ne s'écrit",

@@ -21,6 +21,7 @@ const REASONS: readonly TicketCancellationReason[] = [
   "event_cancelled",
   "refunded",
   "rescheduled",
+  "transferred",
 ];
 
 /** La valeur relue, si elle est l'une de celles-ci ; sinon la ligne est corrompue. */
@@ -46,6 +47,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
     purchaseId: row.purchaseId,
     reissuedFrom: row.reissuedFrom,
     reissuedOfferId: row.reissuedOfferId,
+    transferId: row.transferId,
     holderName: row.holderName,
     holderEmail: row.holderEmail,
     attendeeName: row.attendeeName,
@@ -96,6 +98,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     purchaseId: ticket.purchaseId,
     reissuedFrom: ticket.reissuedFrom,
     reissuedOfferId: ticket.reissuedOfferId,
+    transferId: ticket.transferId,
     holderName: ticket.holderName,
     holderEmail: ticket.holderEmail,
     attendeeName: ticket.attendeeName,

@@ -29,14 +29,20 @@ export type TicketMention = "free" | "invitation" | "paid";
  * Pourquoi un billet a été annulé : rendu par qui le tient, annulé par
  * l'équipe, avec sa soirée, remboursé (`plan-e5.md`, § 6.2 : un billet
  * remboursé est un billet annulé), ou reporté — réémis à la nouvelle séance
- * par un billet neuf qui le désigne (§ 6.3). Des valeurs écrites : elles
+ * par un billet neuf qui le désigne (§ 6.3) —, ou donné à quelqu'un, dont le
+ * billet neuf le désigne aussi (`plan-e6.md`, § 5). Des valeurs écrites : elles
  * gardent leur nom.
  *
  * Aucune contrainte SQL ne borne ces valeurs : le relecteur (`ticket.mapper.ts`)
  * est la seule garde.
  */
 export type TicketCancellationReason =
-  "returned_by_holder" | "cancelled_by_team" | "event_cancelled" | "refunded" | "rescheduled";
+  | "returned_by_holder"
+  | "cancelled_by_team"
+  | "event_cancelled"
+  | "refunded"
+  | "rescheduled"
+  | "transferred";
 
 /** Le motif que l'équipe écrit en annulant un billet, en caractères au plus. */
 export const MAX_CANCELLATION_NOTE = 500;
@@ -83,6 +89,11 @@ export interface TicketSnapshot {
   readonly reissuedFrom: string | null;
   /** L'offre racine d'un billet offert réémis ; `null` sur tout autre billet. */
   readonly reissuedOfferId: string | null;
+  /**
+   * La cession acceptée qui l'a donné à son porteur ; `null` : il est à qui l'a
+   * pris. L'origine ne change pas : l'argent reste à la commande.
+   */
+  readonly transferId: string | null;
   readonly holderName: string;
   readonly holderEmail: string;
   /** Qui vient avec ce billet ; `null` : non attribué, il est « invité de » l'acheteur. */
@@ -113,6 +124,7 @@ type IssuedInput = Omit<
   | "purchaseId"
   | "reissuedFrom"
   | "reissuedOfferId"
+  | "transferId"
   | "firstEntryAt"
   | "firstEntryPassage"
 >;
@@ -122,6 +134,14 @@ export type RegisteredTicketInput = IssuedInput & { readonly registrationId: str
 export type OfferedTicketInput = IssuedInput & { readonly offerId: string };
 
 export type PurchasedTicketInput = IssuedInput & { readonly purchaseId: string };
+
+/** À qui naît le billet donné : son nom, son adresse, et la cession qui le lui donne. */
+export interface TransferTarget {
+  readonly id: string;
+  readonly code: string;
+  readonly transferId: string;
+  readonly recipient: { readonly name: string; readonly email: string };
+}
 
 /** Où naît le billet réémis d'un report : la nouvelle séance, son heure et son lieu imprimés. */
 export interface ReissueTarget {

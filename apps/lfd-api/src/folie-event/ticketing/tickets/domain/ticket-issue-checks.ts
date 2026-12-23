@@ -76,6 +76,9 @@ export function checkRestoredOrigin(snapshot: TicketSnapshot): void {
   if (snapshot.reissuedFrom === snapshot.id) {
     throw new InvalidTicketError("Un billet ne peut pas être la réémission de lui-même.");
   }
+  if (snapshot.transferId !== null && !reissued) {
+    throw new InvalidTicketError("Un billet donné désigne celui qu'il remplace.");
+  }
   if (reissued && snapshot.offerId !== null) {
     throw new InvalidTicketError(
       "Un billet réémis d'une offre ne porte plus l'offre : elle reste sur le billet d'origine.",

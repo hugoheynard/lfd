@@ -1,7 +1,8 @@
 # Folie Event — E6 : céder et revendre son billet
 
-> 📝 **Plan, 2026-12-23. Rien n'est bâti.** Il suit [`plan-e5.md`](plan-e5.md) (rembourser,
-> reporter) et précise le § 4.8 de [`concept.md`](concept.md). Les choix à trancher sont au § 3.
+> 🚧 **La cession est bâtie (E6.2 et ses réglages, 2026-12-23) ; la revente ne l'est pas.**
+> Les huit propositions du § 3 sont **actées par Hugo le 2026-12-23**. Il suit [`plan-e5.md`](plan-e5.md) (rembourser,
+> reporter) et précise le § 4.8 de [`concept.md`](concept.md).
 
 # Partie 1 — En simple
 
@@ -36,7 +37,9 @@ flowchart LR
 - **La revente ferme avant l'ouverture des portes** : un billet ne peut pas être acheté par l'un et
   scanné par l'autre.
 
-## 3. Ce que Hugo doit trancher
+## 3. Ce que Hugo a tranché
+
+Les huit propositions ci-dessous sont suivies telles quelles (Hugo, 2026-12-23).
 
 Déjà décidé par Hugo le 2026-12-17 (`concept.md`, § 4.8) : le prix de revente au choix de l'équipe
 par événement (prix du moment, prix payé, prix libre jusqu'au prix payé), et le remboursement sur la
@@ -81,29 +84,43 @@ sont nommées au § 11.
 
 ## 5. La cession (E6.2)
 
-Contexte `ticketing/transfer/`. Table `ticket_transfer` : le billet, sa société, le destinataire,
-l'empreinte du secret du lien, l'état `offered → accepted | withdrawn | closed`, ses dates, le billet
-neuf. **Une seule offre vivante par billet** (unicité partielle).
+✅ **Bâti le 2026-12-23**, contexte `ticketing/transfer/`. Table `ticket_transfer` : le billet, sa
+société, le destinataire, l'état `offered → accepted | withdrawn | closed`, ses dates. **Une seule
+offre vivante par billet** (unicité partielle), dix offres au plus par billet : chacune envoie un
+e-mail à une adresse que le donneur choisit.
 
 - **Offrir** : `POST public/tickets/:id/transfer`, jeton de « mes billets ». Refusé : billet entré ou
-  annulé, en vente (§ 6), sous une demande de remboursement, séance commencée, événement qui ne
-  l'autorise pas, invitation si l'équipe ne l'a pas permis. Le billet reste valable, et son QR aussi.
-- **Reprendre** : `DELETE` du même chemin. Idempotent.
-- **Accepter** : `POST public/transfers/accept`, le secret dans un en-tête. Dans une transaction :
-  l'événement en partage, la commande s'il y en a une, l'offre `FOR UPDATE`, le billet. L'ancien passe
-  `cancelled`, motif `transferred` ; le neuf naît par `Ticket.transferTo()`, `reissued_from` posé,
-  **sans attribution ni donnée de table** (`plan-de-table.md`, § 11). La jauge ne bouge pas.
+  annulé, sous une demande de remboursement, séance commencée, événement qui ne l'autorise pas,
+  invitation si l'équipe ne l'a pas permis, nom qui porte une adresse web (il part dans l'objet de
+  l'e-mail), site sans adresse configurée. Le billet reste valable, et son QR aussi. En vente (§ 6) :
+  à ajouter avec la revente.
+- **Fermer la cession** au back-office arrête les offres à venir ; une offre déjà partie reste
+  acceptable : la personne a reçu son lien.
+- **Reprendre** : `DELETE` du même chemin. Idempotent. Demander son remboursement reprend l'offre.
+- **Voir** : `GET public/transfers/offer`. Ouvrir le lien n'accepte rien : les messageries ouvrent
+  les liens toutes seules.
+- **Accepter** : `POST public/transfers/accept`. **Aucun secret en base** : le lien porte un jeton
+  signé de genre `transfer` (`/billets/recevoir#<jeton>`), et le même jeton ouvre ensuite « mes
+  billets ». Dans une transaction : l'événement en partage, la commande s'il y en a une, l'offre
+  `FOR UPDATE`, le billet. L'ancien passe `cancelled`, motif `transferred` ; le neuf naît par
+  `Ticket.transferTo()`, `reissued_from` posé, **sans attribution ni donnée de table**
+  (`plan-de-table.md`, § 11). La jauge ne bouge pas.
 - **Le détenteur** : `ticket.transfer_id`, et une quatrième sorte, `{ kind: "transfer" }`, lue en
   premier. `HolderTicketsReader` ne rend que les billets **tenus** : « mes billets », le renvoi par
-  l'équipe et le rappel de la veille passent tous par lui. Le test qui compte : le lien du donneur ne
-  contient ni l'identifiant ni le QR du billet neuf.
-- **Le nouveau porteur** peut rendre un billet gratuit et céder à son tour. Il ne peut ni revendre, ni
-  demander un remboursement, ni lire la facture : refusé sur la sorte de détenteur, pas sur l'écran.
+  l'équipe et le rappel de la veille passent tous par lui. Le lien du donneur ne contient ni
+  l'identifiant ni le QR du billet neuf (`folie-event-transfers.e2e-spec.ts`).
+- **Le nouveau porteur** peut rendre un billet gratuit et céder à son tour. Il ne peut ni demander un
+  remboursement, ni lire la facture : refusé sur la sorte de détenteur, pas sur l'écran.
+- **Le rappel de la veille** ne part qu'aux inscriptions gratuites : le porteur d'un billet donné
+  n'en reçoit pas.
 - **L'argent reste à la commande** : `purchase_id` est gardé. Une soirée annulée rembourse la carte
-  qui a payé ; le payeur et le porteur reçoivent chacun **leur** e-mail. Après un report, c'est le
-  payeur qui peut demander le remboursement ; cela annule le billet du porteur, qui en est prévenu.
+  qui a payé ; le payeur et le porteur reçoivent chacun **leur** e-mail. Si la séance est reportée
+  **après** le don, le payeur l'apprend et peut demander le remboursement, depuis son ancien billet ;
+  accordé, il annule le billet du porteur, qui en est prévenu.
 - **`transferred` sort de `standingTicketsOf`**, comme `rescheduled` : sinon une commande dont un
   billet a été cédé ne serait jamais remboursée « en entier ».
+- **Oublier** : trente jours après la séance, le balayage horaire des rappels efface le nom et
+  l'adresse des offres jamais acceptées.
 
 **Pourquoi un motif et pas l'état `transferred` du concept** : chaque lecteur sait déjà qu'un billet
 `cancelled` n'entre plus, téléphones hors réseau compris. La porte apprend seulement à dire
@@ -217,8 +234,8 @@ inchangés, après chacun.
 
 | Lot  | Contenu                                                                                             | On peut alors              |
 | ---- | --------------------------------------------------------------------------------------------------- | -------------------------- |
-| E6.1 | Les réglages, leur écran                                                                            | décider par événement      |
-| E6.2 | La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte       | **donner son billet**      |
+| E6.1 | Les réglages, leur écran — ✅ ceux de la cession ; ceux de la revente à venir                       | décider par événement      |
+| E6.2 | ✅ La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte    | **donner son billet**      |
 | E6.3 | La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe            | voir qui veut revendre     |
 | E6.4 | L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée    | **revendre sans l'équipe** |
 | E6.5 | Le back-office : les annonces, les reventes au bilan, le porteur d'un billet cédé dans les inscrits | suivre et dépanner         |

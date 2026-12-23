@@ -13,6 +13,10 @@ export interface GuestTicket {
   readonly cancelledAt: Date | null;
   /** L'heure de sa première entrée ; `null` s'il n'est pas entré. */
   readonly enteredAt: Date | null;
+  /** Annulé parce que donné : un autre billet de la ligne le remplace. */
+  readonly given: boolean;
+  /** Qui l'a reçu, s'il a été donné ; `null` : il est à la personne de la ligne. */
+  readonly holder: { readonly name: string; readonly email: string } | null;
   /** Qui vient avec ce billet ; `null` : non attribué. */
   readonly attendee: { readonly name: string; readonly email: string | null } | null;
 }
@@ -33,7 +37,7 @@ export interface GuestSearch {
   readonly eventId: string;
   /** Le mur : seule cette société est lue. */
   readonly legalEntityId: string;
-  /** Un morceau du nom ou de l'e-mail, ceux des personnes attribuées compris, sans égard à la casse ; `null` : tous. */
+  /** Un morceau du nom ou de l'e-mail, ceux des personnes attribuées et des nouveaux porteurs compris, sans égard à la casse ; `null` : tous. */
   readonly text: string | null;
   readonly offset: number;
   readonly limit: number;

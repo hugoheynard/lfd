@@ -14,6 +14,7 @@ import type {
   SetFolieEventSibilPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
+  SetFolieEventTransferPayload,
 } from '@lfd/backoffice-contracts';
 
 import { FolieEventApi } from './folie-event-api';
@@ -75,6 +76,10 @@ export class TicketedEventsService {
 
   setBuyerRefund(id: string, payload: SetFolieEventBuyerRefundPayload): Promise<void> {
     return this.api.put([EVENTS, id, 'buyer-refund'], payload);
+  }
+
+  setTransferRules(id: string, payload: SetFolieEventTransferPayload): Promise<void> {
+    return this.api.put([EVENTS, id, 'transfer'], payload);
   }
 
   setSibil(id: string, payload: SetFolieEventSibilPayload): Promise<void> {

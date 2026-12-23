@@ -22,6 +22,7 @@ import {
   type TicketCancellationReason,
   type TicketEntryOutcome,
   type TicketSnapshot,
+  type TransferTarget,
 } from "./ticket-snapshot.js";
 
 export {
@@ -38,6 +39,7 @@ export {
   type TicketSnapshot,
   type TicketState,
   type TicketText,
+  type TransferTarget,
 } from "./ticket-snapshot.js";
 
 /** Ce que l'annulation par l'équipe a fait : la place ne revient qu'avant la séance. */
@@ -60,11 +62,15 @@ const NOT_CANCELLED = {
 /** Un billet naît sans attribution. À part de {@link NOT_CANCELLED} : un billet réémis garde la sienne. */
 const UNATTRIBUTED = { attendeeName: null, attendeeEmail: null };
 
+/** Il naît aussi à qui l'a pris. À part, de même : un report garde le porteur d'un billet donné. */
+const NOT_TRANSFERRED = { transferId: null };
+
 /**
  * **Un billet**, une place (`plan-e2.md`, § 5.4). `valid → cancelled` ; un
  * billet annulé garde sa ligne, sa date et son motif. `valid → used` à la
  * porte (`plan-e3.md`, § 6.3) : un billet entré ne se rend ni ne s'annule
- * plus, et garde sa place. `transferred` arrivera avec la cession (E6).
+ * plus, et garde sa place. Donné à quelqu'un, il passe annulé (motif
+ * `transferred`) et un neuf naît (`plan-e6.md`, § 5).
  */
 export class Ticket {
   private constructor(private state: TicketSnapshot) {}
@@ -82,6 +88,7 @@ export class Ticket {
       purchaseId: null,
       state: "valid",
       ...UNATTRIBUTED,
+      ...NOT_TRANSFERRED,
       ...NOT_CANCELLED,
     });
   }
@@ -100,6 +107,7 @@ export class Ticket {
       purchaseId: null,
       state: "valid",
       ...UNATTRIBUTED,
+      ...NOT_TRANSFERRED,
       ...NOT_CANCELLED,
     });
   }
@@ -118,6 +126,7 @@ export class Ticket {
       offerId: null,
       state: "valid",
       ...UNATTRIBUTED,
+      ...NOT_TRANSFERRED,
       ...NOT_CANCELLED,
     });
   }
@@ -152,7 +161,7 @@ export class Ticket {
     return this.state.registrationId;
   }
 
-  /** Le billet dont il est la réémission (un report) ; `null` : un billet d'origine. */
+  /** Le billet dont il est la réémission (un report, une cession) ; `null` : un billet d'origine. */
   get reissuedFrom(): string | null {
     return this.state.reissuedFrom;
   }
@@ -323,6 +332,39 @@ export class Ticket {
       reissuedFrom: before.id,
       reissuedOfferId: before.offerId ?? before.reissuedOfferId,
       print: { ...before.print, startsAt: target.startsAt, venueName: target.venueName },
+      state: "valid",
+      issuedAt: at,
+    });
+  }
+
+  /**
+   * Le porteur a donné son billet, et la personne l'a accepté (`plan-e6.md`,
+   * § 5) : ce billet passe annulé (motif `transferred`), un neuf naît à son nom.
+   * Même séance, tarif, prix et origine : la place et l'argent ne bougent pas.
+   * **Sans attribution** : elle disait qui venait avec l'ancien.
+   *
+   * @returns le billet neuf ; `null` : ce billet n'est plus valide, rien ne change.
+   * @throws {InvalidTicketError} le code tiré pour le neuf ne va pas.
+   */
+  transferTo(target: TransferTarget, at: Date): Ticket | null {
+    if (!this.isValid) {
+      return null;
+    }
+    ticketCode(target.code);
+    const before = this.state;
+    this.cancel(at, "transferred", null);
+    return new Ticket({
+      ...before,
+      ...NOT_CANCELLED,
+      ...UNATTRIBUTED,
+      id: target.id,
+      code: target.code,
+      transferId: target.transferId,
+      holderName: target.recipient.name,
+      holderEmail: target.recipient.email,
+      offerId: null,
+      reissuedFrom: before.id,
+      reissuedOfferId: before.offerId ?? before.reissuedOfferId,
       state: "valid",
       issuedAt: at,
     });

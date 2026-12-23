@@ -11,7 +11,7 @@ export type FolieEventPurchaseState =
   "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand" | "refunded";
 
 /** Pourquoi un billet ne se rend pas : entré, déjà rendu, ou reporté (son réémis se rend). */
-export type FolieEventRefundBlock = "used" | "refunded" | "rescheduled";
+export type FolieEventRefundBlock = "used" | "refunded" | "rescheduled" | "transferred";
 
 /** Pourquoi une demande d'acheteur tomberait au lieu d'être accordée. */
 export type FolieEventRefundWishLapse =
@@ -83,7 +83,7 @@ export interface FolieEventRefundPreviewTicketView {
   /** Le prix payé, remise comprise, tel qu'il se rendrait. */
   readonly priceCents: number;
   readonly vatRatePercent: number | null;
-  /** `used` : entré ; `refunded` : déjà rendu ; `rescheduled` : reporté, le réémis se rend ; `null` : il se rend. */
+  /** `used` : entré ; `refunded` : déjà rendu ; `rescheduled` : reporté, le réémis se rend ; `transferred` : donné, celui du nouveau porteur se rend ; `null` : il se rend. */
   readonly block: FolieEventRefundBlock | null;
   /** L'acheteur a demandé son remboursement, en attente de validation. */
   readonly pendingWish: boolean;
