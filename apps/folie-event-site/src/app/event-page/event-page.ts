@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { afterNextRender, Component, computed, input, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, input, signal } from '@angular/core';
 import type { FolieEventLiveSaleView } from '@lfd/folie-event-contracts';
 import {
   FoldBadgeComponent,
@@ -11,17 +11,23 @@ import {
 
 import type { EventReading } from '../event.views';
 import { MissingPage } from '../missing-page/missing-page';
+import { PurchaseForm } from '../purchase-form/purchase-form';
 import { type ChosenSeats, RegistrationForm } from '../registration-form/registration-form';
 import { formatHour, formatMoment, formatPrice } from '../shared/format';
 import { PUBLIC_API } from '../shared/public-api';
+import { KeptSelections } from '../shared/purchase/kept-selections';
+import { PurchaseApi } from '../shared/purchase/purchase-api';
+
+/** Ce que l'API accepte d'étapes en un appel. */
+const MAX_STEPS = 20;
 
 /**
  * La page d'une soirée. Le serveur rend l'affiche, la date, le lieu et le nom
  * des tarifs ; **le prix et les places se lisent dans le navigateur**, une fois
  * la page affichée, dans un emplacement de taille réservée.
  *
- * Un tarif gratuit se réserve ici. Un tarif payant montre son prix : l'achat en
- * ligne arrive avec le paiement (FE5).
+ * Des places gratuites se réservent ici. Dès qu'une place est payante, elles se
+ * gardent ici et se paient sur `/achat`.
  */
 @Component({
   selector: 'app-event-page',
@@ -32,12 +38,16 @@ import { PUBLIC_API } from '../shared/public-api';
     FoldCardComponent,
     FoldNumberInputComponent,
     MissingPage,
+    PurchaseForm,
     RegistrationForm,
   ],
   templateUrl: './event-page.html',
   styleUrl: './event-page.scss',
 })
 export class EventPage {
+  private readonly purchases = inject(PurchaseApi);
+  private readonly kept = inject(KeptSelections);
+
   /** Posée par le résolveur de la route. */
   readonly event = input.required<EventReading>();
 
@@ -97,16 +107,16 @@ export class EventPage {
         soldOut,
         closed: now?.onSale === false,
         free: now?.priceCents === 0,
-        bookable: now?.onSale === true && now.priceCents === 0 && !soldOut,
+        bookable: now?.onSale === true && !soldOut,
         most,
         count: Math.min(this.counts().get(type.id) ?? 0, Math.max(most, 0)),
       };
     });
   });
 
-  /** Des tarifs payants en vente : l'achat n'est pas encore sur le site. */
-  protected readonly paidOffers = computed(() =>
-    this.offers().some(({ price, free, closed }) => price !== null && !free && !closed),
+  /** Une place payante au moins : on garde, puis on paie. Le prix figé sera celui de la garde. */
+  protected readonly paying = computed(() =>
+    this.offers().some(({ bookable, count, free }) => bookable && count > 0 && !free),
   );
 
   /** `null` : rien à réserver, ou la séance reste à choisir. */
@@ -124,11 +134,54 @@ export class EventPage {
   protected readonly attempt = signal(0);
   protected readonly shown = computed(() => this.booking() ?? this.chosen());
 
+  protected readonly ongoing = signal(false);
+
   protected readonly moment = formatMoment;
   protected readonly hour = formatHour;
 
   constructor() {
-    afterNextRender(() => this.inBrowser.set(true));
+    afterNextRender(() => {
+      this.inBrowser.set(true);
+      void this.findOngoing();
+    });
+    this.countSteps();
+  }
+
+  /** Un achat commencé ici et encore vivant : on propose de le reprendre. */
+  private async findOngoing(): Promise<void> {
+    const slug = this.found()?.slug;
+    const kept = slug === undefined ? null : this.kept.get(slug);
+    if (kept === null || kept.id === null) {
+      return;
+    }
+    try {
+      const { state, lines } = await this.purchases.read({ id: kept.id, secret: kept.secret });
+      this.ongoing.set(state === 'paying' || (state === 'open' && lines.length > 0));
+    } catch {
+      // Illisible : la page reste celle d'un visiteur neuf, et garder relira la sélection.
+    }
+  }
+
+  /** « Vu » et « choisi », une fois par séance et par page : un compteur, sans rien de la personne. */
+  private countSteps(): void {
+    const counted = new Set<string>();
+    const count = (step: 'viewed' | 'selected', ids: readonly string[]) => {
+      const fresh = ids.filter((id) => !counted.has(`${step}:${id}`)).slice(0, MAX_STEPS);
+      if (fresh.length > 0) {
+        fresh.forEach((id) => counted.add(`${step}:${id}`));
+        void this.purchases.count({ steps: fresh.map((sessionId) => ({ sessionId, step })) });
+      }
+    };
+    effect(() =>
+      count(
+        'viewed',
+        this.openSessions().map(({ id }) => id),
+      ),
+    );
+    effect(() => {
+      const chosen = this.chosen();
+      count('selected', chosen === null ? [] : [chosen.sessionId]);
+    });
   }
 
   protected setCount(id: string, count: number | null): void {

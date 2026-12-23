@@ -637,7 +637,8 @@ model FolieEventDoorPresence {
 /// déclencheur refuse tout `DELETE`.
 model FolieEventSelection {
   id                String               @id
-  secretHash        String               @map("secret_hash")
+  /// Tiré par l'acheteur, rejoué si la réponse s'est perdue : il n'ouvre qu'une sélection.
+  secretHash        String               @unique(map: "selection_secret_hash_key") @map("secret_hash")
   legalEntityId     String               @map("legal_entity_id")
   eventId           String               @map("event_id")
   email             String

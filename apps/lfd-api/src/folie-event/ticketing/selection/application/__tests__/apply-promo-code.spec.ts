@@ -11,6 +11,7 @@ import { ApplyPromoCodeCommand, ApplyPromoCodeHandler } from "../apply-promo-cod
 import { HoldSeatsCommand } from "../hold-seats.js";
 import { OpenSelectionCommand } from "../open-selection.js";
 import { promoCode, PromoCodes } from "./promo-doubles.js";
+import { newSecret } from "./selection-doubles.js";
 import { MINUTE, selectionScene } from "./selection-scene.js";
 
 /** Un tarif payant visible (`t1`) et un tarif caché (`vip`) qu'un code ouvre. */
@@ -37,7 +38,12 @@ function promoScene() {
   };
   const open = (email = "ana@example.fr") =>
     scene.opener.execute(
-      new OpenSelectionCommand("annees-80", { email, name: "Ana", language: "fr" }, email),
+      new OpenSelectionCommand(
+        "annees-80",
+        { email, name: "Ana", language: "fr" },
+        email,
+        newSecret(),
+      ),
     );
   return { ...scene, codes, applier, declare, open };
 }

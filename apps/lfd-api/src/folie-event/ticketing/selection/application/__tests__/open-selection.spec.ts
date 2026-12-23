@@ -1,14 +1,16 @@
 import { RegistrationClosedError } from "../../../registration/domain/registration-errors.js";
 import {
   SelectionAlreadyOpenError,
+  SelectionSecretSpentError,
   TooManySelectionsError,
 } from "../../domain/selection-errors.js";
 import { HoldSeatsCommand } from "../hold-seats.js";
 import { OpenSelectionCommand } from "../open-selection.js";
+import { newSecret } from "./selection-doubles.js";
 import { MINUTE, selectionScene } from "./selection-scene.js";
 
-const open = (email: string, ip = "1.1.1.1") =>
-  new OpenSelectionCommand("annees-80", { email, name: "Ana", language: "fr" }, ip);
+const open = (email: string, ip = "1.1.1.1", secret = newSecret(), name = "Ana") =>
+  new OpenSelectionCommand("annees-80", { email, name, language: "fr" }, ip, secret);
 
 describe("OpenSelectionHandler", () => {
   it("fige l'échéance et la politique de l'événement, et ne garde que des empreintes", async () => {
@@ -64,5 +66,48 @@ describe("OpenSelectionHandler", () => {
     await expect(scene.opener.execute(open("ana@example.fr"))).rejects.toThrow(
       RegistrationClosedError,
     );
+  });
+
+  describe("la même demande renvoyée, sa réponse perdue", () => {
+    it("rend la même sélection, à la même échéance, même au bout de la limite", async () => {
+      const scene = selectionScene();
+      await scene.opener.execute(open("a@example.fr"));
+      await scene.opener.execute(open("b@example.fr"));
+      const first = await scene.opener.execute(open("ana@example.fr", "1.1.1.1", "mien"));
+      scene.advance(2);
+      // Repartie d'une autre connexion : le Wi-Fi est tombé.
+      expect(await scene.opener.execute(open("Ana@example.fr", "1.1.1.1", "mien"))).toEqual(first);
+      expect(await scene.opener.execute(open("ana@example.fr", "8.8.8.8", "mien"))).toEqual(first);
+      expect(scene.selections.rows.size).toBe(3);
+    });
+
+    it("reprend un nom corrigé : la facture portera le dernier donné", async () => {
+      const scene = selectionScene();
+      const { id } = await scene.opener.execute(open("ana@example.fr", "ip", "mien"));
+      await scene.opener.execute(open("ana@example.fr", "ip", "mien", "Ana Lopez"));
+      expect(scene.selections.rows.get(id)?.name).toBe("Ana Lopez");
+    });
+
+    it("partie deux fois en même temps, n'en ouvre qu'une", async () => {
+      const scene = selectionScene();
+      const [a, b] = await Promise.all([
+        scene.opener.execute(open("ana@example.fr", "ip", "mien")),
+        scene.opener.execute(open("ana@example.fr", "ip", "mien")),
+      ]);
+      expect(b).toEqual(a);
+      expect(scene.selections.rows.size).toBe(1);
+    });
+
+    it("refuse un secret échu, ou envoyé pour une autre adresse", async () => {
+      const scene = selectionScene();
+      await scene.opener.execute(open("ana@example.fr", "ip", "mien"));
+      await expect(scene.opener.execute(open("bob@example.fr", "ip", "mien"))).rejects.toThrow(
+        SelectionSecretSpentError,
+      );
+      scene.advance(10);
+      await expect(scene.opener.execute(open("ana@example.fr", "ip", "mien"))).rejects.toThrow(
+        SelectionSecretSpentError,
+      );
+    });
   });
 });

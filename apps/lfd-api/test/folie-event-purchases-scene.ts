@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import type request from "supertest";
 
 import type { FixedClock } from "../src/platform/time/fixed-clock.js";
@@ -14,6 +16,9 @@ import {
   resent,
 } from "./folie-event-seats-scene.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
+
+/** Le secret que l'écran d'un acheteur tire : 32 octets, en base 64 pour adresses. */
+export const newSecret = (): string => randomBytes(32).toString("base64url");
 
 export const SELECTIONS = "/folie-event/public/selections";
 export const SECRET_HEADER = "X-Folie-Event-Selection";
@@ -111,6 +116,7 @@ export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened
       email: nextEmail("acheteur"),
       name: "Ana Lopez",
       language: "fr",
+      secret: newSecret(),
     })
     .expect(201);
   const selection = jsonBody<Opened>(response);

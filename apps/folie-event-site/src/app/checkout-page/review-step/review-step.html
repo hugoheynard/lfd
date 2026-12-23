@@ -1,0 +1,81 @@
+<section>
+  <h2>Vos places</h2>
+  <ul>
+    @for (line of lines(); track line.id) {
+      <li>
+        <span>
+          {{ line.count }} × {{ line.name }}
+          @if (line.moment; as moment) {
+            <small>{{ moment }}</small>
+          }
+        </span>
+        <span class="amount">{{ line.unit }} la place</span>
+      </li>
+    }
+  </ul>
+  @if (discount(); as amount) {
+    <p class="row">
+      <span>Remise {{ selection().promo?.code }}</span
+      ><span>− {{ amount }}</span>
+    </p>
+  }
+  <p class="row total" data-total>
+    <span>Total</span><span>{{ total() }}</span>
+  </p>
+</section>
+
+@if (selection().promo === null) {
+  <form class="promo" (submit)="$event.preventDefault(); applyCode()">
+    <fold-input label="Code promo" optional [(value)]="code" />
+    <button
+      foldButton
+      type="submit"
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="code().trim() === ''"
+      [loading]="promoGesture.busy()"
+    >
+      Appliquer
+    </button>
+  </form>
+  @if (promoGesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-promo-refusal>{{ message }}</fold-callout>
+  }
+}
+
+<form class="billing" (submit)="$event.preventDefault(); pay()">
+  <h2>Adresse de facturation</h2>
+  <fold-input label="Adresse" autocomplete="address-line1" required [(value)]="line1" />
+  <fold-input label="Complément" autocomplete="address-line2" optional [(value)]="line2" />
+  <fold-input label="Code postal" autocomplete="postal-code" required [(value)]="postalCode" />
+  <fold-input label="Ville" autocomplete="address-level2" required [(value)]="city" />
+  <fold-select label="Pays" [(value)]="country">
+    @for (one of countries; track one.code) {
+      <option [value]="one.code">{{ one.name }}</option>
+    }
+  </fold-select>
+  <fold-checkbox label="Facture au nom d’une société" [(checked)]="asCompany" />
+  @if (asCompany()) {
+    <fold-input
+      label="Raison sociale"
+      autocomplete="organization"
+      required
+      [(value)]="companyName"
+    />
+    <fold-input label="SIREN" hint="Neuf chiffres." required [(value)]="siren" />
+    <fold-input label="Numéro de TVA" optional [(value)]="vatNumber" />
+  }
+  @if (payGesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+  <button
+    foldButton
+    type="submit"
+    intent="primary"
+    [disabled]="!ready()"
+    [loading]="payGesture.busy()"
+    data-to-card
+  >
+    Continuer vers le paiement
+  </button>
+</form>

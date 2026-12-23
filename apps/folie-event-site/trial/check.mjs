@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium, webkit } from '@playwright/test';
 
+import { buy, stubStripe } from './stripe-stub.mjs';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATE = fileURLToPath(new URL('../.wrangler/trial-check', import.meta.url));
 const PORT = 8791;
@@ -197,6 +199,30 @@ async function openTickets(page, name) {
   check(`${name} : rendre un billet`, true);
 }
 
+/** Acheter : le total avant la carte, et jamais de seconde carte après le débit. */
+async function purchase(page, name) {
+  await stubStripe(page);
+  await page.goto(`${ORIGIN}${PAGE}`);
+  const { total } = await buy(page, { label: 'Nombre de places : Entrée' });
+  check(`${name} : le total s'affiche avant de payer`, /83,46/u.test(total), total);
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({ path: `${process.env.TRIAL_SHOTS}/${name}-achat.png`, fullPage: true });
+  }
+  await page.locator('[data-to-card]').click();
+  await page.getByText('Formulaire de carte (essai)').waitFor({ timeout: 8_000 });
+  check(`${name} : la page d'achat admet le script de carte`, true);
+  await page.locator('[data-pay]').click();
+  await page.locator('[data-waiting]').waitFor({ timeout: 5_000 });
+  await page.reload();
+  await page.locator('[data-waiting], [data-paid]').first().waitFor({ timeout: 8_000 });
+  check(
+    `${name} : page rechargée après le débit, la carte ne revient pas`,
+    !(await page.locator('[data-pay]').isVisible()),
+  );
+  await page.locator('[data-paid]').waitFor({ timeout: 20_000 });
+  check(`${name} : « payé », lu sur l'API`, true);
+}
+
 async function askBrowser(name, type) {
   if (!existsSync(type.executablePath())) {
     console.log(`– ${name} : pas installé sur ce poste, NON ESSAYÉ (npx playwright install)`);
@@ -236,6 +262,7 @@ async function askBrowser(name, type) {
   check(`${name} : la page est hydratée`, hydrated !== '', hydrated);
   await book(page, name);
   await openTickets(page, name);
+  await purchase(page, name);
   check(
     `${name} : aucune erreur en console (hydratation, politique de contenu)`,
     complaints.length === 0,

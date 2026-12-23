@@ -19,6 +19,14 @@ export class PrismaSelectionReader extends SelectionReader {
     });
     return row === null ? null : toSelectionSnapshot(row);
   }
+
+  async bySecretHash(secretHash: string): Promise<SelectionSnapshot | null> {
+    const row = await this.prisma.folieEventSelection.findUnique({
+      where: { secretHash },
+      include: WITH_HOLDS,
+    });
+    return row === null ? null : toSelectionSnapshot(row);
+  }
 }
 
 /** Sur l'index `(state, expires_at)` : une sélection ouverte est rare devant les closes. */

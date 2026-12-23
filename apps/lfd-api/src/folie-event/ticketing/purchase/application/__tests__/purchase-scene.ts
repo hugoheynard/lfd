@@ -1,3 +1,4 @@
+import { newSecret } from "../../../selection/application/__tests__/selection-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import type { OpenSession } from "../../../../programme/channels/index.js";
@@ -146,7 +147,12 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   /** Une sélection qui garde `count` places payantes. */
   async function holding(count = 2, email = "ana@example.fr") {
     const opened = await scene.opener.execute(
-      new OpenSelectionCommand("annees-80", { email, name: "Ana", language: "fr" }, "ip"),
+      new OpenSelectionCommand(
+        "annees-80",
+        { email, name: "Ana", language: "fr" },
+        "ip",
+        newSecret(),
+      ),
     );
     await scene.holder.execute(
       new HoldSeatsCommand(opened.id, opened.secret, "s1", [{ ticketTypeId: "t1", count }]),

@@ -12,7 +12,16 @@ const MEDIA_ORIGIN = 'https://media.lafoliecoffee.info';
  */
 const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/gu;
 
-export async function contentPolicy(html: string): Promise<string> {
+/**
+ * La page qui encaisse, et elle seule, admet le prestataire de carte : son
+ * script, ses cadres (carte, 3-D Secure), ses appels.
+ */
+const PAYING_PATH = '/achat';
+const CARD_SCRIPTS = 'https://js.stripe.com https://*.js.stripe.com';
+const CARD_FRAMES = `${CARD_SCRIPTS} https://hooks.stripe.com`;
+const CARD_CALLS = 'https://api.stripe.com';
+
+export async function contentPolicy(html: string, path: string): Promise<string> {
   const hashes = new Set<string>();
   for (const match of html.matchAll(INLINE_SCRIPT)) {
     const attributes = match.groups?.['attributes'] ?? '';
@@ -21,9 +30,15 @@ export async function contentPolicy(html: string): Promise<string> {
     }
     hashes.add(await sha256(match.groups?.['body'] ?? ''));
   }
+  const paying = path === PAYING_PATH;
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...[...hashes].map((hash) => `'sha256-${hash}'`)].join(' '),
+    [
+      "script-src 'self'",
+      ...[...hashes].map((hash) => `'sha256-${hash}'`),
+      ...(paying ? [CARD_SCRIPTS] : []),
+    ].join(' '),
+    ...(paying ? [`frame-src ${CARD_FRAMES}`, `connect-src 'self' ${CARD_CALLS}`] : []),
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${MEDIA_ORIGIN}`,
     "object-src 'none'",

@@ -80,10 +80,17 @@
             Les prix ne s’affichent pas pour l’instant.
             <button foldButton type="button" (click)="reload()">Réessayer</button>
           </fold-callout>
-        } @else if (paidOffers()) {
-          <fold-callout data-paid>L’achat en ligne ouvre bientôt.</fold-callout>
         }
-        @if (shown(); as seats) {
+        @if (ongoing()) {
+          <fold-callout data-ongoing>
+            Un achat est en cours pour cette soirée.
+            <a [href]="'/achat#' + evening.slug">Le reprendre</a>. En choisir d’autres remplacera
+            les places que vous gardez.
+          </fold-callout>
+        }
+        @if (paying() && chosen(); as seats) {
+          <app-purchase-form [slug]="evening.slug" [seats]="seats" />
+        } @else if (shown(); as seats) {
           @for (current of [attempt()]; track current) {
             <app-registration-form
               [slug]="evening.slug"

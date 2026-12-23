@@ -1,3 +1,4 @@
+import type { FolieEventPaymentStartView } from "@lfd/folie-event-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { CardPayments } from "../../../../payment/channels/requests/index.js";
@@ -8,11 +9,13 @@ import { assertSecretOpens } from "../../selection/application/selection-support
 import { SelectionExpiredError } from "../../selection/domain/selection-errors.js";
 import type { SelectionState } from "../../selection/domain/selection.js";
 import { PurchaseReader } from "../domain/ports/purchase.reader.js";
-import { PurchaseAlreadyPaidError } from "../domain/purchase-errors.js";
+import {
+  PurchaseAlreadyPaidError,
+  PurchasePaidWithoutTicketsError,
+} from "../domain/purchase-errors.js";
 import type { PurchaseSnapshot } from "../domain/purchase.js";
 import { PurchasePaymentStart } from "./purchase-payment-start.js";
 import { FOLIE_EVENT_ORDER_SUBJECT_TYPE, purchaseLabel } from "./purchase-subject.js";
-import type { FolieEventPaymentStartView } from "./purchase.views.js";
 
 export class PaySelectionCommand {
   constructor(
@@ -59,6 +62,7 @@ export class PaySelectionHandler implements ICommandHandler<
    * @throws {SelectionNotFoundError} le secret n'ouvre pas la sélection.
    * @throws {SelectionExpiredError} l'échéance est passée, ou le paiement a été abandonné.
    * @throws {PurchaseAlreadyPaidError} la commande est déjà payée.
+   * @throws {PurchasePaidWithoutTicketsError} payée sans place à donner, ou remboursée.
    * @throws {CardAccountNotReadyForEventError} le compte de l'événement n'est pas prêt.
    */
   async execute({ selectionId, secret }: PaySelectionCommand): Promise<FolieEventPaymentStartView> {
@@ -110,7 +114,9 @@ export class PaySelectionHandler implements ICommandHandler<
     selection: SelectionState,
   ): Promise<FolieEventPaymentStartView> {
     if (purchase.state !== "open") {
-      throw new PurchaseAlreadyPaidError();
+      throw purchase.state === "paid"
+        ? new PurchaseAlreadyPaidError()
+        : new PurchasePaidWithoutTicketsError();
     }
     const paymentId = purchase.cardPaymentId;
     // Abandonné : l'intention est annulée chez le prestataire, les places rendues.

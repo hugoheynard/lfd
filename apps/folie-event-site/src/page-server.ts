@@ -20,7 +20,7 @@ const SLUG_MAX_LENGTH = 80;
 const ADDRESSES = 'addresses';
 
 /** Les pages sans événement. Leur HTML ne sait rien du visiteur : le navigateur y lit ses billets. */
-const PERSONAL_PAGES: ReadonlySet<string> = new Set(['/billets', '/billets/retrouver']);
+const PERSONAL_PAGES: ReadonlySet<string> = new Set(['/achat', '/billets', '/billets/retrouver']);
 
 /** Le nom que porte une page « introuvable » dans sa clé et au rendu : une seule pour toutes. */
 const MISSING = 'introuvable';

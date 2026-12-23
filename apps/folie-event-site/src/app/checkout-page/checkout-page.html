@@ -1,0 +1,89 @@
+<main>
+  <h1>Votre achat</h1>
+  @if (event(); as evening) {
+    <p>{{ evening.title.fr }}</p>
+  }
+  @switch (screen()) {
+    @case ('loading') {
+      <fold-loading />
+    }
+    @case ('nothing') {
+      <fold-callout data-nothing>
+        Aucun achat en cours dans ce navigateur. Vous avez déjà payé ? Vos billets sont dans vos
+        e-mails.
+      </fold-callout>
+      <a href="/billets/retrouver">Retrouver mes billets</a>
+    }
+    @case ('unreadable') {
+      <fold-callout variant="alert" announce data-refusal>{{ failure() }}</fold-callout>
+      <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">
+        Réessayer
+      </button>
+    }
+    @case ('waiting') {
+      <fold-callout announce data-waiting>
+        @if (long()) {
+          La confirmation prend plus de temps que d’habitude. Vos billets arriveront par e-mail :
+          <strong>ne payez pas de nouveau.</strong>
+        } @else if (sent() === 'unknown') {
+          Nous vérifions si votre paiement est passé. Gardez cette page ouverte, et ne payez pas de
+          nouveau.
+        } @else {
+          Paiement reçu. Nous attendons la confirmation de votre banque : gardez cette page ouverte.
+        }
+      </fold-callout>
+      <fold-loading />
+    }
+    @case ('paid') {
+      <fold-callout variant="success" announce data-paid>
+        C’est payé. Vos billets et votre facture arrivent par e-mail.
+      </fold-callout>
+      <a href="/billets/retrouver">Je n’ai rien reçu</a>
+    }
+    @case ('without_tickets') {
+      <fold-callout variant="alert" announce data-without-tickets>
+        Votre paiement est bien arrivé, mais aucune place n’a pu vous être donnée. L’organisateur
+        est prévenu et doit vous rembourser : <strong>ne payez pas de nouveau.</strong>
+      </fold-callout>
+    }
+    @case ('refunded') {
+      <fold-callout announce data-refunded>
+        Cet achat a été remboursé. Votre banque peut mettre quelques jours à l’afficher.
+      </fold-callout>
+    }
+    @case ('expired') {
+      <fold-callout announce data-expired>
+        Le temps pour garder ces places est écoulé. Rien n’a été débité.
+      </fold-callout>
+      <a [href]="back()">Recommencer, au prix du moment</a>
+    }
+    @default {
+      @if (selection(); as mine) {
+        @if (key(); as opened) {
+          @if (deadline(); as until) {
+            <p class="deadline">
+              Vos places sont gardées encore
+              <app-countdown [from]="mine.readAt" [until]="until" (over)="reload()" />
+            </p>
+          }
+          @if (screen() === 'review') {
+            <app-review-step
+              [selection]="mine"
+              [key]="opened"
+              [event]="event()"
+              (changed)="reload()"
+            />
+            <a [href]="back()">Changer mes places</a>
+          } @else {
+            <app-card-step
+              [key]="opened"
+              [seenTotalCents]="mine.totalCents"
+              (sent)="cardSent($event)"
+              (closed)="reload()"
+            />
+          }
+        }
+      }
+    }
+  }
+</main>

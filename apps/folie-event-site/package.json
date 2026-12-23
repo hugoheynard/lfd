@@ -23,6 +23,7 @@
     "@angular/router": "catalog:",
     "@angular/ssr": "catalog:",
     "@lfd/folie-event-contracts": "workspace:*",
+    "@stripe/stripe-js": "catalog:",
     "fold-ng": "catalog:",
     "qrcode-generator": "catalog:",
     "rxjs": "catalog:",

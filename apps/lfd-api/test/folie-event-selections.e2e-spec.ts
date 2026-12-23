@@ -9,6 +9,7 @@
  * Seul le vrai Postgres prouve les verrous, l'unicité partielle et l'égalité
  * des compteurs.
  */
+import { newSecret } from "./folie-event-purchases-scene.js";
 import type request from "supertest";
 
 import { Clock } from "../src/platform/time/clock.js";
@@ -74,12 +75,17 @@ async function published(options = {}): Promise<ReadyEvent> {
   return event;
 }
 
-function openRequest(event: ReadyEvent, email = nextEmail("acheteur"), ip = nextIp()) {
+function openRequest(
+  event: ReadyEvent,
+  email = nextEmail("acheteur"),
+  ip = nextIp(),
+  secret = newSecret(),
+) {
   return ctx
     .http()
     .post(SELECTIONS)
     .set("x-lfc-client-ip", ip)
-    .send({ eventSlug: event.slug, email, name: "Ana Lopez", language: "fr" });
+    .send({ eventSlug: event.slug, email, name: "Ana Lopez", language: "fr", secret });
 }
 
 async function opened(event: ReadyEvent, email?: string, ip?: string): Promise<Opened> {
@@ -141,6 +147,22 @@ describe("Folie Event — la sélection", () => {
     expect(await takenInBase(ctx, event.sessionId)).toBe(3);
     await readSelection(selection, "faux").expect(404);
     await ctx.http().get(`${SELECTIONS}/${selection.id}`).expect(404);
+  });
+
+  it("la même demande envoyée dix fois ouvre une sélection, et une seule", async () => {
+    const event = await published();
+    const [email, secret] = [nextEmail("coupure"), newSecret()];
+    // Chacune d'une autre connexion : le verrou par IP ne les range pas.
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, () => openRequest(event, email, nextIp(), secret)),
+    );
+    expect(answers.map(({ status }) => status)).toEqual(Array(10).fill(201));
+    expect(new Set(answers.map((answer) => jsonBody<Opened>(answer).id)).size).toBe(1);
+    expect(await ctx.prisma.folieEventSelection.count({ where: { email } })).toBe(1);
+    await openRequest(event, nextEmail("autre"), nextIp(), secret).expect(409);
+    await openRequest(event, nextEmail("court"), nextIp(), "trop-court").expect(400);
+    pastExpiry();
+    await openRequest(event, email, nextIp(), secret).expect(409);
   });
 
   it("deux sélections pour la dernière place : une seule la garde", async () => {

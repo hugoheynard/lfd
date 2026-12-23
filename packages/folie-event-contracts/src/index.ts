@@ -17,3 +17,19 @@ export type {
   FolieEventRegistrationPayload,
   FolieEventTicketLinksPayload,
 } from "./tickets.js";
+export { FOLIE_EVENT_SELECTION_HEADER } from "./selection.js";
+export type {
+  FolieEventBillingPayload,
+  FolieEventBillingView,
+  FolieEventCardCollection,
+  FolieEventFunnelPayload,
+  FolieEventHoldSeatsPayload,
+  FolieEventOpenSelectionPayload,
+  FolieEventPaymentStartView,
+  FolieEventPromoCodePayload,
+  FolieEventSelectionLineView,
+  FolieEventSelectionOpenedView,
+  FolieEventSelectionPayment,
+  FolieEventSelectionPromoView,
+  FolieEventSelectionView,
+} from "./selection.js";

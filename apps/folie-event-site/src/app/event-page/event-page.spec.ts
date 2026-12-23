@@ -116,10 +116,12 @@ describe("la page d'une soirée", () => {
     field.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  it("un tarif payant montre son prix et dit que l'achat ouvre bientôt", async () => {
-    const { host } = await selling({ sessions: OPEN, ticketTypes: [OFFER] });
-    expect(host.querySelector('[data-paid]')).not.toBeNull();
-    expect(host.querySelector('fold-number-input')).toBeNull();
+  it('une place payante se garde ici, et se paie ailleurs', async () => {
+    const { fixture, host } = await selling({ sessions: OPEN, ticketTypes: [OFFER] });
+    type(host, 'fold-number-input input', '2');
+    await fixture.whenStable();
+    expect(host.querySelector('app-purchase-form')).not.toBeNull();
+    expect(host.querySelector('app-registration-form')).toBeNull();
   });
 
   it('réserve des places gratuites, et renvoie la même demande après une coupure', async () => {

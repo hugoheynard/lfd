@@ -6,4 +6,7 @@ import type { SelectionSnapshot } from "../selection.js";
  */
 export abstract class SelectionReader {
   abstract byId(selectionId: string): Promise<SelectionSnapshot | null>;
+
+  /** Celle que ce secret a ouverte ; `null` : il n'a jamais servi. */
+  abstract bySecretHash(secretHash: string): Promise<SelectionSnapshot | null>;
 }

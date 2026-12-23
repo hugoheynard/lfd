@@ -31,6 +31,16 @@ export class NoCardAccountForEventError extends BusinessError {
   }
 }
 
+/** L'argent est arrivé, aucune place n'a pu être donnée : ne jamais dire « vos billets sont émis ». */
+export class PurchasePaidWithoutTicketsError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.purchase.paid_without_tickets",
+      "Votre paiement est bien arrivé, mais aucune place n'a pu vous être donnée : ne payez pas de nouveau. L'organisateur vous rembourse, ou l'a déjà fait.",
+    );
+  }
+}
+
 /** La commande est déjà payée : il n'y a plus rien à payer. */
 export class PurchaseAlreadyPaidError extends BusinessError {
   constructor() {

@@ -1,7 +1,7 @@
 # Folie Event — plan des écrans
 
-> 📝 **Plan, 2026-12-17.** Bâtis : la gestion (FE2) et la maquette du site public, en local
-> seulement (§ 8.1), branchée sur la vraie API (§ 9 bis, 2026-12-23). Le site n'est ni déployé ni
+> 📝 **Plan, 2026-12-17.** Bâtis au 2026-12-23 : la gestion (FE2) et, en local
+> seulement, le site public branché sur la vraie API (§ 9 bis à § 9 quater). Le site n'est ni déployé ni
 > relié à la passerelle. Il complète
 > [`concept.md`](concept.md), qui dit quoi faire : ici, **comment sont faits les
 > écrans**, en Angular. Hugo a demandé « le top absolu des pratiques Angular ».
@@ -112,6 +112,10 @@ sans l'événement, il n'y a rien à montrer.
 - **L'écran n'a aucune autorité.** Prix, places, échéance et total viennent de l'API.
   Le compte à rebours part de l'échéance rendue par l'API et de **son** heure, pas de
   l'horloge du téléphone.
+
+> Bâti autrement le 2026-12-23 : le secret est dans `localStorage` et voyage dans un en-tête, pas
+> dans un cookie. Le § 9 quater l'emporte sur les deux points qui suivent.
+
 - **L'acheteur sans compte est identifié par sa sélection.** Le navigateur tire un
   secret aléatoire de 128 bits **avant** le premier appel ; l'API n'en garde que
   l'empreinte, unique. Rejouer la création rend la même sélection. Ce secret est ensuite
@@ -419,6 +423,82 @@ porte `contracts-audiences` refuse au site ceux de la boutique et de l'équipe. 
 (§ 4.3), qui demande un service worker ; les mentions légales et la confidentialité ; une page
 d'accueil ; l'anglais (§ 10, question 3) ; une protection contre les robots avant une grosse soirée
 gratuite (`plan-e2.md`, § 3, question 3).
+
+## 9 quater. L'achat payant (FE5, 2026-12-23)
+
+**En simple** : on choisit ses places sur la page de la soirée, avec un nom et une adresse
+e-mail ; les places sont gardées, au prix figé. Une page `/achat` montre le total et le temps
+qui reste, demande l'adresse de facturation, puis la carte. Payé, les billets partent par e-mail.
+
+```mermaid
+sequenceDiagram
+  participant V as Visiteur
+  participant P as Page de la soirée
+  participant A as Page /achat
+  participant API
+  V->>P: places, nom, e-mail
+  P->>API: ouvrir la sélection, garder les places
+  P->>A: chargement complet de /achat
+  A->>API: relire la sélection (prix figés, échéance)
+  V->>A: code promo, adresse de facturation
+  A->>API: facturation, puis payer
+  API-->>A: instruction de collecte
+  A->>A: la carte est-elle déjà débitée ?
+  V->>A: carte
+  A->>API: relire jusqu'à « payé »
+```
+
+Contredit par `vitruve` le 2026-12-23 ; ses objections sont dans le texte.
+
+**Le serveur décide de tout** : prix, places, total, remise, échéances, « payé ». L'écran
+n'additionne rien. Des places toutes gratuites restent l'inscription du § 9 ter.
+
+**L'argent se lit avant l'état.** Une sélection `expired` peut avoir été débitée : paiement trop
+tardif, soirée annulée pendant le paiement, ou places reprises et billets émis. La relecture rend
+donc `payment` (`none`, `engaged`, `paid`, `without_tickets`, `refunded`), lu sur la commande.
+« Recommencer » n'apparaît que si rien n'a été débité.
+
+**Jamais de seconde carte.** Avant de montrer le formulaire, et après chaque essai, l'écran relit
+l'intention chez le prestataire (`card-desk.ts`). Débitée, ou si on ne sait pas : plus de carte, une
+attente, et « ne payez pas de nouveau ». Une erreur de confirmation n'est pas un refus : le réseau
+peut tomber après le débit. L'attente relit l'API à cinq secondes, puis toutes les dix.
+
+**Un réseau qui coupe** (`seat-keeping.ts`).
+
+- _Ouvrir_ : le secret, 32 octets, est tiré par l'écran et rangé **avant** l'appel. Renvoyé, il
+  rend la même sélection, sans compter une ouverture de plus ; un nom corrigé est repris. Terminé,
+  ou envoyé pour une autre adresse, il est refusé (409) et l'écran en tire un autre. Un secret n'ouvre
+  qu'une sélection : `selection_secret_hash_key`.
+- _Garder_ n'est pas rejouable : chaque appel garde de nouvelles places. L'écran relit donc toujours
+  la sélection avant, et compare après ce qui a vraiment été gardé. L'API se tait quand une adresse
+  a son maximum ; l'écran dit alors que les places n'ont pas pu être gardées.
+- _Payer_ se rejoue : il rend la même intention.
+
+**La sélection dans le navigateur** : `localStorage`, par soirée, l'identifiant et le secret, jamais
+l'adresse e-mail. Elle survit à un onglet tué et s'efface au bout d'un jour. Même payée, elle reste
+jusque-là : c'est elle qui dit, page rechargée, qu'il ne faut pas payer de nouveau. Une fois la
+sélection fermée, le secret ne rouvre plus l'adresse de facturation.
+
+**Changer d'avis** : la page de la soirée propose de reprendre l'achat en cours, et prévient que
+d'autres places remplaceront celles qui sont gardées.
+
+**La sécurité du contenu, page par page.** `/achat` seule admet Stripe : `js.stripe.com` et
+`*.js.stripe.com` en `script-src` et `frame-src`, `hooks.stripe.com` en `frame-src` (3-D Secure),
+`api.stripe.com` en `connect-src` ([doc de Stripe](https://docs.stripe.com/security/guide), lue le
+2026-12-23). La politique est celle du document chargé : on entre et on sort de `/achat` par un
+**chargement complet**, jamais par le routeur.
+
+**Le parcours** : `viewed` et `selected`, une fois par séance et par page, sans attendre la réponse.
+
+⚠️ **À faire avant une vente réelle** :
+
+- **un vrai essai avec une carte de test Stripe**, 3-D Secure compris, sous la vraie politique de
+  sécurité : l'essai du site joue le script de Stripe, il ne prouve rien du prestataire ;
+- **les conditions de vente**, qui n'existent pas, et que l'acheteur doit accepter avant de payer ;
+- **Apple Pay et Google Pay** : déclarer `folie-events.com` chez Stripe, sur **chaque** compte qui
+  encaisse ;
+- les tarifs cachés ouverts par un code : l'API ne rend pas leur nom ;
+- le virement (E5.9).
 
 ## 10. Ce que Hugo doit trancher
 

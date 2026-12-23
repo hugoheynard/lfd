@@ -2,6 +2,7 @@ import { SessionFullError } from "../../../seats/domain/seat-errors.js";
 import { SelectionExpiredError, SelectionNotFoundError } from "../../domain/selection-errors.js";
 import { HoldSeatsCommand } from "../hold-seats.js";
 import { OpenSelectionCommand } from "../open-selection.js";
+import { newSecret } from "./selection-doubles.js";
 import { selectionScene } from "./selection-scene.js";
 
 const BUYER = { email: "ana@example.fr", name: "Ana", language: "fr" as const };
@@ -11,7 +12,9 @@ async function opened(
   email = BUYER.email,
   ip = "1.1.1.1",
 ) {
-  return scene.opener.execute(new OpenSelectionCommand("annees-80", { ...BUYER, email }, ip));
+  return scene.opener.execute(
+    new OpenSelectionCommand("annees-80", { ...BUYER, email }, ip, newSecret()),
+  );
 }
 
 function hold(id: string, secret: string | null, count = 2) {

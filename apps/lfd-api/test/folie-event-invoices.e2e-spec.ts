@@ -22,6 +22,7 @@ import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { nextEmail, nextIp } from "./folie-event-registration-scene.js";
 import { eventScene, poster } from "./folie-event-scene.js";
 import {
+  newSecret,
   SECRET_HEADER,
   SELECTIONS,
   hold,
@@ -82,7 +83,13 @@ async function bareSelection(event: ReadyEvent): Promise<Opened> {
     .http()
     .post(SELECTIONS)
     .set("x-lfc-client-ip", nextIp())
-    .send({ eventSlug: event.slug, email: nextEmail("sans"), name: "Léa", language: "fr" })
+    .send({
+      eventSlug: event.slug,
+      email: nextEmail("sans"),
+      name: "Léa",
+      language: "fr",
+      secret: newSecret(),
+    })
     .expect(201);
   return jsonBody<Opened>(response);
 }

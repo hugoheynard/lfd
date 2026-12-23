@@ -12,6 +12,8 @@ import {
   listPublishedAddresses,
 } from '../../lfd-api/container/published-event-pages';
 
+import { purchase } from './purchase';
+
 /**
  * L'API d'essai. Elle passe par le **vrai** point d'entrée de `lfd-api`
  * (`published-event-pages.ts`) ; derrière, soit une soirée inventée, soit une
@@ -154,8 +156,12 @@ function personal(request: Request, pathname: string): Response | null {
 /** Combien de lectures sont arrivées jusqu'ici : l'essai le lit pour juger le cache. */
 let readings = 0;
 
-function invented(request: Request): Response {
+async function invented(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url);
+  const bought = await purchase(request, pathname, TRIAL_PRICE_CENTS);
+  if (bought !== null) {
+    return bought;
+  }
   const mine = personal(request, pathname);
   if (mine !== null) {
     return mine;
@@ -175,7 +181,7 @@ function invented(request: Request): Response {
 
 function ask({ TRIAL_API_ORIGIN: origin }: TrialEnv, request: Request): Promise<Response> {
   if (origin === undefined || origin === '') {
-    return Promise.resolve(invented(request));
+    return invented(request);
   }
   const url = new URL(request.url);
   return fetch(new Request(`${origin}${url.pathname}${url.search}`, request));
