@@ -68,6 +68,11 @@ export const BILLING_VALUE_CARDS: Pick<
           "Le reste d'un départ incomplet que le prestataire de paiement a rendu sur la carte — une part, telle qu'il l'a confirmée.",
         example: "11,40 €",
       },
+      "folie-event.ticket-resold": {
+        label: "Montant rendu au vendeur",
+        description: "Ce que le vendeur d'un billet reçoit, sur la carte qui a payé ce billet.",
+        example: "18,00 €",
+      },
     },
   },
   buyer: {

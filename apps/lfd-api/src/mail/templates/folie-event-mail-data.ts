@@ -138,3 +138,17 @@ export interface FolieEventTransferAcceptedMailData extends FolieEventOccasion {
   readonly code: string;
   readonly locale: ContentLocale;
 }
+
+/**
+ * **Le billet mis en vente est vendu** (`folie-event.ticket-resold`), au
+ * vendeur : son code, qui n'entre plus, et ce qui lui est rendu. Rien de
+ * l'acheteur ni de la carte n'y figure (`documentation/folie-event/plan-e6.md`,
+ * § 6.5).
+ */
+export interface FolieEventTicketResoldMailData extends FolieEventOccasion {
+  /** Le code du billet vendu, celui du vendeur. */
+  readonly code: string;
+  /** Ce que le vendeur reçoit, en centimes. */
+  readonly refundCents: number;
+  readonly locale: ContentLocale;
+}

@@ -36,8 +36,8 @@ function brandOf(html: string): string | null {
 const MAILS = mailKeys();
 
 describe("les déclarations de l'éditeur par blocs (S4a)", () => {
-  it("couvrent les 56 e-mails du registre", () => {
-    expect(MAILS).toHaveLength(56);
+  it("couvrent les 57 e-mails du registre", () => {
+    expect(MAILS).toHaveLength(57);
     expect(new Set(MAILS)).toEqual(new Set(Object.keys(MAIL_LAYOUTS)));
   });
 

@@ -13,6 +13,7 @@ import type {
   FolieEventSessionRescheduledMailData,
   FolieEventTicketCancelledMailData,
   FolieEventTicketLinksMailData,
+  FolieEventTicketResoldMailData,
   FolieEventTicketsMailData,
   FolieEventTransferAcceptedMailData,
   FolieEventTransferOfferedMailData,
@@ -590,4 +591,6 @@ export interface B2bMails {
   "folie-event.transfer-offered": FolieEventTransferOfferedMailData;
   /** **Le billet donné est parti** : au donneur, quand le destinataire a accepté. */
   "folie-event.transfer-accepted": FolieEventTransferAcceptedMailData;
+  /** **Le billet mis en vente est vendu** : au vendeur, quand son remboursement est demandé. */
+  "folie-event.ticket-resold": FolieEventTicketResoldMailData;
 }

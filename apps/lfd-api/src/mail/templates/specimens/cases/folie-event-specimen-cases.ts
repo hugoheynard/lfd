@@ -16,6 +16,7 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
   | "folie-event.offered"
   | "folie-event.transfer-offered"
   | "folie-event.transfer-accepted"
+  | "folie-event.ticket-resold"
 > = {
   "folie-event.tickets": {
     cases: [
@@ -86,4 +87,5 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
     axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) }],
   },
   "folie-event.transfer-accepted": specimenOnly("folie-event.transfer-accepted"),
+  "folie-event.ticket-resold": specimenOnly("folie-event.ticket-resold"),
 };

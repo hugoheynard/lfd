@@ -4605,6 +4605,65 @@
         "required": [],
         "fr": "Une question ? Répondez simplement à cet e-mail."
       }
+    },
+    "folie-event.ticket-resold": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Billet vendu"
+      },
+      "subject": {
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
+        "fr": "Votre billet est vendu — {event}"
+      },
+      "title": {
+        "variables": [],
+        "required": [],
+        "fr": "Votre billet est vendu."
+      },
+      "intro": {
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
+        "fr": "Bonjour,\n\nVotre billet {code} a été acheté par quelqu'un d'autre : il ne permet plus d'entrer."
+      },
+      "refund": {
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
+        "fr": "Nous rendons {amount} sur la carte qui l'a payé. Selon votre banque, le montant apparaît sous quelques jours."
+      },
+      "others": {
+        "variables": [],
+        "required": [],
+        "fr": "Si vous avez d'autres billets, ils restent valables."
+      },
+      "whenLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Quand"
+      },
+      "whereLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Où"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Une question ? Répondez simplement à cet e-mail."
+      }
     }
   },
   "system": {

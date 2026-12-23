@@ -279,6 +279,7 @@ const DECLARED_VARIABLES = {
     refund: ["giver"],
   },
   "folie-event.transfer-accepted": { subject: ["recipient"], intro: ["code", "recipient"] },
+  "folie-event.ticket-resold": { subject: ["event"], intro: ["code"], refund: ["amount"] },
 } as const satisfies MailCopyVariables;
 
 export const MAIL_COPY_VARIABLES: MailCopyVariables = DECLARED_VARIABLES;

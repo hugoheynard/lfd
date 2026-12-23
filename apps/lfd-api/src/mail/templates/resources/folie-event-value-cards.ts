@@ -24,6 +24,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.session-rescheduled": SAME_SENSE,
       "folie-event.offered": SAME_SENSE,
       "folie-event.transfer-offered": SAME_SENSE,
+      "folie-event.ticket-resold": SAME_SENSE,
     },
   },
   starts: {
@@ -40,6 +41,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.session-rescheduled": SAME_SENSE,
       "folie-event.offered": SAME_SENSE,
       "folie-event.transfer-accepted": SAME_SENSE,
+      "folie-event.ticket-resold": SAME_SENSE,
     },
   },
   tariff: {

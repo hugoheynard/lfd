@@ -169,6 +169,21 @@ export interface FolieEventTransferAcceptedCopy extends OccasionLabels {
   readonly footer: string;
 }
 
+/** **Le billet mis en vente est vendu** — au vendeur, son remboursement demandé. */
+export interface FolieEventTicketResoldCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** Le billet vendu n'entre plus. `{code}`. */
+  readonly intro: string;
+  /** Ce qui est rendu sur la carte, sans délai promis. `{amount}`. */
+  readonly refund: string;
+  /** Les autres billets du vendeur restent valables. */
+  readonly others: string;
+  readonly footer: string;
+}
+
 /** La famille « Folie Event », une section par clé du registre. */
 export interface FolieEventMailsCopy {
   readonly "folie-event.tickets": FolieEventTicketsCopy;
@@ -181,4 +196,5 @@ export interface FolieEventMailsCopy {
   readonly "folie-event.offered": FolieEventOfferedCopy;
   readonly "folie-event.transfer-offered": FolieEventTransferOfferedCopy;
   readonly "folie-event.transfer-accepted": FolieEventTransferAcceptedCopy;
+  readonly "folie-event.ticket-resold": FolieEventTicketResoldCopy;
 }

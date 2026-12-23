@@ -23,6 +23,7 @@ export const FOLIE_EVENT_CASES: Pick<
   | "folie-event.offered"
   | "folie-event.transfer-offered"
   | "folie-event.transfer-accepted"
+  | "folie-event.ticket-resold"
 > = {
   "folie-event.tickets": {
     registration: {
@@ -128,5 +129,15 @@ export const FOLIE_EVENT_CASES: Pick<
   },
   "folie-event.transfer-accepted": {
     only: { ...OCCASION, recipientName: "Paul Durand", code: TICKET.code, locale: "fr" },
+  },
+  "folie-event.ticket-resold": {
+    only: { ...OCCASION, code: TICKET.code, refundCents: 1800, locale: "fr" },
+    withoutVenue: {
+      ...OCCASION,
+      venueName: null,
+      code: TICKET.code,
+      refundCents: 1850,
+      locale: "en",
+    },
   },
 };

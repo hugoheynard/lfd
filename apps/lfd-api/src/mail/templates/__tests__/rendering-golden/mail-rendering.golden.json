@@ -865,5 +865,17 @@
       "htmlSha256": "2b02a304cb8542a3eb631a1fbd2ca662d2c602f1cdd21817212929fd3759c4da",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
+  },
+  "folie-event.ticket-resold": {
+    "only": {
+      "subject": "Votre billet est vendu — Nuit blanche",
+      "htmlSha256": "fbed8f7627dff924870584abc5d090409cd0dfe2a5cc3cb9260d258530c2d457",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "withoutVenue": {
+      "subject": "Your ticket has been sold — Nuit blanche",
+      "htmlSha256": "e08a970340ae47e2f55d765e16b99d3a121c23ec6626a028a6e11d7d96642fd1",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    }
   }
 }

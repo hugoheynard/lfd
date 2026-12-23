@@ -563,5 +563,13 @@
     "only": {
       "textSha256": "0ad2e8bfa880a37dbcdf06f0c1e17b82bb35a48866ca95163e28a82fb02e2e8a"
     }
+  },
+  "folie-event.ticket-resold": {
+    "only": {
+      "textSha256": "81444246bc5f55ffb8f2641a8f3d1cc552abc6b2e50503a270e3371cd637f9e8"
+    },
+    "withoutVenue": {
+      "textSha256": "e52016cb2de259356e3ae1e800647c6f0c3fec85d407ae81f9388240f46079fd"
+    }
   }
 }

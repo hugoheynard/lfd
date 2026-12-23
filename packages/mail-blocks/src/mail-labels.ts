@@ -306,6 +306,11 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "Le porteur qui a donné son billet",
     moment: "quand la personne à qui il le donne l’accepte",
   },
+  "folie-event.ticket-resold": {
+    title: "Billet vendu",
+    recipient: "Le porteur qui a mis son billet en vente",
+    moment: "quand son billet est acheté et son remboursement demandé",
+  },
 };
 
 /** L"intitulé d"un e-mail ; sa clé, faute de mieux. */

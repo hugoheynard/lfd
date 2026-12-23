@@ -24,6 +24,7 @@ import {
   renderFolieEventTicketLinksMail,
   renderFolieEventTicketsMail,
 } from "./folie-event-mails.js";
+import { renderFolieEventTicketResoldMail } from "./folie-event-resale-mails.js";
 import {
   renderFolieEventTransferAcceptedMail,
   renderFolieEventTransferOfferedMail,
@@ -426,6 +427,8 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
       renderFolieEventTransferOfferedMail(data, folieEventMail),
     "folie-event.transfer-accepted": (data) =>
       renderFolieEventTransferAcceptedMail(data, folieEventMail),
+    "folie-event.ticket-resold": (data) =>
+      renderFolieEventTicketResoldMail(data, folieEventMail, (cents) => money(cents, data.locale)),
     "customer.order-delayed": (data) => renderOrderDelayedMail(data, customerMail),
     "customer.order-not-collected": (data) => renderOrderNotCollectedMail(data, customerMail),
     "customer.collection-notice": (data) => renderCollectionNoticeMail(data, customerMail),
