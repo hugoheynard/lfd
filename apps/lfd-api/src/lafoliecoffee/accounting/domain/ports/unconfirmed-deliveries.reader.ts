@@ -1,9 +1,10 @@
-/** Un bon au compte dont la remise n'est pas constatée, son jour passé. */
+/** Un bon dont la remise n'est pas constatée, son jour passé. */
 export interface UnconfirmedDelivery {
   readonly orderId: string;
   readonly orderNumber: string;
-  readonly companyId: string;
-  /** La raison sociale. */
+  /** `null` : la commande d'un particulier. */
+  readonly companyId: string | null;
+  /** La raison sociale, ou le nom du particulier. */
   readonly companyName: string;
   /** L'enseigne, le nom commercial ; `""` quand la société n'en a pas. */
   readonly companyTradeName: string;
@@ -26,11 +27,12 @@ export interface UnconfirmedDelivery {
  * **Les bons à constater** (lot ZL) — lecture seule. Ce sont les bons que
  * l'assiette de la facture n'a pas encore le droit de prendre (pas de
  * `settled_on`) alors que leur jour est passé : ni facturés, ni prélevés
- * tant que personne n'a constaté leur remise — ou ne les a annulés.
+ * tant que personne n'a constaté leur remise — ou ne les a annulés. La vente
+ * d'un particulier attend de la même façon.
  */
 export abstract class UnconfirmedDeliveriesReader {
   /**
-   * Les bons au compte, non annulés, pas soldés (`settled_on` nul), dont le jour
+   * Les bons au compte, payés par carte ou payés en ligne par un particulier, non annulés, pas soldés (`settled_on` nul), dont le jour
    * demandé est STRICTEMENT antérieur à `day` — du plus ancien au plus récent.
    *
    * @param day `AAAA-MM-JJ`, aujourd'hui à Paris.

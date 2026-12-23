@@ -11,12 +11,13 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { RetailInvoiceDeskView } from "@lfd/backoffice-contracts";
+import type { RetailInvoiceDeskView, UnconfirmedDeliveriesView } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 import type request from "supertest";
 
 import { pdfText } from "../src/lafoliecoffee/orders/domain/services/__tests__/pdf-text.js";
 import { daysAgo, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { createUser } from "./factories.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { exportedCsv } from "./ledger-export-gesture.js";
 import type { OrderSeed, PlacedTestOrder } from "./order-factory.js";
@@ -200,6 +201,58 @@ describe("une commande d'avant la date de départ", () => {
     await start();
     await recordPast(ctx, order.id).expect(204);
     expect(await ctx.prisma.unrecordedRetailSale.count({ where: { closedAt: null } })).toBe(0);
+  });
+});
+
+/** « Commandes › À constater », telle que l'écran la lit. */
+async function unconfirmed() {
+  const { orders } = jsonBody<UnconfirmedDeliveriesView>(
+    await staff().get("/admin/accounting/adjustments/unconfirmed-deliveries").expect(200),
+  );
+  return orders;
+}
+
+describe("un retrait que personne n'a noté", () => {
+  /**
+   * Régression : « À constater » ne montrait que les pros ; le retrait oublié
+   * d'un particulier n'y apparaissait pas, et sa vente ne s'enregistrait jamais.
+   */
+  it("attend dans « À constater » ; constaté, la vente porte le jour prévu", async () => {
+    await start();
+    const buyer = await createUser(ctx.prisma, {
+      auth0Sub: "auth0|retail-forgotten",
+      firstName: "Camille",
+      lastName: "Martin",
+    });
+    const order = await retailOrder(ctx, {
+      buyerUserId: buyer.id,
+      placedAt: PLACED,
+      forDay: DELIVERY_DAY,
+    });
+    expect(await unconfirmed()).toEqual([]);
+    await pay(ctx, order);
+    expect(await unconfirmed()).toEqual([
+      expect.objectContaining({
+        orderId: order.id,
+        companyId: null,
+        companyName: "Camille Martin",
+        serviceDay: DELIVERY_DAY,
+        fulfillmentMethod: "pickup",
+      }),
+    ]);
+
+    await staff()
+      .post(`/admin/accounting/adjustments/orders/${order.id}/handover`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ reasonCode: "scan_missed", reason: "", handedOverAt: null })
+      .expect(201);
+    await relayAll(ctx);
+
+    expect(await unconfirmed()).toEqual([]);
+    expect((await deskOf(order.id)).pastSale).toEqual({ refusal: null, entryDay: DELIVERY_DAY });
+    await recordPast(ctx, order.id).expect(204);
+    const sale = await saleOf(ctx, order.id);
+    expect(sale?.settledOn.toISOString().slice(0, 10)).toBe(DELIVERY_DAY);
   });
 });
 

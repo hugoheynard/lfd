@@ -57,15 +57,36 @@ export function civilDayLabel(day: string): string {
   return parts === null ? day : `${parts.day} ${parts.month} ${parts.year}`;
 }
 
+/** Qui a commandé : des pros, des particuliers, ou les deux dans un même lot. */
+export type ReceptionBuyers = 'pro' | 'public' | 'mixed';
+
+const RECEPTION_EFFECTS: Readonly<Record<ReceptionBuyers, string>> = {
+  pro:
+    'elle entrera dans la facture du client qui couvre ce jour, ou dans la suivante si celle-ci ' +
+    'est déjà émise.',
+  public: 'commande de particulier : sa vente portera ce jour.',
+  mixed:
+    'pour un pro, elle entrera dans la facture qui couvre ce jour, ou dans la suivante si ' +
+    'celle-ci est déjà émise ; pour un particulier, sa vente portera ce jour.',
+};
+
+/** Une commande sans société est celle d'un particulier. */
+export function receptionBuyersOf(
+  orders: readonly { readonly companyId: string | null }[],
+): ReceptionBuyers {
+  const publicCount = orders.filter((order) => order.companyId === null).length;
+  if (publicCount === 0) {
+    return 'pro';
+  }
+  return publicCount === orders.length ? 'public' : 'mixed';
+}
+
 /**
  * La phrase que le dialogue affiche avant d'enregistrer : le jour de
  * réception, la facture qui le prendra, et l'irréversibilité du geste.
  */
-export function receptionSentence(day: string): string {
-  return (
-    `Reçue le ${civilDayLabel(day)} — elle entrera dans la facture du client qui couvre ce ` +
-    'jour, ou dans la suivante si celle-ci est déjà émise. Ce jour ne pourra plus changer.'
-  );
+export function receptionSentence(day: string, buyers: ReceptionBuyers = 'pro'): string {
+  return `Reçue le ${civilDayLabel(day)} — ${RECEPTION_EFFECTS[buyers]} Ce jour ne pourra plus changer.`;
 }
 
 /** « 07:05 » → « 7 h 05 » : une heure de Paris comme l'équipe la dit. */

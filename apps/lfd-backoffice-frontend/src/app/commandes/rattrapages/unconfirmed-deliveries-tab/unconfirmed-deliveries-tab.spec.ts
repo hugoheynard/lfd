@@ -280,6 +280,36 @@ describe('UnconfirmedDeliveriesTab', () => {
     );
   });
 
+  it('un particulier se lit par son nom, « Particulier » dessous, sans fiche de compte', async () => {
+    const { page } = await render({
+      lists: [[order({ companyId: null, companyName: 'Camille Martin' })]],
+      permissions: WRITER,
+    });
+    expect(page.querySelector('[data-client-name]')?.textContent).toBe('Camille Martin');
+    expect(page.querySelector('[data-client-legal]')?.textContent).toBe('Particulier');
+    expect(page.querySelector('[data-client-sheet]')).toBeNull();
+    expect(page.querySelector('[data-record-handover]')?.textContent).toContain(
+      'Enregistrer le retrait',
+    );
+  });
+
+  it('la commande gardée d’un particulier ne se choisit pas chez un autre particulier', async () => {
+    const { fixture, page, opened } = await render({
+      lists: [
+        [
+          order({ companyId: null, companyName: 'Camille Martin' }),
+          order({ orderId: 'ord_2', companyId: null, companyName: 'Camille Martin' }),
+          order({ orderId: 'ord_3', companyId: null, companyName: 'Sacha Petit' }),
+        ],
+      ],
+      permissions: WRITER,
+    });
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"] button')?.click();
+    await fixture.whenStable();
+    const data = opened[0]?.data as { keptChoices: readonly { orderId: string }[] };
+    expect(data.keptChoices.map((choice) => choice.orderId)).toEqual(['ord_2']);
+  });
+
   it('sans enseigne, toujours trois lignes : la raison sociale en gras, puis dessous', async () => {
     const { page } = await render({ lists: [[order()]], permissions: READER });
 
