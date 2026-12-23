@@ -1,8 +1,8 @@
 # Folie Event — les outils qui manquent à l'équipe
 
-> 🚧 **Demandé par Hugo le 2026-12-23** (« fais tous les points »). Sept fonctions prévues en première
-> version par [`concept.md`](concept.md) — sauf l'export des inscrits, ajouté —, absentes du
-> back-office. Un lot par ligne du § 2 ; l'état de chacun y est tenu.
+> ✅ **Demandé et bâti le 2026-12-23** (« fais tous les points »), sur `feat/folie-event`, pas déployé. Sept
+> fonctions prévues en première version par [`concept.md`](concept.md) — sauf l'export des inscrits, ajouté.
+> Écrire aux inscrits demande d'accorder le droit `folie_event_messages` à l'écran.
 
 # Partie 1 — En simple
 
@@ -26,7 +26,7 @@
 | O4  | Âge minimum, conditions d'entrée         | oui       | ✅   |
 | O5  | Les partenaires                          | oui       | ✅   |
 | O6  | Écrire aux inscrits                      | oui       | ✅   |
-| O7  | Invitations par lien, quota par personne | oui       | 🚧   |
+| O7  | Invitations par lien, quota par personne | oui       | ✅   |
 
 ## 3. Ce qui est décidé ici, faute de réponse plus précise
 

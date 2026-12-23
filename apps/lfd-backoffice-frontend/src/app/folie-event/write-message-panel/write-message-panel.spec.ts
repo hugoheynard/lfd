@@ -72,7 +72,7 @@ describe('WriteMessagePanel', () => {
     const { root } = await render();
     const text = plain(root.querySelector('[data-audience]'));
     expect(text).toContain('adresses, en 2 heures environ');
-    expect(text).toContain('le recevront en français');
+    expect(text).toContain('ont pris leur billet en anglais et le recevront en français');
   });
 
   it('ne part qu’au second clic, et une seule fois', async () => {
@@ -84,6 +84,14 @@ describe('WriteMessagePanel', () => {
     await redraw();
     expect(sendMessage).not.toHaveBeenCalled();
     expect(root.querySelector('[data-confirm]')).not.toBeNull();
+    // On relit ce qui partira, à la place du formulaire ; « Modifier » le rend tel quel.
+    expect(plain(root)).toContain(TEXT.body);
+    expect(root.querySelector('fold-textarea')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-back]')?.click();
+    await redraw();
+    expect(root.querySelector('textarea')?.value).toBe(TEXT.body);
+    expect(sendMessage).not.toHaveBeenCalled();
+    await panel.submit();
     await panel.submit();
     expect(sendMessage).toHaveBeenCalledExactlyOnceWith(
       'ev_1',

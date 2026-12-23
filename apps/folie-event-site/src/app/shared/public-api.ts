@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   FOLIE_EVENT_ACCESS_HEADER,
+  FOLIE_EVENT_INVITATION_HEADER,
+  type FolieEventAcceptInvitationPayload,
   type FolieEventListTicketPayload,
   type FolieEventRegistrationPayload,
   type FolieEventTicketLinksPayload,
@@ -14,6 +16,10 @@ export const PUBLIC_API = '/api/lfd/folie-event/public';
 /** Le jeton du lien d'accès voyage dans un en-tête, jamais dans une adresse. */
 export const accessHeaders = (token: string): Record<string, string> => ({
   [FOLIE_EVENT_ACCESS_HEADER]: token,
+});
+
+export const invitationHeaders = (token: string): Record<string, string> => ({
+  [FOLIE_EVENT_INVITATION_HEADER]: token,
 });
 
 const transferOf = (ticketId: string): string =>
@@ -79,6 +85,15 @@ export class PublicApi {
     return firstValueFrom(
       this.http.post<void>(`${PUBLIC_API}/transfers/accept`, null, {
         headers: accessHeaders(token),
+      }),
+    );
+  }
+
+  /** Une place par adresse ; le billet arrive par e-mail. */
+  acceptInvitation(token: string, payload: FolieEventAcceptInvitationPayload): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${PUBLIC_API}/invitations/accept`, payload, {
+        headers: invitationHeaders(token),
       }),
     );
   }

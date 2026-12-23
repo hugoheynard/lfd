@@ -47,6 +47,8 @@
     "FolieEventLedgerExportPiece": "ticketing",
     "FolieEventPurchaseLedgerAccount": "ticketing",
     "FolieEventEventMessage": "ticketing",
-    "FolieEventEventMessageRecipient": "ticketing"
+    "FolieEventEventMessageRecipient": "ticketing",
+    "FolieEventOfferLink": "ticketing",
+    "FolieEventOfferLinkClaim": "ticketing"
   }
 }

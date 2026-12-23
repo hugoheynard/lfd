@@ -16,6 +16,7 @@ import type {
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldElementTitleComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldPanelBodyComponent,
@@ -47,6 +48,7 @@ export interface WriteMessagePanelData {
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldElementTitleComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldPanelBodyComponent,
@@ -73,7 +75,7 @@ export class WriteMessagePanel {
   readonly body = signal('');
   readonly englishSubject = signal('');
   readonly englishBody = signal('');
-  /** L'envoi demande un second clic, sur le nombre d'adresses. */
+  /** Avant de partir, le message se relit avec son nombre d'adresses, à la place du formulaire. */
   readonly confirming = signal(false);
   protected readonly audience = signal<FolieEventMessageAudienceView | null>(null);
   protected readonly audienceFailed = signal(false);
@@ -205,13 +207,18 @@ function audienceText(
   if (addresses === 0) {
     return 'Personne ne tient de billet pour cette séance.';
   }
-  const english =
-    inEnglish === 0
-      ? ''
-      : hasEnglish
-        ? ` ${inEnglish.toLocaleString('fr-FR')} le liront en anglais.`
-        : ` ${inEnglish.toLocaleString('fr-FR')} ont pris leur billet en anglais, et le recevront en français.`;
+  const english = inEnglish === 0 ? '' : ` ${englishText(inEnglish, hasEnglish)}`;
   const hours = Math.ceil(addresses / perHour);
   const pace = hours <= 1 ? 'en moins d’une heure' : `en ${hours} heures environ`;
   return `Le message part à ${addressesText(addresses)}, ${pace}.${english}`;
+}
+
+function englishText(count: number, hasEnglish: boolean): string {
+  const many = count > 1;
+  const said = count.toLocaleString('fr-FR');
+  const taken = many ? 'ont pris leur billet' : 'a pris son billet';
+  const reads = hasEnglish
+    ? `${many ? 'le liront' : 'le lira'} en anglais`
+    : `${many ? 'le recevront' : 'le recevra'} en français`;
+  return `${said} ${taken} en anglais et ${reads}.`;
 }

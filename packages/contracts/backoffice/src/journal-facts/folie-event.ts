@@ -149,7 +149,10 @@ export const FOLIE_EVENT_FACTS = {
   /** Où il se tient, par nom ; `null` : il suit son événement récurrent. */
   "folie_event_event.spaces_chosen": onEvent({ spaces: z.array(z.string()).nullable() }),
   "folie_event_event.restored": onEvent(),
-  "folie_event_event.offer_quota_changed": onEvent({ offerQuota: count().nullable() }),
+  "folie_event_event.offer_quota_changed": onEvent({
+    offerQuota: count().nullable(),
+    offerQuotaPerStaff: count().nullable().optional(),
+  }),
   /** Comment l'événement se paie (`plan-e4.md`, § 5.1), avant et après, en mots. */
   "folie_event_event.payment_changed": onEvent({ from: z.string(), to: z.string() }),
   /**
@@ -180,6 +183,14 @@ export const FOLIE_EVENT_FACTS = {
   }),
   /** Les partenaires affichés, avant et après, en mots. */
   /** Un message parti aux inscrits d'une séance : son objet, jamais à qui. */
+  /** Un lien d'invitation : ce qu'il donne, jamais le lien lui-même. */
+  "folie_event_event.offer_link_opened": onRecord({
+    linkId: z.string().min(1),
+    reason: offerReason(),
+    maxClaims: count(),
+    expiresOn: day(),
+  }),
+  "folie_event_event.offer_link_closed": onRecord({ linkId: z.string().min(1), claimed: count() }),
   "folie_event_event.message_sent": onRecord({
     messageId: z.string().min(1),
     subject: z.string().min(1),

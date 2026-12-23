@@ -6,6 +6,8 @@ import type {
   FolieEventResalesPageView,
   FolieEventCreatedView,
   FolieEventMessageAudienceView,
+  FolieEventOfferLinkView,
+  OpenFolieEventOfferLinkPayload,
   FolieEventSentMessageView,
   WriteFolieEventMessagePayload,
   FolieEventOfferedTicketsView,
@@ -98,6 +100,24 @@ export class TicketingService {
     intentKey: string,
   ): Promise<void> {
     return this.api.send([EVENTS, eventId, 'messages', 'test'], payload, intentKey);
+  }
+
+  /** Les liens d'invitation, le plus récent d'abord. */
+  offerLinks(eventId: string): Promise<readonly FolieEventOfferLinkView[]> {
+    return this.api.get([EVENTS, eventId, 'offer-links']);
+  }
+
+  openOfferLink(
+    eventId: string,
+    payload: OpenFolieEventOfferLinkPayload,
+    intentKey: string,
+  ): Promise<FolieEventCreatedView> {
+    return this.api.create([EVENTS, eventId, 'offer-links'], payload, intentKey);
+  }
+
+  /** Plus personne n'y prend de place ; les billets déjà pris restent. */
+  closeOfferLink(linkId: string): Promise<void> {
+    return this.api.post(['offer-links', linkId, 'close'], {});
   }
 
   offerReport(eventId: string): Promise<FolieEventOfferReportView> {

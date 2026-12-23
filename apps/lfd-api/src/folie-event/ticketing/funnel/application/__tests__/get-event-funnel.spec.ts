@@ -8,7 +8,7 @@ class Events extends OfferQuotas {
   of(eventId: string, legalEntityIds: readonly string[]): Promise<EventOfferQuota | null> {
     return Promise.resolve(
       eventId === "e1" && legalEntityIds.includes("arcs")
-        ? { eventId, legalEntityId: "arcs", offerQuota: null }
+        ? { eventId, legalEntityId: "arcs", title: "Années 80", offerQuota: null }
         : null,
     );
   }

@@ -15,7 +15,7 @@ import { TicketCodes } from "../../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { Ticket, type TicketPrint } from "../../tickets/domain/ticket.js";
 import { OfferEventClosedError, OfferTargetNotFoundError } from "../domain/offer-errors.js";
-import { assertWithinOfferQuota } from "../domain/offer-quota.js";
+import { assertWithinOfferQuota, assertWithinStaffQuota } from "../domain/offer-quota.js";
 import { ticketCountOf, type OfferRecipient } from "../domain/offer-recipient.js";
 import { OfferedTickets } from "../domain/ports/offered-tickets.js";
 import { TicketOfferRepository } from "../domain/ports/ticket-offer.repository.js";
@@ -41,6 +41,8 @@ export interface SeatedOfferOutcome {
   readonly legalEntityId: string;
   readonly eventTitle: string;
   readonly ticketIds: readonly string[];
+  /** Une offre par billet, dans le même ordre. */
+  readonly offerIds: readonly string[];
   readonly valueCents: number;
 }
 
@@ -50,7 +52,8 @@ export interface SeatedOfferOutcome {
  *
  * 1. la séance, lue au programme — l'événement verrouillé en partage ;
  * 2. le mur, l'événement en ligne, le tarif ;
- * 3. le verrou des offres de l'événement, puis le quota d'offerts ;
+ * 3. le verrou des offres de l'événement, puis le quota d'offerts
+ *    et la part de la personne ;
  * 4. les places, prises dans la jauge pour toute la liste d'un coup — la
  *    fenêtre de vente et le plafond par adresse ne comptent pas, la jauge
  *    toujours ;
@@ -76,14 +79,20 @@ export class SeatedOffer {
    * @throws {OfferTargetNotFoundError} l'événement, la séance ou le tarif n'est pas là, ou hors du mur.
    * @throws {OfferEventClosedError} l'événement n'est ni publié ni suspendu.
    * @throws {OfferQuotaReachedError} le quota d'offerts serait dépassé.
+   * @throws {StaffOfferQuotaReachedError} la part de la personne serait dépassée.
    * @throws {SessionFullError} la séance n'a plus assez de places.
    * @throws {TicketTypeSoldOutError} le tarif a atteint son quota.
    */
   async offer(request: OfferRequest): Promise<SeatedOfferOutcome> {
     const { open, type } = await this.targetOf(request);
     const count = ticketCountOf(request.recipients);
-    const held = await this.offered.heldUnderLock(open.legalEntityId, open.eventId);
-    assertWithinOfferQuota(open.offerQuota, held, count);
+    const held = await this.offered.heldUnderLock(
+      open.legalEntityId,
+      open.eventId,
+      request.offeredBy,
+    );
+    assertWithinOfferQuota(open.offerQuota, held.total, count);
+    assertWithinStaffQuota(open.offerQuotaPerStaff, held.byStaff, count);
     await this.stock.take(
       SeatClaim.of({
         legalEntityId: open.legalEntityId,
@@ -106,6 +115,7 @@ export class SeatedOffer {
       legalEntityId: open.legalEntityId,
       eventTitle: open.title.fr,
       ticketIds: issued.map(({ ticket }) => ticket.id),
+      offerIds: issued.map(({ offer }) => offer.id),
       valueCents: print.priceCents * count,
     };
   }

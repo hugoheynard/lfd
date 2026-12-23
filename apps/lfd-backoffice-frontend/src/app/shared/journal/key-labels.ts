@@ -274,6 +274,11 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   setAsideDates: 'Dates sorties du calendrier',
   // Les billets offerts d'un événement, et l'annulation d'un billet.
   offerQuota: 'Plafond de billets offerts',
+  offerQuotaPerStaff: 'Plafond d’offerts par personne',
+  linkId: 'Lien (identifiant)',
+  maxClaims: 'Places données au plus',
+  expiresOn: 'Dernier jour',
+  claimed: 'Places prises',
   buyerRefundHoursBefore: 'Remboursement demandable jusqu’à (heures avant la séance)',
   transferAllowed: 'Billets payés et gratuits, à donner à quelqu’un d’autre',
   transferInvitations: 'Invitations, à donner à quelqu’un d’autre',

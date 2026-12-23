@@ -71,6 +71,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

@@ -58,6 +58,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.transfer_changed': onSubject('a réglé quels billets se donnent pour', EVENT),
   'folie_event_event.resale_changed': onSubject('a réglé la revente des billets pour', EVENT),
   'folie_event_event.sibil_changed': onSubject('a réglé la déclaration SIBIL de', EVENT),
+  'folie_event_event.offer_link_opened': onSubject('a ouvert un lien d’invitation pour', EVENT),
+  'folie_event_event.offer_link_closed': onSubject('a fermé un lien d’invitation de', EVENT),
   'folie_event_event.message_sent': onSubject('a écrit aux inscrits de', EVENT),
   'folie_event_event.partner_logos_changed': onSubject(
     'a changé les partenaires affichés de',

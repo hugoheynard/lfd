@@ -31,6 +31,7 @@ import type {
   CancelFolieEventTicketPayload,
   CancelPaidFolieEventEventPayload,
   OfferFolieEventTicketsPayload,
+  OpenFolieEventOfferLinkPayload,
   RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
   ValidateFolieEventRefundWishesPayload,
@@ -256,6 +257,7 @@ export type FolieEventRequestBody =
   | SetFolieEventSibilPayload
   | SetFolieEventPartnerLogosPayload
   | WriteFolieEventMessagePayload
+  | OpenFolieEventOfferLinkPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   | SetFolieEventLedgerSettingsPayload

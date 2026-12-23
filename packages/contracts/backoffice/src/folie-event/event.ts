@@ -89,6 +89,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly payment: FolieEventPaymentSettings;
   /** Le nombre de billets que l'équipe peut offrir ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Le nombre de billets que chaque personne de l'équipe peut offrir ; `null` : sans limite. */
+  readonly offerQuotaPerStaff: number | null;
   /**
    * Jusqu'à combien d'heures avant sa séance l'acheteur peut demander le
    * remboursement d'un billet payé ; `null` : il ne le peut pas.

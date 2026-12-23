@@ -25,6 +25,8 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly origin: EventOrigin | null;
   /** Le nombre de billets offerts au plus ; `null` : sans quota. */
   readonly offerQuota: number | null;
+  /** Le nombre de billets que chaque personne de l'équipe peut offrir ; `null` : sans limite. */
+  readonly offerQuotaPerStaff: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
   /** Les billets payés et gratuits se cèdent à quelqu'un d'autre. */
@@ -47,7 +49,8 @@ export function fromSnapshot(row: EventSnapshot): {
 } {
   const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
-  const { offerQuota, buyerRefundHoursBefore, reportsToSibil, ...others } = rest;
+  const { offerQuota, offerQuotaPerStaff, buyerRefundHoursBefore, reportsToSibil, ...others } =
+    rest;
   const { transferAllowed, transferInvitations, resale, partnerLogos, ...described } = others;
   const { status, cancellationReason, archiveReason, ...details } = described;
   return {
@@ -57,6 +60,7 @@ export function fromSnapshot(row: EventSnapshot): {
       standing: { status, cancellationReason, archiveReason },
       origin,
       offerQuota,
+      offerQuotaPerStaff,
       buyerRefundHoursBefore,
       transferAllowed,
       transferInvitations,
@@ -80,6 +84,7 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     ...state.standing,
     origin: state.origin,
     offerQuota: state.offerQuota,
+    offerQuotaPerStaff: state.offerQuotaPerStaff,
     buyerRefundHoursBefore: state.buyerRefundHoursBefore,
     transferAllowed: state.transferAllowed,
     transferInvitations: state.transferInvitations,

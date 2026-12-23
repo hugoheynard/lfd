@@ -66,6 +66,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     origin: null,
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

@@ -5,7 +5,7 @@ import {
   EventNotEditableError,
 } from "../errors/event-errors.js";
 import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
-import { checkedOfferQuota } from "../value-objects/offer-quota.js";
+import { checkedOfferQuota, type OfferQuotaInput } from "../value-objects/offer-quota.js";
 import {
   checkedPartnerLogos,
   samePartnerLogos,
@@ -167,16 +167,25 @@ export function detailsCorrected(
 /** L'état après le quota d'offerts réglé ; `null` : c'était déjà ce quota. */
 export function offerQuotaSet(
   state: EventState,
-  value: number | null,
+  { offerQuota, offerQuotaPerStaff }: OfferQuotaInput,
   seenVersion: number,
   title: string,
 ): EventState | null {
-  const quota = checkedOfferQuota(value);
-  if (quota === state.offerQuota) {
+  const next = {
+    offerQuota: checkedOfferQuota(offerQuota),
+    offerQuotaPerStaff:
+      offerQuotaPerStaff === undefined
+        ? state.offerQuotaPerStaff
+        : checkedOfferQuota(offerQuotaPerStaff),
+  };
+  if (
+    next.offerQuota === state.offerQuota &&
+    next.offerQuotaPerStaff === state.offerQuotaPerStaff
+  ) {
     return null;
   }
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
-  return advanced(state, { offerQuota: quota });
+  return advanced(state, next);
 }
 
 /** L'état après le délai de remboursement par l'acheteur réglé ; `null` : c'était déjà ce délai. */

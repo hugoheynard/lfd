@@ -1,0 +1,18 @@
+main {
+  display: grid;
+  gap: var(--fold-space-md);
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+}
+
+article,
+form {
+  display: grid;
+  gap: var(--fold-space-md);
+}
+
+h2,
+p {
+  margin: 0;
+}

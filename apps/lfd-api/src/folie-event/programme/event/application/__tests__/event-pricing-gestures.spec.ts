@@ -82,6 +82,7 @@ function draft({ status, priceCents, payment }: Shape = DRAFT): Event {
     archiveReason: null,
     origin: null,
     offerQuota: null,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,

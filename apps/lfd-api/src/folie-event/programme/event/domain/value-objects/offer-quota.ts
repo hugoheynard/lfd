@@ -26,3 +26,10 @@ export function checkedOfferQuota(value: number | null): number | null {
   }
   return value;
 }
+
+/** Les deux limites d'offerts : pour l'événement entier, et par personne de l'équipe. */
+export interface OfferQuotaInput {
+  readonly offerQuota: number | null;
+  /** Absent : la limite par personne garde sa valeur. */
+  readonly offerQuotaPerStaff?: number | null | undefined;
+}

@@ -47,6 +47,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     ticketTypes: event.ticketTypes.map((type) => ticketTypeView(type, event.payment)),
     payment: paymentView(event.payment),
     offerQuota: event.offerQuota,
+    offerQuotaPerStaff: event.offerQuotaPerStaff,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,
     transferInvitations: event.transferInvitations,

@@ -3028,6 +3028,8 @@ export type {
   FolieEventOfferReason,
   FolieEventOfferRecipientInput,
   FolieEventOfferReportView,
+  FolieEventOfferLinkView,
+  OpenFolieEventOfferLinkPayload,
   FolieEventOfferTally,
   FolieEventSeatsView,
   FolieEventSessionSeatsView,

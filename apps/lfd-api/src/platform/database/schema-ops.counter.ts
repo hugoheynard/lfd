@@ -469,6 +469,8 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventEventMessage: "folie_event",
   FolieEventEventMessageRecipient: "folie_event",
   FolieEventSpaceChoice: "folie_event",
+  FolieEventOfferLink: "folie_event",
+  FolieEventOfferLinkClaim: "folie_event",
   FolieEventVenue: "folie_event",
   FolieEventBusinessLedgerAccount: "folie_event",
   FolieEventCancellation: "folie_event",

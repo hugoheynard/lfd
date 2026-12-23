@@ -51,6 +51,7 @@ export class PrismaOpenSessions extends OpenSessions {
       ticketTypes: event.ticketTypes,
       venueName: await this.venueNameOf(event.venueId),
       offerQuota: event.offerQuota,
+      offerQuotaPerStaff: event.offerQuotaPerStaff,
       payment: {
         vatRate: event.payment.vatRate,
         holdMinutes: event.payment.holdMinutes,

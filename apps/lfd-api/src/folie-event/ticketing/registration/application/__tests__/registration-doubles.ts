@@ -54,6 +54,7 @@ export function openSession(over: Partial<OpenSession> = {}): OpenSession {
     ticketTypes: [TICKET_TYPE],
     venueName: "La Terrasse",
     offerQuota: null,
+    offerQuotaPerStaff: null,
     payment: { vatRate: null, holdMinutes: 10, latePaymentPolicy: "refund" },
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     ...over,

@@ -2,6 +2,8 @@
 export interface EventOfferQuota {
   readonly eventId: string;
   readonly legalEntityId: string;
+  /** Le titre français, que l'équipe reconnaît, au journal. */
+  readonly title: string;
   /** `null` : sans quota. */
   readonly offerQuota: number | null;
 }

@@ -14,7 +14,7 @@ class Quotas extends OfferQuotas {
     this.walls.push(legalEntityIds);
     return Promise.resolve(
       eventId === "e1" && legalEntityIds.includes("arcs")
-        ? { eventId, legalEntityId: "arcs", offerQuota: 40 }
+        ? { eventId, legalEntityId: "arcs", title: "Années 80", offerQuota: 40 }
         : null,
     );
   }

@@ -3,14 +3,14 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { Clock } from "../../../../platform/time/clock.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import { EVENT_FACTS } from "../domain/event-facts.js";
+import type { OfferQuotaInput } from "../domain/value-objects/offer-quota.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { changeEvent, eventFact } from "./event-support.js";
 
 export class SetOfferQuotaCommand {
   constructor(
     readonly id: string,
-    /** `null` : sans quota. */
-    readonly offerQuota: number | null,
+    readonly quota: OfferQuotaInput,
     readonly version: number,
     readonly staffUserId: string,
   ) {}
@@ -33,8 +33,11 @@ export class SetOfferQuotaHandler implements ICommandHandler<SetOfferQuotaComman
       { desk: this.desk, events: this.events, clock: this.clock },
       command,
       (event) =>
-        event.setOfferQuota(command.offerQuota, command.version)
-          ? eventFact(event, EVENT_FACTS.offerQuotaChanged, { offerQuota: command.offerQuota })
+        event.setOfferQuota(command.quota, command.version)
+          ? eventFact(event, EVENT_FACTS.offerQuotaChanged, {
+              offerQuota: command.quota.offerQuota,
+              offerQuotaPerStaff: event.offerQuotaPerStaff,
+            })
           : null,
     );
   }

@@ -29,6 +29,7 @@ function event(status: EventStatus, offerQuota: number | null = null): Event {
     archiveReason: null,
     origin: null,
     offerQuota,
+    offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
@@ -44,28 +45,34 @@ describe("Event — le quota de billets offerts", () => {
     "se règle quand l'événement est %s, et avance la version",
     (status) => {
       const held = event(status);
-      expect(held.setOfferQuota(20, SEEN)).toBe(true);
+      expect(held.setOfferQuota({ offerQuota: 20 }, SEEN)).toBe(true);
       expect(held.toPersistence()).toMatchObject({ offerQuota: 20, version: SEEN + 1 });
     },
   );
 
   it("s'enlève ; rejoué à la même valeur, rien ne change", () => {
     const held = event("published", 20);
-    expect(held.setOfferQuota(20, SEEN - 1)).toBe(false);
-    expect(held.setOfferQuota(null, SEEN)).toBe(true);
+    expect(held.setOfferQuota({ offerQuota: 20 }, SEEN - 1)).toBe(false);
+    expect(held.setOfferQuota({ offerQuota: null }, SEEN)).toBe(true);
     expect(held.toPersistence().offerQuota).toBeNull();
   });
 
   it.each([0, -3, 2.5])("refuse %p : un nombre entier d'au moins 1", (value) => {
-    expect(() => event("published").setOfferQuota(value, SEEN)).toThrow(InvalidOfferQuotaError);
+    expect(() => event("published").setOfferQuota({ offerQuota: value }, SEEN)).toThrow(
+      InvalidOfferQuotaError,
+    );
   });
 
   it.each<EventStatus>(["cancelled", "archived"])("refusé quand l'événement est %s", (status) => {
-    expect(() => event(status).setOfferQuota(10, SEEN)).toThrow(EventNotEditableError);
+    expect(() => event(status).setOfferQuota({ offerQuota: 10 }, SEEN)).toThrow(
+      EventNotEditableError,
+    );
   });
 
   it("refusé sur une version périmée", () => {
-    expect(() => event("published").setOfferQuota(10, SEEN - 1)).toThrow(StaleVersionError);
+    expect(() => event("published").setOfferQuota({ offerQuota: 10 }, SEEN - 1)).toThrow(
+      StaleVersionError,
+    );
   });
 
   it("une copie part sans quota", () => {
@@ -75,5 +82,20 @@ describe("Event — le quota de billets offerts", () => {
       { venue: null, theme: null },
     );
     expect(copy.toPersistence().offerQuota).toBeNull();
+  });
+
+  it("la part de chaque personne se règle à côté ; absente, elle reste", () => {
+    const held = event("draft");
+    const { version } = held.toPersistence();
+    expect(held.setOfferQuota({ offerQuota: 40, offerQuotaPerStaff: 5 }, version)).toBe(true);
+    expect(held.setOfferQuota({ offerQuota: 50 }, version + 1)).toBe(true);
+    expect(held.toPersistence()).toMatchObject({ offerQuota: 50, offerQuotaPerStaff: 5 });
+    expect(held.setOfferQuota({ offerQuota: 50, offerQuotaPerStaff: null }, version + 2)).toBe(
+      true,
+    );
+    expect(held.offerQuotaPerStaff).toBeNull();
+    expect(() =>
+      held.setOfferQuota({ offerQuota: 50, offerQuotaPerStaff: 0 }, version + 3),
+    ).toThrow(InvalidOfferQuotaError);
   });
 });

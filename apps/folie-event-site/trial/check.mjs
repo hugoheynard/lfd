@@ -197,6 +197,29 @@ async function give(page, name) {
   check(`${name} : proposer un billet garde son QR, et il se reprend`, kept);
 }
 
+/** Un lien d'invitation : un nom, une adresse, une place ; la suivante lit qu'il n'y en a plus. */
+async function invited(page, name) {
+  const link = `${ORIGIN}/billets/invitation#invitation-d-essai`;
+  await page.goto(link);
+  await page.locator('[data-submit]').waitFor({ timeout: 8_000 });
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-lien-invitation.png`,
+      fullPage: true,
+    });
+  }
+  await page.getByLabel('Nom').fill('Léa Essai');
+  await page.getByLabel('E-mail').fill('lea@example.fr');
+  await page.getByRole('button', { name: 'Prendre ma place' }).click();
+  await page.locator('[data-sent]').waitFor({ timeout: 5_000 });
+  check(`${name} : une invitation se prend par son lien`, true);
+  // La même adresse sans son fragment ne rechargerait rien : on en sort d'abord.
+  await page.goto(`${ORIGIN}/achat`);
+  await page.goto(link);
+  await page.locator('[data-over]').waitFor({ timeout: 8_000 });
+  check(`${name} : plus de place, le lien le dit`, (await page.locator('form').count()) === 0);
+}
+
 /** Donner le billet pour de bon : le destinataire l'accepte, le donneur n'a plus de QR. */
 async function receive(page, name) {
   await page.goto(`${ORIGIN}${PAGE}`);
@@ -368,6 +391,7 @@ async function askBrowser(name, type) {
   await book(page, name);
   await openTickets(page, name);
   await receive(page, name);
+  await invited(page, name);
   // Avant l'achat qui suit : une sélection payée ne se rouvre pas.
   await buyResale(page, name);
   await purchase(page, name);
