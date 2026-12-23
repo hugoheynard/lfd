@@ -1,3 +1,4 @@
+import { GuestSeatsReader, type GuestSeat } from "../../../../../seating/channels/guests/index.js";
 import { DoorSessionNotFoundError } from "../../domain/door-errors.js";
 import type {
   DoorChanges,
@@ -20,6 +21,7 @@ import {
   ListDoorChangesHandler,
   ListDoorChangesQuery,
 } from "../list-door-changes.js";
+import { ListDoorTablesHandler, ListDoorTablesQuery } from "../list-door-tables.js";
 import { LoadDoorSessionHandler, LoadDoorSessionQuery } from "../load-door-session.js";
 import {
   DOOR_SEARCH_LIMIT,
@@ -212,10 +214,16 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
   });
 });
 
+class Seated extends GuestSeatsReader {
+  of(): Promise<ReadonlyMap<string, GuestSeat>> {
+    return Promise.resolve(new Map([["t1", { tableNumber: 7, seatNumber: 3 }]]));
+  }
+}
+
 describe("chercher un billet à la porte", () => {
   it("le texte sans ses blancs, borné, dans le mur de l'accès", async () => {
     const search = new Search();
-    const found = await new SearchDoorTicketsHandler(search).execute(
+    const found = await new SearchDoorTicketsHandler(search, new Seated()).execute(
       new SearchDoorTicketsQuery(SCOPE, "  lopez "),
     );
     expect(search.asked).toEqual([{ scope: SCOPE, text: "lopez", limit: DOOR_SEARCH_LIMIT }]);
@@ -228,7 +236,15 @@ describe("chercher un billet à la porte", () => {
         holderName: "Ana Lopez",
         attendeeName: null,
         firstEntryAt: null,
+        seat: { tableNumber: 7, seatNumber: 3 },
       },
     ]);
+  });
+
+  it("dit où est assis chaque billet, et rien d'autre", async () => {
+    const view = await new ListDoorTablesHandler(new Seated()).execute(
+      new ListDoorTablesQuery(SCOPE),
+    );
+    expect(view).toEqual({ seats: [{ ticketId: "t1", tableNumber: 7, seatNumber: 3 }] });
   });
 });

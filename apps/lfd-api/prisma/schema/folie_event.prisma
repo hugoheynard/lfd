@@ -472,6 +472,9 @@ model FolieEventTicket {
   /// Avance quand une AUTRE personne prend le billet, jamais quand on corrige un
   /// nom : ce qu'on savait de la précédente ne vaut plus pour elle.
   attendeeRev          Int                           @default(0) @map("attendee_rev")
+  /// Le numéro du lien du convive, signé dans son jeton : en refaire un l'avance, et
+  /// l'ancien ne s'ouvre plus.
+  guestLinkRev         Int                           @default(0) @map("guest_link_rev")
   printLegalEntityName String                        @map("print_legal_entity_name")
   /// `{ fr, en? }`
   printEventTitle      Json                          @map("print_event_title")

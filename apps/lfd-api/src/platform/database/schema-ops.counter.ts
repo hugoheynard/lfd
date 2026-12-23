@@ -438,10 +438,12 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FunctionSheet: "events",
   // Le plan de table, dans son bloc `src/seating/`.
   SeatingBookingCelebration: "seating",
+  SeatingBookingCode: "seating",
   SeatingDiningTable: "seating",
   SeatingGuestAllergies: "seating",
   SeatingParty: "seating",
   SeatingPartyBooking: "seating",
+  SeatingPartyRequest: "seating",
   SeatingPlan: "seating",
   SeatingRoom: "seating",
   SeatingSeatAssignment: "seating",

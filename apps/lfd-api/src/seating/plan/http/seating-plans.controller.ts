@@ -8,6 +8,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { CarrySeatingPlanCommand } from "../../carry/application/carry-plan.js";
 import { tableLayoutSchema, type TableLayoutBody } from "../../shared/http/layout-payloads.js";
 import { AddSeatingTableCommand } from "../application/add-table.js";
 import { ChangeSeatingTableCommand } from "../application/change-table.js";
@@ -16,8 +17,10 @@ import { GetSeatingPlanQuery } from "../application/get-plan.js";
 import { OpenSeatingPlanCommand } from "../application/open-plan.js";
 import { RemoveSeatingTableCommand } from "../application/remove-table.js";
 import {
+  carryPlanSchema,
   openPlanSchema,
   planSettingsSchema,
+  type CarryPlanBody,
   type OpenPlanBody,
   type PlanSettingsBody,
 } from "./plan-payloads.js";
@@ -57,6 +60,21 @@ export class SeatingPlansController {
   ): Promise<void> {
     await this.commands.execute<OpenSeatingPlanCommand, void>(
       new OpenSeatingPlanCommand({ type, id }, body, staffUserId, intentKey),
+    );
+  }
+
+  /** Ouvre le plan en reprenant celui d'un autre sujet, parmi ceux que la lecture propose. */
+  @Post("carry")
+  @HttpCode(204)
+  async carry(
+    @Param("type") type: string,
+    @Param("id") id: string,
+    @Body(new ZodBody(carryPlanSchema)) { source }: CarryPlanBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    await this.commands.execute<CarrySeatingPlanCommand, void>(
+      new CarrySeatingPlanCommand({ subject: { type, id }, staffUserId }, source, intentKey),
     );
   }
 

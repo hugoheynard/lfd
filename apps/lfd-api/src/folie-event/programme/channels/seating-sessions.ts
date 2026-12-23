@@ -34,4 +34,10 @@ export abstract class SeatingSessions {
    * — ses billets disent s'il reste quelqu'un ; une inconnue est absente.
    */
   abstract endsOf(sessionIds: readonly string[]): Promise<ReadonlyMap<string, Date>>;
+
+  /**
+   * Quand commence la séance, SANS mur : un client que son jeton a désigné. Enlevée
+   * de son événement, elle y est encore ; `null` : inconnue.
+   */
+  abstract startOf(sessionId: string): Promise<Date | null>;
 }

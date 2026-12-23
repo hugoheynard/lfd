@@ -2,6 +2,7 @@ import {
   RegisteredSeatingApplications,
   SeatingApplication,
   type SeatingBooking,
+  type SeatingSource,
   type SeatingSubject,
 } from "../../../channels/subjects/index.js";
 import { SeatingPlan, type PlanSnapshot } from "../../../plan/domain/entities/seating-plan.js";
@@ -25,6 +26,9 @@ export class OneEveningApplication extends SeatingApplication {
   readonly placeType = PLACE.type;
   bookings: readonly SeatingBooking[] = [];
   endsAt = new Date();
+  sources: readonly SeatingSource[] = [];
+  /** Les remplacés, convives ou réservations : la fin du sujet de leur remplaçant. */
+  readonly awaited = new Map<string, Date>();
 
   /** @param log partagé avec le dépôt, pour lire l'ordre des appels. */
   constructor(readonly log: string[] = []) {
@@ -62,6 +66,18 @@ export class OneEveningApplication extends SeatingApplication {
     return Promise.resolve(
       new Map(ids.filter((id) => id === SESSION.id).map((id) => [id, this.endsAt] as const)),
     );
+  }
+
+  sourcesFor(): Promise<readonly SeatingSource[]> {
+    return Promise.resolve(this.sources);
+  }
+
+  replacedGuests(_id: string, refs: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(new Map([...this.awaited].filter(([ref]) => refs.includes(ref))));
+  }
+
+  replacedBookings(id: string, refs: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return this.replacedGuests(id, refs);
   }
 }
 

@@ -15,6 +15,7 @@ import { PrismaDoorPresenceReader } from "./door/infrastructure/prisma-door-pres
 import { TicketEntries } from "./tickets/domain/ports/ticket-entries.js";
 import { PrismaTicketEntries } from "./tickets/infrastructure/prisma-ticket-entries.js";
 import { ListDoorChangesHandler } from "./door/application/list-door-changes.js";
+import { ListDoorTablesHandler } from "./door/application/list-door-tables.js";
 import { LoadDoorSessionHandler } from "./door/application/load-door-session.js";
 import { SearchDoorTicketsHandler } from "./door/application/search-door-tickets.js";
 import { IssueDoorAccessHandler } from "./door/application/issue-door-access.js";
@@ -104,7 +105,7 @@ import {
 import { LEDGER_CONTROLLERS, LEDGER_PROVIDERS } from "./ledger/ledger-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { FolieEventSeatingApplication } from "./seating/application/folie-event-seating-application.js";
-import { SEATING_PROVIDERS } from "./seating/seating-providers.js";
+import { SEATING_CONTROLLERS, SEATING_PROVIDERS } from "./seating/seating-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { AttributeTicketHandler } from "./tickets/application/attribute-ticket.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
@@ -166,6 +167,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
     ...MAIL_CONTROLLERS,
+    ...SEATING_CONTROLLERS,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
@@ -219,6 +221,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     DoorAccessGuard,
     LoadDoorSessionHandler,
     ListDoorChangesHandler,
+    ListDoorTablesHandler,
     SearchDoorTicketsHandler,
     RecordDoorPassagesHandler,
     GetDoorCounterHandler,

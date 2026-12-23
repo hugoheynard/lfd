@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
-import { TicketRepository } from "../domain/ports/ticket.repository.js";
+import { TicketRepository, type SeenRevisions } from "../domain/ports/ticket.repository.js";
 import { Ticket, type TicketSnapshot } from "../domain/ticket.js";
 import { ticketRowOf, ticketSnapshotOf } from "./ticket.mapper.js";
 
@@ -63,11 +63,19 @@ export class PrismaTicketRepository extends TicketRepository {
     return (await this.saveCancellations([ticket])).has(ticket.id);
   }
 
-  async saveAttendee(ticket: Ticket, seenRev: number): Promise<boolean> {
-    const { id, legalEntityId, attendeeName, attendeeEmail, attendeeRev } = ticket.snapshot();
+  async saveAttendee(
+    ticket: Ticket,
+    { attendeeRev, guestLinkRev }: SeenRevisions,
+  ): Promise<boolean> {
+    const { id, legalEntityId, ...next } = ticket.snapshot();
     const { count } = await this.prisma.folieEventTicket.updateMany({
-      where: { id, legalEntityId, state: "valid", attendeeRev: seenRev },
-      data: { attendeeName, attendeeEmail, attendeeRev },
+      where: { id, legalEntityId, state: "valid", attendeeRev, guestLinkRev },
+      data: {
+        attendeeName: next.attendeeName,
+        attendeeEmail: next.attendeeEmail,
+        attendeeRev: next.attendeeRev,
+        guestLinkRev: next.guestLinkRev,
+      },
     });
     return count === 1;
   }

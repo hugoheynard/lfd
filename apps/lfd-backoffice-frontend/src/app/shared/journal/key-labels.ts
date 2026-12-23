@@ -32,6 +32,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   tableNumbers: 'Tables',
   bookingCount: 'Réservations',
   guestCount: 'Convives',
+  partyCount: 'Tablées',
   seatNumber: 'Place',
   locked: 'Verrouillée',
   checkedOn: 'Fiche Chorus vérifiée le',

@@ -1,4 +1,6 @@
 import type {
+  CarrySeatingPlanPayload,
+  DecideSeatingPartyRequestPayload,
   DetachSeatingBookingPayload,
   FormSeatingPartyPayload,
   LockSeatingPartyPayload,
@@ -61,3 +63,13 @@ export const detachBookingSchema = z.strictObject({
   bookingRef: id,
 }) satisfies z.ZodType<DetachSeatingBookingPayload>;
 export type DetachBookingBody = z.infer<typeof detachBookingSchema>;
+
+export const carryPlanSchema = z.strictObject({
+  source: z.strictObject({ type: id, id }),
+}) satisfies z.ZodType<CarrySeatingPlanPayload>;
+export type CarryPlanBody = z.infer<typeof carryPlanSchema>;
+
+export const decidePartyRequestSchema = z.strictObject({
+  accepted: z.boolean(),
+}) satisfies z.ZodType<DecideSeatingPartyRequestPayload>;
+export type DecidePartyRequestBody = z.infer<typeof decidePartyRequestSchema>;

@@ -21,6 +21,8 @@ export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 export { SeatingSessions } from "./seating-sessions.js";
 export type { SeatingSession, SeatingTicketType } from "./seating-sessions.js";
+export { SeatingSourceSessions } from "./seating-source-sessions.js";
+export type { SeatingSourceSession } from "./seating-source-sessions.js";
 export { VenueCompanies } from "./venue-companies.js";
 
 /**

@@ -13,7 +13,12 @@ import {
 } from "../domain/errors/service-errors.js";
 import { ServiceDataEraser, type ErasedCounts } from "../domain/ports/service-data.eraser.js";
 import { isPastRetention } from "../domain/retention.js";
-import { obsoleteData } from "../domain/services/obsolete-data.js";
+import {
+  obsoleteData,
+  sizeOf,
+  withoutAwaited,
+  type HeldData,
+} from "../domain/services/obsolete-data.js";
 
 /** Combien de sujets une requête ramène ; le passage enchaîne les tranches. */
 export const SWEEP_SUBJECTS = 50;
@@ -30,7 +35,9 @@ const NOTHING: ErasedCounts = { allergies: 0, celebrations: 0 };
 /**
  * **L'effacement** (`plan-de-table.md`, § 11). À l'échéance, ou pour un sujet
  * que son application ne connaît plus, tout part. Avant, seulement ce qui ne
- * vaut plus : un convive mort ou remplacé, une réservation morte.
+ * vaut plus : un convive mort ou remplacé, une réservation morte. Ce qu'un report
+ * a laissé derrière lui attend la reprise du plan, jusqu'à l'échéance de la
+ * nouvelle date.
  *
  * 🔴 Ne pas savoir n'efface jamais : une lecture en panne ou un type sans
  * application laisse les données du sujet, les autres passent, et le passage
@@ -115,16 +122,41 @@ export class SweepServiceDataHandler implements ICommandHandler<
     endsAt: Date | undefined,
     application: SeatingApplication,
   ): Promise<ErasedCounts> {
-    if (endsAt === undefined || isPastRetention(endsAt, this.clock.now())) {
+    if (endsAt === undefined) {
       return this.eraser.eraseAll(ref);
     }
+    const past = isPastRetention(endsAt, this.clock.now());
     // Ce qu'on garde se lit AVANT les vivants : une réponse arrivée entre les
     // deux lectures n'est pas jugée sur des convives déjà lus.
     const held = await this.eraser.heldBy(ref);
-    const obsolete = obsoleteData(held, await application.liveBookings(ref.id));
-    return obsolete.answers.length + obsolete.bookingRefs.length === 0
-      ? NOTHING
-      : this.eraser.erase(ref, obsolete);
+    const obsolete = obsoleteData(held, past ? [] : await application.liveBookings(ref.id));
+    if (sizeOf(obsolete) === 0) {
+      return NOTHING;
+    }
+    const erasable = await this.erasableOf(ref, obsolete, application);
+    if (past && sizeOf(erasable) === sizeOf(held)) {
+      return this.eraser.eraseAll(ref);
+    }
+    return sizeOf(erasable) === 0 ? NOTHING : this.eraser.erase(ref, erasable);
+  }
+
+  /** Un report attend que son plan se reprenne, au plus tard à l'échéance du sujet qui remplace. */
+  private async erasableOf(
+    { id }: SeatingRef,
+    obsolete: HeldData,
+    application: SeatingApplication,
+  ): Promise<HeldData> {
+    const guests = await application.replacedGuests(
+      id,
+      obsolete.answers.map(({ guestRef }) => guestRef),
+    );
+    const bookings = await application.replacedBookings(id, obsolete.bookingRefs);
+    return withoutAwaited(obsolete, this.awaited(guests), this.awaited(bookings));
+  }
+
+  private awaited(ends: ReadonlyMap<string, Date>): ReadonlySet<string> {
+    const now = this.clock.now();
+    return new Set([...ends].flatMap(([ref, endsAt]) => (isPastRetention(endsAt, now) ? [] : ref)));
   }
 }
 

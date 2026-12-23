@@ -8,7 +8,8 @@ import { count, fact, payload, type JournalFactFamily } from "./fact.js";
  *
  * 🔴 Aucun nom, de convive, de salle ou de soirée : le bloc ne connaît pas la
  * société de son sujet, donc le journal ne sait pas cacher ces faits à l'équipe
- * d'une autre. Ils citent des références opaques et des nombres.
+ * d'une autre. Ils citent des références opaques et des nombres. Un geste d'un
+ * client sans compte dit « un client », sans identifiant.
  */
 const onRoom = () =>
   fact(
@@ -60,6 +61,21 @@ export const SEATING_FACTS = {
   "seating_plan.party_locked": onPlan(),
   "seating_plan.party_unlocked": onPlan(),
   "seating_plan.booking_detached": onPlan(),
+  /** Le plan d'une autre date, repris ici ; `guestCount` : les convives qui ont retrouvé leur place. */
+  "seating_plan.carried": onPlan({
+    tableCount: count(),
+    seatCount: count(),
+    partyCount: count(),
+    guestCount: count(),
+  }),
+  /** Un client a demandé son code à partager : jamais le code, ni pour quelle réservation. */
+  "seating_plan.party_code_created": onPlan(),
+  /** Un client a entré le code d'un ami : `bookingCount`, la tablée qui en résulte. */
+  "seating_plan.party_joined": onPlan({ bookingCount: count() }),
+  /** Le même geste, quand une des tablées est placée ou verrouillée : l'équipe décide. */
+  "seating_plan.party_requested": onPlan(),
+  "seating_plan.party_request_accepted": onPlan(),
+  "seating_plan.party_request_declined": onPlan(),
   /**
    * 🔴 Une donnée de SANTÉ : enregistrée ou effacée, jamais laquelle, ni de quel
    * convive. Le sujet du fait est le plan.

@@ -9,9 +9,11 @@ import type { SeatingRef, SeatingSubject } from "../../channels/subjects/index.j
 import { SEATING_FACTS, SeatingJournal } from "../../journal/seating-journal.js";
 import { SeatingRoomNotFoundError } from "../../room/domain/errors/room-errors.js";
 import { SeatingRoomReader } from "../../room/domain/ports/seating-room.reader.js";
-import { SeatingWalls } from "../../shared/application/seating-walls.js";
+import { SeatingWalls, type GrantedSubject } from "../../shared/application/seating-walls.js";
 import { seatCount, type Floor, type TableLayout } from "../../shared/domain/table-layout.js";
 import { SeatingPlan } from "../domain/entities/seating-plan.js";
+import { RescheduledPlanToCarryError } from "../domain/errors/plan-errors.js";
+import { SeatingPlanSnapshots } from "../domain/ports/seating-plan-snapshots.js";
 import { SeatingPlanRepository } from "../domain/ports/seating-plan.repository.js";
 import { planEntry } from "./plan-desk.js";
 
@@ -27,7 +29,8 @@ export class OpenSeatingPlanCommand {
 /**
  * Ouvre le plan d'un sujet, sur la copie d'une salle de SON lieu ou sur une
  * salle vide. Le double clic réussit deux fois ; une autre personne, elle, lit
- * que le plan est déjà ouvert.
+ * que le plan est déjà ouvert. Une soirée reportée reprend son plan, elle n'en
+ * ouvre pas un neuf (`CarrySeatingPlanCommand`).
  */
 @CommandHandler(OpenSeatingPlanCommand)
 export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCommand, void> {
@@ -35,6 +38,7 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     private readonly walls: SeatingWalls,
     private readonly rooms: SeatingRoomReader,
     private readonly plans: SeatingPlanRepository,
+    private readonly snapshots: SeatingPlanSnapshots,
     private readonly journal: SeatingJournal,
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
@@ -59,7 +63,9 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     { subject: ref, opening, staffUserId }: OpenSeatingPlanCommand,
     seal: () => Promise<void>,
   ): Promise<void> {
-    const { subject } = await this.walls.subject(ref, staffUserId);
+    const granted = await this.walls.subject(ref, staffUserId);
+    await this.assertNothingToCarry(granted);
+    const { subject } = granted;
     const { widthCm, lengthCm, tables } = await this.floorOf(opening, subject);
     const plan = SeatingPlan.open(
       {
@@ -85,6 +91,20 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
       await this.plans.open(plan, ticket);
       await seal();
     });
+  }
+
+  /** @throws {RescheduledPlanToCarryError} la soirée est un report, et l'ancienne avait un plan. */
+  private async assertNothingToCarry({ ref, application }: GrantedSubject): Promise<void> {
+    const rescheduled = (await application.sourcesFor(ref.id)).filter(
+      ({ replacements }) => replacements !== null,
+    );
+    const plans = await this.snapshots.tableCounts(
+      ref.type,
+      rescheduled.map(({ id }) => id),
+    );
+    if (plans.size > 0) {
+      throw new RescheduledPlanToCarryError();
+    }
   }
 
   /** @throws {SeatingRoomNotFoundError} inconnue, ou d'un autre lieu que celui de la soirée. */

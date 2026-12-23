@@ -10,6 +10,7 @@ import type { RosterBooking, RosterGuest } from "../../plan/domain/entities/gues
 import type { SeatingPlan } from "../../plan/domain/entities/seating-plan.js";
 import type { BookingCelebration } from "../domain/entities/booking-celebration.js";
 import type { GuestAllergies } from "../domain/entities/guest-allergies.js";
+import { celebrationViews } from "./celebration-views.js";
 import { sheetFingerprint } from "./sheet-fingerprint.js";
 
 export interface SheetSources {
@@ -27,6 +28,8 @@ const UNANSWERED: SeatingAllergiesView = {
   answeredAt: null,
 };
 
+const NOTES_TO_READ = "Précision écrite, à lire";
+
 /** Un convive ou une célébration, et la table où il se lit ; `null` : pas encore placé. */
 interface Located<T> {
   readonly tableId: string | null;
@@ -39,7 +42,7 @@ export function serviceSheetView(sources: SheetSources, readAt: Date): SeatingSe
   const guests = plan.roster.bookings.flatMap((booking) =>
     booking.guests.map((guest) => locatedGuest(plan, booking, guest, allergies)),
   );
-  const celebrations = celebrationsOf(plan, sources.celebrations);
+  const celebrations = locatedCelebrations(plan, sources.celebrations);
   const at = <T>(located: readonly Located<T>[], tableId: string | null): readonly T[] =>
     located.filter((one) => one.tableId === tableId).map(({ view }) => view);
   const answers = guests.flatMap(({ view }) => view.allergies ?? []);
@@ -96,49 +99,35 @@ function answerOf(guest: RosterGuest, answers: readonly GuestAllergies[]): Seati
  * Chaque célébration paraît une seule fois : à la table du fêté, sinon à la
  * première table où sa réservation est assise.
  */
-function celebrationsOf(
+function locatedCelebrations(
   plan: SeatingPlan,
   celebrations: readonly BookingCelebration[],
 ): readonly Located<SeatingCelebrationView>[] {
-  const byBooking = new Map(celebrations.map((one) => [one.bookingRef, one]));
-  return plan.roster.bookings.flatMap((booking) => {
-    const celebration = byBooking.get(booking.ref);
-    if (celebration === undefined) {
-      return [];
-    }
-    const { kind, note, surprise } = celebration.toPersistence();
-    const guestRef = celebration.celebratedIn(booking);
-    return [
-      {
-        tableId: tableOf(plan, booking, guestRef),
-        view: {
-          bookingRef: booking.ref,
-          bookingName: booking.name,
-          kind,
-          note,
-          guestRef,
-          guestName: booking.guests.find(({ ref }) => ref === guestRef)?.name ?? null,
-          surprise,
-        },
-      },
-    ];
-  });
+  const bookings = new Map(plan.roster.bookings.map((booking) => [booking.ref, booking]));
+  return celebrationViews(plan, celebrations).map((view) => ({
+    tableId: tableOf(plan, bookings.get(view.bookingRef)?.guests ?? [], view.guestRef),
+    view,
+  }));
 }
 
 function tableOf(
   plan: SeatingPlan,
-  booking: RosterBooking,
+  guests: readonly RosterGuest[],
   celebrated: string | null,
 ): string | null {
   const own = celebrated === null ? null : plan.seatOf(celebrated);
   if (own !== null) {
     return own.tableId;
   }
-  const taken = new Set(booking.guests.map(({ ref }) => plan.seatOf(ref)?.tableId));
+  const taken = new Set(guests.map(({ ref }) => plan.seatOf(ref)?.tableId));
   return plan.tables.find(({ id }) => taken.has(id))?.id ?? null;
 }
 
-/** Un convive compte une fois par libellé : cocher la famille et l'allergène du même nom n'en fait pas deux. */
+/**
+ * Un convive compte une fois par libellé : cocher la famille et l'allergène du
+ * même nom n'en fait pas deux. La dernière ligne compte les précisions : un
+ * texte libre n'a pas de libellé, et sans elle la cuisine le croirait absent.
+ */
 function totalsOf(answers: readonly SeatingAllergiesView[]): readonly SeatingAllergyTotalView[] {
   const counts = new Map<string, number>();
   for (const { choices } of answers) {
@@ -146,7 +135,11 @@ function totalsOf(answers: readonly SeatingAllergiesView[]): readonly SeatingAll
       counts.set(label, (counts.get(label) ?? 0) + 1);
     }
   }
-  return [...counts]
-    .map(([label, guestCount]) => ({ label, guestCount }))
-    .sort((a, b) => b.guestCount - a.guestCount || a.label.localeCompare(b.label, "fr"));
+  const noted = answers.filter(({ note }) => note !== "").length;
+  return [
+    ...[...counts]
+      .map(([label, guestCount]) => ({ label, guestCount }))
+      .sort((a, b) => b.guestCount - a.guestCount || a.label.localeCompare(b.label, "fr")),
+    ...(noted === 0 ? [] : [{ label: NOTES_TO_READ, guestCount: noted }]),
+  ];
 }

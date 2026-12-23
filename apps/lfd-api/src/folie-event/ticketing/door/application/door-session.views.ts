@@ -23,6 +23,23 @@ export interface FolieEventDoorTicketView {
   readonly firstEntryAt: string | null;
 }
 
+/** Une table et une place, par leurs numéros ; ni nom, ni allergie, ni célébration. */
+export interface FolieEventDoorSeatView {
+  readonly tableNumber: number;
+  readonly seatNumber: number;
+}
+
+/** Où envoyer chaque billet placé (`GET /folie-event/door/tables`) ; vide : pas de plan de table. */
+export interface FolieEventDoorTablesView {
+  readonly seats: readonly (FolieEventDoorSeatView & { readonly ticketId: string })[];
+}
+
+/** Un billet trouvé en ligne, avec sa place. */
+export interface FolieEventDoorFoundTicketView extends FolieEventDoorTicketView {
+  /** `null` : pas de plan de table, ou pas encore placé. */
+  readonly seat: FolieEventDoorSeatView | null;
+}
+
 /** Un tarif, par son nom tel que les billets le copient. */
 export interface FolieEventDoorTicketTypeView {
   readonly id: string;

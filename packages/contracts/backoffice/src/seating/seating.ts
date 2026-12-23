@@ -5,6 +5,8 @@
  * Event), et la salle sur un LIEU opaque.
  */
 
+import type { SeatingCelebrationView } from "./service.js";
+
 /** Ce sur quoi porte un plan ; `type` nomme l'application qui en répond. */
 export interface SeatingSubjectRef {
   readonly type: string;
@@ -101,10 +103,53 @@ export interface SeatingPlanView {
   readonly tables: readonly SeatingPlanTableView[];
   readonly bookings: readonly SeatingBookingView[];
   readonly parties: readonly SeatingPartyView[];
+  /** Les demandes de réunion qui attendent l'équipe, la plus ancienne d'abord. */
+  readonly requests: readonly SeatingPartyRequestView[];
+  /** Les fêtes, sans la fiche de service : aucune allergie n'y passe. */
+  readonly celebrations: readonly SeatingCelebrationView[];
   readonly capacity: number;
   readonly guestCount: number;
   readonly seatedCount: number;
   readonly version: number;
+}
+
+/**
+ * Un client a entré le code d'une autre réservation, et l'une des deux tablées
+ * est déjà placée ou verrouillée : personne ne bouge avant l'équipe.
+ */
+export interface SeatingPartyRequestView {
+  readonly id: string;
+  readonly bookingRef: string;
+  readonly bookingName: string;
+  readonly guestCount: number;
+  readonly targetBookingRef: string;
+  readonly targetBookingName: string;
+  /** Les tables de la tablée visée ; vide : pas encore placée. */
+  readonly targetTableNumbers: readonly number[];
+  /** ISO. */
+  readonly requestedAt: string;
+}
+
+/** Accepter réunit les deux tablées sans déplacer personne. */
+export interface DecideSeatingPartyRequestPayload {
+  readonly accepted: boolean;
+}
+
+/** Ce qu'un plan d'un autre sujet peut donner à celui-ci. */
+export interface SeatingPlanSourceView {
+  readonly subject: SeatingSubjectRef;
+  readonly label: string;
+  /** Un report : ses convives ont ici leur remplaçant, tout se reprend. */
+  readonly carriesGuests: boolean;
+  readonly tableCount: number;
+}
+
+/**
+ * Ouvre le plan en reprenant celui d'un autre sujet : ses tables et ses réglages ;
+ * d'un sujet reporté, aussi ses tablées, codes, places, fêtes et allergies.
+ */
+export interface CarrySeatingPlanPayload {
+  readonly source: SeatingSubjectRef;
 }
 
 /** Ce que l'écran lit avant de dessiner : le sujet existe, et a un plan ou non. */
@@ -113,6 +158,8 @@ export interface SeatingPlanLookupView {
   readonly place: SeatingSubjectRef | null;
   readonly categories: readonly SeatingCategoryView[];
   readonly plan: SeatingPlanView | null;
+  /** Les plans à reprendre ; vide dès que celui-ci est ouvert. */
+  readonly sources: readonly SeatingPlanSourceView[];
 }
 
 export interface DrawSeatingRoomPayload {

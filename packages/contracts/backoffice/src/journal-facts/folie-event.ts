@@ -216,12 +216,14 @@ export const FOLIE_EVENT_FACTS = {
     holderId: z.string().min(1),
     count: count(),
   }),
-  /** L'équipe a dit qui vient avec un billet, ou l'a retiré (`attributed: false`) ; jamais le nom. */
+  /** L'équipe, l'acheteur ou le convive a dit qui vient, ou l'a retiré (`attributed: false`) ; jamais le nom. */
   "folie_event_ticket.attributed": onRecord({
     eventId: z.string().min(1),
     code: z.string().min(1),
     attributed: z.boolean(),
   }),
+  /** L'acheteur a refait le lien d'un convive : le précédent ne s'ouvre plus ; jamais le lien. */
+  "folie_event_ticket.guest_link_renewed": onRecord({ eventId: z.string().min(1) }),
   "folie_event_ticket.cancelled": onRecord({
     eventId: z.string().min(1),
     code: z.string().min(1),

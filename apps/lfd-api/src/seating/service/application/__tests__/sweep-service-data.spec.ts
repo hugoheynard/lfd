@@ -111,6 +111,20 @@ describe("l'effacement", () => {
     ]);
   });
 
+  it("un report attend la reprise de son plan, jusqu'à l'échéance de la nouvelle date", async () => {
+    const { evenings, eraser, sweep } = scene([evening("past")]);
+    evenings.ends.set("past", endedDaysAgo(RETENTION_DAYS));
+    evenings.awaited.set("a1", NOW).set("morte", NOW).set("a2", endedDaysAgo(RETENTION_DAYS));
+    expect(await sweep()).toMatchObject({ allergies: 1, celebrations: 1 });
+    expect(eraser.erasedAll).toEqual([]);
+    expect(eraser.erased).toEqual([
+      {
+        id: "past",
+        obsolete: { answers: [{ guestRef: "a2", personRev: 9 }], bookingRefs: ["a"] },
+      },
+    ]);
+  });
+
   it("une panne de la lecture des vivants n'efface rien, laisse passer les autres, et alerte", async () => {
     const { evenings, eraser, sweep } = scene([evening("down"), evening("past")]);
     evenings.ends.set("down", NOW).set("past", endedDaysAgo(RETENTION_DAYS));

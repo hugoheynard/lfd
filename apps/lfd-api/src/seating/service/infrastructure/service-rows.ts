@@ -48,13 +48,14 @@ export function toCelebration(row: CelebrationRow): BookingCelebration {
     kind: oneOf(CELEBRATION_KINDS, row.kind, "seating.booking_celebration.kind"),
     note: row.note,
     guestRef: row.guestRef,
+    personRev: row.personRev,
     surprise: row.surprise,
   });
 }
 
 export function celebrationColumns(celebration: BookingCelebration) {
-  const { kind, note, guestRef, surprise } = celebration.toPersistence();
-  return { kind, note, guestRef, surprise };
+  const { kind, note, guestRef, personRev, surprise } = celebration.toPersistence();
+  return { kind, note, guestRef, personRev, surprise };
 }
 
 function toChoices(value: unknown): readonly AllergyChoice[] {

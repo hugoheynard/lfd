@@ -1,7 +1,15 @@
 import type { E2eContext } from "../e2e-harness.js";
 import { eventScene, poster } from "../folie-event-scene.js";
 import { READY, move, readyEvent, type ReadyEvent } from "../folie-event-seats-scene.js";
-import { booked, openedPlan, planPath, ROOMS, table, venueOf } from "../seating-scene.js";
+import {
+  booked,
+  openedPlan,
+  planPath,
+  rescheduled,
+  ROOMS,
+  table,
+  venueOf,
+} from "../seating-scene.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
 /** Le plan de table, sur une soirée de Folie Event, sa première application. */
@@ -35,6 +43,16 @@ export const SEATING_SCENARIOS: ScenarioSet = {
         lengthCm: 1_000,
         seatedCategoryIds: [event.ticketTypeId],
       },
+    };
+  },
+  [routeKey("seating/plan/http/seating-plans.controller.ts", "carry")]: async ({ ctx }) => {
+    const event = await evening(ctx, 977);
+    await booked(ctx, event, "Dupont", 2);
+    await openedPlan(ctx, event, [table(1, 8)]);
+    return {
+      sub: STAFF,
+      path: `${planPath(await rescheduled(ctx, event))}/carry`,
+      body: { source: { type: "folie_event_session", id: event.sessionId } },
     };
   },
   [routeKey("seating/plan/http/seating-plans.controller.ts", "addTable")]: async ({ ctx }) => {

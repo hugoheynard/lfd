@@ -6,8 +6,9 @@ import type { DoorPassageResult } from "../application/record-door-passages.js";
 import type {
   FolieEventDoorChangesView,
   FolieEventDoorPassagesView,
+  FolieEventDoorFoundTicketView,
   FolieEventDoorSessionView,
-  FolieEventDoorTicketView,
+  FolieEventDoorTablesView,
 } from "../application/door-session.views.js";
 import {
   Body,
@@ -29,6 +30,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { ListDoorChangesQuery } from "../application/list-door-changes.js";
+import { ListDoorTablesQuery } from "../application/list-door-tables.js";
 import { LoadDoorSessionQuery } from "../application/load-door-session.js";
 import { OpenDoorAccessCommand } from "../application/open-door-access.js";
 import {
@@ -116,6 +118,18 @@ export class PublicDoorController {
     );
   }
 
+  /** La table et la place de chaque billet placé ; à relire quand le plan bouge. */
+  @Get("tables")
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
+  @UseGuards(DoorAccessGuard)
+  @DoorRight("scan")
+  tables(@CurrentDoorPass() pass: DoorPass): Promise<FolieEventDoorTablesView> {
+    return this.queries.execute<ListDoorTablesQuery, FolieEventDoorTablesView>(
+      new ListDoorTablesQuery(scopeOf(pass)),
+    );
+  }
+
   /** Les billets changés depuis le curseur, par page. */
   @Get("changes")
   @Header("Cache-Control", "no-store")
@@ -175,8 +189,8 @@ export class PublicDoorController {
   search(
     @CurrentDoorPass() pass: DoorPass,
     @Query(new ZodQuery(doorSearchQuerySchema)) query: DoorSearchQuery,
-  ): Promise<readonly FolieEventDoorTicketView[]> {
-    return this.queries.execute<SearchDoorTicketsQuery, readonly FolieEventDoorTicketView[]>(
+  ): Promise<readonly FolieEventDoorFoundTicketView[]> {
+    return this.queries.execute<SearchDoorTicketsQuery, readonly FolieEventDoorFoundTicketView[]>(
       new SearchDoorTicketsQuery(scopeOf(pass), query.q),
     );
   }

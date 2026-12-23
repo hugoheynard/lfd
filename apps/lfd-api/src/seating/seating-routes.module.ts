@@ -1,5 +1,34 @@
 import { Module } from "@nestjs/common";
 
+import { CarrySeatingPlanHandler } from "./carry/application/carry-plan.js";
+import { CarriedServiceData } from "./carry/domain/ports/carried-service-data.js";
+import { PrismaCarriedServiceData } from "./carry/infrastructure/prisma-carried-service-data.js";
+import {
+  GuestSeatsReader,
+  SeatingCelebrations,
+  SeatingGuestAnswers,
+  SeatingInvitations,
+  SeatingTableReader,
+} from "./channels/guests/index.js";
+import { CodedInvitations } from "./guests/application/coded-invitations.js";
+import { GuestPlans } from "./guests/application/guest-plans.js";
+import { OwnAnswers } from "./guests/application/own-answers.js";
+import { OwnCelebrations } from "./guests/application/own-celebrations.js";
+import { PlannedGuestSeatsReader } from "./guests/application/planned-guest-seats.reader.js";
+import { PlannedTableReader } from "./guests/application/planned-table.reader.js";
+import { AnswerDatesReader } from "./guests/domain/ports/answer-dates.reader.js";
+import { PUBLIC_ANSWERS_OPEN, PublicAnswersPolicy } from "./guests/domain/public-answers.js";
+import { PrismaAnswerDatesReader } from "./guests/infrastructure/prisma-answer-dates.reader.js";
+import { DecidePartyRequestHandler } from "./joining/application/decide-party-request.js";
+import { PartyRequestDesk } from "./joining/application/party-request-desk.js";
+import { BookingCodeRepository } from "./joining/domain/ports/booking-code.repository.js";
+import { PartyCodes } from "./joining/domain/ports/party-codes.js";
+import { PartyRequestReader } from "./joining/domain/ports/party-request.reader.js";
+import { PartyRequestRepository } from "./joining/domain/ports/party-request.repository.js";
+import { PrismaBookingCodeRepository } from "./joining/infrastructure/prisma-booking-code.repository.js";
+import { PrismaPartyRequestReader } from "./joining/infrastructure/prisma-party-request.reader.js";
+import { PrismaPartyRequestRepository } from "./joining/infrastructure/prisma-party-request.repository.js";
+import { RandomPartyCodes } from "./joining/infrastructure/random-party-codes.js";
 import { AddSeatingTableHandler } from "./plan/application/add-table.js";
 import { ChangeSeatingTableHandler } from "./plan/application/change-table.js";
 import { ConfigureSeatingPlanHandler } from "./plan/application/configure-plan.js";
@@ -7,6 +36,7 @@ import { DetachSeatingBookingHandler } from "./plan/application/detach-booking.j
 import { FormSeatingPartyHandler } from "./plan/application/form-party.js";
 import { GetSeatingPlanHandler } from "./plan/application/get-plan.js";
 import { LockSeatingPartyHandler } from "./plan/application/lock-party.js";
+import { LockedPlans } from "./plan/application/locked-plans.js";
 import { MoveSeatingGuestHandler } from "./plan/application/move-guest.js";
 import { OpenSeatingPlanHandler } from "./plan/application/open-plan.js";
 import { PlaceSeatingBookingsHandler } from "./plan/application/place-bookings.js";
@@ -15,10 +45,12 @@ import { ReleaseSeatingBookingsHandler } from "./plan/application/release-bookin
 import { RemoveSeatingTableHandler } from "./plan/application/remove-table.js";
 import { SeatingPlanReader } from "./plan/domain/ports/seating-plan.reader.js";
 import { SeatingPlanRepository } from "./plan/domain/ports/seating-plan.repository.js";
+import { SeatingPlanSnapshots } from "./plan/domain/ports/seating-plan-snapshots.js";
 import { SeatingPlacementsController } from "./plan/http/seating-placements.controller.js";
 import { SeatingPlansController } from "./plan/http/seating-plans.controller.js";
 import { PrismaSeatingPlanReader } from "./plan/infrastructure/prisma-seating-plan.reader.js";
 import { PrismaSeatingPlanRepository } from "./plan/infrastructure/prisma-seating-plan.repository.js";
+import { PrismaSeatingPlanSnapshots } from "./plan/infrastructure/prisma-seating-plan-snapshots.js";
 import { ArchiveSeatingRoomHandler } from "./room/application/archive-room.js";
 import { CorrectSeatingRoomHandler } from "./room/application/correct-room.js";
 import { DrawSeatingRoomHandler } from "./room/application/draw-room.js";
@@ -38,6 +70,7 @@ import { GetServiceSheetHandler } from "./service/application/get-service-sheet.
 import { RecordCelebrationHandler } from "./service/application/record-celebration.js";
 import { RecordGuestAllergiesHandler } from "./service/application/record-guest-allergies.js";
 import { ServiceDesk } from "./service/application/service-desk.js";
+import { ServiceShelves } from "./service/application/service-shelves.js";
 import { SweepServiceDataHandler } from "./service/application/sweep-service-data.js";
 import { BookingCelebrationRepository } from "./service/domain/ports/booking-celebration.repository.js";
 import { GuestAllergiesRepository } from "./service/domain/ports/guest-allergies.repository.js";
@@ -74,9 +107,27 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     { provide: BookingCelebrationRepository, useClass: PrismaBookingCelebrationRepository },
     { provide: ServiceDataReader, useClass: PrismaServiceDataReader },
     { provide: ServiceDataEraser, useClass: PrismaServiceDataEraser },
+    { provide: SeatingPlanSnapshots, useClass: PrismaSeatingPlanSnapshots },
+    { provide: BookingCodeRepository, useClass: PrismaBookingCodeRepository },
+    { provide: PartyRequestRepository, useClass: PrismaPartyRequestRepository },
+    { provide: PartyRequestReader, useClass: PrismaPartyRequestReader },
+    { provide: PartyCodes, useClass: RandomPartyCodes },
+    { provide: CarriedServiceData, useClass: PrismaCarriedServiceData },
+    { provide: AnswerDatesReader, useClass: PrismaAnswerDatesReader },
+    { provide: PublicAnswersPolicy, useValue: new PublicAnswersPolicy(PUBLIC_ANSWERS_OPEN) },
+    { provide: SeatingInvitations, useClass: CodedInvitations },
+    { provide: SeatingTableReader, useClass: PlannedTableReader },
+    { provide: SeatingGuestAnswers, useClass: OwnAnswers },
+    { provide: SeatingCelebrations, useClass: OwnCelebrations },
+    { provide: GuestSeatsReader, useClass: PlannedGuestSeatsReader },
     SeatingWalls,
+    GuestPlans,
     RoomDesk,
     PlanDesk,
+    LockedPlans,
+    CarrySeatingPlanHandler,
+    PartyRequestDesk,
+    DecidePartyRequestHandler,
     ListSeatingRoomsHandler,
     GetSeatingRoomHandler,
     DrawSeatingRoomHandler,
@@ -95,6 +146,7 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     FormSeatingPartyHandler,
     LockSeatingPartyHandler,
     DetachSeatingBookingHandler,
+    ServiceShelves,
     ServiceDesk,
     GetServiceSheetHandler,
     GetSeatingAllergyOptionsHandler,
@@ -103,6 +155,13 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     RecordCelebrationHandler,
     EraseCelebrationHandler,
     SweepServiceDataHandler,
+  ],
+  exports: [
+    SeatingInvitations,
+    SeatingTableReader,
+    SeatingGuestAnswers,
+    SeatingCelebrations,
+    GuestSeatsReader,
   ],
 })
 export class SeatingRoutesModule {}

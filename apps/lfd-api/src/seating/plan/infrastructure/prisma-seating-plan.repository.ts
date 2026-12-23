@@ -45,9 +45,8 @@ export class PrismaSeatingPlanRepository extends SeatingPlanRepository {
     if (count === 0) {
       throw new SeatingPlanAlreadyOpenError();
     }
-    await this.prisma.seatingDiningTable.createMany({
-      data: snapshot.tables.map((table) => ({ id: table.id, ...key, ...layoutOf(table) })),
-    });
+    const nothing = { ...snapshot, tables: [], assignments: [], parties: [] };
+    await this.take(snapshot.subject, planDifferences(nothing, snapshot));
   }
 
   async save(plan: SeatingPlan): Promise<void> {

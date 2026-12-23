@@ -149,7 +149,10 @@ describe("la fiche de service", () => {
       servesMeal: true,
       allergiesVisible: true,
       unseated: [],
-      totals: [{ label: "Noisettes", guestCount: 1 }],
+      totals: [
+        { label: "Noisettes", guestCount: 1 },
+        { label: "Précision écrite, à lire", guestCount: 1 },
+      ],
       unansweredCount: 1,
     });
     expect(read.tables[0]?.celebrations).toMatchObject([

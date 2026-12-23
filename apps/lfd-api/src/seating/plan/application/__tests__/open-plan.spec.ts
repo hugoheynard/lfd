@@ -5,7 +5,7 @@ import { FixedIdGenerator } from "../../../../platform/id/fixed-id-generator.js"
 import { InMemoryGestureIntentLedger } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
-import type { SeatingRef } from "../../../channels/subjects/index.js";
+import type { SeatingRef, SeatingSource } from "../../../channels/subjects/index.js";
 import { RecordingSeatingJournal } from "../../../journal/__tests__/recording-seating-journal.js";
 import { SeatingRoom, type RoomSnapshot } from "../../../room/domain/entities/seating-room.js";
 import {
@@ -22,7 +22,11 @@ import {
   wallsOf,
 } from "../../../shared/application/__tests__/seating-doubles.js";
 import { FLOOR, table } from "../../../shared/domain/__tests__/tables.fixture.js";
-import { SeatingPlanAlreadyOpenError } from "../../domain/errors/plan-errors.js";
+import {
+  RescheduledPlanToCarryError,
+  SeatingPlanAlreadyOpenError,
+} from "../../domain/errors/plan-errors.js";
+import { SeatingPlanSnapshots } from "../../domain/ports/seating-plan-snapshots.js";
 import { OpenSeatingPlanCommand, OpenSeatingPlanHandler } from "../open-plan.js";
 
 class OneRoomReader extends SeatingRoomReader {
@@ -39,18 +43,36 @@ class OneRoomReader extends SeatingRoomReader {
   }
 }
 
+/** Seule « ancienne » a un plan. */
+class OldPlan extends SeatingPlanSnapshots {
+  one(): Promise<null> {
+    return Promise.resolve(null);
+  }
+
+  tableCounts(_type: string, ids: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    return Promise.resolve(new Map(ids.filter((id) => id === "ancienne").map((id) => [id, 0])));
+  }
+
+  guestDeadlineHours(): Promise<null> {
+    return Promise.resolve(null);
+  }
+}
+
 const ROOM = SeatingRoom.draw(
   { id: "r1", place: PLACE },
   { name: "Grande salle", ...FLOOR, tables: [table({ number: 1 }), table({ number: 2 })] },
 ).toPersistence();
 
-function scene(over: Partial<RoomSnapshot> = {}) {
+function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource[] = []) {
+  const application = new OneEveningApplication();
+  application.sources = sources;
   const plans = new InMemoryPlans(null);
   const journal = new RecordingSeatingJournal();
   const handler = new OpenSeatingPlanHandler(
-    wallsOf(new OneEveningApplication()),
+    wallsOf(application),
     new OneRoomReader({ ...ROOM, ...over }),
     plans,
+    new OldPlan(),
     journal,
     new DirectUnitOfWork(),
     new FixedIdGenerator("table"),
@@ -108,5 +130,15 @@ describe("ouvrir le plan d'une soirée", () => {
     await open({});
     expect(plans.saves).toBe(1);
     await expect(open({}, "clic-2")).rejects.toThrow(SeatingPlanAlreadyOpenError);
+  });
+
+  it("refuse un plan neuf à une soirée reportée dont l'ancienne en avait un", async () => {
+    const from = (id: string, replacements: SeatingSource["replacements"]) =>
+      scene({}, [{ id, label: "Avant", replacements }]);
+    const rescheduled = from("ancienne", new Map());
+    await expect(rescheduled.open({})).rejects.toThrow(RescheduledPlanToCarryError);
+    expect(rescheduled.plans.saves).toBe(0);
+    await expect(from("sans plan", new Map()).open({})).resolves.toBeUndefined();
+    await expect(from("ancienne", null).open({})).resolves.toBeUndefined();
   });
 });

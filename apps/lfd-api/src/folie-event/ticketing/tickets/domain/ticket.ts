@@ -59,7 +59,12 @@ const NOT_CANCELLED = {
 };
 
 /** Un billet naît sans attribution. À part de {@link NOT_CANCELLED} : un billet réémis garde la sienne. */
-const UNATTRIBUTED = { attendeeName: null, attendeeEmail: null, attendeeRev: 0 };
+const UNATTRIBUTED = {
+  attendeeName: null,
+  attendeeEmail: null,
+  attendeeRev: 0,
+  guestLinkRev: 0,
+};
 
 /**
  * **Un billet**, une place (`plan-e2.md`, § 5.4). `valid → cancelled` ; un
@@ -200,7 +205,8 @@ export class Ticket {
 
   /**
    * Dit qui vient avec ce billet, ou plus personne en particulier (`null`).
-   * L'acheteur ne change pas : ce n'est pas une cession.
+   * L'acheteur ne change pas : ce n'est pas une cession. Une autre personne : le
+   * lien de convive de la précédente ne s'ouvre plus.
    *
    * @param samePerson on corrige le nom de la personne déjà attribuée : le
    *   numéro de personne n'avance pas.
@@ -221,9 +227,46 @@ export class Ticket {
     if (attendeeName === this.state.attendeeName && attendeeEmail === this.state.attendeeEmail) {
       return false;
     }
-    const attendeeRev = this.state.attendeeRev + (samePerson ? 0 : 1);
-    this.state = { ...this.state, attendeeName, attendeeEmail, attendeeRev };
+    const step = samePerson ? 0 : 1;
+    this.state = {
+      ...this.state,
+      attendeeName,
+      attendeeEmail,
+      attendeeRev: this.state.attendeeRev + step,
+      guestLinkRev: this.state.guestLinkRev + step,
+    };
     return true;
+  }
+
+  /**
+   * Le convive écrit ou corrige SON nom, par son lien. C'est toujours la même
+   * personne, même la première fois : ce qu'elle a déjà répondu reste à elle.
+   *
+   * @returns `false` : c'était déjà ce nom.
+   * @throws {TicketNotAttributableError} le billet est annulé ou entré.
+   */
+  nameItself({ name }: TicketAttendee): boolean {
+    if (this.state.state !== "valid") {
+      throw new TicketNotAttributableError(this.state.state);
+    }
+    if (name === this.state.attendeeName) {
+      return false;
+    }
+    this.state = { ...this.state, attendeeName: name };
+    return true;
+  }
+
+  /**
+   * Refait le lien du convive : le précédent ne s'ouvre plus. Rend le numéro à signer.
+   *
+   * @throws {TicketNotAttributableError} le billet est annulé ou entré.
+   */
+  renewGuestLink(): number {
+    if (this.state.state !== "valid") {
+      throw new TicketNotAttributableError(this.state.state);
+    }
+    this.state = { ...this.state, guestLinkRev: this.state.guestLinkRev + 1 };
+    return this.state.guestLinkRev;
   }
 
   /**

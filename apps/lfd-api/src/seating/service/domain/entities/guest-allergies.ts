@@ -97,6 +97,21 @@ export class GuestAllergies {
     return this.state.guestRef === guest.ref && this.state.personRev === guest.personRev;
   }
 
+  /**
+   * La réponse, au sujet qui remplace le sien. `null` : la place a changé de
+   * personne depuis, et la réponse n'est pas celle de la nouvelle.
+   */
+  carriedTo(subject: SeatingRef, guest: AnsweringGuest): GuestAllergies | null {
+    return this.state.personRev === guest.personRev
+      ? new GuestAllergies({
+          ...this.state,
+          subject,
+          guestRef: guest.ref,
+          personRev: guest.personRev,
+        })
+      : null;
+  }
+
   /** La même réponse de la même personne : l'enregistrer de nouveau ne changerait que sa date. */
   repeats(other: GuestAllergies): boolean {
     const [mine, theirs] = [this.state, other.state];

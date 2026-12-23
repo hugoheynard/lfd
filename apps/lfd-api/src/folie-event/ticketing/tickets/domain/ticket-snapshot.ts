@@ -93,6 +93,11 @@ export interface TicketSnapshot {
    * nom : deux « Marie » sont deux personnes, et un nom ne le dit pas.
    */
   readonly attendeeRev: number;
+  /**
+   * Le numéro du lien de convive qui s'ouvre. Il avance quand on refait le lien, et
+   * avec `attendeeRev` : la personne partie ne répond plus pour la nouvelle.
+   */
+  readonly guestLinkRev: number;
   readonly print: TicketPrint;
   readonly state: TicketState;
   readonly issuedAt: Date;
@@ -111,6 +116,7 @@ type IssuedInput = Omit<
   | "attendeeName"
   | "attendeeEmail"
   | "attendeeRev"
+  | "guestLinkRev"
   | "cancelledAt"
   | "cancellationReason"
   | "cancellationNote"

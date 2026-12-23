@@ -36,6 +36,7 @@ import {
   RecordGuestAllergiesHandler,
 } from "../record-guest-allergies.js";
 import { ServiceDesk } from "../service-desk.js";
+import { ServiceShelves } from "../service-shelves.js";
 import { InMemoryAnswers, InMemoryCelebrations, NutsCatalogue } from "./service-doubles.js";
 
 const BIRTHDAY = { kind: "birthday", note: "40 ans", guestRef: null, surprise: false } as const;
@@ -49,11 +50,7 @@ function scene(servesMeal = true, staffUserId = INSIDER) {
   const celebrations = new InMemoryCelebrations();
   const desk = new ServiceDesk(
     wallsOf(application),
-    plans,
-    journal,
-    new DirectUnitOfWork(),
-    answers,
-    celebrations,
+    new ServiceShelves(plans, journal, new DirectUnitOfWork(), answers, celebrations),
   );
   const clock = new FixedClock(new Date());
   const target = { subject: SESSION, staffUserId };

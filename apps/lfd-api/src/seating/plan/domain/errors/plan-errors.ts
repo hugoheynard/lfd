@@ -42,6 +42,19 @@ export class SeatingPlanAlreadyOpenError extends BusinessError {
   }
 }
 
+/**
+ * Un plan neuf condamnerait l'ancien : ses places, ses codes et ses réponses ne se
+ * reprennent qu'à l'ouverture.
+ */
+export class RescheduledPlanToCarryError extends BusinessError {
+  constructor() {
+    super(
+      "seating.plan.rescheduled_to_carry",
+      "Cette soirée en remplace une qui avait déjà son plan de table : reprenez-le, puis changez ce qu'il faut.",
+    );
+  }
+}
+
 export class UnknownSeatedCategoryError extends DomainError {
   constructor() {
     super(

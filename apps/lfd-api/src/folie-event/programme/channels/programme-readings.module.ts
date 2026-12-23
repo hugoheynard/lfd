@@ -10,6 +10,7 @@ import { PrismaOfferQuotas } from "../event/infrastructure/prisma-offer-quotas.j
 import { PrismaOpenSessions } from "../event/infrastructure/prisma-open-sessions.js";
 import { PrismaPublishedEvents } from "../event/infrastructure/prisma-published-events.js";
 import { PrismaSeatingSessions } from "../event/infrastructure/prisma-seating-sessions.js";
+import { PrismaSeatingSourceSessions } from "../event/infrastructure/prisma-seating-source-sessions.js";
 import { PrismaVenueCompanies } from "../venue/infrastructure/prisma-venue-companies.js";
 import { CompanyWalls } from "./company-walls.js";
 import { DoorSessions } from "./door-sessions.js";
@@ -19,6 +20,7 @@ import { OfferQuotas } from "./offer-quotas.js";
 import { OpenSessions } from "./open-sessions.js";
 import { PublishedEvents } from "./published-events.js";
 import { SeatingSessions } from "./seating-sessions.js";
+import { SeatingSourceSessions } from "./seating-source-sessions.js";
 import { VenueCompanies } from "./venue-companies.js";
 
 /**
@@ -35,6 +37,7 @@ import { VenueCompanies } from "./venue-companies.js";
     { provide: EventTicketTypes, useClass: PrismaEventTicketTypes },
     { provide: DoorSessions, useClass: PrismaDoorSessions },
     { provide: SeatingSessions, useClass: PrismaSeatingSessions },
+    { provide: SeatingSourceSessions, useClass: PrismaSeatingSourceSessions },
     { provide: VenueCompanies, useClass: PrismaVenueCompanies },
     { provide: EventLocks, useClass: PrismaEventLocks },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
@@ -47,6 +50,7 @@ import { VenueCompanies } from "./venue-companies.js";
     EventTicketTypes,
     DoorSessions,
     SeatingSessions,
+    SeatingSourceSessions,
     VenueCompanies,
     EventLocks,
     CompanyWalls,

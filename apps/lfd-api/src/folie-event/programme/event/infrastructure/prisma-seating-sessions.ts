@@ -57,6 +57,14 @@ export class PrismaSeatingSessions extends SeatingSessions {
     });
     return new Map(rows.map(({ id, endsAt }) => [id, endsAt]));
   }
+
+  async startOf(sessionId: string): Promise<Date | null> {
+    const row = await this.prisma.folieEventSession.findUnique({
+      where: { id: sessionId },
+      select: { startsAt: true },
+    });
+    return row?.startsAt ?? null;
+  }
 }
 
 function french(value: unknown, field: string): string {

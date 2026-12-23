@@ -8,6 +8,9 @@ import { SeatingRoutesModule } from "./seating-routes.module.js";
  * (`documentation/folie-event/plan-de-table.md`, § 9). Il ne connaît ni billet,
  * ni soirée, ni société : l'application en répond par `channels/subjects/`.
  *
+ * Il exporte `channels/guests/`, et rien d'autre : ce qu'une application fait pour
+ * son client une fois reconnu.
+ *
  * Son préfixe `/seating` le garde extractible, comme la Folie Shop.
  */
 @Module({
@@ -15,5 +18,6 @@ import { SeatingRoutesModule } from "./seating-routes.module.js";
     SeatingRoutesModule,
     RouterModule.register([{ path: "seating", children: [SeatingRoutesModule] }]),
   ],
+  exports: [SeatingRoutesModule],
 })
 export class SeatingModule {}

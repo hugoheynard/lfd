@@ -4,6 +4,7 @@ import { GuestDesk } from "../../shared/application/guest-desk.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
 import { TicketAttendee } from "../domain/ticket-attendee.js";
 import { TeamTicketNotFoundError, TicketAttributionMovedError } from "../domain/ticket-errors.js";
+import { attributedFact, changeAttendee } from "./attendee-changes.js";
 
 export class AttributeTicketCommand {
   constructor(
@@ -15,9 +16,6 @@ export class AttributeTicketCommand {
     readonly samePerson = false,
   ) {}
 }
-
-const ATTRIBUTED = "folie_event_ticket.attributed";
-const TICKET_SUBJECT = "folie_event_ticket";
 
 /**
  * **L'équipe dit qui vient avec un billet** (`plan-de-table.md`, lot T0).
@@ -48,31 +46,13 @@ export class AttributeTicketHandler implements ICommandHandler<AttributeTicketCo
     const person = attendee === null ? null : TicketAttendee.of(attendee);
     const scope = await this.desk.scopeOf(staffUserId);
     await this.desk.write(async () => {
-      const ticket = await this.tickets.loadWithin(ticketId, scope.legalEntityIds);
-      if (ticket === null) {
-        throw new TeamTicketNotFoundError();
-      }
-      const seenRev = ticket.snapshot().attendeeRev;
-      if (!ticket.attributeTo(person, samePerson)) {
-        return null;
-      }
-      if (!(await this.tickets.saveAttendee(ticket, seenRev))) {
-        // Annulé, entré ou attribué pendant le geste : le billet relu dit lequel.
-        const now = await this.tickets.loadWithin(ticketId, scope.legalEntityIds);
-        if (now?.attributeTo(person, samePerson) === true) {
-          throw new TicketAttributionMovedError();
-        }
-        return null;
-      }
-      const { id, code, legalEntityId, eventId, print } = ticket.snapshot();
-      return {
-        type: ATTRIBUTED,
-        subjectType: TICKET_SUBJECT,
-        subjectId: id,
-        subjectLabel: print.eventTitle.fr,
-        legalEntityId,
-        details: { eventId, code, attributed: person !== null },
-      };
+      const ticket = await changeAttendee(this.tickets, {
+        load: () => this.tickets.loadWithin(ticketId, scope.legalEntityIds),
+        change: (found) => found.attributeTo(person, samePerson),
+        missing: () => new TeamTicketNotFoundError(),
+        moved: () => new TicketAttributionMovedError(),
+      });
+      return ticket === null ? null : attributedFact(ticket);
     });
   }
 }

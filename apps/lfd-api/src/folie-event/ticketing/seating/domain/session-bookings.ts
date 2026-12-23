@@ -16,6 +16,11 @@ export interface SeatableTicket {
   readonly ticketTypeId: string;
 }
 
+/** La référence d'une réservation, la même pour ses billets et pour le lien de son détenteur. */
+export function bookingRefOf({ kind, id }: SeatableTicket["origin"]): string {
+  return `${kind}:${id}`;
+}
+
 /**
  * Les réservations du plan de table : les billets d'une même commande,
  * inscription ou offre. Leur référence survit à un report, celle du billet non.
@@ -23,7 +28,7 @@ export interface SeatableTicket {
 export function bookingsOf(tickets: readonly SeatableTicket[]): readonly SeatingBooking[] {
   const byRef = new Map<string, SeatableTicket[]>();
   for (const ticket of tickets) {
-    const ref = `${ticket.origin.kind}:${ticket.origin.id}`;
+    const ref = bookingRefOf(ticket.origin);
     byRef.set(ref, [...(byRef.get(ref) ?? []), ticket]);
   }
   return [...byRef].map(([ref, own]) => ({

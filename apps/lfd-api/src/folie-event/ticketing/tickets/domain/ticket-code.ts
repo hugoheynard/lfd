@@ -1,10 +1,12 @@
+import {
+  isShortCode,
+  SHORT_CODE_ALPHABET,
+  SHORT_CODE_LENGTH,
+} from "../../../../platform/id/short-code.js";
 import { InvalidTicketError } from "./ticket-errors.js";
 
-/** Sans 0, O, 1, I ni L : un code se lit à voix haute sans hésiter. */
-export const TICKET_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-export const TICKET_CODE_LENGTH = 8;
-
-const FORMAT = new RegExp(`^[${TICKET_CODE_ALPHABET}]{${String(TICKET_CODE_LENGTH)}}$`, "u");
+export const TICKET_CODE_ALPHABET = SHORT_CODE_ALPHABET;
+export const TICKET_CODE_LENGTH = SHORT_CODE_LENGTH;
 
 /**
  * **Le code court d'un billet** (`plan-e2.md`, § 5.4) : il sert à le retrouver
@@ -14,7 +16,7 @@ const FORMAT = new RegExp(`^[${TICKET_CODE_ALPHABET}]{${String(TICKET_CODE_LENGT
  * @throws {InvalidTicketError} hors de l'alphabet ou de la longueur.
  */
 export function ticketCode(value: string): string {
-  if (!FORMAT.test(value)) {
+  if (!isShortCode(value)) {
     throw new InvalidTicketError(
       `Un code de billet fait ${String(TICKET_CODE_LENGTH)} caractères parmi ${TICKET_CODE_ALPHABET}.`,
     );

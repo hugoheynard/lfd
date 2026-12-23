@@ -3,12 +3,22 @@ import type {
   SeatingPlanView,
   SeatingTableLayout,
 } from "@lfd/backoffice-contracts";
+import { addDays } from "@lfd/contracts";
+import type { FolieEventGuestLinkView, FolieEventPartyCodeView } from "@lfd/folie-event-contracts";
 import type request from "supertest";
 
+import { AccessTokens } from "../src/folie-event/ticketing/keys/domain/access-tokens.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
-import { body, nextEmail, register, ticketIdsOf } from "./folie-event-registration-scene.js";
+import {
+  ACCESS_HEADER,
+  body,
+  nextEmail,
+  nextIp,
+  register,
+  ticketIdsOf,
+} from "./folie-event-registration-scene.js";
 import { manage } from "./folie-event-scene.js";
-import type { ReadyEvent } from "./folie-event-seats-scene.js";
+import { EVENTS, move, PARTY_DAY, read, type ReadyEvent } from "./folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 /** La scène du plan de table : l'admin voit toutes les sociétés, Lise place pour une seule. */
@@ -166,3 +176,76 @@ export async function serveMeal(ctx: E2eContext, event: ReadyEvent): Promise<voi
     .send({ seatedCategoryIds: [event.ticketTypeId], servesMeal: true, guestDeadlineHours: 48 })
     .expect(204);
 }
+
+const TICKETS = "/folie-event/public/tickets";
+const GUEST = "/folie-event/public/guest";
+
+type Verb = "get" | "post" | "put" | "delete";
+
+function asPublic(ctx: E2eContext, verb: Verb, path: string, header: string, token: string) {
+  return ctx.http()[verb](path).set("x-lfc-client-ip", nextIp()).set(header, token);
+}
+
+/** L'acheteur, par le lien de ses billets : `buyer(ref)("post", "table/code")`. */
+export function buyer(ctx: E2eContext, bookingRef: string) {
+  const id = bookingRef.slice("registration:".length);
+  const token = ctx.app.get(AccessTokens, { strict: false }).issue({ kind: "registration", id });
+  return (verb: Verb, path: string) =>
+    asPublic(ctx, verb, `${TICKETS}/${path}`, ACCESS_HEADER, token);
+}
+
+/** Le convive, par son lien : `guest(token)("put", "/name")`. */
+export function guest(ctx: E2eContext, token: string) {
+  return (verb: Verb, path = "") =>
+    asPublic(ctx, verb, `${GUEST}${path}`, "X-Folie-Event-Guest", token);
+}
+
+/** Refait le lien d'un convive, comme l'acheteur. */
+export async function guestLink(
+  ctx: E2eContext,
+  bookingRef: string,
+  ticketId: string,
+): Promise<string> {
+  const made = await buyer(ctx, bookingRef)("post", `${ticketId}/guest-link`).expect(200);
+  return jsonBody<FolieEventGuestLinkView>(made).token;
+}
+
+export async function partyCode(ctx: E2eContext, bookingRef: string): Promise<string> {
+  const made = await buyer(ctx, bookingRef)("post", "table/code").expect(200);
+  return jsonBody<FolieEventPartyCodeView>(made).code;
+}
+
+/** L'équipe reporte la séance d'une semaine ; rend la nouvelle. */
+export async function rescheduled(ctx: E2eContext, event: ReadyEvent): Promise<string> {
+  const paused = await read(ctx, event.id);
+  await move(ctx, event.id, "pause", paused.version).expect(204);
+  const view = await read(ctx, event.id);
+  await ctx
+    .asSub(ADMIN)
+    .post(`${EVENTS}/${event.id}/sessions/${event.sessionId}/reschedule`)
+    .send({
+      version: view.version,
+      session: {
+        day: addDays(PARTY_DAY, 7),
+        startTime: "21:00",
+        durationMinutes: 240,
+        doorsMinutesBefore: 30,
+        capacity: 50,
+      },
+      venueId: view.venue?.id ?? null,
+    })
+    .expect(204);
+  const [moved] = (await read(ctx, event.id)).sessions;
+  if (moved === undefined) {
+    throw new RangeError("le report a une nouvelle séance");
+  }
+  return moved.id;
+}
+
+/** Reprend le plan de `from` pour la séance `to`. */
+export const carry = (ctx: E2eContext, to: string, from: string, sub = ADMIN) =>
+  ctx
+    .asSub(sub)
+    .post(`${planPath(to)}/carry`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ source: { type: "folie_event_session", id: from } });

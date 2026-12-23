@@ -58,6 +58,10 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_ticket_type.price_changed': onSubject("a changé l'échelle de prix de", TICKET_TYPE),
   'folie_event_ticket.offered': onSubject('a offert des billets pour', EVENT),
   'folie_event_ticket.attributed': onSubject('a dit qui vient avec un billet de', EVENT),
+  'folie_event_ticket.guest_link_renewed': onSubject(
+    'a refait le lien d’un convive pour un billet de',
+    EVENT,
+  ),
   'folie_event_ticket.cancelled': onSubject('a annulé un billet de', EVENT),
   'folie_event_ticket.resent': onSubject('a renvoyé les billets de', EVENT),
   'folie_event_purchase.unfulfilled': onSubject('a encaissé, sans billets à donner,', PURCHASE),

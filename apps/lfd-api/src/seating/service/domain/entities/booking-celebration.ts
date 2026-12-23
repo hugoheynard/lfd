@@ -17,12 +17,22 @@ export interface CelebrationDetails {
 export interface CelebrationSnapshot extends CelebrationDetails {
   readonly subject: SeatingRef;
   readonly bookingRef: string;
+  /**
+   * Le numéro de personne du fêté : une autre à sa place n'est pas fêtée. `null` :
+   * personne n'est désigné, ou la ligne a été écrite sans ce numéro.
+   */
+  readonly personRev: number | null;
+}
+
+export interface CelebratedGuest {
+  readonly ref: string;
+  readonly personRev: number;
 }
 
 /** La réservation qui fête, avec ses convives vivants. */
 export interface CelebratingBooking {
   readonly ref: string;
-  readonly guests: readonly { readonly ref: string }[];
+  readonly guests: readonly CelebratedGuest[];
 }
 
 /**
@@ -48,7 +58,8 @@ export class BookingCelebration {
         `La note tient en ${String(MAX_CELEBRATION_NOTE)} caractères au plus.`,
       );
     }
-    if (guestRef !== null && !isGuestOf(booking, guestRef)) {
+    const celebrated = booking.guests.find(({ ref }) => ref === guestRef);
+    if (guestRef !== null && celebrated === undefined) {
       throw new InvalidCelebrationError(
         "La personne fêtée n'est pas un convive à table de cette réservation : rechargez la page, puis choisissez-la de nouveau, ou laissez vide.",
       );
@@ -59,6 +70,7 @@ export class BookingCelebration {
       kind,
       note,
       guestRef,
+      personRev: celebrated?.personRev ?? null,
       surprise,
     });
   }
@@ -71,10 +83,34 @@ export class BookingCelebration {
     return this.state.bookingRef;
   }
 
-  /** Le fêté, s'il est encore un convive de la réservation. */
+  /** Le fêté, s'il est encore un convive de la réservation, et la même personne. */
   celebratedIn(booking: CelebratingBooking): string | null {
-    const { guestRef } = this.state;
-    return guestRef !== null && isGuestOf(booking, guestRef) ? guestRef : null;
+    const { guestRef, personRev } = this.state;
+    const guest = booking.guests.find(({ ref }) => ref === guestRef);
+    return guest !== undefined && (personRev === null || guest.personRev === personRev)
+      ? guest.ref
+      : null;
+  }
+
+  /**
+   * La même célébration, au sujet qui remplace le sien.
+   *
+   * @param booking la réservation, avec ses convives d'ici.
+   * @param celebratedRef celui qui remplace le fêté ; `null` : personne.
+   */
+  carriedTo(
+    subject: SeatingRef,
+    booking: CelebratingBooking,
+    celebratedRef: string | null,
+  ): BookingCelebration {
+    const moved = new BookingCelebration({ ...this.state, subject, guestRef: celebratedRef });
+    const guestRef = moved.celebratedIn(booking);
+    const guest = booking.guests.find(({ ref }) => ref === guestRef);
+    return new BookingCelebration({
+      ...moved.state,
+      guestRef,
+      personRev: guest?.personRev ?? null,
+    });
   }
 
   repeats(other: BookingCelebration): boolean {
@@ -84,6 +120,7 @@ export class BookingCelebration {
       mine.kind === theirs.kind &&
       mine.note === theirs.note &&
       mine.guestRef === theirs.guestRef &&
+      mine.personRev === theirs.personRev &&
       mine.surprise === theirs.surprise
     );
   }
@@ -91,8 +128,4 @@ export class BookingCelebration {
   toPersistence(): CelebrationSnapshot {
     return this.state;
   }
-}
-
-function isGuestOf(booking: CelebratingBooking, guestRef: string): boolean {
-  return booking.guests.some(({ ref }) => ref === guestRef);
 }

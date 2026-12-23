@@ -1,8 +1,9 @@
 # Folie Event — le plan de table et les allergies
 
-> 🟨 **T0 à T3 sont bâtis** (2026-12-23), serveur et back-office, sur
-> `feat/folie-event-seating` ; rien n'est déployé, T4 à T6 ne sont pas bâtis. 🔴 Aucune
-> allergie réelle avant l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
+> 🟨 **T0 à T3 sont bâtis** (2026-12-23), serveur et back-office ; **T4 et T6 le sont
+> côté serveur** (§ 11 ter). Tout est sur `feat/folie-event-seating`, rien n'est
+> déployé, les écrans du site (T5) ne sont pas bâtis. 🔴 Aucune allergie réelle avant
+> l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
 > doc avance les « tables » du lot E9 ([`concept.md`](concept.md), § 13). Les
@@ -250,7 +251,8 @@ Folie Event, `folie_event_session` et l'identifiant de la séance :
 - **les réservations vivantes** : leur référence, leur nom, et leurs convives. Un
   convive a une référence, un nom ou rien, et un **numéro de personne** qui avance
   quand quelqu'un d'autre prend sa place ;
-- **les remplacements** : quel convive en remplace un autre, après un report.
+- **les remplacements** : de quels sujets ce plan peut se reprendre, quel convive en
+  remplace un autre après un report, et jusqu'à quand attendre cette reprise.
 
 Folie Event répond avec ses billets. Une autre application répondrait avec ses
 propres inscrits, sans que le bloc change.
@@ -264,7 +266,10 @@ que `pim` et `seating` lisent : `AllergenChoices.proposed()` (non archivés) et
 **Folie Event n'importe donc pas le référentiel.**
 
 Les routes publiques (code, lien d'un convive) restent à l'application : c'est elle qui
-sait reconnaître son client. Elle appelle ensuite le bloc par son canal.
+sait reconnaître son client. Elle appelle ensuite le bloc par
+`seating/channels/guests/`, que le bloc déclare et tient lui-même. 🔴 **Ce canal ne
+vérifie pas qui appelle** : le mur de l'équipe ne s'y applique pas, et l'application y
+passe la référence tirée du jeton, jamais une valeur de la requête.
 
 ## 10. Le modèle
 
@@ -275,18 +280,19 @@ sait reconnaître son client. Elle appelle ensuite le bloc par son canal.
 | `dining_table`           | plan, numéro, forme, position, rotation, nombre de places                                                                 | numéro unique par plan ; places ≥ 1                                                                        |
 | `table_seat_assignment`  | séance, table, numéro de place, billet                                                                                    | **unique (table, place)** et **unique (billet)** : ni deux personnes sur une chaise, ni une sur deux       |
 | `party`                  | séance, verrouillée ou non                                                                                                | —                                                                                                          |
-| `party_booking`          | réservation (type, identifiant), séance, tablée, **code** ou rien                                                         | une tablée au plus par réservation et séance ; **code unique par séance**                                  |
-| `party_request`          | réservation, tablée visée, date, issue (`pending`, `accepted`, `declined`), qui a tranché                                 | une demande en attente au plus par réservation et séance                                                   |
+| `party_booking`          | réservation (type, identifiant), séance, tablée                                                                           | une tablée au plus par réservation et séance                                                               |
+| `booking_code`           | réservation, séance, **code** ; pas de ligne = jamais demandé                                                             | un code par réservation ; **code unique par séance**                                                       |
+| `party_request`          | réservation, réservation visée, date, issue (`pending`, `accepted`, `declined`) et sa date ; qui a tranché est au journal | une demande en attente au plus par réservation et séance                                                   |
 | `table_guest_allergies`  | billet, **`attendee_rev`**, réponse, choix (genre `category` ou `entry`, clé, libellé figé), précision, accord et sa date | réponse `none` ou `declared` ; `declared` a au moins un choix ou une précision ; sans ligne = sans réponse |
-| `booking_celebration`    | réservation, séance, genre (`birthday`, `wedding`, `other`), note, billet fêté, surprise ou non                           | une par réservation et séance ; `other` demande une note ; note bornée                                     |
+| `booking_celebration`    | réservation, séance, genre (`birthday`, `wedding`, `other`), note, billet fêté et son numéro de personne, surprise ou non | une par réservation et séance ; `other` demande une note ; note bornée                                     |
 
 Dans ce tableau, « séance » se lit « sujet », et « billet » « convive » : des
 références opaques, jamais des clés étrangères. **Chaque table porte le sujet**, et
 chaque requête le met dans son `where`, après que l'application a accordé l'accès.
 
 **Côté billetterie**, `folie_event.ticket` gagne `attendee_name` et `attendee_email`
-(T0, bâti), puis en T3 `attendee_rev`, qui devient le numéro de personne, et en T4
-`guest_link_rev`.
+(T0), `attendee_rev` (T3), le numéro de personne, et `guest_link_rev` (T4), le numéro du
+lien de convive.
 
 **L'agrégat est `SeatingPlan`**, par séance : tables, places, tablées. Méthodes :
 `placeBooking`, `moveGuest`, `placeParty`, `lock`, `unlock`, `resizeTable`,
@@ -341,12 +347,12 @@ fusionner deux tablées garde valides tous les codes déjà partagés. Il naît 
 client le demande : aucun e-mail de la billetterie ne change, et les billets vendus
 avant l'ouverture du plan sont couverts.
 
-| L'une et l'autre tablées                 | Quand l'ami entre le code                                                                |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| aucune n'est placée ni verrouillée       | elles fusionnent tout de suite                                                           |
-| l'une au moins est placée ou verrouillée | une demande attend, personne ne bouge                                                    |
-| l'équipe accepte                         | elles fusionnent ; chacun garde sa place, le verrou s'étend seulement si l'équipe le dit |
-| l'équipe refuse                          | rien ne change ; le client lit « l'équipe n'a pas pu vous réunir »                       |
+| L'une et l'autre tablées                 | Quand l'ami entre le code                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| aucune n'est placée ni verrouillée       | elles fusionnent tout de suite                                                  |
+| l'une au moins est placée ou verrouillée | une demande attend, personne ne bouge                                           |
+| l'équipe accepte                         | elles fusionnent ; chacun garde sa place, et le verrou s'étend si l'une l'avait |
+| l'équipe refuse                          | rien ne change ; le client lit « l'équipe n'a pas pu vous réunir »              |
 
 Détacher quelqu'un lui rend une tablée à lui, avec son code.
 
@@ -398,6 +404,11 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
   elle ne bouge pas quand une allergie change.
 - **Une célébration paraît une fois** : à la table du fêté, sinon à la première table où
   sa réservation est assise.
+- **Le fêté remplacé n'est plus désigné** : la célébration garde son numéro de personne.
+- **« Précision écrite, à lire »**, dernière ligne des totaux, compte les convives qui
+  ont écrit une précision : un texte libre n'entre dans aucun libellé.
+- **Un report garde ses réponses** jusqu'à ce que le plan se reprenne, au plus tard
+  30 jours après la nouvelle date (§ 11 ter).
 - **Effacer une réponse n'est jamais refusé** : ni un billet annulé, ni une soirée sans
   repas ne retiennent une donnée de santé.
 - **Un convive vivant dont le tarif ne s'assoit plus garde sa réponse** jusqu'à
@@ -413,15 +424,64 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
   « Marie », sans e-mail, à une autre « Marie », sans e-mail, est lu comme le même geste
   refait : rien ne change, et la réponse reste. Il faut retirer l'attribution, puis
   attribuer de nouveau.
-- 🔴 **Un report perd les allergies.** Les billets de l'ancienne séance meurent, donc
-  leurs réponses s'effacent en cinq minutes : « reprendre le plan » (T6) ne les
-  retrouvera pas. L'effacement immédiat et la reprise se contredisent : à trancher avant T6.
-- **Le fêté remplacé reste fêté.** `booking_celebration` ne garde pas le numéro de
-  personne : si le billet du fêté change de main, la fiche nomme la nouvelle personne.
-- **Une réponse faite de la seule précision n'est dans aucun total**, qui compte par
-  libellé : la cuisine la lit à la place du convive.
 - **Le texte d'accord et les 30 jours** sont marqués « à valider par un juriste »
   (`service/domain/consent.ts`, `retention.ts`). Aucune allergie réelle avant.
+
+## 11 ter. Le public et la reprise, tels qu'ils sont bâtis côté serveur
+
+Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
+`apps/lfd-api/src/folie-event/ticketing/seating/`. Contrats :
+`packages/folie-event-contracts/src/table.ts`.
+
+| Route (sous `/folie-event`)                      | Qui                                 | Ce qu'elle fait                                        |
+| ------------------------------------------------ | ----------------------------------- | ------------------------------------------------------ |
+| `GET public/tickets/table`                       | l'acheteur (`x-folie-event-access`) | sa table ; 404 sans plan ouvert                        |
+| `POST public/tickets/table/code`                 | l'acheteur                          | son code, toujours le même                             |
+| `POST public/tickets/table/join`                 | l'acheteur                          | entrer un code ; 5 essais par minute et par adresse IP |
+| `PUT`, `DELETE public/tickets/table/celebration` | l'acheteur                          | ce qu'il fête                                          |
+| `PUT public/tickets/:ticketId/attendee`          | l'acheteur                          | dire qui vient, à table ou non                         |
+| `POST public/tickets/:ticketId/guest-link`       | l'acheteur                          | le lien du convive ; le précédent meurt                |
+| `GET public/guest`                               | le convive (`x-folie-event-guest`)  | sa page                                                |
+| `PUT public/guest/name`                          | le convive                          | son nom ; sa réponse reste                             |
+| `PUT`, `DELETE public/guest/allergies`           | le convive                          | sa réponse                                             |
+| `GET door/tables`                                | le téléphone de porte               | par billet, une table et une place                     |
+
+| Route (sous `/seating`)            | Droit                 | Ce qu'elle fait                                    |
+| ---------------------------------- | --------------------- | -------------------------------------------------- |
+| `PUT plans/:type/:id/requests/:id` | `seating_plans:write` | accepter ou refuser une demande                    |
+| `POST plans/:type/:id/carry`       | `seating_plans:write` | ouvrir le plan en reprenant celui d'une autre date |
+
+- 🔴 **Les allergies en ligne sont fermées** : `PUBLIC_ANSWERS_OPEN`
+  (`seating/guests/domain/public-answers.ts`) vaut `false`, à ouvrir après l'avis d'un
+  juriste. Fermé, la liste n'est pas servie et une réponse est refusée ; effacer marche.
+- **Le jeton du convive** signe le billet et `guest_link_rev`, sous une clé dérivée : un
+  lien d'accès ne s'ouvre pas comme un lien de convive, ni l'inverse. Attribuer le billet
+  à une autre personne avance aussi ce numéro.
+- **La date limite** ferme toute écriture du public ; effacer sa réponse reste possible,
+  même le billet annulé. Sans plan, dire qui vient ferme au début de la séance.
+- **Une seule demande attend par réservation** : un autre code la fait changer de cible.
+  Refusée, elle peut se refaire.
+- **La reprise** ne propose que la séance dont celle-ci est le report, en remontant de
+  report en report, et les autres dates du même rendez-vous qui ont un plan. D'une autre
+  date, seuls les tables et les réglages suivent, et ses tarifs, qui ont d'autres
+  identifiants, sont écartés : l'équipe redit lesquels s'assoient.
+- 🔴 **Un report reprend son plan, il n'en ouvre pas un neuf** quand l'ancienne soirée en
+  avait un : ses places, ses codes et ses réponses ne se reprennent qu'à l'ouverture. Le
+  plan repris se change ensuite comme un autre.
+- **Accepter une demande** verrouille la tablée réunie si l'une des deux l'était.
+- **Une demande en attente ne suit pas un report** : l'ami entre de nouveau le code.
+- **Une réponse ne suit que la même personne** : si le billet neuf a changé de main avant
+  la reprise, elle n'est pas reprise, et l'ancienne s'efface.
+- **Le journal** dit « un client », sans identifiant ; il ne cite ni code, ni nom, ni contenu.
+
+**Ce qui reste ouvert :**
+
+- 🔴 **Ouvrir un plan vide après un report rend l'ancien irrécupérable** : un plan ouvert
+  ne se reprend plus. Les réponses de l'ancienne date attendent alors pour rien, jusqu'à
+  30 jours après la nouvelle.
+- **Une demande en attente ne suit pas un report** : l'ami rentre le code.
+- **La note d'une célébration est dans la vue du plan**, que l'agent peut lire ; la fiche
+  de service, elle, lui est fermée. À trancher.
 
 ## 12. Les écrans
 
@@ -430,7 +490,7 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
 | Salles d'un lieu, éditeur de salle         | back-office, `lieux`          | non                   |
 | Plan de table d'une séance                 | back-office, `evenements/:id` | non                   |
 | Fiche de service, imprimable               | back-office                   | non                   |
-| « Qui vient ? », code de tablée, allergies | site public                   | **oui**               |
+| « Qui vient ? », code de tablée, allergies | site public ; serveur prêt    | **oui**               |
 
 ## 13. Les lots
 
@@ -440,11 +500,11 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
 | T1 ✅ | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                              | dessiner une salle                                   |
 | T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                            | **placer une soirée**, demandes reçues par téléphone |
 | T3 ✅ | Allergies (la liste vient du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement (§ 11 bis) | **servir un dîner**                                  |
-| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                                                 | brancher le site                                     |
+| T4 🟨 | Routes publiques : code et demandes, lien d'un convive, allergies                                                                 | brancher le site                                     |
 | T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                                     | laisser les clients faire seuls                      |
-| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                       | accueillir plus vite                                 |
+| T6 🟨 | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                       | accueillir plus vite                                 |
 
-T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
+T4 et T6 sont bâtis côté serveur (§ 11 ter). T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
 réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.
 
 ## 14. Les tests

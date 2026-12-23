@@ -37,6 +37,20 @@ export class SeatingWalls {
     return { ref, subject, application };
   }
 
+  /**
+   * 🔴 SANS le mur de l'équipe : l'application a déjà reconnu son client et dit
+   * de quel sujet il s'agit. Réservé à `channels/guests/`.
+   *
+   * @throws {SeatingSubjectNotFoundError} aucune application ne sert ce type.
+   */
+  forGuests(ref: SeatingRef): SeatingApplication {
+    const application = this.applications.forSubject(ref.type);
+    if (application === null) {
+      throw new SeatingSubjectNotFoundError();
+    }
+    return application;
+  }
+
   async managesPlace(place: SeatingRef, staffUserId: string): Promise<boolean> {
     const application = this.applications.forPlace(place.type);
     return application !== null && (await application.managesPlace(place.id, staffUserId));

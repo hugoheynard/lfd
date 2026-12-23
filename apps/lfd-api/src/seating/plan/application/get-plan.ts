@@ -1,8 +1,13 @@
-import type { SeatingPlanLookupView } from "@lfd/backoffice-contracts";
+import type { SeatingPlanLookupView, SeatingPlanSourceView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
-import type { SeatingRef } from "../../channels/subjects/index.js";
+import type { SeatingApplication, SeatingRef } from "../../channels/subjects/index.js";
+import { partyRequestViews } from "../../joining/application/party-request-views.js";
+import { PartyRequestReader } from "../../joining/domain/ports/party-request.reader.js";
+import { celebrationViews } from "../../service/application/celebration-views.js";
+import { ServiceDataReader } from "../../service/domain/ports/service-data.reader.js";
 import { SeatingWalls } from "../../shared/application/seating-walls.js";
+import { SeatingPlanSnapshots } from "../domain/ports/seating-plan-snapshots.js";
 import { SeatingPlanReader } from "../domain/ports/seating-plan.reader.js";
 import { planView } from "./plan-view.js";
 
@@ -22,6 +27,9 @@ export class GetSeatingPlanHandler implements IQueryHandler<
   constructor(
     private readonly walls: SeatingWalls,
     private readonly plans: SeatingPlanReader,
+    private readonly snapshots: SeatingPlanSnapshots,
+    private readonly requests: PartyRequestReader,
+    private readonly service: ServiceDataReader,
   ) {}
 
   async execute({
@@ -34,7 +42,39 @@ export class GetSeatingPlanHandler implements IQueryHandler<
       label: subject.label,
       place: subject.place,
       categories: subject.categories,
-      plan: plan === null ? null : planView(plan, subject),
+      plan:
+        plan === null
+          ? null
+          : planView(plan, subject, {
+              requests: partyRequestViews(plan, await this.requests.pending(ref)),
+              celebrations: celebrationViews(plan, await this.service.celebrationsOf(ref)),
+            }),
+      sources: plan === null ? await this.sourcesOf(ref, application) : [],
     };
+  }
+
+  /** Parmi les sujets que l'application propose, ceux qui ont un plan. */
+  private async sourcesOf(
+    ref: SeatingRef,
+    application: SeatingApplication,
+  ): Promise<readonly SeatingPlanSourceView[]> {
+    const sources = await application.sourcesFor(ref.id);
+    const counts = await this.snapshots.tableCounts(
+      ref.type,
+      sources.map(({ id }) => id),
+    );
+    return sources.flatMap(({ id, label, replacements }) => {
+      const tableCount = counts.get(id);
+      return tableCount === undefined
+        ? []
+        : [
+            {
+              subject: { type: ref.type, id },
+              label,
+              carriesGuests: replacements !== null,
+              tableCount,
+            },
+          ];
+    });
   }
 }

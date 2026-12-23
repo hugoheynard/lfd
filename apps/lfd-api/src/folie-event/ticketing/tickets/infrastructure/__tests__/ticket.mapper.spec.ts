@@ -26,6 +26,7 @@ function row(over: Partial<FolieEventTicket> = {}): FolieEventTicket {
     attendeeName: null,
     attendeeEmail: null,
     attendeeRev: 0,
+    guestLinkRev: 0,
     printLegalEntityName: "Les Arcs SAS",
     printEventTitle: { fr: "Années 80" },
     printStartsAt: STARTS,

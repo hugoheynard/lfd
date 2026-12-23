@@ -23,6 +23,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import {
   ADMIN,
   booked,
+  carry,
   gesture,
   openedPlan,
   planOf,
@@ -276,13 +277,7 @@ describe("un report", () => {
     const [moved] = (await read(ctx, event.id)).sessions;
     const target = moved?.id ?? "";
     expect(target).not.toBe(event.sessionId);
-    const opening = { roomId: null, widthCm: 500, lengthCm: 500 };
-    await ctx
-      .asSub(ADMIN)
-      .post(planPath(target))
-      .set(INTENT_KEY, freshIntent())
-      .send({ ...opening, seatedCategoryIds: [event.ticketTypeId] })
-      .expect(204);
+    await carry(ctx, target, event.sessionId).expect(204);
     expect(await refsOf(target)).toEqual(expected);
   });
 });

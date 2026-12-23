@@ -119,3 +119,40 @@ export class NothingToResendError extends BusinessError {
     );
   }
 }
+
+/** Le lien est faux, refait depuis, ou son billet est annulé : la même réponse. */
+export class GuestLinkNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.guest_link.not_found",
+      "Ce lien ne s'ouvre plus : demandez-en un nouveau à la personne qui a pris les billets.",
+    );
+  }
+}
+
+/** Le public et l'équipe, ou deux onglets, ont touché le même billet en même temps. */
+export class TicketMovedOnlineError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.moved_online",
+      "Ce billet vient de changer : rechargez la page, puis recommencez si besoin.",
+    );
+  }
+}
+
+/** Passé la date limite, seule l'équipe change encore quelque chose. */
+export class OnlineTicketChangesClosedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.online_closed",
+      "Les changements en ligne sont terminés pour cette soirée. Pour une demande, écrivez à l'organisateur.",
+    );
+  }
+}
+
+/** La soirée n'a pas de plan, ou aucun de ces billets ne se place : il n'y a rien à préparer. */
+export class NoTableForTicketsError extends ResourceNotFoundError {
+  constructor() {
+    super("folie_event.tickets.no_table", "Il n'y a pas de table à préparer pour ces billets.");
+  }
+}

@@ -24,3 +24,22 @@ export function obsoleteData(held: HeldData, live: readonly SeatingBooking[]): H
     bookingRefs: held.bookingRefs.filter((ref) => !bookings.has(ref)),
   };
 }
+
+/**
+ * Le même, sans ce qui attend la reprise du plan : un convive ou une réservation
+ * dont le remplaçant vit ailleurs, tant que CE sujet-là n'est pas à son échéance.
+ */
+export function withoutAwaited(
+  obsolete: HeldData,
+  awaitedGuests: ReadonlySet<string>,
+  awaitedBookings: ReadonlySet<string>,
+): HeldData {
+  return {
+    answers: obsolete.answers.filter(({ guestRef }) => !awaitedGuests.has(guestRef)),
+    bookingRefs: obsolete.bookingRefs.filter((ref) => !awaitedBookings.has(ref)),
+  };
+}
+
+export function sizeOf({ answers, bookingRefs }: HeldData): number {
+  return answers.length + bookingRefs.length;
+}

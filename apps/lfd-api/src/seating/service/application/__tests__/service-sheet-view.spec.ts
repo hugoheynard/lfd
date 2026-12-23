@@ -17,13 +17,18 @@ const PLAN = SeatingPlan.rehydrate(
   [booking("a", 2), booking("b", 1)],
 );
 
-function celebration(bookingRef: string, guestRef: string | null): BookingCelebration {
+function celebration(
+  bookingRef: string,
+  guestRef: string | null,
+  personRev = 0,
+): BookingCelebration {
   return BookingCelebration.rehydrate({
     subject: EVENING,
     bookingRef,
     kind: "birthday",
     note: "",
     guestRef,
+    personRev,
     surprise: true,
   });
 }
@@ -73,6 +78,18 @@ describe("la fiche de service", () => {
     ]);
   });
 
+  /** Une précision sans allergène coché n'était dans aucun total : la cuisine pouvait la manquer. */
+  it("compte à part, en dernier, ceux qui ont écrit une précision", () => {
+    const { totals } = sheet([
+      answered("a1", { choices: [], note: "le céleri cru" }),
+      answered("a2", { choices: [MILK], note: "traces tolérées" }),
+    ]);
+    expect(totals).toEqual([
+      { label: "Lait", guestCount: 1 },
+      { label: "Précision écrite, à lire", guestCount: 2 },
+    ]);
+  });
+
   it("sans le droit, le champ est absent, et la fiche ne compte rien", () => {
     const view = sheet(null);
     const guests = [...view.tables.flatMap((table) => table.guests), ...view.unseated];
@@ -100,8 +117,10 @@ describe("la fiche de service", () => {
     expect(where(celebration("morte", null))).toEqual([[], 0]);
   });
 
-  it("le fêté mort, la célébration reste, sans personne", () => {
+  it("le fêté mort ou remplacé, la célébration reste, sans personne", () => {
     const [shown] = sheet(null, [celebration("a", "gone")]).tables[0]?.celebrations ?? [];
     expect(shown).toMatchObject({ bookingRef: "a", guestRef: null, guestName: null });
+    const [other] = sheet(null, [celebration("a", "a1", 7)]).tables[0]?.celebrations ?? [];
+    expect(other).toMatchObject({ bookingRef: "a", guestRef: null });
   });
 });

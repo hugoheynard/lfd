@@ -25,7 +25,7 @@ describe("la vue du plan", () => {
       }),
       [booking("a", 2), booking("b", 1), booking("c", 4, ENTRY)],
     );
-    const view = planView(plan, await subject());
+    const view = planView(plan, await subject(), { requests: [], celebrations: [] });
     expect(view).toMatchObject({ capacity: 16, guestCount: 3, seatedCount: 1, version: 5 });
     expect(view.tables[0]?.seatList).toEqual([
       { number: 1, guestRef: null },

@@ -6,6 +6,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { DecidePartyRequestCommand } from "../../joining/application/decide-party-request.js";
 import { DetachSeatingBookingCommand } from "../application/detach-booking.js";
 import { FormSeatingPartyCommand } from "../application/form-party.js";
 import { LockSeatingPartyCommand } from "../application/lock-party.js";
@@ -13,12 +14,14 @@ import { MoveSeatingGuestCommand } from "../application/move-guest.js";
 import { PlaceSeatingBookingsCommand } from "../application/place-bookings.js";
 import { ReleaseSeatingBookingsCommand } from "../application/release-bookings.js";
 import {
+  decidePartyRequestSchema,
   detachBookingSchema,
   formPartySchema,
   lockPartySchema,
   moveGuestSchema,
   placeBookingsSchema,
   releaseBookingsSchema,
+  type DecidePartyRequestBody,
   type DetachBookingBody,
   type FormPartyBody,
   type LockPartyBody,
@@ -128,6 +131,22 @@ export class SeatingPlacementsController {
   ): Promise<void> {
     await this.commands.execute<DetachSeatingBookingCommand, void>(
       new DetachSeatingBookingCommand({ subject: { type, id }, staffUserId }, partyId, bookingRef),
+    );
+  }
+
+  /** Répond à un client qui veut rejoindre une tablée ; accepter ne déplace personne. */
+  @Put("requests/:requestId")
+  @HttpCode(204)
+  @Idempotent("pose une issue : la même réponse, rejouée, ne s'écrit pas")
+  async decide(
+    @Param("type") type: string,
+    @Param("id") id: string,
+    @Param("requestId") requestId: string,
+    @Body(new ZodBody(decidePartyRequestSchema)) { accepted }: DecidePartyRequestBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<DecidePartyRequestCommand, void>(
+      new DecidePartyRequestCommand({ subject: { type, id }, staffUserId }, requestId, accepted),
     );
   }
 }

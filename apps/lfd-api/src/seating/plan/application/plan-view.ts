@@ -9,8 +9,15 @@ import type { SeatingSubject } from "../../channels/subjects/index.js";
 import { seatCount } from "../../shared/domain/table-layout.js";
 import type { SeatingPlan } from "../domain/entities/seating-plan.js";
 
+/** Ce qui se dessine à côté des tables. 🔴 Aucune allergie. */
+export type PlanSurroundings = Pick<SeatingPlanView, "requests" | "celebrations">;
+
 /** Le plan entier, tel que l'écran le dessine. */
-export function planView(plan: SeatingPlan, subject: SeatingSubject): SeatingPlanView {
+export function planView(
+  plan: SeatingPlan,
+  subject: SeatingSubject,
+  { requests, celebrations }: PlanSurroundings,
+): SeatingPlanView {
   const { assignments, parties, tables, version, ...rest } = plan.toPersistence();
   const occupants = new Map(
     assignments.map(({ guestRef, tableId, seatNumber }) => [
@@ -40,6 +47,8 @@ export function planView(plan: SeatingPlan, subject: SeatingSubject): SeatingPla
       ...party,
       scattered: plan.isScattered(party),
     })),
+    requests,
+    celebrations,
     capacity: seatCount(tables),
     guestCount: plan.roster.bookings.reduce((total, { guests }) => total + guests.length, 0),
     seatedCount: assignments.length,

@@ -153,10 +153,46 @@ model SeatingBookingCelebration {
   note        String  @default("")
   /// Qui est fêté.
   guestRef    String? @map("guest_ref")
+  /// Le numéro de personne du fêté : une autre à sa place n'est pas fêtée.
+  personRev   Int?    @map("person_rev")
   /// À ne dire à personne de la tablée.
   surprise    Boolean @default(false)
 
   @@id([subjectType, subjectId, bookingRef])
   @@map("booking_celebration")
+  @@schema("seating")
+}
+
+/// **Le code d'une réservation**, à partager entre amis. Il vit sur la RÉSERVATION,
+/// pas sur la tablée : fusionner garde valides tous les codes déjà envoyés. Il
+/// naît à la demande.
+model SeatingBookingCode {
+  subjectType String @map("subject_type")
+  subjectId   String @map("subject_id")
+  bookingRef  String @map("booking_ref")
+  /// 8 caractères sans lettre ni chiffre ambigus ; n'ouvre rien d'autre.
+  code        String
+
+  @@id([subjectType, subjectId, bookingRef])
+  @@unique([subjectType, subjectId, code])
+  @@map("booking_code")
+  @@schema("seating")
+}
+
+/// **Une demande de réunion** qui attend l'équipe, parce qu'une des deux tablées est
+/// placée ou verrouillée. Une seule en attente par réservation (index partiel, en SQL).
+model SeatingPartyRequest {
+  id               String    @id
+  subjectType      String    @map("subject_type")
+  subjectId        String    @map("subject_id")
+  bookingRef       String    @map("booking_ref")
+  targetBookingRef String    @map("target_booking_ref")
+  requestedAt      DateTime  @map("requested_at") @db.Timestamptz(3)
+  /// `pending`, `accepted` ou `declined`.
+  outcome          String    @default("pending")
+  decidedAt        DateTime? @map("decided_at") @db.Timestamptz(3)
+
+  @@index([subjectType, subjectId])
+  @@map("party_request")
   @@schema("seating")
 }

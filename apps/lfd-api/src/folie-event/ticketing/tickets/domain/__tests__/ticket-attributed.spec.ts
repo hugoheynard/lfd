@@ -126,6 +126,46 @@ describe("Ticket — le numéro de personne", () => {
   });
 });
 
+describe("Ticket — le lien du convive", () => {
+  const numbers = (one: Ticket) => {
+    const { attendeeRev, guestLinkRev } = one.snapshot();
+    return [attendeeRev, guestLinkRev];
+  };
+
+  it("en refaire un avance son numéro, et lui seul", () => {
+    const one = ticket();
+    expect([one.renewGuestLink(), one.renewGuestLink()]).toEqual([1, 2]);
+    expect(numbers(one)).toEqual([0, 2]);
+  });
+
+  /** Sans cela, l'ancien convive répondrait encore à la place du nouveau. */
+  it("une autre personne tue le lien de la précédente ; un nom corrigé, non", () => {
+    const one = ticket();
+    one.attributeTo(marie());
+    one.renewGuestLink();
+    one.attributeTo(TicketAttendee.of({ name: "Maria Curie", email: "marie@example.fr" }), true);
+    expect(numbers(one)).toEqual([1, 2]);
+    one.attributeTo(TicketAttendee.of({ name: "Paul", email: null }));
+    expect(numbers(one)).toEqual([2, 3]);
+  });
+
+  it("le convive se nomme lui-même : la même personne, même la première fois", () => {
+    const one = ticket();
+    one.renewGuestLink();
+    expect(one.nameItself(marie())).toBe(true);
+    expect(one.nameItself(marie())).toBe(false);
+    expect(numbers(one)).toEqual([0, 1]);
+    expect(one.snapshot()).toMatchObject({ attendeeName: "Marie Curie", attendeeEmail: null });
+  });
+
+  it("un billet annulé n'a plus de lien, ni de nom à écrire", () => {
+    const one = ticket();
+    one.cancelByTeam(NOW, "Doublon", STARTS);
+    expect(() => one.renewGuestLink()).toThrow(TicketNotAttributableError);
+    expect(() => one.nameItself(marie())).toThrow(TicketNotAttributableError);
+  });
+});
+
 describe("TicketAttendee", () => {
   it.each([
     ["un nom vide", { name: "  ", email: null }],

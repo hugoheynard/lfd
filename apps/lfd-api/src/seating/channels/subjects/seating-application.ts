@@ -40,9 +40,21 @@ export interface SeatingGuest {
 
 /** Une réservation VIVANTE, avec ses seuls convives vivants. */
 export interface SeatingBooking {
+  /** Survit à un report : la même réservation garde sa référence d'un sujet à l'autre. */
   readonly ref: string;
   readonly name: string;
   readonly guests: readonly SeatingGuest[];
+}
+
+/** Un sujet dont le plan peut se reprendre. */
+export interface SeatingSource {
+  readonly id: string;
+  readonly label: string;
+  /**
+   * D'un REPORT : l'ancien convive, et celui qui le remplace ici. `null` : une
+   * autre date du même rendez-vous, dont seules les tables se reprennent.
+   */
+  readonly replacements: ReadonlyMap<string, string> | null;
 }
 
 /** Un implémenteur par type de sujet. */
@@ -75,4 +87,26 @@ export abstract class SeatingApplication {
    * santé s'en sert. Un sujet inconnu est absent, et ses données s'effacent.
    */
   abstract endsOf(subjectIds: readonly string[]): Promise<ReadonlyMap<string, Date>>;
+
+  /**
+   * De quels sujets celui-ci peut reprendre le plan : celui qu'il remplace, et
+   * les autres dates du même rendez-vous. Sous le mur de l'appelant, déjà passé.
+   */
+  abstract sourcesFor(subjectId: string): Promise<readonly SeatingSource[]>;
+
+  /**
+   * Parmi ces convives d'un sujet, ceux qui ont un remplaçant VIVANT ailleurs, et
+   * la fin de son sujet : leurs réponses attendent la reprise du plan jusque-là.
+   * Un remplaçant dont la place a changé de personne depuis n'en est pas un.
+   */
+  abstract replacedGuests(
+    subjectId: string,
+    guestRefs: readonly string[],
+  ): Promise<ReadonlyMap<string, Date>>;
+
+  /** Le même délai, pour les réservations dont un convive a un remplaçant vivant. */
+  abstract replacedBookings(
+    subjectId: string,
+    bookingRefs: readonly string[],
+  ): Promise<ReadonlyMap<string, Date>>;
 }

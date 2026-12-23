@@ -90,6 +90,7 @@ import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
 import { InvoicingModule } from "../invoicing/invoicing.module.js";
 import { SeatingModule } from "../seating/seating.module.js";
+import { SeatingGuestsModule } from "./wiring/seating/seating-guests.module.js";
 import { SeatingApplicationsModule } from "./wiring/seating/seating-applications.module.js";
 import { FolieEventModule } from "../folie-event/folie-event.module.js";
 import { FolieShopModule } from "../folie-shop/folie-shop.module.js";
@@ -346,9 +347,10 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // (`folie-event/plan-e1.md`).
     FolieEventModule,
     // Le plan de table, un système à part (`folie-event/plan-de-table.md`, § 9),
-    // et le fil des applications qui s'en servent.
+    // et ses deux fils : les applications qui en répondent, et leurs clients.
     SeatingModule,
     SeatingApplicationsModule,
+    SeatingGuestsModule,
     JournalCompanyWallsModule,
     FolieEventPosterLibraryModule,
     ShopCartModule,

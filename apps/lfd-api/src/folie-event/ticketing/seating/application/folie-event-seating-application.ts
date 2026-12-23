@@ -4,18 +4,21 @@ import { instantToLocal } from "@lfd/contracts";
 import {
   SeatingApplication,
   type SeatingBooking,
+  type SeatingSource,
   type SeatingSubject,
 } from "../../../../seating/channels/subjects/index.js";
 import {
   CompanyWalls,
   SeatingSessions,
+  SeatingSourceSessions,
   VenueCompanies,
 } from "../../../programme/channels/index.js";
 import { SeatableTickets } from "../domain/ports/seatable-tickets.js";
+import { TicketReplacements, type TicketReplacement } from "../domain/ports/ticket-replacements.js";
+import { SESSION_SUBJECT_TYPE } from "../domain/seating-subject.js";
 import { bookingsOf } from "../domain/session-bookings.js";
 
-/** Des valeurs écrites dans les plans et les salles : elles ne se renomment pas. */
-export const SESSION_SUBJECT_TYPE = "folie_event_session";
+/** Une valeur écrite dans les salles : elle ne se renomme pas. */
 export const VENUE_PLACE_TYPE = "folie_event_venue";
 
 /**
@@ -33,6 +36,8 @@ export class FolieEventSeatingApplication extends SeatingApplication {
     private readonly sessions: SeatingSessions,
     private readonly venues: VenueCompanies,
     private readonly tickets: SeatableTickets,
+    private readonly sourceSessions: SeatingSourceSessions,
+    private readonly replacements: TicketReplacements,
   ) {
     super();
   }
@@ -68,6 +73,65 @@ export class FolieEventSeatingApplication extends SeatingApplication {
 
   endsOf(sessionIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
     return this.sessions.endsOf(sessionIds);
+  }
+
+  async sourcesFor(sessionId: string): Promise<readonly SeatingSource[]> {
+    const sources: SeatingSource[] = [];
+    for (const { id, title, startsAt, replaced } of await this.sourceSessions.of(sessionId)) {
+      const moved = replaced ? await this.replacements.of(id) : null;
+      sources.push({
+        id,
+        label: labelOf(title, startsAt),
+        replacements:
+          moved === null
+            ? null
+            : new Map(
+                moved
+                  .filter((replacement) => replacement.sessionId === sessionId)
+                  .map(({ before, after }) => [before, after]),
+              ),
+      });
+    }
+    return sources;
+  }
+
+  replacedGuests(
+    sessionId: string,
+    guestRefs: readonly string[],
+  ): Promise<ReadonlyMap<string, Date>> {
+    return this.replacedUntil(sessionId, guestRefs, ({ before, samePerson }) =>
+      samePerson ? before : null,
+    );
+  }
+
+  replacedBookings(
+    sessionId: string,
+    bookingRefs: readonly string[],
+  ): Promise<ReadonlyMap<string, Date>> {
+    return this.replacedUntil(sessionId, bookingRefs, ({ bookingRef }) => bookingRef);
+  }
+
+  /** La fin de la séance où vit le remplaçant, par référence demandée. */
+  private async replacedUntil(
+    sessionId: string,
+    refs: readonly string[],
+    refOf: (replacement: TicketReplacement) => string | null,
+  ): Promise<ReadonlyMap<string, Date>> {
+    if (refs.length === 0) {
+      return new Map();
+    }
+    const asked = new Set(refs);
+    const moved = await this.replacements.of(sessionId);
+    const ends = await this.sessions.endsOf([...new Set(moved.map((one) => one.sessionId))]);
+    return new Map(
+      moved.flatMap((replacement) => {
+        const ref = refOf(replacement);
+        const endsAt = ends.get(replacement.sessionId);
+        return ref === null || endsAt === undefined || !asked.has(ref)
+          ? []
+          : [[ref, endsAt] as const];
+      }),
+    );
   }
 }
 
