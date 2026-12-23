@@ -1,0 +1,49 @@
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.when {
+  font-weight: 600;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr minmax(6rem, auto) auto;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  /* Hauteur réservée : le prix arrive après, sans rien déplacer. */
+  min-height: 4rem;
+}
+
+.price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chosen {
+  min-height: 1.5rem;
+}

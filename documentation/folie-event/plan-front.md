@@ -1,6 +1,7 @@
 # Folie Event — plan des écrans
 
-> 📝 **Plan, 2026-12-17. Rien n'est bâti.** Il complète
+> 📝 **Plan, 2026-12-17.** Bâtis : la gestion (FE2) et la maquette du site public, en local
+> seulement (§ 8.1, 2026-12-23). Le site n'est ni déployé ni relié à l'API. Il complète
 > [`concept.md`](concept.md), qui dit quoi faire : ici, **comment sont faits les
 > écrans**, en Angular. Hugo a demandé « le top absolu des pratiques Angular ».
 > Les choix ci-dessous sont des propositions ; les questions ouvertes sont au § 10.
@@ -46,7 +47,7 @@ rendu pour le site public.
 
 | Fait                                                                                                                | Où                                                                        | Conséquence                                                          |
 | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Aucune application du dépôt ne fait de SSR                                                                          | `pnpm-workspace.yaml` (`overrides`), les deux `angular.json`              | tout est à éprouver : c'est l'objet de la maquette (§ 8)             |
+| Aucune application en service ne fait de SSR                                                                        | `pnpm-workspace.yaml` (`overrides`), les deux `angular.json`              | tout est à éprouver : c'est l'objet de la maquette (§ 8)             |
 | `@angular/ssr` et `platform-server` y figurent seulement en `overrides`                                             | `pnpm-workspace.yaml`                                                     | les ajouter au catalogue et aux dépendances de l'app                 |
 | Angular 22.1.2 : `OnPush` est le défaut, l'hydratation incrémentale aussi ; `withIncrementalHydration` est déprécié | types de `@angular/core` et `@angular/platform-browser`                   | ne rien écrire pour les activer                                      |
 | Signal Forms et `httpResource` sont publics depuis 22.0                                                             | types de `@angular/forms/signals` et `@angular/common/http`               | on peut s'appuyer dessus                                             |
@@ -303,6 +304,32 @@ en mode avion, pendant plusieurs heures.
 
 **Si fold-ng échoue**, on le corrige. **Si Angular échoue dans un Worker**, le repli est
 le rendu au build des pages d'événement, refait à chaque publication.
+
+### 8.1 Ce que la maquette a répondu (2026-12-23)
+
+Elle vit dans `apps/folie-event-site` : le site, et sous `trial/` une passerelle et une API
+d'essai. `pnpm --filter folie-event-site build` puis `trial:check` rejoue l'essai.
+**Essayé en local seulement**, dans le moteur de Cloudflare (`wrangler dev`) ; rien n'a été
+déployé.
+
+| Question                              | Réponse                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. fold-ng au serveur                 | **Oui**, pour les quatre composants essayés (carte, bouton, badge, encadré) : rendus dans le HTML, hydratés sans erreur en console sous Chromium. Les champs de saisie et les fenêtres restent à essayer      |
+| 2. Angular en Worker                  | **Oui.** 376 Ko compressés, 29 ms de démarrage sur ce poste. `xhr2`, qu'Angular importe et qui demande Node, est remplacé par un module qui refuse. La vraie limite se vérifie au premier déploiement d'essai |
+| 3. Cache avec la version              | La règle tient en test (fraîcheur, secours, version, paramètres ignorés). Le nombre de rendus par centre de données **reste à mesurer** en ligne                                                              |
+| 4. Politique de contenu               | **L'empreinte de chaque script en ligne**, calculée au rendu et gardée avec la page. Les styles en ligne restent permis                                                                                       |
+| 5. Fichiers à travers un autre Worker | **Oui**                                                                                                                                                                                                       |
+| 6. Poids et vitesse                   | **100 Ko** compressés au départ, 2 Ko pour la page. Aucun décalage. La vitesse sur un vrai téléphone **reste à mesurer**                                                                                      |
+
+**Non essayés** : WebKit, donc Safari et l'iPhone, absent du poste ; le scan de nuit.
+
+**Ce que l'essai a montré pour FE3** :
+
+- Le prix se lit par une route à part, seulement dans le navigateur. Aujourd'hui l'API
+  rend `priceCents` avec la page de l'événement, et `availability` ne porte pas le prix :
+  il faut un point d'entrée sans prix, et une lecture qui donne prix **et** places.
+- ⚠️ Une adresse inconnue (404) ne se garde pas : chaque appel coûte un rendu et une
+  lecture de la base. À borner avant d'ouvrir.
 
 ## 9. Les lots
 
