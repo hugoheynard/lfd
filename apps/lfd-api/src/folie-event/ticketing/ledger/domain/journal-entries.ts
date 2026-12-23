@@ -6,6 +6,8 @@ import type { JournalLine, JournalPiece, JournalVatShare } from "./journal-piece
 export interface JournalAccounts {
   readonly journalCode: string;
   readonly customerAccount: string;
+  /** Le canal de la pièce, le même sur toutes ses lignes. */
+  readonly channel: string;
   readonly salesAccounts: readonly RateAccount[];
   readonly vatAccounts: readonly RateAccount[];
 }
@@ -43,6 +45,7 @@ export function journalWriting(
     label: piece.buyerName,
     debitCents: side === "debit" ? cents : null,
     creditCents: side === "credit" ? cents : null,
+    channel: accounts.channel,
   });
   const byRate = (list: readonly RateAccount[], pick: (share: JournalVatShare) => number) =>
     piece.vatShares

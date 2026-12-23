@@ -1,4 +1,5 @@
 import { customerAccountOf } from "./customer-account.js";
+import { journalChannel } from "./journal-channel.js";
 import { journalWriting } from "./journal-entries.js";
 import type { JournalLine, JournalPiece } from "./journal-piece.js";
 import type { LedgerSettingsDraft } from "./ledger-settings.js";
@@ -35,6 +36,8 @@ export interface TriageFacts {
   readonly settings: LedgerSettingsDraft | null;
   readonly businessCodes: ReadonlyMap<string, string>;
   readonly purchaseAccounts: ReadonlyMap<string, string>;
+  /** Par commande, les comptes qui ont encaissé sa carte ; absente si aucun n'est connu. */
+  readonly cardAccounts: ReadonlyMap<string, readonly string[]>;
 }
 
 /**
@@ -64,7 +67,11 @@ export function triageJournal(pieces: readonly JournalPiece[], facts: TriageFact
     });
     const writing = journalWriting(
       piece,
-      { ...settings, customerAccount: account },
+      {
+        ...settings,
+        customerAccount: account,
+        channel: journalChannel(piece, facts.cardAccounts.get(piece.purchaseId) ?? []),
+      },
       facts.entityName,
     );
     if ("reasons" in writing) {

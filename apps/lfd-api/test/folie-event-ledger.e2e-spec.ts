@@ -169,6 +169,7 @@ async function fileRows(exportId: string): Promise<readonly (readonly string[])[
 const ACCOUNT = 3;
 const DEBIT = 5;
 const CREDIT = 6;
+const CHANNEL = 7;
 
 describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
   it("FEPART, FEPRO, puis le compte de la société — l'avoir suit sa facture", async () => {
@@ -188,6 +189,7 @@ describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
     const customers = rows.filter((row) => row[DEBIT] !== "");
     expect(customers.map((row) => row[ACCOUNT])).toEqual(['"FEPART"', '"FEPRO"']);
     expect(rows.every((row) => row[0] === '"VEFE"')).toBe(true);
+    expect(rows.every((row) => row[CHANNEL] === '"stripe_lfc"')).toBe(true);
     await generate().expect(409);
 
     // La société reçoit son compte : l'avoir de sa commande déjà partie reste en FEPRO.
@@ -209,6 +211,7 @@ describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
     const second = jsonBody<{ id: string }>(await generate().expect(201));
     const refundRows = await fileRows(second.id);
     expect(refundRows[0]?.[ACCOUNT]).toBe('"FEPRO"');
+    expect(refundRows.every((row) => row[CHANNEL] === '"stripe_lfc"')).toBe(true);
     expect(refundRows[0]?.[CREDIT]).not.toBe("");
     expect(refundRows.slice(1).every((row) => row[DEBIT] !== "")).toBe(true);
 

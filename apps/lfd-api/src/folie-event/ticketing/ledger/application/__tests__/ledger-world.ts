@@ -3,6 +3,11 @@ import {
   type LedgerPiece,
 } from "../../../../../invoicing/channels/readings/index.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
+import type { CardSubject } from "../../../../../payment/channels/subjects/index.js";
+import {
+  CardSettlementReader,
+  type CardSettlementPosition,
+} from "../../../../../payment/channels/requests/index.js";
 import { CompanyWalls, type CompanyWall } from "../../../../programme/channels/index.js";
 import type { JournalExport, JournalExportState } from "../../domain/journal-export.js";
 import type { LedgerSettingsState } from "../../domain/ledger-settings.js";
@@ -33,6 +38,8 @@ export class LedgerBase {
     updatedByStaffId: "staff_1",
   };
   locks: string[] = [];
+  /** Par commande, ses paiements carte : le compte, et s'il a abouti. */
+  readonly cardPayments = new Map<string, readonly { account: string; paid: boolean }[]>();
 }
 
 export class Walls extends CompanyWalls {
@@ -145,6 +152,56 @@ export class PurchaseAccounts extends PurchaseLedgerAccounts {
   }
 }
 
+/** Seule la position se lit ici : le reste du port n'a rien à répondre au journal. */
+export class Cards extends CardSettlementReader {
+  readonly asked: (readonly string[])[] = [];
+
+  constructor(private readonly base: LedgerBase) {
+    super();
+  }
+
+  positionOf(subjects: readonly CardSubject[]): Promise<readonly CardSettlementPosition[]> {
+    this.asked.push(subjects.map(({ id }) => id));
+    return Promise.resolve(
+      subjects.map((subject) => ({
+        subject,
+        chargedCents: 0,
+        refundedCents: 0,
+        refundedByNature: { return: 0, adjustment: 0, unattributed: 0 },
+        inFlightByForm: { remainder: 0, amount: 0, unattributed: 0 },
+        payments: (this.base.cardPayments.get(subject.id) ?? []).map(
+          ({ account, paid }, index) => ({
+            paymentId: `pay_${String(index)}`,
+            account,
+            providerRef: null,
+            role: "first" as const,
+            state: paid ? ("paid" as const) : ("failed" as const),
+            amountCents: 12_000,
+            paidAt: null,
+          }),
+        ),
+        openRequests: [],
+      })),
+    );
+  }
+
+  succeededRefundsOf(): Promise<never> {
+    return Promise.reject(new TypeError("le journal ne lit pas les remboursements"));
+  }
+
+  refundsOf(): Promise<never> {
+    return this.succeededRefundsOf();
+  }
+
+  refundRequestsOf(): Promise<never> {
+    return this.succeededRefundsOf();
+  }
+
+  remainderOf(): Promise<never> {
+    return this.succeededRefundsOf();
+  }
+}
+
 /** Une pièce de billets émise par `invoicing`, à une particulière. */
 export function ledgerPiece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
   return {
@@ -159,6 +216,7 @@ export function ledgerPiece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
     totalHtCents: 10_000,
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
+    settlement: { invoiceId: "inv_1", means: "card_paid" },
     vatShares: [{ rate: 20, taxableBaseCents: 10_000, vatCents: 2_000 }],
     ...overrides,
   };

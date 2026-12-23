@@ -3,7 +3,7 @@ import { LedgerDayUnreadableError } from "./ledger-errors.js";
 import type { JournalLine } from "./journal-piece.js";
 
 /**
- * L'en-tête du format du cabinet, sept colonnes
+ * L'en-tête du format du cabinet, huit colonnes
  * (`documentation/comptabilite/facturation/export-comptable-ve3.md`).
  */
 export const JOURNAL_CSV_HEADERS = [
@@ -14,6 +14,7 @@ export const JOURNAL_CSV_HEADERS = [
   "Libellé écriture",
   "Débit",
   "Crédit",
+  "Canal",
 ] as const;
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/u;
@@ -38,6 +39,7 @@ function lineRow(line: JournalLine): string {
     csvQuoted(line.label),
     line.debitCents === null ? "" : csvEuros(line.debitCents),
     line.creditCents === null ? "" : csvEuros(line.creditCents),
+    csvQuoted(line.channel),
   ].join(CSV_SEPARATOR);
 }
 

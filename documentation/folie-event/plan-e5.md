@@ -1261,7 +1261,7 @@ flowchart LR
   taux. `folie-event → invoicing` est ouvert (E5.6).
 - Le journal du commerce (`lafoliecoffee/accounting/`) : `ledgerEntries`,
   `ledgerCsv`, `LedgerExport` figé, `LedgerPending`. Folie Event ne l'importe pas
-  (matrice) ; il **reproduit la forme** — sept colonnes, `;`, BOM, CRLF — sans
+  (matrice) ; il **reproduit la forme** — huit colonnes, `;`, BOM, CRLF — sans
   partager le code : deux journaux qui divergeront (comptes, journal) se dupliquent
   (CLAUDE.md, `lafoliecoffee/shared`). `platform/csv/csv-cells.ts` se partage.
 - Les comptes du commerce (`ENTITY_VAT_ACCOUNTS`, journal `VE3`, TVA `445700…`) sont
@@ -1357,7 +1357,10 @@ reference)`. Une violation de `invoice_id` sous verrou ne peut pas arriver ; si
   négatif. Testé sur un avoir réel en e2e.
 - **SÉRIEUX — le format** : celui de
   `documentation/comptabilite/facturation/export-comptable-ve3.md`, décidé avec le
-  cabinet le 2026-12-04 ; un test compare l'en-tête aux sept colonnes de ce doc.
+  cabinet le 2026-12-04 ; un test compare l'en-tête aux huit colonnes de ce doc. La
+  huitième, « Canal », suit la règle du commerce (décidé par Hugo le 2026-12-23) : le
+  compte qui a reçu la carte, vide si aucun paiement n'est connu ; un avoir a celui de sa
+  facture. ⚠️ Reste à confirmer que le logiciel du cabinet l'importe.
 - **MINEUR** — les taux se comparent en centièmes entiers (`Math.round(rate × 100)`) ;
   `?legalEntityId=` par `ZodQuery` strict, société inconnue → 404 ; une société
   étrangère n'achète pas en société aujourd'hui (SIREN exigé) : hors de ce lot.

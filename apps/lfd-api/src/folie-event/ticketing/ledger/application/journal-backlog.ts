@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
 import { EntityLedger, type LedgerPiece } from "../../../../invoicing/channels/readings/index.js";
+import { CardSettlementReader } from "../../../../payment/channels/requests/index.js";
 import { FOLIE_EVENT_ISSUING_APPLICATION } from "../../invoices/domain/purchase-invoice-buyer.js";
+import { orderSubject } from "../../purchase/application/purchase-subject.js";
 import type { JournalPiece } from "../domain/journal-piece.js";
 import { triageJournal, type JournalTriage } from "../domain/journal-triage.js";
 import { BusinessLedgerCodes } from "../domain/ports/business-ledger-accounts.ports.js";
@@ -37,6 +39,7 @@ export class JournalBacklog {
     private readonly settings: LedgerSettingsReader,
     private readonly businessCodes: BusinessLedgerCodes,
     private readonly purchaseAccounts: PurchaseLedgerAccounts,
+    private readonly cards: CardSettlementReader,
   ) {}
 
   /** Toutes les pièces émises par la billetterie, par société. */
@@ -59,17 +62,37 @@ export class JournalBacklog {
       return { ready: [], blocked: [], newPurchaseAccounts: [] };
     }
     const pieces = (await this.ledger.pieces(pending)).map(journalPieceOf);
-    const [settings, businessCodes, purchaseAccounts] = await Promise.all([
+    const [settings, businessCodes, purchaseAccounts, cardAccounts] = await Promise.all([
       this.settings.of(entity.id),
       this.businessCodes.of(entity.id),
       this.purchaseAccounts.of([...new Set(pieces.map((piece) => piece.purchaseId))]),
+      this.cardAccountsOf(pieces),
     ]);
     return triageJournal(pieces, {
       entityName: entity.name,
       settings,
       businessCodes,
       purchaseAccounts,
+      cardAccounts,
     });
+  }
+
+  /** Les comptes qui ont encaissé les commandes payées par carte, en une lecture. */
+  private async cardAccountsOf(
+    pieces: readonly JournalPiece[],
+  ): Promise<ReadonlyMap<string, readonly string[]>> {
+    const paidByCard = pieces.filter(({ means }) => means === "card_paid");
+    const purchaseIds = [...new Set(paidByCard.map(({ purchaseId }) => purchaseId))];
+    if (purchaseIds.length === 0) {
+      return new Map();
+    }
+    const positions = await this.cards.positionOf(purchaseIds.map(orderSubject));
+    return new Map(
+      positions.map(({ subject, payments }) => [
+        subject.id,
+        payments.filter(({ state }) => state === "paid").map(({ account }) => account),
+      ]),
+    );
   }
 }
 
@@ -84,6 +107,7 @@ export function journalPieceOf(piece: LedgerPiece): JournalPiece {
     buyerName: piece.buyerName,
     buyerKind: piece.buyerKind === PERSON_BUYER ? "person" : "business",
     buyerSiren: piece.buyerKind === PERSON_BUYER ? null : piece.buyerSiren,
+    means: piece.settlement.means,
     totalHtCents: piece.totalHtCents,
     totalVatCents: piece.totalVatCents,
     totalTtcCents: piece.totalTtcCents,

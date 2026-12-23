@@ -27,6 +27,7 @@ export function journalPiece(overrides: Partial<JournalPiece> = {}): JournalPiec
     buyerName: "Ana Lopez",
     buyerKind: "person",
     buyerSiren: null,
+    means: "card_paid",
     totalHtCents: 10_000,
     totalVatCents: 2_000,
     totalTtcCents: 12_000,

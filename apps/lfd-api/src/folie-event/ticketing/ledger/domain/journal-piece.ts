@@ -4,6 +4,12 @@ export type JournalPieceKind = "invoice" | "credit_note";
 /** Une personne au compte des particuliers, une société au sien ou au compte commun. */
 export type JournalBuyerKind = "person" | "business";
 
+/**
+ * Comment la facture se règle, figé à son émission : acquittée par carte, à
+ * payer par lien, à prélever, à régler par virement, ou rien à payer.
+ */
+export type JournalMeans = "card_paid" | "card_due" | "direct_debit" | "bank_transfer" | "none";
+
 /** La part d'un taux sur la pièce, recopiée de sa ventilation figée. */
 export interface JournalVatShare {
   /** En pourcentage tel qu'écrit sur la pièce : `20`, `10`, `5.5`. */
@@ -29,6 +35,8 @@ export interface JournalPiece {
   readonly buyerKind: JournalBuyerKind;
   /** `null` pour une personne. */
   readonly buyerSiren: string | null;
+  /** Un avoir porte le moyen de la facture qu'il corrige. */
+  readonly means: JournalMeans;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
@@ -44,6 +52,8 @@ export interface JournalLine {
   readonly label: string;
   readonly debitCents: number | null;
   readonly creditCents: number | null;
+  /** Par où l'argent est venu (`journalChannel`) ; vide si on ne le sait pas. */
+  readonly channel: string;
 }
 
 /** En positif pour une facture, en négatif pour un avoir. */

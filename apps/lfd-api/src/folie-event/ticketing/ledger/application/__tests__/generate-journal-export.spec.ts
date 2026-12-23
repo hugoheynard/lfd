@@ -15,6 +15,7 @@ import {
 import { JournalBacklog } from "../journal-backlog.js";
 import { ListJournalExportsHandler, ListJournalExportsQuery } from "../list-journal-exports.js";
 import {
+  Cards,
   Codes,
   ENTITY,
   Exports,
@@ -41,12 +42,14 @@ class Ids extends IdGenerator {
 function world() {
   const base = new LedgerBase();
   const clock = new FixedClock(new Date());
+  const cards = new Cards(base);
   const backlog = new JournalBacklog(
     new Ledger(base),
     new ExportsReader(base),
     new Settings(base),
     new Codes(base),
     new PurchaseAccounts(base),
+    cards,
   );
   const handler = new GenerateJournalExportHandler(
     new Walls(),
@@ -72,7 +75,12 @@ function world() {
       new GenerateJournalExportCommand(entity, "staff_1", key ?? `intent_${String(intents)}`),
     );
   };
-  return { base, generate, list: () => list.execute(new ListJournalExportsQuery("staff_1")) };
+  return {
+    base,
+    cards,
+    generate,
+    list: () => list.execute(new ListJournalExportsQuery("staff_1")),
+  };
 }
 
 const numbers = (base: LedgerBase) =>
@@ -91,6 +99,32 @@ describe("GenerateJournalExportHandler — une pièce ne part qu'une fois", () =
 
     expect(numbers(w.base)).toEqual([["FE-ARC-000001", "FE-ARC-000002"]]);
     expect(w.base.locks).toEqual([ENTITY, ENTITY]);
+  });
+
+  it("écrit le compte qui a encaissé, jamais celui d'une tentative refusée", async () => {
+    const w = world();
+    w.base.cardPayments.set("pur_1", [
+      { account: "autre-compte", paid: false },
+      { account: "folie-stripe", paid: true },
+    ]);
+    w.base.issued.push(
+      ledgerPiece(),
+      ledgerPiece({
+        id: "inv_2",
+        number: "FE-ARC-000002",
+        payerCompanyId: "pur_2",
+        settlement: { invoiceId: "inv_2", means: "none" },
+      }),
+    );
+
+    await w.generate();
+    const rows = (w.base.saved[0]?.csv ?? "").split("\r\n");
+
+    expect(rows.filter((row) => row.endsWith(';"folie-stripe"'))).toHaveLength(3);
+    expect(rows.filter((row) => row.endsWith(';""'))).toHaveLength(3);
+    expect(rows.join()).not.toContain("autre-compte");
+    // Une lecture pour tout le lot, et rien pour une pièce sans paiement.
+    expect(w.cards.asked).toEqual([["pur_1"]]);
   });
 
   it("la même intention rejouée rend le même fichier sans en écrire un second", async () => {
