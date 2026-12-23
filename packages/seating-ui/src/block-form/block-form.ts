@@ -15,10 +15,10 @@ import type {
 import { FoldInputComponent, FoldListboxComponent, FoldNumberInputComponent } from "fold-ng";
 
 import { ARM_ANGLE, armAt, type ArmSide, fittedArms } from "../model/block-outline";
-import { BLOCK_OPTIONS, NEW_ARM, TEXTURE_OPTIONS } from "../model/blocks";
+import { BLOCK_OPTIONS, freed, NEW_ARM, sized, TEXTURE_OPTIONS } from "../model/blocks";
 import { centimetresOf, metresOf } from "../model/room-draft";
 
-type BlockShape = "none" | "left" | "right" | "both";
+type BlockShape = "none" | "left" | "right" | "both" | "free";
 
 /** **Un bar, un meuble ou une zone, au clavier.** Tout remonte à la saisie. */
 @Component({
@@ -42,9 +42,13 @@ export class BlockForm {
     { value: "right", label: "En L, au bout droit" },
     { value: "left", label: "En L, au bout gauche" },
     { value: "both", label: "En U" },
+    { value: "free", label: "Contour libre, courbes" },
   ];
   protected readonly shape = computed<BlockShape>(() => {
-    const { leftArm, rightArm } = this.block();
+    const { leftArm, rightArm, outline } = this.block();
+    if (outline.length > 0) {
+      return "free";
+    }
     if (leftArm !== null && rightArm !== null) {
       return "both";
     }
@@ -80,7 +84,11 @@ export class BlockForm {
   protected resize(side: "widthCm" | "lengthCm", metres: number | null): void {
     const cm = centimetresOf(metres);
     if (cm !== null) {
-      this.set({ [side]: cm });
+      const block = this.block();
+      const { widthCm, lengthCm } = block;
+      this.changed.emit(
+        side === "widthCm" ? sized(block, cm, lengthCm) : sized(block, widthCm, cm),
+      );
     }
   }
 
@@ -92,10 +100,13 @@ export class BlockForm {
 
   /** Les branches qu'on garde gardent leurs réglages. */
   protected reshape(shape: BlockShape | null): void {
-    if (shape !== null) {
+    if (shape === "free") {
+      this.changed.emit(freed(this.block()));
+    } else if (shape !== null) {
       const { leftArm, rightArm } = this.block();
       const spare = leftArm ?? rightArm ?? NEW_ARM;
       this.set({
+        outline: [],
         leftArm: shape === "left" || shape === "both" ? (leftArm ?? spare) : null,
         rightArm: shape === "right" || shape === "both" ? (rightArm ?? spare) : null,
       });

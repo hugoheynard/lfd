@@ -3,6 +3,7 @@ import type {
   SeatingBlockArm,
   SeatingBlockKind,
   SeatingBlockTexture,
+  SeatingOutlineNode,
   SeatingTableLayout,
 } from "@lfd/backoffice-contracts";
 
@@ -22,17 +23,34 @@ import {
   fittedArms,
   frameOf,
   meetsBlock,
+  nodesOf,
   straightPieces,
   withArm,
 } from "./block-outline";
+import { bentSide, recentred, scaledNodes, sideMiddle } from "./free-outline";
 import { type LayoutWarning, withChairs } from "./room-draft";
 
 export const BLOCK_LABELS: Readonly<Record<SeatingBlockKind, string>> = {
   bar: "Bar",
   furniture: "Meuble",
   zone: "Zone à garder libre",
+  closed: "Zone non concernée",
 };
-export const BLOCK_OPTIONS = (["bar", "furniture", "zone"] as const).map((value) => ({
+/** Sur le plan, avec le numéro. */
+const SHORT_LABELS: Readonly<Record<SeatingBlockKind, string>> = {
+  bar: "Bar",
+  furniture: "Meuble",
+  zone: "Zone",
+  closed: "Non concernée",
+};
+/** Chaque nature se reconnaît sans la couleur. */
+const NEW_TEXTURES: Readonly<Record<SeatingBlockKind, SeatingBlockTexture>> = {
+  bar: "plain",
+  furniture: "plain",
+  zone: "hatching",
+  closed: "grid",
+};
+export const BLOCK_OPTIONS = (["bar", "furniture", "zone", "closed"] as const).map((value) => ({
   value,
   label: BLOCK_LABELS[value],
 }));
@@ -52,6 +70,7 @@ const NEW_BLOCKS: Readonly<Record<SeatingBlockKind, FloorSize>> = {
   bar: { widthCm: 300, lengthCm: 70 },
   furniture: { widthCm: 120, lengthCm: 60 },
   zone: { widthCm: 300, lengthCm: 200 },
+  closed: { widthCm: 300, lengthCm: 300 },
 };
 /** La branche d'un L ou d'un U neuf. */
 export const NEW_ARM: SeatingBlockArm = {
@@ -80,7 +99,7 @@ export const CORNERS: readonly Corner[] = [
 ];
 
 export function blockName({ name, kind, number }: SeatingBlock): string {
-  return name.trim() === "" ? `${kind === "zone" ? "Zone" : BLOCK_LABELS[kind]} ${number}` : name;
+  return name.trim() === "" ? `${SHORT_LABELS[kind]} ${number}` : name;
 }
 
 /** Droits et pleins, ils servent de repère et de butée ; une zone laisse passer. */
@@ -107,8 +126,8 @@ export function newBlock(
     rotationDeg: 0,
     leftArm: arms.includes("left") ? NEW_ARM : null,
     rightArm: arms.includes("right") ? NEW_ARM : null,
-    // Une zone se reconnaît sans la couleur : son sol est hachuré.
-    texture: kind === "zone" ? "hatching" : "plain",
+    texture: NEW_TEXTURES[kind],
+    outline: [],
   };
   return { ...drawn, ...movedBlock(drawn, at, [], room, 0).block };
 }
@@ -154,6 +173,51 @@ function snapped(value: number): number {
   return Math.round(value / SNAP_CM) * SNAP_CM;
 }
 
+/** Aux nouvelles dimensions : un contour libre s'étire, des branches s'ajustent. */
+export function sized(block: SeatingBlock, widthCm: number, lengthCm: number): SeatingBlock {
+  if (block.outline.length === 0) {
+    return fittedArms({ ...block, widthCm, lengthCm });
+  }
+  const outline = scaledNodes(block.outline, widthCm / block.widthCm, lengthCm / block.lengthCm);
+  return { ...block, widthCm, lengthCm, outline };
+}
+
+/** Le bloc sous ce contour : son centre et ses dimensions suivent, le dessin ne bouge pas. */
+export function outlined(
+  block: SeatingBlock,
+  outline: readonly SeatingOutlineNode[],
+): SeatingBlock {
+  const { nodes, shift, widthCm, lengthCm } = recentred(outline);
+  const centre = placed(frameOf(block), shift);
+  return {
+    ...block,
+    leftArm: null,
+    rightArm: null,
+    outline: nodes,
+    xCm: Math.round(centre.xCm),
+    yCm: Math.round(centre.yCm),
+    widthCm: Math.max(widthCm, MIN_SIDE_CM),
+    lengthCm: Math.max(lengthCm, MIN_SIDE_CM),
+  };
+}
+
+/** Le même dessin, dont chaque point et chaque côté se tire. */
+export function freed(block: SeatingBlock): SeatingBlock {
+  return outlined(block, nodesOf(block));
+}
+
+/** Un bar en arc : la forme courbe la plus demandée, prête à reprendre. */
+export function curvedBar(at: FloorPoint, room: FloorSize, blocks: readonly SeatingBlock[]) {
+  const bar = newBlock("bar", at, room, blocks);
+  const rise = bar.widthCm / 5;
+  const sides = [1, 3].reduce<readonly SeatingOutlineNode[]>((nodes, side) => {
+    const middle = sideMiddle(nodes, side) ?? { xCm: 0, yCm: 0 };
+    return bentSide(nodes, side, { xCm: middle.xCm, yCm: middle.yCm - rise }, 0);
+  }, nodesOf(bar));
+  const curved = outlined(bar, sides);
+  return movedBlock(curved, at, [], room, 0).block;
+}
+
 /** Un coin tiré : le coin d'en face ne bouge pas, quelle que soit la rotation. */
 export function resizedBlock(
   block: SeatingBlock,
@@ -175,7 +239,7 @@ export function resizedBlock(
   };
   const widthCm = side(corner.x * pulled.xCm, block.widthCm / 2);
   const lengthCm = side(corner.y * pulled.yCm, block.lengthCm / 2);
-  const fitted = fittedArms({ ...block, widthCm, lengthCm });
+  const fitted = sized(block, widthCm, lengthCm);
   const centre = placed(frame, {
     xCm: (corner.x * (fitted.widthCm - block.widthCm)) / 2,
     yCm: (corner.y * (fitted.lengthCm - block.lengthCm)) / 2,
@@ -251,6 +315,14 @@ export function blockOf(block: SeatingBlock): SeatingBlock {
     leftArm,
     rightArm,
     texture,
+    outline: block.outline.map((node) => ({
+      xCm: node.xCm,
+      yCm: node.yCm,
+      inXCm: node.inXCm,
+      inYCm: node.inYCm,
+      outXCm: node.outXCm,
+      outYCm: node.outYCm,
+    })),
   };
 }
 
@@ -279,7 +351,7 @@ export function blockWarnings(
     const several = touched.length > 1;
     const names = `${several ? "Les tables" : "La table"} ${touched.join(", ")}`;
     const verb =
-      block.kind === "zone"
+      block.kind === "zone" || block.kind === "closed"
         ? several
           ? "empiètent sur"
           : "empiète sur"

@@ -3151,6 +3151,7 @@ export type {
   SeatingBlockKind,
   SeatingBlockTexture,
   SeatingDoor,
+  SeatingOutlineNode,
   SeatingPartition,
   SeatingGuestView,
   SeatingPartyView,

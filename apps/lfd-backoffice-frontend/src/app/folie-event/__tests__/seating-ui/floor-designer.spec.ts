@@ -263,6 +263,7 @@ describe('FloorDesigner', () => {
     leftArm: null,
     rightArm: null,
     texture: 'plain',
+    outline: [],
   } as const;
 
   async function withBar() {
@@ -367,5 +368,45 @@ describe('FloorDesigner', () => {
     pick(root, '.grid').dispatchEvent(pointer('pointerdown', 50, 50));
     await fixture.whenStable();
     expect(chosen()).toBe(false);
+  });
+
+  it('un double clic ouvre le contour ; un côté tiré se courbe, Échap referme sans perdre le bloc', async () => {
+    const { fixture, root, decorChanged } = await withBar();
+    decorChanged.mockImplementation(({ blocks }) =>
+      fixture.componentRef.setInput('blocks', blocks),
+    );
+    pick(root, '[data-block="1"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('[data-node]')).toHaveLength(4);
+    expect(root.querySelector('[data-corner]')).toBeNull();
+    const side = pick(root, '[data-side="0"]');
+    side.dispatchEvent(pointer('pointerdown', 650, 400));
+    side.dispatchEvent(pointer('pointermove', 710, 400));
+    side.dispatchEvent(pointer('pointerup', 710, 400));
+    await fixture.whenStable();
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      blocks: [expect.objectContaining({ widthCm: 360, xCm: 530 })],
+    });
+    document.dispatchEvent(pointer('pointerup', 710, 400));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-node]')).toBeNull();
+    expect(root.querySelector('lfd-block-form')).not.toBeNull();
+  });
+
+  it('Suppr retire le point choisi, pas le bloc', async () => {
+    const { fixture, root, decorChanged } = await withBar();
+    decorChanged.mockImplementation(({ blocks }) =>
+      fixture.componentRef.setInput('blocks', blocks),
+    );
+    pick(root, '[data-block="1"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await fixture.whenStable();
+    const node = pick(root, '[data-node="0"]');
+    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('[data-node]')).toHaveLength(3);
+    expect(root.querySelector('[data-block="1"]')).not.toBeNull();
   });
 });

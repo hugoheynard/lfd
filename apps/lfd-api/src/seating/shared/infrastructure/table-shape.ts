@@ -1,5 +1,11 @@
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
-import { BLOCK_KINDS, BLOCK_TEXTURES, type Block, type BlockArm } from "../domain/blocks.js";
+import {
+  BLOCK_KINDS,
+  BLOCK_TEXTURES,
+  type Block,
+  type BlockArm,
+  type OutlineNode,
+} from "../domain/blocks.js";
 import { WALLS, type Door } from "../domain/doors.js";
 import type { Partition } from "../domain/partitions.js";
 import type { TableArrangement, TableSections, TableShape } from "../domain/table-layout.js";
@@ -100,7 +106,28 @@ export function readBlocks(value: unknown, field: string): readonly Block[] {
       leftArm: readArm(row["leftArm"], field),
       rightArm: readArm(row["rightArm"], field),
       texture,
+      outline: readOutline(row["outline"], field),
     };
+  });
+}
+
+function readOutline(value: unknown, field: string): readonly OutlineNode[] {
+  // Absent d'un bloc écrit sans lui : sa forme est celle de ses branches.
+  if (value === undefined) {
+    return [];
+  }
+  return recordsOf(value, field).map(({ xCm, yCm, inXCm, inYCm, outXCm, outYCm }) => {
+    if (
+      typeof xCm !== "number" ||
+      typeof yCm !== "number" ||
+      typeof inXCm !== "number" ||
+      typeof inYCm !== "number" ||
+      typeof outXCm !== "number" ||
+      typeof outYCm !== "number"
+    ) {
+      throw new CorruptedRecordError(field);
+    }
+    return { xCm, yCm, inXCm, inYCm, outXCm, outYCm };
   });
 }
 

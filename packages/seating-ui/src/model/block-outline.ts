@@ -1,6 +1,7 @@
-import type { SeatingBlock, SeatingBlockArm } from "@lfd/backoffice-contracts";
+import type { SeatingBlock, SeatingBlockArm, SeatingOutlineNode } from "@lfd/backoffice-contracts";
 
-import { type FloorPoint, type Footprint, meetsPolygon, placed } from "./geometry";
+import { nodeAt, outlinePath, sampled, STRAIGHT } from "./free-outline";
+import { type FloorPoint, type Footprint, meetsOutline, meetsPolygon, placed } from "./geometry";
 
 export const ARM_ANGLE = { min: 45, max: 170 } as const;
 /** Ce qu'une branche garde au-delà du creux du L. */
@@ -56,16 +57,12 @@ function boutOf(block: SeatingBlock, side: ArmSide): Bout {
   };
 }
 
-/** Le contour à dessiner, coins arrondis compris. */
+/** Le contour à dessiner, courbes et coins arrondis compris. */
 export function blockPath(block: SeatingBlock): string {
-  const [left, right] = [boutOf(block, "left"), boutOf(block, "right")];
-  // Dans le sens des aiguilles d'une montre, en partant du coin gauche.
-  const rightSide = sideOf(right, block.rightArm, left, block.lengthCm);
-  const leftSide = sideOf(left, block.leftArm, right, block.lengthCm).reverse();
-  const steps = [...rightSide, ...leftSide];
-  const drawn = steps.map(({ at, from, to, radiusCm, angleDeg, hollow }, index) => {
-    // Le côté gauche se parcourt à rebours : on entre par où l'autre sort.
-    const [enter, leave] = index < rightSide.length ? [from, to] : [to, from];
+  if (block.outline.length > 0) {
+    return outlinePath(block.outline);
+  }
+  const drawn = cornersOf(block).map(({ at, enter, leave, radiusCm, angleDeg, hollow }) => {
     if (radiusCm <= 0) {
       return text(at);
     }
@@ -74,6 +71,50 @@ export function blockPath(block: SeatingBlock): string {
     return `${text(a)}A${radiusCm} ${radiusCm} 0 0 ${hollow ? 0 : 1} ${text(b)}`;
   });
   return `M${drawn.join("L")}Z`;
+}
+
+/** Un coin du contour, dans le sens où on le parcourt. */
+interface OutlineCorner {
+  readonly at: FloorPoint;
+  readonly enter: FloorPoint;
+  readonly leave: FloorPoint;
+  readonly radiusCm: number;
+  readonly angleDeg: number;
+  readonly hollow: boolean;
+}
+
+/** Dans le sens des aiguilles d'une montre, en partant du coin en haut à droite. */
+function cornersOf(block: SeatingBlock): readonly OutlineCorner[] {
+  const [left, right] = [boutOf(block, "left"), boutOf(block, "right")];
+  const rightSide = sideOf(right, block.rightArm, left, block.lengthCm);
+  const leftSide = sideOf(left, block.leftArm, right, block.lengthCm).reverse();
+  return [
+    ...rightSide.map(({ from, to, ...turn }) => ({ ...turn, enter: from, leave: to })),
+    // Le côté gauche se parcourt à rebours : on entre par où l'autre sort.
+    ...leftSide.map(({ from, to, ...turn }) => ({ ...turn, enter: to, leave: from })),
+  ];
+}
+
+/** Le même contour, en points libres : un coin arrondi devient deux points et leur courbe. */
+export function nodesOf(block: SeatingBlock): readonly SeatingOutlineNode[] {
+  if (block.outline.length > 0) {
+    return block.outline;
+  }
+  return cornersOf(block).flatMap(({ at, enter, leave, radiusCm, angleDeg }) => {
+    if (radiusCm <= 0) {
+      return [nodeAt(at)];
+    }
+    const pull = radiusCm / halfTan(angleDeg);
+    const [a, b] = [towards(at, enter, pull), towards(at, leave, pull)];
+    // L'approximation usuelle d'un arc de cercle par une courbe de Bézier.
+    const turned = ((180 - angleDeg) * Math.PI) / 180;
+    const reach = ((4 / 3) * Math.tan(turned / 4) * radiusCm) / pull;
+    const handle = (from: FloorPoint): FloorPoint => ({
+      xCm: (at.xCm - from.xCm) * reach,
+      yCm: (at.yCm - from.yCm) * reach,
+    });
+    return [nodeAt(a, STRAIGHT, handle(a)), nodeAt(b, handle(b), STRAIGHT)];
+  });
 }
 
 interface Turn {
@@ -136,6 +177,10 @@ function text({ xCm, yCm }: FloorPoint): string {
 
 /** Ses morceaux sans creux, dans la salle : un, ou un par branche. */
 function piecesOf(block: SeatingBlock): readonly (readonly FloorPoint[])[] {
+  if (block.outline.length > 0) {
+    const own = frameOf(block);
+    return [sampled(block.outline).map((point) => placed(own, point))];
+  }
   const [left, right] = [boutOf(block, "left"), boutOf(block, "right")];
   const arms = [left, right].flatMap(({ outer, inner, tip }) =>
     tip === null ? [] : [[outer, tip.outer, tip.inner, inner]],
@@ -152,7 +197,10 @@ export function frameOf({ xCm, yCm, widthCm, lengthCm, rotationDeg }: SeatingBlo
 
 /** L'objet touche-t-il le bloc ? Le creux d'un L ou d'un U est libre. */
 export function meetsBlock(block: SeatingBlock, other: Footprint): boolean {
-  return piecesOf(block).some((piece) => meetsPolygon(piece, other));
+  const pieces = piecesOf(block);
+  return block.outline.length > 0
+    ? pieces.some((piece) => meetsOutline(piece, other))
+    : pieces.some((piece) => meetsPolygon(piece, other));
 }
 
 /** Le rectangle droit qui l'entoure, dans la salle. */
@@ -162,6 +210,9 @@ export function blockBounds(block: SeatingBlock): Footprint {
 
 /** Ses branches droites, chacune dans son rectangle : ce sur quoi s'aligner. */
 export function straightPieces(block: SeatingBlock): readonly Footprint[] {
+  if (block.outline.length > 0) {
+    return [];
+  }
   const square = [block.leftArm, block.rightArm].every((arm) => (arm?.angleDeg ?? 90) === 90);
   return block.rotationDeg % 90 === 0 && square ? piecesOf(block).map(boundsOf) : [];
 }

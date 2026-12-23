@@ -87,6 +87,7 @@ export function toRoomColumns(room: RoomSnapshot) {
       ...block,
       leftArm: block.leftArm === null ? null : { ...block.leftArm },
       rightArm: block.rightArm === null ? null : { ...block.rightArm },
+      outline: block.outline.map((node) => ({ ...node })),
     })),
     tables: tables.map((table) => ({
       ...table,

@@ -334,3 +334,47 @@ function distanceTo(point: FloorPoint, from: FloorPoint, to: FloorPoint): number
   const at = Math.min(Math.max(along, 0), 1);
   return Math.hypot(point.xCm - from.xCm - x * at, point.yCm - from.yCm - y * at);
 }
+
+/** Un contour quelconque, creux compris, touche-t-il cet objet ? Bord à bord, non. */
+export function meetsOutline(points: readonly FloorPoint[], other: Footprint): boolean {
+  const edges = ringOf(points);
+  if (other.shape === "round") {
+    const reach = other.widthCm / 2 - TOUCH_CM;
+    return (
+      insideOutline(points, other) ||
+      edges.some(([from, to]) => distanceTo(other, from, to) < reach)
+    );
+  }
+  const corners = cornersOf({
+    ...other,
+    widthCm: other.widthCm - 2 * TOUCH_CM,
+    lengthCm: other.lengthCm - 2 * TOUCH_CM,
+  });
+  return (
+    corners.some((corner) => insideOutline(points, corner)) ||
+    points.some((point) => insidePolygon(corners, point)) ||
+    edges.some((edge) => ringOf(corners).some((side) => cross(edge, side)))
+  );
+}
+
+type Edge = readonly [FloorPoint, FloorPoint];
+
+function ringOf(points: readonly FloorPoint[]): readonly Edge[] {
+  return points.map((point, index) => [point, points[(index + 1) % points.length] ?? point]);
+}
+
+/** Pair ou impair : combien de bords une demi-droite partie du point traverse. */
+function insideOutline(points: readonly FloorPoint[], { xCm, yCm }: FloorPoint): boolean {
+  const crossed = ringOf(points).filter(
+    ([a, b]) =>
+      a.yCm > yCm !== b.yCm > yCm &&
+      xCm < ((b.xCm - a.xCm) * (yCm - a.yCm)) / (b.yCm - a.yCm) + a.xCm,
+  );
+  return crossed.length % 2 === 1;
+}
+
+function cross([a, b]: Edge, [c, d]: Edge): boolean {
+  const side = (from: FloorPoint, to: FloorPoint, { xCm, yCm }: FloorPoint): number =>
+    (to.xCm - from.xCm) * (yCm - from.yCm) - (to.yCm - from.yCm) * (xCm - from.xCm);
+  return side(a, b, c) > 0 !== side(a, b, d) > 0 && side(c, d, a) > 0 !== side(c, d, b) > 0;
+}

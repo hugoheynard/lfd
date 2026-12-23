@@ -13,7 +13,7 @@ import { doorPath } from "../model/doors";
 import { PointerDrag, type PointerSpot } from "../pointer-drag/pointer-drag";
 
 /** Ce qu'on peut poser dans un espace, en plus des tables. */
-export type FloorElement = "door" | "partition" | "ell" | "ushape" | SeatingBlockKind;
+export type FloorElement = "door" | "partition" | "ell" | "ushape" | "curve" | SeatingBlockKind;
 
 export interface ElementSpot {
   readonly element: FloorElement;
@@ -56,11 +56,21 @@ export class ElementLibrary {
       label: "Bar en U",
       icon: "M-45 12H45V72H18V38H-18V72H-45Z",
     },
+    {
+      element: "curve" as const,
+      label: "Bar courbe",
+      icon: "M-45 70V46Q0 -14 45 46V70Q0 14 -45 70Z",
+    },
     { element: "furniture" as const, label: "Meuble", icon: "M-32 14H32V66H-32ZM0 14V66" },
     {
       element: "zone" as const,
       label: "Zone libre",
       icon: "M-42 8H42V72H-42ZM-42 40L-10 8M-42 72L22 8M-10 72L42 20M22 72L42 52",
+    },
+    {
+      element: "closed" as const,
+      label: "Zone non concernée",
+      icon: "M-40 4H40V76H-40ZM-40 28H40M-40 52H40M-14 4V76M12 4V76",
     },
   ];
   protected readonly held = signal<(PointerSpot & { readonly label: string }) | null>(null);

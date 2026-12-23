@@ -107,6 +107,12 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   un coin pour le redimensionner, le coin d'en face ne bouge pas ; la poignée du dessus le
   tourne, calée tous les quinze degrés. Une zone est hachurée : le sol y est libre, mais une
   table n'y a pas sa place (passage, piste de danse).
+- **Contour libre** (demandé par Hugo le 2026-12-23) : un double clic, ou « Contour libre » dans
+  les réglages, ouvre n'importe quel bloc en points. Un carré déplace un point, un petit rond
+  courbe un côté, les poignées de Bézier affinent, un double clic sur un côté ajoute un point.
+  Les alertes suivent la vraie courbe. Le serveur garde de 3 à 60 points par bloc.
+- **Zone non concernée** (demandé par Hugo le 2026-12-23) : grise et maillée. À la différence
+  d'une zone à garder libre, personne n'y va ; une table dedans se signale.
 - **Texture** : uni, points, barres, hachures ou quadrillage, au choix pour chaque bloc. Une zone
   naît hachurée. Le contour et le nom disent la nature, la texture n'en décide pas.
 - **En L ou en U** (demandé par Hugo le 2026-12-23) : une branche à un bout, ou aux deux, de la
@@ -128,10 +134,10 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
-À venir : contours libres en courbes de Bézier pour les bars, meubles et zones, déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+À venir : déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
 
 Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
-`model/{doors,partitions,blocks,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
+`model/{doors,partitions,blocks,free-outline,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
 
 | Lot | Contenu                                                                                  | Migration |
 | --- | ---------------------------------------------------------------------------------------- | --------- |

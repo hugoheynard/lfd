@@ -171,12 +171,16 @@ export class SeatingFloor {
   readonly blocks = input<readonly SeatingBlock[]>([]);
   readonly selectedBlock = input<number | null>(null);
   readonly blockPreview = input<SeatingBlock | null>(null);
+  readonly outlineOpen = input(false, { transform: booleanAttribute });
+  readonly selectedNode = input<number | null>(null);
 
   readonly doorSelected = output<number>();
   readonly partitionSelected = output<number>();
   readonly partitionMoved = output<SeatingPartition>();
   readonly blockSelected = output<number>();
   readonly blockMoved = output<SeatingBlock>();
+  readonly nodeSelected = output<number>();
+  readonly outlineAsked = output<SeatingBlock>();
   readonly doorMoved = output<DoorMove>();
   readonly tableSelected = output<string>();
   /** Un appui dans le vide : plus rien n'est choisi. */

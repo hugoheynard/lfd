@@ -14,6 +14,7 @@ const block = (over: Partial<Block> = {}): Block => ({
   leftArm: null,
   rightArm: null,
   texture: "plain",
+  outline: [],
   ...over,
 });
 const check = (...blocks: Block[]) => checkedBlocks(blocks, FLOOR);
@@ -63,6 +64,27 @@ describe("bars, meubles et zones", () => {
     );
     const round = { ...arm, radiusCm: 160 };
     expect(() => check(block({ leftArm: round, rightArm: round }))).toThrow(/arrondis/);
+  });
+
+  it("un contour libre : trois points au moins, dans ses dimensions, sans branche", () => {
+    const node = (xCm: number, yCm: number, outYCm = 0) => ({
+      ...{ xCm, yCm, inXCm: 0, inYCm: 0 },
+      ...{ outXCm: 0, outYCm },
+    });
+    const outline = [node(-150, 35), node(0, -35, -20), node(150, 35)];
+    expect(check(block({ outline }))).toEqual([block({ outline })]);
+    const arm = { lengthCm: 200, angleDeg: 90, radiusCm: 0 };
+    const wrong: readonly Partial<Block>[] = [
+      { outline: outline.slice(1) },
+      { outline, leftArm: arm },
+      { outline: [...outline, node(153, 0)] },
+      { outline: [...outline, node(0.5, 0)] },
+      { outline: Array.from({ length: 61 }, () => node(0, 0)) },
+    ];
+    for (const over of wrong) {
+      expect(() => check(block(over))).toThrow(InvalidBlockError);
+    }
+    expect(sameBlocks([block({ outline })], [block()])).toBe(false);
   });
 
   it("le refus nomme l'objet", () => {

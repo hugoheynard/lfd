@@ -2,6 +2,7 @@ import type {
   SeatingBlock,
   SeatingBlockArm,
   SeatingDoor,
+  SeatingOutlineNode,
   SeatingPartition,
   SeatingTableFurniture,
   SeatingTableLayout,
@@ -51,9 +52,18 @@ const armSchema = z.strictObject({
   radiusCm: z.number(),
 }) satisfies z.ZodType<SeatingBlockArm>;
 
+const outlineNodeSchema = z.strictObject({
+  xCm: z.number(),
+  yCm: z.number(),
+  inXCm: z.number(),
+  inYCm: z.number(),
+  outXCm: z.number(),
+  outYCm: z.number(),
+}) satisfies z.ZodType<SeatingOutlineNode>;
+
 export const blockSchema = z.strictObject({
   number: z.number(),
-  kind: z.enum(["bar", "furniture", "zone"]),
+  kind: z.enum(["bar", "furniture", "zone", "closed"]),
   name: z.string(),
   xCm: z.number(),
   yCm: z.number(),
@@ -63,4 +73,5 @@ export const blockSchema = z.strictObject({
   leftArm: armSchema.nullable(),
   rightArm: armSchema.nullable(),
   texture: z.enum(["plain", "dots", "stripes", "hatching", "grid"]),
+  outline: z.array(outlineNodeSchema),
 }) satisfies z.ZodType<SeatingBlock>;

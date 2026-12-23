@@ -28,6 +28,7 @@
   class="block"
   [class.zone]="item.block.kind === 'zone'"
   [class.bar]="item.block.kind === 'bar'"
+  [class.closed]="item.block.kind === 'closed'"
   [class.selected]="item.block.number === selectedNumber()"
   [class.movable]="editable()"
   [attr.role]="editable() ? 'button' : 'img'"
@@ -39,6 +40,7 @@
   (pointermove)="drag($event)"
   (pointerup)="release($event)"
   (pointercancel)="abandon()"
+  (dblclick)="editable() && outlineAsked.emit(item.block)"
   (keydown)="pressKey($event, item.block)"
   [attr.data-block]="item.block.number"
 >
@@ -106,4 +108,17 @@
   />
   }
 </svg:g>
+} @if (outlinedBlock(); as held) {
+<svg:g
+  lfdOutlineEditor
+  [block]="held"
+  [room]="room()"
+  [selectedNode]="selectedNode()"
+  [pointAt]="pointAt()"
+  [magnetFor]="magnetFor()"
+  [labelSize]="labelSize()"
+  (nodeSelected)="nodeSelected.emit($event)"
+  (blockDragged)="blockDragged.emit($event)"
+  (blockMoved)="blockMoved.emit($event)"
+/>
 }

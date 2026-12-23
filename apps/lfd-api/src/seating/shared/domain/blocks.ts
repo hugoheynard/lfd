@@ -1,8 +1,8 @@
 import { BlockNumberTakenError, InvalidBlockError, TooManyBlocksError } from "./layout-errors.js";
 import type { Floor } from "./table-layout.js";
 
-/** Un bar et un meuble prennent le sol ; une zone se garde libre. */
-export const BLOCK_KINDS = ["bar", "furniture", "zone"] as const;
+/** Un bar et un meuble prennent le sol ; une zone se garde libre ; une pièce close est hors jeu. */
+export const BLOCK_KINDS = ["bar", "furniture", "zone", "closed"] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 
 /** Le remplissage, au goût de chacun : aucune règle n'en dépend. */
@@ -14,6 +14,16 @@ export interface BlockArm {
   readonly lengthCm: number;
   readonly angleDeg: number;
   readonly radiusCm: number;
+}
+
+/** Un point d'un contour libre, depuis le centre du bloc, et ses deux poignées. */
+export interface OutlineNode {
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly inXCm: number;
+  readonly inYCm: number;
+  readonly outXCm: number;
+  readonly outYCm: number;
 }
 
 /** Un rectangle posé dans l'espace, un L ou un U ; `xCm`, `yCm` : le centre de son corps. */
@@ -29,17 +39,23 @@ export interface Block {
   readonly leftArm: BlockArm | null;
   readonly rightArm: BlockArm | null;
   readonly texture: BlockTexture;
+  /** Un contour libre ; vide : la forme est celle du corps et de ses branches. */
+  readonly outline: readonly OutlineNode[];
 }
 
 const LABELS: Readonly<Record<BlockKind, string>> = {
   bar: "Bar",
   furniture: "Meuble",
   zone: "Zone",
+  closed: "Zone non concernée",
 };
 const SIDE = { min: 10, max: 20_000 } as const;
 const ANGLE = { min: 45, max: 170 } as const;
 /** À 90°, la tangente ne tombe pas juste : un milliardième ne refuse rien. */
 const ROUNDING_CM = 1e-6;
+const NODES = { min: 3, max: 60 } as const;
+/** Le rectangle s'arrondit au centimètre : un point peut le dépasser d'autant. */
+const BOX_SLACK_CM = 2;
 const MAX_NUMBER = 9_999;
 const MAX_NAME = 60;
 const MAX_BLOCKS = 80;
@@ -87,11 +103,33 @@ function checkedBlock(block: Block, floor: Floor): Block {
   if (!within(block.xCm, 0, floor.widthCm) || !within(block.yCm, 0, floor.lengthCm)) {
     refuse("son centre doit être dans l'espace.");
   }
-  const flaw = armsFlaw(block);
+  const flaw = block.outline.length === 0 ? armsFlaw(block) : outlineFlaw(block);
   if (flaw !== null) {
     refuse(flaw);
   }
   return blockOf({ ...block, name });
+}
+
+/** Ce qui empêche le contour d'être celui de ce bloc ; `null` : rien. */
+function outlineFlaw({ outline, leftArm, rightArm, widthCm, lengthCm }: Block): string | null {
+  if (leftArm !== null || rightArm !== null) {
+    return "un contour libre n'a pas de branches. Choisissez l'un ou l'autre.";
+  }
+  if (outline.length < NODES.min || outline.length > NODES.max) {
+    return `son contour a de ${String(NODES.min)} à ${String(NODES.max)} points.`;
+  }
+  const inBox = outline.every(
+    ({ xCm, yCm }) =>
+      Math.abs(xCm) <= widthCm / 2 + BOX_SLACK_CM && Math.abs(yCm) <= lengthCm / 2 + BOX_SLACK_CM,
+  );
+  const whole = outline.every(({ xCm, yCm, inXCm, inYCm, outXCm, outYCm }) =>
+    [xCm, yCm, inXCm, inYCm, outXCm, outYCm].every((cm) => within(cm, -SIDE.max, SIDE.max)),
+  );
+  return inBox && whole ? null : "son contour sort de ses dimensions. Reprenez-en un point.";
+}
+
+function nodeOf({ xCm, yCm, inXCm, inYCm, outXCm, outYCm }: OutlineNode): OutlineNode {
+  return { xCm, yCm, inXCm, inYCm, outXCm, outYCm };
 }
 
 /** Ce qui empêche les branches de tenir au corps ; `null` : rien. */
@@ -150,6 +188,7 @@ function blockOf(block: Block): Block {
     leftArm,
     rightArm,
     texture,
+    outline: block.outline.map(nodeOf),
   };
 }
 

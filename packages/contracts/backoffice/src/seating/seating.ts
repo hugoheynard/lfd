@@ -80,9 +80,9 @@ export interface SeatingPartition {
 
 /**
  * `bar` et `furniture` prennent le sol ; `zone` se garde libre : un passage, une piste de
- * danse.
+ * danse ; `closed` est hors de la soirée : personne n'y va.
  */
-export type SeatingBlockKind = "bar" | "furniture" | "zone";
+export type SeatingBlockKind = "bar" | "furniture" | "zone" | "closed";
 
 /** Le remplissage d'un bloc, pour s'y retrouver d'un coup d'œil. */
 export type SeatingBlockTexture = "plain" | "dots" | "stripes" | "hatching" | "grid";
@@ -95,6 +95,20 @@ export interface SeatingBlockArm {
   readonly angleDeg: number;
   /** L'arrondi du coin extérieur ; 0 : un coin vif. */
   readonly radiusCm: number;
+}
+
+/**
+ * **Un point d'un contour libre**, et ses deux poignées de Bézier. Le point se mesure depuis
+ * le centre du bloc, sans sa rotation ; une poignée, depuis son point. À zéro des deux
+ * côtés d'un segment, il est droit.
+ */
+export interface SeatingOutlineNode {
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly inXCm: number;
+  readonly inYCm: number;
+  readonly outXCm: number;
+  readonly outYCm: number;
 }
 
 /** **Un bar, un meuble ou une zone** : un rectangle, un L ou un U. Longueurs en centimètres. */
@@ -115,6 +129,11 @@ export interface SeatingBlock {
   readonly leftArm: SeatingBlockArm | null;
   readonly rightArm: SeatingBlockArm | null;
   readonly texture: SeatingBlockTexture;
+  /**
+   * Un contour libre, fermé, de trois points au moins ; largeur et profondeur sont alors
+   * celles du rectangle qui l'entoure. Vide : un rectangle, un L ou un U.
+   */
+  readonly outline: readonly SeatingOutlineNode[];
 }
 
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */

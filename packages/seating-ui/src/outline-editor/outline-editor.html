@@ -1,0 +1,55 @@
+@for (side of sides(); track side.index) {
+<svg:circle
+  class="handle side"
+  aria-hidden="true"
+  [attr.cx]="side.at.xCm"
+  [attr.cy]="side.at.yCm"
+  [attr.r]="half() * 0.8"
+  (pointerdown)="grab($event, 'side', side.index)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (dblclick)="split(side.index)"
+  [attr.data-side]="side.index"
+/>
+} @for (node of nodes(); track node.index) {
+<svg:rect
+  class="handle node"
+  role="button"
+  tabindex="0"
+  [class.selected]="node.index === selectedNode()"
+  [attr.aria-label]="node.label"
+  [attr.aria-pressed]="node.index === selectedNode()"
+  [attr.x]="node.at.xCm - half()"
+  [attr.y]="node.at.yCm - half()"
+  [attr.width]="2 * half()"
+  [attr.height]="2 * half()"
+  (pointerdown)="grab($event, 'node', node.index)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (keydown)="pressKey($event, node.index)"
+  [attr.data-node]="node.index"
+/>
+} @for (handle of handles(); track handle.side) {
+<svg:line
+  class="stem"
+  aria-hidden="true"
+  [attr.x1]="handle.from.xCm"
+  [attr.y1]="handle.from.yCm"
+  [attr.x2]="handle.at.xCm"
+  [attr.y2]="handle.at.yCm"
+/>
+<svg:circle
+  class="handle pull"
+  aria-hidden="true"
+  [attr.cx]="handle.at.xCm"
+  [attr.cy]="handle.at.yCm"
+  [attr.r]="half()"
+  (pointerdown)="grab($event, handle.side, handle.index)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  [attr.data-pull]="handle.side"
+/>
+}

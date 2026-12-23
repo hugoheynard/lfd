@@ -228,6 +228,22 @@ describe("portes, cloisons et bar d'un espace", () => {
         leftArm: null,
         rightArm: { lengthCm: 200, angleDeg: 120, radiusCm: 40 },
         texture: "dots",
+        outline: [],
+      },
+      {
+        ...bar,
+        number: 2,
+        kind: "closed",
+        widthCm: 200,
+        lengthCm: 200,
+        leftArm: null,
+        rightArm: null,
+        texture: "grid",
+        outline: [
+          { xCm: -100, yCm: 100, inXCm: 0, inYCm: 0, outXCm: 0, outYCm: -100 },
+          { xCm: 100, yCm: -100, inXCm: -100, inYCm: 0, outXCm: 0, outYCm: 0 },
+          { xCm: 100, yCm: 100, inXCm: 0, inYCm: 0, outXCm: 0, outYCm: 0 },
+        ],
       },
     ];
     const drawn = await drawRoom(ctx, await venueOf(ctx, mine), []).expect(201);

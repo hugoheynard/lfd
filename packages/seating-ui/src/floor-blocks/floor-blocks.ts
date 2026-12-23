@@ -24,6 +24,7 @@ import {
 } from "../model/blocks";
 import { armEnd, type ArmSide, blockBounds, blockPath } from "../model/block-outline";
 import type { FloorPoint, FloorSize, Footprint } from "../model/geometry";
+import { OutlineEditor } from "../outline-editor/outline-editor";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
 const STEP_CM = 10;
@@ -42,14 +43,13 @@ type Gesture = "move" | "turn" | ArmSide | Corner;
 
 /**
  * **Bars, meubles et zones.** On les prend pour les déplacer, par un coin pour les
- * redimensionner, par la poignée du dessus pour les
- * tourner. Le bout d'une branche règle sa longueur et son angle.
+ * redimensionner, par la poignée du dessus pour les tourner. Le bout d'une branche règle sa longueur et son angle.
  */
 @Component({
   // Un groupe SVG, dans le dessin de la salle.
   selector: "g[lfdFloorBlocks]",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorGuides],
+  imports: [FloorGuides, OutlineEditor],
   templateUrl: "./floor-blocks.html",
   styleUrl: "./floor-blocks.scss",
   // Échap vaut où que soit le clavier : le glisser ne donne pas toujours le focus.
@@ -67,11 +67,17 @@ export class FloorBlocks {
   readonly pointAt = input.required<(spot: PointerSpot) => FloorPoint | null>();
   readonly magnetFor = input.required<(event: PointerEvent) => number>();
   readonly labelSize = input.required<number>();
+  /** Le contour du bloc choisi se reprend point par point. */
+  readonly outlineOpen = input(false, { transform: booleanAttribute });
+  readonly selectedNode = input<number | null>(null);
 
   readonly blockSelected = output<number>();
   /** Pendant le glisser ; `null` : abandonné. */
   readonly blockDragged = output<SeatingBlock | null>();
   readonly blockMoved = output<SeatingBlock>();
+  readonly nodeSelected = output<number>();
+  /** Double clic : reprendre le contour de ce bloc. */
+  readonly outlineAsked = output<SeatingBlock>();
 
   protected readonly guides = signal<readonly Guide[]>([]);
   protected readonly drawn = computed(() =>
@@ -84,12 +90,17 @@ export class FloorBlocks {
     const block = this.preview();
     return block === null ? null : this.shapeOf(block);
   });
+  protected readonly outlinedBlock = computed(() => {
+    const block = this.chosen();
+    const open = this.outlineOpen() && this.editable() && block?.outline.length !== 0;
+    return open ? block : null;
+  });
   private readonly chosen = computed(
     () => this.blocks().find(({ number }) => number === this.selectedNumber()) ?? null,
   );
   protected readonly handles = computed(() => {
     const block = this.chosen();
-    if (block === null || !this.editable()) {
+    if (block === null || !this.editable() || this.outlineOpen()) {
       return null;
     }
     const top = { xCm: 0, yCm: -block.lengthCm / 2 };
@@ -113,7 +124,7 @@ export class FloorBlocks {
   });
   protected readonly measures = computed<readonly Measure[]>(() => {
     const block = this.preview() ?? this.chosen();
-    return block === null || !this.editable()
+    return block === null || !this.editable() || this.outlineOpen()
       ? []
       : measuresAround(blockBounds(block), this.othersThan(block), this.room());
   });

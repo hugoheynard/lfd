@@ -1,6 +1,6 @@
 import type { SeatingBlock } from "@lfd/backoffice-contracts";
 
-import { armEnd, blockPath, fittedArms } from "../block-outline";
+import { armEnd, blockBounds, blockPath, fittedArms, nodesOf } from "../block-outline";
 import {
   bentBlock,
   blockWarnings,
@@ -8,7 +8,11 @@ import {
   newBlock,
   resizedBlock,
   turnedBlock,
+  curvedBar,
+  freed,
+  outlined,
 } from "../blocks";
+import { bentSide } from "../free-outline";
 import { newTable } from "../room-draft";
 
 const ROOM = { widthCm: 1000, lengthCm: 800 };
@@ -24,6 +28,7 @@ const bar = (over: Partial<SeatingBlock> = {}): SeatingBlock => ({
   leftArm: null,
   rightArm: null,
   texture: "plain",
+  outline: [],
   ...over,
 });
 
@@ -144,5 +149,58 @@ describe("un bloc en L", () => {
     expect(block).toMatchObject({ xCm: 850, yCm: 635 });
     const [warning] = blockWarnings([bent({ yCm: 700 })], [], ROOM);
     expect(warning?.message).toBe("« Bar 1 » dépasse de l’espace.");
+  });
+});
+
+describe("un contour libre", () => {
+  const square = freed(bar({ widthCm: 200, lengthCm: 200 }));
+  const near = (xCm: number, yCm: number, sideCm = 20) => {
+    const made = newTable("rectangle", ROOM, []);
+    return made === null ? [] : [{ ...made, xCm, yCm, widthCm: sideCm, lengthCm: sideCm }];
+  };
+
+  it("un rectangle ou un U s'ouvre en points sans changer de dessin", () => {
+    expect(blockPath(square)).toBe("M100 -100L100 100L-100 100L-100 -100L100 -100Z");
+    expect(square).toMatchObject({ xCm: 500, yCm: 400, widthCm: 200, lengthCm: 200 });
+    const arm = { lengthCm: 200, angleDeg: 90, radiusCm: 60 };
+    const ushape = bar({ leftArm: arm, rightArm: arm });
+    const open = freed(ushape);
+    expect(open).toMatchObject({ leftArm: null, rightArm: null, widthCm: 300, lengthCm: 200 });
+    expect(blockBounds(open)).toMatchObject({ xCm: 500, yCm: 465 });
+    expect(nodesOf(ushape)).toHaveLength(10);
+  });
+
+  it("un côté courbé passe par le pointeur ; le bloc grandit, le reste ne bouge pas", () => {
+    const bent = outlined(square, bentSide(square.outline, 0, { xCm: 160, yCm: 0 }, 0));
+    expect(bent).toMatchObject({ xCm: 530, yCm: 400, widthCm: 260, lengthCm: 200 });
+    expect(blockPath(bent)).toContain("C");
+    expect(blockBounds(bent).widthCm).toBeCloseTo(260, 0);
+  });
+
+  it("les tables se comparent à la courbe, creux compris", () => {
+    const hollow = outlined(square, bentSide(square.outline, 0, { xCm: 0, yCm: 0 }, 0));
+    const count = (x: number, y: number) => blockWarnings([hollow], near(x, y), ROOM).length;
+    expect(count(610, 400)).toBe(0);
+    expect(count(440, 400)).toBe(1);
+  });
+
+  it("redimensionné, le contour s'étire avec lui", () => {
+    const wide = resizedBlock(square, { x: 1, y: 1 }, { xCm: 800, yCm: 500 }, ROOM, true);
+    expect(wide.widthCm).toBe(400);
+    expect(wide.outline.map(({ xCm }) => xCm)).toEqual([200, 200, -200, -200]);
+  });
+
+  it("le bar courbe de la bibliothèque tient entre les murs", () => {
+    const curved = curvedBar({ xCm: 500, yCm: 5 }, ROOM, []);
+    expect(curved.outline).toHaveLength(4);
+    expect(blockBounds(curved).yCm - blockBounds(curved).lengthCm / 2).toBeGreaterThanOrEqual(-1);
+  });
+
+  it("une zone non concernée est maillée, et une table dedans se signale", () => {
+    const room = newBlock("closed", { xCm: 500, yCm: 400 }, ROOM, []);
+    expect(room).toMatchObject({ texture: "grid", widthCm: 300 });
+    expect(blockWarnings([room], near(500, 400), ROOM)[0]?.message).toContain(
+      "empiète sur « Non concernée 1 »",
+    );
   });
 });

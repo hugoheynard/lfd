@@ -75,6 +75,10 @@
       [blockPreview]="blockPreview()"
       (blockSelected)="selectBlock($event)"
       (blockMoved)="changeBlock($event)"
+      [outlineOpen]="outlineOpen()"
+      [selectedNode]="node()"
+      (nodeSelected)="node.set($event)"
+      (outlineAsked)="askOutline($event)"
       (partitionSelected)="selectPartition($event)"
       (partitionMoved)="changePartition($event)"
       (doorSelected)="selectDoor($event)"
@@ -192,6 +196,16 @@
     </div>
     } } @else if (block(); as held) {
     <fold-element-title variant="title" [title]="blockName(held)" />
+    @if (canAct() && held.outline.length > 0) {
+    <lfd-outline-tools
+      [block]="held"
+      [open]="outlineOpen()"
+      [selectedNode]="node()"
+      (opened)="openOutline($event)"
+      (nodeSelected)="node.set($event)"
+      (changed)="changeBlock($event)"
+    />
+    }
     <lfd-block-form [block]="held" [editable]="canAct()" (changed)="changeBlock($event)" />
     @if (editable()) {
     <div class="actions">

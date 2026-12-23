@@ -159,6 +159,7 @@ function planColumns(plan: PlanSnapshot) {
       ...block,
       leftArm: block.leftArm === null ? null : { ...block.leftArm },
       rightArm: block.rightArm === null ? null : { ...block.rightArm },
+      outline: block.outline.map((node) => ({ ...node })),
     })),
     seatedCategoryIds: [...seatedCategoryIds],
     servesMeal,

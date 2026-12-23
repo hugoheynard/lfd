@@ -48,6 +48,10 @@
       (blockSelected)="blockSelected.emit($event)"
       (blockDragged)="draggedBlock.set($event)"
       (blockMoved)="blockMoved.emit($event)"
+      [outlineOpen]="outlineOpen()"
+      [selectedNode]="selectedNode()"
+      (nodeSelected)="nodeSelected.emit($event)"
+      (outlineAsked)="outlineAsked.emit($event)"
     />
     <g
       lfdFloorPartitions

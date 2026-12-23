@@ -32,10 +32,15 @@ import {
   blockName,
   blockOf,
   blockWarnings,
+  curvedBar,
+  freed,
+  outlined,
   movedBlock,
   newBlock,
   solidFootprints,
 } from "../model/blocks";
+import { withoutNode } from "../model/free-outline";
+import { OutlineTools } from "../outline-tools/outline-tools";
 import { DoorForm } from "../door-form/door-form";
 import {
   type ElementSpot,
@@ -114,6 +119,7 @@ type Selection = { readonly key: string } | { readonly number: number };
     FoldDisclosureComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
+    OutlineTools,
     PartitionForm,
     SeatingFloor,
     TableForm,
@@ -186,6 +192,9 @@ export class FloorDesigner {
     const number = this.chosen("block");
     return this.blocks().find((held) => held.number === number) ?? null;
   });
+  /** Le contour du bloc choisi se reprend point par point, et le point choisi. */
+  protected readonly outlineOpen = signal(false);
+  protected readonly node = signal<number | null>(null);
   protected readonly blockName = blockName;
   protected readonly selectedBlock = computed(() => this.block()?.number ?? null);
   protected readonly doorPreview = signal<SeatingDoor | null>(null);
@@ -266,6 +275,11 @@ export class FloorDesigner {
   }
 
   private choose(choice: DecorChoice): void {
+    const held = this.decor();
+    // Reprendre le même bloc ne ferme pas son contour.
+    if (held?.kind !== choice.kind || held.id !== choice.id) {
+      this.openOutline(false);
+    }
     this.selection.set(null);
     this.decor.set(choice);
   }
@@ -303,6 +317,8 @@ export class FloorDesigner {
     switch (element) {
       case "ell":
         return newBlock("bar", at, room, blocks, ["right"]);
+      case "curve":
+        return curvedBar(at, room, blocks);
       case "ushape":
         return newBlock("bar", at, room, blocks, ["left", "right"]);
       default:
@@ -362,13 +378,44 @@ export class FloorDesigner {
     }
   }
 
+  protected openOutline(open: boolean): void {
+    this.outlineOpen.set(open);
+    this.node.set(null);
+  }
+
+  /** Un double clic : un bloc droit, en L ou en U devient un contour libre. */
+  protected askOutline(block: SeatingBlock): void {
+    if (this.canAct() && this.decorates()) {
+      if (block.outline.length === 0) {
+        this.changeBlock(freed(block));
+      }
+      this.openOutline(true);
+    }
+  }
+
   protected changeBlock(changed: SeatingBlock): void {
     if (this.canAct()) {
+      const held = this.block();
+      if (held?.number === changed.number) {
+        const was = held.outline.length > 0;
+        const is = changed.outline.length > 0;
+        if (was !== is) {
+          this.openOutline(is);
+        }
+      }
       this.decorChanged.emit({
         blocks: this.blocks().map((held) =>
           held.number === changed.number ? blockOf(changed) : held,
         ),
       });
+    }
+  }
+
+  private removeNode(): void {
+    const [block, node] = [this.block(), this.node()];
+    if (block !== null && node !== null) {
+      this.changeBlock(outlined(block, withoutNode(block.outline, node)));
+      this.node.set(null);
     }
   }
 
@@ -487,12 +534,21 @@ export class FloorDesigner {
     if (this.unsaved() === null) {
       this.selection.set(null);
       this.decor.set(null);
+      this.openOutline(false);
     }
   }
 
   /** Pendant un glisser, Échap l'abandonne ; sinon il désélectionne. */
   protected escape(event: Event): void {
-    if (!this.pressing && !isTyping(event)) {
+    if (this.pressing || isTyping(event)) {
+      return;
+    }
+    // Du plus fin au plus large : le point, le contour, puis le bloc.
+    if (this.node() !== null) {
+      this.node.set(null);
+    } else if (this.outlineOpen()) {
+      this.openOutline(false);
+    } else {
       this.deselect();
     }
   }
@@ -509,6 +565,8 @@ export class FloorDesigner {
       this.removeDoor(index);
     } else if (partition !== null) {
       this.removePartition(partition);
+    } else if (this.outlineOpen() && this.node() !== null) {
+      this.removeNode();
     } else if (block !== null) {
       this.removeBlock(block);
     } else {
