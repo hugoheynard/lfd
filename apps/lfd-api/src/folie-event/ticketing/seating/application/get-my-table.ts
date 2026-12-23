@@ -27,11 +27,13 @@ export class GetMyTableHandler implements IQueryHandler<GetMyTableQuery, FolieEv
     if (found === null) {
       throw new NoTableForTicketsError();
     }
-    const { open, closesAt, servesMeal, code, partySize, request, guests, celebration } = found;
+    const { open, closesAt, servesMeal, answersOpen, code, partySize, request } = found;
+    const { guests, celebration } = found;
     return {
       open,
       closesAt: closesAt.toISOString(),
       servesMeal,
+      answersOpen,
       code,
       partySize,
       request,

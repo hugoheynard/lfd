@@ -21,11 +21,15 @@ export class NameGuestHandler implements ICommandHandler<NameGuestCommand, void>
   /** @throws {InvalidTicketError} un nom ou une adresse qui ne se lisent pas. */
   async execute({ accessToken, ticketId, guest }: NameGuestCommand): Promise<void> {
     const { name, email, samePerson } = guest;
-    const person = name === null ? null : TicketAttendee.of({ name, email });
     await this.tickets.change(
       accessToken,
       ticketId,
-      (ticket) => ticket.attributeTo(person, samePerson),
+      (ticket) => {
+        // Sa vue ne montre pas l'adresse déjà donnée : corriger un nom ne l'efface pas.
+        const kept = samePerson ? ticket.snapshot().attendeeEmail : null;
+        const person = name === null ? null : TicketAttendee.of({ name, email: email ?? kept });
+        return ticket.attributeTo(person, samePerson);
+      },
       attributedFact,
     );
   }

@@ -30,6 +30,7 @@ const table = (over: Partial<FolieEventTableView> = {}): FolieEventTableView => 
   open: true,
   closesAt: inDays(3),
   servesMeal: true,
+  answersOpen: true,
   code: null,
   partySize: null,
   request: 'none',
@@ -67,6 +68,13 @@ describe('votre table', () => {
     expect(host.querySelector('[data-deadline]')?.textContent).toContain('jusqu’au');
     expect(host.querySelectorAll('app-guest-row')).toHaveLength(2);
     expect(host.textContent).toContain('Billet CODE-t2 · Dîner');
+    expect(host.querySelectorAll('[data-answered]')).toHaveLength(2);
+  });
+
+  it('les réponses en ligne fermées, ne parle de la réponse de personne', async () => {
+    const { host, http, settled } = open(ticket('t1'));
+    http.expectOne(URL).flush(table({ answersOpen: false }));
+    await settled();
     expect(host.textContent).not.toMatch(/répondu/u);
   });
 

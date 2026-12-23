@@ -54,9 +54,11 @@ export class PlannedTableReader extends SeatingTableReader {
       return null;
     }
     const dates = await this.answerDatesOf(subject, booking.guests);
+    const { servesMeal } = plan.toPersistence();
     return {
       ...this.windowIn(plan, visit),
-      servesMeal: plan.toPersistence().servesMeal,
+      servesMeal,
+      answersOpen: servesMeal && this.policy.open,
       code: (await this.codes.load(subject, bookingRef))?.code ?? null,
       partySize: partySizeOf(plan, bookingRef),
       request: requestStateOf(plan, await this.requests.latestOf(subject, bookingRef)),

@@ -1,4 +1,5 @@
 import { inputBinding, outputBinding, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 
 import { mount } from '../../../shared/table/table-testing';
 import { GuestRow } from './guest-row';
@@ -6,8 +7,8 @@ import { GuestRow } from './guest-row';
 const ATTENDEE = '/api/lfd/folie-event/public/tickets/t1/attendee';
 const LINK = '/api/lfd/folie-event/public/tickets/t1/guest-link';
 
-function open(name: string | null, isOpen = true) {
-  const guest = signal({ ticketId: 't1', name, answered: true });
+function open(name: string | null, isOpen = true, { answered = true, answersOpen = true } = {}) {
+  const guest = signal({ ticketId: 't1', name, answered });
   const changed = vi.fn();
   const screen = mount(GuestRow, [
     inputBinding('token', () => 'jeton'),
@@ -16,6 +17,7 @@ function open(name: string | null, isOpen = true) {
     inputBinding('evening', () => 'La Soirée'),
     inputBinding('open', () => isOpen),
     inputBinding('servesMeal', () => true),
+    inputBinding('answersOpen', () => answersOpen),
     outputBinding('changed', changed),
   ]);
   return { ...screen, changed };
@@ -35,6 +37,16 @@ describe('qui vient avec ce billet', () => {
     sent.flush(null);
     await settled();
     expect(changed).toHaveBeenCalled();
+  });
+
+  it('dit s’il a répondu, et rien tant que personne ne peut répondre en ligne', () => {
+    const said = (change: { answered?: boolean; answersOpen?: boolean }) =>
+      open('Léo', true, change).host.querySelector('[data-answered]')?.textContent?.trim();
+    expect(said({ answered: true })).toBe('A répondu pour le repas');
+    TestBed.resetTestingModule();
+    expect(said({ answered: false })).toBe('N’a pas encore répondu pour le repas');
+    TestBed.resetTestingModule();
+    expect(said({ answersOpen: false })).toBeUndefined();
   });
 
   it('corriger un nom garde la même personne', async () => {
@@ -81,10 +93,6 @@ describe('qui vient avec ce billet', () => {
     expect(host.textContent).toContain('Le lien déjà envoyé ne marchera plus');
     await press('Refaire le lien');
     http.expectOne(LINK);
-  });
-
-  it('ne dit pas si la personne a répondu : la vue ne dit pas si elle le peut', () => {
-    expect(open('Léo').host.textContent).not.toMatch(/répondu/u);
   });
 
   it('la date limite passée, le nom se lit seulement', () => {

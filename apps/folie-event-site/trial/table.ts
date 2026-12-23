@@ -195,6 +195,7 @@ function table(): FolieEventTableView {
     open: true,
     closesAt: inDays(28),
     servesMeal: true,
+    answersOpen: true,
     code: state.code,
     partySize: state.partySize,
     request: 'none',

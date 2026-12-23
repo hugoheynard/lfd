@@ -58,6 +58,7 @@ export class GuestRow {
   /** Faux : la date limite est passée, ou ce billet est déjà entré. */
   readonly open = input.required<boolean>();
   readonly servesMeal = input.required<boolean>();
+  readonly answersOpen = input.required<boolean>();
   readonly changed = output();
 
   protected readonly mode = signal<Naming | null>(null);

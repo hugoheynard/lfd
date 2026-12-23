@@ -1,5 +1,10 @@
 <h4 #heading tabindex="-1">{{ guest().name ?? 'Pas encore de nom' }}</h4>
 <p class="ticket">{{ ticketLabel() }}</p>
+@if (answersOpen()) {
+  <p class="answered" data-answered>
+    {{ guest().answered ? 'A répondu pour le repas' : 'N’a pas encore répondu pour le repas' }}
+  </p>
+}
 
 @if (open()) {
   @if (mode(); as current) {
@@ -33,7 +38,7 @@
         optional
         [hint]="
           current === 'correction'
-            ? 'Laissé vide, l’adresse déjà donnée s’efface.'
+            ? 'Laissé vide, l’adresse déjà donnée reste.'
             : 'Rien n’est envoyé à cette adresse : c’est vous qui envoyez le lien.'
         "
         [(value)]="email"

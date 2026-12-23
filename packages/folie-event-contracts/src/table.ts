@@ -34,6 +34,8 @@ export interface FolieEventTableView {
   /** ISO. */
   readonly closesAt: string;
   readonly servesMeal: boolean;
+  /** Les convives peuvent répondre en ligne : sinon, ne rien dire de leurs réponses. */
+  readonly answersOpen: boolean;
   /** `null` : jamais demandé. */
   readonly code: string | null;
   /** Combien ils sont en tout dans la tablée, sans un nom ; `null` : seul. */
@@ -60,6 +62,7 @@ export interface FolieEventPartyJoinedView {
 export interface NameFolieEventGuestPayload {
   /** `null` retire l'attribution. */
   readonly name: string | null;
+  /** `null` : pas d'adresse ; en corrigeant un nom, celle déjà donnée reste. */
   readonly email: string | null;
   /** Une faute corrigée ; sinon une autre personne, et sa réponse est effacée. */
   readonly samePerson: boolean;

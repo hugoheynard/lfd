@@ -19,6 +19,8 @@ export interface OnlineWindow {
 /** Ce qu'une réservation lit de sa table. Ni une place, ni un numéro : l'équipe peut encore changer. */
 export interface BookingTable extends OnlineWindow {
   readonly servesMeal: boolean;
+  /** Un repas est servi, et les convives peuvent répondre en ligne. */
+  readonly answersOpen: boolean;
   /** `null` : jamais demandé. */
   readonly code: string | null;
   readonly partySize: number | null;

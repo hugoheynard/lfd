@@ -242,6 +242,7 @@ describe("le lien d'un convive", () => {
     const { allergyOptions: _menu, ...said } = page;
     const read = await buyer(ctx, dupont.ref)("get", "table").expect(200);
     expect(JSON.stringify(said) + read.text).not.toMatch(/"SH"|Noisettes|piquante|declared/u);
+    expect(jsonBody<FolieEventTableView>(read).answersOpen).toBe(true);
     expect(jsonBody<FolieEventTableView>(read).guests).toEqual(
       expect.arrayContaining([
         { ticketId: first, name: null, answered: true },
@@ -267,6 +268,23 @@ describe("le lien d'un convive", () => {
     expect(paul).toMatchObject({ name: "Paul", answeredAt: null });
   });
 
+  it("corriger un nom garde l'adresse déjà donnée ; une autre personne ne l'hérite pas", async () => {
+    const send = (name: string, email: string | null, samePerson: boolean) =>
+      buyer(ctx, dupont.ref)("put", `${first}/attendee`)
+        .send({ name, email, samePerson })
+        .expect(204);
+    const kept = () =>
+      ctx.prisma.folieEventTicket.findUniqueOrThrow({
+        where: { id: first },
+        select: { attendeeName: true, attendeeEmail: true },
+      });
+    await send("Mari", "marie@example.fr", false);
+    await send("Marie", null, true);
+    expect(await kept()).toEqual({ attendeeName: "Marie", attendeeEmail: "marie@example.fr" });
+    await send("Zoé", null, false);
+    expect(await kept()).toEqual({ attendeeName: "Zoé", attendeeEmail: null });
+  });
+
   it("un billet annulé ne se lit plus, mais sa réponse s'efface encore", async () => {
     policy.open = true;
     await openedPlan(ctx, event, []);
@@ -289,6 +307,16 @@ describe("le lien d'un convive", () => {
 });
 
 describe("🔴 les allergies en ligne sont fermées", () => {
+  it("l'acheteur sait que personne ne peut répondre en ligne", async () => {
+    await openedPlan(ctx, event, []);
+    await serveMeal(ctx, event);
+    const read = await buyer(ctx, dupont.ref)("get", "table").expect(200);
+    expect(jsonBody<FolieEventTableView>(read)).toMatchObject({
+      servesMeal: true,
+      answersOpen: false,
+    });
+  });
+
   it("pas de liste, rien ne s'enregistre ; effacer marche", async () => {
     await openedPlan(ctx, event, []);
     await serveMeal(ctx, event);
