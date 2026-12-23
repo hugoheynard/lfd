@@ -455,8 +455,10 @@ bout avec FE3 **et** la porte (E3).
   e-mail (sa place revient à la vente). Rien ne l'interdisait ; à confirmer.
 - **L'adresse du site** : une variable neuve, `FOLIE_EVENT_SITE_URL` (configuration,
   Worker, déploiement, audit de démarrage). Absente, les e-mails partent avec le QR,
-  sans le bouton « mes billets », et « retrouver mes billets » n'envoie rien. ⚠️ La
-  variable GitHub `FOLIE_EVENT_SITE_URL` reste à poser avant le premier billet.
+  sans le bouton « mes billets », et « retrouver mes billets » n'envoie rien. La
+  variable GitHub `FOLIE_EVENT_SITE_URL` vaut `https://folie-events.com` (posée le
+  2026-12-23) ; ⚠️ le site n'y répond pas encore : il doit être en ligne avant le premier
+  billet, sinon le bouton « mes billets » mène à une page absente.
 - **L'achat payé** demande `folie-event.tickets` (`fe.purchase:<commande>`, « Merci pour
   votre achat ») dans la transaction qui émet ses billets, paiement tardif compris.
   Aucune coordonnée bancaire n'y figure.
