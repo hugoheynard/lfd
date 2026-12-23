@@ -1,6 +1,8 @@
 # Folie Event — plan des écrans
 
-> 📝 **Plan, 2026-12-17. Rien n'est bâti.** Il complète
+> 📝 **Plan, 2026-12-17.** Bâtis : la gestion (FE2) et la maquette du site public, en local
+> seulement (§ 8.1), branchée sur la vraie API (§ 9 bis, 2026-12-23). Le site n'est ni déployé ni
+> relié à la passerelle. Il complète
 > [`concept.md`](concept.md), qui dit quoi faire : ici, **comment sont faits les
 > écrans**, en Angular. Hugo a demandé « le top absolu des pratiques Angular ».
 > Les choix ci-dessous sont des propositions ; les questions ouvertes sont au § 10.
@@ -46,7 +48,7 @@ rendu pour le site public.
 
 | Fait                                                                                                                | Où                                                                        | Conséquence                                                          |
 | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Aucune application du dépôt ne fait de SSR                                                                          | `pnpm-workspace.yaml` (`overrides`), les deux `angular.json`              | tout est à éprouver : c'est l'objet de la maquette (§ 8)             |
+| Aucune application en service ne fait de SSR                                                                        | `pnpm-workspace.yaml` (`overrides`), les deux `angular.json`              | tout est à éprouver : c'est l'objet de la maquette (§ 8)             |
 | `@angular/ssr` et `platform-server` y figurent seulement en `overrides`                                             | `pnpm-workspace.yaml`                                                     | les ajouter au catalogue et aux dépendances de l'app                 |
 | Angular 22.1.2 : `OnPush` est le défaut, l'hydratation incrémentale aussi ; `withIncrementalHydration` est déprécié | types de `@angular/core` et `@angular/platform-browser`                   | ne rien écrire pour les activer                                      |
 | Signal Forms et `httpResource` sont publics depuis 22.0                                                             | types de `@angular/forms/signals` et `@angular/common/http`               | on peut s'appuyer dessus                                             |
@@ -260,7 +262,7 @@ suivant les règles de ce front. Aucun code n'y est partagé avec le site par co
 | Dates       | affichées à l'heure du lieu, rendues identiques par le serveur et le navigateur                                     |
 | Composants  | fold-ng d'abord ; un manque se corrige dans fold-ng                                                                 |
 
-**Les contrats** : `packages/contracts/folie-event`, un paquet à part, pour que le site
+**Les contrats** : `packages/folie-event-contracts`, un paquet à part, pour que le site
 n'embarque pas les types de la boulangerie. Les écrans ne chargent pas `zod`.
 
 ### Ce que la CI refuse
@@ -304,6 +306,26 @@ en mode avion, pendant plusieurs heures.
 **Si fold-ng échoue**, on le corrige. **Si Angular échoue dans un Worker**, le repli est
 le rendu au build des pages d'événement, refait à chaque publication.
 
+### 8.1 Ce que la maquette a répondu (2026-12-23)
+
+Elle vit dans `apps/folie-event-site` : le site, et sous `trial/` une passerelle et une API
+d'essai. `pnpm --filter folie-event-site build` puis `trial:check` rejoue l'essai.
+**Essayé en local seulement**, dans le moteur de Cloudflare (`wrangler dev`) ; rien n'a été
+déployé.
+
+| Question                              | Réponse                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. fold-ng au serveur                 | **Oui**, pour les quatre composants essayés (carte, bouton, badge, encadré) : rendus dans le HTML, hydratés sans erreur en console sous Chromium. Les champs de saisie et les fenêtres restent à essayer      |
+| 2. Angular en Worker                  | **Oui.** 376 Ko compressés, 29 ms de démarrage sur ce poste. `xhr2`, qu'Angular importe et qui demande Node, est remplacé par un module qui refuse. La vraie limite se vérifie au premier déploiement d'essai |
+| 3. Cache avec la version              | La règle tient en test (fraîcheur, secours, version, paramètres ignorés). Le nombre de rendus par centre de données **reste à mesurer** en ligne                                                              |
+| 4. Politique de contenu               | **L'empreinte de chaque script en ligne**, calculée au rendu et gardée avec la page. Les styles en ligne restent permis                                                                                       |
+| 5. Fichiers à travers un autre Worker | **Oui**                                                                                                                                                                                                       |
+| 6. Poids et vitesse                   | **100 Ko** compressés au départ, 2 Ko pour la page. Aucun décalage. La vitesse sur un vrai téléphone **reste à mesurer**                                                                                      |
+
+**Non essayés** : WebKit, donc Safari et l'iPhone, absent du poste ; le scan de nuit.
+
+Le branchement à la vraie API, et ce que l'essai a changé, sont au § 9 bis.
+
 ## 9. Les lots
 
 | Lot | Contenu                                                                                                                                                                 | Dépend de |
@@ -328,6 +350,55 @@ change**. Le site et le scan ont chacun leur workflow et se déploient seuls.
 **Ce que ce plan demande au backend**, à reprendre dans les plans de E2 à E4, qui
 passeront par `vitruve` : la sélection comme acteur, une seule tentative de paiement
 vivante, le point d'entrée de lecture, l'accès par appareil et ses deux droits.
+
+## 9 bis. Le branchement à l'API (lot FE3.0, 2026-12-23)
+
+La page d'une soirée lue sur la vraie API. Sans mise en ligne : ni domaine, ni passerelle, ni
+workflow de déploiement dans ce lot. Contredit par `vitruve` le 2026-12-23 ; ses objections
+sont dans le texte.
+
+**Trois lectures publiques.** Aucune n'est déployée.
+
+| Lecture                                           | Qui la lit                    | Ce qu'elle porte                                                                                        |
+| ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `GET public/events/:slug`                         | le Worker du site, au rendu   | la page, **sans prix ni places** : son type n'a pas de champ pour eux                                   |
+| `GET public/events/:slug/availability` (no-store) | le navigateur, par `/api/lfd` | l'état, les places, et par tarif le prix de la prochaine place, combien partent à ce prix, « en vente » |
+| `GET public/event-addresses`                      | le Worker du site             | les adresses qui répondent, anciennes comprises                                                         |
+
+- **Un tarif caché n'est dans aucune**, et l'inscription gratuite le refuse : il ne s'ouvre que
+  par un code, à la sélection.
+- **Le prix est celui que la garde facturera** : la même échelle, au même rang
+  (`GREATEST(high_water, sold)`, publié par `TakenSeats`), pour la place suivante. Prendre plus
+  de places qu'il n'en part à ce prix coûte davantage : seule la sélection dit le total.
+- **La liste des adresses est publique**, comme les pages qu'elle nomme. Une page pas encore
+  ouverte n'y est pas : elle ne dit rien de ce qui se prépare.
+
+**Le point d'entrée nommé** `PublishedEventPages` de `lfd-api` : `find(slug)` et `addresses()`,
+rien d'autre. Il **fabrique** sa requête (`container/published-event-pages.ts`, sous tests) et ne
+relaie rien de reçu. Une adresse mal formée rend `null` sans appel ; un 404 rend `null`, toute
+autre erreur lève. ⚠️ Une liaison qui oublierait `entrypoint` atteindrait l'API entière : un test
+du site lit son `wrangler.jsonc`.
+
+Ces deux lectures sortent du compteur de Nest : sans IP, tous les visiteurs partageraient un
+seul compteur, et trois cents rendus par minute fermeraient le site. Par la passerelle, elles
+restent bornées par IP au bord. Ce qui borne le Worker est son cache :
+
+- **une adresse absente de la liste répond 404 sans lire l'API ni rendre de page** propre. La
+  liste se garde soixante secondes ; une soirée publiée à l'instant peut donc répondre 404
+  pendant une minute. Illisible, la dernière connue sert, une heure au plus ; sans aucune
+  liste, la page gardée ou un 503, jamais une lecture directe ;
+- **un chemin non canonique** (`;a=1`, une lettre écrite `%61`) répond la même page 404 ;
+- **un seul rendu à la fois par page** dans un même Worker ;
+- **un retrait efface la page gardée** : elle ne revient pas de secours ;
+- **une ancienne adresse** redirige en 302 vers la courante, gardé soixante secondes au bord et
+  jamais par le navigateur : un événement peut reprendre une adresse qu'il a déjà portée.
+
+⚠️ **Prix et places se lisent en base à chaque visite.** La garde « quelques secondes, une fois
+pour tous » du § 4.1 n'est pas bâtie : à faire avant une vente à fort trafic (E7).
+
+**Les contrats** vivent dans `packages/folie-event-contracts`, des types seuls, sans `zod`. La
+porte `contracts-audiences` refuse au site ceux de la boutique et de l'équipe. Le site affiche le
+**français** ; l'anglais est servi par l'API et attend la question 3 du § 10.
 
 ## 10. Ce que Hugo doit trancher
 

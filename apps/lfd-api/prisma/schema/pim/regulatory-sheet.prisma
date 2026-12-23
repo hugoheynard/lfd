@@ -285,6 +285,11 @@ model IngredientAllergen {
   /// `Restrict` : un allergène cité par un ingrédient ne s'efface pas.
   entry   AllergenEntry @relation(fields: [entryId], references: [id])
 
+  /// Le code de l'allergène, écrit à côté du lien : il remplacera `entry_id`
+  /// (`plan-les-allergenes-sortent-du-referentiel.md`, § 6). ⚠️ Personne ne le lit
+  /// encore : une ligne écrite pendant le déploiement peut ne pas le porter.
+  entryCode String? @map("entry_code")
+
   createdAt DateTime @default(now()) @map("created_at")
 
   @@id([ingredientId, entryId])

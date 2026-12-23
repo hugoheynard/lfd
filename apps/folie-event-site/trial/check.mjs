@@ -1,0 +1,259 @@
+/**
+ * L'essai de la maquette (FE0, `documentation/folie-event/plan-front.md`, § 8) :
+ * lance la passerelle, le site et l'API d'essai en local, pose les questions du
+ * plan, puis arrête tout. À lancer après `pnpm build`.
+ *
+ * Il ne dit rien du vrai réseau de Cloudflare : ni la limite de démarrage, ni le
+ * cache par centre de données ne se mesurent en local.
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { chromium, webkit } from '@playwright/test';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const STATE = fileURLToPath(new URL('../.wrangler/trial-check', import.meta.url));
+const PORT = 8791;
+const ORIGIN = `http://127.0.0.1:${PORT}`;
+const PAGE = '/evenements/soiree-d-essai';
+/** Le prix et les places de l'API d'essai : ils ne doivent jamais être dans le HTML. */
+const LIVE_FIGURES = ['4173', '41,73', '8261', 'priceCents', 'leftAtPrice'];
+const START_TIMEOUT_MS = 30_000;
+
+const failures = [];
+const skipped = [];
+function check(label, ok, detail = '') {
+  console.log(`${ok ? '✓' : '✗'} ${label}${detail === '' ? '' : ` — ${detail}`}`);
+  if (!ok) failures.push(label);
+}
+
+async function start() {
+  const configs = [
+    'trial/gateway.wrangler.jsonc',
+    'trial/site.wrangler.jsonc',
+    'trial/api.wrangler.jsonc',
+  ];
+  const child = spawn(
+    'npx',
+    [
+      'wrangler',
+      'dev',
+      ...configs.flatMap((c) => ['-c', c]),
+      '--port',
+      String(PORT),
+      '--persist-to',
+      STATE,
+    ],
+    { cwd: ROOT, detached: true, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } },
+  );
+  let log = '';
+  child.stdout.on('data', (chunk) => (log += chunk));
+  child.stderr.on('data', (chunk) => (log += chunk));
+  const deadline = Date.now() + START_TIMEOUT_MS;
+  while (Date.now() < deadline && child.exitCode === null && !log.includes('Build failed')) {
+    const answer = await fetch(`${ORIGIN}/api/lfd/pret`, {
+      signal: AbortSignal.timeout(2_000),
+    }).catch(() => null);
+    if (answer !== null && answer.status === 404) {
+      return { stop: () => stop(child), log: () => log };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  await stop(child);
+  throw new Error(`wrangler n'a pas démarré :\n${log}`);
+}
+
+async function stop(child) {
+  if (child.exitCode !== null) return;
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  process.kill(-child.pid, 'SIGTERM');
+  await closed;
+}
+
+const get = async (path, init) => {
+  const from = performance.now();
+  const response = await fetch(`${ORIGIN}${path}`, {
+    signal: AbortSignal.timeout(10_000),
+    ...init,
+  });
+  const html = await response.text();
+  return {
+    response,
+    html,
+    ms: Math.round(performance.now() - from),
+    from: response.headers.get('x-page-from'),
+  };
+};
+
+/** Les lectures arrivées à l'API d'essai. */
+const readings = async () => (await fetch(`${ORIGIN}/api/lfd/lectures`)).json();
+
+async function askServer() {
+  const first = await get(PAGE);
+  check(
+    'la page est rendue par le serveur',
+    first.response.status === 200 && first.html.includes("La Soirée d'essai"),
+    `${first.from}, ${first.ms} ms, ${first.html.length} caractères`,
+  );
+  check('fold-ng est rendu dans le HTML', /<fold-card[^>]*>[\s\S]*Billets/u.test(first.html));
+  check(
+    'ni prix ni places dans le HTML',
+    LIVE_FIGURES.every((figure) => !first.html.includes(figure)),
+    LIVE_FIGURES.filter((figure) => first.html.includes(figure)).join(', '),
+  );
+  const second = await get(`${PAGE}?utm_source=essai&x=${Date.now()}`, {
+    headers: { cookie: 'secret=visiteur' },
+  });
+  check(
+    'la deuxième lecture vient du cache, paramètres ignorés',
+    second.from === 'cache',
+    `${second.ms} ms`,
+  );
+  check('même page pour deux visiteurs', second.html === first.html);
+  const missing = await get('/evenements/inconnue');
+  check(
+    'soirée inconnue : vrai 404, jamais gardé',
+    missing.response.status === 404 && missing.response.headers.get('cache-control') === 'no-store',
+    String(missing.response.status),
+  );
+  const unknown = await get('/nulle-part');
+  check('adresse inconnue : 404', unknown.response.status === 404, String(unknown.response.status));
+  const down = await get('/evenements/panne');
+  check(
+    'API en panne : 503, jamais gardé',
+    down.response.status === 503 && down.response.headers.get('cache-control') === 'no-store',
+    String(down.response.status),
+  );
+  const before = await readings();
+  const invented = await Promise.all(
+    Array.from({ length: 30 }, (_, i) =>
+      get(`/evenements/${i % 2 ? `x${i}` : `soiree-d-essai;a=${i}`}`),
+    ),
+  );
+  check(
+    'trente adresses inventées : des 404, sans une lecture de l’API',
+    invented.every(({ response }) => response.status === 404) && (await readings()) === before,
+    `${before} lectures en tout`,
+  );
+  const moved = await fetch(`${ORIGIN}/evenements/ancienne-adresse`, { redirect: 'manual' });
+  check(
+    "l'ancienne adresse mène à la courante",
+    moved.status === 302 && moved.headers.get('location') === PAGE,
+    String(moved.status),
+  );
+  const script = /src="(main-[^"]+\.js)"/u.exec(first.html)?.[1];
+  const asset = await fetch(`${ORIGIN}/${script}`);
+  check(
+    'les fichiers sont servis à travers la passerelle',
+    asset.ok && (asset.headers.get('content-type') ?? '').includes('javascript'),
+    `${script} ${asset.status} ${asset.headers.get('cache-control')}`,
+  );
+  return first;
+}
+
+async function askBrowser(name, type) {
+  if (!existsSync(type.executablePath())) {
+    console.log(`– ${name} : pas installé sur ce poste, NON ESSAYÉ (npx playwright install)`);
+    skipped.push(name);
+    return;
+  }
+  const browser = await type.launch();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const complaints = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') complaints.push(message.text());
+  });
+  page.on('pageerror', (error) => complaints.push(String(error)));
+  await page.goto(`${ORIGIN}${PAGE}`);
+  await page.getByText('41,73').first().waitFor({ timeout: 10_000 });
+  check(`${name} : le prix arrive dans le navigateur`, true);
+  const absent = await browser.newPage();
+  const absentComplaints = [];
+  absent.on('console', (message) => {
+    // Le navigateur note lui-même le 404 de la page : ce n'est pas une faute du site.
+    if (message.type() === 'error' && !message.text().includes('404')) {
+      absentComplaints.push(message.text());
+    }
+  });
+  await absent.goto(`${ORIGIN}/evenements/inconnue`);
+  await absent.getByRole('heading', { name: 'Page introuvable' }).waitFor({ timeout: 5_000 });
+  await absent.waitForLoadState('networkidle');
+  check(
+    `${name} : la page 404 commune s'hydrate sous une autre adresse`,
+    absentComplaints.length === 0 &&
+      (await absent.getByRole('heading', { name: 'Page introuvable' }).isVisible()),
+    absentComplaints.join(' | ').slice(0, 300),
+  );
+  const hydrated = await page.evaluate(
+    () => document.querySelector('app-root')?.getAttribute('ng-server-context') ?? '',
+  );
+  const chosen = page.locator('[data-chosen]');
+  await page.getByRole('button', { name: 'Choisir : Entrée', exact: true }).click();
+  await chosen.getByText('Choisi : Entrée').waitFor({ timeout: 5_000 });
+  check(`${name} : la page hydratée répond au bouton`, hydrated !== '', hydrated);
+  check(
+    `${name} : aucune erreur en console (hydratation, politique de contenu)`,
+    complaints.length === 0,
+    complaints.join(' | ').slice(0, 600),
+  );
+  if (name === 'Chromium') {
+    const metrics = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const seen = { cls: 0, lcp: 0 };
+          new PerformanceObserver((list) =>
+            list.getEntries().forEach((e) => (e.hadRecentInput ? 0 : (seen.cls += e.value))),
+          ).observe({ type: 'layout-shift', buffered: true });
+          new PerformanceObserver((list) =>
+            list.getEntries().forEach((e) => (seen.lcp = e.startTime)),
+          ).observe({ type: 'largest-contentful-paint', buffered: true });
+          setTimeout(() => resolve(seen), 300);
+        }),
+    );
+    check(
+      'décalage de la page sous 0,1',
+      metrics.cls < 0.1,
+      `CLS ${metrics.cls.toFixed(4)}, LCP local ${Math.round(metrics.lcp)} ms`,
+    );
+  }
+  if (process.env['TRIAL_SHOTS'] !== undefined) {
+    await page.screenshot({ path: `${process.env['TRIAL_SHOTS']}/${name}.png`, fullPage: true });
+  }
+  await browser.close();
+}
+
+async function askManyRenders() {
+  const numbers = Array.from({ length: 40 }, (_, i) => i);
+  const answers = await Promise.all(numbers.map((n) => get(`/evenements/essai-${n}`)));
+  const wrong = answers.filter((answer, n) => {
+    const titles = new Set(answer.html.match(/Soirée numéro \d+\./gu));
+    return answer.from !== 'render' || titles.size !== 1 || !titles.has(`Soirée numéro ${n}.`);
+  });
+  check(
+    'quarante soirées rendues en même temps, aucune donnée croisée',
+    wrong.length === 0,
+    `la plus lente en ${Math.max(...answers.map((a) => a.ms))} ms`,
+  );
+}
+
+rmSync(STATE, { recursive: true, force: true });
+const trial = await start();
+try {
+  await askServer();
+  await askManyRenders();
+  await askBrowser('Chromium', chromium);
+  await askBrowser('WebKit', webkit);
+} catch (error) {
+  check("l'essai va au bout", false, String(error));
+  console.log(trial.log().slice(-3000));
+} finally {
+  await trial.stop();
+}
+const untried = skipped.length === 0 ? '' : ` NON ESSAYÉ : ${skipped.join(', ')}.`;
+console.log(
+  failures.length === 0
+    ? `\nTout ce qui a été essayé tient.${untried}`
+    : `\n${failures.length} point(s) ne tiennent pas.${untried}`,
+);
+process.exitCode = failures.length === 0 ? 0 : 1;

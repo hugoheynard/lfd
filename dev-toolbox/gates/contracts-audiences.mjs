@@ -59,6 +59,7 @@ export const READERS = [
   { dir: "apps/lfc-ecommerce-frontend/preview", audience: "shop" },
   { dir: "packages/storefront-layout/src", audience: "shop" },
   { dir: "apps/lfd-backoffice-frontend/src", audience: "backoffice" },
+  { dir: "apps/folie-event-site/src", audience: "folie-event" },
   { dir: "packages/b2b-ui/src", audience: "shared" },
   { dir: "packages/catalog-ui/src", audience: "shared" },
   { dir: "packages/seating-ui/src", audience: "backoffice" },
@@ -79,7 +80,7 @@ export function packageOf(specifier) {
  * dette admise (un nom pris au mauvais paquet, encore résolu) ; sinon refus.
  *
  * @param {string} text le source
- * @param {"shop" | "backoffice" | "shared" | "api"} readerAudience
+ * @param {"shop" | "backoffice" | "shared" | "folie-event" | "api"} readerAudience
  * @param {Map<string, string>} audienceOfName nom → audience de son contrat
  */
 export function faultsIn(text, readerAudience, audienceOfName) {
@@ -89,6 +90,8 @@ export function faultsIn(text, readerAudience, audienceOfName) {
     shop: new Set(["backoffice"]),
     backoffice: new Set(["shop"]),
     shared: new Set(["shop", "backoffice"]),
+    // Ses contrats vivent dans `@lfd/folie-event-contracts`, hors du découpage.
+    "folie-event": new Set(["shop", "backoffice"]),
     api: new Set(),
   }[readerAudience];
   for (const statement of source.statements) {

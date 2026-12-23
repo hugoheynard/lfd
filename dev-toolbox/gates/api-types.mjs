@@ -59,6 +59,7 @@ export const DEBT_FILE = "dev-toolbox/gates/api-types-debt.json";
 const FRONTS = [
   { dir: "apps/lfc-ecommerce-frontend", tsconfig: "tsconfig.app.json" },
   { dir: "apps/lfd-backoffice-frontend", tsconfig: "tsconfig.app.json" },
+  { dir: "apps/folie-event-site", tsconfig: "tsconfig.app.json" },
 ];
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "request"]);
 const BODY_METHODS = new Set(["post", "put", "patch"]);
@@ -66,6 +67,7 @@ const CONTRACT_PACKAGES = [
   "/packages/contracts/",
   "/packages/pim-contracts/",
   "/packages/ops-contract/",
+  "/packages/folie-event-contracts/",
   // Les blocs d'e-mail : leur forme est partagée par l'API et l'éditeur du back-office.
   "/packages/mail-blocks/",
 ];

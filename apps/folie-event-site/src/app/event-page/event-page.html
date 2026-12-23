@@ -1,0 +1,79 @@
+@if (found(); as evening) {
+  <main>
+    @if (evening.posterUrl; as poster) {
+      <img class="poster" [src]="poster" alt="" width="1200" height="675" fetchpriority="high" />
+    }
+    <header>
+      <h1>{{ evening.title.fr }}</h1>
+      @for (session of evening.sessions; track session.id) {
+        <p class="when">
+          {{ night(session.startsAt) }}, {{ hour(session.startsAt) }} — portes à
+          {{ hour(session.doorsAt) }}
+        </p>
+      }
+      @if (evening.venue; as venue) {
+        <p>{{ venue.name }}, {{ venue.line1 }}, {{ venue.city }}</p>
+      }
+    </header>
+    @if (evening.text; as text) {
+      <p class="text">{{ text.fr }}</p>
+    }
+    @if (status() === 'cancelled') {
+      <fold-callout variant="alert" announce>Cette soirée est annulée.</fold-callout>
+    } @else if (status() === 'paused') {
+      <fold-callout announce>La vente est suspendue pour l’instant.</fold-callout>
+    }
+    <fold-card>
+      <h2>Billets</h2>
+      <ul>
+        @for (offer of offers(); track offer.id) {
+          <li>
+            <span class="name">{{ offer.name }}</span>
+            <span class="price" aria-live="polite" data-price>
+              @if (offer.soldOut) {
+                <fold-badge content="Complet" />
+              } @else if (offer.closed) {
+                <fold-badge content="Fermé" />
+              } @else {
+                @if (offer.mayRise) {
+                  à partir de
+                }
+                {{ offer.price ?? '…' }}
+              }
+            </span>
+            <button
+              foldButton
+              type="button"
+              intent="primary"
+              [disabled]="offer.soldOut || offer.closed || saleFailed()"
+              [attr.aria-label]="'Choisir : ' + offer.name"
+              (click)="chosen.set(offer.name)"
+            >
+              Choisir
+            </button>
+          </li>
+        }
+      </ul>
+      @if (saleFailed()) {
+        <fold-callout variant="alert" announce>
+          Les prix ne s’affichent pas pour l’instant.
+          <button foldButton type="button" (click)="reload()">Réessayer</button>
+        </fold-callout>
+      }
+      <p class="chosen" role="status" data-chosen>
+        @if (chosen(); as name) {
+          Choisi : {{ name }}
+        }
+      </p>
+    </fold-card>
+  </main>
+} @else if (event().kind === 'missing') {
+  <app-missing-page />
+} @else {
+  <main>
+    <h1>Un instant…</h1>
+    <fold-callout variant="alert">
+      La page de cette soirée ne s’affiche pas pour l’instant. Réessayez dans une minute.
+    </fold-callout>
+  </main>
+}

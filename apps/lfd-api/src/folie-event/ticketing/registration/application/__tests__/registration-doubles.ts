@@ -137,6 +137,9 @@ export class Published extends PublishedEvents {
   bySlug(slug: string): Promise<PublishedEvent | null> {
     return Promise.resolve(this.event?.slug === slug ? this.event : null);
   }
+  addresses(): Promise<readonly string[]> {
+    return Promise.resolve(this.event === null ? [] : [this.event.slug]);
+  }
 }
 
 export class Sessions extends OpenSessions {

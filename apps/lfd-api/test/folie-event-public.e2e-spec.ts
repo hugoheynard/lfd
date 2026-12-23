@@ -7,11 +7,9 @@
  */
 import { addDays } from "@lfd/contracts";
 
-import type {
-  FolieEventPublicAvailabilityView,
-  FolieEventPublicEventSummaryView,
-  FolieEventPublicEventView,
-} from "../src/folie-event/programme/public/application/public-event.views.js";
+import type { FolieEventLiveSaleView, FolieEventPublicEventView } from "@lfd/folie-event-contracts";
+
+import type { FolieEventPublicEventSummaryView } from "../src/folie-event/programme/public/application/public-event.views.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { eventScene, poster } from "./folie-event-scene.js";
@@ -44,6 +42,12 @@ beforeEach(async () => {
 });
 
 const visitor = () => ctx.http();
+
+/** Ce que le site garde pour refuser une adresse inconnue sans lire la base. */
+const addresses = async () =>
+  jsonBody<readonly string[]>(
+    await visitor().get("/folie-event/public/event-addresses").expect(200),
+  );
 
 /** Ni numéro, ni société, ni version, ni identifiant d'événement : rien que l'équipe range. */
 function assertNothingInternal(body: string, eventIds: readonly string[]): void {
@@ -85,9 +89,10 @@ describe("Folie Event — les soirées pour le public", () => {
       slug: event.slug,
       status: "published",
       sessions: [{ id: event.sessionId }],
-      ticketTypes: [{ id: event.ticketTypeId, priceCents: 0, maxPerOrder: 6 }],
+      ticketTypes: [{ id: event.ticketTypeId, maxPerOrder: 6 }],
     });
     assertNothingInternal(page.text, [event.id]);
+    expect(page.text).not.toMatch(/price|remaining/iu);
 
     const { version, venue, theme, ...rest } = await read(ctx, event.id);
     const details = {
@@ -103,6 +108,7 @@ describe("Folie Event — les soirées pour le public", () => {
     );
     const moved = await visitor().get(`${PUBLIC}/${event.slug}`).expect(200);
     expect(jsonBody<FolieEventPublicEventView>(moved).slug).toBe("nouvelle-adresse");
+    expect(await addresses()).toEqual([event.slug, "nouvelle-adresse"].sort());
   });
 
   it("brouillon, archivé, page pas encore ouverte, inconnue : le même 404", async () => {
@@ -119,6 +125,8 @@ describe("Folie Event — les soirées pour le public", () => {
       bodies.add(JSON.stringify((page.body as { message?: unknown }).message));
     }
     expect(bodies.size).toBe(1);
+    // La liste des adresses ne trahit pas ce que les pages taisent.
+    expect(await addresses()).toEqual([]);
   });
 
   it("suspendue ou annulée, la page reste et le dit", async () => {
@@ -141,15 +149,24 @@ describe("Folie Event — les soirées pour le public", () => {
     await takeSeats(ctx, event.sessionId, 4);
     const first = await visitor().get(`${PUBLIC}/${event.slug}/availability`).expect(200);
     expect(first.headers["cache-control"]).toBe("no-store");
-    expect(jsonBody<FolieEventPublicAvailabilityView>(first)).toEqual({
-      sessions: [{ id: event.sessionId, remaining: 46 }],
-      ticketTypes: [{ id: event.ticketTypeId, remaining: 26 }],
+    expect(jsonBody<FolieEventLiveSaleView>(first)).toEqual({
+      status: "published",
+      sessions: [{ id: event.sessionId, remaining: 46, open: true }],
+      ticketTypes: [
+        {
+          id: event.ticketTypeId,
+          priceCents: 0,
+          leftAtPrice: null,
+          remaining: 26,
+          onSale: true,
+        },
+      ],
     });
     assertNothingInternal(first.text, [event.id]);
     await takeSeats(ctx, event.sessionId, 1);
     const again = await visitor().get(`${PUBLIC}/${event.slug}/availability`).expect(200);
-    expect(jsonBody<FolieEventPublicAvailabilityView>(again).sessions).toEqual([
-      { id: event.sessionId, remaining: 45 },
+    expect(jsonBody<FolieEventLiveSaleView>(again).sessions).toEqual([
+      { id: event.sessionId, remaining: 45, open: true },
     ]);
   });
 });

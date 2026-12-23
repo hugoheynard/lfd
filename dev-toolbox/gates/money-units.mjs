@@ -88,6 +88,7 @@ const WATCHED = [
   "apps/lfd-api/test",
   "apps/lfd-backoffice-frontend/src",
   "apps/lfc-ecommerce-frontend/src",
+  "apps/folie-event-site/src",
   "packages",
 ];
 

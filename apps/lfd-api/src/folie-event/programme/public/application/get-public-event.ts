@@ -1,4 +1,4 @@
-import type { FolieEventPublicEventView } from "./public-event.views.js";
+import type { FolieEventPublicEventView } from "@lfd/folie-event-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

@@ -18,11 +18,17 @@ export class PrismaTakenSeats extends TakenSeats {
     });
     const ticketTypes = await this.prisma.folieEventTicketTypeStock.findMany({
       where,
-      select: { ticketTypeId: true, taken: true },
+      select: { ticketTypeId: true, taken: true, sold: true, highWater: true },
     });
     return {
       bySession: new Map(sessions.map(({ sessionId, taken }) => [sessionId, taken])),
       byTicketType: new Map(ticketTypes.map(({ ticketTypeId, taken }) => [ticketTypeId, taken])),
+      rankByTicketType: new Map(
+        ticketTypes.map(({ ticketTypeId, sold, highWater }) => [
+          ticketTypeId,
+          Math.max(highWater, sold),
+        ]),
+      ),
     };
   }
 }

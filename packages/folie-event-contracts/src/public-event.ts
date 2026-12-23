@@ -1,0 +1,88 @@
+/**
+ * Ce que `/folie-event/public` rend au site de Folie Event, sans compte
+ * (`documentation/folie-event/plan-front.md`, § 9 bis), en **deux lectures qui
+ * ne se mélangent pas** : la page, qui se garde et s'écrit dans le HTML, et la
+ * vente en direct, qui ne se lit que dans le navigateur.
+ *
+ * Rien de personnel, ni numéro `EV-…`, ni identifiant de société, ni version.
+ * Un tarif caché n'y est jamais. Les instants sont en ISO, l'argent en centimes.
+ */
+
+/** Le français fait foi ; une langue absente n'a pas été écrite. */
+export interface FolieEventPublicText {
+  readonly fr: string;
+  readonly en?: string | undefined;
+}
+
+/** Un brouillon et un archivé n'existent pas pour le public. */
+export type FolieEventPublicStatus = "published" | "paused" | "cancelled";
+
+export interface FolieEventPublicVenueView {
+  readonly name: string;
+  readonly line1: string;
+  readonly line2: string;
+  readonly postalCode: string;
+  readonly city: string;
+  readonly countryCode: string;
+}
+
+export interface FolieEventPublicSessionView {
+  readonly id: string;
+  readonly doorsAt: string;
+  readonly startsAt: string;
+  readonly endsAt: string;
+}
+
+/** Un tarif sur la page : **ni prix ni places**, qui changent sous une page gardée. */
+export interface FolieEventPublicTicketTypeView {
+  readonly id: string;
+  readonly name: FolieEventPublicText;
+  readonly maxPerOrder: number;
+  /** `null` : en vente dès la publication. */
+  readonly salesOpenAt: string | null;
+  /** `null` : en vente jusqu'au début de la séance. */
+  readonly salesCloseAt: string | null;
+}
+
+/** La page d'une soirée. Lue par une ancienne adresse, elle donne la courante dans `slug`. */
+export interface FolieEventPublicEventView {
+  readonly slug: string;
+  readonly status: FolieEventPublicStatus;
+  readonly title: FolieEventPublicText;
+  readonly text: FolieEventPublicText | null;
+  readonly posterUrl: string | null;
+  readonly venue: FolieEventPublicVenueView | null;
+  readonly sessions: readonly FolieEventPublicSessionView[];
+  readonly ticketTypes: readonly FolieEventPublicTicketTypeView[];
+}
+
+export interface FolieEventLiveSessionView {
+  readonly id: string;
+  readonly remaining: number;
+  /** Faux : commencée, ou soirée suspendue ou annulée. */
+  readonly open: boolean;
+}
+
+export interface FolieEventLiveTicketTypeView {
+  readonly id: string;
+  /** Le prix de la **prochaine** place, toutes taxes comprises ; zéro : gratuit. */
+  readonly priceCents: number;
+  /**
+   * Combien de places partent encore à ce prix avant la marche suivante.
+   * `null` : aucune marche au nombre de billets ne le changera. En prendre
+   * plus coûte donc plus que `priceCents` fois le nombre : seul le geste qui
+   * garde les places dit le total.
+   */
+  readonly leftAtPrice: number | null;
+  /** `null` : le tarif n'a pas de quota, seules les séances le limitent. */
+  readonly remaining: number | null;
+  /** Vrai dans sa fenêtre de vente, la soirée publiée. */
+  readonly onSale: boolean;
+}
+
+/** La vente à l'instant de la lecture. Une information, jamais une promesse. */
+export interface FolieEventLiveSaleView {
+  readonly status: FolieEventPublicStatus;
+  readonly sessions: readonly FolieEventLiveSessionView[];
+  readonly ticketTypes: readonly FolieEventLiveTicketTypeView[];
+}

@@ -1,7 +1,8 @@
 # Les allergènes sortent du référentiel — le plan
 
-> 🟨 **L'étape 1 est bâtie (2026-12-22) ; les étapes 2 et 3 ne le sont pas**, et
-> attendent une raison de plus. Le § 4 décrit l'état d'avant l'étape 1. Décidé par Hugo le même jour : la liste
+> 🟨 **L'étape 1 est en production (2026-12-23). L'étape 2 est en cours** : son passage 1
+> sur quatre est bâti, sur `dev`, demandé par Hugo le même jour. L'étape 3 ne l'est pas. Le § 4
+> décrit l'état d'avant l'étape 1. Décidé par Hugo le 2026-12-22 : la liste
 > des allergènes devient un bloc à part, parce qu'elle a deux usages — les fiches
 > produit, et les convives du plan de table (branche `feat/folie-event`).
 > Ce chantier touche la production ; il se fait sur `dev`. Contredit par `vitruve` le
@@ -37,15 +38,14 @@ au caractère près.
 | **2** | l'ingrédient retient le **code** de l'allergène, plus un lien           | moyen : quatre déploiements         | non                         |
 | **3** | les deux tables passent dans leur propre schéma ; **demande l'étape 2** | moyen : deux déploiements           | non                         |
 
-**Je recommande de faire l'étape 1, puis de s'arrêter** jusqu'à ce que l'étape 2 ait
-une raison de plus. Les étapes 2 et 3 rendent le bloc vraiment indépendant ; elles
+Les étapes 2 et 3 rendent le bloc vraiment indépendant ; elles
 n'apportent rien que l'équipe ou un client puisse voir.
 
 ## 3. Ce que Hugo doit trancher
 
 | #   | Question                                                             | Proposition                                                                           |
 | --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1   | S'arrêter après l'étape 1 ?                                          | oui, et garder 2 et 3 écrites ici                                                     |
+| 1   | S'arrêter après l'étape 1 ?                                          | **tranché le 2026-12-23** : non, l'étape 2 se fait                                    |
 | 2   | L'écran « Allergènes » reste-t-il dans les réglages du référentiel ? | oui : c'est là que l'équipe le cherche                                                |
 | 3   | Qui règle la liste ? Un droit à part ?                               | non : le droit actuel du catalogue (`pim_catalog`), tant qu'une seule équipe la tient |
 
@@ -181,6 +181,10 @@ un identifiant de ligne. Le code est une identité qui ne change pas.
 La migration passe **avant** le nouveau code : à chaque déploiement, l'ancien binaire doit
 encore pouvoir enregistrer un ingrédient. D'où quatre passages.
 
+**Passage 1 ✅ bâti** (`20261228160000_l_ingredient_retient_le_code_de_l_allergene`).
+🔴 **Le passage 2 part dans un déploiement séparé, une fois le 1 en service** : les lignes
+écrites par l'ancien binaire pendant le 1 n'ont pas de code. De même entre 2, 3 et 4.
+
 | #   | Migration                                                                                                      | Code                                    |
 | --- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | 1   | `entry_code`, nullable, rempli depuis `entry_id`                                                               | écrit les deux, lit `entry_id`          |
@@ -191,9 +195,9 @@ encore pouvoir enregistrer un ingrédient. D'où quatre passages.
 Les trois lectures par relation disparaissent au passage 2. Jusqu'au passage 2 inclus, on
 revient au code d'avant sans rien perdre ; après le 4, il faut une migration.
 
-**Le code d'un allergène maison doit être gelé en base** avant le passage 1 : aucun geste ne
-le change, mais seules les lignes officielles sont protégées par un déclencheur, et il
-devient la clé.
+**Le code d'un allergène maison est gelé en base** par `allergen_entry_code_lock`, posé au
+passage 1 : aucun geste ne le change, et il devient la clé. Celui d'un allergène officiel
+l'est par le verrou des lignes officielles.
 
 **Ce qu'on perd** : la base ne refusera plus un code inconnu, ni l'effacement d'un allergène
 cité. Le premier est déjà refusé par le geste ; le second n'a aucun geste.

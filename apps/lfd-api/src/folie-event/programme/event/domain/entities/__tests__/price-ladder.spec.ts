@@ -4,6 +4,7 @@ import { InvalidPriceStepError } from "../../errors/pricing-errors.js";
 import {
   priceAt,
   priceSlices,
+  seatsLeftAtPrice,
   stepsFrom,
   type PriceLadder,
   type PriceStep,
@@ -140,5 +141,34 @@ describe("stepsFrom — l'échelle saisie par l'équipe", () => {
   it("refuse un prix à la main hors des bornes", () => {
     const manual = { priceCents: 500, by: "paul", at: NOW };
     expect(() => stepsFrom(BOUNDS, [], [], manual, nextId)).toThrow(InvalidPriceStepError);
+  });
+});
+
+describe("seatsLeftAtPrice — les places qui partent encore au prix affiché", () => {
+  const ladder = (...steps: PriceStep[]): PriceLadder => ({ basePriceCents: 1000, steps });
+
+  it("compte jusqu'à la marche suivante, celle qu'on va prendre comprise", () => {
+    const early = ladder(rank("a", 101, 2000), rank("b", 201, 3000));
+    expect(seatsLeftAtPrice(early, 0, NOW)).toBe(100);
+    expect(seatsLeftAtPrice(early, 99, NOW)).toBe(1);
+    expect(seatsLeftAtPrice(early, 100, NOW)).toBe(100);
+    expect(seatsLeftAtPrice(early, 200, NOW)).toBeNull();
+  });
+
+  it("dit la même chose que la garde qui facture", () => {
+    const early = ladder(rank("a", 5, 2000), rank("b", 9, 3000));
+    for (let after = 0; after < 12; after += 1) {
+      const [first] = priceSlices(early, after, 40, NOW);
+      const left = seatsLeftAtPrice(early, after, NOW);
+      expect(left ?? 40).toBe(first?.count);
+      expect(first?.priceCents).toBe(priceAt(early, after + 1, NOW).priceCents);
+    }
+  });
+
+  it("ignore une marche qu'un prix à la main recouvre, ou qui garde le même prix", () => {
+    expect(
+      seatsLeftAtPrice(ladder(rank("a", 5, 2000), dated("m", at(-1), 1500, "p")), 0, NOW),
+    ).toBeNull();
+    expect(seatsLeftAtPrice(ladder(rank("a", 5, 1000), rank("b", 9, 3000)), 0, NOW)).toBe(8);
   });
 });

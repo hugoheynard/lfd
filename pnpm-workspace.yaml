@@ -75,6 +75,10 @@ catalog:
   "@angular/compiler-cli": 22.1.2
   "@angular/cli": 22.1.4
   "@angular/build": 22.1.4
+  # Le rendu serveur, pour le site de Folie Event seul. Au catalogue bien qu'un seul
+  # paquet les déclare : un décalage avec le framework se paierait au démarrage.
+  "@angular/platform-server": 22.1.2
+  "@angular/ssr": 22.1.4
   tslib: 2.8.1
   # La chaîne lint/format. Dix-huit paquets la déclaraient ; deux versions
   # d'ESLint ou de Prettier dans un dépôt, et le même fichier devient
@@ -130,8 +134,8 @@ catalog:
 # `@angular/build` déclare @angular/platform-server et @angular/ssr en pairs
 # OPTIONNELS. pnpm les installe quand même — et, faute de contrainte, les
 # laissait figés sur l'ancienne 22.0.7, ce qui faisait réclamer 22.0.7 à tout
-# l'arbre alors que le framework est en 22.1.2. Aucune app ne fait de SSR :
-# on ne les ajoute pas aux dépendances, on les force simplement à suivre.
+# l'arbre alors que le framework est en 22.1.2. Seul le site
+# de Folie Event fait du SSR et les déclare ; pour les autres, on les force à suivre.
 overrides:
   "@angular/platform-server": 22.1.2
   "@angular/ssr": 22.1.4

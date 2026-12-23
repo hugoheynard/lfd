@@ -22,7 +22,7 @@
  *   Un fichier hors liste qui en gagne une échoue ; un fichier inscrit devenu
  *   propre échoue aussi, pour que la liste ne garde pas de place libre.
  *
- * Portée : `apps/*-frontend/src` et `packages/b2b-ui/src`, hors specs
+ * Portée : `apps/*-frontend/src`, `apps/folie-event-site/src` et `packages/b2b-ui/src`, hors specs
  * (`*.spec.ts`, `__tests__/`) — une fixture a le droit de calculer son attendu.
  *
  * Usage : `pnpm gate front-money-reads`. Tests :
@@ -147,10 +147,10 @@ function typescriptFiles(dir) {
   return out;
 }
 
-/** `apps/*-frontend/src` et `packages/b2b-ui/src`. */
+/** Les sources des fronts (`apps/*-frontend`, le site de Folie Event) et de `b2b-ui`. */
 export function watchedFiles(root) {
   const fronts = readdirSync(join(root, WATCHED_APPS))
-    .filter((name) => name.endsWith("-frontend"))
+    .filter((name) => name.endsWith("-frontend") || name === "folie-event-site")
     .map((name) => join(root, WATCHED_APPS, name, "src"));
   return [...fronts, join(root, WATCHED_PACKAGE)].flatMap(typescriptFiles);
 }

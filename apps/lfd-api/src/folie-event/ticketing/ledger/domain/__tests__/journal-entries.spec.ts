@@ -1,7 +1,11 @@
 import { journalWriting, type JournalAccounts } from "../journal-entries.js";
 import { journalPiece, SETTINGS } from "./ledger-fixtures.js";
 
-const ACCOUNTS: JournalAccounts = { ...SETTINGS, customerAccount: "FEPART" };
+const ACCOUNTS: JournalAccounts = {
+  ...SETTINGS,
+  customerAccount: "FEPART",
+  channel: "folie-stripe",
+};
 
 describe("journalWriting — l'écriture d'une pièce", () => {
   it("une facture : le client au débit TTC, vente et TVA au crédit par taux", () => {
@@ -17,6 +21,12 @@ describe("journalWriting — l'écriture d'une pièce", () => {
         expect.objectContaining({ account: "445720", debitCents: null, creditCents: 2_000 }),
       ],
     });
+  });
+
+  it("porte le même canal sur toutes ses lignes", () => {
+    const writing = journalWriting(journalPiece(), ACCOUNTS, "Arcs");
+    const lines = "lines" in writing ? writing.lines : [];
+    expect(lines.map(({ channel }) => channel)).toEqual(Array(3).fill("folie-stripe"));
   });
 
   it("un avoir inverse le sens, les montants restent positifs", () => {

@@ -416,6 +416,11 @@ describe("le verrou d'immuabilité", () => {
     // les trois langues de l'officiel, on lit donc le jsonb tel quel.
     expect(renamed.name).toMatchObject({ fr: "Souchet" });
 
+    // Son code, lui, est gelé : les ingrédients le recopient.
+    await expect(
+      ctx.prisma.allergenEntry.update({ where: { id: entry.id }, data: { code: "X-AUTRE" } }),
+    ).rejects.toThrow(/son code est une identité/u);
+
     // Le pendant du cas précédent : une entrée maison, elle, s'archive — c'est
     // le retrait normal du référentiel administrable.
     const archived = await ctx.prisma.allergenEntry.update({

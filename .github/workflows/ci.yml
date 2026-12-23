@@ -67,6 +67,7 @@ jobs:
       api: ${{ steps.scope.outputs.api }}
       front_admin: ${{ steps.scope.outputs.front_admin }}
       front_platform: ${{ steps.scope.outputs.front_platform }}
+      front_folie_event: ${{ steps.scope.outputs.front_folie_event }}
       gateway: ${{ steps.scope.outputs.gateway }}
       route_planner: ${{ steps.scope.outputs.route_planner }}
       facturx: ${{ steps.scope.outputs.facturx }}
@@ -662,6 +663,37 @@ jobs:
         run: |
           specs=$(node dev-toolbox/ci/front-shard.mjs apps/lfc-ecommerce-frontend ${{ matrix.shard }} 2)
           pnpm --filter lfc-ecommerce-frontend exec ng test $specs
+
+  # Le site public de Folie Event : la seule application rendue par le serveur.
+  # L'essai (`trial:check`) lance le Worker construit dans le moteur de
+  # Cloudflare et le lit avec Chromium ET WebKit (`plan-front.md`, § 7).
+  front-folie-event:
+    name: Site Folie Event · lint, types, tests, build et essai
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.front_folie_event == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construire les paquets
+        uses: ./.github/actions/paquets-construits
+      - name: Lint
+        run: pnpm --filter folie-event-site lint:ci
+      - name: Typecheck
+        run: pnpm --filter folie-event-site typecheck
+      - name: Tests
+        run: pnpm --filter folie-event-site test
+      - name: Build
+        run: pnpm --filter folie-event-site build
+      - name: Installer les navigateurs
+        run: pnpm --filter folie-event-site exec playwright install --with-deps chromium webkit
+      - name: Essai du Worker
+        run: pnpm --filter folie-event-site trial:check
 
   # La porte d'accessibilité (Hugo, 2026-10-26 — documentation/accessibilite/porte-axe.md) :
   # axe-core sur les scènes de l'aperçu, à 1280 et 320 px, contre une référence

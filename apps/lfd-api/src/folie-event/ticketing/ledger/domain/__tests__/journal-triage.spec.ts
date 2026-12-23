@@ -6,6 +6,7 @@ const facts = (overrides: Partial<TriageFacts> = {}): TriageFacts => ({
   settings: SETTINGS,
   businessCodes: new Map(),
   purchaseAccounts: new Map(),
+  cardAccounts: new Map(),
   ...overrides,
 });
 
@@ -24,6 +25,18 @@ describe("triageJournal — le compte de chaque pièce, et ce qui est retenu", (
       facts(),
     );
     expect(ready.map(({ account }) => account)).toEqual(["FEPART", "FEPRO"]);
+  });
+
+  it("la facture et son avoir portent le compte qui a encaissé la commande", () => {
+    const { ready } = triageJournal(
+      [
+        journalPiece(),
+        journalPiece({ invoiceId: "inv_2", kind: "credit_note" }),
+        journalPiece({ invoiceId: "inv_3", purchaseId: "pur_3" }),
+      ],
+      facts({ cardAccounts: new Map([["pur_1", ["lfc-stripe"]]]) }),
+    );
+    expect(ready.map(({ lines }) => lines[0]?.channel)).toEqual(["stripe_lfc", "stripe_lfc", ""]);
   });
 
   it("une société à qui l'équipe a ouvert un compte part au sien", () => {

@@ -20,10 +20,11 @@ const LINE = {
   label: "Ana Lopez",
   debitCents: 12_050,
   creditCents: null,
+  channel: "folie-stripe",
 };
 
 describe("journalCsv — le format du cabinet", () => {
-  it("garde l'en-tête de sept colonnes décidé avec le cabinet", () => {
+  it("garde l'en-tête de huit colonnes décidé avec le cabinet", () => {
     const doc = readFileSync(FORMAT_DOC, "utf8");
     expect(doc).toContain(`\`${JOURNAL_CSV_HEADERS.join(";")}\``);
   });
@@ -32,7 +33,7 @@ describe("journalCsv — le format du cabinet", () => {
     const csv = journalCsv([LINE]);
     expect(csv.startsWith(CSV_BOM)).toBe(true);
     expect(csv.slice(CSV_BOM.length).split("\r\n")[1]).toBe(
-      '"VEFE";"02/12/2026";"FE-ARC-000001";"FEPART";"Ana Lopez";120,50;',
+      '"VEFE";"02/12/2026";"FE-ARC-000001";"FEPART";"Ana Lopez";120,50;;"folie-stripe"',
     );
     expect(csv.endsWith("\r\n")).toBe(true);
   });

@@ -50,6 +50,15 @@ export class PrismaPublishedEvents extends PublishedEvents {
     });
     return row === null ? null : toPublished(row);
   }
+
+  async addresses(at: Date): Promise<readonly string[]> {
+    const rows = await this.prisma.folieEventEventSlug.findMany({
+      where: { event: { status: { in: [...VISIBLE] }, ...pageOpen(at) } },
+      select: { slug: true },
+      orderBy: { slug: "asc" },
+    });
+    return rows.map(({ slug }) => slug);
+  }
 }
 
 function pageOpen(at: Date): Prisma.FolieEventEventWhereInput {
