@@ -268,6 +268,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/lieux/:id/salles/nouvelle': 'seating_plans:write',
   'folie-event/lieux/:id/salles/:roomId': 'seating_plans:read',
   'folie-event/evenements/:id/seances/:sessionId/plan-de-table': 'seating_plans:read',
+  // Sans `seating_allergies`, la fiche s'ouvre et dit « accès réservé ».
+  'folie-event/evenements/:id/seances/:sessionId/fiche-de-service': 'seating_plans:read',
   'folie-event/themes': 'folie_event_programme:read',
   'folie-event/societes': 'folie_event_settings:read',
   'folie-event/journal': 'folie_event_fiscal:read',

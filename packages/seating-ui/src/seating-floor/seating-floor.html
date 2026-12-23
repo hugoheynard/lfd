@@ -4,16 +4,16 @@
     icon="minus"
     tooltip="Voir plus petit"
     size="lg"
-    [disabled]="zoomIndex() === 0"
-    (clicked)="zoomBy(-1)"
+    [disabled]="wider() === null"
+    (clicked)="zoomTo(wider())"
   />
   <span class="zoom">{{ zoom() }} %</span>
   <fold-button-icon
     icon="plus"
     tooltip="Voir plus grand"
     size="lg"
-    [disabled]="zoomIndex() === lastZoom"
-    (clicked)="zoomBy(1)"
+    [disabled]="closer() === null"
+    (clicked)="zoomTo(closer())"
   />
 </div>
 <div #viewport class="viewport">
@@ -64,6 +64,13 @@
       />
       }
       <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
+      @if (item.celebration !== null) {
+      <g class="celebration" transform="translate(46 -22)" data-celebration>
+        <title>{{ item.celebration }}</title>
+        <circle r="15" />
+        <text font-size="22" dy="0.35em">★</text>
+      </g>
+      }
     </g>
     <g aria-hidden="true">
       @for (chair of item.chairs; track chair.number) {

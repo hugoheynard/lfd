@@ -1,10 +1,15 @@
 import type {
+  SeatingAllergiesView,
+  SeatingAllergyOptionsView,
   SeatingBookingView,
+  SeatingCelebrationView,
   SeatingPartyView,
   SeatingPlanLookupView,
   SeatingPlanTableView,
   SeatingPlanView,
   SeatingRoomView,
+  SeatingServiceGuestView,
+  SeatingServiceSheetView,
   SeatingTableLayout,
 } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
@@ -111,6 +116,68 @@ export function plan(
 export function lookup(held: SeatingPlanView | null): SeatingPlanLookupView {
   const { label, place, categories } = held ?? plan([]);
   return { label, place, categories, plan: held };
+}
+
+export function allergies(change: Partial<SeatingAllergiesView> = {}): SeatingAllergiesView {
+  return { answer: 'unanswered', choices: [], note: '', answeredAt: null, ...change };
+}
+
+/** Sans `allergies` dans `change`, le champ est absent : l'accès est réservé. */
+export function serviceGuest(
+  ref: string,
+  change: Partial<SeatingServiceGuestView> = {},
+): SeatingServiceGuestView {
+  return { ref, name: null, bookingRef: 'A', bookingName: 'Dupont', seatNumber: 1, ...change };
+}
+
+export function celebration(change: Partial<SeatingCelebrationView> = {}): SeatingCelebrationView {
+  return {
+    bookingRef: 'A',
+    bookingName: 'Dupont',
+    kind: 'birthday',
+    note: '',
+    guestRef: null,
+    guestName: null,
+    surprise: false,
+    ...change,
+  };
+}
+
+export function serviceSheet(
+  guests: readonly SeatingServiceGuestView[],
+  change: Partial<SeatingServiceSheetView> = {},
+): SeatingServiceSheetView {
+  return {
+    label: 'Soirée du jeudi',
+    readAt: '2026-01-10T18:42:00.000Z',
+    fingerprint: 'f1',
+    servesMeal: true,
+    allergiesVisible: true,
+    tables: [{ tableId: 't_1', number: 7, guests, celebrations: [] }],
+    unseated: [],
+    unseatedCelebrations: [],
+    totals: [],
+    unansweredCount: 0,
+    ...change,
+  };
+}
+
+export function allergyOptions(): SeatingAllergyOptionsView {
+  return {
+    categories: [
+      {
+        key: 'nuts',
+        label: 'Fruits à coque',
+        entries: [
+          { code: 'hazelnut', label: 'Noisettes' },
+          { code: 'walnut', label: 'Noix' },
+        ],
+      },
+      { key: 'milk', label: 'Lait', entries: [] },
+    ],
+    consentText: 'Nous gardons votre réponse 30 jours.',
+    consentVersion: 'v1',
+  };
 }
 
 export function panelRef() {

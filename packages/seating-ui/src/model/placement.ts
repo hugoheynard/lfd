@@ -159,6 +159,17 @@ export function occupantsOf(plan: SeatingPlanView): ReadonlyMap<string, Occupant
   );
 }
 
+/** Où une réservation fête : à la table de qui est fêté, sinon à sa première table. */
+export function celebrationTableOf(
+  { tables }: SeatingPlanView,
+  { guests }: SeatingBookingView,
+  celebrated: string | null,
+): string | null {
+  const own = guests.find(({ ref }) => ref === celebrated)?.seat;
+  const taken = new Set(guests.map(({ seat }) => seat?.tableId));
+  return own?.tableId ?? tables.find(({ id }) => taken.has(id))?.id ?? null;
+}
+
 export function seatKey(tableKey: string, seatNumber: number): string {
   return `${tableKey}#${seatNumber}`;
 }

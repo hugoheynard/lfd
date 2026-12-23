@@ -10,6 +10,15 @@
   <p description>{{ lookup()?.label }}</p>
   @if (plan()) {
     <div pageActions class="actions">
+      <a
+        foldButton
+        emphasis="outline"
+        icon="list"
+        [routerLink]="['/folie-event/evenements', id(), 'seances', sessionId(), 'fiche-de-service']"
+        data-service-sheet
+      >
+        Fiche de service
+      </a>
       <button
         foldButton
         emphasis="outline"
@@ -63,8 +72,15 @@
               (removed)="removeTable($event)"
             />
           } @else {
+            @if (celebrations() === null) {
+              <fold-callout variant="warning" data-celebrations-missing>
+                Les anniversaires et autres fêtes n’ont pas pu être lus : ouvrez la fiche de
+                service.
+              </fold-callout>
+            }
             <lfd-seating-board
               [plan]="current"
+              [celebrations]="celebrations() ?? []"
               [editable]="canWrite()"
               [busy]="busy()"
               (placed)="place($event)"

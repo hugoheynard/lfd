@@ -1,0 +1,78 @@
+<fold-page-layout title="Fiche de service" separator>
+  <fold-back-link
+    pageEyebrow
+    class="screen-only"
+    icon="arrow-back"
+    label="Plan de table"
+    [routerLink]="['/folie-event/evenements', id(), 'seances', sessionId(), 'plan-de-table']"
+  />
+  <p description>{{ sheet()?.label }}</p>
+  @if (sheet()) {
+    <div pageActions class="actions screen-only">
+      @if (recordsCelebrations() && bookings().length > 0) {
+        <button
+          foldButton
+          emphasis="outline"
+          icon="gift"
+          (click)="askCelebration(null)"
+          data-new-celebration
+        >
+          Signaler une célébration
+        </button>
+      }
+      <button foldButton emphasis="outline" icon="print" (click)="print()" data-print>
+        Imprimer
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la fiche de service…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir cette fiche"
+        subtitle="Cette soirée n’a pas de plan de table, ou elle appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (sheet(); as current) {
+        <div #content class="content" tabindex="-1">
+          @if (changed()) {
+            <fold-callout variant="warning" announce data-changed>
+              La fiche a changé depuis {{ readClock() }}.
+              <button
+                actions
+                foldButton
+                size="sm"
+                class="screen-only"
+                (click)="showNewer()"
+                data-show-newer
+              >
+                Afficher la nouvelle fiche
+              </button>
+            </fold-callout>
+          }
+          @if (rereadFailed()) {
+            <fold-callout variant="alert" announce data-reread-failed>
+              La fiche n’a pas pu être relue : elle date de {{ readClock() }}. Un nouvel essai part
+              toutes les minutes.
+            </fold-callout>
+          }
+          <p class="outcome screen-only" role="status" data-outcome>{{ outcome() }}</p>
+          <lfd-service-sheet
+            [sheet]="current"
+            [recordsAllergies]="recordsAllergies()"
+            [recordsCelebrations]="recordsCelebrations()"
+            (allergiesAsked)="askAllergies($event)"
+            (celebrationAsked)="askCelebration($event)"
+          />
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

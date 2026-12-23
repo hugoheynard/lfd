@@ -6,11 +6,12 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import type { SeatingRoomView } from '@lfd/backoffice-contracts';
 import { type RoomDrawing, RoomEditor } from '@lfd/seating-ui';
 import {
@@ -25,6 +26,7 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import type { HasPendingChanges } from '../../pim/catalogue/product-form/pending-changes.guard';
 import { Gesture } from '../data/gesture';
 import { SeatingApi, venuePlace } from '../data/seating-api';
 
@@ -38,6 +40,8 @@ type LoadState = 'loading' | 'error' | 'ready';
 @Component({
   selector: 'app-fe-seating-room-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Pas de `RouterLink` : il se poserait AUSSI sur `fold-back-link`, qui a déjà le
+  // sien. Un clic partirait deux fois, et la seconde sortie passerait la garde.
   imports: [
     FoldBackLinkComponent,
     FoldButtonComponent,
@@ -47,12 +51,12 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     RoomEditor,
-    RouterLink,
   ],
   templateUrl: './seating-room-page.html',
   styleUrl: './seating-room-page.scss',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class SeatingRoomPage {
+export class SeatingRoomPage implements HasPendingChanges {
   private readonly api = inject(SeatingApi);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
@@ -72,26 +76,58 @@ export class SeatingRoomPage {
   protected readonly archived = computed(() => this.room()?.archived ?? false);
   protected readonly editable = computed(() => this.canWrite() && !this.archived());
 
+  private readonly editor = viewChild(RoomEditor);
+  /** Une salle neuve vient d'être créée : on part vers son adresse, rien ne se perd. */
+  private readonly created = signal(false);
+  private readonly unsaved = computed(
+    () => this.editable() && !this.created() && (this.editor()?.dirty() ?? false),
+  );
+  /** Une sortie a été retenue : la suivante passe, sauf si le dessin a changé depuis. */
+  private readonly warned = linkedSignal({
+    source: () => this.editor()?.draft(),
+    computation: () => false,
+  });
+  protected readonly leaveWarned = computed(() => this.warned() && this.unsaved());
+
   private readonly refusal = viewChild('refusal', { read: ElementRef<HTMLElement> });
+  private readonly leaving = viewChild('leaving', { read: ElementRef<HTMLElement> });
 
   constructor() {
     // Le geste part souvent du bas de la page : son refus vient sous les yeux.
     effect(() => this.refusal()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+    effect(() => this.leaving()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     effect(() => {
       const roomId = this.roomId();
       untracked(() => void this.load(roomId));
     });
   }
 
+  /** La première sortie est retenue et dite ; la seconde passe. */
+  canLeave(): boolean {
+    if (!this.unsaved() || this.warned()) {
+      return true;
+    }
+    this.warned.set(true);
+    return false;
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.unsaved()) {
+      event.preventDefault();
+    }
+  }
+
   async load(roomId = this.roomId()): Promise<void> {
     if (roomId === undefined) {
       this.room.set(null);
+      this.created.set(false);
       this.state.set('ready');
       return;
     }
     this.state.set('loading');
     try {
       this.room.set(await this.api.room(roomId));
+      this.created.set(false);
       this.state.set('ready');
     } catch {
       this.state.set('error');
@@ -108,6 +144,7 @@ export class SeatingRoomPage {
     }
     await this.gesture.run('La salle n’a pas pu être enregistrée : réessayez.', async () => {
       const { id } = await this.api.drawRoom({ place: venuePlace(this.id()), ...drawing });
+      this.created.set(true);
       this.notify.success('Salle enregistrée.');
       await this.router.navigate(['/folie-event/lieux', this.id(), 'salles', id], {
         replaceUrl: true,

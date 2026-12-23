@@ -20,3 +20,15 @@ export { GatherPanel, type GatherPanelData } from "./gather-panel/gather-panel";
 export type { FloorTable } from "./model/geometry";
 export { centimetresOf, metresOf, type RoomDrawing } from "./model/room-draft";
 export { guestCountLabel, seatCountLabel, unitsOf } from "./model/placement";
+export { ServiceSheet } from "./service-sheet/service-sheet";
+export { ServiceGuestLine } from "./service-guest-line/service-guest-line";
+export { CelebrationLine } from "./celebration-line/celebration-line";
+export { AllergiesForm } from "./allergies-form/allergies-form";
+export { CelebrationForm } from "./celebration-form/celebration-form";
+export {
+  celebratingBookingsOf,
+  type CelebratingBooking,
+  celebrationsOf,
+  clockLabel,
+  serviceGuestName,
+} from "./model/service-sheet";

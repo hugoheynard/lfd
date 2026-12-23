@@ -4,7 +4,7 @@ import { GatherPanel, GuestMovePanel, PlacePanel, SeatingBoard } from '@lfd/seat
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { booking, layout, layOutFloor, party, plan } from '../seating-fixtures';
+import { booking, celebration, layout, layOutFloor, party, plan } from '../seating-fixtures';
 
 const TABLES = { t_1: layout(1), t_2: layout(2, { xCm: 700, yCm: 500 }) };
 const ON_TABLE_2 = { clientX: 700, clientY: 500 };
@@ -115,6 +115,17 @@ describe('SeatingBoard', () => {
       tableId: 't_1',
       seatNumber: 3,
     });
+  });
+
+  it('la table qu’on fête suit la réservation, pas la fiche', async () => {
+    const { fixture, root } = await render(plan([booking('A', [['t_1', 1]])], TABLES));
+    fixture.componentRef.setInput('celebrations', [celebration()]);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-table="1"] [data-celebration]')).not.toBeNull();
+    fixture.componentRef.setInput('plan', plan([booking('A', [['t_2', 1]])], TABLES));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-table="1"] [data-celebration]')).toBeNull();
+    expect(root.querySelector('[data-table="2"] [data-celebration]')).not.toBeNull();
   });
 
   it('réunit la réservation avec celles choisies', async () => {

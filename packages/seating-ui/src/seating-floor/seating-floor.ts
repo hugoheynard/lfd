@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -49,6 +50,7 @@ interface DrawnTable {
   readonly table: FloorTable;
   readonly chairs: readonly DrawnChair[];
   readonly aimed: boolean;
+  readonly celebration: string | null;
   readonly label: string;
 }
 
@@ -72,7 +74,13 @@ const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le silence après lequel un déplacement au clavier part. */
 const QUIET_MS = 500;
-const ZOOMS = [100, 150, 200, 300] as const;
+const WHOLE_ROOM = 100;
+const ZOOMS = [WHOLE_ROOM, 150, 200, 300] as const;
+/** La plus petite cible qu'un doigt atteint sans hésiter, en pixels. */
+const TOUCH_TARGET_PX = 44;
+/** Près du bord, un glisser fait défiler la salle agrandie. */
+const EDGE_PX = 40;
+const EDGE_STEP_PX = 16;
 
 const ARROWS: Readonly<Record<string, FloorPoint>> = {
   ArrowLeft: { xCm: -1, yCm: 0 },
@@ -105,6 +113,8 @@ export class SeatingFloor {
   readonly selectedKey = input<string | null>(null);
   /** Les numéros des tables à signaler ; l'hôte dit pourquoi en toutes lettres. */
   readonly flagged = input<ReadonlySet<number>>(new Set());
+  /** Ce qu'on fête, par clé de table. */
+  readonly celebrating = input<ReadonlyMap<string, string>>(new Map());
   readonly label = input("La salle");
 
   readonly tableSelected = output<string>();
@@ -115,9 +125,33 @@ export class SeatingFloor {
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport");
 
   protected readonly chairRadius = CHAIR_CM / 2;
-  protected readonly zoomIndex = signal(0);
-  protected readonly zoom = computed(() => ZOOMS[this.zoomIndex()] ?? ZOOMS[0]);
-  protected readonly lastZoom = ZOOMS.length - 1;
+  /** La largeur du cadre sur un écran tactile ; `null` : à la souris, ou pas encore mesurée. */
+  private readonly touchWidthPx = signal<number | null>(null);
+  /** Le zoom qui donne à une chaise la taille d'un doigt. */
+  private readonly touchZoom = computed(() => {
+    const width = this.touchWidthPx();
+    return width === null
+      ? WHOLE_ROOM
+      : Math.max(
+          WHOLE_ROOM,
+          Math.ceil((WHOLE_ROOM * TOUCH_TARGET_PX * this.view().width) / (CHAIR_CM * width)),
+        );
+  });
+  private readonly zooms = computed(() =>
+    [...new Set([...ZOOMS, this.touchZoom()])].sort((a, b) => a - b),
+  );
+  /** `null` : personne n'a touché au zoom, il suit l'écran. */
+  private readonly chosenZoom = signal<number | null>(null);
+  protected readonly zoom = computed(() => this.chosenZoom() ?? this.touchZoom());
+  protected readonly closer = computed(
+    () => this.zooms().find((zoom) => zoom > this.zoom()) ?? null,
+  );
+  protected readonly wider = computed(
+    () =>
+      this.zooms()
+        .filter((zoom) => zoom < this.zoom())
+        .at(-1) ?? null,
+  );
 
   private readonly moving = linkedSignal<readonly FloorTable[], TableMove | null>({
     source: () => this.tables(),
@@ -163,15 +197,38 @@ export class SeatingFloor {
         occupant: occupants.get(seatKey(table.key, chair.number)) ?? null,
         aimed: aimed && aim.seatNumber === chair.number,
       }));
-      return { table, chairs, aimed, label: this.nameOf(table, chairs) };
+      const celebration = this.celebrating().get(table.key) ?? null;
+      return { table, chairs, aimed, celebration, label: this.nameOf(table, chairs, celebration) };
     });
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.quiet));
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => clearTimeout(this.quiet));
+    afterNextRender(() => this.followTouchScreen(destroyRef));
   }
 
-  private nameOf(table: FloorTable, chairs: readonly DrawnChair[]): string {
+  /** Une tablette qu'on tourne garde des chaises à la taille d'un doigt. */
+  private followTouchScreen(destroyRef: DestroyRef): void {
+    if (typeof matchMedia !== "function" || !matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
+    const { nativeElement } = this.viewport();
+    const measure = (): void => {
+      const width = nativeElement.clientWidth;
+      this.touchWidthPx.set(width === 0 ? null : width);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nativeElement);
+    destroyRef.onDestroy(() => observer.disconnect());
+  }
+
+  private nameOf(
+    table: FloorTable,
+    chairs: readonly DrawnChair[],
+    celebration: string | null,
+  ): string {
     const taken = chairs.filter(({ occupant }) => occupant !== null).length;
     const shape = table.shape === "round" ? "ronde" : "rectangulaire";
     const parts = [
@@ -181,15 +238,21 @@ export class SeatingFloor {
         ? `${taken} places prises sur ${table.seats}`
         : `${table.seats} places`,
     ];
-    return [...parts, ...(this.flagged().has(table.number) ? ["à vérifier"] : [])].join(", ");
+    return [
+      ...parts,
+      ...(celebration === null ? [] : [`on y fête : ${celebration}`]),
+      ...(this.flagged().has(table.number) ? ["à vérifier"] : []),
+    ].join(", ");
   }
 
   protected transformOf({ xCm, yCm }: FloorPoint, rotationDeg = 0): string {
     return `translate(${xCm} ${yCm}) rotate(${rotationDeg})`;
   }
 
-  protected zoomBy(step: 1 | -1): void {
-    this.zoomIndex.update((index) => Math.min(Math.max(index + step, 0), this.lastZoom));
+  protected zoomTo(zoom: number | null): void {
+    if (zoom !== null) {
+      this.chosenZoom.set(zoom);
+    }
   }
 
   /** Ce qu'un dépôt venu de la liste viserait ici ; `null` : hors de toute table. */
@@ -206,7 +269,20 @@ export class SeatingFloor {
 
   /** Montre ce qu'un dépôt viserait ; `null` : plus rien. */
   aimAt(spot: PointerSpot | null): void {
+    if (spot !== null) {
+      this.scrollNear(spot);
+    }
     this.aim.set(spot === null ? null : this.targetAt(spot));
+  }
+
+  /** Agrandie, la salle dépasse son cadre : un dépôt doit pouvoir atteindre le reste. */
+  private scrollNear({ clientX, clientY }: PointerSpot): void {
+    const { nativeElement } = this.viewport();
+    const { left, right, top, bottom } = nativeElement.getBoundingClientRect();
+    if (clientX >= left && clientX <= right && clientY >= top && clientY <= bottom) {
+      nativeElement.scrollLeft += edgeStep(clientX, left, right);
+      nativeElement.scrollTop += edgeStep(clientY, top, bottom);
+    }
   }
 
   private pointAt({ clientX, clientY }: PointerSpot): FloorPoint | null {
@@ -259,6 +335,12 @@ export class SeatingFloor {
       }
       this.dragging = true;
     }
+    if (held.grab.kind === "table") {
+      this.scrollNear(event);
+    } else {
+      this.aimAt(event);
+    }
+    // Lu après le défilement : la salle a pu glisser sous le doigt.
     const point = this.pointAt(event);
     if (point === null) {
       return;
@@ -270,7 +352,6 @@ export class SeatingFloor {
       });
     } else {
       this.ghost.set({ ...point, initials: held.grab.occupant.initials });
-      this.aimAt(event);
     }
   }
 
@@ -362,6 +443,13 @@ export class SeatingFloor {
       this.tableMoved.emit(move);
     }
   }
+}
+
+function edgeStep(at: number, low: number, high: number): number {
+  if (at - low < EDGE_PX) {
+    return -EDGE_STEP_PX;
+  }
+  return high - at < EDGE_PX ? EDGE_STEP_PX : 0;
 }
 
 function snapped(value: number): number {

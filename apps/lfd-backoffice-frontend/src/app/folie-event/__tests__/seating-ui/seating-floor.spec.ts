@@ -119,6 +119,32 @@ describe('SeatingFloor', () => {
     expect(selected).toHaveBeenLastCalledWith('b');
   });
 
+  it('dit ce qu’on fête à une table', async () => {
+    const { fixture, root } = await render('place');
+    fixture.componentRef.setInput('celebrating', new Map([['b', 'Mariage']]));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('[data-celebration]')).toHaveLength(1);
+    expect(pick(root, '[data-table="2"]').getAttribute('aria-label')).toContain(
+      'on y fête : Mariage',
+    );
+  });
+
+  it('au doigt, s’ouvre au zoom où une chaise fait 44 pixels', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(560);
+    const { root } = await render('draw');
+    // La salle et son air font 1120 cm : à 200 %, un centimètre vaut un pixel.
+    expect(root.querySelector('.zoom')?.textContent).toContain('200 %');
+    vi.unstubAllGlobals();
+  });
+
   it('des tables rendues neuves effacent un déplacement refusé', async () => {
     const { fixture, root, send } = await render('draw');
     await send('[data-table="1"]', new KeyboardEvent('keydown', { key: 'ArrowRight' }));

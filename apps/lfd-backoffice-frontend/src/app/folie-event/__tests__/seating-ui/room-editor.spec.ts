@@ -18,6 +18,7 @@ describe('RoomEditor', () => {
   it('rend la salle entière, en centimètres et sans clé d’écran', async () => {
     const { editor, saved } = await render(null);
     expect(editor.canSave()).toBe(false);
+    expect(editor.dirty()).toBe(false);
     editor.set({ name: ' Orangerie ', width: 12.5, length: 8 });
     editor.add(layout(1));
     editor.save();

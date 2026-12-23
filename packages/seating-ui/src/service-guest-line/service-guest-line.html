@@ -1,0 +1,41 @@
+<div class="line" [attr.data-service-guest]="guest().ref">
+  <span class="seat">
+    {{ guest().seatNumber === null ? "Sans place" : "Place " + guest().seatNumber }}
+  </span>
+  <span class="name">
+    {{ name() }} @if (booking(); as held) {
+    <span class="muted">réservation {{ held }}</span>
+    }
+  </span>
+  <span class="allergies" [attr.data-allergies]="allergies().kind">
+    <span class="caption">Allergies :</span>
+    @switch (allergies().kind) { @case ("restricted") {
+    <em class="muted">Accès réservé</em>
+    } @case ("unanswered") {
+    <fold-badge class="unanswered" radius="square" variant="warning" content="Sans réponse" />
+    } @case ("none") { Aucune } } @if (allergies(); as answer) { @if (answer.kind === "declared") {
+    <span class="declared">
+      @if (answer.labels.length > 0) {
+      <strong>{{ answer.labels.join(", ") }}</strong>
+      } @if (answer.note !== "") {
+      <strong class="note">Précision : {{ answer.note }}</strong>
+      }
+    </span>
+    } }
+  </span>
+  @if (editable()) {
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    class="screen-only"
+    [attr.aria-label]="'Saisir les allergies de ' + name()"
+    (click)="allergiesAsked.emit(guest())"
+    data-record-allergies
+  >
+    Allergies…
+  </button>
+  }
+</div>

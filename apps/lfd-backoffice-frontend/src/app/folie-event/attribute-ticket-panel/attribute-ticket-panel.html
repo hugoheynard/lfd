@@ -7,6 +7,18 @@
     </fold-callout>
     <fold-input label="Nom" required [(value)]="name" />
     <fold-input label="E-mail" hint="Facultatif." [(value)]="email" />
+    @if (asksWho()) {
+      <fold-listbox
+        label="Qu’est-ce qui change ?"
+        placeholder="Choisir"
+        required
+        hint="Si une autre personne vient, les allergies déclarées pour ce billet s’effacent."
+        [options]="identities()"
+        [value]="identity()"
+        (selectionChange)="identity.set($event)"
+        data-identity
+      />
+    }
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
     }

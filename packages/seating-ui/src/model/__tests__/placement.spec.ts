@@ -6,6 +6,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import {
+  celebrationTableOf,
   guestName,
   initialsOf,
   isPlaced,
@@ -183,5 +184,17 @@ describe("les noms", () => {
     expect(matches([held], "reservation")).toBe(true);
     expect(matches([held], "")).toBe(true);
     expect(matches([held], "durand")).toBe(false);
+  });
+});
+
+describe("celebrationTableOf", () => {
+  const split = booking("A", [["u", 1], ["t", 2], null]);
+  const held = plan([split], { t: 4, u: 4 });
+
+  it("à la table de qui est fêté, sinon à la première de la réservation", () => {
+    expect(celebrationTableOf(held, split, "A1")).toBe("u");
+    expect(celebrationTableOf(held, split, "A3")).toBe("t");
+    expect(celebrationTableOf(held, split, null)).toBe("t");
+    expect(celebrationTableOf(held, booking("B", [null]), null)).toBeNull();
   });
 });

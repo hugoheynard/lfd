@@ -29,6 +29,7 @@
       @for (unit of shown(); track unit.key) {
       <lfd-unit-card
         [unit]="unit"
+        [celebrations]="celebrationByBooking()"
         [editable]="editable()"
         [busy]="busy()"
         (dragged)="carry($event)"
@@ -70,6 +71,7 @@
       [tables]="tables()"
       [occupants]="occupants()"
       [labels]="labels()"
+      [celebrating]="celebrating()"
       [editable]="canAct()"
       [selectedKey]="tableId()"
       (tableSelected)="tableId.set($event)"
@@ -78,6 +80,7 @@
     @if (table(); as chosen) {
     <lfd-table-seats
       [table]="chosen"
+      [celebrations]="tableCelebrations()"
       [occupants]="occupants()"
       [editable]="editable()"
       [busy]="busy()"

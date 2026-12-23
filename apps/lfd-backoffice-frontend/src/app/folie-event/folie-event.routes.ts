@@ -1,6 +1,7 @@
 import { type Routes } from '@angular/router';
 
 import { permissionGuard } from '../auth/permission.guard';
+import { pendingChangesGuard } from '../pim/catalogue/product-form/pending-changes.guard';
 
 const PROGRAMME_READ = permissionGuard('folie_event_programme:read');
 const PROGRAMME_WRITE = permissionGuard('folie_event_programme:write');
@@ -62,6 +63,13 @@ export const folieEventRoutes: Routes = [
       import('./seating-plan-page/seating-plan-page').then((m) => m.SeatingPlanPage),
   },
   {
+    path: 'evenements/:id/seances/:sessionId/fiche-de-service',
+    canActivate: [SEATING_READ],
+    title: 'Fiche de service — Folie Events',
+    loadComponent: () =>
+      import('./seating-service-page/seating-service-page').then((m) => m.SeatingServicePage),
+  },
+  {
     path: 'rendez-vous',
     canActivate: [PROGRAMME_READ],
     title: 'Rendez-vous — Folie Events',
@@ -107,6 +115,7 @@ export const folieEventRoutes: Routes = [
   {
     path: 'lieux/:id/salles/nouvelle',
     canActivate: [SEATING_WRITE],
+    canDeactivate: [pendingChangesGuard],
     title: 'Nouvelle salle — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
@@ -114,6 +123,7 @@ export const folieEventRoutes: Routes = [
   {
     path: 'lieux/:id/salles/:roomId',
     canActivate: [SEATING_READ],
+    canDeactivate: [pendingChangesGuard],
     title: 'Salle — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),

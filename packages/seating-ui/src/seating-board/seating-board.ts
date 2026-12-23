@@ -13,6 +13,7 @@ import {
 import type {
   MoveSeatingGuestPayload,
   PlaceSeatingBookingsPayload,
+  SeatingCelebrationView,
   SeatingPlanView,
 } from "@lfd/backoffice-contracts";
 import {
@@ -33,6 +34,7 @@ import {
 } from "../guest-move-panel/guest-move-panel";
 import type { DropTarget } from "../model/geometry";
 import {
+  celebrationTableOf,
   guestCountLabel,
   guestName,
   isPlaced,
@@ -48,6 +50,7 @@ import {
   tablesLabel,
   unitsOf,
 } from "../model/placement";
+import { celebrationBadge } from "../model/service-sheet";
 import { PlacePanel, type PlacePanelData } from "../place-panel/place-panel";
 import type { PointerSpot } from "../pointer-drag/pointer-drag";
 import { type FloorLabels, type GuestDrop, SeatingFloor } from "../seating-floor/seating-floor";
@@ -95,6 +98,8 @@ export class SeatingBoard {
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
 
+  readonly celebrations = input<readonly SeatingCelebrationView[]>([]);
+
   readonly placed = output<PlaceSeatingBookingsPayload>();
   readonly guestMoved = output<MoveSeatingGuestPayload>();
   readonly released = output<readonly string[]>();
@@ -124,6 +129,33 @@ export class SeatingBoard {
   protected readonly occupants = computed(() => occupantsOf(this.plan()));
   protected readonly table = computed(
     () => this.plan().tables.find(({ id }) => id === this.tableId()) ?? null,
+  );
+
+  protected readonly celebrationByBooking = computed(
+    () => new Map(this.celebrations().map((held) => [held.bookingRef, held])),
+  );
+  /** D'après les places du plan, et non celles de la fiche, lue une seule fois. */
+  private readonly celebrationsByTable = computed(() => {
+    const byTable = new Map<string, readonly SeatingCelebrationView[]>();
+    for (const booking of this.plan().bookings) {
+      const held = this.celebrationByBooking().get(booking.ref);
+      const id = held && celebrationTableOf(this.plan(), booking, held.guestRef);
+      if (held && id) {
+        byTable.set(id, [...(byTable.get(id) ?? []), held]);
+      }
+    }
+    return byTable;
+  });
+  protected readonly celebrating = computed(
+    () =>
+      new Map(
+        [...this.celebrationsByTable()].map(
+          ([id, held]) => [id, held.map(celebrationBadge).join(", ")] as const,
+        ),
+      ),
+  );
+  protected readonly tableCelebrations = computed(
+    () => this.celebrationsByTable().get(this.tableId() ?? "") ?? [],
   );
 
   private readonly units = computed(() => unitsOf(this.plan()));

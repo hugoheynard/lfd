@@ -77,9 +77,12 @@ export class RoomEditor {
       ? null
       : { name: name.trim(), widthCm, lengthCm, tables: tables.map(layoutOf) };
   });
+  /** Quitter perdrait quelque chose, même un dessin encore impossible à enregistrer. */
   readonly dirty = computed(() => {
     const drawing = this.drawing();
-    return drawing === null || !sameDrawing(drawing, this.held());
+    return drawing === null
+      ? !sameDraft(this.draft(), draftOf(this.held()))
+      : !sameDrawing(drawing, this.held());
   });
   readonly canSave = computed(
     () => this.editable() && !this.busy() && this.dirty() && this.drawing() !== null,
@@ -128,6 +131,12 @@ function draftOf({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDraft {
 /** L'ordre des tables ne compte pas : le serveur les rend triées par numéro. */
 function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
   return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+}
+
+function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
+  const plain = ({ name, width, length, tables }: RoomDraft): string =>
+    JSON.stringify({ name, width, length, tables: tables.map(layoutOf) });
+  return plain(a) === plain(b);
 }
 
 function sorted({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {

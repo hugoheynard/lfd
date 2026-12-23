@@ -1,0 +1,28 @@
+<div class="line" [attr.data-celebration]="celebration().bookingRef">
+  <fold-badge radius="square" variant="accent" [content]="label()" />
+  <div class="words">
+    <strong>{{ who() }}</strong>
+    @if (celebration().note !== "") {
+    <span class="note">{{ celebration().note }}</span>
+    } @if (celebration().surprise) {
+    <strong class="surprise" data-surprise>
+      C’est une surprise : n’en parlez à personne de la tablée.
+    </strong>
+    }
+  </div>
+  @if (editable()) {
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    class="screen-only"
+    [attr.aria-label]="'Modifier la célébration de ' + celebration().bookingName"
+    (click)="changeAsked.emit(celebration().bookingRef)"
+    data-change-celebration
+  >
+    Modifier…
+  </button>
+  }
+</div>

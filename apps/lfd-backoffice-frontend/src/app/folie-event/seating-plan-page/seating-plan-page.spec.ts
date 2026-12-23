@@ -5,7 +5,15 @@ import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
-import { booking, layout, lookup, plan, room } from '../__tests__/seating-fixtures';
+import {
+  booking,
+  celebration,
+  layout,
+  lookup,
+  plan,
+  room,
+  serviceSheet,
+} from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
 import { SeatingSettingsPanel } from '../seating-settings-panel/seating-settings-panel';
 import { SeatingPlanPage } from './seating-plan-page';
@@ -17,6 +25,9 @@ const PLACEMENT = { bookingRefs: ['A'], tableIds: ['t_1'] };
 async function render(held: SeatingPlanView | null, granted = WRITE) {
   const api = {
     plan: vi.fn(async () => lookup(held)),
+    serviceSheet: vi.fn(async () =>
+      serviceSheet([], { unseatedCelebrations: [celebration({ surprise: true })] }),
+    ),
     rooms: vi.fn(async () => [room(), room({ id: 'old', archived: true })]),
     openPlan: vi.fn(async () => undefined),
     place: vi.fn(async (): Promise<void> => undefined),
@@ -79,6 +90,22 @@ describe('SeatingPlanPage', () => {
     );
     expect(root.querySelector('[data-booking="B"]')).not.toBeNull();
     expect(root.querySelector('[data-outcome]')?.textContent).toBe('');
+  });
+
+  it('les célébrations de la fiche se voient sur le plan', async () => {
+    const { root } = await render(plan([booking('A', [null])]));
+    expect(root.querySelector('[data-booking="A"] [data-celebration]')?.textContent).toContain(
+      'Anniversaire, surprise',
+    );
+  });
+
+  it('sans la fiche, le plan reste utilisable et le dit', async () => {
+    const { fixture, page, root, api } = await render(plan([booking('A', [null])]));
+    api.serviceSheet.mockRejectedValueOnce(new Error('réseau'));
+    await page.load();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-celebrations-missing]')).not.toBeNull();
+    expect(root.querySelector('lfd-seating-board')).not.toBeNull();
   });
 
   it('un geste attend la relecture du précédent', async () => {

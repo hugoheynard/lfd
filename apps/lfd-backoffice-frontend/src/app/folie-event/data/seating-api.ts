@@ -10,10 +10,14 @@ import type {
   MoveSeatingGuestPayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
+  RecordSeatingAllergiesPayload,
+  RecordSeatingCelebrationPayload,
   ReleaseSeatingBookingsPayload,
+  SeatingAllergyOptionsView,
   SeatingPlanLookupView,
   SeatingPlanSettingsPayload,
   SeatingRoomView,
+  SeatingServiceSheetView,
   SeatingSubjectRef,
   SeatingTableLayout,
 } from '@lfd/backoffice-contracts';
@@ -92,8 +96,8 @@ export class SeatingApi {
     return this.put([...planPath(subject), 'tables', id], table);
   }
 
-  async removeTable(subject: SeatingSubjectRef, id: string): Promise<void> {
-    await firstValueFrom(this.http.delete<void>(urlOf([...planPath(subject), 'tables', id])));
+  removeTable(subject: SeatingSubjectRef, id: string): Promise<void> {
+    return this.erase([...planPath(subject), 'tables', id]);
   }
 
   place(subject: SeatingSubjectRef, payload: PlaceSeatingBookingsPayload): Promise<void> {
@@ -126,6 +130,43 @@ export class SeatingApi {
     payload: DetachSeatingBookingPayload,
   ): Promise<void> {
     return this.post([...planPath(subject), 'parties', partyId, 'detachments'], payload);
+  }
+
+  serviceSheet(subject: SeatingSubjectRef): Promise<SeatingServiceSheetView> {
+    return firstValueFrom(
+      this.http.get<SeatingServiceSheetView>(urlOf([...planPath(subject), 'service-sheet'])),
+    );
+  }
+
+  allergyOptions(subject: SeatingSubjectRef): Promise<SeatingAllergyOptionsView> {
+    return firstValueFrom(
+      this.http.get<SeatingAllergyOptionsView>(urlOf([...planPath(subject), 'allergy-options'])),
+    );
+  }
+
+  /** Une donnée de santé part dans le corps, jamais dans l'adresse. */
+  recordAllergies(
+    subject: SeatingSubjectRef,
+    guestRef: string,
+    payload: RecordSeatingAllergiesPayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'guests', guestRef, 'allergies'], payload);
+  }
+
+  eraseAllergies(subject: SeatingSubjectRef, guestRef: string): Promise<void> {
+    return this.erase([...planPath(subject), 'guests', guestRef, 'allergies']);
+  }
+
+  recordCelebration(
+    subject: SeatingSubjectRef,
+    bookingRef: string,
+    payload: RecordSeatingCelebrationPayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'bookings', bookingRef, 'celebration'], payload);
+  }
+
+  eraseCelebration(subject: SeatingSubjectRef, bookingRef: string): Promise<void> {
+    return this.erase([...planPath(subject), 'bookings', bookingRef, 'celebration']);
   }
 
   /** La clé tient à l'adresse ET au contenu : corriger la saisie est une autre intention. */
@@ -161,9 +202,15 @@ export class SeatingApi {
       | CorrectSeatingRoomPayload
       | SeatingPlanSettingsPayload
       | SeatingTableLayout
-      | LockSeatingPartyPayload,
+      | LockSeatingPartyPayload
+      | RecordSeatingAllergiesPayload
+      | RecordSeatingCelebrationPayload,
   ): Promise<void> {
     await firstValueFrom(this.http.put<void>(urlOf(path), body));
+  }
+
+  private async erase(path: readonly string[]): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(urlOf(path)));
   }
 }
 

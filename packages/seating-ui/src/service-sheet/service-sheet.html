@@ -1,0 +1,100 @@
+<p class="reading" data-read-at>Fiche lue le {{ readAt() }}.</p>
+@if (healthData()) {
+<p class="health" data-health>Données de santé, à détruire après le service.</p>
+} @if (!sheet().servesMeal) {
+<fold-callout variant="info" data-no-meal>
+  Les réglages du plan disent qu’on ne sert pas de repas ce soir-là. Si la cuisine sert, cochez « On
+  sert un repas ».
+</fold-callout>
+} @if (empty()) {
+<fold-empty-state
+  title="Aucun convive à table"
+  subtitle="La fiche se remplit avec les réservations à table."
+/>
+} @else { @for (table of sheet().tables; track table.tableId) {
+<div class="block" [attr.data-service-table]="table.number">
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        [title]="'Table ' + table.number"
+        [subtitle]="table.guests.length === 0 ? 'Personne.' : guestCountLabel(table.guests.length)"
+      />
+      @for (celebration of table.celebrations; track celebration.bookingRef) {
+      <lfd-celebration-line
+        [celebration]="celebration"
+        [editable]="recordsCelebrations()"
+        (changeAsked)="celebrationAsked.emit($event)"
+      />
+      } @if (table.guests.length > 0) {
+      <ol class="guests" [attr.aria-label]="'Convives de la table ' + table.number">
+        @for (guest of table.guests; track guest.ref) {
+        <li class="guest">
+          <lfd-service-guest-line
+            [guest]="guest"
+            [editable]="canRecord(guest)"
+            (allergiesAsked)="allergiesAsked.emit($event)"
+          />
+        </li>
+        }
+      </ol>
+      }
+    </div>
+  </fold-card>
+</div>
+} @if (sheet().unseated.length > 0 || sheet().unseatedCelebrations.length > 0) {
+<div class="block" data-unseated>
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Pas encore placés"
+        [subtitle]="guestCountLabel(sheet().unseated.length)"
+      />
+      @for (celebration of sheet().unseatedCelebrations; track celebration.bookingRef) {
+      <lfd-celebration-line
+        [celebration]="celebration"
+        [editable]="recordsCelebrations()"
+        (changeAsked)="celebrationAsked.emit($event)"
+      />
+      }
+      <ul class="guests" aria-label="Convives sans place">
+        @for (guest of sheet().unseated; track guest.ref) {
+        <li class="guest">
+          <lfd-service-guest-line
+            [guest]="guest"
+            [editable]="canRecord(guest)"
+            (allergiesAsked)="allergiesAsked.emit($event)"
+          />
+        </li>
+        }
+      </ul>
+    </div>
+  </fold-card>
+</div>
+}
+<div class="block" data-totals>
+  <fold-card>
+    <div class="content">
+      <fold-element-title variant="title" title="Total des allergies" />
+      @if (sheet().unansweredCount === null) {
+      <p class="line"><em>Accès réservé</em> : votre compte ne montre pas les allergies.</p>
+      } @else { @if (unanswered(); as message) {
+      <fold-callout [variant]="sheet().servesMeal ? 'warning' : 'info'" data-unanswered
+        >{{ message }}</fold-callout
+      >
+      } @if (sheet().totals.length > 0) {
+      <ul class="totals">
+        @for (total of sheet().totals; track total.label) {
+        <li><strong>{{ total.label }}</strong> : {{ guestCountLabel(total.guestCount) }}</li>
+        }
+      </ul>
+      } @else if (offList() === null) {
+      <p class="line" data-nothing>{{ nothingDeclared() }}</p>
+      } @if (offList(); as message) {
+      <p class="line" data-off-list>{{ message }}</p>
+      } }
+    </div>
+  </fold-card>
+</div>
+}

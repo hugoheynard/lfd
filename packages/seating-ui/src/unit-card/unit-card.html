@@ -99,7 +99,15 @@
       </fold-dropdown>
       }
     </div>
-    @if (isOpen(booking.ref)) {
+    @if (celebrationOf(booking.ref); as occasion) {
+    <fold-badge
+      class="occasion"
+      radius="square"
+      variant="accent"
+      [content]="occasion"
+      data-celebration
+    />
+    } @if (isOpen(booking.ref)) {
     <ul class="guests">
       @for (guest of booking.guests; track guest.ref) {
       <li

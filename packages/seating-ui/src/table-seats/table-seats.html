@@ -5,6 +5,9 @@
       [title]="'Table ' + table().number"
       [subtitle]="summary()"
     />
+    @for (celebration of celebrations(); track celebration.bookingRef) {
+    <lfd-celebration-line [celebration]="celebration" />
+    }
     <ol class="seats">
       @for (seat of seats(); track seat.number) {
       <li class="seat" [attr.data-seat-line]="seat.number">

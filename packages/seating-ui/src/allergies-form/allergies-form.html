@@ -1,0 +1,72 @@
+<form class="content" [id]="formId()" (submit)="$event.preventDefault(); submit()">
+  <fold-listbox
+    label="Sa réponse"
+    placeholder="Choisir une réponse"
+    required
+    [options]="answers"
+    [disabled]="disabled()"
+    [value]="draft().answer"
+    (selectionChange)="set({ answer: $event })"
+    data-answer
+  />
+  @if (draft().answer === "declared") {
+  <fold-fieldset
+    legend="À quoi ?"
+    hint="Cochez une famille entière, ou seulement ce qui la concerne."
+    [disabled]="disabled()"
+  >
+    @for (family of options().categories; track family.key) {
+    <div class="family" role="group" [attr.aria-label]="family.label">
+      <fold-checkbox
+        [label]="family.label"
+        [checked]="isHeld('category', family.key)"
+        (checkedChange)="toggle({ kind: 'category', key: family.key }, $event, family)"
+        [attr.data-family]="family.key"
+      />
+      @if (family.entries.length > 0) {
+      <div class="entries">
+        @if (isHeld("category", family.key)) {
+        <span class="covered">Toute la famille est comptée.</span>
+        } @else { @for (entry of family.entries; track entry.code) {
+        <fold-checkbox
+          size="sm"
+          [label]="entry.label"
+          [checked]="isHeld('entry', entry.code)"
+          (checkedChange)="toggle({ kind: 'entry', key: entry.code }, $event)"
+          [attr.data-entry]="entry.code"
+        />
+        } }
+      </div>
+      }
+    </div>
+    } @for (choice of retired(); track choice.kind + choice.key) {
+    <fold-checkbox
+      [label]="choice.label"
+      hint="La liste ne la propose plus : décochez-la, et écrivez-la en précision."
+      [checked]="isHeld(choice.kind, choice.key)"
+      (checkedChange)="toggle(choice, $event)"
+      [attr.data-retired]="choice.key"
+    />
+    }
+  </fold-fieldset>
+  <fold-textarea
+    label="Précision"
+    hint="Une allergie hors de la liste, ou ce que la cuisine doit savoir."
+    optional
+    [rows]="3"
+    [disabled]="disabled()"
+    [value]="draft().note"
+    (valueChange)="set({ note: $event })"
+  />
+  }
+  <fold-fieldset legend="Son accord" [disabled]="disabled()">
+    <p class="consent" data-consent-text>{{ options().consentText }}</p>
+    <fold-checkbox
+      label="J’ai lu ce texte à la personne, et elle est d’accord."
+      required
+      [checked]="draft().consent"
+      (checkedChange)="set({ consent: $event })"
+      data-consent
+    />
+  </fold-fieldset>
+</form>

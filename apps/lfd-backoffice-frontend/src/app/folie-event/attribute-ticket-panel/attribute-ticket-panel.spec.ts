@@ -61,6 +61,37 @@ describe('AttributeTicketPanel', () => {
     expect(attributeTicket).toHaveBeenCalledExactlyOnceWith('tk_1', { attendee: null });
   });
 
+  it('un nom changé demande si c’est la même personne, sans rien présumer', async () => {
+    const { fixture, panel, root, attributeTicket } = await render({ name: 'Mari', email: null });
+    expect(root.querySelector('[data-identity]')).toBeNull();
+    panel.name.set('Marie');
+    await fixture.whenStable();
+    expect(root.querySelector('[data-identity]')).not.toBeNull();
+    await panel.submit();
+    expect(attributeTicket).not.toHaveBeenCalled();
+    panel.identity.set('same');
+    await panel.submit();
+    panel.identity.set('other');
+    await panel.submit();
+    const attendee = { name: 'Marie', email: null };
+    expect(attributeTicket.mock.calls).toEqual([
+      ['tk_1', { attendee, samePerson: true }],
+      ['tk_1', { attendee, samePerson: false }],
+    ]);
+  });
+
+  it('une adresse seule changée demande aussi : deux Marie sont deux personnes', async () => {
+    const { panel, attributeTicket } = await render({ name: 'Marie', email: 'm@test.fr' });
+    panel.email.set('marie@test.fr');
+    expect(panel.canSubmit()).toBe(false);
+    panel.identity.set('same');
+    await panel.submit();
+    expect(attributeTicket).toHaveBeenCalledExactlyOnceWith('tk_1', {
+      attendee: { name: 'Marie', email: 'marie@test.fr' },
+      samePerson: true,
+    });
+  });
+
   it('garde le refus de l’API dans le panneau', async () => {
     const { fixture, panel, root, attributeTicket, close } = await render();
     attributeTicket.mockRejectedValueOnce(refusal('Ce billet est déjà entré.'));

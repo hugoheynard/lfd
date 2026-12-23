@@ -53,6 +53,10 @@
   overflow-wrap: anywhere;
 }
 
+.occasion {
+  align-self: flex-start;
+}
+
 .guests {
   display: flex;
   flex-direction: column;

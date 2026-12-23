@@ -5,8 +5,10 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
 } from '@angular/core';
 import type {
+  AttributeFolieEventTicketPayload,
   FolieEventGuestTicketView,
   FolieEventTicketAttendee,
 } from '@lfd/backoffice-contracts';
@@ -14,6 +16,7 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldInputComponent,
+  FoldListboxComponent,
   FoldPanelBodyComponent,
   type FoldPanelDefaults,
   FoldPanelFooterComponent,
@@ -32,6 +35,9 @@ export interface AttributeTicketPanelData {
   readonly ticket: FolieEventGuestTicketView;
 }
 
+/** La même personne, mieux écrite, ou quelqu'un d'autre. */
+type Identity = 'same' | 'other';
+
 /** **Dire qui vient avec un billet**, ou retirer le nom. Ferme sur `true`. */
 @Component({
   selector: 'app-fe-attribute-ticket-panel',
@@ -40,6 +46,7 @@ export interface AttributeTicketPanelData {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldInputComponent,
+    FoldListboxComponent,
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
@@ -58,7 +65,30 @@ export class AttributeTicketPanel {
   readonly data = input.required<AttributeTicketPanelData>();
   readonly name = linkedSignal(() => this.data().ticket.attendee?.name ?? '');
   readonly email = linkedSignal(() => this.data().ticket.attendee?.email ?? '');
-  readonly canSubmit = computed(() => this.name().trim() !== '' && !this.gesture.busy());
+  private readonly typed = computed<FolieEventTicketAttendee>(() => {
+    const email = this.email().trim();
+    return { name: this.name().trim(), email: email === '' ? null : email };
+  });
+  private readonly renamed = computed(
+    () => this.typed().name !== this.data().ticket.attendee?.name,
+  );
+  /** Deux « Marie » sont deux personnes : l'écran demande, il ne compare pas des noms. */
+  protected readonly asksWho = computed(() => {
+    const { attendee } = this.data().ticket;
+    const { name, email } = this.typed();
+    return attendee !== null && name !== '' && (this.renamed() || email !== attendee.email);
+  });
+  protected readonly identities = computed<readonly { value: Identity; label: string }[]>(() => [
+    { value: 'same', label: this.renamed() ? 'Correction du nom' : 'Correction de l’e-mail' },
+    { value: 'other', label: 'Une autre personne vient' },
+  ]);
+  readonly identity = signal<Identity | null>(null);
+  readonly canSubmit = computed(
+    () =>
+      this.typed().name !== '' &&
+      !this.gesture.busy() &&
+      (!this.asksWho() || this.identity() !== null),
+  );
   protected readonly subtitle = computed(() => {
     const { holder, ticket } = this.data();
     return `${ticket.code} · ${holder} · ${startLabel(ticket.startsAt)}`;
@@ -72,21 +102,21 @@ export class AttributeTicketPanel {
     if (!this.canSubmit()) {
       return;
     }
-    const email = this.email().trim();
+    const attendee = this.typed();
     await this.save(
-      { name: this.name().trim(), email: email === '' ? null : email },
+      this.asksWho() ? { attendee, samePerson: this.identity() === 'same' } : { attendee },
       'Nom enregistré.',
     );
   }
 
   async remove(): Promise<void> {
-    await this.save(null, 'Nom retiré.');
+    await this.save({ attendee: null }, 'Nom retiré.');
   }
 
-  private async save(attendee: FolieEventTicketAttendee | null, success: string): Promise<void> {
+  private async save(payload: AttributeFolieEventTicketPayload, success: string): Promise<void> {
     const { id } = this.data().ticket;
     const done = await this.gesture.run('Le nom n’a pas pu être enregistré.', () =>
-      this.api.attributeTicket(id, { attendee }),
+      this.api.attributeTicket(id, payload),
     );
     if (done) {
       this.notify.success(success);

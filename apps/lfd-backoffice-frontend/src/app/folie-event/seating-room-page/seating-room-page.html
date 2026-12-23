@@ -43,6 +43,12 @@
         @if (gesture.refusal(); as message) {
           <fold-callout #refusal variant="alert" announce data-refusal>{{ message }}</fold-callout>
         }
+        @if (leaveWarned()) {
+          <fold-callout #leaving variant="warning" announce data-leave-warned>
+            Des modifications ne sont pas enregistrées. Enregistrez la salle, ou quittez à nouveau
+            pour les abandonner.
+          </fold-callout>
+        }
         <lfd-room-editor
           [room]="room()"
           [editable]="editable()"

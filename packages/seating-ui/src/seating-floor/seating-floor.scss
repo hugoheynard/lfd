@@ -128,6 +128,17 @@ text {
   }
 }
 
+/* Ce qu'on fête à cette table : une étoile, dite en toutes lettres à côté du plan. */
+.celebration {
+  circle {
+    fill: var(--fold-color-info);
+  }
+
+  text {
+    fill: var(--fold-color-on-info);
+  }
+}
+
 /* Ici le doigt déplace ; partout ailleurs, il fait défiler la salle. */
 .movable {
   cursor: grab;

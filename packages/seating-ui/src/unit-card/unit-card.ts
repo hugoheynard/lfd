@@ -7,7 +7,11 @@ import {
   output,
   signal,
 } from "@angular/core";
-import type { SeatingBookingView, SeatingGuestView } from "@lfd/backoffice-contracts";
+import type {
+  SeatingBookingView,
+  SeatingCelebrationView,
+  SeatingGuestView,
+} from "@lfd/backoffice-contracts";
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -25,6 +29,7 @@ import {
   progressLabel,
   unitName,
 } from "../model/placement";
+import { celebrationBadge } from "../model/service-sheet";
 import { PointerDrag, type PointerSpot } from "../pointer-drag/pointer-drag";
 
 /** Ce qu'on tient au bout du pointeur. */
@@ -62,6 +67,9 @@ export class UnitCard {
   readonly unit = input.required<PlacementUnit>();
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
+
+  /** Ce que fêtent les réservations, par référence. */
+  readonly celebrations = input<ReadonlyMap<string, SeatingCelebrationView>>(new Map());
 
   readonly dragged = output<SeatingDrag>();
   /** « Placer à… » : ces réservations. */
@@ -103,6 +111,11 @@ export class UnitCard {
 
   protected carry(load: SeatingLoad, spot: PointerSpot | null, dropped = false): void {
     this.dragged.emit({ load, spot, dropped });
+  }
+
+  protected celebrationOf(ref: string): string | null {
+    const held = this.celebrations().get(ref);
+    return held === undefined ? null : celebrationBadge(held);
   }
 
   protected isOpen(ref: string): boolean {

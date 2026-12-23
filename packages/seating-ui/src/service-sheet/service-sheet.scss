@@ -1,0 +1,65 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.reading,
+.health,
+.line {
+  margin: 0;
+}
+
+.health {
+  font-weight: var(--fold-weight-bold);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.guests,
+.totals {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.totals {
+  gap: var(--fold-space-xs);
+}
+
+.guest {
+  padding-block: var(--fold-space-sm);
+  border-block-start: 1px solid var(--fold-color-border-subtle);
+}
+
+/* Sur le papier, une table ne se coupe pas entre deux pages. Un parent en flex
+ * ferait ignorer cette règle à certains navigateurs : la fiche passe en blocs. */
+@media print {
+  :host {
+    display: block;
+  }
+
+  .block {
+    break-inside: avoid;
+    padding-block-end: var(--fold-space-sm);
+  }
+
+  .content {
+    gap: var(--fold-space-xs);
+  }
+
+  .health {
+    padding-block-end: var(--fold-space-sm);
+  }
+
+  .guest {
+    padding-block: var(--fold-space-xs);
+    break-inside: avoid;
+  }
+}

@@ -15,11 +15,13 @@ import type {
   MoveSeatingGuestPayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
+  SeatingCelebrationView,
   SeatingPlanLookupView,
   SeatingRoomView,
   SeatingTableLayout,
 } from '@lfd/backoffice-contracts';
 import {
+  celebrationsOf,
   FloorDesigner,
   type PartyDetachment,
   type PartyLock,
@@ -88,6 +90,8 @@ export class SeatingPlanPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly lookup = signal<SeatingPlanLookupView | null>(null);
   protected readonly rooms = signal<readonly SeatingRoomView[]>([]);
+  /** `null` : elles n'ont pas pu être lues, et l'écran le dit. */
+  protected readonly celebrations = signal<readonly SeatingCelebrationView[] | null>([]);
   protected readonly view = signal<View>('guests');
   protected readonly viewOptions = [
     { value: 'guests', label: 'Placer les convives' },
@@ -123,12 +127,22 @@ export class SeatingPlanPage {
     this.state.set('loading');
     try {
       const lookup = await this.api.plan(this.subject());
+      this.celebrations.set(lookup.plan === null ? [] : await this.readCelebrations());
       this.rooms.set(await this.roomsFor(lookup));
       this.lookup.set(lookup);
       this.view.set(this.firstView(lookup));
       this.state.set('ready');
     } catch {
       this.state.set('error');
+    }
+  }
+
+  /** De la fiche, l'écran ne garde que les fêtes : les allergies ne restent pas ici. */
+  private async readCelebrations(): Promise<readonly SeatingCelebrationView[] | null> {
+    try {
+      return celebrationsOf(await this.api.serviceSheet(this.subject()));
+    } catch {
+      return null;
     }
   }
 

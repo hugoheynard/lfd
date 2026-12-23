@@ -1,0 +1,60 @@
+<fold-panel-header title="Allergies" [subtitle]="data().guestName" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="content">
+    @if (options(); as proposed) {
+      <lfd-allergies-form
+        formId="seating-allergies"
+        [held]="data().held"
+        [options]="proposed"
+        [disabled]="gesture.busy()"
+        (readyChanged)="ready.set($event)"
+        (submitted)="record($event)"
+      />
+    } @else if (failed()) {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de lire la liste des allergies"
+        subtitle="Rien n’a été enregistré."
+      >
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else {
+      <fold-loading message="Chargement de la liste…" />
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  @if (data().held.answer !== 'unanswered') {
+    <fold-inline-confirm confirmIcon="bin" [loading]="gesture.busy()" (confirmed)="erase()">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="gesture.busy()"
+        data-erase
+      >
+        Effacer la réponse
+      </button>
+    </fold-inline-confirm>
+  } @else {
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+      Annuler
+    </button>
+  }
+  <button
+    foldButton
+    type="submit"
+    form="seating-allergies"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

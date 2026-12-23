@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { RoomEditor } from '@lfd/seating-ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
@@ -63,6 +65,46 @@ describe('SeatingRoomPage', () => {
     expect(api.correctRoom).toHaveBeenCalledWith('room_1', { ...DRAWING, version: 3 });
     expect(root.querySelector('[data-refusal]')?.textContent).toContain('Cette salle a changé.');
     expect(api.room).toHaveBeenCalledExactlyOnceWith('room_1');
+  });
+
+  it('un dessin non enregistré retient la sortie une fois, et l’onglet', async () => {
+    const { fixture, page, root } = await render('room_1');
+    const closing = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(page.canLeave()).toBe(true);
+    expect(closing()).toBe(false);
+    const editor = fixture.debugElement.query(By.directive(RoomEditor))
+      .componentInstance as RoomEditor;
+    editor.set({ name: 'Autre nom' });
+    expect(closing()).toBe(true);
+    expect(page.canLeave()).toBe(false);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-leave-warned]')).not.toBeNull();
+    expect(page.canLeave()).toBe(true);
+    // Un dessin repris redemande.
+    editor.set({ name: 'Encore un autre' });
+    expect(page.canLeave()).toBe(false);
+  });
+
+  /** Régression : un clic sur le retour partait deux fois, et la seconde passait la garde. */
+  it('le lien de retour ne demande qu’une sortie par clic', async () => {
+    const { root } = await render('room_1');
+    const leave = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    root.querySelector<HTMLAnchorElement>('fold-back-link a')?.click();
+    expect(leave).toHaveBeenCalledOnce();
+  });
+
+  it('une salle neuve se quitte sans question tant qu’elle est vide, et une fois créée', async () => {
+    const { fixture, page } = await render(undefined);
+    expect(page.canLeave()).toBe(true);
+    const editor = fixture.debugElement.query(By.directive(RoomEditor))
+      .componentInstance as RoomEditor;
+    editor.set({ name: 'Orangerie' });
+    await page.save(DRAWING);
+    expect(page.canLeave()).toBe(true);
   });
 
   it('en lecture seule, ni enregistrer ni archiver', async () => {

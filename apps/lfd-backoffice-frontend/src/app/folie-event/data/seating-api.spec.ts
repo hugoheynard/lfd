@@ -38,6 +38,34 @@ describe('SeatingApi', () => {
     await placed;
   });
 
+  it('une allergie part dans le corps, jamais dans l’adresse', async () => {
+    const { api, http } = setup();
+    const payload = {
+      answer: 'declared',
+      choices: [{ kind: 'entry', key: 'hazelnut' }],
+      note: 'traces',
+      consentGiven: true,
+      consentVersion: 'v1',
+    } as const;
+    const recorded = api.recordAllergies(SESSION, 'g_1', payload);
+    const sent = http.expectOne(({ method }) => method === 'PUT');
+    expect(sent.request.urlWithParams).toMatch(
+      /\/seating\/plans\/folie_event_session\/s_1\/guests\/g_1\/allergies$/,
+    );
+    expect(sent.request.body).toEqual(payload);
+    sent.flush(null);
+    await recorded;
+  });
+
+  it('une célébration s’efface à l’adresse de sa réservation', async () => {
+    const { api, http } = setup();
+    const erased = api.eraseCelebration(SESSION, 'b_1');
+    const sent = http.expectOne(({ url }) => url.endsWith('/s_1/bookings/b_1/celebration'));
+    expect(sent.request.method).toBe('DELETE');
+    sent.flush(null);
+    await erased;
+  });
+
   it('réessayer la même création garde sa clé ; la corriger, ou recommencer, en prend une autre', async () => {
     const { api, http } = setup();
     const keys: (string | null)[] = [];
