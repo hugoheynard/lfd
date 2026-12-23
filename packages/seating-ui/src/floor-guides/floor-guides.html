@@ -8,21 +8,15 @@
   data-guide
 />
 } @for (item of labels(); track $index) {
-<svg:line
-  class="measure"
-  [attr.x1]="item.from.xCm"
-  [attr.y1]="item.from.yCm"
-  [attr.x2]="item.to.xCm"
-  [attr.y2]="item.to.yCm"
-/>
+<svg:path class="measure" [attr.d]="item.path" />
 <svg:g [attr.transform]="item.transform" data-measure>
   <svg:rect
-    rx="4"
+    [attr.rx]="textSize() * 0.3"
     [attr.x]="-item.width / 2"
     [attr.y]="-item.height / 2"
     [attr.width]="item.width"
     [attr.height]="item.height"
   />
-  <svg:text dy="0.35em" [attr.font-size]="labelSize()">{{ item.text }}</svg:text>
+  <svg:text dy="0.35em" [attr.font-size]="textSize()">{{ item.text }}</svg:text>
 </svg:g>
 }

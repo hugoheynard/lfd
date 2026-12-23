@@ -131,7 +131,8 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   coupe l'aimant.
 - **Cotes** : la table choisie dit sa distance, de plateau à plateau, à ce qu'elle rencontre
   de chaque côté, table ou mur ; la porte choisie, à chaque coin de son mur. Les chaises ne
-  comptent pas dans une cote.
+  comptent pas dans une cote. Traits et chiffres gardent leur finesse à l'écran quel que
+  soit le zoom.
 - **Désélectionner** : un clic dans le vide du plan, ou Échap hors d'un glisser.
 - **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
   n'est pas enregistré. **Suppr** retire l'objet choisi.

@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   DestroyRef,
   ElementRef,
   inject,
@@ -32,6 +33,7 @@ import { FloorBlocks } from "../floor-blocks/floor-blocks";
 import { solidFootprints } from "../model/blocks";
 import { FloorPartitions } from "../floor-partitions/floor-partitions";
 import { straightFootprints, type WalledRoom } from "../model/partitions";
+import { FloorScale } from "../floor-guides/floor-scale";
 import { FloorGuides } from "../floor-guides/floor-guides";
 import { type Aligned, alignedAt, type Guide, measuresAround } from "../model/alignment";
 import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
@@ -139,6 +141,7 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
   imports: [FloorBlocks, FloorDoors, FloorGuides, FloorPartitions, FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
+  providers: [FloorScale],
   host: {
     "(document:keydown.alt)": "watchAlt($event)",
     "(document:keyup.alt)": "copying.set(false)",
@@ -199,6 +202,8 @@ export class SeatingFloor {
 
   protected readonly sectionName = sectionName;
   protected readonly chairRadius = CHAIR_CM / 2;
+  private readonly scale = inject(FloorScale);
+  private readonly canvasWidthPx = signal<number | null>(null);
   /** La largeur du cadre sur un écran tactile ; `null` : à la souris, ou pas encore mesurée. */
   private readonly touchWidthPx = signal<number | null>(null);
   /** Le zoom qui donne à une chaise la taille d'un doigt. */
@@ -357,7 +362,29 @@ export class SeatingFloor {
       clearTimeout(this.quiet);
       clearTimeout(this.longPress);
     });
-    afterNextRender(() => this.followTouchScreen(destroyRef));
+    afterNextRender(() => {
+      this.followTouchScreen(destroyRef);
+      this.followScale(destroyRef);
+    });
+    effect(() => {
+      const width = this.canvasWidthPx();
+      this.scale.cmPerPx.set(width === null ? null : this.view().width / width);
+    });
+  }
+
+  /** Mesure le dessin à l'écran : au zoom, à la fenêtre, aux panneaux qui s'ouvrent. */
+  private followScale(destroyRef: DestroyRef): void {
+    const { nativeElement } = this.canvas();
+    const measure = (): void => {
+      const { width } = nativeElement.getBoundingClientRect();
+      this.canvasWidthPx.set(width === 0 ? null : width);
+    };
+    measure();
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    }
   }
 
   /** Une tablette qu'on tourne garde des chaises à la taille d'un doigt. */

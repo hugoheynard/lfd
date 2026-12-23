@@ -2,25 +2,34 @@
   pointer-events: none;
 }
 
+/* Des traits de plan : fins, et de la même finesse à tous les zooms. */
+.guide,
+.measure {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
 .guide {
   stroke: var(--fold-color-alert);
-  stroke-width: 1.5px;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+  opacity: 0.75;
 }
 
 .measure {
   stroke: var(--fold-color-primary);
-  stroke-width: 1px;
-  stroke-dasharray: 4 3;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 0.75px;
+  opacity: 0.7;
 }
 
+/* L'étiquette s'efface derrière son chiffre : le papier, sans cadre. */
 rect {
-  fill: var(--fold-color-primary);
+  fill: var(--fold-color-surface-card);
+  opacity: 0.9;
 }
 
 text {
-  fill: var(--fold-color-on-primary);
-  text-anchor: middle;
+  fill: var(--fold-color-primary-text);
+  font-weight: var(--fold-weight-medium, 500);
   font-variant-numeric: tabular-nums;
+  text-anchor: middle;
 }
