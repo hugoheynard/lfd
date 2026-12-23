@@ -74,8 +74,9 @@ const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le silence après lequel un déplacement au clavier part. */
 const QUIET_MS = 500;
-const WHOLE_ROOM = 100;
-const ZOOMS = [WHOLE_ROOM, 150, 200, 300] as const;
+/** La salle prend toute la largeur du cadre ; en dessous, sa longueur y tient aussi. */
+const FULL_WIDTH = 100;
+const ZOOMS = [25, 50, 75, FULL_WIDTH, 150, 200, 300] as const;
 /** La plus petite cible qu'un doigt atteint sans hésiter, en pixels. */
 const TOUCH_TARGET_PX = 44;
 /** Près du bord, un glisser fait défiler la salle agrandie. */
@@ -131,10 +132,10 @@ export class SeatingFloor {
   private readonly touchZoom = computed(() => {
     const width = this.touchWidthPx();
     return width === null
-      ? WHOLE_ROOM
+      ? FULL_WIDTH
       : Math.max(
-          WHOLE_ROOM,
-          Math.ceil((WHOLE_ROOM * TOUCH_TARGET_PX * this.view().width) / (CHAIR_CM * width)),
+          FULL_WIDTH,
+          Math.ceil((FULL_WIDTH * TOUCH_TARGET_PX * this.view().width) / (CHAIR_CM * width)),
         );
   });
   private readonly zooms = computed(() =>

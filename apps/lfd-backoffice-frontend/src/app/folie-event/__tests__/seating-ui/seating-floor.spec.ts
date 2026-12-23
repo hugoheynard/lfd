@@ -129,6 +129,23 @@ describe('SeatingFloor', () => {
     );
   });
 
+  it('se dézoome sous 100 %, jusqu’à 25 %', async () => {
+    const { fixture, root } = await render('draw');
+    const wider = (): HTMLButtonElement => {
+      const button = root.querySelector<HTMLButtonElement>('.tools button');
+      if (button === null) throw new Error('le bouton « Voir plus petit » manque');
+      return button;
+    };
+    const seen: string[] = [];
+    while (!wider().disabled && seen.length < 10) {
+      wider().click();
+      await fixture.whenStable();
+      seen.push(root.querySelector('.zoom')?.textContent.trim() ?? '');
+    }
+    expect(seen).toEqual(['75 %', '50 %', '25 %']);
+    expect(root.querySelector<SVGElement>('.canvas')?.style.inlineSize).toBe('25%');
+  });
+
   it('au doigt, s’ouvre au zoom où une chaise fait 44 pixels', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     vi.stubGlobal(

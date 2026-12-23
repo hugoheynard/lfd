@@ -34,6 +34,8 @@
 .canvas {
   display: block;
   block-size: auto;
+  /* Plus petite que son cadre, la salle reste au milieu. */
+  margin-inline: auto;
   user-select: none;
 }
 
