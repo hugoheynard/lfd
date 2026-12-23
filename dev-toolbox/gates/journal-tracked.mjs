@@ -737,6 +737,9 @@ const ZONES = [
   { root: join(SRC, "media"), audit: auditWithTicket("MediaJournal") },
   // ▸ LES ALLERGÈNES, sortis du référentiel (2026-12-22) : même raison.
   { root: join(SRC, "allergens"), audit: auditWithTicket("AllergensJournal") },
+  // ▸ LE PLAN DE TABLE. La plupart de ses gestes passent par `PlanDesk` et
+  //   `RoomDesk`, qui tracent : c'est le laissez-passer du dépôt qui les tient.
+  { root: join(SRC, "seating"), audit: auditWithTicket("SeatingJournal") },
   {
     root: join(SRC, "lafoliecoffee", ACCOUNT_ZONE),
     audit: (source, index, params, handler) => auditTraced(source, index, params, handler),

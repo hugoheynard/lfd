@@ -1,0 +1,43 @@
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
+
+import { ScopedJournal } from "../../platform/journal/scoped-journal.js";
+
+export type SeatingSubjectType = "seating_room" | "seating_plan";
+
+/** Des valeurs écrites : elles gardent leur nom. */
+export const SEATING_FACTS = {
+  roomDrawn: "seating_room.drawn",
+  roomCorrected: "seating_room.corrected",
+  roomArchived: "seating_room.archived",
+  roomRestored: "seating_room.restored",
+  planOpened: "seating_plan.opened",
+  planConfigured: "seating_plan.configured",
+  tableAdded: "seating_plan.table_added",
+  tableChanged: "seating_plan.table_changed",
+  tableRemoved: "seating_plan.table_removed",
+  bookingsPlaced: "seating_plan.bookings_placed",
+  guestMoved: "seating_plan.guest_moved",
+  bookingsReleased: "seating_plan.bookings_released",
+  partyFormed: "seating_plan.party_formed",
+  partyLocked: "seating_plan.party_locked",
+  partyUnlocked: "seating_plan.party_unlocked",
+  bookingDetached: "seating_plan.booking_detached",
+} as const satisfies Readonly<Record<string, JournalFactType>>;
+
+export interface SeatingJournalEntry {
+  readonly type: JournalFactType;
+  readonly subjectType: SeatingSubjectType;
+  readonly subjectId: string;
+  readonly payload: Record<string, unknown>;
+}
+
+/**
+ * **Le journal du plan de table**, bloquant : la trace part dans la transaction
+ * du geste.
+ *
+ * 🔴 Un fait ne porte ni nom de convive, ni nom de salle ou de soirée. Le
+ * journal cache une famille de faits par société, et le bloc ne sait pas ce
+ * qu'est une société : un nom écrit ici serait lu par l'équipe des autres. Il
+ * cite les références opaques et des nombres.
+ */
+export abstract class SeatingJournal extends ScopedJournal<SeatingJournalEntry> {}

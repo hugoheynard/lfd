@@ -60,6 +60,8 @@ const READERS = [
   { dir: "apps/lfd-backoffice-frontend", tsconfig: "tsconfig.app.json", audiences: ["backoffice"] },
   { dir: "packages/b2b-ui", tsconfig: "tsconfig.json", audiences: ["shop", "backoffice"] },
   { dir: "packages/catalog-ui", tsconfig: "tsconfig.json", audiences: ["shop", "backoffice"] },
+  // Le back-office seul l'embarque : il lit les contrats de l'équipe.
+  { dir: "packages/seating-ui", tsconfig: "tsconfig.json", audiences: ["backoffice"] },
 ];
 
 /**

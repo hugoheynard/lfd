@@ -1,0 +1,46 @@
+import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
+
+export class InvalidFloorError extends DomainError {
+  constructor(min: number, max: number) {
+    super(
+      "seating.floor.invalid",
+      `La largeur et la longueur de la salle vont de ${metres(min)} à ${metres(max)} mètres.`,
+    );
+  }
+}
+
+/** Une table mal décrite ; la phrase dit laquelle et ce qu'il faut corriger. */
+export class InvalidTableError extends DomainError {
+  constructor(message: string) {
+    super("seating.table.invalid", message);
+  }
+}
+
+export class TableNumberTakenError extends BusinessError {
+  constructor(number: number) {
+    super(
+      "seating.table.number_taken",
+      `Il y a déjà une table ${String(number)} : donnez un autre numéro.`,
+    );
+  }
+}
+
+export class TooManyTablesError extends BusinessError {
+  constructor(max: number) {
+    super("seating.table.too_many", `Une salle a ${String(max)} tables au plus.`);
+  }
+}
+
+/** Quelqu'un d'autre a écrit depuis que la fiche est ouverte. */
+export class StaleSeatingVersionError extends BusinessError {
+  constructor(label: string) {
+    super(
+      "seating.version.stale",
+      `« ${label} » a été modifiée depuis que vous l'avez ouverte : rechargez, puis refaites votre changement.`,
+    );
+  }
+}
+
+function metres(cm: number): string {
+  return String(cm / 100);
+}

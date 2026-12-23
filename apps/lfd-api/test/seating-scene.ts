@@ -1,0 +1,159 @@
+import type {
+  SeatingPlanLookupView,
+  SeatingPlanView,
+  SeatingTableLayout,
+} from "@lfd/backoffice-contracts";
+import type request from "supertest";
+
+import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { body, nextEmail, register, ticketIdsOf } from "./folie-event-registration-scene.js";
+import { manage } from "./folie-event-scene.js";
+import type { ReadyEvent } from "./folie-event-seats-scene.js";
+import { INTENT_KEY, freshIntent } from "./intent-key.js";
+
+/** La scène du plan de table : l'admin voit toutes les sociétés, Lise place pour une seule. */
+export const ADMIN = "staff-e2e";
+export const LISE = "staff-lise";
+
+export const ROOMS = "/seating/rooms";
+export const planPath = (sessionId: string) => `/seating/plans/folie_event_session/${sessionId}`;
+
+/** Lise : le droit de placer en écriture, rien d'autre ; ses sociétés seulement. */
+export async function hireLise(ctx: E2eContext, companies: readonly string[]): Promise<void> {
+  const person = await ctx.prisma.staffUser.create({
+    data: {
+      firstName: "Lise",
+      lastName: "Roux",
+      email: "lise@lfc.test",
+      role: "communication",
+      status: "active",
+      auth0Id: LISE,
+    },
+  });
+  await ctx.prisma.staffPermissionOverride.create({
+    data: { staffUserId: person.id, resource: "seating_plans", action: "write", effect: "allow" },
+  });
+  await manage(ctx, person.id, companies);
+}
+
+export function table(number: number, seats: number): SeatingTableLayout {
+  return {
+    number,
+    shape: "round",
+    xCm: number * 200,
+    yCm: 300,
+    widthCm: 150,
+    lengthCm: 150,
+    rotationDeg: 0,
+    seats,
+  };
+}
+
+export async function venueOf(ctx: E2eContext, event: ReadyEvent): Promise<string> {
+  const row = await ctx.prisma.folieEventEvent.findUniqueOrThrow({ where: { id: event.id } });
+  if (row.venueId === null) {
+    throw new RangeError("l'événement prêt n'a pas de lieu");
+  }
+  return row.venueId;
+}
+
+export function drawRoom(
+  ctx: E2eContext,
+  venueId: string,
+  tables: readonly SeatingTableLayout[],
+  sub = ADMIN,
+): request.Test {
+  return ctx
+    .asSub(sub)
+    .post(ROOMS)
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      place: { type: "folie_event_venue", id: venueId },
+      name: "Grande salle",
+      widthCm: 2_000,
+      lengthCm: 1_000,
+      tables,
+    });
+}
+
+/** Dessine la salle du lieu, puis ouvre le plan de la séance sur sa copie. */
+export async function openedPlan(
+  ctx: E2eContext,
+  event: ReadyEvent,
+  tables: readonly SeatingTableLayout[],
+): Promise<SeatingPlanView> {
+  const drawn = await drawRoom(ctx, await venueOf(ctx, event), tables).expect(201);
+  await ctx
+    .asSub(ADMIN)
+    .post(planPath(event.sessionId))
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      roomId: jsonBody<{ id: string }>(drawn).id,
+      widthCm: 0,
+      lengthCm: 0,
+      seatedCategoryIds: [event.ticketTypeId],
+    })
+    .expect(204);
+  return planOf(ctx, event.sessionId);
+}
+
+export async function planOf(ctx: E2eContext, sessionId: string): Promise<SeatingPlanView> {
+  const response = await ctx.asSub(ADMIN).get(planPath(sessionId)).expect(200);
+  const { plan } = jsonBody<SeatingPlanLookupView>(response);
+  if (plan === null) {
+    throw new RangeError("la séance n'a pas de plan");
+  }
+  return plan;
+}
+
+export const gesture = (ctx: E2eContext, sessionId: string, name: string, sent: object) =>
+  ctx
+    .asSub(ADMIN)
+    .post(`${planPath(sessionId)}/${name}`)
+    .set(INTENT_KEY, freshIntent())
+    .send(sent);
+
+export interface Booked {
+  readonly ref: string;
+  readonly tickets: readonly string[];
+}
+
+/** Une inscription de `count` billets, telle que le plan la nomme. */
+export async function booked(
+  ctx: E2eContext,
+  event: ReadyEvent,
+  name: string,
+  count: number,
+): Promise<Booked> {
+  const sent = body(event, {
+    name,
+    email: nextEmail(),
+    lines: [{ ticketTypeId: event.ticketTypeId, count }],
+  });
+  await register(ctx, event.slug, sent).expect(202);
+  const { id } = await ctx.prisma.folieEventRegistration.findUniqueOrThrow({
+    where: { requestId: sent.requestId },
+  });
+  return { ref: `registration:${id}`, tickets: await ticketIdsOf(ctx, sent.requestId) };
+}
+
+/** `convive → "table#place"`, pour tous ceux qui sont assis. */
+export function seatsIn(plan: SeatingPlanView): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    plan.tables.flatMap(({ number, seatList }) =>
+      seatList.flatMap((seat) =>
+        seat.guestRef === null
+          ? []
+          : [[seat.guestRef, `${String(number)}#${String(seat.number)}`] as const],
+      ),
+    ),
+  );
+}
+
+export function tableId(plan: SeatingPlanView, number: number): string {
+  const found = plan.tables.find((candidate) => candidate.number === number);
+  if (found === undefined) {
+    throw new RangeError(`table ${String(number)} absente du plan`);
+  }
+  return found.id;
+}

@@ -103,6 +103,8 @@ import {
 } from "./fiscal-export/fiscal-export-providers.js";
 import { LEDGER_CONTROLLERS, LEDGER_PROVIDERS } from "./ledger/ledger-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
+import { FolieEventSeatingApplication } from "./seating/application/folie-event-seating-application.js";
+import { SEATING_PROVIDERS } from "./seating/seating-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { AttributeTicketHandler } from "./tickets/application/attribute-ticket.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
@@ -237,7 +239,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...FUNNEL_PROVIDERS,
     ...TICKET_MAIL_PROVIDERS,
     ...MAIL_PROVIDERS,
+    ...SEATING_PROVIDERS,
   ],
-  exports: [FolieEventOrderSettlement],
+  exports: [FolieEventOrderSettlement, FolieEventSeatingApplication],
 })
 export class FolieEventTicketingModule {}

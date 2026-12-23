@@ -1,7 +1,7 @@
 # Folie Event — le plan de table et les allergies
 
-> 🟨 **Conception, 2026-12-22. Seul T0, l'attribution d'un billet, est bâti** sur
-> `feat/folie-event`, serveur et back-office ; rien n'est déployé. Demande de Hugo : placer les
+> 🟨 **T0, T1 et T2 sont bâtis** (2026-12-23), serveur et back-office, sur
+> `feat/folie-event-seating` ; rien n'est déployé, T3 à T6 ne sont pas bâtis. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
 > doc avance les « tables » du lot E9 ([`concept.md`](concept.md), § 13). Les
@@ -296,6 +296,13 @@ Une tablée verrouillée bouge **entière ou pas du tout** : un seul enregistrem
 (`FOR UPDATE`), recharge, applique, enregistre. On envoie un geste (« cette tablée
 à la table 7 »), jamais le plan entier : le second n'écrase pas le premier.
 
+**Le journal du bloc ne porte aucun nom** : ni convive, ni salle, ni soirée. Il cache les
+faits par société, que `seating` ne connaît pas ; un nom y serait lu par l'équipe des
+autres sociétés.
+
+**Libérer** une réservation emmène sa tablée verrouillée, comme la placer. **Réduire** une
+table refuse seulement si quelqu'un est assis sur une place retirée.
+
 **L'attribution** (billetterie). `attributeTo(person | null)`, refusée sur un billet
 annulé ou entré. La porte reçoit le nom attribué à côté de celui de l'acheteur, et
 cherche dans les deux. Au report, le billet neuf la garde. En T3 s'ajoute
@@ -376,8 +383,8 @@ billet neuf naît **sans** les allergies de l'ancien porteur.
 | Lot   | Contenu                                                                                                                    | On peut alors…                                       |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22             | savoir qui vient, à toutes les soirées               |
-| T1    | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                       | dessiner une salle                                   |
-| T2    | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                     | **placer une soirée**, demandes reçues par téléphone |
+| T1 ✅ | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                       | dessiner une salle                                   |
+| T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                     | **placer une soirée**, demandes reçues par téléphone |
 | T3    | Allergies (après l'extraction du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement | **servir un dîner**                                  |
 | T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                                          | brancher le site                                     |
 | T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                              | laisser les clients faire seuls                      |

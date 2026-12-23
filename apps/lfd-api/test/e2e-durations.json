@@ -852,6 +852,8 @@
   "test/sales-export-refunds.e2e-spec.ts": 11055,
   "test/sales-export-route.e2e-spec.ts": 12286,
   "test/schema.e2e-spec.ts": 3674,
+  "test/seating-placement.e2e-spec.ts": 25463,
+  "test/seating-wall.e2e-spec.ts": 21366,
   "test/served-company-status.e2e-spec.ts": 5427,
   "test/shelf-delivery-departure.e2e-spec.ts": 4000,
   "test/shelf-order-placement.e2e-spec.ts": 7978,

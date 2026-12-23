@@ -13,6 +13,7 @@ import { REFERENTIAL_CATALOGUE_FACTS } from "./referential-catalogue.js";
 import { REFERENTIAL_OPERATION_FACTS } from "./referential-operations.js";
 import { REFERENTIAL_SETTINGS_FACTS } from "./referential-settings.js";
 import { REFERENTIAL_PRODUCT_OPTION_FACTS } from "./referential-product-options.js";
+import { SEATING_FACTS } from "./seating.js";
 import { TEAM_FACTS } from "./team.js";
 
 /**
@@ -45,6 +46,7 @@ export const JOURNAL_FACT_FAMILIES = {
   folieShopPurchasing: FOLIE_SHOP_PURCHASING_FACTS,
   folieShopStock: FOLIE_SHOP_STOCK_FACTS,
   folieEvent: FOLIE_EVENT_FACTS,
+  seating: SEATING_FACTS,
 } as const satisfies Readonly<Record<string, JournalFactFamily>>;
 
 export const JOURNAL_FACTS = {
@@ -62,6 +64,7 @@ export const JOURNAL_FACTS = {
   ...FOLIE_SHOP_PURCHASING_FACTS,
   ...FOLIE_SHOP_STOCK_FACTS,
   ...FOLIE_EVENT_FACTS,
+  ...SEATING_FACTS,
 } as const satisfies JournalFactFamily;
 
 type Catalogue = typeof JOURNAL_FACTS;

@@ -362,6 +362,10 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_event_purchase.",
     "folie_event_promo_code.",
     "folie_event_door_access.",
+    // Le plan de table (`folie-event/plan-de-table.md`) : un système à part, rangé
+    // sous sa première application tant qu'il n'en a qu'une.
+    "seating_room.",
+    "seating_plan.",
   ],
 };
 

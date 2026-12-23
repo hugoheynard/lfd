@@ -89,6 +89,8 @@ import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
 import { InvoicingModule } from "../invoicing/invoicing.module.js";
+import { SeatingModule } from "../seating/seating.module.js";
+import { SeatingApplicationsModule } from "./wiring/seating/seating-applications.module.js";
 import { FolieEventModule } from "../folie-event/folie-event.module.js";
 import { FolieShopModule } from "../folie-shop/folie-shop.module.js";
 import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
@@ -343,6 +345,10 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // Folie Event, la billetterie : tout son bloc sous `/folie-event`
     // (`folie-event/plan-e1.md`).
     FolieEventModule,
+    // Le plan de table, un système à part (`folie-event/plan-de-table.md`, § 9),
+    // et le fil des applications qui s'en servent.
+    SeatingModule,
+    SeatingApplicationsModule,
     JournalCompanyWallsModule,
     FolieEventPosterLibraryModule,
     ShopCartModule,

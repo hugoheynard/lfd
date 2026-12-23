@@ -19,6 +19,21 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
  * rien à faire ici.
  */
 export const KEY_LABELS: Readonly<Record<string, string>> = {
+  // Le plan de table (`seating_room.*`, `seating_plan.*`).
+  placeType: 'Sorte de lieu',
+  placeId: 'Lieu',
+  planSubjectType: 'Sorte de soirée',
+  roomId: 'Salle copiée',
+  seatCount: 'Places',
+  seatedCategoryCount: 'Tarifs à table',
+  servesMeal: 'On sert un repas',
+  guestDeadlineHours: 'Date limite des clients (heures avant)',
+  tableNumber: 'Table',
+  tableNumbers: 'Tables',
+  bookingCount: 'Réservations',
+  guestCount: 'Convives',
+  seatNumber: 'Place',
+  locked: 'Verrouillée',
   checkedOn: 'Fiche Chorus vérifiée le',
   allowedIpCount: 'Adresses admises (0 : toutes)',
   commitmentRequired: 'Numéro d’engagement exigé',

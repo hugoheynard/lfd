@@ -61,6 +61,7 @@ export const READERS = [
   { dir: "apps/lfd-backoffice-frontend/src", audience: "backoffice" },
   { dir: "packages/b2b-ui/src", audience: "shared" },
   { dir: "packages/catalog-ui/src", audience: "shared" },
+  { dir: "packages/seating-ui/src", audience: "backoffice" },
   { dir: "apps/lfd-api/src", audience: "api" },
   { dir: "apps/lfd-api/test", audience: "api" },
 ];

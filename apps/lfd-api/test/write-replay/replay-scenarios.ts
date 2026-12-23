@@ -32,6 +32,7 @@ import { REPORTING_SCENARIOS } from "./reporting-scenarios.js";
 import { RETAIL_SALES_SCENARIOS } from "./retail-sales-scenarios.js";
 import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
+import { SEATING_SCENARIOS } from "./seating-scenarios.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
 import { SUBSTITUTION_SCENARIOS } from "./substitution-scenarios.js";
 import { THIRD_PARTY_APP_SCENARIOS } from "./third-party-app-scenarios.js";
@@ -66,6 +67,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...DOCUMENTS_SCENARIOS,
   ...EVENTS_SCENARIOS,
   ...FOLIE_EVENT_SCENARIOS,
+  ...SEATING_SCENARIOS,
   ...FOLIE_SHOP_SCENARIOS,
   ...GROWTH_SCENARIOS,
   ...OPS_SCENARIOS,

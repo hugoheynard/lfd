@@ -1,0 +1,63 @@
+import type {
+  DetachSeatingBookingPayload,
+  FormSeatingPartyPayload,
+  LockSeatingPartyPayload,
+  MoveSeatingGuestPayload,
+  OpenSeatingPlanPayload,
+  PlaceSeatingBookingsPayload,
+  ReleaseSeatingBookingsPayload,
+  SeatingPlanSettingsPayload,
+} from "@lfd/backoffice-contracts";
+import { z } from "zod";
+
+/** La forme seulement : les refus de fond sont au domaine, dans ses mots. */
+const id = z.string().min(1);
+const refs = z.array(id).min(1);
+
+export const openPlanSchema = z.strictObject({
+  roomId: id.nullable(),
+  widthCm: z.number(),
+  lengthCm: z.number(),
+  seatedCategoryIds: z.array(id),
+}) satisfies z.ZodType<OpenSeatingPlanPayload>;
+export type OpenPlanBody = z.infer<typeof openPlanSchema>;
+
+export const planSettingsSchema = z.strictObject({
+  seatedCategoryIds: z.array(id),
+  servesMeal: z.boolean(),
+  guestDeadlineHours: z.number(),
+}) satisfies z.ZodType<SeatingPlanSettingsPayload>;
+export type PlanSettingsBody = z.infer<typeof planSettingsSchema>;
+
+export const placeBookingsSchema = z.strictObject({
+  bookingRefs: refs,
+  tableIds: refs,
+}) satisfies z.ZodType<PlaceSeatingBookingsPayload>;
+export type PlaceBookingsBody = z.infer<typeof placeBookingsSchema>;
+
+export const moveGuestSchema = z.strictObject({
+  guestRef: id,
+  tableId: id,
+  seatNumber: z.number().nullable(),
+}) satisfies z.ZodType<MoveSeatingGuestPayload>;
+export type MoveGuestBody = z.infer<typeof moveGuestSchema>;
+
+export const releaseBookingsSchema = z.strictObject({
+  bookingRefs: refs,
+}) satisfies z.ZodType<ReleaseSeatingBookingsPayload>;
+export type ReleaseBookingsBody = z.infer<typeof releaseBookingsSchema>;
+
+export const formPartySchema = z.strictObject({
+  bookingRefs: refs,
+}) satisfies z.ZodType<FormSeatingPartyPayload>;
+export type FormPartyBody = z.infer<typeof formPartySchema>;
+
+export const lockPartySchema = z.strictObject({
+  locked: z.boolean(),
+}) satisfies z.ZodType<LockSeatingPartyPayload>;
+export type LockPartyBody = z.infer<typeof lockPartySchema>;
+
+export const detachBookingSchema = z.strictObject({
+  bookingRef: id,
+}) satisfies z.ZodType<DetachSeatingBookingPayload>;
+export type DetachBookingBody = z.infer<typeof detachBookingSchema>;

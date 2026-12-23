@@ -20,7 +20,7 @@
     {
       "name": "contracts-audiences",
       "script": "dev-toolbox/gates/contracts-audiences.mjs",
-      "holds": "Chaque contrat s'importe du paquet de son audience : la boutique ne lit aucun contrat de l'équipe, le back-office aucun contrat de la boutique, b2b-ui et catalog-ui que @lfd/contracts ; un nom d'audience encore pris à @lfd/contracts est une dette comptée par fichier, qui ne peut que baisser ; la répartition et les barils disent la mesure.",
+      "holds": "Chaque contrat s'importe du paquet de son audience : la boutique ne lit aucun contrat de l'équipe, le back-office aucun contrat de la boutique, b2b-ui et catalog-ui que @lfd/contracts, seating-ui aucun contrat de la boutique ; un nom d'audience encore pris à @lfd/contracts est une dette comptée par fichier, qui ne peut que baisser ; la répartition et les barils disent la mesure.",
       "since": "2026-12-06",
       "doc": "documentation/ci-cd/plan-decoupage-contracts.md",
       "watch": [

@@ -16,6 +16,10 @@ import {
   type AllergensJournalEntry,
 } from "../../../allergens/journal/allergens-journal.js";
 import { MediaJournal, type MediaJournalEntry } from "../../../media/journal/media-journal.js";
+import {
+  SeatingJournal,
+  type SeatingJournalEntry,
+} from "../../../seating/journal/seating-journal.js";
 import { ProductHistoryJournal } from "../../../pim/journal/product-history-journal.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { PrismaProductHistoryJournal } from "../pim/product-history.journal.js";
@@ -140,6 +144,18 @@ class AllergensActivityJournal extends AllergensJournal {
   }
 }
 
+/** Le journal du plan de table : ses entrées sont déjà des faits de la plateforme. */
+@Injectable()
+class SeatingActivityJournal extends SeatingJournal {
+  constructor(private readonly journal: Journal) {
+    super();
+  }
+
+  async record(entry: SeatingJournalEntry): Promise<void> {
+    await this.journal.append(entry);
+  }
+}
+
 /**
  * La lecture du journal, côté référentiel.
  *
@@ -226,6 +242,7 @@ function toFact(row: {
     { provide: PimJournal, useClass: PimActivityJournal },
     { provide: MediaJournal, useClass: MediaActivityJournal },
     { provide: AllergensJournal, useClass: AllergensActivityJournal },
+    { provide: SeatingJournal, useClass: SeatingActivityJournal },
     { provide: PimJournalReader, useClass: PimActivityJournalReader },
     // L'historique d'une fiche : un port à lui, dans son propre fichier.
     { provide: ProductHistoryJournal, useClass: PrismaProductHistoryJournal },
@@ -235,6 +252,7 @@ function toFact(row: {
     PimJournal,
     MediaJournal,
     AllergensJournal,
+    SeatingJournal,
     PimJournalReader,
     ProductHistoryJournal,
   ],

@@ -3117,6 +3117,7 @@ export {
 
 // Le plan de table, un système à part (folie-event/plan-de-table.md, § 9).
 export type {
+  ArchiveSeatingRoomPayload,
   CorrectSeatingRoomPayload,
   DetachSeatingBookingPayload,
   DrawSeatingRoomPayload,

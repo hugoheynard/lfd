@@ -36,10 +36,18 @@ export function intentRoutes(): readonly InventoryRoute[] {
 /**
  * Les préfixes montés par un `RouterModule` (`pim/pim.module.ts`,
  * `folie-shop/folie-shop.module.ts`), que la porte ne lit pas : elle ne voit
- * que `@Controller` et le verbe (vérifié le 2026-12-17, seuls `PimModule`,
- * `FolieShopModule` et `FolieEventModule` en montent).
+ * que `@Controller` et le verbe (vérifié le 2026-12-23 : `PimModule`,
+ * `AllergenChoicesModule` sous `/pim`, `FolieShopModule`, `FolieEventModule`
+ * et `SeatingModule`).
  */
-const ROUTER_MOUNTS = ["", "/pim", "/pim/channels/b2b", "/folie-shop", "/folie-event"] as const;
+const ROUTER_MOUNTS = [
+  "",
+  "/pim",
+  "/pim/channels/b2b",
+  "/folie-shop",
+  "/folie-event",
+  "/seating",
+] as const;
 
 /** Le chemin concret désigne-t-il bien la route de l'inventaire ? */
 export function matchesPath(pattern: string, concrete: string): boolean {

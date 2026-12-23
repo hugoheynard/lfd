@@ -1,0 +1,30 @@
+/** Un tarif de la soirée, en vente ou retiré. */
+export interface SeatingTicketType {
+  readonly id: string;
+  /** Le nom français, que l'équipe reconnaît. */
+  readonly name: string;
+  readonly onSale: boolean;
+}
+
+/** Une séance, telle que le plan de table en a besoin. */
+export interface SeatingSession {
+  readonly title: string;
+  readonly startsAt: Date;
+  readonly endsAt: Date;
+  /** `null` : l'événement n'a pas de lieu. */
+  readonly venueId: string | null;
+  /** Tous les tarifs de l'événement, retirés compris : leurs billets restent valables. */
+  readonly ticketTypes: readonly SeatingTicketType[];
+}
+
+/**
+ * **La séance vue du plan de table** (`plan-de-table.md`, § 9) : déclarée et
+ * tenue par le programme, lue par la billetterie. Sans verrou.
+ */
+export abstract class SeatingSessions {
+  /**
+   * `null` : la séance n'existe pas, a été enlevée de son événement, ou son
+   * événement n'est d'aucune de ces sociétés — le mur est dans la requête.
+   */
+  abstract of(sessionId: string, legalEntityIds: readonly string[]): Promise<SeatingSession | null>;
+}

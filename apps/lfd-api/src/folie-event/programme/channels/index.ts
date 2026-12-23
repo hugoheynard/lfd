@@ -19,6 +19,9 @@ export { EventTicketTypes } from "./event-ticket-types.js";
 export type { EventTicketTypeIds, EventTicketTypePrice } from "./event-ticket-types.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
+export { SeatingSessions } from "./seating-sessions.js";
+export type { SeatingSession, SeatingTicketType } from "./seating-sessions.js";
+export { VenueCompanies } from "./venue-companies.js";
 
 /**
  * ## Le premier verrou de la vente

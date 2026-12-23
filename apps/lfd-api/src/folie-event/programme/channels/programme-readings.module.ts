@@ -9,6 +9,8 @@ import { PrismaEventTicketTypes } from "../event/infrastructure/prisma-event-tic
 import { PrismaOfferQuotas } from "../event/infrastructure/prisma-offer-quotas.js";
 import { PrismaOpenSessions } from "../event/infrastructure/prisma-open-sessions.js";
 import { PrismaPublishedEvents } from "../event/infrastructure/prisma-published-events.js";
+import { PrismaSeatingSessions } from "../event/infrastructure/prisma-seating-sessions.js";
+import { PrismaVenueCompanies } from "../venue/infrastructure/prisma-venue-companies.js";
 import { CompanyWalls } from "./company-walls.js";
 import { DoorSessions } from "./door-sessions.js";
 import { EventLocks } from "./event-locks.js";
@@ -16,6 +18,8 @@ import { EventTicketTypes } from "./event-ticket-types.js";
 import { OfferQuotas } from "./offer-quotas.js";
 import { OpenSessions } from "./open-sessions.js";
 import { PublishedEvents } from "./published-events.js";
+import { SeatingSessions } from "./seating-sessions.js";
+import { VenueCompanies } from "./venue-companies.js";
 
 /**
  * Les lectures du programme, branchées pour qui les importe : ses routes
@@ -30,6 +34,8 @@ import { PublishedEvents } from "./published-events.js";
     { provide: OfferQuotas, useClass: PrismaOfferQuotas },
     { provide: EventTicketTypes, useClass: PrismaEventTicketTypes },
     { provide: DoorSessions, useClass: PrismaDoorSessions },
+    { provide: SeatingSessions, useClass: PrismaSeatingSessions },
+    { provide: VenueCompanies, useClass: PrismaVenueCompanies },
     { provide: EventLocks, useClass: PrismaEventLocks },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
     { provide: CompanyWalls, useClass: ScopedCompanyWalls },
@@ -40,6 +46,8 @@ import { PublishedEvents } from "./published-events.js";
     OfferQuotas,
     EventTicketTypes,
     DoorSessions,
+    SeatingSessions,
+    VenueCompanies,
     EventLocks,
     CompanyWalls,
   ],

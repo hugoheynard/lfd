@@ -127,6 +127,11 @@ export interface CorrectSeatingRoomPayload extends Omit<DrawSeatingRoomPayload, 
   readonly version: number;
 }
 
+/** Archiver ou restaurer une salle : la version que l'écran a vue. */
+export interface ArchiveSeatingRoomPayload {
+  readonly version: number;
+}
+
 /** Ouvre le plan d'un sujet : la copie d'une salle, ou une salle vide. */
 export interface OpenSeatingPlanPayload {
   readonly roomId: string | null;
