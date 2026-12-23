@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 /**
- * Régression : `sendDefaultPii: false`, que Sentry 11 ignore, laissait partir les
- * cookies, l'adresse IP et les liens d'accès à CHAQUE requête. On lit donc ce qui
+ * Régression : `sendDefaultPii: false`, que Sentry 11 ignore, laissait partir le
+ * corps, les cookies, l'adresse IP et les liens d'accès à CHAQUE requête. On lit donc ce qui
  * partirait, pas le réglage.
  */
 const WITNESSES = [

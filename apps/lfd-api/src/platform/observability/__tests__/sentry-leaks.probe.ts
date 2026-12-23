@@ -1,12 +1,17 @@
 /**
- * Un serveur qui répond puis plante, avec les VRAIS réglages de Sentry, et ce que
- * Sentry s'apprêtait à envoyer, écrit sur la sortie. Lancé par
- * `sentry-leaks.spec.ts` dans un processus à lui : l'instrumentation HTTP se pose
- * avant tout import de `node:http`. Rien ne part sur le réseau.
+ * L'API en petit — Nest et Express, comme en production — qui répond puis plante,
+ * avec les VRAIS réglages de Sentry, et ce que Sentry s'apprêtait à envoyer, écrit
+ * sur la sortie. Lancé par `sentry-leaks.spec.ts` dans un processus à lui :
+ * l'instrumentation se pose avant tout import de Nest. Rien ne part sur le réseau.
  *
- * Les valeurs témoins viennent des arguments (`NOM=valeur`) : écrites ici, Sentry les
- * joindrait avec les lignes de code autour de l'erreur.
+ * 🔴 Express lit le corps des requêtes, et c'est là que Sentry le prend : un serveur
+ * `node:http` nu ne montre pas cette fuite.
+ *
+ * Les valeurs témoins viennent des arguments (`NOM=valeur`) : écrites ici, Sentry
+ * les joindrait avec les lignes de code autour de l'erreur.
  */
+import "reflect-metadata";
+
 import * as Sentry from "@sentry/nestjs";
 
 import { sentryOptionsFrom } from "../sentry-options.js";
@@ -35,27 +40,37 @@ Sentry.init({
   }),
 });
 
-const { createServer } = await import("node:http");
-const server = createServer((request, response) => {
-  let body = "";
-  request.on("data", (chunk: Buffer) => (body += chunk.toString()));
-  request.on("end", () => {
-    if (request.url?.startsWith("/panne") === true) {
-      try {
-        failFor({ email: witness("VARIABLE"), body });
-      } catch (error) {
-        Sentry.captureException(error);
-      }
-    }
+const { Controller, Module, Post, Body, Res } = await import("@nestjs/common");
+const { NestFactory } = await import("@nestjs/core");
+
+@Controller()
+class ProbeController {
+  @Post("calme/:id")
+  calm(@Res({ passthrough: true }) response: HeaderSink): object {
     response.setHeader("x-reponse", witness("RESPONSE_HEADER"));
-    response.end("{}");
-  });
-});
-await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
-const address = server.address();
-const port = typeof address === "object" && address !== null ? address.port : 0;
+    return {};
+  }
+
+  @Post("panne/:id")
+  fail(@Body() body: unknown, @Res({ passthrough: true }) response: HeaderSink): object {
+    response.setHeader("x-reponse", witness("RESPONSE_HEADER"));
+    try {
+      failFor({ email: witness("VARIABLE"), body });
+    } catch (error) {
+      Sentry.captureException(error);
+    }
+    return {};
+  }
+}
+
+@Module({ controllers: [ProbeController] })
+class ProbeModule {}
+
+const app = await NestFactory.create(ProbeModule, { logger: false });
+await app.listen(0, "127.0.0.1");
+const origin = await app.getUrl();
 for (const path of ["/calme", "/panne"].map((one) => `${one}/${witness("PATH_TOKEN")}`)) {
-  const answer = await fetch(`http://127.0.0.1:${String(port)}${path}?email=${witness("QUERY")}`, {
+  const answer = await fetch(`${origin}${path}?email=${witness("QUERY")}`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -74,6 +89,10 @@ await Sentry.flush(2_000);
 process.stdout.write(sent.join("\n"));
 process.exit(0);
 
-function failFor(client: { readonly email: string; readonly body: string }): never {
+function failFor(client: { readonly email: string; readonly body: unknown }): never {
   throw new RangeError(`panne témoin ${String(client.email.length)}`);
+}
+
+interface HeaderSink {
+  setHeader(name: string, value: string): unknown;
 }
