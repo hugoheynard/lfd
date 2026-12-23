@@ -49,14 +49,14 @@ flowchart LR
 
 ## 1. Les choix, tranchés
 
-| #   | Question                    | Choix                                                                                                                                                                              |
-| --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Web ou application native ? | **Web installable** (concept, décision 7). Capacitor reste le repli si l'essai de nuit échoue                                                                                      |
-| 2   | Les noms sur le téléphone ? | **Oui**, jamais l'e-mail (`plan-e3.md`, § 3) ; effacés à la fin de la séance                                                                                                       |
-| 3   | Quel lecteur de QR ?        | **Le moteur ZXing déjà utilisé par le stock de la Folie Shop**, embarqué et gardé hors réseau. Le même sur tous les téléphones : `BarcodeDetector` peut demander un téléchargement |
-| 4   | Quel service worker ?       | **Le nôtre**, écrit au build. Celui d'Angular sert la version neuve à la prochaine ouverture de page : un téléphone rallumé en plein service changerait de version                 |
-| 5   | Qui envoie quoi ?           | Seulement **les entrées qui ont eu lieu**. Un refus suivi d'effet n'est pas un passage : l'envoyer compterait un présent (`presenceDeltaOf`)                                       |
-| 6   | La recherche par nom        | **Dans la liste du téléphone**, avec ou sans réseau. `GET search` reste au serveur, sans lecteur                                                                                   |
+| #   | Question                    | Choix                                                                                                                                                                                                                    |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Web ou application native ? | **Web installable** (concept, décision 7). L'équipe a **surtout des iPhone** (Hugo, 2026-12-23) : l'essai de nuit commence par un iPhone, et c'est lui qui décide. S'il échoue, la même application passe dans Capacitor |
+| 2   | Les noms sur le téléphone ? | **Oui**, jamais l'e-mail (`plan-e3.md`, § 3) ; effacés à la fin de la séance                                                                                                                                             |
+| 3   | Quel lecteur de QR ?        | **Le moteur ZXing déjà utilisé par le stock de la Folie Shop**, embarqué et gardé hors réseau. Le même sur tous les téléphones : `BarcodeDetector` peut demander un téléchargement                                       |
+| 4   | Quel service worker ?       | **Le nôtre**, écrit au build. Celui d'Angular sert la version neuve à la prochaine ouverture de page : un téléphone rallumé en plein service changerait de version                                                       |
+| 5   | Qui envoie quoi ?           | Seulement **les entrées qui ont eu lieu**. Un refus suivi d'effet n'est pas un passage : l'envoyer compterait un présent (`presenceDeltaOf`)                                                                             |
+| 6   | La recherche par nom        | **Dans la liste du téléphone**, avec ou sans réseau. `GET search` reste au serveur, sans lecteur                                                                                                                         |
 
 ## 2. L'accès et ce que le téléphone garde
 

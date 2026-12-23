@@ -49,6 +49,10 @@ export class DeviceSignals {
     if (audio === null) {
       return;
     }
+    // iOS suspend le son d'une page passée en arrière-plan, et ne le rend pas seul.
+    if (audio.state !== 'running') {
+      void audio.resume().catch(() => undefined);
+    }
     let at = audio.currentTime;
     for (const { hertz, seconds } of TONES[what]) {
       const oscillator = audio.createOscillator();
