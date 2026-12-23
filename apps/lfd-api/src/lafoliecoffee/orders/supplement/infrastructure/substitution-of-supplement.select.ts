@@ -1,3 +1,5 @@
+import type { AdminOrderCatchUp } from "@lfd/contracts";
+
 import type { Prisma } from "../../../../platform/database/client/client.js";
 import type { SubstitutedArticle } from "../domain/ports/order-substitutions.reader.js";
 
@@ -95,6 +97,20 @@ export function supplementGestureOriginOf(
   return row?.kind === GESTURE_SUPPLEMENT_KIND
     ? { originOrderNumber: row.originOrder.orderNumber }
     : null;
+}
+
+/**
+ * Le rattrapage qu'une commande de la liste de l'équipe porte — des articles en
+ * plus ou remplacés ; `null` pour une commande ordinaire ou un geste commercial,
+ * que la liste nomme à part.
+ */
+export function catchUpOf(
+  row: { readonly kind: string; readonly originOrder: { readonly orderNumber: string } } | null,
+): AdminOrderCatchUp | null {
+  if (row?.kind !== SUPPLEMENT && row?.kind !== SUBSTITUTION) {
+    return null;
+  }
+  return { kind: row.kind, originOrderNumber: row.originOrder.orderNumber };
 }
 
 function columnsArticle(

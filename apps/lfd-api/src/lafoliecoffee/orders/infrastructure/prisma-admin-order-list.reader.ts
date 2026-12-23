@@ -22,7 +22,10 @@ import { viewWhere } from "./admin-order-list-view.where.js";
 import { dateColumnOf } from "./date-column.js";
 import { customerLabelOf } from "./handover-order.query.js";
 import { isMovedToNote } from "../supplement/infrastructure/moved-gesture-order.js";
-import { GESTURE_SUPPLEMENT_KIND } from "../supplement/infrastructure/substitution-of-supplement.select.js";
+import {
+  catchUpOf,
+  GESTURE_SUPPLEMENT_KIND,
+} from "../supplement/infrastructure/substitution-of-supplement.select.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { pickupLabelOf, siteIdOf } from "./pickup-site.parse.js";
 
@@ -288,6 +291,7 @@ function cancelledByOf(row: AdminRow): "staff" | "customer" | null {
 
 function toAdminRow(row: AdminRow): AdminOrderRow {
   const shortfall = row.shortfalls[0];
+  const catchUp = catchUpOf(row.supplementOf);
   return {
     id: row.id,
     orderNumber: row.orderNumber,
@@ -343,5 +347,6 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     ...(row.supplementOf !== null && isMovedToNote(row)
       ? { movedToOrderNumber: row.supplementOf.originOrder.orderNumber }
       : {}),
+    ...(catchUp === null ? {} : { catchUp }),
   };
 }

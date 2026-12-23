@@ -12,7 +12,12 @@ import {
   type FoldTableSort,
   type FoldTableEmpty,
 } from 'fold-ng';
-import { ORDER_ORIGIN_LABELS, type AdminOrderRow, type AdminOrderSort } from '@lfd/contracts';
+import {
+  ORDER_ORIGIN_LABELS,
+  type AdminOrderCatchUp,
+  type AdminOrderRow,
+  type AdminOrderSort,
+} from '@lfd/contracts';
 import { type AccountAlertView, type SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { isSortableColumn, nextSort } from './orders-table-sort';
 import {
@@ -39,6 +44,12 @@ const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', {
   minute: '2-digit',
   timeZone: 'Europe/Paris',
 });
+
+/** Ce qu'un rattrapage facture, en mots. */
+const CATCH_UP_LABELS: Readonly<Record<AdminOrderCatchUp['kind'], string>> = {
+  supplement: 'Articles en plus',
+  substitution: 'Remplacement',
+};
 
 /**
  * **Le tableau des commandes staff**, partagé par la liste de toutes les
@@ -186,6 +197,16 @@ export class OrdersTable {
 
   protected alertTitle(alert: AccountAlertView): string {
     return ALERT_KIND_LABELS[alert.kind].title;
+  }
+
+  /**
+   * « Articles en plus de ORD-48 », « Remplacement de ORD-48 » : le geste d'abord,
+   * puis la commande qu'il complète (décidé par Hugo le 2026-12-23).
+   */
+  protected catchUp(row: AdminOrderRow): string | null {
+    return row.catchUp === undefined
+      ? null
+      : `${CATCH_UP_LABELS[row.catchUp.kind]} de ${row.catchUp.originOrderNumber}`;
   }
 
   /**

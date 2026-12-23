@@ -87,6 +87,13 @@ fait de bus) : le règlement se lit dans sa propre carte. e2e :
   `siteOf` pour la colonne Site d'un principal). La colonne **Mode** dit
   « Livraison » ou « Retrait <site> » à la couleur logistique de la commande
   (depuis le 2026-10-14, `2f3b00736`).
+- **Un rattrapage se voit sous son numéro** : le geste, puis la commande
+  qu'il complète — « Articles en plus de ORD-48 », « Remplacement de ORD-48 »
+  (`catchUp` de la ligne). C'est
+  la petite commande écrite après la remise d'une autre, pour ce qui n'avait
+  pas été saisi. Le complément d'un geste commercial garde la sienne,
+  « Geste commercial de ORD-48 ». Une commande ordinaire dont le retrait a
+  été enregistré après coup n'est pas marquée : sa fiche le dit.
 - Les filtres sont des queryParams aux noms de l'API
   (`commandes/order-list-filters.ts`), liés en `input()` ; une valeur inconnue
   retombe à « Tous » ; poser un filtre réécrit l'adresse (`replaceUrl`).

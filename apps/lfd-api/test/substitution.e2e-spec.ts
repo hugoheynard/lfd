@@ -12,7 +12,7 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import type { AdminOrderView } from "@lfd/contracts";
+import type { AdminOrdersPage, AdminOrderView } from "@lfd/contracts";
 
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { substitutionCeilingKey } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
@@ -323,5 +323,23 @@ describe("les refus", () => {
       kind: "refused",
       code: "delivery_notes.substitution.same_article",
     });
+  });
+});
+
+describe("la liste des commandes", () => {
+  it("nomme le rattrapage et la commande qu'il complète ; l'origine reste ordinaire", async () => {
+    const { origin, supplementId } = await substituted(PAIN_AU_CHOCOLAT);
+    const { orderNumber } = await ctx.prisma.order.findUniqueOrThrow({ where: { id: origin.id } });
+
+    const page = jsonBody<AdminOrdersPage>(
+      await ctx.asSub(E2E_STAFF_SUB).get("/admin/orders").expect(200),
+    );
+
+    const catchUps = new Map(page.rows.map((row) => [row.id, row.catchUp ?? null]));
+    expect(catchUps.get(supplementId)).toEqual({
+      kind: "substitution",
+      originOrderNumber: orderNumber,
+    });
+    expect(catchUps.get(origin.id)).toBeNull();
   });
 });
