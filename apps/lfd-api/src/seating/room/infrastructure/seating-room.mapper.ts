@@ -2,6 +2,7 @@ import type { SeatingRoom as RoomRow } from "../../../platform/database/client/c
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
 import type { TableLayout } from "../../shared/domain/table-layout.js";
 import {
+  readModelId,
   readSeatNumbers,
   readTableArrangement,
   readTableSections,
@@ -50,6 +51,7 @@ function toTable(value: unknown): TableLayout {
     arrangement: readTableArrangement(value["arrangement"], FIELD),
     sections: readTableSections(value["sections"], FIELD),
     closedSeats: readSeatNumbers(value["closedSeats"], FIELD),
+    modelId: readModelId(value["modelId"], FIELD),
   };
 }
 

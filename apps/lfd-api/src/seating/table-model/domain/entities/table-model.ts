@@ -13,6 +13,8 @@ import {
 
 export interface TableModelDescription extends TableFurniture {
   readonly name: string;
+  /** Combien le lieu en possède ; `null` : on ne compte pas. */
+  readonly stock: number | null;
 }
 
 export interface TableModelSnapshot extends TableModelDescription {
@@ -24,6 +26,7 @@ export interface TableModelSnapshot extends TableModelDescription {
 }
 
 const MAX_NAME = 60;
+const MAX_STOCK = 10_000;
 
 function checked(description: TableModelDescription): TableModelDescription {
   const name = description.name.trim();
@@ -34,7 +37,14 @@ function checked(description: TableModelDescription): TableModelDescription {
   if (flaw !== null) {
     throw new InvalidTableModelError(name, flaw);
   }
-  return { name, ...furnitureOf(description) };
+  const { stock } = description;
+  if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0 || stock > MAX_STOCK)) {
+    throw new InvalidTableModelError(
+      name,
+      `la quantité disponible est un nombre entier, de 0 à ${String(MAX_STOCK)}, ou rien.`,
+    );
+  }
+  return { name, stock, ...furnitureOf(description) };
 }
 
 /**

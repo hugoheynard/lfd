@@ -63,7 +63,7 @@ export class SeatingPlanOpening {
       value: id,
       label: `${name} — ${seatCountLabel(tables.reduce((sum, { seats }) => sum + seats, 0))}`,
     })),
-    { value: EMPTY_ROOM, label: 'Une salle vide' },
+    { value: EMPTY_ROOM, label: 'Un espace vide' },
   ]);
   protected readonly startsEmpty = computed(() => this.roomId() === EMPTY_ROOM);
 

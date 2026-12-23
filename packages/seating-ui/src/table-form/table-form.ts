@@ -131,7 +131,13 @@ function layoutFrom(draft: TableDraft, table: SeatingTableLayout): SeatingTableL
   const { xCm, yCm } = table;
   // Une place retirée n'est plus désactivée : elle n'existe plus.
   const closedSeats = table.closedSeats.filter((seat) => seat <= furniture.seats);
-  return { number, xCm, yCm, rotationDeg, ...furniture, sections, closedSeats };
+  // D'autres dimensions, un autre meuble : il ne vient plus de la bibliothèque.
+  const same =
+    furniture.shape === table.shape &&
+    furniture.widthCm === table.widthCm &&
+    furniture.lengthCm === table.lengthCm;
+  const modelId = same ? table.modelId : null;
+  return { number, xCm, yCm, rotationDeg, ...furniture, sections, closedSeats, modelId };
 }
 
 function sameDraft(a: TableDraft, b: TableDraft): boolean {

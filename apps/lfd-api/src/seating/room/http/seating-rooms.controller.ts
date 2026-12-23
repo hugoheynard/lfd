@@ -35,7 +35,7 @@ export class SeatingRoomsController {
   ) {}
 
   @Get()
-  @AgentRead("Les salles dessinées d'un lieu, avec leurs tables")
+  @AgentRead("Les espaces dessinés d'un lieu, avec leurs tables")
   list(
     @Query(new ZodQuery(roomFiltersSchema)) { placeType, placeId }: RoomFilters,
     @StaffUserId() staffUserId: string,
@@ -46,7 +46,7 @@ export class SeatingRoomsController {
   }
 
   @Get(":id")
-  @AgentRead("Une salle dessinée et ses tables")
+  @AgentRead("Un espace dessiné et ses tables")
   one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<SeatingRoomView> {
     return this.queries.execute<GetSeatingRoomQuery, SeatingRoomView>(
       new GetSeatingRoomQuery(id, staffUserId),

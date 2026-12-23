@@ -28,3 +28,10 @@ export function readSeatNumbers(value: unknown, field: string): readonly number[
   }
   return value;
 }
+
+export function readModelId(value: unknown, field: string): string | null {
+  if (value === null || typeof value === "string") {
+    return value;
+  }
+  throw new CorruptedRecordError(field);
+}

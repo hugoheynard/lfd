@@ -59,6 +59,7 @@ export function table(number: number, seats: number): SeatingTableLayout {
     arrangement: "around",
     sections: [],
     closedSeats: [],
+    modelId: null,
   };
 }
 

@@ -37,6 +37,8 @@ model SeatingTableModel {
   seats       Int
   /// `around` ou `facing`.
   arrangement String
+  /// Combien le lieu en possède ; nul : on ne compte pas.
+  stock       Int?
   /// Un modèle ne s'efface pas, il s'archive.
   archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
   version     Int       @default(1)
@@ -86,6 +88,8 @@ model SeatingDiningTable {
   sections    Json   @default("[]")
   /// Les places où personne ne s'assoit.
   closedSeats Int[]  @default([]) @map("closed_seats")
+  /// Le modèle copié : une trace pour compter le stock, sans clé étrangère.
+  modelId     String? @map("model_id")
 
   plan        SeatingPlan             @relation(fields: [subjectType, subjectId], references: [subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
   assignments SeatingSeatAssignment[]

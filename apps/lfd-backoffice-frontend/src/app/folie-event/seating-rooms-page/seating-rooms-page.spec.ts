@@ -34,7 +34,7 @@ describe('SeatingRoomsPage', () => {
   it('montre les salles en service du lieu, et mène à leur dessin', async () => {
     const { page, root, rooms, navigate } = await render('seating_plans:read');
     expect(rooms).toHaveBeenCalledExactlyOnceWith({ type: 'folie_event_venue', id: 'v_1' });
-    expect(root.textContent).toContain('Grande salle');
+    expect(root.textContent).toContain('Folie Ground');
     expect(root.textContent).toContain('10 × 8 m');
     expect(root.textContent).not.toContain('Ancienne');
     await page.open(room());
@@ -54,7 +54,7 @@ describe('SeatingRoomsPage', () => {
     rooms.mockRejectedValueOnce(new Error('réseau'));
     await page.load();
     await fixture.whenStable();
-    expect(root.textContent).toContain('Impossible de charger les salles');
-    expect(root.textContent).not.toContain('Aucune salle');
+    expect(root.textContent).toContain('Impossible de charger les espaces');
+    expect(root.textContent).not.toContain('Aucun espace');
   });
 });

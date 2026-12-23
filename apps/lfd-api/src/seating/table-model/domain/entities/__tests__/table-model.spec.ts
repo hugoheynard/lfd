@@ -9,6 +9,7 @@ import { TableModel, type TableModelDescription } from "../table-model.js";
 const IDENTITY = { id: "m1", place: { type: "venue", id: "v1" } };
 const BANQUET: TableModelDescription = {
   name: "Banquet",
+  stock: 12,
   shape: "rectangle",
   widthCm: 240,
   lengthCm: 80,
@@ -31,6 +32,8 @@ describe("TableModel", () => {
   it.each([
     [{ name: " " }, InvalidTableModelNameError],
     [{ seats: 0 }, InvalidTableModelError],
+    [{ stock: -1 }, InvalidTableModelError],
+    [{ stock: 2.5 }, InvalidTableModelError],
     [{ widthCm: 10 }, InvalidTableModelError],
     [{ shape: "round", lengthCm: 240 }, InvalidTableModelError],
     [{ shape: "round", lengthCm: 80 }, InvalidTableModelError],

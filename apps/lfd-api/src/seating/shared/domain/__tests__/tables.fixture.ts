@@ -14,6 +14,7 @@ export function table(over: Partial<TableLayout> = {}): TableLayout {
     arrangement: "around",
     sections: [],
     closedSeats: [],
+    modelId: null,
     ...over,
   };
 }

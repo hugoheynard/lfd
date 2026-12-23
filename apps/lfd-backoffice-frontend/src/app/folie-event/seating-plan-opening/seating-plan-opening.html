@@ -3,10 +3,10 @@
     <fold-element-title
       variant="title"
       title="Ouvrir le plan de table"
-      subtitle="La soirée prend une copie de la salle : bouger une table ici ne change pas les autres soirées."
+      subtitle="La soirée prend une copie de l’espace : bouger une table ici ne change pas les autres soirées."
     />
     <fold-listbox
-      label="Salle"
+      label="Espace"
       [options]="roomOptions()"
       [value]="roomId()"
       (selectionChange)="roomId.set($event)"

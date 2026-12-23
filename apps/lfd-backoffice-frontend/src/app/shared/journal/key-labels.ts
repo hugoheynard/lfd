@@ -23,7 +23,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   placeType: 'Sorte de lieu',
   placeId: 'Lieu',
   planSubjectType: 'Sorte de soirée',
-  roomId: 'Salle copiée',
+  roomId: 'Espace copié',
   seatCount: 'Places',
   seatedCategoryCount: 'Tarifs à table',
   servesMeal: 'On sert un repas',

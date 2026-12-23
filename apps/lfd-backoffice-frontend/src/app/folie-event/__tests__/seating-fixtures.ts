@@ -34,6 +34,7 @@ export function layout(
     arrangement: 'around',
     sections: [],
     closedSeats: [],
+    modelId: null,
     ...change,
   };
 }
@@ -42,7 +43,7 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
   return {
     id: 'room_1',
     place: { type: 'folie_event_venue', id: 'v_1' },
-    name: 'Grande salle',
+    name: 'Folie Ground',
     widthCm: 1000,
     lengthCm: 800,
     tables: [layout(1)],
@@ -57,6 +58,7 @@ export function tableModel(change: Partial<SeatingTableModelView> = {}): Seating
     id: 'model_1',
     place: { type: 'folie_event_venue', id: 'v_1' },
     name: 'Banquet',
+    stock: 12,
     shape: 'rectangle',
     widthCm: 240,
     lengthCm: 80,

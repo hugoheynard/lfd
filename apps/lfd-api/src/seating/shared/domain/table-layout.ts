@@ -35,6 +35,8 @@ export interface TableLayout extends TableFurniture {
   readonly sections: TableSections;
   /** Les places désactivées : personne ne s'y assoit. */
   readonly closedSeats: readonly number[];
+  /** Le modèle dont elle est la copie : une trace, pour compter le stock. */
+  readonly modelId: string | null;
   readonly xCm: number;
   readonly yCm: number;
   readonly rotationDeg: number;
@@ -112,7 +114,7 @@ export function checkedTable(table: TableLayout, floor: Floor): TableLayout {
     !within(table.xCm, { min: 0, max: floor.widthCm }) ||
     !within(table.yCm, { min: 0, max: floor.lengthCm })
   ) {
-    refuse("son centre doit être dans la salle.");
+    refuse("son centre doit être dans l'espace.");
   }
   return layoutOf(table);
 }
@@ -166,10 +168,10 @@ function closesItsOwnSeats({ seats, closedSeats }: TableLayout): boolean {
 
 /** Les seuls champs du dessin, dans un ordre fixe. */
 export function layoutOf(table: TableLayout): TableLayout {
-  const { number, xCm, yCm, rotationDeg } = table;
+  const { number, xCm, yCm, rotationDeg, modelId } = table;
   const sections = table.sections.map((seats) => [...seats]);
   const closedSeats = [...table.closedSeats].sort((a, b) => a - b);
-  return { number, xCm, yCm, rotationDeg, ...furnitureOf(table), sections, closedSeats };
+  return { number, xCm, yCm, rotationDeg, ...furnitureOf(table), sections, closedSeats, modelId };
 }
 
 export function sameLayout(a: TableLayout, b: TableLayout): boolean {

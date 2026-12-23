@@ -45,6 +45,7 @@ describe('TableModelForm', () => {
     form.submit();
     expect(submitted).toHaveBeenCalledExactlyOnceWith({
       name: 'Ronde',
+      stock: null,
       shape: 'round',
       widthCm: 150,
       lengthCm: 150,

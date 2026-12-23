@@ -2,8 +2,8 @@
   <form class="fields" (submit)="$event.preventDefault(); save()">
     <fold-input
       class="name"
-      label="Nom de la salle"
-      placeholder="Grande salle"
+      label="Nom de l’espace"
+      placeholder="Folie Ground"
       required
       [readOnly]="!editable()"
       [value]="draft().name"
@@ -41,7 +41,7 @@
       [loading]="busy()"
       data-save
     >
-      Enregistrer la salle
+      Enregistrer l’espace
     </button>
     }
   </form>

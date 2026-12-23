@@ -26,10 +26,10 @@ function onTable(verb: string, preposition: string): Phrase {
 }
 
 export const SEATING_PHRASES = {
-  'seating_room.drawn': did('a dessiné une salle'),
-  'seating_room.corrected': did('a corrigé le dessin d’une salle'),
-  'seating_room.archived': did('a archivé une salle'),
-  'seating_room.restored': did('a remis une salle en service'),
+  'seating_room.drawn': did('a dessiné un espace'),
+  'seating_room.corrected': did('a corrigé le dessin d’un espace'),
+  'seating_room.archived': did('a archivé un espace'),
+  'seating_room.restored': did('a remis un espace en service'),
   'seating_table_model.added': did('a ajouté un modèle de table'),
   'seating_table_model.corrected': did('a corrigé un modèle de table'),
   'seating_table_model.archived': did('a archivé un modèle de table'),

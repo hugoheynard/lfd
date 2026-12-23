@@ -12,6 +12,7 @@ const versionSchema = z.number().int().min(1);
 export const addTableModelSchema = z.strictObject({
   place: z.strictObject({ type: z.string().min(1), id: z.string().min(1) }),
   name: z.string(),
+  stock: z.number().nullable(),
   ...tableFurniture,
 }) satisfies z.ZodType<AddSeatingTableModelPayload>;
 export type AddTableModelBody = z.infer<typeof addTableModelSchema>;
@@ -19,6 +20,7 @@ export type AddTableModelBody = z.infer<typeof addTableModelSchema>;
 export const correctTableModelSchema = z.strictObject({
   version: versionSchema,
   name: z.string(),
+  stock: z.number().nullable(),
   ...tableFurniture,
 }) satisfies z.ZodType<CorrectSeatingTableModelPayload>;
 export type CorrectTableModelBody = z.infer<typeof correctTableModelSchema>;

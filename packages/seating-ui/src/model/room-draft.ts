@@ -1,6 +1,7 @@
 import type {
   SeatingTableFurniture,
   SeatingTableLayout,
+  SeatingTableModelView,
   SeatingTableShape,
 } from "@lfd/backoffice-contracts";
 
@@ -66,11 +67,12 @@ export function newTable(
   furniture: SeatingTableShape | SeatingTableFurniture,
   room: FloorSize,
   tables: readonly SeatingTableLayout[],
+  modelId: string | null = null,
 ): SeatingTableLayout | null {
   const { shape, widthCm, lengthCm, seats, arrangement } =
     typeof furniture === "string" ? NEW_TABLES[furniture] : furniture;
   const number = freeNumberAfter(Math.max(0, ...tables.map((held) => held.number)), tables);
-  const placedAt = { xCm: 0, yCm: 0, rotationDeg: 0, sections: [], closedSeats: [] };
+  const placedAt = { xCm: 0, yCm: 0, rotationDeg: 0, sections: [], closedSeats: [], modelId };
   return number === null
     ? null
     : atFreeSpot(
@@ -129,6 +131,30 @@ function withChairs(table: SeatingTableLayout): SeatingTableLayout {
   };
 }
 
+/** Combien de copies de ce modèle sont posées. */
+export function placedOf(modelId: string, tables: readonly SeatingTableLayout[]): number {
+  return tables.filter((table) => table.modelId === modelId).length;
+}
+
+/** Plus de tables posées que le lieu n'en possède : on prévient, on peut en louer. */
+export function stockWarning(
+  models: readonly SeatingTableModelView[],
+  tables: readonly SeatingTableLayout[],
+): LayoutWarning | null {
+  const over = models.flatMap(({ id, name, stock }) => {
+    const placed = placedOf(id, tables);
+    return stock !== null && placed > stock ? [`${name}, ${placed} pour ${stock}`] : [];
+  });
+  if (over.length === 0) {
+    return null;
+  }
+  return {
+    // Aucune table n'est fautive plus qu'une autre : rien ne se signale sur le plan.
+    numbers: new Set(),
+    message: `Plus de tables posées que disponibles : ${over.join(" ; ")}.`,
+  };
+}
+
 /** Les tables à signaler, et la phrase qui le dit. `null` : rien à dire. */
 export interface LayoutWarning {
   readonly numbers: ReadonlySet<number>;
@@ -164,15 +190,15 @@ export function outsideWarning(
     numbers: new Set(numbers),
     message:
       numbers.length === 1
-        ? `La table ${numbers[0]} dépasse de la salle.`
-        : `Ces tables dépassent de la salle : ${numbers.join(", ")}.`,
+        ? `La table ${numbers[0]} dépasse de l’espace.`
+        : `Ces tables dépassent de l’espace : ${numbers.join(", ")}.`,
   };
 }
 
 /** Les champs du contrat, sans la clé d'écran, dans un ordre fixe. */
 export function layoutOf(table: SeatingTableLayout): SeatingTableLayout {
   const { number, shape, xCm, yCm, widthCm, lengthCm, rotationDeg, seats } = table;
-  const { arrangement, sections, closedSeats } = table;
+  const { arrangement, sections, closedSeats, modelId } = table;
   return {
     number,
     shape,
@@ -185,6 +211,7 @@ export function layoutOf(table: SeatingTableLayout): SeatingTableLayout {
     arrangement,
     sections,
     closedSeats,
+    modelId,
   };
 }
 

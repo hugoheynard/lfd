@@ -35,16 +35,16 @@ flowchart LR
 
 ## 2. Les mots
 
-| Français    | Code          | Ce que c'est                                                                             |
-| ----------- | ------------- | ---------------------------------------------------------------------------------------- |
-| salle       | `room`        | un rectangle à la bonne taille, rattaché à un lieu ; réutilisable d'une soirée à l'autre |
-| table       | `diningTable` | un numéro, une forme, un nombre de places                                                |
-| place       | `tableSeat`   | une chaise numérotée autour d'une table                                                  |
-| réservation | `booking`     | les billets d'une même commande, inscription ou offre, pour une séance                   |
-| acheteur    | `buyer`       | qui a payé ou s'est inscrit ; il reste sur la commande                                   |
-| attribution | `attendee`    | **facultative** : qui vient avec ce billet, un nom et au besoin un e-mail                |
-| convive     | —             | la personne assise : un billet, attribué ou non                                          |
-| tablée      | `party`       | les réservations qui veulent être ensemble                                               |
+| Français    | Code          | Ce que c'est                                                                                                    |
+| ----------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| salle       | `room`        | à l'écran « espace » : un rectangle à la bonne taille, rattaché à un lieu ; réutilisable d'une soirée à l'autre |
+| table       | `diningTable` | un numéro, une forme, un nombre de places                                                                       |
+| place       | `tableSeat`   | une chaise numérotée autour d'une table                                                                         |
+| réservation | `booking`     | les billets d'une même commande, inscription ou offre, pour une séance                                          |
+| acheteur    | `buyer`       | qui a payé ou s'est inscrit ; il reste sur la commande                                                          |
+| attribution | `attendee`    | **facultative** : qui vient avec ce billet, un nom et au besoin un e-mail                                       |
+| convive     | —             | la personne assise : un billet, attribué ou non                                                                 |
+| tablée      | `party`       | les réservations qui veulent être ensemble                                                                      |
 
 `seat` tout court reste la place de la **jauge**, dans la billetterie : les deux
 ne se mélangent pas.
@@ -369,6 +369,10 @@ et `packages/seating-ui/src/model/table-sections.ts`.
 - **La bibliothèque est au lieu**, comme les salles : c'est son mobilier, et le mur entre
   sociétés s'y tient déjà. Une table posée est une **copie** du modèle ; le corriger ne
   change ni salle, ni plan. Routes : `/seating/table-models`.
+- **La quantité disponible** d'un modèle est facultative. Une table posée retient son
+  modèle (`model_id`, sans clé étrangère) : l'écran dit « 3 sur 12 » et prévient au-delà,
+  sans refuser, parce qu'on peut louer. Changer ses dimensions en fait un autre meuble. Le
+  compte se fait plan par plan : deux soirées le même jour ne se voient pas.
 - **Un numéro de table est un entier libre**, à partir de 1 : celui de la caisse, par
   exemple. Une table ajoutée ou dupliquée prend le numéro libre qui suit.
 - **Les chaises** sont tout autour, ou face à face sur les deux grands côtés. L'écran dit
@@ -575,13 +579,8 @@ Code : `apps/folie-event-site/src/app/{tickets-page/table-section,guest-page,inv
 T4 et T6 sont bâtis côté serveur (§ 11 ter). T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
 réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.
 
-**Demandé par Hugo le 2026-12-23, à concevoir** (rien n'est bâti) :
-
-- des **salles décorées** : murs, portes, bar, passage d'un espace à l'autre, et un
-  avertissement quand une table bloque une porte ;
-- **plusieurs salles reliées** dans une même soirée ;
-- **tout au glisser** : une salle dans la soirée, une table de la bibliothèque dans la
-  salle, des gens sur les tables.
+**La suite** — salles décorées, plusieurs salles reliées, tout au glisser — a son plan :
+[`plan-des-salles.md`](plan-des-salles.md).
 
 ## 14. Les tests
 

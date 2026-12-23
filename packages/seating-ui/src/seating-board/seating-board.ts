@@ -195,7 +195,7 @@ export class SeatingBoard {
 
   protected readonly summary = computed(() => {
     const { seatedCount, guestCount, capacity } = this.plan();
-    return `${seatedCount} sur ${guestCountLabel(guestCount)} à leur place. La salle a ${seatCountLabel(capacity)}.`;
+    return `${seatedCount} sur ${guestCountLabel(guestCount)} à leur place. L’espace a ${seatCountLabel(capacity)}.`;
   });
   protected readonly gap = computed(() => {
     const missing = missingSeats(this.plan());

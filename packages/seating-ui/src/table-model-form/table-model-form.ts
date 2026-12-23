@@ -9,7 +9,7 @@ import {
   output,
 } from "@angular/core";
 import type { SeatingTableFurniture, SeatingTableModelView } from "@lfd/backoffice-contracts";
-import { FoldInputComponent } from "fold-ng";
+import { FoldInputComponent, FoldNumberInputComponent } from "fold-ng";
 
 import {
   type FurnitureDraft,
@@ -21,14 +21,18 @@ import { TablePreview } from "../table-preview/table-preview";
 
 export interface TableModelDescription extends SeatingTableFurniture {
   readonly name: string;
+  readonly stock: number | null;
 }
 
 export interface TableModelDraft extends FurnitureDraft {
   readonly name: string;
+  /** Vide : on ne compte pas. */
+  readonly stock: number | null;
 }
 
 const NEW_MODEL: TableModelDraft = {
   name: "",
+  stock: null,
   shape: "rectangle",
   width: 1.8,
   length: 0.8,
@@ -40,7 +44,7 @@ const NEW_MODEL: TableModelDraft = {
 @Component({
   selector: "lfd-table-model-form",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldInputComponent, FurnitureFields, TablePreview],
+  imports: [FoldInputComponent, FoldNumberInputComponent, FurnitureFields, TablePreview],
   templateUrl: "./table-model-form.html",
   styleUrl: "./table-model-form.scss",
 })
@@ -59,9 +63,10 @@ export class TableModelForm {
     if (held === null) {
       return NEW_MODEL;
     }
-    const { name, shape, widthCm, lengthCm, seats, arrangement } = held;
+    const { name, stock, shape, widthCm, lengthCm, seats, arrangement } = held;
     return {
       name,
+      stock,
       shape,
       width: metresOf(widthCm),
       length: metresOf(lengthCm),
@@ -79,8 +84,9 @@ export class TableModelForm {
   });
   private readonly description = computed<TableModelDescription | null>(() => {
     const name = this.draft().name.trim();
+    const { stock } = this.draft();
     const furniture = furnitureFrom(this.draft());
-    return name === "" || furniture === null ? null : { name, ...furniture };
+    return name === "" || furniture === null ? null : { name, stock, ...furniture };
   });
 
   constructor() {

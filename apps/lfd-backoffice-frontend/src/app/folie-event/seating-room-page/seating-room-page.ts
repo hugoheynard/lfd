@@ -156,15 +156,15 @@ export class SeatingRoomPage implements HasPendingChanges {
   async save(drawing: RoomDrawing): Promise<void> {
     const room = this.room();
     if (room !== null) {
-      await this.play('Salle enregistrée.', () =>
+      await this.play('Espace enregistré.', () =>
         this.api.correctRoom(room.id, { ...drawing, version: room.version }),
       );
       return;
     }
-    await this.gesture.run('La salle n’a pas pu être enregistrée : réessayez.', async () => {
+    await this.gesture.run('L’espace n’a pas pu être enregistré : réessayez.', async () => {
       const { id } = await this.api.drawRoom({ place: venuePlace(this.id()), ...drawing });
       this.created.set(true);
-      this.notify.success('Salle enregistrée.');
+      this.notify.success('Espace enregistré.');
       await this.router.navigate(['/folie-event/lieux', this.id(), 'salles', id], {
         replaceUrl: true,
       });
@@ -174,7 +174,7 @@ export class SeatingRoomPage implements HasPendingChanges {
   async move(to: 'archive' | 'restore'): Promise<void> {
     const room = this.room();
     if (room !== null) {
-      await this.play(to === 'archive' ? 'Salle archivée.' : 'Salle remise en service.', () =>
+      await this.play(to === 'archive' ? 'Espace archivé.' : 'Espace remis en service.', () =>
         this.api.moveRoom(room.id, to, room.version),
       );
     }
@@ -203,7 +203,7 @@ export class SeatingRoomPage implements HasPendingChanges {
     try {
       this.room.set(await this.api.room(roomId));
     } catch (error) {
-      this.notify.error(error, 'La salle n’a pas pu être relue : rechargez la page.');
+      this.notify.error(error, 'L’espace n’a pas pu être relu : rechargez la page.');
     }
   }
 }

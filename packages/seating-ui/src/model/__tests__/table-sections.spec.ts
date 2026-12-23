@@ -24,6 +24,7 @@ function banquet(change: Partial<SeatingTableLayout> = {}): SeatingTableLayout {
     arrangement: "facing",
     sections: [],
     closedSeats: [],
+    modelId: null,
     ...change,
   };
 }

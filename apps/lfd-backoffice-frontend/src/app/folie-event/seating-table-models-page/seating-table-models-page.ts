@@ -88,6 +88,7 @@ export class SeatingTableModelsPage {
       label: 'Chaises',
       value: ({ arrangement }) => (arrangement === 'facing' ? 'Face à face' : 'Tout autour'),
     },
+    { key: 'stock', label: 'Quantité', numeric: true, value: (row) => row.stock ?? '—' },
     { key: 'space', label: 'Par convive', value: (row) => `${spacePerGuestCm(row)} cm` },
   ];
 

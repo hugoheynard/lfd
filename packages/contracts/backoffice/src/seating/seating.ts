@@ -48,6 +48,8 @@ export interface SeatingTableLayout {
    * comptent dans aucun total. Les autres gardent leur numéro.
    */
   readonly closedSeats: readonly number[];
+  /** Le modèle de la bibliothèque dont elle est la copie, pour compter le stock ; sinon `null`. */
+  readonly modelId: string | null;
 }
 
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */
@@ -61,6 +63,8 @@ export interface SeatingTableModelView extends SeatingTableFurniture {
   readonly id: string;
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  /** Combien le lieu en possède ; `null` : on ne compte pas. */
+  readonly stock: number | null;
   readonly archived: boolean;
   readonly version: number;
 }
@@ -68,6 +72,7 @@ export interface SeatingTableModelView extends SeatingTableFurniture {
 export interface AddSeatingTableModelPayload extends SeatingTableFurniture {
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  readonly stock: number | null;
 }
 
 export interface CorrectSeatingTableModelPayload extends Omit<

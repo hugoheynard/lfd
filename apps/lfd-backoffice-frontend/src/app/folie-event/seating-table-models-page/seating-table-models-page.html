@@ -2,12 +2,12 @@
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Salles du lieu"
+    label="Espaces du lieu"
     [routerLink]="['/folie-event/lieux', id(), 'salles']"
   />
   <p description>
     Le mobilier de ce lieu, à poser en un clic. Une table posée est une copie : corriger un modèle
-    ne change ni les salles, ni les plans.
+    ne change ni les espaces, ni les plans.
   </p>
   @if (canWrite()) {
     <div pageActions>
@@ -49,7 +49,7 @@
               [title]="tab() === 'active' ? 'Aucun modèle de table' : 'Rien d’archivé'"
               [subtitle]="
                 tab() === 'active'
-                  ? 'Décrivez vos tables une fois : vous les poserez ensuite dans chaque salle.'
+                  ? 'Décrivez vos tables une fois : vous les poserez ensuite dans chaque espace.'
                   : 'Les modèles que vous archivez se retrouvent ici.'
               "
             />

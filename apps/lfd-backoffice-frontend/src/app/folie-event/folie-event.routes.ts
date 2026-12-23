@@ -74,21 +74,21 @@ export const folieEventRoutes: Routes = [
   {
     path: 'rendez-vous',
     canActivate: [PROGRAMME_READ],
-    title: 'Rendez-vous — Folie Events',
+    title: 'Événements récurrents — Folie Events',
     loadComponent: () =>
       import('./recurring-events-page/recurring-events-page').then((m) => m.RecurringEventsPage),
   },
   {
     path: 'rendez-vous/nouveau',
     canActivate: [PROGRAMME_WRITE],
-    title: 'Nouveau rendez-vous — Folie Events',
+    title: 'Nouvel événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-create-page/recurring-create-page').then((m) => m.RecurringCreatePage),
   },
   {
     path: 'rendez-vous/:id',
     canActivate: [PROGRAMME_READ],
-    title: 'Rendez-vous — Folie Events',
+    title: 'Événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-calendar-page/recurring-calendar-page').then(
         (m) => m.RecurringCalendarPage,
@@ -97,7 +97,7 @@ export const folieEventRoutes: Routes = [
   {
     path: 'rendez-vous/:id/modifier',
     canActivate: [PROGRAMME_WRITE],
-    title: 'Modifier un rendez-vous — Folie Events',
+    title: 'Modifier un événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-change-page/recurring-change-page').then((m) => m.RecurringChangePage),
   },
@@ -119,7 +119,7 @@ export const folieEventRoutes: Routes = [
   {
     path: 'lieux/:id/salles',
     canActivate: [SEATING_READ],
-    title: 'Salles — Folie Events',
+    title: 'Espaces — Folie Events',
     loadComponent: () =>
       import('./seating-rooms-page/seating-rooms-page').then((m) => m.SeatingRoomsPage),
   },
@@ -127,7 +127,7 @@ export const folieEventRoutes: Routes = [
     path: 'lieux/:id/salles/nouvelle',
     canActivate: [SEATING_WRITE],
     canDeactivate: [pendingChangesGuard],
-    title: 'Nouvelle salle — Folie Events',
+    title: 'Nouvel espace — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
   },
@@ -135,7 +135,7 @@ export const folieEventRoutes: Routes = [
     path: 'lieux/:id/salles/:roomId',
     canActivate: [SEATING_READ],
     canDeactivate: [pendingChangesGuard],
-    title: 'Salle — Folie Events',
+    title: 'Espace — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
   },

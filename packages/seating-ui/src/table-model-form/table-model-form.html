@@ -12,4 +12,15 @@
   <lfd-table-preview class="wide" [furniture]="furniture" />
   }
   <lfd-furniture-fields [draft]="draft()" [editable]="editable()" (changed)="set($event)" />
+  <fold-number-input
+    class="wide"
+    label="Quantité disponible (facultatif)"
+    integer
+    [min]="0"
+    [max]="10000"
+    [readOnly]="!editable()"
+    [value]="draft().stock"
+    (valueChange)="set({ stock: $event })"
+    data-stock
+  />
 </form>

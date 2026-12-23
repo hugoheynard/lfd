@@ -11,7 +11,6 @@ import {
   viewChild,
 } from "@angular/core";
 import type {
-  SeatingTableFurniture,
   SeatingTableLayout,
   SeatingTableModelView,
   SeatingTableShape,
@@ -33,6 +32,8 @@ import {
   newTable,
   outsideWarning,
   overlapWarning,
+  placedOf,
+  stockWarning,
 } from "../model/room-draft";
 import { seatCountLabel } from "../model/placement";
 import { SeatingFloor, type SeatToggle, type TableMove } from "../seating-floor/seating-floor";
@@ -111,9 +112,11 @@ export class FloorDesigner {
     lengthCm: this.lengthCm(),
   }));
   protected readonly warnings = computed(() =>
-    [overlapWarning(this.tables()), outsideWarning(this.tables(), this.room())].filter(
-      (warning) => warning !== null,
-    ),
+    [
+      overlapWarning(this.tables()),
+      outsideWarning(this.tables(), this.room()),
+      stockWarning(this.models(), this.tables()),
+    ].filter((warning) => warning !== null),
   );
   protected readonly flagged = computed(
     () => new Set(this.warnings().flatMap(({ numbers }) => [...numbers])),
@@ -121,7 +124,13 @@ export class FloorDesigner {
   protected readonly seatCount = computed(() =>
     this.tables().reduce((sum, { seats, closedSeats }) => sum + seats - closedSeats.length, 0),
   );
-  protected readonly seatCountLabel = seatCountLabel;
+  protected readonly shelf = computed(() =>
+    this.models().map((model) => {
+      const placed = placedOf(model.id, this.tables());
+      const stock = model.stock === null ? "" : ` · ${placed} sur ${model.stock}`;
+      return { model, label: `${model.name} · ${seatCountLabel(model.seats)}${stock}` };
+    }),
+  );
   protected readonly canAct = computed(() => this.editable() && !this.busy());
 
   private readonly form = viewChild(TableForm);
@@ -140,9 +149,13 @@ export class FloorDesigner {
     this.selection.set({ key });
   }
 
-  /** Une table ordinaire, ou la copie d'un modèle de la bibliothèque. */
-  add(furniture: SeatingTableShape | SeatingTableFurniture): void {
+  /** Une table ordinaire. */
+  add(furniture: SeatingTableShape): void {
     this.insert(newTable(furniture, this.room(), this.tables()));
+  }
+
+  addModel(model: SeatingTableModelView): void {
+    this.insert(newTable(model, this.room(), this.tables(), model.id));
   }
 
   /** @param at où poser la copie ; `null` : au plus près de l'originale. */

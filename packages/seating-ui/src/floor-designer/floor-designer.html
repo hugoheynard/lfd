@@ -27,7 +27,7 @@
     </div>
     @if (models().length > 0) {
     <div class="actions" role="group" aria-label="Bibliothèque de tables" data-models>
-      @for (model of models(); track model.id) {
+      @for (item of shelf(); track item.model.id) {
       <button
         foldButton
         type="button"
@@ -35,10 +35,10 @@
         emphasis="soft"
         icon="plus"
         [disabled]="!canAct()"
-        (click)="add(model)"
-        [attr.data-model]="model.id"
+        (click)="addModel(item.model)"
+        [attr.data-model]="item.model.id"
       >
-        {{ model.name }} · {{ seatCountLabel(model.seats) }}
+        {{ item.label }}
       </button>
       }
     </div>

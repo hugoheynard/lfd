@@ -53,6 +53,7 @@ export async function readSnapshot(
       arrangement: readTableArrangement(table.arrangement, "seating.dining_table.arrangement"),
       sections: readTableSections(table.sections, "seating.dining_table.sections"),
       closedSeats: table.closedSeats,
+      modelId: table.modelId,
     })),
     assignments: row.tables.flatMap(({ assignments }) =>
       assignments.map(({ guestRef, tableId, seatNumber }) => ({ guestRef, tableId, seatNumber })),

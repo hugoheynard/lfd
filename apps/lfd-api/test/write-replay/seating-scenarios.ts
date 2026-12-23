@@ -40,6 +40,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
     body: {
       place: { type: "folie_event_venue", id: await venueOf(ctx, await evening(ctx, 978)) },
       name: "Banquet",
+      stock: 12,
       shape: "rectangle",
       widthCm: 240,
       lengthCm: 80,

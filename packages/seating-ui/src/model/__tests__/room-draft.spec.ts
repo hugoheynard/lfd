@@ -1,4 +1,4 @@
-import type { SeatingTableLayout } from "@lfd/backoffice-contracts";
+import type { SeatingTableLayout, SeatingTableModelView } from "@lfd/backoffice-contracts";
 
 import { overlaps, sticksOut } from "../geometry";
 import {
@@ -9,6 +9,7 @@ import {
   newTable,
   outsideWarning,
   overlapWarning,
+  stockWarning,
 } from "../room-draft";
 
 const ROOM = { widthCm: 1000, lengthCm: 800 };
@@ -26,6 +27,7 @@ function table(number: number, xCm = 200, yCm = 200): SeatingTableLayout {
     arrangement: "around",
     sections: [],
     closedSeats: [],
+    modelId: null,
   };
 }
 
@@ -93,6 +95,31 @@ describe("ajouter et dupliquer", () => {
   });
 });
 
+describe("le stock d'un modèle", () => {
+  const model = (stock: number | null): SeatingTableModelView => ({
+    id: "m",
+    name: "Banquet",
+    stock,
+    place: { type: "venue", id: "v" },
+    shape: "round",
+    widthCm: 150,
+    lengthCm: 150,
+    seats: 8,
+    arrangement: "around",
+    archived: false,
+    version: 1,
+  });
+  const placed = [1, 2].map((number) => ({ ...table(number), modelId: "m" }));
+
+  it("prévient quand on en pose plus qu'on n'en a ; sans quantité, jamais", () => {
+    expect(stockWarning([model(1)], placed)?.message).toBe(
+      "Plus de tables posées que disponibles : Banquet, 2 pour 1.",
+    );
+    expect(stockWarning([model(2)], placed)).toBeNull();
+    expect(stockWarning([model(null)], placed)).toBeNull();
+  });
+});
+
 describe("ce que l'éditeur signale", () => {
   it("nomme les tables qui se chevauchent", () => {
     const warning = overlapWarning([table(1), table(2, 260), table(3, 700)]);
@@ -102,7 +129,7 @@ describe("ce que l'éditeur signale", () => {
   });
 
   it("nomme celles qui dépassent", () => {
-    expect(outsideWarning([table(4, 10)], ROOM)?.message).toBe("La table 4 dépasse de la salle.");
+    expect(outsideWarning([table(4, 10)], ROOM)?.message).toBe("La table 4 dépasse de l’espace.");
     expect(outsideWarning([table(4)], ROOM)).toBeNull();
   });
 

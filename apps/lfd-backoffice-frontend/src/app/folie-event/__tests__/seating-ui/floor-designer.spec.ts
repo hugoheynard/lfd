@@ -74,10 +74,12 @@ describe('FloorDesigner', () => {
     expect(root.querySelector('[data-models]')).toBeNull();
     fixture.componentRef.setInput('models', [tableModel()]);
     await fixture.whenStable();
-    expect(root.querySelector('[data-model]')?.textContent).toContain('Banquet · 8 places');
+    expect(root.querySelector('[data-model]')?.textContent).toContain(
+      'Banquet · 8 places · 0 sur 12',
+    );
     click(root, '[data-model]');
     expect(added).toHaveBeenCalledWith(
-      expect.objectContaining({ widthCm: 240, seats: 8, arrangement: 'facing' }),
+      expect.objectContaining({ widthCm: 240, arrangement: 'facing', modelId: 'model_1' }),
     );
   });
 

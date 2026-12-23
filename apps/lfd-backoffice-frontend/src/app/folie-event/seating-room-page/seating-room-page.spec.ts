@@ -59,12 +59,12 @@ describe('SeatingRoomPage', () => {
 
   it('corriger porte la version vue ; un refus se lit, et la salle est relue', async () => {
     const { fixture, page, root, api } = await render('room_1');
-    api.correctRoom.mockRejectedValueOnce(refusal('Cette salle a changé.'));
+    api.correctRoom.mockRejectedValueOnce(refusal('Cet espace a changé.'));
     api.room.mockClear();
     await page.save(DRAWING);
     await fixture.whenStable();
     expect(api.correctRoom).toHaveBeenCalledWith('room_1', { ...DRAWING, version: 3 });
-    expect(root.querySelector('[data-refusal]')?.textContent).toContain('Cette salle a changé.');
+    expect(root.querySelector('[data-refusal]')?.textContent).toContain('Cet espace a changé.');
     expect(api.room).toHaveBeenCalledExactlyOnceWith('room_1');
   });
 

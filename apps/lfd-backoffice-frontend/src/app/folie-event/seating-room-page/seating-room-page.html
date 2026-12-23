@@ -1,8 +1,8 @@
-<fold-page-layout [title]="room()?.name ?? 'Nouvelle salle'" separator>
+<fold-page-layout [title]="room()?.name ?? 'Nouvel espace'" separator>
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Salles du lieu"
+    label="Espaces du lieu"
     [routerLink]="['/folie-event/lieux', id(), 'salles']"
   />
   @if (canWrite() && archived()) {
@@ -22,12 +22,12 @@
 
   @switch (state()) {
     @case ('loading') {
-      <fold-loading message="Chargement de la salle…" />
+      <fold-loading message="Chargement de l’espace…" />
     }
     @case ('error') {
       <fold-empty-state
         tone="alert"
-        title="Impossible d’ouvrir cette salle"
+        title="Impossible d’ouvrir cet espace"
         subtitle="Elle n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>
@@ -37,7 +37,7 @@
       <div class="content">
         @if (archived()) {
           <fold-callout variant="info">
-            Cette salle est archivée : elle ne se choisit plus pour une soirée.
+            Cet espace est archivé : il ne se choisit plus pour une soirée.
           </fold-callout>
         }
         @if (gesture.refusal(); as message) {
@@ -45,7 +45,7 @@
         }
         @if (leaveWarned()) {
           <fold-callout #leaving variant="warning" announce data-leave-warned>
-            Des modifications ne sont pas enregistrées. Enregistrez la salle, ou quittez à nouveau
+            Des modifications ne sont pas enregistrées. Enregistrez l’espace, ou quittez à nouveau
             pour les abandonner.
           </fold-callout>
         }

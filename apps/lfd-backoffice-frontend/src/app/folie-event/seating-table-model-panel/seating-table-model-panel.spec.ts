@@ -10,6 +10,7 @@ import { SeatingTableModelPanel } from './seating-table-model-panel';
 const PLACE = { type: 'folie_event_venue', id: 'v_1' };
 const ROUND = {
   name: 'Ronde 8',
+  stock: 4,
   shape: 'round',
   widthCm: 150,
   lengthCm: 150,

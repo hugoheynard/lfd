@@ -4,7 +4,7 @@ export class InvalidFloorError extends DomainError {
   constructor(min: number, max: number) {
     super(
       "seating.floor.invalid",
-      `La largeur et la longueur de la salle vont de ${metres(min)} à ${metres(max)} mètres.`,
+      `La largeur et la longueur de l'espace vont de ${metres(min)} à ${metres(max)} mètres.`,
     );
   }
 }
@@ -27,7 +27,7 @@ export class TableNumberTakenError extends BusinessError {
 
 export class TooManyTablesError extends BusinessError {
   constructor(max: number) {
-    super("seating.table.too_many", `Une salle a ${String(max)} tables au plus.`);
+    super("seating.table.too_many", `Un espace a ${String(max)} tables au plus.`);
   }
 }
 
@@ -36,7 +36,7 @@ export class StaleSeatingVersionError extends BusinessError {
   constructor(label: string) {
     super(
       "seating.version.stale",
-      `« ${label} » a été modifiée depuis que vous l'avez ouverte : rechargez, puis refaites votre changement.`,
+      `Quelqu'un a modifié « ${label} » depuis que vous l'avez ouvert : rechargez, puis refaites votre changement.`,
     );
   }
 }

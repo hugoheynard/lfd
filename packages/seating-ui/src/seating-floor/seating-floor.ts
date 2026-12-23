@@ -146,7 +146,7 @@ export class SeatingFloor {
   readonly flagged = input<ReadonlySet<number>>(new Set());
   /** Ce qu'on fête, par clé de table. */
   readonly celebrating = input<ReadonlyMap<string, string>>(new Map());
-  readonly label = input("La salle");
+  readonly label = input("L’espace");
 
   readonly tableSelected = output<string>();
   readonly tableMoved = output<TableMove>();

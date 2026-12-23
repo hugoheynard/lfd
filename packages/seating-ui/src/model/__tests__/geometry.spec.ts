@@ -16,6 +16,7 @@ function round(change: Partial<FloorTable> = {}): FloorTable {
     arrangement: "around",
     sections: [],
     closedSeats: [],
+    modelId: null,
     ...change,
   };
 }

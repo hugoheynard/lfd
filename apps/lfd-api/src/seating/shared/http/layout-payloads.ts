@@ -18,5 +18,6 @@ export const tableLayoutSchema = z.strictObject({
   ...tableFurniture,
   sections: z.array(z.array(z.number())),
   closedSeats: z.array(z.number()),
+  modelId: z.string().min(1).nullable(),
 }) satisfies z.ZodType<SeatingTableLayout>;
 export type TableLayoutBody = z.infer<typeof tableLayoutSchema>;

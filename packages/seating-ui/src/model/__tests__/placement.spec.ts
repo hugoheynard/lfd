@@ -59,6 +59,7 @@ function plan(
     arrangement: "around" as const,
     sections: [],
     closedSeats: [],
+    modelId: null,
     seatList: Array.from({ length: seats }, (_, at) => ({
       number: at + 1,
       guestRef:

@@ -2,7 +2,7 @@
 <fold-panel-body>
   <form id="seating-place" class="content" (submit)="$event.preventDefault(); submit()">
     @if (data().choices.length === 0) {
-    <fold-empty-state title="Aucune table" subtitle="Ajoutez d’abord des tables à la salle." />
+    <fold-empty-state title="Aucune table" subtitle="Ajoutez d’abord des tables à l’espace." />
     } @else {
     <fieldset class="choices">
       <legend>À quelle table ?</legend>

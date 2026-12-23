@@ -29,6 +29,7 @@ import {
 const MODELS = "/seating/table-models";
 const BANQUET = {
   name: "Banquet",
+  stock: 12,
   shape: "rectangle",
   widthCm: 240,
   lengthCm: 80,
@@ -86,7 +87,7 @@ describe("la bibliothèque d'un lieu", () => {
     expect(stale.body).toMatchObject({ code: "seating.version.stale" });
     await lise.post(`${MODELS}/${id}/archive`).send({ version: 2 }).expect(204);
     expect(jsonBody<SeatingTableModelView[]>(await list(venue).expect(200))).toEqual([
-      expect.objectContaining({ id, seats: 10, archived: true, version: 3 }),
+      expect.objectContaining({ id, seats: 10, stock: 12, archived: true, version: 3 }),
     ]);
     await lise.post(`${MODELS}/${id}/restore`).send({ version: 3 }).expect(204);
 
@@ -201,7 +202,7 @@ describe("une grande table pour plusieurs groupes", () => {
   });
 
   it("une salle garde numéros, découpe et places désactivées", async () => {
-    const drawing = [{ ...cut, number: 1_204, closedSeats: [8] }];
+    const drawing = [{ ...cut, number: 1_204, closedSeats: [8], modelId: "m_1" }];
     const drawn = await drawRoom(ctx, await venueOf(ctx, mine), drawing).expect(201);
     const { id } = jsonBody<{ id: string }>(drawn);
     const room = jsonBody<SeatingRoomView>(
