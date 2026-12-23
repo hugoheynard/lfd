@@ -5,12 +5,30 @@
       title="Les inscrits"
       subtitle="Inscriptions, achats et billets offerts, les plus récents d’abord."
     >
-      @if (canOffer()) {
-        <button titleAction foldButton emphasis="outline" icon="plus" (click)="offer()" data-offer>
-          Offrir des billets
-        </button>
-      }
+      <div titleAction class="purchase">
+        @if (total() > 0 || search() !== '') {
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="downloading()"
+            (click)="download()"
+            data-download
+          >
+            {{ downloading() ? 'Préparation…' : 'Exporter tous les inscrits' }}
+          </button>
+        }
+        @if (canOffer()) {
+          <button foldButton emphasis="outline" icon="plus" (click)="offer()" data-offer>
+            Offrir des billets
+          </button>
+        }
+      </div>
     </fold-element-title>
+    @if (downloadError(); as message) {
+      <fold-callout variant="alert" announce data-download-error>{{ message }}</fold-callout>
+    }
     <fold-search
       placeholder="Nom ou e-mail"
       ariaLabel="Chercher un inscrit par nom ou e-mail"

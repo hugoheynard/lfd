@@ -44,6 +44,11 @@ export class TicketingService {
     });
   }
 
+  /** Tous les inscrits, un billet par ligne. */
+  guestsFile(eventId: string): Promise<Blob> {
+    return this.api.file([EVENTS, eventId, 'guests', 'export']);
+  }
+
   /** Les reventes : celles en vente d'abord, puis les plus récentes. */
   resales(
     eventId: string,

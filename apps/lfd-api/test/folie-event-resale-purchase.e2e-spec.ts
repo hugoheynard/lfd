@@ -538,6 +538,12 @@ describe("Folie Event — les reventes vues par l'équipe", () => {
     expect(guests.items.find(({ id }) => id === seller.purchaseId)?.tickets).toEqual([
       expect.objectContaining({ state: "cancelled", resold: true, given: false }),
     ]);
+
+    const file = await admin().get(`${EVENTS}/${event.id}/guests/export`).expect(200);
+    expect(file.headers["content-type"]).toContain("text/csv");
+    expect(file.headers["content-disposition"]).toContain("inscrits-EV-");
+    expect(file.text.trimEnd().split("\r\n")).toHaveLength(1 + 3);
+    expect(file.text).toContain('"Revendu"');
   });
 
   it("hors du mur, ou sans le droit des inscrits : rien ne se lit", async () => {
@@ -546,5 +552,7 @@ describe("Folie Event — les reventes vues par l'équipe", () => {
     await ctx.asSub(PAUL_SUB).get(`${EVENTS}/${theirs.id}/resales`).expect(404);
     await ctx.asSub(MARIE_SUB).get(`${EVENTS}/${theirs.id}/resales`).expect(403);
     await admin().get(`${EVENTS}/inconnu/resales`).expect(404);
+    await ctx.asSub(PAUL_SUB).get(`${EVENTS}/${theirs.id}/guests/export`).expect(404);
+    await ctx.asSub(MARIE_SUB).get(`${EVENTS}/${theirs.id}/guests/export`).expect(403);
   });
 });
