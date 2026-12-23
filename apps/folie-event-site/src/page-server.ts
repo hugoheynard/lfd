@@ -19,6 +19,9 @@ const SLUG = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u;
 const SLUG_MAX_LENGTH = 80;
 const ADDRESSES = 'addresses';
 
+/** Les pages sans événement. Leur HTML ne sait rien du visiteur : le navigateur y lit ses billets. */
+const PERSONAL_PAGES: ReadonlySet<string> = new Set(['/billets', '/billets/retrouver']);
+
 /** Le nom que porte une page « introuvable » dans sa clé et au rendu : une seule pour toutes. */
 const MISSING = 'introuvable';
 
@@ -38,6 +41,9 @@ export async function servePage(request: Request, on: PageDependencies): Promise
     return new Response(null, { status: METHOD_NOT_ALLOWED, headers: { allow: 'GET, HEAD' } });
   }
   const path = canonicalPath(new URL(request.url).pathname);
+  if (PERSONAL_PAGES.has(path)) {
+    return personalPage(path, on);
+  }
   const slug = path.startsWith(EVENTS) ? path.slice(EVENTS.length) : null;
   if (slug === null || slug.includes('/')) {
     return missingPage(`/${MISSING}`, null, on);
@@ -96,6 +102,14 @@ async function movedTo(
     status: FOUND,
     headers: { location: `${EVENTS}${slug}`, 'cache-control': 'no-store' },
   });
+}
+
+/** Gardée au bord, où elle est la même pour tous ; nulle part ailleurs, et hors des moteurs. */
+async function personalPage(path: string, on: PageDependencies): Promise<Response> {
+  const page = await keptPage(path.slice(1), on, () => on.render(path, null));
+  page.headers.set('cache-control', 'no-store');
+  page.headers.set('x-robots-tag', 'noindex');
+  return page;
 }
 
 const noEvent = (on: PageDependencies): Promise<Response> =>

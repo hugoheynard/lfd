@@ -51,6 +51,7 @@ export const BRICKS = new Set([
   "apps/lfd-backoffice-frontend/src/app/shared/gesture-intents.ts",
   "apps/lfd-backoffice-frontend/src/app/fiche-client/tarifs/sending-intent.ts",
   "apps/lfc-ecommerce-frontend/src/app/client/gesture-intents.ts",
+  "apps/folie-event-site/src/app/shared/request-ids.ts",
 ]);
 
 /**

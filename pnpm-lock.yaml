@@ -228,6 +228,9 @@ importers:
       fold-ng:
         specifier: 'catalog:'
         version: 0.41.0(22cfa20ad0110e19ca254a01bdc8a053)
+      qrcode-generator:
+        specifier: 'catalog:'
+        version: 2.0.4
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2

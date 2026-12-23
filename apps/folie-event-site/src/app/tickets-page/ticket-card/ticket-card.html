@@ -1,0 +1,57 @@
+<fold-card>
+  <article>
+    <h2>{{ ticket().eventTitle.fr }}</h2>
+    <p>{{ moment(ticket().startsAt) }}</p>
+    @if (ticket().venueName; as venue) {
+      <p>{{ venue }}</p>
+    }
+    <p>{{ ticket().ticketTypeName.fr }} · {{ price() }}</p>
+    @if (ticket().state === 'cancelled') {
+      <fold-badge content="Annulé" />
+      <p>Ce billet n’entre plus.</p>
+    } @else {
+      @if (ticket().enteredAt; as entered) {
+        <fold-badge [content]="'Entré à ' + hour(entered)" />
+      } @else if (ticket().state === 'used') {
+        <fold-badge content="Entré" />
+      }
+      @if (ticket().qr; as qr) {
+        <app-qr-code [value]="qr" [label]="'QR code du billet ' + ticket().code" />
+      }
+    }
+    <p class="code">Billet {{ ticket().code }} · {{ ticket().organizer }}</p>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (refundAsked()) {
+      <fold-callout variant="success" announce data-refund-asked>
+        Demande envoyée. Votre billet reste valable tant qu’elle n’est pas acceptée.
+      </fold-callout>
+    } @else if (open()) {
+      @if (ticket().mention === 'paid') {
+        <fold-inline-confirm
+          message="Demander le remboursement de ce billet ?"
+          [labels]="{ confirm: 'Demander', cancel: 'Non' }"
+          [loading]="gesture.busy()"
+          (confirmed)="askRefund()"
+        >
+          <button foldButton type="button" emphasis="outline" intent="neutral" data-refund>
+            Demander un remboursement
+          </button>
+        </fold-inline-confirm>
+      } @else {
+        <fold-inline-confirm
+          message="Votre place revient aux autres, et ce billet n’entrera plus."
+          intent="danger"
+          [labels]="{ confirm: 'Rendre le billet', cancel: 'Le garder' }"
+          [loading]="gesture.busy()"
+          (confirmed)="giveBack()"
+        >
+          <button foldButton type="button" emphasis="outline" intent="neutral" data-give-back>
+            Je ne viens plus
+          </button>
+        </fold-inline-confirm>
+      }
+    }
+  </article>
+</fold-card>

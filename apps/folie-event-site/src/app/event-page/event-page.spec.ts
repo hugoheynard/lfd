@@ -1,6 +1,7 @@
 import type { FolieEventLiveSaleView, FolieEventPublicEventView } from '@lfd/folie-event-contracts';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 
 import type { EventReading } from '../event.views';
@@ -35,7 +36,7 @@ const OFFER = { id: 'a', priceCents: 2050, leftAtPrice: null, remaining: 3, onSa
 
 function create(event: EventReading) {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting()],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   const fixture = TestBed.createComponent(EventPage);
   fixture.componentRef.setInput('event', event);
@@ -55,7 +56,7 @@ async function selling(over: Partial<FolieEventLiveSaleView>) {
   };
   http.expectOne(SALE_URL).flush(sale);
   await fixture.whenStable();
-  return { host, rows: [...host.querySelectorAll('li')] };
+  return { fixture, http, host, rows: [...host.querySelectorAll('li')] };
 }
 
 describe("la page d'une soirée", () => {
@@ -66,7 +67,7 @@ describe("la page d'une soirée", () => {
     expect(rows[0]?.textContent).toMatch(/20,50\s€/u);
     expect(rows[0]?.textContent).not.toContain('à partir de');
     expect(rows[1]?.textContent).toContain('Complet');
-    expect(rows[1]?.querySelector('button')?.disabled).toBe(true);
+    expect(rows[1]?.querySelector('fold-number-input')).toBeNull();
   });
 
   it('dit « à partir de » quand une commande peut passer la marche suivante', async () => {
@@ -86,7 +87,7 @@ describe("la page d'une soirée", () => {
       ticketTypes: [{ ...OFFER, onSale: false }],
     });
     expect(host.textContent).toContain('Cette soirée est annulée');
-    expect(rows[0]?.querySelector('button')?.disabled).toBe(true);
+    expect(rows[0]?.querySelector('fold-number-input')).toBeNull();
   });
 
   it("dit qu'une soirée absente n'existe pas, sans rien demander", () => {
@@ -99,5 +100,74 @@ describe("la page d'une soirée", () => {
     const { host } = create({ kind: 'unreadable' });
     expect(host.textContent).toContain('Réessayez dans une minute');
     expect(host.textContent).not.toContain('Page introuvable');
+  });
+
+  const FREE = { ...OFFER, priceCents: 0 };
+  const OPEN = [{ id: 's', remaining: 5, open: true }];
+  const REGISTER_URL = '/api/lfd/folie-event/public/events/soiree/registrations';
+
+  function type(host: HTMLElement, selector: string, value: string): void {
+    const field = host.querySelector<HTMLInputElement>(selector);
+    if (field === null) {
+      throw new Error(`champ absent : ${selector}`);
+    }
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  it("un tarif payant montre son prix et dit que l'achat ouvre bientôt", async () => {
+    const { host } = await selling({ sessions: OPEN, ticketTypes: [OFFER] });
+    expect(host.querySelector('[data-paid]')).not.toBeNull();
+    expect(host.querySelector('fold-number-input')).toBeNull();
+  });
+
+  it('réserve des places gratuites, et renvoie la même demande après une coupure', async () => {
+    const { fixture, http, host } = await selling({ sessions: OPEN, ticketTypes: [FREE] });
+    expect(host.querySelector('app-registration-form')).toBeNull();
+    type(host, 'fold-number-input input', '2');
+    await fixture.whenStable();
+    type(host, 'input[autocomplete="name"]', ' Ana Lopez ');
+    type(host, 'input[type="email"]', 'ana@example.fr');
+    await fixture.whenStable();
+    const submit = host.querySelector<HTMLButtonElement>('[data-submit]');
+    expect(submit?.textContent).toContain('Réserver mes 2 places');
+
+    submit?.click();
+    const first = http.expectOne(REGISTER_URL);
+    expect(first.request.body).toEqual({
+      requestId: expect.any(String),
+      sessionId: 's',
+      lines: [{ ticketTypeId: 'a', count: 2 }],
+      name: 'Ana Lopez',
+      email: 'ana@example.fr',
+      language: 'fr',
+    });
+    first.error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    expect(host.querySelector('[data-refusal]')?.textContent).toContain('Pas de connexion');
+
+    host.querySelector<HTMLButtonElement>('[data-submit]')?.click();
+    const second = http.expectOne(REGISTER_URL);
+    expect(second.request.body.requestId).toBe(first.request.body.requestId);
+    second.flush(null);
+    await vi.waitFor(() => expect(host.querySelector('[data-sent]')).not.toBeNull());
+    expect(host.querySelector('[data-sent]')?.textContent).toContain('ana@example.fr');
+    http.expectOne(SALE_URL).flush({ status: 'published', sessions: OPEN, ticketTypes: [FREE] });
+    await fixture.whenStable();
+
+    // Une seconde réservation repart d'un formulaire neuf.
+    type(host, 'fold-number-input input', '1');
+    await fixture.whenStable();
+    expect(host.querySelector('[data-sent]')).toBeNull();
+    expect(host.querySelector<HTMLInputElement>('input[type="email"]')?.value).toBe('');
+  });
+
+  it('ne propose pas plus de places que la séance en a', async () => {
+    const { host } = await selling({
+      sessions: [{ id: 's', remaining: 2, open: true }],
+      ticketTypes: [FREE],
+    });
+    expect(host.querySelector<HTMLInputElement>('fold-number-input input')?.max).toBe('2');
   });
 });

@@ -1,6 +1,7 @@
 import { inject, makeStateKey, REQUEST_CONTEXT, TransferState } from '@angular/core';
 import type { ResolveFn } from '@angular/router';
 
+import { eventHead } from './event-page/event-head';
 import type { EventReading, RenderContext } from './event.views';
 
 /**
@@ -13,10 +14,14 @@ const READING = makeStateKey<EventReading>('event-reading');
 export const publishedEventResolver: ResolveFn<EventReading> = () => {
   const state = inject(TransferState);
   const context = inject(REQUEST_CONTEXT, { optional: true }) as RenderContext | null;
+  const showHead = eventHead();
   if (context === null) {
     return state.get(READING, { kind: 'unreadable' });
   }
   const reading = context.reading ?? { kind: 'missing' };
   state.set(READING, reading);
+  if (reading.kind === 'found') {
+    showHead(reading.event);
+  }
   return reading;
 };

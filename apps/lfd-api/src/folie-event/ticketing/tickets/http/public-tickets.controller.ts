@@ -1,4 +1,7 @@
-import type { FolieEventPublicTicketsView } from "../application/ticket.views.js";
+import {
+  FOLIE_EVENT_ACCESS_HEADER,
+  type FolieEventPublicTicketsView,
+} from "@lfd/folie-event-contracts";
 import {
   Controller,
   Get,
@@ -19,12 +22,6 @@ import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.in
 import { ListMyTicketsQuery } from "../application/list-my-tickets.js";
 import { ReturnTicketCommand } from "../application/return-ticket.js";
 
-/**
- * L'en-tête du jeton d'accès. Le lien d'accès le porte dans son fragment
- * (`…/billets#<jeton>`), que le navigateur n'envoie jamais : l'écran le lit
- * et le pose ici. Jamais dans l'adresse, donc jamais dans un journal.
- */
-const ACCESS_HEADER = "x-folie-event-access";
 /** Par IP : de quoi relire ses billets, pas de quoi essayer des jetons. */
 const REQUESTS_PER_IP = 30;
 const MINUTE_MS = 60_000;
@@ -52,7 +49,9 @@ export class PublicTicketsController {
   /** `no-store` : des billets personnels ne se gardent dans aucun cache. */
   @Get()
   @Header("Cache-Control", "no-store")
-  list(@Headers(ACCESS_HEADER) access: string | undefined): Promise<FolieEventPublicTicketsView> {
+  list(
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
+  ): Promise<FolieEventPublicTicketsView> {
     return this.queries.execute<ListMyTicketsQuery, FolieEventPublicTicketsView>(
       new ListMyTicketsQuery(tokenOf(access)),
     );
@@ -65,7 +64,7 @@ export class PublicTicketsController {
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async cancel(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Param("ticketId") ticketId: string,
   ): Promise<void> {
     await this.commands.execute<ReturnTicketCommand, void>(

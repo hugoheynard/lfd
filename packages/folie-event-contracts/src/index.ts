@@ -9,3 +9,11 @@ export type {
   FolieEventPublicTicketTypeView,
   FolieEventPublicVenueView,
 } from "./public-event.js";
+export { FOLIE_EVENT_ACCESS_HEADER } from "./tickets.js";
+export type {
+  FolieEventLanguage,
+  FolieEventPublicTicketView,
+  FolieEventPublicTicketsView,
+  FolieEventRegistrationPayload,
+  FolieEventTicketLinksPayload,
+} from "./tickets.js";

@@ -24,6 +24,7 @@
     "@angular/ssr": "catalog:",
     "@lfd/folie-event-contracts": "workspace:*",
     "fold-ng": "catalog:",
+    "qrcode-generator": "catalog:",
     "rxjs": "catalog:",
     "tslib": "catalog:"
   },

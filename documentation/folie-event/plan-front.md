@@ -400,6 +400,26 @@ pour tous » du § 4.1 n'est pas bâtie : à faire avant une vente à fort trafi
 porte `contracts-audiences` refuse au site ceux de la boutique et de l'équipe. Le site affiche le
 **français** ; l'anglais est servi par l'API et attend la question 3 du § 10.
 
+## 9 ter. L'inscription gratuite et « mes billets » (FE3, 2026-12-23)
+
+- **Réserver** (`registration-form/`) : le nombre de places par tarif gratuit, puis un nom et une
+  adresse. La réponse est la même que l'adresse soit neuve ou déjà inscrite. L'écran tire un
+  identifiant **par contenu** : un double appui ou un réessai après une coupure n'inscrit pas deux
+  fois. Un tarif payant montre son prix ; l'achat arrive avec FE5.
+- **Mes billets** (`/billets#<jeton>`) : le HTML est le même pour tous et ne sait rien du jeton ; le
+  navigateur le lit dans le fragment et ne l'envoie que dans un en-tête. Page `no-store` et
+  `noindex`. Un billet gratuit ou offert se rend ; un billet payé se rembourse sur demande, et la
+  facture se télécharge.
+- **Retrouver mes billets** (`/billets/retrouver`) : les liens repartent par e-mail, sans dire si
+  l'adresse en a.
+- **Essayé** le 2026-12-23 sur la vraie API, en local, sous Chromium : réserver, ouvrir le lien,
+  relire le QR affiché avec un lecteur, rendre le billet, retrouver la place à la vente.
+
+⚠️ **Reste pour FE3** : le domaine, la passerelle et le déploiement ; **le billet sans réseau**
+(§ 4.3), qui demande un service worker ; les mentions légales et la confidentialité ; une page
+d'accueil ; l'anglais (§ 10, question 3) ; une protection contre les robots avant une grosse soirée
+gratuite (`plan-e2.md`, § 3, question 3).
+
 ## 10. Ce que Hugo doit trancher
 
 | #   | Question                                              | Proposition                                                                                                                                     |

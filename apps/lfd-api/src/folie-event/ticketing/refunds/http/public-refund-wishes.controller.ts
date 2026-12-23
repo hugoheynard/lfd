@@ -1,3 +1,4 @@
+import { FOLIE_EVENT_ACCESS_HEADER } from "@lfd/folie-event-contracts";
 import {
   Controller,
   Headers,
@@ -15,8 +16,6 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { AskRefundCommand } from "../application/ask-refund.js";
 
-/** L'en-tête du jeton d'accès, le même que « mes billets » : jamais dans l'adresse. */
-const ACCESS_HEADER = "x-folie-event-access";
 /** Par IP : de quoi demander pour chacun de ses billets, pas de quoi essayer des jetons. */
 const REQUESTS_PER_IP = 10;
 const MINUTE_MS = 60_000;
@@ -46,7 +45,7 @@ export class PublicRefundWishesController {
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async ask(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Param("ticketId") ticketId: string,
   ): Promise<void> {
     await this.commands.execute<AskRefundCommand, void>(

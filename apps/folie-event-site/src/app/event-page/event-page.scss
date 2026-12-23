@@ -20,8 +20,17 @@ p {
   margin: 0;
 }
 
-.when {
-  font-weight: 600;
+.booking {
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+fieldset {
+  display: grid;
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 ul {
@@ -31,19 +40,20 @@ ul {
 }
 
 li {
-  display: grid;
-  grid-template-columns: 1fr minmax(6rem, auto) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--fold-space-sm);
   /* Hauteur réservée : le prix arrive après, sans rien déplacer. */
   min-height: 4rem;
 }
 
-.price {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.name {
+  flex: 1 1 auto;
 }
 
-.chosen {
-  min-height: 1.5rem;
+.price {
+  min-width: 6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

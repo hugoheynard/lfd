@@ -12,7 +12,7 @@ import type {
   FolieEventDoorSessionView,
 } from "../src/folie-event/ticketing/door/application/door-session.views.js";
 import { TicketSigner } from "../src/folie-event/ticketing/keys/domain/ticket-signer.js";
-import type { FolieEventPublicTicketsView } from "../src/folie-event/ticketing/tickets/application/ticket.views.js";
+import type { FolieEventPublicTicketsView } from "@lfd/folie-event-contracts";
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

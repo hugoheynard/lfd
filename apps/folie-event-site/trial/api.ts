@@ -1,4 +1,9 @@
-import type { FolieEventLiveSaleView, FolieEventPublicEventView } from '@lfd/folie-event-contracts';
+import {
+  FOLIE_EVENT_ACCESS_HEADER,
+  type FolieEventLiveSaleView,
+  type FolieEventPublicEventView,
+  type FolieEventPublicTicketsView,
+} from '@lfd/folie-event-contracts';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 import {
@@ -61,6 +66,7 @@ function trialEvent(slug: string): FolieEventPublicEventView {
     ticketTypes: [
       { ...ticketType, id: 'type-1', name: { fr: 'Entrée' } },
       { ...ticketType, id: 'type-2', name: { fr: 'Entrée et vestiaire' } },
+      { ...ticketType, id: 'type-3', name: { fr: 'Entrée libre' } },
     ],
   };
 }
@@ -83,6 +89,7 @@ const SALE: FolieEventLiveSaleView = {
       remaining: 0,
       onSale: true,
     },
+    { id: 'type-3', priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
   ],
 };
 
@@ -94,11 +101,65 @@ const ADDRESSES = [
 ];
 const PAGES = '/folie-event/public/events/';
 
+/** Le jeton que l'essai met dans le lien « mes billets ». */
+const ACCESS = 'jeton-d-essai';
+let returned = false;
+
+/** Un billet, rendu ou non : ce que « mes billets » doit montrer. */
+function trialTickets(): FolieEventPublicTicketsView {
+  const { title, sessions, venue } = trialEvent(EVENT);
+  return {
+    holderName: 'Ana Essai',
+    language: 'fr',
+    tickets: [
+      {
+        id: 'billet-1',
+        code: 'ESSA-0001',
+        state: returned ? 'cancelled' : 'valid',
+        eventTitle: title,
+        startsAt: sessions[0]?.startsAt ?? '',
+        venueName: venue?.name ?? null,
+        ticketTypeName: { fr: 'Entrée libre' },
+        priceCents: 0,
+        mention: 'free',
+        organizer: 'Société imaginaire',
+        qr: returned ? null : 'jeton-signe-du-billet-1',
+        cancelledAt: null,
+        enteredAt: null,
+      },
+    ],
+  };
+}
+
+/** Les gestes et les lectures d'une personne : s'inscrire, ses billets, en rendre un. */
+function personal(request: Request, pathname: string): Response | null {
+  if (request.method === 'POST' && pathname === `${PAGES}${EVENT}/registrations`) {
+    // Un billet neuf par réservation : chaque navigateur rejoue le parcours entier.
+    returned = false;
+    return new Response(null, { status: 202 });
+  }
+  if (!pathname.startsWith('/folie-event/public/tickets')) {
+    return null;
+  }
+  if (request.headers.get(FOLIE_EVENT_ACCESS_HEADER) !== ACCESS) {
+    return Response.json({ message: 'Ce billet est introuvable.' }, { status: 404 });
+  }
+  if (request.method === 'POST') {
+    returned = true;
+    return new Response(null, { status: 204 });
+  }
+  return Response.json(trialTickets(), { headers: { 'cache-control': 'no-store' } });
+}
+
 /** Combien de lectures sont arrivées jusqu'ici : l'essai le lit pour juger le cache. */
 let readings = 0;
 
 function invented(request: Request): Response {
   const { pathname } = new URL(request.url);
+  const mine = personal(request, pathname);
+  if (mine !== null) {
+    return mine;
+  }
   if (pathname === '/folie-event/public/event-addresses') {
     return Response.json(ADDRESSES);
   }

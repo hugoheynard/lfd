@@ -6,10 +6,7 @@
     <header>
       <h1>{{ evening.title.fr }}</h1>
       @for (session of evening.sessions; track session.id) {
-        <p class="when">
-          {{ night(session.startsAt) }}, {{ hour(session.startsAt) }} — portes à
-          {{ hour(session.doorsAt) }}
-        </p>
+        <p class="when">{{ moment(session.startsAt) }} (portes à {{ hour(session.doorsAt) }})</p>
       }
       @if (evening.venue; as venue) {
         <p>{{ venue.name }}, {{ venue.line1 }}, {{ venue.city }}</p>
@@ -24,47 +21,78 @@
       <fold-callout announce>La vente est suspendue pour l’instant.</fold-callout>
     }
     <fold-card>
-      <h2>Billets</h2>
-      <ul>
-        @for (offer of offers(); track offer.id) {
-          <li>
-            <span class="name">{{ offer.name }}</span>
-            <span class="price" aria-live="polite" data-price>
-              @if (offer.soldOut) {
-                <fold-badge content="Complet" />
-              } @else if (offer.closed) {
-                <fold-badge content="Fermé" />
-              } @else {
-                @if (offer.mayRise) {
-                  à partir de
+      <div class="booking">
+        <h2>Billets</h2>
+        @if (openSessions().length > 1) {
+          <fieldset>
+            <legend>Choisissez une séance</legend>
+            @for (session of openSessions(); track session.id) {
+              <label>
+                <input
+                  type="radio"
+                  name="session"
+                  [value]="session.id"
+                  [checked]="pickedSession() === session.id"
+                  (change)="pickedSession.set(session.id)"
+                />
+                {{ moment(session.startsAt) }}
+                @if (session.remaining === 0) {
+                  <fold-badge content="Complet" />
                 }
-                {{ offer.price ?? '…' }}
+              </label>
+            }
+          </fieldset>
+        }
+        <ul>
+          @for (offer of offers(); track offer.id) {
+            <li>
+              <span class="name">{{ offer.name }}</span>
+              <span class="price" data-price>
+                @if (offer.closed) {
+                  <fold-badge content="Fermé" />
+                } @else if (offer.soldOut) {
+                  <fold-badge content="Complet" />
+                } @else {
+                  @if (offer.mayRise) {
+                    à partir de
+                  }
+                  {{ offer.price ?? '…' }}
+                }
+              </span>
+              @if (offer.bookable) {
+                <fold-number-input
+                  class="count"
+                  integer
+                  controls="outside"
+                  align="center"
+                  [ariaLabel]="'Nombre de places : ' + offer.name"
+                  [min]="0"
+                  [max]="offer.most"
+                  [value]="offer.count"
+                  (valueChange)="setCount(offer.id, $event)"
+                />
               }
-            </span>
-            <button
-              foldButton
-              type="button"
-              intent="primary"
-              [disabled]="offer.soldOut || offer.closed || saleFailed()"
-              [attr.aria-label]="'Choisir : ' + offer.name"
-              (click)="chosen.set(offer.name)"
-            >
-              Choisir
-            </button>
-          </li>
+            </li>
+          }
+        </ul>
+        @if (saleFailed()) {
+          <fold-callout variant="alert" announce>
+            Les prix ne s’affichent pas pour l’instant.
+            <button foldButton type="button" (click)="reload()">Réessayer</button>
+          </fold-callout>
+        } @else if (paidOffers()) {
+          <fold-callout data-paid>L’achat en ligne ouvre bientôt.</fold-callout>
         }
-      </ul>
-      @if (saleFailed()) {
-        <fold-callout variant="alert" announce>
-          Les prix ne s’affichent pas pour l’instant.
-          <button foldButton type="button" (click)="reload()">Réessayer</button>
-        </fold-callout>
-      }
-      <p class="chosen" role="status" data-chosen>
-        @if (chosen(); as name) {
-          Choisi : {{ name }}
+        @if (shown(); as seats) {
+          @for (current of [attempt()]; track current) {
+            <app-registration-form
+              [slug]="evening.slug"
+              [seats]="seats"
+              (registered)="registered()"
+            />
+          }
         }
-      </p>
+      </div>
     </fold-card>
   </main>
 } @else if (event().kind === 'missing') {

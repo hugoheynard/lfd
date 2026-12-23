@@ -148,6 +148,17 @@ describe('servir une page', () => {
     expect((await w.visit('/nulle-part')).status).toBe(404);
   });
 
+  it('« mes billets » : une page pour tous, que rien ne garde ni ne référence', async () => {
+    const w = world();
+    await w.visit('/billets');
+    const second = await w.visit('/billets?x=1');
+    expect(second.status).toBe(200);
+    expect(second.headers.get('cache-control')).toBe('no-store');
+    expect(second.headers.get('x-robots-tag')).toBe('noindex');
+    expect(w.rendered).toEqual(['/billets']);
+    expect(w.asked).toEqual([]);
+  });
+
   it('refuse une écriture', async () => {
     expect((await world().visit('/evenements/soiree', { method: 'POST' })).status).toBe(405);
   });

@@ -6,7 +6,7 @@
  * rend sa place une fois, même sous des gestes croisés ; les billets valides
  * et le compteur de la jauge restent d'accord.
  */
-import type { FolieEventPublicTicketsView } from "../src/folie-event/ticketing/tickets/application/ticket.views.js";
+import type { FolieEventPublicTicketsView } from "@lfd/folie-event-contracts";
 import { TicketSigner } from "../src/folie-event/ticketing/keys/domain/ticket-signer.js";
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
