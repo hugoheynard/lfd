@@ -66,7 +66,10 @@ async function shot(page, name) {
 export async function seatAndAnswer(browser, origin, name, check) {
   await fetch(`${origin}/api/lfd/folie-event/public/essai/table`);
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined);
+  // WebKit ne connaît pas ces permissions, et refuserait ensuite d'ouvrir la moindre page.
+  if (browser.browserType().name() === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
   const page = await context.newPage();
   const asked = [];
   const complaints = [];

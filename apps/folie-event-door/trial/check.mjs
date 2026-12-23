@@ -1,8 +1,8 @@
 /**
  * **L'essai de la porte** (`documentation/folie-event/plan-scan.md`, § 7), sur
  * l'application construite : `pnpm build`, puis `node trial/check.mjs`. Sous
- * Chromium, une fausse caméra montre de vrais QR signés. WebKit refait le reste
- * quand il est installé, sans caméra.
+ * Chromium, une fausse caméra montre de vrais QR signés ; WebKit, quand il est
+ * installé, refait le reste et lit un QR sur une toile filmée.
  *
  * Il ne dit rien de la nuit, d'un vrai téléphone, ni d'un vrai réseau.
  */
@@ -15,7 +15,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { chromium, webkit } from '@playwright/test';
 
 import { writeServiceWorker } from '../tools/write-service-worker.mjs';
-import { writeCamera } from './fake-camera.mjs';
+import { modulesOf, writeCamera } from './fake-camera.mjs';
 import { serve, trialDoor } from './server.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/folie-event-door/browser', import.meta.url));
@@ -98,8 +98,9 @@ async function withoutCamera(name, browser) {
   door.add('t3', 'Chloé Durand');
   door.add('t4', 'David Roux');
   door.state.seats = [{ ticketId: 't1', tableNumber: 7, seatNumber: 3 }];
-  const server = await serve(site, door);
-  const { context, page, errors } = await phone(browser, server.origin);
+  let server = await serve(site, door);
+  const { origin } = server;
+  const { context, page, errors } = await phone(browser, origin);
   const { state } = door;
 
   await look(page, `${name}-1-ouvrir`);
@@ -150,6 +151,10 @@ async function withoutCamera(name, browser) {
   );
   await look(page, `${name}-5-sans-reseau`);
 
+  // Le serveur s'arrête pour de bon : la coupure simulée de Playwright fait échouer
+  // tout rechargement dans WebKit, même servi par le service worker.
+  await server.stop();
+  await context.setOffline(false);
   await page.reload();
   check('rechargée sans réseau, l’application s’ouvre', await seen(page, '[data-start]'));
   await page.locator('[data-start]').click();
@@ -159,6 +164,8 @@ async function withoutCamera(name, browser) {
 
   // Le réseau revient, et la première réponse se perd en route.
   state.loseNext = true;
+  await context.setOffline(true);
+  server = await serve(site, door, Number(new URL(origin).port));
   await context.setOffline(false);
   check('le réseau revenu, tout part', await until(() => state.passages.size === 4, 40_000));
   check(
@@ -242,7 +249,7 @@ async function withoutCamera(name, browser) {
 
   // Un second onglet.
   const second = await context.newPage();
-  await second.goto(server.origin);
+  await second.goto(origin);
   check('un second onglet s’arrête', (await text(second, 'main')).includes('déjà ouverte'));
   check('aucune erreur en console', errors.length === 0, errors.join(' | '));
   await context.close();
@@ -320,13 +327,59 @@ async function withCamera() {
   await server.stop();
 }
 
+/**
+ * WebKit n'a pas de fausse caméra : on lui donne une toile filmée à la place.
+ * Ce que l'essai prouve : la vidéo, le moteur WebAssembly et la signature.
+ */
+async function withPaintedCamera(browser) {
+  console.log('\nwebkit, avec une toile filmée');
+  const door = trialDoor();
+  door.add('t1', 'Ana Lopez');
+  const server = await serve({ directory: DIST }, door);
+  const context = await browser.newContext({ viewport: PHONE });
+  await context.addInitScript(
+    (modules) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 480;
+      const ink = canvas.getContext('2d');
+      const paint = () => {
+        ink.fillStyle = '#fff';
+        ink.fillRect(0, 0, 640, 480);
+        ink.fillStyle = '#000';
+        modules.forEach((row, y) =>
+          row.forEach((dark, x) => dark && ink.fillRect(180 + x * 7, 100 + y * 7, 7, 7)),
+        );
+      };
+      setInterval(paint, 100);
+      const getUserMedia = async () => canvas.captureStream(10);
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } });
+    },
+    modulesOf(door.qrOf('t1')),
+  );
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto(server.origin);
+  await openDoor(page);
+  await page.locator('[data-start]').click();
+  check(
+    'le moteur lit le QR et le billet passe au vert',
+    await seen(page, '[data-verdict="enter"]'),
+  );
+  check('le passage arrive au serveur', await until(() => door.state.passages.size === 1));
+  check('aucune erreur dans la page', errors.length === 0, errors.join(' | '));
+  await context.close();
+  await server.stop();
+}
+
 try {
   const chrome = await chromium.launch();
   await Promise.all([withoutCamera('chromium', chrome), withCamera()]);
   await chrome.close();
   if (existsSync(webkit.executablePath())) {
     const safari = await webkit.launch();
-    await withoutCamera('webkit', safari);
+    await Promise.all([withoutCamera('webkit', safari), withPaintedCamera(safari)]);
     await safari.close();
   } else if (process.env.CI) {
     check('WebKit est installé', false);

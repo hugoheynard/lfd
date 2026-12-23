@@ -328,7 +328,8 @@ déployé.
 | 5. Fichiers à travers un autre Worker | **Oui**                                                                                                                                                                                                       |
 | 6. Poids et vitesse                   | **100 Ko** compressés au départ, 2 Ko pour la page. Aucun décalage. La vitesse sur un vrai téléphone **reste à mesurer**                                                                                      |
 
-**Non essayés** : WebKit, donc Safari et l'iPhone, absent du poste ; le scan de nuit.
+**WebKit**, le moteur de Safari, passe tout l'essai du site (2026-12-23, sur ordinateur).
+**Non essayés** : un vrai iPhone ; le scan de nuit.
 
 Le branchement à la vraie API, et ce que l'essai a changé, sont au § 9 bis.
 

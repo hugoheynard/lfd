@@ -49,3 +49,12 @@ export function writeCamera(path, scenes) {
   }
   closeSync(file);
 }
+
+/** Les cases d'un QR, ligne par ligne : `true` pour une case noire. */
+export function modulesOf(text) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const ranks = [...Array(qr.getModuleCount()).keys()];
+  return ranks.map((row) => ranks.map((column) => qr.isDark(row, column)));
+}

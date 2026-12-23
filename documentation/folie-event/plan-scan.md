@@ -181,7 +181,9 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 - **Contre la vraie API**, une fois, au navigateur (2026-12-23) : le QR du responsable et deux
   billets signés par le serveur, lus par la fausse caméra, un troisième trouvé par son nom ; trois
   entrées en base, aucune en double.
-- **Non éprouvé** : WebKit sur ce poste, la CI le passera ; un iPhone et un Android, dans le noir, plusieurs heures. **À faire avant la
+- **WebKit**, le moteur de Safari, sur ordinateur (2026-12-23) : tout l'essai, et un QR lu sur une
+  toile filmée.
+- **Non éprouvé** : un iPhone et un Android, dans le noir, plusieurs heures. **À faire avant la
   première soirée** ; il demande deux téléphones et une adresse en ligne.
 
 ## 8. Hors du lot
