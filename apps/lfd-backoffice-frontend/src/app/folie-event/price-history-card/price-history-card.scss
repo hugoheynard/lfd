@@ -1,0 +1,21 @@
+.content,
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.change {
+  gap: var(--fold-space-xs);
+}
+
+.label {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

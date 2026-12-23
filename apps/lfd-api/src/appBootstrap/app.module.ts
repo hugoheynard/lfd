@@ -132,6 +132,7 @@ import { DayVersionSourcesModule } from "./wiring/platform/day-version-sources.m
 import { StaffAccessModule } from "./wiring/platform/staff-access.module.js";
 import { JournalCompanyWallsModule } from "./wiring/lafoliecoffee/journal-company-walls.module.js";
 import { FolieEventPosterLibraryModule } from "./wiring/folie-event/folie-event-poster-library.module.js";
+import { FolieEventPriceHistoryModule } from "./wiring/folie-event/folie-event-price-history.module.js";
 import { PickupAddressesModule } from "../lafoliecoffee/pickup-addresses/pickup-addresses.module.js";
 import { StorefrontModule } from "../lafoliecoffee/storefront/storefront.module.js";
 import { StaffNotificationsModule } from "../staff/notifications/staff-notifications.module.js";
@@ -353,6 +354,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     SeatingGuestsModule,
     JournalCompanyWallsModule,
     FolieEventPosterLibraryModule,
+    FolieEventPriceHistoryModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de
     // tournée). Le fil relie les points de retrait du commerce à son port.

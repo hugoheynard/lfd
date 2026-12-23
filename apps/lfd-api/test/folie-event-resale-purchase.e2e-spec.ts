@@ -9,8 +9,10 @@ import type {
   FolieEventRefundDueView,
   FolieEventReportView,
   FolieEventResalesPageView,
+  FolieEventSalesCurveView,
   SetFolieEventResalePayload,
 } from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
 import type {
   FolieEventLiveSaleView,
   FolieEventPublicTicketsView,
@@ -539,6 +541,13 @@ describe("Folie Event — les reventes vues par l'équipe", () => {
       expect.objectContaining({ state: "cancelled", resold: true, given: false }),
     ]);
 
+    // La courbe compte comme le bilan : une revente ne prend pas de place de plus.
+    const curve = jsonBody<FolieEventSalesCurveView>(
+      await admin().get(`${EVENTS}/${event.id}/sales-curve`).expect(200),
+    );
+    const { day } = instantToLocal(clock.now());
+    expect(curve.ticketTypes.map(({ days }) => days)).toEqual([[{ day, count: 2 }]]);
+
     const file = await admin().get(`${EVENTS}/${event.id}/guests/export`).expect(200);
     expect(file.headers["content-type"]).toContain("text/csv");
     expect(file.headers["content-disposition"]).toContain("inscrits-EV-");
@@ -554,5 +563,7 @@ describe("Folie Event — les reventes vues par l'équipe", () => {
     await admin().get(`${EVENTS}/inconnu/resales`).expect(404);
     await ctx.asSub(PAUL_SUB).get(`${EVENTS}/${theirs.id}/guests/export`).expect(404);
     await ctx.asSub(MARIE_SUB).get(`${EVENTS}/${theirs.id}/guests/export`).expect(403);
+    await ctx.asSub(MARIE_SUB).get(`${EVENTS}/${theirs.id}/sales-curve`).expect(404);
+    await ctx.asSub(PAUL_SUB).get(`${EVENTS}/${theirs.id}/sales-curve`).expect(403);
   });
 });

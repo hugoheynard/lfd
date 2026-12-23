@@ -94,6 +94,7 @@ import { SetEventSibilHandler } from "./event/application/set-event-sibil.js";
 import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
 import { SetEventPaymentHandler } from "./event/application/set-event-payment.js";
 import { SetTicketTypePriceStepsHandler } from "./event/application/set-ticket-type-price-steps.js";
+import { GetPriceHistoryHandler } from "./event/application/get-price-history.js";
 import { SimulateRevenueHandler } from "./event/application/simulate-revenue.js";
 import { AdminEventDeclarationsController } from "./event/http/admin-event-declarations.controller.js";
 import { AdminEventSalesController } from "./event/http/admin-event-sales.controller.js";
@@ -194,6 +195,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     SetEventPaymentHandler,
     SetTicketTypePriceStepsHandler,
     SimulateRevenueHandler,
+    GetPriceHistoryHandler,
     SetOfferQuotaHandler,
     SetBuyerRefundHoursHandler,
     SetTransferRulesHandler,

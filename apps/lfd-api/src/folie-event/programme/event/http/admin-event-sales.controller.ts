@@ -1,5 +1,6 @@
 import type {
   FolieEventCardAccountsView,
+  FolieEventPriceHistoryView,
   FolieEventPublicationGapsView,
   FolieEventRevenueSimulationView,
 } from "@lfd/backoffice-contracts";
@@ -12,6 +13,7 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetEventCardAccountsQuery } from "../application/get-event-card-accounts.js";
+import { GetPriceHistoryQuery } from "../application/get-price-history.js";
 import { GetPublicationGapsQuery } from "../application/get-publication-gaps.js";
 import { SetBuyerRefundHoursCommand } from "../application/set-buyer-refund-hours.js";
 import { SetEventPaymentCommand } from "../application/set-event-payment.js";
@@ -53,6 +55,19 @@ export class AdminEventSalesController {
   ): Promise<FolieEventRevenueSimulationView> {
     return this.queries.execute<SimulateRevenueQuery, FolieEventRevenueSimulationView>(
       new SimulateRevenueQuery(id, staffUserId),
+    );
+  }
+
+  @Get(":id/price-history")
+  @AgentRead(
+    "L'historique des prix d'un événement de Folie Event : quel prix, avant, après, quand et par qui",
+  )
+  priceHistory(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventPriceHistoryView> {
+    return this.queries.execute<GetPriceHistoryQuery, FolieEventPriceHistoryView>(
+      new GetPriceHistoryQuery(id, staffUserId),
     );
   }
 

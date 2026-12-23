@@ -112,6 +112,10 @@ import { TICKET_RESALE_CONTROLLERS, TICKET_RESALE_PROVIDERS } from "./resale/res
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { FolieEventSeatingApplication } from "./seating/application/folie-event-seating-application.js";
 import { SEATING_CONTROLLERS, SEATING_PROVIDERS } from "./seating/seating-providers.js";
+import {
+  SALES_CURVE_CONTROLLERS,
+  SALES_CURVE_PROVIDERS,
+} from "./sales-curve/sales-curve-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { AttributeTicketHandler } from "./tickets/application/attribute-ticket.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
@@ -160,6 +164,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     AdminOfferedTicketsController,
     AdminTicketsController,
     AdminEventGuestsController,
+    ...SALES_CURVE_CONTROLLERS,
     AdminDoorAccessesController,
     PublicDoorController,
     PublicSelectionsController,
@@ -222,6 +227,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     CancelTicketByTeamHandler,
     ListEventGuestsHandler,
     ExportEventGuestsHandler,
+    ...SALES_CURVE_PROVIDERS,
     IssueDoorAccessHandler,
     ListDoorAccessesHandler,
     RevokeDoorAccessHandler,
