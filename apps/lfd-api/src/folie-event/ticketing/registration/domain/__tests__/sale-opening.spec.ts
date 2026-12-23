@@ -55,6 +55,11 @@ describe("openLines — une séance ouverte à l'inscription (§ 5.3)", () => {
     expect(() => openLines(sale({}, { priceCents: 1500 }), ONE, NOW)).toThrow(PaidTicketTypeError);
   });
 
+  /** Régression : un tarif gratuit caché se prenait par son identifiant, sans le code qui l'ouvre. */
+  it("refuse un tarif caché, comme un tarif qui n'existe pas", () => {
+    expect(() => openLines(sale({}, { hidden: true }), ONE, NOW)).toThrow(/n'existe pas/u);
+  });
+
   it("refuse un tarif inconnu et plus que le maximum d'un tarif", () => {
     expect(() => openLines(sale(), [{ ticketTypeId: "t9", count: 1 }], NOW)).toThrow(
       InvalidRegistrationError,

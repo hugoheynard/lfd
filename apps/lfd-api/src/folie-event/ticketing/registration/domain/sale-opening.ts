@@ -42,13 +42,14 @@ export interface AdmittedLine extends SeatLine {
 /**
  * **La séance est-elle ouverte à cette demande ?** (`plan-e2.md`, § 5.3) —
  * l'événement publié, sa page ouverte, la séance pas commencée, chaque tarif
- * gratuit et dans sa fenêtre de vente. Rien n'y dépend de l'adresse : le refus
+ * gratuit, visible et dans sa fenêtre de vente. Un tarif caché s'ouvre par un
+ * code, que seule la sélection sait lire : ici, il n'existe pas. Rien n'y dépend de l'adresse : le refus
  * est le même pour tout le monde.
  *
  * @returns les lignes à prendre dans la jauge, avec le quota de chaque tarif.
  * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée, hors fenêtre.
  * @throws {PaidTicketTypeError} un tarif payant.
- * @throws {InvalidRegistrationError} un tarif inconnu, plus que le maximum d'un tarif.
+ * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que le maximum d'un tarif.
  */
 export function openLines(
   sale: SaleFacts,
@@ -56,6 +57,9 @@ export function openLines(
   at: Date,
 ): readonly AdmittedLine[] {
   return admittedLines(sale, requested, at, (type) => {
+    if (type.hidden) {
+      throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
+    }
     if (type.priceCents !== 0) {
       throw new PaidTicketTypeError();
     }
