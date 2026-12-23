@@ -253,6 +253,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
 
   // **Folie Events** — la billetterie (folie-event/plan-e1.md). Les sociétés
   // gérées et le journal des ventes ont leur droit à eux.
+  'folie-event': 'folie_event_programme:read',
   'folie-event/evenements': 'folie_event_programme:read',
   'folie-event/evenements/:id': 'folie_event_programme:read',
   'folie-event/evenements/:id/bilan': 'folie_event_programme:read',

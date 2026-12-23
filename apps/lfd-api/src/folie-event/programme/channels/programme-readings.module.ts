@@ -22,6 +22,8 @@ import { OpenSessions } from "./open-sessions.js";
 import { PublishedEvents } from "./published-events.js";
 import { SeatingSessions } from "./seating-sessions.js";
 import { SeatingSourceSessions } from "./seating-source-sessions.js";
+import { PrismaWeekSessions } from "../event/infrastructure/prisma-week-sessions.js";
+import { WeekSessions } from "./week-sessions.js";
 import { VenueCompanies } from "./venue-companies.js";
 import { TransferRules } from "./transfer-rules.js";
 
@@ -42,6 +44,7 @@ import { TransferRules } from "./transfer-rules.js";
     { provide: SeatingSessions, useClass: PrismaSeatingSessions },
     { provide: SeatingSourceSessions, useClass: PrismaSeatingSourceSessions },
     { provide: VenueCompanies, useClass: PrismaVenueCompanies },
+    { provide: WeekSessions, useClass: PrismaWeekSessions },
     { provide: EventLocks, useClass: PrismaEventLocks },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
     { provide: CompanyWalls, useClass: ScopedCompanyWalls },
@@ -56,6 +59,7 @@ import { TransferRules } from "./transfer-rules.js";
     SeatingSessions,
     SeatingSourceSessions,
     VenueCompanies,
+    WeekSessions,
     EventLocks,
     CompanyWalls,
   ],

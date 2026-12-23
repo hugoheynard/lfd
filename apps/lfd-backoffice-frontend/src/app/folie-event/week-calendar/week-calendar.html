@@ -1,0 +1,23 @@
+<ol class="week">
+  @for (day of days(); track day.day) {
+    <li
+      class="day"
+      [class.today]="day.today"
+      [class.empty]="day.sessions.length === 0"
+      [attr.data-day]="day.day"
+    >
+      <h3 class="heading" [attr.aria-current]="day.today ? 'date' : null">
+        <span class="weekday">{{ day.weekday }}</span>
+        <time [attr.datetime]="day.day">{{ day.date }}</time>
+        @if (day.today) {
+          <span class="mark">aujourd’hui</span>
+        }
+      </h3>
+      @for (session of day.sessions; track session.sessionId) {
+        <app-fe-week-session-card [session]="session" />
+      } @empty {
+        <p class="nothing">Rien</p>
+      }
+    </li>
+  }
+</ol>

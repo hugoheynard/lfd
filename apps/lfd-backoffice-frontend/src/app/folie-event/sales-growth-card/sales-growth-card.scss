@@ -1,0 +1,35 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--fold-space-md);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+
+  p {
+    margin: 0;
+  }
+}
+
+.value {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Le signe dit le sens ; la couleur ne fait que l'appuyer. */
+.growth[data-trend='up'] {
+  color: var(--fold-color-success-text);
+}
+
+.growth[data-trend='down'] {
+  color: var(--fold-color-alert-text);
+}

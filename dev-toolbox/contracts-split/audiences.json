@@ -90,6 +90,7 @@
   "packages/contracts/backoffice/src/dev-seed.ts": "backoffice",
   "packages/contracts/backoffice/src/dormant-products.ts": "backoffice",
   "packages/contracts/backoffice/src/export-reader-keys.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/dashboard.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/door.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/event.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/ledger.ts": "backoffice",

@@ -1,0 +1,118 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
+import { describe, expect, it, vi } from 'vitest';
+
+import { companyTotal, dashboard, weekSession } from '../__tests__/dashboard-fixtures';
+import { settle } from '../__tests__/fixtures';
+import { DashboardService } from '../data/dashboard.service';
+import { ProgrammeService } from '../data/programme.service';
+import { DashboardPage } from './dashboard-page';
+
+async function render(held = dashboard(), totals = [companyTotal()]) {
+  const api = {
+    week: vi.fn(async (_day?: string): Promise<FolieEventDashboardView> => held),
+    totals: vi.fn(async () => totals),
+  };
+  const companies = vi.fn(async () => [
+    { id: 'le_1', name: 'Folie Douce Les Arcs', active: true },
+    { id: 'le_2', name: 'Folie Douce Val', active: true },
+  ]);
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: DashboardService, useValue: api },
+      { provide: ProgrammeService, useValue: { companies } },
+    ],
+  });
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+  const fixture = TestBed.createComponent(DashboardPage);
+  await fixture.whenStable();
+  await settle();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  return { fixture, page: fixture.componentInstance, root, api, navigate };
+}
+
+const textOf = (root: Element, selector: string): string =>
+  (root.querySelector(selector)?.textContent ?? '').replace(/\s+/gu, ' ').trim();
+
+describe('DashboardPage', () => {
+  it('montre la semaine en calendrier : jour, heure, affiche, remplissage', async () => {
+    const { root } = await render();
+    expect(textOf(root, '[data-week]')).toBe('Du 4 janvier au 10 janvier 2027');
+    const tuesday = root.querySelector('[data-day="2027-01-05"]');
+    expect(root.querySelectorAll('[data-day]')).toHaveLength(7);
+    expect(tuesday?.querySelector('img')?.getAttribute('src')).toBe(
+      'https://media.test/fondance.jpg',
+    );
+    for (const text of ['mardi', '5 janvier', '19:30 – 23:30', 'Fondance', '30 / 120']) {
+      expect(tuesday?.textContent).toContain(text);
+    }
+    expect(tuesday?.querySelector('a')?.getAttribute('href')).toBe('/folie-event/evenements/ev_1');
+    expect(root.querySelector('[aria-current="date"]')?.textContent).toContain('mercredi');
+  });
+
+  it('dit le remplissage, les billets pris, l’encaissé et leur croissance', async () => {
+    const { root } = await render();
+    expect(textOf(root, '[data-filling]')).toContain('25 %');
+    expect(textOf(root, '[data-tickets]')).toContain('+12 % par rapport à la semaine d’avant');
+    expect(textOf(root, '[data-collected]')).toContain('−25 %');
+    expect(textOf(root, '[data-collected]')).toContain('Avant remboursement');
+  });
+
+  it('une semaine à venir n’a pas de croissance, et une affiche manquante se remplace', async () => {
+    const coming = dashboard({
+      today: '2026-12-30',
+      sales: null,
+      sessions: [weekSession({ posterUrl: null, status: 'cancelled' })],
+      filling: { taken: 0, capacity: 0 },
+    });
+    const { root } = await render(coming);
+    expect(textOf(root, '[data-tickets]')).toContain('n’a pas commencé');
+    expect(textOf(root, '[data-filling]')).toContain('Aucune soirée ouverte');
+    expect(root.querySelector('[data-no-poster]')).not.toBeNull();
+    // Une annulée se voit, mais ne se remplit plus.
+    expect(root.querySelector('[data-session]')?.textContent).toContain('Annulé');
+    expect(root.querySelector('[data-session] fold-meter')).toBeNull();
+  });
+
+  it('un total par société, jamais additionnés, et ce qui n’y est pas déduit', async () => {
+    const { root } = await render(dashboard(), [
+      companyTotal({ toRefundCents: 3_000 }),
+      companyTotal({
+        legalEntityId: 'le_2',
+        netCents: 10_000,
+        refundedByHand: { purchases: 2, collectedCents: 9_000 },
+      }),
+    ]);
+    const [arcs, val] = root.querySelectorAll('[data-company]');
+    expect(arcs?.textContent).toContain('Folie Douce Les Arcs');
+    expect(arcs?.querySelector('[data-to-refund]')).not.toBeNull();
+    expect(val?.textContent).toContain('Folie Douce Val');
+    expect(val?.querySelector('[data-by-hand]')?.textContent).toContain('2 commandes');
+  });
+
+  it('changer de semaine passe par l’adresse, sans relire le total', async () => {
+    const { fixture, page, api, navigate } = await render();
+    await page.go(1);
+    expect(navigate).toHaveBeenCalledWith(['/folie-event'], {
+      queryParams: { semaine: '2027-01-11' },
+    });
+    fixture.componentRef.setInput('semaine', '2027-01-11');
+    await fixture.whenStable();
+    expect(api.week).toHaveBeenLastCalledWith('2027-01-11');
+    expect(api.totals).toHaveBeenCalledOnce();
+    await page.go(0);
+    expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], { queryParams: { semaine: null } });
+  });
+
+  it('un échec se dit, et ne cache pas le total', async () => {
+    const { fixture, page, root, api } = await render();
+    api.week.mockRejectedValueOnce(new Error('réseau'));
+    await page.load();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Impossible de charger la semaine');
+    expect(root.querySelector('[data-net]')).not.toBeNull();
+  });
+});

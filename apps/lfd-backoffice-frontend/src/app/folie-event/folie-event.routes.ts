@@ -20,7 +20,13 @@ const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
  * serveur qui le tient. Toutes les vues sont paresseuses, ce fichier aussi.
  */
 export const folieEventRoutes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'evenements' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [PROGRAMME_READ],
+    title: 'La semaine — Folie Events',
+    loadComponent: () => import('./dashboard-page/dashboard-page').then((m) => m.DashboardPage),
+  },
   {
     path: 'evenements',
     canActivate: [PROGRAMME_READ],

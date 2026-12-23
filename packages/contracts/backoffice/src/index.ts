@@ -3043,6 +3043,12 @@ export type {
   FolieEventReportView,
 } from "./folie-event/report.js";
 export type {
+  FolieEventCompanyTotalView,
+  FolieEventDashboardView,
+  FolieEventSalesView,
+  FolieEventWeekSessionView,
+} from "./folie-event/dashboard.js";
+export type {
   FolieEventDoorAccessIssuedView,
   FolieEventDoorAccessState,
   FolieEventDoorAccessView,

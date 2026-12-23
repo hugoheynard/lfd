@@ -1,3 +1,4 @@
+import { DASHBOARD_CONTROLLERS, DASHBOARD_PROVIDERS } from "./dashboard/dashboard-providers.js";
 import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
@@ -166,6 +167,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...REFUND_CONTROLLERS,
     ...INVOICE_CONTROLLERS,
     ...REPORT_CONTROLLERS,
+    ...DASHBOARD_CONTROLLERS,
     ...FISCAL_EXPORT_CONTROLLERS,
     ...LEDGER_CONTROLLERS,
     ...TICKET_TRANSFER_CONTROLLERS,
@@ -241,6 +243,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...REFUND_PROVIDERS,
     ...INVOICE_PROVIDERS,
     ...REPORT_PROVIDERS,
+    ...DASHBOARD_PROVIDERS,
     ...FISCAL_EXPORT_PROVIDERS,
     ...LEDGER_PROVIDERS,
     ...PROMO_PROVIDERS,

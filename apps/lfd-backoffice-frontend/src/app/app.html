@@ -601,6 +601,17 @@
         @if (canSeeFolieEvent()) {
           <a
             fold-menu-item
+            icon="home"
+            label="La semaine"
+            routerLink="/folie-event"
+            routerLinkActive
+            #feWeekRla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [active]="feWeekRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
             icon="calendar"
             label="Événements"
             routerLink="/folie-event/evenements"
@@ -1571,6 +1582,17 @@
       }
       @if (space() === 'folie-event') {
         @if (canSeeFolieEvent()) {
+          <a
+            fold-nav-tile
+            icon="home"
+            label="La semaine"
+            routerLink="/folie-event"
+            routerLinkActive
+            #feWeekTile="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [active]="feWeekTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
           <a
             fold-nav-tile
             icon="calendar"

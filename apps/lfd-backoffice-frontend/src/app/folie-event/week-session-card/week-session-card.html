@@ -1,0 +1,30 @@
+<a
+  class="card"
+  [class.cancelled]="session().status === 'cancelled'"
+  [routerLink]="['/folie-event/evenements', session().eventId]"
+  [attr.data-session]="session().sessionId"
+>
+  <time class="hours" [attr.datetime]="session().startsAt">{{ hours() }}</time>
+  @if (session().posterUrl; as poster) {
+    <!-- Le titre est écrit dessous : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+    <img class="poster" [src]="poster" alt="" loading="lazy" />
+  } @else {
+    <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
+  }
+  <span class="title">{{ session().title }}</span>
+  @if (session().venueName; as venue) {
+    <span class="venue">{{ venue }}</span>
+  }
+  @if (badge(); as status) {
+    <fold-badge [content]="status.label" [variant]="status.variant" />
+  }
+  @if (fills()) {
+    <fold-meter
+      [label]="filling()"
+      [value]="session().taken"
+      [max]="session().capacity"
+      [tone]="full() ? 'success' : 'accent'"
+      data-filling
+    />
+  }
+</a>

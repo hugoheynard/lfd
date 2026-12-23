@@ -1,0 +1,79 @@
+:host {
+  container-type: inline-size;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--fold-color-surface-sunken);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  min-inline-size: 0;
+  padding: var(--fold-space-sm);
+  border-inline-start: 1px solid var(--fold-color-border);
+
+  &:first-child {
+    border-inline-start: none;
+  }
+}
+
+.today {
+  background: var(--fold-color-primary-surface);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--fold-text-md);
+  font-weight: var(--fold-weight-regular);
+}
+
+.weekday {
+  font-weight: var(--fold-weight-bold);
+  text-transform: capitalize;
+}
+
+.mark {
+  color: var(--fold-color-primary-text);
+  font-size: var(--fold-text-sm);
+}
+
+.nothing {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Trop étroit pour sept affiches : un jour par rangée, ses soirées côte à côte. */
+@container (width < 60rem) {
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .day {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    border-block-start: 1px solid var(--fold-color-border);
+    border-inline-start: none;
+
+    &:first-child {
+      border-block-start: none;
+    }
+  }
+
+  .heading {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    gap: var(--fold-space-xs);
+  }
+}

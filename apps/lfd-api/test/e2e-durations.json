@@ -344,6 +344,7 @@
   "test/folie-event-admin-reads.e2e-spec.ts": 15000,
   "test/folie-event-cancellations.e2e-spec.ts": 22417,
   "test/folie-event-company-access.e2e-spec.ts": 12421,
+  "test/folie-event-dashboard.e2e-spec.ts": 23171,
   "test/folie-event-door-access.e2e-spec.ts": 15000,
   "test/folie-event-door-admin.e2e-spec.ts": 15000,
   "test/folie-event-door-passages.e2e-spec.ts": 23000,

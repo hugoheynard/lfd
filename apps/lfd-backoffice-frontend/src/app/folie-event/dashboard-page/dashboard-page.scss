@@ -1,0 +1,11 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.weeks {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}

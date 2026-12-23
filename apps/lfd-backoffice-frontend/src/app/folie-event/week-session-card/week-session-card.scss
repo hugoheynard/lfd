@@ -1,0 +1,58 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  padding: var(--fold-space-xs);
+  color: var(--fold-color-text);
+  text-decoration: none;
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+
+  &:hover {
+    border-color: var(--fold-color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.hours {
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Une affiche est haute : on en montre le haut, là où est le titre. */
+.poster {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--fold-radius-sm);
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  color: var(--fold-color-text-muted);
+  background: var(--fold-color-surface-sunken);
+}
+
+.title {
+  font-weight: var(--fold-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.venue {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Le mot « Annulé » le dit déjà ; l'affiche éteinte se voit de loin. */
+.cancelled .poster {
+  filter: grayscale(1);
+  opacity: 0.6;
+}

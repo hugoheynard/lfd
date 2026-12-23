@@ -1,0 +1,52 @@
+# Folie Event — la première page : la semaine et la billetterie
+
+> 🟨 **Bâti sur `feat/folie-event-seating`** (2026-12-23), rien n'est déployé. Demandé par Hugo le même jour : « une page dashboard en
+> première page, avec le calendrier de la semaine, des stats, remplissage, croissance,
+> total de la billetterie », et les affiches pour reconnaître les soirées.
+
+## 1. En simple
+
+La page s'ouvre sur la semaine en cours, du lundi au dimanche, en calendrier : le jour et la
+date en tête, l'heure au-dessus de l'affiche. On passe à la semaine d'avant ou d'après.
+
+| Chiffre                     | Ce qu'il compte                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Remplissage**             | places prises sur places offertes, soirées publiées ou suspendues de la semaine, paniers en cours compris |
+| **Billets pris**            | les billets émis pendant la semaine pour n'importe quelle date : payés, gratuits, invitations             |
+| **Encaissé**                | les commandes payées pendant la semaine, avant remboursement                                              |
+| **Total de la billetterie** | depuis toujours, **par société** : encaissé moins ce qui est réellement rendu                             |
+
+**La croissance** compare les billets pris et l'encaissé à la semaine d'avant. La semaine en
+cours n'est pas finie : elle se compare à la semaine d'avant **arrêtée à la même heure**. Un
+mercredi midi face à sept jours pleins ferait croire à une chute. Une semaine finie se
+compare entière ; une semaine à venir, à rien.
+
+Un brouillon ou une soirée annulée se voit, mais ne compte pas dans le remplissage.
+
+**Ce que le total ne déduit pas** : ce qui reste à rendre, et les commandes remboursées à la
+main, dont le montant rendu n'est écrit nulle part. La page le dit à côté, comme le bilan.
+
+## 2. La technique
+
+Code : `apps/lfd-api/src/folie-event/ticketing/dashboard/` et, au back-office,
+`folie-event/dashboard-page/`.
+
+- **Deux lectures**, sous le droit du bilan, `folie_event_programme` :
+  `GET /folie-event/admin/dashboard?day=` (un jour quelconque de la semaine ; absent :
+  aujourd'hui) et `GET …/dashboard/totals`. Le total relit tout l'historique : l'écran ne le
+  demande qu'une fois, changer de semaine ne le relit pas.
+- **La semaine** va du lundi 0 h au lundi suivant 0 h, **à l'heure de Paris** ; un changement
+  d'heure la fait de 167 ou 169 heures. « La même heure » est l'heure **affichée** à Paris,
+  sept jours plus tôt ; celle qu'un passage à l'heure d'été a sautée vaut 168 heures.
+- **Le total est celui du bilan** : la même requête par commande
+  (`ticketing/report/infrastructure/event-report.sql.ts`), sur un événement ou groupée par
+  société. Un seul calcul : ce qu'on change dans l'un change dans l'autre.
+- **Les sociétés ne s'additionnent pas** dans le total : chacune a ses comptes. Les chiffres de
+  la semaine, eux, couvrent toutes celles que la personne gère.
+- **Un billet réémis** (report, cession) n'est pas un billet de plus : `reissued_from` nul.
+  Un billet annulé depuis reste compté le jour où il a été pris.
+- **Les soirées viennent du programme** par un canal, `WeekSessions` : une séance enlevée ou
+  reportée n'y est plus, sa nouvelle date y est.
+- **Le coût** : aucun index sur `paid_at` ni `issued_at`, donc chaque ouverture parcourt les
+  billets et les commandes des sociétés gérées. À mesurer sur la production avant d'en
+  ajouter.

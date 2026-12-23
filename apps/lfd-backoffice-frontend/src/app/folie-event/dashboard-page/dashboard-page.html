@@ -1,0 +1,55 @@
+<fold-page-layout icon="calendar" title="La semaine" separator>
+  @if (state() === 'ready') {
+    <div pageActions class="weeks">
+      <fold-button-icon icon="chevron-left" tooltip="Semaine d’avant" (clicked)="go(-1)" />
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        [disabled]="thisWeek()"
+        (click)="go(0)"
+        data-this-week
+      >
+        Cette semaine
+      </button>
+      <fold-button-icon icon="chevron-right" tooltip="Semaine d’après" (clicked)="go(1)" />
+    </div>
+  }
+  <p description role="status" data-week>{{ week() }}</p>
+
+  <div class="content">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de la semaine…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger la semaine">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (dashboard(); as current) {
+          <app-fe-sales-growth-card [dashboard]="current" />
+          <app-fe-week-calendar [days]="days()" />
+        }
+      }
+    }
+    @switch (totalsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement du total…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger le total de la billetterie">
+          <button foldButton type="button" (click)="loadTotals()" data-retry-totals>
+            Réessayer
+          </button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (totals(); as held) {
+          <app-fe-ticketing-total-card [totals]="held.totals" [companies]="held.companies" />
+        }
+      }
+    }
+  </div>
+</fold-page-layout>
