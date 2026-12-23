@@ -22,12 +22,13 @@ async function render(scene: Scene = {}) {
   const { held = [refundDue()], canRead = true, canRefund = true, canMark = true } = scene;
   const due = vi.fn(async (_id: string) => held);
   const refundedByHand = vi.fn(async (_id: string) => undefined);
+  const retryResale = vi.fn(async (_id: string) => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(scene.closedWith) }));
   const { provider } = notifyDouble();
   TestBed.configureTestingModule({
     providers: [
       provider,
-      { provide: RefundsService, useValue: { due, refundedByHand } },
+      { provide: RefundsService, useValue: { due, refundedByHand, retryResale } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });
@@ -46,7 +47,7 @@ async function render(scene: Scene = {}) {
   await redraw();
   const root = fixture.nativeElement as HTMLElement;
   const card = fixture.componentInstance;
-  return { fixture, card, root, redraw, due, refundedByHand, open, changed };
+  return { fixture, card, root, redraw, due, refundedByHand, retryResale, open, changed };
 }
 
 describe('RefundsDueCard', () => {
@@ -64,6 +65,35 @@ describe('RefundsDueCard', () => {
     expect(plain(cancelled)).toContain('ada@test.fr · Payé 30,00 € le');
     expect(plain(cancelled)).toContain('2 billets payés annulés');
     expect(plain(unfulfilled)).toContain('Payée sans place');
+  });
+
+  it('un vendeur se relance, du montant de la revente, sans panneau', async () => {
+    const { root, redraw, retryResale, open, changed } = await render({
+      held: [
+        refundDue({
+          reason: 'resold',
+          resaleListingId: 'rl_1',
+          cancelledTickets: 1,
+          dueCents: 1300,
+        }),
+        refundDue({
+          reason: 'resold',
+          resaleListingId: 'rl_2',
+          cancelledTickets: 1,
+          dueCents: 900,
+        }),
+      ],
+    });
+    const rows = [...root.querySelectorAll('[data-due]')];
+    expect(rows).toHaveLength(2);
+    expect(plain(rows[0])).toContain('13,00 € à rendre');
+    expect(plain(rows[0])).toContain('Billet revendu à un autre client');
+    expect(root.querySelector('[data-refund]')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-retry-resale]')?.click();
+    await redraw();
+    expect(retryResale).toHaveBeenCalledExactlyOnceWith('rl_1');
+    expect(open).not.toHaveBeenCalled();
+    expect(changed).toHaveBeenCalledOnce();
   });
 
   it('rembourser ouvre le panneau, et prévient la page', async () => {

@@ -2,8 +2,9 @@ import type { FolieEventPublicResaleView, FolieEventResaleTerms } from "@lfd/fol
 import { Injectable } from "@nestjs/common";
 
 import {
+  isResaleOver,
   OpenSessions,
-  priceSlices,
+  resaleClosesAt,
   ResaleRules,
   type OpenSession,
   type ResalePrice,
@@ -14,20 +15,12 @@ import type { HolderTickets } from "../../tickets/domain/ports/holder-tickets.re
 import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
 import { ResaleListingReader } from "../domain/ports/resale-listing.reader.js";
 import { resaleRefusalOf, type ResaleListingSnapshot } from "../domain/resale-listing.js";
-import { isResaleOver, resaleClosesAt, sellerReceives } from "../domain/resale-terms.js";
-import { saleOfType } from "./sale-of-type.js";
-
-/** Les conditions d'un billet : celles de l'événement, ou celles promises à son annonce. */
-interface Terms {
-  readonly price: ResalePrice;
-  readonly askedCents: number | null;
-  readonly paidCents: number;
-  readonly feeCents: number;
-}
+import { salePriceOf, sellerReceives, type ListingTerms } from "../domain/resale-terms.js";
+import { saleOfType, typeOnSaleOf } from "./type-on-sale.js";
 
 /**
  * **Ce que « mes billets » dit de la revente** (`plan-e6.md`, § 6.2), billet
- * par billet : je peux le mettre en vente, il y est, et ce que j'en recevrais.
+ * par billet : je peux le mettre en vente, il y est, il est vendu, et ce que j'en reçois.
  */
 @Injectable()
 export class TicketResaleViews {
@@ -43,7 +36,7 @@ export class TicketResaleViews {
     found: HolderTickets,
     at: Date,
   ): Promise<ReadonlyMap<string, FolieEventPublicResaleView>> {
-    const views = new Map<string, FolieEventPublicResaleView>();
+    const views = await this.soldViews(found);
     const paid = found.tickets.filter(
       ({ state, print }) => state === "valid" && print.mention === "paid",
     );
@@ -65,11 +58,28 @@ export class TicketResaleViews {
         const reached = ranks.get(ticket.ticketTypeId) ?? 0;
         const view = viewOf(ticket, listed.get(ticket.id), settings, settings.price, {
           open,
-          currentCents: currentPriceOf(open, ticket.ticketTypeId, reached, at),
+          currentCents: typeOnSaleOf(open, ticket.ticketTypeId, reached, at)?.currentCents ?? null,
         });
         if (view !== null) {
           views.set(ticket.id, view);
         }
+      }
+    }
+    return views;
+  }
+
+  /** Vendu, même la revente refermée depuis : ce que ma carte reçoit. */
+  private async soldViews(found: HolderTickets): Promise<Map<string, FolieEventPublicResaleView>> {
+    const views = new Map<string, FolieEventPublicResaleView>();
+    const gone = found.tickets.filter(({ cancellationReason }) => cancellationReason === "resold");
+    if (gone.length === 0) {
+      return views;
+    }
+    for (const { ticketId, sale } of (
+      await this.listings.soldOf(gone.map(({ id }) => id))
+    ).values()) {
+      if (sale !== null) {
+        views.set(ticketId, { state: "sold", refundCents: sale.dueCents });
       }
     }
     return views;
@@ -89,7 +99,7 @@ function viewOf(
   price: ResalePrice,
   { open, currentCents }: Sale,
 ): FolieEventPublicResaleView | null {
-  const shown = (terms: Terms): FolieEventResaleTerms => ({
+  const shown = (terms: ListingTerms): FolieEventResaleTerms => ({
     price: terms.price,
     paidCents: terms.paidCents,
     feeCents: terms.feeCents,
@@ -109,25 +119,9 @@ function viewOf(
 }
 
 /** Ce que le vendeur recevrait si le billet partait maintenant ; `null` : à lui de fixer un prix. */
-function receivedNow(terms: Terms, currentCents: number | null): number | null {
-  const sale = { current: currentCents, paid: terms.paidCents, seller: terms.askedCents };
-  const saleCents = sale[terms.price];
+function receivedNow(terms: ListingTerms, currentCents: number | null): number | null {
+  const saleCents = currentCents === null ? null : salePriceOf(terms, currentCents);
   return saleCents === null ? null : Math.max(0, sellerReceives(terms, saleCents));
-}
-
-/** La même échelle et le même rang que la garde qui facturera (`hold-pricing.ts`). */
-function currentPriceOf(
-  open: OpenSession,
-  ticketTypeId: string,
-  reached: number,
-  at: Date,
-): number | null {
-  const type = open.ticketTypes.find(({ id }) => id === ticketTypeId);
-  if (type === undefined) {
-    return null;
-  }
-  const ladder = { basePriceCents: type.priceCents, steps: type.steps };
-  return priceSlices(ladder, reached, 1, at)[0]?.priceCents ?? null;
 }
 
 function bySession(

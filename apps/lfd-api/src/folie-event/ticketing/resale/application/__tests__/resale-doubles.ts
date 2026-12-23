@@ -12,6 +12,7 @@ import {
 import {
   ResaleListingRepository,
   type ListingsScope,
+  type SessionListings,
 } from "../../domain/ports/resale-listing.repository.js";
 import { ResaleListing, type ResaleListingSnapshot } from "../../domain/resale-listing.js";
 import { LiveListings } from "../live-listings.js";
@@ -26,6 +27,8 @@ export const PAID_RESALE: ResaleSettings = {
 /** Les annonces en mémoire : une seule vivante par billet, comme l'unicité partielle. */
 export class Listings extends ResaleListingRepository {
   readonly rows = new Map<string, ResaleListingSnapshot>();
+  /** Les annonces qu'un acheteur tient, et jusqu'à quand. */
+  readonly held = new Map<string, Date>();
   constructor(private readonly log: string[] = []) {
     super();
   }
@@ -42,6 +45,21 @@ export class Listings extends ResaleListingRepository {
     if (found.length > 0) {
       this.log.push("annonce verrouillée");
     }
+    return Promise.resolve(found.map((row) => ResaleListing.restore(row)));
+  }
+  loadForUpdate(listingIds: readonly string[]): Promise<readonly ResaleListing[]> {
+    const found = [...this.rows.values()].filter(({ id }) => listingIds.includes(id));
+    return Promise.resolve(found.map((row) => ResaleListing.restore(row)));
+  }
+  takeFree(listingIds: readonly string[], count: number): Promise<readonly ResaleListing[]> {
+    const free = this.listed().filter(({ id }) => listingIds.includes(id) && !this.held.has(id));
+    return Promise.resolve(free.slice(0, count).map((row) => ResaleListing.restore(row)));
+  }
+  heldUntil(listingIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(new Map([...this.held].filter(([id]) => listingIds.includes(id))));
+  }
+  listedOfSession({ sessionId }: SessionListings): Promise<readonly ResaleListing[]> {
+    const found = this.listed().filter((row) => row.sessionId === sessionId);
     return Promise.resolve(found.map((row) => ResaleListing.restore(row)));
   }
   save(listing: ResaleListing): Promise<void> {
@@ -72,6 +90,18 @@ export class ListingsRead extends ResaleListingReader {
   listedOf(ticketIds: readonly string[]): Promise<ReadonlyMap<string, ResaleListingSnapshot>> {
     const rows = this.listings.listed().filter(({ ticketId }) => ticketIds.includes(ticketId));
     return Promise.resolve(new Map(rows.map((row) => [row.ticketId, row])));
+  }
+  soldOf(ticketIds: readonly string[]): Promise<ReadonlyMap<string, ResaleListingSnapshot>> {
+    const rows = [...this.listings.rows.values()].filter(
+      ({ ticketId, state }) => state === "sold" && ticketIds.includes(ticketId),
+    );
+    return Promise.resolve(new Map(rows.map((row) => [row.ticketId, row])));
+  }
+  freeOf(): Promise<readonly ResaleListingSnapshot[]> {
+    return Promise.resolve(this.listings.listed().filter(({ id }) => !this.listings.held.has(id)));
+  }
+  byId(listingId: string): Promise<ResaleListingSnapshot | null> {
+    return Promise.resolve(this.listings.rows.get(listingId) ?? null);
   }
   sessionsWithListings(): Promise<readonly SessionWithListings[]> {
     const rows = this.listings.listed();

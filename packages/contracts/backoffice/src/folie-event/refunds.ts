@@ -11,7 +11,7 @@ export type FolieEventPurchaseState =
   "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand" | "refunded";
 
 /** Pourquoi un billet ne se rend pas : entré, déjà rendu, ou reporté (son réémis se rend). */
-export type FolieEventRefundBlock = "used" | "refunded" | "rescheduled" | "transferred";
+export type FolieEventRefundBlock = "used" | "refunded" | "rescheduled" | "transferred" | "resold";
 
 /** Pourquoi une demande d'acheteur tomberait au lieu d'être accordée. */
 export type FolieEventRefundWishLapse =
@@ -140,11 +140,13 @@ export interface FolieEventRefundDueView {
   readonly state: "paid" | "paid_unfulfilled";
   readonly paidAt: string;
   /** `unfulfilled` : payée sans place ; `tickets_cancelled` : un billet payé annulé. */
-  readonly reason: "unfulfilled" | "tickets_cancelled";
+  readonly reason: "unfulfilled" | "tickets_cancelled" | "resold";
   readonly cancelledTickets: number;
   /** Ce qui reste à rendre : l'encaissé d'une commande sans place, ou le prix payé de ces billets. */
   readonly dueCents: number;
   readonly overbooked: boolean;
+  /** `resold` : l'annonce vendue, à relancer ; `null` pour les autres. */
+  readonly resaleListingId: string | null;
 }
 
 /** Une commande de « Factures à reprendre », telle que l'équipe la lit. */

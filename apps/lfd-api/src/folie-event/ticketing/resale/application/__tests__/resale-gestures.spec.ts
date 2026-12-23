@@ -20,6 +20,8 @@ import { Transfers } from "../../../transfer/application/__tests__/transfer-doub
 import {
   ResaleClosedError,
   TicketAlreadyListedError,
+  TicketBeingBoughtError,
+  TicketForSaleError,
   TicketOfferedToSomeoneError,
 } from "../../domain/resale-errors.js";
 import { CloseEndedListingsHandler } from "../close-ended-listings.js";
@@ -58,6 +60,7 @@ async function scene(settings: ResaleSettings = PAID_RESALE, reached = 0) {
     new Keys(),
     base.tickets,
     purchases,
+    liveListings(listings),
     listings,
     unitOfWork,
     clock,
@@ -159,6 +162,22 @@ describe("La revente — mettre en vente et retirer", () => {
   });
 });
 
+describe("La revente — un acheteur tient l'annonce", () => {
+  it("ni retrait, ni remboursement, ni balayage : elle ne finit pas sous lui", async () => {
+    const on = await scene();
+    await on.list();
+    const [id = ""] = [...on.listings.rows.keys()];
+    on.listings.held.set(id, STARTS);
+    await expect(on.withdraw()).rejects.toThrow(TicketBeingBoughtError);
+    await expect(on.refund([on.ticketId])).rejects.toThrow(/Réessayez après \d{2}:\d{2}/u);
+    on.close();
+    expect(await on.sweep()).toBe(0);
+    expect(on.listings.states()).toEqual(["listed"]);
+    on.listings.held.clear();
+    expect(await on.sweep()).toBe(1);
+  });
+});
+
 describe("La revente — la fermeture", () => {
   it("le balayage ne ferme rien avant l'heure, et tout quand l'équipe ferme la revente", async () => {
     const on = await scene();
@@ -178,8 +197,10 @@ describe("La revente — la fermeture", () => {
       throw new RangeError("la scène veut un billet");
     }
     const live = liveListings(on.listings);
-    expect(await live.isForSale(ticket, PAID_RESALE, on.clock.now())).toBe(true);
-    expect(await live.isForSale(ticket, PAID_RESALE, STARTS)).toBe(false);
+    await expect(live.refuseIfForSale(ticket, PAID_RESALE, on.clock.now())).rejects.toThrow(
+      TicketForSaleError,
+    );
+    await live.refuseIfForSale(ticket, PAID_RESALE, STARTS);
     expect(on.listings.states()).toEqual(["closed"]);
   });
 });

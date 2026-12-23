@@ -33,4 +33,13 @@ export type FolieEventPublicResaleView =
       readonly state: "listed";
       readonly askedCents: number | null;
       readonly terms: FolieEventResaleTerms;
-    };
+    }
+  /** Vendu : il n'entre plus. `refundCents` : ce que reçoit la carte qui l'a payé. */
+  | { readonly state: "sold"; readonly refundCents: number };
+
+/** Garder des billets en revente dans sa sélection : les premiers mis en vente partent les premiers. */
+export interface FolieEventHoldResalePayload {
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  readonly count: number;
+}

@@ -12,6 +12,12 @@
         Vous l’avez donné à {{ gift.recipientName }}, qui a reçu son propre billet. Celui-ci n’entre
         plus.
       </p>
+    } @else if (sold(); as sale) {
+      <fold-badge content="Vendu" />
+      <p data-sold>
+        Votre billet a été acheté : il n’entre plus. {{ money(sale.refundCents) }} sont rendus sur
+        la carte qui l’a payé, sous quelques jours selon votre banque.
+      </p>
     } @else if (ticket().state === 'cancelled') {
       <fold-badge content="Annulé" />
       <p>Ce billet n’entre plus.</p>
@@ -58,7 +64,7 @@
           (changed)="changed.emit()"
         />
       }
-      @if (ticket().resale; as resale) {
+      @if (resale(); as resale) {
         <app-sell-ticket
           [ticketId]="ticket().id"
           [resale]="resale"

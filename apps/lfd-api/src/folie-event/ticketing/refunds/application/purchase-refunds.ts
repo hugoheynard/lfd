@@ -35,6 +35,15 @@ export interface CancellationRefundOrder {
   readonly at: Date;
 }
 
+/** Une annonce vendue, vue de qui rembourse son vendeur. */
+export interface SoldListing {
+  readonly listingId: string;
+  readonly ticketId: string;
+  /** La commande du vendeur. */
+  readonly purchaseId: string;
+  readonly dueCents: number;
+}
+
 /** La décision écrite, et le repère de son événement pour le journal. */
 export interface RefundMade {
   readonly decision: RefundDecision;
@@ -153,13 +162,46 @@ export class PurchaseRefunds {
   }
 
   /**
+   * **Le vendeur d'un billet revendu** (`plan-e6.md`, § 6.5) : le montant figé à
+   * la vente, sur la carte qui a payé son billet. `null` : déjà fait, ou sa
+   * commande est déjà rendue autrement — plus rien ne lui est dû.
+   *
+   * @throws {PurchaseNotFoundError} la commande du vendeur n'existe pas.
+   */
+  async refundResale(sold: SoldListing, at: Date): Promise<RefundMade | null> {
+    const { purchase, event } = await this.locks.lock(sold.purchaseId);
+    const { id, legalEntityId, eventId, state } = purchase.snapshot();
+    const { tickets, refunded } = await this.purchaseTickets.ofPurchase(id, legalEntityId);
+    const ticket = tickets.find((candidate) => candidate.id === sold.ticketId);
+    if (ticket === undefined) {
+      throw new InvalidRefundDecisionError(
+        `Le billet revendu ${sold.ticketId} n'est pas de la commande de son vendeur.`,
+      );
+    }
+    const wholeRefunded = await this.wholeRefunds.isWholePurchaseRefunded(id);
+    if (refunded.has(ticket.id) || state !== "paid" || wholeRefunded) {
+      return null;
+    }
+    const decision = RefundDecision.forResale({
+      id: this.ids.next(),
+      purchase: { id, legalEntityId, eventId, state, wholeRefunded },
+      ticket: purchasedTicketOf(ticket, refunded),
+      resaleListingId: sold.listingId,
+      dueCents: sold.dueCents,
+      at,
+    });
+    await this.write(purchase, decision, null, at);
+    return { decision, eventNumber: event.number };
+  }
+
+  /**
    * La demande à `payment`, puis la décision avec ses demandes — une pièce ne
    * se complète pas —, puis son avoir.
    */
   private async write(
     purchase: Purchase,
     decision: RefundDecision,
-    by: string,
+    by: string | null,
     at: Date,
   ): Promise<void> {
     decision.recordRequests(await this.requestMoney(purchase, decision, by));
@@ -179,7 +221,7 @@ export class PurchaseRefunds {
   private async requestMoney(
     purchase: Purchase,
     decision: RefundDecision,
-    staffUserId: string,
+    staffUserId: string | null,
   ): Promise<readonly string[]> {
     const { cardPaymentId: paymentId } = purchase.snapshot();
     if (paymentId === null) {

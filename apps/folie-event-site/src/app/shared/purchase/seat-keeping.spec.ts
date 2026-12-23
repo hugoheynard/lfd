@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type {
+  FolieEventHoldResalePayload,
   FolieEventHoldSeatsPayload,
   FolieEventOpenSelectionPayload,
   FolieEventSelectionLineView,
@@ -27,6 +28,7 @@ class ApiInMemory implements Partial<PurchaseApi> {
   /** Coupures : l'appel aboutit côté serveur, sa réponse se perd. */
   loseOpen = false;
   loseHold = false;
+  resalesGone = false;
 
   open({ secret, email }: FolieEventOpenSelectionPayload) {
     const known = this.opened.get(secret);
@@ -75,6 +77,7 @@ class ApiInMemory implements Partial<PurchaseApi> {
           unitPriceCents: 1500,
           paidUnitPriceCents: 1500,
           vatRatePercent: 5.5,
+          resale: false,
         })),
       ];
     }
@@ -82,6 +85,16 @@ class ApiInMemory implements Partial<PurchaseApi> {
       this.loseHold = false;
       return Promise.reject(lost());
     }
+    return Promise.resolve();
+  }
+
+  holdResale(_key: unknown, payload: FolieEventHoldResalePayload) {
+    if (this.resalesGone) {
+      const error = { code: 'folie_event.resale.gone', message: 'servi' };
+      return Promise.reject(new HttpErrorResponse({ status: 409, error }));
+    }
+    const line = { ...payload, id: `r${this.lines.length}`, vatRatePercent: 5.5, resale: true };
+    this.lines = [...this.lines, { ...line, unitPriceCents: 1500, paidUnitPriceCents: 1500 }];
     return Promise.resolve();
   }
 
@@ -132,6 +145,25 @@ describe('garder des places', () => {
     await keeping.keep('soiree', ANA, TWO);
     await keeping.keep('soiree', ANA, { ...TWO, lines: [{ ticketTypeId: 'b', count: 3 }] });
     expect(api.lines.map(({ ticketTypeId, count }) => [ticketTypeId, count])).toEqual([['b', 3]]);
+  });
+
+  it('un billet en revente se garde à côté des nôtres, une seule fois même renvoyé', async () => {
+    const wanted = { ...TWO, resales: [{ ticketTypeId: 'a', count: 1 }] };
+    expect(await keeping.keep('soiree', ANA, wanted)).toBe('kept');
+    expect(await keeping.keep('soiree', ANA, wanted)).toBe('kept');
+    expect(api.lines.map(({ count, resale }) => [count, resale])).toEqual([
+      [2, false],
+      [1, true],
+    ]);
+  });
+
+  it('la revente partie entre-temps : le refus se dit, et un second essai ne double rien', async () => {
+    const wanted = { ...TWO, resales: [{ ticketTypeId: 'a', count: 1 }] };
+    api.resalesGone = true;
+    await expect(keeping.keep('soiree', ANA, wanted)).rejects.toThrow();
+    api.resalesGone = false;
+    expect(await keeping.keep('soiree', ANA, wanted)).toBe('kept');
+    expect(api.held).toBe(3);
   });
 
   it('une autre adresse prend un secret neuf', async () => {

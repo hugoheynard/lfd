@@ -29,6 +29,7 @@ export const REFUND_BLOCK_LABELS: Readonly<Record<FolieEventRefundBlock, string>
   rescheduled: 'Reporté : remboursez le billet réémis, dans cette même commande.',
   transferred:
     'Donné à quelqu’un : remboursez le billet du nouveau porteur, dans cette même commande.',
+  resold: 'Revendu à un autre client : la revente rembourse son vendeur elle-même.',
 };
 
 /** Pourquoi une demande tomberait. */

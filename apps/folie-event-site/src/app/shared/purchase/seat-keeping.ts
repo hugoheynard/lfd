@@ -10,6 +10,11 @@ import { PurchaseApi, type SelectionKey } from './purchase-api';
 
 const SECRET_SPENT = 'folie_event.selection.secret_spent';
 
+/** Nos places, et des billets que d'autres clients revendent, à une même séance. */
+export interface WantedSeats extends FolieEventHoldSeatsPayload {
+  readonly resales?: FolieEventHoldSeatsPayload['lines'];
+}
+
 export interface Buyer {
   readonly name: string;
   readonly email: string;
@@ -35,7 +40,7 @@ export class SeatKeeping {
   private readonly api = inject(PurchaseApi);
   private readonly kept = inject(KeptSelections);
 
-  async keep(slug: string, buyer: Buyer, seats: FolieEventHoldSeatsPayload): Promise<SeatsKept> {
+  async keep(slug: string, buyer: Buyer, seats: WantedSeats): Promise<SeatsKept> {
     const key = await this.open(slug, buyer);
     const before = await this.api.read(key);
     if (before.state !== 'open' || sameSeats(before.lines, seats)) {
@@ -44,7 +49,13 @@ export class SeatKeeping {
     for (const line of before.lines) {
       await this.api.release(key, line.id);
     }
-    await this.api.hold(key, seats);
+    const { sessionId, lines, resales = [] } = seats;
+    if (lines.length > 0) {
+      await this.api.hold(key, { sessionId, lines });
+    }
+    for (const { ticketTypeId, count } of resales) {
+      await this.api.holdResale(key, { sessionId, ticketTypeId, count });
+    }
     return sameSeats((await this.api.read(key)).lines, seats) ? 'kept' : 'refused';
   }
 
@@ -80,19 +91,33 @@ export class SeatKeeping {
 
 /** Les mêmes places, quel que soit leur découpage : une marche de prix coupe une ligne en deux. */
 function sameSeats(
-  lines: readonly FolieEventSelectionLineView[],
-  { sessionId, lines: wanted }: FolieEventHoldSeatsPayload,
+  held: readonly FolieEventSelectionLineView[],
+  { sessionId, lines, resales = [] }: WantedSeats,
 ): boolean {
-  const held = new Map<string, number>();
-  for (const line of lines) {
-    if (line.sessionId !== sessionId) {
-      return false;
-    }
-    held.set(line.ticketTypeId, (held.get(line.ticketTypeId) ?? 0) + line.count);
+  return (
+    held.every((line) => line.sessionId === sessionId) &&
+    sameCounts(
+      held.filter(({ resale }) => !resale),
+      lines,
+    ) &&
+    sameCounts(
+      held.filter(({ resale }) => resale),
+      resales,
+    )
+  );
+}
+
+function sameCounts(
+  held: readonly FolieEventSelectionLineView[],
+  wanted: FolieEventHoldSeatsPayload['lines'],
+): boolean {
+  const counts = new Map<string, number>();
+  for (const { ticketTypeId, count } of held) {
+    counts.set(ticketTypeId, (counts.get(ticketTypeId) ?? 0) + count);
   }
   return (
-    held.size === wanted.length &&
-    wanted.every(({ ticketTypeId, count }) => held.get(ticketTypeId) === count)
+    counts.size === wanted.length &&
+    wanted.every(({ ticketTypeId, count }) => counts.get(ticketTypeId) === count)
   );
 }
 

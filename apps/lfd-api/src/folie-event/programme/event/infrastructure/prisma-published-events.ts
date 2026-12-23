@@ -89,6 +89,8 @@ function toPublished(row: PublicRow): PublishedEvent {
           },
     sessions: event.sessions,
     ticketTypes: event.ticketTypes,
+    vatRate: event.payment.vatRate,
+    resale: event.resale,
   };
 }
 

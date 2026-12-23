@@ -15,7 +15,8 @@ export class ListRefundsDueQuery {
 /**
  * **« À rembourser »** d'un événement (`plan-e4.md`, § 13, point 5) : les
  * commandes payées sans place, et celles dont un billet payé a été annulé —
- * l'argent est encaissé, rien ne le rend tout seul avant E5. Le mur entre
+ * l'argent est encaissé, rien ne le rend tout seul —, et le vendeur d'un billet
+ * revendu tant que la revente ne l'a pas remboursé. Le mur entre
  * sociétés est celui du programme : l'événement se cherche dans les sociétés
  * de la personne, la liste se lit dans la sienne.
  */

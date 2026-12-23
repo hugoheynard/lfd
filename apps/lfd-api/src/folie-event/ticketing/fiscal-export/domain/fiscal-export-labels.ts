@@ -1,3 +1,4 @@
+import type { TicketCancellationReason } from "../../tickets/domain/ticket.js";
 import { UnknownFiscalValueError } from "./fiscal-export-errors.js";
 
 /** Les mots du fichier : il est lu par le cabinet, pas par le code. */
@@ -12,12 +13,19 @@ const TICKET_STATES: Readonly<Record<string, string>> = {
   used: "Entré",
 };
 
-/** Le dernier billet d'une chaîne n'est jamais `rescheduled` ni `transferred` : son réémis le suit. */
-const CANCELLATIONS: Readonly<Record<string, string>> = {
+/**
+ * Le dernier billet d'une chaîne n'est jamais `rescheduled` ni `transferred` : son
+ * réémis le suit. Tout autre motif a son mot, tenu par le type : un motif oublié
+ * refuserait le fichier entier de la société.
+ */
+const CANCELLATIONS: Readonly<
+  Record<Exclude<TicketCancellationReason, "rescheduled" | "transferred">, string>
+> = {
   returned_by_holder: "Annulé par son détenteur",
   cancelled_by_team: "Annulé par l'équipe",
   event_cancelled: "Annulé avec la soirée",
   refunded: "Remboursé",
+  resold: "Revendu à un autre client",
 };
 
 const PURCHASE_STATES: Readonly<Record<string, string>> = {

@@ -422,6 +422,20 @@ export class Ticket {
     });
   }
 
+  /**
+   * Quelqu'un d'autre a payé cette place (`plan-e6.md`, § 6.4) : ce billet passe
+   * annulé (motif `resold`), et n'entre plus. L'acheteur a le sien, d'une autre commande.
+   *
+   * @returns `false` : ce billet n'est plus valide, rien ne change.
+   */
+  resell(at: Date): boolean {
+    if (!this.isValid) {
+      return false;
+    }
+    this.cancel(at, "resold", null);
+    return true;
+  }
+
   snapshot(): TicketSnapshot {
     return this.state;
   }

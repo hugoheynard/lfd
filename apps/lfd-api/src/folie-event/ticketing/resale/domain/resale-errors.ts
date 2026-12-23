@@ -1,4 +1,10 @@
-import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
+import { instantToLocal } from "@lfd/contracts";
+
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../platform/shared/errors/app-error.js";
 
 /** Un prix qui ne va pas, ou qu'on n'attendait pas. */
 export class InvalidResalePriceError extends DomainError {
@@ -62,4 +68,53 @@ export class ResaleAwaitingRefundError extends BusinessError {
       "Vous avez demandé le remboursement de ce billet : il ne se met pas en vente tant que l'organisateur n'a pas répondu.",
     );
   }
+}
+
+/** Quelqu'un est en train de l'acheter : l'annonce est tenue jusqu'à la fin de son paiement. */
+export class TicketBeingBoughtError extends BusinessError {
+  constructor(until: Date, at: Date) {
+    super(
+      "folie_event.resale.being_bought",
+      `Quelqu'un est en train d'acheter ce billet : rien n'est changé. ${
+        until > at
+          ? `Réessayez après ${hourOf(until)}, si l'achat n'a pas abouti.`
+          : "Son temps est écoulé : réessayez dans quelques minutes."
+      }`,
+    );
+  }
+}
+
+/** Il n'y a plus assez de billets en revente à ce tarif. */
+export class ResaleTicketsGoneError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.resale.gone",
+      "Il n'y a plus assez de billets en revente à ce tarif : quelqu'un vient de les prendre. Rechargez la page.",
+    );
+  }
+}
+
+/** Nous avons encore des places : la revente attend qu'il n'y en ait plus. */
+export class ResaleNotOfferedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.resale.not_offered",
+      "Il reste des places à ce tarif : choisissez-les plutôt sur la page de la soirée.",
+    );
+  }
+}
+
+/** Une vente relue sans son annonce : c'est le code qui se trompe. */
+export class ResaleListingNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.resale.not_found",
+      "Cette revente est introuvable : rechargez la page de l'événement.",
+    );
+  }
+}
+
+/** L'heure de Paris, celle du lieu. */
+function hourOf(at: Date): string {
+  return instantToLocal(at).time;
 }

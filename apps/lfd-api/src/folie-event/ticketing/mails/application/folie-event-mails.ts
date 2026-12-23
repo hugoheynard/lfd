@@ -304,6 +304,29 @@ export class FolieEventMails {
     });
   }
 
+  /**
+   * **Votre billet est vendu** (`plan-e6.md`, § 6.5) : le vendeur apprend que le
+   * sien n'entre plus, et ce que sa carte reçoit. Jamais qui l'a acheté.
+   */
+  async ticketResold(
+    seller: HolderTickets,
+    ticket: TicketSnapshot,
+    refundCents: number,
+  ): Promise<void> {
+    await this.mail.send({
+      template: "folie-event.ticket-resold",
+      to: seller.email,
+      idempotencyKey: `fe.resold:${ticket.id}`,
+      subjects: [{ type: "folie_event_ticket", id: ticket.id }],
+      data: {
+        ...occasionOf(ticket, seller.language),
+        code: ticket.code,
+        refundCents,
+        locale: seller.language,
+      },
+    });
+  }
+
   /** **Votre billet est parti** : le donneur apprend que le sien n'entre plus. */
   async transferAccepted(
     giver: HolderTickets,

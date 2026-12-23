@@ -52,6 +52,7 @@ async function selling(over: Partial<FolieEventLiveSaleView>) {
     status: 'published',
     sessions: [],
     ticketTypes: [],
+    resales: [],
     ...over,
   };
   http.expectOne(SALE_URL).flush(sale);
@@ -155,7 +156,9 @@ describe("la page d'une soirée", () => {
     second.flush(null);
     await vi.waitFor(() => expect(host.querySelector('[data-sent]')).not.toBeNull());
     expect(host.querySelector('[data-sent]')?.textContent).toContain('ana@example.fr');
-    http.expectOne(SALE_URL).flush({ status: 'published', sessions: OPEN, ticketTypes: [FREE] });
+    http
+      .expectOne(SALE_URL)
+      .flush({ status: 'published', sessions: OPEN, ticketTypes: [FREE], resales: [] });
     await fixture.whenStable();
 
     // Une seconde réservation repart d'un formulaire neuf.
@@ -163,6 +166,26 @@ describe("la page d'une soirée", () => {
     await fixture.whenStable();
     expect(host.querySelector('[data-sent]')).toBeNull();
     expect(host.querySelector<HTMLInputElement>('input[type="email"]')?.value).toBe('');
+  });
+
+  it('complet, propose les billets revendus, et les garde par le parcours payant', async () => {
+    const { fixture, host, rows } = await selling({
+      sessions: [{ id: 's', remaining: 0, open: true }],
+      ticketTypes: [{ ...OFFER, remaining: 0 }],
+      resales: [{ sessionId: 's', ticketTypeId: 'a', count: 2, priceCents: 1800 }],
+    });
+    expect(rows[0]?.textContent).toContain('Complet');
+    const resales = host.querySelector('[data-resales]');
+    expect(resales?.textContent).toMatch(/2 disponibles[\s\S]*à partir de[\s\S]*18,00\s€/u);
+    type(host, '[data-resales] input', '1');
+    await fixture.whenStable();
+    expect(host.querySelector('app-purchase-form')).not.toBeNull();
+  });
+
+  it('sans billet revendu, ou à une autre séance : la section n’existe pas', async () => {
+    const elsewhere = { sessionId: 'x', ticketTypeId: 'a', count: 2, priceCents: 1800 };
+    const { host } = await selling({ sessions: OPEN, ticketTypes: [OFFER], resales: [elsewhere] });
+    expect(host.querySelector('[data-resales]')).toBeNull();
   });
 
   it('ne propose pas plus de places que la séance en a', async () => {

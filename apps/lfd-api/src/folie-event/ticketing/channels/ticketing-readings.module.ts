@@ -18,7 +18,10 @@ import { SessionSeatMoves } from "../reschedule/domain/ports/session-seat-moves.
 import { PrismaLiveHoldsReader } from "../reschedule/infrastructure/prisma-live-holds.reader.js";
 import { PrismaSessionSeatMoves } from "../reschedule/infrastructure/prisma-session-seat-moves.js";
 import { ResaleListingRepository } from "../resale/domain/ports/resale-listing.repository.js";
-import { PrismaResaleListingRepository } from "../resale/infrastructure/prisma-resale-listings.js";
+import {
+  PrismaResaleListingReader,
+  PrismaResaleListingRepository,
+} from "../resale/infrastructure/prisma-resale-listings.js";
 import { SeatStock } from "../seats/domain/ports/seat-stock.js";
 import { PrismaSeatStock } from "../seats/infrastructure/prisma-seat-stock.js";
 import { PrismaTakenSeats } from "../seats/infrastructure/prisma-taken-seats.js";
@@ -27,11 +30,14 @@ import { TicketCodes } from "../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../tickets/domain/ports/ticket.repository.js";
 import { RandomTicketCodes } from "../tickets/infrastructure/random-ticket-codes.js";
 import { PrismaTicketRepository } from "../tickets/infrastructure/prisma-ticket.repository.js";
+import { ResaleTicketsOnSale } from "./resale-tickets.js";
+import { FreeResaleTickets } from "../resale/application/free-resale-tickets.js";
+import { ResaleListingReader } from "../resale/domain/ports/resale-listing.reader.js";
 import { TakenSeats } from "./taken-seats.js";
 
 /**
  * Ce que la billetterie tient pour le programme, branché pour qui l'importe :
- * ses lectures (`TakenSeats`) et ce que le programme lui demande
+ * ses lectures (`TakenSeats`, `ResaleTicketsOnSale`) et ce que le programme lui demande
  * (`TicketsOfCancelledEvent`, `plan-e2.md`, § 7 ; `PaidEventCancellations`,
  * `plan-e5.md`, § 6.4 ; `TicketsOfRescheduledSession`, § 6.3). Un module à part du module
  * de la billetterie : le programme l'importe, et la billetterie lit le
@@ -48,6 +54,8 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
     { provide: ResaleListingRepository, useClass: PrismaResaleListingRepository },
+    { provide: ResaleListingReader, useClass: PrismaResaleListingReader },
+    { provide: ResaleTicketsOnSale, useClass: FreeResaleTickets },
     CancelledEventTickets,
     { provide: TicketsOfCancelledEvent, useClass: UnpaidEventTickets },
     { provide: CancellationPreviewReader, useClass: PrismaCancellationPreviewReader },
@@ -61,6 +69,7 @@ import { TakenSeats } from "./taken-seats.js";
   ],
   exports: [
     TakenSeats,
+    ResaleTicketsOnSale,
     TicketsOfCancelledEvent,
     PaidEventCancellations,
     TicketsOfRescheduledSession,

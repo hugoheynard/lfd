@@ -6,6 +6,7 @@ const REASONS: Readonly<Record<RefundReason, string>> = {
   rescheduled_refund: "Séance reportée : billets remboursés à la demande de l'acheteur",
   paid_unfulfilled: "Paiement sans place : commande remboursée",
   buyer_request: "Billets remboursés à la demande de l'acheteur",
+  resold: "Billet revendu à un autre client : vendeur remboursé",
 };
 
 /** Le motif imprimé sur l'avoir (BG-1), d'après celui de la décision. */
@@ -24,4 +25,5 @@ const KNOWN: readonly RefundReason[] = [
   "rescheduled_refund",
   "paid_unfulfilled",
   "buyer_request",
+  "resold",
 ];

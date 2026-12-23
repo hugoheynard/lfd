@@ -8,6 +8,11 @@
           @if (line.moment; as moment) {
             <small>{{ moment }}</small>
           }
+          @if (line.resale) {
+            <small
+              >Billet revendu par un autre client. Vous recevez un billet neuf, à votre nom.</small
+            >
+          }
         </span>
         <span class="amount">{{ line.unit }} la place</span>
       </li>

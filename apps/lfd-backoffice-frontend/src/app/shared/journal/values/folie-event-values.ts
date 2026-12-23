@@ -16,6 +16,7 @@ export const PURCHASE_UNFULFILLED_REASON = domain('raison d’une commande payé
   no_seat: 'Plus de place après la fin du délai',
   event_cancelled: 'Soirée annulée',
   session_removed: 'Séance retirée du programme',
+  resale_gone: 'Un billet en revente n’était plus à vendre',
 });
 
 /** De qui l'équipe a renvoyé les billets (`folie_event_ticket.resent`). */
@@ -31,6 +32,7 @@ export const REFUND_REASON = domain('motif d’un remboursement', {
   buyer_request: 'Demande de l’acheteur',
   event_cancelled: 'Soirée annulée',
   rescheduled_refund: 'Séance reportée, à la demande de l’acheteur',
+  resold: 'Billet revendu à un autre client',
 });
 
 /** Ce qu'un remboursement rend (`folie_event_purchase.refunded`). */

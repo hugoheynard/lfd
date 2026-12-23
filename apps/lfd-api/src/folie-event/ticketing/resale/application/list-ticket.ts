@@ -19,7 +19,7 @@ import {
   TicketOfferedToSomeoneError,
 } from "../domain/resale-errors.js";
 import { ResaleListing } from "../domain/resale-listing.js";
-import { saleOfType } from "./sale-of-type.js";
+import { saleOfType } from "./type-on-sale.js";
 
 export class ListTicketCommand {
   constructor(

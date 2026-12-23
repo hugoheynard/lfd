@@ -91,6 +91,16 @@ export class ValidTicketsRemainError extends BusinessError {
   }
 }
 
+/** Un billet revendu n'est pas encore remboursé à son vendeur : la commande n'est pas toute rendue. */
+export class ResoldTicketsRemainError extends BusinessError {
+  constructor(resold: number) {
+    super(
+      "folie_event.purchase.resold_tickets_remain",
+      `Cette commande a ${String(resold)} billet(s) revendu(s) dont le vendeur attend encore l'argent, en plus d'un autre billet à rendre : la dire remboursée en entier en ferait oublier un. Cliquez d'abord sur « Relancer » pour le billet revendu, puis recommencez.`,
+    );
+  }
+}
+
 /** La liste « À rembourser » d'un événement inconnu, ou hors du mur. */
 export class RefundsEventNotFoundError extends ResourceNotFoundError {
   constructor() {

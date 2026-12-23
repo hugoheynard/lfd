@@ -30,7 +30,8 @@ export type TicketMention = "free" | "invitation" | "paid";
  * l'équipe, avec sa soirée, remboursé (`plan-e5.md`, § 6.2 : un billet
  * remboursé est un billet annulé), ou reporté — réémis à la nouvelle séance
  * par un billet neuf qui le désigne (§ 6.3) —, ou donné à quelqu'un, dont le
- * billet neuf le désigne aussi (`plan-e6.md`, § 5). Des valeurs écrites : elles
+ * billet neuf le désigne aussi (`plan-e6.md`, § 5), ou revendu : quelqu'un d'autre
+ * a payé sa place (§ 6.4). Des valeurs écrites : elles
  * gardent leur nom.
  *
  * Aucune contrainte SQL ne borne ces valeurs : le relecteur (`ticket.mapper.ts`)
@@ -42,7 +43,8 @@ export type TicketCancellationReason =
   | "event_cancelled"
   | "refunded"
   | "rescheduled"
-  | "transferred";
+  | "transferred"
+  | "resold";
 
 /** Le motif que l'équipe écrit en annulant un billet, en caractères au plus. */
 export const MAX_CANCELLATION_NOTE = 500;

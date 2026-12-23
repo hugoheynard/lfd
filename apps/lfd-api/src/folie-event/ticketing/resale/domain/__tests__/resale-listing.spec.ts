@@ -7,7 +7,7 @@ import {
   TicketNotResellableError,
 } from "../resale-errors.js";
 import { ResaleListing, type ListingInput } from "../resale-listing.js";
-import { sellerReceives } from "../resale-terms.js";
+import { sellablePriceOf, sellerReceives, type ListingTerms } from "../resale-terms.js";
 
 const HOUR_MS = 3_600_000;
 const NOW = new Date("2030-01-10T12:00:00.000Z");
@@ -166,5 +166,49 @@ describe("sellerReceives — ce que le vendeur reçoit", () => {
     ["un prix tombé sous les frais", 100, 150, -50],
   ])("%s", (_case, saleCents, feeCents, expected) => {
     expect(sellerReceives({ paidCents: 2_000, feeCents }, saleCents)).toBe(expected);
+  });
+});
+
+describe("ResaleListing.sell — le billet est payé par un autre", () => {
+  it("fige le prix payé et ce qui est dû au vendeur, une seule fois", () => {
+    const listing = open({ settings: { ...PAID_PRICE, feeCents: 200 } });
+    expect(listing.sell(3_500, "p2", NOW)).toEqual({
+      soldCents: 3_500,
+      dueCents: 1_300,
+      purchaseId: "p2",
+    });
+    expect(listing.snapshot()).toMatchObject({ state: "sold", settledAt: NOW });
+    expect(() => listing.sell(3_500, "p3", NOW)).toThrow(InvalidResalePriceError);
+    expect(listing.withdraw(NOW)).toBe(false);
+  });
+
+  it("retirée, ou à un prix qui ne laisse rien au vendeur : refusé", () => {
+    const withdrawn = open();
+    withdrawn.withdraw(NOW);
+    expect(() => withdrawn.sell(PAID, "p2", NOW)).toThrow(InvalidResalePriceError);
+    const listing = open({ settings: { ...PAID_PRICE, feeCents: 200 } });
+    expect(() => listing.sell(200, "p2", NOW)).toThrow(InvalidResalePriceError);
+  });
+});
+
+describe("sellablePriceOf — ce que la page montre et que la garde prend", () => {
+  const terms: ListingTerms = {
+    price: "current",
+    askedCents: null,
+    paidCents: PAID,
+    feeCents: 200,
+  };
+  const type = { currentCents: 3_500, vatRatePercent: 5.5 };
+
+  it("le prix du moment, celui du vendeur, ou celui qu'il a payé", () => {
+    expect(sellablePriceOf(terms, type)).toBe(3_500);
+    expect(sellablePriceOf({ ...terms, price: "seller", askedCents: 1_000 }, type)).toBe(1_000);
+    expect(sellablePriceOf({ ...terms, price: "paid" }, type)).toBe(PAID);
+  });
+
+  it("un prix du moment tombé sous les frais, gratuit, ou sans taux : pas proposée", () => {
+    expect(sellablePriceOf(terms, { ...type, currentCents: 200 })).toBeNull();
+    expect(sellablePriceOf(terms, { ...type, currentCents: 0 })).toBeNull();
+    expect(sellablePriceOf(terms, { ...type, vatRatePercent: null })).toBeNull();
   });
 });

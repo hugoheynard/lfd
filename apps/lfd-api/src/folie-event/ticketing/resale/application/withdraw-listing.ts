@@ -7,6 +7,7 @@ import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
 import { isHeldBy } from "../../tickets/domain/ticket-holder.js";
+import { LiveListings } from "./live-listings.js";
 import { ResaleListingRepository } from "../domain/ports/resale-listing.repository.js";
 
 export class WithdrawListingCommand {
@@ -28,12 +29,16 @@ export class WithdrawListingHandler implements ICommandHandler<WithdrawListingCo
     private readonly tokens: AccessTokens,
     private readonly tickets: TicketRepository,
     private readonly purchases: PurchaseLocks,
+    private readonly live: LiveListings,
     private readonly listings: ResaleListingRepository,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
   ) {}
 
-  /** @throws {TicketNotFoundError} le jeton n'ouvre pas ce billet. */
+  /**
+   * @throws {TicketNotFoundError} le jeton n'ouvre pas ce billet.
+   * @throws {TicketBeingBoughtError} quelqu'un est en train de l'acheter.
+   */
   async execute({ accessToken, ticketId }: WithdrawListingCommand): Promise<void> {
     const holder = accessToken === null ? null : this.tokens.open(accessToken);
     const ticket = holder === null ? null : await this.tickets.load(ticketId);
@@ -47,7 +52,7 @@ export class WithdrawListingHandler implements ICommandHandler<WithdrawListingCo
     const at = this.clock.now();
     await this.unitOfWork.run(async () => {
       await this.purchases.lock(purchaseId);
-      const [listing] = await this.listings.listedForUpdate([ticketId]);
+      const listing = await this.live.freeListingOf(ticketId, at);
       if (listing?.withdraw(at) === true) {
         await this.listings.save(listing);
       }

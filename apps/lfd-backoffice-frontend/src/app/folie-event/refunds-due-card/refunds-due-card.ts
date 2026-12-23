@@ -36,6 +36,8 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 /** Une commande à rembourser, prête à lire. */
 export interface DueRow {
+  /** Un vendeur a une ligne par billet revendu. */
+  readonly key: string;
   readonly due: FolieEventRefundDueView;
   readonly subtitle: string;
   readonly reason: string;
@@ -44,7 +46,8 @@ export interface DueRow {
 
 /**
  * **À rembourser** : les commandes payées sans place, ou dont un billet payé a
- * été annulé l'argent gardé. La liste montre des noms et des e-mails : elle
+ * été annulé l'argent gardé, et les vendeurs de billets revendus que la revente n'a
+ * pas encore remboursés. La liste montre des noms et des e-mails : elle
  * demande le droit des inscrits, et le dit quand il manque.
  */
 @Component({
@@ -83,6 +86,8 @@ export class RefundsDueCard {
   private readonly dues = signal<readonly FolieEventRefundDueView[] | null>(null);
   /** La commande qu'on marque. */
   protected readonly marking = signal<string | null>(null);
+  /** L'annonce qu'on relance. */
+  protected readonly retrying = signal<string | null>(null);
 
   readonly rows = computed((): readonly DueRow[] => (this.dues() ?? []).map(rowOf));
 
@@ -117,6 +122,22 @@ export class RefundsDueCard {
     }
   }
 
+  /** Le vendeur d'un billet revendu : la revente n'a pas pu le rembourser seule. */
+  async retryResale({ resaleListingId, name }: FolieEventRefundDueView): Promise<void> {
+    if (!this.canRefund() || this.gesture.busy() || resaleListingId === null) {
+      return;
+    }
+    this.retrying.set(resaleListingId);
+    const done = await this.gesture.run(`${name} n’a pas pu être remboursé.`, () =>
+      this.api.retryResale(resaleListingId),
+    );
+    this.retrying.set(null);
+    if (done) {
+      this.notify.success(`Remboursement de ${name} relancé.`);
+      this.changed.emit();
+    }
+  }
+
   async markByHand({ purchaseId, name }: FolieEventRefundDueView): Promise<void> {
     if (!this.canMark() || this.gesture.busy()) {
       return;
@@ -136,11 +157,14 @@ export class RefundsDueCard {
 
 function rowOf(due: FolieEventRefundDueView): DueRow {
   const { email, totalCents, dueCents, paidAt, cardAccount, cancelledTickets, overbooked } = due;
-  const reason =
-    due.reason === 'unfulfilled'
-      ? 'Payée sans place : aucun billet n’a été donné.'
-      : `${counted(cancelledTickets, 'billet payé annulé', 'billets payés annulés')}, l’argent a été gardé.`;
+  const reason = {
+    unfulfilled: 'Payée sans place : aucun billet n’a été donné.',
+    tickets_cancelled: `${counted(cancelledTickets, 'billet payé annulé', 'billets payés annulés')}, l’argent a été gardé.`,
+    resold:
+      'Billet revendu à un autre client : le vendeur attend son argent. Le remboursement part seul en quelques minutes ; relancez-le s’il reste ici.',
+  }[due.reason];
   return {
+    key: `${due.purchaseId}:${due.resaleListingId ?? ''}`,
     due,
     subtitle: `${formatCents(dueCents)} à rendre · ${email} · Payé ${formatCents(totalCents)} le ${startLabel(paidAt)}`,
     reason: overbooked ? `${reason} Vendue au-delà des places.` : reason,

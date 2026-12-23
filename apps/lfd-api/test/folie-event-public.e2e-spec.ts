@@ -151,6 +151,7 @@ describe("Folie Event — les soirées pour le public", () => {
     expect(first.headers["cache-control"]).toBe("no-store");
     expect(jsonBody<FolieEventLiveSaleView>(first)).toEqual({
       status: "published",
+      resales: [],
       sessions: [{ id: event.sessionId, remaining: 46, open: true }],
       ticketTypes: [
         {

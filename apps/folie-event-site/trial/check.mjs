@@ -229,6 +229,29 @@ async function receive(page, name) {
   );
 }
 
+/** Acheter un billet revendu : la page dit d'où il vient, et le récapitulatif aussi. */
+async function buyResale(page, name) {
+  await page.goto(`${ORIGIN}${PAGE}`);
+  await page.getByLabel('Nombre de billets revendus : Entrée et vestiaire').fill('1');
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-reventes.png`,
+      fullPage: true,
+    });
+  }
+  await page.locator('input[autocomplete="name"]').fill('Bob Essai');
+  await page.locator('input[type="email"]').fill('bob@example.fr');
+  await page.locator('[data-keep]').click();
+  await page.waitForURL(/\/achat#/u, { timeout: 10_000 });
+  const total = await page.locator('[data-total]').innerText();
+  const said = await page.getByText('Billet revendu par un autre client').isVisible();
+  check(
+    `${name} : un billet revendu s'achète, et se dit revendu`,
+    said && /36,00/u.test(total),
+    total,
+  );
+}
+
 /** Mettre un billet payé en vente, lire ce qu'on en recevra, puis le retirer. */
 async function sell(page, name) {
   await page.goto(`${ORIGIN}/billets#v-jeton-d-essai`);
@@ -345,6 +368,8 @@ async function askBrowser(name, type) {
   await book(page, name);
   await openTickets(page, name);
   await receive(page, name);
+  // Avant l'achat qui suit : une sélection payée ne se rouvre pas.
+  await buyResale(page, name);
   await purchase(page, name);
   await sell(page, name);
   await seatAndAnswer(browser, ORIGIN, name, check);

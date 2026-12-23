@@ -6,6 +6,7 @@ import {
   PurchaseNotRefundableError,
   RefundTicketNotInPurchaseError,
   RescheduledTicketNotRefundableError,
+  ResoldTicketNotRefundableError,
   TicketAlreadyRefundedError,
   TransferredTicketNotRefundableError,
 } from "./refund-errors.js";
@@ -16,10 +17,16 @@ import { refundBlockOf, standingTicketsOf } from "./refund-blocks.js";
  * elles gardent leur nom. `team_gesture`, `paid_unfulfilled` et
  * `buyer_request` (la demande de l'acheteur, validée par l'équipe) et
  * `event_cancelled` (l'exécuteur d'une soirée annulée) et `rescheduled_refund`
- * (la demande faite après un report, validée par l'équipe) naissent ici.
+ * (la demande faite après un report, validée par l'équipe) naissent ici, et
+ * `resold` : la vente du billet à quelqu'un d'autre décide seule (`plan-e6.md`, § 6.5).
  */
 export type RefundReason =
-  "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled" | "buyer_request";
+  | "team_gesture"
+  | "event_cancelled"
+  | "rescheduled_refund"
+  | "paid_unfulfilled"
+  | "buyer_request"
+  | "resold";
 
 /**
  * Ce qui fait rendre des billets choisis : l'équipe d'elle-même, la demande de
@@ -44,9 +51,12 @@ export interface RefundDecisionSnapshot {
   readonly eventId: string;
   readonly reason: RefundReason;
   readonly scope: RefundScope;
-  readonly decidedBy: string;
+  /** `null` : personne, la revente du billet (`resold`). */
+  readonly decidedBy: string | null;
   readonly decidedAt: Date;
   readonly eventCancellationId: string | null;
+  /** L'annonce vendue que cette décision rembourse ; `null` hors revente. */
+  readonly resaleListingId: string | null;
   readonly paymentRequestIds: readonly string[];
   readonly lines: readonly RefundDecisionLine[];
 }
@@ -95,6 +105,17 @@ export interface CancellationRefundInput {
   readonly eventCancellationId: string;
   /** Qui a validé l'annulation : l'exécuteur décide en son nom. */
   readonly decidedBy: string;
+  readonly at: Date;
+}
+
+/** Le billet revendu d'une commande, et ce qui est dû à son vendeur (`plan-e6.md`, § 6.5). */
+export interface ResaleRefundInput {
+  readonly id: string;
+  readonly purchase: RefundedPurchase;
+  readonly ticket: PurchasedTicket;
+  readonly resaleListingId: string;
+  /** Le montant figé à la vente, jamais le prix du billet. */
+  readonly dueCents: number;
   readonly at: Date;
 }
 
@@ -175,6 +196,41 @@ export class RefundDecision {
     });
   }
 
+  /**
+   * Un billet revendu rembourse son vendeur du montant figé à la vente. Toujours
+   * la portée `tickets` : revendu moins cher, tout n'a pas été rendu.
+   *
+   * @throws {PurchaseNotRefundableError} la commande n'est pas payée.
+   * @throws {InvalidRefundDecisionError} un billet qui n'est pas revendu, ou un montant hors bornes.
+   */
+  static forResale(input: ResaleRefundInput): RefundDecision {
+    const { id, purchase, ticket, dueCents, at } = input;
+    if (purchase.state !== "paid") {
+      throw new PurchaseNotRefundableError(
+        "La commande du vendeur n'est plus payée : rien ne repart pour ce billet revendu.",
+      );
+    }
+    if (
+      refundBlockOf(ticket) !== "resold" ||
+      !Number.isSafeInteger(dueCents) ||
+      dueCents <= 0 ||
+      dueCents > ticket.priceCents
+    ) {
+      throw new InvalidRefundDecisionError(
+        `Le billet ${ticket.id} n'est pas un billet revendu à rembourser de ${String(dueCents)} c.`,
+      );
+    }
+    return new RefundDecision({
+      ...headerOf({ id, purchase, decidedBy: null, at }),
+      reason: "resold",
+      scope: "tickets",
+      resaleListingId: input.resaleListingId,
+      lines: [
+        { ticketId: ticket.id, amountCents: dueCents, vatRatePercent: ticket.vatRatePercent },
+      ],
+    });
+  }
+
   private static unfulfilled(input: TeamRefundInput): RefundDecision {
     if (input.ticketIds.length > 0 || input.tickets.length > 0) {
       throw new InvalidRefundDecisionError(
@@ -226,7 +282,12 @@ export class RefundDecision {
   }
 }
 
-function headerOf({ id, purchase, decidedBy, at }: TeamRefundInput | CancellationRefundInput) {
+function headerOf({
+  id,
+  purchase,
+  decidedBy,
+  at,
+}: Pick<TeamRefundInput, "id" | "purchase" | "at"> & { readonly decidedBy: string | null }) {
   return {
     id,
     purchaseId: purchase.id,
@@ -235,6 +296,7 @@ function headerOf({ id, purchase, decidedBy, at }: TeamRefundInput | Cancellatio
     decidedBy,
     decidedAt: at,
     eventCancellationId: null,
+    resaleListingId: null,
     paymentRequestIds: [],
   };
 }
@@ -286,6 +348,9 @@ function refuseUnlessRefundable(ticket: PurchasedTicket): void {
   }
   if (block === "rescheduled") {
     throw new RescheduledTicketNotRefundableError(ticket.id);
+  }
+  if (block === "resold") {
+    throw new ResoldTicketNotRefundableError(ticket.id);
   }
   if (block === "transferred") {
     throw new TransferredTicketNotRefundableError(ticket.id);

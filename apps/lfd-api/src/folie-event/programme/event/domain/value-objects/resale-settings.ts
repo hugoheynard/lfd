@@ -75,3 +75,33 @@ export function sameResaleSettings(a: ResaleSettings, b: ResaleSettings): boolea
 function isWithin(value: number, min: number, max: number): boolean {
   return Number.isSafeInteger(value) && value >= min && value <= max;
 }
+
+const MINUTE_MS = 60_000;
+
+/** L'instant où la revente ferme : avant l'ouverture des portes, jamais après. */
+export function resaleClosesAt(settings: ResaleSettings, doorsAt: Date): Date {
+  return new Date(doorsAt.getTime() - settings.closesMinutesBefore * MINUTE_MS);
+}
+
+/** Fermée par l'équipe, ou l'heure passée. `doorsAt` : `null`, la séance n'existe plus. */
+export function isResaleOver(settings: ResaleSettings, doorsAt: Date | null, at: Date): boolean {
+  return (
+    settings.price === null ||
+    doorsAt === null ||
+    at.getTime() >= resaleClosesAt(settings, doorsAt).getTime()
+  );
+}
+
+/**
+ * Les billets en revente de ce tarif se proposent-ils ? Par défaut, seulement
+ * quand nous n'avons plus de place à y vendre, à la séance ou au quota.
+ *
+ * @param typeLeft `null` : le tarif n'a pas de quota.
+ */
+export function isResaleOffered(
+  { opens }: ResaleSettings,
+  sessionLeft: number,
+  typeLeft: number | null,
+): boolean {
+  return opens === "always" || sessionLeft <= 0 || (typeLeft !== null && typeLeft <= 0);
+}

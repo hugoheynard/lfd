@@ -10,6 +10,8 @@ import { RequestIds } from '../shared/request-ids';
 export interface ChosenSeats {
   readonly sessionId: string;
   readonly lines: readonly { readonly ticketTypeId: string; readonly count: number }[];
+  /** Des billets que d'autres clients revendent ; absent : aucun. */
+  readonly resales?: readonly { readonly ticketTypeId: string; readonly count: number }[];
 }
 
 /**

@@ -75,6 +75,8 @@ export interface FolieEventSelectionLineView {
   readonly paidUnitPriceCents: number;
   /** Le taux de TVA figé avec le prix (`5.5`) ; `null` : un tarif gratuit sans taux. */
   readonly vatRatePercent: number | null;
+  /** Un billet qu'un autre client revend, et non une de nos places. */
+  readonly resale: boolean;
 }
 
 /** Le code posé sur une sélection, tel que l'acheteur le relit. */

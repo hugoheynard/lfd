@@ -488,6 +488,12 @@
       "verified": "2026-12-19"
     },
     {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#holdResale",
+      "effects": ["creates"],
+      "reason": "comme #hold : un rejeu garde d'autres billets en revente, borné par le plafond par adresse jugé sous verrou (heldElsewhereUnderLock) et par l'échéance unique de la sélection, qui rend tout ; un même billet n'est jamais tenu deux fois (seat_hold_one_per_listing, unicité partielle en SQL)",
+      "verified": "2026-12-23"
+    },
+    {
       "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#hold",
       "effects": ["creates"],
       "reason": "route publique, sans acteur ni clé de requête : un rejeu garde de nouvelles places, mais le plafond par adresse est jugé sous verrou (heldElsewhereUnderLock) sur la sélection unique de l'adresse (selection_one_unclosed_per_email), et l'échéance unique de la sélection rend tout ; le rejeu est borné, pas annulé",

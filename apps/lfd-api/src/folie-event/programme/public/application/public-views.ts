@@ -70,7 +70,7 @@ export function liveSaleView(
   event: PublishedEvent,
   taken: SeatsTaken,
   at: Date,
-): FolieEventLiveSaleView {
+): Omit<FolieEventLiveSaleView, "resales"> {
   const published = event.status === "published";
   return {
     status: event.status,

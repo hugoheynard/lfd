@@ -1,7 +1,7 @@
 # Folie Event — E6 : céder et revendre son billet
 
-> 🚧 **La cession est bâtie (E6.2), et la mise en vente (E6.3) aussi, 2026-12-23. L'achat d'un billet
-> en revente ne l'est pas (E6.4) : la revente ne s'ouvre pas au public avant.**
+> 🚧 **Bâti au 2026-12-23 : céder (E6.2), mettre en vente (E6.3), acheter une revente et rembourser le
+> vendeur (E6.4). Reste le suivi au back-office (E6.5).**
 > Les huit propositions du § 3 sont **actées par Hugo le 2026-12-23**. Il suit [`plan-e5.md`](plan-e5.md) (rembourser,
 > reporter) et précise le § 4.8 de [`concept.md`](concept.md).
 
@@ -141,9 +141,9 @@ naît sans délai de remboursement : ces réglages ne se copient pas du modèle.
 
 ✅ **Bâti le 2026-12-23**, contexte `ticketing/resale/`. Table `resale_listing` : le billet, sa
 commande, la séance, le tarif, le prix du vendeur s'il est libre, **la règle figée** (mode, frais, ce
-que la carte a payé). États `listed → withdrawn | closed`, une seule vivante par billet. `sold`, et le
-montant dû au vendeur, viennent avec l'achat (E6.4) ; l'annonce sera alors « tenue » tant qu'une garde
-vivante la désigne : pas d'état de plus, une garde rendue la libère toute seule.
+que la carte a payé). États `listed → sold | withdrawn | closed`, une seule vivante par billet.
+L'annonce est « tenue » tant qu'une garde vivante la désigne : pas d'état de plus, une garde rendue la
+libère toute seule.
 
 - **Mettre en vente** : `POST public/tickets/:id/resale { askedCents }`, jeton de « mes billets ».
   Refusé : billet payé zéro euro, reçu de quelqu'un, entré, annulé, offert à quelqu'un, d'un tarif
@@ -153,48 +153,51 @@ vivante la désigne : pas d'état de plus, une garde rendue la libère toute seu
   retire d'abord. Les trois gestes prennent la même commande, ils ne se croisent jamais.
 - **Ce que le vendeur recevra**, montré avant : `min(prix payé, prix de vente) − frais`
   (`resale-terms.ts`). En prix du moment, il peut changer jusqu'à la vente : l'écran le dit. **Une
-  annonce dont ce montant ne serait pas positif n'est pas proposée** : à juger à la prise de la garde
-  (E6.4).
-- **Retirer** : `DELETE` du même chemin, idempotent. Avec l'achat (E6.4) : tant que personne ne la
-  tient.
+  annonce dont ce montant ne serait pas positif n'est pas proposée** (`sellablePriceOf`, le même jugement
+  pour la page et pour la garde).
+- **Retirer** : `DELETE` du même chemin, idempotent, tant que personne ne la tient.
 - **La fermeture** se juge à chaque geste, sur l'heure des portes et le réglage du moment. Le balayage
-  horaire des rappels ne fait que ranger (`closed`). L'équipe qui ferme la revente met donc fin aux
+  horaire des rappels ne fait que ranger (`closed`), jamais une annonce tenue. L'équipe qui ferme la revente met donc fin aux
   annonces en cours ; celle qui change le prix ou les frais ne touche pas à ce qui a été promis.
 - **L'ordre des verrous** : l'événement en partage, la commande du vendeur, l'annonce ou l'offre, **la
   jauge, puis** le billet (`SeatStockLocks`). L'équipe qui rembourse ou annule passe par là et ferme
-  l'annonce. Avec l'achat (E6.4) : tenue, le geste sera refusé avec l'heure où réessayer. Une soirée
+  l'annonce ; tenue, le geste est refusé avec l'heure où réessayer. Une soirée
   annulée ou reportée ferme toutes ses annonces, l'événement en exclusif ; reporté, le billet neuf se
   remet en vente.
 
 ### 6.3 Acheter (E6.4)
 
-La sélection et le paiement existants. `seat_hold.resale_listing_id`, une place par garde, une seule
-garde vivante par annonce (unicité partielle, l'arbitre entre deux acheteurs).
+✅ **Bâti le 2026-12-23.** La sélection et le paiement existants. `seat_hold.resale_listing_id`, une
+place par garde, une seule garde non rendue par annonce (`seat_hold_one_per_listing`, unicité
+partielle, l'arbitre entre deux acheteurs).
 
 - `POST public/selections/:id/resale-lines { sessionId, ticketTypeId, count }` prend les plus
   anciennes annonces et fige le prix : celui de la **prochaine** place au rang atteint en prix du
-  moment, sinon celui de l'annonce.
-- **La garde prend une vraie place, au-delà de la capacité s'il le faut** (`takeBeyondCapacity`,
-  existant). Au paiement, l'ancien billet rend la sienne. Les quatre gestes qui rendent une garde
-  restent donc **inchangés**, et `taken = billets + gardes` reste vrai à chaque instant. Le prix à
-  payer : pendant 45 minutes au plus, une place compte double.
-- **Quand** : la séance n'a plus de place **ou** le tarif a épuisé son quota (ou « toujours »). La
-  fenêtre de vente du tarif ne compte pas : un tarif clos se revend. La soirée publiée, la page
-  ouverte et le plafond par adresse valent comme pour un achat.
-- **La lecture publique** : `availability` gagne, par tarif, le nombre de billets en revente et le prix
-  du premier. Jamais le vendeur, ni l'identifiant de l'annonce.
+  moment, sinon celui de l'annonce. Une annonce qu'un autre prend au même instant se saute
+  (`SKIP LOCKED`) ; toutes tenues, les sélections échues de la séance sont rendues, puis on réessaie.
+- **La garde prend une vraie place, au-delà de la capacité s'il le faut** (`takeBeyondCapacity`). Au
+  paiement, l'ancien billet rend la sienne. Les quatre gestes qui rendent une garde sont donc
+  **inchangés**, et `taken = billets + gardes` reste vrai à chaque instant. Le prix à payer : pendant
+  45 minutes au plus, une place compte double.
+- **Quand** : la séance n'a plus de place **ou** le tarif a épuisé son quota (ou « toujours »),
+  `isResaleOffered`. La fenêtre de vente du tarif ne compte pas : un tarif clos se revend. La soirée
+  publiée, la page ouverte et le plafond par adresse valent comme pour un achat.
+- **La lecture publique** : `availability` porte `resales`, par séance et par tarif : le nombre de
+  billets et le prix du premier. Jamais le vendeur, ni l'identifiant de l'annonce. La billetterie dit ce
+  qui se vend (`ResaleTicketsOnSale`), le programme quand le montrer.
 - **Un code promo ne s'applique pas** à une garde de revente : la remise serait prise au vendeur.
 
 ### 6.4 Payé (E6.4)
 
-Dans la transaction de `onPaid`, l'ordre du § 6.0 de `plan-e5.md`, les annonces entre la sélection et
-la jauge. **Tout se juge avant d'écrire** : chaque annonce encore en vente, chaque ancien billet
-encore valide. Un seul manque, et toute la commande est `refused`, places ordinaires comprises :
-payée sans place, à rembourser, ce que l'écran de l'acheteur sait déjà dire.
+✅ **Bâti le 2026-12-23** (`ResoldTickets`). Dans la transaction de `onPaid`, l'ordre du § 6.0 de
+`plan-e5.md`, les annonces entre la sélection et la jauge. **Tout se juge avant d'écrire** : chaque
+annonce encore en vente, chaque ancien billet encore valide. Un seul manque, et toute la commande est
+`refused` (`resale_gone`), places ordinaires comprises : payée sans place, à rembourser, ce que l'écran
+de l'acheteur sait déjà dire.
 
-Sinon l'ancien billet passe `cancelled`, motif `resold`, et rend sa place payée (`giveBack`) ; puis la
-vente suit son cours ordinaire. Places, ventes et rang de l'échelle finissent inchangés. Un paiement
-tardif ne reprend **jamais** une revente, même en `overbook`.
+Sinon l'ancien billet rend sa place payée (`giveBack`) et passe `cancelled`, motif `resold` ; la vente
+suit son cours ordinaire. Places, ventes et rang de l'échelle finissent inchangés. Un paiement tardif ne
+reprend **jamais** une revente, même en `overbook`.
 
 🔴 **Le vendeur n'est pas remboursé dans cette transaction.** Elle tient la commande de l'acheteur ;
 prendre celle du vendeur ferait que deux ventes croisées se bloquent l'une l'autre. Le fait
@@ -202,17 +205,25 @@ prendre celle du vendeur ferait que deux ventes croisées se bloquent l'une l'au
 
 ### 6.5 Rembourser le vendeur (E6.4)
 
-`RefundDecision.forResale` : motif `resold`, une ligne, le montant figé à la vente, portée toujours
-`tickets`. Puis `requestAmount` et l'avoir, du même montant. Une seule fois par annonce
-(`refund_decision.resale_listing_id`, unique). `decided_by` est nul pour ce seul motif.
+✅ **Bâti le 2026-12-23** (`ResaleRefunds`). `RefundDecision.forResale` : motif `resold`, une ligne, le
+montant figé à la vente, portée toujours `tickets`. Puis `requestAmount`, l'avoir du même montant, le
+fait au journal et l'e-mail au vendeur, dans la même transaction. Une seule fois par annonce
+(`refund_decision.resale_listing_id`, unique), et la base refuse un autre montant que celui de la vente
+(`refund_line_of_resale`). `decided_by` est nul pour ce seul motif.
 
-**Où ranger `resold`**, puisque chaque réponse évidente casse l'argent :
+**L'abonné qui échoue** est rejoué dix fois, de trente secondes à six heures, puis reste en lettre morte
+(`retry-policy.ts`). « À rembourser » montre le vendeur dès la vente et jusqu'à son remboursement, avec
+**« Relancer »** (`POST admin/resales/:listingId/refund`, droit de rembourser) : le même geste, dont le
+refus se lit à l'écran.
+
+**Où est rangé `resold`**, puisque chaque réponse évidente casse l'argent :
 
 | Liste               | `resold`   | Sinon                                                                                                     |
 | ------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
 | `MONEY_KEPT`        | **dehors** | une soirée annulée avant le passage de l'abonné rendrait le prix entier au vendeur                        |
 | `standingTicketsOf` | **dedans** | rembourser l'autre billet déclarerait la commande « rendue en entier », et le vendeur ne le serait jamais |
-| « À rembourser »    | **dedans** | c'est le filet ; le montant se lit sur l'annonce, pas sur le billet, avec un bouton « relancer »          |
+| « À rembourser »    | **dedans** | c'est le filet ; le montant se lit sur l'annonce, pas sur le billet                                       |
+| « Déjà à la main »  | **compté** | un vendeur en attente et un autre billet dû : refusé, sinon l'un des deux serait oublié                   |
 
 La commande d'un seul billet revendu moins cher reste `paid`, jamais `refunded` : tout n'a pas été
 rendu. L'e-mail au vendeur part avec la décision, pas avant.
@@ -221,10 +232,11 @@ rendu. L'e-mail au vendeur part avec la décision, pas avant.
 
 - **Factures** : l'acheteur a la sienne, au prix payé ; le vendeur a un avoir du montant rendu. En
   « prix du moment » à 35 € sur un billet payé 20 € : 20 − 20 + 35 = 35 € encaissés pour une place.
-- **Le bilan** compte une revente à part : ni une annulation ordinaire, ni une place de plus.
+- **Le bilan** comptera une revente à part : ni une annulation ordinaire, ni une place de plus. 🚧 E6.5 :
+  aujourd'hui, une revente y compte un billet émis et un annulé de plus ; l'argent, lui, y est juste.
 - **Le journal et l'export fiscal** voient une annulation et une vente, chacune avec son numéro. Les
   listes fermées de motifs (`ticket.mapper.ts`, `fiscal-export-labels.ts`, `credit-note-reasons.ts`)
-  s'étendent dans le même lot : un motif inconnu ferait échouer tout l'export.
+  connaissent `resold` : un motif inconnu ferait échouer tout l'export.
 
 ## 7. Les données
 
@@ -249,7 +261,7 @@ inchangés, après chacun.
 | E6.1 | ✅ Les réglages, leur écran                                                                         | décider par événement      |
 | E6.2 | ✅ La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte    | **donner son billet**      |
 | E6.3 | ✅ La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe         | voir qui veut revendre     |
-| E6.4 | L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée    | **revendre sans l'équipe** |
+| E6.4 | ✅ L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée | **revendre sans l'équipe** |
 | E6.5 | Le back-office : les annonces, les reventes au bilan, le porteur d'un billet cédé dans les inscrits | suivre et dépanner         |
 
 E6.2 ne bouge pas d'argent : il peut partir le premier. E6.3 ne s'ouvre pas au public sans E6.4.
@@ -259,7 +271,9 @@ E6.2 ne bouge pas d'argent : il peut partir le premier. E6.3 ne s'ouvre pas au p
 - Ce que Stripe facture sur un remboursement, et s'il rend sa commission.
 - La réponse de l'expert-comptable aux questions 5 et 6, et la TVA d'une revente.
 - Si SIBIL attend une revente autrement qu'une annulation suivie d'une vente.
-- Ce que fait la boîte d'envoi quand l'abonné échoue sans fin : à lire avant E6.4.
+- Une facture de plusieurs billets se ventile sur leur somme : deux prix facturables un par un peuvent ne
+  pas l'être ensemble, et la facture attend alors dans « Factures à reprendre ». Vrai de tout achat ; un
+  prix libre le rend plus fréquent.
 - Un téléphone de porte resté sans réseau depuis avant la revente laisse entrer l'ancien QR, comme pour
   toute annulation aujourd'hui. Le neuf entre aussi ; l'écart se voit au retour du réseau.
 

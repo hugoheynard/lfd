@@ -55,6 +55,16 @@ export class TransferredTicketNotRefundableError extends BusinessError {
   }
 }
 
+/** Un billet revendu : la vente rembourse elle-même son vendeur, du montant convenu. */
+export class ResoldTicketNotRefundableError extends BusinessError {
+  constructor(ticketId: string) {
+    super(
+      "folie_event.refund.ticket_resold",
+      `Le billet ${ticketId} a été revendu : son vendeur est remboursé par la revente, pas par ce geste. S'il ne l'est pas encore, relancez-le depuis « À rembourser ».`,
+    );
+  }
+}
+
 /**
  * Un billet reporté : il a été réémis à la nouvelle séance, et son argent
  * avec lui. C'est le billet réémis qui se rend.

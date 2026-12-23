@@ -68,6 +68,7 @@ export class ReviewStep {
         name: type?.name.fr ?? 'Billet',
         moment: session === undefined ? null : formatMoment(session.startsAt),
         unit: formatPrice(line.paidUnitPriceCents),
+        resale: line.resale,
       };
     }),
   );

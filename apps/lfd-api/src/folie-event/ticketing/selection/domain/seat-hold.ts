@@ -19,6 +19,8 @@ export interface SeatHold {
   readonly priceRule: string;
   /** Le plancher du tarif, figé avec le prix : une remise ne descend pas sous lui. */
   readonly floorCents: number | null;
+  /** L'annonce que la garde tient (`plan-e6.md`, § 6.3) ; `null` ou absent : une place à nous. */
+  readonly resaleListingId?: string | null;
   readonly state: SeatHoldState;
   readonly heldAt: Date;
   /** Posée si et seulement si la garde est rendue. */
@@ -33,6 +35,13 @@ export interface PricedSeats {
   readonly vatRatePercent: number | null;
   readonly priceRule: string;
   readonly floorCents: number | null;
+  /** Voir {@link SeatHold.resaleListingId}. */
+  readonly resaleListingId?: string | null;
+}
+
+/** Une place prise à une annonce de revente, et non dans nos places. */
+export function isResale(seats: Pick<PricedSeats, "resaleListingId">): boolean {
+  return (seats.resaleListingId ?? null) !== null;
 }
 
 /** Une garde qui tient encore ses places : gardée, ou en cours de paiement. */

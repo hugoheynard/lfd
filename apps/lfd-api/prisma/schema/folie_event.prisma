@@ -581,34 +581,43 @@ model FolieEventTicketTransfer {
 
 /// **Un billet remis en vente** (plan-e6, § 6.2) — la billetterie. Le vendeur le
 /// garde tant que personne ne l'a acheté. La règle est figée : prix, frais, ce
-/// que la carte a payé. `listed → withdrawn | closed`, une seule vivante par
+/// que la carte a payé. `listed → sold | withdrawn | closed`, une seule vivante par
 /// billet (`resale_listing_one_listed_per_ticket`, partielle en SQL) ; un
 /// déclencheur refuse tout `DELETE` et toute reprise d'une annonce tranchée.
 model FolieEventResaleListing {
-  id            String            @id
-  ticketId      String            @map("ticket_id")
-  purchaseId    String            @map("purchase_id")
-  legalEntityId String            @map("legal_entity_id")
-  eventId       String            @map("event_id")
-  sessionId     String            @map("session_id")
-  ticketTypeId  String            @map("ticket_type_id")
+  id             String                    @id
+  ticketId       String                    @map("ticket_id")
+  purchaseId     String                    @map("purchase_id")
+  legalEntityId  String                    @map("legal_entity_id")
+  eventId        String                    @map("event_id")
+  sessionId      String                    @map("session_id")
+  ticketTypeId   String                    @map("ticket_type_id")
   /// `current`, `paid` ou `seller`.
-  price         String
+  price          String
   /// Le prix du vendeur ; seulement si `price` vaut `seller` (en SQL).
-  askedCents    Int?              @map("asked_cents")
-  paidCents     Int               @map("paid_cents")
-  feeCents      Int               @map("fee_cents")
-  /// `listed`, `withdrawn` (repris par le vendeur) ou `closed` (la revente ou le billet a fini sans vente).
-  state         String
-  listedAt      DateTime          @map("listed_at") @db.Timestamptz(3)
+  askedCents     Int?                      @map("asked_cents")
+  paidCents      Int                       @map("paid_cents")
+  feeCents       Int                       @map("fee_cents")
+  /// `listed`, `withdrawn` (repris par le vendeur), `closed` (la revente ou le billet a fini sans vente) ou `sold`.
+  state          String
+  listedAt       DateTime                  @map("listed_at") @db.Timestamptz(3)
   /// Posée si et seulement si l'annonce n'est plus vivante (en SQL).
-  settledAt     DateTime?         @map("settled_at") @db.Timestamptz(3)
-  ticket        FolieEventTicket  @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session       FolieEventSession @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  settledAt      DateTime?                 @map("settled_at") @db.Timestamptz(3)
+  /// Vendu : ce que l'acheteur a payé, ce qui est dû au vendeur, et la commande
+  /// qui l'a acheté ; les trois ensemble, si et seulement si `sold` (en SQL).
+  soldCents      Int?                      @map("sold_cents")
+  dueCents       Int?                      @map("due_cents")
+  soldPurchaseId String?                   @map("sold_purchase_id")
+  soldPurchase   FolieEventPurchase?       @relation(fields: [soldPurchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  holds          FolieEventSeatHold[]
+  refundDecision FolieEventRefundDecision?
+  ticket         FolieEventTicket          @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session        FolieEventSession         @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@index([ticketId])
   @@index([legalEntityId, eventId])
   @@index([sessionId, state, ticketTypeId, listedAt])
+  @@index([soldPurchaseId])
   @@map("resale_listing")
   @@schema("folie_event")
 }
@@ -775,30 +784,35 @@ model FolieEventSelection {
 /// RETURNING`. L'e-mail n'y est gardé que par son empreinte ; un déclencheur
 /// refuse tout `DELETE`.
 model FolieEventSeatHold {
-  id             String               @id
-  selectionId    String               @map("selection_id")
-  legalEntityId  String               @map("legal_entity_id")
-  eventId        String               @map("event_id")
-  sessionId      String               @map("session_id")
-  ticketTypeId   String               @map("ticket_type_id")
-  emailHash      String               @map("email_hash")
-  count          Int
-  unitPriceCents Int                  @map("unit_price_cents")
+  id              String                   @id
+  selectionId     String                   @map("selection_id")
+  legalEntityId   String                   @map("legal_entity_id")
+  eventId         String                   @map("event_id")
+  sessionId       String                   @map("session_id")
+  ticketTypeId    String                   @map("ticket_type_id")
+  emailHash       String                   @map("email_hash")
+  count           Int
+  unitPriceCents  Int                      @map("unit_price_cents")
   /// Le taux résolu au moment de garder ; `null` : un tarif gratuit sans taux.
-  vatRatePercent Decimal?             @map("vat_rate_percent") @db.Decimal(5, 2)
+  vatRatePercent  Decimal?                 @map("vat_rate_percent") @db.Decimal(5, 2)
   /// `base`, `step:<id>` ou `manual:<id>`.
-  priceRule      String               @map("price_rule")
+  priceRule       String                   @map("price_rule")
   /// Le plancher du tarif, figé avec le prix : une remise ne descend pas sous lui.
-  floorCents     Int?                 @map("floor_cents")
+  floorCents      Int?                     @map("floor_cents")
+  /// L'annonce que la garde tient (plan-e6, § 6.3) ; une place, et une seule garde
+  /// non rendue par annonce (`seat_hold_one_per_listing`, partielle en SQL).
+  resaleListingId String?                  @map("resale_listing_id")
   /// `held`, `paying`, `converted` ou `released`.
-  state          String
-  heldAt         DateTime             @map("held_at") @db.Timestamptz(3)
-  releasedAt     DateTime?            @map("released_at") @db.Timestamptz(3)
-  selection      FolieEventSelection  @relation(fields: [selectionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session        FolieEventSession    @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  ticketType     FolieEventTicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  state           String
+  heldAt          DateTime                 @map("held_at") @db.Timestamptz(3)
+  releasedAt      DateTime?                @map("released_at") @db.Timestamptz(3)
+  selection       FolieEventSelection      @relation(fields: [selectionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session         FolieEventSession        @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ticketType      FolieEventTicketType     @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resaleListing   FolieEventResaleListing? @relation(fields: [resaleListingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@index([selectionId])
+  @@index([resaleListingId])
   @@index([sessionId, emailHash])
   @@index([legalEntityId, eventId])
   @@map("seat_hold")
@@ -844,6 +858,8 @@ model FolieEventPurchase {
   invoice              FolieEventPurchaseInvoice?
   invoiceRefusal       FolieEventPurchaseInvoiceRefusal?
   creditNotes          FolieEventPurchaseCreditNote[]
+  /// Les annonces que cette commande a achetées.
+  boughtListings       FolieEventResaleListing[]
 
   @@unique([selectionId], map: "purchase_one_per_selection")
   @@index([legalEntityId, eventId])
@@ -949,12 +965,15 @@ model FolieEventRefundDecision {
   legalEntityId       String                         @map("legal_entity_id")
   eventId             String                         @map("event_id")
   /// `team_gesture`, `event_cancelled`, `rescheduled_refund`, `paid_unfulfilled` ou
-  /// `buyer_request` (la demande de l'acheteur, validée par l'équipe).
+  /// `buyer_request` (la demande de l'acheteur, validée par l'équipe), ou `resold` (son billet revendu).
   reason              String
   /// `tickets` ou `whole_purchase`.
   scope               String
-  /// La fiche staff qui a décidé ; aucune clé (autre bloc).
-  decidedBy           String                         @map("decided_by")
+  /// La fiche staff qui a décidé ; aucune clé (autre bloc). `null` : la revente a décidé (en SQL).
+  decidedBy           String?                        @map("decided_by")
+  /// L'annonce vendue que cette décision rembourse ; une décision au plus par annonce.
+  resaleListingId     String?                        @unique @map("resale_listing_id")
+  resaleListing       FolieEventResaleListing?       @relation(fields: [resaleListingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   decidedAt           DateTime                       @map("decided_at") @db.Timestamptz(3)
   /// La décision d'annulation de la soirée qui l'a produite ; nulle hors annulation.
   eventCancellationId String?                        @map("event_cancellation_id")

@@ -55,6 +55,7 @@ export function openSession(over: Partial<OpenSession> = {}): OpenSession {
     venueName: "La Terrasse",
     offerQuota: null,
     payment: { vatRate: null, holdMinutes: 10, latePaymentPolicy: "refund" },
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     ...over,
   };
 }
@@ -79,6 +80,8 @@ export function publishedEvent(): PublishedEvent {
     },
     sessions: [open.session],
     ticketTypes: open.ticketTypes,
+    vatRate: open.payment.vatRate,
+    resale: open.resale,
   };
 }
 

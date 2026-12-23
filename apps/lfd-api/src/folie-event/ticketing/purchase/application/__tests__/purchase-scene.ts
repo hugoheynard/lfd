@@ -1,3 +1,6 @@
+import { Listings, StockLocks } from "../../../resale/application/__tests__/resale-doubles.js";
+import { ResaleSoldFacts } from "../../../resale/application/resale-sold-fact.js";
+import { ResoldTickets } from "../../../resale/application/resold-tickets.js";
 import { newSecret } from "../../../selection/application/__tests__/selection-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
@@ -91,10 +94,18 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
   const late = new LatePayment(paid, issuer, refusal, purchases, selections, bell);
   const purchaseLocks = new PurchaseLocks(purchaseRows, locks, purchases);
   const durableFacts = new RecordingDurableFacts();
+  const resales = new Listings(log);
   const fulfilment = new PurchaseFulfilment(
     purchaseLocks,
     selections,
     issuer,
+    new ResoldTickets(
+      resales,
+      tickets,
+      stock,
+      new StockLocks(log),
+      new ResaleSoldFacts(durableFacts),
+    ),
     late,
     refusal,
     purchases,

@@ -6,6 +6,7 @@ import { PurchaseReader } from "../../purchase/domain/ports/purchase.reader.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionSecrets } from "../domain/ports/selection-secrets.js";
 import { paidUnitPriceCents, totalCentsOf } from "../domain/promo-use.js";
+import { isResale } from "../domain/seat-hold.js";
 import { Selection } from "../domain/selection.js";
 import { assertSecretOpens } from "./selection-support.js";
 import { paymentOf } from "./selection-payment-state.js";
@@ -67,6 +68,7 @@ export class GetSelectionHandler implements IQueryHandler<
         unitPriceCents: hold.unitPriceCents,
         paidUnitPriceCents: paidUnitPriceCents(hold, live),
         vatRatePercent: hold.vatRatePercent,
+        resale: isResale(hold),
       })),
       totalCents,
       discountCents: fullCents - totalCents,

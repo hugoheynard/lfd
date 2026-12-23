@@ -22,6 +22,7 @@ const REASONS: readonly TicketCancellationReason[] = [
   "refunded",
   "rescheduled",
   "transferred",
+  "resold",
 ];
 
 /** La valeur relue, si elle est l'une de celles-ci ; sinon la ligne est corrompue. */

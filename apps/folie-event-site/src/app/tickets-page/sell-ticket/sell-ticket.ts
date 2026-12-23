@@ -6,6 +6,9 @@ import { centsOf, formatMoment, formatPrice } from '../../shared/format';
 import { Gesture } from '../../shared/gesture';
 import { PublicApi } from '../../shared/public-api';
 
+/** À vendre, ou en vente. */
+export type OpenResale = Exclude<FolieEventPublicResaleView, { readonly state: 'sold' }>;
+
 /**
  * **Mettre ce billet en vente** : ce que je recevrai se lit avant de le faire.
  * Le billet reste à moi, QR compris, tant que personne ne l'a acheté ; d'ici là
@@ -22,7 +25,7 @@ export class SellTicket {
   protected readonly gesture = new Gesture();
 
   readonly ticketId = input.required<string>();
-  readonly resale = input.required<FolieEventPublicResaleView>();
+  readonly resale = input.required<OpenResale>();
   readonly token = input.required<string>();
   readonly changed = output();
 

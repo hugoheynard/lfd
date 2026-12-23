@@ -11,7 +11,6 @@ import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
 import { isHeldBy } from "../../tickets/domain/ticket-holder.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
 import { LiveListings } from "../../resale/application/live-listings.js";
-import { TicketForSaleError } from "../../resale/domain/resale-errors.js";
 import { TicketTransferRepository } from "../../transfer/domain/ports/ticket-transfer.repository.js";
 import { RefundWishRepository } from "../domain/ports/refund-wish.repository.js";
 import { RefundWish } from "../domain/refund-wish.js";
@@ -99,9 +98,7 @@ export class AskRefundHandler implements ICommandHandler<AskRefundCommand, void>
       if ((await this.wishes.pendingOfTicket(judged.ticket.id)) !== null) {
         return;
       }
-      if (await this.listings.isForSale(judged.row, event.resale, at)) {
-        throw new TicketForSaleError();
-      }
+      await this.listings.refuseIfForSale(judged.row, event.resale, at);
       const wish = RefundWish.ask({
         id: this.ids.next(),
         ticket: judged.ticket,

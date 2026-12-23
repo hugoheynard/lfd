@@ -29,6 +29,7 @@ const selection = (over: Partial<FolieEventSelectionView> = {}): FolieEventSelec
         unitPriceCents: 1500,
         paidUnitPriceCents: 1500,
         vatRatePercent: 5.5,
+        resale: false,
       },
     ],
     totalCents: 3000,

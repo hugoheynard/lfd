@@ -80,9 +80,22 @@ export interface FolieEventLiveTicketTypeView {
   readonly onSale: boolean;
 }
 
+/**
+ * Des billets que leurs acheteurs remettent en vente, à une séance et à un tarif
+ * (`plan-e6.md`, § 6.3). Jamais qui vend.
+ */
+export interface FolieEventLiveResaleView {
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  readonly count: number;
+  /** Le prix du premier à partir ; les suivants peuvent en avoir un autre. */
+  readonly priceCents: number;
+}
+
 /** La vente à l'instant de la lecture. Une information, jamais une promesse. */
 export interface FolieEventLiveSaleView {
   readonly status: FolieEventPublicStatus;
   readonly sessions: readonly FolieEventLiveSessionView[];
   readonly ticketTypes: readonly FolieEventLiveTicketTypeView[];
+  readonly resales: readonly FolieEventLiveResaleView[];
 }

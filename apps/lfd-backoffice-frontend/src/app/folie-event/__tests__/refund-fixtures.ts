@@ -74,6 +74,7 @@ export function refundDue(change: Partial<FolieEventRefundDueView> = {}): FolieE
     cancelledTickets: 2,
     dueCents: 3000,
     overbooked: false,
+    resaleListingId: null,
     ...change,
   };
 }

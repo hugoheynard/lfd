@@ -256,6 +256,20 @@ describe('mes billets', () => {
     http.expectOne({ method: 'DELETE', url: `${API}/t1/resale` });
   });
 
+  it('vendu, dit ce que la carte reçoit, et n’a plus de geste', async () => {
+    const { host } = await holding(
+      ticket({
+        ...forSale(),
+        state: 'cancelled',
+        qr: null,
+        resale: { state: 'sold', refundCents: 1400 },
+      }),
+    );
+    expect(host.querySelector('[data-sold]')?.textContent).toContain('14,00');
+    expect(host.querySelector('app-sell-ticket')).toBeNull();
+    expect(host.querySelector('[data-refund]')).toBeNull();
+  });
+
   it('un billet donné ne propose l’argent qu’après un report', async () => {
     const gone = { state: 'cancelled', qr: null, mention: 'paid', priceCents: 1500 } as const;
     const { host } = await holding(

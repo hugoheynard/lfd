@@ -1,4 +1,5 @@
 export type {
+  FolieEventLiveResaleView,
   FolieEventLiveSaleView,
   FolieEventLiveSessionView,
   FolieEventLiveTicketTypeView,
@@ -56,6 +57,7 @@ export type {
   FolieEventTransferPayload,
 } from "./transfer.js";
 export type {
+  FolieEventHoldResalePayload,
   FolieEventListTicketPayload,
   FolieEventPublicResaleView,
   FolieEventResaleTerms,

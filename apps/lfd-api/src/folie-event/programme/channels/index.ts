@@ -25,7 +25,12 @@ export type {
   ResalePrice,
   ResaleSettings,
 } from "../event/domain/value-objects/resale-settings.js";
-export { RESALE_PRICES } from "../event/domain/value-objects/resale-settings.js";
+export {
+  isResaleOffered,
+  isResaleOver,
+  RESALE_PRICES,
+  resaleClosesAt,
+} from "../event/domain/value-objects/resale-settings.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 export { SeatingSessions } from "./seating-sessions.js";

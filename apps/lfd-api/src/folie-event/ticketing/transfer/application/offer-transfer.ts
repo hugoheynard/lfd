@@ -10,7 +10,6 @@ import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
 import { RefundWishRepository } from "../../refunds/domain/ports/refund-wish.repository.js";
 import { LiveListings } from "../../resale/application/live-listings.js";
-import { TicketForSaleError } from "../../resale/domain/resale-errors.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
@@ -108,9 +107,7 @@ export class OfferTransferHandler implements ICommandHandler<OfferTransferComman
       if ((await this.wishes.pendingOfTicket(ticketId)) !== null) {
         throw new TicketAwaitingRefundError();
       }
-      if (await this.listings.isForSale(ticket, event.resale, at)) {
-        throw new TicketForSaleError();
-      }
+      await this.listings.refuseIfForSale(ticket, event.resale, at);
       if (await this.isAlreadyOffered(transfer)) {
         return;
       }

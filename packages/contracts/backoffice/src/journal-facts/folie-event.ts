@@ -250,7 +250,7 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_purchase.unfulfilled": onRecord({
     eventId: z.string().min(1),
     totalCents: cents(),
-    reason: z.enum(["no_seat", "event_cancelled", "session_removed"]),
+    reason: z.enum(["no_seat", "event_cancelled", "session_removed", "resale_gone"]),
   }),
   /** L'équipe a remboursé la commande dans le tableau de bord du prestataire (§ 13, point 5). */
   "folie_event_purchase.refunded_by_hand": onRecord({
@@ -272,6 +272,7 @@ export const FOLIE_EVENT_FACTS = {
       "team_gesture",
       "paid_unfulfilled",
       "buyer_request",
+      "resold",
       "event_cancelled",
       "rescheduled_refund",
     ]),

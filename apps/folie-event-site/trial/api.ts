@@ -97,6 +97,7 @@ const SALE: FolieEventLiveSaleView = {
     },
     { id: 'type-3', priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
   ],
+  resales: [{ sessionId: 'session-1', ticketTypeId: 'type-2', count: 2, priceCents: 3600 }],
 };
 
 const ADDRESSES = [

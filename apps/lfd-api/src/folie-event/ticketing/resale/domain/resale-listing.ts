@@ -1,4 +1,8 @@
-import type { ResalePrice, ResaleSettings } from "../../../programme/channels/index.js";
+import {
+  isResaleOver,
+  type ResalePrice,
+  type ResaleSettings,
+} from "../../../programme/channels/index.js";
 import { isInvoiceablePrice } from "../../invoices/domain/purchase-invoice-body.js";
 import type { Ticket, TicketSnapshot } from "../../tickets/domain/ticket.js";
 import {
@@ -6,14 +10,24 @@ import {
   ResaleClosedError,
   TicketNotResellableError,
 } from "./resale-errors.js";
-import { isResaleOver, sellerReceives } from "./resale-terms.js";
+import { sellerReceives } from "./resale-terms.js";
 
 /**
  * Où en est une annonce. Des valeurs écrites : elles gardent leur nom.
  * `withdrawn` : reprise par le vendeur ; `closed` : finie sans lui et sans
  * vente (l'heure, l'équipe, la soirée annulée ou reportée).
  */
-export type ResaleListingState = "listed" | "withdrawn" | "closed";
+export type ResaleListingState = "listed" | "withdrawn" | "closed" | "sold";
+
+/** Ce que la vente fige, les trois ensemble. */
+export interface ResaleSale {
+  /** Ce que l'acheteur a payé. */
+  readonly soldCents: number;
+  /** Ce qui est dû au vendeur, frais retirés. */
+  readonly dueCents: number;
+  /** La commande qui l'a acheté. */
+  readonly purchaseId: string;
+}
 
 export interface ResaleListingSnapshot {
   readonly id: string;
@@ -34,6 +48,8 @@ export interface ResaleListingSnapshot {
   readonly listedAt: Date;
   /** Posée si et seulement si l'annonce n'est plus vivante. */
   readonly settledAt: Date | null;
+  /** Posée si et seulement si l'annonce est vendue. */
+  readonly sale: ResaleSale | null;
 }
 
 /** Le tarif du billet, tel que le programme le vend aujourd'hui. */
@@ -58,7 +74,7 @@ export interface ListingInput {
 
 /**
  * **Un billet remis en vente** (`plan-e6.md`, § 6.2). Le vendeur le garde, QR
- * compris, tant que personne ne l'a acheté. `listed → withdrawn | closed`.
+ * compris, tant que personne ne l'a acheté. `listed → sold | withdrawn | closed`.
  */
 export class ResaleListing {
   private constructor(private state: ResaleListingSnapshot) {}
@@ -96,6 +112,7 @@ export class ResaleListing {
       state: "listed",
       listedAt: at,
       settledAt: null,
+      sale: null,
     });
   }
 
@@ -105,11 +122,40 @@ export class ResaleListing {
         "Une annonce tranchée, et elle seule, porte sa date de fin.",
       );
     }
+    if ((snapshot.state === "sold") !== (snapshot.sale !== null)) {
+      throw new InvalidResalePriceError("Une annonce vendue, et elle seule, porte sa vente.");
+    }
     return new ResaleListing(snapshot);
   }
 
   get id(): string {
     return this.state.id;
+  }
+
+  get ticketId(): string {
+    return this.state.ticketId;
+  }
+
+  get isListed(): boolean {
+    return this.state.state === "listed";
+  }
+
+  /**
+   * Le billet est payé par quelqu'un d'autre (`plan-e6.md`, § 6.4) : ce qui est dû
+   * au vendeur se fige ici, une fois.
+   *
+   * @throws {InvalidResalePriceError} déjà tranchée, ou un prix qui ne laisse rien au vendeur.
+   */
+  sell(soldCents: number, purchaseId: string, at: Date): ResaleSale {
+    const dueCents = sellerReceives(this.state, soldCents);
+    if (!this.isListed || !Number.isSafeInteger(soldCents) || dueCents <= 0) {
+      throw new InvalidResalePriceError(
+        `L'annonce ${this.id} ne peut pas se vendre à ${String(soldCents)} c : elle est tranchée, ou il ne resterait rien au vendeur.`,
+      );
+    }
+    const sale = { soldCents, dueCents, purchaseId };
+    this.state = { ...this.state, state: "sold", settledAt: at, sale };
+    return sale;
   }
 
   /** Le vendeur reprend son billet. `false` : l'annonce était déjà tranchée. */

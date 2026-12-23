@@ -90,6 +90,31 @@ export function sellableLines(
   });
 }
 
+/**
+ * **Des billets en revente, à ce tarif** (`plan-e6.md`, § 6.3) : la séance
+ * ouverte et le tarif visible, comme pour un achat. Sa fenêtre de vente ne
+ * compte pas : un tarif clos se revend.
+ *
+ * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée.
+ * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que son maximum.
+ */
+export function assertResaleOpen(sale: SaleFacts, requested: RequestedLine, at: Date): void {
+  assertSessionOpen(sale, at);
+  const type = sale.ticketTypes.find(({ id }) => id === requested.ticketTypeId);
+  if (type === undefined || type.hidden) {
+    throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
+  }
+  assertWithinMaximum(type, requested.count);
+}
+
+function assertWithinMaximum(type: SaleTicketType, count: number): void {
+  if (count > type.maxPerOrder) {
+    throw new InvalidRegistrationError(
+      `Ce tarif se prend par ${String(type.maxPerOrder)} places au plus : choisissez-en moins.`,
+    );
+  }
+}
+
 const UNKNOWN_TICKET_TYPE =
   "Ce tarif n'existe pas, ou plus, pour cette soirée : rechargez la page.";
 
@@ -107,11 +132,7 @@ function admittedLines(
     }
     judge(type);
     assertTicketTypeOnSale(type, at);
-    if (count > type.maxPerOrder) {
-      throw new InvalidRegistrationError(
-        `Ce tarif se prend par ${String(type.maxPerOrder)} places au plus : choisissez-en moins.`,
-      );
-    }
+    assertWithinMaximum(type, count);
     return { ticketTypeId, quota: type.quota, count, maxPerOrder: type.maxPerOrder };
   });
 }
