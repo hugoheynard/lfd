@@ -7,6 +7,7 @@ import {
   readTicketPricing,
   ticketPricingColumns,
 } from "../../event/infrastructure/pricing-columns.js";
+import { entryColumns, readEntryRules } from "../../event/infrastructure/entry-columns.js";
 import { dayColumn, readDayColumn } from "../../shared/infrastructure/day-column.js";
 import type { RecurringEventSnapshot } from "../domain/entities/recurring-event.js";
 import type { DayMark } from "../domain/services/recurring-calendar.js";
@@ -40,6 +41,7 @@ export function toSnapshot(row: RecurringRow): RecurringEventSnapshot {
     doorsMinutesBefore,
     capacity,
     opensMinutesBefore,
+    ...readEntryRules(row, "recurring_event"),
     ticketTypes: row.ticketTypes.map((type) => ({
       id: type.id,
       name: readLocalizedColumn(
@@ -82,6 +84,7 @@ export function recurringColumns(recurring: RecurringEventSnapshot) {
     doorsMinutesBefore,
     capacity,
     opensMinutesBefore: rest.opensMinutesBefore,
+    ...entryColumns(rest),
     ...paymentColumns(rest.payment),
     version: rest.version,
   };

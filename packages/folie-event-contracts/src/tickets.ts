@@ -39,6 +39,9 @@ export interface FolieEventPublicTicketsView {
   readonly language: FolieEventLanguage;
   /** Quelqu'un m'a donné ces billets : la facture et l'argent sont à qui les a payés. */
   readonly received: boolean;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventPublicText | null;
   readonly tickets: readonly FolieEventPublicTicketView[];
 }
 

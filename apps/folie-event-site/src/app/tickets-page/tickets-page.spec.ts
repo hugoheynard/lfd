@@ -62,6 +62,8 @@ async function holding(...tickets: FolieEventPublicTicketView[]) {
   const page = open(TOKEN);
   const view: FolieEventPublicTicketsView = {
     holderName: 'Ana Lopez',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
     language: 'fr',
     received: false,
     tickets,
@@ -294,6 +296,8 @@ describe('mes billets', () => {
     const { fixture, host, http } = open(TOKEN);
     http.expectOne(API).flush({
       holderName: 'Paul Roy',
+      minimumAge: 18,
+      entryConditions: { fr: 'Tenue correcte exigée.' },
       language: 'fr',
       received: true,
       tickets: [ticket({ mention: 'paid', priceCents: 1500, transfer: { state: 'allowed' } })],

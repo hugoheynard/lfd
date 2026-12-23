@@ -37,6 +37,24 @@
       [value]="draft().text"
       (valueChange)="set({ text: $event })"
     />
+    <fold-number-input
+      label="Âge minimum"
+      hint="Annoncé au public ; c’est la porte qui le contrôle. Vide : aucun."
+      optional
+      integer
+      [min]="1"
+      [max]="99"
+      [readOnly]="!editable()"
+      [value]="draft().minimumAge"
+      (valueChange)="set({ minimumAge: $event })"
+    />
+    <app-fe-text-fields
+      label="Conditions d’entrée"
+      multiline
+      [readOnly]="!editable()"
+      [value]="draft().entryConditions"
+      (valueChange)="set({ entryConditions: $event })"
+    />
     <app-fe-poster-field
       [readOnly]="!editable()"
       [url]="draft().posterUrl"

@@ -76,6 +76,9 @@ export interface FolieEventTicketTypeView {
 
 export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly text: FolieEventText | null;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventText | null;
   readonly slug: string;
   /** Le motif, si l'événement est annulé. */
   readonly cancellationReason: string | null;
@@ -173,6 +176,9 @@ export interface CorrectFolieEventEventPayload {
   readonly opensAt: FolieEventMoment | null;
   readonly venueId: string | null;
   readonly themeId: string | null;
+  /** Absents, les deux gardent leur valeur ; `null` les efface. */
+  readonly minimumAge?: number | null | undefined;
+  readonly entryConditions?: FolieEventTextInput | null | undefined;
 }
 
 export interface FolieEventSessionInput {

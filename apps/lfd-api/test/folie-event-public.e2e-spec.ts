@@ -103,11 +103,31 @@ describe("Folie Event — les soirées pour le public", () => {
       venueId: venue?.id ?? null,
       themeId: theme?.id ?? null,
     };
-    await put(ctx, event.id, "details", { version, ...details, slug: "nouvelle-adresse" }).expect(
-      204,
-    );
+    await put(ctx, event.id, "details", {
+      version,
+      ...details,
+      slug: "nouvelle-adresse",
+      minimumAge: 18,
+      entryConditions: { fr: "Tenue correcte" },
+    }).expect(204);
     const moved = await visitor().get(`${PUBLIC}/${event.slug}`).expect(200);
     expect(jsonBody<FolieEventPublicEventView>(moved).slug).toBe("nouvelle-adresse");
+    // Annoncés au public, et gardés par une saisie qui ne les dit pas.
+    const rules = { minimumAge: 18, entryConditions: { fr: "Tenue correcte" } };
+    expect(jsonBody<FolieEventPublicEventView>(moved)).toMatchObject(rules);
+    await put(ctx, event.id, "details", {
+      version: version + 1,
+      ...details,
+      title: { fr: "Autre titre" },
+      slug: "nouvelle-adresse",
+    }).expect(204);
+    expect(await read(ctx, event.id)).toMatchObject(rules);
+    await put(ctx, event.id, "details", {
+      version: version + 2,
+      ...details,
+      slug: "nouvelle-adresse",
+      minimumAge: 0,
+    }).expect(400);
     expect(await addresses()).toEqual([event.slug, "nouvelle-adresse"].sort());
   });
 

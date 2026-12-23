@@ -1,5 +1,6 @@
 import type { Session } from "../event/domain/entities/session-list.js";
 import type { TicketType } from "../event/domain/entities/ticket-type-list.js";
+import type { EntryRules } from "../event/domain/value-objects/entry-rules.js";
 import type { ResaleSettings } from "../event/domain/value-objects/resale-settings.js";
 import type { VatRate } from "../event/domain/value-objects/vat-rate.js";
 import type { LocalizedText } from "../shared/domain/localized-text.js";
@@ -22,7 +23,7 @@ export interface PublishedVenue {
  * que le programme lise ses places prises ; ni l'un ni l'autre ne sort sur le
  * fil, pas plus que son numéro ni sa version.
  */
-export interface PublishedEvent {
+export interface PublishedEvent extends EntryRules {
   readonly id: string;
   readonly legalEntityId: string;
   /** L'adresse courante, même lu par une ancienne. */

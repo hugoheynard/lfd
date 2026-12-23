@@ -15,6 +15,7 @@
     @if (evening.text; as text) {
       <p class="text">{{ text.fr }}</p>
     }
+    <app-entry-rules [minimumAge]="evening.minimumAge" [conditions]="evening.entryConditions" />
     @if (status() === 'cancelled') {
       <fold-callout variant="alert" announce>Cette soirée est annulée.</fold-callout>
     } @else if (status() === 'paused') {

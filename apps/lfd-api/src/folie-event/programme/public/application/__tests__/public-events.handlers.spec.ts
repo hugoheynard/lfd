@@ -41,6 +41,8 @@ function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    minimumAge: null,
+    entryConditions: null,
     venue: {
       name: "La Terrasse",
       line1: "Front de neige",

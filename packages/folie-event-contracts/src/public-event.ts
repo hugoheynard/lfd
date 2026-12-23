@@ -51,6 +51,9 @@ export interface FolieEventPublicEventView {
   readonly title: FolieEventPublicText;
   readonly text: FolieEventPublicText | null;
   readonly posterUrl: string | null;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventPublicText | null;
   readonly venue: FolieEventPublicVenueView | null;
   readonly sessions: readonly FolieEventPublicSessionView[];
   readonly ticketTypes: readonly FolieEventPublicTicketTypeView[];

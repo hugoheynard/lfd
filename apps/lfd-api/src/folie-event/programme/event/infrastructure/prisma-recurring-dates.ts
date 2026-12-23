@@ -91,6 +91,7 @@ export class PrismaRecurringDates extends RecurringDates {
       UPDATE "folie_event"."event" e
       SET "title" = d."title", "text" = d."text", "poster_url" = d."posterUrl",
           "opens_at" = d."opensAt", "venue_id" = d."venueId", "theme_id" = d."themeId",
+          "minimum_age" = d."minimumAge", "entry_conditions" = d."entryConditions",
           "status" = d."status"::"folie_event"."event_status",
           "archive_reason" = d."archiveReason"::"folie_event"."archive_reason",
           "vat_rate_percent" = d."vatRatePercent", "hold_minutes" = d."holdMinutes",
@@ -99,7 +100,7 @@ export class PrismaRecurringDates extends RecurringDates {
           "version" = d."version"
       FROM jsonb_to_recordset(${JSON.stringify(payload)}::jsonb) AS d(
         "id" text, "title" jsonb, "text" jsonb, "posterUrl" text, "opensAt" timestamptz,
-        "venueId" text, "themeId" text, "status" text, "archiveReason" text,
+        "venueId" text, "themeId" text, "minimumAge" int, "entryConditions" jsonb, "status" text, "archiveReason" text,
         "vatRatePercent" numeric, "holdMinutes" int, "latePaymentPolicy" text,
         "paymentMethods" text[], "cardAccount" text, "version" int)
       WHERE e."id" = d."id" AND e."legal_entity_id" = ANY(${companies})`;

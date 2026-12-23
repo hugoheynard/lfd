@@ -77,6 +77,8 @@ describe('recurring-draft', () => {
       doorsMinutesBefore: 0,
       capacity: 150,
       opensMinutesBefore: 10080,
+      minimumAge: null,
+      entryConditions: null,
       themeIds: ['t_1'],
       ticketTypes: [
         {
@@ -115,6 +117,8 @@ describe('recurring-draft', () => {
       doorsMinutesBefore: 30,
       capacity: 150,
       opensMinutesBefore: 20160,
+      minimumAge: null,
+      entryConditions: null,
       themeIds: ['t_1'],
       ticketTypes: [
         {

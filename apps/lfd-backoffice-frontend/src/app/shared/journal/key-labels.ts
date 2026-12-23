@@ -247,6 +247,8 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   mode: 'Mode',
   name: 'Nom',
   posterUrl: 'Affiche',
+  minimumAge: 'Âge minimum',
+  entryConditions: 'Conditions d’entrée',
   opensAt: 'Ouverture de la page',
   number: 'Numéro',
   // Un jour du calendrier d'un rendez-vous, et les bornes d'une préparation.

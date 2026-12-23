@@ -18,6 +18,8 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: null,

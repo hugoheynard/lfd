@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { ScopedCompanyWalls } from "../access/application/scoped-company-walls.js";
 import { CompanyScopes } from "../access/domain/ports/company-scopes.js";
 import { PrismaCompanyScopes } from "../access/infrastructure/prisma-company-scopes.js";
+import { PrismaEventNotices } from "../event/infrastructure/prisma-event-notices.js";
 import { PrismaEventLocks } from "../event/infrastructure/prisma-event-locks.js";
 import { PrismaDoorSessions } from "../event/infrastructure/prisma-door-sessions.js";
 import { PrismaEventTicketTypes } from "../event/infrastructure/prisma-event-ticket-types.js";
@@ -17,6 +18,7 @@ import { PrismaResaleRules } from "../event/infrastructure/prisma-resale-rules.j
 import { CompanyWalls } from "./company-walls.js";
 import { DoorSessions } from "./door-sessions.js";
 import { EventLocks } from "./event-locks.js";
+import { EventNotices } from "./event-notices.js";
 import { EventTicketTypes } from "./event-ticket-types.js";
 import { OfferQuotas } from "./offer-quotas.js";
 import { OpenSessions } from "./open-sessions.js";
@@ -38,6 +40,7 @@ import { TransferRules } from "./transfer-rules.js";
     { provide: OpenSessions, useClass: PrismaOpenSessions },
     { provide: PublishedEvents, useClass: PrismaPublishedEvents },
     { provide: OfferQuotas, useClass: PrismaOfferQuotas },
+    { provide: EventNotices, useClass: PrismaEventNotices },
     { provide: TransferRules, useClass: PrismaTransferRules },
     { provide: ResaleRules, useClass: PrismaResaleRules },
     { provide: EventTicketTypes, useClass: PrismaEventTicketTypes },
@@ -53,6 +56,7 @@ import { TransferRules } from "./transfer-rules.js";
     OpenSessions,
     PublishedEvents,
     OfferQuotas,
+    EventNotices,
     TransferRules,
     ResaleRules,
     EventTicketTypes,

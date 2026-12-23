@@ -142,7 +142,7 @@ export function detailsCorrected(
   seenVersion: number,
 ): DetailsCorrection | null {
   const before = state.content.details;
-  const details = checkedDetails(input, idsOf(choices));
+  const details = checkedDetails(input, idsOf(choices), state.content.details);
   const changes = detailsChanges(before, details);
   if (changes === null) {
     return null;

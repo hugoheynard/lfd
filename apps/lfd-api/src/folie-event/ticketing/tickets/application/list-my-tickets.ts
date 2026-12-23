@@ -7,6 +7,7 @@ import type {
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
+import { EventNotices } from "../../../programme/channels/index.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import { TicketResaleViews } from "../../resale/application/ticket-resale-views.js";
@@ -40,6 +41,7 @@ export class ListMyTicketsHandler implements IQueryHandler<
     private readonly holders: HolderTicketsReader,
     private readonly transfers: TicketTransferViews,
     private readonly resales: TicketResaleViews,
+    private readonly notices: EventNotices,
     private readonly clock: Clock,
   ) {}
 
@@ -54,9 +56,14 @@ export class ListMyTicketsHandler implements IQueryHandler<
     const at = this.clock.now();
     const transfers = await this.transfers.of(found, at);
     const resales = await this.resales.of(found, at);
+    // Un détenteur n'a de billets que d'une soirée.
+    const [first] = found.tickets;
+    const notice = first === undefined ? null : await this.notices.of(first.eventId);
     return {
       holderName: found.holderName,
       language: found.language,
+      minimumAge: notice?.minimumAge ?? null,
+      entryConditions: notice?.entryConditions ?? null,
       received: found.holder.kind === "transfer",
       tickets: found.tickets.map((ticket) =>
         this.viewOf(ticket, transfers.get(ticket.id) ?? null, resales.get(ticket.id) ?? null),

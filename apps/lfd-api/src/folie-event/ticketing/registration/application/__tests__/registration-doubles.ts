@@ -70,6 +70,8 @@ export function publishedEvent(): PublishedEvent {
     title: open.title,
     text: null,
     posterUrl: null,
+    minimumAge: null,
+    entryConditions: null,
     venue: {
       name: "La Terrasse",
       line1: "",

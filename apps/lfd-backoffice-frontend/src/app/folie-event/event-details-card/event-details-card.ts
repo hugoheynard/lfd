@@ -17,6 +17,7 @@ import {
   FoldElementTitleComponent,
   FoldInputComponent,
   FoldListboxComponent,
+  FoldNumberInputComponent,
   FoldTimeComponent,
 } from 'fold-ng';
 
@@ -38,6 +39,8 @@ interface DetailsDraft {
   readonly opensTime: string;
   readonly venueId: string | null;
   readonly themeId: string | null;
+  readonly minimumAge: number | null;
+  readonly entryConditions: TextDraft;
 }
 
 /** **La fiche** : titre, texte, affiche, adresse, ouverture, lieu et thème. */
@@ -52,6 +55,7 @@ interface DetailsDraft {
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldListboxComponent,
+    FoldNumberInputComponent,
     FoldTimeComponent,
     PosterField,
     TextFields,
@@ -131,6 +135,8 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
     opensTime: event.opensAt?.time ?? '',
     venueId: event.venue?.id ?? null,
     themeId: event.theme?.id ?? null,
+    minimumAge: event.minimumAge,
+    entryConditions: textDraftOf(event.entryConditions),
   };
 }
 
@@ -148,5 +154,7 @@ function payloadOf(draft: DetailsDraft): Omit<CorrectFolieEventEventPayload, 've
     opensAt: day === '' ? null : { day, time },
     venueId,
     themeId,
+    minimumAge: draft.minimumAge,
+    entryConditions: optionalTextOf(draft.entryConditions),
   };
 }

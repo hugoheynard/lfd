@@ -53,6 +53,8 @@ function trialEvent(slug: string): FolieEventPublicEventView {
     title: { fr: number === undefined ? "La Soirée d'essai" : `Soirée numéro ${number}.` },
     text: { fr: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.' },
     posterUrl: '/affiche-essai.svg',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.\nPas de gros sac.' },
     venue: {
       name: 'Le Chalet imaginaire',
       line1: '1 rue des Essais',
@@ -168,6 +170,8 @@ function trialTickets(received: boolean): FolieEventPublicTicketsView {
   const { title, sessions, venue } = trialEvent(EVENT);
   return {
     holderName: received ? RECIPIENT : 'Ana Essai',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
     language: 'fr',
     received,
     tickets: [
@@ -222,6 +226,8 @@ function resale(request: Request): Response | null {
   const { title, sessions } = trialEvent(EVENT);
   const view: FolieEventPublicTicketsView = {
     holderName: 'Ana Essai',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
     language: 'fr',
     received: false,
     tickets: [

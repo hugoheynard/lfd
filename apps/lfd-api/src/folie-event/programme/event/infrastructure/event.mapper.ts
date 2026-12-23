@@ -15,6 +15,7 @@ import type { EventSnapshot } from "../domain/entities/event.js";
 import type { Session } from "../domain/entities/session-list.js";
 import type { PriceStep } from "../domain/entities/price-ladder.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
+import { entryColumns, readEntryRules } from "./entry-columns.js";
 import {
   paymentColumns,
   readPayment,
@@ -63,6 +64,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     opensAt: row.opensAt,
     venueId: row.venueId,
     themeId: row.themeId,
+    ...readEntryRules(row, "event"),
     sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
@@ -113,6 +115,7 @@ export function eventColumns(event: EventSnapshot) {
     opensAt: event.opensAt,
     venueId: event.venueId,
     themeId: event.themeId,
+    ...entryColumns(event),
     offerQuota: event.offerQuota,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,

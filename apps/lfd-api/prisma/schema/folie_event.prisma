@@ -111,6 +111,10 @@ model FolieEventEvent {
   posterUrl              String?                   @map("poster_url")
   /// Quand la page publiée devient visible ; `null` : tout de suite.
   opensAt                DateTime?                 @map("opens_at") @db.Timestamptz(3)
+  /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
+  minimumAge             Int?                      @map("minimum_age")
+  /// `{ fr, en? }`, ou `null`.
+  entryConditions        Json?                     @map("entry_conditions")
   venueId                String?                   @map("venue_id")
   themeId                String?                   @map("theme_id")
   status                 FolieEventEventStatus     @default(draft)
@@ -303,6 +307,10 @@ model FolieEventRecurringEvent {
   capacity           Int
   /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.
   opensMinutesBefore Int?                            @map("opens_minutes_before")
+  /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
+  minimumAge             Int?                      @map("minimum_age")
+  /// `{ fr, en? }`, ou `null`.
+  entryConditions        Json?                     @map("entry_conditions")
   /// Le taux de TVA des tarifs, en pourcentage (`5.5`) ; `null` : chaque tarif payant porte le sien. De 0 à 100 (en SQL).
   vatRatePercent     Decimal?                        @map("vat_rate_percent") @db.Decimal(5, 2)
   /// La durée d'une sélection, de 5 à 30 minutes (en SQL).

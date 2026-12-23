@@ -16,6 +16,22 @@
         [value]="draft().venueId"
         (selectionChange)="set({ venueId: $event })"
       />
+      <fold-number-input
+        label="Âge minimum"
+        hint="Annoncé au public ; c’est la porte qui le contrôle. Vide : aucun."
+        optional
+        integer
+        [min]="1"
+        [max]="99"
+        [value]="draft().minimumAge"
+        (valueChange)="set({ minimumAge: $event })"
+      />
+      <app-fe-text-fields
+        label="Conditions d’entrée"
+        multiline
+        [value]="draft().entryConditions"
+        (valueChange)="set({ entryConditions: $event })"
+      />
     </div>
   </fold-card>
 

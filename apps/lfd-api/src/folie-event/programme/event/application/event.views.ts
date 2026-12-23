@@ -37,6 +37,8 @@ export function eventView(record: EventRecord): FolieEventEventView {
   return {
     ...eventSummaryView(record),
     text: event.text,
+    minimumAge: event.minimumAge,
+    entryConditions: event.entryConditions,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),

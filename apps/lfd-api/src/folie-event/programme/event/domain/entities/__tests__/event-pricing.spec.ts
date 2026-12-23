@@ -8,6 +8,7 @@ import { missingContent } from "../publishability.js";
 import { NO_SEATS_IN_USE } from "../seats-in-use.js";
 import type { TicketTypeInput } from "../ticket-type-list.js";
 import { resolveVatRate } from "../vat-resolution.js";
+import { NO_ENTRY_RULES } from "../../value-objects/entry-rules.js";
 
 // Les dates sont le sujet : elles ne se comparent qu'entre elles, jamais à l'horloge.
 const DAY = "2026-03-20";
@@ -250,7 +251,7 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
     }
     const { sessions, ticketTypes } = event.toPersistence();
     return {
-      details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png" },
+      details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
       sessions,
       ticketTypes,
       payment: event.payment,
@@ -295,7 +296,7 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
     const { ticketTypes } = event.toPersistence();
     expect(
       missingContent({
-        details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png" },
+        details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
         sessions: [],
         ticketTypes,
         payment: DEFAULT_PAYMENT,

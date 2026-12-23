@@ -26,6 +26,8 @@ function content(prefix: string, capacity = 500): EventContent {
       title: { fr: "Les jeudis" },
       text: null,
       posterUrl: "jeudi.png",
+      minimumAge: null,
+      entryConditions: null,
       slug: `${prefix}-slug`,
       opensAt: null,
       venueId: "v1",

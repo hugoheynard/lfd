@@ -60,6 +60,9 @@ export const eventDetailsSchema = z.strictObject({
   opensAt: momentSchema.nullable(),
   venueId: choiceId,
   themeId: choiceId,
+  /** Absents : ceux de l'événement (`EntryRulesInput`). */
+  minimumAge: z.number().nullable().optional(),
+  entryConditions: localizedInputSchema.nullable().optional(),
 }) satisfies z.ZodType<CorrectFolieEventEventPayload>;
 export type EventDetailsBody = z.infer<typeof eventDetailsSchema>;
 

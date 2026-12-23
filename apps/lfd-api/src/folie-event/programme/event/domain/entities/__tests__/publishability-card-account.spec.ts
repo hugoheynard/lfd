@@ -6,6 +6,7 @@ import {
   type PublicationConditions,
 } from "../publishability.js";
 import { NO_SEATS_IN_USE } from "../seats-in-use.js";
+import { NO_ENTRY_RULES } from "../../value-objects/entry-rules.js";
 
 // Les dates ne se comparent qu'entre elles.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -50,7 +51,7 @@ function content(priceCents: number) {
   event.setPayment(PAYMENT, 2, []);
   const { sessions, ticketTypes } = event.toPersistence();
   return {
-    details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png" },
+    details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
     sessions,
     ticketTypes,
     payment: event.payment,

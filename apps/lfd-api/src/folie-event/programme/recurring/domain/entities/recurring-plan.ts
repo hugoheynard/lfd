@@ -31,11 +31,13 @@ type Plain = Pick<
   | "doorsMinutesBefore"
   | "capacity"
   | "opensMinutesBefore"
+  | "minimumAge"
 >;
 
 /** Ce qui a changé. Les tarifs se disent en mots, le lieu et les thèmes par identifiant. */
 export type PlanChanges = { readonly [K in keyof Plain]?: Change<Plain[K]> } & {
   readonly title?: Change<LocalizedText>;
+  readonly entryConditions?: Change<LocalizedText | null>;
   readonly venueId?: Change<string>;
   readonly rotation?: Change<readonly string[]>;
   readonly ticketTypes?: Change<readonly string[]>;
@@ -94,6 +96,10 @@ export function planChanges(from: RecurringPlan, to: RecurringPlan): PlanChanges
     ...plainChange("doorsMinutesBefore", a, b),
     ...plainChange("capacity", a, b),
     ...plainChange("opensMinutesBefore", a, b),
+    ...plainChange("minimumAge", a, b),
+    ...(sameText(a.entryConditions, b.entryConditions)
+      ? {}
+      : { entryConditions: { from: a.entryConditions, to: b.entryConditions } }),
     ...(from.venueId === to.venueId ? {} : { venueId: { from: from.venueId, to: to.venueId } }),
     ...(sameList(from.rotation, to.rotation)
       ? {}

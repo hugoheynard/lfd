@@ -52,6 +52,8 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: VENUE.id,

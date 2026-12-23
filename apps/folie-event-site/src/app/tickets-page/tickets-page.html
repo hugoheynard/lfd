@@ -5,6 +5,7 @@
   } @else if (token(); as access) {
     @if (view(); as mine) {
       <p>Au nom de {{ mine.holderName }}</p>
+      <app-entry-rules [minimumAge]="mine.minimumAge" [conditions]="mine.entryConditions" />
       @for (ticket of mine.tickets; track ticket.id) {
         <app-ticket-card
           [ticket]="ticket"

@@ -17,6 +17,8 @@ const EVENING: FolieEventPublicEventView = {
   title: { fr: 'La Soirée' },
   text: null,
   posterUrl: null,
+  minimumAge: null,
+  entryConditions: null,
   venue: null,
   sessions: [
     {

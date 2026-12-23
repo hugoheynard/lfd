@@ -47,6 +47,8 @@ export function dateContent(
       slug: date.slug,
       opensAt: before(settings.opensMinutesBefore),
       venueId,
+      minimumAge: settings.minimumAge,
+      entryConditions: settings.entryConditions,
     },
     sessions,
     ticketTypes: settings.ticketTypes.map(

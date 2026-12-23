@@ -110,6 +110,9 @@ export interface FolieEventRecurringEventView
   /** Dans l'ordre ; un seul thème vaut pour toute la période. */
   readonly rotation: readonly FolieEventNamedChoice[];
   readonly ticketTypes: readonly FolieEventTicketTemplateView[];
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventText | null;
   /** Ce que chaque date recopie. */
   readonly payment: FolieEventPaymentSettings;
 }
@@ -181,6 +184,9 @@ export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
   /** La rotation ; vide, aucune date n'a de thème. */
   readonly themeIds: readonly string[];
   readonly ticketTypes: readonly FolieEventTicketTemplateInput[];
+  /** Absents, les deux gardent leur valeur ; `null` les efface. */
+  readonly minimumAge?: number | null | undefined;
+  readonly entryConditions?: FolieEventTextInput | null | undefined;
   /** Absent : le rendez-vous garde les siens. */
   readonly payment?: FolieEventPaymentSettings | undefined;
 }

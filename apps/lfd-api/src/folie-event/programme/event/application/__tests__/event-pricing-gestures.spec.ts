@@ -53,6 +53,8 @@ function draft({ status, priceCents, payment }: Shape = DRAFT): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: status === "draft" ? null : "affiche.png",
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: status === "draft" ? null : "v1",
