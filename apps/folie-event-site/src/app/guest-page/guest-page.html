@@ -1,0 +1,83 @@
+<main>
+  <h1>Votre soirée</h1>
+  @if (!inBrowser()) {
+    <fold-loading />
+  } @else if (token(); as access) {
+    @if (view(); as mine) {
+      <fold-card>
+        <div class="block">
+          <h2>{{ mine.eventTitle.fr }}</h2>
+          <p>{{ moment(mine.startsAt) }}</p>
+          @if (mine.venueName; as venue) {
+            <p>{{ venue }}</p>
+          }
+        </div>
+      </fold-card>
+
+      @if (mine.open) {
+        <p data-deadline>Vous pouvez tout changer jusqu’au {{ moment(mine.closesAt) }}.</p>
+      } @else {
+        <fold-callout data-closed>
+          Les changements en ligne sont terminés depuis le {{ moment(mine.closesAt) }}. L’équipe
+          peut encore changer : écrivez à l’organisateur.
+        </fold-callout>
+      }
+
+      <fold-card>
+        @if (mine.open) {
+          <form (submit)="$event.preventDefault(); saveName(access)">
+            <h2>Votre nom</h2>
+            <fold-input label="Nom" size="lg" autocomplete="name" required [(value)]="name" />
+            @if (naming.refusal(); as message) {
+              <fold-callout variant="alert" announce data-name-refusal>{{ message }}</fold-callout>
+            } @else if (nameSaved() && !nameReady()) {
+              <fold-callout variant="success" announce data-name-saved>
+                Votre nom est enregistré.
+              </fold-callout>
+            }
+            <button
+              foldButton
+              type="submit"
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="!nameReady()"
+              [loading]="naming.busy()"
+              data-save-name
+            >
+              Enregistrer mon nom
+            </button>
+          </form>
+        } @else {
+          <div class="block">
+            <h2>Votre nom</h2>
+            <p>{{ mine.name ?? 'Pas encore donné' }}</p>
+          </div>
+        }
+      </fold-card>
+
+      <app-allergy-answer
+        [token]="access"
+        [options]="mine.allergyOptions"
+        [answeredAt]="mine.answeredAt"
+        [open]="mine.open"
+        (changed)="reload()"
+      />
+    } @else if (dead()) {
+      <fold-callout variant="alert" announce data-dead>
+        Ce lien ne s’ouvre plus : demandez-en un nouveau à la personne qui a acheté les billets.
+      </fold-callout>
+    } @else if (failure() === null) {
+      <fold-loading />
+    }
+    @if (failure(); as message) {
+      <fold-callout variant="alert" announce data-failure>{{ message }}</fold-callout>
+      <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">
+        Réessayer
+      </button>
+    }
+  } @else {
+    <fold-callout data-no-link>
+      Ouvrez le lien que vous avez reçu, en entier : c’est lui qui affiche votre page.
+    </fold-callout>
+  }
+</main>

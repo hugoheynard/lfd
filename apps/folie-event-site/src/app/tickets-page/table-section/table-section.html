@@ -1,0 +1,79 @@
+@if (view(); as table) {
+  <section aria-labelledby="table-title">
+    <h2 id="table-title">Votre table</h2>
+    @if (table.open) {
+      <p data-deadline>Vous pouvez tout changer jusqu’au {{ deadline() }}.</p>
+    } @else {
+      <fold-callout data-closed>
+        Les changements en ligne sont terminés depuis le {{ deadline() }}. L’équipe peut encore
+        changer : écrivez à l’organisateur.
+      </fold-callout>
+    }
+
+    <fold-card>
+      <div class="block">
+        <h3>Qui vient ?</h3>
+        @if (table.open) {
+          <p>Donnez d’abord le nom, puis envoyez à chacun son lien personnel.</p>
+        }
+        <ul>
+          @for (row of guests(); track row.guest.ticketId) {
+            <li>
+              <app-guest-row
+                [token]="token()"
+                [guest]="row.guest"
+                [ticketLabel]="row.ticketLabel"
+                [evening]="evening()"
+                [open]="table.open && !row.entered"
+                [servesMeal]="table.servesMeal"
+                (changed)="reload()"
+              />
+            </li>
+          }
+        </ul>
+      </div>
+    </fold-card>
+
+    <fold-card>
+      <div class="block">
+        <app-invite-friends
+          [token]="token()"
+          [code]="table.code"
+          [evening]="evening()"
+          [open]="table.open"
+          (changed)="reload()"
+        />
+        <app-join-friends
+          [token]="token()"
+          [open]="table.open"
+          [partySize]="table.partySize"
+          [request]="table.request"
+          (changed)="reload()"
+        />
+      </div>
+    </fold-card>
+
+    <fold-card>
+      <app-celebration-note
+        [token]="token()"
+        [celebration]="table.celebration"
+        [guests]="celebrated()"
+        [open]="table.open"
+        (changed)="reload()"
+      />
+    </fold-card>
+  </section>
+}
+@if (failure(); as message) {
+  <fold-callout variant="alert" announce data-table-failure>{{ message }}</fold-callout>
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    (click)="reload()"
+    data-table-retry
+  >
+    Recharger la table
+  </button>
+}

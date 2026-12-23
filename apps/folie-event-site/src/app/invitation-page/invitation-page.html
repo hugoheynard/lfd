@@ -1,0 +1,26 @@
+<main>
+  <h1>Un ami vous invite à sa table</h1>
+  @if (!inBrowser()) {
+    <fold-loading />
+  } @else if (spelled(); as code) {
+    <fold-card>
+      <div class="block">
+        <p>Votre code</p>
+        <p class="code" data-code>{{ code }}</p>
+        <app-share-text [text]="code" copyLabel="Copier le code" [shareable]="false" />
+      </div>
+    </fold-card>
+    <ol>
+      <li>Prenez votre billet pour la même soirée.</li>
+      <li>Ouvrez « Mes billets » par le lien reçu par e-mail.</li>
+      <li>Entrez ce code dans « Rejoindre des amis ».</li>
+    </ol>
+    <p>Gardez le message de votre ami : il contient le code.</p>
+    <p>C’est un souhait : l’équipe décide des places.</p>
+    <a routerLink="/billets/retrouver">J’ai déjà un billet, mais plus l’e-mail</a>
+  } @else {
+    <fold-callout data-no-code>
+      Ce lien est incomplet. Demandez le code à la personne qui vous invite.
+    </fold-callout>
+  }
+</main>

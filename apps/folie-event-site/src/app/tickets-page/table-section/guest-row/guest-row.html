@@ -1,0 +1,128 @@
+<h4 #heading tabindex="-1">{{ guest().name ?? 'Pas encore de nom' }}</h4>
+<p class="ticket">{{ ticketLabel() }}</p>
+
+@if (open()) {
+  @if (mode(); as current) {
+    <form (submit)="$event.preventDefault(); save(current)">
+      @if (current === 'someone-else') {
+        <fold-callout variant="warning" data-warning>
+          @if (servesMeal()) {
+            Si {{ guest().name }} a répondu pour le repas, sa réponse s’efface.
+          }
+          Son lien personnel ne marchera plus.
+        </fold-callout>
+      }
+      <fold-input
+        label="Nom"
+        size="lg"
+        autocomplete="off"
+        required
+        [autofocus]="true"
+        [(value)]="name"
+      />
+      @if (sameName()) {
+        <fold-callout variant="warning" announce data-same-name>
+          C’est le même nom. Ajoutez une initiale, pour distinguer les deux personnes.
+        </fold-callout>
+      }
+      <fold-input
+        label="E-mail"
+        type="email"
+        size="lg"
+        autocomplete="off"
+        optional
+        [hint]="
+          current === 'correction'
+            ? 'Laissé vide, l’adresse déjà donnée s’efface.'
+            : 'Rien n’est envoyé à cette adresse : c’est vous qui envoyez le lien.'
+        "
+        [(value)]="email"
+      />
+      @if (naming.refusal(); as message) {
+        <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      }
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!ready()"
+          [loading]="naming.busy()"
+          data-save-name
+        >
+          Enregistrer
+        </button>
+        <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+          Annuler
+        </button>
+      </div>
+    </form>
+  } @else if (guest().name === null) {
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      intent="neutral"
+      (click)="start('first')"
+      data-first-name
+    >
+      Dire qui vient
+    </button>
+    <p class="help">Son lien personnel se crée ensuite.</p>
+  } @else {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        (click)="start('correction')"
+        data-correct
+      >
+        Corriger le nom
+      </button>
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        (click)="start('someone-else')"
+        data-someone-else
+      >
+        Une autre personne vient
+      </button>
+    </div>
+    @if (message(); as text) {
+      <p>Le lien de {{ guest().name }} est prêt. Envoyez-le à cette personne seulement.</p>
+      <app-share-text [text]="text" />
+      <fold-inline-confirm
+        message="Le lien déjà envoyé ne marchera plus."
+        intent="warning"
+        size="md"
+        [labels]="{ confirm: 'Refaire le lien', cancel: 'Garder' }"
+        [loading]="linking.busy()"
+        (confirmed)="createLink()"
+      >
+        <button foldButton type="button" emphasis="outline" intent="neutral" data-renew-link>
+          Refaire le lien
+        </button>
+      </fold-inline-confirm>
+    } @else {
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        [loading]="linking.busy()"
+        (click)="createLink()"
+        data-create-link
+      >
+        Envoyer son lien
+      </button>
+      <p class="help">Si un lien est déjà parti, il ne marchera plus : le nouveau le remplace.</p>
+    }
+    @if (linking.refusal(); as message) {
+      <fold-callout variant="alert" announce data-link-refusal>{{ message }}</fold-callout>
+    }
+  }
+}

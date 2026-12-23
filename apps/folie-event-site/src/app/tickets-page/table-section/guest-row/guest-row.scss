@@ -1,0 +1,34 @@
+:host {
+  --fold-button-min-height: 2.75rem;
+}
+
+:host,
+form {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+button,
+fold-inline-confirm {
+  justify-self: start;
+}
+
+h4,
+p {
+  margin: 0;
+}
+
+h4 {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.ticket,
+.help {
+  color: var(--fold-color-text-secondary);
+}

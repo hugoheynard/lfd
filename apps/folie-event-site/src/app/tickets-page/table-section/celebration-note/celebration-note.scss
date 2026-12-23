@@ -1,0 +1,36 @@
+:host {
+  --fold-button-min-height: 2.75rem;
+}
+
+:host,
+form,
+.noted {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+.noted {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fold-text-base);
+}
+
+.help {
+  color: var(--fold-color-text-secondary);
+}

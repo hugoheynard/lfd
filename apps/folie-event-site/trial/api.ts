@@ -13,6 +13,7 @@ import {
 } from '../../lfd-api/container/published-event-pages';
 
 import { purchase } from './purchase';
+import { seating } from './table';
 
 /**
  * L'API d'essai. Elle passe par le **vrai** point d'entrée de `lfd-api`
@@ -146,6 +147,9 @@ function personal(request: Request, pathname: string): Response | null {
   if (request.headers.get(FOLIE_EVENT_ACCESS_HEADER) !== ACCESS) {
     return Response.json({ message: 'Ce billet est introuvable.' }, { status: 404 });
   }
+  if (pathname.endsWith('/table')) {
+    return Response.json({ message: 'Pas de table pour ces billets.' }, { status: 404 });
+  }
   if (request.method === 'POST') {
     returned = true;
     return new Response(null, { status: 204 });
@@ -161,6 +165,10 @@ async function invented(request: Request): Promise<Response> {
   const bought = await purchase(request, pathname, TRIAL_PRICE_CENTS);
   if (bought !== null) {
     return bought;
+  }
+  const seated = await seating(request, pathname);
+  if (seated !== null) {
+    return seated;
   }
   const mine = personal(request, pathname);
   if (mine !== null) {

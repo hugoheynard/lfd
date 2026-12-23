@@ -159,6 +159,19 @@ describe('servir une page', () => {
     expect(w.asked).toEqual([]);
   });
 
+  it.each(['/convive', '/invitation'])('%s : la même page vide pour tous', async (path) => {
+    const w = world();
+    const first = await w.visit(path);
+    const second = await w.visit(`${path}?jeton=x`, {
+      headers: { 'x-folie-event-guest': 'jeton', cookie: 'a=b' },
+    });
+    expect(await second.text()).toBe(await first.text());
+    expect(second.headers.get('cache-control')).toBe('no-store');
+    expect(second.headers.get('x-robots-tag')).toBe('noindex');
+    expect(w.rendered).toEqual([path]);
+    expect(w.asked).toEqual([]);
+  });
+
   it('refuse une écriture', async () => {
     expect((await world().visit('/evenements/soiree', { method: 'POST' })).status).toBe(405);
   });

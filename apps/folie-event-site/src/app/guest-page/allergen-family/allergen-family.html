@@ -1,0 +1,24 @@
+<fold-checkbox
+  [checked]="whole()"
+  (checkedChange)="toggled.emit({ kind: 'category', key: family().key })"
+>
+  <span class="tick">{{ family().label }}</span>
+</fold-checkbox>
+@if (detailed() && !whole()) {
+  <fold-disclosure #details="foldDisclosure">
+    <span summary class="summary">Préciser : {{ family().label }}</span>
+    <!-- Fermé, le panneau de fold garde son contenu atteignable au clavier : il n'existe qu'ouvert. -->
+    @if (details.open()) {
+      <div class="entries">
+        @for (entry of family().entries; track entry.code) {
+          <fold-checkbox
+            [checked]="isChosen(entry.code)"
+            (checkedChange)="toggled.emit({ kind: 'entry', key: entry.code })"
+          >
+            <span class="tick">{{ entry.label }}</span>
+          </fold-checkbox>
+        }
+      </div>
+    }
+  </fold-disclosure>
+}

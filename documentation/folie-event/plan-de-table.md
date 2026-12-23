@@ -2,7 +2,7 @@
 
 > 🟨 **T0 à T3 sont bâtis** (2026-12-23), serveur et back-office ; **T4 et T6 le sont
 > côté serveur** (§ 11 ter). Tout est sur `feat/folie-event-seating`, rien n'est
-> déployé, les écrans du site (T5) ne sont pas bâtis. 🔴 Aucune allergie réelle avant
+> déployé ; les écrans du site (T5) sont bâtis, éprouvés en local seulement (§ 12). 🔴 Aucune allergie réelle avant
 > l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
@@ -485,12 +485,46 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 
 ## 12. Les écrans
 
-| Écran                                      | Où                            | Dépend du site public |
-| ------------------------------------------ | ----------------------------- | --------------------- |
-| Salles d'un lieu, éditeur de salle         | back-office, `lieux`          | non                   |
-| Plan de table d'une séance                 | back-office, `evenements/:id` | non                   |
-| Fiche de service, imprimable               | back-office                   | non                   |
-| « Qui vient ? », code de tablée, allergies | site public ; serveur prêt    | **oui**               |
+| Écran                              | Où                            | Dépend du site public |
+| ---------------------------------- | ----------------------------- | --------------------- |
+| Salles d'un lieu, éditeur de salle | back-office, `lieux`          | non                   |
+| Plan de table d'une séance         | back-office, `evenements/:id` | non                   |
+| Fiche de service, imprimable       | back-office                   | non                   |
+| « Votre table », sous les billets  | site public, `/billets`       | **oui**               |
+| Page d'un convive                  | site public, `/convive`       | **oui**               |
+| Invitation d'un ami                | site public, `/invitation`    | **oui**               |
+
+### Les écrans du client, tels qu'ils sont bâtis
+
+Code : `apps/folie-event-site/src/app/{tickets-page/table-section,guest-page,invitation-page,shared/table}/`.
+
+- **« Votre table »** n'apparaît que si la soirée a un plan : un 404 n'affiche rien. Elle
+  porte « Qui vient ? », « Inviter des amis », « Rejoindre des amis » et « On fête quelque
+  chose ? ». La date limite passée, tout se lit et rien ne se change.
+- **Le nom d'abord, le lien ensuite** : un billet sans nom ne propose pas de lien, parce que
+  dire qui vient tue le lien déjà envoyé. Le même nom pour « une autre personne » est refusé
+  à l'écran, qui demande une initiale : l'API y lirait la même personne (§ 11 bis).
+- **Le code d'un ami** arrive par `/invitation#<code>`. La page l'explique et le garde le temps
+  de l'onglet (`sessionStorage`) : il préremplit « Rejoindre des amis » dans ce même onglet, et
+  n'est jamais envoyé sans un appui. Si les billets s'ouvrent dans un autre onglet, l'ami
+  recopie le code du message.
+- **La page du convive** montre la soirée, son nom et la date de sa réponse, jamais son contenu.
+  Ni tablée, ni célébration, ni QR, ni commande. Quand rien ne se demande, seule une réponse
+  déjà donnée s'y efface.
+- **Une réponse sur les allergies** ne part d'aucun choix coché d'avance, ne se garde nulle part
+  dans le navigateur, et le formulaire se vide après l'envoi et quand on quitte la page.
+- **Éprouvé en local** par `trial:check`, contre une API d'essai où les allergies en ligne sont
+  ouvertes ; ni contre la vraie API, ni sous WebKit.
+
+**Ce que les contrats ne permettent pas encore :**
+
+- 🔴 **« A répondu » ne s'affiche pas** : `FolieEventTableView` ne dit pas si les réponses en ligne
+  sont ouvertes, et l'acheteur relancerait un ami qui ne peut pas répondre.
+- **Corriger un nom efface l'e-mail déjà donné** si on ne le redonne pas : la vue ne le rend pas.
+  L'écran le dit.
+- **Rien ne dit qu'un lien est déjà parti** : l'écran prévient donc à chaque création.
+- **Sans plan de table, « Qui vient ? » n'apparaît pas** : la vue des billets ne porte pas le nom
+  attribué, alors que l'API accepte le geste pour toute soirée.
 
 ## 13. Les lots
 
@@ -501,7 +535,7 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 | T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                            | **placer une soirée**, demandes reçues par téléphone |
 | T3 ✅ | Allergies (la liste vient du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement (§ 11 bis) | **servir un dîner**                                  |
 | T4 🟨 | Routes publiques : code et demandes, lien d'un convive, allergies                                                                 | brancher le site                                     |
-| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                                     | laisser les clients faire seuls                      |
+| T5 🟨 | Écrans du site public (§ 12), bâtis et éprouvés en local ; « a répondu » attend le contrat                                        | laisser les clients faire seuls                      |
 | T6 🟨 | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                       | accueillir plus vite                                 |
 
 T4 et T6 sont bâtis côté serveur (§ 11 ter). T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie

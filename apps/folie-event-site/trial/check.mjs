@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from '@playwright/test';
 
 import { buy, stubStripe } from './stripe-stub.mjs';
+import { askPersonalPages, seatAndAnswer } from './table-check.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATE = fileURLToPath(new URL('../.wrangler/trial-check', import.meta.url));
@@ -233,6 +234,8 @@ async function askBrowser(name, type) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const complaints = [];
   page.on('console', (message) => {
+    // Une soirée sans plan de table répond 404 ; le navigateur le note lui-même.
+    if (message.location().url.endsWith('/public/tickets/table')) return;
     if (message.type() === 'error' || message.type() === 'warning') complaints.push(message.text());
   });
   page.on('pageerror', (error) => complaints.push(String(error)));
@@ -263,6 +266,7 @@ async function askBrowser(name, type) {
   await book(page, name);
   await openTickets(page, name);
   await purchase(page, name);
+  await seatAndAnswer(browser, ORIGIN, name, check);
   check(
     `${name} : aucune erreur en console (hydratation, politique de contenu)`,
     complaints.length === 0,
@@ -312,6 +316,7 @@ rmSync(STATE, { recursive: true, force: true });
 const trial = await start();
 try {
   await askServer();
+  await askPersonalPages(ORIGIN, check);
   await askManyRenders();
   await askBrowser('Chromium', chromium);
   await askBrowser('WebKit', webkit);

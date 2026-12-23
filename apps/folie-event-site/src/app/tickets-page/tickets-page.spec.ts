@@ -51,6 +51,11 @@ async function holding(...tickets: FolieEventPublicTicketView[]) {
   const page = open(TOKEN);
   const view: FolieEventPublicTicketsView = { holderName: 'Ana Lopez', language: 'fr', tickets };
   page.http.expectOne(API).flush(view);
+  // Une soirée sans plan de table : la section ne montre rien.
+  await vi.waitFor(() => {
+    TestBed.tick();
+    page.http.expectOne(`${API}/table`).flush(null, { status: 404, statusText: 'Not Found' });
+  });
   await page.fixture.whenStable();
   const click = async (selector: string) => {
     page.host.querySelector<HTMLButtonElement>(selector)?.click();

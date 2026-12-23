@@ -8,6 +8,7 @@ import { FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent } 
 import { Gesture } from '../shared/gesture';
 import { accessHeaders, PUBLIC_API, PublicApi } from '../shared/public-api';
 import { refusalOf } from '../shared/refusal';
+import { TableSection } from './table-section/table-section';
 import { TicketCard } from './ticket-card/ticket-card';
 
 /** Laisse au navigateur le temps de prendre le fichier avant de libérer l'adresse. */
@@ -26,6 +27,7 @@ const RELEASE_AFTER_MS = 60_000;
     FoldCalloutComponent,
     FoldLoadingStateComponent,
     RouterLink,
+    TableSection,
     TicketCard,
   ],
   templateUrl: './tickets-page.html',

@@ -25,6 +25,16 @@ export const routes: Routes = [
       import('./lost-tickets-page/lost-tickets-page').then((m) => m.LostTicketsPage),
   },
   {
+    path: 'invitation',
+    title: 'Une invitation — Folie Event',
+    loadComponent: () => import('./invitation-page/invitation-page').then((m) => m.InvitationPage),
+  },
+  {
+    path: 'convive',
+    title: 'Votre soirée — Folie Event',
+    loadComponent: () => import('./guest-page/guest-page').then((m) => m.GuestPage),
+  },
+  {
     path: '**',
     loadComponent: () => import('./missing-page/missing-page').then((m) => m.MissingPage),
   },

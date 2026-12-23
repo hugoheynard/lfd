@@ -1,0 +1,110 @@
+@if (options() !== null || received() || done() !== null) {
+  <h2 #heading tabindex="-1">{{ options() === null ? 'Votre réponse' : 'Vos allergies' }}</h2>
+
+  @if (done() === 'erased') {
+    <fold-callout variant="success" announce data-erased>Votre réponse est effacée.</fold-callout>
+  }
+  @if (received()) {
+    <fold-callout variant="success" [announce]="done() === 'sent'" data-received>
+      Réponse reçue{{ receivedAt() === null ? '' : ' le ' + receivedAt() }}.
+    </fold-callout>
+    @if (options() !== null) {
+      <p>
+        Nous ne la montrons à personne ici, pas même à vous : un lien peut passer par d’autres
+        mains.
+      </p>
+    }
+    @if (!replacing()) {
+      <div class="actions">
+        @if (open() && options() !== null) {
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            (click)="replacing.set(true)"
+            data-replace
+          >
+            Remplacer ma réponse
+          </button>
+        }
+        <fold-inline-confirm
+          message="L’équipe ne la verra plus."
+          intent="danger"
+          size="md"
+          [labels]="{ confirm: 'Effacer', cancel: 'Garder' }"
+          [loading]="gesture.busy()"
+          (confirmed)="erase()"
+        >
+          <button foldButton type="button" emphasis="outline" intent="neutral" data-erase>
+            Effacer ma réponse
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+  } @else if (options() !== null && !open()) {
+    <p data-too-late>L’équipe peut encore noter vos allergies : écrivez à l’organisateur.</p>
+  }
+
+  @if (options(); as asked) {
+    @if (asking()) {
+      <form autocomplete="off" (submit)="$event.preventDefault(); send(asked)">
+        <app-choice-list
+          label="Avez-vous une allergie alimentaire ?"
+          [choices]="answers"
+          [(value)]="answer"
+        />
+        @if (answer() === 'declared') {
+          <div role="group" aria-label="Allergènes" class="families">
+            @for (family of asked.categories; track family.key) {
+              <app-allergen-family
+                [family]="family"
+                [chosen]="chosen()"
+                (toggled)="toggle($event)"
+              />
+            }
+          </div>
+          <fold-textarea
+            label="Une précision"
+            size="lg"
+            optional
+            hint="Par exemple : même en traces."
+            [(value)]="note"
+          />
+        }
+        @if (answer() !== null) {
+          <p data-consent-text>{{ asked.consentText }}</p>
+          <fold-checkbox required [(checked)]="consent" data-consent>
+            <span class="tick">J’ai lu ce texte et je donne mon accord</span>
+          </fold-checkbox>
+        }
+        <div class="actions">
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!ready()"
+            [loading]="gesture.busy()"
+            data-send
+          >
+            Envoyer ma réponse
+          </button>
+          @if (replacing()) {
+            <button
+              foldButton
+              type="button"
+              emphasis="outline"
+              intent="neutral"
+              (click)="stopReplacing()"
+            >
+              Garder ma réponse
+            </button>
+          }
+        </div>
+      </form>
+    }
+  }
+  @if (gesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+}

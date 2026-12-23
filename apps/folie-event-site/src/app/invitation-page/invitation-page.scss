@@ -1,0 +1,37 @@
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+h1,
+p,
+ol {
+  margin: 0;
+}
+
+.block {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+.code {
+  font-family: var(--fold-font-mono);
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: var(--fold-tracking-wide);
+}
+
+ol {
+  display: grid;
+  gap: var(--fold-space-sm);
+  padding-left: var(--fold-space-xl);
+}
+
+a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

@@ -1,0 +1,12 @@
+:host {
+  --fold-button-min-height: 2.75rem;
+
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

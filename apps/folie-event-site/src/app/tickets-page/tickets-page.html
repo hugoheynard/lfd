@@ -10,6 +10,7 @@
       } @empty {
         <fold-callout>Aucun billet pour ce lien.</fold-callout>
       }
+      <app-table-section [token]="access" [tickets]="mine.tickets" />
       @if (hasPaid()) {
         <div class="invoice">
           <button
