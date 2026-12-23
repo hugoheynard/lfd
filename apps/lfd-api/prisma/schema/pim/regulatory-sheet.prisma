@@ -281,17 +281,17 @@ model IngredientAllergen {
   /// `Cascade` : les déclarations d'un ingrédient effacé n'ont plus d'objet.
   ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
 
-  entryId String        @map("entry_id")
-  /// `Restrict` : un allergène cité par un ingrédient ne s'efface pas.
-  entry   AllergenEntry @relation(fields: [entryId], references: [id])
-
-  /// Le code de l'allergène, ce que toute lecture prend. Il remplacera `entry_id`,
-  /// encore écrit (`plan-les-allergenes-sortent-du-referentiel.md`, § 6).
+  /// Le code de l'allergène : ce qui le désigne, unique et gelé en base.
   entryCode String @map("entry_code")
+
+  /// L'ancien lien, que plus rien n'écrit ni ne lit ; il part au dernier passage
+  /// (`plan-les-allergenes-sortent-du-referentiel.md`, § 6).
+  entryId String?        @map("entry_id")
+  entry   AllergenEntry? @relation(fields: [entryId], references: [id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  @@id([ingredientId, entryId])
+  @@id([ingredientId, entryCode])
   @@index([entryId])
   @@map("ingredient_allergen")
   @@schema("pim")

@@ -46,7 +46,6 @@ const SERVED_ADAPTERS = [
   "catalogue/product/infrastructure/prisma-product-context-rates.reader.ts",
   "reference/ingredients/infrastructure/prisma-appellation.repository.ts",
   "reference/ingredients/infrastructure/prisma-ingredient.repository.ts",
-  "../allergens/infrastructure/prisma-allergen-entry-ids.reader.ts",
   "../allergens/infrastructure/prisma-allergen-catalogue.reader.ts",
 ] as const;
 

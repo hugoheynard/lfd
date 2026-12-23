@@ -369,7 +369,7 @@ describe("ce qu'une fiche cite", () => {
  * migration, pas contre une constante.
  *
  * Ce que seul ce niveau prouve : les codes GS1 sont bien en table, la liaison
- * les rattache par identifiant, et la clé étrangère `Cascade` emporte les
+ * les retient par leur code, et la clé étrangère `Cascade` emporte les
  * liaisons d'une matière effacée — trois choses qu'un double en mémoire ne peut
  * qu'imiter.
  */
@@ -385,30 +385,40 @@ describe("les allergènes d'un ingrédient", () => {
     expect((await ingredients())[0]?.allergens).toEqual(["SH", "UW"]);
   });
 
-  it("écrit le code et le lien, et la base refuse une ligne sans code", async () => {
+  it("n'écrit que le code, et la base refuse le même deux fois", async () => {
     await anIngredient("praline");
     const put = (codes: string[]) =>
       staff().put(`${INGREDIENTS}/praline/allergens`).send({ codes }).expect(200);
     const links = () =>
       ctx.prisma.ingredientAllergen.findMany({
-        orderBy: { entryId: "asc" },
+        orderBy: { entryCode: "asc" },
         select: { entryId: true, entryCode: true },
       });
     await put(["SH", "AM"]);
     expect(await links()).toEqual([
-      { entryId: "alg_AM", entryCode: "AM" },
-      { entryId: "alg_SH", entryCode: "SH" },
+      { entryId: null, entryCode: "AM" },
+      { entryId: null, entryCode: "SH" },
     ]);
 
     const { id } = await ctx.prisma.ingredient.findUniqueOrThrow({ where: { key: "praline" } });
     await expect(
-      ctx.prisma.$executeRaw`
-        INSERT INTO "pim"."ingredient_allergen" ("ingredient_id", "entry_id")
-        VALUES (${id}, 'alg_UW')`,
-    ).rejects.toThrow(/entry_code/u);
+      ctx.prisma.ingredientAllergen.create({ data: { ingredientId: id, entryCode: "SH" } }),
+    ).rejects.toThrow(/[Uu]nique constraint/u);
+  });
 
-    await put(["SH"]);
-    expect(await links()).toEqual([{ entryId: "alg_SH", entryCode: "SH" }]);
+  // Les lignes d'avant portent encore l'ancien lien ; elles se gardent et se retirent pareil.
+  it("garde puis retire une ligne qui porte encore l'ancien lien", async () => {
+    await anIngredient("praline");
+    const { id } = await ctx.prisma.ingredient.findUniqueOrThrow({ where: { key: "praline" } });
+    await ctx.prisma.ingredientAllergen.create({
+      data: { ingredientId: id, entryCode: "SH", entryId: "alg_SH" },
+    });
+
+    await setAllergens("praline", ["SH", "AM"]).expect(200);
+    expect((await ingredients())[0]?.allergens).toEqual(["AM", "SH"]);
+
+    await setAllergens("praline", ["AM"]).expect(200);
+    expect((await ingredients())[0]?.allergens).toEqual(["AM"]);
   });
 
   // D4 : le périmètre de la matière est `world`. Un ingrédient énonce un fait —

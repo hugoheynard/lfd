@@ -11,16 +11,12 @@ import type { LocalizedText } from "@lfd/pim-contracts";
 
 import type { AppellationSnapshot } from "../domain/entities/appellation.entity.js";
 import { IngredientAggregate } from "../domain/entities/ingredient.entity.js";
-import {
-  IngredientKeyTakenError,
-  UnknownIngredientAllergenError,
-} from "../domain/errors/ingredient-errors.js";
+import { IngredientKeyTakenError } from "../domain/errors/ingredient-errors.js";
 import {
   IngredientRepository,
   type IngredientRecord,
 } from "../domain/ports/ingredient.repository.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
-import { AllergenEntryIdsReader } from "../../../../allergens/channels/choices/allergen-entry-ids.reader.js";
 
 interface AppellationJoin {
   readonly id: string;
@@ -110,10 +106,7 @@ function toRecord(
 
 @Injectable()
 export class PrismaIngredientRepository extends IngredientRepository {
-  constructor(
-    private readonly prisma: PimPrismaService,
-    private readonly allergenEntries: AllergenEntryIdsReader,
-  ) {
+  constructor(private readonly prisma: PimPrismaService) {
     super();
   }
 
@@ -188,31 +181,19 @@ export class PrismaIngredientRepository extends IngredientRepository {
    * est appelé par TOUS les gestes de l'ingrédient — renommer une matière
    * réécrirait sinon ses liaisons à chaque fois, pour rien.
    *
-   * L'allergène est désigné par son code. Son identifiant s'écrit encore à côté,
-   * par la lecture que la liste publie (`AllergenEntryIdsReader`), et ne se lit
-   * plus. Un code absent de la liste est refusé — le handler l'a déjà vérifié,
-   * mais un dépôt ne suppose pas son appelant.
+   * L'allergène est désigné par son code seul. La base ne refuse pas un code
+   * inconnu : c'est `SetIngredientAllergensHandler` qui le confronte à la liste,
+   * et il est le seul geste qui en ajoute.
    */
   private async linkAllergens(ingredientId: string, codes: readonly string[]): Promise<void> {
-    const [current, idOfCode] = await Promise.all([
-      this.prisma.ingredientAllergen.findMany({
-        where: { ingredientId },
-        select: { entryCode: true },
-      }),
-      this.allergenEntries.idsOfCodes(codes),
-    ]);
-    const wanted = new Map(
-      codes.map((code) => {
-        const entryId = idOfCode.get(code);
-        if (entryId === undefined) {
-          throw new UnknownIngredientAllergenError(code);
-        }
-        return [code, entryId] as const;
-      }),
-    );
+    const current = await this.prisma.ingredientAllergen.findMany({
+      where: { ingredientId },
+      select: { entryCode: true },
+    });
+    const wanted = new Set(codes);
     const held = new Set(current.map((link) => link.entryCode));
     const dropped = [...held].filter((entryCode) => !wanted.has(entryCode));
-    const added = [...wanted].filter(([entryCode]) => !held.has(entryCode));
+    const added = [...wanted].filter((entryCode) => !held.has(entryCode));
 
     if (dropped.length > 0) {
       await this.prisma.ingredientAllergen.deleteMany({
@@ -221,7 +202,7 @@ export class PrismaIngredientRepository extends IngredientRepository {
     }
     if (added.length > 0) {
       await this.prisma.ingredientAllergen.createMany({
-        data: added.map(([entryCode, entryId]) => ({ ingredientId, entryId, entryCode })),
+        data: added.map((entryCode) => ({ ingredientId, entryCode })),
       });
     }
   }

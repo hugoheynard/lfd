@@ -1280,10 +1280,12 @@ Ce qui se casse si on l'oublie :
 - **Recréer le trigger dans une autre migration que celle qui le supprime** :
   entre les deux, la table est sans verrou, et la fenêtre ne se referme que le
   jour où quelqu'un s'en souvient.
-- **Supprimer un code plutôt que le corriger** : le `RESTRICT` de
-  `ingredient_allergen` refusera si un ingrédient le cite déjà, et une
-  déclaration produit qui porte ce code en `Json` n'a, elle, aucune clé
-  étrangère pour la protéger — elle deviendra un code inconnu à la projection.
+- 🔴 **Supprimer un code plutôt que le corriger** : la base ne refuse plus d'effacer un
+  allergène maison cité par un ingrédient, sauf sur les lignes d'avant, qui portent encore un
+  `entry_id`. Chercher d'abord son code dans
+  `ingredient_allergen.entry_code`, puis dans les déclarations produit
+  (`variant_allergens`) : aucune clé étrangère ne protège l'un ni l'autre, et le
+  code effacé devient un code inconnu à la projection.
 
 ## Retirer le référentiel d'allergènes — l'ordre de démontage
 
