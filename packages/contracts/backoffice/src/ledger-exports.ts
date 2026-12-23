@@ -1,6 +1,7 @@
 /**
  * **L'export comptable** (`admin/accounting/ledger-exports`) : un fichier par
- * geste et par société, gardé dans un historique. Une pièce ne part qu'une fois.
+ * geste et par société, gardé dans un historique. Une pièce, ou une
+ * vente à un particulier, ne part qu'une fois.
  */
 
 import { z } from "zod";
@@ -17,8 +18,9 @@ export interface LedgerExportCreatedView {
   readonly id: string;
 }
 
-/** Une pièce qui ne peut pas partir, et le geste qui la débloque. */
+/** Une pièce ou une vente qui ne peut pas partir, et le geste qui la débloque. */
 export interface BlockedLedgerPieceView {
+  /** Le numéro de la pièce, ou de la commande pour une vente à un particulier. */
   readonly number: string;
   /** Le code de la raison, `LEDGER_EXPORT_MISSING_CODES` par exemple. */
   readonly code: string;
@@ -29,6 +31,7 @@ export interface BlockedLedgerPieceView {
 export interface LedgerExportEntityView {
   readonly legalEntityId: string;
   readonly name: string;
+  /** Pièces, ventes aux particuliers et leurs mouvements. */
   readonly readyCount: number;
   readonly blocked: readonly BlockedLedgerPieceView[];
   /**
@@ -36,6 +39,11 @@ export interface LedgerExportEntityView {
    * `null` quand la société a déjà un fichier.
    */
   readonly startChoices: readonly string[] | null;
+  /**
+   * Ses factures à des particuliers, et leurs avoirs, écartés de tous les
+   * fichiers : leur vente y est déjà. Absent d'une API plus ancienne.
+   */
+  readonly retailInvoicesSetAside?: number;
 }
 
 /** Un fichier généré. */
@@ -47,8 +55,9 @@ export interface LedgerExportFileView {
   readonly createdAt: string;
   /** `null` : la personne n'est plus dans l'annuaire. */
   readonly byName: string | null;
+  /** Pièces, ventes aux particuliers et leurs mouvements. */
   readonly pieceCount: number;
-  /** Factures moins avoirs. */
+  /** Factures et ventes, moins avoirs et remboursements. */
   readonly netTtcCents: number;
   readonly firstNumber: string;
   readonly lastNumber: string;

@@ -76,6 +76,9 @@ const MODE_LABELS: Readonly<Record<UnconfirmedDeliveryView['fulfillmentMethod'],
   delivery: 'Livraison',
 };
 
+/** Sous le nom d'un particulier, à la place de la raison sociale. */
+const RETAIL_LABEL = 'Particulier';
+
 /** Le bandeau qui suit un lot : ce qui est passé, ce qui reste, ou la coupure. */
 interface BatchBanner {
   readonly variant: FoldCalloutVariant;
@@ -106,7 +109,7 @@ interface UnconfirmedRow {
  * **Commandes › À constater** (doc `le-pointage-et-les-rattrapages.md`,
  * `plan-rattrapages-dans-commandes.md`, lot R3) : les bons servis jusqu'à
  * aujourd'hui inclus dont personne n'a constaté le retrait — ils ne sont dans
- * aucune facture tant qu'on ne l'a pas fait. Tout ce qui attend, le plus
+ * aucune facture, ni dans les ventes aux particuliers, tant qu'on ne l'a pas fait. Tout ce qui attend, le plus
  * ancien en tête, sans découpe par mois : c'est une liste de choses à faire,
  * et le compte de l'onglet est celui de la table (décidé par Hugo le
  * 2026-12-06). Le numéro ouvre la fiche dans un panneau, la liste reste
@@ -425,11 +428,16 @@ function keptChoicesOf(
   list: readonly UnconfirmedDeliveryView[],
 ): readonly KeptOrderChoice[] {
   return list
-    .filter((other) => other.companyId === order.companyId && other.orderId !== order.orderId)
+    .filter((other) => sameClient(other, order) && other.orderId !== order.orderId)
     .map((other) => ({
       orderId: other.orderId,
       label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalHtCents)} HT`,
     }));
+}
+
+/** Deux particuliers n'ont pas de société à comparer : leur nom les rapproche, le serveur tranche. */
+function sameClient(a: UnconfirmedDeliveryView, b: UnconfirmedDeliveryView): boolean {
+  return a.companyId === b.companyId && (a.companyId !== null || a.companyName === b.companyName);
 }
 
 /** Compare les noms de client à la française, sans tenir compte des majuscules ni des accents. */
@@ -455,12 +463,16 @@ function sortRows(rows: readonly UnconfirmedRow[], sort: FoldTableSort): readonl
 /**
  * Les trois lignes du client, toujours (décidé par Hugo le 2026-11-30) :
  * l'enseigne en gras — la raison sociale quand il n'y en a pas —, puis la
- * raison sociale, puis la flèche vers la fiche (`app-company-cell`).
+ * raison sociale, puis la flèche vers la fiche (`app-company-cell`). Un
+ * particulier se lit par son nom, « Particulier » dessous, sans fiche.
  */
 function clientOf(order: UnconfirmedDeliveryView): {
   readonly clientName: string;
   readonly legalName: string;
 } {
+  if (order.companyId === null) {
+    return { clientName: order.companyName, legalName: RETAIL_LABEL };
+  }
   const trade = order.companyTradeName.trim();
   return { clientName: trade === '' ? order.companyName : trade, legalName: order.companyName };
 }

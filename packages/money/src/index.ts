@@ -80,3 +80,5 @@ export type {
 } from "./invoice-vat.js";
 export { netArticlesCents, orderPretaxCents } from "./order-pretax.js";
 export type { PretaxGestures } from "./order-pretax.js";
+export { prorateRefund } from "./refund-prorate.js";
+export type { RefundRatePart } from "./refund-prorate.js";

@@ -688,6 +688,9 @@ model Order {
   revisionProposals  OrderRevisionProposal[]
   /// L'issue de sa facture carte (E5a), s'il y en a une.
   cardInvoiceOutcome CardInvoiceOutcome?
+  /// La vente au particulier enregistrée par la comptabilité, ou ce qui l'en empêche.
+  retailSale           RetailSale?
+  unrecordedRetailSale UnrecordedRetailSale?
   /// Ses bons de livraison (plan E1, plan E1 (`documentation/commandes/bon-de-livraison.md`)).
   deliveryNotes      DeliveryNote[]
   /// Les corrections de son livré après la remise (`le-pointage-et-les-rattrapages.md`).

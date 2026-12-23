@@ -64,6 +64,7 @@ import {
   STATE_FILTER_OPTIONS,
 } from './recap-filters';
 import { LedgerExportBar } from './ledger-export-bar/ledger-export-bar';
+import { RetailSalesPanel } from './retail-sales-panel/retail-sales-panel';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'select', label: 'Sélection' },
@@ -112,6 +113,7 @@ const downloadSubject = (ids: readonly string[]): string => `download:${[...ids]
   imports: [
     CompanyCell,
     LedgerExportBar,
+    RetailSalesPanel,
     RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,
@@ -149,6 +151,13 @@ export class RecapDesFacturesPage {
    * ni la barre ni son appel. Le récap, lui, reste sous `b2b_accounting`.
    */
   protected readonly canExportLedger = computed(() => this.permissions.can('company_finance:read'));
+  /** Les ventes aux particuliers se lisent sous `b2b_accounting` : sans lui, ni panneau ni appel. */
+  protected readonly canReadRetailSales = computed(() =>
+    this.permissions.can('b2b_accounting:read'),
+  );
+  /** Chacun relit l'autre : une vente reprise grossit l'export, le premier fichier ouvre la date. */
+  protected readonly ledgerExportBar = viewChild(LedgerExportBar);
+  protected readonly retailSalesPanel = viewChild(RetailSalesPanel);
 
   /** Les mois chargés, du plus récent au plus ancien. */
   protected readonly months = signal<readonly LoadedMonth[]>([]);

@@ -14,6 +14,7 @@ import type {
 } from "../../../documents/domain/entities/invoice-document.types.js";
 import type { Invoice } from "./invoice.js";
 import type {
+  InvoiceBillingPeriod,
   InvoiceBuyer,
   InvoiceBuyerKind,
   InvoiceOrderReference,
@@ -59,6 +60,8 @@ export interface IssueInvoiceInput {
   readonly deliveryAddressLines: readonly string[] | null;
   /** Les pièces citées ; leurs gardes ont été jugées par l'application avant la demande. */
   readonly orders: readonly InvoiceOrderReference[];
+  /** La période DU PAYEUR, d'une facture périodique ; absente : aucune à dire. */
+  readonly billingPeriod?: InvoiceBillingPeriod;
   /** Les lignes du corps v2, composées par l'émetteur (`invoice-document-lines.ts`). */
   readonly lines: readonly InvoiceDocumentLine[];
   readonly vat: InvoiceVatBreakdown;
@@ -84,7 +87,10 @@ export interface IssueInvoiceInput {
  * (BT-13), ni bon de livraison, ni HT de bon à recomposer —, au corps v3.
  * L'adresse de livraison est celle que l'appelant a saisie.
  */
-export interface IssueStandaloneInvoiceInput extends Omit<IssueInvoiceInput, "orders" | "lines"> {
+export interface IssueStandaloneInvoiceInput extends Omit<
+  IssueInvoiceInput,
+  "orders" | "lines" | "billingPeriod"
+> {
   /** Les lignes du corps v3 : groupes titrés et remises de ligne en montant compris. */
   readonly lines: readonly InvoiceDocumentLineV3[];
   /** Les motifs des remises et frais de document (BG-20, BG-21) ; vide s'il n'y en a pas. */

@@ -22,6 +22,7 @@ const ASSIGN_GESTURE = "accounting.assign-ledger-accounts";
  * ceux de la plus ancienne facture, jamais ceux de l'écran.
  *
  * @throws {InvalidLedgerCodeError}
+ * @throws {ReservedLedgerCodeError}
  * @throws {PayerNeverInvoicedError}
  * @throws {PayerAlreadyHasLedgerCodeError}
  * @throws {LedgerCodeTakenError}

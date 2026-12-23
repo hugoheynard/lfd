@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   type OnInit,
+  output,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -42,8 +44,16 @@ import { changeRequestNoteOf, reviseOfferOf, type ReviseOffer } from '../revisio
 export class OrderReviseSection implements OnInit {
   readonly orderId = input.required<string>();
 
+  /**
+   * Le reçu de la vente se télécharge-t-il ? Dit au tiroir, qui porte le bouton :
+   * la réponse est dans le détail que cette section relit déjà, une seconde
+   * lecture de la même commande ne dirait rien de plus.
+   */
+  readonly receiptAvailability = output<boolean>();
+
   private readonly gateway = inject(OrderRevisionGateway);
   private readonly copy = inject(ClientCopyService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(ClientLocale).current;
 
   protected readonly c = computed(() => this.copy.t().orders.revision);
@@ -98,5 +108,9 @@ export class OrderReviseSection implements OnInit {
     this.revisability.set(detail?.revisability ?? null);
     this.paidByCard.set(detail?.paymentStatus === 'paid');
     this.changeRequest.set(request);
+    // Un tiroir refermé pendant la lecture n'écoute plus : émettre lèverait.
+    if (!this.destroyRef.destroyed) {
+      this.receiptAvailability.emit(detail?.receiptAvailable === true);
+    }
   }
 }

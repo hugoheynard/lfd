@@ -34,6 +34,20 @@ export class UnknownVatRateInLedgerError extends BusinessError {
   }
 }
 
+/** Une vente à un particulier porte un taux que son activité n'a pas. */
+export class UnknownVatRateInRetailSaleError extends BusinessError {
+  constructor(
+    readonly orderNumber: string,
+    readonly ratePercent: number,
+    activityName: string,
+  ) {
+    super(
+      "accounting.ledger_export.unknown_vat_rate",
+      `La vente ${orderNumber} porte un taux de TVA de ${String(ratePercent).replace(".", ",")} % qui n'a pas de compte dans l'activité « ${activityName} » au jour de la vente. Demander au cabinet son compte de produit, puis signaler la vente à l'équipe technique.`,
+    );
+  }
+}
+
 /**
  * Une pièce dont les montants ne s'équilibrent pas au centime. L'émission
  * l'interdit déjà : la voir ici dit une pièce abîmée, pas un geste du staff.
@@ -90,8 +104,8 @@ export class SundryCustomersLedgerCodeMissingError extends BusinessError {
 }
 
 /**
- * L'activité d'une pièce est introuvable — « BTOB - ventes PF » est semée par
- * une migration, et `manual_invoice` la vise par clé étrangère : la voir
+ * L'activité d'une pièce est introuvable — « BTOB - ventes PF » et
+ * « BTOC - ventes PF » sont semées par une migration, et `manual_invoice` la vise par clé étrangère : la voir
  * manquer dit une base abîmée, pas un geste du staff.
  */
 export class LedgerActivityMissingError extends TechnicalError {

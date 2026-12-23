@@ -24,6 +24,7 @@ const BASE = "/admin/document-specimens";
 const DOCUMENTS = [
   "order-sheet-pro.pdf",
   "order-sheet-public.pdf",
+  "retail-receipt.pdf",
   "invoice.pdf",
   // La facture au virement (plan du paiement au compte par virement, V5).
   "invoice-bank-transfer.pdf",

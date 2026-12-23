@@ -2,7 +2,6 @@ import { CatalogFactsReader } from "./domain/ports/catalog-facts.reader.js";
 import { CatalogueCatalogFactsReader } from "./infrastructure/catalogue-catalog-facts.reader.js";
 import { Module } from "@nestjs/common";
 
-import { AllergensModule } from "../../reference/allergens/allergens.module.js";
 import { CatalogueModule } from "../../catalogue/catalogue.module.js";
 import { OrderTimeLimitationModule } from "../../order-time-limitation/order-time-limitation.module.js";
 import { PimDatabaseModule } from "../../database/pim-database.module.js";
@@ -37,7 +36,7 @@ import { VariantCustomRecipeMarker } from "./custom-recipe/variant-custom-recipe
  * contrôleurs ne déclarent que leur sous-chemin.
  */
 @Module({
-  imports: [OrderTimeLimitationModule, PimDatabaseModule, CatalogueModule, AllergensModule],
+  imports: [OrderTimeLimitationModule, PimDatabaseModule, CatalogueModule],
   controllers: [B2bReemitController],
   providers: [
     { provide: CatalogFactsReader, useClass: CatalogueCatalogFactsReader },

@@ -238,6 +238,32 @@ describe('LedgerExportBar', () => {
     expect(api.generated[0]?.key).toBe(api.generated[1]?.key);
   });
 
+  it('dit combien de factures à des particuliers sont écartées', async () => {
+    const fixture = await mount(
+      new Api({ entities: [entity({ retailInvoicesSetAside: 3 })], files: [] }),
+    );
+    expect(element(fixture, '[data-ledger-export-set-aside]').textContent).toBe(
+      '3 factures (avoirs compris) à des particuliers sont écartées : leurs ventes sont déjà dans l’export.',
+    );
+  });
+
+  it.each([{}, { retailInvoicesSetAside: 0 }])(
+    'ne dit rien des factures écartées quand il n’y en a pas (%o)',
+    async (patch) => {
+      const fixture = await mount(new Api({ entities: [entity(patch)], files: [] }));
+      expect(fixture.nativeElement.querySelector('[data-ledger-export-set-aside]')).toBeNull();
+    },
+  );
+
+  it('prévient quand un fichier vient d’être généré', async () => {
+    const fixture = await mount(new Api({ entities: [entity()], files: [] }));
+    let generated = 0;
+    fixture.componentInstance.generated.subscribe(() => (generated += 1));
+    button(fixture).click();
+    await fixture.whenStable();
+    expect(generated).toBe(1);
+  });
+
   it('grise le bouton sans le droit d’écriture', async () => {
     const fixture = await mount(new Api({ entities: [entity()], files: [] }), false);
     expect(button(fixture).disabled).toBe(true);

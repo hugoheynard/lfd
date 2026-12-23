@@ -88,6 +88,12 @@ export interface CardInvoiceCandidate {
   readonly externalOrderNumber?: string;
 }
 
+/** L'argent carte d'une commande, tel que l'égalité {@link moneySquares} le lit. */
+export type CardOrderMoney = Pick<
+  CardInvoiceCandidate,
+  "chargedCents" | "adjustmentRefundedCents" | "adjustmentPending" | "adjustmentStopped"
+>;
+
 /**
  * Ce que la commande appelle :
  *
@@ -229,9 +235,9 @@ function settledVerdict(candidate: CardInvoiceCandidate, billable: number): Card
  * remise, le facturable après). « Réglé autrement » y est compté : sa ligne
  * `manual` est un remboursé d'ajustement. Un remboursement de nature `return`
  * n'y entre pas : il dit que la vente n'a pas lieu, et c'est `fully_refunded`
- * qui le lit.
+ * qui le lit. La vente à un particulier se juge par elle aussi.
  */
-function moneySquares(candidate: CardInvoiceCandidate, base: number): boolean {
+export function moneySquares(candidate: CardOrderMoney, base: number): boolean {
   return (
     !candidate.adjustmentPending &&
     !candidate.adjustmentStopped &&

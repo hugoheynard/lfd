@@ -37,6 +37,7 @@ function sameSettings(left: ManualInvoiceSettings, right: ManualInvoiceSettings)
  * @throws {LegalEntityNotFoundError}
  * @throws {InvalidManualInvoicingReferenceError} un délai hors bornes.
  * @throws {InvalidLedgerCodeError} un code « clients divers » hors de la forme `C…`.
+ * @throws {ReservedLedgerCodeError} le code des ventes aux particuliers.
  */
 @CommandHandler(SaveManualInvoiceSettingsCommand)
 export class SaveManualInvoiceSettingsHandler implements ICommandHandler<

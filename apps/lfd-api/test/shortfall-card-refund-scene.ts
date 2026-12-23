@@ -170,7 +170,7 @@ export async function relayAll(ctx: E2eContext): Promise<void> {
 export type Buyer = "pro" | "individual";
 
 /** La société facturée d'un pro : adresse de facturation et TVA intracommunautaire. */
-async function proCompany(ctx: E2eContext, userId: string): Promise<string> {
+export async function proCompany(ctx: E2eContext, userId: string): Promise<string> {
   const company = await createCompany(ctx.prisma, { raisonSociale: "Boulangerie E9" });
   await addBillingAddress(ctx.prisma, company.id);
   await ctx.prisma.company.update({

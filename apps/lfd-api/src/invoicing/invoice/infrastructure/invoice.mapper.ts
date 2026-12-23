@@ -4,6 +4,7 @@ import type { Prisma } from "../../../platform/database/client/client.js";
 import { Invoice } from "../domain/entities/invoice.js";
 import {
   INVOICE_BODY_V3,
+  type InvoiceBillingPeriod,
   type InvoiceHead,
   type InvoiceState,
 } from "../domain/entities/invoice.types.js";
@@ -78,6 +79,8 @@ export interface InvoiceSource {
   readonly paidOn: Date | null;
   readonly budgetCommitmentNumber: string | null;
   readonly budgetCommitmentServiceCode: string | null;
+  readonly billingPeriodStart: Date | null;
+  readonly billingPeriodEnd: Date | null;
   readonly bodyVersion: number;
   readonly documentKey: string | null;
   readonly documentSha256: string | null;
@@ -135,6 +138,9 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     budgetCommitmentNumber: nullIfEmpty(state.budgetCommitment?.number),
     budgetCommitmentServiceCode: nullIfEmpty(state.budgetCommitment?.serviceCode),
     paidOn: state.prepayment === null ? null : dayColumn(state.prepayment.paidOn),
+    billingPeriodStart:
+      state.billingPeriod === undefined ? null : dayColumn(state.billingPeriod.start),
+    billingPeriodEnd: state.billingPeriod === undefined ? null : dayColumn(state.billingPeriod.end),
     bodyVersion: state.bodyVersion,
     documentKey: state.documentKey,
     documentSha256: state.documentSha256,
@@ -183,6 +189,14 @@ export function toInvoiceState(row: InvoiceSource): InvoiceState {
   throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
 }
 
+/** Le CHECK `invoice_billing_period` tient les deux jours ensemble. */
+function billingPeriodOf(row: InvoiceSource): { readonly billingPeriod?: InvoiceBillingPeriod } {
+  const { billingPeriodStart: start, billingPeriodEnd: end } = row;
+  return start === null || end === null
+    ? {}
+    : { billingPeriod: { start: dayOf(start), end: dayOf(end) } };
+}
+
 function toInvoiceHead(row: InvoiceSource): InvoiceHead {
   const read = <T>(schema: z.ZodType<T>, value: unknown, field: string): T => {
     const parsed = schema.safeParse(value);
@@ -209,6 +223,7 @@ function toInvoiceHead(row: InvoiceSource): InvoiceHead {
         ? null
         : read(addressLinesSchema, row.deliveryAddress, "delivery_address"),
     orders: citedOrdersOf(row.id, row.references),
+    ...billingPeriodOf(row),
     vat: read(vatBreakdownSchema, row.vatBreakdown, "vat_breakdown"),
     mentions: read(invoiceMentionsSchema, row.mentions, "mentions"),
     paymentMeans:

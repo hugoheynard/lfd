@@ -57,7 +57,7 @@
         <fold-view-toggle
           class="filter"
           ariaLabel="Filtrer les comptes par statut"
-          [options]="segments"
+          [options]="segments()"
           [value]="filter()"
           (valueChange)="onFilterChange($event)"
         />

@@ -1,11 +1,21 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { EntityLedger, type LedgerPiece } from "../../channels/readings/entity-ledger.js";
+import {
+  EntityLedger,
+  type LedgerPiece,
+  type LedgerSettlementMeans,
+} from "../../channels/readings/entity-ledger.js";
+import {
+  BANK_CARD,
+  SEPA_CREDIT_TRANSFER,
+  SEPA_DIRECT_DEBIT,
+} from "../domain/entities/invoice.types.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import {
   invoiceBuyerKindSchema,
   invoiceBuyerSchema,
+  invoicePaymentMeansSchema,
   invoiceTypeSchema,
   vatBreakdownSchema,
 } from "./invoice-json.schema.js";
@@ -13,8 +23,17 @@ import {
 /** `AAAA-MM-JJ`. */
 const ISO_DAY_LENGTH = 10;
 
-const LEDGER_SELECT = {
+/** De quoi dire comment une facture se règle. */
+const SETTLEMENT_SELECT = {
   id: true,
+  paymentMeans: true,
+  prepaidCents: true,
+  nothingDue: true,
+} as const;
+
+const LEDGER_SELECT = {
+  ...SETTLEMENT_SELECT,
+  corrects: { select: SETTLEMENT_SELECT },
   number: true,
   type: true,
   issuedOn: true,
@@ -27,8 +46,15 @@ const LEDGER_SELECT = {
   vatBreakdown: true,
 } as const;
 
-interface LedgerRow {
+interface SettlementRow {
   readonly id: string;
+  readonly paymentMeans: unknown;
+  readonly prepaidCents: number | null;
+  readonly nothingDue: boolean;
+}
+
+interface LedgerRow extends SettlementRow {
+  readonly corrects: SettlementRow | null;
   readonly number: string;
   readonly type: string;
   readonly issuedOn: Date;
@@ -97,6 +123,9 @@ function ledgerPieceOf(row: LedgerRow): LedgerPiece {
   if (!buyer.success) throw unreadable(row, "buyer");
   if (!kind.success) throw unreadable(row, "buyer_kind");
   if (!vat.success) throw unreadable(row, "vat_breakdown");
+  const settled = row.corrects ?? row;
+  const means = settlementMeansOf(settled);
+  if (means === null) throw unreadable(row, "payment_means");
   return {
     id: row.id,
     number: row.number,
@@ -115,7 +144,27 @@ function ledgerPieceOf(row: LedgerRow): LedgerPiece {
       taxableBaseCents,
       vatCents,
     })),
+    settlement: { invoiceId: settled.id, means },
   };
+}
+
+/** `null` : un moyen hors schéma. Une facture sans moyen figé n'en a aucun. */
+function settlementMeansOf(row: SettlementRow): LedgerSettlementMeans | null {
+  if (row.nothingDue || row.paymentMeans === null) {
+    return "none";
+  }
+  const parsed = invoicePaymentMeansSchema.safeParse(row.paymentMeans);
+  if (!parsed.success) {
+    return null;
+  }
+  switch (parsed.data.code) {
+    case SEPA_DIRECT_DEBIT:
+      return "direct_debit";
+    case SEPA_CREDIT_TRANSFER:
+      return "bank_transfer";
+    case BANK_CARD:
+      return row.prepaidCents === null ? "card_due" : "card_paid";
+  }
 }
 
 function unreadable(row: LedgerRow, column: string): UnreadableInvoiceError {

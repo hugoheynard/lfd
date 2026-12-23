@@ -37,6 +37,19 @@ export interface OrderBillingSnapshot {
 /** Le rang de la commande elle-même : son BL suit ses totaux. */
 const FIRST_SHIPMENT_RANK = 1;
 
+/**
+ * **Le solde se lit-il sur les BL remis ?** — départ incomplet décidé (E6), ou
+ * plus d'un envoi remis (E7). Sinon, il est la recopie des totaux de la
+ * commande. Publiée pour qui relit un solde avec le détail qu'il ne porte pas
+ * (la vente à un particulier, taux par taux) : la même règle, jamais recopiée.
+ */
+export function billingSumsNotes(
+  partial: boolean,
+  notes: readonly Pick<HandedOverNoteAmounts, "rank">[],
+): boolean {
+  return partial || notes.some((note) => note.rank > FIRST_SHIPMENT_RANK);
+}
+
 /** Ce que le solde devrait être, ou `null` si la commande n'est pas soldée. */
 interface Settlement {
   readonly amounts: BillableAmounts;
@@ -173,12 +186,8 @@ export class OrderBilling {
     this.write = write;
   }
 
-  /**
-   * Le solde se lit sur les BL remis : départ incomplet décidé (E6), ou plus
-   * d'un envoi remis (E7). Sinon, la recopie des totaux de la commande.
-   */
   private sumsNotes(notes: readonly HandedOverNoteAmounts[]): boolean {
-    return this.state.partial || notes.some((note) => note.rank > FIRST_SHIPMENT_RANK);
+    return billingSumsNotes(this.state.partial, notes);
   }
 
   private settlementOf(notes: readonly HandedOverNoteAmounts[]): Settlement | null {

@@ -3,7 +3,7 @@ import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.
 import {
   AllergenStore,
   InMemoryAllergenCatalogueReader,
-} from "../../../allergens/application/__tests__/in-memory-allergens.js";
+} from "../../../../../allergens/channels/choices/__tests__/in-memory-allergens.js";
 import { RecordingJournal } from "../../../../journal/__tests__/recording-journal.js";
 import {
   ArchivedIngredientAllergenError,

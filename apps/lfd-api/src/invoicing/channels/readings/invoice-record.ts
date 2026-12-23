@@ -72,6 +72,9 @@ export interface InvoiceRecord extends InvoiceHeader {
   readonly lines: unknown;
   readonly vatBreakdown: unknown;
   readonly deliveryAddress: unknown;
+  /** La période du payeur, premier et dernier jour inclus ; `null` sans période. */
+  readonly billingPeriodStart: Date | null;
+  readonly billingPeriodEnd: Date | null;
   readonly bodyVersion: number;
   readonly documentSha256: string | null;
   readonly correctedInvoiceNumber: string | null;

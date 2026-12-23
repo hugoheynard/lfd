@@ -24,8 +24,8 @@ import {
   incoLabel,
   nonEuLabel,
   type IncoCategory,
-} from "../src/pim/reference/allergens/allergen-mapping.js";
-import { allergenReference } from "../src/pim/reference/allergens/allergen-reference.js";
+} from "../src/allergens/allergen-mapping.js";
+import { allergenReference } from "../src/allergens/allergen-reference.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
@@ -415,6 +415,11 @@ describe("le verrou d'immuabilité", () => {
     // Une entrée maison n'a pas d'italien obligatoire : `localizedText` exige
     // les trois langues de l'officiel, on lit donc le jsonb tel quel.
     expect(renamed.name).toMatchObject({ fr: "Souchet" });
+
+    // Son code, lui, est gelé : les ingrédients le recopient.
+    await expect(
+      ctx.prisma.allergenEntry.update({ where: { id: entry.id }, data: { code: "X-AUTRE" } }),
+    ).rejects.toThrow(/son code est une identité/u);
 
     // Le pendant du cas précédent : une entrée maison, elle, s'archive — c'est
     // le retrait normal du référentiel administrable.

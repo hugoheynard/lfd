@@ -75,8 +75,9 @@ recopie l'acheteur de la facture qu'il corrige, donc prend le même code.
 Deux comptes clients distincts au même SIREN ont deux codes (« un identifiant
 par compte », Hugo, 2026-12-11) ; le SIREN affiché permet de les voir.
 
-Seules les pièces de `lafoliecoffee` comptent. Les particuliers n'ont pas de
-facture dans cet export et n'ont donc pas de code.
+Seules les pièces de `lafoliecoffee` comptent. Les ventes aux
+particuliers vont toutes au compte `CLFCCLIENPART`, réservé : il ne se propose
+pas, et sa saisie est refusée, pour un client comme pour « clients divers ».
 
 Le code n'est pas la référence du compte (`C-9P2X4B`), que l'écran montre à côté :
 il écrit toujours « Code comptable ».

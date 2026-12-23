@@ -32,13 +32,12 @@ import {
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
-import { receptionSentence } from '../../../comptabilite/handover-adjustment-wording';
-import { day } from '../../../comptabilite/invoice-dossier-format';
 import {
-  EACH_ON_PLANNED_DAY_SENTENCE,
-  batchGestureLabel,
-  chunksOf,
-} from '../handover-batch-wording';
+  receptionBuyersOf,
+  receptionSentence,
+} from '../../../comptabilite/handover-adjustment-wording';
+import { day } from '../../../comptabilite/invoice-dossier-format';
+import { eachOnPlannedDaySentence, batchGestureLabel, chunksOf } from '../handover-batch-wording';
 import { readHandoverMoment, type HandoverMomentReading } from '../handover-moment';
 
 /** Ce que la boîte reçoit : les commandes cochées, et l'instant présent pour les tests. */
@@ -222,18 +221,19 @@ export class HandoverBatchDialog implements FoldPanelContent<HandoverBatchDialog
    * « chacune à son jour prévu ».
    */
   protected readonly sentence = computed(() => {
+    const buyers = receptionBuyersOf(this.data().orders);
     const moment = this.moment();
     if (moment.kind === 'problem') {
       return null;
     }
     if (moment.kind === 'known') {
-      return receptionSentence(moment.day);
+      return receptionSentence(moment.day, buyers);
     }
     const shared = this.sharedDay();
     if (shared === null) {
-      return EACH_ON_PLANNED_DAY_SENTENCE;
+      return eachOnPlannedDaySentence(buyers);
     }
-    return receptionSentence(shared < this.today() ? shared : this.today());
+    return receptionSentence(shared < this.today() ? shared : this.today(), buyers);
   });
 
   /**

@@ -23,6 +23,7 @@ s'affiche à droite, et « Ouvrir dans un onglet » sert à l'imprimer.
 | Bons non chiffrés | bon de livraison interne (restaurant maison) | `admin/document-specimens/delivery-note-in-house.pdf`   | `lafoliecoffee/delivery-notes`  | `renderClientNotePdf`       |
 | Fournil           | compte à produire                            | `admin/document-specimens/production-count.pdf`         | `production`                    | `renderProductionCountPdf`  |
 | Fournil           | dossier du jour                              | `admin/document-specimens/day-dossier.pdf`              | `production`                    | `renderDayDossierPdf`       |
+| Reçus             | reçu d'une vente à un particulier            | `admin/document-specimens/retail-receipt.pdf`           | `lafoliecoffee/accounting`      | `renderRetailReceiptPdf`    |
 | Factures          | facture Factur-X (PDF/A-3)                   | `admin/document-specimens/invoice.pdf`                  | `lafoliecoffee/accounting`      | `renderInvoicePdf`          |
 | Factures          | facture Factur-X au virement                 | `admin/document-specimens/invoice-bank-transfer.pdf`    | `lafoliecoffee/accounting`      | `renderInvoicePdf`          |
 | Devis             | devis de période (public)                    | `admin/document-specimens/period-quote.pdf`             | `lafoliecoffee/accounting`      | `renderPeriodQuotePdf`      |
@@ -49,6 +50,7 @@ flowchart LR
   screen -->|order-summary.pdf| summary["b2b/orders<br/>AdminOrderSummarySpecimenController"]
   screen -->|in-house-recap.pdf| recaps["b2b/in-house-recaps<br/>AdminInHouseRecapSpecimenController"]
   screen -->|invoice.pdf, period-quote.pdf| accounting["b2b/accounting<br/>AdminInvoiceSpecimenController"]
+  screen -->|retail-receipt.pdf| receipts["b2b/accounting<br/>AdminRetailReceiptSpecimenController"]
   screen -->|sepa-mandate-*.pdf| mandates["b2b/accounting<br/>AdminSepaMandateSpecimensController"]
   screen -->|allergen-matrix.pdf| pim["pim<br/>AdminAllergenMatrixSpecimenController"]
   screen -->|atelier-sheet.pdf| production["production<br/>AdminAtelierSheetSpecimenController"]
@@ -104,6 +106,11 @@ n'appartiennent à personne.
   (l'échéance seule), et **au virement** — le bloc « Règlement par virement »
   (échéance, bénéficiaire, IBAN et BIC du vendeur figé, référence à reporter :
   le numéro de la facture), jamais de RUM.
+- **Reçu** (`lafoliecoffee/accounting/retail-sales/…/specimen-retail-receipt.ts`) :
+  une vente à un particulier livrée la veille, à trois taux, avec une remise, un
+  bon de fidélité, un port et un remboursement partiel. Elle passe par
+  `RetailSale.record` et `retailReceiptOf` : des articles qui ne feraient pas le
+  total ne se rendraient pas. Aucun numéro propre : la référence est la commande.
 - **Devis de période** (`lafoliecoffee/accounting/…/specimen-period-quote.ts`) :
   les deux bons de la facture d'exemple, chiffrés par le calcul même du devis
   et de sa facture (`simulateInvoiceDossier`, l'empreinte par

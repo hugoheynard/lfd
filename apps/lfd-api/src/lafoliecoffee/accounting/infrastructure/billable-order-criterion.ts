@@ -200,6 +200,23 @@ export function cardOrderAwaitingInvoiceWhere(): Prisma.OrderWhereInput {
 }
 
 /**
+ * Une commande de particulier payée en ligne et vivante : sa vente
+ * (`retail-sales/`) attend la remise, comme la facture d'un pro. Écartées,
+ * parce que leur remise n'enregistrerait aucune vente : l'offerte, et celle
+ * réglée à la caisse de la boutique (la seule qui puisse être « non retirée »).
+ */
+export function retailOrderAwaitingSaleWhere(): Prisma.OrderWhereInput {
+  return {
+    paymentStatus: "paid",
+    status: { not: "cancelled" },
+    clientele: "public",
+    offerNature: null,
+    settlementVenue: null,
+    totalCents: { gt: 0 },
+  };
+}
+
+/**
  * **L'assiette de la facture regroupée d'un pro qui paie par carte**
  * (`plan-facture-carte-regroupee.md`, § 3.4, § 8.5), écrite une fois, à côté
  * de {@link billableOrderWhere} et jamais mélangée à elle : une facture ne

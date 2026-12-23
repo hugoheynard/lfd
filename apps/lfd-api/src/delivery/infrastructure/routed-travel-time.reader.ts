@@ -5,6 +5,8 @@ import { RoadTravelTimeReader } from "../channels/commerce/road-travel-time.read
 import { RoadRoutingUnavailableError } from "../domain/errors/delivery-routing-errors.js";
 import { DistanceMatrix } from "../domain/ports/distance-matrix.js";
 import { geoPoint } from "../domain/value-objects/geo-point.js";
+import { CallDeadline } from "../../platform/cache-calls/call-deadline.js";
+import { WallClock } from "../../platform/time/wall-clock.js";
 import { isInsideTransaction } from "../../platform/database/transaction.store.js";
 
 const FROM = "from";
@@ -12,11 +14,25 @@ const TO = "to";
 const SECONDS_PER_MINUTE = 60;
 /** Assez pour tous les sites servis par transfert ; au-delà, on repart de zéro. */
 const KNOWN_TRIPS_LIMIT = 256;
+/**
+ * Ce qu'un écran attend un trajet jamais calculé. Un calculateur éveillé répond
+ * en bien moins ; endormi ou en panne, il en prendrait jusqu'à quatre-vingt-dix.
+ */
+const ANSWER_WAIT_MS = 1_500;
+/** Après un échec, le temps où l'on ne redemande pas : une panne ne se relance pas à chaque lecture. */
+const FAILURE_PAUSE_MS = 60_000;
 
 /**
  * Le trajet par la MÊME matrice que « Proposer » et « Chronométrer » : une
  * seule source de durées, aucune estimation d'une autre nature. Arrondi à la
  * minute SUPÉRIEURE — un départ requis ne se calcule pas en retard.
+ *
+ * 🔴 **Un écran n'attend jamais le réveil du calculateur.** La fiche du fournil
+ * et le compte à rebours lisent ce trajet : attendre la route les bloquait plus
+ * d'une minute quand le calculateur ne répondait pas. Un trajet déjà calculé est
+ * servi sans réseau — deux sites ne bougent pas. Un trajet inconnu se calcule en
+ * tâche de fond : l'appelant l'attend {@link ANSWER_WAIT_MS} au plus, puis reçoit
+ * `null`, et la lecture suivante a la durée.
  *
  * 🔴 **Dans une transaction, jamais de réseau** (décidé par Hugo le
  * 2026-12-01 : un problème de livraison ne bloque jamais l'arrêt de la
@@ -33,30 +49,74 @@ const KNOWN_TRIPS_LIMIT = 256;
 export class RoutedTravelTimeReader extends RoadTravelTimeReader {
   private readonly logger = new Logger("Trajet de transfert");
 
-  constructor(private readonly matrix: DistanceMatrix) {
+  constructor(
+    private readonly matrix: DistanceMatrix,
+    private readonly wall: WallClock,
+    private readonly deadline: CallDeadline,
+  ) {
     super();
   }
 
   /** Le dernier trajet calculé, par paire de coordonnées. Propre au processus. */
   private readonly known = new Map<string, number>();
+  /** Les calculs en route : un seul par trajet, que tous les appelants partagent. */
+  private readonly running = new Map<string, Promise<number | null>>();
+  /** Quand le calculateur a échoué pour la dernière fois, en temps écoulé. */
+  private failedAt: number | null = null;
 
   async minutesBetween(from: GpsPoint, to: GpsPoint): Promise<number | null> {
     const key = tripKey(from, to);
-    if (isInsideTransaction()) {
-      const known = this.known.get(key);
-      if (known === undefined) {
-        this.logger.warn(
-          "Trajet de transfert jamais calculé hors transaction : rendu inconnu, sans appeler le calcul routier.",
-        );
-        return null;
-      }
+    const known = this.known.get(key);
+    if (known !== undefined) {
       return known;
     }
-    const minutes = await this.computed(from, to);
-    if (minutes !== null) {
-      this.remember(key, minutes);
+    if (isInsideTransaction()) {
+      this.logger.warn(
+        "Trajet de transfert jamais calculé hors transaction : rendu inconnu, sans appeler le calcul routier.",
+      );
+      return null;
     }
-    return minutes;
+    const running = this.running.get(key) ?? this.start(key, from, to);
+    return running === null ? null : this.waitBriefly(running);
+  }
+
+  /** Lance le calcul, sauf s'il vient d'échouer. */
+  private start(key: string, from: GpsPoint, to: GpsPoint): Promise<number | null> | null {
+    if (
+      this.failedAt !== null &&
+      this.wall.elapsedNow().getTime() - this.failedAt < FAILURE_PAUSE_MS
+    ) {
+      return null;
+    }
+    const running = this.computed(from, to)
+      .then((minutes) => {
+        this.failedAt = minutes === null ? this.wall.elapsedNow().getTime() : null;
+        if (minutes !== null) {
+          this.remember(key, minutes);
+        }
+        return minutes;
+      })
+      .finally(() => this.running.delete(key));
+    this.running.set(key, running);
+    return running;
+  }
+
+  /**
+   * La réponse si elle vient vite, `null` sinon — le calcul, lui, continue. Une
+   * panne inattendue arrivée après coup n'a plus d'appelant : elle se journalise.
+   */
+  private async waitBriefly(running: Promise<number | null>): Promise<number | null> {
+    const answer = await this.deadline.within(running, ANSWER_WAIT_MS);
+    if (answer.kind === "in_time") {
+      return answer.value;
+    }
+    running.catch((error: unknown) => {
+      this.logger.error(
+        "Trajet de transfert : panne inattendue du calcul routier.",
+        error instanceof Error ? error.stack : String(error),
+      );
+    });
+    return null;
   }
 
   private async computed(from: GpsPoint, to: GpsPoint): Promise<number | null> {

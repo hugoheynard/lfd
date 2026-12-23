@@ -9,7 +9,7 @@ import {
   type AllergenMatrixPaper,
 } from "../../domain/allergen-matrix-paper.js";
 import { renderAllergenMatrixPdf } from "../allergen-matrix-pdf.js";
-import type { AllergenCategoryView } from "../../../../reference/allergens/domain/ports/allergen-catalogue.reader.js";
+import type { AllergenCategoryView } from "../../../../../allergens/channels/choices/allergen-catalogue.reader.js";
 import {
   families,
   OTHER_FAMILY_ID,

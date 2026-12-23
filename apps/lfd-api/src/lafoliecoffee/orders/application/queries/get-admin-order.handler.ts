@@ -21,6 +21,7 @@ import type { VoucherRestitution } from "../../domain/ports/loyalty-voucher-rede
 import { OrderReader } from "../../domain/ports/order.reader.js";
 import { OrderShortfallReader } from "../../domain/ports/order-shortfall.reader.js";
 import { OrderBillableReader } from "../../domain/ports/order-billable.reader.js";
+import { OrderRetailSaleReader } from "../../domain/ports/order-retail-sale.reader.js";
 import { shortfallAuthorsOf, shortfallViewOf } from "./admin-order-shortfall-view.js";
 import { VoucherRestitutionPreview } from "../../domain/ports/voucher-restitution-preview.js";
 import { cancellationVoucherSentenceOf } from "../../cancellation/domain/services/order-cancellation-voucher.js";
@@ -49,7 +50,6 @@ import {
   adjustmentTrailAuthorsOf,
   adjustmentTrailViewOf,
 } from "./admin-order-adjustment-trail-view.js";
-
 import { trailStaffIdsOf, trailViewOf } from "./admin-order-trail.view.js";
 /**
  * Sert une commande au staff, avec QUI l'a passée — la personne, sa société,
@@ -119,6 +119,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
     private readonly billables: OrderBillableReader,
     private readonly adjustments: OrderAdjustmentsReading,
     private readonly adjustmentTrail: OrderAdjustmentTrailReader,
+    private readonly retailSales: OrderRetailSaleReader,
   ) {}
 
   async execute(query: GetAdminOrderQuery): Promise<AdminOrderView> {
@@ -197,6 +198,10 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       billable,
       adjustments: adjustmentsViewOf(adjustments, staffAuthors, owned.view.lines),
       adjustmentTrail: adjustmentTrailViewOf(adjustmentTrail, staffAuthors),
+      // Seule la commande d'un particulier a un reçu : la lecture ne se fait que pour elle.
+      ...(owned.clientele === "public"
+        ? { receiptAvailable: await this.retailSales.hasRetailSale(query.orderId) }
+        : {}),
       ...(reviews === null ? {} : { review: reviewStateOf(reviews, staffAuthors) }),
       ...(overrides === null
         ? {}

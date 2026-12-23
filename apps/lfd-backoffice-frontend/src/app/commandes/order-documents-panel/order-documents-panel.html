@@ -12,7 +12,12 @@
         [customerName]="customerName()"
         [refresh]="notesRefresh()"
       />
-      <app-order-invoices-card [orderId]="order().id" />
+      <!-- Une seule facture à l'écran : celle d'un particulier a sa propre ligne. -->
+      @if (retail()) {
+        <app-order-retail-invoice-card [order]="order()" (changed)="changed.emit()" />
+      } @else {
+        <app-order-invoices-card [orderId]="order().id" />
+      }
       @for (doc of others(); track doc.key) {
         <ng-container [ngTemplateOutlet]="piece" [ngTemplateOutletContext]="{ $implicit: doc }" />
       }
@@ -42,7 +47,7 @@
   </div>
 </div>
 
-<!-- Une pièce de la commande elle-même (confirmation, facture du mois) : deux
+<!-- Une pièce de la commande elle-même (confirmation, reçu, facture du mois) : deux
      boutons quand elle existe ; sa raison, sans bouton, quand elle n'existe pas. -->
 <ng-template #piece let-doc>
   <app-document-row

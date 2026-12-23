@@ -1,14 +1,20 @@
-import type { LedgerExportEntityView, LedgerExportsView } from "@lfd/backoffice-contracts";
+import type {
+  BlockedLedgerPieceView,
+  LedgerExportEntityView,
+  LedgerExportsView,
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
+import type { AppError } from "../../../../platform/shared/errors/app-error.js";
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { LedgerExportsReader } from "../../domain/ports/ledger-exports.js";
 import { LedgerPending, type EntityBacklog } from "../ledger-pending.service.js";
 import { ListLedgerExportsQuery } from "./ledger-export-queries.js";
 
 /**
- * L'écran de l'export comptable : toutes les sociétés qui ont émis, pour
+ * L'écran de l'export comptable : toutes les sociétés qui ont émis
+ * une pièce ou vendu à un particulier, pour
  * qu'aucune ne s'oublie, et les fichiers déjà générés.
  */
 @QueryHandler(ListLedgerExportsQuery)
@@ -55,16 +61,21 @@ export class ListLedgerExportsHandler implements IQueryHandler<
     backlog: EntityBacklog,
   ): Promise<LedgerExportEntityView> {
     const { ready, blocked } = await this.pending.triage(backlog.pieces, { id, name });
+    const retail = await this.pending.triageRetail(backlog.retail);
     return {
       legalEntityId: id,
       name,
-      readyCount: ready.length,
-      blocked: blocked.map(({ piece, reason }) => ({
-        number: piece.number,
-        code: reason.code,
-        message: reason.message,
-      })),
+      readyCount: ready.length + retail.ready.length,
+      blocked: [
+        ...blocked.map(({ piece, reason }) => blockedView(piece.number, reason)),
+        ...retail.blocked.map(({ entry, reason }) => blockedView(entry.orderNumber, reason)),
+      ],
+      retailInvoicesSetAside: backlog.setAsideCount,
       startChoices: backlog.started ? null : backlog.pieces.map((piece) => piece.number),
     };
   }
+}
+
+function blockedView(number: string, reason: AppError): BlockedLedgerPieceView {
+  return { number, code: reason.code, message: reason.message };
 }

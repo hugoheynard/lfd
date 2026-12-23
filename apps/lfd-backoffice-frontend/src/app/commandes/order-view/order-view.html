@@ -212,7 +212,11 @@
 
         <fold-tab-panel class="ov-panel" [tabs]="activeBar" key="documents" data-tab="documents">
           <!-- Une seule liste, rangée par groupes : pièces, envois, conditions, preuve. -->
-          <app-order-documents-panel [order]="o" [notesRefresh]="notesRefresh()" />
+          <app-order-documents-panel
+            [order]="o"
+            [notesRefresh]="notesRefresh()"
+            (changed)="load()"
+          />
         </fold-tab-panel>
 
         <fold-tab-panel class="ov-panel" [tabs]="activeBar" key="history" data-tab="history">

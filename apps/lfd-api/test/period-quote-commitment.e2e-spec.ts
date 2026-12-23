@@ -26,6 +26,7 @@ import {
 } from "@lfd/contracts";
 import { type MonthlyInvoiceReportView } from "@lfd/backoffice-contracts";
 
+import { invoicePeriodOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { transferSinceMonthStart } from "./bank-transfer-scene.js";
 import {
@@ -213,6 +214,16 @@ describe("« Engagement reçu » : du devis à la facture", () => {
     });
     expect(invoice.issuedOn.toISOString().slice(0, 10)).toBe(issuedOn);
     expect(invoice.dueOn?.toISOString().slice(0, 10)).toBe(addDays(issuedOn, PUBLIC_DEADLINE_DAYS));
+    // La période figée sur le devis, telle que la facture la dit.
+    expect(
+      [invoice.billingPeriodStart, invoice.billingPeriodEnd].map((at) =>
+        at?.toISOString().slice(0, 10),
+      ),
+    ).toEqual(
+      Object.values(
+        invoicePeriodOf({ startsAt: quote.periodStartsAt, closesAt: quote.periodClosesAt }),
+      ),
+    );
     expect(invoice.orders.map((line) => line.orderId).sort()).toEqual(
       orders.map((order) => order.id).sort(),
     );

@@ -53,6 +53,9 @@
       vient après.
     </p>
   }
+  @if (setAside(); as text) {
+    <p class="status" data-ledger-export-set-aside>{{ text }}</p>
+  }
   @if (view() !== null && !canWrite()) {
     <p class="status">Générer un fichier demande le droit d'écriture sur Finance de la société.</p>
   }

@@ -1,0 +1,79 @@
+<fold-panel-header title="Établir la facture" [subtitle]="'Commande ' + data().orderNumber" />
+
+<fold-panel-body>
+  <fold-input
+    label="Nom complet"
+    required
+    autocomplete="off"
+    hint="Prénom et nom. Une commande passée sans compte n’a souvent qu’un prénom : le compléter."
+    data-retail-invoice-name
+    [disabled]="locked()"
+    [touched]="checked()"
+    [errors]="errors().name"
+    [value]="draft().name"
+    (valueChange)="patch({ name: $event })"
+  />
+  <fold-textarea
+    label="Adresse"
+    required
+    placeholder="12 rue du Lac&#10;73000 Chambéry"
+    hint="Une ligne par ligne d’adresse, avec le code postal et la ville."
+    data-retail-invoice-address
+    [rows]="4"
+    [disabled]="locked()"
+    [touched]="checked()"
+    [errors]="errors().address"
+    [value]="draft().address"
+    (valueChange)="patch({ address: $event })"
+  />
+  <fold-combobox
+    label="Pays"
+    required
+    placeholder="Nom du pays"
+    emptyText="Aucun pays ne correspond."
+    data-retail-invoice-country
+    [hint]="countryHint()"
+    [disabled]="locked()"
+    [touched]="checked()"
+    [errors]="errors().countryCode"
+    [options]="countries"
+    [value]="draft().countryCode"
+    (valueChange)="patch({ countryCode: $event })"
+  />
+  <fold-input
+    label="E-mail"
+    type="email"
+    optional
+    autocomplete="off"
+    hint="Sans adresse, la facture se télécharge mais ne pourra pas s’envoyer."
+    data-retail-invoice-email
+    [disabled]="locked()"
+    [touched]="checked()"
+    [errors]="errors().email"
+    [value]="draft().email"
+    (valueChange)="patch({ email: $event })"
+  />
+  @if (error(); as message) {
+    <fold-callout variant="alert" announce data-retail-invoice-error>{{ message }}</fold-callout>
+  }
+</fold-panel-body>
+
+<fold-panel-footer>
+  @if (!confirming()) {
+    <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  }
+  <fold-inline-confirm
+    intent="primary"
+    keepOpenOnConfirm
+    [message]="confirmMessage()"
+    [labels]="{ confirm: 'Émettre la facture', cancel: 'Revenir' }"
+    [loading]="busy()"
+    [open]="confirming()"
+    (openChange)="confirming.set($event)"
+    (confirmed)="establish()"
+  >
+    <button foldButton type="button" data-retail-invoice-establish (click)="check($event)">
+      Établir la facture
+    </button>
+  </fold-inline-confirm>
+</fold-panel-footer>

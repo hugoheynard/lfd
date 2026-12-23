@@ -1,7 +1,10 @@
 import { LEDGER_CODE_MAX_LENGTH } from "@lfd/backoffice-contracts";
 
-import { InvalidLedgerCodeError } from "../../errors/ledger-account-errors.js";
-import { LedgerCode } from "../ledger-code.js";
+import {
+  InvalidLedgerCodeError,
+  ReservedLedgerCodeError,
+} from "../../errors/ledger-account-errors.js";
+import { LedgerCode, RETAIL_CUSTOMERS_LEDGER_CODE } from "../ledger-code.js";
 
 const FREE: ReadonlySet<string> = new Set();
 
@@ -66,6 +69,12 @@ describe("LedgerCode.of", () => {
       expect(() => LedgerCode.of(raw)).toThrow(InvalidLedgerCodeError);
     },
   );
+
+  it("refuse le code des ventes aux particuliers, et ne le propose jamais", () => {
+    expect(() => LedgerCode.of(RETAIL_CUSTOMERS_LEDGER_CODE)).toThrow(ReservedLedgerCodeError);
+    expect(RETAIL_CUSTOMERS_LEDGER_CODE).toHaveLength(LEDGER_CODE_MAX_LENGTH);
+    expect(LedgerCode.propose("LFC Clien Part SAS", FREE)?.value).toBe("CLFCCLIENPA-2");
+  });
 
   it("refuse un code trop long", () => {
     expect(() => LedgerCode.of(`C${"A".repeat(LEDGER_CODE_MAX_LENGTH)}`)).toThrow(

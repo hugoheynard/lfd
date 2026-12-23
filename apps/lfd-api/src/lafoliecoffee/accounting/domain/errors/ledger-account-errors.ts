@@ -10,6 +10,16 @@ export class InvalidLedgerCodeError extends DomainError {
   }
 }
 
+/** Le compte commun des ventes aux particuliers n'est celui d'aucun client. */
+export class ReservedLedgerCodeError extends BusinessError {
+  constructor(readonly ledgerCode: string) {
+    super(
+      "accounting.ledger_account.reserved_code",
+      `Le code ${ledgerCode} est réservé aux ventes aux particuliers dans l'export comptable. Rien n'a été enregistré : choisir un autre code.`,
+    );
+  }
+}
+
 /** Deux clients ne partagent pas un code : leurs comptes se mêleraient. */
 export class LedgerCodeTakenError extends BusinessError {
   constructor(

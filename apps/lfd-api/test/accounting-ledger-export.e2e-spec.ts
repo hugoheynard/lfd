@@ -29,7 +29,7 @@ import { exportedCsv, fileCsv, ledgerExports } from "./ledger-export-gesture.js"
 
 const ENTITIES = "/admin/accounting/legal-entities";
 const EXPORTS = "/admin/accounting/ledger-exports";
-const HEADER = `"Journal";"Date";"N° pièce";"Compte";"Libellé écriture";"Débit";"Crédit"`;
+const HEADER = `"Journal";"Date";"N° pièce";"Compte";"Libellé écriture";"Débit";"Crédit";"Canal"`;
 const BOM = "﻿";
 
 const CUSTOMER = "CLECLIENT";
@@ -219,7 +219,7 @@ describe("l'export comptable : une pièce ne part qu'une fois", () => {
     await freezeCode();
     const row = (piece: Invoice, account: string, debit: string, credit: string): string => {
       const { number, issuedOn, buyer } = piece.toState();
-      return `"VE3";"${frenchDay(issuedOn)}";"${number}";"${account}";"${buyer.name}";${debit};${credit}`;
+      return `"VE3";"${frenchDay(issuedOn)}";"${number}";"${account}";"${buyer.name}";${debit};${credit};""`;
     };
 
     const first = await exportedCsv(staff(), entityId, credited.toState().number);

@@ -1,6 +1,7 @@
 import type {
   InitialCollectionMeansPayload,
   InitialCollectionMeansView,
+  PayerMeansToConfirm,
 } from '@lfd/backoffice-contracts';
 import { GestureIntents, intentOptions, shownOnce } from '../shared/gesture-intents';
 import { HttpClient } from '@angular/common/http';
@@ -513,6 +514,15 @@ export class AdminCompaniesService {
           ...(collectionMeans === null ? {} : { collectionMeans }),
         } satisfies GrantTermsPayload,
         revisionOptions(revision),
+      ),
+    );
+  }
+
+  /** Les clients au compte dont personne n'a choisi le moyen de paiement (droit sociétés). */
+  async meansToConfirm(): Promise<readonly PayerMeansToConfirm[]> {
+    return firstValueFrom(
+      this.http.get<readonly PayerMeansToConfirm[]>(
+        `${B2B_API_BASE}/admin/companies/collection-means/to-confirm`,
       ),
     );
   }

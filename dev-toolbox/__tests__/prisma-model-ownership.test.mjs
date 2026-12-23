@@ -91,3 +91,12 @@ test("une clé neuve échoue, une entrée qui ne traverse plus aussi", () => {
   assert.deepEqual(verdict.unadmitted, [{ key: "d.e → f" }]);
   assert.deepEqual(verdict.stale, ["x.y → z"]);
 });
+
+test("un nom de relation trop courant ne s'accuse que par la relation qui y mène", () => {
+  const ENTRY = { table: "allergen_entry", relation: "entry", through: "allergens" };
+  const reads =
+    "prisma.x.findMany({ select: { allergens: { select: { entry: { select: { code: true } } } } } })";
+  const ledger = "prisma.y.findMany({ select: { entry: { select: { cents: true } } } })";
+  assert.equal(touchesDeclared(reads, "allergenEntry", ENTRY), true);
+  assert.equal(touchesDeclared(ledger, "allergenEntry", ENTRY), false);
+});

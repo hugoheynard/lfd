@@ -3,11 +3,16 @@ import { orderPretaxCents } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { customerLabelOf } from "../../orders/infrastructure/handover-order.query.js";
 import {
   UnconfirmedDeliveriesReader,
   type UnconfirmedDelivery,
 } from "../domain/ports/unconfirmed-deliveries.reader.js";
-import { accountOrderWhere, cardOrderAwaitingInvoiceWhere } from "./billable-order-criterion.js";
+import {
+  accountOrderWhere,
+  cardOrderAwaitingInvoiceWhere,
+  retailOrderAwaitingSaleWhere,
+} from "./billable-order-criterion.js";
 
 /** `AAAA-MM-JJ`. */
 const DAY_LENGTH = 10;
@@ -25,7 +30,8 @@ function utcMidnight(day: string): Date {
 
 /**
  * Les bons à constater : au compte (l'assiette sans sa fenêtre,
- * `accountOrderWhere`) ou payés par carte (`cardOrderAwaitingInvoiceWhere`),
+ * `accountOrderWhere`), payés par carte (`cardOrderAwaitingInvoiceWhere`) ou
+ * payés en ligne par un particulier (`retailOrderAwaitingSaleWhere`),
  * pas soldés (`settled_on` nul, E6c2 — § 4.3), jour demandé passé. Une
  * commande remise en partie y reste, à son total COMMANDÉ, nommée « en
  * attente du reste » : rien n'est encore facturable — avec le jour prévu du
@@ -42,7 +48,7 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
   async servedBefore(day: string): Promise<readonly UnconfirmedDelivery[]> {
     const rows = await this.prisma.order.findMany({
       where: {
-        OR: [accountOrderWhere(), cardOrderAwaitingInvoiceWhere()],
+        OR: [accountOrderWhere(), cardOrderAwaitingInvoiceWhere(), retailOrderAwaitingSaleWhere()],
         settledOn: null,
         requestedDeliveryDate: { lt: utcMidnight(day) },
       },
@@ -61,6 +67,7 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
         createdAt: true,
         billedCompanyId: true,
         receivedOn: true,
+        placedBy: { select: { firstName: true, lastName: true, email: true } },
         company: {
           select: {
             raisonSociale: true,
@@ -77,14 +84,14 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
       },
     });
     return rows.flatMap((row) =>
-      row.companyId === null || row.requestedDeliveryDate === null
+      row.requestedDeliveryDate === null
         ? []
         : [
             {
               orderId: row.id,
               orderNumber: row.orderNumber,
               companyId: row.companyId,
-              companyName: row.company?.raisonSociale ?? "",
+              companyName: customerLabelOf(row),
               companyTradeName: row.company?.enseigne.trim() ?? "",
               parentCompanyName:
                 row.company?.parentCompany === null || row.company?.parentCompany === undefined

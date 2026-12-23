@@ -164,4 +164,10 @@ export type CustomerOrderDetailView = CustomerOrderView & {
   readonly revisability: OrderRevisability;
   /** La révision courante : `0` à la passation, `+1` à chaque modification. */
   readonly revision: number;
+  /**
+   * Le reçu de la vente se télécharge-t-il (`GET /orders/:id/recu.pdf`) ?
+   * Absent quand la commande n'est pas celle d'un particulier, ou d'un serveur
+   * plus ancien.
+   */
+  readonly receiptAvailable?: boolean;
 };

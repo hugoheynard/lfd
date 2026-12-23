@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FoldButtonComponent } from 'fold-ng';
 
@@ -73,6 +81,12 @@ export class OrderDetail {
 
   /** Le bon de livraison chiffré, offert sur une commande remise (plan E5a, § 3). */
   readonly deliveryNoteRequested = output<void>();
+
+  /** Le reçu de la vente, offert quand le serveur dit qu'il existe. */
+  readonly receiptRequested = output<void>();
+
+  /** `receiptAvailable` du détail de la commande : la liste ne le porte pas. */
+  protected readonly receiptAvailable = signal(false);
 
   protected readonly t = inject(ClientCopyService).t;
 

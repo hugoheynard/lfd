@@ -22,6 +22,8 @@ import { AdminPayerCollectionMeansController } from "./http/admin-payer-collecti
 import { AdminCompanyCollectionMeansController } from "./http/admin-company-collection-means.controller.js";
 import { ChooseInitialCollectionMeansHandler } from "./application/commands/choose-initial-collection-means.handler.js";
 import { GetInitialCollectionMeansHandler } from "./application/queries/get-initial-collection-means.handler.js";
+import { ListCompaniesMeansToConfirmHandler } from "./application/queries/list-companies-means-to-confirm.handler.js";
+import { UnconfirmedMeansReading } from "./application/services/unconfirmed-means-reading.service.js";
 import { ListPayersMeansToConfirmHandler } from "./application/queries/list-payers-means-to-confirm.handler.js";
 import { CompanyCollectionMeansController } from "./http/company-collection-means.controller.js";
 import { GetMyCompanyCollectionMeansHandler } from "./application/queries/get-my-company-collection-means.handler.js";
@@ -82,6 +84,8 @@ export const BILLING_MODE_PROVIDERS: readonly Provider[] = [
   GetPayerCollectionMeansHandler,
   ChooseInitialCollectionMeansHandler,
   GetInitialCollectionMeansHandler,
+  UnconfirmedMeansReading,
+  ListCompaniesMeansToConfirmHandler,
   ListPayersMeansToConfirmHandler,
   GetMyCompanyCollectionMeansHandler,
 ];

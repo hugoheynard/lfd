@@ -57,6 +57,7 @@ import {
   OrderShortfallReader,
   type OrderShortfallReading,
 } from "../../../domain/ports/order-shortfall.reader.js";
+import { OrderRetailSaleReader } from "../../../domain/ports/order-retail-sale.reader.js";
 import { GetAdminOrderQuery } from "../get-admin-order.query.js";
 import { GetOrderHandler } from "../get-order.handler.js";
 import { GetOrderQuery } from "../get-order.query.js";
@@ -355,6 +356,7 @@ function adminHandler(
   billables: OrderBillableReader = new FixedBillable(),
   adjustments: OrderAdjustmentsReading = adjustmentsReading(),
   adjustmentTrail: OrderAdjustmentTrailReader = new NoOrderAdjustmentTrail(),
+  retailSales: RecordedRetailSales = new RecordedRetailSales(),
 ): GetAdminOrderHandler {
   const subjects = new FixedSubjects(subject, others);
   const inscriptions = new FixedInscription(inscribedDay);
@@ -392,6 +394,7 @@ function adminHandler(
     billables,
     adjustments,
     adjustmentTrail,
+    retailSales,
   );
 }
 
@@ -401,6 +404,29 @@ let PLACED: RevisableOrder;
 beforeAll(async () => {
   PLACED = await placedOrder({ revision: 2 });
 });
+
+/** Tout ce qui sépare l'auteur des ventes, laissé à son défaut. */
+const REST_BY_DEFAULT = [
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+] as const;
 
 describe("GetAdminOrderHandler", () => {
   it("nomme l'équipe dans la trace, et garde le client tel que le lecteur le situe", async () => {
@@ -1094,6 +1120,32 @@ describe("GetAdminOrderHandler", () => {
     );
   });
 
+  describe("le reçu d'une vente à un particulier", () => {
+    function withSales(owned: OwnedOrder, retailSales: RecordedRetailSales) {
+      return adminHandler(
+        owned,
+        { customer: CUSTOMER, company: null, placedByStaffId: null },
+        ...REST_BY_DEFAULT,
+        retailSales,
+      );
+    }
+    const query = new GetAdminOrderQuery("ord_1", false);
+
+    it("se dit pour la commande d'un particulier, vente enregistrée ou non", async () => {
+      const owned = { ...personal("usr_1"), clientele: "public" as const };
+      const sold = await withSales(owned, new RecordedRetailSales(["ord_1"])).execute(query);
+      const waiting = await withSales(owned, new RecordedRetailSales()).execute(query);
+      expect([sold.receiptAvailable, waiting.receiptAvailable]).toEqual([true, false]);
+    });
+
+    it("se tait pour un pro, sans même chercher la vente", async () => {
+      const sales = new RecordedRetailSales(["ord_1"]);
+      const view = await withSales(ofCompany("cmp_1"), sales).execute(query);
+      expect("receiptAvailable" in view).toBe(false);
+      expect(sales.asked).toEqual([]);
+    });
+  });
+
   describe("les limites de produit passées", () => {
     const PASSED: ItemLimitOverride = {
       id: "ovr_1",
@@ -1168,5 +1220,19 @@ class RecordedOverrides extends ItemLimitOverrideReader {
   forOrder(orderId: string): Promise<readonly ItemLimitOverride[]> {
     this.readFor.push(orderId);
     return Promise.resolve(this.overrides.filter((override) => override.orderId === orderId));
+  }
+}
+
+/** Les commandes dont la vente est enregistrée, et celles qu'on a demandées. */
+class RecordedRetailSales extends OrderRetailSaleReader {
+  readonly asked: string[] = [];
+
+  constructor(private readonly recorded: readonly string[] = []) {
+    super();
+  }
+
+  hasRetailSale(orderId: string): Promise<boolean> {
+    this.asked.push(orderId);
+    return Promise.resolve(this.recorded.includes(orderId));
   }
 }

@@ -9,6 +9,7 @@ import { OrderBillingSettledFact } from "../../../orders/domain/events/order-bil
 import { AccountOrderEngagementReader } from "../../../orders/domain/ports/account-order-engagement.js";
 import { AccountOrderSettlement } from "../../../orders/domain/ports/account-order-settlement.js";
 import { OrderBillingRepository } from "../../../orders/domain/ports/order-billing.repository.js";
+import { OrderRetailSaleReader } from "../../../orders/domain/ports/order-retail-sale.reader.js";
 import { OrderShortfallRefundReader } from "../../../orders/domain/ports/order-shortfall-refund.reader.js";
 import type { DeliveryNote } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
@@ -73,6 +74,7 @@ export class OrderBillingCloser {
     private readonly facts: DurablePublisher,
     private readonly ids: IdGenerator,
     private readonly shortfallRefunds: OrderShortfallRefundReader,
+    private readonly retailSales: OrderRetailSaleReader,
   ) {}
 
   /** À la remise, dans l'unité de travail du geste : pose le solde s'il est atteint. */
@@ -244,12 +246,18 @@ export class OrderBillingCloser {
    * demande `shortfall`, dans n'importe quel état, gèle le solde dont elle a
    * tiré son montant. Une commande carte n'a pas de ligne d'encaissement : ce
    * gel est tenu ici, pas en base.
+   *
+   * Et la vente à un particulier, une fois enregistrée : la comptabilité la
+   * compte sur ce solde. La base tient aussi ce gel (`orders_billable_frozen`).
    */
   async isEngaged(orderId: string): Promise<boolean> {
     const engagement = await this.engagements.engagementOf(orderId);
     if (engagement === null || engagement.kind !== "free") {
       return true;
     }
-    return this.shortfallRefunds.hasShortfallRefund(orderId);
+    return (
+      (await this.retailSales.hasRetailSale(orderId)) ||
+      (await this.shortfallRefunds.hasShortfallRefund(orderId))
+    );
   }
 }

@@ -1,0 +1,109 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Les ventes aux particuliers — les commandes en ligne payées par carte et
+// livrées, telles que la comptabilité les retient.
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/lafoliecoffee/accounting/retail-sales/`. La société est
+// OPAQUE (bloc `legal-entities`), le remboursement et les comptes aussi (bloc
+// `payment`) : aucune clé étrangère vers eux.
+//
+// 🔴 Contraintes INVISIBLES ici — elles vivent dans la migration
+// `20261228110000_les_ventes_aux_particuliers` :
+//   · une vente et ses mouvements ne se modifient ni ne s'effacent
+//     (`retail_sale_immutable`, `retail_sale_movement_immutable`) ;
+//   · HT + TVA = TTC, et les montants par taux font ces totaux
+//     (`retail_sale_amounts`, `retail_sale_movement_amounts`) ;
+//   · au moins un compte d'encaissement (`retail_sale_payment_accounts`) ;
+//   · la date de départ se fige à la première vente (`retail_sales_start_frozen`) ;
+//   · une commande qui a sa vente gèle son solde (`orders_billable_frozen`).
+
+/// Une vente, une par commande.
+model RetailSale {
+  /// ULID.
+  id                String   @id
+  orderId           String   @unique @map("order_id")
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderNumber       String   @map("order_number")
+  legalEntityId     String   @map("legal_entity_id")
+  /// Le jour du solde : celui du retrait ou de la livraison.
+  settledOn         DateTime @map("settled_on") @db.Date
+  htCents           Int      @map("ht_cents")
+  vatCents          Int      @map("vat_cents")
+  /// Ce que le client a payé pour ce qui est livré.
+  ttcCents          Int      @map("ttc_cents")
+  /// `[{ rate, htCents, vatCents, ttcCents }]`, un par taux.
+  amountsByRate     Json     @map("amounts_by_rate")
+  /// Les comptes qui ont encaissé la commande, dans l'ordre des paiements.
+  paymentAccounts   String[] @map("payment_accounts")
+  /// Les ajustements réussis avant la vente : le solde est déjà baissé d'autant.
+  absorbedRefundIds String[] @map("absorbed_refund_ids")
+  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// Qui l'a enregistrée à la main (commande d'avant la date de départ) ; NULL :
+  /// elle s'est enregistrée seule. Opaque : le staff est un autre bloc.
+  recordedByStaffId String?  @map("recorded_by_staff_id")
+
+  movements    RetailSaleMovement[]
+  /// L'acheteur de sa facture, si le client en a demandé une.
+  invoiceBuyer OneOffBuyer?
+
+  @@index([legalEntityId])
+  @@map("retail_sale")
+  @@schema("public")
+}
+
+/// Un remboursement réussi après la vente, ou son annulation. Les montants sont
+/// positifs : `kind` dit le sens.
+model RetailSaleMovement {
+  /// ULID.
+  id             String     @id
+  retailSaleId   String     @map("retail_sale_id")
+  retailSale     RetailSale @relation(fields: [retailSaleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// L'`id` de `payment.card_refund` — opaque.
+  refundId       String     @map("refund_id")
+  /// `refund` | `cancellation` (CHECK en base).
+  kind           String
+  htCents        Int        @map("ht_cents")
+  vatCents       Int        @map("vat_cents")
+  ttcCents       Int        @map("ttc_cents")
+  amountsByRate  Json       @map("amounts_by_rate")
+  /// Le compte d'encaissement du paiement remboursé.
+  paymentAccount String     @map("payment_account")
+  recordedAt     DateTime   @map("recorded_at") @db.Timestamptz(3)
+
+  @@unique([refundId, kind])
+  @@index([retailSaleId])
+  @@map("retail_sale_movement")
+  @@schema("public")
+}
+
+/// La date à partir de laquelle les commandes d'une société s'enregistrent.
+model RetailSalesStart {
+  legalEntityId String    @id @map("legal_entity_id")
+  /// Nulle : rien ne s'enregistre.
+  startsOn      DateTime? @map("starts_on") @db.Date
+  setAt         DateTime  @map("set_at") @db.Timestamptz(3)
+  setByStaffId  String    @map("set_by_staff_id")
+
+  @@map("retail_sales_start")
+  @@schema("public")
+}
+
+/// Une vente à reprendre, avec sa raison. Fermée quand elle s'enregistre ou
+/// n'a plus lieu d'être ; jamais effacée.
+model UnrecordedRetailSale {
+  orderId       String    @id @map("order_id")
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderNumber   String    @map("order_number")
+  /// Nulle quand aucune société ne pouvait la porter.
+  legalEntityId String?   @map("legal_entity_id")
+  /// Le jour de passation : la date de départ le juge.
+  placedOn      DateTime  @map("placed_on") @db.Date
+  reason        String
+  message       String
+  reportedAt    DateTime  @map("reported_at") @db.Timestamptz(3)
+  closedAt      DateTime? @map("closed_at") @db.Timestamptz(3)
+
+  @@index([closedAt])
+  @@map("unrecorded_retail_sale")
+  @@schema("public")
+}

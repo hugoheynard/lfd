@@ -2,6 +2,7 @@ import {
   initialCollectionMeansPayloadSchema,
   type InitialCollectionMeansPayload,
   type InitialCollectionMeansView,
+  type PayerMeansToConfirm,
 } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
@@ -12,6 +13,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ChooseInitialCollectionMeansCommand } from "../application/commands/choose-initial-collection-means.command.js";
+import { ListCompaniesMeansToConfirmQuery } from "../application/queries/list-companies-means-to-confirm.query.js";
 import { GetInitialCollectionMeansQuery } from "../application/queries/get-initial-collection-means.query.js";
 
 /**
@@ -27,6 +29,15 @@ export class AdminCompanyCollectionMeansController {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
   ) {}
+
+  /** Les clients au compte dont personne n'a choisi le moyen, toutes entités en service. */
+  @Get("collection-means/to-confirm")
+  @AgentRead("Les clients dont le moyen de paiement au compte reste à confirmer, toutes entités")
+  toConfirm(): Promise<readonly PayerMeansToConfirm[]> {
+    return this.queries.execute<ListCompaniesMeansToConfirmQuery, readonly PayerMeansToConfirm[]>(
+      new ListCompaniesMeansToConfirmQuery(),
+    );
+  }
 
   /** Le moyen déjà choisi, ceux qu'on peut choisir ici, et s'il reste à confirmer. */
   @Get(":companyId/collection-means/initial")

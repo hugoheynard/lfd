@@ -18,6 +18,8 @@ export interface LedgerExportRecord {
 export abstract class LedgerExportsReader {
   /** Les pièces déjà dans un fichier, toutes sociétés. */
   abstract exportedInvoiceIds(): Promise<ReadonlySet<string>>;
+  /** Les sociétés qui ont au moins un fichier. */
+  abstract startedEntityIds(): Promise<ReadonlySet<string>>;
   /** Les fichiers, le plus récent d'abord. */
   abstract all(): Promise<readonly LedgerExportRecord[]>;
   /** Le fichier tel qu'il a été généré ; `null` si l'identifiant n'en désigne aucun. */

@@ -30,6 +30,8 @@ import {
   PrismaDeliveryNoteVersionsReader,
 } from "./infrastructure/prisma-delivery-note-versions.reader.js";
 import { ListOrderDeliveryNotesHandler } from "./application/queries/list-order-delivery-notes.handler.js";
+import { HandedOverClientNotes } from "./application/services/handed-over-client-notes.js";
+import { HandedOverClientNotesReader } from "./domain/ports/handed-over-client-notes.reader.js";
 import { DeliveryNoteDocuments } from "./application/services/delivery-note-documents.js";
 import { DeliveryNoteReader } from "./domain/ports/delivery-note.reader.js";
 import { AdminDeliveryNoteSpecimensController } from "./http/admin-delivery-note-specimens.controller.js";
@@ -113,6 +115,8 @@ import {
     GetClientNoteSpecimenHandler,
     GetInHouseNoteSpecimenHandler,
     DeliveryNoteDocuments,
+    // Ce qui a été livré, chiffré : lu par le reçu d'une vente à un particulier.
+    { provide: HandedOverClientNotesReader, useClass: HandedOverClientNotes },
     { provide: DeliveryNoteRepository, useClass: PrismaDeliveryNoteRepository },
     { provide: DeliveryNoteVersionKeeper, useClass: DeliveryNoteVersionRecorder },
     { provide: DeliveryNoteVersionWriter, useClass: PrismaDeliveryNoteVersionWriter },
@@ -147,6 +151,7 @@ import {
     { provide: HandedOverNoteVersionReader, useClass: PrismaHandedOverNoteVersionReader },
   ],
   exports: [
+    HandedOverClientNotesReader,
     HandedOverNoteVersionReader,
     DeliveredCorrectionDesk,
     SubstitutionDesk,

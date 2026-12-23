@@ -1,4 +1,6 @@
+import type { DebugElement } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import type {
   InvoiceRecapRowView,
@@ -10,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../issued-invoices.service';
 import { LedgerExportsService } from '../ledger-exports.service';
+import { RetailSalesService } from '../retail-sales.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
@@ -63,8 +66,11 @@ const OLDER = [
 
 interface Harness {
   readonly page: () => HTMLElement;
+  readonly debug: (selector: string) => DebugElement;
   readonly asked: string[];
   readonly archives: { month: string; ids: readonly string[] }[];
+  /** Combien de fois la barre d'export et le panneau des ventes ont lu. */
+  readonly reads: { ledger: number; retail: number };
   readonly navigate: ReturnType<typeof vi.spyOn>;
   readonly settle: () => Promise<void>;
   readonly click: (label: string) => Promise<void>;
@@ -78,6 +84,7 @@ async function render(
 ): Promise<Harness> {
   const asked: string[] = [];
   const archives: { month: string; ids: readonly string[] }[] = [];
+  const reads = { ledger: 0, retail: 0 };
   TestBed.configureTestingModule({
     imports: [RecapDesFacturesPage],
     providers: [
@@ -89,7 +96,21 @@ async function render(
       // La barre d'export comptable lit les entités : aucune ici.
       {
         provide: LedgerExportsService,
-        useValue: { list: () => Promise.resolve({ entities: [], files: [] }) },
+        useValue: {
+          list: () => {
+            reads.ledger += 1;
+            return Promise.resolve({ entities: [], files: [] });
+          },
+        },
+      },
+      {
+        provide: RetailSalesService,
+        useValue: {
+          state: () => {
+            reads.retail += 1;
+            return Promise.resolve({ entities: [], unrecorded: [] });
+          },
+        },
       },
       {
         provide: ActivatedRoute,
@@ -132,7 +153,8 @@ async function render(
     button.click();
     await settle();
   };
-  return { page, asked, archives, navigate, settle, click };
+  const debug = (selector: string): DebugElement => fixture.debugElement.query(By.css(selector));
+  return { page, debug, asked, archives, reads, navigate, settle, click };
 }
 
 describe('RecapDesFacturesPage', () => {
@@ -147,6 +169,24 @@ describe('RecapDesFacturesPage', () => {
     const h = await render([RECENT]);
 
     expect(h.page().querySelector('[data-ledger-export]')).not.toBeNull();
+  });
+
+  it('company_finance seul : le panneau des ventes aux particuliers se tait, sans appel', async () => {
+    const h = await render([RECENT], {}, ['company_finance:read']);
+
+    expect(h.page().querySelector('app-retail-sales-panel')).toBeNull();
+    expect(h.reads.retail).toBe(0);
+  });
+
+  it('une vente reprise relit la barre d’export, un fichier généré relit le panneau', async () => {
+    const h = await render([RECENT]);
+    expect(h.reads).toEqual({ ledger: 1, retail: 1 });
+
+    h.debug('app-retail-sales-panel').triggerEventHandler('changed');
+    h.debug('app-ledger-export-bar').triggerEventHandler('generated');
+    await h.settle();
+
+    expect(h.reads).toEqual({ ledger: 2, retail: 2 });
   });
 
   it('lit le mois en cours, puis le précédent à « Charger plus », la plus récente en haut', async () => {

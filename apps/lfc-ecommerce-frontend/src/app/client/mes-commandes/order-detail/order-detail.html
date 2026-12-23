@@ -125,6 +125,20 @@
   >
     {{ t().orders.purchaseOrder }}
   </button>
+  <!-- Le reçu d'un particulier, seulement quand le serveur dit qu'il existe. -->
+  @if (receiptAvailable()) {
+    <button
+      foldButton
+      block
+      size="sm"
+      icon="download"
+      type="button"
+      data-receipt
+      (click)="receiptRequested.emit()"
+    >
+      {{ t().orders.receipt }}
+    </button>
+  }
   @if (reportable()) {
     <button
       foldButton
@@ -144,7 +158,10 @@
   <!-- La modification par le client (plan modifier une commande, M3, §6), à
        côté de l'annulation : le bouton quand le serveur la dit possible, sinon
        pourquoi — relue au serveur à l'ouverture du tiroir. -->
-  <app-order-revise-section [orderId]="order().id" />
+  <app-order-revise-section
+    [orderId]="order().id"
+    (receiptAvailability)="receiptAvailable.set($event)"
+  />
   <!-- Ajouter ou corriger sa référence de commande (`reference-de-commande-du-client.md`,
        Q3), tant que le serveur peut l'accepter. -->
   <app-order-external-number-section

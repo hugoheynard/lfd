@@ -5,7 +5,7 @@ import type { StatementBuyer } from "../domain/entities/billing-statement.js";
 import type { CardGroupedIssue } from "../domain/ports/card-grouped-closure-invoicing.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
-import { periodLabelOf } from "../domain/services/invoicing-closures.js";
+import { invoicePeriodOf, periodLabelOf } from "../domain/services/invoicing-closures.js";
 import {
   invoiceRequestFromDossier,
   type OrderInvoiceRequest,
@@ -87,6 +87,8 @@ export function requestOf(
       id,
       legalEntityId: issuance.legalEntityId,
       issuedOn: issuance.issuedOn,
+      // La période DU PAYEUR, celle de son issue et de l'e-mail.
+      billingPeriod: invoicePeriodOf(issuance.payerPeriodOf(payer.payerId)),
       ...settlementTermsOf(payer, buyer, computed.vat.totalCents, issuance),
       buyer,
       // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée

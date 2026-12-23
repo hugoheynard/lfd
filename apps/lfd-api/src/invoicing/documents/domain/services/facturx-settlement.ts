@@ -131,7 +131,10 @@ function creditTransferAccount(state: InvoiceHead): string {
 }
 
 /**
- * BG-14 — la période de facturation (BT-73, BT-74). Sur une pièce sans bon,
+ * BG-14 — la période de facturation (BT-73, BT-74). Celle que la facture a figée
+ * — la période du payeur —, quand elle en a une ; un bon rattrapé, livré avant,
+ * n'y change rien, et une facture d'un seul bon garde aussi BT-72, le jour de sa
+ * livraison : la norme admet les deux. À défaut, sur une pièce sans bon,
  * la période de livraison saisie, quand elle couvre plus d'un jour (un seul
  * jour s'écrit BT-72, `headerDelivery`). Sur une pièce qui couvre PLUSIEURS
  * bons : du premier au dernier livré — ce que la norme prévoit pour une
@@ -142,6 +145,10 @@ function creditTransferAccount(state: InvoiceHead): string {
  * calculée sans ce bon en dirait une fausse.
  */
 export function billingPeriod(state: InvoiceDocument): string {
+  const frozen = state.billingPeriod;
+  if (frozen !== undefined) {
+    return periodElement(frozen.start, frozen.end);
+  }
   const delivery = state.deliveryPeriod;
   if (delivery !== undefined) {
     return delivery.start === delivery.end ? "" : periodElement(delivery.start, delivery.end);

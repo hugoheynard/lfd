@@ -385,6 +385,33 @@ describe("les allergènes d'un ingrédient", () => {
     expect((await ingredients())[0]?.allergens).toEqual(["SH", "UW"]);
   });
 
+  it("écrit le code à côté du lien, et lit encore une ligne qui ne le porte pas", async () => {
+    await anIngredient("praline");
+    const put = (codes: string[]) =>
+      staff().put(`${INGREDIENTS}/praline/allergens`).send({ codes }).expect(200);
+    const links = () =>
+      ctx.prisma.ingredientAllergen.findMany({
+        orderBy: { entryId: "asc" },
+        select: { entryId: true, entryCode: true },
+      });
+    await put(["SH", "AM"]);
+    expect(await links()).toEqual([
+      { entryId: "alg_AM", entryCode: "AM" },
+      { entryId: "alg_SH", entryCode: "SH" },
+    ]);
+
+    // La ligne qu'écrit le code d'avant, pendant le déploiement : le lien seul.
+    const { id } = await ctx.prisma.ingredient.findUniqueOrThrow({ where: { key: "praline" } });
+    await ctx.prisma.$executeRaw`
+      INSERT INTO "pim"."ingredient_allergen" ("ingredient_id", "entry_id")
+      VALUES (${id}, 'alg_UW')`;
+    const praline = (await ingredients()).find(({ key }) => key === "praline");
+    expect(praline?.allergens).toEqual(["AM", "SH", "UW"]);
+
+    await put(["SH"]);
+    expect(await links()).toEqual([{ entryId: "alg_SH", entryCode: "SH" }]);
+  });
+
   // D4 : le périmètre de la matière est `world`. Un ingrédient énonce un fait —
   // une farine qui contient du sarrasin en contient, que l'Europe l'exige ou
   // non — et le filtre européen appartient à la déclaration, pas à la matière.

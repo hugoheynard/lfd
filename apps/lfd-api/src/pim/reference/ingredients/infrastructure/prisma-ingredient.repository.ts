@@ -20,7 +20,7 @@ import {
   type IngredientRecord,
 } from "../domain/ports/ingredient.repository.js";
 import { isUniqueViolation } from "../../../shared/json-readers.js";
-import { AllergenEntryIdsReader } from "../../allergens/domain/ports/allergen-entry-ids.reader.js";
+import { AllergenEntryIdsReader } from "../../../../allergens/channels/choices/allergen-entry-ids.reader.js";
 
 interface AppellationJoin {
   readonly id: string;
@@ -190,8 +190,10 @@ export class PrismaIngredientRepository extends IngredientRepository {
    *
    * La traduction code → identifiant technique est la lecture que le
    * référentiel d'allergènes publie (`AllergenEntryIdsReader`) : le fil et le
-   * journal parlent en codes, la base joint par identifiant. Un code absent du référentiel est refusé —
-   * le handler l'a déjà vérifié, mais un dépôt ne suppose pas son appelant.
+   * journal parlent en codes, la base joint par identifiant. Le code s'écrit à
+   * côté du lien, et ne se lit pas encore : seul `entry_id` est sûr d'être
+   * rempli. Un code absent du référentiel est refusé — le handler l'a déjà
+   * vérifié, mais un dépôt ne suppose pas son appelant.
    */
   private async linkAllergens(ingredientId: string, codes: readonly string[]): Promise<void> {
     const [current, idOfCode] = await Promise.all([
@@ -201,18 +203,18 @@ export class PrismaIngredientRepository extends IngredientRepository {
       }),
       this.allergenEntries.idsOfCodes(codes),
     ]);
-    const wanted = new Set(
+    const wanted = new Map(
       codes.map((code) => {
         const entryId = idOfCode.get(code);
         if (entryId === undefined) {
           throw new UnknownIngredientAllergenError(code);
         }
-        return entryId;
+        return [entryId, code] as const;
       }),
     );
     const held = new Set(current.map((link) => link.entryId));
     const dropped = [...held].filter((entryId) => !wanted.has(entryId));
-    const added = [...wanted].filter((entryId) => !held.has(entryId));
+    const added = [...wanted].filter(([entryId]) => !held.has(entryId));
 
     if (dropped.length > 0) {
       await this.prisma.ingredientAllergen.deleteMany({
@@ -221,7 +223,7 @@ export class PrismaIngredientRepository extends IngredientRepository {
     }
     if (added.length > 0) {
       await this.prisma.ingredientAllergen.createMany({
-        data: added.map((entryId) => ({ ingredientId, entryId })),
+        data: added.map(([entryId, entryCode]) => ({ ingredientId, entryId, entryCode })),
       });
     }
   }

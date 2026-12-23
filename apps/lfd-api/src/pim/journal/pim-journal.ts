@@ -24,11 +24,7 @@ import { ScopedJournal } from "../../platform/journal/scoped-journal.js";
  * demander la permission d'avoir une histoire.
  */
 
-/** La chose dont l'événement parle — douze sujets, énumérés plutôt que comptés. */
-// ⚠️ « treize » n'était plus vrai depuis le départ de `media_asset` (douze) ;
-// il l'est redevenu avec `operation`, le 2026-09-24, et retombe à douze avec le
-// départ de `point_of_sale` le 2026-10-17 (compté ce jour-là). Ses faits passés
-// se relisent par le catalogue de `@lfd/contracts`, pas par ce type d'écriture.
+/** La chose dont l'événement parle. */
 export type PimSubjectType =
   | "vat_rate"
   | "product"
@@ -38,17 +34,14 @@ export type PimSubjectType =
   | "catalog_revision"
   | "ingredient"
   | "appellation"
-  | "allergen_category"
-  | "allergen_entry"
   | "order_time_limit"
   | "operation"
   | "option_group";
 
 /*
- * 🔴 **`media_asset` a quitté cette liste le 2026-09-23.** La bibliothèque est
- * un bloc à part : elle nomme ses sujets et ses faits chez elle
- * (`media/journal/media-journal.ts`). Les garder ici faisait dire au
- * référentiel ce qu'une image devient, alors qu'il ne fait que l'afficher.
+ * Une image se nomme dans `media/journal/media-journal.ts`, un allergène de la
+ * liste dans `allergens/journal/allergens-journal.ts` : chaque bloc nomme ses
+ * sujets. Ce qu'une FICHE ou un INGRÉDIENT déclare reste un fait d'ici.
  */
 
 /**
@@ -455,41 +448,6 @@ export const PIM_EVENTS = {
   ingredientAllergensSaved: "ingredient.allergens_saved",
   /** Ce qu'une fiche cite — la liste entière, l'ordre compris. */
   productIngredientsSaved: "product.ingredients_saved",
-  /**
-   * **Le référentiel d'allergènes** — ce que le staff y ajoute et ce qu'il en
-   * retire.
-   *
-   * Il entre au journal pour la raison qui vaut déjà pour les appellations, en
-   * plus fort : un allergène est une mention RÉGLEMENTAIRE. « Depuis quand ce
-   * code est-il proposé à la saisie », « qui a retiré celui-ci du référentiel »
-   * sont des questions qu'on peut avoir à défendre, et elles n'ont de réponse
-   * que si le geste est inscrit.
-   *
-   * ⚠️ Aucun de ces faits ne peut porter sur une ligne OFFICIELLE : les 30
-   * codes GS1 et les 15 catégories semées sont inaltérables — l'agrégat le
-   * refuse, et un trigger le tient en base. Ce que ce flux raconte est donc
-   * l'histoire du référentiel **maison**, et de lui seul.
-   */
-  allergenCategoryCreated: "allergen_category.created",
-  allergenCategoryRenamed: "allergen_category.renamed",
-  /**
-   * Le rang d'affichage a bougé. Tracé comme le reste bien qu'il soit sans
-   * portée réglementaire : c'est le seul geste qu'une catégorie OFFICIELLE
-   * accepte, donc le seul qui puisse toucher une ligne du droit.
-   */
-  allergenCategoryReordered: "allergen_category.reordered",
-  /**
-   * Retirée de ce qu'on PROPOSE, jamais de ce qu'on reconnaît (D2 bis) : les
-   * déclarations qui citent ses entrées restent valides.
-   */
-  allergenCategoryArchived: "allergen_category.archived",
-  allergenCategoryRestored: "allergen_category.restored",
-  allergenEntryCreated: "allergen_entry.created",
-  /** Libellé et/ou rattachement. Le code n'y est pas : c'est une identité. */
-  allergenEntryUpdated: "allergen_entry.updated",
-  allergenEntryArchived: "allergen_entry.archived",
-  allergenEntryRestored: "allergen_entry.restored",
-
   /**
    * **Un point d'arrêt de prise de commande a été posé** sur une portée.
    *

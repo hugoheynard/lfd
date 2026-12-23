@@ -30,7 +30,8 @@ export {
   renderFacturXml,
 } from "../../documents/domain/services/facturx-xml.js";
 export { facturXArithmeticViolations } from "../../documents/domain/services/facturx-arithmetic.js";
-export { buyerParty } from "../../documents/domain/services/facturx-parties.js";
+export { admittedVatGapCents } from "../../documents/domain/services/facturx-vat-gap.js";
+export { addressCountryCode, buyerParty } from "../../documents/domain/services/facturx-parties.js";
 export * from "../../documents/domain/services/invoice-pdf.js";
 export * from "../../documents/domain/services/invoice-pdf-sheet.js";
 export * from "../../documents/domain/services/invoice-pdf-lines.js";

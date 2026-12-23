@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
+import type { PayerMeansToConfirm, PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { PendingAlertsService } from '../../shared/alerts/pending-alerts.service';
 import { PortfolioMetricsService } from '../portfolio-metrics.service';
@@ -65,6 +65,7 @@ async function setup(
   counts: Promise<Readonly<Record<string, number>>> = Promise.resolve({}),
   archived: readonly AdminCompany[] = [],
   url = '/',
+  means: () => Promise<readonly PayerMeansToConfirm[]> = () => Promise.resolve([]),
 ): Promise<ComptesClientsPage> {
   TestBed.configureTestingModule({
     providers: [
@@ -76,7 +77,8 @@ async function setup(
         useValue: {
           list: (): Promise<readonly AdminCompany[]> => Promise.resolve(companies),
           listArchived: (): Promise<readonly AdminCompany[]> => Promise.resolve(archived),
-        } satisfies Pick<AdminCompaniesService, 'list' | 'listArchived'>,
+          meansToConfirm: means,
+        } satisfies Pick<AdminCompaniesService, 'list' | 'listArchived' | 'meansToConfirm'>,
       },
       {
         provide: PortfolioMetricsService,
@@ -111,6 +113,35 @@ describe('ComptesClientsPage', () => {
     ]);
     page['onFilterChange']('self_signup');
     expect(page['filtered']().map((company) => company.id)).toEqual(['s']);
+  });
+
+  it('« Moyen à confirmer » dit combien, ne garde qu’eux, et ouvre la fiche où il se choisit', async () => {
+    const page = await setup(COMPANIES, undefined, [], '/', () =>
+      Promise.resolve([{ companyId: '3', name: 'Société 3' }]),
+    );
+    const label = () =>
+      page['segments']().find((segment) => segment.value === 'means_to_confirm')?.label;
+    await vi.waitFor(() => expect(label()).toBe('Moyen à confirmer · 1'));
+
+    page['onFilterChange']('means_to_confirm');
+    const [company] = page['filtered']();
+    expect(page['filtered']()).toHaveLength(1);
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    page['open'](company as AdminCompany);
+    expect(navigate).toHaveBeenCalledWith(['/comptes-clients', '3', 'informations'], {
+      queryParams: { onglet: 'facturation-paiement' },
+    });
+  });
+
+  it('une lecture en échec des moyens se dit, et laisse la liste', async () => {
+    const page = await setup(COMPANIES, undefined, [], '/', () =>
+      Promise.reject(new Error('réseau')),
+    );
+    page['onFilterChange']('means_to_confirm');
+
+    expect(page['state']()).toBe('ready');
+    expect(page['emptyState']().title).toContain('n’ont pas pu être lus');
   });
 
   it('« Supprimés » lit les comptes supprimés à part, sans les mêler à « Tous »', async () => {

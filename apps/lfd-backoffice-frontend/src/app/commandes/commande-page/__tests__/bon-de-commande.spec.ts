@@ -56,6 +56,23 @@ describe('la demande du PDF au serveur', () => {
     http.verify();
   });
 
+  it('demande le reçu sur sa route ADMIN, en octets bruts', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+
+    const asking = TestBed.inject(AdminOrdersService).receiptPdf('ord/9');
+    const request = http.expectOne((candidate) => candidate.url.endsWith('/recu.pdf'));
+
+    expect(request.request.url).toContain('/admin/orders/ord%2F9/recu.pdf');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['%PDF-1.3'], { type: 'application/pdf' }));
+    await expect(asking).resolves.toBeInstanceOf(Blob);
+    http.verify();
+  });
+
   it("échappe l'identifiant plutôt que de le concaténer", () => {
     // Une référence n'en porte pas, mais un identifiant vient de la route : le
     // composer à la main est le genre de raccourci qu'on ne remarque que le jour

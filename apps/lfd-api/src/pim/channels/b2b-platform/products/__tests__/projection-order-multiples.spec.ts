@@ -1,4 +1,4 @@
-import { AllergenNaming } from "../../../../reference/allergens/domain/services/allergen-naming.js";
+import { AllergenNaming } from "../../../../catalogue/shared/domain/services/allergen-naming.js";
 import { Product } from "../../../../catalogue/product/domain/entities/product.js";
 import {
   bareVariant,

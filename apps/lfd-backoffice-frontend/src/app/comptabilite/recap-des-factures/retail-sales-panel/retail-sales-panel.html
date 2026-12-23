@@ -1,0 +1,73 @@
+@if (shown()) {
+  <fold-card data-retail-sales>
+    <div class="retail-sales">
+      <fold-element-title
+        variant="title"
+        icon="receipt"
+        title="Ventes aux particuliers"
+        subtitle="Les commandes en ligne payées par carte, une fois retirées ou livrées."
+        [level]="2"
+      />
+
+      @if (loadError(); as message) {
+        <fold-callout variant="alert" announce data-retail-sales-error>
+          {{ message }}
+          <button actions foldButton type="button" size="sm" (click)="load()">Réessayer</button>
+        </fold-callout>
+      }
+
+      @for (entity of entities(); track entity.legalEntityId) {
+        <app-retail-sales-start
+          [entity]="entity"
+          [canWrite]="canSetStart()"
+          (changed)="startChanged()"
+        />
+      }
+
+      @if (unrecorded().length > 0) {
+        <section
+          class="unrecorded"
+          aria-labelledby="retail-sales-unrecorded"
+          data-retail-unrecorded
+        >
+          <fold-element-title
+            variant="bar"
+            title="Ventes à reprendre"
+            headingId="retail-sales-unrecorded"
+            [level]="3"
+          />
+          <fold-data-table
+            caption="Ventes à reprendre"
+            narrowLayout="cards"
+            [columns]="columns()"
+            [rows]="unrecorded()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="order" let-row>
+              <a [routerLink]="['/commandes', of(row).orderId]">{{ of(row).orderNumber }}</a>
+            </ng-template>
+            <ng-template foldCell="message" let-row>{{ of(row).message }}</ng-template>
+            <ng-template foldCell="retry" let-row>
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                emphasis="soft"
+                [loading]="retrying() === of(row).orderId"
+                [disabled]="retrying() !== null"
+                [attr.aria-label]="'Réessayer la vente ' + of(row).orderNumber"
+                [attr.data-retail-retry]="of(row).orderId"
+                (click)="retry(of(row))"
+              >
+                Réessayer
+              </button>
+            </ng-template>
+          </fold-data-table>
+          @if (!canRetry()) {
+            <p class="note">Réessayer demande le droit d'écriture sur Comptabilité.</p>
+          }
+        </section>
+      }
+    </div>
+  </fold-card>
+}

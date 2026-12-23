@@ -48,6 +48,7 @@ import type { CustomerRevisionStanding } from "../revision/application/queries/g
 import { GetOrderRevisabilityQuery } from "../revision/application/queries/get-order-revisability.query.js";
 import { GetOrderPaymentQuery } from "../application/queries/get-order-payment.query.js";
 import { GetOrderQuery } from "../application/queries/get-order.query.js";
+import { GetOrderReceiptAvailabilityQuery } from "../application/queries/get-order-receipt-availability.query.js";
 import { GetOrderSheetQuery } from "../application/queries/get-order-sheet.query.js";
 import type { OrderSheetPdf } from "../application/services/order-sheet-archive.service.js";
 import { GetOrderSheetPdfQuery } from "../application/queries/get-order-sheet-pdf.query.js";
@@ -165,10 +166,10 @@ export class OrdersController {
    *
    * 🔴 **Rétrécie** — cf. {@link OrdersController.mine}.
    *
-   * Lot C6 (C6.8) : porte aussi `cancellability` — si CE client peut l'annuler
-   * maintenant, ou pourquoi pas. Lue APRÈS la commande : son mur de
-   * visibilité a déjà répondu `404` à un étranger. Depuis le 2026-10-23, de
-   * même `revisability` et `revision` (plan de modification, §6).
+   * Porte aussi `cancellability` — si CE client peut l'annuler maintenant, ou
+   * pourquoi pas. Lue APRÈS la commande : son mur de visibilité a déjà répondu
+   * `404` à un étranger. De même `revisability` et `revision`, et
+   * `receiptAvailable` pour la commande d'un particulier.
    */
   @Get(":id")
   async one(
@@ -186,7 +187,12 @@ export class OrdersController {
       GetOrderRevisabilityQuery,
       CustomerRevisionStanding
     >(new GetOrderRevisabilityQuery(user.userId, id, "revise"));
-    return { ...order, cancellability, revisability, revision };
+    const receiptAvailable = await this.queries.execute<
+      GetOrderReceiptAvailabilityQuery,
+      boolean | null
+    >(new GetOrderReceiptAvailabilityQuery(user.userId, id));
+    const detail = { ...order, cancellability, revisability, revision };
+    return receiptAvailable === null ? detail : { ...detail, receiptAvailable };
   }
 
   /**

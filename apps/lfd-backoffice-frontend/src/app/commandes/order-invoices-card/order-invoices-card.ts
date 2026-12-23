@@ -1,6 +1,8 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -40,13 +42,22 @@ import { DocumentRow } from '../document-row/document-row';
 })
 export class OrderInvoicesCard {
   readonly orderId = input.required<string>();
+  /** Taire la facture : la commande d'un particulier la montre dans sa propre ligne. */
+  readonly creditNotesOnly = input(false, { transform: booleanAttribute });
+  /** Avancé par l'appelant quand les pièces sont à relire. */
+  readonly refresh = input(0);
 
   private readonly service = inject(IssuedInvoicesService);
   private readonly permissions = inject(PermissionsStore);
   private readonly printer = inject(PdfPrinter);
   private readonly notify = inject(NotifyService);
 
-  protected readonly invoices = signal<readonly IssuedInvoiceSummaryView[]>([]);
+  private readonly pieces = signal<readonly IssuedInvoiceSummaryView[]>([]);
+  protected readonly invoices = computed(() =>
+    this.creditNotesOnly()
+      ? this.pieces().filter((piece) => piece.kind === 'credit_note')
+      : this.pieces(),
+  );
   protected readonly loadError = signal(false);
 
   /** « Facture du 12 nov. 2026 · corrige FA-… · 197,34 € ». */
@@ -83,6 +94,7 @@ export class OrderInvoicesCard {
   constructor() {
     effect(() => {
       const id = this.orderId();
+      this.refresh();
       const allowed = this.permissions.can('b2b_accounting:read');
       untracked(() => {
         if (allowed) {
@@ -99,7 +111,7 @@ export class OrderInvoicesCard {
   private async load(orderId: string): Promise<void> {
     this.loadError.set(false);
     try {
-      this.invoices.set((await this.service.ofOrder(orderId)).invoices);
+      this.pieces.set((await this.service.ofOrder(orderId)).invoices);
     } catch {
       this.loadError.set(true);
     }

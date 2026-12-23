@@ -43,6 +43,7 @@ import { nextClosureAfter } from "../src/lafoliecoffee/accounting/domain/service
 import {
   invoicingMomentOf,
   lastDayOf,
+  invoicePeriodOf,
   periodLabelOf,
 } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { BillingRhythm } from "../src/lafoliecoffee/accounting/domain/value-objects/billing-rhythm.js";
@@ -750,6 +751,25 @@ describe("le relevé, la période rangée et l'e-mail d'un payeur hebdomadaire (
       [startsAt, closesAt],
       [closesAt, week],
     ]);
+    // Figée sur chaque facture : la période du payeur, celle de son issue.
+    const frozen = await ctx.prisma.invoice.findMany({
+      where: { payerCompanyId: company.id },
+      orderBy: { rank: "asc" },
+      select: { billingPeriodStart: true, billingPeriodEnd: true },
+    });
+    expect(
+      frozen.map((row) =>
+        [row.billingPeriodStart, row.billingPeriodEnd].map((at) => at?.toISOString().slice(0, 10)),
+      ),
+    ).toEqual(
+      [
+        { startsAt, closesAt },
+        { startsAt: closesAt, closesAt: week },
+      ].map((period) => {
+        const { start, end } = invoicePeriodOf(period);
+        return [start, end];
+      }),
+    );
     // Relue par la fiche du payeur : la semaine, pas le mois où elle s'achève.
     const weekLabel = periodLabelOf({ startsAt: closesAt, closesAt: week });
     const listed = jsonBody<IssuedInvoicesView>(

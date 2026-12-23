@@ -302,6 +302,27 @@ déployé est écrit dans le résumé de l'exécution.
 `✅ Graphe chargé — Val d'Isère → Arc 1800 : …` (≈ 51 min, 41,9 km au
 2026-09-29). Une valeur très différente est une carte à ne pas garder.
 
+Le dernier pas, « Vérifier que la carte répond en production », interroge le
+conteneur déployé pendant cinq minutes au plus. **Rouge, il dit que la carte est
+en service et ne répond pas** : revenir à la précédente (ci-dessous) — jusque-là,
+Tour manager ne propose plus rien.
+
+## Le conteneur s'arrête aussitôt démarré
+
+**Le symptôme** : tous les appels rendent 503, l'instance est `stopped`
+(`wrangler containers instances <id>`), Tour manager reste voilé. `wrangler tail`
+ne dit pas pourquoi : la sortie du conteneur se lit dans le tableau de bord
+Cloudflare → Containers → `lfd-route-planner-osrm` → Logs.
+
+**« mapping failed: Invalid argument »** : l'index (`savoie.osrm.fileIndex`) est
+VIDE, ou l'emplacement refuse sa projection en mémoire. Aux trois emplacements à
+la fois, c'est qu'il est vide : `osrm-extract` le crée lisible par root seul, et
+`docker build`, qui ne l'est pas sur le runner, l'embarque sans contenu ni erreur
+(constaté le 2026-12-22). `build-graph.sh` le rend lisible, et la construction de
+l'image échoue sur un fichier vide. L'image essaie `/dev/shm`, puis un `tmpfs`, puis `/tmp`, et
+journalise « carte servie depuis … ». « aucun emplacement ne permet de servir la
+carte » veut dire que les trois ont échoué.
+
 ## Revenir à la carte précédente
 
 L'ancienne image reste dans le registre Cloudflare. On redéploie son tag,

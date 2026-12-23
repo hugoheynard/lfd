@@ -1,3 +1,5 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
 /** La nature d'un remboursement par carte : la vente n'a pas lieu, ou le montant dû a baissé. */
 export type CreditableRefundNature = "return" | "adjustment";
 
@@ -18,7 +20,26 @@ export interface CreditableRefund {
    * ajustement qui n'en appelle pas. Un rapprochement ne se refait jamais.
    */
   readonly reconciled: boolean;
+  /**
+   * Ce que la vente à un particulier a fait de ce remboursement ; absent : la
+   * commande n'a pas de vente, ou la vente l'avait absorbé avant de naître.
+   */
+  readonly retail?: RetailRefund;
 }
+
+/**
+ * **Un remboursement vu de la vente à un particulier.** Sa facture porte le
+ * montant de la vente : tout mouvement de la vente appelle donc un avoir, un
+ * ajustement compris, du montant exact du mouvement.
+ *
+ * - `movement` — la vente a un mouvement : `part` est ce qu'il lui retire, taux
+ *   par taux ;
+ * - `untracked` — pas (encore) de mouvement : rien à créditer. L'enregistrement
+ *   de la vente relance le rapprochement s'il en écrit un.
+ */
+export type RetailRefund =
+  | { readonly kind: "movement"; readonly part: InvoiceVatBreakdown }
+  | { readonly kind: "untracked" };
 
 /** Lecture des remboursements à avoiriser (lot E5b ; par `card-payment` depuis P1.c). */
 export abstract class RefundsToCreditReader {
