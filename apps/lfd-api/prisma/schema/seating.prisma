@@ -1,0 +1,119 @@
+// LE PLAN DE TABLE — le schéma `seating`, un système à part
+// (`documentation/folie-event/plan-de-table.md`, § 9 et § 10). Aucune clé
+// étrangère n'entre ni ne sort : sujets, lieux, réservations et convives sont des
+// références opaques de l'application. Chaque table porte le sujet, et chaque
+// requête le met dans son `where`.
+
+/// **Une salle**, réutilisable d'une soirée à l'autre. Un plan en prend une COPIE.
+model SeatingRoom {
+  id         String    @id
+  placeType  String    @map("place_type")
+  placeId    String    @map("place_id")
+  name       String
+  widthCm    Int       @map("width_cm")
+  lengthCm   Int       @map("length_cm")
+  /// Les tables du modèle (`SeatingTableLayout[]`), relues et validées par l'agrégat.
+  tables     Json
+  /// Une salle ne s'efface pas, elle s'archive.
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
+  version    Int       @default(1)
+
+  @@index([placeType, placeId])
+  @@map("room")
+  @@schema("seating")
+}
+
+/// **Le plan d'un sujet** — la racine : chaque geste verrouille sa ligne.
+model SeatingPlan {
+  subjectType        String   @map("subject_type")
+  subjectId          String   @map("subject_id")
+  widthCm            Int      @map("width_cm")
+  lengthCm           Int      @map("length_cm")
+  /// Les catégories de convives qui s'assoient.
+  seatedCategoryIds  String[] @map("seated_category_ids")
+  servesMeal         Boolean  @default(false) @map("serves_meal")
+  /// Combien d'heures avant le début le client ne change plus rien seul.
+  guestDeadlineHours Int      @default(48) @map("guest_deadline_hours")
+  version            Int      @default(1)
+
+  tables  SeatingDiningTable[]
+  parties SeatingParty[]
+
+  @@id([subjectType, subjectId])
+  @@map("plan")
+  @@schema("seating")
+}
+
+model SeatingDiningTable {
+  id          String @id
+  subjectType String @map("subject_type")
+  subjectId   String @map("subject_id")
+  number      Int
+  /// `round` ou `rectangle`.
+  shape       String
+  xCm         Int    @map("x_cm")
+  yCm         Int    @map("y_cm")
+  widthCm     Int    @map("width_cm")
+  lengthCm    Int    @map("length_cm")
+  rotationDeg Int    @default(0) @map("rotation_deg")
+  seats       Int
+
+  plan        SeatingPlan             @relation(fields: [subjectType, subjectId], references: [subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
+  assignments SeatingSeatAssignment[]
+
+  /// Ce que vise une affectation : sa table est du même sujet qu'elle.
+  @@unique([id, subjectType, subjectId])
+  @@unique([subjectType, subjectId, number])
+  @@map("dining_table")
+  @@schema("seating")
+}
+
+/// **Un convive sur une chaise.** Ni deux personnes sur une chaise, ni une sur
+/// deux : les deux clés le tiennent.
+model SeatingSeatAssignment {
+  subjectType String @map("subject_type")
+  subjectId   String @map("subject_id")
+  guestRef    String @map("guest_ref")
+  tableId     String @map("table_id")
+  seatNumber  Int    @map("seat_number")
+
+  table SeatingDiningTable @relation(fields: [tableId, subjectType, subjectId], references: [id, subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([subjectType, subjectId, guestRef])
+  @@unique([tableId, seatNumber])
+  @@map("seat_assignment")
+  @@schema("seating")
+}
+
+/// **Des réservations à placer ensemble.**
+model SeatingParty {
+  id          String  @id
+  subjectType String  @map("subject_type")
+  subjectId   String  @map("subject_id")
+  /// Verrouillée, elle se déplace entière ou pas du tout.
+  locked      Boolean @default(false)
+
+  plan     SeatingPlan           @relation(fields: [subjectType, subjectId], references: [subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
+  bookings SeatingPartyBooking[]
+
+  @@unique([id, subjectType, subjectId])
+  @@index([subjectType, subjectId])
+  @@map("party")
+  @@schema("seating")
+}
+
+/// Une réservation est d'une tablée au plus.
+model SeatingPartyBooking {
+  subjectType String @map("subject_type")
+  subjectId   String @map("subject_id")
+  bookingRef  String @map("booking_ref")
+  partyId     String @map("party_id")
+
+  party SeatingParty @relation(fields: [partyId, subjectType, subjectId], references: [id, subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([subjectType, subjectId, bookingRef])
+  @@index([partyId])
+  @@map("party_booking")
+  @@schema("seating")
+}

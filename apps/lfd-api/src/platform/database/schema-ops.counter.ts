@@ -436,6 +436,13 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // Les événements et leurs fiches de fonction, dans leur bloc `src/events/`.
   Event: "events",
   FunctionSheet: "events",
+  // Le plan de table, dans son bloc `src/seating/`.
+  SeatingDiningTable: "seating",
+  SeatingParty: "seating",
+  SeatingPartyBooking: "seating",
+  SeatingPlan: "seating",
+  SeatingRoom: "seating",
+  SeatingSeatAssignment: "seating",
   // Folie Event, la billetterie, dans son bloc `src/folie-event/`.
   FolieEventCompanyAccess: "folie_event",
   FolieEventEvent: "folie_event",

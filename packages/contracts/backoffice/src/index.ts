@@ -3114,3 +3114,29 @@ export {
   type InitialCollectionMeansView,
   type PayerMeansToConfirm,
 } from "./initial-collection-means.js";
+
+// Le plan de table, un système à part (folie-event/plan-de-table.md, § 9).
+export type {
+  CorrectSeatingRoomPayload,
+  DetachSeatingBookingPayload,
+  DrawSeatingRoomPayload,
+  FormSeatingPartyPayload,
+  LockSeatingPartyPayload,
+  MoveSeatingGuestPayload,
+  OpenSeatingPlanPayload,
+  PlaceSeatingBookingsPayload,
+  ReleaseSeatingBookingsPayload,
+  SeatingBookingView,
+  SeatingCategoryView,
+  SeatingGuestView,
+  SeatingPartyView,
+  SeatingPlanLookupView,
+  SeatingPlanSettingsPayload,
+  SeatingPlanTableView,
+  SeatingPlanView,
+  SeatingRoomView,
+  SeatingSeatView,
+  SeatingSubjectRef,
+  SeatingTableLayout,
+  SeatingTableShape,
+} from "./seating/seating.js";

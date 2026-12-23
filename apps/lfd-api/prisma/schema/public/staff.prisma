@@ -370,6 +370,8 @@ enum StaffResource {
   /// L'EXPORT FISCAL DE FOLIE EVENT — la liste des billets d'une société sur
   /// une période, avec des noms (`plan-e5.md`, § 6.5). Accordée à l'écran.
   folie_event_fiscal
+  /// Le plan de table (`folie-event/plan-de-table.md`, § 11) : dessiner et placer.
+  seating_plans
 
   @@schema("public")
 }

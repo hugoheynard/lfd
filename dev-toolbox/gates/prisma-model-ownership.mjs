@@ -132,6 +132,8 @@ const BLOCKS = new Set([
   // ▸ FOLIE EVENT (`folie-event/plan-e1.md`, § 9). Même raison : sans cette
   //   ligne, le schéma `folie_event` serait lisible de partout, en silence.
   "folie-event",
+  // ▸ LE PLAN DE TABLE (`folie-event/plan-de-table.md`, § 10).
+  "seating",
 ]);
 
 /**

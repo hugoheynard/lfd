@@ -957,6 +957,14 @@ export const staffResourceSchema = z.enum([
    */
   "folie_event_fiscal",
   /**
+   * **Le plan de table** — dessiner les salles, placer les convives, réunir et
+   * verrouiller des tablées (`documentation/folie-event/plan-de-table.md`,
+   * § 11). Elle ouvre le geste, pas les données : l'application dit quelles
+   * soirées la personne voit. Ajoutée sans être accordée : elle s'accorde à
+   * l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "seating_plans",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1164,6 +1172,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   payment_accounts: "Comptes d'encaissement",
   folie_event_refunds: "Folie Event — Remboursements",
   folie_event_fiscal: "Folie Event — Journal des ventes et export fiscal",
+  seating_plans: "Plan de table",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1325,6 +1334,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // accordées à l'écran.
     folie_event_refunds: "write",
     folie_event_fiscal: "write",
+    // L'administrateur seul (2026-12-23, plan de table, T1) : en production,
+    // accordée à l'écran.
+    seating_plans: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

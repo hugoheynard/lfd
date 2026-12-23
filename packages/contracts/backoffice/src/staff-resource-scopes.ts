@@ -518,6 +518,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Régler le journal des ventes, ouvrir le compte d'une société cliente et générer un fichier : une pièce n'y part qu'une fois. L'export fiscal, lui, ne s'écrit pas.",
   },
+  seating_plans: {
+    read: "Voir les salles et les plans de table des soirées des sociétés que la personne gère, avec le nom des convives.",
+    write:
+      "Dessiner les salles, placer et déplacer les convives, réunir des réservations en tablées et les verrouiller, pour les soirées de ses sociétés.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

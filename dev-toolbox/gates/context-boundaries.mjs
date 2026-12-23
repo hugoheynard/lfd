@@ -147,6 +147,9 @@ const BLOCK_OF = {
   //   Folie Shop ; distincte de `events`, qui range les journées d'event du
   //   fournil. Seule la racine l'importe.
   "folie-event": "folie-event",
+  // ▸ LE PLAN DE TABLE — salles, tables, convives, pour un sujet opaque
+  //   (`documentation/folie-event/plan-de-table.md`, § 9).
+  seating: "seating",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -312,7 +315,11 @@ const ALLOWED = {
     "payment",
     "mail",
     "invoicing",
+    "seating",
   ]),
+  // Le socle, la plateforme et la liste des allergènes. Il ne sait pas pour qui
+  // il place : `seating → folie-event` reste INTERDIT.
+  seating: new Set(["staff", "platform", "allergens"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -336,6 +343,7 @@ const ALLOWED = {
     "invoicing",
     "folie-shop",
     "folie-event",
+    "seating",
   ]),
 };
 
@@ -547,6 +555,11 @@ const PORT_SURFACE = {
   // changé » (`channels/followers/`) : il réémet ses fiches.
   // `allergens → pim` reste INTERDIT.
   "pim→allergens": "allergens/channels/",
+  // Folie Event implémente ce que le plan de table demande à son application
+  // (`channels/subjects/`), et lui passe les gestes de son public.
+  "folie-event→seating": "seating/channels/",
+  // La liste à cocher d'un convive.
+  "seating→allergens": "allergens/channels/choices/",
 };
 
 /**
