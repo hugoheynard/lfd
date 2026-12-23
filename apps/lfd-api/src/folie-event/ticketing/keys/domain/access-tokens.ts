@@ -1,10 +1,11 @@
 /**
  * **Ce qu'un lien d'accès ouvre** : les billets d'une inscription, d'une
- * commande payée, ou un billet offert (`plan-e2.md`, § 5.2 et § 6). Chacun
+ * commande payée, un billet offert (`plan-e2.md`, § 5.2 et § 6), ou un billet
+ * donné par quelqu'un (`plan-e6.md`, § 5). Chacun
  * reçoit ses billets par e-mail, avec le lien de ce qui est à lui, et rien
  * d'autre.
  */
-export type TicketHolderKind = "registration" | "purchase" | "offer";
+export type TicketHolderKind = "registration" | "purchase" | "offer" | "transfer";
 
 /** Le détenteur de billets qu'un jeton désigne : son genre, son identifiant. */
 export interface TicketHolder {

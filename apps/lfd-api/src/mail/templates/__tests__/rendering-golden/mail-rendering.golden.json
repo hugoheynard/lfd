@@ -828,6 +828,11 @@
       "subject": "Nuit blanche : la séance est reportée",
       "htmlSha256": "fb7eea84a26a476d8e1dc242222c5b5835aafc8a3a967d78b49d5e4d62d94142",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
+    },
+    "given": {
+      "subject": "Nuit blanche : la séance est reportée",
+      "htmlSha256": "775946d15ab8cc09432b2441f6b9035f8168227bf29946478fce7bcce148d14f",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.offered": {
@@ -835,6 +840,30 @@
       "subject": "Nuit blanche : votre invitation",
       "htmlSha256": "a6deeba9d3ee8d67509138df499cf42edf7a7cedc79bd69f20ec17760d6b0275",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
+    }
+  },
+  "folie-event.transfer-offered": {
+    "free": {
+      "subject": "Jeanne Martin vous donne un billet pour Nuit blanche",
+      "htmlSha256": "c8a352895bd996d9420b28dabf9ac2d1480ea84795cad16fb357735c2a2cd004",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "paidWithoutLink": {
+      "subject": "Jeanne Martin is giving you a ticket for Nuit blanche",
+      "htmlSha256": "10bceac86c8a601d28f31e0a6ab4a4ab9500d875419a83d3b144987d4a9f55e1",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "paid": {
+      "subject": "Jeanne Martin vous donne un billet pour Nuit blanche",
+      "htmlSha256": "0e43a9770f8690cfe6ac9e95a8ddc4cb3dc561fbda364e234a602e42bddf0f81",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    }
+  },
+  "folie-event.transfer-accepted": {
+    "only": {
+      "subject": "Paul Durand a accepté votre billet",
+      "htmlSha256": "2b02a304cb8542a3eb631a1fbd2ca662d2c602f1cdd21817212929fd3759c4da",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   }
 }

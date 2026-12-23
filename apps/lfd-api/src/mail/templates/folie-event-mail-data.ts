@@ -84,7 +84,8 @@ export interface FolieEventEventCancelledMailData extends FolieEventOccasion {
 
 /**
  * **La séance est reportée** (`folie-event.session-rescheduled`) : la nouvelle
- * date (l'occasion), celle d'avant, et un QR par billet réémis.
+ * date (l'occasion), celle d'avant, et un QR par billet réémis. Aucun billet :
+ * la personne les a payés puis donnés, et n'apprend que la date et son droit.
  */
 export interface FolieEventSessionRescheduledMailData extends FolieEventOccasion {
   /** Le début de la séance d'avant, en ISO 8601. */
@@ -105,5 +106,35 @@ export interface FolieEventOfferedMailData extends FolieEventOccasion {
   readonly organizer: string;
   readonly ticket: FolieEventMailTicket;
   readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}
+
+/**
+ * **Un billet à accepter** (`folie-event.transfer-offered`) : quelqu'un donne
+ * son billet au destinataire. Ni code ni QR : le billet reste au donneur tant
+ * que l'offre n'est pas acceptée (`documentation/folie-event/plan-e6.md`, § 5).
+ */
+export interface FolieEventTransferOfferedMailData extends FolieEventOccasion {
+  /** Le nom de qui donne le billet. */
+  readonly giverName: string;
+  readonly organizer: string;
+  /** Le nom du tarif, dans la langue du destinataire. */
+  readonly ticketTypeName: string;
+  /** Le lien d'acceptation, secret compris ; vide : pas de bouton. */
+  readonly acceptUrl: string;
+  /** Un billet payé : la phrase qui dit qui serait remboursé. */
+  readonly paid: boolean;
+  readonly locale: ContentLocale;
+}
+
+/**
+ * **Le billet donné est parti** (`folie-event.transfer-accepted`), au donneur :
+ * l'ancien code, qui n'entre plus. Rien du billet neuf n'y figure.
+ */
+export interface FolieEventTransferAcceptedMailData extends FolieEventOccasion {
+  /** Le nom de qui a accepté le billet. */
+  readonly recipientName: string;
+  /** Le code de l'ancien billet, celui du donneur. */
+  readonly code: string;
   readonly locale: ContentLocale;
 }

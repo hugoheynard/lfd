@@ -78,6 +78,8 @@ export const FOLIE_EVENT_MAILS_IT: FolieEventMailsCopy = {
     title: "La serata è rinviata.",
     intro:
       "Buongiorno,\n\nLa serata prevista il {formerly} è rinviata. I tuoi posti ti seguono: ecco i nuovi biglietti. I vecchi non permettono più di entrare.",
+    introGiven:
+      "Buongiorno,\n\nLa serata prevista il {formerly} è rinviata. Avevi ceduto il tuo biglietto: chi l'ha ricevuto ha già quello nuovo, e non devi fare nulla.",
     refund:
       "La nuova data non ti va bene? Chiedi il rimborso dei biglietti dal link qui sotto, fino al {until} compreso.",
     whenLabel: "Nuova data",
@@ -101,5 +103,30 @@ export const FOLIE_EVENT_MAILS_IT: FolieEventMailsCopy = {
     qrCaption: "{tariff}\n{code}",
     cta: "Vedi il mio biglietto",
     footer: "Questo link apre il tuo biglietto: non condividerlo.",
+  },
+  "folie-event.transfer-offered": {
+    kicker: "Un biglietto per te",
+    subject: "{giver} ti regala un biglietto per {event}",
+    title: "Ti regalano un biglietto.",
+    intro:
+      "Buongiorno,\n\n{giver} ti regala un biglietto. Accettalo per ricevere il tuo codice QR. Finché non lo accetti, il biglietto resta a {giver}.",
+    refund:
+      "Se la serata viene annullata, il rimborso andrà a {giver}, che ha pagato questo biglietto.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    tariffLabel: "Tariffa",
+    organizerLabel: "Organizzatore",
+    cta: "Ricevi il mio biglietto",
+    footer: "Non aspettavi nulla? Ignora questa e-mail.",
+  },
+  "folie-event.transfer-accepted": {
+    kicker: "Biglietto regalato",
+    subject: "{recipient} ha accettato il tuo biglietto",
+    title: "Il tuo biglietto è stato accettato.",
+    intro:
+      "Buongiorno,\n\nIl tuo biglietto {code} non permette più di entrare: {recipient} ha ricevuto il suo.",
+    whenLabel: "Quando",
+    whereLabel: "Dove",
+    footer: "Una domanda? Rispondi semplicemente a questa e-mail.",
   },
 };

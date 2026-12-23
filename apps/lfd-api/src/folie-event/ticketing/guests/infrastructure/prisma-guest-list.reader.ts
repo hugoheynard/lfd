@@ -29,7 +29,7 @@ function containing(text: string): string {
 }
 
 /**
- * La recherche sur les personnes attribuées : l'un des billets de cette
+ * La recherche sur les personnes attribuées et les nouveaux porteurs : l'un des billets de cette
  * inscription, commande ou offre porte ce nom ou cette adresse. Le mur est
  * répété ici : la sous-requête lit les billets, pas la liste déjà murée.
  */
@@ -43,7 +43,9 @@ function attendeeMatches(
      WHERE a."legal_entity_id" = ${legalEntityId}
        AND (a."registration_id" = ${owner} OR a."purchase_id" = ${owner}
             OR a."offer_id" = ${owner} OR a."reissued_offer_id" = ${owner})
-       AND (a."attendee_name" ILIKE ${pattern} OR a."attendee_email" ILIKE ${pattern}))`;
+       AND (a."attendee_name" ILIKE ${pattern} OR a."attendee_email" ILIKE ${pattern}
+            OR (a."transfer_id" IS NOT NULL
+                AND (a."holder_name" ILIKE ${pattern} OR a."holder_email" ILIKE ${pattern}))))`;
 }
 
 function kindOf(value: string): Guest["kind"] {
@@ -179,6 +181,11 @@ export class PrismaGuestListReader extends GuestListReader {
           state: ticket.state,
           cancelledAt: ticket.cancelledAt,
           enteredAt: ticket.firstEntryAt,
+          given: ticket.cancellationReason === "transferred",
+          holder:
+            ticket.transferId === null
+              ? null
+              : { name: ticket.holderName, email: ticket.holderEmail },
           attendee:
             ticket.attendeeName === null
               ? null

@@ -70,6 +70,8 @@ function event(status: EventStatus): Event {
     payment: DEFAULT_PAYMENT,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil: false,
     version: SEEN,
   });

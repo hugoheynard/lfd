@@ -138,6 +138,10 @@ model FolieEventEvent {
   /// Jusqu'à combien d'heures avant le début de sa séance l'acheteur peut demander
   /// le remboursement d'un billet payé ; `null` : il ne le peut pas. De 0 à 720 (en SQL).
   buyerRefundHoursBefore Int?                      @map("buyer_refund_hours_before")
+  /// Les billets payés et gratuits se cèdent à quelqu'un d'autre (plan-e6, § 5).
+  transferAllowed        Boolean                   @default(true) @map("transfer_allowed")
+  /// Les invitations aussi ; l'équipe les a offertes à une personne, faux par défaut.
+  transferInvitations    Boolean                   @default(false) @map("transfer_invitations")
   /// L'événement relève de SIBIL (déclaration de billetterie au ministère de la
   /// Culture) ; réglé par l'équipe, faux par défaut.
   reportsToSibil         Boolean                   @default(false) @map("reports_to_sibil")
@@ -178,25 +182,26 @@ model FolieEventEventSlug {
 
 /// Une séance. Retirée, elle porte `archived_at` et garde son identifiant.
 model FolieEventSession {
-  id                     String                 @id
-  eventId                String                 @map("event_id")
-  doorsAt                DateTime               @map("doors_at") @db.Timestamptz(3)
-  startsAt               DateTime               @map("starts_at") @db.Timestamptz(3)
-  endsAt                 DateTime               @map("ends_at") @db.Timestamptz(3)
+  id                     String                     @id
+  eventId                String                     @map("event_id")
+  doorsAt                DateTime                   @map("doors_at") @db.Timestamptz(3)
+  startsAt               DateTime                   @map("starts_at") @db.Timestamptz(3)
+  endsAt                 DateTime                   @map("ends_at") @db.Timestamptz(3)
   capacity               Int
-  archivedAt             DateTime?              @map("archived_at") @db.Timestamptz(3)
+  archivedAt             DateTime?                  @map("archived_at") @db.Timestamptz(3)
   /// La séance qu'elle remplace, à la nouvelle date d'un report (`plan-e5.md`,
   /// § 6.3) ; unique : une séance est reportée une fois au plus.
-  rescheduledFrom        String?                @unique @map("rescheduled_from")
-  event                  FolieEventEvent        @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  rescheduledFromSession FolieEventSession?     @relation("SessionReschedule", fields: [rescheduledFrom], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  rescheduledTo          FolieEventSession?     @relation("SessionReschedule")
+  rescheduledFrom        String?                    @unique @map("rescheduled_from")
+  event                  FolieEventEvent            @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rescheduledFromSession FolieEventSession?         @relation("SessionReschedule", fields: [rescheduledFrom], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rescheduledTo          FolieEventSession?         @relation("SessionReschedule")
   /// Les billets émis pour la séance (la billetterie) : une séance se retire, elle ne s'efface pas.
   tickets                FolieEventTicket[]
   /// Les places gardées à la séance (la billetterie).
   seatHolds              FolieEventSeatHold[]
   /// Le parcours d'achat compté à la séance (la billetterie).
   funnelSteps            FolieEventFunnelStep[]
+  transfers              FolieEventTicketTransfer[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -461,6 +466,9 @@ model FolieEventTicket {
   /// l'offre, la commande et celle-ci (`ticket_issued_by`, en SQL) ; un
   /// déclencheur tient qu'un réémis garde l'origine du billet qu'il remplace.
   reissuedOfferId      String?                       @map("reissued_offer_id")
+  /// La cession acceptée qui l'a donné à son porteur (plan-e6, § 5) ; `null` : il est
+  /// à qui l'a pris. Un report la garde (déclencheur `ticket_reissue_keeps_origin`).
+  transferId           String?                       @map("transfer_id")
   holderName           String                        @map("holder_name")
   holderEmail          String                        @map("holder_email")
   /// Qui vient avec ce billet, quand ce n'est pas l'acheteur (`holder_name`) :
@@ -513,6 +521,8 @@ model FolieEventTicket {
   refundWishes         FolieEventRefundWish[]
   reissuedFromTicket   FolieEventTicket?             @relation("TicketReissue", fields: [reissuedFrom], references: [id], onDelete: Restrict, onUpdate: Restrict)
   reissue              FolieEventTicket?             @relation("TicketReissue")
+  transfer             FolieEventTicketTransfer?     @relation("TransferredTickets", fields: [transferId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  transferOffers       FolieEventTicketTransfer[]    @relation("OfferedTicket")
 
   @@index([legalEntityId, eventId])
   @@index([sessionId, holderEmail])
@@ -521,7 +531,41 @@ model FolieEventTicket {
   @@index([ticketTypeId])
   @@index([sessionId, doorRev])
   @@index([reissuedOfferId])
+  @@index([transferId])
   @@map("ticket")
+  @@schema("folie_event")
+}
+
+/// **La cession d'un billet** (plan-e6, § 5) — la billetterie : l'offre faite à
+/// quelqu'un, par son nom et son e-mail. Le billet reste au donneur tant qu'elle
+/// n'est pas acceptée. `offered → accepted | withdrawn | closed`, une seule
+/// vivante par billet (`ticket_transfer_one_offered_per_ticket`, partielle en
+/// SQL) ; un déclencheur refuse tout `DELETE` et toute reprise d'une offre
+/// tranchée. Jamais acceptée, son destinataire s'efface après la séance.
+model FolieEventTicketTransfer {
+  id             String             @id
+  ticketId       String             @map("ticket_id")
+  legalEntityId  String             @map("legal_entity_id")
+  eventId        String             @map("event_id")
+  sessionId      String             @map("session_id")
+  recipientName  String?            @map("recipient_name")
+  recipientEmail String?            @map("recipient_email")
+  /// `fr` ou `en` : la langue des e-mails du destinataire.
+  language       String
+  /// `offered`, `accepted`, `withdrawn` (repris par le donneur) ou `closed` (jamais acceptée, le destinataire oublié après la séance).
+  state          String
+  offeredAt      DateTime           @map("offered_at") @db.Timestamptz(3)
+  /// Posée si et seulement si l'offre n'est plus vivante (en SQL).
+  settledAt      DateTime?          @map("settled_at") @db.Timestamptz(3)
+  ticket         FolieEventTicket   @relation("OfferedTicket", fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session        FolieEventSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Le billet neuf, puis ses réémissions à chaque report.
+  issuedTickets  FolieEventTicket[] @relation("TransferredTickets")
+
+  @@index([ticketId])
+  @@index([legalEntityId, eventId])
+  @@index([sessionId, state])
+  @@map("ticket_transfer")
   @@schema("folie_event")
 }
 

@@ -16,14 +16,17 @@ import { GetPublicationGapsQuery } from "../application/get-publication-gaps.js"
 import { SetBuyerRefundHoursCommand } from "../application/set-buyer-refund-hours.js";
 import { SetEventPaymentCommand } from "../application/set-event-payment.js";
 import { SetTicketTypePriceStepsCommand } from "../application/set-ticket-type-price-steps.js";
+import { SetTransferRulesCommand } from "../application/set-transfer-rules.js";
 import { SimulateRevenueQuery } from "../application/simulate-revenue.js";
 import {
   buyerRefundSchema,
   eventPaymentSchema,
   priceStepsSchema,
+  transferRulesSchema,
   type BuyerRefundBody,
   type EventPaymentBody,
   type PriceStepsBody,
+  type TransferRulesBody,
 } from "./event-sales-payloads.js";
 
 /**
@@ -98,6 +101,21 @@ export class AdminEventSalesController {
   ): Promise<void> {
     await this.commands.execute<SetBuyerRefundHoursCommand, void>(
       new SetBuyerRefundHoursCommand(id, body.buyerRefundHoursBefore, body.version, staffUserId),
+    );
+  }
+
+  /** Quels billets se cèdent à quelqu'un d'autre. */
+  @Put(":id/transfer")
+  @HttpCode(204)
+  @Idempotent("pose des valeurs : rejouées, les mêmes règles ne s'écrivent ni ne se journalisent")
+  async setTransferRules(
+    @Param("id") id: string,
+    @Body(new ZodBody(transferRulesSchema)) body: TransferRulesBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    const { version, ...rules } = body;
+    await this.commands.execute<SetTransferRulesCommand, void>(
+      new SetTransferRulesCommand(id, rules, version, staffUserId),
     );
   }
 

@@ -27,10 +27,11 @@ const MAX_REFUND_HOURS = 720;
 
 /**
  * **Après la vente** : jusqu'à quand l'acheteur peut demander son
- * remboursement, et si l'événement relève de SIBIL. Deux sujets, deux
- * enregistrements — mais une seule version d'événement : pendant que l'un part,
- * et jusqu'à ce que l'événement soit relu, l'autre attend, sinon il partirait
- * avec une version périmée et serait refusé.
+ * remboursement, quels billets se donnent à quelqu'un d'autre, et si l'événement
+ * relève de SIBIL. Trois sujets, trois enregistrements — mais une seule version
+ * d'événement : pendant que l'un part, et jusqu'à ce que l'événement soit relu,
+ * les autres attendent, sinon ils partiraient avec une version périmée et
+ * seraient refusés.
  */
 @Component({
   selector: 'app-fe-event-after-sale-card',
@@ -50,6 +51,7 @@ export class EventAfterSaleCard {
   private readonly api = inject(TicketedEventsService);
   private readonly notify = inject(NotifyService);
   protected readonly refundGesture = new Gesture();
+  protected readonly transferGesture = new Gesture();
   protected readonly sibilGesture = new Gesture();
 
   readonly event = input.required<FolieEventEventView>();
@@ -64,9 +66,15 @@ export class EventAfterSaleCard {
 
   /** Comparés par leur valeur : relire l'événement n'efface pas une saisie en cours. */
   private readonly savedHours = computed(() => this.event().buyerRefundHoursBefore);
+  private readonly savedTransfer = computed(() => this.event().transferAllowed);
+  private readonly savedInvitations = computed(() => this.event().transferInvitations);
   private readonly savedSibil = computed(() => this.event().reportsToSibil);
   readonly refundAllowed = linkedSignal(() => this.savedHours() !== null);
   readonly refundHours = linkedSignal(() => this.savedHours());
+  readonly transferAllowed = linkedSignal(() => this.savedTransfer());
+  readonly transferInvitations = linkedSignal(() => this.savedInvitations());
+  /** Jamais sans les autres billets : le serveur refuse les invitations seules. */
+  readonly invitationsToo = computed(() => this.transferAllowed() && this.transferInvitations());
   readonly sibil = linkedSignal(() => this.savedSibil());
 
   /** La version du dernier enregistrement : périmée tant que l'événement n'est pas relu. */
@@ -74,6 +82,7 @@ export class EventAfterSaleCard {
   private readonly waiting = computed(
     () =>
       this.refundGesture.busy() ||
+      this.transferGesture.busy() ||
       this.sibilGesture.busy() ||
       this.spentVersion() === this.event().version,
   );
@@ -86,6 +95,13 @@ export class EventAfterSaleCard {
       (this.refundAllowed() ? isRefundDelay(hours) : true)
     );
   });
+  readonly canSaveTransfer = computed(
+    () =>
+      this.open() &&
+      !this.waiting() &&
+      (this.transferAllowed() !== this.savedTransfer() ||
+        this.invitationsToo() !== this.savedInvitations()),
+  );
   readonly canSaveSibil = computed(
     () => this.open() && !this.waiting() && this.sibil() !== this.savedSibil(),
   );
@@ -101,6 +117,21 @@ export class EventAfterSaleCard {
     );
     if (done) {
       this.saved(version, 'Remboursement par l’acheteur enregistré.');
+    }
+  }
+
+  async saveTransfer(): Promise<void> {
+    if (!this.canSaveTransfer()) {
+      return;
+    }
+    const { id, version } = this.event();
+    const transferAllowed = this.transferAllowed();
+    const transferInvitations = this.invitationsToo();
+    const done = await this.transferGesture.run('Le don de billets n’a pas pu être réglé.', () =>
+      this.api.setTransferRules(id, { version, transferAllowed, transferInvitations }),
+    );
+    if (done) {
+      this.saved(version, 'Don de billets enregistré.');
     }
   }
 

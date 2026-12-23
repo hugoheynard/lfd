@@ -27,6 +27,8 @@ export const REFUND_BLOCK_LABELS: Readonly<Record<FolieEventRefundBlock, string>
   used: 'Entré à la porte : il ne se rembourse plus.',
   refunded: 'Déjà remboursé.',
   rescheduled: 'Reporté : remboursez le billet réémis, dans cette même commande.',
+  transferred:
+    'Donné à quelqu’un : remboursez le billet du nouveau porteur, dans cette même commande.',
 };
 
 /** Pourquoi une demande tomberait. */

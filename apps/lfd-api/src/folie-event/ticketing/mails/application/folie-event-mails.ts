@@ -5,8 +5,9 @@ import type { B2bMails } from "../../../../mail/channels/templates/b2b-mails.js"
 import type { TicketHolder } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import type { HolderTickets } from "../../tickets/domain/ports/holder-tickets.reader.js";
-import { holderOfTicket, ticketTextIn } from "../../tickets/domain/ticket-holder.js";
+import { isHeldBy, ticketTextIn } from "../../tickets/domain/ticket-holder.js";
 import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
+import type { TicketTransferSnapshot } from "../../transfer/domain/ticket-transfer.js";
 import { TicketLinks } from "./ticket-links.js";
 
 type Occasion = Pick<B2bMails["folie-event.tickets"], "eventTitle" | "startsAt" | "venueName">;
@@ -149,8 +150,10 @@ export class FolieEventMails {
   }
 
   /**
-   * **Un billet annulé**, à l'adresse de son détenteur. Payé et annulé par
-   * l'équipe, l'e-mail dit que le remboursement suit — sans coordonnées.
+   * **Un billet annulé**, à l'adresse de `found` : son détenteur, ou qui l'a
+   * payé avant de le donner. Annulé par l'équipe, l'e-mail ne dit que le
+   * remboursement suit qu'à qui a payé — sans coordonnées. La clé porte à qui
+   * l'on écrit : pour un billet donné, les deux le reçoivent.
    */
   async ticketCancelled(
     found: HolderTickets,
@@ -161,13 +164,16 @@ export class FolieEventMails {
     await this.mail.send({
       template: "folie-event.ticket-cancelled",
       to: found.email,
-      idempotencyKey: `fe.cancelled:${ticket.id}`,
+      idempotencyKey:
+        ticket.transferId !== null && found.holder.kind === "purchase"
+          ? `fe.cancelled:${ticket.id}:payer`
+          : `fe.cancelled:${ticket.id}`,
       subjects: [{ type: "folie_event_ticket", id: ticket.id }],
       data: {
         ...occasionOf(ticket, language),
         code: ticket.code,
         by,
-        paid: ticket.purchaseId !== null,
+        paid: found.holder.kind === "purchase",
         locale: language,
       },
     });
@@ -215,6 +221,9 @@ export class FolieEventMails {
    * détenteur, ses billets neufs (un QR chacun : les anciens ne passent plus
    * la porte), la date d'avant et, payés, le dernier jour pour demander le
    * remboursement. La clé porte la séance neuve : un second report repart.
+   *
+   * Les seuls QR qui partent sont ceux des billets que `found` tient : à qui les
+   * a payés puis donnés, l'e-mail ne dit que la date et son droit.
    */
   async sessionRescheduled(
     found: HolderTickets,
@@ -226,17 +235,18 @@ export class FolieEventMails {
     if (ticket === undefined) {
       return;
     }
-    const holder = holderOfTicket(ticket);
+    const { holder } = found;
+    const own = reissued.filter((one) => isHeldBy(one, holder));
     await this.mail.send({
       template: "folie-event.session-rescheduled",
       to: found.email,
-      idempotencyKey: `fe.session-rescheduled:${holder.id}:${ticket.sessionId}`,
+      idempotencyKey: `fe.session-rescheduled:${holder.id}:${ticket.sessionId}${own.length === 0 ? ":given" : ""}`,
       subjects: [subjectOf(holder, ticket.id)],
       data: {
         ...occasionOf(ticket, found.language),
         previousStartsAt: previousStartsAt.toISOString(),
         organizer: ticket.print.legalEntityName,
-        tickets: reissued.map((one) => ({
+        tickets: own.map((one) => ({
           code: one.code,
           ticketTypeName: ticketTextIn(one.print.ticketTypeName, found.language),
           qr: this.signer.sign(one.id),
@@ -254,7 +264,7 @@ export class FolieEventMails {
     if (ticket === undefined) {
       return;
     }
-    const holder = holderOfTicket(ticket);
+    const { holder } = found;
     await this.mail.send({
       template: "folie-event.event-cancelled",
       to: found.email,
@@ -264,6 +274,52 @@ export class FolieEventMails {
         ...occasionOf(ticket, found.language),
         paid: holder.kind === "purchase",
         locale: found.language,
+      },
+    });
+  }
+
+  /**
+   * **On vous donne un billet** (`plan-e6.md`, § 5), à une personne qui n'a rien
+   * demandé : la soirée, qui le donne, et le lien pour l'accepter. Ni QR ni
+   * code : le billet est encore au donneur.
+   */
+  async transferOffered(offer: TicketTransferSnapshot, ticket: TicketSnapshot): Promise<void> {
+    if (offer.recipient === null) {
+      return;
+    }
+    await this.mail.send({
+      template: "folie-event.transfer-offered",
+      to: offer.recipient.email,
+      idempotencyKey: `fe.transfer-offered:${offer.id}`,
+      subjects: [{ type: "folie_event_ticket", id: ticket.id }],
+      data: {
+        ...occasionOf(ticket, offer.language),
+        giverName: ticket.holderName,
+        organizer: ticket.print.legalEntityName,
+        ticketTypeName: ticketTextIn(ticket.print.ticketTypeName, offer.language),
+        acceptUrl: this.links.acceptUrlOf(offer.id),
+        paid: ticket.print.mention === "paid",
+        locale: offer.language,
+      },
+    });
+  }
+
+  /** **Votre billet est parti** : le donneur apprend que le sien n'entre plus. */
+  async transferAccepted(
+    giver: HolderTickets,
+    before: TicketSnapshot,
+    given: TicketSnapshot,
+  ): Promise<void> {
+    await this.mail.send({
+      template: "folie-event.transfer-accepted",
+      to: giver.email,
+      idempotencyKey: `fe.transfer-accepted:${given.id}`,
+      subjects: [{ type: "folie_event_ticket", id: before.id }],
+      data: {
+        ...occasionOf(before, giver.language),
+        recipientName: given.holderName,
+        code: before.code,
+        locale: giver.language,
       },
     });
   }

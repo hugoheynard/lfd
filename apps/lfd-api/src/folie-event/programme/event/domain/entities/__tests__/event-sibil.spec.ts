@@ -27,6 +27,8 @@ function event(status: EventStatus, reportsToSibil = false): Event {
     origin: null,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil,
     version: SEEN,
   });

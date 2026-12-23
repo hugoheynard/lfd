@@ -18,7 +18,7 @@ export interface AddressSeatsQuery {
 /**
  * **Ce qu'une adresse tient à une séance**, sous le verrou consultatif de
  * l'inscription sur `(séance, adresse)` (`plan-e2.md`, § 5.2) : ses billets
- * valides ou entrés, et les places de ses gardes `held` ou `paying`. Un seul
+ * valides ou entrés, ceux qu'elle a donnés, et les places de ses gardes `held` ou `paying`. Un seul
  * verrou et un seul compte pour l'inscription et la sélection : deux demandes
  * simultanées de la même adresse, l'une gratuite, l'autre gardée, passent
  * l'une après l'autre et se voient.
@@ -35,7 +35,13 @@ export async function addressSeatsUnderLock(
   await prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
   const tickets = await prisma.folieEventTicket.groupBy({
     by: ["ticketTypeId"],
-    where: { legalEntityId, sessionId, holderEmail: email, state: { in: HELD_TICKET_STATES } },
+    where: {
+      legalEntityId,
+      sessionId,
+      holderEmail: email,
+      // Donner son billet ne libère rien : sinon une adresse se resservirait sans fin.
+      OR: [{ state: { in: HELD_TICKET_STATES } }, { cancellationReason: "transferred" }],
+    },
     _count: { _all: true },
   });
   const holds = await prisma.folieEventSeatHold.groupBy({

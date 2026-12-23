@@ -8,11 +8,12 @@ const SEPARATOR = ".";
 /**
  * Le préfixe du genre dans le jeton. Une inscription n'en porte pas : ses
  * jetons gardent la forme `<id>.<mac>` qu'ils ont toujours eue. Un
- * identifiant est un ULID, sans tiret : `p-` et `o-` ne le commencent jamais.
+ * identifiant est un ULID, sans tiret : `p-`, `o-` et `t-` ne le commencent jamais.
  */
 const PREFIXES: Readonly<Record<Exclude<TicketHolderKind, "registration">, string>> = {
   purchase: "p-",
   offer: "o-",
+  transfer: "t-",
 };
 
 /**
@@ -62,7 +63,7 @@ function bodyOf({ kind, id }: TicketHolder): string {
 }
 
 function holderOf(body: string): TicketHolder | null {
-  for (const kind of ["purchase", "offer"] as const) {
+  for (const kind of ["purchase", "offer", "transfer"] as const) {
     if (body.startsWith(PREFIXES[kind])) {
       const id = body.slice(PREFIXES[kind].length);
       return id === "" ? null : { kind, id };

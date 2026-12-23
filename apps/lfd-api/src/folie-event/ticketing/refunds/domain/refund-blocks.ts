@@ -3,9 +3,10 @@ import type { PurchasedTicket } from "./refund-decision.js";
 
 /**
  * Pourquoi un billet ne se rend pas : entré, déjà rendu, ou reporté — son
- * argent a suivi le billet réémis, c'est lui qui se rend. `null` : il se rend.
+ * argent a suivi le billet réémis, c'est lui qui se rend —, ou donné, de même :
+ * le billet du nouveau porteur, de la même commande. `null` : il se rend.
  */
-export type RefundBlock = "used" | "refunded" | "rescheduled" | null;
+export type RefundBlock = "used" | "refunded" | "rescheduled" | "transferred" | null;
 
 /** Un billet annulé qui laisse son argent encaissé : il se rend sans être touché. */
 export const MONEY_KEPT: readonly TicketCancellationReason[] = [
@@ -25,8 +26,8 @@ export function refundBlockOf(ticket: PurchasedTicket): RefundBlock {
     return "used";
   }
   const reason = ticket.cancellationReason;
-  if (ticket.state === "cancelled" && reason === "rescheduled") {
-    return "rescheduled";
+  if (ticket.state === "cancelled" && (reason === "rescheduled" || reason === "transferred")) {
+    return reason;
   }
   if (ticket.state === "cancelled" && (reason === null || !MONEY_KEPT.includes(reason))) {
     return "refunded";
@@ -35,9 +36,12 @@ export function refundBlockOf(ticket: PurchasedTicket): RefundBlock {
 }
 
 /**
- * Les billets que la commande tient encore : un billet reporté est remplacé
- * par son réémis, de la même commande — la commande entière se rend sans lui.
+ * Les billets que la commande tient encore : un billet reporté ou donné est
+ * remplacé par son réémis, de la même commande — la commande entière se rend sans lui.
  */
 export function standingTicketsOf(tickets: readonly PurchasedTicket[]): readonly PurchasedTicket[] {
-  return tickets.filter((ticket) => refundBlockOf(ticket) !== "rescheduled");
+  return tickets.filter((ticket) => {
+    const block = refundBlockOf(ticket);
+    return block !== "rescheduled" && block !== "transferred";
+  });
 }

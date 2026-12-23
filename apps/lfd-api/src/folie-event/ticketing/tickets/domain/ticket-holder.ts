@@ -6,9 +6,13 @@ import type { TicketSnapshot, TicketText } from "./ticket-snapshot.js";
  * Le détenteur d'un billet : l'inscription, la commande ou l'offre qui l'a
  * émis — une seule des trois (`ticket_issued_by`, en SQL). Un billet réémis
  * au report garde le détenteur de celui qu'il remplace : le réémis d'une offre
- * est tenu par son offre racine.
+ * est tenu par son offre racine. Un billet donné est à qui l'a accepté, et à
+ * personne d'autre : la commande garde l'argent, pas le billet.
  */
 export function holderOfTicket(ticket: TicketSnapshot): TicketHolder {
+  if (ticket.transferId !== null) {
+    return { kind: "transfer", id: ticket.transferId };
+  }
   if (ticket.purchaseId !== null) {
     return { kind: "purchase", id: ticket.purchaseId };
   }

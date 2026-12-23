@@ -1,10 +1,12 @@
-import { buyerRefundSet, offerQuotaSet, sibilSet } from "./event-editing.js";
+import type { TransferRules } from "../value-objects/transfer-rules.js";
+import { buyerRefundSet, offerQuotaSet, sibilSet, transferRulesSet } from "./event-editing.js";
 import { EventFacets } from "./event-facets.js";
 
 /**
  * Les réglages d'un événement qui ne touchent ni son contenu ni sa vente :
- * le quota d'offerts, le délai de remboursement par l'acheteur, SIBIL. Tous
- * se règlent sur la version vue, ni annulé ni archivé (`event-editing.ts`).
+ * le quota d'offerts, le délai de remboursement par l'acheteur, la cession des
+ * billets, SIBIL. Tous se règlent sur la version vue, ni annulé ni archivé
+ * (`event-editing.ts`).
  */
 export abstract class EventSettings extends EventFacets {
   /**
@@ -25,6 +27,16 @@ export abstract class EventSettings extends EventFacets {
    */
   setBuyerRefundHours(value: number | null, seenVersion: number): boolean {
     return this.follow(buyerRefundSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Règle quels billets se cèdent à quelqu'un d'autre ; mêmes conditions que le
+   * quota d'offerts. `false` : c'étaient déjà ces règles.
+   *
+   * @throws {InvitationsAloneTransferableError} les invitations sans les autres billets.
+   */
+  setTransferRules(value: TransferRules, seenVersion: number): boolean {
+    return this.follow(transferRulesSet(this.state, value, seenVersion, this.title));
   }
 
   /**

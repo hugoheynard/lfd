@@ -17,6 +17,8 @@ export { OfferQuotas } from "./offer-quotas.js";
 export type { EventOfferQuota } from "./offer-quotas.js";
 export { EventTicketTypes } from "./event-ticket-types.js";
 export type { EventTicketTypeIds, EventTicketTypePrice } from "./event-ticket-types.js";
+export { TransferRules } from "./transfer-rules.js";
+export type { EventTransferRules } from "./transfer-rules.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 export { SeatingSessions } from "./seating-sessions.js";

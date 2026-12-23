@@ -1,4 +1,5 @@
 import type { FolieEventPublicText } from "./public-event.js";
+import type { FolieEventPublicTransferView } from "./transfer.js";
 
 /**
  * Ce que « mes billets » rend à qui tient le lien
@@ -26,11 +27,15 @@ export interface FolieEventPublicTicketView {
    * `null` sinon, ou tant que la porte ne l'a pas écrite.
    */
   readonly enteredAt: string | null;
+  /** Donner ce billet ; `null` : le geste n'existe pas pour lui. */
+  readonly transfer: FolieEventPublicTransferView | null;
 }
 
 export interface FolieEventPublicTicketsView {
   readonly holderName: string;
   readonly language: FolieEventLanguage;
+  /** Quelqu'un m'a donné ces billets : la facture et l'argent sont à qui les a payés. */
+  readonly received: boolean;
   readonly tickets: readonly FolieEventPublicTicketView[];
 }
 

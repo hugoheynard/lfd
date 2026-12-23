@@ -21,6 +21,8 @@ export const FOLIE_EVENT_CASES: Pick<
   | "folie-event.event-cancelled"
   | "folie-event.session-rescheduled"
   | "folie-event.offered"
+  | "folie-event.transfer-offered"
+  | "folie-event.transfer-accepted"
 > = {
   "folie-event.tickets": {
     registration: {
@@ -81,8 +83,50 @@ export const FOLIE_EVENT_CASES: Pick<
       refundUntil: "2027-03-12",
       locale: "fr",
     },
+    given: {
+      ...OCCASION,
+      previousStartsAt: "2027-03-06T20:00:00.000Z",
+      organizer: "Folie SAS",
+      tickets: [],
+      ticketsUrl: URL,
+      refundUntil: "2027-03-12",
+      locale: "fr",
+    },
   },
   "folie-event.offered": {
     only: { ...OCCASION, organizer: "Folie SAS", ticket: TICKET, ticketsUrl: URL, locale: "fr" },
+  },
+  "folie-event.transfer-offered": {
+    free: {
+      ...OCCASION,
+      giverName: "Jeanne Martin",
+      organizer: "Folie SAS",
+      ticketTypeName: TICKET.ticketTypeName,
+      acceptUrl: "https://fe.test/billet-donne#secret",
+      paid: false,
+      locale: "fr",
+    },
+    paidWithoutLink: {
+      ...OCCASION,
+      venueName: null,
+      giverName: "Jeanne Martin",
+      organizer: "Folie SAS",
+      ticketTypeName: TICKET.ticketTypeName,
+      acceptUrl: "",
+      paid: true,
+      locale: "en",
+    },
+    paid: {
+      ...OCCASION,
+      giverName: "Jeanne Martin",
+      organizer: "Folie SAS",
+      ticketTypeName: TICKET.ticketTypeName,
+      acceptUrl: "https://fe.test/billet-donne#secret",
+      paid: true,
+      locale: "fr",
+    },
+  },
+  "folie-event.transfer-accepted": {
+    only: { ...OCCASION, recipientName: "Paul Durand", code: TICKET.code, locale: "fr" },
   },
 };

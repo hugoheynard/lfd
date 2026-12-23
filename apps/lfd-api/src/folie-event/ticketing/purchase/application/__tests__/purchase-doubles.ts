@@ -40,6 +40,8 @@ export const LOCKED_EVENT: LockedEvent = {
   cancelled: false,
   cardAccount: "lfc-stripe",
   buyerRefundHoursBefore: null,
+  transferAllowed: true,
+  transferInvitations: false,
 };
 
 /** L'événement verrouillé en partage ; réglable par le test. */

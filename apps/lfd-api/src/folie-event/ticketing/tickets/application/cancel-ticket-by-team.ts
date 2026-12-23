@@ -8,7 +8,7 @@ import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { GuestDesk, type GuestFact } from "../../shared/application/guest-desk.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
-import { holderOfTicket } from "../domain/ticket-holder.js";
+import { audienceOf } from "../domain/ticket-audience.js";
 import { TeamTicketNotFoundError } from "../domain/ticket-errors.js";
 import type { TeamCancellation, Ticket } from "../domain/ticket.js";
 
@@ -75,16 +75,18 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       if (done.seatReturns) {
         await this.giveBack(ticket);
       }
-      await this.tellHolder(ticket);
+      await this.tellHolders(ticket);
       return factOf(ticket, done);
     });
   }
 
-  private async tellHolder(ticket: Ticket): Promise<void> {
+  private async tellHolders(ticket: Ticket): Promise<void> {
     const snapshot = ticket.snapshot();
-    const found = await this.holders.of(holderOfTicket(snapshot));
-    if (found !== null) {
-      await this.mails.ticketCancelled(found, snapshot, "team");
+    for (const { holder } of audienceOf([snapshot])) {
+      const found = await this.holders.of(holder);
+      if (found !== null) {
+        await this.mails.ticketCancelled(found, snapshot, "team");
+      }
     }
   }
 

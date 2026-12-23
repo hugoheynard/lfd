@@ -1,0 +1,71 @@
+<main>
+  <h1>On vous donne un billet</h1>
+  @if (!inBrowser()) {
+    <fold-loading />
+  } @else if (token(); as access) {
+    @if (offer(); as gift) {
+      <fold-card>
+        <article>
+          <h2>{{ gift.eventTitle.fr }}</h2>
+          <p>{{ moment(gift.startsAt) }}</p>
+          @if (gift.venueName; as venue) {
+            <p>{{ venue }}</p>
+          }
+          <p>{{ gift.ticketTypeName.fr }} · organisé par {{ gift.organizer }}</p>
+          @switch (gift.state) {
+            @case ('offered') {
+              <p>{{ gift.giverName }} vous donne ce billet. Acceptez-le pour recevoir le vôtre.</p>
+              @if (gift.paid) {
+                <p data-paid>
+                  Si la soirée est annulée, c’est la personne qui l’a payé qui est remboursée.
+                </p>
+              }
+              <button
+                foldButton
+                type="button"
+                intent="primary"
+                [loading]="gesture.busy()"
+                (click)="accept(access)"
+                data-accept
+              >
+                Accepter le billet
+              </button>
+              @if (gesture.refusal(); as message) {
+                <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+              }
+            }
+            @case ('accepted') {
+              <p>Ce billet est à vous.</p>
+              <button
+                foldButton
+                type="button"
+                intent="primary"
+                (click)="openTickets(access)"
+                data-open
+              >
+                Voir mon billet
+              </button>
+            }
+            @default {
+              <fold-callout data-closed>
+                Ce billet n’est plus à prendre : {{ gift.giverName }} l’a repris, ou il a changé
+                depuis. Demandez-lui de vous le proposer de nouveau.
+              </fold-callout>
+            }
+          }
+        </article>
+      </fold-card>
+    } @else if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">
+        Réessayer
+      </button>
+    } @else {
+      <fold-loading />
+    }
+  } @else {
+    <fold-callout data-no-link>
+      Ouvrez le lien reçu par e-mail, en entier : c’est lui qui affiche le billet.
+    </fold-callout>
+  }
+</main>

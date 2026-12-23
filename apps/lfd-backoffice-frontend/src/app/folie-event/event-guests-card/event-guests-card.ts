@@ -81,6 +81,9 @@ const TICKET_BADGES: Readonly<Record<FolieEventTicketState, Badge>> = {
   cancelled: { label: 'Annulé', variant: 'neutral' },
 };
 
+/** Annulé parce que donné : le billet de son nouveau porteur est sur la même ligne. */
+const GIVEN_BADGE: Badge = { label: 'Donné', variant: 'neutral' };
+
 /** Une personne attendue, prête à lire. */
 export interface GuestRow {
   readonly guest: FolieEventGuestView;
@@ -100,6 +103,8 @@ export interface TicketRow {
   readonly ticket: FolieEventGuestTicketView;
   readonly label: string;
   readonly badge: Badge;
+  /** « Donné à Paul Roy (paul@exemple.fr) » ; `null` : il est à la personne de la ligne. */
+  readonly holder: string | null;
   /** « Pour Marie Curie » ; `null` : non attribué. */
   readonly attendee: string | null;
   /** Un billet valide, avec le droit d'écrire : il s'annule et s'attribue. */
@@ -243,7 +248,9 @@ function rowOf(guest: FolieEventGuestView, canWrite: boolean, canRefund: boolean
     tickets: guest.tickets.map((ticket) => ({
       ticket,
       label: `${ticket.code} · ${ticket.ticketTypeName.fr} · ${startLabel(ticket.startsAt)}`,
-      badge: TICKET_BADGES[ticket.state],
+      badge: ticket.given ? GIVEN_BADGE : TICKET_BADGES[ticket.state],
+      holder:
+        ticket.holder === null ? null : `Donné à ${ticket.holder.name} (${ticket.holder.email})`,
       attendee: ticket.attendee === null ? null : `Pour ${ticket.attendee.name}`,
       editable: canWrite && ticket.state === 'valid',
     })),

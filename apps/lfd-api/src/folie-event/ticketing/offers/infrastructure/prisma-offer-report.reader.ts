@@ -38,7 +38,7 @@ export class PrismaOfferReportReader extends OfferReportReader {
       SELECT o."reason", o."offered_by",
              (count(*) FILTER (WHERE t."state" IN ('valid', 'used')))::int AS "valid_count",
              (coalesce(sum(o."value_cents") FILTER (WHERE t."state" IN ('valid', 'used')), 0))::int AS "valid_value_cents",
-             (count(*) FILTER (WHERE t."state" = 'cancelled' AND t."cancellation_reason" IS DISTINCT FROM 'rescheduled'))::int AS "cancelled_count"
+             (count(*) FILTER (WHERE t."state" = 'cancelled' AND t."cancellation_reason" NOT IN ('rescheduled', 'transferred')))::int AS "cancelled_count"
         FROM "folie_event"."ticket_offer" o
         JOIN "folie_event"."ticket" t
           ON (t."offer_id" = o."id" OR t."reissued_offer_id" = o."id") AND t."legal_entity_id" = o."legal_entity_id"

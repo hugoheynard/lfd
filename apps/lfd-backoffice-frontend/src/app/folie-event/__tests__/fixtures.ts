@@ -91,6 +91,8 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     },
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    transferAllowed: true,
+    transferInvitations: false,
     reportsToSibil: false,
     ...change,
   };
@@ -169,6 +171,8 @@ export function guestTicket(
     state: 'valid',
     cancelledAt: null,
     enteredAt: null,
+    given: false,
+    holder: null,
     attendee: null,
     ...change,
   };

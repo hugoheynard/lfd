@@ -155,6 +155,11 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.buyer_refund_changed": onEvent({
     buyerRefundHoursBefore: count().nullable(),
   }),
+  /** Quels billets se cèdent à quelqu'un d'autre (`plan-e6.md`, § 5), après le geste. */
+  "folie_event_event.transfer_changed": onEvent({
+    transferAllowed: z.boolean(),
+    transferInvitations: z.boolean(),
+  }),
   /**
    * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).

@@ -6,6 +6,9 @@ import { DueRemindersReader } from "../domain/ports/registration.repository.js";
 /** Au plus autant de rappels par balayage ; le reste passe à l'heure suivante. */
 const SWEEP_BATCH = 500;
 
+/** Valide, et encore à l'inscrit : un billet donné n'est plus à rappeler ici. */
+const STILL_HELD = { state: "valid", transferId: null };
+
 /**
  * Les inscriptions à rappeler, lues sur leurs billets : la séance commence
  * dans la fenêtre (`print_starts_at`, la copie du billet), au moins un billet
@@ -22,13 +25,13 @@ export class PrismaDueRemindersReader extends DueRemindersReader {
     const rows = await this.prisma.folieEventRegistration.findMany({
       where: {
         remindedAt: null,
-        tickets: { some: { state: "valid", printStartsAt: { gt: at, lte: until } } },
+        tickets: { some: { ...STILL_HELD, printStartsAt: { gt: at, lte: until } } },
       },
       select: {
         id: true,
         registeredAt: true,
         tickets: {
-          where: { state: "valid" },
+          where: STILL_HELD,
           select: { printStartsAt: true },
           take: 1,
         },

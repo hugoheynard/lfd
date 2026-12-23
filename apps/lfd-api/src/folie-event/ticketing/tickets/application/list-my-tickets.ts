@@ -1,11 +1,14 @@
 import type {
   FolieEventPublicTicketView,
   FolieEventPublicTicketsView,
+  FolieEventPublicTransferView,
 } from "@lfd/folie-event-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { Clock } from "../../../../platform/time/clock.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
+import { TicketTransferViews } from "../../transfer/application/ticket-transfer-views.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import type { TicketSnapshot } from "../domain/ticket.js";
 import { TicketNotFoundError } from "../domain/ticket-errors.js";
@@ -19,7 +22,7 @@ export class ListMyTicketsQuery {
 
 /**
  * **Mes billets** (`plan-e2.md`, § 8.1) : les billets du détenteur que le
- * jeton ouvre — une inscription, une commande payée ou un billet offert —,
+ * jeton ouvre — une inscription, une commande payée, un billet offert ou donné —,
  * annulés compris, chacun avec son QR signé ; un billet entré aussi, avec la
  * mention de son entrée. Un jeton absent, faux ou d'un détenteur disparu
  * répond 404, toujours le même.
@@ -33,6 +36,8 @@ export class ListMyTicketsHandler implements IQueryHandler<
     private readonly tokens: AccessTokens,
     private readonly signer: TicketSigner,
     private readonly holders: HolderTicketsReader,
+    private readonly transfers: TicketTransferViews,
+    private readonly clock: Clock,
   ) {}
 
   /** @throws {TicketNotFoundError} le jeton n'ouvre rien. */
@@ -43,14 +48,19 @@ export class ListMyTicketsHandler implements IQueryHandler<
     if (found === null) {
       throw new TicketNotFoundError();
     }
+    const transfers = await this.transfers.of(found, this.clock.now());
     return {
       holderName: found.holderName,
       language: found.language,
-      tickets: found.tickets.map((ticket) => this.viewOf(ticket)),
+      received: found.holder.kind === "transfer",
+      tickets: found.tickets.map((ticket) => this.viewOf(ticket, transfers.get(ticket.id) ?? null)),
     };
   }
 
-  private viewOf(ticket: TicketSnapshot): FolieEventPublicTicketView {
+  private viewOf(
+    ticket: TicketSnapshot,
+    transfer: FolieEventPublicTransferView | null,
+  ): FolieEventPublicTicketView {
     const { print } = ticket;
     return {
       id: ticket.id,
@@ -67,6 +77,7 @@ export class ListMyTicketsHandler implements IQueryHandler<
       qr: ticket.state === "cancelled" ? null : this.signer.sign(ticket.id),
       cancelledAt: ticket.cancelledAt?.toISOString() ?? null,
       enteredAt: ticket.firstEntryAt?.toISOString() ?? null,
+      transfer,
     };
   }
 }

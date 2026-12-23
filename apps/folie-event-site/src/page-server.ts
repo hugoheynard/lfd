@@ -23,6 +23,7 @@ const ADDRESSES = 'addresses';
 const PERSONAL_PAGES: ReadonlySet<string> = new Set([
   '/achat',
   '/billets',
+  '/billets/recevoir',
   '/billets/retrouver',
   '/invitation',
   '/convive',

@@ -38,6 +38,37 @@
         </div>
       }
     </form>
+    <form class="subject" (submit)="$event.preventDefault(); saveTransfer()">
+      <fold-checkbox
+        label="Les billets payés et gratuits peuvent être donnés à quelqu’un d’autre"
+        hint="Le nouveau porteur reçoit un billet à son nom, et l’ancien ne marche plus."
+        [disabled]="!open()"
+        [(checked)]="transferAllowed"
+      />
+      <fold-checkbox
+        label="Les invitations aussi"
+        [disabled]="!open() || !transferAllowed()"
+        [checked]="invitationsToo()"
+        (checkedChange)="transferInvitations.set($event)"
+      />
+      @if (transferGesture.refusal(); as message) {
+        <fold-callout variant="alert" announce data-transfer-refusal>{{ message }}</fold-callout>
+      }
+      @if (open()) {
+        <div class="actions">
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canSaveTransfer()"
+            [loading]="transferGesture.busy()"
+            data-save-transfer
+          >
+            Enregistrer le don de billets
+          </button>
+        </div>
+      }
+    </form>
     <form class="subject" (submit)="$event.preventDefault(); saveSibil()">
       <fold-checkbox
         label="L’événement relève de SIBIL"

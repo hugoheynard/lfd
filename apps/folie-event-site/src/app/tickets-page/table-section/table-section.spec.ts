@@ -24,6 +24,7 @@ const ticket = (id: string): FolieEventPublicTicketView => ({
   qr: 'q',
   cancelledAt: null,
   enteredAt: null,
+  transfer: null,
 });
 
 const table = (over: Partial<FolieEventTableView> = {}): FolieEventTableView => ({

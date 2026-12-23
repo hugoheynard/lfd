@@ -211,6 +211,7 @@ function table(): FolieEventTableView {
 function tickets(): FolieEventPublicTicketsView {
   return {
     holderName: 'Ana Essai',
+    received: false,
     language: 'fr',
     tickets: state.guests.map(({ ticketId }, index): FolieEventPublicTicketView => ({
       id: ticketId,
@@ -226,6 +227,7 @@ function tickets(): FolieEventPublicTicketsView {
       qr: `jeton-signe-${ticketId}`,
       cancelledAt: null,
       enteredAt: null,
+      transfer: null,
     })),
   };
 }

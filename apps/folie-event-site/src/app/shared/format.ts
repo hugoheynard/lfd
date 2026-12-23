@@ -13,6 +13,8 @@ const HOUR = new Intl.DateTimeFormat('fr-FR', {
 });
 const PRICE = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
+/** Un jour sans heure (`AAAA-MM-JJ`) : midi UTC est le même jour à Paris. */
+export const formatDay = (day: string): string => NIGHT.format(new Date(`${day}T12:00:00Z`));
 export const formatNight = (iso: string): string => NIGHT.format(new Date(iso));
 export const formatHour = (iso: string): string => HOUR.format(new Date(iso));
 export const formatPrice = (cents: number): string =>

@@ -8,6 +8,12 @@ import {
   SendRemindersCommand,
   type FolieEventReminderSweepReport,
 } from "../application/send-reminders.js";
+import { ForgetTransferRecipientsCommand } from "../../transfer/application/forget-transfer-recipients.js";
+
+/** Les rappels demandés, et les destinataires oubliés d'offres jamais acceptées. */
+export interface FolieEventReminderSweepView extends FolieEventReminderSweepReport {
+  readonly forgottenRecipients: number;
+}
 
 /**
  * **Le rappel de la veille** (`plan-e2.md`, § 8.3). La même porte
@@ -25,12 +31,17 @@ export class ReminderSweepController {
 
   @Post()
   @Idempotent(
-    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>`",
+    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>` ; oublier un destinataire deux fois ne trouve plus rien",
   )
   @HttpCode(200)
-  sweep(): Promise<FolieEventReminderSweepReport> {
-    return this.commands.execute<SendRemindersCommand, FolieEventReminderSweepReport>(
+  async sweep(): Promise<FolieEventReminderSweepView> {
+    const report = await this.commands.execute<SendRemindersCommand, FolieEventReminderSweepReport>(
       new SendRemindersCommand(),
     );
+    const forgottenRecipients = await this.commands.execute<
+      ForgetTransferRecipientsCommand,
+      number
+    >(new ForgetTransferRecipientsCommand());
+    return { ...report, forgottenRecipients };
   }
 }

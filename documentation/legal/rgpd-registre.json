@@ -880,6 +880,24 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticket_transfer.recipient_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de la personne à qui un porteur donne son billet de Folie Event, écrit par lui (`folie_event.ticket_transfer`, documentation/folie-event/plan-e6.md, § 5). Jamais accepté, il s'efface trente jours après la séance (`ForgetTransferRecipientsHandler`) ; accepté, il suit la durée du billet, à décider par Hugo.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket_transfer.recipient_email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Son adresse : le lien pour accepter le billet y part, puis le billet. Même effacement que le nom ; accepté, même durée à décider.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.ticket_type_price_step.manual_by",
       "personne": "staff",
       "categorie": "auteur-geste",

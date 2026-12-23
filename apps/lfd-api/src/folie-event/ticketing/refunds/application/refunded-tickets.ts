@@ -6,7 +6,7 @@ import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { seatReturnsOf } from "../../tickets/domain/returned-seats.js";
-import { holderOfTicket } from "../../tickets/domain/ticket-holder.js";
+import { audienceOf } from "../../tickets/domain/ticket-audience.js";
 import type { Ticket } from "../../tickets/domain/ticket.js";
 import { RefundTicketsChangedError } from "../domain/refund-errors.js";
 
@@ -49,7 +49,7 @@ export class RefundedTickets {
       }
     }
     await this.save(cancelled, seatsBack);
-    await this.tellHolder(cancelled);
+    await this.tellHolders(cancelled);
   }
 
   /**
@@ -64,14 +64,11 @@ export class RefundedTickets {
   async cancelWithEvent(refunded: readonly Ticket[], at: Date): Promise<void> {
     const cancelled = refunded.filter((ticket) => ticket.cancelWithEvent(at));
     await this.save(cancelled, cancelled);
-    const [first] = cancelled;
-    const found =
-      first === undefined ? null : await this.holders.of(holderOfTicket(first.snapshot()));
-    if (found !== null) {
-      await this.mails.eventCancelled(
-        found,
-        cancelled.map((ticket) => ticket.snapshot()),
-      );
+    for (const { holder, tickets } of audienceOf(cancelled.map((ticket) => ticket.snapshot()))) {
+      const found = await this.holders.of(holder);
+      if (found !== null) {
+        await this.mails.eventCancelled(found, tickets);
+      }
     }
   }
 
@@ -93,18 +90,16 @@ export class RefundedTickets {
     return open?.session.startsAt ?? snapshot.print.startsAt;
   }
 
-  /** Les billets d'une commande ont un seul détenteur : une lecture, un e-mail par billet. */
-  private async tellHolder(cancelled: readonly Ticket[]): Promise<void> {
-    const [first] = cancelled;
-    if (first === undefined) {
-      return;
-    }
-    const found = await this.holders.of(holderOfTicket(first.snapshot()));
-    if (found === null) {
-      return;
-    }
-    for (const ticket of cancelled) {
-      await this.mails.ticketCancelled(found, ticket.snapshot(), "team");
+  /** Un e-mail par billet, à son détenteur, et à qui l'a payé s'il l'a donné depuis. */
+  private async tellHolders(cancelled: readonly Ticket[]): Promise<void> {
+    for (const { holder, tickets } of audienceOf(cancelled.map((ticket) => ticket.snapshot()))) {
+      const found = await this.holders.of(holder);
+      if (found === null) {
+        continue;
+      }
+      for (const ticket of tickets) {
+        await this.mails.ticketCancelled(found, ticket, "team");
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_TRANSFER_RULES } from "../value-objects/transfer-rules.js";
 import type { EventContent } from "./event-content.js";
 import { DRAFT, type Standing } from "./event-lifecycle.js";
 import type { EventOrigin } from "./event-origin.js";
@@ -12,6 +13,10 @@ export interface EventState {
   readonly offerQuota: number | null;
   /** Les heures avant la séance où l'acheteur peut demander un remboursement ; `null` : jamais. */
   readonly buyerRefundHoursBefore: number | null;
+  /** Les billets payés et gratuits se cèdent à quelqu'un d'autre. */
+  readonly transferAllowed: boolean;
+  /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
+  readonly transferInvitations: boolean;
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
   readonly version: number;
@@ -24,6 +29,7 @@ export function newState(content: EventContent, origin: EventOrigin | null = nul
     origin,
     offerQuota: null,
     buyerRefundHoursBefore: null,
+    ...DEFAULT_TRANSFER_RULES,
     reportsToSibil: false,
     version: 1,
   };

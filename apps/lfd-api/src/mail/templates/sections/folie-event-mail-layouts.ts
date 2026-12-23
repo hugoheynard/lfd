@@ -3,6 +3,9 @@ import { KICKER, SUBJECT, texts, variants, type MailLayouts } from "./mail-layou
 const TICKETS_CTA =
   "la page « mes billets » du site de Folie Event, le jeton dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
 
+const ACCEPT_CTA =
+  "la page du site de Folie Event où le billet s'accepte, le secret de l'offre dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
+
 const OCCASION = texts("whenLabel", "whereLabel");
 
 /**
@@ -21,6 +24,8 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
     | "folie-event.event-cancelled"
     | "folie-event.session-rescheduled"
     | "folie-event.offered"
+    | "folie-event.transfer-offered"
+    | "folie-event.transfer-accepted"
   >
 > = {
   "folie-event.tickets": {
@@ -102,7 +107,16 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
     header: KICKER,
     sections: [
       { id: "title", texts: texts("title") },
-      { id: "body", texts: [...texts("intro"), ...variants({ refund: "Des billets payés" })] },
+      {
+        id: "body",
+        texts: [
+          ...texts("intro"),
+          ...variants({
+            introGiven: "Des billets donnés à quelqu'un",
+            refund: "Des billets payés",
+          }),
+        ],
+      },
       { id: "summary", texts: [...OCCASION, ...texts("organizerLabel")] },
       { id: "image", label: "Un QR par billet réémis", texts: texts("qrAlt", "qrCaption") },
       { id: "cta", texts: texts("cta") },
@@ -119,6 +133,28 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
       { id: "summary", texts: [...OCCASION, ...texts("organizerLabel")] },
       { id: "image", label: "Le QR du billet", texts: texts("qrAlt", "qrCaption") },
       { id: "cta", texts: texts("cta") },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "folie-event.transfer-offered": {
+    ctaDestination: ACCEPT_CTA,
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      { id: "body", texts: [...texts("intro"), ...variants({ refund: "Un billet payé" })] },
+      { id: "summary", texts: [...OCCASION, ...texts("tariffLabel", "organizerLabel")] },
+      { id: "cta", texts: texts("cta") },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "folie-event.transfer-accepted": {
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      { id: "body", texts: texts("intro") },
+      { id: "summary", texts: OCCASION },
       { id: "footer", texts: texts("footer") },
     ],
   },

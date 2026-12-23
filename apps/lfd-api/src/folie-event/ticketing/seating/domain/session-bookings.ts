@@ -1,7 +1,7 @@
 import type { SeatingBooking } from "../../../../seating/channels/subjects/index.js";
 
-/** Ce qui a émis un billet. L'offre est l'offre RACINE : un report ne la change pas. */
-export type TicketOrigin = "purchase" | "registration" | "offer";
+/** À qui est un billet. L'offre est l'offre RACINE : un report ne la change pas ; un don, si. */
+export type TicketOrigin = "purchase" | "registration" | "offer" | "transfer";
 
 /** Un billet vivant d'une séance : valable, ou déjà entré. */
 export interface SeatableTicket {
@@ -23,7 +23,7 @@ export function bookingRefOf({ kind, id }: SeatableTicket["origin"]): string {
 
 /**
  * Les réservations du plan de table : les billets d'une même commande,
- * inscription ou offre. Leur référence survit à un report, celle du billet non.
+ * inscription ou offre, et chaque billet donné à part. Leur référence survit à un report, celle du billet non.
  */
 export function bookingsOf(tickets: readonly SeatableTicket[]): readonly SeatingBooking[] {
   const byRef = new Map<string, SeatableTicket[]>();

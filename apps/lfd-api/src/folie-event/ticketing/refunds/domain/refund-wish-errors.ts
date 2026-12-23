@@ -21,6 +21,26 @@ export class RefundWishForUnpaidTicketError extends BusinessError {
   }
 }
 
+/** Un billet reçu de quelqu'un : l'argent ne peut revenir qu'à la carte qui a payé. */
+export class RefundWishForGivenTicketError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.refund_wish.given_ticket",
+      "Ce billet vous a été donné : son remboursement revient à la personne qui l'a payé. Demandez-lui d'écrire à l'organisateur.",
+    );
+  }
+}
+
+/** Un billet donné : tant que la séance n'est pas reportée, il est à qui l'a reçu. */
+export class RefundWishForGivenAwayTicketError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.refund_wish.given_away",
+      "Vous avez donné ce billet : son remboursement ne se demande plus en ligne. Écrivez à l'organisateur pour toute demande particulière.",
+    );
+  }
+}
+
 /** L'organisateur n'a pas ouvert le remboursement à la demande pour cette soirée. */
 export class BuyerRefundNotOfferedError extends BusinessError {
   constructor() {

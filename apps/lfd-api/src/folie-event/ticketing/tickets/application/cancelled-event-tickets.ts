@@ -4,7 +4,7 @@ import type { CancelledEvent } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
-import { holderOfTicket } from "../domain/ticket-holder.js";
+import { audienceOf } from "../domain/ticket-audience.js";
 import type { Ticket, TicketSnapshot } from "../domain/ticket.js";
 import { seatReturnsOf } from "../domain/returned-seats.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
@@ -60,17 +60,10 @@ export class CancelledEventTickets {
     await this.tellHolders(returned);
   }
 
-  /** Un e-mail par détenteur, dans l'ordre de ses billets. */
+  /** Un e-mail par détenteur, et à qui a payé un billet donné depuis. */
   private async tellHolders(cancelled: readonly TicketSnapshot[]): Promise<void> {
-    const byHolder = new Map<string, TicketSnapshot[]>();
-    for (const ticket of cancelled) {
-      const { kind, id } = holderOfTicket(ticket);
-      const key = `${kind}:${id}`;
-      byHolder.set(key, [...(byHolder.get(key) ?? []), ticket]);
-    }
-    for (const tickets of byHolder.values()) {
-      const [first] = tickets;
-      const found = first === undefined ? null : await this.holders.of(holderOfTicket(first));
+    for (const { holder, tickets } of audienceOf(cancelled)) {
+      const found = await this.holders.of(holder);
       if (found !== null) {
         await this.mails.eventCancelled(found, tickets);
       }

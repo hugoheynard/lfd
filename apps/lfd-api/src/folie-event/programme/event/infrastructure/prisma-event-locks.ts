@@ -22,10 +22,12 @@ export class PrismaEventLocks extends EventLocks {
         status: string;
         card_account: string | null;
         buyer_refund_hours_before: number | null;
+        transfer_allowed: boolean;
+        transfer_invitations: boolean;
       }[]
     >`
       SELECT "legal_entity_id", "number", "status"::text AS "status", "card_account",
-             "buyer_refund_hours_before"
+             "buyer_refund_hours_before", "transfer_allowed", "transfer_invitations"
         FROM "folie_event"."event" WHERE "id" = ${eventId} FOR SHARE`;
     if (row === undefined) {
       return null;
@@ -36,6 +38,8 @@ export class PrismaEventLocks extends EventLocks {
       cancelled: row.status === "cancelled",
       cardAccount: row.card_account,
       buyerRefundHoursBefore: row.buyer_refund_hours_before,
+      transferAllowed: row.transfer_allowed,
+      transferInvitations: row.transfer_invitations,
     };
   }
 }

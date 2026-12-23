@@ -110,6 +110,8 @@ export interface FolieEventSessionRescheduledCopy extends OccasionLabels {
   readonly title: string;
   /** La date d'avant. `{formerly}`. */
   readonly intro: string;
+  /** À qui a payé des billets donnés depuis : il n'en tient plus aucun. `{formerly}`. */
+  readonly introGiven: string;
   /** Des billets payés : le remboursement se demande par le lien. `{until}`, le dernier jour. */
   readonly refund: string;
   readonly organizerLabel: string;
@@ -138,6 +140,35 @@ export interface FolieEventOfferedCopy extends OccasionLabels {
   readonly footer: string;
 }
 
+/** **Un billet à accepter** — un porteur donne son billet à quelqu'un. */
+export interface FolieEventTransferOfferedCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{giver}`, `{event}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** Qui donne, et que le billet lui reste tant qu'il n'est pas accepté. `{giver}`. */
+  readonly intro: string;
+  /** Un billet payé : une soirée annulée rembourse qui a payé. `{giver}`. */
+  readonly refund: string;
+  /** L'intitulé de la ligne du tarif. */
+  readonly tariffLabel: string;
+  /** L'intitulé de la ligne de l'organisateur. */
+  readonly organizerLabel: string;
+  readonly cta: string;
+  readonly footer: string;
+}
+
+/** **Le billet donné est parti** — au donneur, une fois l'offre acceptée. */
+export interface FolieEventTransferAcceptedCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{recipient}`. */
+  readonly subject: string;
+  readonly title: string;
+  /** L'ancien billet n'entre plus. `{code}`, `{recipient}`. */
+  readonly intro: string;
+  readonly footer: string;
+}
+
 /** La famille « Folie Event », une section par clé du registre. */
 export interface FolieEventMailsCopy {
   readonly "folie-event.tickets": FolieEventTicketsCopy;
@@ -148,4 +179,6 @@ export interface FolieEventMailsCopy {
   readonly "folie-event.event-cancelled": FolieEventEventCancelledCopy;
   readonly "folie-event.session-rescheduled": FolieEventSessionRescheduledCopy;
   readonly "folie-event.offered": FolieEventOfferedCopy;
+  readonly "folie-event.transfer-offered": FolieEventTransferOfferedCopy;
+  readonly "folie-event.transfer-accepted": FolieEventTransferAcceptedCopy;
 }

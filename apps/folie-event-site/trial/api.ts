@@ -3,6 +3,8 @@ import {
   type FolieEventLiveSaleView,
   type FolieEventPublicEventView,
   type FolieEventPublicTicketsView,
+  type FolieEventPublicTransferView,
+  type FolieEventTransferOfferView,
 } from '@lfd/folie-event-contracts';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
@@ -106,19 +108,71 @@ const PAGES = '/folie-event/public/events/';
 
 /** Le jeton que l'essai met dans le lien « mes billets ». */
 const ACCESS = 'jeton-d-essai';
+/** Celui du lien que reçoit la personne à qui l'on donne le billet. */
+const GIFT = 't-jeton-d-essai';
 let returned = false;
+let gift: 'none' | 'offered' | 'accepted' = 'none';
+const RECIPIENT = 'Paul Essai';
+
+function trialTransfer(): FolieEventPublicTransferView | null {
+  if (returned) {
+    return null;
+  }
+  return {
+    none: { state: 'allowed' } as const,
+    offered: { state: 'offered', recipientName: RECIPIENT } as const,
+    accepted: { state: 'given', recipientName: RECIPIENT, refundUntil: null } as const,
+  }[gift];
+}
+
+/** Le billet proposé, vu par qui le reçoit. */
+function trialOffer(): FolieEventTransferOfferView {
+  const [ticket] = trialTickets(true).tickets;
+  return {
+    state: gift === 'none' ? 'closed' : gift,
+    giverName: 'Ana Essai',
+    eventTitle: ticket?.eventTitle ?? { fr: '' },
+    startsAt: ticket?.startsAt ?? '',
+    venueName: ticket?.venueName ?? null,
+    ticketTypeName: { fr: 'Entrée libre' },
+    paid: false,
+    organizer: 'Société imaginaire',
+  };
+}
+
+/** Proposer, reprendre, lire et accepter un billet donné. */
+function transfer(request: Request, pathname: string): Response | null {
+  const access = request.headers.get(FOLIE_EVENT_ACCESS_HEADER);
+  if (pathname.endsWith('/transfer') && access === ACCESS) {
+    gift = request.method === 'DELETE' ? 'none' : 'offered';
+    return new Response(null, { status: 204 });
+  }
+  if (access !== GIFT) {
+    return null;
+  }
+  if (pathname === '/folie-event/public/transfers/accept') {
+    gift = 'accepted';
+    return new Response(null, { status: 204 });
+  }
+  return Response.json(
+    pathname === '/folie-event/public/transfers/offer' ? trialOffer() : trialTickets(true),
+    { headers: { 'cache-control': 'no-store' } },
+  );
+}
 
 /** Un billet, rendu ou non : ce que « mes billets » doit montrer. */
-function trialTickets(): FolieEventPublicTicketsView {
+function trialTickets(received: boolean): FolieEventPublicTicketsView {
+  const gone = returned || (gift === 'accepted' && !received);
   const { title, sessions, venue } = trialEvent(EVENT);
   return {
-    holderName: 'Ana Essai',
+    holderName: received ? RECIPIENT : 'Ana Essai',
     language: 'fr',
+    received,
     tickets: [
       {
         id: 'billet-1',
         code: 'ESSA-0001',
-        state: returned ? 'cancelled' : 'valid',
+        state: gone ? 'cancelled' : 'valid',
         eventTitle: title,
         startsAt: sessions[0]?.startsAt ?? '',
         venueName: venue?.name ?? null,
@@ -126,9 +180,10 @@ function trialTickets(): FolieEventPublicTicketsView {
         priceCents: 0,
         mention: 'free',
         organizer: 'Société imaginaire',
-        qr: returned ? null : 'jeton-signe-du-billet-1',
+        qr: gone ? null : 'jeton-signe-du-billet-1',
         cancelledAt: null,
         enteredAt: null,
+        transfer: received ? { state: 'allowed' } : trialTransfer(),
       },
     ],
   };
@@ -139,7 +194,12 @@ function personal(request: Request, pathname: string): Response | null {
   if (request.method === 'POST' && pathname === `${PAGES}${EVENT}/registrations`) {
     // Un billet neuf par réservation : chaque navigateur rejoue le parcours entier.
     returned = false;
+    gift = 'none';
     return new Response(null, { status: 202 });
+  }
+  const given = transfer(request, pathname);
+  if (given !== null) {
+    return given;
   }
   if (!pathname.startsWith('/folie-event/public/tickets')) {
     return null;
@@ -154,7 +214,7 @@ function personal(request: Request, pathname: string): Response | null {
     returned = true;
     return new Response(null, { status: 204 });
   }
-  return Response.json(trialTickets(), { headers: { 'cache-control': 'no-store' } });
+  return Response.json(trialTickets(false), { headers: { 'cache-control': 'no-store' } });
 }
 
 /** Combien de lectures sont arrivées jusqu'ici : l'essai le lit pour juger le cache. */

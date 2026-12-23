@@ -28,6 +28,8 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
   | "folie-event.event-cancelled"
   | "folie-event.session-rescheduled"
   | "folie-event.offered"
+  | "folie-event.transfer-offered"
+  | "folie-event.transfer-accepted"
 > = {
   "folie-event.tickets": {
     family: "order",
@@ -82,6 +84,27 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
       organizer: "EXEMPLE SAS",
       ticket: TICKET,
       ticketsUrl: TICKETS_URL,
+      locale,
+    }),
+  },
+  "folie-event.transfer-offered": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      giverName: `${SPECIMEN_MARK} — Jeanne Martin`,
+      organizer: "EXEMPLE SAS",
+      ticketTypeName: TICKET.ticketTypeName,
+      acceptUrl: `${SPECIMEN_URL}/billet-donne#${SPECIMEN_MARK}`,
+      paid: false,
+      locale,
+    }),
+  },
+  "folie-event.transfer-accepted": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      recipientName: `${SPECIMEN_MARK} — Paul Durand`,
+      code: TICKET.code,
       locale,
     }),
   },

@@ -77,6 +77,8 @@ export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
     title: "The session has been rescheduled.",
     intro:
       "Hello,\n\nThe session planned for {formerly} has been rescheduled. Your seats follow: here are your new tickets. The old ones no longer let you in.",
+    introGiven:
+      "Hello,\n\nThe session planned for {formerly} has been rescheduled. You gave your ticket away: the person who has it received their new ticket, and there is nothing you need to do.",
     refund:
       "The new date doesn't suit you? Ask for a refund of your tickets from the link below, until {until} included.",
     whenLabel: "New date",
@@ -100,5 +102,29 @@ export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
     qrCaption: "{tariff}\n{code}",
     cta: "See my ticket",
     footer: "This link opens your ticket: do not share it.",
+  },
+  "folie-event.transfer-offered": {
+    kicker: "A ticket for you",
+    subject: "{giver} is giving you a ticket for {event}",
+    title: "You are being given a ticket.",
+    intro:
+      "Hello,\n\n{giver} is giving you a ticket. Accept it to receive your QR code. Until you accept it, the ticket still belongs to {giver}.",
+    refund: "If the evening is cancelled, the refund will go to {giver}, who paid for this ticket.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    tariffLabel: "Ticket type",
+    organizerLabel: "Organiser",
+    cta: "Get my ticket",
+    footer: "Weren't expecting anything? Ignore this e-mail.",
+  },
+  "folie-event.transfer-accepted": {
+    kicker: "Ticket given",
+    subject: "{recipient} accepted your ticket",
+    title: "Your ticket has been accepted.",
+    intro:
+      "Hello,\n\nYour ticket {code} no longer lets anyone in: {recipient} has received their own.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    footer: "A question? Simply reply to this e-mail.",
   },
 };

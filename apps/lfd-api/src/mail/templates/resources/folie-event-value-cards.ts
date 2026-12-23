@@ -7,7 +7,7 @@ import { SAME_SENSE, type MailValueCards } from "./mail-value-card.types.js";
  */
 export const FOLIE_EVENT_VALUE_CARDS: Pick<
   MailValueCards,
-  "event" | "starts" | "code" | "tariff" | "link" | "formerly" | "until"
+  "event" | "starts" | "code" | "tariff" | "link" | "formerly" | "until" | "giver" | "recipient"
 > = {
   event: {
     label: "Titre de la soirée",
@@ -23,6 +23,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.event-cancelled": SAME_SENSE,
       "folie-event.session-rescheduled": SAME_SENSE,
       "folie-event.offered": SAME_SENSE,
+      "folie-event.transfer-offered": SAME_SENSE,
     },
   },
   starts: {
@@ -38,6 +39,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.tickets": SAME_SENSE,
       "folie-event.session-rescheduled": SAME_SENSE,
       "folie-event.offered": SAME_SENSE,
+      "folie-event.transfer-accepted": SAME_SENSE,
     },
   },
   tariff: {
@@ -64,5 +66,15 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
     label: "Dernier jour du remboursement",
     description: "La veille de la nouvelle date : le dernier jour où le remboursement se demande.",
     example: "vendredi 12 mars",
+  },
+  giver: {
+    label: "Qui donne le billet",
+    description: "Le nom de la personne qui donne son billet.",
+    example: "EXEMPLE — Jeanne Martin",
+  },
+  recipient: {
+    label: "Qui reçoit le billet",
+    description: "Le nom de la personne qui a accepté le billet donné.",
+    example: "EXEMPLE — Paul Durand",
   },
 };

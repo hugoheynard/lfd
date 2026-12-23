@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { TicketHolder } from "../../keys/domain/access-tokens.js";
 import { HolderTicketsReader, type HolderTickets } from "../domain/ports/holder-tickets.reader.js";
+import { isHeldBy } from "../domain/ticket-holder.js";
 import { ticketSnapshotOf } from "./ticket.mapper.js";
 
 const ISSUE_ORDER = [{ issuedAt: "asc" }, { id: "asc" }] as const;
@@ -15,7 +16,7 @@ function languageOf(raw: string): "fr" | "en" {
 /**
  * Les billets d'un détenteur, en une lecture par genre : l'inscription et ses
  * billets ; la commande, la langue de sa sélection et ses billets ; l'offre et
- * son billet. Le mur des sociétés n'est pas ici : un jeton signé désigne déjà
+ * son billet ; la cession et le billet qu'elle a donné. Le mur des sociétés n'est pas ici : un jeton signé désigne déjà
  * son détenteur, et l'équipe relit la société rendue.
  */
 @Injectable()
@@ -24,13 +25,19 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
     super();
   }
 
-  of(holder: TicketHolder): Promise<HolderTickets | null> {
+  async of(holder: TicketHolder): Promise<HolderTickets | null> {
     const readers = {
       registration: () => this.ofRegistration(holder),
       purchase: () => this.ofPurchase(holder),
       offer: () => this.ofOffer(holder),
+      transfer: () => this.ofTransfer(holder),
     } as const;
-    return readers[holder.kind]();
+    const found = await readers[holder.kind]();
+    // Une commande garde l'origine d'un billet donné : sans ce tri, le donneur
+    // relirait le QR du nouveau porteur.
+    return found === null
+      ? null
+      : { ...found, tickets: found.tickets.filter((ticket) => isHeldBy(ticket, holder)) };
   }
 
   private async ofRegistration(holder: TicketHolder): Promise<HolderTickets | null> {
@@ -89,6 +96,26 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
       email: row.ticket.holderEmail,
       language: languageOf(row.language),
       tickets: [row.ticket, ...row.reissuedTickets].map(ticketSnapshotOf),
+    };
+  }
+
+  /** Le billet reçu, puis ses réémissions. Aucun tant que l'offre n'est pas acceptée. */
+  private async ofTransfer(holder: TicketHolder): Promise<HolderTickets | null> {
+    const row = await this.prisma.folieEventTicketTransfer.findUnique({
+      where: { id: holder.id },
+      include: { issuedTickets: { orderBy: [...ISSUE_ORDER] } },
+    });
+    if (row === null || row.recipientName === null || row.recipientEmail === null) {
+      return null;
+    }
+    return {
+      holder,
+      legalEntityId: row.legalEntityId,
+      eventId: row.eventId,
+      holderName: row.recipientName,
+      email: row.recipientEmail,
+      language: languageOf(row.language),
+      tickets: row.issuedTickets.map(ticketSnapshotOf),
     };
   }
 }

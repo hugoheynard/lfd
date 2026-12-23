@@ -45,7 +45,8 @@ export function folieEventWhen(startsAt: string, locale: ContentLocale): string 
   }).format(new Date(startsAt));
 }
 
-function occasionRows(
+/** Les lignes « quand » et « où » d'une soirée ; « où » manque sans lieu. */
+export function occasionRows(
   occasion: FolieEventOccasion,
   labels: { readonly whenLabel: string; readonly whereLabel: string },
   locale: ContentLocale,
@@ -58,7 +59,8 @@ function occasionRows(
   ];
 }
 
-function ctaOf(url: string, label: string): Pick<LayoutInput, "cta"> {
+/** Le bouton de l'e-mail ; une adresse vide n'en pose pas. */
+export function ctaOf(url: string, label: string): Pick<LayoutInput, "cta"> {
   return url === "" ? {} : { cta: { label, url } };
 }
 
@@ -229,7 +231,8 @@ export function renderFolieEventSessionRescheduledMail(
 ): RenderedMail {
   const copy = mailCopyOf(data.locale)["folie-event.session-rescheduled"];
   const { images, attachments } = ticketImages(data.tickets, copy);
-  const intro = fill(copy.intro, { formerly: folieEventWhen(data.previousStartsAt, data.locale) });
+  const text = data.tickets.length === 0 ? copy.introGiven : copy.intro;
+  const intro = fill(text, { formerly: folieEventWhen(data.previousStartsAt, data.locale) });
   const refund =
     data.refundUntil === null
       ? []

@@ -91,6 +91,10 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
    * remboursement d'un billet payé ; `null` : il ne le peut pas.
    */
   readonly buyerRefundHoursBefore: number | null;
+  /** Les billets payés et gratuits se cèdent à quelqu'un d'autre. */
+  readonly transferAllowed: boolean;
+  /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
+  readonly transferInvitations: boolean;
   /**
    * L'événement relève de SIBIL, la déclaration trimestrielle de billetterie au
    * ministère de la Culture (spectacle vivant sous licence).
@@ -102,6 +106,16 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
 export interface SetFolieEventBuyerRefundPayload {
   readonly version: number;
   readonly buyerRefundHoursBefore: number | null;
+}
+
+/**
+ * Quels billets se cèdent (`plan-e6.md`, § 5) : les payés et gratuits, et les
+ * invitations en plus. Les invitations seules sont refusées.
+ */
+export interface SetFolieEventTransferPayload {
+  readonly version: number;
+  readonly transferAllowed: boolean;
+  readonly transferInvitations: boolean;
 }
 
 /** L'événement relève-t-il de SIBIL (`plan-e5.md`, § 12.2 q14) ? */

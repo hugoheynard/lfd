@@ -13,6 +13,7 @@ import {
   Sessions,
 } from "../../../registration/application/__tests__/registration-doubles.js";
 import { GuestDesk } from "../../../shared/application/guest-desk.js";
+import { Transfers } from "../../../transfer/application/__tests__/transfer-doubles.js";
 import { AskRefundCommand, AskRefundHandler } from "../ask-refund.js";
 import { PreviewRefundHandler, PreviewRefundQuery } from "../preview-refund.js";
 import { RefundWishGranting } from "../refund-wish-granting.js";
@@ -47,6 +48,7 @@ export async function wishScene(
   const scene = await refundScene(count);
   scene.locks.event = { ...LOCKED_EVENT, buyerRefundHoursBefore: hoursBefore };
   const wishes = new Wishes();
+  const transfers = new Transfers();
   const locks = new PurchaseLocks(scene.purchaseRows, scene.locks, scene.purchases);
   const purchaseTickets = new PurchaseTicketsFromRows(scene.tickets, scene.decisions);
   const whole = new WholeFromDecisions(scene.decisions);
@@ -61,6 +63,7 @@ export async function wishScene(
     locks,
     wished,
     wishes,
+    transfers,
     new FixedIdGenerator("rw"),
     new DirectUnitOfWork(),
     scene.clock,

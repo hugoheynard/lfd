@@ -50,3 +50,8 @@ export type {
   FolieEventSelectionPromoView,
   FolieEventSelectionView,
 } from "./selection.js";
+export type {
+  FolieEventPublicTransferView,
+  FolieEventTransferOfferView,
+  FolieEventTransferPayload,
+} from "./transfer.js";

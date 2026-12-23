@@ -178,6 +178,57 @@ async function book(page, name) {
   check(`${name} : réserver une place gratuite`, true);
 }
 
+/** Proposer le billet, le reprendre : il n'a jamais cessé d'être à moi. */
+async function give(page, name) {
+  await page.getByRole('button', { name: 'Donner ce billet' }).click();
+  await page.getByLabel('Son nom').fill('Paul Essai');
+  await page.getByLabel('Son e-mail').fill('paul@example.fr');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await page.locator('[data-offered]').waitFor({ timeout: 5_000 });
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-propose.png`,
+      fullPage: true,
+    });
+  }
+  const kept = await page.getByRole('img', { name: /QR code du billet/u }).isVisible();
+  await page.getByRole('button', { name: 'Reprendre mon billet' }).click();
+  await page.getByRole('button', { name: 'Donner ce billet' }).waitFor({ timeout: 5_000 });
+  check(`${name} : proposer un billet garde son QR, et il se reprend`, kept);
+}
+
+/** Donner le billet pour de bon : le destinataire l'accepte, le donneur n'a plus de QR. */
+async function receive(page, name) {
+  await page.goto(`${ORIGIN}${PAGE}`);
+  await book(page, name);
+  // La page d'avant est la même adresse sans son fragment : on en sort pour recharger.
+  await page.goto(`${ORIGIN}/billets#jeton-d-essai`);
+  await page.getByRole('button', { name: 'Donner ce billet' }).click();
+  await page.getByLabel('Son nom').fill('Paul Essai');
+  await page.getByLabel('Son e-mail').fill('paul@example.fr');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await page.locator('[data-offered]').waitFor({ timeout: 5_000 });
+  await page.goto(`${ORIGIN}/billets/recevoir#t-jeton-d-essai`);
+  await page.locator('[data-accept]').waitFor({ timeout: 8_000 });
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-recevoir.png`,
+      fullPage: true,
+    });
+  }
+  await page.locator('[data-accept]').click();
+  await page.getByText('Au nom de Paul Essai').waitFor({ timeout: 5_000 });
+  await page.getByRole('img', { name: /QR code du billet/u }).waitFor({ timeout: 5_000 });
+  check(`${name} : accepter un billet ouvre le sien`, page.url().includes('/billets#'));
+  await page.goto(`${ORIGIN}/achat`);
+  await page.goto(`${ORIGIN}/billets#jeton-d-essai`);
+  await page.locator('[data-given]').waitFor({ timeout: 8_000 });
+  check(
+    `${name} : le donneur n'a plus de QR`,
+    (await page.getByRole('img', { name: /QR code du billet/u }).count()) === 0,
+  );
+}
+
 /** Ouvrir le lien reçu, voir le QR, rendre le billet. */
 async function openTickets(page, name) {
   const asked = [];
@@ -194,6 +245,7 @@ async function openTickets(page, name) {
     `${name} : le lien montre le billet, le jeton n'est dans aucune adresse demandée`,
     asked.every((url) => !url.split('#')[0].includes('jeton-d-essai')),
   );
+  await give(page, name);
   await page.getByRole('button', { name: 'Je ne viens plus' }).click();
   await page.getByRole('button', { name: 'Rendre le billet' }).click();
   await page.getByText('Ce billet n’entre plus').waitFor({ timeout: 5_000 });
@@ -265,6 +317,7 @@ async function askBrowser(name, type) {
   check(`${name} : la page est hydratée`, hydrated !== '', hydrated);
   await book(page, name);
   await openTickets(page, name);
+  await receive(page, name);
   await purchase(page, name);
   await seatAndAnswer(browser, ORIGIN, name, check);
   check(

@@ -472,7 +472,8 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 - **Une demande en attente ne suit pas un report** : l'ami entre de nouveau le code.
 - 🔴 **Un billet donné n'est pas un remplaçant.** La reprise et l'effacement ne suivent un
   billet réémis que si l'ancien a pour motif `rescheduled` : ni place, ni réponse ne passe
-  du donneur au receveur.
+  du donneur au receveur. Le receveur est une réservation à part, à son
+  nom : l'équipe le replace, et il répond pour lui.
 - **Une réponse ne suit que la même personne** : si le billet neuf a changé de main avant
   la reprise, elle n'est pas reprise, et l'ancienne s'efface.
 - **Le journal** dit « un client », sans identifiant ; il ne cite ni code, ni nom, ni contenu.

@@ -41,6 +41,7 @@ export class PrismaTicketReplacements extends TicketReplacements {
       )
       SELECT "chain"."before", "ticket"."id" AS "after", "ticket"."session_id" AS "sessionId",
              "ticket"."attendee_rev" = "chain"."before_rev" AS "samePerson",
+             "ticket"."transfer_id" AS "transferId",
              "ticket"."purchase_id" AS "purchaseId",
              "ticket"."registration_id" AS "registrationId",
              "ticket"."offer_id" AS "offerId",

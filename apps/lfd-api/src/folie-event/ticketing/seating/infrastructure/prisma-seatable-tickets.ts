@@ -18,6 +18,7 @@ export class PrismaSeatableTickets extends SeatableTickets {
       where: { sessionId, state: { in: ALIVE } },
       select: {
         id: true,
+        transferId: true,
         purchaseId: true,
         registrationId: true,
         offerId: true,
