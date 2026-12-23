@@ -1,0 +1,79 @@
+@for (item of drawn(); track item.block.number) {
+<svg:g
+  class="block"
+  [class.zone]="item.block.kind === 'zone'"
+  [class.bar]="item.block.kind === 'bar'"
+  [class.selected]="item.block.number === selectedNumber()"
+  [class.movable]="editable()"
+  [attr.role]="editable() ? 'button' : 'img'"
+  [attr.tabindex]="editable() ? 0 : null"
+  [attr.aria-label]="item.label"
+  [attr.aria-pressed]="editable() ? item.block.number === selectedNumber() : null"
+  [attr.transform]="item.transform"
+  (pointerdown)="grab($event, item.block)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (keydown)="pressKey($event, item.block)"
+  [attr.data-block]="item.block.number"
+>
+  <svg:rect
+    class="body"
+    [attr.x]="-item.block.widthCm / 2"
+    [attr.y]="-item.block.lengthCm / 2"
+    [attr.width]="item.block.widthCm"
+    [attr.height]="item.block.lengthCm"
+  />
+  @if (item.hatch !== null) {
+  <svg:path class="hatch" [attr.d]="item.hatch" />
+  }
+  <svg:text dy="0.35em" [attr.font-size]="item.size" [attr.transform]="item.textTransform">
+    {{ item.name }}
+  </svg:text>
+</svg:g>
+} @if (ghost(); as coming) {
+<svg:g class="ghost" aria-hidden="true" [attr.transform]="coming.transform" data-block-preview>
+  <svg:rect
+    [attr.x]="-coming.block.widthCm / 2"
+    [attr.y]="-coming.block.lengthCm / 2"
+    [attr.width]="coming.block.widthCm"
+    [attr.height]="coming.block.lengthCm"
+  />
+</svg:g>
+}
+<svg:g lfdFloorGuides [guides]="guides()" [measures]="measures()" [labelSize]="labelSize()" />
+@if (handles(); as held) {
+<svg:g aria-hidden="true">
+  <svg:line
+    class="stem"
+    [attr.x1]="held.top.xCm"
+    [attr.y1]="held.top.yCm"
+    [attr.x2]="held.turn.xCm"
+    [attr.y2]="held.turn.yCm"
+  />
+  <svg:circle
+    class="handle turn"
+    [attr.cx]="held.turn.xCm"
+    [attr.cy]="held.turn.yCm"
+    [attr.r]="handleRadius()"
+    (pointerdown)="grab($event, held.block, 'turn')"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    data-turn
+  />
+  @for (item of held.corners; track item.key) {
+  <svg:circle
+    class="handle"
+    [attr.cx]="item.at.xCm"
+    [attr.cy]="item.at.yCm"
+    [attr.r]="handleRadius()"
+    (pointerdown)="grab($event, held.block, item.corner)"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    [attr.data-corner]="item.key"
+  />
+  }
+</svg:g>
+}

@@ -1,0 +1,88 @@
+.block {
+  outline: none;
+}
+
+.body {
+  fill: var(--fold-color-surface-sunken);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 4;
+}
+
+/* Le bar se reconnaît d'un coup d'œil ; son nom le dit sans la couleur. */
+.bar .body {
+  fill: var(--fold-color-info-surface);
+  stroke: var(--fold-color-info);
+}
+
+/* Une zone n'est pas un objet : le sol se voit, hachuré. */
+.zone {
+  .body {
+    fill: transparent;
+    stroke: var(--fold-color-warning);
+    stroke-dasharray: 16 10;
+  }
+
+  text {
+    fill: var(--fold-color-warning-text);
+    stroke: var(--fold-color-surface-card);
+    stroke-width: 6;
+    paint-order: stroke;
+  }
+}
+
+.hatch {
+  fill: none;
+  stroke: var(--fold-color-warning);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+text {
+  fill: var(--fold-color-text);
+  font-weight: var(--fold-weight-bold);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.selected .body {
+  stroke: var(--fold-color-primary);
+  stroke-width: 6;
+}
+
+.block:focus-visible .body {
+  stroke: var(--fold-color-primary-strong);
+  stroke-width: 10;
+}
+
+/* Le tireté dit qu'il n'est pas encore posé. */
+.ghost {
+  fill: var(--fold-color-primary-surface);
+  stroke: var(--fold-color-primary);
+  stroke-width: 6;
+  stroke-dasharray: 16 10;
+  pointer-events: none;
+}
+
+.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.stem {
+  stroke: var(--fold-color-primary);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.handle {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.turn {
+  fill: var(--fold-color-primary);
+}

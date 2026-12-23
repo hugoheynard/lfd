@@ -87,6 +87,7 @@ export function drawRoom(
       maxAttendance: null,
       doors: [],
       partitions: [],
+      blocks: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables,

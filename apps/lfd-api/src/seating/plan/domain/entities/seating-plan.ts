@@ -1,4 +1,5 @@
 import type { SeatingBooking, SeatingRef } from "../../../channels/subjects/index.js";
+import { checkedBlocks } from "../../../shared/domain/blocks.js";
 import { checkedDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
 import { checkedPartitions } from "../../../shared/domain/partitions.js";
 import {
@@ -65,8 +66,9 @@ export class SeatingPlan {
   static open(opening: OpeningPlan, categoryIds: readonly string[]): SeatingPlan {
     const size = checkedFloor(opening);
     const partitions = checkedPartitions(opening.partitions, size);
+    const blocks = checkedBlocks(opening.blocks, size);
     const doors = checkedDoors(opening.doors, size, partitions);
-    const floor = { ...size, partitions, doors };
+    const floor = { ...size, partitions, blocks, doors };
     assertTableSet(opening.tables);
     const settings = checkedSettings(
       {
@@ -101,10 +103,11 @@ export class SeatingPlan {
       lengthCm,
       doors,
       partitions,
+      blocks,
     } = row;
     return new SeatingPlan(
       row.subject,
-      { widthCm, lengthCm, doors, partitions },
+      { widthCm, lengthCm, doors, partitions, blocks },
       { seatedCategoryIds, servesMeal, guestDeadlineHours },
       new Map(row.tables.map((table) => [table.id, table])),
       new SeatBook(row.assignments),

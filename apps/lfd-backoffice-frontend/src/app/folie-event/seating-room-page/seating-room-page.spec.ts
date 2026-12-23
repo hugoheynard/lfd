@@ -18,6 +18,7 @@ const DRAWING = {
   lengthCm: 800,
   doors: [],
   partitions: [],
+  blocks: [],
   tables: [layout(1)],
 };
 

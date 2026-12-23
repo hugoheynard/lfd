@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import {
+  blockSchema,
   doorSchema,
   partitionSchema,
   tableLayoutSchema,
@@ -17,6 +18,7 @@ const drawing = {
   lengthCm: z.number(),
   doors: z.array(doorSchema),
   partitions: z.array(partitionSchema),
+  blocks: z.array(blockSchema),
   tables: z.array(tableLayoutSchema),
 };
 

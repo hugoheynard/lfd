@@ -1,4 +1,5 @@
 import type { SeatingRef } from "../../../channels/subjects/index.js";
+import { checkedBlocks, sameBlocks } from "../../../shared/domain/blocks.js";
 import { checkedDoors, sameDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
 import { checkedPartitions, samePartitions } from "../../../shared/domain/partitions.js";
 import { StaleSeatingVersionError } from "../../../shared/domain/layout-errors.js";
@@ -43,12 +44,13 @@ function checked(drawing: RoomDrawing): RoomDrawing {
   }
   const floor = checkedFloor(drawing);
   const partitions = checkedPartitions(drawing.partitions, floor);
+  const blocks = checkedBlocks(drawing.blocks, floor);
   const doors = checkedDoors(drawing.doors, floor, partitions);
   assertTableSet(drawing.tables);
   const tables = drawing.tables
     .map((table) => checkedTable(table, floor))
     .sort((a, b) => a.number - b.number);
-  return { name, maxAttendance, ...floor, partitions, doors, tables };
+  return { name, maxAttendance, ...floor, partitions, blocks, doors, tables };
 }
 
 /**
@@ -151,6 +153,7 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
     a.widthCm === b.widthCm &&
     a.lengthCm === b.lengthCm &&
     samePartitions(a.partitions, b.partitions) &&
+    sameBlocks(a.blocks, b.blocks) &&
     sameDoors(a.doors, b.doors) &&
     a.tables.length === b.tables.length &&
     a.tables.every((table, index) => {

@@ -65,6 +65,7 @@ const ROOM = SeatingRoom.draw(
     maxAttendance: null,
     doors: [],
     partitions: [],
+    blocks: [],
     ...FLOOR,
     tables: [table({ number: 1 }), table({ number: 2 })],
   },

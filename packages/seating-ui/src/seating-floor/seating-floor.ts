@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import type { SeatingDoor, SeatingPartition } from "@lfd/backoffice-contracts";
+import type { SeatingBlock, SeatingDoor, SeatingPartition } from "@lfd/backoffice-contracts";
 import { FoldButtonIconComponent } from "fold-ng";
 
 import {
@@ -28,6 +28,8 @@ import {
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
 import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
+import { FloorBlocks } from "../floor-blocks/floor-blocks";
+import { solidFootprints } from "../model/blocks";
 import { FloorPartitions } from "../floor-partitions/floor-partitions";
 import { straightFootprints, type WalledRoom } from "../model/partitions";
 import { FloorGuides } from "../floor-guides/floor-guides";
@@ -132,7 +134,7 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
 @Component({
   selector: "lfd-seating-floor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorDoors, FloorGuides, FloorPartitions, FoldButtonIconComponent],
+  imports: [FloorBlocks, FloorDoors, FloorGuides, FloorPartitions, FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
   host: {
@@ -164,10 +166,15 @@ export class SeatingFloor {
   readonly partitions = input<readonly SeatingPartition[]>([]);
   readonly selectedPartition = input<number | null>(null);
   readonly partitionPreview = input<SeatingPartition | null>(null);
+  readonly blocks = input<readonly SeatingBlock[]>([]);
+  readonly selectedBlock = input<number | null>(null);
+  readonly blockPreview = input<SeatingBlock | null>(null);
 
   readonly doorSelected = output<number>();
   readonly partitionSelected = output<number>();
   readonly partitionMoved = output<SeatingPartition>();
+  readonly blockSelected = output<number>();
+  readonly blockMoved = output<SeatingBlock>();
   readonly doorMoved = output<DoorMove>();
   readonly tableSelected = output<string>();
   readonly tableMoved = output<TableMove>();
@@ -232,7 +239,7 @@ export class SeatingFloor {
     const others = copy === null ? shown.filter((held) => held.key !== key) : shown;
     return table === undefined
       ? []
-      : measuresAround(table, [...others, ...this.walls()], this.room());
+      : measuresAround(table, [...others, ...this.fixed()], this.room());
   });
   private readonly aim = signal<DropTarget | null>(null);
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
@@ -258,6 +265,14 @@ export class SeatingFloor {
     readonly SeatingPartition[],
     SeatingPartition | null
   >({ source: () => this.partitions(), computation: () => null });
+  protected readonly draggedBlock = linkedSignal<readonly SeatingBlock[], SeatingBlock | null>({
+    source: () => this.blocks(),
+    computation: () => null,
+  });
+  protected readonly shownBlocks = computed(() => {
+    const dragged = this.draggedBlock();
+    return this.blocks().map((held) => (held.number === dragged?.number ? dragged : held));
+  });
   protected readonly room = computed<WalledRoom>(() => {
     const dragged = this.draggedPartition();
     return {
@@ -268,8 +283,12 @@ export class SeatingFloor {
       ),
     };
   });
-  /** Une table s'aligne et se mesure aussi sur les cloisons droites. */
-  private readonly walls = computed(() => straightFootprints(this.room().partitions ?? []));
+  /** Une table s'aligne et se mesure aussi sur les cloisons droites, les bars et les meubles. */
+  protected readonly walls = computed(() => straightFootprints(this.room().partitions ?? []));
+  private readonly fixed = computed(() => [
+    ...this.walls(),
+    ...solidFootprints(this.shownBlocks()),
+  ]);
   protected readonly viewBox = computed(() => {
     const { x, y, width, height } = this.view();
     return `${x} ${y} ${width} ${height}`;
@@ -546,7 +565,7 @@ export class SeatingFloor {
       const aligned = alignedAt(
         table,
         to,
-        [...others, ...this.walls()],
+        [...others, ...this.fixed()],
         this.room(),
         this.magnetFor(event),
       );

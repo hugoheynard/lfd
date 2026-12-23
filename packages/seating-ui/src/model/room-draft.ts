@@ -1,4 +1,5 @@
 import type {
+  SeatingBlock,
   SeatingDoor,
   SeatingPartition,
   SeatingTableFurniture,
@@ -23,6 +24,7 @@ export interface RoomDrawing extends FloorSize {
   readonly maxAttendance: number | null;
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
   readonly tables: readonly SeatingTableLayout[];
 }
 

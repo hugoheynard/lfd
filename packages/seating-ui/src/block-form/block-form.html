@@ -1,0 +1,54 @@
+<div class="fields">
+  <fold-input
+    class="wide"
+    label="Nom (facultatif)"
+    placeholder="Bar du fond"
+    [readOnly]="!editable()"
+    [value]="block().name"
+    (valueChange)="set({ name: $event })"
+  />
+  <fold-listbox
+    class="wide"
+    label="Nature"
+    [options]="kinds"
+    [disabled]="!editable()"
+    [value]="block().kind"
+    (selectionChange)="changeKind($event)"
+  />
+  <fold-number-input
+    label="Largeur (mètres)"
+    required
+    [min]="0.1"
+    [max]="200"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(block().widthCm)"
+    (valueChange)="resize('widthCm', $event)"
+    data-block-width
+  />
+  <fold-number-input
+    label="Profondeur (mètres)"
+    required
+    [min]="0.1"
+    [max]="200"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(block().lengthCm)"
+    (valueChange)="resize('lengthCm', $event)"
+    data-block-length
+  />
+  <fold-number-input
+    class="wide"
+    label="Rotation (degrés)"
+    required
+    integer
+    [min]="0"
+    [max]="359"
+    [step]="15"
+    [readOnly]="!editable()"
+    [value]="block().rotationDeg"
+    (valueChange)="turn($event)"
+  />
+</div>

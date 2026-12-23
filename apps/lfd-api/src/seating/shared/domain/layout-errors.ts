@@ -50,6 +50,28 @@ export class TooManyPartitionsError extends BusinessError {
   }
 }
 
+/** Un bar, un meuble ou une zone mal décrit ; la phrase dit lequel. */
+export class InvalidBlockError extends DomainError {
+  constructor(message: string) {
+    super("seating.block.invalid", message);
+  }
+}
+
+export class BlockNumberTakenError extends BusinessError {
+  constructor(number: number) {
+    super(
+      "seating.block.number_taken",
+      `Deux éléments portent le numéro ${String(number)} : rechargez l'espace, puis refaites votre changement.`,
+    );
+  }
+}
+
+export class TooManyBlocksError extends BusinessError {
+  constructor(max: number) {
+    super("seating.block.too_many", `Un espace a ${String(max)} bars, meubles et zones au plus.`);
+  }
+}
+
 export class TableNumberTakenError extends BusinessError {
   constructor(number: number) {
     super(

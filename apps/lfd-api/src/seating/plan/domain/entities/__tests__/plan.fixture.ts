@@ -27,6 +27,7 @@ export function snapshot(over: Partial<PlanSnapshot> = {}): PlanSnapshot {
     ...FLOOR,
     doors: [],
     partitions: [],
+    blocks: [],
     seatedCategoryIds: [DINNER],
     servesMeal: false,
     guestDeadlineHours: 48,

@@ -34,6 +34,21 @@
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
     <g
+      lfdFloorBlocks
+      [blocks]="shownBlocks()"
+      [room]="room()"
+      [obstacles]="walls()"
+      [editable]="decorEditable() && editable()"
+      [selectedNumber]="selectedBlock()"
+      [preview]="blockPreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (blockSelected)="blockSelected.emit($event)"
+      (blockDragged)="draggedBlock.set($event)"
+      (blockMoved)="blockMoved.emit($event)"
+    />
+    <g
       lfdFloorPartitions
       [room]="room()"
       [editable]="decorEditable() && editable()"

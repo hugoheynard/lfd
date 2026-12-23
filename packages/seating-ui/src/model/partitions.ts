@@ -1,4 +1,4 @@
-import type { SeatingPartition, SeatingTableLayout } from "@lfd/backoffice-contracts";
+import type { SeatingBlock, SeatingPartition, SeatingTableLayout } from "@lfd/backoffice-contracts";
 
 import type { FloorPoint, FloorSize, Footprint } from "./geometry";
 import { overlaps } from "./geometry";
@@ -15,6 +15,7 @@ const SNAP_CM = 5;
 /** Une salle et ce qui la divise. */
 export interface WalledRoom extends FloorSize {
   readonly partitions?: readonly SeatingPartition[] | undefined;
+  readonly blocks?: readonly SeatingBlock[] | undefined;
 }
 
 export type PartitionEnd = "start" | "end";

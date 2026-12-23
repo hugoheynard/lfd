@@ -78,6 +78,28 @@ export interface SeatingPartition {
   readonly endYCm: number;
 }
 
+/**
+ * `bar` et `furniture` prennent le sol ; `zone` se garde libre : un passage, une piste de
+ * danse.
+ */
+export type SeatingBlockKind = "bar" | "furniture" | "zone";
+
+/** **Un bar, un meuble ou une zone** : un rectangle. Longueurs en centimètres. */
+export interface SeatingBlock {
+  /** Unique dans l'espace. */
+  readonly number: number;
+  readonly kind: SeatingBlockKind;
+  /** Vide : l'écran dit sa nature et son numéro. */
+  readonly name: string;
+  /** Son CENTRE, comme une table. */
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly widthCm: number;
+  readonly lengthCm: number;
+  /** De 0 à 359. */
+  readonly rotationDeg: number;
+}
+
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */
 export type SeatingTableFurniture = Pick<
   SeatingTableLayout,
@@ -118,6 +140,7 @@ export interface SeatingRoomView {
   readonly lengthCm: number;
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
   readonly tables: readonly SeatingTableLayout[];
   readonly archived: boolean;
   readonly version: number;
@@ -178,6 +201,7 @@ export interface SeatingPlanView {
   /** Copiées de l'espace à l'ouverture du plan. */
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
   readonly categories: readonly SeatingCategoryView[];
   readonly seatedCategoryIds: readonly string[];
   readonly servesMeal: boolean;
@@ -254,6 +278,7 @@ export interface DrawSeatingRoomPayload {
   readonly lengthCm: number;
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
   readonly tables: readonly SeatingTableLayout[];
 }
 

@@ -2,6 +2,7 @@ import type { SeatingRoom as RoomRow } from "../../../platform/database/client/c
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
 import type { TableLayout } from "../../shared/domain/table-layout.js";
 import {
+  readBlocks,
   readDoors,
   readModelId,
   readPartitions,
@@ -27,6 +28,7 @@ export function toRoomSnapshot(row: RoomRow): RoomSnapshot {
     lengthCm: row.lengthCm,
     doors: readDoors(row.doors, "seating.room.doors"),
     partitions: readPartitions(row.partitions, "seating.room.partitions"),
+    blocks: readBlocks(row.blocks, "seating.room.blocks"),
     tables: row.tables.map(toTable),
     archivedAt: row.archivedAt,
     version: row.version,
@@ -62,8 +64,18 @@ function toTable(value: unknown): TableLayout {
 
 /** Les colonnes qu'un geste réécrit ; l'identité et le lieu ne changent jamais. */
 export function toRoomColumns(room: RoomSnapshot) {
-  const { name, maxAttendance, widthCm, lengthCm, doors, partitions, tables, archivedAt, version } =
-    room;
+  const {
+    name,
+    maxAttendance,
+    widthCm,
+    lengthCm,
+    doors,
+    partitions,
+    blocks,
+    tables,
+    archivedAt,
+    version,
+  } = room;
   return {
     name,
     maxAttendance,
@@ -71,6 +83,7 @@ export function toRoomColumns(room: RoomSnapshot) {
     lengthCm,
     doors: doors.map((door) => ({ ...door })),
     partitions: partitions.map((partition) => ({ ...partition })),
+    blocks: blocks.map((block) => ({ ...block })),
     tables: tables.map((table) => ({
       ...table,
       sections: table.sections.map((seats) => [...seats]),

@@ -49,6 +49,7 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
     lengthCm: 800,
     doors: [],
     partitions: [],
+    blocks: [],
     tables: [layout(1)],
     archived: false,
     version: 3,
@@ -126,6 +127,7 @@ export function plan(
     lengthCm: 800,
     doors: [],
     partitions: [],
+    blocks: [],
     categories: [
       { id: 'dinner', name: 'Dîner' },
       { id: 'entry', name: 'Entrée seule' },

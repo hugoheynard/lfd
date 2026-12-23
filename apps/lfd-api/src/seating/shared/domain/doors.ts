@@ -1,3 +1,4 @@
+import type { Block } from "./blocks.js";
 import { InvalidDoorError, TooManyDoorsError } from "./layout-errors.js";
 import { lengthOf, type Partition } from "./partitions.js";
 import type { Floor } from "./table-layout.js";
@@ -19,6 +20,7 @@ export interface Door {
 /** Un sol et ce qui est pris dans ses murs. */
 export interface DecoratedFloor extends Floor {
   readonly partitions: readonly Partition[];
+  readonly blocks: readonly Block[];
   readonly doors: readonly Door[];
 }
 

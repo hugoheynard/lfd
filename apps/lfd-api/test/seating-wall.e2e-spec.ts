@@ -81,6 +81,7 @@ describe("le mur du plan de table", () => {
       maxAttendance: null,
       doors: [],
       partitions: [],
+      blocks: [],
       widthCm: 500,
       lengthCm: 500,
       tables: [],

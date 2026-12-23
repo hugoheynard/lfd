@@ -250,4 +250,63 @@ describe('FloorDesigner', () => {
       doors: [expect.anything(), { ...DOOR, wall: 1, atCm: 100, flipped: true }],
     });
   });
+
+  const BAR = {
+    number: 1,
+    kind: 'bar',
+    name: 'Bar du fond',
+    xCm: 500,
+    yCm: 400,
+    widthCm: 300,
+    lengthCm: 70,
+    rotationDeg: 0,
+  } as const;
+
+  async function withBar() {
+    const held = await decorating([]);
+    held.fixture.componentRef.setInput('blocks', [BAR]);
+    held.designer.selectBlock(1);
+    await held.fixture.whenStable();
+    const pull = (selector: string, from: [number, number], to: [number, number]) => {
+      const handle = pick(held.root, selector);
+      handle.dispatchEvent(pointer('pointerdown', ...from));
+      handle.dispatchEvent(pointer('pointermove', ...to));
+      handle.dispatchEvent(pointer('pointerup', ...to));
+    };
+    return { ...held, pull };
+  }
+
+  it('un bar se glisse de la bibliothèque et se colle au mur', async () => {
+    const { root, decorChanged } = await decorating([]);
+    const element = pick(root, '[data-element="bar"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 600, 760));
+    element.dispatchEvent(pointer('pointerup', 600, 760));
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({
+      blocks: [{ ...BAR, name: '', xCm: 600, yCm: 765 }],
+    });
+  });
+
+  it('un coin tiré l’agrandit, la poignée du dessus le tourne', async () => {
+    const { decorChanged, pull } = await withBar();
+    pull('[data-corner="1 1"]', [650, 435], [750, 435]);
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      blocks: [{ ...BAR, widthCm: 400, xCm: 550 }],
+    });
+    pull('[data-turn]', [500, 310], [800, 402]);
+    expect(decorChanged).toHaveBeenLastCalledWith({ blocks: [{ ...BAR, rotationDeg: 90 }] });
+  });
+
+  it('une table contre le bar se signale ; Suppr retire le bar', async () => {
+    const { fixture, root, decorChanged } = await withBar();
+    fixture.componentRef.setInput('tables', [{ ...layout(4, { xCm: 500, yCm: 480 }), key: 'd' }]);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-warning]')?.textContent).toContain(
+      'La table 4 touche « Bar du fond »',
+    );
+    pick(root, '[data-block="1"]').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }),
+    );
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({ blocks: [] });
+  });
 });

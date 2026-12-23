@@ -8,6 +8,7 @@ import {
   output,
 } from "@angular/core";
 import type {
+  SeatingBlock,
   SeatingDoor,
   SeatingPartition,
   SeatingTableLayout,
@@ -21,6 +22,7 @@ import {
 } from "fold-ng";
 
 import { FloorDesigner, type TableChange } from "../floor-designer/floor-designer";
+import { blockOf } from "../model/blocks";
 import { partitionOf } from "../model/partitions";
 import { isTyping } from "../focus/is-typing";
 import { doorOf } from "../model/doors";
@@ -42,6 +44,7 @@ export interface RoomDraft {
   readonly length: number | null;
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
   readonly tables: readonly FloorTable[];
 }
 
@@ -53,6 +56,7 @@ const NEW_ROOM: RoomDrawing = {
   lengthCm: 1000,
   doors: [],
   partitions: [],
+  blocks: [],
   tables: [],
 };
 
@@ -115,7 +119,7 @@ export class RoomEditor {
   });
 
   private readonly drawing = computed<RoomDrawing | null>(() => {
-    const { name, maxAttendance, width, length, doors, partitions, tables } = this.draft();
+    const { name, maxAttendance, width, length, doors, partitions, blocks, tables } = this.draft();
     const widthCm = centimetresOf(width);
     const lengthCm = centimetresOf(length);
     return name.trim() === "" || widthCm === null || lengthCm === null || hasDuplicateNumber(tables)
@@ -126,6 +130,7 @@ export class RoomEditor {
           widthCm,
           lengthCm,
           doors: doors.map(trimmed),
+          blocks: blocks.map((block) => ({ ...blockOf(block), name: block.name.trim() })),
           partitions: partitions.map(partitionOf),
           tables: tables.map(layoutOf),
         };
@@ -207,7 +212,8 @@ function typedField(change: Partial<RoomDraft>): string | null {
     others.length > 0 ||
     field === "tables" ||
     field === "doors" ||
-    field === "partitions"
+    field === "partitions" ||
+    field === "blocks"
     ? null
     : field;
 }
@@ -219,6 +225,7 @@ function drawingOf({
   lengthCm,
   doors,
   partitions,
+  blocks,
   tables,
 }: RoomDrawing): RoomDrawing {
   return {
@@ -227,6 +234,7 @@ function drawingOf({
     widthCm,
     lengthCm,
     doors: doors.map(doorOf),
+    blocks: blocks.map(blockOf),
     partitions: partitions.map(partitionOf),
     tables: tables.map(layoutOf),
   };
@@ -239,6 +247,7 @@ function draftOf({
   lengthCm,
   doors,
   partitions,
+  blocks,
   tables,
 }: RoomDrawing): RoomDraft {
   return {
@@ -247,6 +256,7 @@ function draftOf({
     width: metresOf(widthCm),
     length: metresOf(lengthCm),
     doors: doors.map(doorOf),
+    blocks: blocks.map(blockOf),
     partitions: partitions.map(partitionOf),
     tables: tables.map((table) => ({ ...table, key: `held-${table.number}` })),
   };
@@ -265,6 +275,7 @@ function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
     length,
     doors,
     partitions,
+    blocks,
     tables,
   }: RoomDraft): string =>
     JSON.stringify({
@@ -274,6 +285,7 @@ function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
       length,
       doors,
       partitions,
+      blocks,
       tables: tables.map(layoutOf),
     });
   return plain(a) === plain(b);
@@ -286,6 +298,7 @@ function sorted({
   lengthCm,
   doors,
   partitions,
+  blocks,
   tables,
 }: RoomDrawing): RoomDrawing {
   return {
@@ -295,6 +308,7 @@ function sorted({
     lengthCm,
     doors,
     partitions,
+    blocks,
     tables: [...tables].sort((a, b) => a.number - b.number),
   };
 }

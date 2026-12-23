@@ -30,6 +30,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       maxAttendance: 120,
       doors: [],
       partitions: [],
+      blocks: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables: [table(1, 8)],

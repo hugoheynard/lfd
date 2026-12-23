@@ -11,6 +11,7 @@ import {
   viewChild,
 } from "@angular/core";
 import type {
+  SeatingBlock,
   SeatingDoor,
   SeatingPartition,
   SeatingTableLayout,
@@ -26,6 +27,15 @@ import {
   FoldInlineConfirmComponent,
 } from "fold-ng";
 
+import { BlockForm } from "../block-form/block-form";
+import {
+  blockName,
+  blockOf,
+  blockWarnings,
+  movedBlock,
+  newBlock,
+  solidFootprints,
+} from "../model/blocks";
 import { DoorForm } from "../door-form/door-form";
 import {
   type ElementSpot,
@@ -56,7 +66,13 @@ import {
 } from "../model/room-draft";
 import { seatCountLabel } from "../model/placement";
 import { PartitionForm } from "../partition-form/partition-form";
-import { newPartition, partitionOf, partitionWarnings, type WalledRoom } from "../model/partitions";
+import {
+  newPartition,
+  partitionOf,
+  partitionWarnings,
+  straightFootprints,
+  type WalledRoom,
+} from "../model/partitions";
 import { SeatingFloor, type SeatToggle, type TableMove } from "../seating-floor/seating-floor";
 import { TableForm } from "../table-form/table-form";
 
@@ -65,10 +81,17 @@ export interface TableChange {
   readonly layout: SeatingTableLayout;
 }
 
-/** Ce qui change dans les murs, en une seule étape. */
+/** L'élément choisi, tables à part. */
+interface DecorChoice {
+  readonly kind: "door" | "partition" | "block";
+  readonly id: number;
+}
+
+/** Ce qui change dans le décor, en une seule étape. */
 export interface DecorChange {
   readonly doors?: readonly SeatingDoor[];
   readonly partitions?: readonly SeatingPartition[];
+  readonly blocks?: readonly SeatingBlock[];
 }
 
 /** La table choisie : par sa clé, ou par son numéro tant que l'hôte ne l'a pas rendue. */
@@ -82,6 +105,7 @@ type Selection = { readonly key: string } | { readonly number: number };
   selector: "lfd-floor-designer",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BlockForm,
     DoorForm,
     ElementLibrary,
     FoldButtonComponent,
@@ -115,10 +139,11 @@ export class FloorDesigner {
   readonly models = input<readonly SeatingTableModelView[]>([]);
 
   readonly doors = input<readonly SeatingDoor[]>([]);
-  /** On dessine l'espace lui-même : portes et cloisons se posent, se glissent et se retirent. */
+  /** On dessine l'espace lui-même : son décor se pose, se glisse et se retire. */
   readonly decorates = input(false, { transform: booleanAttribute });
 
   readonly partitions = input<readonly SeatingPartition[]>([]);
+  readonly blocks = input<readonly SeatingBlock[]>([]);
 
   readonly decorChanged = output<DecorChange>();
   readonly added = output<SeatingTableLayout>();
@@ -148,17 +173,24 @@ export class FloorDesigner {
     return new Set(this.tables().flatMap((table) => (table.key === key ? [] : [table.number])));
   });
 
-  /** Le rang de la porte choisie. */
-  private readonly doorIndex = signal<number | null>(null);
-  private readonly partitionNumber = signal<number | null>(null);
+  /** L'élément choisi : une porte par son rang, le reste par son numéro. */
+  private readonly decor = signal<DecorChoice | null>(null);
+  protected readonly blockPreview = signal<SeatingBlock | null>(null);
+  protected readonly block = computed(() => {
+    const number = this.chosen("block");
+    return this.blocks().find((held) => held.number === number) ?? null;
+  });
+  protected readonly blockName = blockName;
+  protected readonly selectedBlock = computed(() => this.block()?.number ?? null);
   protected readonly doorPreview = signal<SeatingDoor | null>(null);
   protected readonly partitionPreview = signal<SeatingPartition | null>(null);
-  protected readonly partition = computed(
-    () => this.partitions().find(({ number }) => number === this.partitionNumber()) ?? null,
-  );
+  protected readonly partition = computed(() => {
+    const number = this.chosen("partition");
+    return this.partitions().find((held) => held.number === number) ?? null;
+  });
   protected readonly selectedPartition = computed(() => this.partition()?.number ?? null);
   protected readonly door = computed(() => {
-    const index = this.doorIndex();
+    const index = this.chosen("door");
     const door = index === null ? undefined : this.doors()[index];
     return index === null || door === undefined
       ? null
@@ -170,12 +202,14 @@ export class FloorDesigner {
     widthCm: this.widthCm(),
     lengthCm: this.lengthCm(),
     partitions: this.partitions(),
+    blocks: this.blocks(),
   }));
   protected readonly warnings = computed(() =>
     [
       overlapWarning(this.tables()),
       outsideWarning(this.tables(), this.room()),
       stockWarning(this.models(), this.tables()),
+      ...blockWarnings(this.blocks(), this.tables()),
       ...partitionWarnings(this.tables(), this.room()),
       ...doorWarnings(this.doors(), this.tables(), this.room()),
     ].filter((warning) => warning !== null),
@@ -209,21 +243,30 @@ export class FloorDesigner {
   }
 
   select(key: string): void {
-    this.doorIndex.set(null);
-    this.partitionNumber.set(null);
+    this.decor.set(null);
     this.selection.set({ key });
   }
 
   selectDoor(index: number): void {
-    this.selection.set(null);
-    this.partitionNumber.set(null);
-    this.doorIndex.set(index);
+    this.choose({ kind: "door", id: index });
   }
 
   selectPartition(number: number): void {
+    this.choose({ kind: "partition", id: number });
+  }
+
+  selectBlock(number: number): void {
+    this.choose({ kind: "block", id: number });
+  }
+
+  private choose(choice: DecorChoice): void {
     this.selection.set(null);
-    this.doorIndex.set(null);
-    this.partitionNumber.set(number);
+    this.decor.set(choice);
+  }
+
+  private chosen(kind: DecorChoice["kind"]): number | null {
+    const choice = this.decor();
+    return choice?.kind === kind ? choice.id : null;
   }
 
   /** L'élément se montre là où il se poserait. */
@@ -236,6 +279,10 @@ export class FloorDesigner {
     const reach = this.floor().reachOf();
     if (element === "partition") {
       this.partitionPreview.set(newPartition(point, this.room(), reach));
+    } else if (element !== "door") {
+      const drawn = newBlock(element, point, this.room(), this.blocks());
+      const others = [...solidFootprints(this.blocks()), ...straightFootprints(this.partitions())];
+      this.blockPreview.set(movedBlock(drawn, point, others, this.room(), reach).block);
     } else {
       const at = nearestWall(point, NEW_DOOR.widthCm, this.room(), reach);
       this.doorPreview.set({ ...NEW_DOOR, ...at });
@@ -245,25 +292,30 @@ export class FloorDesigner {
   protected clearPreview(): void {
     this.doorPreview.set(null);
     this.partitionPreview.set(null);
+    this.blockPreview.set(null);
   }
 
   /** Lâché hors du plan, il ne se pose pas. */
   protected drop(dropped: ElementSpot): void {
     this.aim(dropped);
     const [door, partition] = [this.doorPreview(), this.partitionPreview()];
+    const block = this.blockPreview();
     this.clearPreview();
     this.addDoor(door);
     this.addPartition(partition);
+    this.addBlock(block);
   }
 
-  /** Sans glisser : une porte sur un mur libre, une cloison au milieu. */
+  /** Sans glisser : une porte sur un mur libre, le reste au milieu. */
   protected addElement(element: FloorElement): void {
     const room = this.room();
-    if (element === "partition") {
-      const middle = { xCm: room.widthCm / 2, yCm: room.lengthCm / 2 };
+    const middle = { xCm: room.widthCm / 2, yCm: room.lengthCm / 2 };
+    if (element === "door") {
+      this.addDoor(freeDoor(room, this.doors()));
+    } else if (element === "partition") {
       this.addPartition(newPartition(middle, room));
     } else {
-      this.addDoor(freeDoor(room, this.doors()));
+      this.addBlock(newBlock(element, middle, room, this.blocks()));
     }
   }
 
@@ -279,6 +331,31 @@ export class FloorDesigner {
     if (this.canAct() && partition !== null) {
       this.decorChanged.emit({ partitions: [...this.partitions(), partition] });
       this.selectPartition(partition.number);
+    }
+  }
+
+  private addBlock(block: SeatingBlock | null): void {
+    if (this.canAct() && block !== null) {
+      this.decorChanged.emit({ blocks: [...this.blocks(), block] });
+      this.selectBlock(block.number);
+    }
+  }
+
+  protected changeBlock(changed: SeatingBlock): void {
+    if (this.canAct()) {
+      this.decorChanged.emit({
+        blocks: this.blocks().map((held) =>
+          held.number === changed.number ? blockOf(changed) : held,
+        ),
+      });
+    }
+  }
+
+  removeBlock(number: number): void {
+    if (this.canAct()) {
+      this.decor.set(null);
+      this.decorChanged.emit({ blocks: this.blocks().filter((held) => held.number !== number) });
+      this.elementOf("[data-element=bar] button")?.focus();
     }
   }
 
@@ -308,7 +385,7 @@ export class FloorDesigner {
 
   removeDoor(index: number): void {
     if (this.canAct()) {
-      this.doorIndex.set(null);
+      this.decor.set(null);
       this.decorChanged.emit({ doors: this.doors().filter((_, rank) => rank !== index) });
       this.elementOf("[data-element] button")?.focus();
     }
@@ -317,7 +394,7 @@ export class FloorDesigner {
   /** Elle emporte ses portes : une seule étape à annuler. */
   removePartition(number: number): void {
     if (this.canAct()) {
-      this.partitionNumber.set(null);
+      this.decor.set(null);
       this.replacePartitions(this.partitions().filter((held) => held.number !== number));
       this.elementOf("[data-element=partition] button")?.focus();
     }
@@ -363,8 +440,7 @@ export class FloorDesigner {
 
   private insert(layout: SeatingTableLayout | null): void {
     if (this.canAct() && layout !== null) {
-      this.doorIndex.set(null);
-      this.partitionNumber.set(null);
+      this.decor.set(null);
       this.selection.set({ number: layout.number });
       this.added.emit(layout);
     }
@@ -392,10 +468,13 @@ export class FloorDesigner {
     }
     const index = this.selectedDoor();
     const partition = this.selectedPartition();
+    const block = this.selectedBlock();
     if (index !== null) {
       this.removeDoor(index);
     } else if (partition !== null) {
       this.removePartition(partition);
+    } else if (block !== null) {
+      this.removeBlock(block);
     } else {
       this.remove();
     }

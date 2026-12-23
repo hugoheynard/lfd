@@ -44,7 +44,7 @@
     } @if (decorates()) {
     <fold-element-title variant="title" title="Éléments" />
     <lfd-element-library
-      [landing]="doorPreview() !== null || partitionPreview() !== null"
+      [landing]="doorPreview() !== null || partitionPreview() !== null || blockPreview() !== null"
       [disabled]="!canAct()"
       (carried)="aim($event)"
       (dropped)="drop($event)"
@@ -70,6 +70,11 @@
       [partitions]="partitions()"
       [selectedPartition]="selectedPartition()"
       [partitionPreview]="partitionPreview()"
+      [blocks]="blocks()"
+      [selectedBlock]="selectedBlock()"
+      [blockPreview]="blockPreview()"
+      (blockSelected)="selectBlock($event)"
+      (blockMoved)="changeBlock($event)"
       (partitionSelected)="selectPartition($event)"
       (partitionMoved)="changePartition($event)"
       (doorSelected)="selectDoor($event)"
@@ -184,6 +189,24 @@
         Retirer la porte
       </button>
     </div>
+    } } @else if (block(); as held) {
+    <fold-element-title variant="title" [title]="blockName(held)" />
+    <lfd-block-form [block]="held" [editable]="canAct()" (changed)="changeBlock($event)" />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="!canAct()"
+        (click)="removeBlock(held.number)"
+        data-remove-block
+      >
+        Retirer
+      </button>
+    </div>
     } } @else if (partition(); as held) {
     <fold-element-title variant="title" [title]="'Cloison ' + held.number" />
     <lfd-partition-form
@@ -209,8 +232,7 @@
     </div>
     } } @else {
     <p class="hint">
-      Choisissez une table{{ decorates() ? ", une porte ou une cloison" : "" }} pour voir ses
-      réglages.
+      Choisissez une table{{ decorates() ? " ou un élément" : "" }} pour voir ses réglages.
     </p>
     }
   </section>

@@ -1,4 +1,5 @@
 import type {
+  SeatingBlock,
   SeatingDoor,
   SeatingPartition,
   SeatingTableFurniture,
@@ -42,3 +43,14 @@ export const partitionSchema = z.strictObject({
   endXCm: z.number(),
   endYCm: z.number(),
 }) satisfies z.ZodType<SeatingPartition>;
+
+export const blockSchema = z.strictObject({
+  number: z.number(),
+  kind: z.enum(["bar", "furniture", "zone"]),
+  name: z.string(),
+  xCm: z.number(),
+  yCm: z.number(),
+  widthCm: z.number(),
+  lengthCm: z.number(),
+  rotationDeg: z.number(),
+}) satisfies z.ZodType<SeatingBlock>;

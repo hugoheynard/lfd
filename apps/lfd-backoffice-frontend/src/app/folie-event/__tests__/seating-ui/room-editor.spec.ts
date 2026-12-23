@@ -29,6 +29,7 @@ describe('RoomEditor', () => {
       lengthCm: 800,
       doors: [],
       partitions: [],
+      blocks: [],
       tables: [layout(1)],
     });
   });

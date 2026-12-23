@@ -1,4 +1,5 @@
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
+import { BLOCK_KINDS, type Block } from "../domain/blocks.js";
 import { WALLS, type Door } from "../domain/doors.js";
 import type { Partition } from "../domain/partitions.js";
 import type { TableArrangement, TableSections, TableShape } from "../domain/table-layout.js";
@@ -68,6 +69,34 @@ export function readPartitions(value: unknown, field: string): readonly Partitio
       throw new CorruptedRecordError(field);
     }
     return { number, startXCm, startYCm, endXCm, endYCm };
+  });
+}
+
+/** Bars, meubles et zones d'un espace ou d'un plan, relus de leur colonne. */
+export function readBlocks(value: unknown, field: string): readonly Block[] {
+  return recordsOf(value, field).map((row) => {
+    const kind = BLOCK_KINDS.find((one) => one === row["kind"]);
+    const { name } = row;
+    const read = (key: string): number => {
+      const found = row[key];
+      if (typeof found !== "number") {
+        throw new CorruptedRecordError(field);
+      }
+      return found;
+    };
+    if (kind === undefined || typeof name !== "string") {
+      throw new CorruptedRecordError(field);
+    }
+    return {
+      number: read("number"),
+      kind,
+      name,
+      xCm: read("xCm"),
+      yCm: read("yCm"),
+      widthCm: read("widthCm"),
+      lengthCm: read("lengthCm"),
+      rotationDeg: read("rotationDeg"),
+    };
   });
 }
 

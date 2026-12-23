@@ -103,7 +103,11 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   murs, aux autres cloisons, et à l'horizontale ou à la verticale. Elle porte un numéro.
 - **Une porte sur une cloison** la suit quand elle bouge, s'ouvre du côté où on la pose, et part
   avec elle quand on la retire.
-- **Signalé, jamais refusé** : une table dans le passage d'une porte ou contre une cloison, deux
+- **Un bar, un meuble, une zone à garder libre** : un rectangle avec un nom facultatif. On tire
+  un coin pour le redimensionner, le coin d'en face ne bouge pas ; la poignée du dessus le
+  tourne, calée tous les quinze degrés. Une zone est hachurée : le sol y est libre, mais une
+  table n'y a pas sa place (passage, piste de danse).
+- **Signalé, jamais refusé** : une table contre un bar ou un meuble, ou dans une zone ; une table dans le passage d'une porte ou contre une cloison, deux
   portes qui se chevauchent, une porte qui s'ouvre sur une cloison. **Refusé par le serveur** :
   une porte qui dépasse de son mur ou dont la cloison n'existe pas, une cloison hors de l'espace.
 - **Repères** : une table glissée s'aligne sur les bords et le milieu des autres, et sur le
@@ -114,18 +118,18 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   comptent pas dans une cote.
 - **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
   n'est pas enregistré. **Suppr** retire l'objet choisi.
-- **Le plan d'une soirée** copie portes et cloisons à son ouverture, avec les tables. Elles s'y voient
+- **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
-À venir : poignées de redimensionnement, déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+À venir : déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
 
-Code : `seating/shared/domain/{doors,partitions}.ts` (les règles), `packages/seating-ui/src/` :
-`model/{doors,partitions,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
+Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
+`model/{doors,partitions,blocks,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
 
-| Lot | Contenu                                                               | Migration |
-| --- | --------------------------------------------------------------------- | --------- |
-| S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement    | additive  |
-| S2a | ✅ bâti (2026-12-23) : portes, cloisons, et la bibliothèque à glisser | additive  |
-| S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit         | non       |
-| S2b | le reste du décor : blocs, zones, sorties de secours                  | additive  |
-| S3  | plusieurs salles dans une soirée, glissées, avec passages             | additive  |
+| Lot | Contenu                                                                                  | Migration |
+| --- | ---------------------------------------------------------------------------------------- | --------- |
+| S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement                       | additive  |
+| S2a | ✅ bâti (2026-12-23) : portes, cloisons, bars, meubles, zones, la bibliothèque à glisser | additive  |
+| S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit                            | non       |
+| S2b | le reste du décor : sorties de secours, formes rondes                                    | additive  |
+| S3  | plusieurs salles dans une soirée, glissées, avec passages                                | additive  |

@@ -23,6 +23,7 @@ const DRAWING = {
   maxAttendance: null,
   doors: [],
   partitions: [],
+  blocks: [],
   ...FLOOR,
   tables: [table()],
 };

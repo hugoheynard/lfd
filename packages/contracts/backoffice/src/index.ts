@@ -3146,6 +3146,8 @@ export type {
   ReleaseSeatingBookingsPayload,
   SeatingBookingView,
   SeatingCategoryView,
+  SeatingBlock,
+  SeatingBlockKind,
   SeatingDoor,
   SeatingPartition,
   SeatingGuestView,

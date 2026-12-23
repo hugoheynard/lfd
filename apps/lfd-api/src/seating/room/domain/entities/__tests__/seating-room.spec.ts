@@ -18,6 +18,7 @@ const drawing = (over: Partial<RoomDrawing> = {}): RoomDrawing => ({
   ...FLOOR,
   doors: [],
   partitions: [],
+  blocks: [],
   tables: [table({ number: 2 }), table({ number: 1 })],
   ...over,
 });
