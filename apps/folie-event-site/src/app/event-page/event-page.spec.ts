@@ -19,6 +19,7 @@ const EVENING: FolieEventPublicEventView = {
   posterUrl: null,
   minimumAge: null,
   entryConditions: null,
+  partners: [],
   venue: null,
   sessions: [
     {

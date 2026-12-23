@@ -11,6 +11,7 @@ import { refusalOf } from '../shared/refusal';
 import { TableSection } from './table-section/table-section';
 import { TicketCard } from './ticket-card/ticket-card';
 import { EntryRules } from '../shared/entry-rules/entry-rules';
+import { PartnerLogos } from '../shared/partner-logos/partner-logos';
 
 /** Laisse au navigateur le temps de prendre le fichier avant de libérer l'adresse. */
 const RELEASE_AFTER_MS = 60_000;
@@ -25,6 +26,7 @@ const RELEASE_AFTER_MS = 60_000;
   selector: 'app-tickets-page',
   imports: [
     EntryRules,
+    PartnerLogos,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldLoadingStateComponent,

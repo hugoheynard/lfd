@@ -12,9 +12,10 @@ import { LibraryChoice } from '../../mediatheque/ui/library-choice/library-choic
 
 export interface PosterPickerData {
   readonly currentUrl: string | null;
+  readonly title: string;
 }
 
-/** **Choisir une affiche dans la médiathèque.** Ferme sur l'adresse de l'image ; renoncer ne rend rien. */
+/** **Choisir une affiche ou un logo dans la médiathèque.** Ferme sur l'adresse de l'image ; renoncer ne rend rien. */
 @Component({
   selector: 'app-fe-poster-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,

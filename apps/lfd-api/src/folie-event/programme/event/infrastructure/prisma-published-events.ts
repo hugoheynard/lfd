@@ -78,6 +78,7 @@ function toPublished(row: PublicRow): PublishedEvent {
     posterUrl: event.posterUrl,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
+    partnerLogos: event.partnerLogos,
     venue:
       venue === null
         ? null

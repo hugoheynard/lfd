@@ -51,6 +51,7 @@ export function eventView(record: EventRecord): FolieEventEventView {
     transferInvitations: event.transferInvitations,
     resale: event.resale,
     reportsToSibil: event.reportsToSibil,
+    partnerLogos: event.partnerLogos,
   };
 }
 

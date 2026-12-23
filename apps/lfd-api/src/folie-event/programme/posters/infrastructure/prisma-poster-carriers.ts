@@ -5,7 +5,10 @@ import { readLocalizedColumn } from "../../../../platform/i18n/localized-text.js
 import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
 import { PosterCarriers, type PosterCarrier } from "../domain/poster-carriers.js";
 
-/** Une requête par table et par question, sur l'index `poster_url`. */
+/**
+ * Une requête par table et par question, sur les index de l'affiche et des
+ * logos. Un événement qui montre l'image deux fois compte une fois.
+ */
 @Injectable()
 export class PrismaPosterCarriers extends PosterCarriers {
   constructor(private readonly prisma: PrismaService) {
@@ -17,16 +20,24 @@ export class PrismaPosterCarriers extends PosterCarriers {
     if (urls.length === 0) {
       return total;
     }
-    const question = {
-      by: ["posterUrl" as const],
-      where: { posterUrl: { in: [...urls] } },
-      _count: { _all: true as const },
-    };
-    const answers = await Promise.all([
-      this.prisma.folieEventTheme.groupBy(question),
-      this.prisma.folieEventEvent.groupBy(question),
+    const [themes, events] = await Promise.all([
+      this.prisma.folieEventTheme.groupBy({
+        by: ["posterUrl"],
+        where: { posterUrl: { in: [...urls] } },
+        _count: { _all: true },
+      }),
+      this.prisma.$queryRaw<readonly { readonly url: string; readonly uses: number }[]>`
+        SELECT u."url", count(*)::int AS "uses"
+          FROM unnest(${[...new Set(urls)]}::text[]) AS u("url")
+          JOIN "folie_event"."event" e
+            ON e."poster_url" = u."url"
+            OR e."partner_logos" @> jsonb_build_array(jsonb_build_object('logoUrl', u."url"))
+         GROUP BY u."url"`,
     ]);
-    for (const { posterUrl, _count } of answers.flat()) {
+    for (const { url, uses } of events) {
+      total.set(url, uses);
+    }
+    for (const { posterUrl, _count } of themes) {
       if (posterUrl !== null) {
         total.set(posterUrl, (total.get(posterUrl) ?? 0) + _count._all);
       }
@@ -42,7 +53,9 @@ export class PrismaPosterCarriers extends PosterCarriers {
         select: { id: true, name: true, legalEntityId: true },
       }),
       this.prisma.folieEventEvent.findMany({
-        where: { posterUrl: url },
+        where: {
+          OR: [{ posterUrl: url }, { partnerLogos: { array_contains: [{ logoUrl: url }] } }],
+        },
         orderBy: { number: "asc" },
         select: { id: true, number: true, title: true, legalEntityId: true },
       }),

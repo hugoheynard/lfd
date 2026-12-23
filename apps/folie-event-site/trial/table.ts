@@ -213,6 +213,7 @@ function tickets(): FolieEventPublicTicketsView {
     holderName: 'Ana Essai',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [],
     received: false,
     language: 'fr',
     tickets: state.guests.map(({ ticketId }, index): FolieEventPublicTicketView => ({

@@ -24,7 +24,7 @@
 | O2  | La courbe des ventes                     | non       | ✅   |
 | O3  | L'historique des prix                    | non       | ✅   |
 | O4  | Âge minimum, conditions d'entrée         | oui       | ✅   |
-| O5  | Les partenaires                          | oui       | 🚧   |
+| O5  | Les partenaires                          | oui       | ✅   |
 | O6  | Écrire aux inscrits                      | oui       | 🚧   |
 | O7  | Invitations par lien, quota par personne | oui       | 🚧   |
 
@@ -65,10 +65,11 @@ sur la page publique et dans « mes billets ». L'âge est annoncé, pas vérifi
 
 ## 6. O5 — Les logos des partenaires
 
-Table `event_partner_logo` : l'événement, sa position, un nom, un logo de la médiathèque (nul : le nom
-seul), un site en `https` (nul). Ce n'est pas la fiche partenaire de `concept.md` (une société extérieure,
-créée une fois et réutilisée) : c'est ce qu'une soirée affiche, et le nom de la table le dit. Douze au plus,
-posés en bloc sur la version vue. Une copie d'événement les reprend ; un événement récurrent n'en porte pas.
+Colonne `event.partner_logos`, une liste JSON : un nom, un logo de la médiathèque (nul : le nom seul), un
+site en `https` (nul). Une liste courte, toujours posée d'un bloc avec l'événement, sur la version vue :
+une table n'y ajouterait que des lignes à effacer. Ce n'est pas la fiche partenaire de `concept.md` (une
+société extérieure, créée une fois et réutilisée) : c'est ce qu'une soirée affiche. Douze au plus. Une
+copie d'événement les reprend ; un événement récurrent n'en porte pas.
 
 La médiathèque demande qui affiche une image et fait suivre une image remplacée (`MediaCarriers`, `repoint`
 compris) : les logos répondent aux deux, et chaque logo est vérifié comme l'affiche (`assertPosterKnown`).
@@ -87,8 +88,10 @@ compris) : les logos répondent aux deux, et chaque logo est vérifié comme l'a
 - **L'envoi avance par tranches, au passage d'un cron**, jamais dans la transaction du geste ni par un fait
   qui en déclenche un autre : une rafale dépasserait la cadence du service d'envoi et ferait attendre les
   e-mails de billets. Une tranche est petite, et chaque e-mail se demande dans sa propre transaction.
-- **Le curseur est l'identifiant du dernier billet traité**, jamais une adresse. L'écran montre combien
-  d'e-mails ont été demandés, et si l'envoi est fini.
+- **La reprise se lit dans `event_message_recipient`** : chaque adresse servie y est écrite avec son e-mail,
+  par son empreinte SHA-256, jamais en clair. Elle fait aussi le compte que l'écran montre, et une
+  personne inscrite pendant l'envoi reçoit le message elle aussi.
+- **Cent e-mails par passage, toutes les cinq minutes** : mille deux cents par heure. L'écran annonce la durée.
 - **Une séance reportée pendant l'envoi** : le message suit la séance qui la remplace.
 - **Une fois par adresse** : la clé `fe.message:<message>:<empreinte de l'adresse>`.
 - **À qui** : qui tient le billet. Un convive nommé par l'acheteur ne reçoit rien, l'écran le dit.

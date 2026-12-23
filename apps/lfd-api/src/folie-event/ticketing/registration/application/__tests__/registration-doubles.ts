@@ -72,6 +72,7 @@ export function publishedEvent(): PublishedEvent {
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    partnerLogos: [],
     venue: {
       name: "La Terrasse",
       line1: "",

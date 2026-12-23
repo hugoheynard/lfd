@@ -310,4 +310,46 @@ describe("Folie Event — l'événement en brouillon", () => {
     await post("/media/replace", { from: image, to: next }).expect(204);
     expect((await read(id)).posterUrl).toBe(next);
   });
+
+  it("un logo de partenaire compte et se remplace comme l'affiche ; la copie le reprend", async () => {
+    const [logo, next] = [await poster(ctx, 923), await poster(ctx, 924)];
+    const id = await draft(isere);
+    const path = `${EVENTS}/${id}/partner-logos`;
+    const partnerLogos = [
+      { name: "Evian", logoUrl: null, website: "https://evian.fr/" },
+      { name: "Ricard", logoUrl: logo, website: null },
+    ];
+    await admin().put(path).send({ version: 1, partnerLogos }).expect(204);
+    await admin().put(path).send({ version: 1, partnerLogos }).expect(204);
+    expect(await read(id)).toMatchObject({ partnerLogos, version: 2 });
+    const unknown = [{ name: "X", logoUrl: "https://media.test/inconnu.webp", website: null }];
+    await admin().put(path).send({ version: 2, partnerLogos: unknown }).expect(404);
+    await admin().put(path).send({ version: 1, partnerLogos: [] }).expect(409);
+    await marie().put(path).send({ version: 2, partnerLogos: [] }).expect(404);
+
+    const seen = await admin().get("/media/carriers").query({ url: logo }).expect(200);
+    expect(jsonBody<unknown>(seen)).toEqual([
+      { kind: "folie_event_event", id, label: `EV-${YEAR}-0001 · Années 80` },
+    ]);
+    await admin()
+      .delete(`/media?url=${encodeURIComponent(logo)}`)
+      .expect(409);
+    const copy = await created(`${EVENTS}/${id}/duplicate`, {
+      legalEntityId: isere,
+      day: null,
+      venueId: null,
+    });
+    await post("/media/replace", { from: logo, to: next }, marie).expect(409);
+    await post("/media/replace", { from: logo, to: next }).expect(204);
+    const followed = [partnerLogos[0], { ...partnerLogos[1], logoUrl: next }];
+    expect((await read(id)).partnerLogos).toEqual(followed);
+    expect((await read(copy)).partnerLogos).toEqual(followed);
+
+    const facts = await ctx.prisma.activityEvent.findMany({
+      where: { type: "folie_event_event.partner_logos_changed" },
+    });
+    expect(facts.map(({ payload }) => payload)).toEqual([
+      expect.objectContaining({ from: [], to: ["Evian (https://evian.fr/), sans logo", "Ricard"] }),
+    ]);
+  });
 });

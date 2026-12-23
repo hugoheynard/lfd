@@ -41,6 +41,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     ...rules,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     version: SEEN,
   });
 }

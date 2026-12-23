@@ -71,6 +71,11 @@
             [venueEditable]="draftEditable()"
             (changed)="refresh()"
           />
+          <app-fe-event-partners-card
+            [event]="current"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
           <app-fe-event-sessions-card
             [event]="current"
             [editable]="draftEditable()"

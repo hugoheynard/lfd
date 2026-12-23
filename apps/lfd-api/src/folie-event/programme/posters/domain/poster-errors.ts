@@ -12,11 +12,20 @@ export class UnknownPosterError extends ResourceNotFoundError {
   }
 }
 
+export class UnknownLogoError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.partner_logo.unknown",
+      "Un des logos n'est pas à la médiathèque : déposez l'image, puis choisissez-la de nouveau.",
+    );
+  }
+}
+
 export class PosterOfAnotherCompanyError extends BusinessError {
   constructor() {
     super(
       "folie_event.poster.another_company",
-      "Cette image sert aussi d'affiche à une société que vous ne gérez pas dans Folie Event : la remplacer changerait son affiche. Changez l'image sur vos propres fiches, une par une, ou demandez à une personne qui gère cette société.",
+      "Cette image sert aussi d'affiche ou de logo à une société que vous ne gérez pas dans Folie Event : la remplacer changerait sa page. Changez l'image sur vos propres fiches, une par une, ou demandez à une personne qui gère cette société.",
     );
   }
 }

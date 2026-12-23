@@ -55,7 +55,7 @@ import {
   DRAFT_OR_ONLINE,
   DRAFT_ONLY,
   detailsCorrected,
-  posterRepointed,
+  imageRepointed,
   linesReplaced,
 } from "./event-editing.js";
 import { EventSettings } from "./event-settings.js";
@@ -180,8 +180,8 @@ export class Event extends EventSettings {
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
-  repointPoster(from: string, to: string): boolean {
-    return this.follow(posterRepointed(this.state, from, to));
+  repointImage(from: string, to: string): boolean {
+    return this.follow(imageRepointed(this.state, from, to));
   }
 
   /** Ce que la publication refuserait maintenant, sans rien changer. */
@@ -261,7 +261,8 @@ export class Event extends EventSettings {
   /** Un brouillon neuf au même contenu, décalé au jour donné (`copiedContent`). */
   copyFor(identity: EventIdentity, to: CopyTarget, choices: EventChoices): Event {
     assertSelectable(identity.legalEntityId, choices, null);
-    return new Event(identity, newState(copiedContent(this.state.content, to, idsOf(choices))));
+    const copy = newState(copiedContent(this.state.content, to, idsOf(choices)));
+    return new Event(identity, { ...copy, partnerLogos: this.state.partnerLogos });
   }
 
   private goOnline(

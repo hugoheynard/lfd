@@ -18,6 +18,7 @@ import { PUBLIC_API } from '../shared/public-api';
 import { KeptSelections } from '../shared/purchase/kept-selections';
 import { PurchaseApi } from '../shared/purchase/purchase-api';
 import { EntryRules } from '../shared/entry-rules/entry-rules';
+import { PartnerLogos } from '../shared/partner-logos/partner-logos';
 
 /** Ce que l'API accepte d'étapes en un appel. */
 const MAX_STEPS = 20;
@@ -37,6 +38,7 @@ const resaleKey = (ticketTypeId: string): string => `revente:${ticketTypeId}`;
   selector: 'app-event-page',
   imports: [
     EntryRules,
+    PartnerLogos,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,

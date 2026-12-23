@@ -90,6 +90,7 @@ import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
 import { SetBuyerRefundHoursHandler } from "./event/application/set-buyer-refund-hours.js";
 import { SetResaleSettingsHandler } from "./event/application/set-resale-settings.js";
 import { SetTransferRulesHandler } from "./event/application/set-transfer-rules.js";
+import { SetPartnerLogosHandler } from "./event/application/set-partner-logos.js";
 import { SetEventSibilHandler } from "./event/application/set-event-sibil.js";
 import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
 import { SetEventPaymentHandler } from "./event/application/set-event-payment.js";
@@ -201,6 +202,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     SetTransferRulesHandler,
     SetResaleSettingsHandler,
     SetEventSibilHandler,
+    SetPartnerLogosHandler,
     { provide: EventReader, useClass: PrismaEventReader },
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventNumbers, useClass: PrismaEventNumbers },

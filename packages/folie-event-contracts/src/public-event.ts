@@ -44,6 +44,15 @@ export interface FolieEventPublicTicketTypeView {
   readonly salesCloseAt: string | null;
 }
 
+/** Un partenaire que la soirée affiche. */
+export interface FolieEventPublicPartnerView {
+  readonly name: string;
+  /** `null` : le nom seul. */
+  readonly logoUrl: string | null;
+  /** En `https`. */
+  readonly website: string | null;
+}
+
 /** La page d'une soirée. Lue par une ancienne adresse, elle donne la courante dans `slug`. */
 export interface FolieEventPublicEventView {
   readonly slug: string;
@@ -54,6 +63,7 @@ export interface FolieEventPublicEventView {
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventPublicText | null;
+  readonly partners: readonly FolieEventPublicPartnerView[];
   readonly venue: FolieEventPublicVenueView | null;
   readonly sessions: readonly FolieEventPublicSessionView[];
   readonly ticketTypes: readonly FolieEventPublicTicketTypeView[];

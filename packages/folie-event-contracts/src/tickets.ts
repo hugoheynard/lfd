@@ -1,4 +1,4 @@
-import type { FolieEventPublicText } from "./public-event.js";
+import type { FolieEventPublicPartnerView, FolieEventPublicText } from "./public-event.js";
 import type { FolieEventPublicResaleView } from "./resale.js";
 import type { FolieEventPublicTransferView } from "./transfer.js";
 
@@ -42,6 +42,7 @@ export interface FolieEventPublicTicketsView {
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventPublicText | null;
+  readonly partners: readonly FolieEventPublicPartnerView[];
   readonly tickets: readonly FolieEventPublicTicketView[];
 }
 

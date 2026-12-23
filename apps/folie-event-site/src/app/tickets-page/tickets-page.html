@@ -35,6 +35,7 @@
           }
         </div>
       }
+      <app-partner-logos [partners]="mine.partners" />
     } @else if (refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
       <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">

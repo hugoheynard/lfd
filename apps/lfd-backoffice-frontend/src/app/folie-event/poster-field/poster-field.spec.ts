@@ -22,7 +22,7 @@ describe('PosterField', () => {
     await field.choose();
     expect(open).toHaveBeenCalledExactlyOnceWith(PosterPicker, {
       stack: true,
-      data: { currentUrl: 'https://cdn.test/old.jpg' },
+      data: { currentUrl: 'https://cdn.test/old.jpg', title: 'Choisir une affiche' },
     });
     expect(field.url()).toBe('https://cdn.test/new.jpg');
   });

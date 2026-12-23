@@ -45,6 +45,7 @@ export function publicEventView(event: PublishedEvent): FolieEventPublicEventVie
     posterUrl: event.posterUrl,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
+    partners: event.partnerLogos,
     venue: event.venue,
     sessions: event.sessions.map(({ id, doorsAt, startsAt, endsAt }) => ({
       id,

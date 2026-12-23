@@ -7,6 +7,11 @@ import {
 import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
 import {
+  checkedPartnerLogos,
+  samePartnerLogos,
+  type PartnerLogo,
+} from "../value-objects/partner-logos.js";
+import {
   checkedResaleSettings,
   sameResaleSettings,
   type ResaleSettings,
@@ -239,13 +244,37 @@ export function sibilSet(
   return advanced(state, { reportsToSibil: value });
 }
 
-/** L'état après une affiche remplacée à la médiathèque ; `null` : ce n'était pas la sienne. */
-export function posterRepointed(state: EventState, from: string, to: string): EventState | null {
-  const { content } = state;
-  if (content.details.posterUrl !== from) {
+/**
+ * L'état après la liste des partenaires affichés ; `null` : c'était déjà
+ * celle-là. Mêmes conditions que le quota d'offerts.
+ *
+ * @throws {InvalidPartnerLogosError} trop de partenaires, un nom ou un site refusé.
+ */
+export function partnerLogosSet(
+  state: EventState,
+  value: readonly PartnerLogo[],
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const partnerLogos = checkedPartnerLogos(value);
+  if (samePartnerLogos(partnerLogos, state.partnerLogos)) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { partnerLogos });
+}
+
+/** L'état après une image remplacée à la médiathèque, affiche ou logo ; `null` : il ne la montrait pas. */
+export function imageRepointed(state: EventState, from: string, to: string): EventState | null {
+  const { content, partnerLogos } = state;
+  const poster = content.details.posterUrl === from;
+  if (!poster && !partnerLogos.some(({ logoUrl }) => logoUrl === from)) {
     return null;
   }
   return advanced(state, {
-    content: { ...content, details: { ...content.details, posterUrl: to } },
+    content: poster ? { ...content, details: { ...content.details, posterUrl: to } } : content,
+    partnerLogos: partnerLogos.map((logo) =>
+      logo.logoUrl === from ? { ...logo, logoUrl: to } : logo,
+    ),
   });
 }

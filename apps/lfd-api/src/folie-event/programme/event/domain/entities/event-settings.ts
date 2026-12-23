@@ -1,8 +1,10 @@
+import type { PartnerLogo } from "../value-objects/partner-logos.js";
 import type { ResaleSettings } from "../value-objects/resale-settings.js";
 import type { TransferRules } from "../value-objects/transfer-rules.js";
 import {
   buyerRefundSet,
   offerQuotaSet,
+  partnerLogosSet,
   resaleSettingsSet,
   sibilSet,
   transferRulesSet,
@@ -12,7 +14,7 @@ import { EventFacets } from "./event-facets.js";
 /**
  * Les réglages d'un événement qui ne touchent ni son contenu ni sa vente :
  * le quota d'offerts, le délai de remboursement par l'acheteur, la cession et
- * la revente des billets, SIBIL. Tous se règlent sur la version vue, ni annulé ni archivé
+ * la revente des billets, SIBIL, les partenaires affichés. Tous se règlent sur la version vue, ni annulé ni archivé
  * (`event-editing.ts`).
  */
 export abstract class EventSettings extends EventFacets {
@@ -63,5 +65,19 @@ export abstract class EventSettings extends EventFacets {
    */
   setReportsToSibil(value: boolean, seenVersion: number): boolean {
     return this.follow(sibilSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Pose la liste des partenaires affichés ; mêmes conditions que le quota
+   * d'offerts. `false` : c'était déjà celle-là.
+   *
+   * @throws {InvalidPartnerLogosError} trop de partenaires, un nom ou un site refusé.
+   */
+  setPartnerLogos(value: readonly PartnerLogo[], seenVersion: number): boolean {
+    return this.follow(partnerLogosSet(this.state, value, seenVersion, this.title));
+  }
+
+  get partnerLogos(): readonly PartnerLogo[] {
+    return this.state.partnerLogos;
   }
 }

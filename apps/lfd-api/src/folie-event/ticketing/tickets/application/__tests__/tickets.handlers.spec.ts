@@ -77,7 +77,7 @@ function ticket(id: string, registrationId = "r1"): Ticket {
 /** La règle du moment, que le billet n'a pas imprimée. */
 class Notices extends EventNotices {
   of(): Promise<EventNotice | null> {
-    return Promise.resolve({ minimumAge: 18, entryConditions: null });
+    return Promise.resolve({ minimumAge: 18, entryConditions: null, partnerLogos: [] });
   }
 }
 

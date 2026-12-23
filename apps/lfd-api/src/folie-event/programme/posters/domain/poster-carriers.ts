@@ -1,4 +1,4 @@
-/** Ce qui montre une affiche. La société sert à décider qui peut en lire le nom. */
+/** Ce qui montre une image, en affiche ou, pour un événement, en logo de partenaire. La société sert à décider qui peut en lire le nom. */
 export interface PosterCarrier {
   readonly kind: "theme" | "event";
   readonly id: string;

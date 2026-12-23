@@ -55,6 +55,9 @@ function trialEvent(slug: string): FolieEventPublicEventView {
     posterUrl: '/affiche-essai.svg',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.\nPas de gros sac.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
     venue: {
       name: 'Le Chalet imaginaire',
       line1: '1 rue des Essais',
@@ -172,6 +175,9 @@ function trialTickets(received: boolean): FolieEventPublicTicketsView {
     holderName: received ? RECIPIENT : 'Ana Essai',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
     language: 'fr',
     received,
     tickets: [
@@ -228,6 +234,9 @@ function resale(request: Request): Response | null {
     holderName: 'Ana Essai',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
     language: 'fr',
     received: false,
     tickets: [

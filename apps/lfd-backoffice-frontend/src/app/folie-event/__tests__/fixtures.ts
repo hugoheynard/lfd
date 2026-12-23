@@ -97,6 +97,7 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     transferInvitations: false,
     resale: { price: null, opens: 'sold_out', closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     ...change,
   };
 }

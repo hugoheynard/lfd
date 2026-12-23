@@ -1,6 +1,7 @@
 import type { Session } from "../event/domain/entities/session-list.js";
 import type { TicketType } from "../event/domain/entities/ticket-type-list.js";
 import type { EntryRules } from "../event/domain/value-objects/entry-rules.js";
+import type { PartnerLogo } from "../event/domain/value-objects/partner-logos.js";
 import type { ResaleSettings } from "../event/domain/value-objects/resale-settings.js";
 import type { VatRate } from "../event/domain/value-objects/vat-rate.js";
 import type { LocalizedText } from "../shared/domain/localized-text.js";
@@ -33,6 +34,7 @@ export interface PublishedEvent extends EntryRules {
   readonly text: LocalizedText | null;
   readonly posterUrl: string | null;
   readonly venue: PublishedVenue | null;
+  readonly partnerLogos: readonly PartnerLogo[];
   readonly sessions: readonly Session[];
   readonly ticketTypes: readonly TicketType[];
   /** Le taux de l'événement, que ses tarifs résolvent. */

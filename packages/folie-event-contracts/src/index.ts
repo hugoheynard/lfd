@@ -9,6 +9,7 @@ export type {
   FolieEventPublicText,
   FolieEventPublicTicketTypeView,
   FolieEventPublicVenueView,
+  FolieEventPublicPartnerView,
 } from "./public-event.js";
 export type {
   AnswerFolieEventAllergiesPayload,

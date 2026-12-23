@@ -2947,6 +2947,8 @@ export type {
   SetFolieEventResalePayload,
   SetFolieEventSessionsPayload,
   SetFolieEventSibilPayload,
+  FolieEventPartnerLogo,
+  SetFolieEventPartnerLogosPayload,
   SetFolieEventTicketTypesPayload,
   SetFolieEventTransferPayload,
 } from "./folie-event/event.js";

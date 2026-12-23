@@ -64,6 +64,7 @@ export class ListMyTicketsHandler implements IQueryHandler<
       language: found.language,
       minimumAge: notice?.minimumAge ?? null,
       entryConditions: notice?.entryConditions ?? null,
+      partners: notice?.partnerLogos ?? [],
       received: found.holder.kind === "transfer",
       tickets: found.tickets.map((ticket) =>
         this.viewOf(ticket, transfers.get(ticket.id) ?? null, resales.get(ticket.id) ?? null),

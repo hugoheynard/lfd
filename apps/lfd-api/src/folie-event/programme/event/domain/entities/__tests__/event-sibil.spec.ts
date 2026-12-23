@@ -33,6 +33,7 @@ function event(status: EventStatus, reportsToSibil = false): Event {
     transferInvitations: false,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil,
+    partnerLogos: [],
     version: SEEN,
   });
 }

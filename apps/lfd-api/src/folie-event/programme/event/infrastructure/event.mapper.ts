@@ -16,6 +16,7 @@ import type { Session } from "../domain/entities/session-list.js";
 import type { PriceStep } from "../domain/entities/price-ladder.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
 import { entryColumns, readEntryRules } from "./entry-columns.js";
+import { partnerLogosColumn, readPartnerLogos } from "./partner-logo-column.js";
 import {
   paymentColumns,
   readPayment,
@@ -102,6 +103,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     transferInvitations: row.transferInvitations,
     resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
+    partnerLogos: readPartnerLogos(row.partnerLogos),
     version: row.version,
   };
 }
@@ -122,6 +124,7 @@ export function eventColumns(event: EventSnapshot) {
     transferInvitations: event.transferInvitations,
     ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
+    partnerLogos: partnerLogosColumn(event.partnerLogos),
     ...paymentColumns(event.payment),
     ...standingColumns(event),
   };

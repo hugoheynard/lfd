@@ -1,3 +1,4 @@
+import type { PartnerLogo } from "../value-objects/partner-logos.js";
 import { DEFAULT_RESALE_SETTINGS, type ResaleSettings } from "../value-objects/resale-settings.js";
 import { DEFAULT_TRANSFER_RULES } from "../value-objects/transfer-rules.js";
 import type { EventContent } from "./event-content.js";
@@ -22,6 +23,8 @@ export interface EventState {
   readonly resale: ResaleSettings;
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
+  /** Les partenaires affichés, dans l'ordre. */
+  readonly partnerLogos: readonly PartnerLogo[];
   readonly version: number;
 }
 
@@ -35,6 +38,7 @@ export function newState(content: EventContent, origin: EventOrigin | null = nul
     ...DEFAULT_TRANSFER_RULES,
     resale: DEFAULT_RESALE_SETTINGS,
     reportsToSibil: false,
+    partnerLogos: [],
     version: 1,
   };
 }

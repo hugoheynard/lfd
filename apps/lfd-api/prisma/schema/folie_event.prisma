@@ -157,6 +157,8 @@ model FolieEventEvent {
   /// L'événement relève de SIBIL (déclaration de billetterie au ministère de la
   /// Culture) ; réglé par l'équipe, faux par défaut.
   reportsToSibil         Boolean                   @default(false) @map("reports_to_sibil")
+  /// Les partenaires que la soirée affiche, dans l'ordre : `[{ name, logoUrl, website }]` (une liste, en SQL).
+  partnerLogos           Json                      @default("[]") @map("partner_logos")
   version                Int                       @default(1)
   recurringEvent         FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
@@ -173,6 +175,7 @@ model FolieEventEvent {
   @@unique([recurringEventId, originDay])
   @@index([legalEntityId, status])
   @@index([posterUrl])
+  @@index([partnerLogos(ops: JsonbPathOps)], type: Gin)
   @@index([venueId])
   @@index([themeId])
   @@map("event")

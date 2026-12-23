@@ -1,0 +1,105 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Partenaires"
+      subtitle="Leur logo s’affiche en bas de la page de la soirée et sous les billets, dans cet ordre."
+    >
+      @if (canAdd()) {
+        <button
+          titleAction
+          foldButton
+          type="button"
+          emphasis="outline"
+          icon="plus"
+          (click)="add()"
+          data-add
+        >
+          Ajouter un partenaire
+        </button>
+      }
+    </fold-element-title>
+    @for (row of rows(); track $index; let index = $index) {
+      <fold-card surface="sunken">
+        <div class="content" data-partner>
+          <div class="pair">
+            <fold-input
+              label="Nom"
+              required
+              [readOnly]="!editable()"
+              [value]="row.name"
+              (valueChange)="set(index, { name: $event })"
+            />
+            <fold-input
+              label="Site"
+              hint="L’adresse entière, en https://. Vide : le logo ne mène nulle part."
+              optional
+              [readOnly]="!editable()"
+              [value]="row.website"
+              (valueChange)="set(index, { website: $event })"
+            />
+          </div>
+          <app-fe-poster-field
+            title="Logo"
+            none="Aucun logo : le nom s’affiche seul."
+            chooseLabel="Choisir un logo"
+            changeLabel="Changer le logo"
+            alt="Le logo choisi"
+            [readOnly]="!editable()"
+            [url]="row.logoUrl"
+            (urlChange)="set(index, { logoUrl: $event })"
+          />
+          @if (editable()) {
+            <div class="actions">
+              @if (index > 0) {
+                <button
+                  foldButton
+                  type="button"
+                  emphasis="soft"
+                  intent="neutral"
+                  size="sm"
+                  [attr.aria-label]="'Monter ' + (row.name || 'ce partenaire')"
+                  (click)="moveUp(index)"
+                  data-up
+                >
+                  Monter
+                </button>
+              }
+              <button
+                foldButton
+                type="button"
+                emphasis="soft"
+                intent="neutral"
+                size="sm"
+                [attr.aria-label]="'Retirer ' + (row.name || 'ce partenaire')"
+                (click)="remove(index)"
+                data-remove
+              >
+                Retirer de la liste
+              </button>
+            </div>
+          }
+        </div>
+      </fold-card>
+    } @empty {
+      <p class="none" data-none>Aucun partenaire affiché.</p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer les partenaires
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

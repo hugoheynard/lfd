@@ -176,6 +176,11 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.sibil_changed": onEvent({
     reportsToSibil: z.boolean(),
   }),
+  /** Les partenaires affichés, avant et après, en mots. */
+  "folie_event_event.partner_logos_changed": onEvent({
+    from: z.array(z.string()),
+    to: z.array(z.string()),
+  }),
   /**
    * L'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : ses marches avant et
    * après, en mots. Le sujet est le tarif ; qui et quand sont ceux du fait.

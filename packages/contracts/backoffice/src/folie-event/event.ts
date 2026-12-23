@@ -105,6 +105,23 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
    * ministère de la Culture (spectacle vivant sous licence).
    */
   readonly reportsToSibil: boolean;
+  /** Dans l'ordre où ils s'affichent. */
+  readonly partnerLogos: readonly FolieEventPartnerLogo[];
+}
+
+/** Un partenaire que la soirée affiche. */
+export interface FolieEventPartnerLogo {
+  readonly name: string;
+  /** `null` : le nom seul. */
+  readonly logoUrl: string | null;
+  /** En `https`. */
+  readonly website: string | null;
+}
+
+/** Les partenaires affichés, d'un bloc : douze au plus. */
+export interface SetFolieEventPartnerLogosPayload {
+  readonly version: number;
+  readonly partnerLogos: readonly FolieEventPartnerLogo[];
 }
 
 /** Le délai de remboursement par l'acheteur (`plan-e5.md`, § 12.2 q3) ; `null` : pas permis. */

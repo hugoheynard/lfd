@@ -9,6 +9,7 @@ import type {
   SetFolieEventBuyerRefundPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventSibilPayload,
+  SetFolieEventPartnerLogosPayload,
   SetFolieEventTicketTypesPayload,
   SetFolieEventResalePayload,
   SetFolieEventTransferPayload,
@@ -250,6 +251,7 @@ export type FolieEventRequestBody =
   | SetFolieEventTransferPayload
   | SetFolieEventResalePayload
   | SetFolieEventSibilPayload
+  | SetFolieEventPartnerLogosPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   | SetFolieEventLedgerSettingsPayload
