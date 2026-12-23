@@ -46,6 +46,7 @@ async function space(venueId: string, name: string, maxAttendance: number | null
       place: { type: "folie_event_venue", id: venueId },
       name,
       maxAttendance,
+      doors: [],
       widthCm: 1_000,
       lengthCm: 1_000,
       tables: [],

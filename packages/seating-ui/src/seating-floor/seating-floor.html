@@ -33,6 +33,17 @@
   >
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
+    <g
+      lfdFloorDoors
+      [doors]="doors()"
+      [room]="room()"
+      [editable]="doorsEditable() && editable()"
+      [selectedIndex]="selectedDoor()"
+      [preview]="doorPreview()"
+      [pointAt]="followDoor"
+      (doorSelected)="doorSelected.emit($event)"
+      (doorMoved)="doorMoved.emit($event)"
+    />
     @for (item of drawn(); track item.table.key) {
     <g
       class="table"

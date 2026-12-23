@@ -85,6 +85,7 @@ export function drawRoom(
       place: { type: "folie_event_venue", id: venueId },
       name: "Grande salle",
       maxAttendance: null,
+      doors: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables,

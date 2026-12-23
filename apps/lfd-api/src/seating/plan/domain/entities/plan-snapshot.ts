@@ -1,5 +1,6 @@
 import type { SeatingRef } from "../../../channels/subjects/index.js";
-import type { Floor, TableLayout } from "../../../shared/domain/table-layout.js";
+import type { DecoratedFloor } from "../../../shared/domain/doors.js";
+import type { TableLayout } from "../../../shared/domain/table-layout.js";
 import type { Party } from "./party-book.js";
 import type { PlanSettings } from "./plan-settings.js";
 import type { SeatAssignment } from "./seat-book.js";
@@ -8,7 +9,7 @@ export interface PlanTable extends TableLayout {
   readonly id: string;
 }
 
-export interface PlanSnapshot extends Floor, PlanSettings {
+export interface PlanSnapshot extends DecoratedFloor, PlanSettings {
   readonly subject: SeatingRef;
   readonly tables: readonly PlanTable[];
   readonly assignments: readonly SeatAssignment[];
@@ -16,7 +17,7 @@ export interface PlanSnapshot extends Floor, PlanSettings {
   readonly version: number;
 }
 
-export interface OpeningPlan extends Floor {
+export interface OpeningPlan extends DecoratedFloor {
   readonly subject: SeatingRef;
   readonly tables: readonly PlanTable[];
   readonly seatedCategoryIds: readonly string[];

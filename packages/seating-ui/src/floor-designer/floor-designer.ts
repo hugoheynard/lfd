@@ -11,6 +11,7 @@ import {
   viewChild,
 } from "@angular/core";
 import type {
+  SeatingDoor,
   SeatingTableLayout,
   SeatingTableModelView,
   SeatingTableShape,
@@ -24,7 +25,12 @@ import {
   FoldInlineConfirmComponent,
 } from "fold-ng";
 
+import { DoorForm } from "../door-form/door-form";
+import { type ElementSpot, ElementLibrary } from "../element-library/element-library";
+import type { DoorMove } from "../floor-doors/floor-doors";
+import { isTyping } from "../focus/is-typing";
 import { keepFocus } from "../focus/keep-focus";
+import { doorName, doorOf, doorWarnings, freeDoor, nearestWall, NEW_DOOR } from "../model/doors";
 import type { FloorPoint, FloorTable } from "../model/geometry";
 import {
   duplicateOf,
@@ -55,6 +61,8 @@ type Selection = { readonly key: string } | { readonly number: number };
   selector: "lfd-floor-designer",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DoorForm,
+    ElementLibrary,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCheckboxComponent,
@@ -66,6 +74,10 @@ type Selection = { readonly key: string } | { readonly number: number };
   ],
   templateUrl: "./floor-designer.html",
   styleUrl: "./floor-designer.scss",
+  host: {
+    "(document:keydown.delete)": "erase($event)",
+    "(document:keydown.backspace)": "erase($event)",
+  },
 })
 export class FloorDesigner {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -80,6 +92,11 @@ export class FloorDesigner {
   /** La bibliothèque du lieu : ce qu'on pose en un clic. */
   readonly models = input<readonly SeatingTableModelView[]>([]);
 
+  readonly doors = input<readonly SeatingDoor[]>([]);
+  /** On dessine l'espace lui-même : ses portes se posent, se glissent et se retirent. */
+  readonly decorates = input(false, { transform: booleanAttribute });
+
+  readonly doorsChanged = output<readonly SeatingDoor[]>();
   readonly added = output<SeatingTableLayout>();
   readonly changed = output<TableChange>();
   readonly removed = output<string>();
@@ -107,7 +124,19 @@ export class FloorDesigner {
     return new Set(this.tables().flatMap((table) => (table.key === key ? [] : [table.number])));
   });
 
-  private readonly room = computed(() => ({
+  /** Le rang de la porte choisie. */
+  private readonly doorIndex = signal<number | null>(null);
+  protected readonly doorPreview = signal<SeatingDoor | null>(null);
+  protected readonly door = computed(() => {
+    const index = this.doorIndex();
+    const door = index === null ? undefined : this.doors()[index];
+    return index === null || door === undefined
+      ? null
+      : { index, door, name: doorName(door, index) };
+  });
+  protected readonly selectedDoor = computed(() => this.door()?.index ?? null);
+
+  protected readonly room = computed(() => ({
     widthCm: this.widthCm(),
     lengthCm: this.lengthCm(),
   }));
@@ -116,6 +145,7 @@ export class FloorDesigner {
       overlapWarning(this.tables()),
       outsideWarning(this.tables(), this.room()),
       stockWarning(this.models(), this.tables()),
+      ...doorWarnings(this.doors(), this.tables(), this.room()),
     ].filter((warning) => warning !== null),
   );
   protected readonly flagged = computed(
@@ -133,6 +163,7 @@ export class FloorDesigner {
   );
   protected readonly canAct = computed(() => this.editable() && !this.busy());
 
+  private readonly floor = viewChild.required(SeatingFloor);
   private readonly form = viewChild(TableForm);
   /** Le réglage de table saisi et pas encore enregistré ; `null` : rien à perdre. */
   readonly unsaved = computed(() => this.form()?.unsaved() ?? null);
@@ -146,7 +177,60 @@ export class FloorDesigner {
   }
 
   select(key: string): void {
+    this.doorIndex.set(null);
     this.selection.set({ key });
+  }
+
+  selectDoor(index: number): void {
+    this.selection.set(null);
+    this.doorIndex.set(index);
+  }
+
+  /** La porte se montre sur le mur où elle se poserait. */
+  protected aimDoor({ spot }: ElementSpot): void {
+    const point = this.floor().landingAt(spot);
+    this.doorPreview.set(
+      point === null ? null : { ...NEW_DOOR, ...nearestWall(point, NEW_DOOR.widthCm, this.room()) },
+    );
+  }
+
+  /** Lâchée hors du plan, elle ne se pose pas. */
+  protected dropDoor(dropped: ElementSpot): void {
+    this.aimDoor(dropped);
+    const door = this.doorPreview();
+    this.doorPreview.set(null);
+    this.addDoor(door);
+  }
+
+  /** @param door `null` : rien à poser. */
+  addDoor(door: SeatingDoor | null = freeDoor(this.room(), this.doors())): void {
+    if (this.canAct() && door !== null) {
+      this.doorsChanged.emit([...this.doors(), door]);
+      this.selectDoor(this.doors().length);
+    }
+  }
+
+  protected moveDoor({ index, wall, atCm }: DoorMove): void {
+    const door = this.doors()[index];
+    if (door !== undefined) {
+      this.changeDoor(index, { ...door, wall, atCm });
+    }
+  }
+
+  protected changeDoor(index: number, changed: SeatingDoor): void {
+    if (this.canAct()) {
+      this.doorsChanged.emit(
+        this.doors().map((door, rank) => (rank === index ? doorOf(changed) : door)),
+      );
+    }
+  }
+
+  removeDoor(index: number): void {
+    if (this.canAct()) {
+      this.doorIndex.set(null);
+      this.doorsChanged.emit(this.doors().filter((_, rank) => rank !== index));
+      this.elementOf("[data-element] button")?.focus();
+    }
   }
 
   /** Une table ordinaire. */
@@ -182,6 +266,7 @@ export class FloorDesigner {
 
   private insert(layout: SeatingTableLayout | null): void {
     if (this.canAct() && layout !== null) {
+      this.doorIndex.set(null);
       this.selection.set({ number: layout.number });
       this.added.emit(layout);
     }
@@ -199,6 +284,19 @@ export class FloorDesigner {
     if (this.canAct() && key !== null) {
       this.selection.set({ key });
       this.changed.emit({ key, layout });
+    }
+  }
+
+  /** Suppr retire ce qui est choisi, sauf pendant qu'on écrit dans un champ. */
+  protected erase(event: Event): void {
+    if (!this.live() || isTyping(event)) {
+      return;
+    }
+    const index = this.selectedDoor();
+    if (index !== null) {
+      this.removeDoor(index);
+    } else {
+      this.remove();
     }
   }
 

@@ -41,6 +41,22 @@
       data-max-attendance
     />
     @if (editable()) {
+    <div class="history">
+      <fold-button-icon
+        icon="undo"
+        tooltip="Annuler (⌘Z)"
+        [disabled]="!canUndo()"
+        (clicked)="undo()"
+        data-undo
+      />
+      <fold-button-icon
+        icon="redo"
+        tooltip="Rétablir (⇧⌘Z)"
+        [disabled]="!canRedo()"
+        (clicked)="redo()"
+        data-redo
+      />
+    </div>
     <button
       foldButton
       type="submit"
@@ -56,6 +72,9 @@
   </form>
   <lfd-floor-designer
     live
+    decorates
+    [doors]="draft().doors"
+    (doorsChanged)="set({ doors: $event })"
     [models]="models()"
     [widthCm]="size().widthCm"
     [lengthCm]="size().lengthCm"

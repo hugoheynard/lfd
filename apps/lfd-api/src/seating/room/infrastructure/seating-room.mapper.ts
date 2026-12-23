@@ -2,6 +2,7 @@ import type { SeatingRoom as RoomRow } from "../../../platform/database/client/c
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
 import type { TableLayout } from "../../shared/domain/table-layout.js";
 import {
+  readDoors,
   readModelId,
   readSeatNumbers,
   readTableArrangement,
@@ -23,6 +24,7 @@ export function toRoomSnapshot(row: RoomRow): RoomSnapshot {
     maxAttendance: row.maxAttendance,
     widthCm: row.widthCm,
     lengthCm: row.lengthCm,
+    doors: readDoors(row.doors, "seating.room.doors"),
     tables: row.tables.map(toTable),
     archivedAt: row.archivedAt,
     version: row.version,
@@ -58,12 +60,13 @@ function toTable(value: unknown): TableLayout {
 
 /** Les colonnes qu'un geste réécrit ; l'identité et le lieu ne changent jamais. */
 export function toRoomColumns(room: RoomSnapshot) {
-  const { name, maxAttendance, widthCm, lengthCm, tables, archivedAt, version } = room;
+  const { name, maxAttendance, widthCm, lengthCm, doors, tables, archivedAt, version } = room;
   return {
     name,
     maxAttendance,
     widthCm,
     lengthCm,
+    doors: doors.map((door) => ({ ...door })),
     tables: tables.map((table) => ({
       ...table,
       sections: table.sections.map((seats) => [...seats]),

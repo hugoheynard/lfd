@@ -16,6 +16,12 @@ export interface FloorTable extends SeatingTableLayout {
   readonly key: string;
 }
 
+/** Ce qu'un objet prend au sol, quel qu'il soit. */
+export type Footprint = Pick<
+  SeatingTableLayout,
+  "shape" | "xCm" | "yCm" | "widthCm" | "lengthCm" | "rotationDeg"
+>;
+
 /** Une chaise et son numéro de place. */
 export interface Chair extends FloorPoint {
   readonly number: number;
@@ -118,7 +124,7 @@ export function liesAcross({ widthCm, lengthCm }: SeatingTableFurniture): boolea
 }
 
 /** Du repère de la table à celui de la salle, rotation comprise. */
-export function placed(table: SeatingTableLayout, { xCm, yCm }: FloorPoint): FloorPoint {
+export function placed(table: Footprint, { xCm, yCm }: FloorPoint): FloorPoint {
   const { cos, sin } = turnOf(table);
   return {
     xCm: table.xCm + xCm * cos - yCm * sin,
@@ -127,14 +133,14 @@ export function placed(table: SeatingTableLayout, { xCm, yCm }: FloorPoint): Flo
 }
 
 /** De la salle au repère de la table, rotation défaite. */
-export function localTo(table: SeatingTableLayout, point: FloorPoint): FloorPoint {
+export function localTo(table: Footprint, point: FloorPoint): FloorPoint {
   const { cos, sin } = turnOf(table);
   const x = point.xCm - table.xCm;
   const y = point.yCm - table.yCm;
   return { xCm: x * cos + y * sin, yCm: -x * sin + y * cos };
 }
 
-function turnOf({ rotationDeg }: SeatingTableLayout): {
+function turnOf({ rotationDeg }: Footprint): {
   readonly cos: number;
   readonly sin: number;
 } {
@@ -152,7 +158,7 @@ export function covers(table: SeatingTableLayout, point: FloorPoint, marginCm = 
 }
 
 /** Les deux tables se chevauchent-elles, chacune élargie de `marginCm` ? */
-export function overlaps(a: SeatingTableLayout, b: SeatingTableLayout, marginCm = 0): boolean {
+export function overlaps(a: Footprint, b: Footprint, marginCm = 0): boolean {
   const wideA = widened(a, marginCm);
   const wideB = widened(b, marginCm);
   if (wideA.shape === "round" && wideB.shape === "round") {
@@ -165,7 +171,7 @@ export function overlaps(a: SeatingTableLayout, b: SeatingTableLayout, marginCm 
   return wideB.shape === "round" ? roundMeetsRectangle(wideB, wideA) : rectanglesMeet(wideA, wideB);
 }
 
-function widened(table: SeatingTableLayout, marginCm: number): SeatingTableLayout {
+function widened(table: Footprint, marginCm: number): Footprint {
   return {
     ...table,
     widthCm: table.widthCm + 2 * marginCm,
@@ -173,7 +179,7 @@ function widened(table: SeatingTableLayout, marginCm: number): SeatingTableLayou
   };
 }
 
-function roundMeetsRectangle(round: SeatingTableLayout, rectangle: SeatingTableLayout): boolean {
+function roundMeetsRectangle(round: Footprint, rectangle: Footprint): boolean {
   const { xCm, yCm } = localTo(rectangle, round);
   const beyondX = Math.max(Math.abs(xCm) - rectangle.widthCm / 2, 0);
   const beyondY = Math.max(Math.abs(yCm) - rectangle.lengthCm / 2, 0);
@@ -181,7 +187,7 @@ function roundMeetsRectangle(round: SeatingTableLayout, rectangle: SeatingTableL
 }
 
 /** Axes séparateurs : deux rectangles sont disjoints dès qu'un de leurs axes les sépare. */
-function rectanglesMeet(a: SeatingTableLayout, b: SeatingTableLayout): boolean {
+function rectanglesMeet(a: Footprint, b: Footprint): boolean {
   const axes = [a, b].flatMap((table) => {
     const { cos, sin } = turnOf(table);
     return [
@@ -198,13 +204,13 @@ function rectanglesMeet(a: SeatingTableLayout, b: SeatingTableLayout): boolean {
 
 function spanOn(
   axis: FloorPoint,
-  table: SeatingTableLayout,
+  table: Footprint,
 ): { readonly min: number; readonly max: number } {
   const dots = cornersOf(table).map(({ xCm, yCm }) => xCm * axis.xCm + yCm * axis.yCm);
   return { min: Math.min(...dots), max: Math.max(...dots) };
 }
 
-function cornersOf(table: SeatingTableLayout): readonly FloorPoint[] {
+function cornersOf(table: Footprint): readonly FloorPoint[] {
   const x = table.widthCm / 2;
   const y = table.lengthCm / 2;
   return [

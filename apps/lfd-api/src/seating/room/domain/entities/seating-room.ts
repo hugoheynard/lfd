@@ -1,11 +1,11 @@
 import type { SeatingRef } from "../../../channels/subjects/index.js";
+import { checkedDoors, sameDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
 import { StaleSeatingVersionError } from "../../../shared/domain/layout-errors.js";
 import {
   assertTableSet,
   checkedFloor,
   checkedTable,
   sameLayout,
-  type Floor,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
 import {
@@ -14,7 +14,7 @@ import {
   InvalidRoomNameError,
 } from "../errors/room-errors.js";
 
-export interface RoomDrawing extends Floor {
+export interface RoomDrawing extends DecoratedFloor {
   readonly name: string;
   /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
   readonly maxAttendance: number | null;
@@ -41,11 +41,12 @@ function checked(drawing: RoomDrawing): RoomDrawing {
     throw new InvalidRoomAttendanceError();
   }
   const floor = checkedFloor(drawing);
+  const doors = checkedDoors(drawing.doors, floor);
   assertTableSet(drawing.tables);
   const tables = drawing.tables
     .map((table) => checkedTable(table, floor))
     .sort((a, b) => a.number - b.number);
-  return { name, maxAttendance, ...floor, tables };
+  return { name, maxAttendance, ...floor, doors, tables };
 }
 
 /**
@@ -147,6 +148,7 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
     a.maxAttendance === b.maxAttendance &&
     a.widthCm === b.widthCm &&
     a.lengthCm === b.lengthCm &&
+    sameDoors(a.doors, b.doors) &&
     a.tables.length === b.tables.length &&
     a.tables.every((table, index) => {
       const other = b.tables[index];

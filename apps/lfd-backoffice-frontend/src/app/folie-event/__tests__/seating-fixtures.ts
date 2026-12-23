@@ -47,6 +47,7 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
     maxAttendance: 120,
     widthCm: 1000,
     lengthCm: 800,
+    doors: [],
     tables: [layout(1)],
     archived: false,
     version: 3,
@@ -122,6 +123,7 @@ export function plan(
     place: { type: 'folie_event_venue', id: 'v_1' },
     widthCm: 1000,
     lengthCm: 800,
+    doors: [],
     categories: [
       { id: 'dinner', name: 'Dîner' },
       { id: 'entry', name: 'Entrée seule' },

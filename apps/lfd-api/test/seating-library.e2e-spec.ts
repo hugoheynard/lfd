@@ -211,3 +211,39 @@ describe("une grande table pour plusieurs groupes", () => {
     expect(room.tables).toEqual(drawing);
   });
 });
+
+describe("les portes d'un espace", () => {
+  it("se dessinent, puis se copient dans le plan de la soirée ; hors du mur, refusées", async () => {
+    const doors = [{ name: "Entrée", wall: "bottom", atCm: 1_900, widthCm: 180 }];
+    const drawn = await drawRoom(ctx, await venueOf(ctx, mine), []).expect(201);
+    const path = `${ROOMS}/${jsonBody<{ id: string }>(drawn).id}`;
+    const { name, maxAttendance, widthCm, lengthCm, tables, version } = jsonBody<SeatingRoomView>(
+      await ctx.asSub(ADMIN).get(path).expect(200),
+    );
+    const drawing = { name, maxAttendance, widthCm, lengthCm, tables, version };
+    await ctx
+      .asSub(ADMIN)
+      .put(path)
+      .send({ ...drawing, doors })
+      .expect(204);
+    const refused = await ctx
+      .asSub(ADMIN)
+      .put(path)
+      .send({ ...drawing, version: version + 1, doors: [{ ...doors[0], atCm: 1_950 }] })
+      .expect(400);
+    expect(refused.body).toMatchObject({ code: "seating.door.invalid" });
+
+    await ctx
+      .asSub(ADMIN)
+      .post(planPath(mine.sessionId))
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        roomId: jsonBody<{ id: string }>(drawn).id,
+        widthCm: 0,
+        lengthCm: 0,
+        seatedCategoryIds: [mine.ticketTypeId],
+      })
+      .expect(204);
+    expect((await planOf(ctx, mine.sessionId)).doors).toEqual(doors);
+  });
+});

@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import type { SeatingDoor } from '@lfd/backoffice-contracts';
 import { FloorDesigner } from '@lfd/seating-ui';
 import { describe, expect, it, vi } from 'vitest';
 
-import { click, layout, pick, tableModel } from '../seating-fixtures';
+import { click, layOutFloor, layout, pick, pointer, tableModel } from '../seating-fixtures';
 
 async function render(editable = true) {
   const fixture = TestBed.createComponent(FloorDesigner);
@@ -108,5 +109,78 @@ describe('FloorDesigner', () => {
       key: 'a',
       layout: expect.objectContaining({ closedSeats: [1, 3] }),
     });
+  });
+
+  const DOOR = { name: '', wall: 'top', atCm: 500, widthCm: 90 } as const;
+
+  async function decorating(doors: readonly SeatingDoor[] = [DOOR]) {
+    layOutFloor();
+    const held = await render();
+    const doorsChanged = vi.fn();
+    held.designer.doorsChanged.subscribe(doorsChanged);
+    held.fixture.componentRef.setInput('decorates', true);
+    held.fixture.componentRef.setInput('live', true);
+    held.fixture.componentRef.setInput('doors', doors);
+    await held.fixture.whenStable();
+    return { ...held, doorsChanged };
+  }
+
+  it('une porte se glisse de la bibliothèque jusqu’au mur le plus proche', async () => {
+    const { fixture, root, doorsChanged } = await decorating([]);
+    const element = pick(root, '[data-element="door"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 980, 400));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-door-preview]')).not.toBeNull();
+    element.dispatchEvent(pointer('pointerup', 980, 400));
+    await fixture.whenStable();
+    expect(doorsChanged).toHaveBeenCalledExactlyOnceWith([
+      { name: '', wall: 'right', atCm: 400, widthCm: 90 },
+    ]);
+    expect(root.querySelector('[data-door-preview]')).toBeNull();
+  });
+
+  it('lâchée hors du plan, ou abandonnée, elle ne se pose pas', async () => {
+    const { root, doorsChanged } = await decorating([]);
+    const element = pick(root, '[data-element="door"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointerup', 5000, 5000));
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 500, 20));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    element.dispatchEvent(pointer('pointerup', 500, 20));
+    expect(doorsChanged).not.toHaveBeenCalled();
+  });
+
+  it('une porte posée se glisse d’un mur à l’autre, et se pousse aux flèches', async () => {
+    const { root, doorsChanged } = await decorating();
+    const door = pick(root, '[data-door="0"]');
+    door.dispatchEvent(pointer('pointerdown', 500, 0));
+    door.dispatchEvent(pointer('pointermove', 10, 300));
+    door.dispatchEvent(pointer('pointerup', 10, 300));
+    expect(doorsChanged).toHaveBeenLastCalledWith([{ ...DOOR, wall: 'left', atCm: 300 }]);
+    door.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(doorsChanged).toHaveBeenLastCalledWith([{ ...DOOR, atCm: 510 }]);
+  });
+
+  it('Suppr retire la porte choisie, pas quand on écrit dans un champ', async () => {
+    const { fixture, designer, root, removed, doorsChanged } = await decorating();
+    designer.selectDoor(0);
+    await fixture.whenStable();
+    const press = (target: EventTarget) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    press(pick(root, 'lfd-door-form input'));
+    expect(doorsChanged).not.toHaveBeenCalled();
+    press(pick(root, '[data-door="0"]'));
+    expect(doorsChanged).toHaveBeenCalledExactlyOnceWith([]);
+    expect(removed).not.toHaveBeenCalled();
+  });
+
+  it('dans le plan d’une soirée, les portes se voient mais ne se touchent pas', async () => {
+    const { fixture, root } = await render();
+    fixture.componentRef.setInput('doors', [DOOR]);
+    await fixture.whenStable();
+    expect(pick(root, '[data-door="0"]').getAttribute('role')).toBe('img');
+    expect(root.querySelector('lfd-element-library')).toBeNull();
   });
 });

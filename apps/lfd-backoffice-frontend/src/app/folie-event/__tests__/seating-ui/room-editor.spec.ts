@@ -27,6 +27,7 @@ describe('RoomEditor', () => {
       maxAttendance: 90,
       widthCm: 1250,
       lengthCm: 800,
+      doors: [],
       tables: [layout(1)],
     });
   });
@@ -51,5 +52,23 @@ describe('RoomEditor', () => {
     fixture.componentRef.setInput('room', room({ name: 'Renommée ailleurs', version: 4 }));
     await fixture.whenStable();
     expect(editor.draft().name).toBe('Renommée ailleurs');
+  });
+
+  it('⌘Z annule, ⇧⌘Z rétablit ; revenu au départ, rien à enregistrer', async () => {
+    const { editor } = await render(room());
+    const press = (shiftKey: boolean) =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, shiftKey }));
+    editor.set({ doors: [{ name: '', wall: 'top', atCm: 500, widthCm: 90 }] });
+    editor.add(layout(2));
+    press(false);
+    expect(editor.draft().tables).toHaveLength(1);
+    expect(editor.draft().doors).toHaveLength(1);
+    press(false);
+    expect(editor.dirty()).toBe(false);
+    expect(editor.canUndo()).toBe(false);
+    press(true);
+    press(true);
+    expect(editor.draft().tables).toHaveLength(2);
+    expect(editor.canRedo()).toBe(false);
   });
 });

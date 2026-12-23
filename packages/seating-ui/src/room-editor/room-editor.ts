@@ -7,10 +7,22 @@ import {
   linkedSignal,
   output,
 } from "@angular/core";
-import type { SeatingTableLayout, SeatingTableModelView } from "@lfd/backoffice-contracts";
-import { FoldButtonComponent, FoldInputComponent, FoldNumberInputComponent } from "fold-ng";
+import type {
+  SeatingDoor,
+  SeatingTableLayout,
+  SeatingTableModelView,
+} from "@lfd/backoffice-contracts";
+import {
+  FoldButtonComponent,
+  FoldButtonIconComponent,
+  FoldInputComponent,
+  FoldNumberInputComponent,
+} from "fold-ng";
 
 import { FloorDesigner, type TableChange } from "../floor-designer/floor-designer";
+import { isTyping } from "../focus/is-typing";
+import { doorOf } from "../model/doors";
+import { type DraftHistory, redone, startedAt, stepped, undone } from "../model/draft-history";
 import type { FloorTable } from "../model/geometry";
 import {
   centimetresOf,
@@ -26,6 +38,7 @@ export interface RoomDraft {
   /** En mètres ; `null` pendant la saisie. */
   readonly width: number | null;
   readonly length: number | null;
+  readonly doors: readonly SeatingDoor[];
   readonly tables: readonly FloorTable[];
 }
 
@@ -35,6 +48,7 @@ const NEW_ROOM: RoomDrawing = {
   maxAttendance: null,
   widthCm: 1500,
   lengthCm: 1000,
+  doors: [],
   tables: [],
 };
 
@@ -46,9 +60,16 @@ const NEW_ROOM: RoomDrawing = {
 @Component({
   selector: "lfd-room-editor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorDesigner, FoldButtonComponent, FoldInputComponent, FoldNumberInputComponent],
+  imports: [
+    FloorDesigner,
+    FoldButtonComponent,
+    FoldButtonIconComponent,
+    FoldInputComponent,
+    FoldNumberInputComponent,
+  ],
   templateUrl: "./room-editor.html",
   styleUrl: "./room-editor.scss",
+  host: { "(document:keydown)": "pressShortcut($event)" },
 })
 export class RoomEditor {
   /** `null` : une salle neuve. */
@@ -64,10 +85,14 @@ export class RoomEditor {
   private readonly held = computed(() => drawingOf(this.room() ?? NEW_ROOM), {
     equal: sameDrawing,
   });
-  readonly draft = linkedSignal<RoomDrawing, RoomDraft>({
+  /** Repart de zéro quand la salle change au serveur : on n'annule pas un enregistrement. */
+  private readonly history = linkedSignal<RoomDrawing, DraftHistory<RoomDraft>>({
     source: () => this.held(),
-    computation: draftOf,
+    computation: (drawing) => startedAt(draftOf(drawing)),
   });
+  readonly draft = computed(() => this.history().present);
+  readonly canUndo = computed(() => this.canAct() && this.history().past.length > 0);
+  readonly canRedo = computed(() => this.canAct() && this.history().future.length > 0);
   private nextKey = 0;
 
   /** La dernière taille lisible : la salle ne disparaît pas pendant qu'on tape. */
@@ -86,12 +111,19 @@ export class RoomEditor {
   });
 
   private readonly drawing = computed<RoomDrawing | null>(() => {
-    const { name, maxAttendance, width, length, tables } = this.draft();
+    const { name, maxAttendance, width, length, doors, tables } = this.draft();
     const widthCm = centimetresOf(width);
     const lengthCm = centimetresOf(length);
     return name.trim() === "" || widthCm === null || lengthCm === null || hasDuplicateNumber(tables)
       ? null
-      : { name: name.trim(), maxAttendance, widthCm, lengthCm, tables: tables.map(layoutOf) };
+      : {
+          name: name.trim(),
+          maxAttendance,
+          widthCm,
+          lengthCm,
+          doors: doors.map(trimmed),
+          tables: tables.map(layoutOf),
+        };
   });
   /** Quitter perdrait quelque chose, même un dessin encore impossible à enregistrer. */
   readonly dirty = computed(() => {
@@ -104,8 +136,40 @@ export class RoomEditor {
     () => this.editable() && !this.busy() && this.dirty() && this.drawing() !== null,
   );
 
+  private canAct(): boolean {
+    return this.editable() && !this.busy();
+  }
+
   set(change: Partial<RoomDraft>): void {
-    this.draft.update((draft) => ({ ...draft, ...change }));
+    this.history.update((history) =>
+      stepped(history, { ...history.present, ...change }, typedField(change)),
+    );
+  }
+
+  undo(): void {
+    if (this.canUndo()) {
+      this.history.update(undone);
+    }
+  }
+
+  redo(): void {
+    if (this.canRedo()) {
+      this.history.update(redone);
+    }
+  }
+
+  /** ⌘Z ou Ctrl+Z, avec Maj pour rétablir ; dans un champ, c'est le champ qui annule. */
+  protected pressShortcut(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (!(event.metaKey || event.ctrlKey) || isTyping(event) || (key !== "z" && key !== "y")) {
+      return;
+    }
+    event.preventDefault();
+    if (key === "y" || event.shiftKey) {
+      this.redo();
+    } else {
+      this.undo();
+    }
   }
 
   add(layout: SeatingTableLayout): void {
@@ -131,16 +195,46 @@ export class RoomEditor {
   }
 }
 
-function drawingOf({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
-  return { name, maxAttendance, widthCm, lengthCm, tables: tables.map(layoutOf) };
+/** Un champ qu'on tape ; un geste sur le plan est toujours une étape à lui seul. */
+function typedField(change: Partial<RoomDraft>): string | null {
+  const [field, ...others] = Object.keys(change);
+  return field === undefined || others.length > 0 || field === "tables" || field === "doors"
+    ? null
+    : field;
 }
 
-function draftOf({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDraft {
+function drawingOf({
+  name,
+  maxAttendance,
+  widthCm,
+  lengthCm,
+  doors,
+  tables,
+}: RoomDrawing): RoomDrawing {
+  return {
+    name,
+    maxAttendance,
+    widthCm,
+    lengthCm,
+    doors: doors.map(doorOf),
+    tables: tables.map(layoutOf),
+  };
+}
+
+function draftOf({
+  name,
+  maxAttendance,
+  widthCm,
+  lengthCm,
+  doors,
+  tables,
+}: RoomDrawing): RoomDraft {
   return {
     name,
     maxAttendance,
     width: metresOf(widthCm),
     length: metresOf(lengthCm),
+    doors: doors.map(doorOf),
     tables: tables.map((table) => ({ ...table, key: `held-${table.number}` })),
   };
 }
@@ -151,17 +245,30 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
 }
 
 function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
-  const plain = ({ name, maxAttendance, width, length, tables }: RoomDraft): string =>
-    JSON.stringify({ name, maxAttendance, width, length, tables: tables.map(layoutOf) });
+  const plain = ({ name, maxAttendance, width, length, doors, tables }: RoomDraft): string =>
+    JSON.stringify({ name, maxAttendance, width, length, doors, tables: tables.map(layoutOf) });
   return plain(a) === plain(b);
 }
 
-function sorted({ name, maxAttendance, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
+function sorted({
+  name,
+  maxAttendance,
+  widthCm,
+  lengthCm,
+  doors,
+  tables,
+}: RoomDrawing): RoomDrawing {
   return {
     name,
     maxAttendance,
     widthCm,
     lengthCm,
+    doors,
     tables: [...tables].sort((a, b) => a.number - b.number),
   };
+}
+
+/** Le serveur rogne le nom : sans cela, l'espace enregistré se lirait comme modifié. */
+function trimmed(door: SeatingDoor): SeatingDoor {
+  return { ...doorOf(door), name: door.name.trim() };
 }

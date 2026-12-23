@@ -2,7 +2,7 @@ import type { CorrectSeatingRoomPayload, DrawSeatingRoomPayload } from "@lfd/bac
 import { z } from "zod";
 
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
-import { tableLayoutSchema } from "../../shared/http/layout-payloads.js";
+import { doorSchema, tableLayoutSchema } from "../../shared/http/layout-payloads.js";
 
 const versionSchema = z.number().int().min(1);
 
@@ -11,6 +11,7 @@ const drawing = {
   maxAttendance: z.number().nullable(),
   widthCm: z.number(),
   lengthCm: z.number(),
+  doors: z.array(doorSchema),
   tables: z.array(tableLayoutSchema),
 };
 

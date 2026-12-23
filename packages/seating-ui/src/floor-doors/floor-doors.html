@@ -1,0 +1,51 @@
+@for (item of drawn(); track $index) {
+<svg:g
+  class="door"
+  [class.selected]="$index === selectedIndex()"
+  [class.movable]="editable()"
+  [attr.role]="editable() ? 'button' : 'img'"
+  [attr.tabindex]="editable() ? 0 : null"
+  [attr.aria-label]="item.name + ', ' + item.widthCm + ' centimètres'"
+  [attr.aria-pressed]="editable() ? $index === selectedIndex() : null"
+  [attr.transform]="item.transform"
+  (pointerdown)="grab($event, item.door, $index)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (keydown.escape)="abandon()"
+  (keydown)="pressKey($event, item.door, $index)"
+  [attr.data-door]="$index"
+>
+  <svg:rect
+    class="grip"
+    y="-30"
+    [attr.x]="-item.widthCm / 2"
+    [attr.width]="item.widthCm"
+    [attr.height]="item.reachCm + 30"
+  />
+  <svg:path class="swing" [attr.d]="item.path" />
+  <svg:rect
+    class="gap"
+    y="-7"
+    height="14"
+    [attr.x]="-item.widthCm / 2"
+    [attr.width]="item.widthCm"
+  />
+  @if (item.door.name !== "") {
+  <svg:text [attr.font-size]="labelSize()" dy="0.35em" [attr.transform]="item.labelTransform">
+    {{ item.name }}
+  </svg:text>
+  }
+</svg:g>
+} @if (ghost(); as held) {
+<svg:g class="door ghost" aria-hidden="true" [attr.transform]="held.transform" data-door-preview>
+  <svg:path class="swing" [attr.d]="held.path" />
+  <svg:rect
+    class="gap"
+    y="-7"
+    height="14"
+    [attr.x]="-held.widthCm / 2"
+    [attr.width]="held.widthCm"
+  />
+</svg:g>
+}

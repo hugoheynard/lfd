@@ -28,6 +28,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       place: { type: "folie_event_venue", id: await venueOf(ctx, await evening(ctx, 971)) },
       name: "Grande salle",
       maxAttendance: 120,
+      doors: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables: [table(1, 8)],

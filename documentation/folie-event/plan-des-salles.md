@@ -1,6 +1,6 @@
 # Folie Event — des salles décorées, reliées, et tout au glisser
 
-> ⬜ **Plan, rien n'est bâti** (2026-12-23). Demandé par Hugo le même jour. Il complète
+> 🟨 **Bâti en partie** (2026-12-23) : S0 et S2a ; le reste est un plan. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
 > rectangle avec ses tables, et une soirée en prend **une** copie à l'ouverture de son plan.
 
@@ -88,9 +88,33 @@ Code : `programme/spaces/` (le choix), `programme/venue/domain/venue-attendance.
 sommes), canal `seating/channels/places/` (les espaces, déclaré et tenu par le plan de table)
 et `programme/channels/event-spaces.ts` (lu par le tableau de bord).
 
+### L'éditeur d'un espace (S2a, bâti)
+
+Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : ce qu'on pose
+à gauche, le plan au centre, les réglages de l'objet choisi à droite.
+
+- **Une porte** est toujours dans un mur : son mur, la distance de son milieu au coin, sa
+  largeur (50 cm à 6 m), un nom facultatif. À partir de 1,60 m, elle a deux battants.
+- **Poser** : glisser l'élément jusque sur le plan, la porte se colle au mur le plus proche.
+  Ou « + », au clavier compris : elle va sur un mur libre.
+- **Déplacer** : la glisser, d'un mur à l'autre au besoin, ou les flèches.
+- **Signalé, jamais refusé** : une table dans le passage d'une porte, deux portes qui se
+  chevauchent. **Refusé par le serveur** : une porte qui dépasse de son mur.
+- **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
+  n'est pas enregistré. **Suppr** retire l'objet choisi.
+- **Le plan d'une soirée** copie les portes à son ouverture, avec les tables. Elles s'y voient
+  et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
+
+À venir : alignement magnétique avec repères et cotes, poignées de redimensionnement,
+déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+
+Code : `seating/shared/domain/doors.ts` (la règle), `packages/seating-ui/src/` :
+`model/doors.ts`, `floor-doors/`, `element-library/`, `model/draft-history.ts`.
+
 | Lot | Contenu                                                            | Migration |
 | --- | ------------------------------------------------------------------ | --------- |
 | S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement | additive  |
+| S2a | ✅ bâti (2026-12-23) : les portes, et la bibliothèque à glisser    | additive  |
 | S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit      | non       |
-| S2  | le décor d'une salle : blocs, zones, portes, sorties               | additive  |
+| S2b | le reste du décor : blocs, zones, sorties de secours, cloisons     | additive  |
 | S3  | plusieurs salles dans une soirée, glissées, avec passages          | additive  |

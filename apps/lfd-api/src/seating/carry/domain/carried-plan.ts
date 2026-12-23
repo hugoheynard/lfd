@@ -30,6 +30,7 @@ export function carriedPlan(
       subject,
       widthCm: source.widthCm,
       lengthCm: source.lengthCm,
+      doors: source.doors,
       servesMeal: source.servesMeal,
       guestDeadlineHours: source.guestDeadlineHours,
       seatedCategoryIds: source.seatedCategoryIds.filter((id) => known.has(id)),

@@ -1,4 +1,5 @@
 import {
+  InvalidDoorError,
   StaleSeatingVersionError,
   TableNumberTakenError,
 } from "../../../../shared/domain/layout-errors.js";
@@ -15,6 +16,7 @@ const drawing = (over: Partial<RoomDrawing> = {}): RoomDrawing => ({
   name: "Grande salle",
   maxAttendance: null,
   ...FLOOR,
+  doors: [],
   tables: [table({ number: 2 }), table({ number: 1 })],
   ...over,
 });
@@ -38,6 +40,14 @@ describe("une salle", () => {
     expect(draw({ maxAttendance: 120 }).toPersistence().maxAttendance).toBe(120);
     expect(() => draw({ maxAttendance: 0 })).toThrow(InvalidRoomAttendanceError);
     expect(() => draw({ maxAttendance: 1.5 })).toThrow(InvalidRoomAttendanceError);
+  });
+
+  it("une porte ajoutée est une correction ; un mur raccourci la refuse", () => {
+    const room = draw();
+    const doors = [{ name: "Entrée", wall: "bottom", atCm: 900, widthCm: 90 }] as const;
+    expect(room.correct(drawing({ doors }), 1)).toBe(true);
+    expect(room.correct(drawing({ doors }), 1)).toBe(false);
+    expect(() => room.correct(drawing({ doors, widthCm: 920 }), 2)).toThrow(InvalidDoorError);
   });
 
   it("se corrige et avance de version ; le même dessin ne change rien, même en retard", () => {

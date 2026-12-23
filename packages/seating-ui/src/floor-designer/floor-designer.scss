@@ -1,7 +1,29 @@
 .designer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  align-items: start;
   gap: var(--fold-space-lg);
+
+  /* Comme un logiciel de dessin : ce qu'on pose, le plan, ce qu'on règle. */
+  &.with-shelf {
+    grid-template-columns: 14rem minmax(0, 1fr) 17rem;
+  }
+}
+
+.shelf,
+.models {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+/* Le plan est haut : ce qu'on pose et ce qu'on règle restent sous les yeux. */
+.shelf,
+.settings {
+  position: sticky;
+  inset-block-start: var(--fold-space-md);
+  max-block-size: 90dvh;
+  overflow: auto;
 }
 
 .floor,
@@ -24,9 +46,16 @@
   font-size: var(--fold-text-sm);
 }
 
-/* Une tablette tenue droite : les réglages passent sous la salle. */
-@media (width < 60rem) {
-  .designer {
+/* Une tablette : la bibliothèque passe au-dessus du plan, les réglages dessous. */
+@media (width < 75rem) {
+  .designer,
+  .designer.with-shelf {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shelf,
+  .settings {
+    position: static;
+    max-block-size: none;
   }
 }

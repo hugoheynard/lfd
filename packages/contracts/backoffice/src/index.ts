@@ -3146,6 +3146,7 @@ export type {
   ReleaseSeatingBookingsPayload,
   SeatingBookingView,
   SeatingCategoryView,
+  SeatingDoor,
   SeatingGuestView,
   SeatingPartyView,
   SeatingPlanLookupView,
@@ -3162,6 +3163,7 @@ export type {
   AddSeatingTableModelPayload,
   CorrectSeatingTableModelPayload,
   SeatingTableShape,
+  SeatingWall,
 } from "./seating/seating.js";
 export type {
   RecordSeatingAllergiesPayload,

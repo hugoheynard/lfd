@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import type { SeatingDoor } from "@lfd/backoffice-contracts";
 import { FoldButtonIconComponent } from "fold-ng";
 
 import {
@@ -27,6 +28,7 @@ import {
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
 import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
+import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
 /** Dessiner : les tables bougent. Placer : les convives bougent. */
@@ -123,7 +125,7 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
 @Component({
   selector: "lfd-seating-floor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonIconComponent],
+  imports: [FloorDoors, FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
   host: {
@@ -147,7 +149,14 @@ export class SeatingFloor {
   /** Ce qu'on fête, par clé de table. */
   readonly celebrating = input<ReadonlyMap<string, string>>(new Map());
   readonly label = input("L’espace");
+  /** Les portes, dans les murs ; elles ne bougent que si l'hôte l'a dit. */
+  readonly doors = input<readonly SeatingDoor[]>([]);
+  readonly doorsEditable = input(false, { transform: booleanAttribute });
+  readonly selectedDoor = input<number | null>(null);
+  readonly doorPreview = input<SeatingDoor | null>(null);
 
+  readonly doorSelected = output<number>();
+  readonly doorMoved = output<DoorMove>();
   readonly tableSelected = output<string>();
   readonly tableMoved = output<TableMove>();
   readonly guestDropped = output<GuestDrop>();
@@ -212,7 +221,7 @@ export class SeatingFloor {
     width: this.widthCm() + 2 * PADDING_CM,
     height: this.lengthCm() + 2 * PADDING_CM,
   }));
-  private readonly room = computed(() => ({
+  protected readonly room = computed(() => ({
     widthCm: this.widthCm(),
     lengthCm: this.lengthCm(),
   }));
@@ -324,14 +333,24 @@ export class SeatingFloor {
 
   /** Ce qu'un dépôt venu de la liste viserait ici ; `null` : hors de toute table. */
   targetAt(spot: PointerSpot): DropTarget | null {
-    const box = this.viewport().nativeElement.getBoundingClientRect();
-    const seen =
-      spot.clientX >= box.left &&
-      spot.clientX <= box.right &&
-      spot.clientY >= box.top &&
-      spot.clientY <= box.bottom;
-    const point = seen ? this.pointAt(spot) : null;
+    const point = this.sees(spot) ? this.pointAt(spot) : null;
     return point === null ? null : dropTargetAt(this.tables(), point);
+  }
+
+  /** Où un élément de la bibliothèque se poserait ; `null` : hors du dessin. */
+  landingAt(spot: PointerSpot): FloorPoint | null {
+    this.scrollNear(spot);
+    return this.sees(spot) ? this.pointAt(spot) : null;
+  }
+
+  protected readonly followDoor = (spot: PointerSpot): FloorPoint | null => {
+    this.scrollNear(spot);
+    return this.pointAt(spot);
+  };
+
+  private sees({ clientX, clientY }: PointerSpot): boolean {
+    const { left, right, top, bottom } = this.viewport().nativeElement.getBoundingClientRect();
+    return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
   }
 
   /** Montre ce qu'un dépôt viserait ; `null` : plus rien. */

@@ -10,7 +10,8 @@ import { SEATING_FACTS, SeatingJournal } from "../../journal/seating-journal.js"
 import { SeatingRoomNotFoundError } from "../../room/domain/errors/room-errors.js";
 import { SeatingRoomReader } from "../../room/domain/ports/seating-room.reader.js";
 import { SeatingWalls, type GrantedSubject } from "../../shared/application/seating-walls.js";
-import { seatCount, type Floor, type TableLayout } from "../../shared/domain/table-layout.js";
+import type { DecoratedFloor } from "../../shared/domain/doors.js";
+import { seatCount, type TableLayout } from "../../shared/domain/table-layout.js";
 import { SeatingPlan } from "../domain/entities/seating-plan.js";
 import { RescheduledPlanToCarryError } from "../domain/errors/plan-errors.js";
 import { SeatingPlanSnapshots } from "../domain/ports/seating-plan-snapshots.js";
@@ -66,12 +67,13 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     const granted = await this.walls.subject(ref, staffUserId);
     await this.assertNothingToCarry(granted);
     const { subject } = granted;
-    const { widthCm, lengthCm, tables } = await this.floorOf(opening, subject);
+    const { widthCm, lengthCm, doors, tables } = await this.floorOf(opening, subject);
     const plan = SeatingPlan.open(
       {
         subject: ref,
         widthCm,
         lengthCm,
+        doors,
         tables: tables.map((table) => ({ ...table, id: this.ids.next() })),
         seatedCategoryIds: opening.seatedCategoryIds,
       },
@@ -111,9 +113,9 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
   private async floorOf(
     { roomId, widthCm, lengthCm }: OpenSeatingPlanPayload,
     { place }: SeatingSubject,
-  ): Promise<Floor & { readonly tables: readonly TableLayout[] }> {
+  ): Promise<DecoratedFloor & { readonly tables: readonly TableLayout[] }> {
     if (roomId === null) {
-      return { widthCm, lengthCm, tables: [] };
+      return { widthCm, lengthCm, doors: [], tables: [] };
     }
     const room = await this.rooms.one(roomId);
     if (room === null || room.place.type !== place?.type || room.place.id !== place.id) {

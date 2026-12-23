@@ -1,0 +1,53 @@
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+/* Tout l'élément s'attrape ; au doigt, il ne fait pas défiler la page. */
+.element {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-xs) var(--fold-space-sm);
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  fill: none;
+  stroke: var(--fold-color-text);
+  stroke-width: 6;
+}
+
+.label {
+  margin-inline-end: auto;
+}
+
+.hint {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.carried {
+  position: fixed;
+  z-index: 1000;
+  padding: var(--fold-space-xs) var(--fold-space-sm);
+  color: var(--fold-color-on-primary);
+  font-size: var(--fold-text-sm);
+  background: var(--fold-color-primary);
+  border-radius: var(--fold-radius-md);
+  box-shadow: var(--fold-shadow-md);
+  pointer-events: none;
+}

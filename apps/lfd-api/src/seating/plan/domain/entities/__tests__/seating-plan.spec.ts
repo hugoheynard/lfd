@@ -29,12 +29,14 @@ describe("ouvrir un plan", () => {
   const opening = {
     subject: SUBJECT,
     ...FLOOR,
+    doors: [{ name: "Entrée", wall: "top", atCm: 500, widthCm: 90 } as const],
     tables: [{ id: "t1", ...table() }],
     seatedCategoryIds: [DINNER],
   };
 
-  it("copie les tables, personne d'assis, 48 heures de délai", () => {
+  it("copie les tables et les portes, personne d'assis, 48 heures de délai", () => {
     expect(SeatingPlan.open(opening, [DINNER, ENTRY]).toPersistence()).toMatchObject({
+      doors: opening.doors,
       tables: opening.tables,
       seatedCategoryIds: [DINNER],
       servesMeal: false,

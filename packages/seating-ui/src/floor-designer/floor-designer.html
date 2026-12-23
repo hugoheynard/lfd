@@ -1,32 +1,31 @@
-<div class="designer">
-  <div class="floor">
-    @if (editable()) {
-    <div class="actions">
-      <button
-        foldButton
-        type="button"
-        emphasis="outline"
-        icon="plus"
-        [disabled]="!canAct()"
-        (click)="add('round')"
-        data-add
-      >
-        Table ronde
-      </button>
-      <button
-        foldButton
-        type="button"
-        emphasis="outline"
-        icon="plus"
-        [disabled]="!canAct()"
-        (click)="add('rectangle')"
-        data-add-rectangle
-      >
-        Table rectangulaire
-      </button>
-    </div>
+<div class="designer" [class.with-shelf]="editable()">
+  @if (editable()) {
+  <section class="shelf" aria-label="Bibliothèque">
+    <fold-element-title variant="title" title="Tables" />
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      icon="plus"
+      [disabled]="!canAct()"
+      (click)="add('round')"
+      data-add
+    >
+      Table ronde
+    </button>
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      icon="plus"
+      [disabled]="!canAct()"
+      (click)="add('rectangle')"
+      data-add-rectangle
+    >
+      Table rectangulaire
+    </button>
     @if (models().length > 0) {
-    <div class="actions" role="group" aria-label="Bibliothèque de tables" data-models>
+    <div class="models" role="group" aria-label="Modèles de tables" data-models>
       @for (item of shelf(); track item.model.id) {
       <button
         foldButton
@@ -42,7 +41,21 @@
       </button>
       }
     </div>
-    } } @for (warning of warnings(); track warning.message) {
+    } @if (decorates()) {
+    <fold-element-title variant="title" title="Éléments" />
+    <lfd-element-library
+      [landing]="doorPreview() !== null"
+      [disabled]="!canAct()"
+      (carried)="aimDoor($event)"
+      (dropped)="dropDoor($event)"
+      (cancelled)="doorPreview.set(null)"
+      (added)="addDoor()"
+    />
+    }
+  </section>
+  }
+  <div class="floor">
+    @for (warning of warnings(); track warning.message) {
     <fold-callout variant="warning" announce data-warning>{{ warning.message }}</fold-callout>
     }
     <lfd-seating-floor
@@ -53,6 +66,12 @@
       [editable]="canAct()"
       [selectedKey]="selectedKey()"
       [flagged]="flagged()"
+      [doors]="doors()"
+      [doorsEditable]="decorates()"
+      [selectedDoor]="selectedDoor()"
+      [doorPreview]="doorPreview()"
+      (doorSelected)="selectDoor($event)"
+      (doorMoved)="moveDoor($event)"
       (tableSelected)="select($event)"
       (tableMoved)="move($event)"
       (duplicateAsked)="duplicate($event.key, $event.at)"
@@ -62,10 +81,14 @@
       {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
       seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez une table pour la
       déplacer, avec Alt pour en poser une copie ; au doigt, un appui long la duplique. Cliquez une
-      chaise pour la désactiver. Au clavier : choisissez une table, puis les flèches. }
+      chaise pour la désactiver. Au clavier : choisissez une table, puis les flèches{{ live() ? " ;
+      Suppr la retire" : "" }}. }
     </p>
   </div>
-  <section class="settings" aria-label="Réglages de la table">
+  <section
+    class="settings"
+    [attr.aria-label]="door() === null ? 'Réglages de la table' : 'Réglages de la porte'"
+  >
     @if (selected(); as table) {
     <fold-element-title variant="title" [title]="'Table ' + table.number" />
     <lfd-table-form
@@ -134,8 +157,33 @@
       </fold-inline-confirm>
       }
     </div>
+    } } @else if (door(); as held) {
+    <fold-element-title variant="title" [title]="held.name" />
+    <lfd-door-form
+      [door]="held.door"
+      [room]="room()"
+      [editable]="canAct()"
+      (changed)="changeDoor(held.index, $event)"
+    />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="!canAct()"
+        (click)="removeDoor(held.index)"
+        data-remove-door
+      >
+        Retirer la porte
+      </button>
+    </div>
     } } @else {
-    <p class="hint">Choisissez une table pour voir ses réglages.</p>
+    <p class="hint">
+      Choisissez une table{{ decorates() ? " ou une porte" : "" }} pour voir ses réglages.
+    </p>
     }
   </section>
 </div>

@@ -1,0 +1,45 @@
+<div class="fields">
+  <fold-input
+    class="wide"
+    label="Nom (facultatif)"
+    placeholder="Entrée principale"
+    [readOnly]="!editable()"
+    [value]="door().name"
+    (valueChange)="rename($event)"
+  />
+  <fold-number-input
+    label="Largeur (mètres)"
+    required
+    [min]="0.5"
+    [max]="6"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(door().widthCm)"
+    (valueChange)="resize($event)"
+    data-door-width
+  />
+  <fold-listbox
+    label="Mur"
+    [options]="walls"
+    [disabled]="!editable()"
+    [value]="door().wall"
+    (selectionChange)="changeWall($event)"
+  />
+  <fold-number-input
+    class="wide"
+    [label]="
+      door().wall === 'top' || door().wall === 'bottom'
+        ? 'Du coin gauche à son milieu (mètres)'
+        : 'Du coin du haut à son milieu (mètres)'
+    "
+    required
+    [min]="0"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(door().atCm)"
+    (valueChange)="moveTo($event)"
+    data-door-at
+  />
+</div>

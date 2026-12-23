@@ -79,6 +79,7 @@ describe("le mur du plan de table", () => {
       version: 1,
       name: "Prise",
       maxAttendance: null,
+      doors: [],
       widthCm: 500,
       lengthCm: 500,
       tables: [],

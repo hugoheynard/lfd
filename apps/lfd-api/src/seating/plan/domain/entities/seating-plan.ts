@@ -1,10 +1,10 @@
 import type { SeatingBooking, SeatingRef } from "../../../channels/subjects/index.js";
+import { checkedDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
 import {
   assertTableSet,
   checkedFloor,
   checkedTable,
   sameLayout,
-  type Floor,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
 import {
@@ -49,7 +49,7 @@ export class SeatingPlan {
 
   private constructor(
     readonly subject: SeatingRef,
-    readonly floor: Floor,
+    readonly floor: DecoratedFloor,
     private currentSettings: PlanSettings,
     private readonly tablesById: Map<string, PlanTable>,
     private readonly seats: SeatBook,
@@ -62,7 +62,8 @@ export class SeatingPlan {
 
   /** Un plan neuf : la copie d'une salle, ou une salle vide. */
   static open(opening: OpeningPlan, categoryIds: readonly string[]): SeatingPlan {
-    const floor = checkedFloor(opening);
+    const size = checkedFloor(opening);
+    const floor = { ...size, doors: checkedDoors(opening.doors, size) };
     assertTableSet(opening.tables);
     const settings = checkedSettings(
       {
@@ -89,10 +90,10 @@ export class SeatingPlan {
 
   /** @param live les réservations vivantes, lues APRÈS le verrou de la ligne quand on écrit. */
   static rehydrate(row: PlanSnapshot, live: readonly SeatingBooking[]): SeatingPlan {
-    const { seatedCategoryIds, servesMeal, guestDeadlineHours, widthCm, lengthCm } = row;
+    const { seatedCategoryIds, servesMeal, guestDeadlineHours, widthCm, lengthCm, doors } = row;
     return new SeatingPlan(
       row.subject,
-      { widthCm, lengthCm },
+      { widthCm, lengthCm, doors },
       { seatedCategoryIds, servesMeal, guestDeadlineHours },
       new Map(row.tables.map((table) => [table.id, table])),
       new SeatBook(row.assignments),

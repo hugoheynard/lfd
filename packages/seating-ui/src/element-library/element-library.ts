@@ -1,0 +1,61 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+} from "@angular/core";
+import { FoldButtonIconComponent } from "fold-ng";
+
+import { doorPath } from "../model/doors";
+import { PointerDrag, type PointerSpot } from "../pointer-drag/pointer-drag";
+
+/** Ce qu'on peut poser dans un espace, en plus des tables. */
+export type FloorElement = "door";
+
+export interface ElementSpot {
+  readonly element: FloorElement;
+  readonly spot: PointerSpot;
+}
+
+/**
+ * **La bibliothèque d'éléments** : on glisse jusque sur le plan, ou on ajoute d'un clic, au
+ * clavier compris. Elle dit où est le pointeur ; l'hôte sait où cela tombe.
+ */
+@Component({
+  selector: "lfd-element-library",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FoldButtonIconComponent, PointerDrag],
+  templateUrl: "./element-library.html",
+  styleUrl: "./element-library.scss",
+})
+export class ElementLibrary {
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** L'aperçu se dessine déjà sur le plan : l'étiquette ne le cache pas. */
+  readonly landing = input(false, { transform: booleanAttribute });
+
+  readonly carried = output<ElementSpot>();
+  readonly dropped = output<ElementSpot>();
+  readonly cancelled = output();
+  readonly added = output<FloorElement>();
+
+  protected readonly elements = [{ element: "door" as const, label: "Porte", icon: doorPath(90) }];
+  protected readonly held = signal<(PointerSpot & { readonly label: string }) | null>(null);
+
+  protected carry(element: FloorElement, label: string, spot: PointerSpot): void {
+    this.held.set({ ...spot, label });
+    this.carried.emit({ element, spot });
+  }
+
+  protected drop(element: FloorElement, spot: PointerSpot): void {
+    this.held.set(null);
+    this.dropped.emit({ element, spot });
+  }
+
+  protected cancel(): void {
+    this.held.set(null);
+    this.cancelled.emit();
+  }
+}

@@ -16,6 +16,19 @@ export class InvalidTableError extends DomainError {
   }
 }
 
+/** Une porte mal décrite ; la phrase dit laquelle et ce qu'il faut corriger. */
+export class InvalidDoorError extends DomainError {
+  constructor(message: string) {
+    super("seating.door.invalid", message);
+  }
+}
+
+export class TooManyDoorsError extends BusinessError {
+  constructor(max: number) {
+    super("seating.door.too_many", `Un espace a ${String(max)} portes au plus.`);
+  }
+}
+
 export class TableNumberTakenError extends BusinessError {
   constructor(number: number) {
     super(

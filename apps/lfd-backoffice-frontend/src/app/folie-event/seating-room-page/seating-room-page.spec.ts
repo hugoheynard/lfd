@@ -16,6 +16,7 @@ const DRAWING = {
   maxAttendance: 90,
   widthCm: 1000,
   lengthCm: 800,
+  doors: [],
   tables: [layout(1)],
 };
 

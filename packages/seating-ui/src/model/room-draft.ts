@@ -1,4 +1,5 @@
 import type {
+  SeatingDoor,
   SeatingTableFurniture,
   SeatingTableLayout,
   SeatingTableModelView,
@@ -19,6 +20,7 @@ export interface RoomDrawing extends FloorSize {
   readonly name: string;
   /** Combien de personnes y tiennent ; `null` : pas encore dit. */
   readonly maxAttendance: number | null;
+  readonly doors: readonly SeatingDoor[];
   readonly tables: readonly SeatingTableLayout[];
 }
 
@@ -125,7 +127,8 @@ function scannedSpots(room: FloorSize): FloorPoint[] {
   return along(room.lengthCm).flatMap((yCm) => along(room.widthCm).map((xCm) => ({ xCm, yCm })));
 }
 
-function withChairs(table: SeatingTableLayout): SeatingTableLayout {
+/** Une table et l'espace que prennent ses chaises. */
+export function withChairs(table: SeatingTableLayout): SeatingTableLayout {
   return {
     ...table,
     widthCm: table.widthCm + 2 * CHAIR_REACH_CM,

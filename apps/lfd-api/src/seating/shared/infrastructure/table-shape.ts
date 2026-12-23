@@ -1,4 +1,5 @@
-import { CorruptedRecordError } from "../../../platform/database/json-columns.js";
+import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
+import { WALLS, type Door } from "../domain/doors.js";
 import type { TableArrangement, TableSections, TableShape } from "../domain/table-layout.js";
 
 export function readTableShape(value: unknown, field: string): TableShape {
@@ -34,4 +35,24 @@ export function readModelId(value: unknown, field: string): string | null {
     return value;
   }
   throw new CorruptedRecordError(field);
+}
+
+/** Les portes d'un espace ou d'un plan, relues de leur colonne. */
+export function readDoors(value: unknown, field: string): readonly Door[] {
+  if (!Array.isArray(value)) {
+    throw new CorruptedRecordError(field);
+  }
+  return value.map((door: unknown) => {
+    const { name, wall, atCm, widthCm } = isJsonRecord(door) ? door : {};
+    const known = WALLS.find((one) => one === wall);
+    if (
+      typeof name !== "string" ||
+      known === undefined ||
+      typeof atCm !== "number" ||
+      typeof widthCm !== "number"
+    ) {
+      throw new CorruptedRecordError(field);
+    }
+    return { name, wall: known, atCm, widthCm };
+  });
 }

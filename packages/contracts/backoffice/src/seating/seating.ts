@@ -52,6 +52,19 @@ export interface SeatingTableLayout {
   readonly modelId: string | null;
 }
 
+/** Un mur de l'espace, vu de dessus. */
+export type SeatingWall = "top" | "right" | "bottom" | "left";
+
+/** **Une porte**, toujours dans un mur. Longueurs en centimètres. */
+export interface SeatingDoor {
+  /** Vide : l'écran dit « Porte » et son rang. */
+  readonly name: string;
+  readonly wall: SeatingWall;
+  /** Le milieu de la porte, depuis le coin gauche du mur, ou depuis son coin haut. */
+  readonly atCm: number;
+  readonly widthCm: number;
+}
+
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */
 export type SeatingTableFurniture = Pick<
   SeatingTableLayout,
@@ -90,6 +103,7 @@ export interface SeatingRoomView {
   readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
+  readonly doors: readonly SeatingDoor[];
   readonly tables: readonly SeatingTableLayout[];
   readonly archived: boolean;
   readonly version: number;
@@ -147,6 +161,8 @@ export interface SeatingPlanView {
   readonly place: SeatingSubjectRef | null;
   readonly widthCm: number;
   readonly lengthCm: number;
+  /** Copiées de l'espace à l'ouverture du plan. */
+  readonly doors: readonly SeatingDoor[];
   readonly categories: readonly SeatingCategoryView[];
   readonly seatedCategoryIds: readonly string[];
   readonly servesMeal: boolean;
@@ -221,6 +237,7 @@ export interface DrawSeatingRoomPayload {
   readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
+  readonly doors: readonly SeatingDoor[];
   readonly tables: readonly SeatingTableLayout[];
 }
 
