@@ -1,3 +1,4 @@
+import { safeUrl } from "@lfd/ops-contract";
 import type { NodeOptions } from "@sentry/nestjs";
 
 type DataCollection = NonNullable<NodeOptions["dataCollection"]>;
@@ -15,8 +16,8 @@ export interface SentryEnvironment {
  * corps, variables de la pile, valeurs passées à la base. `sendDefaultPii` n'y
  * existe plus et s'ignore en silence.
  *
- * Toute clé de `DataCollection` figure ici : `sentry-leaks.spec.ts` lit ce qui
- * partirait réellement, et une version de Sentry qui en ajoute une se relit.
+ * `Required` : une version de Sentry qui ajoute une collecte ne compile plus tant
+ * qu'on ne l'a pas décidée. `sentry-leaks.spec.ts` lit ce qui partirait vraiment.
  */
 export const NOTHING_PERSONAL = {
   userInfo: false,
@@ -30,7 +31,9 @@ export const NOTHING_PERSONAL = {
   databaseQueryData: false,
   queues: false,
   stackFrameVariables: false,
-} satisfies DataCollection;
+  // Les lignes de NOTRE code autour de l'erreur : elles ne disent rien d'une personne.
+  frameContextLines: 5,
+} satisfies Required<DataCollection>;
 
 /** Les réglages passés à `Sentry.init`, hors intégrations. */
 export interface SentryOptions {
@@ -118,7 +121,8 @@ export function sentryOptionsFrom(env: SentryEnvironment): SentryOptions | null 
     // (le mode continu de Sentry 11), et ne passent que par `beforeSendSpan`.
     beforeSend: withoutPerson,
     beforeSendSpan: spanWithoutPerson,
-  };
+    // Un réglage que Sentry ne connaît plus ne compile pas, au lieu de s'ignorer.
+  } satisfies NodeOptions;
 }
 
 /**
@@ -174,22 +178,4 @@ export function spanWithoutPerson<T extends SentrySpanCarrier>(span: T): T {
     }
   }
   return span;
-}
-
-/** Nos identifiants (ULID, UUID, préfixés ou non) : utiles pour corriger, ils n'ouvrent rien. */
-const RECORD_ID =
-  /^(?:[a-z_]+_)?(?:[0-9A-HJKMNP-TV-Z]{26}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/u;
-/** Un jeton signé ou tiré au hasard : long, d'un seul tenant, chiffres et deux casses. */
-const TOKEN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\w.~%-]{20,}$/u;
-
-/**
- * L'adresse sans ses paramètres, ni les jetons que des liens d'e-mail portent dans
- * leur chemin (désinscription, accord) : qui les lit agit à la place du client.
- */
-function safeUrl(url: string): string {
-  const path = url.split("?")[0] ?? url;
-  return path
-    .split("/")
-    .map((segment) => (TOKEN.test(segment) && !RECORD_ID.test(segment) ? "[jeton]" : segment))
-    .join("/");
 }
