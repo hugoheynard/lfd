@@ -4353,6 +4353,15 @@
         ],
         "fr": "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vos places suivent : voici vos nouveaux billets. Les anciens ne permettent plus d'entrer."
       },
+      "introGiven": {
+        "variables": [
+          "formerly"
+        ],
+        "required": [
+          "formerly"
+        ],
+        "fr": "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vous aviez donné votre billet : la personne qui l'a reçu a son nouveau billet, et vous n'avez rien à faire."
+      },
       "refund": {
         "variables": [
           "until"
@@ -4477,6 +4486,124 @@
         "variables": [],
         "required": [],
         "fr": "Ce lien ouvre votre billet : ne le transférez pas."
+      }
+    },
+    "folie-event.transfer-offered": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Un billet pour vous"
+      },
+      "subject": {
+        "variables": [
+          "giver",
+          "event"
+        ],
+        "required": [
+          "giver",
+          "event"
+        ],
+        "fr": "{giver} vous donne un billet pour {event}"
+      },
+      "title": {
+        "variables": [],
+        "required": [],
+        "fr": "On vous donne un billet."
+      },
+      "intro": {
+        "variables": [
+          "giver"
+        ],
+        "required": [
+          "giver"
+        ],
+        "fr": "Bonjour,\n\n{giver} vous donne un billet. Acceptez-le pour recevoir votre QR code. Tant que vous ne l'avez pas accepté, le billet reste à {giver}."
+      },
+      "refund": {
+        "variables": [
+          "giver"
+        ],
+        "required": [
+          "giver"
+        ],
+        "fr": "Si la soirée est annulée, c'est {giver}, qui a payé ce billet, qui sera remboursé."
+      },
+      "whenLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Quand"
+      },
+      "whereLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Où"
+      },
+      "tariffLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Tarif"
+      },
+      "organizerLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Organisateur"
+      },
+      "cta": {
+        "variables": [],
+        "required": [],
+        "fr": "Recevoir mon billet"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Vous n'attendiez rien ? Ignorez cet e-mail."
+      }
+    },
+    "folie-event.transfer-accepted": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Billet donné"
+      },
+      "subject": {
+        "variables": [
+          "recipient"
+        ],
+        "required": [
+          "recipient"
+        ],
+        "fr": "{recipient} a accepté votre billet"
+      },
+      "title": {
+        "variables": [],
+        "required": [],
+        "fr": "Votre billet a été accepté."
+      },
+      "intro": {
+        "variables": [
+          "code",
+          "recipient"
+        ],
+        "required": [
+          "code",
+          "recipient"
+        ],
+        "fr": "Bonjour,\n\nVotre billet {code} ne permet plus d'entrer : {recipient} a reçu le sien."
+      },
+      "whenLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Quand"
+      },
+      "whereLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Où"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Une question ? Répondez simplement à cet e-mail."
       }
     }
   },

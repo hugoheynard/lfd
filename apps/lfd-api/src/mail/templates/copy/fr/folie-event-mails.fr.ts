@@ -79,6 +79,8 @@ export const FOLIE_EVENT_MAILS_FR: FolieEventMailsCopy = {
     title: "La séance est reportée.",
     intro:
       "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vos places suivent : voici vos nouveaux billets. Les anciens ne permettent plus d'entrer.",
+    introGiven:
+      "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vous aviez donné votre billet : la personne qui l'a reçu a son nouveau billet, et vous n'avez rien à faire.",
     refund:
       "La nouvelle date ne vous convient pas ? Demandez le remboursement de vos billets depuis le lien ci-dessous, jusqu'au {until} inclus.",
     whenLabel: "Nouvelle date",
@@ -102,5 +104,28 @@ export const FOLIE_EVENT_MAILS_FR: FolieEventMailsCopy = {
     qrCaption: "{tariff}\n{code}",
     cta: "Voir mon billet",
     footer: "Ce lien ouvre votre billet : ne le transférez pas.",
+  },
+  "folie-event.transfer-offered": {
+    kicker: "Un billet pour vous",
+    subject: "{giver} vous donne un billet pour {event}",
+    title: "On vous donne un billet.",
+    intro:
+      "Bonjour,\n\n{giver} vous donne un billet. Acceptez-le pour recevoir votre QR code. Tant que vous ne l'avez pas accepté, le billet reste à {giver}.",
+    refund: "Si la soirée est annulée, c'est {giver}, qui a payé ce billet, qui sera remboursé.",
+    whenLabel: "Quand",
+    whereLabel: "Où",
+    tariffLabel: "Tarif",
+    organizerLabel: "Organisateur",
+    cta: "Recevoir mon billet",
+    footer: "Vous n'attendiez rien ? Ignorez cet e-mail.",
+  },
+  "folie-event.transfer-accepted": {
+    kicker: "Billet donné",
+    subject: "{recipient} a accepté votre billet",
+    title: "Votre billet a été accepté.",
+    intro: "Bonjour,\n\nVotre billet {code} ne permet plus d'entrer : {recipient} a reçu le sien.",
+    whenLabel: "Quand",
+    whereLabel: "Où",
+    footer: "Une question ? Répondez simplement à cet e-mail.",
   },
 };

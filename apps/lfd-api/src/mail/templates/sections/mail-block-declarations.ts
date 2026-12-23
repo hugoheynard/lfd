@@ -77,6 +77,8 @@ const CHARTERS: PerMail<MailCharter> = {
   "folie-event.event-cancelled": "folie_event",
   "folie-event.session-rescheduled": "folie_event",
   "folie-event.offered": "folie_event",
+  "folie-event.transfer-offered": "folie_event",
+  "folie-event.transfer-accepted": "folie_event",
 };
 
 /**
@@ -120,6 +122,8 @@ const FOLLOWS_RECIPIENT_LOCALE: ReadonlySet<keyof B2bMails> = new Set<keyof B2bM
   "folie-event.event-cancelled",
   "folie-event.session-rescheduled",
   "folie-event.offered",
+  "folie-event.transfer-offered",
+  "folie-event.transfer-accepted",
 ]);
 
 /**
@@ -192,6 +196,8 @@ const NATURES: PerMail<MailNature> = {
   "folie-event.event-cancelled": "transactional",
   "folie-event.session-rescheduled": "transactional",
   "folie-event.offered": "transactional",
+  "folie-event.transfer-offered": "transactional",
+  "folie-event.transfer-accepted": "transactional",
 };
 
 const FRENCH_ONLY: readonly MailLocale[] = ["fr"];

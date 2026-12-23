@@ -267,11 +267,18 @@ const DECLARED_VARIABLES = {
   "folie-event.session-rescheduled": {
     subject: ["event"],
     intro: ["formerly"],
+    introGiven: ["formerly"],
     refund: ["until"],
     qrAlt: ["code"],
     qrCaption: ["tariff", "code"],
   },
   "folie-event.offered": { subject: ["event"], qrAlt: ["code"], qrCaption: ["tariff", "code"] },
+  "folie-event.transfer-offered": {
+    subject: ["giver", "event"],
+    intro: ["giver"],
+    refund: ["giver"],
+  },
+  "folie-event.transfer-accepted": { subject: ["recipient"], intro: ["code", "recipient"] },
 } as const satisfies MailCopyVariables;
 
 export const MAIL_COPY_VARIABLES: MailCopyVariables = DECLARED_VARIABLES;

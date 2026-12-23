@@ -14,6 +14,8 @@ import type {
   FolieEventTicketCancelledMailData,
   FolieEventTicketLinksMailData,
   FolieEventTicketsMailData,
+  FolieEventTransferAcceptedMailData,
+  FolieEventTransferOfferedMailData,
 } from "../../templates/folie-event-mail-data.js";
 import type { InvoiceIssuedMailData } from "../../templates/invoice-issued-mail.js";
 import type { CreditNoteIssuedMailData } from "../../templates/credit-note-issued-mail.js";
@@ -584,4 +586,8 @@ export interface B2bMails {
   "folie-event.session-rescheduled": FolieEventSessionRescheduledMailData;
   /** **Un billet offert** : un e-mail par billet, à la personne invitée. */
   "folie-event.offered": FolieEventOfferedMailData;
+  /** **Un billet à accepter** : à la personne à qui un porteur donne son billet. */
+  "folie-event.transfer-offered": FolieEventTransferOfferedMailData;
+  /** **Le billet donné est parti** : au donneur, quand le destinataire a accepté. */
+  "folie-event.transfer-accepted": FolieEventTransferAcceptedMailData;
 }

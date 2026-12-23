@@ -50,6 +50,17 @@ const FOLIE_EVENT_TICKETS: MailDataBlockCards = {
   },
 };
 
+/** Un report : à qui a payé des billets donnés depuis, la date sans aucun QR. */
+const FOLIE_EVENT_REISSUED_TICKETS: MailDataBlockCards = {
+  ...FOLIE_EVENT_TICKETS,
+  image: {
+    label: "Un QR par billet réémis",
+    description: "Le QR signé de chaque nouveau billet, avec son tarif et son code en légende.",
+    condition:
+      "Seulement pour qui tient ses billets ; absent pour qui les a payés puis donnés : le QR est à leur nouveau porteur.",
+  },
+};
+
 /** L'itinéraire vers le point de retrait (`pickupItinerary`). */
 const ITINERARY: MailDataBlockCard = {
   label: "Itinéraire vers la boutique",
@@ -209,6 +220,13 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
     },
   },
   "folie-event.event-cancelled": { summary: FOLIE_EVENT_OCCASION },
-  "folie-event.session-rescheduled": FOLIE_EVENT_TICKETS,
+  "folie-event.session-rescheduled": FOLIE_EVENT_REISSUED_TICKETS,
   "folie-event.offered": FOLIE_EVENT_TICKETS,
+  "folie-event.transfer-offered": {
+    summary: {
+      ...FOLIE_EVENT_OCCASION,
+      description: `${FOLIE_EVENT_OCCASION.description} Puis le tarif et l'organisateur.`,
+    },
+  },
+  "folie-event.transfer-accepted": { summary: FOLIE_EVENT_OCCASION },
 };

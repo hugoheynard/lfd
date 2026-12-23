@@ -538,11 +538,30 @@
     },
     "paid": {
       "textSha256": "aaf48b40ad5e20a1fc46248a5eac7a267537610b672f2b7139d449a1d7a4792b"
+    },
+    "given": {
+      "textSha256": "5db5c330e0a748f555ba1eab5c4996730803ccddc250afc463e91bbf4e948d90"
     }
   },
   "folie-event.offered": {
     "only": {
       "textSha256": "3ef36860692013c611164c866d3253be0e503f9277d032278742f7af7a54b73d"
+    }
+  },
+  "folie-event.transfer-offered": {
+    "free": {
+      "textSha256": "269d2ce6205033fa6e0b883b257a604cc509ffdcbad944740f8514c4f5dc2a13"
+    },
+    "paidWithoutLink": {
+      "textSha256": "17923049b6bf659335df7873f9245b3d3eb6293a58196cada6aae15cf9e7802b"
+    },
+    "paid": {
+      "textSha256": "8cf0a44d7671ca3351743c1c3dc8ddd843a2d801f519d66d8b2e85f1d049e6cd"
+    }
+  },
+  "folie-event.transfer-accepted": {
+    "only": {
+      "textSha256": "0ad2e8bfa880a37dbcdf06f0c1e17b82bb35a48866ca95163e28a82fb02e2e8a"
     }
   }
 }
