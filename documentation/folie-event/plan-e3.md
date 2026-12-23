@@ -240,6 +240,10 @@ pose l'accès dans le contexte de la requête.
 | `GET search?q=`      | scanner | la recherche par nom ou par code, en ligne                                                                                                                      |
 | `POST passages`      | déposer | un lot de 500 passages au plus ; rend le classement de chacun et les changements depuis le curseur envoyé                                                       |
 
+La séance finie, `POST passages` ne rend plus que les classements : déposer ne donne aucun nom à
+lire. `session` rend aussi les portes (`doors`) et, par billet entré, la porte et l'heure **selon
+elle** (`firstEntryAccessId`, `firstEntryDeviceAt`).
+
 Les **tarifs** de `session` sont ceux que portent les billets, sous le nom copié à
 l'émission : c'est ce que le téléphone affiche, et la billetterie ne lit pas le
 programme pour ça. Un tarif sans billet n'y paraît pas.
@@ -269,7 +273,7 @@ se verrouillent **dans l'ordre de leur identifiant**, comme la jauge.
 Les noms partent sur le téléphone (§ 3, question 1). Le registre RGPD reçoit une entrée
 « porte » : noms des porteurs, sur l'appareil, le temps du service. Les passages ne
 portent aucun nom. Le registre (`documentation/legal/rgpd-registre.json`) étant indexé
-par colonne de base, l'entrée « noms sur l'appareil » s'écrira avec FE4.
+par colonne de base, les noms sur l'appareil y sont dits avec `folie_event.ticket.attendee_name`.
 
 ## 10. Les tests
 

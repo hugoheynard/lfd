@@ -239,6 +239,14 @@ describe("Folie Event — le mur de la porte", () => {
       ["admitted", false],
       ["walk_in", true],
     ]);
+    // Déposer ne donne rien à lire : ni billet, ni nom, même depuis le premier curseur.
+    expect(view.changes).toEqual({
+      ticketTypes: [],
+      tickets: [],
+      passages: [],
+      cursor: "0",
+      complete: true,
+    });
 
     clock.set(new Date(depositUntil.getTime() + DAY_MS));
     await send(token, [

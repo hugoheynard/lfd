@@ -7,8 +7,7 @@ import type {
   DoorScope,
   DoorTicket,
 } from "../../domain/door-roster.js";
-import type { PresenceDelta } from "../../domain/door-passage.js";
-import { DoorPresenceReader } from "../../domain/ports/door-presence.reader.js";
+import { NO_PRESENCE } from "../../domain/door-presence.js";
 import { DoorChangesReader, DoorRosterReader } from "../../domain/ports/door-roster.reader.js";
 import { DoorTicketSearch } from "../../domain/ports/door-ticket-search.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
@@ -28,7 +27,8 @@ import {
   SearchDoorTicketsHandler,
   SearchDoorTicketsQuery,
 } from "../search-door-tickets.js";
-import { doorSession, Sessions } from "./door-doubles.js";
+import { DoorAccess } from "../../domain/door-access.js";
+import { Accesses, doorSession, NOW, Reader, Sessions } from "./door-doubles.js";
 
 const SCOPE: DoorScope = { legalEntityId: "arcs", sessionId: "s1" };
 
@@ -44,20 +44,15 @@ function ticket(id: string, over: Partial<DoorTicket> = {}): DoorTicket {
     holderName: "Ana Lopez",
     attendeeName: null,
     firstEntryAt: null,
+    firstEntryDeviceAt: null,
+    firstEntryAccessId: null,
     ...over,
   };
 }
 
-/** Le compteur d'une séance ; retient ce qu'on lui demande. */
-class Presence extends DoorPresenceReader {
-  readonly asked: DoorScope[] = [];
-  constructor(private readonly counts: PresenceDelta = { ticketEntries: 0, walkIns: 0, exits: 0 }) {
-    super();
-  }
-  of(scope: DoorScope): Promise<PresenceDelta> {
-    this.asked.push(scope);
-    return Promise.resolve(this.counts);
-  }
+function door(id: string, label: string, sessionId = "s1"): DoorAccess {
+  const session = doorSession({ sessionId });
+  return DoorAccess.issue({ id, session, label, createdBy: "u1", openingHash: `#${id}`, at: NOW });
 }
 
 /** Les billets d'une séance, derrière le mur de la porte ; retient ce qu'on lui demande. */
@@ -114,15 +109,23 @@ describe("charger la séance sur le téléphone", () => {
         ticket("t1"),
         ticket("t2", { ticketTypeId: "vip", ticketTypeName: { fr: "Carré" }, state: "cancelled" }),
       ],
+      presence: { ticketEntries: 3, walkIns: 1, exits: 6 },
       cursor: 42n,
     });
-    const presence = new Presence({ ticketEntries: 3, walkIns: 1, exits: 6 });
-    const handler = new LoadDoorSessionHandler(new Sessions(), roster, new Keys(KEYS), presence);
+    const accesses = new Accesses();
+    await accesses.add(door("a1", "Porte A"));
+    await accesses.add(door("a2", "Porte d'ailleurs", "s2"));
+    const handler = new LoadDoorSessionHandler(
+      new Sessions(),
+      roster,
+      new Keys(KEYS),
+      new Reader(accesses),
+    );
     const view = await handler.execute(new LoadDoorSessionQuery(SCOPE));
     expect(roster.asked).toEqual([SCOPE]);
-    expect(presence.asked).toEqual([SCOPE]);
     expect(view).toMatchObject({
       session: { id: "s1", title: { fr: "Années 80" }, maxAttendance: 800 },
+      doors: [{ id: "a1", label: "Porte A" }],
       ticketTypes: [
         { id: "standard", name: { fr: "Entrée" } },
         { id: "vip", name: { fr: "Carré" } },
@@ -140,9 +143,14 @@ describe("charger la séance sur le téléphone", () => {
   });
 
   it("une séance d'une autre société, ou retirée : 404, et aucun billet lu", async () => {
-    const roster = new Roster({ tickets: [], cursor: 0n });
+    const roster = new Roster({ tickets: [], presence: NO_PRESENCE, cursor: 0n });
     const elsewhere = new Sessions(doorSession({ legalEntityId: "isere" }));
-    const handler = new LoadDoorSessionHandler(elsewhere, roster, new Keys(KEYS), new Presence());
+    const handler = new LoadDoorSessionHandler(
+      elsewhere,
+      roster,
+      new Keys(KEYS),
+      new Reader(new Accesses()),
+    );
     await expect(handler.execute(new LoadDoorSessionQuery(SCOPE))).rejects.toThrow(
       DoorSessionNotFoundError,
     );
@@ -150,12 +158,12 @@ describe("charger la séance sur le téléphone", () => {
   });
 
   it("sans clés posées : le refus nommé avant toute lecture", async () => {
-    const roster = new Roster({ tickets: [], cursor: 0n });
+    const roster = new Roster({ tickets: [], presence: NO_PRESENCE, cursor: 0n });
     const handler = new LoadDoorSessionHandler(
       new Sessions(),
       roster,
       new Keys(null),
-      new Presence(),
+      new Reader(new Accesses()),
     );
     await expect(handler.execute(new LoadDoorSessionQuery(SCOPE))).rejects.toThrow(
       TicketingKeysMissingError,
@@ -167,7 +175,14 @@ describe("charger la séance sur le téléphone", () => {
 describe("ce qui a changé depuis le curseur du téléphone", () => {
   it("une page bornée, depuis le curseur reçu, dans le mur de l'accès", async () => {
     const changes = new Changes({
-      tickets: [ticket("t3", { state: "used", firstEntryAt: ENTERED })],
+      tickets: [
+        ticket("t3", {
+          state: "used",
+          firstEntryAt: ENTERED,
+          firstEntryDeviceAt: ENTERED,
+          firstEntryAccessId: "a2",
+        }),
+      ],
       passages: [
         {
           accessId: "a2",
@@ -199,6 +214,8 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
           holderName: "Ana Lopez",
           attendeeName: null,
           firstEntryAt: ENTERED.toISOString(),
+          firstEntryDeviceAt: ENTERED.toISOString(),
+          firstEntryAccessId: "a2",
         },
       ],
       passages: [
@@ -242,6 +259,8 @@ describe("chercher un billet à la porte", () => {
         holderName: "Ana Lopez",
         attendeeName: null,
         firstEntryAt: null,
+        firstEntryDeviceAt: null,
+        firstEntryAccessId: null,
         seat: { tableNumber: 7, seatNumber: 3 },
       },
     ]);

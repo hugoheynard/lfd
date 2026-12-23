@@ -135,7 +135,7 @@ describe("Folie Event — la séance chargée sur le téléphone", () => {
     const ana = await registered(event, "Ana Lopez", 2);
     const guest = nextEmail("presse");
     await offered(ctx, event.id, offerBody(event, [recipient(guest, { name: "Léa Presse" })]));
-    const { token } = await doorToken(event.sessionId);
+    const { id: accessId, token } = await doorToken(event.sessionId);
 
     const answer = await door(token, "session").expect(200);
     const view = jsonBody<FolieEventDoorSessionView>(answer);
@@ -149,6 +149,7 @@ describe("Folie Event — la séance chargée sur le téléphone", () => {
       "Léa Presse",
     ]);
     expect(view.verificationKeys.length).toBeGreaterThan(0);
+    expect(view.doors).toEqual([{ id: accessId, label: "Porte A" }]);
     expect(view.cursor).toBe("3");
 
     const everything = [
@@ -183,6 +184,42 @@ describe("Folie Event — la séance chargée sur le téléphone", () => {
     expect(byCode.map(({ id }) => id)).toEqual([ticketId]);
     await door(token, "search?q=a").expect(400);
     await door(token, "search?q=ana&session=autre").expect(400);
+  });
+});
+
+describe("Folie Event — la liste rechargée après une entrée", () => {
+  it("dit quelle porte a fait entrer le billet, et un compteur du même instant que le curseur", async () => {
+    const event = await published();
+    const [ticketId = ""] = (await registered(event, "Ana Lopez")).ids;
+    const { id: accessId, token } = await doorToken(event.sessionId);
+    const deviceAt = new Date(Date.now() - 3_600_000).toISOString();
+    await ctx
+      .http()
+      .post(`${DOOR}/passages`)
+      .set("x-lfc-client-ip", nextIp())
+      .set(DOOR_HEADER, token)
+      .send({
+        since: "0",
+        passages: [
+          { clientId: "p1", deviceAt, kind: "ticket_entry", ticketId },
+          { clientId: "p2", deviceAt, kind: "walk_in" },
+        ],
+      })
+      .expect(200);
+
+    const view = await loaded(token);
+    expect(view.tickets).toMatchObject([
+      {
+        id: ticketId,
+        state: "used",
+        firstEntryAccessId: accessId,
+        // L'heure du téléphone, pas celle de la réception.
+        firstEntryDeviceAt: deviceAt,
+      },
+    ]);
+    expect(view.presence).toMatchObject({ ticketEntries: 1, walkIns: 1, exits: 0, present: 2 });
+    // Le compteur couvre déjà ces passages : rien ne revient depuis ce curseur.
+    expect((await changes(token, view.cursor)).passages).toEqual([]);
   });
 });
 

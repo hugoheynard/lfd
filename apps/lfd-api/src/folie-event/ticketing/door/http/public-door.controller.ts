@@ -3,12 +3,13 @@ import type {
   FolieEventDoorPassView,
 } from "../application/door-access.views.js";
 import type { DoorPassageResult } from "../application/record-door-passages.js";
-import type {
-  FolieEventDoorChangesView,
-  FolieEventDoorPassagesView,
-  FolieEventDoorFoundTicketView,
-  FolieEventDoorSessionView,
-  FolieEventDoorTablesView,
+import {
+  noDoorChanges,
+  type FolieEventDoorChangesView,
+  type FolieEventDoorPassagesView,
+  type FolieEventDoorFoundTicketView,
+  type FolieEventDoorSessionView,
+  type FolieEventDoorTablesView,
 } from "../application/door-session.views.js";
 import {
   Body,
@@ -54,8 +55,13 @@ import {
 
 /** Par IP : de quoi ouvrir les téléphones d'une entrée, pas de quoi essayer des codes. */
 const OPENINGS_PER_IP = 10;
-/** Par IP : un téléphone qui charge et envoie souvent, pas un essai de jetons à la chaîne. */
-const REQUESTS_PER_IP = 120;
+/**
+ * Par IP et par route : tous les téléphones d'un lieu partagent une adresse, et
+ * chacun fait au plus une douzaine d'envois par minute. La bordure coupe une
+ * adresse à 300 par minute toutes routes confondues (`wrangler.jsonc`, vérifié
+ * le 2026-12-23) : plus haut ici ne servirait à rien.
+ */
+const REQUESTS_PER_IP = 300;
 const MINUTE_MS = 60_000;
 
 /**
@@ -148,7 +154,8 @@ export class PublicDoorController {
   /**
    * Un lot de passages, 500 au plus. Rejoué, il ne compte rien deux fois et
    * rend les mêmes classements. Accepté jusqu'à la fin du dépôt, même la
-   * séance finie : les passages faits ont eu lieu.
+   * séance finie : les passages faits ont eu lieu. La séance finie, la réponse
+   * ne porte plus que les classements.
    */
   @Post("passages")
   @HttpCode(HttpStatus.OK)
@@ -174,9 +181,12 @@ export class PublicDoorController {
         body.passages.map(sentOf),
       ),
     );
-    const changes = await this.queries.execute<ListDoorChangesQuery, FolieEventDoorChangesView>(
-      new ListDoorChangesQuery(scopeOf(pass), body.since),
-    );
+    // Déposer ne donne rien à lire : les changements portent des noms.
+    const changes = pass.rights.scan
+      ? await this.queries.execute<ListDoorChangesQuery, FolieEventDoorChangesView>(
+          new ListDoorChangesQuery(scopeOf(pass), body.since),
+        )
+      : noDoorChanges(body.since);
     return { results, changes };
   }
 

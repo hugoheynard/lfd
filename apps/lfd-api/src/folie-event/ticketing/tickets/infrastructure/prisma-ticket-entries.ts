@@ -33,15 +33,21 @@ export class PrismaTicketEntries extends TicketEntries {
   }
 
   async saveEntries(tickets: readonly Ticket[]): Promise<void> {
-    for (const ticket of tickets) {
-      const { id, legalEntityId, state, firstEntryAt, firstEntryPassage } = ticket.snapshot();
-      if (state !== "used") {
-        continue;
-      }
-      await this.prisma.folieEventTicket.updateMany({
-        where: { id, legalEntityId, state: "valid" },
-        data: { state, firstEntryAt, firstEntryPassage },
-      });
+    const entered = tickets.map((t) => t.snapshot()).filter(({ state }) => state === "used");
+    if (entered.length === 0) {
+      return;
     }
+    // Un seul aller-retour, quel que soit le lot : 500 écritures en série
+    // dépasseraient le délai de la transaction, et le lot rejoué échouerait toujours.
+    await this.prisma.$executeRaw`
+      UPDATE "folie_event"."ticket" AS t
+         SET "state" = 'used', "first_entry_at" = e."at", "first_entry_passage" = e."passage"
+        FROM unnest(
+               ${entered.map(({ id }) => id)}::text[],
+               ${entered.map(({ legalEntityId }) => legalEntityId)}::text[],
+               ${entered.map(({ firstEntryAt }) => firstEntryAt)}::timestamptz[],
+               ${entered.map(({ firstEntryPassage }) => firstEntryPassage)}::text[]
+             ) AS e("id", "legal_entity_id", "at", "passage")
+       WHERE t."id" = e."id" AND t."legal_entity_id" = e."legal_entity_id" AND t."state" = 'valid'`;
   }
 }
