@@ -35,6 +35,8 @@ export interface SeatingAllergiesPanelData {
   readonly subject: SeatingSubjectRef;
   readonly guestRef: string;
   readonly guestName: string;
+  /** Le billet ne dit pas qui vient : nommer quelqu'un ensuite effacera la réponse. */
+  readonly unnamed: boolean;
   readonly held: SeatingAllergiesView;
 }
 

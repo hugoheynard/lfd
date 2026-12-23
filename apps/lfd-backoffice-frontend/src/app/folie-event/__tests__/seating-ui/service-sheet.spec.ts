@@ -36,14 +36,13 @@ describe('ServiceSheet', () => {
       serviceSheet([serviceGuest('g', { allergies: allergies() })], { unansweredCount: 2 }),
     );
     expect(totals()).toContain('2 convives n’ont pas répondu : à relancer.');
-    expect(totals()).toContain('Aucune allergie déclarée pour l’instant.');
-    expect(totals()).not.toContain('Tout le monde');
+    // Rien à côté ne rassure tant qu'une réponse manque.
+    expect(totals()).not.toMatch(/aucune|tout le monde/i);
   });
 
   it('une allergie seulement écrite à la main n’est pas « aucune allergie »', async () => {
     const written = allergies({ answer: 'declared', note: 'kiwi' });
     const { totals } = await render(serviceSheet([serviceGuest('g', { allergies: written })]));
-    expect(totals()).toContain('1 convive a ajouté une précision');
     expect(totals()).not.toMatch(/aucune/i);
   });
 

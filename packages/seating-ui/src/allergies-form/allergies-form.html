@@ -23,7 +23,7 @@
         (checkedChange)="toggle({ kind: 'category', key: family.key }, $event, family)"
         [attr.data-family]="family.key"
       />
-      @if (family.entries.length > 0) {
+      @if (detailed(family)) {
       <div class="entries">
         @if (isHeld("category", family.key)) {
         <span class="covered">Toute la famille est comptée.</span>

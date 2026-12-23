@@ -15,7 +15,7 @@ import {
 } from "fold-ng";
 
 import { CelebrationLine } from "../celebration-line/celebration-line";
-import { counted, guestCountLabel } from "../model/placement";
+import { guestCountLabel } from "../model/placement";
 import {
   allergyReadingOf,
   guestsOf,
@@ -67,17 +67,13 @@ export class ServiceSheet {
     const { unansweredCount: count, servesMeal } = this.sheet();
     return count === null || count === 0 ? null : unansweredLabel(count, servesMeal);
   });
-  /** Sans allergie déclarée, « personne n'en a » et « on ne sait pas » se disent autrement. */
-  protected readonly nothingDeclared = computed(() =>
-    this.unanswered() === null
-      ? "Tout le monde a répondu : aucune allergie."
-      : "Aucune allergie déclarée pour l’instant.",
-  );
-  protected readonly offList = computed(() => {
-    const count = offListCount(this.sheet());
-    return count === 0
-      ? null
-      : `${counted(count, "convive a ajouté une précision", "convives ont ajouté une précision")} : à lire sur sa ligne.`;
+  /**
+   * 🔴 « Aucune allergie » ne se lit que si TOUT LE MONDE l'a dit : tant qu'une réponse
+   * manque, l'appel à relancer est seul, et rien à côté ne rassure.
+   */
+  protected readonly noneAtAll = computed(() => {
+    const sheet = this.sheet();
+    return this.unanswered() === null && sheet.totals.length === 0 && offListCount(sheet) === 0;
   });
 
   /** Sans repas, le serveur ne recueille rien : il reste à effacer ce qui a été dit. */

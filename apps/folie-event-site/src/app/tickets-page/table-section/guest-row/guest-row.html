@@ -17,6 +17,12 @@
           Son lien personnel ne marchera plus.
         </fold-callout>
       }
+      @if (current === 'first' && guest().answered) {
+        <fold-callout variant="warning" data-answer-lost>
+          Une réponse sur les allergies est déjà notée pour ce billet. Donner un nom l’efface :
+          cette personne devra répondre de nouveau.
+        </fold-callout>
+      }
       <fold-input
         label="Nom"
         size="lg"

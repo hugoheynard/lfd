@@ -1,7 +1,5 @@
 <div class="line" [attr.data-service-guest]="guest().ref">
-  <span class="seat">
-    {{ guest().seatNumber === null ? "Sans place" : "Place " + guest().seatNumber }}
-  </span>
+  <span class="seat"> {{ seat() }} </span>
   <span class="name">
     {{ name() }} @if (booking(); as held) {
     <span class="muted">réservation {{ held }}</span>
@@ -31,7 +29,7 @@
     emphasis="outline"
     intent="neutral"
     class="screen-only"
-    [attr.aria-label]="'Saisir les allergies de ' + name()"
+    [attr.aria-label]="'Saisir les allergies : ' + name() + ', ' + seat().toLowerCase()"
     (click)="allergiesAsked.emit(guest())"
     data-record-allergies
   >

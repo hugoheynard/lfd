@@ -16,7 +16,11 @@ const NONE = {
   consentVersion: 'v1',
 } as const;
 
-async function render(held: SeatingAllergiesView = allergies(), listFails = false) {
+async function render(
+  held: SeatingAllergiesView = allergies(),
+  listFails = false,
+  unnamed = false,
+) {
   const api = {
     allergyOptions: vi.fn(async () => allergyOptions()),
     recordAllergies: vi.fn(async () => undefined),
@@ -32,6 +36,7 @@ async function render(held: SeatingAllergiesView = allergies(), listFails = fals
     subject: SESSION,
     guestRef: 'g_1',
     guestName: 'Marie',
+    unnamed,
     held,
   });
   await fixture.whenStable();
@@ -48,6 +53,15 @@ describe('SeatingAllergiesPanel', () => {
     await panel.record(NONE);
     expect(api.recordAllergies).toHaveBeenCalledExactlyOnceWith(SESSION, 'g_1', NONE);
     expect(close).toHaveBeenCalledExactlyOnceWith('Réponse enregistrée.');
+  });
+
+  it('prévient que nommer la personne ensuite effacera sa réponse', async () => {
+    const warned = (root: Element) => root.querySelector('[data-unnamed]');
+    expect(warned((await render(allergies(), false, true)).root)?.textContent).toContain(
+      'efface la réponse',
+    );
+    TestBed.resetTestingModule();
+    expect(warned((await render()).root)).toBeNull();
   });
 
   it('n’efface que ce qui existe', async () => {

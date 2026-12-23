@@ -49,6 +49,17 @@ describe('qui vient avec ce billet', () => {
     expect(said({ answersOpen: false })).toBeUndefined();
   });
 
+  it('nommer un billet qui a déjà une réponse prévient, sans dire laquelle', async () => {
+    const answered = open(null);
+    await answered.click('[data-first-name]');
+    const warning = answered.host.querySelector('[data-answer-lost]')?.textContent ?? '';
+    expect(warning).toContain('Une réponse sur les allergies est déjà notée');
+    TestBed.resetTestingModule();
+    const silent = open(null, true, { answered: false });
+    await silent.click('[data-first-name]');
+    expect(silent.host.querySelector('[data-answer-lost]')).toBeNull();
+  });
+
   it('corriger un nom garde la même personne', async () => {
     const { host, http, click, type } = open('Léo Matin');
     await click('[data-correct]');

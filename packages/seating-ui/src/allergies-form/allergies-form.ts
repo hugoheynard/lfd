@@ -95,4 +95,9 @@ export class AllergiesForm {
       this.submitted.emit(payload);
     }
   }
+
+  /** Une famille d'un seul élément du même nom (« Lait ») n'a rien à préciser. */
+  protected detailed({ label, entries }: SeatingAllergyOptionView): boolean {
+    return entries.length > 1 || (entries.length === 1 && entries[0]?.label !== label);
+  }
 }

@@ -47,4 +47,19 @@ describe('ServiceGuestLine', () => {
     expect(text).toContain('Accès réservé');
     expect(text).not.toMatch(/aucune|sans réponse/i);
   });
+
+  it('deux « invité de » de la même réservation se distinguent par leur place', async () => {
+    const labelOf = async (seatNumber: number) => {
+      TestBed.resetTestingModule();
+      const fixture = TestBed.createComponent(ServiceGuestLine);
+      const guest = serviceGuest('g', { name: null, seatNumber, allergies: allergies() });
+      fixture.componentRef.setInput('guest', guest);
+      fixture.componentRef.setInput('editable', true);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      return root.querySelector('[data-record-allergies]')?.getAttribute('aria-label') ?? '';
+    };
+    expect(await labelOf(1)).toContain('place 1');
+    expect(await labelOf(2)).toContain('place 2');
+  });
 });

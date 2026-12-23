@@ -1,8 +1,9 @@
 # Folie Event — le plan de table et les allergies
 
-> 🟨 **T0 à T3 sont bâtis** (2026-12-23), serveur et back-office ; **T4 et T6 le sont
-> côté serveur** (§ 11 ter). Tout est sur `feat/folie-event-seating`, rien n'est
-> déployé ; les écrans du site (T5) sont bâtis, éprouvés en local seulement (§ 12). 🔴 Aucune allergie réelle avant
+> 🟨 **T0 à T6 sont bâtis** (2026-12-23) sur `feat/folie-event-seating` ; rien n'est
+> déployé. Essayés ensemble en local sous Chromium, vrais écrans et vraie API : dessiner,
+> placer, réunir, allergies, liens, code, report. Ni Safari, ni tablette, ni téléphone
+> réels. Le numéro de table au scan attend l'application de scan. 🔴 Aucune allergie réelle avant
 > l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
@@ -417,6 +418,11 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
   qu'aucune application ne sert, laisse les données en place. Les autres sujets
   passent, puis le balayage répond 500 : l'erreur part à Sentry et dans les logs du
   Worker. **Un cron qui ne passerait plus du tout n'alerte personne.**
+
+- **Nommer un billet efface la réponse déjà donnée** : rien ne dit que c'est la même
+  personne. La fiche repasse à « Sans réponse », jamais à l'allergie d'un autre. L'équipe
+  est prévenue en la saisissant, l'acheteur en donnant le nom.
+- 🔴 **« Aucune allergie » ne s'affiche en total que si tout le monde a répondu.**
 
 **Ce qui reste ouvert :**
 

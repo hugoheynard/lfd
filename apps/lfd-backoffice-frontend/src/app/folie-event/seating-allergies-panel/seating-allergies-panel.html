@@ -1,6 +1,12 @@
 <fold-panel-header title="Allergies" [subtitle]="data().guestName" closeLabel="Fermer" />
 <fold-panel-body>
   <div class="content">
+    @if (data().unnamed) {
+      <fold-callout variant="warning" data-unnamed>
+        Ce billet n’a pas encore de nom. Donnez-le d’abord, dans les inscrits : nommer quelqu’un
+        ensuite efface la réponse saisie ici.
+      </fold-callout>
+    }
     @if (options(); as proposed) {
       <lfd-allergies-form
         formId="seating-allergies"

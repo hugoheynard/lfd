@@ -218,6 +218,7 @@ export class SeatingServicePage {
         subject: this.subject(),
         guestRef: guest.ref,
         guestName: serviceGuestName(guest),
+        unnamed: guest.name === null,
         held: guest.allergies,
       },
     });

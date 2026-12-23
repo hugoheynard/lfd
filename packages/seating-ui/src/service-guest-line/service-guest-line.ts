@@ -29,6 +29,11 @@ export class ServiceGuestLine {
   readonly allergiesAsked = output<SeatingServiceGuestView>();
 
   protected readonly name = computed(() => serviceGuestName(this.guest()));
+  /** Distingue aussi deux « invité de » de la même réservation. */
+  protected readonly seat = computed(() => {
+    const { seatNumber } = this.guest();
+    return seatNumber === null ? "Sans place" : `Place ${seatNumber}`;
+  });
   /** La réservation, quand le nom ne la dit pas déjà. */
   protected readonly booking = computed(() => {
     const { name, bookingName } = this.guest();

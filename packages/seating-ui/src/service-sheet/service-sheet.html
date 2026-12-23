@@ -89,10 +89,8 @@
         <li><strong>{{ total.label }}</strong> : {{ guestCountLabel(total.guestCount) }}</li>
         }
       </ul>
-      } @else if (offList() === null) {
-      <p class="line" data-nothing>{{ nothingDeclared() }}</p>
-      } @if (offList(); as message) {
-      <p class="line" data-off-list>{{ message }}</p>
+      } @if (noneAtAll()) {
+      <p class="line" data-nothing>Tout le monde a répondu : aucune allergie.</p>
       } }
     </div>
   </fold-card>

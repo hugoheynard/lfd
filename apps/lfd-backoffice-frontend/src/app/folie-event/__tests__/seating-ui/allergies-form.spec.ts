@@ -28,6 +28,16 @@ describe('AllergiesForm', () => {
     expect((await render()).form.draft().answer).toBeNull();
   });
 
+  it('une famille d’un seul élément du même nom ne se coche qu’une fois', async () => {
+    const { fixture, form, root } = await render();
+    const milk = { key: 'milk', label: 'Lait', entries: [{ code: 'AM', label: 'Lait' }] };
+    fixture.componentRef.setInput('options', { ...allergyOptions(), categories: [milk] });
+    form.set({ answer: 'declared' });
+    await fixture.whenStable();
+    expect(root.querySelector('[data-family="milk"]')).not.toBeNull();
+    expect(root.querySelector('[data-entry]')).toBeNull();
+  });
+
   it('une famille cochée retire ses éléments de la saisie', async () => {
     const { fixture, form, root, submitted } = await render();
     form.set({ answer: 'declared', consent: true });
