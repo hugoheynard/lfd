@@ -10,7 +10,10 @@ export interface TicketReplacement {
   readonly samePerson: boolean;
 }
 
-/** **Qui remplace qui**, de report en report (`reissued_from`). */
+/**
+ * **Qui remplace qui**, de report en report. Un billet donné n'est pas un
+ * remplaçant : c'est une autre personne.
+ */
 export abstract class TicketReplacements {
   /** Les billets de cette séance qui ont un remplaçant vivant. */
   abstract of(sessionId: string): Promise<readonly TicketReplacement[]>;

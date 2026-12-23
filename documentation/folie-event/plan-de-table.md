@@ -470,6 +470,9 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
   plan repris se change ensuite comme un autre.
 - **Accepter une demande** verrouille la tablée réunie si l'une des deux l'était.
 - **Une demande en attente ne suit pas un report** : l'ami entre de nouveau le code.
+- 🔴 **Un billet donné n'est pas un remplaçant.** La reprise et l'effacement ne suivent un
+  billet réémis que si l'ancien a pour motif `rescheduled` : ni place, ni réponse ne passe
+  du donneur au receveur.
 - **Une réponse ne suit que la même personne** : si le billet neuf a changé de main avant
   la reprise, elle n'est pas reprise, et l'ancienne s'efface.
 - **Le journal** dit « un client », sans identifiant ; il ne cite ni code, ni nom, ni contenu.
