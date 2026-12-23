@@ -38,6 +38,14 @@
     (valueChange)="moveTo($event)"
     data-door-at
   />
+  <fold-checkbox
+    class="wide"
+    label="Sortie de secours"
+    [checked]="door().emergency"
+    [disabled]="!editable()"
+    (checkedChange)="setEmergency($event)"
+    data-emergency
+  />
   @if (isPartition()) {
   <fold-checkbox
     class="wide"

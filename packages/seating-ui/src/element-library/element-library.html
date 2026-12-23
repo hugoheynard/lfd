@@ -1,33 +1,33 @@
-<div class="library" role="group" aria-label="Éléments à glisser dans l’espace">
-  @for (item of elements; track item.element) {
+<div class="library" role="group" [attr.aria-label]="label()">
+  @for (item of items(); track item.key) {
   <div
     class="element"
     lfdPointerDrag
     data-drag-handle
     [class.disabled]="disabled()"
     [dragDisabled]="disabled()"
-    (dragMoved)="carry(item.element, item.label, $event)"
-    (dragDropped)="drop(item.element, $event)"
+    (dragMoved)="carry(item, $event)"
+    (dragDropped)="drop(item, $event)"
     (dragCancelled)="cancel()"
-    [attr.data-element]="item.element"
+    [attr.data-element]="item.key"
   >
     <svg class="icon" viewBox="-55 -12 110 110" aria-hidden="true">
       <path [attr.d]="item.icon" />
     </svg>
-    <span class="label">{{ item.label }}</span>
+    <span class="label">
+      {{ item.label }} @if (item.detail; as detail) {
+      <span class="detail">{{ detail }}</span>
+      }
+    </span>
     <fold-button-icon
       icon="plus"
       size="sm"
       [tooltip]="'Ajouter : ' + item.label"
       [disabled]="disabled()"
-      (clicked)="added.emit(item.element)"
+      (clicked)="added.emit(item.key)"
     />
   </div>
   }
-  <span class="hint"
-    >Glissez un élément jusque sur le plan. Une porte se colle au mur ou à la cloison la plus
-    proche.</span
-  >
 </div>
 @if (held(); as spot) { @if (!landing()) {
 <span

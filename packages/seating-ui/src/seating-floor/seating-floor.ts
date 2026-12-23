@@ -33,7 +33,7 @@ import { solidFootprints } from "../model/blocks";
 import { FloorPartitions } from "../floor-partitions/floor-partitions";
 import { straightFootprints, type WalledRoom } from "../model/partitions";
 import { FloorGuides } from "../floor-guides/floor-guides";
-import { alignedAt, type Guide, measuresAround } from "../model/alignment";
+import { type Aligned, alignedAt, type Guide, measuresAround } from "../model/alignment";
 import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
@@ -160,6 +160,8 @@ export class SeatingFloor {
   /** Ce qu'on fête, par clé de table. */
   readonly celebrating = input<ReadonlyMap<string, string>>(new Map());
   readonly label = input("L’espace");
+  /** La table qu'on amène de la bibliothèque, là où elle se poserait. */
+  readonly tablePreview = input<FloorTable | null>(null);
   /** Les portes, dans les murs ; elles ne bougent que si l'hôte l'a dit. */
   readonly doors = input<readonly SeatingDoor[]>([]);
   readonly decorEditable = input(false, { transform: booleanAttribute });
@@ -240,7 +242,7 @@ export class SeatingFloor {
     if (!this.canCopy()) {
       return [];
     }
-    const copy = this.copy();
+    const copy = this.coming();
     const shown = this.shown();
     const key = this.moving()?.key ?? this.selectedKey();
     const table = copy ?? shown.find((held) => held.key === key);
@@ -253,6 +255,11 @@ export class SeatingFloor {
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
   /** La copie qu'on promène avant de la poser. */
   protected readonly copy = signal<FloorTable | null>(null);
+  protected readonly coming = computed(() => this.copy() ?? this.tablePreview());
+  protected readonly shownGuides = computed(() => {
+    const table = this.tablePreview();
+    return table === null ? this.guides() : this.alignedTable(table, table, this.reachOf()).guides;
+  });
   /** Alt est tenu : le curseur dit qu'on copiera. */
   protected readonly copying = signal(false);
   private held: Held | null = null;
@@ -413,6 +420,11 @@ export class SeatingFloor {
   targetAt(spot: PointerSpot): DropTarget | null {
     const point = this.sees(spot) ? this.pointAt(spot) : null;
     return point === null ? null : dropTargetAt(this.tables(), point);
+  }
+
+  /** Une table qu'on amène s'aligne comme une table qu'on déplace. */
+  alignedTable(table: FloorTable, to: FloorPoint, reachCm: number): Aligned {
+    return alignedAt(table, to, [...this.tables(), ...this.fixed()], this.room(), reachCm);
   }
 
   /** L'aimant d'un élément qu'on amène, sans l'événement qui le porte. */

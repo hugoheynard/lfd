@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: var(--fold-space-sm);
-  padding: var(--fold-space-xs) var(--fold-space-sm);
+  padding: 0 var(--fold-space-sm);
   background: var(--fold-color-surface-card);
   border: 1px solid var(--fold-color-border);
   border-radius: var(--fold-radius-lg);
@@ -24,8 +24,9 @@
 }
 
 .icon {
-  inline-size: 2rem;
-  block-size: 2rem;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
   fill: none;
   stroke: var(--fold-color-text);
   stroke-width: 6;
@@ -35,7 +36,8 @@
   margin-inline-end: auto;
 }
 
-.hint {
+.detail {
+  display: block;
   color: var(--fold-color-text-muted);
   font-size: var(--fold-text-sm);
 }

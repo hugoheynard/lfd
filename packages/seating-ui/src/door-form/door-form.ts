@@ -78,6 +78,10 @@ export class DoorForm {
     }
   }
 
+  protected setEmergency(emergency: boolean): void {
+    this.changed.emit({ ...this.door(), emergency });
+  }
+
   protected flip(flipped: boolean): void {
     this.changed.emit({ ...this.door(), flipped });
   }

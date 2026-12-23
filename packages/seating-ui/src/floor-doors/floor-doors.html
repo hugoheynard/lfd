@@ -3,6 +3,7 @@
   class="door"
   [class.selected]="item.index === selectedIndex()"
   [class.movable]="editable()"
+  [class.exit]="item.door.emergency"
   [attr.role]="editable() ? 'button' : 'img'"
   [attr.tabindex]="editable() ? 0 : null"
   [attr.aria-label]="item.name + ', ' + item.widthCm + ' centimètres'"
@@ -30,9 +31,9 @@
     [attr.x]="-item.widthCm / 2"
     [attr.width]="item.widthCm"
   />
-  @if (item.door.name !== "") {
+  @if (item.door.name !== "" || item.door.emergency) {
   <svg:text [attr.font-size]="labelSize()" dy="0.35em" [attr.transform]="item.labelTransform">
-    {{ item.name }}
+    {{ item.door.name === "" ? "SORTIE" : item.name }}
   </svg:text>
   }
 </svg:g>

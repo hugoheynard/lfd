@@ -15,6 +15,8 @@ export interface Door {
   readonly widthCm: number;
   /** Sur une cloison : elle s'ouvre de l'autre côté. */
   readonly flipped: boolean;
+  /** Une sortie de secours : une règle de l'écran, qui signale ; rien ne se refuse ici. */
+  readonly emergency: boolean;
 }
 
 /** Un sol et ce qui est pris dans ses murs. */
@@ -71,7 +73,8 @@ function checkedDoor(
     refuse("elle dépasse de son mur. Déplacez-la, ou réduisez sa largeur.");
   }
   // Dans un mur, elle s'ouvre toujours vers l'intérieur.
-  return { name, wall, atCm, widthCm, flipped: typeof wall === "number" && door.flipped };
+  const flipped = typeof wall === "number" && door.flipped;
+  return { name, wall, atCm, widthCm, flipped, emergency: door.emergency };
 }
 
 /** `null` : une cloison inconnue. */
@@ -90,7 +93,14 @@ function wallLength(
 export function sameDoors(a: readonly Door[], b: readonly Door[]): boolean {
   const plain = (doors: readonly Door[]) =>
     JSON.stringify(
-      doors.map(({ name, wall, atCm, widthCm, flipped }) => [name, wall, atCm, widthCm, flipped]),
+      doors.map(({ name, wall, atCm, widthCm, flipped, emergency }) => [
+        name,
+        wall,
+        atCm,
+        widthCm,
+        flipped,
+        emergency,
+      ]),
     );
   return plain(a) === plain(b);
 }

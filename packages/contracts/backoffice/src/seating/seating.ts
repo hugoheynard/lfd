@@ -66,6 +66,8 @@ export interface SeatingDoor {
   readonly widthCm: number;
   /** Sur une cloison : elle s'ouvre de l'autre côté. Toujours faux dans un mur. */
   readonly flipped: boolean;
+  /** Une sortie de secours : ce qui la gêne se signale en rouge. */
+  readonly emergency: boolean;
 }
 
 /** **Une cloison** droite, d'un point à l'autre. Longueurs en centimètres. */

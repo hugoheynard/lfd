@@ -47,7 +47,7 @@ export function readModelId(value: unknown, field: string): string | null {
 
 /** Les portes d'un espace ou d'un plan, relues de leur colonne. */
 export function readDoors(value: unknown, field: string): readonly Door[] {
-  return recordsOf(value, field).map(({ name, wall, atCm, widthCm, flipped }) => {
+  return recordsOf(value, field).map(({ name, wall, atCm, widthCm, flipped, emergency }) => {
     const known = typeof wall === "number" ? wall : WALLS.find((one) => one === wall);
     if (
       typeof name !== "string" ||
@@ -57,8 +57,15 @@ export function readDoors(value: unknown, field: string): readonly Door[] {
     ) {
       throw new CorruptedRecordError(field);
     }
-    // Absent d'une porte de mur écrite sans lui : elle s'ouvre vers l'intérieur.
-    return { name, wall: known, atCm, widthCm, flipped: flipped === true };
+    // Absents d'une porte écrite sans eux : elle s'ouvre vers l'intérieur, et n'est pas de secours.
+    return {
+      name,
+      wall: known,
+      atCm,
+      widthCm,
+      flipped: flipped === true,
+      emergency: emergency === true,
+    };
   });
 }
 

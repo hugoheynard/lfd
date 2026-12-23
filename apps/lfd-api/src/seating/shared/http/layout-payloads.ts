@@ -36,6 +36,7 @@ export const doorSchema = z.strictObject({
   atCm: z.number(),
   widthCm: z.number(),
   flipped: z.boolean(),
+  emergency: z.boolean(),
 }) satisfies z.ZodType<SeatingDoor>;
 
 export const partitionSchema = z.strictObject({

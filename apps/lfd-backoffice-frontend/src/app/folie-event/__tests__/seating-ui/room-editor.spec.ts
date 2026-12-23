@@ -60,7 +60,9 @@ describe('RoomEditor', () => {
     const { editor } = await render(room());
     const press = (shiftKey: boolean) =>
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, shiftKey }));
-    editor.set({ doors: [{ name: '', wall: 'top', atCm: 500, widthCm: 90, flipped: false }] });
+    editor.set({
+      doors: [{ name: '', wall: 'top', atCm: 500, widthCm: 90, flipped: false, emergency: false }],
+    });
     editor.add(layout(2));
     press(false);
     expect(editor.draft().tables).toHaveLength(1);

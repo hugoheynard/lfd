@@ -13,7 +13,11 @@ import { partitionFootprint, partitionLength, startOf, endOf, type WalledRoom } 
 import { type LayoutWarning, withChairs } from "./room-draft";
 
 /** Une porte ordinaire. */
-export const NEW_DOOR = { name: "", widthCm: 90, flipped: false } as const;
+export const NEW_DOOR = { name: "", widthCm: 90, flipped: false, emergency: false } as const;
+/** Une sortie de secours, plus large d'usage. */
+export const NEW_EXIT = { ...NEW_DOOR, widthCm: 140, emergency: true } as const;
+/** Ce qui doit rester libre devant une sortie de secours, battant compris. */
+const EXIT_CLEARANCE_CM = 150;
 /** Au-delà, elle s'ouvre à deux battants. */
 const DOUBLE_FROM_CM = 160;
 /** Une porte s'aligne sur ce pas. */
@@ -39,8 +43,8 @@ export interface DoorPose extends FloorPoint {
   readonly rotationDeg: number;
 }
 
-export function doorName({ name }: SeatingDoor, index: number): string {
-  return name.trim() === "" ? `Porte ${index + 1}` : name;
+export function doorName({ name, emergency }: SeatingDoor, index: number): string {
+  return name.trim() === "" ? `${emergency ? "Sortie de secours" : "Porte"} ${index + 1}` : name;
 }
 
 /** Un mur, quel qu'il soit : d'où il part, où il va, et de quel côté on s'ouvre. */
@@ -196,15 +200,19 @@ export function fittedDoors(
 }
 
 /** Sans glisser : au milieu du premier mur libre, en commençant par celui du bas. */
-export function freeDoor(room: WalledRoom, doors: readonly SeatingDoor[]): SeatingDoor {
+export function freeDoor(
+  room: WalledRoom,
+  doors: readonly SeatingDoor[],
+  model: Omit<SeatingDoor, "wall" | "atCm"> = NEW_DOOR,
+): SeatingDoor {
   const spots = (["bottom", "top", "left", "right"] as const).map((wall) => ({
-    ...NEW_DOOR,
-    ...onWall(wall, wallLength(wall, room) / 2, NEW_DOOR.widthCm, room),
+    ...model,
+    ...onWall(wall, wallLength(wall, room) / 2, model.widthCm, room),
   }));
   const [first] = spots;
   return (
     spots.find((spot) => doors.every((door) => !doorsMeet(spot, door))) ??
-    first ?? { ...NEW_DOOR, wall: "bottom", atCm: room.widthCm / 2 }
+    first ?? { ...model, wall: "bottom", atCm: room.widthCm / 2 }
   );
 }
 
@@ -223,65 +231,82 @@ export function doorReach(widthCm: number): number {
 }
 
 /** Les champs du contrat, dans un ordre fixe. */
-export function doorOf({ name, wall, atCm, widthCm, flipped }: SeatingDoor): SeatingDoor {
-  return { name, wall, atCm, widthCm, flipped };
+export function doorOf({
+  name,
+  wall,
+  atCm,
+  widthCm,
+  flipped,
+  emergency,
+}: SeatingDoor): SeatingDoor {
+  return { name, wall, atCm, widthCm, flipped, emergency };
 }
 
-/** Ce qui gêne une porte : on prévient, on ne refuse pas. */
+/** Ce qui gêne une porte : on prévient, on ne refuse pas. Une sortie de secours, en rouge. */
 export function doorWarnings(
   doors: readonly SeatingDoor[],
   tables: readonly SeatingTableLayout[],
   room: WalledRoom,
 ): readonly LayoutWarning[] {
-  const none: ReadonlySet<number> = new Set();
   return doors.flatMap((door, index) => {
     const name = doorName(door, index);
-    const clearance = clearanceOf(door, room);
-    const blocking = tables
-      .filter((table) => clearance !== null && overlaps(clearance, withChairs(table)))
-      .map(({ number }) => number);
-    const walled = (room.partitions ?? [])
-      .filter(
-        (partition) =>
-          clearance !== null &&
-          partition.number !== door.wall &&
-          overlaps(clearance, partitionFootprint(partition)),
-      )
-      .map(({ number }) => number);
-    const over = doors.slice(index + 1).findIndex((other) => doorsMeet(door, other));
-    const other = doors[index + 1 + over];
+    const blocked = blockersOf(door, tables, room);
+    const other = doors.findIndex((one, rank) => rank > index && doorsMeet(door, one));
+    const met = doors[other];
+    const said = [
+      sticksOutOfWall(door, room)
+        ? `${name} dépasse de son mur : déplacez-la ou réduisez-la.`
+        : null,
+      met === undefined ? null : `${name} et ${doorName(met, other)} se chevauchent.`,
+    ].filter((message) => message !== null);
     return [
-      ...(sticksOutOfWall(door, room)
-        ? [{ numbers: none, message: `${name} dépasse de son mur : déplacez-la ou réduisez-la.` }]
-        : []),
-      ...(over === -1 || other === undefined
+      ...said.map((message) => ({ numbers: NONE, message, severe: false })),
+      ...(blocked.names.length === 0
         ? []
         : [
             {
-              numbers: none,
-              message: `${name} et ${doorName(other, index + 1 + over)} se chevauchent.`,
-            },
-          ]),
-      ...(room.blocks ?? [])
-        .filter((block) => clearance !== null && meetsBlock(block, clearance))
-        .map((block) => ({
-          numbers: none,
-          message: `${name} s’ouvre sur « ${blockName(block)} ».`,
-        })),
-      ...walled.map((number) => ({
-        numbers: none,
-        message: `${name} s’ouvre sur la cloison ${number}.`,
-      })),
-      ...(blocking.length === 0
-        ? []
-        : [
-            {
-              numbers: new Set(blocking),
-              message: `${name} est gênée par ${blocking.length > 1 ? "les tables" : "la table"} ${blocking.join(", ")}.`,
+              numbers: blocked.numbers,
+              message: door.emergency
+                ? `${name} doit rester libre. Devant elle : ${blocked.names.join(", ")}.`
+                : `${name} est gênée par ${blocked.names.join(", ")}.`,
+              severe: door.emergency,
             },
           ]),
     ];
   });
+}
+
+const NONE: ReadonlySet<number> = new Set();
+
+/** Ce qui est posé dans son passage ; une zone à garder libre n'en est pas. */
+function blockersOf(
+  door: SeatingDoor,
+  tables: readonly SeatingTableLayout[],
+  room: WalledRoom,
+): { readonly numbers: ReadonlySet<number>; readonly names: readonly string[] } {
+  const clearance = clearanceOf(door, room);
+  if (clearance === null) {
+    return { numbers: NONE, names: [] };
+  }
+  const numbers = tables
+    .filter((table) => overlaps(clearance, withChairs(table)))
+    .map(({ number }) => number);
+  const partitions = (room.partitions ?? []).filter(
+    (held) => held.number !== door.wall && overlaps(clearance, partitionFootprint(held)),
+  );
+  const blocks = (room.blocks ?? []).filter(
+    (block) => block.kind !== "zone" && meetsBlock(block, clearance),
+  );
+  return {
+    numbers: new Set(numbers),
+    names: [
+      ...(numbers.length === 0
+        ? []
+        : [`${numbers.length > 1 ? "les tables" : "la table"} ${numbers.join(", ")}`]),
+      ...partitions.map(({ number }) => `la cloison ${number}`),
+      ...blocks.map((block) => `« ${blockName(block)} »`),
+    ],
+  };
 }
 
 export function sticksOutOfWall({ wall, atCm, widthCm }: SeatingDoor, room: WalledRoom): boolean {
@@ -299,7 +324,8 @@ function clearanceOf(door: SeatingDoor, room: WalledRoom): Footprint | null {
     return null;
   }
   const { xCm, yCm, rotationDeg } = pose;
-  const reach = doorReach(door.widthCm);
+  const swing = doorReach(door.widthCm);
+  const reach = door.emergency ? Math.max(swing, EXIT_CLEARANCE_CM) : swing;
   const angle = (rotationDeg * Math.PI) / 180;
   return {
     shape: "rectangle",

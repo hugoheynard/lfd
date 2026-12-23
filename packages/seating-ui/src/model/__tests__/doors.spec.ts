@@ -18,6 +18,7 @@ const door = (over: Partial<SeatingDoor> = {}): SeatingDoor => ({
   atCm: 500,
   widthCm: 90,
   flipped: false,
+  emergency: false,
   ...over,
 });
 const table = (xCm: number, yCm: number) => {
@@ -141,6 +142,30 @@ describe("une porte sur une cloison", () => {
   it("s'ouvrir sur une autre cloison se signale", () => {
     const crossing = { number: 5, startXCm: 450, startYCm: 50, endXCm: 550, endYCm: 50 };
     const [warning] = doorWarnings([door()], [], { ...ROOM, partitions: [crossing] });
-    expect(warning?.message).toBe("Porte 1 s’ouvre sur la cloison 5.");
+    expect(warning?.message).toBe("Porte 1 est gênée par la cloison 5.");
+  });
+});
+
+describe("une sortie de secours", () => {
+  const exit = door({ emergency: true });
+  const block = (kind: "furniture" | "zone") => ({
+    ...{ number: 1, kind, name: "", xCm: 500, yCm: 120, widthCm: 100, lengthCm: 40 },
+    ...{ rotationDeg: 0, leftArm: null, rightArm: null, outline: [] },
+    texture: "plain" as const,
+  });
+
+  it("bouchée, elle passe avant tout ; son passage va plus loin que son battant", () => {
+    const [warning] = doorWarnings([exit], [table(500, 260)], ROOM);
+    expect(warning).toMatchObject({ severe: true });
+    expect(warning?.message).toBe(
+      "Sortie de secours 1 doit rester libre. Devant elle : la table 1.",
+    );
+    expect(doorWarnings([door()], [table(500, 260)], ROOM)).toEqual([]);
+  });
+
+  it("un meuble la gêne ; une zone à garder libre la protège", () => {
+    const seen = (kind: "furniture" | "zone") =>
+      doorWarnings([exit], [], { ...ROOM, blocks: [block(kind)] }).length;
+    expect([seen("furniture"), seen("zone")]).toEqual([1, 0]);
   });
 });

@@ -10,6 +10,7 @@ const door = (over: Partial<Door> = {}): Door => ({
   atCm: 500,
   widthCm: 90,
   flipped: false,
+  emergency: false,
   ...over,
 });
 const check = (over: Partial<Door>) => checkedDoors([door(over)], FLOOR, [SLANT]);
@@ -52,6 +53,7 @@ describe("les portes d'un espace", () => {
   it("se comparent champ par champ", () => {
     expect(sameDoors([door()], [door()])).toBe(true);
     expect(sameDoors([door()], [door({ wall: "left" })])).toBe(false);
+    expect(sameDoors([door()], [door({ emergency: true })])).toBe(false);
     expect(sameDoors([door()], [])).toBe(false);
   });
 });

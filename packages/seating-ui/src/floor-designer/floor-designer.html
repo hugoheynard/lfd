@@ -2,49 +2,22 @@
   @if (editable()) {
   <section class="shelf" aria-label="Bibliothèque">
     <fold-element-title variant="title" title="Tables" />
-    <button
-      foldButton
-      type="button"
-      emphasis="outline"
-      icon="plus"
+    <lfd-element-library
+      label="Tables à glisser dans l’espace"
+      [items]="tableShelf()"
+      [landing]="landing()"
       [disabled]="!canAct()"
-      (click)="add('round')"
-      data-add
-    >
-      Table ronde
-    </button>
-    <button
-      foldButton
-      type="button"
-      emphasis="outline"
-      icon="plus"
-      [disabled]="!canAct()"
-      (click)="add('rectangle')"
-      data-add-rectangle
-    >
-      Table rectangulaire
-    </button>
-    @if (models().length > 0) {
-    <div class="models" role="group" aria-label="Modèles de tables" data-models>
-      @for (item of shelf(); track item.model.id) {
-      <button
-        foldButton
-        type="button"
-        size="sm"
-        emphasis="soft"
-        icon="plus"
-        [disabled]="!canAct()"
-        (click)="addModel(item.model)"
-        [attr.data-model]="item.model.id"
-      >
-        {{ item.label }}
-      </button>
-      }
-    </div>
-    } @if (decorates()) {
+      (carried)="aimTable($event)"
+      (dropped)="dropTable($event)"
+      (cancelled)="clearPreview()"
+      (added)="addTable($event)"
+    />
+    @if (decorates()) {
     <fold-element-title variant="title" title="Éléments" />
     <lfd-element-library
-      [landing]="doorPreview() !== null || partitionPreview() !== null || blockPreview() !== null"
+      label="Éléments à glisser dans l’espace"
+      [items]="elements"
+      [landing]="landing()"
       [disabled]="!canAct()"
       (carried)="aim($event)"
       (dropped)="drop($event)"
@@ -63,6 +36,7 @@
       [editable]="canAct()"
       [selectedKey]="selectedKey()"
       [flagged]="flagged()"
+      [tablePreview]="tablePreview()"
       [doors]="doors()"
       [decorEditable]="decorates()"
       [selectedDoor]="selectedDoor()"
@@ -91,15 +65,17 @@
     />
     <!-- Sous le plan : au-dessus, un avertissement le ferait bouger pendant qu'on dessine. -->
     @for (warning of warnings(); track warning.message) {
-    <fold-callout variant="warning" announce data-warning>{{ warning.message }}</fold-callout>
+    <fold-callout [variant]="warning.severe ? 'alert' : 'warning'" announce data-warning
+      >{{ warning.message }}</fold-callout
+    >
     }
     <p class="hint">
       {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
-      seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez une table pour la
-      déplacer, avec Alt pour en poser une copie ; au doigt, un appui long la duplique. Près d’un
-      alignement, elle s’y pose ; ⌘ ou Ctrl tenu coupe l’aimant. Cliquez une chaise pour la
-      désactiver. Au clavier : choisissez une table, puis les flèches{{ live() ? " ; Suppr la
-      retire" : "" }}. }
+      seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez un élément de la
+      bibliothèque jusque sur le plan. Glissez une table pour la déplacer, avec Alt pour en poser
+      une copie ; au doigt, un appui long la duplique. Près d’un alignement, elle s’y pose ; ⌘ ou
+      Ctrl tenu coupe l’aimant. Cliquez une chaise pour la désactiver. Au clavier : choisissez une
+      table, puis les flèches{{ live() ? " ; Suppr la retire" : "" }}. }
     </p>
   </div>
   <section class="settings" aria-label="Réglages de l’objet choisi">

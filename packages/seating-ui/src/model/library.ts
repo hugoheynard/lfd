@@ -1,0 +1,81 @@
+import type {
+  SeatingTableFurniture,
+  SeatingTableModelView,
+  SeatingTableShape,
+} from "@lfd/backoffice-contracts";
+
+import type { LibraryItem } from "../element-library/element-library";
+import { doorPath } from "./doors";
+import { seatCountLabel } from "./placement";
+
+/** Ce qu'on pose dans un espace, en plus des tables. */
+export const FLOOR_ELEMENTS = [
+  { key: "door", label: "Porte", icon: `${doorPath(90)}M-55 0H-45M45 0H55` },
+  {
+    key: "exit",
+    label: "Sortie de secours",
+    icon: "M-50 8H-20V76H-50M-20 42H46M24 20L46 42L24 64",
+  },
+  { key: "partition", label: "Cloison", icon: "M-45 40H45" },
+  { key: "bar", label: "Bar", icon: "M-45 22H45V58H-45ZM-45 34H45" },
+  { key: "ell", label: "Bar en L", icon: "M-45 12H45V72H15V42H-45Z" },
+  { key: "ushape", label: "Bar en U", icon: "M-45 12H45V72H18V38H-18V72H-45Z" },
+  { key: "curve", label: "Bar courbe", icon: "M-45 70V46Q0 -14 45 46V70Q0 14 -45 70Z" },
+  { key: "furniture", label: "Meuble", icon: "M-32 14H32V66H-32ZM0 14V66" },
+  {
+    key: "zone",
+    label: "Zone libre",
+    icon: "M-42 8H42V72H-42ZM-42 40L-10 8M-42 72L22 8M-10 72L42 20M22 72L42 52",
+  },
+  {
+    key: "closed",
+    label: "Zone non concernée",
+    icon: "M-40 4H40V76H-40ZM-40 28H40M-40 52H40M-14 4V76M12 4V76",
+  },
+] as const satisfies readonly LibraryItem[];
+export type FloorElement = (typeof FLOOR_ELEMENTS)[number]["key"];
+
+export function floorElement(key: string): FloorElement | null {
+  return FLOOR_ELEMENTS.find((item) => item.key === key)?.key ?? null;
+}
+
+const TABLE_ICONS: Readonly<Record<SeatingTableShape, string>> = {
+  round: "M-34 40A34 34 0 1 1 34 40A34 34 0 1 1 -34 40Z",
+  rectangle: "M-45 18H45V62H-45Z",
+};
+const PLAIN_TABLES: readonly (LibraryItem & { readonly key: SeatingTableShape })[] = [
+  { key: "round", label: "Table ronde", icon: TABLE_ICONS.round },
+  { key: "rectangle", label: "Table rectangulaire", icon: TABLE_ICONS.rectangle },
+];
+
+/** Les tables ordinaires, puis le mobilier du lieu et ce qu'il en reste. */
+export function tableItems(
+  models: readonly SeatingTableModelView[],
+  placedOf: (modelId: string) => number,
+): readonly LibraryItem[] {
+  return [
+    ...PLAIN_TABLES,
+    ...models.map(({ id, name, shape, seats, stock }) => ({
+      key: id,
+      label: name,
+      detail: seatCountLabel(seats) + (stock === null ? "" : ` · ${placedOf(id)} sur ${stock}`),
+      icon: TABLE_ICONS[shape],
+    })),
+  ];
+}
+
+/** La table que cette clé désigne, et le modèle dont elle est la copie. */
+export function tableOf(
+  key: string,
+  models: readonly SeatingTableModelView[],
+): {
+  readonly furniture: SeatingTableShape | SeatingTableFurniture;
+  readonly modelId: string | null;
+} | null {
+  const plain = PLAIN_TABLES.find((item) => item.key === key);
+  if (plain !== undefined) {
+    return { furniture: plain.key, modelId: null };
+  }
+  const model = models.find(({ id }) => id === key);
+  return model === undefined ? null : { furniture: model, modelId: model.id };
+}

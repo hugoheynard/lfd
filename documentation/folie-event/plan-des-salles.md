@@ -1,6 +1,6 @@
 # Folie Event — des salles décorées, reliées, et tout au glisser
 
-> 🟨 **Bâti en partie** (2026-12-23) : S0 et S2a ; le reste est un plan. Demandé par Hugo le même jour. Il complète
+> 🟨 **Bâti en partie** (2026-12-23) : S0, S1 et S2a ; le reste est un plan. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
 > rectangle avec ses tables, et une soirée en prend **une** copie à l'ouverture de son plan.
 
@@ -98,6 +98,10 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Poser** : glisser l'élément jusque sur le plan, la porte se colle au mur le plus proche.
   Ou « + », au clavier compris : elle va sur un mur libre.
 - **Déplacer** : la glisser, d'un mur à l'autre au besoin, ou les flèches.
+- **Une sortie de secours** est une porte, verte et marquée « SORTIE ». Son passage compte
+  1,50 m devant elle ; table, cloison ou meuble dedans, l'alerte est rouge et passe la première.
+  Une zone à garder libre devant elle est à sa place. 🔴 1,50 m est un repère de l'écran, pas une
+  norme : seul le dossier de sécurité du lieu dit ce qui est exigé.
 - **Une cloison** est droite, d'un point à l'autre, en biais au besoin. On la prend par le
   milieu pour la déplacer, par un bout pour l'étirer ou la tourner ; ses bouts s'aimantent aux
   murs, aux autres cloisons, et à l'horizontale ou à la verticale. Elle porte un numéro.
@@ -134,7 +138,7 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
-À venir : déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+À venir : déplacement du plan à la main.
 
 Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
 `model/{doors,partitions,blocks,free-outline,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
@@ -143,6 +147,6 @@ Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `pack
 | --- | ---------------------------------------------------------------------------------------- | --------- |
 | S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement                       | additive  |
 | S2a | ✅ bâti (2026-12-23) : portes, cloisons, bars, meubles, zones, la bibliothèque à glisser | additive  |
-| S1  | glisser une table depuis la bibliothèque, jusqu'à son endroit                            | non       |
-| S2b | le reste du décor : sorties de secours, formes rondes                                    | additive  |
+| S1  | ✅ bâti (2026-12-23) : glisser une table depuis la bibliothèque                          | non       |
+| S2b | le reste du décor : formes rondes                                                        | additive  |
 | S3  | plusieurs salles dans une soirée, glissées, avec passages                                | additive  |

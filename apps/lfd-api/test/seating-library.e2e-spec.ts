@@ -215,8 +215,15 @@ describe("une grande table pour plusieurs groupes", () => {
 describe("portes, cloisons et bar d'un espace", () => {
   it("se dessinent, puis se copient dans le plan de la soirée ; une porte sans sa cloison, refusée", async () => {
     const doors = [
-      { name: "Entrée", wall: "bottom", atCm: 1_900, widthCm: 180, flipped: false },
-      { name: "Office", wall: 3, atCm: 200, widthCm: 90, flipped: true },
+      {
+        name: "Entrée",
+        wall: "bottom",
+        atCm: 1_900,
+        widthCm: 180,
+        flipped: false,
+        emergency: false,
+      },
+      { name: "Office", wall: 3, atCm: 200, widthCm: 90, flipped: true, emergency: true },
     ];
     const partitions = [{ number: 3, startXCm: 0, startYCm: 500, endXCm: 400, endYCm: 500 }];
     const bar = { number: 1, kind: "bar", name: "Bar", xCm: 1_000, yCm: 100, rotationDeg: 90 };

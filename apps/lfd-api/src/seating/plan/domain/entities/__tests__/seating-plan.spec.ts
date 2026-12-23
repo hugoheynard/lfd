@@ -29,7 +29,16 @@ describe("ouvrir un plan", () => {
   const opening = {
     subject: SUBJECT,
     ...FLOOR,
-    doors: [{ name: "Entrée", wall: "top", atCm: 500, widthCm: 90, flipped: false } as const],
+    doors: [
+      {
+        name: "Entrée",
+        wall: "top",
+        atCm: 500,
+        widthCm: 90,
+        flipped: false,
+        emergency: false,
+      } as const,
+    ],
     partitions: [],
     blocks: [],
     tables: [{ id: "t1", ...table() }],

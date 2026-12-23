@@ -16,7 +16,6 @@ import type {
   SeatingPartition,
   SeatingTableLayout,
   SeatingTableModelView,
-  SeatingTableShape,
 } from "@lfd/backoffice-contracts";
 import {
   FoldButtonComponent,
@@ -42,11 +41,14 @@ import {
 import { withoutNode } from "../model/free-outline";
 import { OutlineTools } from "../outline-tools/outline-tools";
 import { DoorForm } from "../door-form/door-form";
+import { ElementLibrary, type ItemSpot } from "../element-library/element-library";
 import {
-  type ElementSpot,
-  ElementLibrary,
+  FLOOR_ELEMENTS,
   type FloorElement,
-} from "../element-library/element-library";
+  floorElement,
+  tableItems,
+  tableOf,
+} from "../model/library";
 import type { DoorMove } from "../floor-doors/floor-doors";
 import { isTyping } from "../focus/is-typing";
 import { keepFocus } from "../focus/keep-focus";
@@ -58,6 +60,7 @@ import {
   freeDoor,
   nearestWall,
   NEW_DOOR,
+  NEW_EXIT,
 } from "../model/doors";
 import type { FloorPoint, FloorTable } from "../model/geometry";
 import {
@@ -69,7 +72,6 @@ import {
   placedOf,
   stockWarning,
 } from "../model/room-draft";
-import { seatCountLabel } from "../model/placement";
 import { PartitionForm } from "../partition-form/partition-form";
 import {
   newPartition,
@@ -227,7 +229,10 @@ export class FloorDesigner {
       ...blockWarnings(this.blocks(), this.tables(), this.room()),
       ...partitionWarnings(this.tables(), this.room()),
       ...doorWarnings(this.doors(), this.tables(), this.room()),
-    ].filter((warning) => warning !== null),
+    ]
+      .filter((warning) => warning !== null)
+      // Une sortie de secours bouchée se lit la première.
+      .sort((a, b) => Number(b.severe ?? false) - Number(a.severe ?? false)),
   );
   protected readonly flagged = computed(
     () => new Set(this.warnings().flatMap(({ numbers }) => [...numbers])),
@@ -235,12 +240,15 @@ export class FloorDesigner {
   protected readonly seatCount = computed(() =>
     this.tables().reduce((sum, { seats, closedSeats }) => sum + seats - closedSeats.length, 0),
   );
-  protected readonly shelf = computed(() =>
-    this.models().map((model) => {
-      const placed = placedOf(model.id, this.tables());
-      const stock = model.stock === null ? "" : ` · ${placed} sur ${model.stock}`;
-      return { model, label: `${model.name} · ${seatCountLabel(model.seats)}${stock}` };
-    }),
+  protected readonly tablePreview = signal<FloorTable | null>(null);
+  protected readonly landing = computed(() =>
+    [this.doorPreview(), this.partitionPreview(), this.blockPreview(), this.tablePreview()].some(
+      (preview) => preview !== null,
+    ),
+  );
+  protected readonly elements = FLOOR_ELEMENTS;
+  protected readonly tableShelf = computed(() =>
+    tableItems(this.models(), (id) => placedOf(id, this.tables())),
   );
   protected readonly canAct = computed(() => this.editable() && !this.busy());
 
@@ -250,7 +258,10 @@ export class FloorDesigner {
   readonly unsaved = computed(() => this.form()?.unsaved() ?? null);
 
   constructor() {
-    keepFocus(this.busy, () => this.elementOf(".table.selected") ?? this.elementOf("[data-add]"));
+    keepFocus(
+      this.busy,
+      () => this.elementOf(".table.selected") ?? this.elementOf("[data-element] button"),
+    );
   }
 
   private elementOf(selector: string): HTMLElement | SVGElement | null {
@@ -290,27 +301,29 @@ export class FloorDesigner {
   }
 
   /** L'élément se montre là où il se poserait. */
-  protected aim({ element, spot }: ElementSpot): void {
+  protected aim({ key, spot }: ItemSpot): void {
+    const element = floorElement(key);
     const point = this.floor().landingAt(spot);
     this.clearPreview();
-    if (point === null) {
+    if (point === null || element === null) {
       return;
     }
     const reach = this.floor().reachOf();
     if (element === "partition") {
       this.partitionPreview.set(newPartition(point, this.room(), reach));
-    } else if (element !== "door") {
+    } else if (element !== "door" && element !== "exit") {
       const drawn = this.drawnBlock(element, point);
       const others = [...solidFootprints(this.blocks()), ...straightFootprints(this.partitions())];
       this.blockPreview.set(movedBlock(drawn, point, others, this.room(), reach).block);
     } else {
-      const at = nearestWall(point, NEW_DOOR.widthCm, this.room(), reach);
-      this.doorPreview.set({ ...NEW_DOOR, ...at });
+      const model = element === "exit" ? NEW_EXIT : NEW_DOOR;
+      const at = nearestWall(point, model.widthCm, this.room(), reach);
+      this.doorPreview.set({ ...model, ...at });
     }
   }
 
   private drawnBlock(
-    element: Exclude<FloorElement, "door" | "partition">,
+    element: Exclude<FloorElement, "door" | "exit" | "partition">,
     at: FloorPoint,
   ): SeatingBlock {
     const [room, blocks] = [this.room(), this.blocks()];
@@ -330,10 +343,11 @@ export class FloorDesigner {
     this.doorPreview.set(null);
     this.partitionPreview.set(null);
     this.blockPreview.set(null);
+    this.tablePreview.set(null);
   }
 
   /** Lâché hors du plan, il ne se pose pas. */
-  protected drop(dropped: ElementSpot): void {
+  protected drop(dropped: ItemSpot): void {
     this.aim(dropped);
     const [door, partition] = [this.doorPreview(), this.partitionPreview()];
     const block = this.blockPreview();
@@ -344,11 +358,15 @@ export class FloorDesigner {
   }
 
   /** Sans glisser : une porte sur un mur libre, le reste au milieu. */
-  protected addElement(element: FloorElement): void {
+  protected addElement(key: string): void {
+    const element = floorElement(key);
+    if (element === null) {
+      return;
+    }
     const room = this.room();
     const middle = { xCm: room.widthCm / 2, yCm: room.lengthCm / 2 };
-    if (element === "door") {
-      this.addDoor(freeDoor(room, this.doors()));
+    if (element === "door" || element === "exit") {
+      this.addDoor(freeDoor(room, this.doors(), element === "exit" ? NEW_EXIT : NEW_DOOR));
     } else if (element === "partition") {
       this.addPartition(newPartition(middle, room));
     } else {
@@ -475,13 +493,36 @@ export class FloorDesigner {
     }
   }
 
-  /** Une table ordinaire. */
-  add(furniture: SeatingTableShape): void {
-    this.insert(newTable(furniture, this.room(), this.tables()));
+  private tableFrom(key: string): SeatingTableLayout | null {
+    const wanted = tableOf(key, this.models());
+    return wanted === null
+      ? null
+      : newTable(wanted.furniture, this.room(), this.tables(), wanted.modelId);
   }
 
-  addModel(model: SeatingTableModelView): void {
-    this.insert(newTable(model, this.room(), this.tables(), model.id));
+  /** Une table ordinaire ou un modèle, à un endroit libre. */
+  addTable(key: string): void {
+    this.insert(this.tableFrom(key));
+  }
+
+  /** La table se montre là où elle se poserait, alignée comme une autre. */
+  protected aimTable({ key, spot }: ItemSpot): void {
+    const point = this.floor().landingAt(spot);
+    const table = point === null ? null : this.tableFrom(key);
+    if (point === null || table === null) {
+      this.tablePreview.set(null);
+      return;
+    }
+    const floor = this.floor();
+    const held = { ...table, key: "coming" };
+    this.tablePreview.set({ ...held, ...floor.alignedTable(held, point, floor.reachOf()).point });
+  }
+
+  protected dropTable(dropped: ItemSpot): void {
+    this.aimTable(dropped);
+    const table = this.tablePreview();
+    this.tablePreview.set(null);
+    this.insert(table === null ? null : layoutOf(table));
   }
 
   /** @param at où poser la copie ; `null` : au plus près de l'originale. */
@@ -579,7 +620,7 @@ export class FloorDesigner {
     if (this.canAct() && key !== null) {
       this.removed.emit(key);
       // Le bouton qu'on vient d'actionner disparaît avec la table.
-      this.elementOf("[data-add]")?.focus();
+      this.elementOf("[data-element] button")?.focus();
     }
   }
 }

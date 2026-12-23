@@ -26,6 +26,23 @@ text {
   pointer-events: none;
 }
 
+/* Verte comme son panneau, et écrite : elle se trouve sans la couleur. */
+.exit {
+  .swing,
+  .gap {
+    stroke: var(--fold-color-success);
+  }
+
+  .gap {
+    fill: var(--fold-color-success);
+  }
+
+  text {
+    fill: var(--fold-color-success-text);
+    font-weight: var(--fold-weight-bold);
+  }
+}
+
 .selected .swing,
 .selected .gap,
 .ghost .swing,

@@ -168,6 +168,8 @@ export function stockWarning(
 export interface LayoutWarning {
   readonly numbers: ReadonlySet<number>;
   readonly message: string;
+  /** À régler d'abord : une sortie de secours bouchée. */
+  readonly severe?: boolean;
 }
 
 export function overlapWarning(tables: readonly SeatingTableLayout[]): LayoutWarning | null {

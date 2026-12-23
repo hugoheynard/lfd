@@ -27,7 +27,7 @@ async function render(editable = true) {
 describe('FloorDesigner', () => {
   it('propose la suite des numéros', async () => {
     const { root, added } = await render();
-    click(root, '[data-add]');
+    click(root, '[data-element="round"] button');
     expect(added).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ number: 4 }));
   });
 
@@ -53,10 +53,10 @@ describe('FloorDesigner', () => {
     const { fixture, designer, root, added } = await render(false);
     designer.select('a');
     await fixture.whenStable();
-    expect(root.querySelector('[data-add], [data-remove], [data-duplicate], [data-apply]')).toBe(
-      null,
-    );
-    designer.add('round');
+    expect(
+      root.querySelector('[data-element], [data-remove], [data-duplicate], [data-apply]'),
+    ).toBe(null);
+    designer.addTable('round');
     expect(added).not.toHaveBeenCalled();
   });
 
@@ -72,13 +72,13 @@ describe('FloorDesigner', () => {
 
   it('pose un modèle de la bibliothèque en un clic', async () => {
     const { fixture, root, added } = await render();
-    expect(root.querySelector('[data-models]')).toBeNull();
+    expect(root.querySelector('[data-element="model_1"]')).toBeNull();
     fixture.componentRef.setInput('models', [tableModel()]);
     await fixture.whenStable();
-    expect(root.querySelector('[data-model]')?.textContent).toContain(
-      'Banquet · 8 places · 0 sur 12',
-    );
-    click(root, '[data-model]');
+    expect(
+      root.querySelector('[data-element="model_1"]')?.textContent?.replace(/\s+/g, ' '),
+    ).toContain('Banquet 8 places · 0 sur 12');
+    click(root, '[data-element="model_1"] button');
     expect(added).toHaveBeenCalledWith(
       expect.objectContaining({ widthCm: 240, arrangement: 'facing', modelId: 'model_1' }),
     );
@@ -111,7 +111,14 @@ describe('FloorDesigner', () => {
     });
   });
 
-  const DOOR = { name: '', wall: 'top', atCm: 500, widthCm: 90, flipped: false } as const;
+  const DOOR = {
+    name: '',
+    wall: 'top',
+    atCm: 500,
+    widthCm: 90,
+    flipped: false,
+    emergency: false,
+  } as const;
 
   async function decorating(doors: readonly SeatingDoor[] = [DOOR]) {
     layOutFloor();
@@ -135,7 +142,9 @@ describe('FloorDesigner', () => {
     element.dispatchEvent(pointer('pointerup', 980, 400));
     await fixture.whenStable();
     expect(decorChanged).toHaveBeenCalledExactlyOnceWith({
-      doors: [{ name: '', wall: 'right', atCm: 400, widthCm: 90, flipped: false }],
+      doors: [
+        { name: '', wall: 'right', atCm: 400, widthCm: 90, flipped: false, emergency: false },
+      ],
     });
     expect(root.querySelector('[data-door-preview]')).toBeNull();
   });
@@ -183,7 +192,7 @@ describe('FloorDesigner', () => {
     fixture.componentRef.setInput('doors', [DOOR]);
     await fixture.whenStable();
     expect(pick(root, '[data-door="0"]').getAttribute('role')).toBe('img');
-    expect(root.querySelector('lfd-element-library')).toBeNull();
+    expect(root.querySelector('[data-element="door"]')).toBeNull();
   });
 
   const WALL = { number: 1, startXCm: 200, startYCm: 600, endXCm: 600, endYCm: 600 };
@@ -408,5 +417,37 @@ describe('FloorDesigner', () => {
     await fixture.whenStable();
     expect(root.querySelectorAll('[data-node]')).toHaveLength(3);
     expect(root.querySelector('[data-block="1"]')).not.toBeNull();
+  });
+
+  it('une table se glisse de la bibliothèque, alignée sur sa voisine', async () => {
+    layOutFloor();
+    const { fixture, root, added } = await render();
+    fixture.componentRef.setInput('tables', [{ ...layout(1, { xCm: 200, yCm: 200 }), key: 'a' }]);
+    await fixture.whenStable();
+    const element = pick(root, '[data-element="round"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 205, 600));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-copy]')).not.toBeNull();
+    expect(root.querySelector('[data-guide]')).not.toBeNull();
+    element.dispatchEvent(pointer('pointerup', 205, 600));
+    expect(added).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ number: 2, xCm: 200, yCm: 600 }),
+    );
+  });
+
+  it('une sortie de secours bouchée se dit la première, en alerte', async () => {
+    const { fixture, root } = await decorating([
+      DOOR,
+      { ...DOOR, wall: 'left', atCm: 400, widthCm: 140, emergency: true },
+    ]);
+    fixture.componentRef.setInput('tables', [
+      { ...layout(1, { xCm: 500, yCm: 120 }), key: 'a' },
+      { ...layout(2, { xCm: 200, yCm: 400 }), key: 'b' },
+    ]);
+    await fixture.whenStable();
+    const [first, second] = [...root.querySelectorAll('[data-warning]')];
+    expect(first?.textContent).toContain('Sortie de secours 2 doit rester libre');
+    expect(second?.textContent).toContain('Porte 1 est gênée par la table 1');
   });
 });
