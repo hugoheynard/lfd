@@ -9,6 +9,7 @@ import {
 } from "@angular/core";
 import type {
   SeatingDoor,
+  SeatingPartition,
   SeatingTableLayout,
   SeatingTableModelView,
 } from "@lfd/backoffice-contracts";
@@ -20,6 +21,7 @@ import {
 } from "fold-ng";
 
 import { FloorDesigner, type TableChange } from "../floor-designer/floor-designer";
+import { partitionOf } from "../model/partitions";
 import { isTyping } from "../focus/is-typing";
 import { doorOf } from "../model/doors";
 import { type DraftHistory, redone, startedAt, stepped, undone } from "../model/draft-history";
@@ -39,6 +41,7 @@ export interface RoomDraft {
   readonly width: number | null;
   readonly length: number | null;
   readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
   readonly tables: readonly FloorTable[];
 }
 
@@ -49,6 +52,7 @@ const NEW_ROOM: RoomDrawing = {
   widthCm: 1500,
   lengthCm: 1000,
   doors: [],
+  partitions: [],
   tables: [],
 };
 
@@ -111,7 +115,7 @@ export class RoomEditor {
   });
 
   private readonly drawing = computed<RoomDrawing | null>(() => {
-    const { name, maxAttendance, width, length, doors, tables } = this.draft();
+    const { name, maxAttendance, width, length, doors, partitions, tables } = this.draft();
     const widthCm = centimetresOf(width);
     const lengthCm = centimetresOf(length);
     return name.trim() === "" || widthCm === null || lengthCm === null || hasDuplicateNumber(tables)
@@ -122,6 +126,7 @@ export class RoomEditor {
           widthCm,
           lengthCm,
           doors: doors.map(trimmed),
+          partitions: partitions.map(partitionOf),
           tables: tables.map(layoutOf),
         };
   });
@@ -198,7 +203,11 @@ export class RoomEditor {
 /** Un champ qu'on tape ; un geste sur le plan est toujours une étape à lui seul. */
 function typedField(change: Partial<RoomDraft>): string | null {
   const [field, ...others] = Object.keys(change);
-  return field === undefined || others.length > 0 || field === "tables" || field === "doors"
+  return field === undefined ||
+    others.length > 0 ||
+    field === "tables" ||
+    field === "doors" ||
+    field === "partitions"
     ? null
     : field;
 }
@@ -209,6 +218,7 @@ function drawingOf({
   widthCm,
   lengthCm,
   doors,
+  partitions,
   tables,
 }: RoomDrawing): RoomDrawing {
   return {
@@ -217,6 +227,7 @@ function drawingOf({
     widthCm,
     lengthCm,
     doors: doors.map(doorOf),
+    partitions: partitions.map(partitionOf),
     tables: tables.map(layoutOf),
   };
 }
@@ -227,6 +238,7 @@ function draftOf({
   widthCm,
   lengthCm,
   doors,
+  partitions,
   tables,
 }: RoomDrawing): RoomDraft {
   return {
@@ -235,6 +247,7 @@ function draftOf({
     width: metresOf(widthCm),
     length: metresOf(lengthCm),
     doors: doors.map(doorOf),
+    partitions: partitions.map(partitionOf),
     tables: tables.map((table) => ({ ...table, key: `held-${table.number}` })),
   };
 }
@@ -245,8 +258,24 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
 }
 
 function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
-  const plain = ({ name, maxAttendance, width, length, doors, tables }: RoomDraft): string =>
-    JSON.stringify({ name, maxAttendance, width, length, doors, tables: tables.map(layoutOf) });
+  const plain = ({
+    name,
+    maxAttendance,
+    width,
+    length,
+    doors,
+    partitions,
+    tables,
+  }: RoomDraft): string =>
+    JSON.stringify({
+      name,
+      maxAttendance,
+      width,
+      length,
+      doors,
+      partitions,
+      tables: tables.map(layoutOf),
+    });
   return plain(a) === plain(b);
 }
 
@@ -256,6 +285,7 @@ function sorted({
   widthCm,
   lengthCm,
   doors,
+  partitions,
   tables,
 }: RoomDrawing): RoomDrawing {
   return {
@@ -264,6 +294,7 @@ function sorted({
     widthCm,
     lengthCm,
     doors,
+    partitions,
     tables: [...tables].sort((a, b) => a.number - b.number),
   };
 }

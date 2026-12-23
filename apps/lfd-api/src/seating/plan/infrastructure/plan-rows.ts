@@ -2,6 +2,7 @@ import type { PrismaService } from "../../../platform/database/prisma.service.js
 import type { SeatingRef } from "../../channels/subjects/index.js";
 import {
   readDoors,
+  readPartitions,
   readTableArrangement,
   readTableSections,
   readTableShape,
@@ -38,6 +39,7 @@ export async function readSnapshot(
     widthCm: row.widthCm,
     lengthCm: row.lengthCm,
     doors: readDoors(row.doors, "seating.plan.doors"),
+    partitions: readPartitions(row.partitions, "seating.plan.partitions"),
     seatedCategoryIds: row.seatedCategoryIds,
     servesMeal: row.servesMeal,
     guestDeadlineHours: row.guestDeadlineHours,

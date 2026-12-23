@@ -1,7 +1,6 @@
 import {
   type FloorPoint,
   type FloorSize,
-  type FloorTable,
   type Footprint,
   halfExtentOf,
   insideRoom,
@@ -47,9 +46,9 @@ const MIN_MEASURE_CM = 1;
  * @param reachCm la portée de l'aimant ; à zéro, il est coupé.
  */
 export function alignedAt(
-  table: FloorTable,
+  table: Footprint,
   wanted: FloorPoint,
-  others: readonly FloorTable[],
+  others: readonly Footprint[],
   room: FloorSize,
   reachCm: number,
 ): Aligned {

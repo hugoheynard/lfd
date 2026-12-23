@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import type { SeatingDoor } from "@lfd/backoffice-contracts";
+import type { SeatingDoor, SeatingPartition } from "@lfd/backoffice-contracts";
 import { FoldButtonIconComponent } from "fold-ng";
 
 import {
@@ -28,6 +28,8 @@ import {
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
 import { type Occupant, seatKey } from "../model/placement";
 import { type DrawnSection, drawnSections, sectionName, sectionOf } from "../model/table-sections";
+import { FloorPartitions } from "../floor-partitions/floor-partitions";
+import { straightFootprints, type WalledRoom } from "../model/partitions";
 import { FloorGuides } from "../floor-guides/floor-guides";
 import { alignedAt, type Guide, measuresAround } from "../model/alignment";
 import { type DoorMove, FloorDoors } from "../floor-doors/floor-doors";
@@ -130,7 +132,7 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
 @Component({
   selector: "lfd-seating-floor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorDoors, FloorGuides, FoldButtonIconComponent],
+  imports: [FloorDoors, FloorGuides, FloorPartitions, FoldButtonIconComponent],
   templateUrl: "./seating-floor.html",
   styleUrl: "./seating-floor.scss",
   host: {
@@ -156,11 +158,16 @@ export class SeatingFloor {
   readonly label = input("L’espace");
   /** Les portes, dans les murs ; elles ne bougent que si l'hôte l'a dit. */
   readonly doors = input<readonly SeatingDoor[]>([]);
-  readonly doorsEditable = input(false, { transform: booleanAttribute });
+  readonly decorEditable = input(false, { transform: booleanAttribute });
   readonly selectedDoor = input<number | null>(null);
   readonly doorPreview = input<SeatingDoor | null>(null);
+  readonly partitions = input<readonly SeatingPartition[]>([]);
+  readonly selectedPartition = input<number | null>(null);
+  readonly partitionPreview = input<SeatingPartition | null>(null);
 
   readonly doorSelected = output<number>();
+  readonly partitionSelected = output<number>();
+  readonly partitionMoved = output<SeatingPartition>();
   readonly doorMoved = output<DoorMove>();
   readonly tableSelected = output<string>();
   readonly tableMoved = output<TableMove>();
@@ -223,7 +230,9 @@ export class SeatingFloor {
     const key = this.moving()?.key ?? this.selectedKey();
     const table = copy ?? shown.find((held) => held.key === key);
     const others = copy === null ? shown.filter((held) => held.key !== key) : shown;
-    return table === undefined ? [] : measuresAround(table, others, this.room());
+    return table === undefined
+      ? []
+      : measuresAround(table, [...others, ...this.walls()], this.room());
   });
   private readonly aim = signal<DropTarget | null>(null);
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
@@ -244,10 +253,23 @@ export class SeatingFloor {
     width: this.widthCm() + 2 * PADDING_CM,
     height: this.lengthCm() + 2 * PADDING_CM,
   }));
-  protected readonly room = computed(() => ({
-    widthCm: this.widthCm(),
-    lengthCm: this.lengthCm(),
-  }));
+  /** La cloison qu'on déplace, le temps que l'hôte la rende. */
+  protected readonly draggedPartition = linkedSignal<
+    readonly SeatingPartition[],
+    SeatingPartition | null
+  >({ source: () => this.partitions(), computation: () => null });
+  protected readonly room = computed<WalledRoom>(() => {
+    const dragged = this.draggedPartition();
+    return {
+      widthCm: this.widthCm(),
+      lengthCm: this.lengthCm(),
+      partitions: this.partitions().map((held) =>
+        held.number === dragged?.number ? dragged : held,
+      ),
+    };
+  });
+  /** Une table s'aligne et se mesure aussi sur les cloisons droites. */
+  private readonly walls = computed(() => straightFootprints(this.room().partitions ?? []));
   protected readonly viewBox = computed(() => {
     const { x, y, width, height } = this.view();
     return `${x} ${y} ${width} ${height}`;
@@ -360,13 +382,19 @@ export class SeatingFloor {
     return point === null ? null : dropTargetAt(this.tables(), point);
   }
 
+  /** L'aimant d'un élément qu'on amène, sans l'événement qui le porte. */
+  reachOf(): number {
+    const { width } = this.canvas().nativeElement.getBoundingClientRect();
+    return width === 0 ? 0 : (MAGNET_PX * this.view().width) / width;
+  }
+
   /** Où un élément de la bibliothèque se poserait ; `null` : hors du dessin. */
   landingAt(spot: PointerSpot): FloorPoint | null {
     this.scrollNear(spot);
     return this.sees(spot) ? this.pointAt(spot) : null;
   }
 
-  protected readonly followDoor = (spot: PointerSpot): FloorPoint | null => {
+  protected readonly followPointer = (spot: PointerSpot): FloorPoint | null => {
     this.scrollNear(spot);
     return this.pointAt(spot);
   };
@@ -401,10 +429,7 @@ export class SeatingFloor {
 
   /** La portée de l'aimant sur le plan, au zoom du moment ; ⌘ ou Ctrl tenu le coupe. */
   protected readonly magnetFor = (event: PointerEvent): number => {
-    const { width } = this.canvas().nativeElement.getBoundingClientRect();
-    return event.metaKey || event.ctrlKey || width === 0
-      ? 0
-      : (MAGNET_PX * this.view().width) / width;
+    return event.metaKey || event.ctrlKey ? 0 : this.reachOf();
   };
 
   protected grabTable(event: PointerEvent, table: FloorTable): void {
@@ -518,7 +543,13 @@ export class SeatingFloor {
       };
       // Une copie s'aligne aussi sur son originale.
       const others = this.tables().filter((other) => copies || other.key !== table.key);
-      const aligned = alignedAt(table, to, others, this.room(), this.magnetFor(event));
+      const aligned = alignedAt(
+        table,
+        to,
+        [...others, ...this.walls()],
+        this.room(),
+        this.magnetFor(event),
+      );
       this.guides.set(aligned.guides);
       if (copies) {
         this.copy.set({ ...table, ...aligned.point });

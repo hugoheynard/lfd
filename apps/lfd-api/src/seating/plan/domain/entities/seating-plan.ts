@@ -1,5 +1,6 @@
 import type { SeatingBooking, SeatingRef } from "../../../channels/subjects/index.js";
 import { checkedDoors, type DecoratedFloor } from "../../../shared/domain/doors.js";
+import { checkedPartitions } from "../../../shared/domain/partitions.js";
 import {
   assertTableSet,
   checkedFloor,
@@ -63,7 +64,9 @@ export class SeatingPlan {
   /** Un plan neuf : la copie d'une salle, ou une salle vide. */
   static open(opening: OpeningPlan, categoryIds: readonly string[]): SeatingPlan {
     const size = checkedFloor(opening);
-    const floor = { ...size, doors: checkedDoors(opening.doors, size) };
+    const partitions = checkedPartitions(opening.partitions, size);
+    const doors = checkedDoors(opening.doors, size, partitions);
+    const floor = { ...size, partitions, doors };
     assertTableSet(opening.tables);
     const settings = checkedSettings(
       {
@@ -90,10 +93,18 @@ export class SeatingPlan {
 
   /** @param live les réservations vivantes, lues APRÈS le verrou de la ligne quand on écrit. */
   static rehydrate(row: PlanSnapshot, live: readonly SeatingBooking[]): SeatingPlan {
-    const { seatedCategoryIds, servesMeal, guestDeadlineHours, widthCm, lengthCm, doors } = row;
+    const {
+      seatedCategoryIds,
+      servesMeal,
+      guestDeadlineHours,
+      widthCm,
+      lengthCm,
+      doors,
+      partitions,
+    } = row;
     return new SeatingPlan(
       row.subject,
-      { widthCm, lengthCm, doors },
+      { widthCm, lengthCm, doors, partitions },
       { seatedCategoryIds, servesMeal, guestDeadlineHours },
       new Map(row.tables.map((table) => [table.id, table])),
       new SeatBook(row.assignments),

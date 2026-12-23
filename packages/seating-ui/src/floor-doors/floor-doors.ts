@@ -20,7 +20,8 @@ import {
   nearestWall,
   onWall,
 } from "../model/doors";
-import type { FloorPoint, FloorSize } from "../model/geometry";
+import type { FloorPoint } from "../model/geometry";
+import type { WalledRoom } from "../model/partitions";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
 export interface DoorMove extends DoorSpot {
@@ -45,10 +46,12 @@ const ALONG: Readonly<Record<string, number>> = {
   imports: [FloorGuides],
   templateUrl: "./floor-doors.html",
   styleUrl: "./floor-doors.scss",
+  // Échap vaut où que soit le clavier : le glisser ne donne pas toujours le focus.
+  host: { "(document:keydown.escape)": "abandon()" },
 })
 export class FloorDoors {
   readonly doors = input.required<readonly SeatingDoor[]>();
-  readonly room = input.required<FloorSize>();
+  readonly room = input.required<WalledRoom>();
   readonly editable = input(false, { transform: booleanAttribute });
   readonly selectedIndex = input<number | null>(null);
   /** La porte qu'on amène de la bibliothèque, là où elle se poserait. */
@@ -76,9 +79,10 @@ export class FloorDoors {
 
   protected readonly drawn = computed(() => {
     const move = this.moving();
-    return this.doors().map((door, index) => {
+    return this.doors().flatMap((door, index) => {
       const spot = move?.index === index ? move : door;
-      return { ...this.shapeOf({ ...door, ...spot }), door, name: doorName(door, index) };
+      const shape = this.shapeOf({ ...door, ...spot });
+      return shape === null ? [] : [{ ...shape, door, index, name: doorName(door, index) }];
     });
   });
   protected readonly ghost = computed(() => {
@@ -97,7 +101,11 @@ export class FloorDoors {
   });
 
   private shapeOf(door: SeatingDoor) {
-    const { xCm, yCm, rotationDeg } = doorPose(door, this.room());
+    const pose = doorPose(door, this.room());
+    if (pose === null) {
+      return null;
+    }
+    const { xCm, yCm, rotationDeg } = pose;
     return {
       widthCm: door.widthCm,
       reachCm: doorReach(door.widthCm),
@@ -171,7 +179,7 @@ export class FloorDoors {
     if (direction !== undefined) {
       event.preventDefault();
       const step = direction * (event.shiftKey ? BIG_STEP_CM : STEP_CM);
-      const spot = onWall(door.wall, door.atCm + step, door.widthCm, this.room());
+      const spot = onWall(door.wall, door.atCm + step, door.widthCm, this.room(), door.flipped);
       this.doorMoved.emit({ index, ...spot });
     }
   }

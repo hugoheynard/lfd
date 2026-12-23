@@ -29,6 +29,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       name: "Grande salle",
       maxAttendance: 120,
       doors: [],
+      partitions: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables: [table(1, 8)],

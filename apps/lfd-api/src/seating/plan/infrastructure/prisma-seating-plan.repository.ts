@@ -139,12 +139,21 @@ function tableColumns(table: PlanTable) {
 }
 
 function planColumns(plan: PlanSnapshot) {
-  const { widthCm, lengthCm, doors, seatedCategoryIds, servesMeal, guestDeadlineHours, version } =
-    plan;
+  const {
+    widthCm,
+    lengthCm,
+    doors,
+    partitions,
+    seatedCategoryIds,
+    servesMeal,
+    guestDeadlineHours,
+    version,
+  } = plan;
   return {
     widthCm,
     lengthCm,
     doors: doors.map((door) => ({ ...door })),
+    partitions: partitions.map((partition) => ({ ...partition })),
     seatedCategoryIds: [...seatedCategoryIds],
     servesMeal,
     guestDeadlineHours,

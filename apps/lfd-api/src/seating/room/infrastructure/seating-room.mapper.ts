@@ -4,6 +4,7 @@ import type { TableLayout } from "../../shared/domain/table-layout.js";
 import {
   readDoors,
   readModelId,
+  readPartitions,
   readSeatNumbers,
   readTableArrangement,
   readTableSections,
@@ -25,6 +26,7 @@ export function toRoomSnapshot(row: RoomRow): RoomSnapshot {
     widthCm: row.widthCm,
     lengthCm: row.lengthCm,
     doors: readDoors(row.doors, "seating.room.doors"),
+    partitions: readPartitions(row.partitions, "seating.room.partitions"),
     tables: row.tables.map(toTable),
     archivedAt: row.archivedAt,
     version: row.version,
@@ -60,13 +62,15 @@ function toTable(value: unknown): TableLayout {
 
 /** Les colonnes qu'un geste réécrit ; l'identité et le lieu ne changent jamais. */
 export function toRoomColumns(room: RoomSnapshot) {
-  const { name, maxAttendance, widthCm, lengthCm, doors, tables, archivedAt, version } = room;
+  const { name, maxAttendance, widthCm, lengthCm, doors, partitions, tables, archivedAt, version } =
+    room;
   return {
     name,
     maxAttendance,
     widthCm,
     lengthCm,
     doors: doors.map((door) => ({ ...door })),
+    partitions: partitions.map((partition) => ({ ...partition })),
     tables: tables.map((table) => ({
       ...table,
       sections: table.sections.map((seats) => [...seats]),

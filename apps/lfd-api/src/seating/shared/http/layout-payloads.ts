@@ -1,5 +1,6 @@
 import type {
   SeatingDoor,
+  SeatingPartition,
   SeatingTableFurniture,
   SeatingTableLayout,
 } from "@lfd/backoffice-contracts";
@@ -28,7 +29,16 @@ export type TableLayoutBody = z.infer<typeof tableLayoutSchema>;
 
 export const doorSchema = z.strictObject({
   name: z.string(),
-  wall: z.enum(["top", "right", "bottom", "left"]),
+  wall: z.union([z.enum(["top", "right", "bottom", "left"]), z.number()]),
   atCm: z.number(),
   widthCm: z.number(),
+  flipped: z.boolean(),
 }) satisfies z.ZodType<SeatingDoor>;
+
+export const partitionSchema = z.strictObject({
+  number: z.number(),
+  startXCm: z.number(),
+  startYCm: z.number(),
+  endXCm: z.number(),
+  endYCm: z.number(),
+}) satisfies z.ZodType<SeatingPartition>;

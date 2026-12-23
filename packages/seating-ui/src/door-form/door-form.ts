@@ -1,27 +1,62 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from "@angular/core";
-import type { SeatingDoor, SeatingWall } from "@lfd/backoffice-contracts";
-import { FoldInputComponent, FoldListboxComponent, FoldNumberInputComponent } from "fold-ng";
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from "@angular/core";
+import type { SeatingDoor } from "@lfd/backoffice-contracts";
+import {
+  FoldCheckboxComponent,
+  FoldInputComponent,
+  FoldListboxComponent,
+  FoldNumberInputComponent,
+} from "fold-ng";
 
-import { WALL_OPTIONS, onWall } from "../model/doors";
-import type { FloorSize } from "../model/geometry";
+import { type DoorWall, onWall, WALL_OPTIONS } from "../model/doors";
+import type { WalledRoom } from "../model/partitions";
 import { centimetresOf, metresOf } from "../model/room-draft";
 
 /** **Une porte, au clavier** : son nom, sa largeur, son mur et sa place. Tout remonte à la saisie. */
 @Component({
   selector: "lfd-door-form",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldInputComponent, FoldListboxComponent, FoldNumberInputComponent],
+  imports: [
+    FoldCheckboxComponent,
+    FoldInputComponent,
+    FoldListboxComponent,
+    FoldNumberInputComponent,
+  ],
   templateUrl: "./door-form.html",
   styleUrl: "./door-form.scss",
 })
 export class DoorForm {
   readonly door = input.required<SeatingDoor>();
-  readonly room = input.required<FloorSize>();
+  readonly room = input.required<WalledRoom>();
   readonly editable = input(false, { transform: booleanAttribute });
 
   readonly changed = output<SeatingDoor>();
 
-  protected readonly walls = WALL_OPTIONS;
+  protected readonly walls = computed<
+    readonly { readonly value: DoorWall; readonly label: string }[]
+  >(() => [
+    ...WALL_OPTIONS,
+    ...(this.room().partitions ?? []).map(({ number }) => ({
+      value: number,
+      label: `Cloison ${number}`,
+    })),
+  ]);
+  protected readonly isPartition = computed(() => typeof this.door().wall === "number");
+  protected readonly startLabel = computed(() => {
+    const { wall } = this.door();
+    if (typeof wall === "number") {
+      return "Du début de la cloison à son milieu (mètres)";
+    }
+    return wall === "top" || wall === "bottom"
+      ? "Du coin gauche à son milieu (mètres)"
+      : "Du coin du haut à son milieu (mètres)";
+  });
   protected readonly metresOf = metresOf;
 
   protected rename(name: string): void {
@@ -43,7 +78,11 @@ export class DoorForm {
     }
   }
 
-  protected changeWall(wall: SeatingWall | null): void {
+  protected flip(flipped: boolean): void {
+    this.changed.emit({ ...this.door(), flipped });
+  }
+
+  protected changeWall(wall: DoorWall | null): void {
     if (wall !== null) {
       const door = this.door();
       this.changed.emit({ ...door, ...onWall(wall, door.atCm, door.widthCm, this.room()) });

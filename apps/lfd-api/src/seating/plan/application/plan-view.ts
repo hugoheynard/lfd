@@ -32,6 +32,7 @@ export function planView(
     widthCm: rest.widthCm,
     lengthCm: rest.lengthCm,
     doors: rest.doors,
+    partitions: rest.partitions,
     categories: subject.categories,
     seatedCategoryIds: rest.seatedCategoryIds,
     servesMeal: rest.servesMeal,

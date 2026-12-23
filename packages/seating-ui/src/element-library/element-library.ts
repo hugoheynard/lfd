@@ -12,7 +12,7 @@ import { doorPath } from "../model/doors";
 import { PointerDrag, type PointerSpot } from "../pointer-drag/pointer-drag";
 
 /** Ce qu'on peut poser dans un espace, en plus des tables. */
-export type FloorElement = "door";
+export type FloorElement = "door" | "partition";
 
 export interface ElementSpot {
   readonly element: FloorElement;
@@ -41,7 +41,10 @@ export class ElementLibrary {
   readonly cancelled = output();
   readonly added = output<FloorElement>();
 
-  protected readonly elements = [{ element: "door" as const, label: "Porte", icon: doorPath(90) }];
+  protected readonly elements = [
+    { element: "door" as const, label: "Porte", icon: `${doorPath(90)}M-55 0H-45M45 0H55` },
+    { element: "partition" as const, label: "Cloison", icon: "M-45 40H45" },
+  ];
   protected readonly held = signal<(PointerSpot & { readonly label: string }) | null>(null);
 
   protected carry(element: FloorElement, label: string, spot: PointerSpot): void {

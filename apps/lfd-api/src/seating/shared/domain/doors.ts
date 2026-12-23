@@ -1,19 +1,24 @@
 import { InvalidDoorError, TooManyDoorsError } from "./layout-errors.js";
+import { lengthOf, type Partition } from "./partitions.js";
 import type { Floor } from "./table-layout.js";
 
 export const WALLS = ["top", "right", "bottom", "left"] as const;
 export type Wall = (typeof WALLS)[number];
 
-/** Une porte dans un mur ; `atCm` : son milieu, depuis le coin gauche ou haut du mur. */
+/** Une porte dans un mur ou une cloison ; `atCm` : son milieu, depuis le début du mur. */
 export interface Door {
   readonly name: string;
-  readonly wall: Wall;
+  /** Un mur, ou le numéro d'une cloison. */
+  readonly wall: Wall | number;
   readonly atCm: number;
   readonly widthCm: number;
+  /** Sur une cloison : elle s'ouvre de l'autre côté. */
+  readonly flipped: boolean;
 }
 
 /** Un sol et ce qui est pris dans ses murs. */
 export interface DecoratedFloor extends Floor {
+  readonly partitions: readonly Partition[];
   readonly doors: readonly Door[];
 }
 
@@ -28,14 +33,23 @@ const MAX_DOORS = 40;
  * @throws {TooManyDoorsError}
  * @throws {InvalidDoorError}
  */
-export function checkedDoors(doors: readonly Door[], floor: Floor): readonly Door[] {
+export function checkedDoors(
+  doors: readonly Door[],
+  floor: Floor,
+  partitions: readonly Partition[],
+): readonly Door[] {
   if (doors.length > MAX_DOORS) {
     throw new TooManyDoorsError(MAX_DOORS);
   }
-  return doors.map((door, index) => checkedDoor(door, index + 1, floor));
+  return doors.map((door, index) => checkedDoor(door, index + 1, floor, partitions));
 }
 
-function checkedDoor(door: Door, rank: number, floor: Floor): Door {
+function checkedDoor(
+  door: Door,
+  rank: number,
+  floor: Floor,
+  partitions: readonly Partition[],
+): Door {
   const { wall, atCm, widthCm } = door;
   const name = door.name.trim();
   const refuse = (rule: string): never => {
@@ -47,15 +61,34 @@ function checkedDoor(door: Door, rank: number, floor: Floor): Door {
   if (!Number.isSafeInteger(widthCm) || widthCm < WIDTH.min || widthCm > WIDTH.max) {
     refuse(`sa largeur va de ${String(WIDTH.min)} à ${String(WIDTH.max)} centimètres.`);
   }
-  const wallCm = wall === "top" || wall === "bottom" ? floor.widthCm : floor.lengthCm;
+  const wallCm = wallLength(wall, floor, partitions);
+  if (wallCm === null) {
+    return refuse("sa cloison n'existe plus. Retirez la porte, ou posez-la ailleurs.");
+  }
   if (!Number.isSafeInteger(atCm) || 2 * atCm < widthCm || 2 * atCm + widthCm > 2 * wallCm) {
     refuse("elle dépasse de son mur. Déplacez-la, ou réduisez sa largeur.");
   }
-  return { name, wall, atCm, widthCm };
+  // Dans un mur, elle s'ouvre toujours vers l'intérieur.
+  return { name, wall, atCm, widthCm, flipped: typeof wall === "number" && door.flipped };
+}
+
+/** `null` : une cloison inconnue. */
+function wallLength(
+  wall: Wall | number,
+  floor: Floor,
+  partitions: readonly Partition[],
+): number | null {
+  if (typeof wall === "number") {
+    const partition = partitions.find(({ number }) => number === wall);
+    return partition === undefined ? null : lengthOf(partition);
+  }
+  return wall === "top" || wall === "bottom" ? floor.widthCm : floor.lengthCm;
 }
 
 export function sameDoors(a: readonly Door[], b: readonly Door[]): boolean {
   const plain = (doors: readonly Door[]) =>
-    JSON.stringify(doors.map(({ name, wall, atCm, widthCm }) => [name, wall, atCm, widthCm]));
+    JSON.stringify(
+      doors.map(({ name, wall, atCm, widthCm, flipped }) => [name, wall, atCm, widthCm, flipped]),
+    );
   return plain(a) === plain(b);
 }

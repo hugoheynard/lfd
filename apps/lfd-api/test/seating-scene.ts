@@ -86,6 +86,7 @@ export function drawRoom(
       name: "Grande salle",
       maxAttendance: null,
       doors: [],
+      partitions: [],
       widthCm: 2_000,
       lengthCm: 1_000,
       tables,

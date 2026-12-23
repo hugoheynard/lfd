@@ -28,6 +28,7 @@ describe('RoomEditor', () => {
       widthCm: 1250,
       lengthCm: 800,
       doors: [],
+      partitions: [],
       tables: [layout(1)],
     });
   });
@@ -58,7 +59,7 @@ describe('RoomEditor', () => {
     const { editor } = await render(room());
     const press = (shiftKey: boolean) =>
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, shiftKey }));
-    editor.set({ doors: [{ name: '', wall: 'top', atCm: 500, widthCm: 90 }] });
+    editor.set({ doors: [{ name: '', wall: 'top', atCm: 500, widthCm: 90, flipped: false }] });
     editor.add(layout(2));
     press(false);
     expect(editor.draft().tables).toHaveLength(1);

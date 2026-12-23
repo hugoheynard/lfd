@@ -1,0 +1,47 @@
+:host {
+  outline: none;
+}
+
+.partition {
+  outline: none;
+}
+
+/* Une cloison est fine : on l'attrape plus large qu'elle n'est. */
+.grip {
+  stroke: transparent;
+}
+
+.body {
+  stroke: var(--fold-color-text-muted);
+  stroke-linecap: square;
+}
+
+.selected .body,
+.ghost {
+  stroke: var(--fold-color-primary);
+}
+
+.partition:focus-visible .body {
+  stroke: var(--fold-color-primary-strong);
+  stroke-width: 16;
+}
+
+/* Le tireté dit qu'elle n'est pas encore posée. */
+.ghost {
+  stroke-dasharray: 16 10;
+  pointer-events: none;
+}
+
+.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: crosshair;
+  touch-action: none;
+}

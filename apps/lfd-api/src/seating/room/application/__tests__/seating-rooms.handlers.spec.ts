@@ -22,6 +22,7 @@ const DRAWING = {
   name: "Grande salle",
   maxAttendance: null,
   doors: [],
+  partitions: [],
   ...FLOOR,
   tables: [table()],
 };

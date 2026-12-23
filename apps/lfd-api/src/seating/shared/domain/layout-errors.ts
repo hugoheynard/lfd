@@ -29,6 +29,27 @@ export class TooManyDoorsError extends BusinessError {
   }
 }
 
+export class InvalidPartitionError extends DomainError {
+  constructor(message: string) {
+    super("seating.partition.invalid", message);
+  }
+}
+
+export class PartitionNumberTakenError extends BusinessError {
+  constructor(number: number) {
+    super(
+      "seating.partition.number_taken",
+      `Deux cloisons portent le numéro ${String(number)} : rechargez l'espace, puis refaites votre changement.`,
+    );
+  }
+}
+
+export class TooManyPartitionsError extends BusinessError {
+  constructor(max: number) {
+    super("seating.partition.too_many", `Un espace a ${String(max)} cloisons au plus.`);
+  }
+}
+
 export class TableNumberTakenError extends BusinessError {
   constructor(number: number) {
     super(

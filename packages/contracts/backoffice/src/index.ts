@@ -3147,6 +3147,7 @@ export type {
   SeatingBookingView,
   SeatingCategoryView,
   SeatingDoor,
+  SeatingPartition,
   SeatingGuestView,
   SeatingPartyView,
   SeatingPlanLookupView,

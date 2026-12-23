@@ -47,6 +47,7 @@ async function space(venueId: string, name: string, maxAttendance: number | null
       name,
       maxAttendance,
       doors: [],
+      partitions: [],
       widthCm: 1_000,
       lengthCm: 1_000,
       tables: [],

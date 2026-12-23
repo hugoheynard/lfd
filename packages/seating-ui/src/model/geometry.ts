@@ -235,7 +235,7 @@ export function halfExtentOf(table: Footprint): FloorPoint {
 
 /** Le centre le plus proche qui garde la table entre les murs, en centimètres entiers. */
 export function insideRoom(
-  table: SeatingTableLayout,
+  table: Footprint,
   { xCm, yCm }: FloorPoint,
   room: FloorSize,
 ): FloorPoint {

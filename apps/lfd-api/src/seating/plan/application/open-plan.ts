@@ -67,13 +67,14 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     const granted = await this.walls.subject(ref, staffUserId);
     await this.assertNothingToCarry(granted);
     const { subject } = granted;
-    const { widthCm, lengthCm, doors, tables } = await this.floorOf(opening, subject);
+    const { widthCm, lengthCm, doors, partitions, tables } = await this.floorOf(opening, subject);
     const plan = SeatingPlan.open(
       {
         subject: ref,
         widthCm,
         lengthCm,
         doors,
+        partitions,
         tables: tables.map((table) => ({ ...table, id: this.ids.next() })),
         seatedCategoryIds: opening.seatedCategoryIds,
       },
@@ -115,7 +116,7 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     { place }: SeatingSubject,
   ): Promise<DecoratedFloor & { readonly tables: readonly TableLayout[] }> {
     if (roomId === null) {
-      return { widthCm, lengthCm, doors: [], tables: [] };
+      return { widthCm, lengthCm, doors: [], partitions: [], tables: [] };
     }
     const room = await this.rooms.one(roomId);
     if (room === null || room.place.type !== place?.type || room.place.id !== place.id) {

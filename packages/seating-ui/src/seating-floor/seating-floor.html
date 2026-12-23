@@ -34,13 +34,26 @@
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
     <g
+      lfdFloorPartitions
+      [room]="room()"
+      [editable]="decorEditable() && editable()"
+      [selectedNumber]="selectedPartition()"
+      [preview]="partitionPreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (partitionSelected)="partitionSelected.emit($event)"
+      (partitionDragged)="draggedPartition.set($event)"
+      (partitionMoved)="partitionMoved.emit($event)"
+    />
+    <g
       lfdFloorDoors
       [doors]="doors()"
       [room]="room()"
-      [editable]="doorsEditable() && editable()"
+      [editable]="decorEditable() && editable()"
       [selectedIndex]="selectedDoor()"
       [preview]="doorPreview()"
-      [pointAt]="followDoor"
+      [pointAt]="followPointer"
       [magnetFor]="magnetFor"
       [labelSize]="labelSize()"
       (doorSelected)="doorSelected.emit($event)"

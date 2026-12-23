@@ -74,7 +74,8 @@
     live
     decorates
     [doors]="draft().doors"
-    (doorsChanged)="set({ doors: $event })"
+    [partitions]="draft().partitions"
+    (decorChanged)="set($event)"
     [models]="models()"
     [widthCm]="size().widthCm"
     [lengthCm]="size().lengthCm"

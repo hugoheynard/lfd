@@ -17,6 +17,7 @@ const drawing = (over: Partial<RoomDrawing> = {}): RoomDrawing => ({
   maxAttendance: null,
   ...FLOOR,
   doors: [],
+  partitions: [],
   tables: [table({ number: 2 }), table({ number: 1 })],
   ...over,
 });
@@ -44,7 +45,9 @@ describe("une salle", () => {
 
   it("une porte ajoutée est une correction ; un mur raccourci la refuse", () => {
     const room = draw();
-    const doors = [{ name: "Entrée", wall: "bottom", atCm: 900, widthCm: 90 }] as const;
+    const doors = [
+      { name: "Entrée", wall: "bottom", atCm: 900, widthCm: 90, flipped: false },
+    ] as const;
     expect(room.correct(drawing({ doors }), 1)).toBe(true);
     expect(room.correct(drawing({ doors }), 1)).toBe(false);
     expect(() => room.correct(drawing({ doors, widthCm: 920 }), 2)).toThrow(InvalidDoorError);

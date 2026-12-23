@@ -64,6 +64,7 @@ const ROOM = SeatingRoom.draw(
     name: "Grande salle",
     maxAttendance: null,
     doors: [],
+    partitions: [],
     ...FLOOR,
     tables: [table({ number: 1 }), table({ number: 2 })],
   },

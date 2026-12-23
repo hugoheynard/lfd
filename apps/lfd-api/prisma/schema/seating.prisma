@@ -16,6 +16,8 @@ model SeatingRoom {
   lengthCm   Int       @map("length_cm")
   /// Les portes (`SeatingDoor[]`), relues et validées par l'agrégat.
   doors      Json      @default("[]")
+  /// Les cloisons (`SeatingPartition[]`).
+  partitions Json @default("[]")
   /// Les tables du modèle (`SeatingTableLayout[]`), relues et validées par l'agrégat.
   tables     Json
   /// Une salle ne s'efface pas, elle s'archive.
@@ -60,6 +62,8 @@ model SeatingPlan {
   lengthCm           Int      @map("length_cm")
   /// Les portes de l'espace copié (`SeatingDoor[]`).
   doors              Json     @default("[]")
+  /// Les cloisons (`SeatingPartition[]`).
+  partitions Json @default("[]")
   /// Les catégories de convives qui s'assoient.
   seatedCategoryIds  String[] @map("seated_category_ids")
   servesMeal         Boolean  @default(false) @map("serves_meal")

@@ -59,10 +59,23 @@ export type SeatingWall = "top" | "right" | "bottom" | "left";
 export interface SeatingDoor {
   /** Vide : l'écran dit « Porte » et son rang. */
   readonly name: string;
-  readonly wall: SeatingWall;
-  /** Le milieu de la porte, depuis le coin gauche du mur, ou depuis son coin haut. */
+  /** Un mur de l'espace, ou le numéro d'une cloison. */
+  readonly wall: SeatingWall | number;
+  /** Le milieu de la porte, depuis le début du mur : à gauche, en haut, ou celui de la cloison. */
   readonly atCm: number;
   readonly widthCm: number;
+  /** Sur une cloison : elle s'ouvre de l'autre côté. Toujours faux dans un mur. */
+  readonly flipped: boolean;
+}
+
+/** **Une cloison** droite, d'un point à l'autre. Longueurs en centimètres. */
+export interface SeatingPartition {
+  /** Unique dans l'espace : une porte désigne sa cloison par lui. */
+  readonly number: number;
+  readonly startXCm: number;
+  readonly startYCm: number;
+  readonly endXCm: number;
+  readonly endYCm: number;
 }
 
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */
@@ -104,6 +117,7 @@ export interface SeatingRoomView {
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
   readonly tables: readonly SeatingTableLayout[];
   readonly archived: boolean;
   readonly version: number;
@@ -163,6 +177,7 @@ export interface SeatingPlanView {
   readonly lengthCm: number;
   /** Copiées de l'espace à l'ouverture du plan. */
   readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
   readonly categories: readonly SeatingCategoryView[];
   readonly seatedCategoryIds: readonly string[];
   readonly servesMeal: boolean;
@@ -238,6 +253,7 @@ export interface DrawSeatingRoomPayload {
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
   readonly tables: readonly SeatingTableLayout[];
 }
 

@@ -111,22 +111,22 @@ describe('FloorDesigner', () => {
     });
   });
 
-  const DOOR = { name: '', wall: 'top', atCm: 500, widthCm: 90 } as const;
+  const DOOR = { name: '', wall: 'top', atCm: 500, widthCm: 90, flipped: false } as const;
 
   async function decorating(doors: readonly SeatingDoor[] = [DOOR]) {
     layOutFloor();
     const held = await render();
-    const doorsChanged = vi.fn();
-    held.designer.doorsChanged.subscribe(doorsChanged);
+    const decorChanged = vi.fn();
+    held.designer.decorChanged.subscribe(decorChanged);
     held.fixture.componentRef.setInput('decorates', true);
     held.fixture.componentRef.setInput('live', true);
     held.fixture.componentRef.setInput('doors', doors);
     await held.fixture.whenStable();
-    return { ...held, doorsChanged };
+    return { ...held, decorChanged };
   }
 
   it('une porte se glisse de la bibliothèque jusqu’au mur le plus proche', async () => {
-    const { fixture, root, doorsChanged } = await decorating([]);
+    const { fixture, root, decorChanged } = await decorating([]);
     const element = pick(root, '[data-element="door"]');
     element.dispatchEvent(pointer('pointerdown', 0, 0));
     element.dispatchEvent(pointer('pointermove', 980, 400));
@@ -134,14 +134,14 @@ describe('FloorDesigner', () => {
     expect(root.querySelector('[data-door-preview]')).not.toBeNull();
     element.dispatchEvent(pointer('pointerup', 980, 400));
     await fixture.whenStable();
-    expect(doorsChanged).toHaveBeenCalledExactlyOnceWith([
-      { name: '', wall: 'right', atCm: 400, widthCm: 90 },
-    ]);
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({
+      doors: [{ name: '', wall: 'right', atCm: 400, widthCm: 90, flipped: false }],
+    });
     expect(root.querySelector('[data-door-preview]')).toBeNull();
   });
 
   it('lâchée hors du plan, ou abandonnée, elle ne se pose pas', async () => {
-    const { root, doorsChanged } = await decorating([]);
+    const { root, decorChanged } = await decorating([]);
     const element = pick(root, '[data-element="door"]');
     element.dispatchEvent(pointer('pointerdown', 0, 0));
     element.dispatchEvent(pointer('pointerup', 5000, 5000));
@@ -149,30 +149,32 @@ describe('FloorDesigner', () => {
     element.dispatchEvent(pointer('pointermove', 500, 20));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     element.dispatchEvent(pointer('pointerup', 500, 20));
-    expect(doorsChanged).not.toHaveBeenCalled();
+    expect(decorChanged).not.toHaveBeenCalled();
   });
 
   it('une porte posée se glisse d’un mur à l’autre, et se pousse aux flèches', async () => {
-    const { root, doorsChanged } = await decorating();
+    const { root, decorChanged } = await decorating();
     const door = pick(root, '[data-door="0"]');
     door.dispatchEvent(pointer('pointerdown', 500, 0));
     door.dispatchEvent(pointer('pointermove', 10, 300));
     door.dispatchEvent(pointer('pointerup', 10, 300));
-    expect(doorsChanged).toHaveBeenLastCalledWith([{ ...DOOR, wall: 'left', atCm: 300 }]);
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      doors: [{ ...DOOR, wall: 'left', atCm: 300 }],
+    });
     door.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    expect(doorsChanged).toHaveBeenLastCalledWith([{ ...DOOR, atCm: 510 }]);
+    expect(decorChanged).toHaveBeenLastCalledWith({ doors: [{ ...DOOR, atCm: 510 }] });
   });
 
   it('Suppr retire la porte choisie, pas quand on écrit dans un champ', async () => {
-    const { fixture, designer, root, removed, doorsChanged } = await decorating();
+    const { fixture, designer, root, removed, decorChanged } = await decorating();
     designer.selectDoor(0);
     await fixture.whenStable();
     const press = (target: EventTarget) =>
       target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
     press(pick(root, 'lfd-door-form input'));
-    expect(doorsChanged).not.toHaveBeenCalled();
+    expect(decorChanged).not.toHaveBeenCalled();
     press(pick(root, '[data-door="0"]'));
-    expect(doorsChanged).toHaveBeenCalledExactlyOnceWith([]);
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({ doors: [] });
     expect(removed).not.toHaveBeenCalled();
   });
 
@@ -182,5 +184,70 @@ describe('FloorDesigner', () => {
     await fixture.whenStable();
     expect(pick(root, '[data-door="0"]').getAttribute('role')).toBe('img');
     expect(root.querySelector('lfd-element-library')).toBeNull();
+  });
+
+  const WALL = { number: 1, startXCm: 200, startYCm: 600, endXCm: 600, endYCm: 600 };
+
+  async function walled() {
+    const held = await decorating([{ ...DOOR, wall: 1, atCm: 300 }]);
+    held.fixture.componentRef.setInput('partitions', [WALL]);
+    await held.fixture.whenStable();
+    return held;
+  }
+
+  it('une cloison se glisse de la bibliothèque, et s’aimante au mur', async () => {
+    const { root, decorChanged } = await decorating([]);
+    const element = pick(root, '[data-element="partition"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 105, 600));
+    element.dispatchEvent(pointer('pointerup', 105, 600));
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({
+      partitions: [{ number: 1, startXCm: 0, startYCm: 600, endXCm: 200, endYCm: 600 }],
+    });
+  });
+
+  it('un bout étiré la raccourcit ; sa porte reste entre ses bouts', async () => {
+    const { fixture, designer, root, decorChanged } = await walled();
+    designer.selectPartition(1);
+    await fixture.whenStable();
+    const handle = pick(root, '[data-handle="end"]');
+    handle.dispatchEvent(pointer('pointerdown', 600, 600));
+    handle.dispatchEvent(pointer('pointermove', 400, 604));
+    handle.dispatchEvent(pointer('pointerup', 400, 604));
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({
+      partitions: [{ ...WALL, endXCm: 400 }],
+      doors: [{ ...DOOR, wall: 1, atCm: 155 }],
+    });
+  });
+
+  it('Échap abandonne le glisser d’une cloison, sans rien enregistrer', async () => {
+    const { fixture, root, decorChanged } = await walled();
+    const wall = pick(root, '[data-partition="1"]');
+    wall.dispatchEvent(pointer('pointerdown', 400, 600));
+    wall.dispatchEvent(pointer('pointermove', 400, 500));
+    await fixture.whenStable();
+    expect(wall.querySelector('.body')?.getAttribute('y1')).toBe('500');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(wall.querySelector('.body')?.getAttribute('y1')).toBe('600');
+    wall.dispatchEvent(pointer('pointerup', 400, 500));
+    expect(decorChanged).not.toHaveBeenCalled();
+  });
+
+  it('retirée, elle emporte ses portes, en une seule étape', async () => {
+    const { designer, decorChanged } = await walled();
+    designer.removePartition(1);
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({ partitions: [], doors: [] });
+  });
+
+  it('une porte se pose sur la cloison, ouverte du côté du pointeur', async () => {
+    const { root, decorChanged } = await walled();
+    const element = pick(root, '[data-element="door"]');
+    element.dispatchEvent(pointer('pointerdown', 0, 0));
+    element.dispatchEvent(pointer('pointermove', 300, 580));
+    element.dispatchEvent(pointer('pointerup', 300, 580));
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      doors: [expect.anything(), { ...DOOR, wall: 1, atCm: 100, flipped: true }],
+    });
   });
 });

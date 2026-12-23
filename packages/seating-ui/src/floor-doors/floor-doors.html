@@ -1,20 +1,19 @@
-@for (item of drawn(); track $index) {
+@for (item of drawn(); track item.index) {
 <svg:g
   class="door"
-  [class.selected]="$index === selectedIndex()"
+  [class.selected]="item.index === selectedIndex()"
   [class.movable]="editable()"
   [attr.role]="editable() ? 'button' : 'img'"
   [attr.tabindex]="editable() ? 0 : null"
   [attr.aria-label]="item.name + ', ' + item.widthCm + ' centimètres'"
-  [attr.aria-pressed]="editable() ? $index === selectedIndex() : null"
+  [attr.aria-pressed]="editable() ? item.index === selectedIndex() : null"
   [attr.transform]="item.transform"
-  (pointerdown)="grab($event, item.door, $index)"
+  (pointerdown)="grab($event, item.door, item.index)"
   (pointermove)="drag($event)"
   (pointerup)="release($event)"
   (pointercancel)="abandon()"
-  (keydown.escape)="abandon()"
-  (keydown)="pressKey($event, item.door, $index)"
-  [attr.data-door]="$index"
+  (keydown)="pressKey($event, item.door, item.index)"
+  [attr.data-door]="item.index"
 >
   <svg:rect
     class="grip"

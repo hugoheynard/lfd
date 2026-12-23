@@ -13,7 +13,6 @@
   >
     <svg class="icon" viewBox="-55 -12 110 110" aria-hidden="true">
       <path [attr.d]="item.icon" />
-      <path d="M-55 0H-45M45 0H55" />
     </svg>
     <span class="label">{{ item.label }}</span>
     <fold-button-icon
@@ -25,7 +24,10 @@
     />
   </div>
   }
-  <span class="hint">Glissez un élément jusque sur le plan : une porte se colle au mur.</span>
+  <span class="hint"
+    >Glissez un élément jusque sur le plan. Une porte se colle au mur ou à la cloison la plus
+    proche.</span
+  >
 </div>
 @if (held(); as spot) { @if (!landing()) {
 <span
