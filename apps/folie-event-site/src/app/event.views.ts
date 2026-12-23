@@ -7,7 +7,7 @@
  */
 export interface PublishedEvent {
   readonly slug: string;
-  readonly status: "published" | "paused" | "cancelled";
+  readonly status: 'published' | 'paused' | 'cancelled';
   readonly title: string;
   readonly text: string | null;
   readonly posterUrl: string | null;

@@ -4,7 +4,7 @@ interface GatewayEnv {
   readonly SITE: Fetcher;
 }
 
-const API_PREFIX = "/api/lfd";
+const API_PREFIX = '/api/lfd';
 
 export default {
   fetch(request: Request, env: GatewayEnv): Promise<Response> {

@@ -1,8 +1,8 @@
-import { AngularAppEngine } from "@angular/ssr";
+import { AngularAppEngine } from '@angular/ssr';
 
-import type { PublishedEventsReader, RenderContext } from "./app/event.views";
-import { contentPolicy } from "./content-policy";
-import { servePage } from "./page-server";
+import type { PublishedEventsReader, RenderContext } from './app/event.views';
+import { contentPolicy } from './content-policy';
+import { servePage } from './page-server';
 
 interface SiteEnv {
   readonly ASSETS: Fetcher;
@@ -11,7 +11,7 @@ interface SiteEnv {
 }
 
 /** L'hôte du rendu est écrit ici, jamais lu dans la requête reçue. */
-const PUBLIC_ORIGIN = "https://folie-events.com";
+const PUBLIC_ORIGIN = 'https://folie-events.com';
 
 const angular = new AngularAppEngine();
 
@@ -23,13 +23,13 @@ async function render(path: string, env: SiteEnv): Promise<Response> {
   const context: RenderContext = { events: { find: (slug) => env.EVENTS.find(slug) } };
   const rendered = await angular.handle(new Request(`${PUBLIC_ORIGIN}${path}`), context);
   if (rendered === null) {
-    return new Response("Page introuvable", { status: 404 });
+    return new Response('Page introuvable', { status: 404 });
   }
   const html = await rendered.text();
   const page = new Response(html, rendered);
-  page.headers.set("content-security-policy", await contentPolicy(html));
-  page.headers.set("x-content-type-options", "nosniff");
-  page.headers.set("referrer-policy", "no-referrer");
+  page.headers.set('content-security-policy', await contentPolicy(html));
+  page.headers.set('x-content-type-options', 'nosniff');
+  page.headers.set('referrer-policy', 'no-referrer');
   return page;
 }
 
@@ -39,14 +39,14 @@ async function renderSafely(path: string, env: SiteEnv): Promise<Response> {
     return await render(path, env);
   } catch (error) {
     console.error(`[${path}] rendu impossible : ${String(error)}`);
-    return new Response("Page indisponible", { status: 503 });
+    return new Response('Page indisponible', { status: 503 });
   }
 }
 
 export default {
   async fetch(request: Request, env: SiteEnv, ctx: ExecutionContext): Promise<Response> {
     return servePage(request, {
-      cache: await caches.open("folie-event-pages"),
+      cache: await caches.open('folie-event-pages'),
       version: env.CF_VERSION.id,
       now: Date.now(),
       render: (path) => renderSafely(path, env),

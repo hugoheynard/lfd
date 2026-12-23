@@ -29,7 +29,12 @@ import { fileURLToPath } from "node:url";
 
 import { FAIL, OK, flag } from "./lib/report.mjs";
 
-const ROOTS = ["apps/lfc-ecommerce-frontend", "apps/lfd-backoffice-frontend", "packages"];
+const ROOTS = [
+  "apps/lfc-ecommerce-frontend",
+  "apps/lfd-backoffice-frontend",
+  "apps/folie-event-site",
+  "packages",
+];
 
 /** Les specs dont le sujet est un faux serveur. */
 export const ADMITTED = {

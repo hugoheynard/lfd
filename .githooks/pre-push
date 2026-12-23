@@ -124,6 +124,8 @@ typecheck_if_touched "apps/lfd-backoffice-frontend/" "front admin" \
   pnpm --filter lfd-backoffice-frontend exec tsc -p tsconfig.app.json --noEmit
 typecheck_if_touched "apps/lfc-ecommerce-frontend/" "front boutique" \
   pnpm --filter lfc-ecommerce-frontend exec tsc -p tsconfig.app.json --noEmit
+typecheck_if_touched "apps/folie-event-site/" "site Folie Event" \
+  pnpm --filter folie-event-site typecheck
 
 # ── Les tests que le push concerne (2026-12-05) ─────────────────────────────
 # Les specs liées aux sources changées (backend), celles des dossiers touchés

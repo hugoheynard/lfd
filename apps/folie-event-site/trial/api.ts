@@ -1,6 +1,6 @@
-import { WorkerEntrypoint } from "cloudflare:workers";
+import { WorkerEntrypoint } from 'cloudflare:workers';
 
-import type { LiveSale, PublishedEvent, PublishedEventsReader } from "../src/app/event.views";
+import type { LiveSale, PublishedEvent, PublishedEventsReader } from '../src/app/event.views';
 
 /** Bien reconnaissables : la maquette cherche ces nombres dans le HTML rendu. */
 const TRIAL_PRICE_CENTS = 4173;
@@ -16,29 +16,29 @@ const NUMBERED_SLUG = /^essai-(\d{1,3})$/u;
 function trialEvent(): PublishedEvent {
   const starts = Math.ceil(Date.now() / DAY_MS) * DAY_MS + 30 * DAY_MS + 21 * HOUR_MS;
   return {
-    slug: "soiree-d-essai",
-    status: "published",
+    slug: 'soiree-d-essai',
+    status: 'published',
     title: "La Soirée d'essai",
-    text: "Une soirée inventée pour éprouver le site. Rien ne se vend ici.",
-    posterUrl: "/affiche-essai.svg",
-    venue: { name: "Le Chalet imaginaire", line1: "1 rue des Essais", city: "Nulle-Part" },
+    text: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.',
+    posterUrl: '/affiche-essai.svg',
+    venue: { name: 'Le Chalet imaginaire', line1: '1 rue des Essais', city: 'Nulle-Part' },
     sessions: [
       {
-        id: "session-1",
+        id: 'session-1',
         doorsAt: new Date(starts - HOUR_MS).toISOString(),
         startsAt: new Date(starts).toISOString(),
         endsAt: new Date(starts + 5 * HOUR_MS).toISOString(),
       },
     ],
     ticketTypes: [
-      { id: "type-1", name: "Entrée", maxPerOrder: 6 },
-      { id: "type-2", name: "Entrée et vestiaire", maxPerOrder: 6 },
+      { id: 'type-1', name: 'Entrée', maxPerOrder: 6 },
+      { id: 'type-2', name: 'Entrée et vestiaire', maxPerOrder: 6 },
     ],
   };
 }
 
 /** `panne` joue une API qui échoue, pour éprouver la page de secours. */
-const FAILING_SLUG = "panne";
+const FAILING_SLUG = 'panne';
 
 /** Le point d'entrée nommé : lire une soirée publiée, et rien d'autre. */
 export class PublishedEvents extends WorkerEntrypoint implements PublishedEventsReader {
@@ -65,10 +65,10 @@ export default {
     }
     const sale: LiveSale = {
       ticketTypes: [
-        { id: "type-1", priceCents: TRIAL_PRICE_CENTS, remaining: TRIAL_REMAINING },
-        { id: "type-2", priceCents: TRIAL_PRICE_CENTS, remaining: 0 },
+        { id: 'type-1', priceCents: TRIAL_PRICE_CENTS, remaining: TRIAL_REMAINING },
+        { id: 'type-2', priceCents: TRIAL_PRICE_CENTS, remaining: 0 },
       ],
     };
-    return Response.json(sale, { headers: { "cache-control": "no-store" } });
+    return Response.json(sale, { headers: { 'cache-control': 'no-store' } });
   },
 };

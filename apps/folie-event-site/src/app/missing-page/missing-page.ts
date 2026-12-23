@@ -1,8 +1,8 @@
-import { Component } from "@angular/core";
-import { FoldCalloutComponent } from "fold-ng";
+import { Component } from '@angular/core';
+import { FoldCalloutComponent } from 'fold-ng';
 
 @Component({
-  selector: "app-missing-page",
+  selector: 'app-missing-page',
   imports: [FoldCalloutComponent],
   template: `
     <main>

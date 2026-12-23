@@ -12,24 +12,24 @@ const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/g
 export async function contentPolicy(html: string): Promise<string> {
   const hashes = new Set<string>();
   for (const match of html.matchAll(INLINE_SCRIPT)) {
-    const attributes = match.groups?.["attributes"] ?? "";
+    const attributes = match.groups?.['attributes'] ?? '';
     if (/\bsrc=/u.test(attributes) || /type="application\/json"/u.test(attributes)) {
       continue;
     }
-    hashes.add(await sha256(match.groups?.["body"] ?? ""));
+    hashes.add(await sha256(match.groups?.['body'] ?? ''));
   }
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...[...hashes].map((hash) => `'sha256-${hash}'`)].join(" "),
+    ["script-src 'self'", ...[...hashes].map((hash) => `'sha256-${hash}'`)].join(' '),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
-  ].join("; ");
+  ].join('; ');
 }
 
 async function sha256(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return btoa(String.fromCharCode(...new Uint8Array(digest)));
 }

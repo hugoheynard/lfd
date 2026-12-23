@@ -1,16 +1,16 @@
-import { httpResource } from "@angular/common/http";
-import { afterNextRender, Component, computed, input, signal } from "@angular/core";
+import { httpResource } from '@angular/common/http';
+import { afterNextRender, Component, computed, input, signal } from '@angular/core';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-} from "fold-ng";
+} from 'fold-ng';
 
-import type { LiveSale } from "../event.views";
-import { MissingPage } from "../missing-page/missing-page";
-import type { EventReading } from "../published-event.resolver";
-import { formatHour, formatNight, formatPrice } from "./event-format";
+import type { LiveSale } from '../event.views';
+import { MissingPage } from '../missing-page/missing-page';
+import type { EventReading } from '../published-event.resolver';
+import { formatHour, formatNight, formatPrice } from './event-format';
 
 /**
  * La page d'une soirée. Le serveur rend l'affiche, la date, le lieu et le nom
@@ -18,7 +18,7 @@ import { formatHour, formatNight, formatPrice } from "./event-format";
  * la page affichée, dans un emplacement de taille réservée.
  */
 @Component({
-  selector: "app-event-page",
+  selector: 'app-event-page',
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
@@ -26,8 +26,8 @@ import { formatHour, formatNight, formatPrice } from "./event-format";
     FoldCardComponent,
     MissingPage,
   ],
-  templateUrl: "./event-page.html",
-  styleUrl: "./event-page.scss",
+  templateUrl: './event-page.html',
+  styleUrl: './event-page.scss',
 })
 export class EventPage {
   /** Posée par le résolveur de la route. */
@@ -35,7 +35,7 @@ export class EventPage {
 
   protected readonly found = computed(() => {
     const reading = this.event();
-    return reading.kind === "found" ? reading.event : null;
+    return reading.kind === 'found' ? reading.event : null;
   });
 
   /** Faux au serveur et pendant l'hydratation : le HTML gardé n'a ni prix ni places. */
@@ -48,7 +48,7 @@ export class EventPage {
       : undefined;
   });
 
-  protected readonly saleFailed = computed(() => this.sale.status() === "error");
+  protected readonly saleFailed = computed(() => this.sale.status() === 'error');
 
   protected readonly offers = computed(() => {
     const live = this.sale.hasValue() ? this.sale.value().ticketTypes : [];
