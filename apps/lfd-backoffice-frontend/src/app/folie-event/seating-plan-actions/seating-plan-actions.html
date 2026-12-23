@@ -1,0 +1,19 @@
+<a
+  foldButton
+  emphasis="outline"
+  icon="list"
+  [routerLink]="['/folie-event/evenements', eventId(), 'seances', sessionId(), 'fiche-de-service']"
+  data-service-sheet
+>
+  Fiche de service
+</a>
+<button
+  foldButton
+  emphasis="outline"
+  icon="settings"
+  [disabled]="busy()"
+  (click)="settingsAsked.emit()"
+  data-settings
+>
+  Réglages
+</button>

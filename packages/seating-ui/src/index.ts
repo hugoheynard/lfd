@@ -8,6 +8,7 @@ export { FloorDesigner, type TableChange } from "./floor-designer/floor-designer
 export { TableForm } from "./table-form/table-form";
 export { RoomEditor } from "./room-editor/room-editor";
 export { type PartyDetachment, type PartyLock, SeatingBoard } from "./seating-board/seating-board";
+export { PartyRequests, type RequestDecision } from "./party-requests/party-requests";
 export { type SeatingDrag, UnitCard } from "./unit-card/unit-card";
 export { TableSeats } from "./table-seats/table-seats";
 export { PlacePanel, type PlacePanelData } from "./place-panel/place-panel";
@@ -28,7 +29,6 @@ export { CelebrationForm } from "./celebration-form/celebration-form";
 export {
   celebratingBookingsOf,
   type CelebratingBooking,
-  celebrationsOf,
   clockLabel,
   serviceGuestName,
 } from "./model/service-sheet";

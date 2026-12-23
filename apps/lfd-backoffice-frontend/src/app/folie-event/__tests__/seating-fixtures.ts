@@ -3,8 +3,10 @@ import type {
   SeatingAllergyOptionsView,
   SeatingBookingView,
   SeatingCelebrationView,
+  SeatingPartyRequestView,
   SeatingPartyView,
   SeatingPlanLookupView,
+  SeatingPlanSourceView,
   SeatingPlanTableView,
   SeatingPlanView,
   SeatingRoomView,
@@ -78,6 +80,7 @@ export function plan(
   bookings: readonly SeatingBookingView[],
   tables: Readonly<Record<string, SeatingTableLayout>> = { t_1: layout(1) },
   parties: readonly SeatingPartyView[] = [],
+  change: Partial<SeatingPlanView> = {},
 ): SeatingPlanView {
   const guests = bookings.flatMap((held) => held.guests);
   const views = Object.entries(tables).map(([id, table]): SeatingPlanTableView => ({
@@ -106,16 +109,55 @@ export function plan(
     tables: views,
     bookings,
     parties,
+    requests: [],
+    celebrations: [],
     capacity: views.reduce((sum, { seats }) => sum + seats, 0),
     guestCount: guests.length,
     seatedCount: guests.filter(({ seat }) => seat !== null).length,
     version: 1,
+    ...change,
   };
 }
 
-export function lookup(held: SeatingPlanView | null): SeatingPlanLookupView {
+/** La réservation `asker` veut rejoindre `target`. */
+export function request(
+  asker: string,
+  target: string,
+  change: Partial<SeatingPartyRequestView> = {},
+): SeatingPartyRequestView {
+  return {
+    id: `${asker}-${target}`,
+    bookingRef: asker,
+    bookingName: `Famille ${asker}`,
+    guestCount: 2,
+    targetBookingRef: target,
+    targetBookingName: `Famille ${target}`,
+    targetTableNumbers: [],
+    requestedAt: '2026-01-10T18:42:00.000Z',
+    ...change,
+  };
+}
+
+/** Le plan d'une autre séance, à reprendre. */
+export function source(
+  id: string,
+  change: Partial<SeatingPlanSourceView> = {},
+): SeatingPlanSourceView {
+  return {
+    subject: { type: 'folie_event_session', id },
+    label: `Soirée ${id}`,
+    carriesGuests: false,
+    tableCount: 12,
+    ...change,
+  };
+}
+
+export function lookup(
+  held: SeatingPlanView | null,
+  sources: readonly SeatingPlanSourceView[] = [],
+): SeatingPlanLookupView {
   const { label, place, categories } = held ?? plan([]);
-  return { label, place, categories, plan: held };
+  return { label, place, categories, plan: held, sources };
 }
 
 export function allergies(change: Partial<SeatingAllergiesView> = {}): SeatingAllergiesView {

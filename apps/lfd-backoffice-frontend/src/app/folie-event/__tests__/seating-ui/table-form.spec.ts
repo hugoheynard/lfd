@@ -39,6 +39,26 @@ describe('TableForm', () => {
     expect(changed).toHaveBeenCalledWith(layout(1));
   });
 
+  it('dit ce que quitter perdrait, même un champ vide ; rien une fois revenu en arrière', async () => {
+    const { form } = await render(false);
+    expect(form.unsaved()).toBeNull();
+    form.set({ seats: null });
+    expect(form.unsaved()).toEqual(expect.objectContaining({ seats: null }));
+    form.set({ seats: 4 });
+    expect(form.unsaved()).toBeNull();
+  });
+
+  it('déplacer la table garde la saisie en cours ; l’enregistrer la solde', async () => {
+    const { fixture, form } = await render(false);
+    const moved = { shape: 'rectangle', lengthCm: 80, xCm: 400 } as const;
+    form.set({ seats: 6 });
+    fixture.componentRef.setInput('table', layout(1, moved));
+    expect(form.draft().seats).toBe(6);
+    expect(form.unsaved()).not.toBeNull();
+    fixture.componentRef.setInput('table', layout(1, { ...moved, seats: 6 }));
+    expect(form.unsaved()).toBeNull();
+  });
+
   it('refuse un numéro déjà pris, et le dit', async () => {
     const { fixture, form, root, changed } = await render(true);
     form.set({ number: 2 });

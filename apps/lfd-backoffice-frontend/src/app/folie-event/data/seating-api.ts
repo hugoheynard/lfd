@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   ArchiveSeatingRoomPayload,
+  CarrySeatingPlanPayload,
   CorrectSeatingRoomPayload,
+  DecideSeatingPartyRequestPayload,
   DetachSeatingBookingPayload,
   DrawSeatingRoomPayload,
   FormSeatingPartyPayload,
@@ -84,6 +86,10 @@ export class SeatingApi {
     return this.create<void>(planPath(subject), payload);
   }
 
+  carryPlan(subject: SeatingSubjectRef, payload: CarrySeatingPlanPayload): Promise<void> {
+    return this.create<void>([...planPath(subject), 'carry'], payload);
+  }
+
   configure(subject: SeatingSubjectRef, payload: SeatingPlanSettingsPayload): Promise<void> {
     return this.put([...planPath(subject), 'settings'], payload);
   }
@@ -132,6 +138,14 @@ export class SeatingApi {
     return this.post([...planPath(subject), 'parties', partyId, 'detachments'], payload);
   }
 
+  decideRequest(
+    subject: SeatingSubjectRef,
+    requestId: string,
+    payload: DecideSeatingPartyRequestPayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'requests', requestId], payload);
+  }
+
   serviceSheet(subject: SeatingSubjectRef): Promise<SeatingServiceSheetView> {
     return firstValueFrom(
       this.http.get<SeatingServiceSheetView>(urlOf([...planPath(subject), 'service-sheet'])),
@@ -175,6 +189,7 @@ export class SeatingApi {
     body:
       | DrawSeatingRoomPayload
       | OpenSeatingPlanPayload
+      | CarrySeatingPlanPayload
       | SeatingTableLayout
       | FormSeatingPartyPayload,
   ): Promise<T> {
@@ -203,6 +218,7 @@ export class SeatingApi {
       | SeatingPlanSettingsPayload
       | SeatingTableLayout
       | LockSeatingPartyPayload
+      | DecideSeatingPartyRequestPayload
       | RecordSeatingAllergiesPayload
       | RecordSeatingCelebrationPayload,
   ): Promise<void> {

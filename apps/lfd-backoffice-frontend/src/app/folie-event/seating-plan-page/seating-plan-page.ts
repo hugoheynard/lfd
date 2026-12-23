@@ -6,25 +6,25 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type {
   MoveSeatingGuestPayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
-  SeatingCelebrationView,
   SeatingPlanLookupView,
   SeatingRoomView,
+  SeatingSubjectRef,
   SeatingTableLayout,
 } from '@lfd/backoffice-contracts';
 import {
-  celebrationsOf,
   FloorDesigner,
   type PartyDetachment,
   type PartyLock,
+  type RequestDecision,
   SeatingBoard,
   type TableChange,
 } from '@lfd/seating-ui';
@@ -41,9 +41,12 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import type { HasPendingChanges } from '../../pim/catalogue/product-form/pending-changes.guard';
 import { Gesture } from '../data/gesture';
 import { SeatingApi, sessionSubject } from '../data/seating-api';
+import { SeatingPlanActions } from '../seating-plan-actions/seating-plan-actions';
 import { SeatingPlanOpening } from '../seating-plan-opening/seating-plan-opening';
+import { SeatingPlanSources } from '../seating-plan-sources/seating-plan-sources';
 import {
   SeatingSettingsPanel,
   type SeatingSettingsPanelData,
@@ -60,6 +63,8 @@ type View = 'guests' | 'tables';
 @Component({
   selector: 'app-fe-seating-plan-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Pas de `RouterLink` : il se poserait AUSSI sur `fold-back-link`, qui a déjà le
+  // sien. Un clic partirait deux fois, et la seconde sortie passerait la garde.
   imports: [
     FloorDesigner,
     FoldBackLinkComponent,
@@ -69,14 +74,16 @@ type View = 'guests' | 'tables';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldViewToggleComponent,
-    RouterLink,
     SeatingBoard,
+    SeatingPlanActions,
     SeatingPlanOpening,
+    SeatingPlanSources,
   ],
   templateUrl: './seating-plan-page.html',
   styleUrl: './seating-plan-page.scss',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class SeatingPlanPage {
+export class SeatingPlanPage implements HasPendingChanges {
   private readonly api = inject(SeatingApi);
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
@@ -90,8 +97,6 @@ export class SeatingPlanPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly lookup = signal<SeatingPlanLookupView | null>(null);
   protected readonly rooms = signal<readonly SeatingRoomView[]>([]);
-  /** `null` : elles n'ont pas pu être lues, et l'écran le dit. */
-  protected readonly celebrations = signal<readonly SeatingCelebrationView[] | null>([]);
   protected readonly view = signal<View>('guests');
   protected readonly viewOptions = [
     { value: 'guests', label: 'Placer les convives' },
@@ -103,6 +108,10 @@ export class SeatingPlanPage {
   protected readonly outcome = signal('');
 
   protected readonly plan = computed(() => this.lookup()?.plan ?? null);
+  /** Un report reprend son plan : un neuf condamnerait l'ancien, et le serveur le refuse. */
+  protected readonly mustCarry = computed(
+    () => this.lookup()?.sources.some(({ carriesGuests }) => carriesGuests) ?? false,
+  );
   protected readonly tables = computed(() =>
     (this.plan()?.tables ?? []).map((table) => ({ ...table, key: table.id })),
   );
@@ -112,37 +121,51 @@ export class SeatingPlanPage {
   );
   private readonly subject = computed(() => sessionSubject(this.sessionId()));
 
+  private readonly designer = viewChild(FloorDesigner);
+  private readonly unsaved = computed(() => this.designer()?.unsaved() ?? null);
+  /** Une sortie a été retenue : la suivante passe, sauf si la saisie a changé depuis. */
+  private readonly warned = linkedSignal({ source: this.unsaved, computation: () => false });
+  protected readonly leaveWarned = computed(() => this.warned() && this.unsaved() !== null);
+
+  private readonly toggle = viewChild(FoldViewToggleComponent);
   private readonly refusal = viewChild('refusal', { read: ElementRef<HTMLElement> });
+  private readonly leaving = viewChild('leaving', { read: ElementRef<HTMLElement> });
 
   constructor() {
     // Le geste part souvent du bas de la page : son refus vient sous les yeux.
     effect(() => this.refusal()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+    effect(() => this.leaving()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     effect(() => {
       this.sessionId();
       untracked(() => void this.load());
     });
   }
 
+  /** La première sortie est retenue et dite ; la seconde passe. */
+  canLeave(): boolean {
+    if (this.unsaved() === null || this.warned()) {
+      return true;
+    }
+    this.warned.set(true);
+    return false;
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.unsaved() !== null) {
+      event.preventDefault();
+    }
+  }
+
   async load(): Promise<void> {
     this.state.set('loading');
     try {
       const lookup = await this.api.plan(this.subject());
-      this.celebrations.set(lookup.plan === null ? [] : await this.readCelebrations());
       this.rooms.set(await this.roomsFor(lookup));
       this.lookup.set(lookup);
       this.view.set(this.firstView(lookup));
       this.state.set('ready');
     } catch {
       this.state.set('error');
-    }
-  }
-
-  /** De la fiche, l'écran ne garde que les fêtes : les allergies ne restent pas ici. */
-  private async readCelebrations(): Promise<readonly SeatingCelebrationView[] | null> {
-    try {
-      return celebrationsOf(await this.api.serviceSheet(this.subject()));
-    } catch {
-      return null;
     }
   }
 
@@ -162,14 +185,32 @@ export class SeatingPlanPage {
     return plan !== null && plan.tables.length === 0 && this.canWrite() ? 'tables' : 'guests';
   }
 
+  /** Changer de vue ferme les réglages d'une table : c'est aussi une sortie. */
   protected showView(value: string): void {
-    this.view.set(value === 'tables' ? 'tables' : 'guests');
+    const view = value === 'tables' ? 'tables' : 'guests';
+    if (view === this.view()) {
+      return;
+    }
+    if (this.canLeave()) {
+      this.view.set(view);
+    } else {
+      // La bascule a déjà changé d'elle-même : elle revient à la vue affichée.
+      this.toggle()?.value.set(this.view());
+    }
   }
 
-  async open(payload: OpenSeatingPlanPayload): Promise<void> {
-    await this.play('Le plan de table est ouvert.', () =>
+  open(payload: OpenSeatingPlanPayload): Promise<void> {
+    return this.begin('Le plan de table est ouvert.', () =>
       this.api.openPlan(this.subject(), payload),
     );
+  }
+
+  carry(source: SeatingSubjectRef): Promise<void> {
+    return this.begin('Le plan est repris.', () => this.api.carryPlan(this.subject(), { source }));
+  }
+
+  private async begin(success: string, send: () => Promise<void>): Promise<void> {
+    await this.play(success, send);
     const lookup = this.lookup();
     if (lookup !== null) {
       this.view.set(this.firstView(lookup));
@@ -216,6 +257,13 @@ export class SeatingPlanPage {
   detach({ partyId, bookingRef }: PartyDetachment): Promise<void> {
     return this.play('Réservation détachée.', () =>
       this.api.detach(this.subject(), partyId, { bookingRef }),
+    );
+  }
+
+  decide({ requestId, accepted }: RequestDecision): Promise<void> {
+    return this.play(
+      accepted ? 'Demande acceptée. Personne n’a changé de place.' : 'Demande refusée.',
+      () => this.api.decideRequest(this.subject(), requestId, { accepted }),
     );
   }
 

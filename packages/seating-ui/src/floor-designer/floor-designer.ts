@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from "@angular/core";
 import type { SeatingTableLayout, SeatingTableShape } from "@lfd/backoffice-contracts";
 import {
@@ -95,6 +96,10 @@ export class FloorDesigner {
     this.tables().reduce((sum, { seats }) => sum + seats, 0),
   );
   protected readonly canAct = computed(() => this.editable() && !this.busy());
+
+  private readonly form = viewChild(TableForm);
+  /** Le réglage de table saisi et pas encore enregistré ; `null` : rien à perdre. */
+  readonly unsaved = computed(() => this.form()?.unsaved() ?? null);
 
   constructor() {
     keepFocus(this.busy, () => this.elementOf(".table.selected") ?? this.elementOf("[data-add]"));

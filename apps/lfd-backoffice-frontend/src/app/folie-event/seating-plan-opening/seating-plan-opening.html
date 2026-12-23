@@ -57,6 +57,7 @@
         foldButton
         type="submit"
         intent="primary"
+        [emphasis]="lookup().sources.length > 0 ? 'outline' : 'solid'"
         [disabled]="!canOpen()"
         [loading]="busy()"
         data-open

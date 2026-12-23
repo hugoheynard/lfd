@@ -66,6 +66,11 @@ export function isPlaced({ guestCount, seatedCount }: PlacementUnit): boolean {
   return seatedCount === guestCount;
 }
 
+/** Tous ses convives ont une chaise. */
+export function isSeated({ guests }: SeatingBookingView): boolean {
+  return guests.every(({ seat }) => seat !== null);
+}
+
 export function tableNumbersOf(
   plan: SeatingPlanView,
   guests: readonly SeatingGuestView[],

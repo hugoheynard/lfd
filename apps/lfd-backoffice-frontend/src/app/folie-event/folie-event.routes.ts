@@ -58,6 +58,8 @@ export const folieEventRoutes: Routes = [
   {
     path: 'evenements/:id/seances/:sessionId/plan-de-table',
     canActivate: [SEATING_READ],
+    // Un réglage de table non enregistré retient la sortie une fois.
+    canDeactivate: [pendingChangesGuard],
     title: 'Plan de table — Folie Events',
     loadComponent: () =>
       import('./seating-plan-page/seating-plan-page').then((m) => m.SeatingPlanPage),

@@ -1,6 +1,29 @@
 <div class="notices">
   <p class="summary" data-summary>{{ summary() }}</p>
-  @if (gap(); as seats) {
+  @if (plan().requests.length > 0) {
+  <lfd-party-requests
+    [requests]="plan().requests"
+    [editable]="editable()"
+    [busy]="busy()"
+    (decided)="decide($event)"
+  />
+  } @if (followUp(); as next) {
+  <fold-callout variant="success" data-gathered>
+    {{ next.title }}
+    <button
+      actions
+      foldButton
+      type="button"
+      size="sm"
+      intent="primary"
+      [disabled]="!canAct()"
+      (click)="askTables(next.bookingRefs, next.preselected)"
+      data-follow-up
+    >
+      {{ next.action }}
+    </button>
+  </fold-callout>
+  } @if (gap(); as seats) {
   <fold-callout variant="warning" data-gap>
     Il manque {{ seats }} à table pour asseoir tout le monde : ajoutez une table ou des places.
   </fold-callout>

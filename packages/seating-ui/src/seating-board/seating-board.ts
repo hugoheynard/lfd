@@ -14,9 +14,11 @@ import type {
   MoveSeatingGuestPayload,
   PlaceSeatingBookingsPayload,
   SeatingCelebrationView,
+  SeatingPartyRequestView,
   SeatingPlanView,
 } from "@lfd/backoffice-contracts";
 import {
+  FoldButtonComponent,
   FoldCalloutComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -33,6 +35,7 @@ import {
   type GuestSpot,
 } from "../guest-move-panel/guest-move-panel";
 import type { DropTarget } from "../model/geometry";
+import { followUpOf, namesLabel } from "../model/party-requests";
 import {
   celebrationTableOf,
   guestCountLabel,
@@ -51,6 +54,7 @@ import {
   unitsOf,
 } from "../model/placement";
 import { celebrationBadge } from "../model/service-sheet";
+import { PartyRequests, type RequestDecision } from "../party-requests/party-requests";
 import { PlacePanel, type PlacePanelData } from "../place-panel/place-panel";
 import type { PointerSpot } from "../pointer-drag/pointer-drag";
 import { type FloorLabels, type GuestDrop, SeatingFloor } from "../seating-floor/seating-floor";
@@ -78,11 +82,13 @@ type Side = "waiting" | "placed";
   selector: "lfd-seating-board",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldButtonComponent,
     FoldCalloutComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldSearchComponent,
     FoldViewToggleComponent,
+    PartyRequests,
     SeatingFloor,
     TableSeats,
     UnitCard,
@@ -98,14 +104,13 @@ export class SeatingBoard {
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
 
-  readonly celebrations = input<readonly SeatingCelebrationView[]>([]);
-
   readonly placed = output<PlaceSeatingBookingsPayload>();
   readonly guestMoved = output<MoveSeatingGuestPayload>();
   readonly released = output<readonly string[]>();
   readonly gathered = output<readonly string[]>();
   readonly lockChanged = output<PartyLock>();
   readonly detached = output<PartyDetachment>();
+  readonly requestDecided = output<RequestDecision>();
 
   private readonly floor = viewChild.required(SeatingFloor);
 
@@ -121,6 +126,9 @@ export class SeatingBoard {
   protected readonly carried = signal<(PointerSpot & { readonly name: string }) | null>(null);
   /** La réservation du dernier geste : le focus y revient. */
   private lastRef: string | null = null;
+  /** Le dernier geste a tranché une demande : le focus va à la suite de celle-ci. */
+  private lastWasDecision = false;
+  private readonly accepted = signal<SeatingPartyRequestView | null>(null);
 
   protected readonly canAct = computed(() => this.editable() && !this.busy());
   protected readonly tables = computed(() =>
@@ -132,9 +140,9 @@ export class SeatingBoard {
   );
 
   protected readonly celebrationByBooking = computed(
-    () => new Map(this.celebrations().map((held) => [held.bookingRef, held])),
+    () => new Map(this.plan().celebrations.map((held) => [held.bookingRef, held])),
   );
-  /** D'après les places du plan, et non celles de la fiche, lue une seule fois. */
+  /** À la table du fêté, sinon à la première de sa réservation. */
   private readonly celebrationsByTable = computed(() => {
     const byTable = new Map<string, readonly SeatingCelebrationView[]>();
     for (const booking of this.plan().bookings) {
@@ -202,8 +210,40 @@ export class SeatingBoard {
         );
   });
 
+  /** Une demande acceptée ne déplace personne : on propose de placer, tout de suite après. */
+  protected readonly followUp = computed(() => {
+    const request = this.accepted();
+    // Encore là après la relecture : le serveur a refusé.
+    if (request === null || this.plan().requests.some(({ id }) => id === request.id)) {
+      return null;
+    }
+    const next = followUpOf(this.plan(), request);
+    return next === null
+      ? null
+      : {
+          ...next,
+          title: `${namesLabel([request.bookingName, request.targetBookingName])} sont réunis. Personne n’a changé de place.`,
+          action: `${next.moves ? "Déplacer" : "Placer"} ${namesLabel(next.names)}…`,
+        };
+  });
+
   constructor() {
-    keepFocus(this.busy, () => this.lastCard() ?? this.elementOf("[data-list]"));
+    keepFocus(
+      this.busy,
+      () =>
+        (this.lastWasDecision
+          ? (this.elementOf("[data-follow-up]") ?? this.elementOf("[data-accept]"))
+          : this.lastCard()) ?? this.elementOf("[data-list]"),
+    );
+  }
+
+  protected decide(decision: RequestDecision): void {
+    const request = this.plan().requests.find(({ id }) => id === decision.requestId);
+    if (this.canAct() && request !== undefined) {
+      this.lastWasDecision = true;
+      this.accepted.set(decision.accepted ? request : null);
+      this.requestDecided.emit(decision);
+    }
   }
 
   /** La carte du dernier geste, si elle est encore dans la liste. */
@@ -369,5 +409,7 @@ export class SeatingBoard {
 
   private remember([first]: readonly string[]): void {
     this.lastRef = first ?? null;
+    this.lastWasDecision = false;
+    this.accepted.set(null);
   }
 }

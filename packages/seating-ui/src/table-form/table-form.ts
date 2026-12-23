@@ -63,7 +63,9 @@ export class TableForm {
 
   /** Une relecture qui ne change rien à la table garde la saisie en cours. */
   private readonly saved = computed(() => this.table(), { equal: sameTable });
-  readonly draft = linkedSignal(() => draftOf(this.saved()));
+  /** Déplacer la table ne touche à aucun champ : la saisie reste. */
+  private readonly savedDraft = computed(() => draftOf(this.saved()), { equal: sameDraft });
+  readonly draft = linkedSignal(() => this.savedDraft());
 
   protected readonly numberTaken = computed(() => this.taken().has(this.draft().number ?? 0));
   private readonly layout = computed(() =>
@@ -72,6 +74,16 @@ export class TableForm {
   readonly canApply = computed(() => {
     const layout = this.layout();
     return this.editable() && !this.busy() && layout !== null && !sameTable(layout, this.saved());
+  });
+
+  /** La saisie que quitter perdrait, même encore impossible à enregistrer ; sinon `null`. */
+  readonly unsaved = computed<TableDraft | null>(() => {
+    const layout = this.layout();
+    const changed =
+      layout === null
+        ? !sameDraft(this.draft(), this.savedDraft())
+        : !sameTable(layout, this.saved());
+    return this.editable() && !this.live() && changed ? this.draft() : null;
   });
 
   set(change: Partial<TableDraft>): void {
@@ -118,6 +130,17 @@ function layoutFrom(draft: TableDraft, table: SeatingTableLayout): SeatingTableL
   }
   const { xCm, yCm } = table;
   return { number, shape, xCm, yCm, widthCm, lengthCm, rotationDeg, seats };
+}
+
+function sameDraft(a: TableDraft, b: TableDraft): boolean {
+  return (
+    a.number === b.number &&
+    a.shape === b.shape &&
+    a.width === b.width &&
+    a.length === b.length &&
+    a.rotationDeg === b.rotationDeg &&
+    a.seats === b.seats
+  );
 }
 
 function sameTable(a: SeatingTableLayout, b: SeatingTableLayout): boolean {

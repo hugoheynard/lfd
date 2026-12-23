@@ -66,6 +66,29 @@ describe('SeatingApi', () => {
     await erased;
   });
 
+  it('trancher une demande part à son adresse', async () => {
+    const { api, http } = setup();
+    const decided = api.decideRequest(SESSION, 'r_1', { accepted: false });
+    const sent = http.expectOne(({ url }) =>
+      url.endsWith('/seating/plans/folie_event_session/s_1/requests/r_1'),
+    );
+    expect(sent.request.method).toBe('PUT');
+    expect(sent.request.body).toEqual({ accepted: false });
+    sent.flush(null);
+    await decided;
+  });
+
+  it('reprendre un plan part sous sa clé d’intention', async () => {
+    const { api, http } = setup();
+    const carried = api.carryPlan(SESSION, { source: sessionSubject('s_0') });
+    const sent = http.expectOne(({ url }) => url.endsWith('/s_1/carry'));
+    expect(sent.request.method).toBe('POST');
+    expect(sent.request.body).toEqual({ source: { type: 'folie_event_session', id: 's_0' } });
+    expect(sent.request.headers.get(INTENT_KEY_HEADER)).not.toBeNull();
+    sent.flush(null, { status: 204, statusText: 'No Content' });
+    await carried;
+  });
+
   it('réessayer la même création garde sa clé ; la corriger, ou recommencer, en prend une autre', async () => {
     const { api, http } = setup();
     const keys: (string | null)[] = [];

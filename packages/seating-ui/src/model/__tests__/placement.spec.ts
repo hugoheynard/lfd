@@ -77,6 +77,8 @@ function plan(
     tables,
     bookings,
     parties,
+    requests: [],
+    celebrations: [],
     capacity: tables.reduce((sum, { seats }) => sum + seats, 0),
     guestCount: bookings.reduce((sum, { guests }) => sum + guests.length, 0),
     seatedCount: 0,

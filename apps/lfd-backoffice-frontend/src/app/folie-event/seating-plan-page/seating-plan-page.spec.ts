@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import type { SeatingPlanView, StaffPermission } from '@lfd/backoffice-contracts';
+import { By } from '@angular/platform-browser';
+import { provideRouter, Router } from '@angular/router';
+import type {
+  SeatingPlanSourceView,
+  SeatingPlanView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
+import { FloorDesigner, TableForm } from '@lfd/seating-ui';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -11,8 +17,9 @@ import {
   layout,
   lookup,
   plan,
+  request,
   room,
-  serviceSheet,
+  source,
 } from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
 import { SeatingSettingsPanel } from '../seating-settings-panel/seating-settings-panel';
@@ -22,14 +29,17 @@ const WRITE: readonly StaffPermission[] = ['seating_plans:read', 'seating_plans:
 const SESSION = { type: 'folie_event_session', id: 's_1' };
 const PLACEMENT = { bookingRefs: ['A'], tableIds: ['t_1'] };
 
-async function render(held: SeatingPlanView | null, granted = WRITE) {
+async function render(
+  held: SeatingPlanView | null,
+  granted = WRITE,
+  sources: readonly SeatingPlanSourceView[] = [],
+) {
   const api = {
-    plan: vi.fn(async () => lookup(held)),
-    serviceSheet: vi.fn(async () =>
-      serviceSheet([], { unseatedCelebrations: [celebration({ surprise: true })] }),
-    ),
+    plan: vi.fn(async () => lookup(held, sources)),
     rooms: vi.fn(async () => [room(), room({ id: 'old', archived: true })]),
     openPlan: vi.fn(async () => undefined),
+    carryPlan: vi.fn(async () => undefined),
+    decideRequest: vi.fn(async () => undefined),
     place: vi.fn(async (): Promise<void> => undefined),
     addTable: vi.fn(async () => undefined),
     changeTable: vi.fn(async () => undefined),
@@ -92,20 +102,112 @@ describe('SeatingPlanPage', () => {
     expect(root.querySelector('[data-outcome]')?.textContent).toBe('');
   });
 
-  it('les célébrations de la fiche se voient sur le plan', async () => {
-    const { root } = await render(plan([booking('A', [null])]));
-    expect(root.querySelector('[data-booking="A"] [data-celebration]')?.textContent).toContain(
-      'Anniversaire, surprise',
+  it('les fêtes viennent du plan, et suivent sa relecture', async () => {
+    const guests = [booking('A', [null])];
+    const { fixture, page, root, api } = await render(plan(guests));
+    const badge = () => root.querySelector('[data-booking="A"] [data-celebration]');
+    expect(badge()).toBeNull();
+    const celebrations = [celebration({ surprise: true })];
+    api.plan.mockResolvedValue(lookup(plan(guests, undefined, [], { celebrations })));
+    await page.reread();
+    await fixture.whenStable();
+    expect(badge()?.textContent).toContain('Anniversaire, surprise');
+  });
+
+  it('accepter une demande part au serveur, et se dit', async () => {
+    const held = plan([booking('A', [null]), booking('B', [['t_1', 1]])], undefined, [], {
+      requests: [request('A', 'B', { targetTableNumbers: [1] })],
+    });
+    const { page, root, api, fixture } = await render(held);
+    expect(root.querySelector('[data-request]')?.textContent).toContain('rejoindre la table 1');
+    await page.decide({ requestId: 'A-B', accepted: true });
+    await fixture.whenStable();
+    expect(api.decideRequest).toHaveBeenCalledExactlyOnceWith(SESSION, 'A-B', { accepted: true });
+    expect(root.querySelector('[data-outcome]')?.textContent).toBe(
+      'Demande acceptée. Personne n’a changé de place.',
     );
   });
 
-  it('sans la fiche, le plan reste utilisable et le dit', async () => {
-    const { fixture, page, root, api } = await render(plan([booking('A', [null])]));
-    api.serviceSheet.mockRejectedValueOnce(new Error('réseau'));
-    await page.load();
+  it('propose de reprendre le plan d’une autre date, puis montre le plan repris', async () => {
+    const { fixture, page, root, api } = await render(null, WRITE, [source('s_0')]);
+    expect(root.querySelector('app-fe-seating-plan-sources')).not.toBeNull();
+    api.plan.mockResolvedValue(lookup(plan([])));
+    await page.carry(source('s_0').subject);
     await fixture.whenStable();
-    expect(root.querySelector('[data-celebrations-missing]')).not.toBeNull();
+    expect(api.carryPlan).toHaveBeenCalledExactlyOnceWith(SESSION, {
+      source: { type: 'folie_event_session', id: 's_0' },
+    });
     expect(root.querySelector('lfd-seating-board')).not.toBeNull();
+  });
+
+  it('d’un report, ne propose que la reprise ; d’une autre date, aussi un plan neuf', async () => {
+    const opening = (root: Element) => root.querySelector('app-fe-seating-plan-opening');
+    const report = { ...source('s_0'), carriesGuests: true };
+    expect(opening((await render(null, WRITE, [report])).root)).toBeNull();
+    TestBed.resetTestingModule();
+    const other = { ...source('s_0'), carriesGuests: false };
+    expect(opening((await render(null, WRITE, [other])).root)).not.toBeNull();
+  });
+
+  describe('un réglage de table non enregistré', () => {
+    async function edit() {
+      const shown = await render(plan([]));
+      const { fixture, root } = shown;
+      const button = (label: string) =>
+        [...root.querySelectorAll<HTMLElement>('fold-view-toggle [role="radio"]')].find((radio) =>
+          radio.textContent?.includes(label),
+        );
+      button('Arranger les tables')?.click();
+      await fixture.whenStable();
+      const designer = fixture.debugElement.query(By.directive(FloorDesigner))
+        .componentInstance as FloorDesigner;
+      designer.select('t_1');
+      await fixture.whenStable();
+      const form = fixture.debugElement.query(By.directive(TableForm))
+        .componentInstance as TableForm;
+      return { ...shown, button, form };
+    }
+
+    it('retient la sortie une fois, et l’onglet', async () => {
+      const { fixture, page, root, form } = await edit();
+      const closing = () => {
+        const event = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      expect(page.canLeave()).toBe(true);
+      expect(closing()).toBe(false);
+      form.set({ seats: 6 });
+      expect(closing()).toBe(true);
+      expect(page.canLeave()).toBe(false);
+      await fixture.whenStable();
+      expect(root.querySelector('[data-leave-warned]')).not.toBeNull();
+      expect(page.canLeave()).toBe(true);
+      // Une saisie reprise redemande.
+      form.set({ seats: 8 });
+      expect(page.canLeave()).toBe(false);
+    });
+
+    it('retient aussi le passage à « Placer les convives »', async () => {
+      const { fixture, root, form, button } = await edit();
+      form.set({ seats: 6 });
+      button('Placer les convives')?.click();
+      await fixture.whenStable();
+      expect(root.querySelector('lfd-floor-designer')).not.toBeNull();
+      expect(root.querySelector('[data-leave-warned]')).not.toBeNull();
+      expect(button('Arranger les tables')?.getAttribute('aria-checked')).toBe('true');
+      button('Placer les convives')?.click();
+      await fixture.whenStable();
+      expect(root.querySelector('lfd-seating-board')).not.toBeNull();
+    });
+  });
+
+  /** Régression : un clic sur le retour partait deux fois, et la seconde passait la garde. */
+  it('le lien de retour ne demande qu’une sortie par clic', async () => {
+    const { root } = await render(plan([]), [...WRITE, 'folie_event_programme:read']);
+    const leave = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    root.querySelector<HTMLAnchorElement>('fold-back-link a')?.click();
+    expect(leave).toHaveBeenCalledOnce();
   });
 
   it('un geste attend la relecture du précédent', async () => {

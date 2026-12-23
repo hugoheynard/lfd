@@ -9,27 +9,13 @@
   }
   <p description>{{ lookup()?.label }}</p>
   @if (plan()) {
-    <div pageActions class="actions">
-      <a
-        foldButton
-        emphasis="outline"
-        icon="list"
-        [routerLink]="['/folie-event/evenements', id(), 'seances', sessionId(), 'fiche-de-service']"
-        data-service-sheet
-      >
-        Fiche de service
-      </a>
-      <button
-        foldButton
-        emphasis="outline"
-        icon="settings"
-        [disabled]="busy()"
-        (click)="settle()"
-        data-settings
-      >
-        Réglages
-      </button>
-    </div>
+    <app-fe-seating-plan-actions
+      pageActions
+      [eventId]="id()"
+      [sessionId]="sessionId()"
+      [busy]="busy()"
+      (settingsAsked)="settle()"
+    />
   }
 
   @switch (state()) {
@@ -60,6 +46,12 @@
               (valueChange)="showView($event)"
             />
           }
+          @if (leaveWarned()) {
+            <fold-callout #leaving variant="warning" announce data-leave-warned>
+              Les réglages d’une table ne sont pas enregistrés. Enregistrez la table, ou quittez à
+              nouveau pour les abandonner.
+            </fold-callout>
+          }
           @if (view() === 'tables') {
             <lfd-floor-designer
               [widthCm]="current.widthCm"
@@ -72,15 +64,8 @@
               (removed)="removeTable($event)"
             />
           } @else {
-            @if (celebrations() === null) {
-              <fold-callout variant="warning" data-celebrations-missing>
-                Les anniversaires et autres fêtes n’ont pas pu être lus : ouvrez la fiche de
-                service.
-              </fold-callout>
-            }
             <lfd-seating-board
               [plan]="current"
-              [celebrations]="celebrations() ?? []"
               [editable]="canWrite()"
               [busy]="busy()"
               (placed)="place($event)"
@@ -89,16 +74,26 @@
               (gathered)="gather($event)"
               (lockChanged)="lock($event)"
               (detached)="detach($event)"
+              (requestDecided)="decide($event)"
             />
           }
         } @else if (canWrite()) {
           @if (lookup(); as found) {
-            <app-fe-seating-plan-opening
-              [lookup]="found"
-              [rooms]="rooms()"
-              [busy]="busy()"
-              (opened)="open($event)"
-            />
+            @if (found.sources.length > 0) {
+              <app-fe-seating-plan-sources
+                [sources]="found.sources"
+                [busy]="busy()"
+                (carried)="carry($event)"
+              />
+            }
+            @if (!mustCarry()) {
+              <app-fe-seating-plan-opening
+                [lookup]="found"
+                [rooms]="rooms()"
+                [busy]="busy()"
+                (opened)="open($event)"
+              />
+            }
           }
         } @else {
           <fold-empty-state

@@ -1,0 +1,47 @@
+<fold-callout variant="info" data-requests>
+  <div class="content">
+    <strong>{{ title() }}</strong>
+    @if (editable()) {
+    <span>Accepter réunit les réservations sans déplacer personne. Vous les placez ensuite.</span>
+    }
+    <ul class="requests">
+      @for (line of lines(); track line.id) {
+      <li class="request" [attr.data-request]="line.id">
+        <span class="words">
+          <strong>{{ line.label }}</strong>
+          <span>{{ line.who }}</span>
+        </span>
+        @if (editable()) {
+        <span class="actions">
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            intent="primary"
+            [disabled]="busy()"
+            [attr.aria-label]="'Accepter : ' + line.who"
+            (click)="decide(line.id, true)"
+            data-accept
+          >
+            Accepter
+          </button>
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="busy()"
+            [attr.aria-label]="'Refuser : ' + line.who"
+            (click)="decide(line.id, false)"
+            data-decline
+          >
+            Refuser
+          </button>
+        </span>
+        }
+      </li>
+      }
+    </ul>
+  </div>
+</fold-callout>
