@@ -24,6 +24,7 @@ import {
 } from "./invoice-invariants.js";
 import { amountDueCents, assertCardToPayDue, assertPrepayment } from "./invoice-prepayment.js";
 import {
+  assertBillingPeriod,
   assertCorrectable,
   assertDates,
   assertIssuedOrders,
@@ -96,10 +97,12 @@ export class Invoice {
       input.orders.map((order) => order.reference),
       settlementKindOf(input.paymentMeans, input.nothingDue ?? false, input.prepayment !== null),
       { requirement: input.commitmentRequirement ?? null, commitment },
+      input.buyerKind,
     );
     const orders = input.orders;
     const nothingDue = input.nothingDue ?? false;
     assertDates(input.number, input.issuedOn, input.dueOn);
+    assertBillingPeriod(input.billingPeriod);
     assertNothingDueAtIssue(number, { ...input, nothingDue }, input.vat);
     assertIssuedOrders(orders);
     assertDocumentLines(input.lines);
@@ -125,6 +128,7 @@ export class Invoice {
         ...parties,
         deliveryAddressLines: distinctDeliveryAddress(parties.buyer, input.deliveryAddressLines),
         orders: [...orders],
+        ...(input.billingPeriod === undefined ? {} : { billingPeriod: input.billingPeriod }),
         lines: [...input.lines],
         vat: input.vat,
         paymentMeans: input.paymentMeans,
@@ -216,6 +220,7 @@ export class Invoice {
   static restore(state: InvoiceState): Invoice {
     const number = InvoiceNumber.parse(state.number);
     assertDates(number, state.issuedOn, state.dueOn);
+    assertBillingPeriod(state.billingPeriod);
     assertStoredLines(state);
     assertTotals(state.number, state.lines, state.vat);
     assertPaymentMeans(state.paymentMeans);

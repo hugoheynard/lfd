@@ -1,6 +1,9 @@
 import type { Buffer } from "node:buffer";
 
-import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types.js";
+import {
+  COMPANY_BUYER_KIND,
+  type InvoiceHead,
+} from "../../../invoice/domain/entities/invoice.types.js";
 import type { InvoiceDocument } from "../entities/invoice-document.types.js";
 import {
   CONTENT_WIDTH,
@@ -65,11 +68,28 @@ function sellerLines(state: InvoiceHead): readonly string[] {
   ];
 }
 
+/**
+ * L'acheteur sous son nom. Un particulier n'a pas de SIREN : la ligne se tait. Le
+ * pays d'un acheteur ponctuel est saisi en code ; celui d'une société s'imprime
+ * comme sa fiche l'écrit.
+ */
+function buyerLinesOf({ buyer, buyerKind }: InvoiceHead): readonly string[] {
+  return [
+    buyer.legalForm,
+    ...(buyerKind === COMPANY_BUYER_KIND
+      ? buyer.billingAddressLines
+      : buyer.billingAddressLines.map(printedCountry)),
+    ...(buyer.siren === "" ? [] : [`SIREN ${buyer.siren}`]),
+    ...(buyer.vatNumber === "" ? [] : [`TVA intracommunautaire ${buyer.vatNumber}`]),
+  ].filter((line) => line !== "");
+}
+
 /** Le bloc de la pièce, aligné à droite : ce qu'un service comptable cherche d'abord. */
 function pieceLines(state: InvoiceDocument): readonly string[] {
   return [
     `N° ${state.number}`,
     `Date d'émission : ${day(state.issuedOn)}`,
+    ...billingPeriodLines(state),
     ...deliveryLines(state),
     ...dueLines(state),
     ...(state.correctedInvoiceNumber === null
@@ -78,6 +98,20 @@ function pieceLines(state: InvoiceDocument): readonly string[] {
     ...(state.creditReason === undefined ? [] : [creditReasonText(state.creditReason)]),
     ...budgetCommitmentLines(state),
   ];
+}
+
+/**
+ * « Période : du … au … » : la période du payeur, premier et dernier jour inclus,
+ * telle que la facture l'a figée ; rien sur une pièce qui n'en a pas.
+ */
+export function billingPeriodLines(state: Pick<InvoiceHead, "billingPeriod">): readonly string[] {
+  const period = state.billingPeriod;
+  if (period === undefined) {
+    return [];
+  }
+  return period.start === period.end
+    ? [`Période : le ${day(period.start)}`]
+    : [`Période : du ${day(period.start)} au ${day(period.end)}`];
 }
 
 /**
@@ -158,12 +192,7 @@ function drawParty(sheet: InvoiceSheet, party: PartyBlock, x: number, y: number)
  */
 export function drawParties(sheet: InvoiceSheet, state: InvoiceHead): void {
   const { buyer, seller } = state;
-  const buyerLines = [
-    buyer.legalForm,
-    ...buyer.billingAddressLines,
-    `SIREN ${buyer.siren}`,
-    ...(buyer.vatNumber === "" ? [] : [`TVA intracommunautaire ${buyer.vatNumber}`]),
-  ].filter((line) => line !== "");
+  const buyerLines = buyerLinesOf(state);
   const delivery = state.deliveryAddressLines ?? [];
   const top = sheet.y;
   const sellerHeight = drawParty(

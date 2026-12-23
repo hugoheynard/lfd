@@ -25,9 +25,13 @@ import { creditNoteVentilationOf } from "../domain/services/credit-note-request.
 import { settlementKindOf } from "../domain/services/invoice-request-refusals.js";
 import type { ComposedInvoiceSeller } from "../domain/services/invoice-seller-composition.js";
 import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-number.js";
+import { assertRetailXmlStands } from "../../documents/domain/services/facturx-judgement.js";
+import { admittedVatGapCents } from "../../documents/domain/services/facturx-vat-gap.js";
 
 /** Le premier rang d'une séquence : le numéro d'essai de la vérification. */
 const TRIAL_RANK = 1;
+/** L'identifiant d'un avoir d'essai : il ne s'écrit jamais. */
+const TRIAL_ID = "trial";
 
 /**
  * **Émet une facture ou un avoir** (`le-bloc-invoicing.md`, § 2) : compose
@@ -37,7 +41,9 @@ const TRIAL_RANK = 1;
  * 🔴 Tout ce qui peut refuser se juge AVANT de prendre un numéro : la pièce
  * est construite à blanc sous un numéro d'essai de la bonne année et du
  * préfixe de l'entité, et seul le rang change ensuite. Un refus levé après
- * la numérotation avorterait la transaction de l'appelant.
+ * la numérotation avorterait la transaction de l'appelant. La pièce d'une vente
+ * à un particulier va plus loin : son XML complet se juge aussi
+ * (`assertRetailXmlStands`).
  *
  * Une facture (380) écrit son fait durable `invoice.issued` : il fait rendre
  * le PDF puis partir « Votre facture FA-… », seulement si la transaction est
@@ -63,10 +69,13 @@ export class InvoiceIssuer extends Invoices {
    *
    * @throws {InvoiceRequestRefusedError} les refus des parties, par codes.
    * @throws ce que l'agrégat refuse d'autre (dates, lignes, totaux).
+   * @throws {InvoiceXmlInconsistentError} le XML d'une vente à un particulier ne tient pas.
    */
   async check(request: InvoiceRequest): Promise<void> {
     await this.uow.run(async () => {
-      this.draft(request, await this.sellerOf(request.legalEntityId), trialNumberOf);
+      assertRetailXmlStands(
+        this.draft(request, await this.sellerOf(request.legalEntityId), trialNumberOf),
+      );
     });
   }
 
@@ -110,7 +119,7 @@ export class InvoiceIssuer extends Invoices {
     const at = this.clock.now();
     return this.uow.run(async () => {
       const seller = await this.sellerOf(request.legalEntityId);
-      build(seller, trialNumberOf);
+      assertRetailXmlStands(build(seller, trialNumberOf));
       const number = await this.numbering.next(request.legalEntityId, request.issuedOn);
       const invoice = build(seller, () => number);
       await this.invoices.insert(invoice);
@@ -134,12 +143,9 @@ export class InvoiceIssuer extends Invoices {
       request.part,
     );
     const at = this.clock.now();
-    return this.uow.run(async () => {
-      const legalEntityId = request.corrected.toState().legalEntityId;
-      const number = await this.numbering.next(legalEntityId, request.issuedOn);
-      // L'identifiant n'est tiré que pour un avoir qui s'émet.
-      const note = Invoice.creditNote({
-        id: this.ids.next(),
+    const noteOf = (id: string, number: InvoiceNumber): Invoice =>
+      Invoice.creditNote({
+        id,
         number,
         issuedOn: request.issuedOn,
         corrected: request.corrected,
@@ -148,6 +154,17 @@ export class InvoiceIssuer extends Invoices {
         lines: ventilation.lines,
         vat: ventilation.vat,
       });
+    return this.uow.run(async () => {
+      if (admittedVatGapCents(request.corrected.toState()) !== undefined) {
+        assertRetailXmlStands(
+          noteOf(TRIAL_ID, trialNumberAfter(request)),
+          request.priorCreditNotes.length,
+        );
+      }
+      const legalEntityId = request.corrected.toState().legalEntityId;
+      const number = await this.numbering.next(legalEntityId, request.issuedOn);
+      // L'identifiant n'est tiré que pour un avoir qui s'émet.
+      const note = noteOf(this.ids.next(), number);
       await this.invoices.insert(note);
       await this.events.publishTraced(new CreditNoteIssuedEvent(note, at));
       await this.durable.publish(new CreditNoteIssuedFact(note.id).durableFact());
@@ -217,4 +234,10 @@ function yearOf(issuedOn: string): number {
 /** Un numéro d'essai : la bonne année, le préfixe de l'entité, le premier rang. */
 function trialNumberOf(prefix: string, year: number): InvoiceNumber {
   return InvoiceNumber.compose(prefix, year, TRIAL_RANK);
+}
+
+/** Le numéro d'essai d'un avoir : jamais celui de la facture qu'il corrige. */
+function trialNumberAfter(request: CreditNoteRequest): InvoiceNumber {
+  const corrected = InvoiceNumber.parse(request.corrected.number);
+  return InvoiceNumber.compose(corrected.prefix, yearOf(request.issuedOn), corrected.sequence + 1);
 }

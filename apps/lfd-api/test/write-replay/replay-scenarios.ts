@@ -29,6 +29,7 @@ import { PRICING_SCENARIOS } from "./pricing-scenarios.js";
 import { PRODUCTION_SCENARIOS } from "./production-scenarios.js";
 import { PRODUCTION_STEPS_SCENARIOS } from "./production-steps-scenarios.js";
 import { REPORTING_SCENARIOS } from "./reporting-scenarios.js";
+import { RETAIL_SALES_SCENARIOS } from "./retail-sales-scenarios.js";
 import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
@@ -75,6 +76,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...PRODUCTION_SCENARIOS,
   ...PRODUCTION_STEPS_SCENARIOS,
   ...REPORTING_SCENARIOS,
+  ...RETAIL_SALES_SCENARIOS,
   ...REVIEW_SCENARIOS,
   ...SETTINGS_SCENARIOS,
 };

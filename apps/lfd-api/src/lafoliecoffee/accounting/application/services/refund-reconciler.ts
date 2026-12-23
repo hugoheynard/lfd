@@ -9,6 +9,7 @@ import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import { GroupedRefundOrderMissingError } from "../../domain/errors/card-invoice-errors.js";
 import { RefundNotCreditedEvent } from "../../domain/events/refund-not-credited.event.js";
 import { CardInvoicingReader } from "../../domain/ports/card-invoicing.reader.js";
+import type { OrderCreditNotes } from "../../domain/ports/order-credit-notes.js";
 import { OrderInvoicesReader } from "../../domain/ports/order-invoices.reader.js";
 import {
   RefundCreditLinks,
@@ -34,6 +35,12 @@ import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invo
  * réussi constaté, **sous le verrou de la commande** que l'appelant a pris :
  * il rattrape donc aussi un remboursement noté avant le retrait.
  *
+ * **La vente à un particulier** (`plan-factures-des-particuliers.md`, § 2.4) :
+ * sa facture, établie sur demande, reprend la vente telle qu'enregistrée. Chaque
+ * mouvement de la vente appelle donc son avoir, du montant exact du mouvement —
+ * un ajustement d'après la vente compris ; ceux d'avant, que la vente a
+ * absorbés, n'en appellent pas.
+ *
  * Un remboursement d'**ajustement** (plan M2, §6.1, lot P1.c — la baisse, S1)
  * n'appelle pas d'avoir : la facture est faite sur le montant baissé. Il est
  * rapproché quand même (`refund_credit`, `reason = adjustment`), pour ne plus
@@ -56,7 +63,7 @@ import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invo
  * par ce que toute la facture porte, avoirs de toutes ses commandes comptés.
  */
 @Injectable()
-export class RefundReconciler {
+export class RefundReconciler implements OrderCreditNotes {
   constructor(
     private readonly invoices: OrderInvoicesReader,
     private readonly refunds: RefundsToCreditReader,
@@ -87,14 +94,8 @@ export class RefundReconciler {
     const orders = await this.citedOf(invoice, orderId);
     let issued = 0;
     for (const refund of pending) {
-      const part =
-        share === null
-          ? null
-          : orderCreditablePart(
-              share,
-              notes.map((note) => note.toState().vat),
-            );
-      if (part !== null && refund.amountCents > part.totalCents) {
+      const { part, amountCents } = creditedBy(refund, share, notes);
+      if (part !== null && amountCents > part.totalCents) {
         await this.signal(orderId, invoice, refund, "exceeds_invoice");
         continue;
       }
@@ -103,7 +104,7 @@ export class RefundReconciler {
         corrected: invoice,
         priorCreditNotes: allNotes,
         orders,
-        amountCents: refund.amountCents,
+        amountCents,
         ...(part === null ? {} : { part }),
       });
       if (outcome.kind === "not_credited") {
@@ -178,7 +179,10 @@ export class RefundReconciler {
   ): Promise<readonly CreditableRefund[]> {
     const credited: CreditableRefund[] = [];
     for (const refund of refunds) {
-      if (refund.nature === "adjustment") {
+      if (refund.retail?.kind === "untracked") {
+        continue;
+      }
+      if (refund.nature === "adjustment" && refund.retail === undefined) {
         await this.links.noteAdjustment(refund.refundId, this.clock.now());
       } else {
         credited.push(refund);
@@ -218,4 +222,30 @@ export class RefundReconciler {
       ),
     );
   }
+}
+
+/**
+ * Ce qu'un remboursement crédite, et sur quoi il se ventile : le mouvement
+ * exact d'une vente à un particulier ; sinon son montant, sur la part de la
+ * commande dans une facture regroupée, ou sur toute la facture (`null`).
+ */
+function creditedBy(
+  refund: CreditableRefund,
+  share: InvoiceVatBreakdown | null,
+  notes: readonly Invoice[],
+): { readonly part: InvoiceVatBreakdown | null; readonly amountCents: number } {
+  if (refund.retail?.kind === "movement") {
+    const { part } = refund.retail;
+    return { part, amountCents: part.totalCents };
+  }
+  const { amountCents } = refund;
+  return share === null
+    ? { part: null, amountCents }
+    : {
+        part: orderCreditablePart(
+          share,
+          notes.map((note) => note.toState().vat),
+        ),
+        amountCents,
+      };
 }

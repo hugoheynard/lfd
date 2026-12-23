@@ -17,7 +17,8 @@ function document(overrides: Partial<LedgerDocument> = {}): LedgerDocument {
     number: "FA-LFC-2026-000123",
     issuedOn: "2026-12-02",
     customerAccount: "CJACQUESCHIRAC",
-    buyerName: BUYER,
+    label: BUYER,
+    channel: "virement",
     totalHtCents: 10_000,
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
@@ -48,6 +49,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
       ["445700", null, 2_000],
     ]);
     expect(lines.every((line) => line.journal === "VE3" && line.label === BUYER)).toBe(true);
+    expect(lines.every((line) => line.channel === "virement")).toBe(true);
     expect(lines.every((line) => line.documentNumber === "FA-LFC-2026-000123")).toBe(true);
   });
 

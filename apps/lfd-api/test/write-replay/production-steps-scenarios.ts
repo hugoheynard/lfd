@@ -1,6 +1,6 @@
 import type { CreatedIdResponse } from "@lfd/contracts";
 
-import { jsonBody, serviceDay, type E2eContext } from "../e2e-harness.js";
+import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { createUser } from "../factories.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { payByCard, placeOrder } from "../order-factory.js";
@@ -48,7 +48,7 @@ async function closedDayWithStep(ctx: E2eContext): Promise<string> {
   const buyer = await createUser(ctx.prisma, { auth0Sub: "replay-etape", firstName: "Léa" });
   const order = await placeOrder(ctx, {
     buyerUserId: buyer.id,
-    forDay: serviceDay(),
+    forDay: SERVICE_DAY,
     fulfillment: { method: "pickup", pickupSiteId: await pickupPoint(ctx) },
     lines: [{ sku: CROISSANT, quantity: 3 }],
   });

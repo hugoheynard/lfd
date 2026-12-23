@@ -45,9 +45,21 @@
       "block": "platform",
       "table": "cache_stamps",
       "relation": "cacheStamp"
+    },
+    "allergenEntry": {
+      "block": "allergens",
+      "table": "allergen_entry",
+      "relation": "entry",
+      "through": "allergens"
     }
   },
-  "files": {},
+  "files": {
+    "allergenEntry": [
+      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-cited-allergens.reader.ts",
+      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-ingredient-citations.reader.ts",
+      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-ingredient.repository.ts"
+    ]
+  },
   "foreignKeys": [
     {
       "key": "collectionBatchLineInvoice.invoice → invoice",
@@ -83,6 +95,11 @@
       "key": "periodQuote.invoice → invoice",
       "since": "2026-12-03",
       "reason": "La facture née d'un devis de période. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+    },
+    {
+      "key": "ingredientAllergen.entry → allergenEntry",
+      "since": "2026-12-22",
+      "reason": "La liste des allergènes a quitté le référentiel (plan-les-allergenes-sortent-du-referentiel.md, § 5.4) ; l'ingrédient y tient encore par l'identifiant de l'entrée. Part à l'étape 2, quand il retiendra le code."
     }
   ]
 }

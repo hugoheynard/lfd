@@ -15,6 +15,12 @@ import { VatRatePercent } from "../value-objects/vat-rate-percent.js";
  */
 export const BTOB_SALES_ACTIVITY_ID = "btob-sales-pf";
 
+/**
+ * L'activité semée par la migration `20261228120000` : celle des ventes aux
+ * particuliers dans l'export comptable. Une VALEUR écrite, comme la précédente.
+ */
+export const BTOC_SALES_ACTIVITY_ID = "btoc-sales-pf";
+
 /** Le compte de produit d'un taux, en vigueur à partir d'un jour. */
 export interface DatedProductAccount {
   readonly ratePercent: number;

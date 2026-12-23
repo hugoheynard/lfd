@@ -237,6 +237,13 @@ describe("« moyen à confirmer »", () => {
         await staff().get(`${BASE}/${id}/payers/${silent.id}/collection-means`).expect(200),
       );
 
+    // Le filtre de Comptes clients, sous le droit sociétés : même règle, toutes entités.
+    const everywhere = async () =>
+      jsonBody<readonly PayerMeansToConfirm[]>(
+        await ctx.asSub(SALES).get("/admin/companies/collection-means/to-confirm").expect(200),
+      );
+    expect((await everywhere()).map((payer) => payer.companyId)).toEqual([silent.id]);
+
     expect((await list()).map((payer) => payer.companyId)).toEqual([silent.id]);
     expect(await initial(silent.id)).toMatchObject({ toConfirm: true, choices: ["sepa_debit"] });
     const before = await read();
@@ -244,6 +251,7 @@ describe("« moyen à confirmer »", () => {
     await ctx.asSub(SALES).put(initialRoute(silent.id)).send({ means: "sepa_debit" }).expect(204);
 
     expect(await list()).toEqual([]);
+    expect(await everywhere()).toEqual([]);
     const after = await read();
     expect(before.since).toBeNull();
     expect(after).toMatchObject({ means: before.means, scheduled: null });

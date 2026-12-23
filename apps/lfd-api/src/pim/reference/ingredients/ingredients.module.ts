@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { AllergensModule } from "../allergens/allergens.module.js";
 import { PimDatabaseModule } from "../../database/pim-database.module.js";
 import { PimChangesModule } from "../../changes/pim-changes.module.js";
 import { CreateAppellationHandler } from "./application/create-appellation.js";
@@ -40,11 +39,9 @@ import { IngredientCompositionCopier } from "./infrastructure/ingredient-composi
  * que le catalogue déclare (`CitedAllergensReader`) pour juger une fiche.
  */
 @Module({
-  // `AllergensModule` pour son seul lecteur de catalogue : poser un allergène
-  // sur une matière suppose de savoir ce que le référentiel reconnaît, et ce
-  // qu'il ne propose plus (D2 bis). Il n'expose aucun dépôt d'écriture — la
-  // provenance lit le référentiel, elle ne l'administre pas.
-  imports: [PimDatabaseModule, PimChangesModule, AllergensModule],
+  // Poser un allergène sur une matière lit la liste, qui est à un autre bloc :
+  // ses lecteurs arrivent par la racine (`appBootstrap/wiring/allergens/`).
+  imports: [PimDatabaseModule, PimChangesModule],
   controllers: [IngredientController, AppellationController],
   providers: [
     CreateAppellationHandler,

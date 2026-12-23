@@ -16,6 +16,7 @@ import { CARD_PAYMENT_FACTS } from "./card-payment.js";
 import { MANUAL_INVOICING_FACTS } from "./manual-invoicing.js";
 import { MANUAL_QUOTE_FACTS } from "./manual-quotes.js";
 import { PAYMENT_REFUND_FACTS } from "./order-refunds.js";
+import { RETAIL_SALE_FACTS } from "./retail-sales.js";
 import {
   basisPoints,
   cents,
@@ -727,4 +728,6 @@ export const ACCOUNTING_FACTS = {
   ...MANUAL_INVOICING_FACTS,
   /** Le devis libre — `manual-quotes.ts`. */
   ...MANUAL_QUOTE_FACTS,
+  // Les ventes aux particuliers, enregistrées au solde.
+  ...RETAIL_SALE_FACTS,
 } as const satisfies JournalFactFamily;

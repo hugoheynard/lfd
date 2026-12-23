@@ -83,7 +83,7 @@ export function carriesSite(snapshot: unknown): boolean {
   );
 }
 
-/** Celles qu'une pièce comptable désigne : facture, relevé, prélèvement. */
+/** Celles qu'une pièce comptable désigne : facture, relevé, prélèvement, vente à un particulier. */
 async function accountedOrders(
   prisma: PrismaClient,
   orderIds: readonly string[],
@@ -94,6 +94,7 @@ async function accountedOrders(
     ...(await prisma.invoiceOrder.findMany({ where, select })),
     ...(await prisma.billingStatementOrder.findMany({ where, select })),
     ...(await prisma.orderCollection.findMany({ where, select })),
+    ...(await prisma.retailSale.findMany({ where, select })),
   ];
   return new Set(rows.map((row) => row.orderId));
 }

@@ -60,7 +60,7 @@ faut réimprimer.
 La déclaration d'une déclinaison se résout **comme le domaine** (propre, ou
 suivie de la déclinaison par défaut — `variant.ts`), puis se range par
 `IncoProjector`
-(`apps/lfd-api/src/pim/reference/allergens/domain/services/inco-projector.ts`)
+(`apps/lfd-api/src/pim/catalogue/shared/domain/services/inco-projector.ts`)
 sur le référentiel administrable, le même que lit la boutique. Jamais la table
 figée de `allergen-mapping.ts`. `IncoProjector.outsideAnnex()` trie ce que
 `project()` ne range pas dans l'annexe en « nommable » (colonne « Autres » :

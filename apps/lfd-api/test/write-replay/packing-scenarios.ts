@@ -1,8 +1,14 @@
-import { serviceDay, type E2eContext } from "../e2e-harness.js";
+import type { E2eContext } from "../e2e-harness.js";
 import { createUser } from "../factories.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { payByCard, placeOrder } from "../order-factory.js";
-import { CROISSANT, closePlan, packingOrderPath, recordBatch } from "../production-day-fixture.js";
+import {
+  CROISSANT,
+  closePlan,
+  packingOrderPath,
+  recordBatch,
+  SERVICE_DAY,
+} from "../production-day-fixture.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import { pickupPoint } from "./seeds.js";
 
@@ -16,7 +22,7 @@ async function simplePickupOrder(ctx: E2eContext): Promise<string> {
   const buyer = await createUser(ctx.prisma, { auth0Sub: "replay-colisage", firstName: "Léa" });
   const order = await placeOrder(ctx, {
     buyerUserId: buyer.id,
-    forDay: serviceDay(),
+    forDay: SERVICE_DAY,
     fulfillment: { method: "pickup", pickupSiteId: await pickupPoint(ctx) },
     lines: [{ sku: CROISSANT, quantity: 3 }],
   });

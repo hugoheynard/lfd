@@ -1,4 +1,4 @@
-/** Génère le fichier des pièces jamais exportées d'une société. */
+/** Génère le fichier des pièces et des ventes jamais exportées d'une société. */
 export class GenerateLedgerExportCommand {
   constructor(
     readonly legalEntityId: string,

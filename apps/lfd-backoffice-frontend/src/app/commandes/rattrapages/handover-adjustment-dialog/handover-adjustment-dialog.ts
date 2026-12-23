@@ -27,7 +27,10 @@ import { httpErrorMessage } from '@lfd/endpoints';
 
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
-import { receptionSentence } from '../../../comptabilite/handover-adjustment-wording';
+import {
+  receptionBuyersOf,
+  receptionSentence,
+} from '../../../comptabilite/handover-adjustment-wording';
 import { readHandoverMoment, type HandoverMomentReading } from '../handover-moment';
 
 /** Ce que le dialogue reçoit : le bon à constater, et l'instant présent pour les tests. */
@@ -150,15 +153,16 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
    * le jour prévu de la commande — jamais après aujourd'hui, comme le serveur.
    */
   protected readonly sentence = computed(() => {
+    const buyers = receptionBuyersOf([this.data().order]);
     const moment = this.moment();
     if (moment.kind === 'problem') {
       return null;
     }
     if (moment.kind === 'known') {
-      return receptionSentence(moment.day);
+      return receptionSentence(moment.day, buyers);
     }
     const planned = this.data().order.serviceDay;
-    return receptionSentence(planned < this.today() ? planned : this.today());
+    return receptionSentence(planned < this.today() ? planned : this.today(), buyers);
   });
 
   protected readonly canSubmit = computed(

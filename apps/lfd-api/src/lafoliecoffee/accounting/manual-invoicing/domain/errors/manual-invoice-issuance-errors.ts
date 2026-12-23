@@ -50,6 +50,16 @@ export class ManualInvoiceMixedActivitiesError extends BusinessError {
   }
 }
 
+/** Un acheteur dont la vente est déjà comptée : une facture libre à son nom sortirait de l'export. */
+export class RetailBuyerInManualInvoiceError extends BusinessError {
+  constructor(buyerName: string) {
+    super(
+      "accounting.manual_invoice.retail_buyer",
+      `« ${buyerName} » est l'acheteur d'une commande de particulier, déjà comptée dans l'export comptable : une facture libre à son nom n'y entrerait pas. Saisir l'acheteur à nouveau pour cette facture.`,
+    );
+  }
+}
+
 /** « Au compte » est réservé à un client de l'annuaire. */
 export class OnAccountWithoutCompanyError extends DomainError {
   constructor() {

@@ -708,6 +708,13 @@ export interface OrdersCopy {
   readonly deliveryNote: string;
   /** Quand il ne vient pas — même règle que le bon de commande. */
   readonly deliveryNoteFailed: string;
+  /**
+   * Le reçu d'une vente à un particulier. Jamais « ticket de caisse » ni
+   * « facture » : il n'est ni l'un ni l'autre.
+   */
+  readonly receipt: string;
+  /** Quand il ne vient pas — même règle que le bon de commande. */
+  readonly receiptFailed: string;
   readonly reorder: string;
   readonly problem: string;
   readonly expand: string;
@@ -889,6 +896,8 @@ export const ORDERS_FR: OrdersCopy = {
     'La confirmation de commande n’a pas pu être téléchargée. Réessayez dans un instant.',
   deliveryNote: 'Bon de livraison',
   deliveryNoteFailed: 'Le bon de livraison n’a pas pu être téléchargé. Réessayez dans un instant.',
+  receipt: 'Télécharger le reçu',
+  receiptFailed: 'Le reçu n’a pas pu être téléchargé. Réessayez dans un instant.',
   reorder: 'Recommander à l’identique',
   problem: 'Un problème sur cette commande',
   expand: 'Déplier la commande',
@@ -1063,6 +1072,8 @@ export const ORDERS_EN: OrdersCopy = {
     'The order confirmation could not be downloaded. Please try again in a moment.',
   deliveryNote: 'Delivery note',
   deliveryNoteFailed: 'The delivery note could not be downloaded. Please try again in a moment.',
+  receipt: 'Download the receipt',
+  receiptFailed: 'The receipt could not be downloaded. Please try again in a moment.',
   reorder: 'Order the same again',
   problem: 'A problem with this order',
   expand: 'Expand the order',
@@ -1238,6 +1249,8 @@ export const ORDERS_IT: OrdersCopy = {
   deliveryNote: 'Documento di trasporto',
   deliveryNoteFailed:
     'Non è stato possibile scaricare il documento di trasporto. Riprova tra un istante.',
+  receipt: 'Scarica la ricevuta',
+  receiptFailed: 'Non è stato possibile scaricare la ricevuta. Riprova tra un istante.',
   reorder: 'Riordinare identico',
   problem: 'Un problema su questo ordine',
   expand: 'Aprire l’ordine',

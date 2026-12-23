@@ -128,6 +128,12 @@ Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le
 Les commandes pro **au compte** et celles **payées par carte** y sont : la facture
 de l'une comme de l'autre attend le retrait. Enregistrer le retrait d'une
 commande carte fait partir sa facture acquittée aussitôt.
+Les commandes de **particuliers payées en ligne** y sont aussi : leur vente
+attend le retrait, et porte le jour déclaré. Leur ligne dit le nom de la
+personne (son e-mail à défaut), « Particulier » dessous, sans fiche de compte.
+Une commande de particulier offerte, ou réglée à la caisse de la boutique, n'y
+est pas : son retrait n'enregistre aucune vente
+([`plan-factures-des-particuliers.md`](plan-factures-des-particuliers.md)).
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
 clôture, qui ne prend que des bons soldés ou remis.
 

@@ -1,4 +1,4 @@
-import { AllergenCatalogueReader } from "../../../reference/allergens/domain/ports/allergen-catalogue.reader.js";
+import { AllergenCatalogueReader } from "../../../../allergens/channels/choices/allergen-catalogue.reader.js";
 import { isLiveStatus, type Product } from "../domain/entities/product.js";
 import { PropagationIngredientNotFoundError } from "../domain/errors/propagation-errors.js";
 import type { CitedIngredient } from "../../../reference/ingredients/domain/ports/ingredient-citations.reader.js";

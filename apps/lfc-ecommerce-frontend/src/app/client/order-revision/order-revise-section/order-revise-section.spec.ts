@@ -129,6 +129,34 @@ describe('OrderReviseSection', () => {
     expect(el.querySelector('[data-change-request]')?.textContent).toContain('acceptée');
   });
 
+  it('un tiroir refermé pendant la lecture ne dit plus rien du reçu, sans lever', async () => {
+    let answer: (detail: null) => void = () => undefined;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [OrderReviseSection],
+      providers: [
+        provideRouter([]),
+        {
+          provide: OrderRevisionGateway,
+          useValue: {
+            order: () => new Promise<null>((resolve) => (answer = resolve)),
+            changeRequest: () => Promise.resolve(null),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(OrderReviseSection);
+    fixture.componentRef.setInput('orderId', 'ord_9');
+    const said: boolean[] = [];
+    fixture.componentInstance.receiptAvailability.subscribe((value) => said.push(value));
+    fixture.detectChanges();
+    fixture.destroy();
+    answer(null);
+    // Un `emit` après destruction lèverait en promesse non attrapée : Vitest échouerait.
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(said).toEqual([]);
+  });
+
   it('se tait sur une commande annulée, et quand la lecture échoue', async () => {
     expect(
       (await mount({ revisable: false, code: 'cancelled', until: null })).textContent?.trim(),

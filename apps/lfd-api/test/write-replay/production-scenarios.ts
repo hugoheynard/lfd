@@ -1,5 +1,5 @@
 import { DOSSIER_PARTS } from "../../src/production/plan/domain/services/day-dossier-selection.js";
-import { jsonBody, serviceDay, type E2eContext } from "../e2e-harness.js";
+import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { createUser } from "../factories.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { payByCard, placeOrder } from "../order-factory.js";
@@ -30,7 +30,7 @@ async function closedDayWithBatch(ctx: E2eContext): Promise<void> {
   const buyer = await createUser(ctx.prisma, { auth0Sub: "replay-fournil", firstName: "Léa" });
   const order = await placeOrder(ctx, {
     buyerUserId: buyer.id,
-    forDay: serviceDay(),
+    forDay: SERVICE_DAY,
     fulfillment: { method: "pickup", pickupSiteId: await pickupPoint(ctx) },
     lines: [{ sku: CROISSANT, quantity: 3 }],
   });
@@ -92,7 +92,7 @@ const PRINT_SCENARIOS: ScenarioSet = {
     const buyer = await createUser(ctx.prisma, { auth0Sub: "replay-apercu", firstName: "Léo" });
     const order = await placeOrder(ctx, {
       buyerUserId: buyer.id,
-      forDay: serviceDay(),
+      forDay: SERVICE_DAY,
       fulfillment: { method: "pickup", pickupSiteId: await pickupPoint(ctx) },
       lines: [{ sku: CROISSANT, quantity: 2 }],
     });
@@ -118,7 +118,7 @@ const PLAN_VERSION_SCENARIOS: ScenarioSet = {
     const buyer = await createUser(ctx.prisma, { auth0Sub: "replay-dossier", firstName: "Léna" });
     const order = await placeOrder(ctx, {
       buyerUserId: buyer.id,
-      forDay: serviceDay(),
+      forDay: SERVICE_DAY,
       fulfillment: { method: "pickup", pickupSiteId: await pickupPoint(ctx) },
       lines: [{ sku: CROISSANT, quantity: 2 }],
     });

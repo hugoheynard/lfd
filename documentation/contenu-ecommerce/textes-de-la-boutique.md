@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2246 textes
+## Sommaire — 2248 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -39,7 +39,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
 | [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 316 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 318 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2246** |
+| **Total** | | **2248** |
 
 ## Le parcours de commande
 
@@ -1110,7 +1110,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 316 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 318 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1396,6 +1396,8 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.purchaseOrderFailed` | La confirmation de commande n’a pas pu être téléchargée. Réessayez dans un instant. | The order confirmation could not be downloaded. Please try again in a moment. | Non è stato possibile scaricare la conferma d’ordine. Riprova tra un istante. |  |
 | `orders.deliveryNote` | Bon de livraison | Delivery note | Documento di trasporto |  |
 | `orders.deliveryNoteFailed` | Le bon de livraison n’a pas pu être téléchargé. Réessayez dans un instant. | The delivery note could not be downloaded. Please try again in a moment. | Non è stato possibile scaricare il documento di trasporto. Riprova tra un istante. |  |
+| `orders.receipt` | Télécharger le reçu | Download the receipt | Scarica la ricevuta |  |
+| `orders.receiptFailed` | Le reçu n’a pas pu être téléchargé. Réessayez dans un instant. | The receipt could not be downloaded. Please try again in a moment. | Non è stato possibile scaricare la ricevuta. Riprova tra un istante. |  |
 | `orders.reorder` | Recommander à l’identique | Order the same again | Riordinare identico |  |
 | `orders.problem` | Un problème sur cette commande | A problem with this order | Un problema su questo ordine |  |
 | `orders.expand` | Déplier la commande | Expand the order | Aprire l’ordine |  |

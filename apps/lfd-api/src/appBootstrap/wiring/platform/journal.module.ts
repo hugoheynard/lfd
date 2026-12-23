@@ -11,6 +11,10 @@ import {
   type PimSubjectType,
 } from "../../../pim/journal/pim-journal.js";
 import { PimJournalReader, type PimJournalFact } from "../../../pim/journal/pim-journal-reader.js";
+import {
+  AllergensJournal,
+  type AllergensJournalEntry,
+} from "../../../allergens/journal/allergens-journal.js";
 import { MediaJournal, type MediaJournalEntry } from "../../../media/journal/media-journal.js";
 import { ProductHistoryJournal } from "../../../pim/journal/product-history-journal.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
@@ -119,6 +123,23 @@ class MediaActivityJournal extends MediaJournal {
   }
 }
 
+/** Le journal de la liste des allergènes : ses entrées sont déjà des faits de la plateforme. */
+@Injectable()
+class AllergensActivityJournal extends AllergensJournal {
+  constructor(private readonly journal: Journal) {
+    super();
+  }
+
+  async record(entry: AllergensJournalEntry): Promise<void> {
+    await this.journal.append({
+      type: entry.type,
+      subjectType: entry.subjectType,
+      subjectId: entry.subjectId,
+      payload: entry.payload,
+    });
+  }
+}
+
 /**
  * La lecture du journal, côté référentiel.
  *
@@ -204,10 +225,18 @@ function toFact(row: {
     { provide: Journal, useClass: ActivityJournal },
     { provide: PimJournal, useClass: PimActivityJournal },
     { provide: MediaJournal, useClass: MediaActivityJournal },
+    { provide: AllergensJournal, useClass: AllergensActivityJournal },
     { provide: PimJournalReader, useClass: PimActivityJournalReader },
     // L'historique d'une fiche : un port à lui, dans son propre fichier.
     { provide: ProductHistoryJournal, useClass: PrismaProductHistoryJournal },
   ],
-  exports: [Journal, PimJournal, MediaJournal, PimJournalReader, ProductHistoryJournal],
+  exports: [
+    Journal,
+    PimJournal,
+    MediaJournal,
+    AllergensJournal,
+    PimJournalReader,
+    ProductHistoryJournal,
+  ],
 })
 export class JournalModule {}

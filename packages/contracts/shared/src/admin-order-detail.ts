@@ -168,6 +168,12 @@ export interface AdminOrderView extends OrderView {
    * ancien ne le sert pas.
    */
   readonly settledOutside?: OutsideSettlementView | null;
+  /**
+   * Le reçu de la vente se télécharge-t-il
+   * (`GET /admin/orders/:orderId/recu.pdf`) ? Absent quand la commande n'est
+   * pas celle d'un particulier, ou d'un serveur plus ancien.
+   */
+  readonly receiptAvailable?: boolean;
 }
 
 /** Une commande déclarée non retirée, telle que la fiche la raconte. */

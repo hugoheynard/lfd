@@ -6,6 +6,7 @@ import {
   SundryCustomersLedgerCodeMissingError,
 } from "../domain/errors/ledger-export-errors.js";
 import type { RateAccount } from "../domain/services/ledger-accounts.js";
+import { LEDGER_CHANNELS, cardAccountsChannel } from "../domain/services/ledger-channel.js";
 import { ledgerCsv } from "../domain/services/ledger-csv.js";
 import {
   documentEntries,
@@ -33,6 +34,8 @@ export interface LedgerExportFacts {
   /** L'activité de chaque pièce libre ; une pièce absente est une pièce de bons. */
   readonly pieceActivities: ReadonlyMap<string, string>;
   readonly activities: ReadonlyMap<string, AccountingActivity>;
+  /** Les comptes qui ont encaissé chaque facture acquittée par carte. */
+  readonly cardAccounts: ReadonlyMap<string, readonly string[]>;
 }
 
 /** Une pièce prête, avec ses écritures. */
@@ -111,13 +114,37 @@ function salesAccountsOf(piece: LedgerPiece, facts: LedgerExportFacts): readonly
   });
 }
 
+/**
+ * Le canal de la pièce ; un avoir a celui de la facture qu'il corrige. Une
+ * facture acquittée dont aucun paiement n'est connu laisse la colonne vide.
+ */
+function channelOf({ settlement }: LedgerPiece, facts: LedgerExportFacts): string {
+  switch (settlement.means) {
+    case "card_paid":
+      return cardAccountsChannel(facts.cardAccounts.get(settlement.invoiceId) ?? []);
+    case "card_due":
+      return LEDGER_CHANNELS.payLink;
+    case "direct_debit":
+      return LEDGER_CHANNELS.directDebit;
+    case "bank_transfer":
+      return LEDGER_CHANNELS.bankTransfer;
+    case "none":
+      return LEDGER_CHANNELS.none;
+    default: {
+      const unknown: never = settlement.means;
+      return unknown;
+    }
+  }
+}
+
 function ledgerDocumentOf(piece: LedgerPiece, facts: LedgerExportFacts): LedgerDocument {
   return {
     customerAccount: customerAccountOf(piece, facts),
     kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
     number: piece.number,
     issuedOn: piece.issuedOn,
-    buyerName: piece.buyerName,
+    label: piece.buyerName,
+    channel: channelOf(piece, facts),
     totalHtCents: piece.totalHtCents,
     totalVatCents: piece.totalVatCents,
     totalTtcCents: piece.totalTtcCents,

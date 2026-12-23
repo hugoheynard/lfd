@@ -40,7 +40,8 @@ flowchart LR
   taux sur la période.
 
 Aucune interdiction trouvée, aucune autorisation écrite non plus. Le système
-n'émet aucune facture à un particulier (`card-invoicing.ts`).
+n'émet de facture à un particulier que sur sa demande, et elle reprend cette TVA
+sans la recalculer ; le Schematron EN 16931 officiel l'admet.
 
 ## 3. Ce que fait un grand distributeur
 
@@ -131,7 +132,7 @@ livré ; bon = TTC imputé, borné au TTC livré après remise.
 | Commande                                                                           | `exact-order-composition.ts`, `OrderLine.ofTtc` (le HT est reçu de la composition)        |
 | Méthode                                                                            | `order-vat-method.ts` : `exact_ht` sans société, `line_ht` pour une société               |
 | Documents (« Mes commandes », bon de commande, e-mail)                             | lignes TTC, total, puis « dont TVA » par taux — le format du ticket, lu sur `ttc_by_rate` |
-| Facture, Factur-X, avoir                                                           | sans objet : aucune facture à un particulier                                              |
+| Facture sur demande, Factur-X, avoir                                               | HT et TVA de la vente repris tels quels (`retail-invoice-vat.ts`)                         |
 
 ## 7. Les colonnes
 

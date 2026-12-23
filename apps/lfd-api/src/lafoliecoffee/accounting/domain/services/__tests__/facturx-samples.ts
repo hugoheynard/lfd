@@ -24,6 +24,7 @@ import { frozenOrder } from "./collection-fixtures.js";
 import { billedLine, realisticInput } from "./facturx-sample-input.js";
 import { referenceSamples } from "./facturx-reference-samples.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
+import { periodSamples } from "./facturx-period-samples.js";
 import { gestureInvoice } from "./facturx-gesture-sample.js";
 
 /**
@@ -378,5 +379,6 @@ export function facturXSamples(): readonly FacturXSample[] {
     { name: "livraison-offerte", invoice: freeDelivery() },
     { name: "geste-commercial", invoice: gestureInvoice() },
     ...referenceSamples(),
+    ...periodSamples(),
   ];
 }

@@ -1,0 +1,74 @@
+<div class="start" [attr.data-retail-start]="entity().legalEntityId">
+  <fold-element-title variant="bar" [title]="entity().name" [level]="3" />
+  <p class="line" data-retail-start-status>{{ status() }}</p>
+
+  @if (entity().startLocked) {
+    <p class="line note">
+      Cette date ne change plus&nbsp;: des ventes sont déjà enregistrées, et le cabinet les reçoit
+      dans l'export.
+    </p>
+  } @else if (editable()) {
+    @if (canWrite()) {
+      <div class="gestures">
+        <fold-date
+          [label]="entity().startsOn === null ? 'Date de départ' : 'Nouvelle date de départ'"
+          hint="Aujourd'hui au plus tôt."
+          [min]="today"
+          [disabled]="busy() || confirming() === 'set'"
+          [(value)]="draft"
+        />
+        <fold-inline-confirm
+          intent="primary"
+          keepOpenOnConfirm
+          [message]="setMessage()"
+          [labels]="{ confirm: setLabel() }"
+          [loading]="busy()"
+          [open]="confirming() === 'set'"
+          (openChange)="confirming.set($event ? 'set' : null)"
+          (confirmed)="setStart()"
+        >
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="solid"
+            data-retail-start-set
+            [disabled]="!canSet()"
+          >
+            {{ setLabel() }}
+          </button>
+        </fold-inline-confirm>
+        @if (entity().startsOn !== null) {
+          <fold-inline-confirm
+            keepOpenOnConfirm
+            message="Plus aucune vente ne s'enregistrera. Une date déjà passée ne pourra pas être remise."
+            [labels]="{ confirm: 'Retirer la date' }"
+            [loading]="busy()"
+            [open]="confirming() === 'remove'"
+            (openChange)="confirming.set($event ? 'remove' : null)"
+            (confirmed)="removeStart()"
+          >
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              data-retail-start-remove
+              [disabled]="busy()"
+            >
+              Retirer la date
+            </button>
+          </fold-inline-confirm>
+        }
+      </div>
+    } @else {
+      <p class="line note">
+        Choisir cette date demande le droit d'écriture sur Finance de la société.
+      </p>
+    }
+  }
+
+  @if (error(); as message) {
+    <fold-callout variant="alert" announce data-retail-start-error>{{ message }}</fold-callout>
+  }
+</div>

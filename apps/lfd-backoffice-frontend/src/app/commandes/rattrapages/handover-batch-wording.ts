@@ -1,6 +1,8 @@
 import type { RecordHandoverBatchResult } from '@lfd/contracts';
 import type { UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 
+import type { ReceptionBuyers } from '../../comptabilite/handover-adjustment-wording';
+
 /**
  * Les mots et le découpage de **« Enregistrer » en lot**, dans Commandes ›
  * « À constater » (doc `le-pointage-et-les-rattrapages.md`) : le libellé qui
@@ -27,10 +29,22 @@ export function batchGestureLabel(methods: readonly FulfillmentMethod[]): string
  * La phrase d'un lot dont les commandes n'ont pas toutes le même jour prévu :
  * aucun instant commun ne s'offre, chacune est reçue à son propre jour.
  */
-export const EACH_ON_PLANNED_DAY_SENTENCE =
-  'Chacune à son jour prévu, heure non connue : chaque commande sera reçue le jour pour lequel ' +
-  'elle était prévue, et entrera dans la facture du client qui couvre ce jour, ou dans la ' +
-  'suivante si celle-ci est déjà émise. Ce jour ne pourra plus changer.';
+export function eachOnPlannedDaySentence(buyers: ReceptionBuyers): string {
+  return (
+    'Chacune à son jour prévu, heure non connue : chaque commande sera reçue le jour pour lequel ' +
+    `elle était prévue${PLANNED_DAY_EFFECTS[buyers]} Ce jour ne pourra plus changer.`
+  );
+}
+
+const PLANNED_DAY_EFFECTS: Readonly<Record<ReceptionBuyers, string>> = {
+  pro:
+    ', et entrera dans la facture du client qui couvre ce jour, ou dans la suivante si celle-ci ' +
+    'est déjà émise.',
+  public: '. Commandes de particuliers : chaque vente portera ce jour.',
+  mixed:
+    '. Celle d’un pro entrera dans la facture qui couvre ce jour, ou dans la suivante si ' +
+    'celle-ci est déjà émise ; pour un particulier, la vente portera ce jour.',
+};
 
 /** Ce que l'écran dit quand une tranche n'a pas répondu : la table relue fait foi. */
 export const BATCH_INTERRUPTED_MESSAGE =

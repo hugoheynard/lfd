@@ -6,7 +6,7 @@ import type {
   SyncVariant,
 } from "@lfd/catalog-sync";
 
-import type { AllergenNaming } from "../../../reference/allergens/domain/services/allergen-naming.js";
+import type { AllergenNaming } from "../../../catalogue/shared/domain/services/allergen-naming.js";
 import type { ProductRecord } from "../../../catalogue/product/domain/ports/product.repository.js";
 import type { CompletenessRules } from "../../../catalogue/product/domain/services/variant-completeness.js";
 import type { CatalogFamilyRecord } from "../domain/ports/catalog-facts.reader.js";

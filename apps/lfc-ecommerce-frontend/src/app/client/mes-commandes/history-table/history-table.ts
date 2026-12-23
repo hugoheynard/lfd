@@ -117,6 +117,9 @@ export class HistoryTable {
   /** Relayé de même : le bon de livraison d'une commande remise. */
   readonly deliveryNoteRequested = output<HistoryOrder>();
 
+  /** Relayé de même : le reçu d'une vente à un particulier. */
+  readonly receiptRequested = output<HistoryOrder>();
+
   protected readonly t = inject(ClientCopyService).t;
 
   /** La note donnée, par commande — la maquette la garde le temps de la visite. */

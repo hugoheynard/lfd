@@ -223,11 +223,15 @@ describe("l'export VE3 d'un mois qui porte l'avoir d'une facture libre", () => {
     // les comptes de l'activité de sa facture (BTOB - ventes PF : 701400 à
     // 20 %, 701402 à 5,5 %), au prorata des deux taux.
     expect(noteRows).toContainEqual(
-      expect.stringMatching(new RegExp(`"${CLIENT_CODE}";"Boulangerie du Port";;10,00$`, "u")),
+      expect.stringMatching(
+        new RegExp(`"${CLIENT_CODE}";"Boulangerie du Port";;10,00;"virement"$`, "u"),
+      ),
     );
     for (const account of ["701400", "701402"]) {
       expect(noteRows).toContainEqual(
-        expect.stringMatching(new RegExp(`"${account}";"Boulangerie du Port";\\d+,\\d{2};$`, "u")),
+        expect.stringMatching(
+          new RegExp(`"${account}";"Boulangerie du Port";\\d+,\\d{2};;"virement"$`, "u"),
+        ),
       );
     }
   });

@@ -7,6 +7,7 @@ import {
   OnAccountDirectDebitPayerError,
   OnAccountWithoutCompanyError,
   OneOffBuyerNotFoundError,
+  RetailBuyerInManualInvoiceError,
   SundryCustomersCodeMissingError,
 } from "../../../domain/errors/manual-invoice-issuance-errors.js";
 import type { IssueManualInvoicePayload, OneOffBuyerPayload } from "@lfd/backoffice-contracts";
@@ -183,6 +184,21 @@ describe("IssueManualInvoiceHandler", () => {
         w.handler.execute(command(payload({ buyer: { kind: "one_off_existing", oneOffBuyerId } }))),
       ).rejects.toThrow(OneOffBuyerNotFoundError);
     }
+    expect(w.invoices.inserted).toHaveLength(1);
+  });
+
+  it("refuse de reprendre l'acheteur d'une vente à un particulier, déjà comptée", async () => {
+    const w = manualWorld();
+    await w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PERSON } })));
+    const created = w.oneOffs.created[0];
+    if (created === undefined) throw new Error("test : ponctuel non créé");
+    w.oneOffs.created.push({ ...created, id: "oob_retail", ledgerChoice: "retail" });
+
+    await expect(
+      w.handler.execute(
+        command(payload({ buyer: { kind: "one_off_existing", oneOffBuyerId: "oob_retail" } })),
+      ),
+    ).rejects.toThrow(RetailBuyerInManualInvoiceError);
     expect(w.invoices.inserted).toHaveLength(1);
   });
 

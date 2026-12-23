@@ -735,6 +735,8 @@ const ZONES = [
   //   `PimJournal` ici reviendrait à faire tenir la porte pour la dépendance
   //   que le déménagement a supprimée.
   { root: join(SRC, "media"), audit: auditWithTicket("MediaJournal") },
+  // ▸ LES ALLERGÈNES, sortis du référentiel (2026-12-22) : même raison.
+  { root: join(SRC, "allergens"), audit: auditWithTicket("AllergensJournal") },
   {
     root: join(SRC, "lafoliecoffee", ACCOUNT_ZONE),
     audit: (source, index, params, handler) => auditTraced(source, index, params, handler),

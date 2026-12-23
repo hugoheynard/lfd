@@ -17,8 +17,14 @@
  * attendent le Schematron officiel (lot E3b).
  *
  * Rend la liste des violations, vide quand tout tombe juste.
+ *
+ * @param admittedVatGapCents l'écart admis à BR-S-09, borne exclue, reçu de la
+ *   pièce (`facturx-vat-gap.ts`) ; absent : le demi-centime.
  */
-export function facturXArithmeticViolations(xml: string): readonly string[] {
+export function facturXArithmeticViolations(
+  xml: string,
+  admittedVatGapCents?: number,
+): readonly string[] {
   const header = blocks(xml, "ram:ApplicableHeaderTradeSettlement")[0];
   if (header === undefined) {
     return ["règlement d'en-tête absent"];
@@ -63,7 +69,7 @@ export function facturXArithmeticViolations(xml: string): readonly string[] {
     ...read.errors,
     ...lineAllowanceViolations,
     ...documentRules(sums, lines, parts, taxes),
-    ...taxes.flatMap((tax) => rateRules(tax, lines, parts)),
+    ...taxes.flatMap((tax) => rateRules(tax, lines, parts, admittedVatGapCents)),
   ];
 }
 
@@ -135,6 +141,7 @@ function rateRules(
   tax: TaxSubtotal,
   lines: readonly Rated[],
   parts: readonly AllowanceCharge[],
+  admittedVatGapCents: number | undefined,
 ): readonly string[] {
   const atRate = <T extends Rated>(items: readonly T[]): readonly T[] =>
     items.filter((item) => item.rate === tax.rate);
@@ -150,7 +157,12 @@ function rateRules(
       `BR-S-08 ${label} : base attendue ${String(expectedBase)} c, écrite ${String(tax.base)} c`,
     );
   }
-  if (Math.abs(tax.vat * BASIS_POINTS_SCALE - tax.base * tax.rate) > HALF_CENT_SCALED) {
+  const gap = Math.abs(tax.vat * BASIS_POINTS_SCALE - tax.base * tax.rate);
+  const stands =
+    admittedVatGapCents === undefined
+      ? gap <= HALF_CENT_SCALED
+      : gap < admittedVatGapCents * BASIS_POINTS_SCALE;
+  if (!stands) {
     violations.push(
       `BR-S-09 ${label} : TVA ${String(tax.vat)} c ≠ arrondi(${String(tax.base)} c × taux)`,
     );

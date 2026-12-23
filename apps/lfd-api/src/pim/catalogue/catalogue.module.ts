@@ -6,7 +6,6 @@ import { ReadProductIngredientAllergensHandler } from "./product/regulatory/read
 import { Module } from "@nestjs/common";
 
 import { BrandModule } from "../../platform/brand/brand.module.js";
-import { AllergensModule } from "../reference/allergens/allergens.module.js";
 import { ExportAllergenMatrixCsvHandler } from "./allergen-matrix/application/export-allergen-matrix-csv.js";
 import { ExportAllergenMatrixPdfHandler } from "./allergen-matrix/application/export-allergen-matrix-pdf.js";
 import { GetAllergenMatrixHandler } from "./allergen-matrix/application/get-allergen-matrix.js";
@@ -112,6 +111,7 @@ import { ProductOptionActivationsReader } from "./product/domain/ports/product-o
 import { ProductOptionsModule } from "../reference/product-options/product-options.module.js";
 import { VariantAudienceController } from "./product/http/variant-audience.controller.js";
 import { ProductVariantLifecycleController } from "./product/http/product-variant-lifecycle.controller.js";
+import { ReadAllergenReferenceHandler } from "./shared/application/read-allergen-reference.js";
 import { ReferenceController } from "./shared/http/reference.controller.js";
 import { PrismaCategoryRepository } from "./category/infrastructure/prisma-category.repository.js";
 import { PrismaProductCountReader } from "./product/infrastructure/prisma-product-count.reader.js";
@@ -141,15 +141,13 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
  * fournit. Remplacer Prisma ne touche que ce fichier.
  */
 @Module({
-  // `AllergensModule` n'exporte que son lecteur : la fiche réglementaire d'un
-  // produit se valide contre le référentiel en base (D3), elle ne l'écrit
-  // jamais.
+  // La liste des allergènes est à un autre bloc : son lecteur arrive par la
+  // racine (`appBootstrap/wiring/allergens/`).
   imports: [
     PimDatabaseModule,
     PimChangesModule,
     // Le logo des papiers : la matrice des allergènes en PDF (plan §2).
     BrandModule,
-    AllergensModule,
     VatRatesModule,
     SalesContextsModule,
     ProductOptionsModule,
@@ -267,6 +265,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     // La matrice des allergènes (plan AM1) : un port de lecture à elle.
     { provide: AllergenMatrixSource, useClass: RepositoryAllergenMatrixSource },
     { provide: AllergenMatrixRenderer, useClass: PdfAllergenMatrixRenderer },
+    ReadAllergenReferenceHandler,
     GetAllergenMatrixHandler,
     ExportAllergenMatrixCsvHandler,
     ExportAllergenMatrixPdfHandler,

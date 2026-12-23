@@ -49,11 +49,12 @@ describe('la planche des documents', () => {
     expect(page['source']()).not.toBeNull();
   });
 
-  it('range les vingt et un exemplaires en neuf groupes', async () => {
+  it('range les vingt-quatre exemplaires en dix groupes', async () => {
     const page = await mount(new Specimens());
 
     expect(page['groups'].map((group) => group.title)).toEqual([
       'Bons chiffrés',
+      'Reçus',
       'Bons non chiffrés',
       'Fournil',
       'Factures',
@@ -63,7 +64,7 @@ describe('la planche des documents', () => {
       'Catalogue',
       'Étiquettes',
     ]);
-    expect(page['groups'].flatMap((group) => group.options).length).toBe(23);
+    expect(page['groups'].flatMap((group) => group.options).length).toBe(24);
   });
 
   it('charge l’exemplaire choisi et révoque l’URL précédente', async () => {

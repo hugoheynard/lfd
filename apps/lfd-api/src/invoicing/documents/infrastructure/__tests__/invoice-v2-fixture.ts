@@ -58,6 +58,9 @@ const fixtureRowSchema = z
     nothingDue: z.boolean().default(false),
     prepaidCents: z.number().int().nullable(),
     paidOn: day.nullable(),
+    // Les pièces de la fixture précèdent la période figée : aucune n'en porte.
+    billingPeriodStart: day.nullable().default(null),
+    billingPeriodEnd: day.nullable().default(null),
     // Les pièces de la fixture précèdent l'arrondi : aucune n'en porte.
     roundingCents: z.number().int().default(0),
     budgetCommitmentNumber: z.string().nullable(),

@@ -58,7 +58,12 @@ export function compiledStylesheet(
   const directory = join(CACHE_ROOT, cache);
   mkdirSync(directory, { recursive: true });
   for (const companion of companions) {
-    copyFileSync(companion, join(directory, basename(companion)));
+    // Même renommage atomique que la feuille : un autre worker Jest peut être en
+    // train de lire la liste, et une copie en place la lui montrerait tronquée.
+    const target = join(directory, basename(companion));
+    const copy = `${target}.${String(process.pid)}.tmp`;
+    copyFileSync(companion, copy);
+    renameSync(copy, target);
   }
   const digest = createHash("sha256").update(readFileSync(xsltPath)).digest("hex");
   const sef = join(directory, `${digest}.sef.json`);

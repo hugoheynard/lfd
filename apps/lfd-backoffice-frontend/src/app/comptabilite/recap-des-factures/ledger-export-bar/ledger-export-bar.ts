@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   LEDGER_EXPORT_MISSING_CODES,
@@ -49,6 +56,9 @@ interface BlockedGroup {
   styleUrl: './ledger-export-bar.scss',
 })
 export class LedgerExportBar {
+  /** Un fichier vient d'être généré. */
+  readonly generated = output();
+
   private readonly api = inject(LedgerExportsService);
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
@@ -102,6 +112,16 @@ export class LedgerExportBar {
     }
     return [...numbers].map(([message, group]) => ({ message, numbers: group.join(', ') }));
   });
+  /** Les factures à des particuliers hors export ; de toutes les sociétés tant qu'aucune n'est choisie. */
+  protected readonly setAside = computed((): string | null => {
+    const entity = this.entity();
+    const entities = entity === null ? (this.view()?.entities ?? []) : [entity];
+    const count = entities.reduce((sum, each) => sum + (each.retailInvoicesSetAside ?? 0), 0);
+    if (count === 0) return null;
+    return count === 1
+      ? '1 facture (ou avoir) à un particulier est écartée : sa vente est déjà dans l’export.'
+      : `${String(count)} factures (avoirs compris) à des particuliers sont écartées : leurs ventes sont déjà dans l’export.`;
+  });
   protected readonly codesMissing = computed(
     () => this.entity()?.blocked.some(({ code }) => code === LEDGER_EXPORT_MISSING_CODES) ?? false,
   );
@@ -130,7 +150,8 @@ export class LedgerExportBar {
     void this.load();
   }
 
-  protected async load(): Promise<void> {
+  /** Relit ce qui reste à exporter, et les fichiers. */
+  async load(): Promise<void> {
     this.loadError.set(null);
     try {
       this.view.set(await this.api.list());
@@ -166,6 +187,7 @@ export class LedgerExportBar {
       this.intents.done(subject);
       this.upTo.set(null);
       this.historyOpen.set(true);
+      this.generated.emit();
       await this.load();
       const file = this.files().find((candidate) => candidate.id === id);
       if (file !== undefined) await this.download(file);

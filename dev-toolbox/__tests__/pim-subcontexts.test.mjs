@@ -41,8 +41,8 @@ test("arêtes admises : le noyau pour tous, le catalogue lit les référentiels,
   const found = run({
     "catalogue/a.ts":
       imp("../vat-rates/v.js") + imp("../order-time-limitation/o.js") + imp("../shared/s.js"),
-    "channels/c.ts": imp("../catalogue/a.js") + imp("../reference/allergens/x.js"),
-    "reference/ingredients/i.ts": imp("../allergens/x.js") + imp("../../journal/j.js"),
+    "channels/c.ts": imp("../catalogue/a.js") + imp("../reference/product-options/x.js"),
+    "reference/ingredients/i.ts": imp("../product-options/x.js") + imp("../../journal/j.js"),
     "pim.module.ts": imp("./channels/c.js"),
   });
   assert.equal(found.violations.size, 0);
@@ -51,14 +51,14 @@ test("arêtes admises : le noyau pour tous, le catalogue lit les référentiels,
 
 test("arêtes interdites : référentiel → catalogue, catalogue → canal, limite → canal, noyau → catalogue", () => {
   const found = run({
-    "allergens/a.ts": imp("../catalogue/x.js") + imp("../catalogue/y.js"),
+    "product-options/a.ts": imp("../catalogue/x.js") + imp("../catalogue/y.js"),
     "catalogue/b.ts": imp("../channels/c.js"),
     "order-time-limitation/o.ts": imp("../channels/c.js"),
     "shared/s.ts": imp("../catalogue/x.js"),
     "reference/vat-rates/v.ts": imp("../../channels/c.js"),
   });
   assert.deepEqual(Object.fromEntries(found.violations), {
-    "allergens/a.ts → catalogue": 2,
+    "product-options/a.ts → catalogue": 2,
     "catalogue/b.ts → channels": 1,
     "order-time-limitation/o.ts → channels": 1,
     "shared/s.ts → catalogue": 1,
@@ -67,19 +67,21 @@ test("arêtes interdites : référentiel → catalogue, catalogue → canal, lim
 });
 
 test("dette : une paire neuve et un compte qui monte échouent ; la dette exacte passe", () => {
-  const found = run({ "allergens/a.ts": imp("../catalogue/x.js") + imp("../catalogue/y.js") });
-  assert.deepEqual(verdict(found, { imports: { "allergens/a.ts → catalogue": 2 } }), []);
+  const found = run({
+    "product-options/a.ts": imp("../catalogue/x.js") + imp("../catalogue/y.js"),
+  });
+  assert.deepEqual(verdict(found, { imports: { "product-options/a.ts → catalogue": 2 } }), []);
   assert.match(
-    verdict(found, { imports: { "allergens/a.ts → catalogue": 1 } }).join(),
+    verdict(found, { imports: { "product-options/a.ts → catalogue": 1 } }).join(),
     /en admet 1/u,
   );
   assert.match(verdict(found, {}).join(), /en admet 0/u);
 });
 
 test("dette : une paire résolue encore inscrite et un compte trop haut échouent", () => {
-  const found = run({ "allergens/a.ts": imp("../catalogue/x.js") });
+  const found = run({ "product-options/a.ts": imp("../catalogue/x.js") });
   const failures = verdict(found, {
-    imports: { "allergens/a.ts → catalogue": 2, "vat-rates/v.ts → catalogue": 1 },
+    imports: { "product-options/a.ts → catalogue": 2, "vat-rates/v.ts → catalogue": 1 },
   });
   assert.equal(failures.length, 2);
   assert.match(failures.join("\n"), /baisse le compte/u);
@@ -88,15 +90,15 @@ test("dette : une paire résolue encore inscrite et un compte trop haut échouen
 test("cycles : détectés sur les arêtes admises, une fois chacun", () => {
   assert.deepEqual(
     contextCycles([
-      ["reference/allergens", "reference/ingredients"],
-      ["reference/ingredients", "reference/allergens"],
-      ["catalogue", "reference/allergens"],
+      ["reference/product-options", "reference/ingredients"],
+      ["reference/ingredients", "reference/product-options"],
+      ["catalogue", "reference/product-options"],
     ]),
-    ["reference/allergens → reference/ingredients → reference/allergens"],
+    ["reference/ingredients → reference/product-options → reference/ingredients"],
   );
   const found = run({
-    "allergens/a.ts": imp("../ingredients/i.js"),
-    "ingredients/i.ts": imp("../allergens/a.js"),
+    "product-options/a.ts": imp("../ingredients/i.js"),
+    "ingredients/i.ts": imp("../product-options/a.js"),
   });
   assert.match(verdict(found, {}).join(), /cycle entre sous-contextes/u);
 });

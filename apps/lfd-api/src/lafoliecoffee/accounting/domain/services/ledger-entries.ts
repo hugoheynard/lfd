@@ -17,9 +17,9 @@ export interface LedgerVatCategory {
 }
 
 /**
- * Une pièce émise telle que l'export la lit — le modèle propre au service,
- * que la lecture des pièces remplit. Un avoir est en POSITIF : l'écriture inverse
- * le sens, pas le signe.
+ * Une pièce émise, une vente à un particulier ou un de ses mouvements, telle
+ * que l'export la lit — le modèle propre au service. Un avoir ou un
+ * remboursement est en POSITIF : l'écriture inverse le sens, pas le signe.
  */
 export interface LedgerDocument {
   readonly kind: LedgerDocumentKind;
@@ -28,7 +28,10 @@ export interface LedgerDocument {
   readonly issuedOn: string;
   /** Le compte du client (`CLAFOLIEDOUCE`), figé. */
   readonly customerAccount: string;
-  readonly buyerName: string;
+  /** Le libellé de chaque ligne : l'acheteur d'une pièce, le numéro d'une vente. */
+  readonly label: string;
+  /** Par où l'argent est venu ou doit venir (`ledger-channel.ts`) ; vide sans moyen. */
+  readonly channel: string;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
@@ -49,6 +52,7 @@ export interface LedgerLine {
   readonly label: string;
   readonly debitCents: number | null;
   readonly creditCents: number | null;
+  readonly channel: string;
 }
 
 /**
@@ -78,9 +82,10 @@ export function documentEntries(document: LedgerDocument): readonly LedgerLine[]
     issuedOn: document.issuedOn,
     documentNumber: document.number,
     account,
-    label: document.buyerName,
+    label: document.label,
     debitCents: side === "debit" ? cents : null,
     creditCents: side === "credit" ? cents : null,
+    channel: document.channel,
   });
   const sales = accounts
     .filter(({ category }) => category.taxableBaseCents !== 0)

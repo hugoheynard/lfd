@@ -7,10 +7,14 @@ export type OneOffBuyerKind = (typeof ONE_OFF_BUYER_KINDS)[number];
 /**
  * Le compte client de l'export VE3 (`plan-facture-libre.md`, § 2.10) :
  * `common` — « clients divers », le compte commun réglé sur la société
- * émettrice — ou `own`, un code à lui. Des VALEURS écrites.
+ * émettrice —, `own`, un code à lui, ou `retail` : sa vente est déjà dans
+ * l'export, ses factures n'y entrent jamais. Des VALEURS écrites.
  */
-export const ONE_OFF_LEDGER_CHOICES = ["common", "own"] as const;
+export const ONE_OFF_LEDGER_CHOICES = ["common", "own", "retail"] as const;
 export type OneOffLedgerChoice = (typeof ONE_OFF_LEDGER_CHOICES)[number];
+
+/** Les choix qu'admet l'acheteur d'une facture libre : jamais `retail`. */
+export type ManualLedgerChoice = Exclude<OneOffLedgerChoice, "retail">;
 
 const SIREN_PATTERN = /^[0-9]{9}$/u;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/u;
@@ -41,9 +45,27 @@ export interface OneOffBuyerState {
   readonly email: string | null;
   readonly legalEntityId: string;
   readonly ledgerChoice: OneOffLedgerChoice;
+  /**
+   * La commande dont la vente lui est facturée : `retail` seulement, et une
+   * seule facture par vente. Absente ou `null` : l'acheteur d'une facture libre.
+   */
+  readonly orderId?: string | null;
   readonly createdAt: Date;
   readonly createdByStaffId: string;
 }
+
+/** Ce qu'on saisit pour facturer une vente à un particulier. */
+export type RetailBuyerInput = Pick<
+  OneOffBuyerState,
+  | "id"
+  | "name"
+  | "addressLines"
+  | "countryCode"
+  | "email"
+  | "legalEntityId"
+  | "createdAt"
+  | "createdByStaffId"
+> & { readonly orderId: string };
 
 /**
  * **Un acheteur ponctuel** (`plan-facture-libre.md`, § 2.3) : un pro hors
@@ -63,6 +85,23 @@ export class OneOffBuyer {
   /** @throws {InvalidManualInvoicingReferenceError} une donnée manquante ou mal formée, nommée. */
   static register(state: OneOffBuyerState): OneOffBuyer {
     return new OneOffBuyer(validated(state));
+  }
+
+  /**
+   * L'acheteur de la facture d'une vente à un particulier : une personne, dont
+   * les pièces n'entrent jamais dans l'export comptable, rattachée à SA commande.
+   *
+   * @throws {InvalidManualInvoicingReferenceError} une donnée manquante ou mal formée, nommée.
+   */
+  static registerForSale(input: RetailBuyerInput): OneOffBuyer {
+    return OneOffBuyer.register({
+      ...input,
+      kind: "person",
+      legalForm: null,
+      siren: null,
+      vatNumber: null,
+      ledgerChoice: "retail",
+    });
   }
 
   /** Relit un acheteur persisté ; son identité revalide sa forme. */
@@ -106,6 +145,9 @@ function validated(state: OneOffBuyerState): OneOffBuyerState {
   }
   if (!ONE_OFF_LEDGER_CHOICES.includes(state.ledgerChoice)) {
     throw refused("choisir son compte : « clients divers » ou un code à lui.");
+  }
+  if ((state.orderId ?? null) !== null && state.ledgerChoice !== "retail") {
+    throw refused("seul l'acheteur d'une vente à un particulier est rattaché à une commande.");
   }
   const identity = state.kind === "business" ? businessIdentity(state) : personIdentity(state);
   return { ...state, ...identity, name, addressLines, countryCode, email: emailOf(state.email) };

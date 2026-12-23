@@ -5,7 +5,7 @@ import { SOURCE_LOCALE, type AllergenReference } from "@lfd/pim-contracts";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
-import { ReadAllergenReferenceQuery } from "../../../reference/allergens/application/read-allergen-reference.js";
+import { ReadAllergenReferenceQuery } from "../application/read-allergen-reference.js";
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 const allergenFilters = z.strictObject({

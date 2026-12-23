@@ -297,6 +297,27 @@ export {
   type LedgerExportsView,
 } from "./ledger-exports.js";
 export {
+  RETAIL_SALE_OUTCOMES,
+  UNRECORDED_RETAIL_SALE_REASONS,
+  setRetailSalesStartPayloadSchema,
+  type RetailSaleOutcome,
+  type RetailSaleRetryView,
+  type RetailSalesEntityView,
+  type RetailSalesStateView,
+  type SetRetailSalesStartPayload,
+  type UnrecordedRetailSaleReason,
+  type UnrecordedRetailSaleView,
+} from "./retail-sales.js";
+export {
+  establishRetailInvoicePayloadSchema,
+  type EstablishedRetailInvoiceView,
+  type EstablishRetailInvoicePayload,
+  type PastRetailSaleView,
+  type RetailInvoiceCreatedView,
+  type RetailInvoiceDeskView,
+  type RetailInvoicePrefillView,
+} from "./retail-invoices.js";
+export {
   declareInvoicePaymentPayloadSchema,
   INVOICE_RECAP_SELECTION_MAX,
   invoiceRecapArchiveQuerySchema,

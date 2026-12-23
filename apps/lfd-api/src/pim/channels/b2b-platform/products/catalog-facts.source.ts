@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { readCompletenessRules } from "../../../catalogue/product/domain/services/completeness-rules.js";
 import { ActiveSalesContextsReader } from "../../../reference/sales-contexts/domain/ports/active-sales-contexts.reader.js";
-import { AllergenCatalogueReader } from "../../../reference/allergens/domain/ports/allergen-catalogue.reader.js";
-import { AllergenNaming } from "../../../reference/allergens/domain/services/allergen-naming.js";
+import { AllergenCatalogueReader } from "../../../../allergens/channels/choices/allergen-catalogue.reader.js";
+import { AllergenNaming } from "../../../catalogue/shared/domain/services/allergen-naming.js";
 import { DetachmentLineageReader } from "../../../catalogue/product/domain/ports/detachment-lineage.reader.js";
 import type { ProductRecord } from "../../../catalogue/product/domain/ports/product.repository.js";
 import { CitedAllergensReader } from "../../../reference/ingredients/domain/ports/cited-allergens.reader.js";

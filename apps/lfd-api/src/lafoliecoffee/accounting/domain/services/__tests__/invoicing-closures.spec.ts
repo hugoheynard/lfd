@@ -10,6 +10,7 @@ import {
   closureToInvoice,
   closuresToAttempt,
   invoicedPeriodOf,
+  invoicePeriodOf,
   invoicingMomentOf,
   lastDayOf,
   MAX_CLOSURES_PER_PASS,
@@ -40,6 +41,24 @@ const MONTHS = Array.from({ length: 24 }, (_, index) =>
     `${String(2026 + Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, "0")}`,
   ),
 );
+
+describe("la période qu'une facture fige", () => {
+  it("premier et dernier jour inclus, à Paris, comme l'e-mail", () => {
+    const september = { startsAt: new Date("2026-08-31T22:00:00.000Z"), closesAt: OCT_1 };
+    expect(invoicePeriodOf(september)).toEqual({ start: "2026-09-01", end: "2026-09-30" });
+    expect(periodLabelOf(september)).toBe("du 1er au 30 septembre 2026");
+  });
+
+  it("un seul jour, et une période que le changement d'heure traverse", () => {
+    const day = { startsAt: new Date("2026-09-29T22:00:00.000Z"), closesAt: OCT_1 };
+    expect(invoicePeriodOf(day)).toEqual({ start: "2026-09-30", end: "2026-09-30" });
+    const week = {
+      startsAt: new Date("2026-10-18T22:00:00.000Z"),
+      closesAt: new Date("2026-10-25T23:00:00.000Z"),
+    };
+    expect(invoicePeriodOf(week)).toEqual({ start: "2026-10-19", end: "2026-10-25" });
+  });
+});
 
 describe("mensuel au 1er — exactement la facture du mois d'avant le rythme", () => {
   it("le moment d'émission est le dernier jour du mois à 23h55, heure de Paris", () => {

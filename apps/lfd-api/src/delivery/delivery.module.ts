@@ -123,6 +123,7 @@ import {
   INTERNAL_TRANSFER_CONTROLLERS,
   INTERNAL_TRANSFER_PROVIDERS,
 } from "./internal-transfer.providers.js";
+import { CallDeadline, NodeCallDeadline } from "../platform/cache-calls/call-deadline.js";
 import { RoutedTravelTimeReader } from "./infrastructure/routed-travel-time.reader.js";
 import {
   SIMULATION_SCENARIOS_CONTROLLERS,
@@ -281,6 +282,7 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
     ...INTERNAL_TRANSFER_PROVIDERS,
     // Le trajet d'un transfert (T0) : il lit la matrice privée du bloc, d'où
     // sa place ici ; le fil de la livraison le relie au port du canal.
+    { provide: CallDeadline, useClass: NodeCallDeadline },
     RoutedTravelTimeReader,
   ],
   exports: [

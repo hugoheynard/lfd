@@ -46,6 +46,7 @@ import { watchCompanySubjects } from './company-cache/company-subjects';
 import { STATUS_LABELS, type AdminCompany, type CompanyStatus } from './admin-company';
 import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
+import { informationTabParams } from '../fiche-client/informations/information-tabs';
 import { matchesCompanySearch } from './company-search';
 import { companyDisplayName } from '@lfd/contracts';
 
@@ -70,9 +71,10 @@ const PAGINATOR_LABELS: FoldPaginatorLabels = {
  * Valeur du filtre : un statut, `all` pour la vue d'ensemble, ou `self_signup`
  * — le pipeline des pros inscrits seuls (plan auto-acquisition pro, P1), qui a
  * son propre tableau —, ou `archived` : les comptes supprimés, que le serveur
- * écarte de la liste par défaut et rend sur une lecture à part.
+ * écarte de la liste par défaut et rend sur une lecture à part —, ou
+ * `means_to_confirm` : au compte, sans que personne ait dit comment ils règlent.
  */
-type FilterValue = 'all' | CompanyStatus | 'self_signup' | 'archived';
+type FilterValue = 'all' | CompanyStatus | 'means_to_confirm' | 'self_signup' | 'archived';
 
 /** Ordre des statuts dans le filtre — `all` en tête, l'actionnable (`pending`) en 2ᵉ. */
 const FILTER_ORDER: readonly FilterValue[] = [
@@ -81,6 +83,7 @@ const FILTER_ORDER: readonly FilterValue[] = [
   'active',
   'suspended',
   'terminated',
+  'means_to_confirm',
   'self_signup',
   'archived',
 ];
@@ -205,6 +208,12 @@ export class ComptesClientsPage {
   /** L'état du portefeuille — `null` tant qu'on ne sait pas, et si la lecture échoue. */
   protected readonly metrics = signal<PortfolioMetricsView | null>(null);
 
+  /**
+   * Les comptes dont le moyen de paiement reste à confirmer ; `null` tant qu'on ne
+   * sait pas, et si la lecture échoue — le filtre le dit, il n'affiche pas « aucun ».
+   */
+  private readonly meansToConfirm = signal<ReadonlySet<string> | null>(null);
+
   protected readonly exportCsv = (): Promise<Blob> => this.api.exportCsv();
 
   protected readonly paginatorLabels = PAGINATOR_LABELS;
@@ -227,16 +236,22 @@ export class ComptesClientsPage {
     { key: 'createdAt', label: 'Créé le', width: '7rem', align: 'right' },
   ];
 
-  /** Segments du filtre — libellés fixes, dans l'ordre de `FILTER_ORDER`. */
-  protected readonly segments: readonly FoldViewToggleOption[] = [
+  /** Segments du filtre, dans l'ordre de `FILTER_ORDER` ; le moyen à confirmer dit combien. */
+  protected readonly segments = computed<readonly FoldViewToggleOption[]>(() => [
     { value: 'all', label: 'Tous' },
     { value: 'pending', label: 'En attente' },
     { value: 'active', label: 'Actif' },
     { value: 'suspended', label: 'Suspendu' },
     { value: 'terminated', label: 'Résilié' },
+    { value: 'means_to_confirm', label: this.meansLabel() },
     { value: 'self_signup', label: 'Inscrit seul · dossier incomplet' },
     { value: 'archived', label: 'Supprimés' },
-  ];
+  ]);
+
+  private readonly meansLabel = computed(() => {
+    const count = this.meansToConfirm()?.size ?? 0;
+    return count === 0 ? 'Moyen à confirmer' : `Moyen à confirmer · ${count}`;
+  });
 
   /** Segments du filtre de hiérarchie — dans l'ordre de `HIERARCHY_ORDER`. */
   protected readonly hierarchySegments: readonly FoldViewToggleOption[] = [
@@ -302,7 +317,9 @@ export class ComptesClientsPage {
         : all.filter((company) =>
             current === 'self_signup'
               ? company.status === 'pending' && company.declaredVia === 'self'
-              : company.status === current,
+              : current === 'means_to_confirm'
+                ? (this.meansToConfirm()?.has(company.id) ?? false)
+                : company.status === current,
           );
     const byPlace = byStatus.filter((company) => this.inHierarchy(company));
     return term === '' ? byPlace : byPlace.filter((company) => matchesCompanySearch(company, term));
@@ -373,7 +390,18 @@ export class ComptesClientsPage {
     if (current === 'all') {
       return { title: 'Aucune société', subtitle: 'Aucun compte client pour le moment.' };
     }
-    const label = this.segments.find((segment) => segment.value === current)?.label ?? '';
+    if (current === 'means_to_confirm') {
+      return this.meansToConfirm() === null
+        ? {
+            title: 'Les moyens à confirmer n’ont pas pu être lus',
+            subtitle: 'Rechargez la page pour réessayer.',
+          }
+        : {
+            title: 'Aucun moyen de paiement à confirmer',
+            subtitle: 'Chaque client au compte a un moyen choisi, ou un mandat signé.',
+          };
+    }
+    const label = this.segments().find((segment) => segment.value === current)?.label ?? '';
     return {
       title: `Aucun compte « ${label} »`,
       subtitle: 'Change de filtre pour voir les autres.',
@@ -419,6 +447,13 @@ export class ComptesClientsPage {
    * n'exclut les contrôles internes qu'au clavier, pas à la souris.
    */
   protected open(company: AdminCompany): void {
+    // Venu confirmer un moyen : la fiche s'ouvre là où il se choisit.
+    if (this.filter() === 'means_to_confirm') {
+      void this.router.navigate(['/comptes-clients', company.id, 'informations'], {
+        queryParams: informationTabParams('billing'),
+      });
+      return;
+    }
     void this.router.navigate(['/comptes-clients', company.id]);
   }
 
@@ -444,6 +479,8 @@ export class ComptesClientsPage {
     // Comme la pastille : la barre de tête est une lecture de contexte, pas la
     // liste. Son échec ne doit pas emporter l'écran de travail.
     const metrics = this.portfolio.load().catch(() => null);
+    // Même raison : un filtre de moins, pas l'écran de moins.
+    const means = this.api.meansToConfirm().catch(() => null);
     try {
       // La copie de la session sert, sauf écriture depuis ou plus de cinq minutes.
       this.companies.set(await this.service.list({ maxAgeMs: COMPANY_LIST_MAX_AGE_MS }));
@@ -459,6 +496,10 @@ export class ComptesClientsPage {
     }
     this.pendingAlerts.set(await alerts);
     this.metrics.set(await metrics);
+    const toConfirm = await means;
+    this.meansToConfirm.set(
+      toConfirm === null ? null : new Set(toConfirm.map((payer) => payer.companyId)),
+    );
   }
 
   /** Combien d'alertes attendent sur ce compte — `0` s'il n'y en a aucune. */

@@ -6,7 +6,7 @@
  *
  * `lint:context-boundaries` ne raisonne qu'au premier niveau de `src/` : à
  * l'intérieur de `src/pim`, rien ne tenait le sens des dépendances, et
- * `vat-rates`, `sales-contexts`, `allergens`, `ingredients` et
+ * `vat-rates`, `sales-contexts`, `ingredients` et
  * `order-time-limitation` se lisent en cycle avec `catalogue` ou `channels`.
  *
  * ## La carte : le dossier fait foi, avant comme après le déménagement
@@ -69,7 +69,7 @@ const DEBT_FILE = join(HERE, "pim-subcontexts-debt.json");
 
 export const ROOT_CONTEXT = "(racine)";
 const CORE = ["shared", "journal", "changes", "database"];
-const REFERENCES = ["vat-rates", "sales-contexts", "allergens", "ingredients", "product-options"];
+const REFERENCES = ["vat-rates", "sales-contexts", "ingredients", "product-options"];
 const OTL = "order-time-limitation";
 const isReference = (context) => context.startsWith("reference/");
 const CATALOGUE = [

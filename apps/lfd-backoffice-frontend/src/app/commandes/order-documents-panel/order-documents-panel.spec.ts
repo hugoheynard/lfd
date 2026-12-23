@@ -2,18 +2,20 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SectionTitle } from '@lfd/b2b-ui/order';
-import type { IssuedInvoiceSummaryView } from '@lfd/contracts';
+import type { AdminOrderView, IssuedInvoiceSummaryView } from '@lfd/contracts';
 import type {
   AdminDeliveryNoteView,
   OrderMailView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { FoldButtonComponent } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../../comptabilite/issued-invoices.service';
+import { NotifyService } from '../../notify.service';
 import { PdfPrinter } from '../../shared/print-pdf/pdf-printer';
 import { adminOrder } from '../__tests__/admin-order-fixture';
 import { DeliveryNotesService } from '../delivery-notes.service';
@@ -21,6 +23,8 @@ import { DocumentRow } from '../document-row/document-row';
 import { OrderDeliveryNotesCard } from '../order-delivery-notes-card/order-delivery-notes-card';
 import { OrderInvoicesCard } from '../order-invoices-card/order-invoices-card';
 import { OrderMailsCard } from '../order-mails-card/order-mails-card';
+import { OrderRetailInvoiceCard } from '../order-retail-invoice-card/order-retail-invoice-card';
+import { RetailInvoiceService } from '../retail-invoice.service';
 import { OrderMailsStore } from '../order-mails.store';
 import { AdminOrdersService } from '../orders.service';
 import { OrderDocumentsPanel } from './order-documents-panel';
@@ -86,18 +90,32 @@ const MAIL: OrderMailView = {
 
 const PDF = new Blob(['%PDF-1.3'], { type: 'application/pdf' });
 
-async function render(notes: readonly AdminDeliveryNoteView[] = [NOTE]) {
+async function render(
+  notes: readonly AdminDeliveryNoteView[] = [NOTE],
+  order: AdminOrderView = adminOrder(),
+  permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'mail_sends:read'],
+) {
   const printer = { print: vi.fn(), download: vi.fn() };
   const sheetPdf = vi.fn(async () => PDF);
-  const permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'mail_sends:read'];
+  const receiptPdf = vi.fn(async (_id: string): Promise<Blob> => PDF);
+  const notifyError = vi.fn();
+  const desk = vi.fn(async (orderId: string) => ({
+    orderId,
+    orderNumber: 'ORD-9',
+    refusal: null,
+    prefill: { name: 'Jeanne', addressLines: [], countryCode: null, email: null },
+    invoice: null,
+  }));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       OrderMailsStore,
       { provide: PdfPrinter, useValue: printer },
+      { provide: NotifyService, useValue: { error: notifyError } },
+      { provide: RetailInvoiceService, useValue: { desk } },
       {
         provide: AdminOrdersService,
-        useValue: { sheetPdf, mails: async () => ({ items: [MAIL] }) },
+        useValue: { sheetPdf, receiptPdf, mails: async () => ({ items: [MAIL] }) },
       },
       {
         provide: DeliveryNotesService,
@@ -123,20 +141,28 @@ async function render(notes: readonly AdminDeliveryNoteView[] = [NOTE]) {
         OrderDeliveryNotesCard,
         OrderInvoicesCard,
         OrderMailsCard,
+        OrderRetailInvoiceCard,
         SectionTitle,
       ],
       schemas: [NO_ERRORS_SCHEMA],
     },
   });
   const fixture = TestBed.createComponent(OrderDocumentsPanel);
-  fixture.componentRef.setInput('order', adminOrder());
+  fixture.componentRef.setInput('order', order);
   fixture.detectChanges();
   for (let i = 0; i < 3; i++) {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await fixture.whenStable();
     fixture.detectChanges();
   }
-  return { el: fixture.nativeElement as HTMLElement, printer, sheetPdf };
+  return {
+    el: fixture.nativeElement as HTMLElement,
+    printer,
+    sheetPdf,
+    receiptPdf,
+    notifyError,
+    desk,
+  };
 }
 
 const group = (el: HTMLElement, key: string) => el.querySelector(`[data-doc-group="${key}"]`);
@@ -234,5 +260,67 @@ describe('OrderDocumentsPanel — l’onglet « Documents »', () => {
       'version d’origine non conservée (bon antérieur au 2026-11-25)',
     );
     expect(el.querySelector('[data-delivery-note-origin]')).toBeNull();
+  });
+
+  const receipt = (el: HTMLElement) => el.querySelector('[data-order-document="receipt"]');
+  const withReceipt = () => render([NOTE], { ...adminOrder(), receiptAvailable: true });
+
+  it('le reçu d’un particulier se range après les bons et factures, téléchargeable et imprimable', async () => {
+    const { el, printer, receiptPdf } = await withReceipt();
+    const row = receipt(el);
+    expect(row?.querySelector('.dr-title')?.textContent?.trim()).toBe('Reçu');
+    expect(row?.textContent).not.toMatch(/ticket|facture/iu);
+
+    row?.querySelector<HTMLButtonElement>('[data-doc-download]')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(receiptPdf).toHaveBeenCalledWith('ord_9');
+    expect(printer.download).toHaveBeenCalledWith(PDF, 'LFC-ORD-9-BOULANGERIE-MARTIN-SAS-recu.pdf');
+
+    row?.querySelector<HTMLButtonElement>('[data-doc-print]')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(printer.print).toHaveBeenCalledWith(PDF);
+  });
+
+  it('aucune ligne de reçu sans vente enregistrée, ni pour un pro', async () => {
+    const { el } = await render([NOTE], { ...adminOrder(), receiptAvailable: false });
+    expect(receipt(el)).toBeNull();
+    TestBed.resetTestingModule();
+    expect(receipt((await render()).el)).toBeNull();
+  });
+
+  it('un particulier : une seule facture à l’écran, la sienne', async () => {
+    const { el, desk } = await withReceipt();
+    expect(desk).toHaveBeenCalledWith('ord_9');
+    expect(el.querySelector('[data-retail-invoice="issuable"]')).not.toBeNull();
+    expect(el.querySelector('app-order-invoices-card')).toBeNull();
+    expect(el.querySelector('[data-order-document="invoice"]')).toBeNull();
+  });
+
+  it('un pro : sa carte de factures, et aucune lecture de facture de particulier', async () => {
+    const { el, desk } = await render();
+    expect(desk).not.toHaveBeenCalled();
+    expect(el.querySelector('app-order-retail-invoice-card')).toBeNull();
+    expect(el.querySelector('app-order-invoices-card')).not.toBeNull();
+  });
+
+  it('un particulier sans le droit de lecture comptable : aucun appel, la ligne « Facture » reste', async () => {
+    const { el, desk } = await render([NOTE], { ...adminOrder(), receiptAvailable: true }, []);
+    expect(desk).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-retail-invoice]')).toBeNull();
+    expect(el.querySelector('[data-order-document="invoice"]')).not.toBeNull();
+  });
+
+  it('un refus du reçu s’affiche avec la phrase du serveur, arrivée en fichier', async () => {
+    const { el, printer, receiptPdf, notifyError } = await withReceipt();
+    const refusal = new HttpErrorResponse({
+      status: 404,
+      error: new Blob([JSON.stringify({ message: 'La vente n’est pas encore enregistrée.' })]),
+    });
+    receiptPdf.mockRejectedValueOnce(refusal);
+    receipt(el)?.querySelector<HTMLButtonElement>('[data-doc-download]')?.click();
+    await vi.waitFor(() => {
+      expect(notifyError).toHaveBeenCalledWith(refusal, 'La vente n’est pas encore enregistrée.');
+    });
+    expect(printer.download).not.toHaveBeenCalled();
   });
 });

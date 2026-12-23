@@ -223,6 +223,16 @@ function gesturesOf(sheet: PricedPaper, ttc: boolean): readonly Gesture[] {
 }
 
 /**
+ * Les mêmes, en HT, publiés en centimes pour le reçu d'une vente dont la commande
+ * n'a pas figé ses montants TTC : il les additionne et contrôle leur somme.
+ */
+export function pretaxGesturesOf(
+  sheet: PricedPaper,
+): readonly { readonly label: string; readonly cents: number }[] {
+  return gesturesOf(sheet, false).map(({ label, pretaxCents }) => ({ label, cents: pretaxCents }));
+}
+
+/**
  * Les gestes **en TTC** (Hugo, 2026-10-09 : « en TTC recalculé »).
  *
  * La commande fige ses gestes HORS taxe et ne fige pas leur part de TVA par
@@ -263,13 +273,22 @@ function taxedGestureRows(sheet: PricedPaper): readonly TotalRow[] {
   });
 }
 
+/** Un geste en TTC, signé comme il pèse sur le total. */
+export interface TtcGesture {
+  readonly label: string;
+  readonly cents: number;
+}
+
 /**
- * Les gestes d'une commande **composée en TTC** (`exact_ht`, plan
- * `documentation/pricing/centime-et-tva/le-ttc-fait-foi.md`, lot C3) : leurs TTC
+ * Les gestes d'une commande **composée en TTC** (`exact_ht`,
+ * `documentation/pricing/centime-et-tva/le-ttc-fait-foi.md`) : leurs TTC
  * sont figés, on les écrit tels quels — aucune répartition, le format du
  * ticket. `null` pour une autre commande, qui garde la répartition.
+ *
+ * Publiés en centimes pour le reçu d'une vente à un particulier, qui les
+ * additionne sur plusieurs bons et contrôle leur somme.
  */
-function frozenTtcGestureRows(sheet: PricedPaper): readonly TotalRow[] | null {
+export function frozenTtcGesturesOf(sheet: PricedPaper): readonly TtcGesture[] | null {
   const ttc = sheet.money.ttcTerms;
   if (ttc === undefined) {
     return null;
@@ -281,9 +300,15 @@ function frozenTtcGestureRows(sheet: PricedPaper): readonly TotalRow[] | null {
     })),
     { label: "Bon de fidélité", cents: -ttc.voucherCents },
     { label: "Livraison", cents: ttc.deliveryFeeCents },
-  ]
-    .filter((gesture) => gesture.cents !== 0)
-    .map((gesture) => ({ label: gesture.label, value: money(gesture.cents) }));
+  ].filter((gesture) => gesture.cents !== 0);
+}
+
+/** Les mêmes, prêts à imprimer. */
+function frozenTtcGestureRows(sheet: PricedPaper): readonly TotalRow[] | null {
+  const gestures = frozenTtcGesturesOf(sheet);
+  return gestures === null
+    ? null
+    : gestures.map((gesture) => ({ label: gesture.label, value: money(gesture.cents) }));
 }
 
 /**

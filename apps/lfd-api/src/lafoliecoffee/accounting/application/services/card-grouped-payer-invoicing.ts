@@ -117,6 +117,7 @@ export class CardGroupedPayerInvoicing {
       candidates,
       id: this.ids.next(),
       issuedOn: run.issuedOn,
+      period: run.period,
     });
     if (composed.kind === "blocked") {
       return this.signal(run, composed.payerName, composed.message, candidates);

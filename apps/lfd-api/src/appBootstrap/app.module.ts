@@ -100,6 +100,8 @@ import { PackingFeedModule } from "./wiring/production/packing-feed.module.js";
 import { ShelfDrawsFeedModule } from "./wiring/lafoliecoffee/shelf-draws-feed.module.js";
 import { ResupplyArrivalFeedModule } from "./wiring/lafoliecoffee/resupply-arrival-feed.module.js";
 import { PackingCommerceFeedModule } from "./wiring/packing/packing-commerce-feed.module.js";
+import { AllergenChoicesModule } from "./wiring/allergens/allergen-choices.module.js";
+import { AllergenListFollowerModule } from "./wiring/allergens/allergen-list-follower.module.js";
 import { CitedAllergensFeedModule } from "./wiring/pim/cited-allergens-feed.module.js";
 import { CitedProductExistenceFeedModule } from "./wiring/pim/cited-product-existence-feed.module.js";
 import { VatRateUsageFeedModule } from "./wiring/pim/vat-rate-usage-feed.module.js";
@@ -319,6 +321,8 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     ResupplyArrivalFeedModule,
     PackingDeliveryFeedModule,
     PackingCommerceFeedModule,
+    AllergenChoicesModule,
+    AllergenListFollowerModule,
     CitedAllergensFeedModule,
     VatRateUsageFeedModule,
     CitedProductExistenceFeedModule,

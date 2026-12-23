@@ -160,6 +160,7 @@ export function ledgerPiece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
     vatShares: [{ rate: 20, taxableBaseCents: 10_000, vatCents: 2_000 }],
+    settlement: { invoiceId: "inv_1", means: "card_paid" },
     ...overrides,
   };
 }

@@ -11,6 +11,7 @@ import type { InvoiceNumber } from "../../../numbering/domain/value-objects/invo
 import { assertCalendarDate } from "./invoice-invariants.js";
 import {
   COMMERCIAL_INVOICE,
+  type InvoiceBillingPeriod,
   type InvoiceOrderReference,
   type InvoiceHead,
 } from "./invoice.types.js";
@@ -57,6 +58,25 @@ export function assertDeliveryPeriod(period: InvoiceDeliveryPeriod): void {
   if (period.end < period.start) {
     throw new InvalidInvoiceError(
       "période de livraison",
+      `la fin (${period.end}) précède le début (${period.start})`,
+    );
+  }
+}
+
+/**
+ * La période facturée, si la pièce en porte une : deux jours réels, le dernier au
+ * plus tôt le premier. Les livraisons n'y sont pas confrontées : un bon rattrapé
+ * a été livré avant la période qui le facture.
+ */
+export function assertBillingPeriod(period: InvoiceBillingPeriod | undefined): void {
+  if (period === undefined) {
+    return;
+  }
+  assertCalendarDate("début de période", period.start);
+  assertCalendarDate("fin de période", period.end);
+  if (period.end < period.start) {
+    throw new InvalidInvoiceError(
+      "période facturée",
       `la fin (${period.end}) précède le début (${period.start})`,
     );
   }

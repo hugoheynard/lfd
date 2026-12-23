@@ -33,6 +33,7 @@ import { ClientCompany } from '../../client-company.service';
 import { ClientIdentity } from '../../client-identity.service';
 import { ClientOrderHistory, type OrderDays } from '../client-order-history.service';
 import { DeliveryNoteService } from '../delivery-note.service';
+import { OrderReceiptService } from '../order-receipt.service';
 import { OrderSheetService } from '../order-sheet.service';
 import { downloadBlob } from '../download-blob';
 import {
@@ -105,6 +106,7 @@ export class CommandesPage {
   private readonly chrome = inject(ClientChrome);
   private readonly sheets = inject(OrderSheetService);
   private readonly deliveryNotes = inject(DeliveryNoteService);
+  private readonly receipts = inject(OrderReceiptService);
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly qr = inject(RetraitOpener);
@@ -298,6 +300,22 @@ export class CommandesPage {
       );
     } catch {
       this.notify.error(this.t().orders.deliveryNoteFailed);
+    }
+  }
+
+  /** Le reçu d'une vente à un particulier. */
+  protected downloadReceipt(order: HistoryOrder): void {
+    void this.fetchReceipt(order);
+  }
+
+  private async fetchReceipt(order: HistoryOrder): Promise<void> {
+    try {
+      downloadBlob(
+        orderDocumentFileName(order.reference, this.customerOf(order), 'recu'),
+        await this.receipts.pdfOf(order.id),
+      );
+    } catch {
+      this.notify.error(this.t().orders.receiptFailed);
     }
   }
 

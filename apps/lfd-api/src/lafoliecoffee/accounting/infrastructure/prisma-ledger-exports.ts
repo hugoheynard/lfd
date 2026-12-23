@@ -34,6 +34,11 @@ export class PrismaLedgerExportsReader extends LedgerExportsReader {
     return new Set(rows.map((row) => row.invoiceId));
   }
 
+  async startedEntityIds(): Promise<ReadonlySet<string>> {
+    const rows = await this.prisma.ledgerExport.groupBy({ by: ["legalEntityId"] });
+    return new Set(rows.map((row) => row.legalEntityId));
+  }
+
   all(): Promise<readonly LedgerExportRecord[]> {
     return this.prisma.ledgerExport.findMany({
       omit: { csv: true },
@@ -49,7 +54,10 @@ export class PrismaLedgerExportsReader extends LedgerExportsReader {
   }
 }
 
-/** La clé primaire de `ledger_export_piece` refuse une pièce déjà partie, verrou ou pas. */
+/**
+ * Les clés primaires de `ledger_export_piece` et de `ledger_export_retail_entry`
+ * refusent une pièce ou une vente déjà partie, verrou ou pas.
+ */
 @Injectable()
 export class PrismaLedgerExportRepository extends LedgerExportRepository {
   constructor(private readonly prisma: PrismaService) {
@@ -72,14 +80,17 @@ export class PrismaLedgerExportRepository extends LedgerExportRepository {
   }
 
   async save(ledgerExport: LedgerExport): Promise<void> {
-    const { pieces, ...state } = ledgerExport.toState();
-    await this.prisma.ledgerExport.create({ data: { ...state, pieceCount: pieces.length } });
+    const { pieces, retailEntries, ...state } = ledgerExport.toState();
+    await this.prisma.ledgerExport.create({ data: state });
     await this.prisma.ledgerExportPiece.createMany({
       data: pieces.map((piece) => ({
         invoiceId: piece.invoiceId,
         invoiceNumber: piece.number,
         exportId: state.id,
       })),
+    });
+    await this.prisma.ledgerExportRetailEntry.createMany({
+      data: retailEntries.map(({ entryId }) => ({ entryId, exportId: state.id })),
     });
   }
 }

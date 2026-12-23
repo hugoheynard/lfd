@@ -9,6 +9,26 @@ export interface LedgerVatShare {
   readonly vatCents: number;
 }
 
+/**
+ * Comment une facture se règle, figé à son émission :
+ *
+ * - `card_paid` : acquittée par carte ;
+ * - `card_due` : à payer par carte, à son lien ;
+ * - `direct_debit`, `bank_transfer` : à prélever, à régler par virement ;
+ * - `none` : rien à payer, ou aucun moyen figé.
+ *
+ * Le moyen PRÉVU : qu'un lien soit payé ensuite ne le change pas.
+ */
+export type LedgerSettlementMeans =
+  "card_paid" | "card_due" | "direct_debit" | "bank_transfer" | "none";
+
+/** Le règlement que porte une pièce, et la facture dont il vient. */
+export interface LedgerSettlement {
+  /** La pièce elle-même, ou la facture qu'un avoir corrige. */
+  readonly invoiceId: string;
+  readonly means: LedgerSettlementMeans;
+}
+
 /** Une pièce émise, ce qu'il faut pour l'écrire au journal des ventes. */
 export interface LedgerPiece {
   readonly id: string;
@@ -33,6 +53,8 @@ export interface LedgerPiece {
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
   readonly vatShares: readonly LedgerVatShare[];
+  /** Un avoir porte le règlement de la facture qu'il corrige. */
+  readonly settlement: LedgerSettlement;
 }
 
 /**
@@ -58,8 +80,8 @@ export abstract class EntityLedger {
   /**
    * Ces pièces, dans l'ordre des rangs.
    *
-   * @throws {UnreadableInvoiceError} une pièce dont la ventilation ou
-   *   l'acheteur sort du schéma : tout le lot est refusé, jamais rendu à moitié.
+   * @throws {UnreadableInvoiceError} une pièce dont la ventilation,
+   *   l'acheteur ou le moyen de paiement sort du schéma : tout le lot est refusé, jamais rendu à moitié.
    */
   abstract pieces(invoiceIds: readonly string[]): Promise<readonly LedgerPiece[]>;
 }

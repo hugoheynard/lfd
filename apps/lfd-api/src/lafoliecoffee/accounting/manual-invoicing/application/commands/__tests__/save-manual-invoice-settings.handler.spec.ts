@@ -1,4 +1,7 @@
-import { InvalidLedgerCodeError } from "../../../../domain/errors/ledger-account-errors.js";
+import {
+  InvalidLedgerCodeError,
+  ReservedLedgerCodeError,
+} from "../../../../domain/errors/ledger-account-errors.js";
 import { LegalEntityNotFoundError } from "../../../../domain/errors/accounting-errors.js";
 import { SaveManualInvoiceSettingsCommand } from "../save-manual-invoice-settings.command.js";
 import { SaveManualInvoiceSettingsHandler } from "../save-manual-invoice-settings.handler.js";
@@ -67,6 +70,21 @@ describe("régler la facture libre d'une société", () => {
         ),
       ),
     ).rejects.toThrow(InvalidLedgerCodeError);
+    expect(w.events.factTypes()).toEqual([]);
+  });
+
+  it("refuse le code des ventes aux particuliers en « clients divers »", async () => {
+    const { w, save } = handler();
+
+    await expect(
+      save.execute(
+        new SaveManualInvoiceSettingsCommand(
+          REF_ENTITY,
+          { ...SETTINGS, sundryCustomersLedgerCode: "CLFCCLIENPART" },
+          "staff_1",
+        ),
+      ),
+    ).rejects.toThrow(ReservedLedgerCodeError);
     expect(w.events.factTypes()).toEqual([]);
   });
 

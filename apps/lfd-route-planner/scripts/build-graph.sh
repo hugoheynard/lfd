@@ -67,6 +67,9 @@ echo "▸ Préparation OSRM $OSRM_VERSION (extract → partition → customize)"
 run_osrm osrm-extract -p /opt/car.lua /data/savoie.osm.pbf
 run_osrm osrm-partition /data/savoie.osrm
 run_osrm osrm-customize /data/savoie.osrm
+# `osrm-extract` crée l'index en 0700, à root. Sur le runner, `docker build` ne
+# tourne pas en root : il ne peut pas le lire et l'embarque VIDE, sans échouer.
+run_osrm sh -c 'chmod a+r /data/savoie.osrm.*'
 
 verify_graph() {
   local name="lfd-osrm-verify-$$"

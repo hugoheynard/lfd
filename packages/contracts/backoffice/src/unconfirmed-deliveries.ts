@@ -1,8 +1,9 @@
 /**
  * **Les bons à constater** (plan
  * `documentation/comptabilite/facturation/plan-zero-faille.md`, lot ZL) :
- * les bons pro, au compte ou payés par carte, dont le jour de service est aujourd'hui ou passé, et dont aucune remise
- * n'a été attestée. Ils ne sont dans aucune facture tant qu'on ne l'a pas
+ * les bons pro, au compte ou payés par carte, et les commandes de particuliers
+ * payées en ligne, dont le jour de service est aujourd'hui ou passé, et dont aucune remise
+ * n'a été attestée. Ils ne sont dans aucune facture, ni dans les ventes, tant qu'on ne l'a pas
  * fait — cette liste est ce qui empêche qu'ils y manquent en silence.
  * Types seulement : aucune valeur, rien n'entre dans le paquet exécuté.
  * Montants en centimes, HT.
@@ -12,8 +13,12 @@
 export interface UnconfirmedDeliveryView {
   readonly orderId: string;
   readonly orderNumber: string;
-  readonly companyId: string;
-  /** La raison sociale de la société qui a commandé (le site, pour un sous-compte). */
+  /** `null` : la commande d'un particulier, qui n'a pas de société. */
+  readonly companyId: string | null;
+  /**
+   * La raison sociale de la société qui a commandé (le site, pour un
+   * sous-compte), ou le nom du particulier (son e-mail s'il n'en a pas donné).
+   */
   readonly companyName: string;
   /** L'enseigne, le nom commercial ; `""` quand la société n'en a pas. */
   readonly companyTradeName: string;
