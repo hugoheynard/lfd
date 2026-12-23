@@ -1,0 +1,48 @@
+<fold-panel-header
+  [title]="'Réunir avec ' + data().booking.name"
+  subtitle="Ces réservations se placeront ensemble."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="seating-gather" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-search
+      placeholder="Chercher un nom"
+      ariaLabel="Chercher une réservation"
+      [value]="term()"
+      (valueChange)="term.set($event)"
+    />
+    <fieldset class="choices">
+      <legend>Quelles réservations ?</legend>
+      @for (booking of shown(); track booking.ref) {
+      <fold-checkbox
+        [label]="labelOf(booking)"
+        [checked]="chosen().includes(booking.ref)"
+        (checkedChange)="toggle(booking.ref, $event)"
+        [attr.data-candidate]="booking.ref"
+      />
+      } @empty {
+      <fold-empty-state title="Aucune réservation à ce nom" />
+      }
+    </fieldset>
+    @if (merges()) {
+    <fold-callout variant="info" announce data-merges>
+      Une réservation cochée a déjà sa tablée : toute sa tablée rejoint celle-ci.
+    </fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="seating-gather"
+    intent="primary"
+    [disabled]="chosen().length === 0"
+    data-submit
+  >
+    Réunir
+  </button>
+</fold-panel-footer>

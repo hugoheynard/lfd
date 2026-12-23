@@ -1,0 +1,44 @@
+<fold-panel-header [title]="data().title" [subtitle]="guests() + ' à placer'" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="seating-place" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (data().choices.length === 0) {
+    <fold-empty-state title="Aucune table" subtitle="Ajoutez d’abord des tables à la salle." />
+    } @else {
+    <fieldset class="choices">
+      <legend>À quelle table ?</legend>
+      @for (choice of data().choices; track choice.id) {
+      <fold-checkbox
+        [label]="choiceLabel(choice)"
+        [checked]="chosen().includes(choice.id)"
+        [disabled]="choice.free === 0"
+        (checkedChange)="toggle(choice.id, $event)"
+        [attr.data-choice]="choice.number"
+      />
+      }
+    </fieldset>
+    <p class="hint">
+      Cochez plusieurs tables pour répartir le groupe. Elles se remplissent dans l’ordre où vous les
+      cochez.
+    </p>
+    } @if (missing(); as seats) {
+    <fold-callout variant="warning" announce data-missing>
+      Il manque {{ seats }} : cochez une table de plus.
+    </fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="seating-place"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    data-submit
+  >
+    Placer
+  </button>
+</fold-panel-footer>

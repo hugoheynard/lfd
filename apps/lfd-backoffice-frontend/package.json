@@ -49,6 +49,7 @@
     "@lfd/money": "workspace:*",
     "@lfd/ops-contract": "workspace:*",
     "@lfd/pim-contracts": "workspace:*",
+    "@lfd/seating-ui": "workspace:*",
     "@lfd/storefront-layout": "workspace:*",
     "@sentry/angular": "catalog:",
     "@stripe/stripe-js": "catalog:",

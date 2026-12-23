@@ -1,0 +1,97 @@
+<fold-page-layout title="Plan de table" separator>
+  @if (canReadEvent()) {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      label="L’événement"
+      [routerLink]="['/folie-event/evenements', id()]"
+    />
+  }
+  <p description>{{ lookup()?.label }}</p>
+  @if (plan()) {
+    <div pageActions class="actions">
+      <button
+        foldButton
+        emphasis="outline"
+        icon="settings"
+        [disabled]="busy()"
+        (click)="settle()"
+        data-settings
+      >
+        Réglages
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du plan de table…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir ce plan de table"
+        subtitle="La soirée n’existe pas, ou elle appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (gesture.refusal(); as message) {
+          <fold-callout #refusal variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        <p class="outcome" role="status" data-outcome>{{ outcome() }}</p>
+        @if (plan(); as current) {
+          @if (canWrite()) {
+            <fold-view-toggle
+              ariaLabel="Ce qu’on fait sur le plan"
+              [options]="viewOptions"
+              [value]="view()"
+              (valueChange)="showView($event)"
+            />
+          }
+          @if (view() === 'tables') {
+            <lfd-floor-designer
+              [widthCm]="current.widthCm"
+              [lengthCm]="current.lengthCm"
+              [tables]="tables()"
+              [editable]="canWrite()"
+              [busy]="busy()"
+              (added)="addTable($event)"
+              (changed)="changeTable($event)"
+              (removed)="removeTable($event)"
+            />
+          } @else {
+            <lfd-seating-board
+              [plan]="current"
+              [editable]="canWrite()"
+              [busy]="busy()"
+              (placed)="place($event)"
+              (guestMoved)="moveGuest($event)"
+              (released)="release($event)"
+              (gathered)="gather($event)"
+              (lockChanged)="lock($event)"
+              (detached)="detach($event)"
+            />
+          }
+        } @else if (canWrite()) {
+          @if (lookup(); as found) {
+            <app-fe-seating-plan-opening
+              [lookup]="found"
+              [rooms]="rooms()"
+              [busy]="busy()"
+              (opened)="open($event)"
+            />
+          }
+        } @else {
+          <fold-empty-state
+            icon="grid"
+            title="Pas encore de plan de table"
+            subtitle="Une personne qui peut le modifier doit d’abord l’ouvrir."
+          />
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

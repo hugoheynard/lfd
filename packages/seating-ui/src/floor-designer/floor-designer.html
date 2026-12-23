@@ -1,0 +1,105 @@
+<div class="designer">
+  <div class="floor">
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        icon="plus"
+        [disabled]="!canAct()"
+        (click)="add('round')"
+        data-add
+      >
+        Table ronde
+      </button>
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        icon="plus"
+        [disabled]="!canAct()"
+        (click)="add('rectangle')"
+        data-add-rectangle
+      >
+        Table rectangulaire
+      </button>
+    </div>
+    } @for (warning of warnings(); track warning.message) {
+    <fold-callout variant="warning" announce data-warning>{{ warning.message }}</fold-callout>
+    }
+    <lfd-seating-floor
+      mode="draw"
+      [widthCm]="widthCm()"
+      [lengthCm]="lengthCm()"
+      [tables]="tables()"
+      [editable]="canAct()"
+      [selectedKey]="selectedKey()"
+      [flagged]="flagged()"
+      (tableSelected)="select($event)"
+      (tableMoved)="move($event)"
+    />
+    <p class="hint">
+      {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
+      seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez une table pour la
+      déplacer. Au clavier : choisissez-la, puis les flèches. }
+    </p>
+  </div>
+  <section class="settings" aria-label="Réglages de la table">
+    @if (selected(); as table) {
+    <fold-element-title variant="title" [title]="'Table ' + table.number" />
+    <lfd-table-form
+      [table]="table"
+      [taken]="taken()"
+      [live]="live()"
+      [editable]="editable()"
+      [busy]="busy()"
+      (changed)="apply($event)"
+    />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        icon="copy"
+        [disabled]="!canAct()"
+        (click)="duplicate()"
+        data-duplicate
+      >
+        Dupliquer
+      </button>
+      @if (live()) {
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        (click)="remove()"
+        data-remove
+      >
+        Retirer
+      </button>
+      } @else {
+      <fold-inline-confirm confirmIcon="bin" [loading]="busy()" (confirmed)="remove()">
+        <button
+          foldButton
+          type="button"
+          emphasis="soft"
+          intent="neutral"
+          icon="bin"
+          [disabled]="!canAct()"
+          data-remove
+        >
+          Retirer
+        </button>
+      </fold-inline-confirm>
+      }
+    </div>
+    } } @else {
+    <p class="hint">Choisissez une table pour voir ses réglages.</p>
+    }
+  </section>
+</div>

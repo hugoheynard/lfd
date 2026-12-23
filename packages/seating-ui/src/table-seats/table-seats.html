@@ -1,0 +1,34 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      [title]="'Table ' + table().number"
+      [subtitle]="summary()"
+    />
+    <ol class="seats">
+      @for (seat of seats(); track seat.number) {
+      <li class="seat" [attr.data-seat-line]="seat.number">
+        <span class="number">Place {{ seat.number }}</span>
+        @if (seat.occupant; as occupant) {
+        <span class="name">{{ occupant.name }}</span>
+        @if (editable()) {
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          [disabled]="busy()"
+          [attr.aria-label]="'Déplacer ' + occupant.name"
+          (click)="guestMoveAsked.emit(occupant.guestRef)"
+          data-move
+        >
+          Déplacer…
+        </button>
+        } } @else {
+        <span class="name free">libre</span>
+        }
+      </li>
+      }
+    </ol>
+  </div>
+</fold-card>

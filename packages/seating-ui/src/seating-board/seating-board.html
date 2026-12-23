@@ -1,0 +1,98 @@
+<div class="notices">
+  <p class="summary" data-summary>{{ summary() }}</p>
+  @if (gap(); as seats) {
+  <fold-callout variant="warning" data-gap>
+    Il manque {{ seats }} à table pour asseoir tout le monde : ajoutez une table ou des places.
+  </fold-callout>
+  } @if (scattered(); as names) {
+  <fold-callout variant="warning" data-scattered-notice>
+    Placés, mais pas côte à côte : {{ names.join(" ; ") }}.
+  </fold-callout>
+  }
+</div>
+<div class="board">
+  <section class="list" aria-label="Réservations" tabindex="-1" data-list>
+    <fold-view-toggle
+      ariaLabel="Quelles réservations montrer"
+      size="sm"
+      [options]="sideOptions()"
+      [value]="side()"
+      (valueChange)="showSide($event)"
+    />
+    <fold-search
+      placeholder="Chercher un nom"
+      ariaLabel="Chercher une réservation ou un convive"
+      [value]="term()"
+      (valueChange)="term.set($event)"
+    />
+    <div class="units">
+      @for (unit of shown(); track unit.key) {
+      <lfd-unit-card
+        [unit]="unit"
+        [editable]="editable()"
+        [busy]="busy()"
+        (dragged)="carry($event)"
+        (placeAsked)="askTables($event)"
+        (guestMoveAsked)="askSeat($event)"
+        (gatherAsked)="askGathering($event)"
+        (released)="release($event)"
+        (lockChanged)="lock(unit, $event)"
+        (detached)="detach(unit, $event)"
+      />
+      } @empty {
+      <fold-empty-state [title]="empty().title" [subtitle]="empty().subtitle" />
+      }
+    </div>
+  </section>
+  <section class="room" aria-label="La salle">
+    <fold-element-title
+      variant="title"
+      title="La salle"
+      [subtitle]="
+        editable()
+          ? 'Glissez une réservation sur une table, ou une personne sur une chaise.'
+          : 'Choisissez une table pour voir qui y est.'
+      "
+    >
+      <fold-view-toggle
+        titleAction
+        ariaLabel="Ce qu’on lit sur les chaises"
+        size="sm"
+        [options]="labelOptions"
+        [value]="labels()"
+        (valueChange)="showLabels($event)"
+      />
+    </fold-element-title>
+    <lfd-seating-floor
+      mode="place"
+      [widthCm]="plan().widthCm"
+      [lengthCm]="plan().lengthCm"
+      [tables]="tables()"
+      [occupants]="occupants()"
+      [labels]="labels()"
+      [editable]="canAct()"
+      [selectedKey]="tableId()"
+      (tableSelected)="tableId.set($event)"
+      (guestDropped)="moveGuest($event)"
+    />
+    @if (table(); as chosen) {
+    <lfd-table-seats
+      [table]="chosen"
+      [occupants]="occupants()"
+      [editable]="editable()"
+      [busy]="busy()"
+      (guestMoveAsked)="askSeat($event)"
+    />
+    }
+  </section>
+</div>
+@if (carried(); as held) {
+<span
+  class="carried"
+  aria-hidden="true"
+  [style.inset-inline-start.px]="held.clientX"
+  [style.inset-block-start.px]="held.clientY"
+>
+  {{ held.name }}
+</span>
+}

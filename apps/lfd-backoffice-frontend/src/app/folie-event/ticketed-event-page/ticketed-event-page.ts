@@ -31,6 +31,7 @@ import { EventDoorCard } from '../event-door-card/event-door-card';
 import { EventGuestsCard } from '../event-guests-card/event-guests-card';
 import { EventOffersCard } from '../event-offers-card/event-offers-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
+import { EventSeatingCard } from '../event-seating-card/event-seating-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
 import { EventStateCard } from '../event-state-card/event-state-card';
 import { EventTicketsCard } from '../event-tickets-card/event-tickets-card';
@@ -52,6 +53,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     EventDoorCard,
     EventGuestsCard,
     EventOffersCard,
+    EventSeatingCard,
     EventSeatsCard,
     EventSessionsCard,
     EventStateCard,
@@ -95,6 +97,7 @@ export class TicketedEventPage {
   protected readonly canRefund = computed(() => this.permissions.can('folie_event_refunds:write'));
   protected readonly canReadDoor = computed(() => this.permissions.can('folie_event_door:read'));
   protected readonly canWriteDoor = computed(() => this.permissions.can('folie_event_door:write'));
+  protected readonly canReadSeating = computed(() => this.permissions.can('seating_plans:read'));
   /** Monte quand un billet est offert ou annulé : les cartes de la billetterie se relisent. */
   protected readonly ticketing = signal(0);
   protected readonly canCopy = computed(

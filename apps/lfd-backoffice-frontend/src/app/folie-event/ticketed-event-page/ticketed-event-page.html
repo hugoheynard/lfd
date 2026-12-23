@@ -107,6 +107,9 @@
               (changed)="ticketsMoved()"
             />
           }
+          @if (canReadSeating() && current.sessions.length > 0) {
+            <app-fe-event-seating-card [event]="current" />
+          }
           @if (canReadDoor() && current.sessions.length > 0) {
             <app-fe-event-door-card [event]="current" [canWrite]="canWriteDoor()" />
           }

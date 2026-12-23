@@ -1,0 +1,80 @@
+<form class="fields" (submit)="$event.preventDefault(); apply()">
+  <fold-number-input
+    label="Numéro"
+    required
+    integer
+    [min]="1"
+    [max]="maxNumber"
+    [readOnly]="!editable()"
+    [value]="draft().number"
+    (valueChange)="set({ number: $event })"
+  />
+  <fold-number-input
+    label="Places"
+    required
+    integer
+    [min]="1"
+    [max]="maxSeats"
+    [readOnly]="!editable()"
+    [value]="draft().seats"
+    (valueChange)="set({ seats: $event })"
+  />
+  <fold-listbox
+    label="Forme"
+    [options]="shapes"
+    [disabled]="!editable()"
+    [value]="draft().shape"
+    (selectionChange)="set({ shape: $event })"
+  />
+  <fold-number-input
+    [label]="draft().shape === 'round' ? 'Diamètre (mètres)' : 'Largeur (mètres)'"
+    required
+    [min]="0.4"
+    [max]="20"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="draft().width"
+    (valueChange)="set({ width: $event })"
+  />
+  @if (draft().shape === "rectangle") {
+  <fold-number-input
+    label="Longueur (mètres)"
+    required
+    [min]="0.4"
+    [max]="20"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="draft().length"
+    (valueChange)="set({ length: $event })"
+  />
+  <fold-number-input
+    label="Rotation (degrés)"
+    required
+    integer
+    [min]="0"
+    [max]="359"
+    [step]="15"
+    [readOnly]="!editable()"
+    [value]="draft().rotationDeg"
+    (valueChange)="set({ rotationDeg: $event })"
+  />
+  } @if (numberTaken()) {
+  <fold-callout class="wide" variant="alert" announce data-number-taken>
+    Une autre table porte déjà le numéro {{ draft().number }}.
+  </fold-callout>
+  } @if (editable() && !live()) {
+  <button
+    foldButton
+    class="wide"
+    type="submit"
+    intent="primary"
+    [disabled]="!canApply()"
+    [loading]="busy()"
+    data-apply
+  >
+    Enregistrer la table
+  </button>
+  }
+</form>

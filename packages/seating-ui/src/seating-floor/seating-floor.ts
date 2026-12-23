@@ -1,0 +1,373 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { FoldButtonIconComponent } from "fold-ng";
+
+import {
+  type Chair,
+  CHAIR_CM,
+  chairsOf,
+  type DropTarget,
+  dropTargetAt,
+  type FloorPoint,
+  type FloorTable,
+  insideRoom,
+  pointInRoom,
+} from "../model/geometry";
+import { type Occupant, seatKey } from "../model/placement";
+import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
+
+/** Dessiner : les tables bougent. Placer : les convives bougent. */
+export type FloorMode = "draw" | "place";
+export type FloorLabels = "initials" | "names";
+
+export interface TableMove extends FloorPoint {
+  readonly key: string;
+}
+
+export interface GuestDrop extends DropTarget {
+  readonly guestRef: string;
+}
+
+interface DrawnChair extends Chair {
+  readonly occupant: Occupant | null;
+  readonly aimed: boolean;
+}
+
+interface DrawnTable {
+  readonly table: FloorTable;
+  readonly chairs: readonly DrawnChair[];
+  readonly aimed: boolean;
+  readonly label: string;
+}
+
+type Grab =
+  | { readonly kind: "table"; readonly table: FloorTable; readonly offset: FloorPoint }
+  | { readonly kind: "guest"; readonly occupant: Occupant; readonly tableKey: string };
+
+interface Held {
+  readonly pointerId: number;
+  readonly from: PointerSpot;
+  readonly grab: Grab;
+}
+
+/** L'air autour des murs, pour une chaise qui dépasse. */
+const PADDING_CM = 60;
+/** Le quadrillage : un carreau vaut un mètre. */
+const GRID_CM = 100;
+/** À la souris, une table s'aligne sur ce pas. */
+const SNAP_CM = 5;
+const STEP_CM = 10;
+const BIG_STEP_CM = 50;
+/** Le silence après lequel un déplacement au clavier part. */
+const QUIET_MS = 500;
+const ZOOMS = [100, 150, 200, 300] as const;
+
+const ARROWS: Readonly<Record<string, FloorPoint>> = {
+  ArrowLeft: { xCm: -1, yCm: 0 },
+  ArrowRight: { xCm: 1, yCm: 0 },
+  ArrowUp: { xCm: 0, yCm: -1 },
+  ArrowDown: { xCm: 0, yCm: 1 },
+};
+
+/**
+ * **La salle, à l'échelle.** Elle montre et dit ce qu'on y a fait ; elle
+ * n'enregistre rien. Une position en cours de déplacement vit ici jusqu'à ce que
+ * l'hôte rende des tables neuves, acceptées ou non.
+ */
+@Component({
+  selector: "lfd-seating-floor",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FoldButtonIconComponent],
+  templateUrl: "./seating-floor.html",
+  styleUrl: "./seating-floor.scss",
+})
+export class SeatingFloor {
+  readonly widthCm = input.required<number>();
+  readonly lengthCm = input.required<number>();
+  readonly tables = input.required<readonly FloorTable[]>();
+  readonly mode = input.required<FloorMode>();
+  /** Sans lui, on regarde et on choisit une table, rien ne bouge. */
+  readonly editable = input(false, { transform: booleanAttribute });
+  readonly occupants = input<ReadonlyMap<string, Occupant>>(new Map());
+  readonly labels = input<FloorLabels>("initials");
+  readonly selectedKey = input<string | null>(null);
+  /** Les numéros des tables à signaler ; l'hôte dit pourquoi en toutes lettres. */
+  readonly flagged = input<ReadonlySet<number>>(new Set());
+  readonly label = input("La salle");
+
+  readonly tableSelected = output<string>();
+  readonly tableMoved = output<TableMove>();
+  readonly guestDropped = output<GuestDrop>();
+
+  private readonly canvas = viewChild.required<ElementRef<SVGSVGElement>>("canvas");
+  private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport");
+
+  protected readonly chairRadius = CHAIR_CM / 2;
+  protected readonly zoomIndex = signal(0);
+  protected readonly zoom = computed(() => ZOOMS[this.zoomIndex()] ?? ZOOMS[0]);
+  protected readonly lastZoom = ZOOMS.length - 1;
+
+  private readonly moving = linkedSignal<readonly FloorTable[], TableMove | null>({
+    source: () => this.tables(),
+    computation: () => null,
+  });
+  private readonly aim = signal<DropTarget | null>(null);
+  protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
+  private held: Held | null = null;
+  private dragging = false;
+  private quiet: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly view = computed(() => ({
+    x: -PADDING_CM,
+    y: -PADDING_CM,
+    width: this.widthCm() + 2 * PADDING_CM,
+    height: this.lengthCm() + 2 * PADDING_CM,
+  }));
+  protected readonly viewBox = computed(() => {
+    const { x, y, width, height } = this.view();
+    return `${x} ${y} ${width} ${height}`;
+  });
+  protected readonly grid = computed(() => {
+    const columns = linesUpTo(this.widthCm()).map((x) => `M${x} 0V${this.lengthCm()}`);
+    const rows = linesUpTo(this.lengthCm()).map((y) => `M0 ${y}H${this.widthCm()}`);
+    return [...columns, ...rows].join("");
+  });
+
+  /** Les tables là où elles sont à l'instant, déplacement en cours compris. */
+  private readonly shown = computed(() => {
+    const move = this.moving();
+    return this.tables().map((table) =>
+      table.key === move?.key ? { ...table, xCm: move.xCm, yCm: move.yCm } : table,
+    );
+  });
+
+  protected readonly drawn = computed<readonly DrawnTable[]>(() => {
+    const aim = this.aim();
+    const occupants = this.occupants();
+    return this.shown().map((table) => {
+      const aimed = aim?.tableKey === table.key;
+      const chairs = chairsOf(table).map((chair) => ({
+        ...chair,
+        occupant: occupants.get(seatKey(table.key, chair.number)) ?? null,
+        aimed: aimed && aim.seatNumber === chair.number,
+      }));
+      return { table, chairs, aimed, label: this.nameOf(table, chairs) };
+    });
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.quiet));
+  }
+
+  private nameOf(table: FloorTable, chairs: readonly DrawnChair[]): string {
+    const taken = chairs.filter(({ occupant }) => occupant !== null).length;
+    const shape = table.shape === "round" ? "ronde" : "rectangulaire";
+    const parts = [
+      `Table ${table.number}`,
+      shape,
+      this.mode() === "place"
+        ? `${taken} places prises sur ${table.seats}`
+        : `${table.seats} places`,
+    ];
+    return [...parts, ...(this.flagged().has(table.number) ? ["à vérifier"] : [])].join(", ");
+  }
+
+  protected transformOf({ xCm, yCm }: FloorPoint, rotationDeg = 0): string {
+    return `translate(${xCm} ${yCm}) rotate(${rotationDeg})`;
+  }
+
+  protected zoomBy(step: 1 | -1): void {
+    this.zoomIndex.update((index) => Math.min(Math.max(index + step, 0), this.lastZoom));
+  }
+
+  /** Ce qu'un dépôt venu de la liste viserait ici ; `null` : hors de toute table. */
+  targetAt(spot: PointerSpot): DropTarget | null {
+    const box = this.viewport().nativeElement.getBoundingClientRect();
+    const seen =
+      spot.clientX >= box.left &&
+      spot.clientX <= box.right &&
+      spot.clientY >= box.top &&
+      spot.clientY <= box.bottom;
+    const point = seen ? this.pointAt(spot) : null;
+    return point === null ? null : dropTargetAt(this.tables(), point);
+  }
+
+  /** Montre ce qu'un dépôt viserait ; `null` : plus rien. */
+  aimAt(spot: PointerSpot | null): void {
+    this.aim.set(spot === null ? null : this.targetAt(spot));
+  }
+
+  private pointAt({ clientX, clientY }: PointerSpot): FloorPoint | null {
+    const box = this.canvas().nativeElement.getBoundingClientRect();
+    return pointInRoom(box, this.view(), clientX, clientY);
+  }
+
+  protected grabTable(event: PointerEvent, table: FloorTable): void {
+    // Un déplacement au clavier encore en attente part avant qu'on en commence un autre.
+    this.settle();
+    this.tableSelected.emit(table.key);
+    const point = this.pointAt(event);
+    if (this.mode() === "draw" && point !== null) {
+      this.grab(event, {
+        kind: "table",
+        table,
+        offset: { xCm: point.xCm - table.xCm, yCm: point.yCm - table.yCm },
+      });
+    }
+  }
+
+  protected grabChair(event: PointerEvent, table: FloorTable, occupant: Occupant | null): void {
+    this.tableSelected.emit(table.key);
+    if (this.mode() === "place" && occupant !== null) {
+      this.grab(event, { kind: "guest", occupant, tableKey: table.key });
+    }
+  }
+
+  private grab(event: PointerEvent, grab: Grab): void {
+    if (this.editable() && event.button === 0) {
+      this.held = { pointerId: event.pointerId, from: spotOf(event), grab };
+      this.dragging = false;
+      this.canvas().nativeElement.setPointerCapture?.(event.pointerId);
+    }
+  }
+
+  protected drag(event: PointerEvent): void {
+    const { held } = this;
+    if (held?.pointerId !== event.pointerId) {
+      return;
+    }
+    // Un geste vient de partir : la salle va être relue, on ne la bouge plus.
+    if (!this.editable()) {
+      this.abandon();
+      return;
+    }
+    if (!this.dragging) {
+      if (!hasMoved(held.from, event)) {
+        return;
+      }
+      this.dragging = true;
+    }
+    const point = this.pointAt(event);
+    if (point === null) {
+      return;
+    }
+    if (held.grab.kind === "table") {
+      this.moveTo(held.grab.table, {
+        xCm: snapped(point.xCm - held.grab.offset.xCm),
+        yCm: snapped(point.yCm - held.grab.offset.yCm),
+      });
+    } else {
+      this.ghost.set({ ...point, initials: held.grab.occupant.initials });
+      this.aimAt(event);
+    }
+  }
+
+  protected release(event: PointerEvent): void {
+    const { held, dragging } = this;
+    if (held?.pointerId !== event.pointerId) {
+      return;
+    }
+    const target = held.grab.kind === "guest" ? this.targetAt(event) : null;
+    this.letGo();
+    if (!dragging) {
+      return;
+    }
+    if (held.grab.kind === "table") {
+      this.settle();
+    } else if (target !== null && !this.staysPut(held.grab, target)) {
+      this.guestDropped.emit({ guestRef: held.grab.occupant.guestRef, ...target });
+    }
+  }
+
+  /** Relâché au milieu de sa propre table, ou sur sa chaise : rien à envoyer. */
+  private staysPut(grab: Extract<Grab, { kind: "guest" }>, target: DropTarget): boolean {
+    if (target.tableKey !== grab.tableKey) {
+      return false;
+    }
+    return (
+      target.seatNumber === null ||
+      this.occupants().get(seatKey(target.tableKey, target.seatNumber))?.guestRef ===
+        grab.occupant.guestRef
+    );
+  }
+
+  /** Échap, ou un geste interrompu par le système : tout revient. */
+  protected abandon(): void {
+    if (this.held !== null || this.moving() !== null) {
+      clearTimeout(this.quiet);
+      this.letGo();
+      this.moving.set(null);
+    }
+  }
+
+  private letGo(): void {
+    this.held = null;
+    this.dragging = false;
+    this.ghost.set(null);
+    this.aim.set(null);
+  }
+
+  protected pressKey(event: KeyboardEvent, table: FloorTable): void {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      this.tableSelected.emit(table.key);
+      return;
+    }
+    const arrow = ARROWS[event.key];
+    if (arrow === undefined || this.mode() !== "draw" || !this.editable()) {
+      return;
+    }
+    event.preventDefault();
+    clearTimeout(this.quiet);
+    const step = event.shiftKey ? BIG_STEP_CM : STEP_CM;
+    const move = this.moving();
+    const from = move?.key === table.key ? move : table;
+    this.moveTo(table, { xCm: from.xCm + arrow.xCm * step, yCm: from.yCm + arrow.yCm * step });
+  }
+
+  /** Plusieurs appuis ne font qu'un déplacement : il part quand les flèches se taisent. */
+  protected releaseKey(event: KeyboardEvent): void {
+    if (ARROWS[event.key] !== undefined) {
+      this.quiet = setTimeout(() => this.settle(), QUIET_MS);
+    }
+  }
+
+  private moveTo(table: FloorTable, point: FloorPoint): void {
+    const room = { widthCm: this.widthCm(), lengthCm: this.lengthCm() };
+    this.moving.set({ key: table.key, ...insideRoom(table, point, room) });
+  }
+
+  protected settle(): void {
+    clearTimeout(this.quiet);
+    const move = this.moving();
+    const table = this.tables().find(({ key }) => key === move?.key);
+    if (this.held !== null || move === null || table === undefined) {
+      return;
+    }
+    if (move.xCm === table.xCm && move.yCm === table.yCm) {
+      this.moving.set(null);
+    } else {
+      this.tableMoved.emit(move);
+    }
+  }
+}
+
+function snapped(value: number): number {
+  return Math.round(value / SNAP_CM) * SNAP_CM;
+}
+
+function linesUpTo(sizeCm: number): readonly number[] {
+  return Array.from({ length: Math.floor(sizeCm / GRID_CM) }, (_, index) => (index + 1) * GRID_CM);
+}

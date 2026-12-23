@@ -1,0 +1,131 @@
+import { TestBed } from '@angular/core/testing';
+import { SeatingFloor } from '@lfd/seating-ui';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { layout, layOutFloor, pick, pointer } from '../seating-fixtures';
+
+const TABLES = [
+  { ...layout(1), key: 'a' },
+  { ...layout(2, { xCm: 700, yCm: 500 }), key: 'b' },
+];
+const ADA = { guestRef: 'g_1', name: 'Ada Lovelace', initials: 'AL' };
+
+async function render(mode: 'draw' | 'place', editable = true) {
+  const fixture = TestBed.createComponent(SeatingFloor);
+  const { componentRef, componentInstance: floor } = fixture;
+  componentRef.setInput('widthCm', 1000);
+  componentRef.setInput('lengthCm', 800);
+  componentRef.setInput('tables', TABLES);
+  componentRef.setInput('mode', mode);
+  componentRef.setInput('editable', editable);
+  componentRef.setInput('occupants', new Map([['a#1', ADA]]));
+  const moved = vi.fn();
+  const dropped = vi.fn();
+  const selected = vi.fn();
+  floor.tableMoved.subscribe(moved);
+  floor.guestDropped.subscribe(dropped);
+  floor.tableSelected.subscribe(selected);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const send = async (selector: string, event: Event): Promise<void> => {
+    pick(root, selector).dispatchEvent(event);
+    await fixture.whenStable();
+  };
+  return { fixture, floor, root, moved, dropped, selected, send };
+}
+
+describe('SeatingFloor', () => {
+  beforeEach(() => layOutFloor());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('nomme chaque table et ses places, et montre les initiales', async () => {
+    const { root } = await render('place');
+    expect(pick(root, '[data-table="1"]').getAttribute('aria-label')).toBe(
+      'Table 1, ronde, 1 places prises sur 4',
+    );
+    expect(pick(root, '[data-seat="1-1"] text').textContent).toBe('AL');
+    expect(pick(root, '[data-seat="1-2"] text').textContent).toBe('2');
+  });
+
+  it('une table se glisse à la souris, et reste entre les murs', async () => {
+    const { send, moved } = await render('draw');
+    await send('[data-table="1"]', pointer('pointerdown', 210, 200));
+    await send('.canvas', pointer('pointermove', 311, 252));
+    await send('.canvas', pointer('pointerup', 311, 252));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'a', xCm: 300, yCm: 250 });
+    await send('[data-table="2"]', pointer('pointerdown', 700, 500));
+    await send('.canvas', pointer('pointermove', 5000, 500));
+    await send('.canvas', pointer('pointerup', 5000, 500));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'b', xCm: 925, yCm: 500 });
+  });
+
+  it('un clic choisit sans déplacer ; un geste interrompu n’envoie rien', async () => {
+    const { send, moved, selected } = await render('draw');
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', pointer('pointerup', 201, 200));
+    expect(selected).toHaveBeenCalledWith('a');
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', pointer('pointermove', 400, 200));
+    await send('.canvas', pointer('pointercancel', 400, 200));
+    expect(moved).not.toHaveBeenCalled();
+  });
+
+  it('au clavier, plusieurs appuis ne font qu’un déplacement', async () => {
+    const { send, moved } = await render('draw');
+    const arrow = (type: string) => new KeyboardEvent(type, { key: 'ArrowRight', bubbles: true });
+    await send('[data-table="1"]', arrow('keydown'));
+    await send('[data-table="1"]', arrow('keyup'));
+    await send('[data-table="1"]', arrow('keydown'));
+    await send('[data-table="1"]', arrow('keyup'));
+    expect(moved).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(moved).toHaveBeenCalled());
+    expect(moved).toHaveBeenCalledExactlyOnceWith({ key: 'a', xCm: 220, yCm: 200 });
+  });
+
+  it('un convive se glisse d’une chaise à l’autre', async () => {
+    const { send, dropped } = await render('place');
+    await send('[data-seat="1-1"]', pointer('pointerdown', 200, 99));
+    await send('.canvas', pointer('pointermove', 700, 399));
+    await send('.canvas', pointer('pointerup', 700, 399));
+    expect(dropped).toHaveBeenCalledExactlyOnceWith({
+      guestRef: 'g_1',
+      tableKey: 'b',
+      seatNumber: 1,
+    });
+  });
+
+  it('relâché sur sa chaise ou dans le vide, un convive ne bouge pas', async () => {
+    const { send, dropped } = await render('place');
+    for (const [x, y] of [
+      [206, 99],
+      [500, 20],
+    ] as const) {
+      await send('[data-seat="1-1"]', pointer('pointerdown', 200, 99));
+      await send('.canvas', pointer('pointermove', 400, 300));
+      await send('.canvas', pointer('pointerup', x, y));
+    }
+    expect(dropped).not.toHaveBeenCalled();
+  });
+
+  it('en lecture seule, rien ne bouge, mais une table se choisit', async () => {
+    const { send, moved, selected } = await render('draw', false);
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', pointer('pointermove', 400, 200));
+    await send('.canvas', pointer('pointerup', 400, 200));
+    await send('[data-table="1"]', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    await send('[data-table="1"]', new KeyboardEvent('keyup', { key: 'ArrowUp' }));
+    expect(moved).not.toHaveBeenCalled();
+    await send('[data-table="2"]', new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(selected).toHaveBeenLastCalledWith('b');
+  });
+
+  it('des tables rendues neuves effacent un déplacement refusé', async () => {
+    const { fixture, root, send } = await render('draw');
+    await send('[data-table="1"]', new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    await send('[data-table="1"]', new FocusEvent('blur'));
+    expect(pick(root, '[data-table="1"]').getAttribute('transform')).toContain('210 200');
+    fixture.componentRef.setInput('tables', [...TABLES]);
+    await fixture.whenStable();
+    expect(pick(root, '[data-table="1"]').getAttribute('transform')).toContain('200 200');
+  });
+});

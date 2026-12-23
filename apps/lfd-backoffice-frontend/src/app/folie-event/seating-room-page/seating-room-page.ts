@@ -1,0 +1,153 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import type { SeatingRoomView } from '@lfd/backoffice-contracts';
+import { type RoomDrawing, RoomEditor } from '@lfd/seating-ui';
+import {
+  FoldBackLinkComponent,
+  FoldButtonComponent,
+  FoldCalloutComponent,
+  FoldDangerZoneComponent,
+  FoldEmptyStateComponent,
+  FoldLoadingStateComponent,
+  FoldPageLayoutComponent,
+} from 'fold-ng';
+
+import { PermissionsStore } from '../../auth/permissions.store';
+import { NotifyService } from '../../notify.service';
+import { Gesture } from '../data/gesture';
+import { SeatingApi, venuePlace } from '../data/seating-api';
+
+type LoadState = 'loading' | 'error' | 'ready';
+
+/**
+ * **Une salle** : la dessiner, la corriger, l'archiver. Après chaque geste, réussi
+ * ou refusé, la salle est relue ; un dessin refusé reste à l'écran tant que
+ * personne d'autre ne l'a changée.
+ */
+@Component({
+  selector: 'app-fe-seating-room-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FoldBackLinkComponent,
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldDangerZoneComponent,
+    FoldEmptyStateComponent,
+    FoldLoadingStateComponent,
+    FoldPageLayoutComponent,
+    RoomEditor,
+    RouterLink,
+  ],
+  templateUrl: './seating-room-page.html',
+  styleUrl: './seating-room-page.scss',
+})
+export class SeatingRoomPage {
+  private readonly api = inject(SeatingApi);
+  private readonly notify = inject(NotifyService);
+  private readonly permissions = inject(PermissionsStore);
+  private readonly router = inject(Router);
+  protected readonly gesture = new Gesture();
+
+  /** Le segment `:id` de la route : le lieu. */
+  readonly id = input.required<string>();
+  /** Le segment `:roomId` ; absent : une salle neuve. */
+  readonly roomId = input<string>();
+
+  protected readonly state = signal<LoadState>('loading');
+  protected readonly room = signal<SeatingRoomView | null>(null);
+  protected readonly rereading = signal(false);
+  protected readonly busy = computed(() => this.gesture.busy() || this.rereading());
+  protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
+  protected readonly archived = computed(() => this.room()?.archived ?? false);
+  protected readonly editable = computed(() => this.canWrite() && !this.archived());
+
+  private readonly refusal = viewChild('refusal', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    // Le geste part souvent du bas de la page : son refus vient sous les yeux.
+    effect(() => this.refusal()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+    effect(() => {
+      const roomId = this.roomId();
+      untracked(() => void this.load(roomId));
+    });
+  }
+
+  async load(roomId = this.roomId()): Promise<void> {
+    if (roomId === undefined) {
+      this.room.set(null);
+      this.state.set('ready');
+      return;
+    }
+    this.state.set('loading');
+    try {
+      this.room.set(await this.api.room(roomId));
+      this.state.set('ready');
+    } catch {
+      this.state.set('error');
+    }
+  }
+
+  async save(drawing: RoomDrawing): Promise<void> {
+    const room = this.room();
+    if (room !== null) {
+      await this.play('Salle enregistrée.', () =>
+        this.api.correctRoom(room.id, { ...drawing, version: room.version }),
+      );
+      return;
+    }
+    await this.gesture.run('La salle n’a pas pu être enregistrée : réessayez.', async () => {
+      const { id } = await this.api.drawRoom({ place: venuePlace(this.id()), ...drawing });
+      this.notify.success('Salle enregistrée.');
+      await this.router.navigate(['/folie-event/lieux', this.id(), 'salles', id], {
+        replaceUrl: true,
+      });
+    });
+  }
+
+  async move(to: 'archive' | 'restore'): Promise<void> {
+    const room = this.room();
+    if (room !== null) {
+      await this.play(to === 'archive' ? 'Salle archivée.' : 'Salle remise en service.', () =>
+        this.api.moveRoom(room.id, to, room.version),
+      );
+    }
+  }
+
+  private async play(success: string, send: () => Promise<void>): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.rereading.set(true);
+    try {
+      if (await this.gesture.run('Le geste n’a pas abouti : réessayez.', send)) {
+        this.notify.success(success);
+      }
+      await this.reread();
+    } finally {
+      this.rereading.set(false);
+    }
+  }
+
+  private async reread(): Promise<void> {
+    const roomId = this.roomId();
+    if (roomId === undefined) {
+      return;
+    }
+    try {
+      this.room.set(await this.api.room(roomId));
+    } catch (error) {
+      this.notify.error(error, 'La salle n’a pas pu être relue : rechargez la page.');
+    }
+  }
+}

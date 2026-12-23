@@ -1,0 +1,65 @@
+<fold-page-layout [title]="room()?.name ?? 'Nouvelle salle'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Salles du lieu"
+    [routerLink]="['/folie-event/lieux', id(), 'salles']"
+  />
+  @if (canWrite() && archived()) {
+    <div pageActions>
+      <button
+        foldButton
+        intent="primary"
+        icon="undo"
+        [loading]="busy()"
+        (click)="move('restore')"
+        data-restore
+      >
+        Remettre en service
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la salle…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir cette salle"
+        subtitle="Elle n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (archived()) {
+          <fold-callout variant="info">
+            Cette salle est archivée : elle ne se choisit plus pour une soirée.
+          </fold-callout>
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout #refusal variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        <lfd-room-editor
+          [room]="room()"
+          [editable]="editable()"
+          [busy]="busy()"
+          (saved)="save($event)"
+        />
+        @if (room() !== null && editable()) {
+          <fold-danger-zone
+            appearance="section"
+            intent="warning"
+            title="Archiver"
+            actionLabel="Archiver"
+            message="Elle ne se choisit plus pour une nouvelle soirée. Les plans déjà ouverts ne changent pas. On peut la remettre en service."
+            (confirmed)="move('archive')"
+          />
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

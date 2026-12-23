@@ -1,0 +1,15 @@
+/* Les écrans du plan de table, compilés par l'app qui les embarque. */
+{
+  // Lib **source** : pas d'émission. Ce `tsc --noEmit` est un filet de types ;
+  // le vrai contrôle des gabarits a lieu dans le build AOT de l'app.
+  "extends": "../../tsconfig.flags.frontend.json",
+  "compilerOptions": {
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts"],
+  // Les specs sont type-checkées par ts-jest via `tsconfig.test.json`.
+  "exclude": ["node_modules", "**/*.spec.ts", "**/__tests__/**"]
+}

@@ -1,0 +1,18 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  gap: var(--fold-space-sm);
+}
+
+/* Vide, la ligne garde sa hauteur : une annonce ne pousse pas la salle, et un
+ * lecteur d'écran n'entend que ce qui change dans une zone déjà là. */
+.outcome {
+  margin: 0;
+  min-block-size: var(--fold-space-xl);
+  color: var(--fold-color-success-text);
+}

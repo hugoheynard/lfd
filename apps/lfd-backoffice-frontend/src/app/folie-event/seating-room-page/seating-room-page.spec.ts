@@ -1,0 +1,81 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { describe, expect, it, vi } from 'vitest';
+
+import { notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
+import { layout, room } from '../__tests__/seating-fixtures';
+import { SeatingApi } from '../data/seating-api';
+import { SeatingRoomPage } from './seating-room-page';
+
+const WRITE: readonly StaffPermission[] = ['seating_plans:read', 'seating_plans:write'];
+const DRAWING = { name: 'Orangerie', widthCm: 1000, lengthCm: 800, tables: [layout(1)] };
+
+async function render(roomId: string | undefined, granted = WRITE, held = room()) {
+  const api = {
+    room: vi.fn(async (_id: string) => held),
+    drawRoom: vi.fn(async () => ({ id: 'room_9' })),
+    correctRoom: vi.fn(async () => undefined),
+    moveRoom: vi.fn(async () => undefined),
+  };
+  const { provider } = notifyDouble();
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      provider,
+      permissions(...granted),
+      { provide: SeatingApi, useValue: api },
+    ],
+  });
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+  const fixture = TestBed.createComponent(SeatingRoomPage);
+  fixture.componentRef.setInput('id', 'v_1');
+  if (roomId !== undefined) {
+    fixture.componentRef.setInput('roomId', roomId);
+  }
+  await fixture.whenStable();
+  await settle();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  return { fixture, page: fixture.componentInstance, root, api, navigate };
+}
+
+describe('SeatingRoomPage', () => {
+  it('une salle neuve se crée sur le lieu, puis s’ouvre à son adresse', async () => {
+    const { page, api, navigate } = await render(undefined);
+    expect(api.room).not.toHaveBeenCalled();
+    await page.save(DRAWING);
+    expect(api.drawRoom).toHaveBeenCalledExactlyOnceWith({
+      place: { type: 'folie_event_venue', id: 'v_1' },
+      ...DRAWING,
+    });
+    expect(navigate).toHaveBeenCalledWith(['/folie-event/lieux', 'v_1', 'salles', 'room_9'], {
+      replaceUrl: true,
+    });
+  });
+
+  it('corriger porte la version vue ; un refus se lit, et la salle est relue', async () => {
+    const { fixture, page, root, api } = await render('room_1');
+    api.correctRoom.mockRejectedValueOnce(refusal('Cette salle a changé.'));
+    api.room.mockClear();
+    await page.save(DRAWING);
+    await fixture.whenStable();
+    expect(api.correctRoom).toHaveBeenCalledWith('room_1', { ...DRAWING, version: 3 });
+    expect(root.querySelector('[data-refusal]')?.textContent).toContain('Cette salle a changé.');
+    expect(api.room).toHaveBeenCalledExactlyOnceWith('room_1');
+  });
+
+  it('en lecture seule, ni enregistrer ni archiver', async () => {
+    const { root } = await render('room_1', ['seating_plans:read']);
+    expect(root.querySelector('[data-save]')).toBeNull();
+    expect(root.querySelector('fold-danger-zone')).toBeNull();
+  });
+
+  it('archivée, elle se lit et se remet en service', async () => {
+    const { page, root, api } = await render('room_1', WRITE, room({ archived: true }));
+    expect(root.querySelector('[data-save]')).toBeNull();
+    expect(root.querySelector('[data-restore]')).not.toBeNull();
+    await page.move('restore');
+    expect(api.moveRoom).toHaveBeenCalledExactlyOnceWith('room_1', 'restore', 3);
+  });
+});

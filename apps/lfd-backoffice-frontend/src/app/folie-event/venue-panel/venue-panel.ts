@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import type {
   FolieEventCompanyView,
   FolieEventVenueDetails,
@@ -36,6 +37,8 @@ export interface VenuePanelData {
   readonly held: FolieEventVenueView | null;
   readonly companies: readonly FolieEventCompanyView[];
   readonly canWrite: boolean;
+  /** Les salles du lieu : `seating_plans:read`. Sans lui, l'accès n'apparaît pas. */
+  readonly canReadRooms?: boolean;
 }
 
 export interface VenueDraft {
@@ -77,6 +80,7 @@ export class VenuePanel {
   private readonly api = inject(ProgrammeService);
   private readonly notify = inject(NotifyService);
   private readonly ref = inject<FoldPanelRef<true>>(FoldPanelRef);
+  private readonly router = inject(Router);
   private readonly intents = new GestureIntents();
   protected readonly gesture = new Gesture();
 
@@ -103,6 +107,11 @@ export class VenuePanel {
 
   protected close(): void {
     this.ref.close();
+  }
+
+  async showRooms(venueId: string): Promise<void> {
+    this.ref.close();
+    await this.router.navigate(['/folie-event/lieux', venueId, 'salles']);
   }
 
   async submit(): Promise<void> {

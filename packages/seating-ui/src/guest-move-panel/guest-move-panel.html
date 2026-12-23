@@ -1,0 +1,42 @@
+<fold-panel-header [title]="data().name" subtitle="Choisir sa place" closeLabel="Fermer" />
+<fold-panel-body>
+  @if (data().tables.length === 0) {
+  <fold-empty-state
+    title="Aucune place libre"
+    subtitle="Libérez des places, ou ajoutez une table."
+  />
+  } @else {
+  <form id="seating-guest" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-listbox
+      label="Table"
+      placeholder="Choisir une table"
+      required
+      [options]="tables()"
+      [value]="tableId()"
+      (selectionChange)="tableId.set($event)"
+    />
+    <fold-listbox
+      label="Place"
+      [options]="seats()"
+      [disabled]="tableId() === null"
+      [value]="seat()"
+      (selectionChange)="seat.set($event)"
+    />
+  </form>
+  }
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="seating-guest"
+    intent="primary"
+    [disabled]="tableId() === null"
+    data-submit
+  >
+    Placer
+  </button>
+</fold-panel-footer>

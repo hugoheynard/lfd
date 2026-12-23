@@ -79,6 +79,19 @@
     }
   </form>
 
+  @if (data().canReadRooms && held(); as venue) {
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      iconTrailing="arrow-right"
+      (click)="showRooms(venue.id)"
+      data-rooms
+    >
+      Les salles et leurs tables
+    </button>
+  }
+
   @if (data().canWrite && held() !== null && !archived()) {
     <fold-danger-zone
       appearance="section"

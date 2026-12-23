@@ -1,0 +1,68 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); open()">
+    <fold-element-title
+      variant="title"
+      title="Ouvrir le plan de table"
+      subtitle="La soirée prend une copie de la salle : bouger une table ici ne change pas les autres soirées."
+    />
+    <fold-listbox
+      label="Salle"
+      [options]="roomOptions()"
+      [value]="roomId()"
+      (selectionChange)="roomId.set($event)"
+    />
+    @if (startsEmpty()) {
+      <div class="size">
+        <fold-number-input
+          label="Largeur (mètres)"
+          required
+          [min]="1"
+          [max]="200"
+          [step]="0.5"
+          [decimals]="2"
+          [value]="width()"
+          (valueChange)="width.set($event)"
+        />
+        <fold-number-input
+          label="Longueur (mètres)"
+          required
+          [min]="1"
+          [max]="200"
+          [step]="0.5"
+          [decimals]="2"
+          [value]="length()"
+          (valueChange)="length.set($event)"
+        />
+      </div>
+    }
+    @if (lookup().categories.length === 0) {
+      <fold-callout variant="warning" data-no-category>
+        Cette soirée n’a encore aucun tarif. Ajoutez-en un, puis revenez ouvrir le plan.
+      </fold-callout>
+    } @else {
+      <fieldset class="categories">
+        <legend>Quels tarifs s’assoient à table ?</legend>
+        @for (category of lookup().categories; track category.id) {
+          <fold-checkbox
+            [label]="category.name"
+            [checked]="categoryIds().includes(category.id)"
+            (checkedChange)="toggle(category.id, $event)"
+            [attr.data-category]="category.id"
+          />
+        }
+      </fieldset>
+    }
+    <div class="actions">
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!canOpen()"
+        [loading]="busy()"
+        data-open
+      >
+        Ouvrir le plan
+      </button>
+    </div>
+  </form>
+</fold-card>

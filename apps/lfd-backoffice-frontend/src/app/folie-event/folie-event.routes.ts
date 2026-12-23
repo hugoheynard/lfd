@@ -6,6 +6,8 @@ const PROGRAMME_READ = permissionGuard('folie_event_programme:read');
 const PROGRAMME_WRITE = permissionGuard('folie_event_programme:write');
 const REFUNDS_READ = permissionGuard('folie_event_refunds:read');
 const SETTINGS_READ = permissionGuard('folie_event_settings:read');
+const SEATING_READ = permissionGuard('seating_plans:read');
+const SEATING_WRITE = permissionGuard('seating_plans:write');
 const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
 
 /**
@@ -53,6 +55,13 @@ export const folieEventRoutes: Routes = [
       import('./event-refunds-page/event-refunds-page').then((m) => m.EventRefundsPage),
   },
   {
+    path: 'evenements/:id/seances/:sessionId/plan-de-table',
+    canActivate: [SEATING_READ],
+    title: 'Plan de table — Folie Events',
+    loadComponent: () =>
+      import('./seating-plan-page/seating-plan-page').then((m) => m.SeatingPlanPage),
+  },
+  {
     path: 'rendez-vous',
     canActivate: [PROGRAMME_READ],
     title: 'Rendez-vous — Folie Events',
@@ -87,6 +96,27 @@ export const folieEventRoutes: Routes = [
     canActivate: [PROGRAMME_READ],
     title: 'Lieux — Folie Events',
     loadComponent: () => import('./venues-page/venues-page').then((m) => m.VenuesPage),
+  },
+  {
+    path: 'lieux/:id/salles',
+    canActivate: [SEATING_READ],
+    title: 'Salles — Folie Events',
+    loadComponent: () =>
+      import('./seating-rooms-page/seating-rooms-page').then((m) => m.SeatingRoomsPage),
+  },
+  {
+    path: 'lieux/:id/salles/nouvelle',
+    canActivate: [SEATING_WRITE],
+    title: 'Nouvelle salle — Folie Events',
+    loadComponent: () =>
+      import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
+  },
+  {
+    path: 'lieux/:id/salles/:roomId',
+    canActivate: [SEATING_READ],
+    title: 'Salle — Folie Events',
+    loadComponent: () =>
+      import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
   },
   {
     path: 'themes',

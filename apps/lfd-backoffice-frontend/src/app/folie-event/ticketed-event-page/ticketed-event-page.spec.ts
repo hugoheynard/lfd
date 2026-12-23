@@ -113,6 +113,18 @@ describe('TicketedEventPage', () => {
     expect(granted.root.querySelector('app-fe-event-door-card')).not.toBeNull();
   });
 
+  it('le plan de table n’apparaît qu’avec son droit', async () => {
+    const held = event({ sessions: [session('s_1')] });
+    const without = await render(held);
+    expect(without.root.querySelector('app-fe-event-seating-card')).toBeNull();
+    TestBed.resetTestingModule();
+    const granted = await render(held, undefined, [
+      'folie_event_programme:read',
+      'seating_plans:read',
+    ]);
+    expect(granted.root.querySelector('app-fe-event-seating-card')).not.toBeNull();
+  });
+
   it('relit l’événement quand une carte a enregistré ; un échec de relecture se dit', async () => {
     const { page, one, notify } = await render(event());
     one.mockClear();

@@ -1,0 +1,59 @@
+<div class="editor">
+  <form class="fields" (submit)="$event.preventDefault(); save()">
+    <fold-input
+      class="name"
+      label="Nom de la salle"
+      placeholder="Grande salle"
+      required
+      [readOnly]="!editable()"
+      [value]="draft().name"
+      (valueChange)="set({ name: $event })"
+    />
+    <fold-number-input
+      label="Largeur (mètres)"
+      required
+      [min]="1"
+      [max]="200"
+      [step]="0.5"
+      [decimals]="2"
+      [readOnly]="!editable()"
+      [value]="draft().width"
+      (valueChange)="set({ width: $event })"
+    />
+    <fold-number-input
+      label="Longueur (mètres)"
+      required
+      [min]="1"
+      [max]="200"
+      [step]="0.5"
+      [decimals]="2"
+      [readOnly]="!editable()"
+      [value]="draft().length"
+      (valueChange)="set({ length: $event })"
+    />
+    @if (editable()) {
+    <button
+      foldButton
+      type="submit"
+      intent="primary"
+      icon="save"
+      [disabled]="!canSave()"
+      [loading]="busy()"
+      data-save
+    >
+      Enregistrer la salle
+    </button>
+    }
+  </form>
+  <lfd-floor-designer
+    live
+    [widthCm]="size().widthCm"
+    [lengthCm]="size().lengthCm"
+    [tables]="draft().tables"
+    [editable]="editable()"
+    [busy]="busy()"
+    (added)="add($event)"
+    (changed)="change($event)"
+    (removed)="remove($event)"
+  />
+</div>

@@ -5,6 +5,7 @@ import type {
   FolieEventCompanyView,
   FolieEventVenueView,
 } from '@lfd/backoffice-contracts';
+import { Router } from '@angular/router';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -134,5 +135,22 @@ describe('VenuePanel', () => {
     expect(root.querySelector('[data-refusal]')?.textContent).toContain('dépassent cette jauge');
     expect(panel.draft().maxAttendance).toBe(10);
     expect(close).not.toHaveBeenCalled();
+  });
+
+  it('les salles du lieu ne se proposent qu’avec leur droit, et ferment le panneau', async () => {
+    const { fixture, root, close } = await render(venue('v_1'));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(root.querySelector('[data-rooms]')).toBeNull();
+    fixture.componentRef.setInput('data', {
+      held: venue('v_1'),
+      companies: [company('le_1')],
+      canWrite: false,
+      canReadRooms: true,
+    });
+    await fixture.whenStable();
+    await fixture.componentInstance.showRooms('v_1');
+    expect(root.querySelector('[data-rooms]')).not.toBeNull();
+    expect(close).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith(['/folie-event/lieux', 'v_1', 'salles']);
   });
 });

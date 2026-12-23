@@ -1,0 +1,186 @@
+<article
+  class="unit"
+  lfdPointerDrag
+  [dragDisabled]="!editable() || busy()"
+  [class.party]="inParty()"
+  [class.grabbable]="editable() && !busy()"
+  [attr.aria-label]="name() + ', ' + guestCountLabel(unit().guestCount) + ', ' + progress()"
+  (dragMoved)="carry(unitLoad(), $event)"
+  (dragDropped)="carry(unitLoad(), $event, true)"
+  (dragCancelled)="carry(unitLoad(), null)"
+  [attr.data-unit]="unit().key"
+>
+  <div class="head">
+    @if (editable()) {
+    <span class="handle" data-drag-handle aria-hidden="true">
+      <fold-icon name="menu" size="sm" />
+    </span>
+    }
+    <span class="title">
+      @if (inParty()) { Tablée · } {{ guestCountLabel(unit().guestCount) }}
+    </span>
+    @if (unit().locked) {
+    <fold-badge radius="square" variant="info" content="Verrouillée" data-locked />
+    }
+    <fold-badge
+      radius="square"
+      [variant]="placed() ? 'success' : 'neutral'"
+      [content]="progress()"
+      data-progress
+    />
+    @if (unit().scattered) {
+    <fold-badge radius="square" variant="warning" content="Pas côte à côte" data-scattered />
+    }
+  </div>
+
+  @for (booking of unit().bookings; track booking.ref) {
+  <div
+    class="booking"
+    lfdPointerDrag
+    [dragDisabled]="!editable() || busy()"
+    (dragMoved)="carry(bookingLoad(booking), $event)"
+    (dragDropped)="carry(bookingLoad(booking), $event, true)"
+    (dragCancelled)="carry(bookingLoad(booking), null)"
+    [attr.data-booking]="booking.ref"
+  >
+    <div class="line">
+      @if (editable() && movesAlone()) {
+      <span class="handle" data-drag-handle aria-hidden="true">
+        <fold-icon name="menu" size="xs" />
+      </span>
+      }
+      <strong class="name">{{ booking.name }}</strong>
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="soft"
+        intent="neutral"
+        [iconTrailing]="isOpen(booking.ref) ? 'chevron-up' : 'chevron-down'"
+        [attr.aria-expanded]="isOpen(booking.ref)"
+        [attr.aria-label]="'Convives de ' + booking.name"
+        (click)="toggle(booking.ref)"
+        data-guests
+      >
+        {{ booking.guests.length }}
+      </button>
+      @if (editable()) {
+      <fold-dropdown placement="bottom-end" [ariaLabel]="'Autres gestes pour ' + booking.name">
+        <button
+          foldPopoverTrigger="menu"
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="soft"
+          intent="neutral"
+          [attr.aria-label]="'Autres gestes pour ' + booking.name"
+          [disabled]="busy()"
+          data-more
+        >
+          <fold-icon name="more-vertical" size="sm" />
+        </button>
+        @if (movesAlone()) {
+        <fold-dropdown-item (selected)="placeAsked.emit([booking.ref])">
+          Placer sans sa tablée…
+        </fold-dropdown-item>
+        }
+        <fold-dropdown-item icon="team" (selected)="gatherAsked.emit(booking.ref)">
+          Réunir avec…
+        </fold-dropdown-item>
+        @if (movesAlone() && hasSeats(booking)) {
+        <fold-dropdown-item icon="undo" (selected)="released.emit([booking.ref])">
+          Libérer ses places
+        </fold-dropdown-item>
+        } @if (inParty()) {
+        <fold-dropdown-item icon="ungroup" (selected)="detached.emit(booking.ref)">
+          Détacher de la tablée
+        </fold-dropdown-item>
+        }
+      </fold-dropdown>
+      }
+    </div>
+    @if (isOpen(booking.ref)) {
+    <ul class="guests">
+      @for (guest of booking.guests; track guest.ref) {
+      <li
+        class="line"
+        lfdPointerDrag
+        [dragDisabled]="!editable() || busy()"
+        (dragMoved)="carry(guestLoad(guest, booking), $event)"
+        (dragDropped)="carry(guestLoad(guest, booking), $event, true)"
+        (dragCancelled)="carry(guestLoad(guest, booking), null)"
+        [attr.data-guest]="guest.ref"
+      >
+        @if (editable()) {
+        <span class="handle" data-drag-handle aria-hidden="true">
+          <fold-icon name="menu" size="xs" />
+        </span>
+        }
+        <span class="name">{{ nameOf(guest, booking) }}</span>
+        @if (editable()) {
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          [disabled]="busy()"
+          [attr.aria-label]="'Choisir la place de ' + nameOf(guest, booking)"
+          (click)="guestMoveAsked.emit(guest.ref)"
+          data-guest-move
+        >
+          Sa place…
+        </button>
+        }
+      </li>
+      }
+    </ul>
+    }
+  </div>
+  } @if (editable()) {
+  <div class="actions">
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      [emphasis]="placed() ? 'outline' : 'solid'"
+      [intent]="placed() ? 'neutral' : 'primary'"
+      [disabled]="busy()"
+      [attr.aria-label]="'Placer ' + name() + ' à…'"
+      (click)="placeAsked.emit(refs())"
+      data-place
+    >
+      Placer à…
+    </button>
+    @if (inParty()) {
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      [icon]="unit().locked ? undefined : 'lock'"
+      [disabled]="busy()"
+      [attr.aria-label]="(unit().locked ? 'Déverrouiller ' : 'Verrouiller ') + name()"
+      (click)="lockChanged.emit(!unit().locked)"
+      data-lock
+    >
+      {{ unit().locked ? "Déverrouiller" : "Verrouiller" }}
+    </button>
+    } @if (unit().seatedCount > 0) {
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="busy()"
+      [attr.aria-label]="'Libérer les places de ' + name()"
+      (click)="released.emit(refs())"
+      data-release
+    >
+      Libérer
+    </button>
+    }
+  </div>
+  }
+</article>

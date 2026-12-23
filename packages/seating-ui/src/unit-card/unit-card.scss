@@ -1,0 +1,63 @@
+.unit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-sm) var(--fold-space-md);
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+}
+
+/* Une tablée se reconnaît d'un coup d'œil : un trait plein sur son bord. */
+.party {
+  border-inline-start: var(--fold-space-xs) solid var(--fold-color-primary);
+}
+
+.grabbable {
+  cursor: grab;
+  user-select: none;
+}
+
+.head,
+.line,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.title {
+  margin-inline-end: auto;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Au doigt, la poignée attrape ; le reste de la carte fait défiler la liste. */
+.handle {
+  display: inline-flex;
+  padding: var(--fold-space-xs);
+  color: var(--fold-color-text-muted);
+  touch-action: none;
+}
+
+.booking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.guests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding: 0 0 0 var(--fold-space-md);
+  list-style: none;
+}

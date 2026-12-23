@@ -1,0 +1,22 @@
+/**
+ * **Le plan de table, côté écran** (`documentation/folie-event/plan-de-table.md`,
+ * § 9). Ce paquet montre et propose ; l'application qui l'embarque appelle le
+ * serveur et rend l'état relu. Il ne connaît aucun mot de billetterie, ni aucune adresse.
+ */
+export { SeatingFloor } from "./seating-floor/seating-floor";
+export { FloorDesigner, type TableChange } from "./floor-designer/floor-designer";
+export { TableForm } from "./table-form/table-form";
+export { RoomEditor } from "./room-editor/room-editor";
+export { type PartyDetachment, type PartyLock, SeatingBoard } from "./seating-board/seating-board";
+export { type SeatingDrag, UnitCard } from "./unit-card/unit-card";
+export { TableSeats } from "./table-seats/table-seats";
+export { PlacePanel, type PlacePanelData } from "./place-panel/place-panel";
+export {
+  GuestMovePanel,
+  type GuestMovePanelData,
+  type GuestSpot,
+} from "./guest-move-panel/guest-move-panel";
+export { GatherPanel, type GatherPanelData } from "./gather-panel/gather-panel";
+export type { FloorTable } from "./model/geometry";
+export { centimetresOf, metresOf, type RoomDrawing } from "./model/room-draft";
+export { guestCountLabel, seatCountLabel, unitsOf } from "./model/placement";

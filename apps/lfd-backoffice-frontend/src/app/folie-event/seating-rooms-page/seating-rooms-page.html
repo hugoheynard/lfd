@@ -1,0 +1,77 @@
+<fold-page-layout title="Les salles du lieu" separator>
+  @if (canReadVenues()) {
+    <fold-back-link pageEyebrow icon="arrow-back" label="Lieux" routerLink="/folie-event/lieux" />
+  }
+  <p description>
+    Une salle sert de modèle : chaque soirée en prend une copie. La corriger ne change pas les plans
+    de table déjà ouverts.
+  </p>
+  @if (canWrite()) {
+    <div pageActions>
+      <a
+        foldButton
+        intent="primary"
+        icon="plus"
+        [routerLink]="['/folie-event/lieux', id(), 'salles', 'nouvelle']"
+        data-create
+      >
+        Nouvelle salle
+      </a>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="tab.set($event)"
+    />
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des salles…" />
+        }
+        @case ('error') {
+          <fold-empty-state
+            tone="alert"
+            title="Impossible de charger les salles"
+            subtitle="Ce lieu n’existe pas, ou il appartient à une société que vous ne gérez pas."
+          >
+            <button foldButton (click)="load()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state
+              icon="grid"
+              [title]="tab() === 'active' ? 'Aucune salle' : 'Rien d’archivé'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Dessinez la salle une fois : vous la choisirez ensuite pour chaque soirée.'
+                  : 'Les salles que vous archivez se retrouvent ici.'
+              "
+            />
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Salles du lieu"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

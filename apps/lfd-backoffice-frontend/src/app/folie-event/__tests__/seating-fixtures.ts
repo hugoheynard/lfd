@@ -1,0 +1,151 @@
+import type {
+  SeatingBookingView,
+  SeatingPartyView,
+  SeatingPlanLookupView,
+  SeatingPlanTableView,
+  SeatingPlanView,
+  SeatingRoomView,
+  SeatingTableLayout,
+} from '@lfd/backoffice-contracts';
+import { FoldPanelRef } from 'fold-ng';
+import { vi } from 'vitest';
+
+export function layout(
+  number: number,
+  change: Partial<SeatingTableLayout> = {},
+): SeatingTableLayout {
+  return {
+    number,
+    shape: 'round',
+    xCm: 200,
+    yCm: 200,
+    widthCm: 150,
+    lengthCm: 150,
+    rotationDeg: 0,
+    seats: 4,
+    ...change,
+  };
+}
+
+export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
+  return {
+    id: 'room_1',
+    place: { type: 'folie_event_venue', id: 'v_1' },
+    name: 'Grande salle',
+    widthCm: 1000,
+    lengthCm: 800,
+    tables: [layout(1)],
+    archived: false,
+    version: 3,
+    ...change,
+  };
+}
+
+/** Une réservation ; chaque place est `[table, chaise]`, ou `null` à placer. */
+export function booking(
+  ref: string,
+  seats: readonly (readonly [string, number] | null)[],
+  change: Partial<SeatingBookingView> = {},
+): SeatingBookingView {
+  return {
+    ref,
+    name: `Famille ${ref}`,
+    partyId: null,
+    guests: seats.map((seat, index) => ({
+      ref: `${ref}-${index + 1}`,
+      name: null,
+      categoryId: 'dinner',
+      seat: seat === null ? null : { tableId: seat[0], seatNumber: seat[1] },
+    })),
+    ...change,
+  };
+}
+
+export function party(
+  bookingRefs: readonly string[],
+  change: Partial<SeatingPartyView> = {},
+): SeatingPartyView {
+  return { id: 'p_1', locked: false, bookingRefs, scattered: false, ...change };
+}
+
+/** Un plan cohérent : les chaises et les comptes se lisent des réservations. */
+export function plan(
+  bookings: readonly SeatingBookingView[],
+  tables: Readonly<Record<string, SeatingTableLayout>> = { t_1: layout(1) },
+  parties: readonly SeatingPartyView[] = [],
+): SeatingPlanView {
+  const guests = bookings.flatMap((held) => held.guests);
+  const views = Object.entries(tables).map(([id, table]): SeatingPlanTableView => ({
+    ...table,
+    id,
+    seatList: Array.from({ length: table.seats }, (_, index) => ({
+      number: index + 1,
+      guestRef:
+        guests.find(({ seat }) => seat?.tableId === id && seat.seatNumber === index + 1)?.ref ??
+        null,
+    })),
+  }));
+  return {
+    subject: { type: 'folie_event_session', id: 's_1' },
+    label: 'Soirée du jeudi',
+    place: { type: 'folie_event_venue', id: 'v_1' },
+    widthCm: 1000,
+    lengthCm: 800,
+    categories: [
+      { id: 'dinner', name: 'Dîner' },
+      { id: 'entry', name: 'Entrée seule' },
+    ],
+    seatedCategoryIds: ['dinner'],
+    servesMeal: false,
+    guestDeadlineHours: 48,
+    tables: views,
+    bookings,
+    parties,
+    capacity: views.reduce((sum, { seats }) => sum + seats, 0),
+    guestCount: guests.length,
+    seatedCount: guests.filter(({ seat }) => seat !== null).length,
+    version: 1,
+  };
+}
+
+export function lookup(held: SeatingPlanView | null): SeatingPlanLookupView {
+  const { label, place, categories } = held ?? plan([]);
+  return { label, place, categories, plan: held };
+}
+
+export function panelRef() {
+  const close = vi.fn();
+  return { close, provider: { provide: FoldPanelRef, useValue: { close } } };
+}
+
+/** Un pixel vaut un centimètre, et le coin de la salle est en (0, 0) : l'air autour fait 60. */
+export function layOutFloor(widthCm = 1000, lengthCm = 800): void {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(-60, -60, widthCm + 120, lengthCm + 120),
+  );
+}
+
+/** jsdom n'a pas de `PointerEvent` : un événement de souris qui en porte les deux champs lus. */
+export function pointer(
+  type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+  clientX: number,
+  clientY: number,
+  pointerType = 'mouse',
+): Event {
+  return Object.assign(new MouseEvent(type, { clientX, clientY, button: 0, bubbles: true }), {
+    pointerId: 1,
+    pointerType,
+  });
+}
+
+export function pick(root: ParentNode, selector: string): Element {
+  const found = root.querySelector(selector);
+  if (found === null) {
+    throw new Error(`Introuvable : ${selector}`);
+  }
+  return found;
+}
+
+export function click(root: ParentNode, selector: string): void {
+  pick(root, selector).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}

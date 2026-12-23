@@ -102,7 +102,12 @@ export class VenuesPage {
   /** `null` : une fiche neuve. */
   async open(held: FolieEventVenueView | null): Promise<void> {
     const { closed } = this.panels.open<VenuePanelData, true>(VenuePanel, {
-      data: { held, companies: this.companies(), canWrite: this.canWrite() },
+      data: {
+        held,
+        companies: this.companies(),
+        canWrite: this.canWrite(),
+        ...(this.permissions.can('seating_plans:read') ? { canReadRooms: true } : {}),
+      },
     });
     if ((await closed) === true) {
       await this.reload();

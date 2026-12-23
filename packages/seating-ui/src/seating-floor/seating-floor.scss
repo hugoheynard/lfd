@@ -1,0 +1,148 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  min-inline-size: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.scale {
+  margin-inline-end: auto;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.zoom {
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Agrandie, la salle défile dans son cadre : la page, elle, ne bouge pas. */
+.viewport {
+  overflow: auto;
+  max-block-size: 80dvh;
+  background: var(--fold-color-surface-sunken);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+}
+
+.canvas {
+  display: block;
+  block-size: auto;
+  user-select: none;
+}
+
+.room {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 6;
+}
+
+.grid {
+  fill: none;
+  stroke: var(--fold-color-border-subtle);
+  stroke-width: 1;
+}
+
+text {
+  fill: var(--fold-color-text);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.top {
+  fill: var(--fold-color-surface-raised);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 3;
+}
+
+.number {
+  font-weight: var(--fold-weight-bold);
+}
+
+.table {
+  cursor: pointer;
+  outline: none;
+
+  &.selected .top {
+    fill: var(--fold-color-primary-surface);
+    stroke: var(--fold-color-primary);
+    stroke-width: 6;
+  }
+
+  &.selected .number {
+    fill: var(--fold-color-primary-text);
+  }
+
+  /* Le tireté se voit sans la couleur. */
+  &.flagged .top {
+    stroke: var(--fold-color-warning);
+    stroke-width: 6;
+    stroke-dasharray: 16 10;
+  }
+
+  &.aimed .top {
+    stroke: var(--fold-color-primary);
+    stroke-width: 10;
+  }
+
+  &:focus-visible .top {
+    stroke: var(--fold-color-primary-strong);
+    stroke-width: 12;
+  }
+}
+
+.chair {
+  circle {
+    fill: var(--fold-color-surface-card);
+    stroke: var(--fold-color-text-muted);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--fold-color-text-muted);
+  }
+
+  &.taken circle {
+    fill: var(--fold-color-primary-surface);
+    stroke: var(--fold-color-primary);
+  }
+
+  &.taken text {
+    fill: var(--fold-color-primary-text);
+    font-weight: var(--fold-weight-bold);
+  }
+
+  &.taken .name {
+    fill: var(--fold-color-text);
+  }
+
+  &.aimed circle {
+    stroke: var(--fold-color-primary);
+    stroke-width: 8;
+  }
+}
+
+/* Ici le doigt déplace ; partout ailleurs, il fait défiler la salle. */
+.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ghost {
+  pointer-events: none;
+
+  circle {
+    fill: var(--fold-color-primary);
+  }
+
+  text {
+    fill: var(--fold-color-on-primary);
+    font-weight: var(--fold-weight-bold);
+  }
+}

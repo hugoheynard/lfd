@@ -1,0 +1,98 @@
+<div class="tools">
+  <span class="scale">Un carreau = 1 mètre</span>
+  <fold-button-icon
+    icon="minus"
+    tooltip="Voir plus petit"
+    size="lg"
+    [disabled]="zoomIndex() === 0"
+    (clicked)="zoomBy(-1)"
+  />
+  <span class="zoom">{{ zoom() }} %</span>
+  <fold-button-icon
+    icon="plus"
+    tooltip="Voir plus grand"
+    size="lg"
+    [disabled]="zoomIndex() === lastZoom"
+    (clicked)="zoomBy(1)"
+  />
+</div>
+<div #viewport class="viewport">
+  <svg
+    #canvas
+    class="canvas"
+    role="group"
+    [attr.aria-label]="label()"
+    [attr.viewBox]="viewBox()"
+    [style.inline-size.%]="zoom()"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    (keydown.escape)="abandon()"
+  >
+    <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
+    <path class="grid" [attr.d]="grid()" />
+    @for (item of drawn(); track item.table.key) {
+    <g
+      class="table"
+      role="button"
+      tabindex="0"
+      [class.selected]="item.table.key === selectedKey()"
+      [class.flagged]="flagged().has(item.table.number)"
+      [class.aimed]="item.aimed"
+      [class.movable]="mode() === 'draw' && editable()"
+      [attr.aria-label]="item.label"
+      [attr.aria-pressed]="item.table.key === selectedKey()"
+      [attr.transform]="transformOf(item.table)"
+      (pointerdown)="grabTable($event, item.table)"
+      (click)="tableSelected.emit(item.table.key)"
+      (keydown)="pressKey($event, item.table)"
+      (keyup)="releaseKey($event)"
+      (blur)="settle()"
+      [attr.data-table]="item.table.number"
+    >
+      @if (item.table.shape === "round") {
+      <circle class="top" [attr.r]="item.table.widthCm / 2" />
+      } @else {
+      <rect
+        class="top"
+        rx="8"
+        [attr.x]="-item.table.widthCm / 2"
+        [attr.y]="-item.table.lengthCm / 2"
+        [attr.width]="item.table.widthCm"
+        [attr.height]="item.table.lengthCm"
+        [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
+      />
+      }
+      <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
+    </g>
+    <g aria-hidden="true">
+      @for (chair of item.chairs; track chair.number) {
+      <g
+        class="chair"
+        [class.taken]="chair.occupant !== null"
+        [class.aimed]="chair.aimed"
+        [class.movable]="chair.occupant !== null && mode() === 'place' && editable()"
+        [attr.transform]="transformOf(chair)"
+        (pointerdown)="grabChair($event, item.table, chair.occupant)"
+        [attr.data-seat]="item.table.number + '-' + chair.number"
+      >
+        <title>
+          Table {{ item.table.number }}, place {{ chair.number }} : {{ chair.occupant?.name ??
+          "libre" }}
+        </title>
+        <circle [attr.r]="chairRadius" />
+        <text font-size="18" dy="0.35em">{{ chair.occupant?.initials ?? chair.number }}</text>
+        @if (labels() === "names" && chair.occupant; as occupant) {
+        <text class="name" font-size="18" [attr.dy]="chairRadius + 18">{{ occupant.name }}</text>
+        }
+      </g>
+      }
+    </g>
+    } @if (ghost(); as held) {
+    <g class="ghost" aria-hidden="true" [attr.transform]="transformOf(held)">
+      <circle [attr.r]="chairRadius" />
+      <text font-size="18" dy="0.35em">{{ held.initials }}</text>
+    </g>
+    }
+  </svg>
+</div>
