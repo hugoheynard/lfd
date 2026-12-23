@@ -241,8 +241,8 @@ chiffres sortent de l'essai de charge. Pour la porte : `plan-scan.md`, § 5. Ne 
   navigateurs courants, et à notre connaissance pas sur iPhone. Le résultat doit se
   comprendre **sans elle** : plein écran, mot, icône et son distincts.
 
-Si l'essai de nuit échoue (caméra lente, stockage effacé), le repli est la même
-application dans Capacitor, que la boutique utilise déjà.
+La porte reste **entièrement web** (Hugo, 2026-12-23) : ce que l'essai de nuit montre
+(caméra lente, stockage effacé) se corrige dans la page.
 
 ## 6. La gestion
 
@@ -507,7 +507,7 @@ d'autres places remplaceront celles qui sont gardées.
 | #   | Question                                              | Proposition                                                                                                                                     |
 | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Quel domaine ?                                        | Un domaine propre à Folie Event ; le nom n'est pas choisi. La maquette n'en a pas besoin                                                        |
-| 2   | L'équipe de scan a-t-elle surtout des iPhone ?        | **Oui** (Hugo, 2026-12-23) : essai de nuit sur iPhone d'abord, Capacitor en repli (`plan-scan.md`, § 1)                                         |
+| 2   | L'équipe de scan a-t-elle surtout des iPhone ?        | **Oui**, et la porte reste **entièrement web** (Hugo, 2026-12-23 ; `plan-scan.md`, § 1)                                                         |
 | 3   | Le site est-il en plusieurs langues ?                 | Français et anglais dès FE3, une adresse par langue : l'ajouter après change toutes les adresses                                                |
 | 4   | La banque est-elle Stripe ?                           | Question 3 du concept ; nécessaire avant FE5                                                                                                    |
 | 5   | Le téléphone de la porte garde-t-il les **noms** ?    | Oui si la recherche par nom doit marcher sans réseau, effacés à la fin du service ; c'est une donnée personnelle sur un téléphone parfois prêté |

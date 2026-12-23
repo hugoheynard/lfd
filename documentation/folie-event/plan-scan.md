@@ -49,14 +49,14 @@ flowchart LR
 
 ## 1. Les choix, tranchés
 
-| #   | Question                    | Choix                                                                                                                                                                                                                    |
-| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Web ou application native ? | **Web installable** (concept, décision 7). L'équipe a **surtout des iPhone** (Hugo, 2026-12-23) : l'essai de nuit commence par un iPhone, et c'est lui qui décide. S'il échoue, la même application passe dans Capacitor |
-| 2   | Les noms sur le téléphone ? | **Oui**, jamais l'e-mail (`plan-e3.md`, § 3) ; effacés à la fin de la séance                                                                                                                                             |
-| 3   | Quel lecteur de QR ?        | **Le moteur ZXing déjà utilisé par le stock de la Folie Shop**, embarqué et gardé hors réseau. Le même sur tous les téléphones : `BarcodeDetector` peut demander un téléchargement                                       |
-| 4   | Quel service worker ?       | **Le nôtre**, écrit au build. Celui d'Angular sert la version neuve à la prochaine ouverture de page : un téléphone rallumé en plein service changerait de version                                                       |
-| 5   | Qui envoie quoi ?           | Seulement **les entrées qui ont eu lieu**. Un refus suivi d'effet n'est pas un passage : l'envoyer compterait un présent (`presenceDeltaOf`)                                                                             |
-| 6   | La recherche par nom        | **Dans la liste du téléphone**, avec ou sans réseau. `GET search` reste au serveur, sans lecteur                                                                                                                         |
+| #   | Question                    | Choix                                                                                                                                                                                                               |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Web ou application native ? | **Web, entièrement** (Hugo, 2026-12-23) : une page installée depuis Safari, sans version native. L'équipe a surtout des iPhone : l'essai de nuit commence par un iPhone, et ce qu'il montre se corrige dans la page |
+| 2   | Les noms sur le téléphone ? | **Oui**, jamais l'e-mail (`plan-e3.md`, § 3) ; effacés à la fin de la séance                                                                                                                                        |
+| 3   | Quel lecteur de QR ?        | **Le moteur ZXing déjà utilisé par le stock de la Folie Shop**, embarqué et gardé hors réseau. Le même sur tous les téléphones : `BarcodeDetector` peut demander un téléchargement                                  |
+| 4   | Quel service worker ?       | **Le nôtre**, écrit au build. Celui d'Angular sert la version neuve à la prochaine ouverture de page : un téléphone rallumé en plein service changerait de version                                                  |
+| 5   | Qui envoie quoi ?           | Seulement **les entrées qui ont eu lieu**. Un refus suivi d'effet n'est pas un passage : l'envoyer compterait un présent (`presenceDeltaOf`)                                                                        |
+| 6   | La recherche par nom        | **Dans la liste du téléphone**, avec ou sans réseau. `GET search` reste au serveur, sans lecteur                                                                                                                    |
 
 ## 2. L'accès et ce que le téléphone garde
 
@@ -181,8 +181,8 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 - **Contre la vraie API**, une fois, au navigateur (2026-12-23) : le QR du responsable et deux
   billets signés par le serveur, lus par la fausse caméra, un troisième trouvé par son nom ; trois
   entrées en base, aucune en double.
-- **Non éprouvé** : WebKit sur ce poste, la CI le passera ; un iPhone et un Android, dans le noir, plusieurs heures. **C'est l'essai qui
-  décide** si le web suffit ; il demande deux téléphones et une adresse en ligne.
+- **Non éprouvé** : WebKit sur ce poste, la CI le passera ; un iPhone et un Android, dans le noir, plusieurs heures. **À faire avant la
+  première soirée** ; il demande deux téléphones et une adresse en ligne.
 
 ## 8. Hors du lot
 
