@@ -182,6 +182,6 @@ describe('grantGroups', () => {
    * remboursements et l'export fiscal de Folie Event (folie-event/plan-e5.md, § 3 bis).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(101);
+    expect(RESOURCE_COUNT).toBe(103);
   });
 });
