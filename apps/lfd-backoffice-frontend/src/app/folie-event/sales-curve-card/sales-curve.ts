@@ -69,6 +69,7 @@ function axisLabel(day: string): string {
 /** Une seule ligne, cumulée : le titre la nomme, sans légende. */
 export function curveOption(days: readonly CurveDay[], line: string): ChartOption {
   return {
+    legend: { show: false },
     grid: { left: 4, right: 16, top: 12, bottom: 4, containLabel: true },
     tooltip: {
       trigger: 'axis',

@@ -19,7 +19,7 @@
       </button>
       @if (url() !== null) {
         <button foldButton type="button" emphasis="soft" intent="neutral" (click)="url.set(null)">
-          Retirer
+          {{ removeLabel() }}
         </button>
       }
     </div>

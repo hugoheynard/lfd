@@ -5,69 +5,97 @@
 />
 <fold-panel-body>
   <form id="write-message" class="content" (submit)="$event.preventDefault(); submit()">
-    <fold-callout variant="warning">
-      Une information sur cette soirée seulement : ces adresses ont été données pour un billet, pas
-      pour recevoir de la publicité. Seule la personne qui tient le billet reçoit le message, pas
-      celle qu’elle a nommée « qui vient ».
-    </fold-callout>
-    <fold-listbox
-      label="Séance"
-      required
-      placeholder="Choisir une séance"
-      [options]="sessions()"
-      [value]="chosenSession()"
-      (selectionChange)="sessionId.set($event)"
-    />
-    @if (audienceText(); as text) {
-      <p class="audience" aria-live="polite" data-audience>{{ text }}</p>
-    } @else if (audienceFailed()) {
-      <fold-callout variant="alert" announce>
-        Le nombre d’adresses n’a pas pu être lu.
-        <button actions foldButton type="button" size="sm" (click)="count()" data-recount>
-          Réessayer
-        </button>
-      </fold-callout>
-    }
-    <fold-input label="Objet" required [(value)]="subject" />
-    <fold-textarea
-      label="Message"
-      required
-      hint="Du texte simple. La date, le lieu et le bouton « Voir mes billets » s’ajoutent dessous."
-      [rows]="8"
-      [(value)]="body"
-    />
-    <fold-input
-      label="Objet en anglais"
-      hint="Pour qui a pris son billet en anglais. Avec le message en anglais, ou pas du tout."
-      optional
-      [(value)]="englishSubject"
-    />
-    <fold-textarea label="Message en anglais" optional [rows]="6" [(value)]="englishBody" />
-    @if (gesture.refusal(); as message) {
-      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
-    }
     @if (confirming()) {
       <fold-callout variant="warning" announce data-confirm>
         Le message part à {{ addresses() }}. Une fois parti, il ne se reprend pas.
       </fold-callout>
+      @if (payload(); as message) {
+        <fold-element-title variant="caps" [title]="message.fr.subject" [level]="3" />
+        <p class="body">{{ message.fr.body }}</p>
+        @if (message.en; as english) {
+          <fold-element-title
+            variant="caps"
+            [title]="english.subject"
+            subtitle="Pour qui a pris son billet en anglais"
+            [level]="3"
+          />
+          <p class="body" lang="en">{{ english.body }}</p>
+        }
+      }
+    } @else {
+      <fold-callout variant="warning">
+        Une information sur cette soirée seulement : ces adresses ont été données pour un billet,
+        pas pour recevoir de la publicité. Seule la personne qui tient le billet reçoit le message,
+        pas celle qu’elle a nommée « qui vient ».
+      </fold-callout>
+      <fold-listbox
+        label="Séance"
+        required
+        placeholder="Choisir une séance"
+        [options]="sessions()"
+        [value]="chosenSession()"
+        (selectionChange)="sessionId.set($event)"
+      />
+      @if (audienceText(); as text) {
+        <p class="audience" aria-live="polite" data-audience>{{ text }}</p>
+      } @else if (audienceFailed()) {
+        <fold-callout variant="alert" announce>
+          Le nombre d’adresses n’a pas pu être lu.
+          <button actions foldButton type="button" size="sm" (click)="count()" data-recount>
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+      <fold-input label="Objet" required [(value)]="subject" />
+      <fold-textarea
+        label="Message"
+        required
+        hint="Du texte simple. La date, le lieu et le bouton « Voir mes billets » s’ajoutent dessous."
+        [rows]="8"
+        [(value)]="body"
+      />
+      <fold-input
+        label="Objet en anglais"
+        hint="Pour qui a pris son billet en anglais. Avec le message en anglais, ou pas du tout."
+        optional
+        [(value)]="englishSubject"
+      />
+      <fold-textarea label="Message en anglais" optional [rows]="6" [(value)]="englishBody" />
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
     }
   </form>
 </fold-panel-body>
 <fold-panel-footer>
-  <button foldButton type="button" emphasis="soft" intent="neutral" (click)="close()">
-    Annuler
-  </button>
-  <button
-    foldButton
-    type="button"
-    emphasis="outline"
-    intent="neutral"
-    [disabled]="!ready()"
-    (click)="test()"
-    data-test
-  >
-    M’envoyer un essai
-  </button>
+  @if (confirming()) {
+    <button
+      foldButton
+      type="button"
+      emphasis="soft"
+      intent="neutral"
+      [disabled]="gesture.busy()"
+      (click)="confirming.set(false)"
+      data-back
+    >
+      Modifier
+    </button>
+  } @else {
+    <button foldButton type="button" emphasis="soft" intent="neutral" (click)="close()">
+      Annuler
+    </button>
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="!ready()"
+      (click)="test()"
+      data-test
+    >
+      M’envoyer un essai
+    </button>
+  }
   <button
     foldButton
     type="submit"
@@ -77,6 +105,6 @@
     [loading]="gesture.busy()"
     data-send
   >
-    {{ confirming() ? 'Oui, envoyer à ' + addresses() : 'Envoyer' }}
+    {{ confirming() ? 'Oui, envoyer' : 'Relire et envoyer' }}
   </button>
 </fold-panel-footer>

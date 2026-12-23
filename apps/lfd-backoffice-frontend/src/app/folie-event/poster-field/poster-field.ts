@@ -21,6 +21,7 @@ export class PosterField {
   readonly none = input('Aucune affiche. Il en faut une pour publier.');
   readonly chooseLabel = input('Choisir une affiche');
   readonly changeLabel = input('Changer l’affiche');
+  readonly removeLabel = input('Retirer');
   readonly alt = input('L’affiche choisie');
 
   async choose(): Promise<void> {

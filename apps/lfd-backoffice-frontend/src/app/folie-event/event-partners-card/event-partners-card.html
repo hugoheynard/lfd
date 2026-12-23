@@ -44,6 +44,7 @@
             none="Aucun logo : le nom s’affiche seul."
             chooseLabel="Choisir un logo"
             changeLabel="Changer le logo"
+            removeLabel="Retirer le logo"
             alt="Le logo choisi"
             [readOnly]="!editable()"
             [url]="row.logoUrl"
@@ -75,7 +76,7 @@
                 (click)="remove(index)"
                 data-remove
               >
-                Retirer de la liste
+                Retirer ce partenaire
               </button>
             </div>
           }

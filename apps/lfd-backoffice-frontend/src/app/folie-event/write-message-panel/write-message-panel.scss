@@ -7,3 +7,9 @@
 .audience {
   margin: 0;
 }
+
+/* Le message se relit avec les retours à la ligne de qui l'a écrit. */
+.body {
+  margin: 0;
+  white-space: pre-line;
+}
