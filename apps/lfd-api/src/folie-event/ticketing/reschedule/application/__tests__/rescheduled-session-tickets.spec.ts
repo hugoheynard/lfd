@@ -1,3 +1,4 @@
+import { Listings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import type { RescheduledSession } from "../../../../programme/channels/index.js";
 import {
@@ -101,6 +102,7 @@ function scene() {
   const { mails, mail } = folieEventMails(new Keys(), new Signer());
   const port = new RescheduledSessionTickets(
     tickets,
+    new Listings(),
     holds,
     moves,
     new Codes(),

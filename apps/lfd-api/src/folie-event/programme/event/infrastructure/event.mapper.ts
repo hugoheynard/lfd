@@ -21,6 +21,7 @@ import {
   readTicketPricing,
   ticketPricingColumns,
 } from "./pricing-columns.js";
+import { readResale, resaleColumns } from "./resale-columns.js";
 
 /** Ce qu'il faut pour relire un événement entier : ses lignes en service, et son adresse courante. */
 export const WITH_PARTS = {
@@ -97,6 +98,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     buyerRefundHoursBefore: row.buyerRefundHoursBefore,
     transferAllowed: row.transferAllowed,
     transferInvitations: row.transferInvitations,
+    resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
     version: row.version,
   };
@@ -115,6 +117,7 @@ export function eventColumns(event: EventSnapshot) {
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,
     transferInvitations: event.transferInvitations,
+    ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
     ...paymentColumns(event.payment),
     ...standingColumns(event),

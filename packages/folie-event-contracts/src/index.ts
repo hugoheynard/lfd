@@ -55,3 +55,8 @@ export type {
   FolieEventTransferOfferView,
   FolieEventTransferPayload,
 } from "./transfer.js";
+export type {
+  FolieEventListTicketPayload,
+  FolieEventPublicResaleView,
+  FolieEventResaleTerms,
+} from "./resale.js";

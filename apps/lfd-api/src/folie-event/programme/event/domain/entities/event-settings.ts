@@ -1,11 +1,18 @@
+import type { ResaleSettings } from "../value-objects/resale-settings.js";
 import type { TransferRules } from "../value-objects/transfer-rules.js";
-import { buyerRefundSet, offerQuotaSet, sibilSet, transferRulesSet } from "./event-editing.js";
+import {
+  buyerRefundSet,
+  offerQuotaSet,
+  resaleSettingsSet,
+  sibilSet,
+  transferRulesSet,
+} from "./event-editing.js";
 import { EventFacets } from "./event-facets.js";
 
 /**
  * Les réglages d'un événement qui ne touchent ni son contenu ni sa vente :
- * le quota d'offerts, le délai de remboursement par l'acheteur, la cession des
- * billets, SIBIL. Tous se règlent sur la version vue, ni annulé ni archivé
+ * le quota d'offerts, le délai de remboursement par l'acheteur, la cession et
+ * la revente des billets, SIBIL. Tous se règlent sur la version vue, ni annulé ni archivé
  * (`event-editing.ts`).
  */
 export abstract class EventSettings extends EventFacets {
@@ -37,6 +44,16 @@ export abstract class EventSettings extends EventFacets {
    */
   setTransferRules(value: TransferRules, seenVersion: number): boolean {
     return this.follow(transferRulesSet(this.state, value, seenVersion, this.title));
+  }
+
+  /**
+   * Règle comment les billets payés se revendent ; mêmes conditions que le
+   * quota d'offerts. `false` : c'étaient déjà ces réglages.
+   *
+   * @throws {InvalidResaleSettingsError} une fermeture ou des frais hors bornes.
+   */
+  setResaleSettings(value: ResaleSettings, seenVersion: number): boolean {
+    return this.follow(resaleSettingsSet(this.state, value, seenVersion, this.title));
   }
 
   /**

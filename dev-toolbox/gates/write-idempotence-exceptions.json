@@ -26,6 +26,12 @@
       "verified": "2026-12-23"
     },
     {
+      "route": "apps/lfd-api/src/folie-event/ticketing/resale/http/public-resale.controller.ts#list",
+      "effects": ["creates"],
+      "reason": "une seule annonce vivante par billet : resale_listing_one_listed_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée au même prix, rien ne s'écrit (folie-event-resale.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
       "route": "apps/lfd-api/src/folie-event/ticketing/refunds/http/public-refund-wishes.controller.ts#ask",
       "effects": ["creates"],
       "reason": "une seule demande en attente par billet : refund_wish_one_pending_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée, la demande en attente est trouvée et rien ne s'écrit",

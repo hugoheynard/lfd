@@ -1,3 +1,4 @@
+import { liveListings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { InMemoryGestureIntentLedger } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
@@ -64,6 +65,7 @@ export async function wishScene(
     wished,
     wishes,
     transfers,
+    liveListings(scene.listings),
     new FixedIdGenerator("rw"),
     new DirectUnitOfWork(),
     scene.clock,

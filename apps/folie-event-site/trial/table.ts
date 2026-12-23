@@ -228,6 +228,7 @@ function tickets(): FolieEventPublicTicketsView {
       cancelledAt: null,
       enteredAt: null,
       transfer: null,
+      resale: null,
     })),
   };
 }

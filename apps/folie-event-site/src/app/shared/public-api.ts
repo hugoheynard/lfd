@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   FOLIE_EVENT_ACCESS_HEADER,
+  type FolieEventListTicketPayload,
   type FolieEventRegistrationPayload,
   type FolieEventTicketLinksPayload,
   type FolieEventTransferPayload,
@@ -17,6 +18,9 @@ export const accessHeaders = (token: string): Record<string, string> => ({
 
 const transferOf = (ticketId: string): string =>
   `${PUBLIC_API}/tickets/${encodeURIComponent(ticketId)}/transfer`;
+
+const resaleOf = (ticketId: string): string =>
+  `${PUBLIC_API}/tickets/${encodeURIComponent(ticketId)}/resale`;
 
 /** Les gestes du public. Les lectures passent par `httpResource`, dans leur écran. */
 @Injectable({ providedIn: 'root' })
@@ -54,6 +58,20 @@ export class PublicApi {
   takeBackTicket(token: string, ticketId: string): Promise<void> {
     return firstValueFrom(
       this.http.delete<void>(transferOf(ticketId), { headers: accessHeaders(token) }),
+    );
+  }
+
+  /** `null` : l'organisateur fixe le prix. Le billet reste à moi tant qu'il n'est pas vendu. */
+  sellTicket(token: string, ticketId: string, askedCents: number | null): Promise<void> {
+    const listing: FolieEventListTicketPayload = { askedCents };
+    return firstValueFrom(
+      this.http.post<void>(resaleOf(ticketId), listing, { headers: accessHeaders(token) }),
+    );
+  }
+
+  withdrawTicket(token: string, ticketId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(resaleOf(ticketId), { headers: accessHeaders(token) }),
     );
   }
 

@@ -58,12 +58,20 @@
           (changed)="changed.emit()"
         />
       }
+      @if (ticket().resale; as resale) {
+        <app-sell-ticket
+          [ticketId]="ticket().id"
+          [resale]="resale"
+          [token]="token()"
+          (changed)="changed.emit()"
+        />
+      }
       @if (received() && ticket().mention === 'paid') {
         <p data-received>
           Ce billet vous a été donné : si la soirée est annulée, c’est la personne qui l’a payé qui
           est remboursée.
         </p>
-      } @else if (ticket().mention === 'paid') {
+      } @else if (ticket().mention === 'paid' && !listed()) {
         <fold-inline-confirm
           message="Demander le remboursement de ce billet ?"
           [labels]="{ confirm: 'Demander', cancel: 'Non' }"
@@ -74,7 +82,7 @@
             Demander un remboursement
           </button>
         </fold-inline-confirm>
-      } @else {
+      } @else if (ticket().mention !== 'paid') {
         <fold-inline-confirm
           message="Votre place revient aux autres, et ce billet n’entrera plus."
           intent="danger"

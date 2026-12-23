@@ -47,6 +47,7 @@ export function eventView(record: EventRecord): FolieEventEventView {
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,
     transferInvitations: event.transferInvitations,
+    resale: event.resale,
     reportsToSibil: event.reportsToSibil,
   };
 }

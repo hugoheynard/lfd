@@ -2,6 +2,9 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { OpenSessions } from "../../../programme/channels/index.js";
+import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
+import { LiveListings } from "../../resale/application/live-listings.js";
+import { SeatStockLocks } from "../../seats/domain/ports/seat-stock-locks.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { SeatReturn } from "../../seats/domain/seat-claim.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
@@ -29,8 +32,8 @@ const TICKET_SUBJECT = "folie_event_ticket";
  * même la séance commencée ; la place ne revient alors pas à la vente
  * (§ 5.1). Refait, le geste ne fait rien.
  *
- * L'ordre des verrous est celui de « rendre un billet » : l'événement (en
- * partage, par `OpenSessions`), puis le billet, puis la jauge. Seule la ligne
+ * L'ordre des verrous est celui d'une revente payée (`plan-e6.md`, § 6.2) :
+ * l'événement en partage, la commande, l'annonce, la jauge, puis le billet. Seule la ligne
  * que cet appel a réellement annulée rend sa place. Son détenteur en est
  * averti dans la même transaction (`folie-event.ticket-cancelled`,
  * `fe.cancelled:<billet>`) ; payé, l'e-mail dit que le remboursement suit.
@@ -41,7 +44,10 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
     private readonly desk: GuestDesk,
     private readonly tickets: TicketRepository,
     private readonly sessions: OpenSessions,
+    private readonly purchases: PurchaseLocks,
+    private readonly listings: LiveListings,
     private readonly stock: SeatStock,
+    private readonly stockLocks: SeatStockLocks,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
     private readonly clock: Clock,
@@ -60,6 +66,9 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       if (ticket === null) {
         throw new TeamTicketNotFoundError();
       }
+      if (ticket.purchaseId !== null) {
+        await this.purchases.lock(ticket.purchaseId);
+      }
       const open = await this.sessions.of(ticket.sessionId);
       // Une séance retirée depuis garde l'heure copiée sur le billet.
       const startsAt = open?.session.startsAt ?? ticket.snapshot().print.startsAt;
@@ -67,13 +76,16 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       if (done === null) {
         return null;
       }
+      const seat = done.seatReturns ? seatOf(ticket) : null;
+      await this.listings.close([ticketId], at);
+      await this.stockLocks.lock(seat === null ? [] : [seat]);
       if (!(await this.tickets.saveCancellation(ticket))) {
         // Un autre geste l'a passé avant nous : entré à la porte, il le dit.
         (await this.tickets.loadWithin(ticketId, scope.legalEntityIds))?.refuseIfUsed();
         return null;
       }
-      if (done.seatReturns) {
-        await this.giveBack(ticket);
+      if (seat !== null) {
+        await this.stock.giveBack(seat);
       }
       await this.tellHolders(ticket);
       return factOf(ticket, done);
@@ -89,14 +101,14 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       }
     }
   }
+}
 
-  private async giveBack(ticket: Ticket): Promise<void> {
-    const { legalEntityId, sessionId, ticketTypeId, purchaseId } = ticket.snapshot();
-    // Une place payée sort aussi du rang de l'échelle ; sa commande entre dans « À rembourser ».
-    const line =
-      purchaseId === null ? { ticketTypeId, count: 1 } : { ticketTypeId, count: 1, paid: 1 };
-    await this.stock.giveBack(SeatReturn.of({ legalEntityId, sessionId, lines: [line] }));
-  }
+/** Une place payée sort aussi du rang de l'échelle ; sa commande entre dans « À rembourser ». */
+function seatOf(ticket: Ticket): SeatReturn {
+  const { legalEntityId, sessionId, ticketTypeId, purchaseId } = ticket.snapshot();
+  const line =
+    purchaseId === null ? { ticketTypeId, count: 1 } : { ticketTypeId, count: 1, paid: 1 };
+  return SeatReturn.of({ legalEntityId, sessionId, lines: [line] });
 }
 
 /** Le billet par son code et le titre de sa soirée ; jamais qui le tenait. */

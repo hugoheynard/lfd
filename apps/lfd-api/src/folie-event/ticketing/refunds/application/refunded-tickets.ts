@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { OpenSessions } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
+import { LiveListings } from "../../resale/application/live-listings.js";
+import { SeatStockLocks } from "../../seats/domain/ports/seat-stock-locks.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
@@ -27,6 +29,8 @@ export class RefundedTickets {
     private readonly tickets: TicketRepository,
     private readonly sessions: OpenSessions,
     private readonly stock: SeatStock,
+    private readonly stockLocks: SeatStockLocks,
+    private readonly listings: LiveListings,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
   ) {}
@@ -48,7 +52,7 @@ export class RefundedTickets {
         }
       }
     }
-    await this.save(cancelled, seatsBack);
+    await this.save(cancelled, seatsBack, at);
     await this.tellHolders(cancelled);
   }
 
@@ -63,7 +67,7 @@ export class RefundedTickets {
    */
   async cancelWithEvent(refunded: readonly Ticket[], at: Date): Promise<void> {
     const cancelled = refunded.filter((ticket) => ticket.cancelWithEvent(at));
-    await this.save(cancelled, cancelled);
+    await this.save(cancelled, cancelled, at);
     for (const { holder, tickets } of audienceOf(cancelled.map((ticket) => ticket.snapshot()))) {
       const found = await this.holders.of(holder);
       if (found !== null) {
@@ -72,14 +76,28 @@ export class RefundedTickets {
     }
   }
 
-  /** Écrire les annulations, toutes ou aucune, puis rendre les places. */
-  private async save(cancelled: readonly Ticket[], seatsBack: readonly Ticket[]): Promise<void> {
+  /**
+   * Écrire les annulations, toutes ou aucune, puis rendre les places. L'ordre
+   * des verrous est celui d'une revente payée (`plan-e6.md`, § 6.2) : les
+   * annonces, la jauge, puis les billets.
+   */
+  private async save(
+    cancelled: readonly Ticket[],
+    seatsBack: readonly Ticket[],
+    at: Date,
+  ): Promise<void> {
+    const returned = seatReturnsOf(seatsBack.map((ticket) => ticket.snapshot()));
+    await this.listings.close(
+      cancelled.map(({ id }) => id),
+      at,
+    );
+    await this.stockLocks.lock(returned);
     const written = await this.tickets.saveCancellations(cancelled);
     if (cancelled.some(({ id }) => !written.has(id))) {
       throw new RefundTicketsChangedError();
     }
-    for (const returned of seatReturnsOf(seatsBack.map((ticket) => ticket.snapshot()))) {
-      await this.stock.giveBack(returned);
+    for (const seats of returned) {
+      await this.stock.giveBack(seats);
     }
   }
 

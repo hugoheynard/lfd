@@ -160,6 +160,13 @@ export const FOLIE_EVENT_FACTS = {
     transferAllowed: z.boolean(),
     transferInvitations: z.boolean(),
   }),
+  /** Comment les billets payés se revendent (`plan-e6.md`, § 6.1), après le geste. */
+  "folie_event_event.resale_changed": onEvent({
+    resalePrice: z.enum(["current", "paid", "seller"]).nullable(),
+    resaleOpens: z.enum(["sold_out", "always"]),
+    resaleClosesMinutesBefore: count(),
+    resaleFeeCents: cents(),
+  }),
   /**
    * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).

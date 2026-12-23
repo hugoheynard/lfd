@@ -7,6 +7,7 @@ import {
 } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { rescheduledRefundWindow } from "../../refunds/domain/rescheduled-refund-window.js";
+import { ResaleListingRepository } from "../../resale/domain/ports/resale-listing.repository.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketCodes } from "../../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
@@ -32,12 +33,14 @@ interface Reissue {
  * (motif `rescheduled`) par l'écriture conditionnelle, et seul un billet que
  * cet appel a réellement annulé a son réémis — un scan qui passe entre la
  * lecture et l'écriture garde son billet entré, sans double. Les places
- * passent d'une séance à l'autre ; chaque détenteur reçoit ses billets neufs.
+ * passent d'une séance à l'autre ; chaque détenteur reçoit ses billets neufs. Un
+ * billet en vente ne l'est plus : le neuf se remet en vente à la nouvelle date.
  */
 @Injectable()
 export class RescheduledSessionTickets extends TicketsOfRescheduledSession {
   constructor(
     private readonly tickets: TicketRepository,
+    private readonly listings: ResaleListingRepository,
     private readonly holds: LiveHoldsReader,
     private readonly seats: SessionSeatMoves,
     private readonly codes: TicketCodes,
@@ -60,6 +63,7 @@ export class RescheduledSessionTickets extends TicketsOfRescheduledSession {
       },
       to.capacity,
     );
+    await this.listings.closeAll({ legalEntityId, eventId, sessionId: fromSessionId }, session.at);
     const pairs = this.reissued(valid, session);
     const [first] = pairs;
     const cancelled = await this.tickets.saveCancellations(pairs.map(({ before }) => before));

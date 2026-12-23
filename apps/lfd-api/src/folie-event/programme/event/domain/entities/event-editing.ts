@@ -6,6 +6,11 @@ import {
 } from "../errors/event-errors.js";
 import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
+import {
+  checkedResaleSettings,
+  sameResaleSettings,
+  type ResaleSettings,
+} from "../value-objects/resale-settings.js";
 import { checkedTransferRules, type TransferRules } from "../value-objects/transfer-rules.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import { assertQuotasHold, type EventContent } from "./event-content.js";
@@ -200,6 +205,21 @@ export function transferRulesSet(
   }
   assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
   return advanced(state, { transferAllowed, transferInvitations });
+}
+
+/** L'état après les réglages de la revente ; `null` : c'étaient déjà ceux-là. */
+export function resaleSettingsSet(
+  state: EventState,
+  value: ResaleSettings,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const resale = checkedResaleSettings(value);
+  if (sameResaleSettings(resale, state.resale)) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { resale });
 }
 
 /**

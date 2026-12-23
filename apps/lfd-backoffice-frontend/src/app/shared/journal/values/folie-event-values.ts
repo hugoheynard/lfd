@@ -39,6 +39,19 @@ export const REFUND_SCOPE = domain('portée d’un remboursement', {
   whole_purchase: 'Toute la commande',
 });
 
+/** À quel prix un billet se revend (`folie_event_event.resale_changed`). */
+export const RESALE_PRICE = domain('prix de revente d’un billet', {
+  current: 'Le prix du moment',
+  paid: 'Le prix payé par le vendeur',
+  seller: 'Le prix du vendeur, au plus celui qu’il a payé',
+});
+
+/** Quand un billet en revente se propose (`folie_event_event.resale_changed`). */
+export const RESALE_OPENING = domain('ouverture de la revente', {
+  sold_out: 'Quand le tarif n’a plus de place',
+  always: 'Toujours',
+});
+
 export const FOLIE_EVENT_VALUES: ValueFamily = {
   enums: [
     TICKET_OFFER_REASON,
@@ -46,5 +59,7 @@ export const FOLIE_EVENT_VALUES: ValueFamily = {
     TICKET_HOLDER_KIND,
     REFUND_REASON,
     REFUND_SCOPE,
+    RESALE_PRICE,
+    RESALE_OPENING,
   ],
 };

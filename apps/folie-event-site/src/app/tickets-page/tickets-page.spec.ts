@@ -5,6 +5,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import type {
   FolieEventPublicTicketsView,
   FolieEventPublicTicketView,
+  FolieEventResaleTerms,
 } from '@lfd/folie-event-contracts';
 import { of } from 'rxjs';
 
@@ -29,6 +30,7 @@ const ticket = (over: Partial<FolieEventPublicTicketView> = {}): FolieEventPubli
   cancelledAt: null,
   enteredAt: null,
   transfer: null,
+  resale: null,
   ...over,
 });
 
@@ -183,6 +185,75 @@ describe('mes billets', () => {
     expect(host.querySelector('[data-offered]')?.textContent).toContain('Paul Roy');
     await click('[data-take-back]');
     http.expectOne({ method: 'DELETE', url: `${API}/t1/transfer` });
+  });
+
+  const forSale = (over: Partial<FolieEventResaleTerms> = {}) => ({
+    mention: 'paid' as const,
+    priceCents: 1500,
+    resale: {
+      state: 'allowed' as const,
+      terms: {
+        price: 'seller' as const,
+        paidCents: 1500,
+        feeCents: 100,
+        receivesCents: null,
+        opens: 'sold_out' as const,
+        closesAt: new Date(Date.now() + DAY_MS / 2).toISOString(),
+        ...over,
+      },
+    },
+  });
+
+  it('met en vente à mon prix, après m’avoir dit ce que je recevrai', async () => {
+    const { fixture, host, http, click } = await holding(ticket(forSale()));
+    await click('[data-sell]');
+    const submit = host.querySelector<HTMLButtonElement>('app-sell-ticket button[type="submit"]');
+    const type = async (value: string) => {
+      const field = host.querySelector<HTMLInputElement>('app-sell-ticket input');
+      if (field === null) throw new Error('champ absent');
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+    };
+    for (const refused of ['', '15,01', '1', 'dix']) {
+      await type(refused);
+      expect(submit?.disabled).toBe(true);
+    }
+    await type('12,50');
+    expect(host.querySelector('[data-receives]')?.textContent).toContain('11,50');
+    await click('app-sell-ticket button[type="submit"]');
+    const sent = http.expectOne({ method: 'POST', url: `${API}/t1/resale` });
+    expect(sent.request.body).toEqual({ askedCents: 1250 });
+    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    sent.flush(null);
+    await vi.waitFor(() => {
+      TestBed.tick();
+      http.expectOne(API);
+    });
+  });
+
+  it('au prix de l’organisateur, n’en demande aucun', async () => {
+    const { host, http, click } = await holding(
+      ticket(forSale({ price: 'paid', receivesCents: 1400 })),
+    );
+    await click('[data-sell]');
+    expect(host.querySelector('app-sell-ticket input')).toBeNull();
+    expect(host.querySelector('[data-receives]')?.textContent).toContain('14,00');
+    await click('app-sell-ticket button[type="submit"]');
+    expect(http.expectOne({ url: `${API}/t1/resale` }).request.body).toEqual({ askedCents: null });
+  });
+
+  it('en vente, garde son QR, ne propose plus le remboursement, et se retire', async () => {
+    const { terms } = forSale({ receivesCents: 900 }).resale;
+    const { host, http, click } = await holding(
+      ticket({ ...forSale(), resale: { state: 'listed', askedCents: 1000, terms } }),
+    );
+    expect(host.querySelector('app-qr-code')).not.toBeNull();
+    expect(host.querySelector('[data-listed]')).not.toBeNull();
+    expect(host.querySelector('[data-refund]')).toBeNull();
+    expect(host.querySelector('[data-give-back]')).toBeNull();
+    await click('[data-withdraw]');
+    http.expectOne({ method: 'DELETE', url: `${API}/t1/resale` });
   });
 
   it('un billet donné ne propose l’argent qu’après un report', async () => {

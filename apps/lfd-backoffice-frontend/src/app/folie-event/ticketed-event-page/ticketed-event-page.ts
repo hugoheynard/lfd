@@ -30,6 +30,7 @@ import { EventDetailsCard } from '../event-details-card/event-details-card';
 import { EventDoorCard } from '../event-door-card/event-door-card';
 import { EventGuestsCard } from '../event-guests-card/event-guests-card';
 import { EventOffersCard } from '../event-offers-card/event-offers-card';
+import { EventResaleCard } from '../event-resale-card/event-resale-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
 import { EventSeatingCard } from '../event-seating-card/event-seating-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
@@ -49,6 +50,7 @@ type LoadState = 'loading' | 'error' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EventAfterSaleCard,
+    EventResaleCard,
     EventDetailsCard,
     EventDoorCard,
     EventGuestsCard,

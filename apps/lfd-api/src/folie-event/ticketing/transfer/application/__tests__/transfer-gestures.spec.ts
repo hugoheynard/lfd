@@ -1,3 +1,4 @@
+import { liveListings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
@@ -60,6 +61,7 @@ async function scene(origin: string | null = "https://fe.test") {
     sessions,
     new Wishes(),
     transfers,
+    liveListings(base.listings),
     holders,
     mails,
     new Site(origin),

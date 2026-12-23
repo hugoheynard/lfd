@@ -72,6 +72,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
     version: 1,
   });

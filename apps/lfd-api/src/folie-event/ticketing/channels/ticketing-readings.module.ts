@@ -17,6 +17,8 @@ import { LiveHoldsReader } from "../reschedule/domain/ports/live-holds.reader.js
 import { SessionSeatMoves } from "../reschedule/domain/ports/session-seat-moves.js";
 import { PrismaLiveHoldsReader } from "../reschedule/infrastructure/prisma-live-holds.reader.js";
 import { PrismaSessionSeatMoves } from "../reschedule/infrastructure/prisma-session-seat-moves.js";
+import { ResaleListingRepository } from "../resale/domain/ports/resale-listing.repository.js";
+import { PrismaResaleListingRepository } from "../resale/infrastructure/prisma-resale-listings.js";
 import { SeatStock } from "../seats/domain/ports/seat-stock.js";
 import { PrismaSeatStock } from "../seats/infrastructure/prisma-seat-stock.js";
 import { PrismaTakenSeats } from "../seats/infrastructure/prisma-taken-seats.js";
@@ -36,7 +38,7 @@ import { TakenSeats } from "./taken-seats.js";
  * programme ; deux modules qui s'importeraient l'un l'autre ne se
  * construiraient pas.
  *
- * La jauge, les billets, leurs codes et leurs e-mails y sont branchés pour
+ * La jauge, les annonces de revente, les billets, leurs codes et leurs e-mails y sont branchés pour
  * l'annulation et le report seulement, sans être exportés : des adaptateurs sans état, que le module de
  * la billetterie branche aussi pour ses propres gestes.
  */
@@ -45,6 +47,7 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: TakenSeats, useClass: PrismaTakenSeats },
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
+    { provide: ResaleListingRepository, useClass: PrismaResaleListingRepository },
     CancelledEventTickets,
     { provide: TicketsOfCancelledEvent, useClass: UnpaidEventTickets },
     { provide: CancellationPreviewReader, useClass: PrismaCancellationPreviewReader },

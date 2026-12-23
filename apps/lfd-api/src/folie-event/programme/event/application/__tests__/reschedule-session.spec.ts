@@ -75,6 +75,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
     version: SEEN,
   });

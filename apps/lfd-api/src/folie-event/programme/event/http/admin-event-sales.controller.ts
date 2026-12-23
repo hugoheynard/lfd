@@ -16,16 +16,19 @@ import { GetPublicationGapsQuery } from "../application/get-publication-gaps.js"
 import { SetBuyerRefundHoursCommand } from "../application/set-buyer-refund-hours.js";
 import { SetEventPaymentCommand } from "../application/set-event-payment.js";
 import { SetTicketTypePriceStepsCommand } from "../application/set-ticket-type-price-steps.js";
+import { SetResaleSettingsCommand } from "../application/set-resale-settings.js";
 import { SetTransferRulesCommand } from "../application/set-transfer-rules.js";
 import { SimulateRevenueQuery } from "../application/simulate-revenue.js";
 import {
   buyerRefundSchema,
   eventPaymentSchema,
   priceStepsSchema,
+  resaleSchema,
   transferRulesSchema,
   type BuyerRefundBody,
   type EventPaymentBody,
   type PriceStepsBody,
+  type ResaleBody,
   type TransferRulesBody,
 } from "./event-sales-payloads.js";
 
@@ -116,6 +119,21 @@ export class AdminEventSalesController {
     const { version, ...rules } = body;
     await this.commands.execute<SetTransferRulesCommand, void>(
       new SetTransferRulesCommand(id, rules, version, staffUserId),
+    );
+  }
+
+  /** Comment les billets payés se revendent : à quel prix, quand, avec quels frais. */
+  @Put(":id/resale")
+  @HttpCode(204)
+  @Idempotent("pose des valeurs : rejouées, les mêmes règles ne s'écrivent ni ne se journalisent")
+  async setResale(
+    @Param("id") id: string,
+    @Body(new ZodBody(resaleSchema)) body: ResaleBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    const { version, ...settings } = body;
+    await this.commands.execute<SetResaleSettingsCommand, void>(
+      new SetResaleSettingsCommand(id, settings, version, staffUserId),
     );
   }
 

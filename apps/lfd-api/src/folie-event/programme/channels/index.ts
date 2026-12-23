@@ -19,6 +19,13 @@ export { EventTicketTypes } from "./event-ticket-types.js";
 export type { EventTicketTypeIds, EventTicketTypePrice } from "./event-ticket-types.js";
 export { TransferRules } from "./transfer-rules.js";
 export type { EventTransferRules } from "./transfer-rules.js";
+export { ResaleRules } from "./resale-rules.js";
+export type {
+  ResaleOpening,
+  ResalePrice,
+  ResaleSettings,
+} from "../event/domain/value-objects/resale-settings.js";
+export { RESALE_PRICES } from "../event/domain/value-objects/resale-settings.js";
 export { DoorSessions } from "./door-sessions.js";
 export type { DoorSession, DoorSessionStatus } from "./door-sessions.js";
 export { SeatingSessions } from "./seating-sessions.js";

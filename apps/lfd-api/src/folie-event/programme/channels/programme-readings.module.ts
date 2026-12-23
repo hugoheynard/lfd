@@ -13,6 +13,7 @@ import { PrismaSeatingSessions } from "../event/infrastructure/prisma-seating-se
 import { PrismaSeatingSourceSessions } from "../event/infrastructure/prisma-seating-source-sessions.js";
 import { PrismaVenueCompanies } from "../venue/infrastructure/prisma-venue-companies.js";
 import { PrismaTransferRules } from "../event/infrastructure/prisma-transfer-rules.js";
+import { PrismaResaleRules } from "../event/infrastructure/prisma-resale-rules.js";
 import { CompanyWalls } from "./company-walls.js";
 import { DoorSessions } from "./door-sessions.js";
 import { EventLocks } from "./event-locks.js";
@@ -23,6 +24,7 @@ import { PublishedEvents } from "./published-events.js";
 import { SeatingSessions } from "./seating-sessions.js";
 import { SeatingSourceSessions } from "./seating-source-sessions.js";
 import { VenueCompanies } from "./venue-companies.js";
+import { ResaleRules } from "./resale-rules.js";
 import { TransferRules } from "./transfer-rules.js";
 
 /**
@@ -37,6 +39,7 @@ import { TransferRules } from "./transfer-rules.js";
     { provide: PublishedEvents, useClass: PrismaPublishedEvents },
     { provide: OfferQuotas, useClass: PrismaOfferQuotas },
     { provide: TransferRules, useClass: PrismaTransferRules },
+    { provide: ResaleRules, useClass: PrismaResaleRules },
     { provide: EventTicketTypes, useClass: PrismaEventTicketTypes },
     { provide: DoorSessions, useClass: PrismaDoorSessions },
     { provide: SeatingSessions, useClass: PrismaSeatingSessions },
@@ -51,6 +54,7 @@ import { TransferRules } from "./transfer-rules.js";
     PublishedEvents,
     OfferQuotas,
     TransferRules,
+    ResaleRules,
     EventTicketTypes,
     DoorSessions,
     SeatingSessions,

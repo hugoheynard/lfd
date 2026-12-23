@@ -375,6 +375,7 @@
   "test/folie-event-selections.e2e-spec.ts": 36164,
   "test/folie-event-ticket-attendee.e2e-spec.ts": 17003,
   "test/folie-event-tickets.e2e-spec.ts": 12340,
+  "test/folie-event-resale.e2e-spec.ts": 26000,
   "test/folie-event-transfers.e2e-spec.ts": 25544,
   "test/folie-shop-admin-readings.e2e-spec.ts": 10900,
   "test/folie-shop-categories.e2e-spec.ts": 9414,

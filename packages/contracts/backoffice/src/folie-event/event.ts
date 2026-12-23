@@ -95,6 +95,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly transferAllowed: boolean;
   /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
   readonly transferInvitations: boolean;
+  /** Comment les billets payés se revendent. */
+  readonly resale: FolieEventResaleSettings;
   /**
    * L'événement relève de SIBIL, la déclaration trimestrielle de billetterie au
    * ministère de la Culture (spectacle vivant sous licence).
@@ -116,6 +118,25 @@ export interface SetFolieEventTransferPayload {
   readonly version: number;
   readonly transferAllowed: boolean;
   readonly transferInvitations: boolean;
+}
+
+/** La revente des billets payés d'un événement (`plan-e6.md`, § 6.1). */
+export interface FolieEventResaleSettings {
+  /**
+   * `current` : au prix du moment ; `paid` : au prix que le vendeur a payé ;
+   * `seller` : au prix qu'il choisit, sans dépasser celui-ci ; `null` : fermée.
+   */
+  readonly price: "current" | "paid" | "seller" | null;
+  /** `sold_out` : proposé quand le tarif n'a plus de place ; `always` : toujours. */
+  readonly opens: "sold_out" | "always";
+  /** Elle ferme tant de minutes avant l'ouverture des portes : 60 au moins. */
+  readonly closesMinutesBefore: number;
+  /** Gardé sur chaque billet revendu, en centimes. */
+  readonly feeCents: number;
+}
+
+export interface SetFolieEventResalePayload extends FolieEventResaleSettings {
+  readonly version: number;
 }
 
 /** L'événement relève-t-il de SIBIL (`plan-e5.md`, § 12.2 q14) ? */

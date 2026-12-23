@@ -10,6 +10,7 @@ import type {
   SetFolieEventSessionsPayload,
   SetFolieEventSibilPayload,
   SetFolieEventTicketTypesPayload,
+  SetFolieEventResalePayload,
   SetFolieEventTransferPayload,
 } from "./event.js";
 import type {
@@ -241,6 +242,7 @@ export type FolieEventRequestBody =
   | CancelPaidFolieEventEventPayload
   | SetFolieEventBuyerRefundPayload
   | SetFolieEventTransferPayload
+  | SetFolieEventResalePayload
   | SetFolieEventSibilPayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload

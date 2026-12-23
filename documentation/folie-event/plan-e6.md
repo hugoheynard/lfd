@@ -1,6 +1,7 @@
 # Folie Event — E6 : céder et revendre son billet
 
-> 🚧 **La cession est bâtie (E6.2 et ses réglages, 2026-12-23) ; la revente ne l'est pas.**
+> 🚧 **La cession est bâtie (E6.2), et la mise en vente (E6.3) aussi, 2026-12-23. L'achat d'un billet
+> en revente ne l'est pas (E6.4) : la revente ne s'ouvre pas au public avant.**
 > Les huit propositions du § 3 sont **actées par Hugo le 2026-12-23**. Il suit [`plan-e5.md`](plan-e5.md) (rembourser,
 > reporter) et précise le § 4.8 de [`concept.md`](concept.md).
 
@@ -92,8 +93,8 @@ e-mail à une adresse que le donneur choisit.
 - **Offrir** : `POST public/tickets/:id/transfer`, jeton de « mes billets ». Refusé : billet entré ou
   annulé, sous une demande de remboursement, séance commencée, événement qui ne l'autorise pas,
   invitation si l'équipe ne l'a pas permis, nom qui porte une adresse web (il part dans l'objet de
-  l'e-mail), site sans adresse configurée. Le billet reste valable, et son QR aussi. En vente (§ 6) :
-  à ajouter avec la revente.
+  l'e-mail), site sans adresse configurée, billet en vente (§ 6.2). Le billet reste valable, et son QR
+  aussi.
 - **Fermer la cession** au back-office arrête les offres à venir ; une offre déjà partie reste
   acceptable : la personne a reçu son lien.
 - **Reprendre** : `DELETE` du même chemin. Idempotent. Demander son remboursement reprend l'offre.
@@ -128,31 +129,42 @@ e-mail à une adresse que le donneur choisit.
 
 ## 6. La revente
 
-### 6.1 Les réglages, sur l'événement (E6.1)
+### 6.1 Les réglages, sur l'événement
 
-`transfer_allowed` ; `resale_price` (`null` : fermée, `current`, `paid`, `seller`) ; `resale_opens`
-(`sold_out`, `always`) ; `resale_closes_minutes` avant les portes (60 au moins, en SQL) ;
-`resale_fee_cents`. Copiés sur une date de rendez-vous comme le reste.
+✅ **Bâti le 2026-12-23**, carte « Revente entre clients » de l'événement, `PUT :id/resale`.
+`resale_price` (`null` : fermée, par défaut ; `current`, `paid`, `seller`) ; `resale_opens`
+(`sold_out`, `always`) ; `resale_closes_minutes` avant les portes (120, de 60 à trente jours, en
+SQL) ; `resale_fee_cents`. Une date d'événement récurrent naît avec la revente fermée, comme elle
+naît sans délai de remboursement : ces réglages ne se copient pas du modèle.
 
 ### 6.2 Mettre en vente (E6.3)
 
-Contexte `ticketing/resale/`. Table `resale_listing` : le billet, sa commande, la séance, le tarif, le
-prix du vendeur s'il est libre, **la règle figée** (mode, frais, ce que la carte a payé), et à la
-vente le montant dû au vendeur. États `listed → sold | withdrawn | closed`, une seule vivante par
-billet. **Elle est « tenue » tant qu'une garde vivante la désigne** : pas d'état de plus, une garde
-rendue la libère toute seule.
+✅ **Bâti le 2026-12-23**, contexte `ticketing/resale/`. Table `resale_listing` : le billet, sa
+commande, la séance, le tarif, le prix du vendeur s'il est libre, **la règle figée** (mode, frais, ce
+que la carte a payé). États `listed → withdrawn | closed`, une seule vivante par billet. `sold`, et le
+montant dû au vendeur, viennent avec l'achat (E6.4) ; l'annonce sera alors « tenue » tant qu'une garde
+vivante la désigne : pas d'état de plus, une garde rendue la libère toute seule.
 
-- Refusé : billet payé zéro euro, cédé, entré, annulé, offert à quelqu'un, d'un tarif caché, sous une
-  demande de remboursement ; revente fermée ; prix libre au-dessus du prix payé, ou qu'aucune facture
-  ne peut porter au centime. Une demande de remboursement se refuse à l'inverse sur un billet en vente.
-- **Ce que le vendeur recevra**, montré avant : `min(prix payé, prix de vente) − frais`. En prix du
-  moment, il peut changer jusqu'à la vente : l'écran le dit. **Une annonce dont ce montant ne serait
-  pas positif n'est pas proposée**, jugé à la prise de la garde.
-- **Retirer** : tant que personne ne la tient.
-- **L'ordre des verrous**, pour tout geste sur un billet mis en vente ou offert : l'événement en
-  partage, la commande du vendeur, l'annonce ou l'offre, **la jauge, puis** le billet. L'équipe qui
-  rembourse ou annule passe par là aussi : libre, l'annonce est retirée ; tenue, le geste est refusé
-  avec l'heure où réessayer. Une soirée annulée passe outre.
+- **Mettre en vente** : `POST public/tickets/:id/resale { askedCents }`, jeton de « mes billets ».
+  Refusé : billet payé zéro euro, reçu de quelqu'un, entré, annulé, offert à quelqu'un, d'un tarif
+  caché ou retiré, sous une demande de remboursement ; revente fermée ; frais qui mangent le prix
+  payé ; prix libre au-dessus du prix payé, ou qu'aucune facture ne peut porter au centime.
+- **À l'inverse**, un billet en vente ne se donne pas et ne se demande pas en remboursement : il se
+  retire d'abord. Les trois gestes prennent la même commande, ils ne se croisent jamais.
+- **Ce que le vendeur recevra**, montré avant : `min(prix payé, prix de vente) − frais`
+  (`resale-terms.ts`). En prix du moment, il peut changer jusqu'à la vente : l'écran le dit. **Une
+  annonce dont ce montant ne serait pas positif n'est pas proposée** : à juger à la prise de la garde
+  (E6.4).
+- **Retirer** : `DELETE` du même chemin, idempotent. Avec l'achat (E6.4) : tant que personne ne la
+  tient.
+- **La fermeture** se juge à chaque geste, sur l'heure des portes et le réglage du moment. Le balayage
+  horaire des rappels ne fait que ranger (`closed`). L'équipe qui ferme la revente met donc fin aux
+  annonces en cours ; celle qui change le prix ou les frais ne touche pas à ce qui a été promis.
+- **L'ordre des verrous** : l'événement en partage, la commande du vendeur, l'annonce ou l'offre, **la
+  jauge, puis** le billet (`SeatStockLocks`). L'équipe qui rembourse ou annule passe par là et ferme
+  l'annonce. Avec l'achat (E6.4) : tenue, le geste sera refusé avec l'heure où réessayer. Une soirée
+  annulée ou reportée ferme toutes ses annonces, l'événement en exclusif ; reporté, le billet neuf se
+  remet en vente.
 
 ### 6.3 Acheter (E6.4)
 
@@ -234,9 +246,9 @@ inchangés, après chacun.
 
 | Lot  | Contenu                                                                                             | On peut alors              |
 | ---- | --------------------------------------------------------------------------------------------------- | -------------------------- |
-| E6.1 | Les réglages, leur écran — ✅ ceux de la cession ; ceux de la revente à venir                       | décider par événement      |
+| E6.1 | ✅ Les réglages, leur écran                                                                         | décider par événement      |
 | E6.2 | ✅ La cession : le quatrième détenteur, API, e-mails, « mes billets », page d'acceptation, porte    | **donner son billet**      |
-| E6.3 | La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe            | voir qui veut revendre     |
+| E6.3 | ✅ La revente : mettre en vente, retirer, fermer à l'heure, l'ordre des verrous de l'équipe         | voir qui veut revendre     |
 | E6.4 | L'achat, le remboursement du vendeur, **« À rembourser » et « relancer »**, la page de la soirée    | **revendre sans l'équipe** |
 | E6.5 | Le back-office : les annonces, les reventes au bilan, le porteur d'un billet cédé dans les inscrits | suivre et dépanner         |
 

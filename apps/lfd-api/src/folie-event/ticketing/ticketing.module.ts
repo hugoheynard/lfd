@@ -107,6 +107,7 @@ import {
   TICKET_TRANSFER_CONTROLLERS,
   TICKET_TRANSFER_PROVIDERS,
 } from "./transfer/transfer-providers.js";
+import { TICKET_RESALE_CONTROLLERS, TICKET_RESALE_PROVIDERS } from "./resale/resale-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { FolieEventSeatingApplication } from "./seating/application/folie-event-seating-application.js";
 import { SEATING_CONTROLLERS, SEATING_PROVIDERS } from "./seating/seating-providers.js";
@@ -169,6 +170,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...FISCAL_EXPORT_CONTROLLERS,
     ...LEDGER_CONTROLLERS,
     ...TICKET_TRANSFER_CONTROLLERS,
+    ...TICKET_RESALE_CONTROLLERS,
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
     ...MAIL_CONTROLLERS,
@@ -246,6 +248,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...PROMO_PROVIDERS,
     ...FUNNEL_PROVIDERS,
     ...TICKET_TRANSFER_PROVIDERS,
+    ...TICKET_RESALE_PROVIDERS,
     ...TICKET_MAIL_PROVIDERS,
     ...MAIL_PROVIDERS,
     ...SEATING_PROVIDERS,

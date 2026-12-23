@@ -1,4 +1,5 @@
 import type {
+  FolieEventPublicResaleView,
   FolieEventPublicTicketView,
   FolieEventPublicTicketsView,
   FolieEventPublicTransferView,
@@ -8,6 +9,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { Clock } from "../../../../platform/time/clock.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
+import { TicketResaleViews } from "../../resale/application/ticket-resale-views.js";
 import { TicketTransferViews } from "../../transfer/application/ticket-transfer-views.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import type { TicketSnapshot } from "../domain/ticket.js";
@@ -37,6 +39,7 @@ export class ListMyTicketsHandler implements IQueryHandler<
     private readonly signer: TicketSigner,
     private readonly holders: HolderTicketsReader,
     private readonly transfers: TicketTransferViews,
+    private readonly resales: TicketResaleViews,
     private readonly clock: Clock,
   ) {}
 
@@ -48,18 +51,23 @@ export class ListMyTicketsHandler implements IQueryHandler<
     if (found === null) {
       throw new TicketNotFoundError();
     }
-    const transfers = await this.transfers.of(found, this.clock.now());
+    const at = this.clock.now();
+    const transfers = await this.transfers.of(found, at);
+    const resales = await this.resales.of(found, at);
     return {
       holderName: found.holderName,
       language: found.language,
       received: found.holder.kind === "transfer",
-      tickets: found.tickets.map((ticket) => this.viewOf(ticket, transfers.get(ticket.id) ?? null)),
+      tickets: found.tickets.map((ticket) =>
+        this.viewOf(ticket, transfers.get(ticket.id) ?? null, resales.get(ticket.id) ?? null),
+      ),
     };
   }
 
   private viewOf(
     ticket: TicketSnapshot,
     transfer: FolieEventPublicTransferView | null,
+    resale: FolieEventPublicResaleView | null,
   ): FolieEventPublicTicketView {
     const { print } = ticket;
     return {
@@ -77,7 +85,9 @@ export class ListMyTicketsHandler implements IQueryHandler<
       qr: ticket.state === "cancelled" ? null : this.signer.sign(ticket.id),
       cancelledAt: ticket.cancelledAt?.toISOString() ?? null,
       enteredAt: ticket.firstEntryAt?.toISOString() ?? null,
-      transfer,
+      // En vente, il ne se donne pas ; proposé à quelqu'un, il ne se vend pas.
+      transfer: resale?.state === "listed" ? null : transfer,
+      resale: transfer?.state === "offered" ? null : resale,
     };
   }
 }

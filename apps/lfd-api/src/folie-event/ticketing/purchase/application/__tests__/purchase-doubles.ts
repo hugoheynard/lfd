@@ -42,6 +42,7 @@ export const LOCKED_EVENT: LockedEvent = {
   buyerRefundHoursBefore: null,
   transferAllowed: true,
   transferInvitations: false,
+  resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
 };
 
 /** L'événement verrouillé en partage ; réglable par le test. */
