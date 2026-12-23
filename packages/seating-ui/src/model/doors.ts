@@ -6,7 +6,8 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import type { Measure } from "./alignment";
-import { blockFootprint, blockName } from "./blocks";
+import { meetsBlock } from "./block-outline";
+import { blockName } from "./blocks";
 import { type FloorPoint, type Footprint, overlaps } from "./geometry";
 import { partitionFootprint, partitionLength, startOf, endOf, type WalledRoom } from "./partitions";
 import { type LayoutWarning, withChairs } from "./room-draft";
@@ -262,7 +263,7 @@ export function doorWarnings(
             },
           ]),
       ...(room.blocks ?? [])
-        .filter((block) => clearance !== null && overlaps(clearance, blockFootprint(block)))
+        .filter((block) => clearance !== null && meetsBlock(block, clearance))
         .map((block) => ({
           numbers: none,
           message: `${name} s’ouvre sur « ${blockName(block)} ».`,

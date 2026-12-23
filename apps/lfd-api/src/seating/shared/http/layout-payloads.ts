@@ -1,5 +1,6 @@
 import type {
   SeatingBlock,
+  SeatingBlockArm,
   SeatingDoor,
   SeatingPartition,
   SeatingTableFurniture,
@@ -44,6 +45,12 @@ export const partitionSchema = z.strictObject({
   endYCm: z.number(),
 }) satisfies z.ZodType<SeatingPartition>;
 
+const armSchema = z.strictObject({
+  lengthCm: z.number(),
+  angleDeg: z.number(),
+  radiusCm: z.number(),
+}) satisfies z.ZodType<SeatingBlockArm>;
+
 export const blockSchema = z.strictObject({
   number: z.number(),
   kind: z.enum(["bar", "furniture", "zone"]),
@@ -53,4 +60,7 @@ export const blockSchema = z.strictObject({
   widthCm: z.number(),
   lengthCm: z.number(),
   rotationDeg: z.number(),
+  leftArm: armSchema.nullable(),
+  rightArm: armSchema.nullable(),
+  texture: z.enum(["plain", "dots", "stripes", "hatching", "grid"]),
 }) satisfies z.ZodType<SeatingBlock>;

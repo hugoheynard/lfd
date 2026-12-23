@@ -107,6 +107,12 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   un coin pour le redimensionner, le coin d'en face ne bouge pas ; la poignée du dessus le
   tourne, calée tous les quinze degrés. Une zone est hachurée : le sol y est libre, mais une
   table n'y a pas sa place (passage, piste de danse).
+- **Texture** : uni, points, barres, hachures ou quadrillage, au choix pour chaque bloc. Une zone
+  naît hachurée. Le contour et le nom disent la nature, la texture n'en décide pas.
+- **En L ou en U** (demandé par Hugo le 2026-12-23) : une branche à un bout, ou aux deux, de la
+  même profondeur que le corps ; la longueur, l'angle (45 à 170°, droit au départ) et l'arrondi
+  du coin de chacune se règlent. Son bout se tire sur le plan. Le creux est libre : une table y
+  tient.
 - **Signalé, jamais refusé** : une table contre un bar ou un meuble, ou dans une zone ; une table dans le passage d'une porte ou contre une cloison, deux
   portes qui se chevauchent, une porte qui s'ouvre sur une cloison. **Refusé par le serveur** :
   une porte qui dépasse de son mur ou dont la cloison n'existe pas, une cloison hors de l'espace.
@@ -116,12 +122,13 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Cotes** : la table choisie dit sa distance, de plateau à plateau, à ce qu'elle rencontre
   de chaque côté, table ou mur ; la porte choisie, à chaque coin de son mur. Les chaises ne
   comptent pas dans une cote.
+- **Désélectionner** : un clic dans le vide du plan, ou Échap hors d'un glisser.
 - **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
   n'est pas enregistré. **Suppr** retire l'objet choisi.
 - **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
-À venir : déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
+À venir : contours libres en courbes de Bézier pour les bars, meubles et zones, déplacement du plan à la main, tables glissées depuis la bibliothèque (S1).
 
 Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
 `model/{doors,partitions,blocks,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.

@@ -123,6 +123,10 @@ type Selection = { readonly key: string } | { readonly number: number };
   host: {
     "(document:keydown.delete)": "erase($event)",
     "(document:keydown.backspace)": "erase($event)",
+    "(document:keydown.escape)": "escape($event)",
+    "(document:pointerdown)": "pressing = true",
+    "(document:pointerup)": "pressing = false",
+    "(document:pointercancel)": "pressing = false",
   },
 })
 export class FloorDesigner {
@@ -150,6 +154,8 @@ export class FloorDesigner {
   readonly changed = output<TableChange>();
   readonly removed = output<string>();
 
+  /** Un bouton de la souris, ou un doigt, est posé. */
+  protected pressing = false;
   private readonly selection = signal<Selection | null>(null);
   protected readonly selected = computed(() => {
     const selection = this.selection();
@@ -209,7 +215,7 @@ export class FloorDesigner {
       overlapWarning(this.tables()),
       outsideWarning(this.tables(), this.room()),
       stockWarning(this.models(), this.tables()),
-      ...blockWarnings(this.blocks(), this.tables()),
+      ...blockWarnings(this.blocks(), this.tables(), this.room()),
       ...partitionWarnings(this.tables(), this.room()),
       ...doorWarnings(this.doors(), this.tables(), this.room()),
     ].filter((warning) => warning !== null),
@@ -280,12 +286,27 @@ export class FloorDesigner {
     if (element === "partition") {
       this.partitionPreview.set(newPartition(point, this.room(), reach));
     } else if (element !== "door") {
-      const drawn = newBlock(element, point, this.room(), this.blocks());
+      const drawn = this.drawnBlock(element, point);
       const others = [...solidFootprints(this.blocks()), ...straightFootprints(this.partitions())];
       this.blockPreview.set(movedBlock(drawn, point, others, this.room(), reach).block);
     } else {
       const at = nearestWall(point, NEW_DOOR.widthCm, this.room(), reach);
       this.doorPreview.set({ ...NEW_DOOR, ...at });
+    }
+  }
+
+  private drawnBlock(
+    element: Exclude<FloorElement, "door" | "partition">,
+    at: FloorPoint,
+  ): SeatingBlock {
+    const [room, blocks] = [this.room(), this.blocks()];
+    switch (element) {
+      case "ell":
+        return newBlock("bar", at, room, blocks, ["right"]);
+      case "ushape":
+        return newBlock("bar", at, room, blocks, ["left", "right"]);
+      default:
+        return newBlock(element, at, room, blocks);
     }
   }
 
@@ -315,7 +336,7 @@ export class FloorDesigner {
     } else if (element === "partition") {
       this.addPartition(newPartition(middle, room));
     } else {
-      this.addBlock(newBlock(element, middle, room, this.blocks()));
+      this.addBlock(this.drawnBlock(element, middle));
     }
   }
 
@@ -458,6 +479,21 @@ export class FloorDesigner {
     if (this.canAct() && key !== null) {
       this.selection.set({ key });
       this.changed.emit({ key, layout });
+    }
+  }
+
+  /** Un réglage de table pas encore enregistré garde sa table : on ne le perd pas d'un clic. */
+  deselect(): void {
+    if (this.unsaved() === null) {
+      this.selection.set(null);
+      this.decor.set(null);
+    }
+  }
+
+  /** Pendant un glisser, Échap l'abandonne ; sinon il désélectionne. */
+  protected escape(event: Event): void {
+    if (!this.pressing && !isTyping(event)) {
+      this.deselect();
     }
   }
 

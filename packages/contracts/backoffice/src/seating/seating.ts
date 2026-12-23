@@ -84,20 +84,37 @@ export interface SeatingPartition {
  */
 export type SeatingBlockKind = "bar" | "furniture" | "zone";
 
-/** **Un bar, un meuble ou une zone** : un rectangle. Longueurs en centimètres. */
+/** Le remplissage d'un bloc, pour s'y retrouver d'un coup d'œil. */
+export type SeatingBlockTexture = "plain" | "dots" | "stripes" | "hatching" | "grid";
+
+/** **Une branche au bout d'un bloc**, de la même profondeur que lui : une fait un L, deux un U. */
+export interface SeatingBlockArm {
+  /** Sa longueur, mesurée par l'extérieur depuis le coin. */
+  readonly lengthCm: number;
+  /** Entre le bloc et elle, de 45 à 170 : 90 fait un angle droit. */
+  readonly angleDeg: number;
+  /** L'arrondi du coin extérieur ; 0 : un coin vif. */
+  readonly radiusCm: number;
+}
+
+/** **Un bar, un meuble ou une zone** : un rectangle, un L ou un U. Longueurs en centimètres. */
 export interface SeatingBlock {
   /** Unique dans l'espace. */
   readonly number: number;
   readonly kind: SeatingBlockKind;
   /** Vide : l'écran dit sa nature et son numéro. */
   readonly name: string;
-  /** Son CENTRE, comme une table. */
+  /** Le CENTRE du rectangle, ou du corps d'un L et d'un U. */
   readonly xCm: number;
   readonly yCm: number;
   readonly widthCm: number;
   readonly lengthCm: number;
   /** De 0 à 359. */
   readonly rotationDeg: number;
+  /** À son bout gauche, vu sans rotation ; `null` : rien. */
+  readonly leftArm: SeatingBlockArm | null;
+  readonly rightArm: SeatingBlockArm | null;
+  readonly texture: SeatingBlockTexture;
 }
 
 /** Une table sans sa place dans la salle : ce qu'un modèle retient. */

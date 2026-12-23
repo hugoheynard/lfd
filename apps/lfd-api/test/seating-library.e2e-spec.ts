@@ -220,7 +220,16 @@ describe("portes, cloisons et bar d'un espace", () => {
     ];
     const partitions = [{ number: 3, startXCm: 0, startYCm: 500, endXCm: 400, endYCm: 500 }];
     const bar = { number: 1, kind: "bar", name: "Bar", xCm: 1_000, yCm: 100, rotationDeg: 90 };
-    const blocks = [{ ...bar, widthCm: 300, lengthCm: 70 }];
+    const blocks = [
+      {
+        ...bar,
+        widthCm: 300,
+        lengthCm: 70,
+        leftArm: null,
+        rightArm: { lengthCm: 200, angleDeg: 120, radiusCm: 40 },
+        texture: "dots",
+      },
+    ];
     const drawn = await drawRoom(ctx, await venueOf(ctx, mine), []).expect(201);
     const path = `${ROOMS}/${jsonBody<{ id: string }>(drawn).id}`;
     const { name, maxAttendance, widthCm, lengthCm, tables, version } = jsonBody<SeatingRoomView>(

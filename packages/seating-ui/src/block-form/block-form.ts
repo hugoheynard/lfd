@@ -1,9 +1,24 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from "@angular/core";
-import type { SeatingBlock, SeatingBlockKind } from "@lfd/backoffice-contracts";
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from "@angular/core";
+import type {
+  SeatingBlock,
+  SeatingBlockArm,
+  SeatingBlockKind,
+  SeatingBlockTexture,
+} from "@lfd/backoffice-contracts";
 import { FoldInputComponent, FoldListboxComponent, FoldNumberInputComponent } from "fold-ng";
 
-import { BLOCK_OPTIONS } from "../model/blocks";
+import { ARM_ANGLE, armAt, type ArmSide, fittedArms } from "../model/block-outline";
+import { BLOCK_OPTIONS, NEW_ARM, TEXTURE_OPTIONS } from "../model/blocks";
 import { centimetresOf, metresOf } from "../model/room-draft";
+
+type BlockShape = "none" | "left" | "right" | "both";
 
 /** **Un bar, un meuble ou une zone, au clavier.** Tout remonte à la saisie. */
 @Component({
@@ -20,15 +35,44 @@ export class BlockForm {
   readonly changed = output<SeatingBlock>();
 
   protected readonly kinds = BLOCK_OPTIONS;
+  protected readonly textures = TEXTURE_OPTIONS;
+  protected readonly angles = ARM_ANGLE;
+  protected readonly shapes: readonly { readonly value: BlockShape; readonly label: string }[] = [
+    { value: "none", label: "Droit" },
+    { value: "right", label: "En L, au bout droit" },
+    { value: "left", label: "En L, au bout gauche" },
+    { value: "both", label: "En U" },
+  ];
+  protected readonly shape = computed<BlockShape>(() => {
+    const { leftArm, rightArm } = this.block();
+    if (leftArm !== null && rightArm !== null) {
+      return "both";
+    }
+    return leftArm !== null ? "left" : rightArm !== null ? "right" : "none";
+  });
+  protected readonly arms = computed(() =>
+    (["left", "right"] as const).flatMap((side) => {
+      const arm = armAt(this.block(), side);
+      const title = this.shape() === "both" ? (side === "left" ? " gauche" : " droite") : "";
+      return arm === null ? [] : [{ side, arm, title }];
+    }),
+  );
   protected readonly metresOf = metresOf;
 
+  /** Des branches trop courtes pour l'angle s'allongent : le L reste un L. */
   protected set(change: Partial<SeatingBlock>): void {
-    this.changed.emit({ ...this.block(), ...change });
+    this.changed.emit(fittedArms({ ...this.block(), ...change }));
   }
 
   protected changeKind(kind: SeatingBlockKind | null): void {
     if (kind !== null) {
       this.set({ kind });
+    }
+  }
+
+  protected paint(texture: SeatingBlockTexture | null): void {
+    if (texture !== null) {
+      this.set({ texture });
     }
   }
 
@@ -43,6 +87,47 @@ export class BlockForm {
   protected turn(rotationDeg: number | null): void {
     if (rotationDeg !== null) {
       this.set({ rotationDeg });
+    }
+  }
+
+  /** Les branches qu'on garde gardent leurs réglages. */
+  protected reshape(shape: BlockShape | null): void {
+    if (shape !== null) {
+      const { leftArm, rightArm } = this.block();
+      const spare = leftArm ?? rightArm ?? NEW_ARM;
+      this.set({
+        leftArm: shape === "left" || shape === "both" ? (leftArm ?? spare) : null,
+        rightArm: shape === "right" || shape === "both" ? (rightArm ?? spare) : null,
+      });
+    }
+  }
+
+  protected setArm(side: ArmSide, change: Partial<SeatingBlockArm>): void {
+    const arm = armAt(this.block(), side);
+    if (arm !== null) {
+      this.set(
+        side === "left" ? { leftArm: { ...arm, ...change } } : { rightArm: { ...arm, ...change } },
+      );
+    }
+  }
+
+  protected setAngle(side: ArmSide, angleDeg: number | null): void {
+    if (angleDeg !== null) {
+      this.setArm(side, { angleDeg });
+    }
+  }
+
+  protected setLength(side: ArmSide, metres: number | null): void {
+    const lengthCm = centimetresOf(metres);
+    if (lengthCm !== null) {
+      this.setArm(side, { lengthCm });
+    }
+  }
+
+  /** Zéro est une réponse : un coin vif. */
+  protected setRadius(side: ArmSide, metres: number | null): void {
+    if (metres !== null) {
+      this.setArm(side, { radiusCm: Math.round(metres * 100) });
     }
   }
 }

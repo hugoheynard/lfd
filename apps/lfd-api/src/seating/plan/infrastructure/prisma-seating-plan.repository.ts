@@ -155,7 +155,11 @@ function planColumns(plan: PlanSnapshot) {
     lengthCm,
     doors: doors.map((door) => ({ ...door })),
     partitions: partitions.map((partition) => ({ ...partition })),
-    blocks: blocks.map((block) => ({ ...block })),
+    blocks: blocks.map((block) => ({
+      ...block,
+      leftArm: block.leftArm === null ? null : { ...block.leftArm },
+      rightArm: block.rightArm === null ? null : { ...block.rightArm },
+    })),
     seatedCategoryIds: [...seatedCategoryIds],
     servesMeal,
     guestDeadlineHours,

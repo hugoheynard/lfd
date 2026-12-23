@@ -104,6 +104,8 @@ const SNAP_CM = 5;
 /** L'aimant : si près d'un alignement, en pixels, la table s'y pose. */
 const MAGNET_PX = 8;
 const MIN_LABEL_CM = 22;
+/** Ce qui se choisit ou s'attrape ; le reste du dessin est du vide. */
+const OBJECTS = "[data-table], [data-seat], [data-door], [data-partition], [data-block], .handle";
 const STEP_CM = 10;
 const BIG_STEP_CM = 50;
 /** Le silence après lequel un déplacement au clavier part. */
@@ -177,6 +179,8 @@ export class SeatingFloor {
   readonly blockMoved = output<SeatingBlock>();
   readonly doorMoved = output<DoorMove>();
   readonly tableSelected = output<string>();
+  /** Un appui dans le vide : plus rien n'est choisi. */
+  readonly cleared = output();
   readonly tableMoved = output<TableMove>();
   readonly guestDropped = output<GuestDrop>();
   /** Alt + clic, ou un appui long au doigt : la table à copier. */
@@ -387,6 +391,12 @@ export class SeatingFloor {
 
   protected transformOf({ xCm, yCm }: FloorPoint, rotationDeg = 0): string {
     return `translate(${xCm} ${yCm}) rotate(${rotationDeg})`;
+  }
+
+  protected pressVoid({ target }: PointerEvent): void {
+    if (target instanceof Element && target.closest(OBJECTS) === null) {
+      this.cleared.emit();
+    }
   }
 
   protected zoomTo(zoom: number | null): void {

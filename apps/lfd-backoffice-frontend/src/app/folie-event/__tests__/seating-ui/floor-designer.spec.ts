@@ -260,6 +260,9 @@ describe('FloorDesigner', () => {
     widthCm: 300,
     lengthCm: 70,
     rotationDeg: 0,
+    leftArm: null,
+    rightArm: null,
+    texture: 'plain',
   } as const;
 
   async function withBar() {
@@ -308,5 +311,61 @@ describe('FloorDesigner', () => {
       new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }),
     );
     expect(decorChanged).toHaveBeenCalledExactlyOnceWith({ blocks: [] });
+  });
+
+  it('un bar en L se glisse, et son bout ouvre l’angle', async () => {
+    const { fixture, root, designer, decorChanged } = await decorating([]);
+    const send = (selector: string, from: [number, number], to: [number, number]) => {
+      const held = pick(root, selector);
+      held.dispatchEvent(pointer('pointerdown', ...from));
+      held.dispatchEvent(pointer('pointermove', ...to));
+      held.dispatchEvent(pointer('pointerup', ...to));
+    };
+    send('[data-element="ell"]', [0, 0], [450, 350]);
+    const rightArm = { lengthCm: 200, angleDeg: 90, radiusCm: 0 };
+    const bar = { ...BAR, name: '', xCm: 450, yCm: 350, rightArm };
+    expect(decorChanged).toHaveBeenCalledExactlyOnceWith({ blocks: [bar] });
+    fixture.componentRef.setInput('blocks', [bar]);
+    designer.selectBlock(1);
+    await fixture.whenStable();
+    send('[data-bend="right"]', [565, 515], [565, 615]);
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      blocks: [{ ...bar, rightArm: { ...rightArm, lengthCm: 300 } }],
+    });
+  });
+
+  it('la texture choisie remplit le bloc ; une zone naît hachurée', async () => {
+    const { fixture, root } = await withBar();
+    expect(root.querySelector('[data-block="1"] .texture')).toBeNull();
+    fixture.componentRef.setInput('blocks', [{ ...BAR, texture: 'dots' }]);
+    await fixture.whenStable();
+    const fill = pick(root, '[data-block="1"] .texture').getAttribute('fill') ?? '';
+    expect(root.querySelector(fill.slice(4, -1))?.localName).toBe('pattern');
+    TestBed.resetTestingModule();
+    const zone = await decorating([]);
+    pick(zone.root, '[data-element="zone"] button').dispatchEvent(new MouseEvent('click'));
+    expect(zone.decorChanged).toHaveBeenCalledExactlyOnceWith({
+      blocks: [expect.objectContaining({ kind: 'zone', texture: 'hatching' })],
+    });
+  });
+
+  it('un clic dans le vide, ou Échap, désélectionne ; Échap pendant un glisser, non', async () => {
+    const { fixture, designer, root } = await withBar();
+    const chosen = () => root.querySelector('lfd-block-form') !== null;
+    const escape = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    pick(root, '[data-block="1"]').dispatchEvent(pointer('pointerdown', 500, 400));
+    escape();
+    await fixture.whenStable();
+    expect(chosen()).toBe(true);
+    document.dispatchEvent(pointer('pointerup', 500, 400));
+    escape();
+    await fixture.whenStable();
+    expect(chosen()).toBe(false);
+    designer.selectBlock(1);
+    await fixture.whenStable();
+    pick(root, '.grid').dispatchEvent(pointer('pointerdown', 50, 50));
+    await fixture.whenStable();
+    expect(chosen()).toBe(false);
   });
 });

@@ -252,7 +252,7 @@ function between(value: number, half: number, size: number): number {
   return low > high ? Math.round(size / 2) : Math.min(Math.max(Math.round(value), low), high);
 }
 
-export function sticksOut(table: SeatingTableLayout, room: FloorSize): boolean {
+export function sticksOut(table: Footprint, room: FloorSize): boolean {
   const half = halfExtentOf(table);
   return (
     table.xCm - half.xCm < -TOUCH_CM ||
@@ -286,4 +286,51 @@ export function pointInRoom(
     xCm: view.x + ((clientX - box.left) / box.width) * view.width,
     yCm: view.y + ((clientY - box.top) / box.height) * view.height,
   };
+}
+
+/** Un contour sans creux touche-t-il cet objet ? Bord à bord, non. */
+export function meetsPolygon(points: readonly FloorPoint[], other: Footprint): boolean {
+  const edges = points.map((point, index) => [point, points[(index + 1) % points.length]] as const);
+  if (other.shape === "round") {
+    const reach = other.widthCm / 2 - TOUCH_CM;
+    return (
+      insidePolygon(points, other) ||
+      edges.some(([from, to]) => to !== undefined && distanceTo(other, from, to) < reach)
+    );
+  }
+  const corners = cornersOf(other);
+  const sides = [
+    ...edges,
+    ...corners.map((corner, index) => [corner, corners[(index + 1) % corners.length]] as const),
+  ];
+  return sides.every(([from, to]) => {
+    if (to === undefined) {
+      return true;
+    }
+    const length = Math.hypot(to.xCm - from.xCm, to.yCm - from.yCm);
+    const axis = { xCm: (from.yCm - to.yCm) / length, yCm: (to.xCm - from.xCm) / length };
+    const [a, b] = [shadowOn(axis, points), shadowOn(axis, corners)];
+    return a.min < b.max - TOUCH_CM && b.min < a.max - TOUCH_CM;
+  });
+}
+
+function shadowOn(axis: FloorPoint, points: readonly FloorPoint[]) {
+  const dots = points.map(({ xCm, yCm }) => xCm * axis.xCm + yCm * axis.yCm);
+  return { min: Math.min(...dots), max: Math.max(...dots) };
+}
+
+/** Toujours du même côté des bords, dans un sens ou dans l'autre. */
+function insidePolygon(points: readonly FloorPoint[], { xCm, yCm }: FloorPoint): boolean {
+  const sides = points.map((from, index) => {
+    const to = points[(index + 1) % points.length] ?? from;
+    return (to.xCm - from.xCm) * (yCm - from.yCm) - (to.yCm - from.yCm) * (xCm - from.xCm);
+  });
+  return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
+}
+
+function distanceTo(point: FloorPoint, from: FloorPoint, to: FloorPoint): number {
+  const [x, y] = [to.xCm - from.xCm, to.yCm - from.yCm];
+  const along = ((point.xCm - from.xCm) * x + (point.yCm - from.yCm) * y) / (x * x + y * y);
+  const at = Math.min(Math.max(along, 0), 1);
+  return Math.hypot(point.xCm - from.xCm - x * at, point.yCm - from.yCm - y * at);
 }

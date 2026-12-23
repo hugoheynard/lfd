@@ -83,7 +83,11 @@ export function toRoomColumns(room: RoomSnapshot) {
     lengthCm,
     doors: doors.map((door) => ({ ...door })),
     partitions: partitions.map((partition) => ({ ...partition })),
-    blocks: blocks.map((block) => ({ ...block })),
+    blocks: blocks.map((block) => ({
+      ...block,
+      leftArm: block.leftArm === null ? null : { ...block.leftArm },
+      rightArm: block.rightArm === null ? null : { ...block.rightArm },
+    })),
     tables: tables.map((table) => ({
       ...table,
       sections: table.sections.map((seats) => [...seats]),

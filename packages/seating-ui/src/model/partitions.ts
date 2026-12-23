@@ -4,8 +4,8 @@ import type { FloorPoint, FloorSize, Footprint } from "./geometry";
 import { overlaps } from "./geometry";
 import { type LayoutWarning, withChairs } from "./room-draft";
 
-/** L'épaisseur dessinée d'une cloison. */
-export const PARTITION_CM = 10;
+/** L'épaisseur d'une cloison : elle se lit comme un mur, d'un coup d'œil. */
+export const PARTITION_CM = 20;
 /** La plus courte que le serveur accepte. */
 const MIN_LENGTH_CM = 20;
 const NEW_LENGTH_CM = 200;

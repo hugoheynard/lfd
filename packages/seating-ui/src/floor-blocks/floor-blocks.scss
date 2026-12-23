@@ -24,21 +24,31 @@
 
   text {
     fill: var(--fold-color-warning-text);
-    stroke: var(--fold-color-surface-card);
-    stroke-width: 6;
-    paint-order: stroke;
   }
 }
 
-.hatch {
-  fill: none;
-  stroke: var(--fold-color-warning);
-  stroke-width: 1.5;
-  opacity: 0.6;
+.texture {
+  pointer-events: none;
 }
 
+.ink {
+  fill: none;
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+.dot {
+  fill: var(--fold-color-text-muted);
+  stroke: none;
+}
+
+/* Le liseré garde le nom lisible sur toutes les textures. */
 text {
   fill: var(--fold-color-text);
+  stroke: var(--fold-color-surface-card);
+  stroke-width: 6;
+  paint-order: stroke;
   font-weight: var(--fold-weight-bold);
   text-anchor: middle;
   pointer-events: none;

@@ -15,6 +15,15 @@
     [value]="block().kind"
     (selectionChange)="changeKind($event)"
   />
+  <fold-listbox
+    class="wide"
+    label="Texture"
+    [options]="textures"
+    [disabled]="!editable()"
+    [value]="block().texture"
+    (selectionChange)="paint($event)"
+    data-texture
+  />
   <fold-number-input
     label="Largeur (mètres)"
     required
@@ -51,4 +60,50 @@
     [value]="block().rotationDeg"
     (valueChange)="turn($event)"
   />
+  <fold-listbox
+    class="wide"
+    label="Forme"
+    [options]="shapes"
+    [disabled]="!editable()"
+    [value]="shape()"
+    (selectionChange)="reshape($event)"
+    data-shape
+  />
+  @for (item of arms(); track item.side) {
+  <fold-number-input
+    [label]="'Branche' + item.title + ' (mètres)'"
+    required
+    [min]="0.1"
+    [max]="200"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(item.arm.lengthCm)"
+    (valueChange)="setLength(item.side, $event)"
+    [attr.data-arm-length]="item.side"
+  />
+  <fold-number-input
+    [label]="'Angle' + item.title + ' (degrés)'"
+    required
+    integer
+    [min]="angles.min"
+    [max]="angles.max"
+    [step]="15"
+    [readOnly]="!editable()"
+    [value]="item.arm.angleDeg"
+    (valueChange)="setAngle(item.side, $event)"
+    [attr.data-arm-angle]="item.side"
+  />
+  <fold-number-input
+    class="wide"
+    [label]="'Arrondi du coin' + item.title + ' (mètres)'"
+    [min]="0"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(item.arm.radiusCm)"
+    (valueChange)="setRadius(item.side, $event)"
+    [attr.data-arm-radius]="item.side"
+  />
+  }
 </div>

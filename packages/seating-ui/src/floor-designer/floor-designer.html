@@ -79,6 +79,7 @@
       (partitionMoved)="changePartition($event)"
       (doorSelected)="selectDoor($event)"
       (doorMoved)="moveDoor($event)"
+      (cleared)="deselect()"
       (tableSelected)="select($event)"
       (tableMoved)="move($event)"
       (duplicateAsked)="duplicate($event.key, $event.at)"

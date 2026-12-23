@@ -1,5 +1,5 @@
 import { CorruptedRecordError, isJsonRecord } from "../../../platform/database/json-columns.js";
-import { BLOCK_KINDS, type Block } from "../domain/blocks.js";
+import { BLOCK_KINDS, BLOCK_TEXTURES, type Block, type BlockArm } from "../domain/blocks.js";
 import { WALLS, type Door } from "../domain/doors.js";
 import type { Partition } from "../domain/partitions.js";
 import type { TableArrangement, TableSections, TableShape } from "../domain/table-layout.js";
@@ -76,6 +76,7 @@ export function readPartitions(value: unknown, field: string): readonly Partitio
 export function readBlocks(value: unknown, field: string): readonly Block[] {
   return recordsOf(value, field).map((row) => {
     const kind = BLOCK_KINDS.find((one) => one === row["kind"]);
+    const texture = BLOCK_TEXTURES.find((one) => one === row["texture"]);
     const { name } = row;
     const read = (key: string): number => {
       const found = row[key];
@@ -84,7 +85,7 @@ export function readBlocks(value: unknown, field: string): readonly Block[] {
       }
       return found;
     };
-    if (kind === undefined || typeof name !== "string") {
+    if (kind === undefined || texture === undefined || typeof name !== "string") {
       throw new CorruptedRecordError(field);
     }
     return {
@@ -96,8 +97,27 @@ export function readBlocks(value: unknown, field: string): readonly Block[] {
       widthCm: read("widthCm"),
       lengthCm: read("lengthCm"),
       rotationDeg: read("rotationDeg"),
+      leftArm: readArm(row["leftArm"], field),
+      rightArm: readArm(row["rightArm"], field),
+      texture,
     };
   });
+}
+
+function readArm(value: unknown, field: string): BlockArm | null {
+  // Absent d'un rectangle écrit sans lui.
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const { lengthCm, angleDeg, radiusCm } = isJsonRecord(value) ? value : {};
+  if (
+    typeof lengthCm !== "number" ||
+    typeof angleDeg !== "number" ||
+    typeof radiusCm !== "number"
+  ) {
+    throw new CorruptedRecordError(field);
+  }
+  return { lengthCm, angleDeg, radiusCm };
 }
 
 function recordsOf(value: unknown, field: string): readonly Readonly<Record<string, unknown>>[] {

@@ -25,6 +25,7 @@
     [attr.aria-label]="label()"
     [attr.viewBox]="viewBox()"
     [style.inline-size.%]="zoom()"
+    (pointerdown)="pressVoid($event)"
     (pointermove)="watchAlt($event); drag($event)"
     (pointerup)="release($event)"
     (pointercancel)="abandon()"

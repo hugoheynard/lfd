@@ -13,7 +13,7 @@ import { doorPath } from "../model/doors";
 import { PointerDrag, type PointerSpot } from "../pointer-drag/pointer-drag";
 
 /** Ce qu'on peut poser dans un espace, en plus des tables. */
-export type FloorElement = "door" | "partition" | SeatingBlockKind;
+export type FloorElement = "door" | "partition" | "ell" | "ushape" | SeatingBlockKind;
 
 export interface ElementSpot {
   readonly element: FloorElement;
@@ -46,6 +46,16 @@ export class ElementLibrary {
     { element: "door" as const, label: "Porte", icon: `${doorPath(90)}M-55 0H-45M45 0H55` },
     { element: "partition" as const, label: "Cloison", icon: "M-45 40H45" },
     { element: "bar" as const, label: "Bar", icon: "M-45 22H45V58H-45ZM-45 34H45" },
+    {
+      element: "ell" as const,
+      label: "Bar en L",
+      icon: "M-45 12H45V72H15V42H-45Z",
+    },
+    {
+      element: "ushape" as const,
+      label: "Bar en U",
+      icon: "M-45 12H45V72H18V38H-18V72H-45Z",
+    },
     { element: "furniture" as const, label: "Meuble", icon: "M-32 14H32V66H-32ZM0 14V66" },
     {
       element: "zone" as const,

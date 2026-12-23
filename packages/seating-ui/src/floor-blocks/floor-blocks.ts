@@ -7,20 +7,22 @@ import {
   output,
   signal,
 } from "@angular/core";
-import type { SeatingBlock } from "@lfd/backoffice-contracts";
+import type { SeatingBlock, SeatingBlockTexture } from "@lfd/backoffice-contracts";
 
 import { FloorGuides } from "../floor-guides/floor-guides";
 import { type Guide, type Measure, measuresAround } from "../model/alignment";
 import {
-  blockFootprint,
+  bentBlock,
   blockName,
   type Corner,
   CORNERS,
   movedBlock,
   onBlock,
   resizedBlock,
+  solidFootprints,
   turnedBlock,
 } from "../model/blocks";
+import { armEnd, type ArmSide, blockBounds, blockPath } from "../model/block-outline";
 import type { FloorPoint, FloorSize, Footprint } from "../model/geometry";
 import { hasMoved, type PointerSpot, spotOf } from "../pointer-drag/pointer-drag";
 
@@ -32,14 +34,16 @@ const ARROWS: Readonly<Record<string, FloorPoint>> = {
   ArrowUp: { xCm: 0, yCm: -1 },
   ArrowDown: { xCm: 0, yCm: 1 },
 };
-/** Le pas des hachures d'une zone. */
-const HATCH_CM = 30;
 
-type Gesture = "move" | "turn" | Corner;
+/** Un motif SVG se désigne par un identifiant, unique dans la page. */
+let nextLayer = 0;
+
+type Gesture = "move" | "turn" | ArmSide | Corner;
 
 /**
  * **Bars, meubles et zones.** On les prend pour les déplacer, par un coin pour les
- * redimensionner, par la poignée du dessus pour les tourner.
+ * redimensionner, par la poignée du dessus pour les
+ * tourner. Le bout d'une branche règle sa longueur et son angle.
  */
 @Component({
   // Un groupe SVG, dans le dessin de la salle.
@@ -91,6 +95,10 @@ export class FloorBlocks {
     const top = { xCm: 0, yCm: -block.lengthCm / 2 };
     return {
       block,
+      bends: (["left", "right"] as const).flatMap((side) => {
+        const at = armEnd(block, side);
+        return at === null ? [] : [{ side, at }];
+      }),
       top: onBlock(block, top),
       turn: onBlock(block, { xCm: 0, yCm: top.yCm - 2.2 * this.labelSize() }),
       corners: CORNERS.map((corner) => ({
@@ -107,8 +115,9 @@ export class FloorBlocks {
     const block = this.preview() ?? this.chosen();
     return block === null || !this.editable()
       ? []
-      : measuresAround(blockFootprint(block), this.othersThan(block), this.room());
+      : measuresAround(blockBounds(block), this.othersThan(block), this.room());
   });
+  private readonly prefix = `lfd-texture-${(nextLayer += 1)}`;
   protected readonly handleRadius = computed(() => this.labelSize() * 0.5);
 
   private held: {
@@ -120,12 +129,13 @@ export class FloorBlocks {
     readonly latest: SeatingBlock | null;
   } | null = null;
 
+  protected textureId(texture: SeatingBlockTexture): string {
+    return `${this.prefix}-${texture}`;
+  }
+
   private othersThan(block: SeatingBlock): readonly Footprint[] {
-    const others = this.blocks().filter(
-      ({ number, kind, rotationDeg }) =>
-        number !== block.number && kind !== "zone" && rotationDeg % 90 === 0,
-    );
-    return [...others.map(blockFootprint), ...this.obstacles()];
+    const others = this.blocks().filter(({ number }) => number !== block.number);
+    return [...solidFootprints(others), ...this.obstacles()];
   }
 
   private shapeOf(block: SeatingBlock) {
@@ -144,9 +154,9 @@ export class FloorBlocks {
       block,
       name,
       size,
+      path: blockPath(block),
       transform: `translate(${block.xCm} ${block.yCm}) rotate(${rotationDeg})`,
       textTransform: `rotate(${seen > 90 && seen <= 270 ? upright + 180 : upright})`,
-      hatch: block.kind === "zone" ? hatched(widthCm, lengthCm) : null,
       label: `${name}, ${widthCm} sur ${lengthCm} centimètres`,
     };
   }
@@ -195,6 +205,9 @@ export class FloorBlocks {
   ): SeatingBlock {
     if (gesture === "turn") {
       return turnedBlock(block, point, reachCm > 0);
+    }
+    if (gesture === "left" || gesture === "right") {
+      return bentBlock(block, gesture, point, reachCm > 0);
     }
     if (gesture !== "move") {
       return resizedBlock(block, gesture, point, this.room(), reachCm > 0);
@@ -249,16 +262,4 @@ export class FloorBlocks {
       this.blockMoved.emit(movedBlock(block, to, [], this.room(), 0).block);
     }
   }
-}
-
-/** Des traits en biais, coupés aux bords du rectangle. */
-function hatched(widthCm: number, lengthCm: number): string {
-  const [x, y] = [widthCm / 2, lengthCm / 2];
-  const count = Math.floor((widthCm + lengthCm) / HATCH_CM);
-  return Array.from({ length: count }, (_, index) => {
-    const reach = (index + 1) * HATCH_CM;
-    const [fromX, fromY] = [Math.min(reach, widthCm), Math.max(0, reach - widthCm)];
-    const [toX, toY] = [Math.max(0, reach - lengthCm), Math.min(reach, lengthCm)];
-    return `M${fromX - x} ${fromY - y}L${toX - x} ${toY - y}`;
-  }).join("");
 }
