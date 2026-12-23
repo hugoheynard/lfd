@@ -26,6 +26,7 @@ import {
   billed,
   hold,
   linkAccount,
+  newSecret,
   pay,
   paying,
   sellingEvent,
@@ -96,7 +97,13 @@ async function companyPurchase(event: ReadyEvent): Promise<Paying> {
       .http()
       .post(SELECTIONS)
       .set("x-lfc-client-ip", nextIp())
-      .send({ eventSlug: event.slug, email: nextEmail("societe"), name: "Jacques", language: "fr" })
+      .send({
+        eventSlug: event.slug,
+        email: nextEmail("societe"),
+        name: "Jacques",
+        language: "fr",
+        secret: newSecret(),
+      })
       .expect(201),
   );
   await billed(ctx, selection, {

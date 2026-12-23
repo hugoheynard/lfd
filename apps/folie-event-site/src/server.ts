@@ -29,7 +29,7 @@ async function render(path: string, reading: EventReading | null): Promise<Respo
     }
     const html = await rendered.text();
     const page = new Response(html, rendered);
-    page.headers.set('content-security-policy', await contentPolicy(html));
+    page.headers.set('content-security-policy', await contentPolicy(html, path));
     page.headers.set('x-content-type-options', 'nosniff');
     page.headers.set('referrer-policy', 'no-referrer');
     return page;

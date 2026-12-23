@@ -1,3 +1,4 @@
+import type { FolieEventTicketLinksPayload } from "@lfd/folie-event-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post, UseInterceptors } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
@@ -17,7 +18,7 @@ const MINUTE_MS = 60_000;
 const ticketLinksSchema = z.strictObject({
   email: z.string().max(320),
   language: z.enum(["fr", "en"]),
-});
+}) satisfies z.ZodType<FolieEventTicketLinksPayload>;
 
 type TicketLinksBody = z.infer<typeof ticketLinksSchema>;
 

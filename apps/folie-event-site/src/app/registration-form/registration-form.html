@@ -1,0 +1,32 @@
+@if (sentTo(); as address) {
+  <fold-callout variant="success" announce data-sent>
+    Vos billets arrivent par e-mail à {{ address }}. Rien reçu dans quelques minutes ? Regardez dans
+    les indésirables, ou <a routerLink="/billets/retrouver">redemandez votre lien</a>.
+  </fold-callout>
+} @else {
+  <form (submit)="$event.preventDefault(); submit()">
+    <h3>Vos coordonnées</h3>
+    <fold-input label="Nom" autocomplete="name" required [(value)]="name" />
+    <fold-input
+      label="E-mail"
+      type="email"
+      autocomplete="email"
+      required
+      hint="Vos billets arrivent à cette adresse."
+      [(value)]="email"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    <button
+      foldButton
+      type="submit"
+      intent="primary"
+      [disabled]="!ready()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      {{ count() > 1 ? 'Réserver mes ' + count() + ' places' : 'Réserver ma place' }}
+    </button>
+  </form>
+}

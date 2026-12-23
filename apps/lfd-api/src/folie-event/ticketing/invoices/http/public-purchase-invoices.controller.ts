@@ -1,3 +1,4 @@
+import { FOLIE_EVENT_ACCESS_HEADER } from "@lfd/folie-event-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Controller,
@@ -17,8 +18,6 @@ import { Public } from "../../../../platform/auth/public.decorator.js";
 import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { DownloadPurchaseInvoiceQuery } from "../application/download-purchase-invoice.js";
 
-/** L'en-tête du jeton d'accès, le même que « mes billets » : jamais dans l'adresse. */
-const ACCESS_HEADER = "x-folie-event-access";
 /** Par IP : de quoi télécharger sa facture, pas de quoi essayer des jetons. */
 const REQUESTS_PER_IP = 10;
 const MINUTE_MS = 60_000;
@@ -40,7 +39,7 @@ export class PublicPurchaseInvoicesController {
   @Get("invoice")
   @Header("Cache-Control", "no-store")
   async download(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
     const token = access?.trim() ?? "";

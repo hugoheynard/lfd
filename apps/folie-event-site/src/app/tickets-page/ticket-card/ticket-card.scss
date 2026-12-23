@@ -1,0 +1,19 @@
+article {
+  display: grid;
+  gap: var(--fold-space-sm);
+  justify-items: start;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+app-qr-code {
+  width: min(100%, 18rem);
+  justify-self: center;
+}
+
+.code {
+  color: var(--fold-color-text-muted);
+}

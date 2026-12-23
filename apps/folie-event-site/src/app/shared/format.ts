@@ -17,3 +17,6 @@ export const formatNight = (iso: string): string => NIGHT.format(new Date(iso));
 export const formatHour = (iso: string): string => HOUR.format(new Date(iso));
 export const formatPrice = (cents: number): string =>
   cents === 0 ? 'Gratuit' : PRICE.format(cents / CENTS_PER_EURO);
+
+/** « samedi 23 janvier 2027 à 22:00 ». */
+export const formatMoment = (iso: string): string => `${formatNight(iso)} à ${formatHour(iso)}`;

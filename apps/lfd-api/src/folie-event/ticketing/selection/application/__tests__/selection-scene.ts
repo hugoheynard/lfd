@@ -64,6 +64,8 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     sessions,
     new Openings(log, selections),
     selections,
+    reader,
+    locks,
     due,
     expiry,
     secrets,

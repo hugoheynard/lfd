@@ -58,6 +58,16 @@ export class SelectionAlreadyOpenError extends BusinessError {
   }
 }
 
+/** Le secret d'une demande terminée, ou envoyé pour une autre soirée ou une autre adresse. */
+export class SelectionSecretSpentError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.selection.secret_spent",
+      "Cette demande a déjà servi : rechargez la page de la soirée, puis recommencez.",
+    );
+  }
+}
+
 /** Trop de sélections ouvertes depuis la même connexion (`plan-e4.md`, § 13, points 1 et 2). */
 export class TooManySelectionsError extends BusinessError {
   constructor() {

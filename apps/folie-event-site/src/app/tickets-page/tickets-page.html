@@ -1,0 +1,46 @@
+<main>
+  <h1>Mes billets</h1>
+  @if (!inBrowser()) {
+    <fold-loading />
+  } @else if (token(); as access) {
+    @if (view(); as mine) {
+      <p>Au nom de {{ mine.holderName }}</p>
+      @for (ticket of mine.tickets; track ticket.id) {
+        <app-ticket-card [ticket]="ticket" [token]="access" (changed)="reload()" />
+      } @empty {
+        <fold-callout>Aucun billet pour ce lien.</fold-callout>
+      }
+      @if (hasPaid()) {
+        <div class="invoice">
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            [loading]="invoicing.busy()"
+            (click)="downloadInvoice(access)"
+            data-invoice
+          >
+            Télécharger ma facture
+          </button>
+          @if (invoicing.refusal(); as message) {
+            <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+          }
+        </div>
+      }
+    } @else if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">
+        Réessayer
+      </button>
+      <a routerLink="/billets/retrouver">Retrouver mes billets</a>
+    } @else {
+      <fold-loading />
+    }
+  } @else {
+    <fold-callout data-no-link>
+      Ouvrez le lien reçu par e-mail, en entier : c’est lui qui affiche vos billets.
+    </fold-callout>
+    <a routerLink="/billets/retrouver">Je ne retrouve pas mon e-mail</a>
+  }
+</main>

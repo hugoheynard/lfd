@@ -7,6 +7,11 @@
  * Seul le vrai Postgres prouve les verrous, l'unicité de la commande, les
  * compteurs `taken`/`sold`/`high_water` et l'égalité de la jauge.
  */
+import {
+  FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventSelectionView,
+} from "@lfd/folie-event-contracts";
+
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { cardPaid, cardProvidersOverride } from "./card-payments.js";
@@ -17,6 +22,7 @@ import { takenInBase } from "./folie-event-seats-scene.js";
 import {
   PRICE_CENTS,
   SECRET_HEADER,
+  SELECTIONS,
   hold,
   linkAccount,
   opened,
@@ -28,7 +34,9 @@ import {
   sellingEvent,
   settled,
   sweep,
+  type Opened,
 } from "./folie-event-purchases-scene.js";
+import { nextIp } from "./folie-event-registration-scene.js";
 
 // L'horloge de l'API, recalée sur maintenant avant chaque test : seules les échéances l'avancent.
 const clock = new FixedClock(new Date());
@@ -68,6 +76,17 @@ async function selectionInBase(selectionId: string) {
 
 async function ticketsOf(purchaseId: string) {
   return ctx.prisma.folieEventTicket.findMany({ where: { purchaseId }, orderBy: { id: "asc" } });
+}
+
+/** Ce que l'écran de l'acheteur relit de sa sélection. */
+async function readBack(buyer: Opened): Promise<FolieEventSelectionView> {
+  const response = await ctx
+    .http()
+    .get(`${SELECTIONS}/${buyer.id}`)
+    .set("x-lfc-client-ip", nextIp())
+    .set(FOLIE_EVENT_SELECTION_HEADER, buyer.secret)
+    .expect(200);
+  return jsonBody<FolieEventSelectionView>(response);
 }
 
 describe("Folie Event — payer une sélection", () => {
@@ -233,6 +252,8 @@ describe("Folie Event — le paiement échu, puis tardif", () => {
       where: { id: late.purchaseId },
     });
     expect(row.state).toBe("paid_unfulfilled");
+    // Échue mais débitée : l'écran ne doit pas proposer de recommencer.
+    expect(await readBack(late)).toMatchObject({ state: "expired", payment: "without_tickets" });
     expect(await owed(ctx, event.sessionId)).toBe(await takenInBase(ctx, event.sessionId));
     const due = jsonBody<{ purchaseId: string; reason: string }[]>(
       await admin().get(`/folie-event/admin/events/${event.id}/refunds-due`).expect(200),
@@ -270,6 +291,7 @@ describe("Folie Event — le paiement échu, puis tardif", () => {
     await settled(ctx, late);
 
     expect(await ticketsOf(late.purchaseId)).toHaveLength(2);
+    expect(await readBack(late)).toMatchObject({ state: "expired", payment: "paid" });
     expect(await takenInBase(ctx, event.sessionId)).toBe(4);
     expect(await owed(ctx, event.sessionId)).toBe(4);
     const row = await ctx.prisma.folieEventPurchase.findUniqueOrThrow({

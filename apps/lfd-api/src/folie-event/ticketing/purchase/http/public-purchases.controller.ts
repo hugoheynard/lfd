@@ -1,4 +1,8 @@
 import {
+  FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventPaymentStartView,
+} from "@lfd/folie-event-contracts";
+import {
   Controller,
   Get,
   Header,
@@ -16,10 +20,7 @@ import { Public } from "../../../../platform/auth/public.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { OpenPurchaseQuery, type OpenedPurchase } from "../application/open-purchase.js";
 import { PaySelectionCommand } from "../application/pay-selection.js";
-import type { FolieEventPaymentStartView } from "../application/purchase.views.js";
 
-/** L'en-tête du secret de la sélection, le même que pour la lire : jamais dans l'adresse. */
-const SELECTION_HEADER = "x-folie-event-selection";
 /** Par IP, un premier filtre en mémoire, comme la sélection : la défense est le secret. */
 const REQUESTS_PER_IP = 20;
 const MINUTE_MS = 60_000;
@@ -61,7 +62,7 @@ export class PublicPurchasesController {
     "par nature : une commande par sélection (purchase_one_per_selection) et un premier paiement par sujet (card_payment_first_per_subject_key) — rejoué, il rend l'intention déjà rattachée, relue chez le prestataire",
   )
   pay(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
   ): Promise<FolieEventPaymentStartView> {
     return this.commands.execute<PaySelectionCommand, FolieEventPaymentStartView>(
@@ -73,7 +74,7 @@ export class PublicPurchasesController {
   @Get("purchases/:purchaseId/card-key")
   @Header("Cache-Control", "no-store")
   async cardKey(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("purchaseId") purchaseId: string,
   ): Promise<FolieEventCardKeyView> {
     const { subjectType, subjectId } = await this.queries.execute<

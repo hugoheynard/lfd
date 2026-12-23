@@ -1,6 +1,7 @@
 import { HoldSeatsCommand } from "../hold-seats.js";
 import { OpenSelectionCommand } from "../open-selection.js";
 import { ReleaseHoldCommand } from "../release-hold.js";
+import { newSecret } from "./selection-doubles.js";
 import { selectionScene } from "./selection-scene.js";
 
 describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
@@ -11,6 +12,7 @@ describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
         "annees-80",
         { email: "a@example.fr", name: "A", language: "fr" },
         "ip",
+        newSecret(),
       ),
     );
     await scene.holder.execute(
@@ -31,6 +33,7 @@ describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
         "annees-80",
         { email: "a@example.fr", name: "A", language: "fr" },
         "ip",
+        newSecret(),
       ),
     );
     await scene.holder.execute(

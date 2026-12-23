@@ -29,9 +29,10 @@ export class Selections extends SelectionRepository {
     const row = selection.snapshot();
     const clash = [...this.rows.values()].some(
       (other) =>
-        other.eventId === row.eventId &&
-        other.email === row.email &&
-        (other.state === "open" || other.state === "paying"),
+        other.secretHash === row.secretHash ||
+        (other.eventId === row.eventId &&
+          other.email === row.email &&
+          (other.state === "open" || other.state === "paying")),
     );
     if (!clash) this.rows.set(row.id, row);
     this.log.push("sélection ouverte");
@@ -64,6 +65,18 @@ export class Reader extends SelectionReader {
   byId(selectionId: string): Promise<SelectionSnapshot | null> {
     return Promise.resolve(this.selections.rows.get(selectionId) ?? null);
   }
+  bySecretHash(secretHash: string): Promise<SelectionSnapshot | null> {
+    const found = [...this.selections.rows.values()].find((row) => row.secretHash === secretHash);
+    return Promise.resolve(found ?? null);
+  }
+}
+
+let drawn = 0;
+
+/** Un secret neuf, comme l'écran d'un acheteur le tire. */
+export function newSecret(): string {
+  drawn += 1;
+  return `secret-${String(drawn)}`;
 }
 
 export class Due extends DueSelectionsReader {
@@ -157,11 +170,6 @@ export class Ranked extends RankedSeatStock {
 
 /** Des secrets lisibles : l'empreinte est le secret préfixé. */
 export class Secrets extends SelectionSecrets {
-  private drawn = 0;
-  secret(): string {
-    this.drawn += 1;
-    return `secret-${String(this.drawn)}`;
-  }
   fingerprint(value: string): string {
     return `#${value}`;
   }

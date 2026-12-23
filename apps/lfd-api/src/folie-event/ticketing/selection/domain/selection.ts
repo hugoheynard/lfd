@@ -108,6 +108,19 @@ export class Selection {
   }
 
   /**
+   * L'acheteur corrige son nom ou sa langue en renvoyant sa demande : la
+   * commande et la facture porteront les derniers donnés. Son adresse e-mail,
+   * elle, ne change pas : une sélection par adresse.
+   *
+   * @throws {SelectionExpiredError} l'échéance est passée.
+   * @throws {SelectionClosedError} le paiement est engagé ou terminé.
+   */
+  rename({ name, language }: Pick<SelectionSnapshot, "name" | "language">, at: Date): void {
+    this.assertOpenAt(at);
+    this.state = { ...this.state, name, language };
+  }
+
+  /**
    * L'acheteur donne son adresse de facturation (`plan-e5.md`, § 12.5),
    * sélection ouverte ; une adresse redonnée remplace la précédente.
    *

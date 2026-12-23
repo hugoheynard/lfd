@@ -1,12 +1,14 @@
+import type { FolieEventSelectionView } from "@lfd/folie-event-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
+import { PurchaseReader } from "../../purchase/domain/ports/purchase.reader.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionSecrets } from "../domain/ports/selection-secrets.js";
 import { paidUnitPriceCents, totalCentsOf } from "../domain/promo-use.js";
 import { Selection } from "../domain/selection.js";
 import { assertSecretOpens } from "./selection-support.js";
-import type { FolieEventSelectionView } from "./selection.views.js";
+import { paymentOf } from "./selection-payment-state.js";
 
 export class GetSelectionQuery {
   constructor(
@@ -20,6 +22,10 @@ export class GetSelectionQuery {
  * et payés, le code posé, l'échéance et le total remise déduite. Une sélection dont l'échéance est passée se lit
  * `expired`, sans ligne, même avant que le balayage ne rende ses places : la
  * lecture n'écrit rien.
+ *
+ * L'argent se lit sur la commande : une sélection échue peut avoir été payée,
+ * et l'écran ne doit alors jamais proposer de recommencer (`plan-front.md`,
+ * § 9 quater).
  */
 @QueryHandler(GetSelectionQuery)
 export class GetSelectionHandler implements IQueryHandler<
@@ -28,6 +34,7 @@ export class GetSelectionHandler implements IQueryHandler<
 > {
   constructor(
     private readonly reader: SelectionReader,
+    private readonly purchases: PurchaseReader,
     private readonly secrets: SelectionSecrets,
     private readonly clock: Clock,
   ) {}
@@ -36,7 +43,10 @@ export class GetSelectionHandler implements IQueryHandler<
   async execute({ selectionId, secret }: GetSelectionQuery): Promise<FolieEventSelectionView> {
     const found = assertSecretOpens(this.secrets, await this.reader.byId(selectionId), secret);
     const selection = Selection.restore(found);
-    const due = selection.isDueAt(this.clock.now());
+    const purchase = await this.purchases.ofSelection(selectionId);
+    const at = this.clock.now();
+    const due = selection.isDueAt(at);
+    const state = due ? "expired" : found.state;
     const holds = due ? [] : selection.liveHolds;
     const { promo } = found;
     const live = due || promo?.state === "released" ? null : promo;
@@ -44,8 +54,11 @@ export class GetSelectionHandler implements IQueryHandler<
     const fullCents = holds.reduce((sum, hold) => sum + hold.count * hold.unitPriceCents, 0);
     return {
       id: found.id,
-      state: due ? "expired" : found.state,
+      state,
+      payment: paymentOf(state, purchase?.state ?? null),
+      readAt: at.toISOString(),
       expiresAt: found.expiresAt.toISOString(),
+      payingUntil: found.payingUntil?.toISOString() ?? null,
       lines: holds.map((hold) => ({
         id: hold.id,
         sessionId: hold.sessionId,
@@ -58,7 +71,8 @@ export class GetSelectionHandler implements IQueryHandler<
       totalCents,
       discountCents: fullCents - totalCents,
       promo: live === null ? null : { code: live.code, ticketTypeIds: live.ticketTypeIds },
-      billing: found.billing,
+      // Une fois payée ou échue, le secret ne rouvre pas une adresse postale.
+      billing: state === "open" ? found.billing : null,
     };
   }
 }

@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium, webkit } from '@playwright/test';
 
+import { buy, stubStripe } from './stripe-stub.mjs';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATE = fileURLToPath(new URL('../.wrangler/trial-check', import.meta.url));
 const PORT = 8791;
@@ -119,6 +121,13 @@ async function askServer() {
   );
   const unknown = await get('/nulle-part');
   check('adresse inconnue : 404', unknown.response.status === 404, String(unknown.response.status));
+  const mine = await get('/billets');
+  check(
+    '« mes billets » : gardée nulle part, hors des moteurs',
+    mine.response.status === 200 &&
+      mine.response.headers.get('cache-control') === 'no-store' &&
+      mine.response.headers.get('x-robots-tag') === 'noindex',
+  );
   const down = await get('/evenements/panne');
   check(
     'API en panne : 503, jamais gardé',
@@ -150,6 +159,68 @@ async function askServer() {
     `${script} ${asset.status} ${asset.headers.get('cache-control')}`,
   );
   return first;
+}
+
+/** Réserver une place gratuite, comme un visiteur. */
+async function book(page, name) {
+  await page.getByLabel('Nombre de places : Entrée libre').fill('1');
+  await page.getByLabel('Nom', { exact: false }).last().fill('Ana Essai');
+  await page.getByLabel('E-mail').fill('ana@example.fr');
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-reserver.png`,
+      fullPage: true,
+    });
+  }
+  await page.getByRole('button', { name: 'Réserver ma place' }).click();
+  await page.getByText('Vos billets arrivent par e-mail').waitFor({ timeout: 5_000 });
+  check(`${name} : réserver une place gratuite`, true);
+}
+
+/** Ouvrir le lien reçu, voir le QR, rendre le billet. */
+async function openTickets(page, name) {
+  const asked = [];
+  page.on('request', (request) => asked.push(request.url()));
+  await page.goto(`${ORIGIN}/billets#jeton-d-essai`);
+  await page.getByRole('img', { name: /QR code du billet/u }).waitFor({ timeout: 8_000 });
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-billets.png`,
+      fullPage: true,
+    });
+  }
+  check(
+    `${name} : le lien montre le billet, le jeton n'est dans aucune adresse demandée`,
+    asked.every((url) => !url.split('#')[0].includes('jeton-d-essai')),
+  );
+  await page.getByRole('button', { name: 'Je ne viens plus' }).click();
+  await page.getByRole('button', { name: 'Rendre le billet' }).click();
+  await page.getByText('Ce billet n’entre plus').waitFor({ timeout: 5_000 });
+  check(`${name} : rendre un billet`, true);
+}
+
+/** Acheter : le total avant la carte, et jamais de seconde carte après le débit. */
+async function purchase(page, name) {
+  await stubStripe(page);
+  await page.goto(`${ORIGIN}${PAGE}`);
+  const { total } = await buy(page, { label: 'Nombre de places : Entrée' });
+  check(`${name} : le total s'affiche avant de payer`, /83,46/u.test(total), total);
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({ path: `${process.env.TRIAL_SHOTS}/${name}-achat.png`, fullPage: true });
+  }
+  await page.locator('[data-to-card]').click();
+  await page.getByText('Formulaire de carte (essai)').waitFor({ timeout: 8_000 });
+  check(`${name} : la page d'achat admet le script de carte`, true);
+  await page.locator('[data-pay]').click();
+  await page.locator('[data-waiting]').waitFor({ timeout: 5_000 });
+  await page.reload();
+  await page.locator('[data-waiting], [data-paid]').first().waitFor({ timeout: 8_000 });
+  check(
+    `${name} : page rechargée après le débit, la carte ne revient pas`,
+    !(await page.locator('[data-pay]').isVisible()),
+  );
+  await page.locator('[data-paid]').waitFor({ timeout: 20_000 });
+  check(`${name} : « payé », lu sur l'API`, true);
 }
 
 async function askBrowser(name, type) {
@@ -188,10 +259,10 @@ async function askBrowser(name, type) {
   const hydrated = await page.evaluate(
     () => document.querySelector('app-root')?.getAttribute('ng-server-context') ?? '',
   );
-  const chosen = page.locator('[data-chosen]');
-  await page.getByRole('button', { name: 'Choisir : Entrée', exact: true }).click();
-  await chosen.getByText('Choisi : Entrée').waitFor({ timeout: 5_000 });
-  check(`${name} : la page hydratée répond au bouton`, hydrated !== '', hydrated);
+  check(`${name} : la page est hydratée`, hydrated !== '', hydrated);
+  await book(page, name);
+  await openTickets(page, name);
+  await purchase(page, name);
   check(
     `${name} : aucune erreur en console (hydratation, politique de contenu)`,
     complaints.length === 0,

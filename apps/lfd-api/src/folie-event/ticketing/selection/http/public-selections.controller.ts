@@ -1,4 +1,9 @@
 import {
+  FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventSelectionOpenedView,
+  type FolieEventSelectionView,
+} from "@lfd/folie-event-contracts";
+import {
   Body,
   Controller,
   Delete,
@@ -25,10 +30,6 @@ import { GiveBillingCommand } from "../application/give-billing.js";
 import { HoldSeatsCommand } from "../application/hold-seats.js";
 import { OpenSelectionCommand } from "../application/open-selection.js";
 import { ReleaseHoldCommand } from "../application/release-hold.js";
-import type {
-  FolieEventSelectionOpenedView,
-  FolieEventSelectionView,
-} from "../application/selection.views.js";
 import {
   applyPromoCodeSchema,
   giveBillingSchema,
@@ -41,16 +42,13 @@ import {
 } from "./selection-payloads.js";
 
 /**
- * L'en-tête du secret de la sélection : jamais dans l'adresse, donc jamais
- * dans un journal — comme le jeton des billets.
- */
-const SELECTION_HEADER = "x-folie-event-selection";
-/**
  * Par IP, un premier filtre en mémoire : la défense est en base (trois
  * sélections par connexion et par événement, une par adresse, `plan-e4.md`,
  * § 13, point 2).
  */
 const REQUESTS_PER_IP = 20;
+/** La relecture, elle, se répète pendant qu'un paiement se confirme, à plusieurs derrière une connexion. */
+const READS_PER_IP = 120;
 const MINUTE_MS = 60_000;
 
 function secretOf(header: string | undefined): string | null {
@@ -61,7 +59,7 @@ function secretOf(header: string | undefined): string | null {
 /**
  * **La sélection** (`plan-e4.md`, § 5.2, § 5.8 et § 9), sans compte : ouvrir,
  * garder des places, en rendre, relire. Adresses sous
- * `/folie-event/public/selections`. Le secret rendu à l'ouverture se présente
+ * `/folie-event/public/selections`. Le secret envoyé à l'ouverture se présente
  * ensuite dans l'en-tête `X-Folie-Event-Selection` ; un secret absent ou faux
  * répond le même 404 qu'une sélection inconnue.
  *
@@ -84,26 +82,27 @@ export class PublicSelectionsController {
     private readonly queries: QueryBus,
   ) {}
 
-  /** `no-store` : le secret n'est montré qu'une fois. */
+  /** `no-store` : la réponse porte le secret. */
   @Post()
   @Idempotent(
-    "route publique, sans acteur : une seule sélection non close par adresse et par événement (selection_one_unclosed_per_email) — rejouée, la seconde est refusée (409), et le secret n'est montré qu'une fois",
+    "par le secret que tire l'écran, unique en base (selection_secret_hash_key) : renvoyé, il rend la même sélection ; terminée, ou pour une autre demande, il est refusé (409)",
   )
   @Header("Cache-Control", "no-store")
   open(
     @Body(new ZodBody(openSelectionSchema)) payload: OpenSelectionPayload,
     @Req() request: Record<string, unknown>,
   ): Promise<FolieEventSelectionOpenedView> {
-    const { eventSlug, ...buyer } = payload;
+    const { eventSlug, secret, ...buyer } = payload;
     return this.commands.execute<OpenSelectionCommand, FolieEventSelectionOpenedView>(
-      new OpenSelectionCommand(eventSlug, buyer, resolveClientIp(request)),
+      new OpenSelectionCommand(eventSlug, buyer, resolveClientIp(request), secret),
     );
   }
 
   @Get(":selectionId")
+  @Throttle({ default: { limit: READS_PER_IP, ttl: MINUTE_MS } })
   @Header("Cache-Control", "no-store")
   read(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
   ): Promise<FolieEventSelectionView> {
     return this.queries.execute<GetSelectionQuery, FolieEventSelectionView>(
@@ -117,7 +116,7 @@ export class PublicSelectionsController {
   )
   @HttpCode(HttpStatus.ACCEPTED)
   async hold(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
     @Body(new ZodBody(holdSeatsSchema)) payload: HoldSeatsPayload,
   ): Promise<void> {
@@ -132,7 +131,7 @@ export class PublicSelectionsController {
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async applyPromo(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
     @Body(new ZodBody(applyPromoCodeSchema)) payload: ApplyPromoCodePayload,
   ): Promise<void> {
@@ -145,7 +144,7 @@ export class PublicSelectionsController {
   @Idempotent("par nature : la même adresse redonnée remplace la même adresse")
   @HttpCode(HttpStatus.NO_CONTENT)
   async giveBilling(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
     @Body(new ZodBody(giveBillingSchema)) payload: GiveBillingPayload,
   ): Promise<void> {
@@ -160,7 +159,7 @@ export class PublicSelectionsController {
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async release(
-    @Headers(SELECTION_HEADER) secret: string | undefined,
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
     @Param("selectionId") selectionId: string,
     @Param("lineId") lineId: string,
   ): Promise<void> {

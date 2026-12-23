@@ -225,9 +225,15 @@ importers:
       '@lfd/folie-event-contracts':
         specifier: workspace:*
         version: link:../../packages/folie-event-contracts
+      '@stripe/stripe-js':
+        specifier: 'catalog:'
+        version: 9.13.0
       fold-ng:
         specifier: 'catalog:'
         version: 0.41.0(22cfa20ad0110e19ca254a01bdc8a053)
+      qrcode-generator:
+        specifier: 'catalog:'
+        version: 2.0.4
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2

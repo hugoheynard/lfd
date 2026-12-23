@@ -78,6 +78,8 @@ export class PrismaSelectionRepository extends SelectionRepository {
     await this.prisma.folieEventSelection.update({
       where: { id: snapshot.id },
       data: {
+        name: snapshot.name,
+        language: snapshot.language,
         state: snapshot.state,
         expiredAt: snapshot.expiredAt,
         payingUntil: snapshot.payingUntil,

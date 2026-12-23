@@ -1,0 +1,40 @@
+:host,
+section,
+form {
+  display: grid;
+  gap: var(--fold-space-md);
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+ul {
+  display: grid;
+  gap: var(--fold-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li,
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}
+
+small {
+  display: block;
+  color: var(--fold-color-text-muted);
+}
+
+.amount,
+.row {
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  font-weight: 700;
+}

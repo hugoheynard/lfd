@@ -1,3 +1,7 @@
+import type {
+  FolieEventPublicTicketView,
+  FolieEventPublicTicketsView,
+} from "@lfd/folie-event-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
@@ -5,7 +9,6 @@ import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import type { TicketSnapshot } from "../domain/ticket.js";
 import { TicketNotFoundError } from "../domain/ticket-errors.js";
-import type { FolieEventPublicTicketView, FolieEventPublicTicketsView } from "./ticket.views.js";
 
 export class ListMyTicketsQuery {
   constructor(
