@@ -146,6 +146,23 @@ describe("une porte sur une cloison", () => {
   });
 });
 
+/**
+ * Régression : deux cloisons de part et d'autre d'une porte, un couloir, se signalaient
+ * comme si elles la bouchaient.
+ */
+describe("un couloir derrière une porte", () => {
+  const side = (number: number, xCm: number) => ({
+    ...{ number, startXCm: xCm, startYCm: 0 },
+    ...{ endXCm: xCm, endYCm: 300 },
+  });
+
+  it("ses cloisons la bordent, elles ne la gênent pas ; au milieu, si", () => {
+    const hall = { ...ROOM, partitions: [side(1, 455), side(2, 550)] };
+    expect(doorWarnings([door()], [], hall)).toEqual([]);
+    expect(doorWarnings([door()], [], { ...ROOM, partitions: [side(1, 500)] })).toHaveLength(1);
+  });
+});
+
 describe("une sortie de secours", () => {
   const exit = door({ emergency: true });
   const block = (kind: "furniture" | "zone") => ({

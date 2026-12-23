@@ -9,7 +9,14 @@ import type { Measure } from "./alignment";
 import { meetsBlock } from "./block-outline";
 import { blockName } from "./blocks";
 import { type FloorPoint, type Footprint, overlaps } from "./geometry";
-import { partitionFootprint, partitionLength, startOf, endOf, type WalledRoom } from "./partitions";
+import {
+  PARTITION_CM,
+  partitionFootprint,
+  partitionLength,
+  startOf,
+  endOf,
+  type WalledRoom,
+} from "./partitions";
 import { type LayoutWarning, withChairs } from "./room-draft";
 
 /** Une porte ordinaire. */
@@ -291,8 +298,10 @@ function blockersOf(
   const numbers = tables
     .filter((table) => overlaps(clearance, withChairs(table)))
     .map(({ number }) => number);
+  // Une cloison au ras de la porte borde le passage, elle ne le bouche pas.
+  const between = { ...clearance, widthCm: Math.max(clearance.widthCm - 2 * PARTITION_CM, 1) };
   const partitions = (room.partitions ?? []).filter(
-    (held) => held.number !== door.wall && overlaps(clearance, partitionFootprint(held)),
+    (held) => held.number !== door.wall && overlaps(between, partitionFootprint(held)),
   );
   const blocks = (room.blocks ?? []).filter(
     (block) => block.kind !== "zone" && meetsBlock(block, clearance),
