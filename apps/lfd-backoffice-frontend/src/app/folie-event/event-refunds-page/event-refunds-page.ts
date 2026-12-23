@@ -13,14 +13,15 @@ import { FoldBackLinkComponent, FoldPageLayoutComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { EventResalesCard } from '../event-resales-card/event-resales-card';
 import { RefundTrackingCard } from '../refund-tracking-card/refund-tracking-card';
 import { RefundWishesCard } from '../refund-wishes-card/refund-wishes-card';
 import { RefundsDueCard } from '../refunds-due-card/refunds-due-card';
 
 /**
  * **Les remboursements d'un événement** : le suivi de son annulation, les
- * demandes des acheteurs, ce qui reste à rembourser. Un geste dans une carte
- * fait relire les trois. Le titre de l'événement est un confort : la page
+ * demandes des acheteurs, ce qui reste à rembourser, et les reventes entre
+ * clients. Un geste dans une carte fait relire les autres. Le titre de l'événement est un confort : la page
  * marche sans le droit du programme.
  */
 @Component({
@@ -29,6 +30,7 @@ import { RefundsDueCard } from '../refunds-due-card/refunds-due-card';
   imports: [
     FoldBackLinkComponent,
     FoldPageLayoutComponent,
+    EventResalesCard,
     RefundTrackingCard,
     RefundWishesCard,
     RefundsDueCard,
@@ -54,7 +56,7 @@ export class EventRefundsPage {
   protected readonly canWriteGuests = computed(() =>
     this.permissions.can('folie_event_guests:write'),
   );
-  /** Monte à chaque geste : les trois cartes se relisent. */
+  /** Monte à chaque geste : les cartes se relisent. */
   protected readonly revision = signal(0);
   protected readonly subject = computed(() => {
     const event = this.event();

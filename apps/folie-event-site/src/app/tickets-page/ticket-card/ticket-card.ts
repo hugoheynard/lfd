@@ -12,6 +12,7 @@ import { formatDay, formatHour, formatMoment, formatPrice } from '../../shared/f
 import { Gesture } from '../../shared/gesture';
 import { PublicApi } from '../../shared/public-api';
 import { GiveTicket } from '../give-ticket/give-ticket';
+import { SellTicket } from '../sell-ticket/sell-ticket';
 import { QrCode } from '../../shared/qr-code/qr-code';
 
 const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as const;
@@ -32,6 +33,7 @@ const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as co
     FoldInlineConfirmComponent,
     GiveTicket,
     QrCode,
+    SellTicket,
   ],
   templateUrl: './ticket-card.html',
   styleUrl: './ticket-card.scss',
@@ -54,6 +56,19 @@ export class TicketCard {
     return transfer?.state === 'given' ? transfer : null;
   });
 
+  /** En vente : il se retire d'abord, avant d'en demander l'argent. */
+  protected readonly listed = computed(() => this.ticket().resale?.state === 'listed');
+
+  protected readonly sold = computed(() => {
+    const resale = this.ticket().resale;
+    return resale?.state === 'sold' ? resale : null;
+  });
+  /** À vendre, ou en vente ; vendu, le billet n'a plus de geste. */
+  protected readonly resale = computed(() => {
+    const resale = this.ticket().resale;
+    return resale?.state === 'sold' ? null : resale;
+  });
+
   protected readonly price = computed(() => {
     const { mention, priceCents } = this.ticket();
     return MENTIONS[mention] ?? formatPrice(priceCents);
@@ -65,6 +80,7 @@ export class TicketCard {
     return state === 'valid' && new Date(startsAt).getTime() > Date.now();
   });
 
+  protected readonly money = formatPrice;
   protected readonly moment = formatMoment;
   protected readonly hour = formatHour;
   protected readonly day = formatDay;

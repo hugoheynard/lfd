@@ -20,5 +20,15 @@ export const formatHour = (iso: string): string => HOUR.format(new Date(iso));
 export const formatPrice = (cents: number): string =>
   cents === 0 ? 'Gratuit' : PRICE.format(cents / CENTS_PER_EURO);
 
+const EUROS = /^(\d{1,6})(?:[.,](\d{1,2}))?$/u;
+
+/** « 12,50 » → 1250 ; `null` : illisible. Sans flottant. */
+export function centsOf(typed: string): number | null {
+  const match = EUROS.exec(typed.replace(/\s|€/gu, ''));
+  return match === null
+    ? null
+    : Number(match[1]) * CENTS_PER_EURO + Number((match[2] ?? '').padEnd(2, '0'));
+}
+
 /** « samedi 23 janvier 2027 à 22:00 ». */
 export const formatMoment = (iso: string): string => `${formatNight(iso)} à ${formatHour(iso)}`;

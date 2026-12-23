@@ -973,6 +973,13 @@ export const staffResourceSchema = z.enum([
    */
   "seating_allergies",
   /**
+   * **Écrire aux inscrits d'une soirée de Folie Event**
+   * (`documentation/folie-event/plan-outils-equipe.md`, § 7) : à part des
+   * inscrits, parce qu'un message parti ne se reprend pas. Ajoutée sans être
+   * accordée : elle s'accorde à l'écran.
+   */
+  "folie_event_messages",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1182,6 +1189,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_fiscal: "Folie Event — Journal des ventes et export fiscal",
   seating_plans: "Plan de table",
   seating_allergies: "Plan de table — Allergies",
+  folie_event_messages: "Folie Event — Messages aux inscrits",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1349,6 +1357,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-23, plan de table, T3) : en production,
     // accordée à l'écran, après l'avis du juriste.
     seating_allergies: "write",
+    // L'administrateur seul (2026-12-23, les outils de l'équipe, O6) : en
+    // production, accordée à l'écran.
+    folie_event_messages: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

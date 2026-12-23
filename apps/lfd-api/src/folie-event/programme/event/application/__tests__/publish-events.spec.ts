@@ -42,6 +42,8 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl,
+    minimumAge: null,
+    entryConditions: null,
     slug: `annees-80-${id}`,
     opensAt: null,
     venueId: VENUE_ID,
@@ -72,7 +74,9 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     version: 1,
   });
 }

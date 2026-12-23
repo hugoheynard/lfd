@@ -15,12 +15,15 @@ import type { EventSnapshot } from "../domain/entities/event.js";
 import type { Session } from "../domain/entities/session-list.js";
 import type { PriceStep } from "../domain/entities/price-ladder.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
+import { entryColumns, readEntryRules } from "./entry-columns.js";
+import { partnerLogosColumn, readPartnerLogos } from "./partner-logo-column.js";
 import {
   paymentColumns,
   readPayment,
   readTicketPricing,
   ticketPricingColumns,
 } from "./pricing-columns.js";
+import { readResale, resaleColumns } from "./resale-columns.js";
 
 /** Ce qu'il faut pour relire un événement entier : ses lignes en service, et son adresse courante. */
 export const WITH_PARTS = {
@@ -62,6 +65,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     opensAt: row.opensAt,
     venueId: row.venueId,
     themeId: row.themeId,
+    ...readEntryRules(row, "event"),
     sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
@@ -97,7 +101,9 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     buyerRefundHoursBefore: row.buyerRefundHoursBefore,
     transferAllowed: row.transferAllowed,
     transferInvitations: row.transferInvitations,
+    resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
+    partnerLogos: readPartnerLogos(row.partnerLogos),
     version: row.version,
   };
 }
@@ -111,11 +117,14 @@ export function eventColumns(event: EventSnapshot) {
     opensAt: event.opensAt,
     venueId: event.venueId,
     themeId: event.themeId,
+    ...entryColumns(event),
     offerQuota: event.offerQuota,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,
     transferInvitations: event.transferInvitations,
+    ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
+    partnerLogos: partnerLogosColumn(event.partnerLogos),
     ...paymentColumns(event.payment),
     ...standingColumns(event),
   };

@@ -103,16 +103,26 @@ function linesOfRate(rate: number, tickets: readonly InvoicedTicket[]): InvoiceD
 
 /** Le hors-taxe dont la ventilation de la facture retombe sur ce TTC. */
 function reachingHt(ttcCents: number, rate: number): number {
-  const deduced = htFromTtc(ttcCents, rate);
-  for (const nudge of HT_NUDGES) {
-    const ht = deduced + nudge;
-    if (breakdownOf([{ amountCents: ht, vatRate: rate }]).totalCents === ttcCents) {
-      return ht;
-    }
+  const ht = htReaching(ttcCents, rate);
+  if (ht === null) {
+    throw new PurchaseInvoiceBodyError(
+      `aucun hors-taxe ne fait ${String(ttcCents)} c TTC à ${String(rate)} % au centime près : la facture attend une règle d'arrondi décidée avec le cabinet.`,
+    );
   }
-  throw new PurchaseInvoiceBodyError(
-    `aucun hors-taxe ne fait ${String(ttcCents)} c TTC à ${String(rate)} % au centime près : la facture attend une règle d'arrondi décidée avec le cabinet.`,
+  return ht;
+}
+
+function htReaching(ttcCents: number, rate: number): number | null {
+  const deduced = htFromTtc(ttcCents, rate);
+  const found = HT_NUDGES.map((nudge) => deduced + nudge).find(
+    (ht) => breakdownOf([{ amountCents: ht, vatRate: rate }]).totalCents === ttcCents,
   );
+  return found ?? null;
+}
+
+/** Une facture d'un seul billet peut-elle porter ce prix TTC, au centime près ? */
+export function isInvoiceablePrice(ttcCents: number, rate: number): boolean {
+  return htReaching(ttcCents, rate) !== null;
 }
 
 function breakdownOf(

@@ -77,6 +77,11 @@
             [editable]="editable()"
             (changed)="refresh()"
           />
+          <app-fe-event-partners-card
+            [event]="current"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
           <app-fe-event-sessions-card
             [event]="current"
             [editable]="draftEditable()"
@@ -90,6 +95,11 @@
             (changed)="refresh()"
           />
           <app-fe-event-after-sale-card
+            [event]="current"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
+          <app-fe-event-resale-card
             [event]="current"
             [editable]="editable()"
             (changed)="refresh()"
@@ -112,6 +122,9 @@
               [canRefund]="canRefund()"
               (changed)="ticketsMoved()"
             />
+          }
+          @if (canReadMessages() && current.sessions.length > 0) {
+            <app-fe-event-messages-card [event]="current" [canWrite]="canWriteMessages()" />
           }
           @if (canReadSeating() && current.sessions.length > 0) {
             <app-fe-event-seating-card [event]="current" />

@@ -9,6 +9,7 @@ function ticket(id: string, ticketTypeId: string, name: string): DoorTicket {
     ticketTypeName: { fr: name },
     state: "valid",
     given: false,
+    resold: false,
     holderName: "Ana",
     attendeeName: null,
     firstEntryAt: null,

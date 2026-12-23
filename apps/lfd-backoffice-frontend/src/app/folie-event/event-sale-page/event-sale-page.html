@@ -77,7 +77,11 @@
             [waiting]="stale() || payment.sending()"
             (changed)="refresh()"
           />
+          <app-fe-price-history-card [eventId]="current.id" [revision]="revision()" />
           <app-fe-promo-codes-card [event]="current" [editable]="editable()" />
+          @if (current.status !== 'draft') {
+            <app-fe-sales-curve-card [eventId]="current.id" />
+          }
           @if (canReadGuests()) {
             <app-fe-funnel-card [eventId]="current.id" />
           }

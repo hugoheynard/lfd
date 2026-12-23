@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="À rembourser"
-      subtitle="Commandes payées sans place, ou dont un billet payé a été annulé."
+      subtitle="Commandes payées sans place, dont un billet payé a été annulé, ou revendu."
     />
     @if (!canRead()) {
       <fold-callout variant="info" data-missing-right>
@@ -21,7 +21,7 @@
           </fold-empty-state>
         }
         @default {
-          @for (row of rows(); track row.due.purchaseId) {
+          @for (row of rows(); track row.key) {
             <fold-card surface="sunken">
               <div class="due" data-due>
                 <fold-element-title
@@ -33,7 +33,20 @@
                 <p class="text">{{ row.reason }}</p>
                 @if (canRefund() || canMark()) {
                   <div class="actions">
-                    @if (canRefund()) {
+                    @if (canRefund() && row.due.resaleListingId !== null) {
+                      <button
+                        foldButton
+                        type="button"
+                        size="sm"
+                        [attr.aria-label]="'Relancer le remboursement de ' + row.due.name"
+                        [disabled]="gesture.busy()"
+                        [loading]="retrying() === row.due.resaleListingId"
+                        (click)="retryResale(row.due)"
+                        data-retry-resale
+                      >
+                        Relancer
+                      </button>
+                    } @else if (canRefund()) {
                       <button
                         foldButton
                         type="button"

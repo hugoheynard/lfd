@@ -76,6 +76,9 @@ function toPublished(row: PublicRow): PublishedEvent {
     title: event.title,
     text: event.text,
     posterUrl: event.posterUrl,
+    minimumAge: event.minimumAge,
+    entryConditions: event.entryConditions,
+    partnerLogos: event.partnerLogos,
     venue:
       venue === null
         ? null
@@ -89,6 +92,8 @@ function toPublished(row: PublicRow): PublishedEvent {
           },
     sessions: event.sessions,
     ticketTypes: event.ticketTypes,
+    vatRate: event.payment.vatRate,
+    resale: event.resale,
   };
 }
 

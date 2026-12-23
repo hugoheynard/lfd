@@ -17,9 +17,14 @@ import { formatHour, formatMoment, formatPrice } from '../shared/format';
 import { PUBLIC_API } from '../shared/public-api';
 import { KeptSelections } from '../shared/purchase/kept-selections';
 import { PurchaseApi } from '../shared/purchase/purchase-api';
+import { EntryRules } from '../shared/entry-rules/entry-rules';
+import { PartnerLogos } from '../shared/partner-logos/partner-logos';
 
 /** Ce que l'API accepte d'étapes en un appel. */
 const MAX_STEPS = 20;
+
+/** Un même tarif se prend chez nous et en revente : deux compteurs. */
+const resaleKey = (ticketTypeId: string): string => `revente:${ticketTypeId}`;
 
 /**
  * La page d'une soirée. Le serveur rend l'affiche, la date, le lieu et le nom
@@ -32,6 +37,8 @@ const MAX_STEPS = 20;
 @Component({
   selector: 'app-event-page',
   imports: [
+    EntryRules,
+    PartnerLogos,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -114,9 +121,37 @@ export class EventPage {
     });
   });
 
+  /** Les billets que d'autres clients revendent, à la séance choisie. */
+  protected readonly resales = computed(() => {
+    const session = this.session();
+    return (this.live()?.resales ?? [])
+      .filter(({ sessionId }) => sessionId === session?.id)
+      .flatMap(({ ticketTypeId, count: available, priceCents }) => {
+        const type = this.found()?.ticketTypes.find(({ id }) => id === ticketTypeId);
+        const most = Math.min(type?.maxPerOrder ?? 0, available);
+        return type === undefined
+          ? []
+          : [
+              {
+                id: ticketTypeId,
+                name: type.name.fr,
+                price: formatPrice(priceCents),
+                // Le premier part à ce prix, les suivants peut-être à un autre.
+                from: available > 1,
+                available,
+                most,
+                count: Math.min(this.counts().get(resaleKey(ticketTypeId)) ?? 0, most),
+              },
+            ];
+      });
+  });
+  protected readonly resaleKey = resaleKey;
+
   /** Une place payante au moins : on garde, puis on paie. Le prix figé sera celui de la garde. */
-  protected readonly paying = computed(() =>
-    this.offers().some(({ bookable, count, free }) => bookable && count > 0 && !free),
+  protected readonly paying = computed(
+    () =>
+      this.offers().some(({ bookable, count, free }) => bookable && count > 0 && !free) ||
+      this.resales().some(({ count }) => count > 0),
   );
 
   /** `null` : rien à réserver, ou la séance reste à choisir. */
@@ -125,7 +160,12 @@ export class EventPage {
     const lines = this.offers()
       .filter(({ bookable, count }) => bookable && count > 0)
       .map(({ id, count }) => ({ ticketTypeId: id, count }));
-    return session === undefined || lines.length === 0 ? null : { sessionId: session.id, lines };
+    const resales = this.resales()
+      .filter(({ count }) => count > 0)
+      .map(({ id, count }) => ({ ticketTypeId: id, count }));
+    return session === undefined || lines.length + resales.length === 0
+      ? null
+      : { sessionId: session.id, lines, ...(resales.length === 0 ? {} : { resales }) };
   });
 
   /** Reste affiché après l'envoi, quand les compteurs sont revenus à zéro. */

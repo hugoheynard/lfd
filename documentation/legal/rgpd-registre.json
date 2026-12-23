@@ -907,6 +907,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.event_message.sent_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a écrit aux inscrits d'une soirée de Folie Event (`folie_event.event_message`, documentation/folie-event/plan-outils-equipe.md, § 7). Le message ne se réécrit pas et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.promo_code.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -1,5 +1,6 @@
 import {
   FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventHoldResalePayload,
   type FolieEventHoldSeatsPayload,
   type FolieEventOpenSelectionPayload,
   type FolieEventSelectionView,
@@ -13,6 +14,8 @@ import {
 const SELECTIONS = '/folie-event/public/selections';
 const HOLD_MS = 600_000;
 const READS_BEFORE_PAID = 2;
+/** Le prix des billets revendus de l'essai (`api.ts`). */
+const RESALE_CENTS = 3600;
 
 interface Held {
   readonly secret: string;
@@ -53,6 +56,23 @@ export async function purchase(
       }
       hold(held, await request.json<FolieEventHoldSeatsPayload>(), priceCents);
       return new Response(null, { status: 202 });
+    case 'resale-lines': {
+      const { sessionId, ticketTypeId, count } = await request.json<FolieEventHoldResalePayload>();
+      const price = { unitPriceCents: RESALE_CENTS, paidUnitPriceCents: RESALE_CENTS };
+      held.lines = [
+        ...held.lines,
+        {
+          id: `revente-${held.lines.length}`,
+          sessionId,
+          ticketTypeId,
+          count,
+          ...price,
+          vatRatePercent: 5.5,
+          resale: true,
+        },
+      ];
+      return new Response(null, { status: 202 });
+    }
     case 'billing':
       held.billing = await request.json();
       return new Response(null, { status: 204 });
@@ -99,6 +119,7 @@ function hold(held: Held, payload: FolieEventHoldSeatsPayload, priceCents: numbe
       unitPriceCents: priceCents,
       paidUnitPriceCents: priceCents,
       vatRatePercent: 5.5,
+      resale: false,
     })),
   ];
 }

@@ -101,7 +101,7 @@ describe("Event — la fiche", () => {
     expect(() => event.setSessions([session()], ids(), 1, NO_SEATS_IN_USE)).toThrow(
       EventNotEditableError,
     );
-    expect(event.repointPoster("old", "new")).toBe(true);
+    expect(event.repointImage("old", "new")).toBe(true);
   });
 });
 

@@ -26,6 +26,9 @@ const recurringPlanSchema = z.strictObject({
   doorsMinutesBefore: z.number(),
   capacity: z.number(),
   opensMinutesBefore: z.number().nullable(),
+  /** Absents : ceux de l'événement récurrent (`EntryRulesInput`). */
+  minimumAge: z.number().nullable().optional(),
+  entryConditions: localizedInputSchema.nullable().optional(),
   themeIds: z.array(z.string().min(1)),
   ticketTypes: z.array(
     z.strictObject({

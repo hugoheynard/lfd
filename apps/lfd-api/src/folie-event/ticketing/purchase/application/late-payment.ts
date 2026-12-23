@@ -6,6 +6,7 @@ import { PaidSeats } from "../../seats/domain/ports/paid-seats.js";
 import { paidHoldsOf } from "../../selection/domain/paid-holds.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
 import { holdsAtPaidPrice } from "../../selection/domain/promo-use.js";
+import { isResale } from "../../selection/domain/seat-hold.js";
 import type { Selection } from "../../selection/domain/selection.js";
 import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import type { Purchase, PurchaseFulfilment } from "../domain/purchase.js";
@@ -34,6 +35,9 @@ export interface LateSettlement {
  * Places reprises, l'utilisation du code l'est aussi, même au-delà de son
  * maximum (`plan-e4.md`, § 5.6) : le dépassement est compté (`overused`).
  * Sans place, elle reste rendue. Les billets impriment le prix payé.
+ *
+ * Une commande qui tenait un billet en revente ne reprend jamais rien, même en
+ * `overbook` (`plan-e6.md`, § 6.4) : rendu à la vente, il a pu partir ou être repris.
  */
 @Injectable()
 export class LatePayment {
@@ -51,6 +55,9 @@ export class LatePayment {
     const snapshot = purchase.snapshot();
     const { promo } = selection.snapshot();
     const paidHolds = holdsAtPaidPrice(paidHoldsOf(selection.snapshot()), promo);
+    if (paidHolds.some(isResale)) {
+      return this.refusal.refuse({ ...late, reason: "resale_gone" });
+    }
     const prepared = await this.issuer.prepare(snapshot, paidHolds, at);
     if (prepared === null) {
       return this.refusal.refuse({ ...late, reason: "session_removed" });

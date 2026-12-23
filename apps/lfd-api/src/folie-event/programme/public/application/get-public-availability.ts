@@ -2,10 +2,11 @@ import type { FolieEventLiveSaleView } from "@lfd/folie-event-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
-import { TakenSeats } from "../../../ticketing/channels/index.js";
+import { ResaleTicketsOnSale, TakenSeats } from "../../../ticketing/channels/index.js";
 import { PublishedEvents } from "../../channels/index.js";
 import { PublicEventNotFoundError } from "../domain/public-errors.js";
 import { liveSaleView } from "./public-views.js";
+import { mayOfferResales, resalesShown, resaleTypesOf } from "./resale-on-page.js";
 
 export class GetPublicAvailabilityQuery {
   constructor(readonly slug: string) {}
@@ -24,6 +25,7 @@ export class GetPublicAvailabilityHandler implements IQueryHandler<
   constructor(
     private readonly published: PublishedEvents,
     private readonly taken: TakenSeats,
+    private readonly resales: ResaleTicketsOnSale,
     private readonly clock: Clock,
   ) {}
 
@@ -35,6 +37,12 @@ export class GetPublicAvailabilityHandler implements IQueryHandler<
       throw new PublicEventNotFoundError();
     }
     const taken = await this.taken.of([event.id], [event.legalEntityId]);
-    return liveSaleView(event, taken, at);
+    const resales = mayOfferResales(event, at)
+      ? await this.resales.of(
+          { eventId: event.id, legalEntityId: event.legalEntityId },
+          resaleTypesOf(event, taken, at),
+        )
+      : [];
+    return { ...liveSaleView(event, taken, at), resales: resalesShown(event, taken, resales, at) };
   }
 }

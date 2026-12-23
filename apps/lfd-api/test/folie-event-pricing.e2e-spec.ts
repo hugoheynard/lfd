@@ -10,6 +10,7 @@
  */
 import type {
   FolieEventEventView,
+  FolieEventPriceHistoryView,
   FolieEventRecurringEventView,
   FolieEventRecurringPreviewView,
   FolieEventRevenueSimulationView as SimulationView,
@@ -303,6 +304,38 @@ describe("Folie Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () =
     expect(simulation.revenueCents).toBe(4 * 1200);
   });
 
+  it("l'historique dit quel prix, avant, après et par qui, derrière le mur", async () => {
+    const { id, ticketTypeId } = await paidDraft();
+    const step = (priceCents: number) => ({ fromRank: 2, fromAt: null, priceCents });
+    const set = (version: number, priceCents: number) =>
+      admin()
+        .put(steps(id, ticketTypeId))
+        .send({ version, steps: [step(priceCents)], manualPriceCents: null })
+        .expect(204);
+    await set(3, 2000);
+    await set(4, 2500);
+    await paidDraft();
+
+    const { changes, truncated } = jsonBody<FolieEventPriceHistoryView>(
+      await admin().get(`${EVENTS}/${id}/price-history`).expect(200),
+    );
+    expect(truncated).toBe(false);
+    expect(changes.map(({ source, from, to }) => ({ source, from, to }))).toEqual([
+      {
+        source: "steps",
+        from: ["dès le 2e billet : 20,00 €"],
+        to: ["dès le 2e billet : 25,00 €"],
+      },
+      { source: "steps", from: [], to: ["dès le 2e billet : 20,00 €"] },
+      { source: "ticket_types", from: [], to: [expect.stringContaining("15,00 €")] },
+    ]);
+    expect(changes[0]).toMatchObject({ subject: "Plein tarif · Années 80" });
+    expect(changes[0]?.by).not.toBeNull();
+
+    const theirs = await paidDraft(isere);
+    await marie().get(`${EVENTS}/${theirs.id}/price-history`).expect(404);
+  });
+
   it("refuse une marche hors bornes, et la base aussi", async () => {
     const { id, ticketTypeId } = await paidDraft();
     const outside = {
@@ -422,6 +455,17 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
       expect(after.payment.vatRatePercent).toBe(10);
       expect(after.ticketTypes.map(({ name }) => name.fr)).toEqual(["Prévente", "Plein"]);
       expect(after.ticketTypes[1]?.id).toBe(before.ticketTypes[0]?.id);
+      const { changes } = jsonBody<FolieEventPriceHistoryView>(
+        await admin().get(`${EVENTS}/${before.id}/price-history`).expect(200),
+      );
+      expect(changes).toEqual([
+        expect.objectContaining({
+          source: "recurring",
+          subject: "Les jeudis",
+          from: [expect.stringContaining("Plein, 20,00 €")],
+          to: [expect.stringContaining("Prévente, 15,00 €")],
+        }),
+      ]);
     }
   });
 });

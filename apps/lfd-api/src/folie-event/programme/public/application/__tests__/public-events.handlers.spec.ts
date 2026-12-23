@@ -1,5 +1,10 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { TakenSeats, type SeatsTaken } from "../../../../ticketing/channels/index.js";
+import {
+  ResaleTicketsOnSale,
+  TakenSeats,
+  type ResaleTickets,
+  type SeatsTaken,
+} from "../../../../ticketing/channels/index.js";
 import { PublishedEvents, type PublishedEvent } from "../../../channels/index.js";
 import { PublicEventNotFoundError } from "../../domain/public-errors.js";
 import {
@@ -15,6 +20,18 @@ const PAST = new Date("2026-02-20T21:00:00.000Z");
 const SOON = new Date("2026-03-20T21:00:00.000Z");
 const LATER = new Date("2026-03-21T21:00:00.000Z");
 
+/** Les billets en revente que la billetterie rendrait. */
+class Resales extends ResaleTicketsOnSale {
+  asked = 0;
+  constructor(private readonly tickets: readonly ResaleTickets[] = []) {
+    super();
+  }
+  of(): Promise<readonly ResaleTickets[]> {
+    this.asked += 1;
+    return Promise.resolve(this.tickets);
+  }
+}
+
 function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
   return {
     id: "e1",
@@ -24,6 +41,9 @@ function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    minimumAge: null,
+    entryConditions: null,
+    partnerLogos: [],
     venue: {
       name: "La Terrasse",
       line1: "Front de neige",
@@ -66,6 +86,8 @@ function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
         steps: [],
       },
     ],
+    vatRate: null,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     ...over,
   };
 }
@@ -136,7 +158,12 @@ describe("Les lectures publiques des soirées", () => {
 
   it("les places qui restent : jamais sous zéro, sans quota rien, au mur de la société", async () => {
     const taken = new Taken();
-    const handler = new GetPublicAvailabilityHandler(new Published([published()]), taken, clock);
+    const handler = new GetPublicAvailabilityHandler(
+      new Published([published()]),
+      taken,
+      new Resales(),
+      clock,
+    );
     expect(await handler.execute(new GetPublicAvailabilityQuery("annees-80"))).toEqual({
       status: "published",
       sessions: [
@@ -147,6 +174,7 @@ describe("Les lectures publiques des soirées", () => {
         { id: "t1", priceCents: 0, leftAtPrice: null, remaining: 18, onSale: true },
         { id: "t2", priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
       ],
+      resales: [],
     });
     expect(taken.walls).toEqual([["arcs"]]);
   });
@@ -155,8 +183,8 @@ describe("Les lectures publiques des soirées", () => {
     published()
       .ticketTypes.slice(0, 1)
       .map((type) => ({ ...type, id: "t3", quota: null, ...over }));
-  const sale = (event: PublishedEvent) =>
-    new GetPublicAvailabilityHandler(new Published([event]), new Taken(), clock).execute(
+  const sale = (event: PublishedEvent, resales = new Resales()) =>
+    new GetPublicAvailabilityHandler(new Published([event]), new Taken(), resales, clock).execute(
       new GetPublicAvailabilityQuery("annees-80"),
     );
 
@@ -172,6 +200,44 @@ describe("Les lectures publiques des soirées", () => {
     expect((await sale(published({ ticketTypes }))).ticketTypes).toEqual([
       { id: "t3", priceCents: 2000, leftAtPrice: 3, remaining: null, onSale: true },
     ]);
+  });
+
+  describe("les billets en revente", () => {
+    const OPEN = {
+      price: "paid",
+      opens: "sold_out",
+      closesMinutesBefore: 120,
+      feeCents: 0,
+    } as const;
+    const ticket = { sessionId: "s1", ticketTypeId: "t3", count: 2, priceCents: 1500 };
+    const event = (over: Partial<PublishedEvent> = {}) =>
+      published({ ticketTypes: paid({ priceCents: 1500 }), resale: OPEN, ...over });
+
+    it("revente fermée, ou soirée suspendue : la billetterie n'est pas interrogée", async () => {
+      for (const closed of [
+        event({ resale: { ...OPEN, price: null } }),
+        event({ status: "paused" }),
+      ]) {
+        const resales = new Resales([ticket]);
+        expect((await sale(closed, resales)).resales).toEqual([]);
+        expect(resales.asked).toBe(0);
+      }
+    });
+
+    it("à une séance complète, ils se montrent ; à une autre, ils attendent, sauf réglage contraire", async () => {
+      const room = { id: "s2", doorsAt: SOON, startsAt: SOON, endsAt: LATER, capacity: 500 };
+      const both = event({ sessions: [...published().sessions, room] });
+      const resales = () => new Resales([ticket, { ...ticket, sessionId: "s2" }]);
+      expect((await sale(both, resales())).resales).toEqual([ticket]);
+      const always = { ...both, resale: { ...OPEN, opens: "always" as const } };
+      expect((await sale(always, resales())).resales).toHaveLength(2);
+    });
+
+    it("à deux heures des portes, ils disparaissent de la page", async () => {
+      const doorsAt = new Date(NOW.getTime() + 120 * 60_000);
+      const sessions = published().sessions.map((session) => ({ ...session, doorsAt }));
+      expect((await sale(event({ sessions }), new Resales([ticket]))).resales).toEqual([]);
+    });
   });
 
   /** Régression : les tarifs cachés sortaient sur la page et dans les places. */
@@ -203,7 +269,12 @@ describe("Les lectures publiques des soirées", () => {
 
   it("les places d'une page qu'on ne voit pas répondent comme une inconnue", async () => {
     const taken = new Taken();
-    const handler = new GetPublicAvailabilityHandler(new Published([]), taken, clock);
+    const handler = new GetPublicAvailabilityHandler(
+      new Published([]),
+      taken,
+      new Resales(),
+      clock,
+    );
     await expect(handler.execute(new GetPublicAvailabilityQuery("x"))).rejects.toThrow(
       PublicEventNotFoundError,
     );

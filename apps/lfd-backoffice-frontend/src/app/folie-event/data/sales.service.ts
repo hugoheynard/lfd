@@ -3,6 +3,8 @@ import type {
   DeclareFolieEventPromoCodePayload,
   FolieEventCardAccountsView,
   FolieEventFunnelView,
+  FolieEventPriceHistoryView,
+  FolieEventSalesCurveView,
   FolieEventPromoCodeView,
   FolieEventPublicationGapsView,
   FolieEventRevenueSimulationView,
@@ -40,6 +42,16 @@ export class SalesService {
     payload: SetFolieEventPriceStepsPayload,
   ): Promise<void> {
     return this.api.put([EVENTS, eventId, 'ticket-types', ticketTypeId, 'price-steps'], payload);
+  }
+
+  /** Les places prises, par jour et par tarif. */
+  salesCurve(eventId: string): Promise<FolieEventSalesCurveView> {
+    return this.api.get([EVENTS, eventId, 'sales-curve']);
+  }
+
+  /** Quel prix, quand et par qui. */
+  priceHistory(eventId: string): Promise<FolieEventPriceHistoryView> {
+    return this.api.get([EVENTS, eventId, 'price-history']);
   }
 
   simulation(eventId: string): Promise<FolieEventRevenueSimulationView> {

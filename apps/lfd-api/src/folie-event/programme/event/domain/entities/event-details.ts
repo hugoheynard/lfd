@@ -6,10 +6,16 @@ import {
   type LocalizedInput,
   type LocalizedText,
 } from "../../../shared/domain/localized-text.js";
+import {
+  checkedEntryRules,
+  NO_ENTRY_RULES,
+  type EntryRules,
+  type EntryRulesInput,
+} from "../value-objects/entry-rules.js";
 import { eventSlug } from "../value-objects/event-slug.js";
 import { instantOf, sameInstant, type ParisMoment } from "../value-objects/paris-moment.js";
 
-export interface EventDetailsInput {
+export interface EventDetailsInput extends EntryRulesInput {
   readonly title: LocalizedInput;
   readonly text: LocalizedInput | null;
   readonly posterUrl: string | null;
@@ -18,7 +24,7 @@ export interface EventDetailsInput {
   readonly opensAt: ParisMoment | null;
 }
 
-export interface EventDetails {
+export interface EventDetails extends EntryRules {
   readonly title: LocalizedText;
   readonly text: LocalizedText | null;
   readonly posterUrl: string | null;
@@ -37,11 +43,14 @@ export interface EventDetailsChanges {
   readonly opensAt?: Change<string | null>;
   readonly venueId?: Change<string | null>;
   readonly themeId?: Change<string | null>;
+  readonly minimumAge?: Change<number | null>;
+  readonly entryConditions?: Change<LocalizedText | null>;
 }
 
 export function checkedDetails(
   input: EventDetailsInput,
   choices: { readonly venueId: string | null; readonly themeId: string | null },
+  held: EntryRules = NO_ENTRY_RULES,
 ): EventDetails {
   const poster = input.posterUrl?.trim() ?? "";
   return {
@@ -51,6 +60,7 @@ export function checkedDetails(
     slug: eventSlug(input.slug),
     opensAt: input.opensAt === null ? null : instantOf(input.opensAt),
     ...choices,
+    ...checkedEntryRules(input, held),
   };
 }
 
@@ -73,6 +83,12 @@ export function detailsChanges(from: EventDetails, to: EventDetails): EventDetai
         }),
     ...(from.venueId === to.venueId ? {} : { venueId: { from: from.venueId, to: to.venueId } }),
     ...(from.themeId === to.themeId ? {} : { themeId: { from: from.themeId, to: to.themeId } }),
+    ...(from.minimumAge === to.minimumAge
+      ? {}
+      : { minimumAge: { from: from.minimumAge, to: to.minimumAge } }),
+    ...(sameText(from.entryConditions, to.entryConditions)
+      ? {}
+      : { entryConditions: { from: from.entryConditions, to: to.entryConditions } }),
   };
   return Object.keys(changes).length === 0 ? null : changes;
 }

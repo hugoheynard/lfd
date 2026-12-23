@@ -150,3 +150,44 @@ export interface FolieEventFunnelView {
   readonly totals: readonly FolieEventFunnelTotalView[];
   readonly counts: readonly FolieEventFunnelCountView[];
 }
+
+/** Un jour de vente d'un tarif. */
+export interface FolieEventSalesDayView {
+  /** `YYYY-MM-DD`, à Paris. */
+  readonly day: string;
+  readonly count: number;
+}
+
+/**
+ * **La courbe des ventes** : les places prises par jour et par tarif, payées et
+ * gratuites, sans les offertes. Un jour sans vente n'y est pas.
+ */
+export interface FolieEventSalesCurveView {
+  readonly ticketTypes: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly days: readonly FolieEventSalesDayView[];
+  }[];
+}
+
+/** D'où un prix a été changé : l'échelle d'un tarif, la liste des tarifs, ou l'événement récurrent. */
+export type FolieEventPriceChangeSource = "steps" | "ticket_types" | "recurring";
+
+export interface FolieEventPriceChangeView {
+  readonly id: string;
+  readonly source: FolieEventPriceChangeSource;
+  readonly at: string;
+  /** `null` : le système. */
+  readonly by: string | null;
+  /** Ce qui a changé de prix ; vide pour la liste des tarifs entière. */
+  readonly subject: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+}
+
+/** **L'historique des prix**, du plus récent au plus ancien. */
+export interface FolieEventPriceHistoryView {
+  readonly changes: readonly FolieEventPriceChangeView[];
+  /** D'autres, plus anciens, sont au journal d'activité. */
+  readonly truncated: boolean;
+}

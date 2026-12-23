@@ -9,7 +9,7 @@ import type { LockedEvent } from "../../../programme/channels/index.js";
 import type { PurchaseSnapshot } from "../domain/purchase.js";
 
 /** Pourquoi une commande payée n'a pas donné de billets. Des valeurs écrites. */
-export type UnfulfilledReason = "no_seat" | "event_cancelled" | "session_removed";
+export type UnfulfilledReason = "no_seat" | "event_cancelled" | "session_removed" | "resale_gone";
 
 const UNFULFILLED = "folie_event_purchase.unfulfilled";
 const OVERBOOKED = "folie_event_purchase.overbooked";
@@ -29,6 +29,7 @@ const BECAUSE: Readonly<Record<UnfulfilledReason, string>> = {
   no_seat: "le paiement est arrivé après la fin du délai, et il ne restait plus de place",
   event_cancelled: "la soirée est annulée",
   session_removed: "la séance n'est plus au programme",
+  resale_gone: "un billet en revente qu'elle contenait n'était plus à vendre",
 };
 
 /**

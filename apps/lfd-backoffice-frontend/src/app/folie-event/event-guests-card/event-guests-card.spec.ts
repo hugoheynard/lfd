@@ -69,11 +69,12 @@ async function render(
   { items = PAGE.items, canRefund = false }: Scene = {},
 ) {
   const guests = vi.fn(async (_id: string, _query: GuestsQuery) => ({ ...PAGE, items }));
+  const guestsFile = vi.fn(async (_id: string) => new Blob(['x']));
   const open = vi.fn(() => ({ closed: Promise.resolve(closedWith) }));
   TestBed.configureTestingModule({
     providers: [
       notifyDouble().provider,
-      { provide: TicketingService, useValue: { guests } },
+      { provide: TicketingService, useValue: { guests, guestsFile } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });
@@ -87,7 +88,7 @@ async function render(
   await settle();
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, card: fixture.componentInstance, root, guests, open, changed };
+  return { fixture, card: fixture.componentInstance, root, guests, guestsFile, open, changed };
 }
 
 interface Scene {
@@ -225,5 +226,27 @@ describe('EventGuestsCard', () => {
     expect(open).toHaveBeenCalledExactlyOnceWith(CancelTicketPanel, {
       data: { holder: 'Ada Lovelace', ticket: guestTicket(), paid: true },
     });
+  });
+
+  it('exporte toute la liste, sous le numéro de l’événement ; un refus se lit', async () => {
+    const { fixture, card, root, guestsFile } = await render(false);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    root.querySelector<HTMLButtonElement>('[data-download]')?.click();
+    await settle();
+    expect(guestsFile).toHaveBeenCalledExactlyOnceWith(event({}).id);
+    expect(names).toEqual([`inscrits-${event({}).number}.csv`]);
+
+    guestsFile.mockRejectedValueOnce(new Error('coupé'));
+    await card.download();
+    await fixture.whenStable();
+    expect(plain(root.querySelector('[data-download-error]')?.textContent)).toContain(
+      'n’a pas pu être téléchargée',
+    );
   });
 });

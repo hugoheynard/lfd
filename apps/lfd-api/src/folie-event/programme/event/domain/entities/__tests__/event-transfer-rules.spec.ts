@@ -23,6 +23,8 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: null,
@@ -37,7 +39,9 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     offerQuota: null,
     buyerRefundHoursBefore: null,
     ...rules,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     version: SEEN,
   });
 }

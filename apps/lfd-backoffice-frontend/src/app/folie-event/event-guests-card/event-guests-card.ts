@@ -21,6 +21,7 @@ import {
   FoldBadgeComponent,
   type FoldBadgeVariant,
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -32,6 +33,8 @@ import {
   FoldSearchComponent,
 } from 'fold-ng';
 
+import { blobRefusalMessage } from '../../shared/download/blob-refusal';
+import { saveBlob } from '../../shared/download/save-blob';
 import { startLabel } from '../data/labels';
 import { PURCHASE_STATE_LABELS, PURCHASE_STATE_VARIANTS } from '../data/refund-labels';
 import { TicketingService } from '../data/ticketing.service';
@@ -84,6 +87,9 @@ const TICKET_BADGES: Readonly<Record<FolieEventTicketState, Badge>> = {
 /** Annulé parce que donné : le billet de son nouveau porteur est sur la même ligne. */
 const GIVEN_BADGE: Badge = { label: 'Donné', variant: 'neutral' };
 
+/** Annulé parce que revendu : la place est à un autre client, sur sa propre ligne. */
+const RESOLD_BADGE: Badge = { label: 'Revendu', variant: 'neutral' };
+
 /** Une personne attendue, prête à lire. */
 export interface GuestRow {
   readonly guest: FolieEventGuestView;
@@ -125,6 +131,7 @@ export interface TicketRow {
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
@@ -155,6 +162,8 @@ export class EventGuestsCard {
   protected readonly state = signal<LoadState>('loading');
   readonly search = signal('');
   readonly page = signal(1);
+  protected readonly downloading = signal(false);
+  protected readonly downloadError = signal<string | null>(null);
   private readonly result = signal<FolieEventGuestsPageView | null>(null);
 
   protected readonly total = computed(() => this.result()?.total ?? 0);
@@ -195,6 +204,25 @@ export class EventGuestsCard {
   find(text: string): void {
     this.search.set(text);
     this.page.set(1);
+  }
+
+  /** Toute la liste, quelle que soit la recherche à l'écran. */
+  async download(): Promise<void> {
+    if (this.downloading()) {
+      return;
+    }
+    const { id, number } = this.event();
+    this.downloading.set(true);
+    this.downloadError.set(null);
+    try {
+      saveBlob(await this.api.guestsFile(id), `inscrits-${number}.csv`);
+    } catch (error) {
+      this.downloadError.set(
+        `La liste n’a pas pu être téléchargée : ${await blobRefusalMessage(error)}`,
+      );
+    } finally {
+      this.downloading.set(false);
+    }
   }
 
   async offer(): Promise<void> {
@@ -248,13 +276,20 @@ function rowOf(guest: FolieEventGuestView, canWrite: boolean, canRefund: boolean
     tickets: guest.tickets.map((ticket) => ({
       ticket,
       label: `${ticket.code} · ${ticket.ticketTypeName.fr} · ${startLabel(ticket.startsAt)}`,
-      badge: ticket.given ? GIVEN_BADGE : TICKET_BADGES[ticket.state],
+      badge: badgeOf(ticket),
       holder:
         ticket.holder === null ? null : `Donné à ${ticket.holder.name} (${ticket.holder.email})`,
       attendee: ticket.attendee === null ? null : `Pour ${ticket.attendee.name}`,
       editable: canWrite && ticket.state === 'valid',
     })),
   };
+}
+
+function badgeOf({ given, resold, state }: FolieEventGuestTicketView): Badge {
+  if (given) {
+    return GIVEN_BADGE;
+  }
+  return resold ? RESOLD_BADGE : TICKET_BADGES[state];
 }
 
 function originOf({ kind, purchase }: FolieEventGuestView): string {

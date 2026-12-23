@@ -30,6 +30,8 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
   | "folie-event.offered"
   | "folie-event.transfer-offered"
   | "folie-event.transfer-accepted"
+  | "folie-event.ticket-resold"
+  | "folie-event.team-message"
 > = {
   "folie-event.tickets": {
     family: "order",
@@ -105,6 +107,20 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
       ...OCCASION,
       recipientName: `${SPECIMEN_MARK} — Paul Durand`,
       code: TICKET.code,
+      locale,
+    }),
+  },
+  "folie-event.ticket-resold": {
+    family: "order",
+    data: (locale) => ({ ...OCCASION, code: TICKET.code, refundCents: 1800, locale }),
+  },
+  "folie-event.team-message": {
+    family: "order",
+    data: (locale) => ({
+      ...OCCASION,
+      title: "EXEMPLE — Les portes ouvrent à 20 h",
+      message: "EXEMPLE — Les portes ouvrent une heure plus tôt que prévu.",
+      ticketsUrl: "https://exemple.invalid/billets#EXEMPLE",
       locale,
     }),
   },

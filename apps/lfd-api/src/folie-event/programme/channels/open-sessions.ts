@@ -1,6 +1,7 @@
 import type { LatePaymentPolicy } from "../event/domain/entities/event-payment.js";
 import type { Session } from "../event/domain/entities/session-list.js";
 import type { TicketType } from "../event/domain/entities/ticket-type-list.js";
+import type { ResaleSettings } from "../event/domain/value-objects/resale-settings.js";
 import type { VatRate } from "../event/domain/value-objects/vat-rate.js";
 import type { LocalizedText } from "../shared/domain/localized-text.js";
 
@@ -38,6 +39,8 @@ export interface OpenSession {
   readonly offerQuota: number | null;
   /** La durée d'une sélection, le sort d'un paiement tardif, le taux de l'événement. */
   readonly payment: OpenSessionPayment;
+  /** Comment les billets payés se revendent (`plan-e6.md`, § 6.1). */
+  readonly resale: ResaleSettings;
 }
 
 /**

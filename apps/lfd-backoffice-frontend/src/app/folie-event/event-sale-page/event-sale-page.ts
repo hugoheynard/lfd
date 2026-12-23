@@ -23,11 +23,13 @@ import {
 import { PermissionsStore } from '../../auth/permissions.store';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { FunnelCard } from '../funnel-card/funnel-card';
+import { PriceHistoryCard } from '../price-history-card/price-history-card';
 import { PromoCodesCard } from '../promo-codes-card/promo-codes-card';
 import { PublicationGapsCard } from '../publication-gaps-card/publication-gaps-card';
 import { RevenueSimulationCard } from '../revenue-simulation-card/revenue-simulation-card';
 import { SalePaymentCard } from '../sale-payment-card/sale-payment-card';
 import { SalePricesCard } from '../sale-prices-card/sale-prices-card';
+import { SalesCurveCard } from '../sales-curve-card/sales-curve-card';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -48,12 +50,14 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FunnelCard,
+    PriceHistoryCard,
     PromoCodesCard,
     PublicationGapsCard,
     RevenueSimulationCard,
     RouterLink,
     SalePaymentCard,
     SalePricesCard,
+    SalesCurveCard,
   ],
   templateUrl: './event-sale-page.html',
   styleUrl: './event-sale-page.scss',

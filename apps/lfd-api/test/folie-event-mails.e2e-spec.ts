@@ -170,8 +170,16 @@ describe("Folie Event — l'inscription et ses e-mails", () => {
         .post("/folie-event/admin/reminders/sweep")
         .set("x-lfc-recompute-token", TEST_RECOMPUTE_TOKEN)
         .expect(200);
-    expect((await sweep()).body).toEqual({ reminded: 1, forgottenRecipients: 0 });
-    expect((await sweep()).body).toEqual({ reminded: 0, forgottenRecipients: 0 });
+    expect((await sweep()).body).toEqual({
+      reminded: 1,
+      forgottenRecipients: 0,
+      closedListings: 0,
+    });
+    expect((await sweep()).body).toEqual({
+      reminded: 0,
+      forgottenRecipients: 0,
+      closedListings: 0,
+    });
     expect((await requests("folie-event.reminder")).map(({ to }) => to)).toEqual([sent.email]);
   });
 

@@ -1,4 +1,5 @@
 export type {
+  FolieEventLiveResaleView,
   FolieEventLiveSaleView,
   FolieEventLiveSessionView,
   FolieEventLiveTicketTypeView,
@@ -8,6 +9,7 @@ export type {
   FolieEventPublicText,
   FolieEventPublicTicketTypeView,
   FolieEventPublicVenueView,
+  FolieEventPublicPartnerView,
 } from "./public-event.js";
 export type {
   AnswerFolieEventAllergiesPayload,
@@ -55,3 +57,9 @@ export type {
   FolieEventTransferOfferView,
   FolieEventTransferPayload,
 } from "./transfer.js";
+export type {
+  FolieEventHoldResalePayload,
+  FolieEventListTicketPayload,
+  FolieEventPublicResaleView,
+  FolieEventResaleTerms,
+} from "./resale.js";

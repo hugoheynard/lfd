@@ -2,7 +2,7 @@ import type { PurchaseTicketTally } from "../purchase.js";
 import type { PurchaseState } from "../purchase.js";
 
 /** Pourquoi une commande est à rembourser. */
-export type RefundDueReason = "unfulfilled" | "tickets_cancelled";
+export type RefundDueReason = "unfulfilled" | "tickets_cancelled" | "resold";
 
 /** Une commande dont l'argent est à rendre, telle que l'équipe la lit. */
 export interface RefundDue {
@@ -19,11 +19,14 @@ export interface RefundDue {
   /** Ce qui reste à rendre, en centimes. */
   readonly dueCents: number;
   readonly overbooked: boolean;
+  /** L'annonce vendue dont le vendeur n'est pas encore remboursé : elle se relance. `null` hors revente. */
+  readonly resaleListingId: string | null;
 }
 
 /**
  * **« À rembourser »** (`plan-e4.md`, § 13, point 5) : les commandes payées sans
- * place à donner, et celles dont un billet payé a été annulé — tant qu'aucune
+ * place à donner, celles dont un billet payé a été annulé, et le vendeur de chaque
+ * billet revendu (`plan-e6.md`, § 6.5), une ligne par billet — tant qu'aucune
  * décision de remboursement ne les a rendus (`plan-e5.md`, § 6.2). Le mur est dans
  * la requête : la société de l'événement.
  */

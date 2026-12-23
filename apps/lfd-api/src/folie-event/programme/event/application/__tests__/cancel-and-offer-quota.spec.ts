@@ -1,3 +1,4 @@
+import { SetResaleSettingsCommand, SetResaleSettingsHandler } from "../set-resale-settings.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -44,6 +45,8 @@ function published(): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: null,
@@ -59,7 +62,9 @@ function published(): Event {
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     version: SEEN,
   });
 }
@@ -156,6 +161,7 @@ function scene() {
     quota: new SetOfferQuotaHandler(desk, events, clock),
     buyerRefund: new SetBuyerRefundHoursHandler(desk, events, clock),
     transfer: new SetTransferRulesHandler(desk, events, clock),
+    resale: new SetResaleSettingsHandler(desk, events, clock),
     sibil: new SetEventSibilHandler(desk, events, clock),
   };
 }
@@ -231,6 +237,32 @@ describe("Le remboursement demandé par l'acheteur (plan-e5, § 12.5)", () => {
     expect(journal.facts[0]).toMatchObject({
       type: "folie_event_event.buyer_refund_changed",
       payload: { number: "EV-2026-0001", buyerRefundHoursBefore: 48 },
+    });
+  });
+});
+
+describe("La revente des billets (plan-e6, § 6.1)", () => {
+  it("s'enregistre et se journalise ; rejouée aux mêmes réglages, ne s'écrit pas", async () => {
+    const { events, journal, resale } = scene();
+    const settings = {
+      price: "seller",
+      opens: "always",
+      closesMinutesBefore: 180,
+      feeCents: 150,
+    } as const;
+    await resale.execute(new SetResaleSettingsCommand("e1", settings, SEEN, "marie"));
+    await resale.execute(new SetResaleSettingsCommand("e1", settings, SEEN, "marie"));
+    expect(events.saved?.toPersistence().resale).toEqual(settings);
+    expect(journal.facts).toHaveLength(1);
+    expect(journal.facts[0]).toMatchObject({
+      type: "folie_event_event.resale_changed",
+      payload: {
+        number: "EV-2026-0001",
+        resalePrice: "seller",
+        resaleOpens: "always",
+        resaleClosesMinutesBefore: 180,
+        resaleFeeCents: 150,
+      },
     });
   });
 });

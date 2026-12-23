@@ -2,11 +2,16 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { RefundsDueReader, type RefundDue } from "../domain/ports/refunds-due.reader.js";
-import type { PurchaseTicketTally } from "../domain/purchase.js";
+import type { PurchaseSnapshot, PurchaseTicketTally } from "../domain/purchase.js";
 import { purchaseSnapshotOf } from "./purchase.mapper.js";
 
 /** Les billets annulés qui laissent de l'argent encaissé : par l'équipe, ou avec la soirée. */
 const REFUNDABLE_CANCELLATIONS = ["cancelled_by_team", "event_cancelled"];
+
+/** Revendu : l'argent dû à son vendeur se lit sur l'annonce, pas sur le billet. */
+const RESOLD = "resold";
+/** Une décision qui a déjà rendu toute la commande : plus rien n'est dû. */
+const WHOLE = { scope: "whole_purchase" };
 
 /** Un billet annulé dont l'argent reste encaissé : aucune décision ne l'a encore rendu. */
 const MONEY_STILL_KEPT = {
@@ -26,6 +31,39 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
   }
 
   async ofEvent(eventId: string, legalEntityId: string): Promise<readonly RefundDue[]> {
+    const due = [
+      ...(await this.cancelledOf(eventId, legalEntityId)),
+      ...(await this.resoldOf(eventId, legalEntityId)),
+    ];
+    return due.sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+  }
+
+  /** Le vendeur de chaque billet revendu qu'aucune décision n'a remboursé, au montant de l'annonce. */
+  private async resoldOf(eventId: string, legalEntityId: string): Promise<readonly RefundDue[]> {
+    const rows = await this.prisma.folieEventResaleListing.findMany({
+      where: {
+        eventId,
+        legalEntityId,
+        state: "sold",
+        refundDecision: { is: null },
+        ticket: { purchase: { is: { state: "paid", refundDecisions: { none: WHOLE } } } },
+      },
+      include: { ticket: { select: { purchase: true } } },
+      orderBy: [{ settledAt: "asc" }, { id: "asc" }],
+    });
+    return rows.flatMap(({ id, dueCents, ticket }) =>
+      ticket.purchase === null || dueCents === null
+        ? []
+        : dueOf(purchaseSnapshotOf(ticket.purchase), {
+            reason: "resold",
+            cancelledTickets: 1,
+            dueCents,
+            resaleListingId: id,
+          }),
+    );
+  }
+
+  private async cancelledOf(eventId: string, legalEntityId: string): Promise<readonly RefundDue[]> {
     const rows = await this.prisma.folieEventPurchase.findMany({
       where: {
         eventId,
@@ -42,27 +80,15 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
     });
     return rows.flatMap(({ tickets, ...row }) => {
       const purchase = purchaseSnapshotOf(row);
-      if (purchase.paidAt === null) {
-        return [];
-      }
-      return [
-        {
-          purchaseId: purchase.id,
-          name: purchase.name,
-          email: purchase.email,
-          totalCents: purchase.totalCents,
-          cardAccount: purchase.cardAccount,
-          state: purchase.state,
-          paidAt: purchase.paidAt,
-          reason: purchase.state === "paid_unfulfilled" ? "unfulfilled" : "tickets_cancelled",
-          cancelledTickets: tickets.length,
-          dueCents:
-            purchase.state === "paid_unfulfilled"
-              ? purchase.totalCents
-              : tickets.reduce((total, { printPriceCents }) => total + printPriceCents, 0),
-          overbooked: purchase.overbooked,
-        },
-      ];
+      const unfulfilled = purchase.state === "paid_unfulfilled";
+      return dueOf(purchase, {
+        reason: unfulfilled ? "unfulfilled" : "tickets_cancelled",
+        cancelledTickets: tickets.length,
+        dueCents: unfulfilled
+          ? purchase.totalCents
+          : tickets.reduce((total, { printPriceCents }) => total + printPriceCents, 0),
+        resaleListingId: null,
+      });
     });
   }
 
@@ -71,7 +97,32 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
     const tickets = this.prisma.folieEventTicket;
     return {
       cancelled: await tickets.count({ where: { ...mine, ...MONEY_STILL_KEPT } }),
+      resold: await tickets.count({
+        where: { ...mine, cancellationReason: RESOLD, refundLine: { is: null } },
+      }),
       valid: await tickets.count({ where: { ...mine, state: "valid" } }),
     };
   }
+}
+
+function dueOf(
+  purchase: PurchaseSnapshot,
+  owed: Pick<RefundDue, "reason" | "cancelledTickets" | "dueCents" | "resaleListingId">,
+): readonly RefundDue[] {
+  const { id, name, email, totalCents, cardAccount, state, paidAt, overbooked } = purchase;
+  return paidAt === null
+    ? []
+    : [
+        {
+          purchaseId: id,
+          name,
+          email,
+          totalCents,
+          cardAccount,
+          state,
+          paidAt,
+          overbooked,
+          ...owed,
+        },
+      ];
 }

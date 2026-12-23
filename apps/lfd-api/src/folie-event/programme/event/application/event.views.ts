@@ -38,6 +38,8 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
   return {
     ...eventSummaryView(record),
     text: event.text,
+    minimumAge: event.minimumAge,
+    entryConditions: event.entryConditions,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
@@ -48,7 +50,9 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
     transferAllowed: event.transferAllowed,
     transferInvitations: event.transferInvitations,
+    resale: event.resale,
     reportsToSibil: event.reportsToSibil,
+    partnerLogos: event.partnerLogos,
   };
 }
 

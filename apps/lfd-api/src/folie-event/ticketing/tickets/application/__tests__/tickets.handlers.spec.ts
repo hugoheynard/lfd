@@ -1,3 +1,11 @@
+import { EventNotices, type EventNotice } from "../../../../programme/channels/index.js";
+import {
+  Listings,
+  ListingsRead,
+  Ranks,
+  Resale,
+} from "../../../resale/application/__tests__/resale-doubles.js";
+import { TicketResaleViews } from "../../../resale/application/ticket-resale-views.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
 import {
@@ -66,6 +74,13 @@ function ticket(id: string, registrationId = "r1"): Ticket {
   });
 }
 
+/** La règle du moment, que le billet n'a pas imprimée. */
+class Notices extends EventNotices {
+  of(): Promise<EventNotice | null> {
+    return Promise.resolve({ minimumAge: 18, entryConditions: null, partnerLogos: [] });
+  }
+}
+
 /** « Mes billets » sur des ports doublés ; aucune cession tant qu'un test n'en pose pas. */
 function listing(reader: HolderTicketsReader, ready = true, transfers = new Transfers()) {
   const views = new TicketTransferViews(
@@ -78,6 +93,13 @@ function listing(reader: HolderTicketsReader, ready = true, transfers = new Tran
     new Signer(ready),
     reader,
     views,
+    new TicketResaleViews(
+      new Resale(),
+      new ListingsRead(new Listings()),
+      new Sessions([]),
+      new Ranks(),
+    ),
+    new Notices(),
     new FixedClock(NOW),
   );
 }

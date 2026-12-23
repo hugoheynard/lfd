@@ -6,6 +6,7 @@ import { linkAccount, paying, sellingEvent, settled } from "../folie-event-purch
 import { allowBuyerRefund, askRefund, purchaseAccess } from "../folie-event-refund-wishes-scene.js";
 import { body, register } from "../folie-event-registration-scene.js";
 import { READY, move, readyEvent } from "../folie-event-seats-scene.js";
+import { offerBody, offered, recipient } from "../folie-event-guests-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { OutboxRelay } from "../../src/platform/outbox/outbox-relay.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -25,6 +26,15 @@ async function managedCompany(ctx: E2eContext, siren: string): Promise<string> {
   const id = await company(ctx, `Société ${siren}`, siren);
   await manage(ctx, E2E_STAFF_ID, [id]);
   return id;
+}
+
+/** Une soirée en ligne et un invité : quelqu'un à qui écrire. */
+async function writtenTo(ctx: E2eContext, image: number) {
+  const legalEntityId = await managedCompany(ctx, "552100554");
+  const event = await readyEvent(ctx, legalEntityId, await poster(ctx, image));
+  await move(ctx, event.id, "publish", READY).expect(204);
+  await offered(ctx, event.id, offerBody(event, [recipient("ana@example.fr")]));
+  return event;
 }
 
 export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
@@ -126,6 +136,32 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
           reason: "press",
           note: "",
           recipients: [{ name: "Ana", email: "ana@example.fr", language: "fr", count: 2 }],
+        },
+      };
+    },
+  [routeKey("folie-event/ticketing/messages/http/admin-event-messages.controller.ts", "send")]:
+    async ({ ctx }) => {
+      const event = await writtenTo(ctx, 952);
+      return {
+        sub: STAFF,
+        path: `${ROOT}/events/${event.id}/messages`,
+        body: {
+          sessionId: event.sessionId,
+          fr: { subject: "Portes à 20 h", body: "Bonjour." },
+          en: null,
+        },
+      };
+    },
+  [routeKey("folie-event/ticketing/messages/http/admin-event-messages.controller.ts", "test")]:
+    async ({ ctx }) => {
+      const event = await writtenTo(ctx, 953);
+      return {
+        sub: STAFF,
+        path: `${ROOT}/events/${event.id}/messages/test`,
+        body: {
+          sessionId: event.sessionId,
+          fr: { subject: "Portes à 20 h", body: "Bonjour." },
+          en: null,
         },
       };
     },

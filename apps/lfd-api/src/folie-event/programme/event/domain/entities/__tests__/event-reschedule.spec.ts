@@ -45,6 +45,8 @@ function event(status: EventStatus, sessions: readonly Session[] = [S1]): Event 
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    minimumAge: null,
+    entryConditions: null,
     slug: "annees-80",
     opensAt: null,
     venueId: "v1",
@@ -75,7 +77,9 @@ function event(status: EventStatus, sessions: readonly Session[] = [S1]): Event 
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     version: SEEN,
   });
 }

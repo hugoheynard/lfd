@@ -2942,12 +2942,22 @@ export type {
   FolieEventTicketTypeView,
   PublishFolieEventEventsPayload,
   RescheduleFolieEventSessionPayload,
+  FolieEventResaleSettings,
   SetFolieEventBuyerRefundPayload,
+  SetFolieEventResalePayload,
   SetFolieEventSessionsPayload,
   SetFolieEventSibilPayload,
+  FolieEventPartnerLogo,
+  SetFolieEventPartnerLogosPayload,
   SetFolieEventTicketTypesPayload,
   SetFolieEventTransferPayload,
 } from "./folie-event/event.js";
+export type {
+  FolieEventResaleSaleView,
+  FolieEventResalesPageView,
+  FolieEventResaleState,
+  FolieEventResaleView,
+} from "./folie-event/resales.js";
 export type {
   DeclareFolieEventPromoCodePayload,
   FolieEventCardAccountsView,
@@ -2955,6 +2965,11 @@ export type {
   FolieEventFunnelStep,
   FolieEventFunnelTotalView,
   FolieEventFunnelView,
+  FolieEventPriceChangeSource,
+  FolieEventPriceChangeView,
+  FolieEventPriceHistoryView,
+  FolieEventSalesCurveView,
+  FolieEventSalesDayView,
   FolieEventLatePaymentPolicy,
   FolieEventPaymentMethod,
   FolieEventPaymentSettings,
@@ -2970,6 +2985,12 @@ export type {
   SetFolieEventPaymentPayload,
   SetFolieEventPriceStepsPayload,
 } from "./folie-event/sales.js";
+export type {
+  FolieEventMessageAudienceView,
+  FolieEventMessageText,
+  FolieEventSentMessageView,
+  WriteFolieEventMessagePayload,
+} from "./folie-event/messages.js";
 export type { CardAccountEntityView, CardAccountView } from "./card-accounts.js";
 export type {
   ChangeFolieEventRecurringEventPayload,
@@ -3036,6 +3057,7 @@ export type {
 export type {
   FolieEventReportPresence,
   FolieEventReportPresenceFigures,
+  FolieEventReportResales,
   FolieEventReportRateFigures,
   FolieEventReportRateRevenue,
   FolieEventReportRevenue,

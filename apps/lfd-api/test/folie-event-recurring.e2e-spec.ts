@@ -175,7 +175,8 @@ describe("Folie Event — les rendez-vous", () => {
   it("montre toutes les dates avant de les créer, puis les prépare, complètes", async () => {
     const image = await poster(ctx, 941);
     const [disco, rock] = [await theme("Disco", image), await theme("Rock")];
-    const id = await recurring({ themeIds: [disco, rock] });
+    const rules = { minimumAge: 18, entryConditions: { fr: "Tenue correcte" } };
+    const id = await recurring({ themeIds: [disco, rock], ...rules });
     const before = await calendar(id);
     expect(before.days.map((view) => [view.day, view.theme?.name, view.date])).toEqual(
       Array.from({ length: WEEKS }, (_, i) => [day(i), i % 2 === 0 ? "Disco" : "Rock", null]),
@@ -185,6 +186,7 @@ describe("Folie Event — les rendez-vous", () => {
 
     const first = await event(await dateId(id, FIRST));
     expect(first).toMatchObject({
+      ...rules,
       slug: `les-jeudis-${FIRST}`,
       status: "draft",
       version: 1,
@@ -207,6 +209,21 @@ describe("Folie Event — les rendez-vous", () => {
       "Disco",
       "Rock",
     ]);
+  });
+
+  it("un âge changé après coup suit sur chaque date préparée, et au journal", async () => {
+    const id = await recurring({ minimumAge: 16, entryConditions: { fr: "Tenue correcte" } });
+    await prepare(id, 1).expect(204);
+    const over = { minimumAge: 18, entryConditions: null };
+    expect((await change(id, over, await preview(id, 1, over))).status).toBe(204);
+    expect(await event(await dateId(id, day(1)))).toMatchObject(over);
+    const [fact] = await facts("changed");
+    expect(fact?.payload).toMatchObject({
+      changes: {
+        minimumAge: { from: 16, to: 18 },
+        entryConditions: { from: { fr: "Tenue correcte" }, to: null },
+      },
+    });
   });
 
   it("saute puis reprend : le même événement, le même numéro, ranimé", async () => {

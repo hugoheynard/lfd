@@ -1,3 +1,5 @@
+import type { PartnerLogo } from "../value-objects/partner-logos.js";
+import type { ResaleSettings } from "../value-objects/resale-settings.js";
 import type { EventDetails } from "./event-details.js";
 import type { Standing } from "./event-lifecycle.js";
 import type { EventOrigin } from "./event-origin.js";
@@ -29,8 +31,12 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly transferAllowed: boolean;
   /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
   readonly transferInvitations: boolean;
+  /** Comment les billets payés se revendent ; fermée par défaut. */
+  readonly resale: ResaleSettings;
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
+  /** Les partenaires affichés, dans l'ordre. */
+  readonly partnerLogos: readonly PartnerLogo[];
   readonly version: number;
 }
 
@@ -42,7 +48,7 @@ export function fromSnapshot(row: EventSnapshot): {
   const { id, number, legalEntityId, sessions, ticketTypes, payment, version, origin, ...rest } =
     row;
   const { offerQuota, buyerRefundHoursBefore, reportsToSibil, ...others } = rest;
-  const { transferAllowed, transferInvitations, ...described } = others;
+  const { transferAllowed, transferInvitations, resale, partnerLogos, ...described } = others;
   const { status, cancellationReason, archiveReason, ...details } = described;
   return {
     identity: { id, number, legalEntityId },
@@ -54,7 +60,9 @@ export function fromSnapshot(row: EventSnapshot): {
       buyerRefundHoursBefore,
       transferAllowed,
       transferInvitations,
+      resale,
       reportsToSibil,
+      partnerLogos,
       version,
     },
   };
@@ -75,7 +83,9 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     buyerRefundHoursBefore: state.buyerRefundHoursBefore,
     transferAllowed: state.transferAllowed,
     transferInvitations: state.transferInvitations,
+    resale: state.resale,
     reportsToSibil: state.reportsToSibil,
+    partnerLogos: state.partnerLogos,
     version: state.version,
   };
 }

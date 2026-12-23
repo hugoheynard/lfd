@@ -80,6 +80,11 @@ export class RefundsService {
     return this.api.post([PURCHASES, purchaseId, 'refunded-by-hand'], {});
   }
 
+  /** Le vendeur d'un billet revendu : le montant est celui de la revente. Déjà fait, rien ne repart. */
+  retryResale(listingId: string): Promise<void> {
+    return this.api.post(['resales', listingId, 'refund'], {});
+  }
+
   refundPreview(purchaseId: string): Promise<FolieEventRefundPreviewView> {
     return this.api.get([PURCHASES, purchaseId, 'refund-preview']);
   }

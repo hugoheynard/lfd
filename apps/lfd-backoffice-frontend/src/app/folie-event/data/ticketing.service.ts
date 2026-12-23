@@ -3,6 +3,11 @@ import type {
   AttributeFolieEventTicketPayload,
   CancelFolieEventTicketPayload,
   FolieEventGuestsPageView,
+  FolieEventResalesPageView,
+  FolieEventCreatedView,
+  FolieEventMessageAudienceView,
+  FolieEventSentMessageView,
+  WriteFolieEventMessagePayload,
   FolieEventOfferedTicketsView,
   FolieEventOfferReportView,
   FolieEventSeatsView,
@@ -43,6 +48,22 @@ export class TicketingService {
     });
   }
 
+  /** Tous les inscrits, un billet par ligne. */
+  guestsFile(eventId: string): Promise<Blob> {
+    return this.api.file([EVENTS, eventId, 'guests', 'export']);
+  }
+
+  /** Les reventes : celles en vente d'abord, puis les plus récentes. */
+  resales(
+    eventId: string,
+    { offset, limit }: { readonly offset: number; readonly limit: number },
+  ): Promise<FolieEventResalesPageView> {
+    return this.api.get([EVENTS, eventId, 'resales'], {
+      offset: String(offset),
+      limit: String(limit),
+    });
+  }
+
   /** Tout ou rien, sous la clé d'intention du geste : un double clic n'offre pas deux fois. */
   offer(
     eventId: string,
@@ -50,6 +71,33 @@ export class TicketingService {
     intentKey: string,
   ): Promise<FolieEventOfferedTicketsView> {
     return this.api.send([EVENTS, eventId, 'offered-tickets'], payload, intentKey);
+  }
+
+  /** Les messages déjà partis aux inscrits, le plus récent d'abord. */
+  messages(eventId: string): Promise<readonly FolieEventSentMessageView[]> {
+    return this.api.get([EVENTS, eventId, 'messages']);
+  }
+
+  messageAudience(eventId: string, sessionId: string): Promise<FolieEventMessageAudienceView> {
+    return this.api.get([EVENTS, eventId, 'messages', 'audience'], { sessionId });
+  }
+
+  /** Sous la clé d'intention du geste : un double clic n'écrit pas deux fois à tout le monde. */
+  sendMessage(
+    eventId: string,
+    payload: WriteFolieEventMessagePayload,
+    intentKey: string,
+  ): Promise<FolieEventCreatedView> {
+    return this.api.create([EVENTS, eventId, 'messages'], payload, intentKey);
+  }
+
+  /** À l'adresse de sa propre fiche. */
+  testMessage(
+    eventId: string,
+    payload: WriteFolieEventMessagePayload,
+    intentKey: string,
+  ): Promise<void> {
+    return this.api.send([EVENTS, eventId, 'messages', 'test'], payload, intentKey);
   }
 
   offerReport(eventId: string): Promise<FolieEventOfferReportView> {

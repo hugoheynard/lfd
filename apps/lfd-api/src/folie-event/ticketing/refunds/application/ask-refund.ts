@@ -10,6 +10,7 @@ import { standingFrom } from "../../tickets/domain/ticket-lineage.js";
 import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
 import { isHeldBy } from "../../tickets/domain/ticket-holder.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
+import { LiveListings } from "../../resale/application/live-listings.js";
 import { TicketTransferRepository } from "../../transfer/domain/ports/ticket-transfer.repository.js";
 import { RefundWishRepository } from "../domain/ports/refund-wish.repository.js";
 import { RefundWish } from "../domain/refund-wish.js";
@@ -53,6 +54,7 @@ export class AskRefundHandler implements ICommandHandler<AskRefundCommand, void>
     private readonly wished: WishedTickets,
     private readonly wishes: RefundWishRepository,
     private readonly transfers: TicketTransferRepository,
+    private readonly listings: LiveListings,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
@@ -63,6 +65,7 @@ export class AskRefundHandler implements ICommandHandler<AskRefundCommand, void>
    * @throws {RefundWishForGivenTicketError} un billet reçu : l'argent est à qui l'a payé.
    * @throws {RefundWishForGivenAwayTicketError} un billet donné, sans report depuis.
    * @throws {RefundWishForUnpaidTicketError} un billet gratuit ou offert.
+   * @throws {TicketForSaleError} en vente : le retirer d'abord.
    * @throws {BuyerRefundNotOfferedError} l'événement ne le permet pas.
    * @throws {TicketAlreadyUsedError} le billet est entré.
    * @throws {RefundWishTicketClosedError} le billet est déjà annulé ou remboursé.
@@ -95,6 +98,7 @@ export class AskRefundHandler implements ICommandHandler<AskRefundCommand, void>
       if ((await this.wishes.pendingOfTicket(judged.ticket.id)) !== null) {
         return;
       }
+      await this.listings.refuseIfForSale(judged.row, event.resale, at);
       const wish = RefundWish.ask({
         id: this.ids.next(),
         ticket: judged.ticket,

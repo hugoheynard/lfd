@@ -8,11 +8,13 @@ import {
   SendRemindersCommand,
   type FolieEventReminderSweepReport,
 } from "../application/send-reminders.js";
+import { CloseEndedListingsCommand } from "../../resale/application/close-ended-listings.js";
 import { ForgetTransferRecipientsCommand } from "../../transfer/application/forget-transfer-recipients.js";
 
-/** Les rappels demandés, et les destinataires oubliés d'offres jamais acceptées. */
+/** Les rappels demandés, les destinataires oubliés d'offres jamais acceptées, les reventes finies. */
 export interface FolieEventReminderSweepView extends FolieEventReminderSweepReport {
   readonly forgottenRecipients: number;
+  readonly closedListings: number;
 }
 
 /**
@@ -31,7 +33,7 @@ export class ReminderSweepController {
 
   @Post()
   @Idempotent(
-    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>` ; oublier un destinataire deux fois ne trouve plus rien",
+    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>` ; oublier un destinataire deux fois ne trouve plus rien, fermer une annonce non plus",
   )
   @HttpCode(200)
   async sweep(): Promise<FolieEventReminderSweepView> {
@@ -42,6 +44,9 @@ export class ReminderSweepController {
       ForgetTransferRecipientsCommand,
       number
     >(new ForgetTransferRecipientsCommand());
-    return { ...report, forgottenRecipients };
+    const closedListings = await this.commands.execute<CloseEndedListingsCommand, number>(
+      new CloseEndedListingsCommand(),
+    );
+    return { ...report, forgottenRecipients, closedListings };
   }
 }

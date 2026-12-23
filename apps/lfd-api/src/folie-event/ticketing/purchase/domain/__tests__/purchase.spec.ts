@@ -1,6 +1,7 @@
 import {
   NoCardAccountForEventError,
   NothingToRefundError,
+  ResoldTicketsRemainError,
   ValidTicketsRemainError,
   PurchaseWithoutPriceError,
 } from "../purchase-errors.js";
@@ -86,6 +87,19 @@ describe("Purchase (plan-e4 § 5.3)", () => {
       ValidTicketsRemainError,
     );
     expect(paid.snapshot().state).toBe("paid");
+  });
+
+  /** Régression : le vendeur d'un billet revendu sortait de « À rembourser » sans son argent. */
+  it("un billet revendu pas encore remboursé et un autre billet dû : refusé, seul il se dit", () => {
+    const paid = opened();
+    paid.settle(LATER, "fulfilled");
+    expect(() => paid.refundByHand("marie", LATER, { cancelled: 1, valid: 0, resold: 1 })).toThrow(
+      ResoldTicketsRemainError,
+    );
+    expect(() => paid.refundByHand("marie", LATER, { cancelled: 0, valid: 0, resold: 2 })).toThrow(
+      ResoldTicketsRemainError,
+    );
+    expect(paid.refundByHand("marie", LATER, { cancelled: 0, valid: 0, resold: 1 })).toBe(true);
   });
 
   it("refuse le remboursement d'une commande qui n'a rien à rendre", () => {

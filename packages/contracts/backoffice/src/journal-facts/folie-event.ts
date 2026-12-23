@@ -124,6 +124,8 @@ export const FOLIE_EVENT_FACTS = {
       opensAt: instant().nullable(),
       venue: z.string().nullable(),
       theme: z.string().nullable(),
+      minimumAge: count().nullable(),
+      entryConditions: localizedText().nullable(),
     }),
   }),
   "folie_event_event.sessions_changed": onLines(),
@@ -162,12 +164,30 @@ export const FOLIE_EVENT_FACTS = {
     transferAllowed: z.boolean(),
     transferInvitations: z.boolean(),
   }),
+  /** Comment les billets payés se revendent (`plan-e6.md`, § 6.1), après le geste. */
+  "folie_event_event.resale_changed": onEvent({
+    resalePrice: z.enum(["current", "paid", "seller"]).nullable(),
+    resaleOpens: z.enum(["sold_out", "always"]),
+    resaleClosesMinutesBefore: count(),
+    resaleFeeCents: cents(),
+  }),
   /**
    * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).
    */
   "folie_event_event.sibil_changed": onEvent({
     reportsToSibil: z.boolean(),
+  }),
+  /** Les partenaires affichés, avant et après, en mots. */
+  /** Un message parti aux inscrits d'une séance : son objet, jamais à qui. */
+  "folie_event_event.message_sent": onRecord({
+    messageId: z.string().min(1),
+    subject: z.string().min(1),
+    addresses: count(),
+  }),
+  "folie_event_event.partner_logos_changed": onEvent({
+    from: z.array(z.string()),
+    to: z.array(z.string()),
   }),
   /**
    * L'échelle de prix d'un tarif (`plan-e4.md`, § 5.5) : ses marches avant et
@@ -192,6 +212,8 @@ export const FOLIE_EVENT_FACTS = {
       doorsMinutesBefore: minutes(),
       capacity: count(),
       opensMinutesBefore: minutes().nullable(),
+      minimumAge: count().nullable(),
+      entryConditions: localizedText().nullable(),
       themes: z.string().nullable(),
       ticketTypes: z.string().nullable(),
       payment: z.string(),
@@ -248,7 +270,7 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_purchase.unfulfilled": onRecord({
     eventId: z.string().min(1),
     totalCents: cents(),
-    reason: z.enum(["no_seat", "event_cancelled", "session_removed"]),
+    reason: z.enum(["no_seat", "event_cancelled", "session_removed", "resale_gone"]),
   }),
   /** L'équipe a remboursé la commande dans le tableau de bord du prestataire (§ 13, point 5). */
   "folie_event_purchase.refunded_by_hand": onRecord({
@@ -270,6 +292,7 @@ export const FOLIE_EVENT_FACTS = {
       "team_gesture",
       "paid_unfulfilled",
       "buyer_request",
+      "resold",
       "event_cancelled",
       "rescheduled_refund",
     ]),

@@ -1,3 +1,14 @@
+import {
+  Listings,
+  liveListings,
+  StockLocks,
+} from "../../../resale/application/__tests__/resale-doubles.js";
+import { PurchaseLocks } from "../../../purchase/application/purchase-locks.js";
+import {
+  Locks,
+  PurchaseRows,
+  Purchases,
+} from "../../../purchase/application/__tests__/purchase-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -62,11 +73,15 @@ function teamScene(at = NOW, companies: readonly string[] = ["arcs"]) {
   const journal = new RecordingJournal();
   const desk = new GuestDesk(new Scopes(companies), new Names(), journal, new DirectUnitOfWork());
   const { mails, mail } = folieEventMails(new Keys(), new Signer());
+  const purchases = new Purchases(log);
   const handler = new CancelTicketByTeamHandler(
     desk,
     tickets,
     new Sessions(log, openSession()),
+    new PurchaseLocks(new PurchaseRows(purchases), new Locks(log), purchases),
+    liveListings(),
     stock,
+    new StockLocks(log),
     new HoldersFromTickets(tickets),
     mails,
     new FixedClock(at),
@@ -102,7 +117,7 @@ describe("CancelTicketByTeamHandler — l'équipe annule un billet", () => {
   it("avant la séance : annulé, la place revient, le geste se journalise sans nommer qui le tient", async () => {
     const { log, stock, journal, cancel } = teamScene();
     await cancel();
-    expect(log).toEqual(["séance lue", "billet annulé", "places rendues"]);
+    expect(log).toEqual(["séance lue", "jauge verrouillée", "billet annulé", "places rendues"]);
     expect(stock.taken).toBe(1);
     expect(journal.facts).toEqual([
       {
@@ -172,7 +187,13 @@ describe("CancelledEventTickets — les billets d'une soirée annulée", () => {
     tickets.rows[2]?.returnByHolder(NOW, STARTS);
     stock.taken = 3;
     const { mails, mail } = folieEventMails(new Keys(), new Signer());
-    const port = new CancelledEventTickets(tickets, stock, new HoldersFromTickets(tickets), mails);
+    const port = new CancelledEventTickets(
+      tickets,
+      new Listings(),
+      stock,
+      new HoldersFromTickets(tickets),
+      mails,
+    );
     return { log, tickets, stock, port, mail };
   }
 

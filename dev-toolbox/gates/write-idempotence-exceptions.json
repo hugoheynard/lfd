@@ -26,6 +26,12 @@
       "verified": "2026-12-23"
     },
     {
+      "route": "apps/lfd-api/src/folie-event/ticketing/resale/http/public-resale.controller.ts#list",
+      "effects": ["creates"],
+      "reason": "une seule annonce vivante par billet : resale_listing_one_listed_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée au même prix, rien ne s'écrit (folie-event-resale.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
       "route": "apps/lfd-api/src/folie-event/ticketing/refunds/http/public-refund-wishes.controller.ts#ask",
       "effects": ["creates"],
       "reason": "une seule demande en attente par billet : refund_wish_one_pending_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée, la demande en attente est trouvée et rien ne s'écrit",
@@ -480,6 +486,12 @@
       "effects": ["creates"],
       "reason": "route publique, sans acteur : une seule sélection non close par adresse et par événement (selection_one_unclosed_per_email, folie_event.selection) ; rejouée, la seconde se heurte à l'index et est refusée (409) avant tout secret montré",
       "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#holdResale",
+      "effects": ["creates"],
+      "reason": "comme #hold : un rejeu garde d'autres billets en revente, borné par le plafond par adresse jugé sous verrou (heldElsewhereUnderLock) et par l'échéance unique de la sélection, qui rend tout ; un même billet n'est jamais tenu deux fois (seat_hold_one_per_listing, unicité partielle en SQL)",
+      "verified": "2026-12-23"
     },
     {
       "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#hold",

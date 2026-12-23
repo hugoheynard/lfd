@@ -9,6 +9,7 @@ const FIGURES: EventReportFigures = {
   free: NONE,
   reissued: 2,
   refundedTickets: 1,
+  resales: { count: 0, soldCents: 0, dueCents: 0 },
   presence: { ticketEntries: 4, walkIns: 2, exits: 1 },
   rates: [
     { vatRatePercent: 5.5, collectedCents: 4500, refundDecidedCents: 1500 },
@@ -59,6 +60,7 @@ describe("eventReportOf — le bilan d'un événement", () => {
       free: NONE,
       reissued: 2,
       refunded: 1,
+      resold: { count: 0, soldCents: 0, dueCents: 0 },
     });
   });
 });

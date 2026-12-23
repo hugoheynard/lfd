@@ -5,6 +5,7 @@ import type {
   SubjectPaymentRole,
 } from "../../../../payment/channels/subjects/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { ResoldTickets } from "../../resale/application/resold-tickets.js";
 import { SelectionRepository } from "../../selection/domain/ports/selection.repository.js";
 import { holdsAtPaidPrice } from "../../selection/domain/promo-use.js";
 import type { Selection } from "../../selection/domain/selection.js";
@@ -31,6 +32,9 @@ import { PurchaseRefusal } from "./purchase-refusal.js";
  * - gardes en cours de paiement : converties avec l'utilisation du code,
  *   billets émis au prix payé (remise comprise) et au taux figés, le rang de
  *   l'échelle monte de ces places ;
+ * - un billet en revente qui n'est plus à vendre : `refused` pour toute la
+ *   commande, places ordinaires comprises (`plan-e6.md`, § 6.4). Jugé avant
+ *   toute écriture ; sinon l'ancien billet rend sa place et n'entre plus ;
  * - gardes déjà rendues : le paiement tardif ({@link LatePayment}).
  *
  * Des billets émis, le fait `folie_event_purchase.paid` part avec eux : la
@@ -42,6 +46,7 @@ export class PurchaseFulfilment {
     private readonly locks: PurchaseLocks,
     private readonly selections: SelectionRepository,
     private readonly issuer: PurchaseIssuer,
+    private readonly resold: ResoldTickets,
     private readonly late: LatePayment,
     private readonly refusal: PurchaseRefusal,
     private readonly purchases: PurchaseRepository,
@@ -73,6 +78,10 @@ export class PurchaseFulfilment {
       }
       return this.funnel.paid(selection.snapshot(), outcome);
     }
+    const resold = await this.resold.judge(paying);
+    if (resold === null) {
+      return this.refusal.refuse({ purchase, event, selection, at, reason: "resale_gone" });
+    }
     const prepared = await this.issuer.prepare(
       purchase.snapshot(),
       holdsAtPaidPrice(paying, promo),
@@ -81,9 +90,11 @@ export class PurchaseFulfilment {
     if (prepared === null) {
       return this.refusal.refuse({ purchase, event, selection, at, reason: "session_removed" });
     }
+    await this.resold.leave(resold, purchase.snapshot().legalEntityId, paying);
     await this.issuer.recordSold(purchase.snapshot(), prepared);
     selection.convert();
     await this.selections.save(selection);
+    await this.resold.cancel(resold, purchase.id, at);
     await this.issuer.issue(purchase.snapshot(), prepared);
     purchase.settle(at, "fulfilled");
     await this.purchases.save(purchase);

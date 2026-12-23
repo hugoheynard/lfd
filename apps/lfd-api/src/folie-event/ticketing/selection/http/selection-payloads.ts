@@ -1,5 +1,6 @@
 import type {
   FolieEventBillingPayload,
+  FolieEventHoldResalePayload,
   FolieEventHoldSeatsPayload,
   FolieEventOpenSelectionPayload,
   FolieEventPromoCodePayload,
@@ -35,6 +36,15 @@ export const holdSeatsSchema = z.strictObject({
 }) satisfies z.ZodType<FolieEventHoldSeatsPayload>;
 
 export type HoldSeatsPayload = z.infer<typeof holdSeatsSchema>;
+
+/** Un tarif à la fois : la file des annonces est par tarif. */
+export const holdResaleSchema = z.strictObject({
+  sessionId: z.string().min(1),
+  ticketTypeId: z.string().min(1),
+  count: z.number().int().min(1),
+}) satisfies z.ZodType<FolieEventHoldResalePayload>;
+
+export type HoldResalePayload = z.infer<typeof holdResaleSchema>;
 
 /** Les lettres telles que tapées : la casse et les espaces autour ne comptent pas. */
 export const applyPromoCodeSchema = z.strictObject({

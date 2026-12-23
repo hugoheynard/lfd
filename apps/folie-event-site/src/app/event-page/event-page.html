@@ -15,6 +15,7 @@
     @if (evening.text; as text) {
       <p class="text">{{ text.fr }}</p>
     }
+    <app-entry-rules [minimumAge]="evening.minimumAge" [conditions]="evening.entryConditions" />
     @if (status() === 'cancelled') {
       <fold-callout variant="alert" announce>Cette soirée est annulée.</fold-callout>
     } @else if (status() === 'paused') {
@@ -75,6 +76,43 @@
             </li>
           }
         </ul>
+        @if (resales().length > 0) {
+          <section data-resales>
+            <h3>Billets revendus par d’autres clients</h3>
+            <p>
+              Vous recevez un billet neuf, à votre nom. Le premier mis en vente part le premier.
+            </p>
+            <ul>
+              @for (resale of resales(); track resale.id) {
+                <li>
+                  <span class="name">
+                    {{ resale.name }}
+                    <small
+                      >{{ resale.available }} disponible{{ resale.available > 1 ? 's' : '' }}</small
+                    >
+                  </span>
+                  <span class="price">
+                    @if (resale.from) {
+                      à partir de
+                    }
+                    {{ resale.price }}
+                  </span>
+                  <fold-number-input
+                    class="count"
+                    integer
+                    controls="outside"
+                    align="center"
+                    [ariaLabel]="'Nombre de billets revendus : ' + resale.name"
+                    [min]="0"
+                    [max]="resale.most"
+                    [value]="resale.count"
+                    (valueChange)="setCount(resaleKey(resale.id), $event)"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
         @if (saleFailed()) {
           <fold-callout variant="alert" announce>
             Les prix ne s’affichent pas pour l’instant.
@@ -101,6 +139,7 @@
         }
       </div>
     </fold-card>
+    <app-partner-logos [partners]="evening.partners" />
   </main>
 } @else if (event().kind === 'missing') {
   <app-missing-page />

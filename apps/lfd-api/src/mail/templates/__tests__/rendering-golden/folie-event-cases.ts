@@ -23,6 +23,8 @@ export const FOLIE_EVENT_CASES: Pick<
   | "folie-event.offered"
   | "folie-event.transfer-offered"
   | "folie-event.transfer-accepted"
+  | "folie-event.ticket-resold"
+  | "folie-event.team-message"
 > = {
   "folie-event.tickets": {
     registration: {
@@ -128,5 +130,32 @@ export const FOLIE_EVENT_CASES: Pick<
   },
   "folie-event.transfer-accepted": {
     only: { ...OCCASION, recipientName: "Paul Durand", code: TICKET.code, locale: "fr" },
+  },
+  "folie-event.ticket-resold": {
+    only: { ...OCCASION, code: TICKET.code, refundCents: 1800, locale: "fr" },
+    withoutVenue: {
+      ...OCCASION,
+      venueName: null,
+      code: TICKET.code,
+      refundCents: 1850,
+      locale: "en",
+    },
+  },
+  "folie-event.team-message": {
+    only: {
+      ...OCCASION,
+      title: "Les portes ouvrent à 20 h",
+      message: "Bonjour,\n\nLes portes ouvrent une heure plus tôt.\nÀ samedi !",
+      ticketsUrl: "https://exemple.invalid/billets#EXEMPLE",
+      locale: "fr",
+    },
+    textIsText: {
+      ...OCCASION,
+      venueName: null,
+      title: "Doors <b>open</b> at 8 pm",
+      message: "<script>alert(1)</script> {event} & more",
+      ticketsUrl: "",
+      locale: "en",
+    },
   },
 };

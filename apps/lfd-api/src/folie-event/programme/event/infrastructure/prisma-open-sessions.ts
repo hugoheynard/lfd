@@ -56,6 +56,7 @@ export class PrismaOpenSessions extends OpenSessions {
         holdMinutes: event.payment.holdMinutes,
         latePaymentPolicy: event.payment.latePaymentPolicy,
       },
+      resale: event.resale,
     };
   }
 

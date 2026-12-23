@@ -6,11 +6,17 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { SetEventSibilCommand } from "../application/set-event-sibil.js";
-import { sibilSchema, type SibilBody } from "./event-declaration-payloads.js";
+import { SetPartnerLogosCommand } from "../application/set-partner-logos.js";
+import {
+  partnerLogosSchema,
+  sibilSchema,
+  type PartnerLogosBody,
+  type SibilBody,
+} from "./event-declaration-payloads.js";
 
 /**
- * Ce qu'un événement déclare hors de la maison : aujourd'hui, s'il relève de
- * SIBIL (`plan-e5.md`, § 12.2 q14). Adresse : `/folie-event/admin/events`.
+ * Ce qu'un événement dit hors de la maison : s'il relève de SIBIL
+ * (`plan-e5.md`, § 12.2 q14), et les partenaires qu'il affiche. Adresse : `/folie-event/admin/events`.
  */
 @Controller("admin/events")
 @AdminSurface("folie_event_programme")
@@ -28,6 +34,20 @@ export class AdminEventDeclarationsController {
   ): Promise<void> {
     await this.commands.execute<SetEventSibilCommand, void>(
       new SetEventSibilCommand(id, body.reportsToSibil, body.version, staffUserId),
+    );
+  }
+
+  /** Les partenaires affichés sur la page et avec les billets, dans l'ordre. */
+  @Put(":id/partner-logos")
+  @HttpCode(204)
+  @Idempotent("pose une liste : rejouée, la même liste ne s'écrit ni ne se journalise")
+  async setPartnerLogos(
+    @Param("id") id: string,
+    @Body(new ZodBody(partnerLogosSchema)) body: PartnerLogosBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetPartnerLogosCommand, void>(
+      new SetPartnerLogosCommand(id, body.partnerLogos, body.version, staffUserId),
     );
   }
 }

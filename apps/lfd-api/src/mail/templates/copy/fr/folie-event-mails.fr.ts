@@ -128,4 +128,28 @@ export const FOLIE_EVENT_MAILS_FR: FolieEventMailsCopy = {
     whereLabel: "Où",
     footer: "Une question ? Répondez simplement à cet e-mail.",
   },
+  "folie-event.ticket-resold": {
+    kicker: "Billet vendu",
+    subject: "Votre billet est vendu — {event}",
+    title: "Votre billet est vendu.",
+    intro:
+      "Bonjour,\n\nVotre billet {code} a été acheté par quelqu'un d'autre : il ne permet plus d'entrer.",
+    refund:
+      "Nous rendons {amount} sur la carte qui l'a payé. Selon votre banque, le montant apparaît sous quelques jours.",
+    others: "Si vous avez d'autres billets, ils restent valables.",
+    whenLabel: "Quand",
+    whereLabel: "Où",
+    footer: "Une question ? Répondez simplement à cet e-mail.",
+  },
+  "folie-event.team-message": {
+    kicker: "Un message de l'organisateur",
+    subject: "{title} — {event}",
+    title: "{title}",
+    message: "{message}",
+    cta: "Voir mes billets",
+    whenLabel: "Quand",
+    whereLabel: "Où",
+    footer:
+      "Vous recevez cet e-mail parce que vous avez un billet pour cette soirée. Une question ? Répondez simplement à cet e-mail.",
+  },
 };

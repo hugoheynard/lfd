@@ -2,6 +2,7 @@ import {
   InvalidPurchaseError,
   NoCardAccountForEventError,
   NothingToRefundError,
+  ResoldTicketsRemainError,
   ValidTicketsRemainError,
   PurchaseWithoutPriceError,
 } from "./purchase-errors.js";
@@ -11,6 +12,8 @@ export interface PurchaseTicketTally {
   /** Annulés, leur argent encore encaissé. */
   readonly cancelled: number;
   readonly valid: number;
+  /** Revendus, leur vendeur pas encore remboursé par la revente ; absent : aucun. */
+  readonly resold?: number;
 }
 
 /**
@@ -194,19 +197,25 @@ export class Purchase {
    * @returns `false` : déjà remboursée, rien ne change.
    * @throws {NothingToRefundError} rien n'est à rendre.
    * @throws {ValidTicketsRemainError} un billet payé est encore valide.
+   * @throws {ResoldTicketsRemainError} un vendeur attend encore l'argent d'un billet
+   *   revendu, et un autre billet est dû : dire tout rendu ferait oublier l'un des deux.
    */
   refundByHand(staffUserId: string, at: Date, tickets: PurchaseTicketTally): boolean {
     if (this.state.state === "refunded_by_hand") {
       return false;
     }
+    const { resold = 0 } = tickets;
     const due =
       this.state.state === "paid_unfulfilled" ||
-      (this.state.state === "paid" && tickets.cancelled > 0);
+      (this.state.state === "paid" && tickets.cancelled + resold > 0);
     if (!due) {
       throw new NothingToRefundError();
     }
     if (tickets.valid > 0) {
       throw new ValidTicketsRemainError(tickets.valid);
+    }
+    if (resold > 0 && resold + tickets.cancelled > 1) {
+      throw new ResoldTicketsRemainError(resold);
     }
     this.state = {
       ...this.state,

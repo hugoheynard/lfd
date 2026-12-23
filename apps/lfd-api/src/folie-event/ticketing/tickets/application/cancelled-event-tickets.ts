@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import type { CancelledEvent } from "../../../programme/channels/index.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
+import { ResaleListingRepository } from "../../resale/domain/ports/resale-listing.repository.js";
 import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
 import { HolderTicketsReader } from "../domain/ports/holder-tickets.reader.js";
 import { audienceOf } from "../domain/ticket-audience.js";
@@ -17,12 +18,14 @@ import { TicketRepository } from "../domain/ports/ticket.repository.js";
  * appel a réellement annulés rendent leur place — un porteur ou l'équipe qui
  * l'aurait annulé juste avant l'a déjà rendue. Chaque détenteur dont un
  * billet vient d'être annulé reçoit `folie-event.event-cancelled`
- * (`fe.event-cancelled:<détenteur>`), demandé dans la même transaction.
+ * (`fe.event-cancelled:<détenteur>`), demandé dans la même transaction. Plus
+ * aucun billet de la soirée n'est en vente, payé compris.
  */
 @Injectable()
 export class CancelledEventTickets {
   constructor(
     private readonly tickets: TicketRepository,
+    private readonly listings: ResaleListingRepository,
     private readonly stock: SeatStock,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
@@ -46,6 +49,7 @@ export class CancelledEventTickets {
     at: Date,
     concerned: (ticket: Ticket) => boolean,
   ): Promise<void> {
+    await this.listings.closeAll({ legalEntityId, eventId, sessionId: null }, at);
     const valid = (await this.tickets.validOfEvent(eventId, legalEntityId)).filter(
       (ticket) => concerned(ticket) && ticket.cancelWithEvent(at),
     );

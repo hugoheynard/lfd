@@ -4,7 +4,13 @@ import {
   PromoAlreadyAppliedError,
   PromoCodeMakesSelectionFreeError,
 } from "../../promo/domain/promo-errors.js";
-import { isLive, type PricedSeats, type SeatHold, type SeatHoldState } from "./seat-hold.js";
+import {
+  isLive,
+  isResale,
+  type PricedSeats,
+  type SeatHold,
+  type SeatHoldState,
+} from "./seat-hold.js";
 import type { SelectionSnapshot } from "./selection-snapshot.js";
 
 /** Les états d'une utilisation : ceux d'une garde, qu'elle suit. Des valeurs écrites. */
@@ -90,9 +96,13 @@ export function openedTicketTypeIds(use: PromoUse | null): ReadonlySet<string> {
  * utilisation rendue ne remet rien : sa sélection ne paie plus.
  */
 export function paidUnitPriceCents(
-  hold: Pick<SeatHold, "ticketTypeId" | "unitPriceCents" | "floorCents">,
+  hold: Pick<SeatHold, "ticketTypeId" | "unitPriceCents" | "floorCents" | "resaleListingId">,
   use: PromoUse | null,
 ): number {
+  // Une remise sur une revente serait prise au vendeur (`plan-e6.md`, § 6.3).
+  if (isResale(hold)) {
+    return hold.unitPriceCents;
+  }
   if (use === null || use.state === "released" || !use.ticketTypeIds.includes(hold.ticketTypeId)) {
     return hold.unitPriceCents;
   }

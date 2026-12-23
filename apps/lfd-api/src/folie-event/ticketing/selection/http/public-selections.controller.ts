@@ -24,6 +24,7 @@ import { Public } from "../../../../platform/auth/public.decorator.js";
 import { resolveClientIp } from "../../../../platform/security/client-ip.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { HoldResaleTicketsCommand } from "../../resale/application/hold-resale-tickets.js";
 import { ApplyPromoCodeCommand } from "../application/apply-promo-code.js";
 import { GetSelectionQuery } from "../application/get-selection.js";
 import { GiveBillingCommand } from "../application/give-billing.js";
@@ -33,10 +34,12 @@ import { ReleaseHoldCommand } from "../application/release-hold.js";
 import {
   applyPromoCodeSchema,
   giveBillingSchema,
+  holdResaleSchema,
   holdSeatsSchema,
   openSelectionSchema,
   type ApplyPromoCodePayload,
   type GiveBillingPayload,
+  type HoldResalePayload,
   type HoldSeatsPayload,
   type OpenSelectionPayload,
 } from "./selection-payloads.js";
@@ -122,6 +125,23 @@ export class PublicSelectionsController {
   ): Promise<void> {
     await this.commands.execute<HoldSeatsCommand, void>(
       new HoldSeatsCommand(selectionId, secretOf(secret), payload.sessionId, payload.lines),
+    );
+  }
+
+  /** Des billets que d'autres clients revendent (`plan-e6.md`, § 6.3). */
+  @Post(":selectionId/resale-lines")
+  @Idempotent(
+    "non : chaque appel garde d'autres billets en revente. Le plafond par adresse, jugé sur toute la sélection sous un verrou, borne ce qu'un rejeu peut garder, et l'échéance unique rend tout",
+  )
+  @HttpCode(HttpStatus.ACCEPTED)
+  async holdResale(
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
+    @Param("selectionId") selectionId: string,
+    @Body(new ZodBody(holdResaleSchema)) payload: HoldResalePayload,
+  ): Promise<void> {
+    const { sessionId, ticketTypeId, count } = payload;
+    await this.commands.execute<HoldResaleTicketsCommand, void>(
+      new HoldResaleTicketsCommand(selectionId, secretOf(secret), sessionId, ticketTypeId, count),
     );
   }
 

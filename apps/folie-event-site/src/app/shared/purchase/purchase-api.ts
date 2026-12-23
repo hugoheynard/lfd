@@ -4,6 +4,7 @@ import {
   FOLIE_EVENT_SELECTION_HEADER,
   type FolieEventBillingPayload,
   type FolieEventFunnelPayload,
+  type FolieEventHoldResalePayload,
   type FolieEventHoldSeatsPayload,
   type FolieEventOpenSelectionPayload,
   type FolieEventPaymentStartView,
@@ -42,6 +43,15 @@ export class PurchaseApi {
   hold(key: SelectionKey, payload: FolieEventHoldSeatsPayload): Promise<void> {
     return firstValueFrom(
       this.http.post<void>(`${selectionUrl(key)}/lines`, payload, { headers: headersOf(key) }),
+    );
+  }
+
+  /** ⚠️ Garde d'AUTRES billets en revente à chaque appel, comme {@link hold}. */
+  holdResale(key: SelectionKey, payload: FolieEventHoldResalePayload): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${selectionUrl(key)}/resale-lines`, payload, {
+        headers: headersOf(key),
+      }),
     );
   }
 

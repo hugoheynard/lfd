@@ -17,7 +17,7 @@ describe('PosterPicker', () => {
       ],
     });
     const fixture = TestBed.createComponent(PosterPicker);
-    fixture.componentRef.setInput('data', { currentUrl: null });
+    fixture.componentRef.setInput('data', { currentUrl: null, title: 'Choisir une affiche' });
     fixture.detectChanges();
     fixture.componentInstance.pick({ url: 'https://cdn.test/affiche.jpg' });
     expect(closed).toEqual(['https://cdn.test/affiche.jpg']);

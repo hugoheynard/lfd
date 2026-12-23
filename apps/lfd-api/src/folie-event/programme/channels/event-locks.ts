@@ -1,3 +1,5 @@
+import type { ResaleSettings } from "../event/domain/value-objects/resale-settings.js";
+
 /**
  * Ce que la vente lit de l'événement sous son verrou : de quoi refuser une
  * soirée annulée, le compte qui encaisse, le repère de l'événement, et ce que
@@ -20,6 +22,8 @@ export interface LockedEvent {
   readonly transferAllowed: boolean;
   /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
   readonly transferInvitations: boolean;
+  /** Comment les billets payés se revendent (`plan-e6.md`, § 6.1). */
+  readonly resale: ResaleSettings;
 }
 
 /**

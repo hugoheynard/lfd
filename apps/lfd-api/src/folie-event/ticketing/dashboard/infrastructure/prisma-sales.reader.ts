@@ -48,7 +48,10 @@ function salesOf(row: SalesRow | undefined): PeriodSales {
   return { tickets: { paid, offered, free }, collectedCents };
 }
 
-/** Une ligne, même sans vente. */
+/**
+ * Une ligne, même sans vente. Une place revendue compte une fois, à la date du dernier
+ * acheteur : le billet du vendeur se retire, comme au bilan.
+ */
 function salesDuring({ from, to }: Period, legalEntityIds: readonly string[]): Prisma.Sql {
   const companies = Prisma.sql`= ANY(${[...legalEntityIds]}::text[])`;
   const offered = Prisma.sql`(t."offer_id" IS NOT NULL OR t."reissued_offer_id" IS NOT NULL)`;
@@ -63,5 +66,6 @@ function salesDuring({ from, to }: Period, legalEntityIds: readonly string[]): P
                AND p."paid_at" >= ${from} AND p."paid_at" < ${to})::float8 AS "collectedCents"
       FROM "folie_event"."ticket" t
      WHERE t."legal_entity_id" ${companies} AND t."reissued_from" IS NULL
+       AND t."cancellation_reason" IS DISTINCT FROM 'resold'
        AND t."issued_at" >= ${from} AND t."issued_at" < ${to}`;
 }

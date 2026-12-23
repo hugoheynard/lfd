@@ -49,6 +49,8 @@ describe('EventDetailsCard', () => {
       slug: ' soiree-disco ',
       opensDay: '2030-01-01',
       opensTime: '10:00',
+      minimumAge: 18,
+      entryConditions: { fr: ' Tenue correcte ', en: '' },
     });
     await card.save();
     expect(correct).toHaveBeenCalledExactlyOnceWith('ev_1', {
@@ -60,6 +62,8 @@ describe('EventDetailsCard', () => {
       opensAt: { day: '2030-01-01', time: '10:00' },
       venueId: 'v_1',
       themeId: null,
+      minimumAge: 18,
+      entryConditions: { fr: 'Tenue correcte' },
     });
     expect(changed).toHaveBeenCalledOnce();
   });

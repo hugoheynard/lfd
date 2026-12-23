@@ -18,6 +18,7 @@ export function report(change: Partial<FolieEventReportView> = {}): FolieEventRe
       offered: tally({ issued: 2, standing: 2, used: 1, valueCents: 3000 }),
       free: tally({ issued: 4, standing: 4, used: 3 }),
       reissued: 0,
+      resold: { count: 0, soldCents: 0, dueCents: 0 },
       refunded: 1,
     },
     presence: { ticketEntries: 10, walkIns: 5, exits: 7, attended: 15 },
@@ -42,7 +43,14 @@ export function report(change: Partial<FolieEventReportView> = {}): FolieEventRe
 /** Un événement où rien n'a été vendu ni donné, et où personne n'est venu. */
 export function emptyReport(): FolieEventReportView {
   return {
-    tickets: { sold: tally(), offered: tally(), free: tally(), reissued: 0, refunded: 0 },
+    tickets: {
+      sold: tally(),
+      offered: tally(),
+      free: tally(),
+      reissued: 0,
+      refunded: 0,
+      resold: { count: 0, soldCents: 0, dueCents: 0 },
+    },
     presence: { ticketEntries: 0, walkIns: 0, exits: 0, attended: 0 },
     revenue: {
       byRate: [],

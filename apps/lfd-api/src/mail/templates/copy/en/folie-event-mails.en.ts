@@ -127,4 +127,27 @@ export const FOLIE_EVENT_MAILS_EN: FolieEventMailsCopy = {
     whereLabel: "Where",
     footer: "A question? Simply reply to this e-mail.",
   },
+  "folie-event.ticket-resold": {
+    kicker: "Ticket sold",
+    subject: "Your ticket has been sold — {event}",
+    title: "Your ticket has been sold.",
+    intro: "Hello,\n\nSomeone else has bought your ticket {code}: it no longer lets anyone in.",
+    refund:
+      "We are refunding {amount} to the card that paid for it. Depending on your bank, the amount appears within a few days.",
+    others: "If you have other tickets, they remain valid.",
+    whenLabel: "When",
+    whereLabel: "Where",
+    footer: "A question? Simply reply to this e-mail.",
+  },
+  "folie-event.team-message": {
+    kicker: "A message from the organiser",
+    subject: "{title} — {event}",
+    title: "{title}",
+    message: "{message}",
+    cta: "See my tickets",
+    whenLabel: "When",
+    whereLabel: "Where",
+    footer:
+      "You are receiving this e-mail because you have a ticket for this evening. A question? Simply reply to this e-mail.",
+  },
 };

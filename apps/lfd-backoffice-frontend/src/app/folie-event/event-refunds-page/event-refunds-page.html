@@ -29,5 +29,10 @@
       [canMark]="canWriteGuests()"
       (changed)="moneyMoved()"
     />
+    <app-fe-event-resales-card
+      [eventId]="id()"
+      [revision]="revision()"
+      [canRead]="canReadGuests()"
+    />
   </div>
 </fold-page-layout>

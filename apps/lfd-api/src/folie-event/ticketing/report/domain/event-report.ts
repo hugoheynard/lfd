@@ -2,6 +2,7 @@ import type {
   EventReportFigures,
   PresenceFigures,
   RateFigures,
+  ResaleFigures,
   TicketTally,
 } from "./ports/event-report.reader.js";
 
@@ -39,6 +40,7 @@ export interface EventReport {
     readonly free: TicketTally;
     readonly reissued: number;
     readonly refunded: number;
+    readonly resold: ResaleFigures;
   };
   readonly presence: EventPresence;
   readonly revenue: EventRevenue;
@@ -52,9 +54,10 @@ export interface EventReport {
  * Un billet annulé dont le remboursement est arrêté reste de l'argent dû.
  */
 export function eventReportOf(figures: EventReportFigures): EventReport {
-  const { sold, offered, free, reissued, refundedTickets, presence, rates, money } = figures;
+  const { sold, offered, free, reissued, refundedTickets, resales, presence, rates, money } =
+    figures;
   return {
-    tickets: { sold, offered, free, reissued, refunded: refundedTickets },
+    tickets: { sold, offered, free, reissued, refunded: refundedTickets, resold: resales },
     presence: { ...presence, attended: presence.ticketEntries + presence.walkIns },
     revenue: {
       byRate: rates.map((rate) => ({

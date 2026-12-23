@@ -2,6 +2,7 @@ import {
   FOLIE_EVENT_ACCESS_HEADER,
   type FolieEventLiveSaleView,
   type FolieEventPublicEventView,
+  type FolieEventPublicResaleView,
   type FolieEventPublicTicketsView,
   type FolieEventPublicTransferView,
   type FolieEventTransferOfferView,
@@ -52,6 +53,11 @@ function trialEvent(slug: string): FolieEventPublicEventView {
     title: { fr: number === undefined ? "La Soirée d'essai" : `Soirée numéro ${number}.` },
     text: { fr: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.' },
     posterUrl: '/affiche-essai.svg',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.\nPas de gros sac.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
     venue: {
       name: 'Le Chalet imaginaire',
       line1: '1 rue des Essais',
@@ -96,6 +102,7 @@ const SALE: FolieEventLiveSaleView = {
     },
     { id: 'type-3', priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
   ],
+  resales: [{ sessionId: 'session-1', ticketTypeId: 'type-2', count: 2, priceCents: 3600 }],
 };
 
 const ADDRESSES = [
@@ -166,6 +173,11 @@ function trialTickets(received: boolean): FolieEventPublicTicketsView {
   const { title, sessions, venue } = trialEvent(EVENT);
   return {
     holderName: received ? RECIPIENT : 'Ana Essai',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
     language: 'fr',
     received,
     tickets: [
@@ -184,9 +196,70 @@ function trialTickets(received: boolean): FolieEventPublicTicketsView {
         cancelledAt: null,
         enteredAt: null,
         transfer: received ? { state: 'allowed' } : trialTransfer(),
+        resale: null,
       },
     ],
   };
+}
+
+/** Celui d'une personne dont le billet, payé, se revend. */
+const SELLER = 'v-jeton-d-essai';
+let forSale = false;
+
+function trialResale(): FolieEventPublicResaleView {
+  const { sessions } = trialEvent(EVENT);
+  const doors = new Date(sessions[0]?.doorsAt ?? '').getTime();
+  const terms = {
+    price: 'seller',
+    paidCents: TRIAL_PRICE_CENTS,
+    feeCents: 200,
+    receivesCents: forSale ? 2800 : null,
+    opens: 'sold_out',
+    closesAt: new Date(doors - 2 * HOUR_MS).toISOString(),
+  } as const;
+  return forSale ? { state: 'listed', askedCents: 3000, terms } : { state: 'allowed', terms };
+}
+
+/** Mettre un billet payé en vente, le retirer, et le lire entre les deux. */
+function resale(request: Request): Response | null {
+  if (request.headers.get(FOLIE_EVENT_ACCESS_HEADER) !== SELLER) {
+    return null;
+  }
+  if (request.method !== 'GET') {
+    forSale = request.method === 'POST';
+    return new Response(null, { status: 204 });
+  }
+  const { title, sessions } = trialEvent(EVENT);
+  const view: FolieEventPublicTicketsView = {
+    holderName: 'Ana Essai',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [
+      { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
+    ],
+    language: 'fr',
+    received: false,
+    tickets: [
+      {
+        id: 'billet-2',
+        code: 'ESSA-0002',
+        state: 'valid',
+        eventTitle: title,
+        startsAt: sessions[0]?.startsAt ?? '',
+        venueName: null,
+        ticketTypeName: { fr: 'Entrée' },
+        priceCents: TRIAL_PRICE_CENTS,
+        mention: 'paid',
+        organizer: 'Société imaginaire',
+        qr: 'jeton-signe-du-billet-2',
+        cancelledAt: null,
+        enteredAt: null,
+        transfer: forSale ? null : { state: 'allowed' },
+        resale: trialResale(),
+      },
+    ],
+  };
+  return Response.json(view, { headers: { 'cache-control': 'no-store' } });
 }
 
 /** Les gestes et les lectures d'une personne : s'inscrire, ses billets, en rendre un. */
@@ -197,6 +270,14 @@ function personal(request: Request, pathname: string): Response | null {
     gift = 'none';
     return new Response(null, { status: 202 });
   }
+  // Avant tout jeton : aucun de ces billets n'est placé (`table.ts` a répondu pour les autres).
+  if (pathname.endsWith('/table')) {
+    return Response.json({ message: 'Pas de table pour ces billets.' }, { status: 404 });
+  }
+  const sold = resale(request);
+  if (sold !== null) {
+    return sold;
+  }
   const given = transfer(request, pathname);
   if (given !== null) {
     return given;
@@ -206,9 +287,6 @@ function personal(request: Request, pathname: string): Response | null {
   }
   if (request.headers.get(FOLIE_EVENT_ACCESS_HEADER) !== ACCESS) {
     return Response.json({ message: 'Ce billet est introuvable.' }, { status: 404 });
-  }
-  if (pathname.endsWith('/table')) {
-    return Response.json({ message: 'Pas de table pour ces billets.' }, { status: 404 });
   }
   if (request.method === 'POST') {
     returned = true;

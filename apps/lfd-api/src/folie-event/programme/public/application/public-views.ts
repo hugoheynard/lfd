@@ -43,6 +43,9 @@ export function publicEventView(event: PublishedEvent): FolieEventPublicEventVie
     title: event.title,
     text: event.text,
     posterUrl: event.posterUrl,
+    minimumAge: event.minimumAge,
+    entryConditions: event.entryConditions,
+    partners: event.partnerLogos,
     venue: event.venue,
     sessions: event.sessions.map(({ id, doorsAt, startsAt, endsAt }) => ({
       id,
@@ -70,7 +73,7 @@ export function liveSaleView(
   event: PublishedEvent,
   taken: SeatsTaken,
   at: Date,
-): FolieEventLiveSaleView {
+): Omit<FolieEventLiveSaleView, "resales"> {
   const published = event.status === "published";
   return {
     status: event.status,

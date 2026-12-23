@@ -4,6 +4,7 @@
  * recette par taux ; un billet reporté compte une fois, par sa vente ; « à
  * rendre » se lit sur ce que `payment` a rendu, pas sur l'état du billet.
  */
+import type { FolieEventSalesCurveView } from "@lfd/backoffice-contracts";
 import { addDays } from "@lfd/contracts";
 
 import type { FolieEventDoorOpenedView } from "../src/folie-event/ticketing/door/application/door-access.views.js";
@@ -169,6 +170,7 @@ describe("Folie Event — le bilan d'un événement", () => {
       free: { issued: 0, standing: 0, used: 0, cancelled: 0, valueCents: 0 },
       reissued: 0,
       refunded: 1,
+      resold: { count: 0, soldCents: 0, dueCents: 0 },
     });
     expect(decided.revenue.byRate).toEqual([
       {
@@ -187,6 +189,11 @@ describe("Folie Event — le bilan d'un événement", () => {
       toRefundCents: PRICE_CENTS,
       netCents: 3 * PRICE_CENTS,
     });
+    // La courbe : les trois places vendues, sans l'offerte ni l'annulation retirée.
+    const { ticketTypes } = jsonBody<FolieEventSalesCurveView>(
+      await admin().get(`${EVENTS}/${event.id}/sales-curve`).expect(200),
+    );
+    expect(ticketTypes.flatMap(({ days }) => days).map(({ count }) => count)).toEqual([3]);
 
     await refundedAtProvider(first, PRICE_CENTS);
 

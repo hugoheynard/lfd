@@ -44,6 +44,15 @@ export interface FolieEventPublicTicketTypeView {
   readonly salesCloseAt: string | null;
 }
 
+/** Un partenaire que la soirée affiche. */
+export interface FolieEventPublicPartnerView {
+  readonly name: string;
+  /** `null` : le nom seul. */
+  readonly logoUrl: string | null;
+  /** En `https`. */
+  readonly website: string | null;
+}
+
 /** La page d'une soirée. Lue par une ancienne adresse, elle donne la courante dans `slug`. */
 export interface FolieEventPublicEventView {
   readonly slug: string;
@@ -51,6 +60,10 @@ export interface FolieEventPublicEventView {
   readonly title: FolieEventPublicText;
   readonly text: FolieEventPublicText | null;
   readonly posterUrl: string | null;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventPublicText | null;
+  readonly partners: readonly FolieEventPublicPartnerView[];
   readonly venue: FolieEventPublicVenueView | null;
   readonly sessions: readonly FolieEventPublicSessionView[];
   readonly ticketTypes: readonly FolieEventPublicTicketTypeView[];
@@ -80,9 +93,22 @@ export interface FolieEventLiveTicketTypeView {
   readonly onSale: boolean;
 }
 
+/**
+ * Des billets que leurs acheteurs remettent en vente, à une séance et à un tarif
+ * (`plan-e6.md`, § 6.3). Jamais qui vend.
+ */
+export interface FolieEventLiveResaleView {
+  readonly sessionId: string;
+  readonly ticketTypeId: string;
+  readonly count: number;
+  /** Le prix du premier à partir ; les suivants peuvent en avoir un autre. */
+  readonly priceCents: number;
+}
+
 /** La vente à l'instant de la lecture. Une information, jamais une promesse. */
 export interface FolieEventLiveSaleView {
   readonly status: FolieEventPublicStatus;
   readonly sessions: readonly FolieEventLiveSessionView[];
   readonly ticketTypes: readonly FolieEventLiveTicketTypeView[];
+  readonly resales: readonly FolieEventLiveResaleView[];
 }

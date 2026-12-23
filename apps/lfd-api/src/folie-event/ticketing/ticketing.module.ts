@@ -40,6 +40,8 @@ import {
   PrismaDoorRosterReader,
 } from "./door/infrastructure/prisma-door-roster.js";
 import { PrismaDoorTicketSearch } from "./door/infrastructure/prisma-door-ticket-search.js";
+import { ExportEventGuestsHandler } from "./guests/application/export-event-guests.js";
+import { MESSAGE_CONTROLLERS, MESSAGE_PROVIDERS } from "./messages/message-providers.js";
 import { ListEventGuestsHandler } from "./guests/application/list-event-guests.js";
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
@@ -108,9 +110,14 @@ import {
   TICKET_TRANSFER_CONTROLLERS,
   TICKET_TRANSFER_PROVIDERS,
 } from "./transfer/transfer-providers.js";
+import { TICKET_RESALE_CONTROLLERS, TICKET_RESALE_PROVIDERS } from "./resale/resale-providers.js";
 import { REPORT_CONTROLLERS, REPORT_PROVIDERS } from "./report/report-providers.js";
 import { FolieEventSeatingApplication } from "./seating/application/folie-event-seating-application.js";
 import { SEATING_CONTROLLERS, SEATING_PROVIDERS } from "./seating/seating-providers.js";
+import {
+  SALES_CURVE_CONTROLLERS,
+  SALES_CURVE_PROVIDERS,
+} from "./sales-curve/sales-curve-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { AttributeTicketHandler } from "./tickets/application/attribute-ticket.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
@@ -159,6 +166,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     AdminOfferedTicketsController,
     AdminTicketsController,
     AdminEventGuestsController,
+    ...SALES_CURVE_CONTROLLERS,
+    ...MESSAGE_CONTROLLERS,
     AdminDoorAccessesController,
     PublicDoorController,
     PublicSelectionsController,
@@ -171,6 +180,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...FISCAL_EXPORT_CONTROLLERS,
     ...LEDGER_CONTROLLERS,
     ...TICKET_TRANSFER_CONTROLLERS,
+    ...TICKET_RESALE_CONTROLLERS,
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
     ...MAIL_CONTROLLERS,
@@ -220,6 +230,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     AttributeTicketHandler,
     CancelTicketByTeamHandler,
     ListEventGuestsHandler,
+    ExportEventGuestsHandler,
+    ...SALES_CURVE_PROVIDERS,
+    ...MESSAGE_PROVIDERS,
     IssueDoorAccessHandler,
     ListDoorAccessesHandler,
     RevokeDoorAccessHandler,
@@ -249,6 +262,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...PROMO_PROVIDERS,
     ...FUNNEL_PROVIDERS,
     ...TICKET_TRANSFER_PROVIDERS,
+    ...TICKET_RESALE_PROVIDERS,
     ...TICKET_MAIL_PROVIDERS,
     ...MAIL_PROVIDERS,
     ...SEATING_PROVIDERS,

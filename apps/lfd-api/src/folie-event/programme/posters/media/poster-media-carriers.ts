@@ -16,8 +16,8 @@ import { PosterOfAnotherCompanyError } from "../domain/poster-errors.js";
 
 /**
  * **Ce que Folie Event répond à la médiathèque** : quels thèmes et quels
- * événements montrent une image en affiche. Le compte ignore le mur entre sociétés, pour qu'aucune
- * affiche ne se supprime ; les noms et le remplacement le suivent.
+ * événements montrent une image, en affiche ou en logo. Le compte ignore le mur entre sociétés,
+ * pour qu'aucune image montrée ne se supprime ; les noms et le remplacement le suivent.
  */
 @Injectable()
 export class PosterMediaCarriers extends MediaCarriers {
@@ -95,7 +95,7 @@ export class PosterMediaCarriers extends MediaCarriers {
       return true;
     }
     const event = await this.events.load(id, scope);
-    if (event?.repointPoster(from, to) !== true) {
+    if (event?.repointImage(from, to) !== true) {
       return false;
     }
     await this.events.save(event, scope, this.clock.now());

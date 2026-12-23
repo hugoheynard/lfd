@@ -23,6 +23,8 @@ export interface DoorTicket {
   readonly state: TicketState;
   /** Annulé parce que donné à quelqu'un : la porte le dit, au lieu de « annulé ». */
   readonly given: boolean;
+  /** Annulé parce que revendu : la porte le dit, son nouveau porteur a un autre QR. */
+  readonly resold: boolean;
   /** L'acheteur, l'inscrit, l'invité, ou qui a reçu le billet. */
   readonly holderName: string;
   /** Qui vient avec ce billet ; `null` : non attribué. */

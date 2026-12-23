@@ -26,6 +26,8 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
     | "folie-event.offered"
     | "folie-event.transfer-offered"
     | "folie-event.transfer-accepted"
+    | "folie-event.ticket-resold"
+    | "folie-event.team-message"
   >
 > = {
   "folie-event.tickets": {
@@ -155,6 +157,28 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
       { id: "title", texts: texts("title") },
       { id: "body", texts: texts("intro") },
       { id: "summary", texts: OCCASION },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "folie-event.ticket-resold": {
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      { id: "body", texts: texts("intro", "refund", "others") },
+      { id: "summary", texts: OCCASION },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "folie-event.team-message": {
+    ctaDestination: TICKETS_CTA,
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      { id: "body", texts: texts("message") },
+      { id: "summary", texts: OCCASION },
+      { id: "cta", texts: texts("cta") },
       { id: "footer", texts: texts("footer") },
     ],
   },

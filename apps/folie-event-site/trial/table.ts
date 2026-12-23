@@ -211,6 +211,9 @@ function table(): FolieEventTableView {
 function tickets(): FolieEventPublicTicketsView {
   return {
     holderName: 'Ana Essai',
+    minimumAge: 18,
+    entryConditions: { fr: 'Tenue correcte exigée.' },
+    partners: [],
     received: false,
     language: 'fr',
     tickets: state.guests.map(({ ticketId }, index): FolieEventPublicTicketView => ({
@@ -228,6 +231,7 @@ function tickets(): FolieEventPublicTicketsView {
       cancelledAt: null,
       enteredAt: null,
       transfer: null,
+      resale: null,
     })),
   };
 }

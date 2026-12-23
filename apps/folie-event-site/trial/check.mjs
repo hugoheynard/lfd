@@ -229,6 +229,56 @@ async function receive(page, name) {
   );
 }
 
+/** Acheter un billet revendu : la page dit d'où il vient, et le récapitulatif aussi. */
+async function buyResale(page, name) {
+  await page.goto(`${ORIGIN}${PAGE}`);
+  await page.getByLabel('Nombre de billets revendus : Entrée et vestiaire').fill('1');
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-reventes.png`,
+      fullPage: true,
+    });
+  }
+  await page.locator('input[autocomplete="name"]').fill('Bob Essai');
+  await page.locator('input[type="email"]').fill('bob@example.fr');
+  await page.locator('[data-keep]').click();
+  await page.waitForURL(/\/achat#/u, { timeout: 10_000 });
+  const total = await page.locator('[data-total]').innerText();
+  const said = await page.getByText('Billet revendu par un autre client').isVisible();
+  check(
+    `${name} : un billet revendu s'achète, et se dit revendu`,
+    said && /36,00/u.test(total),
+    total,
+  );
+}
+
+/** Mettre un billet payé en vente, lire ce qu'on en recevra, puis le retirer. */
+async function sell(page, name) {
+  await page.goto(`${ORIGIN}/billets#v-jeton-d-essai`);
+  await page.locator('[data-sell]').click({ timeout: 8_000 });
+  await page.getByLabel('Votre prix, en euros').fill('30');
+  const receives = await page.locator('[data-receives]').innerText();
+  check(`${name} : ce que le vendeur recevra se lit avant de vendre`, /28,00/u.test(receives));
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-revendre.png`,
+      fullPage: true,
+    });
+  }
+  await page.getByRole('button', { name: 'Mettre en vente' }).click();
+  await page.locator('[data-listed]').waitFor({ timeout: 5_000 });
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-en-vente.png`,
+      fullPage: true,
+    });
+  }
+  const kept = await page.getByRole('img', { name: /QR code du billet/u }).isVisible();
+  await page.locator('[data-withdraw]').click();
+  await page.locator('[data-sell]').waitFor({ timeout: 5_000 });
+  check(`${name} : un billet en vente garde son QR, et se retire`, kept);
+}
+
 /** Ouvrir le lien reçu, voir le QR, rendre le billet. */
 async function openTickets(page, name) {
   const asked = [];
@@ -318,7 +368,10 @@ async function askBrowser(name, type) {
   await book(page, name);
   await openTickets(page, name);
   await receive(page, name);
+  // Avant l'achat qui suit : une sélection payée ne se rouvre pas.
+  await buyResale(page, name);
   await purchase(page, name);
+  await sell(page, name);
   await seatAndAnswer(browser, ORIGIN, name, check);
   check(
     `${name} : aucune erreur en console (hydratation, politique de contenu)`,

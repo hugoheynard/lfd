@@ -9,6 +9,7 @@ import { FolieEventSite } from "../../mails/domain/folie-event-site.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
 import { RefundWishRepository } from "../../refunds/domain/ports/refund-wish.repository.js";
+import { LiveListings } from "../../resale/application/live-listings.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
@@ -57,6 +58,7 @@ export class OfferTransferHandler implements ICommandHandler<OfferTransferComman
     private readonly sessions: OpenSessions,
     private readonly wishes: RefundWishRepository,
     private readonly transfers: TicketTransferRepository,
+    private readonly listings: LiveListings,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
     private readonly site: FolieEventSite,
@@ -69,6 +71,7 @@ export class OfferTransferHandler implements ICommandHandler<OfferTransferComman
    * @throws {TicketNotFoundError} le jeton n'ouvre pas ce billet.
    * @throws {TransferSiteMissingError} l'adresse du site n'est pas posée.
    * @throws {TicketAwaitingRefundError} une demande de remboursement attend.
+   * @throws {TicketForSaleError} en vente.
    * @throws {TicketAlreadyOfferedError} proposé à quelqu'un d'autre.
    * @throws {TooManyTransferOffersError} proposé trop de fois.
    * @throws les refus de {@link TicketTransfer.offer}.
@@ -104,6 +107,7 @@ export class OfferTransferHandler implements ICommandHandler<OfferTransferComman
       if ((await this.wishes.pendingOfTicket(ticketId)) !== null) {
         throw new TicketAwaitingRefundError();
       }
+      await this.listings.refuseIfForSale(ticket, event.resale, at);
       if (await this.isAlreadyOffered(transfer)) {
         return;
       }

@@ -6,6 +6,16 @@ import {
 } from "../errors/event-errors.js";
 import { checkedBuyerRefundHours } from "../value-objects/buyer-refund-window.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
+import {
+  checkedPartnerLogos,
+  samePartnerLogos,
+  type PartnerLogo,
+} from "../value-objects/partner-logos.js";
+import {
+  checkedResaleSettings,
+  sameResaleSettings,
+  type ResaleSettings,
+} from "../value-objects/resale-settings.js";
 import { checkedTransferRules, type TransferRules } from "../value-objects/transfer-rules.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import { assertQuotasHold, type EventContent } from "./event-content.js";
@@ -137,7 +147,7 @@ export function detailsCorrected(
   seenVersion: number,
 ): DetailsCorrection | null {
   const before = state.content.details;
-  const details = checkedDetails(input, idsOf(choices));
+  const details = checkedDetails(input, idsOf(choices), state.content.details);
   const changes = detailsChanges(before, details);
   if (changes === null) {
     return null;
@@ -202,6 +212,21 @@ export function transferRulesSet(
   return advanced(state, { transferAllowed, transferInvitations });
 }
 
+/** L'état après les réglages de la revente ; `null` : c'étaient déjà ceux-là. */
+export function resaleSettingsSet(
+  state: EventState,
+  value: ResaleSettings,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const resale = checkedResaleSettings(value);
+  if (sameResaleSettings(resale, state.resale)) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { resale });
+}
+
 /**
  * L'état après le réglage SIBIL ; `null` : c'était déjà ce réglage. Mêmes
  * conditions que le quota d'offerts : ni annulé, ni archivé, sur la version vue.
@@ -219,13 +244,37 @@ export function sibilSet(
   return advanced(state, { reportsToSibil: value });
 }
 
-/** L'état après une affiche remplacée à la médiathèque ; `null` : ce n'était pas la sienne. */
-export function posterRepointed(state: EventState, from: string, to: string): EventState | null {
-  const { content } = state;
-  if (content.details.posterUrl !== from) {
+/**
+ * L'état après la liste des partenaires affichés ; `null` : c'était déjà
+ * celle-là. Mêmes conditions que le quota d'offerts.
+ *
+ * @throws {InvalidPartnerLogosError} trop de partenaires, un nom ou un site refusé.
+ */
+export function partnerLogosSet(
+  state: EventState,
+  value: readonly PartnerLogo[],
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  const partnerLogos = checkedPartnerLogos(value);
+  if (samePartnerLogos(partnerLogos, state.partnerLogos)) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { partnerLogos });
+}
+
+/** L'état après une image remplacée à la médiathèque, affiche ou logo ; `null` : il ne la montrait pas. */
+export function imageRepointed(state: EventState, from: string, to: string): EventState | null {
+  const { content, partnerLogos } = state;
+  const poster = content.details.posterUrl === from;
+  if (!poster && !partnerLogos.some(({ logoUrl }) => logoUrl === from)) {
     return null;
   }
   return advanced(state, {
-    content: { ...content, details: { ...content.details, posterUrl: to } },
+    content: poster ? { ...content, details: { ...content.details, posterUrl: to } } : content,
+    partnerLogos: partnerLogos.map((logo) =>
+      logo.logoUrl === from ? { ...logo, logoUrl: to } : logo,
+    ),
   });
 }

@@ -1,9 +1,9 @@
 <div class="poster">
-  <fold-element-title title="Affiche" />
+  <fold-element-title [title]="title()" />
   @if (url(); as source) {
-    <img class="image" [src]="source" alt="L’affiche choisie" loading="lazy" />
+    <img class="image" [src]="source" [alt]="alt()" loading="lazy" />
   } @else {
-    <p class="none">Aucune affiche. Il en faut une pour publier.</p>
+    <p class="none">{{ none() }}</p>
   }
   @if (!readOnly()) {
     <div class="actions">
@@ -15,7 +15,7 @@
         (click)="choose()"
         data-poster-choose
       >
-        {{ url() === null ? 'Choisir une affiche' : 'Changer l’affiche' }}
+        {{ url() === null ? chooseLabel() : changeLabel() }}
       </button>
       @if (url() !== null) {
         <button foldButton type="button" emphasis="soft" intent="neutral" (click)="url.set(null)">

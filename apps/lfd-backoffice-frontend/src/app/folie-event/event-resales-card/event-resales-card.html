@@ -1,0 +1,68 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Reventes entre clients"
+      subtitle="Les billets en vente d’abord, dans l’ordre où ils partiront."
+    />
+    @if (!canRead()) {
+      <fold-callout variant="info" data-missing-right>
+        Cette liste montre des noms et des e-mails : elle demande le droit de lecture sur « Folie
+        Event — Inscrits ».
+      </fold-callout>
+    } @else {
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des reventes…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Les reventes n’ont pas pu être lues">
+            <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @for (row of rows(); track row.id) {
+            <fold-card surface="sunken">
+              <div class="resale" data-resale>
+                <fold-element-title
+                  variant="caps"
+                  [title]="row.seller"
+                  [subtitle]="row.subtitle"
+                  [level]="3"
+                >
+                  <fold-badge
+                    titleAction
+                    [content]="row.badge.label"
+                    [variant]="row.badge.variant"
+                    data-state
+                  />
+                </fold-element-title>
+                <p class="text">{{ row.terms }}</p>
+                @if (row.outcome; as outcome) {
+                  <p class="text" data-outcome>{{ outcome }}</p>
+                }
+              </div>
+            </fold-card>
+          } @empty {
+            <fold-empty-state
+              icon="receipt"
+              title="Aucune revente"
+              subtitle="Les billets que leurs acheteurs remettent en vente s’affichent ici."
+            />
+          }
+          @if (total() > pageSize) {
+            <fold-paginator
+              [currentPage]="page()"
+              [totalItems]="total()"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="[]"
+              [siblingCount]="1"
+              [labels]="paginatorLabels"
+              (pageChange)="page.set($event)"
+            />
+          }
+        }
+      }
+    }
+  </div>
+</fold-card>

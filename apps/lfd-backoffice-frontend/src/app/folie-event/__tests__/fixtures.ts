@@ -93,11 +93,15 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
       paymentMethods: [],
       cardAccount: null,
     },
+    minimumAge: null,
+    entryConditions: null,
     offerQuota: null,
     buyerRefundHoursBefore: null,
     transferAllowed: true,
     transferInvitations: false,
+    resale: { price: null, opens: 'sold_out', closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    partnerLogos: [],
     ...change,
   };
 }
@@ -119,6 +123,8 @@ export function recurring(
     doorsMinutesBefore: 30,
     capacity: 150,
     opensMinutesBefore: 20160,
+    minimumAge: null,
+    entryConditions: null,
     rotation: [{ id: 't_1', name: 'Thème t_1', archived: false }],
     ticketTypes: [
       {
@@ -176,6 +182,7 @@ export function guestTicket(
     cancelledAt: null,
     enteredAt: null,
     given: false,
+    resold: false,
     holder: null,
     attendee: null,
     ...change,

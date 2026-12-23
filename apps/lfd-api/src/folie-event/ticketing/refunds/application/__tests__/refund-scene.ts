@@ -1,3 +1,8 @@
+import {
+  Listings,
+  liveListings,
+  StockLocks,
+} from "../../../resale/application/__tests__/resale-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { InMemoryGestureIntentLedger } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
@@ -50,10 +55,13 @@ export async function refundScene(
   const decisions = new Decisions();
   const cardRefunds = new RecordingCardRefunds();
   const creditNotes = new RecordingCreditNotes();
+  const listings = new Listings(scene.log);
   const refunded = new RefundedTickets(
     scene.tickets,
     new Sessions(scene.log, openSession(PAID_SESSION)),
     scene.stock,
+    new StockLocks(scene.log),
+    liveListings(listings),
     new HoldersFromTickets(scene.tickets),
     scene.mails,
   );
@@ -83,5 +91,15 @@ export async function refundScene(
   const ticketIds = scene.tickets.rows.map(({ id }) => id);
   const refund = (ids: readonly string[], key = "k1", id = purchaseId) =>
     handler.execute(new RefundPurchaseCommand(id, ids, "staff-1", key));
-  return { ...scene, purchaseId, decisions, cardRefunds, creditNotes, refunds, ticketIds, refund };
+  return {
+    ...scene,
+    purchaseId,
+    decisions,
+    cardRefunds,
+    creditNotes,
+    refunds,
+    ticketIds,
+    listings,
+    refund,
+  };
 }

@@ -16,6 +16,7 @@ main {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -48,8 +49,17 @@ li {
   min-height: 4rem;
 }
 
+section {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
 .name {
   flex: 1 1 auto;
+
+  small {
+    display: block;
+  }
 }
 
 .price {

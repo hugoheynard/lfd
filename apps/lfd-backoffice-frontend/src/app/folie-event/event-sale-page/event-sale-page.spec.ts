@@ -44,6 +44,8 @@ async function render(
           simulation: simulate,
           setPayment,
           promoCodes: async () => [],
+          priceHistory: async () => ({ changes: [], truncated: false }),
+          salesCurve: async () => ({ ticketTypes: [] }),
           funnel: async () => ({ totals: [], counts: [] }),
           cardAccounts: async () => ({ accounts: ['compte-a'] }),
         },

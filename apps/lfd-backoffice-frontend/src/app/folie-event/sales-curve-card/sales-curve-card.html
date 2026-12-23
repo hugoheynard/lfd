@@ -1,0 +1,55 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Courbe des ventes"
+      subtitle="Les places prises, payées et gratuites. Les billets offerts n’y sont pas, et une annulation ne s’en retire pas."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de la courbe des ventes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="La courbe des ventes n’a pas pu être lue">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (days().length === 0) {
+          <fold-empty-state
+            icon="stats"
+            title="Aucune place prise"
+            subtitle="La courbe commence à la première."
+          />
+        } @else {
+          @if (ticketTypes().length > 1) {
+            <fold-select
+              label="Tarif"
+              [value]="ticketTypeId()"
+              (valueChange)="ticketTypeId.set($event)"
+              data-ticket-type
+            >
+              <option value="">Tous les tarifs</option>
+              @for (type of ticketTypes(); track type.id) {
+                <option [value]="type.id">{{ type.name }}</option>
+              }
+            </fold-select>
+          }
+          <p class="total" data-total>{{ total() }}</p>
+          <!-- Le canevas ne se lit pas : la liste qui suit dit la même chose. -->
+          <app-chart aria-hidden="true" [option]="option()" height="220px" />
+          <fold-disclosure>
+            <span summary>Jour par jour</span>
+            <ul class="days">
+              @for (line of lines(); track line.day) {
+                <li data-day>{{ line.text }}</li>
+              } @empty {
+                <li>Aucune place prise à ce tarif.</li>
+              }
+            </ul>
+          </fold-disclosure>
+        }
+      }
+    }
+  </div>
+</fold-card>

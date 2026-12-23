@@ -2,12 +2,14 @@ import type {
   SetFolieEventBuyerRefundPayload,
   SetFolieEventPaymentPayload,
   SetFolieEventPriceStepsPayload,
+  SetFolieEventResalePayload,
   SetFolieEventTransferPayload,
 } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { seenVersionSchema } from "../../shared/http/programme-payloads.js";
 import { LATE_PAYMENT_POLICIES, PAYMENT_METHODS } from "../domain/entities/event-payment.js";
+import { RESALE_OPENINGS, RESALE_PRICES } from "../domain/value-objects/resale-settings.js";
 
 /** La forme seulement : les refus de fond (bornes, taux, marches) sont au domaine, dans ses mots. */
 const moment = z.strictObject({
@@ -43,6 +45,16 @@ export const transferRulesSchema = z.strictObject({
   transferInvitations: z.boolean(),
 }) satisfies z.ZodType<SetFolieEventTransferPayload>;
 export type TransferRulesBody = z.infer<typeof transferRulesSchema>;
+
+/** La forme seulement : les bornes de la fermeture et des frais sont au domaine. */
+export const resaleSchema = z.strictObject({
+  version: seenVersionSchema,
+  price: z.enum(RESALE_PRICES).nullable(),
+  opens: z.enum(RESALE_OPENINGS),
+  closesMinutesBefore: z.number(),
+  feeCents: z.number(),
+}) satisfies z.ZodType<SetFolieEventResalePayload>;
+export type ResaleBody = z.infer<typeof resaleSchema>;
 
 export const priceStepsSchema = z.strictObject({
   version: seenVersionSchema,

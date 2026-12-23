@@ -1,12 +1,12 @@
 /** Les billets d'une origine, comptés une fois par vente : un réémis prend la place de son billet d'avant. */
 export interface TicketTally {
-  /** Les billets émis à l'origine, sans les réémis d'un report. */
+  /** Les places émises à l'origine, sans les réémis d'un report ; une place revendue en reste une. */
   readonly issued: number;
   /** Ceux qui tiennent encore : valides ou entrés. */
   readonly standing: number;
   /** Ceux qui sont entrés à la porte. */
   readonly used: number;
-  /** Ceux qui sont annulés, sauf par un report (leur réémis les remplace). */
+  /** Ceux qui sont annulés, sauf par un report, un don ou une revente (un autre billet les remplace). */
   readonly cancelled: number;
   /** La valeur de ceux qui tiennent : le prix payé, la valeur de l'offre, rien pour un gratuit. */
   readonly valueCents: number;
@@ -47,6 +47,15 @@ export interface PresenceFigures {
   readonly exits: number;
 }
 
+/** Les billets revendus d'un client à un autre (`plan-e6.md`, § 6.6). */
+export interface ResaleFigures {
+  readonly count: number;
+  /** Ce que les acheteurs ont payé, déjà compté dans la recette. */
+  readonly soldCents: number;
+  /** Ce qui est dû aux vendeurs, remboursé ou non. */
+  readonly dueCents: number;
+}
+
 /** Ce que les tables de la billetterie savent d'un événement, compté en base. */
 export interface EventReportFigures {
   readonly sold: TicketTally;
@@ -56,6 +65,7 @@ export interface EventReportFigures {
   readonly reissued: number;
   /** Les billets rendus par une décision de remboursement. */
   readonly refundedTickets: number;
+  readonly resales: ResaleFigures;
   readonly presence: PresenceFigures;
   /** Un taux par ligne, sans taux en dernier. */
   readonly rates: readonly RateFigures[];

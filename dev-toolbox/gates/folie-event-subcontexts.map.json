@@ -35,6 +35,7 @@
     "FolieEventRefundDecisionLine": "ticketing",
     "FolieEventRefundWish": "ticketing",
     "FolieEventTicketTransfer": "ticketing",
+    "FolieEventResaleListing": "ticketing",
     "FolieEventOrderRefund": "ticketing",
     "FolieEventCancellationRefundFailure": "ticketing",
     "FolieEventPurchaseInvoice": "ticketing",
@@ -44,6 +45,8 @@
     "FolieEventBusinessLedgerAccount": "ticketing",
     "FolieEventLedgerExport": "ticketing",
     "FolieEventLedgerExportPiece": "ticketing",
-    "FolieEventPurchaseLedgerAccount": "ticketing"
+    "FolieEventPurchaseLedgerAccount": "ticketing",
+    "FolieEventEventMessage": "ticketing",
+    "FolieEventEventMessageRecipient": "ticketing"
   }
 }

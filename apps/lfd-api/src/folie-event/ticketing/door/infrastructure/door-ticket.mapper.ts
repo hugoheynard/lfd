@@ -44,6 +44,7 @@ export function doorTicketOf(row: DoorTicketRow): DoorTicket {
     ),
     state: oneOf(TICKET_STATES, row.state, "folie_event.ticket.state"),
     given: row.cancellationReason === "transferred",
+    resold: row.cancellationReason === "resold",
     holderName: row.holderName,
     attendeeName: row.attendeeName,
     firstEntryAt: row.firstEntryAt,

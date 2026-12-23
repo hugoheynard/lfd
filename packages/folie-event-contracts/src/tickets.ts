@@ -1,4 +1,5 @@
-import type { FolieEventPublicText } from "./public-event.js";
+import type { FolieEventPublicPartnerView, FolieEventPublicText } from "./public-event.js";
+import type { FolieEventPublicResaleView } from "./resale.js";
 import type { FolieEventPublicTransferView } from "./transfer.js";
 
 /**
@@ -29,6 +30,8 @@ export interface FolieEventPublicTicketView {
   readonly enteredAt: string | null;
   /** Donner ce billet ; `null` : le geste n'existe pas pour lui. */
   readonly transfer: FolieEventPublicTransferView | null;
+  /** Le mettre en vente ; `null` : le geste n'existe pas pour lui. */
+  readonly resale: FolieEventPublicResaleView | null;
 }
 
 export interface FolieEventPublicTicketsView {
@@ -36,6 +39,10 @@ export interface FolieEventPublicTicketsView {
   readonly language: FolieEventLanguage;
   /** Quelqu'un m'a donné ces billets : la facture et l'argent sont à qui les a payés. */
   readonly received: boolean;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventPublicText | null;
+  readonly partners: readonly FolieEventPublicPartnerView[];
   readonly tickets: readonly FolieEventPublicTicketView[];
 }
 

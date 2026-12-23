@@ -1,3 +1,5 @@
+import { EventMessageRepository } from "../../../messages/domain/ports/event-message.repository.js";
+import { Listings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import type { RescheduledSession } from "../../../../programme/channels/index.js";
 import {
@@ -92,6 +94,24 @@ const REQUEST: RescheduledSession = {
   at: NOW,
 };
 
+/** Un envoi en cours suit la séance : seul le report l'appelle ici. */
+class Messages extends EventMessageRepository {
+  readonly followed: (readonly string[])[] = [];
+  add(): Promise<void> {
+    return Promise.resolve();
+  }
+  nextToDeliver(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  saveFinish(): Promise<void> {
+    return Promise.resolve();
+  }
+  follow(...move: readonly [string, string, string]): Promise<void> {
+    this.followed.push(move);
+    return Promise.resolve();
+  }
+}
+
 function scene() {
   const log: string[] = [];
   const tickets = new Tickets(log);
@@ -99,23 +119,29 @@ function scene() {
   const holds = new Holds();
   const moves = new Moves();
   const { mails, mail } = folieEventMails(new Keys(), new Signer());
+  const messages = new Messages();
   const port = new RescheduledSessionTickets(
     tickets,
+    new Listings(),
     holds,
     moves,
     new Codes(),
     new FixedIdGenerator("nt"),
     new HoldersFromTickets(tickets),
     mails,
+    messages,
   );
-  return { tickets, holds, moves, mail, port, log };
+  return { tickets, holds, moves, mail, messages, port, log };
 }
 
 describe("RescheduledSessionTickets — réémettre les billets d'une séance reportée (plan-e5, § 6.3)", () => {
   it("chaque billet valide passe reporté, un neuf naît sur la nouvelle séance, les places suivent", async () => {
-    const { port, tickets, moves } = scene();
+    const { port, tickets, moves, messages } = scene();
 
     expect(await port.reissue(REQUEST)).toBe(3);
+    expect(messages.followed).toEqual([
+      [REQUEST.legalEntityId, REQUEST.fromSessionId, REQUEST.to.sessionId],
+    ]);
 
     const rows = tickets.rows.map((ticket) => ticket.snapshot());
     expect(

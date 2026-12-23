@@ -5,6 +5,7 @@
   } @else if (token(); as access) {
     @if (view(); as mine) {
       <p>Au nom de {{ mine.holderName }}</p>
+      <app-entry-rules [minimumAge]="mine.minimumAge" [conditions]="mine.entryConditions" />
       @for (ticket of mine.tickets; track ticket.id) {
         <app-ticket-card
           [ticket]="ticket"
@@ -34,6 +35,7 @@
           }
         </div>
       }
+      <app-partner-logos [partners]="mine.partners" />
     } @else if (refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
       <button foldButton type="button" emphasis="outline" intent="neutral" (click)="reload()">

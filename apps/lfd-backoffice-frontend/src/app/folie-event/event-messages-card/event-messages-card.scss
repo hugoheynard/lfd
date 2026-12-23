@@ -1,0 +1,19 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.note,
+.body {
+  margin: 0;
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+}
+
+/* Le texte se lit avec les retours à la ligne de qui l'a écrit. */
+.body {
+  white-space: pre-line;
+}

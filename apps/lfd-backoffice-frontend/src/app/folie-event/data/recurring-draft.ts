@@ -8,7 +8,7 @@ import type {
 import { centsOf, daysOf, eurosOf, hoursOf, minutesFromDays, minutesFromHours } from './amounts';
 import { NEW_PAYMENT, type PaymentDraft, paymentDraftOf, paymentSettingsOf } from './payment-draft';
 import { optionalCentsOf, optionalEurosText, optionalRateOf, optionalRateText } from './sale-draft';
-import { EMPTY_TEXT, type TextDraft, textDraftOf, textInputOf } from './text-draft';
+import { EMPTY_TEXT, optionalTextOf, type TextDraft, textDraftOf, textInputOf } from './text-draft';
 
 /** Un tarif modèle en saisie : ses bornes se comptent avant le début, en jours et en heures. */
 export interface TemplateDraft {
@@ -39,6 +39,8 @@ export interface RecurringDraft {
   readonly doors: number | null;
   readonly capacity: number | null;
   readonly pageDaysBefore: number | null;
+  readonly minimumAge: number | null;
+  readonly entryConditions: TextDraft;
   readonly themeIds: readonly string[];
   readonly tickets: readonly TemplateDraft[];
   readonly payment: PaymentDraft;
@@ -69,6 +71,8 @@ export const NEW_RECURRING: RecurringDraft = {
   doors: 30,
   capacity: null,
   pageDaysBefore: null,
+  minimumAge: null,
+  entryConditions: EMPTY_TEXT,
   themeIds: [],
   tickets: [],
   payment: NEW_PAYMENT,
@@ -86,6 +90,8 @@ export function recurringDraftOf(view: FolieEventRecurringEventView): RecurringD
     doors: view.doorsMinutesBefore,
     capacity: view.capacity,
     pageDaysBefore: daysOf(view.opensMinutesBefore),
+    minimumAge: view.minimumAge,
+    entryConditions: textDraftOf(view.entryConditions),
     themeIds: view.rotation.map(({ id }) => id),
     tickets: view.ticketTypes.map((type) => ({
       id: type.id,
@@ -137,6 +143,8 @@ export function planOf(
     doorsMinutesBefore: draft.doors ?? 0,
     capacity,
     opensMinutesBefore: minutesFromDays(draft.pageDaysBefore),
+    minimumAge: draft.minimumAge,
+    entryConditions: optionalTextOf(draft.entryConditions),
     themeIds,
     ticketTypes,
     payment,

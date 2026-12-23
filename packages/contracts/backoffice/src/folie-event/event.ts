@@ -76,6 +76,9 @@ export interface FolieEventTicketTypeView {
 
 export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly text: FolieEventText | null;
+  /** L'âge annoncé à l'entrée ; `null` : aucun. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventText | null;
   readonly slug: string;
   /** Le motif, si l'événement est annulé. */
   readonly cancellationReason: string | null;
@@ -95,11 +98,30 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly transferAllowed: boolean;
   /** Les invitations aussi ; jamais vrai quand rien ne se cède. */
   readonly transferInvitations: boolean;
+  /** Comment les billets payés se revendent. */
+  readonly resale: FolieEventResaleSettings;
   /**
    * L'événement relève de SIBIL, la déclaration trimestrielle de billetterie au
    * ministère de la Culture (spectacle vivant sous licence).
    */
   readonly reportsToSibil: boolean;
+  /** Dans l'ordre où ils s'affichent. */
+  readonly partnerLogos: readonly FolieEventPartnerLogo[];
+}
+
+/** Un partenaire que la soirée affiche. */
+export interface FolieEventPartnerLogo {
+  readonly name: string;
+  /** `null` : le nom seul. */
+  readonly logoUrl: string | null;
+  /** En `https`. */
+  readonly website: string | null;
+}
+
+/** Les partenaires affichés, d'un bloc : douze au plus. */
+export interface SetFolieEventPartnerLogosPayload {
+  readonly version: number;
+  readonly partnerLogos: readonly FolieEventPartnerLogo[];
 }
 
 /** Le délai de remboursement par l'acheteur (`plan-e5.md`, § 12.2 q3) ; `null` : pas permis. */
@@ -116,6 +138,25 @@ export interface SetFolieEventTransferPayload {
   readonly version: number;
   readonly transferAllowed: boolean;
   readonly transferInvitations: boolean;
+}
+
+/** La revente des billets payés d'un événement (`plan-e6.md`, § 6.1). */
+export interface FolieEventResaleSettings {
+  /**
+   * `current` : au prix du moment ; `paid` : au prix que le vendeur a payé ;
+   * `seller` : au prix qu'il choisit, sans dépasser celui-ci ; `null` : fermée.
+   */
+  readonly price: "current" | "paid" | "seller" | null;
+  /** `sold_out` : proposé quand le tarif n'a plus de place ; `always` : toujours. */
+  readonly opens: "sold_out" | "always";
+  /** Elle ferme tant de minutes avant l'ouverture des portes : 60 au moins. */
+  readonly closesMinutesBefore: number;
+  /** Gardé sur chaque billet revendu, en centimes. */
+  readonly feeCents: number;
+}
+
+export interface SetFolieEventResalePayload extends FolieEventResaleSettings {
+  readonly version: number;
 }
 
 /** L'événement relève-t-il de SIBIL (`plan-e5.md`, § 12.2 q14) ? */
@@ -152,6 +193,9 @@ export interface CorrectFolieEventEventPayload {
   readonly opensAt: FolieEventMoment | null;
   readonly venueId: string | null;
   readonly themeId: string | null;
+  /** Absents, les deux gardent leur valeur ; `null` les efface. */
+  readonly minimumAge?: number | null | undefined;
+  readonly entryConditions?: FolieEventTextInput | null | undefined;
 }
 
 export interface FolieEventSessionInput {

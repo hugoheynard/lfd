@@ -67,6 +67,8 @@ export interface FolieEventGuestTicketView {
   readonly enteredAt: string | null;
   /** Annulé parce que donné à quelqu'un : un autre billet de la ligne le remplace. */
   readonly given: boolean;
+  /** Annulé parce que revendu à un autre client : la place est dans la commande de celui-ci. */
+  readonly resold: boolean;
   /** Qui l'a reçu, si la personne de la ligne le lui a donné ; `null` : il est à elle. */
   readonly holder: { readonly name: string; readonly email: string } | null;
   /** Qui vient avec ce billet ; `null` : non attribué. */

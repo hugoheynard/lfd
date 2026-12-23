@@ -16,6 +16,7 @@ export const PURCHASE_UNFULFILLED_REASON = domain('raison d’une commande payé
   no_seat: 'Plus de place après la fin du délai',
   event_cancelled: 'Soirée annulée',
   session_removed: 'Séance retirée du programme',
+  resale_gone: 'Un billet en revente n’était plus à vendre',
 });
 
 /** De qui l'équipe a renvoyé les billets (`folie_event_ticket.resent`). */
@@ -31,12 +32,26 @@ export const REFUND_REASON = domain('motif d’un remboursement', {
   buyer_request: 'Demande de l’acheteur',
   event_cancelled: 'Soirée annulée',
   rescheduled_refund: 'Séance reportée, à la demande de l’acheteur',
+  resold: 'Billet revendu à un autre client',
 });
 
 /** Ce qu'un remboursement rend (`folie_event_purchase.refunded`). */
 export const REFUND_SCOPE = domain('portée d’un remboursement', {
   tickets: 'Des billets',
   whole_purchase: 'Toute la commande',
+});
+
+/** À quel prix un billet se revend (`folie_event_event.resale_changed`). */
+export const RESALE_PRICE = domain('prix de revente d’un billet', {
+  current: 'Le prix du moment',
+  paid: 'Le prix payé par le vendeur',
+  seller: 'Le prix du vendeur, au plus celui qu’il a payé',
+});
+
+/** Quand un billet en revente se propose (`folie_event_event.resale_changed`). */
+export const RESALE_OPENING = domain('ouverture de la revente', {
+  sold_out: 'Quand le tarif n’a plus de place',
+  always: 'Toujours',
 });
 
 export const FOLIE_EVENT_VALUES: ValueFamily = {
@@ -46,5 +61,7 @@ export const FOLIE_EVENT_VALUES: ValueFamily = {
     TICKET_HOLDER_KIND,
     REFUND_REASON,
     REFUND_SCOPE,
+    RESALE_PRICE,
+    RESALE_OPENING,
   ],
 };

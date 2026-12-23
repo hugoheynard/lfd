@@ -18,6 +18,8 @@ export interface FolieEventDoorTicketView {
   readonly state: TicketState;
   /** Annulé parce que donné : « cédé », et son nouveau porteur a un autre QR. */
   readonly given: boolean;
+  /** Annulé parce que revendu à un autre client. */
+  readonly resold: boolean;
   readonly holderName: string;
   /** Qui vient avec ce billet ; `null` : non attribué, il est « invité de » `holderName`. */
   readonly attendeeName: string | null;
@@ -109,13 +111,15 @@ export interface FolieEventDoorPassagesView {
 
 /** Le billet, sans le nom du tarif : le tarif se lit dans `ticketTypes`. */
 export function doorTicketView(ticket: DoorTicket): FolieEventDoorTicketView {
-  const { id, code, ticketTypeId, state, given, holderName, attendeeName, firstEntryAt } = ticket;
+  const { id, code, ticketTypeId, state, given, resold, holderName, attendeeName, firstEntryAt } =
+    ticket;
   return {
     id,
     code,
     ticketTypeId,
     state,
     given,
+    resold,
     holderName,
     attendeeName,
     firstEntryAt: firstEntryAt?.toISOString() ?? null,

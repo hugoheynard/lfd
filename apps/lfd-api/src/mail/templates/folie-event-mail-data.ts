@@ -138,3 +138,30 @@ export interface FolieEventTransferAcceptedMailData extends FolieEventOccasion {
   readonly code: string;
   readonly locale: ContentLocale;
 }
+
+/**
+ * **Le billet mis en vente est vendu** (`folie-event.ticket-resold`), au
+ * vendeur : son code, qui n'entre plus, et ce qui lui est rendu. Rien de
+ * l'acheteur ni de la carte n'y figure (`documentation/folie-event/plan-e6.md`,
+ * § 6.5).
+ */
+export interface FolieEventTicketResoldMailData extends FolieEventOccasion {
+  /** Le code du billet vendu, celui du vendeur. */
+  readonly code: string;
+  /** Ce que le vendeur reçoit, en centimes. */
+  readonly refundCents: number;
+  readonly locale: ContentLocale;
+}
+
+/**
+ * **Un message de l'équipe** (`folie-event.team-message`) à qui tient un billet
+ * d'une séance (`documentation/folie-event/plan-outils-equipe.md`, § 7). L'objet
+ * et le corps sont du texte, écrits par une personne : jamais une mise en forme.
+ */
+export interface FolieEventTeamMessageMailData extends FolieEventOccasion {
+  readonly title: string;
+  readonly message: string;
+  /** « Mes billets » ; vide sur un essai, qui ne tient aucun billet. */
+  readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}

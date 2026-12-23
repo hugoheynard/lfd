@@ -68,6 +68,11 @@ export const BILLING_VALUE_CARDS: Pick<
           "Le reste d'un départ incomplet que le prestataire de paiement a rendu sur la carte — une part, telle qu'il l'a confirmée.",
         example: "11,40 €",
       },
+      "folie-event.ticket-resold": {
+        label: "Montant rendu au vendeur",
+        description: "Ce que le vendeur d'un billet reçoit, sur la carte qui a payé ce billet.",
+        example: "18,00 €",
+      },
     },
   },
   buyer: {
@@ -277,6 +282,11 @@ export const BILLING_VALUE_CARDS: Pick<
         label: "Ce qui s'est passé",
         description: "Le titre du geste du site hors commande, repris dans l'objet.",
         example: "Problème signalé par un de vos sites",
+      },
+      "folie-event.team-message": {
+        label: "Objet du message",
+        description: "L'objet que l'équipe a écrit à ses inscrits, repris en titre.",
+        example: "EXEMPLE — Les portes ouvrent à 20 h",
       },
     },
   },

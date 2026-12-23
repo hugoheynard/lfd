@@ -16,6 +16,9 @@
     @if (tickets().reissued > 0) {
       <p class="note" data-reissued>{{ reissued() }}</p>
     }
+    @if (tickets().resold.count > 0) {
+      <p class="note" data-resold>{{ resold() }}</p>
+    }
     @if (tickets().refunded > 0) {
       <p class="note" data-refunded>{{ refunded() }}</p>
     }
