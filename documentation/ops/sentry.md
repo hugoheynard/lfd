@@ -55,7 +55,14 @@ production.
   sans `@prisma/instrumentation`.
 - `sentry-options.ts` porte les réglages :
   - `tracesSampleRate: 1` : toutes les requêtes, pour compter juste ;
-  - `sendDefaultPii: false` : ni IP, ni en-têtes, ni cookies, ni utilisateur ;
+  - 🔴 `dataCollection: NOTHING_PERSONAL` : chaque collecte coupée une à une. Sentry
+    11 collecte tout ce qu'on ne coupe pas, et ignore `sendDefaultPii`.
+    `sentry-leaks.spec.ts` lit ce qui partirait vraiment ; le relire à chaque montée
+    de version ;
+  - des spans sont aussi retirés l'adresse IP, le navigateur et les en-têtes, que
+    l'instrumentation HTTP écrit sans regarder ce réglage ;
+  - un jeton dans le chemin d'une adresse (désinscription, accord) devient `[jeton]` ;
+    des actions qui précèdent une erreur, seuls les appels sortants partent ;
   - la chaîne de requête est retirée des URL, dans les erreurs (`beforeSend`)
     et dans les traces (`beforeSendSpan` : Sentry 11 envoie les spans un par
     un et ignore `beforeSendTransaction`).
