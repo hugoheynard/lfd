@@ -49,6 +49,14 @@ export class PrismaSeatingSessions extends SeatingSessions {
       })),
     };
   }
+
+  async endsOf(sessionIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    const rows = await this.prisma.folieEventSession.findMany({
+      where: { id: { in: [...sessionIds] } },
+      select: { id: true, endsAt: true },
+    });
+    return new Map(rows.map(({ id, endsAt }) => [id, endsAt]));
+  }
 }
 
 function french(value: unknown, field: string): string {

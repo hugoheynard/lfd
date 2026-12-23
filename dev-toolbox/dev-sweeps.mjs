@@ -47,6 +47,8 @@ export const EVERY_FIVE_MINUTES = [
   "folie-shop/admin/stock/reservations/sweep",
   // Les sélections échues de Folie Event (folie-event/plan-e4.md, § 5.2).
   "folie-event/admin/selections/sweep",
+  // L'effacement des allergies et des célébrations (folie-event/plan-de-table.md, § 11).
+  "seating/admin/sweep",
 ];
 
 /** À chaque heure pile, comme le cron `0 *` du Worker (`hourlySweeps`). */

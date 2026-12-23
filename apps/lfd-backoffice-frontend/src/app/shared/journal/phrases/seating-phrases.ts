@@ -42,4 +42,8 @@ export const SEATING_PHRASES = {
   'seating_plan.party_locked': did('a verrouillé une tablée'),
   'seating_plan.party_unlocked': did('a déverrouillé une tablée'),
   'seating_plan.booking_detached': did('a sorti une réservation de sa tablée'),
+  'seating_guest_allergies.recorded': did('a enregistré la réponse d’un convive sur ses allergies'),
+  'seating_guest_allergies.erased': did('a effacé la réponse d’un convive sur ses allergies'),
+  'seating_celebration.recorded': did('a noté la célébration d’une réservation'),
+  'seating_celebration.erased': did('a effacé la célébration d’une réservation'),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

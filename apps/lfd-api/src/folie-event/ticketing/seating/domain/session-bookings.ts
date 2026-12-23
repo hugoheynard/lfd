@@ -11,6 +11,8 @@ export interface SeatableTicket {
   readonly holderName: string;
   /** Qui vient ; `null` : personne n'est nommé. */
   readonly attendeeName: string | null;
+  /** Avance quand une autre personne prend le billet. */
+  readonly attendeeRev: number;
   readonly ticketTypeId: string;
 }
 
@@ -27,10 +29,11 @@ export function bookingsOf(tickets: readonly SeatableTicket[]): readonly Seating
   return [...byRef].map(([ref, own]) => ({
     ref,
     name: own[0]?.holderName ?? "",
-    guests: own.map(({ id, attendeeName, ticketTypeId }) => ({
+    guests: own.map(({ id, attendeeName, attendeeRev, ticketTypeId }) => ({
       ref: id,
       name: attendeeName,
       categoryId: ticketTypeId,
+      personRev: attendeeRev,
     })),
   }));
 }

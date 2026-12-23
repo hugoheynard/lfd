@@ -1,5 +1,9 @@
 import { TicketAttendee } from "../ticket-attendee.js";
-import { InvalidTicketError, TicketNotAttributableError } from "../ticket-errors.js";
+import {
+  InvalidTicketError,
+  TicketNotAttributableError,
+  TicketNotAttributedError,
+} from "../ticket-errors.js";
 import { Ticket } from "../ticket.js";
 
 const NOW = new Date("2030-01-01T10:00:00.000Z");
@@ -75,6 +79,50 @@ describe("Ticket — qui vient avec un billet", () => {
       attendeeName: "Marie Curie",
       attendeeEmail: "marie@example.fr",
     });
+  });
+});
+
+describe("Ticket — le numéro de personne", () => {
+  const rev = (one: Ticket) => one.snapshot().attendeeRev;
+  const homonym = () => TicketAttendee.of({ name: "Marie Curie", email: "autre@example.fr" });
+
+  it("avance quand une autre personne vient, vers et depuis « personne », homonyme comprise", () => {
+    const one = ticket();
+    expect(rev(one)).toBe(0);
+    one.attributeTo(marie());
+    expect(rev(one)).toBe(1);
+    one.attributeTo(marie());
+    expect(rev(one)).toBe(1);
+    one.attributeTo(homonym());
+    expect(rev(one)).toBe(2);
+    one.attributeTo(null);
+    expect(rev(one)).toBe(3);
+  });
+
+  it("ne bouge pas quand on corrige un nom", () => {
+    const one = ticket();
+    one.attributeTo(marie());
+    const fixed = TicketAttendee.of({ name: "Maria Curie", email: "marie@example.fr" });
+    expect(one.attributeTo(fixed, true)).toBe(true);
+    expect(one.snapshot()).toMatchObject({ attendeeName: "Maria Curie", attendeeRev: 1 });
+  });
+
+  it("on ne corrige ni le nom de personne, ni par une absence de nom", () => {
+    const one = ticket();
+    expect(() => one.attributeTo(marie(), true)).toThrow(TicketNotAttributedError);
+    one.attributeTo(marie());
+    expect(() => one.attributeTo(null, true)).toThrow(InvalidTicketError);
+  });
+
+  it("un billet réémis par un report garde le numéro", () => {
+    const one = ticket();
+    one.attributeTo(marie());
+    one.attributeTo(homonym());
+    const next = one.rescheduleTo(
+      { id: "tk2", code: "ABCD2346", sessionId: "s2", startsAt: STARTS, venueName: null },
+      NOW,
+    );
+    expect(next?.snapshot().attendeeRev).toBe(2);
   });
 });
 

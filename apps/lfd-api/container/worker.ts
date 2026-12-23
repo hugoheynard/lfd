@@ -960,6 +960,22 @@ async function triggerFolieEventCancellationRefunds(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et efface les allergies et les célébrations du plan de
+ * table qui ne se gardent plus (`documentation/folie-event/plan-de-table.md`,
+ * § 11) : à l'échéance, et tout de suite pour un convive parti ou remplacé. Des
+ * données de santé : sur le cron de RAFRAÎCHISSEMENT, elles partent en cinq
+ * minutes au plus. Même porte et même jeton que la boîte d'envoi ; idempotent.
+ * Un passage incomplet répond 500 : il s'écrit ici et part à Sentry.
+ */
+async function triggerSeatingServiceSweep(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "seating/admin/sweep");
+}
+
+/**
  * Les balayages du cron de rafraîchissement, chacun pour soi : un échec de
  * l'un (container qui répond mal, réseau) ne prive pas les suivants de leur
  * tour. Le prochain passage est dans cinq minutes ; l'échec ne fait pas
@@ -983,6 +999,7 @@ async function refreshSweeps(env: Env): Promise<void> {
     triggerStockReservationSweep(env),
     triggerFolieEventSelectionSweep(env),
     triggerFolieEventCancellationRefunds(env),
+    triggerSeatingServiceSweep(env),
   ]);
 }
 

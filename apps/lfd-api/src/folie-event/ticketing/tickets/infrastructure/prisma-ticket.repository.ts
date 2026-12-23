@@ -63,11 +63,11 @@ export class PrismaTicketRepository extends TicketRepository {
     return (await this.saveCancellations([ticket])).has(ticket.id);
   }
 
-  async saveAttendee(ticket: Ticket): Promise<boolean> {
-    const { id, legalEntityId, attendeeName, attendeeEmail } = ticket.snapshot();
+  async saveAttendee(ticket: Ticket, seenRev: number): Promise<boolean> {
+    const { id, legalEntityId, attendeeName, attendeeEmail, attendeeRev } = ticket.snapshot();
     const { count } = await this.prisma.folieEventTicket.updateMany({
-      where: { id, legalEntityId, state: "valid" },
-      data: { attendeeName, attendeeEmail },
+      where: { id, legalEntityId, state: "valid", attendeeRev: seenRev },
+      data: { attendeeName, attendeeEmail, attendeeRev },
     });
     return count === 1;
   }

@@ -24,6 +24,7 @@ export class OneEveningApplication extends SeatingApplication {
   readonly subjectType = SESSION.type;
   readonly placeType = PLACE.type;
   bookings: readonly SeatingBooking[] = [];
+  endsAt = new Date();
 
   /** @param log partagé avec le dépôt, pour lire l'ordre des appels. */
   constructor(readonly log: string[] = []) {
@@ -38,7 +39,7 @@ export class OneEveningApplication extends SeatingApplication {
             label: "Soirée",
             place: PLACE,
             startsAt,
-            endsAt: startsAt,
+            endsAt: this.endsAt,
             categories: [
               { id: "dinner", name: "Dîner" },
               { id: "entry", name: "Entrée" },
@@ -55,6 +56,12 @@ export class OneEveningApplication extends SeatingApplication {
   liveBookings(): Promise<readonly SeatingBooking[]> {
     this.log.push("live");
     return Promise.resolve(this.bookings);
+  }
+
+  endsOf(ids: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(
+      new Map(ids.filter((id) => id === SESSION.id).map((id) => [id, this.endsAt] as const)),
+    );
   }
 }
 

@@ -39,11 +39,15 @@ export abstract class TicketRepository {
   /**
    * Écrit l'attribution que la méthode métier vient de poser. Conditionnelle,
    * comme {@link saveCancellation} : une annulation ou une entrée croisée passe
-   * avant ou après, jamais sous l'attribution.
+   * avant ou après, jamais sous l'attribution. Deux attributions croisées ne
+   * partagent jamais un numéro de personne : la seconde hériterait de ce qu'on
+   * savait de la première.
    *
-   * @returns `false` si le billet n'est plus valide en base : rien n'est écrit.
+   * @param seenRev le numéro de personne lu avant le geste.
+   * @returns `false` si le billet n'est plus valide en base, ou si une autre
+   *   personne l'a pris depuis : rien n'est écrit.
    */
-  abstract saveAttendee(ticket: Ticket): Promise<boolean>;
+  abstract saveAttendee(ticket: Ticket, seenRev: number): Promise<boolean>;
 
   /**
    * {@link saveCancellation} pour plusieurs billets, en une écriture par motif

@@ -5,19 +5,22 @@ const ticket = (id: string, over: Partial<SeatableTicket> = {}): SeatableTicket 
   origin: { kind: "purchase", id: "p1" },
   holderName: "Dupont",
   attendeeName: null,
+  attendeeRev: 0,
   ticketTypeId: "dinner",
   ...over,
 });
 
 describe("les réservations d'une séance", () => {
   it("réunit les billets d'une commande ; l'acheteur nomme la réservation, pas le convive", () => {
-    expect(bookingsOf([ticket("t1", { attendeeName: "Marie" }), ticket("t2")])).toEqual([
+    expect(
+      bookingsOf([ticket("t1", { attendeeName: "Marie", attendeeRev: 2 }), ticket("t2")]),
+    ).toEqual([
       {
         ref: "purchase:p1",
         name: "Dupont",
         guests: [
-          { ref: "t1", name: "Marie", categoryId: "dinner" },
-          { ref: "t2", name: null, categoryId: "dinner" },
+          { ref: "t1", name: "Marie", categoryId: "dinner", personRev: 2 },
+          { ref: "t2", name: null, categoryId: "dinner", personRev: 0 },
         ],
       },
     ]);

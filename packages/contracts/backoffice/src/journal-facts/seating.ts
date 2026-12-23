@@ -60,4 +60,12 @@ export const SEATING_FACTS = {
   "seating_plan.party_locked": onPlan(),
   "seating_plan.party_unlocked": onPlan(),
   "seating_plan.booking_detached": onPlan(),
+  /**
+   * 🔴 Une donnée de SANTÉ : enregistrée ou effacée, jamais laquelle, ni de quel
+   * convive. Le sujet du fait est le plan.
+   */
+  "seating_guest_allergies.recorded": onPlan(),
+  "seating_guest_allergies.erased": onPlan(),
+  "seating_celebration.recorded": onPlan(),
+  "seating_celebration.erased": onPlan(),
 } as const satisfies JournalFactFamily;

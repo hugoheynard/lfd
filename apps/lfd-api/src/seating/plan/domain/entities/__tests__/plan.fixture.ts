@@ -15,6 +15,7 @@ export function booking(ref: string, count: number, categoryId = DINNER): Seatin
       ref: `${ref}${String(index + 1)}`,
       name: index === 0 ? `Convive ${ref}` : null,
       categoryId,
+      personRev: 0,
     })),
   };
 }

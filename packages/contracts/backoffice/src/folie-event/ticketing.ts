@@ -123,6 +123,12 @@ export interface OfferFolieEventTicketsPayload {
 /** Dire qui vient avec un billet ; `null` retire l'attribution. */
 export interface AttributeFolieEventTicketPayload {
   readonly attendee: FolieEventTicketAttendee | null;
+  /**
+   * La MÊME personne, dont on corrige le nom ou l'adresse. Absent ou faux : une
+   * autre personne prend le billet, et ce que le plan de table savait de la
+   * précédente (ses allergies) ne vaut plus.
+   */
+  readonly samePerson?: boolean | undefined;
 }
 
 export interface CancelFolieEventTicketPayload {

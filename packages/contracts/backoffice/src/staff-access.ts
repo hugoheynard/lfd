@@ -965,6 +965,14 @@ export const staffResourceSchema = z.enum([
    */
   "seating_plans",
   /**
+   * 🔴 **Les allergies des convives** — des données de santé
+   * (`documentation/folie-event/plan-de-table.md`, § 11). À part du plan de
+   * table : placer n'ouvre aucune allergie. Elle ouvre aussi la fiche de
+   * service complète. Ajoutée sans être accordée, et à n'accorder qu'une fois
+   * le texte d'accord et les durées validés par un juriste.
+   */
+  "seating_allergies",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1173,6 +1181,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_refunds: "Folie Event — Remboursements",
   folie_event_fiscal: "Folie Event — Journal des ventes et export fiscal",
   seating_plans: "Plan de table",
+  seating_allergies: "Plan de table — Allergies",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1337,6 +1346,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-23, plan de table, T1) : en production,
     // accordée à l'écran.
     seating_plans: "write",
+    // L'administrateur seul (2026-12-23, plan de table, T3) : en production,
+    // accordée à l'écran, après l'avis du juriste.
+    seating_allergies: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

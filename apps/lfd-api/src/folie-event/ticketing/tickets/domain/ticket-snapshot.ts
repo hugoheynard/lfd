@@ -88,6 +88,11 @@ export interface TicketSnapshot {
   /** Qui vient avec ce billet ; `null` : non attribué, il est « invité de » l'acheteur. */
   readonly attendeeName: string | null;
   readonly attendeeEmail: string | null;
+  /**
+   * Avance quand une AUTRE personne prend le billet, jamais quand on corrige un
+   * nom : deux « Marie » sont deux personnes, et un nom ne le dit pas.
+   */
+  readonly attendeeRev: number;
   readonly print: TicketPrint;
   readonly state: TicketState;
   readonly issuedAt: Date;
@@ -105,6 +110,7 @@ type IssuedInput = Omit<
   | "state"
   | "attendeeName"
   | "attendeeEmail"
+  | "attendeeRev"
   | "cancelledAt"
   | "cancellationReason"
   | "cancellationNote"

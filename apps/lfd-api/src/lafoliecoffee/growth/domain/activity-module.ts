@@ -366,6 +366,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // sous sa première application tant qu'il n'en a qu'une.
     "seating_room.",
     "seating_plan.",
+    "seating_guest_allergies.",
+    "seating_celebration.",
   ],
 };
 

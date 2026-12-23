@@ -372,6 +372,8 @@ enum StaffResource {
   folie_event_fiscal
   /// Le plan de table (`folie-event/plan-de-table.md`, § 11) : dessiner et placer.
   seating_plans
+  /// Les allergies des convives, des données de santé (§ 11).
+  seating_allergies
 
   @@schema("public")
 }

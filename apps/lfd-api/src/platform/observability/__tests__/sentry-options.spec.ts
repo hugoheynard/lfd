@@ -25,6 +25,7 @@ describe("sentryOptionsFrom", () => {
       release: "0444e5d49",
       tracesSampleRate: TRACES_SAMPLE_RATE,
       sendDefaultPii: false,
+      dataCollection: { httpBodies: [], stackFrameVariables: false, databaseQueryData: false },
     });
     expect(TRACES_SAMPLE_RATE).toBe(1);
   });

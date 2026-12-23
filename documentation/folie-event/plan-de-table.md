@@ -1,7 +1,8 @@
 # Folie Event — le plan de table et les allergies
 
-> 🟨 **T0, T1 et T2 sont bâtis** (2026-12-23), serveur et back-office, sur
-> `feat/folie-event-seating` ; rien n'est déployé, T3 à T6 ne sont pas bâtis. Demande de Hugo : placer les
+> 🟨 **T0 à T3 sont bâtis** (2026-12-23), serveur et back-office, sur
+> `feat/folie-event-seating` ; rien n'est déployé, T4 à T6 ne sont pas bâtis. 🔴 Aucune
+> allergie réelle avant l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette
 > doc avance les « tables » du lot E9 ([`concept.md`](concept.md), § 13). Les
@@ -305,8 +306,10 @@ table refuse seulement si quelqu'un est assis sur une place retirée.
 
 **L'attribution** (billetterie). `attributeTo(person | null)`, refusée sur un billet
 annulé ou entré. La porte reçoit le nom attribué à côté de celui de l'acheteur, et
-cherche dans les deux. Au report, le billet neuf la garde. En T3 s'ajoute
-« corriger le nom », qui ne fait pas avancer `attendee_rev`.
+cherche dans les deux. Au report, le billet neuf la garde, avec son `attendee_rev`.
+« Corriger le nom » (`samePerson`) ne fait pas avancer ce numéro ; tout autre
+changement, si, vers ou depuis « personne » compris. Deux attributions croisées ne
+partagent jamais un numéro : la seconde est refusée.
 
 La réponse d'allergie garde l'`attendee_rev`
 qu'elle a lu : si celui du billet a avancé, elle ne s'affiche plus, et le balayage
@@ -369,6 +372,57 @@ déplacer prend une liste de tables d'arrivée, dans une seule transaction.
 ⚠️ À la cession (E6), le
 billet neuf naît **sans** les allergies de l'ancien porteur.
 
+## 11 bis. Le service, tel qu'il est bâti côté serveur
+
+Code : `apps/lfd-api/src/seating/service/`. Contrats :
+`packages/contracts/backoffice/src/seating/service.ts`.
+
+| Route (sous `/seating`)                            | Droit                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| `GET plans/:type/:id/service-sheet`                | `seating_plans:read` ; les allergies avec `seating_allergies:read` |
+| `GET plans/:type/:id/allergy-options`              | `seating_allergies:read`                                           |
+| `PUT`, `DELETE …/guests/:guestRef/allergies`       | `seating_allergies:write`                                          |
+| `PUT`, `DELETE …/bookings/:bookingRef/celebration` | `seating_plans:write`                                              |
+| `POST admin/sweep`                                 | la machine (`RecomputeGuard`), toutes les cinq minutes             |
+
+**Ce qui se précise par rapport au plan :**
+
+- **Le journal ne dit pas de quel convive.** Le fait porte sur le plan : dire de qui on
+  a enregistré les allergies, c'est déjà parler de sa santé.
+- **La fiche de service est hors de l'annuaire de l'agent** (`@HealthDataRead`) : une
+  lecture de l'agent sort chez un tiers, et l'accord du convive ne le couvre pas. C'est
+  la seule raison d'écarter une lecture de l'équipe.
+- **Sentry ne reçoit ni le corps d'une requête, ni les variables de la pile, ni les
+  paramètres SQL** (`sentry-options.ts`) : il les joint par défaut à une erreur.
+- **L'empreinte de la fiche** se calcule sur ce que la personne reçoit. Sans le droit,
+  elle ne bouge pas quand une allergie change.
+- **Une célébration paraît une fois** : à la table du fêté, sinon à la première table où
+  sa réservation est assise.
+- **Effacer une réponse n'est jamais refusé** : ni un billet annulé, ni une soirée sans
+  repas ne retiennent une donnée de santé.
+- **Un convive vivant dont le tarif ne s'assoit plus garde sa réponse** jusqu'à
+  l'échéance ; elle ne se montre plus.
+- **Ne pas savoir n'efface jamais.** Une lecture en panne, ou un type de sujet
+  qu'aucune application ne sert, laisse les données en place. Les autres sujets
+  passent, puis le balayage répond 500 : l'erreur part à Sentry et dans les logs du
+  Worker. **Un cron qui ne passerait plus du tout n'alerte personne.**
+
+**Ce qui reste ouvert :**
+
+- 🔴 **Un homonyme sans adresse e-mail ne se distingue pas.** Réattribuer un billet de
+  « Marie », sans e-mail, à une autre « Marie », sans e-mail, est lu comme le même geste
+  refait : rien ne change, et la réponse reste. Il faut retirer l'attribution, puis
+  attribuer de nouveau.
+- 🔴 **Un report perd les allergies.** Les billets de l'ancienne séance meurent, donc
+  leurs réponses s'effacent en cinq minutes : « reprendre le plan » (T6) ne les
+  retrouvera pas. L'effacement immédiat et la reprise se contredisent : à trancher avant T6.
+- **Le fêté remplacé reste fêté.** `booking_celebration` ne garde pas le numéro de
+  personne : si le billet du fêté change de main, la fiche nomme la nouvelle personne.
+- **Une réponse faite de la seule précision n'est dans aucun total**, qui compte par
+  libellé : la cuisine la lit à la place du convive.
+- **Le texte d'accord et les 30 jours** sont marqués « à valider par un juriste »
+  (`service/domain/consent.ts`, `retention.ts`). Aucune allergie réelle avant.
+
 ## 12. Les écrans
 
 | Écran                                      | Où                            | Dépend du site public |
@@ -380,15 +434,15 @@ billet neuf naît **sans** les allergies de l'ancien porteur.
 
 ## 13. Les lots
 
-| Lot   | Contenu                                                                                                                    | On peut alors…                                       |
-| ----- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22             | savoir qui vient, à toutes les soirées               |
-| T1 ✅ | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                       | dessiner une salle                                   |
-| T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                     | **placer une soirée**, demandes reçues par téléphone |
-| T3    | Allergies (après l'extraction du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement | **servir un dîner**                                  |
-| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                                          | brancher le site                                     |
-| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                              | laisser les clients faire seuls                      |
-| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                | accueillir plus vite                                 |
+| Lot   | Contenu                                                                                                                           | On peut alors…                                       |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| T0 ✅ | **L'attribution d'un billet** : colonnes, geste de l'équipe, recherche des inscrits, porte. Bâti le 2026-12-22                    | savoir qui vient, à toutes les soirées               |
+| T1 ✅ | Bloc `seating`, son canal, ses droits ; paquet `seating-ui` ; salles, plan et tables                                              | dessiner une salle                                   |
+| T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                            | **placer une soirée**, demandes reçues par téléphone |
+| T3 ✅ | Allergies (la liste vient du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement (§ 11 bis) | **servir un dîner**                                  |
+| T4    | Routes publiques : code et demandes, lien d'un convive, allergies                                                                 | brancher le site                                     |
+| T5    | Écrans du site public (avec [`plan-front.md`](plan-front.md))                                                                     | laisser les clients faire seuls                      |
+| T6    | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                       | accueillir plus vite                                 |
 
 T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie
 réelle** avant les réponses 5 et 6 du § 7 et le texte d'accord validé.

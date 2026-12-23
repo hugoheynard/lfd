@@ -469,6 +469,9 @@ model FolieEventTicket {
   attendeeName         String?                       @map("attendee_name")
   /// Seulement avec un nom (`ticket_attendee_named`, en SQL).
   attendeeEmail        String?                       @map("attendee_email")
+  /// Avance quand une AUTRE personne prend le billet, jamais quand on corrige un
+  /// nom : ce qu'on savait de la précédente ne vaut plus pour elle.
+  attendeeRev          Int                           @default(0) @map("attendee_rev")
   printLegalEntityName String                        @map("print_legal_entity_name")
   /// `{ fr, en? }`
   printEventTitle      Json                          @map("print_event_title")

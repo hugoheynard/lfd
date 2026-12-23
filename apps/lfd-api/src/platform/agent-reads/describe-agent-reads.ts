@@ -20,7 +20,7 @@ import {
   ADMIN_SELF_KEY,
 } from "../auth/admin-surface.keys.js";
 import { ZodQuery } from "../shared/http/zod-body.pipe.js";
-import { AGENT_READ_KEY } from "./agent-read.decorator.js";
+import { AGENT_READ_KEY, HEALTH_DATA_READ_KEY } from "./agent-read.decorator.js";
 
 /** Un contrôleur, et le préfixe que son module lui donne (`RouterModule`). */
 export interface MountedController {
@@ -46,7 +46,7 @@ const scanner = new MetadataScanner();
  * `ZodQuery` applique. Rien n'est recopié ni généré : l'annuaire ne peut pas
  * dire autre chose que le code en service.
  *
- * Écartées : les routes hors de l'équipe, et les fichiers.
+ * Écartées : les routes hors de l'équipe, les fichiers, et les données de santé.
  */
 export function describeAgentReads(mounted: readonly MountedController[]): AgentReadView[] {
   return mounted
@@ -76,6 +76,7 @@ function readOf(
   if (
     Reflect.getMetadata(METHOD_METADATA, method) !== RequestMethod.GET ||
     permissions === null ||
+    Reflect.getMetadata(HEALTH_DATA_READ_KEY, method) === true ||
     servesFile(method, args)
   ) {
     return [];

@@ -12,6 +12,7 @@ import {
   SessionStartedError,
   TicketAlreadyUsedError,
   TicketNotAttributableError,
+  TicketNotAttributedError,
 } from "./ticket-errors.js";
 import {
   MAX_CANCELLATION_NOTE,
@@ -58,7 +59,7 @@ const NOT_CANCELLED = {
 };
 
 /** Un billet naît sans attribution. À part de {@link NOT_CANCELLED} : un billet réémis garde la sienne. */
-const UNATTRIBUTED = { attendeeName: null, attendeeEmail: null };
+const UNATTRIBUTED = { attendeeName: null, attendeeEmail: null, attendeeRev: 0 };
 
 /**
  * **Un billet**, une place (`plan-e2.md`, § 5.4). `valid → cancelled` ; un
@@ -201,19 +202,27 @@ export class Ticket {
    * Dit qui vient avec ce billet, ou plus personne en particulier (`null`).
    * L'acheteur ne change pas : ce n'est pas une cession.
    *
+   * @param samePerson on corrige le nom de la personne déjà attribuée : le
+   *   numéro de personne n'avance pas.
    * @returns `false` : c'était déjà cette personne, rien ne change.
    * @throws {TicketNotAttributableError} le billet est annulé ou entré.
+   * @throws {TicketNotAttributedError} une correction, et personne à corriger.
+   * @throws {InvalidTicketError} une correction sans nom.
    */
-  attributeTo(attendee: TicketAttendee | null): boolean {
+  attributeTo(attendee: TicketAttendee | null, samePerson = false): boolean {
     if (this.state.state !== "valid") {
       throw new TicketNotAttributableError(this.state.state);
+    }
+    if (samePerson) {
+      this.assertCorrectable(attendee);
     }
     const attendeeName = attendee?.name ?? null;
     const attendeeEmail = attendee?.email ?? null;
     if (attendeeName === this.state.attendeeName && attendeeEmail === this.state.attendeeEmail) {
       return false;
     }
-    this.state = { ...this.state, attendeeName, attendeeEmail };
+    const attendeeRev = this.state.attendeeRev + (samePerson ? 0 : 1);
+    this.state = { ...this.state, attendeeName, attendeeEmail, attendeeRev };
     return true;
   }
 
@@ -336,6 +345,17 @@ export class Ticket {
   refuseIfUsed(): void {
     if (this.isUsed) {
       throw new TicketAlreadyUsedError();
+    }
+  }
+
+  private assertCorrectable(attendee: TicketAttendee | null): void {
+    if (this.state.attendeeName === null) {
+      throw new TicketNotAttributedError();
+    }
+    if (attendee === null) {
+      throw new InvalidTicketError(
+        "Pour corriger le nom, écrivez-le ; pour retirer la personne, n'indiquez pas que c'est la même.",
+      );
     }
   }
 

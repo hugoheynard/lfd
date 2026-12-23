@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { GuestDesk } from "../../shared/application/guest-desk.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
 import { TicketAttendee } from "../domain/ticket-attendee.js";
-import { TeamTicketNotFoundError } from "../domain/ticket-errors.js";
+import { TeamTicketNotFoundError, TicketAttributionMovedError } from "../domain/ticket-errors.js";
 
 export class AttributeTicketCommand {
   constructor(
@@ -11,6 +11,8 @@ export class AttributeTicketCommand {
     /** Qui vient ; `null` retire l'attribution. */
     readonly attendee: { readonly name: string; readonly email: string | null } | null,
     readonly staffUserId: string,
+    /** On corrige le nom de la personne déjà attribuée. */
+    readonly samePerson = false,
   ) {}
 }
 
@@ -34,8 +36,15 @@ export class AttributeTicketHandler implements ICommandHandler<AttributeTicketCo
    * @throws {TeamTicketNotFoundError} le billet n'existe pas, ou est hors du mur.
    * @throws {InvalidTicketError} un nom ou une adresse qui ne se lisent pas.
    * @throws {TicketNotAttributableError} le billet est annulé ou entré.
+   * @throws {TicketNotAttributedError} une correction, et personne à corriger.
+   * @throws {TicketAttributionMovedError} une autre attribution est passée pendant le geste.
    */
-  async execute({ ticketId, attendee, staffUserId }: AttributeTicketCommand): Promise<void> {
+  async execute({
+    ticketId,
+    attendee,
+    staffUserId,
+    samePerson,
+  }: AttributeTicketCommand): Promise<void> {
     const person = attendee === null ? null : TicketAttendee.of(attendee);
     const scope = await this.desk.scopeOf(staffUserId);
     await this.desk.write(async () => {
@@ -43,12 +52,16 @@ export class AttributeTicketHandler implements ICommandHandler<AttributeTicketCo
       if (ticket === null) {
         throw new TeamTicketNotFoundError();
       }
-      if (!ticket.attributeTo(person)) {
+      const seenRev = ticket.snapshot().attendeeRev;
+      if (!ticket.attributeTo(person, samePerson)) {
         return null;
       }
-      if (!(await this.tickets.saveAttendee(ticket))) {
-        // Annulé ou entré pendant le geste : le billet relu dit lequel.
-        (await this.tickets.loadWithin(ticketId, scope.legalEntityIds))?.attributeTo(person);
+      if (!(await this.tickets.saveAttendee(ticket, seenRev))) {
+        // Annulé, entré ou attribué pendant le geste : le billet relu dit lequel.
+        const now = await this.tickets.loadWithin(ticketId, scope.legalEntityIds);
+        if (now?.attributeTo(person, samePerson) === true) {
+          throw new TicketAttributionMovedError();
+        }
         return null;
       }
       const { id, code, legalEntityId, eventId, print } = ticket.snapshot();

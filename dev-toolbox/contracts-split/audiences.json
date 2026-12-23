@@ -263,6 +263,7 @@
   "packages/contracts/backoffice/src/sales-oversight.ts": "backoffice",
   "packages/contracts/backoffice/src/same-day-doors.values.ts": "backoffice",
   "packages/contracts/backoffice/src/seating/seating.ts": "backoffice",
+  "packages/contracts/backoffice/src/seating/service.ts": "backoffice",
   "packages/contracts/backoffice/src/shelf-delivery-source.ts": "backoffice",
   "packages/contracts/backoffice/src/shop-till-orders-report.ts": "backoffice",
   "packages/contracts/backoffice/src/site-resupply-production.ts": "backoffice",

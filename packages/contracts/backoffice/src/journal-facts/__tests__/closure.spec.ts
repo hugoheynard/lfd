@@ -83,6 +83,10 @@ const UNNAMED_SUBJECTS: Readonly<Record<string, string>> = {
   "seating_plan.party_locked": SEATING_UNNAMED,
   "seating_plan.party_unlocked": SEATING_UNNAMED,
   "seating_plan.booking_detached": SEATING_UNNAMED,
+  "seating_guest_allergies.recorded": SEATING_UNNAMED,
+  "seating_guest_allergies.erased": SEATING_UNNAMED,
+  "seating_celebration.recorded": SEATING_UNNAMED,
+  "seating_celebration.erased": SEATING_UNNAMED,
 };
 
 /**

@@ -66,6 +66,26 @@ export class TicketNotAttributableError extends BusinessError {
   }
 }
 
+/** On corrige un nom, et le billet n'est attribué à personne. */
+export class TicketNotAttributedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.not_attributed",
+      "Ce billet n'est attribué à personne : il n'y a pas de nom à corriger. Dites d'abord qui vient avec ce billet.",
+    );
+  }
+}
+
+/** Quelqu'un d'autre a attribué ce billet entre la lecture et l'écriture. */
+export class TicketAttributionMovedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.attribution_moved",
+      "Ce billet vient d'être attribué par quelqu'un d'autre : rechargez la liste des inscrits, puis recommencez si besoin.",
+    );
+  }
+}
+
 /**
  * Un billet payé ne se rend pas par son porteur (`plan-e4.md`, § 13, point 3) :
  * la place se revendrait, l'argent resterait encaissé. L'équipe l'annule, et

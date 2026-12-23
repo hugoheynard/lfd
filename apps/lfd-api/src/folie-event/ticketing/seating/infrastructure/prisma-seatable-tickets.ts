@@ -31,6 +31,7 @@ export class PrismaSeatableTickets extends SeatableTickets {
         reissuedOfferId: true,
         holderName: true,
         attendeeName: true,
+        attendeeRev: true,
         ticketTypeId: true,
       },
       orderBy: [{ issuedAt: "asc" }, { id: "asc" }],
@@ -40,6 +41,7 @@ export class PrismaSeatableTickets extends SeatableTickets {
       origin: originOf(row),
       holderName: row.holderName,
       attendeeName: row.attendeeName,
+      attendeeRev: row.attendeeRev,
       ticketTypeId: row.ticketTypeId,
     }));
   }

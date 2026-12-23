@@ -36,7 +36,10 @@ export class AdminTicketsController {
     );
   }
 
-  /** Dire qui vient avec un billet, ou retirer l'attribution (`attendee: null`). */
+  /**
+   * Dire qui vient avec un billet, ou retirer l'attribution (`attendee: null`) ;
+   * `samePerson` corrige le nom de la personne déjà attribuée.
+   */
   @Put(":id/attendee")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Idempotent("pose une valeur : rejouée, la même personne ne s'écrit ni ne se journalise")
@@ -46,7 +49,7 @@ export class AdminTicketsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<AttributeTicketCommand, void>(
-      new AttributeTicketCommand(id, body.attendee, staffUserId),
+      new AttributeTicketCommand(id, body.attendee, staffUserId, body.samePerson ?? false),
     );
   }
 }

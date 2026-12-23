@@ -523,6 +523,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Dessiner les salles, placer et déplacer les convives, réunir des réservations en tablées et les verrouiller, pour les soirées de ses sociétés.",
   },
+  seating_allergies: {
+    read: "Lire les allergies que les convives ont déclarées, sur le plan de table et la fiche de service, pour les soirées des sociétés que la personne gère. Ce sont des données de santé.",
+    write:
+      "Saisir ou effacer les allergies d'un convive avec son accord, par exemple au téléphone. Ce sont des données de santé.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

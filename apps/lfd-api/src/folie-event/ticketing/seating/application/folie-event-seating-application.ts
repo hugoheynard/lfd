@@ -65,6 +65,10 @@ export class FolieEventSeatingApplication extends SeatingApplication {
   async liveBookings(sessionId: string): Promise<readonly SeatingBooking[]> {
     return bookingsOf(await this.tickets.of(sessionId));
   }
+
+  endsOf(sessionIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return this.sessions.endsOf(sessionIds);
+  }
 }
 
 /** « Années 80, le 04/07/2027 à 22:00 » : le titre seul ne distingue pas deux séances. */

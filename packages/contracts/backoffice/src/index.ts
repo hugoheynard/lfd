@@ -3141,3 +3141,20 @@ export type {
   SeatingTableLayout,
   SeatingTableShape,
 } from "./seating/seating.js";
+export type {
+  RecordSeatingAllergiesPayload,
+  RecordSeatingCelebrationPayload,
+  SeatingAllergiesView,
+  SeatingAllergyAnswer,
+  SeatingAllergyChoiceKind,
+  SeatingAllergyChoiceRef,
+  SeatingAllergyChoiceView,
+  SeatingAllergyOptionView,
+  SeatingAllergyOptionsView,
+  SeatingAllergyTotalView,
+  SeatingCelebrationKind,
+  SeatingCelebrationView,
+  SeatingServiceGuestView,
+  SeatingServiceSheetView,
+  SeatingServiceTableView,
+} from "./seating/service.js";

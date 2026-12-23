@@ -157,3 +157,12 @@ export function tableId(plan: SeatingPlanView, number: number): string {
   }
   return found.id;
 }
+
+/** Règle le plan pour qu'on y serve un repas : sans cela, aucune allergie ne se recueille. */
+export async function serveMeal(ctx: E2eContext, event: ReadyEvent): Promise<void> {
+  await ctx
+    .asSub(ADMIN)
+    .put(`${planPath(event.sessionId)}/settings`)
+    .send({ seatedCategoryIds: [event.ticketTypeId], servesMeal: true, guestDeadlineHours: 48 })
+    .expect(204);
+}

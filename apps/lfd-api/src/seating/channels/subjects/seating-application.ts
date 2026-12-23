@@ -34,6 +34,8 @@ export interface SeatingGuest {
   /** `null` : personne n'est nommé. */
   readonly name: string | null;
   readonly categoryId: string;
+  /** Avance quand une AUTRE personne prend cette place : on ne compare jamais deux noms. */
+  readonly personRev: number;
 }
 
 /** Une réservation VIVANTE, avec ses seuls convives vivants. */
@@ -67,4 +69,10 @@ export abstract class SeatingApplication {
    * Appelée dans la transaction de l'appelant quand il écrit.
    */
   abstract liveBookings(subjectId: string): Promise<readonly SeatingBooking[]>;
+
+  /**
+   * Quand finit chacun de ces sujets, sans mur : l'effacement des données de
+   * santé s'en sert. Un sujet inconnu est absent, et ses données s'effacent.
+   */
+  abstract endsOf(subjectIds: readonly string[]): Promise<ReadonlyMap<string, Date>>;
 }

@@ -684,6 +684,182 @@
       "information": false
     },
     {
+      "colonne": "seating.guest_allergies.subject_type",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "L'application qui répond de la soirée où le convive a répondu (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.subject_id",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La soirée où le convive a répondu : elle dit à quel repas ses allergies servent, et quand les effacer (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.guest_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Le convive qui a répondu, par la référence de son billet : le fait d'avoir répondu parle déjà de sa santé (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.person_rev",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Le numéro de la personne qui a répondu : si une autre prend le billet, la réponse ne se montre plus (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.answer",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : le convive déclare des allergies, ou aucune, pour préparer et servir son repas. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.choices",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : les allergènes déclarés, avec leur libellé, pour préparer et servir le repas du convive. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.note",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : la précision du convive sur ses allergies. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.consent_version",
+      "personne": "client",
+      "categorie": "preuve-consentement",
+      "finalite": "La version du texte d'accord lu au convive : la preuve de son accord, qui disparaît avec la réponse (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.answered_at",
+      "personne": "client",
+      "categorie": "preuve-consentement",
+      "finalite": "Quand le convive a donné son accord et sa réponse (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.subject_type",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "L'application qui répond de la soirée où l'on fête (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.subject_id",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La soirée où l'on fête (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.booking_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La réservation qui fête quelque chose (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.kind",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "Ce qui est fêté : un anniversaire, un mariage, une autre occasion, pour que la salle le sache (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.note",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "Le détail de la célébration, un texte libre sur une personne (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.guest_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Qui est fêté, par la référence de son billet (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.surprise",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "La célébration est une surprise : ne la dire à personne de la tablée (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
       "colonne": "folie_event.ticket_offer.offered_by",
       "personne": "staff",
       "categorie": "auteur-geste",

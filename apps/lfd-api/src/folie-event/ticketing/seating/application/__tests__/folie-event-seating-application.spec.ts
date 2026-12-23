@@ -50,6 +50,12 @@ class ArcsSessions extends SeatingSessions {
   of(sessionId: string, companies: readonly string[]): Promise<SeatingSession | null> {
     return Promise.resolve(sessionId === "s1" && companies.includes(ARCS) ? this.session : null);
   }
+
+  endsOf(sessionIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(
+      new Map(sessionIds.filter((id) => id === "s1").map((id) => [id, this.session.endsAt])),
+    );
+  }
 }
 
 class ArcsVenues extends VenueCompanies {
@@ -92,6 +98,10 @@ describe("Folie Event répond au plan de table", () => {
       { id: "dinner", name: "Dîner" },
       { id: "early", name: "Prévente" },
     ]);
+  });
+
+  it("dit quand finit une séance, sans mur ; une inconnue est absente", async () => {
+    expect([...(await application().endsOf(["s1", "s9"]))]).toEqual([["s1", STARTS_AT]]);
   });
 
   it("le mur : hors de ses sociétés, ni la séance ni le lieu n'existent", async () => {

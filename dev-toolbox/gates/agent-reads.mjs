@@ -15,7 +15,9 @@
  *   `ActivityRecorder`) ;
  * - une lecture de l'annuaire sans `@AgentRead("…")`, ou dont la phrase est trop
  *   courte, n'est pas un texte littéral, ou sert déjà à une autre route : l'agent
- *   choisit sa route sur cette phrase, et deux pareilles ne la lui disent pas.
+ *   choisit sa route sur cette phrase, et deux pareilles ne la lui disent pas ;
+ * - `@HealthDataRead` et `@AgentRead` sur la même lecture : une donnée de santé
+ *   n'est pas dans l'annuaire, donc elle n'a pas de phrase.
  *
  * Ce qu'elle ne voit PAS : un handler de lecture qui écrirait par un dépôt ou un
  * service intermédiaire. Le CQRS (`CLAUDE.md`, § 4) l'interdit déjà.
@@ -91,7 +93,8 @@ const servesFile = (method, calls) =>
 /**
  * Les lectures de l'annuaire d'une source, avec leur phrase ; `null` si elle
  * manque ou n'est pas un texte littéral. Mêmes exclusions que
- * `describe-agent-reads.ts` : hors de l'équipe, et les fichiers.
+ * `describe-agent-reads.ts` : hors de l'équipe, les fichiers, et les données de
+ * santé — sauf si une phrase les y annonce quand même.
  */
 export function describedReadsIn(source) {
   const tree = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
@@ -104,11 +107,14 @@ export function describedReadsIn(source) {
       const staff = [...surface, ...names].some((name) => STAFF.has(name));
       if (!staff || !names.includes("Get")) continue;
       if (servesFile(method, calls)) continue;
+      const health = names.includes("HealthDataRead");
+      if (health && !names.includes("AgentRead")) continue;
       const text = calls.find((call) => call.expression.getText() === "AgentRead")?.arguments[0];
       reads.push({
         line: lineAt(source, method.getStart(tree)),
         name: method.name.getText(),
         description: text !== undefined && ts.isStringLiteralLike(text) ? text.text.trim() : null,
+        ...(health ? { health } : {}),
       });
     }
   }
@@ -119,7 +125,11 @@ export function describedReadsIn(source) {
 export function descriptionFaults(reads) {
   const first = new Map();
   return reads.flatMap((read) => {
-    const { file, line, name, description } = read;
+    const { file, line, name, description, health } = read;
+    if (health === true) {
+      const message = `\`${name}\` rend des données de santé : retirer son \`@AgentRead\``;
+      return [{ file, line, message }];
+    }
     if (description === null) {
       return [{ file, line, message: `\`${name}\` n'a pas de \`@AgentRead("…")\`` }];
     }

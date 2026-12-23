@@ -31,16 +31,49 @@ import { SeatingRoomRepository } from "./room/domain/ports/seating-room.reposito
 import { SeatingRoomsController } from "./room/http/seating-rooms.controller.js";
 import { PrismaSeatingRoomReader } from "./room/infrastructure/prisma-seating-room.reader.js";
 import { PrismaSeatingRoomRepository } from "./room/infrastructure/prisma-seating-room.repository.js";
+import { EraseCelebrationHandler } from "./service/application/erase-celebration.js";
+import { EraseGuestAllergiesHandler } from "./service/application/erase-guest-allergies.js";
+import { GetSeatingAllergyOptionsHandler } from "./service/application/get-allergy-options.js";
+import { GetServiceSheetHandler } from "./service/application/get-service-sheet.js";
+import { RecordCelebrationHandler } from "./service/application/record-celebration.js";
+import { RecordGuestAllergiesHandler } from "./service/application/record-guest-allergies.js";
+import { ServiceDesk } from "./service/application/service-desk.js";
+import { SweepServiceDataHandler } from "./service/application/sweep-service-data.js";
+import { BookingCelebrationRepository } from "./service/domain/ports/booking-celebration.repository.js";
+import { GuestAllergiesRepository } from "./service/domain/ports/guest-allergies.repository.js";
+import { ServiceDataEraser } from "./service/domain/ports/service-data.eraser.js";
+import { ServiceDataReader } from "./service/domain/ports/service-data.reader.js";
+import { SeatingAllergiesController } from "./service/http/seating-allergies.controller.js";
+import { SeatingServiceController } from "./service/http/seating-service.controller.js";
+import { ServiceDataSweepController } from "./service/http/service-data-sweep.controller.js";
+import { PrismaBookingCelebrationRepository } from "./service/infrastructure/prisma-booking-celebration.repository.js";
+import { PrismaGuestAllergiesRepository } from "./service/infrastructure/prisma-guest-allergies.repository.js";
+import { PrismaServiceDataEraser } from "./service/infrastructure/prisma-service-data.eraser.js";
+import { PrismaServiceDataReader } from "./service/infrastructure/prisma-service-data.reader.js";
 import { SeatingWalls } from "./shared/application/seating-walls.js";
 
-/** Les salles et les plans. `SeatingApplications` et `SeatingJournal` viennent de la racine. */
+/**
+ * Les salles, les plans et le service. `SeatingApplications`, `SeatingJournal` et
+ * la liste des allergènes viennent de la racine.
+ */
 @Module({
-  controllers: [SeatingRoomsController, SeatingPlansController, SeatingPlacementsController],
+  controllers: [
+    SeatingRoomsController,
+    SeatingPlansController,
+    SeatingPlacementsController,
+    SeatingServiceController,
+    SeatingAllergiesController,
+    ServiceDataSweepController,
+  ],
   providers: [
     { provide: SeatingRoomRepository, useClass: PrismaSeatingRoomRepository },
     { provide: SeatingRoomReader, useClass: PrismaSeatingRoomReader },
     { provide: SeatingPlanRepository, useClass: PrismaSeatingPlanRepository },
     { provide: SeatingPlanReader, useClass: PrismaSeatingPlanReader },
+    { provide: GuestAllergiesRepository, useClass: PrismaGuestAllergiesRepository },
+    { provide: BookingCelebrationRepository, useClass: PrismaBookingCelebrationRepository },
+    { provide: ServiceDataReader, useClass: PrismaServiceDataReader },
+    { provide: ServiceDataEraser, useClass: PrismaServiceDataEraser },
     SeatingWalls,
     RoomDesk,
     PlanDesk,
@@ -62,6 +95,14 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     FormSeatingPartyHandler,
     LockSeatingPartyHandler,
     DetachSeatingBookingHandler,
+    ServiceDesk,
+    GetServiceSheetHandler,
+    GetSeatingAllergyOptionsHandler,
+    RecordGuestAllergiesHandler,
+    EraseGuestAllergiesHandler,
+    RecordCelebrationHandler,
+    EraseCelebrationHandler,
+    SweepServiceDataHandler,
   ],
 })
 export class SeatingRoutesModule {}

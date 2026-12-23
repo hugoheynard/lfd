@@ -117,3 +117,46 @@ model SeatingPartyBooking {
   @@map("party_booking")
   @@schema("seating")
 }
+
+/// 🔴 **La réponse d'un convive sur ses allergies** — donnée de SANTÉ. Sans ligne :
+/// « sans réponse », jamais « aucune ». Elle s'EFFACE (exception nommée à « pas de
+/// suppression physique ») : trente jours après la soirée, ou dès que le convive
+/// meurt ou change de personne.
+model SeatingGuestAllergies {
+  subjectType    String   @map("subject_type")
+  subjectId      String   @map("subject_id")
+  guestRef       String   @map("guest_ref")
+  /// Le numéro de personne lu à la réponse : s'il a avancé, elle n'est plus la sienne.
+  personRev      Int      @map("person_rev")
+  /// `none` ou `declared`.
+  answer         String
+  /// `[{ kind, key, label }]`, libellé figé.
+  choices        Json
+  note           String   @default("")
+  /// La version du texte d'accord lu, et quand il a été donné.
+  consentVersion String   @map("consent_version")
+  answeredAt     DateTime @map("answered_at") @db.Timestamptz(3)
+
+  @@id([subjectType, subjectId, guestRef])
+  @@map("guest_allergies")
+  @@schema("seating")
+}
+
+/// **Un anniversaire, un mariage, une occasion**, une par réservation. Un texte
+/// libre sur une personne : elle s'efface avec les allergies.
+model SeatingBookingCelebration {
+  subjectType String  @map("subject_type")
+  subjectId   String  @map("subject_id")
+  bookingRef  String  @map("booking_ref")
+  /// `birthday`, `wedding` ou `other`.
+  kind        String
+  note        String  @default("")
+  /// Qui est fêté.
+  guestRef    String? @map("guest_ref")
+  /// À ne dire à personne de la tablée.
+  surprise    Boolean @default(false)
+
+  @@id([subjectType, subjectId, bookingRef])
+  @@map("booking_celebration")
+  @@schema("seating")
+}

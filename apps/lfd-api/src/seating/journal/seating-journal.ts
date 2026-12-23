@@ -22,6 +22,10 @@ export const SEATING_FACTS = {
   partyLocked: "seating_plan.party_locked",
   partyUnlocked: "seating_plan.party_unlocked",
   bookingDetached: "seating_plan.booking_detached",
+  allergiesRecorded: "seating_guest_allergies.recorded",
+  allergiesErased: "seating_guest_allergies.erased",
+  celebrationRecorded: "seating_celebration.recorded",
+  celebrationErased: "seating_celebration.erased",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export interface SeatingJournalEntry {
@@ -38,6 +42,7 @@ export interface SeatingJournalEntry {
  * 🔴 Un fait ne porte ni nom de convive, ni nom de salle ou de soirée. Le
  * journal cache une famille de faits par société, et le bloc ne sait pas ce
  * qu'est une société : un nom écrit ici serait lu par l'équipe des autres. Il
- * cite les références opaques et des nombres.
+ * cite les références opaques et des nombres. Une allergie est une donnée de
+ * santé : son fait dit « enregistrée » ou « effacée », jamais laquelle, ni de qui.
  */
 export abstract class SeatingJournal extends ScopedJournal<SeatingJournalEntry> {}

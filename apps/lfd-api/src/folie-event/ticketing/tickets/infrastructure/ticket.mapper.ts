@@ -50,6 +50,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
     holderEmail: row.holderEmail,
     attendeeName: row.attendeeName,
     attendeeEmail: row.attendeeEmail,
+    attendeeRev: row.attendeeRev,
     print: {
       legalEntityName: row.printLegalEntityName,
       eventTitle: readLocalizedColumn(
@@ -100,6 +101,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     holderEmail: ticket.holderEmail,
     attendeeName: ticket.attendeeName,
     attendeeEmail: ticket.attendeeEmail,
+    attendeeRev: ticket.attendeeRev,
     printLegalEntityName: print.legalEntityName,
     printEventTitle: localizedColumn(TICKET_LANGUAGES, print.eventTitle),
     printStartsAt: print.startsAt,

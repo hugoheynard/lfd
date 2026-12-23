@@ -99,6 +99,11 @@ const ALL_PERSONAL_TABLES = new Set([
   // La boîte d'envoi (2026-11-06) : sa `payload` portera les données des
   // e-mails demandés dès S2 ; une colonne neuve y est présumée personnelle.
   "platform.outbox",
+  // 🔴 Les allergies d'un convive sont des données de SANTÉ, et la note d'une
+  // célébration un texte libre sur une personne : une colonne neuve y est
+  // présumée personnelle.
+  "seating.guest_allergies",
+  "seating.booking_celebration",
 ]);
 
 /**

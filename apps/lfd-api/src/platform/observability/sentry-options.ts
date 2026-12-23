@@ -12,6 +12,11 @@ export interface SentryOptions {
   readonly release?: string;
   readonly tracesSampleRate: number;
   readonly sendDefaultPii: false;
+  readonly dataCollection: {
+    readonly httpBodies: [];
+    readonly stackFrameVariables: false;
+    readonly databaseQueryData: false;
+  };
   readonly beforeSend: <T extends SentryUrlCarrier>(event: T) => T;
   readonly beforeSendSpan: <T extends SentrySpanCarrier>(span: T) => T;
 }
@@ -47,6 +52,11 @@ export const TRACES_SAMPLE_RATE = 1;
  * requête est retirée de chaque URL — un paramètre peut porter une adresse
  * e-mail ou un identifiant de personne, et un service tiers est hors du
  * registre RGPD tant qu'il n'y est pas inscrit.
+ *
+ * 🔴 `dataCollection` retient ce que Sentry joint par défaut à une erreur : le
+ * corps de la requête, les variables de la pile et les paramètres des requêtes
+ * en base. Une panne sur la saisie d'une allergie y enverrait une donnée de
+ * santé (`documentation/folie-event/plan-de-table.md`, § 11).
  */
 export function sentryOptionsFrom(env: SentryEnvironment): SentryOptions | null {
   const dsn = env.dsn?.trim() ?? "";
@@ -60,6 +70,7 @@ export function sentryOptionsFrom(env: SentryEnvironment): SentryOptions | null 
     ...(release === "" ? {} : { release }),
     tracesSampleRate: TRACES_SAMPLE_RATE,
     sendDefaultPii: false,
+    dataCollection: { httpBodies: [], stackFrameVariables: false, databaseQueryData: false },
     // Les erreurs passent par `beforeSend` ; les traces partent span par span
     // (le mode continu de Sentry 11), et ne passent que par `beforeSendSpan`.
     beforeSend: withoutQueryString,

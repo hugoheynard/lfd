@@ -11,8 +11,10 @@ import { GuestDesk } from "../../../shared/application/guest-desk.js";
 import {
   InvalidTicketError,
   TeamTicketNotFoundError,
+  TicketAttributionMovedError,
   TicketNotAttributableError,
 } from "../../domain/ticket-errors.js";
+import { TicketAttendee } from "../../domain/ticket-attendee.js";
 import { Ticket } from "../../domain/ticket.js";
 import { AttributeTicketCommand, AttributeTicketHandler } from "../attribute-ticket.js";
 
@@ -47,6 +49,20 @@ class CancelledMeanwhile extends Tickets {
   override saveAttendee(): Promise<boolean> {
     this.rows.splice(0, 1, ticket());
     this.rows[0]?.cancelByTeam(NOW, "Doublon", STARTS);
+    return Promise.resolve(false);
+  }
+}
+
+/** Quelqu'un a attribué le billet entre la lecture et l'écriture. */
+class AttributedMeanwhile extends Tickets {
+  constructor(private readonly name: string) {
+    super([]);
+  }
+
+  override saveAttendee(): Promise<boolean> {
+    const other = ticket();
+    other.attributeTo(TicketAttendee.of({ name: this.name, email: null }));
+    this.rows.splice(0, 1, other);
     return Promise.resolve(false);
   }
 }
@@ -97,5 +113,14 @@ describe("AttributeTicketHandler — l'équipe dit qui vient", () => {
     const { journal, attribute } = scene(["arcs"], new CancelledMeanwhile([]));
     await expect(attribute(MARIE)).rejects.toThrow(TicketNotAttributableError);
     expect(journal.facts).toEqual([]);
+  });
+
+  /** Deux personnes sous un même numéro : la seconde hériterait des allergies de la première. */
+  it("attribué à un autre pendant le geste : refusé ; à la même personne, rien à refaire", async () => {
+    const crossed = scene(["arcs"], new AttributedMeanwhile("Paul"));
+    await expect(crossed.attribute(MARIE)).rejects.toThrow(TicketAttributionMovedError);
+    const twice = scene(["arcs"], new AttributedMeanwhile("Marie Curie"));
+    await twice.attribute(MARIE);
+    expect([...crossed.journal.facts, ...twice.journal.facts]).toEqual([]);
   });
 });
