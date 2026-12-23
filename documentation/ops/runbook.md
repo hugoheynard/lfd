@@ -1223,8 +1223,8 @@ n'y touchent. Seul `position` reste libre — l'ordre d'affichage n'a pas de
 portée réglementaire.
 
 Le geste normal n'est pas de forcer, c'est de **créer une entrée maison**
-(`official = false`) : elle se modifie et s'archive librement, et le trigger ne
-la voit même pas.
+(`official = false`) : son libellé et sa catégorie se modifient, elle s'archive, et ce
+trigger ne la voit même pas. Seul son code est gelé, par `allergen_entry_code_lock`.
 
 ⚠️ **On ne neutralise pas le verrou en passant `official = false`** : cette
 colonne est gelée elle aussi, précisément pour fermer cette porte-là. Et
@@ -1255,6 +1255,21 @@ CREATE TRIGGER allergen_entry_official_lock
 Le trigger jumeau des catégories s'appelle `allergen_category_official_lock` et
 tient à `pim.refuse_official_allergen_category_write()`.
 
+🔴 **Corriger le `code` lui-même demande un geste de plus**, dans la même
+migration : les ingrédients le recopient dans `ingredient_allergen.entry_code`, qui se
+corrige avec lui. Les fiches produit le gardent aussi (`variant_allergens`) : les relire
+avant de corriger. Pour un allergène **maison**, le verrou à supprimer puis recréer est
+un autre :
+
+```sql
+DROP TRIGGER allergen_entry_code_lock ON pim.allergen_entry;
+-- … la correction, dans les deux tables …
+CREATE TRIGGER allergen_entry_code_lock
+  BEFORE UPDATE ON pim.allergen_entry
+  FOR EACH ROW WHEN (NOT OLD.official AND NEW.code IS DISTINCT FROM OLD.code)
+  EXECUTE FUNCTION pim.refuse_allergen_code_change();
+```
+
 Ce qui se casse si on l'oublie :
 
 - **Corriger à la main en production**, hors migration : la prod et le semis de
@@ -1281,7 +1296,9 @@ L'ordre n'est pas un goût, c'est la seule séquence que Postgres accepte sans
 ```sql
 DROP TRIGGER allergen_entry_official_lock ON pim.allergen_entry;
 DROP TRIGGER allergen_category_official_lock ON pim.allergen_category;
+DROP TRIGGER allergen_entry_code_lock ON pim.allergen_entry;
 
+DROP FUNCTION pim.refuse_allergen_code_change();
 DROP FUNCTION pim.refuse_official_allergen_write();
 DROP FUNCTION pim.refuse_official_allergen_category_write();
 
