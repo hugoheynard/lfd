@@ -44,6 +44,8 @@
     "FolieEventBusinessLedgerAccount": "ticketing",
     "FolieEventLedgerExport": "ticketing",
     "FolieEventLedgerExportPiece": "ticketing",
-    "FolieEventPurchaseLedgerAccount": "ticketing"
+    "FolieEventPurchaseLedgerAccount": "ticketing",
+    "FolieEventEventMessage": "ticketing",
+    "FolieEventEventMessageRecipient": "ticketing"
   }
 }

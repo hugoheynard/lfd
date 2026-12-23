@@ -7,7 +7,16 @@ import { SAME_SENSE, type MailValueCards } from "./mail-value-card.types.js";
  */
 export const FOLIE_EVENT_VALUE_CARDS: Pick<
   MailValueCards,
-  "event" | "starts" | "code" | "tariff" | "link" | "formerly" | "until" | "giver" | "recipient"
+  | "event"
+  | "starts"
+  | "code"
+  | "tariff"
+  | "link"
+  | "formerly"
+  | "until"
+  | "giver"
+  | "recipient"
+  | "message"
 > = {
   event: {
     label: "Titre de la soirée",
@@ -25,6 +34,7 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
       "folie-event.offered": SAME_SENSE,
       "folie-event.transfer-offered": SAME_SENSE,
       "folie-event.ticket-resold": SAME_SENSE,
+      "folie-event.team-message": SAME_SENSE,
     },
   },
   starts: {
@@ -68,6 +78,11 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
     label: "Dernier jour du remboursement",
     description: "La veille de la nouvelle date : le dernier jour où le remboursement se demande.",
     example: "vendredi 12 mars",
+  },
+  message: {
+    label: "Ce que l'équipe a écrit",
+    description: "Le corps du message, tel que l'équipe l'a écrit aux inscrits : du texte simple.",
+    example: "EXEMPLE — Les portes ouvrent une heure plus tôt que prévu.",
   },
   giver: {
     label: "Qui donne le billet",

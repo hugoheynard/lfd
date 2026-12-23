@@ -1,0 +1,59 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Messages aux inscrits"
+      subtitle="Une information sur cette soirée, à tous ceux qui tiennent un billet d’une séance."
+    >
+      @if (canSend()) {
+        <button titleAction foldButton emphasis="outline" (click)="write()" data-write>
+          Écrire aux inscrits
+        </button>
+      }
+    </fold-element-title>
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des messages…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les messages n’ont pas pu être lus">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of rows(); track row.id) {
+          <fold-card surface="sunken">
+            <div class="content" data-message>
+              <fold-element-title
+                variant="caps"
+                [title]="row.fr.subject"
+                [subtitle]="row.who"
+                [level]="3"
+              >
+                <fold-badge
+                  titleAction
+                  [content]="row.done ? 'Envoyé' : 'Envoi en cours'"
+                  [variant]="row.done ? 'success' : 'info'"
+                  data-state
+                />
+              </fold-element-title>
+              <p class="note" data-progress>{{ row.progress }}</p>
+              <fold-disclosure>
+                <span summary>Lire le message</span>
+                <div class="content">
+                  <p class="body">{{ row.fr.body }}</p>
+                  @if (row.en; as english) {
+                    <p class="note">En anglais : {{ english.subject }}</p>
+                    <p class="body" lang="en">{{ english.body }}</p>
+                  }
+                </div>
+              </fold-disclosure>
+            </div>
+          </fold-card>
+        } @empty {
+          <p class="note" data-none>Aucun message envoyé.</p>
+        }
+      }
+    }
+  </div>
+</fold-card>

@@ -35,6 +35,7 @@ import type {
   ValidateFolieEventRefundWishesPayload,
 } from "./ticketing.js";
 import type { IssueFolieEventDoorAccessPayload } from "./door.js";
+import type { WriteFolieEventMessagePayload } from "./messages.js";
 import type {
   GenerateFolieEventLedgerExportPayload,
   OpenFolieEventBusinessLedgerAccountPayload,
@@ -252,6 +253,7 @@ export type FolieEventRequestBody =
   | SetFolieEventResalePayload
   | SetFolieEventSibilPayload
   | SetFolieEventPartnerLogosPayload
+  | WriteFolieEventMessagePayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   | SetFolieEventLedgerSettingsPayload

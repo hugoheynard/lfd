@@ -5,12 +5,19 @@ import type { B2bMails } from "../../../../mail/channels/templates/b2b-mails.js"
 import type { TicketHolder } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import type { HolderTickets } from "../../tickets/domain/ports/holder-tickets.reader.js";
-import { isHeldBy, ticketTextIn } from "../../tickets/domain/ticket-holder.js";
-import type { TicketSnapshot } from "../../tickets/domain/ticket.js";
+import { holderOfTicket, isHeldBy, ticketTextIn } from "../../tickets/domain/ticket-holder.js";
+import type { TicketSnapshot, TicketText } from "../../tickets/domain/ticket.js";
 import type { TicketTransferSnapshot } from "../../transfer/domain/ticket-transfer.js";
 import { TicketLinks } from "./ticket-links.js";
 
 type Occasion = Pick<B2bMails["folie-event.tickets"], "eventTitle" | "startsAt" | "venueName">;
+
+/** Ce que l'équipe a écrit, dans la langue de qui le reçoit. */
+export interface TeamMessageText {
+  readonly language: "fr" | "en";
+  readonly subject: string;
+  readonly body: string;
+}
 
 /** Le sujet d'un e-mail, du point de vue du suivi : ce pour quoi il part. */
 function subjectOf(holder: TicketHolder, ticketId: string | null): MailSubject {
@@ -323,6 +330,60 @@ export class FolieEventMails {
         code: ticket.code,
         refundCents,
         locale: seller.language,
+      },
+    });
+  }
+
+  /**
+   * **Un message de l'équipe** (`plan-outils-equipe.md`, § 7), à qui tient un
+   * billet de la séance : son texte, la soirée, et le lien de ses billets.
+   */
+  async teamMessage(
+    to: string,
+    ticket: TicketSnapshot,
+    text: TeamMessageText,
+    idempotencyKey: string,
+  ): Promise<void> {
+    await this.mail.send({
+      template: "folie-event.team-message",
+      to,
+      idempotencyKey,
+      subjects: [subjectOf(holderOfTicket(ticket), ticket.id)],
+      data: {
+        ...occasionOf(ticket, text.language),
+        title: text.subject,
+        message: text.body,
+        ticketsUrl: this.links.urlOf(holderOfTicket(ticket)),
+        locale: text.language,
+      },
+    });
+  }
+
+  /** L'essai du même message, à qui l'écrit : sans billet, donc sans lien. */
+  async testMessage(
+    to: string,
+    occasion: {
+      readonly eventTitle: TicketText;
+      readonly startsAt: Date;
+      readonly venueName: string | null;
+    },
+    language: "fr" | "en",
+    { subject, body }: Pick<TeamMessageText, "subject" | "body">,
+    idempotencyKey: string,
+  ): Promise<void> {
+    await this.mail.send({
+      template: "folie-event.team-message",
+      to,
+      idempotencyKey,
+      subjects: [],
+      data: {
+        eventTitle: ticketTextIn(occasion.eventTitle, language),
+        startsAt: occasion.startsAt.toISOString(),
+        venueName: occasion.venueName,
+        title: subject,
+        message: body,
+        ticketsUrl: "",
+        locale: language,
       },
     });
   }

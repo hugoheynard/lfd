@@ -180,8 +180,10 @@ describe('grantGroups', () => {
    * (folie-event/plan-e4.md, § 6).
    * 101 le 2026-12-19 : `folie_event_refunds` et `folie_event_fiscal`, les
    * remboursements et l'export fiscal de Folie Event (folie-event/plan-e5.md, § 3 bis).
+   * 104 le 2026-12-23 : `folie_event_messages`, écrire aux inscrits d'une soirée
+   * (folie-event/plan-outils-equipe.md, § 7).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(103);
+    expect(RESOURCE_COUNT).toBe(104);
   });
 });

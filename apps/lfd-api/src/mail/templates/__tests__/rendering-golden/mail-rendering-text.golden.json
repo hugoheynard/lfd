@@ -571,5 +571,13 @@
     "withoutVenue": {
       "textSha256": "e52016cb2de259356e3ae1e800647c6f0c3fec85d407ae81f9388240f46079fd"
     }
+  },
+  "folie-event.team-message": {
+    "only": {
+      "textSha256": "e212b4d25a9b11059c5d87d5b974442c1b9a8713cc722fe9f12e3783c4bcd8cc"
+    },
+    "textIsText": {
+      "textSha256": "e7f7469620d4f8f12c4866d29062b2efab6e9f54af5ba1345a88847f664a08a9"
+    }
   }
 }

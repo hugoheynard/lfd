@@ -230,4 +230,5 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
   },
   "folie-event.transfer-accepted": { summary: FOLIE_EVENT_OCCASION },
   "folie-event.ticket-resold": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.team-message": { summary: FOLIE_EVENT_OCCASION },
 };

@@ -177,6 +177,12 @@ export const FOLIE_EVENT_FACTS = {
     reportsToSibil: z.boolean(),
   }),
   /** Les partenaires affichés, avant et après, en mots. */
+  /** Un message parti aux inscrits d'une séance : son objet, jamais à qui. */
+  "folie_event_event.message_sent": onRecord({
+    messageId: z.string().min(1),
+    subject: z.string().min(1),
+    addresses: count(),
+  }),
   "folie_event_event.partner_logos_changed": onEvent({
     from: z.array(z.string()),
     to: z.array(z.string()),

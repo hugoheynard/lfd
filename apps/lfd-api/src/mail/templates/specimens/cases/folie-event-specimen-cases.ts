@@ -17,6 +17,7 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
   | "folie-event.transfer-offered"
   | "folie-event.transfer-accepted"
   | "folie-event.ticket-resold"
+  | "folie-event.team-message"
 > = {
   "folie-event.tickets": {
     cases: [
@@ -88,4 +89,5 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
   },
   "folie-event.transfer-accepted": specimenOnly("folie-event.transfer-accepted"),
   "folie-event.ticket-resold": specimenOnly("folie-event.ticket-resold"),
+  "folie-event.team-message": specimenOnly("folie-event.team-message"),
 };

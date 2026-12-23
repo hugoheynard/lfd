@@ -4664,6 +4664,62 @@
         "required": [],
         "fr": "Une question ? Répondez simplement à cet e-mail."
       }
+    },
+    "folie-event.team-message": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Un message de l'organisateur"
+      },
+      "subject": {
+        "variables": [
+          "title",
+          "event"
+        ],
+        "required": [
+          "title",
+          "event"
+        ],
+        "fr": "{title} — {event}"
+      },
+      "title": {
+        "variables": [
+          "title"
+        ],
+        "required": [
+          "title"
+        ],
+        "fr": "{title}"
+      },
+      "message": {
+        "variables": [
+          "message"
+        ],
+        "required": [
+          "message"
+        ],
+        "fr": "{message}"
+      },
+      "cta": {
+        "variables": [],
+        "required": [],
+        "fr": "Voir mes billets"
+      },
+      "whenLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Quand"
+      },
+      "whereLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Où"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Vous recevez cet e-mail parce que vous avez un billet pour cette soirée. Une question ? Répondez simplement à cet e-mail."
+      }
     }
   },
   "system": {

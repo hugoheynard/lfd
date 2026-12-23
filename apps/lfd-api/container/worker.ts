@@ -961,6 +961,22 @@ async function triggerFolieEventCancellationRefunds(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et demande une tranche des messages que l'équipe a écrits
+ * aux inscrits d'une soirée de Folie Event
+ * (`documentation/folie-event/plan-outils-equipe.md`, § 7). Sur le cron de
+ * RAFRAÎCHISSEMENT : cent e-mails par passage, pour ne pas dépasser la cadence
+ * du service d'envoi. Même porte et même jeton que la boîte d'envoi ; idempotent
+ * (une adresse servie est écrite avec son e-mail).
+ */
+async function triggerFolieEventMessages(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/messages/sweep");
+}
+
+/**
  * Réveille le container et efface les allergies et les célébrations du plan de
  * table qui ne se gardent plus (`documentation/folie-event/plan-de-table.md`,
  * § 11) : à l'échéance, et tout de suite pour un convive parti ou remplacé. Des
@@ -1000,6 +1016,7 @@ async function refreshSweeps(env: Env): Promise<void> {
     triggerStockReservationSweep(env),
     triggerFolieEventSelectionSweep(env),
     triggerFolieEventCancellationRefunds(env),
+    triggerFolieEventMessages(env),
     triggerSeatingServiceSweep(env),
   ]);
 }

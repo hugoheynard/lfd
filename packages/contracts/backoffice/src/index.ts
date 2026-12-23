@@ -2985,6 +2985,12 @@ export type {
   SetFolieEventPaymentPayload,
   SetFolieEventPriceStepsPayload,
 } from "./folie-event/sales.js";
+export type {
+  FolieEventMessageAudienceView,
+  FolieEventMessageText,
+  FolieEventSentMessageView,
+  WriteFolieEventMessagePayload,
+} from "./folie-event/messages.js";
 export type { CardAccountEntityView, CardAccountView } from "./card-accounts.js";
 export type {
   ChangeFolieEventRecurringEventPayload,

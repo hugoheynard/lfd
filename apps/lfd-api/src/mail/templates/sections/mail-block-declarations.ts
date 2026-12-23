@@ -80,6 +80,7 @@ const CHARTERS: PerMail<MailCharter> = {
   "folie-event.transfer-offered": "folie_event",
   "folie-event.transfer-accepted": "folie_event",
   "folie-event.ticket-resold": "folie_event",
+  "folie-event.team-message": "folie_event",
 };
 
 /**
@@ -126,6 +127,7 @@ const FOLLOWS_RECIPIENT_LOCALE: ReadonlySet<keyof B2bMails> = new Set<keyof B2bM
   "folie-event.transfer-offered",
   "folie-event.transfer-accepted",
   "folie-event.ticket-resold",
+  "folie-event.team-message",
 ]);
 
 /**
@@ -201,6 +203,7 @@ const NATURES: PerMail<MailNature> = {
   "folie-event.transfer-offered": "transactional",
   "folie-event.transfer-accepted": "transactional",
   "folie-event.ticket-resold": "transactional",
+  "folie-event.team-message": "transactional",
 };
 
 const FRENCH_ONLY: readonly MailLocale[] = ["fr"];

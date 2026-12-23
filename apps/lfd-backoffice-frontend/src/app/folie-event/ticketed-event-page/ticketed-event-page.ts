@@ -33,6 +33,7 @@ import { EventOffersCard } from '../event-offers-card/event-offers-card';
 import { EventResaleCard } from '../event-resale-card/event-resale-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
 import { EventSeatingCard } from '../event-seating-card/event-seating-card';
+import { EventMessagesCard } from '../event-messages-card/event-messages-card';
 import { EventPartnersCard } from '../event-partners-card/event-partners-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
 import { EventStateCard } from '../event-state-card/event-state-card';
@@ -58,6 +59,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     EventOffersCard,
     EventSeatingCard,
     EventSeatsCard,
+    EventMessagesCard,
     EventPartnersCard,
     EventSessionsCard,
     EventStateCard,
@@ -99,6 +101,12 @@ export class TicketedEventPage {
     this.permissions.can('folie_event_refunds:read'),
   );
   protected readonly canRefund = computed(() => this.permissions.can('folie_event_refunds:write'));
+  protected readonly canReadMessages = computed(() =>
+    this.permissions.can('folie_event_messages:read'),
+  );
+  protected readonly canWriteMessages = computed(() =>
+    this.permissions.can('folie_event_messages:write'),
+  );
   protected readonly canReadDoor = computed(() => this.permissions.can('folie_event_door:read'));
   protected readonly canWriteDoor = computed(() => this.permissions.can('folie_event_door:write'));
   protected readonly canReadSeating = computed(() => this.permissions.can('seating_plans:read'));

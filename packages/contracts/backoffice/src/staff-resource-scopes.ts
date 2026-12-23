@@ -528,6 +528,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Saisir ou effacer les allergies d'un convive avec son accord, par exemple au téléphone. Ce sont des données de santé.",
   },
+  folie_event_messages: {
+    read: "Lire les messages déjà envoyés aux inscrits des soirées des sociétés que la personne gère, et où en est leur envoi.",
+    write:
+      "Envoyer un e-mail à toutes les personnes qui tiennent un billet d'une séance, pour les soirées de ses sociétés : un message parti ne se reprend pas.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

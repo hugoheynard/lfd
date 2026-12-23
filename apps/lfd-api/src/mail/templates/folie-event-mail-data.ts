@@ -152,3 +152,16 @@ export interface FolieEventTicketResoldMailData extends FolieEventOccasion {
   readonly refundCents: number;
   readonly locale: ContentLocale;
 }
+
+/**
+ * **Un message de l'équipe** (`folie-event.team-message`) à qui tient un billet
+ * d'une séance (`documentation/folie-event/plan-outils-equipe.md`, § 7). L'objet
+ * et le corps sont du texte, écrits par une personne : jamais une mise en forme.
+ */
+export interface FolieEventTeamMessageMailData extends FolieEventOccasion {
+  readonly title: string;
+  readonly message: string;
+  /** « Mes billets » ; vide sur un essai, qui ne tient aucun billet. */
+  readonly ticketsUrl: string;
+  readonly locale: ContentLocale;
+}

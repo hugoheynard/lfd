@@ -877,5 +877,17 @@
       "htmlSha256": "e08a970340ae47e2f55d765e16b99d3a121c23ec6626a028a6e11d7d96642fd1",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
+  },
+  "folie-event.team-message": {
+    "only": {
+      "subject": "Les portes ouvrent à 20 h — Nuit blanche",
+      "htmlSha256": "cdfedeb0dab103d10cc43857b4e48c61f8562230de2bab5e8215e556e1653f50",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "textIsText": {
+      "subject": "Doors <b>open</b> at 8 pm — Nuit blanche",
+      "htmlSha256": "12788048ae771819c67279088a8db33f1abed2c10de0c26c01e5ee33a3a0c367",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    }
   }
 }

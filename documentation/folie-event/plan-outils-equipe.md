@@ -25,7 +25,7 @@
 | O3  | L'historique des prix                    | non       | ✅   |
 | O4  | Âge minimum, conditions d'entrée         | oui       | ✅   |
 | O5  | Les partenaires                          | oui       | ✅   |
-| O6  | Écrire aux inscrits                      | oui       | 🚧   |
+| O6  | Écrire aux inscrits                      | oui       | ✅   |
 | O7  | Invitations par lien, quota par personne | oui       | 🚧   |
 
 ## 3. Ce qui est décidé ici, faute de réponse plus précise

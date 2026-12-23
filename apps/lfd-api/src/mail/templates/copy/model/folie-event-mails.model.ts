@@ -184,6 +184,20 @@ export interface FolieEventTicketResoldCopy extends OccasionLabels {
   readonly footer: string;
 }
 
+/** **Un message de l'équipe** aux inscrits d'une séance ; l'objet et le corps sont écrits par elle. */
+export interface FolieEventTeamMessageCopy extends OccasionLabels {
+  readonly kicker: string;
+  /** Objet du message. `{title}`, `{event}`. */
+  readonly subject: string;
+  /** L'objet que l'équipe a écrit. `{title}`. */
+  readonly title: string;
+  /** Ce que l'équipe a écrit. `{message}`. */
+  readonly message: string;
+  readonly cta: string;
+  /** Pourquoi la personne reçoit cet e-mail. */
+  readonly footer: string;
+}
+
 /** La famille « Folie Event », une section par clé du registre. */
 export interface FolieEventMailsCopy {
   readonly "folie-event.tickets": FolieEventTicketsCopy;
@@ -197,4 +211,5 @@ export interface FolieEventMailsCopy {
   readonly "folie-event.transfer-offered": FolieEventTransferOfferedCopy;
   readonly "folie-event.transfer-accepted": FolieEventTransferAcceptedCopy;
   readonly "folie-event.ticket-resold": FolieEventTicketResoldCopy;
+  readonly "folie-event.team-message": FolieEventTeamMessageCopy;
 }

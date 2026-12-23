@@ -283,6 +283,11 @@ export const BILLING_VALUE_CARDS: Pick<
         description: "Le titre du geste du site hors commande, repris dans l'objet.",
         example: "Problème signalé par un de vos sites",
       },
+      "folie-event.team-message": {
+        label: "Objet du message",
+        description: "L'objet que l'équipe a écrit à ses inscrits, repris en titre.",
+        example: "EXEMPLE — Les portes ouvrent à 20 h",
+      },
     },
   },
   validUntil: {

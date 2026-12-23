@@ -40,6 +40,7 @@ import {
 } from "./door/infrastructure/prisma-door-roster.js";
 import { PrismaDoorTicketSearch } from "./door/infrastructure/prisma-door-ticket-search.js";
 import { ExportEventGuestsHandler } from "./guests/application/export-event-guests.js";
+import { MESSAGE_CONTROLLERS, MESSAGE_PROVIDERS } from "./messages/message-providers.js";
 import { ListEventGuestsHandler } from "./guests/application/list-event-guests.js";
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
@@ -165,6 +166,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     AdminTicketsController,
     AdminEventGuestsController,
     ...SALES_CURVE_CONTROLLERS,
+    ...MESSAGE_CONTROLLERS,
     AdminDoorAccessesController,
     PublicDoorController,
     PublicSelectionsController,
@@ -228,6 +230,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ListEventGuestsHandler,
     ExportEventGuestsHandler,
     ...SALES_CURVE_PROVIDERS,
+    ...MESSAGE_PROVIDERS,
     IssueDoorAccessHandler,
     ListDoorAccessesHandler,
     RevokeDoorAccessHandler,

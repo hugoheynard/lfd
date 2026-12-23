@@ -117,6 +117,9 @@
               (changed)="ticketsMoved()"
             />
           }
+          @if (canReadMessages() && current.sessions.length > 0) {
+            <app-fe-event-messages-card [event]="current" [canWrite]="canWriteMessages()" />
+          }
           @if (canReadSeating() && current.sessions.length > 0) {
             <app-fe-event-seating-card [event]="current" />
           }

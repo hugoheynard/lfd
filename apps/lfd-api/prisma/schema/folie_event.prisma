@@ -218,6 +218,8 @@ model FolieEventSession {
   funnelSteps            FolieEventFunnelStep[]
   transfers              FolieEventTicketTransfer[]
   resaleListings         FolieEventResaleListing[]
+  /// Les messages envoyés à ses inscrits (la billetterie).
+  messages FolieEventEventMessage[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -1258,5 +1260,45 @@ model FolieEventPurchaseLedgerAccount {
   exportId      String @map("export_id")
 
   @@map("purchase_ledger_account")
+  @@schema("folie_event")
+}
+
+/// Un message de l'équipe aux inscrits d'une séance
+/// (`documentation/folie-event/plan-outils-equipe.md`, § 7). Son texte ne se
+/// réécrit pas et la ligne ne s'efface pas (`event_message_is_kept`, en SQL).
+model FolieEventEventMessage {
+  id            String                            @id
+  legalEntityId String                            @map("legal_entity_id")
+  eventId       String                            @map("event_id")
+  /// Suit la séance qui la remplace, si un report survient pendant l'envoi.
+  sessionId     String                            @map("session_id")
+  subjectFr     String                            @map("subject_fr")
+  bodyFr        String                            @map("body_fr")
+  /// L'anglais entier, ou rien (`event_message_english_whole`, en SQL).
+  subjectEn     String?                           @map("subject_en")
+  bodyEn        String?                           @map("body_en")
+  /// La fiche staff de qui l'a envoyé ; aucune clé (autre bloc).
+  sentBy        String                            @map("sent_by")
+  sentAt        DateTime                          @map("sent_at") @db.Timestamptz(3)
+  /// Tous les e-mails sont demandés ; `null` : l'envoi continue.
+  finishedAt    DateTime?                         @map("finished_at") @db.Timestamptz(3)
+  session       FolieEventSession                 @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recipients    FolieEventEventMessageRecipient[]
+
+  @@index([legalEntityId, eventId])
+  @@index([finishedAt, sentAt])
+  @@map("event_message")
+  @@schema("folie_event")
+}
+
+/// Une adresse déjà servie par un message : son empreinte, jamais l'adresse.
+model FolieEventEventMessageRecipient {
+  messageId    String                 @map("message_id")
+  addressPrint String                 @map("address_print")
+  requestedAt  DateTime               @map("requested_at") @db.Timestamptz(3)
+  message      FolieEventEventMessage @relation(fields: [messageId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([messageId, addressPrint])
+  @@map("event_message_recipient")
   @@schema("folie_event")
 }
