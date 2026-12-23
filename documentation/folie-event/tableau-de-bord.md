@@ -4,6 +4,12 @@
 > première page, avec le calendrier de la semaine, des stats, remplissage, croissance,
 > total de la billetterie », et les affiches pour reconnaître les soirées.
 
+**La bande de tête** (demandée par Hugo le 2026-12-23) : la même que le Commercial, sombre et
+pleine largeur. Elle porte la semaine, les flèches, puis quatre cartes : remplissage, billets
+pris, encaissé, et les soirées avec la prochaine. Une place revendue compte une fois, à la date
+de son dernier acheteur ; l'encaissé, lui, compte les deux achats, avant remboursement du
+vendeur.
+
 ## 1. En simple
 
 La page s'ouvre sur la semaine en cours, du lundi au dimanche, en calendrier : le jour et la

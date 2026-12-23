@@ -1,0 +1,143 @@
+:host {
+  display: block;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--fold-space-md);
+}
+
+/* Posées sur la bande sombre : un cran plus claires qu'elle, et un filet qui se voit. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-lg);
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+
+  p {
+    margin: 0;
+  }
+}
+
+.label {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-xs);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.value {
+  font-size: 2.25rem;
+  font-weight: var(--fold-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Une absence ne pèse pas autant qu'une mesure. */
+.unknown {
+  color: var(--fold-color-text-muted);
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-xs);
+}
+
+/* Le signe dit le sens ; la couleur ne fait que l'appuyer. */
+.growth {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+
+  &[data-trend='up'] {
+    color: var(--fold-color-success-text);
+  }
+
+  &[data-trend='down'] {
+    color: var(--fold-color-alert-text);
+  }
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs) var(--fold-space-md);
+  margin: 0;
+  padding: 0;
+  font-size: var(--fold-text-xs);
+  list-style: none;
+}
+
+.coming {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .title {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: 2px;
+    border-radius: var(--fold-radius-sm);
+  }
+}
+
+.poster {
+  flex: none;
+  border-radius: var(--fold-radius-sm);
+  object-fit: cover;
+}
+
+.coming-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warning {
+  color: var(--fold-color-warning-text);
+  font-size: var(--fold-text-xs);
+}
+
+@media (width < 75rem) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .figures {
+    gap: var(--fold-space-sm);
+  }
+
+  .card {
+    padding: var(--fold-space-md);
+  }
+
+  .value {
+    font-size: 1.5rem;
+  }
+
+  .poster {
+    display: none;
+  }
+}

@@ -20,14 +20,16 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldPageSectionComponent,
+  FoldSurfaceDirective,
 } from 'fold-ng';
 
 import { DashboardService } from '../data/dashboard.service';
 import { ProgrammeService } from '../data/programme.service';
 import { daysOf, shiftedWeek, weekLabel } from '../data/week';
-import { SalesGrowthCard } from '../sales-growth-card/sales-growth-card';
 import { TicketingTotalCard } from '../ticketing-total-card/ticketing-total-card';
 import { WeekCalendar } from '../week-calendar/week-calendar';
+import { WeekFigures } from '../week-figures/week-figures';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -50,9 +52,11 @@ interface Totals {
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
-    SalesGrowthCard,
+    FoldPageSectionComponent,
+    FoldSurfaceDirective,
     TicketingTotalCard,
     WeekCalendar,
+    WeekFigures,
   ],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',

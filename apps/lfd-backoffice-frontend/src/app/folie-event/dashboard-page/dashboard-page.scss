@@ -1,3 +1,34 @@
+/* La bande de tête de l'app, comme au Commercial : le verdict avant l'établi. */
+.masthead {
+  --fold-page-section-gap: var(--fold-space-lg);
+  padding: var(--fold-space-lg) var(--fold-page-gutter);
+  background: var(--fold-color-bg-rail-secondary);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+.title,
+.range {
+  margin: 0;
+}
+
+.title {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+}
+
+.range {
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-bold);
+}
+
 .content {
   display: flex;
   flex-direction: column;

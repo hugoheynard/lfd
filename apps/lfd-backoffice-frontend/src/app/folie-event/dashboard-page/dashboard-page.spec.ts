@@ -61,6 +61,24 @@ describe('DashboardPage', () => {
     expect(textOf(root, '[data-collected]')).toContain('Avant remboursement');
   });
 
+  it('la bande annonce la prochaine soirée, et mène à elle', async () => {
+    const { root } = await render(dashboard({ today: '2027-01-05' }));
+    expect(root.querySelectorAll('h1')).toHaveLength(1);
+    const next = root.querySelector('[data-next]');
+    expect(next?.textContent).toContain('Fondance');
+    expect(next?.textContent).toContain('Aujourd’hui');
+    expect(next?.querySelector('a')?.getAttribute('href')).toBe('/folie-event/evenements/ev_1');
+  });
+
+  it('une semaine passée n’a plus de prochaine soirée ; une annulée ne se compte pas', async () => {
+    const past = await render(dashboard({ today: '2027-01-20' }));
+    expect(textOf(past.root, '[data-next]')).toContain('Plus rien à venir');
+    TestBed.resetTestingModule();
+    const cancelled = [weekSession({ status: 'cancelled' })];
+    const { root } = await render(dashboard({ today: '2027-01-04', sessions: cancelled }));
+    expect(textOf(root, '[data-next]')).toBe('Soirées—Plus rien à venir cette semaine.');
+  });
+
   it('une semaine à venir n’a pas de croissance, et une affiche manquante se remplace', async () => {
     const coming = dashboard({
       today: '2026-12-30',

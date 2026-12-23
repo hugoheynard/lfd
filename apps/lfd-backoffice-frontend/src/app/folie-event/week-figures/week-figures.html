@@ -1,0 +1,71 @@
+<section class="figures" aria-label="La semaine en chiffres">
+  <article class="card" data-filling>
+    <h2 class="label">Remplissage</h2>
+    @if (filling().rate === null) {
+      <p class="value unknown">—</p>
+      <p class="note">Aucune soirée ouverte cette semaine.</p>
+    } @else {
+      <p class="value">{{ filling().rate }} %</p>
+      <fold-meter
+        class="gauge"
+        [label]="filling().taken + ' places prises sur ' + filling().capacity"
+        [value]="filling().taken"
+        [max]="filling().capacity"
+        [tone]="filling().tone"
+      />
+      <p class="note">Paniers en cours compris.</p>
+    }
+  </article>
+
+  <article class="card" data-tickets>
+    <h2 class="label">Billets pris</h2>
+    @if (tickets(); as held) {
+      <p class="value">{{ held.count }}</p>
+      <p class="growth" [attr.data-trend]="held.growth.trend">{{ held.growth.text }}</p>
+      <ul class="split">
+        @for (part of held.parts; track part.label) {
+          <li>
+            <strong>{{ part.count }}</strong> {{ part.label }}
+          </li>
+        }
+      </ul>
+      <p class="note">Pour toutes les dates.</p>
+    } @else {
+      <p class="value unknown">—</p>
+      <p class="note">Cette semaine n’a pas commencé.</p>
+    }
+  </article>
+
+  <article class="card" data-collected>
+    <h2 class="label">Encaissé</h2>
+    @if (collected(); as held) {
+      <p class="value">{{ held.amount }}</p>
+      <p class="growth" [attr.data-trend]="held.growth.trend">{{ held.growth.text }}</p>
+      <p class="note">Avant remboursement.</p>
+    } @else {
+      <p class="value unknown">—</p>
+      <p class="note">Cette semaine n’a pas commencé.</p>
+    }
+  </article>
+
+  <article class="card next" data-next>
+    <h2 class="label">Soirées</h2>
+    <p class="value" [class.unknown]="parties().count === 0">{{ parties().count || '—' }}</p>
+    @if (parties().next; as next) {
+      <a class="coming" [routerLink]="next.link">
+        @if (next.posterUrl; as poster) {
+          <img class="poster" [src]="poster" alt="" width="64" height="48" />
+        }
+        <span class="coming-text">
+          <span class="note">{{ next.when }}</span>
+          <span class="title">{{ next.title }}</span>
+        </span>
+      </a>
+    } @else {
+      <p class="note">Plus rien à venir cette semaine.</p>
+    }
+    @if (parties().clashes) {
+      <p class="warning">Deux soirées se gênent : voyez « Espace déjà pris ».</p>
+    }
+  </article>
+</section>
