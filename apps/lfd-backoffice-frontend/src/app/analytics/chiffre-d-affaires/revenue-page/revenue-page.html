@@ -43,52 +43,53 @@
     @default {
       @if (report(); as view) {
         <div class="sections">
-          <app-revenue-figures [report]="view" />
+          <app-revenue-figures [report]="view" [basketOpen]="basketOpen()" />
 
-          <fold-card>
-            <fold-element-title variant="title" [title]="progressTitle()" [subtitle]="span()">
-              <fold-info
-                titleAction
-                label="Ce que compte le chiffre d’affaires"
-                text="Les commandes passées sur la période, au compte ou payées par carte, HT, livraison comprise, au jour de passation à Paris. N’y sont pas : les brouillons, les annulées, les cartes non encaissées, les commandes offertes, et celles réglées à la caisse de la boutique. Un remboursement partiel n’est pas déduit."
+          @if (basketOpen()) {
+            <app-basket-view [period]="period()" [month]="askedMonth()" />
+          } @else {
+            <fold-card>
+              <fold-element-title variant="title" [title]="progressTitle()" [subtitle]="span()">
+                <fold-info
+                  titleAction
+                  label="Ce que compte le chiffre d’affaires"
+                  text="Les commandes passées sur la période, au compte ou payées par carte, HT, livraison comprise, au jour de passation à Paris. N’y sont pas : les brouillons, les annulées, les cartes non encaissées, les commandes offertes, et celles réglées à la caisse de la boutique. Un remboursement partiel n’est pas déduit."
+                />
+              </fold-element-title>
+              @if (chart(); as option) {
+                <app-chart [option]="option" height="300px" />
+              }
+            </fold-card>
+
+            <app-revenue-bars-card />
+
+            <app-revenue-share-card
+              title="Par activité"
+              subtitle="Clients pros, d’après le code NAF de leur société"
+              percentLabel="% du CA pro"
+              [rows]="activity()"
+              [total]="proTotal()"
+            />
+
+            <div class="shares">
+              <app-revenue-share-card
+                title="Pros et particuliers"
+                [rows]="clientele()"
+                [total]="total()"
               />
-            </fold-element-title>
-            @if (chart(); as option) {
-              <app-chart [option]="option" height="300px" />
-            }
-          </fold-card>
+              <app-revenue-share-card
+                title="Retrait ou livraison"
+                [rows]="fulfillment()"
+                [total]="total()"
+              />
+            </div>
 
-          <app-revenue-bars-card />
+            <app-revenue-delivery-card [fees]="view.deliveryFees" />
 
-          <app-revenue-share-card
-            title="Par activité"
-            subtitle="Clients pros, d’après le code NAF de leur société"
-            percentLabel="% du CA pro"
-            [rows]="activity()"
-            [total]="proTotal()"
-          />
+            <app-revenue-clients-card [report]="view" />
 
-          <div class="shares">
-            <app-revenue-share-card
-              title="Pros et particuliers"
-              [rows]="clientele()"
-              [total]="total()"
-            />
-            <app-revenue-share-card
-              title="Retrait ou livraison"
-              [rows]="fulfillment()"
-              [total]="total()"
-            />
-          </div>
-
-          <app-revenue-delivery-card [fees]="view.deliveryFees" />
-
-          <app-revenue-clients-card [report]="view" />
-
-          <app-revenue-payment-modes-card
-            [period]="period()"
-            [month]="period() === 'month' ? month() : null"
-          />
+            <app-revenue-payment-modes-card [period]="period()" [month]="askedMonth()" />
+          }
         </div>
       }
     }

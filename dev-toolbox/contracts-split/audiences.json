@@ -21,6 +21,7 @@
   "packages/contracts/backoffice/src/auto-invoicing.ts": "backoffice",
   "packages/contracts/backoffice/src/bakehouse-resupply-draft.ts": "backoffice",
   "packages/contracts/backoffice/src/bank-transfer.ts": "backoffice",
+  "packages/contracts/backoffice/src/basket-report.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-cycle.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-rhythms-calendar.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-statement.ts": "backoffice",

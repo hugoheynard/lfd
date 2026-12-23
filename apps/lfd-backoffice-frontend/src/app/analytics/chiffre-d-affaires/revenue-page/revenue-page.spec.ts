@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
+import { BasketView } from '../panier/basket-view/basket-view';
 import { RevenuePaymentModesCard } from '../revenue-payment-modes-card/revenue-payment-modes-card';
 import { RevenueService } from '../revenue.service';
 import { RevenueShareCard } from '../revenue-share-card/revenue-share-card';
@@ -37,6 +38,13 @@ class BarsStub {}
 /** Les modes de paiement aussi. */
 @Component({ selector: 'app-revenue-payment-modes-card', template: '' })
 class PaymentModesStub {
+  readonly period = input.required<RevenuePeriodKey>();
+  readonly month = input<string | null>(null);
+}
+
+/** Le panier moyen déplié a ses propres lectures, et sa propre suite. */
+@Component({ selector: 'app-basket-view', template: '' })
+class BasketStub {
   readonly period = input.required<RevenuePeriodKey>();
   readonly month = input<string | null>(null);
 }
@@ -122,8 +130,8 @@ async function render(api: FakeApi) {
     providers: [provideRouter([]), { provide: RevenueService, useValue: api }],
   });
   TestBed.overrideComponent(RevenuePage, {
-    remove: { imports: [Chart, RevenueBarsCard, RevenuePaymentModesCard] },
-    add: { imports: [ChartStub, BarsStub, PaymentModesStub] },
+    remove: { imports: [BasketView, Chart, RevenueBarsCard, RevenuePaymentModesCard] },
+    add: { imports: [BasketStub, ChartStub, BarsStub, PaymentModesStub] },
   });
   TestBed.overrideComponent(RevenueShareCard, {
     remove: { imports: [Chart] },
@@ -147,6 +155,22 @@ describe('RevenuePage', () => {
     expect(host.querySelector('a[href="/comptes-clients/a"]')?.textContent).toContain(
       'Hôtel des Cimes',
     );
+  });
+
+  it('« Voir plus » déplie le panier moyen sous les chiffres, et rien d’autre', async () => {
+    const { fixture, host, text } = await render(new FakeApi());
+    const toggle = () => host.querySelector('[data-basket-toggle]');
+    expect(toggle()?.textContent).toContain('Voir plus');
+    expect(toggle()?.getAttribute('href')).toContain('vue=panier');
+    expect(host.querySelector('app-basket-view')).toBeNull();
+
+    fixture.componentRef.setInput('vue', 'panier');
+    await fixture.whenStable();
+    expect(host.querySelector('app-basket-view')).not.toBeNull();
+    expect(host.querySelector('app-revenue-bars-card')).toBeNull();
+    expect(text()).toContain('Chiffre d’affaires HT');
+    expect(toggle()?.textContent).toContain('Revenir au chiffre d’affaires');
+    expect(toggle()?.getAttribute('href')).not.toContain('vue=');
   });
 
   it('garde les cartes en place quand la période change', async () => {

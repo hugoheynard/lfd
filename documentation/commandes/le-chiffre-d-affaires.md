@@ -27,6 +27,8 @@ flowchart LR
 - **30, 90 jours, 12 mois** se comparent aux jours qui précèdent. La journée en
   cours compte, alors qu'elle n'est pas finie.
 - **Sans rien avant**, l'écran dit « Rien à comparer », jamais un pourcentage.
+- **« Voir plus »**, sur la carte du panier moyen, déplie ce qui le fait bouger
+  ([`le-panier-moyen.md`](le-panier-moyen.md)).
 
 ### Deux diagrammes, deux questions
 
