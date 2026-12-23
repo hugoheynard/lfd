@@ -83,6 +83,9 @@ class Published extends PublishedEvents {
     this.asked.push({ slug, at });
     return Promise.resolve(this.rows.find((row) => row.slug === slug) ?? null);
   }
+  addresses(): Promise<readonly string[]> {
+    return Promise.resolve(this.rows.map((row) => row.slug));
+  }
 }
 
 class Taken extends TakenSeats {
@@ -93,6 +96,7 @@ class Taken extends TakenSeats {
     return Promise.resolve({
       bySession: new Map([["s1", 60]]),
       byTicketType: new Map([["t1", 12]]),
+      rankByTicketType: new Map([["t3", 9]]),
     });
   }
 }
@@ -134,16 +138,67 @@ describe("Les lectures publiques des soirées", () => {
     const taken = new Taken();
     const handler = new GetPublicAvailabilityHandler(new Published([published()]), taken, clock);
     expect(await handler.execute(new GetPublicAvailabilityQuery("annees-80"))).toEqual({
+      status: "published",
       sessions: [
-        { id: "s0", remaining: 10 },
-        { id: "s1", remaining: 0 },
+        { id: "s0", remaining: 10, open: false },
+        { id: "s1", remaining: 0, open: true },
       ],
       ticketTypes: [
-        { id: "t1", remaining: 18 },
-        { id: "t2", remaining: null },
+        { id: "t1", priceCents: 0, leftAtPrice: null, remaining: 18, onSale: true },
+        { id: "t2", priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
       ],
     });
     expect(taken.walls).toEqual([["arcs"]]);
+  });
+
+  const paid = (over: Partial<PublishedEvent["ticketTypes"][number]>) =>
+    published()
+      .ticketTypes.slice(0, 1)
+      .map((type) => ({ ...type, id: "t3", quota: null, ...over }));
+  const sale = (event: PublishedEvent) =>
+    new GetPublicAvailabilityHandler(new Published([event]), new Taken(), clock).execute(
+      new GetPublicAvailabilityQuery("annees-80"),
+    );
+
+  it("le prix est celui de la prochaine place, au rang que la garde lira", async () => {
+    const step = { id: "m", fromAt: null, manualBy: null };
+    const ticketTypes = paid({
+      priceCents: 1000,
+      steps: [
+        { ...step, fromRank: 10, priceCents: 2000 },
+        { ...step, id: "n", fromRank: 13, priceCents: 3000 },
+      ],
+    });
+    expect((await sale(published({ ticketTypes }))).ticketTypes).toEqual([
+      { id: "t3", priceCents: 2000, leftAtPrice: 3, remaining: null, onSale: true },
+    ]);
+  });
+
+  /** Régression : les tarifs cachés sortaient sur la page et dans les places. */
+  it("un tarif caché n'est ni sur la page ni dans la vente", async () => {
+    const event = published({ ticketTypes: paid({ hidden: true, name: { fr: "Secret" } }) });
+    const page = await new GetPublicEventHandler(new Published([event]), clock).execute(
+      new GetPublicEventQuery("annees-80"),
+    );
+    expect(page.ticketTypes).toEqual([]);
+    expect((await sale(event)).ticketTypes).toEqual([]);
+  });
+
+  it("la page ne porte aucun prix : elle se garde en cache", async () => {
+    const event = published({ ticketTypes: paid({ priceCents: 4173 }) });
+    const page = await new GetPublicEventHandler(new Published([event]), clock).execute(
+      new GetPublicEventQuery("annees-80"),
+    );
+    expect(JSON.stringify(page)).not.toMatch(/4173|price|remaining/iu);
+  });
+
+  it.each([
+    ["suspendue", published({ status: "paused", ticketTypes: paid({}) })],
+    ["annulée", published({ status: "cancelled", ticketTypes: paid({}) })],
+    ["dont le tarif n'est pas ouvert", published({ ticketTypes: paid({ salesOpenAt: SOON }) })],
+    ["dont le tarif est clos", published({ ticketTypes: paid({ salesCloseAt: PAST }) })],
+  ])("une soirée %s ne se dit pas en vente", async (_case, event) => {
+    expect((await sale(event)).ticketTypes.map(({ onSale }) => onSale)).toEqual([false]);
   });
 
   it("les places d'une page qu'on ne voit pas répondent comme une inconnue", async () => {

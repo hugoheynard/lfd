@@ -16,6 +16,7 @@ import { guardedFetch } from "./edge-guard";
 import type { RateLimiter } from "./edge-guard";
 import { withServerTiming } from "./server-timing";
 import { answerInternalObjectsCall } from "./internal-objects-gateway";
+import { findPublishedPage, listPublishedAddresses } from "./published-event-pages";
 import { PRO_SHELVES_INSTANCE } from "./pro-shelves";
 import {
   isPublicPurgeCall,
@@ -1094,6 +1095,23 @@ function dispatchCron(cron: string, env: Env): Promise<void> {
       return triggerInHouseRecaps(env);
     default:
       return triggerRecompute(env);
+  }
+}
+
+/**
+ * **Le point d'entrée du site de Folie Event** : une liaison du compte qui le
+ * nomme (`entrypoint`) ne sait que lire une page publiée et la liste des
+ * adresses. ⚠️ Une liaison vers `lfd-api` SANS `entrypoint` atteindrait l'API
+ * entière : `trial-config.spec.ts` du site le refuse. La décision vit dans
+ * `published-event-pages.ts`, sous tests.
+ */
+export class PublishedEventPages extends workersModule.WorkerEntrypoint<Env> {
+  find(slug: string): Promise<unknown> {
+    return findPublishedPage((request) => backend(this.env).fetch(request), slug);
+  }
+
+  addresses(): Promise<unknown> {
+    return listPublishedAddresses((request) => backend(this.env).fetch(request));
   }
 }
 

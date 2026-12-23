@@ -2,6 +2,13 @@
 export interface SeatsTaken {
   readonly bySession: ReadonlyMap<string, number>;
   readonly byTicketType: ReadonlyMap<string, number>;
+  /**
+   * Par tarif, le rang que l'échelle de prix a atteint : le plus haut nombre de
+   * places payées, qu'un remboursement ne fait pas redescendre. Le même que la
+   * garde lit pour facturer — pas `byTicketType`, qui compte aussi les places
+   * gardées et offertes.
+   */
+  readonly rankByTicketType: ReadonlyMap<string, number>;
 }
 
 /**

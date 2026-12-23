@@ -46,4 +46,7 @@ export abstract class PublishedEvents {
 
   /** Par n'importe quelle adresse que l'événement a portée. `null` : rien à montrer. */
   abstract bySlug(slug: string, at: Date): Promise<PublishedEvent | null>;
+
+  /** Les adresses que `bySlug` sait lire à `at`, anciennes comprises — jamais celle d'une page pas ouverte. */
+  abstract addresses(at: Date): Promise<readonly string[]>;
 }

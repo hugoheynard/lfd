@@ -222,6 +222,9 @@ importers:
       '@angular/ssr':
         specifier: 22.1.4
         version: 22.1.4(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(@angular/platform-server@22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.1.2)(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(@angular/platform-browser@22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/router@22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(@angular/platform-browser@22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2)))(rxjs@7.8.2))
+      '@lfd/folie-event-contracts':
+        specifier: workspace:*
+        version: link:../../packages/folie-event-contracts
       fold-ng:
         specifier: 'catalog:'
         version: 0.41.0(22cfa20ad0110e19ca254a01bdc8a053)
@@ -428,6 +431,9 @@ importers:
       '@lfd/endpoints':
         specifier: workspace:*
         version: link:../../packages/endpoints
+      '@lfd/folie-event-contracts':
+        specifier: workspace:*
+        version: link:../../packages/folie-event-contracts
       '@lfd/mail-blocks':
         specifier: workspace:*
         version: link:../../packages/mail-blocks
@@ -1185,6 +1191,30 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.1
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)
+      eslint-plugin-prettier:
+        specifier: 'catalog:'
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))(prettier@3.9.5)
+      globals:
+        specifier: 'catalog:'
+        version: 16.5.0
+      prettier:
+        specifier: 'catalog:'
+        version: 3.9.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      typescript-eslint:
+        specifier: 'catalog:'
+        version: 8.64.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
+
+  packages/folie-event-contracts:
+    devDependencies:
+      '@eslint/js':
+        specifier: 'catalog:'
+        version: 9.39.5
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)

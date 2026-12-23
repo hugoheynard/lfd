@@ -1,3 +1,4 @@
+import type { FolieEventLiveSaleView } from '@lfd/folie-event-contracts';
 import { httpResource } from '@angular/common/http';
 import { afterNextRender, Component, computed, input, signal } from '@angular/core';
 import {
@@ -7,9 +8,8 @@ import {
   FoldCardComponent,
 } from 'fold-ng';
 
-import type { LiveSale } from '../event.views';
 import { MissingPage } from '../missing-page/missing-page';
-import type { EventReading } from '../published-event.resolver';
+import type { EventReading } from '../event.views';
 import { formatHour, formatNight, formatPrice } from './event-format';
 
 /**
@@ -41,10 +41,10 @@ export class EventPage {
   /** Faux au serveur et pendant l'hydratation : le HTML gardé n'a ni prix ni places. */
   private readonly inBrowser = signal(false);
 
-  private readonly sale = httpResource<LiveSale>(() => {
+  private readonly sale = httpResource<FolieEventLiveSaleView>(() => {
     const event = this.found();
     return this.inBrowser() && event !== null
-      ? `/api/lfd/folie-event/public/events/${encodeURIComponent(event.slug)}/sale`
+      ? `/api/lfd/folie-event/public/events/${encodeURIComponent(event.slug)}/availability`
       : undefined;
   });
 
@@ -56,12 +56,21 @@ export class EventPage {
       const now = live.find((candidate) => candidate.id === type.id);
       return {
         id: type.id,
-        name: type.name,
+        name: type.name.fr,
         price: now === undefined ? null : formatPrice(now.priceCents),
+        // Le prix montera pendant une commande : le total viendra de la sélection.
+        mayRise:
+          now !== undefined && now.leftAtPrice !== null && now.leftAtPrice < type.maxPerOrder,
         soldOut: now?.remaining === 0,
+        closed: now?.onSale === false,
       };
     });
   });
+
+  /** Suspendue ou annulée : l'état lu à l'instant l'emporte sur celui de la page gardée. */
+  protected readonly status = computed(() =>
+    this.sale.hasValue() ? this.sale.value().status : this.found()?.status,
+  );
 
   protected readonly chosen = signal<string | null>(null);
 

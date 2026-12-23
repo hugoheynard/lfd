@@ -15,7 +15,5 @@
     "not_found_handling": "none",
   },
   "version_metadata": { "binding": "CF_VERSION" },
-  "services": [
-    { "binding": "EVENTS", "service": "folie-event-trial-api", "entrypoint": "PublishedEvents" },
-  ],
+  "services": [{ "binding": "EVENTS", "service": "lfd-api", "entrypoint": "PublishedEventPages" }],
 }

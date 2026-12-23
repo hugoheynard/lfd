@@ -1,12 +1,15 @@
 import type {
-  FolieEventPublicAvailabilityView,
-  FolieEventPublicEventSummaryView,
+  FolieEventLiveSaleView,
+  FolieEventLiveTicketTypeView,
   FolieEventPublicEventView,
-} from "./public-event.views.js";
+} from "@lfd/folie-event-contracts";
 
 import type { SeatsTaken } from "../../../ticketing/channels/index.js";
 import type { PublishedEvent } from "../../channels/index.js";
+import { priceAt, seatsLeftAtPrice } from "../../event/domain/entities/price-ladder.js";
 import { seatsLeft } from "../../event/domain/entities/seats-in-use.js";
+import type { TicketType } from "../../event/domain/entities/ticket-type-list.js";
+import type { FolieEventPublicEventSummaryView } from "./public-event.views.js";
 
 /** `null` : aucune séance à venir, et l'événement n'entre pas dans la liste. */
 export function publicSummaryView(
@@ -27,6 +30,12 @@ export function publicSummaryView(
   };
 }
 
+/** Un tarif caché n'existe pas pour le public : il s'ouvre par un code (`plan-e4.md`, § 5.6). */
+function shown({ ticketTypes }: PublishedEvent): readonly TicketType[] {
+  return ticketTypes.filter(({ hidden }) => !hidden);
+}
+
+/** La page, qui se garde en cache et s'écrit dans le HTML : ni prix, ni places. */
 export function publicEventView(event: PublishedEvent): FolieEventPublicEventView {
   return {
     slug: event.slug,
@@ -41,10 +50,9 @@ export function publicEventView(event: PublishedEvent): FolieEventPublicEventVie
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
     })),
-    ticketTypes: event.ticketTypes.map((type) => ({
+    ticketTypes: shown(event).map((type) => ({
       id: type.id,
       name: type.name,
-      priceCents: type.priceCents,
       maxPerOrder: type.maxPerOrder,
       salesOpenAt: type.salesOpenAt?.toISOString() ?? null,
       salesCloseAt: type.salesCloseAt?.toISOString() ?? null,
@@ -53,22 +61,45 @@ export function publicEventView(event: PublishedEvent): FolieEventPublicEventVie
 }
 
 /**
- * Ce qui reste : la capacité ou le quota du programme, moins le compte de la
- * billetterie, jamais sous zéro (une capacité baissée à l'égal des places
- * prises en laisse zéro).
+ * La vente à l'instant `at`. Ce qui reste : la capacité ou le quota du
+ * programme, moins le compte de la billetterie, jamais sous zéro. Le prix : la
+ * même échelle et le même rang que la garde qui le facturera
+ * (`hold-pricing.ts`), lus pour la place suivante.
  */
-export function availabilityView(
-  { sessions, ticketTypes }: PublishedEvent,
+export function liveSaleView(
+  event: PublishedEvent,
   taken: SeatsTaken,
-): FolieEventPublicAvailabilityView {
+  at: Date,
+): FolieEventLiveSaleView {
+  const published = event.status === "published";
   return {
-    sessions: sessions.map(({ id, capacity }) => ({
+    status: event.status,
+    sessions: event.sessions.map(({ id, capacity, startsAt }) => ({
       id,
       remaining: seatsLeft(capacity, taken.bySession.get(id) ?? 0),
+      open: published && startsAt > at,
     })),
-    ticketTypes: ticketTypes.map(({ id, quota }) => ({
-      id,
-      remaining: quota === null ? null : seatsLeft(quota, taken.byTicketType.get(id) ?? 0),
-    })),
+    ticketTypes: shown(event).map((type) => liveTicketType(type, taken, published, at)),
+  };
+}
+
+function liveTicketType(
+  type: TicketType,
+  taken: SeatsTaken,
+  published: boolean,
+  at: Date,
+): FolieEventLiveTicketTypeView {
+  const { id, quota, salesOpenAt, salesCloseAt } = type;
+  const ladder = { basePriceCents: type.priceCents, steps: type.steps };
+  const reached = taken.rankByTicketType.get(id) ?? 0;
+  return {
+    id,
+    priceCents: priceAt(ladder, reached + 1, at).priceCents,
+    leftAtPrice: seatsLeftAtPrice(ladder, reached, at),
+    remaining: quota === null ? null : seatsLeft(quota, taken.byTicketType.get(id) ?? 0),
+    onSale:
+      published &&
+      (salesOpenAt === null || salesOpenAt <= at) &&
+      (salesCloseAt === null || salesCloseAt > at),
   };
 }

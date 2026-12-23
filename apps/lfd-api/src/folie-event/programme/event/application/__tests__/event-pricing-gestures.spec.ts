@@ -127,7 +127,11 @@ class Reader extends EventReader {
 
 class NoSeats extends TakenSeats {
   of(): Promise<SeatsTaken> {
-    return Promise.resolve({ bySession: new Map(), byTicketType: new Map() });
+    return Promise.resolve({
+      bySession: new Map(),
+      byTicketType: new Map(),
+      rankByTicketType: new Map(),
+    });
   }
 }
 

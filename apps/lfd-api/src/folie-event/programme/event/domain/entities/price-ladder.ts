@@ -108,6 +108,22 @@ export function priceSlices(
 }
 
 /**
+ * Combien de places partent encore au prix de la prochaine, après le rang
+ * `after` : jusqu'à la première marche au nombre de billets qui change
+ * vraiment le prix. `null` : aucune ne le changera — une marche qu'un prix à la
+ * main recouvre ne compte pas. Une marche datée n'est pas annoncée.
+ */
+export function seatsLeftAtPrice(ladder: PriceLadder, after: number, now: Date): number | null {
+  const next = after + 1;
+  const { priceCents } = priceAt(ladder, next, now);
+  const thresholds = ladder.steps
+    .flatMap(({ fromRank }) => (fromRank !== null && fromRank > next ? [fromRank] : []))
+    .sort((a, b) => a - b);
+  const change = thresholds.find((rank) => priceAt(ladder, rank, now).priceCents !== priceCents);
+  return change === undefined ? null : change - next;
+}
+
+/**
  * Les marches écrites d'avance, remplacées par celles de l'écran, puis le
  * changement à la main : le nouveau remplace l'ancien, qui ne donnait plus
  * aucun prix. Il ne s'en garde donc qu'un, et une borne ou le nombre de

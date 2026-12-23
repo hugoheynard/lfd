@@ -1,45 +1,21 @@
-/**
- * Ce que le site lit d'une soirée, en deux lectures qui ne se mélangent pas.
- *
- * {@link PublishedEvent} se garde en cache et s'écrit dans le HTML : **ni prix,
- * ni places**, son type n'a pas de champ pour eux. {@link LiveSale} les porte,
- * et ne se lit que dans le navigateur.
- */
-export interface PublishedEvent {
-  readonly slug: string;
-  readonly status: 'published' | 'paused' | 'cancelled';
-  readonly title: string;
-  readonly text: string | null;
-  readonly posterUrl: string | null;
-  readonly venue: { readonly name: string; readonly line1: string; readonly city: string } | null;
-  readonly sessions: readonly {
-    readonly id: string;
-    readonly doorsAt: string;
-    readonly startsAt: string;
-    readonly endsAt: string;
-  }[];
-  readonly ticketTypes: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly maxPerOrder: number;
-  }[];
+import type { FolieEventPublicEventView } from '@lfd/folie-event-contracts';
+
+/** Le point d'entrée nommé de `lfd-api`, seul accès du Worker aux données. */
+export interface PublishedEventPages {
+  /** La page, ou `null` si elle n'existe pas pour le public. */
+  find(slug: string): Promise<FolieEventPublicEventView | null>;
+  /** Les adresses qui répondent, anciennes comprises. */
+  addresses(): Promise<readonly string[]>;
 }
 
-export interface LiveSale {
-  readonly ticketTypes: readonly {
-    readonly id: string;
-    readonly priceCents: number;
-    /** `null` : le tarif n'a pas de quota. */
-    readonly remaining: number | null;
-  }[];
-}
+/** Ce que le Worker a lu pour une page d'événement. */
+export type EventReading =
+  | { readonly kind: 'found'; readonly event: FolieEventPublicEventView }
+  | { readonly kind: 'missing' }
+  /** L'API n'a pas répondu : la page le dit, et ne se garde pas. */
+  | { readonly kind: 'unreadable' };
 
-/** Le point d'entrée nommé de l'API, seul accès du rendu serveur aux données. */
-export interface PublishedEventsReader {
-  find(slug: string): Promise<PublishedEvent | null>;
-}
-
-/** Ce que le Worker remet à Angular pour un rendu. */
+/** Ce que le Worker remet à Angular pour un rendu ; `null` hors d'une page d'événement. */
 export interface RenderContext {
-  readonly events: PublishedEventsReader;
+  readonly reading: EventReading | null;
 }

@@ -17,6 +17,10 @@
       "class": "local",
       "reason": "Schémas Zod et constantes partagés avec les fronts."
     },
+    "@lfd/folie-event-contracts": {
+      "class": "local",
+      "reason": "Types seuls, que le site de Folie Event lit."
+    },
     "@lfd/shop-contracts": {
       "class": "local",
       "reason": "Schémas Zod et constantes que seule la boutique lit."

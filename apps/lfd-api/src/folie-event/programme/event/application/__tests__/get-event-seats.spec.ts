@@ -103,6 +103,7 @@ class Taken extends TakenSeats {
         ["s2", 12],
       ]),
       byTicketType: new Map([["t1", 42]]),
+      rankByTicketType: new Map(),
     });
   }
 }

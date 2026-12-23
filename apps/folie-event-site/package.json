@@ -6,11 +6,11 @@
   "scripts": {
     "ng": "ng",
     "build": "ng build",
-    "test": "ng test --watch=false",
+    "test": "ng test --watch=false && node --test trial/configs.test.mjs",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.trial.json --noEmit",
     "lint": "eslint src trial --fix",
     "lint:ci": "eslint src trial",
-    "trial": "ng build && wrangler dev -c trial/gateway.wrangler.jsonc -c wrangler.jsonc -c trial/api.wrangler.jsonc",
+    "trial": "ng build && wrangler dev -c trial/gateway.wrangler.jsonc -c trial/site.wrangler.jsonc -c trial/api.wrangler.jsonc",
     "trial:check": "node trial/check.mjs"
   },
   "dependencies": {
@@ -22,6 +22,7 @@
     "@angular/platform-server": "catalog:",
     "@angular/router": "catalog:",
     "@angular/ssr": "catalog:",
+    "@lfd/folie-event-contracts": "workspace:*",
     "fold-ng": "catalog:",
     "rxjs": "catalog:",
     "tslib": "catalog:"

@@ -64,6 +64,7 @@
     "@lfd/money": "workspace:*",
     "@lfd/ops-contract": "workspace:*",
     "@lfd/pim-contracts": "workspace:*",
+    "@lfd/folie-event-contracts": "workspace:*",
     "@lfd/shop-contracts": "workspace:*",
     "@lfd/storage": "workspace:*",
     "@lfd/storefront-layout": "workspace:*",

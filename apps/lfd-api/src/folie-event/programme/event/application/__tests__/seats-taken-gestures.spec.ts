@@ -147,6 +147,7 @@ function scene(bySession: number, byTicketType: number) {
     {
       bySession: new Map([["s1", bySession]]),
       byTicketType: new Map([["t1", byTicketType]]),
+      rankByTicketType: new Map(),
     },
     log,
   );

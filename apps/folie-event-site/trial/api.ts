@@ -1,27 +1,55 @@
+import type { FolieEventLiveSaleView, FolieEventPublicEventView } from '@lfd/folie-event-contracts';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
-import type { LiveSale, PublishedEvent, PublishedEventsReader } from '../src/app/event.views';
+import {
+  type AskBackend,
+  findPublishedPage,
+  listPublishedAddresses,
+} from '../../lfd-api/container/published-event-pages';
 
-/** Bien reconnaissables : la maquette cherche ces nombres dans le HTML rendu. */
+/**
+ * L'API d'essai. Elle passe par le **vrai** point d'entrée de `lfd-api`
+ * (`published-event-pages.ts`) ; derrière, soit une soirée inventée, soit une
+ * vraie API locale si `TRIAL_API_ORIGIN` la nomme (`trial:check` la lit dans
+ * l'environnement).
+ */
+interface TrialEnv {
+  readonly TRIAL_API_ORIGIN?: string;
+}
+
+/** Bien reconnaissables : l'essai cherche ces nombres dans le HTML rendu. */
 const TRIAL_PRICE_CENTS = 4173;
 const TRIAL_REMAINING = 8261;
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
+const NUMBERED = 40;
 
-/** `essai-<n>` : autant de soirées différentes qu'on veut, pour des rendus simultanés. */
-const NUMBERED_SLUG = /^essai-(\d{1,3})$/u;
+const EVENT = 'soiree-d-essai';
+const RENAMED = 'ancienne-adresse';
+/** Dans la liste, mais sa page ne se lit pas : une API qui tombe. */
+const FAILING = 'panne';
+const numbered = (n: number): string => `essai-${n}`;
 
 /** Une soirée inventée, dans trente jours à l'heure ronde. */
-function trialEvent(): PublishedEvent {
+function trialEvent(slug: string): FolieEventPublicEventView {
   const starts = Math.ceil(Date.now() / DAY_MS) * DAY_MS + 30 * DAY_MS + 21 * HOUR_MS;
+  const number = /^essai-(\d+)$/u.exec(slug)?.[1];
+  const ticketType = { maxPerOrder: 6, salesOpenAt: null, salesCloseAt: null };
   return {
-    slug: 'soiree-d-essai',
+    slug: slug === RENAMED ? EVENT : slug,
     status: 'published',
-    title: "La Soirée d'essai",
-    text: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.',
+    title: { fr: number === undefined ? "La Soirée d'essai" : `Soirée numéro ${number}.` },
+    text: { fr: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.' },
     posterUrl: '/affiche-essai.svg',
-    venue: { name: 'Le Chalet imaginaire', line1: '1 rue des Essais', city: 'Nulle-Part' },
+    venue: {
+      name: 'Le Chalet imaginaire',
+      line1: '1 rue des Essais',
+      line2: '',
+      postalCode: '00000',
+      city: 'Nulle-Part',
+      countryCode: 'FR',
+    },
     sessions: [
       {
         id: 'session-1',
@@ -31,44 +59,86 @@ function trialEvent(): PublishedEvent {
       },
     ],
     ticketTypes: [
-      { id: 'type-1', name: 'Entrée', maxPerOrder: 6 },
-      { id: 'type-2', name: 'Entrée et vestiaire', maxPerOrder: 6 },
+      { ...ticketType, id: 'type-1', name: { fr: 'Entrée' } },
+      { ...ticketType, id: 'type-2', name: { fr: 'Entrée et vestiaire' } },
     ],
   };
 }
 
-/** `panne` joue une API qui échoue, pour éprouver la page de secours. */
-const FAILING_SLUG = 'panne';
+const SALE: FolieEventLiveSaleView = {
+  status: 'published',
+  sessions: [{ id: 'session-1', remaining: TRIAL_REMAINING, open: true }],
+  ticketTypes: [
+    {
+      id: 'type-1',
+      priceCents: TRIAL_PRICE_CENTS,
+      leftAtPrice: null,
+      remaining: TRIAL_REMAINING,
+      onSale: true,
+    },
+    {
+      id: 'type-2',
+      priceCents: TRIAL_PRICE_CENTS,
+      leftAtPrice: null,
+      remaining: 0,
+      onSale: true,
+    },
+  ],
+};
 
-/** Le point d'entrée nommé : lire une soirée publiée, et rien d'autre. */
-export class PublishedEvents extends WorkerEntrypoint implements PublishedEventsReader {
-  async find(slug: string): Promise<PublishedEvent | null> {
-    if (slug === FAILING_SLUG) {
-      throw new Error("API d'essai en panne");
-    }
-    const event = trialEvent();
-    const number = NUMBERED_SLUG.exec(slug)?.[1];
-    if (number !== undefined) {
-      return { ...event, slug, title: `Soirée numéro ${number}.` };
-    }
-    return slug === event.slug ? event : null;
+const ADDRESSES = [
+  EVENT,
+  RENAMED,
+  FAILING,
+  ...Array.from({ length: NUMBERED }, (_, n) => numbered(n)),
+];
+const PAGES = '/folie-event/public/events/';
+
+/** Combien de lectures sont arrivées jusqu'ici : l'essai le lit pour juger le cache. */
+let readings = 0;
+
+function invented(request: Request): Response {
+  const { pathname } = new URL(request.url);
+  if (pathname === '/folie-event/public/event-addresses') {
+    return Response.json(ADDRESSES);
+  }
+  const [slug, rest] = pathname.startsWith(PAGES) ? pathname.slice(PAGES.length).split('/') : [];
+  if (slug === undefined || !ADDRESSES.includes(slug)) {
+    return new Response(null, { status: 404 });
+  }
+  if (rest === 'availability') {
+    return Response.json(SALE, { headers: { 'cache-control': 'no-store' } });
+  }
+  return slug === FAILING ? new Response(null, { status: 500 }) : Response.json(trialEvent(slug));
+}
+
+function ask({ TRIAL_API_ORIGIN: origin }: TrialEnv, request: Request): Promise<Response> {
+  if (origin === undefined || origin === '') {
+    return Promise.resolve(invented(request));
+  }
+  const url = new URL(request.url);
+  return fetch(new Request(`${origin}${url.pathname}${url.search}`, request));
+}
+
+export class PublishedEventPages extends WorkerEntrypoint<TrialEnv> {
+  private readonly backend: AskBackend = (request) => {
+    readings += 1;
+    return ask(this.env, request);
+  };
+
+  find(slug: string): Promise<unknown> {
+    return findPublishedPage(this.backend, slug);
+  }
+
+  addresses(): Promise<unknown> {
+    return listPublishedAddresses(this.backend);
   }
 }
 
-const SALE_PATH = /^\/folie-event\/public\/events\/([^/]+)\/sale$/u;
-
 export default {
-  fetch(request: Request): Response {
-    const slug = SALE_PATH.exec(new URL(request.url).pathname)?.[1];
-    if (slug !== trialEvent().slug) {
-      return new Response(null, { status: 404 });
-    }
-    const sale: LiveSale = {
-      ticketTypes: [
-        { id: 'type-1', priceCents: TRIAL_PRICE_CENTS, remaining: TRIAL_REMAINING },
-        { id: 'type-2', priceCents: TRIAL_PRICE_CENTS, remaining: 0 },
-      ],
-    };
-    return Response.json(sale, { headers: { 'cache-control': 'no-store' } });
+  fetch(request: Request, env: TrialEnv): Promise<Response> {
+    return new URL(request.url).pathname === '/lectures'
+      ? Promise.resolve(Response.json(readings))
+      : ask(env, request);
   },
 };

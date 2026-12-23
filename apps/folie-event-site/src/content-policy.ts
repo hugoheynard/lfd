@@ -1,3 +1,6 @@
+/** Où vivent les affiches (`R2_MEDIA_PUBLIC_BASE_URL` de l'API). */
+const MEDIA_ORIGIN = 'https://media.lafoliecoffee.info';
+
 /**
  * **La politique de sécurité du contenu, par page.** Un nonce dans une page
  * gardée serait le même pour tous : on calcule l'empreinte des scripts en ligne
@@ -22,7 +25,7 @@ export async function contentPolicy(html: string): Promise<string> {
     "default-src 'self'",
     ["script-src 'self'", ...[...hashes].map((hash) => `'sha256-${hash}'`)].join(' '),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data: ${MEDIA_ORIGIN}`,
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

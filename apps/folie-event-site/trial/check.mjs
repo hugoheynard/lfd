@@ -18,7 +18,7 @@ const PORT = 8791;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const PAGE = '/evenements/soiree-d-essai';
 /** Le prix et les places de l'API d'essai : ils ne doivent jamais être dans le HTML. */
-const LIVE_FIGURES = ['4173', '41,73', '8261', 'priceCents', 'remaining'];
+const LIVE_FIGURES = ['4173', '41,73', '8261', 'priceCents', 'leftAtPrice'];
 const START_TIMEOUT_MS = 30_000;
 
 const failures = [];
@@ -29,7 +29,11 @@ function check(label, ok, detail = '') {
 }
 
 async function start() {
-  const configs = ['trial/gateway.wrangler.jsonc', 'wrangler.jsonc', 'trial/api.wrangler.jsonc'];
+  const configs = [
+    'trial/gateway.wrangler.jsonc',
+    'trial/site.wrangler.jsonc',
+    'trial/api.wrangler.jsonc',
+  ];
   const child = spawn(
     'npx',
     [
@@ -82,6 +86,9 @@ const get = async (path, init) => {
   };
 };
 
+/** Les lectures arrivées à l'API d'essai. */
+const readings = async () => (await fetch(`${ORIGIN}/api/lfd/lectures`)).json();
+
 async function askServer() {
   const first = await get(PAGE);
   check(
@@ -118,6 +125,23 @@ async function askServer() {
     down.response.status === 503 && down.response.headers.get('cache-control') === 'no-store',
     String(down.response.status),
   );
+  const before = await readings();
+  const invented = await Promise.all(
+    Array.from({ length: 30 }, (_, i) =>
+      get(`/evenements/${i % 2 ? `x${i}` : `soiree-d-essai;a=${i}`}`),
+    ),
+  );
+  check(
+    'trente adresses inventées : des 404, sans une lecture de l’API',
+    invented.every(({ response }) => response.status === 404) && (await readings()) === before,
+    `${before} lectures en tout`,
+  );
+  const moved = await fetch(`${ORIGIN}/evenements/ancienne-adresse`, { redirect: 'manual' });
+  check(
+    "l'ancienne adresse mène à la courante",
+    moved.status === 302 && moved.headers.get('location') === PAGE,
+    String(moved.status),
+  );
   const script = /src="(main-[^"]+\.js)"/u.exec(first.html)?.[1];
   const asset = await fetch(`${ORIGIN}/${script}`);
   check(
@@ -144,6 +168,23 @@ async function askBrowser(name, type) {
   await page.goto(`${ORIGIN}${PAGE}`);
   await page.getByText('41,73').first().waitFor({ timeout: 10_000 });
   check(`${name} : le prix arrive dans le navigateur`, true);
+  const absent = await browser.newPage();
+  const absentComplaints = [];
+  absent.on('console', (message) => {
+    // Le navigateur note lui-même le 404 de la page : ce n'est pas une faute du site.
+    if (message.type() === 'error' && !message.text().includes('404')) {
+      absentComplaints.push(message.text());
+    }
+  });
+  await absent.goto(`${ORIGIN}/evenements/inconnue`);
+  await absent.getByRole('heading', { name: 'Page introuvable' }).waitFor({ timeout: 5_000 });
+  await absent.waitForLoadState('networkidle');
+  check(
+    `${name} : la page 404 commune s'hydrate sous une autre adresse`,
+    absentComplaints.length === 0 &&
+      (await absent.getByRole('heading', { name: 'Page introuvable' }).isVisible()),
+    absentComplaints.join(' | ').slice(0, 300),
+  );
   const hydrated = await page.evaluate(
     () => document.querySelector('app-root')?.getAttribute('ng-server-context') ?? '',
   );

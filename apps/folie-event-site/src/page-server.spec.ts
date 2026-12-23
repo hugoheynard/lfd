@@ -1,98 +1,154 @@
-import type { PublishedEventsReader } from './app/event.views';
-import { FRESH_MS } from './page-cache';
-import { servePage, type PageDependencies } from './page-server';
+import type { FolieEventPublicEventView } from '@lfd/folie-event-contracts';
 
-const PATH = '/evenements/soiree';
-const START = 5_000_000;
+import type { EventReading } from './app/event.views';
+import { FRESH_MS } from './kept-reading';
+import { MemoryStore } from './memory-store';
+import { type PageDependencies, servePage } from './page-server';
 
-function visit(url = `https://hote-quelconque.test${PATH}`): Request {
-  return new Request(url);
+const START = 5_000_000_000;
+
+const event = (slug: string): FolieEventPublicEventView => ({
+  slug,
+  status: 'published',
+  title: { fr: slug },
+  text: null,
+  posterUrl: null,
+  venue: null,
+  sessions: [],
+  ticketTypes: [],
+});
+
+/** Une API et un site en mémoire, dont chaque appel se compte. */
+function world() {
+  const store = new MemoryStore();
+  const pages = new Map([['soiree', event('soiree')]]);
+  const state = { now: START, version: 'v1', down: false, renderFails: false };
+  const asked: string[] = [];
+  const rendered: string[] = [];
+  const pending: Promise<void>[] = [];
+  const answer = <T>(name: string, value: T): Promise<T> => {
+    asked.push(name);
+    return state.down ? Promise.reject(new Error('panne')) : Promise.resolve(value);
+  };
+  const dependencies = (): PageDependencies => ({
+    store,
+    version: state.version,
+    now: state.now,
+    api: {
+      find: (slug) => answer(slug, pages.get(slug) ?? null),
+      addresses: () => answer('addresses', [...pages.keys()]),
+    },
+    render: (path: string, reading: EventReading | null) => {
+      rendered.push(path);
+      return Promise.resolve(
+        state.renderFails
+          ? new Response('cassé', { status: 503 })
+          : new Response(`${path} ${reading?.kind ?? 'aucune'}`),
+      );
+    },
+    later: (work) => void pending.push(work),
+  });
+  const visit = async (path: string, init?: RequestInit) => {
+    const response = await servePage(new Request(`https://hote.test${path}`, init), dependencies());
+    await Promise.all(pending);
+    return response;
+  };
+  return { state, pages, asked, rendered, visit };
 }
 
 describe('servir une page', () => {
-  const kept = new Map<string, Response>();
-  let answers: Response[] = [];
-  let rendered: string[] = [];
-  let now = START;
-  let version = 'v1';
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => undefined));
+  afterEach(() => vi.restoreAllMocks());
 
-  const dependencies = (): PageDependencies => ({
-    cache: {
-      match: (key) => Promise.resolve(kept.get(String(key))?.clone()),
-      put: (key, page) => {
-        kept.set(String(key), page);
-        return Promise.resolve();
-      },
-    },
-    version,
-    now,
-    render: (path) => {
-      rendered.push(path);
-      return Promise.resolve(answers.shift() ?? new Response('imprévu', { status: 500 }));
-    },
-    later: () => undefined,
+  it('rend une fois pour tous, quels que soient les paramètres', async () => {
+    const w = world();
+    expect((await w.visit('/evenements/soiree')).status).toBe(200);
+    const second = await w.visit('/evenements/soiree/?utm_source=x');
+    expect(await second.text()).toBe('/evenements/soiree found');
+    expect(second.headers.get('cache-control')).toBe('no-cache');
+    expect(w.rendered).toHaveLength(1);
+    expect(w.asked).toEqual(['addresses', 'soiree']);
   });
 
-  beforeEach(() => {
-    kept.clear();
-    answers = [];
-    rendered = [];
-    now = START;
-    version = 'v1';
+  it("mille adresses inventées ne coûtent ni lecture ni rendu de plus qu'une", async () => {
+    const w = world();
+    for (const path of ['a', 'b', 'Soiree', 'soiree;a=1', '%73oiree', 'x'.repeat(90)]) {
+      const response = await w.visit(`/evenements/${path}`);
+      expect(response.status).toBe(404);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    }
+    expect(w.asked).toEqual(['addresses']);
+    expect(w.rendered).toEqual(['/evenements/introuvable']);
   });
 
-  it('rend une fois, puis sert la page gardée quels que soient les paramètres', async () => {
-    answers = [new Response('un')];
-    await servePage(visit(), dependencies());
-    const second = await servePage(
-      visit(`https://autre.test${PATH}/?utm_source=x`),
-      dependencies(),
-    );
-
-    expect(await second.text()).toBe('un');
-    expect(rendered).toEqual([PATH]);
+  it("une adresse hors des événements répond 404 sans rien demander à l'API", async () => {
+    const w = world();
+    expect((await w.visit('/nulle-part')).status).toBe(404);
+    expect((await w.visit('/evenements/soiree/payer')).status).toBe(404);
+    expect(w.asked).toEqual([]);
+    expect(w.rendered).toHaveLength(1);
   });
 
-  it("sert la page d'avant si l'API tombe", async () => {
-    answers = [new Response('un'), new Response('panne', { status: 503 })];
-    await servePage(visit(), dependencies());
-    now += FRESH_MS;
-    const rescued = await servePage(visit(), dependencies());
-
-    expect(rescued.status).toBe(200);
-    expect(await rescued.text()).toBe('un');
-    expect(rescued.headers.get('x-page-from')).toBe('rescue');
+  it("sert la page d'avant si l'API tombe, même après une mise en ligne", async () => {
+    const w = world();
+    await w.visit('/evenements/soiree');
+    w.state.now += FRESH_MS;
+    w.state.down = true;
+    w.state.version = 'v2';
+    expect((await w.visit('/evenements/soiree')).status).toBe(200);
+    expect(w.rendered).toHaveLength(2);
   });
 
-  it("ne sert pas la page d'avant si la soirée a été retirée", async () => {
-    answers = [new Response('un'), new Response('absente', { status: 404 })];
-    await servePage(visit(), dependencies());
-    now += FRESH_MS;
-
-    expect((await servePage(visit(), dependencies())).status).toBe(404);
+  it("une soirée retirée ne revient pas, même si l'API tombe ensuite", async () => {
+    const w = world();
+    await w.visit('/evenements/soiree');
+    w.pages.delete('soiree');
+    w.state.now += FRESH_MS;
+    expect((await w.visit('/evenements/soiree')).status).toBe(404);
+    w.state.now += FRESH_MS;
+    w.state.down = true;
+    expect((await w.visit('/evenements/soiree')).status).toBe(404);
   });
 
-  it("ne sert jamais la page d'une autre version, même en panne", async () => {
-    answers = [new Response('un'), new Response('panne', { status: 503 })];
-    await servePage(visit(), dependencies());
-    version = 'v2';
+  it("sans liste lisible, dit 503 et ne demande pas la page à l'API en panne", async () => {
+    const w = world();
+    w.state.down = true;
+    const response = await w.visit('/evenements/soiree');
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(w.asked).toEqual(['addresses']);
+  });
 
-    expect((await servePage(visit(), dependencies())).status).toBe(503);
+  it('une ancienne adresse mène à la courante, sans que le navigateur le retienne', async () => {
+    const w = world();
+    w.pages.set('avant', event('soiree'));
+    const moved = await w.visit('/evenements/avant');
+    expect([moved.status, moved.headers.get('location')]).toEqual([302, '/evenements/soiree']);
+    expect(moved.headers.get('cache-control')).toBe('no-store');
+    expect(w.rendered).toEqual([]);
+  });
+
+  it('une adresse changée à l’instant répond dès la redirection', async () => {
+    const w = world();
+    await w.visit('/evenements/inconnue');
+    // Renommée après la lecture de la liste : `soiree` mène à une adresse qu'elle ignore.
+    w.pages.set('soiree', event('neuve'));
+    w.pages.set('neuve', event('neuve'));
+    expect((await w.visit('/evenements/soiree')).headers.get('location')).toBe('/evenements/neuve');
+    expect((await w.visit('/evenements/neuve')).status).toBe(200);
+  });
+
+  it('un rendu cassé ne se garde pas', async () => {
+    const w = world();
+    w.state.renderFails = true;
+    expect((await w.visit('/evenements/soiree')).status).toBe(503);
+    expect((await w.visit('/nulle-part')).status).toBe(503);
+    w.state.renderFails = false;
+    expect((await w.visit('/evenements/soiree')).status).toBe(200);
+    expect((await w.visit('/nulle-part')).status).toBe(404);
   });
 
   it('refuse une écriture', async () => {
-    const answer = await servePage(
-      new Request(`https://x.test${PATH}`, { method: 'POST' }),
-      dependencies(),
-    );
-    expect(answer.status).toBe(405);
+    expect((await world().visit('/evenements/soiree', { method: 'POST' })).status).toBe(405);
   });
 });
-
-/** Le type garantit que la page gardée n'a pas de champ pour un prix. */
-export type NoPriceInPublishedEvent = 'priceCents' extends keyof NonNullable<
-  Awaited<ReturnType<PublishedEventsReader['find']>>
->['ticketTypes'][number]
-  ? never
-  : true;
-export const noPrice: NoPriceInPublishedEvent = true;
