@@ -155,12 +155,12 @@ function assertPeriod({ startsOn, endsOn, everyWeeks }: Cadence): void {
   }
   if (daysBetween(startsOn, endsOn) >= MAX_PERIOD_DAYS) {
     throw new InvalidRecurringSettingsError(
-      `Un rendez-vous dure ${String(MAX_PERIOD_DAYS)} jours au plus : raccourcissez la période, puis créez-en un second pour la suite.`,
+      `Un événement récurrent dure ${String(MAX_PERIOD_DAYS)} jours au plus : raccourcissez la période, puis créez-en un second pour la suite.`,
     );
   }
   if (!Number.isInteger(everyWeeks) || everyWeeks < 1 || everyWeeks > MAX_EVERY_WEEKS) {
     throw new InvalidRecurringSettingsError(
-      `Un rendez-vous revient toutes les 1 à ${String(MAX_EVERY_WEEKS)} semaines.`,
+      `Un événement récurrent revient toutes les 1 à ${String(MAX_EVERY_WEEKS)} semaines.`,
     );
   }
 }

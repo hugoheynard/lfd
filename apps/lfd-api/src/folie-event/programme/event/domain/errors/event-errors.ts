@@ -106,7 +106,7 @@ export class DateOfRecurringEventError extends BusinessError {
   constructor(label: string) {
     super(
       "folie_event.event.date_of_recurring_event",
-      `${label} est une date de rendez-vous : sautez ou reprenez ce jour depuis le calendrier du rendez-vous.`,
+      `${label} est une date d'événement récurrent : sautez ou reprenez ce jour depuis le calendrier de l'événement récurrent.`,
     );
   }
 }
@@ -115,7 +115,7 @@ export class DateNotRewritableError extends BusinessError {
   constructor(label: string, status: EventStatus) {
     super(
       "folie_event.event.date_not_rewritable",
-      `Le rendez-vous ne peut plus changer ${label} : ${WHAT_REMAINS[status]} Cette date se change sur l'événement lui-même.`,
+      `L'événement récurrent ne peut plus changer ${label} : ${WHAT_REMAINS[status]} Cette date se change sur l'événement lui-même.`,
     );
   }
 }

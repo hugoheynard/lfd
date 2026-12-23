@@ -1,8 +1,8 @@
-<fold-page-layout [title]="recurring()?.title?.fr ?? 'Rendez-vous'" separator>
+<fold-page-layout [title]="recurring()?.title?.fr ?? 'Événement récurrent'" separator>
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Rendez-vous"
+    label="Événements récurrents"
     routerLink="/folie-event/rendez-vous"
   />
   <p description>{{ description() }}</p>
@@ -22,7 +22,7 @@
         >
           <fold-date
             label="Jour"
-            hint="Dans la période du rendez-vous, à partir de demain."
+            hint="Dans la période de l’événement récurrent, à partir de demain."
             required
             [(value)]="newDay"
           />
@@ -52,7 +52,7 @@
     @case ('error') {
       <fold-empty-state
         tone="alert"
-        title="Impossible d’ouvrir ce rendez-vous"
+        title="Impossible d’ouvrir cet événement récurrent"
         subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>

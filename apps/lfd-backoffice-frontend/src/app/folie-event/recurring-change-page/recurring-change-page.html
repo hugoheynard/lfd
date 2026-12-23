@@ -1,4 +1,7 @@
-<fold-page-layout [title]="'Modifier ' + (recurring()?.title?.fr ?? 'le rendez-vous')" separator>
+<fold-page-layout
+  [title]="'Modifier ' + (recurring()?.title?.fr ?? 'l’événement récurrent')"
+  separator
+>
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
@@ -9,12 +12,12 @@
 
   @switch (state()) {
     @case ('loading') {
-      <fold-loading message="Chargement du rendez-vous…" />
+      <fold-loading message="Chargement de l’événement récurrent…" />
     }
     @case ('error') {
       <fold-empty-state
         tone="alert"
-        title="Impossible d’ouvrir ce rendez-vous"
+        title="Impossible d’ouvrir cet événement récurrent"
         subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>
@@ -33,8 +36,8 @@
           />
           @if (dropsTicket()) {
             <fold-callout variant="warning" data-dropped-ticket>
-              Un tarif retiré disparaît des dates qui suivent le rendez-vous. Un code promo qui ne
-              visait que lui n’y servira plus.
+              Un tarif retiré disparaît des dates qui suivent l’événement récurrent. Un code promo
+              qui ne visait que lui n’y servira plus.
             </fold-callout>
           }
           @if (preview(); as shown) {

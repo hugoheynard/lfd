@@ -99,7 +99,7 @@ export class RecurringCreatePage {
     if (!this.canSubmit() || legalEntityId === null || plan === null) {
       return;
     }
-    await this.gesture.run('Le rendez-vous n’a pas pu être créé.', async () => {
+    await this.gesture.run('L’événement récurrent n’a pas pu être créé.', async () => {
       const { id } = await this.api.declare(
         { legalEntityId, ...plan },
         this.intents.keyFor(DECLARE),

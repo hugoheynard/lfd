@@ -50,7 +50,7 @@ export class AdminRecurringEventsController {
   ) {}
 
   @Get()
-  @AgentRead("Les rendez-vous récurrents de Folie Event, dans mes sociétés")
+  @AgentRead("Les événements récurrents de Folie Event, dans mes sociétés")
   list(
     @Query(new ZodQuery(recurringListSchema)) query: RecurringListQuery,
     @StaffUserId() staffUserId: string,
@@ -62,7 +62,7 @@ export class AdminRecurringEventsController {
   }
 
   @Get(":id")
-  @AgentRead("Un rendez-vous récurrent de Folie Event et ses réglages")
+  @AgentRead("Un événement récurrent de Folie Event et ses réglages")
   one(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,
@@ -73,7 +73,7 @@ export class AdminRecurringEventsController {
   }
 
   @Get(":id/calendar")
-  @AgentRead("Le calendrier d'un rendez-vous de Folie Event : ses jours et leurs dates")
+  @AgentRead("Le calendrier d'un événement récurrent de Folie Event : ses jours et leurs dates")
   calendar(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,

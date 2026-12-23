@@ -55,7 +55,7 @@ export class RecurringEventsPage {
   protected readonly columns = computed<
     readonly FoldTableColumn<FolieEventRecurringEventSummaryView>[]
   >(() => [
-    { key: 'title', label: 'Rendez-vous', value: (row) => row.title.fr },
+    { key: 'title', label: 'Événement récurrent', value: (row) => row.title.fr },
     {
       key: 'cadence',
       label: 'Quand',

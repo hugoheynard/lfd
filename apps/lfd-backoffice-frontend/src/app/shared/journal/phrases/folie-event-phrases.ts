@@ -12,9 +12,9 @@ const MANAGER: Noun = { the: 'à', a: 'à une personne' };
 
 const VENUE: Noun = { the: 'le lieu', a: 'un lieu' };
 const EVENT: Noun = { the: "l'événement", a: 'un événement' };
-const RECURRING: Noun = { the: 'le rendez-vous', a: 'un rendez-vous' };
+const RECURRING: Noun = { the: 'l’événement récurrent', a: 'un événement récurrent' };
 /** Après « de » ou « à », où l'article ferait « de le ». */
-const RECURRING_BARE: Noun = { the: '', a: 'un rendez-vous' };
+const RECURRING_BARE: Noun = { the: '', a: 'un événement récurrent' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
 const TICKET_TYPE: Noun = { the: 'le tarif', a: 'un tarif' };
 const DOOR_ACCESS: Noun = { the: "l'accès de porte", a: 'un accès de porte' };
