@@ -1,0 +1,14 @@
+@for (tile of tiles(); track tile.key) {
+  <button
+    type="button"
+    class="tile"
+    [attr.aria-pressed]="tile.key === selected()"
+    [attr.data-family]="tile.key"
+    (click)="picked.emit(tile.key)"
+  >
+    <span class="tile-name">{{ tile.name }}</span>
+    <span class="tile-value">{{ tile.value }}</span>
+    <span class="tile-gap">{{ tile.gap }} depuis le début</span>
+    <app-chart [option]="tile.chart" height="56px" aria-hidden="true" />
+  </button>
+}

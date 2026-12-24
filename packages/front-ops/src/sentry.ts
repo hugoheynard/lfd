@@ -1,8 +1,5 @@
 import { ErrorHandler, provideAppInitializer } from "@angular/core";
 import type { EnvironmentProviders, Provider } from "@angular/core";
-// Import de TYPE seul : il s'efface à la compilation, donc il ne remet pas le
-// SDK dans le bundle initial — c'est ce qui permet de typer sans importer.
-import type { ErrorEvent as SentryErrorEvent } from "@sentry/angular";
 
 /**
  * **Ce qui casse dans le navigateur d'un client**, et qu'on n'apprenait jamais.
@@ -113,7 +110,10 @@ export function provideSentry(setup: SentrySetup): readonly (Provider | Environm
 }
 
 async function load(setup: SentrySetup, handler: DeferredErrorHandler): Promise<void> {
-  const Sentry = await import("@sentry/angular");
+  const [Sentry, { NOTHING_PERSONAL }] = await Promise.all([
+    import("@sentry/angular"),
+    import("./sentry-privacy.js"),
+  ]);
   Sentry.init({
     dsn: setup.dsn,
     release: setup.release,
@@ -123,26 +123,7 @@ async function load(setup: SentrySetup, handler: DeferredErrorHandler): Promise<
     // une boutique n'a pas besoin d'être tracée intégralement pour dire si elle
     // est lente.
     tracesSampleRate: 0.05,
-    // Le SDK ne les envoie pas par défaut ; on l'écrit quand même, parce qu'un
-    // défaut se retourne au fil des versions et que ce qui est parti est parti.
-    sendDefaultPii: false,
-    beforeSend: strip,
+    ...NOTHING_PERSONAL,
   });
   handler.adopt(Sentry.createErrorHandler());
-}
-
-/**
- * Retire ce qui pourrait porter une personne : en-têtes, cookies, corps de
- * requête. On garde le **type** d'erreur, la pile et l'URL — de quoi corriger,
- * rien pour identifier.
- */
-function strip(event: SentryErrorEvent): SentryErrorEvent {
-  // On reconstruit à partir d'une COPIE plutôt que de déstructurer pour écarter :
-  // un `user: _user` inutilisé se lit comme un oubli, alors que ces deux
-  // suppressions sont le cœur de la fonction.
-  const cleaned: SentryErrorEvent = { ...event };
-  const url = cleaned.request?.url;
-  delete cleaned.user;
-  delete cleaned.request;
-  return url === undefined ? cleaned : { ...cleaned, request: { url } };
 }

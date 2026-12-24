@@ -133,7 +133,7 @@ describe('OrdersTable', () => {
       .nativeElement as HTMLElement;
     const badges = [...el.querySelectorAll('td [data-gesture-supplement]')];
     expect(badges).toHaveLength(1);
-    expect(badges[0]?.textContent).toContain('Geste commercial sur ORD-548');
+    expect(badges[0]?.textContent).toContain('Geste commercial de ORD-548');
   });
 
   it('un complément ramené dit « Repris sur », à la place de son geste', () => {
@@ -145,6 +145,21 @@ describe('OrdersTable', () => {
     expect(badges).toHaveLength(1);
     expect(badges[0]?.textContent).toContain('Repris sur ORD-548');
     expect(el.querySelector('td [data-gesture-supplement]')).toBeNull();
+  });
+
+  it('un rattrapage se nomme, avec la commande qu’il complète, et lui seul', () => {
+    const el = render(
+      [
+        row({ catchUp: { kind: 'supplement', originOrderNumber: 'ORD-48' } }),
+        row({ id: 'o_2', catchUp: { kind: 'substitution', originOrderNumber: 'ORD-49' } }),
+        row({ id: 'o_3' }),
+      ],
+      true,
+    ).nativeElement as HTMLElement;
+    const badges = [...el.querySelectorAll('td [data-catch-up]')];
+    expect(badges).toHaveLength(2);
+    expect(badges[0]?.textContent).toContain('Articles en plus de ORD-48');
+    expect(badges[1]?.textContent).toContain('Remplacement de ORD-49');
   });
 
   it('sans lecture du pointage, la colonne se tait', () => {

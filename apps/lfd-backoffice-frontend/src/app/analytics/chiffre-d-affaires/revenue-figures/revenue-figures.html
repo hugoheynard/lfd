@@ -9,6 +9,19 @@
         }}</span>
         {{ figure.hint }}
       </span>
+      @if (figure.opens) {
+        <a
+          foldButton
+          class="figure-more"
+          emphasis="outline"
+          size="sm"
+          [routerLink]="[]"
+          [queryParams]="basketLink()"
+          [queryParamsHandling]="'merge'"
+          data-basket-toggle
+          >{{ basketOpen() ? 'Revenir au chiffre d’affaires' : 'Voir plus' }}</a
+        >
+      }
     </div>
   </fold-card>
 }

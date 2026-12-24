@@ -110,3 +110,23 @@ l'`Origin` reste celle du front, le backend décide, la passerelle relaie.
 - **Le parcours utilisateur complet, connexion Auth0 comprise, n'a jamais été
   vérifié de bout en bout.** Les contrôles ci-dessus prouvent le transport, le
   CORS et les limites — pas qu'un humain passe.
+
+## 5. Folie Event, fermé au public (en production depuis le 2026-12-24)
+
+La passerelle ne laisse passer de `/api/lfd/folie-event/…` que `admin`, l'équipe
+derrière ses droits (`gateway/src/closed-surfaces.ts`). Tout le reste répond 404, sur
+toutes les adresses : inscriptions, billets et porte n'ont pas de compte à demander, et
+l'API les servirait à tous dès son déploiement. La règle nomme ce qui passe, donc une
+adresse ajoutée à l'API est fermée d'office. En développement local, par sous-domaine,
+elles répondent.
+
+**Vérifier** : la première rend `404` avec « Gateway LFC » ; la seconde, `401` une fois
+l'équipe de Folie Event en ligne, un `404` de l'API avant.
+
+```bash
+curl -si https://lafoliecoffee.info/api/lfd/folie-event/public/events
+```
+
+```bash
+curl -si https://lafoliecoffee.info/api/lfd/folie-event/admin/events
+```

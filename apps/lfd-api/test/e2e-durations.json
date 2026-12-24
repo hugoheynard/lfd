@@ -79,6 +79,7 @@
   "test/bank-transfer-received.e2e-spec.ts": 5782,
   "test/basket-discount-ttc-particulier.e2e-spec.ts": 4892,
   "test/basket-discount-vat-split-to-invoice.e2e-spec.ts": 2749,
+  "test/basket-report.e2e-spec.ts": 13500,
   "test/billable-amounts.e2e-spec.ts": 6742,
   "test/billing-mode-calendar.e2e-spec.ts": 4005,
   "test/billing-mode-entity.e2e-spec.ts": 5140,

@@ -40,9 +40,12 @@
         <!-- Ses articles sont ceux d'une autre commande, refacturés à prix réduit. -->
         <fold-badge
           variant="info"
-          [content]="'Geste commercial sur ' + gestured"
+          [content]="'Geste commercial de ' + gestured"
           data-gesture-supplement
         />
+      } @else if (catchUp(row); as label) {
+        <!-- Écrite après la remise d'une autre commande, pour ce qui n'avait pas été saisi. -->
+        <fold-badge variant="info" [content]="label" data-catch-up />
       }
       @if (row.supply === 'shelf') {
         <!-- Lot L6 : prise sur le stock de la vitrine, pas fabriquée pour elle. -->
@@ -209,9 +212,12 @@
           } @else if (row.gestureOnOrderNumber; as gestured) {
             <fold-badge
               variant="info"
-              [content]="'Geste commercial sur ' + gestured"
+              [content]="'Geste commercial de ' + gestured"
               data-gesture-supplement
             />
+          } @else if (catchUp(row); as label) {
+            <!-- Écrite après la remise d'une autre commande, pour ce qui n'avait pas été saisi. -->
+            <fold-badge variant="info" [content]="label" data-catch-up />
           }
           @if (row.shortfallReportedAt !== null) {
             <fold-badge variant="warning" content="Manque signalé" />

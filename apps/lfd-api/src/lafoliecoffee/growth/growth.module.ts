@@ -106,6 +106,11 @@ import { GetOrderAdoptionTrendHandler } from "./application/queries/get-order-ad
 import { GetOrderAdoptionHandler } from "./application/queries/get-order-adoption.handler.js";
 import { OrderAdoptionReader } from "./domain/ports/order-adoption.reader.js";
 import { PrismaOrderAdoptionReader } from "./infrastructure/prisma-order-adoption.reader.js";
+import { AdminBasketController } from "./http/admin-basket.controller.js";
+import { GetBasketReportHandler } from "./application/queries/get-basket-report.handler.js";
+import { GetBasketTrendHandler } from "./application/queries/get-basket-trend.handler.js";
+import { BasketReader } from "./domain/ports/basket.reader.js";
+import { PrismaBasketReader } from "./infrastructure/prisma-basket.reader.js";
 import { AdminRevenueReportController } from "./http/admin-revenue-report.controller.js";
 import { AdminProductSalesController } from "./http/admin-product-sales.controller.js";
 import { GetProductSalesHandler } from "./application/queries/get-product-sales.handler.js";
@@ -207,6 +212,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminGrowthController,
     AdminMadeToOrderReportsController,
     AdminRevenueReportController,
+    AdminBasketController,
     AdminProductSalesController,
     AdminProductTrendController,
     AdminOrderAdoptionController,
@@ -261,6 +267,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AcquisitionMetricsReader, useClass: PrismaAcquisitionMetricsReader },
     { provide: SectorRevenueReader, useClass: PrismaSectorRevenueReader },
     { provide: PaymentModeTalliesReader, useClass: PrismaPaymentModeTalliesReader },
+    { provide: BasketReader, useClass: PrismaBasketReader },
     { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
     { provide: ProductSalesReader, useClass: PrismaProductSalesReader },
     { provide: ProductTrendReader, useClass: PrismaProductTrendReader },
@@ -292,6 +299,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetSectorRevenueHandler,
     GetMadeToOrderMonthlyHandler,
     GetRevenueReportHandler,
+    GetBasketReportHandler,
+    GetBasketTrendHandler,
     GetProductSalesHandler,
     GetProductTrendHandler,
     GetProductClientsHandler,

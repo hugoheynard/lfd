@@ -83,3 +83,5 @@ export type {
   RouteTimingsState,
   ServerTimingMark,
 } from "./route-timings.js";
+
+export { safeUrl } from "./safe-url.js";

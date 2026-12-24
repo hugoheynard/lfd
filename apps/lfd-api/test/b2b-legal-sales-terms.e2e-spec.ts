@@ -24,7 +24,7 @@ import type { RoleGrant } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
-import { prose } from "./legal-document-writes.js";
+import { legalDocumentWrites, prose } from "./legal-document-writes.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj << >> endobj\n%%EOF", "latin1");
@@ -252,5 +252,76 @@ describe("la base refuse de réécrire un PDF déposé (C3′)", () => {
       ctx.prisma
         .$executeRaw`UPDATE public.legal_document_files SET superseded_at = NULL WHERE id = ${id}`,
     ).rejects.toThrow(/ne se réécrit pas/u);
+  });
+});
+
+/**
+ * Régression : corriger un texte effaçait le précédent, et la révision notée sur une
+ * commande ne se relisait plus.
+ */
+describe("les révisions gardées", () => {
+  const { withRevision, addParagraph } = legalDocumentWrites(staff);
+  const kept = () =>
+    ctx.prisma.platformContentRevision.findMany({
+      where: { key: "sales-terms" },
+      orderBy: { id: "asc" },
+    });
+  const texts = async () =>
+    (await kept()).map(({ revision, content }) => [revision, JSON.stringify(content)] as const);
+
+  it("corriger un article garde le texte d'avant, à son numéro", async () => {
+    const id = await addParagraph("avant", "salesTerms");
+    await staff()
+      .put(`/admin/content/legal/salesTerms/paragraphs/${id}`)
+      .send(await withRevision(prose("après"), "salesTerms"))
+      .expect(204);
+
+    const [first, second, ...others] = await texts();
+    expect(others).toEqual([]);
+    expect([first?.[0], second?.[0]]).toEqual([1, 2]);
+    expect(first?.[1]).toContain("avant");
+    expect(first?.[1]).not.toContain("après");
+    expect(second?.[1]).toContain("après");
+    const live = await ctx.prisma.platformContent.findUnique({ where: { key: "sales-terms" } });
+    const last = (await kept()).at(-1);
+    expect(last?.content).toEqual(live?.content);
+    expect(last?.writtenAt).toEqual(live?.updatedAt);
+  });
+
+  it("une correction annulée ne garde rien ; changer l'auteur non plus", async () => {
+    await addParagraph("seul", "salesTerms");
+    await expect(
+      ctx.prisma.$transaction(async (tx) => {
+        await tx.platformContent.update({
+          where: { key: "sales-terms" },
+          data: { content: {}, revision: 2 },
+        });
+        throw new Error("annulée");
+      }),
+    ).rejects.toThrow("annulée");
+    await ctx.prisma.platformContent.update({
+      where: { key: "sales-terms" },
+      data: { updatedBy: "autre" },
+    });
+    expect(await texts()).toHaveLength(1);
+  });
+
+  it("un texte changé sans changer de numéro se garde aussi", async () => {
+    await addParagraph("un", "salesTerms");
+    await ctx.prisma.platformContent.update({
+      where: { key: "sales-terms" },
+      data: { content: { forcé: true } },
+    });
+    expect((await texts()).map(([revision]) => revision)).toEqual([1, 1]);
+  });
+
+  it("la base refuse de réécrire et de supprimer une révision", async () => {
+    await addParagraph("un", "salesTerms");
+    await expect(
+      ctx.prisma.platformContentRevision.updateMany({ data: { revision: 9 } }),
+    ).rejects.toThrow(/ne se réécrit pas/u);
+    await expect(ctx.prisma.platformContentRevision.deleteMany()).rejects.toThrow(
+      /ne se supprime pas/u,
+    );
   });
 });

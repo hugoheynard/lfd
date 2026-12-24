@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import {
   DEFAULT_REVENUE_PERIOD,
   type RevenuePeriodKey,
@@ -19,6 +19,7 @@ import {
 import { formatCents } from '@lfd/b2b-ui/order';
 
 import { Chart } from '../../../shared/chart/chart';
+import { BasketView } from '../panier/basket-view/basket-view';
 import { revenueChartOption } from '../revenue-chart';
 import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
 import { RevenueClientsCard } from '../revenue-clients-card/revenue-clients-card';
@@ -26,6 +27,7 @@ import { RevenueDeliveryCard } from '../revenue-delivery-card/revenue-delivery-c
 import { RevenueFigures } from '../revenue-figures/revenue-figures';
 import {
   activityRowsOf,
+  BASKET_VIEW,
   CLIENTELE_LABELS,
   dayLabel,
   FULFILLMENT_LABELS,
@@ -54,6 +56,7 @@ const MONTH_KEY_LENGTH = 7;
   selector: 'app-revenue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BasketView,
     Chart,
     FoldButtonComponent,
     FoldButtonIconComponent,
@@ -76,6 +79,11 @@ const MONTH_KEY_LENGTH = 7;
 })
 export class RevenuePage {
   private readonly api = inject(RevenueService);
+
+  /** `?vue=panier` : le panier moyen déplié ; toute autre valeur, le chiffre d'affaires. */
+  readonly vue = input<string>();
+  protected readonly basketOpen = computed(() => this.vue() === BASKET_VIEW);
+  protected readonly askedMonth = computed(() => (this.period() === 'month' ? this.month() : null));
 
   protected readonly periodOptions = REVENUE_PERIOD_OPTIONS;
   protected readonly period = signal<RevenuePeriodKey>(DEFAULT_REVENUE_PERIOD);

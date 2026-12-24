@@ -5,6 +5,8 @@ import {
   ZONE_CLIENT_FRONT,
 } from "@lfd/endpoints";
 
+import { isClosedSurface } from "./closed-surfaces";
+
 /**
  * Où va une requête — **la seule décision de la gateway**, isolée ici pour
  * être testable sans le monde Workers.
@@ -171,6 +173,9 @@ export type Target =
  * hôte. Servi tel quel, il faisait relayer sous la zone la page d'un site
  * quelconque, cookies compris, et `/pro//hôte` redirigeait hors du domaine.
  *
+ * Une surface fermée (`closed-surfaces.ts`) non plus, quel que soit l'hôte ; le
+ * développement local, par sous-domaine, l'atteint encore.
+ *
  * L'ordre compte : le sous-domaine dev l'emporte, pour qu'un poste de dev garde
  * exactement le comportement d'aujourd'hui même si un chemin ressemble à un
  * préfixe d'API.
@@ -186,7 +191,7 @@ export function resolveTarget(hostname: string, pathname: string): Target | unde
   for (const [backend, prefix] of entriesOf(API_PREFIXES)) {
     const path = stripPrefix(pathname, prefix);
     if (path !== undefined) {
-      return { kind: "backend", backend, path };
+      return isClosedSurface(path) ? undefined : { kind: "backend", backend, path };
     }
   }
   // Les fronts APRÈS les API : un préfixe d'API ne doit jamais pouvoir être

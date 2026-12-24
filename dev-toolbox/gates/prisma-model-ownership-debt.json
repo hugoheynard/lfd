@@ -53,13 +53,7 @@
       "through": "allergens"
     }
   },
-  "files": {
-    "allergenEntry": [
-      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-cited-allergens.reader.ts",
-      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-ingredient-citations.reader.ts",
-      "apps/lfd-api/src/pim/reference/ingredients/infrastructure/prisma-ingredient.repository.ts"
-    ]
-  },
+  "files": {},
   "foreignKeys": [
     {
       "key": "collectionBatchLineInvoice.invoice → invoice",

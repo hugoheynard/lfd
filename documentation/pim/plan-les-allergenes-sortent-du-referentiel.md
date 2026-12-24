@@ -1,8 +1,8 @@
 # Les allergènes sortent du référentiel — le plan
 
-> 🟨 **L'étape 1 est en production (2026-12-23). L'étape 2 est en cours** : son passage 1
-> sur quatre est bâti, sur `dev`, demandé par Hugo le même jour. L'étape 3 ne l'est pas. Le § 4
-> décrit l'état d'avant l'étape 1. Décidé par Hugo le 2026-12-22 : la liste
+> 🟨 **L'étape 1 est en production (2026-12-23). L'étape 2 est en cours**, demandée par
+> Hugo le même jour : ses passages 1 à 3 sur quatre sont en production (2026-12-24). L'étape 3 n'est pas bâtie. Le § 4 décrit l'état d'avant l'étape 1. Décidé par
+> Hugo le 2026-12-22 : la liste
 > des allergènes devient un bloc à part, parce qu'elle a deux usages — les fiches
 > produit, et les convives du plan de table (branche `feat/folie-event`).
 > Ce chantier touche la production ; il se fait sur `dev`. Contredit par `vitruve` le
@@ -181,25 +181,32 @@ un identifiant de ligne. Le code est une identité qui ne change pas.
 La migration passe **avant** le nouveau code : à chaque déploiement, l'ancien binaire doit
 encore pouvoir enregistrer un ingrédient. D'où quatre passages.
 
-**Passage 1 ✅ bâti** (`20261228160000_l_ingredient_retient_le_code_de_l_allergene`).
-🔴 **Le passage 2 part dans un déploiement séparé, une fois le 1 en service** : les lignes
-écrites par l'ancien binaire pendant le 1 n'ont pas de code. De même entre 2, 3 et 4.
+**Passage 1 ✅ en production** (`20261228160000_l_ingredient_retient_le_code_de_l_allergene`).
+**Passage 2 ✅ en production** (`20261229090000_l_ingredient_se_lit_par_le_code_de_l_allergene`).
+**Passage 3 ✅ en production** (`20261229130000_l_ingredient_se_designe_par_le_code_de_l_allergene`).
+🔴 **Un passage par déploiement, une fois le précédent en service** : l'ancien binaire sert
+encore pendant la migration du suivant.
 
-| #   | Migration                                                                                                      | Code                                    |
-| --- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 1   | `entry_code`, nullable, rempli depuis `entry_id`                                                               | écrit les deux, lit `entry_id`          |
-| 2   | **remplit à nouveau** les lignes écrites par l'ancien binaire pendant le 1, puis échoue s'il en reste une vide | lit `entry_code`, écrit encore les deux |
-| 3   | clé primaire `(ingredient_id, entry_code)` ; `entry_id` devient nullable                                       | cesse d'écrire `entry_id`               |
-| 4   | `entry_id` et sa clé étrangère partent                                                                         | `AllergenEntryIdsReader` part           |
+| #   | Migration                                                                                                      | Code                                                      |
+| --- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1   | `entry_code`, nullable, rempli depuis `entry_id`                                                               | écrit les deux, lit `entry_id`                            |
+| 2   | **remplit à nouveau** les lignes écrites par l'ancien binaire pendant le 1, puis rend `entry_code` obligatoire | lit `entry_code`, écrit encore les deux                   |
+| 3   | clé primaire `(ingredient_id, entry_code)` ; `entry_id` devient nullable                                       | cesse d'écrire `entry_id` ; `AllergenEntryIdsReader` part |
+| 4   | `entry_id` et sa clé étrangère partent                                                                         | rien : plus personne ne lit la colonne                    |
 
-Les trois lectures par relation disparaissent au passage 2. Jusqu'au passage 2 inclus, on
-revient au code d'avant sans rien perdre ; après le 4, il faut une migration.
+Les trois lectures par relation disparaissent au passage 2. Au passage 2, on revient au
+code **du passage 1** sans rien perdre ; un code plus ancien n'enregistrerait plus un
+allergène d'ingrédient, faute d'écrire la colonne, et demande d'abord un `DROP NOT NULL`.
+Au passage 3, on revient au code
+**du passage 2** sans migration : il ne lit que le code. Revenir plus loin demande d'abord de
+remplir `entry_id` (le SQL est en tête de la migration). Après le 4, revenir demande une
+migration.
 
 **Le code d'un allergène maison est gelé en base** par `allergen_entry_code_lock`, posé au
 passage 1 : aucun geste ne le change, et il devient la clé. Celui d'un allergène officiel
 l'est par le verrou des lignes officielles.
 
-**Ce qu'on perd** : la base ne refusera plus un code inconnu, ni l'effacement d'un allergène
+**Ce qu'on perd**, dès le passage 3 pour les lignes neuves : la base ne refusera plus un code inconnu, ni l'effacement d'un allergène
 cité. Le premier est déjà refusé par le geste ; le second n'a aucun geste.
 
 ## 7. L'étape 3 — les tables dans leur schéma

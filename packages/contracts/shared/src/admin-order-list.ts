@@ -26,6 +26,13 @@ import type { SettlementRegime } from "./order-sheet.js";
  * passation.
  */
 
+/** Ce qu'une commande de rattrapage facture, et la commande qu'elle complète. */
+export interface AdminOrderCatchUp {
+  /** `supplement` : des articles livrés en plus ; `substitution` : des articles remplacés. */
+  readonly kind: "supplement" | "substitution";
+  readonly originOrderNumber: string;
+}
+
 /**
  * Une commande dans la liste **staff**. Volontairement distincte d'`OrderView` :
  * un commercial parcourt des dizaines de lignes, il lui faut **qui a commandé**
@@ -149,6 +156,13 @@ export interface AdminOrderRow {
    * ou le serveur est plus ancien.
    */
   readonly movedToOrderNumber?: string;
+  /**
+   * La commande est un **rattrapage** : écrite après la remise d'une autre,
+   * pour facturer ce qui a été livré sans avoir été saisi. Un geste commercial
+   * n'en est pas un ici : il se lit par `gestureOnOrderNumber`. Absent : elle ne
+   * l'est pas, ou le serveur est plus ancien.
+   */
+  readonly catchUp?: AdminOrderCatchUp;
   /**
    * Par quelle porte elle est entrée — cf. {@link OrderOrigin}. Remplace le
    * booléen `fromSubscription` : deux façons de dire la provenance sur la même

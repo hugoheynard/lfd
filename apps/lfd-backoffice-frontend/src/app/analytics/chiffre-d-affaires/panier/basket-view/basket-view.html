@@ -1,0 +1,151 @@
+<div class="controls">
+  <fold-view-toggle
+    ariaLabel="Clientèle du panier moyen"
+    size="sm"
+    [options]="clienteleOptions"
+    [value]="clienteleValue()"
+    (valueChange)="chooseClientele($event)"
+    data-basket-clientele
+  />
+  <fold-view-toggle
+    ariaLabel="Pas de temps de l’évolution"
+    size="sm"
+    [options]="grainOptions"
+    [value]="grain()"
+    (valueChange)="chooseGrain($event)"
+  />
+</div>
+
+@switch (trendState()) {
+  @case ('loading') {
+    <fold-loading message="Chargement de l’évolution du panier…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger l’évolution du panier">
+      <button foldButton (click)="loadTrend()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    @if (!hasOrders()) {
+      <fold-empty-state title="Aucune commande sur ces dates" />
+    } @else {
+      <fold-card>
+        <fold-element-title
+          variant="title"
+          title="Est-ce que ça monte ?"
+          subtitle="Panier moyen et panier du milieu, marchandises HT"
+        >
+          <fold-info
+            titleAction
+            label="Ce que veut dire le panier du milieu"
+            text="La moitié des commandes est en dessous, l’autre moitié au-dessus. Quelques grosses commandes suffisent à tirer le panier moyen vers le haut, pas le panier du milieu."
+          />
+        </fold-element-title>
+        @if (trendChart(); as option) {
+          <app-chart [option]="option" height="280px" data-chart="trend" />
+        }
+      </fold-card>
+
+      <fold-card>
+        <fold-element-title
+          variant="title"
+          title="De quoi est fait le panier moyen ?"
+          subtitle="Choisissez une catégorie pour voir ses articles"
+        >
+          <fold-info
+            titleAction
+            label="Comment les catégories sont comptées"
+            text="Les catégories additionnées redonnent le panier moyen. Une remise de commande est répartie sur ses articles. La catégorie est celle du catalogue d’aujourd’hui ; un article qui n’y est plus est « Hors catalogue »."
+          />
+        </fold-element-title>
+        <div class="controls">
+          <fold-view-toggle
+            ariaLabel="Mesure des catégories"
+            size="sm"
+            [options]="measureOptions"
+            [value]="measure()"
+            (valueChange)="chooseMeasure($event)"
+          />
+        </div>
+        @if (familiesChart(); as option) {
+          <app-chart [option]="option" height="320px" data-chart="families" />
+        }
+        @if (trend(); as view) {
+          <app-basket-families
+            [view]="view"
+            [measure]="measure()"
+            [colors]="colors()"
+            [selected]="family()"
+            (picked)="pickFamily($event)"
+          />
+        }
+      </fold-card>
+    }
+  }
+}
+
+@switch (reportState()) {
+  @case ('loading') {
+    <fold-loading message="Chargement des catégories et des tailles de panier…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger les catégories de la période">
+      <button foldButton (click)="loadReport()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    @if (report(); as view) {
+      @if (family(); as key) {
+        @if (familyName(); as name) {
+          <app-basket-products
+            [family]="key"
+            [name]="name"
+            [products]="view.products"
+            [span]="productsSpan()"
+          />
+        }
+      }
+
+      <fold-card>
+        <fold-element-title
+          variant="title"
+          title="Dans quels paniers finissent les produits ?"
+          [subtitle]="flowSubtitle()"
+        >
+          <fold-info
+            titleAction
+            label="Lire ce diagramme"
+            text="Chaque flux va d’une catégorie à une taille de commande. Sa largeur est ce qu’il apporte au panier moyen, en euros. Une catégorie très présente dans les gros paniers ne les fait pas forcément grossir."
+          />
+        </fold-element-title>
+        <div class="controls">
+          <fold-view-toggle
+            ariaLabel="Période du diagramme de flux"
+            size="sm"
+            [options]="sideOptions"
+            [value]="side()"
+            (valueChange)="chooseSide($event)"
+          />
+        </div>
+        @if (flowChart(); as option) {
+          <app-chart [option]="option" height="400px" data-chart="flow" />
+        } @else {
+          <fold-empty-state title="Aucune commande sur cette période" />
+        }
+      </fold-card>
+    }
+  }
+}
+
+@if (trendState() === 'ready' && hasOrders()) {
+  <fold-card>
+    <fold-element-title
+      variant="title"
+      title="Petits, moyens et gros paniers"
+      subtitle="Part des commandes de chaque taille, marchandises HT"
+    />
+    @if (tiersChart(); as option) {
+      <app-chart [option]="option" height="280px" data-chart="tiers" />
+    }
+  </fold-card>
+}

@@ -4,6 +4,11 @@ Espace **B2B** de La Folie Coffee : commandes, clients pro (jusqu'à ~200) et
 catalogue. Calqué sur `lfc-PIM-frontend` (même stack Angular 22 zoneless SSR,
 même design fold-ng, même shell). Les mêmes règles s'appliquent.
 
+👉 Les règles **Angular** communes à tous les fronts (rangement, état, appels à l'API,
+tests) sont dans
+[`documentation/front/regles-angular.md`](../../documentation/front/regles-angular.md).
+Ce fichier-ci garde les conventions d'écran et de fold.
+
 ## Un dossier par composant (règle permanente)
 
 Chaque unité (page, composant, widget) vit dans **son propre dossier**, fichiers

@@ -1,0 +1,20 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    [title]="name() + ', article par article'"
+    [subtitle]="span()"
+  />
+  <fold-data-table
+    narrowLayout="cards"
+    [caption]="name() + ', article par article'"
+    [columns]="columns"
+    [rows]="rows()"
+    [rowKey]="rowKey"
+    [empty]="empty"
+  >
+    <ng-template foldCell="name" let-row>{{ row.name }}</ng-template>
+    <ng-template foldCell="amount" let-row>{{ row.amount }}</ng-template>
+    <ng-template foldCell="previous" let-row>{{ row.previous }}</ng-template>
+    <ng-template foldCell="gap" let-row>{{ row.gap }}</ng-template>
+  </fold-data-table>
+</fold-card>

@@ -457,6 +457,7 @@ export type {
   AdminOrderListView,
   AdminOrderSort,
   AdminOrderRow,
+  AdminOrderCatchUp,
   AdminOrdersPage,
   AdminOrdersQuery,
 } from "./admin-order-list.js";

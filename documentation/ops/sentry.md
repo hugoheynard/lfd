@@ -55,7 +55,14 @@ production.
   sans `@prisma/instrumentation`.
 - `sentry-options.ts` porte les réglages :
   - `tracesSampleRate: 1` : toutes les requêtes, pour compter juste ;
-  - `sendDefaultPii: false` : ni IP, ni en-têtes, ni cookies, ni utilisateur ;
+  - 🔴 `dataCollection: NOTHING_PERSONAL` : chaque collecte coupée une à une. Sentry
+    11 collecte tout ce qu'on ne coupe pas, et ignore `sendDefaultPii`.
+    `sentry-leaks.spec.ts` lit ce qui partirait vraiment ; le relire à chaque montée
+    de version ;
+  - des spans sont aussi retirés l'adresse IP, le navigateur et les en-têtes, que
+    l'instrumentation HTTP écrit sans regarder ce réglage ;
+  - un jeton dans le chemin d'une adresse (désinscription, accord) devient `[jeton]` ;
+    des actions qui précèdent une erreur, seuls les appels sortants partent ;
   - la chaîne de requête est retirée des URL, dans les erreurs (`beforeSend`)
     et dans les traces (`beforeSendSpan` : Sentry 11 envoie les spans un par
     un et ignore `beforeSendTransaction`).
@@ -64,9 +71,29 @@ production.
 - `container/worker.ts` transmet `SENTRY_DSN` au container (`RUNTIME_KEYS`).
 - Les fronts passent par `provideSentry` (`packages/front-ops/src/sentry.ts`) :
   SDK chargé à la demande, erreurs d'avant son arrivée gardées en file,
-  `sendDefaultPii: false`, utilisateur et corps de requête retirés.
+  réglages dans `sentry-privacy.ts` : d'une erreur, la page sans paramètres ni jeton ;
+  d'une mesure, ses durées ; des actions précédentes, seulement les appels et les
+  changements de page. Ni console, ni élément cliqué, ni saisie.
 - Côté Sentry (projet `node-nestjs`, région UE) : nettoyage des données côté
   serveur et filtres par défaut actifs, stockage des adresses IP bloqué.
+
+## 🔴 Rien d'une personne, et comment c'est tenu
+
+Sentry collecte tout ce qu'on ne coupe pas. Quatre verrous, du plus dur au plus souple :
+
+| Verrou                                                                           | Ce qu'il empêche                                                                                   |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| la compilation (`satisfies Required<DataCollection>` et `satisfies NodeOptions`) | une version de Sentry qui ajoute une collecte, ou retire un réglage, sans qu'on le décide          |
+| `sentry-leaks.spec.ts`                                                           | lance Nest et Express avec les vrais réglages et lit ce qui partirait : corps, cookies, IP, jetons |
+| `sentry-privacy.spec.ts` (`packages/front-ops`)                                  | la même chose pour chaque porte de sortie du SDK des écrans                                        |
+| `pnpm gate sentry-privacy`                                                       | un second Sentry, ou une donnée ajoutée à la main à une erreur                                     |
+
+`safeUrl` (`@lfd/ops-contract`) nettoie toute adresse, serveur et écrans : ni
+paramètres, ni fragment, ni jeton. Une page neuve qui s'ouvre par un jeton s'ajoute à
+sa liste `TOKEN_PAGES`.
+
+Ce que rien ne tient : le **message** d'une erreur part tel quel. Une erreur ne cite
+donc jamais un nom ni une adresse.
 
 ## Les caches dans Sentry
 

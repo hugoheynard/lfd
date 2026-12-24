@@ -11,6 +11,9 @@ import {
 import { formatCents } from '@lfd/b2b-ui/order';
 import type { FoldViewToggleOption } from 'fold-ng';
 
+/** La valeur de `?vue=` qui déplie le panier moyen sous les chiffres de tête. */
+export const BASKET_VIEW = 'panier';
+
 const PERIOD_LABELS: Readonly<Record<RevenuePeriodKey, string>> = {
   month: 'Ce mois',
   '30': '30 jours',
