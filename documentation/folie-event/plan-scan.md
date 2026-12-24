@@ -2,7 +2,8 @@
 
 > **État** (2026-12-23) : **bâtie** sur `feat/folie-event`, `apps/folie-event-door`. Rien n'est en
 > ligne. Contredit par `vitruve` avant d'être bâtie (quatre points bloquants), ses objections sont
-> dans le texte. Reste **l'essai de nuit**, sur un iPhone et un Android, avant la première soirée.
+> dans le texte. 🔴 **Un défaut à corriger avant la mise en ligne** : chez Cloudflare, la porte ne se rouvre pas après
+> la première visite ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md), § 3). Reste **l'essai de nuit**, sur un iPhone et un Android, avant la première soirée.
 
 # Partie 1 — L'explication simple
 
@@ -188,5 +189,5 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 
 ## 8. Hors du lot
 
-La mise en ligne (domaine, passerelle, workflow) ; les zones et le retour d'une personne (V2) ;
+La mise en ligne ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md)) ; les zones et le retour d'une personne (V2) ;
 le parcours d'un renfort qui n'a pas de téléphone à lui.
