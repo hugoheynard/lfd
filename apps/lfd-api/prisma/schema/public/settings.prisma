@@ -570,6 +570,26 @@ model PlatformContent {
   @@schema("public")
 }
 
+/// **Chaque texte de la plateforme qui a été en vigueur**, tel qu'il s'est lu
+/// (`documentation/legal/cgv-par-audience.md`, « Les révisions gardées »).
+/// `orders.sales_terms_revision` cite une révision : c'est ici qu'elle se relit.
+///
+/// 🔴 Écrite par la BASE : un déclencheur de `platform_content` y ajoute chaque
+/// texte dans la transaction qui l'écrit, un autre refuse tout `UPDATE` et tout
+/// `DELETE`. L'API n'y écrit pas.
+model PlatformContentRevision {
+  id        BigInt   @id @default(autoincrement())
+  key       String
+  /// Pas unique : un bloc effacé puis réécrit repart à 1. `written_at` départage.
+  revision  Int
+  content   Json
+  writtenAt DateTime @map("written_at") @db.Timestamptz(3)
+
+  @@index([key, revision])
+  @@map("platform_content_revisions")
+  @@schema("public")
+}
+
 /// **Un PDF de référence des CGV** — le document juridique, dont les
 /// paragraphes de `platform_content` ne sont que la lecture en ligne
 /// (`documentation/legal/cgv-par-audience.md`, « Le PDF de référence »).

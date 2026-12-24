@@ -92,6 +92,26 @@ porte la clé pro, révision et fichier `NULL`. Le back-office l'affiche au
 détail de la commande (`commandes/order-sales-terms-card/`) : « acceptées »
 pour une commande du client, « applicables » pour une saisie de l'équipe.
 
+### Les révisions gardées
+
+`platform_content` ne tient que le texte en vigueur : le corriger remplace le précédent. Chaque texte s'ajoute donc
+aussi à `platform_content_revisions`, dans la même transaction, **par un déclencheur en base** : aucun chemin
+d'écriture ne peut l'oublier. Un second déclencheur refuse de réécrire ou de supprimer une ligne.
+
+Le texte accepté par une commande est la dernière ligne de sa clé et de sa révision, écrite avant elle :
+
+```sql
+SELECT r.content
+  FROM public.platform_content_revisions r
+  JOIN public.orders o ON o.sales_terms_key = r.key AND o.sales_terms_revision = r.revision
+ WHERE o.id = '…' AND r.written_at <= o.created_at AT TIME ZONE 'UTC'
+ ORDER BY r.id DESC
+ LIMIT 1;
+```
+
+L'historique commence à la migration `20261229170000`, avec les textes alors en vigueur. **Une révision remplacée
+avant elle n'y est pas** : pour ces commandes, seul le PDF de référence se relit. Aucun écran ne montre encore ce texte.
+
 ### La case du panier
 
 Les deux passations du client — `POST /orders` et `POST /shop/orders` —
