@@ -280,7 +280,7 @@ C4.2.
 - **Écran** (`apps/lfd-backoffice-frontend/src/app/commandes/order-cancel/`) :
   bouton « Annuler la commande » visible avec le droit, **désactivé avec la
   raison du serveur** sinon ; il ouvre une **fenêtre au centre de l'écran**
-  (`order-cancel-dialog/`, demandée par Hugo le 2026-12-24 ; 🟦 sur dev) : phrase
+  (`order-cancel-dialog/`, demandée par Hugo le 2026-12-24) : phrase
   du bon, phrase du remboursement, motif obligatoire, « Confirmer l'annulation » /
   « Garder la commande ». Ni Échap ni un clic à côté ne la ferment. Un refus se
   lit dedans et garde le motif ; relecture après succès. L'historique du détail lit

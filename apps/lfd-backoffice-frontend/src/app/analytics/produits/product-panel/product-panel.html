@@ -47,6 +47,22 @@
     }
   </div>
 
+  @if (data(); as shown) {
+    <div class="section">
+      <fold-element-title
+        variant="title"
+        title="Achetés ensemble"
+        subtitle="Les articles des mêmes commandes. Une part bien plus forte qu’à l’habitude montre un vrai lien."
+      />
+      <app-product-companions
+        [sku]="shown.sku"
+        [period]="shown.period"
+        [month]="shown.month"
+        [clientele]="shown.clientele"
+      />
+    </div>
+  }
+
   <div class="section">
     <fold-element-title variant="title" title="Ses clients" [subtitle]="clientsSubtitle()" />
     @switch (clientsState()) {
@@ -81,20 +97,4 @@
       }
     }
   </div>
-
-  @if (data(); as shown) {
-    <div class="section">
-      <fold-element-title
-        variant="title"
-        title="Achetés ensemble"
-        subtitle="Les articles des mêmes commandes. Une part bien plus forte qu’à l’habitude montre un vrai lien."
-      />
-      <app-product-companions
-        [sku]="shown.sku"
-        [period]="shown.period"
-        [month]="shown.month"
-        [clientele]="shown.clientele"
-      />
-    </div>
-  }
 </div>

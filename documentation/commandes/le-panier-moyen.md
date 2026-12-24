@@ -1,6 +1,6 @@
 # Le panier moyen — ce qui le fait monter ou baisser
 
-> 🟦 **Sur dev depuis le 2026-12-23**, pas encore en production (demandé par
+> ✅ **En production depuis le 2026-12-24** (demandé par
 > Hugo : « voir les évolutions du panier moyen », avec les produits).
 
 ## Partie 1 — l'idée, simplement
