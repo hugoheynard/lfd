@@ -81,24 +81,22 @@
                   </button>
                 </div>
               }
-              <fold-card>
-                <fold-data-table
-                  caption="Événements"
-                  narrowLayout="cards"
-                  zebra
-                  clickable
-                  [selectable]="selectable()"
-                  [(selected)]="selected"
-                  [columns]="columns()"
-                  [rows]="events()"
-                  [rowKey]="rowKey"
-                  (rowClick)="open($event)"
-                >
-                  <ng-template foldCell="status" let-row>
-                    <fold-badge [content]="badgeOf(row).label" [variant]="badgeOf(row).variant" />
-                  </ng-template>
-                </fold-data-table>
-              </fold-card>
+              <fold-data-table
+                caption="Événements"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [selectable]="selectable()"
+                [(selected)]="selected"
+                [columns]="columns()"
+                [rows]="events()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              >
+                <ng-template foldCell="status" let-row>
+                  <fold-badge [content]="badgeOf(row).label" [variant]="badgeOf(row).variant" />
+                </ng-template>
+              </fold-data-table>
             </div>
           }
         }
