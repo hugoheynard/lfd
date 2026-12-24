@@ -284,7 +284,7 @@ describe("la table au scan", () => {
         .http()
         .get(`/folie-event/door/${path}`)
         .set("x-lfc-client-ip", nextIp())
-        .set("X-Folie-Event-Door", token);
+        .set("X-Folie-Event-Door-Token", token);
     const answered = await door("tables").expect(200);
     expect(answered.headers["cache-control"]).toBe("no-store");
     const { seats } = jsonBody<FolieEventDoorTablesView>(answered);

@@ -136,7 +136,7 @@ async function passed(sessionId: string, ticketId: string): Promise<void> {
     .http()
     .post(`${DOOR}/passages`)
     .set("x-lfc-client-ip", nextIp())
-    .set("x-folie-event-door", jsonBody<FolieEventDoorOpenedView>(opened).token)
+    .set("x-folie-event-door-token", jsonBody<FolieEventDoorOpenedView>(opened).token)
     .send({
       since: "0",
       passages: [

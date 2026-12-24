@@ -52,7 +52,7 @@ describe('recevoir un billet', () => {
 
     host.querySelector<HTMLButtonElement>('[data-accept]')?.click();
     const sent = http.expectOne(`${API}/accept`);
-    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     expect(sent.request.urlWithParams).not.toContain(TOKEN);
     sent.flush(null);
     await vi.waitFor(() =>

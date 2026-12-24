@@ -168,7 +168,7 @@ describe('servir une page', () => {
       const w = world();
       const first = await w.visit(path);
       const second = await w.visit(`${path}?jeton=x`, {
-        headers: { 'x-folie-event-guest': 'jeton', cookie: 'a=b' },
+        headers: { 'x-folie-event-guest-token': 'jeton', cookie: 'a=b' },
       });
       expect(await second.text()).toBe(await first.text());
       expect(second.headers.get('cache-control')).toBe('no-store');

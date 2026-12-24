@@ -16,6 +16,7 @@ import { chromium, webkit } from '@playwright/test';
 
 import { writeServiceWorker } from '../tools/write-service-worker.mjs';
 import { modulesOf, writeCamera } from './fake-camera.mjs';
+import { host } from './hosting.mjs';
 import { serve, trialDoor } from './server.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/folie-event-door/browser', import.meta.url));
@@ -90,15 +91,16 @@ async function searchAndPick(page, name) {
 /** Tout ce qui ne demande pas de caméra : dans les deux navigateurs. */
 async function withoutCamera(name, browser) {
   console.log(`\n${name}`);
-  const site = { directory: join(work, name) };
-  cpSync(DIST, site.directory, { recursive: true });
+  const directory = join(work, name);
+  cpSync(DIST, directory, { recursive: true });
+  const files = await host(directory, work);
   const door = trialDoor();
   door.add('t1', 'Ana Lopez', { attendeeName: 'Zoé Petit' });
   door.add('t2', 'Bruno Martin');
   door.add('t3', 'Chloé Durand');
   door.add('t4', 'David Roux');
   door.state.seats = [{ ticketId: 't1', tableNumber: 7, seatNumber: 3 }];
-  let server = await serve(site, door);
+  let server = await serve(files.origin, door);
   const { origin } = server;
   const { context, page, errors } = await phone(browser, origin);
   const { state } = door;
@@ -165,7 +167,7 @@ async function withoutCamera(name, browser) {
   // Le réseau revient, et la première réponse se perd en route.
   state.loseNext = true;
   await context.setOffline(true);
-  server = await serve(site, door, Number(new URL(origin).port));
+  server = await serve(files.origin, door, Number(new URL(origin).port));
   await context.setOffline(false);
   check('le réseau revenu, tout part', await until(() => state.passages.size === 4, 40_000));
   check(
@@ -176,12 +178,16 @@ async function withoutCamera(name, browser) {
 
   // Une version neuve est mise en ligne pendant la séance.
   const page1 = await page.locator('html').evaluate(() => document.title);
-  const index = join(site.directory, 'index.html');
+  const index = join(directory, 'index.html');
   writeFileSync(
     index,
     readFileSync(index, 'utf8').replace(/<title>.*<\/title>/u, '<title>Version neuve</title>'),
   );
-  writeServiceWorker(site.directory);
+  const { version } = writeServiceWorker(directory);
+  await until(async () => {
+    const online = await fetch(`${files.origin}/service-worker.js`).catch(() => null);
+    return online !== null && (await online.text()).includes(version);
+  });
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
     await registration.update();
@@ -254,10 +260,11 @@ async function withoutCamera(name, browser) {
   check('aucune erreur en console', errors.length === 0, errors.join(' | '));
   await context.close();
   await server.stop();
+  await files.stop();
 }
 
 /** La vraie lecture : l'image, le moteur, la signature, le verdict. */
-async function withCamera() {
+async function withCamera(files) {
   console.log('\nchromium, avec la fausse caméra');
   const door = trialDoor();
   door.add('t1', 'Ana Lopez');
@@ -284,7 +291,7 @@ async function withCamera() {
       `--use-file-for-fake-video-capture=${film}`,
     ],
   });
-  const server = await serve({ directory: DIST }, door);
+  const server = await serve(files.origin, door);
   const { context, page, errors } = await phone(browser, server.origin, {
     permissions: ['camera'],
   });
@@ -331,11 +338,11 @@ async function withCamera() {
  * WebKit n'a pas de fausse caméra : on lui donne une toile filmée à la place.
  * Ce que l'essai prouve : la vidéo, le moteur WebAssembly et la signature.
  */
-async function withPaintedCamera(browser) {
+async function withPaintedCamera(browser, files) {
   console.log('\nwebkit, avec une toile filmée');
   const door = trialDoor();
   door.add('t1', 'Ana Lopez');
-  const server = await serve({ directory: DIST }, door);
+  const server = await serve(files.origin, door);
   const context = await browser.newContext({ viewport: PHONE });
   await context.addInitScript(
     (modules) => {
@@ -373,13 +380,25 @@ async function withPaintedCamera(browser) {
   await server.stop();
 }
 
+/** Ce que l'hébergeur répond, avant tout service worker. */
+async function answersOnline(files) {
+  const page = await fetch(files.origin);
+  const policy = page.headers.get('content-security-policy') ?? '';
+  check('la page a sa politique de contenu', policy.includes("default-src 'self'"));
+  const absent = await fetch(`${files.origin}/main-absent.js`);
+  check('un fichier absent rend 404, jamais la page', absent.status === 404);
+}
+
+let published = null;
 try {
+  published = await host(DIST, work);
+  await answersOnline(published);
   const chrome = await chromium.launch();
-  await Promise.all([withoutCamera('chromium', chrome), withCamera()]);
+  await Promise.all([withoutCamera('chromium', chrome), withCamera(published)]);
   await chrome.close();
   if (existsSync(webkit.executablePath())) {
     const safari = await webkit.launch();
-    await Promise.all([withoutCamera('webkit', safari), withPaintedCamera(safari)]);
+    await Promise.all([withoutCamera('webkit', safari), withPaintedCamera(safari, published)]);
     await safari.close();
   } else if (process.env.CI) {
     check('WebKit est installé', false);
@@ -387,6 +406,7 @@ try {
     console.log('\n– WebKit absent de ce poste : la CI le passera.');
   }
 } finally {
+  await published?.stop();
   rmSync(work, { recursive: true, force: true });
 }
 if (failures.length > 0) {

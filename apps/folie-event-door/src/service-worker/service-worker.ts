@@ -16,7 +16,8 @@ const CHOICE = 'door-choice';
 const POINTER = '/__version';
 /** La liste des fichiers d'une version, gardée avec elle : c'est ce qui la dit complète. */
 const LISTING = '/__files';
-const PAGE = '/index.html';
+/** Son adresse chez l'hébergeur : `/index.html` y renvoie, et un navigateur refuse une page gardée d'un renvoi. */
+const PAGE = '/';
 
 const cacheOf = (version: string) => caches.open(FILES + version);
 

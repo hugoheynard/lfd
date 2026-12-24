@@ -38,7 +38,7 @@ export interface FolieEventCardKeyView {
 /**
  * **Payer sa sélection** (`plan-e4.md`, § 5.3 et § 9), sans compte, sous
  * `/folie-event/public` : le secret de la sélection, dans l'en-tête
- * `X-Folie-Event-Selection`, ouvre le paiement et la commande qui en naît ; un
+ * `X-Folie-Event-Selection-Token`, ouvre le paiement et la commande qui en naît ; un
  * secret absent ou faux répond le même 404 qu'une sélection inconnue.
  *
  * Refus : sélection échue, ou dont le paiement a été abandonné (409), vide

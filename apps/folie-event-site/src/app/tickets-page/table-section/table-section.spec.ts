@@ -64,7 +64,7 @@ describe('votre table', () => {
   it('lit la table par l’en-tête, dit la date limite et un billet par convive', async () => {
     const { host, http, settled } = open(ticket('t1'), ticket('t2'));
     const sent = http.expectOne(URL);
-    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     sent.flush(table());
     await settled();
     expect(host.querySelector('[data-deadline]')?.textContent).toContain('jusqu’au');

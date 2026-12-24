@@ -98,7 +98,7 @@ function download(token: string) {
   return ctx
     .http()
     .get("/folie-event/public/tickets/invoice")
-    .set("x-folie-event-access", token)
+    .set("x-folie-event-access-token", token)
     .buffer()
     .parse((res, callback) => {
       const chunks: Buffer[] = [];

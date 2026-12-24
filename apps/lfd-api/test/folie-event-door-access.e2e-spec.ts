@@ -21,7 +21,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 const ADMIN_SUB = "staff-e2e";
 const JEAN_SUB = "staff-jean";
 const DOOR = "/folie-event/door";
-const DOOR_HEADER = "x-folie-event-door";
+const DOOR_HEADER = "x-folie-event-door-token";
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 

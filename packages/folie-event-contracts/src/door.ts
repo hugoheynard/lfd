@@ -7,7 +7,7 @@ import type { FolieEventPublicText } from "./public-event.js";
  */
 
 /** L'en-tête du jeton d'appareil : jamais dans l'adresse, donc jamais dans un journal. */
-export const FOLIE_EVENT_DOOR_HEADER = "x-folie-event-door";
+export const FOLIE_EVENT_DOOR_HEADER = "x-folie-event-door-token";
 
 /** Le seul code d'erreur qui éteint un téléphone : un 403 sans lui vient d'ailleurs. */
 export const FOLIE_EVENT_DOOR_REFUSED = "folie_event.door.access_refused";

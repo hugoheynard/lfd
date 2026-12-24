@@ -103,7 +103,7 @@ const door = (token: string, path: string) =>
     .http()
     .get(`${DOOR}/${path}`)
     .set("x-lfc-client-ip", nextIp())
-    .set("x-folie-event-door", token);
+    .set("x-folie-event-door-token", token);
 
 describe("Folie Event — dire qui vient avec un billet", () => {
   it("un seul billet porte le nom ; la liste le montre, la recherche le trouve", async () => {

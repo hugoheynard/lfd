@@ -9,6 +9,7 @@
   "preview_urls": false,
   // `xhr2` demande Node, et le rendu n'en a pas l'usage (`src/no-xhr.ts`).
   "alias": { "xhr2": "./src/no-xhr.ts" },
+  "observability": { "enabled": true },
   "assets": {
     "directory": "dist/folie-event-site/browser",
     "binding": "ASSETS",

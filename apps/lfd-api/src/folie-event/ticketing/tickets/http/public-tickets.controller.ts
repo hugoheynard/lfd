@@ -33,7 +33,7 @@ function tokenOf(header: string | undefined): string | null {
 
 /**
  * **Mes billets** (`plan-e2.md`, § 8.1), sans compte : le jeton du lien
- * d'accès dans l'en-tête `X-Folie-Event-Access`. Un jeton absent ou faux, et
+ * d'accès dans l'en-tête `X-Folie-Event-Access-Token`. Un jeton absent ou faux, et
  * le billet d'une autre inscription, répondent le même 404.
  */
 @Controller("public/tickets")

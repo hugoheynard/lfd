@@ -294,7 +294,7 @@ laisser un brouillon avec des billets.
 | `GET events/:slug`                | la page : textes, affiche, lieu, séances, tarifs ; une ancienne adresse rend la courante  | celui de l'API        |
 | `GET events/:slug/availability`   | places restantes par séance et par tarif, **`no-store`**, gardée 5 s en mémoire pour tous | celui de l'API        |
 | `POST events/:slug/registrations` | s'inscrire ; 202, sauf fermé, complet (409) et débit dépassé (429, pour tous pareil)      | par IP et par adresse |
-| `GET tickets`                     | les billets d'une inscription ; le jeton dans l'en-tête `X-Folie-Event-Access`            | par IP                |
+| `GET tickets`                     | les billets d'une inscription ; le jeton dans l'en-tête `X-Folie-Event-Access-Token`      | par IP                |
 | `POST tickets/:id/cancel`         | rendre un billet, même jeton ; refait, ne fait rien                                       | par IP                |
 | `POST ticket-links`               | « retrouver mes billets » ; 202 toujours                                                  | par IP et par adresse |
 

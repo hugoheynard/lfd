@@ -81,7 +81,7 @@ Vérifié dans le dépôt le 2026-12-18 :
 | Le lieu porte déjà son maximum de présents, `max_attendance` (≥ 1)                          | `prisma/schema/folie_event.prisma`, `FolieEventVenue`             |
 | La séance porte `doors_at`, `starts_at`, `ends_at`                                          | même fichier, `FolieEventSession`                                 |
 | Le billet a `state` en `valid` / `cancelled`, tenu par la contrainte `ticket_state`         | migration `20261228110000_les_inscriptions_de_folie_event`        |
-| Le jeton d'inscription passe par l'en-tête `x-folie-event-access`                           | `ticketing/tickets/http/public-tickets.controller.ts`             |
+| Le jeton d'inscription passe par l'en-tête `x-folie-event-access-token`                     | `ticketing/tickets/http/public-tickets.controller.ts`             |
 | La passerelle ne route encore **aucune** route de Folie Event                               | `gateway/src` : aucune occurrence ; c'est le travail de FE1 à FE4 |
 | Les QR sont `<kid>.<billet>.<signature>` en Ed25519 sous `FOLIE_EVENT_TICKET_KEYS`          | `ticketing/keys/`                                                 |
 | Le mur entre sociétés se pose par `CompanyWalls` (`programme/channels/`) et `CompanyScopes` | `programme/access/domain/ports/company-scopes.ts`                 |
@@ -228,7 +228,7 @@ n'ouvre un accès que pour une séance d'un événement **publié ou suspendu**,
 
 ### 7.2 La porte, sous `/folie-event/door` (`@Public()`, jeton d'appareil)
 
-L'en-tête est **`x-folie-event-door`**, distinct de celui de l'inscription : un garde
+L'en-tête est **`x-folie-event-door-token`**, distinct de celui de l'inscription : un garde
 propre, `DoorAccessGuard`, le vérifie (comparaison en temps constant du hachage) et
 pose l'accès dans le contexte de la requête.
 

@@ -764,7 +764,7 @@ code sous `ticketing/refunds/` et `programme/event/`) :
   le verrou que la demande prend de toute façon (événement en partage, puis commande).
 - **La route publique suit « mes billets », pas le § 7 à la lettre** :
   `POST /folie-event/public/tickets/:ticketId/refund-wish`, le jeton dans l'en-tête
-  `X-Folie-Event-Access` (jamais dans l'adresse) ; jeton absent, faux ou d'une autre
+  `X-Folie-Event-Access-Token` (jamais dans l'adresse) ; jeton absent, faux ou d'une autre
   commande = le même 404. Anti-abus : 10 requêtes par minute et par IP (`@Throttle`),
   idempotente par nature — une seule demande en attente par billet
   (`refund_wish_one_pending_per_ticket`, unicité partielle), relue sous le verrou de la

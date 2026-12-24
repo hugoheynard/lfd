@@ -90,7 +90,7 @@ describe('mes billets', () => {
   it("lit les billets par l'en-tête : le jeton n'est dans aucune adresse", () => {
     const { http } = open(TOKEN);
     const { request } = http.expectOne(API);
-    expect(request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     expect(request.urlWithParams).not.toContain(TOKEN);
   });
 
@@ -124,7 +124,7 @@ describe('mes billets', () => {
     http.expectNone(`${API}/t1/cancel`);
     await confirm('Rendre le billet');
     const sent = http.expectOne(`${API}/t1/cancel`);
-    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     sent.flush(null);
     await vi.waitFor(() => {
       TestBed.tick();
@@ -172,7 +172,7 @@ describe('mes billets', () => {
     await click('app-give-ticket button[type="submit"]');
     const sent = http.expectOne({ method: 'POST', url: `${API}/t1/transfer` });
     expect(sent.request.body).toEqual({ name: 'Paul Roy', email: 'paul@example.fr' });
-    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     sent.flush(null);
     await vi.waitFor(() => {
       TestBed.tick();
@@ -227,7 +227,7 @@ describe('mes billets', () => {
     await click('app-sell-ticket button[type="submit"]');
     const sent = http.expectOne({ method: 'POST', url: `${API}/t1/resale` });
     expect(sent.request.body).toEqual({ askedCents: 1250 });
-    expect(sent.request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     sent.flush(null);
     await vi.waitFor(() => {
       TestBed.tick();

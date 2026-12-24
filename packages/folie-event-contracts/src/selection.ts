@@ -8,7 +8,7 @@ import type { FolieEventLanguage } from "./tickets.js";
  */
 
 /** L'en-tête du secret de la sélection : jamais dans l'adresse, donc jamais dans un journal. */
-export const FOLIE_EVENT_SELECTION_HEADER = "x-folie-event-selection";
+export const FOLIE_EVENT_SELECTION_HEADER = "x-folie-event-selection-token";
 
 /** Ouvrir une sélection. */
 export interface FolieEventOpenSelectionPayload {

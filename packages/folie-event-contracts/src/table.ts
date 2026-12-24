@@ -7,6 +7,12 @@
  * pas même à elle : un lien se transfère. Seulement QUAND elle a répondu.
  */
 
+/**
+ * L'en-tête du lien d'un convive, distinct de celui de l'acheteur : l'un n'ouvre
+ * pas l'autre. Le mot `token` le fait masquer dans les journaux de l'hébergeur.
+ */
+export const FOLIE_EVENT_GUEST_HEADER = "x-folie-event-guest-token";
+
 export type FolieEventCelebrationKind = "birthday" | "wedding" | "other";
 
 /** Où en est la demande de rejoindre une tablée. */

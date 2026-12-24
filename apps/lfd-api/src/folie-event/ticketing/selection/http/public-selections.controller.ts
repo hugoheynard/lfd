@@ -63,7 +63,7 @@ function secretOf(header: string | undefined): string | null {
  * **La sélection** (`plan-e4.md`, § 5.2, § 5.8 et § 9), sans compte : ouvrir,
  * garder des places, en rendre, relire. Adresses sous
  * `/folie-event/public/selections`. Le secret envoyé à l'ouverture se présente
- * ensuite dans l'en-tête `X-Folie-Event-Selection` ; un secret absent ou faux
+ * ensuite dans l'en-tête `X-Folie-Event-Selection-Token` ; un secret absent ou faux
  * répond le même 404 qu'une sélection inconnue.
  *
  * Un code promo se pose sur la sélection, dans le corps (`POST …/:id/promo`) :

@@ -24,7 +24,7 @@ describe('inviter des amis', () => {
     expect(host.querySelector('[data-code]')).toBeNull();
     await click('[data-create-code]');
     const { request, flush } = sentTo(http.expectOne((one) => one.url.endsWith('/table/code')));
-    expect(request.headers.get('x-folie-event-access')).toBe(TOKEN);
+    expect(request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     expect(request.urlWithParams).not.toContain(TOKEN);
     flush({ code: 'ABCD2345' });
     await settled();

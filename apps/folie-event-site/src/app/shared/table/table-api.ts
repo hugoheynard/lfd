@@ -1,14 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type {
-  AnswerFolieEventAllergiesPayload,
-  CelebrateFolieEventPayload,
-  FolieEventGuestLinkView,
-  FolieEventPartyCodeView,
-  FolieEventPartyJoinedView,
-  JoinFolieEventPartyPayload,
-  NameFolieEventGuestPayload,
-  NameMyselfPayload,
+import {
+  type AnswerFolieEventAllergiesPayload,
+  type CelebrateFolieEventPayload,
+  FOLIE_EVENT_GUEST_HEADER,
+  type FolieEventGuestLinkView,
+  type FolieEventPartyCodeView,
+  type FolieEventPartyJoinedView,
+  type JoinFolieEventPartyPayload,
+  type NameFolieEventGuestPayload,
+  type NameMyselfPayload,
 } from '@lfd/folie-event-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -17,10 +18,9 @@ import { accessHeaders, PUBLIC_API } from '../public-api';
 export const TABLE_URL = `${PUBLIC_API}/tickets/table`;
 export const GUEST_URL = `${PUBLIC_API}/guest`;
 
-/** L'en-tête du lien d'un convive : il n'ouvre pas les billets, et l'inverse non plus. */
-const GUEST_HEADER = 'x-folie-event-guest';
-
-export const guestHeaders = (token: string): Record<string, string> => ({ [GUEST_HEADER]: token });
+export const guestHeaders = (token: string): Record<string, string> => ({
+  [FOLIE_EVENT_GUEST_HEADER]: token,
+});
 
 /**
  * Les gestes de la table : ceux de l'acheteur, par le jeton de ses billets, et

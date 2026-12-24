@@ -39,7 +39,7 @@ function tokenOf(header: string | undefined): string | null {
 /**
  * **L'invitation par un lien** (`plan-outils-equipe.md`, § 8), sans compte, sous
  * `/folie-event/public/invitations`. Le jeton voyage dans l'en-tête
- * `X-Folie-Event-Invitation`, jamais dans l'adresse.
+ * `X-Folie-Event-Invitation-Token`, jamais dans l'adresse.
  *
  * Prendre répond `202` sans corps, que la place soit neuve ou déjà prise par
  * cette adresse. Deux seaux, par IP et par adresse, comme l'inscription ; mais

@@ -95,7 +95,7 @@ function open(kept: object | null = { id: 'sel_1', secret: 'mien', keptAt: Date.
 describe('la page d’achat', () => {
   it('envoie le secret dans l’en-tête, jamais dans une adresse', () => {
     const { request } = open().http.expectOne(SELECTION);
-    expect(request.headers.get('x-folie-event-selection')).toBe('mien');
+    expect(request.headers.get('x-folie-event-selection-token')).toBe('mien');
     expect(request.urlWithParams).not.toContain('mien');
   });
 

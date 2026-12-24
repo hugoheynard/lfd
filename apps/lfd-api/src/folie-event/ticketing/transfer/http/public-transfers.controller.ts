@@ -49,7 +49,7 @@ function tokenOf(header: string | undefined): string | null {
  * **Donner et recevoir un billet** (`plan-e6.md`, § 5), sans compte, sous
  * `/folie-event/public`. Le donneur présente le jeton de ses billets, le
  * destinataire celui du lien qu'il a reçu, tous deux dans l'en-tête
- * `X-Folie-Event-Access`. Un jeton absent ou faux, et le billet d'un autre,
+ * `X-Folie-Event-Access-Token`. Un jeton absent ou faux, et le billet d'un autre,
  * répondent le même 404.
  */
 @Controller("public")

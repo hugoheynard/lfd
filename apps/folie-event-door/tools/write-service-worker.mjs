@@ -12,6 +12,8 @@ import ts from 'typescript';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE = join(ROOT, 'src/service-worker/service-worker.ts');
 const WORKER = 'service-worker.js';
+/** Servie à `/` : l'hébergeur renvoie `/index.html` vers elle. */
+const PAGE = 'index.html';
 /** Lus par l'hébergeur, jamais servis. */
 const NOT_SERVED = new Set(['_headers', WORKER]);
 
@@ -26,7 +28,10 @@ export function describeBuild(directory) {
   for (const file of files) {
     hash.update(file).update(readFileSync(join(directory, file)));
   }
-  return { version: hash.digest('hex').slice(0, 16), files: files.map((file) => `/${file}`) };
+  return {
+    version: hash.digest('hex').slice(0, 16),
+    files: files.map((file) => (file === PAGE ? '/' : `/${file}`)),
+  };
 }
 
 export function writeServiceWorker(directory) {
