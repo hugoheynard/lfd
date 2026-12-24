@@ -55,6 +55,14 @@ export class WeekFigures {
     };
   });
 
+  /** Au téléphone, une seule phrase dit ce que chaque carte dit pour elle. */
+  protected readonly caption = computed(() => {
+    const { sales } = this.dashboard();
+    return sales === null
+      ? 'Cette semaine n’a pas commencé.'
+      : `Face à la semaine d’avant${sales.sameHour ? ', à la même heure' : ''}. Encaissé avant remboursement.`;
+  });
+
   /** Les soirées tenues, et la prochaine à partir d'aujourd'hui. */
   protected readonly parties = computed(() => {
     const { sessions, today } = this.dashboard();

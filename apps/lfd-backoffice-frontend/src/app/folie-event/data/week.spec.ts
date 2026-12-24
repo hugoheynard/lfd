@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
-import { daysOf, fillingRate, growthOf, hoursOfSession, shiftedWeek, weekLabel } from './week';
+import {
+  daysOf,
+  fillingRate,
+  growthOf,
+  hoursOfSession,
+  shiftedWeek,
+  shortWeekLabel,
+  weekLabel,
+} from './week';
 
 describe('la semaine à l’écran', () => {
   it('va du lundi au dimanche, jours vides compris', () => {
@@ -21,6 +29,8 @@ describe('la semaine à l’écran', () => {
 
   it('se nomme et se décale, d’une année à l’autre', () => {
     expect(weekLabel('2026-12-28')).toBe('Du 28 décembre au 3 janvier 2027');
+    expect(shortWeekLabel('2026-12-28')).toBe('28 déc. – 3 janv.');
+    expect(shortWeekLabel('2027-01-04')).toBe('4 – 10 janvier');
     expect(shiftedWeek('2026-12-28', 1)).toBe('2027-01-04');
     expect(shiftedWeek('2027-01-04', -1)).toBe('2026-12-28');
   });
@@ -45,7 +55,17 @@ describe('les chiffres', () => {
     // Depuis zéro, « +∞ % » ne veut rien dire.
     [5, 0, 'Rien la semaine d’avant, à la même heure.', 'up'],
   ])('%i face à %i', (current, previous, text, trend) => {
-    expect(growthOf(current, previous, true)).toEqual({ text, trend });
+    expect(growthOf(current, previous, true)).toMatchObject({ text, trend });
+  });
+
+  it('se dit aussi en deux mots, pour le téléphone', () => {
+    const short = (now: number, before: number) => growthOf(now, before, true).short;
+    expect([short(56, 50), short(40, 50), short(5, 5), short(5, 0)]).toEqual([
+      '+12 %',
+      '−20 %',
+      '=',
+      'rien avant',
+    ]);
   });
 
   it('une semaine finie se compare entière', () => {

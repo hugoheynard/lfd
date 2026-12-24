@@ -23,7 +23,7 @@ import {
 import { DashboardService } from '../data/dashboard.service';
 import { headlinerOf } from '../data/headliner';
 import { MinuteClock } from '../data/minute-clock';
-import { daysOf, shiftedWeek, weekLabel } from '../data/week';
+import { daysOf, shiftedWeek, shortWeekLabel, weekLabel } from '../data/week';
 import { WeekCalendar } from '../week-calendar/week-calendar';
 import { WeekFigures } from '../week-figures/week-figures';
 import { WeekHeadliner } from '../week-headliner/week-headliner';
@@ -71,6 +71,10 @@ export class DashboardPage {
   protected readonly week = computed(() => {
     const dashboard = this.dashboard();
     return dashboard === null ? '' : weekLabel(dashboard.weekStartsOn);
+  });
+  protected readonly shortWeek = computed(() => {
+    const dashboard = this.dashboard();
+    return dashboard === null ? '' : shortWeekLabel(dashboard.weekStartsOn);
   });
   protected readonly now = inject(MinuteClock).now;
   protected readonly headliner = computed(() => {

@@ -13,6 +13,9 @@
         [max]="filling().capacity"
         [tone]="filling().tone"
       />
+      <p class="growth short" aria-hidden="true">
+        {{ filling().taken }} / {{ filling().capacity }}
+      </p>
       <p class="note">Paniers en cours compris.</p>
     }
   </article>
@@ -21,7 +24,10 @@
     <h2 class="label">Billets pris</h2>
     @if (tickets(); as held) {
       <p class="value">{{ held.count }}</p>
-      <p class="growth" [attr.data-trend]="held.growth.trend">{{ held.growth.text }}</p>
+      <p class="growth" [attr.data-trend]="held.growth.trend">
+        <span class="long">{{ held.growth.text }}</span>
+        <span class="short" aria-hidden="true">{{ held.growth.short }}</span>
+      </p>
       <ul class="split">
         @for (part of held.parts; track part.label) {
           <li>
@@ -40,7 +46,10 @@
     <h2 class="label">Encaissé</h2>
     @if (collected(); as held) {
       <p class="value">{{ held.amount }}</p>
-      <p class="growth" [attr.data-trend]="held.growth.trend">{{ held.growth.text }}</p>
+      <p class="growth" [attr.data-trend]="held.growth.trend">
+        <span class="long">{{ held.growth.text }}</span>
+        <span class="short" aria-hidden="true">{{ held.growth.short }}</span>
+      </p>
       <p class="note">Avant remboursement.</p>
     } @else {
       <p class="value unknown">—</p>
@@ -48,7 +57,7 @@
     }
   </article>
 
-  <article class="card next" data-next>
+  <article class="card next" [class.warns]="parties().clashes" data-next>
     <h2 class="label">Soirées</h2>
     <p class="value" [class.unknown]="parties().count === 0">{{ parties().count || '—' }}</p>
     @if (parties().next; as next) {
@@ -65,7 +74,8 @@
       <p class="note">Plus rien à venir cette semaine.</p>
     }
     @if (parties().clashes) {
-      <p class="warning">Deux soirées se gênent : voyez « Espace déjà pris ».</p>
+      <p class="warning" data-clashes>Deux soirées se gênent : voyez « Espace déjà pris ».</p>
     }
   </article>
+  <p class="caption" aria-hidden="true">{{ caption() }}</p>
 </section>

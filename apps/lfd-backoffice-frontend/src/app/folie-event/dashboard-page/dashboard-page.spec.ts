@@ -51,6 +51,17 @@ describe('DashboardPage', () => {
     expect(root.querySelector('[aria-current="date"]')?.textContent).toContain('mercredi');
   });
 
+  it('au téléphone, la forme courte double la phrase sans la dire deux fois', async () => {
+    const { root } = await render();
+    const short = root.querySelector('[data-short-week]');
+    expect(short?.textContent).toBe('4 – 10 janvier');
+    expect(short?.getAttribute('aria-hidden')).toBe('true');
+    const growth = root.querySelector('[data-tickets] .growth .short');
+    expect(growth?.textContent).toBe('+12 %');
+    expect(growth?.getAttribute('aria-hidden')).toBe('true');
+    expect(textOf(root, '.caption')).toContain('Encaissé avant remboursement');
+  });
+
   it('met la plus grande soirée en affiche, avec son compte à rebours', async () => {
     const course = weekSession({ sessionId: 's_2', title: 'Cours de sport', capacity: 30 });
     const { root } = await render(

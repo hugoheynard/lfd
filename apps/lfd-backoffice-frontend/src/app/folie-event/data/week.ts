@@ -13,6 +13,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 };
 /** « 4 janvier » */
 export const dayAndMonth = format({ day: 'numeric', month: 'long' });
+const shortDay = format({ day: 'numeric', month: 'short' });
 const fullDay = format({ day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Une colonne du calendrier. */
@@ -48,6 +49,14 @@ export function weekLabel(weekStartsOn: string): string {
   return `Du ${dayAndMonth(weekStartsOn)} au ${fullDay(addDays(weekStartsOn, WEEK_DAYS - 1))}`;
 }
 
+/** « 21 – 27 décembre », « 28 déc. – 3 janv. » : elle tient entre deux flèches, au téléphone. */
+export function shortWeekLabel(weekStartsOn: string): string {
+  const last = addDays(weekStartsOn, WEEK_DAYS - 1);
+  return weekStartsOn.slice(0, 7) === last.slice(0, 7)
+    ? `${Number(weekStartsOn.slice(8))} – ${dayAndMonth(last)}`
+    : `${shortDay(weekStartsOn)} – ${shortDay(last)}`;
+}
+
 export function shiftedWeek(weekStartsOn: string, weeks: number): string {
   return addDays(weekStartsOn, weeks * WEEK_DAYS);
 }
@@ -66,6 +75,8 @@ export function fillingRate(taken: number, capacity: number): number | null {
 export type Trend = 'up' | 'down' | 'flat';
 
 export interface Growth {
+  /** « +12 % », « = » : la phrase, quand la place manque. */
+  readonly short: string;
   readonly text: string;
   readonly trend: Trend;
 }
@@ -74,18 +85,20 @@ export interface Growth {
 export function growthOf(current: number, previous: number, sameHour: boolean): Growth {
   const before = `la semaine d’avant${sameHour ? ', à la même heure' : ''}.`;
   if (current === previous) {
-    return { text: `Autant que ${before}`, trend: 'flat' };
+    return { short: '=', text: `Autant que ${before}`, trend: 'flat' };
   }
   // Depuis zéro, aucun pourcentage ne veut rien dire.
   if (previous === 0) {
-    return { text: `Rien ${before}`, trend: 'up' };
+    return { short: 'rien avant', text: `Rien ${before}`, trend: 'up' };
   }
   const change = Math.round(((current - previous) * PERCENT) / previous);
   if (change === 0) {
-    return { text: `À peu près autant que ${before}`, trend: 'flat' };
+    return { short: '=', text: `À peu près autant que ${before}`, trend: 'flat' };
   }
+  const short = `${change > 0 ? '+' : '−'}${Math.abs(change)} %`;
   return {
-    text: `${change > 0 ? '+' : '−'}${Math.abs(change)} % par rapport à ${before}`,
+    short,
+    text: `${short} par rapport à ${before}`,
     trend: change > 0 ? 'up' : 'down',
   };
 }
