@@ -5,7 +5,7 @@ import type { FolieEventLanguage } from "./tickets.js";
  * L'en-tête du jeton d'une invitation. Le lien le porte dans son fragment
  * (`…/billets/invitation#<jeton>`), que le navigateur n'envoie jamais.
  */
-export const FOLIE_EVENT_INVITATION_HEADER = "x-folie-event-invitation";
+export const FOLIE_EVENT_INVITATION_HEADER = "x-folie-event-invitation-token";
 
 /** Ce qu'un lien d'invitation ouvre (`documentation/folie-event/plan-outils-equipe.md`, § 8). */
 export interface FolieEventPublicInvitationView {

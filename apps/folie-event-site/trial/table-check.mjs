@@ -19,8 +19,8 @@ export async function askPersonalPages(origin, check) {
     const plain = await read();
     const holding = await read({
       headers: {
-        'x-folie-event-access': BUYER,
-        'x-folie-event-guest': 'convive-table-1-1',
+        'x-folie-event-access-token': BUYER,
+        'x-folie-event-guest-token': 'convive-table-1-1',
         cookie: `jeton=${BUYER}`,
       },
     });

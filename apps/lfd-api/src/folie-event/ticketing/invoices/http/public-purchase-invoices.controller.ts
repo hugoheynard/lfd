@@ -25,7 +25,7 @@ const MINUTE_MS = 60_000;
 /**
  * **La facture d'un achat, par « mes billets »** (`plan-e5.md`, § 12.5) —
  * `GET /folie-event/public/tickets/invoice`, le jeton du lien d'accès dans
- * l'en-tête `X-Folie-Event-Access`. Un jeton absent ou faux, ou qui n'ouvre
+ * l'en-tête `X-Folie-Event-Access-Token`. Un jeton absent ou faux, ou qui n'ouvre
  * pas une commande facturée : le même 404.
  */
 @Controller("public/tickets")

@@ -44,8 +44,8 @@ describe('la page d’un convive', () => {
 
   it('se lit par l’en-tête du convive : le jeton n’est dans aucune adresse', () => {
     const { request } = open(TOKEN).http.expectOne(API);
-    expect(request.headers.get('x-folie-event-guest')).toBe(TOKEN);
-    expect(request.headers.has('x-folie-event-access')).toBe(false);
+    expect(request.headers.get('x-folie-event-guest-token')).toBe(TOKEN);
+    expect(request.headers.has('x-folie-event-access-token')).toBe(false);
     expect(request.urlWithParams).not.toContain(TOKEN);
   });
 

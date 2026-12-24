@@ -52,8 +52,11 @@ export type FolieEventLanguage = "fr" | "en";
  * L'en-tête du jeton d'accès. Le lien le porte dans son fragment
  * (`…/billets#<jeton>`), que le navigateur n'envoie jamais : l'écran le lit et
  * le pose ici. Jamais dans l'adresse, donc jamais dans un journal.
+ *
+ * 🔴 Le nom de tout en-tête secret contient `token` : c'est à ce mot que les
+ * journaux de Cloudflare reconnaissent une valeur à masquer.
  */
-export const FOLIE_EVENT_ACCESS_HEADER = "x-folie-event-access";
+export const FOLIE_EVENT_ACCESS_HEADER = "x-folie-event-access-token";
 
 /** S'inscrire à une soirée gratuite (`plan-e2.md`, § 5.2). */
 export interface FolieEventRegistrationPayload {

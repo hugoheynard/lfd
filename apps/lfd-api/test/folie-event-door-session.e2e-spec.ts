@@ -36,7 +36,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 const ADMIN_SUB = "staff-e2e";
 const DOOR = "/folie-event/door";
-const DOOR_HEADER = "x-folie-event-door";
+const DOOR_HEADER = "x-folie-event-door-token";
 /** Le temps laissé à une écriture bloquée pour prouver qu'elle attend. */
 const BLOCKED_MS = 400;
 

@@ -23,7 +23,7 @@ describe('DoorApi', () => {
   it('porte le jeton dans l’en-tête, jamais dans l’adresse, et apprend l’heure du serveur', async () => {
     const reading = api.changes('door-a.secret', '4');
     const { request, flush } = bound(http.expectOne(CHANGES));
-    expect(request.headers.get('x-folie-event-door')).toBe('door-a.secret');
+    expect(request.headers.get('x-folie-event-door-token')).toBe('door-a.secret');
     expect(request.urlWithParams).not.toContain('secret');
     const body = { ticketTypes: [], tickets: [], passages: [], cursor: '4', complete: true };
     flush(body, { headers: { Date: new Date(Date.now() + HOUR_MS).toUTCString() } });

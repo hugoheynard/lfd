@@ -197,7 +197,7 @@ export function buyer(ctx: E2eContext, bookingRef: string) {
 /** Le convive, par son lien : `guest(token)("put", "/name")`. */
 export function guest(ctx: E2eContext, token: string) {
   return (verb: Verb, path = "") =>
-    asPublic(ctx, verb, `${GUEST}${path}`, "X-Folie-Event-Guest", token);
+    asPublic(ctx, verb, `${GUEST}${path}`, "X-Folie-Event-Guest-Token", token);
 }
 
 /** Refait le lien d'un convive, comme l'acheteur. */

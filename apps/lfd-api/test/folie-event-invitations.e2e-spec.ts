@@ -33,7 +33,7 @@ import {
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 
 const INVITATIONS = "/folie-event/public/invitations";
-const HEADER = "x-folie-event-invitation";
+const HEADER = "x-folie-event-invitation-token";
 const HOUR_MS = 60 * 60 * 1000;
 const clock = new FixedClock(new Date());
 let ctx: E2eContext;

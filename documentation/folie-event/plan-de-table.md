@@ -439,18 +439,18 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 `apps/lfd-api/src/folie-event/ticketing/seating/`. Contrats :
 `packages/folie-event-contracts/src/table.ts`.
 
-| Route (sous `/folie-event`)                      | Qui                                 | Ce qu'elle fait                                        |
-| ------------------------------------------------ | ----------------------------------- | ------------------------------------------------------ |
-| `GET public/tickets/table`                       | l'acheteur (`x-folie-event-access`) | sa table ; 404 sans plan ouvert                        |
-| `POST public/tickets/table/code`                 | l'acheteur                          | son code, toujours le même                             |
-| `POST public/tickets/table/join`                 | l'acheteur                          | entrer un code ; 5 essais par minute et par adresse IP |
-| `PUT`, `DELETE public/tickets/table/celebration` | l'acheteur                          | ce qu'il fête                                          |
-| `PUT public/tickets/:ticketId/attendee`          | l'acheteur                          | dire qui vient, à table ou non                         |
-| `POST public/tickets/:ticketId/guest-link`       | l'acheteur                          | le lien du convive ; le précédent meurt                |
-| `GET public/guest`                               | le convive (`x-folie-event-guest`)  | sa page                                                |
-| `PUT public/guest/name`                          | le convive                          | son nom ; sa réponse reste                             |
-| `PUT`, `DELETE public/guest/allergies`           | le convive                          | sa réponse                                             |
-| `GET door/tables`                                | le téléphone de porte               | par billet, une table et une place                     |
+| Route (sous `/folie-event`)                      | Qui                                       | Ce qu'elle fait                                        |
+| ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------ |
+| `GET public/tickets/table`                       | l'acheteur (`x-folie-event-access-token`) | sa table ; 404 sans plan ouvert                        |
+| `POST public/tickets/table/code`                 | l'acheteur                                | son code, toujours le même                             |
+| `POST public/tickets/table/join`                 | l'acheteur                                | entrer un code ; 5 essais par minute et par adresse IP |
+| `PUT`, `DELETE public/tickets/table/celebration` | l'acheteur                                | ce qu'il fête                                          |
+| `PUT public/tickets/:ticketId/attendee`          | l'acheteur                                | dire qui vient, à table ou non                         |
+| `POST public/tickets/:ticketId/guest-link`       | l'acheteur                                | le lien du convive ; le précédent meurt                |
+| `GET public/guest`                               | le convive (`x-folie-event-guest-token`)  | sa page                                                |
+| `PUT public/guest/name`                          | le convive                                | son nom ; sa réponse reste                             |
+| `PUT`, `DELETE public/guest/allergies`           | le convive                                | sa réponse                                             |
+| `GET door/tables`                                | le téléphone de porte                     | par billet, une table et une place                     |
 
 | Route (sous `/seating`)            | Droit                 | Ce qu'elle fait                                    |
 | ---------------------------------- | --------------------- | -------------------------------------------------- |

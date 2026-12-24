@@ -6,7 +6,7 @@ import { PUBLIC, type ReadyEvent } from "./folie-event-seats-scene.js";
 
 /** La scène des inscriptions de Folie Event : s'inscrire comme le public, relire ce qui est en base. */
 export const TICKETS = "/folie-event/public/tickets";
-export const ACCESS_HEADER = "X-Folie-Event-Access";
+export const ACCESS_HEADER = "X-Folie-Event-Access-Token";
 
 let visitors = 0;
 

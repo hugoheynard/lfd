@@ -37,7 +37,7 @@ import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 const SELECTIONS = "/folie-event/public/selections";
 const SWEEP = "/folie-event/admin/selections/sweep";
-const SECRET_HEADER = "X-Folie-Event-Selection";
+const SECRET_HEADER = "X-Folie-Event-Selection-Token";
 const MINUTE_MS = 60_000;
 /** La durée de garde d'un événement neuf. */
 const HOLD_MINUTES = 10;

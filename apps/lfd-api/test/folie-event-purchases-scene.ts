@@ -21,7 +21,7 @@ import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 export const newSecret = (): string => randomBytes(32).toString("base64url");
 
 export const SELECTIONS = "/folie-event/public/selections";
-export const SECRET_HEADER = "X-Folie-Event-Selection";
+export const SECRET_HEADER = "X-Folie-Event-Selection-Token";
 export const SWEEP = "/folie-event/admin/selections/sweep";
 const MINUTE_MS = 60_000;
 /** La durée de garde des événements de ces suites, et la grâce du paiement (§ 13, point 1). */

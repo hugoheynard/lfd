@@ -1,8 +1,9 @@
-import type {
-  FolieEventGuestLinkView,
-  FolieEventPartyCodeView,
-  FolieEventPartyJoinedView,
-  FolieEventTableView,
+import {
+  FOLIE_EVENT_ACCESS_HEADER,
+  type FolieEventGuestLinkView,
+  type FolieEventPartyCodeView,
+  type FolieEventPartyJoinedView,
+  type FolieEventTableView,
 } from "@lfd/folie-event-contracts";
 import {
   Body,
@@ -44,8 +45,6 @@ import {
   type NameGuestBody,
 } from "./table-payloads.js";
 
-/** L'en-tête du jeton d'accès, le même que « mes billets » : jamais dans l'adresse. */
-const ACCESS_HEADER = "x-folie-event-access";
 /** Par IP : de quoi préparer sa table, pas de quoi essayer des jetons. */
 const REQUESTS_PER_IP = 30;
 /** Par IP : de quoi se reprendre, pas de quoi essayer des codes. */
@@ -54,7 +53,7 @@ const MINUTE_MS = 60_000;
 
 /**
  * **La table de l'acheteur** (`plan-de-table.md`, § 4, § 5 et § 10), sans compte : le
- * jeton de ses billets dans l'en-tête `X-Folie-Event-Access`. Un jeton absent ou
+ * jeton de ses billets dans l'en-tête `X-Folie-Event-Access-Token`. Un jeton absent ou
  * faux, et le billet d'une autre commande, répondent le même 404.
  */
 @Controller("public/tickets")
@@ -71,7 +70,9 @@ export class PublicTableController {
   /** 404 aussi quand la soirée n'a pas de plan : l'écran ne montre alors rien. */
   @Get("table")
   @Header("Cache-Control", "no-store")
-  table(@Headers(ACCESS_HEADER) access: string | undefined): Promise<FolieEventTableView> {
+  table(
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
+  ): Promise<FolieEventTableView> {
     return this.queries.execute<GetMyTableQuery, FolieEventTableView>(
       new GetMyTableQuery(headerToken(access)),
     );
@@ -81,7 +82,9 @@ export class PublicTableController {
   @HttpCode(HttpStatus.OK)
   @Header("Cache-Control", "no-store")
   @Idempotent("par nature : un code par réservation (clé primaire) ; redemandé, il est relu")
-  code(@Headers(ACCESS_HEADER) access: string | undefined): Promise<FolieEventPartyCodeView> {
+  code(
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
+  ): Promise<FolieEventPartyCodeView> {
     return this.commands.execute<CreatePartyCodeCommand, FolieEventPartyCodeView>(
       new CreatePartyCodeCommand(headerToken(access)),
     );
@@ -95,7 +98,7 @@ export class PublicTableController {
     "par nature : déjà réunies, ou la même demande déjà en attente (unicité partielle en SQL), rien ne s'écrit",
   )
   join(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Body(new ZodBody(joinPartySchema)) { code }: JoinPartyBody,
   ): Promise<FolieEventPartyJoinedView> {
     return this.commands.execute<JoinPartyCommand, FolieEventPartyJoinedView>(
@@ -108,7 +111,7 @@ export class PublicTableController {
   @Header("Cache-Control", "no-store")
   @Idempotent("pose une célébration : rejouée, la même ne s'écrit pas")
   async celebrate(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Body(new ZodBody(celebrateSchema)) body: CelebrateBody,
   ): Promise<void> {
     await this.commands.execute<CelebrateBookingCommand, void>(
@@ -120,7 +123,9 @@ export class PublicTableController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Header("Cache-Control", "no-store")
   @Idempotent("efface une célébration : déjà effacée, rien ne s'écrit")
-  async eraseCelebration(@Headers(ACCESS_HEADER) access: string | undefined): Promise<void> {
+  async eraseCelebration(
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
+  ): Promise<void> {
     await this.commands.execute<EraseBookingCelebrationCommand, void>(
       new EraseBookingCelebrationCommand(headerToken(access)),
     );
@@ -132,7 +137,7 @@ export class PublicTableController {
   @Header("Cache-Control", "no-store")
   @Idempotent("pose une valeur : rejouée, la même personne ne s'écrit ni ne se journalise")
   async nameGuest(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Param("ticketId") ticketId: string,
     @Body(new ZodBody(nameGuestSchema)) body: NameGuestBody,
   ): Promise<void> {
@@ -149,7 +154,7 @@ export class PublicTableController {
     "par nature : un seul lien vit par billet (`guest_link_rev`) ; rejoué, le lien rendu remplace celui d'avant, et rien ne s'ajoute",
   )
   renewLink(
-    @Headers(ACCESS_HEADER) access: string | undefined,
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Param("ticketId") ticketId: string,
   ): Promise<FolieEventGuestLinkView> {
     return this.commands.execute<RenewGuestLinkCommand, FolieEventGuestLinkView>(

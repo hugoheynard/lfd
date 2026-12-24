@@ -39,7 +39,7 @@ async function open(
   const http = TestBed.inject(HttpTestingController);
   if (invitation !== null) {
     const read = http.expectOne(API);
-    expect(read.request.headers.get('x-folie-event-invitation')).toBe(TOKEN);
+    expect(read.request.headers.get('x-folie-event-invitation-token')).toBe(TOKEN);
     read.flush(invitation);
     await fixture.whenStable();
   }

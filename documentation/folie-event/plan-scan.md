@@ -2,8 +2,7 @@
 
 > **État** (2026-12-23) : **bâtie** sur `feat/folie-event`, `apps/folie-event-door`. Rien n'est en
 > ligne. Contredit par `vitruve` avant d'être bâtie (quatre points bloquants), ses objections sont
-> dans le texte. 🔴 **Un défaut à corriger avant la mise en ligne** : chez Cloudflare, la porte ne se rouvre pas après
-> la première visite ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md), § 3). Reste **l'essai de nuit**, sur un iPhone et un Android, avant la première soirée.
+> dans le texte. Reste **l'essai de nuit**, sur un iPhone et un Android, avant la première soirée.
 
 # Partie 1 — L'explication simple
 
@@ -68,7 +67,7 @@ IndexedDB, base `folie-event-door` : `access` (jeton, porte, `scanUntil`, `depos
 - **Une séance à la fois** par téléphone. « **Rendre ce téléphone** » envoie, puis efface tout,
   à tout moment ; s'il reste des passages, il dit combien seront perdus et demande de confirmer.
 - **Un seul onglet** : un verrou (`navigator.locks`) ; le second onglet le dit et s'arrête.
-- **Le jeton** ne va que dans l'en-tête `x-folie-event-door`, jamais dans une adresse ni un journal.
+- **Le jeton** ne va que dans l'en-tête `x-folie-event-door-token`, jamais dans une adresse ni un journal.
 - Sur iPhone, l'application installée et Safari ont **deux stockages** : l'écran d'ouverture
   demande d'installer avant d'ouvrir l'accès.
 
@@ -175,7 +174,7 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 ## 7. Ce qui est éprouvé
 
 - **Unitaires** : `judge`, le moteur d'envoi, l'horloge, le QR tenu, l'effacement.
-- **`trial/check.mjs`**, dans Chromium et WebKit en CI : l'application construite, sa politique
+- **`trial/check.mjs`**, dans Chromium et WebKit en CI, sous le serveur de fichiers de Cloudflare : l'application construite, sa politique
   de contenu, une API d'essai qui signe de vrais QR. Sous Chromium, une **fausse caméra** montre
   un vrai QR. Réseau coupé puis rendu ; rechargée hors réseau ; liste rechargée entre deux scans ; accès fini hors réseau ; réponse
   perdue ; version neuve pendant une séance ; axe sur chaque écran.

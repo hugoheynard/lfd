@@ -1,6 +1,6 @@
 # La mise en ligne de Folie Event
 
-> 📝 **Plan, 2026-12-24. Rien n'est bâti, rien n'est déployé.** Il dit dans quel ordre ouvrir la
+> 📝 **Plan, 2026-12-24. Seul ML0 (§ 3) est bâti ; rien n'est déployé.** Il dit dans quel ordre ouvrir la
 > porte, le site gratuit, puis la vente, et comment refermer chaque étape. Les adresses, réglages
 > Cloudflare, secrets et poussées vers `main` sont à Hugo. Contredit par `vitruve` le 2026-12-24 ; ses
 > objections (trois bloquantes) sont dans le texte.
@@ -81,28 +81,20 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 - **Tests** : chaque hôte contre chaque surface, casse et encodage compris ; la boutique et le
   back-office inchangés, sans toucher à leurs specs.
 
-## 3. À corriger avant de déployer
+## 3. Corrigé avant de déployer (lot ML0, 2026-12-24)
 
-1. 🔴 **La porte ne se rouvre pas une fois en ligne.** Le service worker garde l'adresse « /index.html » ;
-   Cloudflare répond à cette adresse par un renvoi vers `/`, et un navigateur refuse une page gardée
-   qui vient d'un renvoi. **Constaté le 2026-12-24 sous `wrangler dev`** : au premier rechargement,
-   page d'erreur dans Chromium et dans WebKit. L'essai de la porte ne le voit pas, son serveur
-   répond 200. Garder `/`, et faire tourner `trial/check.mjs` **sous `wrangler dev`**.
-2. **Une page servie à la place d'un fichier.** Le même essai rend une adresse « .js » qui n'existe pas en 200, en HTML, gardé
-   un an : pendant un déploiement, le service worker garderait une page comme du code.
-   L'application n'a qu'une adresse : `not_found_handling: "none"`, et un fichier absent rend 404.
-3. **Les liens secrets dans les journaux.** Cloudflare masque un en-tête quand son nom contient
-   `auth`, `key`, `secret`, `token` ou `jwt`
-   ([doc](https://developers.cloudflare.com/workers/runtime-apis/handlers/tail/), lue ce jour). Nos
-   quatre en-têtes n'en contiennent aucun, et le Worker de l'API journalise ses appels. On ajoute
-   `-token` à `x-folie-event-access`, `-selection`, `-invitation` et `-door`. Rien n'est en ligne, le
-   renommage est gratuit. ⚠️ `public-table.controller.ts` recopie le premier **en dur** : le brancher
-   sur la constante. Restent les specs, les essais et trois plans qui l'écrivent. À vérifier dans les
-   journaux à l'étape 2, avec un faux jeton.
-4. **Les journaux des deux Workers** : `observability.enabled` manque ; sans lui, un rendu raté du
-   site ne laisse aucune trace.
-5. **La configuration de la porte sous test**, comme celle du site : aucune adresse publique, aucune
-   liaison.
+1. **La porte se rouvre.** Cloudflare renvoie « /index.html » vers « / », et un navigateur refuse une
+   page gardée qui vient d'un renvoi : le service worker garde donc « / ».
+2. **Un fichier absent rend 404**, jamais la page (`not_found_handling: "none"`) : le service worker
+   la garderait comme du code.
+3. **L'essai de la porte tourne sous `wrangler dev`**, avec la vraie configuration
+   (`trial/hosting.mjs`) : un serveur écrit à la main ne répond pas comme Cloudflare.
+4. **Les cinq en-têtes qui portent un secret contiennent `token`** : c'est à ce mot que Cloudflare
+   masque leur valeur dans ses journaux
+   ([doc](https://developers.cloudflare.com/workers/runtime-apis/handlers/tail/)). Un test le tient.
+   ⚠️ À vérifier dans les journaux à l'étape 2, avec un faux jeton.
+5. **Les deux Workers journalisent** (`observability`), et un test tient la configuration de la porte :
+   ni adresse publique, ni liaison.
 
 ## 4. Les étapes
 
@@ -232,7 +224,7 @@ renomme pas.**
 
 | Lot | Contenu                                                           | Dépend de         |
 | --- | ----------------------------------------------------------------- | ----------------- |
-| ML0 | Les corrections du § 3                                            | rien              |
+| ML0 | ✅ Les corrections du § 3                                         | rien              |
 | ML1 | Passerelle : la fermeture (§ 2), sur une branche tirée de `dev`   | rien              |
 | ML2 | Fusion de `dev`, lecture des migrations, essai du retour, étape 1 | ML0, ML1 en ligne |
 | ML3 | Porte : workflow, hôte, vérifications, essai de nuit              | ML2               |

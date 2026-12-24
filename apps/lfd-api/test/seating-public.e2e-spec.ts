@@ -218,7 +218,7 @@ describe("le lien d'un convive", () => {
     ]);
     expect(page.text).not.toMatch(/Dupont|registration|"qr"/u);
     const asBuyer = ctx.http().get("/folie-event/public/tickets");
-    await asBuyer.set("X-Folie-Event-Access", token).expect(404);
+    await asBuyer.set("X-Folie-Event-Access-Token", token).expect(404);
     await guest(ctx, token.replace(first, second))("get").expect(404);
     await guest(ctx, "faux")("get").expect(404);
     const martin = await booked(ctx, event, "Martin", 1);

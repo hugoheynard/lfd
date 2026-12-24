@@ -144,7 +144,7 @@ function join({ code }: JoinFolieEventPartyPayload): Response {
 }
 
 async function guestPage(request: Request, path: string): Promise<Response> {
-  const token = request.headers.get('x-folie-event-guest');
+  const token = request.headers.get('x-folie-event-guest-token');
   if (token === ERASE_ONLY) {
     state.erased ||= request.method === 'DELETE';
     return path === '' ? json(eraseOnly()) : done();

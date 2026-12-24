@@ -11,6 +11,7 @@ export type {
   FolieEventPublicVenueView,
   FolieEventPublicPartnerView,
 } from "./public-event.js";
+export { FOLIE_EVENT_GUEST_HEADER } from "./table.js";
 export type {
   AnswerFolieEventAllergiesPayload,
   CelebrateFolieEventPayload,

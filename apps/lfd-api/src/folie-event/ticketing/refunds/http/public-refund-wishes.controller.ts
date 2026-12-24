@@ -28,7 +28,7 @@ function tokenOf(header: string | undefined): string | null {
 /**
  * **Demander le remboursement d'un billet payé** (`plan-e5.md`, § 12.2 q3,
  * § 12.5), sans compte : le jeton du lien « mes billets » dans l'en-tête
- * `X-Folie-Event-Access`. Un jeton absent ou faux, et le billet d'une autre
+ * `X-Folie-Event-Access-Token`. Un jeton absent ou faux, et le billet d'une autre
  * commande, répondent le même 404. La demande attend qu'une personne la
  * valide : rien ne se rembourse ici.
  */

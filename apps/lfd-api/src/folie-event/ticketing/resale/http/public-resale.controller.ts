@@ -39,7 +39,7 @@ function tokenOf(header: string | undefined): string | null {
 
 /**
  * **Mettre son billet en vente, et le retirer** (`plan-e6.md`, § 6.2), sans
- * compte, par le jeton de « mes billets » dans l'en-tête `X-Folie-Event-Access`.
+ * compte, par le jeton de « mes billets » dans l'en-tête `X-Folie-Event-Access-Token`.
  * Un jeton absent ou faux, et le billet d'un autre, répondent le même 404.
  */
 @Controller("public/tickets/:ticketId/resale")
