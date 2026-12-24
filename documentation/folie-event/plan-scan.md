@@ -45,6 +45,10 @@ flowchart LR
 - Les noms s'effacent à la fin, **si l'application est ouverte**, sinon à sa prochaine
   ouverture. Avant de rendre un téléphone prêté : « Rendre ce téléphone », qui efface tout.
 
+**Pourquoi pas un onglet du back-office ?** Ce sont surtout des renforts qui scannent (Hugo,
+2026-12-24) : ils n'ont pas de compte, le réseau peut tomber, et un téléphone prêté ne doit ouvrir
+que la liste d'une soirée. Le responsable, lui, ouvre les accès et suit le compteur au back-office.
+
 # Partie 2 — La technique
 
 ## 1. Les choix, tranchés
