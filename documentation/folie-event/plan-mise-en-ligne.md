@@ -43,17 +43,17 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 
 ## 1. Ce qui existe, ouvert le 2026-12-24
 
-| Fait                                                                                                                                                                               | Où                                              | Conséquence                                                      |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
-| La branche a 47 migrations que `dev` n'a pas, plus 8 sur `feat/folie-event-seating` au 2026-12-24 ; `dev` a 7 commits qu'elle n'a pas ; conflit sur `sentry-options.ts` et sa spec | `git diff`, `git merge-tree`                    | la version de `dev` l'emporte sur Sentry : elle est plus stricte |
-| **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd`                                                  | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                    |
-| La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                                                                         | `gateway/src/routes.ts`                         | une table par hôte                                               |
-| `wrangler` résout chaque liaison à la publication                                                                                                                                  | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme            |
-| `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                                                                            | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX              |
-| Les clés des billets sont absentes de GitHub ; `FOLIE_EVENT_SITE_URL` **y est déjà**                                                                                               | `gh secret list`, `gh variable list`            | l'ôter avant l'étape 1, sinon les e-mails mènent à un site fermé |
-| Un seul compte de carte, `lfc-stripe`                                                                                                                                              | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                     |
-| Pas de page d'accueil ni de pages légales : `/` répond 404                                                                                                                         | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                          |
-| La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                                                                 | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort             |
+| Fait                                                                                                                                                                                | Où                                              | Conséquence                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
+| La branche a 47 migrations que `dev` n'a pas, plus 11 sur `feat/folie-event-seating` au 2026-12-24 ; `dev` a 7 commits qu'elle n'a pas ; conflit sur `sentry-options.ts` et sa spec | `git diff`, `git merge-tree`                    | la version de `dev` l'emporte sur Sentry : elle est plus stricte |
+| **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd`                                                   | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                    |
+| La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                                                                          | `gateway/src/routes.ts`                         | une table par hôte                                               |
+| `wrangler` résout chaque liaison à la publication                                                                                                                                   | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme            |
+| `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                                                                             | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX              |
+| Les clés des billets sont absentes de GitHub ; `FOLIE_EVENT_SITE_URL` **y est déjà**                                                                                                | `gh secret list`, `gh variable list`            | l'ôter avant l'étape 1, sinon les e-mails mènent à un site fermé |
+| Un seul compte de carte, `lfc-stripe`                                                                                                                                               | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                     |
+| Pas de page d'accueil ni de pages légales : `/` répond 404                                                                                                                          | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                          |
+| La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                                                                  | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort             |
 
 ## 2. La passerelle : une table par hôte
 
@@ -142,7 +142,11 @@ peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
 5. Vérifier **par l'adresse publique** : la page et ses en-têtes de sécurité ;
    le service worker à la version construite ; un fichier absent en 404 ; une ouverture avec un
    faux code en 404 **de l'API** ; `/api/lfd/admin/companies` en 404 **de la passerelle**.
-6. Mesurer la limite du bord avec 400 lectures en une minute depuis une seule adresse, et corriger
+6. **Hugo** : poser la variable GitHub `FOLIE_EVENT_DOOR_URL` (`https://porte.folie-events.com`), puis
+   relancer le déploiement du back-office, qui la lit à la construction. Le bouton « Scanner »
+   paraît alors ; avant, il mènerait à une adresse fermée. Sur iPhone, il ouvre la porte dans Safari,
+   pas dans l'application installée (`plan-scan.md`) : l'essayer des deux façons.
+7. Mesurer la limite du bord avec 400 lectures en une minute depuis une seule adresse, et corriger
    la doc qui a tort (§ 1). Pas depuis le wifi de l'équipe : la limite compte toutes les routes, le
    back-office y serait coupé une minute. Active, elle borne à vingt-cinq téléphones derrière un même wifi.
 
