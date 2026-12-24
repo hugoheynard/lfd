@@ -116,4 +116,42 @@ describe('EventSpacesCard', () => {
     expect(card.canSave()).toBe(false);
     expect(root.querySelector('[data-save]')).toBeNull();
   });
+
+  it('compare les billets pris aux espaces cochés, et propose ceux qu’il faut', async () => {
+    const [ground, atelier] = spaceChoice().spaces;
+    if (ground === undefined || atelier === undefined) {
+      throw new RangeError('deux espaces attendus');
+    }
+    const cellar = { ...atelier, id: 'cellar', name: 'La Cave', maxAttendance: 60 };
+    const need = (root: HTMLElement) => root.querySelector('[data-need]');
+
+    const fits = await render(spaceChoice({ sold: 120 }));
+    expect(need(fits.root)?.textContent).toContain('120 billets pris : Folie Ground suffit (120)');
+    expect(fits.root.querySelector('[data-assign]')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const short = await render(spaceChoice({ sold: 121, spaces: [ground, atelier, cellar] }));
+    expect(need(short.root)?.getAttribute('data-need')).toBe('short');
+    const assign = short.root.querySelector<HTMLButtonElement>('[data-assign]');
+    expect(assign?.textContent).toContain('Attribuer Folie Ground et La Cave (180)');
+    assign?.click();
+    await short.refresh();
+    expect(short.choose).toHaveBeenCalledExactlyOnceWith(HOLDER, {
+      spaceIds: ['ground', 'cellar'],
+      version: 4,
+    });
+  });
+
+  it('sans espace, dit que la vente continue ; un récurrent, ou rien de vendu, ne compare rien', async () => {
+    const spaces = spaceChoice().spaces.map((space) => ({ ...space, chosen: false }));
+    const open = await render(spaceChoice({ sold: 96, spaces }));
+    expect(open.root.querySelector('[data-need]')?.textContent).toContain('espaces à attribuer');
+    expect(open.root.querySelector('[data-assign]')?.textContent).toContain('Folie Ground (120)');
+    TestBed.resetTestingModule();
+    const unsold = await render(spaceChoice({ sold: 0 }));
+    expect(unsold.root.querySelector('[data-need]')).toBeNull();
+    TestBed.resetTestingModule();
+    const recurring = await render(spaceChoice({ sold: null }));
+    expect(recurring.root.querySelector('[data-need]')).toBeNull();
+  });
 });

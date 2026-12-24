@@ -80,6 +80,18 @@ export class WeekSessionCard {
     const { spaces, venueName } = this.session();
     return spaces.length > 0 ? spaces.join(', ') : venueName;
   });
+  /** Tant qu'on vend et que ce n'est pas fini : après, plus rien à attribuer. */
+  protected readonly spaceWarning = computed(() => {
+    const { spaceFit } = this.session();
+    if (!this.fills() || this.past()) {
+      return null;
+    }
+    return spaceFit === 'short'
+      ? 'Salle trop petite'
+      : spaceFit === 'unassigned'
+        ? 'Espaces à attribuer'
+        : null;
+  });
   protected readonly full = computed(() => isFull(this.session()));
   protected readonly past = computed(() => isOver(this.session(), this.now()));
   /** Passé, un brouillon n'a plus rien à publier. */

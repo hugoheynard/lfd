@@ -2,6 +2,13 @@ import type { FolieEventEventStatus } from "./event.js";
 
 /** La première page de Folie Event (`tableau-de-bord.md`), telle que `GET …/admin/dashboard` la rend. */
 
+/**
+ * Les espaces attribués face aux billets vendus. `short` : ils ne suffisent plus ;
+ * `unassigned` : aucun, alors que le lieu en a ; `unknown` : une jauge manque, ou le lieu
+ * n'a pas d'espace.
+ */
+export type FolieEventSpaceFit = "fits" | "short" | "unassigned" | "unknown";
+
 /** Une soirée de la semaine, avec de quoi la reconnaître. */
 export interface FolieEventWeekSessionView {
   readonly sessionId: string;
@@ -20,6 +27,7 @@ export interface FolieEventWeekSessionView {
   readonly spaces: readonly string[];
   /** Une autre soirée se tient au même endroit à la même heure. */
   readonly clashes: boolean;
+  readonly spaceFit: FolieEventSpaceFit;
   /** L'équipe l'a mise en avant : elle prend la grande affiche. */
   readonly featured: boolean;
   /** Déclarée complète par l'équipe, même s'il reste des places. */

@@ -21,16 +21,21 @@ export class ResolvedEventSpaces extends EventSpaces {
     legalEntityIds: readonly string[],
   ): Promise<ReadonlyMap<string, readonly EventSpace[]>> {
     const holders = eventIds.map((id) => ({ type: "event" as const, id }));
-    const held = (await this.holders.of(holders, legalEntityIds)).filter(
-      ({ own, recurring }) => (own ?? recurring ?? []).length > 0,
-    );
+    const held = await this.holders.of(holders, legalEntityIds);
     const venues = [...new Set(held.flatMap(({ venueId }) => venueId ?? []))];
-    const spaces = await this.spaces.in(VENUE_SUBJECT, venues);
+    const spaces = venues.length === 0 ? [] : await this.spaces.in(VENUE_SUBJECT, venues);
     return new Map(
-      held.map(({ holder, venueId, own, recurring }) => {
+      held.flatMap(({ holder, venueId, own, recurring }) => {
         const ofVenue = spaces.filter(({ placeId }) => placeId === venueId);
         const chosen = effectiveSpaces(own, recurring, ofVenue);
-        return [holder.id, chosen.map(({ id, name }) => ({ id, name }))];
+        return chosen.length === 0 && ofVenue.every(({ archived }) => archived)
+          ? []
+          : [
+              [
+                holder.id,
+                chosen.map(({ id, name, maxAttendance }) => ({ id, name, maxAttendance })),
+              ] as const,
+            ];
       }),
     );
   }

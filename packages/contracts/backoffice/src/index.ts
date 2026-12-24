@@ -3082,6 +3082,7 @@ export type {
   FolieEventCompanyTotalView,
   FolieEventDashboardView,
   FolieEventSalesView,
+  FolieEventSpaceFit,
   FolieEventWeekSessionView,
 } from "./folie-event/dashboard.js";
 export type {

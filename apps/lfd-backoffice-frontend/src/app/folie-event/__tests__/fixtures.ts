@@ -397,7 +397,7 @@ export function businessAccount(
 export function spaceChoice(
   over: Partial<FolieEventSpaceChoiceView> = {},
 ): FolieEventSpaceChoiceView {
-  const space = { archived: false, maxAttendance: 120, chosen: false };
+  const space = { archived: false, maxAttendance: 120, chosen: false, busy: false };
   return {
     version: 4,
     venueId: 'v_1',
@@ -409,6 +409,7 @@ export function spaceChoice(
     ],
     attendance: { max: 120, fromSpaces: true },
     clashes: [],
+    sold: 0,
     ...over,
   };
 }

@@ -26,13 +26,15 @@ import {
 import { NotifyService } from '../../notify.service';
 import { Gesture } from '../data/gesture';
 import { startLabel } from '../data/labels';
+import { namesOf, roomIn, spacesFor } from '../data/space-need';
 import { type SpaceHolder, SpacesService } from '../data/spaces.service';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * **Où ça se tient** : les espaces du lieu, pour un événement ou pour toutes les dates
- * d'un récurrent. La jauge exploitable suit ce qu'on a choisi. Deux soirées au même
+ * d'un récurrent. On peut vendre avant de choisir : la carte compare les billets pris aux
+ * espaces, et propose ceux qu'il faut. La jauge exploitable suit ce qu'on a choisi. Deux soirées au même
  * endroit à la même heure se signalent, elles ne se refusent pas.
  */
 @Component({
@@ -81,6 +83,37 @@ export class EventSpacesCard {
       where: `${startLabel(startsAt)}, ${spaces.join(', ')}`,
     })),
   );
+  /** Les billets vendus face aux espaces cochés, enregistrés ou non ; `null` : rien à comparer. */
+  protected readonly need = computed(() => {
+    const choice = this.choice();
+    if (choice === null || choice.sold === null || choice.spaces.length === 0) {
+      return null;
+    }
+    const { sold, spaces } = choice;
+    const picked = spaces.filter(({ id }) => this.selected().has(id));
+    if (sold === 0 && picked.length > 0) {
+      return null;
+    }
+    const room = roomIn(picked);
+    const enough = picked.length > 0 && room !== null && sold <= room;
+    const proposed = enough || sold === 0 ? null : spacesFor(sold, this.selected(), spaces);
+    const tickets =
+      sold === 0 ? 'Aucun billet pris' : `${sold} ${sold > 1 ? 'billets pris' : 'billet pris'}`;
+    const message = enough
+      ? `${tickets} : ${namesOf(picked)} ${picked.length > 1 ? 'suffisent' : 'suffit'} (${room}).`
+      : picked.length === 0
+        ? `${tickets}, espaces à attribuer. La vente continue sans attendre.`
+        : room === null
+          ? `${tickets}. Une jauge manque : impossible de dire si ces espaces suffisent.`
+          : `${tickets}, et ${room} places dans ${namesOf(picked)} : il faut un espace de plus.`;
+    return { message, enough, short: picked.length > 0 && room !== null && !enough, proposed };
+  });
+  protected readonly proposal = computed(() => {
+    const proposed = this.need()?.proposed ?? null;
+    return proposed === null || !this.editable()
+      ? null
+      : { spaces: proposed, label: `Attribuer ${namesOf(proposed)} (${roomIn(proposed)})` };
+  });
   readonly canSave = computed(() => {
     const saved = this.saved();
     const selected = this.selected();
@@ -127,6 +160,16 @@ export class EventSpacesCard {
   async save(): Promise<void> {
     if (this.canSave()) {
       await this.send([...this.selected()], 'Espaces enregistrés.');
+    }
+  }
+
+  /** Enregistre la proposition, sans passer par les cases. */
+  async assign(spaces: readonly { readonly id: string }[]): Promise<void> {
+    if (this.editable() && !this.gesture.busy()) {
+      await this.send(
+        spaces.map(({ id }) => id),
+        'Espaces attribués.',
+      );
     }
   }
 

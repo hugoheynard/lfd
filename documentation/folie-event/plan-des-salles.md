@@ -86,6 +86,24 @@ puis un ou plusieurs de ses espaces.
   que coché. Décocher la cache sans effacer aucun plan : c'est un choix d'écran, le bloc `seating`
   n'en sait rien et ne refuse rien.
 
+#### Attribuer après la vente (bâti, demandé par Hugo le 2026-12-24)
+
+On vend d'abord, on attribue les espaces ensuite. Le plafond de la vente est le nombre de **places de la séance**, que
+l'équipe saisit ; ni les espaces ni leur absence ne l'arrêtent.
+
+- **La carte « Où ça se tient »** compare les billets valables de la séance la plus demandée aux espaces cochés, en
+  direct, et propose ceux qu'il faut : ceux déjà cochés, complétés avec **le moins de places en trop**. Un espace pris à
+  la même heure, archivé ou sans jauge n'est jamais proposé. Attribuer reste un geste.
+- **La semaine** dit « Espaces à attribuer » ou « Salle trop petite » sur un événement en ligne.
+- **La cloche** prévient qui écrit au programme : quand les billets dépassent les espaces attribués, et la veille si
+  aucun ne l'est. Le balayage horaire des rappels s'en charge, donc avec une heure de retard au plus ; chaque alerte
+  ne sonne qu'une fois, et sonne à nouveau si les espaces ajoutés sont dépassés à leur tour.
+- Un panier en cours n'est pas un billet : il ne compte pas. Un lieu sans espace ne signale rien.
+- **Un événement récurrent** ne compare rien : chaque date a ses ventes, donc ses espaces.
+
+Code : `ticketing/dashboard/domain/space-fit.ts` et `application/warn-of-spaces.ts` ; la proposition, à l'écran,
+`data/space-need.ts`.
+
 🔴 La somme des jauges n'est pas une autorisation. Si le maximum officiel du lieu est plus
 bas, les jauges des espaces doivent en tenir compte : la porte affiche leur somme.
 

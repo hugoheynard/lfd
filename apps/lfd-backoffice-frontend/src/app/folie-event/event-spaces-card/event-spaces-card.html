@@ -39,6 +39,27 @@
                 même heure : {{ clash.where }}.
               </fold-callout>
             }
+            @if (need(); as need) {
+              @if (need.short) {
+                <fold-callout variant="warning" data-need="short">{{ need.message }}</fold-callout>
+              } @else {
+                <p class="need" [attr.data-need]="need.enough ? 'fits' : 'open'">
+                  {{ need.message }}
+                </p>
+              }
+              @if (proposal(); as proposal) {
+                <button
+                  foldButton
+                  type="button"
+                  emphasis="outline"
+                  [disabled]="gesture.busy()"
+                  (click)="assign(proposal.spaces)"
+                  data-assign
+                >
+                  {{ proposal.label }}
+                </button>
+              }
+            }
             <div class="spaces" role="group" aria-label="Espaces">
               @for (space of current.spaces; track space.id) {
                 <fold-checkbox
@@ -47,7 +68,8 @@
                     (space.archived ? ' (archivé)' : '') +
                     (space.maxAttendance === null
                       ? ' — jauge à saisir'
-                      : ' — ' + space.maxAttendance + ' personnes')
+                      : ' — ' + space.maxAttendance + ' personnes') +
+                    (space.busy ? ', pris à la même heure' : '')
                   "
                   [checked]="selected().has(space.id)"
                   [disabled]="!editable() || gesture.busy()"

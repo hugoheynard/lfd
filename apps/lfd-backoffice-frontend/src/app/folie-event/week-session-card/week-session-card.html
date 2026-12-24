@@ -33,6 +33,9 @@
     @if (session().clashes) {
       <fold-badge content="Espace déjà pris" variant="warning" data-clash />
     }
+    @if (spaceWarning(); as label) {
+      <fold-badge [content]="label" variant="warning" data-space-warning />
+    }
     @if (toPublish()) {
       <fold-badge content="Brouillon à publier" variant="warning" data-to-publish />
     } @else if (badge(); as status) {

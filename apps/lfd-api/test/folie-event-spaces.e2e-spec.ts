@@ -15,9 +15,19 @@ import { weekdayOf } from "../src/folie-event/programme/recurring/domain/service
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
-import { EVENTS, PARTY_DAY, put, read, readyEvent } from "./folie-event-seats-scene.js";
+import { offerBody, offered, recipient } from "./folie-event-guests-scene.js";
+import {
+  EVENTS,
+  move,
+  PARTY_DAY,
+  put,
+  read,
+  READY,
+  readyEvent,
+} from "./folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { ADMIN, ROOMS, venueOf } from "./seating-scene.js";
+import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 const RECURRING = `${EVENT_ROOT}/recurring-events`;
 
@@ -67,6 +77,21 @@ const choose = (
   version: number,
   spaceIds: readonly string[] | null,
 ): request.Test => ctx.asSub(ADMIN).put(`${holder}/spaces`).send({ spaceIds, version });
+async function fitOf(eventId: string): Promise<string | undefined> {
+  const week = jsonBody<FolieEventDashboardView>(
+    await ctx.asSub(ADMIN).get(`${EVENT_ROOT}/dashboard`).query({ day: PARTY_DAY }).expect(200),
+  );
+  return week.sessions.find((session) => session.eventId === eventId)?.spaceFit;
+}
+/** Le balayage horaire ; rend les séances à signaler. */
+async function sweep(): Promise<number> {
+  const response = await ctx
+    .http()
+    .post(`${EVENT_ROOT}/reminders/sweep`)
+    .set("x-lfc-recompute-token", TEST_RECOMPUTE_TOKEN)
+    .expect(200);
+  return jsonBody<{ spaceAlerts: number }>(response).spaceAlerts;
+}
 const chosen = ({ spaces }: FolieEventSpaceChoiceView) =>
   spaces.filter((one) => one.chosen).map(({ name }) => name);
 
@@ -137,6 +162,34 @@ describe("Folie Event — où se tient un événement", () => {
     expect(week.sessions.find(({ eventId }) => eventId === first.id)?.spaces).toEqual([
       "Folie Ground",
     ]);
+  });
+
+  it("on vend avant d'attribuer ; les ventes dépassent la salle, l'équipe est prévenue une fois", async () => {
+    const event = await readyEvent(ctx, arcs, image);
+    const holder = `${EVENTS}/${event.id}`;
+    const venueId = await venueOf(ctx, event);
+    const small = await space(venueId, "La Petite Cuisine", 2);
+    const large = await space(venueId, "La Fruitière", 3);
+    await move(ctx, event.id, "publish", READY).expect(204);
+    await offered(ctx, event.id, offerBody(event, [recipient("ada@example.test", { count: 2 })]));
+    expect(await spacesOf(holder)).toMatchObject({ sold: 2, spaces: [{ busy: false }, {}] });
+    expect(await fitOf(event.id)).toBe("unassigned");
+
+    await choose(holder, 0, [small]).expect(204);
+    expect(await fitOf(event.id)).toBe("fits");
+    expect(await sweep()).toBe(0);
+    await offered(ctx, event.id, offerBody(event, [recipient("bob@example.test")]));
+    expect(await fitOf(event.id)).toBe("short");
+    expect([await sweep(), await sweep()]).toEqual([1, 1]);
+    const rung = await ctx.prisma.staffNotification.findMany({
+      where: { kind: "folie_event_session.spaces_short" },
+    });
+    expect(rung).toHaveLength(1);
+    expect(rung[0]?.body).toContain("3 billets, et 2 places");
+
+    await choose(holder, 1, [small, large]).expect(204);
+    expect(await fitOf(event.id)).toBe("fits");
+    expect(await sweep()).toBe(0);
   });
 
   it("une date suit son événement récurrent, jusqu'à avoir son propre choix", async () => {

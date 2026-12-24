@@ -2,6 +2,8 @@
 export interface EventSpace {
   readonly id: string;
   readonly name: string;
+  /** Combien de personnes y tiennent ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
 }
 
 /**
@@ -9,7 +11,10 @@ export interface EventSpace {
  * programme, lu par la billetterie. Son choix, sinon celui de son événement récurrent.
  */
 export abstract class EventSpaces {
-  /** Un événement sans espace, inconnu ou hors du mur est absent. */
+  /**
+   * Une liste vide : aucun espace choisi, alors que son lieu en a. Absent : un lieu sans
+   * espace, pas de lieu, un événement inconnu ou hors du mur.
+   */
   abstract of(
     eventIds: readonly string[],
     legalEntityIds: readonly string[],

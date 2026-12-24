@@ -174,11 +174,13 @@ describe("Folie Event — l'inscription et ses e-mails", () => {
       reminded: 1,
       forgottenRecipients: 0,
       closedListings: 0,
+      spaceAlerts: 0,
     });
     expect((await sweep()).body).toEqual({
       reminded: 0,
       forgottenRecipients: 0,
       closedListings: 0,
+      spaceAlerts: 0,
     });
     expect((await requests("folie-event.reminder")).map(({ to }) => to)).toEqual([sent.email]);
   });

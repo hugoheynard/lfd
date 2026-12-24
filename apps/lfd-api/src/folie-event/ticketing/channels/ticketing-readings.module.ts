@@ -37,11 +37,13 @@ import { PrismaTicketRepository } from "../tickets/infrastructure/prisma-ticket.
 import { ResaleTicketsOnSale } from "./resale-tickets.js";
 import { FreeResaleTickets } from "../resale/application/free-resale-tickets.js";
 import { ResaleListingReader } from "../resale/domain/ports/resale-listing.reader.js";
+import { PrismaSoldTickets } from "../tickets/infrastructure/prisma-sold-tickets.js";
+import { SoldTickets } from "./sold-tickets.js";
 import { TakenSeats } from "./taken-seats.js";
 
 /**
  * Ce que la billetterie tient pour le programme, branché pour qui l'importe :
- * ses lectures (`TakenSeats`, `ResaleTicketsOnSale`) et ce que le programme lui demande
+ * ses lectures (`TakenSeats`, `SoldTickets`, `ResaleTicketsOnSale`) et ce que le programme lui demande
  * (`TicketsOfCancelledEvent`, `plan-e2.md`, § 7 ; `PaidEventCancellations`,
  * `plan-e5.md`, § 6.4 ; `TicketsOfRescheduledSession`, § 6.3). Un module à part du module
  * de la billetterie : le programme l'importe, et la billetterie lit le
@@ -57,6 +59,7 @@ import { TakenSeats } from "./taken-seats.js";
     { provide: EventMessageRepository, useClass: PrismaEventMessageRepository },
     { provide: OfferLinkRepository, useClass: PrismaOfferLinkRepository },
     { provide: TakenSeats, useClass: PrismaTakenSeats },
+    { provide: SoldTickets, useClass: PrismaSoldTickets },
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: TicketRepository, useClass: PrismaTicketRepository },
     { provide: ResaleListingRepository, useClass: PrismaResaleListingRepository },
@@ -75,6 +78,7 @@ import { TakenSeats } from "./taken-seats.js";
   ],
   exports: [
     TakenSeats,
+    SoldTickets,
     ResaleTicketsOnSale,
     TicketsOfCancelledEvent,
     PaidEventCancellations,

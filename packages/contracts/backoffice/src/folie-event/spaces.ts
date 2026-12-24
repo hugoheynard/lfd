@@ -8,6 +8,8 @@ export interface FolieEventSpaceOptionView {
   /** Sa jauge ; `null` : pas encore dite. */
   readonly maxAttendance: number | null;
   readonly chosen: boolean;
+  /** Un autre événement s'y tient à la même heure. */
+  readonly busy: boolean;
 }
 
 /** Un autre événement, au même endroit, à la même heure. */
@@ -34,6 +36,11 @@ export interface FolieEventSpaceChoiceView {
    */
   readonly attendance: { readonly max: number; readonly fromSpaces: boolean } | null;
   readonly clashes: readonly FolieEventSpaceClashView[];
+  /**
+   * Les billets valables de sa séance la plus demandée, à comparer à la jauge. `null` :
+   * un événement récurrent, dont chaque date a ses ventes.
+   */
+  readonly sold: number | null;
 }
 
 export interface ChooseFolieEventSpacesPayload {

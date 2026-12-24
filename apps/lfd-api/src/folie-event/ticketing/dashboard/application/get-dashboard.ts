@@ -13,9 +13,10 @@ import {
   WeekSessions,
   type WeekSession,
 } from "../../../programme/channels/index.js";
-import { TakenSeats } from "../../channels/index.js";
+import { SoldTickets, TakenSeats } from "../../channels/index.js";
 import { SalesReader, type PeriodSales } from "../domain/ports/sales.reader.js";
 import { clashingSessions } from "../domain/space-clashes.js";
+import { spaceFit } from "../domain/space-fit.js";
 import { comparedPeriods, weekOf, type ComparedPeriods } from "../domain/week.js";
 
 export class GetFolieEventDashboardQuery {
@@ -40,6 +41,7 @@ export class GetFolieEventDashboardHandler implements IQueryHandler<
     private readonly walls: CompanyWalls,
     private readonly sessions: WeekSessions,
     private readonly seats: TakenSeats,
+    private readonly tickets: SoldTickets,
     private readonly spaces: EventSpaces,
     private readonly sales: SalesReader,
     private readonly clock: Clock,
@@ -71,6 +73,7 @@ export class GetFolieEventDashboardHandler implements IQueryHandler<
     }
     const eventIds = [...new Set(sessions.map(({ eventId }) => eventId))];
     const { bySession } = await this.seats.of(eventIds, legalEntityIds);
+    const sold = await this.tickets.bySession(eventIds, legalEntityIds);
     const spaces = await this.spaces.of(eventIds, legalEntityIds);
     const clashing = clashingSessions(
       sessions.map((session) => ({
@@ -83,6 +86,7 @@ export class GetFolieEventDashboardHandler implements IQueryHandler<
       ...session,
       spaces: (spaces.get(session.eventId) ?? []).map(({ name }) => name),
       clashes: clashing.has(session.sessionId),
+      spaceFit: spaceFit(sold.get(session.sessionId) ?? 0, spaces.get(session.eventId)),
       day: instantToLocal(startsAt).day,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
