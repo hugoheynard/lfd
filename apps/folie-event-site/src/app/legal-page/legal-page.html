@@ -1,0 +1,33 @@
+<main>
+  @if (read(); as text) {
+    <header>
+      <h1>{{ text.title.fr }}</h1>
+      @if (text.sellerName; as seller) {
+        <p>{{ seller }}</p>
+      }
+      <p class="note" data-version>{{ since() }}</p>
+    </header>
+    @if (text.superseded) {
+      <fold-callout data-superseded>
+        Une version plus récente existe. Celle-ci reste celle des achats qui l’ont acceptée.
+      </fold-callout>
+    }
+    @for (article of text.articles; track $index) {
+      <section>
+        <h2>{{ article.heading.fr }}</h2>
+        <p class="body">{{ article.body.fr }}</p>
+      </section>
+    }
+  } @else if (failed()) {
+    <h1>{{ missing() ? 'Texte introuvable' : 'Un instant…' }}</h1>
+    <fold-callout [variant]="missing() ? 'info' : 'alert'">
+      {{
+        missing()
+          ? 'Ce texte n’est pas encore en ligne, ou son adresse est incomplète.'
+          : 'Ce texte ne s’affiche pas pour l’instant. Réessayez dans une minute.'
+      }}
+    </fold-callout>
+  } @else {
+    <fold-loading message="Chargement du texte…" />
+  }
+</main>

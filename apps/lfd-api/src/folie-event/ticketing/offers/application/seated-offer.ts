@@ -173,6 +173,7 @@ export class SeatedOffer {
           holderName: snapshot.holderName,
           email: snapshot.holderEmail,
           language: offered.language,
+          acceptedTermsVersionId: null,
           tickets: [snapshot],
         },
         `fe.offered:${snapshot.id}`,

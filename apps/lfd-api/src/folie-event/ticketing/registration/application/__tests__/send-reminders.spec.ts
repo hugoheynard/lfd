@@ -1,3 +1,4 @@
+import { NO_TERMS_OF_USE } from "../../../terms/domain/accepted-terms.js";
 import {
   OpenableUnitOfWork,
   RecordingMail,
@@ -40,6 +41,7 @@ function registration(id: string): Registration {
     eventId: "e1",
     sessionId: "s1",
     at: NOW,
+    terms: NO_TERMS_OF_USE,
   });
 }
 

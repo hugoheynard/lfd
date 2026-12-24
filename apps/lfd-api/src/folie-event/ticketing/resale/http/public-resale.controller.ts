@@ -30,6 +30,7 @@ const MINUTE_MS = 60_000;
 /** La forme seulement : le prix se refuse au domaine, dans ses mots. */
 const listingSchema = z.strictObject({
   askedCents: z.number().nullable(),
+  termsVersionId: z.string().min(1).max(64).nullable().optional(),
 }) satisfies z.ZodType<FolieEventListTicketPayload>;
 
 function tokenOf(header: string | undefined): string | null {
@@ -57,10 +58,10 @@ export class PublicResaleController {
   async list(
     @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
     @Param("ticketId") ticketId: string,
-    @Body(new ZodBody(listingSchema)) { askedCents }: FolieEventListTicketPayload,
+    @Body(new ZodBody(listingSchema)) { askedCents, termsVersionId }: FolieEventListTicketPayload,
   ): Promise<void> {
     await this.commands.execute<ListTicketCommand, void>(
-      new ListTicketCommand(tokenOf(access), ticketId, askedCents),
+      new ListTicketCommand(tokenOf(access), ticketId, askedCents, termsVersionId ?? null),
     );
   }
 

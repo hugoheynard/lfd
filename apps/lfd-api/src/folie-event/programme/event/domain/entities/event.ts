@@ -31,7 +31,7 @@ import {
 } from "./seats-in-use.js";
 import {
   missingToPublish,
-  type CardAccountsReady,
+  type SaleReadiness,
   type PublicationConditions,
 } from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit } from "./event-edits.js";
@@ -140,7 +140,7 @@ export class Event extends EventSettings {
     nextId: () => string,
     seenVersion: number,
     inUse: SeatsInUse,
-    cardAccountsReady: CardAccountsReady,
+    saleReadiness: SaleReadiness,
   ): LineChanges | null {
     const edit = ticketTypesEdit(this.state.content, inputs, nextId);
     const next = linesReplaced(
@@ -150,7 +150,7 @@ export class Event extends EventSettings {
       DRAFT_OR_ONLINE,
       edit,
       (before, after) => assertTicketTypesHoldTaken(before, after, inUse),
-      cardAccountsReady,
+      saleReadiness,
     );
     return this.follow(next) ? edit.changes : null;
   }
@@ -159,9 +159,9 @@ export class Event extends EventSettings {
   setPayment(
     input: PaymentSettingsInput,
     seenVersion: number,
-    cardAccountsReady: CardAccountsReady,
+    saleReadiness: SaleReadiness,
   ): SaidChange<string> | null {
-    const next = paymentSet(this.state, input, seenVersion, this.title, cardAccountsReady);
+    const next = paymentSet(this.state, input, seenVersion, this.title, saleReadiness);
     this.state = next?.state ?? this.state;
     return next?.change ?? null;
   }
@@ -171,10 +171,10 @@ export class Event extends EventSettings {
     edit: LadderEdit,
     nextId: () => string,
     seenVersion: number,
-    cardAccountsReady: CardAccountsReady,
+    saleReadiness: SaleReadiness,
   ): PriceChange | null {
     const { state, title } = this;
-    const next = priceStepsSet(state, edit, nextId, seenVersion, title, cardAccountsReady);
+    const next = priceStepsSet(state, edit, nextId, seenVersion, title, saleReadiness);
     this.state = next?.state ?? this.state;
     return next?.change ?? null;
   }

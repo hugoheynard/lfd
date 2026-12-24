@@ -1,3 +1,4 @@
+import { CANNOT_SELL } from "./sale-readiness-fixtures.js";
 import { StaleVersionError } from "../../../../shared/domain/programme-errors.js";
 import {
   DraftRequiredError,
@@ -21,6 +22,7 @@ const READY: PublicationConditions = {
   now: BEFORE,
   companyInService: true,
   sellerCannotInvoice: [],
+  salesTermsPublished: true,
   venueInService: true,
   cardAccountsReady: [],
 };
@@ -236,10 +238,10 @@ describe("Event — ce qu'il faut pour être en ligne", () => {
       const target = event(status);
       const next = () => "n";
       const paid = [{ ...TICKET_INPUT, priceCents: 2500 }];
-      expect(() => target.setTicketTypes(paid, next, SEEN, NO_SEATS_IN_USE, [])).toThrow(
+      expect(() => target.setTicketTypes(paid, next, SEEN, NO_SEATS_IN_USE, CANNOT_SELL)).toThrow(
         EventMustStayPublishableError,
       );
-      expect(() => target.setTicketTypes([], next, SEEN, NO_SEATS_IN_USE, [])).toThrow(
+      expect(() => target.setTicketTypes([], next, SEEN, NO_SEATS_IN_USE, CANNOT_SELL)).toThrow(
         EventMustStayPublishableError,
       );
       const choices = { venue: VENUE, theme: null };
@@ -255,7 +257,9 @@ describe("Event — ce qu'il faut pour être en ligne", () => {
     const choices = { venue: VENUE, theme: null };
     expect(target.correct({ ...INPUT, text: { fr: "Venez" } }, choices, SEEN)).not.toBeNull();
     const quota = [{ ...TICKET_INPUT, quota: 200 }];
-    expect(target.setTicketTypes(quota, () => "n", SEEN + 1, NO_SEATS_IN_USE, [])).not.toBeNull();
+    expect(
+      target.setTicketTypes(quota, () => "n", SEEN + 1, NO_SEATS_IN_USE, CANNOT_SELL),
+    ).not.toBeNull();
     const seen = SEEN + 2;
     const moved = { venue: { ...VENUE, id: "v2" }, theme: null };
     expect(() => target.correct({ ...INPUT, text: { fr: "Venez" } }, moved, seen)).toThrow(
@@ -268,9 +272,9 @@ describe("Event — ce qu'il faut pour être en ligne", () => {
 
   it("annulé ou archivé, plus rien ne change", () => {
     for (const status of ["cancelled", "archived"] as const) {
-      expect(() => event(status).setTicketTypes([], () => "n", SEEN, NO_SEATS_IN_USE, [])).toThrow(
-        EventNotEditableError,
-      );
+      expect(() =>
+        event(status).setTicketTypes([], () => "n", SEEN, NO_SEATS_IN_USE, CANNOT_SELL),
+      ).toThrow(EventNotEditableError);
     }
   });
 });

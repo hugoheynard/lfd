@@ -3,12 +3,13 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/index.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { TermsInForce } from "../../channels/terms-in-force.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import type { PriceStepInput } from "../domain/entities/price-ladder.js";
 import { TICKET_TYPE_FACTS, TICKET_TYPE_SUBJECT } from "../domain/event-facts.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { changeEvent } from "./event-support.js";
-import { cardAccountsReady } from "./publication-checks.js";
+import { saleReadiness } from "./publication-checks.js";
 
 export class SetTicketTypePriceStepsCommand {
   constructor(
@@ -41,6 +42,7 @@ export class SetTicketTypePriceStepsHandler implements ICommandHandler<
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly methods: PaymentMethodsOfEntity,
+    private readonly terms: TermsInForce,
   ) {}
 
   execute(command: SetTicketTypePriceStepsCommand): Promise<void> {
@@ -51,7 +53,7 @@ export class SetTicketTypePriceStepsHandler implements ICommandHandler<
       { desk: this.desk, events: this.events, clock: this.clock },
       { id: command.eventId, staffUserId },
       async (event) => {
-        const ready = await cardAccountsReady(this.methods, event.legalEntityId);
+        const ready = await saleReadiness(this.methods, this.terms, event.legalEntityId);
         const edit = {
           ticketTypeId: command.ticketTypeId,
           steps: command.steps,

@@ -16,6 +16,7 @@ const RECURRING: Noun = { the: 'l’événement récurrent', a: 'un événement 
 /** Après « de » ou « à », où l'article ferait « de le ». */
 const RECURRING_BARE: Noun = { the: '', a: 'un événement récurrent' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
+const LEGAL_TEXT: Noun = { the: 'le texte légal', a: 'un texte légal' };
 const TICKET_TYPE: Noun = { the: 'le tarif', a: 'un tarif' };
 const DOOR_ACCESS: Noun = { the: "l'accès de porte", a: 'un accès de porte' };
 /** Une commande de billets, citée par le repère de son événement. */
@@ -29,6 +30,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_venue.details_changed': onSubjectChanges(VENUE),
   'folie_event_venue.archived': onSubject('a archivé', VENUE),
   'folie_event_venue.restored': onSubject('a remis en service', VENUE),
+  'folie_event_legal_text.written': onSubject('a corrigé le brouillon de', LEGAL_TEXT),
+  'folie_event_legal_text.published': onSubject('a publié', LEGAL_TEXT),
   'folie_event_theme.declared': onSubject('a créé', THEME),
   'folie_event_theme.details_changed': onSubjectChanges(THEME),
   'folie_event_theme.archived': onSubject('a archivé', THEME),

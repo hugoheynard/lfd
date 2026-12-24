@@ -535,6 +535,9 @@ model FolieEventRegistration {
   /// Posé dans la transaction qui demande le rappel de la veille (E2.3).
   remindedAt         DateTime?          @map("reminded_at") @db.Timestamptz(3)
   tickets            FolieEventTicket[]
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId     String?            @map("terms_version_id")
+  termsAcceptedAt    DateTime?          @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([legalEntityId, eventId])
   @@index([sessionId, email])
@@ -648,24 +651,27 @@ model FolieEventTicket {
 /// SQL) ; un déclencheur refuse tout `DELETE` et toute reprise d'une offre
 /// tranchée. Jamais acceptée, son destinataire s'efface après la séance.
 model FolieEventTicketTransfer {
-  id             String             @id
-  ticketId       String             @map("ticket_id")
-  legalEntityId  String             @map("legal_entity_id")
-  eventId        String             @map("event_id")
-  sessionId      String             @map("session_id")
-  recipientName  String?            @map("recipient_name")
-  recipientEmail String?            @map("recipient_email")
+  id              String             @id
+  ticketId        String             @map("ticket_id")
+  legalEntityId   String             @map("legal_entity_id")
+  eventId         String             @map("event_id")
+  sessionId       String             @map("session_id")
+  recipientName   String?            @map("recipient_name")
+  recipientEmail  String?            @map("recipient_email")
   /// `fr` ou `en` : la langue des e-mails du destinataire.
-  language       String
+  language        String
   /// `offered`, `accepted`, `withdrawn` (repris par le donneur) ou `closed` (jamais acceptée, le destinataire oublié après la séance).
-  state          String
-  offeredAt      DateTime           @map("offered_at") @db.Timestamptz(3)
+  state           String
+  offeredAt       DateTime           @map("offered_at") @db.Timestamptz(3)
   /// Posée si et seulement si l'offre n'est plus vivante (en SQL).
-  settledAt      DateTime?          @map("settled_at") @db.Timestamptz(3)
-  ticket         FolieEventTicket   @relation("OfferedTicket", fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session        FolieEventSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  settledAt       DateTime?          @map("settled_at") @db.Timestamptz(3)
+  ticket          FolieEventTicket   @relation("OfferedTicket", fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session         FolieEventSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   /// Le billet neuf, puis ses réémissions à chaque report.
-  issuedTickets  FolieEventTicket[] @relation("TransferredTickets")
+  issuedTickets   FolieEventTicket[] @relation("TransferredTickets")
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?            @map("terms_version_id")
+  termsAcceptedAt DateTime?          @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([ticketId])
   @@index([legalEntityId, eventId])
@@ -680,34 +686,37 @@ model FolieEventTicketTransfer {
 /// billet (`resale_listing_one_listed_per_ticket`, partielle en SQL) ; un
 /// déclencheur refuse tout `DELETE` et toute reprise d'une annonce tranchée.
 model FolieEventResaleListing {
-  id             String                    @id
-  ticketId       String                    @map("ticket_id")
-  purchaseId     String                    @map("purchase_id")
-  legalEntityId  String                    @map("legal_entity_id")
-  eventId        String                    @map("event_id")
-  sessionId      String                    @map("session_id")
-  ticketTypeId   String                    @map("ticket_type_id")
+  id              String                    @id
+  ticketId        String                    @map("ticket_id")
+  purchaseId      String                    @map("purchase_id")
+  legalEntityId   String                    @map("legal_entity_id")
+  eventId         String                    @map("event_id")
+  sessionId       String                    @map("session_id")
+  ticketTypeId    String                    @map("ticket_type_id")
   /// `current`, `paid` ou `seller`.
-  price          String
+  price           String
   /// Le prix du vendeur ; seulement si `price` vaut `seller` (en SQL).
-  askedCents     Int?                      @map("asked_cents")
-  paidCents      Int                       @map("paid_cents")
-  feeCents       Int                       @map("fee_cents")
+  askedCents      Int?                      @map("asked_cents")
+  paidCents       Int                       @map("paid_cents")
+  feeCents        Int                       @map("fee_cents")
   /// `listed`, `withdrawn` (repris par le vendeur), `closed` (la revente ou le billet a fini sans vente) ou `sold`.
-  state          String
-  listedAt       DateTime                  @map("listed_at") @db.Timestamptz(3)
+  state           String
+  listedAt        DateTime                  @map("listed_at") @db.Timestamptz(3)
   /// Posée si et seulement si l'annonce n'est plus vivante (en SQL).
-  settledAt      DateTime?                 @map("settled_at") @db.Timestamptz(3)
+  settledAt       DateTime?                 @map("settled_at") @db.Timestamptz(3)
   /// Vendu : ce que l'acheteur a payé, ce qui est dû au vendeur, et la commande
   /// qui l'a acheté ; les trois ensemble, si et seulement si `sold` (en SQL).
-  soldCents      Int?                      @map("sold_cents")
-  dueCents       Int?                      @map("due_cents")
-  soldPurchaseId String?                   @map("sold_purchase_id")
-  soldPurchase   FolieEventPurchase?       @relation(fields: [soldPurchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  holds          FolieEventSeatHold[]
-  refundDecision FolieEventRefundDecision?
-  ticket         FolieEventTicket          @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session        FolieEventSession         @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  soldCents       Int?                      @map("sold_cents")
+  dueCents        Int?                      @map("due_cents")
+  soldPurchaseId  String?                   @map("sold_purchase_id")
+  soldPurchase    FolieEventPurchase?       @relation(fields: [soldPurchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  holds           FolieEventSeatHold[]
+  refundDecision  FolieEventRefundDecision?
+  ticket          FolieEventTicket          @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session         FolieEventSession         @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?                   @map("terms_version_id")
+  termsAcceptedAt DateTime?                 @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([ticketId])
   @@index([legalEntityId, eventId])
@@ -864,6 +873,10 @@ model FolieEventSelection {
   holds             FolieEventSeatHold[]
   purchase          FolieEventPurchase?
   promoUse          FolieEventPromoUse?
+  /// Les CGV acceptées avant de payer, et les conditions d'entrée lues avec elles ; nulles ensemble (`_terms_whole`, en SQL).
+  termsVersionId    String?              @map("terms_version_id")
+  termsAcceptedAt   DateTime?            @map("terms_accepted_at") @db.Timestamptz(3)
+  termsEntry        Json?                @map("terms_entry")
 
   @@index([eventId, clientIpHash, createdAt])
   @@index([state, expiresAt])
@@ -957,6 +970,10 @@ model FolieEventPurchase {
   creditNotes          FolieEventPurchaseCreditNote[]
   /// Les annonces que cette commande a achetées.
   boughtListings       FolieEventResaleListing[]
+  /// Les CGV acceptées avant de payer, et les conditions d'entrée lues avec elles ; nulles ensemble (`_terms_whole`, en SQL).
+  termsVersionId       String?                               @map("terms_version_id")
+  termsAcceptedAt      DateTime?                             @map("terms_accepted_at") @db.Timestamptz(3)
+  termsEntry           Json?                                 @map("terms_entry")
 
   @@unique([selectionId], map: "purchase_one_per_selection")
   @@index([legalEntityId, eventId])
@@ -1419,12 +1436,15 @@ model FolieEventOfferLink {
 
 /// Une place prise par un lien : une par adresse, dont seule l'empreinte est gardée.
 model FolieEventOfferLinkClaim {
-  linkId       String                @map("link_id")
-  addressPrint String                @map("address_print")
-  offerId      String                @unique @map("offer_id")
-  claimedAt    DateTime              @map("claimed_at") @db.Timestamptz(3)
-  link         FolieEventOfferLink   @relation(fields: [linkId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  offer        FolieEventTicketOffer @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  linkId          String                @map("link_id")
+  addressPrint    String                @map("address_print")
+  offerId         String                @unique @map("offer_id")
+  claimedAt       DateTime              @map("claimed_at") @db.Timestamptz(3)
+  link            FolieEventOfferLink   @relation(fields: [linkId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  offer           FolieEventTicketOffer @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?               @map("terms_version_id")
+  termsAcceptedAt DateTime?             @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@id([linkId, addressPrint])
   @@map("offer_link_claim")

@@ -1,3 +1,4 @@
+import type { FolieEventPublicText } from "./public-event.js";
 import type { FolieEventLanguage } from "./tickets.js";
 
 /**
@@ -64,6 +65,23 @@ export interface FolieEventBillingView {
   readonly vatNumber: string | null;
 }
 
+/** Ce que l'acheteur accepte avant de payer. */
+export interface FolieEventTermsToAcceptView {
+  /** Les CGV du vendeur, à lire sous `/textes/<versionId>`. */
+  readonly versionId: string;
+  /** Ce que la soirée impose à l'entrée. */
+  readonly minimumAge: number | null;
+  readonly entryConditions: FolieEventPublicText | null;
+  /** L'empreinte des deux lignes ci-dessus : à renvoyer telle quelle. */
+  readonly entryPrint: string;
+}
+
+/** La case cochée, sur ce que l'écran montrait. Autre chose est en vigueur : 409, relire la sélection. */
+export interface FolieEventAcceptTermsPayload {
+  readonly versionId: string;
+  readonly entryPrint: string;
+}
+
 /** Une ligne de la sélection : des places gardées, à leur prix figé. */
 export interface FolieEventSelectionLineView {
   readonly id: string;
@@ -117,6 +135,8 @@ export interface FolieEventSelectionView {
   readonly promo: FolieEventSelectionPromoView | null;
   /** L'adresse de facturation donnée ; `null` : pas encore, ou la sélection n'est plus ouverte. */
   readonly billing: FolieEventBillingView | null;
+  /** Ce qu'il faut accepter avant de payer ; `null` : la sélection n'est plus ouverte, ou le vendeur n'a pas de CGV. */
+  readonly terms: FolieEventTermsToAcceptView | null;
 }
 
 /**

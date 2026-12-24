@@ -5,6 +5,8 @@ import { FoldButtonComponent, FoldCalloutComponent, FoldInputComponent } from 'f
 import { Gesture } from '../shared/gesture';
 import { PublicApi } from '../shared/public-api';
 import { RequestIds } from '../shared/request-ids';
+import { TermsOfUse, TermsOfUseTick } from '../shared/terms/terms-of-use';
+import { TermsOfUseBox } from '../shared/terms/terms-of-use-box/terms-of-use-box';
 
 /** Des places gratuites choisies sur la page, à une séance. */
 export interface ChosenSeats {
@@ -21,7 +23,13 @@ export interface ChosenSeats {
  */
 @Component({
   selector: 'app-registration-form',
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent, RouterLink],
+  imports: [
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldInputComponent,
+    RouterLink,
+    TermsOfUseBox,
+  ],
   templateUrl: './registration-form.html',
   styleUrl: './registration-form.scss',
 })
@@ -29,6 +37,8 @@ export class RegistrationForm {
   private readonly api = inject(PublicApi);
   private readonly requests = new RequestIds();
   protected readonly gesture = new Gesture();
+  private readonly terms = inject(TermsOfUse);
+  protected readonly tick = new TermsOfUseTick();
 
   readonly slug = input.required<string>();
   readonly seats = input.required<ChosenSeats>();
@@ -44,7 +54,11 @@ export class RegistrationForm {
     this.seats().lines.reduce((total, line) => total + line.count, 0),
   );
   protected readonly ready = computed(
-    () => this.count() > 0 && this.name().trim() !== '' && this.email().includes('@'),
+    () =>
+      this.count() > 0 &&
+      this.name().trim() !== '' &&
+      this.email().includes('@') &&
+      this.tick.ready(),
   );
 
   protected async submit(): Promise<void> {
@@ -58,10 +72,20 @@ export class RegistrationForm {
       language: 'fr' as const,
     };
     const requestId = this.requests.idFor(content);
-    if (await this.gesture.run(() => this.api.register(this.slug(), { ...content, requestId }))) {
+    if (
+      await this.gesture.run(() =>
+        this.api.register(this.slug(), {
+          ...content,
+          requestId,
+          termsVersionId: this.tick.versionId(),
+        }),
+      )
+    ) {
       this.requests.forget();
       this.sentTo.set(content.email);
       this.registered.emit();
+    } else {
+      this.terms.reload();
     }
   }
 }

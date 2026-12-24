@@ -7,6 +7,7 @@ import { EventLocks, OpenSessions } from "../../../programme/channels/index.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
 import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
+import { TermsOfUseDesk } from "../../terms/application/terms-of-use-desk.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { TicketCodes } from "../../tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
@@ -20,6 +21,8 @@ export class AcceptTransferCommand {
   constructor(
     /** Le jeton du lien reçu ; il ouvrira ensuite le billet. */
     readonly accessToken: string | null,
+    /** La version des CGU affichée à côté de la case ; `null` : pas cochée. */
+    readonly termsVersionId: string | null,
   ) {}
 }
 
@@ -49,6 +52,7 @@ export class AcceptTransferHandler implements ICommandHandler<AcceptTransferComm
     private readonly codes: TicketCodes,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
+    private readonly terms: TermsOfUseDesk,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
@@ -57,9 +61,11 @@ export class AcceptTransferHandler implements ICommandHandler<AcceptTransferComm
   /**
    * @throws {TransferOfferNotFoundError} le jeton n'ouvre aucune offre.
    * @throws {TransferOfferClosedError} reprise, ou le billet a changé.
+   * @throws {TermsNotAcceptedError} la case des CGU n'est pas cochée.
+   * @throws {TermsChangedError} elles ont changé depuis.
    * @throws {SessionStartedError} la séance a commencé.
    */
-  async execute({ accessToken }: AcceptTransferCommand): Promise<void> {
+  async execute({ accessToken, termsVersionId }: AcceptTransferCommand): Promise<void> {
     const holder = accessToken === null ? null : this.tokens.open(accessToken);
     const seen = holder?.kind === "transfer" ? await this.reader.byId(holder.id) : null;
     if (seen === null) {
@@ -69,6 +75,7 @@ export class AcceptTransferHandler implements ICommandHandler<AcceptTransferComm
       return;
     }
     const at = this.clock.now();
+    const terms = await this.terms.accept(termsVersionId, at);
     await this.unitOfWork.run(async () => {
       const ticket = await this.tickets.load(seen.ticketId);
       if (ticket === null) {
@@ -89,6 +96,7 @@ export class AcceptTransferHandler implements ICommandHandler<AcceptTransferComm
         { id: this.ids.next(), code: this.codes.next() },
         open?.session.startsAt ?? giver.print.startsAt,
         at,
+        terms,
       );
       if (!(await this.tickets.saveCancellation(ticket))) {
         throw new TransferOfferClosedError(giver.holderName);

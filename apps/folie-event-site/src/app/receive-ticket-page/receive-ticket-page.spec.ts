@@ -5,6 +5,7 @@ import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import type { FolieEventTransferOfferView } from '@lfd/folie-event-contracts';
 import { of } from 'rxjs';
 
+import { NO_TERMS_OF_USE } from '../shared/terms/no-terms-of-use.fixture';
 import { ReceiveTicketPage } from './receive-ticket-page';
 
 const API = '/api/lfd/folie-event/public/transfers';
@@ -26,6 +27,7 @@ async function open(offer: FolieEventTransferOfferView | null, fragment: string 
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      NO_TERMS_OF_USE,
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { fragment: of(fragment) } },
     ],

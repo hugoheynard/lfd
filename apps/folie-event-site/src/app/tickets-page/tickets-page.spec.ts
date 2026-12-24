@@ -9,6 +9,7 @@ import type {
 } from '@lfd/folie-event-contracts';
 import { of } from 'rxjs';
 
+import { NO_TERMS_OF_USE } from '../shared/terms/no-terms-of-use.fixture';
 import { TicketsPage } from './tickets-page';
 
 const API = '/api/lfd/folie-event/public/tickets';
@@ -39,6 +40,7 @@ function open(fragment: string | null) {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      NO_TERMS_OF_USE,
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { fragment: of(fragment) } },
     ],
@@ -226,7 +228,7 @@ describe('mes billets', () => {
     expect(host.querySelector('[data-receives]')?.textContent).toContain('11,50');
     await click('app-sell-ticket button[type="submit"]');
     const sent = http.expectOne({ method: 'POST', url: `${API}/t1/resale` });
-    expect(sent.request.body).toEqual({ askedCents: 1250 });
+    expect(sent.request.body).toEqual({ askedCents: 1250, termsVersionId: null });
     expect(sent.request.headers.get('x-folie-event-access-token')).toBe(TOKEN);
     sent.flush(null);
     await vi.waitFor(() => {
@@ -243,7 +245,10 @@ describe('mes billets', () => {
     expect(host.querySelector('app-sell-ticket input')).toBeNull();
     expect(host.querySelector('[data-receives]')?.textContent).toContain('14,00');
     await click('app-sell-ticket button[type="submit"]');
-    expect(http.expectOne({ url: `${API}/t1/resale` }).request.body).toEqual({ askedCents: null });
+    expect(http.expectOne({ url: `${API}/t1/resale` }).request.body).toEqual({
+      askedCents: null,
+      termsVersionId: null,
+    });
   });
 
   it('en vente, garde son QR, ne propose plus le remboursement, et se retire', async () => {

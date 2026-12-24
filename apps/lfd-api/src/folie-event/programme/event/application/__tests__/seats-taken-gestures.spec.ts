@@ -1,3 +1,4 @@
+import { CurrentTerms } from "../../../channels/__tests__/current-terms.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -171,6 +172,7 @@ function scene(bySession: number, byTicketType: number) {
     new FixedClock(NOW),
     seats,
     new ReadyCardAccounts(),
+    new CurrentTerms(),
   );
   return { log, journal, events, seats, withdraw, ticketTypes };
 }

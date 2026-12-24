@@ -3086,6 +3086,14 @@ export type {
   FolieEventWeekSessionView,
 } from "./folie-event/dashboard.js";
 export type {
+  FolieEventLegalContentView,
+  FolieEventLegalKind,
+  FolieEventLegalTextsView,
+  FolieEventLegalTextView,
+  PublishFolieEventLegalTextPayload,
+  WriteFolieEventLegalTextPayload,
+} from "./folie-event/legal.js";
+export type {
   ChooseFolieEventSpacesPayload,
   FolieEventSpaceChoiceView,
   FolieEventSpaceClashView,

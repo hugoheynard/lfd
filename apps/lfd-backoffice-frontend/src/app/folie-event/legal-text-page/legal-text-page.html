@@ -1,0 +1,166 @@
+<fold-page-layout [title]="heading()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Textes légaux"
+    routerLink="/folie-event/legal"
+  />
+  <p description data-online>{{ subtitle() }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du texte…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir ce texte"
+        subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <form class="content" (submit)="$event.preventDefault(); save()">
+        @if (leaveWarned()) {
+          <fold-callout #leaving variant="warning" announce data-leave-warned>
+            Des modifications ne sont pas enregistrées. Enregistrez, ou quittez à nouveau pour les
+            abandonner.
+          </fold-callout>
+        }
+        @if (reserved()) {
+          <fold-callout variant="info" data-reserved>
+            Ce texte s’applique à toutes les sociétés du site : seule une personne qui les gère
+            toutes peut l’écrire.
+          </fold-callout>
+        }
+        <fold-card>
+          <app-fe-text-fields
+            label="Titre"
+            required
+            [readOnly]="!editable()"
+            [value]="draft().title"
+            (valueChange)="setTitle($event)"
+          />
+        </fold-card>
+        @for (article of draft().articles; track $index; let index = $index, last = $last) {
+          <fold-card>
+            <div class="content" data-article>
+              <fold-element-title [title]="'Article ' + (index + 1)">
+                @if (editable()) {
+                  <div titleAction class="actions">
+                    <button
+                      foldButton
+                      type="button"
+                      size="sm"
+                      emphasis="soft"
+                      intent="neutral"
+                      [disabled]="index === 0"
+                      (click)="moveArticle(index, -1)"
+                      data-up
+                    >
+                      Monter
+                    </button>
+                    <button
+                      foldButton
+                      type="button"
+                      size="sm"
+                      emphasis="soft"
+                      intent="neutral"
+                      [disabled]="last"
+                      (click)="moveArticle(index, 1)"
+                      data-down
+                    >
+                      Descendre
+                    </button>
+                  </div>
+                }
+              </fold-element-title>
+              <app-fe-text-fields
+                label="Titre de l’article"
+                required
+                [readOnly]="!editable()"
+                [value]="article.heading"
+                (valueChange)="setArticle(index, { heading: $event })"
+              />
+              <app-fe-text-fields
+                label="Texte"
+                multiline
+                required
+                [readOnly]="!editable()"
+                [value]="article.body"
+                (valueChange)="setArticle(index, { body: $event })"
+              />
+              @if (editable()) {
+                <div class="end">
+                  <fold-inline-confirm
+                    message="L’article quitte le brouillon. Ce qui est en ligne ne bouge pas."
+                    [labels]="{ confirm: 'Retirer', cancel: 'Garder' }"
+                    (confirmed)="removeArticle(index)"
+                  >
+                    <button
+                      foldButton
+                      type="button"
+                      emphasis="soft"
+                      intent="neutral"
+                      icon="bin"
+                      data-remove-article
+                    >
+                      Retirer cet article
+                    </button>
+                  </fold-inline-confirm>
+                </div>
+              }
+            </div>
+          </fold-card>
+        } @empty {
+          <p class="note" data-empty>Aucun article. Ce texte est à écrire.</p>
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        @if (editable()) {
+          <div class="end">
+            <button
+              foldButton
+              type="button"
+              emphasis="outline"
+              icon="plus"
+              (click)="addArticle()"
+              data-add-article
+            >
+              Ajouter un article
+            </button>
+            <button
+              foldButton
+              type="submit"
+              emphasis="outline"
+              [disabled]="!canSave()"
+              [loading]="gesture.busy()"
+              data-save
+            >
+              Enregistrer le brouillon
+            </button>
+            <fold-inline-confirm
+              intent="primary"
+              message="Une version publiée ne change plus. Les prochains acheteurs accepteront celle-ci."
+              [labels]="{ confirm: 'Publier', cancel: 'Pas encore' }"
+              [loading]="gesture.busy()"
+              (confirmed)="publish()"
+            >
+              <button
+                foldButton
+                type="button"
+                intent="primary"
+                [disabled]="!canPublish()"
+                data-publish
+              >
+                Publier
+              </button>
+            </fold-inline-confirm>
+          </div>
+        }
+      </form>
+    }
+  }
+</fold-page-layout>

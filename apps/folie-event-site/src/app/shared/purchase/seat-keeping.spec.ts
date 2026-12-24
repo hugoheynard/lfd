@@ -61,6 +61,7 @@ class ApiInMemory implements Partial<PurchaseApi> {
       discountCents: 0,
       promo: null,
       billing: null,
+      terms: null,
     };
     return Promise.resolve(view);
   }

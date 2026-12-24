@@ -44,6 +44,7 @@ export type { EventSpace } from "./event-spaces.js";
 export { WeekSessions } from "./week-sessions.js";
 export type { WeekSession } from "./week-sessions.js";
 export { VenueCompanies } from "./venue-companies.js";
+export { TermsInForce } from "./terms-in-force.js";
 
 /**
  * ## Le premier verrou de la vente

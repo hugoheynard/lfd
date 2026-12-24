@@ -32,6 +32,8 @@ import { SpaceHolders } from "../spaces/domain/ports/space-holders.js";
 import { PrismaSpaceHolders } from "../spaces/infrastructure/prisma-space-holders.js";
 import { EventSpaces } from "./event-spaces.js";
 import { WeekSessions } from "./week-sessions.js";
+import { PublishedTermsInForce } from "../legal/infrastructure/published-terms-in-force.js";
+import { TermsInForce } from "./terms-in-force.js";
 import { VenueCompanies } from "./venue-companies.js";
 import { ResaleRules } from "./resale-rules.js";
 import { TransferRules } from "./transfer-rules.js";
@@ -56,6 +58,7 @@ import { TransferRules } from "./transfer-rules.js";
     { provide: SeatingSourceSessions, useClass: PrismaSeatingSourceSessions },
     { provide: VenueCompanies, useClass: PrismaVenueCompanies },
     { provide: WeekSessions, useClass: PrismaWeekSessions },
+    { provide: TermsInForce, useClass: PublishedTermsInForce },
     EventAttendances,
     { provide: SpaceHolders, useClass: PrismaSpaceHolders },
     { provide: EventSpaces, useClass: ResolvedEventSpaces },
@@ -79,6 +82,7 @@ import { TransferRules } from "./transfer-rules.js";
     EventSpaces,
     EventLocks,
     CompanyWalls,
+    TermsInForce,
   ],
 })
 export class ProgrammeReadingsModule {}

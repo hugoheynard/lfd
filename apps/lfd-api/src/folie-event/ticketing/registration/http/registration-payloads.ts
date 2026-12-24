@@ -17,6 +17,7 @@ export const registrationSchema = z.strictObject({
     .array(z.strictObject({ ticketTypeId: z.string().min(1), count: z.number().int().min(1) }))
     .min(1)
     .max(30),
+  termsVersionId: z.string().min(1).max(64).nullable().optional(),
 }) satisfies z.ZodType<RegistrationRequest & FolieEventRegistrationPayload>;
 
 export type RegistrationPayload = z.infer<typeof registrationSchema>;

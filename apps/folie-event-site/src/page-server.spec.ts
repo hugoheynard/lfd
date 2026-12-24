@@ -162,6 +162,16 @@ describe('servir une page', () => {
     expect(w.asked).toEqual([]);
   });
 
+  it('un texte légal se sert à son adresse ; ses versions partagent une seule page rendue', async () => {
+    const w = world();
+    expect((await w.visit('/cgu')).status).toBe(200);
+    expect((await w.visit('/textes/01M25P05R04VWHBD88RGQW248E')).status).toBe(200);
+    expect((await w.visit('/textes/01MAHHT9Q1MWGGX8G229CRHH9H')).status).toBe(200);
+    expect(w.rendered).toEqual(['/cgu', '/textes/version']);
+    expect((await w.visit('/textes/nimporte-quoi')).status).toBe(404);
+    expect(w.asked).toEqual([]);
+  });
+
   it.each(['/convive', '/invitation', '/billets/invitation'])(
     '%s : la même page vide pour tous',
     async (path) => {

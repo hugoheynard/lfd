@@ -10,6 +10,7 @@ import { RefundWishRepository } from "../../refunds/domain/ports/refund-wish.rep
 import { TicketRepository } from "../../tickets/domain/ports/ticket.repository.js";
 import { TicketNotFoundError } from "../../tickets/domain/ticket-errors.js";
 import { isHeldBy } from "../../tickets/domain/ticket-holder.js";
+import { TermsOfUseDesk } from "../../terms/application/terms-of-use-desk.js";
 import { TicketTransferRepository } from "../../transfer/domain/ports/ticket-transfer.repository.js";
 import { ResaleListingRepository } from "../domain/ports/resale-listing.repository.js";
 import {
@@ -28,6 +29,8 @@ export class ListTicketCommand {
     readonly ticketId: string,
     /** Le prix du vendeur ; `null` quand l'organisateur le fixe. */
     readonly askedCents: number | null,
+    /** La version des CGU affichée à côté de la case ; `null` : pas cochée. */
+    readonly termsVersionId: string | null,
   ) {}
 }
 
@@ -53,6 +56,7 @@ export class ListTicketHandler implements ICommandHandler<ListTicketCommand, voi
     private readonly wishes: RefundWishRepository,
     private readonly transfers: TicketTransferRepository,
     private readonly listings: ResaleListingRepository,
+    private readonly terms: TermsOfUseDesk,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
@@ -63,9 +67,16 @@ export class ListTicketHandler implements ICommandHandler<ListTicketCommand, voi
    * @throws {ResaleAwaitingRefundError} une demande de remboursement attend.
    * @throws {TicketOfferedToSomeoneError} proposé à quelqu'un.
    * @throws {TicketAlreadyListedError} en vente à un autre prix.
+   * @throws {TermsNotAcceptedError} la case des CGU n'est pas cochée.
+   * @throws {TermsChangedError} elles ont changé depuis.
    * @throws les refus de {@link ResaleListing.open}.
    */
-  async execute({ accessToken, ticketId, askedCents }: ListTicketCommand): Promise<void> {
+  async execute({
+    accessToken,
+    ticketId,
+    askedCents,
+    termsVersionId,
+  }: ListTicketCommand): Promise<void> {
     const holder = accessToken === null ? null : this.tokens.open(accessToken);
     if (holder === null) {
       throw new TicketNotFoundError();
@@ -103,6 +114,7 @@ export class ListTicketHandler implements ICommandHandler<ListTicketCommand, voi
       }
       const [live] = await this.listings.listedForUpdate([ticketId]);
       if (live === undefined) {
+        listing.agree(await this.terms.accept(termsVersionId, at));
         await this.listings.add(listing);
       } else if (!live.isSameAs(listing)) {
         throw new TicketAlreadyListedError();

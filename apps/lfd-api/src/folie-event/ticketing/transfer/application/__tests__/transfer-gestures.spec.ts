@@ -1,3 +1,5 @@
+import { TermsOfUseDesk } from "../../../terms/application/terms-of-use-desk.js";
+import { CurrentTerms } from "../../../terms/application/__tests__/terms-doubles.js";
 import { liveListings } from "../../../resale/application/__tests__/resale-doubles.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -80,6 +82,7 @@ async function scene(origin: string | null = "https://fe.test") {
     new Codes(),
     holders,
     mails,
+    new TermsOfUseDesk(new CurrentTerms()),
     new FixedIdGenerator("neuf"),
     unitOfWork,
     clock,
@@ -98,9 +101,10 @@ async function scene(origin: string | null = "https://fe.test") {
     takeBack: () => withdrawing.execute(new WithdrawTransferCommand(token, ticketId)),
     accept: () => {
       const [id = "aucune"] = [...transfers.rows.keys()].slice(-1);
-      return accepting.execute(new AcceptTransferCommand(`transfer:${id}.ok`));
+      return accepting.execute(new AcceptTransferCommand(`transfer:${id}.ok`, null));
     },
-    acceptWith: (access: string | null) => accepting.execute(new AcceptTransferCommand(access)),
+    acceptWith: (access: string | null) =>
+      accepting.execute(new AcceptTransferCommand(access, null)),
   };
 }
 

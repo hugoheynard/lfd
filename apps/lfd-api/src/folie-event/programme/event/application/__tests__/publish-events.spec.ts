@@ -1,3 +1,4 @@
+import { CurrentTerms } from "../../../channels/__tests__/current-terms.js";
 import {
   type EntityPaymentMethods,
   PaymentMethodsOfEntity,
@@ -185,6 +186,7 @@ function scene(...rows: readonly Event[]) {
     venues,
     new NoPaymentMethods(),
     new ReadySeller(),
+    new CurrentTerms(),
     new FixedClock(NOW),
   );
   const handler = new PublishEventsHandler(desk, events, checks);

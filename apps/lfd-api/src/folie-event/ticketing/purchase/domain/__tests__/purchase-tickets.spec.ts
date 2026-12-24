@@ -23,6 +23,7 @@ const PURCHASE = Purchase.open({
     eventId: "e1",
     email: "ana@example.fr",
     name: "Ana",
+    terms: null,
   },
   totalCents: 5000,
   cardAccount: "lfc-stripe",

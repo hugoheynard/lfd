@@ -112,6 +112,9 @@ export const FOLIE_EVENT_FACTS = {
   }),
   "folie_event_venue.archived": onRecord(),
   "folie_event_venue.restored": onRecord(),
+  "folie_event_legal_text.written": onRecord({ articles: count() }),
+  /** Une version publiée ne change plus. */
+  "folie_event_legal_text.published": onRecord({ number: count() }),
   "folie_event_theme.declared": onRecord(),
   "folie_event_theme.details_changed": onRecord({
     changes: changes({

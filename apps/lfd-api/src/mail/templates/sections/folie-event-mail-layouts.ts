@@ -36,7 +36,13 @@ export const FOLIE_EVENT_MAIL_LAYOUTS: Readonly<
     header: KICKER,
     sections: [
       { id: "title", texts: texts("title") },
-      { id: "body", texts: [...texts("intro"), ...variants({ introPaid: "Un achat payé" })] },
+      {
+        id: "body",
+        texts: [
+          ...texts("intro"),
+          ...variants({ introPaid: "Un achat payé", acceptedTerms: "Des conditions acceptées" }),
+        ],
+      },
       { id: "summary", texts: [...OCCASION, ...texts("organizerLabel")] },
       { id: "image", label: "Un QR par billet", texts: texts("qrAlt", "qrCaption") },
       { id: "cta", texts: texts("cta") },

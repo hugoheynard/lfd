@@ -1,3 +1,4 @@
+import { NO_TERMS_OF_USE, type AcceptedTermsOfUse } from "../../terms/domain/accepted-terms.js";
 import {
   isResaleOver,
   type ResalePrice,
@@ -29,7 +30,7 @@ export interface ResaleSale {
   readonly purchaseId: string;
 }
 
-export interface ResaleListingSnapshot {
+export interface ResaleListingSnapshot extends AcceptedTermsOfUse {
   readonly id: string;
   readonly ticketId: string;
   /** La commande dont la carte sera remboursée. */
@@ -113,7 +114,13 @@ export class ResaleListing {
       listedAt: at,
       settledAt: null,
       sale: null,
+      ...NO_TERMS_OF_USE,
     });
+  }
+
+  /** Les CGU que le vendeur a acceptées en la déposant. */
+  agree(terms: AcceptedTermsOfUse): void {
+    this.state = { ...this.state, ...terms };
   }
 
   static restore(snapshot: ResaleListingSnapshot): ResaleListing {

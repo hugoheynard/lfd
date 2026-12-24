@@ -88,6 +88,7 @@ import { ProductionFeedModule } from "./wiring/production/production-feed.module
 import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
+import { LegalTextsModule } from "../legal-texts/legal-texts.module.js";
 import { InvoicingModule } from "../invoicing/invoicing.module.js";
 import { SeatingModule } from "../seating/seating.module.js";
 import { SeatingGuestsModule } from "./wiring/seating/seating-guests.module.js";
@@ -339,6 +340,8 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La société qui vend et encaisse : le gel du titulaire, que la frappe
     // d'un mandat pose (`plan-legal-entities.md`, § 4.2).
     LegalEntitiesModule,
+    // Les textes légaux et leurs versions, lus par leurs canaux.
+    LegalTextsModule,
     // La facture, émise pour qui la demande (`le-bloc-invoicing.md`, § 1).
     InvoicingModule,
     // La Folie Shop, la seconde application : tout son bloc sous `/folie-shop`

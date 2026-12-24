@@ -16,6 +16,8 @@ import { formatMoment } from '../shared/format';
 import { Gesture } from '../shared/gesture';
 import { invitationHeaders, PUBLIC_API, PublicApi } from '../shared/public-api';
 import { refusalOf } from '../shared/refusal';
+import { TermsOfUse, TermsOfUseTick } from '../shared/terms/terms-of-use';
+import { TermsOfUseBox } from '../shared/terms/terms-of-use-box/terms-of-use-box';
 
 /**
  * **On m'invite par un lien** (`/billets/invitation#<jeton>`) : la soirée, un nom,
@@ -32,6 +34,7 @@ import { refusalOf } from '../shared/refusal';
     FoldInputComponent,
     FoldLoadingStateComponent,
     RouterLink,
+    TermsOfUseBox,
   ],
   templateUrl: './accept-invitation-page.html',
   styleUrl: './accept-invitation-page.scss',
@@ -39,6 +42,8 @@ import { refusalOf } from '../shared/refusal';
 export class AcceptInvitationPage {
   private readonly api = inject(PublicApi);
   protected readonly gesture = new Gesture();
+  private readonly terms = inject(TermsOfUse);
+  protected readonly tick = new TermsOfUseTick();
   protected readonly moment = formatMoment;
 
   /** Faux au serveur et pendant l'hydratation : le HTML ne sait rien du jeton. */
@@ -68,7 +73,7 @@ export class AcceptInvitationPage {
   /** L'adresse à qui l'on vient d'écrire ; `null` tant que rien n'est parti. */
   protected readonly sentTo = signal<string | null>(null);
   protected readonly ready = computed(
-    () => this.name().trim() !== '' && this.email().includes('@'),
+    () => this.name().trim() !== '' && this.email().includes('@') && this.tick.ready(),
   );
 
   constructor() {
@@ -84,9 +89,16 @@ export class AcceptInvitationPage {
       return;
     }
     const email = this.email().trim();
-    const payload = { name: this.name().trim(), email, language: 'fr' as const };
+    const payload = {
+      name: this.name().trim(),
+      email,
+      language: 'fr' as const,
+      termsVersionId: this.tick.versionId(),
+    };
     if (await this.gesture.run(() => this.api.acceptInvitation(token, payload))) {
       this.sentTo.set(email);
+    } else {
+      this.terms.reload();
     }
   }
 }

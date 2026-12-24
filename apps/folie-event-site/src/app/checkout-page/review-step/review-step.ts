@@ -11,6 +11,7 @@ import {
   FoldSelectComponent,
 } from 'fold-ng';
 
+import { EntryRules } from '../../shared/entry-rules/entry-rules';
 import { formatMoment, formatPrice } from '../../shared/format';
 import { Gesture } from '../../shared/gesture';
 import { PurchaseApi, type SelectionKey } from '../../shared/purchase/purchase-api';
@@ -18,12 +19,13 @@ import { COUNTRIES } from './countries';
 
 /**
  * **Relire avant de payer** : les places à leur prix figé, le code, l'adresse
- * de facturation. Tous les montants sont ceux de l'API ; l'écran n'en calcule
+ * de facturation, et les conditions à accepter. Tous les montants sont ceux de l'API ; l'écran n'en calcule
  * aucun.
  */
 @Component({
   selector: 'app-review-step',
   imports: [
+    EntryRules,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCheckboxComponent,
@@ -58,6 +60,14 @@ export class ReviewStep {
   protected readonly siren = linkedSignal(() => this.billing()?.siren ?? '');
   protected readonly vatNumber = linkedSignal(() => this.billing()?.vatNumber ?? '');
 
+  /** Ce qu'on accepte. Une autre version, ou d'autres conditions d'entrée, décochent la case. */
+  protected readonly terms = computed(() => this.selection().terms);
+  private readonly termsRead = computed(() => {
+    const terms = this.terms();
+    return terms === null ? '' : `${terms.versionId} ${terms.entryPrint}`;
+  });
+  protected readonly accepted = linkedSignal({ source: this.termsRead, computation: () => false });
+
   protected readonly lines = computed(() =>
     this.selection().lines.map((line) => {
       const type = this.event()?.ticketTypes.find(({ id }) => id === line.ticketTypeId);
@@ -80,6 +90,7 @@ export class ReviewStep {
 
   protected readonly ready = computed(
     () =>
+      this.accepted() &&
       [this.line1(), this.postalCode(), this.city()].every((value) => value.trim() !== '') &&
       (!this.asCompany() || (this.companyName().trim() !== '' && this.siren().trim() !== '')),
   );
@@ -94,9 +105,10 @@ export class ReviewStep {
     }
   }
 
-  /** L'adresse, puis le paiement engagé ; la relecture montre alors la carte. */
+  /** L'adresse, la case, puis le paiement engagé ; la relecture montre alors la carte. */
   protected async pay(): Promise<void> {
-    if (!this.ready()) {
+    const terms = this.terms();
+    if (!this.ready() || terms === null) {
       return;
     }
     await this.payGesture.run(async () => {
@@ -110,6 +122,8 @@ export class ReviewStep {
         siren: this.asCompany() ? this.siren() : null,
         vatNumber: this.asCompany() ? this.vatNumber() : null,
       });
+      const { versionId, entryPrint } = terms;
+      await this.api.acceptTerms(this.key(), { versionId, entryPrint });
       await this.api.pay(this.key());
     });
     this.changed.emit();

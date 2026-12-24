@@ -33,6 +33,7 @@
                 hint="Votre billet arrive à cette adresse. Une place par adresse."
                 [(value)]="email"
               />
+              <app-terms-of-use-box [tick]="tick" />
               @if (gesture.refusal(); as message) {
                 <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
               }

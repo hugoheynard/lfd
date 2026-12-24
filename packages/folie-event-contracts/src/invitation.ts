@@ -25,4 +25,6 @@ export interface FolieEventAcceptInvitationPayload {
   readonly name: string;
   readonly email: string;
   readonly language: FolieEventLanguage;
+  /** La version des CGU affichée à côté de la case ; absente tant qu'aucune n'est publiée. */
+  readonly termsVersionId?: string | null | undefined;
 }

@@ -6,6 +6,7 @@ import { BillingDetails, type BillingDetailsState } from "../domain/billing-deta
 import type { RegistrationLanguage } from "../../registration/domain/registrant.js";
 import { promoDiscountOf, type PromoDiscount } from "../../promo/domain/promo-discount.js";
 import type { PromoUse } from "../domain/promo-use.js";
+import { readTerms } from "../../terms/infrastructure/terms-columns.js";
 import type { SeatHold, SeatHoldState } from "../domain/seat-hold.js";
 import type {
   SelectionLatePaymentPolicy,
@@ -83,6 +84,7 @@ export function toSelectionSnapshot(row: SelectionRow): SelectionSnapshot {
     holds: row.holds.map(holdOf),
     promo: row.promoUse === null ? null : promoUseOf(row.promoUse),
     billing: billingOf(row.billing),
+    terms: readTerms(row, "selection"),
   };
 }
 

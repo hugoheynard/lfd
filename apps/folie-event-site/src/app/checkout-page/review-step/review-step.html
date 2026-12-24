@@ -70,6 +70,23 @@
     <fold-input label="SIREN" hint="Neuf chiffres." required [(value)]="siren" />
     <fold-input label="Numéro de TVA" optional [(value)]="vatNumber" />
   }
+  @if (terms(); as text) {
+    <app-entry-rules [minimumAge]="text.minimumAge" [conditions]="text.entryConditions" />
+    <fold-checkbox required [(checked)]="accepted" data-terms>
+      J’accepte les
+      <a [href]="'/textes/' + text.versionId" target="_blank" rel="noopener"
+        >conditions générales de vente</a
+      >
+      @if (text.minimumAge !== null || text.entryConditions !== null) {
+        et les conditions d’entrée ci-dessus
+      }
+    </fold-checkbox>
+  } @else {
+    <fold-callout variant="alert" data-no-terms>
+      Cette soirée ne peut pas encore être payée : l’organisateur doit publier ses conditions de
+      vente. Réessayez plus tard.
+    </fold-callout>
+  }
   @if (payGesture.refusal(); as message) {
     <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
   }

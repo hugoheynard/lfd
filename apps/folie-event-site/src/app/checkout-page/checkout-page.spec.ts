@@ -36,6 +36,7 @@ const selection = (over: Partial<FolieEventSelectionView> = {}): FolieEventSelec
     discountCents: 0,
     promo: null,
     billing: null,
+    terms: { versionId: 'v1', minimumAge: 18, entryConditions: null, entryPrint: 'p1' },
     ...over,
   };
 };
@@ -103,6 +104,46 @@ describe('la page d’achat', () => {
     const { http, appears } = open(null);
     await appears('nothing');
     http.expectNone(SELECTION);
+  });
+
+  it('la case des conditions, puis le paiement : ce qui était affiché part tel quel', async () => {
+    const page = open();
+    await page.answer({
+      billing: {
+        line1: '3 rue des Arcs',
+        line2: null,
+        postalCode: '73700',
+        city: 'Bourg',
+        countryCode: 'FR',
+        companyName: null,
+        siren: null,
+        vatNumber: null,
+      },
+    });
+    await page.appears('terms');
+    expect(page.host.textContent).toContain('moins de 18 ans');
+    const pay = page.host.querySelector<HTMLButtonElement>('[data-to-card]');
+    expect(pay?.disabled).toBe(true);
+    page.host.querySelector<HTMLInputElement>('[data-terms] input')?.click();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(pay?.disabled).toBe(false);
+    });
+    pay?.closest('form')?.dispatchEvent(new Event('submit'));
+    page.http.expectOne(`${SELECTION}/billing`).flush(null);
+    await vi.waitFor(() => {
+      const sent = page.http.expectOne(`${SELECTION}/terms`);
+      expect(sent.request.body).toEqual({ versionId: 'v1', entryPrint: 'p1' });
+      sent.flush(null);
+    });
+    await page.paymentStarts();
+  });
+
+  it('un vendeur sans conditions de vente : rien ne se paie, et l’écran le dit', async () => {
+    const page = open();
+    await page.answer({ terms: null });
+    await page.appears('no-terms');
+    expect(page.host.querySelector<HTMLButtonElement>('[data-to-card]')?.disabled).toBe(true);
   });
 
   it('montre le total de l’API', async () => {

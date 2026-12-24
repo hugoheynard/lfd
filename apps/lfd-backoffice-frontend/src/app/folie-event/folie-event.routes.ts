@@ -10,6 +10,7 @@ const SETTINGS_READ = permissionGuard('folie_event_settings:read');
 const SEATING_READ = permissionGuard('seating_plans:read');
 const SEATING_WRITE = permissionGuard('seating_plans:write');
 const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
+const LEGAL_READ = permissionGuard('folie_event_legal:read');
 
 /**
  * Les routes de l'espace **Folie Events** — la billetterie
@@ -187,6 +188,27 @@ export const folieEventRoutes: Routes = [
     title: 'Sociétés gérées — Folie Events',
     loadComponent: () =>
       import('./company-access-page/company-access-page').then((m) => m.CompanyAccessPage),
+  },
+  {
+    path: 'legal',
+    canActivate: [LEGAL_READ],
+    title: 'Textes légaux — Folie Events',
+    loadComponent: () =>
+      import('./legal-texts-page/legal-texts-page').then((m) => m.LegalTextsPage),
+  },
+  {
+    path: 'legal/cgv/:companyId',
+    canActivate: [LEGAL_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'CGV — Folie Events',
+    loadComponent: () => import('./legal-text-page/legal-text-page').then((m) => m.LegalTextPage),
+  },
+  {
+    path: 'legal/site/:kind',
+    canActivate: [LEGAL_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Texte légal — Folie Events',
+    loadComponent: () => import('./legal-text-page/legal-text-page').then((m) => m.LegalTextPage),
   },
   {
     // `?societe=` arrive dans l'`input()` du même nom.

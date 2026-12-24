@@ -1,4 +1,5 @@
 import type { FolieEventLiveSaleView, FolieEventPublicEventView } from '@lfd/folie-event-contracts';
+import { NO_TERMS_OF_USE } from '../shared/terms/no-terms-of-use.fixture';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
@@ -39,7 +40,12 @@ const OFFER = { id: 'a', priceCents: 2050, leftAtPrice: null, remaining: 3, onSa
 
 function create(event: EventReading) {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      NO_TERMS_OF_USE,
+      provideRouter([]),
+    ],
   });
   const fixture = TestBed.createComponent(EventPage);
   fixture.componentRef.setInput('event', event);
@@ -148,6 +154,7 @@ describe("la page d'une soirée", () => {
       name: 'Ana Lopez',
       email: 'ana@example.fr',
       language: 'fr',
+      termsVersionId: null,
     });
     first.error(new ProgressEvent('error'));
     await fixture.whenStable();

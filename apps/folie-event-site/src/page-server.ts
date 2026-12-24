@@ -28,7 +28,14 @@ const PERSONAL_PAGES: ReadonlySet<string> = new Set([
   '/billets/retrouver',
   '/invitation',
   '/convive',
+  '/cgu',
+  '/confidentialite',
+  '/mentions-legales',
 ]);
+
+/** Une version d'un texte légal : la même page pour toutes, le navigateur lit la sienne. */
+const LEGAL_VERSION = /^\/textes\/[0-9A-Z]{26}$/u;
+const ANY_LEGAL_VERSION = '/textes/version';
 
 /** Le nom que porte une page « introuvable » dans sa clé et au rendu : une seule pour toutes. */
 const MISSING = 'introuvable';
@@ -51,6 +58,9 @@ export async function servePage(request: Request, on: PageDependencies): Promise
   const path = canonicalPath(new URL(request.url).pathname);
   if (PERSONAL_PAGES.has(path)) {
     return personalPage(path, on);
+  }
+  if (LEGAL_VERSION.test(path)) {
+    return personalPage(ANY_LEGAL_VERSION, on);
   }
   const slug = path.startsWith(EVENTS) ? path.slice(EVENTS.length) : null;
   if (slug === null || slug.includes('/')) {

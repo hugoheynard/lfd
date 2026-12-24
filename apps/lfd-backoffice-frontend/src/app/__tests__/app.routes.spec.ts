@@ -278,6 +278,9 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/evenements/:id/seances/:sessionId/fiche-de-service': 'seating_plans:read',
   'folie-event/themes': 'folie_event_programme:read',
   'folie-event/societes': 'folie_event_settings:read',
+  'folie-event/legal': 'folie_event_legal:read',
+  'folie-event/legal/cgv/:companyId': 'folie_event_legal:read',
+  'folie-event/legal/site/:kind': 'folie_event_legal:read',
   'folie-event/journal': 'folie_event_fiscal:read',
 
   // **Folie Shop** — l'espace de la seconde application (folie-shop/le-catalogue.md,

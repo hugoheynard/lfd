@@ -1,3 +1,7 @@
+import type {
+  PublishFolieEventLegalTextPayload,
+  WriteFolieEventLegalTextPayload,
+} from "./legal.js";
 import type { ChooseFolieEventSpacesPayload } from "./spaces.js";
 import type {
   CancelFolieEventEventPayload,
@@ -281,6 +285,8 @@ export interface ChooseFolieEventDayThemePayload extends SkipFolieEventDayPayloa
 
 /** Tout ce que les écrans envoient à `/folie-event/admin` : un corps sans contrat ne passe pas. */
 export type FolieEventRequestBody =
+  | WriteFolieEventLegalTextPayload
+  | PublishFolieEventLegalTextPayload
   | FolieEventTransitionPayload
   | DeclareFolieEventVenuePayload
   | CorrectFolieEventVenuePayload

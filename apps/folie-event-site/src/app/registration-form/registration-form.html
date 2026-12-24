@@ -15,6 +15,7 @@
       hint="Vos billets arrivent à cette adresse."
       [(value)]="email"
     />
+    <app-terms-of-use-box [tick]="tick" />
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
     }

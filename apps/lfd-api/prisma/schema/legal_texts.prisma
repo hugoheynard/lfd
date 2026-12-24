@@ -1,0 +1,38 @@
+/// **Un texte légal d'une application** (`documentation/legal/les-textes-legaux.md`) : son
+/// brouillon, et ses versions publiées. Aucune clé étrangère ne sort du schéma.
+model LegalText {
+  id          String             @id
+  /// L'application qui le tient, `folie_event` par exemple.
+  application String
+  /// Opaque : une société, ou tout un site.
+  holder      String
+  /// `sales_terms`, `terms_of_use`, `privacy` ou `legal_notice` (en SQL).
+  kind        String
+  /// `{ title, articles: [{ heading, body }] }`, chacun `{ fr, en? }` ; `null` : jamais écrit.
+  draft       Json?
+  version     Int
+  versions    LegalTextVersion[]
+
+  @@unique([application, holder, kind])
+  @@map("legal_text")
+  @@schema("legal_texts")
+}
+
+/// **Une version publiée.** 🔴 Un déclencheur refuse tout `UPDATE` et tout `DELETE` : des
+/// commandes la citent.
+model LegalTextVersion {
+  id                 String    @id
+  legalTextId        String    @map("legal_text_id")
+  number             Int
+  content            Json
+  /// SHA-256 du texte, en hexadécimal.
+  sha256             String
+  publishedAt        DateTime  @map("published_at") @db.Timestamptz(3)
+  /// La fiche staff qui a publié ; aucune clé (autre bloc).
+  publishedByStaffId String    @map("published_by_staff_id")
+  legalText          LegalText @relation(fields: [legalTextId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([legalTextId, number])
+  @@map("published_version")
+  @@schema("legal_texts")
+}

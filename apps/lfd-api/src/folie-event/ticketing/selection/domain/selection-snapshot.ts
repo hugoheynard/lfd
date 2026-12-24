@@ -1,4 +1,5 @@
 import type { Registrant, RegistrationLanguage } from "../../registration/domain/registrant.js";
+import type { AcceptedTerms } from "../../terms/domain/accepted-terms.js";
 import type { BillingDetailsState } from "./billing-details.js";
 import type { PromoUse } from "./promo-use.js";
 import type { PricedSeats, SeatHold } from "./seat-hold.js";
@@ -37,6 +38,8 @@ export interface SelectionSnapshot {
   readonly promo: PromoUse | null;
   /** L'adresse de facturation, exigée avant de payer une place payante ; `null` : pas donnée. */
   readonly billing: BillingDetailsState | null;
+  /** Les conditions acceptées, exigées avant de payer une place payante ; `null` : la case n'est pas cochée. */
+  readonly terms: AcceptedTerms | null;
 }
 
 export interface OpenSelectionInput {
@@ -104,5 +107,6 @@ export function openedSnapshot(input: OpenSelectionInput): SelectionSnapshot {
     holds: [],
     promo: null,
     billing: null,
+    terms: null,
   };
 }

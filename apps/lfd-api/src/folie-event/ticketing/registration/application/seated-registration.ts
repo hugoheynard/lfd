@@ -12,6 +12,7 @@ import { Ticket } from "../../tickets/domain/ticket.js";
 import { exceedsAddressCap } from "../domain/address-cap.js";
 import { AddressTickets } from "../domain/ports/address-tickets.js";
 import { RegistrationRepository } from "../domain/ports/registration.repository.js";
+import type { AcceptedTermsOfUse } from "../../terms/domain/accepted-terms.js";
 import type { Registrant } from "../domain/registrant.js";
 import { RegistrationTargetNotFoundError } from "../domain/registration-errors.js";
 import { Registration } from "../domain/registration.js";
@@ -34,6 +35,7 @@ export interface SeatedRegistrationInput {
   readonly lines: readonly RequestedLine[];
   readonly registrant: Registrant;
   readonly at: Date;
+  readonly terms: AcceptedTermsOfUse;
 }
 
 /**
@@ -105,6 +107,7 @@ export class SeatedRegistration {
       eventId,
       sessionId: session.id,
       at: input.at,
+      terms: input.terms,
     });
     if (!(await this.registrations.add(registration))) {
       throw new RequestAlreadyRecorded();

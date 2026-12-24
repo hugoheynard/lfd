@@ -3,6 +3,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { PurchaseReader } from "../../purchase/domain/ports/purchase.reader.js";
+import { SalesTermsDesk } from "../../terms/application/sales-terms-desk.js";
 import { SelectionReader } from "../domain/ports/selection.reader.js";
 import { SelectionSecrets } from "../domain/ports/selection-secrets.js";
 import { paidUnitPriceCents, totalCentsOf } from "../domain/promo-use.js";
@@ -37,6 +38,7 @@ export class GetSelectionHandler implements IQueryHandler<
     private readonly reader: SelectionReader,
     private readonly purchases: PurchaseReader,
     private readonly secrets: SelectionSecrets,
+    private readonly terms: SalesTermsDesk,
     private readonly clock: Clock,
   ) {}
 
@@ -53,6 +55,8 @@ export class GetSelectionHandler implements IQueryHandler<
     const live = due || promo?.state === "released" ? null : promo;
     const totalCents = totalCentsOf(holds, live);
     const fullCents = holds.reduce((sum, hold) => sum + hold.count * hold.unitPriceCents, 0);
+    const toAccept =
+      state === "open" ? await this.terms.toAccept(found.legalEntityId, found.eventId) : null;
     return {
       id: found.id,
       state,
@@ -75,6 +79,15 @@ export class GetSelectionHandler implements IQueryHandler<
       promo: live === null ? null : { code: live.code, ticketTypeIds: live.ticketTypeIds },
       // Une fois payée ou échue, le secret ne rouvre pas une adresse postale.
       billing: state === "open" ? found.billing : null,
+      terms:
+        toAccept === null
+          ? null
+          : {
+              versionId: toAccept.versionId,
+              minimumAge: toAccept.entry.minimumAge,
+              entryConditions: toAccept.entry.entryConditions,
+              entryPrint: toAccept.entryPrint,
+            },
     };
   }
 }

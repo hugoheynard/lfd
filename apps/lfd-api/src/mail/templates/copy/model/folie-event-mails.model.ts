@@ -25,6 +25,8 @@ export interface FolieEventTicketsCopy extends OccasionLabels {
   readonly intro: string;
   /** Un achat payé. Jamais de coordonnées bancaires : le paiement est fait. */
   readonly introPaid: string;
+  /** Où relire les conditions acceptées ; la ligne manque quand rien n'a été accepté. `{link}`. */
+  readonly acceptedTerms: string;
   /** L'intitulé de la ligne de l'organisateur. */
   readonly organizerLabel: string;
   /** Le texte de remplacement du QR d'un billet. `{code}`. */
