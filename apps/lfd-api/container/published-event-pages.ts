@@ -47,7 +47,7 @@ function readRequest(path: string): Request {
 async function readBody(response: Response): Promise<unknown> {
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(`lecture publique de Folie Event en ${String(response.status)}`);
+    throw new Error(`lecture publique de Folie Events en ${String(response.status)}`);
   }
   return response.json();
 }

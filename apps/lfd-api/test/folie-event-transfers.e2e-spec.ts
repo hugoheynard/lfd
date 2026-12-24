@@ -142,7 +142,7 @@ async function ticketsOf(token: string): Promise<readonly MyTicket[]> {
 const seatsTaken = async (sessionId: string) =>
   (await ctx.prisma.folieEventSeatStock.findUniqueOrThrow({ where: { sessionId } })).taken;
 
-describe("Folie Event — donner son billet", () => {
+describe("Folie Events — donner son billet", () => {
   it("proposé, accepté : un billet neuf au destinataire, l'ancien n'entre plus, la place et la commande ne bougent pas", async () => {
     const { token, ticketId, sessionId, buyer } = await sold();
     const before = await seatsTaken(sessionId);

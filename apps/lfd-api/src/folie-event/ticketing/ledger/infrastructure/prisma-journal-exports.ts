@@ -22,7 +22,7 @@ export class JournalLockOutsideTransactionError extends TechnicalError {
   constructor() {
     super(
       "folie_event.ledger.lock_outside_transaction",
-      "Le verrou du journal de Folie Event se prend sous une transaction ouverte : appeler ce port sous UnitOfWork.run.",
+      "Le verrou du journal de Folie Events se prend sous une transaction ouverte : appeler ce port sous UnitOfWork.run.",
     );
   }
 }

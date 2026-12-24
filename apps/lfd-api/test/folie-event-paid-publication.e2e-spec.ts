@@ -94,7 +94,7 @@ async function publishRefusal(id: string): Promise<string> {
   return jsonBody<{ message: string }>(await move(ctx, id, "publish", version).expect(409)).message;
 }
 
-describe("Folie Event — publier un événement payant (plan-e4, § 5.1)", () => {
+describe("Folie Events — publier un événement payant (plan-e4, § 5.1)", () => {
   it("dit chaque geste qui manque : taux, carte, virement, compte de la société", async () => {
     const bare = await paidDraft({ ...CARD, vatRatePercent: null, paymentMethods: ["transfer"] });
     const message = await publishRefusal(bare.id);
@@ -150,7 +150,7 @@ describe("Folie Event — publier un événement payant (plan-e4, § 5.1)", () =
   });
 });
 
-describe("Folie Event — en ligne, une écriture qui vend relit le compte (§ 13)", () => {
+describe("Folie Events — en ligne, une écriture qui vend relit le compte (§ 13)", () => {
   /** Publié gratuit, la carte cochée sur le compte des e2e. */
   async function freeOnline(legalEntityId: string) {
     const event = await readyEvent(ctx, legalEntityId, image, { capacity: 10 });
@@ -210,7 +210,7 @@ describe("Folie Event — en ligne, une écriture qui vend relit le compte (§ 1
   });
 });
 
-describe("Folie Event — un code ne rend aucun billet payant gratuit (§ 13, q9)", () => {
+describe("Folie Events — un code ne rend aucun billet payant gratuit (§ 13, q9)", () => {
   const codes = (eventId: string) => `${EVENT_ROOT}/events/${eventId}/promo-codes`;
   const terms = (ticketTypeId: string, over: object) => ({
     code: "OFFERT",
@@ -269,7 +269,7 @@ describe("Folie Event — un code ne rend aucun billet payant gratuit (§ 13, q9
   });
 });
 
-describe("Folie Event — la défense publique de « payer » (§ 13, points 1 et 2)", () => {
+describe("Folie Events — la défense publique de « payer » (§ 13, points 1 et 2)", () => {
   it("payer n'est permis qu'avant l'échéance : après, rien ne naît chez le prestataire", async () => {
     await linkAccount(ctx, arcs);
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });

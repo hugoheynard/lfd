@@ -1,10 +1,10 @@
 import { KICKER, SUBJECT, texts, variants, type MailLayouts } from "./mail-layout.types.js";
 
 const TICKETS_CTA =
-  "la page « mes billets » du site de Folie Event, le jeton dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
+  "la page « mes billets » du site de Folie Events, le jeton dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
 
 const ACCEPT_CTA =
-  "la page du site de Folie Event où le billet s'accepte, le secret de l'offre dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
+  "la page du site de Folie Events où le billet s'accepte, le secret de l'offre dans l'adresse ; absent quand l'adresse du site n'est pas configurée";
 
 const OCCASION = texts("whenLabel", "whereLabel");
 

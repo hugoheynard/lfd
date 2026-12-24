@@ -25,7 +25,7 @@ export class PosterOfAnotherCompanyError extends BusinessError {
   constructor() {
     super(
       "folie_event.poster.another_company",
-      "Cette image sert aussi d'affiche ou de logo à une société que vous ne gérez pas dans Folie Event : la remplacer changerait sa page. Changez l'image sur vos propres fiches, une par une, ou demandez à une personne qui gère cette société.",
+      "Cette image sert aussi d'affiche ou de logo à une société que vous ne gérez pas dans Folie Events : la remplacer changerait sa page. Changez l'image sur vos propres fiches, une par une, ou demandez à une personne qui gère cette société.",
     );
   }
 }

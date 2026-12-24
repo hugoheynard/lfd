@@ -29,7 +29,7 @@ export class AdminEventResalesController {
 
   @Get(":id/resales")
   @AgentRead(
-    "Les billets remis en vente par leurs acheteurs à un événement de Folie Event : en vente, vendus, repris, et si le vendeur est remboursé",
+    "Les billets remis en vente par leurs acheteurs à un événement de Folie Events : en vente, vendus, repris, et si le vendeur est remboursé",
   )
   list(
     @Param("id") id: string,

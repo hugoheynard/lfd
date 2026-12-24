@@ -20,9 +20,9 @@ const BRAND_OF_CHARTER = {
   lfc: "La Folie Coffee",
   lfd: "La Folie Douce",
   internal: null,
-  folie_event: "Folie Event",
+  folie_event: "Folie Events",
 };
-const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Event"];
+const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Events"];
 
 /**
  * L'enseigne du bandeau d'en-tête (`layout-header.ts`), ou `null` sans marque.

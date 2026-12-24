@@ -62,7 +62,7 @@ export class AdminLedgerController {
 
   @Get("settings/:legalEntityId")
   @AgentRead(
-    "Les réglages du journal des ventes de Folie Event d'une société : code du journal, comptes clients, comptes de vente et de TVA par taux",
+    "Les réglages du journal des ventes de Folie Events d'une société : code du journal, comptes clients, comptes de vente et de TVA par taux",
   )
   settings(
     @Param("legalEntityId") legalEntityId: string,
@@ -88,7 +88,7 @@ export class AdminLedgerController {
 
   @Get("business-accounts")
   @AgentRead(
-    "Les sociétés facturées par Folie Event pour une société émettrice, par SIREN, et leur compte au journal s'il y en a un",
+    "Les sociétés facturées par Folie Events pour une société émettrice, par SIREN, et leur compte au journal s'il y en a un",
   )
   businessAccounts(
     @Query(new ZodQuery(businessAccountsQuerySchema)) filters: BusinessAccountsFilters,
@@ -116,7 +116,7 @@ export class AdminLedgerController {
 
   @Get("exports")
   @AgentRead(
-    "Le journal des ventes de Folie Event par société : pièces prêtes et leur compte, pièces retenues et pourquoi, fichiers générés",
+    "Le journal des ventes de Folie Events par société : pièces prêtes et leur compte, pièces retenues et pourquoi, fichiers générés",
   )
   exports(@StaffUserId() staffUserId: string): Promise<readonly FolieEventLedgerEntityView[]> {
     return this.queries.execute<ListJournalExportsQuery, readonly FolieEventLedgerEntityView[]>(

@@ -35,7 +35,7 @@ export class AdminRefundWishesController {
 
   @Get("events/:id/refund-wishes")
   @AgentRead(
-    "Les demandes de remboursement en attente des acheteurs d'un événement de Folie Event, et ce que leur validation en ferait",
+    "Les demandes de remboursement en attente des acheteurs d'un événement de Folie Events, et ce que leur validation en ferait",
   )
   list(
     @Param("id") id: string,
@@ -48,7 +48,7 @@ export class AdminRefundWishesController {
 
   @Get("events/:id/refund-wishes/total")
   @AgentRead(
-    "Ce qu'un lot de demandes de remboursement de Folie Event rendrait s'il était validé maintenant, en centimes",
+    "Ce qu'un lot de demandes de remboursement de Folie Events rendrait s'il était validé maintenant, en centimes",
   )
   total(
     @Param("id") id: string,

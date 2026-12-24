@@ -37,12 +37,12 @@ const REGISTRY = b2bMailTemplates({
  */
 const AUDIENCES = ["customer.", "staff.", "ops.", "agency.", "folie-event."] as const;
 
-const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Event"] as const;
+const BRANDS = ["La Folie Coffee", "La Folie Douce", "Folie Events"] as const;
 
 /** L'enseigne attendue, déduite du seul préfixe de la clé. */
 function expectedBrand(key: string): (typeof BRANDS)[number] {
   if (key.startsWith("folie-event.")) {
-    return "Folie Event";
+    return "Folie Events";
   }
   return key.startsWith("customer.") ? "La Folie Coffee" : "La Folie Douce";
 }
@@ -57,7 +57,7 @@ function forbiddenBrands(key: string): readonly string[] {
 const SHELLS: Readonly<Record<(typeof BRANDS)[number], string>> = {
   "La Folie Coffee": "customerMail",
   "La Folie Douce": "staffMail",
-  "Folie Event": "folieEventMail",
+  "Folie Events": "folieEventMail",
 } as const;
 
 describe("Les courriels se présentent sous la marque de leur destinataire", () => {

@@ -59,7 +59,7 @@ async function published(options = {}): Promise<ReadyEvent> {
 const cancelEvent = (event: ReadyEvent) =>
   move(ctx, event.id, "cancel", READY + 1, { reason: "Tempête sur la station" });
 
-describe("Folie Event — annuler une soirée annule ses billets", () => {
+describe("Folie Events — annuler une soirée annule ses billets", () => {
   it("chaque billet, inscrit ou offert, est annulé avec sa soirée, et les places reviennent", async () => {
     const event = await published();
     const first = body(event, { lines: [{ ticketTypeId: event.ticketTypeId, count: 2 }] });
@@ -104,7 +104,7 @@ describe("Folie Event — annuler une soirée annule ses billets", () => {
   });
 });
 
-describe("Folie Event — l'équipe annule un billet", () => {
+describe("Folie Events — l'équipe annule un billet", () => {
   it("avant la séance : annulé avec son motif, la place revient à la vente", async () => {
     const event = await published({ capacity: 1 });
     const sent = body(event);

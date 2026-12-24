@@ -46,7 +46,7 @@ export class AdminTicketedEventsController {
   ) {}
 
   @Get()
-  @AgentRead("Les événements de Folie Event, dans mes sociétés")
+  @AgentRead("Les événements de Folie Events, dans mes sociétés")
   list(
     @Query(new ZodQuery(eventListSchema)) query: EventListQuery,
     @StaffUserId() staffUserId: string,
@@ -57,7 +57,7 @@ export class AdminTicketedEventsController {
   }
 
   @Get(":id")
-  @AgentRead("Un événement de Folie Event, ses séances et ses tarifs")
+  @AgentRead("Un événement de Folie Events, ses séances et ses tarifs")
   one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventEventView> {
     return this.queries.execute<GetEventQuery, FolieEventEventView>(
       new GetEventQuery(id, staffUserId),
@@ -66,7 +66,7 @@ export class AdminTicketedEventsController {
 
   @Get(":id/seats")
   @AgentRead(
-    "Les places d'un événement de Folie Event : données et restantes, par séance et par tarif",
+    "Les places d'un événement de Folie Events : données et restantes, par séance et par tarif",
   )
   seats(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventSeatsView> {
     return this.queries.execute<GetEventSeatsQuery, FolieEventSeatsView>(

@@ -51,7 +51,7 @@ export class AdminDoorAccessesController {
 
   @Get("sessions/:id/door-accesses")
   @AgentRead(
-    "Les accès des téléphones de porte d'une séance de Folie Event, avec leur état (en attente, ouvert, expiré, coupé) ; jamais de code",
+    "Les accès des téléphones de porte d'une séance de Folie Events, avec leur état (en attente, ouvert, expiré, coupé) ; jamais de code",
   )
   list(
     @Param("id") sessionId: string,
@@ -64,7 +64,7 @@ export class AdminDoorAccessesController {
 
   @Get("sessions/:id/door")
   @AgentRead(
-    "Le compteur de la porte d'une séance de Folie Event : billets entrés et attendus, entrées avec et sans billet, sorties, présents contre le maximum du lieu, et une page des passages signalés (doubles, annulés, d'ailleurs, inconnus, hors service)",
+    "Le compteur de la porte d'une séance de Folie Events : billets entrés et attendus, entrées avec et sans billet, sorties, présents contre le maximum du lieu, et une page des passages signalés (doubles, annulés, d'ailleurs, inconnus, hors service)",
   )
   counter(
     @Param("id") sessionId: string,

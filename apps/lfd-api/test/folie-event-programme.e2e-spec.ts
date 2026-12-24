@@ -67,7 +67,7 @@ async function created(kind: Kind, legalEntityId: string, details: object): Prom
   return jsonBody<{ id: string }>(await create(kind, legalEntityId, details).expect(201)).id;
 }
 
-describe("Folie Event — les lieux et les thèmes", () => {
+describe("Folie Events — les lieux et les thèmes", () => {
   it("crée, corrige, archive et restaure un lieu ; chaque geste au journal, sans doublon au rejeu", async () => {
     const id = await created("venues", arcs, VENUE);
     const path = `${ROOT}/venues/${id}`;
@@ -189,7 +189,7 @@ describe("Folie Event — les lieux et les thèmes", () => {
   });
 });
 
-describe("Folie Event — les affiches à la médiathèque", () => {
+describe("Folie Events — les affiches à la médiathèque", () => {
   it("l'affiche d'une autre société compte sans se nommer, ne se supprime ni ne se remplace", async () => {
     const [shared, next] = [await poster(ctx, 901), await poster(ctx, 902)];
     const mine = await created("themes", arcs, theme("Années 80", shared));

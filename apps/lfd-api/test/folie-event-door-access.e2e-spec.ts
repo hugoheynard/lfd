@@ -111,7 +111,7 @@ async function sessionEnd(sessionId: string): Promise<Date> {
   return session.endsAt;
 }
 
-describe("Folie Event — ouvrir l'accès d'un téléphone de porte", () => {
+describe("Folie Events — ouvrir l'accès d'un téléphone de porte", () => {
   it("le code se lit une fois, ne se garde nulle part, et ouvre un jeton que le garde reconnaît", async () => {
     const event = await published();
     const { id, openingCode } = await issued(event.sessionId);
@@ -195,7 +195,7 @@ describe("Folie Event — ouvrir l'accès d'un téléphone de porte", () => {
   });
 });
 
-describe("Folie Event — le garde de la porte", () => {
+describe("Folie Events — le garde de la porte", () => {
   it("refuse un jeton absent, faux, ou au mauvais secret", async () => {
     const event = await published();
     const { id, openingCode } = await issued(event.sessionId);
@@ -228,7 +228,7 @@ describe("Folie Event — le garde de la porte", () => {
   });
 });
 
-describe("Folie Event — les accès de porte derrière le droit et le mur", () => {
+describe("Folie Events — les accès de porte derrière le droit et le mur", () => {
   it("sans le droit de la porte : 403 sur chaque route de l'équipe", async () => {
     const event = await published();
     const { id } = await issued(event.sessionId);

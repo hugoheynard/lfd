@@ -141,7 +141,7 @@ async function states(ticketId: string): Promise<readonly string[]> {
 
 const sweep = () => ctx.app.get(CloseEndedListingsHandler, { strict: false }).execute();
 
-describe("Folie Event — mettre son billet en vente", () => {
+describe("Folie Events — mettre son billet en vente", () => {
   it("fermée par défaut ; ouverte, le billet se met en vente, garde son QR, et se retire", async () => {
     const { event, token, ticketId } = await sold(null);
     expect((await mine(token))?.resale).toBeNull();
@@ -246,7 +246,7 @@ describe("Folie Event — mettre son billet en vente", () => {
   });
 });
 
-describe("Folie Event — la fin d'une annonce", () => {
+describe("Folie Events — la fin d'une annonce", () => {
   it("à l'heure dite, elle ne retient plus rien, et le balayage la ferme", async () => {
     const { event, token, ticketId } = await sold();
     await list(token, ticketId).expect(204);

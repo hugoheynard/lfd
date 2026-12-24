@@ -130,7 +130,7 @@ const door = (token: string, path: string) =>
 const stateOf = async (id: string) =>
   (await ctx.prisma.folieEventTicket.findUniqueOrThrow({ where: { id } })).state;
 
-describe("Folie Event — un passage est un fait", () => {
+describe("Folie Events — un passage est un fait", () => {
   it("le même lot envoyé deux fois ne compte qu'une entrée, à l'heure du serveur", async () => {
     const event = await published();
     const { ids } = await registered(event);
@@ -205,7 +205,7 @@ describe("Folie Event — un passage est un fait", () => {
   });
 });
 
-describe("Folie Event — le mur de la porte", () => {
+describe("Folie Events — le mur de la porte", () => {
   it("un QR valide d'une autre société sort `foreign`, et la réponse n'en dit rien", async () => {
     const home = await published();
     const elsewhere = await published(isere, "Rétro");
@@ -273,7 +273,7 @@ describe("Folie Event — le mur de la porte", () => {
   });
 });
 
-describe("Folie Event — un billet entré", () => {
+describe("Folie Events — un billet entré", () => {
   it("rendre un billet entré, ou l'annuler par l'équipe : le refus nommé", async () => {
     const event = await published();
     const ana = await registered(event);

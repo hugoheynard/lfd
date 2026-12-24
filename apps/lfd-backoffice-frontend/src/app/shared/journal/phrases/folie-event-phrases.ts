@@ -23,8 +23,8 @@ const PURCHASE: Noun = { the: 'la commande de', a: 'une commande' };
 const PROMO_CODE: Noun = { the: 'le code promo', a: 'un code promo' };
 
 export const FOLIE_EVENT_PHRASES = {
-  'folie_event_company_access.granted': onSubject('a ouvert une société de Folie Event', MANAGER),
-  'folie_event_company_access.revoked': onSubject('a retiré une société de Folie Event', MANAGER),
+  'folie_event_company_access.granted': onSubject('a ouvert une société de Folie Events', MANAGER),
+  'folie_event_company_access.revoked': onSubject('a retiré une société de Folie Events', MANAGER),
   'folie_event_venue.declared': onSubject('a créé', VENUE),
   'folie_event_venue.details_changed': onSubjectChanges(VENUE),
   'folie_event_venue.archived': onSubject('a archivé', VENUE),

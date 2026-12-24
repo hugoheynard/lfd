@@ -29,7 +29,7 @@ export class EventHoldsPaidTicketsError extends BusinessError {
   constructor() {
     super(
       "folie_event.event_cancellation.holds_paid_tickets",
-      "Des billets de cette soirée ont été payés : l'annuler ainsi garderait l'argent de ses acheteurs. Rechargez la page, puis annulez-la avec le droit « Folie Event — Remboursements » : l'écran dit alors ce qui sera rendu.",
+      "Des billets de cette soirée ont été payés : l'annuler ainsi garderait l'argent de ses acheteurs. Rechargez la page, puis annulez-la avec le droit « Folie Events — Remboursements » : l'écran dit alors ce qui sera rendu.",
     );
   }
 }

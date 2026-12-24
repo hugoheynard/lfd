@@ -115,7 +115,7 @@ async function withLines(id: string): Promise<void> {
     .expect(204);
 }
 
-describe("Folie Event — l'événement en brouillon", () => {
+describe("Folie Events — l'événement en brouillon", () => {
   it("naît avec un numéro, une adresse, et une COPIE de l'affiche et du texte de son thème", async () => {
     const image = await poster(ctx, 911);
     const themeId = await theme(arcs, image);

@@ -74,7 +74,7 @@ const messagesOf = async (event: ReadyEvent) =>
     await admin().get(`${EVENTS}/${event.id}/messages`).expect(200),
   );
 
-describe("Folie Event — écrire aux inscrits", () => {
+describe("Folie Events — écrire aux inscrits", () => {
   it("chaque adresse une fois, dans sa langue ; qui a rendu son billet ne reçoit rien", async () => {
     const event = await published();
     const [ana, gone, guest] = [nextEmail("a"), nextEmail("b"), nextEmail("c")];

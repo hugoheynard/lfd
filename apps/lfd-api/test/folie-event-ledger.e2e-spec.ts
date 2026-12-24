@@ -178,7 +178,7 @@ const DEBIT = 5;
 const CREDIT = 6;
 const CHANNEL = 7;
 
-describe("Folie Event — le journal des ventes (plan-e5 § 12.7)", () => {
+describe("Folie Events — le journal des ventes (plan-e5 § 12.7)", () => {
   it("FEPART, FEPRO, puis le compte de la société — l'avoir suit sa facture", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 20 });
     const ana = await personPurchase(event);

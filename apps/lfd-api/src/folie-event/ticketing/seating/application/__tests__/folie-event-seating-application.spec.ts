@@ -120,7 +120,7 @@ const application = (session = SESSION) =>
     new Replacements(),
   );
 
-describe("Folie Event répond au plan de table", () => {
+describe("Folie Events répond au plan de table", () => {
   it("dit la soirée par son titre et sa date, et son lieu", async () => {
     const subject = await application().subject("s1", "marie");
     const [year, month, day] = DAY.split("-");

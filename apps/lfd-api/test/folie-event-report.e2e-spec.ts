@@ -147,7 +147,7 @@ async function passed(sessionId: string, ticketId: string): Promise<void> {
     .expect(200);
 }
 
-describe("Folie Event — le bilan d'un événement", () => {
+describe("Folie Events — le bilan d'un événement", () => {
   it("vendus, offerts et rendus ; la recette par taux ; « à rendre » tant que payment n'a pas rendu", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const first = await paying(ctx, event, 2);

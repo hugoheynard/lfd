@@ -93,7 +93,7 @@ async function wishesOf(eventId: string): Promise<readonly { id: string; willLap
   );
 }
 
-describe("Folie Event — la demande de remboursement de l'acheteur", () => {
+describe("Folie Events — la demande de remboursement de l'acheteur", () => {
   it("demandée deux fois, une seule demande ; validée, une décision « demande de l'acheteur » rend le billet", async () => {
     const purchase = await paidPurchase();
     const [first] = purchase.ticketIds;

@@ -20,7 +20,7 @@ export class CommerceJournalCodeError extends DomainError {
   constructor(code: string) {
     super(
       "folie_event.ledger.commerce_journal",
-      `Le journal « ${code} » est celui de La Folie Coffee : choisissez avec le cabinet un code propre à Folie Event.`,
+      `Le journal « ${code} » est celui de La Folie Coffee : choisissez avec le cabinet un code propre à Folie Events.`,
     );
   }
 }

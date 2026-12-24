@@ -1,4 +1,8 @@
-# Folie Event — le concept de la billetterie
+# Folie Events — le concept de la billetterie
+
+> 🔴 **Le nom est « Folie Events »** (Hugo, 2026-12-24), comme l'adresse `folie-events.com` : c'est
+> lui qu'on écrit partout où quelqu'un le lit. Les noms du code (`folie-event`, `folie_event_…`) et
+> les documents d'avant gardent leur orthographe.
 
 > 📝 **Doc concept, 2026-12-17.** Sur la branche `feat/folie-event`, le serveur des lots E1 à
 > E5 est bâti, sauf le virement et l'export SIBIL ; rien n'est déployé, et ni le site public

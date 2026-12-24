@@ -24,7 +24,7 @@ export class AdminRefundsController {
 
   @Get("events/:id/refunds-due")
   @AgentRead(
-    "Les commandes payées d'un événement de Folie Event dont l'argent est à rendre à la main : payées sans place, ou dont un billet payé a été annulé",
+    "Les commandes payées d'un événement de Folie Events dont l'argent est à rendre à la main : payées sans place, ou dont un billet payé a été annulé",
   )
   refundsDue(
     @Param("id") id: string,

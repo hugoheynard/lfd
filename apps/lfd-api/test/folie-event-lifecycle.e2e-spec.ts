@@ -95,7 +95,7 @@ const publishAll = (events: readonly { id: string; version: number }[], as = adm
 const facts = (verb: string) =>
   ctx.prisma.activityEvent.findMany({ where: { type: `folie_event_event.${verb}` } });
 
-describe("Folie Event — les états d'un événement", () => {
+describe("Folie Events — les états d'un événement", () => {
   it("se publie, se suspend, reprend, repasse en brouillon, s'archive et se restaure", async () => {
     const id = await ready(arcs, await venue(arcs));
     const steps = [

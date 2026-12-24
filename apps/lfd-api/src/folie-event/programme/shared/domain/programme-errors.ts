@@ -9,7 +9,7 @@ export class CompanyNotManagedError extends ResourceNotFoundError {
   constructor() {
     super(
       "folie_event.company_not_managed",
-      "Cette société n'existe pas, ou vous ne la gérez pas dans Folie Event : choisissez-en une de votre liste, ou demandez à ce qu'on vous l'ouvre.",
+      "Cette société n'existe pas, ou vous ne la gérez pas dans Folie Events : choisissez-en une de votre liste, ou demandez à ce qu'on vous l'ouvre.",
     );
   }
 }

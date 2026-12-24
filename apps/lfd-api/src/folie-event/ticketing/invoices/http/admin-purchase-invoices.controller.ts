@@ -25,7 +25,7 @@ export class AdminPurchaseInvoicesController {
 
   @Get("events/:id/invoice-refusals")
   @AgentRead(
-    "Les commandes payées d'un événement de Folie Event dont la facture a été refusée, ce qui manque et le nombre d'essais",
+    "Les commandes payées d'un événement de Folie Events dont la facture a été refusée, ce qui manque et le nombre d'essais",
   )
   refusals(
     @Param("id") id: string,

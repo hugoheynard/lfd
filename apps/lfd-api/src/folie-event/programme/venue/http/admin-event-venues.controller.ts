@@ -37,7 +37,7 @@ export class AdminEventVenuesController {
   ) {}
 
   @Get()
-  @AgentRead("Les lieux de Folie Event, dans mes sociétés")
+  @AgentRead("Les lieux de Folie Events, dans mes sociétés")
   list(
     @Query(new ZodQuery(programmeListSchema)) filters: ProgrammeListFilters,
     @StaffUserId() staffUserId: string,
@@ -48,7 +48,7 @@ export class AdminEventVenuesController {
   }
 
   @Get(":id")
-  @AgentRead("Un lieu de Folie Event")
+  @AgentRead("Un lieu de Folie Events")
   one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventVenueView> {
     return this.queries.execute<GetVenueQuery, FolieEventVenueView>(
       new GetVenueQuery(id, staffUserId),

@@ -167,7 +167,7 @@ async function busyEvening() {
   return { event, first, second, cancelled, foreign, token };
 }
 
-describe("Folie Event — le compteur de la porte, pour l'équipe", () => {
+describe("Folie Events — le compteur de la porte, pour l'équipe", () => {
   it("compte juste après les passages, et signale ce qu'il faut voir", async () => {
     const { event, first, foreign } = await busyEvening();
     const view = jsonBody<FolieEventDoorCounterView>(await counter(event.sessionId).expect(200));
@@ -236,7 +236,7 @@ describe("Folie Event — le compteur de la porte, pour l'équipe", () => {
   });
 });
 
-describe("Folie Event — le compteur derrière le droit et le mur", () => {
+describe("Folie Events — le compteur derrière le droit et le mur", () => {
   it("sans le droit de la porte : 403", async () => {
     const event = await published();
     await counter(event.sessionId, MARIE_SUB).expect(403);

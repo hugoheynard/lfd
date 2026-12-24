@@ -18,7 +18,7 @@ export class AdminManagedCompaniesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
-  @AgentRead("Les sociétés que je gère dans Folie Event")
+  @AgentRead("Les sociétés que je gère dans Folie Events")
   mine(@StaffUserId() staffUserId: string): Promise<readonly FolieEventCompanyView[]> {
     return this.queries.execute<ListMyCompaniesQuery, readonly FolieEventCompanyView[]>(
       new ListMyCompaniesQuery(staffUserId),

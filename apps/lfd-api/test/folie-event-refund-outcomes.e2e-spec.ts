@@ -68,7 +68,7 @@ function refundedAtProvider(buyer: Paying, refundId: string, amountCents: number
   }));
 }
 
-describe("Folie Event — les issues de remboursement", () => {
+describe("Folie Events — les issues de remboursement", () => {
   it("un remboursement constaté se recopie sur la commande, avec sa société ; partiel, il ne l'annule pas", async () => {
     const buyer = await paidPurchase();
 

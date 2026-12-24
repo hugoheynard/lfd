@@ -56,7 +56,7 @@ async function published(options = {}): Promise<ReadyEvent> {
 
 const lines = (event: ReadyEvent, count: number) => [{ ticketTypeId: event.ticketTypeId, count }];
 
-describe("Folie Event — s'inscrire", () => {
+describe("Folie Events — s'inscrire", () => {
   it("202 : une inscription, un billet par place, la jauge prise d'autant", async () => {
     const event = await published();
     const sent = body(event, { email: " Ana.Lopez@Example.FR ", lines: lines(event, 3) });

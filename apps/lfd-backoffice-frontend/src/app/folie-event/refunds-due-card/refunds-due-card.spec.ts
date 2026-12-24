@@ -53,7 +53,7 @@ async function render(scene: Scene = {}) {
 describe('RefundsDueCard', () => {
   it('sans le droit des inscrits, le nomme et ne lit rien', async () => {
     const { root, due } = await render({ canRead: false });
-    expect(plain(root.querySelector('[data-missing-right]'))).toContain('Folie Event — Inscrits');
+    expect(plain(root.querySelector('[data-missing-right]'))).toContain('Folie Events — Inscrits');
     expect(due).not.toHaveBeenCalled();
   });
 

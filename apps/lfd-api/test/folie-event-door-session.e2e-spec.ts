@@ -129,7 +129,7 @@ function cancelInSql(
      WHERE "id" = ${ticketId}`;
 }
 
-describe("Folie Event — la séance chargée sur le téléphone", () => {
+describe("Folie Events — la séance chargée sur le téléphone", () => {
   it("la séance, ses tarifs, ses billets et les clés publiques ; aucun e-mail nulle part", async () => {
     const event = await published();
     const ana = await registered(event, "Ana Lopez", 2);
@@ -187,7 +187,7 @@ describe("Folie Event — la séance chargée sur le téléphone", () => {
   });
 });
 
-describe("Folie Event — la liste rechargée après une entrée", () => {
+describe("Folie Events — la liste rechargée après une entrée", () => {
   it("dit quelle porte a fait entrer le billet, et un compteur du même instant que le curseur", async () => {
     const event = await published();
     const [ticketId = ""] = (await registered(event, "Ana Lopez")).ids;
@@ -223,7 +223,7 @@ describe("Folie Event — la liste rechargée après une entrée", () => {
   });
 });
 
-describe("Folie Event — ce qui a changé depuis le curseur", () => {
+describe("Folie Events — ce qui a changé depuis le curseur", () => {
   it("une inscription, un rendu, une offre et une annulation par l'équipe apparaissent, dans l'ordre", async () => {
     const event = await published();
     const first = await registered(event, "Ana Lopez");
@@ -373,7 +373,7 @@ describe("Folie Event — ce qui a changé depuis le curseur", () => {
   });
 });
 
-describe("Folie Event — le mur de la porte", () => {
+describe("Folie Events — le mur de la porte", () => {
   it("une autre séance ou une autre société : rien ne paraît", async () => {
     const home = await published();
     const neighbour = await published(arcs, { title: "Disco" });

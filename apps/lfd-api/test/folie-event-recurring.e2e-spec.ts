@@ -171,7 +171,7 @@ async function change(id: string, over: object, seen: FolieEventRecurringPreview
 }
 const daysIn = (dates: readonly { readonly day: string | null }[]) => dates.map((d) => d.day);
 
-describe("Folie Event — les rendez-vous", () => {
+describe("Folie Events — les rendez-vous", () => {
   it("montre toutes les dates avant de les créer, puis les prépare, complètes", async () => {
     const image = await poster(ctx, 941);
     const [disco, rock] = [await theme("Disco", image), await theme("Rock")];
@@ -427,7 +427,7 @@ describe("Folie Event — les rendez-vous", () => {
   });
 });
 
-describe("Folie Event — modifier un rendez-vous", () => {
+describe("Folie Events — modifier un rendez-vous", () => {
   const LATER = { startTime: "20:00" };
 
   it("l'aperçu montre sans rien écrire, la validation fait exactement cela", async () => {

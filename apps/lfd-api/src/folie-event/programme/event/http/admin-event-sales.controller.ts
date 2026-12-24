@@ -48,7 +48,7 @@ export class AdminEventSalesController {
   ) {}
 
   @Get(":id/revenue-simulation")
-  @AgentRead("La recette d'un événement de Folie Event si tout se vend, tarif par tarif")
+  @AgentRead("La recette d'un événement de Folie Events si tout se vend, tarif par tarif")
   revenueSimulation(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,
@@ -60,7 +60,7 @@ export class AdminEventSalesController {
 
   @Get(":id/price-history")
   @AgentRead(
-    "L'historique des prix d'un événement de Folie Event : quel prix, avant, après, quand et par qui",
+    "L'historique des prix d'un événement de Folie Events : quel prix, avant, après, quand et par qui",
   )
   priceHistory(
     @Param("id") id: string,
@@ -72,7 +72,9 @@ export class AdminEventSalesController {
   }
 
   @Get(":id/card-accounts")
-  @AgentRead("Les comptes de carte prêts à encaisser pour la société d'un événement de Folie Event")
+  @AgentRead(
+    "Les comptes de carte prêts à encaisser pour la société d'un événement de Folie Events",
+  )
   cardAccounts(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,
@@ -83,7 +85,7 @@ export class AdminEventSalesController {
   }
 
   @Get(":id/publication-gaps")
-  @AgentRead("Ce qui manque à un événement de Folie Event pour être publié maintenant")
+  @AgentRead("Ce qui manque à un événement de Folie Events pour être publié maintenant")
   publicationGaps(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,

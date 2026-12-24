@@ -25,7 +25,7 @@ export class AdminCompanyAccessController {
   ) {}
 
   @Get()
-  @AgentRead("Qui gère quelle société dans Folie Event")
+  @AgentRead("Qui gère quelle société dans Folie Events")
   read(): Promise<FolieEventCompanyAccessView> {
     return this.queries.execute<GetCompanyAccessQuery, FolieEventCompanyAccessView>(
       new GetCompanyAccessQuery(),

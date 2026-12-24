@@ -20,7 +20,7 @@ export type MailSpace = (typeof MAIL_SPACES)[number];
 export const MAIL_SPACE_LABELS: Readonly<Record<MailSpace, string>> = {
   lfc: "La Folie Coffee — clients",
   lfd: "La Folie Douce — équipe",
-  folie_event: "Folie Event — billetterie",
+  folie_event: "Folie Events — billetterie",
 };
 
 /** L'espace où chaque charte de modèle est rangée : les e-mails internes sont à La Folie Douce (Hugo, 2026-11-07). */

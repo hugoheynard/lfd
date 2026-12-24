@@ -10,7 +10,7 @@ function backend(status: number, body: unknown = {}) {
   return { ask, asked };
 }
 
-describe("Le point d'entrée du site de Folie Event", () => {
+describe("Le point d'entrée du site de Folie Events", () => {
   it("fabrique sa requête : une lecture, sans IP ni cookie", async () => {
     const { ask, asked } = backend(200, { slug: "soiree" });
     expect(await findPublishedPage(ask, "soiree")).toEqual({ slug: "soiree" });

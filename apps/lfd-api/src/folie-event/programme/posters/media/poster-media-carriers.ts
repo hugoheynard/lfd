@@ -52,7 +52,7 @@ export class PosterMediaCarriers extends MediaCarriers {
       ...Array.from({ length: hidden }, (_, index) => ({
         kind: "restricted" as const,
         id: `folie_event_${String(index + 1)}`,
-        label: "Folie Event, société que vous ne gérez pas",
+        label: "Folie Events, société que vous ne gérez pas",
       })),
     ];
   }

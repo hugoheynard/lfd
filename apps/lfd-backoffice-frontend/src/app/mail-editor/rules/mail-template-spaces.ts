@@ -38,7 +38,7 @@ export const INTERNAL_GROUP_TITLE = 'Interne';
 export const MAIL_SPACE_SCOPES: Readonly<Record<MailSpace, string>> = {
   lfc: 'Les e-mails envoyés aux clients de La Folie Coffee.',
   lfd: 'Les e-mails envoyés à l’équipe, et les e-mails internes.',
-  folie_event: 'Les billets et les e-mails envoyés au public des événements de Folie Event.',
+  folie_event: 'Les billets et les e-mails envoyés au public des événements de Folie Events.',
 };
 
 /**

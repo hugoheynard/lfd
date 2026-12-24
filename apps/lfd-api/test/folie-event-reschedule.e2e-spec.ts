@@ -88,7 +88,7 @@ function ticketsOf(sessionId: string) {
   return ctx.prisma.folieEventTicket.findMany({ where: { sessionId }, orderBy: { id: "asc" } });
 }
 
-describe("Folie Event — le report d'une séance", () => {
+describe("Folie Events — le report d'une séance", () => {
   it("refusé tant qu'un paiement est en cours ; accepté après : billets réémis, places déplacées, sold intact", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const [offerTicket] = await offered(

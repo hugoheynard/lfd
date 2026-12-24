@@ -491,7 +491,7 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Préparer, publier, suspendre et reporter ces événements, et régler leur vente : TVA, compte qui encaisse, prix, codes promo. Tenir les lieux et les thèmes de ses sociétés. Annuler une soirée qui a des acheteurs demande le droit des remboursements.",
   },
   folie_event_settings: {
-    read: "Voir qui gère quelle société dans Folie Event.",
+    read: "Voir qui gère quelle société dans Folie Events.",
     write: "Choisir les sociétés que chaque personne gère, la sienne comprise.",
   },
   folie_event_guests: {

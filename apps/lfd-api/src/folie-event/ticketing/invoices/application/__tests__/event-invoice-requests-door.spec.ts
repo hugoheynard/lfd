@@ -26,7 +26,7 @@ class SideDoor {
 @Module({ imports: [FolieEventModule], providers: [SideDoor] })
 class ModuleWithASideDoor {}
 
-describe("la porte unique de Folie Event vers la facture", () => {
+describe("la porte unique de Folie Events vers la facture", () => {
   it("🔴 seule EventInvoiceRequests dépend du canal des demandes", () => {
     expect(dependentsOf(FolieEventModule, Invoices)).toEqual([EventInvoiceRequests.name]);
   });

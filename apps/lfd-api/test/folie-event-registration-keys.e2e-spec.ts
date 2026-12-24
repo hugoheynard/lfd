@@ -29,7 +29,7 @@ afterAll(async () => {
   await ctx.close();
 });
 
-describe("Folie Event — la billetterie sans ses clés", () => {
+describe("Folie Events — la billetterie sans ses clés", () => {
   it("l'API sert, et les routes de la billetterie répondent 503 sans rien écrire", async () => {
     await ctx.reset();
     const { arcs } = await eventScene(ctx);

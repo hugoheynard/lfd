@@ -64,7 +64,7 @@ async function registered(event: ReadyEvent, name: string, email: string, count 
   await register(ctx, event.slug, body(event, { name, email, lines })).expect(202);
 }
 
-describe("Folie Event — les places d'un événement", () => {
+describe("Folie Events — les places d'un événement", () => {
   it("compte les inscriptions et les offerts, et rend la place d'un billet annulé", async () => {
     const event = await published(arcs, 8);
     await registered(event, "Ana Lopez", nextEmail("ana"), 3);
@@ -90,7 +90,7 @@ describe("Folie Event — les places d'un événement", () => {
   });
 });
 
-describe("Folie Event — les inscrits d'un événement", () => {
+describe("Folie Events — les inscrits d'un événement", () => {
   it("rend les inscriptions et les offerts, avec leurs billets, le plus récent d'abord", async () => {
     const event = await published();
     const ana = nextEmail("ana");
@@ -154,7 +154,7 @@ describe("Folie Event — les inscrits d'un événement", () => {
   });
 });
 
-describe("Folie Event — les lectures de l'équipe : droits et mur entre sociétés", () => {
+describe("Folie Events — les lectures de l'équipe : droits et mur entre sociétés", () => {
   it("les places demandent le programme, les inscrits le droit des inscrits : 403 sinon", async () => {
     const event = await published();
     await seats(event.id, PAUL_SUB).expect(403);

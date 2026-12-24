@@ -57,7 +57,7 @@ async function published(legalEntityId = arcs, options = {}): Promise<ReadyEvent
   return event;
 }
 
-describe("Folie Event — offrir des billets", () => {
+describe("Folie Events — offrir des billets", () => {
   it("à une personne : des billets « invitation » émis par leur offre, qui prennent leur place", async () => {
     const event = await published();
     const sent = offerBody(event, [recipient(nextEmail("presse"), { count: 2 })], {
@@ -121,7 +121,7 @@ describe("Folie Event — offrir des billets", () => {
   });
 });
 
-describe("Folie Event — le quota d'offerts", () => {
+describe("Folie Events — le quota d'offerts", () => {
   it("au-delà du quota, refus nommé ; enlevé, l'offre passe", async () => {
     const event = await published();
     expect((await setQuota(ctx, event.id, 2)).status).toBe(204);
@@ -154,7 +154,7 @@ describe("Folie Event — le quota d'offerts", () => {
   });
 });
 
-describe("Folie Event — le bilan des offerts", () => {
+describe("Folie Events — le bilan des offerts", () => {
   it("par motif et par personne de l'équipe, valeur des valides, annulés à part", async () => {
     const event = await published();
     await offered(ctx, event.id, offerBody(event, [recipient(nextEmail(), { count: 2 })]));
@@ -187,7 +187,7 @@ describe("Folie Event — le bilan des offerts", () => {
   });
 });
 
-describe("Folie Event — le droit des inscrits et le mur entre sociétés", () => {
+describe("Folie Events — le droit des inscrits et le mur entre sociétés", () => {
   it("sans le droit des inscrits : 403 pour offrir, lire le bilan, annuler un billet", async () => {
     const event = await published();
     const [ticketId = ""] = await offered(

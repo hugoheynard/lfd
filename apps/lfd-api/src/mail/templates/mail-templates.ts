@@ -263,7 +263,7 @@ function selfServiceLinkValidity(locale: ContentLocale): string {
 const CUSTOMER_BRAND = "La Folie Coffee";
 const STAFF_BRAND = "La Folie Douce";
 /** L'enseigne du public d'un événement (`documentation/folie-event/plan-e2.md`, § 6). */
-const FOLIE_EVENT_BRAND = "Folie Event";
+const FOLIE_EVENT_BRAND = "Folie Events";
 
 /** La police de l'enseigne, si la marque en connaît l'URL. */
 function fontOf(brand: MailBranding): { readonly brandFontUrl?: string } {

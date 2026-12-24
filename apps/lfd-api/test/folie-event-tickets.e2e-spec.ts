@@ -69,7 +69,7 @@ async function registered(event: ReadyEvent, count = 1) {
   };
 }
 
-describe("Folie Event — mes billets", () => {
+describe("Folie Events — mes billets", () => {
   it("le jeton ouvre ses billets, chacun avec un QR signé, et rien de personnel d'autre", async () => {
     const event = await published();
     const { token, ticketIds } = await registered(event, 2);
@@ -102,7 +102,7 @@ describe("Folie Event — mes billets", () => {
   });
 });
 
-describe("Folie Event — rendre un billet", () => {
+describe("Folie Events — rendre un billet", () => {
   it("la place revient à la vente, une fois : refait, il ne fait rien", async () => {
     const event = await published({ capacity: 2 });
     const { token, ticketIds } = await registered(event, 2);

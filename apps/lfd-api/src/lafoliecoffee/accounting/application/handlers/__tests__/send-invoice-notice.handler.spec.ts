@@ -77,7 +77,7 @@ describe("SendInvoiceNotice — les pièces d'une autre application", () => {
    * sans filtre, la facture d'un achat de billets serait partie par l'e-mail du
    * commerce, ou aurait écrit `invoice.notice_failed` faute de contact.
    */
-  it("une facture vendue par Folie Event : ni rendu, ni e-mail, ni fait", async () => {
+  it("une facture vendue par Folie Events : ni rendu, ni e-mail, ni fait", async () => {
     const w = noticeWorld();
     const ticketInvoice = Invoice.issue(
       issueInput({ id: "inv_billets", issuingApplication: "folie-event" }),

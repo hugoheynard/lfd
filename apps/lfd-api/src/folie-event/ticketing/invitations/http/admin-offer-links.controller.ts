@@ -33,7 +33,7 @@ export class AdminOfferLinksController {
   @Get("events/:id/offer-links")
   @Header("Cache-Control", "no-store")
   @AgentRead(
-    "Les liens d'invitation d'un événement de Folie Event : motif, places données et maximum, fin, qui l'a créé",
+    "Les liens d'invitation d'un événement de Folie Events : motif, places données et maximum, fin, qui l'a créé",
   )
   list(
     @Param("id") id: string,

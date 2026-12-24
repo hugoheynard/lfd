@@ -20,7 +20,7 @@ export function orderSubject(purchaseId: string): CardSubject {
  */
 export function purchaseLabel(eventNumber: string, purchaseId: string): CardPaymentLabel {
   return {
-    description: `Folie Event · ${eventNumber} · ${purchaseId}`,
+    description: `Folie Events · ${eventNumber} · ${purchaseId}`,
     metadata: { app: "folie_event", kind: "tickets" },
   };
 }

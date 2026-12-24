@@ -35,7 +35,7 @@ export class AdminPromoCodesController {
 
   @Get(":id/promo-codes")
   @AgentRead(
-    "Les codes promo d'un événement de Folie Event : remise, tarifs visés, utilisations, dépassement, fenêtre et archivage",
+    "Les codes promo d'un événement de Folie Events : remise, tarifs visés, utilisations, dépassement, fenêtre et archivage",
   )
   list(
     @Param("id") id: string,

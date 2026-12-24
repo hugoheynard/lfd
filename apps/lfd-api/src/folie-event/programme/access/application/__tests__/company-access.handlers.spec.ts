@@ -120,7 +120,7 @@ function scene() {
   };
 }
 
-describe("l'accès aux sociétés de Folie Event", () => {
+describe("l'accès aux sociétés de Folie Events", () => {
   it("ouvre une société et le journalise, une seule fois pour deux envois", async () => {
     const { accesses, journal, grant } = scene();
 

@@ -311,7 +311,7 @@ const CHECKS: readonly Check[] = [
     present: (s) => s.hasShelfCache,
   },
   {
-    capability: "Inscriptions de Folie Event",
+    capability: "Inscriptions de Folie Events",
     setting: "FOLIE_EVENT_ACCESS_KEY / FOLIE_EVENT_TICKET_KEYS",
     // Dégradé : aucune page publique ne s'en sert avant FE3, et le reste de
     // l'API n'en dépend pas. Les deux vont ensemble : sans l'une, on émettrait
@@ -322,7 +322,7 @@ const CHECKS: readonly Check[] = [
     present: (s) => s.hasFolieEventKeys,
   },
   {
-    capability: "Lien « mes billets » des e-mails de Folie Event",
+    capability: "Lien « mes billets » des e-mails de Folie Events",
     setting: "FOLIE_EVENT_SITE_URL",
     consequence:
       "les e-mails des billets partent sans le lien « mes billets » : le QR de chaque billet y est, mais rendre un billet ou retrouver ses liens ne se fait pas depuis l'e-mail",

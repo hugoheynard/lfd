@@ -764,129 +764,129 @@
   "folie-event.tickets": {
     "registration": {
       "subject": "Nuit blanche : vos billets",
-      "htmlSha256": "7425203c8aed0a3a8814ddb26a2626c757d25c49cf01bfd7c77c0b7089ff5221",
+      "htmlSha256": "37aa20e417394cf53fd1c66162d38cbfc685928dd39fc66b729946398b64baa8",
       "attachmentsSha256": "9b98217c8c0cda3bcbbe2629d978fffaa2fa2c74f6cc0edd00b1baef13862080"
     },
     "paidWithoutLink": {
       "subject": "Nuit blanche: your tickets",
-      "htmlSha256": "16e1fa5b321f5a68080e869611de45208797507202e1486edbfb86c7113a47ff",
+      "htmlSha256": "bc30bcf3697a7f082f28ce54c386946aca441cd1e6a81b34d1d4bcd49377b713",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
     }
   },
   "folie-event.already-registered": {
     "only": {
       "subject": "Nuit blanche : vous avez déjà vos billets",
-      "htmlSha256": "598931fedd03c165c35eeadf2954bdb5b5f2d07fcddef78443b041beae2f002a",
+      "htmlSha256": "91cc5a5f341d98f6a1e0ead6968cf04a3380668869bb9620e4850f202e89c4e4",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.ticket-links": {
     "two": {
       "subject": "Les liens de vos billets",
-      "htmlSha256": "3fb06478814f419e97ef4bf979305d0c11c13e75400268f22a2f4b5cb9baeedc",
+      "htmlSha256": "2155eab21da830631fe57a42c31a7d35f909fe49791f24aeb6a0f75119cd2435",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.reminder": {
     "only": {
       "subject": "Nuit blanche : c'est demain",
-      "htmlSha256": "5b062f4a1715df7e135cffd54761cd86cc3577d88b8a1bf172cc7b411e748587",
+      "htmlSha256": "9519979428d4a13ea0ba7349fce157cd17fc5b6060470f4833bc2aa5e2ebc369",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.ticket-cancelled": {
     "byHolder": {
       "subject": "Nuit blanche : un billet annulé",
-      "htmlSha256": "257c9ddbc99c3d1fe7f9cd50220c18ea83bafa03ed139b342754d5d001756977",
+      "htmlSha256": "1b7443f4df5149ba1606fb30035f67d965ac77ba390a1f8bd52634404b4f1090",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "byTeamPaid": {
       "subject": "Nuit blanche : un billet annulé",
-      "htmlSha256": "2750ac2aff0e1be5c93e7fe5d77d68e2fa939d85d633cb6731ea33d89232bfbc",
+      "htmlSha256": "2d146ca79bee4832b0be267c25b81e71bb2371a57ffbc3a416093cd6229b2f56",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.event-cancelled": {
     "free": {
       "subject": "Nuit blanche : la soirée est annulée",
-      "htmlSha256": "81da6dedaae51970448175ce33f120a8f98523f7c640ddc4aa2e8c74d047414c",
+      "htmlSha256": "2fed6d46d23276a4d2b6c2224d4921c51d7b72ce8a27963151261d98d19b02bf",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "paid": {
       "subject": "Nuit blanche : la soirée est annulée",
-      "htmlSha256": "a59c910b4882f07b6473e08d2840c0494ffd8fecc2028faa6f4bf9ca990312f5",
+      "htmlSha256": "4fc390cb3e5c18df569fa729518afc1c23d79fee5ca44c1fa597e485ab6ab0b3",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.session-rescheduled": {
     "free": {
       "subject": "Nuit blanche : la séance est reportée",
-      "htmlSha256": "ccad79602ba1617e64a408bcb766666e5dc499519bba53b175a6d8540b438bb8",
+      "htmlSha256": "42f5e107f1fd1eea2c185a0cced90a8675290a2f0991dea336caa4e599915dca",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
     },
     "paid": {
       "subject": "Nuit blanche : la séance est reportée",
-      "htmlSha256": "fb7eea84a26a476d8e1dc242222c5b5835aafc8a3a967d78b49d5e4d62d94142",
+      "htmlSha256": "464b1720bf262bfcfecbd062701c141399786be9d8fb977f291e5e97b1570e0e",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
     },
     "given": {
       "subject": "Nuit blanche : la séance est reportée",
-      "htmlSha256": "775946d15ab8cc09432b2441f6b9035f8168227bf29946478fce7bcce148d14f",
+      "htmlSha256": "b138b5e47b181f1c947c0ed7a0937cc7a7dd80b964a1498acc2252279669083a",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.offered": {
     "only": {
       "subject": "Nuit blanche : votre invitation",
-      "htmlSha256": "a6deeba9d3ee8d67509138df499cf42edf7a7cedc79bd69f20ec17760d6b0275",
+      "htmlSha256": "8f8a67f8fabc8c2bca9e818d6ed11e6f2330d96f2294d9e0abd584a34560da59",
       "attachmentsSha256": "73a9a2ea38b273da0c1d371c679923e2498c63c2d65759dab95d747a8d6da333"
     }
   },
   "folie-event.transfer-offered": {
     "free": {
       "subject": "Jeanne Martin vous donne un billet pour Nuit blanche",
-      "htmlSha256": "c8a352895bd996d9420b28dabf9ac2d1480ea84795cad16fb357735c2a2cd004",
+      "htmlSha256": "37f8efd3f823b45be9affdc421030ba8d41a0f8ff0a22b756602f806a1afdd71",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "paidWithoutLink": {
       "subject": "Jeanne Martin is giving you a ticket for Nuit blanche",
-      "htmlSha256": "10bceac86c8a601d28f31e0a6ab4a4ab9500d875419a83d3b144987d4a9f55e1",
+      "htmlSha256": "8a2d13b4095b059eaf3b524f78115df46d5da71b11be0d9e12f312e1e536fae6",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "paid": {
       "subject": "Jeanne Martin vous donne un billet pour Nuit blanche",
-      "htmlSha256": "0e43a9770f8690cfe6ac9e95a8ddc4cb3dc561fbda364e234a602e42bddf0f81",
+      "htmlSha256": "55d20a1260135ce0716c9449aa2940749beb630ba3f611f2edd71a24afa05c49",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.transfer-accepted": {
     "only": {
       "subject": "Paul Durand a accepté votre billet",
-      "htmlSha256": "2b02a304cb8542a3eb631a1fbd2ca662d2c602f1cdd21817212929fd3759c4da",
+      "htmlSha256": "bf7765fb8b0bb6d3403eccead8afb7f57bda9df7ca78a0e0fb16f34bf9c7bbc1",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.ticket-resold": {
     "only": {
       "subject": "Votre billet est vendu — Nuit blanche",
-      "htmlSha256": "fbed8f7627dff924870584abc5d090409cd0dfe2a5cc3cb9260d258530c2d457",
+      "htmlSha256": "5c21ff7888ad0253beba9e92662c792f6d1aabdddbeb304c8687c4a8f42e61e2",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "withoutVenue": {
       "subject": "Your ticket has been sold — Nuit blanche",
-      "htmlSha256": "e08a970340ae47e2f55d765e16b99d3a121c23ec6626a028a6e11d7d96642fd1",
+      "htmlSha256": "10bf058c5557bab8d6bf58193b3eb2a2add0c666cfadfbb064d83481ad5bd180",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
   "folie-event.team-message": {
     "only": {
       "subject": "Les portes ouvrent à 20 h — Nuit blanche",
-      "htmlSha256": "cdfedeb0dab103d10cc43857b4e48c61f8562230de2bab5e8215e556e1653f50",
+      "htmlSha256": "be5a6c1c625eadc07a9574e671214ca5ca197c8f8c8cdaaf890e723d3e66ad20",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
     "textIsText": {
       "subject": "Doors <b>open</b> at 8 pm — Nuit blanche",
-      "htmlSha256": "12788048ae771819c67279088a8db33f1abed2c10de0c26c01e5ee33a3a0c367",
+      "htmlSha256": "11909d4d2d097d48963f4532ca835ba52c63881b17e2cfab86bdc21b0899ec40",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   }

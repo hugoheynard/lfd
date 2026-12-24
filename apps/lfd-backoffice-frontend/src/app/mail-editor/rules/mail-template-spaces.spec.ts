@@ -33,7 +33,7 @@ describe('groupMailSpaces', () => {
     expect(spaces.map((space) => space.title)).toEqual([
       'La Folie Coffee — clients',
       'La Folie Douce — équipe',
-      'Folie Event — billetterie',
+      'Folie Events — billetterie',
     ]);
     expect(spaces[0]?.count).toBe(1);
     const lfd = spaces[1];

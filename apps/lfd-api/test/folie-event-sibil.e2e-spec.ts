@@ -26,7 +26,7 @@ beforeEach(async () => {
   image = await poster(ctx, 933);
 });
 
-describe("Folie Event — le réglage SIBIL", () => {
+describe("Folie Events — le réglage SIBIL", () => {
   it("naît décoché, se coche en ligne, se relit, et se journalise une fois", async () => {
     const event = await readyEvent(ctx, arcs, image);
     await move(ctx, event.id, "publish", READY).expect(204);

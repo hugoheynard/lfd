@@ -34,7 +34,7 @@ export class AdminFiscalExportController {
 
   @Get("fiscal-export")
   @AgentRead(
-    "L'export fiscal de Folie Event : une ligne par billet vendu, offert ou gratuit d'une société sur une période, séance d'origine et finale, prix, taux, état et remboursement",
+    "L'export fiscal de Folie Events : une ligne par billet vendu, offert ou gratuit d'une société sur une période, séance d'origine et finale, prix, taux, état et remboursement",
   )
   async export(
     @Query(new ZodQuery(fiscalExportQuerySchema)) filters: FiscalExportFilters,

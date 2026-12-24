@@ -6,7 +6,7 @@ import { FOLIE_EVENT_FACTS } from "../folie-event.js";
  * Le journal ne montre un fait de Folie Event qu'à qui gère SA société, lue
  * dans `legalEntityId`. Un fait qui ne la porterait pas serait caché à tous.
  */
-describe("les faits de Folie Event", () => {
+describe("les faits de Folie Events", () => {
   it.each(Object.entries(FOLIE_EVENT_FACTS))("%s porte sa société, obligatoire", (_type, entry) => {
     const schema = z.toJSONSchema(entry.payload, { unrepresentable: "any" });
     expect(schema.required).toContain("legalEntityId");

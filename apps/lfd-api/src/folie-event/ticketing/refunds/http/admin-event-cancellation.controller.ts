@@ -29,7 +29,7 @@ export class AdminEventCancellationController {
 
   @Get("events/:id/cancellation-preview")
   @AgentRead(
-    "L'aperçu de l'annulation d'une soirée payante de Folie Event : commandes, billets et montant à rendre, billets entrés et commandes sans place laissés à part",
+    "L'aperçu de l'annulation d'une soirée payante de Folie Events : commandes, billets et montant à rendre, billets entrés et commandes sans place laissés à part",
   )
   preview(
     @Param("id") id: string,
@@ -43,7 +43,7 @@ export class AdminEventCancellationController {
   /** Sans décision d'annulation payante, `cancellation` est `null`. */
   @Get("events/:id/refund-tracking")
   @AgentRead(
-    "Le suivi des remboursements d'une soirée annulée de Folie Event : commandes traitées, restantes, montant demandé et rendu",
+    "Le suivi des remboursements d'une soirée annulée de Folie Events : commandes traitées, restantes, montant demandé et rendu",
   )
   tracking(
     @Param("id") id: string,

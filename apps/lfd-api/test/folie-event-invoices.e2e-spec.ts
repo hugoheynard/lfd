@@ -107,7 +107,7 @@ function download(token: string) {
     });
 }
 
-describe("Folie Event — la facture de chaque achat (plan-e5 § 12.5)", () => {
+describe("Folie Events — la facture de chaque achat (plan-e5 § 12.5)", () => {
   it("« payer » refuse une place payante sans adresse de facturation, et l'adresse se donne", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const selection = await bareSelection(event);
@@ -133,7 +133,7 @@ describe("Folie Event — la facture de chaque achat (plan-e5 § 12.5)", () => {
     await pay(ctx, selection).expect(200);
   });
 
-  it("encaissée : une facture vendue par Folie Event, acquittée, sans e-mail, téléchargeable par « mes billets »", async () => {
+  it("encaissée : une facture vendue par Folie Events, acquittée, sans e-mail, téléchargeable par « mes billets »", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const buyer = await paidAndInvoiced(event);
 

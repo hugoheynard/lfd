@@ -112,7 +112,7 @@ async function amountsRequested(): Promise<readonly (number | null)[]> {
   return rows.map(({ amountCents }) => amountCents);
 }
 
-describe("Folie Event — l'annulation simple ne garde pas l'argent (plan-e4, § 14.2)", () => {
+describe("Folie Events — l'annulation simple ne garde pas l'argent (plan-e4, § 14.2)", () => {
   async function cancelSimply(eventId: string, status: number) {
     const { version } = await read(ctx, eventId);
     return admin()
@@ -146,7 +146,7 @@ describe("Folie Event — l'annulation simple ne garde pas l'argent (plan-e4, §
   });
 });
 
-describe("Folie Event — annuler une soirée payante", () => {
+describe("Folie Events — annuler une soirée payante", () => {
   it("l'aperçu, la décision, puis l'exécuteur rembourse chaque commande une fois ; le suivi le dit", async () => {
     const { eventId } = await soldEvent();
     const seen = await preview(eventId);

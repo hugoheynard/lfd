@@ -495,89 +495,89 @@
   },
   "folie-event.tickets": {
     "registration": {
-      "textSha256": "822fb7a659df51fb7dce2d1f7040d4ef851b30b6099dae81005108ef72285b70"
+      "textSha256": "b91026ab5b6aef6cf8cb11de4e59b09bdc3422a868fb0af25e6273aec7acc861"
     },
     "paidWithoutLink": {
-      "textSha256": "2b9fd3e13cdc5a23ce86e73da24701a326d1376b97165ad9177bee61b46fa134"
+      "textSha256": "b8a1b6e1df8220f23142a6cffe5dd0f808cc468cdb0cbd0689526768f6c04208"
     }
   },
   "folie-event.already-registered": {
     "only": {
-      "textSha256": "1490e0d090a2b0f429aa199607aef3d9a5c195c5a57cf595c218c799402332c3"
+      "textSha256": "65f9fd04a61783ea64cbbacf56b9c1b14c789cc17200f657bc48ea47182464b2"
     }
   },
   "folie-event.ticket-links": {
     "two": {
-      "textSha256": "b055d71f07e8d075e22429e56766d7178ee423264f38880ffa77b2888810d6f3"
+      "textSha256": "79766df9eb226b0e7ea8dfa1de614025473c4f2189a86aaabce1340c2b5efdbf"
     }
   },
   "folie-event.reminder": {
     "only": {
-      "textSha256": "f849c0437aebdf7ad5e3026f2e2191e29700b521bb8bb6fccfb188f33b621232"
+      "textSha256": "5b73fd4b49c03da93d1d85db303c6a4c7bcbd2922211162d6c589ddd3218ad04"
     }
   },
   "folie-event.ticket-cancelled": {
     "byHolder": {
-      "textSha256": "7a674edc9d73b9d946a5dc590ceb9625033cd2aba80ebaea9246e80c7492b625"
+      "textSha256": "96842d4e0ac8905cdb0c4f14efa1bd07757e4a7085dd6c2c418b506de0eebe55"
     },
     "byTeamPaid": {
-      "textSha256": "0cb5cac9597b90231eb3f3d3c1d0568406fe1be32f158b29a6a70f374cbffa6b"
+      "textSha256": "639939c2d612df1c07f6d661522dafcd8b266dfcfe5fc124386bd512c4e3ffe2"
     }
   },
   "folie-event.event-cancelled": {
     "free": {
-      "textSha256": "ab1e4081293be7e75bad30ceb17ec8f69b5e1f548c50cad15f3efd76c892a82d"
+      "textSha256": "72f885833a72aa452a8e8a24d033521dd2f23fd45b869068194519abcbf544f5"
     },
     "paid": {
-      "textSha256": "651a87551735fffa9061199fd838700ddbc5fbf41fb24a8e39d3502e5bc20bcd"
+      "textSha256": "b431f724bb3b9c624756cce9c3f2380f4626d960183f10f61d01c33d3f46f757"
     }
   },
   "folie-event.session-rescheduled": {
     "free": {
-      "textSha256": "f8b73e63923f46bafadbbd3fe65ffce9bf216c93b11c74998812659ee745d91e"
+      "textSha256": "aa39bee3c30efd9c1e9364c59e88e072f4e3c29280a0db7510d202e8c23ae88e"
     },
     "paid": {
-      "textSha256": "aaf48b40ad5e20a1fc46248a5eac7a267537610b672f2b7139d449a1d7a4792b"
+      "textSha256": "99caecc67856e951808d61b6e70b54a708c149a03433dfd26696873d04d9947f"
     },
     "given": {
-      "textSha256": "5db5c330e0a748f555ba1eab5c4996730803ccddc250afc463e91bbf4e948d90"
+      "textSha256": "7cbeaa100998cabeef302e4ba99c00b683f21cfe45af320b71f768e8cd6cd18e"
     }
   },
   "folie-event.offered": {
     "only": {
-      "textSha256": "3ef36860692013c611164c866d3253be0e503f9277d032278742f7af7a54b73d"
+      "textSha256": "8bc49f4827d03a1b5e67e6308baeded66d792dc4686da43db756f1ed627bfd84"
     }
   },
   "folie-event.transfer-offered": {
     "free": {
-      "textSha256": "269d2ce6205033fa6e0b883b257a604cc509ffdcbad944740f8514c4f5dc2a13"
+      "textSha256": "a31da94642653fc559e8f97082aaf60073d7db8620d46cce97f266a62079d151"
     },
     "paidWithoutLink": {
-      "textSha256": "17923049b6bf659335df7873f9245b3d3eb6293a58196cada6aae15cf9e7802b"
+      "textSha256": "5e15f75b3fed0f637eda31a277e60ea0c88c1cefe7908a9229a94e91701e88a5"
     },
     "paid": {
-      "textSha256": "8cf0a44d7671ca3351743c1c3dc8ddd843a2d801f519d66d8b2e85f1d049e6cd"
+      "textSha256": "695be8740679b3ef9ec8a1c8fdd727bdfa5c5114a2915eaac0b619203acb5054"
     }
   },
   "folie-event.transfer-accepted": {
     "only": {
-      "textSha256": "0ad2e8bfa880a37dbcdf06f0c1e17b82bb35a48866ca95163e28a82fb02e2e8a"
+      "textSha256": "ae1fdf7b0fc5b1aa8f57404784fb74e2f65d63c9d496cb0093b4ffedb760dbce"
     }
   },
   "folie-event.ticket-resold": {
     "only": {
-      "textSha256": "81444246bc5f55ffb8f2641a8f3d1cc552abc6b2e50503a270e3371cd637f9e8"
+      "textSha256": "1c103327bbd2a6428e28eabf2c47a0d36d450e38a2ee7c1e4b9c240f00133dca"
     },
     "withoutVenue": {
-      "textSha256": "e52016cb2de259356e3ae1e800647c6f0c3fec85d407ae81f9388240f46079fd"
+      "textSha256": "e2e2ed1eb9a6b28be4f41a8597e0c7c85dcd3ca05aab2ea86d521ad912ff2b46"
     }
   },
   "folie-event.team-message": {
     "only": {
-      "textSha256": "e212b4d25a9b11059c5d87d5b974442c1b9a8713cc722fe9f12e3783c4bcd8cc"
+      "textSha256": "86ea0448f0f2628fc297f262ae5e95de6c6b9d1c1f44039900fb96c3dffcadb4"
     },
     "textIsText": {
-      "textSha256": "e7f7469620d4f8f12c4866d29062b2efab6e9f54af5ba1345a88847f664a08a9"
+      "textSha256": "0cdad1169a8953ad4774af39a0d74a4ec843e85e3ee8881324eb50896fba5cb8"
     }
   }
 }

@@ -43,7 +43,7 @@ export class AdminOfferedTicketsController {
 
   @Get(":id/offer-report")
   @AgentRead(
-    "Le bilan des billets offerts d'un événement de Folie Event : combien, par motif et par personne de l'équipe, à quelle valeur",
+    "Le bilan des billets offerts d'un événement de Folie Events : combien, par motif et par personne de l'équipe, à quelle valeur",
   )
   report(
     @Param("id") id: string,

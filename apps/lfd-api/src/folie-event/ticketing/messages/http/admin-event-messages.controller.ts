@@ -37,7 +37,7 @@ export class AdminEventMessagesController {
 
   @Get(":id/messages")
   @AgentRead(
-    "Les messages envoyés aux inscrits d'un événement de Folie Event : le texte, qui, quand, et combien d'e-mails sont demandés",
+    "Les messages envoyés aux inscrits d'un événement de Folie Events : le texte, qui, quand, et combien d'e-mails sont demandés",
   )
   list(
     @Param("id") id: string,
@@ -49,7 +49,7 @@ export class AdminEventMessagesController {
   }
 
   @Get(":id/messages/audience")
-  @AgentRead("À combien d'adresses un message aux inscrits d'une séance de Folie Event partirait")
+  @AgentRead("À combien d'adresses un message aux inscrits d'une séance de Folie Events partirait")
   audience(
     @Param("id") id: string,
     @Query(new ZodQuery(audienceSchema)) { sessionId }: AudienceQuery,

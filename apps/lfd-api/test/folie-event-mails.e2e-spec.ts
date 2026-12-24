@@ -88,7 +88,7 @@ function resend(kind: "registrations" | "purchases", id: string, key = freshInte
     .set(INTENT_KEY, key);
 }
 
-describe("Folie Event — l'inscription et ses e-mails", () => {
+describe("Folie Events — l'inscription et ses e-mails", () => {
   it("une inscription demande « vos billets » à son adresse ; rejouée, rien de plus", async () => {
     const event = await published();
     const sent = body(event, { lines: [{ ticketTypeId: event.ticketTypeId, count: 2 }] });
@@ -188,7 +188,7 @@ describe("Folie Event — l'inscription et ses e-mails", () => {
   });
 });
 
-describe("Folie Event — les gestes de l'équipe et leurs e-mails", () => {
+describe("Folie Events — les gestes de l'équipe et leurs e-mails", () => {
   it("offrir : un e-mail par billet, à chaque invité, dans sa langue", async () => {
     const event = await published();
     const ana = nextEmail("ana");
@@ -245,7 +245,7 @@ describe("Folie Event — les gestes de l'équipe et leurs e-mails", () => {
   });
 });
 
-describe("Folie Event — l'achat et ses e-mails", () => {
+describe("Folie Events — l'achat et ses e-mails", () => {
   it("un billet payé part par e-mail avec le lien de sa commande, et ce lien ne le rend pas", async () => {
     await linkAccount(ctx, arcs);
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });

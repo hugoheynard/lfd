@@ -10,40 +10,40 @@ export const routes: Routes = [
   },
   {
     path: 'achat',
-    title: 'Votre achat — Folie Event',
+    title: 'Votre achat — Folie Events',
     loadComponent: () => import('./checkout-page/checkout-page').then((m) => m.CheckoutPage),
   },
   {
     path: 'billets',
-    title: 'Mes billets — Folie Event',
+    title: 'Mes billets — Folie Events',
     loadComponent: () => import('./tickets-page/tickets-page').then((m) => m.TicketsPage),
   },
   {
     path: 'billets/recevoir',
-    title: 'On vous donne un billet — Folie Event',
+    title: 'On vous donne un billet — Folie Events',
     loadComponent: () =>
       import('./receive-ticket-page/receive-ticket-page').then((m) => m.ReceiveTicketPage),
   },
   {
     path: 'billets/invitation',
-    title: 'Vous êtes invité — Folie Event',
+    title: 'Vous êtes invité — Folie Events',
     loadComponent: () =>
       import('./accept-invitation-page/accept-invitation-page').then((m) => m.AcceptInvitationPage),
   },
   {
     path: 'billets/retrouver',
-    title: 'Retrouver mes billets — Folie Event',
+    title: 'Retrouver mes billets — Folie Events',
     loadComponent: () =>
       import('./lost-tickets-page/lost-tickets-page').then((m) => m.LostTicketsPage),
   },
   {
     path: 'invitation',
-    title: 'Une invitation — Folie Event',
+    title: 'Une invitation — Folie Events',
     loadComponent: () => import('./invitation-page/invitation-page').then((m) => m.InvitationPage),
   },
   {
     path: 'convive',
-    title: 'Votre soirée — Folie Event',
+    title: 'Votre soirée — Folie Events',
     loadComponent: () => import('./guest-page/guest-page').then((m) => m.GuestPage),
   },
   {

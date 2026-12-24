@@ -18,7 +18,7 @@ export function eventHead(): (event: FolieEventPublicEventView) => void {
     const about = [first && formatMoment(first.startsAt), event.venue?.name]
       .filter((part) => part !== undefined)
       .join(', ');
-    title.setTitle(`${event.title.fr} — Folie Event`);
+    title.setTitle(`${event.title.fr} — Folie Events`);
     meta.updateTag({ name: 'description', content: about });
     meta.updateTag({ property: 'og:title', content: event.title.fr });
     meta.updateTag({ property: 'og:description', content: about });

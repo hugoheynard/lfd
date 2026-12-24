@@ -94,7 +94,7 @@ function isCancelled(purchaseId: string): Promise<boolean> {
 }
 
 /** Régression : les acheteurs manquaient à la liste des inscrits, aucune commande ne s'y trouvait. */
-describe("Folie Event — les acheteurs parmi les inscrits", () => {
+describe("Folie Events — les acheteurs parmi les inscrits", () => {
   it("une commande payée s'y lit avec ses billets et son montant, une commande qui attend son paiement non", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const buyer = await paying(ctx, event, 2);
@@ -119,7 +119,7 @@ describe("Folie Event — les acheteurs parmi les inscrits", () => {
   });
 });
 
-describe("Folie Event — rembourser billet par billet", () => {
+describe("Folie Events — rembourser billet par billet", () => {
   it("deux gestes successifs : chacun ne rend que son billet, le troisième est refusé ; la commande n'est pas annulée", async () => {
     const purchase = await paidPurchase();
     const [first, second] = purchase.ticketIds;

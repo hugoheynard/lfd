@@ -121,7 +121,7 @@ describe('CarriersPanel', () => {
   it('montre un porteur RÉSERVÉ sans bouton : il compte, mais ne s’ouvre pas', async () => {
     const api = new FakeApi();
     api.answer = [
-      { kind: 'restricted', id: 'folie_event_1', label: 'Folie Event' },
+      { kind: 'restricted', id: 'folie_event_1', label: 'Folie Events' },
       { kind: 'folie_event_theme', id: 'thm_1', label: 'Années 80' },
     ];
 

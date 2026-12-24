@@ -89,7 +89,7 @@ const PURCHASE = 10;
 const TICKET_STATE = 12;
 const REFUND = 13;
 
-describe("Folie Event — l'export fiscal", () => {
+describe("Folie Events — l'export fiscal", () => {
   it("un billet reporté compte une fois, à la date de sa vente, avec sa séance finale", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     await offered(ctx, event.id, offerBody(event, [recipient("lea@example.fr")]));

@@ -229,7 +229,7 @@ async function whileRefundsFail(gesture: () => Promise<void>): Promise<void> {
   }
 }
 
-describe("Folie Event — acheter un billet en revente", () => {
+describe("Folie Events — acheter un billet en revente", () => {
   it("complet : le billet se propose, s'achète, l'ancien n'entre plus, et le vendeur est remboursé une fois", async () => {
     const event = await reselling(1, { feeCents: 200 });
     expect(await onSale(event)).toEqual([]);
@@ -356,7 +356,7 @@ describe("Folie Event — acheter un billet en revente", () => {
   });
 });
 
-describe("Folie Event — pendant qu'un acheteur tient le billet", () => {
+describe("Folie Events — pendant qu'un acheteur tient le billet", () => {
   it("ni le vendeur ni l'équipe ne le reprennent ; l'achat abandonné, il est rendu tel quel", async () => {
     const event = await reselling(1);
     const seller = await selling(event);
@@ -408,7 +408,7 @@ describe("Folie Event — pendant qu'un acheteur tient le billet", () => {
   });
 });
 
-describe("Folie Event — l'argent du vendeur", () => {
+describe("Folie Events — l'argent du vendeur", () => {
   it("deux ventes croisées encaissées au même instant : aucune ne bloque l'autre", async () => {
     const event = await reselling(2);
     const first = await selling(event);
@@ -488,7 +488,7 @@ describe("Folie Event — l'argent du vendeur", () => {
   });
 });
 
-describe("Folie Event — les reventes vues par l'équipe", () => {
+describe("Folie Events — les reventes vues par l'équipe", () => {
   it("la liste dit qui vend, qui a acheté et si le vendeur est remboursé ; le bilan compte une place", async () => {
     const event = await reselling(2, { price: "seller", feeCents: 100 });
     const seller = await selling(event, 1_200);

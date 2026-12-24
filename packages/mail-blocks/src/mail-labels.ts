@@ -257,7 +257,7 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     moment: "à chaque annonce aux abonnés de la vitrine",
   },
   "folie-event.tickets": {
-    title: "Billets de Folie Event",
+    title: "Billets de Folie Events",
     recipient: "La personne inscrite ou l’acheteur",
     moment: "à l’inscription, au paiement, ou quand l’équipe renvoie les billets",
   },

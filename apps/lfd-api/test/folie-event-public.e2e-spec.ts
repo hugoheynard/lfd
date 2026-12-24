@@ -66,7 +66,7 @@ async function published(title: string, legalEntityId = arcs, options = {}) {
   return event;
 }
 
-describe("Folie Event — les soirées pour le public", () => {
+describe("Folie Events — les soirées pour le public", () => {
   it("la liste ne montre que les publiées à page ouverte, de toutes les sociétés", async () => {
     const shown = await published("Années 80");
     const other = await published("Disco", isere);

@@ -105,7 +105,7 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
   async describe(subject: CardSubject): Promise<SubjectDescription> {
     const purchase = await this.loaded(subject);
     return {
-      label: `Folie Event · commande ${purchase.id}`,
+      label: `Folie Events · commande ${purchase.id}`,
       link: `/folie-event/evenements/${purchase.eventId}`,
       metadata: { app: "folie_event", kind: "tickets" },
     };

@@ -19,7 +19,7 @@ export class AdminEventReportController {
 
   @Get(":id/report")
   @AgentRead(
-    "Le bilan d'un événement de Folie Event : billets vendus, offerts, gratuits, réémis et revendus, présents à la porte, recette par taux de TVA, remboursé et reste à rendre",
+    "Le bilan d'un événement de Folie Events : billets vendus, offerts, gratuits, réémis et revendus, présents à la porte, recette par taux de TVA, remboursé et reste à rendre",
   )
   report(
     @Param("id") id: string,

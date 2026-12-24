@@ -77,7 +77,7 @@ export function verdictText({ kind, earlier }: Verdict): VerdictText {
         detail: 'Ce téléphone ne peut pas contrôler la signature de ce billet.',
       };
     case 'not_a_ticket':
-      return { title: 'Pas un billet', detail: 'Ce code n’est pas un billet Folie Event.' };
+      return { title: 'Pas un billet', detail: 'Ce code n’est pas un billet Folie Events.' };
   }
 }
 

@@ -89,7 +89,7 @@ async function readBack(buyer: Opened): Promise<FolieEventSelectionView> {
   return jsonBody<FolieEventSelectionView>(response);
 }
 
-describe("Folie Event — payer une sélection", () => {
+describe("Folie Events — payer une sélection", () => {
   it("la dernière place : une seule sélection la garde, et son paiement émet un billet payé", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 1 });
     const [a, b] = await Promise.all([opened(ctx, event), opened(ctx, event)]);
@@ -202,7 +202,7 @@ describe("Folie Event — payer une sélection", () => {
   });
 });
 
-describe("Folie Event — le paiement échu, puis tardif", () => {
+describe("Folie Events — le paiement échu, puis tardif", () => {
   it("un paiement encaissé pendant l'annulation de son intention : aucune place rendue, des billets", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 4 });
     const buyer = await paying(ctx, event, 2);

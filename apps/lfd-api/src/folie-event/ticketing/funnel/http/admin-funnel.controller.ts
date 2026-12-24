@@ -20,7 +20,7 @@ export class AdminFunnelController {
 
   @Get("events/:id/funnel")
   @AgentRead(
-    "Le parcours d'achat d'un événement de Folie Event, sans personne : combien ont vu, choisi, gardé, payé, laissé échoir ou vu leur paiement refusé, par séance et par jour",
+    "Le parcours d'achat d'un événement de Folie Events, sans personne : combien ont vu, choisi, gardé, payé, laissé échoir ou vu leur paiement refusé, par séance et par jour",
   )
   funnel(
     @Param("id") id: string,

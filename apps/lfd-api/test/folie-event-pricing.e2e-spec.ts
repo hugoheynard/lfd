@@ -108,7 +108,7 @@ async function paidDraft(legalEntityId = arcs): Promise<{ id: string; ticketType
   return { id, ticketTypeId: type?.id ?? "" };
 }
 
-describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () => {
+describe("Folie Events — comment un événement se paie (plan-e4, § 5.1)", () => {
   it("se règle, se relit sans flottant, se journalise une fois, et se refuse hors bornes", async () => {
     const { id } = await paidDraft();
     const put = (body: object) => admin().put(`${EVENTS}/${id}/payment`).send(body);
@@ -233,7 +233,7 @@ describe("Folie Event — comment un événement se paie (plan-e4, § 5.1)", () 
   });
 });
 
-describe("Folie Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
+describe("Folie Events — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () => {
   const steps = (id: string, ticketTypeId: string) =>
     `${EVENTS}/${id}/ticket-types/${ticketTypeId}/price-steps`;
 
@@ -375,7 +375,7 @@ describe("Folie Event — l'échelle de prix d'un tarif (plan-e4, § 5.5)", () =
   });
 });
 
-describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
+describe("Folie Events — un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
   it("chaque date préparée porte le paiement, le taux et les bornes du rendez-vous", async () => {
     const first = addDays(TODAY, 7);
     const id = await created(RECURRING, {

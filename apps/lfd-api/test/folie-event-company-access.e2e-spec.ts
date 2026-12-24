@@ -85,7 +85,7 @@ function facts(type: string) {
   return ctx.prisma.activityEvent.findMany({ where: { type } });
 }
 
-describe("Folie Event — le mur entre sociétés", () => {
+describe("Folie Events — le mur entre sociétés", () => {
   it("ne montre rien tant que rien n'est ouvert, puis la société ouverte et elle seule", async () => {
     const arcs = await company("La Folie Douce Les Arcs", "552100554");
     await company("La Folie Douce Val d'Isère", "732829320");

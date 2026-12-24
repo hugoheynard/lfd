@@ -76,7 +76,7 @@ const companiesOf = (page: ActivityPageView): unknown[] =>
   page.events.filter((event) => event.type === GRANTED).map((e) => e.payload["legalEntityId"]);
 
 describe("Le journal d'activité — le mur entre sociétés", () => {
-  it("sans société, cache les faits de Folie Event et montre le reste", async () => {
+  it("sans société, cache les faits de Folie Events et montre le reste", async () => {
     const page = await read();
     expect(companiesOf(page)).toEqual([]);
     expect(page.events.map((event) => event.type)).toContain("legal_entity.corrected");

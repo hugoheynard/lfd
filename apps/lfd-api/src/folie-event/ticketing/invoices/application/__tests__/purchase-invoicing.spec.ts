@@ -6,7 +6,7 @@ import { invoiceScene } from "./invoice-scene.js";
  * note la pièce.
  */
 describe("PurchaseInvoicing — la facture d'une commande payée", () => {
-  it("émet une facture carte acquittée, vendue par Folie Event, une ligne par billet au prix payé", async () => {
+  it("émet une facture carte acquittée, vendue par Folie Events, une ligne par billet au prix payé", async () => {
     const scene = await invoiceScene(2);
 
     const outcome = await scene.invoicing.invoice(scene.purchaseId, scene.clock.now());

@@ -104,7 +104,7 @@ async function ticketType(event: ReadyEvent, data: { floorCents?: number; hidden
   }).expect(204);
 }
 
-describe("Folie Event — les codes promo, côté équipe", () => {
+describe("Folie Events — les codes promo, côté équipe", () => {
   it("crée, refuse les mêmes lettres en d'autres casses, modifie, archive et journalise", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const id = await declared(event);
@@ -184,7 +184,7 @@ describe("Folie Event — les codes promo, côté équipe", () => {
   });
 });
 
-describe("Folie Event — poser un code sur sa sélection", () => {
+describe("Folie Events — poser un code sur sa sélection", () => {
   it("la dernière utilisation disputée par deux sélections : une seule l'a", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const id = await declared(event, { maxUses: 1 });
@@ -230,7 +230,7 @@ describe("Folie Event — poser un code sur sa sélection", () => {
   });
 });
 
-describe("Folie Event — payer avec un code", () => {
+describe("Folie Events — payer avec un code", () => {
   it("paie le total remisé, jamais sous le plancher, et les billets impriment le prix payé", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     await ticketType(event, { floorCents: 1300 });

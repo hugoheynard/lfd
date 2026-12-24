@@ -62,7 +62,7 @@ async function publishedEvent(options = {}): Promise<ReadyEvent> {
 const rejections = (results: readonly PromiseSettledResult<void>[]): readonly unknown[] =>
   results.flatMap((result): unknown[] => (result.status === "rejected" ? [result.reason] : []));
 
-describe("Folie Event — la jauge", () => {
+describe("Folie Events — la jauge", () => {
   it(`${String(CROWD)} prises simultanées pour ${String(CAPACITY)} places : jamais une de plus`, async () => {
     const { sessionId } = await publishedEvent({ capacity: CAPACITY });
     const results = await Promise.allSettled(
@@ -123,7 +123,7 @@ describe("Folie Event — la jauge", () => {
   });
 });
 
-describe("Folie Event — ce que le programme refuse quand des places sont prises (§ 7)", () => {
+describe("Folie Events — ce que le programme refuse quand des places sont prises (§ 7)", () => {
   it("ne repasse pas en brouillon, se suspend, et s'annule", async () => {
     const { id, sessionId } = await publishedEvent();
     await takeSeats(ctx, sessionId, 2);

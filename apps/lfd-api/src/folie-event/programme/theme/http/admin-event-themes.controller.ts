@@ -40,7 +40,7 @@ export class AdminEventThemesController {
   ) {}
 
   @Get()
-  @AgentRead("Les thèmes de Folie Event, dans mes sociétés")
+  @AgentRead("Les thèmes de Folie Events, dans mes sociétés")
   list(
     @Query(new ZodQuery(programmeListSchema)) filters: ProgrammeListFilters,
     @StaffUserId() staffUserId: string,
@@ -51,7 +51,7 @@ export class AdminEventThemesController {
   }
 
   @Get(":id")
-  @AgentRead("Un thème de Folie Event")
+  @AgentRead("Un thème de Folie Events")
   one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventThemeView> {
     return this.queries.execute<GetThemeQuery, FolieEventThemeView>(
       new GetThemeQuery(id, staffUserId),

@@ -132,7 +132,7 @@ async function takenOfTicketType(ticketTypeId: string): Promise<number> {
   return row?.taken ?? 0;
 }
 
-describe("Folie Event — la sélection", () => {
+describe("Folie Events — la sélection", () => {
   it("garde des places à un prix figé, et ne se lit qu'avec son secret", async () => {
     const event = await published();
     const selection = await opened(event);

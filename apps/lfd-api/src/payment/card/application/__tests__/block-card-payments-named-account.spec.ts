@@ -30,7 +30,7 @@ const VAL = "le-val";
 const EVENT_ORDER = { type: "folie_event_order", id: "fe_1" };
 
 const LABEL = {
-  description: "Folie Event · E-12 · C-3",
+  description: "Folie Events · E-12 · C-3",
   metadata: { app: "folie_event", kind: "tickets" },
 };
 

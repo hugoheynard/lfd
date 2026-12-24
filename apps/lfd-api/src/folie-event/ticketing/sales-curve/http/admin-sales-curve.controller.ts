@@ -19,7 +19,7 @@ export class AdminSalesCurveController {
 
   @Get(":id/sales-curve")
   @AgentRead(
-    "Les places prises d'un événement de Folie Event par jour et par tarif, payées et gratuites, sans les offertes",
+    "Les places prises d'un événement de Folie Events par jour et par tarif, payées et gratuites, sans les offertes",
   )
   curve(
     @Param("id") id: string,

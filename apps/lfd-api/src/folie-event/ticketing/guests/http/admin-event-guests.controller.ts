@@ -27,7 +27,7 @@ export class AdminEventGuestsController {
 
   @Get(":id/guests")
   @AgentRead(
-    "Les inscrits et les invités d'un événement de Folie Event, avec leurs billets ; recherche par nom ou e-mail",
+    "Les inscrits et les invités d'un événement de Folie Events, avec leurs billets ; recherche par nom ou e-mail",
   )
   list(
     @Param("id") id: string,
@@ -41,7 +41,7 @@ export class AdminEventGuestsController {
 
   @Get(":id/guests/export")
   @AgentRead(
-    "Tous les inscrits d'un événement de Folie Event en CSV : un billet par ligne, son état, son porteur, qui vient et qui est entré",
+    "Tous les inscrits d'un événement de Folie Events en CSV : un billet par ligne, son état, son porteur, qui vient et qui est entré",
   )
   async export(
     @Param("id") id: string,

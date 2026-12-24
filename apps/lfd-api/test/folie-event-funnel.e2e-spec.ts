@@ -73,7 +73,7 @@ const funnelOf = async (eventId: string) =>
 const totals = (view: FunnelView) =>
   Object.fromEntries(view.totals.map(({ step, count }) => [step, count]));
 
-describe("Folie Event — le parcours d'achat (plan-e4, § 5.7)", () => {
+describe("Folie Events — le parcours d'achat (plan-e4, § 5.7)", () => {
   it("l'écran et les gestes font monter chaque étape, au jour de Paris", async () => {
     const event = await sellingEvent(ctx, arcs, image, { capacity: 10 });
     const screen = (step: string) => ({ sessionId: event.sessionId, step });

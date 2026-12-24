@@ -57,7 +57,7 @@ async function render(
 describe('EventResalesCard', () => {
   it('sans le droit des inscrits, le nomme et ne lit rien', async () => {
     const { root, resales } = await render([], { canRead: false });
-    expect(plain(root.querySelector('[data-missing-right]'))).toContain('Folie Event — Inscrits');
+    expect(plain(root.querySelector('[data-missing-right]'))).toContain('Folie Events — Inscrits');
     expect(resales).not.toHaveBeenCalled();
   });
 

@@ -37,7 +37,7 @@ export class AdminPurchaseRefundsController {
   /** Avant de valider : les billets, leur prix payé, ce qui les retient, le compte qui a encaissé. */
   @Get("purchases/:id/refund-preview")
   @AgentRead(
-    "L'aperçu du remboursement d'une commande de Folie Event : ses billets, leur prix payé, ceux qui ne se rendent plus et le compte qui a encaissé",
+    "L'aperçu du remboursement d'une commande de Folie Events : ses billets, leur prix payé, ceux qui ne se rendent plus et le compte qui a encaissé",
   )
   preview(
     @Param("id") id: string,
@@ -49,7 +49,7 @@ export class AdminPurchaseRefundsController {
   }
 
   @Get("purchases/:id/refund-total")
-  @AgentRead("Ce que des billets choisis d'une commande de Folie Event rendraient, en centimes")
+  @AgentRead("Ce que des billets choisis d'une commande de Folie Events rendraient, en centimes")
   total(
     @Param("id") id: string,
     @Query(new ZodQuery(refundTotalQuerySchema)) filters: RefundTotalFilters,

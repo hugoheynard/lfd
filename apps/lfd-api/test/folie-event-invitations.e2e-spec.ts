@@ -115,7 +115,7 @@ const stateOf = async (token: string) =>
 const validOf = (event: ReadyEvent) =>
   ctx.prisma.folieEventTicket.count({ where: { eventId: event.id, state: "valid" } });
 
-describe("Folie Event — inviter par un lien", () => {
+describe("Folie Events — inviter par un lien", () => {
   it("une place par adresse ; redemandée, le billet repart une fois par heure et rien ne se prend", async () => {
     const event = await published();
     const { id, token } = await opened(event);
