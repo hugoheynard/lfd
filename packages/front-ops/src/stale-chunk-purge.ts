@@ -1,10 +1,11 @@
 /**
  * **Réécrire en cache les morceaux qu'un déploiement a empoisonnés.**
  *
- * Pendant un déploiement, Cloudflare Pages peut servir un morceau importé en
- * profondeur par son repli SPA (la page d'accueil, 200, `text/html`), et le
- * domaine du back-office réécrit le `Cache-Control` en quatre heures : le
- * navigateur garde ce HTML sous le nom du `.js`. On passe par
+ * Sans la garde de `missing-asset.ts`, Cloudflare Pages sert un morceau absent
+ * par son repli SPA (la page d'accueil, 200, `text/html`), et le domaine du
+ * back-office réécrit le `Cache-Control` en quatre heures : le navigateur garde
+ * ce HTML sous le nom du `.js`. Cette réécriture est le second filet, pour une
+ * entrée déjà gardée. On passe par
  * `fetch(url, { cache: "reload" })` parce que c'est le seul geste qui RÉÉCRIT
  * l'entrée du cache HTTP — un rechargement de page, même forcé, laisse les
  * imports dynamiques relire l'entrée empoisonnée (constaté le 2026-12-13).

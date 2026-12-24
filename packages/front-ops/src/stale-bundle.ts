@@ -4,7 +4,7 @@
  * Un front Angular charge ses écrans en morceaux dont le nom change à chaque
  * build. Cloudflare Pages ne sert que les fichiers du déploiement COURANT : un
  * onglet ouvert avant un déploiement demande un morceau qui n'existe plus, et
- * reçoit la page d'accueil à la place d'un script. L'import échoue, l'écran ne
+ * reçoit un 404 (`missing-asset.ts`). L'import échoue, l'écran ne
  * s'ouvre pas, et rien n'atteint ni l'API ni Auth0 — le 2026-09-28, un
  * administrateur s'est dit « bloqué » sans qu'aucun journal n'en garde trace.
  *

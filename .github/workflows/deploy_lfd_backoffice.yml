@@ -198,12 +198,15 @@ jobs:
           pnpm exec wrangler pages project create lfd-backoffice
           --production-branch=main || true
 
+      # Depuis le dossier de l'app : wrangler embarque le `functions/` du
+      # répertoire COURANT (la garde des fichiers absents, `_middleware.ts`).
       - name: Deploy to Cloudflare Pages
+        working-directory: apps/lfd-backoffice-frontend
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_LFD_BACKOFFICE_PAGES }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
           pnpm exec wrangler pages deploy
-          apps/lfd-backoffice-frontend/dist/lfd-backoffice-frontend/browser
+          dist/lfd-backoffice-frontend/browser
           --project-name=lfd-backoffice
           --branch=main
