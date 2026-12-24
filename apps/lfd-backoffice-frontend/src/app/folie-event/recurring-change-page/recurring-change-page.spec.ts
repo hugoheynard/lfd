@@ -10,12 +10,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, recurring, refusal, settle, theme, venue } from '../__tests__/fixtures';
 import { ProgrammeService } from '../data/programme.service';
-import { NEW_TEMPLATE, planOf, recurringDraftOf } from '../data/recurring-draft';
+import {
+  NEW_TEMPLATE,
+  planOf,
+  type RecurringDraft,
+  recurringDraftOf,
+} from '../data/recurring-draft';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { RecurringChangePage } from './recurring-change-page';
 
 function dated(id: string, version: number): FolieEventPreviewedDateView {
-  return { id, number: `EV-${id}`, day: '2030-01-10', version, reason: null };
+  return { id, number: `EV-${id}`, day: '2030-01-10', startTime: '22:00', version, reason: null };
 }
 
 const PREVIEW: FolieEventRecurringPreviewView = {
@@ -58,6 +63,12 @@ async function render(preview: FolieEventRecurringPreviewView = PREVIEW) {
   return { fixture, page: fixture.componentInstance, root, one, previewFn, change, navigate };
 }
 
+/** Le même, avec plus de places dans son créneau. */
+function roomier(capacity: number | null = 180): RecurringDraft {
+  const draft = recurringDraftOf(recurring());
+  return { ...draft, slots: draft.slots.map((slot) => ({ ...slot, capacity })) };
+}
+
 describe('RecurringChangePage', () => {
   it('s’ouvre sur le rendez-vous tenu : rien à prévisualiser tant que rien ne change', async () => {
     const { page, one } = await render();
@@ -69,7 +80,7 @@ describe('RecurringChangePage', () => {
 
   it('l’aperçu part avec la version du rendez-vous et la saisie', async () => {
     const { page, previewFn } = await render();
-    const draft = { ...recurringDraftOf(recurring()), capacity: 180 };
+    const draft = roomier();
     page.edit(draft);
     expect(page.canPreview()).toBe(true);
     await page.showPreview();
@@ -83,9 +94,9 @@ describe('RecurringChangePage', () => {
 
   it('toucher à la saisie efface l’aperçu : on ne valide que ce qu’on a vu', async () => {
     const { page } = await render();
-    page.edit({ ...recurringDraftOf(recurring()), capacity: 180 });
+    page.edit(roomier());
     await page.showPreview();
-    page.edit({ ...recurringDraftOf(recurring()), capacity: 190 });
+    page.edit(roomier(190));
     expect(page.preview()).toBeNull();
     expect(page.canSave()).toBe(false);
   });
@@ -104,7 +115,7 @@ describe('RecurringChangePage', () => {
 
   it('une saisie incomplète ne se prévisualise pas', async () => {
     const { page, previewFn } = await render();
-    page.edit({ ...recurringDraftOf(recurring()), capacity: null });
+    page.edit(roomier(null));
     expect(page.canPreview()).toBe(false);
     await page.showPreview();
     expect(previewFn).not.toHaveBeenCalled();
@@ -112,14 +123,14 @@ describe('RecurringChangePage', () => {
 
   it('une date qui bloque empêche d’enregistrer', async () => {
     const { page } = await render({ ...PREVIEW, blocking: [dated('d', 4)] });
-    page.edit({ ...recurringDraftOf(recurring()), capacity: 180 });
+    page.edit(roomier());
     await page.showPreview();
     expect(page.canSave()).toBe(false);
   });
 
   it('enregistre sous la version de l’aperçu, avec chaque date vue et sa version', async () => {
     const { page, change, navigate } = await render();
-    const draft = { ...recurringDraftOf(recurring()), capacity: 180 };
+    const draft = roomier();
     page.edit(draft);
     await page.showPreview();
     await page.save();
@@ -138,7 +149,7 @@ describe('RecurringChangePage', () => {
   it('un refus efface l’aperçu, garde la saisie et se lit dans ses mots', async () => {
     const { fixture, page, root, change, navigate } = await render();
     change.mockRejectedValueOnce(refusal('Le calendrier a bougé : revoyez l’aperçu.'));
-    const draft = { ...recurringDraftOf(recurring()), capacity: 180 };
+    const draft = roomier();
     page.edit(draft);
     await page.showPreview();
     await page.save();

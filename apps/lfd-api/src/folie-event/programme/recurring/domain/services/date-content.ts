@@ -5,16 +5,20 @@ import type { ThemeCopy } from "../../../event/domain/entities/event-origin.js";
 import { sessionsFrom } from "../../../event/domain/entities/session-list.js";
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { StartTimeMissingError } from "../errors/recurring-errors.js";
+import { shownLook } from "../entities/recurring-look.js";
 import type { RecurringSettings } from "../entities/recurring-settings.js";
+import type { RecurringSlot } from "../entities/recurring-slots.js";
 import { beforeStart } from "./before-start.js";
 
 export const NO_THEME: ThemeCopy<LocalizedText> = { themeId: null, posterUrl: null, text: null };
 
 /** @throws {StartTimeMissingError} la nuit du passage à l'heure d'été, ces jours nommés. */
-export function assertStartTimeExists(days: readonly string[], startTime: string): void {
-  const missing = days.filter((day) => !startTimeExists(day, startTime));
+export function assertStartTimesExist(
+  times: readonly { readonly day: string; readonly startTime: string }[],
+): void {
+  const missing = times.filter(({ day, startTime }) => !startTimeExists(day, startTime));
   if (missing.length > 0) {
-    throw new StartTimeMissingError(missing, startTime);
+    throw new StartTimeMissingError(missing);
   }
 }
 
@@ -23,27 +27,28 @@ export function startTimeExists(day: string, startTime: string): boolean {
 }
 
 /**
- * **Ce qu'une date recopie** de son rendez-vous et de son thème, au jour donné.
+ * **Ce qu'une date recopie** de son rendez-vous, de son créneau et de son thème, au jour donné.
  *
  * @throws {NonexistentLocalTimeError} l'heure n'existe pas cette nuit-là.
  */
 export function dateContent(
   { settings, venueId }: { readonly settings: RecurringSettings; readonly venueId: string },
   date: {
+    readonly slot: RecurringSlot;
     readonly day: string;
     readonly slug: string;
     readonly theme: ThemeCopy<LocalizedText>;
   },
   nextId: () => string,
 ): EventContent {
-  const sessions = sessionsFrom([], [{ ...settings, day: date.day }], nextId);
+  const sessions = sessionsFrom([], [{ ...sessionOfSlot(date.slot), day: date.day }], nextId);
   const startsAt = sessions[0]?.startsAt ?? null;
   const before = (minutes: number | null) =>
     minutes === null || startsAt === null ? null : beforeStart(startsAt, minutes);
   return {
     details: {
-      title: settings.title,
-      ...date.theme,
+      title: date.slot.title ?? settings.title,
+      ...shownLook(date.theme, date.slot, settings),
       slug: date.slug,
       opensAt: before(settings.opensMinutesBefore),
       venueId,
@@ -65,4 +70,13 @@ export function dateContent(
     ),
     payment: settings.payment,
   };
+}
+
+function sessionOfSlot({
+  startTime,
+  durationMinutes,
+  doorsMinutesBefore,
+  capacity,
+}: RecurringSlot) {
+  return { startTime, durationMinutes, doorsMinutesBefore, capacity };
 }

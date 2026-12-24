@@ -27,10 +27,15 @@ const INPUT: RecurringSettingsInput = {
   startsOn: FIRST,
   endsOn: "2027-01-14",
   everyWeeks: 1,
-  startTime: "18:00",
-  durationMinutes: 240,
-  doorsMinutesBefore: 30,
-  capacity: 500,
+  slots: [
+    {
+      weekdays: [4],
+      startTime: "18:00",
+      durationMinutes: 240,
+      doorsMinutesBefore: 30,
+      capacity: 500,
+    },
+  ],
   opensMinutesBefore: null,
   ticketTypes: [
     { ...TICKET, vatRatePercent: 20, floorCents: 1500, ceilingCents: 2500, hidden: true },
@@ -38,7 +43,7 @@ const INPUT: RecurringSettingsInput = {
   payment: PAYMENT,
 };
 const choice = (id: string): Choice => ({ id, legalEntityId: "arcs", inService: true });
-const CHOICES = { venue: choice("v1"), rotation: [] };
+const CHOICES = { venue: choice("v1"), rotations: [[]] };
 
 function ids(prefix: string) {
   let rank = 0;
@@ -46,6 +51,18 @@ function ids(prefix: string) {
 }
 const declare = (input: RecurringSettingsInput) =>
   RecurringEvent.declare({ id: "r1", legalEntityId: "arcs" }, input, CHOICES, ids("n"));
+
+/** Le créneau en place, que l'écran renvoie avec son identifiant. */
+const kept = ({ settings }: RecurringEvent) =>
+  settings.slots.map(({ rotation: _rotation, ...slot }) => slot);
+
+function slotOf({ settings }: RecurringEvent) {
+  const [slot] = settings.slots;
+  if (slot === undefined) {
+    throw new RangeError("un événement récurrent a toujours un créneau");
+  }
+  return slot;
+}
 
 describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
   it("naît aux réglages par défaut quand l'envoi n'en dit rien", () => {
@@ -57,7 +74,12 @@ describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
     const recurring = declare(INPUT);
     const content = dateContent(
       { settings: recurring.settings, venueId: "v1" },
-      { day: FIRST, slug: "jeudi", theme: { themeId: null, posterUrl: null, text: null } },
+      {
+        slot: slotOf(recurring),
+        day: FIRST,
+        slug: "jeudi",
+        theme: { themeId: null, posterUrl: null, text: null },
+      },
       ids("d"),
     );
     expect(content.payment).toEqual(recurring.settings.payment);
@@ -75,12 +97,18 @@ describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
     const recurring = declare(INPUT);
     const { payment: _unused, ...bare } = INPUT;
     expect(
-      recurring.change({ ...bare, ticketTypes: [{ ...TICKET, id: "n1" }] }, CHOICES, ids("c"), 1),
+      recurring.change(
+        { ...bare, slots: kept(recurring), ticketTypes: [{ ...TICKET, id: "n2" }] },
+        CHOICES,
+        ids("c"),
+        1,
+      ),
     ).toBeNull();
     const changes = recurring.change(
       {
         ...INPUT,
-        ticketTypes: [{ ...TICKET, id: "n1" }],
+        slots: kept(recurring),
+        ticketTypes: [{ ...TICKET, id: "n2" }],
         payment: { ...PAYMENT, holdMinutes: 20 },
       },
       CHOICES,
@@ -96,7 +124,11 @@ describe("Un rendez-vous recopie le prix sur ses dates (plan-e4, § 8)", () => {
   it("efface un taux de tarif modèle seulement quand l'envoi le dit vide", () => {
     const recurring = declare(INPUT);
     recurring.change(
-      { ...INPUT, ticketTypes: [{ ...TICKET, id: "n1", vatRatePercent: null }] },
+      {
+        ...INPUT,
+        slots: kept(recurring),
+        ticketTypes: [{ ...TICKET, id: "n2", vatRatePercent: null }],
+      },
       CHOICES,
       ids("c"),
       1,

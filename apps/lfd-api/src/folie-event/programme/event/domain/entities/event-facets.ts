@@ -2,7 +2,7 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import type { EventStatus, SetAsideReason } from "./event-lifecycle.js";
-import type { ThemeCopy } from "./event-origin.js";
+import type { DateOrigin, ThemeCopy } from "./event-origin.js";
 import type { PaymentSettings } from "./event-payment.js";
 import { toSnapshot, type EventIdentity, type EventSnapshot } from "./event-snapshot.js";
 import type { EventState } from "./event-state.js";
@@ -56,6 +56,12 @@ export abstract class EventFacets {
 
   get version(): number {
     return this.state.version;
+  }
+
+  /** Le créneau et le jour qui l'ont créée ; `null` : un événement isolé. */
+  get occurrence(): Pick<DateOrigin, "slotId" | "day"> | null {
+    const { origin } = this.state;
+    return origin === null ? null : { slotId: origin.slotId, day: origin.day };
   }
 
   /** Le jour du calendrier qui l'a créée ; `null` : un événement isolé. */

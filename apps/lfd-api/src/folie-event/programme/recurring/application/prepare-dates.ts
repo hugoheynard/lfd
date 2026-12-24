@@ -9,8 +9,8 @@ import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import type { RecurringEvent } from "../domain/entities/recurring-event.js";
 import { PreparationInterruptedError } from "../domain/errors/recurring-errors.js";
 import { RECURRING_FACTS } from "../domain/recurring-facts.js";
-import { assertStartTimeExists, dateContent } from "../domain/services/date-content.js";
-import type { PlannedDay } from "../domain/services/recurring-calendar.js";
+import { assertStartTimesExist, dateContent } from "../domain/services/date-content.js";
+import { occurrenceKey, type PlannedDay } from "../domain/services/recurring-calendar.js";
 import {
   BATCH_TIMEOUT_MS,
   daysTaken,
@@ -55,17 +55,14 @@ export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand,
           return null;
         }
         await this.programme.assertInService(recurring.legalEntityId);
-        assertStartTimeExists(
-          days.map(({ day }) => day),
-          recurring.settings.startTime,
-        );
+        assertStartTimesExist(days);
         const themeOf = await this.desk.themesOf(
           days.map(({ themeId }) => themeId),
           scope,
         );
         const revived = this.revive(recurring, days, held, themeOf);
-        const back = new Set(revived.map(({ originDay }) => originDay));
-        const missing = days.filter(({ day }) => !back.has(day));
+        const back = new Set(revived.map(keyOf));
+        const missing = days.filter((planned) => !back.has(occurrenceKey(planned)));
         await this.dates.saveAll(revived, scope, this.clock.now());
         await this.dates.insertAll(await this.draftsFor(recurring, missing, themeOf), scope);
         return recurringFact(recurring, RECURRING_FACTS.prepared, {
@@ -84,13 +81,15 @@ export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand,
     held: readonly Event[],
     themeOf: ThemeLookup,
   ): readonly Event[] {
-    const byDay = new Map(held.map((event) => [event.originDay, event]));
-    return days.flatMap(({ day, themeId }) => {
-      const event = byDay.get(day);
-      if (event === undefined) {
+    const byOccurrence = new Map(held.map((event) => [keyOf(event), event]));
+    return days.flatMap((planned) => {
+      const event = byOccurrence.get(occurrenceKey(planned));
+      const slot = recurring.slot(planned.slotId);
+      if (event === undefined || slot === null) {
         return [];
       }
-      const copied = { day, slug: event.slug, theme: themeOf(themeId) };
+      const { day, themeId } = planned;
+      const copied = { slot, day, slug: event.slug, theme: themeOf(themeId) };
       event.bringBack(dateContent(recurring, copied, () => this.ids.next()));
       return [event];
     });
@@ -107,18 +106,31 @@ export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand,
     const identities = await this.registry.identities(recurring.legalEntityId, days.length);
     const born = identities.flatMap((identity, i) => {
       const planned = days[i];
-      return planned === undefined ? [] : [{ identity, ...planned }];
+      const slot = planned === undefined ? null : recurring.slot(planned.slotId);
+      return planned === undefined || slot === null ? [] : [{ identity, slot, ...planned }];
     });
     const slugs = await this.registry.freeSlugs(
-      recurring.title,
-      born.map(({ identity, day }) => ({ number: identity.number, day })),
+      born.map(({ identity, slot, day }) => ({
+        title: slot.title?.fr ?? recurring.title,
+        number: identity.number,
+        day,
+      })),
     );
-    return born.map(({ identity, day, themeId }, i) => {
+    return born.map(({ identity, slot, day, themeId }, i) => {
       const slug = slugs[i] ?? identity.number.toLowerCase();
-      const content = dateContent(recurring, { day, slug, theme: themeOf(themeId) }, () =>
+      const content = dateContent(recurring, { slot, day, slug, theme: themeOf(themeId) }, () =>
         this.ids.next(),
       );
-      return Event.dateOf(identity, { recurringEventId: recurring.id, day }, content);
+      return Event.dateOf(
+        identity,
+        { recurringEventId: recurring.id, slotId: slot.id, day },
+        content,
+      );
     });
   }
+}
+
+/** `null` : un événement isolé, que ses dates ne comptent pas. */
+function keyOf({ occurrence }: Event): string | null {
+  return occurrence === null ? null : occurrenceKey(occurrence);
 }

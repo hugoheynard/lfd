@@ -3,6 +3,7 @@ import type {
   ChangeFolieEventRecurringEventPayload,
   ChooseFolieEventDayThemePayload,
   DeclareFolieEventRecurringEventPayload,
+  FolieEventCalendarDayView,
   FolieEventCreatedView,
   FolieEventRecurringCalendarView,
   FolieEventRecurringEventSummaryView,
@@ -15,6 +16,9 @@ import type {
 import { FolieEventApi } from './folie-event-api';
 
 const RECURRING = 'recurring-events';
+
+/** Un jour d'un créneau : deux créneaux peuvent tenir le même jour. */
+export type Occurrence = Pick<FolieEventCalendarDayView, 'slotId' | 'day'>;
 
 /** **Les rendez-vous** et leur calendrier. La version est celle du calendrier montré. */
 @Injectable({ providedIn: 'root' })
@@ -56,19 +60,23 @@ export class RecurringEventsService {
     return this.api.post([RECURRING, id, 'prepare'], { version });
   }
 
-  skipDay(id: string, day: string, payload: SkipFolieEventDayPayload): Promise<void> {
-    return this.api.post([RECURRING, id, 'days', day, 'skip'], payload);
+  skipDay(id: string, at: Occurrence, payload: SkipFolieEventDayPayload): Promise<void> {
+    return this.api.post([...dayPath(id, at), 'skip'], payload);
   }
 
-  resumeDay(id: string, day: string, version: number): Promise<void> {
-    return this.api.post([RECURRING, id, 'days', day, 'resume'], { version });
+  resumeDay(id: string, at: Occurrence, version: number): Promise<void> {
+    return this.api.post([...dayPath(id, at), 'resume'], { version });
   }
 
-  addDay(id: string, day: string, version: number): Promise<void> {
-    return this.api.post([RECURRING, id, 'days', day, 'add'], { version });
+  addDay(id: string, at: Occurrence, version: number): Promise<void> {
+    return this.api.post([...dayPath(id, at), 'add'], { version });
   }
 
-  chooseTheme(id: string, day: string, payload: ChooseFolieEventDayThemePayload): Promise<void> {
-    return this.api.put([RECURRING, id, 'days', day, 'theme'], payload);
+  chooseTheme(id: string, at: Occurrence, payload: ChooseFolieEventDayThemePayload): Promise<void> {
+    return this.api.put([...dayPath(id, at), 'theme'], payload);
   }
+}
+
+function dayPath(id: string, { slotId, day }: Occurrence): readonly string[] {
+  return [RECURRING, id, 'slots', slotId, 'days', day];
 }

@@ -83,9 +83,17 @@ const onLines = () =>
     archived: z.array(z.string()),
   });
 
-/** Un jour d'un rendez-vous. `number` : sa date, si elle était déjà préparée. */
+/**
+ * Un jour d'un rendez-vous. `number` : sa date, si elle était déjà préparée. `startTime` :
+ * l'heure de son créneau, absente des faits d'avant les créneaux.
+ */
 const onDay = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
-  onRecord({ day: day(), number: z.string().nullable(), ...extra });
+  onRecord({
+    day: day(),
+    startTime: clockTime().nullable().optional(),
+    number: z.string().nullable(),
+    ...extra,
+  });
 
 /**
  * Le motif d'un billet offert (`plan-e2.md`, § 5.5). Un geste de l'équipe sur
@@ -222,6 +230,13 @@ export const FOLIE_EVENT_FACTS = {
       startsOn: day(),
       endsOn: day(),
       everyWeeks: count(),
+      /** En mots : le nom, les jours, l'heure et la jauge de chacun. */
+      slots: z.string().nullable(),
+      /** Les textes propres aux créneaux. */
+      slotTexts: z.string().nullable(),
+      posterUrl: z.string().nullable(),
+      text: localizedText().nullable(),
+      /** Les quatre suivants : des faits d'avant les créneaux. */
       startTime: clockTime(),
       durationMinutes: minutes(),
       doorsMinutesBefore: minutes(),
@@ -248,7 +263,10 @@ export const FOLIE_EVENT_FACTS = {
   }),
   "folie_event_recurring_event.day_skipped": onDay(),
   "folie_event_recurring_event.day_resumed": onDay(),
-  "folie_event_recurring_event.day_added": onRecord({ day: day() }),
+  "folie_event_recurring_event.day_added": onRecord({
+    day: day(),
+    startTime: clockTime().nullable().optional(),
+  }),
   "folie_event_recurring_event.day_theme_chosen": onDay({ theme: z.string().nullable() }),
   "folie_event_ticket.offered": onRecord({
     count: count(),

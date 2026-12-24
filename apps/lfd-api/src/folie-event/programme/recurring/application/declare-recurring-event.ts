@@ -53,9 +53,9 @@ export class DeclareRecurringEventHandler implements ICommandHandler<
     { payload, staffUserId }: DeclareRecurringEventCommand,
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
-    const { legalEntityId, venueId, themeIds, ...settings } = payload;
+    const { legalEntityId, venueId: _venueId, ...settings } = payload;
     const scope = await this.desk.scopeToCreateIn(legalEntityId, staffUserId);
-    const choices = await this.choices.read({ venueId, themeIds }, scope);
+    const choices = await this.choices.read(payload, scope);
     const recurring = RecurringEvent.declare(
       { id: this.ids.next(), legalEntityId },
       settings,

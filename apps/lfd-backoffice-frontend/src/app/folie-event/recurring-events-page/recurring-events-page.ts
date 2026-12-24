@@ -14,7 +14,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { cadenceLabel, choiceLabel, companyName, companyOptions, dayLabel } from '../data/labels';
+import { choiceLabel, companyName, companyOptions, dayLabel, slotsLabel } from '../data/labels';
 import { ProgrammeService } from '../data/programme.service';
 import { RecurringEventsService } from '../data/recurring-events.service';
 
@@ -57,7 +57,7 @@ export class RecurringEventsPage {
     {
       key: 'cadence',
       label: 'Quand',
-      value: (row) => `${cadenceLabel(row.startsOn, row.everyWeeks)}, ${row.startTime}`,
+      value: (row) => slotsLabel(row.slots, row.everyWeeks),
     },
     {
       key: 'period',

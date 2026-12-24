@@ -81,13 +81,15 @@ export class RecurringChangePage {
   );
   /** Les thèmes en service, et ceux de la rotation même archivés depuis. */
   protected readonly themes = computed(() =>
-    (this.recurring()?.rotation ?? []).reduce(
-      (options, held) => [
-        ...options,
-        ...choiceOptions([], held).filter(({ value }) => !options.some((o) => o.value === value)),
-      ],
-      choiceOptions(this.choices().themes, null),
-    ),
+    (this.recurring()?.slots ?? [])
+      .flatMap(({ rotation }) => rotation)
+      .reduce(
+        (options, held) => [
+          ...options,
+          ...choiceOptions([], held).filter(({ value }) => !options.some((o) => o.value === value)),
+        ],
+        choiceOptions(this.choices().themes, null),
+      ),
   );
   readonly changed = computed(() => {
     const [recurring, draft] = [this.recurring(), this.draft()];

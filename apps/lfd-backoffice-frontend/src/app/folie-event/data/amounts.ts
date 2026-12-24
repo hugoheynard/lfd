@@ -35,3 +35,16 @@ export function hoursOf(minutes: number | null): number | null {
 export function daysOf(minutes: number | null): number | null {
   return minutes === null ? null : minutes / MINUTES_A_DAY;
 }
+
+/** « 45 min », « 5 h », « 1 h 30 » : une durée saisie en minutes, relue en clair. Vide sans durée. */
+export function durationLabel(minutes: number | null): string {
+  if (minutes === null || !Number.isInteger(minutes) || minutes <= 0) {
+    return '';
+  }
+  const rest = minutes % MINUTES_AN_HOUR;
+  if (minutes < MINUTES_AN_HOUR) {
+    return `${String(minutes)} min`;
+  }
+  const hours = `${String(Math.floor(minutes / MINUTES_AN_HOUR))} h`;
+  return rest === 0 ? hours : `${hours} ${String(rest).padStart(2, '0')}`;
+}

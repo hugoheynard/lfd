@@ -89,10 +89,10 @@ export class ChangeBlockedError extends BusinessError {
 
 /** Le passage à l'heure d'été : une heure entière manque cette nuit-là. */
 export class StartTimeMissingError extends BusinessError {
-  constructor(days: readonly string[], time: string) {
+  constructor(times: readonly { readonly day: string; readonly startTime: string }[]) {
     super(
       "folie_event.recurring_event.start_time_missing",
-      `${time} n'existe pas le ${days.join(", le ")} (passage à l'heure d'été) : sautez ce jour, puis recommencez.`,
+      `Cette heure n'existe pas : ${times.map(({ day, startTime }) => `${startTime} le ${day}`).join(", ")} (passage à l'heure d'été). Sautez ce jour, puis recommencez.`,
     );
   }
 }
@@ -102,6 +102,26 @@ export class PreparationInterruptedError extends BusinessError {
     super(
       "folie_event.recurring_event.preparation_interrupted",
       "La préparation a pris trop de temps, et aucune date n'a été créée : recommencez.",
+    );
+  }
+}
+
+/** Un jour ajouté à un créneau tombe à l'heure qu'un autre tient déjà. */
+export class SlotsCollideError extends BusinessError {
+  constructor(day: string, startTime: string) {
+    super(
+      "folie_event.recurring_event.slots_collide",
+      `Deux créneaux tomberaient le ${day} à ${startTime} : changez l'heure de l'un, ou sautez puis retirez ce jour.`,
+    );
+  }
+}
+
+/** L'écran renvoie un créneau que l'événement récurrent n'a pas, ou deux fois le même. */
+export class UnknownSlotError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.recurring_event.slot_unknown",
+      "Un des créneaux n'est plus dans cet événement récurrent : rechargez la page, puis refaites votre changement.",
     );
   }
 }

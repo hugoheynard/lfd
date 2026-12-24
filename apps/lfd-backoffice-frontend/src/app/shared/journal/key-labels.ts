@@ -664,7 +664,15 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   Partial<Record<JournalFactType, Readonly<Record<string, string>>>>
 > = {
   'allergen_entry.updated': { categoryId: 'Catégorie' },
-  'folie_event_recurring_event.changed': { startTime: 'Heure de début' },
+  'folie_event_recurring_event.changed': {
+    startTime: 'Heure de début',
+    slots: 'Créneaux',
+    slotTexts: 'Textes des créneaux',
+  },
+  'folie_event_recurring_event.day_skipped': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_resumed': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_added': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_theme_chosen': { startTime: 'Heure' },
   // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
   'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
   'folie_shop_supplier_invoice.line_set': { order: 'Commande fournisseur' },

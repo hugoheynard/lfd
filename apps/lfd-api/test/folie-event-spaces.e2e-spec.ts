@@ -11,6 +11,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
+import { weekdayOf } from "../src/folie-event/programme/recurring/domain/services/recurring-calendar.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
@@ -155,12 +156,17 @@ describe("Folie Event — où se tient un événement", () => {
         startsOn: PARTY_DAY,
         endsOn: PARTY_DAY,
         everyWeeks: 1,
-        startTime: "09:30",
-        durationMinutes: 60,
-        doorsMinutesBefore: 10,
-        capacity: 20,
+        slots: [
+          {
+            weekdays: [weekdayOf(PARTY_DAY)],
+            startTime: "09:30",
+            durationMinutes: 60,
+            doorsMinutesBefore: 10,
+            capacity: 20,
+            themeIds: [],
+          },
+        ],
         opensMinutesBefore: 60,
-        themeIds: [],
         ticketTypes: [],
       })
       .expect(201);

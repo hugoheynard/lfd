@@ -10,13 +10,14 @@ import { Clock } from "../../../../platform/time/clock.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { EventRepository } from "../../event/domain/ports/event.repository.js";
+import { RecurringEventRepository } from "../../recurring/domain/ports/recurring-event.repository.js";
 import { ThemeRepository } from "../../theme/domain/ports/theme.repository.js";
 import { PosterCarriers, type PosterCarrier } from "../domain/poster-carriers.js";
 import { PosterOfAnotherCompanyError } from "../domain/poster-errors.js";
 
 /**
- * **Ce que Folie Event répond à la médiathèque** : quels thèmes et quels
- * événements montrent une image, en affiche ou en logo. Le compte ignore le mur entre sociétés,
+ * **Ce que Folie Event répond à la médiathèque** : quels thèmes,
+ * quels événements récurrents et quels événements montrent une image, en affiche ou en logo. Le compte ignore le mur entre sociétés,
  * pour qu'aucune image montrée ne se supprime ; les noms et le remplacement le suivent.
  */
 @Injectable()
@@ -26,6 +27,7 @@ export class PosterMediaCarriers extends MediaCarriers {
     private readonly scopes: CompanyScopes,
     private readonly themes: ThemeRepository,
     private readonly events: EventRepository,
+    private readonly recurringEvents: RecurringEventRepository,
     private readonly clock: Clock,
   ) {
     super();
@@ -92,6 +94,14 @@ export class PosterMediaCarriers extends MediaCarriers {
         return false;
       }
       await this.themes.save(theme, scope);
+      return true;
+    }
+    if (kind === "recurring_event") {
+      const recurring = await this.recurringEvents.load(id, scope);
+      if (recurring?.repointPoster(from, to) !== true) {
+        return false;
+      }
+      await this.recurringEvents.savePlan(recurring, scope, this.clock.now());
       return true;
     }
     const event = await this.events.load(id, scope);

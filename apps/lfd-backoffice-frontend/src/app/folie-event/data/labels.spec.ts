@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { company } from '../__tests__/fixtures';
 import {
-  cadenceLabel,
+  slotsLabel,
   choiceLabel,
   choiceOptions,
   companyName,
@@ -29,10 +29,20 @@ describe('labels', () => {
     expect(choiceLabel({ id: 'x', name: 'Cave', archived: true })).toBe('Cave (archivé)');
   });
 
-  it('cadenceLabel nomme le jour de la semaine et l’écart', () => {
+  it('slotsLabel dit les jours et l’heure de chaque créneau', () => {
     // 2030-01-03 est un jeudi.
-    expect(cadenceLabel('2030-01-03', 1)).toBe('Tous les jeudis');
-    expect(cadenceLabel('2030-01-03', 2)).toBe('Un jeudi toutes les 2 semaines');
+    const evening = { weekdays: [1, 2, 3, 4, 5], startTime: '17:30' };
+    const morning = { weekdays: [3], startTime: '09:30' };
+    expect(slotsLabel([evening, morning], 1)).toBe('lun–ven 17:30 · mer 09:30');
+    const perDay = [1, 2, 3, 4, 5].map((day) => ({ weekdays: [day], startTime: '09:30' }));
+    expect(slotsLabel(perDay, 1)).toBe('lun–ven 09:30');
+    expect(slotsLabel([{ ...morning, weekdays: [1, 2] }], 2)).toBe(
+      'lun, mar 09:30 · toutes les 2 semaines',
+    );
+    expect(slotsLabel([{ ...morning, weekdays: [1, 3, 5] }], 1)).toBe('lun, mer, ven 09:30');
+    expect(slotsLabel([{ ...morning, weekdays: [1, 2, 3, 4, 5, 6, 7] }], 1)).toBe(
+      'tous les jours 09:30',
+    );
   });
 
   it('companyOptions écarte les sociétés archivées ; companyName dit l’inconnue', () => {

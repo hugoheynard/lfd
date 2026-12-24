@@ -1,5 +1,6 @@
 import { addDays, instantToLocal } from "@lfd/contracts";
 
+import { weekdayOf } from "../../src/folie-event/programme/recurring/domain/services/recurring-calendar.js";
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
 import { company, EVENT_ROOT as ROOT, eventScene, manage, poster } from "../folie-event-scene.js";
 import { linkAccount, paying, sellingEvent, settled } from "../folie-event-purchases-scene.js";
@@ -91,12 +92,17 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         startsOn: today,
         endsOn: addDays(today, 30),
         everyWeeks: 1,
-        startTime: "18:00",
-        durationMinutes: 240,
-        doorsMinutesBefore: 30,
-        capacity: 500,
+        slots: [
+          {
+            weekdays: [weekdayOf(today)],
+            startTime: "18:00",
+            durationMinutes: 240,
+            doorsMinutesBefore: 30,
+            capacity: 500,
+            themeIds: [],
+          },
+        ],
         opensMinutesBefore: null,
-        themeIds: [],
         ticketTypes: [],
       },
     };

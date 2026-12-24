@@ -53,19 +53,59 @@ import type {
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
-export interface FolieEventRecurringTimetable {
-  /** Son jour de semaine est celui de tout le rendez-vous. */
+/** Quand il revient : la période, et toutes les combien de semaines depuis son premier jour. */
+export interface FolieEventRecurringPeriod {
   readonly startsOn: string;
   readonly endsOn: string;
   /** De 1 à 4. */
   readonly everyWeeks: number;
+  /** Quand la page de chaque date s'ouvre ; `null` : dès sa publication. */
+  readonly opensMinutesBefore: number | null;
+}
+
+/**
+ * Ce que le public voit d'une date. Un créneau peut avoir les siens, un cours par jour par
+ * exemple ; `null` : ceux de l'événement récurrent. Un thème passe devant les deux.
+ */
+export interface FolieEventRecurringLook {
+  readonly posterUrl: string | null;
+  readonly text: FolieEventText | null;
+}
+
+export interface FolieEventRecurringLookInput {
+  /** Absents, les deux gardent leur valeur ; `null` les efface. */
+  readonly posterUrl?: string | null | undefined;
+  readonly text?: FolieEventTextInput | null | undefined;
+}
+
+/** Un créneau : des jours de la semaine à une même heure (`plan-creneaux.md`). */
+export interface FolieEventRecurringSlot {
+  /** De 1, lundi, à 7, dimanche ; dans l'ordre. */
+  readonly weekdays: readonly number[];
   /** `HH:MM`, à l'heure de Paris. */
   readonly startTime: string;
   readonly durationMinutes: number;
   readonly doorsMinutesBefore: number;
   readonly capacity: number;
-  /** Quand la page de chaque date s'ouvre ; `null` : dès sa publication. */
-  readonly opensMinutesBefore: number | null;
+}
+
+export interface FolieEventRecurringSlotInput
+  extends FolieEventRecurringSlot, FolieEventRecurringLookInput {
+  /** Le titre de ses dates ; `null` : celui de l'événement récurrent ; absent : inchangé. */
+  readonly title?: FolieEventTextInput | null | undefined;
+  /** Le créneau en place ; absent : un créneau neuf. */
+  readonly id?: string | undefined;
+  /** La rotation ; vide, aucune de ses dates n'a de thème. */
+  readonly themeIds: readonly string[];
+}
+
+export interface FolieEventRecurringSlotView
+  extends FolieEventRecurringSlot, FolieEventRecurringLook {
+  readonly id: string;
+  /** `null` : celui de l'événement récurrent. */
+  readonly title: FolieEventText | null;
+  /** Dans l'ordre ; un seul thème vaut pour toute la période. */
+  readonly rotation: readonly FolieEventNamedChoice[];
 }
 
 /** Un tarif modèle : ses bornes de vente se comptent en minutes **avant le début**. */
@@ -98,21 +138,18 @@ export interface FolieEventTicketTemplateView extends Omit<
   readonly hidden: boolean;
 }
 
-export interface FolieEventRecurringEventSummaryView extends Pick<
-  FolieEventRecurringTimetable,
-  "startsOn" | "endsOn" | "everyWeeks" | "startTime"
-> {
+export interface FolieEventRecurringEventSummaryView extends FolieEventRecurringPeriod {
   readonly id: string;
   readonly legalEntityId: string;
   readonly title: FolieEventText;
   readonly venue: FolieEventNamedChoice;
+  /** Un au moins, dans l'ordre où l'équipe les a rangés. */
+  readonly slots: readonly FolieEventRecurringSlotView[];
   readonly version: number;
 }
 
 export interface FolieEventRecurringEventView
-  extends FolieEventRecurringEventSummaryView, FolieEventRecurringTimetable {
-  /** Dans l'ordre ; un seul thème vaut pour toute la période. */
-  readonly rotation: readonly FolieEventNamedChoice[];
+  extends FolieEventRecurringEventSummaryView, FolieEventRecurringLook {
   readonly ticketTypes: readonly FolieEventTicketTemplateView[];
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
@@ -138,8 +175,12 @@ export interface FolieEventCalendarDateView {
   readonly movedTo: string | null;
 }
 
+/** Un jour d'un créneau. Deux créneaux peuvent tenir le même jour, à deux heures. */
 export interface FolieEventCalendarDayView {
+  readonly slotId: string;
   readonly day: string;
+  /** L'heure de son créneau. */
+  readonly startTime: string;
   readonly added: boolean;
   readonly skipped: boolean;
   /** Aujourd'hui compris : le calendrier ne s'y change plus. */
@@ -166,6 +207,8 @@ export interface FolieEventPreviewedDateView {
   readonly id: string;
   readonly number: string;
   readonly day: string | null;
+  /** L'heure du début, une fois le changement fait ; `null` sans séance. */
+  readonly startTime: string | null;
   /** La version à renvoyer en validant. */
   readonly version: number;
   /** Pourquoi elle ne suit pas, ou bloque ; `null` si elle suit. */
@@ -182,15 +225,15 @@ export interface FolieEventRecurringPreviewView {
   /** Tant qu'il y en a, le changement est refusé. */
   readonly blocking: readonly FolieEventPreviewedDateView[];
   /** Les jours qu'il faudra ensuite préparer. */
-  readonly daysToPrepare: readonly string[];
+  readonly daysToPrepare: readonly { readonly day: string; readonly startTime: string }[];
 }
 
 /** Les réglages d'un rendez-vous, tels que l'écran les envoie. */
-export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
+export interface FolieEventRecurringPlan
+  extends FolieEventRecurringPeriod, FolieEventRecurringLookInput {
   readonly title: FolieEventTextInput;
   readonly venueId: string;
-  /** La rotation ; vide, aucune date n'a de thème. */
-  readonly themeIds: readonly string[];
+  readonly slots: readonly FolieEventRecurringSlotInput[];
   readonly ticketTypes: readonly FolieEventTicketTemplateInput[];
   /** Absents, les deux gardent leur valeur ; `null` les efface. */
   readonly minimumAge?: number | null | undefined;

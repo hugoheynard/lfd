@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { company, refusal, settle, theme, venue } from '../__tests__/fixtures';
 import { ProgrammeService } from '../data/programme.service';
-import { NEW_RECURRING, planOf, type RecurringDraft } from '../data/recurring-draft';
+import { NEW_RECURRING, NEW_SLOT, planOf, type RecurringDraft } from '../data/recurring-draft';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { RecurringCreatePage } from './recurring-create-page';
 
@@ -18,7 +18,7 @@ const COMPLETE: RecurringDraft = {
   venueId: 'v_1',
   startsOn: '2030-01-03',
   endsOn: '2030-03-28',
-  capacity: 150,
+  slots: [{ ...NEW_SLOT, weekdays: [4], capacity: 150 }],
 };
 
 async function render(companies: readonly FolieEventCompanyView[]) {
@@ -72,7 +72,7 @@ describe('RecurringCreatePage', () => {
     page.company.set('le_2');
     page.draft.set(COMPLETE);
     expect(page.canSubmit()).toBe(true);
-    page.draft.set({ ...COMPLETE, capacity: null });
+    page.draft.set({ ...COMPLETE, slots: [NEW_SLOT] });
     expect(page.canSubmit()).toBe(false);
   });
 
@@ -91,10 +91,16 @@ describe('RecurringCreatePage', () => {
     const { fixture, page } = await render([company('le_1'), company('le_2')]);
     page.company.set('le_1');
     await fixture.whenStable();
-    page.draft.set({ ...COMPLETE, themeIds: ['t_1'] });
+    page.draft.set({
+      ...COMPLETE,
+      slots: [{ ...NEW_SLOT, capacity: 150, themeIds: ['t_1'] }],
+    });
     page.company.set('le_2');
     await fixture.whenStable();
-    expect(page.draft()).toMatchObject({ venueId: null, themeIds: [], capacity: 150 });
+    expect(page.draft()).toMatchObject({
+      venueId: null,
+      slots: [{ themeIds: [], capacity: 150 }],
+    });
   });
 
   it('déclare sous une clé d’intention, et mène au calendrier', async () => {

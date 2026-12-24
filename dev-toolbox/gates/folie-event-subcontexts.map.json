@@ -13,6 +13,7 @@
     "FolieEventEventNumberCounter": "programme",
     "FolieEventRecurringEvent": "programme",
     "FolieEventRecurringEventDay": "programme",
+    "FolieEventRecurringSlot": "programme",
     "FolieEventRecurringEventTheme": "programme",
     "FolieEventRecurringTicketType": "programme",
     "FolieEventSeatStock": "ticketing",

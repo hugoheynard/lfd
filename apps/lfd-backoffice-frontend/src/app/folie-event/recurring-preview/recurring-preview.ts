@@ -61,17 +61,19 @@ export class RecurringPreview {
         key: 'toPrepare',
         title: 'Resteront à préparer ensuite',
         variant: 'info',
-        lines: daysToPrepare.map(dayLabel),
+        lines: daysToPrepare.map(({ day, startTime }) => `${dayLabel(day)}, ${startTime}`),
       },
     ];
     return groups.filter(({ lines }) => lines.length > 0);
   });
 }
 
-/** « jeu. 17 déc. 2026 · EV-2026-0042 · Déjà publiée ». */
-function dateLine({ day, number, reason }: FolieEventPreviewedDateView): string {
+/** « jeu. 17 déc. 2026, 18:00 · EV-2026-0042 · Déjà publiée ». */
+function dateLine({ day, startTime, number, reason }: FolieEventPreviewedDateView): string {
   return [
-    ...(day === null ? [] : [dayLabel(day)]),
+    ...(day === null
+      ? []
+      : [startTime === null ? dayLabel(day) : `${dayLabel(day)}, ${startTime}`]),
     number,
     ...(reason === null ? [] : [REASON_LABELS[reason]]),
   ].join(' · ');

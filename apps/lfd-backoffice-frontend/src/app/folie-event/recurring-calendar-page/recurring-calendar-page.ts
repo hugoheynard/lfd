@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -19,11 +20,11 @@ import {
   FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDateComponent,
   FoldEmptyStateComponent,
+  FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
   FoldPanelHostService,
@@ -36,7 +37,7 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { dayNotes, dayState, daysToPrepare } from '../data/calendar-day';
 import { Gesture } from '../data/gesture';
-import { cadenceLabel, choiceLabel, dayLabel } from '../data/labels';
+import { choiceLabel, dayLabel, slotsLabel, weekdaysLabel } from '../data/labels';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventSpacesCard } from '../event-spaces-card/event-spaces-card';
@@ -61,11 +62,11 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldDateComponent,
     FoldEmptyStateComponent,
+    FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldPopoverComponent,
@@ -92,6 +93,17 @@ export class RecurringCalendarPage {
   readonly selected = signal<ReadonlySet<string | number>>(new Set());
   protected readonly addOpen = signal(false);
   readonly newDay = signal('');
+  /** Le créneau du jour ajouté ; le seul, s'il n'y en a qu'un. */
+  readonly newSlot = linkedSignal(() => {
+    const slots = this.recurring()?.slots ?? [];
+    return slots.length === 1 ? (slots[0]?.id ?? null) : null;
+  });
+  protected readonly slotOptions = computed(() =>
+    (this.recurring()?.slots ?? []).map(({ id, title, weekdays, startTime }) => ({
+      value: id,
+      label: `${title === null ? '' : `${title.fr}, `}${startTime} (${weekdaysLabel(weekdays)})`,
+    })),
+  );
 
   protected readonly spaceHolder = computed(() => ({
     type: 'recurring-events' as const,
@@ -103,23 +115,33 @@ export class RecurringCalendarPage {
     const recurring = this.recurring();
     return recurring === null
       ? ''
-      : `${cadenceLabel(recurring.startsOn, recurring.everyWeeks)} à ${recurring.startTime}, ` +
+      : `${slotsLabel(recurring.slots, recurring.everyWeeks)}, ` +
           `du ${dayLabel(recurring.startsOn)} au ${dayLabel(recurring.endsOn)} · ${choiceLabel(recurring.venue)}`;
   });
   /** Seuls les brouillons cochés partent ; le reste de la sélection ne compte pas. */
   readonly publishable = computed(() =>
-    this.calendar().days.flatMap(({ day, date }) =>
-      date !== null && date.status === 'draft' && this.selected().has(day)
+    this.calendar().days.flatMap((at) => {
+      const { date } = at;
+      return date !== null && date.status === 'draft' && this.selected().has(this.rowKey(at))
         ? [{ id: date.id, version: date.version }]
-        : [],
-    ),
+        : [];
+    }),
   );
 
-  protected readonly rowKey = (row: FolieEventCalendarDayView): string => row.day;
+  protected readonly rowKey = (row: FolieEventCalendarDayView): string =>
+    `${row.day} ${row.slotId}`;
   protected readonly stateOf = dayState;
   protected readonly notesOf = (row: FolieEventCalendarDayView): string => dayNotes(row).join(', ');
+  private nameOf({ slotId }: FolieEventCalendarDayView): string {
+    const recurring = this.recurring();
+    const slot = recurring?.slots.find(({ id }) => id === slotId);
+    return slot?.title?.fr ?? recurring?.title.fr ?? '';
+  }
+
   protected readonly columns: readonly FoldTableColumn<FolieEventCalendarDayView>[] = [
     { key: 'day', label: 'Jour', value: (row) => dayLabel(row.day) },
+    { key: 'time', label: 'Heure', value: (row) => row.startTime },
+    { key: 'name', label: 'Événement', value: (row) => this.nameOf(row) },
     { key: 'state', label: 'État' },
     { key: 'theme', label: 'Thème', value: (row) => choiceLabel(row.theme) },
     { key: 'notes', label: 'À noter', value: (row) => this.notesOf(row) },
@@ -153,13 +175,13 @@ export class RecurringCalendarPage {
   }
 
   async addDay(): Promise<void> {
-    const day = this.newDay();
-    if (day === '') {
+    const [day, slotId] = [this.newDay(), this.newSlot()];
+    if (day === '' || slotId === null) {
       return;
     }
     this.addOpen.set(false);
     await this.play('Jour ajouté. Il reste à le préparer.', 'Le jour n’a pas été ajouté.', () =>
-      this.api.addDay(this.id(), day, this.calendar().version),
+      this.api.addDay(this.id(), { slotId, day }, this.calendar().version),
     );
     this.newDay.set('');
   }

@@ -15,7 +15,7 @@ import { DEFAULT_PAYMENT } from "../event-payment.js";
  */
 const START = new Date("2026-12-17T17:00:00.000Z");
 const END = new Date("2026-12-17T21:00:00.000Z");
-const ORIGIN = { recurringEventId: "r1", day: "2026-12-17" };
+const ORIGIN = { recurringEventId: "r1", slotId: "s1", day: "2026-12-17" };
 const DISCO = { themeId: "disco", posterUrl: "disco.png", text: { fr: "Venez en disco" } };
 const KEEP = { evenIfEdited: false };
 const FORCE = { evenIfEdited: true };

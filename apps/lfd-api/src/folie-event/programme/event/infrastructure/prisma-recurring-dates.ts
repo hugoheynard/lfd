@@ -5,6 +5,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyNotManagedError } from "../../shared/domain/programme-errors.js";
 import { dayColumn } from "../../shared/infrastructure/day-column.js";
+import type { DateOrigin } from "../domain/entities/event-origin.js";
 import type { Event, EventSnapshot } from "../domain/entities/event.js";
 import { DatesConflictError } from "../domain/errors/event-errors.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
@@ -21,10 +22,15 @@ export class PrismaRecurringDates extends RecurringDates {
     super();
   }
 
-  async load(recurringEventId: string, day: string, scope: CompanyScope): Promise<Event | null> {
+  async load(
+    recurringEventId: string,
+    { slotId, day }: Pick<DateOrigin, "slotId" | "day">,
+    scope: CompanyScope,
+  ): Promise<Event | null> {
     const row = await this.prisma.folieEventEvent.findFirst({
       where: {
         recurringEventId,
+        originSlotId: slotId,
         originDay: dayColumn(day),
         legalEntityId: { in: [...scope.legalEntityIds] },
       },

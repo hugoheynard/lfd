@@ -1,4 +1,4 @@
-import { addDays, minutesOfDay } from "@lfd/contracts";
+import { addDays } from "@lfd/contracts";
 
 import { buildLocalized } from "../../../../../platform/i18n/localized-text.js";
 import { assertQuotasWithin } from "../../../event/domain/entities/event-content.js";
@@ -8,7 +8,6 @@ import {
   type PaymentSettings,
   type PaymentSettingsInput,
 } from "../../../event/domain/entities/event-payment.js";
-import { assertSessionNumbers } from "../../../event/domain/entities/session-list.js";
 import {
   sayTicketType,
   ticketTypesFrom,
@@ -41,6 +40,13 @@ import {
 } from "../../../shared/domain/localized-text.js";
 import { InvalidRecurringSettingsError, UnknownTemplateError } from "../errors/recurring-errors.js";
 import type { Cadence } from "../services/recurring-calendar.js";
+import {
+  checkedLook,
+  NO_LOOK,
+  type RecurringLook,
+  type RecurringLookInput,
+} from "./recurring-look.js";
+import { checkedSlots, type RecurringSlot, type SlotInput } from "./recurring-slots.js";
 
 /**
  * Un tarif modèle : ses bornes de vente se comptent en minutes **avant le
@@ -82,25 +88,25 @@ export interface TicketTemplate extends Pick<
   readonly salesCloseMinutesBefore: number | null;
 }
 
-interface Timetable extends Cadence {
-  readonly startTime: string;
-  readonly durationMinutes: number;
-  readonly doorsMinutesBefore: number;
-  readonly capacity: number;
+interface Period extends Cadence {
   /** Quand la page de chaque date devient visible ; `null` : dès sa publication. */
   readonly opensMinutesBefore: number | null;
 }
 
 export interface RecurringSettingsInput
-  extends Timetable, EntryRulesInput, SeatingNeedInput, LateSalesInput {
+  extends Period, RecurringLookInput, EntryRulesInput, SeatingNeedInput, LateSalesInput {
   readonly title: LocalizedInput;
+  readonly slots: readonly SlotInput[];
   readonly ticketTypes: readonly TicketTemplateInput[];
   /** Absent : le rendez-vous garde les siens (`DEFAULT_PAYMENT` à sa déclaration). */
   readonly payment?: PaymentSettingsInput | undefined;
 }
 
-export interface RecurringSettings extends Timetable, EntryRules, SeatingNeed, LateSales {
+export interface RecurringSettings
+  extends Period, RecurringLook, EntryRules, SeatingNeed, LateSales {
   readonly title: LocalizedText;
+  /** Un au moins ; l'ordre est celui de l'écran. */
+  readonly slots: readonly RecurringSlot[];
   readonly ticketTypes: readonly TicketTemplate[];
   /** Ce que chaque date recopie de comment l'événement se paie. */
   readonly payment: PaymentSettings;
@@ -110,39 +116,36 @@ const MAX_EVERY_WEEKS = 4;
 const MAX_PERIOD_DAYS = 366;
 const MINUTES_A_DAY = 24 * 60;
 const MAX_MINUTES_BEFORE = MAX_PERIOD_DAYS * MINUTES_A_DAY;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
 
 /**
  * `held` : les réglages en place, d'où viennent ceux que l'envoi ne dit pas.
  *
  * @throws {InvalidRecurringSettingsError} un réglage impossible, nommé.
+ * @throws {UnknownSlotError} un créneau que le rendez-vous n'a plus.
  * @throws {UnknownTemplateError} un tarif que le rendez-vous n'a plus.
  */
 export function checkedSettings(
   input: RecurringSettingsInput,
+  /** La rotation de chaque créneau envoyé, dans le même ordre. */
+  rotations: readonly (readonly string[])[],
   nextId: () => string,
   held: RecurringSettings | null = null,
 ): RecurringSettings {
   assertPeriod(input);
-  if (!TIME.test(input.startTime) || minutesOfDay(input.startTime) >= MINUTES_A_DAY) {
-    throw new InvalidRecurringSettingsError("L'heure de début s'écrit HH:MM, par exemple 18:00.");
-  }
-  assertSessionNumbers(input, "Horaires");
+  const slots = checkedSlots(input.slots, rotations, held?.slots ?? [], nextId);
   assertBefore(input.opensMinutesBefore, 0, "L'ouverture de la page");
   const ticketTypes = templatesFrom(input.ticketTypes, nextId, held?.ticketTypes ?? []);
-  assertQuotasWithin(input.capacity, ticketTypes);
-  const { startsOn, endsOn, everyWeeks, startTime, durationMinutes } = input;
-  const { doorsMinutesBefore, capacity, opensMinutesBefore } = input;
+  // Chaque date recopie tous les tarifs : la plus petite jauge les borne.
+  assertQuotasWithin(Math.min(...slots.map(({ capacity }) => capacity)), ticketTypes);
+  const { startsOn, endsOn, everyWeeks, opensMinutesBefore } = input;
   return {
     title: buildLocalized(FOLIE_EVENT_LANGUAGES, "titre", input.title),
     startsOn,
     endsOn,
     everyWeeks,
-    startTime,
-    durationMinutes,
-    doorsMinutesBefore,
-    capacity,
+    slots,
     opensMinutesBefore,
+    ...checkedLook(input, held ?? NO_LOOK),
     ...checkedEntryRules(input, held ?? NO_ENTRY_RULES),
     ...checkedSeatingNeed(input, held ?? NO_SEATING_NEED),
     ...checkedLateSales(input, held ?? NO_LATE_SALES),

@@ -1,304 +1,259 @@
 <div class="content">
-  <fold-card>
-    <div class="content">
-      <fold-element-title variant="title" title="L’événement récurrent" />
-      <app-fe-text-fields
-        label="Titre"
-        required
-        [value]="draft().title"
-        (valueChange)="set({ title: $event })"
-      />
-      <fold-listbox
-        label="Lieu"
-        placeholder="Choisir un lieu"
-        required
-        [options]="venues()"
-        [value]="draft().venueId"
-        (selectionChange)="set({ venueId: $event })"
-      />
-      <fold-number-input
-        label="Âge minimum"
-        hint="Annoncé au public ; c’est la porte qui le contrôle. Vide : aucun."
-        optional
-        integer
-        [min]="1"
-        [max]="99"
-        [value]="draft().minimumAge"
-        (valueChange)="set({ minimumAge: $event })"
-      />
-      <app-fe-text-fields
-        label="Conditions d’entrée"
-        multiline
-        [value]="draft().entryConditions"
-        (valueChange)="set({ entryConditions: $event })"
-      />
-      <fold-checkbox
-        label="Nécessite un plan de table"
-        hint="Pour toutes les dates : on y place les convives."
-        [checked]="draft().needsSeatingPlan"
-        (checkedChange)="set({ needsSeatingPlan: $event })"
-        data-needs-seating
-      />
-      <fold-checkbox
-        label="Billets en cours de route"
-        hint="Pour toutes les dates : on peut encore en prendre une fois commencé, jusqu’à la fin."
-        [checked]="draft().sellsAfterStart"
-        (checkedChange)="set({ sellsAfterStart: $event })"
-        data-late-sales
-      />
-    </div>
-  </fold-card>
-
-  <fold-card>
-    <div class="content">
-      <fold-element-title variant="title" title="Quand" [subtitle]="cadence()" />
-      <div class="row">
-        <fold-date
-          label="Première date"
-          required
-          [value]="draft().startsOn"
-          (valueChange)="set({ startsOn: $event })"
+  <fold-tabs
+    #bar="foldTabs"
+    direction="horizontal"
+    [size]="narrow() ? 'comfortable' : 'compact'"
+    [justify]="narrow() ? 'stretch' : 'start'"
+    activeStyle="fill"
+    background="transparent"
+    [collapsed]="narrow()"
+    [tabs]="tabs()"
+    [(activeKey)]="part"
+  />
+  <fold-tab-panel [tabs]="bar" key="evenement">
+    <fold-card>
+      <div class="content">
+        <fold-element-title
+          variant="title"
+          title="L’événement récurrent"
+          subtitle="Ce que chaque date recopie. Un créneau peut avoir son nom, son texte et son affiche."
         />
-        <fold-date
-          label="Jusqu’au"
-          hint="366 jours au plus."
-          required
-          [value]="draft().endsOn"
-          (valueChange)="set({ endsOn: $event })"
-        />
-        <fold-listbox
-          label="Revient"
-          [options]="cadences"
-          [value]="draft().everyWeeks"
-          (selectionChange)="set({ everyWeeks: $event })"
-        />
+        <div class="columns">
+          <div class="content">
+            <app-fe-text-fields
+              label="Titre"
+              required
+              [value]="draft().title"
+              (valueChange)="set({ title: $event })"
+            />
+            <app-fe-text-fields
+              label="Texte"
+              multiline
+              [value]="draft().text"
+              (valueChange)="set({ text: $event })"
+            />
+            <fold-listbox
+              label="Lieu"
+              placeholder="Choisir un lieu"
+              required
+              [options]="venues()"
+              [value]="draft().venueId"
+              (selectionChange)="set({ venueId: $event })"
+            />
+            <fold-number-input
+              label="Âge minimum"
+              hint="Annoncé au public ; c’est la porte qui le contrôle. Vide : aucun."
+              optional
+              integer
+              [min]="1"
+              [max]="99"
+              [value]="draft().minimumAge"
+              (valueChange)="set({ minimumAge: $event })"
+            />
+            <app-fe-text-fields
+              label="Conditions d’entrée"
+              multiline
+              [value]="draft().entryConditions"
+              (valueChange)="set({ entryConditions: $event })"
+            />
+            <fold-checkbox
+              label="Nécessite un plan de table"
+              hint="Pour toutes les dates : on y place les convives."
+              [checked]="draft().needsSeatingPlan"
+              (checkedChange)="set({ needsSeatingPlan: $event })"
+              data-needs-seating
+            />
+          </div>
+          <app-fe-poster-field [url]="draft().posterUrl" (urlChange)="set({ posterUrl: $event })" />
+        </div>
       </div>
-      <div class="row">
-        <fold-time
-          label="Début"
-          required
-          [value]="draft().startTime"
-          (valueChange)="set({ startTime: $event })"
-        />
-        <fold-number-input
-          label="Durée (heures)"
-          required
-          [step]="0.5"
-          [min]="0"
-          [value]="draft().hours"
-          (valueChange)="set({ hours: $event })"
-        />
-        <fold-number-input
-          label="Portes (minutes avant)"
-          integer
-          [min]="0"
-          [value]="draft().doors"
-          (valueChange)="set({ doors: $event })"
-        />
-        <fold-number-input
-          label="Places"
-          required
-          integer
-          [min]="1"
-          [value]="draft().capacity"
-          (valueChange)="set({ capacity: $event })"
-        />
-        <fold-number-input
-          label="Page visible (jours avant)"
-          hint="Vide : dès la publication."
-          optional
-          [min]="0"
-          [value]="draft().pageDaysBefore"
-          (valueChange)="set({ pageDaysBefore: $event })"
-        />
-      </div>
-    </div>
-  </fold-card>
-
-  <fold-card>
-    <div class="content">
-      <fold-element-title
-        variant="title"
-        title="Les thèmes"
-        subtitle="Un seul vaut pour toute la période. Plusieurs se suivent, semaine après semaine, puis recommencent."
-      />
-      @for (themeId of draft().themeIds; track $index; let index = $index) {
-        <div class="theme" data-theme>
-          <fold-listbox
-            [label]="'Semaine ' + (index + 1)"
-            [options]="themes()"
-            [value]="themeId"
-            (selectionChange)="setTheme(index, $event)"
+    </fold-card>
+  </fold-tab-panel>
+  <fold-tab-panel [tabs]="bar" key="creneaux">
+    <fold-card>
+      <div class="content">
+        <fold-element-title variant="title" title="Quand" [subtitle]="said()" />
+        <div class="row">
+          <fold-date
+            label="Du"
+            required
+            [value]="draft().startsOn"
+            (valueChange)="startOn($event)"
           />
+          <fold-date
+            label="Jusqu’au"
+            hint="366 jours au plus."
+            required
+            [value]="draft().endsOn"
+            (valueChange)="set({ endsOn: $event })"
+          />
+          <fold-listbox
+            label="Revient"
+            [options]="cadences"
+            [value]="draft().everyWeeks"
+            (selectionChange)="set({ everyWeeks: $event })"
+          />
+          <fold-number-input
+            label="Page visible (jours avant)"
+            hint="Vide : dès la publication."
+            optional
+            [min]="0"
+            [value]="draft().pageDaysBefore"
+            (valueChange)="set({ pageDaysBefore: $event })"
+          />
+        </div>
+      </div>
+    </fold-card>
+    <app-fe-recurring-slots
+      [slots]="draft().slots"
+      (slotsChange)="set({ slots: $event })"
+      [themes]="themes()"
+    />
+  </fold-tab-panel>
+  <fold-tab-panel [tabs]="bar" key="billetterie">
+    <fold-card>
+      <div class="content">
+        <fold-element-title
+          variant="title"
+          title="Les tarifs"
+          subtitle="Recopiés dans chaque date. Les délais se comptent avant le début."
+        >
           <button
             foldButton
+            titleAction
             type="button"
-            emphasis="soft"
-            intent="neutral"
-            icon="bin"
-            (click)="removeTheme(index)"
+            emphasis="outline"
+            icon="plus"
+            (click)="addTicket()"
+            data-add-ticket
           >
-            Retirer
+            Ajouter un tarif
           </button>
-        </div>
-      } @empty {
-        <p class="none">
-          Sans thème, les dates naissent sans affiche : il faudra leur en donner une pour les
-          publier.
-        </p>
-      }
-      <!-- Recréée à chaque ajout : la liste revient vide, prête pour le suivant. -->
-      @for (added of [draft().themeIds.length]; track added) {
-        <fold-listbox
-          label="Ajouter un thème"
-          placeholder="Choisir un thème"
-          [options]="themes()"
-          [value]="null"
-          (selectionChange)="addTheme($event)"
-          data-add-theme
+        </fold-element-title>
+        @for (ticket of draft().tickets; track $index; let index = $index) {
+          <fold-card surface="sunken">
+            <div class="content" data-ticket>
+              <app-fe-text-fields
+                label="Nom du tarif"
+                required
+                [value]="ticket.name"
+                (valueChange)="setTicket(index, { name: $event })"
+              />
+              <div class="row">
+                <fold-input
+                  label="Prix (€)"
+                  hint="0 pour un billet gratuit."
+                  required
+                  [errors]="priceErrors(ticket.price)"
+                  [value]="ticket.price"
+                  (valueChange)="setTicket(index, { price: $event })"
+                />
+                <fold-number-input
+                  label="Quota"
+                  hint="Vide : sans limite propre."
+                  optional
+                  integer
+                  [min]="1"
+                  [value]="ticket.quota"
+                  (valueChange)="setTicket(index, { quota: $event })"
+                />
+                <fold-number-input
+                  label="Par commande, au plus"
+                  required
+                  integer
+                  [min]="1"
+                  [value]="ticket.maxPerOrder"
+                  (valueChange)="setTicket(index, { maxPerOrder: $event })"
+                />
+                <fold-number-input
+                  label="Vente ouverte (jours avant)"
+                  hint="Vide : dès la publication."
+                  optional
+                  [min]="0"
+                  [value]="ticket.openDaysBefore"
+                  (valueChange)="setTicket(index, { openDaysBefore: $event })"
+                />
+                <fold-number-input
+                  label="Vente fermée (heures avant)"
+                  hint="Vide : sans fermeture."
+                  optional
+                  [value]="ticket.closeHoursBefore"
+                  (valueChange)="setTicket(index, { closeHoursBefore: $event })"
+                />
+              </div>
+              <div class="row">
+                <fold-input
+                  label="TVA de ce tarif (%)"
+                  hint="Vide : celle de l’événement récurrent."
+                  optional
+                  autocomplete="off"
+                  [errors]="rateErrors(ticket.vatRate)"
+                  [value]="ticket.vatRate"
+                  (valueChange)="setTicket(index, { vatRate: $event })"
+                />
+                <fold-input
+                  label="Prix le plus bas (€)"
+                  hint="Aucun code promo ne descend en dessous."
+                  optional
+                  autocomplete="off"
+                  [errors]="amountErrors(ticket.floor)"
+                  [value]="ticket.floor"
+                  (valueChange)="setTicket(index, { floor: $event })"
+                />
+                <fold-input
+                  label="Prix le plus haut (€)"
+                  hint="Une échelle de prix ne monte pas au-dessus."
+                  optional
+                  autocomplete="off"
+                  [errors]="amountErrors(ticket.ceiling)"
+                  [value]="ticket.ceiling"
+                  (valueChange)="setTicket(index, { ceiling: $event })"
+                />
+              </div>
+              <fold-checkbox
+                label="Tarif caché"
+                hint="Il ne paraît pas sur la page publique : seul un code promo qui le vise l’ouvre."
+                [checked]="ticket.hidden"
+                (checkedChange)="setTicket(index, { hidden: $event })"
+              />
+              <div class="actions">
+                <fold-inline-confirm
+                  message="Ce tarif sortira de chaque date à l’enregistrement."
+                  [labels]="{ confirm: 'Retirer', cancel: 'Garder' }"
+                  (confirmed)="removeTicket(index)"
+                  ><button foldButton type="button" emphasis="soft" intent="neutral" icon="bin">
+                    Retirer
+                  </button></fold-inline-confirm
+                >
+              </div>
+            </div>
+          </fold-card>
+        } @empty {
+          <p class="none">Aucun tarif. Il en faut un pour publier, même gratuit.</p>
+        }
+        <fold-checkbox
+          label="Billets en cours de route"
+          hint="Pour toutes les dates : on peut encore en prendre une fois commencé, jusqu’à la fin."
+          [checked]="draft().sellsAfterStart"
+          (checkedChange)="set({ sellsAfterStart: $event })"
+          data-late-sales
         />
-      }
-    </div>
-  </fold-card>
-
-  <fold-card>
-    <div class="content">
-      <fold-element-title
-        variant="title"
-        title="Les tarifs"
-        subtitle="Recopiés dans chaque date. Les délais se comptent avant le début."
-      >
-        <button
-          foldButton
-          titleAction
-          type="button"
-          emphasis="outline"
-          icon="plus"
-          (click)="addTicket()"
-          data-add-ticket
-        >
-          Ajouter un tarif
-        </button>
-      </fold-element-title>
-      @for (ticket of draft().tickets; track $index; let index = $index) {
-        <fold-card surface="sunken">
-          <div class="content" data-ticket>
-            <app-fe-text-fields
-              label="Nom du tarif"
-              required
-              [value]="ticket.name"
-              (valueChange)="setTicket(index, { name: $event })"
-            />
-            <div class="row">
-              <fold-input
-                label="Prix (€)"
-                hint="0 pour un billet gratuit."
-                required
-                [errors]="priceErrors(ticket.price)"
-                [value]="ticket.price"
-                (valueChange)="setTicket(index, { price: $event })"
-              />
-              <fold-number-input
-                label="Quota"
-                hint="Vide : sans limite propre."
-                optional
-                integer
-                [min]="1"
-                [value]="ticket.quota"
-                (valueChange)="setTicket(index, { quota: $event })"
-              />
-              <fold-number-input
-                label="Par commande, au plus"
-                required
-                integer
-                [min]="1"
-                [value]="ticket.maxPerOrder"
-                (valueChange)="setTicket(index, { maxPerOrder: $event })"
-              />
-              <fold-number-input
-                label="Vente ouverte (jours avant)"
-                hint="Vide : dès la publication."
-                optional
-                [min]="0"
-                [value]="ticket.openDaysBefore"
-                (valueChange)="setTicket(index, { openDaysBefore: $event })"
-              />
-              <fold-number-input
-                label="Vente fermée (heures avant)"
-                hint="Vide : sans fermeture."
-                optional
-                [value]="ticket.closeHoursBefore"
-                (valueChange)="setTicket(index, { closeHoursBefore: $event })"
-              />
-            </div>
-            <div class="row">
-              <fold-input
-                label="TVA de ce tarif (%)"
-                hint="Vide : celle de l’événement récurrent."
-                optional
-                autocomplete="off"
-                [errors]="rateErrors(ticket.vatRate)"
-                [value]="ticket.vatRate"
-                (valueChange)="setTicket(index, { vatRate: $event })"
-              />
-              <fold-input
-                label="Prix le plus bas (€)"
-                hint="Aucun code promo ne descend en dessous."
-                optional
-                autocomplete="off"
-                [errors]="amountErrors(ticket.floor)"
-                [value]="ticket.floor"
-                (valueChange)="setTicket(index, { floor: $event })"
-              />
-              <fold-input
-                label="Prix le plus haut (€)"
-                hint="Une échelle de prix ne monte pas au-dessus."
-                optional
-                autocomplete="off"
-                [errors]="amountErrors(ticket.ceiling)"
-                [value]="ticket.ceiling"
-                (valueChange)="setTicket(index, { ceiling: $event })"
-              />
-            </div>
-            <fold-checkbox
-              label="Tarif caché"
-              hint="Il ne paraît pas sur la page publique : seul un code promo qui le vise l’ouvre."
-              [checked]="ticket.hidden"
-              (checkedChange)="setTicket(index, { hidden: $event })"
-            />
-            <div class="actions">
-              <button
-                foldButton
-                type="button"
-                emphasis="soft"
-                intent="neutral"
-                icon="bin"
-                (click)="removeTicket(index)"
-              >
-                Retirer
-              </button>
-            </div>
-          </div>
-        </fold-card>
-      } @empty {
-        <p class="none">Aucun tarif. Il en faut un pour publier, même gratuit.</p>
-      }
-    </div>
-  </fold-card>
-
-  <fold-card>
-    <div class="content" data-payment>
-      <fold-element-title
-        variant="title"
-        title="Encaissement"
-        subtitle="Pour les tarifs payants, recopié dans chaque date. Choisir un compte, c’est accepter la carte."
-      />
-      <app-fe-payment-fields
-        [draft]="draft().payment"
-        (draftChange)="set({ payment: $event })"
-        [saved]="savedPayment()"
-        [accounts]="accounts()"
-      />
-    </div>
-  </fold-card>
+      </div>
+    </fold-card>
+    <fold-card>
+      <div class="content" data-payment>
+        <fold-element-title
+          variant="title"
+          title="Encaissement"
+          subtitle="Pour les tarifs payants, recopié dans chaque date. Choisir un compte, c’est accepter la carte."
+        />
+        <app-fe-payment-fields
+          [draft]="draft().payment"
+          (draftChange)="set({ payment: $event })"
+          [saved]="savedPayment()"
+          [accounts]="accounts()"
+        />
+      </div>
+    </fold-card>
+  </fold-tab-panel>
 </div>

@@ -114,7 +114,7 @@ export class RecurringCreatePage {
     this.draft.update((draft) => ({
       ...draft,
       venueId: null,
-      themeIds: [],
+      slots: draft.slots.map((slot) => ({ ...slot, themeIds: [] })),
       payment: { ...draft.payment, account: NO_ACCOUNT },
     }));
     void this.accounts.follow(

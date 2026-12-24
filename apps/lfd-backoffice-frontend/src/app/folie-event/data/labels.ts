@@ -73,12 +73,49 @@ export function choiceLabel(choice: FolieEventNamedChoice | null): string {
   return choice.archived ? `${choice.name} (archivé)` : choice.name;
 }
 
-/** « Tous les jeudis » ou « Un jeudi toutes les 2 semaines ». */
-export function cadenceLabel(startsOn: string, everyWeeks: number): string {
-  const weekday = weekdayLabel(startsOn);
-  return everyWeeks === 1
-    ? `Tous les ${weekday}s`
-    : `Un ${weekday} toutes les ${String(everyWeeks)} semaines`;
+/** Les jours de la semaine, du lundi au dimanche ; la clé est celle du serveur, de 1 à 7. */
+export const WEEKDAYS: readonly { readonly value: number; readonly label: string }[] = [
+  { value: 1, label: 'Lun' },
+  { value: 2, label: 'Mar' },
+  { value: 3, label: 'Mer' },
+  { value: 4, label: 'Jeu' },
+  { value: 5, label: 'Ven' },
+  { value: 6, label: 'Sam' },
+  { value: 7, label: 'Dim' },
+];
+
+/** « lun–ven », « mer », « lun, mer, ven », « tous les jours ». */
+export function weekdaysLabel(weekdays: readonly number[]): string {
+  if (weekdays.length === WEEKDAYS.length) {
+    return 'tous les jours';
+  }
+  const name = (day: number) => (WEEKDAYS[day - 1]?.label ?? '').toLowerCase();
+  const [first, last] = [weekdays[0], weekdays.at(-1)];
+  const inARow = first !== undefined && last !== undefined && last - first === weekdays.length - 1;
+  return inARow && weekdays.length > 2
+    ? `${name(first)}–${name(last)}`
+    : weekdays.map(name).join(', ');
+}
+
+/**
+ * « lun–ven 17:30 · mer 09:30 », et « toutes les 2 semaines » s'il le faut. Les créneaux d'une
+ * même heure se disent ensemble : cinq cours à 9 h 30, un par jour, font « lun–ven 09:30 ».
+ */
+export function slotsLabel(
+  slots: readonly { readonly weekdays: readonly number[]; readonly startTime: string }[],
+  everyWeeks: number,
+): string {
+  const times = [...new Set(slots.map(({ startTime }) => startTime))];
+  const said = times.map((time) => {
+    const days = slots
+      .filter(({ startTime }) => startTime === time)
+      .flatMap(({ weekdays }) => weekdays)
+      .sort((a, b) => a - b);
+    return `${weekdaysLabel(days)} ${time}`;
+  });
+  return [...said, ...(everyWeeks === 1 ? [] : [`toutes les ${String(everyWeeks)} semaines`])].join(
+    ' · ',
+  );
 }
 
 export function companyName(

@@ -7,6 +7,7 @@ import type { SeatingPlanLookupView } from "@lfd/backoffice-contracts";
 import { addDays } from "@lfd/contracts";
 import type { FolieEventTableView } from "@lfd/folie-event-contracts";
 
+import { weekdayOf } from "../src/folie-event/programme/recurring/domain/services/recurring-calendar.js";
 import type {
   FolieEventDoorFoundTicketView,
   FolieEventDoorTablesView,
@@ -330,12 +331,17 @@ async function twoThursdays(): Promise<readonly [ReadyEvent, ReadyEvent]> {
       startsOn: PARTY_DAY,
       endsOn: addDays(PARTY_DAY, 7),
       everyWeeks: 1,
-      startTime: "18:00",
-      durationMinutes: 300,
-      doorsMinutesBefore: 30,
-      capacity: 50,
+      slots: [
+        {
+          weekdays: [weekdayOf(PARTY_DAY)],
+          startTime: "18:00",
+          durationMinutes: 300,
+          doorsMinutesBefore: 30,
+          capacity: 50,
+          themeIds: [],
+        },
+      ],
       opensMinutesBefore: null,
-      themeIds: [],
       ticketTypes: [
         {
           name: { fr: "Dîner" },

@@ -26,7 +26,22 @@
             required
             [(value)]="newDay"
           />
-          <button foldButton type="submit" intent="primary" [disabled]="newDay() === ''">
+          @if (slotOptions().length > 1) {
+            <fold-listbox
+              label="Créneau"
+              placeholder="Choisir un créneau"
+              required
+              [options]="slotOptions()"
+              [(value)]="newSlot"
+              data-new-slot
+            />
+          }
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="newDay() === '' || newSlot() === null"
+          >
             Ajouter
           </button>
         </form>
@@ -81,24 +96,22 @@
             </button>
           </div>
         }
-        <fold-card>
-          <fold-data-table
-            caption="Calendrier"
-            narrowLayout="cards"
-            zebra
-            clickable
-            [selectable]="canWrite()"
-            [(selected)]="selected"
-            [columns]="columns"
-            [rows]="calendar().days"
-            [rowKey]="rowKey"
-            (rowClick)="open($event)"
-          >
-            <ng-template foldCell="state" let-row>
-              <fold-badge [content]="stateOf(row).label" [variant]="stateOf(row).variant" />
-            </ng-template>
-          </fold-data-table>
-        </fold-card>
+        <fold-data-table
+          caption="Calendrier"
+          narrowLayout="cards"
+          zebra
+          clickable
+          [selectable]="canWrite()"
+          [(selected)]="selected"
+          [columns]="columns"
+          [rows]="calendar().days"
+          [rowKey]="rowKey"
+          (rowClick)="open($event)"
+        >
+          <ng-template foldCell="state" let-row>
+            <fold-badge [content]="stateOf(row).label" [variant]="stateOf(row).variant" />
+          </ng-template>
+        </fold-data-table>
       </div>
     }
   }

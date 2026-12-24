@@ -14,8 +14,10 @@ const DAY = "2026-12-17";
 const START = new Date("2026-12-17T17:00:00.000Z");
 const END = new Date("2026-12-17T21:00:00.000Z");
 
-const planned = (day: string, themeId: string | null = null): PlannedDay => ({
+const planned = (day: string, themeId: string | null = null, slotId = "soir"): PlannedDay => ({
+  slotId,
   day,
+  startTime: "18:00",
   added: false,
   skipped: false,
   themeId,
@@ -42,7 +44,7 @@ const content = (capacity: number): EventContent => ({
 function date(status: EventStatus, { handEdited = false, day = DAY } = {}): Event {
   const born = Event.dateOf(
     { id: "e1", number: "EV-2026-0001", legalEntityId: "arcs" },
-    { recurringEventId: "r1", day },
+    { recurringEventId: "r1", slotId: "soir", day },
     content(500),
   );
   return Event.rehydrate({
@@ -50,17 +52,17 @@ function date(status: EventStatus, { handEdited = false, day = DAY } = {}): Even
     status,
     cancellationReason: status === "cancelled" ? "Neige" : null,
     archiveReason: status === "archived" ? "skipped" : null,
-    origin: { recurringEventId: "r1", day, handEdited },
+    origin: { recurringEventId: "r1", slotId: "soir", day, handEdited },
     version: 3,
   });
 }
 const STAYS: CalendarChange = {
   before: [planned(DAY)],
   after: [planned(DAY)],
-  everyDate: true,
+  recopied: () => true,
   today: TODAY,
 };
-const LEAVES: CalendarChange = { ...STAYS, after: [], everyDate: false };
+const LEAVES: CalendarChange = { ...STAYS, after: [], recopied: () => false };
 const effectOf = (event: Event, change: CalendarChange, capacity = 700) =>
   effectsOnDates([event], change, () => content(capacity)).map(({ effect, seenVersion }) => ({
     ...effect,
@@ -107,15 +109,29 @@ describe("Ce qu'un changement fait à chaque date", () => {
       expect(effectOf(event, STAYS)).toEqual([]);
     }
     expect(effectOf(date("draft"), STAYS, 500)).toEqual([]);
-    const longer = { ...STAYS, everyDate: false, after: [planned(DAY), planned("2026-12-24")] };
+    const longer = {
+      ...STAYS,
+      recopied: () => false,
+      after: [planned(DAY), planned("2026-12-24")],
+    };
     expect(effectOf(date("published"), longer)).toEqual([]);
   });
 
   it("une rotation changée ne concerne que les jours dont le thème change", () => {
-    const rotation = { ...STAYS, everyDate: false, before: [planned(DAY, "A")] };
+    const rotation = { ...STAYS, recopied: () => false, before: [planned(DAY, "A")] };
     expect(effectOf(date("published"), { ...rotation, after: [planned(DAY, "A")] })).toEqual([]);
     expect(effectOf(date("published"), { ...rotation, after: [planned(DAY, "B")] })).toMatchObject([
       { kind: "kept" },
     ]);
+  });
+
+  it("un autre créneau du même jour ne touche pas à cette date", () => {
+    const other = { ...STAYS, recopied: (slotId: string) => slotId === "matin" };
+    expect(effectOf(date("draft"), other)).toEqual([]);
+    expect(effectOf(date("published"), other)).toEqual([]);
+    // Le créneau du soir retiré, celui du matin garde le jour : la date du soir sort quand même.
+    const removed = { ...LEAVES, after: [planned(DAY, null, "matin")] };
+    expect(effectOf(date("draft"), removed)).toMatchObject([{ kind: "set_aside" }]);
+    expect(effectOf(date("published"), removed)).toMatchObject([{ kind: "blocking" }]);
   });
 });

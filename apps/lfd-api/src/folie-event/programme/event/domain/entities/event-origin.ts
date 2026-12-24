@@ -1,9 +1,10 @@
 /**
- * Le rendez-vous et le jour du calendrier qui ont créé cette date. Le jour ne
+ * Le rendez-vous, son créneau et le jour du calendrier qui ont créé cette date. Le jour ne
  * change jamais, même si la soirée est déplacée : il ne sera pas recréé.
  */
 export interface DateOrigin {
   readonly recurringEventId: string;
+  readonly slotId: string;
   readonly day: string;
 }
 

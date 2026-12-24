@@ -26,15 +26,28 @@ const settings = (ticketTypes: readonly TicketTemplateInput[]): RecurringSetting
   startsOn: DAY,
   endsOn: "2027-01-14",
   everyWeeks: 1,
-  startTime: "18:00",
-  durationMinutes: 240,
-  doorsMinutesBefore: 30,
-  capacity: 500,
+  slots: [
+    {
+      weekdays: [4],
+      startTime: "18:00",
+      durationMinutes: 240,
+      doorsMinutesBefore: 30,
+      capacity: 500,
+    },
+  ],
   opensMinutesBefore: null,
   ticketTypes,
 });
 const choice = (id: string): Choice => ({ id, legalEntityId: "arcs", inService: true });
-const CHOICES = { venue: choice("v1"), rotation: [] };
+const CHOICES = { venue: choice("v1"), rotations: [[]] };
+
+function slotOf({ settings }: RecurringEvent) {
+  const [slot] = settings.slots;
+  if (slot === undefined) {
+    throw new RangeError("un événement récurrent a toujours un créneau");
+  }
+  return slot;
+}
 
 function scene() {
   let rank = 0;
@@ -48,9 +61,18 @@ function scene() {
     CHOICES,
     next,
   );
-  const content = () => dateContent(recurring, { day: DAY, slug: "jeudi", theme: NO_THEME }, next);
+  const content = () =>
+    dateContent(
+      recurring,
+      { slot: slotOf(recurring), day: DAY, slug: "jeudi", theme: NO_THEME },
+      next,
+    );
   const identity = { id: "e1", number: "EV-2026-0042", legalEntityId: "arcs" };
-  const date = Event.dateOf(identity, { recurringEventId: "r1", day: DAY }, content());
+  const date = Event.dateOf(
+    identity,
+    { recurringEventId: "r1", slotId: slotOf(recurring).id, day: DAY },
+    content(),
+  );
   const templates = () => recurring.settings.ticketTypes;
   const [presale, full] = templates().map(({ id }) => id);
   const types = () =>

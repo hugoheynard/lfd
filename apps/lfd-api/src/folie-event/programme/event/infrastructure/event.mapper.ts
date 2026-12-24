@@ -153,14 +153,21 @@ export function birthColumns({ id, number, legalEntityId, origin }: EventSnapsho
     number,
     legalEntityId,
     recurringEventId: origin?.recurringEventId ?? null,
+    originSlotId: origin?.slotId ?? null,
     originDay: origin === null ? null : dayColumn(origin.day),
   };
 }
 
-function originOf({ recurringEventId, originDay, handEditedAt }: EventRow): EventOrigin | null {
-  return recurringEventId === null || originDay === null
+function originOf(row: EventRow): EventOrigin | null {
+  const { recurringEventId, originSlotId: slotId, originDay, handEditedAt } = row;
+  return recurringEventId === null || slotId === null || originDay === null
     ? null
-    : { recurringEventId, day: readDayColumn(originDay), handEdited: handEditedAt !== null };
+    : {
+        recurringEventId,
+        slotId,
+        day: readDayColumn(originDay),
+        handEdited: handEditedAt !== null,
+      };
 }
 
 export function sessionColumns({ id, ...columns }: Session) {

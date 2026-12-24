@@ -137,59 +137,67 @@ export class AdminRecurringEventsController {
     );
   }
 
-  @Post(":id/days/:day/skip")
+  @Post(":id/slots/:slotId/days/:day/skip")
   @HttpCode(204)
   @Idempotent("pose un état : déjà sauté, rien ne s'écrit")
   async skip(
     @Param("id") id: string,
+    @Param("slotId") slotId: string,
     @Param("day") day: string,
     @Body(new ZodBody(skipDaySchema)) { version, evenIfEdited }: SkipDayBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<SkipDayCommand, void>(
-      new SkipDayCommand({ id, day, version, staffUserId }, evenIfEdited),
+      new SkipDayCommand({ id, at: { slotId, day }, version, staffUserId }, evenIfEdited),
     );
   }
 
-  @Post(":id/days/:day/resume")
+  @Post(":id/slots/:slotId/days/:day/resume")
   @HttpCode(204)
   @Idempotent("pose un état : déjà repris, rien ne s'écrit")
   async resume(
     @Param("id") id: string,
+    @Param("slotId") slotId: string,
     @Param("day") day: string,
     @Body(new ZodBody(transitionSchema)) { version }: TransitionBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<ResumeDayCommand, void>(
-      new ResumeDayCommand({ id, day, version, staffUserId }),
+      new ResumeDayCommand({ id, at: { slotId, day }, version, staffUserId }),
     );
   }
 
-  @Post(":id/days/:day/add")
+  @Post(":id/slots/:slotId/days/:day/add")
   @HttpCode(204)
   @Idempotent("pose un jour : déjà ajouté, rien ne s'écrit")
   async add(
     @Param("id") id: string,
+    @Param("slotId") slotId: string,
     @Param("day") day: string,
     @Body(new ZodBody(transitionSchema)) { version }: TransitionBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<AddDayCommand, void>(
-      new AddDayCommand({ id, day, version, staffUserId }),
+      new AddDayCommand({ id, at: { slotId, day }, version, staffUserId }),
     );
   }
 
-  @Put(":id/days/:day/theme")
+  @Put(":id/slots/:slotId/days/:day/theme")
   @HttpCode(204)
   @Idempotent("pose une valeur : le même thème ne s'écrit pas deux fois")
   async chooseTheme(
     @Param("id") id: string,
+    @Param("slotId") slotId: string,
     @Param("day") day: string,
     @Body(new ZodBody(dayThemeSchema)) { version, themeId, evenIfEdited }: DayThemeBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<ChooseDayThemeCommand, void>(
-      new ChooseDayThemeCommand({ id, day, version, staffUserId }, themeId, evenIfEdited),
+      new ChooseDayThemeCommand(
+        { id, at: { slotId, day }, version, staffUserId },
+        themeId,
+        evenIfEdited,
+      ),
     );
   }
 }

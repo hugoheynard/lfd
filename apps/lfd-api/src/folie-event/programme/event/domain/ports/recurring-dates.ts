@@ -1,4 +1,5 @@
 import type { CompanyScope } from "../../../access/domain/company-scope.js";
+import type { DateOrigin } from "../entities/event-origin.js";
 import type { Event } from "../entities/event.js";
 
 /**
@@ -7,8 +8,12 @@ import type { Event } from "../entities/event.js";
  * préparer un jour pendant qu'on le saute.
  */
 export abstract class RecurringDates {
-  /** L'événement né de ce jour, sa ligne verrouillée ; `null` s'il n'est pas préparé. */
-  abstract load(recurringEventId: string, day: string, scope: CompanyScope): Promise<Event | null>;
+  /** L'événement né de ce jour d'un créneau, sa ligne verrouillée ; `null` s'il n'est pas préparé. */
+  abstract load(
+    recurringEventId: string,
+    at: Pick<DateOrigin, "slotId" | "day">,
+    scope: CompanyScope,
+  ): Promise<Event | null>;
 
   /** Toutes ses dates, écartées comprises, verrouillées dans l'ordre de leurs identifiants. */
   abstract loadAll(recurringEventId: string, scope: CompanyScope): Promise<readonly Event[]>;

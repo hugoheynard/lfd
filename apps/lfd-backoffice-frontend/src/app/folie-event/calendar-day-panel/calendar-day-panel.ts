@@ -76,7 +76,15 @@ export class CalendarDayPanel implements OnInit {
   readonly data = input.required<CalendarDayPanelData>();
 
   protected readonly day = computed(() => this.data().day);
-  protected readonly title = computed(() => dayLabel(this.day().day));
+  protected readonly title = computed(() => {
+    const { day, startTime } = this.day();
+    return startTime === '' ? dayLabel(day) : `${dayLabel(day)}, ${startTime}`;
+  });
+  /** Le nom de son créneau, sinon celui de l'événement récurrent. */
+  protected readonly name = computed(() => {
+    const { slots, title } = this.data().recurring;
+    return slots.find(({ id }) => id === this.day().slotId)?.title?.fr ?? title.fr;
+  });
   protected readonly status = computed(() => dayState(this.day()));
   protected readonly notes = computed(() => dayNotes(this.day()).join(', '));
   protected readonly movedTo = computed(() => {
@@ -137,7 +145,7 @@ export class CalendarDayPanel implements OnInit {
   saveTheme(): Promise<void> {
     const { recurring, version } = this.data();
     return this.play('Thème du jour enregistré.', () =>
-      this.api.chooseTheme(recurring.id, this.day().day, {
+      this.api.chooseTheme(recurring.id, this.day(), {
         version,
         themeId: this.theme(),
         evenIfEdited: this.evenIfEdited(),
@@ -148,7 +156,7 @@ export class CalendarDayPanel implements OnInit {
   skip(): Promise<void> {
     const { recurring, version } = this.data();
     return this.play('Jour sauté.', () =>
-      this.api.skipDay(recurring.id, this.day().day, {
+      this.api.skipDay(recurring.id, this.day(), {
         version,
         evenIfEdited: this.evenIfEdited(),
       }),
@@ -157,9 +165,7 @@ export class CalendarDayPanel implements OnInit {
 
   resume(): Promise<void> {
     const { recurring, version } = this.data();
-    return this.play('Jour repris.', () =>
-      this.api.resumeDay(recurring.id, this.day().day, version),
-    );
+    return this.play('Jour repris.', () => this.api.resumeDay(recurring.id, this.day(), version));
   }
 
   private async play(success: string, send: () => Promise<void>): Promise<void> {

@@ -18,7 +18,7 @@ import {
   theme,
 } from '../__tests__/fixtures';
 import { ProgrammeService } from '../data/programme.service';
-import { RecurringEventsService } from '../data/recurring-events.service';
+import { type Occurrence, RecurringEventsService } from '../data/recurring-events.service';
 import { CalendarDayPanel } from './calendar-day-panel';
 
 const DRAFT_DATE: FolieEventCalendarDateView = {
@@ -31,14 +31,16 @@ const DRAFT_DATE: FolieEventCalendarDateView = {
   movedTo: null,
 };
 
+const AT = { slotId: 'slot_1', day: '2030-01-10' };
+
 async function render(day: FolieEventCalendarDayView, canWrite = true) {
   const chooseTheme = vi.fn(
-    async (_id: string, _day: string, _payload: ChooseFolieEventDayThemePayload) => undefined,
+    async (_id: string, _at: Occurrence, _payload: ChooseFolieEventDayThemePayload) => undefined,
   );
   const skipDay = vi.fn(
-    async (_id: string, _day: string, _payload: SkipFolieEventDayPayload) => undefined,
+    async (_id: string, _at: Occurrence, _payload: SkipFolieEventDayPayload) => undefined,
   );
-  const resumeDay = vi.fn(async (_id: string, _day: string, _version: number) => undefined);
+  const resumeDay = vi.fn(async (_id: string, _at: Occurrence, _version: number) => undefined);
   const themes = vi.fn(async () => [theme('t_1'), theme('t_2')]);
   const close = vi.fn();
   const { provider } = notifyDouble();
@@ -105,7 +107,7 @@ describe('CalendarDayPanel', () => {
     panel.evenIfEdited.set(true);
     expect(panel.canSkip()).toBe(true);
     await panel.skip();
-    expect(skipDay).toHaveBeenCalledExactlyOnceWith('rec_1', '2030-01-10', {
+    expect(skipDay).toHaveBeenCalledExactlyOnceWith('rec_1', expect.objectContaining(AT), {
       version: 11,
       evenIfEdited: true,
     });
@@ -117,7 +119,7 @@ describe('CalendarDayPanel', () => {
     panel.theme.set('t_2');
     expect(panel.canSaveTheme()).toBe(true);
     await panel.saveTheme();
-    expect(chooseTheme).toHaveBeenCalledExactlyOnceWith('rec_1', '2030-01-10', {
+    expect(chooseTheme).toHaveBeenCalledExactlyOnceWith('rec_1', expect.objectContaining(AT), {
       version: 11,
       themeId: 't_2',
       evenIfEdited: false,
@@ -132,7 +134,7 @@ describe('CalendarDayPanel', () => {
     expect(panel.theme()).toBe('t_1');
     panel.theme.set(null);
     await panel.saveTheme();
-    expect(chooseTheme).toHaveBeenCalledWith('rec_1', '2030-01-10', {
+    expect(chooseTheme).toHaveBeenCalledWith('rec_1', expect.objectContaining(AT), {
       version: 11,
       themeId: null,
       evenIfEdited: false,
@@ -142,7 +144,7 @@ describe('CalendarDayPanel', () => {
   it('reprend un jour sauté', async () => {
     const { panel, resumeDay } = await render(calendarDay({ skipped: true }));
     await panel.resume();
-    expect(resumeDay).toHaveBeenCalledExactlyOnceWith('rec_1', '2030-01-10', 11);
+    expect(resumeDay).toHaveBeenCalledExactlyOnceWith('rec_1', expect.objectContaining(AT), 11);
   });
 
   it('garde le refus de l’API dans le panneau, sans fermer', async () => {

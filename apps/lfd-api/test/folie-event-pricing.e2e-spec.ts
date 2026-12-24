@@ -17,6 +17,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
+import { weekdayOf } from "../src/folie-event/programme/recurring/domain/services/recurring-calendar.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
@@ -385,12 +386,17 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
       startsOn: first,
       endsOn: addDays(first, 7),
       everyWeeks: 1,
-      startTime: "18:00",
-      durationMinutes: 300,
-      doorsMinutesBefore: 30,
-      capacity: 500,
+      slots: [
+        {
+          weekdays: [weekdayOf(first)],
+          startTime: "18:00",
+          durationMinutes: 300,
+          doorsMinutesBefore: 30,
+          capacity: 500,
+          themeIds: [],
+        },
+      ],
       opensMinutesBefore: null,
-      themeIds: [],
       ticketTypes: [
         {
           name: { fr: "Plein" },
@@ -430,12 +436,12 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
     expect(full).toMatchObject({ vatRatePercent: 20, floorCents: 1500, hidden: false });
 
     // Un tarif s'ajoute devant, le taux change : les dates suivent, « Plein » reste le même.
-    const { venue: held, rotation: _rotation, version, ...settings } = view;
+    const { venue: held, slots, version, ...settings } = view;
     const { id: _id, legalEntityId: _company, ...plan } = settings;
     const body = {
       ...plan,
       venueId: held.id,
-      themeIds: [],
+      slots: slots.map(({ rotation: _rotation, ...slot }) => ({ ...slot, themeIds: [] })),
       version,
       payment: { ...PAYMENT, vatRatePercent: 10 },
       ticketTypes: [{ ...full, id: undefined, name: { fr: "Prévente" }, priceCents: 1500 }, full],

@@ -59,10 +59,14 @@ export function shortWeekLabel(weekStartsOn: string): string {
     : `${shortDay(weekStartsOn)} – ${shortDay(last)}`;
 }
 
+/** De 1, lundi, à 7, dimanche. */
+export function weekdayOf(day: string): number {
+  return new Date(`${day}T00:00:00Z`).getUTCDay() || WEEK_DAYS;
+}
+
 /** Le lundi de la semaine d'un jour `AAAA-MM-JJ`. */
 export function mondayOf(day: string): string {
-  const sinceMonday = (new Date(`${day}T00:00:00Z`).getUTCDay() + WEEK_DAYS - 1) % WEEK_DAYS;
-  return addDays(day, -sinceMonday);
+  return addDays(day, 1 - weekdayOf(day));
 }
 
 export function shiftedWeek(weekStartsOn: string, weeks: number): string {

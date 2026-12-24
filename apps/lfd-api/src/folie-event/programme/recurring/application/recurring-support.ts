@@ -15,6 +15,7 @@ import { RecurringEventNotFoundError } from "../domain/errors/recurring-errors.j
 import { RecurringEventRepository } from "../domain/ports/recurring-event.repository.js";
 import { RECURRING_SUBJECT } from "../domain/recurring-facts.js";
 import { NO_THEME } from "../domain/services/date-content.js";
+import { occurrenceKey, type Occurrence } from "../domain/services/recurring-calendar.js";
 
 export function recurringFact(
   recurring: RecurringEvent,
@@ -31,22 +32,33 @@ export function recurringFact(
   };
 }
 
-/** Quatre-vingts dates au plus, en une vingtaine de requêtes : large, même base lointaine. */
+/** Trois cent vingt dates au plus, en une vingtaine de requêtes : large, même base lointaine. */
 export const BATCH_TIMEOUT_MS = 20_000;
 
-/** Une date sortie de la période ne tient plus son jour : s'il revient, il se prépare. */
+/**
+ * Les clés d'occurrence déjà pourvues. Une date sortie du calendrier ne tient plus son
+ * jour : s'il revient, il se prépare.
+ */
 export function daysTaken(dates: readonly Event[]): ReadonlySet<string> {
   return new Set(
-    dates.flatMap(({ originDay, archiveReason }) =>
-      originDay === null || archiveReason === "out_of_period" ? [] : [originDay],
+    dates.flatMap(({ occurrence, archiveReason }) =>
+      occurrence === null || archiveReason === "out_of_period" ? [] : [occurrenceKey(occurrence)],
     ),
   );
 }
 
-/** Le jour visé, la version du calendrier que l'écran montrait, et la personne. */
+/** Le jour d'un geste, et l'heure de son créneau : deux cours peuvent se tenir ce jour-là. */
+export function dayFacts(
+  recurring: RecurringEvent,
+  { slotId, day }: Occurrence,
+): Readonly<Record<string, unknown>> {
+  return { day, startTime: recurring.slot(slotId)?.startTime ?? null };
+}
+
+/** Le jour visé d'un créneau, la version du calendrier que l'écran montrait, et la personne. */
 export interface DayTarget {
   readonly id: string;
-  readonly day: string;
+  readonly at: Occurrence;
   readonly version: number;
   readonly staffUserId: string;
 }
@@ -99,7 +111,7 @@ export class RecurringDesk {
     const scope = await this.desk.scopeOf(target.staffUserId);
     await this.desk.write(async () => {
       const recurring = await this.lock(target.id, scope);
-      const date = await this.dateOf(recurring, target.day, scope);
+      const date = await this.dateOf(recurring, target.at, scope);
       const held = date?.toPersistence().version;
       const seen = { today: this.today(), version: target.version };
       const fact = await work({ recurring, date, seen, scope });
@@ -128,9 +140,9 @@ export class RecurringDesk {
   /** Un jour que le calendrier ne connaît pas n'a pas de date : on ne la cherche pas. */
   private dateOf(
     recurring: RecurringEvent,
-    day: string,
+    at: Occurrence,
     scope: CompanyScope,
   ): Promise<Event | null> {
-    return recurring.knows(day) ? this.dates.load(recurring.id, day, scope) : Promise.resolve(null);
+    return recurring.knows(at) ? this.dates.load(recurring.id, at, scope) : Promise.resolve(null);
   }
 }

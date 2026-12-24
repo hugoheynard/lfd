@@ -126,6 +126,8 @@ model FolieEventEvent {
   cancellationReason     String?                   @map("cancellation_reason")
   /// Le rendez-vous et le jour qui l'ont créé : les deux ou aucun, et pour toujours.
   recurringEventId       String?                   @map("recurring_event_id")
+  /// Le créneau du récurrent qui l'a créée ; avec lui et le jour, il ne change jamais.
+  originSlotId           String?                   @map("origin_slot_id")
   originDay              DateTime?                 @map("origin_day") @db.Date
   /// La première fois qu'un réglage copié a été changé à la main.
   handEditedAt           DateTime?                 @map("hand_edited_at") @db.Timestamptz(3)
@@ -170,6 +172,7 @@ model FolieEventEvent {
   /// Les partenaires que la soirée affiche, dans l'ordre : `[{ name, logoUrl, website }]` (une liste, en SQL).
   partnerLogos           Json                      @default("[]") @map("partner_logos")
   version                Int                       @default(1)
+  originSlot             FolieEventRecurringSlot?  @relation(fields: [originSlotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   recurringEvent         FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
   venue                  FolieEventVenue?          @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
@@ -182,7 +185,8 @@ model FolieEventEvent {
   /// Le parcours d'achat compté (la billetterie).
   funnelSteps            FolieEventFunnelStep[]
 
-  @@unique([recurringEventId, originDay])
+  @@unique([originSlotId, originDay])
+  @@index([recurringEventId])
   @@index([legalEntityId, status])
   @@index([posterUrl])
   @@index([partnerLogos(ops: JsonbPathOps)], type: Gin)
@@ -319,13 +323,12 @@ model FolieEventRecurringEvent {
   endsOn             DateTime                        @map("ends_on") @db.Date
   /// De 1 à 4.
   everyWeeks         Int                             @map("every_weeks")
-  /// `HH:MM`, à l'heure de Paris.
-  startTime          String                          @map("start_time")
-  durationMinutes    Int                             @map("duration_minutes")
-  doorsMinutesBefore Int                             @map("doors_minutes_before")
-  capacity           Int
   /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.
   opensMinutesBefore Int?                            @map("opens_minutes_before")
+  /// L'affiche de ses dates, sans thème ni affiche au créneau : une adresse de la médiathèque.
+  posterUrl          String?                         @map("poster_url")
+  /// `{ fr, en? }`, ou `null`.
+  text               Json?
   /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
   minimumAge         Int?                            @map("minimum_age")
   /// `{ fr, en? }`, ou `null`.
@@ -349,27 +352,62 @@ model FolieEventRecurringEvent {
   events             FolieEventEvent[]
   days               FolieEventRecurringEventDay[]
   themes             FolieEventRecurringEventTheme[]
+  slots              FolieEventRecurringSlot[]
   ticketTypes        FolieEventRecurringTicketType[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId])
   @@index([venueId])
+  @@index([posterUrl])
   @@map("recurring_event")
+  @@schema("folie_event")
+}
+
+/// Un créneau d'un événement récurrent : des jours de la semaine à une même heure. Retiré, il s'archive.
+model FolieEventRecurringSlot {
+  id                 String                          @id
+  recurringEventId   String                          @map("recurring_event_id")
+  legalEntityId      String                          @map("legal_entity_id")
+  position           Int
+  /// De 1, lundi, à 7, dimanche ; un au moins (en SQL).
+  weekdays           Int[]
+  /// `HH:MM`, à l'heure de Paris.
+  startTime          String                          @map("start_time")
+  durationMinutes    Int                             @map("duration_minutes")
+  doorsMinutesBefore Int                             @map("doors_minutes_before")
+  capacity           Int
+  /// Le titre de ses dates, `{ fr, en? }` ; `null` : celui du récurrent. L'affiche et le texte de même.
+  title              Json?
+  posterUrl          String?                         @map("poster_url")
+  text               Json?
+  archivedAt         DateTime?                       @map("archived_at") @db.Timestamptz(3)
+  recurringEvent     FolieEventRecurringEvent        @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  days               FolieEventRecurringEventDay[]
+  themes             FolieEventRecurringEventTheme[]
+  events             FolieEventEvent[]
+
+  @@unique([id, recurringEventId])
+  @@index([recurringEventId])
+  @@index([posterUrl])
+  @@map("recurring_slot")
   @@schema("folie_event")
 }
 
 /// Ce que l'équipe a noté sur un jour : ajouté, sauté, ou thème choisi à la main.
 model FolieEventRecurringEventDay {
   recurringEventId String                   @map("recurring_event_id")
+  slotId           String                   @map("slot_id")
   day              DateTime                 @db.Date
   legalEntityId    String                   @map("legal_entity_id")
   added            Boolean
   skipped          Boolean
   themeId          String?                  @map("theme_id")
   recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slot             FolieEventRecurringSlot  @relation(fields: [slotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   theme            FolieEventTheme?         @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
 
-  @@id([recurringEventId, day])
+  @@id([slotId, day])
+  @@index([recurringEventId])
   @@index([themeId])
   @@map("recurring_event_day")
   @@schema("folie_event")
@@ -396,13 +434,16 @@ model FolieEventSpaceChoice {
 /// La rotation des thèmes ; une seule ligne, le même thème toute la période.
 model FolieEventRecurringEventTheme {
   recurringEventId String                   @map("recurring_event_id")
+  slotId           String                   @map("slot_id")
   position         Int
   legalEntityId    String                   @map("legal_entity_id")
   themeId          String                   @map("theme_id")
   recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slot             FolieEventRecurringSlot  @relation(fields: [slotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   theme            FolieEventTheme          @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
 
-  @@id([recurringEventId, position])
+  @@id([slotId, position])
+  @@index([recurringEventId])
   @@index([themeId])
   @@map("recurring_event_theme")
   @@schema("folie_event")

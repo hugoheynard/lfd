@@ -457,6 +457,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventRecurringEvent: "folie_event",
   FolieEventRecurringEventDay: "folie_event",
   FolieEventRecurringEventTheme: "folie_event",
+  FolieEventRecurringSlot: "folie_event",
   FolieEventRecurringTicketType: "folie_event",
   FolieEventRegistration: "folie_event",
   FolieEventSeatStock: "folie_event",
