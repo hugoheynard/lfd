@@ -111,7 +111,7 @@ l'`Origin` reste celle du front, le backend décide, la passerelle relaie.
   vérifié de bout en bout.** Les contrôles ci-dessus prouvent le transport, le
   CORS et les limites — pas qu'un humain passe.
 
-## 5. Folie Event, fermé au public
+## 5. Folie Event, fermé au public (en production depuis le 2026-12-24)
 
 La passerelle ne laisse passer de `/api/lfd/folie-event/…` que `admin`, l'équipe
 derrière ses droits (`gateway/src/closed-surfaces.ts`). Tout le reste répond 404, sur

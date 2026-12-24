@@ -184,7 +184,7 @@ encore pouvoir enregistrer un ingrédient. D'où quatre passages.
 
 **Passage 1 ✅ en production** (`20261228160000_l_ingredient_retient_le_code_de_l_allergene`).
 **Passage 2 ✅ en production** (`20261229090000_l_ingredient_se_lit_par_le_code_de_l_allergene`).
-**Passage 3 bâti** (`20261229130000_l_ingredient_se_designe_par_le_code_de_l_allergene`).
+**Passage 3 ✅ en production** (`20261229130000_l_ingredient_se_designe_par_le_code_de_l_allergene`).
 🔴 **Un passage par déploiement, une fois le précédent en service** : l'ancien binaire sert
 encore pendant la migration du suivant.
 
