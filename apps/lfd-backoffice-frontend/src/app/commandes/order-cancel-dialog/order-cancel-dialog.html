@@ -1,0 +1,53 @@
+<fold-panel-header [title]="'Annuler la commande ' + data().orderNumber + ' ?'" />
+
+<fold-panel-body>
+  <div class="cancel">
+    <p class="warning">Le client recevra un courriel d'annulation. L'annulation est définitive.</p>
+    @if (data().voucherSentence; as voucher) {
+      <fold-callout appearance="inset" variant="info" data-cancel-voucher>{{
+        voucher
+      }}</fold-callout>
+    }
+    @if (data().refundSentence; as refund) {
+      <fold-callout appearance="inset" variant="info" data-cancel-refund>{{ refund }}</fold-callout>
+    }
+    <fold-textarea
+      label="Motif"
+      required
+      [rows]="3"
+      placeholder="Demande du client, commande passée en double…"
+      [hint]="hint()"
+      [(value)]="reason"
+      data-cancel-reason
+    />
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-cancel-error>{{
+        message
+      }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button
+    foldButton
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    [disabled]="saving()"
+    (click)="keep()"
+    data-cancel-keep
+  >
+    Garder la commande
+  </button>
+  <button
+    foldButton
+    size="sm"
+    intent="danger"
+    [loading]="saving()"
+    (click)="confirm()"
+    data-cancel-confirm
+  >
+    Confirmer l’annulation
+  </button>
+</fold-panel-footer>

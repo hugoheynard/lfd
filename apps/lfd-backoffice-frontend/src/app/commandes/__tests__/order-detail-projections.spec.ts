@@ -43,6 +43,7 @@ const ORDER: AdminOrderView = adminOrder({
     <app-order-cancel
       asideBottom
       [orderId]="order.id"
+      [orderNumber]="order.orderNumber"
       [cancellability]="order.cancellability"
       [revisability]="{ revisable: true }"
     />

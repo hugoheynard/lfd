@@ -2,9 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { AdminOrderCancellability, AdminOrderRevisability } from '@lfd/contracts';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { FoldPanelHostService } from 'fold-ng';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import type { OrderCancelDialogData } from '../order-cancel-dialog/order-cancel-dialog';
 import { AdminOrdersService } from '../orders.service';
 import { OrderCancelComponent } from './order-cancel';
 
@@ -14,6 +16,10 @@ interface Harness {
   readonly fixture: ComponentFixture<OrderCancelComponent>;
   readonly cancel: ReturnType<typeof vi.fn>;
   readonly done: ReturnType<typeof vi.fn>;
+  /** Clique « Annuler la commande » et rend ce que la fenêtre a reçu. */
+  readonly ask: () => OrderCancelDialogData;
+  /** Ferme la fenêtre, comme sa croix. */
+  readonly close: () => Promise<void>;
 }
 
 function mount(
@@ -23,9 +29,16 @@ function mount(
   revisability: AdminOrderRevisability = { revisable: true },
 ): Harness {
   const cancel = vi.fn(answer);
+  const opened: OrderCancelDialogData[] = [];
+  let close = (): void => undefined;
+  const open = (_dialog: unknown, config: { readonly data: OrderCancelDialogData }) => {
+    opened.push(config.data);
+    return { closed: new Promise<void>((resolve) => (close = resolve)) };
+  };
   TestBed.configureTestingModule({
     providers: [
       { provide: AdminOrdersService, useValue: { cancel } },
+      { provide: FoldPanelHostService, useValue: { open } },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
@@ -34,24 +47,34 @@ function mount(
   });
   const fixture = TestBed.createComponent(OrderCancelComponent);
   fixture.componentRef.setInput('orderId', 'ord_1');
+  fixture.componentRef.setInput('orderNumber', 'ORD-48');
   fixture.componentRef.setInput('cancellability', cancellability);
   fixture.componentRef.setInput('revisability', revisability);
   const done = vi.fn();
   fixture.componentInstance.cancelled.subscribe(done);
   fixture.detectChanges();
-  return { fixture, cancel, done };
+  return {
+    fixture,
+    cancel,
+    done,
+    ask: () => {
+      el(fixture).querySelector<HTMLButtonElement>('[data-cancel-trigger]')?.click();
+      const data = opened.at(-1);
+      if (data === undefined) {
+        throw new Error('La fenêtre devait s’ouvrir.');
+      }
+      return data;
+    },
+    close: async () => {
+      close();
+      await Promise.resolve();
+    },
+  };
 }
 
 const el = (f: ComponentFixture<OrderCancelComponent>) => f.nativeElement as HTMLElement;
 const text = (f: ComponentFixture<OrderCancelComponent>) =>
   (el(f).textContent ?? '').replace(/\s+/gu, ' ');
-
-/** Ouvre la confirmation et saisit le motif, comme le ferait le staff. */
-function openWith(f: ComponentFixture<OrderCancelComponent>, reason: string): void {
-  f.componentInstance['onOpenChange'](true);
-  f.componentInstance['reason'].set(reason);
-  f.detectChanges();
-}
 
 function httpError(status: number, code: string, message: string): HttpErrorResponse {
   return new HttpErrorResponse({ status, error: { code, message } });
@@ -109,40 +132,8 @@ describe('annuler une commande depuis son détail staff', () => {
     );
   });
 
-  it('est actif quand la commande s’annule, et le motif ne s’ouvre qu’avec la confirmation', () => {
-    const { fixture } = mount({ cancellable: true, voucher: null, refund: null });
-
-    const trigger = el(fixture).querySelector<HTMLButtonElement>('[data-cancel-trigger]');
-    expect(trigger?.disabled).toBe(false);
-    expect(el(fixture).querySelector('[data-cancel-reason]')).toBeNull();
-
-    openWith(fixture, '');
-    expect(el(fixture).querySelector('[data-cancel-reason]')).not.toBeNull();
-  });
-
-  it('dit, dans la confirmation, ce que deviendra le bon de fidélité (C3b)', () => {
-    const sentence =
-      'Le bon de fidélité de 12,00 € utilisé sur cette commande sera rendu au client, valable jusqu’au 30/11.';
-    const { fixture } = mount({
-      cancellable: true,
-      voucher: {
-        outcome: 'returned',
-        voucherValueCents: 1_200,
-        expiresAt: '2030-11-30T12:00:00.000Z',
-        sentence,
-      },
-      refund: null,
-    });
-    expect(el(fixture).querySelector('[data-cancel-voucher]')).toBeNull();
-
-    openWith(fixture, '');
-    expect(el(fixture).querySelector('[data-cancel-voucher]')?.textContent?.trim()).toBe(sentence);
-  });
-
-  it('une commande payée : la confirmation dit le bon, PUIS le montant rendu sur la carte (C4.9)', () => {
-    const refund =
-      'Le client sera remboursé de 23,40 € sur sa carte (livraison comprise). Le remboursement part automatiquement chez Stripe après l’annulation.';
-    const { fixture } = mount({
+  it('ouvre la fenêtre, qui nomme la commande, le bon PUIS le montant rendu (C3b, C4.9)', () => {
+    const { ask, cancel } = mount({
       cancellable: true,
       voucher: {
         outcome: 'returned',
@@ -150,79 +141,68 @@ describe('annuler une commande depuis son détail staff', () => {
         expiresAt: '2030-11-30T12:00:00.000Z',
         sentence: 'Le bon sera rendu.',
       },
-      refund: { amountCents: 2_340, sentence: refund },
+      refund: { amountCents: 2_340, sentence: 'Remboursé de 23,40 €.' },
     });
-    expect(el(fixture).querySelector('[data-cancel-refund]')).toBeNull();
 
-    openWith(fixture, '');
-    const callouts = [
-      ...el(fixture).querySelectorAll('[data-cancel-voucher], [data-cancel-refund]'),
-    ];
-    expect(callouts.map((node) => node.hasAttribute('data-cancel-refund'))).toEqual([false, true]);
-    expect(el(fixture).querySelector('[data-cancel-refund]')?.textContent?.trim()).toBe(refund);
-  });
-
-  it('refuse de confirmer sans motif, et le dit', async () => {
-    const { fixture, cancel } = mount({ cancellable: true, voucher: null, refund: null });
-    openWith(fixture, '   ');
-
-    await fixture.componentInstance['confirm']();
-    fixture.detectChanges();
-
-    expect(cancel).not.toHaveBeenCalled();
-    expect(fixture.componentInstance['missing']()).toBe(true);
-  });
-
-  it('refuse un motif de plus de 500 caractères sans appeler le serveur', async () => {
-    const { fixture, cancel } = mount({ cancellable: true, voucher: null, refund: null });
-    openWith(fixture, 'x'.repeat(501));
-
-    await fixture.componentInstance['confirm']();
-
+    expect(ask()).toMatchObject({
+      orderNumber: 'ORD-48',
+      voucherSentence: 'Le bon sera rendu.',
+      refundSentence: 'Remboursé de 23,40 €.',
+    });
+    // Ouvrir n'annule rien.
     expect(cancel).not.toHaveBeenCalled();
   });
 
-  it('envoie le motif nettoyé, referme, et demande la relecture', async () => {
-    const { fixture, cancel, done } = mount({ cancellable: true, voucher: null, refund: null });
-    openWith(fixture, '  Commande passée en double  ');
+  it('envoie le motif, et demande la relecture', async () => {
+    const { ask, cancel, done } = mount({ cancellable: true, voucher: null, refund: null });
 
-    await fixture.componentInstance['confirm']();
+    expect(await ask().cancel('Commande passée en double')).toBeNull();
 
     expect(cancel).toHaveBeenCalledWith('ord_1', { reason: 'Commande passée en double' });
     expect(done).toHaveBeenCalledTimes(1);
-    expect(fixture.componentInstance['open']()).toBe(false);
   });
 
-  it('affiche telle quelle la phrase d’un refus 409', async () => {
+  it('rend telle quelle la phrase d’un refus 409, à la fenêtre', async () => {
     const sentence = 'Cette commande est déjà annulée.';
-    const { fixture, done } = mount(
+    const { fixture, ask, done } = mount(
       { cancellable: true, voucher: null, refund: null },
       CAN,
       async () => {
         throw httpError(409, 'orders.cancel.already_cancelled', sentence);
       },
     );
-    openWith(fixture, 'Doublon');
 
-    await fixture.componentInstance['confirm']();
+    expect(await ask().cancel('Doublon')).toBe(sentence);
     fixture.detectChanges();
 
     expect(done).not.toHaveBeenCalled();
-    expect(el(fixture).querySelector('[data-cancel-error]')?.textContent).toContain(sentence);
+    expect(el(fixture).querySelector('[data-cancel-late-error]')).toBeNull();
+  });
+
+  it('un refus arrivé après la fermeture de la fenêtre se dit dans la zone', async () => {
+    const sentence = 'Cette commande est déjà annulée.';
+    const { fixture, ask, close } = mount(
+      { cancellable: true, voucher: null, refund: null },
+      CAN,
+      async () => {
+        throw httpError(409, 'orders.cancel.already_cancelled', sentence);
+      },
+    );
+    const data = ask();
+    await close();
+    await data.cancel('Doublon');
+    fixture.detectChanges();
+
+    expect(text(fixture)).toContain(sentence);
   });
 
   it('dit d’après le CODE le 500 `not_recorded`, dont le message serveur est masqué', async () => {
-    const { fixture } = mount({ cancellable: true, voucher: null, refund: null }, CAN, async () => {
+    const { ask } = mount({ cancellable: true, voucher: null, refund: null }, CAN, async () => {
       throw httpError(500, 'orders.cancel.not_recorded', 'Une erreur interne est survenue.');
     });
-    openWith(fixture, 'Doublon');
 
-    await fixture.componentInstance['confirm']();
-    fixture.detectChanges();
-
-    expect(text(fixture)).toContain(
+    expect(await ask().cancel('Doublon')).toBe(
       "Le paiement a été fermé chez Stripe mais l'annulation n'a pas pu être enregistrée. Relancez l'annulation.",
     );
-    expect(text(fixture)).not.toContain('Une erreur interne');
   });
 });
