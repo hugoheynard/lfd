@@ -92,6 +92,11 @@ export class TicketedEventPage {
   readonly semaine = input<string>();
   /** `?vue=` : ce qu'on y regardait, au téléphone. */
   readonly vue = input<string>();
+  /** `?onglet=`, `?cherche=`, `?recurrent=` et `?societe=` : ce que la liste montrait. */
+  readonly onglet = input<string>();
+  readonly cherche = input<string>();
+  readonly recurrent = input<string>();
+  readonly societe = input<string>();
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly event = signal<FolieEventEventView | null>(null);
@@ -101,7 +106,16 @@ export class TicketedEventPage {
   protected readonly back = computed(() => {
     const semaine = this.semaine();
     return semaine === undefined
-      ? { label: 'Événements', link: '/folie-event/evenements', queryParams: {} }
+      ? {
+          label: 'Événements',
+          link: '/folie-event/evenements',
+          queryParams: {
+            onglet: this.onglet(),
+            cherche: this.cherche(),
+            recurrent: this.recurrent(),
+            societe: this.societe(),
+          },
+        }
       : { label: 'La semaine', link: '/folie-event', queryParams: { semaine, vue: this.vue() } };
   });
 

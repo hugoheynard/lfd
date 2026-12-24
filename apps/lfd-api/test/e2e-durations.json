@@ -358,6 +358,7 @@
   "test/folie-event-ledger.e2e-spec.ts": 17933,
   "test/folie-event-lifecycle.e2e-spec.ts": 15186,
   "test/folie-event-mails.e2e-spec.ts": 25000,
+  "test/folie-event-list.e2e-spec.ts": 17839,
   "test/folie-event-messages.e2e-spec.ts": 12000,
   "test/folie-event-offered-tickets.e2e-spec.ts": 19336,
   "test/folie-event-paid-cancellation.e2e-spec.ts": 14000,

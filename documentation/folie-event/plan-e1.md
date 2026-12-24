@@ -496,16 +496,16 @@ portes des nouvelles applications.
 L'espace « Folie Events », troisième après La Folie Coffee et Folie Shop. À ne pas
 confondre avec `/evenements`, les journées d'événement du café.
 
-| Adresse                                 | Ce qu'on y fait                                                             | Droit                       |
-| --------------------------------------- | --------------------------------------------------------------------------- | --------------------------- |
-| `/folie-event/evenements`               | la liste par état ; créer ; cocher des brouillons et les publier ensemble   | `folie_event_programme`     |
-| `/folie-event/evenements/:id`           | l'état et ses passages, la fiche, les séances, les tarifs ; copier          | `folie_event_programme`     |
-| `/folie-event/rendez-vous`              | la liste des rendez-vous                                                    | `folie_event_programme`     |
-| `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                             | `folie_event_programme` (é) |
-| `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour | `folie_event_programme`     |
-| `/folie-event/rendez-vous/:id/modifier` | modifier : l'aperçu, puis enregistrer                                       | `folie_event_programme` (é) |
-| `/folie-event/lieux`, `/themes`         | les fiches, dans un panneau ; un thème se copie vers une autre société      | `folie_event_programme`     |
-| `/folie-event/societes`                 | qui gère quelle société, une case par société                               | `folie_event_settings`      |
+| Adresse                                 | Ce qu'on y fait                                                                         | Droit                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
+| `/folie-event/evenements`               | la liste par semaine, 30 à la fois ; chercher ; créer ; publier des brouillons ensemble | `folie_event_programme`     |
+| `/folie-event/evenements/:id`           | l'état et ses passages, la fiche, les séances, les tarifs ; copier                      | `folie_event_programme`     |
+| `/folie-event/rendez-vous`              | la liste des rendez-vous                                                                | `folie_event_programme`     |
+| `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                                         | `folie_event_programme` (é) |
+| `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour             | `folie_event_programme`     |
+| `/folie-event/rendez-vous/:id/modifier` | modifier : l'aperçu, puis enregistrer                                                   | `folie_event_programme` (é) |
+| `/folie-event/lieux`, `/themes`         | les fiches, dans un panneau ; un thème se copie vers une autre société                  | `folie_event_programme`     |
+| `/folie-event/societes`                 | qui gère quelle société, une case par société                                           | `folie_event_settings`      |
 
 (é) : l'écriture. Sinon, lire ouvre l'écran, et les gestes demandent l'écriture.
 

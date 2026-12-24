@@ -37,6 +37,40 @@ export interface FolieEventEventSummaryView {
   readonly origin: FolieEventOriginView | null;
 }
 
+/** Un événement dans la liste, avec de quoi dire où il en est. */
+export interface FolieEventEventRowView extends FolieEventEventSummaryView {
+  /** Ses séances, la première d'abord ; les archivées n'y sont pas. */
+  readonly sessions: readonly FolieEventEventRowSessionView[];
+  /** Les espaces où il se tient, par nom ; vide : pas encore dit. */
+  readonly spaces: readonly string[];
+  readonly featured: boolean;
+  readonly soldOut: boolean;
+  readonly sellsAfterStart: boolean;
+}
+
+/**
+ * Ce que la liste montre : `upcoming`, tout ce qui n'est pas fini, sans date compris ;
+ * `published` et `paused`, la même chose dans cet état ; `past`, les finis. Archivés à part.
+ */
+export type FolieEventEventListView =
+  "upcoming" | "draft" | "published" | "paused" | "past" | "cancelled" | "archived";
+
+/** Une page de la liste ; `nextCursor` rend la suite, `null` à la fin. */
+export interface FolieEventEventPageView {
+  readonly items: readonly FolieEventEventRowView[];
+  readonly nextCursor: string | null;
+}
+
+export interface FolieEventEventRowSessionView {
+  readonly id: string;
+  /** ISO. */
+  readonly startsAt: string;
+  readonly endsAt: string;
+  readonly capacity: number;
+  /** Les places prises, celles gardées pendant un achat comprises. */
+  readonly taken: number;
+}
+
 /** Une séance, dans les mots de la saisie, avec ses instants. */
 export interface FolieEventSessionView {
   readonly id: string;

@@ -1,31 +1,39 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type {
-  FolieEventEventStatus,
+  FolieEventEventPageView,
+  FolieEventEventRowView,
   PublishFolieEventEventsPayload,
 } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { company, event, notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
+import {
+  company,
+  eventRow,
+  notifyDouble,
+  permissions,
+  refusal,
+  settle,
+} from '../__tests__/fixtures';
 import { EventCreatePanel } from '../event-create-panel/event-create-panel';
-import { TicketedEventsService } from '../data/ticketed-events.service';
+import { type EventListCriteria, TicketedEventsService } from '../data/ticketed-events.service';
 import { ProgrammeService } from '../data/programme.service';
+import { RecurringEventsService } from '../data/recurring-events.service';
 import { TicketedEventsPage } from './ticketed-events-page';
 
 const ROWS = [
-  event({ id: 'a', version: 1 }),
-  event({ id: 'b', version: 2 }),
-  event({ id: 'c', version: 3 }),
+  eventRow({ id: 'a', version: 1 }),
+  eventRow({ id: 'b', version: 2 }),
+  eventRow({ id: 'c', version: 3 }),
 ];
+const page = (
+  items: readonly FolieEventEventRowView[],
+  nextCursor: string | null = null,
+): FolieEventEventPageView => ({ items, nextCursor });
 
 async function render(created?: string) {
-  const list = vi.fn(
-    async (_filters: {
-      readonly status?: FolieEventEventStatus | undefined;
-      readonly legalEntityId?: string | undefined;
-    }) => ROWS,
-  );
+  const search = vi.fn(async (_criteria: EventListCriteria, _after?: string) => page(ROWS));
   const publishAll = vi.fn(async (_payload: PublishFolieEventEventsPayload) => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(created) }));
   const { notify, provider } = notifyDouble();
@@ -34,8 +42,9 @@ async function render(created?: string) {
       provideRouter([]),
       provider,
       permissions('folie_event_programme:read', 'folie_event_programme:write'),
-      { provide: TicketedEventsService, useValue: { list, publishAll } },
+      { provide: TicketedEventsService, useValue: { search, publishAll } },
       { provide: ProgrammeService, useValue: { companies: async () => [company('le_1')] } },
+      { provide: RecurringEventsService, useValue: { list: async () => [] } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });
@@ -49,7 +58,7 @@ async function render(created?: string) {
     fixture,
     page: fixture.componentInstance,
     root,
-    list,
+    search,
     publishAll,
     open,
     navigate,
@@ -58,20 +67,71 @@ async function render(created?: string) {
 }
 
 describe('TicketedEventsPage', () => {
-  it('« Tous » ne filtre ni l’état ni la société ; l’onglet et la société filtrent', async () => {
-    const { page, list } = await render();
-    expect(list).toHaveBeenCalledExactlyOnceWith({ status: undefined, legalEntityId: undefined });
-    await page.showTab('draft');
-    expect(list).toHaveBeenLastCalledWith({ status: 'draft', legalEntityId: undefined });
-    await page.showCompany('le_1');
-    expect(list).toHaveBeenLastCalledWith({ status: 'draft', legalEntityId: 'le_1' });
+  it('l’adresse dit l’onglet, la recherche et les filtres ; en changer relit et vide la sélection', async () => {
+    const { fixture, page: shown, search } = await render();
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(search.mock.lastCall?.[0]).toMatchObject({ view: 'upcoming', text: undefined });
+    shown.selected.set(new Set(['a']));
+    fixture.componentRef.setInput('onglet', 'draft');
+    fixture.componentRef.setInput('cherche', 'jeudi');
+    fixture.componentRef.setInput('societe', 'le_1');
+    await fixture.whenStable();
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(search.mock.lastCall?.[0]).toEqual({
+      view: 'draft',
+      text: 'jeudi',
+      recurringEventId: undefined,
+      legalEntityId: 'le_1',
+    });
+    expect(shown.selected().size).toBe(0);
   });
 
-  it('changer d’onglet vide la sélection', async () => {
-    const { page } = await render();
-    page.selected.set(new Set(['a']));
-    await page.showTab('draft');
-    expect(page.selected().size).toBe(0);
+  it('la suite s’ajoute sans doublon, et un échec se réessaie', async () => {
+    const { fixture, page: shown, root, search } = await render();
+    search.mockResolvedValueOnce(page(ROWS, 'curseur'));
+    await shown.reload();
+    search.mockRejectedValueOnce(new Error('réseau'));
+    await shown.follow();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-follow-failed]')).not.toBeNull();
+    search.mockResolvedValueOnce(page([eventRow({ id: 'c' }), eventRow({ id: 'd' })]));
+    await shown.follow();
+    await fixture.whenStable();
+    expect(search.mock.lastCall?.[1]).toBe('curseur');
+    expect(root.querySelector('[data-follow-failed]')).toBeNull();
+    const ids = [...root.querySelectorAll('[data-event]')].map((row) =>
+      row.getAttribute('data-event'),
+    );
+    expect(ids).toEqual(['a', 'b', 'c', 'd']);
+    // Tout est lu : rien ne repart.
+    const calls = search.mock.calls.length;
+    await shown.follow();
+    expect(search).toHaveBeenCalledTimes(calls);
+  });
+
+  it('une réponse en retard ne remplace pas la recherche suivante', async () => {
+    const { fixture, page: shown, root, search } = await render();
+    let late: (view: FolieEventEventPageView) => void = () => undefined;
+    search.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    const slow = shown.reload();
+    search.mockResolvedValueOnce(page([eventRow({ id: 'bon' })]));
+    await shown.reload();
+    late(page([eventRow({ id: 'retard' })]));
+    await slow;
+    await fixture.whenStable();
+    expect(root.querySelector('[data-event="bon"]')).not.toBeNull();
+    expect(root.querySelector('[data-event="retard"]')).toBeNull();
+  });
+
+  it('une ligne dit son remplissage et ses états', async () => {
+    const { fixture, page: shown, root, search } = await render();
+    search.mockResolvedValueOnce(page([eventRow({ soldOut: true, featured: true })]));
+    await shown.reload();
+    await fixture.whenStable();
+    const text = root.querySelector('app-fe-event-week-list')?.textContent ?? '';
+    expect(text).toContain('30 / 120 places');
+    expect(text).toContain('Complet');
+    expect(text).toContain('Mis en avant');
   });
 
   it('publie les seuls événements cochés, avec leur version', async () => {

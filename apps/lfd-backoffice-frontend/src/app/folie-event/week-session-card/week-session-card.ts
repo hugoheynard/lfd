@@ -7,7 +7,6 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonIconComponent,
@@ -16,10 +15,11 @@ import {
   FoldMeterComponent,
 } from 'fold-ng';
 
+import type { CardSession } from '../data/card-session';
 import { DoorScan } from '../data/door-scan';
 import { STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
 import { isFull, isOver, saleLabel } from '../data/session-sale';
-import { hoursOfSession } from '../data/week';
+import { hoursOfSession, shortDate } from '../data/week';
 
 /**
  * **Une soirée au calendrier** : son affiche pour la reconnaître, son heure, son remplissage,
@@ -43,7 +43,7 @@ import { hoursOfSession } from '../data/week';
 export class WeekSessionCard {
   protected readonly scan = inject(DoorScan);
 
-  readonly session = input.required<FolieEventWeekSessionView>();
+  readonly session = input.required<CardSession>();
   /** Le jour du serveur, `AAAA-MM-JJ`. */
   readonly today = input.required<string>();
   /** En millisecondes. */
@@ -51,7 +51,13 @@ export class WeekSessionCard {
   /** Une vignette à côté du texte, au lieu de l'affiche au-dessus. */
   readonly compact = input(false, { transform: booleanAttribute });
 
-  protected readonly hours = computed(() => hoursOfSession(this.session()));
+  /** Dit aussi le jour, hors d'un calendrier qui le dit déjà. */
+  readonly dated = input(false, { transform: booleanAttribute });
+
+  protected readonly hours = computed(() => {
+    const hours = hoursOfSession(this.session());
+    return this.dated() ? `${shortDate(this.session().day)}, ${hours}` : hours;
+  });
   /** En ligne, c'est le cas ordinaire : on ne le dit pas sur chaque carte. */
   protected readonly badge = computed(() => {
     const { status } = this.session();

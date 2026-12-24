@@ -85,6 +85,13 @@ main, dont le montant rendu n'est écrit nulle part. La page le dit à côté, c
 société qu'on y regarde. Il se lit sous le droit du programme : sans lui, le journal s'ouvre sans
 total.
 
+**La page « Événements »** montre les mêmes soirées par semaine, au-delà de la semaine en cours :
+30 à la fois, la suite en défilant. Les finies ont leur onglet, « Terminés ». La recherche et les
+filtres portent sur tous les événements, pas seulement sur ceux déjà affichés, et l'adresse les garde :
+revenir d'une fiche les retrouve. Le serveur choisit la page (`GET /folie-event/admin/events/search`) :
+un événement se range à sa prochaine séance, sinon à sa dernière, et le remplissage est le compte de
+« La semaine ». Les brouillons restent dans une seule table, pour en cocher plusieurs d'un geste.
+
 ## 2. La technique
 
 Code : `apps/lfd-api/src/folie-event/ticketing/dashboard/` et, au back-office,

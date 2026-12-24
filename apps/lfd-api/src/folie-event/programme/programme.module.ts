@@ -95,6 +95,7 @@ import { GetEventCardAccountsHandler } from "./event/application/get-event-card-
 import { GetPublicationGapsHandler } from "./event/application/get-publication-gaps.js";
 import { GetEventSeatsHandler } from "./event/application/get-event-seats.js";
 import { ListEventsHandler } from "./event/application/list-events.js";
+import { SearchEventsHandler } from "./event/application/search-events.js";
 import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
 import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
 import { SetBuyerRefundHoursHandler } from "./event/application/set-buyer-refund-hours.js";
@@ -111,7 +112,9 @@ import { GetPriceHistoryHandler } from "./event/application/get-price-history.js
 import { SimulateRevenueHandler } from "./event/application/simulate-revenue.js";
 import { AdminEventDeclarationsController } from "./event/http/admin-event-declarations.controller.js";
 import { AdminEventSalesController } from "./event/http/admin-event-sales.controller.js";
+import { EventSearch } from "./event/domain/ports/event-search.js";
 import { EventReader } from "./event/domain/ports/event.reader.js";
+import { PrismaEventSearch } from "./event/infrastructure/prisma-event-search.js";
 import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
 import { EventRepository } from "./event/domain/ports/event.repository.js";
 import { PrismaEventRepository } from "./event/infrastructure/prisma-event.repository.js";
@@ -204,6 +207,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     GetPublicationGapsHandler,
     GetEventSeatsHandler,
     ListEventsHandler,
+    SearchEventsHandler,
     SetEventSessionsHandler,
     SetEventTicketTypesHandler,
     SetEventPaymentHandler,
@@ -219,6 +223,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     SetEventSoldOutHandler,
     SetPartnerLogosHandler,
     { provide: EventReader, useClass: PrismaEventReader },
+    { provide: EventSearch, useClass: PrismaEventSearch },
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventNumbers, useClass: PrismaEventNumbers },
     { provide: EventSlugs, useClass: PrismaEventSlugs },

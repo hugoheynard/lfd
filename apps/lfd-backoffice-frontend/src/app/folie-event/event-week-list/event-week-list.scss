@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--fold-text-base);
+  font-weight: var(--fold-weight-bold);
+}
+
+.dates {
+  margin-inline-start: var(--fold-space-xs);
+  color: var(--fold-color-text-muted);
+  font-weight: var(--fold-weight-regular);
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+/* Une affiche est haute : on en montre le haut, là où est le titre. */
+.poster {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--fold-radius-sm);
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  color: var(--fold-color-text-muted);
+  background: var(--fold-color-surface-sunken);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-weight: var(--fold-weight-bold);
+}
+
+.minor {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}
+
+/* D'un bord à l'autre de l'écran, comme les jours de « La semaine ». */
+.cards {
+  container-type: inline-size;
+  margin: 0 calc(-1 * var(--fold-page-gutter));
+  padding: 0;
+  list-style: none;
+}

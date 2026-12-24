@@ -13,6 +13,8 @@ import { z } from "zod";
 
 import { dayFilter, idFilter } from "../../../../platform/shared/http/query-filters.js";
 import { localizedInputSchema, seenVersionSchema } from "../../shared/http/programme-payloads.js";
+import { readCursor } from "../application/event-cursor.js";
+import { EVENT_LIST_VIEWS } from "../domain/ports/event-search.js";
 import type { EventFilters } from "../domain/ports/event.reader.js";
 import { instantOf } from "../domain/value-objects/paris-moment.js";
 
@@ -32,6 +34,31 @@ export const eventListSchema = z.strictObject({
   to: dayFilter.optional(),
 });
 export type EventListQuery = z.infer<typeof eventListSchema>;
+
+const MAX_SEARCH = 100;
+
+/** La liste page par page. `after` : le `nextCursor` de la page d'avant. */
+export const eventSearchSchema = z.strictObject({
+  view: z.enum(EVENT_LIST_VIEWS).default("upcoming"),
+  legalEntityId: idFilter.optional(),
+  recurringEventId: idFilter.optional(),
+  text: z.string().trim().max(MAX_SEARCH).optional(),
+  after: z
+    .string()
+    .transform((text, context) => {
+      const cursor = readCursor(text);
+      if (cursor === null) {
+        context.addIssue({
+          code: "custom",
+          message: "curseur attendu, tel que la liste l'a rendu",
+        });
+        return z.NEVER;
+      }
+      return cursor;
+    })
+    .optional(),
+});
+export type EventSearchQuery = z.infer<typeof eventSearchSchema>;
 
 const MIDNIGHT = "00:00";
 

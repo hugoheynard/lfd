@@ -5,6 +5,7 @@ import type {
   FolieEventSessionView,
   FolieEventCalendarDayView,
   FolieEventCompanyView,
+  FolieEventEventRowView,
   FolieEventEventView,
   FolieEventGuestTicketView,
   FolieEventGuestView,
@@ -107,6 +108,39 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     featured: false,
     soldOut: false,
     partnerLogos: [],
+    ...change,
+  };
+}
+
+/** Une ligne de la liste ; les dates sont le sujet, l'heure vient du test. */
+export function eventRow(change: Partial<FolieEventEventRowView> = {}): FolieEventEventRowView {
+  return {
+    id: 'ev_1',
+    number: 'EV-0001',
+    legalEntityId: 'le_1',
+    title: { fr: 'Fondance' },
+    posterUrl: null,
+    status: 'published',
+    version: 7,
+    venue: { id: 'v_1', name: 'Les Arcs', archived: false },
+    theme: null,
+    startsAt: '2027-01-05T18:30:00.000Z',
+    sessionCount: 1,
+    capacity: 120,
+    origin: null,
+    sessions: [
+      {
+        id: 's_1',
+        startsAt: '2027-01-05T18:30:00.000Z',
+        endsAt: '2027-01-05T22:30:00.000Z',
+        capacity: 120,
+        taken: 30,
+      },
+    ],
+    spaces: [],
+    featured: false,
+    soldOut: false,
+    sellsAfterStart: false,
     ...change,
   };
 }

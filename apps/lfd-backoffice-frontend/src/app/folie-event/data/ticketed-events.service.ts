@@ -5,8 +5,8 @@ import type {
   DraftFolieEventEventPayload,
   DuplicateFolieEventEventPayload,
   FolieEventCreatedView,
-  FolieEventEventStatus,
-  FolieEventEventSummaryView,
+  FolieEventEventListView,
+  FolieEventEventPageView,
   FolieEventEventView,
   PublishFolieEventEventsPayload,
   RescheduleFolieEventSessionPayload,
@@ -25,6 +25,14 @@ import { FolieEventApi } from './folie-event-api';
 
 const EVENTS = 'events';
 
+/** Ce que la liste cherche ; un critère absent ne filtre pas. */
+export interface EventListCriteria {
+  readonly view: FolieEventEventListView;
+  readonly legalEntityId?: string | undefined;
+  readonly recurringEventId?: string | undefined;
+  readonly text?: string | undefined;
+}
+
 /** Les passages d'un état à l'autre qui ne demandent que la version vue. */
 export type EventMove = 'publish' | 'withdraw' | 'pause' | 'resume' | 'archive' | 'restore';
 
@@ -33,12 +41,9 @@ export type EventMove = 'publish' | 'withdraw' | 'pause' | 'resume' | 'archive' 
 export class TicketedEventsService {
   private readonly api = inject(FolieEventApi);
 
-  /** Sans `status` : tous, sauf les archivés. */
-  list(filters: {
-    readonly status?: FolieEventEventStatus | undefined;
-    readonly legalEntityId?: string | undefined;
-  }): Promise<readonly FolieEventEventSummaryView[]> {
-    return this.api.get([EVENTS], filters);
+  /** Une page de la liste ; `after` : le `nextCursor` de la précédente. */
+  search(criteria: EventListCriteria, after?: string): Promise<FolieEventEventPageView> {
+    return this.api.get([EVENTS, 'search'], { ...criteria, after });
   }
 
   one(id: string): Promise<FolieEventEventView> {

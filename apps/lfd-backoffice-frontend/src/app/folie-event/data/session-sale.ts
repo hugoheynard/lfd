@@ -1,16 +1,20 @@
-import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
+import type { FolieEventEventStatus, FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
 
 type Session = Pick<
   FolieEventWeekSessionView,
-  'status' | 'startsAt' | 'endsAt' | 'taken' | 'capacity' | 'soldOut' | 'sellsAfterStart'
->;
+  'startsAt' | 'endsAt' | 'taken' | 'capacity' | 'soldOut' | 'sellsAfterStart'
+> & { readonly status: FolieEventEventStatus };
 
 export function isOver({ endsAt }: Pick<Session, 'endsAt'>, now: number): boolean {
   return now >= Date.parse(endsAt);
 }
 
 /** Plus une place, ou déclaré complet par l'équipe. */
-export function isFull({ soldOut, taken, capacity }: Session): boolean {
+export function isFull({
+  soldOut,
+  taken,
+  capacity,
+}: Pick<Session, 'soldOut' | 'taken' | 'capacity'>): boolean {
   return soldOut || taken >= capacity;
 }
 

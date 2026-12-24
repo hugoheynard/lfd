@@ -38,6 +38,8 @@ const AHEAD = '0px 0px 600px 0px';
 })
 export class FeedTail {
   readonly state = input.required<FeedTailState>();
+  /** Ce que dit la fin, une fois tout lu. */
+  readonly endLabel = input('Fin du fonds');
   readonly reached = output();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

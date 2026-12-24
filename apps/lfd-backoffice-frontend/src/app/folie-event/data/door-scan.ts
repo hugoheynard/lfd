@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { GestureIntents, shownOnce } from '../../shared/gesture-intents';
 import { DoorApp } from './door-app';
 import { DoorService } from './door.service';
 import { Gesture } from './gesture';
+import type { CardSession } from './card-session';
 import { isOver } from './session-sale';
 
 /** La limite du serveur. */
@@ -24,7 +24,7 @@ export class DoorScan {
   readonly gesture = new Gesture();
 
   /** Le jour même, tant qu'elle n'est pas finie : plus tôt, on ouvrirait une porte pour rien. */
-  possible(session: FolieEventWeekSessionView, today: string, now: number): boolean {
+  possible(session: CardSession, today: string, now: number): boolean {
     const { status, day, startsAt } = session;
     return (
       this.doorApp.available &&
@@ -36,7 +36,7 @@ export class DoorScan {
   }
 
   /** Chaque départ prend un accès neuf : le code ne se remontre pas, et n'a servi à personne d'autre. */
-  async start({ sessionId }: FolieEventWeekSessionView): Promise<void> {
+  async start({ sessionId }: CardSession): Promise<void> {
     const label = this.phoneLabel();
     await this.gesture.run('La porte n’a pas pu être ouverte.', async () => {
       const { openingCode } = await shownOnce(this.intents, `${sessionId} ${label}`, (key) =>

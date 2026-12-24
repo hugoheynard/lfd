@@ -14,6 +14,8 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 /** « 4 janvier » */
 export const dayAndMonth = format({ day: 'numeric', month: 'long' });
 const shortDay = format({ day: 'numeric', month: 'short' });
+/** « jeu. 24 déc. » */
+export const shortDate = format({ weekday: 'short', day: 'numeric', month: 'short' });
 const fullDay = format({ day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Une colonne du calendrier. */
@@ -57,12 +59,21 @@ export function shortWeekLabel(weekStartsOn: string): string {
     : `${shortDay(weekStartsOn)} – ${shortDay(last)}`;
 }
 
+/** Le lundi de la semaine d'un jour `AAAA-MM-JJ`. */
+export function mondayOf(day: string): string {
+  const sinceMonday = (new Date(`${day}T00:00:00Z`).getUTCDay() + WEEK_DAYS - 1) % WEEK_DAYS;
+  return addDays(day, -sinceMonday);
+}
+
 export function shiftedWeek(weekStartsOn: string, weeks: number): string {
   return addDays(weekStartsOn, weeks * WEEK_DAYS);
 }
 
 /** « 19:30 – 23:30 », à l'heure de Paris. */
-export function hoursOfSession({ startsAt, endsAt }: FolieEventWeekSessionView): string {
+export function hoursOfSession({
+  startsAt,
+  endsAt,
+}: Pick<FolieEventWeekSessionView, 'startsAt' | 'endsAt'>): string {
   const time = (instant: string): string => instantToLocal(new Date(instant)).time;
   return `${time(startsAt)} – ${time(endsAt)}`;
 }
