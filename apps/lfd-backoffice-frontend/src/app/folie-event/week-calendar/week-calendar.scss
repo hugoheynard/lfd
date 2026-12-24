@@ -77,3 +77,37 @@
     gap: var(--fold-space-xs);
   }
 }
+
+/*
+ * Au téléphone, une soirée prend toute la bande de son jour, d'un bord à l'autre. Un jour
+ * vide ne garde qu'une ligne.
+ */
+@container (width < 40rem) {
+  .week {
+    overflow: hidden;
+  }
+
+  .day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
+  .heading {
+    padding: var(--fold-space-md);
+  }
+
+  .empty {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+
+    .heading {
+      grid-column: 1;
+      padding-block: var(--fold-space-sm);
+    }
+
+    .nothing {
+      padding-inline: var(--fold-space-md);
+    }
+  }
+}

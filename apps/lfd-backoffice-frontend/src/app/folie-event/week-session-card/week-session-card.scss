@@ -74,3 +74,38 @@
     aspect-ratio: 1;
   }
 }
+
+/* Plus large que haute dans une bande de téléphone : l'affiche y va d'un bord à l'autre. */
+@container (width < 40rem) {
+  .card {
+    padding: var(--fold-space-md);
+    border-inline: none;
+    border-block-end: none;
+    border-radius: 0;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &:not(.compact) > .poster {
+      inline-size: auto;
+      margin-inline: calc(-1 * var(--fold-space-md));
+      aspect-ratio: 16 / 9;
+      border-radius: 0;
+    }
+  }
+
+  .compact {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: var(--fold-space-md);
+  }
+
+  .hours,
+  .venue {
+    font-size: var(--fold-text-base);
+  }
+
+  .title {
+    font-size: var(--fold-text-lg);
+  }
+}
