@@ -43,6 +43,11 @@ const TICKET: TicketTemplateInput = {
   salesOpenMinutesBefore: null,
   salesCloseMinutesBefore: null,
 };
+const within = (startsOn: string, endsOn: string) => ({
+  periods: [{ startsOn, endsOn }],
+  exceptions: [],
+});
+const until = (endsOn: string) => within(PAST, endsOn);
 const SLOT: SlotInput = {
   weekdays: [4],
   startTime: "18:00",
@@ -52,8 +57,7 @@ const SLOT: SlotInput = {
 };
 const INPUT: RecurringSettingsInput = {
   title: { fr: "Les jeudis" },
-  startsOn: PAST,
-  endsOn: "2027-01-14",
+  ...within(PAST, "2027-01-14"),
   everyWeeks: 1,
   slots: [SLOT],
   opensMinutesBefore: null,
@@ -83,9 +87,9 @@ function declare(
 
 describe("RecurringEvent — les réglages", () => {
   it.each<[string, Partial<RecurringSettingsInput>]>([
-    ["une fin avant le début", { endsOn: "2026-12-02" }],
-    ["un jour qui n'existe pas", { endsOn: "2027-02-30" }],
-    ["plus de 366 jours", { endsOn: "2027-12-04" }],
+    ["une fin avant le début", until("2026-12-02")],
+    ["un jour qui n'existe pas", until("2027-02-30")],
+    ["plus de 366 jours", until("2027-12-04")],
     ["une cadence nulle", { everyWeeks: 0 }],
     ["une cadence de cinq semaines", { everyWeeks: 5 }],
     ["une cadence à virgule", { everyWeeks: 1.5 }],
@@ -100,7 +104,7 @@ describe("RecurringEvent — les réglages", () => {
   });
 
   it("366 jours tiennent ; séances et tarifs suivent les règles d'un événement", () => {
-    expect(declare({ endsOn: "2027-12-03" }).title).toBe("Les jeudis");
+    expect(declare(until("2027-12-03")).title).toBe("Les jeudis");
     expect(() => declare({ slots: [{ ...SLOT, capacity: 0 }] })).toThrow(InvalidSessionError);
     expect(() => declare({ ticketTypes: [{ ...TICKET, priceCents: -1 }] })).toThrow(
       InvalidTicketTypeError,
@@ -158,9 +162,9 @@ describe("RecurringEvent — le calendrier", () => {
 
   it("320 dates au plus, à la création, en changeant comme en ajoutant", () => {
     const daily = { ...SLOT, weekdays: [1, 2, 3, 4, 5, 6, 7] };
-    const all = { endsOn: "2027-12-03", slots: [daily] };
+    const all = { ...until("2027-12-03"), slots: [daily] };
     expect(() => declare(all)).toThrow(TooManyDaysError);
-    const recurring = declare({ ...all, endsOn: "2027-10-18" });
+    const recurring = declare({ ...all, ...until("2027-10-18") });
     expect(recurring.calendar()).toHaveLength(320);
     const wider = { ...INPUT, ...all, slots: [{ ...daily, id: "n1" }] };
     const choices = { venue: VENUE, rotations: [THEMES] };
@@ -256,7 +260,7 @@ describe("RecurringEvent — le changer", () => {
     const recurring = declare();
     recurring.add(at(SATURDAY), seen(1));
     recurring.skip(at(SATURDAY), seen(2));
-    change(recurring, { endsOn: NEXT }, 3);
+    change(recurring, until(NEXT), 3);
     expect(recurring.knows(at(SATURDAY))).toBe(false);
     change(recurring, {}, 4);
     expect(recurring.planned(at(SATURDAY))).toMatchObject({ added: true, skipped: true });
@@ -267,7 +271,7 @@ describe("RecurringEvent — plusieurs créneaux", () => {
   // Folie Cycling : tous les soirs de semaine, et le mercredi matin.
   const EVENING: SlotInput = { ...SLOT, weekdays: [5, 1, 2, 3, 4], startTime: "17:30" };
   const MORNING: SlotInput = { ...SLOT, weekdays: [3], startTime: "09:30" };
-  const WEEK = { startsOn: "2026-12-14", endsOn: "2026-12-20" };
+  const WEEK = within("2026-12-14", "2026-12-20");
   const two = { venue: VENUE, rotations: [[choice("soir")], [choice("matin")]] };
   const cycling = () => declare({ ...WEEK, slots: [EVENING, MORNING] }, two);
 
@@ -423,5 +427,39 @@ describe("RecurringEvent — ce que le public voit", () => {
       posterUrl: "club.jpg",
       slots: [{ posterUrl: "neuve.jpg" }, { posterUrl: null }],
     });
+  });
+});
+
+describe("RecurringEvent — périodes et exceptions", () => {
+  const range = (startsOn: string, endsOn = startsOn) => ({ startsOn, endsOn });
+
+  it("refuse ce qui ne se lit pas : aucune période, un chevauchement, une exception à l'envers", () => {
+    const refused = [
+      { periods: [] },
+      { periods: [range("2027-01-01", "2027-01-31"), range("2027-01-31", "2027-02-10")] },
+      { periods: [range("2027-01-01"), range("2028-01-02")] },
+      { periods: Array.from({ length: 13 }, (_, i) => range(`2027-01-${String(i + 10)}`)) },
+      { exceptions: [range("2027-01-05", "2027-01-04")] },
+      { exceptions: Array.from({ length: 61 }, () => range("2027-01-05")) },
+    ];
+    for (const over of refused) {
+      expect(() => declare(over)).toThrow(InvalidRecurringSettingsError);
+    }
+    expect(() => declare({ periods: [range("2027-01-01"), range("2027-01-02")] })).not.toThrow();
+  });
+
+  it("dit le changement en mots, et refuse un jour ajouté dans une exception", () => {
+    const recurring = declare();
+    const over = { exceptions: [range("2027-01-07", "2027-01-10")] };
+    const changes = recurring.change(
+      { ...INPUT, ...over, slots: [{ ...SLOT, id: "n1" }] },
+      { venue: VENUE, rotations: [THEMES] },
+      () => "neuf",
+      1,
+    );
+    expect(changes).toMatchObject({
+      exceptions: { from: [], to: ["du 2027-01-07 au 2027-01-10"] },
+    });
+    expect(() => recurring.add(at("2027-01-08"), seen(2))).toThrow(DayOutOfPeriodError);
   });
 });

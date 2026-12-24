@@ -37,7 +37,7 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { dayNotes, dayState, daysToPrepare } from '../data/calendar-day';
 import { Gesture } from '../data/gesture';
-import { choiceLabel, dayLabel, slotsLabel, weekdaysLabel } from '../data/labels';
+import { choiceLabel, dayLabel, periodsLabel, slotsLabel, weekdaysLabel } from '../data/labels';
 import { RecurringEventsService } from '../data/recurring-events.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventSpacesCard } from '../event-spaces-card/event-spaces-card';
@@ -116,7 +116,7 @@ export class RecurringCalendarPage {
     return recurring === null
       ? ''
       : `${slotsLabel(recurring.slots, recurring.everyWeeks)}, ` +
-          `du ${dayLabel(recurring.startsOn)} au ${dayLabel(recurring.endsOn)} · ${choiceLabel(recurring.venue)}`;
+          `${periodsLabel(recurring)} · ${choiceLabel(recurring.venue)}`;
   });
   /** Seuls les brouillons cochés partent ; le reste de la sélection ne compte pas. */
   readonly publishable = computed(() =>

@@ -53,10 +53,18 @@ import type {
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
-/** Quand il revient : la période, et toutes les combien de semaines depuis son premier jour. */
-export interface FolieEventRecurringPeriod {
+/** Des jours qui se suivent, bornes comprises ; un seul jour quand elles sont égales. */
+export interface FolieEventDayRange {
   readonly startsOn: string;
   readonly endsOn: string;
+}
+
+/** Quand il revient : ses périodes, sauf ses exceptions, et toutes les combien de semaines. */
+export interface FolieEventRecurringPeriod {
+  /** Une au moins, dans l'ordre, sans chevauchement. */
+  readonly periods: readonly FolieEventDayRange[];
+  /** Les jours où il ne revient pas, une fermeture par exemple. */
+  readonly exceptions: readonly FolieEventDayRange[];
   /** De 1 à 4. */
   readonly everyWeeks: number;
   /** Quand la page de chaque date s'ouvre ; `null` : dès sa publication. */
@@ -138,7 +146,8 @@ export interface FolieEventTicketTemplateView extends Omit<
   readonly hidden: boolean;
 }
 
-export interface FolieEventRecurringEventSummaryView extends FolieEventRecurringPeriod {
+export interface FolieEventRecurringEventSummaryView
+  extends FolieEventRecurringPeriod, FolieEventDayRange {
   readonly id: string;
   readonly legalEntityId: string;
   readonly title: FolieEventText;

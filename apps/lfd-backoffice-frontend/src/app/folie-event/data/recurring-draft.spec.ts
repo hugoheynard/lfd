@@ -16,8 +16,7 @@ const COMPLETE: RecurringDraft = {
   ...NEW_RECURRING,
   title: { fr: ' Jeudis ', en: '' },
   venueId: 'v_1',
-  startsOn: '2030-01-03',
-  endsOn: '2030-03-28',
+  periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
   slots: [SLOT],
 };
 
@@ -31,8 +30,9 @@ describe('recurring-draft', () => {
     const missing: readonly Partial<RecurringDraft>[] = [
       { title: { fr: '  ', en: 'Thursdays' } },
       { venueId: null },
-      { startsOn: '' },
-      { endsOn: '' },
+      { periods: [] },
+      { periods: [{ startsOn: '2030-01-03', endsOn: '' }] },
+      { exceptions: [{ startsOn: '', endsOn: '2030-01-04' }] },
       { slots: [] },
       { slots: [{ ...SLOT, weekdays: [] }] },
       { slots: [{ ...SLOT, startTime: '' }] },
@@ -74,8 +74,8 @@ describe('recurring-draft', () => {
       posterUrl: null,
       text: null,
       venueId: 'v_1',
-      startsOn: '2030-01-03',
-      endsOn: '2030-03-28',
+      periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
+      exceptions: [],
       everyWeeks: 1,
       slots: [
         {
@@ -119,6 +119,18 @@ describe('recurring-draft', () => {
     });
   });
 
+  it('un « sauf » sans dernier jour ne dure qu’un jour, et se relit de même', () => {
+    const plan = planOf(
+      { ...COMPLETE, exceptions: [{ startsOn: '2030-02-07', endsOn: '' }] },
+      null,
+    );
+    const exceptions = [{ startsOn: '2030-02-07', endsOn: '2030-02-07' }];
+    expect(plan?.exceptions).toEqual(exceptions);
+    expect(recurringDraftOf({ ...recurring(), exceptions }).exceptions).toEqual([
+      { startsOn: '2030-02-07', endsOn: '' },
+    ]);
+  });
+
   it('le nom, le texte et l’affiche d’un créneau font l’aller-retour ; vidés, ils partent à null', () => {
     const view = recurring();
     const own = {
@@ -145,8 +157,8 @@ describe('recurring-draft', () => {
       posterUrl: null,
       text: null,
       venueId: 'v_1',
-      startsOn: view.startsOn,
-      endsOn: view.endsOn,
+      periods: view.periods,
+      exceptions: [],
       everyWeeks: 1,
       slots: [
         {

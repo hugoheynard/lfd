@@ -383,8 +383,8 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
       legalEntityId: arcs,
       title: { fr: "Les jeudis" },
       venueId: await venue(arcs),
-      startsOn: first,
-      endsOn: addDays(first, 7),
+      periods: [{ startsOn: first, endsOn: addDays(first, 7) }],
+      exceptions: [],
       everyWeeks: 1,
       slots: [
         {
@@ -436,7 +436,7 @@ describe("Folie Event — un rendez-vous recopie le prix sur ses dates (plan-e4,
     expect(full).toMatchObject({ vatRatePercent: 20, floorCents: 1500, hidden: false });
 
     // Un tarif s'ajoute devant, le taux change : les dates suivent, « Plein » reste le même.
-    const { venue: held, slots, version, ...settings } = view;
+    const { venue: held, slots, version, startsOn: _first, endsOn: _last, ...settings } = view;
     const { id: _id, legalEntityId: _company, ...plan } = settings;
     const body = {
       ...plan,

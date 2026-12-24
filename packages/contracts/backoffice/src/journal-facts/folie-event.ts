@@ -229,6 +229,9 @@ export const FOLIE_EVENT_FACTS = {
       venue: z.string().nullable(),
       startsOn: day(),
       endsOn: day(),
+      /** En mots : « du 2026-12-19 au 2027-01-03 ». */
+      periods: z.string().nullable(),
+      exceptions: z.string().nullable(),
       everyWeeks: count(),
       /** En mots : le nom, les jours, l'heure et la jauge de chacun. */
       slots: z.string().nullable(),

@@ -89,8 +89,8 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         legalEntityId,
         title: { fr: "Les jeudis" },
         venueId: jsonBody<{ id: string }>(venue).id,
-        startsOn: today,
-        endsOn: addDays(today, 30),
+        periods: [{ startsOn: today, endsOn: addDays(today, 30) }],
+        exceptions: [],
         everyWeeks: 1,
         slots: [
           {

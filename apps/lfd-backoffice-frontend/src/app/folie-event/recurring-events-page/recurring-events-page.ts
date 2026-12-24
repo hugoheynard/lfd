@@ -62,7 +62,9 @@ export class RecurringEventsPage {
     {
       key: 'period',
       label: 'Période',
-      value: (row) => `${dayLabel(row.startsOn)} → ${dayLabel(row.endsOn)}`,
+      value: ({ startsOn, endsOn, periods }) =>
+        `${dayLabel(startsOn)} → ${dayLabel(endsOn)}` +
+        (periods.length === 1 ? '' : `, en ${String(periods.length)} périodes`),
     },
     { key: 'venue', label: 'Lieu', value: (row) => choiceLabel(row.venue) },
     {

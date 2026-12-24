@@ -17,6 +17,7 @@ import {
   type Occurrence,
   type PlannedDay,
 } from "../services/recurring-calendar.js";
+import { holdsDay, isCalendarDay, sayRange } from "./recurring-periods.js";
 import {
   checkedPlan,
   planChanges,
@@ -24,11 +25,7 @@ import {
   type RecurringChoices,
   type RecurringPlan,
 } from "./recurring-plan.js";
-import {
-  isCalendarDay,
-  type RecurringSettings,
-  type RecurringSettingsInput,
-} from "./recurring-settings.js";
+import { type RecurringSettings, type RecurringSettingsInput } from "./recurring-settings.js";
 import type { RecurringSlot } from "./recurring-slots.js";
 
 export interface RecurringEventIdentity {
@@ -162,13 +159,12 @@ export class RecurringEvent {
   }
 
   /**
-   * Ajoute un jour hors cadence, dans la période. `false` : déjà ajouté.
+   * Ajoute un jour hors cadence, dans une période et hors de ses exceptions. `false` : déjà ajouté.
    *
    * @throws {DayAlreadyPlannedError} la cadence le prévoit, ou il a été sauté.
    */
   add(at: Occurrence, seen: SeenCalendar): boolean {
     const { day, slotId } = at;
-    const { startsOn, endsOn } = this.settings;
     const slot = this.slot(slotId);
     if (slot === null) {
       throw new UnknownSlotError();
@@ -187,8 +183,8 @@ export class RecurringEvent {
       throw new DayAlreadyPlannedError(day, twin.skipped);
     }
     this.assertChangeable(day, seen);
-    if (!isCalendarDay(day) || day < startsOn || day > endsOn) {
-      throw new DayOutOfPeriodError(day, startsOn, endsOn);
+    if (!isCalendarDay(day) || !holdsDay(this.settings, day)) {
+      throw new DayOutOfPeriodError(day, this.settings.periods.map(sayRange));
     }
     if (calendar.length >= MAX_DAYS) {
       throw new TooManyDaysError(MAX_DAYS);

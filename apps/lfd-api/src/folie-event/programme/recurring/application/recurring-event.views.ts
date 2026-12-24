@@ -23,8 +23,8 @@ export function recurringSummaryView({
   themes,
 }: RecurringEventRecord): FolieEventRecurringEventSummaryView {
   const { id, legalEntityId, title, startsOn, endsOn, everyWeeks, version } = recurring;
-  const { opensMinutesBefore } = recurring;
-  const period = { startsOn, endsOn, everyWeeks, opensMinutesBefore };
+  const { periods, exceptions, opensMinutesBefore } = recurring;
+  const period = { startsOn, endsOn, periods, exceptions, everyWeeks, opensMinutesBefore };
   const slots = recurring.slots.map(({ rotation, ...slot }) => ({
     ...slot,
     rotation: rotation.flatMap((themeId) => themes.get(themeId) ?? []),

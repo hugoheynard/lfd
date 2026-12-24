@@ -64,7 +64,16 @@ export class RecurringChoiceReader {
 
   /** Les mêmes changements, le lieu et les thèmes dits par leur nom. */
   async named(
-    { venueId, slots, slotTexts, rotation, ticketTypes, ...changes }: PlanChanges,
+    {
+      venueId,
+      periods,
+      exceptions,
+      slots,
+      slotTexts,
+      rotation,
+      ticketTypes,
+      ...changes
+    }: PlanChanges,
     scope: CompanyScope,
   ): Promise<Readonly<Record<string, unknown>>> {
     const venueName = async (id: string) => (await this.choices.venue(id, scope))?.name ?? null;
@@ -88,6 +97,17 @@ export class RecurringChoiceReader {
       ...(slots === undefined
         ? {}
         : { slots: { from: listed(slots.from, " ; "), to: listed(slots.to, " ; ") } }),
+      ...(periods === undefined
+        ? {}
+        : { periods: { from: listed(periods.from, ", "), to: listed(periods.to, ", ") } }),
+      ...(exceptions === undefined
+        ? {}
+        : {
+            exceptions: {
+              from: listed(exceptions.from, ", "),
+              to: listed(exceptions.to, ", "),
+            },
+          }),
       ...(slotTexts === undefined
         ? {}
         : {

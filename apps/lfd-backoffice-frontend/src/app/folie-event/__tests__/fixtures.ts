@@ -158,6 +158,8 @@ export function recurring(
     version: 4,
     startsOn: '2030-01-03',
     endsOn: '2030-03-28',
+    periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
+    exceptions: [],
     everyWeeks: 1,
     slots: [
       {

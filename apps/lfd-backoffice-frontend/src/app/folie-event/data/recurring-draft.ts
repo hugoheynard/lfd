@@ -1,4 +1,5 @@
 import type {
+  FolieEventDayRange,
   FolieEventPaymentSettings,
   FolieEventRecurringEventView,
   FolieEventRecurringPlan,
@@ -49,8 +50,10 @@ export interface RecurringDraft {
   readonly posterUrl: string | null;
   readonly text: TextDraft;
   readonly venueId: string | null;
-  readonly startsOn: string;
-  readonly endsOn: string;
+  /** Une au moins ; un jour vide n'est pas encore choisi. */
+  readonly periods: readonly FolieEventDayRange[];
+  /** Sans dernier jour, l'exception ne dure qu'un jour. */
+  readonly exceptions: readonly FolieEventDayRange[];
   readonly everyWeeks: number;
   /** Un au moins. */
   readonly slots: readonly SlotDraft[];
@@ -96,8 +99,8 @@ export const NEW_RECURRING: RecurringDraft = {
   posterUrl: null,
   text: EMPTY_TEXT,
   venueId: null,
-  startsOn: '',
-  endsOn: '',
+  periods: [{ startsOn: '', endsOn: '' }],
+  exceptions: [],
   everyWeeks: 1,
   slots: [NEW_SLOT],
   pageDaysBefore: null,
@@ -115,8 +118,11 @@ export function recurringDraftOf(view: FolieEventRecurringEventView): RecurringD
     posterUrl: view.posterUrl,
     text: textDraftOf(view.text),
     venueId: view.venue.id,
-    startsOn: view.startsOn,
-    endsOn: view.endsOn,
+    periods: view.periods,
+    exceptions: view.exceptions.map(({ startsOn, endsOn }) => ({
+      startsOn,
+      endsOn: endsOn === startsOn ? '' : endsOn,
+    })),
     everyWeeks: view.everyWeeks,
     slots: view.slots.map((slot) => ({
       id: slot.id,
@@ -159,13 +165,12 @@ export function incompleteParts(
   draft: RecurringDraft,
   saved: FolieEventPaymentSettings | null,
 ): ReadonlySet<RecurringPart> {
-  const { title, venueId, startsOn, endsOn, slots, tickets, payment } = draft;
+  const { title, venueId, periods, exceptions, slots, tickets, payment } = draft;
   const parts: readonly (readonly [RecurringPart, boolean])[] = [
     ['evenement', title.fr.trim() === '' || venueId === null],
     [
       'creneaux',
-      startsOn === '' ||
-        endsOn === '' ||
+      rangesOf(periods, exceptions) === null ||
         slots.length === 0 ||
         slots.some((s) => slotOf(s) === null),
     ],
@@ -186,17 +191,19 @@ export function planOf(
   draft: RecurringDraft,
   saved: FolieEventPaymentSettings | null,
 ): FolieEventRecurringPlan | null {
-  const { venueId, startsOn, endsOn, everyWeeks } = draft;
+  const { venueId, everyWeeks } = draft;
+  const ranges = rangesOf(draft.periods, draft.exceptions);
   const slots = draft.slots.flatMap((slot) => slotOf(slot) ?? []);
   const payment = paymentSettingsOf(draft.payment, saved);
   const ticketTypes = draft.tickets.flatMap((ticket) => templateOf(ticket) ?? []);
   if (
     venueId === null ||
+    ranges === null ||
     slots.length === 0 ||
     slots.length < draft.slots.length ||
     payment === null ||
     ticketTypes.length < draft.tickets.length ||
-    [draft.title.fr.trim(), startsOn, endsOn].includes('')
+    draft.title.fr.trim() === ''
   ) {
     return null;
   }
@@ -205,8 +212,7 @@ export function planOf(
     posterUrl: draft.posterUrl,
     text: optionalTextOf(draft.text),
     venueId,
-    startsOn,
-    endsOn,
+    ...ranges,
     everyWeeks,
     slots,
     opensMinutesBefore: minutesFromDays(draft.pageDaysBefore),
@@ -217,6 +223,26 @@ export function planOf(
     ticketTypes,
     payment,
   };
+}
+
+/** `null` : il manque un jour à une plage. */
+function rangesOf(
+  periods: readonly FolieEventDayRange[],
+  exceptions: readonly FolieEventDayRange[],
+): Pick<FolieEventRecurringPlan, 'periods' | 'exceptions'> | null {
+  const missing =
+    periods.length === 0 ||
+    periods.some(({ startsOn, endsOn }) => startsOn === '' || endsOn === '') ||
+    exceptions.some(({ startsOn }) => startsOn === '');
+  return missing
+    ? null
+    : {
+        periods,
+        exceptions: exceptions.map(({ startsOn, endsOn }) => ({
+          startsOn,
+          endsOn: endsOn === '' ? startsOn : endsOn,
+        })),
+      };
 }
 
 function slotOf(draft: SlotDraft): FolieEventRecurringSlotInput | null {

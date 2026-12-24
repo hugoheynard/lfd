@@ -2,6 +2,7 @@ import { assertSelectable, type Choice } from "../../../event/domain/entities/ev
 import { samePayment, sayPayment } from "../../../event/domain/entities/event-payment.js";
 import { sameText, type LocalizedText } from "../../../shared/domain/localized-text.js";
 import { InvalidRecurringSettingsError } from "../errors/recurring-errors.js";
+import { sayRange } from "./recurring-periods.js";
 import {
   checkedSettings,
   sayTemplate,
@@ -24,8 +25,6 @@ export interface RecurringChoices {
 type Change<T> = { readonly from: T; readonly to: T };
 type Plain = Pick<
   RecurringSettings,
-  | "startsOn"
-  | "endsOn"
   | "everyWeeks"
   | "opensMinutesBefore"
   | "minimumAge"
@@ -34,12 +33,14 @@ type Plain = Pick<
   | "sellsAfterStart"
 >;
 
-/** Ce qui a changé. Les créneaux et les tarifs se disent en mots, le lieu et les thèmes par identifiant. */
+/** Ce qui a changé. Les périodes, les créneaux et les tarifs se disent en mots, le lieu et les thèmes par identifiant. */
 export type PlanChanges = { readonly [K in keyof Plain]?: Change<Plain[K]> } & {
   readonly title?: Change<LocalizedText>;
   readonly text?: Change<LocalizedText | null>;
   readonly entryConditions?: Change<LocalizedText | null>;
   readonly venueId?: Change<string>;
+  readonly periods?: Change<readonly string[]>;
+  readonly exceptions?: Change<readonly string[]>;
   readonly slots?: Change<readonly string[]>;
   /** Les textes propres aux créneaux. */
   readonly slotTexts?: Change<readonly string[]>;
@@ -55,8 +56,8 @@ const MAX_ROTATION = 60;
  * créneau ne parle que de ses dates : `slotsRecopied` dit lesquels.
  */
 const CALENDAR_ONLY: ReadonlySet<string> = new Set<keyof PlanChanges>([
-  "startsOn",
-  "endsOn",
+  "periods",
+  "exceptions",
   "everyWeeks",
   "slots",
   "slotTexts",
@@ -103,8 +104,8 @@ export function planChanges(from: RecurringPlan, to: RecurringPlan): PlanChanges
   const templates = [a.ticketTypes.map(sayTemplate), b.ticketTypes.map(sayTemplate)] as const;
   const changes: PlanChanges = {
     ...(sameText(a.title, b.title) ? {} : { title: { from: a.title, to: b.title } }),
-    ...plainChange("startsOn", a, b),
-    ...plainChange("endsOn", a, b),
+    ...rangesChange("periods", a, b),
+    ...rangesChange("exceptions", a, b),
     ...plainChange("everyWeeks", a, b),
     ...plainChange("opensMinutesBefore", a, b),
     ...plainChange("minimumAge", a, b),
@@ -142,6 +143,15 @@ export function slotsRecopied(
       return was === undefined || copiesTheSame(was, slot) ? [] : [slot.id];
     }),
   );
+}
+
+function rangesChange(
+  key: "periods" | "exceptions",
+  from: RecurringSettings,
+  to: RecurringSettings,
+): Pick<PlanChanges, "periods" | "exceptions"> {
+  const said = [from[key].map(sayRange), to[key].map(sayRange)] as const;
+  return sameList(...said) ? {} : { [key]: { from: said[0], to: said[1] } };
 }
 
 function slotChanges(

@@ -4,7 +4,6 @@ import {
   FoldButtonComponent,
   FoldCardComponent,
   FoldCheckboxComponent,
-  FoldDateComponent,
   FoldElementTitleComponent,
   FoldInlineConfirmComponent,
   FoldInputComponent,
@@ -28,6 +27,7 @@ import {
 } from '../data/recurring-draft';
 import type { CardAccounts } from '../data/card-accounts';
 import { amountErrors, rateErrors } from '../data/sale-draft';
+import { DayRanges } from '../day-ranges/day-ranges';
 import { PaymentFields } from '../payment-fields/payment-fields';
 import { PosterField } from '../poster-field/poster-field';
 import { RecurringSlots } from '../recurring-slots/recurring-slots';
@@ -59,10 +59,10 @@ const CADENCES = [
   selector: 'app-fe-recurring-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DayRanges,
     FoldButtonComponent,
     FoldCardComponent,
     FoldCheckboxComponent,
-    FoldDateComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
     FoldInputComponent,
@@ -113,14 +113,13 @@ export class RecurringForm {
   }
 
   /** Le seul créneau encore sans jour prend celui de la première date. */
-  startOn(startsOn: string): void {
+  setPeriods(periods: RecurringDraft['periods']): void {
     const [slot, ...others] = this.draft().slots;
+    const first = periods[0]?.startsOn ?? '';
     const untouched = slot !== undefined && others.length === 0 && slot.weekdays.length === 0;
     this.set({
-      startsOn,
-      ...(untouched && startsOn !== ''
-        ? { slots: [{ ...slot, weekdays: [weekdayOf(startsOn)] }] }
-        : {}),
+      periods,
+      ...(untouched && first !== '' ? { slots: [{ ...slot, weekdays: [weekdayOf(first)] }] } : {}),
     });
   }
 

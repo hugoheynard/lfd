@@ -18,7 +18,7 @@ flowchart LR
   C --> D3["lundi 4 janvier, au soir"]
 ```
 
-- **Commun** : titre, texte, affiche, société, lieu, espaces, période, « toutes les N semaines »,
+- **Commun** : titre, texte, affiche, société, lieu, espaces, périodes et exceptions, « toutes les N semaines »,
   ouverture de la page, âge, conditions, plan de table, vente en cours de route, tarifs, encaissement.
 - **Propre au créneau** : jours, heure, durée, portes, places ; au choix, nom, texte, affiche et thèmes.
 - **Une date montre** le thème de sa semaine, sinon son créneau, sinon l'événement récurrent. L'affiche
@@ -29,6 +29,18 @@ flowchart LR
 
 Les thèmes servent à alterner : une semaine disco, une semaine années 80. Pour une seule affiche, on la
 pose sur l'événement récurrent.
+
+## Quand : des périodes, sauf…
+
+Un événement récurrent a **une ou plusieurs périodes**, qui s'enchaînent : les vacances de Noël, puis celles de
+février. On en retire des **exceptions** : « sauf le 1ᵉʳ janvier », « sauf du 10 au 15 janvier ».
+
+- Entre deux périodes et pendant une exception, il n'a pas lieu : aucune date n'y est prévue, ni ajoutée.
+- « Toutes les 2 semaines » et la suite des thèmes **continuent** d'une période à l'autre.
+- Ajouter une exception se comporte comme raccourcir la période : les brouillons intacts s'écartent, une date
+  publiée ou retouchée bloque le changement.
+- Pour un seul cours annulé un seul jour, on **saute** le jour dans le calendrier : l'exception vaut pour tous
+  les créneaux.
 
 **L'écran demande un début et une fin**, pas une durée : « 09:30 → 10:15 », et « 45 min » se lit dessous.
 Une fin qui ne suit pas le début est le lendemain.
@@ -57,12 +69,14 @@ date dans `services/date-content.ts`.
   même heure**, un jour ajouté à la main compris.
 - Le calendrier rend des **occurrences** `(créneau, jour)`. Sauter, reprendre, ajouter ou imposer un thème
   vise une occurrence : sauter le cours du matin laisse celui du soir.
-- **Les semaines se comptent du lundi de la semaine de `startsOn`** : avec « toutes les 2 semaines », tous
+- **Les semaines se comptent du lundi de la semaine de `startsOn`**, le premier jour de la première période : avec « toutes les 2 semaines », tous
   les créneaux tombent la même semaine.
 - L'API garde une durée en minutes ; `data/end-time.ts`, au back-office, la traduit. Une séance datée se compte
   en minutes réelles, changement d'heure compris. Un créneau, qui a plusieurs jours, se compte en journées de
   24 heures : la date qui passe la nuit du changement d'heure finit une heure plus tôt ou plus tard, et se
   corrige sur sa propre fiche.
+- De une à douze périodes, sans chevauchement (`entities/recurring-periods.ts`), sur 366 jours du premier au
+  dernier ; soixante exceptions au plus.
 - 320 dates au plus. Les quotas des tarifs se jugent contre la plus petite jauge.
 - Un envoi qui ne parle ni du nom, ni du texte, ni de l'affiche les garde ; `null` les efface.
 - Une date garde la copie de son thème quand le thème ne change pas. Sans thème, son affiche et son texte
@@ -76,8 +90,11 @@ date dans `services/date-content.ts`.
 retiré s'archive et lâche son affiche. Le verrou est la ligne `recurring_event` : aucun geste ne verrouille
 un créneau seul. En base : au moins un jour par créneau, et l'origine d'une date ne change pas.
 
-Migrations : `20270103220000` (les créneaux, avec un créneau repris par événement récurrent) et
-`20270103230000` (nom, texte et affiche).
+`recurring_event` garde les périodes et les exceptions en JSON (`periods`, `exceptions`) ; `starts_on` et
+`ends_on` sont le premier et le dernier jour de l'ensemble.
+
+Migrations : `20270103220000` (les créneaux, avec un créneau repris par événement récurrent),
+`20270103230000` (nom, texte et affiche) et `20270103240000` (périodes et exceptions).
 
 ## Les images
 

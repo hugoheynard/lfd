@@ -3014,6 +3014,7 @@ export type {
   FolieEventRecurringPreviewView,
   FolieEventRecurringLook,
   FolieEventRecurringLookInput,
+  FolieEventDayRange,
   FolieEventRecurringPeriod,
   FolieEventRecurringSlot,
   FolieEventRecurringSlotInput,

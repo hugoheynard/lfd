@@ -667,6 +667,8 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   'folie_event_recurring_event.changed': {
     startTime: 'Heure de début',
     slots: 'Créneaux',
+    periods: 'Périodes',
+    exceptions: 'Exceptions',
     slotTexts: 'Textes des créneaux',
   },
   'folie_event_recurring_event.day_skipped': { startTime: 'Heure' },

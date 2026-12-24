@@ -319,8 +319,13 @@ model FolieEventRecurringEvent {
   venueId            String                          @map("venue_id")
   /// `{ fr, en? }`
   title              Json
+  /// Le premier et le dernier jour de toutes les périodes.
   startsOn           DateTime                        @map("starts_on") @db.Date
   endsOn             DateTime                        @map("ends_on") @db.Date
+  /// `[{ startsOn, endsOn }]`, une au moins, dans l'ordre, sans chevauchement.
+  periods            Json
+  /// `[{ startsOn, endsOn }]` : les jours où il ne revient pas.
+  exceptions         Json                            @default("[]")
   /// De 1 à 4.
   everyWeeks         Int                             @map("every_weeks")
   /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.

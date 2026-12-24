@@ -3,6 +3,7 @@ import type {
   FolieEventDateReason,
   FolieEventEventStatus,
   FolieEventNamedChoice,
+  FolieEventRecurringPeriod,
 } from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
@@ -30,6 +31,28 @@ const atNoon = (day: string): Date => new Date(`${day}T12:00:00.000Z`);
 /** « jeu. 17 déc. 2026 ». */
 export function dayLabel(day: string): string {
   return DAY.format(atNoon(day));
+}
+
+/**
+ * « du jeu. 19 déc. 2030 au ven. 3 janv. 2031, puis du … », et ses exceptions en nombre : le
+ * calendrier les montre.
+ */
+export function periodsLabel({
+  periods,
+  exceptions,
+}: Pick<FolieEventRecurringPeriod, 'periods' | 'exceptions'>): string {
+  const said = periods.map(({ startsOn, endsOn }) =>
+    startsOn === endsOn
+      ? `le ${dayLabel(startsOn)}`
+      : `du ${dayLabel(startsOn)} au ${dayLabel(endsOn)}`,
+  );
+  const except =
+    exceptions.length === 0
+      ? ''
+      : exceptions.length === 1
+        ? ', sauf une exception'
+        : `, sauf ${String(exceptions.length)} exceptions`;
+  return `${said.join(', puis ')}${except}`;
 }
 
 /** « jeudi ». */

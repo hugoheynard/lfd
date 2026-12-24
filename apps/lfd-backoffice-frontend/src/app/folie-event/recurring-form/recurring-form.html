@@ -73,20 +73,23 @@
     <fold-card>
       <div class="content">
         <fold-element-title variant="title" title="Quand" [subtitle]="said()" />
+        <app-fe-day-ranges
+          name="Période"
+          addLabel="Ajouter une période"
+          required
+          [ranges]="draft().periods"
+          (rangesChange)="setPeriods($event)"
+          data-periods
+        />
+        <app-fe-day-ranges
+          name="Exception"
+          addLabel="Ajouter un « sauf »"
+          lastDayOptional
+          [ranges]="draft().exceptions"
+          (rangesChange)="set({ exceptions: $event })"
+          data-exceptions
+        />
         <div class="row">
-          <fold-date
-            label="Du"
-            required
-            [value]="draft().startsOn"
-            (valueChange)="startOn($event)"
-          />
-          <fold-date
-            label="Jusqu’au"
-            hint="366 jours au plus."
-            required
-            [value]="draft().endsOn"
-            (valueChange)="set({ endsOn: $event })"
-          />
           <fold-listbox
             label="Revient"
             [options]="cadences"

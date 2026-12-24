@@ -24,8 +24,8 @@ const PAYMENT = {
 };
 const INPUT: RecurringSettingsInput = {
   title: { fr: "Les jeudis" },
-  startsOn: FIRST,
-  endsOn: "2027-01-14",
+  periods: [{ startsOn: FIRST, endsOn: "2027-01-14" }],
+  exceptions: [],
   everyWeeks: 1,
   slots: [
     {

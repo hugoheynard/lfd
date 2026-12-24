@@ -328,8 +328,8 @@ async function twoThursdays(): Promise<readonly [ReadyEvent, ReadyEvent]> {
       legalEntityId: arcs,
       title: { fr: "Les jeudis" },
       venueId: await venue(ctx, arcs),
-      startsOn: PARTY_DAY,
-      endsOn: addDays(PARTY_DAY, 7),
+      periods: [{ startsOn: PARTY_DAY, endsOn: addDays(PARTY_DAY, 7) }],
+      exceptions: [],
       everyWeeks: 1,
       slots: [
         {

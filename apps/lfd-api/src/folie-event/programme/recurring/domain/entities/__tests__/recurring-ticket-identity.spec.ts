@@ -23,8 +23,8 @@ const ticket = (name: string, over: Partial<TicketTemplateInput> = {}): TicketTe
 });
 const settings = (ticketTypes: readonly TicketTemplateInput[]): RecurringSettingsInput => ({
   title: { fr: "Les jeudis" },
-  startsOn: DAY,
-  endsOn: "2027-01-14",
+  periods: [{ startsOn: DAY, endsOn: "2027-01-14" }],
+  exceptions: [],
   everyWeeks: 1,
   slots: [
     {

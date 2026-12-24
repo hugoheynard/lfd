@@ -153,8 +153,8 @@ describe("Folie Event — où se tient un événement", () => {
         legalEntityId: arcs,
         title: { fr: "Cours de sport" },
         venueId,
-        startsOn: PARTY_DAY,
-        endsOn: PARTY_DAY,
+        periods: [{ startsOn: PARTY_DAY, endsOn: PARTY_DAY }],
+        exceptions: [],
         everyWeeks: 1,
         slots: [
           {

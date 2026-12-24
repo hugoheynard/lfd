@@ -41,10 +41,10 @@ export class DayAlreadyPlannedError extends BusinessError {
 }
 
 export class DayOutOfPeriodError extends BusinessError {
-  constructor(day: string, startsOn: string, endsOn: string) {
+  constructor(day: string, periods: readonly string[]) {
     super(
       "folie_event.recurring_event.day_out_of_period",
-      `Le ${day} est hors de la période de l'événement récurrent : choisissez un jour du ${startsOn} au ${endsOn}.`,
+      `Le ${day} est hors des périodes de l'événement récurrent, ou dans une de ses exceptions. Il a lieu ${periods.join(", ")} : choisissez un autre jour, ou changez les périodes.`,
     );
   }
 }

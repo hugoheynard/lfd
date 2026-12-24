@@ -16,8 +16,7 @@ const COMPLETE: RecurringDraft = {
   ...NEW_RECURRING,
   title: { fr: 'Jeudis', en: '' },
   venueId: 'v_1',
-  startsOn: '2030-01-03',
-  endsOn: '2030-03-28',
+  periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
   slots: [{ ...NEW_SLOT, weekdays: [4], capacity: 150 }],
 };
 

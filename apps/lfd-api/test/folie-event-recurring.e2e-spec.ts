@@ -77,7 +77,9 @@ const theme = (name: string, posterUrl: string | null = null, legalEntityId = ar
   });
 
 interface PlanOver {
+  /** Une seule période, sans exception ; `periods` les dit autrement. */
   readonly startsOn?: string;
+  readonly endsOn?: string;
   readonly startTime?: string;
   readonly themeIds?: readonly (string | undefined)[];
   /** Le créneau en place, que l'écran renvoie. */
@@ -87,13 +89,13 @@ interface PlanOver {
 
 /** Les réglages d'un rendez-vous d'un seul créneau, tels que l'écran les envoie. */
 function plan(venueId: string, over: PlanOver = {}) {
-  const { startTime = "18:00", themeIds = [], slotId, ...rest } = over;
-  const startsOn = over.startsOn ?? FIRST;
+  const { startTime = "18:00", themeIds = [], slotId, ...others } = over;
+  const { startsOn = FIRST, endsOn = day(WEEKS - 1), ...rest } = others;
   return {
     title: { fr: "Les jeudis" },
     venueId,
-    startsOn,
-    endsOn: day(WEEKS - 1),
+    periods: [{ startsOn, endsOn }],
+    exceptions: [],
     everyWeeks: 1,
     slots: [
       {
@@ -802,6 +804,45 @@ describe("Folie Event — plusieurs créneaux", () => {
       .post(`${RECURRING}/${id}/preview`)
       .send({ ...(await planOf(id, unknown)), version: 2 });
     expect(refused.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("deux périodes et un « sauf » : le trou ne se prépare pas, l'exception écarte ses brouillons", async () => {
+    const range = (from: number, to = from) => ({
+      startsOn: addDays(FIRST, from),
+      endsOn: addDays(FIRST, to),
+    });
+    const daily = [slot("10:00", [1, 2, 3, 4, 5, 6, 7])];
+    // Envoyées dans le désordre : elles se rangent.
+    const periods = [range(20, 22), range(0, 3)];
+    const id = await recurring({ periods, slots: daily });
+    await prepare(id, 1).expect(204);
+    const offsets = async () =>
+      (await calendar(id)).days.map(({ day: held }) => held).sort((a, b) => a.localeCompare(b));
+    expect(await offsets()).toEqual([0, 1, 2, 3, 20, 21, 22].map((n) => addDays(FIRST, n)));
+    const held = await view(id);
+    expect(held).toMatchObject({
+      startsOn: FIRST,
+      endsOn: addDays(FIRST, 22),
+      periods: [range(0, 3), range(20, 22)],
+      exceptions: [],
+    });
+
+    const over = {
+      periods: held.periods,
+      exceptions: [range(2, 20)],
+      slots: held.slots.map(({ rotation: _rotation, ...each }) => ({ ...each, themeIds: [] })),
+    };
+    const seen = await preview(id, 1, over);
+    expect(seen.setAside).toHaveLength(3);
+    expect((await change(id, over, seen)).status).toBe(204);
+    expect(await offsets()).toEqual([0, 1, 21, 22].map((n) => addDays(FIRST, n)));
+
+    // Avant d'enregistrer : l'aperçu le dit déjà.
+    const crossed = await admin()
+      .post(`${RECURRING}/${id}/preview`)
+      .send({ ...plan(held.venue.id, { periods: [range(0, 3), range(3, 5)] }), version: 2 });
+    expect(crossed.status).toBe(400);
+    expect(crossed.text).toContain("chevauche");
   });
 
   it("la base refuse un créneau sans jour, et une date qui change de créneau", async () => {

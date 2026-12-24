@@ -1,15 +1,18 @@
 import { addDays } from "@lfd/contracts";
 
 import { daysBetween } from "../../../event/domain/value-objects/paris-moment.js";
+import { heldDays, holdsDay, type Periods } from "../entities/recurring-periods.js";
 import type { RecurringSlot } from "../entities/recurring-slots.js";
 
 const DAYS_A_WEEK = 7;
 const A_MONDAY = "2024-01-01";
 
-/** La période, et toutes les combien de semaines ; elles se comptent depuis celle de `startsOn`. */
-export interface Cadence {
-  readonly startsOn: string;
-  readonly endsOn: string;
+/**
+ * Les périodes, et toutes les combien de semaines. Elles se comptent depuis celle de
+ * `startsOn`, et **continuent d'une période à l'autre** : ni le rythme ni la rotation des
+ * thèmes ne repartent.
+ */
+export interface Cadence extends Periods {
   /** Toutes les combien de semaines, de 1 à 4. */
   readonly everyWeeks: number;
 }
@@ -45,7 +48,8 @@ export function occurrenceKey({ slotId, day }: Occurrence): string {
  *
  * 🔴 La rotation compte les **pas de la cadence**, pas les dates tenues : sauter
  * un jeudi ne décale pas les thèmes suivants. Un jour ajouté prend le thème du
- * pas où il tombe ; hors de la période, il n'y est plus, et revient avec elle.
+ * pas où il tombe ; hors des périodes, ou pris dans une exception, il n'y est plus, et
+ * revient avec elles.
  */
 export function plannedDays(
   cadence: Cadence,
@@ -72,7 +76,7 @@ function slotDays(
   const own = cadenceDays(cadence, weekdays);
   const ownSet = new Set(own);
   const added = marks
-    .filter((mark) => mark.added && !ownSet.has(mark.day) && inPeriod(cadence, mark.day))
+    .filter((mark) => mark.added && !ownSet.has(mark.day) && holdsDay(cadence, mark.day))
     .map(({ day }) => day);
   return [...own, ...added].map((day) => {
     const mark = marked.get(day);
@@ -104,24 +108,15 @@ export function weekdayOf(day: string): number {
   return ((since + DAYS_A_WEEK) % DAYS_A_WEEK) + 1;
 }
 
-function inPeriod({ startsOn, endsOn }: Cadence, day: string): boolean {
-  return day >= startsOn && day <= endsOn;
-}
-
 function cadenceDays(cadence: Cadence, weekdays: readonly number[]): readonly string[] {
-  const { startsOn, endsOn, everyWeeks } = cadence;
-  const days: string[] = [];
-  for (let day = startsOn; day <= endsOn; day = addDays(day, 1)) {
-    if (weekdays.includes(weekdayOf(day)) && weekOf(cadence, day) % everyWeeks === 0) {
-      days.push(day);
-    }
-  }
-  return days;
+  return heldDays(cadence).filter(
+    (day) => weekdays.includes(weekdayOf(day)) && weekOf(cadence, day) % cadence.everyWeeks === 0,
+  );
 }
 
 /**
  * La semaine de ce jour, comptée depuis celle de `startsOn`. Du lundi au dimanche : « une
- * semaine sur deux » tient une semaine entière, quel que soit le jour où la période commence.
+ * semaine sur deux » tient une semaine entière, quel que soit le jour où la première période commence.
  */
 function weekOf({ startsOn }: Cadence, day: string): number {
   const monday = addDays(startsOn, 1 - weekdayOf(startsOn));

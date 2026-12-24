@@ -1,5 +1,3 @@
-import { addDays } from "@lfd/contracts";
-
 import { buildLocalized } from "../../../../../platform/i18n/localized-text.js";
 import { assertQuotasWithin } from "../../../event/domain/entities/event-content.js";
 import {
@@ -32,20 +30,19 @@ import {
   type SeatingNeed,
   type SeatingNeedInput,
 } from "../../../event/domain/value-objects/seating-need.js";
-import { daysBetween } from "../../../event/domain/value-objects/paris-moment.js";
 import {
   FOLIE_EVENT_LANGUAGES,
   type LocalizedInput,
   type LocalizedText,
 } from "../../../shared/domain/localized-text.js";
 import { InvalidRecurringSettingsError, UnknownTemplateError } from "../errors/recurring-errors.js";
-import type { Cadence } from "../services/recurring-calendar.js";
 import {
   checkedLook,
   NO_LOOK,
   type RecurringLook,
   type RecurringLookInput,
 } from "./recurring-look.js";
+import { checkedPeriods, type DayRange, type Periods } from "./recurring-periods.js";
 import { checkedSlots, type RecurringSlot, type SlotInput } from "./recurring-slots.js";
 
 /**
@@ -88,13 +85,17 @@ export interface TicketTemplate extends Pick<
   readonly salesCloseMinutesBefore: number | null;
 }
 
-interface Period extends Cadence {
+interface Rhythm {
+  /** Toutes les combien de semaines, de 1 à 4. */
+  readonly everyWeeks: number;
   /** Quand la page de chaque date devient visible ; `null` : dès sa publication. */
   readonly opensMinutesBefore: number | null;
 }
 
 export interface RecurringSettingsInput
-  extends Period, RecurringLookInput, EntryRulesInput, SeatingNeedInput, LateSalesInput {
+  extends Rhythm, RecurringLookInput, EntryRulesInput, SeatingNeedInput, LateSalesInput {
+  readonly periods: readonly DayRange[];
+  readonly exceptions: readonly DayRange[];
   readonly title: LocalizedInput;
   readonly slots: readonly SlotInput[];
   readonly ticketTypes: readonly TicketTemplateInput[];
@@ -103,7 +104,7 @@ export interface RecurringSettingsInput
 }
 
 export interface RecurringSettings
-  extends Period, RecurringLook, EntryRules, SeatingNeed, LateSales {
+  extends Rhythm, Periods, RecurringLook, EntryRules, SeatingNeed, LateSales {
   readonly title: LocalizedText;
   /** Un au moins ; l'ordre est celui de l'écran. */
   readonly slots: readonly RecurringSlot[];
@@ -113,9 +114,8 @@ export interface RecurringSettings
 }
 
 const MAX_EVERY_WEEKS = 4;
-const MAX_PERIOD_DAYS = 366;
 const MINUTES_A_DAY = 24 * 60;
-const MAX_MINUTES_BEFORE = MAX_PERIOD_DAYS * MINUTES_A_DAY;
+const MAX_MINUTES_BEFORE = 366 * MINUTES_A_DAY;
 
 /**
  * `held` : les réglages en place, d'où viennent ceux que l'envoi ne dit pas.
@@ -131,17 +131,16 @@ export function checkedSettings(
   nextId: () => string,
   held: RecurringSettings | null = null,
 ): RecurringSettings {
-  assertPeriod(input);
+  assertCadence(input.everyWeeks);
   const slots = checkedSlots(input.slots, rotations, held?.slots ?? [], nextId);
   assertBefore(input.opensMinutesBefore, 0, "L'ouverture de la page");
   const ticketTypes = templatesFrom(input.ticketTypes, nextId, held?.ticketTypes ?? []);
   // Chaque date recopie tous les tarifs : la plus petite jauge les borne.
   assertQuotasWithin(Math.min(...slots.map(({ capacity }) => capacity)), ticketTypes);
-  const { startsOn, endsOn, everyWeeks, opensMinutesBefore } = input;
+  const { everyWeeks, opensMinutesBefore } = input;
   return {
     title: buildLocalized(FOLIE_EVENT_LANGUAGES, "titre", input.title),
-    startsOn,
-    endsOn,
+    ...checkedPeriods(input.periods, input.exceptions),
     everyWeeks,
     slots,
     opensMinutesBefore,
@@ -167,22 +166,7 @@ export function sayTemplate(template: TicketTemplate): string {
   ].join(", ");
 }
 
-/** Le 30 février n'existe pas, et le décaler en silence tromperait. */
-export function isCalendarDay(day: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/u.test(day) && addDays(day, 0) === day;
-}
-
-function assertPeriod({ startsOn, endsOn, everyWeeks }: Cadence): void {
-  if (!isCalendarDay(startsOn) || !isCalendarDay(endsOn) || endsOn < startsOn) {
-    throw new InvalidRecurringSettingsError(
-      "La période finit au plus tôt le jour où elle commence : vérifiez les deux dates.",
-    );
-  }
-  if (daysBetween(startsOn, endsOn) >= MAX_PERIOD_DAYS) {
-    throw new InvalidRecurringSettingsError(
-      `Un événement récurrent dure ${String(MAX_PERIOD_DAYS)} jours au plus : raccourcissez la période, puis créez-en un second pour la suite.`,
-    );
-  }
+function assertCadence(everyWeeks: number): void {
   if (!Number.isInteger(everyWeeks) || everyWeeks < 1 || everyWeeks > MAX_EVERY_WEEKS) {
     throw new InvalidRecurringSettingsError(
       `Un événement récurrent revient toutes les 1 à ${String(MAX_EVERY_WEEKS)} semaines.`,

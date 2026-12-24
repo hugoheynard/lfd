@@ -34,12 +34,14 @@ const slotSchema = z.strictObject({
   themeIds: z.array(z.string().min(1)),
 });
 
+const dayRangeSchema = z.strictObject({ startsOn: z.iso.date(), endsOn: z.iso.date() });
+
 const recurringPlanSchema = z.strictObject({
   title: localizedInputSchema,
   ...lookSchema,
   venueId: z.string().min(1),
-  startsOn: z.iso.date(),
-  endsOn: z.iso.date(),
+  periods: z.array(dayRangeSchema),
+  exceptions: z.array(dayRangeSchema),
   everyWeeks: z.number(),
   opensMinutesBefore: z.number().nullable(),
   /** Absents : ceux de l'événement récurrent (`EntryRulesInput`). */

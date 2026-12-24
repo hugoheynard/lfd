@@ -1,4 +1,8 @@
 import { Prisma } from "../../../../platform/database/client/client.js";
+import {
+  CorruptedRecordError,
+  readStringMapColumn,
+} from "../../../../platform/database/json-columns.js";
 import { localizedColumn, readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
 import { FOLIE_EVENT_LANGUAGES, type LocalizedText } from "../../shared/domain/localized-text.js";
 import {
@@ -9,6 +13,7 @@ import {
 } from "../../event/infrastructure/pricing-columns.js";
 import { entryColumns, readEntryRules } from "../../event/infrastructure/entry-columns.js";
 import { dayColumn, readDayColumn } from "../../shared/infrastructure/day-column.js";
+import type { DayRange } from "../domain/entities/recurring-periods.js";
 import type { RecurringEventSnapshot } from "../domain/entities/recurring-event.js";
 import type { DayMark } from "../domain/services/recurring-calendar.js";
 
@@ -38,6 +43,8 @@ export function toSnapshot(row: RecurringRow): RecurringEventSnapshot {
     venueId,
     startsOn: readDayColumn(row.startsOn),
     endsOn: readDayColumn(row.endsOn),
+    periods: readRanges(row.periods, "periods"),
+    exceptions: readRanges(row.exceptions, "exceptions"),
     everyWeeks,
     slots: row.slots.map((slot) => ({
       id: slot.id,
@@ -92,6 +99,8 @@ export function recurringColumns(recurring: RecurringEventSnapshot) {
     title: localizedColumn(FOLIE_EVENT_LANGUAGES, title),
     startsOn: dayColumn(startsOn),
     endsOn: dayColumn(endsOn),
+    periods: rangesColumn(rest.periods),
+    exceptions: rangesColumn(rest.exceptions),
     everyWeeks: rest.everyWeeks,
     opensMinutesBefore: rest.opensMinutesBefore,
     posterUrl: rest.posterUrl,
@@ -152,4 +161,22 @@ function readLook(value: unknown, column: string): LocalizedText | null {
 
 function lookColumn(text: LocalizedText | null) {
   return text === null ? Prisma.DbNull : localizedColumn(FOLIE_EVENT_LANGUAGES, text);
+}
+
+function readRanges(value: unknown, column: string): readonly DayRange[] {
+  const field = `folie_event.recurring_event.${column}`;
+  if (!Array.isArray(value)) {
+    throw new CorruptedRecordError(field);
+  }
+  return value.map((range: unknown) => {
+    const { startsOn, endsOn } = readStringMapColumn(range, field);
+    if (startsOn === undefined || endsOn === undefined) {
+      throw new CorruptedRecordError(field);
+    }
+    return { startsOn, endsOn };
+  });
+}
+
+function rangesColumn(ranges: readonly DayRange[]) {
+  return ranges.map(({ startsOn, endsOn }) => ({ startsOn, endsOn }));
 }

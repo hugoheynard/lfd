@@ -51,9 +51,9 @@ describe('RecurringForm', () => {
 
   it('la première date donne son jour au seul créneau qui n’en a pas', async () => {
     const { host, form } = await render();
-    form.startOn('2030-01-03');
+    form.setPeriods([{ startsOn: '2030-01-03', endsOn: '' }]);
     expect(host.draft().slots.map(({ weekdays }) => weekdays)).toEqual([[4]]);
-    form.startOn('2030-01-04');
+    form.setPeriods([{ startsOn: '2030-01-04', endsOn: '' }]);
     expect(host.draft().slots.map(({ weekdays }) => weekdays)).toEqual([[4]]);
   });
 
@@ -64,8 +64,7 @@ describe('RecurringForm', () => {
       [...root.querySelectorAll('[role="tab"]')].find((each) => each.textContent?.includes(name));
     expect(tab('Créneaux')?.getAttribute('aria-label')).toContain('manque');
     form.set({
-      startsOn: '2030-01-03',
-      endsOn: '2030-03-28',
+      periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
       everyWeeks: 2,
       slots: [{ ...NEW_SLOT, weekdays: [1, 2, 3, 4, 5], startTime: '17:30', capacity: 30 }],
     });
