@@ -99,6 +99,10 @@ l'essentiel pour un brouillon, les inscrits une fois en ligne, la porte le jour 
 reste en mémoire : une saisie en cours survit à l'aller-retour. Au téléphone, les onglets se replient en
 icônes, et seul celui qui est ouvert garde son nom.
 
+Une date créée par un événement récurrent le dit sous son état : **« Suit … »** tant qu'elle est à
+venir, en brouillon et jamais modifiée à la main, donc réécrite avec lui ; sinon **« Détachée de … »**,
+avec la raison.
+
 ## 2. La technique
 
 Code : `apps/lfd-api/src/folie-event/ticketing/dashboard/` et, au back-office,

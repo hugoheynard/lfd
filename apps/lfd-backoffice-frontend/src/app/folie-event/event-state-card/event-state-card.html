@@ -68,20 +68,6 @@
   @if (event().cancellationReason; as reason) {
     <fold-callout variant="alert">Motif de l’annulation : {{ reason }}</fold-callout>
   }
-  @if (event().origin; as origin) {
-    <p class="origin">
-      Date du
-      <a [routerLink]="['/folie-event/rendez-vous', origin.recurringEventId]"
-        >événement récurrent</a
-      >
-      pour le {{ originDay() }}.
-      {{
-        origin.handEdited
-          ? 'Modifiée à la main : les changements de l’événement récurrent ne la touchent plus.'
-          : 'Elle suit les changements de l’événement récurrent tant que personne ne la modifie.'
-      }}
-    </p>
-  }
   @if (gesture.refusal(); as message) {
     <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
   }

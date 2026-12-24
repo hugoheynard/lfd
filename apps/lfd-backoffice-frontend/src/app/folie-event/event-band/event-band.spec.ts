@@ -1,10 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import type { FolieEventEventView } from '@lfd/backoffice-contracts';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { event, notifyDouble, permissions, session, settle } from '../__tests__/fixtures';
+import {
+  event,
+  notifyDouble,
+  permissions,
+  recurring,
+  session,
+  settle,
+} from '../__tests__/fixtures';
 import { DoorApp } from '../data/door-app';
 import { DoorService } from '../data/door.service';
+import { RecurringEventsService } from '../data/recurring-events.service';
 import { TicketingService } from '../data/ticketing.service';
 import { EventBand } from './event-band';
 
@@ -22,11 +31,14 @@ async function render(shown = held(), now = '2027-01-05T08:00:00Z', taken = 30) 
     sessions: [{ id: 's_1', startsAt: SESSION.startsAt, capacity: 120, taken, remaining: 90 }],
     ticketTypes: [],
   }));
+  const one = vi.fn(async () => recurring());
   TestBed.configureTestingModule({
     providers: [
       notifyDouble().provider,
       permissions('folie_event_programme:read', 'folie_event_door:write'),
       { provide: TicketingService, useValue: { seats } },
+      provideRouter([]),
+      { provide: RecurringEventsService, useValue: { one } },
       { provide: DoorService, useValue: {} },
       { provide: DoorApp, useValue: { available: true, open: vi.fn() } },
     ],
@@ -65,6 +77,18 @@ describe('EventBand', () => {
     expect((await render(held({ soldOut: true }))).root.textContent).toContain('Complet');
     TestBed.resetTestingModule();
     expect((await render(held(), undefined, 120)).root.textContent).toContain('Complet');
+  });
+
+  it('dit si la date suit encore son événement récurrent, et y mène', async () => {
+    const origin = { recurringEventId: 'rec_1', day: '2027-01-05', handEdited: false };
+    const { root } = await render(held({ origin }));
+    const mark = root.querySelector('[data-origin]');
+    expect(mark?.textContent).toContain('Détachée de');
+    expect(mark?.textContent).toContain(recurring().title.fr);
+    expect(mark?.textContent).toContain('elle est publiée');
+    expect(mark?.querySelector('a')?.getAttribute('href')).toBe('/folie-event/rendez-vous/rec_1');
+    TestBed.resetTestingModule();
+    expect((await render()).root.querySelector('[data-origin]')).toBeNull();
   });
 
   it('relit les places quand les billets ont bougé, et se passe d’elles en cas d’échec', async () => {

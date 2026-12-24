@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { FolieEventEventView, FolieEventSeatsView } from '@lfd/backoffice-contracts';
 import {
   type FoldBadgeVariant,
@@ -21,8 +22,10 @@ import {
 import type { CardSession } from '../data/card-session';
 import { DoorScan } from '../data/door-scan';
 import { dayOf, leadingSession } from '../data/event-list';
+import { originLinkOf } from '../data/event-origin';
 import { countdownLabel, whenLabel } from '../data/headliner';
 import { STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
+import { RecurringEventsService } from '../data/recurring-events.service';
 import { isFull, isOver } from '../data/session-sale';
 import { TicketingService } from '../data/ticketing.service';
 
@@ -39,6 +42,7 @@ import { TicketingService } from '../data/ticketing.service';
     FoldCalloutComponent,
     FoldIconComponent,
     FoldMeterComponent,
+    RouterLink,
   ],
   providers: [DoorScan],
   templateUrl: './event-band.html',
@@ -46,6 +50,7 @@ import { TicketingService } from '../data/ticketing.service';
 })
 export class EventBand {
   private readonly ticketing = inject(TicketingService);
+  private readonly recurring = inject(RecurringEventsService);
   protected readonly scan = inject(DoorScan);
 
   readonly event = input.required<FolieEventEventView>();
@@ -58,6 +63,10 @@ export class EventBand {
 
   /** `null` : pas encore lues, ou illisibles — l'onglet « Billetterie » dit l'échec. */
   private readonly seats = signal<FolieEventSeatsView | null>(null);
+  /** `null` : pas encore lu, ou illisible ; le repère se passe de son nom. */
+  protected readonly recurringTitle = signal<string | null>(null);
+  private readonly recurringId = computed(() => this.event().origin?.recurringEventId ?? null);
+  protected readonly origin = computed(() => originLinkOf(this.event(), this.now()));
   private readonly today = computed(() => dayOf(new Date(this.now()).toISOString()));
   private readonly leading = computed(() => leadingSession(this.event(), this.now()));
 
@@ -143,6 +152,25 @@ export class EventBand {
       this.revision();
       untracked(() => void this.read(id));
     });
+    effect(() => {
+      const id = this.recurringId();
+      untracked(() => void this.name(id));
+    });
+  }
+
+  private async name(recurringId: string | null): Promise<void> {
+    this.recurringTitle.set(null);
+    if (recurringId === null) {
+      return;
+    }
+    try {
+      const { title } = await this.recurring.one(recurringId);
+      if (recurringId === this.recurringId()) {
+        this.recurringTitle.set(title.fr);
+      }
+    } catch {
+      // Le repère dit déjà l'essentiel, et son lien mène à l'événement récurrent.
+    }
   }
 
   private async read(id: string): Promise<void> {

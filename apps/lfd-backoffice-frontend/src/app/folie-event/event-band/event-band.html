@@ -25,6 +25,18 @@
         <fold-badge [content]="badge.label" [variant]="badge.variant" />
       }
     </div>
+    @if (origin(); as link) {
+      <p class="origin" data-origin>
+        <fold-icon name="repeat" size="xs" />
+        <span>
+          {{ link.follows ? 'Suit' : 'Détachée de' }}
+          <a [routerLink]="['/folie-event/rendez-vous', link.recurringEventId]">{{
+            recurringTitle() ?? 'son événement récurrent'
+          }}</a>
+          : {{ link.why }}.
+        </span>
+      </p>
+    }
     @if (filling(); as seats) {
       <fold-meter
         class="gauge"

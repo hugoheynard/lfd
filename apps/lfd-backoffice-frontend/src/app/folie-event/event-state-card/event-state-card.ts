@@ -7,7 +7,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type {
   FolieEventCancellationPreviewView,
   FolieEventEventView,
@@ -23,7 +22,6 @@ import {
 
 import { NotifyService } from '../../notify.service';
 import { Gesture } from '../data/gesture';
-import { dayLabel } from '../data/labels';
 import { RefundsService } from '../data/refunds.service';
 import { type EventMove, TicketedEventsService } from '../data/ticketed-events.service';
 import {
@@ -103,7 +101,6 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
     FoldDropdownComponent,
     FoldDropdownItemComponent,
     FoldPopoverTriggerDirective,
-    RouterLink,
   ],
   templateUrl: './event-state-card.html',
   styleUrl: './event-state-card.scss',
@@ -122,7 +119,6 @@ export class EventStateCard {
   readonly changed = output();
 
   protected readonly explanation = computed(() => EXPLANATIONS[this.event().status]);
-  protected readonly originDay = computed(() => dayLabel(this.event().origin?.day ?? ''));
   readonly moves = computed(() => {
     const { status, origin } = this.event();
     // Une date de rendez-vous se range et se reprend depuis son calendrier.
