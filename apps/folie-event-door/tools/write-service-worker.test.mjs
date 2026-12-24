@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import vm from 'node:vm';
 
+import ts from 'typescript';
+
 import { describeBuild, writeServiceWorker } from './write-service-worker.mjs';
 
 const ORIGIN = 'https://porte.test';
@@ -23,6 +25,12 @@ function build(content) {
   writeFileSync(join(directory, '_headers'), '/*');
 }
 
+/** L'hébergeur : la page est à `/`, et `/index.html` y renvoie. */
+function hosted(path) {
+  assert.notEqual(path, '/index.html', 'une page gardée d’un renvoi ne se rouvre pas');
+  return readFileSync(join(directory, path === '/' ? 'index.html' : path));
+}
+
 /** Les caches du navigateur, en mémoire : partagés par toutes les versions du worker. */
 class Caches {
   all = new Map();
@@ -38,7 +46,7 @@ class Caches {
       put: async (key, response) => void kept.set(path(key), response),
       keys: async () => [...kept.keys()].map((key) => ({ url: ORIGIN + key })),
       addAll: async (requests) => {
-        const got = requests.map((r) => [path(r), readFileSync(join(directory, path(r)))]);
+        const got = requests.map((r) => [path(r), hosted(path(r))]);
         for (const [key, body] of got) kept.set(key, new Response(body));
       },
     };
@@ -100,11 +108,12 @@ async function worker(caches) {
 
 test('garde tous les fichiers servis, et change de version avec leur contenu', () => {
   const first = describeBuild(directory);
-  assert.deepEqual(first.files, ['/barcode-engine/engine.wasm', '/index.html', '/main.js']);
+  assert.deepEqual(first.files, ['/barcode-engine/engine.wasm', '/', '/main.js']);
   build('2');
   assert.notEqual(describeBuild(directory).version, first.version);
 });
 
+/** Régression : la page gardée sous `/index.html` ne se rouvrait plus une fois en ligne. */
 test('ouvre la page et ses fichiers sans réseau ; l’API et les envois lui échappent', async () => {
   const one = await worker(new Caches());
   assert.equal(await one.get('/', 'navigate'), 'page 1');
@@ -142,4 +151,15 @@ test('sans aucune version entière, il demande au réseau et le dit', async () =
   caches.all.clear();
   assert.equal(await one.get('/', 'navigate'), 'réseau');
   assert.deepEqual(await one.ask('status'), { complete: false, updateReady: false });
+});
+
+test("la porte n'a ni adresse publique, ni liaison, ni page servie pour un fichier absent", () => {
+  const url = new URL('../wrangler.jsonc', import.meta.url);
+  const { config } = ts.parseConfigFileTextToJson(url.pathname, readFileSync(url, 'utf8'));
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.equal(config.routes, undefined);
+  assert.equal(config.services, undefined);
+  assert.equal(config.main, undefined);
+  assert.equal(config.assets.not_found_handling, 'none');
 });

@@ -1,36 +1,15 @@
 /**
- * L'essai de la porte : sert l'application construite avec ses vrais en-têtes
- * (`public/_headers`), et joue l'API en mémoire avec de vrais QR signés.
+ * L'essai de la porte, sur une seule origine comme derrière la passerelle : les
+ * fichiers rendus par le serveur de Cloudflare (`hosting.mjs`), et l'API jouée
+ * en mémoire avec de vrais QR signés.
  */
 import { generateKeyPairSync, sign, verify } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
 
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.wasm': 'application/wasm',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.webmanifest': 'application/manifest+json',
-};
 const DOOR = '/api/lfd/folie-event/door';
+/** Propres à la liaison avec le serveur de fichiers ; `fetch` a déjà décompressé. */
+const HOP_HEADERS = ['connection', 'content-encoding', 'content-length', 'transfer-encoding'];
 const HOUR_MS = 3_600_000;
-
-/** Les en-têtes de la règle `/*` de `_headers`. */
-function headersOf(directory) {
-  const [, block] = readFileSync(join(directory, '_headers'), 'utf8').split(/^\/\*$/mu);
-  return Object.fromEntries(
-    block
-      .split(/\n\s*\n/u)[0]
-      .trim()
-      .split('\n')
-      .map((line) => line.trim())
-      .map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1).trim()]),
-  );
-}
 
 export function trialDoor() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -200,15 +179,15 @@ export function trialDoor() {
   return { state, add, qrOf, answer };
 }
 
-/** Lance le serveur ; `site.directory` peut changer en route : c'est une mise en ligne. */
-export async function serve(site, door, port = 0) {
+/** @param files l'origine du serveur de fichiers. */
+export async function serve(files, door, port = 0) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
     if (url.pathname.startsWith(DOOR)) {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const body = chunks.length === 0 ? null : JSON.parse(Buffer.concat(chunks).toString());
-      const token = request.headers['x-folie-event-door'];
+      const token = request.headers['x-folie-event-door-token'];
       const path = url.pathname.slice(DOOR.length);
       const { status, body: said } = door.answer(
         request.method,
@@ -226,17 +205,12 @@ export async function serve(site, door, port = 0) {
       response.end(JSON.stringify(said));
       return;
     }
-    const file = join(site.directory, url.pathname === '/' ? 'index.html' : url.pathname);
-    if (!existsSync(file)) {
-      response.writeHead(404);
-      response.end();
-      return;
-    }
-    response.writeHead(200, {
-      ...headersOf(site.directory),
-      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-    });
-    response.end(readFileSync(file));
+    // Un renvoi se relaie tel quel : c'est au navigateur de le suivre.
+    const served = await fetch(files + url.pathname + url.search, { redirect: 'manual' });
+    const headers = Object.fromEntries(served.headers);
+    for (const name of HOP_HEADERS) delete headers[name];
+    response.writeHead(served.status, headers);
+    response.end(Buffer.from(await served.arrayBuffer()));
   });
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
   const { port: open } = server.address();
