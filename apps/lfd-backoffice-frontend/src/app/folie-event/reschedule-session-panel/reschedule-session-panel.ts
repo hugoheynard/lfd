@@ -27,7 +27,7 @@ import {
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
-import { hoursOf, minutesFromHours } from '../data/amounts';
+import { endHint, hoursFrom, minutesOf, type Hours } from '../data/end-time';
 import { Gesture } from '../data/gesture';
 import { choiceLabel, choiceOptions, startLabel } from '../data/labels';
 import { TicketedEventsService } from '../data/ticketed-events.service';
@@ -39,10 +39,8 @@ export interface RescheduleSessionPanelData {
   readonly venues: readonly FolieEventVenueView[];
 }
 
-interface RescheduleDraft {
+interface RescheduleDraft extends Hours {
   readonly day: string;
-  readonly startTime: string;
-  readonly hours: number | null;
   readonly doors: number | null;
   readonly capacity: number | null;
   readonly venueId: string | null;
@@ -71,6 +69,7 @@ interface RescheduleDraft {
   styleUrl: './reschedule-session-panel.scss',
 })
 export class RescheduleSessionPanel {
+  protected readonly endHint = endHint;
   static readonly foldPanel: FoldPanelDefaults = { side: 'auto', width: 'sm' };
 
   private readonly api = inject(TicketedEventsService);
@@ -122,8 +121,7 @@ export class RescheduleSessionPanel {
 function draftOf({ event, session }: RescheduleSessionPanelData): RescheduleDraft {
   return {
     day: '',
-    startTime: session.startTime,
-    hours: hoursOf(session.durationMinutes),
+    ...hoursFrom(session.startTime, session.durationMinutes, session.day),
     doors: session.doorsMinutesBefore,
     capacity: session.capacity,
     venueId: event.venue?.id ?? null,
@@ -132,10 +130,16 @@ function draftOf({ event, session }: RescheduleSessionPanelData): RescheduleDraf
 
 /** `null` : la saisie n'est pas complète. */
 function sessionOf(draft: RescheduleDraft): RescheduleFolieEventSessionPayload['session'] | null {
-  const { day, startTime, hours, doors, capacity } = draft;
-  const durationMinutes = minutesFromHours(hours);
-  if (day === '' || startTime === '' || durationMinutes === null || capacity === null) {
+  const { day, doors, capacity, ...hours } = draft;
+  const durationMinutes = minutesOf(hours, day);
+  if (day === '' || durationMinutes === null || capacity === null) {
     return null;
   }
-  return { day, startTime, durationMinutes, doorsMinutesBefore: doors ?? 0, capacity };
+  return {
+    day,
+    startTime: hours.startTime,
+    durationMinutes,
+    doorsMinutesBefore: doors ?? 0,
+    capacity,
+  };
 }

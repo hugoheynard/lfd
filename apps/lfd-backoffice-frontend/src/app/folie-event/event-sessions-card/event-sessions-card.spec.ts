@@ -55,7 +55,8 @@ describe('EventSessionsCard', () => {
       id: null,
       day: '',
       startTime: '23:00',
-      hours: 4,
+      endTime: '03:00',
+      extraDays: 0,
       doors: 15,
       capacity: 120,
     });
@@ -74,7 +75,7 @@ describe('EventSessionsCard', () => {
   it('envoie la liste entière, l’identifiant des séances tenues seulement', async () => {
     const { card, setSessions, changed } = await render(event({ sessions: [SESSION] }));
     card.add();
-    card.set(1, { day: '2030-01-17', hours: 1.5, doors: null });
+    card.set(1, { day: '2030-01-17', endTime: '00:30', doors: null });
     await card.save();
     expect(setSessions).toHaveBeenCalledExactlyOnceWith('ev_1', {
       version: 7,

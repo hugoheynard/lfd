@@ -21,7 +21,7 @@ import {
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
-import { hoursOf, minutesFromHours } from '../data/amounts';
+import { endHint, hoursFrom, minutesOf, type Hours } from '../data/end-time';
 import { Gesture } from '../data/gesture';
 import { startLabel } from '../data/labels';
 import type { ProgrammeChoices } from '../data/programme.service';
@@ -31,12 +31,10 @@ import {
   type RescheduleSessionPanelData,
 } from '../reschedule-session-panel/reschedule-session-panel';
 
-interface SessionDraft {
+interface SessionDraft extends Hours {
   /** `null` : une séance neuve. */
   readonly id: string | null;
   readonly day: string;
-  readonly startTime: string;
-  readonly hours: number | null;
   readonly doors: number | null;
   readonly capacity: number | null;
 }
@@ -46,13 +44,14 @@ const NEW_SESSION: SessionDraft = {
   id: null,
   day: '',
   startTime: '22:00',
-  hours: 5,
+  endTime: '03:00',
+  extraDays: 0,
   doors: 30,
   capacity: null,
 };
 
 /**
- * **Les séances** : le jour, l'heure de Paris, la durée et les places. La liste
+ * **Les séances** : le jour, l'heure de Paris, du début à la fin, et les places. La liste
  * s'enregistre d'un bloc ; une séance retirée est archivée, pas effacée. Vente
  * suspendue, une séance se reporte seule, par son panneau.
  */
@@ -72,6 +71,7 @@ const NEW_SESSION: SessionDraft = {
   styleUrl: './event-sessions-card.scss',
 })
 export class EventSessionsCard {
+  protected readonly endHint = endHint;
   private readonly api = inject(TicketedEventsService);
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
@@ -163,8 +163,7 @@ function draftsOf({ sessions }: FolieEventEventView): readonly SessionDraft[] {
   return sessions.map(({ id, day, startTime, durationMinutes, doorsMinutesBefore, capacity }) => ({
     id,
     day,
-    startTime,
-    hours: hoursOf(durationMinutes),
+    ...hoursFrom(startTime, durationMinutes, day),
     doors: doorsMinutesBefore,
     capacity,
   }));
@@ -172,12 +171,18 @@ function draftsOf({ sessions }: FolieEventEventView): readonly SessionDraft[] {
 
 /** `null` : une ligne n'est pas complète. */
 function inputsOf(drafts: readonly SessionDraft[]): readonly FolieEventSessionInput[] | null {
-  const inputs = drafts.flatMap(({ id, day, startTime, hours, doors, capacity }) => {
-    const durationMinutes = minutesFromHours(hours);
-    if (day === '' || startTime === '' || durationMinutes === null || capacity === null) {
+  const inputs = drafts.flatMap(({ id, day, doors, capacity, ...hours }) => {
+    const durationMinutes = minutesOf(hours, day);
+    if (day === '' || durationMinutes === null || capacity === null) {
       return [];
     }
-    const session = { day, startTime, durationMinutes, doorsMinutesBefore: doors ?? 0, capacity };
+    const session = {
+      day,
+      startTime: hours.startTime,
+      durationMinutes,
+      doorsMinutesBefore: doors ?? 0,
+      capacity,
+    };
     return [id === null ? session : { id, ...session }];
   });
   return inputs.length === drafts.length ? inputs : null;

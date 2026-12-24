@@ -30,14 +30,13 @@
           [value]="draft.startTime"
           (valueChange)="set(index, { startTime: $event })"
         />
-        <fold-number-input
-          label="Durée (heures)"
+        <fold-time
+          label="Fin"
           required
-          [step]="0.5"
-          [min]="0"
+          [hint]="endHint(draft, draft.day)"
           [readOnly]="!editable()"
-          [value]="draft.hours"
-          (valueChange)="set(index, { hours: $event })"
+          [value]="draft.endTime"
+          (valueChange)="set(index, { endTime: $event })"
         />
         <fold-number-input
           label="Portes (minutes avant)"
