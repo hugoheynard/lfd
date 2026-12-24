@@ -113,7 +113,10 @@ describe('DashboardPage', () => {
     const { root } = await render();
     const marks = [...root.querySelectorAll('app-fe-week-marks button')];
     expect(marks).toHaveLength(7);
-    expect(marks[1]?.getAttribute('aria-label')).toBe('mardi 5 janvier');
+    // La couleur ne le dit pas seule.
+    expect(marks[1]?.getAttribute('aria-label')).toBe('mardi 5 janvier, des événements');
+    expect(marks[2]?.getAttribute('aria-label')).toBe('mercredi 6 janvier, rien');
+    expect(marks[2]?.classList).toContain('empty');
     expect(marks.filter((mark) => mark.getAttribute('aria-current') === 'true')).toHaveLength(1);
   });
 

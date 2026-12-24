@@ -36,8 +36,8 @@ l'autre, gardée dans l'adresse (`?vue=semaine`) :
 
 - **Focus** : la soirée phare en plein écran, son affiche entière sur ses propres couleurs ;
 - **Semaine** : les jours défilent de côté, un par écran, en s'ouvrant sur aujourd'hui. Chacun dit son
-  nombre d'événements et les empile. Des traits, juste dessous, disent où l'on est et mènent à un
-  jour : un geste, une journée.
+  nombre d'événements et les empile, d'un bord à l'autre. Des traits, toujours au bas de l'écran,
+  disent où l'on est et mènent à un jour : un geste, une journée.
 
 L'en-tête de l'app y dit « FE », dans tout l'espace Folie Events.
 

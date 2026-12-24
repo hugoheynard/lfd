@@ -54,7 +54,12 @@
     }
   </fold-page-section>
 
-  <div class="content" [class.focused]="focused()" [style.--focus-above]="focusAbove()">
+  <div
+    class="content"
+    [class.full]="state() === 'ready'"
+    [class.focused]="focused()"
+    [style.--focus-above]="focusAbove()"
+  >
     @switch (state()) {
       @case ('loading') {
         <fold-loading message="Chargement de la semaine…" />

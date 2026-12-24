@@ -4,7 +4,9 @@
     type="button"
     [class.on]="$index === shown()"
     [class.empty]="day.sessions.length === 0"
-    [attr.aria-label]="day.weekday + ' ' + day.date"
+    [attr.aria-label]="
+      day.weekday + ' ' + day.date + (day.sessions.length === 0 ? ', rien' : ', des événements')
+    "
     [attr.aria-current]="$index === shown() ? 'true' : null"
     (click)="picked.emit($index)"
   >

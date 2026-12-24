@@ -78,7 +78,7 @@
 /* Plus large que haute dans une bande de téléphone : l'affiche y va d'un bord à l'autre. */
 @container (width < 40rem) {
   .card {
-    padding: var(--fold-space-md);
+    padding: var(--fold-space-md) var(--fold-page-gutter);
     border-inline: none;
     border-block-end: none;
     border-radius: 0;
@@ -89,7 +89,7 @@
 
     &:not(.compact) > .poster {
       inline-size: auto;
-      margin-inline: calc(-1 * var(--fold-space-md));
+      margin-inline: calc(-1 * var(--fold-page-gutter));
       aspect-ratio: 16 / 9;
       border-radius: 0;
     }

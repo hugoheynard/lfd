@@ -73,7 +73,7 @@ export class WeekCalendar {
 
   /** Le jour en tête du défilement : son trait s'allonge. */
   protected readonly shown = signal(0);
-  /** La sienne : les traits restent juste dessous, même quand une autre journée est longue. */
+  /** La sienne : une journée longue n'allonge pas les autres. */
   protected readonly dayHeight = signal<string | null>(null);
 
   protected follow(): void {
@@ -89,9 +89,12 @@ export class WeekCalendar {
 
   private settling: ReturnType<typeof setTimeout> | undefined;
 
+  /** Ce que le jour contient, et non sa case, étirée jusqu'aux traits. */
   private fit(): void {
     const day = this.list().nativeElement.children.item(this.shown());
-    this.dayHeight.set(day instanceof HTMLElement ? `${day.offsetHeight}px` : null);
+    const content =
+      day === null ? 0 : [...day.children].reduce((sum, part) => sum + heightOf(part), 0);
+    this.dayHeight.set(`${content}px`);
   }
 
   protected goTo(index: number): void {
@@ -112,4 +115,8 @@ export class WeekCalendar {
 function placeOf(list: HTMLElement, index: number): number {
   const day = list.children.item(index);
   return day instanceof HTMLElement ? day.offsetLeft : 0;
+}
+
+function heightOf(part: Element): number {
+  return part instanceof HTMLElement ? part.offsetHeight : 0;
 }

@@ -85,62 +85,62 @@
 }
 
 /*
- * Au téléphone, les jours défilent de côté, un par écran et un par geste ; les traits, juste
- * dessous, disent où l'on est. Dans un jour, les soirées s'empilent d'un bord à l'autre.
+ * Au téléphone, un jour par écran, d'un bord à l'autre et sans cadre. La rangée descend
+ * jusqu'aux traits, qui restent au bas de l'écran : on balaie de partout, même un jour vide.
  */
 @container (width < 40rem) {
   .week {
+    --marks: 2.75rem;
     position: relative;
-    grid-auto-columns: auto;
+    grid-auto-columns: 100cqi;
     grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: none;
-    gap: var(--fold-space-sm);
-    align-items: start;
-    block-size: var(--day-height, auto);
+    align-items: stretch;
+    block-size: max(
+      var(--day-height, 0px),
+      calc(100dvh - var(--focus-above, 16.5rem) - var(--marks) - env(safe-area-inset-bottom))
+    );
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    background: none;
+    background: var(--fold-color-surface-card);
     border: none;
     border-radius: 0;
-    transition: block-size 200ms ease-out;
   }
 
   .day,
   .day:first-child {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: 0;
-    inline-size: 100cqi;
     padding: 0;
-    overflow: hidden;
-    background: var(--fold-color-surface-sunken);
-    border: 1px solid var(--fold-color-border);
-    border-radius: var(--fold-radius-lg);
+    background: none;
+    border: none;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-  }
-
-  /* Assez haut pour que le doigt le trouve : sinon on reste coincé sur un jour vide. */
-  .day.empty {
-    grid-template-rows: auto minmax(0, 1fr);
-    min-block-size: 18rem;
-
-    .nothing {
-      place-self: center;
-      font-size: var(--fold-text-base);
-    }
-  }
-
-  .day.today {
-    background: var(--fold-color-primary-surface);
-    border-color: var(--fold-color-primary);
   }
 
   .heading {
     flex-wrap: wrap;
     align-items: center;
-    padding: var(--fold-space-md);
+    padding: var(--fold-space-md) var(--fold-page-gutter);
+    font-size: var(--fold-text-lg);
+  }
+
+  .day.today .heading {
+    background: var(--fold-color-primary-surface);
+  }
+
+  .day.empty {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .nothing {
+    place-self: center;
+    font-size: var(--fold-text-lg);
   }
 
   .count {
@@ -149,16 +149,12 @@
   }
 
   .marks {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
     display: flex;
-  }
-
-  .nothing {
-    padding: 0 var(--fold-space-md) var(--fold-space-md);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .week {
-    transition: none;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--fold-color-surface-card);
+    border-block-start: 1px solid var(--fold-color-border);
   }
 }

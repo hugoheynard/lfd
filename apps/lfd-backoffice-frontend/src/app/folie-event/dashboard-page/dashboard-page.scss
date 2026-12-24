@@ -137,10 +137,10 @@
   }
 
   /*
-   * « Focus » n'est pas une carte : il va d'un bord à l'autre, de la bascule au bas de
-   * l'écran. Les marges reprennent celles que la page met autour.
+   * « Focus » et « Semaine » ne sont pas des cartes : ils vont d'un bord à l'autre, de la
+   * bascule au bas de l'écran. Les marges reprennent celles que la page met autour.
    */
-  .content.focused {
+  .content.full {
     margin-block: calc(-1 * var(--fold-space-lg)) calc(-1 * var(--fold-space-2xl));
     margin-inline: calc(50% - 50vw);
   }
