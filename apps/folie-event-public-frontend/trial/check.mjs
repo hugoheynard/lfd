@@ -334,7 +334,11 @@ async function purchase(page, name) {
   if (process.env.TRIAL_SHOTS !== undefined) {
     await page.screenshot({ path: `${process.env.TRIAL_SHOTS}/${name}-achat.png`, fullPage: true });
   }
-  await page.locator('[data-to-card]').click();
+  const toCard = page.locator('[data-to-card]');
+  check(`${name} : sans accepter les conditions, on ne paie pas`, await toCard.isDisabled());
+  // Le dessin de fold recouvre la case native : on touche la case dessinée, pas le lien du libellé.
+  await page.locator('[data-terms] .cb-box').click();
+  await toCard.click();
   await page.getByText('Formulaire de carte (essai)').waitFor({ timeout: 8_000 });
   check(`${name} : la page d'achat admet le script de carte`, true);
   await page.locator('[data-pay]').click();
@@ -368,8 +372,11 @@ async function visit(browser, name) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const complaints = [];
   page.on('console', (message) => {
-    // Une soirée sans plan de table répond 404 ; le navigateur le note lui-même.
-    if (message.location().url.endsWith('/public/tickets/table')) return;
+    // Pas de plan de table, pas de conditions d'utilisation publiées : 404, que le navigateur note
+    // lui-même. L'essai ne publie pas ces conditions : la case des inscriptions n'y est pas éprouvée.
+    const { url } = message.location();
+    if (['/public/tickets/table', '/legal/site/terms_of_use'].some((end) => url.endsWith(end)))
+      return;
     if (message.type() === 'error' || message.type() === 'warning') complaints.push(message.text());
   });
   page.on('pageerror', (error) => complaints.push(String(error)));

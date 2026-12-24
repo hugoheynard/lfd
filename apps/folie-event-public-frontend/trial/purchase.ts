@@ -1,5 +1,6 @@
 import {
   FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventAcceptTermsPayload,
   type FolieEventHoldResalePayload,
   type FolieEventHoldSeatsPayload,
   type FolieEventOpenSelectionPayload,
@@ -16,12 +17,20 @@ const HOLD_MS = 600_000;
 const READS_BEFORE_PAID = 2;
 /** Le prix des billets revendus de l'essai (`api.ts`). */
 const RESALE_CENTS = 3600;
+/** Ce que l'acheteur accepte : sans la case cochée, payer se refuse. */
+const TERMS = {
+  versionId: 'cgv-1',
+  minimumAge: null,
+  entryConditions: null,
+  entryPrint: 'entree-d-essai',
+} satisfies FolieEventSelectionView['terms'];
 
 interface Held {
   readonly secret: string;
   readonly openedAt: number;
   lines: FolieEventSelectionView['lines'];
   billing: FolieEventSelectionView['billing'];
+  accepted: boolean;
   readsSincePay: number | null;
 }
 
@@ -76,7 +85,18 @@ export async function purchase(
     case 'billing':
       held.billing = await request.json();
       return new Response(null, { status: 204 });
+    case 'terms': {
+      const said = await request.json<FolieEventAcceptTermsPayload>();
+      if (said.versionId !== TERMS.versionId || said.entryPrint !== TERMS.entryPrint) {
+        return Response.json({ message: 'Les conditions ont changé.' }, { status: 409 });
+      }
+      held.accepted = true;
+      return new Response(null, { status: 204 });
+    }
     case 'pay':
+      if (!held.accepted) {
+        return Response.json({ message: 'Acceptez les conditions de vente.' }, { status: 409 });
+      }
       held.readsSincePay ??= 0;
       return Response.json({
         purchaseId: 'commande-1',
@@ -102,6 +122,7 @@ function open({ secret }: FolieEventOpenSelectionPayload): Response {
       openedAt: Date.now(),
       lines: [],
       billing: null,
+      accepted: false,
       readsSincePay: null,
     });
   }
@@ -145,6 +166,7 @@ function read(id: string, held: Held): FolieEventSelectionView {
     totalCents: total(held),
     discountCents: 0,
     promo: null,
+    terms: paying ? null : TERMS,
     billing: paying ? null : held.billing,
   };
 }
