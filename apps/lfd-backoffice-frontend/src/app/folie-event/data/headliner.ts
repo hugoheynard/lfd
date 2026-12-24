@@ -56,7 +56,10 @@ export function smallSessions(sessions: readonly FolieEventWeekSessionView[]): R
 }
 
 /** « Ce soir, 21:00 », « Aujourd’hui, 09:30 », « Dimanche 27 décembre, 19:30 ». */
-export function whenLabel({ day, startsAt }: FolieEventWeekSessionView, today: string): string {
+export function whenLabel(
+  { day, startsAt }: Pick<FolieEventWeekSessionView, 'day' | 'startsAt'>,
+  today: string,
+): string {
   const { time } = instantToLocal(new Date(startsAt));
   if (day === today) {
     return `${Number(time.slice(0, 2)) >= EVENING_HOUR ? 'Ce soir' : 'Aujourd’hui'}, ${time}`;

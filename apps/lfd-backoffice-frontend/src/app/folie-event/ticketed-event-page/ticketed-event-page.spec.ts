@@ -42,6 +42,7 @@ async function render(
     'folie_event_programme:read',
     'folie_event_programme:write',
   ],
+  volet?: string,
 ) {
   const one = vi.fn(async (_id: string) => held);
   const choicesOf = vi.fn(async (_company: string) => ({ venues: [venue('v_1')], themes: [] }));
@@ -69,6 +70,7 @@ async function render(
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(TicketedEventPage);
   fixture.componentRef.setInput('id', 'ev_1');
+  fixture.componentRef.setInput('volet', volet);
   await fixture.whenStable();
   await settle();
   await fixture.whenStable();
@@ -94,23 +96,52 @@ describe('TicketedEventPage', () => {
   });
 
   it('mène à la page de vente, même sans le droit d’écrire', async () => {
-    const { root } = await render(event(), undefined, ['folie_event_programme:read']);
+    const { root } = await render(
+      event(),
+      undefined,
+      ['folie_event_programme:read'],
+      'billetterie',
+    );
     expect(root.querySelector('[data-sale]')?.getAttribute('href')).toBe(
       '/folie-event/evenements/ev_1/vente',
     );
   });
 
-  it('les inscrits ne s’affichent qu’avec leur droit ; les places, toujours', async () => {
-    const without = await render(event());
-    expect(without.root.querySelector('app-fe-event-seats-card')).not.toBeNull();
+  it('les inscrits ne s’affichent qu’avec leur droit, dans leur onglet', async () => {
+    const without = await render(event(), undefined, undefined, 'inscrits');
     expect(without.root.querySelector('app-fe-event-guests-card')).toBeNull();
     TestBed.resetTestingModule();
-    const granted = await render(event(), undefined, [
-      'folie_event_programme:read',
-      'folie_event_guests:read',
-    ]);
+    const granted = await render(
+      event(),
+      undefined,
+      ['folie_event_programme:read', 'folie_event_guests:read'],
+      'inscrits',
+    );
     expect(granted.root.querySelector('app-fe-event-guests-card')).not.toBeNull();
     expect(granted.root.querySelector('app-fe-event-offers-card')).not.toBeNull();
+  });
+
+  it('un onglet se bâtit à l’ouverture, et reste : une saisie en cours ne se perd pas', async () => {
+    const { fixture, root } = await render(event());
+    const details = root.querySelector('app-fe-event-details-card');
+    expect(details).not.toBeNull();
+    expect(root.querySelector('app-fe-event-seats-card')).toBeNull();
+    fixture.componentRef.setInput('volet', 'billetterie');
+    await fixture.whenStable();
+    expect(root.querySelector('app-fe-event-seats-card')).not.toBeNull();
+    expect(root.querySelector('app-fe-event-details-card')).toBe(details);
+    expect(root.querySelector('[data-section="fiche"]')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('changer d’onglet l’écrit dans l’adresse ; un onglet inconnu ouvre celui du moment', async () => {
+    const { page, root, navigate } = await render(event(), undefined, undefined, 'zut');
+    expect(root.querySelector('[data-section="fiche"]')?.hasAttribute('hidden')).toBe(false);
+    await page.show('billetterie');
+    expect(navigate).toHaveBeenCalledWith(['/folie-event/evenements', 'ev_1'], {
+      queryParams: { volet: 'billetterie' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   });
 
   it('la porte ne s’affiche qu’avec son droit, et pour un événement qui a des séances', async () => {
@@ -118,10 +149,12 @@ describe('TicketedEventPage', () => {
     const without = await render(held);
     expect(without.root.querySelector('app-fe-event-door-card')).toBeNull();
     TestBed.resetTestingModule();
-    const granted = await render(held, undefined, [
-      'folie_event_programme:read',
-      'folie_event_door:read',
-    ]);
+    const granted = await render(
+      held,
+      undefined,
+      ['folie_event_programme:read', 'folie_event_door:read'],
+      'porte',
+    );
     expect(granted.root.querySelector('app-fe-event-door-card')).not.toBeNull();
   });
 
@@ -130,16 +163,20 @@ describe('TicketedEventPage', () => {
     const without = await render(held);
     expect(without.root.querySelector('app-fe-event-seating-card')).toBeNull();
     TestBed.resetTestingModule();
-    const granted = await render(held, undefined, [
-      'folie_event_programme:read',
-      'seating_plans:read',
-    ]);
+    const granted = await render(
+      held,
+      undefined,
+      ['folie_event_programme:read', 'seating_plans:read'],
+      'tables',
+    );
     expect(granted.root.querySelector('app-fe-event-seating-card')).not.toBeNull();
     TestBed.resetTestingModule();
-    const unneeded = await render({ ...held, needsSeatingPlan: false }, undefined, [
-      'folie_event_programme:read',
-      'seating_plans:read',
-    ]);
+    const unneeded = await render(
+      { ...held, needsSeatingPlan: false },
+      undefined,
+      ['folie_event_programme:read', 'seating_plans:read'],
+      'tables',
+    );
     expect(unneeded.root.querySelector('app-fe-event-seating-card')).toBeNull();
   });
 

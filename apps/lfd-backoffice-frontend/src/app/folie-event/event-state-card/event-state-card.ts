@@ -13,20 +13,17 @@ import type {
   FolieEventEventView,
 } from '@lfd/backoffice-contracts';
 import {
-  FoldBadgeComponent,
   FoldButtonComponent,
-  type FoldButtonIntent,
   FoldCalloutComponent,
-  FoldCardComponent,
-  FoldCheckboxComponent,
-  FoldDangerZoneComponent,
-  FoldElementTitleComponent,
+  FoldDropdownComponent,
+  FoldDropdownItemComponent,
   FoldPanelHostService,
+  FoldPopoverTriggerDirective,
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
 import { Gesture } from '../data/gesture';
-import { dayLabel, STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
+import { dayLabel } from '../data/labels';
 import { RefundsService } from '../data/refunds.service';
 import { type EventMove, TicketedEventsService } from '../data/ticketed-events.service';
 import {
@@ -42,40 +39,39 @@ interface Move {
   readonly move: EventMove;
   readonly label: string;
   readonly success: string;
-  readonly intent: FoldButtonIntent;
+  /** Le geste qu'on attend dans cet état : il a son bouton, les autres sont dans « Gérer ». */
+  readonly leading?: true;
 }
 
 const PUBLISH: Move = {
   move: 'publish',
   label: 'Publier',
   success: 'Événement publié.',
-  intent: 'primary',
+  leading: true,
 };
 const WITHDRAW: Move = {
   move: 'withdraw',
   label: 'Repasser en brouillon',
   success: 'Repassé en brouillon.',
-  intent: 'neutral',
 };
+
+const ARCHIVE: Move = { move: 'archive', label: 'Archiver', success: 'Événement archivé.' };
 
 const MOVES: Readonly<Record<FolieEventEventView['status'], readonly Move[]>> = {
   draft: [PUBLISH],
-  published: [
-    { move: 'pause', label: 'Suspendre', success: 'Événement suspendu.', intent: 'neutral' },
-    WITHDRAW,
-  ],
+  published: [{ move: 'pause', label: 'Suspendre', success: 'Événement suspendu.' }, WITHDRAW],
   paused: [
     {
       move: 'resume',
       label: 'Remettre en ligne',
       success: 'De nouveau en ligne.',
-      intent: 'primary',
+      leading: true,
     },
     WITHDRAW,
   ],
   cancelled: [],
   archived: [
-    { move: 'restore', label: 'Restaurer', success: 'Événement restauré.', intent: 'primary' },
+    { move: 'restore', label: 'Restaurer', success: 'Événement restauré.', leading: true },
   ],
 };
 
@@ -89,7 +85,8 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
 };
 
 /**
- * **L'état de l'événement et ses passages.** Seuls les gestes possibles
+ * **L'état de l'événement et ses passages**, sous le bandeau : le geste attendu a son
+ * bouton, les autres sont dans « Gérer ». Seuls les gestes possibles
  * s'affichent ; un refus du serveur — la liste de ce qui manque pour publier —
  * reste sous les yeux pendant qu'on le règle.
  *
@@ -101,13 +98,11 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
   selector: 'app-fe-event-state-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldCardComponent,
-    FoldCheckboxComponent,
-    FoldDangerZoneComponent,
-    FoldElementTitleComponent,
+    FoldDropdownComponent,
+    FoldDropdownItemComponent,
+    FoldPopoverTriggerDirective,
     RouterLink,
   ],
   templateUrl: './event-state-card.html',
@@ -126,8 +121,6 @@ export class EventStateCard {
   readonly canRefund = input(false);
   readonly changed = output();
 
-  protected readonly label = computed(() => STATUS_LABELS[this.event().status]);
-  protected readonly variant = computed(() => STATUS_VARIANTS[this.event().status]);
   protected readonly explanation = computed(() => EXPLANATIONS[this.event().status]);
   protected readonly originDay = computed(() => dayLabel(this.event().origin?.day ?? ''));
   readonly moves = computed(() => {
@@ -136,6 +129,12 @@ export class EventStateCard {
     const ownedByCalendar = status === 'archived' && origin !== null;
     return this.canWrite() && !ownedByCalendar ? MOVES[status] : [];
   });
+  protected readonly leading = computed(() => this.moves().find((move) => move.leading) ?? null);
+  /** Archiver vient avec : ce brouillon se restaure depuis l'onglet des archivés. */
+  protected readonly others = computed(() => [
+    ...this.moves().filter((move) => !move.leading),
+    ...(this.archivable() ? [ARCHIVE] : []),
+  ]);
   private readonly cancelOpen = computed(() => {
     const { status } = this.event();
     return status === 'published' || status === 'paused';

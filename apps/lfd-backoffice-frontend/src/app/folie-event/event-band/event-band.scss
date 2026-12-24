@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 22rem);
+  gap: var(--fold-space-lg);
+  padding: var(--fold-space-md);
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+}
+
+.poster {
+  inline-size: 7rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--fold-radius-md);
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  color: var(--fold-color-text-muted);
+  background: var(--fold-color-surface-sunken);
+}
+
+.facts,
+.gestures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.when,
+.muted {
+  margin: 0;
+}
+
+.when {
+  font-size: var(--fold-text-lg);
+  font-weight: var(--fold-weight-bold);
+}
+
+.muted {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-regular);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}
+
+.gauge {
+  max-inline-size: 24rem;
+}
+
+.scan {
+  align-self: flex-start;
+}
+
+/* Les gestes passent dessous, sur toute la largeur. */
+@container (width < 52rem) {
+  .band {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--fold-space-md);
+  }
+
+  .poster {
+    inline-size: 5.5rem;
+  }
+
+  .gestures {
+    grid-column: 1 / -1;
+  }
+
+  .scan {
+    align-self: stretch;
+  }
+}

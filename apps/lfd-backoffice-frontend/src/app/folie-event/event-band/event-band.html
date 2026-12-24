@@ -1,0 +1,51 @@
+<div class="band">
+  @if (event().posterUrl; as poster) {
+    <!-- Le titre est au-dessus : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+    <img class="poster" [src]="poster" alt="" />
+  } @else {
+    <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
+  }
+  <div class="facts">
+    <p class="when">
+      {{ when() }}
+      @if (countdown(); as wait) {
+        <span class="muted">{{ wait }}</span>
+      }
+    </p>
+    <p class="muted">{{ event().venue?.name ?? 'Sans lieu' }} {{ more() }}</p>
+    <div class="badges">
+      @for (badge of badges(); track badge.label) {
+        <fold-badge [content]="badge.label" [variant]="badge.variant" />
+      }
+    </div>
+    @if (filling(); as seats) {
+      <fold-meter
+        class="gauge"
+        [label]="seats.label"
+        [value]="seats.taken"
+        [max]="seats.capacity"
+        [tone]="full() ? 'success' : 'accent'"
+        data-filling
+      />
+    }
+  </div>
+  <div class="gestures">
+    @if (scannable(); as session) {
+      <button
+        foldButton
+        class="scan"
+        intent="primary"
+        icon="qr-code"
+        [loading]="scan.gesture.busy()"
+        (click)="scan.start(session)"
+        data-scan
+      >
+        Scanner
+      </button>
+      @if (scan.gesture.refusal(); as message) {
+        <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+      }
+    }
+    <ng-content />
+  </div>
+</div>

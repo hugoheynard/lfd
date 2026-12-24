@@ -17,13 +17,19 @@ import {
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
   FoldPanelHostService,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import { narrowViewport } from '../../shared/viewport/narrow-viewport';
+import { type EventSection, openingSection, sectionsOf } from '../data/event-sections';
 import { companyName, companyOptions } from '../data/labels';
+import { MinuteClock } from '../data/minute-clock';
 import { type ProgrammeChoices, ProgrammeService } from '../data/programme.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { EventBand } from '../event-band/event-band';
 import { EventCopyPanel, type EventCopyPanelData } from '../event-copy-panel/event-copy-panel';
 import { EventAfterSaleCard } from '../event-after-sale-card/event-after-sale-card';
 import { EventDetailsCard } from '../event-details-card/event-details-card';
@@ -66,6 +72,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     EventPartnersCard,
     EventSessionsCard,
     EventSpacesCard,
+    EventBand,
     EventStateCard,
     EventTicketsCard,
     FoldBackLinkComponent,
@@ -73,8 +80,11 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
     RouterLink,
   ],
+  providers: [MinuteClock],
   templateUrl: './ticketed-event-page.html',
   styleUrl: './ticketed-event-page.scss',
 })
@@ -97,7 +107,11 @@ export class TicketedEventPage {
   readonly cherche = input<string>();
   readonly recurrent = input<string>();
   readonly societe = input<string>();
+  /** `?volet=` : l'onglet ouvert ; absent, celui du moment. */
+  readonly volet = input<string>();
 
+  protected readonly now = inject(MinuteClock).now;
+  protected readonly narrow = narrowViewport();
   protected readonly state = signal<LoadState>('loading');
   protected readonly event = signal<FolieEventEventView | null>(null);
   protected readonly companies = signal<readonly FolieEventCompanyView[]>([]);
@@ -163,20 +177,60 @@ export class TicketedEventPage {
     companyName(this.companies(), this.event()?.legalEntityId ?? ''),
   );
 
+  protected readonly sections = computed(() => {
+    const event = this.event();
+    return event === null
+      ? []
+      : sectionsOf(event, {
+          // Le quota d'offerts, les messages et les remboursements y sont aussi.
+          guests:
+            this.canReadGuests() ||
+            this.canWrite() ||
+            this.canReadMessages() ||
+            this.canReadRefunds(),
+          seating: this.canReadSeating(),
+          door: this.canReadDoor(),
+        });
+  });
+  /** Choisi à l'ouverture : publier, ou voir minuit passer, ne change pas d'onglet sous les yeux. */
+  private readonly opening = signal<EventSection>('fiche');
+  protected readonly section = computed<EventSection>(() => {
+    const has = (key: string | undefined) =>
+      this.sections().find((section) => section.key === key)?.key;
+    return has(this.volet()) ?? has(this.opening()) ?? 'fiche';
+  });
+  protected readonly opened = signal<ReadonlySet<EventSection>>(new Set());
+
   constructor() {
+    effect(() => {
+      if (this.event() !== null) {
+        const section = this.section();
+        this.opened.update((held) => (held.has(section) ? held : new Set([...held, section])));
+      }
+    });
     effect(() => {
       const id = this.id();
       untracked(() => void this.load(id));
     });
   }
 
+  async show(volet: EventSection): Promise<void> {
+    await this.router.navigate(['/folie-event/evenements', this.id()], {
+      queryParams: { volet },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   async load(id = this.id()): Promise<void> {
     this.state.set('loading');
+    this.opened.set(new Set());
     try {
       const [event, companies] = await Promise.all([this.api.one(id), this.programme.companies()]);
       this.choices.set(await this.programme.choicesOf(event.legalEntityId));
       this.companies.set(companies);
       this.event.set(event);
+      this.opening.set(openingSection(event, this.sections(), untracked(this.now)));
       this.state.set('ready');
     } catch {
       this.state.set('error');

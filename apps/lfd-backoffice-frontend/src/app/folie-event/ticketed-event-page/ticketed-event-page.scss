@@ -4,6 +4,10 @@
   gap: var(--fold-space-md);
 }
 
+.onward {
+  align-self: flex-start;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

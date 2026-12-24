@@ -27,10 +27,10 @@ export function tabOf(key: string | undefined): FolieEventEventListView {
 type RowSession = FolieEventEventRowView['sessions'][number];
 
 /** La séance qui range l'événement, comme au serveur : la prochaine, sinon la dernière. */
-export function leadingSession(
-  { sessions }: FolieEventEventRowView,
+export function leadingSession<S extends Pick<RowSession, 'endsAt'>>(
+  { sessions }: { readonly sessions: readonly S[] },
   now: number,
-): RowSession | null {
+): S | null {
   return sessions.find((session) => !isOver(session, now)) ?? sessions.at(-1) ?? null;
 }
 
