@@ -3,8 +3,12 @@
   "mails": {
     "customer.order-placed": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} — La Folie Coffee"
       },
       "kicker": {
@@ -18,23 +22,41 @@
         "fr": "Commande confirmée"
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} a bien été prise en compte par nos services."
       },
       "windowBetween": {
-        "variables": ["start", "end"],
-        "required": ["start", "end"],
+        "variables": [
+          "start",
+          "end"
+        ],
+        "required": [
+          "start",
+          "end"
+        ],
         "fr": "entre {start} et {end}"
       },
       "windowBefore": {
-        "variables": ["end"],
-        "required": ["end"],
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
         "fr": "avant {end}"
       },
       "windowExact": {
-        "variables": ["end"],
-        "required": ["end"],
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
         "fr": "à {end} précises"
       },
       "totalLabel.paid": {
@@ -103,13 +125,23 @@
         "fr": "Contenu"
       },
       "recapPieces": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} pièces"
       },
       "recapWeighed": {
-        "variables": ["name", "weight"],
-        "required": ["name", "weight"],
+        "variables": [
+          "name",
+          "weight"
+        ],
+        "required": [
+          "name",
+          "weight"
+        ],
         "fr": "{name}, {weight}"
       },
       "recapDiscount": {
@@ -118,8 +150,12 @@
         "fr": "Remise retrait"
       },
       "recapDiscountBase": {
-        "variables": ["base"],
-        "required": ["base"],
+        "variables": [
+          "base"
+        ],
+        "required": [
+          "base"
+        ],
         "fr": "sur {base} éligibles"
       },
       "recapVoucher": {
@@ -133,8 +169,12 @@
         "fr": "Livraison offerte"
       },
       "recapFreeDeliveryValue": {
-        "variables": ["amount"],
-        "required": ["amount"],
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
         "fr": "{amount} offerts"
       },
       "recapVat": {
@@ -143,8 +183,12 @@
         "fr": "dont TVA"
       },
       "recapVatRate": {
-        "variables": ["rate"],
-        "required": ["rate"],
+        "variables": [
+          "rate"
+        ],
+        "required": [
+          "rate"
+        ],
         "fr": "dont TVA {rate} %"
       },
       "totalPretax": {
@@ -178,8 +222,12 @@
         "fr": "Voir ma commande"
       },
       "qrAlt": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre code de retrait — {ref}"
       },
       "itinerary": {
@@ -190,8 +238,12 @@
     },
     "customer.order-ready": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} est prête"
       },
       "kicker": {
@@ -225,13 +277,23 @@
         "fr": "Contenu"
       },
       "piecesLabel": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} pièces"
       },
       "weighedLabel": {
-        "variables": ["name", "weight"],
-        "required": ["name", "weight"],
+        "variables": [
+          "name",
+          "weight"
+        ],
+        "required": [
+          "name",
+          "weight"
+        ],
         "fr": "{name}, {weight}"
       },
       "qrTitle": {
@@ -250,8 +312,12 @@
         "fr": "Voir ma commande"
       },
       "qrAlt": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre code de retrait — {ref}"
       },
       "itinerary": {
@@ -260,8 +326,12 @@
         "fr": "Itinéraire vers la boutique"
       },
       "subjectReminder": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} vous attend"
       },
       "kickerReminder": {
@@ -275,8 +345,12 @@
         "fr": "Elle vous attend."
       },
       "introReminder": {
-        "variables": ["site"],
-        "required": ["site"],
+        "variables": [
+          "site"
+        ],
+        "required": [
+          "site"
+        ],
         "fr": "Votre commande vous attend au point de retrait {site}."
       },
       "introReminderWithoutSite": {
@@ -317,18 +391,32 @@
         "fr": "Livrée à"
       },
       "windowBetween": {
-        "variables": ["start", "end"],
-        "required": ["start", "end"],
+        "variables": [
+          "start",
+          "end"
+        ],
+        "required": [
+          "start",
+          "end"
+        ],
         "fr": "entre {start} et {end}"
       },
       "windowBefore": {
-        "variables": ["end"],
-        "required": ["end"],
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
         "fr": "avant {end}"
       },
       "windowExact": {
-        "variables": ["end"],
-        "required": ["end"],
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
         "fr": "à {end} précises"
       },
       "cta": {
@@ -344,8 +432,12 @@
         "fr": "Retard"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} prend du retard"
       },
       "title": {
@@ -386,8 +478,12 @@
         "fr": "Commande non retirée"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} n'a pas été retirée"
       },
       "title": {
@@ -428,8 +524,12 @@
         "fr": "Une commande vient d'être passée avec votre adresse"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour, {firstName}"
       },
       "titleWithoutName": {
@@ -455,8 +555,12 @@
     },
     "customer.payment-failed": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Paiement refusé — votre commande {ref}"
       },
       "kicker": {
@@ -497,8 +601,12 @@
     },
     "customer.payment-expired": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} annulée — paiement non abouti"
       },
       "kicker": {
@@ -534,8 +642,12 @@
     },
     "customer.order-modification-failed": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Modification de la commande {ref} non appliquée"
       },
       "kicker": {
@@ -576,8 +688,12 @@
         "fr": "Règlement attendu"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} reste à régler"
       },
       "title": {
@@ -586,8 +702,12 @@
         "fr": "Votre commande attend son règlement"
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Le règlement de votre commande {ref} ne nous est pas encore parvenu."
       },
       "howToPay": {
@@ -618,8 +738,12 @@
         "fr": "Commande annulée"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} annulée"
       },
       "title": {
@@ -628,43 +752,99 @@
         "fr": "Votre commande a été annulée."
       },
       "intro": {
-        "variables": ["ref", "day"],
-        "required": ["ref", "day"],
+        "variables": [
+          "ref",
+          "day"
+        ],
+        "required": [
+          "ref",
+          "day"
+        ],
         "fr": "Votre commande {ref} pour le {day} a été annulée par notre équipe."
       },
       "introWithoutDay": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} a été annulée par notre équipe."
       },
       "introBySelf": {
-        "variables": ["ref", "day"],
-        "required": ["ref", "day"],
+        "variables": [
+          "ref",
+          "day"
+        ],
+        "required": [
+          "ref",
+          "day"
+        ],
         "fr": "Vous avez annulé votre commande {ref} pour le {day}."
       },
       "introBySelfWithoutDay": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Vous avez annulé votre commande {ref}."
       },
       "introByMember": {
-        "variables": ["name", "company", "ref", "day"],
-        "required": ["name", "ref", "company", "day"],
+        "variables": [
+          "name",
+          "company",
+          "ref",
+          "day"
+        ],
+        "required": [
+          "name",
+          "ref",
+          "company",
+          "day"
+        ],
         "fr": "{name} a annulé la commande {ref} de {company} pour le {day}."
       },
       "introByMemberWithoutDay": {
-        "variables": ["name", "company", "ref"],
-        "required": ["name", "ref", "company"],
+        "variables": [
+          "name",
+          "company",
+          "ref"
+        ],
+        "required": [
+          "name",
+          "ref",
+          "company"
+        ],
         "fr": "{name} a annulé la commande {ref} de {company}."
       },
       "introByPrincipal": {
-        "variables": ["name", "principal", "ref", "day"],
-        "required": ["ref", "day", "name", "principal"],
+        "variables": [
+          "name",
+          "principal",
+          "ref",
+          "day"
+        ],
+        "required": [
+          "ref",
+          "day",
+          "name",
+          "principal"
+        ],
         "fr": "La commande {ref} pour le {day} a été annulée par {name}, du compte principal {principal}."
       },
       "introByPrincipalWithoutDay": {
-        "variables": ["name", "principal", "ref"],
-        "required": ["ref", "name", "principal"],
+        "variables": [
+          "name",
+          "principal",
+          "ref"
+        ],
+        "required": [
+          "ref",
+          "name",
+          "principal"
+        ],
         "fr": "La commande {ref} a été annulée par {name}, du compte principal {principal}."
       },
       "nothingBilled": {
@@ -688,8 +868,12 @@
         "fr": "Vous l'avez réglée à la caisse de la boutique : le remboursement se fait à la caisse de la boutique."
       },
       "refundToCard": {
-        "variables": ["amount"],
-        "required": ["amount"],
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
         "fr": "Le montant de {amount} payé par carte, qui ne vous a pas déjà été remboursé, vous sera remboursé sur cette même carte. Selon votre banque, il apparaît sous 5 à 10 jours ouvrés."
       },
       "alreadyRefunded": {
@@ -698,13 +882,27 @@
         "fr": "Le paiement de cette commande vous a déjà été remboursé."
       },
       "voucherReturned": {
-        "variables": ["value", "day"],
-        "required": ["value", "day"],
+        "variables": [
+          "value",
+          "day"
+        ],
+        "required": [
+          "value",
+          "day"
+        ],
         "fr": "Votre bon de fidélité de {value} vous est rendu : vous pourrez l'utiliser sur une prochaine commande jusqu'au {day}."
       },
       "voucherMerged": {
-        "variables": ["value", "day", "remainder"],
-        "required": ["value", "day", "remainder"],
+        "variables": [
+          "value",
+          "day",
+          "remainder"
+        ],
+        "required": [
+          "value",
+          "day",
+          "remainder"
+        ],
         "fr": "Votre bon de fidélité retrouve sa valeur de {value}, valable jusqu'au {day}. Le bon de {remainder} qui vous avait été remis en reliquat est remplacé par celui-ci."
       },
       "footer": {
@@ -720,13 +918,23 @@
         "fr": "Votre facture"
       },
       "title": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Votre facture {number}"
       },
       "subject": {
-        "variables": ["title", "seller"],
-        "required": ["title", "seller"],
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
         "fr": "{title} — {seller}"
       },
       "greeting": {
@@ -735,13 +943,29 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["seller", "number", "buyer", "period", "total"],
-        "required": ["seller", "number", "buyer", "period", "total"],
+        "variables": [
+          "seller",
+          "number",
+          "buyer",
+          "period",
+          "total"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "buyer",
+          "period",
+          "total"
+        ],
         "fr": "{seller} a émis la facture {number} adressée à {buyer}{period}, d'un montant de {total} TTC."
       },
       "periodClause": {
-        "variables": ["period"],
-        "required": ["period"],
+        "variables": [
+          "period"
+        ],
+        "required": [
+          "period"
+        ],
         "fr": " pour les commandes {period}"
       },
       "attachedNote": {
@@ -780,23 +1004,41 @@
         "fr": "Règlement"
       },
       "bankTransfer": {
-        "variables": ["due", "number"],
-        "required": ["due", "number"],
+        "variables": [
+          "due",
+          "number"
+        ],
+        "required": [
+          "due",
+          "number"
+        ],
         "fr": "À régler par virement avant le {due}, en indiquant la référence {number} : les coordonnées bancaires figurent sur la facture jointe."
       },
       "publicDue": {
-        "variables": ["days"],
-        "required": ["days"],
+        "variables": [
+          "days"
+        ],
+        "required": [
+          "days"
+        ],
         "fr": "{days} jours à compter de la réception de la facture sur Chorus Pro"
       },
       "publicBankTransfer": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Par virement (mandat administratif), en indiquant la référence {number} : les coordonnées bancaires figurent sur la facture jointe."
       },
       "cardLink": {
-        "variables": ["due"],
-        "required": ["due"],
+        "variables": [
+          "due"
+        ],
+        "required": [
+          "due"
+        ],
         "fr": "Par carte bancaire, avant le {due}, avec le bouton « Payer la facture » ci-dessous."
       },
       "totalLabel": {
@@ -832,13 +1074,23 @@
         "fr": "Votre devis"
       },
       "title": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Votre devis {number}"
       },
       "subject": {
-        "variables": ["title", "seller"],
-        "required": ["title", "seller"],
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
         "fr": "{title} — {seller}"
       },
       "greeting": {
@@ -847,8 +1099,20 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["seller", "number", "buyer", "total", "validUntil"],
-        "required": ["seller", "number", "buyer", "total", "validUntil"],
+        "variables": [
+          "seller",
+          "number",
+          "buyer",
+          "total",
+          "validUntil"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "buyer",
+          "total",
+          "validUntil"
+        ],
         "fr": "{seller} vous adresse le devis {number}, établi pour {buyer}, d'un montant de {total} TTC, valable jusqu'au {validUntil}."
       },
       "attachedNote": {
@@ -899,13 +1163,23 @@
         "fr": "Votre avoir"
       },
       "title": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Votre avoir {number}"
       },
       "subject": {
-        "variables": ["title", "seller"],
-        "required": ["title", "seller"],
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
         "fr": "{title} — {seller}"
       },
       "greeting": {
@@ -914,8 +1188,20 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["seller", "number", "invoice", "buyer", "total"],
-        "required": ["seller", "number", "invoice", "buyer", "total"],
+        "variables": [
+          "seller",
+          "number",
+          "invoice",
+          "buyer",
+          "total"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "invoice",
+          "buyer",
+          "total"
+        ],
         "fr": "{seller} a émis l'avoir {number} sur la facture {invoice}, adressé à {buyer}, d'un montant de {total} TTC."
       },
       "attachedNote": {
@@ -991,8 +1277,16 @@
         "fr": "Prélèvement annulé"
       },
       "subject": {
-        "variables": ["title", "creditor", "day"],
-        "required": ["title", "creditor", "day"],
+        "variables": [
+          "title",
+          "creditor",
+          "day"
+        ],
+        "required": [
+          "title",
+          "creditor",
+          "day"
+        ],
         "fr": "{title} — {creditor} · {day}"
       },
       "greeting": {
@@ -1001,8 +1295,16 @@
         "fr": "Bonjour,"
       },
       "cancelled": {
-        "variables": ["amount", "day", "debtor"],
-        "required": ["amount", "day", "debtor"],
+        "variables": [
+          "amount",
+          "day",
+          "debtor"
+        ],
+        "required": [
+          "amount",
+          "day",
+          "debtor"
+        ],
         "fr": "Le prélèvement de {amount} que nous vous avions annoncé pour le {day} sur le compte de {debtor} n'aura pas lieu. Aucune somme ne sera débitée à cette date."
       },
       "correctionLead": {
@@ -1011,28 +1313,56 @@
         "fr": "Cet avis remplace le précédent."
       },
       "representationLead": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "Il s'agit d'une nouvelle présentation du prélèvement rejeté du {day}."
       },
       "announced": {
-        "variables": ["creditor", "amount", "debtor", "day", "pieces"],
-        "required": ["creditor", "amount", "debtor", "day", "pieces"],
+        "variables": [
+          "creditor",
+          "amount",
+          "debtor",
+          "day",
+          "pieces"
+        ],
+        "required": [
+          "creditor",
+          "amount",
+          "debtor",
+          "day",
+          "pieces"
+        ],
         "fr": "{creditor} prélèvera {amount} sur le compte de {debtor} le {day}, au titre {pieces}."
       },
       "piecesStatement": {
-        "variables": ["statement"],
-        "required": ["statement"],
+        "variables": [
+          "statement"
+        ],
+        "required": [
+          "statement"
+        ],
         "fr": "de l'arrêté de facturation {statement}"
       },
       "piecesOneInvoice": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "de la facture {number}"
       },
       "piecesInvoices": {
-        "variables": ["numbers"],
-        "required": ["numbers"],
+        "variables": [
+          "numbers"
+        ],
+        "required": [
+          "numbers"
+        ],
         "fr": "des factures {numbers}"
       },
       "creditorLabel": {
@@ -1066,8 +1396,14 @@
         "fr": "Annoncé précédemment"
       },
       "previousValue": {
-        "variables": ["amount", "day"],
-        "required": ["amount", "day"],
+        "variables": [
+          "amount",
+          "day"
+        ],
+        "required": [
+          "amount",
+          "day"
+        ],
         "fr": "{amount} le {day}"
       },
       "collectionDayLabel": {
@@ -1133,13 +1469,23 @@
         "fr": "Important : ce mandat relève du schéma SEPA interentreprises (B2B). Il est destiné uniquement à des transactions interentreprises et ne donne droit à aucun remboursement une fois votre compte débité. Avant le premier prélèvement, déclarez-le à votre banque avec la référence du mandat et l'identifiant du créancier ci-dessus — sans cette déclaration, votre banque refusera le prélèvement."
       },
       "subject": {
-        "variables": ["document", "ref"],
-        "required": ["document", "ref"],
+        "variables": [
+          "document",
+          "ref"
+        ],
+        "required": [
+          "document",
+          "ref"
+        ],
         "fr": "Votre {document} — {ref}"
       },
       "title": {
-        "variables": ["document"],
-        "required": ["document"],
+        "variables": [
+          "document"
+        ],
+        "required": [
+          "document"
+        ],
         "fr": "Votre {document} à signer"
       },
       "greeting": {
@@ -1148,8 +1494,14 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["document", "company"],
-        "required": ["document", "company"],
+        "variables": [
+          "document",
+          "company"
+        ],
+        "required": [
+          "document",
+          "company"
+        ],
         "fr": "Vous trouverez en pièce jointe le {document} établi pour {company}. Il est prérempli : il ne vous reste qu'à le dater, le signer, et nous le renvoyer scanné ou photographié."
       },
       "mandateReferenceLabel": {
@@ -1175,13 +1527,23 @@
         "fr": "Récapitulatif des BL"
       },
       "title": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Récapitulatif des BL {number}"
       },
       "subject": {
-        "variables": ["title", "period"],
-        "required": ["title", "period"],
+        "variables": [
+          "title",
+          "period"
+        ],
+        "required": [
+          "title",
+          "period"
+        ],
         "fr": "{title} — {period}"
       },
       "greeting": {
@@ -1190,13 +1552,23 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["company", "period"],
-        "required": ["company", "period"],
+        "variables": [
+          "company",
+          "period"
+        ],
+        "required": [
+          "company",
+          "period"
+        ],
         "fr": "Voici le récapitulatif des bons de livraison remis à {company} en {period} : la quantité totale de chaque produit, puis la liste des BL couverts."
       },
       "rectification": {
-        "variables": ["replaced"],
-        "required": ["replaced"],
+        "variables": [
+          "replaced"
+        ],
+        "required": [
+          "replaced"
+        ],
         "fr": "Ce récapitulatif est un rectificatif : il remplace le {replaced}, qui ne fait plus foi."
       },
       "internalNote": {
@@ -1227,13 +1599,23 @@
         "fr": "Devis de période"
       },
       "title": {
-        "variables": ["number"],
-        "required": ["number"],
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
         "fr": "Devis {number}"
       },
       "subject": {
-        "variables": ["title", "seller"],
-        "required": ["title", "seller"],
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
         "fr": "{title} — {seller}"
       },
       "greeting": {
@@ -1242,8 +1624,20 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["seller", "number", "buyer", "period", "total"],
-        "required": ["seller", "number", "buyer", "period", "total"],
+        "variables": [
+          "seller",
+          "number",
+          "buyer",
+          "period",
+          "total"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "buyer",
+          "period",
+          "total"
+        ],
         "fr": "{seller} vous adresse le devis {number} des commandes de {buyer} {period}, d'un montant de {total} TTC."
       },
       "notAnInvoice": {
@@ -1299,13 +1693,21 @@
         "fr": "Accès ouvert"
       },
       "subject": {
-        "variables": ["company"],
-        "required": ["company"],
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
         "fr": "Votre accès à l'espace pro {company}"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bienvenue, {firstName}"
       },
       "titleWithoutName": {
@@ -1314,8 +1716,12 @@
         "fr": "Bienvenue"
       },
       "opened": {
-        "variables": ["company"],
-        "required": ["company"],
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
         "fr": "Un accès à l'espace professionnel de {company} vient d'être ouvert à votre nom par l'équipe La Folie Coffee."
       },
       "choosePassword": {
@@ -1329,8 +1735,12 @@
         "fr": "Choisir mon mot de passe"
       },
       "signInWithCode": {
-        "variables": ["email"],
-        "required": ["email"],
+        "variables": [
+          "email"
+        ],
+        "required": [
+          "email"
+        ],
         "fr": "Connectez-vous avec votre adresse {email} : vous recevrez un code par e-mail, à taper sur l'écran de connexion. Aucun mot de passe à retenir."
       },
       "signInCta": {
@@ -1356,13 +1766,21 @@
         "fr": "Société rattachée"
       },
       "subject": {
-        "variables": ["company"],
-        "required": ["company"],
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
         "fr": "{company} a été ajoutée à votre espace pro"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour, {firstName}"
       },
       "titleWithoutName": {
@@ -1371,8 +1789,12 @@
         "fr": "Bonjour"
       },
       "attached": {
-        "variables": ["company"],
-        "required": ["company"],
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
         "fr": "L'établissement {company} vient d'être rattaché à votre espace professionnel par l'équipe La Folie Coffee."
       },
       "nothingToCreate": {
@@ -1393,13 +1815,21 @@
         "fr": "Détention transférée"
       },
       "subject": {
-        "variables": ["company"],
-        "required": ["company"],
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
         "fr": "La détention de l'espace {company} a changé"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour, {firstName}"
       },
       "titleWithoutName": {
@@ -1408,8 +1838,14 @@
         "fr": "Bonjour"
       },
       "transferred": {
-        "variables": ["company", "email"],
-        "required": ["company", "email"],
+        "variables": [
+          "company",
+          "email"
+        ],
+        "required": [
+          "company",
+          "email"
+        ],
         "fr": "La détention de l'espace professionnel {company} est passée à l'adresse {email}, à la demande faite à l'équipe La Folie Coffee."
       },
       "stillManager": {
@@ -1430,13 +1866,21 @@
         "fr": "Connexion ajoutée"
       },
       "subject": {
-        "variables": ["method"],
-        "required": ["method"],
+        "variables": [
+          "method"
+        ],
+        "required": [
+          "method"
+        ],
         "fr": "Une connexion {method} a été ajoutée à votre compte"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour, {firstName}"
       },
       "titleWithoutName": {
@@ -1445,8 +1889,12 @@
         "fr": "Bonjour"
       },
       "linked": {
-        "variables": ["method"],
-        "required": ["method"],
+        "variables": [
+          "method"
+        ],
+        "required": [
+          "method"
+        ],
         "fr": "Vous pouvez désormais vous connecter à votre compte La Folie Coffee avec {method}, en plus de votre méthode habituelle."
       },
       "sameAccount": {
@@ -1482,18 +1930,30 @@
         "fr": "Vous venez de demander à changer le mot de passe de votre compte La Folie Coffee."
       },
       "linkRules": {
-        "variables": ["validity"],
-        "required": ["validity"],
+        "variables": [
+          "validity"
+        ],
+        "required": [
+          "validity"
+        ],
         "fr": "Le lien ci-dessous est à usage unique et expire dans {validity}. Il faut le suivre pour choisir votre nouveau mot de passe."
       },
       "validityOneHour": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} heure"
       },
       "validityHours": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} heures"
       },
       "cta": {
@@ -1566,8 +2026,12 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["date"],
-        "required": ["date"],
+        "variables": [
+          "date"
+        ],
+        "required": [
+          "date"
+        ],
         "fr": "Nos conditions générales de vente évoluent. La nouvelle version s'appliquera aux commandes de votre panier récurrent à partir du {date}."
       },
       "attachedNote": {
@@ -1638,18 +2102,42 @@
         "fr": "n'a pas pu régler la commande"
       },
       "subject": {
-        "variables": ["site", "title", "order"],
-        "required": ["site", "title", "order"],
+        "variables": [
+          "site",
+          "title",
+          "order"
+        ],
+        "required": [
+          "site",
+          "title",
+          "order"
+        ],
         "fr": "{site} — {title} ({order})"
       },
       "body": {
-        "variables": ["site", "action", "order"],
-        "required": ["site", "action", "order"],
+        "variables": [
+          "site",
+          "action",
+          "order"
+        ],
+        "required": [
+          "site",
+          "action",
+          "order"
+        ],
         "fr": "Votre site {site} {action} {order}."
       },
       "bodyEnteredByTeam": {
-        "variables": ["site", "action", "order"],
-        "required": ["site", "action", "order"],
+        "variables": [
+          "site",
+          "action",
+          "order"
+        ],
+        "required": [
+          "site",
+          "action",
+          "order"
+        ],
         "fr": "Votre site {site} {action} {order} (commande saisie par notre équipe)."
       },
       "siteLabel": {
@@ -1855,33 +2343,75 @@
         "fr": "a été modifiée par notre équipe"
       },
       "subject": {
-        "variables": ["site", "title"],
-        "required": ["site", "title"],
+        "variables": [
+          "site",
+          "title"
+        ],
+        "required": [
+          "site",
+          "title"
+        ],
         "fr": "{site} — {title}"
       },
       "subjectWithReference": {
-        "variables": ["site", "title", "reference"],
-        "required": ["site", "title", "reference"],
+        "variables": [
+          "site",
+          "title",
+          "reference"
+        ],
+        "required": [
+          "site",
+          "title",
+          "reference"
+        ],
         "fr": "{site} — {title} ({reference})"
       },
       "body": {
-        "variables": ["site", "action"],
-        "required": ["site", "action"],
+        "variables": [
+          "site",
+          "action"
+        ],
+        "required": [
+          "site",
+          "action"
+        ],
         "fr": "Votre site {site} {action}."
       },
       "bodyWithReference": {
-        "variables": ["site", "action", "reference"],
-        "required": ["site", "action", "reference"],
+        "variables": [
+          "site",
+          "action",
+          "reference"
+        ],
+        "required": [
+          "site",
+          "action",
+          "reference"
+        ],
         "fr": "Votre site {site} {action} {reference}."
       },
       "bodyByTeam": {
-        "variables": ["site", "action"],
-        "required": ["site", "action"],
+        "variables": [
+          "site",
+          "action"
+        ],
+        "required": [
+          "site",
+          "action"
+        ],
         "fr": "Votre site {site} {action} (fait par notre équipe)."
       },
       "bodyWithReferenceByTeam": {
-        "variables": ["site", "action", "reference"],
-        "required": ["site", "action", "reference"],
+        "variables": [
+          "site",
+          "action",
+          "reference"
+        ],
+        "required": [
+          "site",
+          "action",
+          "reference"
+        ],
         "fr": "Votre site {site} {action} {reference} (fait par notre équipe)."
       },
       "siteLabel": {
@@ -1900,8 +2430,14 @@
         "fr": "Commande"
       },
       "bodyByTeamOf.sites_menu_changed": {
-        "variables": ["site", "action"],
-        "required": ["site", "action"],
+        "variables": [
+          "site",
+          "action"
+        ],
+        "required": [
+          "site",
+          "action"
+        ],
         "fr": "La carte commune des sites de {site} {action}. Elle s'applique à chaque site qui n'a pas de carte propre."
       },
       "siteLabelOf.sites_menu_changed": {
@@ -1922,8 +2458,14 @@
         "fr": "Rendez-vous"
       },
       "subject": {
-        "variables": ["contact", "when"],
-        "required": ["contact", "when"],
+        "variables": [
+          "contact",
+          "when"
+        ],
+        "required": [
+          "contact",
+          "when"
+        ],
         "fr": "Nouveau rendez-vous — {contact} · {when}"
       },
       "title": {
@@ -1969,13 +2511,25 @@
         "fr": "Alerte compte"
       },
       "subject": {
-        "variables": ["company", "rule"],
-        "required": ["company", "rule"],
+        "variables": [
+          "company",
+          "rule"
+        ],
+        "required": [
+          "company",
+          "rule"
+        ],
         "fr": "Alerte — {company} · {rule}"
       },
       "title": {
-        "variables": ["rule", "company"],
-        "required": ["rule", "company"],
+        "variables": [
+          "rule",
+          "company"
+        ],
+        "required": [
+          "rule",
+          "company"
+        ],
         "fr": "{rule} sur {company}"
       },
       "accountLabel": {
@@ -2006,8 +2560,12 @@
         "fr": "Votre accès au back-office La Folie Douce"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bienvenue dans l'équipe, {firstName}"
       },
       "titleWithoutName": {
@@ -2048,8 +2606,12 @@
         "fr": "Votre lien de mot de passe — back-office La Folie Douce"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Nouveau mot de passe, {firstName}"
       },
       "titleWithoutName": {
@@ -2085,8 +2647,12 @@
         "fr": "Votre accès au back-office est suspendu"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Accès suspendu, {firstName}"
       },
       "titleWithoutName": {
@@ -2122,8 +2688,12 @@
         "fr": "Votre accès au back-office est rétabli"
       },
       "title": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Accès rétabli, {firstName}"
       },
       "titleWithoutName": {
@@ -2154,18 +2724,30 @@
         "fr": "Dossier de production"
       },
       "subject": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "Dossier de production — plan du {day}"
       },
       "subjectCompleted": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "Dossier de production complété — plan du {day}"
       },
       "greeting": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour {firstName},"
       },
       "greetingWithoutName": {
@@ -2174,23 +2756,51 @@
         "fr": "Bonjour,"
       },
       "arrested": {
-        "variables": ["day", "by", "at"],
-        "required": ["day", "by", "at"],
+        "variables": [
+          "day",
+          "by",
+          "at"
+        ],
+        "required": [
+          "day",
+          "by",
+          "at"
+        ],
         "fr": "Le plan de production du {day} a été arrêté {by} le {at}."
       },
       "arrestedWithoutAuthor": {
-        "variables": ["day", "at"],
-        "required": ["day", "at"],
+        "variables": [
+          "day",
+          "at"
+        ],
+        "required": [
+          "day",
+          "at"
+        ],
         "fr": "Le plan de production du {day} a été arrêté le {at}."
       },
       "completed": {
-        "variables": ["day", "by", "at"],
-        "required": ["day", "by", "at"],
+        "variables": [
+          "day",
+          "by",
+          "at"
+        ],
+        "required": [
+          "day",
+          "by",
+          "at"
+        ],
         "fr": "Le plan du {day} a été complété {by} le {at} : de nouvelles commandes ont été ajoutées à la fournée."
       },
       "completedWithoutAuthor": {
-        "variables": ["day", "at"],
-        "required": ["day", "at"],
+        "variables": [
+          "day",
+          "at"
+        ],
+        "required": [
+          "day",
+          "at"
+        ],
         "fr": "Le plan du {day} a été complété le {at} : de nouvelles commandes ont été ajoutées à la fournée."
       },
       "attachment": {
@@ -2204,73 +2814,143 @@
         "fr": "Vous trouverez en pièce jointe le dossier à imprimer : un récapitulatif de ce qu'il faut fabriquer, puis un bon par commande et par réassort."
       },
       "figures": {
-        "variables": ["figures"],
-        "required": ["figures"],
+        "variables": [
+          "figures"
+        ],
+        "required": [
+          "figures"
+        ],
         "fr": "En chiffres : {figures}."
       },
       "figuresPlain": {
-        "variables": ["orders", "pieces"],
-        "required": ["orders", "pieces"],
+        "variables": [
+          "orders",
+          "pieces"
+        ],
+        "required": [
+          "orders",
+          "pieces"
+        ],
         "fr": "{orders} et {pieces}"
       },
       "figuresSplit": {
-        "variables": ["orders", "split", "pieces"],
-        "required": ["orders", "split", "pieces"],
+        "variables": [
+          "orders",
+          "split",
+          "pieces"
+        ],
+        "required": [
+          "orders",
+          "split",
+          "pieces"
+        ],
         "fr": "{orders} — {split} — et {pieces}"
       },
       "figuresWithResupplies": {
-        "variables": ["head", "resupplies", "share"],
-        "required": ["head", "resupplies", "share"],
+        "variables": [
+          "head",
+          "resupplies",
+          "share"
+        ],
+        "required": [
+          "head",
+          "resupplies",
+          "share"
+        ],
         "fr": "{head} — {resupplies} et {share}"
       },
       "ordersWithSplit": {
-        "variables": ["orders", "split"],
-        "required": ["orders", "split"],
+        "variables": [
+          "orders",
+          "split"
+        ],
+        "required": [
+          "orders",
+          "split"
+        ],
         "fr": "{orders} — {split}"
       },
       "pickupShare": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} en retrait"
       },
       "deliveryShare": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} en livraison"
       },
       "resupplyPieceShare": {
-        "variables": ["pieces", "count"],
-        "required": ["pieces", "count"],
+        "variables": [
+          "pieces",
+          "count"
+        ],
+        "required": [
+          "pieces",
+          "count"
+        ],
         "fr": "{pieces} dont {count} de réassort"
       },
       "orderOne": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} commande"
       },
       "orderMany": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} commandes"
       },
       "pieceOne": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} pièce"
       },
       "pieceMany": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} pièces"
       },
       "resupplyOne": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} réassort"
       },
       "resupplyMany": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} réassorts"
       },
       "replacesPrevious": {
@@ -2296,13 +2976,21 @@
         "fr": "Dossier de production"
       },
       "subject": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "Dossier de production mis à jour — plan du {day}"
       },
       "greeting": {
-        "variables": ["firstName"],
-        "required": ["firstName"],
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
         "fr": "Bonjour {firstName},"
       },
       "greetingWithoutName": {
@@ -2311,13 +2999,29 @@
         "fr": "Bonjour,"
       },
       "intro": {
-        "variables": ["day", "since", "version"],
-        "required": ["day", "since", "version"],
+        "variables": [
+          "day",
+          "since",
+          "version"
+        ],
+        "required": [
+          "day",
+          "since",
+          "version"
+        ],
         "fr": "Le plan de production du {day} a changé depuis la version {since} que vous avez reçue. Voici la version {version}, en pièce jointe."
       },
       "introNothingReceived": {
-        "variables": ["version", "day", "since"],
-        "required": ["version", "day", "since"],
+        "variables": [
+          "version",
+          "day",
+          "since"
+        ],
+        "required": [
+          "version",
+          "day",
+          "since"
+        ],
         "fr": "Voici la version {version} du plan de production du {day}, en pièce jointe. Ce qui suit la compare à la version {since}, la première de la journée."
       },
       "productionHeading": {
@@ -2326,8 +3030,18 @@
         "fr": "Effet sur la production :"
       },
       "productionLine": {
-        "variables": ["product", "before", "after", "delta"],
-        "required": ["product", "before", "after", "delta"],
+        "variables": [
+          "product",
+          "before",
+          "after",
+          "delta"
+        ],
+        "required": [
+          "product",
+          "before",
+          "after",
+          "delta"
+        ],
         "fr": "{product} {before} → {after}, {delta}"
       },
       "productionUnchanged": {
@@ -2341,78 +3055,154 @@
         "fr": "Les commandes :"
       },
       "enteredArrested": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} au plan dès l'arrêt"
       },
       "enteredRetaken": {
-        "variables": ["shipment", "at"],
-        "required": ["shipment", "at"],
+        "variables": [
+          "shipment",
+          "at"
+        ],
+        "required": [
+          "shipment",
+          "at"
+        ],
         "fr": "{shipment} intégrée au retirage de {at}"
       },
       "enteredRetakenOffPlan": {
-        "variables": ["shipment", "at"],
-        "required": ["shipment", "at"],
+        "variables": [
+          "shipment",
+          "at"
+        ],
+        "required": [
+          "shipment",
+          "at"
+        ],
         "fr": "{shipment} hors plan, intégrée au retirage de {at}"
       },
       "enteredRearrested": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} refigée après réouverture"
       },
       "enteredRearrestedOffPlan": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} refigée après réouverture (reçue hors plan)"
       },
       "enteredUnknown": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} entrée au plan, sans trace de la façon"
       },
       "revised": {
-        "variables": ["shipment", "lines"],
-        "required": ["shipment", "lines"],
+        "variables": [
+          "shipment",
+          "lines"
+        ],
+        "required": [
+          "shipment",
+          "lines"
+        ],
         "fr": "{shipment} révisée : {lines}"
       },
       "modifiedDuringReopen": {
-        "variables": ["shipment", "lines"],
-        "required": ["shipment", "lines"],
+        "variables": [
+          "shipment",
+          "lines"
+        ],
+        "required": [
+          "shipment",
+          "lines"
+        ],
         "fr": "{shipment} modifiée pendant la réouverture : {lines}"
       },
       "linesChanged": {
-        "variables": ["shipment", "lines"],
-        "required": ["shipment", "lines"],
+        "variables": [
+          "shipment",
+          "lines"
+        ],
+        "required": [
+          "shipment",
+          "lines"
+        ],
         "fr": "{shipment} changée : {lines}"
       },
       "lineChange": {
-        "variables": ["product", "before", "after"],
-        "required": ["product", "before", "after"],
+        "variables": [
+          "product",
+          "before",
+          "after"
+        ],
+        "required": [
+          "product",
+          "before",
+          "after"
+        ],
         "fr": "{product} {before} → {after}"
       },
       "withdrawn": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} annulée après l'arrêt — toujours produite"
       },
       "leftAfterWithdrawal": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} annulée, sortie du plan au nouvel arrêt"
       },
       "otherChange": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "et {count} autre changement"
       },
       "otherChanges": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "et {count} autres changements"
       },
       "shipmentRank": {
-        "variables": ["reference", "rank"],
-        "required": ["reference", "rank"],
+        "variables": [
+          "reference",
+          "rank"
+        ],
+        "required": [
+          "reference",
+          "rank"
+        ],
         "fr": "{reference} (envoi {rank})"
       },
       "shipmentUnknown": {
@@ -2421,23 +3211,41 @@
         "fr": "Une commande retirée"
       },
       "resupplyLaunched": {
-        "variables": ["site"],
-        "required": ["site"],
+        "variables": [
+          "site"
+        ],
+        "required": [
+          "site"
+        ],
         "fr": "Réassort {site} lancé"
       },
       "resupplyEntered": {
-        "variables": ["site"],
-        "required": ["site"],
+        "variables": [
+          "site"
+        ],
+        "required": [
+          "site"
+        ],
         "fr": "Réassort {site} entré au plan"
       },
       "resupplyLeft": {
-        "variables": ["site"],
-        "required": ["site"],
+        "variables": [
+          "site"
+        ],
+        "required": [
+          "site"
+        ],
         "fr": "Réassort {site} sorti du plan"
       },
       "resupplyNamed": {
-        "variables": ["site", "name"],
-        "required": ["site", "name"],
+        "variables": [
+          "site",
+          "name"
+        ],
+        "required": [
+          "site",
+          "name"
+        ],
         "fr": "{site} ({name})"
       },
       "resupplyWithoutSite": {
@@ -2451,8 +3259,12 @@
         "fr": "À vérifier :"
       },
       "toCheckLine": {
-        "variables": ["shipment"],
-        "required": ["shipment"],
+        "variables": [
+          "shipment"
+        ],
+        "required": [
+          "shipment"
+        ],
         "fr": "{shipment} sortie du plan, raison au commerce"
       },
       "signature": {
@@ -2473,8 +3285,14 @@
         "fr": "Demande d'aide"
       },
       "subject": {
-        "variables": ["contact", "purpose"],
-        "required": ["contact", "purpose"],
+        "variables": [
+          "contact",
+          "purpose"
+        ],
+        "required": [
+          "contact",
+          "purpose"
+        ],
         "fr": "Demande de contact — {contact} · {purpose}"
       },
       "title": {
@@ -2515,23 +3333,49 @@
         "fr": "Demande client"
       },
       "subject": {
-        "variables": ["form", "reason", "author"],
-        "required": ["form", "reason", "author"],
+        "variables": [
+          "form",
+          "reason",
+          "author"
+        ],
+        "required": [
+          "form",
+          "reason",
+          "author"
+        ],
         "fr": "{form} — {reason} · {author}"
       },
       "subjectWithOrder": {
-        "variables": ["form", "reason", "order", "author"],
-        "required": ["form", "reason", "order", "author"],
+        "variables": [
+          "form",
+          "reason",
+          "order",
+          "author"
+        ],
+        "required": [
+          "form",
+          "reason",
+          "order",
+          "author"
+        ],
         "fr": "{form} — {reason} · {order} · {author}"
       },
       "urgentSubject": {
-        "variables": ["subject"],
-        "required": ["subject"],
+        "variables": [
+          "subject"
+        ],
+        "required": [
+          "subject"
+        ],
         "fr": "[Urgent] {subject}"
       },
       "title": {
-        "variables": ["form"],
-        "required": ["form"],
+        "variables": [
+          "form"
+        ],
+        "required": [
+          "form"
+        ],
         "fr": "Une demande est arrivée par « {form} »"
       },
       "reasonLabel": {
@@ -2550,8 +3394,12 @@
         "fr": "Photos"
       },
       "photosValue": {
-        "variables": ["count"],
-        "required": ["count"],
+        "variables": [
+          "count"
+        ],
+        "required": [
+          "count"
+        ],
         "fr": "{count} — à voir au back-office"
       },
       "fromLabel": {
@@ -2597,13 +3445,25 @@
         "fr": "Paiement par lien"
       },
       "subject": {
-        "variables": ["amount", "payer"],
-        "required": ["amount", "payer"],
+        "variables": [
+          "amount",
+          "payer"
+        ],
+        "required": [
+          "amount",
+          "payer"
+        ],
         "fr": "Paiement reçu par lien — {amount} · {payer}"
       },
       "subjectRefused": {
-        "variables": ["amount", "payer"],
-        "required": ["amount", "payer"],
+        "variables": [
+          "amount",
+          "payer"
+        ],
+        "required": [
+          "amount",
+          "payer"
+        ],
         "fr": "[Remboursement demandé] Paiement reçu par lien — {amount} · {payer}"
       },
       "title": {
@@ -2647,18 +3507,32 @@
         "fr": "Lien"
       },
       "linkByName": {
-        "variables": ["author", "day"],
-        "required": ["author", "day"],
+        "variables": [
+          "author",
+          "day"
+        ],
+        "required": [
+          "author",
+          "day"
+        ],
         "fr": "créé par {author} le {day}"
       },
       "linkByTeam": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "créé par un membre de l'équipe le {day}"
       },
       "linkBySystem": {
-        "variables": ["day"],
-        "required": ["day"],
+        "variables": [
+          "day"
+        ],
+        "required": [
+          "day"
+        ],
         "fr": "créé automatiquement par le système le {day}"
       },
       "outcomeLabel": {
@@ -2731,8 +3605,12 @@
         "fr": "Contrôle de déploiement"
       },
       "subject": {
-        "variables": ["revision"],
-        "required": ["revision"],
+        "variables": [
+          "revision"
+        ],
+        "required": [
+          "revision"
+        ],
         "fr": "[LFC] Courrier opérationnel — {revision}"
       },
       "title": {
@@ -2775,8 +3653,12 @@
     },
     "customer.order-revised": {
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} est modifiée"
       },
       "kicker": {
@@ -2790,28 +3672,52 @@
         "fr": "Votre commande est modifiée."
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Votre commande {ref} a été modifiée. Voici son détail à jour."
       },
       "totalShift": {
-        "variables": ["previous", "total"],
-        "required": ["previous", "total"],
+        "variables": [
+          "previous",
+          "total"
+        ],
+        "required": [
+          "previous",
+          "total"
+        ],
         "fr": "Le total passe de {previous} à {total}."
       },
       "sameTotal": {
-        "variables": ["total"],
-        "required": ["total"],
+        "variables": [
+          "total"
+        ],
+        "required": [
+          "total"
+        ],
         "fr": "Le total reste de {total}."
       },
       "pretaxAmount": {
-        "variables": ["pretax"],
-        "required": ["pretax"],
+        "variables": [
+          "pretax"
+        ],
+        "required": [
+          "pretax"
+        ],
         "fr": "{pretax} HT"
       },
       "bothAmounts": {
-        "variables": ["withTax", "pretax"],
-        "required": ["withTax", "pretax"],
+        "variables": [
+          "withTax",
+          "pretax"
+        ],
+        "required": [
+          "withTax",
+          "pretax"
+        ],
         "fr": "{withTax} TTC ({pretax} HT)"
       },
       "invoice": {
@@ -2820,13 +3726,21 @@
         "fr": "Le nouveau total figurera sur votre facture."
       },
       "cardCharged": {
-        "variables": ["amount"],
-        "required": ["amount"],
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
         "fr": "La différence de {amount} a été réglée par carte."
       },
       "cardRefunded": {
-        "variables": ["amount"],
-        "required": ["amount"],
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
         "fr": "{amount} vous seront remboursés sur votre carte."
       },
       "cta": {
@@ -2847,8 +3761,12 @@
         "fr": "Commande modifiée"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} modifiée à votre demande"
       },
       "title": {
@@ -2857,8 +3775,12 @@
         "fr": "Votre modification est faite."
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Nous avons modifié votre commande {ref} comme vous nous l'avez demandé."
       },
       "totalLabel": {
@@ -2877,23 +3799,45 @@
         "fr": "Nouveau total"
       },
       "pretaxAmount": {
-        "variables": ["pretax"],
-        "required": ["pretax"],
+        "variables": [
+          "pretax"
+        ],
+        "required": [
+          "pretax"
+        ],
         "fr": "{pretax} HT"
       },
       "bothAmounts": {
-        "variables": ["withTax", "pretax"],
-        "required": ["withTax", "pretax"],
+        "variables": [
+          "withTax",
+          "pretax"
+        ],
+        "required": [
+          "withTax",
+          "pretax"
+        ],
         "fr": "{withTax} TTC ({pretax} HT)"
       },
       "moreToPay": {
-        "variables": ["amount", "previous"],
-        "required": ["amount", "previous"],
+        "variables": [
+          "amount",
+          "previous"
+        ],
+        "required": [
+          "amount",
+          "previous"
+        ],
         "fr": "Soit {amount} de plus qu'avant : le total était de {previous}."
       },
       "lessToPay": {
-        "variables": ["amount", "previous"],
-        "required": ["amount", "previous"],
+        "variables": [
+          "amount",
+          "previous"
+        ],
+        "required": [
+          "amount",
+          "previous"
+        ],
         "fr": "Soit {amount} de moins qu'avant : le total était de {previous}."
       },
       "sameTotal": {
@@ -2919,8 +3863,12 @@
         "fr": "Demande de modification"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} : modification impossible"
       },
       "title": {
@@ -2929,8 +3877,12 @@
         "fr": "Nous n'avons pas pu modifier votre commande."
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Vous nous avez demandé de modifier votre commande {ref} : ce n'est pas possible."
       },
       "reasonLabel": {
@@ -2951,8 +3903,12 @@
         "fr": "Commande incomplète"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} : elle part incomplète"
       },
       "title": {
@@ -2961,8 +3917,12 @@
         "fr": "Votre commande part incomplète."
       },
       "intro": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Bonjour,\n\nIl nous manque des articles pour votre commande {ref} : elle part avec ce que nous avons pu préparer."
       },
       "departedHeading": {
@@ -2976,8 +3936,14 @@
         "fr": "Ce qui manque :"
       },
       "line": {
-        "variables": ["quantity", "product"],
-        "required": ["quantity", "product"],
+        "variables": [
+          "quantity",
+          "product"
+        ],
+        "required": [
+          "quantity",
+          "product"
+        ],
         "fr": "– {quantity} × {product}"
       },
       "cardWillBeRefunded": {
@@ -3008,8 +3974,12 @@
         "fr": "Remboursement"
       },
       "subject": {
-        "variables": ["ref"],
-        "required": ["ref"],
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
         "fr": "Commande {ref} : le reste vous est remboursé"
       },
       "title": {
@@ -3018,8 +3988,14 @@
         "fr": "Le reste de votre commande vous est remboursé."
       },
       "intro": {
-        "variables": ["amount", "ref"],
-        "required": ["amount", "ref"],
+        "variables": [
+          "amount",
+          "ref"
+        ],
+        "required": [
+          "amount",
+          "ref"
+        ],
         "fr": "{amount} vous ont été remboursés sur votre carte, pour ce qui n'a pas pu partir avec votre commande {ref}."
       },
       "delay": {
@@ -3045,8 +4021,12 @@
         "fr": "Vos billets"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : vos billets"
       },
       "title": {
@@ -3065,8 +4045,12 @@
         "fr": "Bonjour,\n\nMerci pour votre achat. Voici vos billets : un QR par place, à montrer à l'entrée sur votre téléphone ou imprimé."
       },
       "acceptedTerms": {
-        "variables": ["link"],
-        "required": ["link"],
+        "variables": [
+          "link"
+        ],
+        "required": [
+          "link"
+        ],
         "fr": "Les conditions que vous avez acceptées : {link}"
       },
       "whenLabel": {
@@ -3085,13 +4069,23 @@
         "fr": "Organisateur"
       },
       "qrAlt": {
-        "variables": ["code"],
-        "required": ["code"],
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
         "fr": "Billet {code}"
       },
       "qrCaption": {
-        "variables": ["tariff", "code"],
-        "required": ["tariff", "code"],
+        "variables": [
+          "tariff",
+          "code"
+        ],
+        "required": [
+          "tariff",
+          "code"
+        ],
         "fr": "{tariff}\n{code}"
       },
       "cta": {
@@ -3112,8 +4106,12 @@
         "fr": "Vos billets"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : vous avez déjà vos billets"
       },
       "title": {
@@ -3169,8 +4167,16 @@
         "fr": "Bonjour,\n\nVoici les liens de vos billets pour les soirées à venir :"
       },
       "line": {
-        "variables": ["event", "starts", "link"],
-        "required": ["event", "starts", "link"],
+        "variables": [
+          "event",
+          "starts",
+          "link"
+        ],
+        "required": [
+          "event",
+          "starts",
+          "link"
+        ],
         "fr": "{event} — {starts}\n{link}"
       },
       "footer": {
@@ -3186,8 +4192,12 @@
         "fr": "C'est demain"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : c'est demain"
       },
       "title": {
@@ -3228,8 +4238,12 @@
         "fr": "Billet annulé"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : un billet annulé"
       },
       "title": {
@@ -3280,8 +4294,12 @@
         "fr": "Soirée annulée"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : la soirée est annulée"
       },
       "title": {
@@ -3322,8 +4340,12 @@
         "fr": "Nouvelle date"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : la séance est reportée"
       },
       "title": {
@@ -3332,18 +4354,30 @@
         "fr": "La séance est reportée."
       },
       "intro": {
-        "variables": ["formerly"],
-        "required": ["formerly"],
+        "variables": [
+          "formerly"
+        ],
+        "required": [
+          "formerly"
+        ],
         "fr": "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vos places suivent : voici vos nouveaux billets. Les anciens ne permettent plus d'entrer."
       },
       "introGiven": {
-        "variables": ["formerly"],
-        "required": ["formerly"],
+        "variables": [
+          "formerly"
+        ],
+        "required": [
+          "formerly"
+        ],
         "fr": "Bonjour,\n\nLa séance prévue le {formerly} est reportée. Vous aviez donné votre billet : la personne qui l'a reçu a son nouveau billet, et vous n'avez rien à faire."
       },
       "refund": {
-        "variables": ["until"],
-        "required": ["until"],
+        "variables": [
+          "until"
+        ],
+        "required": [
+          "until"
+        ],
         "fr": "La nouvelle date ne vous convient pas ? Demandez le remboursement de vos billets depuis le lien ci-dessous, jusqu'au {until} inclus."
       },
       "whenLabel": {
@@ -3362,13 +4396,23 @@
         "fr": "Organisateur"
       },
       "qrAlt": {
-        "variables": ["code"],
-        "required": ["code"],
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
         "fr": "Billet {code}"
       },
       "qrCaption": {
-        "variables": ["tariff", "code"],
-        "required": ["tariff", "code"],
+        "variables": [
+          "tariff",
+          "code"
+        ],
+        "required": [
+          "tariff",
+          "code"
+        ],
         "fr": "{tariff}\n{code}"
       },
       "cta": {
@@ -3389,8 +4433,12 @@
         "fr": "Invitation"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "{event} : votre invitation"
       },
       "title": {
@@ -3419,13 +4467,23 @@
         "fr": "Organisateur"
       },
       "qrAlt": {
-        "variables": ["code"],
-        "required": ["code"],
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
         "fr": "Billet {code}"
       },
       "qrCaption": {
-        "variables": ["tariff", "code"],
-        "required": ["tariff", "code"],
+        "variables": [
+          "tariff",
+          "code"
+        ],
+        "required": [
+          "tariff",
+          "code"
+        ],
         "fr": "{tariff}\n{code}"
       },
       "cta": {
@@ -3446,8 +4504,14 @@
         "fr": "Un billet pour vous"
       },
       "subject": {
-        "variables": ["giver", "event"],
-        "required": ["giver", "event"],
+        "variables": [
+          "giver",
+          "event"
+        ],
+        "required": [
+          "giver",
+          "event"
+        ],
         "fr": "{giver} vous donne un billet pour {event}"
       },
       "title": {
@@ -3456,13 +4520,21 @@
         "fr": "On vous donne un billet."
       },
       "intro": {
-        "variables": ["giver"],
-        "required": ["giver"],
+        "variables": [
+          "giver"
+        ],
+        "required": [
+          "giver"
+        ],
         "fr": "Bonjour,\n\n{giver} vous donne un billet. Acceptez-le pour recevoir votre QR code. Tant que vous ne l'avez pas accepté, le billet reste à {giver}."
       },
       "refund": {
-        "variables": ["giver"],
-        "required": ["giver"],
+        "variables": [
+          "giver"
+        ],
+        "required": [
+          "giver"
+        ],
         "fr": "Si la soirée est annulée, c'est {giver}, qui a payé ce billet, qui sera remboursé."
       },
       "whenLabel": {
@@ -3503,8 +4575,12 @@
         "fr": "Billet donné"
       },
       "subject": {
-        "variables": ["recipient"],
-        "required": ["recipient"],
+        "variables": [
+          "recipient"
+        ],
+        "required": [
+          "recipient"
+        ],
         "fr": "{recipient} a accepté votre billet"
       },
       "title": {
@@ -3513,8 +4589,14 @@
         "fr": "Votre billet a été accepté."
       },
       "intro": {
-        "variables": ["code", "recipient"],
-        "required": ["code", "recipient"],
+        "variables": [
+          "code",
+          "recipient"
+        ],
+        "required": [
+          "code",
+          "recipient"
+        ],
         "fr": "Bonjour,\n\nVotre billet {code} ne permet plus d'entrer : {recipient} a reçu le sien."
       },
       "whenLabel": {
@@ -3540,8 +4622,12 @@
         "fr": "Billet vendu"
       },
       "subject": {
-        "variables": ["event"],
-        "required": ["event"],
+        "variables": [
+          "event"
+        ],
+        "required": [
+          "event"
+        ],
         "fr": "Votre billet est vendu — {event}"
       },
       "title": {
@@ -3550,13 +4636,21 @@
         "fr": "Votre billet est vendu."
       },
       "intro": {
-        "variables": ["code"],
-        "required": ["code"],
+        "variables": [
+          "code"
+        ],
+        "required": [
+          "code"
+        ],
         "fr": "Bonjour,\n\nVotre billet {code} a été acheté par quelqu'un d'autre : il ne permet plus d'entrer."
       },
       "refund": {
-        "variables": ["amount"],
-        "required": ["amount"],
+        "variables": [
+          "amount"
+        ],
+        "required": [
+          "amount"
+        ],
         "fr": "Nous rendons {amount} sur la carte qui l'a payé. Selon votre banque, le montant apparaît sous quelques jours."
       },
       "others": {
@@ -3587,18 +4681,32 @@
         "fr": "Un message de l'organisateur"
       },
       "subject": {
-        "variables": ["title", "event"],
-        "required": ["title", "event"],
+        "variables": [
+          "title",
+          "event"
+        ],
+        "required": [
+          "title",
+          "event"
+        ],
         "fr": "{title} — {event}"
       },
       "title": {
-        "variables": ["title"],
-        "required": ["title"],
+        "variables": [
+          "title"
+        ],
+        "required": [
+          "title"
+        ],
         "fr": "{title}"
       },
       "message": {
-        "variables": ["message"],
-        "required": ["message"],
+        "variables": [
+          "message"
+        ],
+        "required": [
+          "message"
+        ],
         "fr": "{message}"
       },
       "cta": {
@@ -3625,8 +4733,12 @@
   },
   "system": {
     "unsubscribe.sentence": {
-      "variables": ["unsubscribeUrl"],
-      "required": ["unsubscribeUrl"],
+      "variables": [
+        "unsubscribeUrl"
+      ],
+      "required": [
+        "unsubscribeUrl"
+      ],
       "fr": "Vous recevez cet e-mail parce que vous avez accepté nos offres et nos nouvelles. Pour ne plus les recevoir : {unsubscribeUrl}"
     },
     "unsubscribe.link": {
