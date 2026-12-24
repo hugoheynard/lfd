@@ -14,7 +14,7 @@ import { GetProductSalesQuery } from "../application/queries/get-product-sales.q
 
 /**
  * **Les ventes par produit** — `GET /admin/growth/products`
- * (`documentation/commandes/plan-analytics-produit.md`), sous `b2b_growth`,
+ * (`documentation/commandes/les-ventes-par-produit.md`), sous `b2b_growth`,
  * le droit de toutes les vues de l'espace Analytics.
  */
 @Controller("admin/growth/products")
@@ -29,7 +29,11 @@ export class AdminProductSalesController {
     @Query(new ZodQuery(productSalesQuerySchema)) query: ProductSalesQuery,
   ): Promise<ProductSalesView> {
     return this.queries.execute<GetProductSalesQuery, ProductSalesView>(
-      new GetProductSalesQuery(query.period ?? DEFAULT_REVENUE_PERIOD, query.month),
+      new GetProductSalesQuery(
+        query.period ?? DEFAULT_REVENUE_PERIOD,
+        query.month,
+        query.clientele ?? null,
+      ),
     );
   }
 }

@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { ClientSearchView, InvoiceSearchHit } from '@lfd/backoffice-contracts';
+import type {
+  ClientSearchView,
+  InvoiceSearchHit,
+  ProductSearchView,
+} from '@lfd/backoffice-contracts';
 import type { AdminOrderRow } from '@lfd/contracts';
 import type { CatalogueSearchView } from '@lfd/pim-contracts';
 import { firstValueFrom } from 'rxjs';
@@ -34,6 +38,15 @@ export class GlobalSearchService {
   catalogue(q: string): Promise<CatalogueSearchView> {
     return firstValueFrom(
       this.http.get<CatalogueSearchView>(`${this.pimBase}/catalogue/search`, { params: { q } }),
+    );
+  }
+
+  /** Les produits vendus ou servis, pour leurs statistiques : un retiré s'y trouve encore. */
+  sales(q: string): Promise<ProductSearchView> {
+    return firstValueFrom(
+      this.http.get<ProductSearchView>(`${B2B_API_BASE}/admin/growth/products/search`, {
+        params: { q },
+      }),
     );
   }
 

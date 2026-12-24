@@ -15,7 +15,7 @@ import type {
 import { BasketReader } from "../domain/ports/basket.reader.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { revenueScope } from "./revenue-scope.sql.js";
+import { clienteleScope, revenueScope } from "./revenue-scope.sql.js";
 
 /** La taille d'un panier, de la plus grande à la plus petite : la première atteinte gagne. */
 const TIER = Prisma.sql`CASE ${Prisma.join(
@@ -46,7 +46,7 @@ function baskets(spans: readonly DaySpan[], clientele: BasketClientele | null): 
       FROM "orders" "o"
       JOIN "windows" "w" ON ${LOCAL_PLACED_AT}::date BETWEEN "w"."from" AND "w"."to"
       ${revenueScope({ from: froms[0] ?? "", to: tos.at(-1) ?? "" })}
-      ${clientele === null ? Prisma.empty : Prisma.sql`AND "o"."clientele"::text = ${clientele}`}
+      ${clienteleScope(clientele)}
     )`;
 }
 

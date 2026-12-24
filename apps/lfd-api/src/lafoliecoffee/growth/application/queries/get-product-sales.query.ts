@@ -1,4 +1,4 @@
-import type { RevenuePeriodKey } from "@lfd/backoffice-contracts";
+import type { BasketClientele, RevenuePeriodKey } from "@lfd/backoffice-contracts";
 
 /** Les ventes par produit d'une période, comparées à la précédente. */
 export class GetProductSalesQuery {
@@ -6,5 +6,7 @@ export class GetProductSalesQuery {
     readonly period: RevenuePeriodKey,
     /** Un mois passé, `AAAA-MM` ; absent, le mois en cours. */
     readonly month?: string,
+    /** `null` : toutes les commandes. */
+    readonly clientele: BasketClientele | null = null,
   ) {}
 }

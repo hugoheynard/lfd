@@ -56,7 +56,7 @@ export const TIER_COLORS: Readonly<Record<BasketTier, string>> = {
 
 export const TIERS = BASKET_TIERS;
 
-const FAMILY_COLORS = [
+export const FAMILY_COLORS = [
   '#3b82f6',
   '#f59e0b',
   '#10b981',

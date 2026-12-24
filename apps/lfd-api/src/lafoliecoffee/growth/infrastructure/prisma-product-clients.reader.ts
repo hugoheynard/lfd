@@ -1,4 +1,4 @@
-import type { ProductClient } from "@lfd/backoffice-contracts";
+import type { BasketClientele, ProductClient } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../platform/database/client/client.js";
@@ -6,7 +6,7 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ProductClientsReader } from "../domain/ports/product-clients.reader.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { productNameOf } from "./product-trend-name.sql.js";
-import { revenueScope } from "./revenue-scope.sql.js";
+import { CLIENT_KEY, clienteleScope, revenueScope } from "./revenue-scope.sql.js";
 
 /**
  * Les clients d'un produit : la clé et le nom des meilleurs clients du
@@ -22,12 +22,15 @@ export class PrismaProductClientsReader extends ProductClientsReader {
     return productNameOf(this.prisma, sku);
   }
 
-  clients(sku: string, span: DaySpan, limit: number): Promise<readonly ProductClient[]> {
+  clients(
+    sku: string,
+    span: DaySpan,
+    limit: number,
+    clientele: BasketClientele | null,
+  ): Promise<readonly ProductClient[]> {
     return this.prisma.$queryRaw<ProductClient[]>(Prisma.sql`
       SELECT
-        CASE WHEN "o"."company_id" IS NULL
-          THEN 'person:' || "o"."placed_by_user_id"
-          ELSE 'company:' || "o"."company_id" END AS "clientKey",
+        ${CLIENT_KEY} AS "clientKey",
         CASE WHEN "o"."company_id" IS NULL THEN 'person' ELSE 'company' END AS "kind",
         "o"."company_id" AS "companyId",
         MAX(CASE WHEN "o"."company_id" IS NULL
@@ -42,6 +45,7 @@ export class PrismaProductClientsReader extends ProductClientsReader {
       LEFT JOIN "companies" "c" ON "c"."id" = "o"."company_id"
       JOIN "users" "u" ON "u"."id" = "o"."placed_by_user_id"
       ${revenueScope(span)}
+        ${clienteleScope(clientele)}
         AND "l"."sku" = ${sku}
       GROUP BY 1, 2, 3
       ORDER BY "revenueHtCents" DESC, 1

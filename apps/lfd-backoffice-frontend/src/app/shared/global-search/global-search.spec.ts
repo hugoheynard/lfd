@@ -20,10 +20,11 @@ function setup(rights: readonly string[], api: Partial<GlobalSearchService> = {}
   const catalogue = vi.fn(
     api.catalogue ?? (() => Promise.resolve({ products: [], categories: [] })),
   );
+  const sales = vi.fn(api.sales ?? (() => Promise.resolve({ products: [] })));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: GlobalSearchService, useValue: { clients, orders, invoices, catalogue } },
+      { provide: GlobalSearchService, useValue: { clients, orders, invoices, catalogue, sales } },
       {
         provide: PermissionsStore,
         useValue: { can: (right: string): boolean => rights.includes(right) },
@@ -32,7 +33,15 @@ function setup(rights: readonly string[], api: Partial<GlobalSearchService> = {}
   });
   const fixture = TestBed.createComponent(GlobalSearch);
   fixture.detectChanges();
-  return { fixture, search: fixture.componentInstance, clients, orders, invoices, catalogue };
+  return {
+    fixture,
+    search: fixture.componentInstance,
+    clients,
+    orders,
+    invoices,
+    catalogue,
+    sales,
+  };
 }
 
 const BOTH = ['b2b_orders:read', 'b2b_companies:read'];
@@ -52,6 +61,15 @@ describe('La recherche de l’en-tête', () => {
     expect(clients).toHaveBeenCalledWith('gite');
     expect(orders).not.toHaveBeenCalled();
     expect(search['suggestions']().map((option) => option.label)).toEqual(['Gîte']);
+  });
+
+  it('les statistiques d’un produit suivent le droit des analyses, pas celui du référentiel', async () => {
+    const { search, sales, catalogue } = setup(['b2b_growth:read']);
+    search['onQuery']('croissant');
+    await search['search']('croissant');
+
+    expect(sales).toHaveBeenCalledWith('croissant');
+    expect(catalogue).not.toHaveBeenCalled();
   });
 
   it('un montant n’interroge que les commandes et les factures', async () => {

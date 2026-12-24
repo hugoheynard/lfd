@@ -23,11 +23,12 @@ import {
 /** En deçà, tout répond : le serveur le refuserait aussi. */
 const MIN_LENGTH = 2;
 const NO_CLIENT = { companies: [], contacts: [] } as const;
+const NO_SALES = { products: [] } as const;
 const NO_PRODUCT = { products: [], categories: [] } as const;
 
 /**
  * **La recherche de l'en-tête** : un client, un contact, une commande, une
- * facture, un produit ou un montant, depuis n'importe quel écran (demandée par Hugo le 2026-12-22). Elle propose, et le
+ * facture, un produit, ses statistiques ou un montant, depuis n'importe quel écran (demandée par Hugo le 2026-12-22). Elle propose, et le
  * choix ouvre la page.
  *
  * Chaque lecture suit son droit, et le champ n'existe que si l'une au moins est
@@ -54,8 +55,14 @@ export class GlobalSearch {
   private readonly canClients = computed(() => this.permissions.can('b2b_companies:read'));
   private readonly canInvoices = computed(() => this.permissions.can('b2b_accounting:read'));
   private readonly canCatalogue = computed(() => this.permissions.can('pim_catalog:read'));
+  private readonly canGrowth = computed(() => this.permissions.can('b2b_growth:read'));
   protected readonly available = computed(
-    () => this.canOrders() || this.canClients() || this.canInvoices() || this.canCatalogue(),
+    () =>
+      this.canOrders() ||
+      this.canClients() ||
+      this.canInvoices() ||
+      this.canCatalogue() ||
+      this.canGrowth(),
   );
 
   /** Sur un écran étroit, le champ n'est qu'une loupe tant qu'on ne l'ouvre pas. */
@@ -141,14 +148,15 @@ export class GlobalSearch {
   private async read(typed: string): Promise<SearchAnswers> {
     const request = searchRequestOf(typed);
     const text = 'text' in request ? request.text : null;
-    const [clients, catalogue, orders, invoices] = await Promise.all([
+    const [clients, catalogue, sales, orders, invoices] = await Promise.all([
       text !== null && this.canClients() ? this.api.clients(text).catch(() => null) : NO_CLIENT,
       text !== null && this.canCatalogue()
         ? this.api.catalogue(text).catch(() => null)
         : NO_PRODUCT,
+      text !== null && this.canGrowth() ? this.api.sales(text).catch(() => null) : NO_SALES,
       this.canOrders() ? this.api.orders(request).catch(() => null) : [],
       this.canInvoices() ? this.api.invoices(request).catch(() => null) : [],
     ]);
-    return { clients, catalogue, orders, invoices };
+    return { clients, catalogue, sales, orders, invoices };
   }
 }

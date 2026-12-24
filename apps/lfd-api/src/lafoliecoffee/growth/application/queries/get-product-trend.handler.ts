@@ -20,12 +20,12 @@ export class GetProductTrendHandler implements IQueryHandler<
     private readonly clock: Clock,
   ) {}
 
-  async execute({ sku, grain }: GetProductTrendQuery): Promise<ProductTrendView> {
+  async execute({ sku, grain, clientele }: GetProductTrendQuery): Promise<ProductTrendView> {
     const today = instantToLocal(this.clock.now()).day;
     const spans = barSpansOf(today, grain);
     const [name, tallies] = await Promise.all([
       this.reader.nameOf(sku),
-      this.reader.dayTallies(sku, { from: spans[0]?.from ?? today, to: today }),
+      this.reader.dayTallies(sku, { from: spans[0]?.from ?? today, to: today }, clientele),
     ]);
     if (name === null) {
       throw new UnknownProductSkuError(sku);

@@ -23,6 +23,14 @@
       </div>
     }
     <fold-view-toggle
+      ariaLabel="Clientèle des ventes par produit"
+      size="sm"
+      [options]="clienteleOptions"
+      [value]="clienteleValue()"
+      (valueChange)="chooseClientele($event)"
+      data-products-clientele
+    />
+    <fold-view-toggle
       ariaLabel="Période des ventes par produit"
       size="sm"
       [options]="periodOptions"
@@ -42,7 +50,7 @@
         </fold-empty-state>
       }
       @default {
-        @if (view()) {
+        @if (view(); as shown) {
           <fold-card>
             <fold-element-title variant="title" title="Somme des produits" [subtitle]="span()">
               <fold-info
@@ -59,6 +67,14 @@
               </span>
             </div>
           </fold-card>
+
+          <app-product-movers-card [products]="shown.products" (picked)="openProduct($event)" />
+          <app-product-trend-card [clientele]="clientele()" (picked)="openProduct($event)" />
+          <app-product-map-card
+            [products]="shown.products"
+            [colors]="colors()"
+            (picked)="openProduct($event)"
+          />
 
           <fold-card>
             <fold-element-title
@@ -83,37 +99,7 @@
             </fold-data-table>
           </fold-card>
 
-          <fold-card>
-            <fold-element-title
-              variant="title"
-              title="Classement des produits"
-              subtitle="Du plus vendu au moins vendu. Un produit ouvre son évolution et ses clients."
-            />
-            <fold-data-table
-              narrowLayout="cards"
-              caption="Classement des produits"
-              clickable
-              [columns]="productColumns"
-              [rows]="products()"
-              [rowKey]="productKey"
-              [empty]="productsEmpty"
-              (rowClick)="openProduct($event)"
-            >
-              <ng-template foldCell="name" let-row>
-                <span class="product">
-                  <span>{{ row.name }}</span>
-                  <span class="product-sku">{{ row.sku }}</span>
-                </span>
-              </ng-template>
-              <ng-template foldCell="family" let-row>{{ row.family }}</ng-template>
-              <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
-              <ng-template foldCell="quantity" let-row>{{ row.quantity }}</ng-template>
-              <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
-              <ng-template foldCell="delta" let-row>
-                <span class="delta" [attr.data-tone]="row.delta.tone">{{ row.delta.label }}</span>
-              </ng-template>
-            </fold-data-table>
-          </fold-card>
+          <app-product-ranking-card [view]="shown" (picked)="openProduct($event)" />
         }
       }
     }

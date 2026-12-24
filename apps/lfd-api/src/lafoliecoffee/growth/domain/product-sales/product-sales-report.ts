@@ -27,6 +27,23 @@ export interface GoodsTally {
   readonly goodsHtCents: number;
 }
 
+/** Les clients d'un produit sur la période, additionnés par la base. */
+export interface ProductClientsTally {
+  readonly sku: string;
+  readonly clients: number;
+  readonly returningClients: number;
+  readonly topClientHtCents: number;
+}
+
+/** Qui achète les produits de la période, et lesquels s'étaient déjà vendus avant elle. */
+export interface ProductHabits {
+  readonly clients: readonly ProductClientsTally[];
+  readonly soldBefore: readonly string[];
+}
+
+const NO_HABITS: ProductHabits = { clients: [], soldBefore: [] };
+const NO_CLIENTS = { clients: 0, returningClients: 0, topClientHtCents: 0 };
+
 /** Le libellé d'un SKU qui n'est pas au catalogue servi. */
 export const OUTSIDE_CATALOGUE_LABEL = "Hors catalogue";
 
@@ -44,8 +61,9 @@ export function productSalesReportOf(
   periods: RevenuePeriods,
   tallies: readonly ProductSalesTally[],
   goods: readonly GoodsTally[],
+  habits: ProductHabits = NO_HABITS,
 ): ProductSalesView {
-  const products = rowsOf(tallies).sort(byRevenue);
+  const products = rowsOf(tallies, habits).sort(byRevenue);
   return {
     period,
     current: { ...periods.current, ...totalsOf(products, goods, "current") },
@@ -55,7 +73,9 @@ export function productSalesReportOf(
   };
 }
 
-function rowsOf(tallies: readonly ProductSalesTally[]): ProductSalesRow[] {
+function rowsOf(tallies: readonly ProductSalesTally[], habits: ProductHabits): ProductSalesRow[] {
+  const clients = new Map(habits.clients.map(({ sku, ...counts }) => [sku, counts]));
+  const soldBefore = new Set(habits.soldBefore);
   const current = new Map(
     tallies.filter((tally) => tally.period === "current").map((tally) => [tally.sku, tally]),
   );
@@ -74,6 +94,8 @@ function rowsOf(tallies: readonly ProductSalesTally[]): ProductSalesRow[] {
       familyName: named?.familyName ?? OUTSIDE_CATALOGUE_LABEL,
       ...figuresOf(now),
       previous: figuresOf(before),
+      ...(clients.get(sku) ?? NO_CLIENTS),
+      firstSale: now !== undefined && !soldBefore.has(sku),
     };
   });
 }

@@ -1,0 +1,59 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Classement des produits"
+    subtitle="Du plus vendu au moins vendu. Un produit ouvre son évolution et ses clients."
+  />
+  <div class="controls">
+    <fold-search
+      size="sm"
+      placeholder="Nom ou référence…"
+      ariaLabel="Chercher un produit dans le classement"
+      [(value)]="query"
+      [resultCount]="filtered() ? rows().length : null"
+      [resultLabel]="rows().length === 1 ? 'produit' : 'produits'"
+      placement="end"
+    />
+    <fold-select
+      size="sm"
+      ariaLabel="Famille du classement"
+      [value]="family()"
+      (valueChange)="family.set($event)"
+      data-ranking-family
+    >
+      <option [value]="all">Toutes les familles</option>
+      @for (option of families(); track option.key) {
+        <option [value]="option.key">{{ option.name }}</option>
+      }
+    </fold-select>
+  </div>
+  <fold-data-table
+    narrowLayout="cards"
+    caption="Classement des produits"
+    clickable
+    [columns]="columns"
+    [rows]="rows()"
+    [rowKey]="rowKey"
+    [empty]="empty()"
+    (rowClick)="picked.emit($event.sku)"
+  >
+    <ng-template foldCell="name" let-row>
+      <span class="product">
+        <span>{{ row.name }}</span>
+        <span class="product-sub">{{ row.sku }} · {{ row.family }}</span>
+      </span>
+    </ng-template>
+    <ng-template foldCell="clients" let-row>{{ row.clients }}</ng-template>
+    <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
+    <ng-template foldCell="quantity" let-row>{{ row.quantity }}</ng-template>
+    <ng-template foldCell="revenue" let-row>
+      <span class="product">
+        <span>{{ row.revenue }}</span>
+        <span class="product-sub">{{ row.share }}</span>
+      </span>
+    </ng-template>
+    <ng-template foldCell="delta" let-row>
+      <span class="delta" [attr.data-tone]="row.delta.tone">{{ row.delta.label }}</span>
+    </ng-template>
+  </fold-data-table>
+</fold-card>

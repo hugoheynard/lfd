@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
 } from '@angular/core';
 import * as echarts from 'echarts';
 
@@ -34,12 +35,20 @@ export class Chart {
   readonly option = input.required<ChartOption>();
   /** Hauteur CSS du graphe (le canvas suit). */
   readonly height = input('320px');
+  /** La `key` de la donnée cliquée ; une donnée qui n'en porte pas ne dit rien. */
+  readonly picked = output<string>();
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.host.nativeElement.style.height = this.height();
       this.instance = echarts.init(this.host.nativeElement, undefined, { renderer: 'canvas' });
+      this.instance.on('click', ({ data }) => {
+        const key = typeof data === 'object' && data !== null && 'key' in data ? data['key'] : null;
+        if (typeof key === 'string') {
+          this.picked.emit(key);
+        }
+      });
       this.render();
       const observer = new ResizeObserver(() => this.instance?.resize());
       observer.observe(this.host.nativeElement);
@@ -52,7 +61,9 @@ export class Chart {
     // Ré-applique l'option quand l'entrée change (après l'init).
     effect(() => {
       this.option();
+      const height = this.height();
       if (this.instance !== null) {
+        this.host.nativeElement.style.height = height;
         this.render();
       }
     });

@@ -4,7 +4,7 @@ import { z } from "zod";
  * ── LA SANTÉ DU CATALOGUE : ce qui dort ─────────────────────────────────────
  *
  * `GET /admin/growth/products/dormant?days=N` → `DormantProductsView`, sous
- * `b2b_growth:read` (`documentation/commandes/plan-analytics-produit.md`, Q3).
+ * `b2b_growth:read` (`documentation/commandes/les-ventes-par-produit.md`).
  *
  * Servi = article du catalogue non retiré, hors articles réservés aux
  * opérations. « Commandé » = une commande du périmètre du chiffre d'affaires,

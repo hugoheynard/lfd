@@ -38,7 +38,7 @@ export const analyticsRoutes: Routes = [
       },
       {
         // Ce qui se vend, produit par produit
-        // (`documentation/commandes/plan-analytics-produit.md`).
+        // (`documentation/commandes/les-ventes-par-produit.md`).
         path: 'produits',
         title: 'Produits — LFC B2B admin',
         loadComponent: () =>

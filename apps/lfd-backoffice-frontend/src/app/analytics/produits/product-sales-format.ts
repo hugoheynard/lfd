@@ -23,7 +23,7 @@ function weightLabel(grams: number): string {
  * La quantité vendue, en mots : « 12 pièces », « 3,4 kg », ou les deux côte à
  * côte quand un même produit s'est vendu des deux façons. Les grammes ne
  * s'ajoutent jamais aux pièces : chaque unité garde son compte
- * (`plan-analytics-produit.md`, § 2.4). Un tiret quand rien ne s'est vendu.
+ * (`les-ventes-par-produit.md`). Un tiret quand rien ne s'est vendu.
  */
 export function quantityLabel(pieces: number, weightGrams: number): string {
   const parts: string[] = [];
@@ -34,6 +34,13 @@ export function quantityLabel(pieces: number, weightGrams: number): string {
     parts.push(weightLabel(weightGrams));
   }
   return parts.length === 0 ? '—' : parts.join(' · ');
+}
+
+const PERCENT = 100;
+
+/** « 12,4 % » : une décimale, sans quoi la moitié du classement ferait « 1 % ». */
+export function shareLabel(part: number, total: number): string {
+  return total === 0 ? '—' : `${oneDecimal((part / total) * PERCENT)} %`;
 }
 
 /**

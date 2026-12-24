@@ -128,13 +128,17 @@ export const ADMITTED = {
   "lafoliecoffee/order-cutoffs/infrastructure/prisma-order-cutoff-settings.reader.ts":
     "⚠️ lu SUR le chemin du devis (jour même), décidé au § 12 : son port rend aussi la garde en rayon, à resserrer avant de le servir depuis l'instantané",
   "lafoliecoffee/growth/infrastructure/prisma-product-sales.reader.ts":
-    "analytics : la famille d'un SKU vendu, retirés compris, agrégée en SQL avec les lignes (plan-analytics-produit.md) — hors du devis et du rayon",
+    "analytics : la famille d'un SKU vendu, retirés compris, agrégée en SQL avec les lignes (les-ventes-par-produit.md) — hors du devis et du rayon",
   "lafoliecoffee/growth/infrastructure/prisma-basket.reader.ts":
     "analytics : la famille des articles du panier moyen, retirés compris, agrégée en SQL avec les lignes (le-panier-moyen.md) — hors du devis et du rayon",
   "lafoliecoffee/growth/infrastructure/prisma-dormant-products.reader.ts":
-    "analytics : les produits servis jamais ou plus commandés, agrégés en SQL avec les lignes (plan-analytics-produit.md) — hors du devis et du rayon",
+    "analytics : les produits servis jamais ou plus commandés, agrégés en SQL avec les lignes (les-ventes-par-produit.md) — hors du devis et du rayon",
+  "lafoliecoffee/growth/infrastructure/prisma-product-sales-trend.reader.ts":
+    "analytics : la famille d'un SKU vendu, pas à pas, retirés compris, agrégée en SQL avec les lignes (les-ventes-par-produit.md) — hors du devis et du rayon",
+  "lafoliecoffee/growth/infrastructure/prisma-product.finder.ts":
+    "analytics : retrouver un produit par son nom ou son SKU, retirés compris, pour ouvrir ses ventes (les-ventes-par-produit.md) — hors du devis et du rayon",
   "lafoliecoffee/growth/infrastructure/product-trend-name.sql.ts":
-    "analytics : le nom d'un SKU vendu ou servi, retirés compris (plan-analytics-produit.md) — hors du devis et du rayon",
+    "analytics : le nom d'un SKU vendu ou servi, retirés compris (les-ventes-par-produit.md) — hors du devis et du rayon",
   "dev/": "semis de démonstration, hors requête",
 };
 

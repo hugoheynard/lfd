@@ -47,6 +47,7 @@ function answers(over: Partial<SearchAnswers> = {}): SearchAnswers {
     orders: [orderRow()],
     invoices: [],
     catalogue: { products: [], categories: [] },
+    sales: { products: [] },
     ...over,
   };
 }
@@ -107,6 +108,23 @@ describe('Les propositions de la recherche globale', () => {
     ]);
     expect(targets[0]?.detail).toBe('PAI-1 · Pains · brouillon');
     expect(targets[2]?.kind).toBe('Avoir');
+  });
+
+  it('les statistiques d’un produit s’ouvrent sur sa page d’analyse, retiré compris', () => {
+    const [first] = suggestionsOf(
+      'croissant',
+      answers({
+        clients: { companies: [], contacts: [] },
+        orders: [],
+        sales: { products: [{ sku: 'VIE-001-1', name: 'Croissant', served: false }] },
+      }),
+    );
+    expect(first?.value).toMatchObject({
+      kind: 'Statistiques',
+      detail: 'VIE-001-1 · hors catalogue',
+      commands: ['/analytics/produits'],
+      queryParams: { produit: 'VIE-001-1' },
+    });
   });
 
   it('une lecture en échec se dit, sans se choisir', () => {

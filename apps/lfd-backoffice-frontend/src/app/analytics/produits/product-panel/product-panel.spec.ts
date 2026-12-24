@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type {
   ProductClientsView,
+  ProductSalesRow,
   ProductTrendView,
   RevenueGrain,
   RevenuePeriodKey,
@@ -12,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { ProductSalesService } from '../product-sales.service';
+import { ProductCompanions } from '../product-companions/product-companions';
 import { ProductPanel, type ProductPanelData } from './product-panel';
 
 /** jsdom n'a pas de canvas : le graphe est doublé. */
@@ -21,11 +23,36 @@ class ChartStub {
   readonly height = input('');
 }
 
+/** « Achetés ensemble » a sa propre lecture, et sa propre suite. */
+@Component({ selector: 'app-product-companions', template: '' })
+class CompanionsStub {
+  readonly sku = input('');
+  readonly period = input('');
+  readonly month = input<string | null>(null);
+  readonly clientele = input<string | null>(null);
+}
+
+const SALES: ProductSalesRow = {
+  sku: 'CROI-01',
+  name: 'Croissant au beurre',
+  familyId: null,
+  familyName: 'Hors catalogue',
+  orders: 7,
+  pieces: 40,
+  weightGrams: 0,
+  revenueHtCents: 12_000,
+  previous: { orders: 5, pieces: 30, weightGrams: 0, revenueHtCents: 8_000 },
+  clients: 4,
+  returningClients: 2,
+  topClientHtCents: 9_000,
+  firstSale: false,
+};
+
 const DATA: ProductPanelData = {
   sku: 'CROI-01',
-  name: 'Croissant',
   period: '90',
   month: null,
+  clientele: 'pro',
   span: 'du 20/09/2026 au 18/12/2026',
 };
 
@@ -82,7 +109,7 @@ class FakeApi {
   }
 }
 
-async function render(api: FakeApi) {
+async function render(api: FakeApi, data: ProductPanelData = DATA) {
   TestBed.configureTestingModule({
     imports: [ProductPanel],
     providers: [
@@ -92,11 +119,11 @@ async function render(api: FakeApi) {
     ],
   });
   TestBed.overrideComponent(ProductPanel, {
-    remove: { imports: [Chart] },
-    add: { imports: [ChartStub] },
+    remove: { imports: [Chart, ProductCompanions] },
+    add: { imports: [ChartStub, CompanionsStub] },
   });
   const fixture = TestBed.createComponent(ProductPanel);
-  fixture.componentRef.setInput('data', DATA);
+  fixture.componentRef.setInput('data', data);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -115,6 +142,25 @@ describe('ProductPanel', () => {
     expect(host.querySelector('a[href="/comptes-clients/a"]')?.textContent).toContain(
       'Hôtel des Cimes',
     );
+  });
+
+  it('donne d’abord les chiffres du produit, comparés à la période précédente', async () => {
+    const { host } = await render(new FakeApi(), { ...DATA, sales: SALES });
+    const figures = (host.querySelector('[data-figures]')?.textContent ?? '').replace(/\s+/gu, ' ');
+    expect(figures).toContain('120,00');
+    expect(figures).toContain('+50 %');
+    expect(figures).toContain('avant : 30 pièces');
+    expect(figures).toContain('dont 2 en ont repris');
+  });
+
+  it('un produit sans vente le dit, une page en panne se tait', async () => {
+    const unsold = await render(new FakeApi(), { ...DATA, sales: null });
+    expect(unsold.host.querySelector('[data-unsold]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const unknown = await render(new FakeApi());
+    expect(unknown.host.querySelector('[data-unsold], [data-figures]')).toBeNull();
+    // Le nom vient alors de l'évolution.
+    expect(unknown.text()).toContain('Croissant');
   });
 
   it('change de pas de temps sans relire les clients', async () => {

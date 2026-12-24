@@ -1,5 +1,5 @@
 /**
- * E2E des **ventes par produit** (`documentation/commandes/plan-analytics-produit.md`, Q1).
+ * E2E des **ventes par produit** (`documentation/commandes/les-ventes-par-produit.md`).
  *
  * Ce que seul le vrai Postgres prouve : le périmètre est celui du chiffre
  * d'affaires (une commande annulée, offerte ou réglée à la caisse de la

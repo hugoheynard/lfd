@@ -8,7 +8,7 @@ import { productSalesReportOf } from "../../domain/product-sales/product-sales-r
 import { revenuePeriodsOf } from "../../domain/revenue/revenue-periods.js";
 import { GetProductSalesQuery } from "./get-product-sales.query.js";
 
-/** Les périodes du chiffre d'affaires, au jour de Paris : deux lectures, le domaine les assemble. */
+/** Les périodes du chiffre d'affaires, au jour de Paris : quatre lectures, le domaine les assemble. */
 @QueryHandler(GetProductSalesQuery)
 export class GetProductSalesHandler implements IQueryHandler<
   GetProductSalesQuery,
@@ -22,10 +22,15 @@ export class GetProductSalesHandler implements IQueryHandler<
   async execute(query: GetProductSalesQuery): Promise<ProductSalesView> {
     const today = instantToLocal(this.clock.now()).day;
     const periods = revenuePeriodsOf(today, query.period, query.month);
-    const [tallies, goods] = await Promise.all([
-      this.reader.productTallies(periods),
-      this.reader.goodsTallies(periods),
+    const [tallies, goods, clients, soldBefore] = await Promise.all([
+      this.reader.productTallies(periods, query.clientele),
+      this.reader.goodsTallies(periods, query.clientele),
+      this.reader.clientsTallies(periods.current, query.clientele),
+      this.reader.soldBefore(periods.current.from, query.clientele),
     ]);
-    return productSalesReportOf(query.period, periods, tallies, goods);
+    return productSalesReportOf(query.period, periods, tallies, goods, {
+      clients,
+      soldBefore,
+    });
   }
 }

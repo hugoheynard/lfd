@@ -30,7 +30,7 @@ interface DormantRow {
  * **Ce qui dort au catalogue** : les produits servis jamais commandés — avec
  * leur jour d'arrivée, pour ne pas accuser un produit arrivé hier — et ceux qui
  * l'ont été, mais plus depuis le seuil choisi
- * (`plan-analytics-produit.md`, § 2.5). Elle ne suit pas la période de la page :
+ * (`les-ventes-par-produit.md`). Elle ne suit pas la période de la page :
  * « jamais » n'a pas de borne de date.
  */
 @Component({

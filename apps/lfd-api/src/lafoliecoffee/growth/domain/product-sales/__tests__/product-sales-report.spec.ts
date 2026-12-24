@@ -122,4 +122,27 @@ describe("productSalesReportOf", () => {
     const view = productSalesReportOf("90", PERIODS, [], []);
     expect(view).toMatchObject({ period: "90", products: [], families: [] });
   });
+
+  it("dit qui achète un produit, et lequel se vend pour la première fois", () => {
+    const view = productSalesReportOf(
+      "month",
+      PERIODS,
+      [tally({ sku: "OLD" }), tally({ sku: "NEW" }), tally({ sku: "STOPPED", period: "previous" })],
+      [],
+      {
+        clients: [{ sku: "OLD", clients: 4, returningClients: 3, topClientHtCents: 900 }],
+        soldBefore: ["OLD", "STOPPED"],
+      },
+    );
+    const rowOf = (sku: string) => view.products.find((row) => row.sku === sku);
+    expect(rowOf("OLD")).toMatchObject({
+      clients: 4,
+      returningClients: 3,
+      topClientHtCents: 900,
+      firstSale: false,
+    });
+    expect(rowOf("NEW")).toMatchObject({ clients: 0, firstSale: true });
+    // Plus vendu sur la période : ce n'est pas une première vente.
+    expect(rowOf("STOPPED")).toMatchObject({ firstSale: false });
+  });
 });

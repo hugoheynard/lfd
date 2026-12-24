@@ -1843,6 +1843,22 @@ export {
   type ProductTrendView,
 } from "./product-trend.js";
 export {
+  productCompanionsQuerySchema,
+  productSalesTrendQuerySchema,
+  productSearchQuerySchema,
+  type ProductCompanion,
+  type ProductCompanionsQuery,
+  type ProductCompanionsView,
+  type ProductSalesTrendProduct,
+  type ProductSalesTrendQuery,
+  type ProductSalesTrendSeries,
+  type ProductSalesTrendSpan,
+  type ProductSalesTrendView,
+  type ProductSearchHit,
+  type ProductSearchQuery,
+  type ProductSearchView,
+} from "./product-insights.js";
+export {
   DEFAULT_DORMANT_DAYS,
   dormantProductsQuerySchema,
   MAX_DORMANT_DAYS,

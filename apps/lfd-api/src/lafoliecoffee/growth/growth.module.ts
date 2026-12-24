@@ -116,6 +116,16 @@ import { AdminProductSalesController } from "./http/admin-product-sales.controll
 import { GetProductSalesHandler } from "./application/queries/get-product-sales.handler.js";
 import { ProductSalesReader } from "./domain/ports/product-sales.reader.js";
 import { PrismaProductSalesReader } from "./infrastructure/prisma-product-sales.reader.js";
+import { AdminProductInsightsController } from "./http/admin-product-insights.controller.js";
+import { GetProductCompanionsHandler } from "./application/queries/get-product-companions.handler.js";
+import { GetProductSalesTrendHandler } from "./application/queries/get-product-sales-trend.handler.js";
+import { SearchProductsHandler } from "./application/queries/search-products.handler.js";
+import { ProductCompanionsReader } from "./domain/ports/product-companions.reader.js";
+import { ProductFinder } from "./domain/ports/product-finder.js";
+import { ProductSalesTrendReader } from "./domain/ports/product-sales-trend.reader.js";
+import { PrismaProductCompanionsReader } from "./infrastructure/prisma-product-companions.reader.js";
+import { PrismaProductFinder } from "./infrastructure/prisma-product.finder.js";
+import { PrismaProductSalesTrendReader } from "./infrastructure/prisma-product-sales-trend.reader.js";
 import { AdminProductTrendController } from "./http/admin-product-trend.controller.js";
 import { GetProductTrendHandler } from "./application/queries/get-product-trend.handler.js";
 import { GetProductClientsHandler } from "./application/queries/get-product-clients.handler.js";
@@ -214,6 +224,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminRevenueReportController,
     AdminBasketController,
     AdminProductSalesController,
+    AdminProductInsightsController,
     AdminProductTrendController,
     AdminOrderAdoptionController,
     AdminShopTillOrdersController,
@@ -270,6 +281,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: BasketReader, useClass: PrismaBasketReader },
     { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
     { provide: ProductSalesReader, useClass: PrismaProductSalesReader },
+    { provide: ProductSalesTrendReader, useClass: PrismaProductSalesTrendReader },
+    { provide: ProductCompanionsReader, useClass: PrismaProductCompanionsReader },
+    { provide: ProductFinder, useClass: PrismaProductFinder },
     { provide: ProductTrendReader, useClass: PrismaProductTrendReader },
     { provide: ProductClientsReader, useClass: PrismaProductClientsReader },
     { provide: DormantProductsReader, useClass: PrismaDormantProductsReader },
@@ -302,6 +316,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetBasketReportHandler,
     GetBasketTrendHandler,
     GetProductSalesHandler,
+    GetProductSalesTrendHandler,
+    GetProductCompanionsHandler,
+    SearchProductsHandler,
     GetProductTrendHandler,
     GetProductClientsHandler,
     GetDormantProductsHandler,

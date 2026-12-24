@@ -1,8 +1,8 @@
 import { z } from "zod";
 
+import { basketReportQuerySchema, clienteleFilter } from "./basket-report.js";
 import {
   revenueBarsQuerySchema,
-  revenueReportQuerySchema,
   type RevenueClient,
   type RevenueGrain,
   type RevenuePeriodKey,
@@ -13,16 +13,18 @@ import {
  *
  * `GET /admin/growth/products/:sku/bars?grain=day|week|month` → `ProductTrendView`
  * `GET /admin/growth/products/:sku/clients?period=…[&month=AAAA-MM]` → `ProductClientsView`
- * sous `b2b_growth:read` (`documentation/commandes/plan-analytics-produit.md`, Q2).
+ * sous `b2b_growth:read` (`documentation/commandes/les-ventes-par-produit.md`).
  *
  * Les commandes comptées sont celles du chiffre d'affaires ; le chiffre d'un
  * produit est le HT de ses lignes, avant remises de commande et livraison.
  * Un SKU qui n'a ni ligne de commande ni article au catalogue rend 404.
  */
-export const productTrendQuerySchema = revenueBarsQuerySchema;
+export const productTrendQuerySchema = revenueBarsQuerySchema.extend({
+  clientele: clienteleFilter,
+});
 export type ProductTrendQuery = z.infer<typeof productTrendQuerySchema>;
 
-export const productClientsQuerySchema = revenueReportQuerySchema;
+export const productClientsQuerySchema = basketReportQuerySchema;
 export type ProductClientsQuery = z.infer<typeof productClientsQuerySchema>;
 
 /** Ce qu'un produit a fait sur une durée ; les grammes ne s'ajoutent jamais aux pièces. */

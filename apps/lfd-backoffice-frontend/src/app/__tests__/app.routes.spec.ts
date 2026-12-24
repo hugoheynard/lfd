@@ -588,7 +588,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',
   'analytics/chiffre-d-affaires': null,
-  // Les ventes par produit (plan-analytics-produit.md).
+  // Les ventes par produit (les-ventes-par-produit.md).
   'analytics/produits': null,
   'analytics/adoption-marketplace': null,
   'analytics/croissance': null,

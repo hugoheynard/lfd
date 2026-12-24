@@ -1,4 +1,4 @@
-import type { ProductClient } from "@lfd/backoffice-contracts";
+import type { BasketClientele, ProductClient } from "@lfd/backoffice-contracts";
 
 import type { DaySpan } from "../revenue/revenue-periods.js";
 
@@ -11,5 +11,10 @@ export abstract class ProductClientsReader {
   abstract nameOf(sku: string): Promise<string | null>;
 
   /** Les `limit` premiers clients du produit, HT décroissant. */
-  abstract clients(sku: string, span: DaySpan, limit: number): Promise<readonly ProductClient[]>;
+  abstract clients(
+    sku: string,
+    span: DaySpan,
+    limit: number,
+    clientele: BasketClientele | null,
+  ): Promise<readonly ProductClient[]>;
 }

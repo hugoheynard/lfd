@@ -1,3 +1,5 @@
+import type { BasketClientele } from "@lfd/backoffice-contracts";
+
 import { Prisma } from "../../../platform/database/client/client.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { REVENUE_ORDER_STATUSES, REVENUE_PAYMENT_STATUSES } from "../domain/revenue-scope.js";
@@ -22,6 +24,16 @@ export function revenueScope(span: DaySpan): Prisma.Sql {
       AND "o"."settlement_venue" IS NULL
       AND "o"."offer_nature" IS NULL`;
 }
+
+/** Une clientèle seule, à la suite de `revenueScope` ; `null` : toutes. */
+export function clienteleScope(clientele: BasketClientele | null): Prisma.Sql {
+  return clientele === null ? Prisma.empty : Prisma.sql`AND "o"."clientele"::text = ${clientele}`;
+}
+
+/** Le client d'une commande : la société, sinon la personne. */
+export const CLIENT_KEY = Prisma.sql`CASE WHEN "o"."company_id" IS NULL
+  THEN 'person:' || "o"."placed_by_user_id"
+  ELSE 'company:' || "o"."company_id" END`;
 
 /** Marchandises HT : la définition de `goodsCents` (`revenue-scope.ts`), en SQL. */
 export const GOODS_HT = Prisma.sql`SUM(GREATEST(0,

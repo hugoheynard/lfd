@@ -1,22 +1,23 @@
 import type { z } from "zod";
 
-import { revenueReportQuerySchema, type RevenuePeriodKey } from "./revenue-report.js";
+import { basketReportQuerySchema } from "./basket-report.js";
+import type { RevenuePeriodKey } from "./revenue-report.js";
 
 /**
  * ── Les VENTES PAR PRODUIT de La Folie Coffee ───────────────────────────────
  *
- * `GET /admin/growth/products?period=month|30|90|365[&month=AAAA-MM]` →
- * `ProductSalesView`, sous `b2b_growth:read`
- * (`documentation/commandes/plan-analytics-produit.md`, Q1).
+ * `GET /admin/growth/products?period=month|30|90|365[&month=AAAA-MM][&clientele=pro|public]`
+ * → `ProductSalesView`, sous `b2b_growth:read`
+ * (`documentation/commandes/les-ventes-par-produit.md`).
  *
  * Les commandes comptées sont celles du chiffre d'affaires, sur les mêmes
- * périodes : la requête est celle du CA, mot pour mot.
+ * périodes ; la requête est celle du panier moyen, clientèle comprise.
  *
  * Le chiffre d'un produit est la somme HT de ses lignes **avant** les remises
  * portées par la commande et hors livraison : la somme des produits n'est donc
  * pas le CA marchandises, et la vue porte les deux pour montrer l'écart.
  */
-export const productSalesQuerySchema = revenueReportQuerySchema;
+export const productSalesQuerySchema = basketReportQuerySchema;
 export type ProductSalesQuery = z.infer<typeof productSalesQuerySchema>;
 
 /**
@@ -42,6 +43,14 @@ export interface ProductSalesRow extends ProductSalesFigures {
   readonly familyId: ProductFamilyId;
   readonly familyName: string;
   readonly previous: ProductSalesFigures;
+  /** Les clients de la période : une société compte pour un, sinon la personne. */
+  readonly clients: number;
+  /** Ceux d'entre eux qui l'ont pris dans au moins deux commandes de la période. */
+  readonly returningClients: number;
+  /** Le HT du plus gros de ces clients : dit si le produit tient à un seul. */
+  readonly topClientHtCents: number;
+  /** Sa toute première vente est dans la période, pour la clientèle demandée. */
+  readonly firstSale: boolean;
 }
 
 /** Une famille : la somme de ses produits. Le nombre de commandes ne s'y additionne pas. */
