@@ -9,6 +9,8 @@
  * Seul le vrai Postgres prouve les verrous, l'annulation de la transaction
  * plafonnée et le compte de la jauge.
  */
+import type { FolieEventLiveSaleView } from "@lfd/folie-event-contracts";
+
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
@@ -16,8 +18,11 @@ import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { body, nextEmail, register, validTickets } from "./folie-event-registration-scene.js";
 import { eventScene, poster } from "./folie-event-scene.js";
 import {
+  PUBLIC,
   READY,
   move,
+  put,
+  read,
   readyEvent,
   takenInBase,
   type ReadyEvent,
@@ -53,6 +58,11 @@ async function published(options = {}): Promise<ReadyEvent> {
   await move(ctx, event.id, "publish", READY).expect(204);
   return event;
 }
+
+const sale = async (event: ReadyEvent) =>
+  jsonBody<FolieEventLiveSaleView>(
+    await ctx.http().get(`${PUBLIC}/${event.slug}/availability`).expect(200),
+  );
 
 const lines = (event: ReadyEvent, count: number) => [{ ticketTypeId: event.ticketTypeId, count }];
 
@@ -106,6 +116,59 @@ describe("Folie Events — s'inscrire", () => {
     clock.set(new Date(session.startsAt.getTime() + MINUTE_MS));
     const refused = await register(ctx, event.slug, body(event)).expect(409);
     expect(jsonBody<{ message: string }>(refused).message).toMatch(/a commencé/u);
+  });
+
+  it("en cours de route : on s'inscrit jusqu'à la fin si l'événement le permet, et la page le dit", async () => {
+    const event = await published();
+    const held = await read(ctx, event.id);
+    await put(ctx, event.id, "details", {
+      version: held.version,
+      title: held.title,
+      text: held.text,
+      slug: held.slug,
+      opensAt: held.opensAt,
+      posterUrl: held.posterUrl,
+      themeId: held.theme?.id ?? null,
+      venueId: held.venue?.id ?? null,
+      sellsAfterStart: true,
+    }).expect(204);
+    const session = await ctx.prisma.folieEventSession.findUniqueOrThrow({
+      where: { id: event.sessionId },
+    });
+    const listed = async () =>
+      jsonBody<readonly { slug: string }[]>(await ctx.http().get(PUBLIC).expect(200)).some(
+        ({ slug }) => slug === event.slug,
+      );
+
+    clock.set(new Date(session.startsAt.getTime() + MINUTE_MS));
+    expect((await sale(event)).sessions).toMatchObject([{ open: true }]);
+    expect(await listed()).toBe(true);
+    await register(ctx, event.slug, body(event)).expect(202);
+
+    clock.set(session.endsAt);
+    expect((await sale(event)).sessions).toMatchObject([{ open: false }]);
+    expect(await listed()).toBe(false);
+    const refused = await register(ctx, event.slug, body(event)).expect(409);
+    expect(jsonBody<{ message: string }>(refused).message).toMatch(/est finie/u);
+  });
+
+  it("déclarée complète, plus personne ne s'inscrit et la page le dit ; rouverte, la vente reprend", async () => {
+    const event = await published();
+    const declare = async (soldOut: boolean) => {
+      const { version } = await read(ctx, event.id);
+      await put(ctx, event.id, "sold-out", { version, soldOut }).expect(204);
+    };
+    await declare(true);
+    expect((await sale(event)).sessions).toMatchObject([{ remaining: 0 }]);
+    const refused = await register(ctx, event.slug, body(event)).expect(409);
+    expect(jsonBody<{ message: string }>(refused).message).toMatch(/complète/u);
+    expect(await takenInBase(ctx, event.sessionId)).toBe(0);
+    await declare(false);
+    await register(ctx, event.slug, body(event)).expect(202);
+    const facts = await ctx.prisma.activityEvent.count({
+      where: { type: "folie_event_event.sold_out_changed" },
+    });
+    expect(facts).toBe(2);
   });
 
   it("une soirée inconnue, ou la séance d'une autre : 404", async () => {

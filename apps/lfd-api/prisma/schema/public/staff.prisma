@@ -377,6 +377,8 @@ enum StaffResource {
   /// Écrire aux inscrits d'une soirée de Folie Event
   /// (`folie-event/plan-outils-equipe.md`, § 7) : un message parti ne se reprend pas.
   folie_event_messages
+  /// Les textes légaux de Folie Events (`legal/les-textes-legaux.md`).
+  folie_event_legal
 
   @@schema("public")
 }

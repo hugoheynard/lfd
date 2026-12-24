@@ -81,13 +81,15 @@ export class RecurringChangePage {
   );
   /** Les thèmes en service, et ceux de la rotation même archivés depuis. */
   protected readonly themes = computed(() =>
-    (this.recurring()?.rotation ?? []).reduce(
-      (options, held) => [
-        ...options,
-        ...choiceOptions([], held).filter(({ value }) => !options.some((o) => o.value === value)),
-      ],
-      choiceOptions(this.choices().themes, null),
-    ),
+    (this.recurring()?.slots ?? [])
+      .flatMap(({ rotation }) => rotation)
+      .reduce(
+        (options, held) => [
+          ...options,
+          ...choiceOptions([], held).filter(({ value }) => !options.some((o) => o.value === value)),
+        ],
+        choiceOptions(this.choices().themes, null),
+      ),
   );
   readonly changed = computed(() => {
     const [recurring, draft] = [this.recurring(), this.draft()];
@@ -156,11 +158,11 @@ export class RecurringChangePage {
       id: date.id,
       version: date.version,
     }));
-    const done = await this.gesture.run('Le rendez-vous n’a pas pu être modifié.', () =>
+    const done = await this.gesture.run('L’événement récurrent n’a pas pu être modifié.', () =>
       this.api.change(this.id(), { version, dates, ...plan }),
     );
     if (done) {
-      this.notify.success('Rendez-vous modifié.');
+      this.notify.success('Événement récurrent modifié.');
       await this.router.navigate(['/folie-event/rendez-vous', this.id()]);
     } else {
       // Refusé : l'aperçu a pu se périmer. On le redemande avant de revalider.

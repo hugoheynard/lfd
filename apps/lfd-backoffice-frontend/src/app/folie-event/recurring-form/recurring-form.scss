@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -7,13 +12,6 @@
 .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--fold-space-sm);
-}
-
-.theme {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
   gap: var(--fold-space-sm);
 }
 
@@ -27,4 +25,23 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--fold-space-sm);
+}
+
+app-fe-poster-field {
+  --poster-width: 100%;
+}
+
+/* L'affiche à droite, tant que les champs gardent une largeur de lecture. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--fold-space-xl);
+}
+
+@container (width < 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fold-space-md);
+  }
 }

@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type {
+  AddSeatingSpacePayload,
   MoveSeatingGuestPayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
@@ -19,6 +20,7 @@ import type {
   SeatingRoomView,
   SeatingSubjectRef,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import {
   FloorDesigner,
@@ -26,7 +28,11 @@ import {
   type PartyLock,
   type RequestDecision,
   SeatingBoard,
+  type SpaceLayout,
+  type SpaceMove,
+  spaceName,
   type TableChange,
+  tablesIn,
 } from '@lfd/seating-ui';
 import {
   FoldBackLinkComponent,
@@ -97,6 +103,8 @@ export class SeatingPlanPage implements HasPendingChanges {
   protected readonly state = signal<LoadState>('loading');
   protected readonly lookup = signal<SeatingPlanLookupView | null>(null);
   protected readonly rooms = signal<readonly SeatingRoomView[]>([]);
+  /** La bibliothèque du lieu : ce qu'on pose en un clic. */
+  protected readonly models = signal<readonly SeatingTableModelView[]>([]);
   protected readonly view = signal<View>('guests');
   protected readonly viewOptions = [
     { value: 'guests', label: 'Placer les convives' },
@@ -114,6 +122,14 @@ export class SeatingPlanPage implements HasPendingChanges {
   );
   protected readonly tables = computed(() =>
     (this.plan()?.tables ?? []).map((table) => ({ ...table, key: table.id })),
+  );
+  protected readonly seated = computed(
+    () =>
+      new Set(
+        (this.plan()?.tables ?? [])
+          .filter(({ seatList }) => seatList.some(({ guestRef }) => guestRef !== null))
+          .map(({ id }) => id),
+      ),
   );
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
   protected readonly canReadEvent = computed(() =>
@@ -161,6 +177,7 @@ export class SeatingPlanPage implements HasPendingChanges {
     try {
       const lookup = await this.api.plan(this.subject());
       this.rooms.set(await this.roomsFor(lookup));
+      this.models.set(await this.modelsFor(lookup));
       this.lookup.set(lookup);
       this.view.set(this.firstView(lookup));
       this.state.set('ready');
@@ -169,15 +186,38 @@ export class SeatingPlanPage implements HasPendingChanges {
     }
   }
 
-  /** Les salles ne servent qu'à ouvrir un plan. */
+  /** Ce qu'on ouvre, puis ce qu'on ajoute. Un plan déjà ouvert se montre même sans elles. */
   private async roomsFor({
     plan,
     place,
   }: SeatingPlanLookupView): Promise<readonly SeatingRoomView[]> {
-    if (plan !== null || place === null || !this.canWrite()) {
+    if (place === null || !this.canWrite()) {
       return [];
     }
-    return (await this.api.rooms(place)).filter(({ archived }) => !archived);
+    try {
+      return (await this.api.rooms(place)).filter(({ archived }) => !archived);
+    } catch (error) {
+      if (plan === null) {
+        throw error;
+      }
+      this.notify.error(error, 'Les autres espaces du lieu n’ont pas pu être lus.');
+      return [];
+    }
+  }
+
+  /** Une bibliothèque illisible n'empêche pas de poser une table ordinaire : on le dit. */
+  private async modelsFor({
+    place,
+  }: SeatingPlanLookupView): Promise<readonly SeatingTableModelView[]> {
+    if (place === null || !this.canWrite()) {
+      return [];
+    }
+    try {
+      return (await this.api.tableModels(place)).filter(({ archived }) => !archived);
+    } catch (error) {
+      this.notify.error(error, 'La bibliothèque de tables n’a pas pu être lue.');
+      return [];
+    }
   }
 
   /** Une salle encore vide commence par ses tables. */
@@ -265,6 +305,63 @@ export class SeatingPlanPage implements HasPendingChanges {
       accepted ? 'Demande acceptée. Personne n’a changé de place.' : 'Demande refusée.',
       () => this.api.decideRequest(this.subject(), requestId, { accepted }),
     );
+  }
+
+  addSpace(payload: AddSeatingSpacePayload): Promise<void> {
+    return this.play(this.spaceAdded(payload), () => this.api.addSpace(this.subject(), payload));
+  }
+
+  moveSpace({ number, to }: SpaceMove): Promise<void> {
+    return this.play('Espace déplacé, avec ses tables.', () =>
+      this.api.moveSpace(this.subject(), number, to),
+    );
+  }
+
+  removeSpace(number: number): Promise<void> {
+    return this.play('Espace retiré, avec ses tables.', () =>
+      this.api.removeSpace(this.subject(), number),
+    );
+  }
+
+  layOutSpace({ number, to }: SpaceLayout): Promise<void> {
+    const plan = this.plan();
+    const space = plan?.spaces.find((held) => held.number === number);
+    if (plan === null || space === undefined) {
+      return Promise.resolve();
+    }
+    const leaving = new Set(tablesIn(space, plan.spaces, plan.tables));
+    const staying = plan.tables.filter((table) => !leaving.has(table));
+    const done =
+      to.setupId === null
+        ? `${spaceName(space)} : plus aucune table.`
+        : `${spaceName(space)} : mise en place changée.`;
+    return this.play(done + this.renumbered(space.roomId, to.setupId, staying), () =>
+      this.api.layOutSpace(this.subject(), number, to),
+    );
+  }
+
+  private spaceAdded({ roomId, setupId }: AddSeatingSpacePayload): string {
+    const room = this.rooms().find(({ id }) => id === roomId);
+    const tables = this.plan()?.tables ?? [];
+    return `${room?.name ?? 'L’espace'} : ajouté au plan.${this.renumbered(roomId, setupId, tables)}`;
+  }
+
+  /** Une table dont le numéro est pris en change : l'équipe le lit, elle l'a peut-être en tête. */
+  private renumbered(
+    roomId: string | null,
+    setupId: string | null,
+    held: readonly SeatingTableLayout[],
+  ): string {
+    const setups = this.rooms().find(({ id }) => id === roomId)?.setups ?? [];
+    const coming = setups.find(({ id }) => id === setupId)?.tables ?? [];
+    const taken = new Set(held.map(({ number }) => number));
+    const renamed = coming.map(({ number }) => number).filter((one) => taken.has(one));
+    if (renamed.length === 0) {
+      return '';
+    }
+    return renamed.length === 1
+      ? ` Le numéro ${renamed[0]} était déjà pris : sa table a reçu le suivant.`
+      : ` Les numéros ${renamed.join(', ')} étaient déjà pris : ces tables ont reçu les suivants.`;
   }
 
   addTable(table: SeatingTableLayout): Promise<void> {

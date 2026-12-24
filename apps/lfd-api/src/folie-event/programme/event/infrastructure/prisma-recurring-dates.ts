@@ -5,6 +5,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyNotManagedError } from "../../shared/domain/programme-errors.js";
 import { dayColumn } from "../../shared/infrastructure/day-column.js";
+import type { DateOrigin } from "../domain/entities/event-origin.js";
 import type { Event, EventSnapshot } from "../domain/entities/event.js";
 import { DatesConflictError } from "../domain/errors/event-errors.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
@@ -21,10 +22,15 @@ export class PrismaRecurringDates extends RecurringDates {
     super();
   }
 
-  async load(recurringEventId: string, day: string, scope: CompanyScope): Promise<Event | null> {
+  async load(
+    recurringEventId: string,
+    { slotId, day }: Pick<DateOrigin, "slotId" | "day">,
+    scope: CompanyScope,
+  ): Promise<Event | null> {
     const row = await this.prisma.folieEventEvent.findFirst({
       where: {
         recurringEventId,
+        originSlotId: slotId,
         originDay: dayColumn(day),
         legalEntityId: { in: [...scope.legalEntityIds] },
       },
@@ -92,6 +98,8 @@ export class PrismaRecurringDates extends RecurringDates {
       SET "title" = d."title", "text" = d."text", "poster_url" = d."posterUrl",
           "opens_at" = d."opensAt", "venue_id" = d."venueId", "theme_id" = d."themeId",
           "minimum_age" = d."minimumAge", "entry_conditions" = d."entryConditions",
+          "needs_seating_plan" = d."needsSeatingPlan",
+          "sells_after_start" = d."sellsAfterStart",
           "status" = d."status"::"folie_event"."event_status",
           "archive_reason" = d."archiveReason"::"folie_event"."archive_reason",
           "vat_rate_percent" = d."vatRatePercent", "hold_minutes" = d."holdMinutes",
@@ -100,7 +108,8 @@ export class PrismaRecurringDates extends RecurringDates {
           "version" = d."version"
       FROM jsonb_to_recordset(${JSON.stringify(payload)}::jsonb) AS d(
         "id" text, "title" jsonb, "text" jsonb, "posterUrl" text, "opensAt" timestamptz,
-        "venueId" text, "themeId" text, "minimumAge" int, "entryConditions" jsonb, "status" text, "archiveReason" text,
+        "venueId" text, "themeId" text, "minimumAge" int, "entryConditions" jsonb,
+        "needsSeatingPlan" boolean, "sellsAfterStart" boolean, "status" text, "archiveReason" text,
         "vatRatePercent" numeric, "holdMinutes" int, "latePaymentPolicy" text,
         "paymentMethods" text[], "cardAccount" text, "version" int)
       WHERE e."id" = d."id" AND e."legal_entity_id" = ANY(${companies})`;

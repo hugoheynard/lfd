@@ -5,6 +5,7 @@ import type {
   FolieEventSessionView,
   FolieEventCalendarDayView,
   FolieEventCompanyView,
+  FolieEventEventRowView,
   FolieEventEventView,
   FolieEventGuestTicketView,
   FolieEventGuestView,
@@ -15,6 +16,7 @@ import type {
   FolieEventLedgerSettings,
   FolieEventRecurringEventView,
   FolieEventThemeView,
+  FolieEventSpaceChoiceView,
   FolieEventVenueView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -44,6 +46,9 @@ export function venue(id: string, legalEntityId = 'le_1'): FolieEventVenueView {
     name: `Lieu ${id}`,
     address: { line1: '1 rue', line2: '', postalCode: '75001', city: 'Paris', countryCode: 'FR' },
     maxAttendance: 200,
+    enteredMaxAttendance: 200,
+    spaceCount: 0,
+    spacesWithoutLimit: 0,
     status: 'active',
     version: 3,
   };
@@ -91,6 +96,8 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     },
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
+    sellsAfterStart: false,
     offerQuota: null,
     offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
@@ -98,7 +105,42 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     transferInvitations: false,
     resale: { price: null, opens: 'sold_out', closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    featured: false,
+    soldOut: false,
     partnerLogos: [],
+    ...change,
+  };
+}
+
+/** Une ligne de la liste ; les dates sont le sujet, l'heure vient du test. */
+export function eventRow(change: Partial<FolieEventEventRowView> = {}): FolieEventEventRowView {
+  return {
+    id: 'ev_1',
+    number: 'EV-0001',
+    legalEntityId: 'le_1',
+    title: { fr: 'Fondance' },
+    posterUrl: null,
+    status: 'published',
+    version: 7,
+    venue: { id: 'v_1', name: 'Les Arcs', archived: false },
+    theme: null,
+    startsAt: '2027-01-05T18:30:00.000Z',
+    sessionCount: 1,
+    capacity: 120,
+    origin: null,
+    sessions: [
+      {
+        id: 's_1',
+        startsAt: '2027-01-05T18:30:00.000Z',
+        endsAt: '2027-01-05T22:30:00.000Z',
+        capacity: 120,
+        taken: 30,
+      },
+    ],
+    spaces: [],
+    featured: false,
+    soldOut: false,
+    sellsAfterStart: false,
     ...change,
   };
 }
@@ -110,19 +152,34 @@ export function recurring(
     id: 'rec_1',
     legalEntityId: 'le_1',
     title: { fr: 'Jeudis' },
+    posterUrl: null,
+    text: null,
     venue: { id: 'v_1', name: 'Lieu v_1', archived: false },
     version: 4,
     startsOn: '2030-01-03',
     endsOn: '2030-03-28',
+    periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
+    exceptions: [],
     everyWeeks: 1,
-    startTime: '22:00',
-    durationMinutes: 300,
-    doorsMinutesBefore: 30,
-    capacity: 150,
+    slots: [
+      {
+        id: 'slot_1',
+        title: null,
+        posterUrl: null,
+        text: null,
+        weekdays: [4],
+        startTime: '22:00',
+        durationMinutes: 300,
+        doorsMinutesBefore: 30,
+        capacity: 150,
+        rotation: [{ id: 't_1', name: 'Thème t_1', archived: false }],
+      },
+    ],
     opensMinutesBefore: 20160,
     minimumAge: null,
     entryConditions: null,
-    rotation: [{ id: 't_1', name: 'Thème t_1', archived: false }],
+    needsSeatingPlan: false,
+    sellsAfterStart: false,
     ticketTypes: [
       {
         id: 'tt_1',
@@ -153,6 +210,8 @@ export function calendarDay(
   change: Partial<FolieEventCalendarDayView> = {},
 ): FolieEventCalendarDayView {
   return {
+    slotId: 'slot_1',
+    startTime: '22:00',
     day: '2030-01-10',
     added: false,
     skipped: false,
@@ -332,4 +391,25 @@ export function businessAccount(
   code: string | null = null,
 ): FolieEventBusinessLedgerAccountView {
   return { siren, name: `Client ${siren}`, pieceCount: 3, code };
+}
+
+/** Un lieu à deux espaces, dont le premier est choisi. */
+export function spaceChoice(
+  over: Partial<FolieEventSpaceChoiceView> = {},
+): FolieEventSpaceChoiceView {
+  const space = { archived: false, maxAttendance: 120, chosen: false, busy: false };
+  return {
+    version: 4,
+    venueId: 'v_1',
+    follows: false,
+    recurringEventId: null,
+    spaces: [
+      { ...space, id: 'ground', name: 'Folie Ground', chosen: true },
+      { ...space, id: 'atelier', name: 'L’Atelier', maxAttendance: null },
+    ],
+    attendance: { max: 120, fromSpaces: true },
+    clashes: [],
+    sold: 0,
+    ...over,
+  };
 }

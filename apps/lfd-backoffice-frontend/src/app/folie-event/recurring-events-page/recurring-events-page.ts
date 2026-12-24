@@ -6,7 +6,6 @@ import type {
 } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
-  FoldCardComponent,
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
@@ -15,7 +14,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { cadenceLabel, choiceLabel, companyName, companyOptions, dayLabel } from '../data/labels';
+import { choiceLabel, companyName, companyOptions, dayLabel, slotsLabel } from '../data/labels';
 import { ProgrammeService } from '../data/programme.service';
 import { RecurringEventsService } from '../data/recurring-events.service';
 
@@ -27,7 +26,6 @@ type LoadState = 'loading' | 'error' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldButtonComponent,
-    FoldCardComponent,
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
@@ -55,16 +53,18 @@ export class RecurringEventsPage {
   protected readonly columns = computed<
     readonly FoldTableColumn<FolieEventRecurringEventSummaryView>[]
   >(() => [
-    { key: 'title', label: 'Rendez-vous', value: (row) => row.title.fr },
+    { key: 'title', label: 'Événement récurrent', value: (row) => row.title.fr },
     {
       key: 'cadence',
       label: 'Quand',
-      value: (row) => `${cadenceLabel(row.startsOn, row.everyWeeks)}, ${row.startTime}`,
+      value: (row) => slotsLabel(row.slots, row.everyWeeks),
     },
     {
       key: 'period',
       label: 'Période',
-      value: (row) => `${dayLabel(row.startsOn)} → ${dayLabel(row.endsOn)}`,
+      value: ({ startsOn, endsOn, periods }) =>
+        `${dayLabel(startsOn)} → ${dayLabel(endsOn)}` +
+        (periods.length === 1 ? '' : `, en ${String(periods.length)} périodes`),
     },
     { key: 'venue', label: 'Lieu', value: (row) => choiceLabel(row.venue) },
     {

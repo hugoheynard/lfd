@@ -32,7 +32,7 @@ import { FAIL, OK, flag } from "./lib/report.mjs";
 const ROOTS = [
   "apps/lfc-ecommerce-frontend",
   "apps/lfd-backoffice-frontend",
-  "apps/folie-event-site",
+  "apps/folie-event-public-frontend",
   "apps/folie-event-door",
   "packages",
 ];

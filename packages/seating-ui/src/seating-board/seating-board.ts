@@ -34,7 +34,7 @@ import {
   type GuestMovePanelData,
   type GuestSpot,
 } from "../guest-move-panel/guest-move-panel";
-import type { DropTarget } from "../model/geometry";
+import type { DropTarget } from "../model/drop-target";
 import { followUpOf, namesLabel } from "../model/party-requests";
 import {
   celebrationTableOf,
@@ -46,6 +46,7 @@ import {
   moversOf,
   needsSeveralTables,
   occupantsOf,
+  openSeatIn,
   openSeatsOf,
   type PlacementUnit,
   seatCountLabel,
@@ -55,7 +56,7 @@ import {
 } from "../model/placement";
 import { celebrationBadge } from "../model/service-sheet";
 import { PartyRequests, type RequestDecision } from "../party-requests/party-requests";
-import { PlacePanel, type PlacePanelData } from "../place-panel/place-panel";
+import { type ChosenPlace, PlacePanel, type PlacePanelData } from "../place-panel/place-panel";
 import type { PointerSpot } from "../pointer-drag/pointer-drag";
 import { type FloorLabels, type GuestDrop, SeatingFloor } from "../seating-floor/seating-floor";
 import { TableSeats } from "../table-seats/table-seats";
@@ -193,8 +194,9 @@ export class SeatingBoard {
   });
 
   protected readonly summary = computed(() => {
-    const { seatedCount, guestCount, capacity } = this.plan();
-    return `${seatedCount} sur ${guestCountLabel(guestCount)} à leur place. La salle a ${seatCountLabel(capacity)}.`;
+    const { seatedCount, guestCount, capacity, spaces } = this.plan();
+    const held = spaces.length > 1 ? "Les espaces ont" : "L’espace a";
+    return `${seatedCount} sur ${guestCountLabel(guestCount)} à leur place. ${held} ${seatCountLabel(capacity)}.`;
   });
   protected readonly gap = computed(() => {
     const missing = missingSeats(this.plan());
@@ -285,11 +287,14 @@ export class SeatingBoard {
     }
   }
 
-  private dropBookings(bookingRefs: readonly string[], { tableKey }: DropTarget): void {
+  private dropBookings(
+    bookingRefs: readonly string[],
+    { tableKey, sectionNumber }: DropTarget,
+  ): void {
     if (needsSeveralTables(this.plan(), bookingRefs, tableKey)) {
       void this.askTables(bookingRefs, [tableKey]);
     } else {
-      this.place(bookingRefs, [tableKey]);
+      this.place(bookingRefs, { tableIds: [tableKey], sectionNumber });
     }
   }
 
@@ -302,7 +307,7 @@ export class SeatingBoard {
       return;
     }
     const movers = moversOf(this.plan(), bookingRefs);
-    const { closed } = this.panels.open<PlacePanelData, readonly string[]>(PlacePanel, {
+    const { closed } = this.panels.open<PlacePanelData, ChosenPlace>(PlacePanel, {
       data: {
         title: `Placer ${movers.map(({ name }) => name).join(", ")}`,
         guestCount: movers.reduce((sum, { guests }) => sum + guests.length, 0),
@@ -310,16 +315,16 @@ export class SeatingBoard {
         preselected,
       },
     });
-    const tableIds = await closed;
-    if (tableIds !== undefined) {
-      this.place(bookingRefs, tableIds);
+    const place = await closed;
+    if (place !== undefined) {
+      this.place(bookingRefs, place);
     }
   }
 
-  private place(bookingRefs: readonly string[], tableIds: readonly string[]): void {
+  private place(bookingRefs: readonly string[], place: ChosenPlace): void {
     if (this.canAct()) {
       this.remember(bookingRefs);
-      this.placed.emit({ bookingRefs, tableIds });
+      this.placed.emit({ bookingRefs, ...place });
     }
   }
 
@@ -350,8 +355,11 @@ export class SeatingBoard {
     }
   }
 
-  protected moveGuest({ guestRef, tableKey, seatNumber }: GuestDrop): void {
-    this.sendGuest({ guestRef, tableId: tableKey, seatNumber });
+  /** Déposé sur une partie plutôt que sur une chaise : la première libre de cette partie. */
+  protected moveGuest({ guestRef, tableKey, seatNumber, sectionNumber }: GuestDrop): void {
+    const table = this.plan().tables.find(({ id }) => id === tableKey);
+    const seat = seatNumber ?? openSeatIn(table, sectionNumber);
+    this.sendGuest({ guestRef, tableId: tableKey, seatNumber: seat });
   }
 
   private sendGuest(payload: MoveSeatingGuestPayload): void {

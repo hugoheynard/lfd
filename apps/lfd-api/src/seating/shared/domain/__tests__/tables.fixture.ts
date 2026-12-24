@@ -11,6 +11,10 @@ export function table(over: Partial<TableLayout> = {}): TableLayout {
     lengthCm: 180,
     rotationDeg: 0,
     seats: 8,
+    arrangement: "around",
+    sections: [],
+    closedSeats: [],
+    modelId: null,
     ...over,
   };
 }

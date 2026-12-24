@@ -1,76 +1,86 @@
-<fold-card>
-  <div class="content">
-    <fold-element-title variant="title" title="État" [subtitle]="explanation()">
-      <fold-badge titleAction [content]="label()" [variant]="variant()" />
-    </fold-element-title>
-
-    @if (event().cancellationReason; as reason) {
-      <fold-callout variant="alert">Motif de l’annulation : {{ reason }}</fold-callout>
+<div class="content">
+  <div class="actions">
+    <ng-content />
+    @if (leading(); as move) {
+      <button
+        foldButton
+        intent="primary"
+        [disabled]="gesture.busy()"
+        (click)="play(move)"
+        [attr.data-move]="move.move"
+      >
+        {{ move.label }}
+      </button>
     }
-    @if (event().origin; as origin) {
-      <p class="origin">
-        Date du
-        <a [routerLink]="['/folie-event/rendez-vous', origin.recurringEventId]">rendez-vous</a>
-        pour le {{ originDay() }}.
-        {{
-          origin.handEdited
-            ? 'Modifiée à la main : les changements du rendez-vous ne la touchent plus.'
-            : 'Elle suit les changements du rendez-vous tant que personne ne la modifie.'
-        }}
-      </p>
-    }
-    @if (gesture.refusal(); as message) {
-      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
-    }
-    @if (needsProgrammeRight()) {
-      <fold-callout variant="alert" announce data-needs-programme>
-        Il n’y a rien à rembourser sur cette soirée. Pour l’annuler, demandez le droit « Folie
-        Events — Programme », en écriture.
-      </fold-callout>
-    }
-    @if (moves().length > 0 || cancellable()) {
-      <div class="actions">
-        @for (move of moves(); track move.move) {
-          <button
-            foldButton
-            [intent]="move.intent"
-            [emphasis]="move.intent === 'primary' ? 'solid' : 'outline'"
+    @if (others().length > 0 || (canWrite() && alive()) || cancellable()) {
+      <fold-dropdown ariaLabel="Gérer l’événement">
+        <button
+          foldPopoverTrigger="menu"
+          foldButton
+          type="button"
+          emphasis="outline"
+          icon="settings"
+          [loading]="gesture.busy()"
+          data-manage
+        >
+          Gérer
+        </button>
+        @if (canWrite() && alive()) {
+          <fold-dropdown-item
             [disabled]="gesture.busy()"
-            (click)="play(move)"
+            (selected)="declareSoldOut(!event().soldOut)"
+            data-sold-out
+          >
+            {{ event().soldOut ? 'Rouvrir la vente' : 'Déclarer complet' }}
+          </fold-dropdown-item>
+          <fold-dropdown-item
+            [disabled]="gesture.busy()"
+            (selected)="feature(!event().featured)"
+            data-featured
+          >
+            {{ event().featured ? 'Ne plus mettre en avant' : 'Mettre en avant' }}
+          </fold-dropdown-item>
+        }
+        @for (move of others(); track move.move) {
+          <fold-dropdown-item
+            [disabled]="gesture.busy()"
+            (selected)="play(move)"
             [attr.data-move]="move.move"
           >
             {{ move.label }}
-          </button>
+          </fold-dropdown-item>
         }
         @if (cancellable()) {
-          <button
-            foldButton
-            intent="danger"
-            emphasis="outline"
+          <fold-dropdown-item
+            tone="danger"
             [disabled]="gesture.busy()"
-            (click)="cancel()"
+            (selected)="cancel()"
             data-cancel
           >
             Annuler l’événement
-          </button>
+          </fold-dropdown-item>
         }
-      </div>
-    }
-    @if (needsRefundRight()) {
-      <p class="note" data-needs-refunds>
-        Annuler cette soirée payante rembourse ses acheteurs : demandez le droit « Folie Events —
-        Remboursements », en écriture.
-      </p>
-    }
-    @if (archivable()) {
-      <fold-danger-zone
-        appearance="section"
-        intent="warning"
-        title="Archiver"
-        actionLabel="Archiver"
-        message="Pour un brouillon qui ne servira pas. Il se restaure depuis l’onglet des archivés."
-        (confirmed)="play({ move: 'archive', success: 'Événement archivé.' })"
-      />
+      </fold-dropdown>
     }
   </div>
-</fold-card>
+  <p class="note">{{ explanation() }}</p>
+
+  @if (event().cancellationReason; as reason) {
+    <fold-callout variant="alert">Motif de l’annulation : {{ reason }}</fold-callout>
+  }
+  @if (gesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+  @if (needsProgrammeRight()) {
+    <fold-callout variant="alert" announce data-needs-programme>
+      Il n’y a rien à rembourser sur cet événement. Pour l’annuler, demandez le droit « Folie Events
+      — Programme », en écriture.
+    </fold-callout>
+  }
+  @if (needsRefundRight()) {
+    <p class="note" data-needs-refunds>
+      Annuler cet événement payant rembourse ses acheteurs : demandez le droit « Folie Events —
+      Remboursements », en écriture.
+    </p>
+  }
+</div>

@@ -41,7 +41,7 @@ describe('EventDetailsCard', () => {
     expect(card.canSave()).toBe(true);
   });
 
-  it('envoie la fiche entière avec la version vue', async () => {
+  it('envoie la fiche avec la version vue ; ce qui se règle ailleurs garde sa valeur', async () => {
     const { card, correct, changed } = await render(event());
     card.set({
       title: { fr: ' Soirée disco ', en: '' },

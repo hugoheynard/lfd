@@ -2,12 +2,13 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { TermsInForce } from "../../channels/terms-in-force.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import type { PaymentSettingsInput } from "../domain/entities/event-payment.js";
 import { EVENT_FACTS } from "../domain/event-facts.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { changeEvent, eventFact } from "./event-support.js";
-import { cardAccountsReady } from "./publication-checks.js";
+import { saleReadiness } from "./publication-checks.js";
 
 export class SetEventPaymentCommand {
   constructor(
@@ -33,6 +34,7 @@ export class SetEventPaymentHandler implements ICommandHandler<SetEventPaymentCo
     private readonly events: EventRepository,
     private readonly clock: Clock,
     private readonly methods: PaymentMethodsOfEntity,
+    private readonly terms: TermsInForce,
   ) {}
 
   execute(command: SetEventPaymentCommand): Promise<void> {
@@ -40,7 +42,7 @@ export class SetEventPaymentHandler implements ICommandHandler<SetEventPaymentCo
       { desk: this.desk, events: this.events, clock: this.clock },
       command,
       async (event) => {
-        const ready = await cardAccountsReady(this.methods, event.legalEntityId);
+        const ready = await saleReadiness(this.methods, this.terms, event.legalEntityId);
         const change = event.setPayment(command.payment, command.version, ready);
         return change === null ? null : eventFact(event, EVENT_FACTS.paymentChanged, { ...change });
       },

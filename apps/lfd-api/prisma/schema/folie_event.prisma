@@ -115,6 +115,10 @@ model FolieEventEvent {
   minimumAge             Int?                      @map("minimum_age")
   /// `{ fr, en? }`, ou `null`.
   entryConditions        Json?                     @map("entry_conditions")
+  /// On y place les convives à table.
+  needsSeatingPlan       Boolean                   @default(false) @map("needs_seating_plan")
+  /// On peut encore prendre un billet une fois commencé, jusqu'à la fin.
+  sellsAfterStart        Boolean                   @default(false) @map("sells_after_start")
   venueId                String?                   @map("venue_id")
   themeId                String?                   @map("theme_id")
   status                 FolieEventEventStatus     @default(draft)
@@ -122,6 +126,8 @@ model FolieEventEvent {
   cancellationReason     String?                   @map("cancellation_reason")
   /// Le rendez-vous et le jour qui l'ont créé : les deux ou aucun, et pour toujours.
   recurringEventId       String?                   @map("recurring_event_id")
+  /// Le créneau du récurrent qui l'a créée ; avec lui et le jour, il ne change jamais.
+  originSlotId           String?                   @map("origin_slot_id")
   originDay              DateTime?                 @map("origin_day") @db.Date
   /// La première fois qu'un réglage copié a été changé à la main.
   handEditedAt           DateTime?                 @map("hand_edited_at") @db.Timestamptz(3)
@@ -159,9 +165,14 @@ model FolieEventEvent {
   /// L'événement relève de SIBIL (déclaration de billetterie au ministère de la
   /// Culture) ; réglé par l'équipe, faux par défaut.
   reportsToSibil         Boolean                   @default(false) @map("reports_to_sibil")
+  /// Il prend la grande affiche de « La semaine ».
+  featured               Boolean                   @default(false)
+  /// Déclaré complet par l'équipe : le public ne prend plus rien, même s'il reste des places.
+  soldOut                Boolean                   @default(false) @map("sold_out")
   /// Les partenaires que la soirée affiche, dans l'ordre : `[{ name, logoUrl, website }]` (une liste, en SQL).
   partnerLogos           Json                      @default("[]") @map("partner_logos")
   version                Int                       @default(1)
+  originSlot             FolieEventRecurringSlot?  @relation(fields: [originSlotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   recurringEvent         FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
   venue                  FolieEventVenue?          @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
@@ -174,7 +185,8 @@ model FolieEventEvent {
   /// Le parcours d'achat compté (la billetterie).
   funnelSteps            FolieEventFunnelStep[]
 
-  @@unique([recurringEventId, originDay])
+  @@unique([originSlotId, originDay])
+  @@index([recurringEventId])
   @@index([legalEntityId, status])
   @@index([posterUrl])
   @@index([partnerLogos(ops: JsonbPathOps)], type: Gin)
@@ -221,9 +233,9 @@ model FolieEventSession {
   transfers              FolieEventTicketTransfer[]
   resaleListings         FolieEventResaleListing[]
   /// Les messages envoyés à ses inscrits (la billetterie).
-  messages FolieEventEventMessage[]
+  messages               FolieEventEventMessage[]
   /// Les liens d'invitation qui donnent une place à cette séance (la billetterie).
-  offerLinks FolieEventOfferLink[]
+  offerLinks             FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -261,7 +273,7 @@ model FolieEventTicketType {
   /// Les places gardées à ce tarif (la billetterie).
   seatHolds      FolieEventSeatHold[]
   /// Les liens d'invitation qui donnent ce tarif (la billetterie).
-  offerLinks FolieEventOfferLink[]
+  offerLinks     FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([templateId])
@@ -307,21 +319,29 @@ model FolieEventRecurringEvent {
   venueId            String                          @map("venue_id")
   /// `{ fr, en? }`
   title              Json
+  /// Le premier et le dernier jour de toutes les périodes.
   startsOn           DateTime                        @map("starts_on") @db.Date
   endsOn             DateTime                        @map("ends_on") @db.Date
+  /// `[{ startsOn, endsOn }]`, une au moins, dans l'ordre, sans chevauchement.
+  periods            Json
+  /// `[{ startsOn, endsOn }]` : les jours où il ne revient pas.
+  exceptions         Json                            @default("[]")
   /// De 1 à 4.
   everyWeeks         Int                             @map("every_weeks")
-  /// `HH:MM`, à l'heure de Paris.
-  startTime          String                          @map("start_time")
-  durationMinutes    Int                             @map("duration_minutes")
-  doorsMinutesBefore Int                             @map("doors_minutes_before")
-  capacity           Int
   /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.
   opensMinutesBefore Int?                            @map("opens_minutes_before")
-  /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
-  minimumAge             Int?                      @map("minimum_age")
+  /// L'affiche de ses dates, sans thème ni affiche au créneau : une adresse de la médiathèque.
+  posterUrl          String?                         @map("poster_url")
   /// `{ fr, en? }`, ou `null`.
-  entryConditions        Json?                     @map("entry_conditions")
+  text               Json?
+  /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
+  minimumAge         Int?                            @map("minimum_age")
+  /// `{ fr, en? }`, ou `null`.
+  entryConditions    Json?                           @map("entry_conditions")
+  /// On y place les convives à table.
+  needsSeatingPlan   Boolean                         @default(false) @map("needs_seating_plan")
+  /// On peut encore prendre un billet une fois commencé, jusqu'à la fin.
+  sellsAfterStart    Boolean                         @default(false) @map("sells_after_start")
   /// Le taux de TVA des tarifs, en pourcentage (`5.5`) ; `null` : chaque tarif payant porte le sien. De 0 à 100 (en SQL).
   vatRatePercent     Decimal?                        @map("vat_rate_percent") @db.Decimal(5, 2)
   /// La durée d'une sélection, de 5 à 30 minutes (en SQL).
@@ -337,42 +357,98 @@ model FolieEventRecurringEvent {
   events             FolieEventEvent[]
   days               FolieEventRecurringEventDay[]
   themes             FolieEventRecurringEventTheme[]
+  slots              FolieEventRecurringSlot[]
   ticketTypes        FolieEventRecurringTicketType[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId])
   @@index([venueId])
+  @@index([posterUrl])
   @@map("recurring_event")
+  @@schema("folie_event")
+}
+
+/// Un créneau d'un événement récurrent : des jours de la semaine à une même heure. Retiré, il s'archive.
+model FolieEventRecurringSlot {
+  id                 String                          @id
+  recurringEventId   String                          @map("recurring_event_id")
+  legalEntityId      String                          @map("legal_entity_id")
+  position           Int
+  /// De 1, lundi, à 7, dimanche ; un au moins (en SQL).
+  weekdays           Int[]
+  /// `HH:MM`, à l'heure de Paris.
+  startTime          String                          @map("start_time")
+  durationMinutes    Int                             @map("duration_minutes")
+  doorsMinutesBefore Int                             @map("doors_minutes_before")
+  capacity           Int
+  /// Le titre de ses dates, `{ fr, en? }` ; `null` : celui du récurrent. L'affiche et le texte de même.
+  title              Json?
+  posterUrl          String?                         @map("poster_url")
+  text               Json?
+  archivedAt         DateTime?                       @map("archived_at") @db.Timestamptz(3)
+  recurringEvent     FolieEventRecurringEvent        @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  days               FolieEventRecurringEventDay[]
+  themes             FolieEventRecurringEventTheme[]
+  events             FolieEventEvent[]
+
+  @@unique([id, recurringEventId])
+  @@index([recurringEventId])
+  @@index([posterUrl])
+  @@map("recurring_slot")
   @@schema("folie_event")
 }
 
 /// Ce que l'équipe a noté sur un jour : ajouté, sauté, ou thème choisi à la main.
 model FolieEventRecurringEventDay {
   recurringEventId String                   @map("recurring_event_id")
+  slotId           String                   @map("slot_id")
   day              DateTime                 @db.Date
   legalEntityId    String                   @map("legal_entity_id")
   added            Boolean
   skipped          Boolean
   themeId          String?                  @map("theme_id")
   recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slot             FolieEventRecurringSlot  @relation(fields: [slotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   theme            FolieEventTheme?         @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
 
-  @@id([recurringEventId, day])
+  @@id([slotId, day])
+  @@index([recurringEventId])
   @@index([themeId])
   @@map("recurring_event_day")
+  @@schema("folie_event")
+}
+
+/// **Où se tient un événement**, ou un événement récurrent (`plan-des-salles.md`, S0) :
+/// les espaces choisis, par leur identifiant au plan de table, sans clé étrangère (autre
+/// bloc). Une date sans choix propre suit son événement récurrent : rien n'est recopié.
+model FolieEventSpaceChoice {
+  /// `event` ou `recurring_event`.
+  holderType    String   @map("holder_type")
+  holderId      String   @map("holder_id")
+  legalEntityId String   @map("legal_entity_id")
+  /// Faux : pas de choix propre, on suit l'événement récurrent.
+  chosen        Boolean
+  spaceIds      String[] @map("space_ids")
+  version       Int      @default(1)
+
+  @@id([holderType, holderId])
+  @@map("space_choice")
   @@schema("folie_event")
 }
 
 /// La rotation des thèmes ; une seule ligne, le même thème toute la période.
 model FolieEventRecurringEventTheme {
   recurringEventId String                   @map("recurring_event_id")
+  slotId           String                   @map("slot_id")
   position         Int
   legalEntityId    String                   @map("legal_entity_id")
   themeId          String                   @map("theme_id")
   recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slot             FolieEventRecurringSlot  @relation(fields: [slotId, recurringEventId], references: [id, recurringEventId], onDelete: Restrict, onUpdate: Restrict)
   theme            FolieEventTheme          @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
 
-  @@id([recurringEventId, position])
+  @@id([slotId, position])
+  @@index([recurringEventId])
   @@index([themeId])
   @@map("recurring_event_theme")
   @@schema("folie_event")
@@ -459,6 +535,9 @@ model FolieEventRegistration {
   /// Posé dans la transaction qui demande le rappel de la veille (E2.3).
   remindedAt         DateTime?          @map("reminded_at") @db.Timestamptz(3)
   tickets            FolieEventTicket[]
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId     String?            @map("terms_version_id")
+  termsAcceptedAt    DateTime?          @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([legalEntityId, eventId])
   @@index([sessionId, email])
@@ -572,24 +651,27 @@ model FolieEventTicket {
 /// SQL) ; un déclencheur refuse tout `DELETE` et toute reprise d'une offre
 /// tranchée. Jamais acceptée, son destinataire s'efface après la séance.
 model FolieEventTicketTransfer {
-  id             String             @id
-  ticketId       String             @map("ticket_id")
-  legalEntityId  String             @map("legal_entity_id")
-  eventId        String             @map("event_id")
-  sessionId      String             @map("session_id")
-  recipientName  String?            @map("recipient_name")
-  recipientEmail String?            @map("recipient_email")
+  id              String             @id
+  ticketId        String             @map("ticket_id")
+  legalEntityId   String             @map("legal_entity_id")
+  eventId         String             @map("event_id")
+  sessionId       String             @map("session_id")
+  recipientName   String?            @map("recipient_name")
+  recipientEmail  String?            @map("recipient_email")
   /// `fr` ou `en` : la langue des e-mails du destinataire.
-  language       String
+  language        String
   /// `offered`, `accepted`, `withdrawn` (repris par le donneur) ou `closed` (jamais acceptée, le destinataire oublié après la séance).
-  state          String
-  offeredAt      DateTime           @map("offered_at") @db.Timestamptz(3)
+  state           String
+  offeredAt       DateTime           @map("offered_at") @db.Timestamptz(3)
   /// Posée si et seulement si l'offre n'est plus vivante (en SQL).
-  settledAt      DateTime?          @map("settled_at") @db.Timestamptz(3)
-  ticket         FolieEventTicket   @relation("OfferedTicket", fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session        FolieEventSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  settledAt       DateTime?          @map("settled_at") @db.Timestamptz(3)
+  ticket          FolieEventTicket   @relation("OfferedTicket", fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session         FolieEventSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   /// Le billet neuf, puis ses réémissions à chaque report.
-  issuedTickets  FolieEventTicket[] @relation("TransferredTickets")
+  issuedTickets   FolieEventTicket[] @relation("TransferredTickets")
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?            @map("terms_version_id")
+  termsAcceptedAt DateTime?          @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([ticketId])
   @@index([legalEntityId, eventId])
@@ -604,34 +686,37 @@ model FolieEventTicketTransfer {
 /// billet (`resale_listing_one_listed_per_ticket`, partielle en SQL) ; un
 /// déclencheur refuse tout `DELETE` et toute reprise d'une annonce tranchée.
 model FolieEventResaleListing {
-  id             String                    @id
-  ticketId       String                    @map("ticket_id")
-  purchaseId     String                    @map("purchase_id")
-  legalEntityId  String                    @map("legal_entity_id")
-  eventId        String                    @map("event_id")
-  sessionId      String                    @map("session_id")
-  ticketTypeId   String                    @map("ticket_type_id")
+  id              String                    @id
+  ticketId        String                    @map("ticket_id")
+  purchaseId      String                    @map("purchase_id")
+  legalEntityId   String                    @map("legal_entity_id")
+  eventId         String                    @map("event_id")
+  sessionId       String                    @map("session_id")
+  ticketTypeId    String                    @map("ticket_type_id")
   /// `current`, `paid` ou `seller`.
-  price          String
+  price           String
   /// Le prix du vendeur ; seulement si `price` vaut `seller` (en SQL).
-  askedCents     Int?                      @map("asked_cents")
-  paidCents      Int                       @map("paid_cents")
-  feeCents       Int                       @map("fee_cents")
+  askedCents      Int?                      @map("asked_cents")
+  paidCents       Int                       @map("paid_cents")
+  feeCents        Int                       @map("fee_cents")
   /// `listed`, `withdrawn` (repris par le vendeur), `closed` (la revente ou le billet a fini sans vente) ou `sold`.
-  state          String
-  listedAt       DateTime                  @map("listed_at") @db.Timestamptz(3)
+  state           String
+  listedAt        DateTime                  @map("listed_at") @db.Timestamptz(3)
   /// Posée si et seulement si l'annonce n'est plus vivante (en SQL).
-  settledAt      DateTime?                 @map("settled_at") @db.Timestamptz(3)
+  settledAt       DateTime?                 @map("settled_at") @db.Timestamptz(3)
   /// Vendu : ce que l'acheteur a payé, ce qui est dû au vendeur, et la commande
   /// qui l'a acheté ; les trois ensemble, si et seulement si `sold` (en SQL).
-  soldCents      Int?                      @map("sold_cents")
-  dueCents       Int?                      @map("due_cents")
-  soldPurchaseId String?                   @map("sold_purchase_id")
-  soldPurchase   FolieEventPurchase?       @relation(fields: [soldPurchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  holds          FolieEventSeatHold[]
-  refundDecision FolieEventRefundDecision?
-  ticket         FolieEventTicket          @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  session        FolieEventSession         @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  soldCents       Int?                      @map("sold_cents")
+  dueCents        Int?                      @map("due_cents")
+  soldPurchaseId  String?                   @map("sold_purchase_id")
+  soldPurchase    FolieEventPurchase?       @relation(fields: [soldPurchaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  holds           FolieEventSeatHold[]
+  refundDecision  FolieEventRefundDecision?
+  ticket          FolieEventTicket          @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  session         FolieEventSession         @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?                   @map("terms_version_id")
+  termsAcceptedAt DateTime?                 @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@index([ticketId])
   @@index([legalEntityId, eventId])
@@ -647,22 +732,22 @@ model FolieEventResaleListing {
 /// la désigne (`ticket.offer_id`, unique) ; motif, langue et valeur tenus en
 /// SQL ; un déclencheur refuse tout `DELETE`.
 model FolieEventTicketOffer {
-  id              String             @id
-  legalEntityId   String             @map("legal_entity_id")
-  eventId         String             @map("event_id")
+  id              String                    @id
+  legalEntityId   String                    @map("legal_entity_id")
+  eventId         String                    @map("event_id")
   /// `artist`, `press`, `partner`, `commercial` ou `other`.
   reason          String
   note            String
-  offeredBy       String             @map("offered_by")
+  offeredBy       String                    @map("offered_by")
   /// `fr` ou `en`.
   language        String
-  valueCents      Int                @map("value_cents")
-  offeredAt       DateTime           @map("offered_at") @db.Timestamptz(3)
+  valueCents      Int                       @map("value_cents")
+  offeredAt       DateTime                  @map("offered_at") @db.Timestamptz(3)
   ticket          FolieEventTicket?
   /// Les réémissions de son billet, à chaque report.
-  reissuedTickets FolieEventTicket[] @relation("ReissuedOfferTickets")
+  reissuedTickets FolieEventTicket[]        @relation("ReissuedOfferTickets")
   /// La prise d'un lien d'invitation qui l'a faite ; aucune : l'équipe l'a offerte elle-même.
-  linkClaim FolieEventOfferLinkClaim?
+  linkClaim       FolieEventOfferLinkClaim?
 
   @@index([legalEntityId, eventId])
   @@map("ticket_offer")
@@ -788,6 +873,10 @@ model FolieEventSelection {
   holds             FolieEventSeatHold[]
   purchase          FolieEventPurchase?
   promoUse          FolieEventPromoUse?
+  /// Les CGV acceptées avant de payer, et les conditions d'entrée lues avec elles ; nulles ensemble (`_terms_whole`, en SQL).
+  termsVersionId    String?              @map("terms_version_id")
+  termsAcceptedAt   DateTime?            @map("terms_accepted_at") @db.Timestamptz(3)
+  termsEntry        Json?                @map("terms_entry")
 
   @@index([eventId, clientIpHash, createdAt])
   @@index([state, expiresAt])
@@ -881,6 +970,10 @@ model FolieEventPurchase {
   creditNotes          FolieEventPurchaseCreditNote[]
   /// Les annonces que cette commande a achetées.
   boughtListings       FolieEventResaleListing[]
+  /// Les CGV acceptées avant de payer, et les conditions d'entrée lues avec elles ; nulles ensemble (`_terms_whole`, en SQL).
+  termsVersionId       String?                               @map("terms_version_id")
+  termsAcceptedAt      DateTime?                             @map("terms_accepted_at") @db.Timestamptz(3)
+  termsEntry           Json?                                 @map("terms_entry")
 
   @@unique([selectionId], map: "purchase_one_per_selection")
   @@index([legalEntityId, eventId])
@@ -1343,12 +1436,15 @@ model FolieEventOfferLink {
 
 /// Une place prise par un lien : une par adresse, dont seule l'empreinte est gardée.
 model FolieEventOfferLinkClaim {
-  linkId       String                @map("link_id")
-  addressPrint String                @map("address_print")
-  offerId      String                @unique @map("offer_id")
-  claimedAt    DateTime              @map("claimed_at") @db.Timestamptz(3)
-  link         FolieEventOfferLink   @relation(fields: [linkId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  offer        FolieEventTicketOffer @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  linkId          String                @map("link_id")
+  addressPrint    String                @map("address_print")
+  offerId         String                @unique @map("offer_id")
+  claimedAt       DateTime              @map("claimed_at") @db.Timestamptz(3)
+  link            FolieEventOfferLink   @relation(fields: [linkId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  offer           FolieEventTicketOffer @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// Les CGU acceptées en le faisant ; nulles ensemble : rien n'était publié, ou la ligne est d'avant la case.
+  termsVersionId  String?               @map("terms_version_id")
+  termsAcceptedAt DateTime?             @map("terms_accepted_at") @db.Timestamptz(3)
 
   @@id([linkId, addressPrint])
   @@map("offer_link_claim")

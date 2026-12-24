@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { RECURRING_FACTS } from "../domain/recurring-facts.js";
-import { RecurringDesk, recurringFact, type DayTarget } from "./recurring-support.js";
+import { dayFacts, RecurringDesk, recurringFact, type DayTarget } from "./recurring-support.js";
 
 export class AddDayCommand {
   constructor(readonly target: DayTarget) {}
@@ -14,8 +14,8 @@ export class AddDayHandler implements ICommandHandler<AddDayCommand, void> {
 
   execute({ target }: AddDayCommand): Promise<void> {
     return this.desk.changeDay(target, ({ recurring, seen }) =>
-      recurring.add(target.day, seen)
-        ? recurringFact(recurring, RECURRING_FACTS.dayAdded, { day: target.day })
+      recurring.add(target.at, seen)
+        ? recurringFact(recurring, RECURRING_FACTS.dayAdded, dayFacts(recurring, target.at))
         : null,
     );
   }

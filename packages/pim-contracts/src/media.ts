@@ -155,6 +155,7 @@ export const MEDIA_CARRIER_KINDS = [
   "folie_shop_product",
   "folie_shop_collection",
   "folie_event_theme",
+  "folie_event_recurring_event",
   "folie_event_event",
   "restricted",
 ] as const;

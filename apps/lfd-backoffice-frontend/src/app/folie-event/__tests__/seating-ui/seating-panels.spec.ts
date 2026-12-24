@@ -5,9 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { booking, click, panelRef, plan } from '../seating-fixtures';
 
 const CHOICES = [
-  { id: 't_1', number: 1, seats: 4, free: 3 },
-  { id: 't_2', number: 2, seats: 4, free: 0 },
-  { id: 't_3', number: 3, seats: 6, free: 6 },
+  { id: 't_1', number: 1, seats: 4, free: 3, sections: [] },
+  { id: 't_2', number: 2, seats: 4, free: 0, sections: [] },
+  { id: 't_3', number: 3, seats: 6, free: 6, sections: [] },
+  {
+    id: 't_4',
+    number: 4,
+    seats: 8,
+    free: 5,
+    sections: [
+      { number: 1, seats: 4, free: 2 },
+      { number: 2, seats: 4, free: 3 },
+    ],
+  },
 ];
 
 async function renderPlace(guestCount: number, preselected: readonly string[] = []) {
@@ -45,7 +55,24 @@ describe('PlacePanel', () => {
     await fixture.whenStable();
     expect(root.querySelector('[data-missing]')).toBeNull();
     panel.submit();
-    expect(close).toHaveBeenCalledExactlyOnceWith(['t_3', 't_1']);
+    expect(close).toHaveBeenCalledExactlyOnceWith({
+      tableIds: ['t_3', 't_1'],
+      sectionNumber: null,
+    });
+  });
+
+  it('une seule table découpée cochée : on peut choisir la partie', async () => {
+    const { fixture, panel, root, close } = await renderPlace(3, ['t_4']);
+    expect(root.querySelector('[data-section-choice]')).not.toBeNull();
+    panel.section.set(1);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-missing]')?.textContent).toContain('Il manque 1 place');
+    panel.section.set(2);
+    panel.submit();
+    expect(close).toHaveBeenCalledExactlyOnceWith({ tableIds: ['t_4'], sectionNumber: 2 });
+    panel.toggle('t_1', true);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-section-choice]')).toBeNull();
   });
 });
 

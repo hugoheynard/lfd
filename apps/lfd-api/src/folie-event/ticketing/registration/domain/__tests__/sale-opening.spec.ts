@@ -3,7 +3,12 @@ import {
   PaidTicketTypeError,
   RegistrationClosedError,
 } from "../registration-errors.js";
-import { openLines, type SaleFacts, type SaleTicketType } from "../sale-opening.js";
+import {
+  assertResaleOpen,
+  openLines,
+  type SaleFacts,
+  type SaleTicketType,
+} from "../sale-opening.js";
 
 // Les dates sont le sujet et ne se comparent qu'entre elles : l'horloge est un paramètre.
 const NOW = new Date("2026-03-01T10:00:00.000Z");
@@ -25,6 +30,8 @@ function sale(over: Partial<SaleFacts> = {}, type: Partial<SaleTicketType> = {})
     status: "published",
     opensAt: null,
     session: { startsAt: AFTER },
+    soldOut: false,
+    salesEndAt: over.session?.startsAt ?? AFTER,
     ticketTypes: [{ ...FREE, ...type }],
     ...over,
   };
@@ -44,11 +51,26 @@ describe("openLines — une séance ouverte à l'inscription (§ 5.3)", () => {
     ["fermée (brouillon, annulée, archivée)", sale({ status: "closed" }), /fermées/u],
     ["page pas encore ouverte", sale({ opensAt: AFTER }), /pas encore ouvertes/u],
     ["séance commencée", sale({ session: { startsAt: NOW } }), /a commencé/u],
+    ["déclarée complète", sale({ soldOut: true }), /est complète/u],
+    ["finie", sale({ session: { startsAt: BEFORE }, salesEndAt: NOW }), /est finie/u],
     ["vente pas ouverte", sale({}, { salesOpenAt: AFTER }), /pas encore ouvert/u],
     ["vente close", sale({}, { salesCloseAt: BEFORE }), /closes/u],
   ])("refuse une séance %s, en disant pourquoi", (_case, facts, reason) => {
     expect(() => openLines(facts, ONE, NOW)).toThrow(RegistrationClosedError);
     expect(() => openLines(facts, ONE, NOW)).toThrow(reason);
+  });
+
+  it("en cours de route, elle se prend encore si l'événement le permet, à la fenêtre du tarif près", () => {
+    const running = { session: { startsAt: BEFORE }, salesEndAt: AFTER };
+    expect(openLines(sale(running), ONE, NOW)).toHaveLength(1);
+    expect(() => openLines(sale(running, { salesCloseAt: BEFORE }), ONE, NOW)).toThrow(/closes/u);
+  });
+
+  it("la revente s'arrête au début, même quand on peut encore venir ; un « complet » l'admet", () => {
+    const one = { ticketTypeId: "t1", count: 1 };
+    const running = sale({ session: { startsAt: BEFORE }, salesEndAt: AFTER });
+    expect(() => assertResaleOpen(running, one, NOW)).toThrow(/a commencé/u);
+    expect(() => assertResaleOpen(sale({ soldOut: true }), one, NOW)).not.toThrow();
   });
 
   it("refuse un tarif payant", () => {

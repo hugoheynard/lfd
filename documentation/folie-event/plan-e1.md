@@ -48,14 +48,14 @@ flowchart LR
 
 Le 2026-12-17 :
 
-| #   | Question                                                           | Réponse                                   |
-| --- | ------------------------------------------------------------------ | ----------------------------------------- |
-| 1   | Chaque équipe ne voit-elle que les événements de ses sociétés ?    | **Oui** (§ 6)                             |
-| 2   | Les lieux et les thèmes sont-ils communs à toutes les sociétés ?   | **Non** : chacun appartient à une société |
-| 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ? | **Oui**                                   |
-| 4   | Jeudi et samedi, est-ce un rendez-vous ou deux ?                   | **Deux**                                  |
-| 5   | Le Journal et la médiathèque suivent-ils le mur entre sociétés ?   | **Oui, dès maintenant** (§ 6)             |
-| 6   | Où se range l'espace dans le back-office ?                         | La Folie Coffee, Folie Shop, Folie Events |
+| #   | Question                                                           | Réponse                                                            |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| 1   | Chaque équipe ne voit-elle que les événements de ses sociétés ?    | **Oui** (§ 6)                                                      |
+| 2   | Les lieux et les thèmes sont-ils communs à toutes les sociétés ?   | **Non** : chacun appartient à une société                          |
+| 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ? | **Oui**                                                            |
+| 4   | Jeudi et samedi, est-ce un rendez-vous ou deux ?                   | **Un**, à deux créneaux (2026-12-24, [`creneaux.md`](creneaux.md)) |
+| 5   | Le Journal et la médiathèque suivent-ils le mur entre sociétés ?   | **Oui, dès maintenant** (§ 6)                                      |
+| 6   | Où se range l'espace dans le back-office ?                         | La Folie Coffee, Folie Shop, Folie Events                          |
 
 ---
 
@@ -203,7 +203,7 @@ comme la publication groupée (`EventRepository.loadAll`). Sans ce
 verrou, quelqu'un saute un jeudi pendant qu'un autre le prépare, et un brouillon reste
 sur un jour sauté. L'unicité en base n'est que le filet.
 
-**Le jour de semaine est celui de la première date.** Un jour ajouté l'est dans la
+**Les jours et les heures sont ceux des créneaux** ([`creneaux.md`](creneaux.md)). Un jour ajouté l'est dans la
 période, et prend le thème de la semaine où il tombe. Le calendrier ne se change qu'à
 partir de demain.
 
@@ -211,14 +211,15 @@ partir de demain.
 « trois semaines avant 22 h » reste 22 h malgré le changement d'heure
 (`services/before-start.ts`).
 
-**Un rendez-vous n'a ni affiche ni texte à lui** : ils viennent du thème. Une date sans
-thème naît donc sans affiche, et il faut lui en donner une pour la publier.
+**L'affiche et le texte d'une date** viennent de son thème, sinon de son créneau, sinon du
+rendez-vous. Une date qui n'en trouve nulle part naît sans affiche, et il lui en faut une pour
+la publier.
 
 **Une nuit où l'heure de début n'existe pas** bloque la préparation en nommant le jour :
 on le saute, et les autres se préparent.
 
 **Préparer les dates** crée les brouillons manquants, de demain à la fin de la période,
-80 au plus par rendez-vous. Sous le verrou, les jours déjà pourvus sont lus et passés. Les écritures
+320 au plus par rendez-vous. Sous le verrou, les jours déjà pourvus sont lus et passés. Les écritures
 partent en lots (`createMany`), quinze opérations pour 53 dates comme pour une (mesuré le
 2026-12-17, tenu par `test/folie-event-recurring.e2e-spec.ts`),
 avec un délai propre et une erreur qui dit de recommencer. L'adresse web est
@@ -387,7 +388,7 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 | `recurring-events`                                                                        | lister, lire, créer                                                          |
 | `recurring-events/:id/calendar`                                                           | le calendrier, états et alertes compris                                      |
 | `recurring-events/:id/prepare`                                                            | créer les dates manquantes (`Idempotent`)                                    |
-| `recurring-events/:id/days/:day/skip`, `/resume`, `/add`, `/theme`                        | sauter, reprendre, ajouter, imposer un thème                                 |
+| `recurring-events/:id/slots/:slotId/days/:day/skip`, `/resume`, `/add`, `/theme`          | sauter, reprendre, ajouter, imposer un thème                                 |
 | `recurring-events/:id/preview`, `recurring-events/:id`                                    | voir l'effet d'un changement, puis le valider                                |
 | `company-access`                                                                          | qui gère quoi                                                                |
 
@@ -455,7 +456,7 @@ cron, aucun e-mail, aucun secret, aucun appel réseau.
   - deux préparations simultanées de rendez-vous différents : aucun numéro en double ;
   - le numéro survit au saut, à la reprise et à l'annulation ; la base refuse de le
     changer et de supprimer l'événement ;
-  - 80 dates préparées, avec le nombre de requêtes mesuré ;
+  - 312 dates préparées, avec le nombre de requêtes mesuré ;
   - le rejeu de chaque création, dans `test/write-replay/`.
 - Les dates des tests sont relatives. Seules exceptions : le calcul pur du calendrier et
   les changements d'heure, où la date **est** le sujet.
@@ -496,16 +497,16 @@ portes des nouvelles applications.
 L'espace « Folie Events », troisième après La Folie Coffee et Folie Shop. À ne pas
 confondre avec `/evenements`, les journées d'événement du café.
 
-| Adresse                                 | Ce qu'on y fait                                                             | Droit                       |
-| --------------------------------------- | --------------------------------------------------------------------------- | --------------------------- |
-| `/folie-event/evenements`               | la liste par état ; créer ; cocher des brouillons et les publier ensemble   | `folie_event_programme`     |
-| `/folie-event/evenements/:id`           | l'état et ses passages, la fiche, les séances, les tarifs ; copier          | `folie_event_programme`     |
-| `/folie-event/rendez-vous`              | la liste des rendez-vous                                                    | `folie_event_programme`     |
-| `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                             | `folie_event_programme` (é) |
-| `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour | `folie_event_programme`     |
-| `/folie-event/rendez-vous/:id/modifier` | modifier : l'aperçu, puis enregistrer                                       | `folie_event_programme` (é) |
-| `/folie-event/lieux`, `/themes`         | les fiches, dans un panneau ; un thème se copie vers une autre société      | `folie_event_programme`     |
-| `/folie-event/societes`                 | qui gère quelle société, une case par société                               | `folie_event_settings`      |
+| Adresse                                 | Ce qu'on y fait                                                                         | Droit                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
+| `/folie-event/evenements`               | la liste par semaine, 30 à la fois ; chercher ; créer ; publier des brouillons ensemble | `folie_event_programme`     |
+| `/folie-event/evenements/:id`           | un bandeau (état, remplissage, scanner), puis six onglets ; copier                      | `folie_event_programme`     |
+| `/folie-event/rendez-vous`              | la liste des rendez-vous                                                                | `folie_event_programme`     |
+| `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                                         | `folie_event_programme` (é) |
+| `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour             | `folie_event_programme`     |
+| `/folie-event/rendez-vous/:id/modifier` | modifier : l'aperçu, puis enregistrer                                                   | `folie_event_programme` (é) |
+| `/folie-event/lieux`, `/themes`         | les fiches, dans un panneau ; un thème se copie vers une autre société                  | `folie_event_programme`     |
+| `/folie-event/societes`                 | qui gère quelle société, une case par société                                           | `folie_event_settings`      |
 
 (é) : l'écriture. Sinon, lire ouvre l'écran, et les gestes demandent l'écriture.
 

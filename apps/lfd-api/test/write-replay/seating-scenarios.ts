@@ -1,8 +1,10 @@
-import type { E2eContext } from "../e2e-harness.js";
+import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { eventScene, poster } from "../folie-event-scene.js";
 import { READY, move, readyEvent, type ReadyEvent } from "../folie-event-seats-scene.js";
 import {
   booked,
+  drawRoom,
+  laidRoom,
   openedPlan,
   planPath,
   rescheduled,
@@ -27,9 +29,36 @@ export const SEATING_SCENARIOS: ScenarioSet = {
     body: {
       place: { type: "folie_event_venue", id: await venueOf(ctx, await evening(ctx, 971)) },
       name: "Grande salle",
+      maxAttendance: 120,
+      doors: [],
+      partitions: [],
+      blocks: [],
       widthCm: 2_000,
       lengthCm: 1_000,
-      tables: [table(1, 8)],
+    },
+  }),
+  [routeKey("seating/setup/http/seating-room-setups.controller.ts", "draw")]: async ({ ctx }) => {
+    const drawn = await drawRoom(ctx, await venueOf(ctx, await evening(ctx, 982))).expect(201);
+    return {
+      sub: STAFF,
+      path: `${ROOMS}/${jsonBody<{ id: string }>(drawn).id}/setups`,
+      body: { name: "Cabaret", tables: [table(1, 8)] },
+    };
+  },
+  [routeKey("seating/table-model/http/seating-table-models.controller.ts", "add")]: async ({
+    ctx,
+  }) => ({
+    sub: STAFF,
+    path: "/seating/table-models",
+    body: {
+      place: { type: "folie_event_venue", id: await venueOf(ctx, await evening(ctx, 978)) },
+      name: "Banquet",
+      stock: 12,
+      shape: "rectangle",
+      widthCm: 240,
+      lengthCm: 80,
+      seats: 8,
+      arrangement: "facing",
     },
   }),
   [routeKey("seating/plan/http/seating-plans.controller.ts", "open")]: async ({ ctx }) => {
@@ -39,6 +68,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       path: planPath(event.sessionId),
       body: {
         roomId: null,
+        setupId: null,
         widthCm: 1_000,
         lengthCm: 1_000,
         seatedCategoryIds: [event.ticketTypeId],
@@ -71,6 +101,16 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: `${planPath(event.sessionId)}/parties`,
       body: { bookingRefs: [dupont.ref, martin.ref] },
+    };
+  },
+  [routeKey("seating/plan/http/seating-spaces.controller.ts", "add")]: async ({ ctx }) => {
+    const event = await evening(ctx, 979);
+    await openedPlan(ctx, event, []);
+    const laid = await laidRoom(ctx, await venueOf(ctx, event), [table(1, 8)]);
+    return {
+      sub: STAFF,
+      path: `${planPath(event.sessionId)}/spaces`,
+      body: { ...laid, xCm: 2_000, yCm: 0 },
     };
   },
 };

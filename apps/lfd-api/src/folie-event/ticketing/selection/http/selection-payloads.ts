@@ -1,4 +1,5 @@
 import type {
+  FolieEventAcceptTermsPayload,
   FolieEventBillingPayload,
   FolieEventHoldResalePayload,
   FolieEventHoldSeatsPayload,
@@ -45,6 +46,14 @@ export const holdResaleSchema = z.strictObject({
 }) satisfies z.ZodType<FolieEventHoldResalePayload>;
 
 export type HoldResalePayload = z.infer<typeof holdResaleSchema>;
+
+/** Ce que l'écran montrait quand la case a été cochée. */
+export const acceptTermsSchema = z.strictObject({
+  versionId: z.string().min(1).max(64),
+  entryPrint: z.string().min(1).max(200),
+}) satisfies z.ZodType<FolieEventAcceptTermsPayload>;
+
+export type AcceptTermsPayload = z.infer<typeof acceptTermsSchema>;
 
 /** Les lettres telles que tapées : la casse et les espaces autour ne comptent pas. */
 export const applyPromoCodeSchema = z.strictObject({

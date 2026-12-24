@@ -40,6 +40,8 @@ export class ReadyScreen {
   private readonly verifier = inject(TicketVerifier);
   private readonly signals = inject(DeviceSignals);
   protected readonly desk = inject(DoorDesk);
+  /** « Scanner » demandait une autre soirée : on garde celle-ci, et on le dit. */
+  protected readonly otherAsked = computed(() => this.door.arrivalRefusal() === 'other_session');
 
   /** Dits par le lecteur d'écran, à la place de la coche. */
   protected readonly stateLabels = {

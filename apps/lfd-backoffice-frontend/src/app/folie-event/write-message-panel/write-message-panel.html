@@ -24,7 +24,7 @@
       }
     } @else {
       <fold-callout variant="warning">
-        Une information sur cette soirée seulement : ces adresses ont été données pour un billet,
+        Une information sur cet événement seulement : ces adresses ont été données pour un billet,
         pas pour recevoir de la publicité. Seule la personne qui tient le billet reçoit le message,
         pas celle qu’elle a nommée « qui vient ».
       </fold-callout>
@@ -46,21 +46,27 @@
           </button>
         </fold-callout>
       }
-      <fold-input label="Objet" required [(value)]="subject" />
-      <fold-textarea
-        label="Message"
-        required
-        hint="Du texte simple. La date, le lieu et le bouton « Voir mes billets » s’ajoutent dessous."
-        [rows]="8"
-        [(value)]="body"
+      <!-- L'objet et le message basculent ensemble : ils partent ensemble. -->
+      <app-lang-switch
+        [(lang)]="lang"
+        [langs]="langs"
+        [missing]="missing()"
+        [hint]="hint()"
+        ariaLabel="Langue du message"
       />
-      <fold-input
-        label="Objet en anglais"
-        hint="Pour qui a pris son billet en anglais. Avec le message en anglais, ou pas du tout."
-        optional
-        [(value)]="englishSubject"
-      />
-      <fold-textarea label="Message en anglais" optional [rows]="6" [(value)]="englishBody" />
+      @if (lang() === 'en') {
+        <fold-input label="Objet (anglais)" optional [(value)]="englishSubject" />
+        <fold-textarea label="Message (anglais)" optional [rows]="8" [(value)]="englishBody" />
+      } @else {
+        <fold-input label="Objet (français)" required [(value)]="subject" />
+        <fold-textarea
+          label="Message (français)"
+          required
+          hint="Du texte simple. La date, le lieu et le bouton « Voir mes billets » s’ajoutent dessous."
+          [rows]="8"
+          [(value)]="body"
+        />
+      }
     }
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>

@@ -7,6 +7,7 @@ import {
   type OpenSessionStatus,
 } from "../../channels/open-sessions.js";
 import type { EventStatus } from "../domain/entities/event-lifecycle.js";
+import { salesEndAt } from "../domain/value-objects/late-sales.js";
 import { toSnapshot, WITH_PARTS } from "./event.mapper.js";
 
 /**
@@ -48,6 +49,8 @@ export class PrismaOpenSessions extends OpenSessions {
       status: publicStatus(event.status),
       opensAt: event.opensAt,
       session,
+      soldOut: event.soldOut,
+      salesEndAt: salesEndAt(event, session),
       ticketTypes: event.ticketTypes,
       venueName: await this.venueNameOf(event.venueId),
       offerQuota: event.offerQuota,

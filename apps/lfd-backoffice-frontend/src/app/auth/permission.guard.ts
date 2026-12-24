@@ -70,6 +70,7 @@ const LANDINGS: readonly {
   // seulement le journal des ventes.
   { permission: 'folie_event_programme:read', path: '/folie-event' },
   { permission: 'folie_event_settings:read', path: '/folie-event/societes' },
+  { permission: 'folie_event_legal:read', path: '/folie-event/legal' },
   { permission: 'folie_event_fiscal:read', path: '/folie-event/journal' },
 ];
 

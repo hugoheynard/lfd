@@ -67,6 +67,8 @@ export interface FolieEventRegistrationPayload {
   readonly name: string;
   readonly language: FolieEventLanguage;
   readonly lines: readonly { readonly ticketTypeId: string; readonly count: number }[];
+  /** La version des CGU affichée à côté de la case ; absente tant qu'aucune n'est publiée. */
+  readonly termsVersionId?: string | null | undefined;
 }
 
 /** « Retrouver mes billets » : la réponse est la même que l'adresse ait des billets ou non. */

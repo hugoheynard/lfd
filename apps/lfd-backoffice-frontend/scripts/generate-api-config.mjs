@@ -91,12 +91,21 @@ const shopPreviewUrl = (
 // dit et ne fabrique pas de lien : facultative, donc hors de l'avertissement.
 const shopPublicUrl = (process.env['SHOP_PUBLIC_URL'] ?? fileVars['SHOP_PUBLIC_URL'] ?? '').trim();
 
+// L'application de scan de Folie Events, qu'ouvre « Scanner ». Vide = pas de bouton :
+// facultative, donc hors de l'avertissement.
+const eventDoorUrl = (
+  process.env['FOLIE_EVENT_DOOR_URL'] ??
+  fileVars['FOLIE_EVENT_DOOR_URL'] ??
+  ''
+).trim();
+
 const body =
   `export const B2B_API_BASE_VALUE = ${JSON.stringify(apiBaseUrl)};\n` +
   `export const SENTRY_DSN_VALUE = ${JSON.stringify(sentryDsn)};\n` +
   `export const APP_REVISION_VALUE = ${JSON.stringify(appRevision)};\n` +
   `export const SHOP_PREVIEW_URL_VALUE = ${JSON.stringify(shopPreviewUrl)};\n` +
-  `export const SHOP_PUBLIC_URL_VALUE = ${JSON.stringify(shopPublicUrl)};\n`;
+  `export const SHOP_PUBLIC_URL_VALUE = ${JSON.stringify(shopPublicUrl)};\n` +
+  `export const FOLIE_EVENT_DOOR_URL_VALUE = ${JSON.stringify(eventDoorUrl)};\n`;
 
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, banner + body);

@@ -1,0 +1,75 @@
+<fold-page-layout title="Bibliothèque de tables" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Espaces du lieu"
+    [routerLink]="back()"
+    [queryParams]="backTab"
+  />
+  <p description>
+    Le mobilier de ce lieu, à poser en un clic. Une table posée est une copie : corriger un modèle
+    ne change ni les mises en place, ni les plans.
+  </p>
+  @if (canWrite()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="open(null)" data-create>
+        Nouveau modèle
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="tab.set($event)"
+    />
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement de la bibliothèque…" />
+        }
+        @case ('error') {
+          <fold-empty-state
+            tone="alert"
+            title="Impossible de charger la bibliothèque"
+            subtitle="Ce lieu n’existe pas, ou il appartient à une société que vous ne gérez pas."
+          >
+            <button foldButton (click)="load()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state
+              icon="grid"
+              [title]="tab() === 'active' ? 'Aucun modèle de table' : 'Rien d’archivé'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Décrivez vos tables une fois : vous les poserez ensuite dans chaque mise en place.'
+                  : 'Les modèles que vous archivez se retrouvent ici.'
+              "
+            />
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Modèles de table du lieu"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

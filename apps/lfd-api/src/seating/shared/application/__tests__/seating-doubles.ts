@@ -13,6 +13,10 @@ import {
 } from "../../../plan/domain/ports/seating-plan.repository.js";
 import { SeatingRoom, type RoomSnapshot } from "../../../room/domain/entities/seating-room.js";
 import { SeatingRoomRepository } from "../../../room/domain/ports/seating-room.repository.js";
+import { SeatingRoomReader } from "../../../room/domain/ports/seating-room.reader.js";
+import { SeatingSetup, type SetupSnapshot } from "../../../setup/domain/entities/seating-setup.js";
+import { SeatingSetupReader } from "../../../setup/domain/ports/seating-setup.reader.js";
+import { SeatingSetupRepository } from "../../../setup/domain/ports/seating-setup.repository.js";
 import { SeatingWalls } from "../seating-walls.js";
 import type { SeatingRef } from "../../../channels/subjects/index.js";
 
@@ -118,12 +122,17 @@ export class InMemoryPlans extends SeatingPlanRepository {
 export class InMemoryRooms extends SeatingRoomRepository {
   readonly rows = new Map<string, RoomSnapshot>();
 
-  constructor(...rooms: readonly RoomSnapshot[]) {
+  /** @param log partagé avec les mises en place, pour lire l'ordre des verrous. */
+  constructor(
+    rooms: readonly RoomSnapshot[] = [],
+    private readonly log: string[] = [],
+  ) {
     super();
     rooms.forEach((room) => this.rows.set(room.id, room));
   }
 
   load(id: string): Promise<SeatingRoom | null> {
+    this.log.push("room");
     const row = this.rows.get(id);
     return Promise.resolve(row === undefined ? null : SeatingRoom.rehydrate(row));
   }
@@ -131,5 +140,67 @@ export class InMemoryRooms extends SeatingRoomRepository {
   save(room: SeatingRoom): Promise<void> {
     this.rows.set(room.id, room.toPersistence());
     return Promise.resolve();
+  }
+}
+
+/** La lecture des mêmes espaces, sans verrou. */
+export class InMemoryRoomReader extends SeatingRoomReader {
+  constructor(private readonly rows: ReadonlyMap<string, RoomSnapshot>) {
+    super();
+  }
+
+  inPlace(place: SeatingRef): Promise<readonly RoomSnapshot[]> {
+    return Promise.resolve([...this.rows.values()].filter((room) => room.place.id === place.id));
+  }
+
+  one(id: string): Promise<SeatingRoom | null> {
+    const row = this.rows.get(id);
+    return Promise.resolve(row === undefined ? null : SeatingRoom.rehydrate(row));
+  }
+}
+
+export class InMemorySetups extends SeatingSetupRepository {
+  readonly rows = new Map<string, SetupSnapshot>();
+
+  constructor(
+    setups: readonly SetupSnapshot[] = [],
+    private readonly log: string[] = [],
+  ) {
+    super();
+    setups.forEach((setup) => this.rows.set(setup.id, setup));
+  }
+
+  load(id: string): Promise<SeatingSetup | null> {
+    this.log.push("setup");
+    const row = this.rows.get(id);
+    return Promise.resolve(row === undefined ? null : SeatingSetup.rehydrate(row));
+  }
+
+  save(setup: SeatingSetup): Promise<void> {
+    this.rows.set(setup.id, setup.toPersistence());
+    return Promise.resolve();
+  }
+}
+
+/** La lecture des mêmes mises en place, sans verrou. */
+export class InMemorySetupReader extends SeatingSetupReader {
+  constructor(private readonly rows: ReadonlyMap<string, SetupSnapshot>) {
+    super();
+  }
+
+  ofRoom(roomId: string): Promise<readonly SetupSnapshot[]> {
+    return Promise.resolve([...this.rows.values()].filter((setup) => setup.roomId === roomId));
+  }
+
+  inServiceOf(roomIds: readonly string[]): Promise<readonly SetupSnapshot[]> {
+    return Promise.resolve(
+      [...this.rows.values()].filter(
+        ({ roomId, archivedAt }) => roomIds.includes(roomId) && archivedAt === null,
+      ),
+    );
+  }
+
+  one(id: string): Promise<SetupSnapshot | null> {
+    return Promise.resolve(this.rows.get(id) ?? null);
   }
 }

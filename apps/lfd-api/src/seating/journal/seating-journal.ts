@@ -2,7 +2,8 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ScopedJournal } from "../../platform/journal/scoped-journal.js";
 
-export type SeatingSubjectType = "seating_room" | "seating_plan";
+export type SeatingSubjectType =
+  "seating_room" | "seating_setup" | "seating_table_model" | "seating_plan";
 
 /** Des valeurs écrites : elles gardent leur nom. */
 export const SEATING_FACTS = {
@@ -10,8 +11,20 @@ export const SEATING_FACTS = {
   roomCorrected: "seating_room.corrected",
   roomArchived: "seating_room.archived",
   roomRestored: "seating_room.restored",
+  setupDrawn: "seating_setup.drawn",
+  setupCorrected: "seating_setup.corrected",
+  setupArchived: "seating_setup.archived",
+  setupRestored: "seating_setup.restored",
+  tableModelAdded: "seating_table_model.added",
+  tableModelCorrected: "seating_table_model.corrected",
+  tableModelArchived: "seating_table_model.archived",
+  tableModelRestored: "seating_table_model.restored",
   planOpened: "seating_plan.opened",
   planConfigured: "seating_plan.configured",
+  spaceAdded: "seating_plan.space_added",
+  spaceLaidOut: "seating_plan.space_laid_out",
+  spaceMoved: "seating_plan.space_moved",
+  spaceRemoved: "seating_plan.space_removed",
   tableAdded: "seating_plan.table_added",
   tableChanged: "seating_plan.table_changed",
   tableRemoved: "seating_plan.table_removed",
@@ -45,7 +58,7 @@ export interface SeatingJournalEntry {
  * **Le journal du plan de table**, bloquant : la trace part dans la transaction
  * du geste.
  *
- * 🔴 Un fait ne porte ni nom de convive, ni nom de salle ou de soirée. Le
+ * 🔴 Un fait ne porte ni nom de convive, ni nom de salle, de mise en place ou de soirée. Le
  * journal cache une famille de faits par société, et le bloc ne sait pas ce
  * qu'est une société : un nom écrit ici serait lu par l'équipe des autres. Il
  * cite les références opaques et des nombres, jamais un code de tablée. Une allergie est une donnée de

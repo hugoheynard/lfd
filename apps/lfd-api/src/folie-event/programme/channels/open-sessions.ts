@@ -31,6 +31,10 @@ export interface OpenSession {
   readonly opensAt: Date | null;
   /** La séance, sa capacité comprise. */
   readonly session: Session;
+  /** L'équipe l'a déclaré complet : le public ne prend plus rien, même s'il reste des places. */
+  readonly soldOut: boolean;
+  /** Plus aucun billet au-delà : le début, ou la fin si on peut venir en cours de route. */
+  readonly salesEndAt: Date;
   /** Les tarifs de l'événement, leurs quotas et leurs fenêtres de vente. */
   readonly ticketTypes: readonly TicketType[];
   /** Le nom du lieu, tel qu'un billet le copie ; `null` : sans lieu. */

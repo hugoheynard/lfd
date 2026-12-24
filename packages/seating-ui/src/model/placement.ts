@@ -26,6 +26,12 @@ export interface TableChoice {
   readonly seats: number;
   /** Les places déjà tenues par ces réservations comptent comme libres. */
   readonly free: number;
+  /** Les parties d'une table découpée, et ce que chacune peut encore recevoir. */
+  readonly sections: readonly {
+    readonly number: number;
+    readonly seats: number;
+    readonly free: number;
+  }[];
 }
 
 /** La personne assise sur une chaise. */
@@ -105,13 +111,25 @@ export function tableChoicesFor(
   const moving = new Set(movers.flatMap(({ guests }) => guests.map(({ ref }) => ref)));
   return [...plan.tables]
     .sort((a, b) => a.number - b.number)
-    .map((table) => ({
-      id: table.id,
-      number: table.number,
-      seats: table.seats,
-      free: table.seatList.filter(({ guestRef }) => guestRef === null || moving.has(guestRef))
-        .length,
-    }));
+    .map((table) => {
+      const free = new Set(
+        table.seatList
+          .filter(({ number }) => !table.closedSeats.includes(number))
+          .filter(({ guestRef }) => guestRef === null || moving.has(guestRef))
+          .map(({ number }) => number),
+      );
+      return {
+        id: table.id,
+        number: table.number,
+        seats: table.seats - table.closedSeats.length,
+        free: free.size,
+        sections: table.sections.map((seats, index) => ({
+          number: index + 1,
+          seats: seats.length,
+          free: seats.filter((seat) => free.has(seat)).length,
+        })),
+      };
+    });
 }
 
 /**
@@ -130,12 +148,27 @@ export function needsSeveralTables(
   const lockedOnSeveral =
     movers.some(({ partyId }) => plan.parties.find(({ id }) => id === partyId)?.locked === true) &&
     tableNumbersOf(plan, guests).length > 1;
-  return lockedOnSeveral || (table !== undefined && guests.length > table.seats);
+  return (
+    lockedOnSeveral ||
+    (table !== undefined && guests.length > table.seats - table.closedSeats.length)
+  );
 }
 
 /** Les numéros des places libres d'une table. */
 export function openSeatsOf(table: SeatingPlanTableView): readonly number[] {
-  return table.seatList.filter(({ guestRef }) => guestRef === null).map(({ number }) => number);
+  return table.seatList
+    .filter(({ number, guestRef }) => guestRef === null && !table.closedSeats.includes(number))
+    .map(({ number }) => number);
+}
+
+/** La première place libre de cette partie ; `null` : aucune, ou table d'un seul tenant. */
+export function openSeatIn(
+  table: SeatingPlanTableView | undefined,
+  sectionNumber: number | null,
+): number | null {
+  const seats = table?.sections[(sectionNumber ?? 0) - 1] ?? [];
+  const open = table === undefined ? [] : openSeatsOf(table);
+  return open.find((seat) => seats.includes(seat)) ?? null;
 }
 
 /** Un convive sans nom se dit par sa réservation. */
@@ -222,6 +255,7 @@ export function counted(count: number, one: string, many: string): string {
 
 export const guestCountLabel = (count: number): string => counted(count, "convive", "convives");
 export const seatCountLabel = (count: number): string => counted(count, "place", "places");
+export const tableCountLabel = (count: number): string => counted(count, "table", "tables");
 
 export function tablesLabel(numbers: readonly number[]): string {
   return numbers.length === 1 ? `Table ${numbers[0]}` : `Tables ${numbers.join(", ")}`;

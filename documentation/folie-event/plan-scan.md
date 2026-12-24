@@ -194,3 +194,15 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 
 La mise en ligne ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md)) ; les zones et le retour d'une personne (V2) ;
 le parcours d'un renfort qui n'a pas de téléphone à lui.
+
+## Venir de « Scanner »
+
+Le back-office ouvre un accès au nom de la personne, puis mène à la porte dans le même onglet :
+`#ouvrir=<code>&seance=<id>` (`data/arrival.ts`). Le code est derrière le `#`, que le navigateur
+n'envoie à aucun serveur ; la porte l'efface de l'adresse avant de s'en servir. Il ne sert qu'une
+fois et expire en quinze minutes, comme un code tapé.
+
+- Le téléphone tient déjà cette soirée : il continue, le code neuf expire sans servir.
+- Il en tient une autre : il la garde et le dit. Ses passages partent d'abord.
+- **Limites** : chaque appui ouvre un accès de plus dans la liste de la soirée. Sur iPhone, l'accès
+  s'ouvre dans Safari, pas dans l'application posée sur l'écran d'accueil : les deux ne partagent rien.

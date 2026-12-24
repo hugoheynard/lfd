@@ -1,4 +1,4 @@
-import type { SeatingTableLayout } from "@lfd/backoffice-contracts";
+import type { SeatingTableFurniture, SeatingTableLayout } from "@lfd/backoffice-contracts";
 
 /** Un point de la salle, en centimètres depuis son coin en haut à gauche. */
 export interface FloorPoint {
@@ -16,15 +16,15 @@ export interface FloorTable extends SeatingTableLayout {
   readonly key: string;
 }
 
+/** Ce qu'un objet prend au sol, quel qu'il soit. */
+export type Footprint = Pick<
+  SeatingTableLayout,
+  "shape" | "xCm" | "yCm" | "widthCm" | "lengthCm" | "rotationDeg"
+>;
+
 /** Une chaise et son numéro de place. */
 export interface Chair extends FloorPoint {
   readonly number: number;
-}
-
-/** Ce qu'un dépôt vise : une chaise, ou la table (`seatNumber` nul). */
-export interface DropTarget {
-  readonly tableKey: string;
-  readonly seatNumber: number | null;
 }
 
 /** Le diamètre dessiné d'une chaise. */
@@ -33,8 +33,6 @@ export const CHAIR_CM = 44;
 const CHAIR_OFFSET_CM = 26;
 /** Ce que la table occupe avec ses chaises, au-delà de son bord. */
 export const CHAIR_REACH_CM = CHAIR_OFFSET_CM + CHAIR_CM / 2;
-/** Un doigt vise large : une chaise se prend un peu au-delà de son dessin. */
-const CHAIR_GRAB_CM = CHAIR_CM * 0.65;
 /** Deux tables qui se touchent bord à bord ne se chevauchent pas. */
 const TOUCH_CM = 0.5;
 
@@ -44,11 +42,16 @@ const TOUCH_CM = 0.5;
  * côte ».
  */
 export function chairsOf(table: SeatingTableLayout): readonly Chair[] {
-  const local = table.shape === "round" ? roundChairs(table) : rectangleChairs(table);
-  return local.map((point, index) => ({ number: index + 1, ...placed(table, point) }));
+  return localChairsOf(table).map((chair) => ({ ...chair, ...placed(table, chair) }));
 }
 
-function roundChairs({ widthCm, seats }: SeatingTableLayout): readonly FloorPoint[] {
+/** Les mêmes, dans le repère de la table : son centre est l'origine, sans rotation. */
+export function localChairsOf(table: SeatingTableFurniture): readonly Chair[] {
+  const points = table.shape === "round" ? roundChairs(table) : rectangleChairs(table);
+  return points.map((point, index) => ({ number: index + 1, ...point }));
+}
+
+function roundChairs({ widthCm, seats }: SeatingTableFurniture): readonly FloorPoint[] {
   const radius = widthCm / 2 + CHAIR_OFFSET_CM;
   return Array.from({ length: seats }, (_, index) => {
     const angle = (index / seats) * 2 * Math.PI;
@@ -56,8 +59,13 @@ function roundChairs({ widthCm, seats }: SeatingTableLayout): readonly FloorPoin
   });
 }
 
+/** Les chaises où l'on peut s'asseoir. */
+export function openChairsOf(table: SeatingTableLayout): readonly Chair[] {
+  return chairsOf(table).filter(({ number }) => !table.closedSeats.includes(number));
+}
+
 /** Chaque côté reçoit sa part des places, puis les répartit à intervalles égaux. */
-function rectangleChairs(table: SeatingTableLayout): readonly FloorPoint[] {
+function rectangleChairs(table: SeatingTableFurniture): readonly FloorPoint[] {
   const { widthCm, lengthCm } = table;
   const [top, right, bottom, left] = seatsBySide(table);
   const x = widthCm / 2 + CHAIR_OFFSET_CM;
@@ -75,12 +83,26 @@ function along(count: number, sideCm: number): readonly number[] {
   return Array.from({ length: count }, (_, index) => ((index + 0.5) / count - 0.5) * sideCm);
 }
 
-/** Les places par côté : haut, droite, bas, gauche, au plus fort reste. */
-function seatsBySide({
+/** Les places par côté : haut, droite, bas, gauche. */
+export function seatsBySide(
+  table: SeatingTableFurniture,
+): readonly [number, number, number, number] {
+  return table.arrangement === "facing" ? facingSides(table) : allSides(table);
+}
+
+/** Sur les deux grands côtés ; la personne en trop s'assoit du premier. */
+function facingSides(table: SeatingTableFurniture): readonly [number, number, number, number] {
+  const more = Math.ceil(table.seats / 2);
+  const less = table.seats - more;
+  return liesAcross(table) ? [more, 0, less, 0] : [0, more, 0, less];
+}
+
+/** Au plus fort reste, selon la longueur de chaque côté. */
+function allSides({
   widthCm,
   lengthCm,
   seats,
-}: SeatingTableLayout): readonly [number, number, number, number] {
+}: SeatingTableFurniture): readonly [number, number, number, number] {
   const perimeter = 2 * (widthCm + lengthCm);
   const across = (seats * widthCm) / perimeter;
   const down = (seats * lengthCm) / perimeter;
@@ -96,8 +118,13 @@ function seatsBySide({
   return [top, right, bottom, left];
 }
 
+/** Son grand côté est-il celui du haut, avant rotation ? */
+export function liesAcross({ widthCm, lengthCm }: SeatingTableFurniture): boolean {
+  return widthCm >= lengthCm;
+}
+
 /** Du repère de la table à celui de la salle, rotation comprise. */
-function placed(table: SeatingTableLayout, { xCm, yCm }: FloorPoint): FloorPoint {
+export function placed(table: Footprint, { xCm, yCm }: FloorPoint): FloorPoint {
   const { cos, sin } = turnOf(table);
   return {
     xCm: table.xCm + xCm * cos - yCm * sin,
@@ -105,14 +132,15 @@ function placed(table: SeatingTableLayout, { xCm, yCm }: FloorPoint): FloorPoint
   };
 }
 
-function localTo(table: SeatingTableLayout, point: FloorPoint): FloorPoint {
+/** De la salle au repère de la table, rotation défaite. */
+export function localTo(table: Footprint, point: FloorPoint): FloorPoint {
   const { cos, sin } = turnOf(table);
   const x = point.xCm - table.xCm;
   const y = point.yCm - table.yCm;
   return { xCm: x * cos + y * sin, yCm: -x * sin + y * cos };
 }
 
-function turnOf({ rotationDeg }: SeatingTableLayout): {
+function turnOf({ rotationDeg }: Footprint): {
   readonly cos: number;
   readonly sin: number;
 } {
@@ -129,29 +157,8 @@ export function covers(table: SeatingTableLayout, point: FloorPoint, marginCm = 
         Math.abs(yCm) <= table.lengthCm / 2 + marginCm;
 }
 
-/** Ce qu'un dépôt à cet endroit vise ; une chaise l'emporte sur sa table. */
-export function dropTargetAt(tables: readonly FloorTable[], point: FloorPoint): DropTarget | null {
-  const chairs = tables.flatMap((table) =>
-    chairsOf(table).map((chair) => ({
-      tableKey: table.key,
-      seatNumber: chair.number,
-      distance: Math.hypot(chair.xCm - point.xCm, chair.yCm - point.yCm),
-    })),
-  );
-  const [nearest] = chairs
-    .filter(({ distance }) => distance <= CHAIR_GRAB_CM)
-    .sort((a, b) => a.distance - b.distance);
-  if (nearest !== undefined) {
-    return { tableKey: nearest.tableKey, seatNumber: nearest.seatNumber };
-  }
-  const table =
-    tables.find((held) => covers(held, point)) ??
-    tables.find((held) => covers(held, point, CHAIR_REACH_CM));
-  return table === undefined ? null : { tableKey: table.key, seatNumber: null };
-}
-
 /** Les deux tables se chevauchent-elles, chacune élargie de `marginCm` ? */
-export function overlaps(a: SeatingTableLayout, b: SeatingTableLayout, marginCm = 0): boolean {
+export function overlaps(a: Footprint, b: Footprint, marginCm = 0): boolean {
   const wideA = widened(a, marginCm);
   const wideB = widened(b, marginCm);
   if (wideA.shape === "round" && wideB.shape === "round") {
@@ -164,7 +171,7 @@ export function overlaps(a: SeatingTableLayout, b: SeatingTableLayout, marginCm 
   return wideB.shape === "round" ? roundMeetsRectangle(wideB, wideA) : rectanglesMeet(wideA, wideB);
 }
 
-function widened(table: SeatingTableLayout, marginCm: number): SeatingTableLayout {
+function widened(table: Footprint, marginCm: number): Footprint {
   return {
     ...table,
     widthCm: table.widthCm + 2 * marginCm,
@@ -172,7 +179,7 @@ function widened(table: SeatingTableLayout, marginCm: number): SeatingTableLayou
   };
 }
 
-function roundMeetsRectangle(round: SeatingTableLayout, rectangle: SeatingTableLayout): boolean {
+function roundMeetsRectangle(round: Footprint, rectangle: Footprint): boolean {
   const { xCm, yCm } = localTo(rectangle, round);
   const beyondX = Math.max(Math.abs(xCm) - rectangle.widthCm / 2, 0);
   const beyondY = Math.max(Math.abs(yCm) - rectangle.lengthCm / 2, 0);
@@ -180,7 +187,7 @@ function roundMeetsRectangle(round: SeatingTableLayout, rectangle: SeatingTableL
 }
 
 /** Axes séparateurs : deux rectangles sont disjoints dès qu'un de leurs axes les sépare. */
-function rectanglesMeet(a: SeatingTableLayout, b: SeatingTableLayout): boolean {
+function rectanglesMeet(a: Footprint, b: Footprint): boolean {
   const axes = [a, b].flatMap((table) => {
     const { cos, sin } = turnOf(table);
     return [
@@ -197,13 +204,13 @@ function rectanglesMeet(a: SeatingTableLayout, b: SeatingTableLayout): boolean {
 
 function spanOn(
   axis: FloorPoint,
-  table: SeatingTableLayout,
+  table: Footprint,
 ): { readonly min: number; readonly max: number } {
   const dots = cornersOf(table).map(({ xCm, yCm }) => xCm * axis.xCm + yCm * axis.yCm);
   return { min: Math.min(...dots), max: Math.max(...dots) };
 }
 
-function cornersOf(table: SeatingTableLayout): readonly FloorPoint[] {
+function cornersOf(table: Footprint): readonly FloorPoint[] {
   const x = table.widthCm / 2;
   const y = table.lengthCm / 2;
   return [
@@ -215,7 +222,7 @@ function cornersOf(table: SeatingTableLayout): readonly FloorPoint[] {
 }
 
 /** La demi-emprise de la table, tournée, sur chaque axe de la salle. */
-function halfExtentOf(table: SeatingTableLayout): FloorPoint {
+export function halfExtentOf(table: Footprint): FloorPoint {
   if (table.shape === "round") {
     return { xCm: table.widthCm / 2, yCm: table.widthCm / 2 };
   }
@@ -228,7 +235,7 @@ function halfExtentOf(table: SeatingTableLayout): FloorPoint {
 
 /** Le centre le plus proche qui garde la table entre les murs, en centimètres entiers. */
 export function insideRoom(
-  table: SeatingTableLayout,
+  table: Footprint,
   { xCm, yCm }: FloorPoint,
   room: FloorSize,
 ): FloorPoint {
@@ -245,7 +252,7 @@ function between(value: number, half: number, size: number): number {
   return low > high ? Math.round(size / 2) : Math.min(Math.max(Math.round(value), low), high);
 }
 
-export function sticksOut(table: SeatingTableLayout, room: FloorSize): boolean {
+export function sticksOut(table: Footprint, room: FloorSize): boolean {
   const half = halfExtentOf(table);
   return (
     table.xCm - half.xCm < -TOUCH_CM ||
@@ -279,4 +286,95 @@ export function pointInRoom(
     xCm: view.x + ((clientX - box.left) / box.width) * view.width,
     yCm: view.y + ((clientY - box.top) / box.height) * view.height,
   };
+}
+
+/** Un contour sans creux touche-t-il cet objet ? Bord à bord, non. */
+export function meetsPolygon(points: readonly FloorPoint[], other: Footprint): boolean {
+  const edges = points.map((point, index) => [point, points[(index + 1) % points.length]] as const);
+  if (other.shape === "round") {
+    const reach = other.widthCm / 2 - TOUCH_CM;
+    return (
+      insidePolygon(points, other) ||
+      edges.some(([from, to]) => to !== undefined && distanceTo(other, from, to) < reach)
+    );
+  }
+  const corners = cornersOf(other);
+  const sides = [
+    ...edges,
+    ...corners.map((corner, index) => [corner, corners[(index + 1) % corners.length]] as const),
+  ];
+  return sides.every(([from, to]) => {
+    if (to === undefined) {
+      return true;
+    }
+    const length = Math.hypot(to.xCm - from.xCm, to.yCm - from.yCm);
+    const axis = { xCm: (from.yCm - to.yCm) / length, yCm: (to.xCm - from.xCm) / length };
+    const [a, b] = [shadowOn(axis, points), shadowOn(axis, corners)];
+    return a.min < b.max - TOUCH_CM && b.min < a.max - TOUCH_CM;
+  });
+}
+
+function shadowOn(axis: FloorPoint, points: readonly FloorPoint[]) {
+  const dots = points.map(({ xCm, yCm }) => xCm * axis.xCm + yCm * axis.yCm);
+  return { min: Math.min(...dots), max: Math.max(...dots) };
+}
+
+/** Toujours du même côté des bords, dans un sens ou dans l'autre. */
+function insidePolygon(points: readonly FloorPoint[], { xCm, yCm }: FloorPoint): boolean {
+  const sides = points.map((from, index) => {
+    const to = points[(index + 1) % points.length] ?? from;
+    return (to.xCm - from.xCm) * (yCm - from.yCm) - (to.yCm - from.yCm) * (xCm - from.xCm);
+  });
+  return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
+}
+
+function distanceTo(point: FloorPoint, from: FloorPoint, to: FloorPoint): number {
+  const [x, y] = [to.xCm - from.xCm, to.yCm - from.yCm];
+  const along = ((point.xCm - from.xCm) * x + (point.yCm - from.yCm) * y) / (x * x + y * y);
+  const at = Math.min(Math.max(along, 0), 1);
+  return Math.hypot(point.xCm - from.xCm - x * at, point.yCm - from.yCm - y * at);
+}
+
+/** Un contour quelconque, creux compris, touche-t-il cet objet ? Bord à bord, non. */
+export function meetsOutline(points: readonly FloorPoint[], other: Footprint): boolean {
+  const edges = ringOf(points);
+  if (other.shape === "round") {
+    const reach = other.widthCm / 2 - TOUCH_CM;
+    return (
+      insideOutline(points, other) ||
+      edges.some(([from, to]) => distanceTo(other, from, to) < reach)
+    );
+  }
+  const corners = cornersOf({
+    ...other,
+    widthCm: other.widthCm - 2 * TOUCH_CM,
+    lengthCm: other.lengthCm - 2 * TOUCH_CM,
+  });
+  return (
+    corners.some((corner) => insideOutline(points, corner)) ||
+    points.some((point) => insidePolygon(corners, point)) ||
+    edges.some((edge) => ringOf(corners).some((side) => cross(edge, side)))
+  );
+}
+
+type Edge = readonly [FloorPoint, FloorPoint];
+
+function ringOf(points: readonly FloorPoint[]): readonly Edge[] {
+  return points.map((point, index) => [point, points[(index + 1) % points.length] ?? point]);
+}
+
+/** Pair ou impair : combien de bords une demi-droite partie du point traverse. */
+function insideOutline(points: readonly FloorPoint[], { xCm, yCm }: FloorPoint): boolean {
+  const crossed = ringOf(points).filter(
+    ([a, b]) =>
+      a.yCm > yCm !== b.yCm > yCm &&
+      xCm < ((b.xCm - a.xCm) * (yCm - a.yCm)) / (b.yCm - a.yCm) + a.xCm,
+  );
+  return crossed.length % 2 === 1;
+}
+
+function cross([a, b]: Edge, [c, d]: Edge): boolean {
+  const side = (from: FloorPoint, to: FloorPoint, { xCm, yCm }: FloorPoint): number =>
+    (to.xCm - from.xCm) * (yCm - from.yCm) - (to.yCm - from.yCm) * (xCm - from.xCm);
+  return side(a, b, c) > 0 !== side(a, b, d) > 0 && side(c, d, a) > 0 !== side(c, d, b) > 0;
 }

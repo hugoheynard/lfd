@@ -50,11 +50,12 @@ export function serviceSheetView(sources: SheetSources, readAt: Date): SeatingSe
     label,
     servesMeal: plan.toPersistence().servesMeal,
     allergiesVisible: allergies !== null,
-    tables: plan.tables.map(({ id, number }) => ({
-      tableId: id,
-      number,
-      guests: [...at(guests, id)].sort((a, b) => (a.seatNumber ?? 0) - (b.seatNumber ?? 0)),
-      celebrations: at(celebrations, id),
+    tables: plan.tables.map((table) => ({
+      tableId: table.id,
+      number: table.number,
+      spaceName: plan.floor.spaceNameAt(table),
+      guests: [...at(guests, table.id)].sort((a, b) => (a.seatNumber ?? 0) - (b.seatNumber ?? 0)),
+      celebrations: at(celebrations, table.id),
     })),
     unseated: at(guests, null),
     unseatedCelebrations: at(celebrations, null),

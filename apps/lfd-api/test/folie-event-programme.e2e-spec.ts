@@ -92,6 +92,9 @@ describe("Folie Events — les lieux et les thèmes", () => {
       maxAttendance: 900,
       status: "active",
       version: 4,
+      enteredMaxAttendance: 900,
+      spaceCount: 0,
+      spacesWithoutLimit: 0,
     });
     const facts = await ctx.prisma.activityEvent.findMany({
       where: { subjectId: id },

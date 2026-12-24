@@ -1,0 +1,33 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Total de la billetterie"
+      subtitle="Depuis toujours : l’encaissé, moins ce qui est réellement rendu."
+    />
+    @for (row of rows(); track row.id) {
+      <section class="company" [attr.data-company]="row.id">
+        <p class="net">
+          <span class="value" data-net>{{ row.net }}</span>
+          <span class="name">{{ row.company }}</span>
+        </p>
+        <fold-field-list>
+          <fold-field label="Encaissé">{{ row.collected }}</fold-field>
+          <fold-field label="Rendu">{{ row.refunded }}</fold-field>
+          @if (row.toRefund; as due) {
+            <fold-field label="À rendre encore" data-to-refund>{{ due }}</fold-field>
+          }
+        </fold-field-list>
+        @if (row.byHand; as message) {
+          <fold-callout variant="warning" data-by-hand>{{ message }}</fold-callout>
+        }
+      </section>
+    } @empty {
+      <fold-empty-state
+        icon="receipt"
+        title="Aucune commande payée"
+        subtitle="Les billets gratuits et les invitations n’encaissent rien."
+      />
+    }
+  </div>
+</fold-card>

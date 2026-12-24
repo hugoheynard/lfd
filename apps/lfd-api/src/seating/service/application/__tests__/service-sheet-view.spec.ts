@@ -1,4 +1,10 @@
-import { booking, seated, snapshot } from "../../../plan/domain/entities/__tests__/plan.fixture.js";
+import { table } from "../../../shared/domain/__tests__/tables.fixture.js";
+import {
+  booking,
+  seated,
+  snapshot,
+  SPACE,
+} from "../../../plan/domain/entities/__tests__/plan.fixture.js";
 import { SeatingPlan } from "../../../plan/domain/entities/seating-plan.js";
 import {
   answered,
@@ -50,6 +56,21 @@ describe("la fiche de service", () => {
       [9, []],
     ]);
     expect(unseated).toMatchObject([{ ref: "b1", bookingName: "Famille b", seatNumber: null }]);
+  });
+
+  it("nomme l'espace de chaque table, seulement quand il y en a plusieurs", () => {
+    const plan = SeatingPlan.rehydrate(snapshot(), []);
+    const names = () =>
+      serviceSheetView(
+        { label: "Soirée", plan, celebrations: [], allergies: null },
+        new Date(),
+      ).tables.map(({ number, spaceName }) => [number, spaceName]);
+    expect(names()[0]).toEqual([7, null]);
+    plan.addSpace({ ...SPACE, name: "La Fruitière", roomId: "r2", xCm: 1_000, yCm: 0 }, [
+      { id: "n1", ...table({ number: 20 }) },
+    ]);
+    expect(names()).toContainEqual([7, "Grande salle"]);
+    expect(names()).toContainEqual([20, "La Fruitière"]);
   });
 
   it("« sans réponse » n'est jamais « aucune », et la réponse d'un autre ne se montre pas", () => {

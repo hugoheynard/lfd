@@ -83,9 +83,17 @@ const onLines = () =>
     archived: z.array(z.string()),
   });
 
-/** Un jour d'un rendez-vous. `number` : sa date, si elle était déjà préparée. */
+/**
+ * Un jour d'un rendez-vous. `number` : sa date, si elle était déjà préparée. `startTime` :
+ * l'heure de son créneau, absente des faits d'avant les créneaux.
+ */
 const onDay = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
-  onRecord({ day: day(), number: z.string().nullable(), ...extra });
+  onRecord({
+    day: day(),
+    startTime: clockTime().nullable().optional(),
+    number: z.string().nullable(),
+    ...extra,
+  });
 
 /**
  * Le motif d'un billet offert (`plan-e2.md`, § 5.5). Un geste de l'équipe sur
@@ -104,6 +112,9 @@ export const FOLIE_EVENT_FACTS = {
   }),
   "folie_event_venue.archived": onRecord(),
   "folie_event_venue.restored": onRecord(),
+  "folie_event_legal_text.written": onRecord({ articles: count() }),
+  /** Une version publiée ne change plus. */
+  "folie_event_legal_text.published": onRecord({ number: count() }),
   "folie_event_theme.declared": onRecord(),
   "folie_event_theme.details_changed": onRecord({
     changes: changes({
@@ -126,6 +137,8 @@ export const FOLIE_EVENT_FACTS = {
       theme: z.string().nullable(),
       minimumAge: count().nullable(),
       entryConditions: localizedText().nullable(),
+      needsSeatingPlan: z.boolean(),
+      sellsAfterStart: z.boolean(),
     }),
   }),
   "folie_event_event.sessions_changed": onLines(),
@@ -146,6 +159,8 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.resumed": onEvent(),
   "folie_event_event.cancelled": onEvent({ reason: z.string().min(1) }),
   "folie_event_event.archived": onEvent(),
+  /** Où il se tient, par nom ; `null` : il suit son événement récurrent. */
+  "folie_event_event.spaces_chosen": onEvent({ spaces: z.array(z.string()).nullable() }),
   "folie_event_event.restored": onEvent(),
   "folie_event_event.offer_quota_changed": onEvent({
     offerQuota: count().nullable(),
@@ -176,6 +191,8 @@ export const FOLIE_EVENT_FACTS = {
    * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).
    */
+  "folie_event_event.featured_changed": onEvent({ featured: z.boolean() }),
+  "folie_event_event.sold_out_changed": onEvent({ soldOut: z.boolean() }),
   "folie_event_event.sibil_changed": onEvent({
     reportsToSibil: z.boolean(),
   }),
@@ -215,7 +232,17 @@ export const FOLIE_EVENT_FACTS = {
       venue: z.string().nullable(),
       startsOn: day(),
       endsOn: day(),
+      /** En mots : « du 2026-12-19 au 2027-01-03 ». */
+      periods: z.string().nullable(),
+      exceptions: z.string().nullable(),
       everyWeeks: count(),
+      /** En mots : le nom, les jours, l'heure et la jauge de chacun. */
+      slots: z.string().nullable(),
+      /** Les textes propres aux créneaux. */
+      slotTexts: z.string().nullable(),
+      posterUrl: z.string().nullable(),
+      text: localizedText().nullable(),
+      /** Les quatre suivants : des faits d'avant les créneaux. */
       startTime: clockTime(),
       durationMinutes: minutes(),
       doorsMinutesBefore: minutes(),
@@ -223,6 +250,8 @@ export const FOLIE_EVENT_FACTS = {
       opensMinutesBefore: minutes().nullable(),
       minimumAge: count().nullable(),
       entryConditions: localizedText().nullable(),
+      needsSeatingPlan: z.boolean(),
+      sellsAfterStart: z.boolean(),
       themes: z.string().nullable(),
       ticketTypes: z.string().nullable(),
       payment: z.string(),
@@ -235,9 +264,15 @@ export const FOLIE_EVENT_FACTS = {
     firstDay: day(),
     lastDay: day(),
   }),
+  "folie_event_recurring_event.spaces_chosen": onRecord({
+    spaces: z.array(z.string()).nullable(),
+  }),
   "folie_event_recurring_event.day_skipped": onDay(),
   "folie_event_recurring_event.day_resumed": onDay(),
-  "folie_event_recurring_event.day_added": onRecord({ day: day() }),
+  "folie_event_recurring_event.day_added": onRecord({
+    day: day(),
+    startTime: clockTime().nullable().optional(),
+  }),
   "folie_event_recurring_event.day_theme_chosen": onDay({ theme: z.string().nullable() }),
   "folie_event_ticket.offered": onRecord({
     count: count(),

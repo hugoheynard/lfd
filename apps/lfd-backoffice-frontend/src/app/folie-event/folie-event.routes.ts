@@ -10,6 +10,7 @@ const SETTINGS_READ = permissionGuard('folie_event_settings:read');
 const SEATING_READ = permissionGuard('seating_plans:read');
 const SEATING_WRITE = permissionGuard('seating_plans:write');
 const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
+const LEGAL_READ = permissionGuard('folie_event_legal:read');
 
 /**
  * Les routes de l'espace **Folie Events** — la billetterie
@@ -20,7 +21,13 @@ const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
  * serveur qui le tient. Toutes les vues sont paresseuses, ce fichier aussi.
  */
 export const folieEventRoutes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'evenements' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [PROGRAMME_READ],
+    title: 'La semaine — Folie Events',
+    loadComponent: () => import('./dashboard-page/dashboard-page').then((m) => m.DashboardPage),
+  },
   {
     path: 'evenements',
     canActivate: [PROGRAMME_READ],
@@ -74,21 +81,21 @@ export const folieEventRoutes: Routes = [
   {
     path: 'rendez-vous',
     canActivate: [PROGRAMME_READ],
-    title: 'Rendez-vous — Folie Events',
+    title: 'Événements récurrents — Folie Events',
     loadComponent: () =>
       import('./recurring-events-page/recurring-events-page').then((m) => m.RecurringEventsPage),
   },
   {
     path: 'rendez-vous/nouveau',
     canActivate: [PROGRAMME_WRITE],
-    title: 'Nouveau rendez-vous — Folie Events',
+    title: 'Nouvel événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-create-page/recurring-create-page').then((m) => m.RecurringCreatePage),
   },
   {
     path: 'rendez-vous/:id',
     canActivate: [PROGRAMME_READ],
-    title: 'Rendez-vous — Folie Events',
+    title: 'Événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-calendar-page/recurring-calendar-page').then(
         (m) => m.RecurringCalendarPage,
@@ -97,7 +104,7 @@ export const folieEventRoutes: Routes = [
   {
     path: 'rendez-vous/:id/modifier',
     canActivate: [PROGRAMME_WRITE],
-    title: 'Modifier un rendez-vous — Folie Events',
+    title: 'Modifier un événement récurrent — Folie Events',
     loadComponent: () =>
       import('./recurring-change-page/recurring-change-page').then((m) => m.RecurringChangePage),
   },
@@ -108,9 +115,32 @@ export const folieEventRoutes: Routes = [
     loadComponent: () => import('./venues-page/venues-page').then((m) => m.VenuesPage),
   },
   {
+    path: 'lieux/nouveau',
+    canActivate: [PROGRAMME_WRITE],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Nouveau lieu — Folie Events',
+    loadComponent: () => import('./venue-page/venue-page').then((m) => m.VenuePage),
+  },
+  {
+    path: 'lieux/:id',
+    canActivate: [PROGRAMME_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Lieu — Folie Events',
+    loadComponent: () => import('./venue-page/venue-page').then((m) => m.VenuePage),
+  },
+  {
+    path: 'lieux/:id/tables',
+    canActivate: [SEATING_READ],
+    title: 'Bibliothèque de tables — Folie Events',
+    loadComponent: () =>
+      import('./seating-table-models-page/seating-table-models-page').then(
+        (m) => m.SeatingTableModelsPage,
+      ),
+  },
+  {
     path: 'lieux/:id/salles',
     canActivate: [SEATING_READ],
-    title: 'Salles — Folie Events',
+    title: 'Espaces — Folie Events',
     loadComponent: () =>
       import('./seating-rooms-page/seating-rooms-page').then((m) => m.SeatingRoomsPage),
   },
@@ -118,7 +148,7 @@ export const folieEventRoutes: Routes = [
     path: 'lieux/:id/salles/nouvelle',
     canActivate: [SEATING_WRITE],
     canDeactivate: [pendingChangesGuard],
-    title: 'Nouvelle salle — Folie Events',
+    title: 'Nouvel espace — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
   },
@@ -126,9 +156,25 @@ export const folieEventRoutes: Routes = [
     path: 'lieux/:id/salles/:roomId',
     canActivate: [SEATING_READ],
     canDeactivate: [pendingChangesGuard],
-    title: 'Salle — Folie Events',
+    title: 'Espace — Folie Events',
     loadComponent: () =>
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
+  },
+  {
+    path: 'lieux/:id/salles/:roomId/mises-en-place/nouvelle',
+    canActivate: [SEATING_WRITE],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Nouvelle mise en place — Folie Events',
+    loadComponent: () =>
+      import('./seating-setup-page/seating-setup-page').then((m) => m.SeatingSetupPage),
+  },
+  {
+    path: 'lieux/:id/salles/:roomId/mises-en-place/:setupId',
+    canActivate: [SEATING_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Mise en place — Folie Events',
+    loadComponent: () =>
+      import('./seating-setup-page/seating-setup-page').then((m) => m.SeatingSetupPage),
   },
   {
     path: 'themes',
@@ -142,6 +188,27 @@ export const folieEventRoutes: Routes = [
     title: 'Sociétés gérées — Folie Events',
     loadComponent: () =>
       import('./company-access-page/company-access-page').then((m) => m.CompanyAccessPage),
+  },
+  {
+    path: 'legal',
+    canActivate: [LEGAL_READ],
+    title: 'Textes légaux — Folie Events',
+    loadComponent: () =>
+      import('./legal-texts-page/legal-texts-page').then((m) => m.LegalTextsPage),
+  },
+  {
+    path: 'legal/cgv/:companyId',
+    canActivate: [LEGAL_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'CGV — Folie Events',
+    loadComponent: () => import('./legal-text-page/legal-text-page').then((m) => m.LegalTextPage),
+  },
+  {
+    path: 'legal/site/:kind',
+    canActivate: [LEGAL_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Texte légal — Folie Events',
+    loadComponent: () => import('./legal-text-page/legal-text-page').then((m) => m.LegalTextPage),
   },
   {
     // `?societe=` arrive dans l'`input()` du même nom.

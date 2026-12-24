@@ -4,6 +4,7 @@ import type { CompanyScope } from "../../../access/domain/company-scope.js";
 import { CompanyAccess } from "../../../access/domain/entities/company-access.js";
 import { CompanyScopes } from "../../../access/domain/ports/company-scopes.js";
 import { EventRepository } from "../../../event/domain/ports/event.repository.js";
+import { RecurringEventRepository } from "../../../recurring/domain/ports/recurring-event.repository.js";
 import { Theme } from "../../../theme/domain/entities/theme.js";
 import { ThemeRepository } from "../../../theme/domain/ports/theme.repository.js";
 import { PosterCarriers, type PosterCarrier } from "../../domain/poster-carriers.js";
@@ -48,6 +49,22 @@ class NoEvents extends EventRepository {
   }
   saveStandings(): Promise<void> {
     return this.save();
+  }
+}
+
+/** Aucun événement récurrent non plus : son affiche est éprouvée sur l'agrégat et en e2e. */
+class NoRecurringEvents extends RecurringEventRepository {
+  load(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  insert(): Promise<void> {
+    return Promise.reject(new Error("aucun événement récurrent à écrire"));
+  }
+  savePlan(): Promise<void> {
+    return this.insert();
+  }
+  saveCalendar(): Promise<void> {
+    return this.insert();
   }
 }
 
@@ -98,6 +115,7 @@ function world() {
       new Scopes(),
       themes,
       new NoEvents(),
+      new NoRecurringEvents(),
       new FixedClock(AT),
     ),
   };

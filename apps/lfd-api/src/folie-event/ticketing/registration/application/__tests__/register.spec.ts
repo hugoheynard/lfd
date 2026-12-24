@@ -1,3 +1,6 @@
+import { TermsNotAcceptedError } from "../../../terms/domain/terms-errors.js";
+import { TermsOfUseDesk } from "../../../terms/application/terms-of-use-desk.js";
+import { CurrentTerms } from "../../../terms/application/__tests__/terms-doubles.js";
 import {
   OpenableUnitOfWork,
   RecordingMail,
@@ -66,6 +69,7 @@ function world(options: WorldOptions = {}) {
     holders,
     mails,
   );
+  const terms = new CurrentTerms();
   const handler = new RegisterHandler(
     keys,
     signer,
@@ -76,10 +80,11 @@ function world(options: WorldOptions = {}) {
     new SessionHoldersFromTickets(tickets),
     holders,
     mails,
+    new TermsOfUseDesk(terms),
     unitOfWork,
     new FixedClock(NOW),
   );
-  return { log, stock, registrations, tickets, handler, mail };
+  return { terms, log, stock, registrations, tickets, handler, mail };
 }
 
 function request(over: Partial<RegistrationRequest> = {}): RegistrationRequest {
@@ -98,6 +103,17 @@ const register = (handler: RegisterHandler, over: Partial<RegistrationRequest> =
   handler.execute(new RegisterCommand("annees-80", request(over)));
 
 describe("RegisterHandler — s'inscrire à une soirée gratuite", () => {
+  it("la case des CGU se garde avec l'inscription ; rejouée, elle ne se redemande pas", async () => {
+    const { handler, terms, registrations } = world();
+    terms.use = "cgu-1";
+    await expect(register(handler)).rejects.toThrow(TermsNotAcceptedError);
+    await register(handler, { termsVersionId: "cgu-1" });
+    terms.use = "cgu-2";
+    await expect(register(handler, { termsVersionId: "cgu-1" })).resolves.toBeUndefined();
+    const saved = await registrations.byRequestId("req-1");
+    expect(saved?.snapshot().termsVersionId).toBe("cgu-1");
+  });
+
   it("prend les places, puis émet l'inscription et un billet par place, dans cet ordre", async () => {
     const { handler, log, registrations, tickets, stock } = world();
     await register(handler);

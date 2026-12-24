@@ -20,18 +20,103 @@
   <svg
     #canvas
     class="canvas"
+    [class.copying]="copying()"
     role="group"
     [attr.aria-label]="label()"
     [attr.viewBox]="viewBox()"
     [style.inline-size.%]="zoom()"
-    (pointermove)="drag($event)"
+    (pointerdown)="pressVoid($event)"
+    (pointermove)="watchAlt($event); drag($event)"
     (pointerup)="release($event)"
     (pointercancel)="abandon()"
     (keydown.escape)="abandon()"
+    (contextmenu)="holdMenu($event)"
   >
+    @if (spaces().length > 0) {
+    <g
+      lfdFloorSpaces
+      [spaces]="spaces()"
+      [editable]="mode() === 'draw' && editable()"
+      [selectedNumber]="selectedSpace()"
+      [preview]="spacePreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (spaceSelected)="spaceSelected.emit($event)"
+      (spaceDragged)="draggedSpace.set($event)"
+      (spaceMoved)="spaceMoved.emit($event)"
+    />
+    } @else {
     <rect class="room" x="0" y="0" [attr.width]="widthCm()" [attr.height]="lengthCm()" />
     <path class="grid" [attr.d]="grid()" />
-    @for (item of drawn(); track item.table.key) {
+    <g
+      lfdFloorBlocks
+      [blocks]="shownBlocks()"
+      [room]="room()"
+      [obstacles]="walls()"
+      [editable]="decorEditable() && editable()"
+      [selectedNumber]="selectedBlock()"
+      [preview]="blockPreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (blockSelected)="blockSelected.emit($event)"
+      (blockDragged)="draggedBlock.set($event)"
+      (blockMoved)="blockMoved.emit($event)"
+      [outlineOpen]="outlineOpen()"
+      [selectedNode]="selectedNode()"
+      (nodeSelected)="nodeSelected.emit($event)"
+      (outlineAsked)="outlineAsked.emit($event)"
+    />
+    <g
+      lfdFloorPartitions
+      [room]="room()"
+      [editable]="decorEditable() && editable()"
+      [selectedNumber]="selectedPartition()"
+      [preview]="partitionPreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (partitionSelected)="partitionSelected.emit($event)"
+      (partitionDragged)="draggedPartition.set($event)"
+      (partitionMoved)="partitionMoved.emit($event)"
+    />
+    <g
+      lfdFloorDoors
+      [doors]="doors()"
+      [room]="room()"
+      [editable]="decorEditable() && editable()"
+      [selectedIndex]="selectedDoor()"
+      [preview]="doorPreview()"
+      [pointAt]="followPointer"
+      [magnetFor]="magnetFor"
+      [labelSize]="labelSize()"
+      (doorSelected)="doorSelected.emit($event)"
+      (doorMoved)="doorMoved.emit($event)"
+    />
+    } @for (item of shadows(); track item.table.number) {
+    <g class="shadow" aria-hidden="true" [attr.data-shadow]="item.table.number">
+      <g [attr.transform]="transformOf(item.table)">
+        @if (item.table.shape === "round") {
+        <circle class="top" [attr.r]="item.table.widthCm / 2" />
+        } @else {
+        <rect
+          class="top"
+          rx="8"
+          [attr.x]="-item.table.widthCm / 2"
+          [attr.y]="-item.table.lengthCm / 2"
+          [attr.width]="item.table.widthCm"
+          [attr.height]="item.table.lengthCm"
+          [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
+        />
+        }
+        <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
+      </g>
+      @for (chair of item.chairs; track chair.number) {
+      <circle class="top" [attr.r]="chairRadius" [attr.transform]="transformOf(chair)" />
+      }
+    </g>
+    } @for (item of drawn(); track item.table.key) {
     <g
       class="table"
       role="button"
@@ -44,7 +129,7 @@
       [attr.aria-pressed]="item.table.key === selectedKey()"
       [attr.transform]="transformOf(item.table)"
       (pointerdown)="grabTable($event, item.table)"
-      (click)="tableSelected.emit(item.table.key)"
+      (click)="clickTable(item.table)"
       (keydown)="pressKey($event, item.table)"
       (keyup)="releaseKey($event)"
       (blur)="settle()"
@@ -62,9 +147,28 @@
         [attr.height]="item.table.lengthCm"
         [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
       />
-      }
-      <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
-      @if (item.celebration !== null) {
+      } @for (section of item.sections; track section.number) {
+      <path
+        class="section"
+        [class.aimed]="section.aimed"
+        [attr.d]="section.path"
+        [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
+        [attr.data-section]="section.number"
+      />
+      <text
+        class="number"
+        dy="0.35em"
+        [attr.font-size]="item.numberSize"
+        [attr.x]="section.label.xCm"
+        [attr.y]="section.label.yCm"
+      >
+        {{ item.table.number }} {{ section.name }}
+      </text>
+      } @empty {
+      <text class="number" [attr.font-size]="item.numberSize" dy="0.35em">
+        {{ item.table.number }}
+      </text>
+      } @if (item.celebration !== null) {
       <g class="celebration" transform="translate(46 -22)" data-celebration>
         <title>{{ item.celebration }}</title>
         <circle r="15" />
@@ -78,21 +182,44 @@
         class="chair"
         [class.taken]="chair.occupant !== null"
         [class.aimed]="chair.aimed"
+        [class.closed]="chair.closed"
+        [class.clickable]="mode() === 'draw' && editable()"
         [class.movable]="chair.occupant !== null && mode() === 'place' && editable()"
         [attr.transform]="transformOf(chair)"
         (pointerdown)="grabChair($event, item.table, chair.occupant)"
+        (click)="clickChair($event, item.table, chair.number)"
         [attr.data-seat]="item.table.number + '-' + chair.number"
+        [attr.data-section]="chair.section"
       >
         <title>
           Table {{ item.table.number }}, place {{ chair.number }} : {{ chair.occupant?.name ??
-          "libre" }}
+          (chair.closed ? "désactivée" : "libre") }}{{ chair.section === null ? "" : ", partie " +
+          sectionName(chair.section) }}
         </title>
         <circle [attr.r]="chairRadius" />
+        @if (chair.closed) {
+        <path class="cross" d="M-15 -15L15 15M15 -15L-15 15" />
+        }
         <text font-size="18" dy="0.35em">{{ chair.occupant?.initials ?? chair.number }}</text>
         @if (labels() === "names" && chair.occupant; as occupant) {
         <text class="name" font-size="18" [attr.dy]="chairRadius + 18">{{ occupant.name }}</text>
         }
       </g>
+      }
+    </g>
+    } @if (coming(); as held) {
+    <g class="copy" aria-hidden="true" [attr.transform]="transformOf(held)" data-copy>
+      @if (held.shape === "round") {
+      <circle [attr.r]="held.widthCm / 2" />
+      } @else {
+      <rect
+        rx="8"
+        [attr.x]="-held.widthCm / 2"
+        [attr.y]="-held.lengthCm / 2"
+        [attr.width]="held.widthCm"
+        [attr.height]="held.lengthCm"
+        [attr.transform]="'rotate(' + held.rotationDeg + ')'"
+      />
       }
     </g>
     } @if (ghost(); as held) {
@@ -101,5 +228,6 @@
       <text font-size="18" dy="0.35em">{{ held.initials }}</text>
     </g>
     }
+    <g lfdFloorGuides [guides]="shownGuides()" [measures]="measures()" [labelSize]="labelSize()" />
   </svg>
 </div>

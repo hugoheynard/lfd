@@ -1,24 +1,30 @@
 <div class="fields">
-  @for (language of languages; track language.key) {
-    @if (multiline()) {
-      <fold-textarea
-        [label]="label() + ' (' + language.name + ')'"
-        [rows]="4"
-        [required]="required() && language.key === 'fr'"
-        [optional]="!required() || language.key === 'en'"
-        [readOnly]="readOnly()"
-        [value]="value()[language.key]"
-        (valueChange)="set(language.key, $event)"
-      />
-    } @else {
-      <fold-input
-        [label]="label() + ' (' + language.name + ')'"
-        [required]="required() && language.key === 'fr'"
-        [optional]="!required() || language.key === 'en'"
-        [readOnly]="readOnly()"
-        [value]="value()[language.key]"
-        (valueChange)="set(language.key, $event)"
-      />
-    }
+  <app-lang-switch
+    [lang]="lang()"
+    (langChange)="look($event)"
+    [langs]="langs"
+    [missing]="missing()"
+    [hint]="hint()"
+    [ariaLabel]="'Langue : ' + label()"
+  />
+  @if (multiline()) {
+    <fold-textarea
+      [label]="fieldLabel()"
+      [rows]="4"
+      [required]="needed()"
+      [optional]="!needed()"
+      [readOnly]="readOnly()"
+      [value]="value()[lang()]"
+      (valueChange)="set($event)"
+    />
+  } @else {
+    <fold-input
+      [label]="fieldLabel()"
+      [required]="needed()"
+      [optional]="!needed()"
+      [readOnly]="readOnly()"
+      [value]="value()[lang()]"
+      (valueChange)="set($event)"
+    />
   }
 </div>

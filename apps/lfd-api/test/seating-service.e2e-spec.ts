@@ -141,6 +141,7 @@ describe("la fiche de service", () => {
     await gesture(ctx, event.sessionId, "placements", {
       bookingRefs: [dupont.ref],
       tableIds: [tableId(plan, 1)],
+      sectionNumber: null,
     }).expect(204);
     await declared(guest);
     await celebrate("40 ans", guest).expect(204);

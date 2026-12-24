@@ -343,3 +343,33 @@ describe('ce que le téléphone garde', () => {
     expect(desk.isOver({ ...access, clockOffset: 0 })).toBe(false);
   });
 });
+
+describe('Door : venir de « Scanner »', () => {
+  const asked = { code: 'code', sessionId: 'session' };
+
+  it('ouvre la séance demandée ; un code refusé se dit, et n’ouvre rien', async () => {
+    const server = new ServerDouble([ticket('a')]);
+    const first = await phone(server);
+    await first.door.arrive(asked);
+    expect(first.door.phase()).toBe('open');
+    expect(first.door.arrivalRefusal()).toBeNull();
+
+    const refused = new ServerDouble();
+    refused.failures.push('not_found');
+    const second = await phone(refused);
+    await second.door.arrive(asked);
+    expect(second.door.phase()).toBe('closed');
+    expect(second.door.arrivalRefusal()).toBe('not_found');
+    expect(second.door.arriving()).toBe(false);
+  });
+
+  it('un téléphone déjà à la porte la garde, et le dit si on en voulait une autre', async () => {
+    const held = await atTheDoor(new ServerDouble([ticket('a')]));
+    const sessionId = held.desk.session()?.session.id ?? '';
+    await held.door.arrive({ code: 'neuf', sessionId });
+    expect(held.door.arrivalRefusal()).toBeNull();
+    await held.door.arrive({ code: 'neuf', sessionId: 'une-autre' });
+    expect(held.door.arrivalRefusal()).toBe('other_session');
+    expect(held.desk.session()?.session.id).toBe(sessionId);
+  });
+});

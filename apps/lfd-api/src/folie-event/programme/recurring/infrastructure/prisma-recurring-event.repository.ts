@@ -5,11 +5,13 @@ import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyNotManagedError } from "../../shared/domain/programme-errors.js";
 import { dayColumn } from "../../shared/infrastructure/day-column.js";
 import { RecurringEvent } from "../domain/entities/recurring-event.js";
+import { occurrenceKey } from "../domain/services/recurring-calendar.js";
 import { RecurringEventRepository } from "../domain/ports/recurring-event.repository.js";
 import {
   recurringColumns,
   rotationRows,
   sameMark,
+  slotRows,
   templateRows,
   toSnapshot,
   WITH_SETTINGS,
@@ -36,6 +38,7 @@ export class PrismaRecurringEventRepository extends RecurringEventRepository {
     assertManaged(recurring, scope);
     const snapshot = recurring.toPersistence();
     await this.prisma.folieEventRecurringEvent.create({ data: recurringColumns(snapshot) });
+    await this.prisma.folieEventRecurringSlot.createMany({ data: slotRows(snapshot) });
     await this.prisma.folieEventRecurringEventTheme.createMany({ data: rotationRows(snapshot) });
     await this.prisma.folieEventRecurringTicketType.createMany({ data: templateRows(snapshot) });
   }
@@ -49,6 +52,7 @@ export class PrismaRecurringEventRepository extends RecurringEventRepository {
       where: { id_legalEntityId: { id, legalEntityId } },
       data: columns,
     });
+    await this.saveSlots(id, slotRows(snapshot), at);
     // La rotation n'est qu'un ordre, que rien ne cite : elle se réécrit. Le journal garde l'ancienne.
     await this.prisma.folieEventRecurringEventTheme.deleteMany({ where });
     await this.prisma.folieEventRecurringEventTheme.createMany({ data: rotationRows(snapshot) });
@@ -66,6 +70,28 @@ export class PrismaRecurringEventRepository extends RecurringEventRepository {
     }
   }
 
+  /**
+   * Un créneau retiré s'archive : ses dates et ses jours notés le citent. Il lâche son
+   * affiche : la médiathèque la croirait encore montrée.
+   */
+  private async saveSlots(
+    recurringEventId: string,
+    slots: ReturnType<typeof slotRows>,
+    at: Date,
+  ): Promise<void> {
+    await this.prisma.folieEventRecurringSlot.updateMany({
+      where: { recurringEventId, archivedAt: null, id: { notIn: slots.map(({ id }) => id) } },
+      data: { archivedAt: at, posterUrl: null },
+    });
+    for (const { id, ...slot } of slots) {
+      await this.prisma.folieEventRecurringSlot.upsert({
+        where: { id },
+        create: { id, ...slot },
+        update: slot,
+      });
+    }
+  }
+
   async saveCalendar(recurring: RecurringEvent, scope: CompanyScope): Promise<void> {
     assertManaged(recurring, scope);
     const { id, legalEntityId, marks, version } = recurring.toPersistence();
@@ -75,12 +101,13 @@ export class PrismaRecurringEventRepository extends RecurringEventRepository {
       include: WITH_SETTINGS,
     });
     const held = new Map(
-      (row === null ? [] : toSnapshot(row).marks).map((mark) => [mark.day, mark]),
+      (row === null ? [] : toSnapshot(row).marks).map((mark) => [occurrenceKey(mark), mark]),
     );
-    for (const { day, ...mark } of marks.filter((mark) => !sameMark(held.get(mark.day), mark))) {
+    const changed = marks.filter((mark) => !sameMark(held.get(occurrenceKey(mark)), mark));
+    for (const { slotId, day, ...mark } of changed) {
       await this.prisma.folieEventRecurringEventDay.upsert({
-        where: { recurringEventId_day: { recurringEventId: id, day: dayColumn(day) } },
-        create: { recurringEventId: id, legalEntityId, day: dayColumn(day), ...mark },
+        where: { slotId_day: { slotId, day: dayColumn(day) } },
+        create: { recurringEventId: id, slotId, legalEntityId, day: dayColumn(day), ...mark },
         update: mark,
       });
     }

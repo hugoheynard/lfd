@@ -2,6 +2,7 @@
   "$comment": "Le propriétaire de chaque modèle FolieEvent*, lu par `pnpm gate folie-event-subcontexts` (documentation/folie-event/plan-e2.md, § 9) : un modèle n’est lu ou écrit que par son sous-contexte.",
   "models": {
     "FolieEventCompanyAccess": "programme",
+    "FolieEventSpaceChoice": "programme",
     "FolieEventVenue": "programme",
     "FolieEventTheme": "programme",
     "FolieEventEvent": "programme",
@@ -12,6 +13,7 @@
     "FolieEventEventNumberCounter": "programme",
     "FolieEventRecurringEvent": "programme",
     "FolieEventRecurringEventDay": "programme",
+    "FolieEventRecurringSlot": "programme",
     "FolieEventRecurringEventTheme": "programme",
     "FolieEventRecurringTicketType": "programme",
     "FolieEventSeatStock": "ticketing",

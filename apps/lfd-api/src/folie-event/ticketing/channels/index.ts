@@ -10,5 +10,6 @@
  */
 export { TakenSeats } from "./taken-seats.js";
 export type { SeatsTaken } from "./taken-seats.js";
+export { SoldTickets } from "./sold-tickets.js";
 export { ResaleTicketsOnSale } from "./resale-tickets.js";
 export type { ResaleTickets, ResaleTypeOnSale } from "./resale-tickets.js";

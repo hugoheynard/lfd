@@ -1,0 +1,25 @@
+<fold-button-icon
+  icon="undo"
+  tooltip="Annuler (⌘Z)"
+  [disabled]="!canUndo()"
+  (clicked)="undone.emit()"
+  data-undo
+/>
+<fold-button-icon
+  icon="redo"
+  tooltip="Rétablir (⇧⌘Z)"
+  [disabled]="!canRedo()"
+  (clicked)="redone.emit()"
+  data-redo
+/>
+<button
+  foldButton
+  type="submit"
+  intent="primary"
+  icon="save"
+  [disabled]="!canSave()"
+  [loading]="busy()"
+  data-save
+>
+  {{ saveLabel() }}
+</button>

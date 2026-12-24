@@ -11,19 +11,36 @@ import { count, fact, payload, type JournalFactFamily } from "./fact.js";
  * d'une autre. Ils citent des références opaques et des nombres. Un geste d'un
  * client sans compte dit « un client », sans identifiant.
  */
-const onRoom = () =>
+const onRoom = () => fact(payload({ placeType: z.string().min(1), placeId: z.string().min(1) }));
+
+/** Une mise en place, sans son nom, et l'espace où elle se pose. */
+const onSetup = () =>
   fact(
     payload({
       placeType: z.string().min(1),
       placeId: z.string().min(1),
+      roomId: z.string().min(1),
       tableCount: count(),
       seatCount: count(),
     }),
   );
 
+/** Un modèle de table, sans son nom. */
+const onTableModel = () =>
+  fact(payload({ placeType: z.string().min(1), placeId: z.string().min(1), seatCount: count() }));
+
 /** Un geste sur un plan : `planSubjectType` nomme l'application qui en répond. */
 const onPlan = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
   fact(payload({ planSubjectType: z.string().min(1), ...extra }));
+
+/** Un espace et les tables qu'il apporte ou emporte. */
+const onSpace = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  onPlan({
+    roomId: z.string().min(1).nullable(),
+    tableCount: count(),
+    seatCount: count(),
+    ...extra,
+  });
 
 /** Une table, par son numéro. */
 const onTable = () => onPlan({ tableNumber: z.number().int(), seatCount: count() });
@@ -33,9 +50,18 @@ export const SEATING_FACTS = {
   "seating_room.corrected": onRoom(),
   "seating_room.archived": onRoom(),
   "seating_room.restored": onRoom(),
+  "seating_setup.drawn": onSetup(),
+  "seating_setup.corrected": onSetup(),
+  "seating_setup.archived": onSetup(),
+  "seating_setup.restored": onSetup(),
+  "seating_table_model.added": onTableModel(),
+  "seating_table_model.corrected": onTableModel(),
+  "seating_table_model.archived": onTableModel(),
+  "seating_table_model.restored": onTableModel(),
   /** `roomId` : la salle copiée ; `null` : une salle vide. */
   "seating_plan.opened": onPlan({
     roomId: z.string().min(1).nullable(),
+    setupId: z.string().min(1).nullable(),
     tableCount: count(),
     seatCount: count(),
   }),
@@ -44,6 +70,11 @@ export const SEATING_FACTS = {
     servesMeal: z.boolean(),
     guestDeadlineHours: count(),
   }),
+  /** `roomId` : l'espace copié ; retiré, `null` s'il avait été dessiné vide. */
+  "seating_plan.space_added": onSpace({ setupId: z.string().min(1).nullable() }),
+  "seating_plan.space_laid_out": onSpace({ setupId: z.string().min(1).nullable() }),
+  "seating_plan.space_moved": onPlan({ spaceNumber: z.number().int() }),
+  "seating_plan.space_removed": onSpace(),
   "seating_plan.table_added": onTable(),
   "seating_plan.table_changed": onTable(),
   "seating_plan.table_removed": onTable(),

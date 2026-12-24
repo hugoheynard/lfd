@@ -9,7 +9,7 @@ export class SeatingRoomNotFoundError extends ResourceNotFoundError {
   constructor() {
     super(
       "seating.room.not_found",
-      "Cette salle n'existe pas, ou elle est dans un lieu que vous ne gérez pas : rechargez la liste des salles.",
+      "Cet espace n'existe pas, ou il est dans un lieu que vous ne gérez pas : rechargez la liste des espaces.",
     );
   }
 }
@@ -18,7 +18,16 @@ export class InvalidRoomNameError extends DomainError {
   constructor(max: number) {
     super(
       "seating.room.name_invalid",
-      `Donnez un nom à la salle, de ${String(max)} caractères au plus.`,
+      `Donnez un nom à l'espace, de ${String(max)} caractères au plus.`,
+    );
+  }
+}
+
+export class InvalidRoomAttendanceError extends DomainError {
+  constructor() {
+    super(
+      "seating.room.attendance_invalid",
+      "La jauge d'un espace est un nombre entier de personnes, à partir de 1, ou rien.",
     );
   }
 }
@@ -27,7 +36,7 @@ export class ArchivedRoomError extends BusinessError {
   constructor(name: string) {
     super(
       "seating.room.archived",
-      `La salle « ${name} » est archivée : remettez-la en service d'abord.`,
+      `L'espace « ${name} » est archivé : remettez-le en service d'abord.`,
     );
   }
 }

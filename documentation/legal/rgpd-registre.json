@@ -4343,6 +4343,15 @@
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
+    },
+    {
+      "colonne": "legal_texts.published_version.published_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Savoir quel membre du staff a publié une version d'un texte légal (`published_by_staff_id`) : la version fait foi pour les achats qui l'ont acceptée (documentation/legal/les-textes-legaux.md).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
     }
   ],
   "exclusions": [

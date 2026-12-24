@@ -1,11 +1,12 @@
 <fold-card>
   <div class="content">
-    <fold-element-title
-      variant="title"
-      title="Les inscrits"
-      subtitle="Inscriptions, achats et billets offerts, les plus récents d’abord."
-    >
-      <div titleAction class="purchase">
+    <div class="head">
+      <fold-element-title
+        variant="title"
+        title="Les inscrits"
+        subtitle="Inscriptions, achats et billets offerts, les plus récents d’abord."
+      />
+      <div class="purchase">
         @if (total() > 0 || search() !== '') {
           <button
             foldButton
@@ -25,7 +26,7 @@
           </button>
         }
       </div>
-    </fold-element-title>
+    </div>
     @if (downloadError(); as message) {
       <fold-callout variant="alert" announce data-download-error>{{ message }}</fold-callout>
     }

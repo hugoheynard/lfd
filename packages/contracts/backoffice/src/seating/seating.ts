@@ -15,9 +15,15 @@ export interface SeatingSubjectRef {
 
 export type SeatingTableShape = "round" | "rectangle";
 
+/**
+ * Où sont les chaises : `around`, tout autour ; `facing`, sur les deux grands
+ * côtés seulement, les bouts vides. Une table ronde est toujours `around`.
+ */
+export type SeatingArrangement = "around" | "facing";
+
 /** Une table dans la salle. Longueurs en centimètres ; `xCm`, `yCm` : son CENTRE. */
 export interface SeatingTableLayout {
-  /** Unique dans la salle, de 1 à 999. */
+  /** Unique dans la salle ; tout entier à partir de 1, celui de la caisse par exemple. */
   readonly number: number;
   readonly shape: SeatingTableShape;
   readonly xCm: number;
@@ -30,15 +36,165 @@ export interface SeatingTableLayout {
   readonly rotationDeg: number;
   /** De 1 à 60. */
   readonly seats: number;
+  readonly arrangement: SeatingArrangement;
+  /**
+   * Une grande table découpée pour plusieurs groupes : les numéros de place de
+   * chaque partie, dans l'ordre. Vide : d'un seul tenant ; sinon toutes ses places y
+   * sont, chacune une fois.
+   */
+  readonly sections: readonly (readonly number[])[];
+  /**
+   * Les places désactivées, dans l'ordre : personne ne s'y assoit, et elles ne
+   * comptent dans aucun total. Les autres gardent leur numéro.
+   */
+  readonly closedSeats: readonly number[];
+  /** Le modèle de la bibliothèque dont elle est la copie, pour compter le stock ; sinon `null`. */
+  readonly modelId: string | null;
+}
+
+/** Un mur de l'espace, vu de dessus. */
+export type SeatingWall = "top" | "right" | "bottom" | "left";
+
+/** **Une porte**, toujours dans un mur. Longueurs en centimètres. */
+export interface SeatingDoor {
+  /** Vide : l'écran dit « Porte » et son rang. */
+  readonly name: string;
+  /** Un mur de l'espace, ou le numéro d'une cloison. */
+  readonly wall: SeatingWall | number;
+  /** Le milieu de la porte, depuis le début du mur : à gauche, en haut, ou celui de la cloison. */
+  readonly atCm: number;
+  readonly widthCm: number;
+  /** Sur une cloison : elle s'ouvre de l'autre côté. Toujours faux dans un mur. */
+  readonly flipped: boolean;
+  /** Une sortie de secours : ce qui la gêne se signale en rouge. */
+  readonly emergency: boolean;
+}
+
+/** **Une cloison** droite, d'un point à l'autre. Longueurs en centimètres. */
+export interface SeatingPartition {
+  /** Unique dans l'espace : une porte désigne sa cloison par lui. */
+  readonly number: number;
+  readonly startXCm: number;
+  readonly startYCm: number;
+  readonly endXCm: number;
+  readonly endYCm: number;
+}
+
+/**
+ * `bar` et `furniture` prennent le sol ; `zone` se garde libre : un passage, une piste de
+ * danse ; `closed` est hors de la soirée : personne n'y va.
+ */
+export type SeatingBlockKind = "bar" | "furniture" | "zone" | "closed";
+
+/** Le remplissage d'un bloc, pour s'y retrouver d'un coup d'œil. */
+export type SeatingBlockTexture = "plain" | "dots" | "stripes" | "hatching" | "grid";
+
+/** **Une branche au bout d'un bloc**, de la même profondeur que lui : une fait un L, deux un U. */
+export interface SeatingBlockArm {
+  /** Sa longueur, mesurée par l'extérieur depuis le coin. */
+  readonly lengthCm: number;
+  /** Entre le bloc et elle, de 45 à 170 : 90 fait un angle droit. */
+  readonly angleDeg: number;
+  /** L'arrondi du coin extérieur ; 0 : un coin vif. */
+  readonly radiusCm: number;
+}
+
+/**
+ * **Un point d'un contour libre**, et ses deux poignées de Bézier. Le point se mesure depuis
+ * le centre du bloc, sans sa rotation ; une poignée, depuis son point. À zéro des deux
+ * côtés d'un segment, il est droit.
+ */
+export interface SeatingOutlineNode {
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly inXCm: number;
+  readonly inYCm: number;
+  readonly outXCm: number;
+  readonly outYCm: number;
+}
+
+/** **Un bar, un meuble ou une zone** : un rectangle, un L ou un U. Longueurs en centimètres. */
+export interface SeatingBlock {
+  /** Unique dans l'espace. */
+  readonly number: number;
+  readonly kind: SeatingBlockKind;
+  /** Vide : l'écran dit sa nature et son numéro. */
+  readonly name: string;
+  /** Le CENTRE du rectangle, ou du corps d'un L et d'un U. */
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly widthCm: number;
+  readonly lengthCm: number;
+  /** De 0 à 359. */
+  readonly rotationDeg: number;
+  /** À son bout gauche, vu sans rotation ; `null` : rien. */
+  readonly leftArm: SeatingBlockArm | null;
+  readonly rightArm: SeatingBlockArm | null;
+  readonly texture: SeatingBlockTexture;
+  /**
+   * Un contour libre, fermé, de trois points au moins ; largeur et profondeur sont alors
+   * celles du rectangle qui l'entoure. Vide : un rectangle, un L ou un U.
+   */
+  readonly outline: readonly SeatingOutlineNode[];
+}
+
+/** Une table sans sa place dans la salle : ce qu'un modèle retient. */
+export type SeatingTableFurniture = Pick<
+  SeatingTableLayout,
+  "shape" | "widthCm" | "lengthCm" | "seats" | "arrangement"
+>;
+
+/** **Un modèle de table** d'un lieu, à poser dans une salle ou un plan, qui en prend une copie. */
+export interface SeatingTableModelView extends SeatingTableFurniture {
+  readonly id: string;
+  readonly place: SeatingSubjectRef;
+  readonly name: string;
+  /** Combien le lieu en possède ; `null` : on ne compte pas. */
+  readonly stock: number | null;
+  readonly archived: boolean;
+  readonly version: number;
+}
+
+export interface AddSeatingTableModelPayload extends SeatingTableFurniture {
+  readonly place: SeatingSubjectRef;
+  readonly name: string;
+  readonly stock: number | null;
+}
+
+export interface CorrectSeatingTableModelPayload extends Omit<
+  AddSeatingTableModelPayload,
+  "place"
+> {
+  readonly version: number;
 }
 
 export interface SeatingRoomView {
   readonly id: string;
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
+  readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
+  /** Ses mises en place en service, par nom. */
+  readonly setups: readonly SeatingRoomSetupView[];
+  readonly archived: boolean;
+  readonly version: number;
+}
+
+/** Une mise en place, telle que son espace la montre. */
+export interface SeatingRoomSetupView {
+  readonly id: string;
+  readonly name: string;
   readonly tables: readonly SeatingTableLayout[];
+}
+
+/** **Une mise en place** : des tables posées dans un espace, à copier dans une soirée. */
+export interface SeatingSetupView extends SeatingRoomSetupView {
+  readonly roomId: string;
   readonly archived: boolean;
   readonly version: number;
 }
@@ -88,13 +244,34 @@ export interface SeatingPartyView {
   readonly scattered: boolean;
 }
 
+/**
+ * **Un espace posé dans un plan**, copié du lieu avec son décor. `xCm`, `yCm` : son coin en
+ * haut à gauche, dans le repère du plan, au besoin négatifs. Portes, cloisons et blocs sont
+ * dans SON repère. Une table lui appartient quand son centre est dedans.
+ */
+export interface SeatingPlanSpaceView {
+  readonly number: number;
+  /** Vide : l'écran dit « Espace » et son numéro. */
+  readonly name: string;
+  readonly roomId: string | null;
+  /** La mise en place copiée ; `null` : aucune, ou un plan ouvert avant qu'on le garde. */
+  readonly setupId: string | null;
+  readonly xCm: number;
+  readonly yCm: number;
+  readonly widthCm: number;
+  readonly lengthCm: number;
+  readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
+}
+
 export interface SeatingPlanView {
   readonly subject: SeatingSubjectRef;
   readonly label: string;
   /** Le lieu dont les salles s'appliquent ; `null` : aucun. */
   readonly place: SeatingSubjectRef | null;
-  readonly widthCm: number;
-  readonly lengthCm: number;
+  /** Un au moins ; ils se touchent au plus. Les tables du plan sont dans le même repère qu'eux. */
+  readonly spaces: readonly SeatingPlanSpaceView[];
   readonly categories: readonly SeatingCategoryView[];
   readonly seatedCategoryIds: readonly string[];
   readonly servesMeal: boolean;
@@ -165,16 +342,29 @@ export interface SeatingPlanLookupView {
 export interface DrawSeatingRoomPayload {
   readonly place: SeatingSubjectRef;
   readonly name: string;
+  /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
+  readonly maxAttendance: number | null;
   readonly widthCm: number;
   readonly lengthCm: number;
-  readonly tables: readonly SeatingTableLayout[];
+  readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
 }
 
 export interface CorrectSeatingRoomPayload extends Omit<DrawSeatingRoomPayload, "place"> {
   readonly version: number;
 }
 
-/** Archiver ou restaurer une salle : la version que l'écran a vue. */
+export interface DrawSeatingSetupPayload {
+  readonly name: string;
+  readonly tables: readonly SeatingTableLayout[];
+}
+
+export interface CorrectSeatingSetupPayload extends DrawSeatingSetupPayload {
+  readonly version: number;
+}
+
+/** Archiver ou restaurer une salle, une mise en place, ou un modèle de table : la version que l'écran a vue. */
 export interface ArchiveSeatingRoomPayload {
   readonly version: number;
 }
@@ -182,10 +372,32 @@ export interface ArchiveSeatingRoomPayload {
 /** Ouvre le plan d'un sujet : la copie d'une salle, ou une salle vide. */
 export interface OpenSeatingPlanPayload {
   readonly roomId: string | null;
+  /** La mise en place de cet espace ; `null` : sans table. */
+  readonly setupId: string | null;
   /** Lues seulement sans salle. */
   readonly widthCm: number;
   readonly lengthCm: number;
   readonly seatedCategoryIds: readonly string[];
+}
+
+/** Pose un autre espace du lieu dans le plan, avec ses tables ; son coin en haut à gauche. */
+export interface AddSeatingSpacePayload {
+  readonly roomId: string;
+  /** La mise en place de cet espace ; `null` : sans table. */
+  readonly setupId: string | null;
+  readonly xCm: number;
+  readonly yCm: number;
+}
+
+/** Remplace les tables d'un espace du plan, si personne n'y est assis ; `null` : sans table. */
+export interface LayOutSeatingSpacePayload {
+  readonly setupId: string | null;
+}
+
+/** Déplace un espace, ses tables et leurs convives. */
+export interface MoveSeatingSpacePayload {
+  readonly xCm: number;
+  readonly yCm: number;
 }
 
 export interface SeatingPlanSettingsPayload {
@@ -200,6 +412,8 @@ export interface SeatingPlanSettingsPayload {
  * ne bouge.
  */
 export interface PlaceSeatingBookingsPayload {
+  /** La partie visée, à partir de 1, d'une seule table découpée ; `null` : au mieux. */
+  readonly sectionNumber: number | null;
   readonly bookingRefs: readonly string[];
   readonly tableIds: readonly string[];
 }

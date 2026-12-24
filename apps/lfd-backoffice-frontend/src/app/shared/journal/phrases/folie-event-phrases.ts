@@ -12,10 +12,11 @@ const MANAGER: Noun = { the: 'à', a: 'à une personne' };
 
 const VENUE: Noun = { the: 'le lieu', a: 'un lieu' };
 const EVENT: Noun = { the: "l'événement", a: 'un événement' };
-const RECURRING: Noun = { the: 'le rendez-vous', a: 'un rendez-vous' };
+const RECURRING: Noun = { the: 'l’événement récurrent', a: 'un événement récurrent' };
 /** Après « de » ou « à », où l'article ferait « de le ». */
-const RECURRING_BARE: Noun = { the: '', a: 'un rendez-vous' };
+const RECURRING_BARE: Noun = { the: '', a: 'un événement récurrent' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
+const LEGAL_TEXT: Noun = { the: 'le texte légal', a: 'un texte légal' };
 const TICKET_TYPE: Noun = { the: 'le tarif', a: 'un tarif' };
 const DOOR_ACCESS: Noun = { the: "l'accès de porte", a: 'un accès de porte' };
 /** Une commande de billets, citée par le repère de son événement. */
@@ -29,6 +30,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_venue.details_changed': onSubjectChanges(VENUE),
   'folie_event_venue.archived': onSubject('a archivé', VENUE),
   'folie_event_venue.restored': onSubject('a remis en service', VENUE),
+  'folie_event_legal_text.written': onSubject('a corrigé le brouillon de', LEGAL_TEXT),
+  'folie_event_legal_text.published': onSubject('a publié', LEGAL_TEXT),
   'folie_event_theme.declared': onSubject('a créé', THEME),
   'folie_event_theme.details_changed': onSubjectChanges(THEME),
   'folie_event_theme.archived': onSubject('a archivé', THEME),
@@ -43,6 +46,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.paused': onSubject('a suspendu', EVENT),
   'folie_event_event.resumed': onSubject('a remis en ligne', EVENT),
   'folie_event_event.cancelled': onSubject('a annulé', EVENT),
+  'folie_event_event.spaces_chosen': onSubject('a dit où se tient', EVENT),
   'folie_event_event.archived': onSubject('a archivé', EVENT),
   'folie_event_event.restored': onSubject('a restauré', EVENT),
   'folie_event_event.offer_quota_changed': onSubject(
@@ -56,6 +60,8 @@ export const FOLIE_EVENT_PHRASES = {
   ),
   'folie_event_event.transfer_changed': onSubject('a réglé quels billets se donnent pour', EVENT),
   'folie_event_event.resale_changed': onSubject('a réglé la revente des billets pour', EVENT),
+  'folie_event_event.sold_out_changed': onSubject('a changé le « Complet » de', EVENT),
+  'folie_event_event.featured_changed': onSubject('a changé la mise en avant de', EVENT),
   'folie_event_event.sibil_changed': onSubject('a réglé la déclaration SIBIL de', EVENT),
   'folie_event_event.offer_link_opened': onSubject('a ouvert un lien d’invitation pour', EVENT),
   'folie_event_event.offer_link_closed': onSubject('a fermé un lien d’invitation de', EVENT),
@@ -88,6 +94,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),
   'folie_event_recurring_event.changed': onSubjectChanges(RECURRING),
   'folie_event_recurring_event.prepared': onSubject('a préparé les dates de', RECURRING_BARE),
+  'folie_event_recurring_event.spaces_chosen': onSubject('a dit où se tient', RECURRING),
   'folie_event_recurring_event.day_skipped': onSubject('a sauté un jour dans', RECURRING),
   'folie_event_recurring_event.day_resumed': onSubject('a repris un jour sauté dans', RECURRING),
   'folie_event_recurring_event.day_added': onSubject('a ajouté un jour à', RECURRING_BARE),

@@ -25,6 +25,10 @@ export interface EventState {
   readonly resale: ResaleSettings;
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
+  /** Il prend la grande affiche de « La semaine ». */
+  readonly featured: boolean;
+  /** Déclaré complet par l'équipe, même s'il reste des places. */
+  readonly soldOut: boolean;
   /** Les partenaires affichés, dans l'ordre. */
   readonly partnerLogos: readonly PartnerLogo[];
   readonly version: number;
@@ -41,6 +45,8 @@ export function newState(content: EventContent, origin: EventOrigin | null = nul
     ...DEFAULT_TRANSFER_RULES,
     resale: DEFAULT_RESALE_SETTINGS,
     reportsToSibil: false,
+    featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: 1,
   };

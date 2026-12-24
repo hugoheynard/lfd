@@ -11,6 +11,7 @@ import {
   type PublishedEvent,
   type PublishedEventStatus,
 } from "../../channels/published-events.js";
+import { salesEndAt } from "../domain/value-objects/late-sales.js";
 import { toSnapshot, WITH_PARTS, type EventWithParts } from "./event.mapper.js";
 
 const VISIBLE: readonly PublishedEventStatus[] = ["published", "paused", "cancelled"];
@@ -28,8 +29,7 @@ export class PrismaPublishedEvents extends PublishedEvents {
     const rows = await this.prisma.folieEventEvent.findMany({
       where: {
         status: "published",
-        ...pageOpen(at),
-        sessions: { some: { archivedAt: null, startsAt: { gt: at } } },
+        AND: [pageOpen(at), stillSelling(at)],
       },
       include: WITH_VENUE,
     });
@@ -65,6 +65,16 @@ function pageOpen(at: Date): Prisma.FolieEventEventWhereInput {
   return { OR: [{ opensAt: null }, { opensAt: { lte: at } }] };
 }
 
+/** Une séance à venir, ou en cours quand on peut encore y venir : la règle de `salesEndAt`. */
+function stillSelling(at: Date): Prisma.FolieEventEventWhereInput {
+  return {
+    OR: [
+      { sessions: { some: { archivedAt: null, startsAt: { gt: at } } } },
+      { sellsAfterStart: true, sessions: { some: { archivedAt: null, endsAt: { gt: at } } } },
+    ],
+  };
+}
+
 function toPublished(row: PublicRow): PublishedEvent {
   const event = toSnapshot(row);
   const { venue } = row;
@@ -78,6 +88,8 @@ function toPublished(row: PublicRow): PublishedEvent {
     posterUrl: event.posterUrl,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
+    sellsAfterStart: event.sellsAfterStart,
+    soldOut: event.soldOut,
     partnerLogos: event.partnerLogos,
     venue:
       venue === null
@@ -108,7 +120,7 @@ function visibleStatus(status: string): PublishedEventStatus {
 
 function byNextSession(at: Date) {
   const next = (event: PublishedEvent) =>
-    event.sessions.find(({ startsAt }) => startsAt > at)?.startsAt.getTime() ?? 0;
+    event.sessions.find((session) => salesEndAt(event, session) > at)?.startsAt.getTime() ?? 0;
   return (a: PublishedEvent, b: PublishedEvent) =>
     next(a) - next(b) || a.slug.localeCompare(b.slug);
 }

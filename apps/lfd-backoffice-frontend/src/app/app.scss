@@ -74,6 +74,18 @@ fold-app-shell {
   margin-inline-start: auto;
 }
 
+.app-brand-short {
+  display: none;
+}
+
+fold-app-shell.is-mobile .app-brand-short {
+  display: inline;
+}
+
+fold-app-shell.is-mobile .app-brand-wide {
+  display: none;
+}
+
 fold-app-shell.is-mobile .app-hamburger {
   display: inline-flex;
 }

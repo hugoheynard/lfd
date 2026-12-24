@@ -20,6 +20,8 @@ function sale(type: Partial<SaleTicketType> = {}, over: Partial<SaleFacts> = {})
     status: "published",
     opensAt: null,
     session: { startsAt: AFTER },
+    soldOut: false,
+    salesEndAt: over.session?.startsAt ?? AFTER,
     ticketTypes: [{ ...PAID, ...type }],
     ...over,
   };

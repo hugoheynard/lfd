@@ -7,11 +7,15 @@ import {
   type DoorSession,
   type DoorSessionStatus,
 } from "../../channels/door-sessions.js";
+import { EventAttendances } from "../../spaces/application/event-attendances.js";
 import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
 
 @Injectable()
 export class PrismaDoorSessions extends DoorSessions {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly attendances: EventAttendances,
+  ) {
     super();
   }
 
@@ -33,7 +37,7 @@ export class PrismaDoorSessions extends DoorSessions {
             legalEntityId: true,
             title: true,
             status: true,
-            venue: { select: { maxAttendance: true } },
+            venue: { select: { id: true, maxAttendance: true } },
           },
         },
       },
@@ -51,7 +55,8 @@ export class PrismaDoorSessions extends DoorSessions {
       doorsAt: row.doorsAt,
       startsAt: row.startsAt,
       endsAt: row.endsAt,
-      maxAttendance: event.venue?.maxAttendance ?? null,
+      maxAttendance:
+        event.venue === null ? null : (await this.attendances.of(event, event.venue)).max,
     };
   }
 }

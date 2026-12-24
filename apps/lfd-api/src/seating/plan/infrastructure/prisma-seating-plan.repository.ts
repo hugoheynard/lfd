@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { SeatingRef } from "../../channels/subjects/index.js";
 import { layoutOf } from "../../shared/domain/table-layout.js";
-import type { PlanSnapshot, SeatingPlan } from "../domain/entities/seating-plan.js";
+import type { PlanSnapshot, PlanTable, SeatingPlan } from "../domain/entities/seating-plan.js";
 import {
   SeatingPlanAlreadyOpenError,
   SeatingPlanNotOpenError,
@@ -96,12 +96,16 @@ export class PrismaSeatingPlanRepository extends SeatingPlanRepository {
     for (const table of changes.changedTables) {
       await this.prisma.seatingDiningTable.updateMany({
         where: { ...key, id: table.id },
-        data: layoutOf(table),
+        data: tableColumns(table),
       });
     }
     if (changes.addedTables.length > 0) {
       await this.prisma.seatingDiningTable.createMany({
-        data: changes.addedTables.map((table) => ({ id: table.id, ...key, ...layoutOf(table) })),
+        data: changes.addedTables.map((table) => ({
+          id: table.id,
+          ...key,
+          ...tableColumns(table),
+        })),
       });
     }
     if (changes.seated.length > 0) {
@@ -125,11 +129,29 @@ export class PrismaSeatingPlanRepository extends SeatingPlanRepository {
   }
 }
 
-function planColumns(plan: PlanSnapshot) {
-  const { widthCm, lengthCm, seatedCategoryIds, servesMeal, guestDeadlineHours, version } = plan;
+function tableColumns(table: PlanTable) {
+  const { sections, closedSeats, ...columns } = layoutOf(table);
   return {
-    widthCm,
-    lengthCm,
+    ...columns,
+    sections: sections.map((seats) => [...seats]),
+    closedSeats: [...closedSeats],
+  };
+}
+
+function planColumns(plan: PlanSnapshot) {
+  const { spaces, seatedCategoryIds, servesMeal, guestDeadlineHours, version } = plan;
+  return {
+    spaces: spaces.map(({ doors, partitions, blocks, ...space }) => ({
+      ...space,
+      doors: doors.map((door) => ({ ...door })),
+      partitions: partitions.map((partition) => ({ ...partition })),
+      blocks: blocks.map((block) => ({
+        ...block,
+        leftArm: block.leftArm === null ? null : { ...block.leftArm },
+        rightArm: block.rightArm === null ? null : { ...block.rightArm },
+        outline: block.outline.map((node) => ({ ...node })),
+      })),
+    })),
     seatedCategoryIds: [...seatedCategoryIds],
     servesMeal,
     guestDeadlineHours,

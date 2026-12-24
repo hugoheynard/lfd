@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import type {
   FolieEventCompanyView,
   FolieEventRecordStatus,
@@ -6,12 +7,10 @@ import type {
 } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
-  FoldCardComponent,
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
-  FoldPanelHostService,
   type FoldTableColumn,
   FoldTabPanelComponent,
   FoldTabsComponent,
@@ -21,30 +20,29 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { companyName, companyOptions } from '../data/labels';
 import { ProgrammeService } from '../data/programme.service';
 import { RECORD_TABS } from '../data/record-tabs';
-import { VenuePanel, type VenuePanelData } from '../venue-panel/venue-panel';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
-/** **Les lieux** des sociétés que la personne gère. Un clic ouvre la fiche dans un panneau. */
+/** **Les lieux** des sociétés que la personne gère. Un clic ouvre la page du lieu. */
 @Component({
   selector: 'app-fe-venues-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldButtonComponent,
-    FoldCardComponent,
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    RouterLink,
   ],
   templateUrl: './venues-page.html',
   styleUrl: './venues-page.scss',
 })
 export class VenuesPage {
   private readonly api = inject(ProgrammeService);
-  private readonly panels = inject(FoldPanelHostService);
+  private readonly router = inject(Router);
   private readonly permissions = inject(PermissionsStore);
 
   protected readonly tabs = RECORD_TABS;
@@ -62,6 +60,7 @@ export class VenuesPage {
   protected readonly columns = computed<readonly FoldTableColumn<FolieEventVenueView>[]>(() => [
     { key: 'name', label: 'Nom', value: (row) => row.name },
     { key: 'city', label: 'Ville', value: (row) => row.address.city },
+    { key: 'spaces', label: 'Espaces', numeric: true, value: (row) => row.spaceCount },
     {
       key: 'maxAttendance',
       label: 'Personnes au plus',
@@ -99,18 +98,7 @@ export class VenuesPage {
     await this.reload();
   }
 
-  /** `null` : une fiche neuve. */
-  async open(held: FolieEventVenueView | null): Promise<void> {
-    const { closed } = this.panels.open<VenuePanelData, true>(VenuePanel, {
-      data: {
-        held,
-        companies: this.companies(),
-        canWrite: this.canWrite(),
-        ...(this.permissions.can('seating_plans:read') ? { canReadRooms: true } : {}),
-      },
-    });
-    if ((await closed) === true) {
-      await this.reload();
-    }
+  async open(held: FolieEventVenueView): Promise<void> {
+    await this.router.navigate(['/folie-event/lieux', held.id]);
   }
 }

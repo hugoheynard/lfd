@@ -1,51 +1,110 @@
-<div class="designer">
-  <div class="floor">
-    @if (editable()) {
-    <div class="actions">
-      <button
-        foldButton
-        type="button"
-        emphasis="outline"
-        icon="plus"
-        [disabled]="!canAct()"
-        (click)="add('round')"
-        data-add
-      >
-        Table ronde
-      </button>
-      <button
-        foldButton
-        type="button"
-        emphasis="outline"
-        icon="plus"
-        [disabled]="!canAct()"
-        (click)="add('rectangle')"
-        data-add-rectangle
-      >
-        Table rectangulaire
-      </button>
-    </div>
-    } @for (warning of warnings(); track warning.message) {
-    <fold-callout variant="warning" announce data-warning>{{ warning.message }}</fold-callout>
+<div class="designer" [class.with-shelf]="editable()">
+  @if (editable()) {
+  <section class="shelf" aria-label="Bibliothèque">
+    @if (spaceShelves().length > 0) {
+    <fold-element-title variant="title" title="Espaces" />
+    @for (shelf of spaceShelves(); track shelf.room.id) {
+    <fold-element-title [title]="shelf.room.name" [subtitle]="shelf.size" />
+    <lfd-element-library
+      [label]="'Mises en place de « ' + shelf.room.name + ' » à glisser dans le plan'"
+      [items]="shelf.items"
+      [landing]="spacePreview() !== null"
+      [disabled]="!canAct()"
+      (carried)="aimSpace($event)"
+      (dropped)="dropSpace($event)"
+      (cancelled)="cancelSpace()"
+      (added)="addSpace($event)"
+      [attr.data-space-shelf]="shelf.room.id"
+    />
+    } } @if (decorates()) {
+    <fold-element-title variant="title" title="Éléments" />
+    <lfd-element-library
+      label="Éléments à glisser dans l’espace"
+      [items]="elements"
+      [landing]="landing()"
+      [disabled]="!canAct()"
+      (carried)="aim($event)"
+      (dropped)="drop($event)"
+      (cancelled)="clearPreview()"
+      (added)="addElement($event)"
+    />
+    } @else {
+    <fold-element-title variant="title" title="Tables" />
+    <lfd-element-library
+      label="Tables à glisser dans l’espace"
+      [items]="tableShelf()"
+      [landing]="landing()"
+      [disabled]="!canAct()"
+      (carried)="aimTable($event)"
+      (dropped)="dropTable($event)"
+      (cancelled)="clearPreview()"
+      (added)="addTable($event)"
+    />
     }
+  </section>
+  }
+  <div class="floor">
     <lfd-seating-floor
       mode="draw"
       [widthCm]="widthCm()"
       [lengthCm]="lengthCm()"
+      [spaces]="spaces()"
+      [selectedSpace]="selectedSpace()"
+      [spacePreview]="spacePreview()"
+      [air]="air()"
+      (spaceSelected)="selectSpace($event)"
+      (spaceMoved)="moveSpace($event)"
       [tables]="tables()"
+      [shadow]="shadow()"
       [editable]="canAct()"
       [selectedKey]="selectedKey()"
       [flagged]="flagged()"
+      [tablePreview]="tablePreview()"
+      [doors]="doors()"
+      [decorEditable]="decorates()"
+      [selectedDoor]="selectedDoor()"
+      [doorPreview]="doorPreview()"
+      [partitions]="partitions()"
+      [selectedPartition]="selectedPartition()"
+      [partitionPreview]="partitionPreview()"
+      [blocks]="blocks()"
+      [selectedBlock]="selectedBlock()"
+      [blockPreview]="blockPreview()"
+      (blockSelected)="selectBlock($event)"
+      (blockMoved)="changeBlock($event)"
+      [outlineOpen]="outlineOpen()"
+      [selectedNode]="node()"
+      (nodeSelected)="node.set($event)"
+      (outlineAsked)="askOutline($event)"
+      (partitionSelected)="selectPartition($event)"
+      (partitionMoved)="changePartition($event)"
+      (doorSelected)="selectDoor($event)"
+      (doorMoved)="moveDoor($event)"
+      (cleared)="deselect()"
       (tableSelected)="select($event)"
       (tableMoved)="move($event)"
+      (duplicateAsked)="duplicate($event.key, $event.at)"
+      (seatToggled)="toggleSeat($event)"
     />
+    <!-- Sous le plan : au-dessus, un avertissement le ferait bouger pendant qu'on dessine. -->
+    @for (warning of warnings(); track warning.message) {
+    <fold-callout [variant]="warning.severe ? 'alert' : 'warning'" announce data-warning
+      >{{ warning.message }}</fold-callout
+    >
+    }
     <p class="hint">
-      {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
-      seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez une table pour la
-      déplacer. Au clavier : choisissez-la, puis les flèches. }
+      @if (decorates()) { @if (editable()) { Glissez un élément de la bibliothèque jusque sur le
+      plan. Près d’un alignement, il s’y pose ; ⌘ ou Ctrl tenu coupe l’aimant. Au clavier :
+      choisissez un élément, puis les flèches ; Suppr le retire. } } @else { {{ tally() }} @if
+      (editable()) { Glissez un élément de la bibliothèque jusque sur le plan. Glissez une table
+      pour la déplacer, avec Alt pour en poser une copie ; au doigt, un appui long la duplique. Près
+      d’un alignement, elle s’y pose ; ⌘ ou Ctrl tenu coupe l’aimant. Cliquez une chaise pour la
+      désactiver. Au clavier : choisissez une table, puis les flèches{{ live() ? " ; Suppr la
+      retire" : "" }}. @if (spaces().length > 0) { Glissez un espace par son étiquette : ses tables
+      et leurs convives le suivent. } } }
     </p>
   </div>
-  <section class="settings" aria-label="Réglages de la table">
+  <section class="settings" aria-label="Réglages de l’objet choisi">
     @if (selected(); as table) {
     <fold-element-title variant="title" [title]="'Table ' + table.number" />
     <lfd-table-form
@@ -57,6 +116,22 @@
       (changed)="apply($event)"
     />
     @if (editable()) {
+    <fold-disclosure #open="foldDisclosure">
+      <span summary>Désactiver des places</span>
+      @if (open.open()) {
+      <div class="actions" data-seats>
+        @for (seat of seats(); track seat.number) {
+        <fold-checkbox
+          size="sm"
+          [label]="'Place ' + seat.number"
+          [checked]="seat.open"
+          [disabled]="!canAct()"
+          (checkedChange)="toggleSeat({ key: table.key, seatNumber: seat.number })"
+        />
+        }
+      </div>
+      }
+    </fold-disclosure>
     <div class="actions">
       <button
         foldButton
@@ -98,8 +173,118 @@
       </fold-inline-confirm>
       }
     </div>
+    } } @else if (space(); as held) {
+    <fold-element-title variant="title" [title]="held.name" />
+    <p class="hint">{{ held.about }}</p>
+    @if (editable() && held.room !== null) {
+    <lfd-space-setup
+      [space]="held.space"
+      [room]="held.room"
+      [tableCount]="held.tableCount"
+      [occupied]="held.occupied"
+      [busy]="busy()"
+      (laidOut)="layOutSpace(held.space.number, $event)"
+    />
+    } @if (editable() && spaces().length > 1) {
+    <p class="hint">Le retirer emporte ses tables ; personne ne doit y être assis.</p>
+    <div class="actions">
+      <fold-inline-confirm
+        confirmIcon="bin"
+        [loading]="busy()"
+        (confirmed)="removeSpace(held.space.number)"
+      >
+        <button
+          foldButton
+          type="button"
+          emphasis="soft"
+          intent="neutral"
+          icon="bin"
+          [disabled]="!canAct()"
+          data-remove-space
+        >
+          Retirer l’espace
+        </button>
+      </fold-inline-confirm>
+    </div>
+    } } @else if (door(); as held) {
+    <fold-element-title variant="title" [title]="held.name" />
+    <lfd-door-form
+      [door]="held.door"
+      [room]="room()"
+      [editable]="canAct()"
+      (changed)="changeDoor(held.index, $event)"
+    />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="!canAct()"
+        (click)="removeDoor(held.index)"
+        data-remove-door
+      >
+        Retirer la porte
+      </button>
+    </div>
+    } } @else if (block(); as held) {
+    <fold-element-title variant="title" [title]="blockName(held)" />
+    @if (canAct() && held.outline.length > 0) {
+    <lfd-outline-tools
+      [block]="held"
+      [open]="outlineOpen()"
+      [selectedNode]="node()"
+      (opened)="openOutline($event)"
+      (nodeSelected)="node.set($event)"
+      (changed)="changeBlock($event)"
+    />
+    }
+    <lfd-block-form [block]="held" [editable]="canAct()" (changed)="changeBlock($event)" />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="!canAct()"
+        (click)="removeBlock(held.number)"
+        data-remove-block
+      >
+        Retirer
+      </button>
+    </div>
+    } } @else if (partition(); as held) {
+    <fold-element-title variant="title" [title]="'Cloison ' + held.number" />
+    <lfd-partition-form
+      [partition]="held"
+      [room]="room()"
+      [editable]="canAct()"
+      (changed)="changePartition($event)"
+    />
+    @if (editable()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="!canAct()"
+        (click)="removePartition(held.number)"
+        data-remove-partition
+      >
+        Retirer la cloison
+      </button>
+    </div>
     } } @else {
-    <p class="hint">Choisissez une table pour voir ses réglages.</p>
+    <p class="hint">
+      Choisissez {{ decorates() ? "un élément" : spaces().length > 0 ? "une table ou un espace" :
+      "une table" }} pour voir ses réglages.
+    </p>
     }
   </section>
 </div>

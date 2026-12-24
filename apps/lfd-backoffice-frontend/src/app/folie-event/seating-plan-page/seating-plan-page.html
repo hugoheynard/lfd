@@ -5,6 +5,7 @@
       icon="arrow-back"
       label="L’événement"
       [routerLink]="['/folie-event/evenements', id()]"
+      queryParamsHandling="preserve"
     />
   }
   <p description>{{ lookup()?.label }}</p>
@@ -13,6 +14,7 @@
       pageActions
       [eventId]="id()"
       [sessionId]="sessionId()"
+      [venueId]="canWrite() ? (lookup()?.place?.id ?? null) : null"
       [busy]="busy()"
       (settingsAsked)="settle()"
     />
@@ -26,7 +28,7 @@
       <fold-empty-state
         tone="alert"
         title="Impossible d’ouvrir ce plan de table"
-        subtitle="La soirée n’existe pas, ou elle appartient à une société que vous ne gérez pas."
+        subtitle="L’événement n’existe pas, ou il appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>
       </fold-empty-state>
@@ -54,11 +56,17 @@
           }
           @if (view() === 'tables') {
             <lfd-floor-designer
-              [widthCm]="current.widthCm"
-              [lengthCm]="current.lengthCm"
+              [spaces]="current.spaces"
+              [rooms]="rooms()"
               [tables]="tables()"
+              [seated]="seated()"
+              [models]="models()"
               [editable]="canWrite()"
               [busy]="busy()"
+              (spaceAdded)="addSpace($event)"
+              (spaceMoved)="moveSpace($event)"
+              (spaceLaidOut)="layOutSpace($event)"
+              (spaceRemoved)="removeSpace($event)"
               (added)="addTable($event)"
               (changed)="changeTable($event)"
               (removed)="removeTable($event)"

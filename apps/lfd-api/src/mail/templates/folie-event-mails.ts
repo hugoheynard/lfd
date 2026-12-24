@@ -97,12 +97,17 @@ export function renderFolieEventTicketsMail(
 ): RenderedMail {
   const copy = mailCopyOf(data.locale)["folie-event.tickets"];
   const { images, attachments } = ticketImages(data.tickets, copy);
+  const terms = data.termsUrl ?? "";
   return {
     subject: sanitiseSubject(fill(copy.subject, { event: data.eventTitle })),
     ...shell({
       kicker: copy.kicker,
       title: copy.title,
-      body: `${data.paid ? copy.introPaid : copy.intro}\n\n${data.eventTitle}`,
+      body: [
+        data.paid ? copy.introPaid : copy.intro,
+        data.eventTitle,
+        ...(terms === "" ? [] : [fill(copy.acceptedTerms, { link: terms })]),
+      ].join("\n\n"),
       rows: [
         ...occasionRows(data, copy, data.locale),
         { label: copy.organizerLabel, value: data.organizer },

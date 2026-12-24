@@ -25,8 +25,8 @@
       @if (counter(); as door) {
         @if (door.overMaximum) {
           <fold-callout variant="alert" announce data-over-maximum>
-            Maximum du lieu dépassé : {{ door.present }} présents pour {{ door.maxAttendance }}.
-            Personne n’est refusé à la porte ; c’est à l’équipe de décider.
+            Jauge dépassée : {{ door.present }} présents pour {{ door.maxAttendance }}. Personne
+            n’est refusé à la porte ; c’est à l’équipe de décider.
           </fold-callout>
         }
         @if (door.negative) {
@@ -44,7 +44,7 @@
               [tone]="presentTone()"
             />
             <span class="muted"
-              >{{ door.present }} sur {{ door.maxAttendance }}, maximum du lieu</span
+              >{{ door.present }} sur {{ door.maxAttendance }}, jauge de l’événement</span
             >
           </div>
         }

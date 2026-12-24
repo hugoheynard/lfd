@@ -4,6 +4,7 @@
     icon="arrow-back"
     [label]="eventTitle() ?? 'Événement'"
     [routerLink]="['/folie-event/evenements', id()]"
+    queryParamsHandling="preserve"
   />
   <p description>Les billets, la porte et l’argent, tels qu’ils sont maintenant.</p>
 

@@ -2,8 +2,8 @@
   <form class="fields" (submit)="$event.preventDefault(); save()">
     <fold-input
       class="name"
-      label="Nom de la salle"
-      placeholder="Grande salle"
+      label="Nom de l’espace"
+      placeholder="Folie Ground"
       required
       [readOnly]="!editable()"
       [value]="draft().name"
@@ -31,29 +31,52 @@
       [value]="draft().length"
       (valueChange)="set({ length: $event })"
     />
+    <fold-number-input
+      label="Jauge (personnes)"
+      integer
+      [min]="1"
+      [readOnly]="!editable()"
+      [value]="draft().maxAttendance"
+      (valueChange)="set({ maxAttendance: $event })"
+      data-max-attendance
+    />
     @if (editable()) {
-    <button
-      foldButton
-      type="submit"
-      intent="primary"
-      icon="save"
-      [disabled]="!canSave()"
-      [loading]="busy()"
-      data-save
-    >
-      Enregistrer la salle
-    </button>
+    <lfd-draft-actions
+      saveLabel="Enregistrer l’espace"
+      [canUndo]="canUndo()"
+      [canRedo]="canRedo()"
+      [canSave]="canSave()"
+      [busy]="busy()"
+      (undone)="undo()"
+      (redone)="redo()"
+    />
     }
   </form>
+  @if (setups().length > 0) {
+  <div class="fields">
+    <fold-listbox
+      label="Voir avec"
+      hint="Ses tables se voient en transparence ; elles se déplacent dans l’onglet « Mises en place »."
+      [options]="shownOptions()"
+      [value]="shownSetup()?.id ?? NO_SETUP"
+      (selectionChange)="shownId.set($event)"
+      data-seen-with
+    />
+  </div>
+  }
   <lfd-floor-designer
     live
+    decorates
+    [doors]="draft().doors"
+    [partitions]="draft().partitions"
+    [blocks]="draft().blocks"
+    (decorChanged)="set($event)"
+    [setups]="setups()"
+    [shadow]="shownSetup()?.tables ?? []"
     [widthCm]="size().widthCm"
     [lengthCm]="size().lengthCm"
-    [tables]="draft().tables"
+    [tables]="[]"
     [editable]="editable()"
     [busy]="busy()"
-    (added)="add($event)"
-    (changed)="change($event)"
-    (removed)="remove($event)"
   />
 </div>

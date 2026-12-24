@@ -1,0 +1,38 @@
+<ol
+  #list
+  class="week"
+  (scroll)="follow()"
+  [style.--week-columns]="columns()"
+  [style.--day-height]="dayHeight()"
+>
+  @for (day of days(); track day.day) {
+    <li
+      class="day"
+      [class.today]="day.today"
+      [class.empty]="day.sessions.length === 0"
+      [attr.data-day]="day.day"
+    >
+      <h3 class="heading" [attr.aria-current]="day.today ? 'date' : null">
+        <span class="weekday">{{ day.weekday }}</span>
+        <time [attr.datetime]="day.day">{{ day.date }}</time>
+        @if (day.today) {
+          <span class="mark">aujourd’hui</span>
+        }
+        @if (day.sessions.length > 0) {
+          <fold-badge class="count" [content]="countLabel(day)" variant="neutral" data-count />
+        }
+      </h3>
+      @for (session of day.sessions; track session.sessionId) {
+        <app-fe-week-session-card
+          [session]="session"
+          [today]="today()"
+          [now]="now()"
+          [compact]="small().has(session.sessionId)"
+        />
+      } @empty {
+        <p class="nothing">Rien</p>
+      }
+    </li>
+  }
+</ol>
+<app-fe-week-marks class="marks" [days]="days()" [shown]="shown()" (picked)="goTo($event)" />

@@ -19,11 +19,13 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
  * rien à faire ici.
  */
 export const KEY_LABELS: Readonly<Record<string, string>> = {
-  // Le plan de table (`seating_room.*`, `seating_plan.*`).
+  // Le plan de table (`seating_room.*`, `seating_setup.*`, `seating_plan.*`).
   placeType: 'Sorte de lieu',
   placeId: 'Lieu',
-  planSubjectType: 'Sorte de soirée',
-  roomId: 'Salle copiée',
+  planSubjectType: 'Sorte d’événement',
+  roomId: 'Espace',
+  setupId: 'Mise en place',
+  spaceNumber: 'Numéro de l’espace',
   seatCount: 'Places',
   seatedCategoryCount: 'Tarifs à table',
   servesMeal: 'On sert un repas',
@@ -163,9 +165,9 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   en: 'Anglais',
   endDate: 'Fin',
   endsOn: 'Dernier jour',
-  eventCancellationId: 'Annulation de la soirée',
+  eventCancellationId: 'Annulation de l’événement',
   eventId: 'Événement',
-  eventTitle: 'Soirée',
+  eventTitle: 'Événement',
   energyKcal: 'Énergie',
   excluded: 'Articles écartés',
   failures: 'Remboursements en échec',
@@ -248,6 +250,8 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   name: 'Nom',
   posterUrl: 'Affiche',
   minimumAge: 'Âge minimum',
+  needsSeatingPlan: 'Nécessite un plan de table',
+  sellsAfterStart: 'Billets en cours de route',
   messageId: 'Message (identifiant)',
   addresses: 'Adresses au moment de l’envoi',
   subject: 'Objet',
@@ -287,6 +291,9 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   resaleClosesMinutesBefore: 'Fin de la revente (minutes avant l’ouverture des portes)',
   resaleFeeCents: 'Frais gardés par billet revendu',
   reportsToSibil: 'Déclaré à SIBIL',
+  featured: 'Mis en avant',
+  soldOut: 'Déclaré complet',
+  spaces: 'Espaces',
   valueCents: 'Valeur offerte',
   attributed: 'Billet attribué à une personne',
   seatReturned: 'Place remise en vente',
@@ -657,7 +664,17 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   Partial<Record<JournalFactType, Readonly<Record<string, string>>>>
 > = {
   'allergen_entry.updated': { categoryId: 'Catégorie' },
-  'folie_event_recurring_event.changed': { startTime: 'Heure de début' },
+  'folie_event_recurring_event.changed': {
+    startTime: 'Heure de début',
+    slots: 'Créneaux',
+    periods: 'Périodes',
+    exceptions: 'Exceptions',
+    slotTexts: 'Textes des créneaux',
+  },
+  'folie_event_recurring_event.day_skipped': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_resumed': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_added': { startTime: 'Heure' },
+  'folie_event_recurring_event.day_theme_chosen': { startTime: 'Heure' },
   // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
   'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
   'folie_shop_supplier_invoice.line_set': { order: 'Commande fournisseur' },

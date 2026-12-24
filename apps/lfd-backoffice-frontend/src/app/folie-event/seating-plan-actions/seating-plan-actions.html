@@ -1,8 +1,20 @@
+@if (venueId(); as venue) {
+  <a
+    foldButton
+    emphasis="outline"
+    icon="grid"
+    [routerLink]="['/folie-event/lieux', venue, 'tables']"
+    data-library
+  >
+    Bibliothèque de tables
+  </a>
+}
 <a
   foldButton
   emphasis="outline"
   icon="list"
   [routerLink]="['/folie-event/evenements', eventId(), 'seances', sessionId(), 'fiche-de-service']"
+  queryParamsHandling="preserve"
   data-service-sheet
 >
   Fiche de service

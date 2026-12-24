@@ -109,16 +109,40 @@ export function ratesOf(eventId: string, legalEntityId: string): Prisma.Sql {
  */
 export function moneyOf(eventId: string, legalEntityId: string): Prisma.Sql {
   return Prisma.sql`
-    WITH "decided" AS (
+    WITH ${perPurchase([legalEntityId], Prisma.sql`= ${eventId}`)}
+    SELECT ${MONEY} FROM "per_purchase"`;
+}
+
+/**
+ * Le même calcul sur toutes les soirées, une ligne par société qui a encaissé, pour
+ * la première page (`tableau-de-bord.md`). Sans société, aucune ligne.
+ */
+export function moneyByCompany(legalEntityIds: readonly string[]): Prisma.Sql {
+  return Prisma.sql`
+    WITH ${perPurchase(legalEntityIds, Prisma.sql`IS NOT NULL`)}
+    SELECT "legal_entity_id" AS "legalEntityId", ${MONEY} FROM "per_purchase"
+     GROUP BY "legal_entity_id"
+     ORDER BY "legal_entity_id"`;
+}
+
+/**
+ * Chaque commande payée, ce qu'on a décidé d'en rendre et ce qui l'est.
+ *
+ * @param event ce que `event_id` doit vérifier. Le mur est sur les deux tables lues ;
+ * les autres s'y joignent société comprise.
+ */
+function perPurchase(legalEntityIds: readonly string[], event: Prisma.Sql): Prisma.Sql {
+  const companies = Prisma.sql`= ANY(${[...legalEntityIds]}::text[])`;
+  return Prisma.sql`"decided" AS (
       SELECT d."purchase_id",
              coalesce(sum(l."amount_cents"), 0) AS "lines_cents",
              bool_or(d."reason" = 'paid_unfulfilled') AS "unfulfilled"
         FROM "folie_event"."refund_decision" d
         LEFT JOIN "folie_event"."refund_decision_line" l ON l."decision_id" = d."id"
-       WHERE d."event_id" = ${eventId} AND d."legal_entity_id" = ${legalEntityId}
+       WHERE d."event_id" ${event} AND d."legal_entity_id" ${companies}
        GROUP BY d."purchase_id"
     ), "per_purchase" AS (
-      SELECT p."total_cents", p."state",
+      SELECT p."legal_entity_id", p."total_cents", p."state",
              NOT EXISTS (SELECT 1 FROM "folie_event"."ticket" t
                           WHERE t."purchase_id" = p."id" AND t."legal_entity_id" = p."legal_entity_id") AS "unticketed",
              CASE WHEN dc."unfulfilled" THEN p."total_cents" ELSE coalesce(dc."lines_cents", 0) END AS "decided",
@@ -127,17 +151,19 @@ export function moneyOf(eventId: string, legalEntityId: string): Prisma.Sql {
         LEFT JOIN "decided" dc ON dc."purchase_id" = p."id"
         LEFT JOIN "folie_event"."order_refund" r
           ON r."purchase_id" = p."id" AND r."legal_entity_id" = p."legal_entity_id"
-       WHERE p."event_id" = ${eventId} AND p."legal_entity_id" = ${legalEntityId}
+       WHERE p."event_id" ${event} AND p."legal_entity_id" ${companies}
          AND p."paid_at" IS NOT NULL
-    )
-    SELECT (count(*))::int AS "paidPurchases",
-           (coalesce(sum("total_cents"), 0))::int AS "collectedCents",
-           (coalesce(sum("total_cents") FILTER (WHERE "unticketed"), 0))::int AS "unticketedCents",
-           (coalesce(sum("decided"), 0))::int AS "refundDecidedCents",
-           (coalesce(sum("refunded"), 0))::int AS "refundedCents",
-           (coalesce(sum(greatest("decided" - "refunded", 0)), 0))::int AS "toRefundCents",
-           (count(*) FILTER (WHERE "state" = 'refunded_by_hand'))::int AS "refundedByHandPurchases",
-           (coalesce(sum("total_cents") FILTER (WHERE "state" = 'refunded_by_hand'), 0))::int
-             AS "refundedByHandCollectedCents"
-      FROM "per_purchase"`;
+    )`;
 }
+
+/** En `float8`, exact jusqu'à 2^53 centimes : un `int4` déborderait à 21 millions d'euros cumulés. */
+const MONEY = Prisma.sql`
+           (count(*))::int AS "paidPurchases",
+           (coalesce(sum("total_cents"), 0))::float8 AS "collectedCents",
+           (coalesce(sum("total_cents") FILTER (WHERE "unticketed"), 0))::float8 AS "unticketedCents",
+           (coalesce(sum("decided"), 0))::float8 AS "refundDecidedCents",
+           (coalesce(sum("refunded"), 0))::float8 AS "refundedCents",
+           (coalesce(sum(greatest("decided" - "refunded", 0)), 0))::float8 AS "toRefundCents",
+           (count(*) FILTER (WHERE "state" = 'refunded_by_hand'))::int AS "refundedByHandPurchases",
+           (coalesce(sum("total_cents") FILTER (WHERE "state" = 'refunded_by_hand'), 0))::float8
+             AS "refundedByHandCollectedCents"`;

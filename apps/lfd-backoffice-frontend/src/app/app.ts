@@ -390,6 +390,11 @@ export class App {
     this.permissions.can('folie_event_settings:read'),
   );
 
+  /** Les textes légaux de Folie Event : un droit à part, tenu par qui suit le juridique. */
+  protected readonly canSeeFolieEventLegal = computed(() =>
+    this.permissions.can('folie_event_legal:read'),
+  );
+
   /** Le journal des ventes de Folie Event : un droit à part, tenu par la comptabilité. */
   protected readonly canSeeFolieEventJournal = computed(() =>
     this.permissions.can('folie_event_fiscal:read'),
@@ -544,6 +549,8 @@ export class App {
   private readonly spaces = inject(AppSpaceStore);
   /** L'espace dont le menu s'affiche — lu sur l'adresse (`AppSpaceStore`). */
   protected readonly space = this.spaces.space;
+  /** Au téléphone, l'en-tête y dit « FE » : la place manque pour deux noms. */
+  protected readonly inFolieEvents = computed(() => this.space() === 'folie-event');
   /** Deux espaces ouverts : la marque devient le sélecteur. */
   protected readonly canSwitchSpace = this.spaces.canSwitch;
 
@@ -769,13 +776,16 @@ export class App {
     });
   }
 
-  /** L'entrée de l'espace Folie Events : le programme, sinon les sociétés gérées, sinon le journal. */
-  private folieEventEntry(): string | null {
+  /** L'entrée de l'espace Folie Events : le programme, sinon le premier écran de ses autres droits. */
+  protected folieEventEntry(): string | null {
     if (this.canSeeFolieEvent()) {
       return '/folie-event';
     }
     if (this.canSeeFolieEventCompanies()) {
       return '/folie-event/societes';
+    }
+    if (this.canSeeFolieEventLegal()) {
+      return '/folie-event/legal';
     }
     return this.canSeeFolieEventJournal() ? '/folie-event/journal' : null;
   }

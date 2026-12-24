@@ -88,6 +88,9 @@ describe("Folie Events — le parcours d'achat (plan-e4, § 5.7)", () => {
     await settled(ctx, buyer);
     const left = await opened(ctx, event);
     await hold(ctx, event, left, 1).expect(202);
+    // Le jour des gestes, lu AVANT d'avancer l'horloge : lancé peu avant minuit, le balayage
+    // tombe le lendemain (échec du 2026-12-24 à 23 h 56).
+    const day = instantToLocal(clock.now()).day;
     clock.set(new Date(clock.now().getTime() + HOLD_MINUTES * MINUTE_MS));
     await sweep(ctx).expect(200);
 
@@ -101,7 +104,6 @@ describe("Folie Events — le parcours d'achat (plan-e4, § 5.7)", () => {
       expired: 1,
       failed: 1,
     });
-    const day = instantToLocal(clock.now()).day;
     expect(view.counts.every((row) => row.sessionId === event.sessionId)).toBe(true);
     expect(view.counts.find(({ step }) => step === "held")).toMatchObject({ day, count: 2 });
     const columns = Object.keys(await ctx.prisma.folieEventFunnelStep.findFirstOrThrow());

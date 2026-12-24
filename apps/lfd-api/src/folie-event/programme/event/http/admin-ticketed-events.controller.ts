@@ -1,4 +1,8 @@
-import type { FolieEventEventSummaryView, FolieEventEventView } from "@lfd/backoffice-contracts";
+import type {
+  FolieEventEventPageView,
+  FolieEventEventSummaryView,
+  FolieEventEventView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -15,6 +19,7 @@ import { GetEventQuery } from "../application/get-event.js";
 import type { FolieEventSeatsView } from "../application/event-seats.views.js";
 import { GetEventSeatsQuery } from "../application/get-event-seats.js";
 import { ListEventsQuery } from "../application/list-events.js";
+import { SearchEventsQuery } from "../application/search-events.js";
 import { SetEventSessionsCommand } from "../application/set-event-sessions.js";
 import { SetOfferQuotaCommand } from "../application/set-offer-quota.js";
 import { SetEventTicketTypesCommand } from "../application/set-event-ticket-types.js";
@@ -24,6 +29,7 @@ import {
   eventDetailsSchema,
   eventFilters,
   eventListSchema,
+  eventSearchSchema,
   eventSessionsSchema,
   eventTicketTypesSchema,
   offerQuotaSchema,
@@ -31,6 +37,7 @@ import {
   type DuplicateEventBody,
   type EventDetailsBody,
   type EventListQuery,
+  type EventSearchQuery,
   type EventSessionsBody,
   type EventTicketTypesBody,
   type OfferQuotaBody,
@@ -53,6 +60,18 @@ export class AdminTicketedEventsController {
   ): Promise<readonly FolieEventEventSummaryView[]> {
     return this.queries.execute<ListEventsQuery, readonly FolieEventEventSummaryView[]>(
       new ListEventsQuery(eventFilters(query), staffUserId),
+    );
+  }
+
+  /** Avant `:id`, qui la prendrait pour un événement. */
+  @Get("search")
+  @AgentRead("Les événements de Folie Events page par page, avec leur remplissage")
+  search(
+    @Query(new ZodQuery(eventSearchSchema)) query: EventSearchQuery,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventEventPageView> {
+    return this.queries.execute<SearchEventsQuery, FolieEventEventPageView>(
+      new SearchEventsQuery(query, staffUserId),
     );
   }
 

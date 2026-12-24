@@ -1,0 +1,38 @@
+<div class="fields">
+  <fold-number-input
+    label="Longueur (mètres)"
+    required
+    [min]="0.2"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(lengthOf(partition()))"
+    (valueChange)="resize($event)"
+    data-partition-length
+  />
+  <fold-number-input
+    label="Orientation (degrés)"
+    required
+    integer
+    [min]="0"
+    [max]="359"
+    [step]="15"
+    [readOnly]="!editable()"
+    [value]="angleOf(partition())"
+    (valueChange)="turn($event)"
+    data-partition-angle
+  />
+  @if (editable()) {
+  <button
+    foldButton
+    class="wide"
+    type="button"
+    emphasis="outline"
+    icon="redo"
+    (click)="quarterTurn()"
+    data-quarter-turn
+  >
+    Tourner d’un quart
+  </button>
+  }
+</div>

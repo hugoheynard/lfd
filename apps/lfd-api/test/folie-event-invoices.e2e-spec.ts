@@ -31,6 +31,7 @@ import {
   paying,
   sellingEvent,
   settled,
+  ticked,
   type Opened,
 } from "./folie-event-purchases-scene.js";
 import type { ReadyEvent } from "./folie-event-seats-scene.js";
@@ -130,6 +131,7 @@ describe("Folie Events — la facture de chaque achat (plan-e5 § 12.5)", () => 
       .set(SECRET_HEADER, selection.secret)
       .send({ line1: "1 place", postalCode: "73000", city: "Chambéry", countryCode: "FR" })
       .expect(204);
+    await ticked(ctx, selection);
     await pay(ctx, selection).expect(200);
   });
 

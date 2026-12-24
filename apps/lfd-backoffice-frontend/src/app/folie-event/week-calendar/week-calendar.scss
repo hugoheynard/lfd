@@ -1,0 +1,160 @@
+:host {
+  container: sessions / inline-size;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: var(--week-columns);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--fold-color-surface-sunken);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  min-inline-size: 0;
+  padding: var(--fold-space-sm);
+  border-inline-start: 1px solid var(--fold-color-border);
+
+  &:first-child {
+    border-inline-start: none;
+  }
+}
+
+.today {
+  background: var(--fold-color-primary-surface);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--fold-text-md);
+  font-weight: var(--fold-weight-regular);
+}
+
+.weekday {
+  font-weight: var(--fold-weight-bold);
+  text-transform: capitalize;
+}
+
+.mark {
+  color: var(--fold-color-primary-text);
+  font-size: var(--fold-text-sm);
+}
+
+/* Seulement au téléphone : sur grand écran, tout se voit déjà. */
+.count,
+.marks {
+  display: none;
+}
+
+.nothing {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Trop étroit pour sept affiches : un jour par rangée, ses soirées côte à côte. */
+@container (width < 60rem) {
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .day {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    border-block-start: 1px solid var(--fold-color-border);
+    border-inline-start: none;
+
+    &:first-child {
+      border-block-start: none;
+    }
+  }
+
+  .heading {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    gap: var(--fold-space-xs);
+  }
+}
+
+/*
+ * Au téléphone, un jour par écran, d'un bord à l'autre et sans cadre. La rangée descend
+ * jusqu'aux traits, qui restent au bas de l'écran : on balaie de partout, même un jour vide.
+ */
+@container (width < 40rem) {
+  .week {
+    --marks: 2.75rem;
+    position: relative;
+    grid-auto-columns: 100cqi;
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: none;
+    align-items: stretch;
+    block-size: max(
+      var(--day-height, 0px),
+      calc(100dvh - var(--focus-above, 16.5rem) - var(--marks) - env(safe-area-inset-bottom))
+    );
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    background: var(--fold-color-surface-card);
+    border: none;
+    border-radius: 0;
+  }
+
+  .day,
+  .day:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .heading {
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--fold-space-md) var(--fold-page-gutter);
+    font-size: var(--fold-text-lg);
+  }
+
+  .day.today .heading {
+    background: var(--fold-color-primary-surface);
+  }
+
+  .day.empty {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .nothing {
+    place-self: center;
+    font-size: var(--fold-text-lg);
+  }
+
+  .count {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+
+  .marks {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: flex;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--fold-color-surface-card);
+    border-block-start: 1px solid var(--fold-color-border);
+  }
+}

@@ -1,0 +1,10 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+  gap: var(--fold-space-sm);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}

@@ -4,6 +4,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { SelectionRepository } from "../domain/ports/selection.repository.js";
 import { SeatHoldAlreadyReleasedError } from "../domain/selection-errors.js";
 import { Selection } from "../domain/selection.js";
+import { termsColumns } from "../../terms/infrastructure/terms-columns.js";
 import { savePromoUse } from "./prisma-promo-uses.js";
 import { billingColumn, holdRow, toSelectionSnapshot, WITH_HOLDS } from "./selection.mapper.js";
 
@@ -16,9 +17,9 @@ export class PrismaSelectionRepository extends SelectionRepository {
   /** `ON CONFLICT DO NOTHING` : l'unicité partielle par adresse refuse sans lever. */
   async add(selection: Selection): Promise<boolean> {
     // Une sélection neuve n'a ni garde enregistrée ailleurs ni code : seules ses colonnes.
-    const { holds, promo: _promo, billing, ...row } = selection.snapshot();
+    const { holds, promo: _promo, billing, terms, ...row } = selection.snapshot();
     const { count } = await this.prisma.folieEventSelection.createMany({
-      data: [{ ...row, billing: billingColumn(billing) }],
+      data: [{ ...row, billing: billingColumn(billing), ...termsColumns(terms) }],
       skipDuplicates: true,
     });
     if (count === 1 && holds.length > 0) {
@@ -84,6 +85,7 @@ export class PrismaSelectionRepository extends SelectionRepository {
         expiredAt: snapshot.expiredAt,
         payingUntil: snapshot.payingUntil,
         billing: billingColumn(snapshot.billing),
+        ...termsColumns(snapshot.terms),
       },
     });
     await savePromoUse(this.prisma, snapshot);

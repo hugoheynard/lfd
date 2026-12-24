@@ -11,6 +11,7 @@ import {
   SeatingTableReader,
 } from "./channels/guests/index.js";
 import { CodedInvitations } from "./guests/application/coded-invitations.js";
+import { PlaceSpaces } from "./channels/places/index.js";
 import { GuestPlans } from "./guests/application/guest-plans.js";
 import { OwnAnswers } from "./guests/application/own-answers.js";
 import { OwnCelebrations } from "./guests/application/own-celebrations.js";
@@ -42,6 +43,12 @@ import { OpenSeatingPlanHandler } from "./plan/application/open-plan.js";
 import { PlaceSeatingBookingsHandler } from "./plan/application/place-bookings.js";
 import { PlanDesk } from "./plan/application/plan-desk.js";
 import { ReleaseSeatingBookingsHandler } from "./plan/application/release-bookings.js";
+import { AddSeatingSpaceHandler } from "./plan/application/add-space.js";
+import { LayOutSeatingSpaceHandler } from "./plan/application/lay-out-space.js";
+import { MoveSeatingSpaceHandler } from "./plan/application/move-space.js";
+import { RemoveSeatingSpaceHandler } from "./plan/application/remove-space.js";
+import { RoomCopier } from "./plan/application/room-copier.js";
+import { SeatingSpacesController } from "./plan/http/seating-spaces.controller.js";
 import { RemoveSeatingTableHandler } from "./plan/application/remove-table.js";
 import { SeatingPlanReader } from "./plan/domain/ports/seating-plan.reader.js";
 import { SeatingPlanRepository } from "./plan/domain/ports/seating-plan.repository.js";
@@ -61,6 +68,7 @@ import { RoomDesk } from "./room/application/room-desk.js";
 import { SeatingRoomReader } from "./room/domain/ports/seating-room.reader.js";
 import { SeatingRoomRepository } from "./room/domain/ports/seating-room.repository.js";
 import { SeatingRoomsController } from "./room/http/seating-rooms.controller.js";
+import { PrismaPlaceSpaces } from "./room/infrastructure/prisma-place-spaces.js";
 import { PrismaSeatingRoomReader } from "./room/infrastructure/prisma-seating-room.reader.js";
 import { PrismaSeatingRoomRepository } from "./room/infrastructure/prisma-seating-room.repository.js";
 import { EraseCelebrationHandler } from "./service/application/erase-celebration.js";
@@ -84,15 +92,43 @@ import { PrismaGuestAllergiesRepository } from "./service/infrastructure/prisma-
 import { PrismaServiceDataEraser } from "./service/infrastructure/prisma-service-data.eraser.js";
 import { PrismaServiceDataReader } from "./service/infrastructure/prisma-service-data.reader.js";
 import { SeatingWalls } from "./shared/application/seating-walls.js";
+import { ArchiveSeatingSetupHandler } from "./setup/application/archive-setup.js";
+import { CorrectSeatingSetupHandler } from "./setup/application/correct-setup.js";
+import { DrawSeatingSetupHandler } from "./setup/application/draw-setup.js";
+import { GetSeatingSetupHandler } from "./setup/application/get-setup.js";
+import { ListSeatingSetupsHandler } from "./setup/application/list-setups.js";
+import { RestoreSeatingSetupHandler } from "./setup/application/restore-setup.js";
+import { SetupDesk } from "./setup/application/setup-desk.js";
+import { SeatingSetupReader } from "./setup/domain/ports/seating-setup.reader.js";
+import { SeatingSetupRepository } from "./setup/domain/ports/seating-setup.repository.js";
+import { SeatingRoomSetupsController } from "./setup/http/seating-room-setups.controller.js";
+import { SeatingSetupsController } from "./setup/http/seating-setups.controller.js";
+import { PrismaSeatingSetupReader } from "./setup/infrastructure/prisma-seating-setup.reader.js";
+import { PrismaSeatingSetupRepository } from "./setup/infrastructure/prisma-seating-setup.repository.js";
+import { AddSeatingTableModelHandler } from "./table-model/application/add-table-model.js";
+import { ArchiveSeatingTableModelHandler } from "./table-model/application/archive-table-model.js";
+import { CorrectSeatingTableModelHandler } from "./table-model/application/correct-table-model.js";
+import { ListSeatingTableModelsHandler } from "./table-model/application/list-table-models.js";
+import { RestoreSeatingTableModelHandler } from "./table-model/application/restore-table-model.js";
+import { TableModelDesk } from "./table-model/application/table-model-desk.js";
+import { TableModelReader } from "./table-model/domain/ports/table-model.reader.js";
+import { TableModelRepository } from "./table-model/domain/ports/table-model.repository.js";
+import { SeatingTableModelsController } from "./table-model/http/seating-table-models.controller.js";
+import { PrismaTableModelReader } from "./table-model/infrastructure/prisma-table-model.reader.js";
+import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-table-model.repository.js";
 
 /**
- * Les salles, les plans et le service. `SeatingApplications`, `SeatingJournal` et
+ * Les salles, leurs mises en place, les plans et le service. `SeatingApplications`, `SeatingJournal` et
  * la liste des allergènes viennent de la racine.
  */
 @Module({
   controllers: [
     SeatingRoomsController,
+    SeatingRoomSetupsController,
+    SeatingSetupsController,
+    SeatingTableModelsController,
     SeatingPlansController,
+    SeatingSpacesController,
     SeatingPlacementsController,
     SeatingServiceController,
     SeatingAllergiesController,
@@ -101,6 +137,11 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
   providers: [
     { provide: SeatingRoomRepository, useClass: PrismaSeatingRoomRepository },
     { provide: SeatingRoomReader, useClass: PrismaSeatingRoomReader },
+    { provide: SeatingSetupRepository, useClass: PrismaSeatingSetupRepository },
+    { provide: SeatingSetupReader, useClass: PrismaSeatingSetupReader },
+    { provide: PlaceSpaces, useClass: PrismaPlaceSpaces },
+    { provide: TableModelRepository, useClass: PrismaTableModelRepository },
+    { provide: TableModelReader, useClass: PrismaTableModelReader },
     { provide: SeatingPlanRepository, useClass: PrismaSeatingPlanRepository },
     { provide: SeatingPlanReader, useClass: PrismaSeatingPlanReader },
     { provide: GuestAllergiesRepository, useClass: PrismaGuestAllergiesRepository },
@@ -134,12 +175,30 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     CorrectSeatingRoomHandler,
     ArchiveSeatingRoomHandler,
     RestoreSeatingRoomHandler,
+    SetupDesk,
+    ListSeatingSetupsHandler,
+    GetSeatingSetupHandler,
+    DrawSeatingSetupHandler,
+    CorrectSeatingSetupHandler,
+    ArchiveSeatingSetupHandler,
+    RestoreSeatingSetupHandler,
+    TableModelDesk,
+    ListSeatingTableModelsHandler,
+    AddSeatingTableModelHandler,
+    CorrectSeatingTableModelHandler,
+    ArchiveSeatingTableModelHandler,
+    RestoreSeatingTableModelHandler,
     GetSeatingPlanHandler,
     OpenSeatingPlanHandler,
     ConfigureSeatingPlanHandler,
     AddSeatingTableHandler,
     ChangeSeatingTableHandler,
     RemoveSeatingTableHandler,
+    RoomCopier,
+    AddSeatingSpaceHandler,
+    LayOutSeatingSpaceHandler,
+    MoveSeatingSpaceHandler,
+    RemoveSeatingSpaceHandler,
     PlaceSeatingBookingsHandler,
     MoveSeatingGuestHandler,
     ReleaseSeatingBookingsHandler,
@@ -157,6 +216,7 @@ import { SeatingWalls } from "./shared/application/seating-walls.js";
     SweepServiceDataHandler,
   ],
   exports: [
+    PlaceSpaces,
     SeatingInvitations,
     SeatingTableReader,
     SeatingGuestAnswers,

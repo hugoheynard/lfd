@@ -4,23 +4,75 @@
 // références opaques de l'application. Chaque table porte le sujet, et chaque
 // requête le met dans son `where`.
 
-/// **Une salle**, réutilisable d'une soirée à l'autre. Un plan en prend une COPIE.
+/// **Une salle**, réutilisable d'une soirée à l'autre : ses murs et son décor. Un plan en
+/// prend une COPIE.
 model SeatingRoom {
-  id         String    @id
-  placeType  String    @map("place_type")
-  placeId    String    @map("place_id")
-  name       String
-  widthCm    Int       @map("width_cm")
-  lengthCm   Int       @map("length_cm")
-  /// Les tables du modèle (`SeatingTableLayout[]`), relues et validées par l'agrégat.
-  tables     Json
+  id            String    @id
+  placeType     String    @map("place_type")
+  placeId       String    @map("place_id")
+  name          String
+  /// Combien de personnes y tiennent en même temps ; nul : pas encore dit.
+  maxAttendance Int?      @map("max_attendance")
+  widthCm       Int       @map("width_cm")
+  lengthCm      Int       @map("length_cm")
+  /// Les portes (`SeatingDoor[]`), relues et validées par l'agrégat.
+  doors         Json      @default("[]")
+  /// Les cloisons (`SeatingPartition[]`).
+  partitions    Json      @default("[]")
+  /// Bars, meubles et zones à garder libres (`SeatingBlock[]`).
+  blocks        Json      @default("[]")
   /// Une salle ne s'efface pas, elle s'archive.
-  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  archivedAt    DateTime? @map("archived_at") @db.Timestamptz(3)
   /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
-  version    Int       @default(1)
+  version       Int       @default(1)
+
+  setups SeatingSetup[]
 
   @@index([placeType, placeId])
   @@map("room")
+  @@schema("seating")
+}
+
+/// **Une mise en place** : des tables posées dans un espace. Un plan en prend une COPIE.
+/// Son nom est unique parmi celles en service de l'espace (index partiel, en SQL).
+model SeatingSetup {
+  id         String    @id
+  roomId     String    @map("room_id")
+  name       String
+  /// `SeatingTableLayout[]`, validées par l'agrégat contre le sol de l'espace.
+  tables     Json
+  /// Elle ne s'efface pas, elle s'archive.
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  version    Int       @default(1)
+
+  room SeatingRoom @relation(fields: [roomId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([roomId])
+  @@map("setup")
+  @@schema("seating")
+}
+
+/// **Un modèle de table**, le mobilier d'un lieu. Une table posée en est une COPIE.
+model SeatingTableModel {
+  id          String    @id
+  placeType   String    @map("place_type")
+  placeId     String    @map("place_id")
+  name        String
+  /// `round` ou `rectangle`.
+  shape       String
+  widthCm     Int       @map("width_cm")
+  lengthCm    Int       @map("length_cm")
+  seats       Int
+  /// `around` ou `facing`.
+  arrangement String
+  /// Combien le lieu en possède ; nul : on ne compte pas.
+  stock       Int?
+  /// Un modèle ne s'efface pas, il s'archive.
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  version     Int       @default(1)
+
+  @@index([placeType, placeId])
+  @@map("table_model")
   @@schema("seating")
 }
 
@@ -28,8 +80,8 @@ model SeatingRoom {
 model SeatingPlan {
   subjectType        String   @map("subject_type")
   subjectId          String   @map("subject_id")
-  widthCm            Int      @map("width_cm")
-  lengthCm           Int      @map("length_cm")
+  /// Les espaces posés, chacun à sa place avec son décor (`SeatingPlanSpaceView[]`).
+  spaces             Json
   /// Les catégories de convives qui s'assoient.
   seatedCategoryIds  String[] @map("seated_category_ids")
   servesMeal         Boolean  @default(false) @map("serves_meal")
@@ -46,18 +98,26 @@ model SeatingPlan {
 }
 
 model SeatingDiningTable {
-  id          String @id
-  subjectType String @map("subject_type")
-  subjectId   String @map("subject_id")
+  id          String  @id
+  subjectType String  @map("subject_type")
+  subjectId   String  @map("subject_id")
   number      Int
   /// `round` ou `rectangle`.
   shape       String
-  xCm         Int    @map("x_cm")
-  yCm         Int    @map("y_cm")
-  widthCm     Int    @map("width_cm")
-  lengthCm    Int    @map("length_cm")
-  rotationDeg Int    @default(0) @map("rotation_deg")
+  xCm         Int     @map("x_cm")
+  yCm         Int     @map("y_cm")
+  widthCm     Int     @map("width_cm")
+  lengthCm    Int     @map("length_cm")
+  rotationDeg Int     @default(0) @map("rotation_deg")
   seats       Int
+  /// `around`, tout autour ; `facing`, sur les deux grands côtés.
+  arrangement String  @default("around")
+  /// Les places de chaque partie (`[[1, 2], [3, 4]]`) ; vide : d'un seul tenant.
+  sections    Json    @default("[]")
+  /// Les places où personne ne s'assoit.
+  closedSeats Int[]   @default([]) @map("closed_seats")
+  /// Le modèle copié : une trace pour compter le stock, sans clé étrangère.
+  modelId     String? @map("model_id")
 
   plan        SeatingPlan             @relation(fields: [subjectType, subjectId], references: [subjectType, subjectId], onDelete: Restrict, onUpdate: Restrict)
   assignments SeatingSeatAssignment[]

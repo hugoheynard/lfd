@@ -1,5 +1,6 @@
 import {
   FOLIE_EVENT_ACCESS_HEADER,
+  type FolieEventAcceptTransferPayload,
   type FolieEventTransferOfferView,
   type FolieEventTransferPayload,
 } from "@lfd/folie-event-contracts";
@@ -39,6 +40,11 @@ const transferSchema = z.strictObject({
   name: z.string().max(400),
   email: z.string().max(320),
 }) satisfies z.ZodType<FolieEventTransferPayload>;
+
+/** Sans corps admis : tant que rien n'est publié, il n'y a rien à cocher. */
+const acceptSchema = z
+  .strictObject({ termsVersionId: z.string().min(1).max(64).nullable().optional() })
+  .nullish() satisfies z.ZodType<FolieEventAcceptTransferPayload | null | undefined>;
 
 function tokenOf(header: string | undefined): string | null {
   const token = header?.trim() ?? "";
@@ -103,9 +109,12 @@ export class PublicTransfersController {
   @Post("transfers/accept")
   @Idempotent("par nature : une offre acceptée ne change plus ; refait, le geste ne fait rien")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async accept(@Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined): Promise<void> {
+  async accept(
+    @Headers(FOLIE_EVENT_ACCESS_HEADER) access: string | undefined,
+    @Body(new ZodBody(acceptSchema)) payload: z.infer<typeof acceptSchema>,
+  ): Promise<void> {
     await this.commands.execute<AcceptTransferCommand, void>(
-      new AcceptTransferCommand(tokenOf(access)),
+      new AcceptTransferCommand(tokenOf(access), payload?.termsVersionId ?? null),
     );
   }
 }

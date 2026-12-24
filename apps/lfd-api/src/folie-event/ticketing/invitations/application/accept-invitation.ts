@@ -16,6 +16,7 @@ import {
 } from "../../offers/domain/offer-errors.js";
 import { OfferRecipient } from "../../offers/domain/offer-recipient.js";
 import { SessionFullError, TicketTypeSoldOutError } from "../../seats/domain/seat-errors.js";
+import { TermsOfUseDesk } from "../../terms/application/terms-of-use-desk.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { InvitationNotFoundError, InvitationOverError } from "../domain/invitation-errors.js";
 import type { OfferLinkSnapshot } from "../domain/offer-link.js";
@@ -28,6 +29,8 @@ export interface AcceptInvitationPayload {
   readonly name: string;
   readonly email: string;
   readonly language: "fr" | "en";
+  /** La version des CGU affichée à côté de la case ; absente : pas cochée. */
+  readonly termsVersionId?: string | null | undefined;
 }
 
 export class AcceptInvitationCommand {
@@ -70,6 +73,7 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
     private readonly seated: SeatedOffer,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
+    private readonly terms: TermsOfUseDesk,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
   ) {}
@@ -77,6 +81,8 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
   /**
    * @throws {InvitationNotFoundError} le jeton n'ouvre rien.
    * @throws {InvitationOverError} plus de place par ce lien, quelle qu'en soit la raison.
+   * @throws {TermsNotAcceptedError} la case des CGU n'est pas cochée.
+   * @throws {TermsChangedError} elles ont changé depuis.
    * @throws {InvalidOfferError} un nom vide ou une adresse illisible.
    */
   async execute({ token, payload }: AcceptInvitationCommand): Promise<void> {
@@ -87,7 +93,9 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
     }
     const recipient = OfferRecipient.of({ ...payload, count: 1 });
     try {
-      await this.uow.run(() => this.claim(linkId, sessionId, recipient));
+      await this.uow.run(() =>
+        this.claim(linkId, sessionId, recipient, payload.termsVersionId ?? null),
+      );
     } catch (error: unknown) {
       if (OVER.some((reason) => error instanceof reason)) {
         throw new InvitationOverError();
@@ -96,7 +104,12 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
     }
   }
 
-  private async claim(linkId: string, sessionId: string, recipient: OfferRecipient): Promise<void> {
+  private async claim(
+    linkId: string,
+    sessionId: string,
+    recipient: OfferRecipient,
+    termsVersionId: string | null,
+  ): Promise<void> {
     const at = this.clock.now();
     const open = await this.sessions.of(sessionId);
     const found = await this.links.load(linkId);
@@ -111,6 +124,7 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
       await this.sendAgain(taken, at);
       return;
     }
+    const terms = await this.terms.accept(termsVersionId, at);
     const { offerIds } = await this.seated.offer({
       eventId: link.eventId,
       sessionId,
@@ -124,7 +138,7 @@ export class AcceptInvitationHandler implements ICommandHandler<AcceptInvitation
     });
     const [offerId] = offerIds;
     if (offerId !== undefined) {
-      await this.links.claim({ linkId, addressPrint, offerId, claimedAt: at });
+      await this.links.claim({ linkId, addressPrint, offerId, claimedAt: at, ...terms });
     }
   }
 

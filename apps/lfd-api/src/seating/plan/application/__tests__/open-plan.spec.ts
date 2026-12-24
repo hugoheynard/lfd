@@ -12,9 +12,15 @@ import {
   ArchivedRoomError,
   SeatingRoomNotFoundError,
 } from "../../../room/domain/errors/room-errors.js";
-import { SeatingRoomReader } from "../../../room/domain/ports/seating-room.reader.js";
+import { SeatingSetup } from "../../../setup/domain/entities/seating-setup.js";
+import {
+  ArchivedSetupError,
+  SeatingSetupNotFoundError,
+} from "../../../setup/domain/errors/setup-errors.js";
 import {
   InMemoryPlans,
+  InMemoryRoomReader,
+  InMemorySetupReader,
   INSIDER,
   OneEveningApplication,
   PLACE,
@@ -26,22 +32,10 @@ import {
   RescheduledPlanToCarryError,
   SeatingPlanAlreadyOpenError,
 } from "../../domain/errors/plan-errors.js";
+import { SetupWithoutSpaceError } from "../../domain/errors/space-errors.js";
 import { SeatingPlanSnapshots } from "../../domain/ports/seating-plan-snapshots.js";
 import { OpenSeatingPlanCommand, OpenSeatingPlanHandler } from "../open-plan.js";
-
-class OneRoomReader extends SeatingRoomReader {
-  constructor(private readonly room: RoomSnapshot) {
-    super();
-  }
-
-  inPlace(): Promise<readonly RoomSnapshot[]> {
-    return Promise.resolve([this.room]);
-  }
-
-  one(id: string): Promise<SeatingRoom | null> {
-    return Promise.resolve(id === this.room.id ? SeatingRoom.rehydrate(this.room) : null);
-  }
-}
+import { RoomCopier } from "../room-copier.js";
 
 /** Seule « ancienne » a un plan. */
 class OldPlan extends SeatingPlanSnapshots {
@@ -58,10 +52,26 @@ class OldPlan extends SeatingPlanSnapshots {
   }
 }
 
-const ROOM = SeatingRoom.draw(
+const DRAWN = SeatingRoom.draw(
   { id: "r1", place: PLACE },
-  { name: "Grande salle", ...FLOOR, tables: [table({ number: 1 }), table({ number: 2 })] },
+  {
+    name: "Grande salle",
+    maxAttendance: null,
+    doors: [],
+    partitions: [],
+    blocks: [],
+    ...FLOOR,
+  },
+);
+const ROOM = DRAWN.toPersistence();
+const DINNER = SeatingSetup.draw(
+  "dinner",
+  { name: "Dîner assis", tables: [table({ number: 1 }), table({ number: 2 })] },
+  { room: DRAWN, inService: [] },
 ).toPersistence();
+/** Archivée, et d'un autre espace : aucune des deux ne se copie. */
+const OLD = { ...DINNER, id: "old", archivedAt: new Date() };
+const ELSEWHERE = { ...DINNER, id: "elsewhere", roomId: "r2" };
 
 function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource[] = []) {
   const application = new OneEveningApplication();
@@ -70,7 +80,10 @@ function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource
   const journal = new RecordingSeatingJournal();
   const handler = new OpenSeatingPlanHandler(
     wallsOf(application),
-    new OneRoomReader({ ...ROOM, ...over }),
+    new RoomCopier(
+      new InMemoryRoomReader(new Map([[ROOM.id, { ...ROOM, ...over }]])),
+      new InMemorySetupReader(new Map([DINNER, OLD, ELSEWHERE].map((setup) => [setup.id, setup]))),
+    ),
     plans,
     new OldPlan(),
     journal,
@@ -82,7 +95,14 @@ function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource
     handler.execute(
       new OpenSeatingPlanCommand(
         SESSION,
-        { roomId: null, widthCm: 500, lengthCm: 600, seatedCategoryIds: ["dinner"], ...opening },
+        {
+          roomId: null,
+          setupId: null,
+          widthCm: 500,
+          lengthCm: 600,
+          seatedCategoryIds: ["dinner"],
+          ...opening,
+        },
         INSIDER,
         click,
       ),
@@ -91,10 +111,22 @@ function scene(over: Partial<RoomSnapshot> = {}, sources: readonly SeatingSource
 }
 
 describe("ouvrir le plan d'une soirée", () => {
-  it("copie la salle, ses tables avec leur propre identifiant", async () => {
+  it("copie la salle et sa mise en place, les tables avec leur propre identifiant", async () => {
     const { plans, journal, open } = scene();
-    await open({ roomId: "r1" });
-    expect(plans.row).toMatchObject(FLOOR);
+    await open({ roomId: "r1", setupId: "dinner" });
+    expect(plans.row).toMatchObject({
+      spaces: [
+        {
+          number: 1,
+          name: "Grande salle",
+          roomId: "r1",
+          setupId: "dinner",
+          xCm: 0,
+          yCm: 0,
+          ...FLOOR,
+        },
+      ],
+    });
     expect(plans.row?.tables.map(({ id, number }) => [id, number])).toEqual([
       ["table_000001", 1],
       ["table_000002", 2],
@@ -102,15 +134,35 @@ describe("ouvrir le plan d'une soirée", () => {
     expect(journal.entries[0]?.payload).toEqual({
       planSubjectType: "session",
       roomId: "r1",
+      setupId: "dinner",
       tableCount: 2,
       seatCount: 16,
     });
   });
 
+  it("copie la salle sans table", async () => {
+    const { plans, open } = scene();
+    await open({ roomId: "r1" });
+    expect(plans.row).toMatchObject({ spaces: [{ roomId: "r1", setupId: null }], tables: [] });
+  });
+
+  it("refuse une mise en place inconnue, d'un autre espace, archivée ou sans espace", async () => {
+    const { plans, open } = scene();
+    const copy = (setupId: string) => open({ roomId: "r1", setupId });
+    await expect(copy("absente")).rejects.toThrow(SeatingSetupNotFoundError);
+    await expect(copy("elsewhere")).rejects.toThrow(SeatingSetupNotFoundError);
+    await expect(copy("old")).rejects.toThrow(ArchivedSetupError);
+    await expect(open({ setupId: "dinner" })).rejects.toThrow(SetupWithoutSpaceError);
+    expect(plans.saves).toBe(0);
+  });
+
   it("sans salle, prend les dimensions demandées et aucune table", async () => {
     const { plans, open } = scene();
     await open({});
-    expect(plans.row).toMatchObject({ widthCm: 500, lengthCm: 600, tables: [] });
+    expect(plans.row).toMatchObject({
+      spaces: [{ name: "", roomId: null, widthCm: 500, lengthCm: 600 }],
+      tables: [],
+    });
   });
 
   it.each<[string, SeatingRef]>([

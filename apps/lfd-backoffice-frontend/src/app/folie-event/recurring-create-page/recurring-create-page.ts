@@ -99,7 +99,7 @@ export class RecurringCreatePage {
     if (!this.canSubmit() || legalEntityId === null || plan === null) {
       return;
     }
-    await this.gesture.run('Le rendez-vous n’a pas pu être créé.', async () => {
+    await this.gesture.run('L’événement récurrent n’a pas pu être créé.', async () => {
       const { id } = await this.api.declare(
         { legalEntityId, ...plan },
         this.intents.keyFor(DECLARE),
@@ -114,7 +114,7 @@ export class RecurringCreatePage {
     this.draft.update((draft) => ({
       ...draft,
       venueId: null,
-      themeIds: [],
+      slots: draft.slots.map((slot) => ({ ...slot, themeIds: [] })),
       payment: { ...draft.payment, account: NO_ACCOUNT },
     }));
     void this.accounts.follow(

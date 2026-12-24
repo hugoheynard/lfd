@@ -12,6 +12,21 @@ export async function assertPosterKnown(
   }
 }
 
+/** Plusieurs affiches, en une seule question. */
+export async function assertPostersKnown(
+  library: PosterLibrary,
+  posterUrls: readonly (string | null | undefined)[],
+): Promise<void> {
+  const urls = [...new Set(posterUrls.map((url) => url?.trim() ?? "").filter((url) => url !== ""))];
+  if (urls.length === 0) {
+    return;
+  }
+  const known = await library.known(urls);
+  if (urls.some((url) => !known.has(url))) {
+    throw new UnknownPosterError();
+  }
+}
+
 /** Chaque logo aussi, en une seule question. */
 export async function assertLogosKnown(
   library: PosterLibrary,

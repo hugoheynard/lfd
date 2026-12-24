@@ -2,20 +2,22 @@ import { describe, expect, it } from 'vitest';
 
 import { recurring } from '../__tests__/fixtures';
 import {
+  incompleteParts,
   NEW_RECURRING,
+  NEW_SLOT,
   NEW_TEMPLATE,
   planOf,
   type RecurringDraft,
   recurringDraftOf,
 } from './recurring-draft';
 
+const SLOT = { ...NEW_SLOT, weekdays: [4], capacity: 150 };
 const COMPLETE: RecurringDraft = {
   ...NEW_RECURRING,
   title: { fr: ' Jeudis ', en: '' },
   venueId: 'v_1',
-  startsOn: '2030-01-03',
-  endsOn: '2030-03-28',
-  capacity: 150,
+  periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
+  slots: [SLOT],
 };
 
 describe('recurring-draft', () => {
@@ -28,11 +30,14 @@ describe('recurring-draft', () => {
     const missing: readonly Partial<RecurringDraft>[] = [
       { title: { fr: '  ', en: 'Thursdays' } },
       { venueId: null },
-      { startsOn: '' },
-      { endsOn: '' },
-      { startTime: '' },
-      { hours: null },
-      { capacity: null },
+      { periods: [] },
+      { periods: [{ startsOn: '2030-01-03', endsOn: '' }] },
+      { exceptions: [{ startsOn: '', endsOn: '2030-01-04' }] },
+      { slots: [] },
+      { slots: [{ ...SLOT, weekdays: [] }] },
+      { slots: [{ ...SLOT, startTime: '' }] },
+      { slots: [{ ...SLOT, endTime: '' }] },
+      { slots: [SLOT, { ...SLOT, capacity: null }] },
       { tickets: [{ ...NEW_TEMPLATE, name: { fr: 'Entrée', en: '' }, price: '12,345' }] },
       { tickets: [{ ...NEW_TEMPLATE, name: { fr: '', en: '' } }] },
       { tickets: [{ ...NEW_TEMPLATE, name: { fr: 'Entrée', en: '' }, maxPerOrder: null }] },
@@ -50,10 +55,8 @@ describe('recurring-draft', () => {
       planOf(
         {
           ...COMPLETE,
-          hours: 4.5,
-          doors: null,
+          slots: [{ ...SLOT, endTime: '22:30', doors: null, themeIds: ['t_1'] }],
           pageDaysBefore: 7,
-          themeIds: ['t_1'],
           tickets: [
             {
               ...NEW_TEMPLATE,
@@ -68,18 +71,30 @@ describe('recurring-draft', () => {
       ),
     ).toEqual({
       title: { fr: 'Jeudis' },
+      posterUrl: null,
+      text: null,
       venueId: 'v_1',
-      startsOn: '2030-01-03',
-      endsOn: '2030-03-28',
+      periods: [{ startsOn: '2030-01-03', endsOn: '2030-03-28' }],
+      exceptions: [],
       everyWeeks: 1,
-      startTime: '18:00',
-      durationMinutes: 270,
-      doorsMinutesBefore: 0,
-      capacity: 150,
+      slots: [
+        {
+          title: null,
+          posterUrl: null,
+          text: null,
+          weekdays: [4],
+          startTime: '18:00',
+          durationMinutes: 270,
+          doorsMinutesBefore: 0,
+          capacity: 150,
+          themeIds: ['t_1'],
+        },
+      ],
       opensMinutesBefore: 10080,
       minimumAge: null,
       entryConditions: null,
-      themeIds: ['t_1'],
+      needsSeatingPlan: false,
+      sellsAfterStart: false,
       ticketTypes: [
         {
           name: { fr: 'Entrée' },
@@ -104,22 +119,66 @@ describe('recurring-draft', () => {
     });
   });
 
+  it('un « sauf » sans dernier jour ne dure qu’un jour, et se relit de même', () => {
+    const plan = planOf(
+      { ...COMPLETE, exceptions: [{ startsOn: '2030-02-07', endsOn: '' }] },
+      null,
+    );
+    const exceptions = [{ startsOn: '2030-02-07', endsOn: '2030-02-07' }];
+    expect(plan?.exceptions).toEqual(exceptions);
+    expect(recurringDraftOf({ ...recurring(), exceptions }).exceptions).toEqual([
+      { startsOn: '2030-02-07', endsOn: '' },
+    ]);
+  });
+
+  it('le nom, le texte et l’affiche d’un créneau font l’aller-retour ; vidés, ils partent à null', () => {
+    const view = recurring();
+    const own = {
+      title: { fr: 'Folie Pump', en: 'Pump' },
+      posterUrl: 'pump.jpg',
+      text: { fr: 'Du muscle.' },
+    };
+    const club = { posterUrl: 'club.jpg', text: { fr: 'Le club.' } };
+    const draft = recurringDraftOf({
+      ...view,
+      ...club,
+      slots: view.slots.map((slot) => ({ ...slot, ...own })),
+    });
+    const plan = planOf(draft, view.payment);
+    expect(plan).toMatchObject({ ...club, slots: [own] });
+    const emptied = draft.slots.map((slot) => ({ ...slot, title: { fr: ' ', en: '' } }));
+    expect(planOf({ ...draft, slots: emptied }, view.payment)?.slots[0]?.title).toBeNull();
+  });
+
   it('recurringDraftOf puis planOf rend le rendez-vous tel qu’il est tenu', () => {
     const view = recurring();
     expect(planOf(recurringDraftOf(view), view.payment)).toEqual({
       title: { fr: 'Jeudis' },
+      posterUrl: null,
+      text: null,
       venueId: 'v_1',
-      startsOn: view.startsOn,
-      endsOn: view.endsOn,
+      periods: view.periods,
+      exceptions: [],
       everyWeeks: 1,
-      startTime: '22:00',
-      durationMinutes: 300,
-      doorsMinutesBefore: 30,
-      capacity: 150,
+      slots: [
+        {
+          id: 'slot_1',
+          title: null,
+          posterUrl: null,
+          text: null,
+          weekdays: [4],
+          startTime: '22:00',
+          durationMinutes: 300,
+          doorsMinutesBefore: 30,
+          capacity: 150,
+          themeIds: ['t_1'],
+        },
+      ],
       opensMinutesBefore: 20160,
       minimumAge: null,
       entryConditions: null,
-      themeIds: ['t_1'],
+      needsSeatingPlan: false,
+      sellsAfterStart: false,
       ticketTypes: [
         {
           id: 'tt_1',
@@ -165,5 +224,12 @@ describe('recurring-draft', () => {
       cardAccount: 'compte-a',
       paymentMethods: ['card'],
     });
+  });
+
+  it('dit dans quel onglet il manque quelque chose', () => {
+    expect([...incompleteParts(COMPLETE, null)]).toEqual([]);
+    expect([...incompleteParts(NEW_RECURRING, null)]).toEqual(['evenement', 'creneaux']);
+    const unnamed = { ...COMPLETE, tickets: [NEW_TEMPLATE] };
+    expect([...incompleteParts(unnamed, null)]).toEqual(['billetterie']);
   });
 });

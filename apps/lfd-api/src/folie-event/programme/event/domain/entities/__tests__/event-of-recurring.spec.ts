@@ -1,3 +1,4 @@
+import { CANNOT_SELL } from "./sale-readiness-fixtures.js";
 import {
   DateNotRewritableError,
   DateOfRecurringEventError,
@@ -15,7 +16,7 @@ import { DEFAULT_PAYMENT } from "../event-payment.js";
  */
 const START = new Date("2026-12-17T17:00:00.000Z");
 const END = new Date("2026-12-17T21:00:00.000Z");
-const ORIGIN = { recurringEventId: "r1", day: "2026-12-17" };
+const ORIGIN = { recurringEventId: "r1", slotId: "s1", day: "2026-12-17" };
 const DISCO = { themeId: "disco", posterUrl: "disco.png", text: { fr: "Venez en disco" } };
 const KEEP = { evenIfEdited: false };
 const FORCE = { evenIfEdited: true };
@@ -28,6 +29,8 @@ function content(prefix: string, capacity = 500): EventContent {
       posterUrl: "jeudi.png",
       minimumAge: null,
       entryConditions: null,
+      needsSeatingPlan: false,
+      sellsAfterStart: false,
       slug: `${prefix}-slug`,
       opensAt: null,
       venueId: "v1",
@@ -80,7 +83,7 @@ describe("Event — une date de rendez-vous", () => {
     expect(event.toPersistence().origin?.handEdited).toBe(false);
     expect(edited().toPersistence().origin?.handEdited).toBe(true);
     const lines = date();
-    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE, []);
+    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE, CANNOT_SELL);
     expect(lines.toPersistence().origin?.handEdited).toBe(true);
   });
 

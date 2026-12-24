@@ -50,6 +50,8 @@ export function openSession(over: Partial<OpenSession> = {}): OpenSession {
     title: { fr: "Années 80" },
     status: "published",
     opensAt: null,
+    soldOut: false,
+    salesEndAt: over.session?.startsAt ?? STARTS,
     session: { id: "s1", doorsAt: STARTS, startsAt: STARTS, endsAt: STARTS, capacity: 10 },
     ticketTypes: [TICKET_TYPE],
     venueName: "La Terrasse",
@@ -73,6 +75,8 @@ export function publishedEvent(): PublishedEvent {
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    sellsAfterStart: false,
+    soldOut: open.soldOut,
     partnerLogos: [],
     venue: {
       name: "La Terrasse",

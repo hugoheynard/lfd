@@ -1,8 +1,9 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { choiceOf, EventChoiceReader } from "../../event/application/event-choices.js";
+import { NO_LOOK, shownLook } from "../domain/entities/recurring-look.js";
 import { RECURRING_FACTS } from "../domain/recurring-facts.js";
-import { RecurringDesk, recurringFact, type DayTarget } from "./recurring-support.js";
+import { dayFacts, RecurringDesk, recurringFact, type DayTarget } from "./recurring-support.js";
 
 export class ChooseDayThemeCommand {
   constructor(
@@ -23,21 +24,23 @@ export class ChooseDayThemeHandler implements ICommandHandler<ChooseDayThemeComm
   ) {}
 
   execute({ target, themeId, evenIfEdited }: ChooseDayThemeCommand): Promise<void> {
-    const { day } = target;
+    const { at } = target;
     return this.desk.changeDay(target, async ({ recurring, date, seen, scope }) => {
       const theme = await this.choices.theme(themeId, scope);
-      const chosen = recurring.imposeTheme(day, choiceOf(theme), seen);
-      const next = recurring.planned(day).themeId;
+      const chosen = recurring.imposeTheme(at, choiceOf(theme), seen);
+      const next = recurring.planned(at).themeId;
       const themeOf = await this.desk.themesOf([next], scope);
-      const copied = date?.takeTheme(themeOf(next), { evenIfEdited }) ?? false;
+      const slot = recurring.slot(at.slotId);
+      const look = shownLook(themeOf(next), slot ?? NO_LOOK, recurring.settings);
+      const copied = date?.takeTheme(look, { evenIfEdited }) ?? false;
       if (!chosen && !copied) {
         return null;
       }
       if (!chosen) {
-        recurring.assertChangeable(day, seen);
+        recurring.assertChangeable(at.day, seen);
       }
       return recurringFact(recurring, RECURRING_FACTS.dayThemeChosen, {
-        day,
+        ...dayFacts(recurring, at),
         theme: theme?.name ?? null,
         number: date?.number ?? null,
       });

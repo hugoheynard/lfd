@@ -1,4 +1,4 @@
-<fold-page-layout icon="planning" title="Les rendez-vous" separator>
+<fold-page-layout icon="planning" title="Les événements récurrents" separator>
   <p description>
     « Tous les jeudis à 18 h, de décembre à avril » : réglez-le une fois, puis préparez toutes les
     dates d’un geste.
@@ -13,17 +13,17 @@
         routerLink="/folie-event/rendez-vous/nouveau"
         data-create
       >
-        Nouveau rendez-vous
+        Nouvel événement récurrent
       </a>
     </div>
   }
 
   @switch (state()) {
     @case ('loading') {
-      <fold-loading message="Chargement des rendez-vous…" />
+      <fold-loading message="Chargement des événements récurrents…" />
     }
     @case ('error') {
-      <fold-empty-state tone="alert" title="Impossible de charger les rendez-vous">
+      <fold-empty-state tone="alert" title="Impossible de charger les événements récurrents">
         <button foldButton (click)="reload()">Réessayer</button>
       </fold-empty-state>
     }
@@ -37,22 +37,20 @@
       } @else if (rows().length === 0) {
         <fold-empty-state
           icon="planning"
-          title="Aucun rendez-vous"
-          subtitle="Créez-en un pour une soirée qui revient. Il vous faut d’abord un lieu."
+          title="Aucun événement récurrent"
+          subtitle="Créez-en un pour un cours ou une soirée qui revient. Il vous faut d’abord un lieu."
         />
       } @else {
-        <fold-card>
-          <fold-data-table
-            caption="Rendez-vous"
-            narrowLayout="cards"
-            zebra
-            clickable
-            [columns]="columns()"
-            [rows]="rows()"
-            [rowKey]="rowKey"
-            (rowClick)="open($event)"
-          />
-        </fold-card>
+        <fold-data-table
+          caption="Événements récurrents"
+          narrowLayout="cards"
+          zebra
+          clickable
+          [columns]="columns()"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+          (rowClick)="open($event)"
+        />
       }
     }
   }

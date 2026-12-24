@@ -1,3 +1,4 @@
+import { DASHBOARD_CONTROLLERS, DASHBOARD_PROVIDERS } from "./dashboard/dashboard-providers.js";
 import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
@@ -75,6 +76,9 @@ import {
   PrismaSeatStock,
 } from "./seats/infrastructure/prisma-seat-stock.js";
 import { GetSelectionHandler } from "./selection/application/get-selection.js";
+import { AcceptTermsHandler } from "./selection/application/accept-terms.js";
+import { SalesTermsDesk } from "./terms/application/sales-terms-desk.js";
+import { TermsOfUseDesk } from "./terms/application/terms-of-use-desk.js";
 import { GiveBillingHandler } from "./selection/application/give-billing.js";
 import { HoldSeatsHandler } from "./selection/application/hold-seats.js";
 import { OpenSelectionHandler } from "./selection/application/open-selection.js";
@@ -180,6 +184,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...REFUND_CONTROLLERS,
     ...INVOICE_CONTROLLERS,
     ...REPORT_CONTROLLERS,
+    ...DASHBOARD_CONTROLLERS,
     ...FISCAL_EXPORT_CONTROLLERS,
     ...LEDGER_CONTROLLERS,
     ...TICKET_TRANSFER_CONTROLLERS,
@@ -254,12 +259,16 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     HoldSeatsHandler,
     ReleaseHoldHandler,
     GiveBillingHandler,
+    AcceptTermsHandler,
+    SalesTermsDesk,
+    TermsOfUseDesk,
     GetSelectionHandler,
     SweepExpiredSelectionsHandler,
     ...PURCHASE_PROVIDERS,
     ...REFUND_PROVIDERS,
     ...INVOICE_PROVIDERS,
     ...REPORT_PROVIDERS,
+    ...DASHBOARD_PROVIDERS,
     ...FISCAL_EXPORT_PROVIDERS,
     ...LEDGER_PROVIDERS,
     ...PROMO_PROVIDERS,

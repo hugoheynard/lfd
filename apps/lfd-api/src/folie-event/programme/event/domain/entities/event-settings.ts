@@ -4,10 +4,12 @@ import type { ResaleSettings } from "../value-objects/resale-settings.js";
 import type { TransferRules } from "../value-objects/transfer-rules.js";
 import {
   buyerRefundSet,
+  featuredSet,
   offerQuotaSet,
   partnerLogosSet,
   resaleSettingsSet,
   sibilSet,
+  soldOutSet,
   transferRulesSet,
 } from "./event-editing.js";
 import { EventFacets } from "./event-facets.js";
@@ -66,6 +68,16 @@ export abstract class EventSettings extends EventFacets {
    */
   setReportsToSibil(value: boolean, seenVersion: number): boolean {
     return this.follow(sibilSet(this.state, value, seenVersion, this.title));
+  }
+
+  /** Met l'événement en avant ; mêmes conditions. `false` : c'était déjà ce réglage. */
+  setFeatured(value: boolean, seenVersion: number): boolean {
+    return this.follow(featuredSet(this.state, value, seenVersion, this.title));
+  }
+
+  /** Le déclare complet, ou le rouvre ; mêmes conditions. `false` : c'était déjà ce réglage. */
+  setSoldOut(value: boolean, seenVersion: number): boolean {
+    return this.follow(soldOutSet(this.state, value, seenVersion, this.title));
   }
 
   /**

@@ -4,6 +4,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { PurchaseReader } from "../domain/ports/purchase.reader.js";
 import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import { Purchase, type PurchaseSnapshot } from "../domain/purchase.js";
+import { termsColumns } from "../../terms/infrastructure/terms-columns.js";
 import { purchaseRowOf, purchaseSnapshotOf } from "./purchase.mapper.js";
 
 @Injectable()
@@ -31,7 +32,7 @@ export class PrismaPurchaseRepository extends PurchaseRepository {
     return row === null ? null : Purchase.restore(purchaseSnapshotOf(row));
   }
 
-  /** Les colonnes qui bougent ; le total et le compte ne bougent que sans paiement rattaché (`reprice`). */
+  /** Les colonnes qui bougent ; le total, le compte et les conditions ne bougent que sans paiement rattaché (`reprice`). */
   async save(purchase: Purchase): Promise<void> {
     const { id, legalEntityId, ...row } = purchase.snapshot();
     await this.prisma.folieEventPurchase.updateMany({
@@ -45,6 +46,7 @@ export class PrismaPurchaseRepository extends PurchaseRepository {
         paidAt: row.paidAt,
         refundedByHandBy: row.refundedByHandBy,
         refundedByHandAt: row.refundedByHandAt,
+        ...termsColumns(row.terms),
       },
     });
   }

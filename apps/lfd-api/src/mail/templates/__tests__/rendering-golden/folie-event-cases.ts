@@ -33,6 +33,7 @@ export const FOLIE_EVENT_CASES: Pick<
       tickets: [TICKET, { code: "EFGH6789", ticketTypeName: "Entrée", qr: "billet.deux" }],
       ticketsUrl: URL,
       paid: false,
+      termsUrl: "https://exemple.invalid/textes/EXEMPLE",
       locale: "fr",
     },
     paidWithoutLink: {

@@ -318,6 +318,7 @@ describe("ListMyTicketsHandler — mes billets", () => {
     email: "ana@example.fr",
     holderName: "Ana",
     language: "fr",
+    acceptedTermsVersionId: null,
     tickets: [ticket("tk2").snapshot(), cancelled.snapshot()],
   };
 

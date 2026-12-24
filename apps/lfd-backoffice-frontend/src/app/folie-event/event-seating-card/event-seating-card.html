@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Le plan de table"
-      subtitle="Un plan par séance : la salle, ses tables, et qui s’assoit où."
+      subtitle="Un plan par séance : l’espace, ses tables, et qui s’assoit où."
     />
     <ul class="sessions">
       @for (session of sessions(); track session.id) {
@@ -13,6 +13,7 @@
             foldButton
             emphasis="outline"
             [routerLink]="session.link"
+            queryParamsHandling="preserve"
             [attr.aria-label]="'Plan de table du ' + session.label"
             data-seating
           >

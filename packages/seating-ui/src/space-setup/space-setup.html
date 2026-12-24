@@ -1,0 +1,22 @@
+<fold-listbox
+  label="Mise en place"
+  placeholder="Les tables déjà posées"
+  [hint]="hint()"
+  [disabled]="occupied() || busy()"
+  [options]="options()"
+  [value]="chosen()"
+  (selectionChange)="chosen.set($event)"
+  data-space-setup
+/>
+<fold-inline-confirm intent="warning" [loading]="busy()" (confirmed)="layOut()">
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    [disabled]="!canLayOut()"
+    data-lay-out
+  >
+    Changer la mise en place
+  </button>
+</fold-inline-confirm>

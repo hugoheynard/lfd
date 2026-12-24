@@ -59,6 +59,41 @@ describe('SeatingFloor', () => {
     expect(moved).toHaveBeenLastCalledWith({ key: 'b', xCm: 925, yCm: 500 });
   });
 
+  it('près d’un alignement, la table s’y pose ; repère et cotes se montrent le temps du geste', async () => {
+    const { root, send, moved } = await render('draw');
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', pointer('pointermove', 694, 200));
+    expect(root.querySelector('[data-guide]')).not.toBeNull();
+    // Du mur du haut, puis de la table 2 en dessous.
+    expect(root.querySelectorAll('[data-measure]')).toHaveLength(4);
+    await send('.canvas', pointer('pointerup', 694, 200));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'a', xCm: 700, yCm: 200 });
+    expect(root.querySelector('[data-guide]')).toBeNull();
+  });
+
+  it('⌘ tenu coupe l’aimant', async () => {
+    const { root, send, moved } = await render('draw');
+    const free = (type: 'pointermove' | 'pointerup') =>
+      Object.defineProperty(pointer(type, 694, 200), 'metaKey', { value: true });
+    await send('[data-table="1"]', pointer('pointerdown', 200, 200));
+    await send('.canvas', free('pointermove'));
+    expect(root.querySelector('[data-guide]')).toBeNull();
+    await send('.canvas', free('pointerup'));
+    expect(moved).toHaveBeenLastCalledWith({ key: 'a', xCm: 695, yCm: 200 });
+  });
+
+  it('les cotes suivent la table choisie en dessinant, jamais en plaçant', async () => {
+    const drawing = await render('draw');
+    drawing.fixture.componentRef.setInput('selectedKey', 'a');
+    await drawing.fixture.whenStable();
+    expect(drawing.root.querySelector('[data-measure]')?.textContent).toContain('1,25 m');
+    TestBed.resetTestingModule();
+    const placing = await render('place');
+    placing.fixture.componentRef.setInput('selectedKey', 'a');
+    await placing.fixture.whenStable();
+    expect(placing.root.querySelector('[data-measure]')).toBeNull();
+  });
+
   it('un clic choisit sans déplacer ; un geste interrompu n’envoie rien', async () => {
     const { send, moved, selected } = await render('draw');
     await send('[data-table="1"]', pointer('pointerdown', 200, 200));
@@ -91,6 +126,7 @@ describe('SeatingFloor', () => {
       guestRef: 'g_1',
       tableKey: 'b',
       seatNumber: 1,
+      sectionNumber: null,
     });
   });
 
@@ -129,6 +165,23 @@ describe('SeatingFloor', () => {
     );
   });
 
+  it('se dézoome sous 100 %, jusqu’à 25 %', async () => {
+    const { fixture, root } = await render('draw');
+    const wider = (): HTMLButtonElement => {
+      const button = root.querySelector<HTMLButtonElement>('.tools button');
+      if (button === null) throw new Error('le bouton « Voir plus petit » manque');
+      return button;
+    };
+    const seen: string[] = [];
+    while (!wider().disabled && seen.length < 10) {
+      wider().click();
+      await fixture.whenStable();
+      seen.push(root.querySelector('.zoom')?.textContent.trim() ?? '');
+    }
+    expect(seen).toEqual(['75 %', '50 %', '25 %']);
+    expect(root.querySelector<SVGElement>('.canvas')?.style.inlineSize).toBe('25%');
+  });
+
   it('au doigt, s’ouvre au zoom où une chaise fait 44 pixels', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     vi.stubGlobal(
@@ -153,5 +206,69 @@ describe('SeatingFloor', () => {
     fixture.componentRef.setInput('tables', [...TABLES]);
     await fixture.whenStable();
     expect(pick(root, '[data-table="1"]').getAttribute('transform')).toContain('200 200');
+  });
+
+  it('avec Alt, on promène une copie : l’originale ne bouge pas', async () => {
+    const { floor, root, send, moved, selected } = await render('draw');
+    const copied = vi.fn();
+    floor.duplicateAsked.subscribe(copied);
+    const alt = (type: Parameters<typeof pointer>[0], x: number, y: number): Event =>
+      Object.defineProperty(pointer(type, x, y), 'altKey', { value: true });
+    await send('[data-table="1"]', alt('pointerdown', 200, 200));
+    await send('.canvas', alt('pointermove', 400, 300));
+    expect(root.querySelector('.canvas')?.classList.contains('copying')).toBe(true);
+    expect(root.querySelector('[data-copy]')).not.toBeNull();
+    await send('.canvas', alt('pointerup', 400, 300));
+    expect(copied).toHaveBeenCalledExactlyOnceWith({ key: 'a', at: { xCm: 400, yCm: 300 } });
+    expect(root.querySelector('[data-copy]')).toBeNull();
+    // Le clic qui finit le geste ne revient pas à l'originale.
+    await send('[data-table="1"]', new MouseEvent('click', { bubbles: true, altKey: true }));
+    expect(moved).not.toHaveBeenCalled();
+    expect(selected).not.toHaveBeenCalled();
+    // Sans glisser : la copie se pose à côté.
+    await send('[data-table="1"]', alt('pointerdown', 200, 200));
+    await send('.canvas', alt('pointerup', 200, 200));
+    expect(copied).toHaveBeenLastCalledWith({ key: 'a', at: null });
+  });
+
+  it('au doigt, un appui long copie ; bouger avant l’annule', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { floor, root } = await render('draw');
+    const copied = vi.fn();
+    floor.duplicateAsked.subscribe(copied);
+    const touch = (type: Parameters<typeof pointer>[0], x: number): Event =>
+      pointer(type, x, 200, 'touch');
+    pick(root, '[data-table="1"]').dispatchEvent(touch('pointerdown', 200));
+    pick(root, '.canvas').dispatchEvent(touch('pointermove', 260));
+    vi.advanceTimersByTime(700);
+    expect(copied).not.toHaveBeenCalled();
+    pick(root, '.canvas').dispatchEvent(touch('pointercancel', 260));
+    pick(root, '[data-table="1"]').dispatchEvent(touch('pointerdown', 200));
+    vi.advanceTimersByTime(700);
+    expect(copied).toHaveBeenCalledExactlyOnceWith({ key: 'a', at: null });
+    vi.useRealTimers();
+  });
+
+  it('une table découpée montre ses parties, par leur lettre et leur couleur', async () => {
+    const { fixture, root } = await render('place');
+    const cut = {
+      ...layout(410, {
+        sections: [
+          [1, 2],
+          [3, 4],
+        ],
+      }),
+      key: 'a',
+    };
+    fixture.componentRef.setInput('tables', [cut]);
+    await fixture.whenStable();
+    const names = [...root.querySelectorAll('.table .number')].map((text) =>
+      text.textContent.trim(),
+    );
+    expect(names).toEqual(['410 A', '410 B']);
+    expect(pick(root, '[data-seat="410-3"]').getAttribute('data-section')).toBe('2');
+    expect(pick(root, '[data-table="410"]').getAttribute('aria-label')).toContain(
+      'découpée en 2 parties',
+    );
   });
 });

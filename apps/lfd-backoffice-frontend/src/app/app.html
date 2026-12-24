@@ -601,6 +601,17 @@
         @if (canSeeFolieEvent()) {
           <a
             fold-menu-item
+            icon="home"
+            label="La semaine"
+            routerLink="/folie-event"
+            routerLinkActive
+            #feWeekRla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [active]="feWeekRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
             icon="calendar"
             label="Événements"
             routerLink="/folie-event/evenements"
@@ -612,7 +623,7 @@
           <a
             fold-menu-item
             icon="planning"
-            label="Rendez-vous"
+            label="Événements récurrents"
             routerLink="/folie-event/rendez-vous"
             routerLinkActive
             #feRecurringRla="routerLinkActive"
@@ -649,6 +660,18 @@
             routerLinkActive
             #feCompaniesRla="routerLinkActive"
             [active]="feCompaniesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventLegal()) {
+          <a
+            fold-menu-item
+            icon="shield"
+            label="Textes légaux"
+            routerLink="/folie-event/legal"
+            routerLinkActive
+            #feLegalRla="routerLinkActive"
+            [active]="feLegalRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -967,7 +990,23 @@
            dans le texte serait lu à voix haute entre deux mots par un lecteur
            d'écran. -->
       <p class="app-wordmark">
-        <a class="app-brand" routerLink="/" aria-label="LFC Pro — accueil">LFC PRO</a>
+        <a
+          class="app-brand"
+          [class.app-brand-wide]="inFolieEvents()"
+          routerLink="/"
+          aria-label="LFC Pro — accueil"
+          >LFC PRO</a
+        >
+        <!-- Au téléphone, l'espace Folie Events porte son nom, et y ramène. -->
+        @if (inFolieEvents()) {
+          <a
+            class="app-brand app-brand-short"
+            [routerLink]="folieEventEntry()"
+            aria-label="Folie Events — accueil"
+            data-brand-short
+            >FE</a
+          >
+        }
         @if (headerName(); as name) {
           <span class="app-page">{{ name }}</span>
         }
@@ -1573,6 +1612,17 @@
         @if (canSeeFolieEvent()) {
           <a
             fold-nav-tile
+            icon="home"
+            label="La semaine"
+            routerLink="/folie-event"
+            routerLinkActive
+            #feWeekTile="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [active]="feWeekTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
             icon="calendar"
             label="Événements"
             routerLink="/folie-event/evenements"
@@ -1584,7 +1634,7 @@
           <a
             fold-nav-tile
             icon="planning"
-            label="Rendez-vous"
+            label="Événements récurrents"
             routerLink="/folie-event/rendez-vous"
             routerLinkActive
             #feRecurringTile="routerLinkActive"
@@ -1621,6 +1671,18 @@
             routerLinkActive
             #feCompaniesTile="routerLinkActive"
             [active]="feCompaniesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventLegal()) {
+          <a
+            fold-nav-tile
+            icon="shield"
+            label="Textes légaux"
+            routerLink="/folie-event/legal"
+            routerLinkActive
+            #feLegalTile="routerLinkActive"
+            [active]="feLegalTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

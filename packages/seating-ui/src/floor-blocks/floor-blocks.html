@@ -1,0 +1,124 @@
+<svg:defs>
+  <svg:pattern [attr.id]="textureId('dots')" width="24" height="24" patternUnits="userSpaceOnUse">
+    <svg:circle class="ink dot" cx="12" cy="12" r="3.5" />
+  </svg:pattern>
+  <svg:pattern
+    [attr.id]="textureId('stripes')"
+    width="20"
+    height="20"
+    patternUnits="userSpaceOnUse"
+  >
+    <svg:path class="ink" d="M10 0V20" />
+  </svg:pattern>
+  <svg:pattern
+    [attr.id]="textureId('hatching')"
+    width="20"
+    height="20"
+    patternUnits="userSpaceOnUse"
+    patternTransform="rotate(45)"
+  >
+    <svg:path class="ink" d="M10 0V20" />
+  </svg:pattern>
+  <svg:pattern [attr.id]="textureId('grid')" width="24" height="24" patternUnits="userSpaceOnUse">
+    <svg:path class="ink" d="M12 0V24M0 12H24" />
+  </svg:pattern>
+</svg:defs>
+@for (item of drawn(); track item.block.number) {
+<svg:g
+  class="block"
+  [class.zone]="item.block.kind === 'zone'"
+  [class.bar]="item.block.kind === 'bar'"
+  [class.closed]="item.block.kind === 'closed'"
+  [class.selected]="item.block.number === selectedNumber()"
+  [class.movable]="editable()"
+  [attr.role]="editable() ? 'button' : 'img'"
+  [attr.tabindex]="editable() ? 0 : null"
+  [attr.aria-label]="item.label"
+  [attr.aria-pressed]="editable() ? item.block.number === selectedNumber() : null"
+  [attr.transform]="item.transform"
+  (pointerdown)="grab($event, item.block)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (dblclick)="editable() && outlineAsked.emit(item.block)"
+  (keydown)="pressKey($event, item.block)"
+  [attr.data-block]="item.block.number"
+>
+  <svg:path class="body" [attr.d]="item.path" />
+  @if (item.block.texture !== "plain") {
+  <svg:path
+    class="texture"
+    [attr.d]="item.path"
+    [attr.fill]="'url(#' + textureId(item.block.texture) + ')'"
+  />
+  }
+  <svg:text dy="0.35em" [attr.font-size]="item.size" [attr.transform]="item.textTransform">
+    {{ item.name }}
+  </svg:text>
+</svg:g>
+} @if (ghost(); as coming) {
+<svg:g class="ghost" aria-hidden="true" [attr.transform]="coming.transform" data-block-preview>
+  <svg:path [attr.d]="coming.path" />
+</svg:g>
+}
+<svg:g lfdFloorGuides [guides]="guides()" [measures]="measures()" [labelSize]="labelSize()" />
+@if (handles(); as held) {
+<svg:g aria-hidden="true">
+  <svg:line
+    class="stem"
+    [attr.x1]="held.top.xCm"
+    [attr.y1]="held.top.yCm"
+    [attr.x2]="held.turn.xCm"
+    [attr.y2]="held.turn.yCm"
+  />
+  <svg:circle
+    class="handle turn"
+    [attr.cx]="held.turn.xCm"
+    [attr.cy]="held.turn.yCm"
+    [attr.r]="handleRadius()"
+    (pointerdown)="grab($event, held.block, 'turn')"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    data-turn
+  />
+  @for (bend of held.bends; track bend.side) {
+  <svg:circle
+    class="handle turn"
+    [attr.cx]="bend.at.xCm"
+    [attr.cy]="bend.at.yCm"
+    [attr.r]="handleRadius()"
+    (pointerdown)="grab($event, held.block, bend.side)"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    [attr.data-bend]="bend.side"
+  />
+  } @for (item of held.corners; track item.key) {
+  <svg:circle
+    class="handle"
+    [attr.cx]="item.at.xCm"
+    [attr.cy]="item.at.yCm"
+    [attr.r]="handleRadius()"
+    (pointerdown)="grab($event, held.block, item.corner)"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    [attr.data-corner]="item.key"
+  />
+  }
+</svg:g>
+} @if (outlinedBlock(); as held) {
+<svg:g
+  lfdOutlineEditor
+  [block]="held"
+  [room]="room()"
+  [selectedNode]="selectedNode()"
+  [pointAt]="pointAt()"
+  [magnetFor]="magnetFor()"
+  [labelSize]="labelSize()"
+  (nodeSelected)="nodeSelected.emit($event)"
+  (blockDragged)="blockDragged.emit($event)"
+  (blockMoved)="blockMoved.emit($event)"
+/>
+}

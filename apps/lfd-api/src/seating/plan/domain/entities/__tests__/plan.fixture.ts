@@ -20,11 +20,22 @@ export function booking(ref: string, count: number, categoryId = DINNER): Seatin
   };
 }
 
+/** Un espace vide de 10 m sur 10 m. */
+export const SPACE = {
+  name: "Grande salle",
+  roomId: "r1",
+  setupId: "dinner",
+  ...FLOOR,
+  doors: [],
+  partitions: [],
+  blocks: [],
+};
+
 /** Deux tables de 4 et une de 8, personne d'assis. */
 export function snapshot(over: Partial<PlanSnapshot> = {}): PlanSnapshot {
   return {
     subject: SUBJECT,
-    ...FLOOR,
+    spaces: [{ number: 1, xCm: 0, yCm: 0, ...SPACE }],
     seatedCategoryIds: [DINNER],
     servesMeal: false,
     guestDeadlineHours: 48,

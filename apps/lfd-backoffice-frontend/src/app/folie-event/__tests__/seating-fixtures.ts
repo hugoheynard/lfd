@@ -6,13 +6,17 @@ import type {
   SeatingPartyRequestView,
   SeatingPartyView,
   SeatingPlanLookupView,
+  SeatingPlanSpaceView,
   SeatingPlanSourceView,
   SeatingPlanTableView,
   SeatingPlanView,
+  SeatingRoomSetupView,
   SeatingRoomView,
   SeatingServiceGuestView,
   SeatingServiceSheetView,
+  SeatingSetupView,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { vi } from 'vitest';
@@ -30,20 +34,54 @@ export function layout(
     lengthCm: 150,
     rotationDeg: 0,
     seats: 4,
+    arrangement: 'around',
+    sections: [],
+    closedSeats: [],
+    modelId: null,
     ...change,
   };
+}
+
+/** Une mise en place, telle que son espace la montre. */
+export function roomSetup(change: Partial<SeatingRoomSetupView> = {}): SeatingRoomSetupView {
+  return { id: 'setup_1', name: 'Dîner assis', tables: [layout(1)], ...change };
+}
+
+export function setup(change: Partial<SeatingSetupView> = {}): SeatingSetupView {
+  return { ...roomSetup(), roomId: 'room_1', archived: false, version: 5, ...change };
 }
 
 export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
   return {
     id: 'room_1',
     place: { type: 'folie_event_venue', id: 'v_1' },
-    name: 'Grande salle',
+    name: 'Folie Ground',
+    maxAttendance: 120,
     widthCm: 1000,
     lengthCm: 800,
-    tables: [layout(1)],
+    doors: [],
+    partitions: [],
+    blocks: [],
+    setups: [roomSetup()],
     archived: false,
     version: 3,
+    ...change,
+  };
+}
+
+export function tableModel(change: Partial<SeatingTableModelView> = {}): SeatingTableModelView {
+  return {
+    id: 'model_1',
+    place: { type: 'folie_event_venue', id: 'v_1' },
+    name: 'Banquet',
+    stock: 12,
+    shape: 'rectangle',
+    widthCm: 240,
+    lengthCm: 80,
+    seats: 8,
+    arrangement: 'facing',
+    archived: false,
+    version: 2,
     ...change,
   };
 }
@@ -75,6 +113,27 @@ export function party(
   return { id: 'p_1', locked: false, bookingRefs, scattered: false, ...change };
 }
 
+/** Un espace nu de 10 m sur 8 m, à l'origine. */
+export function space(
+  number: number,
+  change: Partial<SeatingPlanSpaceView> = {},
+): SeatingPlanSpaceView {
+  return {
+    number,
+    name: `Espace ${number}`,
+    roomId: `room_${number}`,
+    setupId: null,
+    xCm: 0,
+    yCm: 0,
+    widthCm: 1000,
+    lengthCm: 800,
+    doors: [],
+    partitions: [],
+    blocks: [],
+    ...change,
+  };
+}
+
 /** Un plan cohérent : les chaises et les comptes se lisent des réservations. */
 export function plan(
   bookings: readonly SeatingBookingView[],
@@ -97,8 +156,7 @@ export function plan(
     subject: { type: 'folie_event_session', id: 's_1' },
     label: 'Soirée du jeudi',
     place: { type: 'folie_event_venue', id: 'v_1' },
-    widthCm: 1000,
-    lengthCm: 800,
+    spaces: [space(1)],
     categories: [
       { id: 'dinner', name: 'Dîner' },
       { id: 'entry', name: 'Entrée seule' },
@@ -195,7 +253,7 @@ export function serviceSheet(
     fingerprint: 'f1',
     servesMeal: true,
     allergiesVisible: true,
-    tables: [{ tableId: 't_1', number: 7, guests, celebrations: [] }],
+    tables: [{ tableId: 't_1', number: 7, spaceName: null, guests, celebrations: [] }],
     unseated: [],
     unseatedCelebrations: [],
     totals: [],
@@ -228,9 +286,9 @@ export function panelRef() {
 }
 
 /** Un pixel vaut un centimètre, et le coin de la salle est en (0, 0) : l'air autour fait 60. */
-export function layOutFloor(widthCm = 1000, lengthCm = 800): void {
+export function layOutFloor(widthCm = 1000, lengthCm = 800, air = 60): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(-60, -60, widthCm + 120, lengthCm + 120),
+    new DOMRect(-air, -air, widthCm + 2 * air, lengthCm + 2 * air),
   );
 }
 

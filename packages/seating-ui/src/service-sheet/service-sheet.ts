@@ -21,6 +21,7 @@ import {
   guestsOf,
   offListCount,
   readingLabel,
+  tableSubtitle,
   unansweredLabel,
 } from "../model/service-sheet";
 import { ServiceGuestLine } from "../service-guest-line/service-guest-line";
@@ -54,6 +55,7 @@ export class ServiceSheet {
   readonly celebrationAsked = output<string>();
 
   protected readonly guestCountLabel = guestCountLabel;
+  protected readonly tableSubtitle = tableSubtitle;
   protected readonly readAt = computed(() => readingLabel(this.sheet().readAt));
   protected readonly empty = computed(() => {
     const { tables, unseated } = this.sheet();

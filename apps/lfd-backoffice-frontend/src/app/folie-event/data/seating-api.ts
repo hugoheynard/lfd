@@ -1,15 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  AddSeatingSpacePayload,
+  AddSeatingTableModelPayload,
   ArchiveSeatingRoomPayload,
   CarrySeatingPlanPayload,
   CorrectSeatingRoomPayload,
+  CorrectSeatingSetupPayload,
+  CorrectSeatingTableModelPayload,
   DecideSeatingPartyRequestPayload,
   DetachSeatingBookingPayload,
   DrawSeatingRoomPayload,
+  DrawSeatingSetupPayload,
   FormSeatingPartyPayload,
+  LayOutSeatingSpacePayload,
   LockSeatingPartyPayload,
   MoveSeatingGuestPayload,
+  MoveSeatingSpacePayload,
   OpenSeatingPlanPayload,
   PlaceSeatingBookingsPayload,
   RecordSeatingAllergiesPayload,
@@ -20,8 +27,10 @@ import type {
   SeatingPlanSettingsPayload,
   SeatingRoomView,
   SeatingServiceSheetView,
+  SeatingSetupView,
   SeatingSubjectRef,
   SeatingTableLayout,
+  SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -78,6 +87,50 @@ export class SeatingApi {
     return this.post(['rooms', id, to], { version });
   }
 
+  /** Les mises en place d'un espace, archivées comprises. */
+  setups(roomId: string): Promise<readonly SeatingSetupView[]> {
+    return firstValueFrom(
+      this.http.get<readonly SeatingSetupView[]>(urlOf(['rooms', roomId, 'setups'])),
+    );
+  }
+
+  setup(id: string): Promise<SeatingSetupView> {
+    return firstValueFrom(this.http.get<SeatingSetupView>(urlOf(['setups', id])));
+  }
+
+  drawSetup(roomId: string, payload: DrawSeatingSetupPayload): Promise<Created> {
+    return this.create(['rooms', roomId, 'setups'], payload);
+  }
+
+  correctSetup(id: string, payload: CorrectSeatingSetupPayload): Promise<void> {
+    return this.put(['setups', id], payload);
+  }
+
+  moveSetup(id: string, to: 'archive' | 'restore', version: number): Promise<void> {
+    return this.post(['setups', id, to], { version });
+  }
+
+  /** La bibliothèque de tables d'un lieu, modèles archivés compris. */
+  tableModels(place: SeatingSubjectRef): Promise<readonly SeatingTableModelView[]> {
+    return firstValueFrom(
+      this.http.get<readonly SeatingTableModelView[]>(urlOf(['table-models']), {
+        params: { placeType: place.type, placeId: place.id },
+      }),
+    );
+  }
+
+  addTableModel(payload: AddSeatingTableModelPayload): Promise<Created> {
+    return this.create(['table-models'], payload);
+  }
+
+  correctTableModel(id: string, payload: CorrectSeatingTableModelPayload): Promise<void> {
+    return this.put(['table-models', id], payload);
+  }
+
+  moveTableModel(id: string, to: 'archive' | 'restore', version: number): Promise<void> {
+    return this.post(['table-models', id, to], { version });
+  }
+
   plan(subject: SeatingSubjectRef): Promise<SeatingPlanLookupView> {
     return firstValueFrom(this.http.get<SeatingPlanLookupView>(urlOf(planPath(subject))));
   }
@@ -92,6 +145,30 @@ export class SeatingApi {
 
   configure(subject: SeatingSubjectRef, payload: SeatingPlanSettingsPayload): Promise<void> {
     return this.put([...planPath(subject), 'settings'], payload);
+  }
+
+  addSpace(subject: SeatingSubjectRef, payload: AddSeatingSpacePayload): Promise<void> {
+    return this.create<void>([...planPath(subject), 'spaces'], payload);
+  }
+
+  moveSpace(
+    subject: SeatingSubjectRef,
+    number: number,
+    payload: MoveSeatingSpacePayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'spaces', String(number)], payload);
+  }
+
+  layOutSpace(
+    subject: SeatingSubjectRef,
+    number: number,
+    payload: LayOutSeatingSpacePayload,
+  ): Promise<void> {
+    return this.put([...planPath(subject), 'spaces', String(number), 'setup'], payload);
+  }
+
+  removeSpace(subject: SeatingSubjectRef, number: number): Promise<void> {
+    return this.erase([...planPath(subject), 'spaces', String(number)]);
   }
 
   async addTable(subject: SeatingSubjectRef, table: SeatingTableLayout): Promise<void> {
@@ -188,9 +265,12 @@ export class SeatingApi {
     path: readonly string[],
     body:
       | DrawSeatingRoomPayload
+      | DrawSeatingSetupPayload
+      | AddSeatingTableModelPayload
       | OpenSeatingPlanPayload
       | CarrySeatingPlanPayload
       | SeatingTableLayout
+      | AddSeatingSpacePayload
       | FormSeatingPartyPayload,
   ): Promise<T> {
     const url = urlOf(path);
@@ -215,8 +295,12 @@ export class SeatingApi {
     path: readonly string[],
     body:
       | CorrectSeatingRoomPayload
+      | CorrectSeatingSetupPayload
+      | LayOutSeatingSpacePayload
+      | CorrectSeatingTableModelPayload
       | SeatingPlanSettingsPayload
       | SeatingTableLayout
+      | MoveSeatingSpacePayload
       | LockSeatingPartyPayload
       | DecideSeatingPartyRequestPayload
       | RecordSeatingAllergiesPayload

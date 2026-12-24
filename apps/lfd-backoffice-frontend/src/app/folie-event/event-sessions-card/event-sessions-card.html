@@ -3,12 +3,12 @@
     <fold-element-title
       variant="title"
       title="Les séances"
-      subtitle="À l’heure de Paris. Une soirée qui finit à 4 h appartient au jour où elle commence."
+      subtitle="À l’heure de Paris. Un événement qui finit à 4 h appartient au jour où il commence."
     />
     @if (exceedsVenue()) {
       <fold-callout variant="warning">
-        Une séance compte plus de places que le lieu n’admet de personnes en même temps. C’est
-        permis : le maximum se tient à la porte.
+        Une séance compte plus de places que la jauge des espaces choisis, ou du lieu entier si
+        aucun ne l’est. C’est permis : le maximum se tient à la porte.
       </fold-callout>
     }
     @if (pauseFirst()) {
@@ -30,14 +30,13 @@
           [value]="draft.startTime"
           (valueChange)="set(index, { startTime: $event })"
         />
-        <fold-number-input
-          label="Durée (heures)"
+        <fold-time
+          label="Fin"
           required
-          [step]="0.5"
-          [min]="0"
+          [hint]="endHint(draft, draft.day)"
           [readOnly]="!editable()"
-          [value]="draft.hours"
-          (valueChange)="set(index, { hours: $event })"
+          [value]="draft.endTime"
+          (valueChange)="set(index, { endTime: $event })"
         />
         <fold-number-input
           label="Portes (minutes avant)"

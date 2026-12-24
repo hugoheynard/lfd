@@ -37,6 +37,8 @@ export interface FolieEventTicketsMailData extends FolieEventOccasion {
   readonly ticketsUrl: string;
   /** Un achat payé ? L'introduction remercie ; aucune coordonnée bancaire n'y figure jamais. */
   readonly paid: boolean;
+  /** Le texte accepté à l'achat ou à l'inscription, dans sa version ; vide ou absent : rien à citer. */
+  readonly termsUrl?: string | undefined;
   readonly locale: ContentLocale;
 }
 

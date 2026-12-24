@@ -8,6 +8,7 @@ import {
   SendRemindersCommand,
   type FolieEventReminderSweepReport,
 } from "../application/send-reminders.js";
+import { WarnOfSpacesCommand } from "../../dashboard/application/warn-of-spaces.js";
 import { CloseEndedListingsCommand } from "../../resale/application/close-ended-listings.js";
 import { ForgetTransferRecipientsCommand } from "../../transfer/application/forget-transfer-recipients.js";
 
@@ -15,6 +16,8 @@ import { ForgetTransferRecipientsCommand } from "../../transfer/application/forg
 export interface FolieEventReminderSweepView extends FolieEventReminderSweepReport {
   readonly forgottenRecipients: number;
   readonly closedListings: number;
+  /** Les séances dont les salles ne suivent pas les ventes ; l'équipe n'est prévenue qu'une fois. */
+  readonly spaceAlerts: number;
 }
 
 /**
@@ -33,7 +36,7 @@ export class ReminderSweepController {
 
   @Post()
   @Idempotent(
-    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>` ; oublier un destinataire deux fois ne trouve plus rien, fermer une annonce non plus",
+    "balayage appelé par la machine sous RecomputeGuard : `reminded_at` se pose conditionnellement (WHERE reminded_at IS NULL), une inscription n'est rappelée qu'une fois, et l'e-mail a sa clé `fe.reminder:<inscription>` ; oublier un destinataire deux fois ne trouve plus rien, fermer une annonce non plus ; une alerte de salle a sa clé, la cloche n'en garde qu'une",
   )
   @HttpCode(200)
   async sweep(): Promise<FolieEventReminderSweepView> {
@@ -47,6 +50,9 @@ export class ReminderSweepController {
     const closedListings = await this.commands.execute<CloseEndedListingsCommand, number>(
       new CloseEndedListingsCommand(),
     );
-    return { ...report, forgottenRecipients, closedListings };
+    const spaceAlerts = await this.commands.execute<WarnOfSpacesCommand, number>(
+      new WarnOfSpacesCommand(),
+    );
+    return { ...report, forgottenRecipients, closedListings, spaceAlerts };
   }
 }

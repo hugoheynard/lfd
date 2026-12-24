@@ -20,7 +20,7 @@ export class PrismaPosterCarriers extends PosterCarriers {
     if (urls.length === 0) {
       return total;
     }
-    const [themes, events] = await Promise.all([
+    const [themes, events, recurring] = await Promise.all([
       this.prisma.folieEventTheme.groupBy({
         by: ["posterUrl"],
         where: { posterUrl: { in: [...urls] } },
@@ -33,9 +33,17 @@ export class PrismaPosterCarriers extends PosterCarriers {
             ON e."poster_url" = u."url"
             OR e."partner_logos" @> jsonb_build_array(jsonb_build_object('logoUrl', u."url"))
          GROUP BY u."url"`,
+      this.prisma.$queryRaw<readonly { readonly url: string; readonly uses: number }[]>`
+        SELECT u."url", count(DISTINCT r."id")::int AS "uses"
+          FROM unnest(${[...new Set(urls)]}::text[]) AS u("url")
+          JOIN "folie_event"."recurring_event" r
+            ON r."poster_url" = u."url"
+            OR EXISTS (SELECT 1 FROM "folie_event"."recurring_slot" s
+                        WHERE s."recurring_event_id" = r."id" AND s."poster_url" = u."url")
+         GROUP BY u."url"`,
     ]);
-    for (const { url, uses } of events) {
-      total.set(url, uses);
+    for (const { url, uses } of [...events, ...recurring]) {
+      total.set(url, (total.get(url) ?? 0) + uses);
     }
     for (const { posterUrl, _count } of themes) {
       if (posterUrl !== null) {
@@ -46,7 +54,7 @@ export class PrismaPosterCarriers extends PosterCarriers {
   }
 
   async showing(url: string): Promise<readonly PosterCarrier[]> {
-    const [themes, events] = await Promise.all([
+    const [themes, events, recurring] = await Promise.all([
       this.prisma.folieEventTheme.findMany({
         where: { posterUrl: url },
         orderBy: [{ name: "asc" }, { id: "asc" }],
@@ -59,9 +67,23 @@ export class PrismaPosterCarriers extends PosterCarriers {
         orderBy: { number: "asc" },
         select: { id: true, number: true, title: true, legalEntityId: true },
       }),
+      this.prisma.folieEventRecurringEvent.findMany({
+        where: { OR: [{ posterUrl: url }, { slots: { some: { posterUrl: url } } }] },
+        orderBy: { id: "asc" },
+        select: { id: true, title: true, legalEntityId: true },
+      }),
     ]);
     return [
       ...themes.map(({ name, ...theme }) => ({ kind: "theme" as const, ...theme, label: name })),
+      ...recurring.map(({ title, ...held }) => ({
+        kind: "recurring_event" as const,
+        ...held,
+        label: readLocalizedColumn(
+          FOLIE_EVENT_LANGUAGES,
+          title,
+          "folie_event.recurring_event.title",
+        ).fr,
+      })),
       ...events.map(({ id, number, title, legalEntityId }) => ({
         kind: "event" as const,
         id,

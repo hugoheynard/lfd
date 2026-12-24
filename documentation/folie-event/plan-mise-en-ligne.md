@@ -43,24 +43,24 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 
 ## 1. Ce qui existe, ouvert le 2026-12-24
 
-| Fait                                                                                                                                           | Où                                              | Conséquence                                                      |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
-| La branche a 47 migrations que `dev` n'a pas, plus 11 sur `feat/folie-event-seating` au 2026-12-24 ; `dev` y est fusionné jusqu'à `8708fde2ee` | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne            |
-| **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd`              | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                    |
-| La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                                     | `gateway/src/routes.ts`                         | une table par hôte                                               |
-| `wrangler` résout chaque liaison à la publication                                                                                              | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme            |
-| `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                                        | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX              |
-| Les clés des billets sont absentes de GitHub ; `FOLIE_EVENT_SITE_URL` **y est déjà**                                                           | `gh secret list`, `gh variable list`            | l'ôter avant l'étape 1, sinon les e-mails mènent à un site fermé |
-| Un seul compte de carte, `lfc-stripe`                                                                                                          | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                     |
-| Pas de page d'accueil ni de pages légales : `/` répond 404                                                                                     | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                          |
-| La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                             | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort             |
+| Fait                                                                                                                              | Où                                              | Conséquence                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
+| La branche a 65 migrations que `dev` n'a pas (2026-12-25, plan de table compris) ; `dev` y est fusionné jusqu'à `8708fde2ee`      | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne            |
+| **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd` | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                    |
+| La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                        | `gateway/src/routes.ts`                         | une table par hôte                                               |
+| `wrangler` résout chaque liaison à la publication                                                                                 | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme            |
+| `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                           | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX              |
+| Les clés des billets sont absentes de GitHub ; `FOLIE_EVENT_SITE_URL` **y est déjà**                                              | `gh secret list`, `gh variable list`            | l'ôter avant l'étape 1, sinon les e-mails mènent à un site fermé |
+| Un seul compte de carte, `lfc-stripe`                                                                                             | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                     |
+| Pas de page d'accueil ni de pages légales : `/` répond 404                                                                        | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                          |
+| La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort             |
 
 ## 2. La passerelle : une table par hôte
 
 | Hôte                                | `/api/lfd/…` admis           | Le reste                                   |
 | ----------------------------------- | ---------------------------- | ------------------------------------------ |
 | `porte.folie-events.com`            | `/folie-event/door/…` seul   | Worker `folie-event-door`                  |
-| `folie-events.com`                  | `/folie-event/public/…` seul | Worker `folie-event-site`                  |
+| `folie-events.com`                  | `/folie-event/public/…` seul | Worker `folie-event-public-frontend`       |
 | `www.folie-events.com`              | rien                         | redirection 302 vers le site, chemin gardé |
 | `lafoliecoffee.info`, `workers.dev` | tout, **sauf ces deux-là**   | inchangé                                   |
 
@@ -109,7 +109,7 @@ peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
 2. ✅ **La fermeture** (ML1), sur `dev` puis `main` (2026-12-24, vérifiée). Le contrôle :
    `…/api/lfd/folie-event/public/events` répond 404 **par la passerelle** (« Gateway LFC »), et que
    la boutique et le back-office répondent.
-3. 🔴 **`feat/folie-event-seating` est réunie avant** : sa migration `20270103160000` retire cinq
+3. ✅ **Le plan de table est réuni à la branche** (2026-12-25) : sa migration `20270103160000` retire cinq
    colonnes de `seating.plan`. Sans danger tant que cette table n'a jamais été en production ; après,
    il faudrait trois déploiements.
 4. Alors seulement, `feat/folie-event` rejoint `dev`, puis `main`. Avant : `dev` fusionné dans la

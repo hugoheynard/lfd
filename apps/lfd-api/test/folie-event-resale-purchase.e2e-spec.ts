@@ -5,6 +5,7 @@
  * vendeur est remboursé une fois, du montant promis.
  */
 import type {
+  FolieEventDashboardView,
   FolieEventGuestsPageView,
   FolieEventRefundDueView,
   FolieEventReportView,
@@ -46,7 +47,7 @@ import {
 } from "./folie-event-purchases-scene.js";
 import { enter, purchaseAccess } from "./folie-event-refund-wishes-scene.js";
 import { ACCESS_HEADER, TICKETS, myTickets, nextIp } from "./folie-event-registration-scene.js";
-import { MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
+import { EVENT_ROOT, MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
 import {
   EVENTS,
   PUBLIC,
@@ -532,6 +533,17 @@ describe("Folie Events — les reventes vues par l'équipe", () => {
     expect(report.revenue).toMatchObject({
       collectedCents: 2 * PRICE_CENTS + 1_200,
       refundDecidedCents: 1_100,
+    });
+
+    // La première page compte comme le bilan : la place du vendeur et celle de son acheteur
+    // n'en font qu'une. L'instant présent est exclu.
+    clock.set(new Date(clock.now().getTime() + 1_000));
+    const { sales } = jsonBody<FolieEventDashboardView>(
+      await admin().get(`${EVENT_ROOT}/dashboard`).expect(200),
+    );
+    expect(sales?.current).toMatchObject({
+      tickets: { paid: 2, all: 2 },
+      collectedCents: 2 * PRICE_CENTS + 1_200,
     });
 
     const guests = jsonBody<FolieEventGuestsPageView>(

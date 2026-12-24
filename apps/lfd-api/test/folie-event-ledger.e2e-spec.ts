@@ -31,6 +31,7 @@ import {
   paying,
   sellingEvent,
   settled,
+  ticked,
   type Opened,
   type Paying,
 } from "./folie-event-purchases-scene.js";
@@ -112,6 +113,7 @@ async function companyPurchase(event: ReadyEvent): Promise<Paying> {
     siren: CHIRAC_SIREN,
     vatNumber: "FR40552100554",
   }).expect(204);
+  await ticked(ctx, selection);
   await hold(ctx, event, selection, 2).expect(202);
   const { purchaseId, collection } = jsonBody<{
     purchaseId: string;

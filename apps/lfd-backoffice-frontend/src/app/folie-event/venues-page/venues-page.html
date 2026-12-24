@@ -1,11 +1,19 @@
 <fold-page-layout icon="store" title="Lieux" separator>
-  <p description>Où se tiennent vos soirées. Une adresse corrigée l’est dans toutes les soirées.</p>
+  <p description>
+    Où se tiennent vos événements. Une adresse corrigée l’est dans tous les événements.
+  </p>
 
   @if (canCreate()) {
     <div pageActions>
-      <button foldButton intent="primary" icon="plus" (click)="open(null)" data-create>
+      <a
+        foldButton
+        intent="primary"
+        icon="plus"
+        routerLink="/folie-event/lieux/nouveau"
+        data-create
+      >
         Nouveau lieu
-      </button>
+      </a>
     </div>
   }
 
@@ -44,23 +52,21 @@
               [title]="tab() === 'active' ? 'Aucun lieu' : 'Rien d’archivé'"
               [subtitle]="
                 tab() === 'active'
-                  ? 'Créez un lieu : il en faut un pour publier une soirée.'
+                  ? 'Créez un lieu : il en faut un pour publier un événement.'
                   : 'Ce que vous archivez se retrouve ici.'
               "
             />
           } @else {
-            <fold-card>
-              <fold-data-table
-                caption="Lieux"
-                narrowLayout="cards"
-                zebra
-                clickable
-                [columns]="columns()"
-                [rows]="rows()"
-                [rowKey]="rowKey"
-                (rowClick)="open($event)"
-              />
-            </fold-card>
+            <fold-data-table
+              caption="Lieux"
+              narrowLayout="cards"
+              zebra
+              clickable
+              [columns]="columns()"
+              [rows]="rows()"
+              [rowKey]="rowKey"
+              (rowClick)="open($event)"
+            />
           }
         }
       }

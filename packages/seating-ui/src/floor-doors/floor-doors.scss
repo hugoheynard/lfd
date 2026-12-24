@@ -1,0 +1,80 @@
+.door {
+  outline: none;
+}
+
+/* Toute la porte s'attrape, pas seulement son trait. */
+.grip {
+  fill: transparent;
+}
+
+.swing {
+  fill: none;
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 4;
+}
+
+/* L'ouverture coupe le trait du mur. */
+.gap {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 3;
+}
+
+text {
+  fill: var(--fold-color-text);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Verte comme son panneau, et écrite : elle se trouve sans la couleur. */
+.exit {
+  .swing,
+  .gap {
+    stroke: var(--fold-color-success);
+  }
+
+  .gap {
+    fill: var(--fold-color-success);
+  }
+
+  text {
+    fill: var(--fold-color-success-text);
+    font-weight: var(--fold-weight-bold);
+  }
+}
+
+.selected .swing,
+.selected .gap,
+.ghost .swing,
+.ghost .gap {
+  stroke: var(--fold-color-primary);
+}
+
+.selected .gap,
+.ghost .gap {
+  fill: var(--fold-color-primary-surface);
+}
+
+.selected .swing {
+  stroke-width: 6;
+}
+
+/* Le tireté dit qu'elle n'est pas encore posée. */
+.ghost {
+  pointer-events: none;
+
+  .swing {
+    stroke-width: 6;
+    stroke-dasharray: 16 10;
+  }
+}
+
+.door:focus-visible .gap {
+  stroke: var(--fold-color-primary-strong);
+  stroke-width: 8;
+}
+
+.movable {
+  cursor: grab;
+  touch-action: none;
+}

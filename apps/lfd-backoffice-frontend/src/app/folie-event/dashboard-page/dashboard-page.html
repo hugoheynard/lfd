@@ -1,0 +1,114 @@
+<!-- Pas de `title` sur le layout : la page porte son titre dans la bande. -->
+<fold-page-layout>
+  <fold-page-section #masthead bleed stack class="masthead" foldSurface="chrome">
+    <div class="head">
+      <div class="identity">
+        <h1 class="title">La semaine</h1>
+        <p class="range" role="status">
+          <span class="long" data-week>{{ week() }}</span>
+          <span class="short" aria-hidden="true" data-short-week>{{ shortWeek() }}</span>
+        </p>
+      </div>
+      @if (state() === 'ready') {
+        <div class="weeks" [class.current]="thisWeek()">
+          <fold-button-icon
+            class="before"
+            size="lg"
+            icon="chevron-left"
+            tooltip="Semaine d’avant"
+            (clicked)="go(-1)"
+          />
+          <button
+            foldButton
+            class="now"
+            type="button"
+            emphasis="outline"
+            [disabled]="thisWeek()"
+            (click)="go(0)"
+            data-this-week
+          >
+            Cette semaine
+          </button>
+          <fold-button-icon
+            class="after"
+            size="lg"
+            icon="chevron-right"
+            tooltip="Semaine d’après"
+            (clicked)="go(1)"
+          />
+        </div>
+      }
+    </div>
+    @if (dashboard(); as current) {
+      <app-fe-week-figures [dashboard]="current" />
+    }
+    @if (headliner() !== null) {
+      <div class="switch" role="group" aria-label="Ce qu’on regarde">
+        <button type="button" [attr.aria-pressed]="focused()" (click)="look(true)" data-focus>
+          Focus
+        </button>
+        <button type="button" [attr.aria-pressed]="!focused()" (click)="look(false)" data-week-view>
+          Semaine
+        </button>
+      </div>
+    }
+  </fold-page-section>
+
+  <div
+    class="content"
+    [class.full]="state() === 'ready'"
+    [class.focused]="focused()"
+    [style.--focus-above]="focusAbove()"
+  >
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de la semaine…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger la semaine">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (dashboard(); as current) {
+          @if (headliner(); as session) {
+            <app-fe-week-headliner
+              class="headliner"
+              [session]="session"
+              [today]="current.today"
+              [now]="now()"
+            />
+          }
+          @if (drafts() > 0) {
+            <fold-callout class="drafts" variant="warning" data-drafts>
+              {{
+                drafts() === 1
+                  ? '1 événement de cette semaine est en brouillon : le public ne le voit pas.'
+                  : drafts() +
+                    ' événements de cette semaine sont en brouillon : le public ne les voit pas.'
+              }}
+              <a
+                actions
+                foldButton
+                size="sm"
+                intent="primary"
+                routerLink="/folie-event/evenements"
+                [queryParams]="{ onglet: 'draft' }"
+                data-publish-drafts
+              >
+                Choisir et publier
+              </a>
+            </fold-callout>
+          }
+          <app-fe-week-calendar
+            class="calendar"
+            [days]="days()"
+            [today]="current.today"
+            [now]="now()"
+            [revealed]="!focused()"
+          />
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

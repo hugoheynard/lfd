@@ -9,6 +9,7 @@ import type { PublishedEvent } from "../../channels/index.js";
 import { priceAt, seatsLeftAtPrice } from "../../event/domain/entities/price-ladder.js";
 import { seatsLeft } from "../../event/domain/entities/seats-in-use.js";
 import type { TicketType } from "../../event/domain/entities/ticket-type-list.js";
+import { salesEndAt } from "../../event/domain/value-objects/late-sales.js";
 import type { FolieEventPublicEventSummaryView } from "./public-event.views.js";
 
 /** `null` : aucune séance à venir, et l'événement n'entre pas dans la liste. */
@@ -16,7 +17,7 @@ export function publicSummaryView(
   event: PublishedEvent,
   at: Date,
 ): FolieEventPublicEventSummaryView | null {
-  const next = event.sessions.find(({ startsAt }) => startsAt > at);
+  const next = event.sessions.find((session) => salesEndAt(event, session) > at);
   if (next === undefined) {
     return null;
   }
@@ -77,10 +78,13 @@ export function liveSaleView(
   const published = event.status === "published";
   return {
     status: event.status,
-    sessions: event.sessions.map(({ id, capacity, startsAt }) => ({
-      id,
-      remaining: seatsLeft(capacity, taken.bySession.get(id) ?? 0),
-      open: published && startsAt > at,
+    sessions: event.sessions.map((session) => ({
+      id: session.id,
+      // Déclaré complet, il l'est pour le public : la page le dit comme un plein.
+      remaining: event.soldOut
+        ? 0
+        : seatsLeft(session.capacity, taken.bySession.get(session.id) ?? 0),
+      open: published && salesEndAt(event, session) > at,
     })),
     ticketTypes: shown(event).map((type) => liveTicketType(type, taken, published, at)),
   };

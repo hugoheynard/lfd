@@ -20,6 +20,8 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
+    sellsAfterStart: false,
     slug: "annees-80",
     opensAt: null,
     venueId: null,
@@ -38,6 +40,8 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     transferInvitations: false,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: SEEN,
   });

@@ -68,10 +68,10 @@
       }
     </div>
   </section>
-  <section class="room" aria-label="La salle">
+  <section class="room" aria-label="Le plan">
     <fold-element-title
       variant="title"
-      title="La salle"
+      title="Le plan"
       [subtitle]="
         editable()
           ? 'Glissez une réservation sur une table, ou une personne sur une chaise.'
@@ -89,8 +89,7 @@
     </fold-element-title>
     <lfd-seating-floor
       mode="place"
-      [widthCm]="plan().widthCm"
-      [lengthCm]="plan().lengthCm"
+      [spaces]="plan().spaces"
       [tables]="tables()"
       [occupants]="occupants()"
       [labels]="labels()"

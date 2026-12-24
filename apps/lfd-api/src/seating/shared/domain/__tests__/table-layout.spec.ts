@@ -25,7 +25,7 @@ describe("une table dans sa salle", () => {
   it("accepte les bornes, et un centre posé sur le mur", () => {
     const small = table({ number: 1, widthCm: 40, lengthCm: 40, seats: 1, xCm: 0, yCm: 0 });
     const big = table({
-      number: 999,
+      number: 2_147_483_647,
       shape: "rectangle",
       widthCm: 40,
       lengthCm: 2_000,
@@ -40,7 +40,31 @@ describe("une table dans sa salle", () => {
 
   it.each([
     ["numéro 0", { number: 0 }],
-    ["numéro 1000", { number: 1_000 }],
+    ["numéro à virgule", { number: 410.5 }],
+    ["numéro trop grand pour la base", { number: 2_147_483_648 }],
+    ["ronde en face à face", { arrangement: "facing" as const }],
+    ["une seule partie", { sections: [[1, 2, 3, 4, 5, 6, 7, 8]] }],
+    [
+      "une place oubliée",
+      {
+        sections: [
+          [1, 2, 3],
+          [4, 5, 6, 7],
+        ],
+      },
+    ],
+    [
+      "une place dans deux parties",
+      {
+        sections: [
+          [1, 2, 3, 4],
+          [4, 5, 6, 7, 8],
+        ],
+      },
+    ],
+    ["une partie vide", { sections: [[1, 2, 3, 4, 5, 6, 7, 8], []] }],
+    ["une place désactivée qu'elle n'a pas", { closedSeats: [9] }],
+    ["toutes désactivées", { closedSeats: [1, 2, 3, 4, 5, 6, 7, 8] }],
     ["aucune place", { seats: 0 }],
     ["61 places", { seats: 61 }],
     ["trop petite", { widthCm: 39, lengthCm: 39 }],
@@ -52,6 +76,18 @@ describe("une table dans sa salle", () => {
     ["centre au-delà du mur", { yCm: 1_001 }],
   ])("refuse : %s", (_case, over) => {
     expect(() => checkedTable(table(over), FLOOR)).toThrow(InvalidTableError);
+  });
+
+  it("accepte un numéro de caisse, une découpe et des places désactivées", () => {
+    const cut = table({
+      number: 410,
+      sections: [
+        [1, 2, 3],
+        [4, 5, 6, 7, 8],
+      ],
+      closedSeats: [8, 2],
+    });
+    expect(checkedTable(cut, FLOOR)).toEqual({ ...cut, closedSeats: [2, 8] });
   });
 
   it("nomme la table à corriger", () => {

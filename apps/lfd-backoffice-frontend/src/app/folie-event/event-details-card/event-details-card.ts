@@ -37,13 +37,16 @@ interface DetailsDraft {
   readonly slug: string;
   readonly opensDay: string;
   readonly opensTime: string;
-  readonly venueId: string | null;
   readonly themeId: string | null;
   readonly minimumAge: number | null;
   readonly entryConditions: TextDraft;
 }
 
-/** **La fiche** : titre, texte, affiche, adresse, ouverture, lieu et thème. */
+/**
+ * **La fiche** : ce que le public lit — titre, texte, affiche, adresse, ouverture, thème, âge
+ * et conditions d'entrée. Le lieu et le plan de table sont à l'organisation, la vente en cours
+ * de route à la billetterie : absents de l'envoi, ils gardent leur valeur.
+ */
 @Component({
   selector: 'app-fe-event-details-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,7 +74,6 @@ export class EventDetailsCard {
   readonly event = input.required<FolieEventEventView>();
   readonly choices = input.required<ProgrammeChoices>();
   readonly editable = input(false);
-  readonly venueEditable = input(false);
   readonly changed = output();
 
   /** Comparé par son contenu : relire l'événement n'efface pas une saisie en cours. */
@@ -82,9 +84,6 @@ export class EventDetailsCard {
     computation: () => untracked(() => draftOf(this.event())),
   });
 
-  protected readonly venues = computed(() =>
-    choiceOptions(this.choices().venues, this.event().venue),
-  );
   protected readonly themes = computed(() =>
     choiceOptions(this.choices().themes, this.event().theme),
   );
@@ -114,9 +113,9 @@ export class EventDetailsCard {
     if (!this.canSave() || details === null) {
       return;
     }
-    const { id, version } = this.event();
+    const { id, version, venue } = this.event();
     const done = await this.gesture.run('La fiche n’a pas pu être enregistrée.', () =>
-      this.api.correct(id, { version, ...details }),
+      this.api.correct(id, { version, venueId: venue?.id ?? null, ...details }),
     );
     if (done) {
       this.notify.success('Fiche enregistrée.');
@@ -133,7 +132,6 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
     slug: event.slug,
     opensDay: event.opensAt?.day ?? '',
     opensTime: event.opensAt?.time ?? '',
-    venueId: event.venue?.id ?? null,
     themeId: event.theme?.id ?? null,
     minimumAge: event.minimumAge,
     entryConditions: textDraftOf(event.entryConditions),
@@ -141,8 +139,10 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
 }
 
 /** `null` : une ouverture à moitié saisie, un jour sans heure ou l'inverse. */
-function payloadOf(draft: DetailsDraft): Omit<CorrectFolieEventEventPayload, 'version'> | null {
-  const { opensDay: day, opensTime: time, title, text, posterUrl, slug, venueId, themeId } = draft;
+function payloadOf(
+  draft: DetailsDraft,
+): Omit<CorrectFolieEventEventPayload, 'version' | 'venueId'> | null {
+  const { opensDay: day, opensTime: time, title, text, posterUrl, slug, themeId } = draft;
   if ((day === '') !== (time === '')) {
     return null;
   }
@@ -152,7 +152,6 @@ function payloadOf(draft: DetailsDraft): Omit<CorrectFolieEventEventPayload, 've
     posterUrl,
     slug: slug.trim(),
     opensAt: day === '' ? null : { day, time },
-    venueId,
     themeId,
     minimumAge: draft.minimumAge,
     entryConditions: optionalTextOf(draft.entryConditions),

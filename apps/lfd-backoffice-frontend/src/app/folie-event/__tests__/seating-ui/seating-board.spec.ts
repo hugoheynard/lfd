@@ -63,17 +63,25 @@ describe('SeatingBoard', () => {
     board.carry({ load: bookings('A'), spot: { clientX: 450, clientY: 20 }, dropped: true });
     expect(placed).not.toHaveBeenCalled();
     board.carry({ load: bookings('A'), spot: ON_TABLE_2, dropped: true });
-    expect(placed).toHaveBeenCalledExactlyOnceWith({ bookingRefs: ['A'], tableIds: ['t_2'] });
+    expect(placed).toHaveBeenCalledExactlyOnceWith({
+      bookingRefs: ['A'],
+      tableIds: ['t_2'],
+      sectionNumber: null,
+    });
   });
 
   it('un groupe plus grand que la table demande plusieurs tables, la visée déjà cochée', async () => {
     const big = plan([booking('A', [null, null, null, null, null])], TABLES);
-    const { board, open, placed } = await render(big, ['t_2', 't_1']);
+    const { board, open, placed } = await render(big, {
+      tableIds: ['t_2', 't_1'],
+      sectionNumber: null,
+    });
     board.carry({ load: bookings('A'), spot: ON_TABLE_2, dropped: true });
     await vi.waitFor(() =>
       expect(placed).toHaveBeenCalledExactlyOnceWith({
         bookingRefs: ['A'],
         tableIds: ['t_2', 't_1'],
+        sectionNumber: null,
       }),
     );
     expect(open).toHaveBeenCalledExactlyOnceWith(PlacePanel, {
@@ -101,11 +109,12 @@ describe('SeatingBoard', () => {
 
   it('« Placer à… » et « Sa place… » font au clavier ce que fait le glisser', async () => {
     const held = plan([booking('A', [null]), booking('B', [['t_1', 1]])], TABLES);
-    const place = await render(held, ['t_1']);
+    const place = await render(held, { tableIds: ['t_1'], sectionNumber: null });
     await place.board.askTables(['A']);
     expect(place.placed).toHaveBeenCalledExactlyOnceWith({
       bookingRefs: ['A'],
       tableIds: ['t_1'],
+      sectionNumber: null,
     });
     TestBed.resetTestingModule();
     const move = await render(held, { tableId: 't_1', seatNumber: 3 });
@@ -167,7 +176,10 @@ describe('SeatingBoard', () => {
     }
 
     it('acceptée, propose de placer qui attend, à la table rejointe', async () => {
-      const { fixture, root, open, placed } = await accept([null, null], [['t_1', 1]], ['t_1']);
+      const { fixture, root, open, placed } = await accept([null, null], [['t_1', 1]], {
+        tableIds: ['t_1'],
+        sectionNumber: null,
+      });
       const next = root.querySelector('[data-follow-up]');
       expect(root.querySelector('[data-gathered]')?.textContent).toContain(
         'Personne n’a changé de place',
@@ -175,7 +187,11 @@ describe('SeatingBoard', () => {
       expect(next?.textContent).toContain('Placer Famille A…');
       click(root, '[data-follow-up]');
       await vi.waitFor(() =>
-        expect(placed).toHaveBeenCalledExactlyOnceWith({ bookingRefs: ['A'], tableIds: ['t_1'] }),
+        expect(placed).toHaveBeenCalledExactlyOnceWith({
+          bookingRefs: ['A'],
+          tableIds: ['t_1'],
+          sectionNumber: null,
+        }),
       );
       expect(open).toHaveBeenCalledWith(PlacePanel, {
         data: expect.objectContaining({ preselected: ['t_1'] }),

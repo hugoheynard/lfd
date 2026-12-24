@@ -74,4 +74,26 @@ describe('TableForm', () => {
     form.set({ seats: 10 });
     expect(changed).toHaveBeenCalledOnce();
   });
+
+  it('découpe la table ; changer les places repartage les parties', async () => {
+    const { fixture, form, root, changed } = await render(false);
+    form.set({ seats: 8, arrangement: 'facing', parts: [2, 6] });
+    await fixture.whenStable();
+    expect(root.querySelector('[data-space]')?.textContent).toContain('cm de table par convive');
+    form.apply();
+    expect(changed).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sections: [
+          [1, 8],
+          [2, 3, 4, 5, 6, 7],
+        ],
+      }),
+    );
+    form.set({ seats: 9 });
+    expect(form.draft().parts).toEqual([5, 4]);
+    form.set({ parts: [9, 0] });
+    await fixture.whenStable();
+    expect(root.querySelector('[data-overfull]')).not.toBeNull();
+    expect(form.canApply()).toBe(false);
+  });
 });

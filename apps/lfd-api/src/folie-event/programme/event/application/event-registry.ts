@@ -37,18 +37,29 @@ export class EventRegistry {
   }
 
   async freeSlug(title: string, number: string, day: string | null = null): Promise<string> {
-    const [slug] = await this.freeSlugs(title, [{ number, day }]);
+    const [slug] = await this.freeSlugs([{ title, number, day }]);
     return slug ?? number.toLowerCase();
   }
 
-  /** Une adresse libre par date, dans le même ordre ; une seule lecture. */
+  /**
+   * Une adresse libre par date, dans le même ordre ; une seule lecture. Deux dates du lot
+   * peuvent vouloir la même (deux créneaux le même jour) : la première la prend.
+   */
   async freeSlugs(
-    title: string,
-    dates: readonly { readonly number: string; readonly day: string | null }[],
+    dates: readonly {
+      readonly title: string;
+      readonly number: string;
+      readonly day: string | null;
+    }[],
   ): Promise<readonly string[]> {
-    const proposed = dates.map(({ number, day }) => proposedSlugs(title, number, day));
+    const proposed = dates.map(({ title, number, day }) => proposedSlugs(title, number, day));
     const taken = await this.slugs.takenAmong(proposed.map(([wished]) => wished));
-    return proposed.map(([wished, unique]) => (taken.has(wished) ? unique : wished));
+    const given = new Set(taken);
+    return proposed.map(([wished, unique]) => {
+      const slug = given.has(wished) ? unique : wished;
+      given.add(slug);
+      return slug;
+    });
   }
 
   private currentYear(): number {

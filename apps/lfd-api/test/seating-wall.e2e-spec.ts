@@ -15,6 +15,7 @@ import {
   booked,
   drawRoom,
   hireLise,
+  laidRoom,
   LISE,
   openedPlan,
   planOf,
@@ -52,10 +53,10 @@ const rooms = (venueId: string, sub: string, placeType = "folie_event_venue") =>
 describe("le mur du plan de table", () => {
   it("Lise dessine et lit les salles de son lieu, pas celles d'une autre société", async () => {
     const [here, there] = [await venueOf(ctx, mine), await venueOf(ctx, other)];
-    await drawRoom(ctx, here, [table(1, 4)], LISE).expect(201);
+    await drawRoom(ctx, here, LISE).expect(201);
     expect(jsonBody<SeatingRoomView[]>(await rooms(here, LISE).expect(200))).toHaveLength(1);
 
-    await drawRoom(ctx, there, [], LISE).expect(404);
+    await drawRoom(ctx, there, LISE).expect(404);
     const walled = await rooms(there, LISE).expect(404);
     const unknown = await rooms("inconnu", LISE).expect(404);
     const unserved = await rooms(here, LISE, "chalet").expect(404);
@@ -68,14 +69,23 @@ describe("le mur du plan de table", () => {
   });
 
   it("une salle lue, corrigée ou archivée par son id passe le mur de SON lieu", async () => {
-    const drawn = await drawRoom(ctx, await venueOf(ctx, other), [table(1, 4)]).expect(201);
+    const drawn = await drawRoom(ctx, await venueOf(ctx, other)).expect(201);
     const { id } = jsonBody<{ id: string }>(drawn);
     const lise = ctx.asSub(LISE);
     const walled = await lise.get(`${ROOMS}/${id}`).expect(404);
     const unknown = await lise.get(`${ROOMS}/inconnue`).expect(404);
     expect(walled.body).toMatchObject({ code: "seating.room.not_found" });
     expect(unknown.body).toMatchObject({ code: "seating.room.not_found" });
-    const drawing = { version: 1, name: "Prise", widthCm: 500, lengthCm: 500, tables: [] };
+    const drawing = {
+      version: 1,
+      name: "Prise",
+      maxAttendance: null,
+      doors: [],
+      partitions: [],
+      blocks: [],
+      widthCm: 500,
+      lengthCm: 500,
+    };
     await lise.put(`${ROOMS}/${id}`).send(drawing).expect(404);
     await lise.post(`${ROOMS}/${id}/archive`).send({ version: 1 }).expect(404);
     const kept = await ctx.asSub(ADMIN).get(`${ROOMS}/${id}`).expect(200);
@@ -86,8 +96,18 @@ describe("le mur du plan de table", () => {
     const guests = await booked(ctx, other, "Dupont", 1);
     const plan = await openedPlan(ctx, other, [table(1, 4)]);
     const lise = ctx.asSub(LISE);
-    const opening = { roomId: null, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] };
-    const placing = { bookingRefs: [guests.ref], tableIds: [tableId(plan, 1)] };
+    const opening = {
+      roomId: null,
+      setupId: null,
+      widthCm: 500,
+      lengthCm: 500,
+      seatedCategoryIds: [],
+    };
+    const placing = {
+      bookingRefs: [guests.ref],
+      tableIds: [tableId(plan, 1)],
+      sectionNumber: null,
+    };
     const answers = [
       await lise.get(planPath(other.sessionId)).expect(404),
       await lise
@@ -109,9 +129,8 @@ describe("le mur du plan de table", () => {
   });
 
   it("la salle d'un autre lieu ne s'applique pas à ma soirée", async () => {
-    const drawn = await drawRoom(ctx, await venueOf(ctx, other), [table(1, 4)]).expect(201);
-    const roomId = jsonBody<{ id: string }>(drawn).id;
-    const opening = { roomId, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] };
+    const laid = await laidRoom(ctx, await venueOf(ctx, other), [table(1, 4)]);
+    const opening = { ...laid, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] };
     const refused = await ctx
       .asSub(ADMIN)
       .post(planPath(mine.sessionId))

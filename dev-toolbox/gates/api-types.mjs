@@ -59,7 +59,7 @@ export const DEBT_FILE = "dev-toolbox/gates/api-types-debt.json";
 const FRONTS = [
   { dir: "apps/lfc-ecommerce-frontend", tsconfig: "tsconfig.app.json" },
   { dir: "apps/lfd-backoffice-frontend", tsconfig: "tsconfig.app.json" },
-  { dir: "apps/folie-event-site", tsconfig: "tsconfig.app.json" },
+  { dir: "apps/folie-event-public-frontend", tsconfig: "tsconfig.app.json" },
   { dir: "apps/folie-event-door", tsconfig: "tsconfig.app.json" },
 ];
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "request"]);

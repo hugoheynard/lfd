@@ -14,16 +14,30 @@ import {
   refusal,
   settle,
 } from '../__tests__/fixtures';
+import { companyTotal } from '../__tests__/dashboard-fixtures';
+import { DashboardService } from '../data/dashboard.service';
 import { LedgerService } from '../data/ledger.service';
 import { JournalPage } from './journal-page';
 
-async function render(url: string, list: () => Promise<readonly FolieEventLedgerEntityView[]>) {
+async function render(
+  url: string,
+  list: () => Promise<readonly FolieEventLedgerEntityView[]>,
+  rights: Parameters<typeof permissions> = ['folie_event_fiscal:read'],
+) {
+  const totals = vi.fn(async () => [
+    companyTotal({ toRefundCents: 3_000 }),
+    companyTotal({
+      legalEntityId: 'le_2',
+      refundedByHand: { purchases: 2, collectedCents: 9_000 },
+    }),
+  ]);
   const entities = vi.fn(list);
   const settings = vi.fn(async (_id: string) => ledgerSettings());
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'journal', component: JournalPage }], withComponentInputBinding()),
-      permissions('folie_event_fiscal:read'),
+      permissions(...rights),
+      { provide: DashboardService, useValue: { totals } },
       notifyDouble().provider,
       {
         provide: LedgerService,
@@ -39,12 +53,35 @@ async function render(url: string, list: () => Promise<readonly FolieEventLedger
   await redraw();
   const root = harness.fixture.nativeElement as HTMLElement;
   const listbox = () => harness.fixture.debugElement.query(By.directive(FoldListboxComponent));
-  return { root, entities, settings, listbox, redraw };
+  return { root, entities, settings, listbox, redraw, totals };
 }
 
 const TWO = async () => [ledgerEntity('le_1'), ledgerEntity('le_2')];
 
 describe('JournalPage', () => {
+  it('montre le total de la seule société regardée, lu une fois', async () => {
+    const { root, listbox, redraw, totals } = await render('/journal', TWO, [
+      'folie_event_fiscal:read',
+      'folie_event_programme:read',
+    ]);
+    const shown = () =>
+      [...root.querySelectorAll('[data-company]')].map((held) => held.getAttribute('data-company'));
+    expect(shown()).toEqual(['le_1']);
+    expect(root.querySelector('[data-to-refund]')).not.toBeNull();
+    listbox().triggerEventHandler('selectionChange', 'le_2');
+    await redraw();
+    expect(shown()).toEqual(['le_2']);
+    expect(root.querySelector('[data-by-hand]')?.textContent).toContain('2 commandes');
+    expect(totals).toHaveBeenCalledOnce();
+  });
+
+  it('sans le droit sur le programme, le journal s’ouvre sans total', async () => {
+    const { root, totals } = await render('/journal', TWO);
+    expect(totals).not.toHaveBeenCalled();
+    expect(root.querySelector('app-fe-ticketing-total-card')).toBeNull();
+    expect(root.querySelector('[data-settings-title]')).not.toBeNull();
+  });
+
   it('montre la société de l’adresse, et y écrit celle qu’on choisit', async () => {
     const { root, settings, listbox, redraw } = await render('/journal?societe=le_2', TWO);
     expect(settings).toHaveBeenCalledExactlyOnceWith('le_2');

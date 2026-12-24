@@ -1,0 +1,146 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les créneaux"
+      subtitle="Un par heure, ou par cours : lundi Folie Pump, mardi Folie Booty. Retirer un créneau archive ses dates à venir ; en refaire un pareil en créera de nouvelles."
+    >
+      <button
+        foldButton
+        titleAction
+        type="button"
+        emphasis="outline"
+        icon="plus"
+        (click)="add()"
+        data-add-slot
+      >
+        Ajouter un créneau
+      </button>
+    </fold-element-title>
+    @for (slot of slots(); track $index; let index = $index) {
+      <fold-card surface="sunken">
+        <div class="content" data-slot>
+          <fold-element-title [title]="titleOf(slot)" />
+          <app-fe-text-fields
+            label="Nom de ce créneau"
+            [value]="slot.title"
+            (valueChange)="set(index, { title: $event })"
+          />
+          <div class="days" role="group" [attr.aria-label]="'Jours du créneau ' + (index + 1)">
+            @for (day of weekdays; track day.value) {
+              <fold-checkbox
+                [label]="day.label"
+                [checked]="slot.weekdays.includes(day.value)"
+                (checkedChange)="toggle(index, day.value, $event)"
+                [attr.data-weekday]="day.value"
+              />
+            }
+          </div>
+          <div class="row">
+            <fold-time
+              label="Début"
+              required
+              [value]="slot.startTime"
+              (valueChange)="set(index, { startTime: $event })"
+            />
+            <fold-time
+              label="Fin"
+              required
+              [hint]="endHint(slot, null)"
+              [value]="slot.endTime"
+              (valueChange)="set(index, { endTime: $event })"
+            />
+            <fold-number-input
+              label="Portes (minutes avant)"
+              integer
+              [min]="0"
+              [value]="slot.doors"
+              (valueChange)="set(index, { doors: $event })"
+            />
+            <fold-number-input
+              label="Places"
+              required
+              integer
+              [min]="1"
+              [value]="slot.capacity"
+              (valueChange)="set(index, { capacity: $event })"
+            />
+          </div>
+          <fold-disclosure data-look>
+            <span summary>Texte et affiche : {{ lookOf(slot) }}</span>
+            <div class="content">
+              <app-fe-text-fields
+                label="Texte de ce créneau"
+                multiline
+                [value]="slot.text"
+                (valueChange)="set(index, { text: $event })"
+              />
+              <app-fe-poster-field
+                title="Affiche de ce créneau"
+                none="Celle de l’événement récurrent."
+                [url]="slot.posterUrl"
+                (urlChange)="set(index, { posterUrl: $event })"
+              />
+            </div>
+          </fold-disclosure>
+          <fold-disclosure data-themes>
+            <span summary>Thèmes qui alternent : {{ slot.themeIds.length || 'aucun' }}</span>
+            <div class="content">
+              @for (themeId of slot.themeIds; track $index; let rank = $index) {
+                <div class="theme" data-theme>
+                  <fold-listbox
+                    [label]="'Semaine ' + (rank + 1)"
+                    [options]="themes()"
+                    [value]="themeId"
+                    (selectionChange)="setTheme(index, rank, $event)"
+                  />
+                  <button
+                    foldButton
+                    type="button"
+                    emphasis="soft"
+                    intent="neutral"
+                    icon="bin"
+                    (click)="removeTheme(index, rank)"
+                  >
+                    Retirer
+                  </button>
+                </div>
+              }
+              <!-- Recréée à chaque ajout : la liste revient vide, prête pour le suivant. -->
+              @for (added of [slot.themeIds.length]; track added) {
+                <fold-listbox
+                  [label]="added === 0 ? 'Thème' : 'Thème suivant'"
+                  hint="Son affiche et son texte passent devant ceux du créneau. Plusieurs thèmes se suivent, semaine après semaine."
+                  placeholder="Choisir un thème"
+                  [options]="themes()"
+                  [value]="null"
+                  (selectionChange)="addTheme(index, $event)"
+                  data-add-theme
+                />
+              }
+            </div>
+          </fold-disclosure>
+          @if (slots().length > 1) {
+            <div class="actions">
+              <fold-inline-confirm
+                message="Ses dates à venir seront archivées à l’enregistrement."
+                [labels]="{ confirm: 'Retirer', cancel: 'Garder' }"
+                (confirmed)="remove(index)"
+                ><button
+                  foldButton
+                  type="button"
+                  emphasis="soft"
+                  intent="neutral"
+                  icon="bin"
+                  data-remove-slot
+                >
+                  Retirer ce créneau
+                </button></fold-inline-confirm
+              >
+            </div>
+          }
+        </div>
+      </fold-card>
+    }
+  </div>
+</fold-card>

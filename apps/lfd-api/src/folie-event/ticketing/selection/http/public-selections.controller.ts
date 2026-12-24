@@ -25,6 +25,7 @@ import { resolveClientIp } from "../../../../platform/security/client-ip.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { HoldResaleTicketsCommand } from "../../resale/application/hold-resale-tickets.js";
+import { AcceptTermsCommand } from "../application/accept-terms.js";
 import { ApplyPromoCodeCommand } from "../application/apply-promo-code.js";
 import { GetSelectionQuery } from "../application/get-selection.js";
 import { GiveBillingCommand } from "../application/give-billing.js";
@@ -32,11 +33,13 @@ import { HoldSeatsCommand } from "../application/hold-seats.js";
 import { OpenSelectionCommand } from "../application/open-selection.js";
 import { ReleaseHoldCommand } from "../application/release-hold.js";
 import {
+  acceptTermsSchema,
   applyPromoCodeSchema,
   giveBillingSchema,
   holdResaleSchema,
   holdSeatsSchema,
   openSelectionSchema,
+  type AcceptTermsPayload,
   type ApplyPromoCodePayload,
   type GiveBillingPayload,
   type HoldResalePayload,
@@ -71,6 +74,9 @@ function secretOf(header: string | undefined): string | null {
  *
  * L'adresse de facturation se donne avant de payer (`PUT …/:id/billing`) :
  * chaque achat payant a sa facture (`plan-e5.md`, § 12.5).
+ *
+ * La case des conditions se coche avant de payer (`PUT …/:id/terms`) : les CGV du vendeur et
+ * ce que la soirée impose à l'entrée. Changées depuis l'affichage : 409.
  *
  * Refus : soirée fermée ou complète (409), échue (409), une sélection déjà en
  * cours pour l'adresse (409), trop de sélections depuis la connexion (409),
@@ -170,6 +176,19 @@ export class PublicSelectionsController {
   ): Promise<void> {
     await this.commands.execute<GiveBillingCommand, void>(
       new GiveBillingCommand(selectionId, secretOf(secret), payload),
+    );
+  }
+
+  @Put(":selectionId/terms")
+  @Idempotent("par nature : la même version acceptée de nouveau remplace la même acceptation")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async acceptTerms(
+    @Headers(FOLIE_EVENT_SELECTION_HEADER) secret: string | undefined,
+    @Param("selectionId") selectionId: string,
+    @Body(new ZodBody(acceptTermsSchema)) seen: AcceptTermsPayload,
+  ): Promise<void> {
+    await this.commands.execute<AcceptTermsCommand, void>(
+      new AcceptTermsCommand(selectionId, secretOf(secret), seen),
     );
   }
 

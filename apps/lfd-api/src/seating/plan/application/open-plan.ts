@@ -7,15 +7,14 @@ import { intentSubject } from "../../../platform/intent/intent-subject.js";
 import { NOTHING_TO_REPLAY, OncePerIntent } from "../../../platform/intent/once-per-intent.js";
 import type { SeatingRef, SeatingSubject } from "../../channels/subjects/index.js";
 import { SEATING_FACTS, SeatingJournal } from "../../journal/seating-journal.js";
-import { SeatingRoomNotFoundError } from "../../room/domain/errors/room-errors.js";
-import { SeatingRoomReader } from "../../room/domain/ports/seating-room.reader.js";
 import { SeatingWalls, type GrantedSubject } from "../../shared/application/seating-walls.js";
-import { seatCount, type Floor, type TableLayout } from "../../shared/domain/table-layout.js";
+import { seatCount } from "../../shared/domain/table-layout.js";
 import { SeatingPlan } from "../domain/entities/seating-plan.js";
 import { RescheduledPlanToCarryError } from "../domain/errors/plan-errors.js";
 import { SeatingPlanSnapshots } from "../domain/ports/seating-plan-snapshots.js";
 import { SeatingPlanRepository } from "../domain/ports/seating-plan.repository.js";
 import { planEntry } from "./plan-desk.js";
+import { RoomCopier, type RoomCopy } from "./room-copier.js";
 
 export class OpenSeatingPlanCommand {
   constructor(
@@ -27,8 +26,8 @@ export class OpenSeatingPlanCommand {
 }
 
 /**
- * Ouvre le plan d'un sujet, sur la copie d'une salle de SON lieu ou sur une
- * salle vide. Le double clic réussit deux fois ; une autre personne, elle, lit
+ * Ouvre le plan d'un sujet, sur la copie d'une salle de SON lieu et d'une de ses
+ * mises en place, ou sur une salle vide. Le double clic réussit deux fois ; une autre personne, elle, lit
  * que le plan est déjà ouvert. Une soirée reportée reprend son plan, elle n'en
  * ouvre pas un neuf (`CarrySeatingPlanCommand`).
  */
@@ -36,7 +35,7 @@ export class OpenSeatingPlanCommand {
 export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCommand, void> {
   constructor(
     private readonly walls: SeatingWalls,
-    private readonly rooms: SeatingRoomReader,
+    private readonly rooms: RoomCopier,
     private readonly plans: SeatingPlanRepository,
     private readonly snapshots: SeatingPlanSnapshots,
     private readonly journal: SeatingJournal,
@@ -66,12 +65,11 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     const granted = await this.walls.subject(ref, staffUserId);
     await this.assertNothingToCarry(granted);
     const { subject } = granted;
-    const { widthCm, lengthCm, tables } = await this.floorOf(opening, subject);
+    const { space, tables } = await this.floorOf(opening, subject);
     const plan = SeatingPlan.open(
       {
         subject: ref,
-        widthCm,
-        lengthCm,
+        space,
         tables: tables.map((table) => ({ ...table, id: this.ids.next() })),
         seatedCategoryIds: opening.seatedCategoryIds,
       },
@@ -83,6 +81,7 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
           type: SEATING_FACTS.planOpened,
           details: {
             roomId: opening.roomId,
+            setupId: opening.setupId,
             tableCount: tables.length,
             seatCount: seatCount(tables),
           },
@@ -107,18 +106,17 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
     }
   }
 
-  /** @throws {SeatingRoomNotFoundError} inconnue, ou d'un autre lieu que celui de la soirée. */
-  private async floorOf(
-    { roomId, widthCm, lengthCm }: OpenSeatingPlanPayload,
-    { place }: SeatingSubject,
-  ): Promise<Floor & { readonly tables: readonly TableLayout[] }> {
-    if (roomId === null) {
-      return { widthCm, lengthCm, tables: [] };
+  private floorOf(
+    { roomId, setupId, widthCm, lengthCm }: OpenSeatingPlanPayload,
+    subject: SeatingSubject,
+  ): Promise<RoomCopy> {
+    if (roomId !== null) {
+      return this.rooms.copy(roomId, setupId, subject);
     }
-    const room = await this.rooms.one(roomId);
-    if (room === null || room.place.type !== place?.type || room.place.id !== place.id) {
-      throw new SeatingRoomNotFoundError();
-    }
-    return room.drawingToCopy();
+    const decor = { doors: [], partitions: [], blocks: [] };
+    return Promise.resolve({
+      space: { name: "", roomId, setupId, widthCm, lengthCm, ...decor },
+      tables: [],
+    });
   }
 }

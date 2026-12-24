@@ -15,7 +15,10 @@ const WITH_NAMES = {
   ...WITH_SETTINGS,
   venue: CHOICE,
   days: { ...WITH_SETTINGS.days, include: { theme: CHOICE } },
-  themes: { ...WITH_SETTINGS.themes, include: { theme: CHOICE } },
+  slots: {
+    ...WITH_SETTINGS.slots,
+    include: { themes: { orderBy: { position: "asc" }, include: { theme: CHOICE } } },
+  },
 } satisfies Prisma.FolieEventRecurringEventInclude;
 
 type NamedRow = Prisma.FolieEventRecurringEventGetPayload<{ include: typeof WITH_NAMES }>;
@@ -51,7 +54,8 @@ export class PrismaRecurringEventReader extends RecurringEventReader {
 }
 
 function toRecord(row: NamedRow): RecurringEventRecord {
-  const themes = [...row.themes, ...row.days].flatMap(({ theme }) => theme ?? []);
+  const cited = [...row.slots.flatMap((slot) => slot.themes), ...row.days];
+  const themes = cited.flatMap(({ theme }) => theme ?? []);
   return {
     recurring: toSnapshot(row),
     venue: named(row.venue),

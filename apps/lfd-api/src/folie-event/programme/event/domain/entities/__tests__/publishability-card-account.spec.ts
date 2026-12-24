@@ -1,3 +1,4 @@
+import { CANNOT_SELL, sellingWith } from "./sale-readiness-fixtures.js";
 import { Event } from "../event.js";
 import type { PaymentSettingsInput } from "../event-payment.js";
 import {
@@ -46,12 +47,20 @@ function content(priceCents: number) {
     () => `t${String((n += 1))}`,
     1,
     NO_SEATS_IN_USE,
-    [],
+    CANNOT_SELL,
   );
-  event.setPayment(PAYMENT, 2, []);
+  event.setPayment(PAYMENT, 2, CANNOT_SELL);
   const { sessions, ticketTypes } = event.toPersistence();
   return {
-    details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
+    details: {
+      ...INPUT,
+      venueId: "v1",
+      themeId: null,
+      posterUrl: "a.png",
+      ...NO_ENTRY_RULES,
+      needsSeatingPlan: false,
+      sellsAfterStart: false,
+    },
     sessions,
     ticketTypes,
     payment: event.payment,
@@ -62,6 +71,7 @@ const conditions = (cardAccountsReady: readonly string[]): PublicationConditions
   now: NOW,
   companyInService: true,
   sellerCannotInvoice: [],
+  salesTermsPublished: true,
   venueInService: true,
   cardAccountsReady,
 });
@@ -92,10 +102,12 @@ describe("Publier un payant : le compte doit encaisser pour la société (plan-e
 
 describe("Écrire sur un payant en ligne : la même règle qu'à la publication (plan-e4, § 13)", () => {
   it("relit le compte quand le geste touche aux prix ou au paiement", () => {
-    expect(missingToStayOnline(content(2500), [])).toContain(
+    expect(missingToStayOnline(content(2500), sellingWith())).toContain(
       "faites rattacher un compte de carte prêt à la société : « lfc-stripe » n'encaisse pas pour elle",
     );
-    expect(missingToStayOnline(content(2500), ["lfc-stripe"])).toEqual(["ajoutez une séance"]);
+    expect(missingToStayOnline(content(2500), sellingWith("lfc-stripe"))).toEqual([
+      "ajoutez une séance",
+    ]);
   });
 
   it("un geste qui ne touche ni aux prix ni au paiement ne relit pas le compte", () => {
@@ -114,5 +126,26 @@ describe("Publier un payant : la société doit pouvoir facturer (plan-e5, § 12
   it("un événement gratuit ne demande pas de facture", () => {
     const unready = { ...conditions([]), sellerCannotInvoice: [cannot] };
     expect(missingToPublish(content(0), unready)).toEqual(["ajoutez une séance"]);
+  });
+});
+
+describe("Vendre demande des CGV publiées", () => {
+  const TERMS = expect.stringContaining("publiez les conditions générales de vente");
+  const ready = conditions(["lfc-stripe"]);
+  const unwritten = { ...sellingWith("lfc-stripe"), salesTermsPublished: false };
+
+  it("un payant ne se publie ni ne reste en ligne sans elles", () => {
+    expect(
+      missingToPublish(content(2500), { ...ready, salesTermsPublished: false }),
+    ).toContainEqual(TERMS);
+    expect(missingToStayOnline(content(2500), unwritten)).toContainEqual(TERMS);
+    expect(missingToPublish(content(2500), ready)).not.toContainEqual(TERMS);
+  });
+
+  it("un gratuit s'en passe", () => {
+    expect(
+      missingToPublish(content(0), { ...ready, salesTermsPublished: false }),
+    ).not.toContainEqual(TERMS);
+    expect(missingToStayOnline(content(0), unwritten)).not.toContainEqual(TERMS);
   });
 });

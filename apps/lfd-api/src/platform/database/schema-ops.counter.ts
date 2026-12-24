@@ -437,6 +437,8 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   Event: "events",
   FunctionSheet: "events",
   // Le plan de table, dans son bloc `src/seating/`.
+  LegalText: "legal_texts",
+  LegalTextVersion: "legal_texts",
   SeatingBookingCelebration: "seating",
   SeatingBookingCode: "seating",
   SeatingDiningTable: "seating",
@@ -446,6 +448,8 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   SeatingPartyRequest: "seating",
   SeatingPlan: "seating",
   SeatingRoom: "seating",
+  SeatingSetup: "seating",
+  SeatingTableModel: "seating",
   SeatingSeatAssignment: "seating",
   // Folie Event, la billetterie, dans son bloc `src/folie-event/`.
   FolieEventCompanyAccess: "folie_event",
@@ -455,6 +459,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventRecurringEvent: "folie_event",
   FolieEventRecurringEventDay: "folie_event",
   FolieEventRecurringEventTheme: "folie_event",
+  FolieEventRecurringSlot: "folie_event",
   FolieEventRecurringTicketType: "folie_event",
   FolieEventRegistration: "folie_event",
   FolieEventSeatStock: "folie_event",
@@ -467,6 +472,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventResaleListing: "folie_event",
   FolieEventEventMessage: "folie_event",
   FolieEventEventMessageRecipient: "folie_event",
+  FolieEventSpaceChoice: "folie_event",
   FolieEventOfferLink: "folie_event",
   FolieEventOfferLinkClaim: "folie_event",
   FolieEventVenue: "folie_event",

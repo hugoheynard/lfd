@@ -1,0 +1,107 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-element-title
+      variant="title"
+      title="La fiche"
+      [subtitle]="held() === null ? '' : company()"
+    />
+    @if (archived()) {
+      <fold-callout variant="info">
+        Ce lieu est archivé : il ne se choisit plus. Remettez-le en service pour le modifier.
+      </fold-callout>
+    }
+    @if (held() === null) {
+      <fold-listbox
+        label="Société"
+        hint="Pour toujours : un lieu ne change pas de société."
+        placeholder="Choisir une société"
+        required
+        [options]="options()"
+        [value]="draft().legalEntityId"
+        (selectionChange)="set({ legalEntityId: $event })"
+      />
+    }
+    <div class="fields">
+      <fold-input
+        label="Nom"
+        required
+        [readOnly]="!editable()"
+        [value]="draft().name"
+        (valueChange)="set({ name: $event })"
+      />
+      <fold-input
+        label="Adresse"
+        required
+        [readOnly]="!editable()"
+        [value]="draft().line1"
+        (valueChange)="set({ line1: $event })"
+      />
+      <fold-input
+        label="Complément"
+        optional
+        [readOnly]="!editable()"
+        [value]="draft().line2"
+        (valueChange)="set({ line2: $event })"
+      />
+      <fold-input
+        label="Code postal"
+        required
+        [readOnly]="!editable()"
+        [value]="draft().postalCode"
+        (valueChange)="set({ postalCode: $event })"
+      />
+      <fold-input
+        label="Ville"
+        required
+        [readOnly]="!editable()"
+        [value]="draft().city"
+        (valueChange)="set({ city: $event })"
+      />
+      <fold-input
+        label="Pays"
+        hint="Deux lettres : FR, IT, CH…"
+        required
+        [readOnly]="!editable()"
+        [value]="draft().countryCode"
+        (valueChange)="set({ countryCode: $event })"
+      />
+      <fold-number-input
+        label="Personnes présentes au plus"
+        [hint]="attendanceHint()"
+        required
+        integer
+        [min]="1"
+        [readOnly]="!editable() || summed()"
+        [value]="summed() ? (held()?.maxAttendance ?? null) : draft().maxAttendance"
+        (valueChange)="set({ maxAttendance: $event })"
+      />
+    </div>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!canSubmit()"
+        [loading]="gesture.busy()"
+        data-submit
+      >
+        {{ held() === null ? 'Créer' : 'Enregistrer' }}
+      </button>
+    } @else if (canWrite()) {
+      <button
+        foldButton
+        type="button"
+        intent="primary"
+        icon="undo"
+        [loading]="gesture.busy()"
+        (click)="restore()"
+        data-restore
+      >
+        Remettre en service
+      </button>
+    }
+  </form>
+</fold-card>

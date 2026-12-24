@@ -10,7 +10,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "apps/folie-event-site/src/**",
+        "apps/folie-event-public-frontend/src/**",
         "apps/folie-event-door/src/**",
         "packages/contracts/*/src/**",
         "packages/pim-contracts/src/**",
@@ -121,7 +121,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "apps/folie-event-site/src/**",
+        "apps/folie-event-public-frontend/src/**",
         "apps/folie-event-door/src/**",
         "apps/lfd-api/src/lafoliecoffee/**"
       ]
@@ -215,7 +215,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "apps/folie-event-site/src/**",
+        "apps/folie-event-public-frontend/src/**",
         "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
@@ -326,11 +326,23 @@
       "doc": "documentation/outillage/les-portes.md",
       "watch": [
         "apps/lfc-ecommerce-frontend/**/*.spec.ts",
-        "apps/folie-event-site/**/*.spec.ts",
+        "apps/folie-event-public-frontend/**/*.spec.ts",
         "apps/folie-event-door/**/*.spec.ts",
         "apps/lfd-backoffice-frontend/**/*.spec.ts",
         "packages/**/*.spec.ts",
         "dev-toolbox/gates/spec-http-offline*"
+      ]
+    },
+    {
+      "name": "front-domain-imports",
+      "script": "dev-toolbox/gates/front-domain-imports.mjs",
+      "holds": "Dans les fronts de Folie Event, deux dossiers de `src/app` ne se tiennent pas l'un l'autre : aucun cycle entre eux, un dossier de base n'importe aucun écran, personne n'importe la racine de l'app, et un front rangé en `features/` suit la matrice des couches — sans quoi un métier ne se déplace plus sans tous les autres.",
+      "since": "2026-12-24",
+      "doc": "documentation/front/regles-angular.md",
+      "watch": [
+        "apps/folie-event-public-frontend/src/app/**",
+        "apps/folie-event-door/src/app/**",
+        "dev-toolbox/gates/front-domain-imports*"
       ]
     },
     {
@@ -395,7 +407,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "apps/folie-event-site/src/**",
+        "apps/folie-event-public-frontend/src/**",
         "apps/folie-event-door/src/**",
         "apps/lfd-api/src/**",
         "dev-toolbox/gates/front-intent-keys-admitted.json"
@@ -530,7 +542,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "apps/folie-event-site/src/**",
+        "apps/folie-event-public-frontend/src/**",
         "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
@@ -583,7 +595,7 @@
       "doc": "documentation/outillage/les-portes.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/app/**",
-        "apps/folie-event-site/src/app/**",
+        "apps/folie-event-public-frontend/src/app/**",
         "apps/lfc-ecommerce-frontend/src/app/**"
       ]
     },

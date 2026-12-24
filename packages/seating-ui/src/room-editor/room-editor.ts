@@ -6,53 +6,93 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
 } from "@angular/core";
-import type { SeatingTableLayout } from "@lfd/backoffice-contracts";
-import { FoldButtonComponent, FoldInputComponent, FoldNumberInputComponent } from "fold-ng";
+import type {
+  SeatingBlock,
+  SeatingDoor,
+  SeatingPartition,
+  SeatingRoomSetupView,
+} from "@lfd/backoffice-contracts";
+import { FoldInputComponent, FoldListboxComponent, FoldNumberInputComponent } from "fold-ng";
 
-import { FloorDesigner, layoutOf, type TableChange } from "../floor-designer/floor-designer";
-import type { FloorTable } from "../model/geometry";
-import { centimetresOf, hasDuplicateNumber, metresOf, type RoomDrawing } from "../model/room-draft";
+import { DraftActions } from "../draft-actions/draft-actions";
+import { FloorDesigner } from "../floor-designer/floor-designer";
+import { blockOf } from "../model/blocks";
+import { doorOf } from "../model/doors";
+import { EditedDraft } from "../model/edited-draft";
+import { partitionOf } from "../model/partitions";
+import { centimetresOf, metresOf, type RoomDrawing } from "../model/room-draft";
 
 export interface RoomDraft {
   readonly name: string;
+  readonly maxAttendance: number | null;
   /** En mètres ; `null` pendant la saisie. */
   readonly width: number | null;
   readonly length: number | null;
-  readonly tables: readonly FloorTable[];
+  readonly doors: readonly SeatingDoor[];
+  readonly partitions: readonly SeatingPartition[];
+  readonly blocks: readonly SeatingBlock[];
 }
 
 /** Une salle neuve, le temps qu'on saisisse la vraie taille. */
-const NEW_ROOM: RoomDrawing = { name: "", widthCm: 1500, lengthCm: 1000, tables: [] };
+const NEW_ROOM: RoomDrawing = {
+  name: "",
+  maxAttendance: null,
+  widthCm: 1500,
+  lengthCm: 1000,
+  doors: [],
+  partitions: [],
+  blocks: [],
+};
+
+/** Le choix « ne montrer aucune table ». */
+const NO_SETUP = "none";
 
 /**
- * **Dessiner une salle** : sa taille, puis ses tables. Tout est un brouillon
- * jusqu'à « Enregistrer », et remonte d'un bloc. Un refus n'efface rien : le
- * brouillon ne repart du serveur que si la salle a changé là-bas.
+ * **Dessiner la structure d'un espace** : sa taille, sa jauge, son décor. Les tables sont
+ * dans ses mises en place ; elles se montrent en transparence, et ce que le décor leur gêne
+ * se dit pour toutes. Tout est un brouillon jusqu'à « Enregistrer », et remonte d'un bloc.
  */
 @Component({
   selector: "lfd-room-editor",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FloorDesigner, FoldButtonComponent, FoldInputComponent, FoldNumberInputComponent],
+  imports: [
+    DraftActions,
+    FloorDesigner,
+    FoldInputComponent,
+    FoldListboxComponent,
+    FoldNumberInputComponent,
+  ],
   templateUrl: "./room-editor.html",
   styleUrl: "./room-editor.scss",
+  host: { "(document:keydown)": "edited.pressShortcut($event)" },
 })
 export class RoomEditor {
   /** `null` : une salle neuve. */
   readonly room = input<RoomDrawing | null>(null);
+  /** Ses mises en place en service : on les voit, on ne les change pas. */
+  readonly setups = input<readonly SeatingRoomSetupView[]>([]);
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
 
   readonly saved = output<RoomDrawing>();
 
-  private readonly held = computed(() => drawingOf(this.room() ?? NEW_ROOM), {
-    equal: sameDrawing,
+  protected readonly edited = new EditedDraft<RoomDrawing, RoomDraft>({
+    held: computed(() => drawingOf(this.room() ?? NEW_ROOM), { equal: sameDrawing }),
+    editable: this.editable,
+    busy: this.busy,
+    draftOf,
+    drawingOf: drawnFrom,
+    sameDrawing,
+    sameDraft: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    typed: ["name", "maxAttendance", "width", "length"],
   });
-  readonly draft = linkedSignal<RoomDrawing, RoomDraft>({
-    source: () => this.held(),
-    computation: draftOf,
-  });
-  private nextKey = 0;
+  readonly draft = this.edited.present;
+  readonly canUndo = this.edited.canUndo;
+  readonly canRedo = this.edited.canRedo;
+  readonly dirty = this.edited.dirty;
+  readonly canSave = this.edited.canSave;
 
   /** La dernière taille lisible : la salle ne disparaît pas pendant qu'on tape. */
   protected readonly size = linkedSignal<
@@ -69,81 +109,81 @@ export class RoomEditor {
     }),
   });
 
-  private readonly drawing = computed<RoomDrawing | null>(() => {
-    const { name, width, length, tables } = this.draft();
-    const widthCm = centimetresOf(width);
-    const lengthCm = centimetresOf(length);
-    return name.trim() === "" || widthCm === null || lengthCm === null || hasDuplicateNumber(tables)
-      ? null
-      : { name: name.trim(), widthCm, lengthCm, tables: tables.map(layoutOf) };
-  });
-  /** Quitter perdrait quelque chose, même un dessin encore impossible à enregistrer. */
-  readonly dirty = computed(() => {
-    const drawing = this.drawing();
-    return drawing === null
-      ? !sameDraft(this.draft(), draftOf(this.held()))
-      : !sameDrawing(drawing, this.held());
-  });
-  readonly canSave = computed(
-    () => this.editable() && !this.busy() && this.dirty() && this.drawing() !== null,
+  protected readonly NO_SETUP = NO_SETUP;
+  readonly shownId = signal(NO_SETUP);
+  protected readonly shownSetup = computed(
+    () => this.setups().find(({ id }) => id === this.shownId()) ?? null,
   );
+  protected readonly shownOptions = computed(() => [
+    { value: NO_SETUP, label: "Aucune table" },
+    ...this.setups().map(({ id, name }) => ({ value: id, label: name })),
+  ]);
 
   set(change: Partial<RoomDraft>): void {
-    this.draft.update((draft) => ({ ...draft, ...change }));
+    this.edited.set(change);
   }
 
-  add(layout: SeatingTableLayout): void {
-    this.nextKey += 1;
-    this.set({ tables: [...this.draft().tables, { ...layout, key: `new-${this.nextKey}` }] });
+  undo(): void {
+    this.edited.undo();
   }
 
-  change({ key, layout }: TableChange): void {
-    this.set({
-      tables: this.draft().tables.map((table) => (table.key === key ? { ...layout, key } : table)),
-    });
-  }
-
-  remove(key: string): void {
-    this.set({ tables: this.draft().tables.filter((table) => table.key !== key) });
+  redo(): void {
+    this.edited.redo();
   }
 
   save(): void {
-    const drawing = this.drawing();
+    const drawing = this.edited.drawing();
     if (this.canSave() && drawing !== null) {
       this.saved.emit(drawing);
     }
   }
 }
 
-function drawingOf({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
-  return { name, widthCm, lengthCm, tables: tables.map(layoutOf) };
-}
-
-function draftOf({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDraft {
-  return {
-    name,
-    width: metresOf(widthCm),
-    length: metresOf(lengthCm),
-    tables: tables.map((table) => ({ ...table, key: `held-${table.number}` })),
-  };
-}
-
-/** L'ordre des tables ne compte pas : le serveur les rend triées par numéro. */
-function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
-  return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
-}
-
-function sameDraft(a: RoomDraft, b: RoomDraft): boolean {
-  const plain = ({ name, width, length, tables }: RoomDraft): string =>
-    JSON.stringify({ name, width, length, tables: tables.map(layoutOf) });
-  return plain(a) === plain(b);
-}
-
-function sorted({ name, widthCm, lengthCm, tables }: RoomDrawing): RoomDrawing {
-  return {
+/** `null` : il manque un nom ou une taille. */
+function drawnFrom({ width, length, ...draft }: RoomDraft): RoomDrawing | null {
+  const name = draft.name.trim();
+  const widthCm = centimetresOf(width);
+  const lengthCm = centimetresOf(length);
+  if (name === "" || widthCm === null || lengthCm === null) {
+    return null;
+  }
+  // Le serveur rogne les noms : sans cela, l'espace enregistré se lirait comme modifié.
+  return drawingOf({
+    ...draft,
     name,
     widthCm,
     lengthCm,
-    tables: [...tables].sort((a, b) => a.number - b.number),
+    doors: draft.doors.map((door) => ({ ...door, name: door.name.trim() })),
+    blocks: draft.blocks.map((block) => ({ ...block, name: block.name.trim() })),
+  });
+}
+
+/** Les champs du dessin seulement, dans un ordre fixe : ils se comparent et s'envoient. */
+function drawingOf(room: RoomDrawing): RoomDrawing {
+  return {
+    name: room.name,
+    maxAttendance: room.maxAttendance,
+    widthCm: room.widthCm,
+    lengthCm: room.lengthCm,
+    doors: room.doors.map(doorOf),
+    partitions: room.partitions.map(partitionOf),
+    blocks: room.blocks.map(blockOf),
   };
+}
+
+function draftOf(room: RoomDrawing): RoomDraft {
+  const { name, maxAttendance, widthCm, lengthCm, doors, partitions, blocks } = room;
+  return {
+    name,
+    maxAttendance,
+    width: metresOf(widthCm),
+    length: metresOf(lengthCm),
+    doors,
+    partitions,
+    blocks,
+  };
+}
+
+function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }

@@ -1,3 +1,4 @@
+import type { AcceptedTermsOfUse } from "../../../terms/domain/accepted-terms.js";
 import type { OfferLink } from "../offer-link.js";
 
 export abstract class OfferLinkRepository {
@@ -24,7 +25,7 @@ export abstract class OfferLinkRepository {
   abstract follow(legalEntityId: string, fromSessionId: string, toSessionId: string): Promise<void>;
 }
 
-export interface OfferLinkClaim {
+export interface OfferLinkClaim extends AcceptedTermsOfUse {
   readonly linkId: string;
   /** L'empreinte SHA-256 de l'adresse, jamais l'adresse. */
   readonly addressPrint: string;

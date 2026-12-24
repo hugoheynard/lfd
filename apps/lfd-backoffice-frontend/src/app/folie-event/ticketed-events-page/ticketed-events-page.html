@@ -1,6 +1,7 @@
 <fold-page-layout icon="calendar" title="Les événements" separator>
   <p description>
-    Vos soirées, une par une. Pour celles qui reviennent chaque semaine, passez par les rendez-vous.
+    Vos événements, un par un. Pour ceux qui reviennent chaque semaine, passez par les événements
+    récurrents.
   </p>
 
   @if (canCreate()) {
@@ -20,19 +21,43 @@
       background="transparent"
       [tabs]="tabs"
       [activeKey]="tab()"
-      (activeKeyChange)="showTab($event)"
+      (activeKeyChange)="look({ onglet: $event === 'upcoming' ? null : $event })"
     />
-    @if (companies().length > 1) {
-      <fold-listbox
+    <div class="filters">
+      <fold-search
+        class="search"
         size="sm"
-        label="Société"
-        placeholder="Toutes mes sociétés"
-        allowClear
-        [options]="companyFilter()"
-        [value]="company()"
-        (valueChange)="showCompany($event)"
+        placeholder="Nom, numéro, lieu, thème…"
+        ariaLabel="Chercher un événement"
+        [value]="cherche() ?? ''"
+        (valueChange)="typed($event)"
+        data-search
       />
-    }
+      @if (recurringFilter().length > 0) {
+        <fold-listbox
+          size="sm"
+          placeholder="Tous les récurrents"
+          ariaLabel="Événement récurrent"
+          allowClear
+          [options]="recurringFilter()"
+          [value]="recurrent() ?? null"
+          (valueChange)="look({ recurrent: $event })"
+          data-recurring
+        />
+      }
+      @if (companies().length > 1) {
+        <fold-listbox
+          size="sm"
+          placeholder="Toutes mes sociétés"
+          ariaLabel="Société"
+          allowClear
+          [options]="companyFilter()"
+          [value]="societe() ?? null"
+          (valueChange)="look({ societe: $event })"
+          data-company
+        />
+      }
+    </div>
     @if (publishing.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
     }
@@ -58,7 +83,11 @@
             <fold-empty-state
               icon="calendar"
               title="Aucun événement ici"
-              subtitle="Changez d’onglet, ou créez un événement."
+              [subtitle]="
+                filtered()
+                  ? 'Rien ne répond à cette recherche dans cet onglet.'
+                  : 'Changez d’onglet, ou créez un événement.'
+              "
             />
           } @else {
             <div class="content">
@@ -80,24 +109,25 @@
                   </button>
                 </div>
               }
-              <fold-card>
-                <fold-data-table
-                  caption="Événements"
-                  narrowLayout="cards"
-                  zebra
-                  clickable
+              @for (week of weeks(); track week.monday) {
+                <app-fe-event-week-list
+                  [week]="week"
+                  [companies]="companies()"
+                  [now]="now()"
                   [selectable]="selectable()"
                   [(selected)]="selected"
-                  [columns]="columns()"
-                  [rows]="events()"
-                  [rowKey]="rowKey"
-                  (rowClick)="open($event)"
-                >
-                  <ng-template foldCell="status" let-row>
-                    <fold-badge [content]="badgeOf(row).label" [variant]="badgeOf(row).variant" />
-                  </ng-template>
-                </fold-data-table>
-              </fold-card>
+                  (opened)="open($event)"
+                />
+              }
+              @if (followFailed()) {
+                <fold-callout variant="alert" announce data-follow-failed>
+                  La suite n’a pas pu être lue.
+                  <button foldButton size="sm" emphasis="outline" (click)="follow()">
+                    Réessayer
+                  </button>
+                </fold-callout>
+              }
+              <app-feed-tail [state]="tail()" endLabel="Fin de la liste" (reached)="follow()" />
             </div>
           }
         }

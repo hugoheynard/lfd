@@ -27,13 +27,60 @@ describe('SeatingApi', () => {
     expect(await rooms).toEqual([]);
   });
 
+  it('une mise en place se crée dans son espace, sous sa clé d’intention', async () => {
+    const { api, http } = setup();
+    const payload = { name: 'Cabaret', tables: [layout(1)] };
+    const drawn = api.drawSetup('room_1', payload);
+    const sent = http.expectOne(({ url }) => url.endsWith('/seating/rooms/room_1/setups'));
+    expect(sent.request.method).toBe('POST');
+    expect(sent.request.body).toEqual(payload);
+    expect(sent.request.headers.get(INTENT_KEY_HEADER)).not.toBeNull();
+    sent.flush({ id: 'setup_2' });
+    expect(await drawn).toEqual({ id: 'setup_2' });
+  });
+
+  it('corriger et archiver une mise en place portent la version vue', async () => {
+    const { api, http } = setup();
+    const corrected = api.correctSetup('setup_1', { name: 'Cabaret', tables: [], version: 5 });
+    const put = http.expectOne(({ url }) => url.endsWith('/seating/setups/setup_1'));
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ name: 'Cabaret', tables: [], version: 5 });
+    put.flush(null);
+    await corrected;
+    const archived = api.moveSetup('setup_1', 'archive', 6);
+    const post = http.expectOne(({ url }) => url.endsWith('/seating/setups/setup_1/archive'));
+    expect(post.request.body).toEqual({ version: 6 });
+    post.flush(null);
+    await archived;
+  });
+
+  it('changer la mise en place d’un espace du plan part à son numéro', async () => {
+    const { api, http } = setup();
+    const done = api.layOutSpace(SESSION, 2, { setupId: null });
+    const sent = http.expectOne(({ url }) =>
+      url.endsWith('/seating/plans/folie_event_session/s_1/spaces/2/setup'),
+    );
+    expect(sent.request.method).toBe('PUT');
+    expect(sent.request.body).toEqual({ setupId: null });
+    sent.flush(null);
+    await done;
+  });
+
   it('un geste part à l’adresse de sa séance', async () => {
     const { api, http } = setup();
-    const placed = api.place(SESSION, { bookingRefs: ['A'], tableIds: ['t_1'] });
+    const placed = api.place(SESSION, {
+      bookingRefs: ['A'],
+      tableIds: ['t_1'],
+      sectionNumber: null,
+    });
     const sent = http.expectOne(({ url }) =>
       url.endsWith('/seating/plans/folie_event_session/s_1/placements'),
     );
-    expect(sent.request.body).toEqual({ bookingRefs: ['A'], tableIds: ['t_1'] });
+    expect(sent.request.body).toEqual({
+      bookingRefs: ['A'],
+      tableIds: ['t_1'],
+      sectionNumber: null,
+    });
     sent.flush(null);
     await placed;
   });

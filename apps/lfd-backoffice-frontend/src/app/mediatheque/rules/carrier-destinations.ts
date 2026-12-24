@@ -32,6 +32,10 @@ const CARRIER_DESTINATIONS: Readonly<
   },
   // Sans lien : leurs écrans naissent avec l'espace Folie Event (lot E1.7).
   folie_event_theme: { word: 'Thème Folie Events', path: () => null },
+  folie_event_recurring_event: {
+    word: 'Événement récurrent Folie Events',
+    path: (id) => ['/folie-event/rendez-vous', id],
+  },
   folie_event_event: { word: 'Événement Folie Events', path: () => null },
   // Sans lien ni nom : la personne n'a pas accès à ce porteur.
   restricted: { word: 'Accès réservé', path: () => null },

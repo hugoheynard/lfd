@@ -46,7 +46,7 @@ const ROOT = process.cwd();
 const APPS = [
   { name: "lfd-backoffice-frontend", root: "apps/lfd-backoffice-frontend/src/app" },
   { name: "lfc-ecommerce-frontend", root: "apps/lfc-ecommerce-frontend/src/app" },
-  { name: "folie-event-site", root: "apps/folie-event-site/src/app" },
+  { name: "folie-event-public-frontend", root: "apps/folie-event-public-frontend/src/app" },
 ];
 
 /**

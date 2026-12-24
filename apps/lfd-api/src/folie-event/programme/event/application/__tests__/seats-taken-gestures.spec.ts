@@ -1,3 +1,4 @@
+import { CurrentTerms } from "../../../channels/__tests__/current-terms.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -56,6 +57,8 @@ function published(): Event {
     posterUrl: "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
+    sellsAfterStart: false,
     slug: "annees-80",
     opensAt: null,
     venueId: "v1",
@@ -74,6 +77,8 @@ function published(): Event {
     transferInvitations: false,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: SEEN,
   });
@@ -167,6 +172,7 @@ function scene(bySession: number, byTicketType: number) {
     new FixedClock(NOW),
     seats,
     new ReadyCardAccounts(),
+    new CurrentTerms(),
   );
   return { log, journal, events, seats, withdraw, ticketTypes };
 }

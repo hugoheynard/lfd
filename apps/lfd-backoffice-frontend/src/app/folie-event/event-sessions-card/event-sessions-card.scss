@@ -7,8 +7,13 @@
 .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  align-items: end;
+  align-items: start;
   gap: var(--fold-space-sm);
+
+  /* La durée se lit sous « Fin » : au milieu, les boutons restent face aux champs. */
+  > button {
+    align-self: center;
+  }
 }
 
 .note {

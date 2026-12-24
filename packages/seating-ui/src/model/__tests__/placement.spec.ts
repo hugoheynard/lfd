@@ -56,6 +56,10 @@ function plan(
     lengthCm: 150,
     rotationDeg: 0,
     seats,
+    arrangement: "around" as const,
+    sections: [],
+    closedSeats: [],
+    modelId: null,
     seatList: Array.from({ length: seats }, (_, at) => ({
       number: at + 1,
       guestRef:
@@ -123,7 +127,7 @@ describe("placer", () => {
   it("les places déjà tenues par ceux qu'on déplace comptent comme libres", () => {
     const held = plan([booking("A", [["t", 1]]), booking("B", [["t", 2]])], { t: 4 });
     expect(tableChoicesFor(held, moversOf(held, ["A"]))).toEqual([
-      { id: "t", number: 1, seats: 4, free: 3 },
+      { id: "t", number: 1, seats: 4, free: 3, sections: [] },
     ]);
   });
 

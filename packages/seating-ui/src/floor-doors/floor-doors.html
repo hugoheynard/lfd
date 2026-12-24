@@ -1,0 +1,52 @@
+@for (item of drawn(); track item.index) {
+<svg:g
+  class="door"
+  [class.selected]="item.index === selectedIndex()"
+  [class.movable]="editable()"
+  [class.exit]="item.door.emergency"
+  [attr.role]="editable() ? 'button' : 'img'"
+  [attr.tabindex]="editable() ? 0 : null"
+  [attr.aria-label]="item.name + ', ' + item.widthCm + ' centimètres'"
+  [attr.aria-pressed]="editable() ? item.index === selectedIndex() : null"
+  [attr.transform]="item.transform"
+  (pointerdown)="grab($event, item.door, item.index)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (keydown)="pressKey($event, item.door, item.index)"
+  [attr.data-door]="item.index"
+>
+  <svg:rect
+    class="grip"
+    y="-30"
+    [attr.x]="-item.widthCm / 2"
+    [attr.width]="item.widthCm"
+    [attr.height]="item.reachCm + 30"
+  />
+  <svg:path class="swing" [attr.d]="item.path" />
+  <svg:rect
+    class="gap"
+    y="-12"
+    height="24"
+    [attr.x]="-item.widthCm / 2"
+    [attr.width]="item.widthCm"
+  />
+  @if (item.door.name !== "" || item.door.emergency) {
+  <svg:text [attr.font-size]="labelSize()" dy="0.35em" [attr.transform]="item.labelTransform">
+    {{ item.door.name === "" ? "SORTIE" : item.name }}
+  </svg:text>
+  }
+</svg:g>
+} @if (ghost(); as held) {
+<svg:g class="door ghost" aria-hidden="true" [attr.transform]="held.transform" data-door-preview>
+  <svg:path class="swing" [attr.d]="held.path" />
+  <svg:rect
+    class="gap"
+    y="-12"
+    height="24"
+    [attr.x]="-held.widthCm / 2"
+    [attr.width]="held.widthCm"
+  />
+</svg:g>
+}
+<svg:g lfdFloorGuides [measures]="measures()" [labelSize]="labelSize()" />

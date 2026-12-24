@@ -4,6 +4,8 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { VenueNotFoundError } from "../domain/errors/venue-errors.js";
 import { VenueReader } from "../domain/ports/venue.reader.js";
+import { VenueAttendances } from "./venue-attendances.js";
+import { venueView } from "./venue.views.js";
 
 export class GetVenueQuery {
   constructor(
@@ -18,6 +20,7 @@ export class GetVenueHandler implements IQueryHandler<GetVenueQuery, FolieEventV
   constructor(
     private readonly scopes: CompanyScopes,
     private readonly reader: VenueReader,
+    private readonly attendances: VenueAttendances,
   ) {}
 
   async execute(query: GetVenueQuery): Promise<FolieEventVenueView> {
@@ -25,6 +28,6 @@ export class GetVenueHandler implements IQueryHandler<GetVenueQuery, FolieEventV
     if (venue === null) {
       throw new VenueNotFoundError();
     }
-    return venue;
+    return venueView(venue, (await this.attendances.of([venue])).get(venue.id));
   }
 }

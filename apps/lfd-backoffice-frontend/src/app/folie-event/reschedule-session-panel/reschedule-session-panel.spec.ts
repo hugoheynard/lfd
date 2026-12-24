@@ -43,7 +43,8 @@ describe('RescheduleSessionPanel', () => {
     expect(panel.draft()).toEqual({
       day: '',
       startTime: '22:00',
-      hours: 4,
+      endTime: '02:00',
+      extraDays: 0,
       doors: 30,
       capacity: 100,
       venueId: 'v_1',
@@ -58,7 +59,7 @@ describe('RescheduleSessionPanel', () => {
   it('seule séance : le nouveau lieu part avec la version vue, et le panneau ferme sur true', async () => {
     const { panel, root, reschedule, close, notify } = await render();
     expect(root.querySelector('fold-listbox')).not.toBeNull();
-    panel.set({ day: '2030-02-14', hours: 1.5, doors: null, capacity: 80, venueId: 'v_2' });
+    panel.set({ day: '2030-02-14', endTime: '23:30', doors: null, capacity: 80, venueId: 'v_2' });
     await panel.submit();
     expect(reschedule).toHaveBeenCalledExactlyOnceWith('ev_1', 's_1', {
       version: 9,

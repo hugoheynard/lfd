@@ -1,9 +1,9 @@
 import type { SeatingBooking, SeatingRef } from "../../../channels/subjects/index.js";
 import {
+  areOnFloor,
   assertTableSet,
-  checkedFloor,
-  checkedTable,
   sameLayout,
+  sameTables,
   type Floor,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
@@ -11,10 +11,27 @@ import {
   LockedPartyError,
   NotEnoughSeatsError,
   SeatingTableNotFoundError,
+  UnknownSectionError,
 } from "../errors/plan-errors.js";
-import { areAdjacent } from "../services/adjacent-seats.js";
-import { fillTables, missingSeats, type SeatPosition } from "../services/fill-tables.js";
+import { SeatingSetupNotFoundError } from "../../../setup/domain/errors/setup-errors.js";
+import { BareSpaceError, SetupOutsideSpaceError } from "../errors/space-errors.js";
+import { areOpenNeighbours, openSeats } from "../services/adjacent-seats.js";
+import {
+  fillTables,
+  missingSeats,
+  type FillableTable,
+  type SeatPosition,
+} from "../services/fill-tables.js";
+import { numberedBeside } from "../services/table-numbers.js";
+import { onlySection, sectionName, shareSection } from "../services/table-sections.js";
 import { GuestRoster } from "./guest-roster.js";
+import {
+  PlanFloor,
+  shifted,
+  type PlanPoint,
+  type PlanSpace,
+  type SpaceToPlace,
+} from "./plan-floor.js";
 import { PartyBook, type Party } from "./party-book.js";
 import {
   checkedSettings,
@@ -22,7 +39,14 @@ import {
   sameSettings,
   type PlanSettings,
 } from "./plan-settings.js";
-import type { OpeningPlan, Placement, PlanSnapshot, PlanTable } from "./plan-snapshot.js";
+import type {
+  OpeningPlan,
+  Placement,
+  PlanSnapshot,
+  PlanTable,
+  SetupCopy,
+  SpaceTables,
+} from "./plan-snapshot.js";
 import { SeatBook, type GuestLabel } from "./seat-book.js";
 
 export type { OpeningPlan, Placement, PlanSnapshot, PlanTable } from "./plan-snapshot.js";
@@ -42,7 +66,7 @@ export class SeatingPlan {
 
   private constructor(
     readonly subject: SeatingRef,
-    readonly floor: Floor,
+    private currentFloor: PlanFloor,
     private currentSettings: PlanSettings,
     private readonly tablesById: Map<string, PlanTable>,
     private readonly seats: SeatBook,
@@ -55,7 +79,7 @@ export class SeatingPlan {
 
   /** Un plan neuf : la copie d'une salle, ou une salle vide. */
   static open(opening: OpeningPlan, categoryIds: readonly string[]): SeatingPlan {
-    const floor = checkedFloor(opening);
+    const floor = PlanFloor.of(opening.space);
     assertTableSet(opening.tables);
     const settings = checkedSettings(
       {
@@ -66,7 +90,7 @@ export class SeatingPlan {
       new Set(categoryIds),
     );
     const tables = opening.tables.map(
-      (table) => [table.id, { id: table.id, ...checkedTable(table, floor) }] as const,
+      (table) => [table.id, { id: table.id, ...floor.checked(table) }] as const,
     );
     return new SeatingPlan(
       opening.subject,
@@ -82,10 +106,10 @@ export class SeatingPlan {
 
   /** @param live les réservations vivantes, lues APRÈS le verrou de la ligne quand on écrit. */
   static rehydrate(row: PlanSnapshot, live: readonly SeatingBooking[]): SeatingPlan {
-    const { seatedCategoryIds, servesMeal, guestDeadlineHours, widthCm, lengthCm } = row;
+    const { seatedCategoryIds, servesMeal, guestDeadlineHours } = row;
     return new SeatingPlan(
       row.subject,
-      { widthCm, lengthCm },
+      PlanFloor.rehydrate(row.spaces),
       { seatedCategoryIds, servesMeal, guestDeadlineHours },
       new Map(row.tables.map((table) => [table.id, table])),
       new SeatBook(row.assignments),
@@ -95,13 +119,17 @@ export class SeatingPlan {
     );
   }
 
+  get floor(): PlanFloor {
+    return this.currentFloor;
+  }
+
   get roster(): GuestRoster {
     return this.guests;
   }
 
   /** Dans l'ordre des numéros. */
   get tables(): readonly PlanTable[] {
-    return [...this.tablesById.values()].sort((a, b) => a.number - b.number);
+    return byNumber([...this.tablesById.values()]);
   }
 
   /** `null` : pas encore placé. */
@@ -125,7 +153,9 @@ export class SeatingPlan {
       return true;
     }
     const chosen = new Set(positions.map(({ seatNumber }) => seatNumber));
-    return !areAdjacent(this.table(first.tableId).seats, chosen);
+    const { seats, sections, closedSeats } = this.table(first.tableId);
+    const open = openSeats(seats, closedSeats);
+    return !areOpenNeighbours(open, chosen) && !shareSection(sections, chosen);
   }
 
   /**
@@ -144,7 +174,7 @@ export class SeatingPlan {
   }
 
   addTable(id: string, layout: TableLayout): void {
-    const table = { id, ...checkedTable(layout, this.floor) };
+    const table = { id, ...this.floor.checked(layout) };
     assertTableSet([...this.tablesById.values(), table]);
     this.tablesById.set(id, table);
     this.touched();
@@ -153,16 +183,17 @@ export class SeatingPlan {
   /**
    * `false` : elle était déjà ainsi.
    *
-   * @throws {TableOccupiedError} des convives sont assis sur les places retirées.
+   * @throws {TableOccupiedError} des convives sont assis sur les places retirées ou désactivées.
    */
   changeTable(id: string, layout: TableLayout): boolean {
     const current = this.table(id);
-    const next = { id, ...checkedTable(layout, this.floor) };
+    const next = { id, ...this.floor.checked(layout) };
     if (sameLayout(current, next)) {
       return false;
     }
     assertTableSet([...this.tables.filter((table) => table.id !== id), next]);
     this.seats.assertEmptyBeyond(current, next.seats, this.label);
+    this.seats.assertEmptyAt(current, next.closedSeats, this.label);
     this.tablesById.set(id, next);
     return this.touched();
   }
@@ -181,22 +212,115 @@ export class SeatingPlan {
   }
 
   /**
+   * Pose un espace et ses tables, données dans son repère. Une table dont le numéro est pris
+   * reçoit le premier libre après lui.
+   */
+  addSpace(space: SpaceToPlace, tables: readonly PlanTable[]): SpaceTables {
+    const floor = this.floor.with(space);
+    const added = entering(floor, space, this.tables, tables);
+    assertTableSet([...this.tablesById.values(), ...added]);
+    this.currentFloor = floor;
+    added.forEach((table) => this.tablesById.set(table.id, table));
+    this.touched();
+    return { roomId: space.roomId, tables: added };
+  }
+
+  /**
+   * Remplace les tables d'un espace par celles d'une de ses mises en place, numérotées
+   * comme à la pose. `null` : elles y étaient déjà.
+   *
+   * @throws {BareSpaceError} dessiné vide, il n'est la copie d'aucun espace du lieu.
+   * @throws {SeatingSetupNotFoundError} elle est d'un autre espace.
+   * @throws {SetupOutsideSpaceError}
+   * @throws {TableOccupiedError} quelqu'un est assis à une table qui partirait.
+   */
+  layOut(number: number, { setup, tables }: SetupCopy): SpaceTables | null {
+    const space = this.floor.space(number);
+    if (space.roomId === null) {
+      throw new BareSpaceError();
+    }
+    if (setup !== null) {
+      assertFits(setup, tables, space);
+    }
+    const setupId = setup?.id ?? null;
+    const leaving = this.tablesIn(number);
+    const gone = new Set(leaving.map(({ id }) => id));
+    const staying = this.tables.filter(({ id }) => !gone.has(id));
+    const laid = entering(this.floor, space, staying, tables);
+    if (space.setupId === setupId && sameTables(leaving, byNumber(laid))) {
+      return null;
+    }
+    leaving.forEach((table) => {
+      this.seats.assertEmptyBeyond(table, 0, this.label);
+    });
+    assertTableSet([...staying, ...laid]);
+    this.currentFloor = this.floor.laidOut(number, setupId);
+    leaving.forEach(({ id }) => this.tablesById.delete(id));
+    laid.forEach((table) => this.tablesById.set(table.id, table));
+    this.touched();
+    return { roomId: space.roomId, tables: laid };
+  }
+
+  /** Ses tables et leurs convives le suivent ; `false` : il y était déjà. */
+  moveSpace(number: number, to: PlanPoint): boolean {
+    const from = this.floor.space(number);
+    if (from.xCm === to.xCm && from.yCm === to.yCm) {
+      return false;
+    }
+    const carried = this.tablesIn(number);
+    this.currentFloor = this.floor.moved(number, to);
+    const by = { xCm: to.xCm - from.xCm, yCm: to.yCm - from.yCm };
+    carried.forEach((table) => this.tablesById.set(table.id, shifted(table, by)));
+    return this.touched();
+  }
+
+  /**
+   * Il emporte ses tables.
+   *
+   * @throws {TableOccupiedError} quelqu'un est assis à l'une d'elles.
+   */
+  removeSpace(number: number): SpaceTables {
+    const { roomId } = this.floor.space(number);
+    const tables = this.tablesIn(number);
+    const floor = this.floor.without(number);
+    tables.forEach((table) => {
+      this.seats.assertEmptyBeyond(table, 0, this.label);
+    });
+    this.currentFloor = floor;
+    tables.forEach(({ id }) => this.tablesById.delete(id));
+    this.touched();
+    return { roomId, tables };
+  }
+
+  private tablesIn(number: number): readonly PlanTable[] {
+    return this.tables.filter((table) => this.floor.spaceAt(table)?.number === number);
+  }
+
+  /**
    * Assoit ces réservations, chacune avec sa tablée verrouillée, sur ces
    * tables remplies dans l'ordre reçu. Tous leurs convives, ou aucun. Les
    * places qu'ils avaient comptent comme libres.
    *
+   * @param sectionNumber la partie visée d'une seule table découpée ; `null` : au mieux.
    * @throws {NotEnoughSeatsError}
+   * @throws {UnknownSectionError}
    */
-  placeBookings(bookingRefs: readonly string[], tableIds: readonly string[]): Placement | null {
+  placeBookings(
+    bookingRefs: readonly string[],
+    tableIds: readonly string[],
+    sectionNumber: number | null = null,
+  ): Placement | null {
     const refs = this.parties.withLocked(bookingRefs);
     const moving = this.guests.guestsOf(refs).map(({ ref }) => ref);
     const tables = [...new Set(tableIds)].map((id) => this.table(id));
-    const fillable = tables.map((table) => this.seats.fillable(table, new Set(moving)));
+    const wide = tables.map((table) => this.seats.fillable(table, new Set(moving)));
+    const fillable = sectionNumber === null ? wide : [withinSection(tables, wide, sectionNumber)];
     const missing = missingSeats(moving.length, fillable);
     if (missing > 0) {
       throw new NotEnoughSeatsError(
         missing,
         tables.map(({ number }) => number),
+        sectionNumber === null ? null : sectionName(sectionNumber),
       );
     }
     const placed = fillTables(moving, fillable);
@@ -282,7 +406,7 @@ export class SeatingPlan {
   toPersistence(): PlanSnapshot {
     return {
       subject: this.subject,
-      ...this.floor,
+      spaces: this.floor.spaces,
       ...this.currentSettings,
       tables: this.tables,
       assignments: this.seats.all,
@@ -314,6 +438,62 @@ export class SeatingPlan {
   }
 }
 
+/** @throws {UnknownSectionError} plusieurs tables, ou une partie que la table n'a pas. */
+function withinSection(
+  [table, ...others]: readonly PlanTable[],
+  [fillable]: readonly FillableTable[],
+  sectionNumber: number,
+): FillableTable {
+  if (
+    table === undefined ||
+    fillable === undefined ||
+    others.length > 0 ||
+    table.sections[sectionNumber - 1] === undefined
+  ) {
+    throw new UnknownSectionError();
+  }
+  return { ...fillable, taken: onlySection(table.sections, sectionNumber, fillable.taken) };
+}
+
 function samePosition(a: SeatPosition | null, b: SeatPosition | null): boolean {
   return a?.tableId === b?.tableId && a?.seatNumber === b?.seatNumber;
+}
+
+function byNumber(tables: readonly PlanTable[]): readonly PlanTable[] {
+  return [...tables].sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Des tables données dans le repère d'un espace, prêtes pour le plan. Un centre posé sur le
+ * mur rentre d'un centimètre : sur un mur commun, la table serait à l'espace voisin, et ne
+ * partirait pas avec le sien.
+ */
+function entering(
+  floor: PlanFloor,
+  space: PlanPoint & Floor,
+  staying: readonly PlanTable[],
+  tables: readonly PlanTable[],
+): readonly PlanTable[] {
+  return numberedBeside(staying, tables).map((table) => ({
+    id: table.id,
+    ...floor.checked(shifted(offTheWall(table, space), space)),
+  }));
+}
+
+function offTheWall(table: PlanTable, { widthCm, lengthCm }: Floor): PlanTable {
+  const inside = (cm: number, size: number) => Math.min(Math.max(cm, 1), size - 1);
+  return { ...table, xCm: inside(table.xCm, widthCm), yCm: inside(table.yCm, lengthCm) };
+}
+
+function assertFits(
+  { roomId, name }: NonNullable<SetupCopy["setup"]>,
+  tables: readonly PlanTable[],
+  space: PlanSpace,
+): void {
+  if (roomId !== space.roomId) {
+    throw new SeatingSetupNotFoundError();
+  }
+  if (!areOnFloor(tables, space)) {
+    throw new SetupOutsideSpaceError(name);
+  }
 }

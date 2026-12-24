@@ -37,6 +37,40 @@ export interface FolieEventEventSummaryView {
   readonly origin: FolieEventOriginView | null;
 }
 
+/** Un événement dans la liste, avec de quoi dire où il en est. */
+export interface FolieEventEventRowView extends FolieEventEventSummaryView {
+  /** Ses séances, la première d'abord ; les archivées n'y sont pas. */
+  readonly sessions: readonly FolieEventEventRowSessionView[];
+  /** Les espaces où il se tient, par nom ; vide : pas encore dit. */
+  readonly spaces: readonly string[];
+  readonly featured: boolean;
+  readonly soldOut: boolean;
+  readonly sellsAfterStart: boolean;
+}
+
+/**
+ * Ce que la liste montre : `upcoming`, tout ce qui n'est pas fini, sans date compris ;
+ * `published` et `paused`, la même chose dans cet état ; `past`, les finis. Archivés à part.
+ */
+export type FolieEventEventListView =
+  "upcoming" | "draft" | "published" | "paused" | "past" | "cancelled" | "archived";
+
+/** Une page de la liste ; `nextCursor` rend la suite, `null` à la fin. */
+export interface FolieEventEventPageView {
+  readonly items: readonly FolieEventEventRowView[];
+  readonly nextCursor: string | null;
+}
+
+export interface FolieEventEventRowSessionView {
+  readonly id: string;
+  /** ISO. */
+  readonly startsAt: string;
+  readonly endsAt: string;
+  readonly capacity: number;
+  /** Les places prises, celles gardées pendant un achat comprises. */
+  readonly taken: number;
+}
+
 /** Une séance, dans les mots de la saisie, avec ses instants. */
 export interface FolieEventSessionView {
   readonly id: string;
@@ -79,6 +113,10 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventText | null;
+  /** On y place les convives à table : l'écran montre alors le plan de table. */
+  readonly needsSeatingPlan: boolean;
+  /** On peut encore prendre un billet une fois commencé, jusqu'à la fin. */
+  readonly sellsAfterStart: boolean;
   readonly slug: string;
   /** Le motif, si l'événement est annulé. */
   readonly cancellationReason: string | null;
@@ -107,6 +145,10 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
    * ministère de la Culture (spectacle vivant sous licence).
    */
   readonly reportsToSibil: boolean;
+  /** Il prend la grande affiche de « La semaine », devant de plus grandes soirées. */
+  readonly featured: boolean;
+  /** Déclaré complet : le public ne prend plus rien, même s'il reste des places. */
+  readonly soldOut: boolean;
   /** Dans l'ordre où ils s'affichent. */
   readonly partnerLogos: readonly FolieEventPartnerLogo[];
 }
@@ -167,6 +209,16 @@ export interface SetFolieEventSibilPayload {
   readonly reportsToSibil: boolean;
 }
 
+export interface SetFolieEventFeaturedPayload {
+  readonly version: number;
+  readonly featured: boolean;
+}
+
+export interface SetFolieEventSoldOutPayload {
+  readonly version: number;
+  readonly soldOut: boolean;
+}
+
 /**
  * Reporter une séance (`plan-e5.md`, § 6.3 et § 12.2 q7) : sa nouvelle date,
  * sa jauge et le lieu de la nouvelle séance (celui de l'événement : il ne
@@ -198,6 +250,10 @@ export interface CorrectFolieEventEventPayload {
   /** Absents, les deux gardent leur valeur ; `null` les efface. */
   readonly minimumAge?: number | null | undefined;
   readonly entryConditions?: FolieEventTextInput | null | undefined;
+  /** Absent : la valeur en place. */
+  readonly needsSeatingPlan?: boolean | undefined;
+  /** Absent : la valeur en place. */
+  readonly sellsAfterStart?: boolean | undefined;
 }
 
 export interface FolieEventSessionInput {

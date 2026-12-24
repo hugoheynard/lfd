@@ -2,6 +2,8 @@ import type {
   FolieEventPreviewedDateView,
   FolieEventRecurringPreviewView,
 } from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
+
 import type { Event } from "../../event/domain/entities/event.js";
 import type { DateEffect } from "../domain/services/effects-on-dates.js";
 import { awaitsPreparation, type PlannedDay } from "../domain/services/recurring-calendar.js";
@@ -31,7 +33,7 @@ export function recurringPreviewView({
     blocking: of("blocking"),
     daysToPrepare: calendar
       .filter((planned) => awaitsPreparation(planned, taken, today))
-      .map(({ day }) => day),
+      .map(({ day, startTime }) => ({ day, startTime })),
   };
 }
 
@@ -40,7 +42,14 @@ function dateView({ event, seenVersion, effect }: DateEffect): FolieEventPreview
     id: event.id,
     number: event.number,
     day: event.originDay,
+    startTime: startTimeOf(event),
     version: seenVersion,
     reason: "reason" in effect ? effect.reason : null,
   };
+}
+
+/** L'aperçu a pu réécrire la date en mémoire : elle dit alors sa nouvelle heure. */
+function startTimeOf(event: Event): string | null {
+  const [first] = event.toPersistence().sessions;
+  return first === undefined ? null : instantToLocal(first.startsAt).time;
 }

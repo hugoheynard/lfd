@@ -8,6 +8,7 @@ export class PlaceSeatingBookingsCommand {
     readonly target: PlanTarget,
     readonly bookingRefs: readonly string[],
     readonly tableIds: readonly string[],
+    readonly sectionNumber: number | null,
   ) {}
 }
 
@@ -19,9 +20,14 @@ export class PlaceSeatingBookingsHandler implements ICommandHandler<
 > {
   constructor(private readonly desk: PlanDesk) {}
 
-  execute({ target, bookingRefs, tableIds }: PlaceSeatingBookingsCommand): Promise<void> {
+  execute({
+    target,
+    bookingRefs,
+    tableIds,
+    sectionNumber,
+  }: PlaceSeatingBookingsCommand): Promise<void> {
     return this.desk.change(target, (plan) => {
-      const placement = plan.placeBookings(bookingRefs, tableIds);
+      const placement = plan.placeBookings(bookingRefs, tableIds, sectionNumber);
       return placement === null
         ? null
         : { type: SEATING_FACTS.bookingsPlaced, details: { ...placement } };

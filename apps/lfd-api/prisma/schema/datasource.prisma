@@ -68,5 +68,5 @@ generator client {
 // cette base, et ses tables sont dans le schéma `pim` — cf. `pim/`.
 datasource db {
   provider = "postgresql"
-  schemas  = ["public", "growth", "ops", "pim", "production", "media", "delivery", "platform", "packing", "handover", "mail", "payment", "cart", "recurring", "events", "legal_entities", "folie_shop", "folie_event", "seating"]
+  schemas  = ["public", "growth", "ops", "pim", "production", "media", "delivery", "platform", "packing", "handover", "mail", "payment", "cart", "recurring", "events", "legal_entities", "folie_shop", "folie_event", "seating", "legal_texts"]
 }

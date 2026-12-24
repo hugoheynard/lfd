@@ -1,3 +1,5 @@
+import { TermsOfUseDesk } from "../../../terms/application/terms-of-use-desk.js";
+import { CurrentTerms } from "../../../terms/application/__tests__/terms-doubles.js";
 import type { ResaleSettings } from "../../../../programme/channels/index.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
@@ -52,6 +54,7 @@ async function scene(settings: ResaleSettings = PAID_RESALE, reached = 0) {
     new Wishes(),
     transfers,
     listings,
+    new TermsOfUseDesk(new CurrentTerms()),
     new FixedIdGenerator("rl"),
     unitOfWork,
     clock,
@@ -89,7 +92,7 @@ async function scene(settings: ResaleSettings = PAID_RESALE, reached = 0) {
       rules.settings = closed;
     },
     list: (askedCents: number | null = null, access: string | null = token) =>
-      lister.execute(new ListTicketCommand(access, ticketId, askedCents)),
+      lister.execute(new ListTicketCommand(access, ticketId, askedCents, null)),
     withdraw: () => withdrawer.execute(new WithdrawListingCommand(token, ticketId)),
     sweep: () => sweeper.execute(),
     view: async () => {

@@ -15,8 +15,10 @@ import {
   recurring,
   refusal,
   settle,
+  spaceChoice,
 } from '../__tests__/fixtures';
-import { RecurringEventsService } from '../data/recurring-events.service';
+import { type Occurrence, RecurringEventsService } from '../data/recurring-events.service';
+import { SpacesService } from '../data/spaces.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { CalendarDayPanel } from '../calendar-day-panel/calendar-day-panel';
 import { RecurringCalendarPage } from './recurring-calendar-page';
@@ -49,7 +51,7 @@ const CALENDAR: FolieEventRecurringCalendarView = {
 async function render(closedWith?: true) {
   const calendar = vi.fn(async (_id: string) => CALENDAR);
   const prepare = vi.fn(async (_id: string, _version: number) => undefined);
-  const addDay = vi.fn(async (_id: string, _day: string, _version: number) => undefined);
+  const addDay = vi.fn(async (_id: string, _at: Occurrence, _version: number) => undefined);
   const publishAll = vi.fn(async (_payload: PublishFolieEventEventsPayload) => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(closedWith) }));
   const { notify, provider } = notifyDouble();
@@ -63,6 +65,7 @@ async function render(closedWith?: true) {
         useValue: { one: async () => recurring(), calendar, prepare, addDay },
       },
       { provide: TicketedEventsService, useValue: { publishAll } },
+      { provide: SpacesService, useValue: { of: async () => spaceChoice() } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
   });
@@ -88,7 +91,7 @@ async function render(closedWith?: true) {
 describe('RecurringCalendarPage', () => {
   it('seuls les brouillons cochés partent à la publication, avec leur version', async () => {
     const { page, publishAll } = await render();
-    page.selected.set(new Set(['2030-01-03', '2030-01-10', '2030-01-24']));
+    page.selected.set(new Set(['2030-01-03 slot_1', '2030-01-10 slot_1', '2030-01-24 slot_1']));
     expect(page.publishable()).toEqual([{ id: 'a', version: 3 }]);
     await page.publishSelected();
     expect(publishAll).toHaveBeenCalledExactlyOnceWith({ events: [{ id: 'a', version: 3 }] });
@@ -96,7 +99,7 @@ describe('RecurringCalendarPage', () => {
 
   it('rien de publiable coché : rien ne part', async () => {
     const { page, publishAll } = await render();
-    page.selected.set(new Set(['2030-01-10']));
+    page.selected.set(new Set(['2030-01-10 slot_1']));
     await page.publishSelected();
     expect(publishAll).not.toHaveBeenCalled();
   });
@@ -112,7 +115,7 @@ describe('RecurringCalendarPage', () => {
   it('un refus reste sous les yeux, le calendrier est relu et la sélection vidée', async () => {
     const { fixture, page, root, publishAll, calendar } = await render();
     publishAll.mockRejectedValueOnce(refusal('EV-a n’a pas de tarif.'));
-    page.selected.set(new Set(['2030-01-03']));
+    page.selected.set(new Set(['2030-01-03 slot_1']));
     calendar.mockClear();
     await page.publishSelected();
     await fixture.whenStable();
@@ -127,8 +130,27 @@ describe('RecurringCalendarPage', () => {
     expect(addDay).not.toHaveBeenCalled();
     page.newDay.set('2030-02-01');
     await page.addDay();
-    expect(addDay).toHaveBeenCalledExactlyOnceWith('rec_1', '2030-02-01', 12);
+    expect(addDay).toHaveBeenCalledExactlyOnceWith(
+      'rec_1',
+      { slotId: 'slot_1', day: '2030-02-01' },
+      12,
+    );
     expect(page.newDay()).toBe('');
+  });
+
+  it('deux créneaux le même jour se cochent l’un sans l’autre', async () => {
+    const { fixture, page, publishAll } = await render();
+    page.calendar.set({
+      version: 12,
+      days: [
+        calendarDay({ day: '2030-01-03', slotId: 'matin', date: date('m', 'draft') }),
+        calendarDay({ day: '2030-01-03', slotId: 'soir', date: date('s', 'draft') }),
+      ],
+    });
+    await fixture.whenStable();
+    page.selected.set(new Set(['2030-01-03 soir']));
+    await page.publishSelected();
+    expect(publishAll).toHaveBeenCalledExactlyOnceWith({ events: [{ id: 's', version: 3 }] });
   });
 
   it('un jour s’ouvre dans son panneau ; le calendrier n’est relu que s’il a changé', async () => {

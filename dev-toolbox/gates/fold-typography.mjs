@@ -51,7 +51,7 @@ const SCOPE = ["apps/lfd-backoffice-frontend/src/app/pim"];
 const WATCHED = [
   "apps/lfd-backoffice-frontend/src/app",
   "apps/lfc-ecommerce-frontend/src",
-  "apps/folie-event-site/src",
+  "apps/folie-event-public-frontend/src",
   "apps/folie-event-door/src",
   "packages/b2b-ui/src",
 ];

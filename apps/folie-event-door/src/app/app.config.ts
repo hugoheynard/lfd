@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { provideFoldCommonLabels } from 'fold-ng';
 
+import { takeArrival } from './data/arrival';
 import { Door } from './data/door';
 import { IndexedDbDoorStore } from './data/indexed-db-door-store';
 import { AppVersion } from './device/app-version';
@@ -23,7 +24,11 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     provideAppInitializer(() => {
       // Sans attendre : l'écran dit « ouverture » pendant ce temps.
-      void inject(Door).start(() => IndexedDbDoorStore.open());
+      const door = inject(Door);
+      const arrival = takeArrival(window);
+      void door
+        .start(() => IndexedDbDoorStore.open())
+        .then(() => (arrival === null ? undefined : door.arrive(arrival)));
       void inject(AppVersion).start();
     }),
   ],

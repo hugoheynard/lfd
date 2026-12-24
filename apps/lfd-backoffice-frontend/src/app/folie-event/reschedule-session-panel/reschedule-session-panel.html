@@ -19,13 +19,12 @@
         [value]="draft().startTime"
         (valueChange)="set({ startTime: $event })"
       />
-      <fold-number-input
-        label="Durée (heures)"
+      <fold-time
+        label="Fin"
         required
-        [step]="0.5"
-        [min]="0"
-        [value]="draft().hours"
-        (valueChange)="set({ hours: $event })"
+        [hint]="endHint(draft(), draft().day)"
+        [value]="draft().endTime"
+        (valueChange)="set({ endTime: $event })"
       />
       <fold-number-input
         label="Portes (minutes avant)"

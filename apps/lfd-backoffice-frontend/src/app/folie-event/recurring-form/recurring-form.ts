@@ -1,29 +1,48 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 import type { FolieEventPaymentSettings } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,
   FoldCheckboxComponent,
-  FoldDateComponent,
   FoldElementTitleComponent,
+  FoldInlineConfirmComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldNumberInputComponent,
-  FoldTimeComponent,
+  type FoldTabItem,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
 } from 'fold-ng';
 
+import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { centsOf } from '../data/amounts';
-import { cadenceLabel } from '../data/labels';
-import { NEW_TEMPLATE, type RecurringDraft, type TemplateDraft } from '../data/recurring-draft';
+import { weekdayOf } from '../data/week';
+import { slotsLabel } from '../data/labels';
+import {
+  incompleteParts,
+  NEW_TEMPLATE,
+  type RecurringDraft,
+  type RecurringPart,
+  type TemplateDraft,
+} from '../data/recurring-draft';
 import type { CardAccounts } from '../data/card-accounts';
 import { amountErrors, rateErrors } from '../data/sale-draft';
+import { DayRanges } from '../day-ranges/day-ranges';
 import { PaymentFields } from '../payment-fields/payment-fields';
+import { PosterField } from '../poster-field/poster-field';
+import { RecurringSlots } from '../recurring-slots/recurring-slots';
 import { TextFields } from '../text-fields/text-fields';
 
 interface Option {
   readonly value: string;
   readonly label: string;
 }
+
+const TABS: readonly FoldTabItem<RecurringPart>[] = [
+  { key: 'evenement', label: 'L’événement', icon: 'info' },
+  { key: 'creneaux', label: 'Créneaux', icon: 'calendar' },
+  { key: 'billetterie', label: 'Billetterie', icon: 'tag' },
+];
 
 const CADENCES = [
   { value: 1, label: 'Chaque semaine' },
@@ -40,16 +59,20 @@ const CADENCES = [
   selector: 'app-fe-recurring-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DayRanges,
     FoldButtonComponent,
     FoldCardComponent,
     FoldCheckboxComponent,
-    FoldDateComponent,
     FoldElementTitleComponent,
+    FoldInlineConfirmComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldNumberInputComponent,
-    FoldTimeComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
     PaymentFields,
+    PosterField,
+    RecurringSlots,
     TextFields,
   ],
   templateUrl: './recurring-form.html',
@@ -63,30 +86,41 @@ export class RecurringForm {
   /** L'encaissement enregistré ; `null` à la création. */
   readonly savedPayment = input<FolieEventPaymentSettings | null>(null);
 
+  protected readonly narrow = narrowViewport();
+  readonly part = signal<RecurringPart>('evenement');
+  /** Un point sur l'onglet où il manque quelque chose. */
+  protected readonly tabs = computed<readonly FoldTabItem<RecurringPart>[]>(() => {
+    const missing = incompleteParts(this.draft(), this.savedPayment());
+    return TABS.map((tab) =>
+      missing.has(tab.key)
+        ? { ...tab, dot: 'warning' as const, dotLabel: 'il manque quelque chose' }
+        : tab,
+    );
+  });
+
   protected readonly cadences = CADENCES;
   protected readonly rateErrors = rateErrors;
   protected readonly amountErrors = amountErrors;
-  protected readonly cadence = computed(() => {
-    const { startsOn, everyWeeks } = this.draft();
-    return startsOn === ''
-      ? 'Le jour de la première date fixe le jour de la semaine.'
-      : `${cadenceLabel(startsOn, everyWeeks)}.`;
+  /** « lun–ven 17:30 · mer 09:30 », tant qu'il y a un jour à dire. */
+  protected readonly said = computed(() => {
+    const { slots, everyWeeks } = this.draft();
+    const held = slots.filter(({ weekdays }) => weekdays.length > 0);
+    return held.length === 0 ? undefined : slotsLabel(held, everyWeeks);
   });
 
   set(change: Partial<RecurringDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
   }
 
-  addTheme(themeId: string): void {
-    this.set({ themeIds: [...this.draft().themeIds, themeId] });
-  }
-
-  setTheme(index: number, themeId: string): void {
-    this.set({ themeIds: this.draft().themeIds.map((id, i) => (i === index ? themeId : id)) });
-  }
-
-  removeTheme(index: number): void {
-    this.set({ themeIds: this.draft().themeIds.filter((_, i) => i !== index) });
+  /** Le seul créneau encore sans jour prend celui de la première date. */
+  setPeriods(periods: RecurringDraft['periods']): void {
+    const [slot, ...others] = this.draft().slots;
+    const first = periods[0]?.startsOn ?? '';
+    const untouched = slot !== undefined && others.length === 0 && slot.weekdays.length === 0;
+    this.set({
+      periods,
+      ...(untouched && first !== '' ? { slots: [{ ...slot, weekdays: [weekdayOf(first)] }] } : {}),
+    });
   }
 
   addTicket(): void {

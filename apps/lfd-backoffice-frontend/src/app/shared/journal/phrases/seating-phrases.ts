@@ -4,7 +4,7 @@ import { byActor, text, type Phrase } from '../phrase';
 
 /**
  * **Le plan de table** (`documentation/folie-event/plan-de-table.md`, § 10). Ses
- * faits ne portent aucun nom, ni de salle, ni de soirée, ni de convive : la
+ * faits ne portent aucun nom, ni d’espace, ni de mise en place, ni de soirée, ni de convive : la
  * phrase dit le geste, le détail les nombres.
  */
 function did(gesture: string): Phrase {
@@ -26,12 +26,24 @@ function onTable(verb: string, preposition: string): Phrase {
 }
 
 export const SEATING_PHRASES = {
-  'seating_room.drawn': did('a dessiné une salle'),
-  'seating_room.corrected': did('a corrigé le dessin d’une salle'),
-  'seating_room.archived': did('a archivé une salle'),
-  'seating_room.restored': did('a remis une salle en service'),
+  'seating_room.drawn': did('a dessiné un espace'),
+  'seating_room.corrected': did('a corrigé le dessin d’un espace'),
+  'seating_room.archived': did('a archivé un espace'),
+  'seating_room.restored': did('a remis un espace en service'),
+  'seating_setup.drawn': did('a dessiné une mise en place'),
+  'seating_setup.corrected': did('a corrigé une mise en place'),
+  'seating_setup.archived': did('a archivé une mise en place'),
+  'seating_setup.restored': did('a remis une mise en place en service'),
+  'seating_table_model.added': did('a ajouté un modèle de table'),
+  'seating_table_model.corrected': did('a corrigé un modèle de table'),
+  'seating_table_model.archived': did('a archivé un modèle de table'),
+  'seating_table_model.restored': did('a remis un modèle de table en service'),
   'seating_plan.opened': did('a ouvert un plan de table'),
   'seating_plan.configured': did('a réglé un plan de table'),
+  'seating_plan.space_added': did('a ajouté un espace à un plan de table'),
+  'seating_plan.space_laid_out': did('a changé la mise en place d’un espace dans un plan de table'),
+  'seating_plan.space_moved': did('a déplacé un espace dans un plan de table'),
+  'seating_plan.space_removed': did('a retiré un espace d’un plan de table'),
   'seating_plan.table_added': onTable('a ajouté', 'à un'),
   'seating_plan.table_changed': onTable('a modifié', 'dans un'),
   'seating_plan.table_removed': onTable('a retiré', 'd’un'),

@@ -64,9 +64,10 @@ describe("reprendre un plan", () => {
     ]);
   });
 
-  it("d'une autre date : les tables et les réglages seulement", () => {
+  it("d'une autre date : les tables, leur mise en place et les réglages seulement", () => {
     const plan = carriedPlan(SOURCE, { ...RESCHEDULED, replacements: null }, ids());
     expect(plan.toPersistence()).toMatchObject({ assignments: [], parties: [], servesMeal: true });
+    expect(plan.floor.spaces).toMatchObject([{ roomId: "r1", setupId: "dinner" }]);
     expect(plan.tables).toHaveLength(3);
   });
 

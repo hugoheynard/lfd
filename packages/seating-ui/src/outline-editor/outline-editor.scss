@@ -1,0 +1,32 @@
+.handle {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+  outline: none;
+  touch-action: none;
+}
+
+/* Le milieu d'un côté : plus discret qu'un point, il ne fait que courber. */
+.side {
+  fill: var(--fold-color-primary-surface);
+  stroke-width: 1px;
+  cursor: grab;
+}
+
+.selected,
+.pull {
+  fill: var(--fold-color-primary);
+}
+
+.node:focus-visible {
+  stroke: var(--fold-color-primary-strong);
+  stroke-width: 4px;
+}
+
+.stem {
+  stroke: var(--fold-color-primary);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}

@@ -15,21 +15,42 @@ import { localizedInputSchema, seenVersionSchema } from "../../shared/http/progr
 export const recurringListSchema = z.strictObject({ legalEntityId: idFilter.optional() });
 export type RecurringListQuery = z.infer<typeof recurringListSchema>;
 
-const recurringPlanSchema = z.strictObject({
-  title: localizedInputSchema,
-  venueId: z.string().min(1),
-  startsOn: z.iso.date(),
-  endsOn: z.iso.date(),
-  everyWeeks: z.number(),
+/** Absents : ceux en place (`RecurringLookInput`). */
+const lookSchema = {
+  posterUrl: z.string().nullable().optional(),
+  text: localizedInputSchema.nullable().optional(),
+};
+
+const slotSchema = z.strictObject({
+  title: localizedInputSchema.nullable().optional(),
+  ...lookSchema,
+  /** Absent : un créneau neuf. */
+  id: z.string().min(1).optional(),
+  weekdays: z.array(z.number()),
   startTime: z.string(),
   durationMinutes: z.number(),
   doorsMinutesBefore: z.number(),
   capacity: z.number(),
+  themeIds: z.array(z.string().min(1)),
+});
+
+const dayRangeSchema = z.strictObject({ startsOn: z.iso.date(), endsOn: z.iso.date() });
+
+const recurringPlanSchema = z.strictObject({
+  title: localizedInputSchema,
+  ...lookSchema,
+  venueId: z.string().min(1),
+  periods: z.array(dayRangeSchema),
+  exceptions: z.array(dayRangeSchema),
+  everyWeeks: z.number(),
   opensMinutesBefore: z.number().nullable(),
   /** Absents : ceux de l'événement récurrent (`EntryRulesInput`). */
   minimumAge: z.number().nullable().optional(),
   entryConditions: localizedInputSchema.nullable().optional(),
-  themeIds: z.array(z.string().min(1)),
+  /** Absente : la valeur en place. */
+  needsSeatingPlan: z.boolean().optional(),
+  sellsAfterStart: z.boolean().optional(),
+  slots: z.array(slotSchema),
   ticketTypes: z.array(
     z.strictObject({
       /** Absent : un tarif neuf. */

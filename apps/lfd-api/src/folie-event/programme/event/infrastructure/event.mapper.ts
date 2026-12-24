@@ -66,6 +66,8 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     venueId: row.venueId,
     themeId: row.themeId,
     ...readEntryRules(row, "event"),
+    needsSeatingPlan: row.needsSeatingPlan,
+    sellsAfterStart: row.sellsAfterStart,
     sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
@@ -104,6 +106,8 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     transferInvitations: row.transferInvitations,
     resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
+    featured: row.featured,
+    soldOut: row.soldOut,
     partnerLogos: readPartnerLogos(row.partnerLogos),
     version: row.version,
   };
@@ -119,6 +123,8 @@ export function eventColumns(event: EventSnapshot) {
     venueId: event.venueId,
     themeId: event.themeId,
     ...entryColumns(event),
+    needsSeatingPlan: event.needsSeatingPlan,
+    sellsAfterStart: event.sellsAfterStart,
     offerQuota: event.offerQuota,
     offerQuotaPerStaff: event.offerQuotaPerStaff,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
@@ -126,6 +132,8 @@ export function eventColumns(event: EventSnapshot) {
     transferInvitations: event.transferInvitations,
     ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
+    featured: event.featured,
+    soldOut: event.soldOut,
     partnerLogos: partnerLogosColumn(event.partnerLogos),
     ...paymentColumns(event.payment),
     ...standingColumns(event),
@@ -145,14 +153,21 @@ export function birthColumns({ id, number, legalEntityId, origin }: EventSnapsho
     number,
     legalEntityId,
     recurringEventId: origin?.recurringEventId ?? null,
+    originSlotId: origin?.slotId ?? null,
     originDay: origin === null ? null : dayColumn(origin.day),
   };
 }
 
-function originOf({ recurringEventId, originDay, handEditedAt }: EventRow): EventOrigin | null {
-  return recurringEventId === null || originDay === null
+function originOf(row: EventRow): EventOrigin | null {
+  const { recurringEventId, originSlotId: slotId, originDay, handEditedAt } = row;
+  return recurringEventId === null || slotId === null || originDay === null
     ? null
-    : { recurringEventId, day: readDayColumn(originDay), handEdited: handEditedAt !== null };
+    : {
+        recurringEventId,
+        slotId,
+        day: readDayColumn(originDay),
+        handEdited: handEditedAt !== null,
+      };
 }
 
 export function sessionColumns({ id, ...columns }: Session) {

@@ -4044,6 +4044,15 @@
         "required": [],
         "fr": "Bonjour,\n\nMerci pour votre achat. Voici vos billets : un QR par place, à montrer à l'entrée sur votre téléphone ou imprimé."
       },
+      "acceptedTerms": {
+        "variables": [
+          "link"
+        ],
+        "required": [
+          "link"
+        ],
+        "fr": "Les conditions que vous avez acceptées : {link}"
+      },
       "whenLabel": {
         "variables": [],
         "required": [],

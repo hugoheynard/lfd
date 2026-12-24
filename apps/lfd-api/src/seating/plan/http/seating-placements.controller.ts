@@ -45,7 +45,8 @@ export class SeatingPlacementsController {
   async place(
     @Param("type") type: string,
     @Param("id") id: string,
-    @Body(new ZodBody(placeBookingsSchema)) { bookingRefs, tableIds }: PlaceBookingsBody,
+    @Body(new ZodBody(placeBookingsSchema))
+    { bookingRefs, tableIds, sectionNumber }: PlaceBookingsBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<PlaceSeatingBookingsCommand, void>(
@@ -53,6 +54,7 @@ export class SeatingPlacementsController {
         { subject: { type, id }, staffUserId },
         bookingRefs,
         tableIds,
+        sectionNumber,
       ),
     );
   }

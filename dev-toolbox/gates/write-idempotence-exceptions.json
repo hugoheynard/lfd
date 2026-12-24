@@ -472,7 +472,7 @@
     {
       "route": "apps/lfd-api/src/folie-event/programme/recurring/http/admin-recurring-events.controller.ts#prepare",
       "effects": ["creates"],
-      "reason": "un événement par jour de rendez-vous : event_recurring_event_id_origin_day_key (folie_event.event) ; sous le verrou du rendez-vous, PrepareDatesHandler lit les jours déjà pourvus et ne crée que les autres ; rejouée, la préparation n'en trouve plus et n'écrit rien, même en simultané (folie-event-recurring.e2e-spec.ts)",
+      "reason": "un événement par jour d'un créneau : event_origin_slot_id_origin_day_key (folie_event.event) ; sous le verrou du rendez-vous, PrepareDatesHandler lit les jours déjà pourvus et ne crée que les autres ; rejouée, la préparation n'en trouve plus et n'écrit rien, même en simultané (folie-event-recurring.e2e-spec.ts)",
       "verified": "2026-12-17"
     },
     {

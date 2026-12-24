@@ -7,7 +7,7 @@ import { EventReader, type EventFilters, type EventRecord } from "../domain/port
 import { toSnapshot, WITH_PARTS, type EventWithParts } from "./event.mapper.js";
 
 const CHOICE = { id: true, name: true, status: true } as const;
-const WITH_CHOICES = {
+export const WITH_CHOICES = {
   ...WITH_PARTS,
   venue: { select: { ...CHOICE, maxAttendance: true } },
   theme: { select: CHOICE },
@@ -75,7 +75,7 @@ function whereOf(filters: EventFilters, scope: CompanyScope): Prisma.FolieEventE
   };
 }
 
-function toRecord(row: RecordRow): EventRecord {
+export function toRecord(row: RecordRow): EventRecord {
   const { venue, theme } = row;
   return {
     event: toSnapshot(row),

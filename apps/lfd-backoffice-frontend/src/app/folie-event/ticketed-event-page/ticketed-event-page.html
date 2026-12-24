@@ -1,45 +1,13 @@
-<fold-page-layout [title]="event()?.title?.fr ?? 'Événement'" separator>
-  <fold-back-link
-    pageEyebrow
-    icon="arrow-back"
-    label="Événements"
-    routerLink="/folie-event/evenements"
-  />
-  <p description>{{ event()?.number }} · {{ company() }}</p>
-  @if (event(); as current) {
-    <div pageActions class="actions">
-      <a
-        foldButton
-        emphasis="outline"
-        [routerLink]="['/folie-event/evenements', current.id, 'vente']"
-        data-sale
-      >
-        Vente
-      </a>
-      <a
-        foldButton
-        emphasis="outline"
-        [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
-        data-report
-      >
-        Bilan
-      </a>
-      @if (canReadRefunds()) {
-        <a
-          foldButton
-          emphasis="outline"
-          [routerLink]="['/folie-event/evenements', current.id, 'remboursements']"
-          data-refunds
-        >
-          Remboursements
-        </a>
-      }
-      @if (canCopy()) {
-        <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
-          Copier
-        </button>
-      }
-    </div>
+<!-- Ouvert, l'événement porte lui-même le titre de la page, dans son bandeau. -->
+<fold-page-layout [title]="state() === 'ready' ? undefined : 'Événement'">
+  @if (state() !== 'ready') {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      [label]="back().label"
+      [routerLink]="back().link"
+      [queryParams]="back().queryParams"
+    />
   }
 
   @switch (state()) {
@@ -58,78 +26,187 @@
     @default {
       @if (event(); as current) {
         <div class="content">
-          <app-fe-event-state-card
+          <app-fe-event-band
             [event]="current"
-            [canWrite]="canWrite()"
-            [canRefund]="canRefund()"
-            (changed)="refresh(); ticketsMoved()"
-          />
-          <app-fe-event-details-card
-            [event]="current"
-            [choices]="choices()"
-            [editable]="editable()"
-            [venueEditable]="draftEditable()"
-            (changed)="refresh()"
-          />
-          <app-fe-event-partners-card
-            [event]="current"
-            [editable]="editable()"
-            (changed)="refresh()"
-          />
-          <app-fe-event-sessions-card
-            [event]="current"
-            [editable]="draftEditable()"
-            [reschedulable]="reschedulable()"
-            [venues]="choices().venues"
-            (changed)="refresh(); ticketsMoved()"
-          />
-          <app-fe-event-tickets-card
-            [event]="current"
-            [editable]="editable()"
-            (changed)="refresh()"
-          />
-          <app-fe-event-after-sale-card
-            [event]="current"
-            [editable]="editable()"
-            (changed)="refresh()"
-          />
-          <app-fe-event-resale-card
-            [event]="current"
-            [editable]="editable()"
-            (changed)="refresh()"
-          />
-          <app-fe-event-seats-card [eventId]="current.id" [revision]="ticketing()" />
-          @if (canReadGuests() || canWrite()) {
-            <app-fe-event-offers-card
+            [company]="company()"
+            [revision]="ticketing()"
+            [now]="now()"
+          >
+            <div bandBack>
+              <fold-back-link
+                icon="arrow-back"
+                [label]="back().label"
+                [routerLink]="back().link"
+                [queryParams]="back().queryParams"
+              />
+            </div>
+
+            <app-fe-event-state-card
               [event]="current"
-              [revision]="ticketing()"
-              [canReadReport]="canReadGuests()"
-              [canSetQuota]="canWrite()"
-              (changed)="refresh()"
-            />
-          }
-          @if (canReadGuests()) {
-            <app-fe-event-offer-links-card
-              [event]="current"
-              [revision]="ticketing()"
-              [canWrite]="canWriteGuests()"
-            />
-            <app-fe-event-guests-card
-              [event]="current"
-              [revision]="ticketing()"
-              [canWrite]="canWriteGuests()"
+              [canWrite]="canWrite()"
               [canRefund]="canRefund()"
-              (changed)="ticketsMoved()"
-            />
-          }
-          @if (canReadMessages() && current.sessions.length > 0) {
-            <app-fe-event-messages-card [event]="current" [canWrite]="canWriteMessages()" />
-          }
-          @if (canReadSeating() && current.sessions.length > 0) {
-            <app-fe-event-seating-card [event]="current" />
-          }
-          @if (canReadDoor() && current.sessions.length > 0) {
-            <app-fe-event-door-card [event]="current" [canWrite]="canWriteDoor()" />
+              (changed)="refresh(); ticketsMoved()"
+            >
+              <a
+                foldButton
+                emphasis="outline"
+                [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
+                queryParamsHandling="preserve"
+                data-report
+              >
+                Bilan
+              </a>
+              @if (canCopy()) {
+                <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
+                  Copier
+                </button>
+              }
+            </app-fe-event-state-card>
+          </app-fe-event-band>
+          <fold-tabs
+            #bar="foldTabs"
+            direction="horizontal"
+            [size]="narrow() ? 'comfortable' : 'compact'"
+            [justify]="narrow() ? 'stretch' : 'start'"
+            activeStyle="fill"
+            background="transparent"
+            [collapsed]="narrow()"
+            [tabs]="sections()"
+            [activeKey]="section()"
+            (activeKeyChange)="show($event)"
+          />
+          <!-- Un onglet se bâtit quand on l'ouvre, puis reste : une saisie en cours ne se perd pas. -->
+          @for (each of sections(); track each.key) {
+            <fold-tab-panel [tabs]="bar" [key]="each.key" [attr.data-section]="each.key">
+              @if (opened().has(each.key)) {
+                @switch (each.key) {
+                  @case ('organisation') {
+                    <app-fe-event-spaces-card
+                      [holder]="spaceHolder()"
+                      [revision]="current.version"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    >
+                      <app-fe-event-venue-field
+                        [event]="current"
+                        [venues]="choices().venues"
+                        [editable]="draftEditable()"
+                        (changed)="refresh()"
+                      />
+                    </app-fe-event-spaces-card>
+                    <app-fe-event-sessions-card
+                      [event]="current"
+                      [editable]="draftEditable()"
+                      [reschedulable]="reschedulable()"
+                      [venues]="choices().venues"
+                      (changed)="refresh(); ticketsMoved()"
+                    />
+                    <app-fe-event-seating-need-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                  }
+                  @case ('fiche') {
+                    <app-fe-event-details-card
+                      [event]="current"
+                      [choices]="choices()"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <app-fe-event-partners-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                  }
+                  @case ('billetterie') {
+                    <app-fe-event-seats-card [eventId]="current.id" [revision]="ticketing()" />
+                    <app-fe-event-tickets-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <a
+                      class="onward"
+                      foldButton
+                      emphasis="outline"
+                      [routerLink]="['/folie-event/evenements', current.id, 'vente']"
+                      queryParamsHandling="preserve"
+                      data-sale
+                    >
+                      Paiement, codes promo et courbe des ventes
+                    </a>
+                    <app-fe-event-late-sales-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <app-fe-event-after-sale-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <app-fe-event-resale-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                  }
+                  @case ('inscrits') {
+                    @if (canReadRefunds()) {
+                      <a
+                        class="onward"
+                        foldButton
+                        emphasis="outline"
+                        [routerLink]="['/folie-event/evenements', current.id, 'remboursements']"
+                        queryParamsHandling="preserve"
+                        data-refunds
+                      >
+                        Remboursements et reventes
+                      </a>
+                    }
+                    @if (canReadGuests()) {
+                      <app-fe-event-guests-card
+                        [event]="current"
+                        [revision]="ticketing()"
+                        [canWrite]="canWriteGuests()"
+                        [canRefund]="canRefund()"
+                        (changed)="ticketsMoved()"
+                      />
+                    }
+                    @if (canReadGuests() || canWrite()) {
+                      <app-fe-event-offers-card
+                        [event]="current"
+                        [revision]="ticketing()"
+                        [canReadReport]="canReadGuests()"
+                        [canSetQuota]="canWrite()"
+                        (changed)="refresh()"
+                      />
+                    }
+                    @if (canReadGuests()) {
+                      <app-fe-event-offer-links-card
+                        [event]="current"
+                        [revision]="ticketing()"
+                        [canWrite]="canWriteGuests()"
+                      />
+                    }
+                    @if (canReadMessages() && current.sessions.length > 0) {
+                      <app-fe-event-messages-card
+                        [event]="current"
+                        [canWrite]="canWriteMessages()"
+                      />
+                    }
+                  }
+                  @case ('tables') {
+                    <app-fe-event-seating-card [event]="current" />
+                  }
+                  @case ('porte') {
+                    <app-fe-event-door-card [event]="current" [canWrite]="canWriteDoor()" />
+                  }
+                }
+              }
+            </fold-tab-panel>
           }
         </div>
       }

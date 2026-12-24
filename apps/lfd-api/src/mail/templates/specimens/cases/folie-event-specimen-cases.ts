@@ -26,8 +26,15 @@ export const FOLIE_EVENT_CASE_TABLES: Pick<
         ...data,
         paid: true,
       })),
+      variantCase("folie-event.tickets", "without-terms", "Aucune condition acceptée", (data) => ({
+        ...data,
+        termsUrl: "",
+      })),
     ],
-    axes: [{ id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) }],
+    axes: [
+      { id: "paid", values: YES_NO, of: (data) => yesNo(data.paid) },
+      { id: "terms", values: YES_NO, of: (data) => yesNo((data.termsUrl ?? "") !== "") },
+    ],
   },
   "folie-event.already-registered": specimenOnly("folie-event.already-registered"),
   "folie-event.ticket-links": specimenOnly("folie-event.ticket-links"),

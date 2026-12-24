@@ -20,6 +20,7 @@ import {
   SelectionExpiredError,
   SelectionNotFoundError,
 } from "../../selection/domain/selection-errors.js";
+import { SalesTermsDesk } from "../../terms/application/sales-terms-desk.js";
 import { PurchaseReader } from "../domain/ports/purchase.reader.js";
 import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import { CardAccountNotReadyForEventError } from "../domain/purchase-errors.js";
@@ -60,6 +61,7 @@ export class PurchasePaymentStart {
     private readonly accounts: CardAccountsOfEntity,
     private readonly tally: FunnelTally,
     private readonly buyerInvoicing: BuyerInvoicing,
+    private readonly terms: SalesTermsDesk,
     private readonly ids: IdGenerator,
     private readonly unitOfWork: UnitOfWork,
   ) {}
@@ -72,6 +74,9 @@ export class PurchasePaymentStart {
    * @throws {PurchaseWithoutPriceError} des places gratuites seulement.
    * @throws {BillingDetailsRequiredError} une place payante, sans adresse de facturation.
    * @throws {BuyerNotInvoiceableError} la facture de cet acheteur ne pourrait pas s'émettre.
+   * @throws {TermsNotAcceptedError} une place payante, sans la case des conditions.
+   * @throws {TermsChangedError} elles ont changé depuis la case.
+   * @throws {SalesTermsMissingError} la société n'a pas de CGV publiées.
    * @throws {NoCardAccountForEventError} l'événement n'a pas de compte qui encaisse.
    * @throws {CardAccountNotReadyForEventError} ce compte n'est pas prêt pour la société.
    */
@@ -98,6 +103,7 @@ export class PurchasePaymentStart {
       }
       await this.assertAccountReady(event);
       await this.assertInvoiceable(event, selection, existing);
+      await this.assertTerms(selection);
       const purchase = await this.startPaying(event, selection, existing, at);
       return { purchase, eventNumber: event.number };
     });
@@ -154,6 +160,17 @@ export class PurchasePaymentStart {
     }
   }
 
+  /**
+   * Ce que l'acheteur a coché vaut-il encore ? Tant qu'aucun paiement n'est rattaché seulement :
+   * au-delà, il a payé sous la version qu'il a lue, et un rechargement ne redemande rien.
+   */
+  private async assertTerms(selection: Selection): Promise<void> {
+    const { terms, legalEntityId, eventId } = selection.snapshot();
+    if (selection.totalCents > 0) {
+      await this.terms.assertInForce(terms, legalEntityId, eventId);
+    }
+  }
+
   /** Les gardes passent `paying` ; la commande naît, ou reprend le total de la sélection. */
   private async startPaying(
     event: LockedEvent,
@@ -173,7 +190,7 @@ export class PurchasePaymentStart {
         at,
       });
     if (existing !== null) {
-      existing.reprice(totalCents, event.cardAccount);
+      existing.reprice(totalCents, event.cardAccount, selection.snapshot().terms);
     }
     await this.selections.save(selection);
     const { eventId, holds } = selection.snapshot();

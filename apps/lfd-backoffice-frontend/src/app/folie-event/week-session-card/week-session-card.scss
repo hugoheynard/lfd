@@ -1,0 +1,263 @@
+:host {
+  display: block;
+  container: card / inline-size;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  padding: var(--fold-space-xs);
+  color: var(--fold-color-text);
+  background: var(--fold-color-surface-card);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+
+  &:hover {
+    border-color: var(--fold-color-primary);
+  }
+
+  &:has(.title:focus-visible) {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.hours {
+  min-block-size: 1.75rem;
+  align-content: center;
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Une affiche est haute : on en montre le haut, là où est le titre. */
+.poster {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--fold-radius-sm);
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  color: var(--fold-color-text-muted);
+  background: var(--fold-color-surface-sunken);
+}
+
+.title {
+  color: inherit;
+  font-weight: var(--fold-weight-bold);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.sale {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Devant le lien qui couvre la carte : dans la ligne de l'heure, contre le bord droit. */
+.shortcuts {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: flex;
+}
+
+.stats {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--fold-color-text-muted);
+  border-radius: var(--fold-radius-sm);
+
+  &:hover {
+    color: var(--fold-color-text);
+    background: var(--fold-color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: -2px;
+  }
+}
+
+.refusal {
+  position: relative;
+  z-index: 1;
+}
+
+/* Il attend un geste : il se voit parmi ceux qui sont en ligne. */
+.draft {
+  background: var(--fold-color-warning-surface);
+  border: 2px dashed var(--fold-color-warning);
+
+  .sale {
+    color: var(--fold-color-warning-text);
+  }
+}
+
+/* Grisée d'un bloc : on la reconnaît encore, et son bilan reste net. */
+.past {
+  background: var(--fold-color-border);
+
+  &:not(:hover) {
+    border-color: transparent;
+  }
+
+  > :not(.shortcuts, .states) {
+    opacity: 0.7;
+  }
+
+  > .poster {
+    filter: grayscale(1);
+    opacity: 0.4;
+  }
+}
+
+.venue {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Le mot « Annulé » le dit déjà ; l'affiche éteinte se voit de loin. */
+.cancelled .poster {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+/* La vignette à gauche, le texte, puis les raccourcis l'un sous l'autre dans leur colonne. */
+.compact {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--fold-space-sm);
+
+  > * {
+    grid-column: 2;
+  }
+
+  > .hours {
+    min-block-size: 0;
+  }
+
+  > .poster {
+    grid-row: 1 / span 4;
+    grid-column: 1;
+    aspect-ratio: 1;
+  }
+
+  > .shortcuts {
+    position: relative;
+    grid-row: 1 / span 6;
+    grid-column: 3;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  > .refusal {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Une colonne étroite n'a pas la place d'une vignette à côté du texte : l'affiche passe au-dessus. */
+@container card (width < 15rem) {
+  .compact {
+    display: flex;
+
+    > .hours {
+      min-block-size: 1.75rem;
+    }
+
+    > .poster {
+      aspect-ratio: 4 / 3;
+    }
+
+    > .shortcuts {
+      position: absolute;
+      flex-direction: row;
+    }
+  }
+}
+
+/* Plus large que haute dans une bande de téléphone : l'affiche y va d'un bord à l'autre. */
+@container sessions (width < 40rem) {
+  .card {
+    padding: var(--fold-space-md) var(--fold-page-gutter);
+    border-inline: none;
+    border-block-end: none;
+    border-radius: 0;
+
+    &:has(.title:focus-visible) {
+      outline-offset: -2px;
+    }
+
+    &:not(.compact) > .poster {
+      inline-size: auto;
+      margin-inline: calc(-1 * var(--fold-page-gutter));
+      aspect-ratio: 16 / 9;
+      border-radius: 0;
+    }
+  }
+
+  .compact {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    column-gap: var(--fold-space-md);
+  }
+
+  .hours,
+  .venue {
+    font-size: var(--fold-text-base);
+  }
+
+  .title {
+    font-size: var(--fold-text-lg);
+  }
+
+  /* Au pouce. */
+  .hours {
+    min-block-size: 2.75rem;
+  }
+
+  .compact > .hours {
+    min-block-size: 0;
+  }
+
+  .stats {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .card:not(.compact) > .shortcuts {
+    inset: var(--fold-space-md) var(--fold-space-sm) auto auto;
+  }
+}

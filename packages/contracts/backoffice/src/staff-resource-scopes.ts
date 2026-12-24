@@ -533,6 +533,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Envoyer un e-mail à toutes les personnes qui tiennent un billet d'une séance, pour les soirées de ses sociétés : un message parti ne se reprend pas.",
   },
+  folie_event_legal: {
+    read: "Lire les CGV des sociétés que la personne gère et les textes légaux du site des billets, brouillons compris.",
+    write:
+      "Écrire et publier les CGV de ses sociétés : une version publiée ne se reprend pas, et les acheteurs l'acceptent. Les CGU, la confidentialité et les mentions légales, communes au site, demandent en plus de gérer toutes les sociétés.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

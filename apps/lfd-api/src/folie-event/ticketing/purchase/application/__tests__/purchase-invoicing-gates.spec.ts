@@ -1,3 +1,4 @@
+import { TermsChangedError } from "../../../terms/domain/terms-errors.js";
 import { BuyerNotInvoiceableError } from "../../../invoices/domain/invoice-errors.js";
 import { BillingDetailsRequiredError } from "../../../selection/domain/selection-errors.js";
 import { PaySelectionCommand } from "../pay-selection.js";
@@ -36,6 +37,25 @@ describe("Payer : la facture de l'acheteur se juge avant d'engager l'argent", ()
     ).rejects.toThrow(BuyerNotInvoiceableError);
     expect(scene.buyers.judged).toEqual([expect.objectContaining({ kind: "one_off_person" })]);
     expect(scene.log.some((step) => step.startsWith("prepare"))).toBe(false);
+  });
+});
+
+describe("Payer : les conditions acceptées se confrontent tant qu'aucun paiement n'est rattaché", () => {
+  it("changées depuis la case : rien n'est engagé ; relues, la commande porte la version relue", async () => {
+    const scene = purchaseScene();
+    const opened = await scene.holding(1);
+    scene.terms.sales = "cgv-2";
+    const pay = () => scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret));
+    await expect(pay()).rejects.toThrow(TermsChangedError);
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("open");
+
+    await scene.tick(opened);
+    await pay();
+    expect(scene.purchaseOf(opened.id).terms?.versionId).toBe("cgv-2");
+
+    // Recharger l'écran de la carte rappelle « payer » : une version neuve n'y change rien.
+    scene.terms.sales = "cgv-3";
+    await expect(pay()).resolves.toBeDefined();
   });
 });
 

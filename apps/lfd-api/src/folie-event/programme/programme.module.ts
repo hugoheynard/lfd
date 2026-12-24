@@ -28,6 +28,25 @@ import { PrismaThemeReader } from "./theme/infrastructure/prisma-theme.reader.js
 import { ThemeRepository } from "./theme/domain/ports/theme.repository.js";
 import { PrismaThemeRepository } from "./theme/infrastructure/prisma-theme.repository.js";
 import { AdminEventThemesController } from "./theme/http/admin-event-themes.controller.js";
+import { ChooseSpacesHandler } from "./spaces/application/choose-spaces.js";
+import { CopiedSpaces } from "./spaces/application/copied-spaces.js";
+import { EventAttendances } from "./spaces/application/event-attendances.js";
+import { GetSpaceChoiceHandler } from "./spaces/application/get-space-choice.js";
+import { SpaceChoiceRepository } from "./spaces/domain/ports/space-choice.repository.js";
+import { SpaceHolders } from "./spaces/domain/ports/space-holders.js";
+import { AdminSpaceChoicesController } from "./spaces/http/admin-space-choices.controller.js";
+import { PrismaSpaceChoiceRepository } from "./spaces/infrastructure/prisma-space-choice.repository.js";
+import { PrismaSpaceHolders } from "./spaces/infrastructure/prisma-space-holders.js";
+import { GetLegalVersionHandler } from "./legal/application/get-legal-version.js";
+import { LegalDesk } from "./legal/application/legal-desk.js";
+import { ListLegalTextsHandler } from "./legal/application/list-legal-texts.js";
+import { PublishLegalTextHandler } from "./legal/application/publish-legal-text.js";
+import { WriteLegalTextHandler } from "./legal/application/write-legal-text.js";
+import { CompaniesOfSite } from "./legal/domain/ports/companies-of-site.js";
+import { AdminLegalTextsController } from "./legal/http/admin-legal-texts.controller.js";
+import { PublicLegalTextsController } from "./legal/http/public-legal-texts.controller.js";
+import { PrismaCompaniesOfSite } from "./legal/infrastructure/prisma-companies-of-site.js";
+import { VenueAttendances } from "./venue/application/venue-attendances.js";
 import { ArchiveVenueHandler } from "./venue/application/archive-venue.js";
 import { CorrectVenueHandler } from "./venue/application/correct-venue.js";
 import { DeclareVenueHandler } from "./venue/application/declare-venue.js";
@@ -85,12 +104,15 @@ import { GetEventCardAccountsHandler } from "./event/application/get-event-card-
 import { GetPublicationGapsHandler } from "./event/application/get-publication-gaps.js";
 import { GetEventSeatsHandler } from "./event/application/get-event-seats.js";
 import { ListEventsHandler } from "./event/application/list-events.js";
+import { SearchEventsHandler } from "./event/application/search-events.js";
 import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
 import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
 import { SetBuyerRefundHoursHandler } from "./event/application/set-buyer-refund-hours.js";
 import { SetResaleSettingsHandler } from "./event/application/set-resale-settings.js";
 import { SetTransferRulesHandler } from "./event/application/set-transfer-rules.js";
 import { SetPartnerLogosHandler } from "./event/application/set-partner-logos.js";
+import { SetEventFeaturedHandler } from "./event/application/set-event-featured.js";
+import { SetEventSoldOutHandler } from "./event/application/set-event-sold-out.js";
 import { SetEventSibilHandler } from "./event/application/set-event-sibil.js";
 import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
 import { SetEventPaymentHandler } from "./event/application/set-event-payment.js";
@@ -99,7 +121,9 @@ import { GetPriceHistoryHandler } from "./event/application/get-price-history.js
 import { SimulateRevenueHandler } from "./event/application/simulate-revenue.js";
 import { AdminEventDeclarationsController } from "./event/http/admin-event-declarations.controller.js";
 import { AdminEventSalesController } from "./event/http/admin-event-sales.controller.js";
+import { EventSearch } from "./event/domain/ports/event-search.js";
 import { EventReader } from "./event/domain/ports/event.reader.js";
+import { PrismaEventSearch } from "./event/infrastructure/prisma-event-search.js";
 import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
 import { EventRepository } from "./event/domain/ports/event.repository.js";
 import { PrismaEventRepository } from "./event/infrastructure/prisma-event.repository.js";
@@ -128,6 +152,8 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
 @Module({
   imports: [TicketingReadingsModule, ProgrammeReadingsModule],
   controllers: [
+    AdminLegalTextsController,
+    PublicLegalTextsController,
     PublicEventsController,
     PublicEventAddressesController,
     AdminCompanyAccessController,
@@ -141,8 +167,15 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     AdminPaidCancellationController,
     AdminSessionRescheduleController,
     AdminRecurringEventsController,
+    AdminSpaceChoicesController,
   ],
   providers: [
+    LegalDesk,
+    ListLegalTextsHandler,
+    WriteLegalTextHandler,
+    PublishLegalTextHandler,
+    GetLegalVersionHandler,
+    { provide: CompaniesOfSite, useClass: PrismaCompaniesOfSite },
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
     { provide: CompanyAccessReader, useClass: PrismaCompanyAccessReader },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
@@ -191,6 +224,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     GetPublicationGapsHandler,
     GetEventSeatsHandler,
     ListEventsHandler,
+    SearchEventsHandler,
     SetEventSessionsHandler,
     SetEventTicketTypesHandler,
     SetEventPaymentHandler,
@@ -202,8 +236,11 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     SetTransferRulesHandler,
     SetResaleSettingsHandler,
     SetEventSibilHandler,
+    SetEventFeaturedHandler,
+    SetEventSoldOutHandler,
     SetPartnerLogosHandler,
     { provide: EventReader, useClass: PrismaEventReader },
+    { provide: EventSearch, useClass: PrismaEventSearch },
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventNumbers, useClass: PrismaEventNumbers },
     { provide: EventSlugs, useClass: PrismaEventSlugs },
@@ -223,6 +260,13 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     ListVenuesHandler,
     RestoreVenueHandler,
     { provide: VenueReader, useClass: PrismaVenueReader },
+    VenueAttendances,
+    EventAttendances,
+    CopiedSpaces,
+    { provide: SpaceHolders, useClass: PrismaSpaceHolders },
+    { provide: SpaceChoiceRepository, useClass: PrismaSpaceChoiceRepository },
+    GetSpaceChoiceHandler,
+    ChooseSpacesHandler,
     { provide: VenueRepository, useClass: PrismaVenueRepository },
     ListPublicEventsHandler,
     ListPublicAddressesHandler,

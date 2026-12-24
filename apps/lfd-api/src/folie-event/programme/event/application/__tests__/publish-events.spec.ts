@@ -1,3 +1,4 @@
+import { CurrentTerms } from "../../../channels/__tests__/current-terms.js";
 import {
   type EntityPaymentMethods,
   PaymentMethodsOfEntity,
@@ -44,6 +45,8 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     posterUrl,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
+    sellsAfterStart: false,
     slug: `annees-80-${id}`,
     opensAt: null,
     venueId: VENUE_ID,
@@ -77,6 +80,8 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     transferInvitations: false,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
+    featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: 1,
   });
@@ -181,6 +186,7 @@ function scene(...rows: readonly Event[]) {
     venues,
     new NoPaymentMethods(),
     new ReadySeller(),
+    new CurrentTerms(),
     new FixedClock(NOW),
   );
   const handler = new PublishEventsHandler(desk, events, checks);

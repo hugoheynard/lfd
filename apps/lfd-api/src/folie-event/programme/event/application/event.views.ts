@@ -1,6 +1,7 @@
 import type {
   FolieEventEventSummaryView,
   FolieEventEventView,
+  FolieEventOriginView,
   FolieEventPaymentSettings,
   FolieEventSessionView,
   FolieEventTicketTypeView,
@@ -8,6 +9,7 @@ import type {
 import { instantToLocal } from "@lfd/contracts";
 
 import type { PaymentSettings } from "../domain/entities/event-payment.js";
+import type { EventOrigin } from "../domain/entities/event-origin.js";
 import { minutesBetween, totalCapacity, type Session } from "../domain/entities/session-list.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
 import { resolveVatRate } from "../domain/entities/vat-resolution.js";
@@ -28,21 +30,33 @@ export function eventSummaryView({ event, venue, theme }: EventRecord): FolieEve
     startsAt: event.sessions[0]?.startsAt.toISOString() ?? null,
     sessionCount: event.sessions.length,
     capacity: totalCapacity(event.sessions),
-    origin: event.origin,
+    origin: originView(event.origin),
   };
 }
 
-export function eventView(record: EventRecord): FolieEventEventView {
-  const { event, venue } = record;
+/** Le créneau n'intéresse que le calendrier. */
+function originView(origin: EventOrigin | null): FolieEventOriginView | null {
+  if (origin === null) {
+    return null;
+  }
+  const { recurringEventId, day, handEdited } = origin;
+  return { recurringEventId, day, handEdited };
+}
+
+/** @param maxAttendance sa jauge exploitable ; `null` : sans lieu. */
+export function eventView(record: EventRecord, maxAttendance: number | null): FolieEventEventView {
+  const { event } = record;
   return {
     ...eventSummaryView(record),
     text: event.text,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
+    needsSeatingPlan: event.needsSeatingPlan,
+    sellsAfterStart: event.sellsAfterStart,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
-    sessions: event.sessions.map((session) => sessionView(session, venue?.maxAttendance ?? null)),
+    sessions: event.sessions.map((session) => sessionView(session, maxAttendance)),
     ticketTypes: event.ticketTypes.map((type) => ticketTypeView(type, event.payment)),
     payment: paymentView(event.payment),
     offerQuota: event.offerQuota,
@@ -52,6 +66,8 @@ export function eventView(record: EventRecord): FolieEventEventView {
     transferInvitations: event.transferInvitations,
     resale: event.resale,
     reportsToSibil: event.reportsToSibil,
+    featured: event.featured,
+    soldOut: event.soldOut,
     partnerLogos: event.partnerLogos,
   };
 }

@@ -51,7 +51,7 @@ describe('RecurringEventsPage', () => {
     list.mockRejectedValueOnce(new Error('réseau'));
     await page.reload();
     await fixture.whenStable();
-    expect(root.textContent).toContain('Impossible de charger les rendez-vous');
+    expect(root.textContent).toContain('Impossible de charger les événements récurrents');
     await page.reload();
     await fixture.whenStable();
     expect(root.textContent).toContain('Jeudis');

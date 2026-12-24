@@ -134,6 +134,8 @@ const BLOCKS = new Set([
   "folie-event",
   // ▸ LE PLAN DE TABLE (`folie-event/plan-de-table.md`, § 10).
   "seating",
+  // ▸ LES TEXTES LÉGAUX (`legal/les-textes-legaux.md`).
+  "legal-texts",
 ]);
 
 /**

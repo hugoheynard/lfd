@@ -14,8 +14,20 @@ import {
 } from "../value-objects/entry-rules.js";
 import { eventSlug } from "../value-objects/event-slug.js";
 import { instantOf, sameInstant, type ParisMoment } from "../value-objects/paris-moment.js";
+import {
+  checkedLateSales,
+  NO_LATE_SALES,
+  type LateSales,
+  type LateSalesInput,
+} from "../value-objects/late-sales.js";
+import {
+  checkedSeatingNeed,
+  NO_SEATING_NEED,
+  type SeatingNeed,
+  type SeatingNeedInput,
+} from "../value-objects/seating-need.js";
 
-export interface EventDetailsInput extends EntryRulesInput {
+export interface EventDetailsInput extends EntryRulesInput, SeatingNeedInput, LateSalesInput {
   readonly title: LocalizedInput;
   readonly text: LocalizedInput | null;
   readonly posterUrl: string | null;
@@ -24,7 +36,7 @@ export interface EventDetailsInput extends EntryRulesInput {
   readonly opensAt: ParisMoment | null;
 }
 
-export interface EventDetails extends EntryRules {
+export interface EventDetails extends EntryRules, SeatingNeed, LateSales {
   readonly title: LocalizedText;
   readonly text: LocalizedText | null;
   readonly posterUrl: string | null;
@@ -45,12 +57,18 @@ export interface EventDetailsChanges {
   readonly themeId?: Change<string | null>;
   readonly minimumAge?: Change<number | null>;
   readonly entryConditions?: Change<LocalizedText | null>;
+  readonly needsSeatingPlan?: Change<boolean>;
+  readonly sellsAfterStart?: Change<boolean>;
 }
 
 export function checkedDetails(
   input: EventDetailsInput,
   choices: { readonly venueId: string | null; readonly themeId: string | null },
-  held: EntryRules = NO_ENTRY_RULES,
+  held: EntryRules & SeatingNeed & LateSales = {
+    ...NO_ENTRY_RULES,
+    ...NO_SEATING_NEED,
+    ...NO_LATE_SALES,
+  },
 ): EventDetails {
   const poster = input.posterUrl?.trim() ?? "";
   return {
@@ -61,6 +79,8 @@ export function checkedDetails(
     opensAt: input.opensAt === null ? null : instantOf(input.opensAt),
     ...choices,
     ...checkedEntryRules(input, held),
+    ...checkedSeatingNeed(input, held),
+    ...checkedLateSales(input, held),
   };
 }
 
@@ -89,6 +109,12 @@ export function detailsChanges(from: EventDetails, to: EventDetails): EventDetai
     ...(sameText(from.entryConditions, to.entryConditions)
       ? {}
       : { entryConditions: { from: from.entryConditions, to: to.entryConditions } }),
+    ...(from.needsSeatingPlan === to.needsSeatingPlan
+      ? {}
+      : { needsSeatingPlan: { from: from.needsSeatingPlan, to: to.needsSeatingPlan } }),
+    ...(from.sellsAfterStart === to.sellsAfterStart
+      ? {}
+      : { sellsAfterStart: { from: from.sellsAfterStart, to: to.sellsAfterStart } }),
   };
   return Object.keys(changes).length === 0 ? null : changes;
 }

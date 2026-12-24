@@ -5,6 +5,7 @@
     icon="arrow-back"
     label="Plan de table"
     [routerLink]="['/folie-event/evenements', id(), 'seances', sessionId(), 'plan-de-table']"
+    queryParamsHandling="preserve"
   />
   <p description>{{ sheet()?.label }}</p>
   @if (sheet()) {
@@ -34,7 +35,7 @@
       <fold-empty-state
         tone="alert"
         title="Impossible d’ouvrir cette fiche"
-        subtitle="Cette soirée n’a pas de plan de table, ou elle appartient à une société que vous ne gérez pas."
+        subtitle="Cet événement n’a pas de plan de table, ou il appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>
       </fold-empty-state>
