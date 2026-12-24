@@ -764,7 +764,7 @@
   "folie-event.tickets": {
     "registration": {
       "subject": "Nuit blanche : vos billets",
-      "htmlSha256": "7425203c8aed0a3a8814ddb26a2626c757d25c49cf01bfd7c77c0b7089ff5221",
+      "htmlSha256": "307edb7cfa200fcea9218e80c7a78ea0bbc22ecd0f0e9ecfc1a826db5561a7af",
       "attachmentsSha256": "9b98217c8c0cda3bcbbe2629d978fffaa2fa2c74f6cc0edd00b1baef13862080"
     },
     "paidWithoutLink": {

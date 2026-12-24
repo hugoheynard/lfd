@@ -68,6 +68,14 @@ export const FOLIE_EVENT_VALUE_CARDS: Pick<
     label: "Lien des billets",
     description: "Le lien « mes billets » d'une soirée, jeton compris.",
     example: "https://exemple.invalid/billets#EXEMPLE",
+    senses: {
+      "folie-event.tickets": {
+        label: "Conditions acceptées",
+        description: "Le lien vers la version des conditions que l'acheteur a acceptée.",
+        example: "https://exemple.invalid/textes/EXEMPLE",
+      },
+      "folie-event.ticket-links": SAME_SENSE,
+    },
   },
   formerly: {
     label: "Date d'avant le report",
