@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  container: card / inline-size;
+}
+
 .card {
   position: relative;
   display: flex;
@@ -139,7 +144,7 @@
 /* La vignette à gauche, le texte, puis les raccourcis l'un sous l'autre dans leur colonne. */
 .compact {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   align-content: start;
   column-gap: var(--fold-space-sm);
 
@@ -170,15 +175,35 @@
   }
 }
 
+/* Une colonne étroite n'a pas la place d'une vignette à côté du texte : l'affiche passe au-dessus. */
+@container card (width < 15rem) {
+  .compact {
+    display: flex;
+
+    > .hours {
+      min-block-size: 1.75rem;
+    }
+
+    > .poster {
+      aspect-ratio: 4 / 3;
+    }
+
+    > .shortcuts {
+      position: absolute;
+      flex-direction: row;
+    }
+  }
+}
+
 /* Plus large que haute dans une bande de téléphone : l'affiche y va d'un bord à l'autre. */
-@container (width < 40rem) {
+@container sessions (width < 40rem) {
   .card {
     padding: var(--fold-space-md) var(--fold-page-gutter);
     border-inline: none;
     border-block-end: none;
     border-radius: 0;
 
-    &:focus-visible {
+    &:has(.title:focus-visible) {
       outline-offset: -2px;
     }
 

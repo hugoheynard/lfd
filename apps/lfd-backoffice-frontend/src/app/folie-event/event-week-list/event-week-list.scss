@@ -62,7 +62,7 @@
 
 /* D'un bord à l'autre de l'écran, comme les jours de « La semaine ». */
 .cards {
-  container-type: inline-size;
+  container: sessions / inline-size;
   margin: 0 calc(-1 * var(--fold-page-gutter));
   padding: 0;
   list-style: none;
