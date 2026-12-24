@@ -30,10 +30,20 @@ Une semaine finie se juge sur toutes ses soirées. Rien d'ouvert, pas d'affiche.
 propre à chaque date : elle ne la détache pas de son événement récurrent, et une copie ne la reprend
 pas. Le choix se fait à l'écran (`data/headliner.ts`), le serveur ne rend que le réglage.
 
-**Au téléphone**, la bande de tête tient en deux lignes : la semaine entre ses flèches, puis trois
-chiffres et leur évolution. Les jours du calendrier défilent de côté, un par écran, en
-s'ouvrant sur aujourd'hui ; chacun dit son nombre d'événements et les empile. L'en-tête de l'app y
-dit « FE », dans tout l'espace Folie Events.
+**Au téléphone** (demandé par Hugo le 2026-12-24), la bande de tête tient en deux lignes : la semaine
+entre ses flèches, puis trois chiffres et leur évolution. À son pied, une bascule d'un bord à
+l'autre, gardée dans l'adresse (`?vue=semaine`) :
+
+- **Focus** : la soirée phare en plein écran, son affiche entière sur ses propres couleurs ;
+- **Semaine** : les jours défilent de côté, un par écran, en s'ouvrant sur aujourd'hui. Chacun dit son
+  nombre d'événements et les empile. Des traits, juste dessous, disent où l'on est et mènent à un
+  jour : un geste, une journée.
+
+L'en-tête de l'app y dit « FE », dans tout l'espace Folie Events.
+
+**« Scanner »**, sur l'affiche de la soirée du jour et jusqu'à sa fin, ouvre la porte sur l'appareil
+qu'on tient, sans code à taper ([`plan-scan.md`](plan-scan.md)). Il demande le droit d'écrire à la
+porte, et l'adresse de l'application de scan au build (`FOLIE_EVENT_DOOR_URL`) : vide, pas de bouton.
 
 **Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
 au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une

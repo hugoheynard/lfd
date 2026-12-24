@@ -49,7 +49,8 @@
 }
 
 /* Seulement au téléphone : sur grand écran, tout se voit déjà. */
-.count {
+.count,
+.marks {
   display: none;
 }
 
@@ -84,8 +85,8 @@
 }
 
 /*
- * Au téléphone, les jours défilent de côté, un par écran, et le suivant dépasse. Dans un
- * jour, les soirées s'empilent d'un bord à l'autre ; un jour vide reste étroit.
+ * Au téléphone, les jours défilent de côté, un par écran et un par geste ; les traits, juste
+ * dessous, disent où l'on est. Dans un jour, les soirées s'empilent d'un bord à l'autre.
  */
 @container (width < 40rem) {
   .week {
@@ -95,33 +96,39 @@
     grid-template-columns: none;
     gap: var(--fold-space-sm);
     align-items: start;
-    overflow-x: auto;
+    block-size: var(--day-height, auto);
+    overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
+    scrollbar-width: none;
     background: none;
     border: none;
     border-radius: 0;
+    transition: block-size 200ms ease-out;
   }
 
   .day,
   .day:first-child {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    inline-size: 90cqi;
+    inline-size: 100cqi;
     padding: 0;
     overflow: hidden;
     background: var(--fold-color-surface-sunken);
     border: 1px solid var(--fold-color-border);
     border-radius: var(--fold-radius-lg);
     scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
-  /* On passe devant un jour vide sans s'y arrêter : le jour suivant serait coupé. */
+  /* Assez haut pour que le doigt le trouve : sinon on reste coincé sur un jour vide. */
   .day.empty {
-    inline-size: 38cqi;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: 18rem;
 
-    &:not(.today) {
-      scroll-snap-align: none;
+    .nothing {
+      place-self: center;
+      font-size: var(--fold-text-base);
     }
   }
 
@@ -141,7 +148,17 @@
     margin-inline-start: auto;
   }
 
+  .marks {
+    display: flex;
+  }
+
   .nothing {
     padding: 0 var(--fold-space-md) var(--fold-space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week {
+    transition: none;
   }
 }

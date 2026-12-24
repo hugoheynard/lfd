@@ -5,8 +5,9 @@ import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
-import { settle } from '../__tests__/fixtures';
+import { permissions, settle } from '../__tests__/fixtures';
 import { DashboardService } from '../data/dashboard.service';
+import { DoorService } from '../data/door.service';
 import { MinuteClock } from '../data/minute-clock';
 import { DashboardPage } from './dashboard-page';
 
@@ -18,7 +19,12 @@ async function render(held = dashboard()) {
     week: vi.fn(async (_day?: string): Promise<FolieEventDashboardView> => held),
   };
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: DashboardService, useValue: api }],
+    providers: [
+      provideRouter([]),
+      { provide: DashboardService, useValue: api },
+      { provide: DoorService, useValue: {} },
+      permissions(),
+    ],
   });
   TestBed.overrideComponent(DashboardPage, {
     set: { providers: [{ provide: MinuteClock, useValue: { now: signal(NOW) } }] },
@@ -83,6 +89,34 @@ describe('DashboardPage', () => {
     expect(root.querySelector('[data-headliner]')?.textContent).not.toContain('100 %');
   });
 
+  it('« Focus » ou « Semaine » : le choix va dans l’adresse, et sans affiche il disparaît', async () => {
+    const { fixture, root, navigate } = await render();
+    const pressed = (name: string) =>
+      root.querySelector(`[data-${name}]`)?.getAttribute('aria-pressed');
+    expect([pressed('focus'), pressed('week-view')]).toEqual(['true', 'false']);
+    root.querySelector<HTMLButtonElement>('[data-week-view]')?.click();
+    expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], {
+      queryParams: { vue: 'semaine' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    fixture.componentRef.setInput('vue', 'semaine');
+    await fixture.whenStable();
+    expect([pressed('focus'), pressed('week-view')]).toEqual(['false', 'true']);
+    TestBed.resetTestingModule();
+    const bare = await render(dashboard({ sessions: [weekSession({ status: 'draft' })] }));
+    expect(bare.root.querySelector('.switch')).toBeNull();
+    expect(bare.root.querySelector('.content.focused')).toBeNull();
+  });
+
+  it('un trait par jour, nommé, celui qu’on regarde marqué', async () => {
+    const { root } = await render();
+    const marks = [...root.querySelectorAll('app-fe-week-marks button')];
+    expect(marks).toHaveLength(7);
+    expect(marks[1]?.getAttribute('aria-label')).toBe('mardi 5 janvier');
+    expect(marks.filter((mark) => mark.getAttribute('aria-current') === 'true')).toHaveLength(1);
+  });
+
   it('chaque jour dit son nombre d’événements, sauf un jour vide', async () => {
     const pair = [weekSession(), weekSession({ sessionId: 's_2' })];
     const { root } = await render(dashboard({ sessions: pair }));
@@ -142,6 +176,7 @@ describe('DashboardPage', () => {
     const { fixture, api, navigate } = await render();
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/folie-event'], {
       queryParams: { semaine: '2027-01-04' },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
     fixture.componentRef.setInput('semaine', '2027-01-04');
@@ -154,6 +189,7 @@ describe('DashboardPage', () => {
     await page.go(1);
     expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], {
       queryParams: { semaine: '2027-01-11' },
+      queryParamsHandling: 'merge',
       replaceUrl: false,
     });
     fixture.componentRef.setInput('semaine', '2027-01-11');
@@ -162,6 +198,7 @@ describe('DashboardPage', () => {
     await page.go(0);
     expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], {
       queryParams: { semaine: null },
+      queryParamsHandling: 'merge',
       replaceUrl: false,
     });
   });

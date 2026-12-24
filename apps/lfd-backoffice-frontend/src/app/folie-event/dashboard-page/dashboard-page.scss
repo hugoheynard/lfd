@@ -41,7 +41,8 @@
   gap: var(--fold-space-xs);
 }
 
-.short {
+.short,
+.switch {
   display: none;
 }
 
@@ -102,5 +103,50 @@
 
   .short {
     display: inline;
+  }
+
+  /* D'un bord à l'autre, au pied de la bande : l'une ou l'autre, jamais les deux. */
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-inline: calc(-1 * var(--fold-page-gutter));
+    margin-block-end: calc(-1 * var(--fold-space-md));
+    border-block-start: 1px solid var(--fold-color-border);
+
+    button {
+      min-block-size: 3rem;
+      padding: 0;
+      color: var(--fold-color-text-muted);
+      font: inherit;
+      font-size: var(--fold-text-base);
+      font-weight: var(--fold-weight-bold);
+      background: none;
+      border: none;
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        color: var(--fold-color-on-primary);
+        background: var(--fold-color-primary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  /*
+   * « Focus » n'est pas une carte : il va d'un bord à l'autre, de la bascule au bas de
+   * l'écran. Les marges reprennent celles que la page met autour.
+   */
+  .content.focused {
+    margin-block: calc(-1 * var(--fold-space-lg)) calc(-1 * var(--fold-space-2xl));
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .content.focused .calendar,
+  .content:not(.focused) .headliner {
+    display: none;
   }
 }

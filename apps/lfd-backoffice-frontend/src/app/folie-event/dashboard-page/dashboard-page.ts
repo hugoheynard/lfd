@@ -1,12 +1,16 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
@@ -29,6 +33,8 @@ import { WeekFigures } from '../week-figures/week-figures';
 import { WeekHeadliner } from '../week-headliner/week-headliner';
 
 type LoadState = 'loading' | 'error' | 'ready';
+
+const WEEK_VIEW = 'semaine';
 
 /**
  * **La première page de Folie Events** (`tableau-de-bord.md`) : la semaine et ses
@@ -58,8 +64,17 @@ export class DashboardPage {
   private readonly api = inject(DashboardService);
   private readonly router = inject(Router);
 
+  private readonly masthead = viewChild.required('masthead', { read: ElementRef<HTMLElement> });
+  /**
+   * Ce qu'il y a au-dessus de « Focus » : l'en-tête de l'app et la bande, dont la hauteur
+   * change avec ses lignes. `null` : pas encore mesuré.
+   */
+  protected readonly focusAbove = signal<string | null>(null);
+
   /** `?semaine=AAAA-MM-JJ`, un jour de la semaine montrée ; absent : celle d'aujourd'hui. */
   readonly semaine = input<string>();
+  /** `?vue=semaine` : au téléphone, le calendrier au lieu de la grande affiche. */
+  readonly vue = input<string>();
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly dashboard = signal<FolieEventDashboardView | null>(null);
@@ -81,9 +96,20 @@ export class DashboardPage {
     const dashboard = this.dashboard();
     return dashboard === null ? null : headlinerOf(dashboard, this.now());
   });
+  /** Sans soirée phare, il n'y a que la semaine à montrer. */
+  protected readonly focused = computed(
+    () => this.vue() !== WEEK_VIEW && this.headliner() !== null,
+  );
   protected readonly thisWeek = computed(() => this.days().some(({ today }) => today));
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const band = this.masthead().nativeElement;
+      const observer = new ResizeObserver(() => this.measure(band));
+      observer.observe(band);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
     effect(() => {
       const day = this.semaine();
       untracked(() => {
@@ -93,6 +119,13 @@ export class DashboardPage {
         }
       });
     });
+  }
+
+  /** La bande touche le haut de la zone qui défile, donc le bas de l'en-tête. */
+  private measure(band: HTMLElement): void {
+    const scroller = scrollerOf(band);
+    const above = band.offsetHeight + (scroller?.getBoundingClientRect().top ?? 0);
+    this.focusAbove.set(`${Math.ceil(above)}px`);
   }
 
   /** La semaine affichée reste à l'écran pendant qu'on lit la suivante. */
@@ -127,6 +160,27 @@ export class DashboardPage {
 
   /** `null` : celle d'aujourd'hui, que le serveur nomme. */
   private async show(semaine: string | null, replaceUrl = false): Promise<void> {
-    await this.router.navigate(['/folie-event'], { queryParams: { semaine }, replaceUrl });
+    await this.router.navigate(['/folie-event'], {
+      queryParams: { semaine },
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
   }
+
+  /** Dans l'adresse : revenir d'une soirée retrouve la vue qu'on lisait. */
+  protected async look(focus: boolean): Promise<void> {
+    await this.router.navigate(['/folie-event'], {
+      queryParams: { vue: focus ? null : WEEK_VIEW },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+}
+
+function scrollerOf(element: HTMLElement): HTMLElement | null {
+  let parent = element.parentElement;
+  while (parent !== null && getComputedStyle(parent).overflowY !== 'auto') {
+    parent = parent.parentElement;
+  }
+  return parent;
 }

@@ -1,6 +1,6 @@
 <!-- Pas de `title` sur le layout : la page porte son titre dans la bande. -->
 <fold-page-layout>
-  <fold-page-section bleed stack class="masthead" foldSurface="chrome">
+  <fold-page-section #masthead bleed stack class="masthead" foldSurface="chrome">
     <div class="head">
       <div class="identity">
         <h1 class="title">La semaine</h1>
@@ -42,9 +42,19 @@
     @if (dashboard(); as current) {
       <app-fe-week-figures [dashboard]="current" />
     }
+    @if (headliner() !== null) {
+      <div class="switch" role="group" aria-label="Ce qu’on regarde">
+        <button type="button" [attr.aria-pressed]="focused()" (click)="look(true)" data-focus>
+          Focus
+        </button>
+        <button type="button" [attr.aria-pressed]="!focused()" (click)="look(false)" data-week-view>
+          Semaine
+        </button>
+      </div>
+    }
   </fold-page-section>
 
-  <div class="content">
+  <div class="content" [class.focused]="focused()" [style.--focus-above]="focusAbove()">
     @switch (state()) {
       @case ('loading') {
         <fold-loading message="Chargement de la semaine…" />
@@ -57,9 +67,14 @@
       @default {
         @if (dashboard(); as current) {
           @if (headliner(); as session) {
-            <app-fe-week-headliner [session]="session" [today]="current.today" [now]="now()" />
+            <app-fe-week-headliner
+              class="headliner"
+              [session]="session"
+              [today]="current.today"
+              [now]="now()"
+            />
           }
-          <app-fe-week-calendar [days]="days()" />
+          <app-fe-week-calendar class="calendar" [days]="days()" [revealed]="!focused()" />
         }
       }
     }

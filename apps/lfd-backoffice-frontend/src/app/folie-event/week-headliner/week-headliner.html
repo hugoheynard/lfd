@@ -1,10 +1,4 @@
-<a
-  class="headliner"
-  foldSurface="chrome"
-  [routerLink]="['/folie-event/evenements', session().eventId]"
-  queryParamsHandling="preserve"
-  [attr.data-headliner]="session().sessionId"
->
+<div class="headliner" foldSurface="chrome" [attr.data-headliner]="session().sessionId">
   @if (session().posterUrl; as poster) {
     <img class="backdrop" [src]="poster" alt="" />
   }
@@ -14,7 +8,13 @@
       {{ when() }}
       <span class="countdown" data-countdown>{{ countdown() }}</span>
     </span>
-    <span class="title">{{ session().title }}</span>
+    <!-- Le lien s'étend à toute l'affiche ; « Scanner » passe devant. -->
+    <a
+      class="title"
+      [routerLink]="['/folie-event/evenements', session().eventId]"
+      queryParamsHandling="preserve"
+      >{{ session().title }}</a
+    >
     @if (where(); as place) {
       <span class="place">{{ place }}</span>
     }
@@ -32,6 +32,25 @@
         [tone]="full() ? 'success' : 'accent'"
       />
     </span>
+    @if (scannable()) {
+      <span class="scan">
+        <button
+          foldButton
+          type="button"
+          size="lg"
+          intent="primary"
+          icon="qr-code"
+          [loading]="gesture.busy()"
+          (click)="scan()"
+          data-scan
+        >
+          Scanner
+        </button>
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-scan-refusal>{{ message }}</fold-callout>
+        }
+      </span>
+    }
   </span>
   @if (session().posterUrl; as poster) {
     <!-- Le titre est écrit à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
@@ -39,4 +58,4 @@
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }
-</a>
+</div>

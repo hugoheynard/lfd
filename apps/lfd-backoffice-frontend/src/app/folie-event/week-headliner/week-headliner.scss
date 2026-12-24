@@ -13,15 +13,9 @@
   padding: var(--fold-space-xl);
   overflow: hidden;
   color: var(--fold-color-text);
-  text-decoration: none;
   background: var(--fold-color-bg-rail-secondary);
   border-radius: var(--fold-radius-lg);
   isolation: isolate;
-
-  &:focus-visible {
-    outline: 3px solid var(--fold-color-primary);
-    outline-offset: 3px;
-  }
 }
 
 /* Agrandie au-delà du cadre : le flou n'y laisse pas de bord clair. */
@@ -78,6 +72,24 @@
   letter-spacing: -0.03em;
   line-height: 1;
   overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: var(--fold-radius-lg);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--fold-color-primary);
+      outline-offset: -5px;
+    }
+  }
 }
 
 .place {
@@ -89,6 +101,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--fold-space-sm) var(--fold-space-lg);
+}
+
+/* Devant le lien qui couvre l'affiche. */
+.scan {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-sm);
 }
 
 .rate {
@@ -123,24 +145,99 @@
   border: 1px solid var(--fold-color-border);
 }
 
+/*
+ * Au téléphone, l'affiche entière et nette, posée sur ses propres couleurs : rien ne passe
+ * dessus, son bas porte souvent un nom. Elle prend toute la hauteur que les mots lui laissent
+ * sous la bande de la page.
+ */
 @container (width < 44rem) {
   .headliner {
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fold-space-lg);
-    padding: var(--fold-space-lg);
+    block-size: max(21rem, calc(100dvh - var(--focus-above, 16.5rem)));
+    min-block-size: 0;
+    padding: var(--fold-space-lg) var(--fold-page-gutter)
+      max(var(--fold-space-lg), env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .backdrop {
+    filter: blur(28px) saturate(1.8) brightness(1.15);
+  }
+
+  /* L'affiche baigne dans la couleur ; seuls les mots ont un fond qui les tient. */
+  .veil {
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--fold-color-bg-rail-secondary) 88%, transparent) 30%,
+      color-mix(in srgb, var(--fold-color-bg-rail-secondary) 20%, transparent) 65%
+    );
   }
 
   .poster {
     order: -1;
+    place-self: center;
     max-inline-size: 100%;
+    max-block-size: 100%;
+    border-radius: var(--fold-radius-lg);
+    box-shadow: 0 1.25rem 3rem -0.75rem rgb(0 0 0 / 70%);
   }
 
   .none {
-    display: none;
+    display: grid;
   }
 
-  .veil {
-    background: color-mix(in srgb, var(--fold-color-bg-rail-secondary) 76%, transparent);
+  .words {
+    gap: var(--fold-space-xs);
+    align-items: center;
+    text-align: center;
+  }
+
+  .when {
+    justify-content: center;
+    font-size: var(--fold-text-lg);
+  }
+
+  .countdown {
+    padding: 2px var(--fold-space-sm);
+    font-size: var(--fold-text-sm);
+  }
+
+  /* L'affiche le crie déjà. */
+  .title {
+    font-size: var(--fold-text-lg);
+    letter-spacing: normal;
+    line-height: 1.3;
+
+    &::after {
+      border-radius: 0;
+    }
+  }
+
+  .place {
+    font-size: var(--fold-text-sm);
+  }
+
+  .filling {
+    flex-wrap: nowrap;
+    gap: var(--fold-space-md);
+    inline-size: 100%;
+    margin-block-start: var(--fold-space-xs);
+    text-align: start;
+  }
+
+  .rate {
+    font-size: 1.5rem;
+  }
+
+  .gauge {
+    max-inline-size: none;
+  }
+
+  .scan {
+    align-items: center;
+    margin-block-start: var(--fold-space-sm);
   }
 }
 

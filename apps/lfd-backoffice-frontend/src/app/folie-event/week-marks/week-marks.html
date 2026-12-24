@@ -1,0 +1,13 @@
+@for (day of days(); track day.day) {
+  <button
+    class="slot"
+    type="button"
+    [class.on]="$index === shown()"
+    [class.empty]="day.sessions.length === 0"
+    [attr.aria-label]="day.weekday + ' ' + day.date"
+    [attr.aria-current]="$index === shown() ? 'true' : null"
+    (click)="picked.emit($index)"
+  >
+    <span class="mark"></span>
+  </button>
+}

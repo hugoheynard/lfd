@@ -1,4 +1,10 @@
-<ol #list class="week" [style.--week-columns]="columns()">
+<ol
+  #list
+  class="week"
+  (scroll)="follow()"
+  [style.--week-columns]="columns()"
+  [style.--day-height]="dayHeight()"
+>
   @for (day of days(); track day.day) {
     <li
       class="day"
@@ -24,3 +30,4 @@
     </li>
   }
 </ol>
+<app-fe-week-marks class="marks" [days]="days()" [shown]="shown()" (picked)="goTo($event)" />
