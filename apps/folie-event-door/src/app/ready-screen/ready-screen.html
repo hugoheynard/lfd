@@ -11,6 +11,12 @@
       <p class="door-muted">{{ desk.access()?.label }} · {{ when() }}</p>
     </div>
   }
+  @if (otherAsked()) {
+    <fold-callout variant="warning" announce data-other-asked>
+      Ce téléphone tient déjà cette porte. Pour en scanner une autre, rendez-le d’abord : ses
+      passages partiront.
+    </fold-callout>
+  }
   <fold-checklist [items]="items()" [stateLabels]="stateLabels" data-checks />
   @if (loadFailed()) {
     <fold-callout variant="alert" announce data-load-failed>

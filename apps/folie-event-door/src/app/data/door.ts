@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 
-import { DoorApi } from './door-api';
+import type { Arrival } from './arrival';
+import { DoorApi, DoorFailure, type DoorFailureKind } from './door-api';
 import { DoorClock } from './door-clock';
 import { DoorDesk } from './door-desk';
 import { DoorStore, MemoryDoorStore } from './door-store';
@@ -50,6 +51,33 @@ export class Door {
     this.sync.start();
     const timer = setInterval(() => void this.checkEnd(), END_CHECK_MS);
     this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  /** L'ouverture demandée par « Scanner » : en cours, ou pourquoi elle n'a pas eu lieu. */
+  readonly arriving = signal(false);
+  readonly arrivalRefusal = signal<DoorFailureKind | 'other_session' | null>(null);
+
+  /**
+   * On vient de « Scanner » : ouvre la séance demandée. Un téléphone qui la tient déjà la
+   * garde, et celui qui en tient une autre aussi : ses passages d'abord.
+   */
+  async arrive({ code, sessionId }: Arrival): Promise<void> {
+    const phase = this.phase();
+    if (phase !== 'closed') {
+      const held = this.desk.session()?.session.id;
+      if (phase !== 'another_tab' && held !== sessionId) {
+        this.arrivalRefusal.set('other_session');
+      }
+      return;
+    }
+    this.arriving.set(true);
+    try {
+      await this.openWith(code);
+    } catch (error) {
+      this.arrivalRefusal.set(error instanceof DoorFailure ? error.kind : 'unreachable');
+    } finally {
+      this.arriving.set(false);
+    }
   }
 
   /** @throws {DoorFailure} code refusé, ou pas de réseau. */

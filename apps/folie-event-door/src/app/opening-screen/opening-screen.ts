@@ -1,5 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { FoldButtonComponent, FoldCalloutComponent, FoldInputComponent } from 'fold-ng';
 
 import { Door } from '../data/door';
@@ -33,14 +40,19 @@ export class OpeningScreen {
     inject(DOCUMENT).defaultView?.matchMedia('(display-mode: standalone)').matches ?? false;
   protected readonly reading = signal(false);
   protected readonly code = signal('');
-  protected readonly busy = signal(false);
-  protected readonly refusal = signal<string | null>(null);
+  private readonly sending = signal(false);
+  protected readonly busy = computed(() => this.sending() || this.door.arriving());
+  /** Un code envoyé par « Scanner » et refusé se dit comme un code tapé. */
+  protected readonly refusal = linkedSignal<string | null>(() => {
+    const kind = this.door.arrivalRefusal();
+    return kind === null || kind === 'other_session' ? null : (REFUSALS[kind] ?? NOT_NOW);
+  });
 
   protected async open(code: string): Promise<void> {
     if (this.busy() || code.trim() === '') {
       return;
     }
-    this.busy.set(true);
+    this.sending.set(true);
     this.refusal.set(null);
     try {
       await this.door.openWith(code);
@@ -48,7 +60,7 @@ export class OpeningScreen {
       this.reading.set(false);
       this.refusal.set((error instanceof DoorFailure ? REFUSALS[error.kind] : null) ?? NOT_NOW);
     } finally {
-      this.busy.set(false);
+      this.sending.set(false);
     }
   }
 }
