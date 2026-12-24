@@ -1,6 +1,6 @@
 # La mise en ligne de Folie Event
 
-> 📝 **Plan, 2026-12-24. ML0 (§ 3) et ML1 (la fermeture) sont bâtis ; rien n'est déployé.** Il dit dans quel ordre ouvrir la
+> 📝 **Plan, 2026-12-24. ML0 (§ 3) est bâti, ML1 (la fermeture) est en production ; rien d'autre n'est déployé.** Il dit dans quel ordre ouvrir la
 > porte, le site gratuit, puis la vente, et comment refermer chaque étape. Les adresses, réglages
 > Cloudflare, secrets et poussées vers `main` sont à Hugo. Contredit par `vitruve` le 2026-12-24 ; ses
 > objections (trois bloquantes) sont dans le texte.
@@ -105,8 +105,8 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 **Trois promotions vers `main`, dans cet ordre.** `main` ne reçoit que `origin/dev`, en avance rapide : on ne
 peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
 
-1. Promouvoir ce que `dev` porte déjà.
-2. **La fermeture seule** (ML1), sur `dev` puis `main`. Vérifier que
+1. ✅ Promouvoir ce que `dev` porte déjà (2026-12-24).
+2. ✅ **La fermeture** (ML1), sur `dev` puis `main` (2026-12-24, vérifiée). Le contrôle :
    `…/api/lfd/folie-event/public/events` répond 404 **par la passerelle** (« Gateway LFC »), et que
    la boutique et le back-office répondent.
 3. 🔴 **`feat/folie-event-seating` est réunie avant** : sa migration `20270103160000` retire cinq
@@ -227,14 +227,14 @@ renomme pas.**
 
 ## 7. Les lots
 
-| Lot | Contenu                                                                                                       | Dépend de         |
-| --- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| ML0 | ✅ Les corrections du § 3                                                                                     | rien              |
-| ML1 | ✅ Bâti le 2026-12-24 sur `feat/passerelle-folie-event-fermee`, pas en ligne. Passerelle : la fermeture (§ 2) | rien              |
-| ML2 | Plan de table réuni, fusion de `dev`, lecture des migrations, essai du retour, étape 1                        | ML0, ML1 en ligne |
-| ML3 | Porte : workflow, hôte, vérifications, essai de nuit                                                          | ML2               |
-| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes                                                     | ML3               |
-| ML5 | Vente : son propre plan                                                                                       | ML4, questions    |
+| Lot | Contenu                                                                                | Dépend de         |
+| --- | -------------------------------------------------------------------------------------- | ----------------- |
+| ML0 | ✅ Les corrections du § 3                                                              | rien              |
+| ML1 | ✅ **En production** le 2026-12-24. Passerelle : la fermeture (§ 2)                    | rien              |
+| ML2 | Plan de table réuni, fusion de `dev`, lecture des migrations, essai du retour, étape 1 | ML0, ML1 en ligne |
+| ML3 | Porte : workflow, hôte, vérifications, essai de nuit                                   | ML2               |
+| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes                              | ML3               |
+| ML5 | Vente : son propre plan                                                                | ML4, questions    |
 
 Chaque lot en ligne laisse ses gestes dans le runbook, écrits au présent. **Aucune poussée vers
 `main` sans l'accord de Hugo, à chaque fois.**
