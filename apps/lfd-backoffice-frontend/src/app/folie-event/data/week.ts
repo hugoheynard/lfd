@@ -11,7 +11,8 @@ const format = (options: Intl.DateTimeFormatOptions) => {
   const formatter = new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: 'UTC' });
   return (day: string): string => formatter.format(new Date(`${day}T00:00:00Z`));
 };
-const dayAndMonth = format({ day: 'numeric', month: 'long' });
+/** « 4 janvier » */
+export const dayAndMonth = format({ day: 'numeric', month: 'long' });
 const fullDay = format({ day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Une colonne du calendrier. */

@@ -4,7 +4,7 @@
 
 .week {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--week-columns);
   margin: 0;
   padding: 0;
   list-style: none;

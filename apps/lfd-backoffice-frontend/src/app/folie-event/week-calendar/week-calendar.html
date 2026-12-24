@@ -1,4 +1,4 @@
-<ol class="week">
+<ol class="week" [style.--week-columns]="columns()">
   @for (day of days(); track day.day) {
     <li
       class="day"
@@ -14,7 +14,7 @@
         }
       </h3>
       @for (session of day.sessions; track session.sessionId) {
-        <app-fe-week-session-card [session]="session" />
+        <app-fe-week-session-card [session]="session" [compact]="small().has(session.sessionId)" />
       } @empty {
         <p class="nothing">Rien</p>
       }

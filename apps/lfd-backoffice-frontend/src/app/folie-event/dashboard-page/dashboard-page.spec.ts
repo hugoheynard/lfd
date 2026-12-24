@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
@@ -6,7 +7,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
 import { settle } from '../__tests__/fixtures';
 import { DashboardService } from '../data/dashboard.service';
+import { MinuteClock } from '../data/minute-clock';
 import { DashboardPage } from './dashboard-page';
+
+/** Le mardi 5 janvier 2027, 10 h à Paris. */
+const NOW = Date.parse('2027-01-05T09:00:00Z');
 
 async function render(held = dashboard()) {
   const api = {
@@ -14,6 +19,9 @@ async function render(held = dashboard()) {
   };
   TestBed.configureTestingModule({
     providers: [provideRouter([]), { provide: DashboardService, useValue: api }],
+  });
+  TestBed.overrideComponent(DashboardPage, {
+    set: { providers: [{ provide: MinuteClock, useValue: { now: signal(NOW) } }] },
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(DashboardPage);
@@ -41,6 +49,27 @@ describe('DashboardPage', () => {
     }
     expect(tuesday?.querySelector('a')?.getAttribute('href')).toBe('/folie-event/evenements/ev_1');
     expect(root.querySelector('[aria-current="date"]')?.textContent).toContain('mercredi');
+  });
+
+  it('met la plus grande soirée en affiche, avec son compte à rebours', async () => {
+    const course = weekSession({ sessionId: 's_2', title: 'Cours de sport', capacity: 30 });
+    const { root } = await render(
+      dashboard({ today: '2027-01-05', sessions: [course, weekSession()] }),
+    );
+    const headliner = root.querySelector('[data-headliner]');
+    expect(headliner?.getAttribute('data-headliner')).toBe('s_1');
+    for (const text of ['Ce soir, 19:30', 'Dans 9 h 30', 'Fondance', 'Folie Ground', '25 %']) {
+      expect(headliner?.textContent).toContain(text);
+    }
+    // La petite séance tient sur une ligne, l'autre garde son affiche.
+    expect(root.querySelector('[data-session="s_2"]')?.classList).toContain('compact');
+    expect(root.querySelector('[data-session="s_1"]')?.classList).not.toContain('compact');
+  });
+
+  it('sans soirée ouverte, pas d’affiche', async () => {
+    const { root } = await render(dashboard({ sessions: [weekSession({ status: 'draft' })] }));
+    expect(root.querySelector('[data-headliner]')).toBeNull();
+    expect(root.querySelector('[data-session]')).not.toBeNull();
   });
 
   it('dit le remplissage, les billets pris, l’encaissé et leur croissance', async () => {

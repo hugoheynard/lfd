@@ -1,0 +1,155 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.headliner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--fold-space-xl);
+  min-block-size: 22rem;
+  padding: var(--fold-space-xl);
+  overflow: hidden;
+  color: var(--fold-color-text);
+  text-decoration: none;
+  background: var(--fold-color-bg-rail-secondary);
+  border-radius: var(--fold-radius-lg);
+  isolation: isolate;
+
+  &:focus-visible {
+    outline: 3px solid var(--fold-color-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Agrandie au-delà du cadre : le flou n'y laisse pas de bord clair. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: blur(40px) saturate(1.4);
+  transform: scale(1.3);
+}
+
+/* Opaque sous les mots : ils se lisent quelle que soit l'affiche. */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fold-color-bg-rail-secondary) 76%, transparent) 40%,
+    color-mix(in srgb, var(--fold-color-bg-rail-secondary) 10%, transparent)
+  );
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  min-inline-size: 0;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm) var(--fold-space-md);
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-bold);
+}
+
+.countdown {
+  padding: var(--fold-space-xs) var(--fold-space-md);
+  font-size: var(--fold-text-base);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid currentcolor;
+  border-radius: var(--fold-radius-pill);
+}
+
+.title {
+  font-size: clamp(2rem, 5.5cqi, 4.5rem);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.place {
+  font-size: var(--fold-text-lg);
+}
+
+.filling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm) var(--fold-space-lg);
+}
+
+.rate {
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.gauge {
+  flex: 1 1 14rem;
+  max-inline-size: 28rem;
+}
+
+/* Entière : c'est ici, et seulement ici, qu'on la voit sans coupe. */
+.poster {
+  max-block-size: 20rem;
+  max-inline-size: 40cqi;
+  border-radius: var(--fold-radius-md);
+  box-shadow: var(--fold-shadow-lg);
+  transition: transform 200ms ease-out;
+}
+
+.headliner:hover .poster {
+  transform: scale(1.02);
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  inline-size: 16rem;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--fold-color-border);
+}
+
+@container (width < 44rem) {
+  .headliner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fold-space-lg);
+    padding: var(--fold-space-lg);
+  }
+
+  .poster {
+    order: -1;
+    max-inline-size: 100%;
+  }
+
+  .none {
+    display: none;
+  }
+
+  .veil {
+    background: color-mix(in srgb, var(--fold-color-bg-rail-secondary) 76%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    transition: none;
+  }
+
+  .headliner:hover .poster {
+    transform: none;
+  }
+}

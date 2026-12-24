@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldIconComponent, FoldMeterComponent } from 'fold-ng';
@@ -16,6 +22,8 @@ import { hoursOfSession } from '../data/week';
 })
 export class WeekSessionCard {
   readonly session = input.required<FolieEventWeekSessionView>();
+  /** Une vignette à côté du texte, au lieu de l'affiche au-dessus. */
+  readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly hours = computed(() => hoursOfSession(this.session()));
   /** En ligne, c'est le cas ordinaire : on ne le dit pas sur chaque carte. */

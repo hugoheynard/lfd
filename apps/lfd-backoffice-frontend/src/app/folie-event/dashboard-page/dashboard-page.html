@@ -39,7 +39,10 @@
         </fold-empty-state>
       }
       @default {
-        @if (dashboard() !== null) {
+        @if (dashboard(); as current) {
+          @if (headliner(); as session) {
+            <app-fe-week-headliner [session]="session" [today]="current.today" [now]="now()" />
+          }
           <app-fe-week-calendar [days]="days()" />
         }
       }

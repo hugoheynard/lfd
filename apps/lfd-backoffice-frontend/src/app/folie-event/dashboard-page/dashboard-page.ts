@@ -21,15 +21,18 @@ import {
 } from 'fold-ng';
 
 import { DashboardService } from '../data/dashboard.service';
+import { headlinerOf } from '../data/headliner';
+import { MinuteClock } from '../data/minute-clock';
 import { daysOf, shiftedWeek, weekLabel } from '../data/week';
 import { WeekCalendar } from '../week-calendar/week-calendar';
 import { WeekFigures } from '../week-figures/week-figures';
+import { WeekHeadliner } from '../week-headliner/week-headliner';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * **La première page de Folie Events** (`tableau-de-bord.md`) : la semaine et ses
- * chiffres. La semaine lue est toujours dans l'adresse, celle d'aujourd'hui comprise :
+ * chiffres, sa soirée phare en grand, puis le calendrier. La semaine lue est toujours dans l'adresse, celle d'aujourd'hui comprise :
  * on la partage, on la recharge, et une soirée sait à quelle semaine revenir.
  */
 @Component({
@@ -45,7 +48,9 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldSurfaceDirective,
     WeekCalendar,
     WeekFigures,
+    WeekHeadliner,
   ],
+  providers: [MinuteClock],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })
@@ -66,6 +71,11 @@ export class DashboardPage {
   protected readonly week = computed(() => {
     const dashboard = this.dashboard();
     return dashboard === null ? '' : weekLabel(dashboard.weekStartsOn);
+  });
+  protected readonly now = inject(MinuteClock).now;
+  protected readonly headliner = computed(() => {
+    const dashboard = this.dashboard();
+    return dashboard === null ? null : headlinerOf(dashboard, this.now());
   });
   protected readonly thisWeek = computed(() => this.days().some(({ today }) => today));
 

@@ -17,6 +17,16 @@ date en tête, l'heure au-dessus de l'affiche. On passe à la semaine d'avant ou
 lue est toujours dans l'adresse (`?semaine=`), celle d'aujourd'hui comprise : un événement ouvert
 d'ici, sa vente, son bilan ou son plan de table la gardent, et « La semaine » y ramène.
 
+**La soirée phare** (demandée par Hugo le 2026-12-24), entre la bande de tête et le calendrier :
+son affiche entière sur un fond à ses couleurs, quand, le compte à rebours, le remplissage. C'est
+**la plus grande des soirées ouvertes qui restent à vivre dans la semaine**, pas la plus proche : un
+cours de 9 h 30 ne passe pas devant la soirée du soir. Une semaine finie montre sa plus grande.
+Rien d'ouvert, pas d'affiche.
+
+**Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
+au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une
+vignette. Rien à régler : la taille se lit sur les places.
+
 | Chiffre                     | Ce qu'il compte                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Remplissage**             | places prises sur places offertes, soirées publiées ou suspendues de la semaine, paniers en cours compris |

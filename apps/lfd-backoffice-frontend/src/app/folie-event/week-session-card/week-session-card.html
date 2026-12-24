@@ -1,6 +1,7 @@
 <a
   class="card"
   [class.cancelled]="session().status === 'cancelled'"
+  [class.compact]="compact()"
   [routerLink]="['/folie-event/evenements', session().eventId]"
   queryParamsHandling="preserve"
   [attr.data-session]="session().sessionId"
