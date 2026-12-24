@@ -67,10 +67,10 @@ export class PrismaTicketTransferRepository extends TicketTransferRepository {
   }
 
   async save(transfer: TicketTransfer): Promise<void> {
-    const { id, state, settledAt } = transfer.snapshot();
+    const { id, state, settledAt, termsVersionId, termsAcceptedAt } = transfer.snapshot();
     await this.prisma.folieEventTicketTransfer.update({
       where: { id },
-      data: { state, settledAt },
+      data: { state, settledAt, termsVersionId, termsAcceptedAt },
     });
   }
 

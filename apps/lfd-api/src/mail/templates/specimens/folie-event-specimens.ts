@@ -41,6 +41,7 @@ export const FOLIE_EVENT_SPECIMENS: Pick<
       tickets: [TICKET, { code: "EXEMPLE2", ticketTypeName: "Entrée", qr: `${SPECIMEN_MARK}.qr2` }],
       ticketsUrl: TICKETS_URL,
       paid: false,
+      termsUrl: "https://exemple.invalid/textes/EXEMPLE",
       locale,
     }),
   },

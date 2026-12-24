@@ -20,10 +20,12 @@
                   Si la soirée est annulée, c’est la personne qui l’a payé qui est remboursée.
                 </p>
               }
+              <app-terms-of-use-box [tick]="tick" />
               <button
                 foldButton
                 type="button"
                 intent="primary"
+                [disabled]="!tick.ready()"
                 [loading]="gesture.busy()"
                 (click)="accept(access)"
                 data-accept

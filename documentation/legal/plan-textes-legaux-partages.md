@@ -1,7 +1,8 @@
 # Plan — les textes légaux, partagés par toutes les applications
 
-**État** : 📝 à valider par Hugo (demandé le 2026-12-24). Rien n'est bâti. Les textes eux-mêmes sont à écrire et à
-relire par un juriste : ce plan ne dit pas ce qu'ils contiennent.
+**État** (2026-12-24) : L0 en production ; L1 et L2 bâtis sur `feat/folie-event-seating`, pas en production, avec les
+propositions du tableau ci-dessous comme réponses. Ce qui est bâti se lit dans
+[`les-textes-legaux.md`](les-textes-legaux.md). **Reste L3.** Les textes eux-mêmes sont à écrire et à relire par un juriste.
 
 ## 1. En simple
 
@@ -65,7 +66,7 @@ l'instant de l'acceptation, comme un prix figé. Une table commune ferait dépen
 
 ### 2.3 Folie Events
 
-**Payer.** `POST /folie-event/public/selections/:id/pay` reçoit `acceptedTerms: { versionId }`.
+**Payer.** `PUT /folie-event/public/selections/:id/terms` reçoit la version lue, juste avant « payer ».
 
 - La commande naît **avant** le paiement et survit à un refus du prestataire (`purchase-payment-start.ts`). La
   confrontation à la version en vigueur tient donc **tant qu'aucun paiement n'est rattaché** ; une reprise réécrit la

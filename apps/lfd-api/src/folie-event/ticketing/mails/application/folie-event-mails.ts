@@ -87,6 +87,7 @@ export class FolieEventMails {
         })),
         ticketsUrl: this.links.urlOf(found.holder),
         paid: found.holder.kind === "purchase",
+        termsUrl: this.links.termsUrlOf(found.acceptedTermsVersionId),
         locale: found.language,
       },
     });

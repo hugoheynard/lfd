@@ -54,6 +54,7 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
           holderName: row.name,
           email: row.email,
           language: languageOf(row.language),
+          acceptedTermsVersionId: row.termsVersionId,
           tickets: row.tickets.map(ticketSnapshotOf),
         };
   }
@@ -75,6 +76,7 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
           holderName: row.name,
           email: row.email,
           language: languageOf(row.selection.language),
+          acceptedTermsVersionId: row.termsVersionId,
           tickets: row.tickets.map(ticketSnapshotOf),
         };
   }
@@ -95,6 +97,7 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
       holderName: row.ticket.holderName,
       email: row.ticket.holderEmail,
       language: languageOf(row.language),
+      acceptedTermsVersionId: null,
       tickets: [row.ticket, ...row.reissuedTickets].map(ticketSnapshotOf),
     };
   }
@@ -115,6 +118,7 @@ export class PrismaHolderTicketsReader extends HolderTicketsReader {
       holderName: row.recipientName,
       email: row.recipientEmail,
       language: languageOf(row.language),
+      acceptedTermsVersionId: row.termsVersionId,
       tickets: row.issuedTickets.map(ticketSnapshotOf),
     };
   }

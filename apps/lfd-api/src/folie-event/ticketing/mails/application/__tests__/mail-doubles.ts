@@ -52,6 +52,7 @@ export class HoldersFromTickets extends HolderTicketsReader {
       holderName: first.holderName,
       email: first.holderEmail,
       language: this.languages.get(holder.id) ?? "fr",
+      acceptedTermsVersionId: null,
       tickets: own,
     });
   }

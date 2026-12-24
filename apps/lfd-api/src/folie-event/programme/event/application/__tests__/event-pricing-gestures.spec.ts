@@ -1,3 +1,4 @@
+import { CurrentTerms } from "../../../channels/__tests__/current-terms.js";
 import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
 import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
@@ -180,9 +181,24 @@ function scene(shape: Shape = DRAFT, ready: readonly string[] = []) {
     journal,
     events,
     accounts,
-    payment: new SetEventPaymentHandler(desk, events, clock, accounts),
-    steps: new SetTicketTypePriceStepsHandler(desk, events, ids, clock, accounts),
-    ticketTypes: new SetEventTicketTypesHandler(desk, events, ids, clock, new NoSeats(), accounts),
+    payment: new SetEventPaymentHandler(desk, events, clock, accounts, new CurrentTerms()),
+    steps: new SetTicketTypePriceStepsHandler(
+      desk,
+      events,
+      ids,
+      clock,
+      accounts,
+      new CurrentTerms(),
+    ),
+    ticketTypes: new SetEventTicketTypesHandler(
+      desk,
+      events,
+      ids,
+      clock,
+      new NoSeats(),
+      accounts,
+      new CurrentTerms(),
+    ),
     simulate: new SimulateRevenueHandler(new Scopes(), new Reader(events.row), clock),
   };
 }

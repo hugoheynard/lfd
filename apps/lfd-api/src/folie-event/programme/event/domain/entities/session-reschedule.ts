@@ -91,7 +91,7 @@ export function sessionRescheduled(
   );
   const content = { ...state.content, details: { ...details, venueId }, sessions: next };
   return {
-    state: written(state, content, who.title, { byHand: true, cardAccountsReady: null }),
+    state: written(state, content, who.title, { byHand: true, saleReadiness: null }),
     move: { from, to, venueChanged },
   };
 }

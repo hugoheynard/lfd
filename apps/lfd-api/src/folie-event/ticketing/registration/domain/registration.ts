@@ -1,9 +1,10 @@
+import type { AcceptedTermsOfUse } from "../../terms/domain/accepted-terms.js";
 import type { Registrant, RegistrationLanguage } from "./registrant.js";
 import { InvalidRegistrationError } from "./registration-errors.js";
 
 const MAX_REQUEST_ID = 100;
 
-export interface RegistrationSnapshot {
+export interface RegistrationSnapshot extends AcceptedTermsOfUse {
   readonly id: string;
   /** L'identifiant que l'écran donne à sa demande : rejouée, elle se retrouve. */
   readonly requestId: string;
@@ -29,6 +30,7 @@ export interface RegisterInput {
   readonly eventId: string;
   readonly sessionId: string;
   readonly at: Date;
+  readonly terms: AcceptedTermsOfUse;
 }
 
 /**
@@ -62,6 +64,7 @@ export class Registration {
       sessionId: input.sessionId,
       registeredAt: input.at,
       remindedAt: null,
+      ...input.terms,
     });
   }
 

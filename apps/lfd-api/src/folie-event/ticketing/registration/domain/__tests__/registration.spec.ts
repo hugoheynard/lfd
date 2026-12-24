@@ -1,3 +1,4 @@
+import { NO_TERMS_OF_USE } from "../../../terms/domain/accepted-terms.js";
 import { Registrant } from "../registrant.js";
 import { InvalidRegistrationError } from "../registration-errors.js";
 import { Registration } from "../registration.js";
@@ -14,6 +15,7 @@ function registered(requestId = "req-1"): Registration {
     eventId: "e1",
     sessionId: "s1",
     at: AT,
+    terms: NO_TERMS_OF_USE,
   });
 }
 

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   FOLIE_EVENT_SELECTION_HEADER,
+  type FolieEventAcceptTermsPayload,
   type FolieEventBillingPayload,
   type FolieEventFunnelPayload,
   type FolieEventHoldResalePayload,
@@ -72,6 +73,13 @@ export class PurchaseApi {
   giveBilling(key: SelectionKey, payload: FolieEventBillingPayload): Promise<void> {
     return firstValueFrom(
       this.http.put<void>(`${selectionUrl(key)}/billing`, payload, { headers: headersOf(key) }),
+    );
+  }
+
+  /** Ce que l'écran montrait ; autre chose est en vigueur : 409, et la sélection se relit. */
+  acceptTerms(key: SelectionKey, payload: FolieEventAcceptTermsPayload): Promise<void> {
+    return firstValueFrom(
+      this.http.put<void>(`${selectionUrl(key)}/terms`, payload, { headers: headersOf(key) }),
     );
   }
 

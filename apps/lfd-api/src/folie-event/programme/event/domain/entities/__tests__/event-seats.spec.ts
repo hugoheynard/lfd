@@ -1,3 +1,4 @@
+import { CANNOT_SELL } from "./sale-readiness-fixtures.js";
 import {
   CapacityBelowTakenError,
   EventHasTakenSeatsError,
@@ -115,39 +116,43 @@ describe("Event — les places prises (plan-e2, § 7)", () => {
   });
 
   it("n'enlève pas un tarif qui a des places prises", () => {
-    expect(() => event("published").setTicketTypes([], next, SEEN, taken(1, 1), [])).toThrow(
-      TicketTypeHasTakenSeatsError,
-    );
-    expect(() => event("published").setTicketTypes([], next, SEEN, taken(1, 1), [])).toThrow(
-      /« Entrée libre » a déjà 1 place prise/,
-    );
+    expect(() =>
+      event("published").setTicketTypes([], next, SEEN, taken(1, 1), CANNOT_SELL),
+    ).toThrow(TicketTypeHasTakenSeatsError);
+    expect(() =>
+      event("published").setTicketTypes([], next, SEEN, taken(1, 1), CANNOT_SELL),
+    ).toThrow(/« Entrée libre » a déjà 1 place prise/);
   });
 
   it("un tarif gratuit qui a des inscrits ne devient pas payant (plan-e4, § 5.1)", () => {
     const paid = [{ ...TICKET_INPUT, priceCents: 1500 }];
-    expect(() => event("published").setTicketTypes(paid, next, SEEN, taken(2, 2), [])).toThrow(
-      FreeTicketTypeStaysFreeError,
-    );
-    expect(() => event("published").setTicketTypes(paid, next, SEEN, taken(2, 2), [])).toThrow(
-      /« Entrée libre » a déjà 2 places prises à 0 €.*ajoutez un autre tarif/,
-    );
+    expect(() =>
+      event("published").setTicketTypes(paid, next, SEEN, taken(2, 2), CANNOT_SELL),
+    ).toThrow(FreeTicketTypeStaysFreeError);
+    expect(() =>
+      event("published").setTicketTypes(paid, next, SEEN, taken(2, 2), CANNOT_SELL),
+    ).toThrow(/« Entrée libre » a déjà 2 places prises à 0 €.*ajoutez un autre tarif/);
   });
 
   it("ne baisse pas un quota sous les places prises, et nomme le tarif et le nombre", () => {
     const lower = [{ ...TICKET_INPUT, quota: 40 }];
-    expect(() => event("published").setTicketTypes(lower, next, SEEN, taken(50, 50), [])).toThrow(
-      QuotaBelowTakenError,
-    );
-    expect(() => event("published").setTicketTypes(lower, next, SEEN, taken(50, 50), [])).toThrow(
-      /« Entrée libre ».*50 places prises.*au moins 50/,
-    );
+    expect(() =>
+      event("published").setTicketTypes(lower, next, SEEN, taken(50, 50), CANNOT_SELL),
+    ).toThrow(QuotaBelowTakenError);
+    expect(() =>
+      event("published").setTicketTypes(lower, next, SEEN, taken(50, 50), CANNOT_SELL),
+    ).toThrow(/« Entrée libre ».*50 places prises.*au moins 50/);
   });
 
   it("baisse un quota jusqu'aux places prises, ou le retire", () => {
     const exact = [{ ...TICKET_INPUT, quota: 50 }];
-    expect(event("published").setTicketTypes(exact, next, SEEN, taken(50, 50), [])).not.toBeNull();
+    expect(
+      event("published").setTicketTypes(exact, next, SEEN, taken(50, 50), CANNOT_SELL),
+    ).not.toBeNull();
     const open = [{ ...TICKET_INPUT, quota: null }];
-    expect(event("published").setTicketTypes(open, next, SEEN, taken(50, 50), [])).not.toBeNull();
+    expect(
+      event("published").setTicketTypes(open, next, SEEN, taken(50, 50), CANNOT_SELL),
+    ).not.toBeNull();
   });
 
   it("n'enlève pas une séance qui a des places prises, ni ne baisse sa capacité dessous", () => {

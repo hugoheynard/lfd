@@ -18,6 +18,14 @@ const SELECTION = {
   eventId: "e1",
   email: "ana@example.fr",
   name: "Ana",
+  terms: null,
+};
+
+/** La version relue entre deux « payer ». */
+const REREAD = {
+  versionId: "cgv-2",
+  acceptedAt: PAID,
+  entry: { minimumAge: null, entryConditions: null },
 };
 
 function opened(totalCents = 3000, cardAccount: string | null = "lfc-stripe"): Purchase {
@@ -132,12 +140,13 @@ describe("Purchase (plan-e4 § 5.3)", () => {
 
   it("reprend son total et son compte tant qu'aucun paiement n'y est rattaché", () => {
     const purchase = opened();
-    expect(purchase.reprice(4500, "lfc-other")).toBe(true);
+    expect(purchase.reprice(4500, "lfc-other", REREAD)).toBe(true);
+    expect(purchase.snapshot().terms).toEqual(REREAD);
     expect(purchase.snapshot()).toMatchObject({ totalCents: 4500, cardAccount: "lfc-other" });
-    expect(() => purchase.reprice(0, "lfc-stripe")).toThrow(PurchaseWithoutPriceError);
-    expect(() => purchase.reprice(1500, null)).toThrow(NoCardAccountForEventError);
+    expect(() => purchase.reprice(0, "lfc-stripe", null)).toThrow(PurchaseWithoutPriceError);
+    expect(() => purchase.reprice(1500, null, null)).toThrow(NoCardAccountForEventError);
     purchase.attachPayment("pay_1");
-    expect(purchase.reprice(1500, "lfc-stripe")).toBe(false);
+    expect(purchase.reprice(1500, "lfc-stripe", null)).toBe(false);
     expect(purchase.snapshot().totalCents).toBe(4500);
   });
 });

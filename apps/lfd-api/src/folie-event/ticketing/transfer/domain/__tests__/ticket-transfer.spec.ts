@@ -1,3 +1,4 @@
+import { NO_TERMS_OF_USE } from "../../../terms/domain/accepted-terms.js";
 import { Ticket, type TicketPrint } from "../../../tickets/domain/ticket.js";
 import {
   SessionStartedError,
@@ -133,7 +134,7 @@ describe("TicketTransfer — accepter, reprendre", () => {
     const ticket = paid();
     ticket.attributeTo(TicketAttendee.of({ name: "Zoé", email: null }));
     const transfer = offer({ ticket });
-    const given = transfer.accept(ticket, neuf, STARTS, NOW).snapshot();
+    const given = transfer.accept(ticket, neuf, STARTS, NOW, NO_TERMS_OF_USE).snapshot();
 
     expect(ticket.snapshot()).toMatchObject({
       state: "cancelled",
@@ -159,7 +160,7 @@ describe("TicketTransfer — accepter, reprendre", () => {
   it("une invitation donnée garde son offre d'origine, sans la porter", () => {
     const ticket = invitation();
     const transfer = offer({ ticket, permissions: { ...PERMITTED, transferInvitations: true } });
-    expect(transfer.accept(ticket, neuf, STARTS, NOW).snapshot()).toMatchObject({
+    expect(transfer.accept(ticket, neuf, STARTS, NOW, NO_TERMS_OF_USE).snapshot()).toMatchObject({
       offerId: null,
       reissuedOfferId: "o1",
     });
@@ -169,17 +170,23 @@ describe("TicketTransfer — accepter, reprendre", () => {
     const withdrawn = offer();
     expect(withdrawn.withdraw(NOW)).toBe(true);
     expect(withdrawn.withdraw(NOW)).toBe(false);
-    expect(() => withdrawn.accept(paid(), neuf, STARTS, NOW)).toThrow(TransferOfferClosedError);
+    expect(() => withdrawn.accept(paid(), neuf, STARTS, NOW, NO_TERMS_OF_USE)).toThrow(
+      TransferOfferClosedError,
+    );
 
     const cancelled = paid();
     cancelled.cancelByTeam(NOW, "Doublon", STARTS);
     const transfer = offer();
-    expect(() => transfer.accept(cancelled, neuf, STARTS, NOW)).toThrow(TransferOfferClosedError);
+    expect(() => transfer.accept(cancelled, neuf, STARTS, NOW, NO_TERMS_OF_USE)).toThrow(
+      TransferOfferClosedError,
+    );
     expect(transfer.isOffered).toBe(true);
   });
 
   it("refuse d'accepter une fois la séance commencée", () => {
-    expect(() => offer().accept(paid(), neuf, STARTS, STARTS)).toThrow(SessionStartedError);
+    expect(() => offer().accept(paid(), neuf, STARTS, STARTS, NO_TERMS_OF_USE)).toThrow(
+      SessionStartedError,
+    );
   });
 
   it("une offre relue tranchée sans sa date est refusée", () => {

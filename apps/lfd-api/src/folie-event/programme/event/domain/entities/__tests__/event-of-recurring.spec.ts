@@ -1,3 +1,4 @@
+import { CANNOT_SELL } from "./sale-readiness-fixtures.js";
 import {
   DateNotRewritableError,
   DateOfRecurringEventError,
@@ -82,7 +83,7 @@ describe("Event — une date de rendez-vous", () => {
     expect(event.toPersistence().origin?.handEdited).toBe(false);
     expect(edited().toPersistence().origin?.handEdited).toBe(true);
     const lines = date();
-    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE, []);
+    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE, CANNOT_SELL);
     expect(lines.toPersistence().origin?.handEdited).toBe(true);
   });
 

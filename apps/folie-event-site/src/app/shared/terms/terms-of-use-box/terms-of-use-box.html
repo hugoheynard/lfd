@@ -1,0 +1,13 @@
+@if (terms.versionId(); as version) {
+  <fold-checkbox required [(checked)]="tick().ticked" data-terms>
+    J’accepte les
+    <a [href]="'/textes/' + version" target="_blank" rel="noopener">conditions d’utilisation</a>
+  </fold-checkbox>
+} @else if (terms.unreadable()) {
+  <fold-callout variant="alert" announce>
+    Les conditions d’utilisation ne se lisent pas pour l’instant.
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="terms.reload()">
+      Réessayer
+    </button>
+  </fold-callout>
+}

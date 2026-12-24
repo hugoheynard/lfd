@@ -13,6 +13,8 @@ export interface HolderTickets {
   /** L'adresse de ses e-mails : celle de l'inscription, de l'acheteur ou de l'invité. */
   readonly email: string;
   readonly language: "fr" | "en";
+  /** Le texte accepté en les prenant, dans sa version ; `null` : aucun. */
+  readonly acceptedTermsVersionId: string | null;
   readonly tickets: readonly TicketSnapshot[];
 }
 

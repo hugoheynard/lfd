@@ -4,12 +4,13 @@ import { PaymentMethodsOfEntity } from "../../../../payment/channels/requests/in
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { TakenSeats } from "../../../ticketing/channels/index.js";
+import { TermsInForce } from "../../channels/terms-in-force.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import type { TicketTypeInput } from "../domain/entities/ticket-type-list.js";
 import { EVENT_FACTS } from "../domain/event-facts.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import { changeEvent, eventFact } from "./event-support.js";
-import { cardAccountsReady } from "./publication-checks.js";
+import { saleReadiness } from "./publication-checks.js";
 
 export class SetEventTicketTypesCommand {
   constructor(
@@ -37,6 +38,7 @@ export class SetEventTicketTypesHandler implements ICommandHandler<
     private readonly clock: Clock,
     private readonly taken: TakenSeats,
     private readonly methods: PaymentMethodsOfEntity,
+    private readonly terms: TermsInForce,
   ) {}
 
   execute(command: SetEventTicketTypesCommand): Promise<void> {
@@ -46,7 +48,7 @@ export class SetEventTicketTypesHandler implements ICommandHandler<
       async (event) => {
         // Sous le verrou de l'événement : rien ne se prend pendant que la liste change.
         const inUse = await this.taken.of([event.id], [event.legalEntityId]);
-        const ready = await cardAccountsReady(this.methods, event.legalEntityId);
+        const ready = await saleReadiness(this.methods, this.terms, event.legalEntityId);
         const next = () => this.ids.next();
         const changes = event.setTicketTypes(command.lines, next, command.version, inUse, ready);
         return changes === null

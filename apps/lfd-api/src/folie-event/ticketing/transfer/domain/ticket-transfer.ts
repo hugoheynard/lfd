@@ -1,6 +1,7 @@
 import { SessionStartedError } from "../../tickets/domain/ticket-errors.js";
 import type { Ticket } from "../../tickets/domain/ticket.js";
 import { holderEmail, holderName, MAX_HOLDER_NAME } from "../../registration/domain/registrant.js";
+import { NO_TERMS_OF_USE, type AcceptedTermsOfUse } from "../../terms/domain/accepted-terms.js";
 import {
   GiverNameUnreadableError,
   InvalidTransferError,
@@ -21,7 +22,7 @@ export interface TransferRecipient {
   readonly email: string;
 }
 
-export interface TicketTransferSnapshot {
+export interface TicketTransferSnapshot extends AcceptedTermsOfUse {
   readonly id: string;
   readonly ticketId: string;
   readonly legalEntityId: string;
@@ -113,6 +114,7 @@ export class TicketTransfer {
       state: "offered",
       offeredAt: at,
       settledAt: null,
+      ...NO_TERMS_OF_USE,
     });
   }
 
@@ -151,6 +153,7 @@ export class TicketTransfer {
     issued: { readonly id: string; readonly code: string },
     startsAt: Date,
     at: Date,
+    terms: AcceptedTermsOfUse,
   ): Ticket {
     const { recipient } = this.state;
     const giver = ticket.snapshot().holderName;
@@ -164,7 +167,7 @@ export class TicketTransfer {
     if (given === null) {
       throw new TransferOfferClosedError(giver);
     }
-    this.state = { ...this.state, state: "accepted", settledAt: at };
+    this.state = { ...this.state, state: "accepted", settledAt: at, ...terms };
     return given;
   }
 

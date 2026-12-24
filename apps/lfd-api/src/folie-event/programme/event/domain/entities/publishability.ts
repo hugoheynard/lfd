@@ -9,6 +9,13 @@ import { resolveVatRate } from "./vat-resolution.js";
  */
 export type CardAccountsReady = readonly string[];
 
+/** De quoi vendre, relu quand un geste touche aux prix ou au paiement d'un événement en ligne. */
+export interface SaleReadiness {
+  readonly cardAccounts: CardAccountsReady;
+  /** La société a des CGV publiées : sans elles, l'acheteur n'aurait rien à accepter. */
+  readonly salesTermsPublished: boolean;
+}
+
 /** Ce que l'événement ne sait pas de lui-même, relu au moment de publier. */
 export interface PublicationConditions {
   readonly now: Date;
@@ -22,6 +29,7 @@ export interface PublicationConditions {
    * elle peut émettre.
    */
   readonly sellerCannotInvoice: readonly string[];
+  readonly salesTermsPublished: boolean;
 }
 
 /**
@@ -90,7 +98,14 @@ export function missingToPublish(
       : ["ajoutez une séance à venir, elles ont toutes commencé"]),
     ...missingCardAccount(content, cardAccountsReady),
     ...(sellsPaid(content) ? conditions.sellerCannotInvoice : []),
+    ...missingSalesTerms(content, conditions.salesTermsPublished),
   ];
+}
+
+function missingSalesTerms(content: EventContent, published: boolean): readonly string[] {
+  return published || !sellsPaid(content)
+    ? []
+    : ["publiez les conditions générales de vente de la société, dans « Textes légaux »"];
 }
 
 function sellsPaid({ ticketTypes }: EventContent): boolean {
@@ -99,19 +114,24 @@ function sellsPaid({ ticketTypes }: EventContent): boolean {
 
 /**
  * Ce qu'une écriture sur un événement **en ligne** doit lui laisser : le
- * contenu complet et, s'il vend, un compte qui encaisse pour sa société — la
+ * contenu complet et, s'il vend, un compte qui encaisse et des CGV pour sa société — la
  * même règle qu'à la publication, relue au moment d'écrire. Sans quoi un tarif
  * gratuit passerait payant, ou la carte changerait de compte, sans que
  * personne ne relise `payment`. `null` : le geste ne touche ni aux prix ni au
- * paiement, le compte n'est pas relu.
+ * paiement, rien n'est relu.
  */
 export function missingToStayOnline(
   content: EventContent,
-  cardAccountsReady: CardAccountsReady | null,
+  readiness: SaleReadiness | null,
 ): readonly string[] {
   return [
     ...missingContent(content),
-    ...(cardAccountsReady === null ? [] : missingCardAccount(content, cardAccountsReady)),
+    ...(readiness === null
+      ? []
+      : [
+          ...missingCardAccount(content, readiness.cardAccounts),
+          ...missingSalesTerms(content, readiness.salesTermsPublished),
+        ]),
   ];
 }
 

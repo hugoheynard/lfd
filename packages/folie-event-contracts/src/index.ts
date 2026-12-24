@@ -39,6 +39,8 @@ export type {
 } from "./tickets.js";
 export { FOLIE_EVENT_SELECTION_HEADER } from "./selection.js";
 export type {
+  FolieEventAcceptTermsPayload,
+  FolieEventTermsToAcceptView,
   FolieEventBillingPayload,
   FolieEventBillingView,
   FolieEventCardCollection,
@@ -56,6 +58,7 @@ export type {
 export type {
   FolieEventPublicTransferView,
   FolieEventTransferOfferView,
+  FolieEventAcceptTransferPayload,
   FolieEventTransferPayload,
 } from "./transfer.js";
 export type {

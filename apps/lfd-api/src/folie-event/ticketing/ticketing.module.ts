@@ -76,6 +76,9 @@ import {
   PrismaSeatStock,
 } from "./seats/infrastructure/prisma-seat-stock.js";
 import { GetSelectionHandler } from "./selection/application/get-selection.js";
+import { AcceptTermsHandler } from "./selection/application/accept-terms.js";
+import { SalesTermsDesk } from "./terms/application/sales-terms-desk.js";
+import { TermsOfUseDesk } from "./terms/application/terms-of-use-desk.js";
 import { GiveBillingHandler } from "./selection/application/give-billing.js";
 import { HoldSeatsHandler } from "./selection/application/hold-seats.js";
 import { OpenSelectionHandler } from "./selection/application/open-selection.js";
@@ -256,6 +259,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     HoldSeatsHandler,
     ReleaseHoldHandler,
     GiveBillingHandler,
+    AcceptTermsHandler,
+    SalesTermsDesk,
+    TermsOfUseDesk,
     GetSelectionHandler,
     SweepExpiredSelectionsHandler,
     ...PURCHASE_PROVIDERS,

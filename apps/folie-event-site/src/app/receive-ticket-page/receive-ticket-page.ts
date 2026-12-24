@@ -14,6 +14,8 @@ import { formatMoment } from '../shared/format';
 import { Gesture } from '../shared/gesture';
 import { accessHeaders, PUBLIC_API, PublicApi } from '../shared/public-api';
 import { refusalOf } from '../shared/refusal';
+import { TermsOfUse, TermsOfUseTick } from '../shared/terms/terms-of-use';
+import { TermsOfUseBox } from '../shared/terms/terms-of-use-box/terms-of-use-box';
 
 /**
  * **On me donne un billet** : la soirée, qui le donne, et un seul geste. Le
@@ -27,6 +29,7 @@ import { refusalOf } from '../shared/refusal';
     FoldCalloutComponent,
     FoldCardComponent,
     FoldLoadingStateComponent,
+    TermsOfUseBox,
   ],
   templateUrl: './receive-ticket-page.html',
   styleUrl: './receive-ticket-page.scss',
@@ -35,6 +38,8 @@ export class ReceiveTicketPage {
   private readonly api = inject(PublicApi);
   private readonly router = inject(Router);
   protected readonly gesture = new Gesture();
+  private readonly terms = inject(TermsOfUse);
+  protected readonly tick = new TermsOfUseTick();
   protected readonly moment = formatMoment;
 
   /** Faux au serveur et pendant l'hydratation : le HTML ne sait rien du jeton. */
@@ -68,8 +73,13 @@ export class ReceiveTicketPage {
   }
 
   protected async accept(token: string): Promise<void> {
-    if (await this.gesture.run(() => this.api.acceptTicket(token))) {
+    if (!this.tick.ready()) {
+      return;
+    }
+    if (await this.gesture.run(() => this.api.acceptTicket(token, this.tick.versionId()))) {
       await this.openTickets(token);
+    } else {
+      this.terms.reload();
     }
   }
 

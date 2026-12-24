@@ -258,7 +258,12 @@ const DECLARED_VARIABLES = {
   "ops.deploy-check": { subject: ["revision"] },
   "staff.pay-link-test": {},
   "agency.vitrine-notice": {},
-  "folie-event.tickets": { subject: ["event"], qrAlt: ["code"], qrCaption: ["tariff", "code"] },
+  "folie-event.tickets": {
+    subject: ["event"],
+    acceptedTerms: ["link"],
+    qrAlt: ["code"],
+    qrCaption: ["tariff", "code"],
+  },
   "folie-event.already-registered": { subject: ["event"] },
   "folie-event.ticket-links": { line: ["event", "starts", "link"] },
   "folie-event.reminder": { subject: ["event"] },

@@ -1,6 +1,8 @@
 import type { PromoUseTerms } from "../../promo/domain/promo-code.js";
 import { openedTicketTypeIds, promoUseOf, totalCentsOf } from "./promo-use.js";
 import { isLive, type SeatHold } from "./seat-hold.js";
+import type { AcceptedTerms } from "../../terms/domain/accepted-terms.js";
+import { TermsNotAcceptedError } from "../../terms/domain/terms-errors.js";
 import type { BillingDetails } from "./billing-details.js";
 import { assertHoldableSeats } from "./holdable-seats.js";
 import { exceedsAddressCap } from "./selection-address-cap.js";
@@ -133,6 +135,17 @@ export class Selection {
   }
 
   /**
+   * L'acheteur a coché la case. Recochée, elle remplace : la dernière version lue fait foi.
+   *
+   * @throws {SelectionExpiredError} l'échéance est passée.
+   * @throws {SelectionClosedError} le paiement est engagé ou terminé.
+   */
+  acceptTerms(terms: AcceptedTerms, at: Date): void {
+    this.assertOpenAt(at);
+    this.state = { ...this.state, terms };
+  }
+
+  /**
    * Un paiement tardif a repris ses places : l'utilisation rendue est reprise
    * avec elles (`plan-e4.md`, § 5.6), même au-delà du maximum du code.
    *
@@ -229,6 +242,7 @@ export class Selection {
    * @throws {SelectionClosedError} le paiement est déjà engagé, ou terminé.
    * @throws {EmptySelectionError} aucune place gardée.
    * @throws {BillingDetailsRequiredError} une place payante, sans adresse de facturation.
+   * @throws {TermsNotAcceptedError} une place payante, sans la case des conditions.
    */
   startPaying(at: Date): readonly SeatHold[] {
     this.assertOpenAt(at);
@@ -237,6 +251,9 @@ export class Selection {
     }
     if (this.totalCents > 0 && this.state.billing === null) {
       throw new BillingDetailsRequiredError();
+    }
+    if (this.totalCents > 0 && this.state.terms === null) {
+      throw new TermsNotAcceptedError();
     }
     const { next, moved } = startPaying(this.state);
     this.state = next;

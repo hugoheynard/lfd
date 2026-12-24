@@ -1,3 +1,4 @@
+import type { AcceptedTerms } from "../../terms/domain/accepted-terms.js";
 import {
   InvalidPurchaseError,
   NoCardAccountForEventError,
@@ -50,6 +51,8 @@ export interface PurchaseSnapshot {
   readonly paidAt: Date | null;
   readonly refundedByHandBy: string | null;
   readonly refundedByHandAt: Date | null;
+  /** Ce que l'acheteur a accepté avant de payer ; `null` : une commande d'avant la case. */
+  readonly terms: AcceptedTerms | null;
 }
 
 /** La sélection telle que la commande la recopie. */
@@ -59,6 +62,7 @@ export interface PurchasedSelection {
   readonly eventId: string;
   readonly email: string;
   readonly name: string;
+  readonly terms: AcceptedTerms | null;
 }
 
 export interface OpenPurchaseInput {
@@ -113,6 +117,7 @@ export class Purchase {
       paidAt: null,
       refundedByHandBy: null,
       refundedByHandAt: null,
+      terms: selection.terms,
     });
   }
 
@@ -144,25 +149,26 @@ export class Purchase {
 
   /**
    * « Payer » reprend après un paiement que `payment` a refusé de préparer :
-   * la sélection a pu changer, la commande en reprend le total et le compte de
-   * l'événement. Seulement tant qu'aucun paiement n'y est rattaché.
+   * la sélection a pu changer, la commande en reprend le total, les conditions acceptées et le
+   * compte de l'événement. Seulement tant qu'aucun paiement n'y est rattaché.
    *
    * @returns `false` : un paiement est rattaché ou la commande est encaissée, rien ne change.
    * @throws {PurchaseWithoutPriceError} rien à payer : la sélection est gratuite.
    * @throws {NoCardAccountForEventError} l'événement n'a plus de compte qui encaisse.
    */
-  reprice(totalCents: number, cardAccount: string | null): boolean {
+  reprice(totalCents: number, cardAccount: string | null, terms: AcceptedTerms | null): boolean {
     if (this.state.cardPaymentId !== null || this.isSettled) {
       return false;
     }
     const fresh = Purchase.open({
       id: this.state.id,
-      selection: { ...this.state, id: this.state.selectionId },
+      selection: { ...this.state, id: this.state.selectionId, terms },
       totalCents,
       cardAccount,
       at: this.state.createdAt,
     }).snapshot();
-    this.state = { ...this.state, totalCents: fresh.totalCents, cardAccount: fresh.cardAccount };
+    const { totalCents: total, cardAccount: account } = fresh;
+    this.state = { ...this.state, totalCents: total, cardAccount: account, terms };
     return true;
   }
 

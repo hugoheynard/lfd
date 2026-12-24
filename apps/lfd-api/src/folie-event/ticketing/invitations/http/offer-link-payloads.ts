@@ -17,5 +17,6 @@ export const acceptInvitationSchema = z.strictObject({
   name: z.string().max(400),
   email: z.string().max(320),
   language: z.enum(["fr", "en"]),
+  termsVersionId: z.string().min(1).max(64).nullable().optional(),
 }) satisfies z.ZodType<FolieEventAcceptInvitationPayload>;
 export type AcceptInvitationBody = z.infer<typeof acceptInvitationSchema>;

@@ -4,6 +4,7 @@ import {
   FOLIE_EVENT_ACCESS_HEADER,
   FOLIE_EVENT_INVITATION_HEADER,
   type FolieEventAcceptInvitationPayload,
+  type FolieEventAcceptTransferPayload,
   type FolieEventListTicketPayload,
   type FolieEventRegistrationPayload,
   type FolieEventTicketLinksPayload,
@@ -67,9 +68,8 @@ export class PublicApi {
     );
   }
 
-  /** `null` : l'organisateur fixe le prix. Le billet reste à moi tant qu'il n'est pas vendu. */
-  sellTicket(token: string, ticketId: string, askedCents: number | null): Promise<void> {
-    const listing: FolieEventListTicketPayload = { askedCents };
+  /** Un prix `null` : l'organisateur fixe le prix. Le billet reste à moi tant qu'il n'est pas vendu. */
+  sellTicket(token: string, ticketId: string, listing: FolieEventListTicketPayload): Promise<void> {
     return firstValueFrom(
       this.http.post<void>(resaleOf(ticketId), listing, { headers: accessHeaders(token) }),
     );
@@ -81,9 +81,10 @@ export class PublicApi {
     );
   }
 
-  acceptTicket(token: string): Promise<void> {
+  acceptTicket(token: string, termsVersionId: string | null): Promise<void> {
+    const payload: FolieEventAcceptTransferPayload = { termsVersionId };
     return firstValueFrom(
-      this.http.post<void>(`${PUBLIC_API}/transfers/accept`, null, {
+      this.http.post<void>(`${PUBLIC_API}/transfers/accept`, payload, {
         headers: accessHeaders(token),
       }),
     );

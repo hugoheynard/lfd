@@ -28,7 +28,7 @@ import {
 import type { LinesEdit } from "./event-edits.js";
 import { isOnline } from "./event-lifecycle.js";
 import type { EventState } from "./event-state.js";
-import { missingToStayOnline, type CardAccountsReady } from "./publishability.js";
+import { missingToStayOnline, type SaleReadiness } from "./publishability.js";
 
 /** Jusqu'où une saisie peut aller : certaines ne se font qu'en brouillon. */
 export interface EditScope {
@@ -76,7 +76,7 @@ export interface WriteChecks {
    * Les comptes de carte prêts de la société, relus chez `payment` pour un
    * geste qui touche aux prix ou au paiement ; `null` pour les autres.
    */
-  readonly cardAccountsReady: CardAccountsReady | null;
+  readonly saleReadiness: SaleReadiness | null;
 }
 
 /**
@@ -90,10 +90,10 @@ export function written(
   state: EventState,
   content: EventContent,
   title: string,
-  { byHand, cardAccountsReady }: WriteChecks,
+  { byHand, saleReadiness }: WriteChecks,
 ): EventState {
   const online = isOnline(state.standing.status);
-  const missing = online ? missingToStayOnline(content, cardAccountsReady) : [];
+  const missing = online ? missingToStayOnline(content, saleReadiness) : [];
   if (missing.length > 0) {
     throw new EventMustStayPublishableError(title, missing);
   }
@@ -107,7 +107,7 @@ export function written(
 /**
  * L'état après une liste de séances ou de tarifs remplacée ; `null` : rien ne
  * change, ou c'est un envoi rejoué sur une version déjà dépassée. `holdTaken`
- * refuse ce qui retirerait des places prises ; `cardAccountsReady` : voir
+ * refuse ce qui retirerait des places prises ; `saleReadiness` : voir
  * {@link WriteChecks}.
  */
 export function linesReplaced(
@@ -117,7 +117,7 @@ export function linesReplaced(
   scope: EditScope,
   { next, changes, replayed }: LinesEdit,
   holdTaken: (before: EventContent, next: EventContent) => void,
-  cardAccountsReady: CardAccountsReady | null,
+  saleReadiness: SaleReadiness | null,
 ): EventState | null {
   if (changes === null || (replayed && seenVersion < state.version)) {
     return null;
@@ -125,7 +125,7 @@ export function linesReplaced(
   assertEditable(state, seenVersion, title, scope);
   holdTaken(state.content, next);
   assertQuotasHold(next);
-  return written(state, next, title, { byHand: true, cardAccountsReady });
+  return written(state, next, title, { byHand: true, saleReadiness });
 }
 
 /** Des réglages corrigés par l'équipe, et ce qui a changé. */
@@ -158,7 +158,7 @@ export function detailsCorrected(
   return {
     state: written(state, { ...state.content, details }, title, {
       byHand,
-      cardAccountsReady: null,
+      saleReadiness: null,
     }),
     changes,
   };

@@ -2,6 +2,8 @@
 export interface FolieEventListTicketPayload {
   /** Le prix demandé, en centimes ; `null` quand l'organisateur le fixe. */
   readonly askedCents: number | null;
+  /** La version des CGU affichée à côté de la case ; absente tant qu'aucune n'est publiée. */
+  readonly termsVersionId?: string | null | undefined;
 }
 
 /** À quelles conditions un billet se revend, et ce que son vendeur en reçoit. */

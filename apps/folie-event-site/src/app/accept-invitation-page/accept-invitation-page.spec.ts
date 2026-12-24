@@ -5,6 +5,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import type { FolieEventPublicInvitationView } from '@lfd/folie-event-contracts';
 import { of } from 'rxjs';
 
+import { NO_TERMS_OF_USE } from '../shared/terms/no-terms-of-use.fixture';
 import { AcceptInvitationPage } from './accept-invitation-page';
 
 const API = '/api/lfd/folie-event/public/invitations';
@@ -29,6 +30,7 @@ async function open(
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      NO_TERMS_OF_USE,
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { fragment: of(fragment) } },
     ],
@@ -67,6 +69,7 @@ describe('accepter une invitation', () => {
       name: 'Léa Martin',
       email: 'lea@example.fr',
       language: 'fr',
+      termsVersionId: null,
     });
     expect(sent.request.urlWithParams).not.toContain(TOKEN);
     sent.flush(null);

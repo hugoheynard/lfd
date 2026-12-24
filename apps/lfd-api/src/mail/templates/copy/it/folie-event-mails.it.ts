@@ -10,6 +10,7 @@ export const FOLIE_EVENT_MAILS_IT: FolieEventMailsCopy = {
       "Buongiorno,\n\nEcco i tuoi biglietti: un QR per posto, da mostrare all'ingresso sul telefono o stampato.",
     introPaid:
       "Buongiorno,\n\nGrazie per l'acquisto. Ecco i tuoi biglietti: un QR per posto, da mostrare all'ingresso sul telefono o stampato.",
+    acceptedTerms: "Le condizioni che hai accettato: {link}",
     whenLabel: "Quando",
     whereLabel: "Dove",
     organizerLabel: "Organizzatore",

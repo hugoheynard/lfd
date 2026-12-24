@@ -5,6 +5,8 @@ import { FoldButtonComponent, FoldCalloutComponent, FoldInputComponent } from 'f
 import { centsOf, formatMoment, formatPrice } from '../../shared/format';
 import { Gesture } from '../../shared/gesture';
 import { PublicApi } from '../../shared/public-api';
+import { TermsOfUse, TermsOfUseTick } from '../../shared/terms/terms-of-use';
+import { TermsOfUseBox } from '../../shared/terms/terms-of-use-box/terms-of-use-box';
 
 /** À vendre, ou en vente. */
 export type OpenResale = Exclude<FolieEventPublicResaleView, { readonly state: 'sold' }>;
@@ -16,13 +18,15 @@ export type OpenResale = Exclude<FolieEventPublicResaleView, { readonly state: '
  */
 @Component({
   selector: 'app-sell-ticket',
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent],
+  imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent, TermsOfUseBox],
   templateUrl: './sell-ticket.html',
   styleUrl: './sell-ticket.scss',
 })
 export class SellTicket {
   private readonly api = inject(PublicApi);
   protected readonly gesture = new Gesture();
+  private readonly termsOfUse = inject(TermsOfUse);
+  protected readonly tick = new TermsOfUseTick();
 
   readonly ticketId = input.required<string>();
   readonly resale = input.required<OpenResale>();
@@ -46,7 +50,8 @@ export class SellTicket {
   protected readonly ready = computed(() => {
     const { price, paidCents, feeCents } = this.terms();
     const asked = this.askedCents();
-    return price !== 'seller' || (asked !== null && asked > feeCents && asked <= paidCents);
+    const priced = price !== 'seller' || (asked !== null && asked > feeCents && asked <= paidCents);
+    return priced && this.tick.ready();
   });
 
   protected readonly money = formatPrice;
@@ -57,9 +62,18 @@ export class SellTicket {
       return;
     }
     const asked = this.askedCents();
-    if (await this.gesture.run(() => this.api.sellTicket(this.token(), this.ticketId(), asked))) {
+    if (
+      await this.gesture.run(() =>
+        this.api.sellTicket(this.token(), this.ticketId(), {
+          askedCents: asked,
+          termsVersionId: this.tick.versionId(),
+        }),
+      )
+    ) {
       this.deciding.set(false);
       this.changed.emit();
+    } else {
+      this.termsOfUse.reload();
     }
   }
 

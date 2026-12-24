@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
 
+import type { FolieEventLegalTextsView } from "@lfd/backoffice-contracts";
+import type { FolieEventSelectionView } from "@lfd/folie-event-contracts";
 import type request from "supertest";
 
 import type { FixedClock } from "../src/platform/time/fixed-clock.js";
@@ -15,6 +17,7 @@ import {
   type ReadyEvent,
   resent,
 } from "./folie-event-seats-scene.js";
+import { EVENT_ROOT } from "./folie-event-scene.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 /** Le secret que l'écran d'un acheteur tire : 32 octets, en base 64 pour adresses. */
@@ -89,11 +92,57 @@ async function priced(ctx: E2eContext, event: ReadyEvent, step: SellingOptions["
   }
 }
 
-/** Le compte de carte des e2e, rattaché à la société. */
+/** De quoi vendre : le compte de carte des e2e, rattaché à la société, et ses CGV publiées. */
 export async function linkAccount(ctx: E2eContext, legalEntityId: string): Promise<void> {
   await ctx
     .asSub("staff-e2e")
     .put(`/payment/admin/card-accounts/${E2E_CARD_ACCOUNT}/entities/${legalEntityId}`)
+    .expect(204);
+  await publishSalesTerms(ctx, legalEntityId);
+}
+
+/** Les CGV de la société, écrites et publiées ; déjà publiées, rien ne bouge. */
+export async function publishSalesTerms(ctx: E2eContext, legalEntityId: string): Promise<void> {
+  const admin = ctx.asSub("staff-e2e");
+  const { texts } = jsonBody<FolieEventLegalTextsView>(
+    await admin.get(`${EVENT_ROOT}/legal`).expect(200),
+  );
+  const held = texts.find(({ company }) => company?.id === legalEntityId);
+  if (held?.published != null) {
+    return;
+  }
+  const path = `${EVENT_ROOT}/legal/sales-terms/${legalEntityId}`;
+  const version = held?.version ?? 0;
+  await admin
+    .put(path)
+    .send({
+      version,
+      title: { fr: "Conditions générales de vente" },
+      articles: [{ heading: { fr: "Objet" }, body: { fr: "Les présentes régissent la vente." } }],
+    })
+    .expect(204);
+  await admin
+    .post(`${path}/publish`)
+    .send({ version: version + 1 })
+    .expect(204);
+}
+
+/** La case cochée, sur ce que la sélection montre maintenant. */
+export async function ticked(ctx: E2eContext, { id, secret }: Opened): Promise<void> {
+  const { terms } = jsonBody<FolieEventSelectionView>(
+    await ctx
+      .http()
+      .get(`${SELECTIONS}/${id}`)
+      .set("x-lfc-client-ip", nextIp())
+      .set(SECRET_HEADER, secret)
+      .expect(200),
+  );
+  await ctx
+    .http()
+    .put(`${SELECTIONS}/${id}/terms`)
+    .set("x-lfc-client-ip", nextIp())
+    .set(SECRET_HEADER, secret)
+    .send({ versionId: terms?.versionId, entryPrint: terms?.entryPrint })
     .expect(204);
 }
 
@@ -105,7 +154,7 @@ export const ANA_BILLING = {
   countryCode: "FR",
 } as const;
 
-/** Ouvre une sélection, et y donne l'adresse de facturation d'Ana. */
+/** Ouvre une sélection, y donne l'adresse de facturation d'Ana, et coche la case. */
 export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened> {
   const response = await ctx
     .http()
@@ -121,6 +170,7 @@ export async function opened(ctx: E2eContext, event: ReadyEvent): Promise<Opened
     .expect(201);
   const selection = jsonBody<Opened>(response);
   await billed(ctx, selection).expect(204);
+  await ticked(ctx, selection);
   return selection;
 }
 

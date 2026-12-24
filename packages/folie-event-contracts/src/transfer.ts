@@ -6,6 +6,12 @@ export interface FolieEventTransferPayload {
   readonly email: string;
 }
 
+/** Accepter un billet qu'on me donne. */
+export interface FolieEventAcceptTransferPayload {
+  /** La version des CGU affichée à côté de la case ; absente tant qu'aucune n'est publiée. */
+  readonly termsVersionId?: string | null | undefined;
+}
+
 /** Le billet qu'on me propose, avant de l'accepter : ni QR, ni code, ni adresse du donneur. */
 export interface FolieEventTransferOfferView {
   /** `closed` : repris par le donneur, ou le billet a changé depuis. */

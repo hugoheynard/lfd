@@ -8,6 +8,7 @@ import { PublishedEvents } from "../../../programme/channels/index.js";
 import { AccessTokens } from "../../keys/domain/access-tokens.js";
 import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import { FolieEventMails } from "../../mails/application/folie-event-mails.js";
+import { TermsOfUseDesk } from "../../terms/application/terms-of-use-desk.js";
 import { SessionHolderOfAddress } from "../../tickets/domain/ports/address-holders.js";
 import { HolderTicketsReader } from "../../tickets/domain/ports/holder-tickets.reader.js";
 import { RegistrationRepository } from "../domain/ports/registration.repository.js";
@@ -29,6 +30,8 @@ export interface RegistrationRequest {
   readonly name: string;
   readonly language: RegistrationLanguage;
   readonly lines: readonly RequestedLine[];
+  /** La version des CGU affichée à côté de la case ; absente : pas cochée. */
+  readonly termsVersionId?: string | null | undefined;
 }
 
 export class RegisterCommand {
@@ -49,6 +52,8 @@ export class RegisterCommand {
  * 1. Les clés posées, ou 503 sans rien écrire (§ 10).
  * 2. Le rejeu : le même `requestId` et le même contenu ne font rien ; un autre
  *    contenu est refusé (409).
+ *    La case des CGU se juge après lui, et n'entre pas dans l'empreinte : une demande déjà
+ *    enregistrée n'est jamais refusée parce que le texte a changé.
  * 3. La transaction, dans l'ordre de {@link SeatedRegistration}.
  * 4. Plafonnée, la transaction est annulée ; une seconde, à part, demande
  *    l'e-mail « vous avez déjà vos billets » (`fe.registration-capped:<requestId>`),
@@ -66,6 +71,7 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
     private readonly sessionHolders: SessionHolderOfAddress,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
+    private readonly terms: TermsOfUseDesk,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
   ) {}
@@ -80,10 +86,20 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand, void> {
     }
     const at = this.clock.now();
     const event = await this.eventOf(slug, at);
+    const terms = await this.terms.accept(request.termsVersionId ?? null, at);
     const { requestId, sessionId, lines } = request;
     try {
       await this.unitOfWork.run(() =>
-        this.seated.register({ event, requestId, fingerprint, sessionId, lines, registrant, at }),
+        this.seated.register({
+          event,
+          requestId,
+          fingerprint,
+          sessionId,
+          lines,
+          registrant,
+          at,
+          terms,
+        }),
       );
     } catch (error) {
       if (error instanceof AddressCapReached) {
