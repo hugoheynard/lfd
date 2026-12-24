@@ -20,7 +20,7 @@
     }
     <span class="filling">
       @if (full()) {
-        <fold-badge content="Complet" variant="success" size="lg" data-full />
+        <fold-badge content="Complet" variant="success" data-full />
       } @else if (rate() !== null) {
         <strong class="rate">{{ rate() }} %</strong>
       }

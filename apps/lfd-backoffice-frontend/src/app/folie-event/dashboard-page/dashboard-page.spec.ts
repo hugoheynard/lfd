@@ -66,6 +66,12 @@ describe('DashboardPage', () => {
     expect(root.querySelector('[data-session="s_1"]')?.classList).not.toContain('compact');
   });
 
+  it('une soirée complète le dit, à la place du pourcentage', async () => {
+    const { root } = await render(dashboard({ sessions: [weekSession({ taken: 120 })] }));
+    expect(root.querySelector('[data-headliner] [data-full]')?.textContent).toContain('Complet');
+    expect(root.querySelector('[data-headliner]')?.textContent).not.toContain('100 %');
+  });
+
   it('sans soirée ouverte, pas d’affiche', async () => {
     const { root } = await render(dashboard({ sessions: [weekSession({ status: 'draft' })] }));
     expect(root.querySelector('[data-headliner]')).toBeNull();
