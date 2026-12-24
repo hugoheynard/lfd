@@ -24,13 +24,14 @@ async function render(
   const preview = vi.fn(async (_id: string) => cancellationPreview());
   const move = vi.fn(async (_id: string, _move: EventMove, _version: number) => undefined);
   const setFeatured = vi.fn(async () => undefined);
+  const setSoldOut = vi.fn(async () => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(cancelled) }));
   const { notify, provider } = notifyDouble();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       provider,
-      { provide: TicketedEventsService, useValue: { move, setFeatured } },
+      { provide: TicketedEventsService, useValue: { move, setFeatured, setSoldOut } },
       { provide: RefundsService, useValue: { cancellationPreview: preview } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
@@ -49,6 +50,7 @@ async function render(
     root,
     move,
     setFeatured,
+    setSoldOut,
     open,
     preview,
     changed,
@@ -80,6 +82,15 @@ describe('EventStateCard', () => {
     TestBed.resetTestingModule();
     const cancelled = await render(event({ status: 'cancelled' }));
     expect(cancelled.root.querySelector('[data-featured]')).toBeNull();
+  });
+
+  it('« Complet » s’enregistre avec la version vue, et se retire', async () => {
+    const { card, setSoldOut, notify } = await render(event({ version: 7 }));
+    await card.declareSoldOut(true);
+    expect(setSoldOut).toHaveBeenLastCalledWith('ev_1', { version: 7, soldOut: true });
+    await card.declareSoldOut(false);
+    expect(setSoldOut).toHaveBeenLastCalledWith('ev_1', { version: 7, soldOut: false });
+    expect(notify.success).toHaveBeenLastCalledWith('La vente a repris.');
   });
 
   it('sans droit d’écrire, aucun geste', async () => {

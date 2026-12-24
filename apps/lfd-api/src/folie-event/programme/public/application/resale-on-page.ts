@@ -53,7 +53,9 @@ export function resalesShown(
     if (session === undefined || type === undefined) {
       return false;
     }
-    const sessionLeft = session.capacity - (taken.bySession.get(sessionId) ?? 0);
+    const sessionLeft = event.soldOut
+      ? 0
+      : session.capacity - (taken.bySession.get(sessionId) ?? 0);
     const typeLeft =
       type.quota === null ? null : type.quota - (taken.byTicketType.get(ticketTypeId) ?? 0);
     return (

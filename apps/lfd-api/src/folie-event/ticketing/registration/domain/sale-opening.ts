@@ -25,6 +25,10 @@ export interface SaleFacts {
   readonly status: "published" | "paused" | "closed";
   readonly opensAt: Date | null;
   readonly session: { readonly startsAt: Date };
+  /** Déclaré complet par l'équipe, même s'il reste des places. */
+  readonly soldOut: boolean;
+  /** Plus aucun billet au-delà : le début, ou la fin si on peut venir en cours de route. */
+  readonly salesEndAt: Date;
   readonly ticketTypes: readonly SaleTicketType[];
 }
 
@@ -41,13 +45,13 @@ export interface AdmittedLine extends SeatLine {
 
 /**
  * **La séance est-elle ouverte à cette demande ?** (`plan-e2.md`, § 5.3) —
- * l'événement publié, sa page ouverte, la séance pas commencée, chaque tarif
+ * l'événement publié, sa page ouverte, la vente de la séance pas finie, chaque tarif
  * gratuit, visible et dans sa fenêtre de vente. Un tarif caché s'ouvre par un
  * code, que seule la sélection sait lire : ici, il n'existe pas. Rien n'y dépend de l'adresse : le refus
  * est le même pour tout le monde.
  *
  * @returns les lignes à prendre dans la jauge, avec le quota de chaque tarif.
- * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée, hors fenêtre.
+ * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, vente finie, hors fenêtre.
  * @throws {PaidTicketTypeError} un tarif payant.
  * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que le maximum d'un tarif.
  */
@@ -74,7 +78,7 @@ export function openLines(
  * pour le public.
  *
  * @param openedHidden les tarifs cachés que le code de la sélection ouvre.
- * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée, hors fenêtre.
+ * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, vente finie, hors fenêtre.
  * @throws {InvalidRegistrationError} un tarif inconnu, caché sans code, plus que le maximum d'un tarif.
  */
 export function sellableLines(
@@ -93,13 +97,15 @@ export function sellableLines(
 /**
  * **Des billets en revente, à ce tarif** (`plan-e6.md`, § 6.3) : la séance
  * ouverte et le tarif visible, comme pour un achat. Sa fenêtre de vente ne
- * compte pas : un tarif clos se revend.
+ * compte pas : un tarif clos se revend, et une soirée déclarée complète aussi. La séance commencée, plus rien ne se revend, même si
+ * on peut encore y venir : la revente a sa propre fermeture, avant l'ouverture des portes.
  *
  * @throws {RegistrationClosedError} suspendue, fermée, pas ouverte, commencée.
  * @throws {InvalidRegistrationError} un tarif inconnu ou caché, plus que son maximum.
  */
 export function assertResaleOpen(sale: SaleFacts, requested: RequestedLine, at: Date): void {
-  assertSessionOpen(sale, at);
+  assertPageOpen(sale, at);
+  assertBefore(sale.session.startsAt, at);
   const type = sale.ticketTypes.find(({ id }) => id === requested.ticketTypeId);
   if (type === undefined || type.hidden) {
     throw new InvalidRegistrationError(UNKNOWN_TICKET_TYPE);
@@ -138,6 +144,19 @@ function admittedLines(
 }
 
 function assertSessionOpen(sale: SaleFacts, at: Date): void {
+  assertPageOpen(sale, at);
+  if (sale.soldOut) {
+    throw new RegistrationClosedError("Cette soirée est complète.");
+  }
+  if (sale.salesEndAt > sale.session.startsAt && sale.salesEndAt <= at) {
+    throw new RegistrationClosedError(
+      "Cette séance est finie : les inscriptions sont closes. Choisissez une autre séance.",
+    );
+  }
+  assertBefore(sale.salesEndAt, at);
+}
+
+function assertPageOpen(sale: SaleFacts, at: Date): void {
   if (sale.status === "paused") {
     throw new RegistrationClosedError(
       "Les inscriptions à cette soirée sont suspendues : réessayez plus tard.",
@@ -151,7 +170,10 @@ function assertSessionOpen(sale: SaleFacts, at: Date): void {
       "Les inscriptions à cette soirée ne sont pas encore ouvertes.",
     );
   }
-  if (sale.session.startsAt.getTime() <= at.getTime()) {
+}
+
+function assertBefore(limit: Date, at: Date): void {
+  if (limit.getTime() <= at.getTime()) {
     throw new RegistrationClosedError(
       "Cette séance a commencé : les inscriptions sont closes. Choisissez une autre séance.",
     );

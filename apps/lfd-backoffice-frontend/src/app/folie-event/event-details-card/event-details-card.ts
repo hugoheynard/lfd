@@ -43,6 +43,7 @@ interface DetailsDraft {
   readonly minimumAge: number | null;
   readonly entryConditions: TextDraft;
   readonly needsSeatingPlan: boolean;
+  readonly sellsAfterStart: boolean;
 }
 
 /** **La fiche** : titre, texte, affiche, adresse, ouverture, lieu et thème. */
@@ -141,6 +142,7 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
     minimumAge: event.minimumAge,
     entryConditions: textDraftOf(event.entryConditions),
     needsSeatingPlan: event.needsSeatingPlan,
+    sellsAfterStart: event.sellsAfterStart,
   };
 }
 
@@ -161,5 +163,6 @@ function payloadOf(draft: DetailsDraft): Omit<CorrectFolieEventEventPayload, 've
     minimumAge: draft.minimumAge,
     entryConditions: optionalTextOf(draft.entryConditions),
     needsSeatingPlan: draft.needsSeatingPlan,
+    sellsAfterStart: draft.sellsAfterStart,
   };
 }

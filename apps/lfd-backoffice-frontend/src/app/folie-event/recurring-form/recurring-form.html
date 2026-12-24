@@ -39,6 +39,13 @@
         (checkedChange)="set({ needsSeatingPlan: $event })"
         data-needs-seating
       />
+      <fold-checkbox
+        label="Billets en cours de route"
+        hint="Pour toutes les dates : on peut encore en prendre une fois commencé, jusqu’à la fin."
+        [checked]="draft().sellsAfterStart"
+        (checkedChange)="set({ sellsAfterStart: $event })"
+        data-late-sales
+      />
     </div>
   </fold-card>
 

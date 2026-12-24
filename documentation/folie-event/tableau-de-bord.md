@@ -41,9 +41,24 @@ l'autre, gardée dans l'adresse (`?vue=semaine`) :
 
 L'en-tête de l'app y dit « FE », dans tout l'espace Folie Events.
 
-**« Scanner »**, sur l'affiche de la soirée du jour et jusqu'à sa fin, ouvre la porte sur l'appareil
-qu'on tient, sans code à taper ([`plan-scan.md`](plan-scan.md)). Il demande le droit d'écrire à la
-porte, et l'adresse de l'application de scan au build (`FOLIE_EVENT_DOOR_URL`) : vide, pas de bouton.
+**« Scanner »**, sur l'affiche et sur la carte d'une soirée du jour, jusqu'à sa fin, ouvre la porte sur
+l'appareil qu'on tient, sans code à taper ([`plan-scan.md`](plan-scan.md)). Il demande le droit
+d'écrire à la porte, et l'adresse de l'application de scan au build (`FOLIE_EVENT_DOOR_URL`) : vide,
+pas de bouton. À côté, un raccourci mène au bilan.
+
+**Ce que dit une carte**, en plus de son remplissage :
+
+- **« Billets jusqu'au début » ou « jusqu'à la fin »** : le réglage « Billets en cours de route »
+  (demandé par Hugo le 2026-12-24), sur l'événement ou sur l'événement récurrent que ses dates
+  recopient. Décoché, par défaut, la vente s'arrête au début : on n'arrive pas au milieu d'un cours.
+  Coché, on prend un billet jusqu'à la fin, dans la fenêtre de chaque tarif. La règle vit au programme
+  (`salesEndAt`), et la vente, la page publique et la liste des soirées la lisent. La revente entre
+  clients et les cessions s'arrêtent toujours au début.
+- **« Complet »** : plus une place, ou **déclaré complet** sur la fiche de l'événement, même s'il en
+  reste. Le public ne prend plus rien et la page publique le dit ; une place déjà dans un panier se
+  paie ; l'équipe peut encore offrir ; la revente entre clients s'ouvre comme pour un plein. Propre à
+  chaque date, il se retire.
+- **« Terminé »** : la carte se voile de gris.
 
 **Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
 au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une

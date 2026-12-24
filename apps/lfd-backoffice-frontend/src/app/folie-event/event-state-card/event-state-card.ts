@@ -156,8 +156,8 @@ export class EventStateCard {
     () => this.canWrite() && this.event().status === 'draft' && this.event().origin === null,
   );
 
-  /** Annulé ou rangé, il n'a plus d'affiche à prendre. */
-  protected readonly canFeature = computed(() => {
+  /** Annulé ou rangé, il n'a plus d'affiche à prendre ni de vente à arrêter. */
+  protected readonly alive = computed(() => {
     const { status } = this.event();
     return status !== 'cancelled' && status !== 'archived';
   });
@@ -169,6 +169,17 @@ export class EventStateCard {
     );
     if (done) {
       this.notify.success(featured ? 'Mis en avant.' : 'N’est plus mis en avant.');
+    }
+    this.changed.emit();
+  }
+
+  async declareSoldOut(soldOut: boolean): Promise<void> {
+    const { id, version } = this.event();
+    const done = await this.gesture.run('Le « Complet » n’a pas pu être enregistré.', () =>
+      this.api.setSoldOut(id, { version, soldOut }),
+    );
+    if (done) {
+      this.notify.success(soldOut ? 'Complet : la vente est arrêtée.' : 'La vente a repris.');
     }
     this.changed.emit();
   }

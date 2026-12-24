@@ -79,7 +79,13 @@
               [now]="now()"
             />
           }
-          <app-fe-week-calendar class="calendar" [days]="days()" [revealed]="!focused()" />
+          <app-fe-week-calendar
+            class="calendar"
+            [days]="days()"
+            [today]="current.today"
+            [now]="now()"
+            [revealed]="!focused()"
+          />
         }
       }
     }

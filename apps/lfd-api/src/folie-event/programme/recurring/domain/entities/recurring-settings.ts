@@ -22,6 +22,12 @@ import {
   type EntryRulesInput,
 } from "../../../event/domain/value-objects/entry-rules.js";
 import {
+  checkedLateSales,
+  NO_LATE_SALES,
+  type LateSales,
+  type LateSalesInput,
+} from "../../../event/domain/value-objects/late-sales.js";
+import {
   checkedSeatingNeed,
   NO_SEATING_NEED,
   type SeatingNeed,
@@ -85,14 +91,15 @@ interface Timetable extends Cadence {
   readonly opensMinutesBefore: number | null;
 }
 
-export interface RecurringSettingsInput extends Timetable, EntryRulesInput, SeatingNeedInput {
+export interface RecurringSettingsInput
+  extends Timetable, EntryRulesInput, SeatingNeedInput, LateSalesInput {
   readonly title: LocalizedInput;
   readonly ticketTypes: readonly TicketTemplateInput[];
   /** Absent : le rendez-vous garde les siens (`DEFAULT_PAYMENT` à sa déclaration). */
   readonly payment?: PaymentSettingsInput | undefined;
 }
 
-export interface RecurringSettings extends Timetable, EntryRules, SeatingNeed {
+export interface RecurringSettings extends Timetable, EntryRules, SeatingNeed, LateSales {
   readonly title: LocalizedText;
   readonly ticketTypes: readonly TicketTemplate[];
   /** Ce que chaque date recopie de comment l'événement se paie. */
@@ -138,6 +145,7 @@ export function checkedSettings(
     opensMinutesBefore,
     ...checkedEntryRules(input, held ?? NO_ENTRY_RULES),
     ...checkedSeatingNeed(input, held ?? NO_SEATING_NEED),
+    ...checkedLateSales(input, held ?? NO_LATE_SALES),
     ticketTypes,
     payment:
       input.payment === undefined

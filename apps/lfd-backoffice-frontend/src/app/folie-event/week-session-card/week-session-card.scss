@@ -1,10 +1,10 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-xs);
   padding: var(--fold-space-xs);
   color: var(--fold-color-text);
-  text-decoration: none;
   background: var(--fold-color-surface-card);
   border: 1px solid var(--fold-color-border);
   border-radius: var(--fold-radius-md);
@@ -13,13 +13,15 @@
     border-color: var(--fold-color-primary);
   }
 
-  &:focus-visible {
+  &:has(.title:focus-visible) {
     outline: 2px solid var(--fold-color-primary);
     outline-offset: 2px;
   }
 }
 
 .hours {
+  min-block-size: 1.75rem;
+  align-content: center;
   font-size: var(--fold-text-sm);
   font-weight: var(--fold-weight-bold);
   font-variant-numeric: tabular-nums;
@@ -42,8 +44,85 @@
 }
 
 .title {
+  color: inherit;
   font-weight: var(--fold-weight-bold);
+  text-decoration: none;
   overflow-wrap: anywhere;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.sale {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Devant le lien qui couvre la carte : dans la ligne de l'heure, contre le bord droit. */
+.shortcuts {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: flex;
+}
+
+.stats {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--fold-color-text-muted);
+  border-radius: var(--fold-radius-sm);
+
+  &:hover {
+    color: var(--fold-color-text);
+    background: var(--fold-color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: -2px;
+  }
+}
+
+.refusal {
+  position: relative;
+  z-index: 1;
+}
+
+/* Un voile gris : on la reconnaît encore, et son bilan reste net. */
+.past {
+  background: var(--fold-color-surface-sunken);
+
+  > :not(.shortcuts, .states) {
+    opacity: 0.75;
+  }
+
+  > .poster {
+    filter: grayscale(0.9);
+    opacity: 0.55;
+  }
 }
 
 .venue {
@@ -57,10 +136,10 @@
   opacity: 0.6;
 }
 
-/* La vignette à gauche, tout le reste à sa droite. */
+/* La vignette à gauche, le texte, puis les raccourcis l'un sous l'autre dans leur colonne. */
 .compact {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   align-content: start;
   column-gap: var(--fold-space-sm);
 
@@ -68,10 +147,26 @@
     grid-column: 2;
   }
 
+  > .hours {
+    min-block-size: 0;
+  }
+
   > .poster {
     grid-row: 1 / span 4;
     grid-column: 1;
     aspect-ratio: 1;
+  }
+
+  > .shortcuts {
+    position: relative;
+    grid-row: 1 / span 6;
+    grid-column: 3;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  > .refusal {
+    grid-column: 1 / -1;
   }
 }
 
@@ -96,7 +191,7 @@
   }
 
   .compact {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
     column-gap: var(--fold-space-md);
   }
 
@@ -107,5 +202,23 @@
 
   .title {
     font-size: var(--fold-text-lg);
+  }
+
+  /* Au pouce. */
+  .hours {
+    min-block-size: 2.75rem;
+  }
+
+  .compact > .hours {
+    min-block-size: 0;
+  }
+
+  .stats {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .card:not(.compact) > .shortcuts {
+    inset: var(--fold-space-md) var(--fold-space-sm) auto auto;
   }
 }

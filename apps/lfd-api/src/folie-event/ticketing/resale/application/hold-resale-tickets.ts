@@ -184,7 +184,10 @@ function assertOffered(open: OpenSession, ticketTypeId: string, taken: SeatsTake
     throw new ResaleClosedError();
   }
   const quota = open.ticketTypes.find(({ id }) => id === ticketTypeId)?.quota ?? null;
-  const sessionLeft = open.session.capacity - (taken.bySession.get(open.session.id) ?? 0);
+  // Déclarée complète, elle l'est aussi pour la revente, qui s'ouvre alors.
+  const sessionLeft = open.soldOut
+    ? 0
+    : open.session.capacity - (taken.bySession.get(open.session.id) ?? 0);
   const typeLeft = quota === null ? null : quota - (taken.byTicketType.get(ticketTypeId) ?? 0);
   if (!isResaleOffered(open.resale, sessionLeft, typeLeft)) {
     throw new ResaleNotOfferedError();

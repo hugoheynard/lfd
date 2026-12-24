@@ -50,6 +50,7 @@ export function dateContent(
       minimumAge: settings.minimumAge,
       entryConditions: settings.entryConditions,
       needsSeatingPlan: settings.needsSeatingPlan,
+      sellsAfterStart: settings.sellsAfterStart,
     },
     sessions,
     ticketTypes: settings.ticketTypes.map(

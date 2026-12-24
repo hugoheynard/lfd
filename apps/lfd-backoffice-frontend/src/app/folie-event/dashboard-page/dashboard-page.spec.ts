@@ -120,6 +120,31 @@ describe('DashboardPage', () => {
     expect(marks.filter((mark) => mark.getAttribute('aria-current') === 'true')).toHaveLength(1);
   });
 
+  it('la carte dit la vente, « Complet » et « Terminé », et mène au bilan', async () => {
+    const lesson = weekSession({
+      sessionId: 's_fini',
+      startsAt: '2027-01-05T07:00:00.000Z',
+      endsAt: '2027-01-05T08:00:00.000Z',
+    });
+    const full = weekSession({ sessionId: 's_plein', soldOut: true });
+    const { root } = await render(
+      dashboard({ today: '2027-01-05', sessions: [lesson, full, weekSession()] }),
+    );
+    const card = (id: string) => root.querySelector(`[data-session="${id}"]`);
+    expect(card('s_fini')?.classList).toContain('past');
+    expect(card('s_fini')?.querySelector('[data-past]')?.textContent).toContain('Terminé');
+    expect(card('s_plein')?.querySelector('[data-full]')?.textContent).toContain('Complet');
+    expect(card('s_plein')?.querySelector('[data-sale]')).toBeNull();
+    expect(card('s_1')?.querySelector('[data-sale]')?.textContent).toContain(
+      'Billets jusqu’au début',
+    );
+    expect(card('s_1')?.querySelector('[data-stats]')?.getAttribute('href')).toBe(
+      '/folie-event/evenements/ev_1/bilan',
+    );
+    // Sans le droit de la porte, pas de « Scanner ».
+    expect(root.querySelector('[data-session] [data-scan]')).toBeNull();
+  });
+
   it('chaque jour dit son nombre d’événements, sauf un jour vide', async () => {
     const pair = [weekSession(), weekSession({ sessionId: 's_2' })];
     const { root } = await render(dashboard({ sessions: pair }));

@@ -1,9 +1,8 @@
-<a
+<div
   class="card"
   [class.cancelled]="session().status === 'cancelled'"
+  [class.past]="past()"
   [class.compact]="compact()"
-  [routerLink]="['/folie-event/evenements', session().eventId]"
-  queryParamsHandling="preserve"
   [attr.data-session]="session().sessionId"
 >
   <time class="hours" [attr.datetime]="session().startsAt">{{ hours() }}</time>
@@ -13,15 +12,32 @@
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }
-  <span class="title">{{ session().title }}</span>
+  <!-- Le lien s'étend à toute la carte ; les raccourcis passent devant. -->
+  <a
+    class="title"
+    [routerLink]="['/folie-event/evenements', session().eventId]"
+    queryParamsHandling="preserve"
+    >{{ session().title }}</a
+  >
   @if (where(); as place) {
     <span class="venue">{{ place }}</span>
   }
-  @if (session().clashes) {
-    <fold-badge content="Espace déjà pris" variant="warning" data-clash />
-  }
-  @if (badge(); as status) {
-    <fold-badge [content]="status.label" [variant]="status.variant" />
+  <span class="states">
+    @if (past()) {
+      <fold-badge content="Terminé" variant="neutral" data-past />
+    }
+    @if (full() && fills()) {
+      <fold-badge content="Complet" variant="success" data-full />
+    }
+    @if (session().clashes) {
+      <fold-badge content="Espace déjà pris" variant="warning" data-clash />
+    }
+    @if (badge(); as status) {
+      <fold-badge [content]="status.label" [variant]="status.variant" />
+    }
+  </span>
+  @if (sale(); as label) {
+    <span class="sale" data-sale><fold-icon name="clock" size="xs" />{{ label }}</span>
   }
   @if (fills()) {
     <fold-meter
@@ -32,4 +48,28 @@
       data-filling
     />
   }
-</a>
+  <span class="shortcuts">
+    @if (scannable()) {
+      <fold-button-icon
+        size="lg"
+        icon="qr-code"
+        [tooltip]="'Scanner : ' + session().title"
+        [loading]="scan.gesture.busy()"
+        (clicked)="scan.start(session())"
+        data-scan
+      />
+    }
+    <a
+      class="stats"
+      [routerLink]="['/folie-event/evenements', session().eventId, 'bilan']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'Bilan : ' + session().title"
+      title="Bilan"
+      data-stats
+      ><fold-icon name="stats" size="md"
+    /></a>
+  </span>
+  @if (scan.gesture.refusal(); as message) {
+    <fold-callout class="refusal" variant="alert" announce>{{ message }}</fold-callout>
+  }
+</div>

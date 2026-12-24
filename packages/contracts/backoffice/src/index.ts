@@ -2947,6 +2947,7 @@ export type {
   SetFolieEventResalePayload,
   SetFolieEventSessionsPayload,
   SetFolieEventFeaturedPayload,
+  SetFolieEventSoldOutPayload,
   SetFolieEventSibilPayload,
   FolieEventPartnerLogo,
   SetFolieEventPartnerLogosPayload,

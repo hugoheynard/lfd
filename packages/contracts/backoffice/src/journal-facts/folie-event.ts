@@ -127,6 +127,7 @@ export const FOLIE_EVENT_FACTS = {
       minimumAge: count().nullable(),
       entryConditions: localizedText().nullable(),
       needsSeatingPlan: z.boolean(),
+      sellsAfterStart: z.boolean(),
     }),
   }),
   "folie_event_event.sessions_changed": onLines(),
@@ -180,6 +181,7 @@ export const FOLIE_EVENT_FACTS = {
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).
    */
   "folie_event_event.featured_changed": onEvent({ featured: z.boolean() }),
+  "folie_event_event.sold_out_changed": onEvent({ soldOut: z.boolean() }),
   "folie_event_event.sibil_changed": onEvent({
     reportsToSibil: z.boolean(),
   }),
@@ -228,6 +230,7 @@ export const FOLIE_EVENT_FACTS = {
       minimumAge: count().nullable(),
       entryConditions: localizedText().nullable(),
       needsSeatingPlan: z.boolean(),
+      sellsAfterStart: z.boolean(),
       themes: z.string().nullable(),
       ticketTypes: z.string().nullable(),
       payment: z.string(),

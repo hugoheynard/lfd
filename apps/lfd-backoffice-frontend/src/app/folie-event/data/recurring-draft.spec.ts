@@ -80,6 +80,7 @@ describe('recurring-draft', () => {
       minimumAge: null,
       entryConditions: null,
       needsSeatingPlan: false,
+      sellsAfterStart: false,
       themeIds: ['t_1'],
       ticketTypes: [
         {
@@ -121,6 +122,7 @@ describe('recurring-draft', () => {
       minimumAge: null,
       entryConditions: null,
       needsSeatingPlan: false,
+      sellsAfterStart: false,
       themeIds: ['t_1'],
       ticketTypes: [
         {

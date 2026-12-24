@@ -9,6 +9,7 @@ import {
   partnerLogosSet,
   resaleSettingsSet,
   sibilSet,
+  soldOutSet,
   transferRulesSet,
 } from "./event-editing.js";
 import { EventFacets } from "./event-facets.js";
@@ -72,6 +73,11 @@ export abstract class EventSettings extends EventFacets {
   /** Met l'événement en avant ; mêmes conditions. `false` : c'était déjà ce réglage. */
   setFeatured(value: boolean, seenVersion: number): boolean {
     return this.follow(featuredSet(this.state, value, seenVersion, this.title));
+  }
+
+  /** Le déclare complet, ou le rouvre ; mêmes conditions. `false` : c'était déjà ce réglage. */
+  setSoldOut(value: boolean, seenVersion: number): boolean {
+    return this.follow(soldOutSet(this.state, value, seenVersion, this.title));
   }
 
   /**

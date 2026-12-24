@@ -38,6 +38,7 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   /** L'événement relève de SIBIL, la déclaration de billetterie au ministère de la Culture. */
   readonly reportsToSibil: boolean;
   readonly featured: boolean;
+  readonly soldOut: boolean;
   /** Les partenaires affichés, dans l'ordre. */
   readonly partnerLogos: readonly PartnerLogo[];
   readonly version: number;
@@ -52,8 +53,15 @@ export function fromSnapshot(row: EventSnapshot): {
     row;
   const { offerQuota, offerQuotaPerStaff, buyerRefundHoursBefore, reportsToSibil, ...others } =
     rest;
-  const { transferAllowed, transferInvitations, resale, partnerLogos, featured, ...described } =
-    others;
+  const {
+    transferAllowed,
+    transferInvitations,
+    resale,
+    partnerLogos,
+    featured,
+    soldOut,
+    ...described
+  } = others;
   const { status, cancellationReason, archiveReason, ...details } = described;
   return {
     identity: { id, number, legalEntityId },
@@ -69,6 +77,7 @@ export function fromSnapshot(row: EventSnapshot): {
       resale,
       reportsToSibil,
       featured,
+      soldOut,
       partnerLogos,
       version,
     },
@@ -94,6 +103,7 @@ export function toSnapshot(identity: EventIdentity, state: EventState): EventSna
     resale: state.resale,
     reportsToSibil: state.reportsToSibil,
     featured: state.featured,
+    soldOut: state.soldOut,
     partnerLogos: state.partnerLogos,
     version: state.version,
   };

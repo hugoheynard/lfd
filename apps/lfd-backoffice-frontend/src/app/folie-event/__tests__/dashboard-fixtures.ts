@@ -22,6 +22,8 @@ export function weekSession(
     spaces: ['Folie Ground'],
     clashes: false,
     featured: false,
+    soldOut: false,
+    sellsAfterStart: false,
     capacity: 120,
     taken: 30,
     ...change,

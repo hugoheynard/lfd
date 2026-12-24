@@ -43,6 +43,8 @@ function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
     posterUrl: "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    sellsAfterStart: false,
+    soldOut: false,
     partnerLogos: [],
     venue: {
       name: "La Terrasse",

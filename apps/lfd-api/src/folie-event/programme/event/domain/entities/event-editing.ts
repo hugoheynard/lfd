@@ -267,6 +267,20 @@ export function featuredSet(
   return advanced(state, { featured: value });
 }
 
+/** L'état après avoir déclaré complet, ou rouvert ; `null` : c'était déjà ce réglage. Mêmes conditions. */
+export function soldOutSet(
+  state: EventState,
+  value: boolean,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  if (value === state.soldOut) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { soldOut: value });
+}
+
 /**
  * L'état après la liste des partenaires affichés ; `null` : c'était déjà
  * celle-là. Mêmes conditions que le quota d'offerts.

@@ -38,6 +38,10 @@ const SETTLED_MS = 120;
 })
 export class WeekCalendar {
   readonly days = input.required<readonly WeekDay[]>();
+  /** Le jour du serveur, `AAAA-MM-JJ`. */
+  readonly today = input.required<string>();
+  /** En millisecondes. */
+  readonly now = input.required<number>();
   /** Change quand le calendrier paraît : caché, il n'a pas de largeur où défiler. */
   readonly revealed = input(true);
 

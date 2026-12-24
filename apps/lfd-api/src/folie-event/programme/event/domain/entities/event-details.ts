@@ -15,13 +15,19 @@ import {
 import { eventSlug } from "../value-objects/event-slug.js";
 import { instantOf, sameInstant, type ParisMoment } from "../value-objects/paris-moment.js";
 import {
+  checkedLateSales,
+  NO_LATE_SALES,
+  type LateSales,
+  type LateSalesInput,
+} from "../value-objects/late-sales.js";
+import {
   checkedSeatingNeed,
   NO_SEATING_NEED,
   type SeatingNeed,
   type SeatingNeedInput,
 } from "../value-objects/seating-need.js";
 
-export interface EventDetailsInput extends EntryRulesInput, SeatingNeedInput {
+export interface EventDetailsInput extends EntryRulesInput, SeatingNeedInput, LateSalesInput {
   readonly title: LocalizedInput;
   readonly text: LocalizedInput | null;
   readonly posterUrl: string | null;
@@ -30,7 +36,7 @@ export interface EventDetailsInput extends EntryRulesInput, SeatingNeedInput {
   readonly opensAt: ParisMoment | null;
 }
 
-export interface EventDetails extends EntryRules, SeatingNeed {
+export interface EventDetails extends EntryRules, SeatingNeed, LateSales {
   readonly title: LocalizedText;
   readonly text: LocalizedText | null;
   readonly posterUrl: string | null;
@@ -52,12 +58,17 @@ export interface EventDetailsChanges {
   readonly minimumAge?: Change<number | null>;
   readonly entryConditions?: Change<LocalizedText | null>;
   readonly needsSeatingPlan?: Change<boolean>;
+  readonly sellsAfterStart?: Change<boolean>;
 }
 
 export function checkedDetails(
   input: EventDetailsInput,
   choices: { readonly venueId: string | null; readonly themeId: string | null },
-  held: EntryRules & SeatingNeed = { ...NO_ENTRY_RULES, ...NO_SEATING_NEED },
+  held: EntryRules & SeatingNeed & LateSales = {
+    ...NO_ENTRY_RULES,
+    ...NO_SEATING_NEED,
+    ...NO_LATE_SALES,
+  },
 ): EventDetails {
   const poster = input.posterUrl?.trim() ?? "";
   return {
@@ -69,6 +80,7 @@ export function checkedDetails(
     ...choices,
     ...checkedEntryRules(input, held),
     ...checkedSeatingNeed(input, held),
+    ...checkedLateSales(input, held),
   };
 }
 
@@ -100,6 +112,9 @@ export function detailsChanges(from: EventDetails, to: EventDetails): EventDetai
     ...(from.needsSeatingPlan === to.needsSeatingPlan
       ? {}
       : { needsSeatingPlan: { from: from.needsSeatingPlan, to: to.needsSeatingPlan } }),
+    ...(from.sellsAfterStart === to.sellsAfterStart
+      ? {}
+      : { sellsAfterStart: { from: from.sellsAfterStart, to: to.sellsAfterStart } }),
   };
   return Object.keys(changes).length === 0 ? null : changes;
 }

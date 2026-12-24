@@ -3,25 +3,51 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
-import { FoldBadgeComponent, FoldIconComponent, FoldMeterComponent } from 'fold-ng';
+import {
+  FoldBadgeComponent,
+  FoldButtonIconComponent,
+  FoldCalloutComponent,
+  FoldIconComponent,
+  FoldMeterComponent,
+} from 'fold-ng';
 
+import { DoorScan } from '../data/door-scan';
 import { STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
+import { isFull, isOver, saleLabel } from '../data/session-sale';
 import { hoursOfSession } from '../data/week';
 
-/** **Une soirée au calendrier** : son affiche pour la reconnaître, son heure, son remplissage. */
+/**
+ * **Une soirée au calendrier** : son affiche pour la reconnaître, son heure, son remplissage,
+ * jusqu'à quand on y prend un billet. Finie, elle se voile. À droite, scanner et le bilan.
+ */
 @Component({
   selector: 'app-fe-week-session-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldBadgeComponent, FoldIconComponent, FoldMeterComponent, RouterLink],
+  imports: [
+    FoldBadgeComponent,
+    FoldButtonIconComponent,
+    FoldCalloutComponent,
+    FoldIconComponent,
+    FoldMeterComponent,
+    RouterLink,
+  ],
+  providers: [DoorScan],
   templateUrl: './week-session-card.html',
   styleUrl: './week-session-card.scss',
 })
 export class WeekSessionCard {
+  protected readonly scan = inject(DoorScan);
+
   readonly session = input.required<FolieEventWeekSessionView>();
+  /** Le jour du serveur, `AAAA-MM-JJ`. */
+  readonly today = input.required<string>();
+  /** En millisecondes. */
+  readonly now = input.required<number>();
   /** Une vignette à côté du texte, au lieu de l'affiche au-dessus. */
   readonly compact = input(false, { transform: booleanAttribute });
 
@@ -41,12 +67,17 @@ export class WeekSessionCard {
   /** Le compte est le nom de la barre : la carte dit déjà de quelle soirée. */
   protected readonly filling = computed(() => {
     const { taken, capacity } = this.session();
-    return `${taken} / ${capacity} places${this.full() ? ', complet' : ''}`;
+    return `${taken} / ${capacity} places`;
   });
   /** Ses espaces, plus précis que le lieu ; sinon le lieu. */
   protected readonly where = computed(() => {
     const { spaces, venueName } = this.session();
     return spaces.length > 0 ? spaces.join(', ') : venueName;
   });
-  protected readonly full = computed(() => this.session().taken >= this.session().capacity);
+  protected readonly full = computed(() => isFull(this.session()));
+  protected readonly past = computed(() => isOver(this.session(), this.now()));
+  protected readonly sale = computed(() => saleLabel(this.session(), this.now()));
+  protected readonly scannable = computed(() =>
+    this.scan.possible(this.session(), this.today(), this.now()),
+  );
 }

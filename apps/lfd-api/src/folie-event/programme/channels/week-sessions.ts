@@ -14,6 +14,10 @@ export interface WeekSession {
   readonly capacity: number;
   /** L'équipe l'a mise en avant. */
   readonly featured: boolean;
+  /** Déclaré complet par l'équipe, même s'il reste des places. */
+  readonly soldOut: boolean;
+  /** Les billets se prennent jusqu'à la fin ; sinon, ils s'arrêtent au début. */
+  readonly sellsAfterStart: boolean;
 }
 
 /**

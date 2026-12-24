@@ -30,7 +30,7 @@
         — Programme », en écriture.
       </fold-callout>
     }
-    @if (canFeature()) {
+    @if (alive()) {
       <fold-checkbox
         label="Mettre en avant"
         hint="Prend la grande affiche de « La semaine », devant de plus grandes soirées."
@@ -38,6 +38,14 @@
         [disabled]="!canWrite() || gesture.busy()"
         (checkedChange)="feature($event)"
         data-featured
+      />
+      <fold-checkbox
+        label="Complet"
+        hint="Le public ne prend plus de billet, même s’il reste des places. L’équipe peut encore en offrir."
+        [checked]="event().soldOut"
+        [disabled]="!canWrite() || gesture.busy()"
+        (checkedChange)="declareSoldOut($event)"
+        data-sold-out
       />
     }
     @if (moves().length > 0 || cancellable()) {

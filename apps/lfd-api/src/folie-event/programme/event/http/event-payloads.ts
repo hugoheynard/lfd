@@ -65,6 +65,7 @@ export const eventDetailsSchema = z.strictObject({
   entryConditions: localizedInputSchema.nullable().optional(),
   /** Absente : la valeur en place. */
   needsSeatingPlan: z.boolean().optional(),
+  sellsAfterStart: z.boolean().optional(),
 }) satisfies z.ZodType<CorrectFolieEventEventPayload>;
 export type EventDetailsBody = z.infer<typeof eventDetailsSchema>;
 

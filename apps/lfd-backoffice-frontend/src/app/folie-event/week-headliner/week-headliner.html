@@ -40,13 +40,13 @@
           size="lg"
           intent="primary"
           icon="qr-code"
-          [loading]="gesture.busy()"
-          (click)="scan()"
+          [loading]="scan.gesture.busy()"
+          (click)="scan.start(session())"
           data-scan
         >
           Scanner
         </button>
-        @if (gesture.refusal(); as message) {
+        @if (scan.gesture.refusal(); as message) {
           <fold-callout variant="alert" announce data-scan-refusal>{{ message }}</fold-callout>
         }
       </span>

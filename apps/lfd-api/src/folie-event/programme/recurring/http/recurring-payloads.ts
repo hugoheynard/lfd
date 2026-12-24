@@ -31,6 +31,7 @@ const recurringPlanSchema = z.strictObject({
   entryConditions: localizedInputSchema.nullable().optional(),
   /** Absente : la valeur en place. */
   needsSeatingPlan: z.boolean().optional(),
+  sellsAfterStart: z.boolean().optional(),
   themeIds: z.array(z.string().min(1)),
   ticketTypes: z.array(
     z.strictObject({

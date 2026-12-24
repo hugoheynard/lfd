@@ -41,6 +41,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
     needsSeatingPlan: event.needsSeatingPlan,
+    sellsAfterStart: event.sellsAfterStart,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
@@ -55,6 +56,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     resale: event.resale,
     reportsToSibil: event.reportsToSibil,
     featured: event.featured,
+    soldOut: event.soldOut,
     partnerLogos: event.partnerLogos,
   };
 }

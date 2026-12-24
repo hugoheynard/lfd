@@ -22,6 +22,10 @@ export interface FolieEventWeekSessionView {
   readonly clashes: boolean;
   /** L'équipe l'a mise en avant : elle prend la grande affiche. */
   readonly featured: boolean;
+  /** Déclarée complète par l'équipe, même s'il reste des places. */
+  readonly soldOut: boolean;
+  /** Les billets se prennent jusqu'à la fin ; sinon, ils s'arrêtent au début. */
+  readonly sellsAfterStart: boolean;
   readonly capacity: number;
   /** Les places prises, celles gardées pendant un achat comprises. */
   readonly taken: number;

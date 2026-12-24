@@ -29,6 +29,7 @@ function content(prefix: string, capacity = 500): EventContent {
       minimumAge: null,
       entryConditions: null,
       needsSeatingPlan: false,
+      sellsAfterStart: false,
       slug: `${prefix}-slug`,
       opensAt: null,
       venueId: "v1",

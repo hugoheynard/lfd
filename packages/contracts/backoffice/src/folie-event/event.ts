@@ -81,6 +81,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly entryConditions: FolieEventText | null;
   /** On y place les convives à table : l'écran montre alors le plan de table. */
   readonly needsSeatingPlan: boolean;
+  /** On peut encore prendre un billet une fois commencé, jusqu'à la fin. */
+  readonly sellsAfterStart: boolean;
   readonly slug: string;
   /** Le motif, si l'événement est annulé. */
   readonly cancellationReason: string | null;
@@ -111,6 +113,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly reportsToSibil: boolean;
   /** Il prend la grande affiche de « La semaine », devant de plus grandes soirées. */
   readonly featured: boolean;
+  /** Déclaré complet : le public ne prend plus rien, même s'il reste des places. */
+  readonly soldOut: boolean;
   /** Dans l'ordre où ils s'affichent. */
   readonly partnerLogos: readonly FolieEventPartnerLogo[];
 }
@@ -176,6 +180,11 @@ export interface SetFolieEventFeaturedPayload {
   readonly featured: boolean;
 }
 
+export interface SetFolieEventSoldOutPayload {
+  readonly version: number;
+  readonly soldOut: boolean;
+}
+
 /**
  * Reporter une séance (`plan-e5.md`, § 6.3 et § 12.2 q7) : sa nouvelle date,
  * sa jauge et le lieu de la nouvelle séance (celui de l'événement : il ne
@@ -209,6 +218,8 @@ export interface CorrectFolieEventEventPayload {
   readonly entryConditions?: FolieEventTextInput | null | undefined;
   /** Absent : la valeur en place. */
   readonly needsSeatingPlan?: boolean | undefined;
+  /** Absent : la valeur en place. */
+  readonly sellsAfterStart?: boolean | undefined;
 }
 
 export interface FolieEventSessionInput {

@@ -48,6 +48,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,
+    sellsAfterStart: false,
     slug: "annees-80",
     opensAt: null,
     venueId: "v1",
@@ -82,6 +83,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
     featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: SEEN,
   });

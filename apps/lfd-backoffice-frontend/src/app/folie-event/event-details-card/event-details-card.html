@@ -63,6 +63,14 @@
       (checkedChange)="set({ needsSeatingPlan: $event })"
       data-needs-seating
     />
+    <fold-checkbox
+      label="Billets en cours de route"
+      hint="Une fois commencé, on peut encore en prendre, jusqu’à la fin. Décoché, la vente s’arrête au début."
+      [disabled]="!editable()"
+      [checked]="draft().sellsAfterStart"
+      (checkedChange)="set({ sellsAfterStart: $event })"
+      data-late-sales
+    />
     <app-fe-poster-field
       [readOnly]="!editable()"
       [url]="draft().posterUrl"

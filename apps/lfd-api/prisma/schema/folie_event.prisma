@@ -117,6 +117,8 @@ model FolieEventEvent {
   entryConditions        Json?                     @map("entry_conditions")
   /// On y place les convives à table.
   needsSeatingPlan       Boolean                   @default(false) @map("needs_seating_plan")
+  /// On peut encore prendre un billet une fois commencé, jusqu'à la fin.
+  sellsAfterStart        Boolean                   @default(false) @map("sells_after_start")
   venueId                String?                   @map("venue_id")
   themeId                String?                   @map("theme_id")
   status                 FolieEventEventStatus     @default(draft)
@@ -163,6 +165,8 @@ model FolieEventEvent {
   reportsToSibil         Boolean                   @default(false) @map("reports_to_sibil")
   /// Il prend la grande affiche de « La semaine ».
   featured               Boolean                   @default(false)
+  /// Déclaré complet par l'équipe : le public ne prend plus rien, même s'il reste des places.
+  soldOut                Boolean                   @default(false) @map("sold_out")
   /// Les partenaires que la soirée affiche, dans l'ordre : `[{ name, logoUrl, website }]` (une liste, en SQL).
   partnerLogos           Json                      @default("[]") @map("partner_logos")
   version                Int                       @default(1)
@@ -328,6 +332,8 @@ model FolieEventRecurringEvent {
   entryConditions    Json?                           @map("entry_conditions")
   /// On y place les convives à table.
   needsSeatingPlan   Boolean                         @default(false) @map("needs_seating_plan")
+  /// On peut encore prendre un billet une fois commencé, jusqu'à la fin.
+  sellsAfterStart    Boolean                         @default(false) @map("sells_after_start")
   /// Le taux de TVA des tarifs, en pourcentage (`5.5`) ; `null` : chaque tarif payant porte le sien. De 0 à 100 (en SQL).
   vatRatePercent     Decimal?                        @map("vat_rate_percent") @db.Decimal(5, 2)
   /// La durée d'une sélection, de 5 à 30 minutes (en SQL).

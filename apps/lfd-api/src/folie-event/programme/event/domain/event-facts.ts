@@ -20,6 +20,7 @@ export const EVENT_FACTS = {
   transferChanged: "folie_event_event.transfer_changed",
   spacesChosen: "folie_event_event.spaces_chosen",
   resaleChanged: "folie_event_event.resale_changed",
+  soldOutChanged: "folie_event_event.sold_out_changed",
   featuredChanged: "folie_event_event.featured_changed",
   sibilChanged: "folie_event_event.sibil_changed",
   partnerLogosChanged: "folie_event_event.partner_logos_changed",

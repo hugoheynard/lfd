@@ -67,6 +67,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     themeId: row.themeId,
     ...readEntryRules(row, "event"),
     needsSeatingPlan: row.needsSeatingPlan,
+    sellsAfterStart: row.sellsAfterStart,
     sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
@@ -106,6 +107,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
     featured: row.featured,
+    soldOut: row.soldOut,
     partnerLogos: readPartnerLogos(row.partnerLogos),
     version: row.version,
   };
@@ -122,6 +124,7 @@ export function eventColumns(event: EventSnapshot) {
     themeId: event.themeId,
     ...entryColumns(event),
     needsSeatingPlan: event.needsSeatingPlan,
+    sellsAfterStart: event.sellsAfterStart,
     offerQuota: event.offerQuota,
     offerQuotaPerStaff: event.offerQuotaPerStaff,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,
@@ -130,6 +133,7 @@ export function eventColumns(event: EventSnapshot) {
     ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
     featured: event.featured,
+    soldOut: event.soldOut,
     partnerLogos: partnerLogosColumn(event.partnerLogos),
     ...paymentColumns(event.payment),
     ...standingColumns(event),

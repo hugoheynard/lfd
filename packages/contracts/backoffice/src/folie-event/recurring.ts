@@ -119,6 +119,8 @@ export interface FolieEventRecurringEventView
   readonly entryConditions: FolieEventText | null;
   /** On y place les convives à table : l'écran montre alors le plan de table. */
   readonly needsSeatingPlan: boolean;
+  /** On peut encore prendre un billet une fois commencé, jusqu'à la fin. */
+  readonly sellsAfterStart: boolean;
   /** Ce que chaque date recopie. */
   readonly payment: FolieEventPaymentSettings;
 }
@@ -195,6 +197,8 @@ export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
   readonly entryConditions?: FolieEventTextInput | null | undefined;
   /** Absent : la valeur en place. */
   readonly needsSeatingPlan?: boolean | undefined;
+  /** Absent : la valeur en place. */
+  readonly sellsAfterStart?: boolean | undefined;
   /** Absent : le rendez-vous garde les siens. */
   readonly payment?: FolieEventPaymentSettings | undefined;
 }

@@ -58,6 +58,7 @@ function content(priceCents: number) {
       posterUrl: "a.png",
       ...NO_ENTRY_RULES,
       needsSeatingPlan: false,
+      sellsAfterStart: false,
     },
     sessions,
     ticketTypes,

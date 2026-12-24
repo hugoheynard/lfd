@@ -26,6 +26,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,
+    sellsAfterStart: false,
     slug: "annees-80",
     opensAt: null,
     venueId: null,
@@ -44,6 +45,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil: false,
     featured: false,
+    soldOut: false,
     partnerLogos: [],
     version: SEEN,
   });
