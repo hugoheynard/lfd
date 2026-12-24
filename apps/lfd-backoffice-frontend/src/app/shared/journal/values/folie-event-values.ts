@@ -14,7 +14,7 @@ export const TICKET_OFFER_REASON = domain('motif d’un billet offert', {
 /** Pourquoi une commande payée n'a pas donné de billets (`folie_event_purchase.unfulfilled`). */
 export const PURCHASE_UNFULFILLED_REASON = domain('raison d’une commande payée sans billets', {
   no_seat: 'Plus de place après la fin du délai',
-  event_cancelled: 'Soirée annulée',
+  event_cancelled: 'Événement annulé',
   session_removed: 'Séance retirée du programme',
   resale_gone: 'Un billet en revente n’était plus à vendre',
 });
@@ -30,7 +30,7 @@ export const REFUND_REASON = domain('motif d’un remboursement', {
   team_gesture: 'Geste de l’équipe',
   paid_unfulfilled: 'Payée sans billets',
   buyer_request: 'Demande de l’acheteur',
-  event_cancelled: 'Soirée annulée',
+  event_cancelled: 'Événement annulé',
   rescheduled_refund: 'Séance reportée, à la demande de l’acheteur',
   resold: 'Billet revendu à un autre client',
 });

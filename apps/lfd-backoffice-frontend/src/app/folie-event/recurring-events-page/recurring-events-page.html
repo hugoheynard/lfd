@@ -38,21 +38,19 @@
         <fold-empty-state
           icon="planning"
           title="Aucun événement récurrent"
-          subtitle="Créez-en un pour une soirée qui revient. Il vous faut d’abord un lieu."
+          subtitle="Créez-en un pour un cours ou une soirée qui revient. Il vous faut d’abord un lieu."
         />
       } @else {
-        <fold-card>
-          <fold-data-table
-            caption="Événements récurrents"
-            narrowLayout="cards"
-            zebra
-            clickable
-            [columns]="columns()"
-            [rows]="rows()"
-            [rowKey]="rowKey"
-            (rowClick)="open($event)"
-          />
-        </fold-card>
+        <fold-data-table
+          caption="Événements récurrents"
+          narrowLayout="cards"
+          zebra
+          clickable
+          [columns]="columns()"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+          (rowClick)="open($event)"
+        />
       }
     }
   }

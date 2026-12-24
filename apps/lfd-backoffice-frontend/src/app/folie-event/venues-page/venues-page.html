@@ -1,5 +1,7 @@
 <fold-page-layout icon="store" title="Lieux" separator>
-  <p description>Où se tiennent vos soirées. Une adresse corrigée l’est dans toutes les soirées.</p>
+  <p description>
+    Où se tiennent vos événements. Une adresse corrigée l’est dans tous les événements.
+  </p>
 
   @if (canCreate()) {
     <div pageActions>
@@ -50,7 +52,7 @@
               [title]="tab() === 'active' ? 'Aucun lieu' : 'Rien d’archivé'"
               [subtitle]="
                 tab() === 'active'
-                  ? 'Créez un lieu : il en faut un pour publier une soirée.'
+                  ? 'Créez un lieu : il en faut un pour publier un événement.'
                   : 'Ce que vous archivez se retrouve ici.'
               "
             />

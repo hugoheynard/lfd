@@ -78,7 +78,7 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
   published:
     'Prêt pour le public. Pour changer le lieu ou les séances, repassez-le en brouillon ; pour reporter une séance déjà vendue, suspendez-le.',
   paused: 'Mis de côté sans être annulé.',
-  cancelled: 'C’est définitif. Copiez-le pour refaire la soirée.',
+  cancelled: 'C’est définitif. Copiez-le pour le refaire.',
   archived: 'Rangé. Restaurez-le pour le reprendre.',
 };
 

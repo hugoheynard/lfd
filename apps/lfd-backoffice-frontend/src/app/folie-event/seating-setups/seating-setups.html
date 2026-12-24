@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Les mises en place"
-      subtitle="Des tables posées dans cet espace, à choisir pour une soirée, qui en prend une copie. En corriger une ne change pas les plans de table déjà ouverts."
+      subtitle="Des tables posées dans cet espace, à choisir pour un événement, qui en prend une copie. En corriger une ne change pas les plans de table déjà ouverts."
     />
     @if (editable()) {
       <a
@@ -51,7 +51,7 @@
             [title]="tab() === 'active' ? 'Aucune mise en place' : 'Rien d’archivé'"
             [subtitle]="
               tab() === 'active'
-                ? 'Posez les tables une fois, « Dîner assis » par exemple : vous les choisirez ensuite pour chaque soirée.'
+                ? 'Posez les tables une fois, « Dîner assis » par exemple : vous les choisirez ensuite pour chaque événement.'
                 : 'Les mises en place que vous archivez se retrouvent ici.'
             "
           />

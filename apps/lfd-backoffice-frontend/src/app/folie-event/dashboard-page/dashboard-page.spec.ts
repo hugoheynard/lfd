@@ -206,7 +206,7 @@ describe('DashboardPage', () => {
     TestBed.resetTestingModule();
     const cancelled = [weekSession({ status: 'cancelled' })];
     const { root } = await render(dashboard({ today: '2027-01-04', sessions: cancelled }));
-    expect(textOf(root, '[data-next]')).toBe('Soirées—Plus rien à venir cette semaine.');
+    expect(textOf(root, '[data-next]')).toBe('Événements—Plus rien à venir cette semaine.');
   });
 
   it('une semaine à venir n’a pas de croissance, et une affiche manquante se remplace', async () => {
@@ -218,7 +218,7 @@ describe('DashboardPage', () => {
     });
     const { root } = await render(coming);
     expect(textOf(root, '[data-tickets]')).toContain('n’a pas commencé');
-    expect(textOf(root, '[data-filling]')).toContain('Aucune soirée ouverte');
+    expect(textOf(root, '[data-filling]')).toContain('Aucun événement ouvert');
     expect(root.querySelector('[data-no-poster]')).not.toBeNull();
     // Une annulée se voit, mais ne se remplit plus.
     expect(root.querySelector('[data-session]')?.textContent).toContain('Annulé');

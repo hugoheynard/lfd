@@ -3,7 +3,7 @@
     <h2 class="label">Remplissage</h2>
     @if (filling().rate === null) {
       <p class="value unknown">—</p>
-      <p class="note">Aucune soirée ouverte cette semaine.</p>
+      <p class="note">Aucun événement ouvert cette semaine.</p>
     } @else {
       <p class="value">{{ filling().rate }} %</p>
       <fold-meter
@@ -58,7 +58,7 @@
   </article>
 
   <article class="card next" [class.warns]="parties().clashes" data-next>
-    <h2 class="label">Soirées</h2>
+    <h2 class="label">Événements</h2>
     <p class="value" [class.unknown]="parties().count === 0">{{ parties().count || '—' }}</p>
     @if (parties().next; as next) {
       <a class="coming" [routerLink]="next.link" queryParamsHandling="preserve">
@@ -74,7 +74,7 @@
       <p class="note">Plus rien à venir cette semaine.</p>
     }
     @if (parties().clashes) {
-      <p class="warning" data-clashes>Deux soirées se gênent : voyez « Espace déjà pris ».</p>
+      <p class="warning" data-clashes>Deux événements se gênent : voyez « Espace déjà pris ».</p>
     }
   </article>
   <p class="caption" aria-hidden="true">{{ caption() }}</p>

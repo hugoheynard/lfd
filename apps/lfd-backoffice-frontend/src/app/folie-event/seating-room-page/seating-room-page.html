@@ -38,7 +38,7 @@
       <div class="content">
         @if (archived()) {
           <fold-callout variant="info">
-            Cet espace est archivé : il ne se choisit plus pour une soirée.
+            Cet espace est archivé : il ne se choisit plus pour un événement.
           </fold-callout>
         }
         @if (gesture.refusal(); as message) {
@@ -85,7 +85,7 @@
             intent="warning"
             title="Archiver"
             actionLabel="Archiver"
-            message="Il ne se choisit plus pour une nouvelle soirée. Les plans déjà ouverts ne changent pas. On peut le remettre en service."
+            message="Il ne se choisit plus pour un nouvel événement. Les plans déjà ouverts ne changent pas. On peut le remettre en service."
             (confirmed)="move('archive')"
           />
         }

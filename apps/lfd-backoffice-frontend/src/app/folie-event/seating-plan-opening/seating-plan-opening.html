@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Ouvrir le plan de table"
-      subtitle="La soirée prend une copie de l’espace : bouger une table ici ne change pas les autres soirées."
+      subtitle="L’événement prend une copie de l’espace : bouger une table ici ne change pas les autres événements."
     />
     <fold-listbox
       label="Espace"
@@ -14,7 +14,7 @@
     @if (!startsEmpty()) {
       <fold-listbox
         label="Mise en place"
-        placeholder="Choisissez les tables de la soirée"
+        placeholder="Choisissez les tables de l’événement"
         [options]="setupOptions()"
         [value]="setupId()"
         (selectionChange)="setupId.set($event)"
@@ -47,7 +47,7 @@
     }
     @if (lookup().categories.length === 0) {
       <fold-callout variant="warning" data-no-category>
-        Cette soirée n’a encore aucun tarif. Ajoutez-en un, puis revenez ouvrir le plan.
+        Cet événement n’a encore aucun tarif. Ajoutez-en un, puis revenez ouvrir le plan.
       </fold-callout>
     } @else {
       <fieldset class="categories">

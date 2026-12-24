@@ -6,7 +6,6 @@ import type {
 } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
-  FoldCardComponent,
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
@@ -27,7 +26,6 @@ type LoadState = 'loading' | 'error' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldButtonComponent,
-    FoldCardComponent,
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
