@@ -334,6 +334,18 @@
       ]
     },
     {
+      "name": "front-domain-imports",
+      "script": "dev-toolbox/gates/front-domain-imports.mjs",
+      "holds": "Dans les fronts de Folie Event, deux dossiers de `src/app` ne se tiennent pas l'un l'autre : aucun cycle entre eux, un dossier de base n'importe aucun écran, personne n'importe la racine de l'app, et un front rangé en `features/` suit la matrice des couches — sans quoi un métier ne se déplace plus sans tous les autres.",
+      "since": "2026-12-24",
+      "doc": "documentation/front/regles-angular.md",
+      "watch": [
+        "apps/folie-event-site/src/app/**",
+        "apps/folie-event-door/src/app/**",
+        "dev-toolbox/gates/front-domain-imports*"
+      ]
+    },
+    {
       "name": "mail-through-block",
       "script": "dev-toolbox/gates/mail-through-block.mjs",
       "holds": "Un e-mail s'envoie par la porte `Mail` du bloc `mail` ; personne d'autre n'injecte le mailer.",
