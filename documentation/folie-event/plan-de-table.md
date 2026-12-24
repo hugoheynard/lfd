@@ -535,7 +535,7 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 
 ### Les écrans du client, tels qu'ils sont bâtis
 
-Code : `apps/folie-event-site/src/app/{tickets-page/table-section,guest-page,invitation-page,shared/table}/`.
+Code : `apps/folie-event-public-frontend/src/app/{tickets-page/table-section,guest-page,invitation-page,shared/table}/`.
 
 - **« Votre table »** n'apparaît que si la soirée a un plan : un 404 n'affiche rien. Elle
   porte « Qui vient ? », « Inviter des amis », « Rejoindre des amis » et « On fête quelque

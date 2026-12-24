@@ -2,8 +2,8 @@
   // Le site public de Folie Event — au stade de la MAQUETTE (FE0,
   // `documentation/folie-event/plan-front.md`, § 8) : jamais déployé, aucune
   // donnée réelle. Aucune adresse publique : la passerelle seule l'appelle.
-  "name": "folie-event-site",
-  "main": "dist/folie-event-site/server/server.mjs",
+  "name": "folie-event-public-frontend",
+  "main": "dist/folie-event-public-frontend/server/server.mjs",
   "compatibility_date": "2026-07-01",
   "workers_dev": false,
   "preview_urls": false,
@@ -11,7 +11,7 @@
   "alias": { "xhr2": "./src/no-xhr.ts" },
   "observability": { "enabled": true },
   "assets": {
-    "directory": "dist/folie-event-site/browser",
+    "directory": "dist/folie-event-public-frontend/browser",
     "binding": "ASSETS",
     "not_found_handling": "none",
   },

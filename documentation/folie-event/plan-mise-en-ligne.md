@@ -60,7 +60,7 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 | Hôte                                | `/api/lfd/…` admis           | Le reste                                   |
 | ----------------------------------- | ---------------------------- | ------------------------------------------ |
 | `porte.folie-events.com`            | `/folie-event/door/…` seul   | Worker `folie-event-door`                  |
-| `folie-events.com`                  | `/folie-event/public/…` seul | Worker `folie-event-site`                  |
+| `folie-events.com`                  | `/folie-event/public/…` seul | Worker `folie-event-public-frontend`       |
 | `www.folie-events.com`              | rien                         | redirection 302 vers le site, chemin gardé |
 | `lafoliecoffee.info`, `workers.dev` | tout, **sauf ces deux-là**   | inchangé                                   |
 

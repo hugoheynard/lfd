@@ -3,7 +3,7 @@
   "version": 1,
   "cli": { "packageManager": "pnpm", "analytics": false },
   "projects": {
-    "folie-event-site": {
+    "folie-event-public-frontend": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",

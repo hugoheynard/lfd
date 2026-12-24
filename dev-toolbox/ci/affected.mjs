@@ -50,7 +50,7 @@ const AREAS = {
   // tests, ni sa compilation AOT.
   front_admin: (name) => name === "lfd-backoffice-frontend",
   front_platform: (name) => name === "lfc-ecommerce-frontend",
-  front_folie_event: (name) => name === "folie-event-site",
+  front_folie_event: (name) => name === "folie-event-public-frontend",
   front_folie_event_door: (name) => name === "folie-event-door",
   gateway: (name) => name === "lfd-gateway",
   // Le Worker de la carte routière (plan de tournée, lot 8) : un paquet sans

@@ -7,6 +7,6 @@
   "dev": { "ip": "127.0.0.1", "port": 8790 },
   "services": [
     { "binding": "API", "service": "folie-event-trial-api" },
-    { "binding": "SITE", "service": "folie-event-site" },
+    { "binding": "SITE", "service": "folie-event-public-frontend" },
   ],
 }

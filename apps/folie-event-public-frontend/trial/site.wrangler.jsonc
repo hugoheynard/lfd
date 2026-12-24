@@ -1,12 +1,12 @@
 {
   // Le même Worker que `../wrangler.jsonc`, branché sur l'API d'essai. À part :
   // le vrai fichier nomme `lfd-api`, qu'un essai n'a pas à connaître.
-  "name": "folie-event-site",
-  "main": "../dist/folie-event-site/server/server.mjs",
+  "name": "folie-event-public-frontend",
+  "main": "../dist/folie-event-public-frontend/server/server.mjs",
   "compatibility_date": "2026-07-01",
   "workers_dev": false,
   "alias": { "xhr2": "../src/no-xhr.ts" },
-  "assets": { "directory": "../dist/folie-event-site/browser", "binding": "ASSETS" },
+  "assets": { "directory": "../dist/folie-event-public-frontend/browser", "binding": "ASSETS" },
   "version_metadata": { "binding": "CF_VERSION" },
   "services": [
     {

@@ -36,7 +36,7 @@ import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 /** Les fronts gardés, et leurs dossiers de base : ceux que tout écran peut lire. */
 export const FRONTS = {
-  "apps/folie-event-site/src/app": { base: ["shared"] },
+  "apps/folie-event-public-frontend/src/app": { base: ["shared"] },
   "apps/folie-event-door/src/app": { base: ["data", "device"] },
 };
 

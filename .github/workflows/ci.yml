@@ -684,17 +684,17 @@ jobs:
       - name: Construire les paquets
         uses: ./.github/actions/paquets-construits
       - name: Lint
-        run: pnpm --filter folie-event-site lint:ci
+        run: pnpm --filter folie-event-public-frontend lint:ci
       - name: Typecheck
-        run: pnpm --filter folie-event-site typecheck
+        run: pnpm --filter folie-event-public-frontend typecheck
       - name: Tests
-        run: pnpm --filter folie-event-site test
+        run: pnpm --filter folie-event-public-frontend test
       - name: Build
-        run: pnpm --filter folie-event-site build
+        run: pnpm --filter folie-event-public-frontend build
       - name: Installer les navigateurs
-        run: pnpm --filter folie-event-site exec playwright install --with-deps chromium webkit
+        run: pnpm --filter folie-event-public-frontend exec playwright install --with-deps chromium webkit
       - name: Essai du Worker
-        run: pnpm --filter folie-event-site trial:check
+        run: pnpm --filter folie-event-public-frontend trial:check
 
   # L'application de scan à l'entrée (`plan-scan.md`, § 7) : l'essai montre de
   # vrais QR à une fausse caméra, coupe le réseau et change de version.

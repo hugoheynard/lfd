@@ -42,7 +42,7 @@ async function render(path: string, reading: EventReading | null): Promise<Respo
 export default {
   async fetch(request: Request, env: SiteEnv, ctx: ExecutionContext): Promise<Response> {
     return servePage(request, {
-      store: await caches.open('folie-event-site'),
+      store: await caches.open('folie-event-public-frontend'),
       version: env.CF_VERSION.id,
       now: Date.now(),
       api: env.EVENTS,

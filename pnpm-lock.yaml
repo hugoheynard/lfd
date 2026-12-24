@@ -299,7 +299,7 @@ importers:
         specifier: 'catalog:'
         version: 4.157.0(@cloudflare/workers-types@5.20260804.1)(@types/node@26.1.1)
 
-  apps/folie-event-site:
+  apps/folie-event-public-frontend:
     dependencies:
       '@angular/common':
         specifier: 'catalog:'

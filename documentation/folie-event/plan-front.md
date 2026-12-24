@@ -61,7 +61,7 @@ rendu pour le site public.
 | Le registre d'intentions est unique par `(acteur, clé)` et n'a pas d'acteur pour un acheteur sans compte            | `documentation/ops/l-idempotence-des-ecritures.md`, § 2                   | le § 4.2 en définit un                                               |
 | L'API compte 300 requêtes par minute et par IP                                                                      | `apps/lfd-api/wrangler.jsonc`, `RATE_LIMITER`                             | trop peu pour un lieu dont tout le public partage un wifi (§ 4.5)    |
 
-## 4. Le site public — `apps/folie-event-site`
+## 4. Le site public — `apps/folie-event-public-frontend`
 
 ### 4.1 Le rendu, route par route
 
@@ -162,7 +162,7 @@ de l'adresse (`#…`), que le navigateur n'envoie pas au serveur.
 flowchart LR
   N["Navigateur"] --> G["lfd-gateway<br/>domaine Folie Event"]
   G -->|"/api/…"| A["lfd-api"]
-  G -->|"le reste"| W["Worker folie-event-site<br/>assets + rendu"]
+  G -->|"le reste"| W["Worker folie-event-public-frontend<br/>assets + rendu"]
   W -->|"point d'entrée limité :<br/>lire un événement publié"| A
 ```
 
@@ -314,8 +314,8 @@ le rendu au build des pages d'événement, refait à chaque publication.
 
 ### 8.1 Ce que la maquette a répondu (2026-12-23)
 
-Elle vit dans `apps/folie-event-site` : le site, et sous `trial/` une passerelle et une API
-d'essai. `pnpm --filter folie-event-site build` puis `trial:check` rejoue l'essai.
+Elle vit dans `apps/folie-event-public-frontend` : le site, et sous `trial/` une passerelle et une API
+d'essai. `pnpm --filter folie-event-public-frontend build` puis `trial:check` rejoue l'essai.
 **Essayé en local seulement**, dans le moteur de Cloudflare (`wrangler dev`) ; rien n'a été
 déployé.
 
