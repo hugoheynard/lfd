@@ -41,6 +41,7 @@ export interface RecurringDraft {
   readonly pageDaysBefore: number | null;
   readonly minimumAge: number | null;
   readonly entryConditions: TextDraft;
+  readonly needsSeatingPlan: boolean;
   readonly themeIds: readonly string[];
   readonly tickets: readonly TemplateDraft[];
   readonly payment: PaymentDraft;
@@ -73,6 +74,7 @@ export const NEW_RECURRING: RecurringDraft = {
   pageDaysBefore: null,
   minimumAge: null,
   entryConditions: EMPTY_TEXT,
+  needsSeatingPlan: false,
   themeIds: [],
   tickets: [],
   payment: NEW_PAYMENT,
@@ -92,6 +94,7 @@ export function recurringDraftOf(view: FolieEventRecurringEventView): RecurringD
     pageDaysBefore: daysOf(view.opensMinutesBefore),
     minimumAge: view.minimumAge,
     entryConditions: textDraftOf(view.entryConditions),
+    needsSeatingPlan: view.needsSeatingPlan,
     themeIds: view.rotation.map(({ id }) => id),
     tickets: view.ticketTypes.map((type) => ({
       id: type.id,
@@ -145,6 +148,7 @@ export function planOf(
     opensMinutesBefore: minutesFromDays(draft.pageDaysBefore),
     minimumAge: draft.minimumAge,
     entryConditions: optionalTextOf(draft.entryConditions),
+    needsSeatingPlan: draft.needsSeatingPlan,
     themeIds,
     ticketTypes,
     payment,

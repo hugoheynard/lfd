@@ -117,6 +117,8 @@ export interface FolieEventRecurringEventView
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventText | null;
+  /** On y place les convives à table : l'écran montre alors le plan de table. */
+  readonly needsSeatingPlan: boolean;
   /** Ce que chaque date recopie. */
   readonly payment: FolieEventPaymentSettings;
 }
@@ -191,6 +193,8 @@ export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
   /** Absents, les deux gardent leur valeur ; `null` les efface. */
   readonly minimumAge?: number | null | undefined;
   readonly entryConditions?: FolieEventTextInput | null | undefined;
+  /** Absent : la valeur en place. */
+  readonly needsSeatingPlan?: boolean | undefined;
   /** Absent : le rendez-vous garde les siens. */
   readonly payment?: FolieEventPaymentSettings | undefined;
 }

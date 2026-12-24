@@ -211,10 +211,10 @@ describe("Folie Event — les rendez-vous", () => {
     ]);
   });
 
-  it("un âge changé après coup suit sur chaque date préparée, et au journal", async () => {
+  it("un âge et un plan de table changés après coup suivent sur chaque date, et au journal", async () => {
     const id = await recurring({ minimumAge: 16, entryConditions: { fr: "Tenue correcte" } });
     await prepare(id, 1).expect(204);
-    const over = { minimumAge: 18, entryConditions: null };
+    const over = { minimumAge: 18, entryConditions: null, needsSeatingPlan: true };
     expect((await change(id, over, await preview(id, 1, over))).status).toBe(204);
     expect(await event(await dateId(id, day(1)))).toMatchObject(over);
     const [fact] = await facts("changed");
@@ -222,6 +222,7 @@ describe("Folie Event — les rendez-vous", () => {
       changes: {
         minimumAge: { from: 16, to: 18 },
         entryConditions: { from: { fr: "Tenue correcte" }, to: null },
+        needsSeatingPlan: { from: false, to: true },
       },
     });
   });

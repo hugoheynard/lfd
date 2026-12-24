@@ -66,6 +66,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     venueId: row.venueId,
     themeId: row.themeId,
     ...readEntryRules(row, "event"),
+    needsSeatingPlan: row.needsSeatingPlan,
     sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity, rescheduledFrom }) => ({
       id,
       doorsAt,
@@ -119,6 +120,7 @@ export function eventColumns(event: EventSnapshot) {
     venueId: event.venueId,
     themeId: event.themeId,
     ...entryColumns(event),
+    needsSeatingPlan: event.needsSeatingPlan,
     offerQuota: event.offerQuota,
     offerQuotaPerStaff: event.offerQuotaPerStaff,
     buyerRefundHoursBefore: event.buyerRefundHoursBefore,

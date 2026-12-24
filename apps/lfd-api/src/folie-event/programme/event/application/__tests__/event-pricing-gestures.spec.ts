@@ -55,6 +55,7 @@ function draft({ status, priceCents, payment }: Shape = DRAFT): Event {
     posterUrl: status === "draft" ? null : "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: status === "draft" ? null : "v1",

@@ -5,6 +5,7 @@ import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/on
 import { Clock } from "../../../../platform/time/clock.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
+import { CopiedSpaces } from "../../spaces/application/copied-spaces.js";
 import type { EventChoices } from "../domain/entities/event-choices.js";
 import type { Event } from "../domain/entities/event.js";
 import { EventNotFoundError } from "../domain/errors/event-errors.js";
@@ -34,7 +35,7 @@ export class DuplicateEventCommand {
 /**
  * Copie un événement en un brouillon isolé, à un autre jour.
  *
- * Dans la même société, le lieu et le thème suivent s'ils sont encore en
+ * Dans la même société, le lieu, ses espaces et le thème suivent s'ils sont encore en
  * service. Vers une autre, ils ne suivent pas : ils appartiennent à la
  * première. Le fait est à la société d'arrivée et ne nomme pas celle de départ.
  */
@@ -45,6 +46,7 @@ export class DuplicateEventHandler implements ICommandHandler<DuplicateEventComm
     private readonly events: EventRepository,
     private readonly choices: EventChoiceReader,
     private readonly registry: EventRegistry,
+    private readonly spaces: CopiedSpaces,
     private readonly intents: OncePerIntent,
     private readonly clock: Clock,
   ) {}
@@ -83,6 +85,7 @@ export class DuplicateEventHandler implements ICommandHandler<DuplicateEventComm
         choices,
       );
       await this.events.save(copy, scope, this.clock.now());
+      await this.spaces.copy(source.id, copy.id, scope);
       await seal(copy.id);
       copyId = copy.id;
       return eventFact(copy, EVENT_FACTS.drafted);

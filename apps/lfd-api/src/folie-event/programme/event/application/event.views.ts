@@ -40,6 +40,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     text: event.text,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
+    needsSeatingPlan: event.needsSeatingPlan,
     slug: event.slug,
     cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),

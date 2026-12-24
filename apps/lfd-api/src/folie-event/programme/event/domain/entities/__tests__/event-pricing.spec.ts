@@ -251,7 +251,14 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
     }
     const { sessions, ticketTypes } = event.toPersistence();
     return {
-      details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
+      details: {
+        ...INPUT,
+        venueId: "v1",
+        themeId: null,
+        posterUrl: "a.png",
+        ...NO_ENTRY_RULES,
+        needsSeatingPlan: false,
+      },
       sessions,
       ticketTypes,
       payment: event.payment,
@@ -296,7 +303,14 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
     const { ticketTypes } = event.toPersistence();
     expect(
       missingContent({
-        details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
+        details: {
+          ...INPUT,
+          venueId: "v1",
+          themeId: null,
+          posterUrl: "a.png",
+          ...NO_ENTRY_RULES,
+          needsSeatingPlan: false,
+        },
         sessions: [],
         ticketTypes,
         payment: DEFAULT_PAYMENT,

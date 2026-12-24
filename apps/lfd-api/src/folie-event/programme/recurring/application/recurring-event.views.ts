@@ -32,6 +32,7 @@ export function recurringEventView(record: RecurringEventRecord): FolieEventRecu
     opensMinutesBefore,
     minimumAge: record.recurring.minimumAge,
     entryConditions: record.recurring.entryConditions,
+    needsSeatingPlan: record.recurring.needsSeatingPlan,
     ticketTypes: ticketTypes.map(({ vatRate, ...type }) => ({
       ...type,
       vatRatePercent: vatRate?.percent ?? null,

@@ -44,6 +44,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     posterUrl,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: `annees-80-${id}`,
     opensAt: null,
     venueId: VENUE_ID,

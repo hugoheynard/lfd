@@ -54,6 +54,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     posterUrl: "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: VENUE.id,

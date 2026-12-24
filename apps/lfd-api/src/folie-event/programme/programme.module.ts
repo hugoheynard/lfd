@@ -29,6 +29,7 @@ import { ThemeRepository } from "./theme/domain/ports/theme.repository.js";
 import { PrismaThemeRepository } from "./theme/infrastructure/prisma-theme.repository.js";
 import { AdminEventThemesController } from "./theme/http/admin-event-themes.controller.js";
 import { ChooseSpacesHandler } from "./spaces/application/choose-spaces.js";
+import { CopiedSpaces } from "./spaces/application/copied-spaces.js";
 import { EventAttendances } from "./spaces/application/event-attendances.js";
 import { GetSpaceChoiceHandler } from "./spaces/application/get-space-choice.js";
 import { SpaceChoiceRepository } from "./spaces/domain/ports/space-choice.repository.js";
@@ -235,6 +236,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     { provide: VenueReader, useClass: PrismaVenueReader },
     VenueAttendances,
     EventAttendances,
+    CopiedSpaces,
     { provide: SpaceHolders, useClass: PrismaSpaceHolders },
     { provide: SpaceChoiceRepository, useClass: PrismaSpaceChoiceRepository },
     GetSpaceChoiceHandler,

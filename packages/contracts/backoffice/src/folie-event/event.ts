@@ -79,6 +79,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventText | null;
+  /** On y place les convives à table : l'écran montre alors le plan de table. */
+  readonly needsSeatingPlan: boolean;
   readonly slug: string;
   /** Le motif, si l'événement est annulé. */
   readonly cancellationReason: string | null;
@@ -198,6 +200,8 @@ export interface CorrectFolieEventEventPayload {
   /** Absents, les deux gardent leur valeur ; `null` les efface. */
   readonly minimumAge?: number | null | undefined;
   readonly entryConditions?: FolieEventTextInput | null | undefined;
+  /** Absent : la valeur en place. */
+  readonly needsSeatingPlan?: boolean | undefined;
 }
 
 export interface FolieEventSessionInput {

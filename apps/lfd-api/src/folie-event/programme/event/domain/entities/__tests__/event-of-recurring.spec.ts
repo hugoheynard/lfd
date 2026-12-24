@@ -28,6 +28,7 @@ function content(prefix: string, capacity = 500): EventContent {
       posterUrl: "jeudi.png",
       minimumAge: null,
       entryConditions: null,
+      needsSeatingPlan: false,
       slug: `${prefix}-slug`,
       opensAt: null,
       venueId: "v1",

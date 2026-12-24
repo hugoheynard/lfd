@@ -49,6 +49,7 @@ export function dateContent(
       venueId,
       minimumAge: settings.minimumAge,
       entryConditions: settings.entryConditions,
+      needsSeatingPlan: settings.needsSeatingPlan,
     },
     sessions,
     ticketTypes: settings.ticketTypes.map(

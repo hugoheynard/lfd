@@ -47,6 +47,7 @@ function published(): Event {
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: null,

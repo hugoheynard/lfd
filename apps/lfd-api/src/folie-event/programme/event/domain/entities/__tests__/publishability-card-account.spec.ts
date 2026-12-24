@@ -51,7 +51,14 @@ function content(priceCents: number) {
   event.setPayment(PAYMENT, 2, []);
   const { sessions, ticketTypes } = event.toPersistence();
   return {
-    details: { ...INPUT, venueId: "v1", themeId: null, posterUrl: "a.png", ...NO_ENTRY_RULES },
+    details: {
+      ...INPUT,
+      venueId: "v1",
+      themeId: null,
+      posterUrl: "a.png",
+      ...NO_ENTRY_RULES,
+      needsSeatingPlan: false,
+    },
     sessions,
     ticketTypes,
     payment: event.payment,

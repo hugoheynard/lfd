@@ -190,6 +190,49 @@ describe("Folie Event — où se tient un événement", () => {
     await choose(series, 2, null).expect(400);
   });
 
+  /** Régression : la copie perdait les espaces, et sa jauge redevenait celle de tout le lieu. */
+  it("la copie se tient au même endroit et garde son besoin de plan ; ailleurs, rien ne suit", async () => {
+    const event = await readyEvent(ctx, arcs, image);
+    const venueId = await venueOf(ctx, event);
+    const [ground, workshop] = [
+      await space(venueId, "Folie Ground", 120),
+      await space(venueId, "L'Atelier", 40),
+    ];
+    await choose(`${EVENTS}/${event.id}`, 0, [ground, workshop]).expect(204);
+    const held = await read(ctx, event.id);
+    await put(ctx, event.id, "details", {
+      version: held.version,
+      title: held.title,
+      text: held.text,
+      slug: held.slug,
+      opensAt: held.opensAt,
+      posterUrl: held.posterUrl,
+      themeId: held.theme?.id ?? null,
+      venueId,
+      needsSeatingPlan: true,
+    }).expect(204);
+    await ctx.asSub(ADMIN).post(`${ROOMS}/${workshop}/archive`).send({ version: 1 }).expect(204);
+
+    const copyTo = async (legalEntityId: string, target: string | null) => {
+      const copied = await ctx
+        .asSub(ADMIN)
+        .post(`${EVENTS}/${event.id}/duplicate`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ legalEntityId, day: PARTY_DAY, venueId: target })
+        .expect(201);
+      return jsonBody<{ id: string }>(copied).id;
+    };
+    const same = await copyTo(arcs, null);
+    expect(await spacesOf(`${EVENTS}/${same}`)).toMatchObject({ version: 1, follows: false });
+    expect(chosen(await spacesOf(`${EVENTS}/${same}`))).toEqual(["Folie Ground"]);
+    expect((await read(ctx, same)).needsSeatingPlan).toBe(true);
+
+    const other = await venueOf(ctx, await readyEvent(ctx, isere, image));
+    await space(other, "Ailleurs", 40);
+    const abroad = await copyTo(isere, other);
+    expect(chosen(await spacesOf(`${EVENTS}/${abroad}`))).toEqual([]);
+  });
+
   it("un espace d'un autre lieu se refuse, et une autre société ne voit rien", async () => {
     const event = await readyEvent(ctx, arcs, image);
     const other = await readyEvent(ctx, arcs, image);

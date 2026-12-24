@@ -47,6 +47,7 @@ function event(status: EventStatus, sessions: readonly Session[] = [S1]): Event 
     posterUrl: "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: "v1",

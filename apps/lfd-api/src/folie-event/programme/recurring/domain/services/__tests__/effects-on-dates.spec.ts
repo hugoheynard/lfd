@@ -28,6 +28,7 @@ const content = (capacity: number): EventContent => ({
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "les-jeudis",
     opensAt: null,
     venueId: "v1",

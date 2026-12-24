@@ -95,6 +95,7 @@ export function event(change: Partial<FolieEventEventView> = {}): FolieEventEven
     },
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     offerQuota: null,
     offerQuotaPerStaff: null,
     buyerRefundHoursBefore: null,
@@ -126,6 +127,7 @@ export function recurring(
     opensMinutesBefore: 20160,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     rotation: [{ id: 't_1', name: 'Thème t_1', archived: false }],
     ticketTypes: [
       {

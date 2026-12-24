@@ -13,6 +13,7 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldDateComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
@@ -41,6 +42,7 @@ interface DetailsDraft {
   readonly themeId: string | null;
   readonly minimumAge: number | null;
   readonly entryConditions: TextDraft;
+  readonly needsSeatingPlan: boolean;
 }
 
 /** **La fiche** : titre, texte, affiche, adresse, ouverture, lieu et thème. */
@@ -51,6 +53,7 @@ interface DetailsDraft {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
@@ -137,6 +140,7 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
     themeId: event.theme?.id ?? null,
     minimumAge: event.minimumAge,
     entryConditions: textDraftOf(event.entryConditions),
+    needsSeatingPlan: event.needsSeatingPlan,
   };
 }
 
@@ -156,5 +160,6 @@ function payloadOf(draft: DetailsDraft): Omit<CorrectFolieEventEventPayload, 've
     themeId,
     minimumAge: draft.minimumAge,
     entryConditions: optionalTextOf(draft.entryConditions),
+    needsSeatingPlan: draft.needsSeatingPlan,
   };
 }

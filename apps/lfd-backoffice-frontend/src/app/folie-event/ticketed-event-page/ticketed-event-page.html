@@ -131,7 +131,7 @@
           @if (canReadMessages() && current.sessions.length > 0) {
             <app-fe-event-messages-card [event]="current" [canWrite]="canWriteMessages()" />
           }
-          @if (canReadSeating() && current.sessions.length > 0) {
+          @if (canReadSeating() && current.needsSeatingPlan && current.sessions.length > 0) {
             <app-fe-event-seating-card [event]="current" />
           }
           @if (canReadDoor() && current.sessions.length > 0) {

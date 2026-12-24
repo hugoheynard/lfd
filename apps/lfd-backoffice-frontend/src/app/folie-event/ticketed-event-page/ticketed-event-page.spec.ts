@@ -116,8 +116,8 @@ describe('TicketedEventPage', () => {
     expect(granted.root.querySelector('app-fe-event-door-card')).not.toBeNull();
   });
 
-  it('le plan de table n’apparaît qu’avec son droit', async () => {
-    const held = event({ sessions: [session('s_1')] });
+  it('le plan de table n’apparaît qu’avec son droit, et si l’événement en demande un', async () => {
+    const held = event({ sessions: [session('s_1')], needsSeatingPlan: true });
     const without = await render(held);
     expect(without.root.querySelector('app-fe-event-seating-card')).toBeNull();
     TestBed.resetTestingModule();
@@ -126,6 +126,12 @@ describe('TicketedEventPage', () => {
       'seating_plans:read',
     ]);
     expect(granted.root.querySelector('app-fe-event-seating-card')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const unneeded = await render({ ...held, needsSeatingPlan: false }, undefined, [
+      'folie_event_programme:read',
+      'seating_plans:read',
+    ]);
+    expect(unneeded.root.querySelector('app-fe-event-seating-card')).toBeNull();
   });
 
   it('relit l’événement quand une carte a enregistré ; un échec de relecture se dit', async () => {

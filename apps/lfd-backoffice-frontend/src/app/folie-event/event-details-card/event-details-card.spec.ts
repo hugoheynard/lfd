@@ -51,6 +51,7 @@ describe('EventDetailsCard', () => {
       opensTime: '10:00',
       minimumAge: 18,
       entryConditions: { fr: ' Tenue correcte ', en: '' },
+      needsSeatingPlan: true,
     });
     await card.save();
     expect(correct).toHaveBeenCalledExactlyOnceWith('ev_1', {
@@ -64,6 +65,7 @@ describe('EventDetailsCard', () => {
       themeId: null,
       minimumAge: 18,
       entryConditions: { fr: 'Tenue correcte' },
+      needsSeatingPlan: true,
     });
     expect(changed).toHaveBeenCalledOnce();
   });

@@ -56,6 +56,7 @@ function published(): Event {
     posterUrl: "affiche.png",
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: "v1",

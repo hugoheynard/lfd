@@ -25,6 +25,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     posterUrl: null,
     minimumAge: null,
     entryConditions: null,
+    needsSeatingPlan: false,
     slug: "annees-80",
     opensAt: null,
     venueId: null,

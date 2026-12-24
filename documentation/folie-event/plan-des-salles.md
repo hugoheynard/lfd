@@ -75,7 +75,14 @@ puis un ou plusieurs de ses espaces.
 - **Même endroit, même heure** : signalé sur l'événement et au calendrier de la semaine,
   jamais refusé.
 - **Changer de lieu** : les espaces de l'ancien lieu ne comptent plus.
-- **Limite** : la copie d'un événement n'emporte pas ses espaces, ils se choisissent à nouveau.
+- **La copie d'un événement** se tient au même endroit (`copied-spaces.ts`) : elle reprend ses
+  espaces, ou ceux de son événement récurrent, dans la transaction qui l'écrit. Dans un autre lieu,
+  ou pour un espace archivé depuis, rien ne suit. Le plan de table, lui, ne se copie pas ici : il se
+  reprend d'une date à l'autre à son ouverture.
+- **« Nécessite un plan de table »** se coche sur l'événement, ou sur l'événement récurrent que ses
+  dates recopient (`needs_seating_plan`, faux par défaut). La carte du plan de table ne se montre
+  que coché. Décocher la cache sans effacer aucun plan : c'est un choix d'écran, le bloc `seating`
+  n'en sait rien et ne refuse rien.
 
 🔴 La somme des jauges n'est pas une autorisation. Si le maximum officiel du lieu est plus
 bas, les jauges des espaces doivent en tenir compte : la porte affiche leur somme.
@@ -164,7 +171,8 @@ qu'un plan n'a qu'un espace, à l'origine ; au-delà, les autres espaces sont pe
 
 **Limites** : un espace ne se tourne pas ; un « Espace 1 » d'avant ne dit pas d'où il vient, donc
 l'espace du lieu qu'il copie peut être ajouté une seconde fois ; il est une copie, corriger l'espace du lieu ne change
-pas un plan ouvert ; la fiche de service dit la table, pas l'espace.
+pas un plan ouvert ; le scan à l'entrée dit la table, pas l'espace. La fiche de service nomme l'espace de chaque
+table dès que la soirée en réunit plusieurs.
 
 Code : `seating/plan/domain/entities/plan-floor.ts` (les règles),
 `packages/seating-ui/src/model/spaces.ts` (l'aimant et les passages), `floor-spaces/` (le dessin).

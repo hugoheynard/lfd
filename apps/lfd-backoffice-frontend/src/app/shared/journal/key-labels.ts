@@ -249,6 +249,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   name: 'Nom',
   posterUrl: 'Affiche',
   minimumAge: 'Âge minimum',
+  needsSeatingPlan: 'Nécessite un plan de table',
   messageId: 'Message (identifiant)',
   addresses: 'Adresses au moment de l’envoi',
   subject: 'Objet',

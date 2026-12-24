@@ -32,6 +32,13 @@
         [value]="draft().entryConditions"
         (valueChange)="set({ entryConditions: $event })"
       />
+      <fold-checkbox
+        label="Nécessite un plan de table"
+        hint="Pour toutes les dates : on y place les convives."
+        [checked]="draft().needsSeatingPlan"
+        (checkedChange)="set({ needsSeatingPlan: $event })"
+        data-needs-seating
+      />
     </div>
   </fold-card>
 

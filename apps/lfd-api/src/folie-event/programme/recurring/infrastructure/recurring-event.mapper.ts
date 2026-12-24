@@ -42,6 +42,7 @@ export function toSnapshot(row: RecurringRow): RecurringEventSnapshot {
     capacity,
     opensMinutesBefore,
     ...readEntryRules(row, "recurring_event"),
+    needsSeatingPlan: row.needsSeatingPlan,
     ticketTypes: row.ticketTypes.map((type) => ({
       id: type.id,
       name: readLocalizedColumn(
@@ -85,6 +86,7 @@ export function recurringColumns(recurring: RecurringEventSnapshot) {
     capacity,
     opensMinutesBefore: rest.opensMinutesBefore,
     ...entryColumns(rest),
+    needsSeatingPlan: rest.needsSeatingPlan,
     ...paymentColumns(rest.payment),
     version: rest.version,
   };

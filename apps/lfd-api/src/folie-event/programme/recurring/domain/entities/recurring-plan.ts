@@ -32,6 +32,7 @@ type Plain = Pick<
   | "capacity"
   | "opensMinutesBefore"
   | "minimumAge"
+  | "needsSeatingPlan"
 >;
 
 /** Ce qui a changé. Les tarifs se disent en mots, le lieu et les thèmes par identifiant. */
@@ -97,6 +98,7 @@ export function planChanges(from: RecurringPlan, to: RecurringPlan): PlanChanges
     ...plainChange("capacity", a, b),
     ...plainChange("opensMinutesBefore", a, b),
     ...plainChange("minimumAge", a, b),
+    ...plainChange("needsSeatingPlan", a, b),
     ...(sameText(a.entryConditions, b.entryConditions)
       ? {}
       : { entryConditions: { from: a.entryConditions, to: b.entryConditions } }),

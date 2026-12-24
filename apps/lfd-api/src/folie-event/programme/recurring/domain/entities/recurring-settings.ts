@@ -21,6 +21,12 @@ import {
   type EntryRules,
   type EntryRulesInput,
 } from "../../../event/domain/value-objects/entry-rules.js";
+import {
+  checkedSeatingNeed,
+  NO_SEATING_NEED,
+  type SeatingNeed,
+  type SeatingNeedInput,
+} from "../../../event/domain/value-objects/seating-need.js";
 import { daysBetween } from "../../../event/domain/value-objects/paris-moment.js";
 import {
   FOLIE_EVENT_LANGUAGES,
@@ -79,14 +85,14 @@ interface Timetable extends Cadence {
   readonly opensMinutesBefore: number | null;
 }
 
-export interface RecurringSettingsInput extends Timetable, EntryRulesInput {
+export interface RecurringSettingsInput extends Timetable, EntryRulesInput, SeatingNeedInput {
   readonly title: LocalizedInput;
   readonly ticketTypes: readonly TicketTemplateInput[];
   /** Absent : le rendez-vous garde les siens (`DEFAULT_PAYMENT` à sa déclaration). */
   readonly payment?: PaymentSettingsInput | undefined;
 }
 
-export interface RecurringSettings extends Timetable, EntryRules {
+export interface RecurringSettings extends Timetable, EntryRules, SeatingNeed {
   readonly title: LocalizedText;
   readonly ticketTypes: readonly TicketTemplate[];
   /** Ce que chaque date recopie de comment l'événement se paie. */
@@ -131,6 +137,7 @@ export function checkedSettings(
     capacity,
     opensMinutesBefore,
     ...checkedEntryRules(input, held ?? NO_ENTRY_RULES),
+    ...checkedSeatingNeed(input, held ?? NO_SEATING_NEED),
     ticketTypes,
     payment:
       input.payment === undefined

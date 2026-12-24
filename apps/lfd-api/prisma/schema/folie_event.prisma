@@ -115,6 +115,8 @@ model FolieEventEvent {
   minimumAge             Int?                      @map("minimum_age")
   /// `{ fr, en? }`, ou `null`.
   entryConditions        Json?                     @map("entry_conditions")
+  /// On y place les convives à table.
+  needsSeatingPlan       Boolean                   @default(false) @map("needs_seating_plan")
   venueId                String?                   @map("venue_id")
   themeId                String?                   @map("theme_id")
   status                 FolieEventEventStatus     @default(draft)
@@ -221,9 +223,9 @@ model FolieEventSession {
   transfers              FolieEventTicketTransfer[]
   resaleListings         FolieEventResaleListing[]
   /// Les messages envoyés à ses inscrits (la billetterie).
-  messages FolieEventEventMessage[]
+  messages               FolieEventEventMessage[]
   /// Les liens d'invitation qui donnent une place à cette séance (la billetterie).
-  offerLinks FolieEventOfferLink[]
+  offerLinks             FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([startsAt])
@@ -261,7 +263,7 @@ model FolieEventTicketType {
   /// Les places gardées à ce tarif (la billetterie).
   seatHolds      FolieEventSeatHold[]
   /// Les liens d'invitation qui donnent ce tarif (la billetterie).
-  offerLinks FolieEventOfferLink[]
+  offerLinks     FolieEventOfferLink[]
 
   @@index([eventId])
   @@index([templateId])
@@ -319,9 +321,11 @@ model FolieEventRecurringEvent {
   /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.
   opensMinutesBefore Int?                            @map("opens_minutes_before")
   /// L'âge annoncé à l'entrée, de 1 à 99 (en SQL) ; `null` : aucun.
-  minimumAge             Int?                      @map("minimum_age")
+  minimumAge         Int?                            @map("minimum_age")
   /// `{ fr, en? }`, ou `null`.
-  entryConditions        Json?                     @map("entry_conditions")
+  entryConditions    Json?                           @map("entry_conditions")
+  /// On y place les convives à table.
+  needsSeatingPlan   Boolean                         @default(false) @map("needs_seating_plan")
   /// Le taux de TVA des tarifs, en pourcentage (`5.5`) ; `null` : chaque tarif payant porte le sien. De 0 à 100 (en SQL).
   vatRatePercent     Decimal?                        @map("vat_rate_percent") @db.Decimal(5, 2)
   /// La durée d'une sélection, de 5 à 30 minutes (en SQL).
@@ -665,22 +669,22 @@ model FolieEventResaleListing {
 /// la désigne (`ticket.offer_id`, unique) ; motif, langue et valeur tenus en
 /// SQL ; un déclencheur refuse tout `DELETE`.
 model FolieEventTicketOffer {
-  id              String             @id
-  legalEntityId   String             @map("legal_entity_id")
-  eventId         String             @map("event_id")
+  id              String                    @id
+  legalEntityId   String                    @map("legal_entity_id")
+  eventId         String                    @map("event_id")
   /// `artist`, `press`, `partner`, `commercial` ou `other`.
   reason          String
   note            String
-  offeredBy       String             @map("offered_by")
+  offeredBy       String                    @map("offered_by")
   /// `fr` ou `en`.
   language        String
-  valueCents      Int                @map("value_cents")
-  offeredAt       DateTime           @map("offered_at") @db.Timestamptz(3)
+  valueCents      Int                       @map("value_cents")
+  offeredAt       DateTime                  @map("offered_at") @db.Timestamptz(3)
   ticket          FolieEventTicket?
   /// Les réémissions de son billet, à chaque report.
-  reissuedTickets FolieEventTicket[] @relation("ReissuedOfferTickets")
+  reissuedTickets FolieEventTicket[]        @relation("ReissuedOfferTickets")
   /// La prise d'un lien d'invitation qui l'a faite ; aucune : l'équipe l'a offerte elle-même.
-  linkClaim FolieEventOfferLinkClaim?
+  linkClaim       FolieEventOfferLinkClaim?
 
   @@index([legalEntityId, eventId])
   @@map("ticket_offer")
