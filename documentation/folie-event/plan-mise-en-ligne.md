@@ -1,6 +1,6 @@
 # La mise en ligne de Folie Event
 
-> 📝 **Plan, 2026-12-24. Seul ML0 (§ 3) est bâti ; rien n'est déployé.** Il dit dans quel ordre ouvrir la
+> 📝 **Plan, 2026-12-24. ML0 (§ 3) et ML1 (la fermeture) sont bâtis ; rien n'est déployé.** Il dit dans quel ordre ouvrir la
 > porte, le site gratuit, puis la vente, et comment refermer chaque étape. Les adresses, réglages
 > Cloudflare, secrets et poussées vers `main` sont à Hugo. Contredit par `vitruve` le 2026-12-24 ; ses
 > objections (trois bloquantes) sont dans le texte.
@@ -66,6 +66,8 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 
 - 🔴 **C'est le vrai interrupteur du public.** Tant que l'hôte n'est pas en ligne, la surface
   n'est joignable nulle part. Et depuis ces hôtes, on n'atteint ni le back-office ni la boutique.
+- 🔴 **La règle nomme ce qui passe**, `folie-event/admin`, jamais ce qui se ferme : une adresse ajoutée
+  à l'API est fermée d'office.
 - 🔴 **Fermé par défaut** : le refus vaut pour tout hôte hors des deux neufs, le développement local
   excepté.
 - 🔴 **Le refus compare un chemin décodé et en minuscules** : Express ignore la casse, donc
@@ -222,14 +224,14 @@ renomme pas.**
 
 ## 7. Les lots
 
-| Lot | Contenu                                                           | Dépend de         |
-| --- | ----------------------------------------------------------------- | ----------------- |
-| ML0 | ✅ Les corrections du § 3                                         | rien              |
-| ML1 | Passerelle : la fermeture (§ 2), sur une branche tirée de `dev`   | rien              |
-| ML2 | Fusion de `dev`, lecture des migrations, essai du retour, étape 1 | ML0, ML1 en ligne |
-| ML3 | Porte : workflow, hôte, vérifications, essai de nuit              | ML2               |
-| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes         | ML3               |
-| ML5 | Vente : son propre plan                                           | ML4, questions    |
+| Lot | Contenu                                                                                                       | Dépend de         |
+| --- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
+| ML0 | ✅ Les corrections du § 3                                                                                     | rien              |
+| ML1 | ✅ Bâti le 2026-12-24 sur `feat/passerelle-folie-event-fermee`, pas en ligne. Passerelle : la fermeture (§ 2) | rien              |
+| ML2 | Fusion de `dev`, lecture des migrations, essai du retour, étape 1                                             | ML0, ML1 en ligne |
+| ML3 | Porte : workflow, hôte, vérifications, essai de nuit                                                          | ML2               |
+| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes                                                     | ML3               |
+| ML5 | Vente : son propre plan                                                                                       | ML4, questions    |
 
 Chaque lot en ligne laisse ses gestes dans le runbook, écrits au présent. **Aucune poussée vers
 `main` sans l'accord de Hugo, à chaque fois.**
