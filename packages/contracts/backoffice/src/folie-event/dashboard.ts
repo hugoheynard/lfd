@@ -20,6 +20,8 @@ export interface FolieEventWeekSessionView {
   readonly spaces: readonly string[];
   /** Une autre soirée se tient au même endroit à la même heure. */
   readonly clashes: boolean;
+  /** L'équipe l'a mise en avant : elle prend la grande affiche. */
+  readonly featured: boolean;
   readonly capacity: number;
   /** Les places prises, celles gardées pendant un achat comprises. */
   readonly taken: number;

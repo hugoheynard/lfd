@@ -16,20 +16,33 @@ const isOpen = ({ status }: FolieEventWeekSessionView): boolean =>
   status === 'published' || status === 'paused';
 
 /**
- * **La soirée qu'on met en grand** : la plus grande de celles qui restent à vivre dans la
- * semaine, la plus proche à égalité. Une semaine finie montre sa plus grande soirée.
- * `null` : rien d'ouvert.
+ * **La soirée qu'on met en grand**, parmi celles qui restent à vivre dans la semaine : celle
+ * que l'équipe a mise en avant, la plus proche s'il y en a plusieurs ; sinon la soirée du
+ * jour, un petit cours n'en étant pas une ; sinon la plus grande, la plus proche à égalité.
+ * Une semaine finie se juge sur toutes ses soirées. `null` : rien d'ouvert.
  */
 export function headlinerOf(
-  { sessions }: FolieEventDashboardView,
+  { sessions, today }: FolieEventDashboardView,
   now: number,
 ): FolieEventWeekSessionView | null {
   const open = sessions.filter(isOpen);
   const coming = open.filter(({ endsAt }) => Date.parse(endsAt) > now);
-  const [first, ...others] = coming.length > 0 ? coming : open;
-  return first === undefined
-    ? null
-    : others.reduce((held, one) => (one.capacity > held.capacity ? one : held), first);
+  const pool = coming.length > 0 ? coming : open;
+  const small = smallSessions(open);
+  const tonight = pool.filter(
+    ({ day, sessionId }) => day === today && coming.length > 0 && !small.has(sessionId),
+  );
+  return pool.find(({ featured }) => featured) ?? largestOf(tonight) ?? largestOf(pool);
+}
+
+/** La première des plus grandes. */
+function largestOf(
+  sessions: readonly FolieEventWeekSessionView[],
+): FolieEventWeekSessionView | null {
+  return sessions.reduce<FolieEventWeekSessionView | null>(
+    (held, one) => (held === null || one.capacity > held.capacity ? one : held),
+    null,
+  );
 }
 
 /** Les petites séances d'une semaine, face à sa plus grande soirée. */

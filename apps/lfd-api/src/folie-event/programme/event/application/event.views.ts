@@ -54,6 +54,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
     transferInvitations: event.transferInvitations,
     resale: event.resale,
     reportsToSibil: event.reportsToSibil,
+    featured: event.featured,
     partnerLogos: event.partnerLogos,
   };
 }

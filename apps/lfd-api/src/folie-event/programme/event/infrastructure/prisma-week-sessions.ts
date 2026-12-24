@@ -37,6 +37,7 @@ export class PrismaWeekSessions extends WeekSessions {
             title: true,
             posterUrl: true,
             status: true,
+            featured: true,
             venue: { select: { name: true } },
           },
         },
@@ -60,6 +61,7 @@ export class PrismaWeekSessions extends WeekSessions {
               endsAt,
               venueName: event.venue?.name ?? null,
               capacity,
+              featured: event.featured,
             },
           ],
     );

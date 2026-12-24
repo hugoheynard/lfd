@@ -290,6 +290,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   resaleClosesMinutesBefore: 'Fin de la revente (minutes avant l’ouverture des portes)',
   resaleFeeCents: 'Frais gardés par billet revendu',
   reportsToSibil: 'Déclaré à SIBIL',
+  featured: 'Mis en avant',
   spaces: 'Espaces',
   valueCents: 'Valeur offerte',
   attributed: 'Billet attribué à une personne',

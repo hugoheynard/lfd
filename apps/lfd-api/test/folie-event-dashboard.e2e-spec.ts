@@ -24,7 +24,7 @@ import {
   settled,
 } from "./folie-event-purchases-scene.js";
 import { EVENT_ROOT, MARIE_SUB, eventScene, poster } from "./folie-event-scene.js";
-import { EVENTS, PARTY_DAY, READY, move, readyEvent } from "./folie-event-seats-scene.js";
+import { EVENTS, PARTY_DAY, READY, move, put, readyEvent } from "./folie-event-seats-scene.js";
 import { hireLise, LISE } from "./seating-scene.js";
 
 const DASHBOARD = `${EVENT_ROOT}/dashboard`;
@@ -91,6 +91,24 @@ describe("Folie Event — la première page", () => {
     expect(week.filling).toEqual({ taken: 2, capacity: shown?.capacity });
     expect((await weekOf(addDays(PARTY_DAY, 7))).sessions).toEqual([]);
     await ctx.asSub(STAFF).get(DASHBOARD).query({ day: "2027-02-30" }).expect(400);
+  });
+
+  it("un événement mis en avant le dit sur sa semaine, journalisé une fois, et seulement dans ses sociétés", async () => {
+    const event = await readyEvent(ctx, arcs, image);
+    const body = { version: READY, featured: true };
+    await put(ctx, event.id, "featured", body).expect(204);
+    await put(ctx, event.id, "featured", body).expect(204);
+    expect((await weekOf(PARTY_DAY)).sessions.map(({ featured }) => featured)).toEqual([true]);
+    const facts = await ctx.prisma.activityEvent.findMany({
+      where: { type: "folie_event_event.featured_changed" },
+    });
+    expect(facts.map(({ payload }) => payload)).toEqual([
+      expect.objectContaining({ featured: true }),
+    ]);
+    await put(ctx, event.id, "featured", { version: READY, featured: false }).expect(409);
+    // Marie ne gère que les Arcs.
+    const foreign = await readyEvent(ctx, isere, image);
+    await ctx.asSub(MARIE_SUB).put(`${EVENTS}/${foreign.id}/featured`).send(body).expect(404);
   });
 
   it("les ventes se comptent quand elles sont faites, face à la semaine d'avant", async () => {

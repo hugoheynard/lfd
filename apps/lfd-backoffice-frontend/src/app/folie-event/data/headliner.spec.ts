@@ -26,6 +26,27 @@ describe('la soirée phare', () => {
     expect(headlinerOf(week, at('2027-01-05T06:00:00Z'))?.sessionId).toBe('s_dj');
   });
 
+  it('le jour même, la soirée du soir passe devant une plus grande ; un petit cours, non', () => {
+    const tuesday = { ...week, today: '2027-01-05' };
+    expect(headlinerOf(tuesday, at('2027-01-05T06:00:00Z'))?.sessionId).toBe('s_diner');
+    // Finie, elle laisse la place à la suivante.
+    expect(headlinerOf(tuesday, at('2027-01-05T22:45:00Z'))?.sessionId).toBe('s_dj');
+    const lessonOnly = dashboard({ today: '2027-01-05', sessions: [lesson, party] });
+    expect(headlinerOf(lessonOnly, at('2027-01-05T06:00:00Z'))?.sessionId).toBe('s_dj');
+  });
+
+  it('celle mise en avant passe devant toutes, la plus proche s’il y en a deux', () => {
+    const now = at('2027-01-05T06:00:00Z');
+    const pushed = { ...lesson, featured: true };
+    const both = [pushed, dinner, { ...party, featured: true }];
+    const tuesday = dashboard({ today: '2027-01-05', sessions: both });
+    expect(headlinerOf(tuesday, now)?.sessionId).toBe('s_cours');
+    // Le cours est passé : reste l'autre.
+    expect(headlinerOf(tuesday, at('2027-01-05T10:00:00Z'))?.sessionId).toBe('s_dj');
+    const off = [{ ...pushed, status: 'cancelled' as const }, dinner];
+    expect(headlinerOf(dashboard({ sessions: off }), now)?.sessionId).toBe('s_diner');
+  });
+
   it('en cours, elle le reste ; finie, la semaine montre encore sa plus grande', () => {
     expect(headlinerOf(week, at('2027-01-08T00:30:00Z'))?.sessionId).toBe('s_dj');
     expect(headlinerOf(week, at('2027-01-20T00:00:00Z'))?.sessionId).toBe('s_dj');

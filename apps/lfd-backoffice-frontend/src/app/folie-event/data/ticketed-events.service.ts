@@ -11,6 +11,7 @@ import type {
   PublishFolieEventEventsPayload,
   RescheduleFolieEventSessionPayload,
   SetFolieEventBuyerRefundPayload,
+  SetFolieEventFeaturedPayload,
   SetFolieEventSibilPayload,
   SetFolieEventPartnerLogosPayload,
   SetFolieEventSessionsPayload,
@@ -90,6 +91,10 @@ export class TicketedEventsService {
 
   setSibil(id: string, payload: SetFolieEventSibilPayload): Promise<void> {
     return this.api.put([EVENTS, id, 'sibil'], payload);
+  }
+
+  setFeatured(id: string, payload: SetFolieEventFeaturedPayload): Promise<void> {
+    return this.api.put([EVENTS, id, 'featured'], payload);
   }
 
   setPartnerLogos(id: string, payload: SetFolieEventPartnerLogosPayload): Promise<void> {

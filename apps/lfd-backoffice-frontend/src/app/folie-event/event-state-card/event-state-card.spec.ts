@@ -23,13 +23,14 @@ async function render(
 ) {
   const preview = vi.fn(async (_id: string) => cancellationPreview());
   const move = vi.fn(async (_id: string, _move: EventMove, _version: number) => undefined);
+  const setFeatured = vi.fn(async () => undefined);
   const open = vi.fn(() => ({ closed: Promise.resolve(cancelled) }));
   const { notify, provider } = notifyDouble();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       provider,
-      { provide: TicketedEventsService, useValue: { move } },
+      { provide: TicketedEventsService, useValue: { move, setFeatured } },
       { provide: RefundsService, useValue: { cancellationPreview: preview } },
       { provide: FoldPanelHostService, useValue: { open } },
     ],
@@ -42,7 +43,17 @@ async function render(
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  return { fixture, card: fixture.componentInstance, root, move, open, preview, changed, notify };
+  return {
+    fixture,
+    card: fixture.componentInstance,
+    root,
+    move,
+    setFeatured,
+    open,
+    preview,
+    changed,
+    notify,
+  };
 }
 
 const movesOf = async (held: FolieEventEventView, canWrite = true) => {
@@ -58,6 +69,17 @@ describe('EventStateCard', () => {
     expect(await movesOf(event({ status: 'paused' }))).toEqual(['resume', 'withdraw']);
     expect(await movesOf(event({ status: 'cancelled' }))).toEqual([]);
     expect(await movesOf(event({ status: 'archived' }))).toEqual(['restore']);
+  });
+
+  it('mettre en avant s’enregistre avec la version vue, et disparaît une fois annulé', async () => {
+    const { card, root, setFeatured, changed } = await render(event({ version: 7 }));
+    expect(root.querySelector('[data-featured]')).not.toBeNull();
+    await card.feature(true);
+    expect(setFeatured).toHaveBeenCalledExactlyOnceWith('ev_1', { version: 7, featured: true });
+    expect(changed).toHaveBeenCalledOnce();
+    TestBed.resetTestingModule();
+    const cancelled = await render(event({ status: 'cancelled' }));
+    expect(cancelled.root.querySelector('[data-featured]')).toBeNull();
   });
 
   it('sans droit d’écrire, aucun geste', async () => {

@@ -253,6 +253,20 @@ export function sibilSet(
   return advanced(state, { reportsToSibil: value });
 }
 
+/** L'état après la mise en avant ; `null` : c'était déjà ce réglage. Mêmes conditions. */
+export function featuredSet(
+  state: EventState,
+  value: boolean,
+  seenVersion: number,
+  title: string,
+): EventState | null {
+  if (value === state.featured) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, DRAFT_OR_ONLINE);
+  return advanced(state, { featured: value });
+}
+
 /**
  * L'état après la liste des partenaires affichés ; `null` : c'était déjà
  * celle-là. Mêmes conditions que le quota d'offerts.

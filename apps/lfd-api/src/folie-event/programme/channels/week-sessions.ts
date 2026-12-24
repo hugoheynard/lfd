@@ -12,6 +12,8 @@ export interface WeekSession {
   readonly endsAt: Date;
   readonly venueName: string | null;
   readonly capacity: number;
+  /** L'équipe l'a mise en avant. */
+  readonly featured: boolean;
 }
 
 /**

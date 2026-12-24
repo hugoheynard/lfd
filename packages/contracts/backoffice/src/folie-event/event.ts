@@ -109,6 +109,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
    * ministère de la Culture (spectacle vivant sous licence).
    */
   readonly reportsToSibil: boolean;
+  /** Il prend la grande affiche de « La semaine », devant de plus grandes soirées. */
+  readonly featured: boolean;
   /** Dans l'ordre où ils s'affichent. */
   readonly partnerLogos: readonly FolieEventPartnerLogo[];
 }
@@ -167,6 +169,11 @@ export interface SetFolieEventResalePayload extends FolieEventResaleSettings {
 export interface SetFolieEventSibilPayload {
   readonly version: number;
   readonly reportsToSibil: boolean;
+}
+
+export interface SetFolieEventFeaturedPayload {
+  readonly version: number;
+  readonly featured: boolean;
 }
 
 /**

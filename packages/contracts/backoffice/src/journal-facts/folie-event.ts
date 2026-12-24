@@ -179,6 +179,7 @@ export const FOLIE_EVENT_FACTS = {
    * L'événement relève, ou non, de SIBIL — la déclaration de billetterie au
    * ministère de la Culture (`plan-e5.md`, § 12.2 q14).
    */
+  "folie_event_event.featured_changed": onEvent({ featured: z.boolean() }),
   "folie_event_event.sibil_changed": onEvent({
     reportsToSibil: z.boolean(),
   }),

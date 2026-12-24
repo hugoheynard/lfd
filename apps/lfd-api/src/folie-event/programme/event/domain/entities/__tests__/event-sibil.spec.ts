@@ -35,6 +35,7 @@ function event(status: EventStatus, reportsToSibil = false): Event {
     transferInvitations: false,
     resale: { price: null, opens: "sold_out", closesMinutesBefore: 120, feeCents: 0 },
     reportsToSibil,
+    featured: false,
     partnerLogos: [],
     version: SEEN,
   });
@@ -67,5 +68,24 @@ describe("Event — le réglage SIBIL (plan-e5 § 12.2 q14)", () => {
 
   it("refusé sur une version périmée", () => {
     expect(() => event("published").setReportsToSibil(true, SEEN - 1)).toThrow(StaleVersionError);
+  });
+});
+
+describe("Event — la mise en avant", () => {
+  it("se pose et s'enlève en avançant la version, sans détacher la date de son récurrent", () => {
+    const held = event("published");
+    expect(held.setFeatured(true, SEEN)).toBe(true);
+    expect(held.toPersistence()).toMatchObject({ featured: true, version: SEEN + 1 });
+    expect(held.handEdited).toBe(false);
+    expect(held.setFeatured(true, SEEN)).toBe(false);
+    expect(held.setFeatured(false, SEEN + 1)).toBe(true);
+  });
+
+  it.each<EventStatus>(["cancelled", "archived"])("refusée quand l'événement est %s", (status) => {
+    expect(() => event(status).setFeatured(true, SEEN)).toThrow(EventNotEditableError);
+  });
+
+  it("refusée sur une version périmée", () => {
+    expect(() => event("published").setFeatured(true, SEEN - 1)).toThrow(StaleVersionError);
   });
 });

@@ -5,18 +5,21 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { SetEventFeaturedCommand } from "../application/set-event-featured.js";
 import { SetEventSibilCommand } from "../application/set-event-sibil.js";
 import { SetPartnerLogosCommand } from "../application/set-partner-logos.js";
 import {
+  featuredSchema,
   partnerLogosSchema,
   sibilSchema,
+  type FeaturedBody,
   type PartnerLogosBody,
   type SibilBody,
 } from "./event-declaration-payloads.js";
 
 /**
- * Ce qu'un événement dit hors de la maison : s'il relève de SIBIL
- * (`plan-e5.md`, § 12.2 q14), et les partenaires qu'il affiche. Adresse : `/folie-event/admin/events`.
+ * Ce qu'un événement déclare de lui : s'il relève de SIBIL (`plan-e5.md`, § 12.2 q14), les
+ * partenaires qu'il affiche, et s'il est mis en avant pour l'équipe. Adresse : `/folie-event/admin/events`.
  */
 @Controller("admin/events")
 @AdminSurface("folie_event_programme")
@@ -34,6 +37,20 @@ export class AdminEventDeclarationsController {
   ): Promise<void> {
     await this.commands.execute<SetEventSibilCommand, void>(
       new SetEventSibilCommand(id, body.reportsToSibil, body.version, staffUserId),
+    );
+  }
+
+  /** L'événement prend-il la grande affiche de « La semaine » ? */
+  @Put(":id/featured")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejouée, le même réglage ne s'écrit ni ne se journalise")
+  async setFeatured(
+    @Param("id") id: string,
+    @Body(new ZodBody(featuredSchema)) body: FeaturedBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetEventFeaturedCommand, void>(
+      new SetEventFeaturedCommand(id, body.featured, body.version, staffUserId),
     );
   }
 

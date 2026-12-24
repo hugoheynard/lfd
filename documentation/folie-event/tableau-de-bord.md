@@ -18,10 +18,20 @@ lue est toujours dans l'adresse (`?semaine=`), celle d'aujourd'hui comprise : un
 d'ici, sa vente, son bilan ou son plan de table la gardent, et « La semaine » y ramène.
 
 **La soirée phare** (demandée par Hugo le 2026-12-24), entre la bande de tête et le calendrier :
-son affiche entière sur un fond à ses couleurs, quand, le compte à rebours, le remplissage. C'est
-**la plus grande des soirées ouvertes qui restent à vivre dans la semaine**, pas la plus proche : un
-cours de 9 h 30 ne passe pas devant la soirée du soir. Une semaine finie montre sa plus grande.
-Rien d'ouvert, pas d'affiche.
+son affiche entière sur un fond à ses couleurs, quand, le compte à rebours, le remplissage. Elle se
+choisit parmi les soirées ouvertes qui restent à vivre dans la semaine, dans cet ordre :
+
+1. celle que l'équipe a **mise en avant**, sur la fiche de l'événement ; la plus proche s'il y en a
+   plusieurs ;
+2. **la soirée du jour**, la plus grande ; un petit cours n'en est pas une ;
+3. **la plus grande** de la semaine, la plus proche à égalité.
+
+Une semaine finie se juge sur toutes ses soirées. Rien d'ouvert, pas d'affiche. La mise en avant est
+propre à chaque date : elle ne la détache pas de son événement récurrent, et une copie ne la reprend
+pas. Le choix se fait à l'écran (`data/headliner.ts`), le serveur ne rend que le réglage.
+
+**Au téléphone**, la bande de tête tient en deux lignes : la semaine entre ses flèches, puis trois
+chiffres et leur évolution.
 
 **Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
 au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une

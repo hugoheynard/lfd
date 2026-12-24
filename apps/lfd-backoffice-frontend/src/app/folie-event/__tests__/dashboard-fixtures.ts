@@ -21,6 +21,7 @@ export function weekSession(
     venueName: 'La Folie Douce Les Arcs',
     spaces: ['Folie Ground'],
     clashes: false,
+    featured: false,
     capacity: 120,
     taken: 30,
     ...change,

@@ -105,6 +105,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     transferInvitations: row.transferInvitations,
     resale: readResale(row),
     reportsToSibil: row.reportsToSibil,
+    featured: row.featured,
     partnerLogos: readPartnerLogos(row.partnerLogos),
     version: row.version,
   };
@@ -128,6 +129,7 @@ export function eventColumns(event: EventSnapshot) {
     transferInvitations: event.transferInvitations,
     ...resaleColumns(event.resale),
     reportsToSibil: event.reportsToSibil,
+    featured: event.featured,
     partnerLogos: partnerLogosColumn(event.partnerLogos),
     ...paymentColumns(event.payment),
     ...standingColumns(event),

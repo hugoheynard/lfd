@@ -30,6 +30,16 @@
         — Programme », en écriture.
       </fold-callout>
     }
+    @if (canFeature()) {
+      <fold-checkbox
+        label="Mettre en avant"
+        hint="Prend la grande affiche de « La semaine », devant de plus grandes soirées."
+        [checked]="event().featured"
+        [disabled]="!canWrite() || gesture.busy()"
+        (checkedChange)="feature($event)"
+        data-featured
+      />
+    }
     @if (moves().length > 0 || cancellable()) {
       <div class="actions">
         @for (move of moves(); track move.move) {

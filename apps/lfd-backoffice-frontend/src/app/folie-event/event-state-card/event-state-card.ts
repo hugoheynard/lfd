@@ -18,6 +18,7 @@ import {
   type FoldButtonIntent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldDangerZoneComponent,
   FoldElementTitleComponent,
   FoldPanelHostService,
@@ -104,6 +105,7 @@ const EXPLANATIONS: Readonly<Record<FolieEventEventView['status'], string>> = {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldDangerZoneComponent,
     FoldElementTitleComponent,
     RouterLink,
@@ -153,6 +155,23 @@ export class EventStateCard {
   readonly archivable = computed(
     () => this.canWrite() && this.event().status === 'draft' && this.event().origin === null,
   );
+
+  /** Annulé ou rangé, il n'a plus d'affiche à prendre. */
+  protected readonly canFeature = computed(() => {
+    const { status } = this.event();
+    return status !== 'cancelled' && status !== 'archived';
+  });
+
+  async feature(featured: boolean): Promise<void> {
+    const { id, version } = this.event();
+    const done = await this.gesture.run('La mise en avant n’a pas pu être enregistrée.', () =>
+      this.api.setFeatured(id, { version, featured }),
+    );
+    if (done) {
+      this.notify.success(featured ? 'Mis en avant.' : 'N’est plus mis en avant.');
+    }
+    this.changed.emit();
+  }
 
   async play({ move, success }: Pick<Move, 'move' | 'success'>): Promise<void> {
     const { id, version } = this.event();
