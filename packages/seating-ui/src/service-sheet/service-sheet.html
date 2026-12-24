@@ -18,7 +18,7 @@
       <fold-element-title
         variant="title"
         [title]="'Table ' + table.number"
-        [subtitle]="table.guests.length === 0 ? 'Personne.' : guestCountLabel(table.guests.length)"
+        [subtitle]="tableSubtitle(table)"
       />
       @for (celebration of table.celebrations; track celebration.bookingRef) {
       <lfd-celebration-line

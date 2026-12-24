@@ -51,6 +51,14 @@ describe("poser un espace", () => {
     expect(spotsOf(plan)[30]).toEqual([-300, 100]);
   });
 
+  it("dit où se trouve un point, sauf quand il n'y a qu'un espace", () => {
+    const plan = load();
+    expect(plan.floor.spaceNameAt({ xCm: 500, yCm: 500 })).toBeNull();
+    plan.addSpace({ ...beside, name: "" }, []);
+    expect(plan.floor.spaceNameAt({ xCm: 500, yCm: 500 })).toBe("Grande salle");
+    expect(plan.floor.spaceNameAt({ xCm: 1_300, yCm: 200 })).toBe("Espace 2");
+  });
+
   it("se touchent, ne se recouvrent pas", () => {
     expect(() => load().addSpace({ ...beside, xCm: 999 }, [])).toThrow(SpacesOverlapError);
     expect(() => load().addSpace(beside, [])).not.toThrow();

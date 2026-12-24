@@ -241,7 +241,7 @@ export function serviceSheet(
     fingerprint: 'f1',
     servesMeal: true,
     allergiesVisible: true,
-    tables: [{ tableId: 't_1', number: 7, guests, celebrations: [] }],
+    tables: [{ tableId: 't_1', number: 7, spaceName: null, guests, celebrations: [] }],
     unseated: [],
     unseatedCelebrations: [],
     totals: [],

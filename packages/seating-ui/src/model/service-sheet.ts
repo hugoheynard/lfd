@@ -3,9 +3,10 @@ import type {
   SeatingCelebrationView,
   SeatingServiceGuestView,
   SeatingServiceSheetView,
+  SeatingServiceTableView,
 } from "@lfd/backoffice-contracts";
 
-import { counted } from "./placement";
+import { counted, guestCountLabel } from "./placement";
 
 /** Ce que la fiche montre pour un convive. Quatre cas, jamais confondus. */
 export type AllergyReading =
@@ -50,6 +51,12 @@ export function celebrationBadge({ kind, surprise }: SeatingCelebrationView): st
 /** Un convive sans nom se dit par sa réservation. */
 export function serviceGuestName({ name, bookingName }: SeatingServiceGuestView): string {
   return name ?? `invité de ${bookingName}`;
+}
+
+/** « La Fruitière · 4 convives » : l'espace d'abord, c'est là qu'on porte l'assiette. */
+export function tableSubtitle({ spaceName, guests }: SeatingServiceTableView): string {
+  const held = guests.length === 0 ? "Personne." : guestCountLabel(guests.length);
+  return spaceName === null ? held : `${spaceName} · ${held}`;
 }
 
 export function guestsOf({

@@ -121,6 +121,12 @@ export class PlanFloor {
     );
   }
 
+  /** Le nom de l'espace de ce point ; `null` s'il n'y en a qu'un, où rien n'est à distinguer. */
+  spaceNameAt(point: PlanPoint): string | null {
+    const space = this.spaces.length > 1 ? this.spaceAt(point) : null;
+    return space === null ? null : nameOf(space);
+  }
+
   /** @throws {InvalidTableError} dont : son centre n'est dans aucun espace. */
   checked(table: TableLayout): TableLayout {
     const space = this.spaceAt(table) ?? this.spaces[0];

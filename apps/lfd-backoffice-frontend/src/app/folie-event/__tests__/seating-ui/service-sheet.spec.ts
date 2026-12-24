@@ -22,6 +22,15 @@ describe('ServiceSheet', () => {
     );
   });
 
+  it('dit l’espace de chaque table quand la soirée en réunit plusieurs', async () => {
+    const sheet = serviceSheet([serviceGuest('g')]);
+    const tables = sheet.tables.map((table) => ({ ...table, spaceName: 'La Fruitière' }));
+    const { root } = await render({ ...sheet, tables });
+    expect(root.querySelector('[data-service-table="7"]')?.textContent).toContain(
+      'La Fruitière · 1 convive',
+    );
+  });
+
   it('sans le droit, ni mention de santé ni total : « Accès réservé »', async () => {
     const { root, totals } = await render(
       serviceSheet([serviceGuest('g')], { allergiesVisible: false, unansweredCount: null }),

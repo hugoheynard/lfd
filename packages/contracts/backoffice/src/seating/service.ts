@@ -67,6 +67,8 @@ export interface SeatingServiceGuestView {
 export interface SeatingServiceTableView {
   readonly tableId: string;
   readonly number: number;
+  /** Où elle se trouve ; `null` quand la soirée tient dans un seul espace. */
+  readonly spaceName: string | null;
   /** Dans l'ordre des places. */
   readonly guests: readonly SeatingServiceGuestView[];
   readonly celebrations: readonly SeatingCelebrationView[];
