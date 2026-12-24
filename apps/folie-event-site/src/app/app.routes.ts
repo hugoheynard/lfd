@@ -47,6 +47,30 @@ export const routes: Routes = [
     loadComponent: () => import('./guest-page/guest-page').then((m) => m.GuestPage),
   },
   {
+    path: 'cgu',
+    title: 'Conditions générales d’utilisation — Folie Event',
+    data: { kind: 'terms_of_use' },
+    loadComponent: () => import('./legal-page/legal-page').then((m) => m.LegalPage),
+  },
+  {
+    path: 'confidentialite',
+    title: 'Confidentialité — Folie Event',
+    data: { kind: 'privacy' },
+    loadComponent: () => import('./legal-page/legal-page').then((m) => m.LegalPage),
+  },
+  {
+    path: 'mentions-legales',
+    title: 'Mentions légales — Folie Event',
+    data: { kind: 'legal_notice' },
+    loadComponent: () => import('./legal-page/legal-page').then((m) => m.LegalPage),
+  },
+  {
+    // Une version précise : les CGV qu'on accepte, ou qu'on a acceptées.
+    path: 'textes/:versionId',
+    title: 'Conditions — Folie Event',
+    loadComponent: () => import('./legal-page/legal-page').then((m) => m.LegalPage),
+  },
+  {
     path: '**',
     loadComponent: () => import('./missing-page/missing-page').then((m) => m.MissingPage),
   },

@@ -151,6 +151,10 @@ const BLOCK_OF = {
   //   (`documentation/folie-event/plan-de-table.md`, § 9).
   seating: "seating",
 
+  // ▸ LES TEXTES LÉGAUX — un brouillon et des versions publiées, pour une
+  //   application qui les tient (`documentation/legal/les-textes-legaux.md`).
+  "legal-texts": "legal-texts",
+
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
   //   entre eux. Personne ne l'importe en retour : un contexte qui remonte
@@ -316,10 +320,13 @@ const ALLOWED = {
     "mail",
     "invoicing",
     "seating",
+    "legal-texts",
   ]),
   // Le socle, la plateforme et la liste des allergènes. Il ne sait pas pour qui
   // il place : `seating → folie-event` reste INTERDIT.
   seating: new Set(["staff", "platform", "allergens"]),
+  // La plateforme seulement : il ne sait ni qui vend, ni qui peut écrire.
+  "legal-texts": new Set(["platform"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -344,6 +351,7 @@ const ALLOWED = {
     "folie-shop",
     "folie-event",
     "seating",
+    "legal-texts",
   ]),
 };
 
@@ -558,6 +566,9 @@ const PORT_SURFACE = {
   // Folie Event implémente ce que le plan de table demande à son application
   // (`channels/subjects/`), et lui passe les gestes de son public.
   "folie-event→seating": "seating/channels/",
+  // Folie Event écrit, publie et relit ses CGV et ses CGU. `legal-texts → folie-event`
+  // reste INTERDIT : le bloc ne sait pas pour qui il garde un texte.
+  "folie-event→legal-texts": "legal-texts/channels/",
   // La liste à cocher d'un convive.
   "seating→allergens": "allergens/channels/choices/",
 };

@@ -9,5 +9,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'billets/retrouver', renderMode: RenderMode.Server },
   { path: 'invitation', renderMode: RenderMode.Server },
   { path: 'convive', renderMode: RenderMode.Server },
+  { path: 'cgu', renderMode: RenderMode.Server },
+  { path: 'confidentialite', renderMode: RenderMode.Server },
+  { path: 'mentions-legales', renderMode: RenderMode.Server },
+  { path: 'textes/:versionId', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

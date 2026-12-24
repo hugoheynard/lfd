@@ -95,3 +95,4 @@ export type {
   FolieEventDoorTicketView,
   FolieEventOpenDoorPayload,
 } from "./door.js";
+export type { FolieEventLegalVersionView } from "./legal.js";

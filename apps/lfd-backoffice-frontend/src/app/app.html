@@ -663,6 +663,18 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+        @if (canSeeFolieEventLegal()) {
+          <a
+            fold-menu-item
+            icon="shield"
+            label="Textes légaux"
+            routerLink="/folie-event/legal"
+            routerLinkActive
+            #feLegalRla="routerLinkActive"
+            [active]="feLegalRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
         @if (canSeeFolieEventJournal()) {
           <a
             fold-menu-item
@@ -1659,6 +1671,18 @@
             routerLinkActive
             #feCompaniesTile="routerLinkActive"
             [active]="feCompaniesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventLegal()) {
+          <a
+            fold-nav-tile
+            icon="shield"
+            label="Textes légaux"
+            routerLink="/folie-event/legal"
+            routerLinkActive
+            #feLegalTile="routerLinkActive"
+            [active]="feLegalTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

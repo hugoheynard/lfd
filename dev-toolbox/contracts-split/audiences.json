@@ -94,6 +94,7 @@
   "packages/contracts/backoffice/src/folie-event/door.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/event.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/ledger.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/legal.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/messages.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/programme.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/recurring.ts": "backoffice",

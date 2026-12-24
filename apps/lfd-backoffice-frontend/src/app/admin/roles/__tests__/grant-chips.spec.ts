@@ -182,8 +182,10 @@ describe('grantGroups', () => {
    * remboursements et l'export fiscal de Folie Event (folie-event/plan-e5.md, § 3 bis).
    * 104 le 2026-12-23 : `folie_event_messages`, écrire aux inscrits d'une soirée
    * (folie-event/plan-outils-equipe.md, § 7).
+   * 105 le 2026-12-24 : `folie_event_legal`, les textes légaux de Folie Event
+   * (legal/les-textes-legaux.md).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(104);
+    expect(RESOURCE_COUNT).toBe(105);
   });
 });

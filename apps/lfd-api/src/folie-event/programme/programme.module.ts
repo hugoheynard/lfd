@@ -37,6 +37,15 @@ import { SpaceHolders } from "./spaces/domain/ports/space-holders.js";
 import { AdminSpaceChoicesController } from "./spaces/http/admin-space-choices.controller.js";
 import { PrismaSpaceChoiceRepository } from "./spaces/infrastructure/prisma-space-choice.repository.js";
 import { PrismaSpaceHolders } from "./spaces/infrastructure/prisma-space-holders.js";
+import { GetLegalVersionHandler } from "./legal/application/get-legal-version.js";
+import { LegalDesk } from "./legal/application/legal-desk.js";
+import { ListLegalTextsHandler } from "./legal/application/list-legal-texts.js";
+import { PublishLegalTextHandler } from "./legal/application/publish-legal-text.js";
+import { WriteLegalTextHandler } from "./legal/application/write-legal-text.js";
+import { CompaniesOfSite } from "./legal/domain/ports/companies-of-site.js";
+import { AdminLegalTextsController } from "./legal/http/admin-legal-texts.controller.js";
+import { PublicLegalTextsController } from "./legal/http/public-legal-texts.controller.js";
+import { PrismaCompaniesOfSite } from "./legal/infrastructure/prisma-companies-of-site.js";
 import { VenueAttendances } from "./venue/application/venue-attendances.js";
 import { ArchiveVenueHandler } from "./venue/application/archive-venue.js";
 import { CorrectVenueHandler } from "./venue/application/correct-venue.js";
@@ -143,6 +152,8 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
 @Module({
   imports: [TicketingReadingsModule, ProgrammeReadingsModule],
   controllers: [
+    AdminLegalTextsController,
+    PublicLegalTextsController,
     PublicEventsController,
     PublicEventAddressesController,
     AdminCompanyAccessController,
@@ -159,6 +170,12 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     AdminSpaceChoicesController,
   ],
   providers: [
+    LegalDesk,
+    ListLegalTextsHandler,
+    WriteLegalTextHandler,
+    PublishLegalTextHandler,
+    GetLegalVersionHandler,
+    { provide: CompaniesOfSite, useClass: PrismaCompaniesOfSite },
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
     { provide: CompanyAccessReader, useClass: PrismaCompanyAccessReader },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
