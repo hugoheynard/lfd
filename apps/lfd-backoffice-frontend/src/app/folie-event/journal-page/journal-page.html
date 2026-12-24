@@ -30,6 +30,26 @@
           />
         }
         @for (entity of shown(); track entity.legalEntityId) {
+          @if (canReadTotal()) {
+            @switch (totalsState()) {
+              @case ('loading') {
+                <fold-loading message="Chargement du total…" />
+              }
+              @case ('error') {
+                <fold-empty-state tone="alert" title="Impossible de charger le total">
+                  <button foldButton type="button" (click)="loadTotals()" data-retry-totals>
+                    Réessayer
+                  </button>
+                </fold-empty-state>
+              }
+              @default {
+                <app-fe-ticketing-total-card
+                  [totals]="totalsOf(entity.legalEntityId)"
+                  [companies]="[{ id: entity.legalEntityId, name: entity.name }]"
+                />
+              }
+            }
+          }
           <app-fe-journal-company [entity]="entity" />
         } @empty {
           <fold-empty-state

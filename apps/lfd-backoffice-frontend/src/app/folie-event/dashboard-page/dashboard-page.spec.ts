@@ -3,27 +3,17 @@ import { provideRouter, Router } from '@angular/router';
 import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { companyTotal, dashboard, weekSession } from '../__tests__/dashboard-fixtures';
+import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
 import { settle } from '../__tests__/fixtures';
 import { DashboardService } from '../data/dashboard.service';
-import { ProgrammeService } from '../data/programme.service';
 import { DashboardPage } from './dashboard-page';
 
-async function render(held = dashboard(), totals = [companyTotal()]) {
+async function render(held = dashboard()) {
   const api = {
     week: vi.fn(async (_day?: string): Promise<FolieEventDashboardView> => held),
-    totals: vi.fn(async () => totals),
   };
-  const companies = vi.fn(async () => [
-    { id: 'le_1', name: 'Folie Douce Les Arcs', active: true },
-    { id: 'le_2', name: 'Folie Douce Val', active: true },
-  ]);
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      { provide: DashboardService, useValue: api },
-      { provide: ProgrammeService, useValue: { companies } },
-    ],
+    providers: [provideRouter([]), { provide: DashboardService, useValue: api }],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(DashboardPage);
@@ -95,42 +85,39 @@ describe('DashboardPage', () => {
     expect(root.querySelector('[data-session] fold-meter')).toBeNull();
   });
 
-  it('un total par société, jamais additionnés, et ce qui n’y est pas déduit', async () => {
-    const { root } = await render(dashboard(), [
-      companyTotal({ toRefundCents: 3_000 }),
-      companyTotal({
-        legalEntityId: 'le_2',
-        netCents: 10_000,
-        refundedByHand: { purchases: 2, collectedCents: 9_000 },
-      }),
-    ]);
-    const [arcs, val] = root.querySelectorAll('[data-company]');
-    expect(arcs?.textContent).toContain('Folie Douce Les Arcs');
-    expect(arcs?.querySelector('[data-to-refund]')).not.toBeNull();
-    expect(val?.textContent).toContain('Folie Douce Val');
-    expect(val?.querySelector('[data-by-hand]')?.textContent).toContain('2 commandes');
+  it('l’adresse dit toujours la semaine, sans la relire', async () => {
+    const { fixture, api, navigate } = await render();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/folie-event'], {
+      queryParams: { semaine: '2027-01-04' },
+      replaceUrl: true,
+    });
+    fixture.componentRef.setInput('semaine', '2027-01-04');
+    await fixture.whenStable();
+    expect(api.week).toHaveBeenCalledOnce();
   });
 
-  it('changer de semaine passe par l’adresse, sans relire le total', async () => {
+  it('changer de semaine passe par l’adresse', async () => {
     const { fixture, page, api, navigate } = await render();
     await page.go(1);
-    expect(navigate).toHaveBeenCalledWith(['/folie-event'], {
+    expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], {
       queryParams: { semaine: '2027-01-11' },
+      replaceUrl: false,
     });
     fixture.componentRef.setInput('semaine', '2027-01-11');
     await fixture.whenStable();
     expect(api.week).toHaveBeenLastCalledWith('2027-01-11');
-    expect(api.totals).toHaveBeenCalledOnce();
     await page.go(0);
-    expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], { queryParams: { semaine: null } });
+    expect(navigate).toHaveBeenLastCalledWith(['/folie-event'], {
+      queryParams: { semaine: null },
+      replaceUrl: false,
+    });
   });
 
-  it('un échec se dit, et ne cache pas le total', async () => {
+  it('un échec se dit', async () => {
     const { fixture, page, root, api } = await render();
     api.week.mockRejectedValueOnce(new Error('réseau'));
     await page.load();
     await fixture.whenStable();
     expect(root.textContent).toContain('Impossible de charger la semaine');
-    expect(root.querySelector('[data-net]')).not.toBeNull();
   });
 });

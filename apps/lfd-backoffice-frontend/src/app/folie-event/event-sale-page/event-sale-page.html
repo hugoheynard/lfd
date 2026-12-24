@@ -4,6 +4,7 @@
     icon="arrow-back"
     [label]="event()?.title?.fr ?? 'Événement'"
     [routerLink]="['/folie-event/evenements', id()]"
+    queryParamsHandling="preserve"
   />
   <p description>Comment l’événement s’encaisse, à quel prix il se vend, et avec quels codes.</p>
 

@@ -13,7 +13,9 @@ vendeur.
 ## 1. En simple
 
 La page s'ouvre sur la semaine en cours, du lundi au dimanche, en calendrier : le jour et la
-date en tête, l'heure au-dessus de l'affiche. On passe à la semaine d'avant ou d'après.
+date en tête, l'heure au-dessus de l'affiche. On passe à la semaine d'avant ou d'après. La semaine
+lue est toujours dans l'adresse (`?semaine=`), celle d'aujourd'hui comprise : un événement ouvert
+d'ici, sa vente, son bilan ou son plan de table la gardent, et « La semaine » y ramène.
 
 | Chiffre                     | Ce qu'il compte                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -32,6 +34,10 @@ Un brouillon ou une soirée annulée se voit, mais ne compte pas dans le remplis
 **Ce que le total ne déduit pas** : ce qui reste à rendre, et les commandes remboursées à la
 main, dont le montant rendu n'est écrit nulle part. La page le dit à côté, comme le bilan.
 
+**Le total de la billetterie est au journal des ventes** (demandé par Hugo le 2026-12-24), pour la
+société qu'on y regarde. Il se lit sous le droit du programme : sans lui, le journal s'ouvre sans
+total.
+
 ## 2. La technique
 
 Code : `apps/lfd-api/src/folie-event/ticketing/dashboard/` et, au back-office,
@@ -40,7 +46,7 @@ Code : `apps/lfd-api/src/folie-event/ticketing/dashboard/` et, au back-office,
 - **Deux lectures**, sous le droit du bilan, `folie_event_programme` :
   `GET /folie-event/admin/dashboard?day=` (un jour quelconque de la semaine ; absent :
   aujourd'hui) et `GET …/dashboard/totals`. Le total relit tout l'historique : l'écran ne le
-  demande qu'une fois, changer de semaine ne le relit pas.
+  demande qu'une fois, changer de société ne le relit pas.
 - **La semaine** va du lundi 0 h au lundi suivant 0 h, **à l'heure de Paris** ; un changement
   d'heure la fait de 167 ou 169 heures. « La même heure » est l'heure **affichée** à Paris,
   sept jours plus tôt ; celle qu'un passage à l'heure d'été a sautée vaut 168 heures.

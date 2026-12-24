@@ -5,6 +5,7 @@
     icon="arrow-back"
     label="Plan de table"
     [routerLink]="['/folie-event/evenements', id(), 'seances', sessionId(), 'plan-de-table']"
+    queryParamsHandling="preserve"
   />
   <p description>{{ sheet()?.label }}</p>
   @if (sheet()) {

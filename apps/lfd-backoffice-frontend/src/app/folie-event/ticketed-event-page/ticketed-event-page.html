@@ -2,8 +2,9 @@
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Événements"
-    routerLink="/folie-event/evenements"
+    [label]="back().label"
+    [routerLink]="back().link"
+    [queryParams]="back().queryParams"
   />
   <p description>{{ event()?.number }} · {{ company() }}</p>
   @if (event(); as current) {
@@ -12,6 +13,7 @@
         foldButton
         emphasis="outline"
         [routerLink]="['/folie-event/evenements', current.id, 'vente']"
+        queryParamsHandling="preserve"
         data-sale
       >
         Vente
@@ -20,6 +22,7 @@
         foldButton
         emphasis="outline"
         [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
+        queryParamsHandling="preserve"
         data-report
       >
         Bilan
@@ -29,6 +32,7 @@
           foldButton
           emphasis="outline"
           [routerLink]="['/folie-event/evenements', current.id, 'remboursements']"
+          queryParamsHandling="preserve"
           data-refunds
         >
           Remboursements

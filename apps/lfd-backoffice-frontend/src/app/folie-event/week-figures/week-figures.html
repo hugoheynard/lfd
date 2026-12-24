@@ -52,7 +52,7 @@
     <h2 class="label">Soirées</h2>
     <p class="value" [class.unknown]="parties().count === 0">{{ parties().count || '—' }}</p>
     @if (parties().next; as next) {
-      <a class="coming" [routerLink]="next.link">
+      <a class="coming" [routerLink]="next.link" queryParamsHandling="preserve">
         @if (next.posterUrl; as poster) {
           <img class="poster" [src]="poster" alt="" width="64" height="48" />
         }

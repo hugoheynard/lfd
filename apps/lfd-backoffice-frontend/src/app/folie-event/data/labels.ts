@@ -81,7 +81,10 @@ export function cadenceLabel(startsOn: string, everyWeeks: number): string {
     : `Un ${weekday} toutes les ${String(everyWeeks)} semaines`;
 }
 
-export function companyName(companies: readonly FolieEventCompanyView[], id: string): string {
+export function companyName(
+  companies: readonly Pick<FolieEventCompanyView, 'id' | 'name'>[],
+  id: string,
+): string {
   return companies.find((company) => company.id === id)?.name ?? 'Société inconnue';
 }
 

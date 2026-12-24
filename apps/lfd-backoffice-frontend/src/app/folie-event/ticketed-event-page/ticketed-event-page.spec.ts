@@ -84,6 +84,15 @@ describe('TicketedEventPage', () => {
     expect(root.querySelector('app-fe-event-state-card')).not.toBeNull();
   });
 
+  it('revient à la liste, ou à la semaine d’où l’on vient', async () => {
+    const { fixture, root } = await render(event());
+    const back = () => root.querySelector('fold-back-link a')?.getAttribute('href');
+    expect(back()).toBe('/folie-event/evenements');
+    fixture.componentRef.setInput('semaine', '2027-01-04');
+    await fixture.whenStable();
+    expect(back()).toBe('/folie-event?semaine=2027-01-04');
+  });
+
   it('mène à la page de vente, même sans le droit d’écrire', async () => {
     const { root } = await render(event(), undefined, ['folie_event_programme:read']);
     expect(root.querySelector('[data-sale]')?.getAttribute('href')).toBe(

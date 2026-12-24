@@ -13,6 +13,7 @@
             foldButton
             emphasis="outline"
             [routerLink]="session.link"
+            queryParamsHandling="preserve"
             [attr.aria-label]="'Plan de table du ' + session.label"
             data-seating
           >

@@ -9,11 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type {
-  FolieEventCompanyTotalView,
-  FolieEventCompanyView,
-  FolieEventDashboardView,
-} from '@lfd/backoffice-contracts';
+import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,
@@ -25,23 +21,16 @@ import {
 } from 'fold-ng';
 
 import { DashboardService } from '../data/dashboard.service';
-import { ProgrammeService } from '../data/programme.service';
 import { daysOf, shiftedWeek, weekLabel } from '../data/week';
-import { TicketingTotalCard } from '../ticketing-total-card/ticketing-total-card';
 import { WeekCalendar } from '../week-calendar/week-calendar';
 import { WeekFigures } from '../week-figures/week-figures';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
-interface Totals {
-  readonly totals: readonly FolieEventCompanyTotalView[];
-  readonly companies: readonly FolieEventCompanyView[];
-}
-
 /**
- * **La première page de Folie Event** (`tableau-de-bord.md`) : la semaine et ses
- * chiffres, puis le total de la billetterie. La semaine est dans l'adresse ; en changer
- * ne relit pas le total, qui parcourt tout l'historique.
+ * **La première page de Folie Events** (`tableau-de-bord.md`) : la semaine et ses
+ * chiffres. La semaine lue est toujours dans l'adresse, celle d'aujourd'hui comprise :
+ * on la partage, on la recharge, et une soirée sait à quelle semaine revenir.
  */
 @Component({
   selector: 'app-fe-dashboard-page',
@@ -54,7 +43,6 @@ interface Totals {
     FoldPageLayoutComponent,
     FoldPageSectionComponent,
     FoldSurfaceDirective,
-    TicketingTotalCard,
     WeekCalendar,
     WeekFigures,
   ],
@@ -63,7 +51,6 @@ interface Totals {
 })
 export class DashboardPage {
   private readonly api = inject(DashboardService);
-  private readonly programme = inject(ProgrammeService);
   private readonly router = inject(Router);
 
   /** `?semaine=AAAA-MM-JJ`, un jour de la semaine montrée ; absent : celle d'aujourd'hui. */
@@ -71,8 +58,6 @@ export class DashboardPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly dashboard = signal<FolieEventDashboardView | null>(null);
-  protected readonly totalsState = signal<LoadState>('loading');
-  protected readonly totals = signal<Totals | null>(null);
 
   protected readonly days = computed(() => {
     const dashboard = this.dashboard();
@@ -87,9 +72,13 @@ export class DashboardPage {
   constructor() {
     effect(() => {
       const day = this.semaine();
-      untracked(() => void this.load(day));
+      untracked(() => {
+        // L'adresse vient de nommer la semaine déjà à l'écran : rien à relire.
+        if (day === undefined || day !== this.dashboard()?.weekStartsOn) {
+          void this.load(day);
+        }
+      });
     });
-    void this.loadTotals();
   }
 
   /** La semaine affichée reste à l'écran pendant qu'on lit la suivante. */
@@ -102,6 +91,9 @@ export class DashboardPage {
       if (day === this.semaine()) {
         this.dashboard.set(dashboard);
         this.state.set('ready');
+        if (day === undefined) {
+          await this.show(dashboard.weekStartsOn, true);
+        }
       }
     } catch {
       if (day === this.semaine()) {
@@ -111,26 +103,16 @@ export class DashboardPage {
     }
   }
 
-  async loadTotals(): Promise<void> {
-    this.totalsState.set('loading');
-    try {
-      const [totals, companies] = await Promise.all([
-        this.api.totals(),
-        this.programme.companies(),
-      ]);
-      this.totals.set({ totals, companies });
-      this.totalsState.set('ready');
-    } catch {
-      this.totalsState.set('error');
-    }
-  }
-
   /** @param weeks combien de semaines avancer ; 0 : revenir à celle d'aujourd'hui. */
   async go(weeks: number): Promise<void> {
     const dashboard = this.dashboard();
     if (dashboard !== null) {
-      const semaine = weeks === 0 ? null : shiftedWeek(dashboard.weekStartsOn, weeks);
-      await this.router.navigate(['/folie-event'], { queryParams: { semaine } });
+      await this.show(weeks === 0 ? null : shiftedWeek(dashboard.weekStartsOn, weeks));
     }
+  }
+
+  /** `null` : celle d'aujourd'hui, que le serveur nomme. */
+  private async show(semaine: string | null, replaceUrl = false): Promise<void> {
+    await this.router.navigate(['/folie-event'], { queryParams: { semaine }, replaceUrl });
   }
 }

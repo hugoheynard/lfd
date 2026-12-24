@@ -32,7 +32,7 @@ import { companyName } from '../data/labels';
 })
 export class TicketingTotalCard {
   readonly totals = input.required<readonly FolieEventCompanyTotalView[]>();
-  readonly companies = input.required<readonly FolieEventCompanyView[]>();
+  readonly companies = input.required<readonly Pick<FolieEventCompanyView, 'id' | 'name'>[]>();
 
   protected readonly rows = computed(() =>
     this.totals().map((total) => ({

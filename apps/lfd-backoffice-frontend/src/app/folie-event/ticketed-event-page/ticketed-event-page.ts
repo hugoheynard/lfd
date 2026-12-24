@@ -88,11 +88,20 @@ export class TicketedEventPage {
 
   /** Le segment `:id` de la route. */
   readonly id = input.required<string>();
+  /** `?semaine=` : la semaine d'où l'on vient, que ses autres pages gardent aussi. */
+  readonly semaine = input<string>();
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly event = signal<FolieEventEventView | null>(null);
   protected readonly companies = signal<readonly FolieEventCompanyView[]>([]);
   protected readonly choices = signal<ProgrammeChoices>({ venues: [], themes: [] });
+
+  protected readonly back = computed(() => {
+    const semaine = this.semaine();
+    return semaine === undefined
+      ? { label: 'Événements', link: '/folie-event/evenements', queryParams: {} }
+      : { label: 'La semaine', link: '/folie-event', queryParams: { semaine } };
+  });
 
   protected readonly canWrite = computed(() => this.permissions.can('folie_event_programme:write'));
   protected readonly canReadGuests = computed(() =>

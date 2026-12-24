@@ -5,6 +5,7 @@
       icon="arrow-back"
       label="L’événement"
       [routerLink]="['/folie-event/evenements', id()]"
+      queryParamsHandling="preserve"
     />
   }
   <p description>{{ lookup()?.label }}</p>

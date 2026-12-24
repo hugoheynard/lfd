@@ -44,22 +44,5 @@
         }
       }
     }
-    @switch (totalsState()) {
-      @case ('loading') {
-        <fold-loading message="Chargement du total…" />
-      }
-      @case ('error') {
-        <fold-empty-state tone="alert" title="Impossible de charger le total de la billetterie">
-          <button foldButton type="button" (click)="loadTotals()" data-retry-totals>
-            Réessayer
-          </button>
-        </fold-empty-state>
-      }
-      @default {
-        @if (totals(); as held) {
-          <app-fe-ticketing-total-card [totals]="held.totals" [companies]="held.companies" />
-        }
-      }
-    }
   </div>
 </fold-page-layout>
