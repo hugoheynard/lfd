@@ -978,7 +978,23 @@
            dans le texte serait lu à voix haute entre deux mots par un lecteur
            d'écran. -->
       <p class="app-wordmark">
-        <a class="app-brand" routerLink="/" aria-label="LFC Pro — accueil">LFC PRO</a>
+        <a
+          class="app-brand"
+          [class.app-brand-wide]="inFolieEvents()"
+          routerLink="/"
+          aria-label="LFC Pro — accueil"
+          >LFC PRO</a
+        >
+        <!-- Au téléphone, l'espace Folie Events porte son nom, et y ramène. -->
+        @if (inFolieEvents()) {
+          <a
+            class="app-brand app-brand-short"
+            [routerLink]="folieEventEntry()"
+            aria-label="Folie Events — accueil"
+            data-brand-short
+            >FE</a
+          >
+        }
         @if (headerName(); as name) {
           <span class="app-page">{{ name }}</span>
         }

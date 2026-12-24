@@ -1,4 +1,4 @@
-<ol class="week" [style.--week-columns]="columns()">
+<ol #list class="week" [style.--week-columns]="columns()">
   @for (day of days(); track day.day) {
     <li
       class="day"
@@ -11,6 +11,9 @@
         <time [attr.datetime]="day.day">{{ day.date }}</time>
         @if (day.today) {
           <span class="mark">aujourd’hui</span>
+        }
+        @if (day.sessions.length > 0) {
+          <fold-badge class="count" [content]="countLabel(day)" variant="neutral" data-count />
         }
       </h3>
       @for (session of day.sessions; track session.sessionId) {

@@ -544,6 +544,8 @@ export class App {
   private readonly spaces = inject(AppSpaceStore);
   /** L'espace dont le menu s'affiche — lu sur l'adresse (`AppSpaceStore`). */
   protected readonly space = this.spaces.space;
+  /** Au téléphone, l'en-tête y dit « FE » : la place manque pour deux noms. */
+  protected readonly inFolieEvents = computed(() => this.space() === 'folie-event');
   /** Deux espaces ouverts : la marque devient le sélecteur. */
   protected readonly canSwitchSpace = this.spaces.canSwitch;
 
@@ -770,7 +772,7 @@ export class App {
   }
 
   /** L'entrée de l'espace Folie Events : le programme, sinon les sociétés gérées, sinon le journal. */
-  private folieEventEntry(): string | null {
+  protected folieEventEntry(): string | null {
     if (this.canSeeFolieEvent()) {
       return '/folie-event';
     }

@@ -31,7 +31,9 @@ propre à chaque date : elle ne la détache pas de son événement récurrent, e
 pas. Le choix se fait à l'écran (`data/headliner.ts`), le serveur ne rend que le réglage.
 
 **Au téléphone**, la bande de tête tient en deux lignes : la semaine entre ses flèches, puis trois
-chiffres et leur évolution.
+chiffres et leur évolution. Les jours du calendrier défilent de côté, un par écran, en
+s'ouvrant sur aujourd'hui ; chacun dit son nombre d'événements et les empile. L'en-tête de l'app y
+dit « FE », dans tout l'espace Folie Events.
 
 **Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
 au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une

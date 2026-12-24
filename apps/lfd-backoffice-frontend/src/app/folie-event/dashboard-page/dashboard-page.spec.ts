@@ -83,6 +83,13 @@ describe('DashboardPage', () => {
     expect(root.querySelector('[data-headliner]')?.textContent).not.toContain('100 %');
   });
 
+  it('chaque jour dit son nombre d’événements, sauf un jour vide', async () => {
+    const pair = [weekSession(), weekSession({ sessionId: 's_2' })];
+    const { root } = await render(dashboard({ sessions: pair }));
+    expect(textOf(root, '[data-day="2027-01-05"] [data-count]')).toBe('2 événements');
+    expect(root.querySelector('[data-day="2027-01-07"] [data-count]')).toBeNull();
+  });
+
   it('sans soirée ouverte, pas d’affiche', async () => {
     const { root } = await render(dashboard({ sessions: [weekSession({ status: 'draft' })] }));
     expect(root.querySelector('[data-headliner]')).toBeNull();

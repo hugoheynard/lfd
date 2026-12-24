@@ -121,6 +121,21 @@ describe("App — l'entrée Journal des ventes de Folie Events", () => {
     expect(await tileLabels(['folie_event_programme:read'])).toEqual([]);
   });
 
+  it('au téléphone, l’en-tête dit « FE » et ramène à l’entrée de la personne', async () => {
+    configureApp(['folie_event_fiscal:read', 'b2b_orders:read']);
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(LINK);
+    fixture.detectChanges();
+    const short = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('[data-brand-short]');
+    expect(short()?.textContent?.trim()).toBe('FE');
+    expect(short()?.getAttribute('href')).toBe(LINK);
+    await router.navigateByUrl('/commandes');
+    fixture.detectChanges();
+    expect(short()).toBeNull();
+  });
+
   it('ouvre l’espace Folie Events sur le journal à qui ne tient que ce droit', () => {
     configureApp(['folie_event_fiscal:read']);
     TestBed.createComponent(App);

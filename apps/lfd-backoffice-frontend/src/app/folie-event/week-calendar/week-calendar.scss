@@ -48,6 +48,11 @@
   font-size: var(--fold-text-sm);
 }
 
+/* Seulement au téléphone : sur grand écran, tout se voit déjà. */
+.count {
+  display: none;
+}
+
 .nothing {
   margin: 0;
   color: var(--fold-color-text-muted);
@@ -79,35 +84,64 @@
 }
 
 /*
- * Au téléphone, une soirée prend toute la bande de son jour, d'un bord à l'autre. Un jour
- * vide ne garde qu'une ligne.
+ * Au téléphone, les jours défilent de côté, un par écran, et le suivant dépasse. Dans un
+ * jour, les soirées s'empilent d'un bord à l'autre ; un jour vide reste étroit.
  */
 @container (width < 40rem) {
   .week {
-    overflow: hidden;
+    position: relative;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: var(--fold-space-sm);
+    align-items: start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    background: none;
+    border: none;
+    border-radius: 0;
   }
 
-  .day {
+  .day,
+  .day:first-child {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+    inline-size: 90cqi;
     padding: 0;
+    overflow: hidden;
+    background: var(--fold-color-surface-sunken);
+    border: 1px solid var(--fold-color-border);
+    border-radius: var(--fold-radius-lg);
+    scroll-snap-align: start;
+  }
+
+  /* On passe devant un jour vide sans s'y arrêter : le jour suivant serait coupé. */
+  .day.empty {
+    inline-size: 38cqi;
+
+    &:not(.today) {
+      scroll-snap-align: none;
+    }
+  }
+
+  .day.today {
+    background: var(--fold-color-primary-surface);
+    border-color: var(--fold-color-primary);
   }
 
   .heading {
+    flex-wrap: wrap;
+    align-items: center;
     padding: var(--fold-space-md);
   }
 
-  .empty {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
+  .count {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
 
-    .heading {
-      grid-column: 1;
-      padding-block: var(--fold-space-sm);
-    }
-
-    .nothing {
-      padding-inline: var(--fold-space-md);
-    }
+  .nothing {
+    padding: 0 var(--fold-space-md) var(--fold-space-md);
   }
 }
