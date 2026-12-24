@@ -25,3 +25,15 @@
   align-items: center;
   gap: var(--fold-space-sm);
 }
+
+/* Côte à côte ; à l'étroit, les boutons passent sous le titre au lieu de le recouvrir. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fold-space-sm);
+
+  > fold-element-title {
+    flex: 1 1 18rem;
+  }
+}
