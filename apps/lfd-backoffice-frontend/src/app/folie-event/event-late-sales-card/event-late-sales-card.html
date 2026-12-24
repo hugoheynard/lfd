@@ -1,0 +1,16 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Une fois commencé" />
+    <fold-checkbox
+      label="Billets en cours de route"
+      hint="On peut encore en prendre, jusqu’à la fin. Décoché, la vente s’arrête au début."
+      [disabled]="!editable() || gesture.busy()"
+      [checked]="event().sellsAfterStart"
+      (checkedChange)="choose($event)"
+      data-late-sales
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-card>

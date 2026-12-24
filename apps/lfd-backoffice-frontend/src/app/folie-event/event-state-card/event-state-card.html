@@ -1,4 +1,68 @@
 <div class="content">
+  <div class="actions">
+    <ng-content />
+    @if (leading(); as move) {
+      <button
+        foldButton
+        intent="primary"
+        [disabled]="gesture.busy()"
+        (click)="play(move)"
+        [attr.data-move]="move.move"
+      >
+        {{ move.label }}
+      </button>
+    }
+    @if (others().length > 0 || (canWrite() && alive()) || cancellable()) {
+      <fold-dropdown ariaLabel="Gérer l’événement">
+        <button
+          foldPopoverTrigger="menu"
+          foldButton
+          type="button"
+          emphasis="outline"
+          icon="settings"
+          [loading]="gesture.busy()"
+          data-manage
+        >
+          Gérer
+        </button>
+        @if (canWrite() && alive()) {
+          <fold-dropdown-item
+            [disabled]="gesture.busy()"
+            (selected)="declareSoldOut(!event().soldOut)"
+            data-sold-out
+          >
+            {{ event().soldOut ? 'Rouvrir la vente' : 'Déclarer complet' }}
+          </fold-dropdown-item>
+          <fold-dropdown-item
+            [disabled]="gesture.busy()"
+            (selected)="feature(!event().featured)"
+            data-featured
+          >
+            {{ event().featured ? 'Ne plus mettre en avant' : 'Mettre en avant' }}
+          </fold-dropdown-item>
+        }
+        @for (move of others(); track move.move) {
+          <fold-dropdown-item
+            [disabled]="gesture.busy()"
+            (selected)="play(move)"
+            [attr.data-move]="move.move"
+          >
+            {{ move.label }}
+          </fold-dropdown-item>
+        }
+        @if (cancellable()) {
+          <fold-dropdown-item
+            tone="danger"
+            [disabled]="gesture.busy()"
+            (selected)="cancel()"
+            data-cancel
+          >
+            Annuler l’événement
+          </fold-dropdown-item>
+        }
+      </fold-dropdown>
+    }
+  </div>
   <p class="note">{{ explanation() }}</p>
 
   @if (event().cancellationReason; as reason) {
@@ -26,71 +90,6 @@
       Il n’y a rien à rembourser sur cette soirée. Pour l’annuler, demandez le droit « Folie Event —
       Programme », en écriture.
     </fold-callout>
-  }
-  @if (leading() !== null || others().length > 0 || (canWrite() && alive()) || cancellable()) {
-    <div class="actions">
-      @if (leading(); as move) {
-        <button
-          foldButton
-          intent="primary"
-          [disabled]="gesture.busy()"
-          (click)="play(move)"
-          [attr.data-move]="move.move"
-        >
-          {{ move.label }}
-        </button>
-      }
-      @if (others().length > 0 || (canWrite() && alive()) || cancellable()) {
-        <fold-dropdown ariaLabel="Gérer l’événement">
-          <button
-            foldPopoverTrigger="menu"
-            foldButton
-            type="button"
-            emphasis="outline"
-            icon="settings"
-            [loading]="gesture.busy()"
-            data-manage
-          >
-            Gérer
-          </button>
-          @if (canWrite() && alive()) {
-            <fold-dropdown-item
-              [disabled]="gesture.busy()"
-              (selected)="declareSoldOut(!event().soldOut)"
-              data-sold-out
-            >
-              {{ event().soldOut ? 'Rouvrir la vente' : 'Déclarer complet' }}
-            </fold-dropdown-item>
-            <fold-dropdown-item
-              [disabled]="gesture.busy()"
-              (selected)="feature(!event().featured)"
-              data-featured
-            >
-              {{ event().featured ? 'Ne plus mettre en avant' : 'Mettre en avant' }}
-            </fold-dropdown-item>
-          }
-          @for (move of others(); track move.move) {
-            <fold-dropdown-item
-              [disabled]="gesture.busy()"
-              (selected)="play(move)"
-              [attr.data-move]="move.move"
-            >
-              {{ move.label }}
-            </fold-dropdown-item>
-          }
-          @if (cancellable()) {
-            <fold-dropdown-item
-              tone="danger"
-              [disabled]="gesture.busy()"
-              (selected)="cancel()"
-              data-cancel
-            >
-              Annuler l’événement
-            </fold-dropdown-item>
-          }
-        </fold-dropdown>
-      }
-    </div>
   }
   @if (needsRefundRight()) {
     <p class="note" data-needs-refunds>

@@ -1,18 +1,25 @@
-<div class="band">
+<header class="band">
+  <div class="back"><ng-content select="[bandBack]" /></div>
   @if (event().posterUrl; as poster) {
-    <!-- Le titre est au-dessus : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+    <!-- Le titre est à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
     <img class="poster" [src]="poster" alt="" />
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }
   <div class="facts">
+    <div>
+      <h1 class="title">{{ event().title.fr }}</h1>
+      <p class="muted">{{ event().number }} · {{ company() }}</p>
+    </div>
     <p class="when">
-      {{ when() }}
+      {{ when() }} · {{ event().venue?.name ?? 'Sans lieu' }}
+      @if (more(); as others) {
+        <span class="muted">{{ others }}</span>
+      }
       @if (countdown(); as wait) {
         <span class="muted">{{ wait }}</span>
       }
     </p>
-    <p class="muted">{{ event().venue?.name ?? 'Sans lieu' }} {{ more() }}</p>
     <div class="badges">
       @for (badge of badges(); track badge.label) {
         <fold-badge [content]="badge.label" [variant]="badge.variant" />
@@ -48,4 +55,4 @@
     }
     <ng-content />
   </div>
-</div>
+</header>

@@ -92,7 +92,7 @@ revenir d'une fiche les retrouve. Le serveur choisit la page (`GET /folie-event/
 un événement se range à sa prochaine séance, sinon à sa dernière, et le remplissage est le compte de
 « La semaine ». Les brouillons restent dans une seule table, pour en cocher plusieurs d'un geste.
 
-**La fiche d'un événement** garde un bandeau au-dessus de cinq onglets : l'essentiel, la billetterie,
+**La fiche d'un événement** a sa tête, avec le titre et l'état, au-dessus de cinq onglets : l'essentiel, la billetterie,
 les inscrits, le plan de table et la porte. Un onglet sans rien à montrer, faute de droit, de séance ou
 de plan demandé, n'est pas là. Sans `?volet=` dans l'adresse, elle s'ouvre sur ce qu'on vient y faire :
 l'essentiel pour un brouillon, les inscrits une fois en ligne, la porte le jour même. Un onglet ouvert

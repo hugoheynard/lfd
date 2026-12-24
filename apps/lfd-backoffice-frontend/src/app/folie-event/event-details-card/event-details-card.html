@@ -1,6 +1,10 @@
 <fold-card>
   <form class="content" (submit)="$event.preventDefault(); save()">
-    <fold-element-title variant="title" title="La fiche" />
+    <fold-element-title
+      variant="title"
+      title="La fiche"
+      subtitle="Ce que le public lit sur la page de la soirée et ses billets."
+    />
     <div class="columns">
       <div class="content">
         <app-fe-text-fields
@@ -10,28 +14,16 @@
           [value]="draft().title"
           (valueChange)="set({ title: $event })"
         />
-        <div class="pair">
-          <fold-listbox
-            label="Lieu"
-            placeholder="Aucun lieu"
-            allowClear
-            [hint]="editable() && !venueEditable() ? 'Se change en brouillon.' : undefined"
-            [disabled]="!venueEditable()"
-            [options]="venues()"
-            [value]="draft().venueId"
-            (valueChange)="set({ venueId: $event })"
-          />
-          <fold-listbox
-            label="Thème"
-            hint="En changer recopie son affiche et son texte."
-            placeholder="Sans thème"
-            allowClear
-            [disabled]="!editable()"
-            [options]="themes()"
-            [value]="draft().themeId"
-            (valueChange)="chooseTheme($event)"
-          />
-        </div>
+        <fold-listbox
+          label="Thème"
+          hint="En changer recopie son affiche et son texte."
+          placeholder="Sans thème"
+          allowClear
+          [disabled]="!editable()"
+          [options]="themes()"
+          [value]="draft().themeId"
+          (valueChange)="chooseTheme($event)"
+        />
         <app-fe-text-fields
           label="Texte"
           multiline
@@ -57,22 +49,7 @@
           [value]="draft().entryConditions"
           (valueChange)="set({ entryConditions: $event })"
         />
-        <fold-checkbox
-          label="Nécessite un plan de table"
-          hint="On y place les convives. Décocher cache le plan sans l’effacer."
-          [disabled]="!editable()"
-          [checked]="draft().needsSeatingPlan"
-          (checkedChange)="set({ needsSeatingPlan: $event })"
-          data-needs-seating
-        />
-        <fold-checkbox
-          label="Billets en cours de route"
-          hint="Une fois commencé, on peut encore en prendre, jusqu’à la fin. Décoché, la vente s’arrête au début."
-          [disabled]="!editable()"
-          [checked]="draft().sellsAfterStart"
-          (checkedChange)="set({ sellsAfterStart: $event })"
-          data-late-sales
-        />
+
         <fold-input
           label="Fin de l’adresse de la page"
           hint="Minuscules, chiffres et tirets. Une ancienne adresse reste à cet événement."

@@ -41,7 +41,7 @@ describe('EventDetailsCard', () => {
     expect(card.canSave()).toBe(true);
   });
 
-  it('envoie la fiche entière avec la version vue', async () => {
+  it('envoie la fiche avec la version vue ; ce qui se règle ailleurs garde sa valeur', async () => {
     const { card, correct, changed } = await render(event());
     card.set({
       title: { fr: ' Soirée disco ', en: '' },
@@ -51,8 +51,6 @@ describe('EventDetailsCard', () => {
       opensTime: '10:00',
       minimumAge: 18,
       entryConditions: { fr: ' Tenue correcte ', en: '' },
-      needsSeatingPlan: true,
-      sellsAfterStart: true,
     });
     await card.save();
     expect(correct).toHaveBeenCalledExactlyOnceWith('ev_1', {
@@ -66,8 +64,6 @@ describe('EventDetailsCard', () => {
       themeId: null,
       minimumAge: 18,
       entryConditions: { fr: 'Tenue correcte' },
-      needsSeatingPlan: true,
-      sellsAfterStart: true,
     });
     expect(changed).toHaveBeenCalledOnce();
   });

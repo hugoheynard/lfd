@@ -27,8 +27,8 @@ import { isFull, isOver } from '../data/session-sale';
 import { TicketingService } from '../data/ticketing.service';
 
 /**
- * **L'événement en un coup d'œil**, au-dessus de ses onglets : l'affiche, quand et où, son
- * remplissage, son état. On y projette les gestes qui le font passer d'un état à l'autre.
+ * **La tête de la fiche** : le titre de la page, l'affiche, quand et où, le remplissage et
+ * l'état. On y projette le retour (`bandBack`) et les gestes.
  */
 @Component({
   selector: 'app-fe-event-band',
@@ -49,6 +49,8 @@ export class EventBand {
   protected readonly scan = inject(DoorScan);
 
   readonly event = input.required<FolieEventEventView>();
+  /** Le nom de la société qui vend. */
+  readonly company = input.required<string>();
   /** Change quand les billets ont bougé ailleurs sur la fiche. */
   readonly revision = input(0);
   /** En millisecondes. */

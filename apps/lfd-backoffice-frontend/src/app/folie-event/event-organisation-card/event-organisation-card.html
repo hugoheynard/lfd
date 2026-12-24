@@ -1,0 +1,40 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title variant="title" title="L’organisation" />
+    <fold-listbox
+      label="Lieu"
+      placeholder="Aucun lieu"
+      allowClear
+      [hint]="editable() && !venueEditable() ? 'Se change en brouillon.' : undefined"
+      [disabled]="!venueEditable()"
+      [options]="options()"
+      [value]="venueId()"
+      (valueChange)="venueId.set($event)"
+    />
+    <fold-checkbox
+      label="Nécessite un plan de table"
+      hint="On y place les convives. Décocher cache le plan sans l’effacer."
+      [disabled]="!editable()"
+      [checked]="needsSeatingPlan()"
+      (checkedChange)="needsSeatingPlan.set($event)"
+      data-needs-seating
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer l’organisation
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

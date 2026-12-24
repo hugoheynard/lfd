@@ -5,7 +5,8 @@
 }
 
 .image {
-  max-width: 14rem;
+  inline-size: 100%;
+  max-inline-size: var(--poster-width, 14rem);
   border-radius: var(--fold-radius-md);
 }
 

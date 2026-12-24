@@ -10,9 +10,13 @@
 }
 
 /* L'affiche à droite, tant que les champs gardent une largeur de lecture. */
+app-fe-poster-field {
+  --poster-width: 100%;
+}
+
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 14rem;
+  grid-template-columns: minmax(0, 1fr) 24rem;
   align-items: start;
   gap: var(--fold-space-xl);
 }
@@ -30,7 +34,7 @@
   gap: var(--fold-space-sm);
 }
 
-@container (width < 48rem) {
+@container (width < 60rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fold-space-md);

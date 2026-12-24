@@ -5,12 +5,21 @@
 
 .band {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 22rem);
-  gap: var(--fold-space-lg);
-  padding: var(--fold-space-md);
-  background: var(--fold-color-surface-card);
-  border: 1px solid var(--fold-color-border);
-  border-radius: var(--fold-radius-lg);
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 26rem);
+  column-gap: var(--fold-space-lg);
+  row-gap: var(--fold-space-sm);
+}
+
+.back {
+  grid-column: 1 / -1;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+  line-height: var(--fold-leading-tight);
+  overflow-wrap: anywhere;
 }
 
 .poster {
@@ -41,7 +50,6 @@
 }
 
 .when {
-  font-size: var(--fold-text-lg);
   font-weight: var(--fold-weight-bold);
 }
 
@@ -62,14 +70,14 @@
 }
 
 .scan {
-  align-self: flex-start;
+  align-self: flex-end;
 }
 
 /* Les gestes passent dessous, sur toute la largeur. */
 @container (width < 52rem) {
   .band {
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--fold-space-md);
+    column-gap: var(--fold-space-md);
   }
 
   .poster {

@@ -14,5 +14,13 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--fold-space-sm);
+}
+
+/* Au téléphone, les boutons commencent sous l'affiche, à gauche. */
+@container (width < 52rem) {
+  .actions {
+    justify-content: flex-start;
+  }
 }

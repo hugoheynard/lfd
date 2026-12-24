@@ -1,29 +1,13 @@
-<fold-page-layout [title]="event()?.title?.fr ?? 'Événement'" separator>
-  <fold-back-link
-    pageEyebrow
-    icon="arrow-back"
-    [label]="back().label"
-    [routerLink]="back().link"
-    [queryParams]="back().queryParams"
-  />
-  <p description>{{ event()?.number }} · {{ company() }}</p>
-  @if (event(); as current) {
-    <div pageActions class="actions">
-      <a
-        foldButton
-        emphasis="outline"
-        [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
-        queryParamsHandling="preserve"
-        data-report
-      >
-        Bilan
-      </a>
-      @if (canCopy()) {
-        <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
-          Copier
-        </button>
-      }
-    </div>
+<!-- Ouvert, l'événement porte lui-même le titre de la page, dans son bandeau. -->
+<fold-page-layout [title]="state() === 'ready' ? undefined : 'Événement'">
+  @if (state() !== 'ready') {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      [label]="back().label"
+      [routerLink]="back().link"
+      [queryParams]="back().queryParams"
+    />
   }
 
   @switch (state()) {
@@ -42,13 +26,42 @@
     @default {
       @if (event(); as current) {
         <div class="content">
-          <app-fe-event-band [event]="current" [revision]="ticketing()" [now]="now()">
+          <app-fe-event-band
+            [event]="current"
+            [company]="company()"
+            [revision]="ticketing()"
+            [now]="now()"
+          >
+            <div bandBack>
+              <fold-back-link
+                icon="arrow-back"
+                [label]="back().label"
+                [routerLink]="back().link"
+                [queryParams]="back().queryParams"
+              />
+            </div>
+
             <app-fe-event-state-card
               [event]="current"
               [canWrite]="canWrite()"
               [canRefund]="canRefund()"
               (changed)="refresh(); ticketsMoved()"
-            />
+            >
+              <a
+                foldButton
+                emphasis="outline"
+                [routerLink]="['/folie-event/evenements', current.id, 'bilan']"
+                queryParamsHandling="preserve"
+                data-report
+              >
+                Bilan
+              </a>
+              @if (canCopy()) {
+                <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
+                  Copier
+                </button>
+              }
+            </app-fe-event-state-card>
           </app-fe-event-band>
           <fold-tabs
             #bar="foldTabs"
@@ -72,6 +85,17 @@
                       [event]="current"
                       [choices]="choices()"
                       [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <app-fe-event-partners-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                    <app-fe-event-organisation-card
+                      [event]="current"
+                      [venues]="choices().venues"
+                      [editable]="editable()"
                       [venueEditable]="draftEditable()"
                       (changed)="refresh()"
                     />
@@ -87,11 +111,6 @@
                       [reschedulable]="reschedulable()"
                       [venues]="choices().venues"
                       (changed)="refresh(); ticketsMoved()"
-                    />
-                    <app-fe-event-partners-card
-                      [event]="current"
-                      [editable]="editable()"
-                      (changed)="refresh()"
                     />
                   }
                   @case ('billetterie') {
@@ -111,6 +130,11 @@
                     >
                       Paiement, codes promo et courbe des ventes
                     </a>
+                    <app-fe-event-late-sales-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
                     <app-fe-event-after-sale-card
                       [event]="current"
                       [editable]="editable()"

@@ -33,6 +33,7 @@ async function render(shown = held(), now = '2027-01-05T08:00:00Z', taken = 30) 
   });
   const fixture = TestBed.createComponent(EventBand);
   fixture.componentRef.setInput('event', shown);
+  fixture.componentRef.setInput('company', 'Crazeativity');
   fixture.componentRef.setInput('now', Date.parse(now));
   await fixture.whenStable();
   await settle();
@@ -43,6 +44,7 @@ async function render(shown = held(), now = '2027-01-05T08:00:00Z', taken = 30) 
 describe('EventBand', () => {
   it('le jour même : quand, combien de places, et « Scanner »', async () => {
     const { root } = await render();
+    expect(root.querySelector('h1')?.textContent).toBe('Soirée');
     expect(root.textContent).toContain('Ce soir, 19:30');
     expect(root.textContent).toContain('30 / 120 places');
     expect(root.querySelector('[data-scan]')).not.toBeNull();
