@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
+import type { FolieEventDashboardView, StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
@@ -14,7 +14,7 @@ import { DashboardPage } from './dashboard-page';
 /** Le mardi 5 janvier 2027, 10 h à Paris. */
 const NOW = Date.parse('2027-01-05T09:00:00Z');
 
-async function render(held = dashboard()) {
+async function render(held = dashboard(), granted: readonly StaffPermission[] = []) {
   const api = {
     week: vi.fn(async (_day?: string): Promise<FolieEventDashboardView> => held),
   };
@@ -23,7 +23,7 @@ async function render(held = dashboard()) {
       provideRouter([]),
       { provide: DashboardService, useValue: api },
       { provide: DoorService, useValue: {} },
-      permissions(),
+      permissions(...granted),
     ],
   });
   TestBed.overrideComponent(DashboardPage, {
@@ -143,6 +143,31 @@ describe('DashboardPage', () => {
     );
     // Sans le droit de la porte, pas de « Scanner ».
     expect(root.querySelector('[data-session] [data-scan]')).toBeNull();
+  });
+
+  it('annonce les brouillons à venir, un événement compté une fois, à qui peut publier', async () => {
+    const draft = weekSession({ sessionId: 'd1', eventId: 'ev_d', status: 'draft' });
+    const over = weekSession({
+      sessionId: 'd3',
+      eventId: 'ev_past',
+      status: 'draft',
+      startsAt: '2027-01-04T07:00:00.000Z',
+      endsAt: '2027-01-04T08:00:00.000Z',
+    });
+    const held = dashboard({
+      sessions: [draft, { ...draft, sessionId: 'd2' }, over, weekSession()],
+    });
+    const { root } = await render(held, ['folie_event_programme:write']);
+    expect(textOf(root, '[data-drafts]')).toContain(
+      '1 événement de cette semaine est en brouillon',
+    );
+    expect(root.querySelector('[data-publish-drafts]')?.getAttribute('href')).toBe(
+      '/folie-event/evenements?onglet=draft',
+    );
+    expect(root.querySelectorAll('[data-to-publish]')).toHaveLength(2);
+    expect(root.querySelector('[data-session="d3"] [data-to-publish]')).toBeNull();
+    TestBed.resetTestingModule();
+    expect((await render(held)).root.querySelector('[data-drafts]')).toBeNull();
   });
 
   it('chaque jour dit son nombre d’événements, sauf un jour vide', async () => {

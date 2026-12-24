@@ -145,6 +145,12 @@
     margin-inline: calc(50% - 50vw);
   }
 
+  .drafts {
+    margin-inline: var(--fold-page-gutter);
+    margin-block-start: var(--fold-space-md);
+  }
+
+  .content.focused .drafts,
   .content.focused .calendar,
   .content:not(.focused) .headliner {
     display: none;

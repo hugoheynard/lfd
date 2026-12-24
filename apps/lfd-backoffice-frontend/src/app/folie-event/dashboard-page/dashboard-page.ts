@@ -12,11 +12,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,
+  FoldCalloutComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
@@ -24,9 +25,11 @@ import {
   FoldSurfaceDirective,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { DashboardService } from '../data/dashboard.service';
 import { headlinerOf } from '../data/headliner';
 import { MinuteClock } from '../data/minute-clock';
+import { isToPublish } from '../data/session-sale';
 import { daysOf, shiftedWeek, shortWeekLabel, weekLabel } from '../data/week';
 import { WeekCalendar } from '../week-calendar/week-calendar';
 import { WeekFigures } from '../week-figures/week-figures';
@@ -47,11 +50,13 @@ const WEEK_VIEW = 'semaine';
   imports: [
     FoldButtonComponent,
     FoldButtonIconComponent,
+    FoldCalloutComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldPageSectionComponent,
     FoldSurfaceDirective,
+    RouterLink,
     WeekCalendar,
     WeekFigures,
     WeekHeadliner,
@@ -63,6 +68,7 @@ const WEEK_VIEW = 'semaine';
 export class DashboardPage {
   private readonly api = inject(DashboardService);
   private readonly router = inject(Router);
+  private readonly permissions = inject(PermissionsStore);
 
   private readonly masthead = viewChild.required('masthead', { read: ElementRef<HTMLElement> });
   /**
@@ -100,6 +106,17 @@ export class DashboardPage {
   protected readonly focused = computed(
     () => this.vue() !== WEEK_VIEW && this.headliner() !== null,
   );
+  /** Les événements de la semaine à publier, pour qui peut le faire. */
+  protected readonly drafts = computed(() => {
+    const sessions = this.dashboard()?.sessions ?? [];
+    return this.permissions.can('folie_event_programme:write')
+      ? new Set(
+          sessions
+            .filter((session) => isToPublish(session, this.now()))
+            .map(({ eventId }) => eventId),
+        ).size
+      : 0;
+  });
   protected readonly thisWeek = computed(() => this.days().some(({ today }) => today));
 
   constructor() {

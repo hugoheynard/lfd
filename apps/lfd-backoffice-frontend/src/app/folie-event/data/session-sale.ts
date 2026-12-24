@@ -9,6 +9,11 @@ export function isOver({ endsAt }: Pick<Session, 'endsAt'>, now: number): boolea
   return now >= Date.parse(endsAt);
 }
 
+/** Un brouillon qu'il est encore temps de mettre en ligne. */
+export function isToPublish(session: Pick<Session, 'status' | 'endsAt'>, now: number): boolean {
+  return session.status === 'draft' && !isOver(session, now);
+}
+
 /** Plus une place, ou déclaré complet par l'équipe. */
 export function isFull({
   soldOut,

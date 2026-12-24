@@ -18,7 +18,7 @@ import {
 import type { CardSession } from '../data/card-session';
 import { DoorScan } from '../data/door-scan';
 import { STATUS_LABELS, STATUS_VARIANTS } from '../data/labels';
-import { isFull, isOver, saleLabel } from '../data/session-sale';
+import { isFull, isOver, isToPublish, saleLabel } from '../data/session-sale';
 import { hoursOfSession, shortDate } from '../data/week';
 
 /**
@@ -82,6 +82,8 @@ export class WeekSessionCard {
   });
   protected readonly full = computed(() => isFull(this.session()));
   protected readonly past = computed(() => isOver(this.session(), this.now()));
+  /** Passé, un brouillon n'a plus rien à publier. */
+  protected readonly toPublish = computed(() => isToPublish(this.session(), this.now()));
   protected readonly sale = computed(() => saleLabel(this.session(), this.now()));
   protected readonly scannable = computed(() =>
     this.scan.possible(this.session(), this.today(), this.now()),

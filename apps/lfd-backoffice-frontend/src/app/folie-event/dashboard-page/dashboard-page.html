@@ -79,6 +79,27 @@
               [now]="now()"
             />
           }
+          @if (drafts() > 0) {
+            <fold-callout class="drafts" variant="warning" data-drafts>
+              {{
+                drafts() === 1
+                  ? '1 événement de cette semaine est en brouillon : le public ne le voit pas.'
+                  : drafts() +
+                    ' événements de cette semaine sont en brouillon : le public ne les voit pas.'
+              }}
+              <a
+                actions
+                foldButton
+                size="sm"
+                intent="primary"
+                routerLink="/folie-event/evenements"
+                [queryParams]="{ onglet: 'draft' }"
+                data-publish-drafts
+              >
+                Choisir et publier
+              </a>
+            </fold-callout>
+          }
           <app-fe-week-calendar
             class="calendar"
             [days]="days()"

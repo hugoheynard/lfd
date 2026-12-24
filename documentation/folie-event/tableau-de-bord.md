@@ -59,6 +59,8 @@ pas de bouton. À côté, un raccourci mène au bilan.
   paie ; l'équipe peut encore offrir ; la revente entre clients s'ouvre comme pour un plein. Propre à
   chaque date, il se retire.
 - **« Terminé »** : la carte se voile de gris.
+- **« Brouillon à publier »** : la carte se détache en orange, et un bandeau compte ceux de la semaine,
+  pour qui a le droit de publier.
 
 **Le calendrier donne la place aux jours qui en ont besoin** : un jour vide est étroit, et une séance
 au moins trois fois plus petite que la plus grande de la semaine tient sur une ligne, avec une

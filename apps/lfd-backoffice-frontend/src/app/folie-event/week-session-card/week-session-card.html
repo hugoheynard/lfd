@@ -2,6 +2,7 @@
   class="card"
   [class.cancelled]="session().status === 'cancelled'"
   [class.past]="past()"
+  [class.draft]="toPublish()"
   [class.compact]="compact()"
   [attr.data-session]="session().sessionId"
 >
@@ -32,10 +33,15 @@
     @if (session().clashes) {
       <fold-badge content="Espace déjà pris" variant="warning" data-clash />
     }
-    @if (badge(); as status) {
+    @if (toPublish()) {
+      <fold-badge content="Brouillon à publier" variant="warning" data-to-publish />
+    } @else if (badge(); as status) {
       <fold-badge [content]="status.label" [variant]="status.variant" />
     }
   </span>
+  @if (toPublish()) {
+    <span class="sale"><fold-icon name="eye-off" size="xs" />Le public ne le voit pas</span>
+  }
   @if (sale(); as label) {
     <span class="sale" data-sale><fold-icon name="clock" size="xs" />{{ label }}</span>
   }
