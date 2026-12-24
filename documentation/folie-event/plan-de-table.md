@@ -3,7 +3,8 @@
 > 🟨 **T0 à T6 sont bâtis** (2026-12-23) sur `feat/folie-event-seating` ; rien n'est
 > déployé. Essayés ensemble en local sous Chromium, vrais écrans et vraie API : dessiner,
 > placer, réunir, allergies, liens, code, report. Ni Safari, ni tablette, ni téléphone
-> réels. Le numéro de table au scan attend l'application de scan. 🔴 Aucune allergie réelle avant
+> réels. L'application de scan affiche la table et la place, même hors réseau, dès que le
+> téléphone a lu le plan ([`plan-scan.md`](plan-scan.md)). 🔴 Aucune allergie réelle avant
 > l'avis d'un juriste sur le texte d'accord et les durées. Demande de Hugo : placer les
 > clients à table par glisser-déposer, donner un code à partager entre amis,
 > verrouiller un groupe, recueillir les allergies quand on sert à manger. Cette

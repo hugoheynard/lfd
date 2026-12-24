@@ -1,0 +1,99 @@
+<main class="door-page" [attr.inert]="verdict() !== null || searching() ? '' : null">
+  <header class="head">
+    <div>
+      <h1>{{ desk.access()?.label }}</h1>
+      <fold-badge [content]="link().text" [variant]="link().variant" data-link />
+    </div>
+    <p class="present" data-present>
+      <strong>{{ desk.presence()?.present ?? 0 }}</strong>
+      {{ (desk.presence()?.present ?? 0) > 1 ? 'présents' : 'présent' }}
+      <span class="door-muted" data-entered>
+        {{ entered() }}
+      </span>
+    </p>
+  </header>
+  @if (desk.storageFailed()) {
+    <fold-callout variant="alert" announce data-storage-failed>
+      Ce téléphone n’écrit plus les passages : ne fermez pas l’application, et passez la porte à un
+      autre téléphone dès que possible.
+    </fold-callout>
+  }
+  @if (sync.rejected()) {
+    <fold-callout variant="alert" announce data-rejected>
+      Le serveur refuse les envois de ce téléphone. Les passages restent gardés ici : prévenez le
+      responsable.
+    </fold-callout>
+  }
+  @if (full(); as max) {
+    <fold-callout variant="warning" announce data-full>
+      Le lieu est plein : {{ max }} personnes au maximum.
+    </fold-callout>
+  }
+  <app-qr-camera (scanned)="scan($event)" />
+  <p class="counted" role="status" data-counted>
+    {{ checking() ? 'Vérification…' : counted() }}
+  </p>
+  <div class="gestures">
+    <button
+      foldButton
+      size="lg"
+      block
+      class="wide"
+      emphasis="outline"
+      icon="search"
+      (click)="searching.set(true)"
+      data-search
+    >
+      Chercher un nom
+    </button>
+    <button
+      foldButton
+      size="lg"
+      block
+      emphasis="outline"
+      intent="neutral"
+      icon="plus"
+      (click)="count('walk_in')"
+      data-walk-in
+    >
+      Sans billet
+    </button>
+    <button
+      foldButton
+      size="lg"
+      block
+      emphasis="outline"
+      intent="neutral"
+      icon="minus"
+      (click)="count('exit')"
+      data-exit
+    >
+      Sortie
+    </button>
+  </div>
+  @if (desk.setAside().length > 0) {
+    <fold-callout variant="warning" data-aside>
+      Le serveur refuse {{ aside() }} ; tout est gardé ici.
+      <button foldButton actions emphasis="outline" (click)="retryAside()">Renvoyer</button>
+    </fold-callout>
+  }
+  @if (reports().length > 0) {
+    <section data-reports>
+      <h2>À signaler au responsable</h2>
+      <ul>
+        @for (report of reports(); track report.clientId) {
+          <li>{{ report.text }}</li>
+        }
+      </ul>
+    </section>
+  }
+  <button foldButton block emphasis="outline" intent="neutral" (click)="paused.emit()" data-pause>
+    Arrêter de scanner
+  </button>
+</main>
+@if (searching()) {
+  <app-name-search (chosen)="found($event)" (closed)="searching.set(false)" />
+}
+@if (verdict(); as shown) {
+  <app-verdict-screen [verdict]="shown" (dismissed)="dismiss()" (forced)="force(shown)" />
+}

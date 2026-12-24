@@ -54,12 +54,20 @@ export interface DoorPassage {
   readonly afterService: boolean;
 }
 
+const PASSAGE_SEPARATOR = ":";
+
 /**
  * Le passage qui fait entrer un billet, tel que le billet le nomme : l'accès
  * et l'identifiant du téléphone, joints par `:`.
  */
 export function passageRef(accessId: string, clientId: string): string {
-  return `${accessId}:${clientId}`;
+  return `${accessId}${PASSAGE_SEPARATOR}${clientId}`;
+}
+
+/** L'accès que nomme {@link passageRef} ; `null` : pas de passage. */
+export function accessOfPassage(ref: string | null): string | null {
+  const end = ref?.indexOf(PASSAGE_SEPARATOR) ?? -1;
+  return ref === null || end <= 0 ? null : ref.slice(0, end);
 }
 
 /**

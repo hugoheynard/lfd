@@ -68,3 +68,29 @@ export type {
   FolieEventAcceptInvitationPayload,
   FolieEventPublicInvitationView,
 } from "./invitation.js";
+export {
+  FOLIE_EVENT_DOOR_HEADER,
+  FOLIE_EVENT_DOOR_REFUSED,
+  FOLIE_EVENT_DOOR_SCAN_OVER,
+} from "./door.js";
+export type {
+  FolieEventDoorChangesView,
+  FolieEventDoorCursor,
+  FolieEventDoorFoundTicketView,
+  FolieEventDoorOpenedView,
+  FolieEventDoorPassageResult,
+  FolieEventDoorPassagesPayload,
+  FolieEventDoorPassagesView,
+  FolieEventDoorPassageView,
+  FolieEventDoorPassView,
+  FolieEventDoorPresenceView,
+  FolieEventDoorSeatView,
+  FolieEventDoorSentKind,
+  FolieEventDoorSentOutcome,
+  FolieEventDoorSentPassage,
+  FolieEventDoorSessionView,
+  FolieEventDoorTablesView,
+  FolieEventDoorTicketTypeView,
+  FolieEventDoorTicketView,
+  FolieEventOpenDoorPayload,
+} from "./door.js";

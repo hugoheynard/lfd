@@ -13,6 +13,8 @@ function ticket(id: string, ticketTypeId: string, name: string): DoorTicket {
     holderName: "Ana",
     attendeeName: null,
     firstEntryAt: null,
+    firstEntryDeviceAt: null,
+    firstEntryAccessId: null,
   };
 }
 

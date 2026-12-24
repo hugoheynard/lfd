@@ -196,14 +196,16 @@ cycle.
 
 Trois cents requêtes par minute et par IP suffisent à une personne, pas à mille
 derrière le wifi du lieu ou l'adresse d'un opérateur. Il faut des limites **propres à
-Folie Event** avant FE4 : par sélection pour l'acheteur, par appareil pour la porte, et
+Folie Event** avant FE4 : par sélection pour l'acheteur, et
 une limite par IP plus haute, réservée aux routes qui n'ont pas encore d'identité. Les
-chiffres sortent de l'essai de charge. Ne pas relever la limite de toute l'API.
+chiffres sortent de l'essai de charge. Pour la porte : `plan-scan.md`, § 5. Ne pas relever la limite de toute l'API.
 
 ## 5. L'application de scan — `apps/folie-event-door`
 
-- **Angular sans SSR**, installée sur l'écran d'accueil, avec le service worker
-  d'Angular pour ouvrir sans réseau.
+> Le plan du lot, tel que bâti : [`plan-scan.md`](plan-scan.md).
+
+- **Angular sans SSR**, installée sur l'écran d'accueil, avec un service worker à nous pour
+  ouvrir sans réseau : celui d'Angular passe seul à la version neuve.
 - **Elle est servie par la passerelle sur son propre sous-domaine**, avec l'API sur la
   même origine : ni CORS, ni stockage partagé avec le site public.
 - **L'accès est celui d'un appareil, pour une séance.** Un responsable l'ouvre par un QR
@@ -239,8 +241,8 @@ chiffres sortent de l'essai de charge. Ne pas relever la limite de toute l'API.
   navigateurs courants, et à notre connaissance pas sur iPhone. Le résultat doit se
   comprendre **sans elle** : plein écran, mot, icône et son distincts.
 
-Si l'essai de nuit échoue (caméra lente, stockage effacé), le repli est la même
-application dans Capacitor, que la boutique utilise déjà.
+La porte reste **entièrement web** (Hugo, 2026-12-23) : ce que l'essai de nuit montre
+(caméra lente, stockage effacé) se corrige dans la page.
 
 ## 6. La gestion
 
@@ -326,7 +328,8 @@ déployé.
 | 5. Fichiers à travers un autre Worker | **Oui**                                                                                                                                                                                                       |
 | 6. Poids et vitesse                   | **100 Ko** compressés au départ, 2 Ko pour la page. Aucun décalage. La vitesse sur un vrai téléphone **reste à mesurer**                                                                                      |
 
-**Non essayés** : WebKit, donc Safari et l'iPhone, absent du poste ; le scan de nuit.
+**WebKit**, le moteur de Safari, passe tout l'essai du site (2026-12-23, sur ordinateur).
+**Non essayés** : un vrai iPhone ; le scan de nuit.
 
 Le branchement à la vraie API, et ce que l'essai a changé, sont au § 9 bis.
 
@@ -338,7 +341,7 @@ Le branchement à la vraie API, et ce que l'essai a changé, sont au § 9 bis.
 | FE1 | Les 21 portes, le pre-push, le calcul de périmètre de la CI, axe et les contrats, étendus aux nouvelles applications ; `front-ops` (§ 4.3). **Un vrai lot**, à découper | FE0       |
 | FE2 | Gestion : événements, séances, tarifs                                                                                                                                   | E1        |
 | FE3 | Site : page événement, inscription gratuite, billet ; passerelle : domaine, liaison, clé de cache                                                                       | E2        |
-| FE4 | Scan, accès par appareil ; limites de débit propres (§ 4.5)                                                                                                             | E3        |
+| FE4 | Scan, accès par appareil ; **bâti le 2026-12-23** (`plan-scan.md`)                                                                                                      | E3        |
 | FE5 | Site : sélection, paiement, prix du moment ; mesure du parcours                                                                                                         | E4        |
 | FE6 | Gestion : remboursement, annulation, bilan ; site : report                                                                                                              | E5        |
 | FE7 | Cession et revente                                                                                                                                                      | E6        |
@@ -505,7 +508,7 @@ d'autres places remplaceront celles qui sont gardées.
 | #   | Question                                              | Proposition                                                                                                                                     |
 | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Quel domaine ?                                        | Un domaine propre à Folie Event ; le nom n'est pas choisi. La maquette n'en a pas besoin                                                        |
-| 2   | L'équipe de scan a-t-elle surtout des iPhone ?        | À savoir avant FE4 : c'est ce qui décide entre web et Capacitor                                                                                 |
+| 2   | L'équipe de scan a-t-elle surtout des iPhone ?        | **Oui**, et la porte reste **entièrement web** (Hugo, 2026-12-23 ; `plan-scan.md`, § 1)                                                         |
 | 3   | Le site est-il en plusieurs langues ?                 | Français et anglais dès FE3, une adresse par langue : l'ajouter après change toutes les adresses                                                |
 | 4   | La banque est-elle Stripe ?                           | Question 3 du concept ; nécessaire avant FE5                                                                                                    |
 | 5   | Le téléphone de la porte garde-t-il les **noms** ?    | Oui si la recherche par nom doit marcher sans réseau, effacés à la fin du service ; c'est une donnée personnelle sur un téléphone parfois prêté |

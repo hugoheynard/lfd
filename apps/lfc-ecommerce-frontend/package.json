@@ -57,7 +57,7 @@
     "@angular/build": "catalog:",
     "@angular/cli": "catalog:",
     "@angular/compiler-cli": "catalog:",
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "catalog:",
     "@capacitor/cli": "catalog:",
     "@eslint/js": "catalog:",
     "@playwright/test": "catalog:",

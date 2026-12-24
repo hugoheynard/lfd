@@ -1,0 +1,72 @@
+.verdict {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xl);
+  overflow-y: auto;
+  padding: max(var(--fold-space-xl), env(safe-area-inset-top)) var(--fold-space-lg)
+    max(var(--fold-space-lg), env(safe-area-inset-bottom));
+  background: var(--fold-color-alert);
+  color: var(--fold-color-on-alert);
+  text-align: center;
+
+  &:focus {
+    outline: none;
+  }
+
+  &.enter {
+    background: var(--fold-color-success);
+    color: var(--fold-color-on-success);
+  }
+}
+
+.said {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fold-space-md);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 3rem;
+  line-height: var(--fold-leading-none);
+}
+
+p {
+  max-width: 28rem;
+  font-size: var(--fold-text-lg);
+}
+
+.guest {
+  margin-top: var(--fold-space-lg);
+}
+
+.name {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+}
+
+/** Sur le vert comme sur le rouge, un bouton prend l'encre du fond : aucune teinte de fold n'y est lisible. */
+.on-verdict {
+  border-color: currentcolor;
+  background: transparent;
+  color: inherit;
+}
+
+.gestures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}

@@ -60,6 +60,7 @@ export const READERS = [
   { dir: "packages/storefront-layout/src", audience: "shop" },
   { dir: "apps/lfd-backoffice-frontend/src", audience: "backoffice" },
   { dir: "apps/folie-event-site/src", audience: "folie-event" },
+  { dir: "apps/folie-event-door/src", audience: "folie-event" },
   { dir: "packages/b2b-ui/src", audience: "shared" },
   { dir: "packages/catalog-ui/src", audience: "shared" },
   { dir: "packages/seating-ui/src", audience: "backoffice" },

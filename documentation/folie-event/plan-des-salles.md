@@ -2,7 +2,7 @@
 
 > 🟨 **Bâti en partie** (2026-12-23) : S0, S1, S2a et S3 ; le reste est un plan. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
-> rectangle avec ses tables, et une soirée en prend **une** copie à l'ouverture de son plan.
+> rectangle avec ses tables. Une soirée part de la copie d'une salle et peut en réunir plusieurs.
 
 # Partie 1 — En simple
 

@@ -1,0 +1,42 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+.present {
+  text-align: right;
+
+  strong {
+    font-size: var(--fold-text-2xl);
+    line-height: var(--fold-leading-none);
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    display: block;
+    font-size: var(--fold-text-sm);
+  }
+}
+
+.counted {
+  min-height: 1.5em;
+  text-align: center;
+  font-weight: var(--fold-weight-semibold);
+}
+
+.gestures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--fold-space-md);
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+ul {
+  margin: var(--fold-space-sm) 0 0;
+  padding-left: var(--fold-space-lg);
+}

@@ -1,0 +1,48 @@
+<main class="door-page">
+  @if (desk.session() === null) {
+    <h1>{{ desk.access()?.label }}</h1>
+    <fold-callout variant="warning" announce data-no-list>
+      L’accès est ouvert, mais la liste des billets n’est pas encore là. Rapprochez-vous du réseau,
+      puis chargez-la.
+    </fold-callout>
+  } @else {
+    <div>
+      <h1>{{ title() }}</h1>
+      <p class="door-muted">{{ desk.access()?.label }} · {{ when() }}</p>
+    </div>
+  }
+  <fold-checklist [items]="items()" [stateLabels]="stateLabels" data-checks />
+  @if (loadFailed()) {
+    <fold-callout variant="alert" announce data-load-failed>
+      La liste n’a pas pu être chargée. Vérifiez le réseau, puis réessayez.
+    </fold-callout>
+  }
+  <button
+    foldButton
+    block
+    size="lg"
+    intent="primary"
+    icon="qr-code"
+    [disabled]="desk.session() === null"
+    (click)="start()"
+    data-start
+  >
+    Commencer à scanner
+  </button>
+  <button
+    foldButton
+    block
+    size="lg"
+    emphasis="outline"
+    icon="reload"
+    [loading]="loading()"
+    (click)="reload()"
+    data-reload
+  >
+    {{ desk.session() === null ? 'Charger la liste' : 'Recharger la liste' }}
+  </button>
+  <p class="door-muted">
+    Pour essayer, lisez un code quelconque : un vrai billet scanné compte comme entré.
+  </p>
+  <app-give-back />
+</main>

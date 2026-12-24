@@ -1,0 +1,13 @@
+{
+  // L'application de la porte (FE4, `documentation/folie-event/plan-scan.md`) :
+  // des fichiers, sans code au serveur. **Jamais déployée**. Aucune adresse
+  // publique : la passerelle seule l'appellera, avec l'API sur la même origine.
+  "name": "folie-event-door",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/folie-event-door/browser",
+    "not_found_handling": "single-page-application",
+  },
+}

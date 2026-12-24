@@ -1,3 +1,4 @@
+import { FOLIE_EVENT_DOOR_HEADER } from "@lfd/folie-event-contracts";
 import {
   createParamDecorator,
   Injectable,
@@ -10,12 +11,6 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { ResolveDoorPassQuery, type DoorPass } from "../application/resolve-door-pass.js";
 import { DoorAccessRefusedError, DoorScanOverError } from "../domain/door-errors.js";
-
-/**
- * L'en-tête du jeton d'appareil, distinct de celui de l'inscription
- * (`plan-e3.md`, § 7.2). Jamais dans l'adresse, donc jamais dans un journal.
- */
-export const DOOR_HEADER = "x-folie-event-door";
 
 /** Ce qu'une route de la porte exige : scanner (jusqu'à la fin de la séance) ou déposer. */
 export type DoorRightName = "scan" | "deposit";
@@ -31,7 +26,7 @@ interface DoorRequest {
 }
 
 function tokenOf(request: DoorRequest): string | null {
-  const value = request.headers[DOOR_HEADER];
+  const value = request.headers[FOLIE_EVENT_DOOR_HEADER];
   const token = typeof value === "string" ? value.trim() : "";
   return token === "" ? null : token;
 }

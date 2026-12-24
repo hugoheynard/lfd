@@ -1,0 +1,67 @@
+@import 'fold-ng/tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/**
+ * La porte se tient de nuit, à bout de bras : le thème sombre de fold, son
+ * défaut, et des textes un cran plus grands que sur un bureau.
+ */
+:root {
+  --fold-text-2xs: 13px;
+  --fold-text-xs: 14px;
+  --fold-text-sm: 15px;
+  --fold-text-base: 16px;
+  --fold-text-md: 17px;
+  /* Blanc sur le turquoise du thème sombre n'atteint que 3,1:1 ; l'encre du fond, plus de 6:1. */
+  --fold-color-on-primary: var(--fold-color-bg-page);
+}
+
+body {
+  margin: 0;
+  background: var(--fold-color-bg-page);
+  color: var(--fold-color-text);
+  font-family: var(--fold-font-sans);
+  // Deux touches rapprochées ne zooment pas : on compte des entrées vite.
+  touch-action: manipulation;
+}
+
+/** Une page de la porte : une colonne, à portée du pouce. */
+.door-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+  max-width: 34rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(var(--fold-space-lg), env(safe-area-inset-top)) var(--fold-space-lg)
+    max(var(--fold-space-lg), env(safe-area-inset-bottom));
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: var(--fold-text-xl);
+    line-height: var(--fold-leading-tight);
+  }
+
+  h2 {
+    font-size: var(--fold-text-md);
+  }
+}
+
+.door-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.door-muted {
+  color: var(--fold-color-text-secondary);
+}

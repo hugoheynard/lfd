@@ -5,7 +5,7 @@ import { TicketVerificationKeys } from "../../keys/domain/ticket-verification-ke
 import { DoorSessionNotFoundError } from "../domain/door-errors.js";
 import { ticketTypesOf, type DoorScope } from "../domain/door-roster.js";
 import { doorPresenceOf } from "../domain/door-presence.js";
-import { DoorPresenceReader } from "../domain/ports/door-presence.reader.js";
+import { DoorAccessReader } from "../domain/ports/door-access.reader.js";
 import { DoorRosterReader } from "../domain/ports/door-roster.reader.js";
 import {
   doorTicketTypeView,
@@ -19,8 +19,8 @@ export class LoadDoorSessionQuery {
 
 /**
  * **Charger la séance sur le téléphone** (`plan-e3.md`, § 7.2) : la séance,
- * ses tarifs, ses billets (sans e-mail), les clés publiques et le curseur
- * d'où demander les changements, et le compteur de présence (§ 6.5).
+ * ses portes, ses tarifs, ses billets (sans e-mail), les clés publiques, le
+ * curseur d'où demander les changements, et le compteur de présence (§ 6.5).
  *
  * Les tarifs sont ceux que portent les billets, sous le nom qu'ils copient :
  * c'est ce que le téléphone a à afficher, et la billetterie n'entre pas dans
@@ -35,7 +35,7 @@ export class LoadDoorSessionHandler implements IQueryHandler<
     private readonly sessions: DoorSessions,
     private readonly roster: DoorRosterReader,
     private readonly keys: TicketVerificationKeys,
-    private readonly presence: DoorPresenceReader,
+    private readonly accesses: DoorAccessReader,
   ) {}
 
   /**
@@ -48,8 +48,8 @@ export class LoadDoorSessionHandler implements IQueryHandler<
     if (session === null) {
       throw new DoorSessionNotFoundError();
     }
-    const { tickets, cursor } = await this.roster.rosterOf(scope);
-    const counts = await this.presence.of(scope);
+    const { tickets, presence, cursor } = await this.roster.rosterOf(scope);
+    const doors = await this.accesses.listOf(scope.sessionId, scope.legalEntityId);
     return {
       session: {
         id: session.sessionId,
@@ -59,10 +59,14 @@ export class LoadDoorSessionHandler implements IQueryHandler<
         endsAt: session.endsAt.toISOString(),
         maxAttendance: session.maxAttendance,
       },
+      doors: doors.map((access) => {
+        const { id, label } = access.snapshot();
+        return { id, label };
+      }),
       ticketTypes: ticketTypesOf(tickets).map(doorTicketTypeView),
       tickets: tickets.map(doorTicketView),
       verificationKeys: [...verificationKeys],
-      presence: doorPresenceOf(counts, session.maxAttendance),
+      presence: doorPresenceOf(presence, session.maxAttendance),
       cursor: cursor.toString(),
     };
   }

@@ -1,0 +1,47 @@
+{
+  "name": "folie-event-door",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ng": "ng",
+    "build": "ng build && node tools/write-service-worker.mjs",
+    "test": "ng test --watch=false && node --test tools/*.test.mjs",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "lint": "eslint src tools trial --fix",
+    "lint:ci": "eslint src tools trial",
+    "trial:check": "node trial/check.mjs"
+  },
+  "dependencies": {
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@angular/router": "catalog:",
+    "@lfd/folie-event-contracts": "workspace:*",
+    "barcode-detector": "catalog:",
+    "fold-ng": "catalog:",
+    "idb": "catalog:",
+    "rxjs": "catalog:",
+    "tslib": "catalog:",
+    "zxing-wasm": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/build": "catalog:",
+    "@angular/cli": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@axe-core/playwright": "catalog:",
+    "@eslint/js": "catalog:",
+    "@playwright/test": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "globals": "catalog:",
+    "jsdom": "catalog:",
+    "prettier": "catalog:",
+    "qrcode-generator": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -356,6 +356,15 @@ async function askBrowser(name, type) {
     return;
   }
   const browser = await type.launch();
+  try {
+    await visit(browser, name);
+  } finally {
+    // Laissé ouvert après un échec, il empêcherait l'essai de rendre la main.
+    await browser.close();
+  }
+}
+
+async function visit(browser, name) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const complaints = [];
   page.on('console', (message) => {
@@ -425,7 +434,6 @@ async function askBrowser(name, type) {
   if (process.env['TRIAL_SHOTS'] !== undefined) {
     await page.screenshot({ path: `${process.env['TRIAL_SHOTS']}/${name}.png`, fullPage: true });
   }
-  await browser.close();
 }
 
 async function askManyRenders() {
@@ -443,12 +451,16 @@ async function askManyRenders() {
 }
 
 rmSync(STATE, { recursive: true, force: true });
-const trial = await start();
+let trial = await start();
 try {
   await askServer();
   await askPersonalPages(ORIGIN, check);
   await askManyRenders();
   await askBrowser('Chromium', chromium);
+  // Une API neuve : la première visite a pris l'invitation et le billet revendu.
+  await trial.stop();
+  rmSync(STATE, { recursive: true, force: true });
+  trial = await start();
   await askBrowser('WebKit', webkit);
 } catch (error) {
   check("l'essai va au bout", false, String(error));

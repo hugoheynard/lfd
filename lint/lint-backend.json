@@ -11,6 +11,7 @@
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
         "apps/folie-event-site/src/**",
+        "apps/folie-event-door/src/**",
         "packages/contracts/*/src/**",
         "packages/pim-contracts/src/**",
         "packages/ops-contract/src/**",
@@ -121,6 +122,7 @@
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
         "apps/folie-event-site/src/**",
+        "apps/folie-event-door/src/**",
         "apps/lfd-api/src/lafoliecoffee/**"
       ]
     },
@@ -214,6 +216,7 @@
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
         "apps/folie-event-site/src/**",
+        "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
     },
@@ -324,6 +327,7 @@
       "watch": [
         "apps/lfc-ecommerce-frontend/**/*.spec.ts",
         "apps/folie-event-site/**/*.spec.ts",
+        "apps/folie-event-door/**/*.spec.ts",
         "apps/lfd-backoffice-frontend/**/*.spec.ts",
         "packages/**/*.spec.ts",
         "dev-toolbox/gates/spec-http-offline*"
@@ -392,6 +396,7 @@
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
         "apps/folie-event-site/src/**",
+        "apps/folie-event-door/src/**",
         "apps/lfd-api/src/**",
         "dev-toolbox/gates/front-intent-keys-admitted.json"
       ]
@@ -526,6 +531,7 @@
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
         "apps/folie-event-site/src/**",
+        "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
     },

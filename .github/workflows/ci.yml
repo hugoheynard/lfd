@@ -68,6 +68,7 @@ jobs:
       front_admin: ${{ steps.scope.outputs.front_admin }}
       front_platform: ${{ steps.scope.outputs.front_platform }}
       front_folie_event: ${{ steps.scope.outputs.front_folie_event }}
+      front_folie_event_door: ${{ steps.scope.outputs.front_folie_event_door }}
       gateway: ${{ steps.scope.outputs.gateway }}
       route_planner: ${{ steps.scope.outputs.route_planner }}
       facturx: ${{ steps.scope.outputs.facturx }}
@@ -694,6 +695,36 @@ jobs:
         run: pnpm --filter folie-event-site exec playwright install --with-deps chromium webkit
       - name: Essai du Worker
         run: pnpm --filter folie-event-site trial:check
+
+  # L'application de scan à l'entrée (`plan-scan.md`, § 7) : l'essai montre de
+  # vrais QR à une fausse caméra, coupe le réseau et change de version.
+  front-folie-event-door:
+    name: Porte Folie Event · lint, types, tests, build et essai
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.front_folie_event_door == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construire les paquets
+        uses: ./.github/actions/paquets-construits
+      - name: Lint
+        run: pnpm --filter folie-event-door lint:ci
+      - name: Typecheck
+        run: pnpm --filter folie-event-door typecheck
+      - name: Tests
+        run: pnpm --filter folie-event-door test
+      - name: Build
+        run: pnpm --filter folie-event-door build
+      - name: Installer les navigateurs
+        run: pnpm --filter folie-event-door exec playwright install --with-deps chromium webkit
+      - name: Essai de l'application
+        run: pnpm --filter folie-event-door trial:check
 
   # La porte d'accessibilité (Hugo, 2026-10-26 — documentation/accessibilite/porte-axe.md) :
   # axe-core sur les scènes de l'aperçu, à 1280 et 320 px, contre une référence
