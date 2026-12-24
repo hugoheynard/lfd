@@ -113,6 +113,23 @@ describe('WriteMessagePanel', () => {
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
+  it('signale la langue incomplète, une fois le français commencé', async () => {
+    const { redraw, panel, root } = await render();
+    const said = async () => {
+      await redraw();
+      return root.querySelector('app-lang-switch')?.textContent ?? '';
+    };
+    expect(await said()).not.toContain('manque');
+    panel.subject.set('Portes à 20 h');
+    expect(await said()).toContain('en français');
+    panel.body.set('Bonjour.');
+    expect(await said()).toContain('L’anglais manque');
+    panel.englishSubject.set('Doors at 8');
+    expect(await said()).toContain('en anglais');
+    panel.englishBody.set('Hello.');
+    expect(await said()).not.toContain('manque');
+  });
+
   it('l’anglais est entier ou absent', async () => {
     const { panel } = await render();
     panel.subject.set(TEXT.subject);

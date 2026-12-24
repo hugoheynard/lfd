@@ -29,6 +29,7 @@ import {
 
 import { NotifyService } from '../../notify.service';
 import { GestureIntents, sentOnce } from '../../shared/gesture-intents';
+import { type Lang, LangSwitch } from '../../shared/lang-switch/lang-switch';
 import { Gesture } from '../data/gesture';
 import { startLabel } from '../data/labels';
 import { TicketingService } from '../data/ticketing.service';
@@ -55,6 +56,7 @@ export interface WriteMessagePanelData {
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
     FoldTextareaComponent,
+    LangSwitch,
   ],
   templateUrl: './write-message-panel.html',
   styleUrl: './write-message-panel.scss',
@@ -75,6 +77,31 @@ export class WriteMessagePanel {
   readonly body = signal('');
   readonly englishSubject = signal('');
   readonly englishBody = signal('');
+  protected readonly langs: readonly Lang[] = ['fr', 'en'];
+  protected readonly lang = signal<Lang>('fr');
+  /** Pas de point sur un message pas encore écrit ; l'anglais est entier ou absent. */
+  protected readonly missing = computed<readonly Lang[]>(() => {
+    const [fr, en] = [
+      written(this.subject(), this.body()),
+      written(this.englishSubject(), this.englishBody()),
+    ];
+    return [
+      ...(fr === 'part' || (fr === 'none' && en !== 'none') ? (['fr'] as const) : []),
+      ...(en === 'part' || (en === 'none' && fr === 'whole') ? (['en'] as const) : []),
+    ];
+  });
+  protected readonly hint = computed(() => {
+    const missing = this.missing();
+    if (missing.includes('fr')) {
+      return 'Il manque l’objet ou le message en français.';
+    }
+    if (!missing.includes('en')) {
+      return undefined;
+    }
+    return written(this.englishSubject(), this.englishBody()) === 'part'
+      ? 'Il manque l’objet ou le message en anglais.'
+      : 'L’anglais manque : tout le monde recevra le français.';
+  });
   /** Avant de partir, le message se relit avec son nombre d'adresses, à la place du formulaire. */
   readonly confirming = signal(false);
   protected readonly audience = signal<FolieEventMessageAudienceView | null>(null);
@@ -193,6 +220,11 @@ export class WriteMessagePanel {
       this.ref.close(true);
     }
   }
+}
+
+function written(subject: string, body: string): 'none' | 'part' | 'whole' {
+  const filled = [subject, body].filter((text) => text.trim() !== '').length;
+  return filled === 0 ? 'none' : filled === 1 ? 'part' : 'whole';
 }
 
 function addressesText(count: number): string {
