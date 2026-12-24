@@ -1,16 +1,16 @@
 # Un onglet apprend qu'une nouvelle version est en ligne
 
-> 🟦 **Un fichier de build absent rend 404, sur les deux fronts** (sur `dev` le
-> 2026-12-24, pas encore en production). Pages répond à toute adresse inconnue
-> par `index.html` en 200 ; pendant une mise en ligne, le navigateur gardait
-> cette page sous le nom d'un `.js`, quatre heures sur `lfd-backoffice.com`, et
-> l'application ne démarrait plus. `functions/_middleware.ts` (règle :
-> `packages/front-ops/src/missing-asset.ts`) rend désormais 404 `no-store` pour
-> les adresses de `public/_routes.json` : `/chunk-*`, `/main-*`, `/styles-*`,
-> `/polyfills-*`, `/worker-*`, `/media/*`. Une page ouverte pendant la bascule
-> peut encore rater son chargement ; un rechargement ordinaire suffit alors. Le
-> back-office se déploie donc depuis son dossier : wrangler embarque le
-> `functions/` du répertoire courant.
+> ✅ **Un fichier de build absent rend 404, sur les deux fronts** (constaté en
+> production le 2026-12-24). Sans cela, Pages répond à toute adresse inconnue par
+> `index.html` en 200 ; pendant une mise en ligne, le navigateur garderait cette
+> page sous le nom d'un `.js`, quatre heures sur `lfd-backoffice.com`, et
+> l'application ne démarrerait plus. `functions/_middleware.ts` (règle :
+> `packages/front-ops/src/missing-asset.ts`) rend 404 `no-store` pour les adresses
+> de `public/_routes.json` : `/chunk-*`, `/main-*`, `/styles-*`, `/polyfills-*`,
+> `/worker-*`, `/media/*`. Une page ouverte pendant la bascule peut encore rater
+> son chargement ; un rechargement ordinaire suffit alors. Le back-office se
+> déploie depuis son dossier : wrangler embarque le `functions/` du répertoire
+> courant.
 
 > 🟡 **Révisé le 2026-11-06** (Hugo : « je voudrais que mes fronts et admin
 > sachent qu'une nouvelle version a été déployée et gèrent le cas pour que le
