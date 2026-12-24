@@ -255,6 +255,7 @@ export function counted(count: number, one: string, many: string): string {
 
 export const guestCountLabel = (count: number): string => counted(count, "convive", "convives");
 export const seatCountLabel = (count: number): string => counted(count, "place", "places");
+export const tableCountLabel = (count: number): string => counted(count, "table", "tables");
 
 export function tablesLabel(numbers: readonly number[]): string {
   return numbers.length === 1 ? `Table ${numbers[0]}` : `Tables ${numbers.join(", ")}`;

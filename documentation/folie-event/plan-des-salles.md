@@ -2,7 +2,9 @@
 
 > 🟨 **Bâti en partie** (2026-12-23) : S0, S1, S2a et S3 ; le reste est un plan. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
-> rectangle avec ses tables. Une soirée part de la copie d'une salle et peut en réunir plusieurs.
+> rectangle décoré. Ses tables sont dans ses **mises en place**
+> ([`plan-mises-en-place.md`](plan-mises-en-place.md)). Une soirée part de la copie d'une salle et
+> peut en réunir plusieurs.
 
 # Partie 1 — En simple
 
@@ -52,7 +54,7 @@ elle reçoit le suivant, et l'écran le dit.
 
 # Partie 2 — La technique
 
-- **Le décor** est une liste rangée avec la salle, comme ses tables, et copiée avec elle
+- **Le décor** est une liste rangée avec la salle, et copiée avec elle
   dans le plan : `kind` (`block`, `zone`, `door`, `exit`), nom, position, dimensions,
   rotation. Une seule règle de validation, partagée par la salle et le plan.
 - **Les avertissements** se calculent à l'écran, avec la géométrie qui existe déjà
@@ -139,7 +141,7 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
 - **Désélectionner** : un clic dans le vide du plan, ou Échap hors d'un glisser.
 - **Annuler et rétablir** : ⌘Z et ⇧⌘Z (Ctrl sous Windows), cent étapes, tant que l'espace
   n'est pas enregistré. **Suppr** retire l'objet choisi.
-- **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables. Elles s'y voient
+- **Le plan d'une soirée** copie ce décor à son ouverture, avec les tables de la mise en place choisie. Elles s'y voient
   et préviennent ; elles ne s'y changent pas. Un plan déjà ouvert n'en a pas.
 
 ### Plusieurs espaces dans une soirée (S3, bâti)
@@ -148,7 +150,7 @@ Dans « Arranger les tables », la bibliothèque montre d'abord les espaces du l
 pas encore dans le plan.
 
 - **Poser** : glisser un espace jusque sur le plan, ou « + », qui le met contre le plus à droite.
-  Il apporte ses tables et son décor. Ses murs s'aimantent à ceux des autres ; deux espaces se
+  Il apporte son décor et les tables de la mise en place choisie. Ses murs s'aimantent à ceux des autres ; deux espaces se
   touchent, ils ne se recouvrent jamais.
 - **Un numéro de table déjà pris** reçoit le premier libre après lui, et l'écran le dit. Les
   tables déjà là gardent le leur : le client et la porte lisent « Table 7, place 3 ».

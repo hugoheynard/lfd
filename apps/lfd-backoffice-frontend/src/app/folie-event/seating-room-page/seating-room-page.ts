@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { SeatingRoomView, SeatingTableModelView } from '@lfd/backoffice-contracts';
+import type { SeatingRoomView } from '@lfd/backoffice-contracts';
 import { type RoomDrawing, RoomEditor } from '@lfd/seating-ui';
 import {
   FoldBackLinkComponent,
@@ -22,6 +22,7 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldTabsComponent,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -29,13 +30,16 @@ import { NotifyService } from '../../notify.service';
 import type { HasPendingChanges } from '../../pim/catalogue/product-form/pending-changes.guard';
 import { Gesture } from '../data/gesture';
 import { SeatingApi, venuePlace } from '../data/seating-api';
+import { SeatingSetups } from '../seating-setups/seating-setups';
 
 type LoadState = 'loading' | 'error' | 'ready';
+type RoomTab = 'structure' | 'mises-en-place';
 
 /**
- * **Une salle** : la dessiner, la corriger, l'archiver. Après chaque geste, réussi
- * ou refusé, la salle est relue ; un dessin refusé reste à l'écran tant que
- * personne d'autre ne l'a changée.
+ * **Un espace** : sa structure, qu'on dessine et qu'on archive, et ses mises en place.
+ * L'onglet est dans l'adresse, et en changer ne perd pas un dessin en cours. Après chaque
+ * geste, réussi ou refusé, l'espace est relu ; un dessin refusé reste à l'écran tant que
+ * personne d'autre ne l'a changé.
  */
 @Component({
   selector: 'app-fe-seating-room-page',
@@ -50,7 +54,9 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    FoldTabsComponent,
     RoomEditor,
+    SeatingSetups,
   ],
   templateUrl: './seating-room-page.html',
   styleUrl: './seating-room-page.scss',
@@ -67,11 +73,11 @@ export class SeatingRoomPage implements HasPendingChanges {
   readonly id = input.required<string>();
   /** Le segment `:roomId` ; absent : une salle neuve. */
   readonly roomId = input<string>();
+  /** `?onglet=mises-en-place` ; absent : la structure. */
+  readonly onglet = input<string>();
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly room = signal<SeatingRoomView | null>(null);
-  /** La bibliothèque du lieu : ce qu'on pose en un clic. */
-  protected readonly models = signal<readonly SeatingTableModelView[]>([]);
   protected readonly rereading = signal(false);
   protected readonly busy = computed(() => this.gesture.busy() || this.rereading());
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
@@ -82,6 +88,14 @@ export class SeatingRoomPage implements HasPendingChanges {
     return this.permissions.can('folie_event_programme:read') ? venue : [...venue, 'salles'];
   });
   protected readonly archived = computed(() => this.room()?.archived ?? false);
+  protected readonly tabs: readonly { readonly key: RoomTab; readonly label: string }[] = [
+    { key: 'structure', label: 'La structure' },
+    { key: 'mises-en-place', label: 'Mises en place' },
+  ];
+  /** Un espace neuf n'a que sa structure : une mise en place se pose dans un espace qui existe. */
+  protected readonly tab = computed<RoomTab>(() =>
+    this.room() !== null && this.onglet() === 'mises-en-place' ? 'mises-en-place' : 'structure',
+  );
   protected readonly editable = computed(() => this.canWrite() && !this.archived());
 
   private readonly editor = viewChild(RoomEditor);
@@ -105,12 +119,15 @@ export class SeatingRoomPage implements HasPendingChanges {
     effect(() => this.refusal()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     effect(() => this.leaving()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     effect(() => {
-      const place = this.id();
-      untracked(() => void this.loadModels(place));
-    });
-    effect(() => {
       const roomId = this.roomId();
       untracked(() => void this.load(roomId));
+    });
+  }
+
+  async showTab(tab: RoomTab): Promise<void> {
+    await this.router.navigate([], {
+      queryParams: { onglet: tab === 'structure' ? null : tab },
+      replaceUrl: true,
     });
   }
 
@@ -143,19 +160,6 @@ export class SeatingRoomPage implements HasPendingChanges {
       this.state.set('ready');
     } catch {
       this.state.set('error');
-    }
-  }
-
-  /** Une bibliothèque illisible n'empêche pas de poser une table ordinaire : on le dit. */
-  private async loadModels(venueId: string): Promise<void> {
-    if (!this.canWrite()) {
-      return;
-    }
-    try {
-      const models = await this.api.tableModels(venuePlace(venueId));
-      this.models.set(models.filter(({ archived }) => !archived));
-    } catch (error) {
-      this.notify.error(error, 'La bibliothèque de tables n’a pas pu être lue.');
     }
   }
 
@@ -201,7 +205,7 @@ export class SeatingRoomPage implements HasPendingChanges {
     }
   }
 
-  private async reread(): Promise<void> {
+  async reread(): Promise<void> {
     const roomId = this.roomId();
     if (roomId === undefined) {
       return;

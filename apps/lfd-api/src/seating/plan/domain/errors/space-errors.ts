@@ -19,6 +19,35 @@ export class SpaceAlreadyPlacedError extends BusinessError {
   }
 }
 
+/** Une mise en place se pose dans SON espace : sans lui, elle n'a pas de sol. */
+export class SetupWithoutSpaceError extends DomainError {
+  constructor() {
+    super(
+      "seating.space.setup_without_room",
+      "Une mise en place va avec son espace : choisissez l'espace d'abord, ou commencez sans table.",
+    );
+  }
+}
+
+export class BareSpaceError extends BusinessError {
+  constructor() {
+    super(
+      "seating.space.bare",
+      "Cet espace a été dessiné vide : il n'a pas de mise en place à choisir. Posez ses tables une à une.",
+    );
+  }
+}
+
+/** L'espace du plan est une copie : celui du lieu a pu grandir depuis. */
+export class SetupOutsideSpaceError extends BusinessError {
+  constructor(name: string) {
+    super(
+      "seating.space.setup_outside",
+      `La mise en place « ${name} » ne tient pas dans cet espace, copié avant que ses dimensions ne changent : choisissez-en une autre, ou retirez l'espace du plan et posez-le à nouveau.`,
+    );
+  }
+}
+
 export class SpacesOverlapError extends BusinessError {
   constructor(name: string, other: string) {
     super(

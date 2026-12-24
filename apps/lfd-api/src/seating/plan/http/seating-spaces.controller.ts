@@ -7,12 +7,15 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AddSeatingSpaceCommand } from "../application/add-space.js";
+import { LayOutSeatingSpaceCommand } from "../application/lay-out-space.js";
 import { MoveSeatingSpaceCommand } from "../application/move-space.js";
 import { RemoveSeatingSpaceCommand } from "../application/remove-space.js";
 import {
   addSpaceSchema,
+  layOutSpaceSchema,
   moveSpaceSchema,
   type AddSpaceBody,
+  type LayOutSpaceBody,
   type MoveSpaceBody,
 } from "./plan-payloads.js";
 
@@ -48,6 +51,21 @@ export class SeatingSpacesController {
   ): Promise<void> {
     await this.commands.execute<MoveSeatingSpaceCommand, void>(
       new MoveSeatingSpaceCommand({ subject: { type, id }, staffUserId }, number, body),
+    );
+  }
+
+  @Put(":number/setup")
+  @HttpCode(204)
+  @Idempotent("pose des valeurs : rejoué, la mise en place est déjà là et rien ne s'écrit")
+  async layOut(
+    @Param("type") type: string,
+    @Param("id") id: string,
+    @Param("number", ParseIntPipe) number: number,
+    @Body(new ZodBody(layOutSpaceSchema)) body: LayOutSpaceBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<LayOutSeatingSpaceCommand, void>(
+      new LayOutSeatingSpaceCommand({ subject: { type, id }, staffUserId }, number, body),
     );
   }
 

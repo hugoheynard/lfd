@@ -179,7 +179,22 @@ export interface SeatingRoomView {
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
   readonly blocks: readonly SeatingBlock[];
+  /** Ses mises en place en service, par nom. */
+  readonly setups: readonly SeatingRoomSetupView[];
+  readonly archived: boolean;
+  readonly version: number;
+}
+
+/** Une mise en place, telle que son espace la montre. */
+export interface SeatingRoomSetupView {
+  readonly id: string;
+  readonly name: string;
   readonly tables: readonly SeatingTableLayout[];
+}
+
+/** **Une mise en place** : des tables posées dans un espace, à copier dans une soirée. */
+export interface SeatingSetupView extends SeatingRoomSetupView {
+  readonly roomId: string;
   readonly archived: boolean;
   readonly version: number;
 }
@@ -239,6 +254,8 @@ export interface SeatingPlanSpaceView {
   /** Vide : l'écran dit « Espace » et son numéro. */
   readonly name: string;
   readonly roomId: string | null;
+  /** La mise en place copiée ; `null` : aucune, ou un plan ouvert avant qu'on le garde. */
+  readonly setupId: string | null;
   readonly xCm: number;
   readonly yCm: number;
   readonly widthCm: number;
@@ -332,14 +349,22 @@ export interface DrawSeatingRoomPayload {
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
   readonly blocks: readonly SeatingBlock[];
-  readonly tables: readonly SeatingTableLayout[];
 }
 
 export interface CorrectSeatingRoomPayload extends Omit<DrawSeatingRoomPayload, "place"> {
   readonly version: number;
 }
 
-/** Archiver ou restaurer une salle, ou un modèle de table : la version que l'écran a vue. */
+export interface DrawSeatingSetupPayload {
+  readonly name: string;
+  readonly tables: readonly SeatingTableLayout[];
+}
+
+export interface CorrectSeatingSetupPayload extends DrawSeatingSetupPayload {
+  readonly version: number;
+}
+
+/** Archiver ou restaurer une salle, une mise en place, ou un modèle de table : la version que l'écran a vue. */
 export interface ArchiveSeatingRoomPayload {
   readonly version: number;
 }
@@ -347,6 +372,8 @@ export interface ArchiveSeatingRoomPayload {
 /** Ouvre le plan d'un sujet : la copie d'une salle, ou une salle vide. */
 export interface OpenSeatingPlanPayload {
   readonly roomId: string | null;
+  /** La mise en place de cet espace ; `null` : sans table. */
+  readonly setupId: string | null;
   /** Lues seulement sans salle. */
   readonly widthCm: number;
   readonly lengthCm: number;
@@ -356,8 +383,15 @@ export interface OpenSeatingPlanPayload {
 /** Pose un autre espace du lieu dans le plan, avec ses tables ; son coin en haut à gauche. */
 export interface AddSeatingSpacePayload {
   readonly roomId: string;
+  /** La mise en place de cet espace ; `null` : sans table. */
+  readonly setupId: string | null;
   readonly xCm: number;
   readonly yCm: number;
+}
+
+/** Remplace les tables d'un espace du plan, si personne n'y est assis ; `null` : sans table. */
+export interface LayOutSeatingSpacePayload {
+  readonly setupId: string | null;
 }
 
 /** Déplace un espace, ses tables et leurs convives. */

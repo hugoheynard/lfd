@@ -29,7 +29,7 @@
       <fold-empty-state
         tone="alert"
         title="Impossible d’ouvrir cet espace"
-        subtitle="Elle n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
+        subtitle="Il n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
       >
         <button foldButton (click)="load()">Réessayer</button>
       </fold-empty-state>
@@ -50,20 +50,42 @@
             pour les abandonner.
           </fold-callout>
         }
+        @if (room() !== null) {
+          <fold-tabs
+            direction="horizontal"
+            size="compact"
+            [tabs]="tabs"
+            [activeKey]="tab()"
+            (activeKeyChange)="showTab($event)"
+          />
+        }
+        <!-- Cachée plutôt que retirée : un dessin en cours survit au changement d'onglet. Elle ne
+             se modifie plus alors, sans quoi ⌘Z et Suppr y agiraient sans qu'on le voie. -->
         <lfd-room-editor
+          [hidden]="tab() !== 'structure'"
           [room]="room()"
-          [models]="models()"
-          [editable]="editable()"
+          [setups]="room()?.setups ?? []"
+          [editable]="editable() && tab() === 'structure'"
           [busy]="busy()"
           (saved)="save($event)"
         />
-        @if (room() !== null && editable()) {
+        @if (room(); as held) {
+          @if (tab() === 'mises-en-place') {
+            <app-fe-seating-setups
+              [venueId]="id()"
+              [roomId]="held.id"
+              [editable]="editable()"
+              (changed)="reread()"
+            />
+          }
+        }
+        @if (room() !== null && editable() && tab() === 'structure') {
           <fold-danger-zone
             appearance="section"
             intent="warning"
             title="Archiver"
             actionLabel="Archiver"
-            message="Elle ne se choisit plus pour une nouvelle soirée. Les plans déjà ouverts ne changent pas. On peut la remettre en service."
+            message="Il ne se choisit plus pour une nouvelle soirée. Les plans déjà ouverts ne changent pas. On peut le remettre en service."
             (confirmed)="move('archive')"
           />
         }

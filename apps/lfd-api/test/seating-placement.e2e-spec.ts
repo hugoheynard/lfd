@@ -92,7 +92,13 @@ describe("dessiner, ouvrir, placer, déplacer", () => {
   });
 
   it("deux ouvertures simultanées n'ouvrent qu'un plan", async () => {
-    const opening = { roomId: null, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] };
+    const opening = {
+      roomId: null,
+      setupId: null,
+      widthCm: 500,
+      lengthCm: 500,
+      seatedCategoryIds: [],
+    };
     const open = () =>
       ctx.asSub(ADMIN).post(planPath(event.sessionId)).set(INTENT_KEY, freshIntent()).send(opening);
     const answers = await Promise.all([open(), open()]);

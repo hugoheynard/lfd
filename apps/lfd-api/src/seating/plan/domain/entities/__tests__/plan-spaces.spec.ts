@@ -1,10 +1,14 @@
 import { table } from "../../../../shared/domain/__tests__/tables.fixture.js";
 import { InvalidTableError } from "../../../../shared/domain/layout-errors.js";
 import { TableOccupiedError } from "../../errors/plan-errors.js";
+import { SeatingSetupNotFoundError } from "../../../../setup/domain/errors/setup-errors.js";
 import {
+  BareSpaceError,
   InvalidSpaceSpotError,
   LastSpaceError,
   PlanSpaceNotFoundError,
+  SetupOutsideSpaceError,
+  SetupWithoutSpaceError,
   SpaceAlreadyPlacedError,
   SpacesOverlapError,
   TooManySpacesError,
@@ -13,7 +17,14 @@ import { SeatingPlan } from "../seating-plan.js";
 import { booking, seated, snapshot, SPACE } from "./plan.fixture.js";
 
 /** Un second espace de 6 m sur 4 m ; le premier, de 10 m sur 10 m, est à l'origine. */
-const TERRACE = { ...SPACE, name: "Terrasse", roomId: "r2", widthCm: 600, lengthCm: 400 };
+const TERRACE = {
+  ...SPACE,
+  name: "Terrasse",
+  roomId: "r2",
+  setupId: null,
+  widthCm: 600,
+  lengthCm: 400,
+};
 const beside = { ...TERRACE, xCm: 1_000, yCm: 0 };
 
 const load = (over = {}) => SeatingPlan.rehydrate(snapshot(over), [booking("a", 2)]);
@@ -41,6 +52,16 @@ describe("poser un espace", () => {
       })),
     );
     expect(tables.map(({ number }) => number)).toEqual([11, 12, 10]);
+  });
+
+  /** Régression : sur le mur commun, elle était à l'espace voisin et se posait en double. */
+  it("une table au mur commun reste à l'espace qui l'apporte, et part avec sa mise en place", () => {
+    const plan = load();
+    const onWall = { id: "n1", ...table({ number: 20, xCm: 0, yCm: 200 }) };
+    plan.addSpace(beside, [onWall]);
+    expect(spotsOf(plan)[20]).toEqual([1_001, 200]);
+    plan.layOut(2, { setup: null, tables: [] });
+    expect(plan.tables.map(({ number }) => number)).toEqual([7, 8, 9]);
   });
 
   it("à gauche du premier, son coin est négatif et rien d'autre ne bouge", () => {
@@ -78,6 +99,76 @@ describe("poser un espace", () => {
     expect(() => load({ spaces }).addSpace({ ...beside, yCm: 5_000 }, [])).toThrow(
       TooManySpacesError,
     );
+  });
+});
+
+describe("la mise en place d'un espace", () => {
+  const CABARET = { id: "cabaret", roomId: "r2", name: "Cabaret" };
+  const copy = (...numbers: readonly number[]) => ({
+    setup: CABARET,
+    tables: numbers.map((number) => ({
+      id: `c${String(number)}`,
+      ...table({ number, xCm: 300, yCm: 200 }),
+    })),
+  });
+  /** Une Terrasse avec une table 20, à côté de la Grande salle et de ses tables 7, 8 et 9. */
+  const terraced = () => {
+    const plan = load();
+    plan.addSpace(beside, [{ id: "n1", ...table({ number: 20, xCm: 300, yCm: 200 }) }]);
+    return plan;
+  };
+  const setupsOf = (plan: SeatingPlan) => plan.floor.spaces.map(({ setupId }) => setupId);
+
+  it("remplace ses tables et elles seules, un numéro pris renuméroté", () => {
+    const plan = terraced();
+    expect(plan.layOut(2, copy(7, 20))).toMatchObject({
+      roomId: "r2",
+      tables: [
+        { id: "c7", number: 10, xCm: 1_300 },
+        { id: "c20", number: 20 },
+      ],
+    });
+    expect(plan.tables.map(({ id }) => id)).toEqual(["t7", "t8", "t9", "c7", "c20"]);
+    expect(setupsOf(plan)).toEqual(["dinner", "cabaret"]);
+  });
+
+  it("déjà posée, rien ne change ; sans table, l'espace se vide", () => {
+    const plan = terraced();
+    plan.layOut(2, copy(7));
+    const before = plan.toPersistence();
+    const again = copy(7).tables.map((held) => ({ ...held, id: "neuf" }));
+    expect(plan.layOut(2, { setup: CABARET, tables: again })).toBeNull();
+    expect(plan.toPersistence()).toEqual(before);
+    expect(plan.layOut(2, { setup: null, tables: [] })).toEqual({ roomId: "r2", tables: [] });
+    expect(plan.tables.map(({ number }) => number)).toEqual([7, 8, 9]);
+    expect(setupsOf(plan)).toEqual(["dinner", null]);
+  });
+
+  it("ne change pas sous quelqu'un ; assis ailleurs, il ne gêne pas", () => {
+    const plan = load({ assignments: seated({ a1: "t7#1" }) });
+    plan.addSpace(beside, []);
+    const before = plan.toPersistence();
+    expect(() => plan.layOut(1, { setup: null, tables: [] })).toThrow(TableOccupiedError);
+    expect(plan.toPersistence()).toEqual(before);
+    expect(plan.layOut(2, copy(30))).not.toBeNull();
+    expect(plan.seatOf("a1")).toEqual({ tableId: "t7", seatNumber: 1 });
+  });
+
+  it("refuse celle d'un autre espace, ou qui ne tient plus dans celui du plan", () => {
+    const plan = terraced();
+    expect(() => plan.layOut(1, copy(30))).toThrow(SeatingSetupNotFoundError);
+    const wide = [{ id: "c1", ...table({ number: 30, xCm: 601, yCm: 200 }) }];
+    expect(() => plan.layOut(2, { setup: CABARET, tables: wide })).toThrow(SetupOutsideSpaceError);
+    expect(() => plan.layOut(9, copy(30))).toThrow(PlanSpaceNotFoundError);
+  });
+
+  it("un espace dessiné vide n'en a pas", () => {
+    const plan = load();
+    expect(() => plan.addSpace({ ...beside, roomId: null, setupId: "cabaret" }, [])).toThrow(
+      SetupWithoutSpaceError,
+    );
+    plan.addSpace({ ...beside, roomId: null }, []);
+    expect(() => plan.layOut(2, copy(30))).toThrow(BareSpaceError);
   });
 });
 

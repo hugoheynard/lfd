@@ -76,11 +76,12 @@ function readSpaces(value: unknown): readonly PlanSpace[] {
   if (!Array.isArray(value) || value.length === 0 || !value.every(isJsonRecord)) {
     throw new CorruptedRecordError(SPACES);
   }
-  return value.map(({ number, name, roomId, xCm, yCm, widthCm, lengthCm, ...decor }) => {
+  return value.map(({ number, name, roomId, setupId, xCm, yCm, widthCm, lengthCm, ...decor }) => {
     if (
       typeof number !== "number" ||
       typeof name !== "string" ||
       (roomId !== null && typeof roomId !== "string") ||
+      (setupId !== null && typeof setupId !== "string") ||
       typeof xCm !== "number" ||
       typeof yCm !== "number" ||
       typeof widthCm !== "number" ||
@@ -92,6 +93,7 @@ function readSpaces(value: unknown): readonly PlanSpace[] {
       number,
       name,
       roomId,
+      setupId,
       xCm,
       yCm,
       widthCm,

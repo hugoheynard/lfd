@@ -160,6 +160,22 @@ export const folieEventRoutes: Routes = [
       import('./seating-room-page/seating-room-page').then((m) => m.SeatingRoomPage),
   },
   {
+    path: 'lieux/:id/salles/:roomId/mises-en-place/nouvelle',
+    canActivate: [SEATING_WRITE],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Nouvelle mise en place — Folie Events',
+    loadComponent: () =>
+      import('./seating-setup-page/seating-setup-page').then((m) => m.SeatingSetupPage),
+  },
+  {
+    path: 'lieux/:id/salles/:roomId/mises-en-place/:setupId',
+    canActivate: [SEATING_READ],
+    canDeactivate: [pendingChangesGuard],
+    title: 'Mise en place — Folie Events',
+    loadComponent: () =>
+      import('./seating-setup-page/seating-setup-page').then((m) => m.SeatingSetupPage),
+  },
+  {
     path: 'themes',
     canActivate: [PROGRAMME_READ],
     title: 'Thèmes — Folie Events',

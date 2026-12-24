@@ -192,7 +192,7 @@ describe("d'un report", () => {
       .asSub(ADMIN)
       .post(planPath(next))
       .set(INTENT_KEY, freshIntent())
-      .send({ roomId: null, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] })
+      .send({ roomId: null, setupId: null, widthCm: 500, lengthCm: 500, seatedCategoryIds: [] })
       .expect(409);
     expect(refused.body).toMatchObject({ code: "seating.plan.rescheduled_to_carry" });
     await carry(ctx, next, event.sessionId).expect(204);
@@ -258,7 +258,8 @@ describe("d'un report", () => {
 describe("d'une autre date du même rendez-vous", () => {
   it("les tables et les réglages ; les tarifs de l'autre date sont écartés", async () => {
     const [thursday, next] = await twoThursdays();
-    await openedPlan(ctx, thursday, [table(3, 6), table(5, 4)]);
+    const opened = await openedPlan(ctx, thursday, [table(3, 6), table(5, 4)]);
+    expect(opened.spaces).toMatchObject([{ setupId: expect.any(String) as string }]);
     await serveMeal(ctx, thursday);
     const { sources } = await lookup(next.sessionId);
     expect(sources).toMatchObject([
@@ -266,6 +267,7 @@ describe("d'une autre date du même rendez-vous", () => {
     ]);
     await carry(ctx, next.sessionId, thursday.sessionId).expect(204);
     expect(await planOf(ctx, next.sessionId)).toMatchObject({
+      spaces: opened.spaces,
       servesMeal: true,
       seatedCategoryIds: [],
       parties: [],

@@ -349,7 +349,9 @@ function solidSpans(space: FloorSpace, wall: SeatingWall): readonly Span[] {
 /** Un espace du lieu, tel qu'il se poserait ici ; le serveur lui donnera son vrai numéro. */
 export function comingSpace(
   { id, name, widthCm, lengthCm, doors, partitions, blocks }: SeatingRoomView,
+  setupId: string | null,
   at: FloorPoint,
 ): FloorSpace {
-  return { number: 0, name, roomId: id, ...at, widthCm, lengthCm, doors, partitions, blocks };
+  const decor = { doors, partitions, blocks };
+  return { number: 0, name, roomId: id, setupId, ...at, widthCm, lengthCm, ...decor };
 }

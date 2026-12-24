@@ -11,6 +11,16 @@
       [value]="roomId()"
       (selectionChange)="roomId.set($event)"
     />
+    @if (!startsEmpty()) {
+      <fold-listbox
+        label="Mise en place"
+        placeholder="Choisissez les tables de la soirée"
+        [options]="setupOptions()"
+        [value]="setupId()"
+        (selectionChange)="setupId.set($event)"
+        data-setup
+      />
+    }
     @if (startsEmpty()) {
       <div class="size">
         <fold-number-input

@@ -4,10 +4,9 @@ import { checkedDoors, sameDoors, type DecoratedFloor } from "../../../shared/do
 import { checkedPartitions, samePartitions } from "../../../shared/domain/partitions.js";
 import { StaleSeatingVersionError } from "../../../shared/domain/layout-errors.js";
 import {
-  assertTableSet,
+  areOnFloor,
   checkedFloor,
-  checkedTable,
-  sameLayout,
+  type Floor,
   type TableLayout,
 } from "../../../shared/domain/table-layout.js";
 import {
@@ -15,11 +14,34 @@ import {
   InvalidRoomAttendanceError,
   InvalidRoomNameError,
 } from "../errors/room-errors.js";
+import {
+  ArchivedSetupError,
+  SeatingSetupNotFoundError,
+  SetupOutsideRoomError,
+  SetupsLeftOutsideError,
+} from "../../../setup/domain/errors/setup-errors.js";
 
 export interface RoomDrawing extends DecoratedFloor {
   readonly name: string;
   /** Combien de personnes y tiennent en même temps ; `null` : pas encore dit. */
   readonly maxAttendance: number | null;
+}
+
+/** Ce que l'espace regarde d'une mise en place : son nom et ses tables. */
+export interface LaidTables {
+  readonly name: string;
+  readonly tables: readonly TableLayout[];
+}
+
+/** Une mise en place à copier avec l'espace. */
+export interface SetupToCopy extends LaidTables {
+  readonly roomId: string;
+  readonly archivedAt: Date | null;
+}
+
+/** L'espace et les tables d'une de ses mises en place, tels qu'un plan les copie. */
+export interface LaidOutRoom {
+  readonly drawing: RoomDrawing;
   readonly tables: readonly TableLayout[];
 }
 
@@ -46,16 +68,13 @@ function checked(drawing: RoomDrawing): RoomDrawing {
   const partitions = checkedPartitions(drawing.partitions, floor);
   const blocks = checkedBlocks(drawing.blocks, floor);
   const doors = checkedDoors(drawing.doors, floor, partitions);
-  assertTableSet(drawing.tables);
-  const tables = drawing.tables
-    .map((table) => checkedTable(table, floor))
-    .sort((a, b) => a.number - b.number);
-  return { name, maxAttendance, ...floor, partitions, blocks, doors, tables };
+  return { name, maxAttendance, ...floor, partitions, blocks, doors };
 }
 
 /**
- * **Une salle**, d'un seul lieu et pour toujours. Elle sert de modèle : un plan
- * en prend une copie, donc la corriger ne bouge aucune soirée déjà ouverte.
+ * **Une salle**, d'un seul lieu et pour toujours : ses murs et son décor. Ses tables
+ * sont dans ses mises en place (`SeatingSetup`). Un plan en prend une copie, donc la
+ * corriger ne bouge aucune soirée déjà ouverte.
  */
 export class SeatingRoom {
   private constructor(
@@ -79,23 +98,59 @@ export class SeatingRoom {
   }
 
   /**
-   * Le dessin qu'un plan copie.
+   * Le sol où poser une mise en place.
    *
-   * @throws {ArchivedRoomError} une salle retirée du choix n'ouvre plus de plan.
+   * @throws {ArchivedRoomError}
    */
-  drawingToCopy(): RoomDrawing {
+  floorToLayOut(): Floor {
     this.refuseIfArchived();
-    return this.current;
+    return { widthCm: this.current.widthCm, lengthCm: this.current.lengthCm };
   }
 
-  /** `false` : elle disait déjà cela. */
-  correct(drawing: RoomDrawing, seenVersion: number): boolean {
+  /**
+   * Ce qu'un plan copie. Les deux sont lus sans verrou : le sol se revérifie ici, au cas
+   * où l'un aurait changé entre les deux lectures.
+   *
+   * @param setup `null` : sans table.
+   * @throws {ArchivedRoomError} une salle retirée du choix n'ouvre plus de plan.
+   * @throws {SeatingSetupNotFoundError} elle est d'un autre espace.
+   * @throws {ArchivedSetupError}
+   * @throws {SetupOutsideRoomError}
+   */
+  copyWith(setup: SetupToCopy | null): LaidOutRoom {
+    this.refuseIfArchived();
+    if (setup === null) {
+      return { drawing: this.current, tables: [] };
+    }
+    if (setup.roomId !== this.id) {
+      throw new SeatingSetupNotFoundError();
+    }
+    if (setup.archivedAt !== null) {
+      throw new ArchivedSetupError(setup.name);
+    }
+    if (!areOnFloor(setup.tables, this.current)) {
+      throw new SetupOutsideRoomError(setup.name);
+    }
+    return { drawing: this.current, tables: setup.tables };
+  }
+
+  /**
+   * `false` : elle disait déjà cela.
+   *
+   * @param setups ses mises en place en service, lues une fois l'espace verrouillé.
+   * @throws {SetupsLeftOutsideError} des tables se retrouveraient hors du sol.
+   */
+  correct(drawing: RoomDrawing, seenVersion: number, setups: readonly LaidTables[]): boolean {
     const next = checked(drawing);
     if (sameDrawing(this.current, next)) {
       return false;
     }
     this.assertSeen(seenVersion);
     this.refuseIfArchived();
+    const outside = setups.filter(({ tables }) => !areOnFloor(tables, next));
+    if (outside.length > 0) {
+      throw new SetupsLeftOutsideError(outside.map(({ name }) => name));
+    }
     this.current = next;
     this.version += 1;
     return true;
@@ -154,11 +209,6 @@ function sameDrawing(a: RoomDrawing, b: RoomDrawing): boolean {
     a.lengthCm === b.lengthCm &&
     samePartitions(a.partitions, b.partitions) &&
     sameBlocks(a.blocks, b.blocks) &&
-    sameDoors(a.doors, b.doors) &&
-    a.tables.length === b.tables.length &&
-    a.tables.every((table, index) => {
-      const other = b.tables[index];
-      return other !== undefined && sameLayout(table, other);
-    })
+    sameDoors(a.doors, b.doors)
   );
 }

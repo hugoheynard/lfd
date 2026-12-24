@@ -1,31 +1,22 @@
 <div class="designer" [class.with-shelf]="editable()">
   @if (editable()) {
   <section class="shelf" aria-label="Bibliothèque">
-    @if (roomShelf().length > 0) {
+    @if (spaceShelves().length > 0) {
     <fold-element-title variant="title" title="Espaces" />
+    @for (shelf of spaceShelves(); track shelf.room.id) {
+    <fold-element-title [title]="shelf.room.name" [subtitle]="shelf.size" />
     <lfd-element-library
-      label="Espaces du lieu à glisser dans le plan"
-      [items]="roomShelf()"
+      [label]="'Mises en place de « ' + shelf.room.name + ' » à glisser dans le plan'"
+      [items]="shelf.items"
       [landing]="spacePreview() !== null"
       [disabled]="!canAct()"
       (carried)="aimSpace($event)"
       (dropped)="dropSpace($event)"
       (cancelled)="cancelSpace()"
       (added)="addSpace($event)"
+      [attr.data-space-shelf]="shelf.room.id"
     />
-    }
-    <fold-element-title variant="title" title="Tables" />
-    <lfd-element-library
-      label="Tables à glisser dans l’espace"
-      [items]="tableShelf()"
-      [landing]="landing()"
-      [disabled]="!canAct()"
-      (carried)="aimTable($event)"
-      (dropped)="dropTable($event)"
-      (cancelled)="clearPreview()"
-      (added)="addTable($event)"
-    />
-    @if (decorates()) {
+    } } @if (decorates()) {
     <fold-element-title variant="title" title="Éléments" />
     <lfd-element-library
       label="Éléments à glisser dans l’espace"
@@ -36,6 +27,18 @@
       (dropped)="drop($event)"
       (cancelled)="clearPreview()"
       (added)="addElement($event)"
+    />
+    } @else {
+    <fold-element-title variant="title" title="Tables" />
+    <lfd-element-library
+      label="Tables à glisser dans l’espace"
+      [items]="tableShelf()"
+      [landing]="landing()"
+      [disabled]="!canAct()"
+      (carried)="aimTable($event)"
+      (dropped)="dropTable($event)"
+      (cancelled)="clearPreview()"
+      (added)="addTable($event)"
     />
     }
   </section>
@@ -52,6 +55,7 @@
       (spaceSelected)="selectSpace($event)"
       (spaceMoved)="moveSpace($event)"
       [tables]="tables()"
+      [shadow]="shadow()"
       [editable]="canAct()"
       [selectedKey]="selectedKey()"
       [flagged]="flagged()"
@@ -89,13 +93,15 @@
     >
     }
     <p class="hint">
-      {{ tables().length }} {{ tables().length > 1 ? "tables" : "table" }}, {{ seatCount() }} {{
-      seatCount() > 1 ? "places" : "place" }}. @if (editable()) { Glissez un élément de la
-      bibliothèque jusque sur le plan. Glissez une table pour la déplacer, avec Alt pour en poser
-      une copie ; au doigt, un appui long la duplique. Près d’un alignement, elle s’y pose ; ⌘ ou
-      Ctrl tenu coupe l’aimant. Cliquez une chaise pour la désactiver. Au clavier : choisissez une
-      table, puis les flèches{{ live() ? " ; Suppr la retire" : "" }}. @if (spaces().length > 0) {
-      Glissez un espace par son étiquette : ses tables et leurs convives le suivent. } }
+      @if (decorates()) { @if (editable()) { Glissez un élément de la bibliothèque jusque sur le
+      plan. Près d’un alignement, il s’y pose ; ⌘ ou Ctrl tenu coupe l’aimant. Au clavier :
+      choisissez un élément, puis les flèches ; Suppr le retire. } } @else { {{ tally() }} @if
+      (editable()) { Glissez un élément de la bibliothèque jusque sur le plan. Glissez une table
+      pour la déplacer, avec Alt pour en poser une copie ; au doigt, un appui long la duplique. Près
+      d’un alignement, elle s’y pose ; ⌘ ou Ctrl tenu coupe l’aimant. Cliquez une chaise pour la
+      désactiver. Au clavier : choisissez une table, puis les flèches{{ live() ? " ; Suppr la
+      retire" : "" }}. @if (spaces().length > 0) { Glissez un espace par son étiquette : ses tables
+      et leurs convives le suivent. } } }
     </p>
   </div>
   <section class="settings" aria-label="Réglages de l’objet choisi">
@@ -170,7 +176,16 @@
     } } @else if (space(); as held) {
     <fold-element-title variant="title" [title]="held.name" />
     <p class="hint">{{ held.about }}</p>
-    @if (editable() && spaces().length > 1) {
+    @if (editable() && held.room !== null) {
+    <lfd-space-setup
+      [space]="held.space"
+      [room]="held.room"
+      [tableCount]="held.tableCount"
+      [occupied]="held.occupied"
+      [busy]="busy()"
+      (laidOut)="layOutSpace(held.space.number, $event)"
+    />
+    } @if (editable() && spaces().length > 1) {
     <p class="hint">Le retirer emporte ses tables ; personne ne doit y être assis.</p>
     <div class="actions">
       <fold-inline-confirm
@@ -267,8 +282,8 @@
     </div>
     } } @else {
     <p class="hint">
-      Choisissez une table{{ decorates() ? " ou un élément" : spaces().length > 0 ? " ou un espace"
-      : "" }} pour voir ses réglages.
+      Choisissez {{ decorates() ? "un élément" : spaces().length > 0 ? "une table ou un espace" :
+      "une table" }} pour voir ses réglages.
     </p>
     }
   </section>

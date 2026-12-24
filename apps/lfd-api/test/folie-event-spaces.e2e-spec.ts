@@ -51,7 +51,6 @@ async function space(venueId: string, name: string, maxAttendance: number | null
       blocks: [],
       widthCm: 1_000,
       lengthCm: 1_000,
-      tables: [],
     })
     .expect(201);
   return jsonBody<{ id: string }>(response).id;

@@ -6,7 +6,7 @@ import { RoomEditor } from '@lfd/seating-ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { notifyDouble, permissions, refusal, settle } from '../__tests__/fixtures';
-import { layout, room, tableModel } from '../__tests__/seating-fixtures';
+import { room, setup } from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
 import { SeatingRoomPage } from './seating-room-page';
 
@@ -19,13 +19,13 @@ const DRAWING = {
   doors: [],
   partitions: [],
   blocks: [],
-  tables: [layout(1)],
 };
 
 async function render(roomId: string | undefined, granted = WRITE, held = room()) {
   const api = {
     room: vi.fn(async (_id: string) => held),
-    tableModels: vi.fn(async () => [tableModel()]),
+    setups: vi.fn(async () => [setup()]),
+    moveSetup: vi.fn(async () => undefined),
     drawRoom: vi.fn(async () => ({ id: 'room_9' })),
     correctRoom: vi.fn(async () => undefined),
     moveRoom: vi.fn(async () => undefined),
@@ -115,6 +115,48 @@ describe('SeatingRoomPage', () => {
     editor.set({ name: 'Orangerie' });
     await page.save(DRAWING);
     expect(page.canLeave()).toBe(true);
+  });
+
+  it('un espace neuf n’a pas encore d’onglets', async () => {
+    const { root } = await render(undefined);
+    expect(root.querySelector('fold-tabs')).toBeNull();
+  });
+
+  it('changer d’onglet garde le dessin en cours, que ⌘Z ne touche plus', async () => {
+    const { fixture, page, root, navigate } = await render('room_1');
+    const editor = fixture.debugElement.query(By.directive(RoomEditor))
+      .componentInstance as RoomEditor;
+    editor.set({ name: 'Autre nom' });
+    await page.showTab('mises-en-place');
+    expect(navigate).toHaveBeenCalledWith([], {
+      queryParams: { onglet: 'mises-en-place' },
+      replaceUrl: true,
+    });
+    fixture.componentRef.setInput('onglet', 'mises-en-place');
+    await fixture.whenStable();
+    expect(root.querySelector('app-fe-seating-setups')).not.toBeNull();
+    expect(root.querySelector('lfd-room-editor')?.hasAttribute('hidden')).toBe(true);
+    expect(root.querySelector('fold-danger-zone')).toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true }));
+    expect(editor.draft().name).toBe('Autre nom');
+    expect(page.canLeave()).toBe(false);
+    fixture.componentRef.setInput('onglet', undefined);
+    await fixture.whenStable();
+    expect(editor.draft().name).toBe('Autre nom');
+    expect(root.querySelector('lfd-room-editor')?.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('archiver une mise en place relit l’espace, qui la montrait', async () => {
+    const { fixture, root, api } = await render('room_1');
+    fixture.componentRef.setInput('onglet', 'mises-en-place');
+    await fixture.whenStable();
+    await settle();
+    await fixture.whenStable();
+    api.room.mockClear();
+    root.querySelector<HTMLElement>('[data-archive]')?.click();
+    await settle();
+    expect(api.moveSetup).toHaveBeenCalledExactlyOnceWith('setup_1', 'archive', 5);
+    expect(api.room).toHaveBeenCalledExactlyOnceWith('room_1');
   });
 
   it('en lecture seule, ni enregistrer ni archiver', async () => {

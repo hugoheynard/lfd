@@ -84,13 +84,7 @@ export class VenueSpaces {
       numeric: true,
       value: (row) => row.maxAttendance ?? 'À saisir',
     },
-    { key: 'tables', label: 'Tables', numeric: true, value: (row) => row.tables.length },
-    {
-      key: 'seats',
-      label: 'Places',
-      numeric: true,
-      value: (row) => row.tables.reduce((sum, { seats }) => sum + seats, 0),
-    },
+    { key: 'setups', label: 'Mises en place', numeric: true, value: (row) => row.setups.length },
   ];
 
   constructor() {

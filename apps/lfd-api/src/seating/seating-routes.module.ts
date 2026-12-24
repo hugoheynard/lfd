@@ -44,6 +44,7 @@ import { PlaceSeatingBookingsHandler } from "./plan/application/place-bookings.j
 import { PlanDesk } from "./plan/application/plan-desk.js";
 import { ReleaseSeatingBookingsHandler } from "./plan/application/release-bookings.js";
 import { AddSeatingSpaceHandler } from "./plan/application/add-space.js";
+import { LayOutSeatingSpaceHandler } from "./plan/application/lay-out-space.js";
 import { MoveSeatingSpaceHandler } from "./plan/application/move-space.js";
 import { RemoveSeatingSpaceHandler } from "./plan/application/remove-space.js";
 import { RoomCopier } from "./plan/application/room-copier.js";
@@ -91,6 +92,19 @@ import { PrismaGuestAllergiesRepository } from "./service/infrastructure/prisma-
 import { PrismaServiceDataEraser } from "./service/infrastructure/prisma-service-data.eraser.js";
 import { PrismaServiceDataReader } from "./service/infrastructure/prisma-service-data.reader.js";
 import { SeatingWalls } from "./shared/application/seating-walls.js";
+import { ArchiveSeatingSetupHandler } from "./setup/application/archive-setup.js";
+import { CorrectSeatingSetupHandler } from "./setup/application/correct-setup.js";
+import { DrawSeatingSetupHandler } from "./setup/application/draw-setup.js";
+import { GetSeatingSetupHandler } from "./setup/application/get-setup.js";
+import { ListSeatingSetupsHandler } from "./setup/application/list-setups.js";
+import { RestoreSeatingSetupHandler } from "./setup/application/restore-setup.js";
+import { SetupDesk } from "./setup/application/setup-desk.js";
+import { SeatingSetupReader } from "./setup/domain/ports/seating-setup.reader.js";
+import { SeatingSetupRepository } from "./setup/domain/ports/seating-setup.repository.js";
+import { SeatingRoomSetupsController } from "./setup/http/seating-room-setups.controller.js";
+import { SeatingSetupsController } from "./setup/http/seating-setups.controller.js";
+import { PrismaSeatingSetupReader } from "./setup/infrastructure/prisma-seating-setup.reader.js";
+import { PrismaSeatingSetupRepository } from "./setup/infrastructure/prisma-seating-setup.repository.js";
 import { AddSeatingTableModelHandler } from "./table-model/application/add-table-model.js";
 import { ArchiveSeatingTableModelHandler } from "./table-model/application/archive-table-model.js";
 import { CorrectSeatingTableModelHandler } from "./table-model/application/correct-table-model.js";
@@ -104,12 +118,14 @@ import { PrismaTableModelReader } from "./table-model/infrastructure/prisma-tabl
 import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-table-model.repository.js";
 
 /**
- * Les salles, les plans et le service. `SeatingApplications`, `SeatingJournal` et
+ * Les salles, leurs mises en place, les plans et le service. `SeatingApplications`, `SeatingJournal` et
  * la liste des allergènes viennent de la racine.
  */
 @Module({
   controllers: [
     SeatingRoomsController,
+    SeatingRoomSetupsController,
+    SeatingSetupsController,
     SeatingTableModelsController,
     SeatingPlansController,
     SeatingSpacesController,
@@ -121,6 +137,8 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
   providers: [
     { provide: SeatingRoomRepository, useClass: PrismaSeatingRoomRepository },
     { provide: SeatingRoomReader, useClass: PrismaSeatingRoomReader },
+    { provide: SeatingSetupRepository, useClass: PrismaSeatingSetupRepository },
+    { provide: SeatingSetupReader, useClass: PrismaSeatingSetupReader },
     { provide: PlaceSpaces, useClass: PrismaPlaceSpaces },
     { provide: TableModelRepository, useClass: PrismaTableModelRepository },
     { provide: TableModelReader, useClass: PrismaTableModelReader },
@@ -157,6 +175,13 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
     CorrectSeatingRoomHandler,
     ArchiveSeatingRoomHandler,
     RestoreSeatingRoomHandler,
+    SetupDesk,
+    ListSeatingSetupsHandler,
+    GetSeatingSetupHandler,
+    DrawSeatingSetupHandler,
+    CorrectSeatingSetupHandler,
+    ArchiveSeatingSetupHandler,
+    RestoreSeatingSetupHandler,
     TableModelDesk,
     ListSeatingTableModelsHandler,
     AddSeatingTableModelHandler,
@@ -171,6 +196,7 @@ import { PrismaTableModelRepository } from "./table-model/infrastructure/prisma-
     RemoveSeatingTableHandler,
     RoomCopier,
     AddSeatingSpaceHandler,
+    LayOutSeatingSpaceHandler,
     MoveSeatingSpaceHandler,
     RemoveSeatingSpaceHandler,
     PlaceSeatingBookingsHandler,

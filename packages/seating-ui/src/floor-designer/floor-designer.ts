@@ -12,10 +12,12 @@ import {
 } from "@angular/core";
 import type {
   AddSeatingSpacePayload,
+  LayOutSeatingSpacePayload,
   MoveSeatingSpacePayload,
   SeatingBlock,
   SeatingDoor,
   SeatingPartition,
+  SeatingRoomSetupView,
   SeatingRoomView,
   SeatingTableLayout,
   SeatingTableModelView,
@@ -33,7 +35,6 @@ import { BlockForm } from "../block-form/block-form";
 import {
   blockName,
   blockOf,
-  blockWarnings,
   curvedBar,
   freed,
   outlined,
@@ -49,6 +50,8 @@ import {
   FLOOR_ELEMENTS,
   type FloorElement,
   floorElement,
+  type SpaceItem,
+  spaceShelves,
   tableItems,
   tableOf,
 } from "../model/library";
@@ -58,7 +61,6 @@ import { keepFocus } from "../focus/keep-focus";
 import {
   doorName,
   doorOf,
-  doorWarnings,
   fittedDoors,
   freeDoor,
   nearestWall,
@@ -70,22 +72,22 @@ import {
   duplicateOf,
   layoutOf,
   newTable,
-  outsideWarning,
+  openSeatCount,
   overlapWarning,
   placedOf,
   stockWarning,
 } from "../model/room-draft";
+import { decorWarnings, setupWarnings } from "../model/layout-warnings";
+import { seatCountLabel, tableCountLabel } from "../model/placement";
 import {
   besideAll,
   comingSpace,
   type FloorSpace,
   landingOf,
   madeFor,
-  roomOf,
   shifted,
   sizeLabel,
   spaceAt,
-  spaceIcon,
   spaceName,
   tablesIn,
 } from "../model/spaces";
@@ -93,11 +95,11 @@ import { PartitionForm } from "../partition-form/partition-form";
 import {
   newPartition,
   partitionOf,
-  partitionWarnings,
   straightFootprints,
   type WalledRoom,
 } from "../model/partitions";
 import { SeatingFloor, type SeatToggle, type TableMove } from "../seating-floor/seating-floor";
+import { SpaceSetup } from "../space-setup/space-setup";
 import { TableForm } from "../table-form/table-form";
 
 export interface TableChange {
@@ -108,6 +110,11 @@ export interface TableChange {
 export interface SpaceMove {
   readonly number: number;
   readonly to: MoveSeatingSpacePayload;
+}
+
+export interface SpaceLayout {
+  readonly number: number;
+  readonly to: LayOutSeatingSpacePayload;
 }
 
 /** L'élément choisi, tables à part. */
@@ -151,6 +158,7 @@ type Selection = { readonly key: string } | { readonly number: number };
     OutlineTools,
     PartitionForm,
     SeatingFloor,
+    SpaceSetup,
     TableForm,
   ],
   templateUrl: "./floor-designer.html",
@@ -175,6 +183,8 @@ export class FloorDesigner {
   /** Les espaces du lieu, à poser dans le plan. */
   readonly rooms = input<readonly SeatingRoomView[]>([]);
   readonly tables = input.required<readonly FloorTable[]>();
+  /** Les clés des tables où quelqu'un est assis : leur espace garde sa mise en place. */
+  readonly seated = input<ReadonlySet<string>>(new Set());
   readonly editable = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
   /** Chaque réglage remonte à la saisie, sans bouton. */
@@ -183,8 +193,12 @@ export class FloorDesigner {
   readonly models = input<readonly SeatingTableModelView[]>([]);
 
   readonly doors = input<readonly SeatingDoor[]>([]);
-  /** On dessine l'espace lui-même : son décor se pose, se glisse et se retire. */
+  /** On dessine l'espace lui-même : son décor se pose et se retire, et aucune table. */
   readonly decorates = input(false, { transform: booleanAttribute });
+  /** Les mises en place de l'espace qu'on dessine : ce que son décor leur gêne se dit. */
+  readonly setups = input<readonly SeatingRoomSetupView[]>([]);
+  /** Celle qu'on voit en transparence. */
+  readonly shadow = input<readonly SeatingTableLayout[]>([]);
 
   readonly partitions = input<readonly SeatingPartition[]>([]);
   readonly blocks = input<readonly SeatingBlock[]>([]);
@@ -192,6 +206,7 @@ export class FloorDesigner {
   readonly decorChanged = output<DecorChange>();
   readonly spaceAdded = output<AddSeatingSpacePayload>();
   readonly spaceMoved = output<SpaceMove>();
+  readonly spaceLaidOut = output<SpaceLayout>();
   readonly spaceRemoved = output<number>();
   readonly added = output<SeatingTableLayout>();
   readonly changed = output<TableChange>();
@@ -262,22 +277,22 @@ export class FloorDesigner {
     if (space === undefined) {
       return null;
     }
-    const tables = tablesIn(space, this.spaces(), this.tables()).length;
-    const held = `${tables} ${tables > 1 ? "tables" : "table"}`;
-    return { space, name: spaceName(space), about: `${sizeLabel(space)}, ${held}.` };
+    const tables = tablesIn(space, this.spaces(), this.tables());
+    return {
+      space,
+      name: spaceName(space),
+      about: `${sizeLabel(space)}, ${tableCountLabel(tables.length)}.`,
+      tableCount: tables.length,
+      occupied: tables.some(({ key }) => this.seated().has(key)),
+      // Dessiné vide, ou retiré du lieu : aucune mise en place à choisir.
+      room: this.rooms().find(({ id }) => id === space.roomId) ?? null,
+    };
   });
   protected readonly selectedSpace = computed(() => this.space()?.space.number ?? null);
   /** Un même endroit n'est pas deux fois dans la soirée. */
-  protected readonly roomShelf = computed(() => {
+  protected readonly spaceShelves = computed(() => {
     const placed = new Set(this.spaces().map(({ roomId }) => roomId));
-    return this.rooms()
-      .filter(({ id }) => !placed.has(id))
-      .map((room) => ({
-        key: room.id,
-        label: room.name,
-        detail: sizeLabel(room),
-        icon: spaceIcon(room),
-      }));
+    return spaceShelves(this.rooms().filter(({ id }) => !placed.has(id)));
   });
   protected readonly spacePreview = signal<FloorSpace | null>(null);
   /** Un espace en route : le plan recule d'un bout à l'autre du geste, pour lui faire de la place. */
@@ -300,6 +315,7 @@ export class FloorDesigner {
             number: 0,
             name: "",
             roomId: null,
+            setupId: null,
             xCm: 0,
             yCm: 0,
             widthCm: this.widthCm(),
@@ -316,16 +332,11 @@ export class FloorDesigner {
       const tables = tablesIn(space, this.areas(), this.tables()).map((table) =>
         shifted(table, space, -1),
       );
-      const room = roomOf(space);
       const prefix = this.areas().length > 1 ? `${spaceName(space)} : ` : "";
-      return [
-        outsideWarning(tables, room),
-        ...blockWarnings(space.blocks, tables, room),
-        ...partitionWarnings(tables, room),
-        ...doorWarnings(space.doors, tables, room),
-      ]
-        .filter((warning) => warning !== null)
-        .map((warning) => ({ ...warning, message: prefix + warning.message }));
+      return decorWarnings(space, tables).map((warning) => ({
+        ...warning,
+        message: prefix + warning.message,
+      }));
     }),
   );
   protected readonly warnings = computed(() =>
@@ -333,6 +344,7 @@ export class FloorDesigner {
       overlapWarning(this.tables()),
       stockWarning(this.models(), this.tables()),
       ...this.areaWarnings(),
+      ...setupWarnings({ ...this.room(), doors: this.doors() }, this.setups()),
     ]
       .filter((warning) => warning !== null)
       // Une sortie de secours bouchée se lit la première.
@@ -341,8 +353,9 @@ export class FloorDesigner {
   protected readonly flagged = computed(
     () => new Set(this.warnings().flatMap(({ numbers }) => [...numbers])),
   );
-  protected readonly seatCount = computed(() =>
-    this.tables().reduce((sum, { seats, closedSeats }) => sum + seats - closedSeats.length, 0),
+  protected readonly tally = computed(
+    () =>
+      `${tableCountLabel(this.tables().length)}, ${seatCountLabel(openSeatCount(this.tables()))}.`,
   );
   protected readonly tablePreview = signal<FloorTable | null>(null);
   protected readonly landing = computed(() =>
@@ -603,23 +616,25 @@ export class FloorDesigner {
 
   /** L'espace se montre où il se poserait, contre ses voisins. */
   protected aimSpace({ key, spot }: ItemSpot): void {
-    const room = this.rooms().find(({ id }) => id === key) ?? null;
+    const item = this.spaceItem(key);
+    const room = item?.room ?? null;
     this.coming.set(room);
     const point = this.floor().landingAt(spot);
-    if (room === null || point === null) {
+    if (item === null || room === null || point === null) {
       this.spacePreview.set(null);
       return;
     }
     const corner = { xCm: point.xCm - room.widthCm / 2, yCm: point.yCm - room.lengthCm / 2 };
     const reach = SPACE_MAGNET * this.floor().reachOf();
-    this.spacePreview.set(comingSpace(room, landingOf(room, corner, this.spaces(), reach)));
+    const landing = landingOf(room, corner, this.spaces(), reach);
+    this.spacePreview.set(comingSpace(room, item.setupId, landing));
   }
 
   protected dropSpace(dropped: ItemSpot): void {
     this.aimSpace(dropped);
-    const space = this.spacePreview();
+    const landing = this.spacePreview();
     this.cancelSpace();
-    this.insertSpace(space?.roomId ?? null, space);
+    this.insertSpace(this.spaceItem(dropped.key), landing);
   }
 
   protected cancelSpace(): void {
@@ -628,13 +643,25 @@ export class FloorDesigner {
   }
 
   /** Sans glisser : contre le plus à droite. */
-  addSpace(roomId: string): void {
-    this.insertSpace(roomId, besideAll(this.spaces()));
+  addSpace(key: string): void {
+    this.insertSpace(this.spaceItem(key), besideAll(this.spaces()));
   }
 
-  private insertSpace(roomId: string | null, at: FloorPoint | null): void {
-    if (this.canAct() && roomId !== null && at !== null) {
-      this.spaceAdded.emit({ roomId, xCm: at.xCm, yCm: at.yCm });
+  private spaceItem(key: string): SpaceItem | null {
+    const items = this.spaceShelves().flatMap((shelf) => shelf.items);
+    return items.find((item) => item.key === key) ?? null;
+  }
+
+  private insertSpace(item: SpaceItem | null, at: FloorPoint | null): void {
+    if (this.canAct() && item !== null && at !== null) {
+      const { room, setupId } = item;
+      this.spaceAdded.emit({ roomId: room.id, setupId, xCm: at.xCm, yCm: at.yCm });
+    }
+  }
+
+  protected layOutSpace(number: number, setupId: string | null): void {
+    if (this.canAct()) {
+      this.spaceLaidOut.emit({ number, to: { setupId } });
     }
   }
 

@@ -24,6 +24,7 @@ export function booking(ref: string, count: number, categoryId = DINNER): Seatin
 export const SPACE = {
   name: "Grande salle",
   roomId: "r1",
+  setupId: "dinner",
   ...FLOOR,
   doors: [],
   partitions: [],

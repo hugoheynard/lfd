@@ -23,6 +23,7 @@ const space = (number: number, change: Partial<FloorSpace> = {}): FloorSpace => 
   number,
   name: "",
   roomId: null,
+  setupId: null,
   xCm: 0,
   yCm: 0,
   widthCm: 1_000,

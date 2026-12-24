@@ -2,7 +2,11 @@
  * E2E de la **bibliothèque de tables**, des numéros libres, de la découpe et des
  * places désactivées (`plan-de-table.md`, § 10), sur le vrai Postgres.
  */
-import type { SeatingRoomView, SeatingTableModelView } from "@lfd/backoffice-contracts";
+import type {
+  SeatingRoomView,
+  SeatingSetupView,
+  SeatingTableModelView,
+} from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -15,6 +19,7 @@ import {
   drawRoom,
   gesture,
   hireLise,
+  laidRoom,
   LISE,
   openedPlan,
   planOf,
@@ -201,14 +206,20 @@ describe("une grande table pour plusieurs groupes", () => {
     expect(occupied.body).toMatchObject({ code: "seating.table.occupied" });
   });
 
-  it("une salle garde numéros, découpe et places désactivées", async () => {
+  it("une mise en place garde numéros, découpe et places désactivées", async () => {
     const drawing = [{ ...cut, number: 1_204, closedSeats: [8], modelId: "m_1" }];
-    const drawn = await drawRoom(ctx, await venueOf(ctx, mine), drawing).expect(201);
-    const { id } = jsonBody<{ id: string }>(drawn);
-    const room = jsonBody<SeatingRoomView>(
-      await ctx.asSub(ADMIN).get(`${ROOMS}/${id}`).expect(200),
+    const { roomId, setupId } = await laidRoom(ctx, await venueOf(ctx, mine), drawing);
+    const setup = jsonBody<SeatingSetupView>(
+      await ctx
+        .asSub(ADMIN)
+        .get(`/seating/setups/${setupId ?? ""}`)
+        .expect(200),
     );
-    expect(room.tables).toEqual(drawing);
+    expect(setup.tables).toEqual(drawing);
+    const room = jsonBody<SeatingRoomView>(
+      await ctx.asSub(ADMIN).get(`${ROOMS}/${roomId}`).expect(200),
+    );
+    expect(room.setups).toEqual([{ id: setupId, name: "Dîner assis", tables: drawing }]);
   });
 });
 
@@ -253,12 +264,12 @@ describe("portes, cloisons et bar d'un espace", () => {
         ],
       },
     ];
-    const drawn = await drawRoom(ctx, await venueOf(ctx, mine), []).expect(201);
+    const drawn = await drawRoom(ctx, await venueOf(ctx, mine)).expect(201);
     const path = `${ROOMS}/${jsonBody<{ id: string }>(drawn).id}`;
-    const { name, maxAttendance, widthCm, lengthCm, tables, version } = jsonBody<SeatingRoomView>(
+    const { name, maxAttendance, widthCm, lengthCm, version } = jsonBody<SeatingRoomView>(
       await ctx.asSub(ADMIN).get(path).expect(200),
     );
-    const drawing = { name, maxAttendance, widthCm, lengthCm, tables, version };
+    const drawing = { name, maxAttendance, widthCm, lengthCm, version };
     await ctx
       .asSub(ADMIN)
       .put(path)
@@ -277,6 +288,7 @@ describe("portes, cloisons et bar d'un espace", () => {
       .set(INTENT_KEY, freshIntent())
       .send({
         roomId: jsonBody<{ id: string }>(drawn).id,
+        setupId: null,
         widthCm: 0,
         lengthCm: 0,
         seatedCategoryIds: [mine.ticketTypeId],

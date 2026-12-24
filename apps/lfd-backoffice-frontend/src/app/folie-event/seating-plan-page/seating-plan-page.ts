@@ -28,8 +28,11 @@ import {
   type PartyLock,
   type RequestDecision,
   SeatingBoard,
+  type SpaceLayout,
   type SpaceMove,
+  spaceName,
   type TableChange,
+  tablesIn,
 } from '@lfd/seating-ui';
 import {
   FoldBackLinkComponent,
@@ -119,6 +122,14 @@ export class SeatingPlanPage implements HasPendingChanges {
   );
   protected readonly tables = computed(() =>
     (this.plan()?.tables ?? []).map((table) => ({ ...table, key: table.id })),
+  );
+  protected readonly seated = computed(
+    () =>
+      new Set(
+        (this.plan()?.tables ?? [])
+          .filter(({ seatList }) => seatList.some(({ guestRef }) => guestRef !== null))
+          .map(({ id }) => id),
+      ),
   );
   protected readonly canWrite = computed(() => this.permissions.can('seating_plans:write'));
   protected readonly canReadEvent = computed(() =>
@@ -297,9 +308,7 @@ export class SeatingPlanPage implements HasPendingChanges {
   }
 
   addSpace(payload: AddSeatingSpacePayload): Promise<void> {
-    return this.play(this.spaceAdded(payload.roomId), () =>
-      this.api.addSpace(this.subject(), payload),
-    );
+    return this.play(this.spaceAdded(payload), () => this.api.addSpace(this.subject(), payload));
   }
 
   moveSpace({ number, to }: SpaceMove): Promise<void> {
@@ -314,20 +323,45 @@ export class SeatingPlanPage implements HasPendingChanges {
     );
   }
 
-  /** Une table dont le numéro est pris en change : l'équipe le lit, elle l'a peut-être en tête. */
-  private spaceAdded(roomId: string): string {
+  layOutSpace({ number, to }: SpaceLayout): Promise<void> {
+    const plan = this.plan();
+    const space = plan?.spaces.find((held) => held.number === number);
+    if (plan === null || space === undefined) {
+      return Promise.resolve();
+    }
+    const leaving = new Set(tablesIn(space, plan.spaces, plan.tables));
+    const staying = plan.tables.filter((table) => !leaving.has(table));
+    const done =
+      to.setupId === null
+        ? `${spaceName(space)} : plus aucune table.`
+        : `${spaceName(space)} : mise en place changée.`;
+    return this.play(done + this.renumbered(space.roomId, to.setupId, staying), () =>
+      this.api.layOutSpace(this.subject(), number, to),
+    );
+  }
+
+  private spaceAdded({ roomId, setupId }: AddSeatingSpacePayload): string {
     const room = this.rooms().find(({ id }) => id === roomId);
-    const taken = new Set(this.plan()?.tables.map(({ number }) => number));
-    const renamed = (room?.tables ?? [])
-      .map(({ number }) => number)
-      .filter((one) => taken.has(one));
-    const added = `${room?.name ?? 'L’espace'} : ajouté au plan.`;
+    const tables = this.plan()?.tables ?? [];
+    return `${room?.name ?? 'L’espace'} : ajouté au plan.${this.renumbered(roomId, setupId, tables)}`;
+  }
+
+  /** Une table dont le numéro est pris en change : l'équipe le lit, elle l'a peut-être en tête. */
+  private renumbered(
+    roomId: string | null,
+    setupId: string | null,
+    held: readonly SeatingTableLayout[],
+  ): string {
+    const setups = this.rooms().find(({ id }) => id === roomId)?.setups ?? [];
+    const coming = setups.find(({ id }) => id === setupId)?.tables ?? [];
+    const taken = new Set(held.map(({ number }) => number));
+    const renamed = coming.map(({ number }) => number).filter((one) => taken.has(one));
     if (renamed.length === 0) {
-      return added;
+      return '';
     }
     return renamed.length === 1
-      ? `${added} Le numéro ${renamed[0]} était déjà pris : sa table a reçu le suivant.`
-      : `${added} Les numéros ${renamed.join(', ')} étaient déjà pris : ces tables ont reçu les suivants.`;
+      ? ` Le numéro ${renamed[0]} était déjà pris : sa table a reçu le suivant.`
+      : ` Les numéros ${renamed.join(', ')} étaient déjà pris : ces tables ont reçu les suivants.`;
   }
 
   addTable(table: SeatingTableLayout): Promise<void> {

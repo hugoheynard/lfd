@@ -2,7 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { FloorDesigner } from '@lfd/seating-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { click, layout, layOutFloor, pick, pointer, room, space } from '../seating-fixtures';
+import {
+  click,
+  layout,
+  layOutFloor,
+  pick,
+  pointer,
+  room,
+  roomSetup,
+  space,
+} from '../seating-fixtures';
 
 /** Deux espaces de 10 m sur 8 m, côte à côte, une table dans chacun. */
 async function render() {
@@ -20,6 +29,8 @@ async function render() {
   const tableMoved = vi.fn();
   designer.spaceAdded.subscribe(added);
   designer.spaceMoved.subscribe(moved);
+  const laidOut = vi.fn();
+  designer.spaceLaidOut.subscribe(laidOut);
   designer.spaceRemoved.subscribe(removed);
   designer.changed.subscribe(tableMoved);
   document.body.append(fixture.nativeElement);
@@ -29,7 +40,7 @@ async function render() {
     pick(root, selector).dispatchEvent(event);
     await fixture.whenStable();
   };
-  return { fixture, designer, root, send, added, moved, removed, tableMoved };
+  return { fixture, designer, root, send, added, laidOut, moved, removed, tableMoved };
 }
 
 describe('Les espaces d’un plan', () => {
@@ -79,7 +90,98 @@ describe('Les espaces d’un plan', () => {
     await fixture.whenStable();
     expect(root.querySelector('[data-element="room_1"]')).toBeNull();
     click(root, '[data-element="room_9"] button');
-    expect(added).toHaveBeenCalledExactlyOnceWith({ roomId: 'room_9', xCm: 2000, yCm: 0 });
+    expect(added).toHaveBeenCalledExactlyOnceWith({
+      roomId: 'room_9',
+      setupId: null,
+      xCm: 2000,
+      yCm: 0,
+    });
+  });
+
+  it('range par espace une entrée par mise en place ; posé, toutes disparaissent', async () => {
+    const { fixture, root, send, added } = await render();
+    // La mise en place reprise porte l'identifiant de son espace.
+    const setups = [roomSetup({ id: 'room_9' }), roomSetup({ id: 'setup_2', name: 'Cabaret' })];
+    fixture.componentRef.setInput('rooms', [room({ id: 'room_9', setups })]);
+    await fixture.whenStable();
+    const shelf = pick(root, '[data-space-shelf="room_9"]');
+    const labels = [...shelf.querySelectorAll('.label')].map((one) =>
+      one.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(labels).toEqual([
+      'Dîner assis 1 table · 4 places',
+      'Cabaret 1 table · 4 places',
+      'Sans table',
+    ]);
+    const base = '[data-element="room_9/room_9"]';
+    click(root, `${base} button`);
+    expect(added).toHaveBeenLastCalledWith(
+      expect.objectContaining({ roomId: 'room_9', setupId: 'room_9' }),
+    );
+    const cabaret = '[data-element="room_9/setup_2"]';
+    await send(cabaret, pointer('pointerdown', 0, 0));
+    await send(cabaret, pointer('pointermove', 1000, 850));
+    expect(root.querySelector('[data-space-preview]')).not.toBeNull();
+    await send(cabaret, pointer('pointerup', 1000, 850));
+    expect(added).toHaveBeenLastCalledWith(
+      expect.objectContaining({ roomId: 'room_9', setupId: 'setup_2' }),
+    );
+    fixture.componentRef.setInput('spaces', [space(1), space(9, { xCm: 1000 })]);
+    await fixture.whenStable();
+    expect(root.querySelector('[data-space-shelf]')).toBeNull();
+  });
+
+  async function choosing(seated: readonly string[] = [], roomId: string | null = 'room_2') {
+    const held = await render();
+    const { fixture, designer } = held;
+    const setups = [roomSetup(), roomSetup({ id: 'setup_2', name: 'Cabaret' })];
+    fixture.componentRef.setInput('rooms', [room({ id: 'room_2', setups })]);
+    fixture.componentRef.setInput('spaces', [
+      space(1),
+      space(2, { xCm: 1000, roomId, setupId: roomId === null ? null : 'setup_1' }),
+    ]);
+    fixture.componentRef.setInput('seated', new Set(seated));
+    designer.selectSpace(2);
+    await fixture.whenStable();
+    const layOut = () => held.root.querySelector<HTMLButtonElement>('[data-lay-out]');
+    return { ...held, layOut };
+  }
+
+  it('choisi, il montre sa mise en place ; en changer se confirme', async () => {
+    const { fixture, root, laidOut, layOut } = await choosing();
+    const trigger = pick(root, '[data-space-setup] .lb-trigger');
+    expect(trigger.textContent).toContain('Dîner assis');
+    expect(layOut()?.disabled).toBe(true);
+    // Au clavier : la première lettre choisit.
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    await fixture.whenStable();
+    expect(trigger.textContent).toContain('Cabaret');
+    layOut()?.click();
+    await fixture.whenStable();
+    expect(laidOut).not.toHaveBeenCalled();
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('lfd-space-setup button')];
+    buttons.find((button) => button.textContent?.trim() === 'Confirm')?.click();
+    expect(laidOut).toHaveBeenCalledExactlyOnceWith({ number: 2, to: { setupId: 'setup_2' } });
+  });
+
+  it('quelqu’un y est assis : fermé, et pourquoi', async () => {
+    const { root, layOut } = await choosing(['b']);
+    expect(pick(root, 'lfd-space-setup').textContent).toContain(
+      'Quelqu’un est assis dans cet espace',
+    );
+    expect(layOut()?.disabled).toBe(true);
+    expect(pick(root, '[data-space-setup] .lb-trigger').matches(':disabled')).toBe(true);
+  });
+
+  it('quelqu’un assis dans un AUTRE espace ne ferme rien', async () => {
+    const { root } = await choosing(['a']);
+    expect(pick(root, 'lfd-space-setup').textContent).not.toContain('Quelqu’un est assis');
+  });
+
+  it('dessiné vide, il n’a aucune mise en place à choisir', async () => {
+    const { root } = await choosing([], null);
+    expect(root.querySelector('lfd-space-setup')).toBeNull();
+    expect(root.querySelector('[data-remove-space]')).not.toBeNull();
   });
 
   it('choisi, il dit ce qu’il contient ; le seul espace ne se retire pas', async () => {

@@ -4,6 +4,7 @@ import type {
   DecideSeatingPartyRequestPayload,
   DetachSeatingBookingPayload,
   FormSeatingPartyPayload,
+  LayOutSeatingSpacePayload,
   LockSeatingPartyPayload,
   MoveSeatingGuestPayload,
   MoveSeatingSpacePayload,
@@ -20,6 +21,7 @@ const refs = z.array(id).min(1);
 
 export const openPlanSchema = z.strictObject({
   roomId: id.nullable(),
+  setupId: id.nullable(),
   widthCm: z.number(),
   lengthCm: z.number(),
   seatedCategoryIds: z.array(id),
@@ -28,6 +30,7 @@ export type OpenPlanBody = z.infer<typeof openPlanSchema>;
 
 export const addSpaceSchema = z.strictObject({
   roomId: id,
+  setupId: id.nullable(),
   xCm: z.number(),
   yCm: z.number(),
 }) satisfies z.ZodType<AddSeatingSpacePayload>;
@@ -38,6 +41,11 @@ export const moveSpaceSchema = z.strictObject({
   yCm: z.number(),
 }) satisfies z.ZodType<MoveSeatingSpacePayload>;
 export type MoveSpaceBody = z.infer<typeof moveSpaceSchema>;
+
+export const layOutSpaceSchema = z.strictObject({
+  setupId: id.nullable(),
+}) satisfies z.ZodType<LayOutSeatingSpacePayload>;
+export type LayOutSpaceBody = z.infer<typeof layOutSpaceSchema>;
 
 export const planSettingsSchema = z.strictObject({
   seatedCategoryIds: z.array(id),

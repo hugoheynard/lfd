@@ -41,35 +41,29 @@
       data-max-attendance
     />
     @if (editable()) {
-    <div class="history">
-      <fold-button-icon
-        icon="undo"
-        tooltip="Annuler (⌘Z)"
-        [disabled]="!canUndo()"
-        (clicked)="undo()"
-        data-undo
-      />
-      <fold-button-icon
-        icon="redo"
-        tooltip="Rétablir (⇧⌘Z)"
-        [disabled]="!canRedo()"
-        (clicked)="redo()"
-        data-redo
-      />
-    </div>
-    <button
-      foldButton
-      type="submit"
-      intent="primary"
-      icon="save"
-      [disabled]="!canSave()"
-      [loading]="busy()"
-      data-save
-    >
-      Enregistrer l’espace
-    </button>
+    <lfd-draft-actions
+      saveLabel="Enregistrer l’espace"
+      [canUndo]="canUndo()"
+      [canRedo]="canRedo()"
+      [canSave]="canSave()"
+      [busy]="busy()"
+      (undone)="undo()"
+      (redone)="redo()"
+    />
     }
   </form>
+  @if (setups().length > 0) {
+  <div class="fields">
+    <fold-listbox
+      label="Voir avec"
+      hint="Ses tables se voient en transparence ; elles se déplacent dans l’onglet « Mises en place »."
+      [options]="shownOptions()"
+      [value]="shownSetup()?.id ?? NO_SETUP"
+      (selectionChange)="shownId.set($event)"
+      data-seen-with
+    />
+  </div>
+  }
   <lfd-floor-designer
     live
     decorates
@@ -77,14 +71,12 @@
     [partitions]="draft().partitions"
     [blocks]="draft().blocks"
     (decorChanged)="set($event)"
-    [models]="models()"
+    [setups]="setups()"
+    [shadow]="shownSetup()?.tables ?? []"
     [widthCm]="size().widthCm"
     [lengthCm]="size().lengthCm"
-    [tables]="draft().tables"
+    [tables]="[]"
     [editable]="editable()"
     [busy]="busy()"
-    (added)="add($event)"
-    (changed)="change($event)"
-    (removed)="remove($event)"
   />
 </div>

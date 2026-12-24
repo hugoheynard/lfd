@@ -4,6 +4,7 @@ import { READY, move, readyEvent, type ReadyEvent } from "../folie-event-seats-s
 import {
   booked,
   drawRoom,
+  laidRoom,
   openedPlan,
   planPath,
   rescheduled,
@@ -34,9 +35,16 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       blocks: [],
       widthCm: 2_000,
       lengthCm: 1_000,
-      tables: [table(1, 8)],
     },
   }),
+  [routeKey("seating/setup/http/seating-room-setups.controller.ts", "draw")]: async ({ ctx }) => {
+    const drawn = await drawRoom(ctx, await venueOf(ctx, await evening(ctx, 982))).expect(201);
+    return {
+      sub: STAFF,
+      path: `${ROOMS}/${jsonBody<{ id: string }>(drawn).id}/setups`,
+      body: { name: "Cabaret", tables: [table(1, 8)] },
+    };
+  },
   [routeKey("seating/table-model/http/seating-table-models.controller.ts", "add")]: async ({
     ctx,
   }) => ({
@@ -60,6 +68,7 @@ export const SEATING_SCENARIOS: ScenarioSet = {
       path: planPath(event.sessionId),
       body: {
         roomId: null,
+        setupId: null,
         widthCm: 1_000,
         lengthCm: 1_000,
         seatedCategoryIds: [event.ticketTypeId],
@@ -97,11 +106,11 @@ export const SEATING_SCENARIOS: ScenarioSet = {
   [routeKey("seating/plan/http/seating-spaces.controller.ts", "add")]: async ({ ctx }) => {
     const event = await evening(ctx, 979);
     await openedPlan(ctx, event, []);
-    const drawn = await drawRoom(ctx, await venueOf(ctx, event), [table(1, 8)]).expect(201);
+    const laid = await laidRoom(ctx, await venueOf(ctx, event), [table(1, 8)]);
     return {
       sub: STAFF,
       path: `${planPath(event.sessionId)}/spaces`,
-      body: { roomId: jsonBody<{ id: string }>(drawn).id, xCm: 2_000, yCm: 0 },
+      body: { ...laid, xCm: 2_000, yCm: 0 },
     };
   },
 };

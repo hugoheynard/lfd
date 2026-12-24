@@ -19,11 +19,12 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
  * rien à faire ici.
  */
 export const KEY_LABELS: Readonly<Record<string, string>> = {
-  // Le plan de table (`seating_room.*`, `seating_plan.*`).
+  // Le plan de table (`seating_room.*`, `seating_setup.*`, `seating_plan.*`).
   placeType: 'Sorte de lieu',
   placeId: 'Lieu',
   planSubjectType: 'Sorte de soirée',
-  roomId: 'Espace copié',
+  roomId: 'Espace',
+  setupId: 'Mise en place',
   spaceNumber: 'Numéro de l’espace',
   seatCount: 'Places',
   seatedCategoryCount: 'Tarifs à table',

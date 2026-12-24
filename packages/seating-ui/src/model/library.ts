@@ -1,4 +1,6 @@
 import type {
+  SeatingRoomSetupView,
+  SeatingRoomView,
   SeatingTableFurniture,
   SeatingTableModelView,
   SeatingTableShape,
@@ -6,7 +8,9 @@ import type {
 
 import type { LibraryItem } from "../element-library/element-library";
 import { doorPath } from "./doors";
-import { seatCountLabel } from "./placement";
+import { seatCountLabel, tableCountLabel } from "./placement";
+import { openSeatCount } from "./room-draft";
+import { sizeLabel, spaceIcon } from "./spaces";
 
 /** Ce qu'on pose dans un espace, en plus des tables. */
 export const FLOOR_ELEMENTS = [
@@ -78,4 +82,49 @@ export function tableOf(
   }
   const model = models.find(({ id }) => id === key);
   return model === undefined ? null : { furniture: model, modelId: model.id };
+}
+
+/** Un espace du lieu et ce qu'on peut en poser. */
+export interface SpaceShelf {
+  readonly room: SeatingRoomView;
+  readonly size: string;
+  readonly items: readonly SpaceItem[];
+}
+
+/** Un espace, avec l'une de ses mises en place ; `setupId` nul : sans table. */
+export interface SpaceItem extends LibraryItem {
+  readonly room: SeatingRoomView;
+  readonly setupId: string | null;
+}
+
+/** Chaque espace, ses mises en place, puis « sans table ». */
+export function spaceShelves(rooms: readonly SeatingRoomView[]): readonly SpaceShelf[] {
+  return rooms.map((room) => {
+    const icon = spaceIcon(room);
+    return {
+      room,
+      size: sizeLabel(room),
+      items: [
+        ...room.setups.map(({ id, name, tables }) => ({
+          // Une mise en place peut porter le même identifiant que son espace.
+          key: `${room.id}/${id}`,
+          label: name,
+          detail: tablesDetail(tables),
+          icon,
+          room,
+          setupId: id,
+        })),
+        { key: room.id, label: "Sans table", icon, room, setupId: null },
+      ],
+    };
+  });
+}
+
+/** « Cabaret — 48 places ». */
+export function setupLabel({ name, tables }: SeatingRoomSetupView): string {
+  return `${name} — ${seatCountLabel(openSeatCount(tables))}`;
+}
+
+function tablesDetail(tables: SeatingRoomSetupView["tables"]): string {
+  return `${tableCountLabel(tables.length)} · ${seatCountLabel(openSeatCount(tables))}`;
 }

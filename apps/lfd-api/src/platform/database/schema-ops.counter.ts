@@ -446,6 +446,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   SeatingPartyRequest: "seating",
   SeatingPlan: "seating",
   SeatingRoom: "seating",
+  SeatingSetup: "seating",
   SeatingTableModel: "seating",
   SeatingSeatAssignment: "seating",
   // Folie Event, la billetterie, dans son bloc `src/folie-event/`.

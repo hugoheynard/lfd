@@ -2,12 +2,7 @@ import type { CorrectSeatingRoomPayload, DrawSeatingRoomPayload } from "@lfd/bac
 import { z } from "zod";
 
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
-import {
-  blockSchema,
-  doorSchema,
-  partitionSchema,
-  tableLayoutSchema,
-} from "../../shared/http/layout-payloads.js";
+import { blockSchema, doorSchema, partitionSchema } from "../../shared/http/layout-payloads.js";
 
 const versionSchema = z.number().int().min(1);
 
@@ -19,7 +14,6 @@ const drawing = {
   doors: z.array(doorSchema),
   partitions: z.array(partitionSchema),
   blocks: z.array(blockSchema),
-  tables: z.array(tableLayoutSchema),
 };
 
 export const drawRoomSchema = z.strictObject({

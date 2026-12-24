@@ -20,6 +20,7 @@ import {
   request,
   room,
   source,
+  space,
   tableModel,
 } from '../__tests__/seating-fixtures';
 import { SeatingApi } from '../data/seating-api';
@@ -45,6 +46,7 @@ async function render(
     place: vi.fn(async (): Promise<void> => undefined),
     addTable: vi.fn(async () => undefined),
     addSpace: vi.fn(async () => undefined),
+    layOutSpace: vi.fn(async () => undefined),
     changeTable: vi.fn(async () => undefined),
   };
   const open = vi.fn(() => ({ closed: Promise.resolve(true) }));
@@ -74,7 +76,13 @@ describe('SeatingPlanPage', () => {
     expect(api.rooms).toHaveBeenCalledExactlyOnceWith({ type: 'folie_event_venue', id: 'v_1' });
     expect(root.querySelector('app-fe-seating-plan-opening')).not.toBeNull();
     api.plan.mockResolvedValue(lookup(plan([], {})));
-    const payload = { roomId: null, widthCm: 900, lengthCm: 700, seatedCategoryIds: ['dinner'] };
+    const payload = {
+      roomId: null,
+      setupId: null,
+      widthCm: 900,
+      lengthCm: 700,
+      seatedCategoryIds: ['dinner'],
+    };
     await page.open(payload);
     await fixture.whenStable();
     expect(api.openPlan).toHaveBeenCalledExactlyOnceWith(SESSION, payload);
@@ -239,12 +247,47 @@ describe('SeatingPlanPage', () => {
 
   it('un espace ajouté dit les numéros qui ont changé', async () => {
     const { fixture, page, root, api } = await render(plan([]));
-    const payload = { roomId: 'room_1', xCm: 1000, yCm: 0 };
+    const payload = { roomId: 'room_1', setupId: 'setup_1', xCm: 1000, yCm: 0 };
     await page.addSpace(payload);
     await fixture.whenStable();
     expect(api.addSpace).toHaveBeenCalledExactlyOnceWith(SESSION, payload);
     expect(root.querySelector('[data-outcome]')?.textContent).toBe(
       'Folie Ground : ajouté au plan. Le numéro 1 était déjà pris : sa table a reçu le suivant.',
+    );
+  });
+
+  it('posé sans table, il ne change aucun numéro', async () => {
+    const { fixture, page, root } = await render(plan([]));
+    await page.addSpace({ roomId: 'room_1', setupId: null, xCm: 1000, yCm: 0 });
+    await fixture.whenStable();
+    expect(root.querySelector('[data-outcome]')?.textContent).toBe(
+      'Folie Ground : ajouté au plan.',
+    );
+  });
+
+  it('changer une mise en place : seules les tables des AUTRES espaces prennent un numéro', async () => {
+    const tables = { t_1: layout(1), t_2: layout(2, { xCm: 1500 }) };
+    const spaces = [space(1), space(2, { xCm: 1000 })];
+    const { fixture, page, root, api } = await render(plan([], tables, [], { spaces }));
+    const said = async () => {
+      await fixture.whenStable();
+      return root.querySelector('[data-outcome]')?.textContent;
+    };
+    await page.layOutSpace({ number: 1, to: { setupId: 'setup_1' } });
+    expect(api.layOutSpace).toHaveBeenLastCalledWith(SESSION, 1, { setupId: 'setup_1' });
+    // La table 1 part avec l'ancienne mise en place : son numéro est libre.
+    expect(await said()).toBe('Espace 1 : mise en place changée.');
+    await page.layOutSpace({ number: 1, to: { setupId: null } });
+    expect(await said()).toBe('Espace 1 : plus aucune table.');
+  });
+
+  it('un refus de changer la mise en place garde les mots du serveur', async () => {
+    const { fixture, page, root, api } = await render(plan([]));
+    api.layOutSpace.mockRejectedValueOnce(refusal('Quelqu’un est assis à la table 1.'));
+    await page.layOutSpace({ number: 1, to: { setupId: 'setup_1' } });
+    await fixture.whenStable();
+    expect(root.querySelector('[data-refusal]')?.textContent).toContain(
+      'Quelqu’un est assis à la table 1.',
     );
   });
 

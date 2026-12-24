@@ -4,7 +4,8 @@
 // références opaques de l'application. Chaque table porte le sujet, et chaque
 // requête le met dans son `where`.
 
-/// **Une salle**, réutilisable d'une soirée à l'autre. Un plan en prend une COPIE.
+/// **Une salle**, réutilisable d'une soirée à l'autre : ses murs et son décor. Un plan en
+/// prend une COPIE.
 model SeatingRoom {
   id            String    @id
   placeType     String    @map("place_type")
@@ -20,15 +21,34 @@ model SeatingRoom {
   partitions    Json      @default("[]")
   /// Bars, meubles et zones à garder libres (`SeatingBlock[]`).
   blocks        Json      @default("[]")
-  /// Les tables du modèle (`SeatingTableLayout[]`), relues et validées par l'agrégat.
-  tables        Json
   /// Une salle ne s'efface pas, elle s'archive.
   archivedAt    DateTime? @map("archived_at") @db.Timestamptz(3)
   /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
   version       Int       @default(1)
 
+  setups SeatingSetup[]
+
   @@index([placeType, placeId])
   @@map("room")
+  @@schema("seating")
+}
+
+/// **Une mise en place** : des tables posées dans un espace. Un plan en prend une COPIE.
+/// Son nom est unique parmi celles en service de l'espace (index partiel, en SQL).
+model SeatingSetup {
+  id         String    @id
+  roomId     String    @map("room_id")
+  name       String
+  /// `SeatingTableLayout[]`, validées par l'agrégat contre le sol de l'espace.
+  tables     Json
+  /// Elle ne s'efface pas, elle s'archive.
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  version    Int       @default(1)
+
+  room SeatingRoom @relation(fields: [roomId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([roomId])
+  @@map("setup")
   @@schema("seating")
 }
 

@@ -10,6 +10,7 @@ import {
   InvalidSpaceSpotError,
   LastSpaceError,
   PlanSpaceNotFoundError,
+  SetupWithoutSpaceError,
   SpaceAlreadyPlacedError,
   SpacesOverlapError,
   TooManySpacesError,
@@ -26,6 +27,8 @@ export interface SpaceToPlace extends DecoratedFloor, PlanPoint {
   readonly name: string;
   /** L'espace du lieu dont il est la copie ; `null` : dessiné vide. */
   readonly roomId: string | null;
+  /** La mise en place copiée, une trace ; `null` : aucune. */
+  readonly setupId: string | null;
 }
 
 export interface PlanSpace extends SpaceToPlace {
@@ -58,6 +61,7 @@ export class PlanFloor {
   /**
    * @throws {TooManySpacesError}
    * @throws {SpaceAlreadyPlacedError} un même endroit n'est pas deux fois dans la soirée.
+   * @throws {SetupWithoutSpaceError}
    * @throws {SpacesOverlapError}
    */
   with(space: SpaceToPlace): PlanFloor {
@@ -67,12 +71,16 @@ export class PlanFloor {
     if (space.roomId !== null && this.spaces.some(({ roomId }) => roomId === space.roomId)) {
       throw new SpaceAlreadyPlacedError(space.name);
     }
+    if (space.roomId === null && space.setupId !== null) {
+      throw new SetupWithoutSpaceError();
+    }
     const size = checkedFloor(space);
     const partitions = checkedPartitions(space.partitions, size);
     const placed: PlanSpace = {
       number: Math.max(0, ...this.spaces.map(({ number }) => number)) + 1,
       name: space.name,
       roomId: space.roomId,
+      setupId: space.setupId,
       ...checkedSpot(space),
       ...size,
       partitions,
@@ -87,6 +95,12 @@ export class PlanFloor {
   moved(number: number, to: PlanPoint): PlanFloor {
     const next = { ...this.space(number), ...checkedSpot(to) };
     this.assertClear(next);
+    return new PlanFloor(this.spaces.map((held) => (held.number === number ? next : held)));
+  }
+
+  /** Le même sol, l'espace disant d'où viennent maintenant ses tables. */
+  laidOut(number: number, setupId: string | null): PlanFloor {
+    const next = { ...this.space(number), setupId };
     return new PlanFloor(this.spaces.map((held) => (held.number === number ? next : held)));
   }
 

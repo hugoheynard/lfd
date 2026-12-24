@@ -17,7 +17,7 @@ import {
   sticksOut,
 } from "./geometry";
 
-/** Ce que l'éditeur rend : une salle entière, telle que dessinée. */
+/** Ce que l'éditeur d'un espace rend : sa structure, sans aucune table. */
 export interface RoomDrawing extends FloorSize {
   readonly name: string;
   /** Combien de personnes y tiennent ; `null` : pas encore dit. */
@@ -25,6 +25,11 @@ export interface RoomDrawing extends FloorSize {
   readonly doors: readonly SeatingDoor[];
   readonly partitions: readonly SeatingPartition[];
   readonly blocks: readonly SeatingBlock[];
+}
+
+/** Ce que l'éditeur d'une mise en place rend : son nom et ses tables. */
+export interface SetupDrawing {
+  readonly name: string;
   readonly tables: readonly SeatingTableLayout[];
 }
 
@@ -224,6 +229,11 @@ export function layoutOf(table: SeatingTableLayout): SeatingTableLayout {
     closedSeats,
     modelId,
   };
+}
+
+/** Les places où l'on peut s'asseoir. */
+export function openSeatCount(tables: readonly SeatingTableLayout[]): number {
+  return tables.reduce((sum, { seats, closedSeats }) => sum + seats - closedSeats.length, 0);
 }
 
 /** Deux tables ne portent pas le même numéro. */

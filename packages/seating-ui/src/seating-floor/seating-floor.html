@@ -94,6 +94,28 @@
       (doorSelected)="doorSelected.emit($event)"
       (doorMoved)="doorMoved.emit($event)"
     />
+    } @for (item of shadows(); track item.table.number) {
+    <g class="shadow" aria-hidden="true" [attr.data-shadow]="item.table.number">
+      <g [attr.transform]="transformOf(item.table)">
+        @if (item.table.shape === "round") {
+        <circle class="top" [attr.r]="item.table.widthCm / 2" />
+        } @else {
+        <rect
+          class="top"
+          rx="8"
+          [attr.x]="-item.table.widthCm / 2"
+          [attr.y]="-item.table.lengthCm / 2"
+          [attr.width]="item.table.widthCm"
+          [attr.height]="item.table.lengthCm"
+          [attr.transform]="'rotate(' + item.table.rotationDeg + ')'"
+        />
+        }
+        <text class="number" font-size="40" dy="0.35em">{{ item.table.number }}</text>
+      </g>
+      @for (chair of item.chairs; track chair.number) {
+      <circle class="top" [attr.r]="chairRadius" [attr.transform]="transformOf(chair)" />
+      }
+    </g>
     } @for (item of drawn(); track item.table.key) {
     <g
       class="table"

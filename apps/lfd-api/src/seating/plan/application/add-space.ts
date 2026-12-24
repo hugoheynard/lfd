@@ -18,7 +18,7 @@ export class AddSeatingSpaceCommand {
   ) {}
 }
 
-/** Pose la copie d'un autre espace du lieu, avec ses tables. Le double clic n'en pose qu'une. */
+/** Pose la copie d'un autre espace du lieu, avec la mise en place choisie. Le double clic n'en pose qu'une. */
 @CommandHandler(AddSeatingSpaceCommand)
 export class AddSeatingSpaceHandler implements ICommandHandler<AddSeatingSpaceCommand, void> {
   constructor(
@@ -44,11 +44,11 @@ export class AddSeatingSpaceHandler implements ICommandHandler<AddSeatingSpaceCo
 
   private async add(
     target: PlanTarget,
-    { roomId, xCm, yCm }: AddSeatingSpacePayload,
+    { roomId, setupId, xCm, yCm }: AddSeatingSpacePayload,
     seal: () => Promise<void>,
   ): Promise<void> {
     const { subject } = await this.walls.subject(target.subject, target.staffUserId);
-    const { space, tables } = await this.rooms.copy(roomId, subject);
+    const { space, tables } = await this.rooms.copy(roomId, setupId, subject);
     await this.desk.change(
       target,
       (plan) => {
@@ -60,6 +60,7 @@ export class AddSeatingSpaceHandler implements ICommandHandler<AddSeatingSpaceCo
           type: SEATING_FACTS.spaceAdded,
           details: {
             roomId,
+            setupId,
             tableCount: added.tables.length,
             seatCount: seatCount(added.tables),
           },

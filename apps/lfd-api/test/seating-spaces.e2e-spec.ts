@@ -3,16 +3,16 @@
  * Postgres : poser, déplacer avec ses convives, retirer, et le mur des sociétés.
  */
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
-import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import { eventScene, poster } from "./folie-event-scene.js";
 import { READY, move, readyEvent, type ReadyEvent } from "./folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import {
   ADMIN,
   booked,
-  drawRoom,
   gesture,
   hireLise,
+  laidRoom,
   LISE,
   openedPlan,
   planOf,
@@ -20,6 +20,7 @@ import {
   table,
   tableId,
   venueOf,
+  type LaidRoom,
 } from "./seating-scene.js";
 
 let ctx: E2eContext;
@@ -43,11 +44,15 @@ beforeEach(async () => {
 });
 
 const drawn = async (event: ReadyEvent, tables = [table(1, 4)]) =>
-  jsonBody<{ id: string }>(await drawRoom(ctx, await venueOf(ctx, event), tables).expect(201)).id;
+  laidRoom(ctx, await venueOf(ctx, event), tables);
 
 const spaces = () => `${planPath(mine.sessionId)}/spaces`;
-const add = (roomId: string, xCm: number, intent = freshIntent(), sub = ADMIN) =>
-  ctx.asSub(sub).post(spaces()).set(INTENT_KEY, intent).send({ roomId, xCm, yCm: 0 });
+const add = (laid: LaidRoom, xCm: number, intent = freshIntent(), sub = ADMIN) =>
+  ctx
+    .asSub(sub)
+    .post(spaces())
+    .set(INTENT_KEY, intent)
+    .send({ ...laid, xCm, yCm: 0 });
 
 describe("plusieurs espaces dans une soirée", () => {
   it("se pose une fois, se déplace avec ses convives, se retire vide", async () => {
@@ -123,7 +128,7 @@ describe("plusieurs espaces dans une soirée", () => {
     await lise
       .post(path)
       .set(INTENT_KEY, freshIntent())
-      .send({ roomId: await drawn(mine), xCm: 2_000, yCm: 0 })
+      .send({ ...(await drawn(mine)), xCm: 2_000, yCm: 0 })
       .expect(404);
     await lise.put(`${path}/1`).send({ xCm: 10, yCm: 0 }).expect(404);
     await lise.delete(`${path}/1`).expect(404);

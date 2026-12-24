@@ -10,9 +10,11 @@ import type {
   SeatingPlanSourceView,
   SeatingPlanTableView,
   SeatingPlanView,
+  SeatingRoomSetupView,
   SeatingRoomView,
   SeatingServiceGuestView,
   SeatingServiceSheetView,
+  SeatingSetupView,
   SeatingTableLayout,
   SeatingTableModelView,
 } from '@lfd/backoffice-contracts';
@@ -40,6 +42,15 @@ export function layout(
   };
 }
 
+/** Une mise en place, telle que son espace la montre. */
+export function roomSetup(change: Partial<SeatingRoomSetupView> = {}): SeatingRoomSetupView {
+  return { id: 'setup_1', name: 'Dîner assis', tables: [layout(1)], ...change };
+}
+
+export function setup(change: Partial<SeatingSetupView> = {}): SeatingSetupView {
+  return { ...roomSetup(), roomId: 'room_1', archived: false, version: 5, ...change };
+}
+
 export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
   return {
     id: 'room_1',
@@ -51,7 +62,7 @@ export function room(change: Partial<SeatingRoomView> = {}): SeatingRoomView {
     doors: [],
     partitions: [],
     blocks: [],
-    tables: [layout(1)],
+    setups: [roomSetup()],
     archived: false,
     version: 3,
     ...change,
@@ -111,6 +122,7 @@ export function space(
     number,
     name: `Espace ${number}`,
     roomId: `room_${number}`,
+    setupId: null,
     xCm: 0,
     yCm: 0,
     widthCm: 1000,

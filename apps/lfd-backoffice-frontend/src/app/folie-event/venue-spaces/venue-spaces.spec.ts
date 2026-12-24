@@ -37,6 +37,9 @@ describe('VenueSpaces', () => {
     expect(root.textContent).toContain('Folie Ground');
     expect(root.textContent).toContain('10 × 8 m');
     expect(root.textContent).not.toContain('Ancienne');
+    const headers = [...root.querySelectorAll('thead th')].map((cell) => cell.textContent?.trim());
+    expect(headers).toEqual(['Nom', 'Taille', 'Jauge', 'Mises en place']);
+    expect(root.querySelector('tbody td:last-child')?.textContent?.trim()).toBe('1');
     await page.open(room());
     expect(navigate).toHaveBeenCalledWith(['/folie-event/lieux', 'v_1', 'salles', 'room_1']);
   });

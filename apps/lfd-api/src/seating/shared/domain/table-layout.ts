@@ -110,13 +110,21 @@ export function checkedTable(table: TableLayout, floor: Floor): TableLayout {
   if (!within(table.rotationDeg, ROTATION)) {
     refuse(`sa rotation va de ${String(ROTATION.min)} à ${String(ROTATION.max)} degrés.`);
   }
-  if (
-    !within(table.xCm, { min: 0, max: floor.widthCm }) ||
-    !within(table.yCm, { min: 0, max: floor.lengthCm })
-  ) {
+  if (!areOnFloor([table], floor)) {
     refuse("son centre doit être dans l'espace.");
   }
   return layoutOf(table);
+}
+
+/** Toutes ont leur centre dans ce sol, bords compris. */
+export function areOnFloor(
+  tables: readonly Pick<TableLayout, "xCm" | "yCm">[],
+  floor: Floor,
+): boolean {
+  return tables.every(
+    ({ xCm, yCm }) =>
+      within(xCm, { min: 0, max: floor.widthCm }) && within(yCm, { min: 0, max: floor.lengthCm }),
+  );
 }
 
 /**
@@ -176,6 +184,17 @@ export function layoutOf(table: TableLayout): TableLayout {
 
 export function sameLayout(a: TableLayout, b: TableLayout): boolean {
   return JSON.stringify(layoutOf(a)) === JSON.stringify(layoutOf(b));
+}
+
+/** Les mêmes tables, dans le même ordre. */
+export function sameTables(a: readonly TableLayout[], b: readonly TableLayout[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((table, index) => {
+      const other = b[index];
+      return other !== undefined && sameLayout(table, other);
+    })
+  );
 }
 
 /** Les places où l'on peut s'asseoir. */

@@ -31,6 +31,17 @@ export interface SpaceTables {
   readonly tables: readonly PlanTable[];
 }
 
+/** Une mise en place copiée pour un espace déjà posé, ses tables dans le repère de l'espace. */
+export interface SetupCopy {
+  /** `null` : sans table. */
+  readonly setup: {
+    readonly id: string;
+    readonly roomId: string;
+    readonly name: string;
+  } | null;
+  readonly tables: readonly PlanTable[];
+}
+
 /** Ce qu'un placement a fait, pour le journal. */
 export interface Placement {
   readonly bookingCount: number;

@@ -26,8 +26,8 @@ export class OpenSeatingPlanCommand {
 }
 
 /**
- * Ouvre le plan d'un sujet, sur la copie d'une salle de SON lieu ou sur une
- * salle vide. Le double clic réussit deux fois ; une autre personne, elle, lit
+ * Ouvre le plan d'un sujet, sur la copie d'une salle de SON lieu et d'une de ses
+ * mises en place, ou sur une salle vide. Le double clic réussit deux fois ; une autre personne, elle, lit
  * que le plan est déjà ouvert. Une soirée reportée reprend son plan, elle n'en
  * ouvre pas un neuf (`CarrySeatingPlanCommand`).
  */
@@ -81,6 +81,7 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
           type: SEATING_FACTS.planOpened,
           details: {
             roomId: opening.roomId,
+            setupId: opening.setupId,
             tableCount: tables.length,
             seatCount: seatCount(tables),
           },
@@ -106,13 +107,16 @@ export class OpenSeatingPlanHandler implements ICommandHandler<OpenSeatingPlanCo
   }
 
   private floorOf(
-    { roomId, widthCm, lengthCm }: OpenSeatingPlanPayload,
+    { roomId, setupId, widthCm, lengthCm }: OpenSeatingPlanPayload,
     subject: SeatingSubject,
   ): Promise<RoomCopy> {
     if (roomId !== null) {
-      return this.rooms.copy(roomId, subject);
+      return this.rooms.copy(roomId, setupId, subject);
     }
-    const bare = { name: "", roomId, widthCm, lengthCm, doors: [], partitions: [], blocks: [] };
-    return Promise.resolve({ space: bare, tables: [] });
+    const decor = { doors: [], partitions: [], blocks: [] };
+    return Promise.resolve({
+      space: { name: "", roomId, setupId, widthCm, lengthCm, ...decor },
+      tables: [],
+    });
   }
 }

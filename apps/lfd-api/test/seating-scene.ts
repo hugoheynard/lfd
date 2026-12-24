@@ -71,12 +71,7 @@ export async function venueOf(ctx: E2eContext, event: ReadyEvent): Promise<strin
   return row.venueId;
 }
 
-export function drawRoom(
-  ctx: E2eContext,
-  venueId: string,
-  tables: readonly SeatingTableLayout[],
-  sub = ADMIN,
-): request.Test {
+export function drawRoom(ctx: E2eContext, venueId: string, sub = ADMIN): request.Test {
   return ctx
     .asSub(sub)
     .post(ROOMS)
@@ -90,23 +85,55 @@ export function drawRoom(
       blocks: [],
       widthCm: 2_000,
       lengthCm: 1_000,
-      tables,
     });
 }
 
-/** Dessine la salle du lieu, puis ouvre le plan de la séance sur sa copie. */
+export const drawSetup = (
+  ctx: E2eContext,
+  roomId: string,
+  name: string,
+  tables: readonly SeatingTableLayout[],
+  sub = ADMIN,
+): request.Test =>
+  ctx
+    .asSub(sub)
+    .post(`${ROOMS}/${roomId}/setups`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ name, tables });
+
+/** Un espace du lieu et la mise en place choisie ; `null` : sans table. */
+export interface LaidRoom {
+  readonly roomId: string;
+  readonly setupId: string | null;
+}
+
+/** Dessine une salle et, s'il y a des tables, la mise en place qui les porte. */
+export async function laidRoom(
+  ctx: E2eContext,
+  venueId: string,
+  tables: readonly SeatingTableLayout[],
+): Promise<LaidRoom> {
+  const roomId = jsonBody<{ id: string }>(await drawRoom(ctx, venueId).expect(201)).id;
+  if (tables.length === 0) {
+    return { roomId, setupId: null };
+  }
+  const drawn = await drawSetup(ctx, roomId, "Dîner assis", tables).expect(201);
+  return { roomId, setupId: jsonBody<{ id: string }>(drawn).id };
+}
+
+/** Dessine la salle du lieu et sa mise en place, puis ouvre le plan de la séance sur sa copie. */
 export async function openedPlan(
   ctx: E2eContext,
   event: ReadyEvent,
   tables: readonly SeatingTableLayout[],
 ): Promise<SeatingPlanView> {
-  const drawn = await drawRoom(ctx, await venueOf(ctx, event), tables).expect(201);
+  const laid = await laidRoom(ctx, await venueOf(ctx, event), tables);
   await ctx
     .asSub(ADMIN)
     .post(planPath(event.sessionId))
     .set(INTENT_KEY, freshIntent())
     .send({
-      roomId: jsonBody<{ id: string }>(drawn).id,
+      ...laid,
       widthCm: 0,
       lengthCm: 0,
       seatedCategoryIds: [event.ticketTypeId],

@@ -14,7 +14,12 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import type { SeatingBlock, SeatingDoor, SeatingPartition } from "@lfd/backoffice-contracts";
+import type {
+  SeatingBlock,
+  SeatingDoor,
+  SeatingPartition,
+  SeatingTableLayout,
+} from "@lfd/backoffice-contracts";
 import { FoldButtonIconComponent } from "fold-ng";
 
 import {
@@ -24,6 +29,7 @@ import {
   type FloorPoint,
   type FloorSize,
   type FloorTable,
+  openChairsOf,
   pointInRoom,
 } from "../model/geometry";
 import { type DropTarget, dropTargetAt } from "../model/drop-target";
@@ -177,6 +183,8 @@ export class SeatingFloor {
   /** L'air voulu de chaque côté du plan, au moins celui d'une chaise : de quoi y poser un espace. */
   readonly air = input<FloorSize>({ widthCm: 0, lengthCm: 0 });
   readonly tables = input.required<readonly FloorTable[]>();
+  /** Des tables à voir en transparence, sous le reste : elles ne se choisissent pas. */
+  readonly shadow = input<readonly SeatingTableLayout[]>([]);
   readonly mode = input.required<FloorMode>();
   /** Sans lui, on regarde et on choisit une table, rien ne bouge. */
   readonly editable = input(false, { transform: booleanAttribute });
@@ -286,6 +294,9 @@ export class SeatingFloor {
   protected readonly ghost = signal<(FloorPoint & { readonly initials: string }) | null>(null);
   /** La copie qu'on promène avant de la poser. */
   protected readonly copy = signal<FloorTable | null>(null);
+  protected readonly shadows = computed(() =>
+    this.shadow().map((table) => ({ table, chairs: openChairsOf(table) })),
+  );
   protected readonly coming = computed(() => this.copy() ?? this.tablePreview());
   protected readonly shownGuides = computed(() => {
     const table = this.tablePreview();
@@ -332,6 +343,7 @@ export class SeatingFloor {
             number: 0,
             name: "",
             roomId: null,
+            setupId: null,
             xCm: 0,
             yCm: 0,
             widthCm: this.widthCm(),
