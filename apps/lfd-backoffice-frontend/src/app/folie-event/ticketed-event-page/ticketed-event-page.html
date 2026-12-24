@@ -80,6 +80,33 @@
             <fold-tab-panel [tabs]="bar" [key]="each.key" [attr.data-section]="each.key">
               @if (opened().has(each.key)) {
                 @switch (each.key) {
+                  @case ('organisation') {
+                    <app-fe-event-spaces-card
+                      [holder]="spaceHolder()"
+                      [revision]="current.version"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    >
+                      <app-fe-event-venue-field
+                        [event]="current"
+                        [venues]="choices().venues"
+                        [editable]="draftEditable()"
+                        (changed)="refresh()"
+                      />
+                    </app-fe-event-spaces-card>
+                    <app-fe-event-sessions-card
+                      [event]="current"
+                      [editable]="draftEditable()"
+                      [reschedulable]="reschedulable()"
+                      [venues]="choices().venues"
+                      (changed)="refresh(); ticketsMoved()"
+                    />
+                    <app-fe-event-seating-need-card
+                      [event]="current"
+                      [editable]="editable()"
+                      (changed)="refresh()"
+                    />
+                  }
                   @case ('fiche') {
                     <app-fe-event-details-card
                       [event]="current"
@@ -91,26 +118,6 @@
                       [event]="current"
                       [editable]="editable()"
                       (changed)="refresh()"
-                    />
-                    <app-fe-event-organisation-card
-                      [event]="current"
-                      [venues]="choices().venues"
-                      [editable]="editable()"
-                      [venueEditable]="draftEditable()"
-                      (changed)="refresh()"
-                    />
-                    <app-fe-event-spaces-card
-                      [holder]="spaceHolder()"
-                      [revision]="current.version"
-                      [editable]="editable()"
-                      (changed)="refresh()"
-                    />
-                    <app-fe-event-sessions-card
-                      [event]="current"
-                      [editable]="draftEditable()"
-                      [reschedulable]="reschedulable()"
-                      [venues]="choices().venues"
-                      (changed)="refresh(); ticketsMoved()"
                     />
                   }
                   @case ('billetterie') {

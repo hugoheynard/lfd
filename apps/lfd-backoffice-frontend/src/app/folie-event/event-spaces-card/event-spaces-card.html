@@ -9,6 +9,7 @@
           : 'Un ou plusieurs espaces du lieu. La jauge s’y adapte.'
       "
     />
+    <ng-content />
     @switch (state()) {
       @case ('loading') {
         <fold-loading message="Chargement des espaces…" />

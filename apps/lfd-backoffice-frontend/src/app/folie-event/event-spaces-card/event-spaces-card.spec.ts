@@ -58,6 +58,15 @@ describe('EventSpacesCard', () => {
     expect(of).toHaveBeenCalledTimes(2);
   });
 
+  /** Régression : enregistrer une autre carte relisait celle-ci, et décochait ce qui n'était pas enregistré. */
+  it('une relecture sans changement garde les espaces cochés', async () => {
+    const { card, of } = await render(spaceChoice());
+    card.toggle('atelier', true);
+    of.mockResolvedValueOnce(spaceChoice());
+    await card.load();
+    expect([...card.selected()]).toEqual(['ground', 'atelier']);
+  });
+
   it('un refus reste sur la carte, la saisie avec', async () => {
     const { card, root, choose, changed, refresh } = await render(spaceChoice());
     choose.mockRejectedValueOnce(refusal('Rechargez la page.'));

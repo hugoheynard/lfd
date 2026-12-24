@@ -122,7 +122,7 @@ describe('TicketedEventPage', () => {
   });
 
   it('un onglet se bâtit à l’ouverture, et reste : une saisie en cours ne se perd pas', async () => {
-    const { fixture, root } = await render(event());
+    const { fixture, root } = await render(event(), undefined, undefined, 'fiche');
     const details = root.querySelector('app-fe-event-details-card');
     expect(details).not.toBeNull();
     expect(root.querySelector('app-fe-event-seats-card')).toBeNull();
@@ -135,7 +135,7 @@ describe('TicketedEventPage', () => {
 
   it('changer d’onglet l’écrit dans l’adresse ; un onglet inconnu ouvre celui du moment', async () => {
     const { page, root, navigate } = await render(event(), undefined, undefined, 'zut');
-    expect(root.querySelector('[data-section="fiche"]')?.hasAttribute('hidden')).toBe(false);
+    expect(root.querySelector('[data-section="organisation"]')?.hasAttribute('hidden')).toBe(false);
     await page.show('billetterie');
     expect(navigate).toHaveBeenCalledWith(['/folie-event/evenements', 'ev_1'], {
       queryParams: { volet: 'billetterie' },

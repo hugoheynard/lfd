@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import type { CorrectFolieEventEventPayload, FolieEventEventView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { event, notifyDouble, refusal, venue } from '../__tests__/fixtures';
+import { event, notifyDouble, refusal } from '../__tests__/fixtures';
 import { TicketedEventsService } from '../data/ticketed-events.service';
-import { EventOrganisationCard } from './event-organisation-card';
+import { EventSeatingNeedCard } from './event-seating-need-card';
 
 const HELD = { title: { fr: 'Fondance', en: 'Fondue' }, slug: 'fondance', version: 7 };
 const SENT = {
@@ -23,11 +23,9 @@ async function render(change: Partial<FolieEventEventView> = {}) {
   TestBed.configureTestingModule({
     providers: [notifyDouble().provider, { provide: TicketedEventsService, useValue: { correct } }],
   });
-  const fixture = TestBed.createComponent(EventOrganisationCard);
+  const fixture = TestBed.createComponent(EventSeatingNeedCard);
   fixture.componentRef.setInput('event', event({ ...HELD, ...change }));
   fixture.componentRef.setInput('editable', true);
-  fixture.componentRef.setInput('venues', [venue('v_1'), venue('v_2')]);
-  fixture.componentRef.setInput('venueEditable', true);
   const changed = vi.fn();
   fixture.componentInstance.changed.subscribe(changed);
   await fixture.whenStable();
@@ -35,31 +33,20 @@ async function render(change: Partial<FolieEventEventView> = {}) {
   return { fixture, card: fixture.componentInstance, root, correct, changed };
 }
 
-describe('EventOrganisationCard', () => {
-  it('n’envoie que son changement ; le reste de la fiche part tel qu’il est enregistré', async () => {
+describe('EventSeatingNeedCard', () => {
+  it('cocher enregistre, sans toucher au reste de la fiche', async () => {
     const { card, correct, changed } = await render();
-    expect(card.canSave()).toBe(false);
-    card.venueId.set('v_2');
-    card.needsSeatingPlan.set(true);
-    await card.save();
-    expect(correct).toHaveBeenCalledExactlyOnceWith('ev_1', {
-      ...SENT,
-      venueId: 'v_2',
-      needsSeatingPlan: true,
-    });
+    await card.choose(true);
+    expect(correct).toHaveBeenCalledExactlyOnceWith('ev_1', { ...SENT, needsSeatingPlan: true });
     expect(changed).toHaveBeenCalledOnce();
   });
 
-  it('relire l’événement garde la saisie en cours ; un refus aussi', async () => {
-    const { fixture, card, root, correct } = await render();
-    card.needsSeatingPlan.set(true);
-    fixture.componentRef.setInput('event', event({ ...HELD, version: 8, slug: 'autre' }));
+  it('un refus se dit, et l’événement est relu', async () => {
+    const { fixture, card, root, correct, changed } = await render();
+    correct.mockRejectedValueOnce(refusal('Modifié entre-temps.'));
+    await card.choose(true);
     await fixture.whenStable();
-    expect(card.needsSeatingPlan()).toBe(true);
-    correct.mockRejectedValueOnce(refusal('Lieu archivé.'));
-    await card.save();
-    await fixture.whenStable();
-    expect(root.querySelector('[data-refusal]')?.textContent).toContain('archivé');
-    expect(card.needsSeatingPlan()).toBe(true);
+    expect(root.querySelector('[data-refusal]')?.textContent).toContain('entre-temps');
+    expect(changed).toHaveBeenCalledOnce();
   });
 });

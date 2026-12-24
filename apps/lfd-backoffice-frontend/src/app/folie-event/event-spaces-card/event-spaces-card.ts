@@ -65,8 +65,10 @@ export class EventSpacesCard {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly choice = signal<FolieEventSpaceChoiceView | null>(null);
-  private readonly saved = computed(() =>
-    (this.choice()?.spaces ?? []).filter(({ chosen }) => chosen).map(({ id }) => id),
+  /** Comparé par son contenu : une relecture n'efface pas des espaces cochés, pas encore enregistrés. */
+  private readonly saved = computed(
+    () => (this.choice()?.spaces ?? []).filter(({ chosen }) => chosen).map(({ id }) => id),
+    { equal: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]) },
   );
   readonly selected = linkedSignal<ReadonlySet<string>>(() => new Set(this.saved()));
 

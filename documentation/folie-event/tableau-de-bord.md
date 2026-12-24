@@ -92,10 +92,10 @@ revenir d'une fiche les retrouve. Le serveur choisit la page (`GET /folie-event/
 un événement se range à sa prochaine séance, sinon à sa dernière, et le remplissage est le compte de
 « La semaine ». Les brouillons restent dans une seule table, pour en cocher plusieurs d'un geste.
 
-**La fiche d'un événement** a sa tête, avec le titre et l'état, au-dessus de cinq onglets : l'essentiel, la billetterie,
+**La fiche d'un événement** a sa tête, avec le titre et l'état, au-dessus de six onglets : l'organisation (où, quand, à table ou non), la page publique, la billetterie,
 les inscrits, le plan de table et la porte. Un onglet sans rien à montrer, faute de droit, de séance ou
 de plan demandé, n'est pas là. Sans `?volet=` dans l'adresse, elle s'ouvre sur ce qu'on vient y faire :
-l'essentiel pour un brouillon, les inscrits une fois en ligne, la porte le jour même. Un onglet ouvert
+l'organisation pour un brouillon, les inscrits une fois en ligne, la porte le jour même. Un onglet ouvert
 reste en mémoire : une saisie en cours survit à l'aller-retour. Au téléphone, les onglets se replient en
 icônes, et seul celui qui est ouvert garde son nom.
 

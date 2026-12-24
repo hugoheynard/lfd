@@ -18,17 +18,23 @@ const opens = (held = dated(), now = '2027-01-02T10:00:00Z', rights = ALL) =>
 
 describe('les onglets d’un événement', () => {
   it('un onglet qui n’aurait rien à montrer n’est pas là', () => {
-    expect(keys()).toEqual(['fiche', 'billetterie', 'inscrits', 'porte']);
+    expect(keys()).toEqual(['organisation', 'fiche', 'billetterie', 'inscrits', 'porte']);
     expect(keys(dated({ needsSeatingPlan: true }))).toContain('tables');
-    expect(keys(event({ needsSeatingPlan: true }))).toEqual(['fiche', 'billetterie', 'inscrits']);
+    expect(keys(event({ needsSeatingPlan: true }))).toEqual([
+      'organisation',
+      'fiche',
+      'billetterie',
+      'inscrits',
+    ]);
     expect(keys(dated(), { guests: false, seating: false, door: false })).toEqual([
+      'organisation',
       'fiche',
       'billetterie',
     ]);
   });
 
   it('s’ouvre sur ce qu’on vient y faire : préparer, suivre, tenir la porte', () => {
-    expect(opens(dated({ status: 'draft' }))).toBe('fiche');
+    expect(opens(dated({ status: 'draft' }))).toBe('organisation');
     expect(opens()).toBe('inscrits');
     expect(opens(dated(), '2027-01-05T08:00:00Z')).toBe('porte');
     expect(opens(dated(), ENDS)).toBe('inscrits');

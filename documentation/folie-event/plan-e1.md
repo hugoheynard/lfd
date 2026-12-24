@@ -499,7 +499,7 @@ confondre avec `/evenements`, les journées d'événement du café.
 | Adresse                                 | Ce qu'on y fait                                                                         | Droit                       |
 | --------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
 | `/folie-event/evenements`               | la liste par semaine, 30 à la fois ; chercher ; créer ; publier des brouillons ensemble | `folie_event_programme`     |
-| `/folie-event/evenements/:id`           | un bandeau (état, remplissage, scanner), puis cinq onglets ; copier                     | `folie_event_programme`     |
+| `/folie-event/evenements/:id`           | un bandeau (état, remplissage, scanner), puis six onglets ; copier                      | `folie_event_programme`     |
 | `/folie-event/rendez-vous`              | la liste des rendez-vous                                                                | `folie_event_programme`     |
 | `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                                         | `folie_event_programme` (é) |
 | `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour             | `folie_event_programme`     |

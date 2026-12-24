@@ -38,15 +38,16 @@ import { EventGuestsCard } from '../event-guests-card/event-guests-card';
 import { EventOfferLinksCard } from '../event-offer-links-card/event-offer-links-card';
 import { EventOffersCard } from '../event-offers-card/event-offers-card';
 import { EventResaleCard } from '../event-resale-card/event-resale-card';
+import { EventSeatingNeedCard } from '../event-seating-need-card/event-seating-need-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
 import { EventSeatingCard } from '../event-seating-card/event-seating-card';
 import { EventLateSalesCard } from '../event-late-sales-card/event-late-sales-card';
 import { EventMessagesCard } from '../event-messages-card/event-messages-card';
-import { EventOrganisationCard } from '../event-organisation-card/event-organisation-card';
 import { EventPartnersCard } from '../event-partners-card/event-partners-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
 import { EventSpacesCard } from '../event-spaces-card/event-spaces-card';
 import { EventStateCard } from '../event-state-card/event-state-card';
+import { EventVenueField } from '../event-venue-field/event-venue-field';
 import { EventTicketsCard } from '../event-tickets-card/event-tickets-card';
 
 type LoadState = 'loading' | 'error' | 'ready';
@@ -72,13 +73,14 @@ type LoadState = 'loading' | 'error' | 'ready';
     EventSeatsCard,
     EventLateSalesCard,
     EventMessagesCard,
-    EventOrganisationCard,
     EventPartnersCard,
     EventSessionsCard,
     EventSpacesCard,
     EventBand,
     EventStateCard,
+    EventSeatingNeedCard,
     EventTicketsCard,
+    EventVenueField,
     FoldBackLinkComponent,
     FoldButtonComponent,
     FoldEmptyStateComponent,
@@ -197,11 +199,11 @@ export class TicketedEventPage {
         });
   });
   /** Choisi à l'ouverture : publier, ou voir minuit passer, ne change pas d'onglet sous les yeux. */
-  private readonly opening = signal<EventSection>('fiche');
+  private readonly opening = signal<EventSection>('organisation');
   protected readonly section = computed<EventSection>(() => {
     const has = (key: string | undefined) =>
       this.sections().find((section) => section.key === key)?.key;
-    return has(this.volet()) ?? has(this.opening()) ?? 'fiche';
+    return has(this.volet()) ?? has(this.opening()) ?? 'organisation';
   });
   protected readonly opened = signal<ReadonlySet<EventSection>>(new Set());
 
