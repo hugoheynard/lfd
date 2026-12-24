@@ -1,8 +1,7 @@
 # Les allergènes sortent du référentiel — le plan
 
 > 🟨 **L'étape 1 est en production (2026-12-23). L'étape 2 est en cours**, demandée par
-> Hugo le même jour : ses passages 1 et 2 sur quatre sont en production, le passage 3 bâti
-> sur `dev`. L'étape 3 n'est pas bâtie. Le § 4 décrit l'état d'avant l'étape 1. Décidé par
+> Hugo le même jour : ses passages 1 à 3 sur quatre sont en production (2026-12-24). L'étape 3 n'est pas bâtie. Le § 4 décrit l'état d'avant l'étape 1. Décidé par
 > Hugo le 2026-12-22 : la liste
 > des allergènes devient un bloc à part, parce qu'elle a deux usages — les fiches
 > produit, et les convives du plan de table (branche `feat/folie-event`).
