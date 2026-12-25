@@ -100,7 +100,7 @@ qu'aucune offre n'est ouverte.
 
 ## 2 bis. Le lot 1, précisément
 
-- **Tables** (`prisma/schema/public/order-gifts.prisma`, migration additive) :
+- **Tables** (un fichier neuf du schéma `public`, migration additive) :
   - `order_gift_offers` : `id` ULID, `name` jsonb `{fr, en?, it?}`, `quantity` > 0,
     `audience` `pro | public | both` (CHECK), `operation_key` texte facultatif sans
     clé étrangère, `starts_at`, `ends_at` facultatif et postérieur au début (CHECK),
@@ -108,7 +108,7 @@ qu'aucune offre n'est ouverte.
   - `order_gifts` : `id` ULID, `offer_id` et `order_id` (`RESTRICT`), `gift_name`
     jsonb figé, `held_at`, `released_at`, `outcome` `given | not_given` (CHECK),
     `outcome_at`, `outcome_by`.
-- **Port déclaré par la commande** (`orders/domain/ports/order-gifts.ts`),
+- **Port déclaré par la commande** (`OrderGifts`, dans ses ports),
   implémenté par `order-gifts/`, relié par un module global d'`appBootstrap/`, comme
   `LoyaltyVoucherRedemption` : `hold({ orderId, skus, audience, expectedOfferId, at })`
   rejoint l'unité de travail ambiante.
