@@ -36,6 +36,8 @@ import {
   optionChoicesOf,
   orderLineSaleUnitOf,
 } from "./order-line-row.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import { planWhere } from "./plan-filter.js";
 
@@ -218,6 +220,7 @@ export const DAY_ORDER_SELECT = {
       options: ORDER_LINE_OPTIONS_SELECT,
     },
   },
+  gift: PREPARED_GIFT_SELECT,
 } satisfies Prisma.OrderSelect;
 
 /** Une commande du jour telle que la requête la rend. */
@@ -250,7 +253,7 @@ export function sourcedDayOrderOf(
       // Posé par `Order.receiveOffPlan`, définitif : le commerce le sait
       // toujours, la colonne n'est jamais nulle.
       offPlan: row.placedOffPlan,
-      lines: row.lines.map((line) => ({
+      lines: preparedLinesOf(row.lines, preparedGiftOf(row.gift)).map((line) => ({
         sku: line.sku,
         productName: line.productNameSnapshot,
         quantity: line.quantity,

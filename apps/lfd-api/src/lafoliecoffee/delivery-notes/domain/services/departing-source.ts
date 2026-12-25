@@ -10,6 +10,7 @@ import { ensureGesturesHold, wordingOf } from "./departing-gestures.js";
 import { departingOptionChoices, withoutMissingOptions } from "./departing-options.js";
 import { exactDepartureOf } from "./exact-departure.js";
 import { gesturedLinesOf } from "./gestured-lines.js";
+import { servedLinesOf, withOfferedShare } from "./offered-share.js";
 
 /**
  * **La commande telle que son BL la voit, une fois le départ décidé** (plan
@@ -19,7 +20,9 @@ import { gesturedLinesOf } from "./gestured-lines.js";
  * quelle — les trois écrivains du BL passent tous par ici.
  *
  * Une quantité décidée par article se répartit sur les lignes de ce SKU dans
- * leur ordre, la première d'abord ; une ligne qui ne part pas reste, à zéro,
+ * leur ordre, la première d'abord — la part offerte d'un article aussi payé sur sa
+ * ligne offerte, les payées servies d'abord si elle n'est pas dite
+ * ({@link servedLinesOf}) ; une ligne qui ne part pas reste, à zéro,
  * pour que « livré = Σ des BL » n'en perde aucune. Le HT d'une ligne réduite
  * passe par `lineTotalCents`, le TTC scellé par `ttcCentsOf` — les mêmes
  * arrondis que la ligne de commande.
@@ -45,34 +48,28 @@ export function departingSourceOf<T extends DeliveryNoteSource>(
   if (decision === undefined) {
     return order;
   }
-  const left = new Map(decision.departing.map((line) => [line.sku, line.quantity]));
-  const quantities = order.lines.map((line) => {
-    const wanted = left.get(line.sku) ?? 0;
-    const quantity = Math.min(wanted, line.quantity);
-    left.set(line.sku, wanted - quantity);
-    return quantity;
-  });
-  const over = [...left.entries()].find(([, quantity]) => quantity > 0);
-  if (over !== undefined) {
-    throw new DecisionOutsideOrderError(order.orderNumber, over[0]);
+  const departing = withOfferedShare(order.lines, decision.departing);
+  const { quantities, over } = servedLinesOf(order.lines, departing);
+  if (over !== null) {
+    throw new DecisionOutsideOrderError(order.orderNumber, over);
   }
   const { adjustments, gestures = [] } = decision;
-  const ordered = order.lines.map((line) => withoutMissingOptions(line, decision.departing));
-  ensureGesturesHold(order.orderNumber, decision.departing, gestures, wordingOf(order));
+  const ordered = order.lines.map((line) => withoutMissingOptions(line, departing));
+  ensureGesturesHold(order.orderNumber, departing, gestures, wordingOf(order));
   if (adjustments.exact !== null) {
     if (gestures.length > 0) {
       throw new GestureOnTaxIncludedOrderError(order.orderNumber);
     }
-    const departing = ordered.map((line, i) => withDepartingOptions(line, quantities[i] ?? 0));
+    const lines = ordered.map((line, i) => withDepartingOptions(line, quantities[i] ?? 0));
     const exact = exactDepartureOf({
       orderNumber: order.orderNumber,
-      lines: departing,
+      lines,
       adjustments,
       exact: adjustments.exact,
     });
     return { ...order, lines: exact.lines, terms: exact.terms, departureDecided: true };
   }
-  const lines = gesturedLinesOf(ordered, quantities, decision.departing, gestures, reducedLine);
+  const lines = gesturedLinesOf(ordered, quantities, departing, gestures, reducedLine);
   const terms = DeliveryNoteTerms.composePartial({
     orderNumber: order.orderNumber,
     lines,

@@ -1,6 +1,7 @@
 import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 import type { ReplayableOrder } from "../../../domain/services/basket-discount-replay.js";
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
+import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 
 /**
@@ -13,6 +14,8 @@ export interface BackorderOriginReplay {
   /** Le numéro de la commande d'origine : le libellé du fait au journal. */
   readonly originOrderNumber: string;
   readonly lines: readonly OrderLineSnapshot[];
+  /** Le cadeau rangé à part ; absent : aucun, ou une ligne marquée de `lines`. */
+  readonly gift?: OrderGiftLine;
   readonly replayable: ReplayableOrder;
   /**
    * La référence de commande du client, `null` sans référence : la commande

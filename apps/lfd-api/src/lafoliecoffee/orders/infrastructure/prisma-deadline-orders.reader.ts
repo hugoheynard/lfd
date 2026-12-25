@@ -9,6 +9,8 @@ import { STATUSES_AWAITING_PICKUP } from "../domain/ports/site-arrival-orders.re
 import { productionOptionsOf } from "../domain/services/production-line-options.js";
 import { ORDER_LINE_OPTIONS_SELECT, optionChoicesOf } from "./order-line-row.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import { productionWhere } from "./plan-filter.js";
 
@@ -49,6 +51,7 @@ export class PrismaDeadlineOrdersReader extends DeadlineOrdersReader {
             options: ORDER_LINE_OPTIONS_SELECT,
           },
         },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
     return rows.map((row) => ({
@@ -56,7 +59,7 @@ export class PrismaDeadlineOrdersReader extends DeadlineOrdersReader {
       window: fulfillmentOf(row.fulfillment).window.value,
       // Le site figé à la passation (S2) ; `null` en livraison ou avant le lot.
       siteId: row.fulfillmentMethod === "delivery" ? null : siteIdOf(row.pickupAddress),
-      lines: row.lines.map((line) => ({
+      lines: preparedLinesOf(row.lines, preparedGiftOf(row.gift)).map((line) => ({
         sku: line.sku,
         productName: line.productNameSnapshot,
         quantity: line.quantity,

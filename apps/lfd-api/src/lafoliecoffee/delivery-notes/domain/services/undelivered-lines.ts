@@ -1,5 +1,6 @@
 import type { SaleUnit } from "@lfd/money";
 
+import { preparedOfMarkedLines } from "../../../orders/domain/services/prepared-lines.js";
 import type { DeliveryNoteState } from "../entities/delivery-note.js";
 import type { GesturedElsewhere } from "./gesture-supplement-coverage.js";
 
@@ -12,6 +13,8 @@ export interface OrderedLine {
   readonly productName: string;
   readonly quantity: number;
   readonly saleUnit: SaleUnit;
+  /** Offerte ; le manque se dit par article, payée et offerte ensemble. */
+  readonly gift?: boolean;
 }
 
 /** Ce qui a été mis à la place d'un article manquant : l'article, combien, et son bon. */
@@ -90,7 +93,7 @@ export function undeliveredOf(
   const elsewhere = gestured.map((one) => ({ ...one }));
   const missing: UndeliveredLine[] = [];
   const told = new Set<string>();
-  for (const line of ordered) {
+  for (const line of preparedOfMarkedLines(ordered)) {
     const left = delivered.get(keyOf(line)) ?? 0;
     const used = Math.min(left, line.quantity);
     delivered.set(keyOf(line), left - used);

@@ -8,6 +8,12 @@ export interface ReviewStateLine {
   readonly productName: string;
   readonly saleUnit: SaleUnit;
   readonly orderedQuantity: number;
+  /**
+   * Un article payé ET offert : ses pièces offertes, comprises dans `orderedQuantity`
+   * et dans `deliveredQuantity`. Absents sinon.
+   */
+  readonly orderedOfferedQuantity?: number;
+  readonly offeredQuantity?: number;
   /** Tout le livré, articles à geste compris. */
   readonly deliveredQuantity: number;
   /** Le prix de la commande, jamais celui d'un geste. */

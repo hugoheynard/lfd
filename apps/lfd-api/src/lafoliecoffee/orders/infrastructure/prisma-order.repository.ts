@@ -27,6 +27,7 @@ import { lockOpenCompanies } from "./order-companies.share-lock.js";
 import { toFulfillmentJson } from "./order-json.js";
 import { occurrenceDuplicateOf } from "./occurrence-duplicate.js";
 import { identifiedLinesOf, orderDiscountsWriteOf, writeCoverage } from "./order-discounts.data.js";
+import { giftDataOf } from "./order-gift.columns.js";
 import { ttcTermsColumnsOf } from "./order-money-columns.js";
 import { offerColumnsOf } from "./order-offer.columns.js";
 import { planWhere } from "./plan-filter.js";
@@ -245,6 +246,8 @@ export class PrismaOrderRepository extends OrderRepository {
             // La référence de commande donnée par le client (§ 2) ; NULL sinon.
             externalOrderNumber: state.externalOrderNumber,
             lines: { create: lines.create },
+            // Le cadeau à part d'un reliquat dont l'origine l'avait ainsi rangé.
+            ...(state.gift === undefined ? {} : { gift: { create: giftDataOf(state.gift) } }),
             discounts: { create: discounts.create },
           },
           select: { id: true, orderNumber: true },

@@ -1,6 +1,6 @@
 import { Prisma } from "../../../platform/database/client/client.js";
 import type { OrderLineSnapshot } from "../domain/value-objects/order-line.js";
-import { jsonSteps } from "./order-json.js";
+import { allergensJson, jsonSteps } from "./order-json.js";
 
 /**
  * **Une ligne de commande, telle qu'elle s'écrit** — sortie de
@@ -60,17 +60,7 @@ export function orderLineDataOf(line: OrderLineSnapshot): Prisma.OrderLineCreate
     // écrit affirmerait « aucun allergène ». Sur une commande qu'on
     // relira après une réclamation, la seconde phrase est celle qu'on
     // ne doit jamais fabriquer.
-    allergens:
-      line.allergens === null
-        ? Prisma.DbNull
-        : {
-            codes: line.allergens.codes === null ? null : [...line.allergens.codes],
-            labels:
-              line.allergens.labels === null
-                ? null
-                : line.allergens.labels.map((entry) => ({ ...entry })),
-            incomplete: line.allergens.incomplete,
-          },
+    allergens: line.allergens === null ? Prisma.DbNull : allergensJson(line.allergens),
     // Les options figées (`plan-options-de-commande.md`, § 3.3), imbriquées
     // sous leur ligne : la révision, qui réécrit les lignes, les réécrit avec.
     ...(line.optionChoices.length === 0

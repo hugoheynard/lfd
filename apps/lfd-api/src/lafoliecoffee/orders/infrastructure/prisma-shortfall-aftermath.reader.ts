@@ -11,6 +11,7 @@ import {
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { ShortfallQuantity } from "../domain/entities/order-shortfall.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesByOrder } from "./prepared-lines.query.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
 
 /** Ce qu'il faut d'un BL vivant pour savoir s'il est imprimé à sa version courante. */
@@ -56,10 +57,7 @@ export class PrismaShortfallAftermathReader extends ShortfallAftermathReader {
     }
     const ids = [...new Set(decided.map((row) => row.orderId))];
     const [lines, notes] = await Promise.all([
-      this.prisma.orderLine.findMany({
-        where: { orderId: { in: ids } },
-        select: { orderId: true, sku: true, productNameSnapshot: true, saleUnit: true },
-      }),
+      preparedLinesByOrder(this.prisma, ids),
       this.prisma.deliveryNote.findMany({
         where: { orderId: { in: ids }, status: { not: "voided" } },
         select: { orderId: true, rank: true, contentVersion: true, printedVersion: true },
@@ -70,15 +68,12 @@ export class PrismaShortfallAftermathReader extends ShortfallAftermathReader {
       rank: row.rank,
       abandoned: abandonedOf(
         row.lines === null ? [] : shortfallLinesOf(row.lines),
+        new Map((lines.get(row.orderId) ?? []).map((l) => [l.sku, l.productNameSnapshot])),
         new Map(
-          lines
-            .filter((line) => line.orderId === row.orderId)
-            .map((l) => [l.sku, l.productNameSnapshot]),
-        ),
-        new Map(
-          lines
-            .filter((line) => line.orderId === row.orderId)
-            .map((l) => [l.sku, orderLineSaleUnitOf(l.sku, l.saleUnit)]),
+          (lines.get(row.orderId) ?? []).map((l) => [
+            l.sku,
+            orderLineSaleUnitOf(l.sku, l.saleUnit),
+          ]),
         ),
       ),
       deliveryNote: printStateOf(

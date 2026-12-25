@@ -137,11 +137,12 @@ export function ceilingBaselineOf(
     return { baseline: corrected, substituted: lines };
   }
   const substituted = lines.filter((line) => !freed.has(line.replaced.sku));
-  const given = new Map(substituted.map((line) => [line.replaced.sku, line.replaced.quantity]));
+  const given = new Map(substituted.map((line) => [line.replaced.sku, line.replaced]));
   return {
-    baseline: departing.map(({ sku, quantity }) => ({
+    baseline: departing.map(({ sku, quantity, offered }) => ({
       sku,
-      quantity: quantity + (given.get(sku) ?? 0),
+      quantity: quantity + (given.get(sku)?.quantity ?? 0),
+      ...(offered === undefined ? {} : { offered: offered + (given.get(sku)?.offered ?? 0) }),
     })),
     substituted,
   };

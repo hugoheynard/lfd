@@ -4,6 +4,7 @@ import type { CartAdjustment } from "./cart-adjustment.js";
 import type { DiscountLabelView } from "./discount-label.js";
 import type { DeliveryVatMode } from "./order-delivery-vat.js";
 import type { OrderDiscountView } from "./order-discount.js";
+import type { QuotedGiftView } from "./order-gift.view.js";
 import type { SignInOfferView } from "./promotion-offer.js";
 import {
   orderContentShape,
@@ -166,6 +167,8 @@ export interface ShopQuoteVatShare {
  */
 export interface ShopQuoteView {
   readonly lines: readonly ShopQuoteLineView[];
+  /** Le cadeau que la commande recevra, à part de `lines` ; absent sans cadeau. */
+  readonly gifts?: readonly QuotedGiftView[];
   /** Les marchandises hors taxe, **avant** remise. */
   readonly subtotalHtCents: number;
   /** Le montant RETIRÉ, positif. Zéro en livraison — le coursier n'en ouvre pas. */

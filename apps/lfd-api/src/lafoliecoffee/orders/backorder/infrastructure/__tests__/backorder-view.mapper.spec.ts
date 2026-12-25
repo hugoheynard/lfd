@@ -27,9 +27,10 @@ function row(overrides: Partial<BackorderViewRow> = {}): BackorderViewRow {
       company: { raisonSociale: "Boulangerie Durand SARL", enseigne: "Chez Durand" },
       placedBy: { firstName: "Marie", lastName: "Durand", email: "marie@example.test" },
       lines: [
-        { sku: "VIE-001-1", productNameSnapshot: "Viennoiserie du jour" },
-        { sku: "PAI-010-1", productNameSnapshot: "Pain de campagne" },
+        { sku: "VIE-001-1", productNameSnapshot: "Viennoiserie du jour", quantity: 5 },
+        { sku: "PAI-010-1", productNameSnapshot: "Pain de campagne", quantity: 2_000 },
       ],
+      gift: null,
     },
     convertedOrder: null,
     ...overrides,

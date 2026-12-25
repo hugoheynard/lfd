@@ -1,6 +1,8 @@
 import type { AdminOrderCatchUp } from "@lfd/contracts";
 
 import type { Prisma } from "../../../../platform/database/client/client.js";
+import { preparedLinesOf } from "../../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "../../infrastructure/order-gift.columns.js";
 import type { SubstitutedArticle } from "../domain/ports/order-substitutions.reader.js";
 
 /**
@@ -20,7 +22,7 @@ const SUPPLEMENT = "supplement";
 /** La sorte d'un lien de geste commercial (même CHECK). */
 export const GESTURE_SUPPLEMENT_KIND = "gesture";
 
-const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true } as const;
+const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true, quantity: true } as const;
 
 /** La relation `Order.supplementOf`, réduite à ce que dit la remise de plafond. */
 export const SUBSTITUTION_OF_SUPPLEMENT_SELECT = {
@@ -34,7 +36,13 @@ export const SUBSTITUTION_OF_SUPPLEMENT_SELECT = {
       orderBy: { rank: "asc" },
       select: { replacedSku: true, replacedQuantity: true, replacedSaleUnit: true },
     },
-    originOrder: { select: { orderNumber: true, lines: { select: NAMED_LINE_SELECT } } },
+    originOrder: {
+      select: {
+        orderNumber: true,
+        lines: { select: NAMED_LINE_SELECT },
+        gift: PREPARED_GIFT_SELECT,
+      },
+    },
   },
 } as const satisfies Prisma.Order$supplementOfArgs;
 
@@ -64,7 +72,7 @@ export function supplementSubstitutionOf(
   if (row?.kind !== SUBSTITUTION) {
     return null;
   }
-  const lines = row.originOrder.lines;
+  const lines = preparedLinesOf(row.originOrder.lines, preparedGiftOf(row.originOrder.gift));
   const replaced =
     row.replacedPairs.length > 0
       ? row.replacedPairs.map((pair) =>

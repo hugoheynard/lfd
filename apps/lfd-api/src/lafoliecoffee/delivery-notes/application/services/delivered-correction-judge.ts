@@ -34,6 +34,7 @@ import {
   ensureNotOnGestureSupplements,
   raisedOn,
 } from "../../domain/services/gesture-supplement-coverage.js";
+import { sharedOnNote } from "../../domain/services/offered-share.js";
 import { OrderBillingCloser } from "./order-billing-closer.js";
 import { OriginalPriceLock } from "./original-price-lock.js";
 
@@ -133,7 +134,9 @@ export class DeliveredCorrectionJudge {
     order: DeliveryNoteOrderProgress,
     departing: readonly DepartingQuantity[],
   ): Promise<JudgedCorrection> {
-    return this.judgeOn(order, await this.examine(order), departing);
+    const note = await this.examine(order);
+    // Saisi par article : le partage payé / offert part de celui du bon remis.
+    return this.judgeOn(order, note, sharedOnNote(order.lines, note.toState().lines, departing));
   }
 
   /**

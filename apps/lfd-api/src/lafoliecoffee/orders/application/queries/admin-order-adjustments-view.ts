@@ -12,6 +12,11 @@ import {
 
 import type { StaffAuthors } from "../../../../staff/directory/domain/staff-author-directory.js";
 import type { OrderCorrectionRecord } from "../../../delivery-notes/domain/ports/order-corrections.reader.js";
+import {
+  mixedSharesOf,
+  paidIn,
+  withOfferedShare,
+} from "../../../delivery-notes/domain/services/offered-share.js";
 import type { ApprovedProposalRecord } from "../../../accounting/adjustments/domain/ports/approved-proposals.reader.js";
 import type { PastGestureSupplement } from "../../supplement/domain/ports/gesture-supplement-history.reader.js";
 import type {
@@ -20,7 +25,10 @@ import type {
 } from "../../supplement/application/services/order-adjustments-reading.js";
 
 /** Ce qu'une ligne de la commande dit d'un article corrigé. */
-export type CorrectableLine = Pick<OrderLineView, "sku" | "productName" | "quantity" | "saleUnit">;
+export type CorrectableLine = Pick<
+  OrderLineView,
+  "sku" | "productName" | "quantity" | "saleUnit" | "gift"
+>;
 
 /** Qui a proposé et validé les rattrapages : l'annuaire les nomme en une lecture. */
 export function adjustmentAuthorsOf(record: OrderAdjustmentsRecord | null): readonly string[] {
@@ -79,13 +87,19 @@ export function adjustmentsViewOf(
  * « geste commercial » ne sont pas des manquants : l'article dit combien, et
  * sur quelle commande. Un geste posé après une correction ne dit rien d'elle,
  * ni un complément déjà ramené sur le bon quand elle a été écrite.
+ *
+ * Un article payé et offert a deux lignes, et deux réponses : ses pièces payées, et
+ * les offertes, qui ne portent aucun geste.
  */
 export function correctedArticlesOf(
   correction: OrderCorrectionRecord,
   lines: readonly CorrectableLine[],
   supplements: readonly PastGestureSupplement[] = [],
 ): readonly AdminCorrectedArticle[] {
-  const delivered = new Map(correction.departing.map(({ sku, quantity }) => [sku, quantity]));
+  const mixed = mixedSharesOf(lines);
+  const delivered = new Map(
+    withOfferedShare(lines, correction.departing).map((line) => [line.sku, line]),
+  );
   const at = correction.recordedAt.getTime();
   const known = supplements.filter(
     (one) =>
@@ -93,15 +107,17 @@ export function correctedArticlesOf(
       (one.movedToNoteAt === null || at < one.movedToNoteAt.getTime()),
   );
   return lines.flatMap((line) => {
-    const quantity = delivered.get(line.sku);
-    if (quantity === undefined) {
+    const said = delivered.get(line.sku);
+    if (said === undefined) {
       return [];
     }
-    const noteGestures = noteGesturesOn(correction, line.sku);
+    const offered = line.gift === true && mixed.has(line.sku);
+    const quantity = offered ? (said.offered ?? 0) : paidIn(said);
+    const noteGestures = offered ? [] : noteGesturesOn(correction, line.sku);
     if (quantity === line.quantity && noteGestures.length === 0) {
       return [];
     }
-    const gestures = gesturesOn(known, line, quantity);
+    const gestures = offered ? [] : gesturesOn(known, line, quantity);
     return [
       {
         sku: line.sku,
@@ -111,6 +127,7 @@ export function correctedArticlesOf(
         delivered: quantity,
         ...(gestures.length === 0 ? {} : { gestures }),
         ...(noteGestures.length === 0 ? {} : { noteGestures }),
+        ...(offered ? { gift: true as const } : {}),
       },
     ];
   });

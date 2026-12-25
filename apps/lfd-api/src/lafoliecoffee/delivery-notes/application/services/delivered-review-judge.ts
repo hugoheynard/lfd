@@ -13,14 +13,19 @@ import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.reposit
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { departingSourceOf } from "../../domain/services/departing-source.js";
 import {
+  departedOf,
+  mixedSharesOf,
+  type ArticleShare,
+} from "../../domain/services/offered-share.js";
+import {
   ceilingBaselineOf,
-  deliveredOnNoteOf,
   ensureReviewInputHolds,
   reviewDepartingOf,
   takenBackOf,
   type DeliveredReviewRequest,
   type DeliveredReviewSaid,
 } from "../../domain/services/delivered-review-lines.js";
+import { ensureOfferedNotBilled } from "../../domain/services/substitution-lines.js";
 import { resolvedReviewOf } from "../../domain/services/delivered-review-missing.js";
 import {
   deliveredReviewOutcomeOf,
@@ -67,6 +72,8 @@ export interface JudgedReview {
   readonly review: DeliveredReviewRequest;
   /** Le commandé de chaque article, toutes lignes de la commande sommées. */
   readonly ordered: ReadonlyMap<string, number>;
+  /** Le partage commandé des articles payés ET offerts. */
+  readonly orderedShares: ReadonlyMap<string, ArticleShare>;
   /** Les gestes du bon, avant et après la revue, et les compléments qu'elle ramène. */
   readonly gestures: JudgedGestures;
 }
@@ -170,6 +177,7 @@ export class DeliveredReviewJudge {
       noteInvoiced: unchanged === null ? null : { beforeCents: unchanged, afterCents: unchanged },
       review,
       ordered: orderedOf(order),
+      orderedShares: mixedSharesOf(order.lines),
       gestures: { before: live, after: live, moved: [] },
     };
   }
@@ -198,6 +206,12 @@ export class DeliveredReviewJudge {
       movedOrderIds,
     });
     const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
+    // Les repris tarifés à part, au prix du remplaçant.
+    ensureOfferedNotBilled(
+      order.orderNumber,
+      lines.filter((line) => !substituted.includes(line)),
+      false,
+    );
     const gestured = wanted.live.length + gestures.length > 0;
     const context = contextOf(order, state, correction.adjustments.discounts);
     return {
@@ -234,6 +248,7 @@ export class DeliveredReviewJudge {
             },
       review,
       ordered: orderedOf(order),
+      orderedShares: mixedSharesOf(order.lines),
       gestures: { before: wanted.live, after: gestures, moved },
     };
   }
@@ -261,7 +276,7 @@ function movedSeenOf({ orderId, orderNumber, totalHtCents, totalCents }: Movable
 }
 
 function deliveredListOf(note: DeliveryNote): readonly DepartingQuantity[] {
-  return [...deliveredOnNoteOf(note)].map(([sku, quantity]) => ({ sku, quantity }));
+  return departedOf(note.toState().lines);
 }
 
 function orderedOf(order: DeliveryNoteOrderProgress): ReadonlyMap<string, number> {

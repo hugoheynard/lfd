@@ -55,7 +55,7 @@ export class PrismaSaleReferenceUsage extends SaleReferenceUsage {
 
   private lookups(): readonly (readonly [SaleReferenceUse, Lookup])[] {
     return [
-      ["order", (skus) => this.scalar(this.prisma.orderLine, skus)],
+      ["order", (skus) => this.ordered(skus)],
       ["order_draft", (skus) => this.inPayloads(this.prisma.orderDraft, skus)],
       ["shop_cart", (skus) => this.carts.skusInCarts(skus)],
       ["subscription", (skus) => this.baskets.skusInBaskets(skus)],
@@ -154,6 +154,15 @@ export class PrismaSaleReferenceUsage extends SaleReferenceUsage {
       }),
     );
     return new Set(hits.filter((sku): sku is string => sku !== null));
+  }
+
+  /** Commandée, payée ou offerte : un article seulement donné a déjà une unité figée. */
+  private async ordered(skus: readonly string[]): Promise<ReadonlySet<string>> {
+    const [paid, offered] = await Promise.all([
+      this.scalar(this.prisma.orderLine, skus),
+      this.scalar(this.prisma.orderGift, skus),
+    ]);
+    return new Set([...paid, ...offered]);
   }
 
   /** Les réassorts : demandés, reçus, ou en brouillon au fournil. */

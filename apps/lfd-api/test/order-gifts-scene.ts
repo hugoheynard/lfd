@@ -226,3 +226,46 @@ export async function moneyOf(ctx: E2eContext, orderId: string) {
     })),
   };
 }
+
+/** Un cadeau rangé à part de ce que le client paie. */
+export interface ApartGift {
+  readonly offerId: string;
+  /** Un article que la commande porte déjà, payé. */
+  readonly sku: string;
+  readonly quantity: number;
+}
+
+/**
+ * **La forme neuve du cadeau** (`plan-une-seule-bouteille.md`, U1) : une ligne
+ * d'`order_gifts`, à la valeur de sa ligne payée. Écrite par Prisma, parce que la
+ * passation range encore le cadeau parmi les lignes : elle écrira ceci au lot 2, et
+ * cette fonction disparaîtra.
+ */
+export async function giveApart(ctx: E2eContext, orderId: string, gift: ApartGift): Promise<void> {
+  const paid = await ctx.prisma.orderLine.findUniqueOrThrow({
+    where: { orderId_sku: { orderId, sku: gift.sku } },
+  });
+  await ctx.prisma.orderGift.create({
+    data: {
+      orderId,
+      offerId: gift.offerId,
+      sku: gift.sku,
+      productNameSnapshot: paid.productNameSnapshot,
+      vatRate: paid.vatRate,
+      quantity: gift.quantity,
+      productId: paid.productId,
+      categoryId: paid.categoryId,
+      madeToOrder: paid.madeToOrder,
+      valueMillicents: paid.unitPriceMillicents,
+      valueTtcCents: paid.unitPriceTtcCents,
+    },
+  });
+}
+
+/** Le cadeau rangé à part de la commande : l'article, combien, et sa valeur — ou `null`. */
+export async function apartGiftOf(ctx: E2eContext, orderId: string) {
+  return ctx.prisma.orderGift.findUnique({
+    where: { orderId },
+    select: { sku: true, quantity: true, valueMillicents: true, valueTtcCents: true },
+  });
+}

@@ -1,6 +1,8 @@
 import type { AdminBackorderView } from "@lfd/contracts";
 
 import type { Prisma } from "../../../../platform/database/client/client.js";
+import { preparedLinesOf } from "../../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "../../infrastructure/order-gift.columns.js";
 import { BACKORDER_SELECT, backorderOf } from "./backorder.mapper.js";
 
 /** Le reliquat, son origine (numéro, noms figés, société, acheteur) et sa commande issue. */
@@ -11,7 +13,8 @@ export const BACKORDER_VIEW_SELECT = {
       orderNumber: true,
       company: { select: { raisonSociale: true, enseigne: true } },
       placedBy: { select: { firstName: true, lastName: true, email: true } },
-      lines: { select: { sku: true, productNameSnapshot: true } },
+      lines: { select: { sku: true, productNameSnapshot: true, quantity: true } },
+      gift: PREPARED_GIFT_SELECT,
     },
   },
   convertedOrder: { select: { orderNumber: true } },
@@ -28,7 +31,12 @@ export type BackorderViewRow = Prisma.BackorderGetPayload<{
 export function backorderViewOf(row: BackorderViewRow): AdminBackorderView {
   const state = backorderOf(row).toSnapshot();
   const origin = row.originOrder;
-  const names = new Map(origin.lines.map((line) => [line.sku, line.productNameSnapshot]));
+  const names = new Map(
+    preparedLinesOf(origin.lines, preparedGiftOf(origin.gift)).map((line) => [
+      line.sku,
+      line.productNameSnapshot,
+    ]),
+  );
   return {
     id: state.id,
     state: state.state,

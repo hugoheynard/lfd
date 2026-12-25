@@ -47,6 +47,8 @@ function noteLine(sku: string, quantity: number, saleUnit = "piece") {
     lineTotalCents: quantity * 100,
     pickupDiscountEligible: null,
     gesture: null,
+    // Un bon d'avant la marque : la facture se replie sur la ligne de commande.
+    gift: null,
   };
 }
 
@@ -96,6 +98,29 @@ const PARTIAL_BILLABLE = {
 };
 
 describe("toBillableInvoiceOrder", () => {
+  /** Le même article payé et offert : sa marque écarte la ligne offerte, pas l'article. */
+  it("🔴 2 payés et 3 offerts du même article : la facture porte les 2 payés, tous", () => {
+    const deliveryNotes = [
+      {
+        number: "BL-1042-1",
+        serviceDay: null,
+        discounts: [],
+        lines: [
+          { ...noteLine("CRO", 2), gift: false },
+          { ...noteLine("CRO", 3), unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
+        ],
+      },
+    ];
+
+    const billed = toBillableInvoiceOrder(
+      row({ ...PARTIAL_BILLABLE, deliveryNotes, shortfallDecisions: [{ id: "dec_1" }] }),
+    );
+
+    expect(billed.lines.map((line) => [line.sku, line.quantity, line.lineTotalCents])).toEqual([
+      ["CRO", 2, 200],
+    ]);
+  });
+
   it("une ligne offerte n'est pas facturée, ni depuis la commande ni depuis ses bons", () => {
     const lines = [
       ORDER_LINE,

@@ -79,7 +79,11 @@ import {
 } from "../../cancellation/domain/services/customer-cancellation-window.js";
 import { offerMarkOf, settlementRegimeOf } from "../services/settlement-regime.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
-import { giftSnapshotOf, type OrderGiftLine } from "../value-objects/gift-line.js";
+import {
+  ensureGiftQuantity,
+  giftSnapshotOf,
+  type OrderGiftLine,
+} from "../value-objects/gift-line.js";
 import { GiftArticleAlreadyOrderedError } from "../errors/order-gift-errors.js";
 import {
   budgetCommitmentFor,
@@ -645,10 +649,18 @@ export class Order {
    * commande composée : les gardes et les montants ont jugé ce que le client a
    * demandé, et rien de ce qu'il paie ne bouge.
    *
-   * @throws {GiftArticleAlreadyOrderedError} l'article est déjà commandé.
+   * Rangée à part, elle peut offrir un article que le client paie aussi, à la pièce
+   * (`plan-une-seule-bouteille.md`, § 3). Rangée parmi les lignes, jamais : une
+   * commande n'y a qu'une ligne par article.
+   *
+   * @throws {InvalidOrderLineError} une quantité qui n'est pas un entier positif.
+   * @throws {GiftArticleAlreadyOrderedError} l'article est commandé, et le cadeau ne
+   *   peut pas s'y ajouter.
    */
   addGift(gift: OrderGiftLine): void {
-    if (this.drafted.lines.some((line) => line.sku === gift.sku)) {
+    ensureGiftQuantity(gift);
+    const ordered = this.drafted.lines.find((line) => line.sku === gift.sku);
+    if (ordered !== undefined && (gift.apart !== true || ordered.saleUnit === "weight")) {
       throw new GiftArticleAlreadyOrderedError(gift.sku);
     }
     this.giftValue = gift;
@@ -862,13 +874,23 @@ export class Order {
       stripePaymentIntentId: this.payment.intentId,
       salesTerms: this.salesTerms,
       locale: this.locale?.code ?? null,
-      // La ligne offerte en DERNIER : les couvertures de remise citent les
-      // lignes chiffrées par leur rang.
-      lines: [
-        ...this.drafted.lines.map((line) => line.toSnapshot()),
-        ...(this.giftValue === null ? [] : [giftSnapshotOf(this.giftValue, this.clientele)]),
-      ],
+      ...this.writtenLines(),
     };
+  }
+
+  /**
+   * Les lignes et le cadeau, chacun où il s'écrit. Parmi les lignes, l'offerte est
+   * en DERNIER : les couvertures de remise citent les lignes chiffrées par leur rang.
+   */
+  private writtenLines(): Pick<OrderToPlace, "lines" | "gift"> {
+    const gift = this.giftValue;
+    const lines = this.drafted.lines.map((line) => line.toSnapshot());
+    if (gift === null) {
+      return { lines };
+    }
+    return gift.apart === true
+      ? { lines, gift }
+      : { lines: [...lines, giftSnapshotOf(gift, this.clientele)] };
   }
 }
 

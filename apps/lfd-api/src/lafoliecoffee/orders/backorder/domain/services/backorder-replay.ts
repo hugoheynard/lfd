@@ -7,6 +7,7 @@ import {
 import { OrderLine, type OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 import { BackorderOriginLineMissingError } from "../errors/backorder-errors.js";
 import type { BackorderOriginReplay } from "../ports/backorder-replay.reader.js";
+import { sharedRemainderOf } from "./backorder-gift-share.js";
 import type { BackorderLine } from "../value-objects/backorder-line.js";
 
 /**
@@ -26,14 +27,20 @@ import type { BackorderLine } from "../value-objects/backorder-line.js";
  *   comme une remise reprise sans ajustement. Le seuil (`min_quantity`) n'est
  *   pas jugé ici : sous la passation, un reste sous le seuil garde sa remise.
  *
+ * - **Le cadeau rangé à part** : sa part du reste (`sharedRemainderOf`), rangée à
+ *   part sur la commande née du reliquat.
+ *
  * @throws {BackorderOriginLineMissingError} un article du reliquat absent de l'origine.
  */
 export function backorderReplayOf(
-  origin: Pick<BackorderOriginReplay, "lines" | "replayable">,
+  origin: Pick<BackorderOriginReplay, "lines" | "gift" | "replayable">,
   remainder: readonly BackorderLine[],
 ): RevisedFrom {
+  const { gift = null } = origin;
+  const { paid, offered } = sharedRemainderOf(remainder, gift);
   return {
-    lines: remainder.map((line) => replayedLineOf(origin.lines, line)),
+    ...(gift === null || offered === 0 ? {} : { gift: { ...gift, quantity: offered } }),
+    lines: paid.map((line) => replayedLineOf(origin.lines, line)),
     discounts: replayableDiscountsOf(origin.replayable).filter(isRemainderDiscount),
   };
 }

@@ -1,5 +1,5 @@
 import {
-  giftLineIn,
+  giftOf,
   withoutGifts,
   type OrderGiftLine,
 } from "../../../domain/value-objects/gift-line.js";
@@ -54,7 +54,10 @@ import {
   type ComposedDraft,
   type RevisionPriceRefusal,
 } from "../../../application/services/order-composition.service.js";
-import { withoutArticle, type OrderContent } from "../../../application/services/order-content.js";
+import {
+  withoutWrittenGift,
+  type OrderContent,
+} from "../../../application/services/order-content.js";
 import type { ExceededItemLimit } from "../../../../order-cutoffs/index.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderIntake } from "../../../application/services/order-intake.service.js";
@@ -279,11 +282,10 @@ export class OrderRevising {
   ): Promise<QuotedRevision> {
     const actor = options.rulesOf ?? author.kind;
     // La ligne offerte de côté (`plan-cadeaux-de-commande.md`, C8) : ni relue au
-    // catalogue, ni retarifée, ni jugée par une garde. Ce que l'écran en renvoie
-    // est ignoré.
-    const gift = giftLineIn(placed.lines);
+    // catalogue, ni retarifée, ni jugée par une garde.
+    const gift = giftOf(placed);
     const order = { ...placed, lines: withoutGifts(placed.lines) };
-    const content = gift === null ? requested : withoutArticle(requested, gift.sku);
+    const content = withoutWrittenGift(requested, gift);
     // Avant toute composition : une livraison ferait chercher une zone et un
     // tarif pour une commande qui ne peut que se retirer. L'agrégat le
     // rejuge (`revisionOf`).

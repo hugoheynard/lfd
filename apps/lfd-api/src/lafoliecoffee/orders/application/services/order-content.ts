@@ -6,6 +6,8 @@ import type {
   OrderLineInput as OrderLineRequest,
 } from "@lfd/contracts";
 
+import type { OrderGiftLine } from "../../domain/value-objects/gift-line.js";
+
 /** Ce qu'un panier demande, quelle que soit la porte par laquelle il arrive. */
 export interface OrderContent {
   readonly fulfillmentMethod: FulfillmentMethod;
@@ -28,10 +30,18 @@ export interface OrderContent {
 }
 
 /**
- * Le même contenu sans un article : celui de la ligne offerte, que les écrans
- * renvoient avec les autres et que le serveur recalcule seul
+ * Le même contenu sans le cadeau rangé PARMI les lignes : les écrans le renvoient
+ * avec les autres, et le serveur le recalcule seul
  * (`documentation/promotions/plan-cadeaux-de-commande.md`, C8).
+ *
+ * Un cadeau rangé à part ne retire rien : la ligne demandée de cet article est
+ * celle que le client paie.
  */
-export function withoutArticle(content: OrderContent, sku: string): OrderContent {
-  return { ...content, lines: content.lines.filter((line) => line.sku !== sku) };
+export function withoutWrittenGift(
+  content: OrderContent,
+  gift: Pick<OrderGiftLine, "sku" | "apart"> | null,
+): OrderContent {
+  return gift === null || gift.apart === true
+    ? content
+    : { ...content, lines: content.lines.filter((line) => line.sku !== gift.sku) };
 }

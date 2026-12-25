@@ -8,12 +8,14 @@ import {
   buyerKindOf,
   promotionBuyerKindColumnOf,
 } from "../../infrastructure/order-buyer-kind.column.js";
+import { ORDER_GIFT_SELECT } from "../../infrastructure/order-gift.columns.js";
 import {
   frozenLabelOf,
   REVISABLE_ORDER_DISCOUNTS_SELECT,
   revisableDiscountOf,
 } from "../../revision/infrastructure/revisable-discounts.columns.js";
 import {
+  giftFieldOf,
   REVISABLE_LINE_SELECT,
   revisableLineSnapshotOf,
 } from "../../revision/infrastructure/revisable-order.row.js";
@@ -48,6 +50,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         buyerKind: true,
         promotionBuyerKind: true,
         lines: { select: REVISABLE_LINE_SELECT, orderBy: { sku: "asc" } },
+        gift: ORDER_GIFT_SELECT,
         discounts: REVISABLE_ORDER_DISCOUNTS_SELECT,
       },
     });
@@ -57,6 +60,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
     return {
       originOrderNumber: row.orderNumber,
       lines: row.lines.map(revisableLineSnapshotOf),
+      ...giftFieldOf(row.gift),
       replayable: {
         activeDiscounts: row.discounts.map((discount) =>
           revisableDiscountOf(row.id, discount, row.lines),

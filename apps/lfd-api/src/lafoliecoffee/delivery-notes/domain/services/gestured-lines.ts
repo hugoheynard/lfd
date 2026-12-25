@@ -9,6 +9,7 @@ import type {
 } from "../value-objects/delivery-note-line.js";
 import { departingOptionChoices } from "./departing-options.js";
 import { gesturedBySku } from "./departing-gestures.js";
+import { paidIn } from "./offered-share.js";
 
 /** Une part d'une ligne : des articles au prix de la commande, ou à celui d'un geste. */
 interface LineSegment {
@@ -28,7 +29,8 @@ interface LineSegment {
  * de la ligne : « dont 2 tranchés » ne se dit jamais sur chaque part.
  *
  * Les gestes ont été jugés contre le livré (`ensureGesturesHold`) : par
- * article, ils ne dépassent pas ce qui part.
+ * article, ils ne dépassent pas ce qui part de payé. Une ligne offerte par une offre
+ * cadeau n'en porte jamais.
  */
 export function gesturedLinesOf(
   lines: readonly DeliveryNoteSourceLine[],
@@ -40,14 +42,14 @@ export function gesturedLinesOf(
   const gestured = gesturedBySku(gestures);
   // Ce qui reste au prix de la commande, par article, puis les gestes en file.
   const atOrderPrice = new Map(
-    departing.map(({ sku, quantity }) => [sku, quantity - (gestured.get(sku) ?? 0)]),
+    departing.map((line) => [line.sku, paidIn(line) - (gestured.get(line.sku) ?? 0)]),
   );
   const queue = [...gestures]
     .sort((left, right) => left.rank - right.rank)
     .map((gesture) => ({ gesture, left: gesture.quantity }));
   return lines.flatMap((line, index) => {
     const quantity = quantities[index] ?? 0;
-    if (!gestured.has(line.sku)) {
+    if (line.gift === true || !gestured.has(line.sku)) {
       return [reduced(line, quantity)];
     }
     const normal = Math.min(atOrderPrice.get(line.sku) ?? 0, quantity);

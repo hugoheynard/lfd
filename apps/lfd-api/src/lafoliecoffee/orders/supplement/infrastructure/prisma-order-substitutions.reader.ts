@@ -7,6 +7,12 @@ import {
   type OrderSubstitution,
   type SubstitutedPair,
 } from "../domain/ports/order-substitutions.reader.js";
+import { preparedLinesOf } from "../../domain/services/prepared-lines.js";
+import {
+  PREPARED_GIFT_SELECT,
+  preparedGiftOf,
+  type PreparedGiftRow,
+} from "../../infrastructure/order-gift.columns.js";
 import { namedArticleOf } from "./substitution-of-supplement.select.js";
 
 /** La sorte d'un lien de remplacement (CHECK `order_supplement_kind_known`). */
@@ -56,7 +62,10 @@ interface LinkRow {
     readonly replacementSaleUnit: string;
   }[];
   readonly order: { readonly lines: readonly NamedLine[] };
-  readonly originOrder: { readonly lines: readonly NamedLine[] };
+  readonly originOrder: {
+    readonly lines: readonly NamedLine[];
+    readonly gift: PreparedGiftRow | null;
+  };
 }
 
 /**
@@ -114,7 +123,14 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
             },
           },
         },
-        originOrder: { select: { orderNumber: true, lines: { select: ARTICLE_SELECT } } },
+        // Le cadeau nomme aussi un article remplacé : il peut n'être qu'offert.
+        originOrder: {
+          select: {
+            orderNumber: true,
+            lines: { select: ARTICLE_SELECT },
+            gift: PREPARED_GIFT_SELECT,
+          },
+        },
       },
     });
     return rows.map((row) => ({
@@ -137,10 +153,11 @@ function ceilingCentsOf(discounts: readonly { readonly amountCents: number }[]):
 
 /** Les paires rangées, ou la paire que les colonnes du lien portent. */
 function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
+  const origin = preparedLinesOf(row.originOrder.lines, preparedGiftOf(row.originOrder.gift));
   if (row.replacedPairs.length > 0) {
     return row.replacedPairs.map((pair) => ({
       replaced: namedArticleOf(
-        row.originOrder.lines,
+        origin,
         pair.replacedSku,
         pair.replacedQuantity,
         pair.replacedSaleUnit,
@@ -165,12 +182,7 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
   }
   return [
     {
-      replaced: namedArticleOf(
-        row.originOrder.lines,
-        replacedSku,
-        replacedQuantity,
-        replacedSaleUnit,
-      ),
+      replaced: namedArticleOf(origin, replacedSku, replacedQuantity, replacedSaleUnit),
       replacement: namedArticleOf(
         row.order.lines,
         replacement.sku,

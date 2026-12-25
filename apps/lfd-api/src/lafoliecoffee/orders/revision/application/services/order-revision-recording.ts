@@ -15,7 +15,7 @@ import { OrderRevisedEvent, type RevisionOrigin } from "../../domain/events/orde
 import { AccountOrderRevaluation } from "../../../domain/ports/account-order-revaluation.js";
 import { DeliveryNoteFollowing } from "../../../domain/ports/delivery-note-following.js";
 import { NO_ORDER_GIFTS, OrderGiftRevising } from "../../../domain/ports/order-gifts.js";
-import { giftLineIn } from "../../../domain/value-objects/gift-line.js";
+import { giftOf } from "../../../domain/value-objects/gift-line.js";
 import { OrderRevisionRepository } from "../../domain/ports/order-revision.repository.js";
 import { OrderRevising } from "./order-revising.service.js";
 import { OrderWorkshopRevision } from "./order-workshop-revision.js";
@@ -89,8 +89,8 @@ export class OrderRevisionRecording {
     locked: RevisableOrder,
     revision: OrderRevisionToSave,
   ): Promise<void> {
-    const after = giftLineIn(revision.state.lines);
-    const added = (after?.quantity ?? 0) - (giftLineIn(locked.lines)?.quantity ?? 0);
+    const after = giftOf(revision.state);
+    const added = (after?.quantity ?? 0) - (giftOf(locked)?.quantity ?? 0);
     if (after !== null && added > 0) {
       await this.gifts.holdAdded(after.offerId, added);
     }

@@ -8,6 +8,7 @@ import {
 } from "../errors/delivery-note-errors.js";
 import {
   DeliveryNoteLine,
+  sameGiftMark,
   sameLineGesture,
   type DeliveryNoteLineState,
   type DeliveryNoteSourceLine,
@@ -250,6 +251,7 @@ export class DeliveryNote {
           other.unitPriceMillicents === line.state.unitPriceMillicents &&
           other.lineTotalCents === line.state.lineTotalCents &&
           sameLineGesture(other.gesture, line.state.gesture) &&
+          sameGiftMark(other.gift, line.state.gift) &&
           sameOptionChoices(other.optionChoices ?? [], line.state.optionChoices ?? [])
         );
       });

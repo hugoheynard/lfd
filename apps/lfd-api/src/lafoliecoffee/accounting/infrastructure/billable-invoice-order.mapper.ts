@@ -93,6 +93,7 @@ export const BILLABLE_INVOICE_ORDER_SELECT = {
           lineTotalCents: true,
           pickupDiscountEligible: true,
           gesture: true,
+          gift: true,
         },
       },
     },
@@ -171,12 +172,13 @@ export function handedOverNoteNumbersOf(row: {
  */
 function noteLinesOf(row: BillableInvoiceOrderRow, note: NoteRow): readonly FrozenInvoiceLine[] {
   const day = note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
-  // Le bon porte la ligne offerte, livrée comme une autre ; la facture, non. La
-  // marque est sur la ligne de commande, unique par article.
+  // Le bon porte la ligne offerte, livrée comme une autre ; la facture, non. Sa marque
+  // la désigne, jamais son article : il peut aussi être payé. Un bon d'avant la marque
+  // se replie sur la ligne de commande, alors unique par article.
   const gifts = new Set(
     row.lines.filter((line) => line.giftOfferId !== null).map((line) => line.sku),
   );
-  const billed = note.lines.filter((line) => !gifts.has(line.sku));
+  const billed = note.lines.filter((line) => !(line.gift ?? gifts.has(line.sku)));
   return billed.map((line) => {
     const gesture = lineGestureOf(line.gesture);
     const priceDiscount =

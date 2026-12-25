@@ -186,12 +186,13 @@ export class PrismaDeliveryNoteRepository extends DeliveryNoteRepository {
   }
 
   private lineRows(noteId: string, lines: DeliveryNoteState["lines"]) {
-    return lines.map(({ optionChoices, gesture, ...line }) => ({
+    return lines.map(({ optionChoices, gesture, gift, ...line }) => ({
       id: this.ids.next(),
       noteId,
       ...line,
       options: deliveryNoteLineOptionsColumnOf(optionChoices),
       gesture: deliveryNoteLineGestureColumnOf(gesture),
+      gift: gift ?? null,
     }));
   }
 }

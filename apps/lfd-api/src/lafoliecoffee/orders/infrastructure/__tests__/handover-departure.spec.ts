@@ -14,6 +14,7 @@ function row(decided: boolean) {
         saleUnit: "piece" as const,
       },
     ],
+    gift: null,
     shortfalls: [
       {
         lines: [
@@ -55,6 +56,19 @@ describe("departureOf — ce que le comptoir tend", () => {
   });
 });
 
+describe("departureOf — payé et offert", () => {
+  it("🔴 4 payés et 3 offerts du même article font une seule ligne, avant comme après décision", () => {
+    const gift = {
+      sku: "CRO",
+      productNameSnapshot: "Croissant",
+      quantity: 3,
+      madeToOrder: null,
+    };
+    expect(departureOf({ ...row(false), gift }).lines.map((l) => l.quantity)).toEqual([7, 3]);
+    expect(departureOf({ ...row(true), gift }).lines.map((l) => l.quantity)).toEqual([2, 3]);
+  });
+});
+
 /** P6 de `pricing/vente-au-poids.md` : une commande mêlée, et un manquant partiel au poids. */
 describe("departureOf — au poids", () => {
   function mixed(departingSalmon: number) {
@@ -64,6 +78,7 @@ describe("departureOf — au poids", () => {
         { sku: "CRO", productNameSnapshot: "Croissant", quantity: 12, saleUnit: "piece" },
         { sku: "SAU", productNameSnapshot: "Saumon gravlax", quantity: 1250, saleUnit: "weight" },
       ],
+      gift: null,
       shortfalls: [
         {
           lines: [

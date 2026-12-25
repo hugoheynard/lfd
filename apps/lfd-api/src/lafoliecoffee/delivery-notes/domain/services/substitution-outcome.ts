@@ -27,6 +27,7 @@ import {
 } from "./delivered-correction-outcome.js";
 import { substitutionTargetOf } from "./substitution-invoice-target.js";
 import {
+  ensureOfferedNotBilled,
   ensureReplacementsFit,
   singleReplacedRateOf,
   type ReplacedArticle,
@@ -168,6 +169,7 @@ function ceilingOf<T extends DeliveryNoteSource>(
   pricing: SubstitutionPricingInput,
 ): BasketCeiling | null {
   const reference = correction.source.orderNumber;
+  ensureOfferedNotBilled(reference, lines, pricing.pricing !== "replacement");
   switch (pricing.pricing) {
     case "replacement":
       ensureReplacementsFit(reference, lines, draft);

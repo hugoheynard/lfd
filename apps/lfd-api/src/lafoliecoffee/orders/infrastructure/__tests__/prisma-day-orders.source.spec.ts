@@ -31,6 +31,7 @@ const ROW: DayOrderRow = {
     email: "jeanne@exemple.fr",
     phone: "06 12 34 56 78",
   },
+  gift: null,
   lines: [
     {
       sku: "VIE-001",

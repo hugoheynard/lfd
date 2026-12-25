@@ -75,7 +75,7 @@ export class OrderWorkshopRevision {
       current.offer !== undefined,
       current.intendedSettlement,
     );
-    const quantities = eligible && isQuantitiesOnly(current.lines, revision);
+    const quantities = eligible && isQuantitiesOnly(current.lines, revision, current.gift);
     const outcome = await this.bakery.note(
       days.map((day) => ServiceDay.of(day)),
       revision.orderId,

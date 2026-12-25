@@ -8,6 +8,8 @@ import type {
 import type { RevisableOrder } from "../../domain/entities/order-revision.js";
 import type { RevisionSettlement } from "../../domain/entities/revision-settlement.js";
 import type { BasketDiscountRefusal } from "../../../domain/services/basket-discount-replay.js";
+import { giftOf, isGiftLine, withGiftLine } from "../../../domain/value-objects/gift-line.js";
+import { quotedGiftsOf } from "../../../application/services/order-gift-view.js";
 import type { KeptLineRefusal } from "../../../domain/services/kept-line-prices.js";
 import type { QuotedRevision } from "./order-revising.service.js";
 
@@ -25,6 +27,7 @@ export function quoteViewOf(
   const { revision, refusals } = quoted;
   const { state } = revision;
   const previous = new Set(current.lines.map((line) => line.sku));
+  const gift = giftOf(state);
   const lineRefusals = new Map(
     refusals.flatMap((refusal) =>
       refusal.kind === "below_threshold" ? [] : [[refusal.sku, lineRefusalOf(refusal)] as const],
@@ -32,7 +35,7 @@ export function quoteViewOf(
   );
   return {
     revision: current.revision,
-    lines: state.lines.map((line) => ({
+    lines: withGiftLine(state, state.clientele).map((line) => ({
       sku: line.sku,
       productName: line.productName,
       quantity: line.quantity,
@@ -40,9 +43,12 @@ export function quoteViewOf(
       unitPriceMillicents: line.unitPriceMillicents,
       vatRate: line.vatRate,
       lineTotalCents: line.lineTotalCents,
-      priceFrozen: previous.has(line.sku),
-      refusal: lineRefusals.get(line.sku) ?? null,
+      // Le cadeau ne se retarife jamais : il garde son prix, nul.
+      priceFrozen: isGiftLine(line) || previous.has(line.sku),
+      refusal: isGiftLine(line) ? null : (lineRefusals.get(line.sku) ?? null),
+      ...(isGiftLine(line) ? { gift: true as const } : {}),
     })),
+    ...quotedGiftsOf(gift),
     subtotalCents: state.subtotalCents,
     discountCents: state.discountCents,
     deliveryFeeCents: state.deliveryFeeCents,

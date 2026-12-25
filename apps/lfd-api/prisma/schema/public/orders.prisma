@@ -683,6 +683,8 @@ model Order {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   lines              OrderLine[]
+  /// Le cadeau rangé à part ; absent : aucun, ou une ligne marquée de `lines`.
+  gift               OrderGift?
   revisions          OrderRevisionEntry[]
   /// Les projets de hausse payée par carte (plan S2, `order_revision_proposal`).
   revisionProposals  OrderRevisionProposal[]

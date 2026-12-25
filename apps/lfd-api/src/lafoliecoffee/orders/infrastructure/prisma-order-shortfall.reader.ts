@@ -8,6 +8,8 @@ import {
   type OrderShortfallReading,
 } from "../domain/ports/order-shortfall.reader.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
 import { departingOf } from "./prisma-shortfall-decision.reader.js";
 
@@ -30,7 +32,12 @@ export class PrismaOrderShortfallReader extends OrderShortfallReader {
       select: {
         reportedAt: true,
         lines: true,
-        order: { select: { lines: { select: { sku: true, saleUnit: true } } } },
+        order: {
+          select: {
+            lines: { select: { sku: true, quantity: true, saleUnit: true } },
+            gift: PREPARED_GIFT_SELECT,
+          },
+        },
         decision: {
           select: {
             decidedAt: true,
@@ -47,7 +54,7 @@ export class PrismaOrderShortfallReader extends OrderShortfallReader {
       return null;
     }
     const decision = row.decision;
-    const units = unitsOf(row.order.lines);
+    const units = unitsOf(preparedLinesOf(row.order.lines, preparedGiftOf(row.order.gift)));
     return {
       reportedAt: row.reportedAt,
       lines: shortfallLinesOf(row.lines).map((line) => ({ ...line, saleUnit: units(line.sku) })),

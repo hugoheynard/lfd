@@ -20,14 +20,27 @@ export class OrderGiftExhaustedError extends BusinessError {
 }
 
 /**
- * La ligne offerte tomberait sur un article que la commande porte déjà : elle
- * n'a qu'une ligne par article. L'offre l'écarte avant ; l'atteindre est un bug.
+ * La ligne offerte tomberait sur un article que la commande porte déjà, et ne peut
+ * pas s'y ajouter : rangée parmi les lignes, une commande n'en a qu'une par article ;
+ * rangée à part, l'article est payé au poids. L'offre l'écarte avant ; l'atteindre
+ * est un bug.
  */
 export class GiftArticleAlreadyOrderedError extends TechnicalError {
   constructor(sku: string) {
     super(
       "orders.gift_article_already_ordered",
       `L'article offert ${sku} est déjà commandé : la commande ne peut pas en porter deux lignes.`,
+    );
+  }
+}
+
+/** L'article d'un cadeau, compté en pièces, est payé au poids sur la même commande. */
+export class PreparedUnitMismatchError extends TechnicalError {
+  constructor(sku: string) {
+    super(
+      "orders.gift_unit_mismatch",
+      `L'article ${sku} est à la fois payé au poids et offert à la pièce sur la même commande : ` +
+        "sa quantité à préparer ne peut pas se calculer. Signalez-le à l'équipe technique.",
     );
   }
 }

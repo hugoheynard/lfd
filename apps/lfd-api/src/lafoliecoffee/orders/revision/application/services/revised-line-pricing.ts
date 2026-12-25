@@ -22,6 +22,7 @@ import type {
   OrderLineInput,
   OrderLineSnapshot,
 } from "../../../domain/value-objects/order-line.js";
+import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import type { OrderVatMethod } from "../../../domain/value-objects/order-vat-method.js";
 import type { OrderLinePricing } from "../../../application/services/order-line-pricing.service.js";
 import type { OrderParties } from "../../../application/services/order-parties.js";
@@ -35,6 +36,8 @@ import type { NegotiatedPayer } from "../../../domain/ports/negotiated-scope.js"
  */
 export interface RevisedFrom {
   readonly lines: readonly OrderLineSnapshot[];
+  /** Le cadeau rangé à part d'un reliquat ; absent : aucun, ou une ligne marquée de `lines`. */
+  readonly gift?: OrderGiftLine;
   readonly discounts: readonly RevisableDiscount[];
 }
 

@@ -1,5 +1,6 @@
 import type {
   DeliveryNoteOrder,
+  DeliveryNoteOrderLine,
   DeliveryNoteOrderTtcTerms,
 } from "../domain/ports/order-lines-for-delivery-note.js";
 import {
@@ -33,8 +34,15 @@ export const DELIVERY_NOTE_LINE_SELECT = {
     unitPriceTtcCents: true,
     lineTotalTtcCents: true,
     pickupDiscountEligible: true,
+    // La marque d'un cadeau rangé parmi les lignes.
+    giftOfferId: true,
     options: ORDER_LINE_OPTIONS_SELECT,
   },
+} as const;
+
+/** Le cadeau rangé à part : le bon en fait une ligne à lui, offerte. */
+export const DELIVERY_NOTE_GIFT_SELECT = {
+  select: { sku: true, productNameSnapshot: true, vatRate: true, quantity: true },
 } as const;
 
 /** Les totaux d'en-tête que le BL recopie (plan E4a, § 1 et § 4). */
@@ -87,8 +95,17 @@ export interface DeliveryNoteOrderRow {
     readonly unitPriceTtcCents: number | null;
     readonly lineTotalTtcCents: number | null;
     readonly pickupDiscountEligible: boolean;
+    readonly giftOfferId: string | null;
     readonly options: readonly OrderLineOptionRow[];
   }[];
+  readonly gift: DeliveryNoteGiftRow | null;
+}
+
+interface DeliveryNoteGiftRow {
+  readonly sku: string;
+  readonly productNameSnapshot: string;
+  readonly vatRate: { toNumber(): number };
+  readonly quantity: number;
 }
 
 /** Ligne → commande vue du BL ; les colonnes JSON passent telles quelles. */
@@ -96,13 +113,8 @@ export function toDeliveryNoteOrder(row: DeliveryNoteOrderRow): DeliveryNoteOrde
   return {
     orderId: row.id,
     orderNumber: row.orderNumber,
-    lines: row.lines.map(({ productNameSnapshot, vatRate, options, ...line }) => ({
-      ...line,
-      optionChoices: optionChoicesOf(options),
-      productName: productNameSnapshot,
-      vatRate: vatRate.toNumber(),
-      saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
-    })),
+    // Les payées d'abord, la ligne offerte en dernier : le bon sert dans cet ordre.
+    lines: [...row.lines.map(paidLineOf), ...giftNoteLinesOf(row)],
     terms: {
       subtotalCents: row.subtotalCents,
       discountCents: row.discountCents,
@@ -117,6 +129,61 @@ export function toDeliveryNoteOrder(row: DeliveryNoteOrderRow): DeliveryNoteOrde
       ttcTerms: ttcTermsOf(row),
     },
   };
+}
+
+type OrderedLineRow = DeliveryNoteOrderRow["lines"][number];
+
+function paidLineOf({
+  productNameSnapshot,
+  vatRate,
+  options,
+  giftOfferId,
+  ...line
+}: OrderedLineRow): DeliveryNoteOrderLine {
+  return {
+    ...line,
+    optionChoices: optionChoicesOf(options),
+    productName: productNameSnapshot,
+    vatRate: vatRate.toNumber(),
+    saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
+    gift: giftOfferId !== null,
+  };
+}
+
+/**
+ * Le cadeau rangé à part, en ligne de bon : à 0 €, taxe comprise aussi quand la
+ * commande est celle d'un particulier. Jamais fondu dans la ligne payée du même
+ * article : c'est ce qui empêche de le facturer.
+ */
+function giftNoteLinesOf(row: DeliveryNoteOrderRow): readonly DeliveryNoteOrderLine[] {
+  const { gift } = row;
+  if (gift === null) {
+    return [];
+  }
+  const sealed = isSealed(row) ? 0 : null;
+  return [
+    {
+      sku: gift.sku,
+      productName: gift.productNameSnapshot,
+      vatRate: gift.vatRate.toNumber(),
+      quantity: gift.quantity,
+      saleUnit: "piece",
+      unitPriceMillicents: 0,
+      lineTotalCents: 0,
+      unitPriceTtcCents: sealed,
+      lineTotalTtcCents: sealed,
+      pickupDiscountEligible: true,
+      optionChoices: [],
+      gift: true,
+    },
+  ];
+}
+
+/** Les lignes de cette commande portent-elles un TTC ? Sans ligne payée, sa méthode le dit. */
+function isSealed(row: DeliveryNoteOrderRow): boolean {
+  return row.lines.length === 0
+    ? vatMethodOf(row.id, row.vatMethod) === "exact_ht"
+    : row.lines.every((line) => line.unitPriceTtcCents !== null);
 }
 
 /**

@@ -114,7 +114,12 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     const backorder = await loadParticularBackorder(this.backorders, command.backorderId);
     // L'origine avant le sceau, sans juger l'état : ses options garnissent la saisie.
     const origin = await backorderOriginOf(this.replays, backorder);
-    const entry = particularBackorderConvertEntryOf(backorder, command.payload, origin.lines);
+    const entry = particularBackorderConvertEntryOf(
+      backorder,
+      command.payload,
+      origin.lines,
+      origin.gift,
+    );
     return await this.intents.runSealed(
       particularBackorderConversionIntent(
         command.staffUserId,

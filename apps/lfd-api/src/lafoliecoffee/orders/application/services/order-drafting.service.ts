@@ -1,8 +1,4 @@
-import {
-  giftLineIn,
-  withoutGifts,
-  type OrderGiftLine,
-} from "../../domain/value-objects/gift-line.js";
+import { giftOf, withoutGifts, type OrderGiftLine } from "../../domain/value-objects/gift-line.js";
 import {
   type SalesTermsDocument,
   type StaffEntryShortcut,
@@ -47,7 +43,7 @@ import {
 } from "../../domain/value-objects/order-offer.js";
 import { warnBeyondCap } from "./basket-promotions.service.js";
 import { OrderComposition, pickupSiteOf } from "./order-composition.service.js";
-import { withoutArticle, type OrderContent } from "./order-content.js";
+import { withoutWrittenGift, type OrderContent } from "./order-content.js";
 import { OrderOperations } from "./order-operations.service.js";
 import { OrderPlanGate } from "./order-plan-gate.service.js";
 import { OrderLinePricing } from "./order-line-pricing.service.js";
@@ -495,13 +491,13 @@ function giftAsideOf(
   readonly content: OrderContent;
   readonly replayed: RevisedFrom | null;
 } {
-  const gift = replayed === null ? null : giftLineIn(replayed.lines);
+  const gift = replayed === null ? null : giftOf(replayed);
   if (replayed === null || gift === null) {
     return { gift: null, content, replayed };
   }
   return {
     gift,
-    content: withoutArticle(content, gift.sku),
+    content: withoutWrittenGift(content, gift),
     replayed: { ...replayed, lines: withoutGifts(replayed.lines) },
   };
 }

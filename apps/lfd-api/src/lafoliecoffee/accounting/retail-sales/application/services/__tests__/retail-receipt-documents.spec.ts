@@ -66,6 +66,36 @@ describe("RetailReceiptDocuments", () => {
     expect(pdfText(pdf.bytes)).toContain("10,50");
   });
 
+  it("🔴 un bon qui porte le même article payé et offert : le payé reste, l'offert n'est pas dit", async () => {
+    const paid = halfNote("BL-1");
+    const [line] = paid.lines;
+    if (line === undefined) {
+      throw new TypeError("la scène pose une ligne");
+    }
+    const offered = {
+      ...line,
+      quantity: 77,
+      unitPriceTtcCents: 0,
+      lineTotalTtcCents: 0,
+      gift: true,
+    };
+    const both = { ...paid, lines: [{ ...line, gift: false }, offered] };
+    const order = retailOrder({
+      notes: [
+        { rank: 1, rates: [{ rate: 5.5, htCents: 995, vatCents: 55, ttcCents: 1_050 }] },
+        { rank: 2, rates: [{ rate: 5.5, htCents: 995, vatCents: 55, ttcCents: 1_050 }] },
+      ],
+    });
+    const notes = new FixedClientNotes([both, halfNote("BL-2")]);
+
+    const text = pdfText(
+      (await receiptDocuments({ order, notes }).pdfOf(sale(), ownedRetailOrder())).bytes,
+    );
+
+    expect(text).toContain("10,50");
+    expect(text).not.toContain("77");
+  });
+
   it("un livré incomplet dont le bon ne fait pas la vente est refusé", async () => {
     const notes = new FixedClientNotes([halfNote("BL-1")]);
     const documents = receiptDocuments({ order: retailOrder({ partial: true }), notes });

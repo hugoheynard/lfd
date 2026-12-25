@@ -53,7 +53,7 @@ export class QuoteOrderRevisionHandler implements IQueryHandler<
       decidedAt: this.clock.now(),
       exceedItemLimits: query.exceedItemLimits,
     });
-    if (scope === "quantities" && !isQuantitiesOnly(current.lines, quoted.revision)) {
+    if (scope === "quantities" && !isQuantitiesOnly(current.lines, quoted.revision, current.gift)) {
       throw new QuantitiesOnlyAfterArrestError(current.orderId);
     }
     const view = quoteViewOf(current, quoted);

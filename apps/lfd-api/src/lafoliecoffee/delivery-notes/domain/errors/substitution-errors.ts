@@ -31,7 +31,15 @@ export type SubstitutionRefusal =
   | { readonly kind: "other_rate_moves"; readonly replacedRate: number; readonly rate: number }
   | { readonly kind: "no_target" }
   | { readonly kind: "without_company" }
-  | { readonly kind: "discounts_unsplit" };
+  | { readonly kind: "discounts_unsplit" }
+  /** Des pièces offertes par une offre cadeau : leur remplaçant ne se facture pas. */
+  | {
+      readonly kind: "offered_replaced";
+      readonly product: string;
+      readonly offered: number;
+      /** Rien de payé n'est remplacé : le prix d'origine n'a rien à rendre. */
+      readonly nothingPaid: boolean;
+    };
 
 /** Le geste de sortie d'un refus « au prix d'origine ». */
 const OTHER_PRICING = "Proposez « au prix de l'article de remplacement ».";
@@ -46,6 +54,12 @@ function refusalMessage(reference: string, refusal: SubstitutionRefusal): string
       return `La commande ${reference} n'est pas rattachée à une société : sa TVA se calcule sur le TTC, et le prix d'origine ne se tient pas exactement. ${OTHER_PRICING}`;
     case "discounts_unsplit":
       return `Les remises du bon de la commande ${reference} ne sont pas réparties par taux : on ne peut pas garantir que la facture reste la même au prix d'origine. ${OTHER_PRICING}`;
+    case "offered_replaced": {
+      const said = `${String(refusal.offered)} des articles « ${refusal.product} » remplacés sur la commande ${reference} étaient offerts : le client n'a pas à payer leur remplaçant.`;
+      return refusal.nothingPaid
+        ? `${said} Proposez « Corriger le livré », puis « Un article en plus » avec un geste commercial « offert ».`
+        : `${said} Choisissez « au prix d'origine » : il ne paiera que ce qu'il avait payé.`;
+    }
     case "replaced_not_on_note":
       if (refusal.cited > 1) {
         return `L'article ${refusal.sku} est remplacé sur ${String(refusal.cited)} lignes du remplacement de la commande ${reference} : gardez une seule ligne pour cet article, avec la quantité remplacée en tout.`;

@@ -356,6 +356,7 @@
   "packages/contracts/shared/src/order-discount.ts": "shared",
   "packages/contracts/shared/src/order-free-delivery.ts": "shared",
   "packages/contracts/shared/src/order-gift.values.ts": "shared",
+  "packages/contracts/shared/src/order-gift.view.ts": "shared",
   "packages/contracts/shared/src/order-handover.ts": "shared",
   "packages/contracts/shared/src/order-late-fee.ts": "shared",
   "packages/contracts/shared/src/order-opening.ts": "shared",

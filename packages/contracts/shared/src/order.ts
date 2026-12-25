@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { QuotedGiftView } from "./order-gift.view.js";
 import type { OrderLinePricingTrace, PriceStepView, VolumeTierPriceView } from "./pricing.js";
 import type { CardCollection } from "./card-collection.js";
 
@@ -726,6 +727,13 @@ export interface OrderLineView {
   readonly gift?: true;
 }
 
+/** Un cadeau, tel que la commande le garde : ce que le client reçoit sans le payer. */
+export interface OrderGiftView extends QuotedGiftView {
+  readonly vatRate: number;
+  /** Ce qui était déclaré au moment de commander — cf. {@link OrderLineView.allergens}. */
+  readonly allergens: OrderLineAllergens | null;
+}
+
 /** Une option figée d'une ligne : son groupe, son choix, leurs libellés d'alors, et combien. */
 export interface OrderLineOptionChoiceView {
   readonly group: string;
@@ -1133,6 +1141,8 @@ export interface OrderView {
   /** ISO. Passée le. */
   readonly placedAt: string;
   readonly lines: readonly OrderLineView[];
+  /** Le cadeau de la commande, à part de `lines` ; absent sans cadeau. Cf. {@link QuotedGiftView}. */
+  readonly gifts?: readonly OrderGiftView[];
   /**
    * Le **jeton de retrait** — ce que le QR du client encode, et rien d'autre.
    * Émis à la passation pour les seules commandes en **retrait** ; `null` en
@@ -1366,6 +1376,8 @@ export interface CustomerOrderView {
   readonly recurringDeltas: RecurringDeltas | null;
   readonly placedAt: string;
   readonly lines: readonly CustomerOrderLineView[];
+  /** Cf. {@link OrderView.gifts}. */
+  readonly gifts?: readonly OrderGiftView[];
   readonly handoverToken: string | null;
   readonly confirmedAt: string | null;
   readonly readyAt: string | null;
@@ -1476,6 +1488,7 @@ export function toCustomerOrder(view: OrderView): CustomerOrderView {
         ? {}
         : { unitPriceTtcCents: line.unitPriceTtcCents, lineTotalTtcCents: line.lineTotalTtcCents }),
     })),
+    ...(view.gifts === undefined ? {} : { gifts: view.gifts }),
     // Pas de QR tant que la commande n'est pas réglée — cf. `exposedHandoverToken`.
     handoverToken: exposedHandoverToken(view),
     confirmedAt: view.confirmedAt,

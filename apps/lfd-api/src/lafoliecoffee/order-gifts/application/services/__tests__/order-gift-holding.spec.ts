@@ -98,6 +98,11 @@ describe("OrderGiftHolding.propose", () => {
     }
   });
 
+  it("rien si l'article offert est déjà au panier : la passation l'écrirait en double", async () => {
+    const lines = [...BASKET.lines, { sku: CIDER, quantity: 2 }];
+    expect(await scene([giftOffer()]).holding.propose({ ...BASKET, lines }, null)).toBeNull();
+  });
+
   it("une panne de lecture remonte : elle n'est pas prise pour « aucune offre »", async () => {
     class BrokenOpen extends OpenGiftOffersReader {
       openTo(): Promise<readonly GiftOffer[]> {

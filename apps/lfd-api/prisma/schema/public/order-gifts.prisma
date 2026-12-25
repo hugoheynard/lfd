@@ -1,9 +1,11 @@
 // Les offres cadeau —
 // `documentation/promotions/plan-cadeaux-de-commande.md`.
 //
-// Propriété du contexte `lafoliecoffee/order-gifts`. Le cadeau d'une commande est
-// une de ses lignes (`order_lines.gift_offer_id`) : aucune table ici. Ce que
-// Prisma ne sait pas écrire vit dans `20261230090100_les_cadeaux_de_commande`.
+// L'offre appartient au contexte `lafoliecoffee/order-gifts`. Le cadeau d'une
+// commande appartient à la commande : `OrderGift`, ou une ligne marquée
+// (`order_lines.gift_offer_id`) — jamais les deux. Ce que Prisma ne sait pas écrire
+// vit dans `20261230090100_les_cadeaux_de_commande` et
+// `20261230110000_le_cadeau_a_part_de_ce_que_le_client_paie`.
 
 /// Une offre cadeau : quel article, combien par commande, pour combien de
 /// commandes, à qui, sur quelle opération, quand. Jamais supprimée : on l'archive.
@@ -36,5 +38,40 @@ model OrderGiftOffer {
   createdAt DateTime @map("created_at") @db.Timestamptz(3)
 
   @@map("order_gift_offers")
+  @@schema("public")
+}
+
+/// **Le cadeau d'une commande, à part de ce que le client paie**
+/// (`plan-une-seule-bouteille.md`, U1). Une ligne au plus par commande. Son article
+/// peut être aussi un article payé : aucun calcul d'argent ne la lit, et tout ce qui
+/// prépare la commande l'ajoute (`preparedLinesOf`).
+model OrderGift {
+  orderId String @id @map("order_id")
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  /// L'offre qui l'a ajouté (`order_gift_offers.id`), sans clé étrangère.
+  offerId             String   @map("offer_id")
+  sku                 String
+  productNameSnapshot String   @map("product_name_snapshot")
+  /// Le taux de l'article, figé pour mémoire : il ne taxe rien.
+  vatRate             Decimal  @map("vat_rate") @db.Decimal(5, 2)
+  /// Des pièces, toujours (CHECK > 0) : une offre ne donne rien au poids.
+  quantity            Int
+  /// La forme de `order_lines.allergens` ; `NULL` : on ne sait pas.
+  allergens           Json?
+  productId           String?  @map("product_id")
+  categoryId          String?  @map("category_id")
+  madeToOrder         Boolean? @map("made_to_order")
+
+  /// Ce qu'une pièce aurait coûté, HT en millicentimes, figé à la passation. Dite
+  /// sur les papiers, comptée nulle part. `NULL` : inconnue ; jamais 0 (CHECK).
+  valueMillicents Int? @map("value_millicents")
+  /// La même, taxe comprise, en centimes : l'étiquette du particulier. `NULL` pour
+  /// un pro. Ne se dérive pas de la précédente.
+  valueTtcCents   Int? @map("value_ttc_cents")
+
+  @@index([offerId])
+  @@index([sku])
+  @@map("order_gifts")
   @@schema("public")
 }

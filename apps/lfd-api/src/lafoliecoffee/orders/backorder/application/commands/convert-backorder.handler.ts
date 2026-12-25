@@ -121,6 +121,7 @@ export class ConvertBackorderHandler implements ICommandHandler<
       loaded.companyId,
       command.payload,
       origin.lines,
+      origin.gift,
     );
     return await this.intents.runSealed(
       backorderConversionIntent(command.staffUserId, command.intentKey, command.backorderId, entry),

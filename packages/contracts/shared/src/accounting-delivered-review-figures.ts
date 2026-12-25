@@ -80,6 +80,11 @@ export interface DeliveredReviewNoteLineFiguresView {
   readonly quantity: number;
   /** Le commandé de l'article (toutes ses lignes sur la première, la sienne ensuite). */
   readonly orderedQuantity: number;
+  /**
+   * Un article payé ET offert : ses pièces offertes après la revue, comprises dans
+   * `deliveredQuantity` ; aucun montant ne les compte. Absent sinon.
+   */
+  readonly offeredQuantity?: number;
   /** Ce qui est vraiment parti et reste facturé de l'article d'origine, après la revue. */
   readonly deliveredQuantity: number;
   /** Les manquants, DÉDUITS : `commandé − livré`. */

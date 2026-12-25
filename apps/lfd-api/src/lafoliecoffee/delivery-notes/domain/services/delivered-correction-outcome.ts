@@ -12,6 +12,7 @@ import {
 import type { OrderOfferedValue } from "../../../orders/domain/value-objects/order-offer.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
 import { departingSourceOf } from "./departing-source.js";
+import { departedOf, withOfferedShare } from "./offered-share.js";
 import { offeredDepartureOf } from "./offered-departure.js";
 
 /** Ce que l'auteur voit, et que le geste exige de retrouver : les deux totaux du bon. */
@@ -56,7 +57,8 @@ export interface DeliveredCorrectionOutcome<T extends DeliveryNoteSource> {
  * (`le-pointage-et-les-rattrapages.md`) : chaque article de la commande
  * une fois et une seule, en entier positif ou nul, jamais au-delà de ce que
  * la commande porte. Un article oublié n'est pas « rien n'est parti » : il
- * est refusé. Rend le livré dans l'ordre des articles de la commande.
+ * est refusé. Rend le livré dans l'ordre des articles de la commande, la part offerte
+ * dite sur un article payé et offert (`withOfferedShare`).
  *
  * @throws {DeliveredInputInvalidError}
  */
@@ -68,27 +70,30 @@ export function deliveredQuantitiesOf(
   for (const line of order.lines) {
     ordered.set(line.sku, (ordered.get(line.sku) ?? 0) + line.quantity);
   }
-  const given = new Map<string, number>();
-  for (const { sku, quantity } of departing) {
+  const given = new Map<string, DepartingQuantity>();
+  for (const line of departing) {
+    const { sku, quantity } = line;
     const problem = problemOf(sku, quantity, given, ordered.get(sku));
     if (problem !== null) {
       throw new DeliveredInputInvalidError(order.orderNumber, problem);
     }
-    given.set(sku, quantity);
+    given.set(sku, line);
   }
-  return [...ordered.keys()].map((sku) => {
-    const quantity = given.get(sku);
-    if (quantity === undefined) {
+  const delivered = [...ordered.keys()].map((sku): DepartingQuantity => {
+    const line = given.get(sku);
+    if (line === undefined) {
       throw new DeliveredInputInvalidError(order.orderNumber, { kind: "article_missing", sku });
     }
-    return { sku, quantity };
+    const { quantity, offered } = line;
+    return { sku, quantity, ...(offered === undefined ? {} : { offered }) };
   });
+  return withOfferedShare(order.lines, delivered);
 }
 
 function problemOf(
   sku: string,
   quantity: number,
-  given: ReadonlyMap<string, number>,
+  given: ReadonlyMap<string, unknown>,
   ordered: number | undefined,
 ): DeliveredInputProblem | null {
   if (!Number.isInteger(quantity) || quantity < 0) {
@@ -132,7 +137,7 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
   const offeredValue = offer === null ? null : offer.value;
   const offeredValueBefore = offered
     ? offeredDepartureOf(
-        departingSourceOf(order, { ...correction, departing: handedOverOf(current) }),
+        departingSourceOf(order, { ...correction, departing: departedOf(current.toState().lines) }),
       ).value
     : null;
   if (current.matches(source)) {
@@ -173,15 +178,6 @@ function correctionLinesOf(
     lineTotalBeforeCents: sumOf(before, sku, (line) => line.lineTotalCents),
     lineTotalAfterCents: sumOf(after, sku, (line) => line.lineTotalCents),
   }));
-}
-
-/** Le livré que le bon remis dit, article par article. */
-function handedOverOf(note: DeliveryNote): readonly DepartingQuantity[] {
-  const quantities = new Map<string, number>();
-  for (const line of note.toState().lines) {
-    quantities.set(line.sku, (quantities.get(line.sku) ?? 0) + line.quantity);
-  }
-  return [...quantities.entries()].map(([sku, quantity]) => ({ sku, quantity }));
 }
 
 /** `seen` vu par l'auteur, et celui que le bon dirait aujourd'hui : les mêmes deux totaux ? */

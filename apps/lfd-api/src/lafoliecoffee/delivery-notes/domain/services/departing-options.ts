@@ -1,5 +1,6 @@
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { carriedOptionChoices } from "../../../orders/revision/domain/services/carried-option-choices.js";
+import { paidIn } from "./offered-share.js";
 import type {
   DeliveryNoteLineOption,
   DeliveryNoteSourceLine,
@@ -43,7 +44,8 @@ export function withoutMissingOptions(
 ): DeliveryNoteSourceLine {
   const decided = departing.find((candidate) => candidate.sku === line.sku);
   const missing = decided?.missingOptions;
-  if (decided === undefined || missing === undefined || decided.quantity >= line.quantity) {
+  // Seules des pièces payées portent des options : le partage se compare aux payées.
+  if (decided === undefined || missing === undefined || paidIn(decided) >= line.quantity) {
     return line;
   }
   const left = (line.optionChoices ?? [])

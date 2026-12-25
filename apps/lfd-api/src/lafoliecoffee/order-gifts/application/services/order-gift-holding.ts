@@ -107,8 +107,11 @@ export class OrderGiftHolding extends OrderGifts {
         ),
         standings.get(offer.id) ?? NOTHING_ENGAGED,
       );
-      // Un article sorti du catalogue, ou passé au poids, n'a plus rien à donner.
-      if (quantity > 0 && article?.saleUnit === "piece") {
+      // Un article sorti du catalogue, ou passé au poids, n'a plus rien à donner. Un
+      // article déjà au panier non plus : le cadeau s'écrit parmi les lignes, où la
+      // commande n'en a qu'une par article.
+      const ordered = basket.lines.some((line) => line.sku === offer.itemSku);
+      if (quantity > 0 && !ordered && article?.saleUnit === "piece") {
         return giftLineOf(offer, article, quantity);
       }
     }

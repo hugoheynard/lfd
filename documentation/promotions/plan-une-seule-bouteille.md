@@ -1,6 +1,7 @@
 # Offrir un article qu'on vend aussi
 
-> 📐 **Plan, rien n'est bâti** (demandé par Hugo le 2026-12-25). Il prolonge
+> 🟦 **En cours** (demandé par Hugo le 2026-12-25) : la première tranche du lot 1 est bâtie côté API —
+> table, lectures, bon remis, vues. Restent les papiers et les écrans, puis le lot 2. Il prolonge
 > [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
 > demande aujourd'hui une seconde déclinaison, la « bouteille offerte ». Et l'offert
 > doit se lire **sur le reçu et sur la facture** (Hugo, le même jour).
@@ -179,12 +180,22 @@ C'est le seul endroit où la ligne payée et la ligne offerte du même article s
   les pièces d'un article au prix de sa première ligne ; `admin-order-adjustments-view.ts` dirait
   « commandé 2, livré 5 ». Payé et offert s'y comptent à part.
 
+### Le remplaçant d'une pièce offerte
+
+Le système ne facture jamais le remplaçant d'une bouteille offerte d'un article aussi payé : il
+**refuse** et dit le geste de sortie (`offered_replaced`) — au prix d'origine, ou « Corriger le
+livré » puis un article en plus avec un geste « offert ». Le porter offert de lui-même demande de
+dire où vit cette part offerte et si elle prend une place à l'offre : **à trancher avant le lot 2**.
+Le remplaçant d'un article **seulement** offert se facture encore à son prix.
+
 ### Le reliquat et la modification
 
-- **Reliquat** : part offerte du reste = offerts à l'origine − offerts partis. La commande née du
+- **Reliquat** : il naît d'un départ incomplet, où les payées partent d'abord. La part offerte du
+  reste vaut donc `min(reste, offerts à l'origine)` (`backorder-gift-share.ts`). La commande née du
   reliquat porte son propre cadeau, qui ne prend pas de seconde place (C9). Un reliquat tout
   offert n'a **aucune** ligne payée : le contrôle des bons (`reconcile-delivery-notes.handler.ts`)
   et la modification doivent l'admettre ou le refuser en le disant.
+- Une commande née d'un reliquat écrit dans la table dès le lot 1, si son origine avait cette forme.
 - **Modification** : le cadeau se recalcule comme aujourd'hui (C8). `withoutArticle` ne
   s'applique plus qu'aux commandes d'avant. L'archive d'une révision (`revisedCompositionOf`)
   garde le cadeau remplacé.
@@ -217,7 +228,7 @@ existants sur `gift_offer_id` restent tant qu'il en existe.
 | Lot | Contenu                                                                                                                                          | Déploiement |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | 1   | Table, colonne du bon, toutes les lectures, les fronts ; une modification sait réécrire un cadeau de l'une ou l'autre forme ; `addGift` assoupli | premier     |
-| 2   | La passation écrit dans la table ; les refus de l'offre levés                                                                                    | second      |
+| 2   | La passation écrit dans la table ; la garde d'`OrderGiftHolding` contre l'article déjà au panier tombe ; les refus de l'offre levés              | second      |
 | 3   | Les vues cessent de servir la ligne marquée `gift`                                                                                               | plus tard   |
 
 🔴 **Entre les lots 1 et 2, laisser recharger les écrans du back-office.** Un onglet ouvert depuis

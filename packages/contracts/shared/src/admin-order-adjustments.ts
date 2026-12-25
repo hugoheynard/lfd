@@ -117,6 +117,8 @@ export interface AdminCorrectedArticle {
    * lignes : leurs articles sont comptés dans `delivered`. Absent : aucun.
    */
   readonly noteGestures?: readonly AdminCorrectedNoteGesture[];
+  /** La part offerte par une offre cadeau : un article payé et offert a deux entrées. */
+  readonly gift?: true;
 }
 
 /** Un geste posé sur une partie du livré d'un article ; des grammes au poids. */

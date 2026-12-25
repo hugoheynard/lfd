@@ -7,6 +7,8 @@ import {
   type ServiceRange,
 } from "../../../production/channels/commerce/index.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { planWhere } from "./plan-filter.js";
 
 /** Ce qu'un article pèse une journée, en cours de pli. */
@@ -78,6 +80,7 @@ export class PrismaExpectedProductionReader extends ExpectedProductionReader {
             madeToOrder: true,
           },
         },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
 
@@ -90,7 +93,7 @@ export class PrismaExpectedProductionReader extends ExpectedProductionReader {
       const day = row.requestedDeliveryDate.toISOString().slice(0, 10);
       orderCounts.set(day, (orderCounts.get(day) ?? 0) + 1);
       const items = byDay.get(day) ?? new Map<string, ExpectedSum>();
-      for (const line of row.lines) {
+      for (const line of preparedLinesOf(row.lines, preparedGiftOf(row.gift))) {
         const known = items.get(line.sku);
         items.set(line.sku, {
           productName: known?.productName ?? line.productNameSnapshot,

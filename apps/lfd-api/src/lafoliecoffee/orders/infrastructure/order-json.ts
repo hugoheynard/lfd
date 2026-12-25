@@ -1,4 +1,4 @@
-import type { OrderFulfillment, PriceStepView } from "@lfd/contracts";
+import type { OrderFulfillment, OrderLineAllergens, PriceStepView } from "@lfd/contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 
@@ -76,4 +76,13 @@ export function jsonSteps(steps: readonly PriceStepView[]): Prisma.InputJsonValu
     // au registre. Rien d'autre ne le retient : le domaine le calcule, le
     // lecteur l'accueille.
   }));
+}
+
+/** Les allergènes déclarés, recopiés : la même forme sur une ligne payée et sur un cadeau. */
+export function allergensJson(allergens: OrderLineAllergens): Prisma.InputJsonObject {
+  return {
+    codes: allergens.codes === null ? null : [...allergens.codes],
+    labels: allergens.labels === null ? null : allergens.labels.map((entry) => ({ ...entry })),
+    incomplete: allergens.incomplete,
+  };
 }

@@ -48,7 +48,7 @@ export class QuoteBackorderHandler implements IQueryHandler<
     const { origin, policy } = await backorderPricingOf(this.replays, backorder);
     return this.estimation.estimate(
       query.staffUserId,
-      backorderEntryOf(backorder, companyId, query.payload, origin.lines),
+      backorderEntryOf(backorder, companyId, query.payload, origin.lines, origin.gift),
       query.exceedItemLimits,
       policy,
     );

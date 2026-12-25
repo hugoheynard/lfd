@@ -24,6 +24,7 @@ const LINE_COLUMNS = {
   pickupDiscountEligible: true,
   options: true,
   gesture: true,
+  gift: true,
 } as const;
 
 /** Les lignes d'un BL, dans leur ordre d'écriture. */
@@ -63,12 +64,14 @@ export function stateOf(row: NoteRow): DeliveryNoteState {
       row.printedVersion === null || row.printedAt === null || row.printedBy === null
         ? null
         : { version: row.printedVersion, at: row.printedAt, by: row.printedBy },
-    lines: row.lines.map(({ options, gesture, ...line }) => ({
+    lines: row.lines.map(({ options, gesture, gift, ...line }) => ({
       ...line,
       vatRate: line.vatRate.toNumber(),
       saleUnit: deliveryNoteSaleUnitOf(line.sku, line.saleUnit),
       optionChoices: deliveryNoteLineOptionsOf(line.sku, options),
       ...(gesture === null ? {} : { gesture: deliveryNoteLineGestureOf(line.sku, gesture) }),
+      // `NULL` : écrite avant la colonne ; absent, jamais « payée ».
+      ...(gift === null ? {} : { gift }),
     })),
   };
 }

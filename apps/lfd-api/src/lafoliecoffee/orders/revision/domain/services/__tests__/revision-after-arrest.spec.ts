@@ -76,6 +76,25 @@ describe("isQuantitiesOnly", () => {
     ]);
   });
 
+  it("🔴 le cadeau rangé à part : l'atelier reçoit l'article une fois, à son total ; il ne naît ni ne disparaît", () => {
+    const paid = revisionWith(
+      ["lines"],
+      [
+        { sku: "A", quantity: 5 },
+        { sku: "B", quantity: 1 },
+      ],
+    );
+    const revision = { ...paid, state: { ...paid.state, gift: { sku: "A", quantity: 3 } } };
+
+    expect(isQuantitiesOnly(ORDER, revision, { sku: "A" })).toBe(true);
+    expect(revisedQuantitiesOf(revision).map((line) => [line.sku, line.quantity])).toEqual([
+      ["A", 8],
+      ["B", 1],
+    ]);
+    expect(isQuantitiesOnly(ORDER, revision)).toBe(false);
+    expect(isQuantitiesOnly(ORDER, paid, { sku: "A" })).toBe(false);
+  });
+
   /**
    * Changer les options d'une commande inscrite est permis comme une
    * quantité (`plan-options-de-commande.md`, § 4) : les ateliers reçoivent

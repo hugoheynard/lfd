@@ -32,6 +32,7 @@ function part(unit: number, quantity: number, gesture: Prisma.JsonValue = null):
     lineTotalCents: totalOf(unit, quantity),
     pickupDiscountEligible: true,
     gesture,
+    gift: null,
   };
 }
 

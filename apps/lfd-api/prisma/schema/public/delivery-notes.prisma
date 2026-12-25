@@ -127,6 +127,10 @@ model DeliveryNoteLine {
   /// chainUnitMillicents, reasonCode }`, la forme de
   /// `order_lines.pricing_gesture`. `NULL` : le prix de la commande.
   gesture                Json?
+  /// La ligne est-elle offerte par une offre cadeau ? Un article peut être payé ET
+  /// offert sur le même bon : la marque les distingue. `NULL` : écrite avant la
+  /// colonne, on ne sait pas — ce n'est pas « payée ».
+  gift                   Boolean?
 
   @@index([noteId])
   @@map("delivery_note_line")

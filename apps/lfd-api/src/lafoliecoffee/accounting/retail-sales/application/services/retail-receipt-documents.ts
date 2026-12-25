@@ -70,16 +70,21 @@ export class RetailReceiptDocuments {
     order: RetailOrder,
     owned: OwnedOrder,
   ): Promise<readonly DeliveredPaper[]> {
-    const papers = billingSumsNotes(order.partial, order.notes)
-      ? await this.notes.notesOf(owned)
-      : [clientSheetOf(owned.view, owned.billedCustomer, owned.buyerPhone, owned.revision)];
+    const { view } = owned;
     // Le reçu dit ce qui a été payé : la ligne offerte n'y est pas.
-    const gifts = new Set(owned.view.lines.filter((line) => line.gift).map((line) => line.sku));
-    return gifts.size === 0
-      ? papers
-      : papers.map((paper) => ({
-          ...paper,
-          lines: paper.lines.filter((line) => !gifts.has(line.sku)),
-        }));
+    const paid = view.lines.filter((line) => line.gift !== true);
+    if (!billingSumsNotes(order.partial, order.notes)) {
+      const sheet = { ...view, lines: paid };
+      return [clientSheetOf(sheet, owned.billedCustomer, owned.buyerPhone, owned.revision)];
+    }
+    // Un bon d'avant la marque se replie sur les articles que la commande n'a qu'offerts.
+    const paidSkus = new Set(paid.map((line) => line.sku));
+    const onlyOffered = new Set(
+      view.lines.filter((line) => line.gift && !paidSkus.has(line.sku)).map((line) => line.sku),
+    );
+    return (await this.notes.notesOf(owned)).map((note) => ({
+      ...note,
+      lines: note.lines.filter((line) => !(line.gift ?? onlyOffered.has(line.sku))),
+    }));
   }
 }

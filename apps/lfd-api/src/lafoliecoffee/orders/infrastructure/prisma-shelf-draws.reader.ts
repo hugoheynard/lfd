@@ -6,6 +6,12 @@ import { resupplySaleUnitOf } from "../../resupply/domain/resupply-sale-unit.js"
 import type { ShelfDraw } from "../../resupply/domain/shelf-draws.reader.js";
 import { ShelfDrawsReader } from "../../resupply/domain/shelf-draws.reader.js";
 import { SHELF_DRAW_STATUSES_EXCLUDED, SUPPLY_SHELF } from "../domain/services/shelf-draws.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import {
+  PREPARED_GIFT_SELECT,
+  preparedGiftOf,
+  type PreparedGiftRow,
+} from "./order-gift.columns.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 
 /**
@@ -61,6 +67,7 @@ export class PrismaShelfDrawsReader extends ShelfDrawsReader {
           orderBy: { id: "asc" },
           select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true },
         },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
   }
@@ -76,6 +83,7 @@ interface DrawnOrder {
     readonly quantity: number;
     readonly saleUnit: string;
   }[];
+  readonly gift: PreparedGiftRow | null;
 }
 
 /** La vitrine source, ou le point de retrait d'une commande d'avant la colonne. */
@@ -87,7 +95,7 @@ function shelfSiteOf(order: DrawnOrder): string | null {
 function totalsOf(orders: readonly DrawnOrder[]): readonly ShelfDraw[] {
   const totals = new Map<string, ShelfDraw>();
   for (const order of orders) {
-    for (const line of order.lines) {
+    for (const line of preparedLinesOf(order.lines, preparedGiftOf(order.gift))) {
       const saleUnit = resupplySaleUnitOf(line.sku, line.saleUnit);
       const key = stockKeyOf(line.sku, saleUnit);
       const known = totals.get(key);
