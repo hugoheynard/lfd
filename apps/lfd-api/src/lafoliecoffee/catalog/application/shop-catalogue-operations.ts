@@ -102,7 +102,7 @@ export function shopOperationsOf(
       image: operation.image,
       state,
       orderFrom: opensAt(operation).toISOString(),
-      orderUntil: operation.orderUntil.toISOString(),
+      orderUntil: operation.orderUntil?.toISOString() ?? null,
       pickupFrom: operation.pickupFrom,
       pickupUntil: operation.pickupUntil,
       skus,

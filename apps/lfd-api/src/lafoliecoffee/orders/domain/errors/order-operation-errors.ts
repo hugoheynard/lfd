@@ -57,8 +57,11 @@ function frenchBounds(from: string, until: string): readonly [string, string] {
   return [sameMonth ? String(Number(from.slice(8, 10))) : frenchDay(from), frenchDay(until)];
 }
 
-/** « du 20 au 24 décembre », ou « le 24 décembre » quand la fenêtre tient en un jour. */
-function frenchSpan(from: string, until: string): string {
+/** « du 20 au 24 décembre », « à partir du 20 décembre » sans dernier jour, ou « le 24 décembre » quand la fenêtre tient en un jour. */
+function frenchSpan(from: string, until: string | null): string {
+  if (until === null) {
+    return `à partir du ${frenchDay(from)}`;
+  }
   if (from === until) {
     return `le ${frenchDay(from)}`;
   }
@@ -66,8 +69,11 @@ function frenchSpan(from: string, until: string): string {
   return `du ${start} au ${end}`;
 }
 
-/** « entre le 20 et le 24 décembre ». */
-function frenchBetween(from: string, until: string): string {
+/** « entre le 20 et le 24 décembre », ou « à partir du 20 décembre » sans dernier jour. */
+function frenchBetween(from: string, until: string | null): string {
+  if (until === null) {
+    return `à partir du ${frenchDay(from)}`;
+  }
   const [start, end] = frenchBounds(from, until);
   return `entre le ${start} et le ${end}`;
 }
@@ -105,12 +111,12 @@ export class OperationClosedError extends BusinessError {
   constructor(
     readonly sku: string,
     readonly operationKey: string,
-    readonly closedAt: Date,
+    readonly closedAt: Date | null,
     operationName: string,
   ) {
     super(
       "orders.operation.closed",
-      `Les commandes de « ${operationName} » sont closes depuis le ${frenchMoment(closedAt)}. Retirez l’article du panier pour commander le reste.`,
+      `Les commandes de « ${operationName} » sont closes${closedAt === null ? "" : ` depuis le ${frenchMoment(closedAt)}`}. Retirez l’article du panier pour commander le reste.`,
     );
   }
 }
@@ -120,7 +126,7 @@ export class OperationDayOutsideError extends BusinessError {
   constructor(
     readonly sku: string,
     readonly pickupFrom: string,
-    readonly pickupUntil: string,
+    readonly pickupUntil: string | null,
     productName: string,
   ) {
     super(
@@ -135,7 +141,7 @@ export class OperationDayRequiredError extends BusinessError {
   constructor(
     readonly sku: string,
     readonly pickupFrom: string,
-    readonly pickupUntil: string,
+    readonly pickupUntil: string | null,
     productName: string,
   ) {
     super(

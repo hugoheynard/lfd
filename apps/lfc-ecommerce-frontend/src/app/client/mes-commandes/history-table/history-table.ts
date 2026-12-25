@@ -177,7 +177,11 @@ export class HistoryTable {
   protected readonly key = (order: HistoryOrder): string => order.reference;
 
   protected pieces(order: HistoryOrder): string {
-    return this.t().orders.pieces.replace('{n}', String(order.pieces));
+    const copy = this.t().orders;
+    const gifts = (order.gifts ?? []).reduce((sum, gift) => sum + gift.quantity, 0);
+    const template =
+      gifts === 0 ? copy.pieces : gifts === 1 ? copy.piecesGiftOne : copy.piecesGiftMany;
+    return template.replace('{n}', String(order.pieces)).replace('{gift}', String(gifts));
   }
 
   protected rate(reference: string, value: number): void {

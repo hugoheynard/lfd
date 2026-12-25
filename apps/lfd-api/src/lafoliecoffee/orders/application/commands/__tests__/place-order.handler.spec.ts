@@ -1,3 +1,6 @@
+import { OrderGiftExhaustedError } from "../../../domain/errors/order-gift-errors.js";
+import { OrderGifts, type ExpectedGift } from "../../../domain/ports/order-gifts.js";
+import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
 import { FixedLineClassifications } from "../../../domain/ports/__tests__/line-classification-doubles.js";
 import { KnownInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
@@ -3257,5 +3260,132 @@ describe("PlaceOrderHandler — l'engagement budgétaire d'un payeur public (P2,
       ),
     ).rejects.toThrow(PrivatePayerBudgetCommitmentError);
     expect(sink.placed).toBeNull();
+  });
+});
+
+/** Le cadeau de commande (`plan-cadeaux-de-commande.md`, C5, C6) : l'ordre et le refus. */
+describe("PlaceOrderHandler — la ligne offerte", () => {
+  const GIFT: OrderGiftLine = {
+    offerId: "offer_1",
+    sku: "CID-1",
+    productName: "Cidre",
+    vatRate: 20,
+    quantity: 2,
+    allergens: null,
+    productId: null,
+    categoryId: null,
+    madeToOrder: null,
+  };
+
+  /** Propose toujours {@link GIFT} ; l'engage, ou le dit épuisé. */
+  class ScriptedGifts extends OrderGifts {
+    readonly expected: (ExpectedGift | null)[] = [];
+
+    constructor(
+      private readonly trace: string[],
+      private readonly exhausted = false,
+    ) {
+      super();
+    }
+
+    propose(_basket: unknown, expected: ExpectedGift | null): Promise<OrderGiftLine> {
+      this.expected.push(expected);
+      return Promise.resolve(GIFT);
+    }
+
+    hold(gift: OrderGiftLine): Promise<void> {
+      this.trace.push(`offre ${gift.offerId}`);
+      return this.exhausted ? Promise.reject(new OrderGiftExhaustedError()) : Promise.resolve();
+    }
+  }
+
+  class TracedRedemption extends RecordingRedemption {
+    constructor(private readonly trace: string[]) {
+      super();
+    }
+
+    override reserve(...args: Parameters<RecordingRedemption["reserve"]>): Promise<void> {
+      this.trace.push("bon");
+      return super.reserve(...args);
+    }
+  }
+
+  function scene(exhausted = false) {
+    const trace: string[] = [];
+    const cancelled: string[] = [];
+    let placed: OrderToPlace | null = null;
+    const sink = {
+      get placed(): OrderToPlace | null {
+        return placed;
+      },
+      set placed(order: OrderToPlace | null) {
+        trace.push("commande");
+        placed = order;
+      },
+    };
+    const desk = new RecordingAdmissionDesk([], () => trace.push("journée"));
+    const gifts = new ScriptedGifts(trace, exhausted);
+    const handler = new SeeingPlaceOrderHandler(
+      guard(null, null),
+      drafting(pickups(LABO_POINT), zones(), { plans: gateOf(new FixedClosedPlans(), desk) }),
+      capturingRepo(sink),
+      payments({ intent: null }, cancelled),
+      noRetrieval,
+      events(),
+      noWaivers,
+      new FixedClock(PRICED_AT),
+      freeKeys,
+      noReader,
+      directWork,
+      new FixedVoucherQuotes({ v150: 150 }),
+      new TracedRedemption(trace),
+      new RecordingDurable(),
+      intakeAt(),
+      new CustomerCancellationDeadline(new FixedCancellationSettings()),
+      noOrderMarketing(),
+      new FixedCommitmentTerms(),
+      new FixedRecipients(),
+      undefined,
+      gifts,
+    );
+    return { handler, sink, trace, cancelled, gifts };
+  }
+
+  const command = () =>
+    new PlaceOrderCommand(
+      "u1",
+      payload({
+        requestedDeliveryDate: "2026-09-01",
+        voucherId: "v150",
+        expectedGiftOfferId: "offer_1",
+        expectedGiftQuantity: 2,
+      }),
+      null,
+    );
+
+  it("verrouille la journée, l'offre, le bon, puis écrit : le total est celui du panier sans elle", async () => {
+    const { handler, sink, trace, gifts } = scene();
+
+    await handler.execute(command());
+
+    expect(trace).toEqual(["journée", "offre offer_1", "bon", "commande"]);
+    expect(gifts.expected.at(-1)).toEqual({ offerId: "offer_1", quantity: 2 });
+    expect(sink.placed?.totalCents).toBe(DEFAULT_TOTAL_CENTS - 150);
+    expect(sink.placed?.lines.at(-1)).toMatchObject({
+      sku: "CID-1",
+      quantity: 2,
+      giftOfferId: "offer_1",
+      lineTotalCents: 0,
+    });
+  });
+
+  it("épuisée sous le verrou : ni bon réservé, ni commande, et l'intention est rendue", async () => {
+    const { handler, sink, trace, cancelled } = scene(true);
+
+    await expect(handler.execute(command())).rejects.toThrow(OrderGiftExhaustedError);
+
+    expect(trace).toEqual(["journée", "offre offer_1"]);
+    expect(sink.placed).toBeNull();
+    expect(cancelled).toEqual(["pi_test_1"]);
   });
 });

@@ -10,6 +10,7 @@ import type { AudienceOrigin } from '../audience/product-audience-queue';
 import { ProductAudience } from '../audience/product-audience.service';
 import { provideWorkspace, workspaceDouble } from '../client-workspace.fixture';
 import { hydrateWith, TEST_CATALOGUE, TEST_ITEMS } from '../shop/shop-catalogue.fixture';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
 import { ClientCart } from './client-cart.service';
 import { QUOTE_DEBOUNCE_MS } from './shop-quote.service';
@@ -104,6 +105,20 @@ describe('StaffCartSuggestion', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('ne demande ni ne montre rien quand une opération est montrée seule', async () => {
+    const { pick, http } = boot();
+    TestBed.inject(OrderOpeningStore).receive({
+      ordersOpenToB2b: true,
+      ordersOpenToB2c: true,
+      b2cOperationKey: 'galette-2027',
+    });
+    pick.open();
+    await settle();
+
+    http.expectNone(ROUTE);
+    expect(pick.shown()).toEqual([]);
   });
 
   it('ne demande rien tant que le panier n’est pas ouvert', async () => {

@@ -788,11 +788,15 @@ export const ORDERS_PRODUCTION_FACTS = {
       // écrits avant ne les portent pas, et un fait passé ne se réécrit pas.
       firstServiceDayB2b: z.string().nullable().optional(),
       firstServiceDayB2c: z.string().nullable().optional(),
+      // L'opération montrée seule aux particuliers, par sa clé. Absente des
+      // deux côtés quand ils voyaient et voient tout le catalogue.
+      b2cOperationKey: z.string().nullable().optional(),
       previous: payload({
         ordersOpenToB2b: z.boolean(),
         ordersOpenToB2c: z.boolean(),
         firstServiceDayB2b: z.string().nullable().optional(),
         firstServiceDayB2c: z.string().nullable().optional(),
+        b2cOperationKey: z.string().nullable().optional(),
       }),
     }),
   ),

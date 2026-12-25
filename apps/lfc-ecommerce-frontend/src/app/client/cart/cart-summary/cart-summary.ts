@@ -17,6 +17,8 @@ import {
 
 import { formatCents, formatRate } from '../../format-money';
 import { adjustmentValue, labelIn, quoteDiscountRows } from '../quote-discount-rows';
+import { CartGift } from '../cart-gift.service';
+import { CartGiftLine } from '../cart-gift-line/cart-gift-line';
 import { CartProductLine } from '../cart-product-line/cart-product-line';
 import { ShopOptionGroups } from '../../shop/shop-option-groups.store';
 import { StaffCartSuggestion } from '../staff-cart-suggestion.service';
@@ -54,6 +56,7 @@ import { ShopPriceBasis } from '../../shop/shop-price-basis.service';
   selector: 'app-cart-summary',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CartGiftLine,
     CartProductLine,
     FoldCalloutComponent,
     FoldIconComponent,
@@ -70,6 +73,8 @@ export class CartSummary implements OnInit {
 
   protected readonly t = inject(ClientCopyService).t;
   protected readonly cart = inject(ClientCart);
+  /** La ligne offerte, lue sur le devis : sous les articles, jamais parmi eux. */
+  protected readonly gift = inject(CartGift);
   /** Les options que chaque ligne peut porter, à la clientèle résolue par le serveur. */
   protected readonly optionGroups = inject(ShopOptionGroups);
   /**

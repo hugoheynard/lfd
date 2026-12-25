@@ -26,6 +26,8 @@ import { SIGN_IN_FAILURE_PATH } from '../../auth/auth.providers';
 import { ClientChrome } from '../client-chrome.service';
 import { JourneyBar } from '../cart/journey-bar/journey-bar';
 import { OrderContextStore } from '../order-context.store';
+import { isOperationUrl } from '../shop/operation-path';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { AfterAddHost } from '../suggestions/after-add-host/after-add-host';
 import { AccountMenu } from './account-menu/account-menu';
 import { ClientFoot } from '../foot/client-foot';
@@ -37,6 +39,9 @@ import { ClientOnboarding } from '../client-onboarding.service';
 import { ProOnboarding } from '../pro-onboarding.service';
 import { ClientCopyService } from '../copy/client-copy.service';
 import { LangSwitch } from '../lang-switch/lang-switch';
+
+/** L'accueil de la boutique. */
+const HOME = '/bienvenue';
 
 /**
  * Le shell de l'app CLIENT : la barre de marque bleue, et rien d'autre.
@@ -99,6 +104,7 @@ export class ClientShell {
   private readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
   private readonly panels = inject(FoldPanelHostService);
+  private readonly opening = inject(OrderOpeningStore);
 
   /**
    * Le bouton « Se connecter » de la barre — il **ouvre les méthodes**.
@@ -115,8 +121,14 @@ export class ClientShell {
    * lien vers `/inscription`.
    */
   protected signIn(): void {
-    SignInDialog.open(this.panels, this.router.url);
+    // Sauf depuis l'opération montrée seule aux particuliers : l'accueil y
+    // ramène un particulier, et y garde un pro, qui ne doit pas y atterrir.
+    const alone = this.opening.publicOperationPath() !== null && isOperationUrl(this.router.url);
+    SignInDialog.open(this.panels, alone ? HOME : this.router.url);
   }
+
+  /** Où mène la marque : l'accueil, ou la page de l'opération montrée seule. */
+  protected readonly home = computed(() => this.opening.publicOperationPath() ?? HOME);
 
   /** Reconnu = la barre sert son menu de personne ; sinon, elle sert l'entrée. */
   protected readonly recognised = computed(() => this.auth.isAuthenticated());
@@ -151,6 +163,9 @@ export class ClientShell {
     // Même raison : c'est lui qui déclare l'établissement au retour de la porte
     // pro. Le shell enveloppe `/mon-compte`, où ce retour atterrit.
     inject(ProOnboarding);
+    // Un écran sans garde (« Mes commandes », le règlement) ne lit pas le
+    // réglage lui-même, et le menu, la marque et le panier en dépendent.
+    void this.opening.hydrate();
     // L'invitation expirée (2026-10-10) : l'intercepteur a fermé la session,
     // la déconnexion Auth0 a rechargé l'app sur la racine. On mène à la page
     // qui dit le message du serveur ; elle l'efface en le lisant, donc on n'y

@@ -1,7 +1,10 @@
 import type { ShopCatalogueView } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
+import { narrowedToOperation } from "../../../catalog/application/narrowed-to-operation.js";
 import { RecognisedShelf } from "../../../catalog/application/recognised-shelf.service.js";
+import { OrderOpeningReader } from "../../../order-opening/domain/ports/order-opening.reader.js";
 
 /**
  * **La vitrine au prix du client** — le second chemin annoncé par
@@ -71,13 +74,35 @@ export class ReadMyShopCatalogueHandler implements IQueryHandler<
   ReadMyShopCatalogueQuery,
   ShopCatalogueView
 > {
-  constructor(private readonly shelf: RecognisedShelf) {}
+  constructor(
+    private readonly shelf: RecognisedShelf,
+    private readonly opening: OrderOpeningReader,
+    private readonly viewers: CatalogViewers,
+  ) {}
 
-  execute(query: ReadMyShopCatalogueQuery): Promise<ShopCatalogueView> {
+  async execute(query: ReadMyShopCatalogueQuery): Promise<ShopCatalogueView> {
     // La route reconnue : le `Principal` a été résolu en base (L10), et la
     // société aussi — c'est la clé du magasin des rayons pro (C2). La langue
     // reste le français (lot des langues, 2026-10-18 — seule la vue publique
     // en a reçu une).
-    return this.shelf.read(query.companyId);
+    const [view, shownAlone] = await Promise.all([
+      this.shelf.read(query.companyId),
+      this.shownAlone(),
+    ]);
+    // Réduit APRÈS le magasin : son entrée sans société sert aussi la saisie
+    // d'un particulier par l'équipe, qui garde tout le catalogue.
+    return shownAlone !== null && (await this.isServedPublic(query.companyId))
+      ? narrowedToOperation(view, shownAlone)
+      : view;
+  }
+
+  /** L'opération montrée seule aux particuliers, ou `null`. */
+  private async shownAlone(): Promise<string | null> {
+    return (await this.opening.current()).b2cOperationKey ?? null;
+  }
+
+  /** Une société fermée lit elle aussi le rayon public : c'est la fabrique du lecteur qui tranche. */
+  private async isServedPublic(companyId: string | null): Promise<boolean> {
+    return (await this.viewers.forCompany(companyId)).kind === "public";
   }
 }

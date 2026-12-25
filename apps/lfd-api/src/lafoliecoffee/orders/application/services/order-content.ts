@@ -26,3 +26,12 @@ export interface OrderContent {
   readonly note: string;
   readonly lines: readonly OrderLineRequest[];
 }
+
+/**
+ * Le même contenu sans un article : celui de la ligne offerte, que les écrans
+ * renvoient avec les autres et que le serveur recalcule seul
+ * (`documentation/promotions/plan-cadeaux-de-commande.md`, C8).
+ */
+export function withoutArticle(content: OrderContent, sku: string): OrderContent {
+  return { ...content, lines: content.lines.filter((line) => line.sku !== sku) };
+}

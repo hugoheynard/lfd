@@ -52,8 +52,8 @@ const FIRST_DAYS = [
   { key: 'firstServiceDayB2c', of: 'des particuliers' },
 ] as const;
 
-/** Une journée `AAAA-MM-JJ`, `null` pour « aucune », `undefined` si la charge ne la porte pas. */
-function dayOf(value: unknown): string | null | undefined {
+/** Un texte (journée, clé), `null` pour « aucun », `undefined` si la charge ne le porte pas. */
+function textOrNone(value: unknown): string | null | undefined {
   return typeof value === 'string' || value === null ? value : undefined;
 }
 
@@ -66,8 +66,8 @@ function firstDayChanges(fact: PhraseFact): string[] {
   const previous = recordOf(fact.payload['previous']);
   const said: string[] = [];
   for (const { key, of } of FIRST_DAYS) {
-    const after = dayOf(fact.payload[key]);
-    const before = dayOf(previous?.[key]);
+    const after = textOrNone(fact.payload[key]);
+    const before = textOrNone(previous?.[key]);
     if (after === undefined || after === (before ?? null)) {
       continue;
     }
@@ -78,6 +78,23 @@ function firstDayChanges(fact: PhraseFact): string[] {
     );
   }
   return said;
+}
+
+/**
+ * **Ce que voient les particuliers** : une opération seule, ou de nouveau tout
+ * le catalogue. Absente de la charge, elle n'a jamais été choisie : rien n'est dit.
+ */
+function publicOperationChange(fact: PhraseFact): string[] {
+  const after = textOrNone(fact.payload['b2cOperationKey']);
+  const before = textOrNone(recordOf(fact.payload['previous'])?.['b2cOperationKey']);
+  if (after === undefined || after === (before ?? null)) {
+    return [];
+  }
+  return [
+    after === null
+      ? 'a remontré tout le catalogue aux particuliers'
+      : `a choisi de ne montrer aux particuliers que l’opération « ${after} »`,
+  ];
 }
 
 function joined(entries: readonly Opening[]): string {
@@ -97,6 +114,7 @@ function orderOpening(fact: PhraseFact): Segment[] {
     ...(opened.length === 0 ? [] : [`a rouvert les commandes ${joined(opened)}`]),
     ...(closed.length === 0 ? [] : [`a fermé les commandes ${joined(closed)}`]),
     ...firstDayChanges(fact),
+    ...publicOperationChange(fact),
   ];
   if (changes.length === 0) {
     return [text('a réglé l’ouverture de la boutique sans la changer')];
@@ -136,6 +154,7 @@ export const ORDER_OPENING_PHRASES = {
             'ordersOpenToB2c',
             'firstServiceDayB2b',
             'firstServiceDayB2c',
+            'b2cOperationKey',
             'previous',
           ],
     ),

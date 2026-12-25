@@ -10,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';
 import { ClientAudience } from '../client-audience.service';
+import { operationPath } from './operation-path';
 
 /**
  * **La boutique prend-elle les commandes de qui regarde ?** — le réglage
@@ -29,7 +30,8 @@ export class OrderOpeningStore {
   private readonly audience = inject(ClientAudience).current;
 
   private readonly held = signal<PublicOrderOpeningView | null>(null);
-  private asked = false;
+  /** La lecture en vol ou aboutie, partagée par tous ses lecteurs ; un échec la rend. */
+  private reading: Promise<void> | null = null;
 
   /** Vrai si la boutique prend les commandes de la clientèle de l'écran. */
   readonly ordersOpen = computed(() => {
@@ -54,18 +56,35 @@ export class OrderOpeningStore {
     return (audience === 'b2b' ? held.firstServiceDayB2b : held.firstServiceDayB2c) ?? null;
   });
 
+  /**
+   * **L'opération montrée seule aux particuliers**, telle que l'équipe l'a
+   * posée, quelle que soit la clientèle de l'écran — ou `null` : tout le
+   * catalogue, réglage pas lu, ou illisible.
+   */
+  readonly b2cOperationKey = computed<string | null>(() => this.held()?.b2cOperationKey ?? null);
+
+  /** La page de cette opération si elle vaut pour QUI REGARDE, un particulier ; `null` sinon. */
+  readonly publicOperationPath = computed<string | null>(() => {
+    const key = this.b2cOperationKey();
+    return key !== null && this.audience() === 'b2c' ? operationPath(key) : null;
+  });
+
   /** Relit le réglage : la passation vient de refuser une journée qu'il ne connaissait pas. */
   async reload(): Promise<void> {
-    this.asked = false;
+    this.reading = null;
     await this.hydrate();
   }
 
-  /** Lit le réglage, une fois. Un échec laisse le défaut ouvert, et permet de relire. */
-  async hydrate(): Promise<void> {
-    if (this.asked) {
-      return;
-    }
-    this.asked = true;
+  /**
+   * Lit le réglage, une fois : qui demande pendant la lecture attend la même.
+   * Un échec laisse le défaut ouvert, et permet de relire.
+   */
+  hydrate(): Promise<void> {
+    this.reading ??= this.read();
+    return this.reading;
+  }
+
+  private async read(): Promise<void> {
     try {
       this.held.set(
         await firstValueFrom(
@@ -73,13 +92,13 @@ export class OrderOpeningStore {
         ),
       );
     } catch {
-      this.asked = false;
+      this.reading = null;
     }
   }
 
   /** Pose un réglage déjà obtenu — les suites s'en servent au lieu de doubler le dépôt. */
   receive(view: PublicOrderOpeningView): void {
-    this.asked = true;
+    this.reading = Promise.resolve();
     this.held.set(view);
   }
 }

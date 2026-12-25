@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   acceptedSalesTermsSchema,
   deliveryAddressIssue,
+  expectedGiftOfferIdSchema,
+  expectedGiftQuantitySchema,
   expectedTotalCentsSchema,
   hasAddressWhenDelivered,
   hasPickupPointWhenPickedUp,
@@ -108,6 +110,10 @@ export const placeShopOrderPayloadSchema = z
     salesTerms: acceptedSalesTermsSchema,
     /** Le TTC vu au panier (`expectedTotalCentsSchema`, obligatoire depuis T3). */
     expectedTotalCents: expectedTotalCentsSchema,
+    /** Le cadeau vu au panier, ou absent (`expectedGiftOfferIdSchema`). */
+    expectedGiftOfferId: expectedGiftOfferIdSchema.optional(),
+    /** Le nombre de pièces offertes vu au panier (`expectedGiftQuantitySchema`). */
+    expectedGiftQuantity: expectedGiftQuantitySchema.optional(),
     /**
      * La case « recevoir les offres » de la société qui vend (plan de
      * désinscription, C2). Un invité la voit TOUJOURS (règle 17) ; hors de

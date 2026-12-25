@@ -1,3 +1,4 @@
+import { giftSnapshotOf } from "../../../../domain/value-objects/gift-line.js";
 import { BackorderOriginLineMissingError } from "../../errors/backorder-errors.js";
 import { BackorderLine } from "../../value-objects/backorder-line.js";
 import { backorderReplayOf } from "../backorder-replay.js";
@@ -55,6 +56,27 @@ describe("backorderReplayOf — les lignes", () => {
         lineTotalCents: 840,
       }),
     ]);
+  });
+
+  it("une ligne offerte repart offerte, à la quantité due", () => {
+    const cider = giftSnapshotOf(
+      {
+        offerId: "offer_1",
+        sku: "CID-1",
+        productName: "Cidre",
+        vatRate: 20,
+        quantity: 3,
+        allergens: null,
+        productId: null,
+        categoryId: null,
+        madeToOrder: null,
+      },
+      "pro",
+    );
+
+    const replay = backorderReplayOf(originReplay({ lines: [cider] }), [remainder("CID-1", 2)]);
+
+    expect(replay.lines).toEqual([{ ...cider, quantity: 2 }]);
   });
 
   it("ne garde que les articles du reliquat, dans son ordre", () => {

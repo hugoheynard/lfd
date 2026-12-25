@@ -31,20 +31,29 @@
     />
   </div>
 
-  <div class="moment">
-    <fold-date
-      label="Dernière commande — jour"
-      required
-      [value]="draft().orderUntilDay"
-      (valueChange)="set('orderUntilDay', $event)"
-    />
-    <fold-time
-      label="Heure (Paris)"
-      required
-      [value]="draft().orderUntilTime"
-      (valueChange)="set('orderUntilTime', $event)"
-    />
-  </div>
+  <fold-checkbox
+    label="Sans fin"
+    hint="Ni clôture ni dernier retrait : l'opération reste ouverte tant que vous ne l'arrêtez pas."
+    [checked]="draft().endless"
+    (checkedChange)="setEndless($event)"
+  />
+
+  @if (!draft().endless) {
+    <div class="moment">
+      <fold-date
+        label="Dernière commande — jour"
+        required
+        [value]="draft().orderUntilDay"
+        (valueChange)="set('orderUntilDay', $event)"
+      />
+      <fold-time
+        label="Heure (Paris)"
+        required
+        [value]="draft().orderUntilTime"
+        (valueChange)="set('orderUntilTime', $event)"
+      />
+    </div>
+  }
 
   <div class="moment">
     <fold-date
@@ -53,12 +62,14 @@
       [value]="draft().pickupFrom"
       (valueChange)="set('pickupFrom', $event)"
     />
-    <fold-date
-      label="Dernier jour de retrait"
-      hint="Le lendemain à minuit, tout s'éteint."
-      required
-      [value]="draft().pickupUntil"
-      (valueChange)="set('pickupUntil', $event)"
-    />
+    @if (!draft().endless) {
+      <fold-date
+        label="Dernier jour de retrait"
+        hint="Le lendemain à minuit, tout s'éteint."
+        required
+        [value]="draft().pickupUntil"
+        (valueChange)="set('pickupUntil', $event)"
+      />
+    }
   </div>
 </div>

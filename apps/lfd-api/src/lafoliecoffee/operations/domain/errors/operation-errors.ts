@@ -90,7 +90,8 @@ export type ScheduleRefusal =
   | "announce_after_order"
   | "order_window_empty"
   | "pickup_window_inverted"
-  | "order_after_pickup_end";
+  | "order_after_pickup_end"
+  | "half_ended";
 
 /** Les cinq dates se contredisent (D2). Un code par cas, une phrase pour le staff. */
 export class InvalidOperationScheduleError extends DomainError {
@@ -129,6 +130,14 @@ export class InvalidOperationScheduleError extends DomainError {
       `Les commandes fermeraient (${until}) après le dernier jour de retrait (${lastDay}) : ` +
         `une commande passée si tard ne pourrait plus être retirée. Avancez la clôture ` +
         `ou prolongez les retraits.`,
+    );
+  }
+
+  static halfEnded(): InvalidOperationScheduleError {
+    return new InvalidOperationScheduleError(
+      "half_ended",
+      `Une opération a une clôture des commandes ET un dernier jour de retrait, ou aucun des ` +
+        `deux. Donnez les deux dates, ou choisissez une opération sans fin.`,
     );
   }
 }

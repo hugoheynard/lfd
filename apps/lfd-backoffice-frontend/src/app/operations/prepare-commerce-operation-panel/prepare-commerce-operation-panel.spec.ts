@@ -33,6 +33,7 @@ function fill(panel: PrepareCommerceOperationPanel): void {
   panel['key'].set('noel-2026');
   panel['name'].set('Noël 2026');
   panel['schedule'].set({
+    endless: false,
     announceDay: '2026-11-01',
     announceTime: '00:00',
     orderFromDay: '',

@@ -22,6 +22,7 @@ import {
 } from 'fold-ng';
 
 import { SignInChoices } from '../../../login/sign-in-choices/sign-in-choices';
+import { GiftExhaustedCallout } from '../gift-exhausted-callout/gift-exhausted-callout';
 import { GuestIdentityForm, type GuestIdentity } from '../guest-identity-form/guest-identity-form';
 
 import type { OrderSettlement } from '@lfd/contracts';
@@ -113,6 +114,7 @@ const AFTER_SIGN_IN = '/boutique';
     FirstDayMovedCallout,
     FoldCalloutComponent,
     FoldCheckboxComponent,
+    GiftExhaustedCallout,
     GuestIdentityForm,
     MarketingConsentBox,
     RouterLink,
@@ -453,6 +455,12 @@ export class CartDialog {
     const message = this.orders.refusal();
     if (message === null) {
       return null;
+    }
+    if (this.orders.refusedOutsideOperation()) {
+      // Le serveur écrit en français, et nomme l'article : ailleurs, nos mots.
+      return message !== '' && this.locale.current() === 'fr'
+        ? message
+        : this.termsCopy().outsideOperation;
     }
     return message === '' ? this.t().cart.placeFailed : message;
   });

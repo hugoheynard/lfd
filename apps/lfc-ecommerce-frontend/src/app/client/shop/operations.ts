@@ -5,6 +5,8 @@ import type { ClientCopy } from '../copy/client-copy.model';
 import { fill } from '../copy/client-copy.service';
 import { SHOP_TIME_ZONE } from '../shop-time-zone';
 
+export { GALETTE_PREFIX, GALETTE_SEGMENT, operationPath } from './operation-path';
+
 /**
  * **Les opérations datées, telles que la vitrine les montre** (D8 de
  * `documentation/operations-datees/architecture-operations-datees.md`).
@@ -29,6 +31,12 @@ export function operationKeyOf(shelfId: string): string | null {
     ? shelfId.slice(OPERATION_SHELF_PREFIX.length)
     : null;
 }
+
+/** Le dessin de la galette, tant qu'aucune photo n'est posée. */
+export const GALETTE_ART = 'operations/galette-des-rois.svg';
+
+/** Le dessin du cidre, tant qu'aucune photo n'est posée sur sa fiche. */
+export const CIDER_ART = 'operations/cidre.svg';
 
 /** Le texte dans la langue de l'interface, le français faute de mieux. */
 export function operationText(text: ShopOperationText, locale: LocaleCode): string {
@@ -112,13 +120,16 @@ function shortDay(day: string, locale: LocaleCode, withMonth: boolean): string {
   }).format(date);
 }
 
-/** « du 20 au 24 déc. », « le 24 déc. » — le mois dit une fois quand il est le même. */
+/** « du 20 au 24 déc. », « le 24 déc. », « à partir du 26 déc. » (sans fin) — le mois dit une fois quand il est le même. */
 export function pickupSpan(
   operation: ShopOperationView,
   locale: LocaleCode,
   copy: ClientCopy,
 ): string {
   const { pickupFrom, pickupUntil } = operation;
+  if (pickupUntil === null) {
+    return fill(copy.product.operationPickupOpen, { from: shortDay(pickupFrom, locale, true) });
+  }
   if (pickupFrom === pickupUntil) {
     return fill(copy.product.operationPickupDay, { day: shortDay(pickupFrom, locale, true) });
   }

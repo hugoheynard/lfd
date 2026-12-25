@@ -458,11 +458,11 @@ export interface ShopOperationView {
   readonly state: ShopOperationState;
   /** Instant ISO d'ouverture de la commande (l'annonce quand le référentiel n'en fixe pas). */
   readonly orderFrom: string;
-  /** Instant ISO de clôture, le plus tôt du référentiel et de la réception. */
-  readonly orderUntil: string;
-  /** Premier et dernier jours de retrait, `AAAA-MM-JJ`. */
+  /** Instant ISO de clôture ; `null`, avec `pickupUntil` : une opération sans fin (2026-12-25). */
+  readonly orderUntil: string | null;
+  /** Premier et dernier jours de retrait, `AAAA-MM-JJ` ; `null` : sans dernier jour. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
   /**
    * Les SKU **de vente** du rayon, dans l'ordre du référentiel, restreints aux
    * articles que {@link ShopCatalogueView.items} porte — donc jamais un SKU

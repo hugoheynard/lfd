@@ -19,6 +19,7 @@ import { CartStore } from '../cart/cart.store';
 import { ClientContext } from '../client-context.service';
 import { contextKeyed, type ContextKey } from '../context-keyed/context-keyed';
 import { OrderContextStore } from '../order-context.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { cartSkus, suggestionTarget } from './suggestion-target';
 
 /** Une ouverture de fiche : son rang (une demande par ouverture) et son article. */
@@ -57,6 +58,8 @@ export class StaffProductSuggestion {
   private readonly auth = inject(AuthFacade);
   private readonly context = inject(ClientContext);
   private readonly order = inject(OrderContextStore);
+  /** Une opération montrée seule : une suggestion proposerait un article refusé. */
+  private readonly orderOpening = inject(OrderOpeningStore);
   private readonly store = inject(CartStore);
   private readonly audience = inject(ProductAudience);
 
@@ -75,7 +78,10 @@ export class StaffProductSuggestion {
     () => {
       const opening = this.opening();
       const workspace = this.browser ? this.context.prefix() : null;
-      return opening === null || workspace === null ? null : { workspace, own: opening.sku };
+      const alone = this.orderOpening.publicOperationPath() !== null;
+      return opening === null || workspace === null || alone
+        ? null
+        : { workspace, own: opening.sku };
     },
     { equal: (a, b) => a?.workspace === b?.workspace && a?.own === b?.own },
   );

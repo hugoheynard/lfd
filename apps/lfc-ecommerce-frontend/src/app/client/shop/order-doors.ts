@@ -21,6 +21,14 @@ import { PublicSlots } from './public-slots.gateway';
 import { PublicHousePickerDialog } from './public-house-picker-dialog/public-house-picker-dialog';
 import { CHANGE_DAY, SlotPickerDialog } from './slot-picker-dialog/slot-picker-dialog';
 
+/** Un point de retrait désigné par un écran : son identité, et de quoi le nommer. */
+export interface DesignatedPoint {
+  readonly id: string;
+  readonly label: string;
+  readonly ligne1: string;
+  readonly ville: string;
+}
+
 /**
  * **Les portes de la commande** — retrait ou livraison, en dialogues.
  *
@@ -235,12 +243,7 @@ export class OrderDoors {
    * l'autre lieu. Le panier n'est pas touché — seul le devis se refait, sur
    * la remise du nouveau point. Déjà retenu à ce point : rien ne bouge.
    */
-  designate(point: {
-    readonly id: string;
-    readonly label: string;
-    readonly ligne1: string;
-    readonly ville: string;
-  }): void {
+  designate(point: DesignatedPoint): void {
     const choice = this.order.choice();
     if (choice?.mode === 'pickup' && choice.pickupAddressId === point.id) {
       return;
@@ -256,6 +259,26 @@ export class OrderDoors {
       ...this.houseOf(point),
       pickupAddressId: point.id,
     });
+  }
+
+  /**
+   * **Le jour d'un point, pris sans dialogue** (la carte de réservation d'une
+   * opération). L'heure appartenait à l'autre jour : elle se redemande.
+   */
+  holdDay(point: DesignatedPoint, day: string): void {
+    this.order.choice.set(null);
+    this.order.pinHouse({
+      mode: 'pickup',
+      date: day,
+      ...this.houseOf(point),
+      pickupAddressId: point.id,
+    });
+  }
+
+  /** Le créneau d'un point, pris sans dialogue : le retrait est complet. */
+  holdSlot(point: DesignatedPoint, slot: PublicPickupSlot): void {
+    const place = point.label || point.ville;
+    this.write(this.choiceOf(point.id, place, `${point.ligne1}, ${point.ville}`, slot));
   }
 
   /**
@@ -605,12 +628,7 @@ export class OrderDoors {
   }
 
   /** Ce que le brouillon retient d'une maison. */
-  private houseOf(point: {
-    readonly id: string;
-    readonly label: string;
-    readonly ligne1: string;
-    readonly ville: string;
-  }): OrderDraft {
+  private houseOf(point: DesignatedPoint): OrderDraft {
     return {
       place: point.label || point.ville,
       pickupAddressId: point.id,

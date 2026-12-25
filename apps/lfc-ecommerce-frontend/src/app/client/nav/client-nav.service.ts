@@ -13,6 +13,7 @@ import { companyScreensClosed } from '../company-screens';
 import { ProOnboarding } from '../pro-onboarding.service';
 import { ManageableSites } from '../site-menu/manageable-sites';
 import { PlannerAccessStore } from '../planner/planner-access.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 
 /** Une destination du menu, telle qu'elle est DÉCLARÉE — sans compteur ni libellé. */
 interface Destination {
@@ -54,6 +55,9 @@ interface Destination {
   readonly plannerOnly?: true;
 }
 
+/** L'adresse de la boutique. */
+const SHOP_ROUTE = '/boutique';
+
 /**
  * L'ordre, et il est le même partout. Voir `07-accueil-connecte.md`.
  *
@@ -82,7 +86,7 @@ interface Destination {
  * mène au rayon. Deux intentions, deux adresses.
  */
 const DESTINATIONS: readonly Destination[] = [
-  { id: 'shop', route: '/boutique', ready: true },
+  { id: 'shop', route: SHOP_ROUTE, ready: true },
   { id: 'orders', route: '/mes-commandes', ready: true },
   { id: 'loyalty', route: '/ma-fidelite', ready: true, loyaltyOnly: true },
   { id: 'invoices', route: '/mes-factures', ready: true, companyOnly: true },
@@ -101,6 +105,11 @@ const DESTINATIONS: readonly Destination[] = [
 export const COMPANY_ONLY_ROUTES: readonly string[] = DESTINATIONS.filter(
   (destination) => destination.companyOnly === true,
 ).map((destination) => destination.route);
+
+/** Où « Nouvelle commande » mène : là où mène la boutique dans le même menu. */
+export function newOrderRoute(items: readonly NavItem[]): string {
+  return items.find((item) => item.id === 'shop')?.route ?? SHOP_ROUTE;
+}
 
 /** Une destination prête à être dessinée, dans l'une ou l'autre des deux formes. */
 export interface NavItem {
@@ -152,6 +161,7 @@ export class ClientNav {
   private readonly loyalty = inject(ClientLoyalty);
   private readonly sites = inject(ManageableSites);
   private readonly plannerAccess = inject(PlannerAccessStore);
+  private readonly opening = inject(OrderOpeningStore);
 
   /**
    * L'adresse courante, en SIGNAL.
@@ -184,7 +194,7 @@ export class ClientNav {
         (d.plannerOnly !== true || this.plannerAccess.open()),
     ).map((d) => ({
       id: d.id,
-      route: d.route,
+      route: d.id === 'shop' ? (this.opening.publicOperationPath() ?? d.route) : d.route,
       ready: d.ready,
       label: this.t().nav.destinations[d.id],
       ...(d.ready ? this.counts(d.id) : EMPTY),

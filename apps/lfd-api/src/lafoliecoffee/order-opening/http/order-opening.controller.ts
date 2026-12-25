@@ -26,7 +26,8 @@ export class OrderOpeningController {
   constructor(private readonly queries: QueryBus) {}
 
   /**
-   * Les deux clientèles et leurs premiers jours commandables, et rien d'autre :
+   * Les deux clientèles, leurs premiers jours commandables, l'opération montrée
+   * seule aux particuliers quand il y en a une, et rien d'autre :
    * l'auteur et l'instant restent dans la vue admin. Les dates sont celles de
    * la clientèle ; celle d'une personne exemptée se lit à `/order-admission`.
    */
@@ -36,11 +37,13 @@ export class OrderOpeningController {
       new GetOrderOpeningQuery(),
     );
     cachePublicSettings(response);
+    const key = settings.b2cOperationKey ?? null;
     return {
       ordersOpenToB2b: settings.ordersOpenToB2b,
       ordersOpenToB2c: settings.ordersOpenToB2c,
       firstServiceDayB2b: settings.firstServiceDayB2b ?? null,
       firstServiceDayB2c: settings.firstServiceDayB2c ?? null,
+      ...(key === null ? {} : { b2cOperationKey: key }),
     };
   }
 }

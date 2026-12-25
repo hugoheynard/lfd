@@ -8,6 +8,7 @@ import type { CompanyOrderAuthorView, CompanyOrderSiteView } from '@lfd/shop-con
 import { isSettled } from '@lfd/contracts/shop-values';
 
 import { formatWindow } from '../format-hour';
+import { giftsIn, withoutGifts } from '../shop/gift-lines';
 import { discountLinesOf, type HistoryDiscountLine } from './order-discount-lines';
 import { ticketOf, type OrderTicket } from './order-ticket';
 
@@ -227,6 +228,12 @@ export type OrderRefund =
   | { readonly kind: 'full' }
   | { readonly kind: 'partial'; readonly refundedCents: number };
 
+/** Un article offert avec la commande. */
+export interface HistoryGift {
+  readonly name: string;
+  readonly quantity: number;
+}
+
 /** Une commande PASSÉE, telle que le tableau la compare. */
 export interface HistoryOrder {
   /**
@@ -240,7 +247,10 @@ export interface HistoryOrder {
   readonly date: string;
   readonly mode: string;
   readonly slot: string;
+  /** Les pièces commandées, sans celles de {@link gifts}. */
   readonly pieces: number;
+  /** Ce qui a été offert avec la commande ; absent sans cadeau. */
+  readonly gifts?: readonly HistoryGift[];
   readonly total: number;
   /** `total` est HORS TAXE : un pro au compte (F5), cf. {@link amountOf}. */
   readonly pretax: boolean;
@@ -453,6 +463,7 @@ export function historyRowOf(order: RowSource, org: string, copy: RowCopy): Hist
     mode: modeLabel(order, copy),
     slot: windowOf(order, copy.before),
     pieces: piecesOf(order),
+    ...giftsFieldOf(order),
     total: amountOf(order) / 100,
     pretax: order.settlement === 'account',
     voucherDiscountCents: order.voucherDiscountCents,
@@ -496,11 +507,20 @@ function pickupDiscountOf(order: RowSource): { pickupDiscount?: HistoryPickupDis
         ? base.eligibleHtCents
         : (base.eligibleTtcCents ?? base.eligibleHtCents),
       eligiblePretax: pretax,
-      excludedNames: order.lines
+      // Un cadeau n'est pas « exclu » d'une remise : il n'a pas de prix.
+      excludedNames: withoutGifts(order.lines)
         .filter((line) => line.pickupDiscountEligible === false)
         .map((line) => line.productName),
     },
   };
+}
+
+function giftsFieldOf(order: RowSource): { gifts?: readonly HistoryGift[] } {
+  const gifts = giftsIn(order.lines).map((line) => ({
+    name: line.productName,
+    quantity: line.quantity,
+  }));
+  return gifts.length === 0 ? {} : { gifts };
 }
 
 function ticketFieldOf(order: RowSource): { ticket?: OrderTicket } {
@@ -644,10 +664,11 @@ function originOf(order: CustomerOrderView): OrderOrigin {
 
 /**
  * Le nombre de pièces : la somme des quantités, pas le nombre de lignes. Une
- * ligne au poids compte pour une, jamais pour ses grammes (P4).
+ * ligne au poids compte pour une, jamais pour ses grammes (P4). Une ligne
+ * offerte n'est pas commandée : elle se dit à part.
  */
 function piecesOf(order: CustomerOrderView): number {
-  return order.lines.reduce(
+  return withoutGifts(order.lines).reduce(
     (total, line) => total + (line.saleUnit === 'weight' ? 1 : line.quantity),
     0,
   );

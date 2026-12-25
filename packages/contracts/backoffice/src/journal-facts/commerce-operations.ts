@@ -41,9 +41,9 @@ const image = () => payload({ url: z.string(), alt: z.string().optional() });
 const schedule = {
   announceFrom: instant(),
   orderFrom: instant().nullable(),
-  orderUntil: instant(),
+  orderUntil: instant().nullable(),
   pickupFrom: day(),
-  pickupUntil: day(),
+  pickupUntil: day().nullable(),
 };
 
 /** Le geste nu : l'opération seule, nommée. */

@@ -10,6 +10,12 @@
  * - article public → 200, balises injectées ;
  * - absent (retiré, inconnu, réservé aux pros) → 404 + `noindex` ; la SPA
  *   affiche « Cet article n'est plus disponible » ;
+ * - absent parce qu'une opération est montrée SEULE aux particuliers
+ *   (`GET /order-opening`, `b2cOperationKey`) → 302 vers sa page, gardée peu de
+ *   temps : un 404 `noindex` demanderait aux moteurs de retirer des articles
+ *   qui reviennent après elle ;
+ * - catalogue public entièrement VIDE, ou réglage illisible : rien ne dit que
+ *   l'article est retiré → l'`index.html` intact en 200, et la SPA tranche ;
  * - API en panne ou lente (> {@link CATALOGUE_TIMEOUT_MS}) → l'`index.html`
  *   INTACT en 200 : la page ne casse jamais pour un en-tête manqué.
  *
@@ -30,6 +36,7 @@
  */
 import { ZONE_CLIENT_FRONT } from '@lfd/endpoints';
 import { AUTH_ENV } from '../../../src/app/auth/auth.env.generated';
+import { operationPath } from '../../../src/app/client/shop/operation-path';
 import {
   findPublicPiece,
   renderMissingPieceHead,
@@ -46,6 +53,9 @@ export const FOUND_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=
 /** Un article absent peut revenir (republié) : court, sans revalidation tardive. */
 export const MISSING_CACHE_CONTROL = 'public, max-age=60';
 
+/** Le choix de l'équipe peut changer dans l'heure : la redirection se relit vite. */
+export const REDIRECT_CACHE_CONTROL = 'public, max-age=60';
+
 /** Une panne ne se garde pas en cache : la suivante doit pouvoir réussir. */
 export const FAILURE_CACHE_CONTROL = 'no-store';
 
@@ -55,8 +65,11 @@ export interface PieceFunctionContext {
   readonly env: { readonly ASSETS: { fetch(input: Request | string): Promise<Response> } };
 }
 
-type CatalogueReading =
-  { readonly kind: 'read'; readonly piece: PublicPiece | null } | { readonly kind: 'failed' };
+type PieceReading =
+  | { readonly kind: 'found'; readonly piece: PublicPiece }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'elsewhere'; readonly path: string }
+  | { readonly kind: 'unknown' };
 
 export async function onRequestGet(context: PieceFunctionContext): Promise<Response> {
   const origin = new URL(context.request.url).origin;
@@ -66,33 +79,72 @@ export async function onRequestGet(context: PieceFunctionContext): Promise<Respo
   }
   const html = await index.text();
   const sku = skuOf(new URL(context.request.url).pathname);
-  const reading = sku === null ? { kind: 'read' as const, piece: null } : await readPiece(sku);
-  if (reading.kind === 'failed') {
-    return page(html, 200, FAILURE_CACHE_CONTROL);
+  const reading = sku === null ? { kind: 'missing' as const } : await readPiece(sku);
+  switch (reading.kind) {
+    case 'unknown':
+      return page(html, 200, FAILURE_CACHE_CONTROL);
+    case 'missing':
+      return page(renderMissingPieceHead(html), 404, MISSING_CACHE_CONTROL);
+    case 'elsewhere':
+      return redirect(reading.path);
+    case 'found':
+      return page(
+        renderPieceHead(html, reading.piece, ZONE_CLIENT_FRONT),
+        200,
+        FOUND_CACHE_CONTROL,
+      );
   }
-  if (reading.piece === null) {
-    return page(renderMissingPieceHead(html), 404, MISSING_CACHE_CONTROL);
-  }
-  return page(renderPieceHead(html, reading.piece, ZONE_CLIENT_FRONT), 200, FOUND_CACHE_CONTROL);
 }
 
-async function readPiece(sku: string): Promise<CatalogueReading> {
+async function readPiece(sku: string): Promise<PieceReading> {
+  const catalogue = await readPublic('/shop/catalogue');
+  if (catalogue === null) {
+    return { kind: 'unknown' };
+  }
+  const piece = findPublicPiece(catalogue.payload, sku);
+  if (piece !== null) {
+    return { kind: 'found', piece };
+  }
+  if (servesNothing(catalogue.payload)) {
+    return { kind: 'unknown' };
+  }
+  const opening = await readPublic('/order-opening');
+  if (opening === null) {
+    return { kind: 'unknown' };
+  }
+  const key = isRecord(opening.payload) ? opening.payload['b2cOperationKey'] : undefined;
+  return typeof key === 'string' && key !== ''
+    ? { kind: 'elsewhere', path: operationPath(key) }
+    : { kind: 'missing' };
+}
+
+/** Une lecture publique de l'API, ou `null` : refusée, trop lente, ou illisible. */
+async function readPublic(path: string): Promise<{ readonly payload: unknown } | null> {
   try {
-    const response = await fetch(`${AUTH_ENV.apiBaseUrl}/shop/catalogue`, {
+    const response = await fetch(`${AUTH_ENV.apiBaseUrl}${path}`, {
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(CATALOGUE_TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.warn(`[boutique/article] catalogue en ${response.status}, en-tête non posé`);
-      return { kind: 'failed' };
+      console.warn(`[boutique/article] ${path} en ${response.status}, en-tête non posé`);
+      return null;
     }
-    const payload: unknown = await response.json();
-    return { kind: 'read', piece: findPublicPiece(payload, sku) };
+    return { payload: await response.json() };
   } catch (error) {
     // Délai dépassé, API injoignable, réponse qui n'est pas du JSON : page intacte.
-    console.warn(`[boutique/article] catalogue illisible, en-tête non posé : ${String(error)}`);
-    return { kind: 'failed' };
+    console.warn(`[boutique/article] ${path} illisible, en-tête non posé : ${String(error)}`);
+    return null;
   }
+}
+
+/** Un catalogue sans aucun article : l'opération choisie est masquée ou finie, ou rien n'est publié. */
+function servesNothing(payload: unknown): boolean {
+  const items = isRecord(payload) ? payload['items'] : undefined;
+  return Array.isArray(items) && items.length === 0;
+}
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null;
 }
 
 /**
@@ -109,6 +161,14 @@ function skuOf(pathname: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Relative : derrière la passerelle, la Function ne voit pas l'hôte du visiteur. */
+function redirect(path: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: { location: path, 'cache-control': REDIRECT_CACHE_CONTROL },
+  });
 }
 
 function page(html: string, status: 200 | 404, cacheControl: string): Response {

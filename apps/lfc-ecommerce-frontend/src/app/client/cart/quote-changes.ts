@@ -1,5 +1,7 @@
 import type { DiscountLabelView, ShopQuoteView } from '@lfd/contracts';
 
+import { withoutGifts } from '../shop/gift-lines';
+
 /**
  * **Ce qui a bougé entre deux devis**, terme par terme — plan
  * `documentation/pricing/centime-et-tva/le-prix-d-un-panier.md`, § 7.2 (T3).
@@ -70,14 +72,14 @@ function lateFeeChanges(before: ShopQuoteView, after: ShopQuoteView): readonly Q
   return was === 0 ? [{ kind: 'lateFeeAppeared', amountCents: is }] : [{ kind: 'lateFee' }];
 }
 
-/** Une ligne présente dans les deux devis dont le montant n'est plus le même. */
+/** Une ligne demandée, présente dans les deux devis, dont le montant n'est plus le même. */
 function linePriceChanges(
   before: ShopQuoteView,
   after: ShopQuoteView,
   nameOf: NameOfSku,
 ): readonly QuoteChange[] {
-  const previous = new Map(before.lines.map((line) => [line.sku, line]));
-  return after.lines
+  const previous = new Map(withoutGifts(before.lines).map((line) => [line.sku, line]));
+  return withoutGifts(after.lines)
     .filter((line) => {
       const was = previous.get(line.sku);
       return (

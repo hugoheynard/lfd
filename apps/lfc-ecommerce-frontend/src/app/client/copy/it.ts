@@ -87,6 +87,7 @@ export const IT: ClientCopy = {
       siteMenu: 'Carta del sito — La Folie Coffee',
       commonMenu: 'Carta comune dei siti — La Folie Coffee',
       myMenu: 'La mia carta — La Folie Coffee',
+      operation: 'In questo momento — La Folie Coffee',
     },
   },
 
@@ -276,6 +277,7 @@ export const IT: ClientCopy = {
     emptyTitle: 'Niente con questo nome.',
     emptyHint: 'Provi « pane », « torta », o tocchi un reparto.',
     openFeatureShelf: 'Apri il reparto',
+    openOperation: 'Scoprire',
     slidePrevious: 'Precedente',
     slideNext: 'Successivo',
     slideGoTo: 'Contenuto {n} di {count}',
@@ -352,6 +354,9 @@ export const IT: ClientCopy = {
     operationOrderUntilTime: 'Ordinate entro il {date} alle {time}',
     operationPickupWindow: 'Ritiro {span}',
     operationAwaitingProducts: 'I prodotti arrivano presto',
+    giftPerItem: 'In omaggio per ogni articolo di questa selezione: 1 × {name}',
+    giftPerPiece: 'In omaggio per ogni pezzo: 1 × {name}',
+    giftPerOrder: 'In omaggio con il tuo ordine: 1 × {name}',
   },
   product: {
     bestSeller: 'Imperdibile',
@@ -359,6 +364,7 @@ export const IT: ClientCopy = {
     favoriteRemove: 'Rimuovi dai preferiti',
     operationPickup: 'Ritiro',
     operationPickupSpan: 'dal {from} al {until}',
+    operationPickupOpen: 'a partire dal {from}',
     operationPickupDay: 'il {day}',
     perPiece: '/ pezzo',
     perKilogram: '/ kg',
@@ -536,6 +542,12 @@ export const IT: ClientCopy = {
     changeLinePrice: 'il prezzo di {name} è cambiato',
     changeVat: 'l’IVA è cambiata',
     changeOther: 'i prezzi sono stati aggiornati',
+    giftOffered: 'In omaggio',
+    giftUnnamed: 'Il tuo omaggio',
+    giftExhausted:
+      'L’omaggio di questo ordine è appena terminato. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare senza.',
+    giftChanged:
+      'L’omaggio di questo ordine è cambiato: {quantity} × {name}. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare.',
   },
   qr: {
     close: 'Chiudi',
@@ -604,6 +616,7 @@ export const IT: ClientCopy = {
     recapDelivery: 'Consegna',
     recapContent: 'Contenuto',
     recapPieces: '{count} pezzi',
+    recapGift: 'In omaggio',
     recapCommitment: 'Buono d’ordine',
     recapCommitmentNumber: 'impegno n. {number}',
     recapCommitmentService: 'servizio {code}',

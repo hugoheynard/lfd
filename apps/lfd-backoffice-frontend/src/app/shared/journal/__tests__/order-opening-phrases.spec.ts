@@ -45,6 +45,19 @@ describe('l’ouverture de la boutique (order_opening.updated)', () => {
     );
   });
 
+  it('dit l’opération montrée seule aux particuliers, puis le retour au catalogue', () => {
+    const open = { ordersOpenToB2b: true, ordersOpenToB2c: true };
+    const chosen = { ...open, b2cOperationKey: 'galette-2027' };
+    const everything = { ...open, b2cOperationKey: null };
+
+    expect(sentence(updated({ ...chosen, previous: everything }))).toContain(
+      'a choisi de ne montrer aux particuliers que l’opération « galette-2027 »',
+    );
+    const back = updated({ ...everything, previous: chosen });
+    expect(sentence(back)).toContain('a remontré tout le catalogue aux particuliers');
+    expect(renderFact(back).detail).toEqual([]);
+  });
+
   it('dit le premier jour commandable posé et celui retiré', () => {
     const input = updated({
       ordersOpenToB2b: true,

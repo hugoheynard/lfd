@@ -41,7 +41,8 @@ import type { DraftOrderInput, OrderFulfillmentInput, OrderVoucher } from "./ord
  * @throws {InvalidOrderPaymentError} un terme négatif.
  */
 export function ensureDraftable(input: DraftOrderInput): void {
-  if (input.lines.length === 0) {
+  // Le reliquat d'un cadeau seul est une commande : une ligne offerte, à 0 €.
+  if (input.lines.length === 0 && (input.gift ?? null) === null) {
     throw new EmptyOrderError();
   }
   if (input.companyId === null && input.billedCompanyId !== null) {

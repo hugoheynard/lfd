@@ -1,3 +1,4 @@
+import type { OrderGiftLine } from "../value-objects/gift-line.js";
 import type { AppliedBasketDiscount } from "./order-basket-discounts.js";
 import type {
   BillingAddressPayload,
@@ -254,6 +255,12 @@ export interface DraftOrderInput {
    * relit sur la commande (`Order.recompose`).
    */
   readonly offer?: OrderOfferReason;
+  /**
+   * La ligne offerte que la composition garde — d'une commande révisée, ou de
+   * l'origine d'un reliquat. À la passation en ligne, elle s'ajoute APRÈS la
+   * composition (`Order.addGift`). Absente ou `null` : aucune.
+   */
+  readonly gift?: OrderGiftLine | null;
 }
 
 /** État de la commande sérialisé pour la persistance — aucun type Prisma ici. */

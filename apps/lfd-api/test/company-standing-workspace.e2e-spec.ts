@@ -197,6 +197,37 @@ describe("GET /me — les sites atteignables du sélecteur (R5)", () => {
     expect(view.companies.map((c) => c.id).sort()).toEqual([f.principal, f.site].sort());
     expect(view.reachableSites?.map((s) => s.company.id)).toEqual([f.sibling]);
   });
+
+  /**
+   * Régression : `/me` servait le rôle propre, et la boutique masquait les
+   * factures au détenteur du principal ajouté en `orders` à un site.
+   */
+  it("🔴 ajouté en `orders` à un site, le détenteur ou l'admin du principal y vaut admin et lit les factures", async () => {
+    const f = await family();
+    for (const heir of [f.heir, f.adminHeir]) {
+      await member(heir.id, f.site, { role: CustomerRole.orders });
+      const site = (await me(heir)).companies.find((c) => c.id === f.site);
+      expect(site).toMatchObject({
+        role: CustomerRole.admin,
+        canReadBilling: true,
+        canManageBank: false,
+      });
+      await ctx.asSub(heir.sub).get(`/companies/${f.site}/invoices`).expect(200);
+    }
+  });
+
+  it("🔴 un simple `orders` du site garde son rôle et ne lit pas les factures", async () => {
+    const f = await family();
+    const buyer = await customer();
+    await member(buyer.id, f.site, { role: CustomerRole.orders });
+    const [site] = (await me(buyer)).companies;
+    expect(site).toMatchObject({
+      role: CustomerRole.orders,
+      canReadBilling: false,
+      canManageBank: false,
+    });
+    await ctx.asSub(buyer.sub).get(`/companies/${f.site}/invoices`).expect(403);
+  });
 });
 
 describe("le RIB d'un site atteint — l'héritage n'ouvre aucun geste", () => {
@@ -232,6 +263,13 @@ describe("le RIB d'un site atteint — l'héritage n'ouvre aucun geste", () => {
       await member(heir.id, f.principal, { role });
       await ctx.asSub(heir.sub).put(`/companies/${f.site}/bank-account`).send(RIB).expect(403);
     }
+    expect(await ctx.prisma.companyBankAccount.count({ where: { companyId: f.site } })).toBe(0);
+  });
+
+  it("🔴 le détenteur du principal ajouté en `orders` au site reste refusé (403)", async () => {
+    const f = await family();
+    await member(f.heir.id, f.site, { role: CustomerRole.orders });
+    await ctx.asSub(f.heir.sub).put(`/companies/${f.site}/bank-account`).send(RIB).expect(403);
     expect(await ctx.prisma.companyBankAccount.count({ where: { companyId: f.site } })).toBe(0);
   });
 

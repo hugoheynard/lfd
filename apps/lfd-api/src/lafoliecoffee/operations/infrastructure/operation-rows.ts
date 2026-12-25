@@ -14,9 +14,9 @@ export interface OperationRow {
   readonly imageFocalY: number | null;
   readonly announceFrom: Date;
   readonly orderFrom: Date | null;
-  readonly orderUntil: Date;
+  readonly orderUntil: Date | null;
   readonly pickupFrom: Date;
-  readonly pickupUntil: Date;
+  readonly pickupUntil: Date | null;
   readonly showsOrderUntilTime: boolean;
   readonly audience: string;
   readonly hidden: boolean;
@@ -48,7 +48,7 @@ export function toRecord(row: OperationRow): OperationRecord {
       orderFrom: row.orderFrom,
       orderUntil: row.orderUntil,
       pickupFrom: dayOf(row.pickupFrom),
-      pickupUntil: dayOf(row.pickupUntil),
+      pickupUntil: row.pickupUntil === null ? null : dayOf(row.pickupUntil),
     },
     showsOrderUntilTime: row.showsOrderUntilTime,
     audience: row.audience,
@@ -86,7 +86,8 @@ export function operationColumns(snapshot: OperationSnapshot) {
     // Un jour `AAAA-MM-JJ` seul se lit en minuit UTC, et Prisma n'écrit que la
     // date d'un `DATE` : le jour stocké est celui qu'on a donné.
     pickupFrom: new Date(snapshot.schedule.pickupFrom.value),
-    pickupUntil: new Date(snapshot.schedule.pickupUntil.value),
+    pickupUntil:
+      snapshot.schedule.pickupUntil === null ? null : new Date(snapshot.schedule.pickupUntil.value),
     showsOrderUntilTime: snapshot.showsOrderUntilTime,
     audience: snapshot.audience,
     hidden: snapshot.hidden,

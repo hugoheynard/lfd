@@ -105,27 +105,29 @@ export class ClientCompany {
    * La facturation (factures, impayés, RIB) se LIT-elle ici ? Dans un site
    * atteint, `canReadBilling` tranche seul — le serveur l'ouvre au détenteur
    * et au `billing` du principal, pas à un `admin` ni un `orders` hérités. Dans
-   * une société propre, ce sont les rôles que l'écran nomme.
+   * une société propre aussi, le serveur tranche ; les rôles que l'écran nomme
+   * ne servent qu'en l'absence de sa réponse.
    */
   readsBilling(roles: ReadonlySet<CompanyMemberRole>): boolean {
     const site = this.context.shownSiteBillingReadable();
     if (site !== null) {
       return site;
     }
-    const role = this.company()?.role;
-    return role !== undefined && roles.has(role);
+    const company = this.company();
+    return company !== null && (company.canReadBilling ?? roles.has(company.role));
   }
 
   /**
-   * Le RIB se MODIFIE-t-il ici ? Le rôle propre seulement : un site atteint
-   * se lit, il ne se gère pas. Son rôle plafonné vaut `admin`, que la liste
-   * admet depuis le 2026-10-27 — d'où le refus explicite du site atteint.
+   * Le RIB se MODIFIE-t-il ici ? Le rattachement direct seulement : un site
+   * atteint se lit, il ne se gère pas, alors que son rôle plafonné vaut
+   * `admin`. Dans une société propre, `canManageBank` le dit — `role` y est le
+   * rôle effectif, héritage compris.
    */
   readonly managesBank = computed(() => {
     if (this.isReachableSite()) {
       return false;
     }
-    const role = this.company()?.role;
-    return role !== undefined && BANK_ROLES.has(role);
+    const company = this.company();
+    return company !== null && (company.canManageBank ?? BANK_ROLES.has(company.role));
   });
 }

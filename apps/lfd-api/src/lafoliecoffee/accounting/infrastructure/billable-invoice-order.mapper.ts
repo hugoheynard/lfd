@@ -171,7 +171,13 @@ export function handedOverNoteNumbersOf(row: {
  */
 function noteLinesOf(row: BillableInvoiceOrderRow, note: NoteRow): readonly FrozenInvoiceLine[] {
   const day = note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
-  return note.lines.map((line) => {
+  // Le bon porte la ligne offerte, livrée comme une autre ; la facture, non. La
+  // marque est sur la ligne de commande, unique par article.
+  const gifts = new Set(
+    row.lines.filter((line) => line.giftOfferId !== null).map((line) => line.sku),
+  );
+  const billed = note.lines.filter((line) => !gifts.has(line.sku));
+  return billed.map((line) => {
     const gesture = lineGestureOf(line.gesture);
     const priceDiscount =
       gesture === null

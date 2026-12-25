@@ -55,5 +55,17 @@
   "packages/contracts/backoffice/src/manual-invoicing-references.ts": {
     "audiences": ["backoffice"],
     "route": "/admin/accounting/activities, /manual-invoice-articles, /manual-invoice-settings — le référentiel de la facture libre ; l'écran du back-office viendra"
+  },
+  "packages/contracts/backoffice/src/gift-offers.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET, POST, PUT /admin/gift-offers — l'écran des offres cadeau (plan-cadeaux-de-commande.md, lot 4)"
+  },
+  "packages/contracts/shared/src/order-gift.values.ts": {
+    "audiences": ["shop", "backoffice"],
+    "route": "409 de POST /orders, POST /shop/orders et POST /orders/:id/revisions (boutique), et de POST /admin/orders/:id/revisions (back-office) — le cadeau annoncé ne tient plus (plan-cadeaux-de-commande.md, C6)"
+  },
+  "packages/contracts/shop/src/shop-gifts.ts": {
+    "audiences": ["shop"],
+    "route": "GET /shop/gifts et GET /shop/gifts/mine — l'offre cadeau en boutique (plan-cadeaux-de-commande.md, lot 2)"
   }
 }

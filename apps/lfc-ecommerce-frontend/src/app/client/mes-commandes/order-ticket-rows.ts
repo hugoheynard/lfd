@@ -4,6 +4,7 @@ import { lineOptionMentions } from '@lfd/b2b-ui/line-options';
 import { formatCents, formatRate } from '../format-money';
 import type { DiscountLabelView } from '@lfd/contracts';
 
+import { giftsIn, withoutGifts } from '../shop/gift-lines';
 import type { OrderTicket } from './order-ticket';
 
 /** Une ligne du ticket : un libellé, un montant mis en forme. */
@@ -17,6 +18,7 @@ export interface TicketCopy {
   readonly ticketArticles: string;
   readonly ticketPerKilogram: string;
   readonly ticketOptionSome: string;
+  readonly giftOffered: string;
   readonly detailPickupDiscount: string;
   readonly ticketVoucher: string;
   readonly ticketDelivery: string;
@@ -46,7 +48,7 @@ export function ticketRowsOf(
     ...freeDeliveryGestures(ticket, copy, locale),
   ];
   return [
-    ...ticket.lines.map((line) => ({
+    ...withoutGifts(ticket.lines).map((line) => ({
       // Au poids : « 500 g · Saumon (12,40 € / kg) » — l'étiquette est au kilo.
       label:
         (line.saleUnit === 'weight'
@@ -57,6 +59,10 @@ export function ticketRowsOf(
           .map((mention) => ` · ${mention}`)
           .join(''),
       value: formatCents(line.lineTtcCents),
+    })),
+    ...giftsIn(ticket.lines).map((line) => ({
+      label: `${String(line.quantity)} × ${line.name}`,
+      value: copy.giftOffered,
     })),
     { label: copy.ticketArticles, value: formatCents(ticket.articlesCents) },
     ...gestures

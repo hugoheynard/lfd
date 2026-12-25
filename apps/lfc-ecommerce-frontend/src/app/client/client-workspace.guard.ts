@@ -1,7 +1,6 @@
 import { inject, Injector } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { Router, type CanActivateFn } from '@angular/router';
-import { filter, firstValueFrom, of, timeout, catchError } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthFacade } from '../auth/auth.facade';
 import { AccountService } from '../account/account.service';
@@ -13,6 +12,9 @@ import {
   PERSONAL_HOME,
   WORKSPACE_UNKNOWN_HOME,
 } from './client-workspace-switch.service';
+import { workspaceKnown } from './workspace-known';
+
+export { WORKSPACE_WAIT_MS } from './workspace-known';
 
 /**
  * Où va qui est en perso.
@@ -25,18 +27,6 @@ import {
  * vérifie où il tombe.
  */
 const PERSONAL_FALLBACK = PERSONAL_HOME;
-
-/**
- * Le délai au bout duquel on cesse d'attendre `/me`. Passé, la garde laisse
- * passer : l'écran sait dire qu'il n'a pas pu lire le compte, une garde qui
- * pendrait ne dirait rien.
- */
-/**
- * Exportée pour que son SPEC puisse s'accorder le temps qu'elle prend : le cas
- * du repli attend vraiment `/me`, et le délai par défaut d'une suite est plus
- * court. Le recopier dans le test ferait deux nombres à tenir d'accord.
- */
-export const WORKSPACE_WAIT_MS = 8_000;
 
 /**
  * **Les écrans d'une SOCIÉTÉ se ferment en perso** — Mon compte (le dossier) et
@@ -80,7 +70,7 @@ export const companyWorkspaceGuard: CanActivateFn = async () => {
   if (!(await firstValueFrom(auth.authGate$()))) {
     return true;
   }
-  await workspaceKnown(workspace, injector);
+  await workspaceKnown(workspace.current, injector);
   // 🔴 La règle est celle du MENU, lue au même endroit (Hugo, 2026-09-22) : la
   // garde en portait sa propre copie, et les deux laissaient passer le cas de
   // qui n'a aucune société. Une adresse que le menu ne propose plus mais que la
@@ -123,7 +113,7 @@ export const personalWorkspaceGuard: CanActivateFn = async () => {
   if (!(await firstValueFrom(auth.authGate$()))) {
     return true;
   }
-  await workspaceKnown(workspace, injector);
+  await workspaceKnown(workspace.current, injector);
   if (workspace.current() === null) {
     return router.parseUrl(WORKSPACE_UNKNOWN_HOME);
   }
@@ -154,23 +144,9 @@ export const workspaceHomeGuard: CanActivateFn = async () => {
   if (!(await firstValueFrom(auth.authGate$()))) {
     return router.parseUrl(PERSONAL_HOME);
   }
-  await workspaceKnown(workspace, injector);
+  await workspaceKnown(workspace.current, injector);
   if (workspace.current() === null) {
     return router.parseUrl(WORKSPACE_UNKNOWN_HOME);
   }
   return router.parseUrl(workspace.isPersonal() ? PERSONAL_HOME : COMPANY_HOME);
 };
-
-/** Attend que `/me` ait dit l'espace — au plus {@link WORKSPACE_WAIT_MS}. */
-async function workspaceKnown(workspace: ClientWorkspace, injector: Injector): Promise<void> {
-  if (workspace.current() !== null) {
-    return;
-  }
-  await firstValueFrom(
-    toObservable(workspace.current, { injector }).pipe(
-      filter((current) => current !== null),
-      timeout(WORKSPACE_WAIT_MS),
-      catchError(() => of(null)),
-    ),
-  );
-}

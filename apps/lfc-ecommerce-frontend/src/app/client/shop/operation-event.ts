@@ -6,8 +6,7 @@ import { fill } from '../copy/client-copy.service';
 import { SHEET_WIDTHS, mediaSrcset, sizedMedia } from './media-source';
 import { SHOP_TIME_ZONE } from '../shop-time-zone';
 import { objectPositionOf } from './shelf-display';
-import { SHELF_PARAM } from './shelves';
-import { operationShelfId, operationText, pickupSpan, shortDate } from './operations';
+import { operationPath, operationText, pickupSpan, shortDate } from './operations';
 import { DECORATIVE_ALT, imageAlt } from './image-alt';
 import { HOUSE_MARK } from './house-mark/house-mark';
 
@@ -33,10 +32,8 @@ export interface DatedEvent {
   readonly teaser: string;
   /** La photo redimensionnée ; sans photo, le logo de la maison (Hugo, 2026-10-28). `null` reste lisible : la bannière garde alors son aplat. */
   readonly image: DatedEventImage | null;
-  /** Où mène la carte : la boutique… */
+  /** Où mène la carte : la page de l'opération (`/operation/<key>`). */
   readonly route: string;
-  /** …ouverte sur le rayon de l'opération (`?rayon=op:<key>`). */
-  readonly queryParams: Readonly<Record<string, string>>;
 }
 
 export interface DatedEventImage {
@@ -47,9 +44,6 @@ export interface DatedEventImage {
   /** `object-position` : le point focal lu au push (L10), le centre sans lui. */
   readonly position: string;
 }
-
-/** La boutique ; le rayon s'ouvre par `?rayon=` (cf. `shelf-address.ts`). */
-const SHOP_ROUTE = '/boutique';
 
 const DAY_MS = 86_400_000;
 
@@ -82,8 +76,8 @@ const STATE_RANK: Readonly<Record<ShopOperationView['state'], number>> = {
   closed: 2,
 };
 
-/** L'instant qui compte pour l'état : la clôture d'une ouverte, l'ouverture d'une annoncée. */
-function deadlineOf(operation: ShopOperationView): string {
+/** L'instant qui compte pour l'état : la clôture d'une ouverte (`null` sans fin), l'ouverture d'une annoncée. */
+function deadlineOf(operation: ShopOperationView): string | null {
   return operation.state === 'announced' ? operation.orderFrom : operation.orderUntil;
 }
 
@@ -109,18 +103,26 @@ function precedes(a: ShopOperationView, b: ShopOperationView): boolean {
   if (rank !== 0) {
     return rank < 0;
   }
-  return Date.parse(deadlineOf(a)) < Date.parse(deadlineOf(b));
+  return deadlineRank(a) < deadlineRank(b);
+}
+
+/** L'échéance en nombre ; une opération sans fin passe après celles qui ferment. */
+function deadlineRank(operation: ShopOperationView): number {
+  const deadline = deadlineOf(operation);
+  return deadline === null ? Number.POSITIVE_INFINITY : Date.parse(deadline);
 }
 
 /**
  * Le décompte : jusqu'à la CLÔTURE d'une opération ouverte (« Dernier jour » le
- * jour même), jusqu'à l'OUVERTURE d'une annoncée ; rien pour une close.
+ * jour même), jusqu'à l'OUVERTURE d'une annoncée ; rien pour une close, ni
+ * pour une ouverte sans fin.
  */
 function countdownOf(operation: ShopOperationView, now: Date, copy: ClientCopy): string | null {
-  if (operation.state === 'closed') {
+  const deadline = deadlineOf(operation);
+  if (operation.state === 'closed' || deadline === null) {
     return null;
   }
-  const days = parisDaysUntil(deadlineOf(operation), now);
+  const days = parisDaysUntil(deadline, now);
   if (days === null) {
     return null;
   }
@@ -174,7 +176,6 @@ export function datedEventOf(
     dates: `${copy.product.operationPickup} ${pickupSpan(operation, locale, copy)}`,
     teaser: operation.lede === null ? '' : operationText(operation.lede, locale),
     image: imageOf(operation),
-    route: SHOP_ROUTE,
-    queryParams: { [SHELF_PARAM]: operationShelfId(operation.key) },
+    route: operationPath(operation.key),
   };
 }

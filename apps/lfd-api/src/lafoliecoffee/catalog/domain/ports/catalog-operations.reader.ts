@@ -14,11 +14,11 @@ export interface SellableOperation {
   readonly announceFrom: Date;
   /** `null` = on commande dès l'annonce. */
   readonly orderFrom: Date | null;
-  /** La clôture EFFECTIVE : le plus tôt du référentiel et de la réception. */
-  readonly orderUntil: Date;
+  /** La clôture des commandes ; `null`, avec `pickupUntil` : une opération sans fin. */
+  readonly orderUntil: Date | null;
   /** Jours `AAAA-MM-JJ` ; leur traduction en instant passe par le fuseau de Paris. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
   /** La clientèle EFFECTIVE — jamais « personne », une telle opération n'est pas rendue. */
   readonly audience: CatalogOperationAudience;
   /** La sélection moins les articles retirés à la réception, dans l'ordre du rayon. */
@@ -29,6 +29,9 @@ export interface SellableOperation {
    */
   readonly showsOrderUntilTime?: boolean | undefined;
 }
+
+/** Une opération sans son image : ce qu'une règle juge, rien de ce qu'un écran montre. */
+export type OperationSelection = Omit<SellableOperation, "image">;
 
 /**
  * **Ce que ceux qui VENDENT lisent des opérations** (D5) — pour le lot 3 du
@@ -46,6 +49,12 @@ export interface SellableOperation {
 export abstract class CatalogOperationsReader {
   /** Les opérations appliquées, l'annonce la plus récente d'abord (D8). */
   abstract sellableOperations(): Promise<readonly SellableOperation[]>;
+
+  /**
+   * Les mêmes, sans leur image : son texte se lit à la médiathèque à chaque appel.
+   * Pour une règle jugée à chaque devis, qui n'en montre rien.
+   */
+  abstract sellableSelections(): Promise<readonly OperationSelection[]>;
 
   /** Les SKU en vente marqués « vendus seulement pendant une opération ». */
   abstract operationOnlySkus(): Promise<ReadonlySet<string>>;

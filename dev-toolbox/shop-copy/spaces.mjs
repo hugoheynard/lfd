@@ -32,6 +32,13 @@ export const ORDER_JOURNEY = [
     file: "screens/pro-landing.copy.ts",
     fn: "proLandingCopy",
   },
+  {
+    kind: "screen",
+    space: "operationPage",
+    title: "Page d’une opération (/operation/…)",
+    file: "screens/operation-page.copy.ts",
+    fn: "operationPageCopy",
+  },
   { kind: "dictionary", space: "hero", title: "Accueil — l'en-tête de bienvenue" },
   { kind: "dictionary", space: "doors", title: "Accueil — les portes d'entrée" },
   { kind: "dictionary", space: "event", title: "Accueil — la carte d'événement" },

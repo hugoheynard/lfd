@@ -215,12 +215,17 @@ async function coldOperationsOf(run: () => Promise<unknown>): Promise<number> {
  * `context_versions` et UN chargement des articles. Mesuré par trace des
  * modèles (`catalogue-reads.e2e-spec.ts`).
  *
+ * 🔴 **De 8 à 9 le 2026-12-25** (les cadeaux de commande) : le devis demande
+ * si un article du panier est d'une opération, donc l'instantané du catalogue
+ * charge les opérations. UNE lecture, au premier devis du processus puis à chaque
+ * changement d'opération ; à chaud, rien de plus ({@link WARM_QUOTE_OPS}).
+ *
  * ⚠️ **La thèse du fichier n'a pas bougé** : ce qui compte n'est pas 4, 5, 6, 7
  * ou 8, c'est que dix lignes coûtent le même nombre qu'une seule. C'est
  * l'égalité qui attrape un N+1, pas la valeur absolue.
  */
 // Le mode de TVA du port ne se lit plus : il suit toujours la marchandise (Hugo, 2026-11-19).
-const COLD_QUOTE_OPS = 8;
+const COLD_QUOTE_OPS = 9;
 
 /**
  * **Le même devis, à chaud** (2026-11-04) : les matériaux sont en mémoire, il
@@ -746,8 +751,13 @@ describe("l'estimation de la saisie", () => {
  * relue. Il redescend à 20 quand l'estampille du principal (`principal_stamp`,
  * lue à côté) entrera dans la même lecture groupée (plan
  * `plan-l-estampille-generique.md`, lot P5).
+ *
+ * 🔴 **De 21 à 22 le 2026-12-25** (les cadeaux de commande) : le devis demande
+ * si un article du panier est d'une opération, donc l'instantané du catalogue
+ * charge les opérations. UNE lecture, au premier devis du processus puis à chaque
+ * changement d'opération ; à chaud, rien de plus ({@link WARM_QUOTE_OPS}).
  */
-const COLD_COMPANY_QUOTE_OPS = 21;
+const COLD_COMPANY_QUOTE_OPS = 22;
 
 describe("le devis d'une société, un jour choisi", () => {
   async function seedBuyer(): Promise<string> {

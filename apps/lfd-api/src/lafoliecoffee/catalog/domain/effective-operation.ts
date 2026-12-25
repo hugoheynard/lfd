@@ -5,7 +5,8 @@ import type { EffectiveOperationAudience } from "./operation-audience.js";
 export interface EffectiveOperation {
   readonly key: string;
   readonly isHidden: boolean;
-  readonly orderUntil: Date;
+  /** `null` : sans fin. */
+  readonly orderUntil: Date | null;
   /** `none` reste possible au type : une clientèle qui ne recouvre plus personne. */
   readonly audience: EffectiveOperationAudience;
   /** La sélection, dans l'ordre du rayon. */

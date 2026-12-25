@@ -57,9 +57,7 @@ describe('datedEventOf — la carte', () => {
     expect(event.title).toBe('Noël');
     expect(event.teaser).toBe('Neuf bûches.');
     expect(event.dates.startsWith('Retrait du ')).toBe(true);
-    expect(event.route).toBe('/boutique');
-    // La carte mène au RAYON de l'opération, pas seulement à la boutique.
-    expect(event.queryParams).toEqual({ rayon: 'op:noel' });
+    expect(event.route).toBe('/operation/noel');
   });
 
   it('ouverte, le jour de la clôture : « Dernier jour »', () => {
@@ -111,5 +109,19 @@ describe('datedEventOf — la carte', () => {
   it('dans la langue de l’interface, le français faute de mieux', () => {
     expect(datedEventOf(op(), NOW, 'en', fr).title).toBe('Christmas');
     expect(datedEventOf(op(), NOW, 'it', fr).title).toBe('Noël');
+  });
+});
+
+describe('une opération sans fin', () => {
+  const endless = op({ key: 'galette', orderUntil: null, pickupUntil: null });
+
+  it('n’a pas de décompte, et dit le retrait « à partir du »', () => {
+    const event = datedEventOf(endless, NOW, 'fr', fr);
+    expect(event.countdown).toBeNull();
+    expect(event.dates.startsWith('Retrait à partir du ')).toBe(true);
+  });
+
+  it('passe après une opération ouverte qui ferme', () => {
+    expect(featuredOperation([endless, op({ key: 'noel' })])?.key).toBe('noel');
   });
 });

@@ -69,6 +69,8 @@ export interface OrderTicketLine {
   readonly lineTtcCents: number;
   /** Les options figées de la ligne (« dont 2 tranché ») ; absentes = aucune. */
   readonly optionChoices?: readonly OrderLineOptionChoiceView[];
+  /** Ligne offerte : l'écran dit « Offert », jamais son montant nul. */
+  readonly gift?: true;
 }
 
 export function ticketOf(order: CustomerOrderView): OrderTicket | null {
@@ -78,8 +80,10 @@ export function ticketOf(order: CustomerOrderView): OrderTicket | null {
   }
   const lines: OrderTicketLine[] = [];
   for (const line of order.lines) {
-    const unit = line.unitPriceTtcCents ?? null;
-    const total = line.lineTotalTtcCents ?? null;
+    // Une ligne offerte vaut 0 : un TTC absent n'y manque pas.
+    const free = line.gift === true ? 0 : null;
+    const unit = line.unitPriceTtcCents ?? free;
+    const total = line.lineTotalTtcCents ?? free;
     if (unit === null || total === null) {
       return null;
     }
@@ -90,6 +94,7 @@ export function ticketOf(order: CustomerOrderView): OrderTicket | null {
       unitTtcCents: unit,
       lineTtcCents: total,
       ...(line.optionChoices === undefined ? {} : { optionChoices: line.optionChoices }),
+      ...(line.gift === true ? { gift: true as const } : {}),
     });
   }
   return {

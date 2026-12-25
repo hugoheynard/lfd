@@ -29,16 +29,31 @@ export interface OrderOpeningView {
   readonly firstServiceDayB2b?: string | null;
   /** Le même, pour les particuliers. */
   readonly firstServiceDayB2c?: string | null;
+  /**
+   * Ce que voient les PARTICULIERS : la clé de l'opération datée qui leur est
+   * seule montrée et vendue, ou `null` — tout le catalogue. Indépendant
+   * d'« ouvert / fermé » : la page se montre avant qu'on ouvre les commandes.
+   * Il échoue fermé : opération masquée, archivée ou terminée, le serveur ne
+   * sert rien aux particuliers, jamais le catalogue entier.
+   *
+   * FACULTATIF, et absent se lit comme `null`. La route publique ne le sert que
+   * s'il est posé.
+   */
+  readonly b2cOperationKey?: string | null;
   /** Instant du dernier geste ; `null` tant que personne n'a rien réglé (ouverte aux deux). */
   readonly updatedAt: string | null;
   /** Le nom de qui l'a posé, figé au geste ; `null` tant que personne n'a rien réglé. */
   readonly updatedBy: string | null;
 }
 
-/** Ce que sert la route PUBLIQUE : les deux clientèles et leurs dates, sans l'instant ni l'auteur. */
+/** Ce que sert la route PUBLIQUE : les deux clientèles, leurs dates et l'opération seule, sans l'instant ni l'auteur. */
 export type PublicOrderOpeningView = Pick<
   OrderOpeningView,
-  "ordersOpenToB2b" | "ordersOpenToB2c" | "firstServiceDayB2b" | "firstServiceDayB2c"
+  | "ordersOpenToB2b"
+  | "ordersOpenToB2c"
+  | "firstServiceDayB2b"
+  | "firstServiceDayB2c"
+  | "b2cOperationKey"
 >;
 
 /** Le réglage tant que personne ne l'a posé : ouverte aux deux — rien ne se ferme au déploiement. */
@@ -68,6 +83,12 @@ export const ORDERS_CLOSED_FOR_AUDIENCE = "orders.closed_for_audience";
  */
 export const SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY =
   "orders.service_day_before_first_orderable_day";
+
+/**
+ * Le code du refus (409) quand un particulier commande, ou ajoute à sa commande,
+ * un article hors de l'opération choisie pour les particuliers.
+ */
+export const OUTSIDE_PUBLIC_OPERATION = "orders.outside_public_operation";
 
 /**
  * **Puis-je commander ?** — la lecture servie à la personne CONNECTÉE

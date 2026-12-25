@@ -1,4 +1,10 @@
-import { billingReadingRole, type CompanyStanding, standingRole } from "../company-standing.js";
+import {
+  billingReadingRole,
+  type CompanyStanding,
+  managesBank,
+  readsBilling,
+  standingRole,
+} from "../company-standing.js";
 import type { StandingRole } from "../standing-role.js";
 
 /** Une place : propre et/ou héritée d'un principal, au rôle donné. */
@@ -66,13 +72,37 @@ describe("billingReadingRole — lire factures, impayés, compte bancaire (Q1)",
     expect(billingReadingRole(standing("owner", "owner"))).toBe("owner");
   });
 
-  it("🔴 un admin hérité ne lit rien de plus que sa membership propre", () => {
+  it("🔴 un admin hérité SEUL ne lit rien", () => {
     expect(billingReadingRole(standing(null, "admin"))).toBeNull();
-    expect(billingReadingRole(standing("orders", "admin"))).toBe("orders");
-    expect(billingReadingRole(standing("billing", "admin"))).toBe("billing");
+  });
+
+  it("l'admin du principal ajouté en direct au site y vaut admin (Hugo, 2026-12-25)", () => {
+    expect(billingReadingRole(standing("orders", "admin"))).toBe("admin");
+    expect(billingReadingRole(standing("billing", "admin"))).toBe("admin");
   });
 
   it("sans héritage, la membership propre parle seule", () => {
     expect(billingReadingRole(standing("admin", null))).toBe("admin");
+  });
+});
+
+describe("readsBilling et managesBank — ce que la boutique affiche", () => {
+  it("le détenteur du principal, `orders` dans le site : lit, ne gère pas la banque", () => {
+    expect(readsBilling(standing("orders", "owner"))).toBe(true);
+    expect(managesBank(standing("orders", "owner"))).toBe(false);
+  });
+
+  it("🔴 un simple `orders` ne lit ni ne gère", () => {
+    expect(readsBilling(standing("orders", null))).toBe(false);
+    expect(readsBilling(standing("orders", "orders"))).toBe(false);
+    expect(managesBank(standing("orders", null))).toBe(false);
+  });
+
+  it("un `admin` propre lit et gère ; personne, rien", () => {
+    expect(readsBilling(standing("admin", null))).toBe(true);
+    expect(managesBank(standing("admin", null))).toBe(true);
+    expect(managesBank(standing(null, "owner"))).toBe(false);
+    expect(readsBilling(null)).toBe(false);
+    expect(managesBank(null)).toBe(false);
   });
 });

@@ -998,6 +998,12 @@ model OrderLine {
   /// Les options figées de la ligne (« dont 2 tranchés », plan G2).
   options   OrderLineOption[]
 
+  /// **La ligne offerte par une offre cadeau** (`order_gift_offers.id`), sans clé
+  /// étrangère (`plan-cadeaux-de-commande.md`, C3). Une ligne qui le porte vaut
+  /// 0 € partout (CHECK `order_lines_gift_is_free`) et n'entre dans aucun
+  /// calcul d'argent. `NULL` = une ligne que le client a demandée.
+  giftOfferId String? @map("gift_offer_id")
+
   @@unique([orderId, sku])
   @@index([orderId])
   @@index([sku]) // agrégation par SKU pour le plan de prod

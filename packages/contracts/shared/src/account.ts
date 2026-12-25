@@ -159,8 +159,22 @@ export interface CompanyView {
    * ancien : la boutique retombe alors sur `grantedTerms`.
    */
   readonly accountSettlement?: "granted" | "blocked" | "none";
-  /** Rôle de la personne dans CETTE société. */
+  /**
+   * Rôle EFFECTIF de la personne dans CETTE société : dans un site, jamais
+   * inférieur à celui qu'elle a au principal, plafonné à `admin`.
+   */
   readonly role: CompanyMemberRole;
+  /**
+   * Lit-elle factures, impayés et compte bancaire ? Jugé par le serveur avec la
+   * règle même de ses murs : le rôle seul ne le dit pas toujours. Toujours
+   * envoyé par le serveur ; facultatif pour la même raison que `payerIsPublic`.
+   */
+  readonly canReadBilling?: boolean;
+  /**
+   * Gère-t-elle le compte bancaire et le mandat ? Son rattachement DIRECT en
+   * décide, jamais le rôle hérité que porte `role`. Facultatif de même.
+   */
+  readonly canManageBank?: boolean;
   /** Contact **principal** (carte « Admin du compte entreprise »), toujours présent. */
   readonly primaryContact: ContactView;
   /** Contacts additionnels, dans l'ordre d'ajout. Possiblement vide. */

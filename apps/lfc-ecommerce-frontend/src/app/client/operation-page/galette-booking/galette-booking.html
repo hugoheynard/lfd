@@ -1,0 +1,80 @@
+<section class="booking" [id]="anchor" aria-labelledby="booking-title">
+  <div class="pitch">
+    <h2 class="title" id="booking-title">{{ c().galetteItemsTitle }}</h2>
+    <p class="lead">{{ c().booking.lead }}</p>
+    <img
+      class="photo"
+      [class.drawn]="photo().drawn"
+      [src]="photo().src"
+      [attr.srcset]="photo().srcset"
+      sizes="(min-width: 900px) 480px, 100vw"
+      [alt]="photo().alt"
+      [style.object-position]="photo().position"
+    />
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <p class="legend">{{ c().booking.size }}</p>
+      <ul class="sizes">
+        @for (size of sizes(); track size.sku) {
+          <li class="size">
+            <div class="size-text">
+              <span class="size-label">{{ size.label }}</span>
+              <span>{{ size.price }}</span>
+              <button
+                class="details"
+                type="button"
+                data-test="booking-details"
+                [attr.aria-label]="named(size.label, c().booking.details)"
+                (click)="details(size.sku)"
+              >
+                {{ c().booking.details }}
+              </button>
+            </div>
+            @if (open()) {
+              <app-quantity-rail
+                size="lg"
+                [quantity]="size.quantity"
+                [addLabel]="named(size.label, c().booking.more)"
+                [removeLabel]="named(size.label, c().booking.less)"
+                (added)="more(size.sku)"
+                (removed)="less(size.sku)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    </div>
+
+    <app-booking-pickup
+      [open]="open()"
+      [from]="pickupFrom()"
+      [until]="pickupUntil()"
+      [limits]="limits()"
+    />
+
+    <div class="foot">
+      <div class="summary" aria-live="polite">
+        @for (line of summary(); track line) {
+          <p class="summary-title">{{ line }}</p>
+        }
+        @if (pickup(); as when) {
+          <p>{{ t().product.operationPickup }} : {{ when }}</p>
+        }
+        @if (gift(); as offered) {
+          <p class="summary-gift">{{ offered }}</p>
+        }
+      </div>
+      <button
+        class="continue"
+        type="button"
+        data-test="booking-continue"
+        [disabled]="!ready()"
+        (click)="book()"
+      >
+        {{ c().booking.submit }}
+      </button>
+    </div>
+  </div>
+</section>

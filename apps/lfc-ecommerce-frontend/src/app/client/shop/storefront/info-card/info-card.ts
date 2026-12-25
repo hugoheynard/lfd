@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { PublicStorefrontContent, StorefrontText } from '@lfd/contracts';
 import {
   formatSpec,
@@ -14,7 +15,7 @@ import { FoldButtonComponent, FoldCardComponent } from 'fold-ng';
 import { ClientLocale, type LocaleCode } from '../../../client-locale.service';
 import { ClientCopyService } from '../../../copy/client-copy.service';
 import { mediaSrcset, sizedMedia, SHEET_WIDTHS } from '../../media-source';
-import { operationShelfId } from '../../operations';
+import { operationPath } from '../../operations';
 import { objectPositionOf } from '../../shelf-display';
 import { operationBadge } from '../operation-badge';
 import { StorefrontActions } from '../storefront-actions';
@@ -42,13 +43,14 @@ function localized(text: StorefrontText, locale: LocaleCode): string {
  * L'action est le seul bouton, et il n'existe que si le rayon existe.
  *
  * **Liée à une opération** (D11 de `architecture-operations-datees.md`), elle
- * ouvre le rayon `op:<key>` — le même geste que les pastilles de rayon — et,
- * sans pastille saisie, elle calcule la sienne depuis l'état de l'opération.
+ * mène à la page de l'opération (`/operation/<key>`, 2026-12-25 : elle ouvrait
+ * jusque-là le rayon `op:<key>`) et, sans pastille saisie, elle calcule la
+ * sienne depuis l'état de l'opération.
  */
 @Component({
   selector: 'app-info-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldCardComponent, FoldButtonComponent],
+  imports: [FoldCardComponent, FoldButtonComponent, RouterLink],
   host: { '[class]': 'hostClasses()' },
   templateUrl: './info-card.html',
   styleUrl: './info-card.scss',
@@ -120,20 +122,31 @@ export class InfoCard implements StorefrontRenderer {
   });
 
   /**
-   * Le rayon qu'ouvre l'annonce : celui de son opération (`op:<key>`), sinon
-   * le rayon lié, sinon aucun. L'action rendue par le serveur tranche ; une
-   * réponse d'avant les opérations n'en porte pas, et le rayon lié suffit.
+   * L'annonce mène-t-elle à une opération ? L'action rendue par le serveur
+   * tranche ; une réponse d'avant les opérations n'en porte pas, et la clé
+   * liée suffit.
    */
+  private readonly opensOperation = computed(() => {
+    const info = this.info();
+    return (
+      info !== null &&
+      (info.action === 'operation' ||
+        (info.action === undefined && (info.operationKey ?? null) !== null))
+    );
+  });
+
+  /** La page de l'opération liée, ou `null`. */
+  protected readonly linkOperation = computed(() => {
+    const key = this.info()?.operationKey ?? null;
+    return this.opensOperation() && key !== null ? operationPath(key) : null;
+  });
+
+  /** Le rayon qu'ouvre une annonce sans opération, ou `null`. */
   protected readonly linkShelf = computed(() => {
     const info = this.info();
-    if (info === null) {
-      return null;
-    }
-    const operationKey = info.operationKey ?? null;
-    if (info.action === 'operation' || (info.action === undefined && operationKey !== null)) {
-      return operationKey === null ? null : operationShelfId(operationKey);
-    }
-    return info.action === 'none' ? null : info.linkShelfKey;
+    return info === null || info.action === 'none' || this.opensOperation()
+      ? null
+      : info.linkShelfKey;
   });
 
   /** La place de l'image : une colonne sur cinq par colonne couverte, la moitié en pile. */

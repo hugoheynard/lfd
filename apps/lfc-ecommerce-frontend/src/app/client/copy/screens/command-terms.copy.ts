@@ -89,6 +89,11 @@ export interface CommandTermsCopy {
   readonly itemTooLateOther: string;
   /** La même chose, `{count}` articles nommés (trois ou plus). */
   readonly itemTooLateOthers: string;
+  /**
+   * La boutique ne vend aux particuliers qu'une opération, et la commande
+   * portait un autre article (409). Il reste au panier, mis de côté.
+   */
+  readonly outsideOperation: string;
 
   /** La question qui précède les deux portes quand rien n'est choisi (O6, 2026-10-13). */
   readonly modeTitle: string;
@@ -159,6 +164,8 @@ export const COMMAND_TERMS_FR: CommandTermsCopy = {
     '{items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour.',
   itemTooLateOthers:
     '{count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour.',
+  outsideOperation:
+    'La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau.',
   modeTitle: 'Retrait ou coursier ?',
   close: 'Fermer',
   firstDayMoved:
@@ -205,6 +212,8 @@ export const COMMAND_TERMS_EN: CommandTermsCopy = {
     '{items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day.',
   itemTooLateOthers:
     '{count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day.',
+  outsideOperation:
+    'The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again.',
   modeTitle: 'Pickup or courier?',
   close: 'Close',
   firstDayMoved: 'Pickups and deliveries start on {day}: your basket has been moved to that date.',
@@ -249,6 +258,8 @@ export const COMMAND_TERMS_IT: CommandTermsCopy = {
   itemTooLateOther: '2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.',
   itemTooLateOthers:
     '{count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.',
+  outsideOperation:
+    'Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo.',
   modeTitle: 'Ritiro o corriere?',
   close: 'Chiudi',
   firstDayMoved:

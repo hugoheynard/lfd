@@ -107,6 +107,9 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // Les formules composées par le staff (2026-10-19, plan des formules,
     // F2a) : le même métier — ce que la boutique propose, et comment.
     "bundle.",
+    // Les offres cadeau (plan des cadeaux de commande) : ce que la boutique
+    // offre, et à combien de commandes — le même métier que les formules.
+    "order_gift_offer.",
   ],
   // Zones, points de retrait, heures limites et ouverture de la livraison
   // décident où et quand une commande part : ils se lisent avec les commandes,

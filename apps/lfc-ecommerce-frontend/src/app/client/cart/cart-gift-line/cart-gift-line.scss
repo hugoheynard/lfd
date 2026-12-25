@@ -1,0 +1,40 @@
+/* La ligne pose sa grille ; l'écart entre deux lignes appartient à la liste. */
+:host {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: var(--fold-space-md);
+  align-items: center;
+  padding: var(--fold-space-md);
+}
+
+.picture {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--fold-radius-md);
+}
+
+.mark {
+  color: var(--lfc-color-accent-text);
+}
+
+.name {
+  min-width: 0;
+  font-family: var(--fold-font-label);
+  font-size: var(--fold-text-md);
+  font-weight: var(--fold-weight-extrabold);
+  letter-spacing: var(--lfc-tracking-block);
+  text-transform: uppercase;
+  color: var(--fold-color-text);
+}
+
+.quantity {
+  font-size: var(--fold-text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--fold-color-text-muted);
+}
+
+.offered {
+  font-weight: var(--fold-weight-semibold);
+  color: var(--lfc-color-accent-text);
+}

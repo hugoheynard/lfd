@@ -44,6 +44,7 @@ import { formatCents } from '../../format-money';
 import { serviceDayLabel } from '../../format-day';
 import { ClientBannerOutlet } from '../../nav/client-banner';
 import { ClientBannerBlock } from '../../nav/client-banner-block/client-banner-block';
+import { giftsIn } from '../../shop/gift-lines';
 import { OrderDoors } from '../../shop/order-doors';
 import { ServicePoints } from '../../shop/pickup-points.store';
 import { ShopCatalogue } from '../../shop/shop-catalogue.store';
@@ -283,10 +284,14 @@ export class OrderRevisionPage {
 
   /** Les articles de la boutique, à ajouter — au poids, avec leur pas et leur minimum (P5). */
   protected readonly addable = computed<readonly FoldSelectOption<AddedArticle>[]>(() =>
-    this.catalogue.items().map((item) => ({
-      value: addedArticleOf(item),
-      label: item.name,
-    })),
+    this.catalogue
+      .items()
+      // L'article offert n'a qu'une ligne : le serveur ignorerait celle-ci.
+      .filter((item) => item.sku !== this.placedGift()?.sku)
+      .map((item) => ({
+        value: addedArticleOf(item),
+        label: item.name,
+      })),
   );
 
   /** Le catalogue par SKU : le pas et le minimum d'une ligne au poids se lisent là. */
@@ -322,6 +327,36 @@ export class OrderRevisionPage {
       };
     }),
   );
+
+  /** La ligne offerte de la commande, telle qu'elle était. */
+  private readonly placedGift = computed(() => {
+    const state = this.state();
+    return state.kind === 'ready' ? (giftsIn(state.order.lines)[0] ?? null) : null;
+  });
+
+  /**
+   * La ligne offerte, à lire : sa quantité est celle du devis, qui la fait
+   * suivre les articles — tue pendant qu'il se calcule ; la ligne disparaît
+   * quand le devis ne la porte plus.
+   */
+  protected readonly gift = computed(() => {
+    const placed = this.placedGift();
+    if (placed === null) {
+      return null;
+    }
+    switch (this.quote().kind) {
+      case 'loading':
+        return { name: placed.productName, quantity: null };
+      case 'ready': {
+        const quoted = this.quotedLines().get(placed.sku);
+        return quoted === undefined
+          ? null
+          : { name: placed.productName, quantity: quoted.quantity };
+      }
+      default:
+        return { name: placed.productName, quantity: placed.quantity };
+    }
+  });
 
   /** Le retrait ou la livraison retenus, dits ; `null` sans choix reconstitué. */
   protected readonly service = computed(() => {
@@ -492,6 +527,18 @@ export class OrderRevisionPage {
           }
         : { message: this.c().revisionRefused, stale: false },
     );
+    this.requoteGift(outcome.kind);
+  }
+
+  /**
+   * Un refus sur une commande à cadeau peut venir de lui (il n'en reste plus
+   * assez) : le devis se relit, pour montrer la quantité qui tient. Rien ne se
+   * renvoie : « Valider » reste au client.
+   */
+  private requoteGift(outcome: 'ok' | 'refused' | 'failed'): void {
+    if (outcome === 'refused' && this.placedGift() !== null) {
+      this.scheduleQuote(this.content() === null);
+    }
   }
 
   /**
@@ -519,6 +566,7 @@ export class OrderRevisionPage {
         ? this.cardRefusalOf(outcome.refusal)
         : { message: this.c().revisionRefused, stale: false },
     );
+    this.requoteGift(outcome.kind);
   }
 
   /**

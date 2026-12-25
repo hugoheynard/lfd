@@ -53,6 +53,12 @@
         <dt>{{ t().done.recapContent }}</dt>
         <dd>{{ piecesLabel() }}</dd>
       </div>
+      @for (gift of done.gifts ?? []; track gift.name) {
+        <div class="row saved" data-recap-gift>
+          <dt>{{ t().done.recapGift }}</dt>
+          <dd>{{ gift.quantity }} × {{ gift.name }}</dd>
+        </div>
+      }
       @if (commitmentLabel(); as commitment) {
         <div class="row" data-recap-commitment>
           <dt>{{ t().done.recapCommitment }}</dt>

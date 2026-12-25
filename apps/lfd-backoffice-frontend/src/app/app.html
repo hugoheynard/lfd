@@ -351,6 +351,20 @@
                 (click)="mobileNavOpen.set(false)"
               ></a>
             }
+            @if (canSeeOrderGifts()) {
+              <!-- Les CADEAUX DE COMMANDE, à côté des promotions, sous leur droit
+                 `lfc_order_gifts`. -->
+              <a
+                fold-menu-item
+                icon="gift"
+                label="Cadeaux de commande"
+                routerLink="/cadeaux-de-commande"
+                routerLinkActive
+                #orderGiftsRla="routerLinkActive"
+                [active]="orderGiftsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
             @if (canSeeLoyalty()) {
               <!-- La FIDÉLITÉ, venue de la Comptabilité le 2026-10-16 (Hugo), sous
                  son droit `lfc_loyalty`. -->
@@ -1376,6 +1390,19 @@
                 routerLinkActive
                 #targetedPromotionsTile="routerLinkActive"
                 [active]="targetedPromotionsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeOrderGifts()) {
+              <!-- Les CADEAUX DE COMMANDE : la même entrée qu'au rail (deux arbres). -->
+              <a
+                fold-nav-tile
+                icon="gift"
+                label="Cadeaux de commande"
+                routerLink="/cadeaux-de-commande"
+                routerLinkActive
+                #orderGiftsTile="routerLinkActive"
+                [active]="orderGiftsTile.isActive"
                 (click)="mobileNavOpen.set(false)"
               ></a>
             }

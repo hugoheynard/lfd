@@ -1,6 +1,8 @@
 import { GLOSSARY_A_B } from './glossary-a-b';
 import { GLOSSARY_C } from './glossary-c';
 import { GLOSSARY_D_H } from './glossary-d-h';
+import { GLOSSARY_GIFTS } from './glossary-gifts';
+import { GLOSSARY_OPERATION_PAGE } from './glossary-operation-page';
 import { GLOSSARY_I_L } from './glossary-i-l';
 import { GLOSSARY_INVOICES } from './glossary-invoices';
 import { GLOSSARY_EXTERNAL_ORDER_NUMBER } from './glossary-external-order-number';
@@ -40,6 +42,8 @@ export const SHOP_COPY_GLOSSARY: Readonly<Record<string, string>> = {
   ...GLOSSARY_A_B,
   ...GLOSSARY_C,
   ...GLOSSARY_D_H,
+  ...GLOSSARY_GIFTS,
+  ...GLOSSARY_OPERATION_PAGE,
   ...GLOSSARY_I_L,
   ...GLOSSARY_M_O,
   ...GLOSSARY_P,

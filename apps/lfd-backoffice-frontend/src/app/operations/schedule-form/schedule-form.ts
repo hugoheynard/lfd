@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
-import { FoldDateComponent, FoldTimeComponent } from 'fold-ng';
+import { FoldCheckboxComponent, FoldDateComponent, FoldTimeComponent } from 'fold-ng';
 
 import type { ScheduleDraft } from '../operation-schedule';
 
@@ -14,14 +14,18 @@ import type { ScheduleDraft } from '../operation-schedule';
 @Component({
   selector: 'app-schedule-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldDateComponent, FoldTimeComponent],
+  imports: [FoldCheckboxComponent, FoldDateComponent, FoldTimeComponent],
   templateUrl: './schedule-form.html',
   styleUrl: './schedule-form.scss',
 })
 export class ScheduleForm {
   readonly draft = model.required<ScheduleDraft>();
 
-  protected set(field: keyof ScheduleDraft, value: string): void {
+  protected setEndless(endless: boolean): void {
+    this.draft.update((current) => ({ ...current, endless }));
+  }
+
+  protected set(field: Exclude<keyof ScheduleDraft, 'endless'>, value: string): void {
     this.draft.update((current) => ({ ...current, [field]: value }));
   }
 }

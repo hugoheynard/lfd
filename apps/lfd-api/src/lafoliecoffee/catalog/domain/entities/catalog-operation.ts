@@ -40,14 +40,15 @@ export interface CatalogOperationFacts {
   readonly announceFrom: Date;
   /** `null` = on commande dès l'annonce. */
   readonly orderFrom: Date | null;
-  readonly orderUntil: Date;
+  /** `null`, avec `pickupUntil` : sans fin. */
+  readonly orderUntil: Date | null;
   /**
    * Deux JOURS `AAAA-MM-JJ`. Leur traduction en instant — minuit, heure de
    * Paris, le lendemain de `pickupUntil` — appartient au lecteur, par
    * `localToInstant` et jamais par un `T00:00Z` (`lint:business-day`).
    */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
   readonly audience: CatalogOperationAudience;
   /** La sélection, dans l'ordre du rayon. */
   readonly skus: readonly string[];

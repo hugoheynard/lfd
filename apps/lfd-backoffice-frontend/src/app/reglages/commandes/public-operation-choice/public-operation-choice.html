@@ -1,0 +1,55 @@
+<p class="current" data-current>Ce qu’ils voient : {{ current() }}.</p>
+
+@if (warning(); as message) {
+  <fold-callout variant="warning" data-empty-shop>{{ message }}</fold-callout>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading size="sm" message="Chargement des opérations…" />
+  }
+  @case ('error') {
+    <fold-callout variant="alert" data-operations-error>
+      Les opérations n’ont pas pu être lues : la liste ne peut pas être proposée.
+      <button actions foldButton size="sm" emphasis="outline" (click)="load()">Réessayer</button>
+    </fold-callout>
+  }
+  @case ('forbidden') {
+    <fold-callout variant="info" data-operations-forbidden>
+      Vous n’avez pas le droit de lire les opérations : la liste ne peut pas vous être proposée.
+      Demandez le droit « Opérations datées » à un administrateur.
+    </fold-callout>
+  }
+  @case ('ready') {
+    @if (canWrite() && !canChoose()) {
+      <p class="muted" data-no-operation>
+        Aucune opération en cours ou à venir ne vise les particuliers. Préparez-en une dans
+        Opérations pour ne montrer qu’elle.
+      </p>
+    }
+  }
+}
+
+@if (canChoose() && state() !== 'loading') {
+  <div class="choice">
+    <fold-listbox
+      class="list"
+      label="Ce qu’ils voient"
+      placeholder="Choisir une opération, ou tout le catalogue"
+      [options]="options()"
+      [value]="draft()"
+      [disabled]="busy()"
+      (selectionChange)="draft.set($event)"
+    />
+    <fold-inline-confirm
+      [intent]="intent()"
+      [message]="effect()"
+      [loading]="busy()"
+      (confirmed)="save()"
+    >
+      <button foldButton size="sm" [disabled]="!canSave()">Enregistrer</button>
+    </fold-inline-confirm>
+  </div>
+}
+
+<p class="muted" data-side-article>{{ sideArticleHint }}</p>

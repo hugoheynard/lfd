@@ -181,6 +181,19 @@ describe('App — Gestion Boutique', () => {
     expect(render(['lfc_loyalty:read']).querySelector(rail(link))).toBeNull();
   });
 
+  /** Les cadeaux de commande : leur droit seul les ouvre, dans les deux arbres. */
+  it('montre « Cadeaux de commande » sous lfc_order_gifts:read, dans les deux arbres', () => {
+    const link = '/cadeaux-de-commande';
+    const entry = render(['lfc_order_gifts:read']).querySelector(rail(link));
+    expect(entry?.getAttribute('label')).toBe('Cadeaux de commande');
+    expect(entry?.closest('fold-menu-section')?.getAttribute('label')).toBe('Gestion Boutique');
+    expect(
+      render(['lfc_order_gifts:read'], true).querySelector(tile(link))?.getAttribute('label'),
+    ).toBe('Cadeaux de commande');
+    expect(render(['b2b_pricing:read']).querySelector(rail(link))).toBeNull();
+    expect(render(['b2b_pricing:read'], true).querySelector(tile(link))).toBeNull();
+  });
+
   /** Les formules (2026-10-19, F2a) : leur droit seul les ouvre, dans les deux arbres. */
   it('montre « Formules » sous shop_bundles:read, dans les deux arbres', () => {
     const link = '/formules';

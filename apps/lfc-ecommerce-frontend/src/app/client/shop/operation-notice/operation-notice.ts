@@ -7,6 +7,7 @@ import type { ClientCopy } from '../../copy/client-copy.model';
 import { ClientCopyService, fill } from '../../copy/client-copy.service';
 import { mediaSrcset, SHEET_WIDTHS, sizedMedia } from '../media-source';
 import { operationText, pickupSpan, shortDate, shortTime } from '../operations';
+import { GiftNotice } from '../gift-notice/gift-notice';
 import { objectPositionOf } from '../shelf-display';
 import { DECORATIVE_ALT, imageAlt } from '../image-alt';
 import { HOUSE_MARK, HouseMark } from '../house-mark/house-mark';
@@ -25,7 +26,13 @@ import { HOUSE_MARK, HouseMark } from '../house-mark/house-mark';
 @Component({
   selector: 'app-operation-notice',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldCalloutComponent, FoldCardComponent, FoldElementTitleComponent, HouseMark],
+  imports: [
+    FoldCalloutComponent,
+    FoldCardComponent,
+    FoldElementTitleComponent,
+    GiftNotice,
+    HouseMark,
+  ],
   templateUrl: './operation-notice.html',
   styleUrl: './operation-notice.scss',
 })
@@ -50,7 +57,7 @@ export class OperationNotice {
     const locale = this.locale.current();
     const copy = this.t();
     const lines = [
-      orderUntilLine(operation, locale, copy),
+      ...orderUntilLines(operation, locale, copy),
       fill(copy.shop.operationPickupWindow, { span: pickupSpan(operation, locale, copy) }),
     ];
     // « Commandes à partir du… » n'a de sens qu'avant l'ouverture.
@@ -83,18 +90,25 @@ export class OperationNotice {
 /**
  * « Commandez avant le 21 déc. à 12:00 » quand l'opération montre son heure de
  * clôture ; le jour seul quand elle l'éteint, ou quand le champ est absent
- * (interrupteur fermé : la vitrine a toujours dit le jour seul).
+ * (interrupteur fermé : la vitrine a toujours dit le jour seul). Aucune ligne
+ * pour une opération sans fin.
  */
-function orderUntilLine(
+function orderUntilLines(
   operation: ShopOperationView,
   locale: LocaleCode,
   copy: ClientCopy,
-): string {
-  const date = shortDate(operation.orderUntil, locale);
-  return operation.showsOrderUntilTime === true
-    ? fill(copy.shop.operationOrderUntilTime, {
-        date,
-        time: shortTime(operation.orderUntil, locale),
-      })
-    : fill(copy.shop.operationOrderUntil, { date });
+): readonly string[] {
+  const { orderUntil } = operation;
+  if (orderUntil === null) {
+    return [];
+  }
+  const date = shortDate(orderUntil, locale);
+  const line =
+    operation.showsOrderUntilTime === true
+      ? fill(copy.shop.operationOrderUntilTime, {
+          date,
+          time: shortTime(orderUntil, locale),
+        })
+      : fill(copy.shop.operationOrderUntil, { date });
+  return [line];
 }

@@ -1,3 +1,13 @@
+fold-aside-layout {
+  --fold-aside-layout-rail-width: 20rem;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
 .block {
   display: flex;
   flex-direction: column;

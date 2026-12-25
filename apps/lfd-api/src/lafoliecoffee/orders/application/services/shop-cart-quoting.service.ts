@@ -10,6 +10,8 @@ import { LoyaltyVoucherQuoteReader } from "../../domain/ports/loyalty-voucher-qu
 import { OrderDeliveryVatReader } from "../../domain/ports/order-delivery-vat.reader.js";
 import { OrderLineClassificationReader } from "../../domain/ports/order-line-classification.reader.js";
 import { OrderPayerReader } from "../../domain/ports/order-payer.reader.js";
+import { clienteleOf } from "../../domain/entities/order-fulfillment.js";
+import { NO_ORDER_GIFTS, OrderGifts } from "../../domain/ports/order-gifts.js";
 import { orderPayerInHouseOf } from "../../domain/services/order-payer.js";
 import {
   IN_HOUSE_ORDER_REASON,
@@ -34,7 +36,7 @@ import { CustomerAudiences } from "./customer-audiences.service.js";
 import { OrderOperations } from "./order-operations.service.js";
 import { OrderLinePricing, type ResolvedOrderLine } from "./order-line-pricing.service.js";
 import { PricingContext } from "./pricing-context.service.js";
-import { shopQuoteOf, type ShopCartQuote } from "./shop-quote-view.js";
+import { giftQuoteLineOf, shopQuoteOf, type ShopCartQuote } from "./shop-quote-view.js";
 
 export type { ShopCartQuote } from "./shop-quote-view.js";
 
@@ -72,6 +74,8 @@ export class ShopCartQuoting {
     classifications: OrderLineClassificationReader,
     private readonly lateFee: ForeseenLateFee,
     private readonly payers: OrderPayerReader,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly gifts: OrderGifts = NO_ORDER_GIFTS,
   ) {
     // Le chargement même de la passation (plan `le-prix-d-un-panier.md`,
     // § 2.1, lot L2) : mêmes lectures, même ordre, panier partiel admis.
@@ -130,8 +134,13 @@ export class ShopCartQuoting {
     // Ce qu'une connexion ouvrirait (L10) — au seul devis anonyme, sur le
     // rangement que le chargement vient de lire pour les mêmes lignes.
     const signInOffer = await this.signIn.offerFor(request, resolved, known);
+    const gift = await this.gifts.propose(
+      { lines: kept, clientele: clienteleOf(request.companyId), at: this.clock.now() },
+      null,
+    );
     const view: ShopQuoteView = {
       ...quoted.view,
+      ...(gift === null ? {} : { lines: [...quoted.view.lines, giftQuoteLineOf(gift)] }),
       ...(removed.length === 0
         ? {}
         : { removedLines: removed.map((line) => ({ ...line, reason: "sale_unit_changed" })) }),

@@ -10,9 +10,16 @@ import { CalendarDay } from "./calendar-day.js";
 export interface OperationScheduleInput {
   readonly announceFrom: Date;
   readonly orderFrom: Date | null;
-  readonly orderUntil: Date;
+  /** `null`, avec `pickupUntil` : une opération sans fin. */
+  readonly orderUntil: Date | null;
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
+}
+
+/** La fin d'une opération : la clôture des commandes et le dernier retrait, ensemble. */
+interface OperationEnd {
+  readonly orderUntil: Date;
+  readonly pickupUntil: CalendarDay;
 }
 
 /** Où en est une opération à un instant donné (D2). */
@@ -22,6 +29,11 @@ export type OperationState = "preparing" | "announced" | "open" | "closed" | "en
  * **Les cinq dates d'une opération** (D2), et l'ordre qui les tient ensemble :
  *
  * `announceFrom ≤ orderFrom < orderUntil ≤ fin(pickupUntil)`, `pickupFrom ≤ pickupUntil`.
+ *
+ * **Sans fin** (Hugo, 2026-12-25), elle n'a ni clôture ni dernier retrait : elle
+ * reste ouverte jusqu'à ce que l'équipe lui donne une fin, la masque ou
+ * l'archive. Les deux dates vont ensemble — l'une sans l'autre ne dirait pas
+ * quand l'opération s'éteint, et la classe ne sait pas la porter.
  *
  * Repris de `pim/operations` : un seul value object pour les cinq, parce que
  * leur validité ne se juge qu'à cinq. `fin(jour)` passe par `localToInstant`
@@ -35,24 +47,21 @@ export class OperationSchedule {
   private constructor(
     readonly announceFrom: Date,
     readonly orderFrom: Date | null,
-    readonly orderUntil: Date,
     readonly pickupFrom: CalendarDay,
-    readonly pickupUntil: CalendarDay,
+    private readonly end: OperationEnd | null,
   ) {}
 
   /** @throws {InvalidOperationScheduleError} les dates se contredisent. */
   static of(input: OperationScheduleInput): OperationSchedule {
     ensureReadable(input.announceFrom, "l'annonce");
-    ensureReadable(input.orderUntil, "la clôture des commandes");
     if (input.orderFrom !== null) {
       ensureReadable(input.orderFrom, "l'ouverture des commandes");
     }
     const schedule = new OperationSchedule(
       input.announceFrom,
       input.orderFrom,
-      input.orderUntil,
       CalendarDay.of(input.pickupFrom, "le premier jour de retrait"),
-      CalendarDay.of(input.pickupUntil, "le dernier jour de retrait"),
+      endOf(input),
     );
     schedule.ensureOrdered();
     return schedule;
@@ -63,9 +72,19 @@ export class OperationSchedule {
     return this.orderFrom ?? this.announceFrom;
   }
 
-  /** Quand tout s'éteint : minuit, heure de Paris, le lendemain du dernier retrait. */
-  get endsAt(): Date {
-    return this.pickupUntil.end();
+  /** La clôture des commandes, ou `null` : sans fin. */
+  get orderUntil(): Date | null {
+    return this.end?.orderUntil ?? null;
+  }
+
+  /** Le dernier jour de retrait, ou `null` : sans fin. */
+  get pickupUntil(): CalendarDay | null {
+    return this.end?.pickupUntil ?? null;
+  }
+
+  /** Quand tout s'éteint : minuit, heure de Paris, le lendemain du dernier retrait ; `null` sans fin. */
+  get endsAt(): Date | null {
+    return this.pickupUntil?.end() ?? null;
   }
 
   /**
@@ -80,10 +99,10 @@ export class OperationSchedule {
     if (at < this.opensAt.getTime()) {
       return "announced";
     }
-    if (at < this.orderUntil.getTime()) {
+    if (this.end === null || at < this.end.orderUntil.getTime()) {
       return "open";
     }
-    return at < this.endsAt.getTime() ? "closed" : "ended";
+    return at < this.end.pickupUntil.end().getTime() ? "closed" : "ended";
   }
 
   private ensureOrdered(): void {
@@ -93,25 +112,44 @@ export class OperationSchedule {
         inParis(this.opensAt),
       );
     }
-    if (this.opensAt.getTime() >= this.orderUntil.getTime()) {
+    if (this.end !== null) {
+      this.ensureEndsAfterStart(this.end);
+    }
+  }
+
+  private ensureEndsAfterStart({ orderUntil, pickupUntil }: OperationEnd): void {
+    if (this.opensAt.getTime() >= orderUntil.getTime()) {
       throw InvalidOperationScheduleError.emptyOrderWindow(
         inParis(this.opensAt),
-        inParis(this.orderUntil),
+        inParis(orderUntil),
       );
     }
-    if (this.pickupFrom.isAfter(this.pickupUntil)) {
+    if (this.pickupFrom.isAfter(pickupUntil)) {
       throw InvalidOperationScheduleError.pickupInverted(
         this.pickupFrom.toFrench(),
-        this.pickupUntil.toFrench(),
+        pickupUntil.toFrench(),
       );
     }
-    if (this.orderUntil.getTime() > this.endsAt.getTime()) {
+    if (orderUntil.getTime() > pickupUntil.end().getTime()) {
       throw InvalidOperationScheduleError.orderAfterPickupEnd(
-        inParis(this.orderUntil),
-        this.pickupUntil.toFrench(),
+        inParis(orderUntil),
+        pickupUntil.toFrench(),
       );
     }
   }
+}
+
+/** @throws {InvalidOperationScheduleError} une seule des deux dates de fin est donnée. */
+function endOf(input: OperationScheduleInput): OperationEnd | null {
+  const { orderUntil, pickupUntil } = input;
+  if (orderUntil === null && pickupUntil === null) {
+    return null;
+  }
+  if (orderUntil === null || pickupUntil === null) {
+    throw InvalidOperationScheduleError.halfEnded();
+  }
+  ensureReadable(orderUntil, "la clôture des commandes");
+  return { orderUntil, pickupUntil: CalendarDay.of(pickupUntil, "le dernier jour de retrait") };
 }
 
 function ensureReadable(instant: Date, field: string): void {

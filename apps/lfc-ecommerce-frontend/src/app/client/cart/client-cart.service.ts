@@ -7,6 +7,7 @@ import { CartStore } from './cart.store';
 import { ShopCartSync } from './shop-cart-sync.service';
 import { ShopQuote } from './shop-quote.service';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { isLocked } from '../shop/locked-item';
 import { ProVisit } from '../shop/pro-visit.service';
 import { exceedsShelf, ShelfStockToday } from '../shop/shelf-stock-today.store';
@@ -51,6 +52,12 @@ export type CartGesture = 'applied' | 'signInRequired' | 'shelfLimited';
  * GARDÉ qui en contient déjà un (composé avant la réservation, ou sur un autre
  * appareil) ne le perd pas en silence : la ligne sort des {@link lines}, donc
  * du devis et de la commande, et {@link reservedLines} la signale.
+ *
+ * **Une opération seule pour les particuliers** (G4 de
+ * `operations-datees/plan-galette-des-rois-b2c.md`) : le catalogue ne porte plus
+ * que ses articles, mais les autres lignes n'ont pas quitté la vente. Elles
+ * restent au dépôt, ici et au serveur — ni montrées, ni comptées, ni envoyées,
+ * puisque tout se projette à travers le catalogue —, et reparaissent avec lui.
  */
 @Injectable({ providedIn: 'root' })
 export class ClientCart {
@@ -60,6 +67,10 @@ export class ClientCart {
   private readonly proVisit = inject(ProVisit);
   private readonly panels = inject(FoldPanelHostService);
   private readonly shelf = inject(ShelfStockToday);
+  private readonly opening = inject(OrderOpeningStore);
+
+  /** Un vidage demandé avant que le catalogue dise quelles lignes l'opération vend. */
+  private clearing = false;
 
   private readonly injector = inject(Injector);
 
@@ -85,10 +96,26 @@ export class ClientCart {
     // pas se faire à la relecture du stockage, il se fait ici, une fois qu'on
     // sait ce qui est encore en vente. Cf. `CartStore.keepOnly`.
     effect(() => {
-      if (this.catalogue.status() === 'ready') {
+      if (this.catalogue.status() !== 'ready') {
+        return;
+      }
+      if (!this.narrowed()) {
         this.store.keepOnly(new Set(this.catalogue.items().map((item) => item.sku)));
       }
+      if (this.clearing) {
+        untracked(() => {
+          this.clear();
+        });
+      }
     });
+  }
+
+  /**
+   * Le catalogue est-il réduit à une opération ? La clé posée le dit ; un
+   * catalogue SANS RAYON aussi, quand le réglage n'a pas (encore) été lu.
+   */
+  private narrowed(): boolean {
+    return this.opening.b2cOperationKey() !== null || this.catalogue.shelves().length === 0;
   }
 
   private start(): void {
@@ -337,7 +364,26 @@ export class ClientCart {
     }
   }
 
+  /**
+   * Vide le panier — la commande est faite, ou abandonnée. Réduit à une
+   * opération, il ne vide que ce que le client voyait : le reste n'a pas été
+   * commandé.
+   */
   clear(): void {
-    this.store.clear();
+    this.clearing = false;
+    const ready = this.catalogue.status() === 'ready';
+    if (!ready && this.opening.b2cOperationKey() !== null) {
+      this.clearing = true;
+      return;
+    }
+    if (!ready || !this.narrowed()) {
+      this.store.clear();
+      return;
+    }
+    for (const { sku } of this.catalogue.items()) {
+      if (this.store.quantityOf(sku) > 0) {
+        this.store.setQuantity(sku, 0);
+      }
+    }
   }
 }

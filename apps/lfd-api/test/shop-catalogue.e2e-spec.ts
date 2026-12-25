@@ -18,8 +18,10 @@ import { CATEGORY, PUBLIC_LABEL, snapshotOf } from "./catalog-ingest-fixtures.js
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { InMemoryPublicShelf } from "../src/lafoliecoffee/catalog/application/__tests__/public-shelf-doubles.js";
 import { PublicShelfStateReader } from "../src/lafoliecoffee/catalog/domain/ports/public-shelf-state.reader.js";
+import { ShelfPurge } from "../src/lafoliecoffee/shared/shelf-changes/domain/ports/shelf-purge.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { posePromotion, promotionTerms } from "./promotion-fixtures.js";
+import { lightPublicShelf } from "./public-shelf-switch.js";
 
 const stubAdminVerifier = {
   verify: (): Promise<{ subject: string; scopes: string[] }> =>
@@ -643,7 +645,7 @@ describe("GET /shop/catalogue — Workers Cache", () => {
   });
 
   it("drapeau allumé : public 30 s, étiqueté rayon-public, vitrine publique et pro", async () => {
-    publicShelf.enabled = true;
+    lightPublicShelf(ctx, publicShelf);
 
     for (const path of ["/shop/catalogue", "/shop/catalogue?audience=pro&lang=en"]) {
       const response = await request(ctx.app.getHttpServer()).get(path).expect(200);
@@ -652,8 +654,20 @@ describe("GET /shop/catalogue — Workers Cache", () => {
     }
   });
 
+  /** Régression : une purge en fond relisait « éteint » avant l'allumage, et la vitrine restait privée 5 s. */
+  it("drapeau allumé juste après une purge en fond : la vitrine s'offre quand même", async () => {
+    await ctx.app
+      .get(ShelfPurge)
+      .purge({ order: { kind: "all" }, windowOpenedAt: new Date(daysAgo(0)) });
+    lightPublicShelf(ctx, publicShelf);
+
+    const response = await shop().expect(200);
+
+    expect(response.headers["cache-control"]).toBe("public, max-age=30");
+  });
+
   it("objet en panne : la vitrine est servie, jamais gardée", async () => {
-    publicShelf.enabled = true;
+    lightPublicShelf(ctx, publicShelf);
     publicShelf.failure = "throws";
 
     try {

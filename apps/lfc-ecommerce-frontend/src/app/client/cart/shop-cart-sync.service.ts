@@ -18,6 +18,7 @@ import { ClientWorkspace } from '../client-workspace.service';
 import { CartStore } from './cart.store';
 import { ShopCartGateway } from './shop-cart.gateway';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { lineTermsOf, requestedLine, type SaleTerms } from '../shop/sale-unit';
 import type { LineOptionChoice } from '@lfd/b2b-ui/line-options';
 import type { OrderSaleUnit } from '@lfd/contracts';
@@ -106,6 +107,7 @@ export class ShopCartSync {
   private readonly gateway = inject(ShopCartGateway);
   private readonly store = inject(CartStore);
   private readonly catalogue = inject(ShopCatalogue);
+  private readonly opening = inject(OrderOpeningStore);
   /**
    * Les termes d'une ligne : l'unité FIGÉE à l'ajout, sinon celle du catalogue
    * (un panier d'avant). Elle était recalculée depuis le catalogue jusqu'au
@@ -206,6 +208,7 @@ export class ShopCartSync {
         ? {
             quantities: this.store.quantities(),
             savedAt: this.store.savedAt(),
+            units: this.store.units(),
             options: this.store.options(),
           }
         : null;
@@ -222,7 +225,10 @@ export class ShopCartSync {
     if (carried) {
       // Les unités ne remontent pas (le devis relit celle du catalogue) ; les
       // options, si : elles ne se relisent nulle part ailleurs.
-      this.store.replaceAll(visitor.quantities, visitor.savedAt, {}, visitor.options);
+      // Une opération seule cache des lignes que le catalogue ne connaît plus :
+      // leur unité ne se relirait nulle part, et des grammes deviendraient des pièces.
+      const units = this.opening.b2cOperationKey() === null ? {} : visitor.units;
+      this.store.replaceAll(visitor.quantities, visitor.savedAt, units, visitor.options);
     }
 
     this.reading = this.gateway

@@ -77,6 +77,7 @@ function row(lines: NoteLineRow[] = LINES): BillableInvoiceOrderRow {
         saleUnit: "piece",
         lineTotalCents: totalOf(CHAIN, 50),
         pickupDiscountEligible: true,
+        giftOfferId: null,
         basePriceMillicents: 93_000,
         pricingSteps: [
           {

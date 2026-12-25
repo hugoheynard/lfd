@@ -1,3 +1,4 @@
+import { isGiftLine } from "../../../domain/value-objects/gift-line.js";
 import type { RevisedFrom } from "../../../revision/application/services/revised-line-pricing.js";
 import {
   replayableDiscountsOf,
@@ -49,6 +50,10 @@ function replayedLineOf(
   const source = origin.find((candidate) => candidate.sku === line.sku);
   if (source === undefined) {
     throw new BackorderOriginLineMissingError(line.sku);
+  }
+  // Une ligne offerte repart offerte : rien à rechiffrer.
+  if (isGiftLine(source)) {
+    return { ...source, quantity: line.quantity };
   }
   // L'étiquette TTC n'est scellée que sur une commande de particulier : sa
   // présence dit la clientèle de la ligne d'origine.

@@ -54,6 +54,7 @@ describe('parisInstant', () => {
 });
 
 const NOEL: ScheduleDraft = {
+  endless: false,
   announceDay: '2026-11-01',
   announceTime: '00:00',
   orderFromDay: '2026-11-15',
@@ -157,5 +158,18 @@ describe('lecture du cycle', () => {
     expect(steps.map((step) => step.label)).toEqual(['Annonce', 'Commandes', 'Retrait', 'Fin']);
     expect(steps[0]?.when).toBe('à partir du dim. 1 nov. 2026 à 00:00');
     expect(steps[1]?.when).toBe("dès l'annonce, jusqu'au lun. 21 déc. 2026 à 12:00");
+  });
+});
+
+describe('une opération sans fin', () => {
+  it('se saisit sans clôture ni dernier retrait, et se relit cochée', () => {
+    const reading = readSchedule({ ...NOEL, endless: true, orderUntilDay: '', pickupUntil: '' });
+    expect(reading).toMatchObject({ ok: true, payload: { orderUntil: null, pickupUntil: null } });
+    if (reading.ok) {
+      expect(draftOf(reading.payload)).toMatchObject({ endless: true, orderUntilDay: '' });
+      const cycle = cycleOf(reading.payload).map((step) => step.when);
+      expect(cycle[1]).toContain('sans date de clôture');
+      expect(cycle[2]).toMatch(/^à partir du /);
+    }
   });
 });

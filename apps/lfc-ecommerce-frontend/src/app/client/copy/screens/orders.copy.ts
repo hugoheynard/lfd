@@ -120,6 +120,8 @@ export interface OrderReviseCopy {
   readonly priceKept: string;
   /** Une ligne ajoutée : au prix du jour. */
   readonly priceToday: string;
+  /** Sous la ligne offerte : elle se lit, le serveur la recalcule. */
+  readonly giftFollows: string;
   /** Les refus d'une ligne ou d'une remise dans le devis (`plan-remises-acquises.md`, § 10.4). */
   readonly refusals: RevisionRefusalCopy;
   /** `{name}` reçoit le nom de l'article. */
@@ -191,6 +193,7 @@ const ORDER_REVISE_FR: OrderReviseCopy = {
   addNone: 'Aucun article',
   priceKept: 'prix d’origine',
   priceToday: 'prix du jour',
+  giftFollows: 'offert — la quantité suit votre commande',
   refusals: {
     linePriceChanged:
       'Changer la quantité change son prix : {frozen} → {current} — gardez la quantité commandée, ou annulez et passez une nouvelle commande.',
@@ -290,6 +293,7 @@ const ORDER_REVISE_EN: OrderReviseCopy = {
   addNone: 'No item',
   priceKept: 'original price',
   priceToday: 'today’s price',
+  giftFollows: 'free — the quantity follows your order',
   refusals: {
     linePriceChanged:
       'Changing the quantity changes its price: {frozen} → {current} — keep the ordered quantity, or cancel and place a new order.',
@@ -388,6 +392,7 @@ const ORDER_REVISE_IT: OrderReviseCopy = {
   addNone: 'Nessun articolo',
   priceKept: 'prezzo originale',
   priceToday: 'prezzo del giorno',
+  giftFollows: 'in omaggio — la quantità segue il tuo ordine',
   refusals: {
     linePriceChanged:
       'Cambiare la quantità ne cambia il prezzo: {frozen} → {current} — mantieni la quantità ordinata, oppure annulla e fai un nuovo ordine.',
@@ -535,6 +540,11 @@ export interface OrdersCopy {
   readonly detailSite: string;
   /** `{n}` est remplacé par le nombre d'articles. */
   readonly pieces: string;
+  /** Les mêmes, avec ce qui est offert : `{gift}` le nombre de pièces offertes. */
+  readonly piecesGiftOne: string;
+  readonly piecesGiftMany: string;
+  /** La mention d'une ligne offerte, à la place de son montant. */
+  readonly giftOffered: string;
   /** Les deux modes, en toutes lettres. La commande porte un mot ANGLAIS. */
   readonly modePickup: string;
   readonly modeDelivery: string;
@@ -797,6 +807,9 @@ export const ORDERS_FR: OrdersCopy = {
   authorTeam: 'par l’équipe',
   detailSite: 'Site',
   pieces: '{n} art.',
+  piecesGiftOne: '{n} art. + 1 offert',
+  piecesGiftMany: '{n} art. + {gift} offerts',
+  giftOffered: 'Offert',
   modePickup: 'Retrait',
   modeDelivery: 'Coursier',
   stepPlaced: 'Panier validé',
@@ -973,6 +986,9 @@ export const ORDERS_EN: OrdersCopy = {
   authorTeam: 'by our team',
   detailSite: 'Site',
   pieces: '{n} items',
+  piecesGiftOne: '{n} items + 1 free',
+  piecesGiftMany: '{n} items + {gift} free',
+  giftOffered: 'Free',
   modePickup: 'Collection',
   modeDelivery: 'Courier',
   stepPlaced: 'Basket confirmed',
@@ -1149,6 +1165,9 @@ export const ORDERS_IT: OrdersCopy = {
   authorTeam: 'dal nostro team',
   detailSite: 'Sede',
   pieces: '{n} art.',
+  piecesGiftOne: '{n} art. + 1 in omaggio',
+  piecesGiftMany: '{n} art. + {gift} in omaggio',
+  giftOffered: 'In omaggio',
   modePickup: 'Ritiro',
   modeDelivery: 'Corriere',
   stepPlaced: 'Carrello confermato',

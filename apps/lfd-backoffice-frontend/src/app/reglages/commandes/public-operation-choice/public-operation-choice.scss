@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.list {
+  flex: 1;
+}
+
+.current,
+.muted {
+  margin: 0;
+}
+
+.muted {
+  color: var(--fold-color-text-muted);
+}

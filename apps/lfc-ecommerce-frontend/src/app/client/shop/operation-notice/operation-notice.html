@@ -19,6 +19,7 @@
         <li>{{ line }}</li>
       }
     </ul>
+    <app-gift-notice scope="selection" [skus]="operation().skus" />
     @if (awaiting()) {
       <fold-callout appearance="inset" variant="info">{{ awaitingText() }}</fold-callout>
     }

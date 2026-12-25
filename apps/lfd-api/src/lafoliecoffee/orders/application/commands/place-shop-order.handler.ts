@@ -21,6 +21,7 @@ import { LoyaltyEarningPreview } from "../../domain/ports/loyalty-earning-previe
 import { WelcomeBonusPreview } from "../../domain/ports/welcome-bonus-preview.js";
 import { GuestBuyerRegistrar } from "../../domain/ports/guest-buyer.registrar.js";
 import { OrderRepository, type PlacedOrder } from "../../domain/ports/order.repository.js";
+import { NO_ORDER_GIFTS, OrderGifts } from "../../domain/ports/order-gifts.js";
 import { OrderReader } from "../../domain/ports/order.reader.js";
 import { ShopOrderIdempotencyStore } from "../../domain/ports/shop-order-idempotency.store.js";
 import { orderFingerprint } from "../../domain/services/order-fingerprint.js";
@@ -30,6 +31,7 @@ import { OrderLocale } from "../../domain/value-objects/order-locale.js";
 import { OrderDrafting } from "../services/order-drafting.service.js";
 import { OrderMarketingConsent } from "../services/order-marketing-consent.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
+import { addProposedGift } from "../services/order-gift-composing.js";
 import { OrderIntake } from "../services/order-intake.service.js";
 import { PlaceShopOrderCommand, type PlaceShopOrderResult } from "./place-shop-order.command.js";
 import { GUEST_BUYER } from "../../domain/value-objects/order-buyer-kind.js";
@@ -91,6 +93,8 @@ export class PlaceShopOrderHandler implements ICommandHandler<
     private readonly welcome: WelcomeBonusPreview,
     private readonly cancellationDeadline: CustomerCancellationDeadline,
     private readonly consent: OrderMarketingConsent,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly gifts: OrderGifts = NO_ORDER_GIFTS,
   ) {}
 
   /**
@@ -148,6 +152,7 @@ export class PlaceShopOrderHandler implements ICommandHandler<
       { email: buyer.forRegistration().email },
       payload.salesTerms,
       payload.requestedDeliveryDate,
+      payload.lines.map((line) => line.sku),
     );
     // 🔴 **Inscrit AVANT la composition**, et ce n'est pas gratuit : un refus
     // levé plus bas — SKU inconnu, secteur non desservi, heure limite dépassée —
@@ -182,6 +187,8 @@ export class PlaceShopOrderHandler implements ICommandHandler<
     );
     // Le délai d'annulation du réglage d'AUJOURD'HUI, figé (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);
+    // Après toutes les gardes : elles ont jugé ce que le client a demandé (C5).
+    await addProposedGift(this.gifts, order, payload, this.clock.now());
     // Le total vu, avant le règlement : aucune intention sans commande (T2).
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
 
@@ -242,7 +249,8 @@ export class PlaceShopOrderHandler implements ICommandHandler<
    * passerait une seconde).
    *
    * 🔴 Si la transaction échoue — le reste de la vitrine pris entre-temps par
-   * une autre passation (plan du jour J, §12, lot L4), l'arrêt du plan —,
+   * une autre passation (plan du jour J, §12, lot L4), l'arrêt du plan, le
+   * cadeau épuisé —,
    * l'intention déjà créée est rendue (`release`), comme sur le chemin
    * connecté : jamais confirmée, elle ne serait jamais débitée, mais elle
    * resterait orpheline. `release` ne lève jamais.
@@ -258,6 +266,11 @@ export class PlaceShopOrderHandler implements ICommandHandler<
         // l'arrêt du plan ou la passation concurrente ne passent plus entre
         // la composition et l'écriture (lot O3, S5 ; plan du jour J, §12).
         await this.drafting.holdSupply(order, payload.requestedDeliveryDate);
+        // L'offre cadeau, sous son verrou, avant toute autre ligne : elle refuse
+        // (409) si la place ou la quantité composée ne tient plus (C6).
+        if (order.gift !== null) {
+          await this.gifts.hold(order.gift, this.clock.now());
+        }
         const written = await this.orders.place(order);
         if (intent !== null) {
           await this.payments.attach(orderCardSubject(written.id), intent.prepared, "first");

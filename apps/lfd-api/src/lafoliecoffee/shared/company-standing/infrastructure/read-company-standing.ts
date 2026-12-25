@@ -3,7 +3,7 @@ import { companyDisplayName } from "@lfd/contracts";
 import type { Prisma } from "../../../../platform/database/client/client.js";
 import type { PrismaService } from "../../../../platform/database/prisma.service.js";
 import {
-  billingReadingRole,
+  readsBilling,
   standingRole,
   type CompanyStanding,
   type StandingCompanyStatus,
@@ -154,6 +154,57 @@ export function standingFromRow(row: StandingRow): CompanyStanding | null {
   };
 }
 
+/** Une société où la personne est rattachée EN DIRECT, telle que {@link standingsAmongOwn} la lit. */
+export interface OwnCompanyRow {
+  readonly role: StandingRole;
+  readonly acceptedAt: Date | null;
+  readonly company: {
+    readonly id: string;
+    readonly status: StandingCompanyStatus;
+    readonly archivedAt: Date | null;
+    readonly parentCompanyId: string | null;
+    readonly enseigne: string;
+    readonly raisonSociale: string;
+  };
+}
+
+/**
+ * La place d'une personne dans chacune de ses sociétés propres, sans requête
+ * de plus : le principal d'un site, si elle en est membre, est lui-même dans
+ * la liste. Même règle que {@link readCompanyStanding}, par
+ * {@link standingFromRow}.
+ *
+ * @param rows TOUS les rattachements ouvrants de la personne à des sociétés
+ *   ouvertes — une liste partielle ferait taire un héritage.
+ */
+export function standingsAmongOwn(
+  rows: readonly OwnCompanyRow[],
+): ReadonlyMap<string, CompanyStanding> {
+  const byCompany = new Map(rows.map((row) => [row.company.id, row]));
+  const standings = new Map<string, CompanyStanding>();
+  for (const { role, acceptedAt, company } of rows) {
+    const parent =
+      company.parentCompanyId === null ? undefined : byCompany.get(company.parentCompanyId);
+    const standing = standingFromRow({
+      status: company.status,
+      archivedAt: company.archivedAt,
+      memberships: [{ role, acceptedAt }],
+      parentCompany:
+        parent === undefined
+          ? null
+          : {
+              ...parent.company,
+              // Une invitation non acceptée au principal n'ouvre aucun site.
+              memberships: parent.acceptedAt === null ? [] : [{ role: parent.role }],
+            },
+    });
+    if (standing !== null) {
+      standings.set(company.id, standing);
+    }
+  }
+  return standings;
+}
+
 /** Un site atteint par héritage seulement, tel que le sélecteur le liste. */
 export interface ReachableSite {
   readonly companyId: string;
@@ -163,7 +214,7 @@ export interface ReachableSite {
   readonly role: StandingRole;
   /**
    * Lit-elle factures, impayés et compte bancaire du site ? Oui pour le
-   * détenteur ou au `billing` du principal ({@link billingReadingRole}).
+   * détenteur ou au `billing` du principal (`readsBilling` du domaine).
    */
   readonly readsBilling: boolean;
 }
@@ -217,9 +268,14 @@ export async function readReachableSites(
     if (effective === null) {
       return [];
     }
-    const readsBilling = billingReadingRole(standing) !== null;
     return [
-      { companyId: row.id, name: companyDisplayName(row), via, role: effective, readsBilling },
+      {
+        companyId: row.id,
+        name: companyDisplayName(row),
+        via,
+        role: effective,
+        readsBilling: readsBilling(standing),
+      },
     ];
   });
 }

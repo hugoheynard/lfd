@@ -1,7 +1,7 @@
 # Le détenteur d'un compte principal entre dans ses sites
 
 > **État : bâti et en production** (lot S6 de [`sous-comptes.md`](sous-comptes.md)).
-> Décrit le code vérifié le 2026-12-18. Frontière de sécurité : le mur tenant
+> Décrit le code vérifié le 2026-12-25. Frontière de sécurité : le mur tenant
 > et la résolution d'accès. La part « commandes » est dans
 > [`commandes-des-sites.md`](commandes-des-sites.md).
 
@@ -22,6 +22,13 @@ Le **détenteur** du principal voit en plus, dans le site, ses factures, ses
 impayés et sa carte RIB (Hugo, 2026-10-23, Q1) ; un `admin` hérité, non. Ni
 l'un ni l'autre ne gère le RIB ni le mandat d'un site, ni ne fait un geste
 réservé au détenteur du site (transfert, second détenteur).
+
+Une personne du principal **aussi rattachée en direct** à un site n'y vaut
+jamais moins qu'au principal, plafonné à `admin` (Hugo, 2026-12-25) : le
+détenteur ou l'`admin` du principal ajouté en « commandes » à un site y est
+`admin`, et y lit donc les factures. Le rôle enregistré ne change pas : la règle
+se calcule à chaque lecture, et tombe avec le rattachement au principal. Le RIB
+et le mandat, eux, ne se gèrent que par le rôle enregistré dans le site.
 
 ```mermaid
 flowchart LR
@@ -80,6 +87,12 @@ rattachement garde son prix sans rien déclarer.
 **effectif** ; `canReadBilling` porte Q1, que le rôle ne peut pas dire (il vaut
 `admin` dans les deux cas). Les fiches sont lues en une requête par lot.
 
+`AccountView.companies` porte aussi le rôle **effectif** (`standingsAmongOwn`,
+sans requête de plus : le principal est dans la même liste), avec
+`canReadBilling` et `canManageBank`, jugés par `readsBilling` et `managesBank`
+de `company-standing.ts`. La fiche du client au back-office montre, elle, le rôle
+**enregistré**.
+
 ### La boutique
 
 - `ClientWorkspace` (`apps/lfc-ecommerce-frontend/src/app/client/client-workspace.service.ts`)
@@ -89,8 +102,8 @@ rattachement garde son prix sans rien déclarer.
 - Un site absent du `/me` suivant fait retomber l'espace sur la règle par
   défaut.
 - `ClientCompany.readsBilling` (par `canReadBilling` : factures, carte RIB) et
-  `ClientCompany.managesBank` (par le rôle : RIB et mandat jamais gérés depuis
-  un site) — `client/client-company.service.ts`.
+  `ClientCompany.managesBank` (par `canManageBank` : RIB et mandat jamais gérés
+  par héritage) — `client/client-company.service.ts`.
 
 ### Les courriels
 

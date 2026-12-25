@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { OperationImageLibrary } from "../../../operations/channels/media/operation-image-library.js";
 import {
   CatalogOperationsReader,
+  type OperationSelection,
   type SellableOperation,
 } from "../../domain/ports/catalog-operations.reader.js";
 import { withLibraryAlts } from "../operation-library-alts.js";
@@ -38,6 +39,13 @@ export class SnapshotCatalogOperationsReader extends CatalogOperationsReader {
     }
     const operations = await this.store.operations();
     return withLibraryAlts(this.library, sellableOperationsOf(operations.rows));
+  }
+
+  async sellableSelections(): Promise<readonly OperationSelection[]> {
+    if (!this.store.serves()) {
+      return this.base.sellableSelections();
+    }
+    return sellableOperationsOf((await this.store.operations()).rows);
   }
 
   async operationOnlySkus(): Promise<ReadonlySet<string>> {

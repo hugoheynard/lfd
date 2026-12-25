@@ -14,6 +14,8 @@ import { OrderRevisedElsewhereError } from "../../domain/errors/order-revision-e
 import { OrderRevisedEvent, type RevisionOrigin } from "../../domain/events/order-revised.event.js";
 import { AccountOrderRevaluation } from "../../../domain/ports/account-order-revaluation.js";
 import { DeliveryNoteFollowing } from "../../../domain/ports/delivery-note-following.js";
+import { NO_ORDER_GIFTS, OrderGiftRevising } from "../../../domain/ports/order-gifts.js";
+import { giftLineIn } from "../../../domain/value-objects/gift-line.js";
 import { OrderRevisionRepository } from "../../domain/ports/order-revision.repository.js";
 import { OrderRevising } from "./order-revising.service.js";
 import { OrderWorkshopRevision } from "./order-workshop-revision.js";
@@ -29,7 +31,7 @@ import { goesThroughWorkshop } from "../../../domain/value-objects/order-supply.
  * 🔴 L'appelant tient déjà le verrou `orders` (`revisions.lock`) et a rejugé
  * ses propres règles dessous. Ici, dans l'ordre : le guichet du fournil sous
  * le verrou de chaque journée touchée (une commande sur stock n'en a pas), la
- * nouvelle journée tenue (ou le stock), l'écriture conditionnée, la ligne
+ * nouvelle journée tenue (ou le stock), les cadeaux ajoutés, l'écriture conditionnée, la ligne
  * d'encaissement recalée (au compte), le BL prévu (après l'arrêt, plan A2),
  * puis les deux faits durables de M1.
  */
@@ -43,10 +45,13 @@ export class OrderRevisionRecording {
     private readonly deliveryNotes: DeliveryNoteFollowing,
     private readonly durable: DurablePublisher,
     private readonly clock: Clock,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly gifts: OrderGiftRevising = NO_ORDER_GIFTS,
   ) {}
 
   /**
    * @throws {OrderRevisedElsewhereError} l'écriture conditionnée n'a rien franchi.
+   * @throws {OrderGiftExhaustedError} les cadeaux ajoutés ne tiennent plus dans l'offre.
    * @throws les refus du guichet du fournil et de la journée tenue.
    */
   async record(
@@ -62,6 +67,7 @@ export class OrderRevisionRecording {
       ? await this.workshops.note(locked, revision, actor)
       : false;
     await this.revising.holdSupply(locked, revision, actor);
+    await this.holdAddedGifts(locked, revision);
     const now = this.clock.now();
     if (!(await this.revisions.save(revision, actor, now))) {
       // Sous le verrou, révision et règle venaient de passer : ne pas franchir
@@ -76,6 +82,18 @@ export class OrderRevisionRecording {
       await this.deliveryNotes.followRevision(revision.orderId);
     }
     await this.publish(revision, actor, origin);
+  }
+
+  /** Les cadeaux AJOUTÉS s'engagent sous le verrou de l'offre ; en rendre n'en prend aucun. */
+  private async holdAddedGifts(
+    locked: RevisableOrder,
+    revision: OrderRevisionToSave,
+  ): Promise<void> {
+    const after = giftLineIn(revision.state.lines);
+    const added = (after?.quantity ?? 0) - (giftLineIn(locked.lines)?.quantity ?? 0);
+    if (after !== null && added > 0) {
+      await this.gifts.holdAdded(after.offerId, added);
+    }
   }
 
   private async publish(

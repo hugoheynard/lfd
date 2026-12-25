@@ -238,6 +238,10 @@ function individualFacts(
  * est choisi, doit l'admettre ; inconnu, il ne l'écarte pas : le message
  * invite, il ne chiffre rien.
  *
+ * Elle se tait aussi quand une promotion déjà ouverte à l'invité lui fait
+ * concurrence au prix affiché ({@link rivalledForGuest}) : `promotions` porte
+ * donc TOUTES les promotions vivantes, pas les seules réservées aux inscrits.
+ *
  * Entre plusieurs : le plus fort pourcentage, puis un montant, puis un prix
  * posé (sans montant à dire) ; à égalité, le plus petit identifiant.
  * `undefined` : rien à dire.
@@ -250,6 +254,12 @@ export function signInOfferFor(
 ): { readonly effect: OfferEffect | null; readonly hours?: OfferHours } | undefined {
   const registered = individualFacts("registered", null);
   const guest = individualFacts("guest", null);
+  const guestPrices = promotions.filter(
+    (promotion) =>
+      promotion.fulfillment.kind === "displayed_price" &&
+      inForceAt(promotion, at) &&
+      admittingRankOf(promotion.audiences, guest) !== null,
+  );
   const offered = promotions
     .filter(
       (promotion) =>
@@ -258,7 +268,9 @@ export function signInOfferFor(
         admittingRankOf(promotion.audiences, registered) !== null &&
         admittingRankOf(promotion.audiences, guest) === null &&
         (fulfillment === null || fulfillmentAdmits(promotion.fulfillment, fulfillment)) &&
-        lines.some((line) => touches(promotion, line)),
+        lines.some(
+          (line) => touches(promotion, line) && !rivalledForGuest(promotion, line, guestPrices),
+        ),
     )
     .sort((left, right) => offerOrder(left) - offerOrder(right) || (left.id < right.id ? -1 : 1));
   const best = offered[0];
@@ -268,6 +280,24 @@ export function signInOfferFor(
   const hours = offerHoursAt(best, at);
   const effect = offerEffectOf(best.effect);
   return hours === null || hours === "silent" ? { effect } : { effect, hours };
+}
+
+/**
+ * **L'invité a-t-il déjà, sur cette ligne, un prix que l'offre concurrence au
+ * lieu de s'y ajouter ?** — au prix affiché, l'une cumulable et l'autre non :
+ * le client paie la plus avantageuse des deux, si bien que la valeur de
+ * l'offre n'est pas ce qu'il gagnerait en se connectant. On se tait plutôt que
+ * de promettre trop.
+ */
+function rivalledForGuest(
+  offer: LivePromotion,
+  line: OfferedLine,
+  guestPrices: readonly LivePromotion[],
+): boolean {
+  return (
+    offer.fulfillment.kind === "displayed_price" &&
+    guestPrices.some((held) => held.cumulative !== offer.cumulative && touches(held, line))
+  );
 }
 
 function touches(promotion: LivePromotion, line: OfferedLine): boolean {

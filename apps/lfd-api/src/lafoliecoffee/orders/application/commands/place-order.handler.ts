@@ -22,6 +22,7 @@ import { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";
 import { OrderIdempotencyStore } from "../../domain/ports/order-idempotency.store.js";
 import { LoyaltyVoucherQuoteReader } from "../../domain/ports/loyalty-voucher-quote.reader.js";
 import { LoyaltyVoucherRedemption } from "../../domain/ports/loyalty-voucher-redemption.js";
+import { NO_ORDER_GIFTS, OrderGifts } from "../../domain/ports/order-gifts.js";
 import { OrderReader } from "../../domain/ports/order.reader.js";
 import { OrderRepository, type PlacedOrder } from "../../domain/ports/order.repository.js";
 import { ensureOrderMember } from "../../domain/services/order-access.js";
@@ -38,6 +39,7 @@ import {
   NO_EXTERNAL_ORDER_NUMBER,
 } from "../../domain/ports/external-order-number-policy.js";
 import { takeExternalOrderNumber } from "../services/order-external-order-number.js";
+import { addProposedGift } from "../services/order-gift-composing.js";
 import { OrderIntake } from "../services/order-intake.service.js";
 import { OrderCardRetrieval } from "../../domain/ports/order-card-payments.js";
 import { orderCardSubject } from "../services/order-card-subject.js";
@@ -90,6 +92,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     private readonly recipients: OrderRecipientReader,
     // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
     private readonly externalOrderNumbers: ExternalOrderNumberPolicy = NO_EXTERNAL_ORDER_NUMBER,
+    private readonly gifts: OrderGifts = NO_ORDER_GIFTS,
   ) {}
 
   /**
@@ -162,7 +165,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     }
     // La boutique fermée à la clientèle, une journée avant son premier jour
     // commandable (2026-10-28), ou des CGV cochées qui ne sont plus
-    // en vigueur, refusent ici, avant tout calcul : la clé est rendue, et un
+    // en vigueur, un article hors de l'opération choisie pour les
+    // particuliers, refusent ici, avant tout calcul : la clé est rendue, et un
     // rejeu d'une commande déjà passée (plus haut) passe toujours — elle a été
     // prise quand la boutique était ouverte et ses CGV acceptées.
     await this.intake.admit(
@@ -170,6 +174,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
       { userId: command.actorUserId },
       payload.salesTerms,
       payload.requestedDeliveryDate,
+      payload.lines.map((line) => line.sku),
     );
 
     // Le bon se LIT ici, sans rien engager : sa valeur entre dans le total, donc
@@ -208,6 +213,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // Le délai d'annulation du réglage d'AUJOURD'HUI, celui que les CGV ont
     // rappelé : figé avant l'écriture (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);
+    // Après toutes les gardes : elles ont jugé ce que le client a demandé (C5).
+    await addProposedGift(this.gifts, order, payload, this.clock.now());
     // Le total vu, avant le règlement : aucune intention sans commande (T2).
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
 
@@ -296,6 +303,11 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
         // composition et l'écriture (lot O3, S5). Un refus ici annule
         // l'intention, plus bas.
         await this.drafting.holdSupply(order, payload.requestedDeliveryDate);
+        // L'offre cadeau, sous son verrou, avant toute autre ligne : elle refuse
+        // (409) si la place ou la quantité composée ne tient plus (C6).
+        if (order.gift !== null) {
+          await this.gifts.hold(order.gift, this.clock.now());
+        }
         if (voucherId !== null) {
           await this.vouchers.reserve(voucherId, actorUserId, this.clock.now());
         }

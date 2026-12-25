@@ -29,6 +29,8 @@ export function orderLineDataOf(line: OrderLineSnapshot): Prisma.OrderLineCreate
     // Scellé par la composition (`le-sur-mesure.md`, M1), `null`
     // compris : « on ne savait pas » ne devient pas « non » à l'écriture.
     madeToOrder: line.madeToOrder,
+    // La marque d'une ligne offerte ; `null` : le client l'a demandée.
+    giftOfferId: line.giftOfferId ?? null,
     productId: line.productId,
     categoryId: line.categoryId,
     basePriceMillicents: line.pricing?.basePriceMillicents ?? null,

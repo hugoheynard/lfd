@@ -1,0 +1,114 @@
+<!-- Le châssis de `/bienvenue` : une accroche d'encre sous la barre, puis des
+     bandes pleine largeur. Pas de `fold-page-layout` (écran du shell client). -->
+@if (operation(); as shown) {
+  <header class="hero" [class.photographed]="image()?.drawn === false">
+    @if (image(); as art) {
+      @if (!art.drawn) {
+        <!-- La photo remplit l'en-tête, sous le voile d'encre : un décor, le
+             titre dit déjà ce qu'elle montre. -->
+        <img
+          class="backdrop"
+          [src]="art.src"
+          [attr.srcset]="art.srcset || null"
+          sizes="100vw"
+          alt=""
+          [style.object-position]="art.position"
+        />
+        <span class="veil" aria-hidden="true"></span>
+      }
+    }
+    <div class="pitch">
+      <p class="kicker">{{ pickupWindow() }}</p>
+      <h1 class="screen-title">{{ name() }}</h1>
+      @if (lede() !== '') {
+        <p class="lede">{{ lede() }}</p>
+      }
+      @if (shown.state === 'announced') {
+        <app-operation-countdown [until]="shown.orderFrom" (reached)="refresh()" />
+      }
+      @if (canChooseDay()) {
+        <button
+          class="choose-day"
+          type="button"
+          data-test="operation-choose-day"
+          (click)="chooseDay()"
+        >
+          {{ bookable() ? c().booking.cta : c().chooseDay }}
+          <fold-icon name="arrow-right" size="sm" />
+        </button>
+      }
+      @if (showsProDoor()) {
+        <p class="pro">
+          {{ c().proLead }}
+          <button class="pro-sign-in" type="button" data-test="operation-pro" (click)="signIn()">
+            {{ c().proSignIn }}
+          </button>
+        </p>
+      }
+    </div>
+    @if (drawing(); as src) {
+      <img class="art" [appHouseMark]="src" [src]="src" alt="" />
+    }
+  </header>
+
+  @if (shown.state !== 'closed') {
+    @if (isGalette()) {
+      <app-gift-band [skus]="shown.skus" />
+    } @else {
+      <app-gift-notice class="notice" scope="selection" [skus]="shown.skus" />
+    }
+  }
+
+  @if (bookable()) {
+    <app-galette-booking
+      [items]="galettes()"
+      [open]="canChooseDay()"
+      [pickupFrom]="shown.pickupFrom"
+      [pickupUntil]="shown.pickupUntil"
+    />
+    @if (extras().length > 0) {
+      <app-galette-extras [items]="extras()" [open]="canChooseDay()" />
+    }
+  } @else {
+    <section class="band items">
+      <h2 class="band-title">{{ c().itemsTitle }}</h2>
+      <app-shelf-grid class="pieces" [products]="items()" (opened)="openPiece($event)" />
+    </section>
+  }
+
+  @if (houses().length > 0) {
+    <section class="band houses">
+      <h2 class="band-title">{{ c().pickup.title }}</h2>
+      <p class="houses-lead">{{ c().pickup.lead }}</p>
+      <ul class="house-list">
+        @for (house of houses(); track house.id) {
+          <li class="house">
+            <h3 class="house-name">{{ house.name }}</h3>
+            <span>{{ house.street }}</span>
+            <span>{{ house.town }}</span>
+            @if (house.hours; as hours) {
+              <strong>{{ hours }}</strong>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <app-piece-sheet-host />
+} @else {
+  <div class="band state">
+    @switch (status()) {
+      @case ('failed') {
+        <fold-empty-state tone="alert" [title]="c().failed.title">
+          <button foldButton type="button" (click)="retry()">{{ c().failed.retry }}</button>
+        </fold-empty-state>
+      }
+      @case ('ready') {
+        <fold-empty-state [title]="c().missing.title" [subtitle]="c().missing.subtitle" />
+      }
+      @default {
+        <fold-loading [message]="c().loading" />
+      }
+    }
+  </div>
+}

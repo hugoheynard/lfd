@@ -85,6 +85,16 @@ Paris par la même fonction. Aucun `T00:00Z` interpolé : `lint:business-day`
 étend ses `SCAN_ROOTS` à `src/pim/operations`, `src/lafoliecoffee/catalog` et à l'écran
 du PIM, au lot 1.
 
+**Une opération peut être sans fin** (Hugo, 2026-12-25). `orderUntil` et
+`pickupUntil` valent alors `NULL`, **toutes les deux** : l'agrégat refuse l'une sans
+l'autre (`operations.half_ended`), et un `CHECK` le tient en base
+(`catalog_operations_ends_whole_or_never`). Elle reste ouverte jusqu'à ce que
+l'équipe lui donne une fin, la masque ou l'archive. La boutique ne montre alors ni
+clôture ni décompte, et dit le retrait « à partir du … ». Le flux de l'agence web
+sert `null` dans les deux champs. ⚠️ **Avant de revenir à un code antérieur**,
+donner une fin à chaque opération sans fin, archivées comprises : l'ancien code lit ces
+colonnes comme toujours remplies, et le rayon tomberait en erreur.
+
 L'état n'est **jamais stocké** : il se calcule à l'horloge du serveur (`Clock`).
 
 ```mermaid

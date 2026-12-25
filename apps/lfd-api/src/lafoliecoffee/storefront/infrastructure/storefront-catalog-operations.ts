@@ -43,7 +43,7 @@ export function storefrontOperationsOf(
         state: stateOf(dated, effective.isHidden || effective.audience === "none", now),
         announceFrom: facts.announceFrom.toISOString(),
         orderFrom: opensAt(dated).toISOString(),
-        orderUntil: effective.orderUntil.toISOString(),
+        orderUntil: effective.orderUntil?.toISOString() ?? null,
         pickupFrom: facts.pickupFrom,
         pickupUntil: facts.pickupUntil,
       };

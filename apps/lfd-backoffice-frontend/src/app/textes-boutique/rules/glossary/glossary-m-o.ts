@@ -136,6 +136,7 @@ export const GLOSSARY_M_O: Readonly<Record<string, string>> = {
   operationPickup: 'Opération — retrait',
   operationPickupDay: 'Opération — jour de retrait',
   operationPickupFrom: 'Opération — le produit se retire à partir du',
+  operationPickupOpen: 'Opération — retrait sans dernier jour',
   operationPickupSpan: 'Opération — période de retrait',
   operationPickupWindow: 'Opération — retrait, dans l’encart',
   optionalNote: 'Facultatif — note',
@@ -170,4 +171,5 @@ export const GLOSSARY_M_O: Readonly<Record<string, string>> = {
   offMenuHidden: 'Carte d’un site — hors carte, masqué',
   offMenuLocked: 'Carte d’un site — hors carte, verrouillé',
   openMenu: 'Mes sites — régler la carte',
+  outsideOperation: 'Panier — article hors de l’opération vendue seule',
 };

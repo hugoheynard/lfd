@@ -81,6 +81,8 @@ export class PrismaCustomerVolumeReader extends CustomerVolumeReader {
       by: ["sku"],
       where: {
         sku: { in: [...skus] },
+        // Une pièce offerte n'approche d'aucun palier (`plan-cadeaux-de-commande.md`, C7).
+        giftOfferId: null,
         order: {
           status: { in: [...COUNTED_STATUSES] },
           ...SOLD_ONCE,

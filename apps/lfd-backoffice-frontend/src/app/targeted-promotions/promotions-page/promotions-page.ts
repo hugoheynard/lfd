@@ -31,8 +31,16 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { CounterFicheAudienceCard } from '../counter-fiche-audience-card/counter-fiche-audience-card';
-import { STATE_LABEL, STATE_VARIANT, summaryPhrase, windowPhrase } from '../promotion-format';
+import { namesCompanies, viewBrief, type PromotionBrief } from '../promotion-brief';
+import { PromotionBriefPanel } from '../promotion-brief-panel/promotion-brief-panel';
+import { STATE_LABEL, STATE_VARIANT } from '../promotion-format';
 import { PromotionsService } from '../promotions.service';
+
+/** Une carte de la liste. */
+interface PromotionCard {
+  readonly promotion: PromotionView;
+  readonly brief: PromotionBrief;
+}
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -79,6 +87,7 @@ const TAB_KEYS: readonly PromotionsTab[] = ['active', 'scheduled', 'paused', 'cl
     FoldPageLayoutComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    PromotionBriefPanel,
     RouterLink,
   ],
   templateUrl: './promotions-page.html',
@@ -95,6 +104,7 @@ export class PromotionsPage {
   private readonly view = signal<PromotionListView | null>(null);
   protected readonly pickupNames = signal<ReadonlyMap<string, string>>(new Map());
   private readonly zoneNames = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly companyNames = signal<ReadonlyMap<string, string>>(new Map());
   protected readonly tab = signal<PromotionsTab>('active');
 
   /** La carte « Fiches du comptoir » : un réglage de `b2b_pricing`, pas de `lfc_site_settings`. */
@@ -106,7 +116,18 @@ export class PromotionsPage {
   protected readonly tabs = computed<readonly FoldTabItem<PromotionsTab>[]>(() =>
     TAB_KEYS.map((key) => ({ key, label: TAB_LABELS[key], badge: this.inTab(key).length })),
   );
-  protected readonly shown = computed(() => this.inTab(this.tab()));
+  /** Les promotions de l'onglet, chacune avec ce qu'on en lit d'un coup d'œil. */
+  protected readonly shown = computed(() => {
+    const names = {
+      pickups: this.pickupNames(),
+      zones: this.zoneNames(),
+      companies: this.companyNames(),
+    };
+    return this.inTab(this.tab()).map((promotion): PromotionCard => ({
+      promotion,
+      brief: viewBrief(promotion, names),
+    }));
+  });
   protected readonly pointName = computed(() => {
     const id = this.pickupId();
     return id === undefined ? null : (this.pickupNames().get(id) ?? id);
@@ -114,10 +135,6 @@ export class PromotionsPage {
 
   protected readonly stateLabel = (view: PromotionView): string => STATE_LABEL[view.state];
   protected readonly stateVariant = (view: PromotionView) => STATE_VARIANT[view.state];
-  protected readonly summary = (view: PromotionView): string =>
-    summaryPhrase(view, this.pickupNames(), this.zoneNames());
-  protected readonly window = (view: PromotionView): string =>
-    windowPhrase(view.validFrom, view.validTo);
 
   constructor() {
     // Le point vient de l'URL : relire quand il change, y compris au premier passage.
@@ -143,8 +160,16 @@ export class PromotionsPage {
       this.pickupNames.set(names);
       this.zoneNames.set(zones);
       this.state.set('ready');
+      await this.loadCompanyNames(view.promotions);
     } catch {
       this.state.set('error');
+    }
+  }
+
+  /** Lus seulement si une promotion les nomme : la liste des comptes est longue. */
+  private async loadCompanyNames(promotions: readonly PromotionView[]): Promise<void> {
+    if (promotions.some((promotion) => namesCompanies(promotion.audiences))) {
+      this.companyNames.set(await this.api.companyNames());
     }
   }
 

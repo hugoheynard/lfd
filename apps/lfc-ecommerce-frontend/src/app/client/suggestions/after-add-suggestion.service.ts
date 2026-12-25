@@ -12,6 +12,7 @@ import { StaffCartSuggestion } from '../cart/staff-cart-suggestion.service';
 import { ClientContext } from '../client-context.service';
 import { contextKeyed, type ContextKey } from '../context-keyed/context-keyed';
 import { OrderContextStore } from '../order-context.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { suggestionOrigin } from './suggestion-origin';
 import { cartSkus, suggestionTarget } from './suggestion-target';
 
@@ -49,6 +50,8 @@ export class AfterAddSuggestion {
   private readonly auth = inject(AuthFacade);
   private readonly context = inject(ClientContext);
   private readonly order = inject(OrderContextStore);
+  /** Une opération montrée seule : une suggestion proposerait un article refusé. */
+  private readonly opening = inject(OrderOpeningStore);
   private readonly store = inject(CartStore);
   private readonly entries = inject(CartEntries);
   private readonly cartPick = inject(StaffCartSuggestion);
@@ -107,7 +110,7 @@ export class AfterAddSuggestion {
 
   private answer(entry: CartEntry): void {
     this.offer.set(null);
-    if (this.cartPick.isOpen()) {
+    if (this.cartPick.isOpen() || this.opening.publicOperationPath() !== null) {
       return;
     }
     // Reconnu, son espace attendu avant de demander ; visiteur, la route publique.

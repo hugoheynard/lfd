@@ -78,7 +78,11 @@ points » ou « toutes les zones »), puis la plus avantageuse.
 Une promotion **cochée « Cumulable »** s'enchaîne avec les autres cumulables :
 20 % puis 15 % du reste font −32 %, jamais −35 %. La meilleure des deux
 formules (la non cumulable seule, ou la chaîne des cumulables) l'emporte pour
-le client. Au panier, une commande peut ainsi porter **jusqu'à cinq remises**,
+le client. Une promotion **décochée** peut donc en remplacer une générale
+cochée sur quelques articles, au prix affiché : −20 % coché sur tout et −30 %
+décoché sur les bûches donnent −30 % sur les bûches, pas −44 %. Elle ne sait que
+baisser le prix, et se compare à **toutes les cochées réunies**. Deux promotions
+décochées qui se disputent un article restent refusées. Au panier, une commande peut ainsi porter **jusqu'à cinq remises**,
 chacune avec sa ligne sur le bon, la facture et l'e-mail.
 
 ```mermaid
@@ -309,13 +313,13 @@ dresse les paires candidates, à confronter ensuite au public et à la portée
 
 ```sql
 -- Lecture seule : paires de promotions de ligne vivantes dont au moins une
--- s'étend au poids, aux fenêtres qui se recouvrent, pas toutes deux cumulables.
+-- s'étend au poids, aux fenêtres qui se recouvrent, aucune des deux cumulable.
 SELECT a.id, a.internal_name, b.id, b.internal_name
 FROM public.promotions a
 JOIN public.promotions b ON a.id < b.id
 WHERE a.application_point = 'line' AND b.application_point = 'line'
   AND a.archived_at IS NULL AND b.archived_at IS NULL
-  AND NOT (a.cumulative AND b.cumulative)
+  AND NOT (a.cumulative OR b.cumulative)
   AND a.valid_from < COALESCE(b.valid_to, 'infinity')
   AND b.valid_from < COALESCE(a.valid_to, 'infinity')
   AND (
@@ -371,7 +375,12 @@ l'ancien chemin qu'elle comparait, 2026-10-30).
 | Portée vide, fenêtre inversée, texte vide, effet hors bornes                              | `PromotionScopeIncludesNothingError`, `PromotionReversedWindowError`, `PromotionBlankTextError`, `PromotionInvalidEffectError`                   |
 
 Le refus de chevauchement ne s'applique pas entre deux promotions
-**cumulables**, ni au point ligne ni au panier. Le plafond de cinq est jugé
+**cumulables**, ni au point ligne ni au panier. **Au point ligne**, il ne
+s'applique pas non plus entre une cumulable et une non cumulable
+(`cumulationSettles`, `domain/promotion-overlap.ts`) : le moteur garde le prix le
+plus bas entre la non cumulable et la chaîne (§ 2.11). Il reste entre deux non
+cumulables — la plus précise gagnerait, même moins avantageuse — et, au panier,
+entre une cumulable et une non cumulable. Le plafond de cinq est jugé
 **à la pose**, deux à deux avec la candidate (publics, acheminements,
 fenêtres) ; à la caisse, au-delà de cinq, les cinq premières dans l'ordre sont
 gardées et les autres écartées et journalisées par `BasketPromotions` — le
@@ -455,8 +464,14 @@ son point : le droit des prix s'accorde à l'écran (`/admin/staff-roles`).
 Depuis le 2026-10-31 (décision de Hugo : « un seul layout avec les champs »),
 une promotion n'a plus qu'**une page**, `promotions-ciblees/:id`
 (`targeted-promotions/promotion-page/`) : ses champs directement éditables,
-puis « Où en est-elle ? » (état, pause, reprise, archivage). Un résumé en une
-phrase, en tête, suit la saisie (`apps/lfd-backoffice-frontend/src/app/targeted-promotions/promotion-summary.ts`). Lue sous
+puis « Où en est-elle ? » (état, pause, reprise, archivage). À gauche,
+**la promotion en bref** suit la saisie : la remise en grand, puis pour qui, sur
+quoi, où, quand et à quelle condition
+(`apps/lfd-backoffice-frontend/src/app/targeted-promotions/promotion-brief.ts`).
+La carte de la liste montre la même, avec « S'ajoute aux autres » quand la case
+est cochée ; au-delà de trois, articles et sociétés se comptent, et une société
+ne se montre jamais par son identifiant. Les traductions d'un texte client se
+replient sous lui. Lue sous
 `b2b_pricing:read` ou `lfc_site_settings:read` ; sans `b2b_pricing:write`,
 avant la bascule de la source ou une fois archivée, les mêmes champs sont
 désactivés et rien ne s'enregistre. `nouvelle` (même composant) est gardée par
@@ -533,6 +548,9 @@ remonte après la valeur) :
      **et** ses « Sauf » ;
    - **« Articles à part »** : les règles produit/déclinaison qu'aucune ligne
      ne range (inclus / exclus), hors catalogue compris ;
+   - en **« Seulement… »**, la carte commence par **« Choisir des articles »**
+     (recherche par nom ou référence), puis « Ou des familles entières » ; les
+     exclus à part ne s'y montrent que s'il y en a ;
    - une famille à **contre-sens** du mode (parente exclue, sous-famille
      incluse…) s'affiche en alerte avec « Retirer », jamais réécrite.
 
@@ -1130,6 +1148,16 @@ statique : elle demanderait un analyseur de types.
 ---
 
 ## Limites connues et reste à faire
+
+- **Bûches pros** (en production depuis le 2026-12-25) : 30 % décochée, sur quatre
+  déclinaisons. Elle remplace les 20 % de la remise de base.
+- **Galettes et cidre** (2026-12-25) : exclus de la remise de base, donc plein tarif
+  pour les particuliers inscrits ; une promotion à part, décochée, rend 20 % aux pros.
+  Les deux réglages vont ensemble : retirer l'un sans l'autre change le prix des pros.
+- **L'offre de connexion se tait** quand l'invité a déjà, sur toutes les lignes
+  touchées, un prix affiché qui lui fait concurrence (l'une cumulable, l'autre
+  non) : `rivalledForGuest`, `domain/promotion-offers.ts`. Sous-annonce, jamais
+  sur-annonce.
 
 - **La règle de portée vit en une seule copie** (2026-10-31) :
   `packages/contracts/backoffice/src/promotion-scope.ts`, importée par le sous-chemin

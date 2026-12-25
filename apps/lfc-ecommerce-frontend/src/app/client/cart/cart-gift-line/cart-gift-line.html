@@ -1,0 +1,16 @@
+@if (picture(); as image) {
+  <img
+    class="picture"
+    [src]="image.src"
+    [attr.srcset]="image.srcset === '' ? null : image.srcset"
+    sizes="48px"
+    alt=""
+    [style.object-position]="image.position"
+    decoding="async"
+  />
+} @else {
+  <fold-icon class="mark" name="gift" />
+}
+<span class="name">{{ gift().name }}</span>
+<span class="quantity">× {{ gift().quantity }}</span>
+<span class="offered">{{ t().cart.giftOffered }}</span>

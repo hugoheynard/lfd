@@ -1,0 +1,50 @@
+@if (houses().length > 0) {
+  <fieldset class="field">
+    <legend>{{ c().booking.house }}</legend>
+    <div class="options">
+      @for (place of houses(); track place.id) {
+        <label class="option">
+          <input
+            type="radio"
+            name="galette-house"
+            [value]="place.id"
+            [checked]="place.id === houseId()"
+            [disabled]="!open()"
+            (change)="pickHouse(place.id)"
+          />
+          <span>{{ place.name }}</span>
+        </label>
+      }
+    </div>
+    @if (open()) {
+      <div class="when">
+        <fold-listbox
+          data-test="booking-day"
+          size="lg"
+          [label]="c().booking.day"
+          [placeholder]="c().booking.pick"
+          [options]="dayOptions()"
+          [value]="day()"
+          [disabled]="dayOptions().length === 0"
+          (selectionChange)="pickDay($event)"
+        />
+        <fold-listbox
+          data-test="booking-slot"
+          size="lg"
+          [label]="c().booking.slot"
+          [placeholder]="c().booking.pick"
+          [options]="slotOptions()"
+          [value]="time()"
+          [disabled]="day() === null || loading() || noSlot()"
+          (selectionChange)="pickTime($event)"
+        />
+      </div>
+      @if (hurry(); as line) {
+        <p class="hurry" data-test="booking-hurry">{{ line }}</p>
+      }
+      @if (noSlot()) {
+        <p class="none" role="status">{{ c().booking.noSlot }}</p>
+      }
+    }
+  </fieldset>
+}

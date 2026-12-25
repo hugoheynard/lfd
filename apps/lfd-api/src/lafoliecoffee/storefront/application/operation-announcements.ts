@@ -95,7 +95,7 @@ function inherited(
       key: operation.key,
       state: operation.state,
       orderFrom: operation.orderFrom.toISOString(),
-      orderUntil: operation.orderUntil.toISOString(),
+      orderUntil: operation.orderUntil?.toISOString() ?? null,
       pickupFrom: operation.pickupFrom,
       pickupUntil: operation.pickupUntil,
     },

@@ -22,6 +22,7 @@ import {
   workspaceDouble,
   type WorkspaceDouble,
 } from '../client-workspace.fixture';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { CartStore } from './cart.store';
 import { ShopCartSync } from './shop-cart-sync.service';
 
@@ -123,6 +124,33 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+/**
+ * Une opération seule pour les particuliers : le catalogue ne connaît plus le
+ * croissant ni la viande au poids, le serveur doit quand même les garder.
+ */
+describe('ShopCartSync — une opération montrée seule', () => {
+  it('écrit les lignes cachées, et l’unité de celles du visiteur', () => {
+    const { cart, http, recognised } = boot(MAISON_A, false);
+    TestBed.inject(OrderOpeningStore).receive({
+      ordersOpenToB2b: true,
+      ordersOpenToB2c: true,
+      b2cOperationKey: 'galette-2027',
+    });
+    cart.setQuantity('INCONNU-G', 300, HIER, 'weight');
+    cart.setQuantity('GAL-4', 1, HIER, 'piece');
+    recognised.set(true);
+    wake();
+
+    serverHolds(http, MAISON_A, null);
+
+    const [write] = writes(http);
+    expect(write === undefined ? [] : linesOf(write)).toEqual([
+      expect.objectContaining({ sku: 'GAL-4', quantity: 1 }),
+      expect.objectContaining({ sku: 'INCONNU-G', quantity: 300, saleUnit: 'weight' }),
+    ]);
+  });
 });
 
 describe('ShopCartSync — la fusion', () => {

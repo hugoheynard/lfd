@@ -1,7 +1,8 @@
 /** Une plage de jours de retrait `AAAA-MM-JJ`, bornes comprises. */
 export interface PickupDayRange {
   readonly from: string;
-  readonly until: string;
+  /** `null` : sans dernier jour. */
+  readonly until: string | null;
 }
 
 /**
@@ -44,5 +45,5 @@ export function firstPickupDay(
 }
 
 function within(day: string, range: PickupDayRange): boolean {
-  return range.from <= day && day <= range.until;
+  return range.from <= day && (range.until === null || day <= range.until);
 }

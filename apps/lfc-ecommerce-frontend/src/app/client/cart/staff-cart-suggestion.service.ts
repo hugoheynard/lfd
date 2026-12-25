@@ -9,6 +9,7 @@ import { ProductAudience } from '../audience/product-audience.service';
 import { ClientCompany } from '../client-company.service';
 import { ClientWorkspace } from '../client-workspace.service';
 import { OrderContextStore } from '../order-context.store';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { suggestionOrigin } from '../suggestions/suggestion-origin';
 import { cartSkus, suggestionTarget } from '../suggestions/suggestion-target';
 import { CartStore } from './cart.store';
@@ -60,6 +61,8 @@ export class StaffCartSuggestion {
   private readonly auth = inject(AuthFacade);
   private readonly workspace = inject(ClientWorkspace);
   private readonly order = inject(OrderContextStore);
+  /** Une opération montrée seule : une suggestion proposerait un article refusé. */
+  private readonly opening = inject(OrderOpeningStore);
   private readonly store = inject(CartStore);
   private readonly audience = inject(ProductAudience);
   private readonly cart = inject(ClientCart);
@@ -76,13 +79,16 @@ export class StaffCartSuggestion {
 
   /** Ce que le panier montre, le décidé d'abord — jamais un article qu'il contient déjà. */
   readonly shown = computed(() => {
+    if (this.opening.publicOperationPath() !== null) {
+      return [];
+    }
     const quantities = this.store.quantities();
     return this.served().filter((view) => (quantities[view.sku] ?? 0) === 0);
   });
 
   /** La demande à faire, ou `null` : panier fermé, SSR, ou espace pas encore connu. */
   private readonly request = computed<SuggestionRequest | null>(() => {
-    if (!this.browser || this.openings() === 0) {
+    if (!this.browser || this.openings() === 0 || this.opening.publicOperationPath() !== null) {
       return null;
     }
     const authenticated = this.auth.isAuthenticated();

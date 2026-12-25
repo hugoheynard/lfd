@@ -65,6 +65,11 @@ function shortDay(day: string): string {
       );
 }
 
+/** « du 15 nov. au 21 déc. », ou « dès le 15 nov. » sans fin. */
+function span(from: string, until: string | null, format: (value: string) => string): string {
+  return until === null ? `dès le ${format(from)}` : `du ${format(from)} au ${format(until)}`;
+}
+
 /**
  * La ligne d'une opération dans le choix : son nom, son état, ses dates —
  * « Noël 2026 — Commandes ouvertes · commandes du 15 nov. au 21 déc., retrait
@@ -73,8 +78,8 @@ function shortDay(day: string): string {
 export function operationOptionLabel(operation: StorefrontCatalogOperation): string {
   return (
     `${operation.name.fr} — ${OPERATION_STATE_LABELS[operation.state]} · ` +
-    `commandes du ${shortInstant(operation.orderFrom)} au ${shortInstant(operation.orderUntil)}, ` +
-    `retrait du ${shortDay(operation.pickupFrom)} au ${shortDay(operation.pickupUntil)}`
+    `commandes ${span(operation.orderFrom, operation.orderUntil, shortInstant)}, ` +
+    `retrait ${span(operation.pickupFrom, operation.pickupUntil, shortDay)}`
   );
 }
 
@@ -117,7 +122,7 @@ export function isOperationShown(
  * La pastille que la boutique calculera, à `now` : « Dès le 15 nov. »
  * (annoncée — et en préparation, qui l'annoncera ainsi), « J‑18 » (ouverte,
  * jours calendaires de Paris jusqu'à la clôture), « Dernier jour »,
- * « Commandes closes » ; `null` quand l'annonce ne s'affiche pas.
+ * « Commandes closes » ; `null` pour une ouverte sans fin, et quand l'annonce ne s'affiche pas.
  */
 export function inheritedBadge(operation: StorefrontCatalogOperation, now: Date): string | null {
   switch (operation.state) {
@@ -127,6 +132,9 @@ export function inheritedBadge(operation: StorefrontCatalogOperation, now: Date)
     case 'closed':
       return 'Commandes closes';
     case 'open': {
+      if (operation.orderUntil === null) {
+        return null;
+      }
       const until = new Date(operation.orderUntil);
       if (Number.isNaN(until.getTime())) {
         return null;

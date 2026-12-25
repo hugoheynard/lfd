@@ -9,13 +9,15 @@ import { OPEN_LOYALTY } from '../client-loyalty.fixture';
 import { ClientLoyalty } from '../client-loyalty.service';
 
 import { hydrateWith, TEST_CATALOGUE } from '../shop/shop-catalogue.fixture';
+import { ClientAudience } from '../client-audience.service';
+import { OrderOpeningStore } from '../shop/order-opening.store';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
 import { ClientCart } from '../cart/client-cart.service';
 import { AccountService } from '../../account/account.service';
 import { provideRecognised } from '../client-orders.fixture';
 import { ClientOrderHistory } from '../mes-commandes/client-order-history.service';
 import { LIVE_PICKUP } from '../mes-commandes/order-view.fixture';
-import { ClientNav } from './client-nav.service';
+import { ClientNav, newOrderRoute } from './client-nav.service';
 import { ManageableSites } from '../site-menu/manageable-sites';
 import { provideWorkspace, workspaceDouble } from '../client-workspace.fixture';
 import { TOMMEUSES } from '../mon-compte/account.fixture';
@@ -139,6 +141,27 @@ describe('Les destinations du menu', () => {
 
     await TestBed.inject(Router).navigateByUrl('/boutique');
     expect(nav.current()).toBe('/boutique');
+  });
+
+  it('mène à la page de l’opération quand elle est montrée seule', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(ROUTES),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRecognised(),
+        { provide: ClientAudience, useValue: { current: signal('b2c') } },
+      ],
+    });
+    const nav = TestBed.inject(ClientNav);
+    TestBed.inject(OrderOpeningStore).receive({
+      ordersOpenToB2b: true,
+      ordersOpenToB2c: true,
+      b2cOperationKey: 'galette-2027',
+    });
+    expect(nav.items().find((i) => i.id === 'shop')?.route).toBe('/galette-des-rois');
+    expect(newOrderRoute(nav.items())).toBe('/galette-des-rois');
   });
 
   it('toutes les destinations ont leur écran', () => {

@@ -194,6 +194,48 @@ describe("signInOfferFor — ce qu'une connexion ouvrirait à un invité", () =>
     expect(signInOfferFor([everyone, individuals], ASKED_AT, [LINE_OF_PAIN], null)).toBeUndefined();
   });
 
+  describe("face à un prix affiché que l'invité a déjà", () => {
+    const forAll = livePromotion({ id: "tous", cumulative: true });
+
+    it("se tait quand les deux se concurrencent : la valeur n'est pas le gain", () => {
+      expect(signInOfferFor([forAll, INSCRITS], ASKED_AT, [LINE_OF_PAIN], null)).toBeUndefined();
+      const cumulative = { ...INSCRITS, cumulative: true };
+      const single = { ...forAll, cumulative: false };
+      expect(signInOfferFor([single, cumulative], ASKED_AT, [LINE_OF_PAIN], null)).toBeUndefined();
+    });
+
+    it("se dit quand les deux s'enchaînent", () => {
+      const cumulative = { ...INSCRITS, cumulative: true };
+      expect(signInOfferFor([forAll, cumulative], ASKED_AT, [LINE_OF_PAIN], null)).toBeDefined();
+    });
+
+    it("se dit si une autre ligne n'a pas de concurrente, ou si celle-ci est close", () => {
+      const onlyBread = {
+        ...forAll,
+        scope: {
+          mode: "only" as const,
+          rules: [
+            { target: "variant" as const, targetId: "PAIN-1", eligible: true, targetRank: null },
+          ],
+        },
+      };
+      const other = { ...LINE_OF_PAIN, article: { ...PAIN, sku: "PAIN-2" } };
+      expect(signInOfferFor([onlyBread, INSCRITS], ASKED_AT, [LINE_OF_PAIN, other], null)).toEqual({
+        effect: { kind: "percent", basisPoints: 2_000 },
+      });
+      const closed = { ...forAll, validFrom: new Date(0), validTo: LIVE_FROM };
+      expect(signInOfferFor([closed, INSCRITS], ASKED_AT, [LINE_OF_PAIN], null)).toBeDefined();
+    });
+
+    it("une remise de panier n'est pas concurrencée par un prix affiché", () => {
+      const basket = {
+        ...INSCRITS,
+        fulfillment: { kind: "basket" as const, pickup: "all" as const, delivery: "all" as const },
+      };
+      expect(signInOfferFor([forAll, basket], ASKED_AT, [LINE_OF_PAIN], null)).toBeDefined();
+    });
+  });
+
   it("ne dit rien quand la portée ne touche aucune ligne", () => {
     const elsewhere = {
       ...INSCRITS,

@@ -1,0 +1,26 @@
+<fold-input
+  [label]="label()"
+  [hint]="hint()"
+  [value]="text().fr"
+  [disabled]="disabled()"
+  (valueChange)="patch({ fr: $event })"
+/>
+<fold-disclosure [(open)]="open">
+  <span summary class="summary">Traductions</span>
+  <div class="pair">
+    <fold-input
+      label="En anglais"
+      hint="Vide : le français."
+      [value]="text().en"
+      [disabled]="disabled()"
+      (valueChange)="patch({ en: $event })"
+    />
+    <fold-input
+      label="En italien"
+      hint="Vide : le français."
+      [value]="text().it"
+      [disabled]="disabled()"
+      (valueChange)="patch({ it: $event })"
+    />
+  </div>
+</fold-disclosure>

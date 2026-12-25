@@ -76,6 +76,16 @@ describe("les opérations du rayon sur l'instantané (lot M2)", () => {
     expect(warm[0]?.image?.alt).toBe("alt https://img/noel.webp");
   });
 
+  it("les sélections seules : mêmes articles, jamais la médiathèque", async () => {
+    const { base, moduleRef, library } = await setup();
+    base.operations = [operation("noel", { imageUrl: "https://img/noel.webp" })];
+    const reader = moduleRef.get(SnapshotCatalogOperationsReader);
+    const selections = await inQuote(() => reader.sellableSelections());
+    await onScreen(() => reader.sellableSelections());
+    expect(selections.map((op) => [op.key, op.skus])).toEqual([["noel", ["OP-1"]]]);
+    expect(library.asked).toEqual([]);
+  });
+
   it("hors de la portée, les opérations sont relues en base comme avant", async () => {
     const { base, moduleRef } = await setup();
     const reader = moduleRef.get(SnapshotCatalogOperationsReader);

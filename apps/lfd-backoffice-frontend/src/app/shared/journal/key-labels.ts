@@ -313,6 +313,12 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   openToB2c: 'Ouverte aux particuliers',
   options: 'Options',
   order: 'Ordre',
+  // L'opération qui ouvre droit à un cadeau (`order_gift_offer.*`), par sa clé.
+  operationKey: 'Opération',
+  itemSku: 'Article offert',
+  rule: 'Combien par commande',
+  orderLimit: 'Nombre de commandes servies au plus',
+  maxGifts: 'Nombre de cadeaux au plus',
   orderCount: 'Bons',
   ordersOpenToB2b: 'Commandes ouvertes aux professionnels',
   ordersOpenToB2c: 'Commandes ouvertes aux particuliers',

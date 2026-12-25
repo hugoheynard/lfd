@@ -19,6 +19,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
+  FoldAsideLayoutComponent,
   FoldBackLinkComponent,
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -50,6 +51,8 @@ import {
   type ScopeArticle,
 } from '../catalogue-choices';
 import { PromotionAudienceTree } from '../promotion-audience-tree/promotion-audience-tree';
+import { PromotionBriefPanel } from '../promotion-brief-panel/promotion-brief-panel';
+import { PromotionLabelFieldset } from '../promotion-label-fieldset/promotion-label-fieldset';
 import { PromotionHoursFieldset } from '../promotion-hours-fieldset/promotion-hours-fieldset';
 import { PromotionDecimalsCallout } from '../promotion-decimals-callout/promotion-decimals-callout';
 import { PromotionTileTextFieldset } from '../promotion-tile-text-fieldset/promotion-tile-text-fieldset';
@@ -71,7 +74,7 @@ import {
   type PromotionScopeRuleDraft,
 } from '../promotion-draft';
 import { STATE_LABEL, STATE_VARIANT, originPhrase } from '../promotion-format';
-import { draftSummary } from '../promotion-summary';
+import { draftBrief, namesCompanies } from '../promotion-brief';
 import { PromotionsService } from '../promotions.service';
 import {
   EFFECT_LABEL,
@@ -117,7 +120,7 @@ const NO_CHOICES: CatalogueChoices = { category: [], product: [], variant: [] };
  * baisser le prix des articles, ou remise sur le panier. Les cartes qui
  * suivent ne montrent que ce qui a du sens pour ce genre — quoi, pour qui,
  * comment le client la reçoit, sur quoi, quand — puis son état, ses gestes.
- * Un résumé en une phrase, en tête, suit la saisie.
+ * La promotion en bref, à côté des cartes, suit la saisie.
  *
  * Sans `id`, elle pose ; avec, elle révise (le motif part au journal). Sans
  * `b2b_pricing:write`, avant la bascule de la source, ou une fois archivée,
@@ -135,6 +138,7 @@ export const DECIMALS_DEBOUNCE_MS = 400;
   selector: 'app-promotion-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldAsideLayoutComponent,
     FoldBackLinkComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
@@ -153,7 +157,9 @@ export const DECIMALS_DEBOUNCE_MS = 400;
     FoldTextareaComponent,
     FoldViewToggleComponent,
     PromotionAudienceTree,
+    PromotionBriefPanel,
     PromotionHoursFieldset,
+    PromotionLabelFieldset,
     PromotionTileTextFieldset,
     RouterLink,
   ],
@@ -247,8 +253,20 @@ export class PromotionPage {
   protected readonly title = computed(() =>
     this.isNew() ? 'Nouvelle promotion' : (this.promotion()?.internalName ?? 'Promotion'),
   );
-  protected readonly summary = computed(() =>
-    draftSummary(this.draft(), this.names(), this.pickupNames(), this.zoneNames(), this.articles()),
+  private readonly companyNames = signal<ReadonlyMap<string, string>>(new Map());
+  private companyNamesAsked = false;
+  /** La promotion en bref : elle suit la saisie, à côté des cartes. */
+  protected readonly brief = computed(() =>
+    draftBrief(
+      this.draft(),
+      {
+        targets: this.names(),
+        pickups: this.pickupNames(),
+        zones: this.zoneNames(),
+        companies: this.companyNames(),
+      },
+      this.articles(),
+    ),
   );
   protected readonly problem = computed(() => draftProblem(this.draft()));
   /** Reposée à l'identique, une révision ne trace rien : rien à enregistrer. */
@@ -286,7 +304,7 @@ export class PromotionPage {
   /** Le cumul dit son effet au point où il joue : la ligne, ou le panier (M7). */
   protected readonly cumulativeHint = computed(() =>
     this.atLine()
-      ? "Elle s'ajoute aux autres promotions cumulables du même article (−20 % puis −15 % du reste = −32 %). Sinon, le client reçoit la plus avantageuse. Sur un prix négocié, c'est la mercuriale du client qui décide."
+      ? "Cochée, elle s'ajoute aux autres promotions cochées (−20 % puis −15 % du reste = −32 %). Décochée, elle ne s'ajoute à rien : le client paie le prix le plus bas entre elle seule et les promotions cochées réunies. Sur un prix négocié, c'est la mercuriale du client qui décide."
       : "Sa remise s'ajoute aux autres remises de panier cumulables (−10 % puis −5 % du reste), cinq au plus. Sinon, le client reçoit la plus avantageuse.",
   );
   /** Les deux genres, tous désactivés en lecture seule. */
@@ -395,7 +413,7 @@ export class PromotionPage {
     })),
   );
   /** « Articles à part » : une liste par cible du genre et par sens. */
-  protected readonly apartLists = computed(() => {
+  private readonly apartLists = computed(() => {
     const draft = this.draft();
     const apart = this.layout().apart;
     return targetsFor(draft.fulfillmentKind)
@@ -412,10 +430,31 @@ export class PromotionPage {
         })),
       );
   });
+  /** « Seulement… » : on choisit des articles d'abord, des familles ensuite. */
+  protected readonly onlySelection = computed(() => this.draft().scopeMode === 'only');
+  protected readonly articleLists = computed(() =>
+    this.onlySelection()
+      ? this.apartLists()
+          .filter((list) => list.eligible)
+          .map((list) => ({ ...list, label: 'Choisir des articles' }))
+      : [],
+  );
+  /** En « Seulement… », une exclusion à part ne se montre que si elle existe. */
+  protected readonly otherLists = computed(() =>
+    this.onlySelection()
+      ? this.apartLists().filter((list) => !list.eligible && list.value.length > 0)
+      : this.apartLists(),
+  );
   protected readonly instant = (at: string): string =>
     new Date(at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' });
 
   constructor() {
+    effect(() => {
+      if (namesCompanies(this.draft().audiences) && !this.companyNamesAsked) {
+        this.companyNamesAsked = true;
+        void this.api.companyNames().then((names) => this.companyNames.set(names));
+      }
+    });
     let pending: ReturnType<typeof setTimeout> | null = null;
     inject(DestroyRef).onDestroy(() => {
       if (pending !== null) clearTimeout(pending);

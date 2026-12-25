@@ -16,6 +16,7 @@ import {
 // Par le sous-chemin sans zod : ce service est chargé au démarrage.
 import {
   ORDER_TOTAL_CHANGED,
+  OUTSIDE_PUBLIC_OPERATION,
   SALES_TERMS_OUTDATED,
   SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY,
 } from '@lfd/contracts/shop-values';
@@ -31,6 +32,7 @@ import { HeldOrderPayment } from './held-order-payment.service';
 import { ClientBudgetCommitment } from './cart/budget-commitment.service';
 import { OrderNote } from './cart/order-note.service';
 import { ClientExternalOrderNumber } from './cart/external-order-number.service';
+import { CartGift, type CartGiftLine, type ExpectedGiftFields } from './cart/cart-gift.service';
 import { ClientCart } from './cart/client-cart.service';
 import { SalesTermsConsent } from './cart/sales-terms-consent.service';
 import { CheckoutConsent } from './marketing/checkout-consent.service';
@@ -42,7 +44,9 @@ import { payerIsInHouse } from '../account/settles-on-account';
 import { OrderContextStore, type ServiceChoice } from './order-context.store';
 import { OrderAdmissionStore } from './shop/order-admission.store';
 import { ShelfStockToday } from './shop/shelf-stock-today.store';
+import { giftsIn } from './shop/gift-lines';
 import { ServicePoints } from './shop/pickup-points.store';
+import { ShopCatalogue } from './shop/shop-catalogue.store';
 import { clearLocal, isRecord, readLocal, readNumber, readString, writeLocal } from './local-store';
 import { isSoldByWeight, lineTermsOf, requestedLine, type SaleTerms } from './shop/sale-unit';
 
@@ -69,6 +73,12 @@ export interface PlacedLine {
   readonly saleUnit?: 'weight';
   /** En **centimes HT**, figé : le prix payé ce jour-là, pas celui d'aujourd'hui. */
   readonly unitPriceCents: number;
+}
+
+/** Un article offert avec la commande, figé avec elle. */
+export interface PlacedGift {
+  readonly name: string;
+  readonly quantity: number;
 }
 
 /**
@@ -99,7 +109,13 @@ export interface PlacedOrder {
   readonly reference: string;
   readonly service: ServiceChoice;
   readonly lines: readonly PlacedLine[];
+  /** Les pièces commandées ; ce qui est offert est dans {@link gifts}. */
   readonly pieces: number;
+  /**
+   * Ce que le panier montrait d'offert à la passation — nommé ici, parce que le
+   * rayon ne sert pas l'article. Absent sans cadeau.
+   */
+  readonly gifts?: readonly PlacedGift[];
   readonly totals: ShopQuoteView;
   readonly settlement: Settlement;
   /**
@@ -293,6 +309,7 @@ function isPlaced(value: unknown): value is PlacedOrder {
     isRecord(value['totals']) &&
     Array.isArray(value['lines']) &&
     readNumber(value['pieces']) !== null &&
+    (value['gifts'] === undefined || Array.isArray(value['gifts'])) &&
     (value['loyaltyPointsWithAccount'] === undefined ||
       readNumber(value['loyaltyPointsWithAccount']) !== null) &&
     (value['welcomeBonusPoints'] === undefined || readNumber(value['welcomeBonusPoints']) !== null)
@@ -336,6 +353,7 @@ function isPlaced(value: unknown): value is PlacedOrder {
 @Injectable({ providedIn: 'root' })
 export class ClientOrders {
   private readonly cart = inject(ClientCart);
+  private readonly cartGift = inject(CartGift);
   private readonly order = inject(OrderContextStore);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthFacade);
@@ -349,6 +367,7 @@ export class ClientOrders {
   private readonly firm = inject(ClientCompany);
   private readonly checkoutConsent = inject(CheckoutConsent);
   private readonly locale = inject(ClientLocale);
+  private readonly catalogue = inject(ShopCatalogue);
   private readonly admission = inject(OrderAdmissionStore);
   private readonly points = inject(ServicePoints);
   private readonly shelfStock = inject(ShelfStockToday);
@@ -362,6 +381,13 @@ export class ClientOrders {
    * voile sans être annoncé. Remis à `null` à chaque tentative.
    */
   private readonly lastRefusal = signal<string | null>(null);
+
+  /**
+   * Le dernier refus dit-il qu'un article est hors de l'opération vendue seule
+   * aux particuliers ? Le panier le dit alors dans sa langue.
+   */
+  private readonly outsideOperation = signal(false);
+  readonly refusedOutsideOperation = this.outsideOperation.asReadonly();
 
   /**
    * Le refus, ou le total refusé que le devis relu ne sait pas expliquer : le
@@ -460,6 +486,7 @@ export class ClientOrders {
     this.lastRefusal.set(null);
     this.lastInFlight.set(null);
     this.lastTotalChange.set(null);
+    this.cartGift.attempt();
     const service = this.order.choice();
     const lines = this.cart.lines();
     // L'espace est CAPTURÉ ici : c'est celui dans lequel le client a composé et
@@ -477,6 +504,9 @@ export class ClientOrders {
     // serveur répond que le total a changé (T3). Le panier ne laisse pas
     // cliquer pendant qu'un devis est en vol (`cart-dialog`, `blockReason`).
     const seen = this.cart.totals();
+    // Le cadeau affiché avec ce devis : la passation refuse s'il ne tient plus.
+    const gift = this.cartGift.line();
+    const expectedGift = this.cartGift.expected();
     // Le bon de commande d'un organisme public, capturé au clic comme l'espace :
     // vide pour tout autre payeur.
     const commitment = this.commitment.payloadFor(workspace);
@@ -486,6 +516,7 @@ export class ClientOrders {
     const placed = await this.send(service, lines, settlement, workspace, voucherId, seen, {
       ...commitment,
       ...reference,
+      ...expectedGift,
     });
     if (placed === null) {
       return null;
@@ -508,6 +539,7 @@ export class ClientOrders {
         unitPriceCents: unitPriceCents(line.product.unitPriceMillicents),
       })),
       pieces: this.cart.count(),
+      ...placedGiftsOf(gift),
       totals: this.cart.totals(),
       // Pas d'intention = rien à encaisser au checkout : la commande part au
       // compte de la société, ou son total est nul. C'est le serveur qui en
@@ -572,13 +604,15 @@ export class ClientOrders {
     this.lastRefusal.set(null);
     this.lastInFlight.set(null);
     this.lastTotalChange.set(null);
+    this.cartGift.attempt();
     const service = this.order.choice();
     const lines = this.cart.lines();
     if (service === null || lines.length === 0) {
       return null;
     }
-    // Le devis affiché au clic — cf. `place`.
+    // Le devis et le cadeau affichés au clic — cf. `place`.
     const seen = this.cart.totals();
+    const gift = this.cartGift.line();
     const payload: PlaceShopOrderPayload = {
       ...guestContentOf(
         service,
@@ -590,13 +624,14 @@ export class ClientOrders {
       salesTerms: this.salesTerms.accepted(),
       ...this.marketingConsent(),
       expectedTotalCents: seen.totalCents,
+      ...this.cartGift.expected(),
       buyer,
     };
     const placed = await this.sendAsGuest(payload, seen);
     if (placed === null) {
       return null;
     }
-    const order = this.rememberGuest(placed, service, lines);
+    const order = this.rememberGuest(placed, service, lines, gift);
     this.note.forget();
     return order;
   }
@@ -635,6 +670,9 @@ export class ClientOrders {
       if (this.salesTermsOutdated(error) || this.totalChanged(error, seen, null)) {
         return null;
       }
+      if (await this.giftRanOut(error, seen)) {
+        return null;
+      }
       if (httpErrorCode(error) === KEY_REUSED) {
         clearLocal(attemptKeyOf(GUEST_WORKSPACE));
       }
@@ -651,6 +689,7 @@ export class ClientOrders {
       product: { name: string; unitPriceMillicents: number } & SaleTerms;
       quantity: number;
     }[],
+    gift: CartGiftLine | null,
   ): PlacedOrder {
     const payment = placed.payment ?? null;
     const order: PlacedOrder = {
@@ -664,6 +703,7 @@ export class ClientOrders {
         unitPriceCents: unitPriceCents(line.product.unitPriceMillicents),
       })),
       pieces: this.cart.count(),
+      ...placedGiftsOf(gift),
       totals: this.cart.totals(),
       // `due` dès qu'il y a une intention : la commande publique se règle par
       // carte, et le serveur n'en rend aucune sur un total nul.
@@ -826,7 +866,7 @@ export class ClientOrders {
     extras: {
       readonly budgetCommitment?: BudgetCommitmentView;
       readonly externalOrderNumber?: string;
-    },
+    } & ExpectedGiftFields,
   ): Promise<PlacedOrderResponse | null> {
     if (!this.auth.isAuthenticated()) {
       // Pas un échec : une étape. L'écran envoie se connecter, et le panier
@@ -880,6 +920,9 @@ export class ClientOrders {
       if (this.salesTermsOutdated(error) || this.totalChanged(error, seen, settlement)) {
         return null;
       }
+      if (await this.giftRanOut(error, seen)) {
+        return null;
+      }
       if (httpErrorCode(error) === KEY_REUSED) {
         clearLocal(attemptKeyOf(workspace));
         clearLocal(voucherAttemptKeyOf(workspace, voucherId));
@@ -908,6 +951,14 @@ export class ClientOrders {
       console.error('[commande] passation refusée', error);
     }
     this.lastRefusal.set(httpErrorMessage(error, ''));
+    const outside = httpErrorCode(error) === OUTSIDE_PUBLIC_OPERATION;
+    this.outsideOperation.set(outside);
+    if (outside) {
+      // Le choix de l'équipe a changé sous un panier ouvert : réglage et
+      // catalogue relus, le panier met de côté ce qui n'est plus en vente.
+      void this.admission.reload();
+      void this.catalogue.reread();
+    }
     // La journée précède le premier jour commandable (lot J4) : le message du
     // serveur nomme la date ; l'admission relue la pose, et le jour retenu y
     // est ramené.
@@ -942,6 +993,28 @@ export class ClientOrders {
     }
     this.lastTotalChange.set({ before: seen, settlement, message: httpErrorMessage(error, '') });
     this.cart.requote();
+    return true;
+  }
+
+  /**
+   * **Le cadeau montré ne tient plus** (409, C6) : le panier retire la ligne,
+   * relit offres et devis, le dit
+   * (`GiftExhaustedCallout`), et attend un second geste.
+   *
+   * Le code vient du baril de `@lfd/contracts`, chargé à la demande : aucun
+   * sous-chemin sans zod ne l'exporte (vérifié le 2026-12-25), et ce service est
+   * au démarrage. Il ne se charge que sur un 409 et pour un panier qui montrait
+   * un cadeau ; injoignable, le refus se dit avec la phrase du serveur.
+   */
+  private async giftRanOut(error: unknown, seen: ShopQuoteView): Promise<boolean> {
+    if (!isConflict(error) || giftsIn(seen.lines).length === 0) {
+      return false;
+    }
+    const contracts = await import('@lfd/contracts').catch(() => null);
+    if (contracts === null || httpErrorCode(error) !== contracts.ORDER_GIFT_EXHAUSTED) {
+      return false;
+    }
+    this.cartGift.exhausted();
     return true;
   }
 
@@ -1101,6 +1174,15 @@ function shownCommitmentOf(commitment: BudgetCommitmentView | undefined): {
   return commitment === undefined || (commitment.number === '' && commitment.serviceCode === '')
     ? {}
     : { budgetCommitment: commitment };
+}
+
+/** Le cadeau à garder avec la commande passée. */
+function placedGiftsOf(gift: CartGiftLine | null): { readonly gifts?: readonly PlacedGift[] } {
+  return gift === null ? {} : { gifts: [{ name: gift.name, quantity: gift.quantity }] };
+}
+
+function isConflict(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 409;
 }
 
 /** Le serveur a répondu, et il refuse : un 4xx. Un réseau coupé (0) ou un 5xx n'en est pas un. */

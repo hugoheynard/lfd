@@ -82,6 +82,8 @@ export const REVISABLE_LINE_SELECT = {
   pricingGesture: true,
   pickupDiscountEligible: true,
   madeToOrder: true,
+  // La ligne offerte, que la révision met de côté puis recalcule.
+  giftOfferId: true,
   productId: true,
   categoryId: true,
   // Les options figées : la révision les garde, ou les remplace (G2).
@@ -165,6 +167,7 @@ export interface RevisableLineRow extends OrderLineRow {
   readonly productId: string | null;
   readonly categoryId: string | null;
   readonly madeToOrder: boolean | null;
+  readonly giftOfferId?: string | null;
   readonly options: readonly OrderLineOptionRow[];
 }
 
@@ -340,6 +343,7 @@ export function revisableLineSnapshotOf(line: RevisableLineRow): OrderLineSnapsh
     categoryId: line.categoryId,
     madeToOrder: line.madeToOrder,
     optionChoices: optionChoicesOf(line.options),
+    ...(line.giftOfferId == null ? {} : { giftOfferId: line.giftOfferId }),
   };
 }
 

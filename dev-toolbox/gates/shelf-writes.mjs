@@ -78,6 +78,8 @@ export const SHELF_MODELS = [
   // Les offres d'acheminement du rayon (`ShopCatalogueOffers`).
   "Site",
   "DeliveryAvailability",
+  // L'opération montrée seule aux particuliers.
+  "OrderOpening",
 ];
 
 /**

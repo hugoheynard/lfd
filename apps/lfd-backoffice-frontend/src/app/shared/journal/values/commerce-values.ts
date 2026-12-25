@@ -108,6 +108,12 @@ export const ORDER_ACCESS = domain('qui peut commander un article', {
   staff_only: 'Équipe seulement',
 });
 
+/** Combien de cadeaux par commande (`order_gift_offer.*`) : `GIFT_OFFER_RULES` des contrats. */
+export const GIFT_OFFER_RULE = domain('règle d’une offre cadeau', {
+  per_item: 'Un par article de l’opération',
+  per_order: 'Un par commande',
+});
+
 export const COMMERCE_VALUES: ValueFamily = {
   enums: [
     LEAD_STATUS,
@@ -122,6 +128,7 @@ export const COMMERCE_VALUES: ValueFamily = {
     SUGGESTION_ORDER,
     RESERVED_VISIBILITY,
     ORDER_ACCESS,
+    GIFT_OFFER_RULE,
   ],
   literals: {
     // `lead.converted` : converti à la main, ou rapproché à l'inscription.

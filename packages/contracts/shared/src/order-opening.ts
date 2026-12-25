@@ -14,6 +14,13 @@ import { guestBuyerSchema } from "./shop-order.js";
  */
 const firstServiceDayField = z.string().trim().min(1).nullable().optional();
 
+/**
+ * L'opération montrée seule aux particuliers : sa clé, ou `null` pour tout le
+ * catalogue. Que l'opération existe et leur soit montrable, c'est le domaine
+ * qui le juge.
+ */
+const b2cOperationKeyField = z.string().trim().min(1).nullable().optional();
+
 /** Un patch : seuls les champs présents changent, et il en faut au moins un. */
 export const orderOpeningPatchSchema = z
   .object({
@@ -21,10 +28,11 @@ export const orderOpeningPatchSchema = z
     ordersOpenToB2c: z.boolean().optional(),
     firstServiceDayB2b: firstServiceDayField,
     firstServiceDayB2c: firstServiceDayField,
+    b2cOperationKey: b2cOperationKeyField,
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "au moins un réglage à poser : ordersOpenToB2b, ordersOpenToB2c, firstServiceDayB2b ou firstServiceDayB2c",
+      "au moins un réglage à poser : ordersOpenToB2b, ordersOpenToB2c, firstServiceDayB2b, firstServiceDayB2c ou b2cOperationKey",
   });
 export type OrderOpeningPatch = z.infer<typeof orderOpeningPatchSchema>;
 

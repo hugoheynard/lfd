@@ -25,6 +25,7 @@ export class PrismaOrderOpeningReader extends OrderOpeningReader {
         ordersOpenToB2c: true,
         firstServiceDayB2b: true,
         firstServiceDayB2c: true,
+        b2cOperationKey: true,
         updatedAt: true,
         updatedByName: true,
       },
@@ -37,6 +38,7 @@ export class PrismaOrderOpeningReader extends OrderOpeningReader {
       ordersOpenToB2c: row.ordersOpenToB2c,
       firstServiceDayB2b: dayOfColumn(row.firstServiceDayB2b),
       firstServiceDayB2c: dayOfColumn(row.firstServiceDayB2c),
+      b2cOperationKey: row.b2cOperationKey,
       updatedAt: row.updatedAt.toISOString(),
       // Un agent que l'annuaire ne connaissait pas a été figé sans nom : on ne
       // l'invente pas.

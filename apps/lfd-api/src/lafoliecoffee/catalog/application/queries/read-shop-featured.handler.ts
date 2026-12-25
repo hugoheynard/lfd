@@ -3,10 +3,13 @@ import type { ShopFeaturedItemView, ShopFeaturedView } from "@lfd/shop-contracts
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
+import { OrderOpeningReader } from "../../../order-opening/domain/ports/order-opening.reader.js";
 import { CatalogOperationsReader } from "../../domain/ports/catalog-operations.reader.js";
 import { CatalogReader } from "../../domain/ports/catalog.reader.js";
 import { withCatalogueSnapshot } from "../catalogue-snapshot-scope.js";
+import { narrowedToOperation } from "../narrowed-to-operation.js";
 import { inShopLanguage, shopCatalogueOf } from "../shop-catalogue-view.js";
+import { operationShownAloneTo, UNSET_ORDER_OPENING } from "../shown-operation.js";
 import { ReadShopFeaturedQuery } from "./read-shop-featured.query.js";
 import { anonymousViewer } from "../../domain/catalog-viewer.js";
 
@@ -16,6 +19,8 @@ export class ReadShopFeaturedHandler implements IQueryHandler<ReadShopFeaturedQu
     private readonly catalog: CatalogReader,
     private readonly operations: CatalogOperationsReader,
     private readonly clock: Clock,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly opening: OrderOpeningReader = UNSET_ORDER_OPENING,
   ) {}
 
   /**
@@ -33,8 +38,8 @@ export class ReadShopFeaturedHandler implements IQueryHandler<ReadShopFeaturedQu
    * laisserait passer tout champ de prix ajouté plus tard à `ShopItemView`.
    */
   execute(query: ReadShopFeaturedQuery): Promise<ShopFeaturedView> {
-    const { catalog, operations, clock } = this;
-    return shopFeaturedFor({ catalog, operations, clock }, query);
+    const { catalog, operations, clock, opening } = this;
+    return shopFeaturedFor({ catalog, operations, clock, opening }, query);
   }
 }
 
@@ -43,6 +48,7 @@ export interface ShopFeaturedSources {
   readonly catalog: CatalogReader;
   readonly operations: CatalogOperationsReader;
   readonly clock: Clock;
+  readonly opening: OrderOpeningReader;
 }
 
 /**
@@ -64,18 +70,22 @@ async function featuredOf(
   sources: ShopFeaturedSources,
   query: ReadShopFeaturedQuery,
 ): Promise<ShopFeaturedView> {
-  const [sellable, operations, operationOnlySkus] = await Promise.all([
+  const [sellable, operations, operationOnlySkus, shownAlone] = await Promise.all([
     // Route `@Public()`, sans société : le pro y est anonyme (§ 6).
     sources.catalog.listSellable(anonymousViewer(query.audience)),
     sources.operations.sellableOperations(),
     sources.operations.operationOnlySkus(),
+    operationShownAloneTo(query.audience, sources.opening),
   ]);
-  const catalogue = shopCatalogueOf(sellable, {
-    operations,
-    operationOnlySkus,
-    audience: query.audience,
-    now: sources.clock.now(),
-  });
+  const catalogue = narrowedToOperation(
+    shopCatalogueOf(sellable, {
+      operations,
+      operationOnlySkus,
+      audience: query.audience,
+      now: sources.clock.now(),
+    }),
+    shownAlone,
+  );
   const featured = { ...catalogue, items: catalogue.items.filter((item) => item.isFeatured) };
   return inShopLanguage(featured, sellable, query.language).items.map(toFeatured);
 }

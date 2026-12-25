@@ -1,3 +1,4 @@
+import type { OrderGiftLine } from "../../domain/value-objects/gift-line.js";
 import type {
   FulfillmentMethod,
   OrderDiscountView,
@@ -127,6 +128,20 @@ function lineViewOf(line: OrderLine): ShopQuoteLineView {
     lineTotalCents: line.lineTotalCents,
     lineTotalTtcCents: line.lineTotalTtcCents ?? ttcCentsOf(line.lineTotalCents, line.vatRate),
     vatRatePercent: line.vatRate,
+  };
+}
+
+/** La ligne qu'une offre cadeau ajoutera, à 0 € : aucun total du devis ne la compte. */
+export function giftQuoteLineOf(gift: OrderGiftLine): ShopQuoteLineView {
+  return {
+    sku: gift.sku,
+    quantity: gift.quantity,
+    saleUnit: "piece",
+    unitPriceMillicents: 0,
+    lineTotalCents: 0,
+    lineTotalTtcCents: 0,
+    vatRatePercent: gift.vatRate,
+    gift: true,
   };
 }
 

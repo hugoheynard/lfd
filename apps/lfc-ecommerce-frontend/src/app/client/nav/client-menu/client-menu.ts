@@ -18,7 +18,7 @@ import { ClientWorkspace, workspaceEntries } from '../../client-workspace.servic
 import { ClientWorkspaceSwitch } from '../../client-workspace-switch.service';
 import { ClientCopyService } from '../../copy/client-copy.service';
 import { LangSwitch } from '../../lang-switch/lang-switch';
-import { ClientNav } from '../client-nav.service';
+import { ClientNav, newOrderRoute } from '../client-nav.service';
 
 /**
  * Le menu du POUCE : la page entière, et rien derrière.
@@ -60,6 +60,7 @@ export class ClientMenu {
   /** L'id du libellé « Menu » : le `<dialog>` se nomme par lui (RGAA 7.1). */
   protected readonly labelId = inject(FoldIdService).next('client-menu-label');
   protected readonly nav = inject(ClientNav);
+  protected readonly newOrder = computed(() => newOrderRoute(this.nav.items()));
   protected readonly identity = inject(ClientIdentity);
   protected readonly workspace = inject(ClientWorkspace);
   private readonly switcher = inject(ClientWorkspaceSwitch);

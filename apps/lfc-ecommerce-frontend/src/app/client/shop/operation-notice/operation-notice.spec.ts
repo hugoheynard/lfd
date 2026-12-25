@@ -84,4 +84,10 @@ describe("OperationNotice — l'encart d'un rayon d'opération", () => {
     const root = render({ ...testOperation('open'), announceFrom: '2026-11-01T08:00:00.000Z' });
     expect(root.querySelector('fold-callout')).toBeNull();
   });
+
+  it('sans fin : aucune clôture, le retrait « à partir du »', () => {
+    const root = render({ ...testOperation('open'), orderUntil: null, pickupUntil: null });
+    expect(root.textContent).not.toContain('Commandez avant');
+    expect(root.textContent).toContain('Retrait à partir du');
+  });
 });

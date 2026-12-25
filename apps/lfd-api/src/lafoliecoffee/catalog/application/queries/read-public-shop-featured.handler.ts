@@ -2,9 +2,11 @@ import type { ShopFeaturedView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
+import { OrderOpeningReader } from "../../../order-opening/domain/ports/order-opening.reader.js";
 import { CatalogOperationsReader } from "../../domain/ports/catalog-operations.reader.js";
 import { CatalogReader } from "../../domain/ports/catalog.reader.js";
 import { PublicShelfCacheability, type PublicShelfReply } from "../public-shelf-cacheability.js";
+import { UNSET_ORDER_OPENING } from "../shown-operation.js";
 import { ReadPublicShopFeaturedQuery } from "./read-public-shop-featured.query.js";
 import { ReadShopFeaturedQuery } from "./read-shop-featured.query.js";
 import { shopFeaturedFor } from "./read-shop-featured.handler.js";
@@ -27,13 +29,15 @@ export class ReadPublicShopFeaturedHandler implements IQueryHandler<
     private readonly operations: CatalogOperationsReader,
     private readonly clock: Clock,
     private readonly cacheability: PublicShelfCacheability,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly opening: OrderOpeningReader = UNSET_ORDER_OPENING,
   ) {}
 
   execute(query: ReadPublicShopFeaturedQuery): Promise<PublicShelfReply<ShopFeaturedView>> {
-    const { catalog, operations, clock } = this;
+    const { catalog, operations, clock, opening } = this;
     return this.cacheability.around(() =>
       shopFeaturedFor(
-        { catalog, operations, clock },
+        { catalog, operations, clock, opening },
         new ReadShopFeaturedQuery(query.audience, query.language),
       ),
     );

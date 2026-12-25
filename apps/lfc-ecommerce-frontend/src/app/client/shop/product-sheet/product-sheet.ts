@@ -32,6 +32,7 @@ import { lockedReason } from '../locked-item';
 import { operationGate, pickupSpan } from '../operations';
 import { artOf, objectPositionOf } from '../shelf-display';
 import { FavoriteToggle } from '../favorite-toggle/favorite-toggle';
+import { GiftNotice } from '../gift-notice/gift-notice';
 import { HouseMark } from '../house-mark/house-mark';
 import { mediaSrcset, sizedMedia, SHEET_WIDTHS } from '../media-source';
 import { ShopCatalogue } from '../shop-catalogue.store';
@@ -102,6 +103,7 @@ const NO_CHOICES: readonly LineOptionChoice[] = [];
     FoldCalloutComponent,
     FoldDisclosureComponent,
     FavoriteToggle,
+    GiftNotice,
     HouseMark,
     NgTemplateOutlet,
     QuantityRail,

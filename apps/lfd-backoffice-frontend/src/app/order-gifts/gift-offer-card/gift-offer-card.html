@@ -1,0 +1,64 @@
+<fold-card>
+  <div class="offer">
+    <fold-element-title
+      variant="title"
+      [title]="title()"
+      [subtitle]="'Référence ' + offer().itemSku"
+    >
+      <fold-badge titleAction [content]="stateLabel()" [variant]="stateVariant()" radius="pill" />
+    </fold-element-title>
+
+    <div class="tally">
+      <p class="orders">{{ orders() }}</p>
+      <p class="detail">{{ paid() }}</p>
+      <p class="detail">{{ gifts() }}</p>
+    </div>
+
+    <dl class="terms">
+      <div>
+        <dt>Règle</dt>
+        <dd>{{ rule() }}</dd>
+      </div>
+      <div>
+        <dt>Clientèle</dt>
+        <dd>{{ audience() }}</dd>
+      </div>
+      <div>
+        <dt>Opération</dt>
+        <dd>{{ operation() }}</dd>
+      </div>
+      <div>
+        <dt>Dates (heure de Paris)</dt>
+        <dd>{{ window() }}</dd>
+      </div>
+    </dl>
+
+    @if (refusal(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+    }
+
+    @if (editable()) {
+      <div class="actions">
+        <button foldButton size="sm" emphasis="outline" [disabled]="busy()" (click)="edited.emit()">
+          Modifier
+        </button>
+        @if (offer().pausedAt === null) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [loading]="busy()"
+            (click)="paused.emit()"
+          >
+            Mettre en pause
+          </button>
+        } @else {
+          <button foldButton size="sm" [loading]="busy()" (click)="resumed.emit()">
+            Reprendre
+          </button>
+        }
+      </div>
+    }
+  </div>
+</fold-card>

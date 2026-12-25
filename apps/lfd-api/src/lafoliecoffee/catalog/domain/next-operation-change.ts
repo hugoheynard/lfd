@@ -43,7 +43,16 @@ export function nextOperationChange(
 }
 
 function instantsOf(operation: SellableOperation): readonly Date[] {
-  return [operation.announceFrom, opensAt(operation), operation.orderUntil, ...dayEndOf(operation)];
+  return [operation.announceFrom, opensAt(operation), ...endsOf(operation)];
+}
+
+/** La clôture et l'extinction — aucune pour une opération sans fin. */
+function endsOf(operation: SellableOperation): readonly Date[] {
+  const { orderUntil, pickupUntil } = operation;
+  return [
+    ...(orderUntil === null ? [] : [orderUntil]),
+    ...(pickupUntil === null ? [] : dayEndOf(pickupUntil)),
+  ];
 }
 
 /**
@@ -55,9 +64,9 @@ function instantsOf(operation: SellableOperation): readonly Date[] {
  * l'échéance — rien n'est faux plus longtemps (2026-11-04, « la prod ne
  * tombe jamais »).
  */
-function dayEndOf(operation: SellableOperation): readonly Date[] {
+function dayEndOf(pickupUntil: string): readonly Date[] {
   try {
-    return [endOfDay(operation.pickupUntil)];
+    return [endOfDay(pickupUntil)];
   } catch (error) {
     if (error instanceof OperationDayEndMissingError) {
       return [];

@@ -141,3 +141,27 @@ describe("OperationSchedule.stateAt — où en est l'opération (lot 3)", () => 
     expect(noel.stateAt(at(now))).toBe(state);
   });
 });
+
+describe("OperationSchedule — une opération sans fin", () => {
+  const ENDLESS = { ...NOEL, orderUntil: null, pickupUntil: null };
+
+  it("s'accepte, et reste ouverte des années après", () => {
+    const schedule = OperationSchedule.of(ENDLESS);
+    expect(schedule.orderUntil).toBeNull();
+    expect(schedule.pickupUntil).toBeNull();
+    expect(schedule.stateAt(at("2026-11-01T10:00:00.000Z"))).toBe("announced");
+    expect(schedule.stateAt(at("2026-11-15T10:00:00.000Z"))).toBe("open");
+    expect(schedule.stateAt(at("2036-01-01T10:00:00.000Z"))).toBe("open");
+  });
+
+  it("refuse une seule des deux dates de fin", () => {
+    expect(refusal({ orderUntil: null })).toBe("operations.half_ended");
+    expect(refusal({ pickupUntil: null })).toBe("operations.half_ended");
+  });
+
+  it("garde l'ordre de ses autres dates", () => {
+    expect(refusal({ ...ENDLESS, announceFrom: at("2026-11-20T00:00:00.000Z") })).toBe(
+      "operations.announce_after_order",
+    );
+  });
+});

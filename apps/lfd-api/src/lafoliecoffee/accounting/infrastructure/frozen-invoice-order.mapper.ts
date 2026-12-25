@@ -65,6 +65,7 @@ export const FROZEN_INVOICE_ORDER_SELECT = {
       saleUnit: true,
       lineTotalCents: true,
       pickupDiscountEligible: true,
+      giftOfferId: true,
       ...ORDER_LINE_PRICE_TRACE_SELECT,
     },
   },
@@ -83,7 +84,11 @@ export function toFrozenInvoiceOrder(row: FrozenInvoiceOrderRow): FrozenInvoiceO
 export function frozenInvoiceOrderOf(row: FrozenInvoiceOrderRow): FrozenInvoiceOrder {
   return {
     ...frozenInvoiceOrderWithoutLinesOf(row),
-    lines: row.lines.map((line) => frozenLineOf(row.orderNumber, line)),
+    // Une ligne offerte n'est pas facturée : à 0 €, elle ajouterait un taux vide
+    // à la ventilation (`plan-cadeaux-de-commande.md`, C7).
+    lines: row.lines
+      .filter((line) => line.giftOfferId === null)
+      .map((line) => frozenLineOf(row.orderNumber, line)),
   };
 }
 

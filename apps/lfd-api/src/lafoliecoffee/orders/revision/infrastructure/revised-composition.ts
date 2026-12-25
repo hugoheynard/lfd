@@ -53,6 +53,7 @@ const REVISED_COLUMNS = {
       allergens: true,
       pickupDiscountEligible: true,
       madeToOrder: true,
+      giftOfferId: true,
       productId: true,
       categoryId: true,
     },

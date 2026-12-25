@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { ClientLocale } from '../../../client-locale.service';
 import { FR } from '../../../copy/fr';
@@ -32,7 +33,10 @@ describe('InfoCard', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [InfoCard], providers: [StorefrontActions] });
+    TestBed.configureTestingModule({
+      imports: [InfoCard],
+      providers: [StorefrontActions, provideRouter([])],
+    });
     actions = TestBed.inject(StorefrontActions);
     render();
   });
@@ -135,14 +139,11 @@ describe('InfoCard', () => {
       },
     };
 
-    it('ouvre le rayon `op:<key>`, comme une pastille de rayon', () => {
-      const opened: string[] = [];
-      actions.shelfOpened.subscribe((key) => opened.push(key));
+    it('mène à la page de l’opération, par un vrai lien', () => {
       render({ content: LINKED });
 
-      el().querySelector<HTMLButtonElement>('button')?.click();
-
-      expect(opened).toEqual(['op:noel-2026']);
+      expect(el().querySelector('a')?.getAttribute('href')).toBe('/operation/noel-2026');
+      expect(el().querySelector('button')).toBeNull();
     });
 
     it('sans pastille saisie, calcule la sienne depuis l’état de l’opération', () => {

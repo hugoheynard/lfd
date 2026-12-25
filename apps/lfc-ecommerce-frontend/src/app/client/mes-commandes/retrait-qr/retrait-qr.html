@@ -45,6 +45,9 @@
         @for (line of lines(); track line.sku) {
           <li>
             <span class="qty">{{ line.shownQuantity }}</span> {{ line.productName }}
+            @if (line.gift) {
+              · {{ t().orders.giftOffered }}
+            }
           </li>
         }
       </ul>

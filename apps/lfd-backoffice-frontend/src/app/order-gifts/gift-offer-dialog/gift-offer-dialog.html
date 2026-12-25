@@ -1,0 +1,151 @@
+<fold-panel-header
+  [title]="offer() === null ? 'Nouvelle offre cadeau' : 'Modifier l’offre cadeau'"
+  subtitle="Le cadeau s'ajoute tout seul aux commandes passées en ligne."
+/>
+
+<fold-panel-body>
+  <div class="form">
+    <fold-callout appearance="inset" variant="info">
+      L'article offert ne doit pas être vendu en ligne à la clientèle de l'offre : créez une
+      déclinaison à part et masquez-la à cette clientèle dans Catalogue publié. Acheter une autre
+      déclinaison du même produit ne donne pas droit au cadeau.
+    </fold-callout>
+
+    @if (frozen(); as reason) {
+      <fold-callout appearance="inset" variant="neutral">{{ reason }}</fold-callout>
+      <fold-input label="Article offert" [disabled]="true" [value]="itemLabel()" />
+    } @else {
+      @switch (catalogue()) {
+        @case ('loading') {
+          <fold-loading message="Lecture du catalogue…" />
+        }
+        @case ('ready') {
+          <div class="group">
+            <h3 class="group-title">Article offert</h3>
+            <app-storefront-product-picker
+              [products]="products()"
+              [sku]="draft().itemSku === '' ? null : draft().itemSku"
+              (picked)="pick($event)"
+            />
+          </div>
+        }
+        @default {
+          @if (offer() !== null) {
+            <fold-input label="Article offert" [disabled]="true" [value]="itemLabel()" />
+          }
+          @if (catalogue() === 'forbidden') {
+            <fold-callout appearance="inset" variant="warning">
+              Choisir l'article offert demande aussi le droit de lire le catalogue publié.
+            </fold-callout>
+          } @else {
+            <fold-callout appearance="inset" variant="alert">
+              Le catalogue n'a pas pu être lu : l'article offert ne peut pas être choisi.
+              <button actions foldButton size="sm" emphasis="outline" (click)="loadCatalogue()">
+                Réessayer
+              </button>
+            </fold-callout>
+          }
+        }
+      }
+    }
+
+    <fold-listbox
+      label="Combien par commande"
+      placeholder="Choisir une règle"
+      [options]="rules"
+      [formField]="fields.rule"
+    />
+
+    <div class="row">
+      <fold-number-input
+        label="Nombre de commandes"
+        hint="Le seuil compte des commandes, pas des cadeaux."
+        integer
+        [formField]="fields.orderLimit"
+      />
+      <fold-number-input
+        label="Maximum de cadeaux"
+        hint="Vide : aucun maximum. Le premier des deux atteint ferme l'offre."
+        optional
+        integer
+        [formField]="fields.maxGifts"
+      />
+    </div>
+
+    <fold-listbox
+      label="Clientèle"
+      placeholder="Choisir une clientèle"
+      [options]="audiences"
+      [formField]="fields.audience"
+    />
+
+    <fold-listbox
+      label="Opération"
+      placeholder="Choisir une opération"
+      hint="Ses articles donnent droit au cadeau."
+      [options]="operations()"
+      [formField]="fields.operationKey"
+    />
+    @if (data().operations === null) {
+      <fold-callout appearance="inset" variant="warning">
+        Les opérations n'ont pas pu être lues : ce champ ne se change pas ici. Il demande aussi le
+        droit de lire les opérations.
+      </fold-callout>
+    }
+
+    <div class="row">
+      <fold-date label="Début — jour" [formField]="fields.startDay" />
+      <fold-time label="Heure (Paris)" [formField]="fields.startTime" />
+    </div>
+
+    <fold-checkbox
+      label="Sans fin"
+      hint="L'offre court jusqu'à son seuil, ou jusqu'à ce que vous l'arrêtiez."
+      [formField]="fields.endless"
+    />
+    @if (!draft().endless) {
+      <div class="row">
+        <fold-date label="Fin — jour" [formField]="fields.endDay" />
+        <fold-time label="Heure (Paris)" [formField]="fields.endTime" />
+      </div>
+    }
+
+    @if (refusal(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+    } @else if (missing(); as message) {
+      <fold-callout appearance="inset" variant="neutral">{{ message }}</fold-callout>
+    }
+
+    @if (offer() !== null) {
+      <fold-danger-zone appearance="section" title="Archiver cette offre">
+        <div class="group">
+          <p class="said">
+            Archiver est définitif : l'offre ne sert plus et ne rouvre pas. Les commandes servies
+            gardent leur cadeau.
+          </p>
+          @if (archiveRefusal(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+          }
+          <fold-inline-confirm
+            intent="danger"
+            confirmIcon="archive"
+            message="Archiver cette offre ? Elle ne rouvrira pas."
+            [labels]="{ confirm: 'Archiver' }"
+            (confirmed)="archive()"
+          >
+            <button foldButton intent="danger" icon="archive" [loading]="archiving()">
+              Archiver l'offre
+            </button>
+          </fold-inline-confirm>
+        </div>
+      </fold-danger-zone>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button foldButton [disabled]="!canSave()" [loading]="saving()" (click)="submit()">
+    {{ offer() === null ? "Créer l'offre" : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

@@ -102,6 +102,21 @@ describe("exactDepartureOf — le BL partiel d'une commande en TTC", () => {
     expectAdditive(lines, terms);
   });
 
+  it("une ligne offerte part sans faire naître son taux dans la ventilation", () => {
+    const free = {
+      ...juice(2),
+      unitPriceMillicents: 0,
+      lineTotalCents: 0,
+      unitPriceTtcCents: 0,
+      lineTotalTtcCents: 0,
+    };
+
+    const { lines, terms } = depart([bananaBread(1), free]);
+
+    expect(lines[1]).toMatchObject({ quantity: 2, lineTotalTtcCents: 0 });
+    expect(terms).toEqual(depart([bananaBread(1)]).terms);
+  });
+
   it("une ligne qui ne part pas reste, à zéro", () => {
     const { lines, terms } = depart([bananaBread(0), juice(2)]);
 

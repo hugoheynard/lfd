@@ -184,8 +184,10 @@ describe('grantGroups', () => {
    * (folie-event/plan-outils-equipe.md, § 7).
    * 105 le 2026-12-24 : `folie_event_legal`, les textes légaux de Folie Event
    * (legal/les-textes-legaux.md).
+   * 106 le 2026-12-25 : `lfc_order_gifts`, les cadeaux de commande
+   * (promotions/plan-cadeaux-de-commande.md, C10).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(105);
+    expect(RESOURCE_COUNT).toBe(106);
   });
 });

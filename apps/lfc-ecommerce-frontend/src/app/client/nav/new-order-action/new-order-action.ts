@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FoldIconComponent } from 'fold-ng';
 
 import { ClientCopyService } from '../../copy/client-copy.service';
+import { ClientNav, newOrderRoute } from '../client-nav.service';
 
 /**
  * « Nouvelle commande » — l'action du bandeau.
@@ -25,4 +26,6 @@ import { ClientCopyService } from '../../copy/client-copy.service';
 })
 export class NewOrderAction {
   protected readonly t = inject(ClientCopyService).t;
+  private readonly nav = inject(ClientNav);
+  protected readonly newOrder = computed(() => newOrderRoute(this.nav.items()));
 }

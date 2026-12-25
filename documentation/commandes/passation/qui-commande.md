@@ -48,6 +48,7 @@ lu », jamais « fermé ».
 | #   | Réglage                                                  | Où il se règle               |
 | --- | -------------------------------------------------------- | ---------------------------- |
 | ①   | La boutique ouverte aux pros, aux particuliers           | ici                          |
+| ①   | Ce que voient les particuliers : tout, ou une opération  | ici                          |
 | ②   | Le premier jour commandable, par clientèle               | ici                          |
 | ③   | Les exemptions à la fermeture (une société, une adresse) | Commandes › Ouverture        |
 | ④   | La livraison proposée aux pros, aux particuliers         | ici                          |

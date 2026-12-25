@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2248 textes
+## Sommaire — 2305 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -13,14 +13,15 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | **Parcours de commande** | | |
 | [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 65 |
 | [Accueil pro public — le professionnel sans compte (/pro)](#espace-prolanding) | `proLanding` | 30 |
+| [Page d’une opération (/operation/…)](#espace-operationpage) | `operationPage` | 41 |
 | [Accueil — l'en-tête de bienvenue](#espace-hero) | `hero` | 4 |
 | [Accueil — les portes d'entrée](#espace-doors) | `doors` | 28 |
 | [Accueil — la carte d'événement](#espace-event) | `event` | 5 |
 | [Connexion et création de compte](#espace-signup) | `signup` | 24 |
 | [Commander — l'écran d'entrée de la commande](#espace-commande) | `commande` | 39 |
-| [Rayon / boutique](#espace-shop) | `shop` | 90 |
-| [Rayon — la fiche produit](#espace-product) | `product` | 39 |
-| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 39 |
+| [Rayon / boutique](#espace-shop) | `shop` | 94 |
+| [Rayon — la fiche produit](#espace-product) | `product` | 40 |
+| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 40 |
 | [Choix du jour — la première question d’une commande](#espace-daypicker) | `dayPicker` | 20 |
 | [Modifier — ce qu’on change d’une commande située](#espace-servicechange) | `serviceChange` | 9 |
 | [Choix du lieu — la maison](#espace-housepicker) | `housePicker` | 6 |
@@ -31,15 +32,15 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 130 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 134 |
 | [Règlement](#espace-pay) | `pay` | 21 |
-| [Confirmation](#espace-done) | `done` | 34 |
+| [Confirmation](#espace-done) | `done` | 35 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
 | **Le reste de la boutique** | | |
-| [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
+| [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 72 |
 | [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 318 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 322 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
@@ -54,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2248** |
+| **Total** | | **2305** |
 
 ## Le parcours de commande
 
@@ -170,6 +171,56 @@ Source : `screens/pro-landing.copy.ts` · 30 textes.
 | `proLanding.featured.signInLabel` | Se connecter pour voir le tarif de {name} | Sign in to see the price of {name} | Accedi per vedere il prezzo di {name} | `{name}` |
 | `proLanding.browse` | Je visite la boutique | Browse the shop | Visito il negozio |  |
 | `proLanding.contact` | Nous contacter | Contact us | Contattaci |  |
+
+<a id="espace-operationpage"></a>
+
+### Page d’une opération (/operation/…) — `operationPage`
+
+Source : `screens/operation-page.copy.ts` · 41 textes.
+
+| Clé | FR | EN | IT | Variables |
+| --- | --- | --- | --- | --- |
+| `operationPage.proLead` | Vous êtes professionnel ? | Are you a business customer? | Siete professionisti? |  |
+| `operationPage.proSignIn` | Se connecter | Sign in | Accedi |  |
+| `operationPage.countdown.title` | Ouverture des commandes dans | Orders open in | Gli ordini aprono tra |  |
+| `operationPage.countdown.opensOn` | Les commandes ouvrent le {date} à {time}. | Orders open on {date} at {time}. | Gli ordini aprono il {date} alle {time}. | `{date}` `{time}` |
+| `operationPage.countdown.days` | jours | days | giorni |  |
+| `operationPage.countdown.hours` | heures | hours | ore |  |
+| `operationPage.countdown.minutes` | minutes | minutes | minuti |  |
+| `operationPage.countdown.seconds` | secondes | seconds | secondi |  |
+| `operationPage.chooseDay` | Choisir mon jour de retrait | Choose my pickup day | Scegliere il giorno del ritiro |  |
+| `operationPage.giftBand.title` | La galette divise, le cidre réconcilie | The galette divides, the cider reconciles | La galette divide, il sidro riconcilia |  |
+| `operationPage.giftBand.perItem` | Une bouteille offerte par galette, aux {limit} premières commandes. | One free bottle with each galette, for the first {limit} orders. | Una bottiglia in omaggio per ogni galette, per i primi {limit} ordini. | `{limit}` |
+| `operationPage.giftBand.perOrder` | Une bouteille offerte par commande, aux {limit} premières commandes. | One free bottle with each order, for the first {limit} orders. | Una bottiglia in omaggio per ogni ordine, per i primi {limit} ordini. | `{limit}` |
+| `operationPage.giftBand.terms` | Offre réservée aux particuliers majeurs. L’abus d’alcool est dangereux pour la santé, à consommer avec modération. | Offer for private customers of legal drinking age. Alcohol abuse is dangerous for your health, drink in moderation. | Offerta riservata ai privati maggiorenni. L’abuso di alcol è pericoloso per la salute, consumare con moderazione. |  |
+| `operationPage.itemsTitle` | Je choisis | I choose | Scelgo |  |
+| `operationPage.galetteItemsTitle` | Réserve ta galette | Reserve your galette | Prenota la tua galette |  |
+| `operationPage.extras.title` | Plus de cidre ? | More cider? | Altro sidro? |  |
+| `operationPage.extras.add` | Ajouter une bouteille | Add a bottle | Aggiungere una bottiglia |  |
+| `operationPage.extras.more` | Une bouteille de plus | One more bottle | Una bottiglia in più |  |
+| `operationPage.extras.less` | Une bouteille de moins | One less bottle | Una bottiglia in meno |  |
+| `operationPage.booking.cta` | Je réserve ma galette | I reserve my galette | Prenoto la mia galette |  |
+| `operationPage.booking.lead` | Pour quatre ou pour six ? Choisis la taille et la boutique où retirer ta commande. | For four or for six? Pick the size and the shop where you will collect your order. | Per quattro o per sei? Scegli la misura e il negozio dove ritirare il tuo ordine. |  |
+| `operationPage.booking.size` | Mes galettes | My galettes | Le mie galette |  |
+| `operationPage.booking.more` | Une galette de plus | One more galette | Una galette in più |  |
+| `operationPage.booking.less` | Une galette de moins | One less galette | Una galette in meno |  |
+| `operationPage.booking.house` | Je choisis mon retrait | I choose my pickup | Scelgo il ritiro |  |
+| `operationPage.booking.day` | Date | Date | Data |  |
+| `operationPage.booking.slot` | Créneau | Time slot | Fascia oraria |  |
+| `operationPage.booking.pick` | Choisir | Choose | Scegliere |  |
+| `operationPage.booking.noSlot` | Aucun créneau ce jour-là. Choisis une autre date. | No slot that day. Pick another date. | Nessuna fascia quel giorno. Scegli un’altra data. |  |
+| `operationPage.booking.timeLeft` | Plus que {left} pour commander pour {day} ! | Only {left} left to order for {day}! | Ancora {left} per ordinare per {day}! | `{left}` `{day}` |
+| `operationPage.booking.orderBefore` | Commande avant {time} pour {day}. | Order before {time} for {day}. | Ordina prima delle {time} per {day}. | `{time}` `{day}` |
+| `operationPage.booking.details` | Composition et allergènes | Ingredients and allergens | Ingredienti e allergeni |  |
+| `operationPage.booking.gift` | Offert : {count} × {gift} | Free: {count} × {gift} | In omaggio: {count} × {gift} | `{count}` `{gift}` |
+| `operationPage.booking.submit` | Continuer | Continue | Continua |  |
+| `operationPage.pickup.title` | À retirer dans nos boutiques | Pick up at our shops | Da ritirare nelle nostre botteghe |  |
+| `operationPage.pickup.lead` | Tu choisis la boutique et l’heure, on te la garde. | You choose the shop and the time, we keep it for you. | Scegliete la bottega e l’ora, noi ve la teniamo da parte. |  |
+| `operationPage.missing.title` | Rien à commander ici pour le moment | Nothing to order here right now | Per ora niente da ordinare qui |  |
+| `operationPage.missing.subtitle` | Cette opération est terminée, ou pas encore annoncée. | This event is over, or not announced yet. | L’iniziativa è terminata, o non ancora annunciata. |  |
+| `operationPage.failed.title` | La page n’a pas pu se charger | The page could not load | Impossibile caricare la pagina |  |
+| `operationPage.failed.retry` | Réessayer | Try again | Riprovare |  |
+| `operationPage.loading` | Chargement de l’opération… | Loading the event… | Caricamento dell’iniziativa… |  |
 
 <a id="espace-hero"></a>
 
@@ -320,7 +371,7 @@ Source : `fr.ts · en.ts · it.ts` · 39 textes.
 
 ### Rayon / boutique — `shop`
 
-Source : `fr.ts · en.ts · it.ts` · 90 textes.
+Source : `fr.ts · en.ts · it.ts` · 94 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -344,6 +395,7 @@ Source : `fr.ts · en.ts · it.ts` · 90 textes.
 | `shop.emptyTitle` | Rien sous ce nom. | Nothing under that name. | Niente con questo nome. |  |
 | `shop.emptyHint` | Essayez « pain », « tarte », ou touchez un rayon. | Try “bread”, “tart”, or tap a shelf. | Provi « pane », « torta », o tocchi un reparto. |  |
 | `shop.openFeatureShelf` | Ouvrir le rayon | Open the shelf | Apri il reparto |  |
+| `shop.openOperation` | Découvrir | Discover | Scoprire |  |
 | `shop.slidePrevious` | Contenu précédent | Previous | Precedente |  |
 | `shop.slideNext` | Contenu suivant | Next | Successivo |  |
 | `shop.slideGoTo` | Contenu {n} sur {count} | Item {n} of {count} | Contenuto {n} di {count} | `{n}` `{count}` |
@@ -414,12 +466,15 @@ Source : `fr.ts · en.ts · it.ts` · 90 textes.
 | `shop.operationOrderUntilTime` | Commandez avant le {date} à {time} | Order before {date} at {time} | Ordinate entro il {date} alle {time} | `{date}` `{time}` |
 | `shop.operationPickupWindow` | Retrait {span} | Collection {span} | Ritiro {span} | `{span}` |
 | `shop.operationAwaitingProducts` | Les produits arrivent bientôt | Products are coming soon | I prodotti arrivano presto |  |
+| `shop.giftPerItem` | Offert pour chaque article de cette sélection : 1 × {name} | Free with each item in this selection: 1 × {name} | In omaggio per ogni articolo di questa selezione: 1 × {name} | `{name}` |
+| `shop.giftPerPiece` | Offert pour chaque pièce : 1 × {name} | Free with each one: 1 × {name} | In omaggio per ogni pezzo: 1 × {name} | `{name}` |
+| `shop.giftPerOrder` | Offert avec votre commande : 1 × {name} | Free with your order: 1 × {name} | In omaggio con il tuo ordine: 1 × {name} | `{name}` |
 
 <a id="espace-product"></a>
 
 ### Rayon — la fiche produit — `product`
 
-Source : `fr.ts · en.ts · it.ts` · 39 textes.
+Source : `fr.ts · en.ts · it.ts` · 40 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -428,6 +483,7 @@ Source : `fr.ts · en.ts · it.ts` · 39 textes.
 | `product.favoriteRemove` | Retirer des favoris | Remove from favourites | Rimuovi dai preferiti |  |
 | `product.operationPickup` | Retrait | Collection | Ritiro |  |
 | `product.operationPickupSpan` | du {from} au {until} | {from} to {until} | dal {from} al {until} | `{from}` `{until}` |
+| `product.operationPickupOpen` | à partir du {from} | from {from} | a partire dal {from} | `{from}` |
 | `product.operationPickupDay` | le {day} | on {day} | il {day} | `{day}` |
 | `product.perPiece` | / pièce | / piece | / pezzo |  |
 | `product.perKilogram` | / kg | / kg | / kg |  |
@@ -467,7 +523,7 @@ Source : `fr.ts · en.ts · it.ts` · 39 textes.
 
 ### Barre de commande — la maison et l’heure retenues — `commandTerms`
 
-Source : `screens/command-terms.copy.ts` · 39 textes.
+Source : `screens/command-terms.copy.ts` · 40 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -492,6 +548,7 @@ Source : `screens/command-terms.copy.ts` · 39 textes.
 | `commandTerms.itemTooLate` | {items} se commande trop tard pour {day} : possible à partir de {next}. Retirez-le du panier ou changez le jour. | {items} is ordered too late for {day}: available from {next}. Remove it from your basket or change the day. | Un articolo del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOther` | {items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour. | {items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day. | 2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOthers` | {count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour. | {count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day. | {count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{count}` `{day}` `{items}` `{next}` |
+| `commandTerms.outsideOperation` | La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau. | The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again. | Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo. |  |
 | `commandTerms.modeTitle` | Retrait ou coursier ? | Pickup or courier? | Ritiro o corriere? |  |
 | `commandTerms.close` | Fermer | Close | Chiudi |  |
 | `commandTerms.firstDayMoved` | Les retraits et livraisons commencent le {day} : votre panier a été déplacé à cette date. | Pickups and deliveries start on {day}: your basket has been moved to that date. | Ritiri e consegne iniziano {day}: il vostro carrello è stato spostato a questa data. | `{day}` |
@@ -754,7 +811,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 130 textes.
+Source : `fr.ts · en.ts · it.ts` · 134 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -888,6 +945,10 @@ Source : `fr.ts · en.ts · it.ts` · 130 textes.
 | `cart.changeLinePrice` | le prix de {name} a changé | the price of {name} has changed | il prezzo di {name} è cambiato | `{name}` |
 | `cart.changeVat` | la TVA a changé | the VAT has changed | l’IVA è cambiata |  |
 | `cart.changeOther` | les prix ont été mis à jour | prices have been updated | i prezzi sono stati aggiornati |  |
+| `cart.giftOffered` | Offert | Free | In omaggio |  |
+| `cart.giftUnnamed` | Votre cadeau | Your gift | Il tuo omaggio |  |
+| `cart.giftExhausted` | Le cadeau de cette commande vient de s’épuiser. Rien n’a été enregistré ni débité : validez à nouveau pour commander sans lui. | The gift for this order has just run out. Nothing has been saved or charged: confirm again to order without it. | L’omaggio di questo ordine è appena terminato. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare senza. |  |
+| `cart.giftChanged` | Le cadeau de cette commande a changé : {quantity} × {name}. Rien n’a été enregistré ni débité : validez à nouveau pour commander. | The gift for this order has changed: {quantity} × {name}. Nothing has been saved or charged: confirm again to order. | L’omaggio di questo ordine è cambiato: {quantity} × {name}. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare. | `{quantity}` `{name}` |
 
 <a id="espace-pay"></a>
 
@@ -923,7 +984,7 @@ Source : `fr.ts · en.ts · it.ts` · 21 textes.
 
 ### Confirmation — `done`
 
-Source : `fr.ts · en.ts · it.ts` · 34 textes.
+Source : `fr.ts · en.ts · it.ts` · 35 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -949,6 +1010,7 @@ Source : `fr.ts · en.ts · it.ts` · 34 textes.
 | `done.recapDelivery` | Livraison | Delivery | Consegna |  |
 | `done.recapContent` | Contenu | Contents | Contenuto |  |
 | `done.recapPieces` | {count} pièces | {count} items | {count} pezzi | `{count}` |
+| `done.recapGift` | Offert | Free | In omaggio |  |
 | `done.recapCommitment` | Bon de commande | Purchase order | Buono d’ordine |  |
 | `done.recapCommitmentNumber` | engagement n° {number} | commitment no. {number} | impegno n. {number} | `{number}` |
 | `done.recapCommitmentService` | service {code} | service {code} | servizio {code} | `{code}` |
@@ -989,7 +1051,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Le cadre — bandeaux et erreurs générales — `chrome`
 
-Source : `fr.ts · en.ts · it.ts` · 71 textes.
+Source : `fr.ts · en.ts · it.ts` · 72 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1064,6 +1126,7 @@ Source : `fr.ts · en.ts · it.ts` · 71 textes.
 | `chrome.pageTitles.siteMenu` | Carte du site — La Folie Coffee | Site menu — La Folie Coffee | Carta del sito — La Folie Coffee |  |
 | `chrome.pageTitles.commonMenu` | Carte commune des sites — La Folie Coffee | Shared site menu — La Folie Coffee | Carta comune dei siti — La Folie Coffee |  |
 | `chrome.pageTitles.myMenu` | Ma carte — La Folie Coffee | My menu — La Folie Coffee | La mia carta — La Folie Coffee |  |
+| `chrome.pageTitles.operation` | En ce moment — La Folie Coffee | Right now — La Folie Coffee | In questo momento — La Folie Coffee |  |
 
 <a id="espace-nav"></a>
 
@@ -1110,7 +1173,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 318 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 322 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1229,6 +1292,7 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.revision.addNone` | Aucun article | No item | Nessun articolo |  |
 | `orders.revision.priceKept` | prix d’origine | original price | prezzo originale |  |
 | `orders.revision.priceToday` | prix du jour | today’s price | prezzo del giorno |  |
+| `orders.revision.giftFollows` | offert — la quantité suit votre commande | free — the quantity follows your order | in omaggio — la quantità segue il tuo ordine |  |
 | `orders.revision.refusals.linePriceChanged` | Changer la quantité change son prix : {frozen} → {current} — gardez la quantité commandée, ou annulez et passez une nouvelle commande. | Changing the quantity changes its price: {frozen} → {current} — keep the ordered quantity, or cancel and place a new order. | Cambiare la quantità ne cambia il prezzo: {frozen} → {current} — mantieni la quantità ordinata, oppure annulla e fai un nuovo ordine. | `{frozen}` `{current}` |
 | `orders.revision.refusals.lineWithdrawn` | Cet article n’est plus vendu : gardez la quantité commandée, ou annulez et passez une nouvelle commande. | This item is no longer sold: keep the ordered quantity, or cancel and place a new order. | Questo articolo non è più in vendita: mantieni la quantità ordinata, oppure annulla e fai un nuovo ordine. |  |
 | `orders.revision.refusals.discountLost` | Cette modification ferait perdre la remise {label} (dès {minimum}). | This change would lose the discount {label} (from {minimum}). | Questa modifica farebbe perdere lo sconto {label} (da {minimum}). | `{label}` `{minimum}` |
@@ -1304,6 +1368,9 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.authorTeam` | par l’équipe | by our team | dal nostro team |  |
 | `orders.detailSite` | Site | Site | Sede |  |
 | `orders.pieces` | {n} art. | {n} items | {n} art. | `{n}` |
+| `orders.piecesGiftOne` | {n} art. + 1 offert | {n} items + 1 free | {n} art. + 1 in omaggio | `{n}` |
+| `orders.piecesGiftMany` | {n} art. + {gift} offerts | {n} items + {gift} free | {n} art. + {gift} in omaggio | `{n}` `{gift}` |
+| `orders.giftOffered` | Offert | Free | In omaggio |  |
 | `orders.modePickup` | Retrait | Collection | Ritiro |  |
 | `orders.modeDelivery` | Coursier | Courier | Corriere |  |
 | `orders.stepPlaced` | Panier validé | Basket confirmed | Carrello confermato |  |
