@@ -1,6 +1,6 @@
 # Offrir un article qu'on vend aussi
 
-> 🟦 **Lot 1 en production depuis le 2026-12-25** (`1a6a9f9568`) ; **lot 2 bâti sur `dev`**. Restent le
+> ✅ **Lots 1 et 2 en production** (`1a6a9f9568` le 2026-12-25, `9f507eb3fe` le 2026-12-26). Restent le
 > retrait de la « bouteille offerte » (§ 5) et celui de l'ancienne ligne marquée (lot 3). Demandé par
 > Hugo le même jour ; prolonge
 > [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
