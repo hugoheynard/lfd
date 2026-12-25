@@ -48,7 +48,8 @@ La facture dit la même chose hors taxe : prix d'origine, « Remise 100 % : offe
    prochaine offre. Proposé : la basculer en route crée un trou sans cadeau, un message
    « votre cadeau a changé » aux paniers ouverts, et un compte des 500 inexact.
 
-**Au comptable** : le traitement de TVA des bouteilles offertes. Les afficher ne le tranche pas.
+**Au comptable** : la TVA des bouteilles offertes ([`tva-des-cadeaux.md`](tva-des-cadeaux.md)). Les
+afficher ne la tranche pas.
 
 # Partie 2 — Technique
 
