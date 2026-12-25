@@ -55,6 +55,19 @@ legend {
   color: var(--lfc-paper-0);
 }
 
+/* Avant l'ouverture, rien ne se choisit : ni point retenu, ni invitation au clic. */
+.option:has(input:disabled),
+.option input:disabled {
+  cursor: not-allowed;
+}
+
+.option:has(input:disabled) {
+  border-style: dashed;
+  background: transparent;
+  color: var(--lfc-brand-blue);
+  opacity: 0.55;
+}
+
 .option:has(input:focus-visible) {
   outline: 2px solid var(--lfc-brand-blue);
   outline-offset: 3px;
