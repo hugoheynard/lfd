@@ -9,6 +9,8 @@ const render = (receipt: RetailReceipt) => renderRetailReceiptPdf(receipt, { log
 const textOf = async (receipt: RetailReceipt) => pdfText(await render(receipt));
 
 const base = { seller: SELLER, method: "pickup" } as const;
+/** Le tiret long n'a pas de lettre dans le texte extrait. */
+const OFFERED_CIDER = /Cidre doux .{1,2} ?offert/u;
 const simple = () => retailReceiptOf({ ...base, sale: sale(), papers: [paper()] });
 
 /** Les pages du document, comptées dans son arbre. */
@@ -66,6 +68,23 @@ describe("renderRetailReceiptPdf", () => {
     ]) {
       expect(text).toContain(said);
     }
+  });
+
+  it("un cadeau : « offert », sa valeur dans la convention du reçu, et rien quand elle est inconnue", async () => {
+    const offered = (value: { ttcCents: number | null; millicents: number | null }) =>
+      line({ productName: "Cidre doux", quantity: 3, offered: value });
+    const known = paper([line(), offered({ ttcCents: 800, millicents: 666_667 })]);
+    const unknown = paper([line(), offered({ ttcCents: null, millicents: null })]);
+
+    const ttc = await textOf(retailReceiptOf({ ...base, sale: sale(), papers: [known] }));
+    expect(ttc).toMatch(OFFERED_CIDER);
+    expect(ttc).toContain("valeur 8,00");
+    expect(ttc).toContain("0,00");
+    const pretax = { ...base, sale: sale(), papers: [known], pretaxOnly: true };
+    expect(await textOf(retailReceiptOf(pretax))).toContain("valeur 6,66667");
+    const before = await textOf(retailReceiptOf({ ...base, sale: sale(), papers: [unknown] }));
+    expect(before).toMatch(OFFERED_CIDER);
+    expect(before).not.toContain("valeur");
   });
 
   it("un remboursement annulé se dit, daté", async () => {

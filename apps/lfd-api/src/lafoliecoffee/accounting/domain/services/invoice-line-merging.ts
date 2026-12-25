@@ -59,6 +59,7 @@ function mergeKeyOf(line: InvoiceLine): string {
     line.pickupDiscountEligible ?? true,
     priceDiscountKey(line.priceDiscount),
     line.substitution?.supplementReference ?? null,
+    line.gift ?? false,
   ]);
 }
 

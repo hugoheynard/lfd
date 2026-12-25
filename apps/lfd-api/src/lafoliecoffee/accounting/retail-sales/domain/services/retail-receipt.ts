@@ -27,6 +27,15 @@ export interface DeliveredLine {
   readonly unitPriceMillicents: number;
   /** HT. */
   readonly lineTotalCents: number;
+  /** Le cadeau de la commande : 0 €, quoi que portent ses montants. Absent : une ligne payée. */
+  readonly offered?: OfferedValue;
+}
+
+/** Ce qu'une pièce offerte aurait coûté ; `null` : pas enregistré, le reçu le tait. */
+export interface OfferedValue {
+  readonly ttcCents: number | null;
+  /** Hors taxe. L'un ne se dérive jamais de l'autre. */
+  readonly millicents: number | null;
 }
 
 /** Un papier chiffré du livré : le bon de commande et le bon de livraison client en sont. */
@@ -42,6 +51,7 @@ export interface ReceiptLine {
   readonly saleUnit?: "weight";
   readonly unitPriceTtcCents: number;
   readonly totalTtcCents: number;
+  readonly offered?: OfferedValue;
 }
 
 /** Un article livré, hors taxe. */
@@ -52,6 +62,7 @@ export interface PretaxReceiptLine {
   readonly saleUnit?: "weight";
   readonly unitPriceMillicents: number;
   readonly totalHtCents: number;
+  readonly offered?: OfferedValue;
 }
 
 /**
@@ -180,6 +191,10 @@ function assertMakes(
 
 function pretaxLineOf(line: DeliveredLine): readonly PretaxReceiptLine[] {
   const { sku, productName, quantity, saleUnit, unitPriceMillicents, lineTotalCents } = line;
+  if (line.offered !== undefined && quantity > 0) {
+    const { offered } = line;
+    return [{ sku, productName, quantity, unitPriceMillicents: 0, totalHtCents: 0, offered }];
+  }
   return quantity <= 0
     ? []
     : [
@@ -199,14 +214,17 @@ function linesOf(orderNumber: string, paper: DeliveredPaper): readonly ReceiptLi
   return paper.lines
     .filter((line) => line.quantity > 0)
     .map((line) => {
-      const { unitPriceTtcCents, lineTotalTtcCents } = line;
+      const { sku, productName, quantity, offered, unitPriceTtcCents, lineTotalTtcCents } = line;
+      if (offered !== undefined) {
+        return { sku, productName, quantity, unitPriceTtcCents: 0, totalTtcCents: 0, offered };
+      }
       if (unitPriceTtcCents === null || lineTotalTtcCents === null) {
         throw new RetailReceiptWithoutTtcError(orderNumber);
       }
       return {
-        sku: line.sku,
-        productName: line.productName,
-        quantity: line.quantity,
+        sku,
+        productName,
+        quantity,
         ...(line.saleUnit === undefined ? {} : { saleUnit: line.saleUnit }),
         unitPriceTtcCents,
         totalTtcCents: lineTotalTtcCents,
@@ -222,11 +240,19 @@ function gesturesOf(orderNumber: string, paper: DeliveredPaper): readonly TtcGes
   return gestures;
 }
 
-/** Le même article au même prix, sur deux bons, tient sur une ligne. */
+/**
+ * Le même article au même prix, sur deux bons, tient sur une ligne. Un cadeau et un
+ * article payé tombé à 0 € restent deux lignes.
+ */
 function mergedLines(lines: readonly ReceiptLine[]): readonly ReceiptLine[] {
   const merged = new Map<string, ReceiptLine>();
   for (const line of lines) {
-    const key = JSON.stringify([line.sku, line.saleUnit, line.unitPriceTtcCents]);
+    const key = JSON.stringify([
+      line.sku,
+      line.saleUnit,
+      line.unitPriceTtcCents,
+      line.offered ?? null,
+    ]);
     const known = merged.get(key);
     merged.set(key, {
       ...line,

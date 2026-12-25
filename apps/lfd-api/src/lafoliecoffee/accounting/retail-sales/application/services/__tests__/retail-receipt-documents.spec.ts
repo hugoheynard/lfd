@@ -66,7 +66,7 @@ describe("RetailReceiptDocuments", () => {
     expect(pdfText(pdf.bytes)).toContain("10,50");
   });
 
-  it("🔴 un bon qui porte le même article payé et offert : le payé reste, l'offert n'est pas dit", async () => {
+  it("🔴 un bon qui porte le même article payé et offert : les deux se lisent, l'offert à sa quantité remise", async () => {
     const paid = halfNote("BL-1");
     const [line] = paid.lines;
     if (line === undefined) {
@@ -93,7 +93,32 @@ describe("RetailReceiptDocuments", () => {
     );
 
     expect(text).toContain("10,50");
-    expect(text).not.toContain("77");
+    expect(text).toContain("77");
+    expect(text).toContain("offert");
+  });
+
+  it("le solde recopie la commande : son cadeau, à la valeur qu'elle a figée", async () => {
+    const paid = ownedRetailOrder().view;
+    const [line] = paid.lines;
+    if (line === undefined) {
+      throw new TypeError("la scène pose une ligne");
+    }
+    const gift = { ...line, quantity: 3, unitPriceTtcCents: 0, lineTotalTtcCents: 0, gift: true };
+    const valued = {
+      sku: line.sku,
+      productName: line.productName,
+      quantity: 3,
+      vatRate: 5.5,
+      allergens: null,
+      unitValueMillicents: 2_000_000,
+      unitValueTtcCents: 2_110,
+    };
+    const owned = ownedRetailOrder({}, { lines: [line, { ...gift, gift: true }], gifts: [valued] });
+
+    const text = pdfText((await receiptDocuments().pdfOf(sale(), owned)).bytes);
+
+    expect(text).toContain("offert");
+    expect(text).toContain("valeur 21,10");
   });
 
   it("un livré incomplet dont le bon ne fait pas la vente est refusé", async () => {

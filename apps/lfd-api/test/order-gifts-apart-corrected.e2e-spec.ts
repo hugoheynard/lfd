@@ -19,6 +19,7 @@ import {
 } from "../src/platform/database/client/client.js";
 import { approve, BASE, CROISSANT, moneyOf, noteOf, team } from "./delivered-correction-scene.js";
 import { invoiceLinesOf, invoiceOf, reviewPreviewOf } from "./delivered-review-scene.js";
+import { gestureReviewed, gestureTeam } from "./gesture-team-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, daysAgo, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
@@ -113,7 +114,7 @@ function painsFor(replaced: number, pricing: SubstitutionSeed["pricing"]): Subst
   };
 }
 
-it("la facture ne porte que les payés, comme sans cadeau", async () => {
+it("🔴 la facture dit 2 payés puis 3 offerts à leur valeur, pour le montant de 2 payés", async () => {
   const plain = await remitted(false);
   const gifted = await remitted(true);
 
@@ -126,7 +127,14 @@ it("la facture ne porte que les payés, comme sans cadeau", async () => {
     await invoiceOf(ctx, plain.id, [plain.id]),
   );
   const lines = await invoiceLinesOf(ctx, gifted.id, [gifted.id]);
-  expect(lines.map((line) => line.quantityThousandths)).toEqual([2_000]);
+  const paid = lines[0]?.unitPriceMillicents;
+  expect(
+    lines.map((line) => [line.quantityThousandths, line.amountCents > 0, line.gift ?? false]),
+  ).toEqual([
+    [2_000, true, false],
+    [3_000, false, true],
+  ]);
+  expect(lines[1]?.priceDiscount).toEqual({ grossUnitPriceMillicents: paid, labels: ["Offert"] });
 });
 
 it("🔴 un payé remplacé, puis le bon réaligné : le même montant", async () => {
@@ -193,6 +201,30 @@ it("🔴 le remplaçant d'un offert ne se facture pas au prix du remplaçant : r
     kind: "refused",
     code: "delivery_notes.substitution.offered_replaced",
   });
+});
+
+it("🔴 un geste offert et le cadeau du même article : deux lignes de la même facture", async () => {
+  const members = await gestureTeam(ctx);
+  const origin = await remitted(true);
+
+  await gestureReviewed(ctx, members, origin.id, {
+    noteGestures: [
+      { sku: CROISSANT, quantity: 1, mode: "offered", value: null, reasonCode: "goodwill" },
+    ],
+  });
+
+  const lines = await invoiceLinesOf(ctx, origin.id, [origin.id]);
+  expect(
+    lines.map((line) => [
+      line.quantityThousandths,
+      line.gift ?? false,
+      line.priceDiscount?.labels ?? [],
+    ]),
+  ).toEqual([
+    [1_000, false, []],
+    [3_000, true, ["Offert"]],
+    [1_000, false, ["Geste commercial offert"]],
+  ]);
 });
 
 it("un geste commercial ne porte que sur les payés, et la revue compte les offerts à part", async () => {

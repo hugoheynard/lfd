@@ -146,4 +146,41 @@ describe("retailReceiptOf", () => {
       }),
     ).toThrow(RetailReceiptMismatchError);
   });
+
+  describe("le cadeau de la commande", () => {
+    const VALUE = { ttcCents: 800, millicents: 666_667 };
+    const offered = (quantity: number, value = VALUE) =>
+      line({ quantity, unitPriceTtcCents: null, lineTotalTtcCents: null, offered: value });
+    const free = line({ unitPriceTtcCents: 0, lineTotalTtcCents: 0 });
+
+    it("🔴 à 0 €, distinct d'une payée tombée à 0 €, additionné d'un bon à l'autre", () => {
+      const receipt = retailReceiptOf({
+        ...base,
+        sale: sale(),
+        papers: [paper([line(), free, offered(1)]), paper([offered(2), offered(0)])],
+      });
+
+      expect(receipt.lines.map((one) => [one.quantity, one.totalTtcCents, one.offered])).toEqual([
+        [1, 2_100, undefined],
+        [1, 0, undefined],
+        [3, 0, VALUE],
+      ]);
+      expect(receipt).toMatchObject({ articlesCents: 2_100, totalCents: 2_100 });
+      expect(receipt.rates).toEqual([BREAD_RATE]);
+    });
+
+    it("hors taxe aussi, à la valeur hors taxe", () => {
+      const receipt = retailReceiptOf({
+        ...base,
+        sale: sale(),
+        papers: [paper([line(), offered(2), offered(0)])],
+        pretaxOnly: true,
+      });
+
+      expect(receipt.pretax?.articlesCents).toBe(1_990);
+      expect(receipt.pretax?.lines.slice(1)).toEqual([
+        expect.objectContaining({ quantity: 2, totalHtCents: 0, offered: VALUE }),
+      ]);
+    });
+  });
 });

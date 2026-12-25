@@ -12,6 +12,7 @@ import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import type { OrderRevisionQuoteView } from "@lfd/contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
+import { invoiceDocumentLinesSchema } from "../src/invoicing/documents/infrastructure/invoice-document-json.js";
 import {
   type DeliveryNoteReconciliationReport,
   ReconcileDeliveryNotesCommand,
@@ -184,6 +185,36 @@ async function receiptOf(placed: PlacedTestOrder): Promise<string> {
   return pdfText(Buffer.isBuffer(body) ? body : Buffer.alloc(0));
 }
 
+/** L'étiquette TTC du cidre, telle que la commande l'a figée : « 8,00 ». */
+async function ciderLabel(placed: PlacedTestOrder): Promise<string> {
+  const { valueTtcCents } = await ctx.prisma.orderGift.findUniqueOrThrow({
+    where: { orderId: placed.id },
+  });
+  return ((valueTtcCents ?? 0) / 100).toFixed(2).replace(".", ",");
+}
+
+/** La ligne offerte du reçu : « 3valeur 8,00 € 0,00 € … offert ». */
+function offeredOn(text: string) {
+  const [, quantity, value] = /(\d)valeur (\d+,\d\d).*?offert/u.exec(text) ?? [];
+  return { quantity, value };
+}
+
+/** La facture que le particulier demande après coup. */
+async function retailInvoiceOf(placed: PlacedTestOrder) {
+  await staff()
+    .post(`/admin/accounting/orders/${placed.id}/retail-invoice`)
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      name: "Camille Martin",
+      addressLines: ["3 rue de Boigne", "73000 Chambéry"],
+      countryCode: "FR",
+    })
+    .expect(201);
+  return ctx.prisma.invoice.findFirstOrThrow({
+    where: { orders: { some: { orderId: placed.id } } },
+  });
+}
+
 describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
   it("🔴 atelier, colisage, retrait et bon remis", async () => {
     const { placed } = await gifted();
@@ -218,7 +249,7 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
     await reconciled();
   });
 
-  it("🔴 le reçu est celui de la même commande sans cadeau : ni offert dit, ni payé oublié", async () => {
+  it("🔴 le reçu dit 2 payés et 3 offerts à leur valeur, pour le total et la TVA de 2 payés", async () => {
     await setStart(ctx, await sellingEntity(ctx), today()).expect(204);
     const plain = await order(ctx, (await customer(ctx)).id, { lines: BASKET });
     await pay(ctx, plain);
@@ -227,11 +258,16 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
     await deliver(ctx, plain);
     await deliver(ctx, placed);
 
-    const said = (text: string, one: PlacedTestOrder) => text.replaceAll(one.orderNumber, "ORD");
-    expect(said(await receiptOf(placed), placed)).toBe(said(await receiptOf(plain), plain));
+    const text = await receiptOf(placed);
+    expect(offeredOn(text)).toEqual({ quantity: "3", value: await ciderLabel(placed) });
+    // Tout ce qui suit les articles est celui de la commande sans cadeau.
+    const foot = (said: string) => said.slice(said.lastIndexOf("Articles")).replace(/ORD\S*/u, "");
+    expect(foot(text)).toContain("Total TTC");
+    expect(foot(text)).toBe(foot(await receiptOf(plain)));
   });
 
-  it("4 cidres partent : rien n'est remboursé, 2 payés et 2 offerts sont remis", async () => {
+  it("🔴 4 cidres partent : rien n'est remboursé, 2 payés et 2 offerts sont remis, et les papiers le disent", async () => {
+    await setStart(ctx, await sellingEntity(ctx), today()).expect(204);
     const { placed } = await gifted();
     const { totalCents } = await moneyOf(ctx, placed.id);
     await packedShort(placed, { [SHARED]: 1 });
@@ -247,6 +283,28 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
     ]);
     await reconciled();
     expect(await billableOf(ctx, placed.id)).toBe(totalCents);
+
+    const value = await ciderLabel(placed);
+    expect(offeredOn(await receiptOf(placed))).toEqual({ quantity: "2", value });
+    const invoice = await retailInvoiceOf(placed);
+    const { valueMillicents } = await ctx.prisma.orderGift.findUniqueOrThrow({
+      where: { orderId: placed.id },
+    });
+    expect(invoice.totalTtcCents).toBe(totalCents);
+    expect(
+      invoiceDocumentLinesSchema
+        .parse(invoice.lines)
+        .filter((line) => line.itemReference === SHARED),
+    ).toMatchObject([
+      { quantityThousandths: 2_000, unitPriceMillicents: valueMillicents },
+      {
+        quantityThousandths: 2_000,
+        unitPriceMillicents: 0,
+        amountCents: 0,
+        grossUnitPriceMillicents: valueMillicents,
+        allowanceReasons: ["Offert"],
+      },
+    ]);
   });
 
   it("🔴 1 cidre part : un payé manque, et le reliquat porte 1 payé et 3 offerts", async () => {

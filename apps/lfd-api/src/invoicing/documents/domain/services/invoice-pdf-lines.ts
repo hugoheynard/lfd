@@ -87,8 +87,8 @@ function drawHead(sheet: InvoiceSheet): void {
 
 /**
  * Sous la désignation : la référence de l'article, puis la remise de ligne
- * s'il y en a une, la remise de ligne en montant (v3), puis l'arrondi des
- * bons regroupés.
+ * s'il y en a une, la note d'une ligne sans groupe, la remise de ligne en montant
+ * (v3), puis l'arrondi des bons regroupés.
  */
 function detailOf(line: InvoiceDocumentLineV3): string {
   const reference = line.itemReference === undefined ? null : `Réf. ${line.itemReference}`;
@@ -102,7 +102,9 @@ function detailOf(line: InvoiceDocumentLineV3): string {
     line.lineAllowance === undefined
       ? null
       : `${line.lineAllowance.reason} : −${euros(line.lineAllowance.amountCents)}`;
-  return [reference, discount, amount, roundingText(line)]
+  // La note d'un groupe se dit une fois, sous sa dernière ligne (`printedGroupMention`).
+  const note = line.group === undefined ? (line.note ?? null) : null;
+  return [reference, discount, note, amount, roundingText(line)]
     .filter((part): part is string => part !== null)
     .join("\n");
 }

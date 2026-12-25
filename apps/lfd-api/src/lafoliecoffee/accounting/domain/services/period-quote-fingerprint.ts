@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
 import type { FrozenInvoiceLine } from "./invoice-dossier.types.js";
+import { withoutGiftLines } from "./invoice-gift-line.js";
 import type { InvoiceableOrder } from "./monthly-invoicing.js";
 
 /** Ce que le devis retient du calcul de sa facture. */
@@ -30,9 +31,15 @@ export interface PeriodQuoteFigures {
  * complète, et les clés de chaque objet par ordre alphabétique. Deux lectures
  * des mêmes commandes, dans n'importe quel ordre, donnent la même empreinte ;
  * une quantité, un prix ou un reste qui change en donne une autre.
+ *
+ * Le cadeau d'une commande n'y entre pas : il ne change rien à ce que le devis
+ * annonce de payer, et un devis en attente ne se périme pas parce que sa facture dit
+ * en plus ce qui a été offert.
  */
 export function periodQuoteFigures(orders: readonly InvoiceableOrder[]): PeriodQuoteFigures {
-  const sorted = [...orders].sort((left, right) => compare(left.orderId, right.orderId));
+  const sorted = [...orders]
+    .sort((left, right) => compare(left.orderId, right.orderId))
+    .map((order) => ({ ...order, frozen: withoutGiftLines(order.frozen) }));
   const { invoice } = simulateInvoiceDossier(sorted.map((order) => order.frozen));
   const printed = {
     orders: sorted.map((order) => ({
@@ -55,7 +62,7 @@ export function periodQuoteFigures(orders: readonly InvoiceableOrder[]): PeriodQ
  * **Deux lectures d'une commande feraient la même facture** — la règle de
  * l'empreinte, commande par commande, sans simuler : un bon non facturable se
  * compare aussi. La référence du client n'y entre pas, l'émission la relit et
- * la pose elle-même.
+ * la pose elle-même. Le cadeau y entre : la facture l'imprime à la quantité remise.
  */
 export function sameBilledContent(left: InvoiceableOrder, right: InvoiceableOrder): boolean {
   return canonicalJson(billedContentOf(left)) === canonicalJson(billedContentOf(right));

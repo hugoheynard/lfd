@@ -11,6 +11,8 @@ import { Buffer } from "node:buffer";
 import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
+import { invoiceDocumentLinesSchema } from "../src/invoicing/documents/infrastructure/invoice-document-json.js";
+import { vatBreakdownSchema } from "../src/invoicing/invoice/infrastructure/invoice-json.schema.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { pdfText } from "../src/lafoliecoffee/orders/domain/services/__tests__/pdf-text.js";
 import { jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
@@ -151,7 +153,7 @@ describe("ce que paie le client ne bouge pas (C7)", () => {
     expect(await moneyOf(ctx, gifted.id)).toEqual(await moneyOf(ctx, plain.id));
   });
 
-  it("la vente, le reçu et la facture du particulier sont ceux de la commande sans cadeau", async () => {
+  it("la vente est celle de la commande sans cadeau ; le reçu et la facture disent « offert », sans valeur", async () => {
     await setStart(ctx, await sellingEntity(ctx), today()).expect(204);
     const { plain, gifted } = await twins({ lines: BASKET });
     const papers = [];
@@ -161,9 +163,26 @@ describe("ce que paie le client ne bouge pas (C7)", () => {
       papers.push(await papersOf(placed));
     }
 
-    expect(papers[1]).toEqual(papers[0]);
-    expect(papers[1]?.rates).toHaveLength(2);
-    expect(papers[1]?.receipt).not.toContain("20,00");
+    const [without, withGift] = papers;
+    expect(withGift?.rates).toEqual(without?.rates);
+    expect(withGift?.rates).toHaveLength(2);
+    expect(without?.receipt).not.toContain("offert");
+    expect(withGift?.receipt).toContain("offert");
+    expect(withGift?.receipt).not.toContain("valeur");
+    // Le tableau de TVA vient de la vente : aucun taux vide.
+    expect(withGift?.receipt).not.toContain("20 %");
+
+    expect(withGift?.invoiced.totalCents).toBe(without?.invoiced.totalCents);
+    const { categories, ...totals } = vatBreakdownSchema.parse(withGift?.invoiced.vat);
+    const { categories: known, ...expected } = vatBreakdownSchema.parse(without?.invoiced.vat);
+    expect(totals).toEqual(expected);
+    expect(categories.slice(0, -1)).toEqual(known);
+    expect(categories.at(-1)).toMatchObject({ rate: 20, taxableBaseCents: 0, vatCents: 0 });
+    const added = invoiceDocumentLinesSchema
+      .parse(withGift?.invoiced.lines)
+      .filter((line) => line.itemReference === CIDER);
+    expect(added).toMatchObject([{ quantityThousandths: 3_000, amountCents: 0, note: "Offert" }]);
+    expect(added[0]).not.toHaveProperty("grossUnitPriceMillicents");
     // Le bon de livraison, lui, porte le cidre : il est parti.
     const note = await ctx.prisma.deliveryNote.findFirstOrThrow({
       where: { orderId: gifted.id },
@@ -396,7 +415,7 @@ describe("le reliquat (C9)", () => {
   });
 });
 
-it("un pro au compte : la facture du mois lit la même commande, avec ou sans cidre", async () => {
+it("un pro au compte : la facture du mois lit les mêmes montants, et les 2 cidres remis sur 3", async () => {
   await staffOnly(ctx);
   const buyer = await accountCustomer(ctx);
   const place = () =>
@@ -423,10 +442,16 @@ it("un pro au compte : la facture du mois lit la même commande, avec ou sans ci
     .uninvoicedOrders(from, to);
   const billed = (orderId: string) => {
     const frozen = orders.find((one) => one.orderId === orderId)?.frozen;
-    return { lines: frozen?.lines, total: frozen?.totalCents, vat: frozen?.vatShares };
+    return { lines: frozen?.lines ?? [], total: frozen?.totalCents, vat: frozen?.vatShares };
   };
 
-  expect(billed(gifted.id)).toEqual(billed(plain.id));
-  expect(billed(gifted.id).lines?.map((line) => line.sku)).toEqual([GALETTE]);
+  const { lines, ...amounts } = billed(gifted.id);
+  const { lines: paid, ...expected } = billed(plain.id);
+  expect(amounts).toEqual(expected);
+  expect(lines.filter((line) => line.gift !== true)).toEqual(paid);
+  expect(lines.map((line) => [line.sku, line.quantity, line.lineTotalCents > 0])).toEqual([
+    [GALETTE, 3, true],
+    [CIDER, 2, false],
+  ]);
   expect(await billableOf(ctx, gifted.id)).toBe(await billableOf(ctx, plain.id));
 });

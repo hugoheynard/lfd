@@ -15,8 +15,7 @@ import { InvoiceIssuanceBlockedError } from "../errors/invoice-issuance-blocked.
 import { blockerOfRefusal } from "./invoice-issuance-blockers.js";
 import { translatedRefusal } from "./invoice-refusal-translation.js";
 import type { CitedOrder, GuardedOrderReferences } from "./guarded-order-references.js";
-import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
-import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
+import { invoiceDocumentLinesOf, type BilledLineInput } from "./invoice-document-lines.js";
 import { mergeInvoiceLines, type PrintedInvoiceLine } from "./invoice-line-merging.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
 import type { Invoice as ComputedInvoice } from "./invoice-dossier.types.js";
@@ -179,7 +178,7 @@ function assertSpecimenGuardsPassed(input: InvoiceFromDossierInput): void {
   throw blockedBy(parties, input.orders.blockers);
 }
 
-function issuedLineOf(line: PrintedInvoiceLine): InvoiceLineInput {
+function issuedLineOf(line: PrintedInvoiceLine): BilledLineInput {
   // Une ligne regroupée garde le prix des bons : son écart est dit en arrondi.
   const unitPriceMillicents =
     line.roundingCents === undefined ? billedUnitPriceMillicents(line) : line.unitPriceMillicents;
@@ -197,5 +196,6 @@ function issuedLineOf(line: PrintedInvoiceLine): InvoiceLineInput {
     ...(discount === undefined ? {} : { priceDiscount: discount }),
     ...(line.substitution === undefined ? {} : { substitution: line.substitution }),
     ...(line.roundingCents === undefined ? {} : { roundingCents: line.roundingCents }),
+    ...(line.gift === undefined ? {} : { gift: line.gift }),
   };
 }

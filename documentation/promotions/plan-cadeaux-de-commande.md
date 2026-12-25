@@ -105,9 +105,11 @@ sont pas concernés. Le ranger à un poste du fournil qui ne fabrique pas
   l'écriture : 409 `orders.gift_exhausted`, rien n'est écrit, l'intention Stripe est
   rendue. Le client repasse, sans cadeau. `expectedGiftOfferId`, facultatif, couvre
   l'écart entre l'affichage et la composition.
-- **C7 — Ce que paie le client ne bouge pas** : total, TVA par taux, reçu et facture
-  identiques avec et sans cadeau. Aucun taux à 0 € ne s'ajoute à la ventilation. Aucun
-  effet sur un seuil, un palier, un minimum ou les points de fidélité.
+- **C7 — Ce que paie le client ne bouge pas** : total et TVA par taux identiques avec et
+  sans cadeau. Aucun effet sur un seuil, un palier, un minimum ou les points de fidélité.
+  Le reçu et la facture disent la ligne offerte, à 0 €
+  ([`plan-une-seule-bouteille.md`](plan-une-seule-bouteille.md), U7) ; la facture gagne le
+  taux du cadeau, à base 0.
 - **C8 — Une modification** met la ligne offerte de côté, révise le reste, puis la
   recalcule : elle suit les galettes, en plus comme en moins, et part avec la dernière.
   Elle n'est ni relue au catalogue ni retarifée. Ce que le client ou l'équipe renvoie

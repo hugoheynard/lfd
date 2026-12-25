@@ -1,8 +1,8 @@
 # Offrir un article qu'on vend aussi
 
-> 🟦 **En cours** (demandé par Hugo le 2026-12-25) : la première tranche du lot 1 est bâtie côté API —
-> table, lectures, bon remis, vues. Restent les papiers et les écrans, puis le lot 2. Il prolonge
-> [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
+> 🟦 **Lot 1 bâti sur `dev`** (2026-12-25), pas en production : table, lectures, bon remis, vues,
+> reçu, facture et écrans. Reste le lot 2, qui active la bouteille unique. Demandé par Hugo le même
+> jour ; prolonge [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
 > demande aujourd'hui une seconde déclinaison, la « bouteille offerte ». Et l'offert
 > doit se lire **sur le reçu et sur la facture** (Hugo, le même jour).
 
@@ -133,6 +133,9 @@ note dit « Remise 100 % : offert » (`priceDiscountNote`).
   cidre offert à 20 % donnent « 20 % : base 0, TVA 0 ». La norme veut une catégorie par taux
   de ligne ; c'est donc attendu. À éprouver avec le validateur Factur-X avant la mise en ligne.
 - Le montant, la correspondance avec les bons et les avoirs ne bougent pas : la ligne vaut 0.
+- **Le devis de période** imprime la ligne offerte comme la facture qu'il annonce, mais son
+  empreinte l'ignore (`period-quote-fingerprint.ts`) : un devis en attente ne se périme pas.
+  Revers admis : un cadeau livré en moins après le devis ne le périme pas non plus.
 
 ### Le reçu
 

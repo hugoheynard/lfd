@@ -13,6 +13,7 @@ import {
   type InvoiceBasketDiscountSplit,
 } from "./invoice-basket-discount-split.js";
 import type { FrozenInvoiceOrder } from "./invoice-dossier.types.js";
+import { withoutGiftLines } from "./invoice-gift-line.js";
 import { normalizedVatRate } from "./invoice-lines.js";
 
 /**
@@ -92,7 +93,8 @@ function ventilationInputOf(order: FrozenInvoiceOrder, following: boolean): VatV
     ? [{ htCents: order.deliveryFeeCents, followsGoods: true }]
     : [];
   return {
-    lines: order.lines.map((line) => ({
+    // Un cadeau vaut 0 € : ni remise, ni port ne se partage sur lui.
+    lines: withoutGiftLines(order).lines.map((line) => ({
       htCents: line.lineTotalCents,
       vatRate: normalizedVatRate(line.vatRate, order.reference),
       discountEligible: line.pickupDiscountEligible ?? true,
