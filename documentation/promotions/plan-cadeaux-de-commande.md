@@ -1,149 +1,127 @@
 # Plan — les cadeaux de commande
 
-> 📐 **Doc-first, rien n'est bâti** (2026-12-25). Demande de Hugo : une bouteille
+> 🟦 **Lot 1 bâti (l'API seule), lots 2 à 4 à faire** (2026-12-25). Demande de Hugo : une bouteille
 > de cidre offerte aux 500 premières commandes de la galette, comptée **à la
 > commande** et non sur un stock ; « on fait ça bien, c'est une action récurrente ».
 > Premier usage : [`plan-galette-des-rois-b2c.md`](../operations-datees/plan-galette-des-rois-b2c.md).
 
 # Partie 1 — en simple
 
-L'équipe crée une **offre cadeau** : quoi, pour qui, sur quelle opération, combien.
-Le système compte. La prochaine fois, on en crée une autre, sans développement.
+L'équipe crée une **offre cadeau** : quel article, pour qui, sur quelle opération,
+combien. Le système compte. La prochaine fois, on en crée une autre, sans
+développement.
 
 | Champ     | Pour la galette                            |
 | --------- | ------------------------------------------ |
-| Cadeau    | une bouteille de cidre                     |
+| Article   | « Cidre offert », une fiche du catalogue   |
 | Quantité  | 500                                        |
 | Pour qui  | les particuliers, commande en ligne        |
 | Condition | au moins un article de l'opération galette |
-| Dates     | dès le 26, sans fin                        |
+| Dates     | dès l'ouverture, sans fin                  |
 
-**Le cadeau est retenu quand la commande est passée, acquis quand elle est payée.**
-Le client sait donc avant de payer qu'il l'a. Un paiement abandonné rend la
-bouteille au suivant : on en offre 500, pas 500 moins les paniers abandonnés.
+**Le cadeau est une ligne de la commande, à 0 €, marquée « offert »** (décidé par
+Hugo le 2026-12-25 : « pas de process particulier »). Il suit donc la commande tout
+seul : panier, confirmation, e-mail, fournil, colisage, fiche de retrait. Le comptoir
+ne coche rien.
 
 ```mermaid
-stateDiagram-v2
-  [*] --> Retenu: commande passée
-  Retenu --> Acquis: paiement réussi
-  Retenu --> Rendu: paiement abandonné ou expiré
-  Acquis --> Remis: retrait au comptoir
-  Acquis --> Rendu: commande annulée
-  Rendu --> [*]
-  Remis --> [*]
+flowchart LR
+  P["Panier avec une galette"] --> L["Ligne « Cidre offert », 0 €"]
+  L --> C["Commande passée<br/>il en reste 499"]
+  C --> R["Colisage et retrait,<br/>comme une autre ligne"]
+  C -.->|"annulée ou jamais payée"| B["La bouteille revient<br/>au client suivant"]
 ```
 
-- **Le client** lit l'offre sur la page et au panier, puis le cadeau sur sa
-  confirmation, son e-mail et sa commande. Quand il n'en reste plus, l'offre
-  disparaît.
-- **Le comptoir** voit « Cadeau : une bouteille de cidre » en ouvrant le retrait, et coche remis ou non remis.
-- **L'équipe** suit : retenus, acquis, remis, restants, et le nombre à prévoir par
-  point et par jour.
+Épuisée, l'offre disparaît de la boutique.
 
 ## Décidé
 
-Proposé à Hugo le 2026-12-25, sans objection : **un cadeau par commande**, et **une
-commande annulée rend le sien** au client suivant. Le cidre et la licence : en règle
-(Hugo, même jour).
+- **Un cadeau par commande**, et **une commande annulée rend le sien** (proposé à
+  Hugo le 2026-12-25, sans objection).
+- **Aucun geste au comptoir** (Hugo, même jour). Le cidre et la licence : en règle.
+
+## Ce que l'équipe prépare
+
+Une fiche **« Cidre offert »** au référentiel, réglée **« Équipe seulement »** dans le
+Catalogue publié : elle n'est jamais vendue en ligne, et l'offre refuse un autre
+réglage. Un cidre à vendre a sa propre fiche. Ranger l'article à un poste du fournil
+qui ne fabrique pas (« Revente »).
 
 # Partie 2 — technique
 
 ## 1. L'existant (ouvert le 2026-12-25)
 
-- **Une promotion ne sait pas le faire** : ses effets sont `percent_off`,
-  `unit_amount_off`, `fixed_unit_price`, `basket_amount_off`, `free_delivery`
-  (`promotions.prisma`). Sa limite d'usage est prévue, pas bâtie.
-- La passation écrit la commande dans une transaction (`PlaceShopOrderHandler.persist`),
-  après avoir vérifié le total vu par le client (`ensureTotalSeen`).
-- Le paiement se franchit une seule fois : `OrderSubjectSettlement.onPaid`, sous le
-  verrou de la commande, dans la transaction du webhook, qui publie `order.paid`.
-  L'e-mail d'une commande carte part de ce fait (`SendOrderSettledMail`).
-- Le comptoir lit la commande par `HandoverSubjectReader`, déclaré par `handover` et
-  implémenté par le commerce, sans aucun montant.
+- **Une promotion ne sait pas le faire** : ses effets baissent un prix ou offrent la
+  livraison (`promotions.prisma`). Sa limite d'usage est prévue, pas bâtie.
+- `OrderLine` admet un prix de 0 (`ensureQuantityAndPrice`).
+- 🔴 **Une ligne par article et par commande** : `@@unique([orderId, sku])`, et la
+  révision range les lignes par SKU. Un cadeau du même SKU qu'un article acheté est
+  donc impossible : l'article d'une offre n'est jamais vendu en ligne.
+- Quatre chemins écrivent `cancelled` : abandon, expiration, clôture, annulation.
 
 ## 2. Décisions
 
-- **C1 — Un contexte à part, `lafoliecoffee/order-gifts/`.** Une promotion change un
-  prix ; un cadeau n'en change aucun. L'y loger ferait traverser le calcul des prix,
-  la mercuriale et la facture à un objet qui vaut zéro.
-- **C2 — Deux agrégats.** `GiftOffer` (nom en trois langues, quantité, clientèle,
-  opération facultative, début, fin facultative, pause, archivage) et `OrderGift` (la
-  commande, l'offre, le nom **figé**, l'issue au comptoir). La quantité ne descend pas
-  sous ce qui est déjà engagé (409).
-- **C3 — Le compte est tenu en base, et une annulation n'a rien à faire.** Retenir
-  verrouille la ligne de l'offre (`FOR UPDATE`), compte ses cadeaux **dont la commande
-  n'est pas `cancelled`** et qui ne sont pas rendus, puis insère, dans la transaction
-  de la commande. Deux commandes simultanées ne prennent pas la 500ᵉ bouteille. Une
-  annulation libère donc d'elle-même : quatre chemins écrivent `cancelled` (abandon,
-  expiration, clôture, annulation), et aucun n'a à connaître les cadeaux. C'est la
-  forme de la tenue du stock de vitrine. Unique : `(order_id, offer_id)`.
-- **C4 — Pas de promesse retirée en silence.** Le client renvoie le cadeau qu'il a vu
-  (`expectedGiftOfferId`). Épuisé entre-temps : 409 qui le dit, avant tout paiement,
-  et il choisit de commander sans. Même principe que le total vu. L'intention
-  Stripe déjà créée est rendue, comme sur les autres échecs de `persist`.
-- **C5 — L'état se lit, il ne se recopie pas.** Retenu : commande vivante, non payée.
-  Acquis : commande payée, ou sans rien à payer. Rendu : commande annulée, ou
-  `released_at` posé par une modification (C6). Seule l'issue au comptoir s'écrit.
-  `OrderSubjectSettlement` et le webhook ne changent pas.
-- **C6 — Une modification** qui retire le dernier article éligible rend le cadeau.
-  Elle n'en donne jamais un neuf.
-- **C7 — Ce n'est pas une ligne de commande.** Ni total, ni TVA, ni facture, ni
-  production ne bougent. Il s'imprime en mention sur la fiche de retrait.
-- **C8 — Le comptoir** le reçoit par `HandoverSubject`, enrichi d'une liste de
-  cadeaux sans montant. `handover` ne lit rien du commerce.
-- **C9 — Qui compte.** La clientèle de l'offre, en ligne. La saisie de l'équipe n'en
-  retient pas dans cette version.
+- **C1 — Un contexte à part, `lafoliecoffee/order-gifts/`**, qui tient les offres. Une
+  promotion change un prix ; un cadeau ajoute une ligne.
+- **C2 — L'agrégat `GiftOffer`** : article, quantité, clientèle, opération
+  facultative, début, fin facultative, pause, archivage. L'article ne change plus une
+  fois l'offre engagée ; la quantité ne descend pas sous l'engagé (409).
+- **C3 — La ligne EST le cadeau.** `order_lines.gift_offer_id`, facultatif, sans autre
+  table. Une ligne qui le porte vaut 0 € et une pièce (CHECK).
+- **C4 — Le compte** est le nombre de lignes de cette offre dont la commande n'est pas
+  `cancelled`. Une annulation libère donc d'elle-même, quel que soit son chemin.
+- **C5 — À la composition**, une passation en ligne demande l'offre applicable et
+  ajoute la ligne avant les totaux. **À l'écriture**, dans la transaction de la
+  commande, l'offre est verrouillée (`FOR UPDATE`) et recomptée **avant** d'écrire la
+  ligne. Deux commandes simultanées ne prennent pas la 500ᵉ bouteille.
+- **C6 — Pas de promesse retirée en silence.** Épuisée entre la composition et
+  l'écriture : 409 `orders.gift_exhausted`, rien n'est écrit, l'intention Stripe est
+  rendue. Le client repasse, sans cadeau. `expectedGiftOfferId`, facultatif, couvre
+  l'épuisement entre l'affichage et la composition.
+- **C7 — L'argent ne bouge pas.** Total, TVA et facture d'une commande sont identiques
+  avec et sans la ligne ; aucun taux à 0 € ne s'ajoute à la ventilation. Le cadeau ne
+  compte ni pour un minimum de commande, ni pour une promotion.
+- **C8 — Une modification** garde la ligne telle quelle. Elle part si le dernier
+  article éligible part, et n'apparaît jamais sur une commande qui n'en avait pas. Le
+  client ne peut ni la retirer ni en changer la quantité.
+- **C9 — Qui compte.** Les passations en ligne de la clientèle de l'offre. Ni la saisie
+  de l'équipe, ni les commandes non surveillées.
 - **C10 — Le droit** : une ressource neuve, `lfc_order_gifts`, accordée à l'écran.
 
-Tables `order_gift_offers` et `order_gifts`, additives. Rien ne change tant
-qu'aucune offre n'est ouverte.
+Rien ne change tant qu'aucune offre n'est ouverte.
 
 ## 2 bis. Le lot 1, précisément
 
-- **Tables** (un fichier neuf du schéma `public`, migration additive) :
-  - `order_gift_offers` : `id` ULID, `name` jsonb `{fr, en?, it?}`, `quantity` > 0,
-    `audience` `pro | public | both` (CHECK), `operation_key` texte facultatif sans
-    clé étrangère, `starts_at`, `ends_at` facultatif et postérieur au début (CHECK),
-    `paused_at`, `archived_at`, `created_by`, `created_at` ;
-  - `order_gifts` : `id` ULID, `offer_id` et `order_id` (`RESTRICT`), `gift_name`
-    jsonb figé, `held_at`, `released_at`, `outcome` `given | not_given` (CHECK),
-    `outcome_at`, `outcome_by`.
-- **Port déclaré par la commande** (`OrderGifts`, dans ses ports),
-  implémenté par `order-gifts/`, relié par un module global d'`appBootstrap/`, comme
-  `LoyaltyVoucherRedemption` : `hold({ orderId, skus, audience, expectedOfferId, at })`
-  rejoint l'unité de travail ambiante.
-- **Passation** : `PlaceShopOrderHandler.persist` et `PlaceOrderHandler.persist`
-  l'appellent après `orders.place`. `expectedGiftOfferId` est facultatif dans les deux
-  contrats. Absent : le cadeau est retenu s'il en reste, sans refus sinon. Présent et
-  plus disponible : 409 `orders.gift_exhausted`, rien n'est écrit. La saisie de
-  l'équipe et les commandes non surveillées ne l'appellent pas (C9).
 - **Éligibilité** : offre ouverte à l'instant, clientèle de la commande, et au moins un
   article de l'opération (`CatalogOperationsReader`) quand l'offre en nomme une. Une
-  seule offre par commande : la plus ancienne ouverte.
+  seule par commande : la plus ancienne ouverte.
+- **Port déclaré par la commande** (`OrderGifts`, dans ses ports), implémenté par
+  `order-gifts/`, relié par un module global d'`appBootstrap/`.
+- **Nom, TVA et poste de la ligne** viennent du catalogue, lus en lecteur d'équipe : le
+  rayon d'un client ne porte pas un article « Équipe seulement ».
 - **Lectures** : `GET /shop/gifts` (publique, clientèle `public`) et
-  `GET /shop/gifts/mine` (société agissante) rendent les offres **encore disponibles** :
-  identifiant, nom, articles éligibles. Le nombre restant n'est servi qu'à l'équipe.
-- **Équipe** (`/admin/gift-offers`, droit `lfc_order_gifts`) : lister, lire, créer,
-  modifier, suspendre, reprendre, archiver ; chaque geste au journal. La lecture porte
-  retenus, acquis, remis, restants.
-- **Vue de commande** : `gifts` facultatif sur la vue client, pour la confirmation et
-  l'e-mail du lot 2.
+  `GET /shop/gifts/mine` rendent les offres encore disponibles : identifiant, nom,
+  articles éligibles. Le nombre restant n'est servi qu'à l'équipe. Le devis montre la
+  ligne offerte.
+- **Équipe** (`/admin/gift-offers`) : lister, lire, créer, modifier, suspendre,
+  reprendre, archiver ; chaque geste au journal. La lecture porte engagés, payés,
+  restants.
+- **Vues de commande** : `gift: true` facultatif sur la ligne.
 
 ## 3. Lots
 
-| Lot | Contenu                                                                         |
-| --- | ------------------------------------------------------------------------------- |
-| 1   | API : agrégats, tables, retenir, C6, routes et journal (§ 2 bis)                |
-| 2   | Boutique et e-mail : offre, panier, refus C4, confirmation, trois langues       |
-| 3   | Comptoir : mention au retrait, remis, non remis                                 |
-| 4   | Back-office : créer, suspendre, archiver, suivre, prévoir par point et par jour |
+| Lot | Contenu                                                                    |
+| --- | -------------------------------------------------------------------------- |
+| 1   | API : offres, ligne offerte, compteur, révision, routes, journal (§ 2 bis) |
+| 2   | Boutique, documents et e-mail : l'offre et la mention « offert »           |
+| 3   | Back-office : créer, suspendre, archiver, suivre                           |
 
 **Preuves attendues** : dix passations simultanées pour une bouteille restante, une
-seule la prend ; abandon, expiration, clôture et annulation libèrent chacun la
-bouteille ; les totaux d'une commande avec et sans cadeau
-sont identiques.
+seule la prend ; chacun des quatre chemins d'annulation libère la bouteille ; totaux
+et ventilation de TVA identiques avec et sans cadeau ; la ligne arrive au fournil, au
+colisage et au retrait.
 
 ## 4. Risque
 
-Des commandes jamais payées retiennent des bouteilles jusqu'à leur expiration. En
-fin de quota, l'offre peut donc disparaître puis revenir quelques minutes.
+Des commandes jamais payées retiennent des bouteilles jusqu'à leur expiration. En fin
+de quota, l'offre peut disparaître puis revenir quelques minutes.
