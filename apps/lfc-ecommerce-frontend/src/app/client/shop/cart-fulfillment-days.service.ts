@@ -60,12 +60,15 @@ export class CartFulfillmentDays {
    * pour TOUT le panier ; un panier mixte se voit proposer demain. La relecture
    * suit l'ENSEMBLE des articles, jamais leurs quantités : un croissant de plus
    * ne relit rien, un article neuf si.
+   *
+   * Une opération montrée seule garde au panier des lignes qu'elle ne vend pas
+   * (`ClientCart`) : elles ne se commandent pas, elles ne bornent aucun jour.
    */
   private readonly cartSkus = computed(
     () => {
       const quantities = this.cart.quantities();
       return Object.keys(quantities)
-        .filter((sku) => (quantities[sku] ?? 0) > 0)
+        .filter((sku) => (quantities[sku] ?? 0) > 0 && this.isOrdered(sku))
         .sort();
     },
     { equal: (a, b) => a.join(',') === b.join(',') },
@@ -86,6 +89,10 @@ export class CartFulfillmentDays {
     // Des jours `AAAA-MM-JJ` se comparent comme des chaînes.
     return days.length === 0 ? null : days.reduce((a, b) => (b < a ? b : a));
   });
+
+  private isOrdered(sku: string): boolean {
+    return this.opening.b2cOperationKey() === null || this.catalogue.itemOf(sku) !== null;
+  }
 
   constructor() {
     // Le réglage porte la date de la clientèle : sans lui, rien ne la borne.

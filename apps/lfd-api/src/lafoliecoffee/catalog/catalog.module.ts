@@ -105,6 +105,7 @@ import { ServedCompanyReader } from "./domain/ports/served-company.reader.js";
 import { PrismaServedCompanyReader } from "./infrastructure/prisma-served-company.reader.js";
 import { ShopOrderCutoffsReader } from "./domain/ports/shop-order-cutoffs.reader.js";
 import { OrderCutoffsInForce } from "../order-cutoffs/domain/order-cutoffs-in-force.js";
+import { OrderOpeningInForceModule } from "../order-opening/order-opening-in-force.module.js";
 import { OrderCutoffsInForceModule } from "../order-cutoffs/order-cutoffs-in-force.module.js";
 import { ExportCatalogCsvHandler } from "./application/queries/export-catalog-csv.handler.js";
 import { GetCatalogSummaryHandler } from "./application/queries/get-catalog-summary.handler.js";
@@ -191,6 +192,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     PricingModule,
     CanonicalPriceHistoryModule,
     OrderCutoffsInForceModule,
+    // Une opération montrée seule aux particuliers.
+    OrderOpeningInForceModule,
     CatalogueSnapshotModule,
     // Le rayon ne cite pas un acheminement fermé à la clientèle du lecteur.
     DeliveryAvailabilityModule,

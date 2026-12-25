@@ -17,7 +17,12 @@ export const ORDER_OPENING_FACTS = {
 /** Le sujet du fait : il n'y a qu'un réglage. */
 export const ORDER_OPENING_SUBJECT = "orders";
 
-/** La charge dit l'état posé ET l'état remplacé : un geste ne change qu'un champ. */
+/**
+ * La charge dit l'état posé ET l'état remplacé : un geste ne change qu'un champ.
+ *
+ * L'opération montrée seule aux particuliers n'y figure que si l'un des deux
+ * états en porte une : sans elle, le fait se lit comme il s'est toujours lu.
+ */
 export class OrderOpeningUpdatedEvent implements JournaledEvent {
   constructor(
     readonly settings: OrderOpening,
@@ -25,6 +30,9 @@ export class OrderOpeningUpdatedEvent implements JournaledEvent {
   ) {}
 
   journalFact(): JournalFact {
+    const operation = this.settings.b2cOperationKey;
+    const previousOperation = this.previous.b2cOperationKey ?? null;
+    const operationInPlay = operation !== null || previousOperation !== null;
     return {
       type: ORDER_OPENING_FACTS.updated,
       subjectType: "order_opening",
@@ -34,11 +42,13 @@ export class OrderOpeningUpdatedEvent implements JournaledEvent {
         ordersOpenToB2c: this.settings.ordersOpenToB2c,
         firstServiceDayB2b: this.settings.firstServiceDayB2b,
         firstServiceDayB2c: this.settings.firstServiceDayB2c,
+        ...(operationInPlay ? { b2cOperationKey: operation } : {}),
         previous: {
           ordersOpenToB2b: this.previous.ordersOpenToB2b,
           ordersOpenToB2c: this.previous.ordersOpenToB2c,
           firstServiceDayB2b: this.previous.firstServiceDayB2b,
           firstServiceDayB2c: this.previous.firstServiceDayB2c,
+          ...(operationInPlay ? { b2cOperationKey: previousOperation } : {}),
         },
       },
     };

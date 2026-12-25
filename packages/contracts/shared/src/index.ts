@@ -1429,6 +1429,7 @@ export {
 export {
   DEFAULT_ORDER_OPENING,
   ORDERS_CLOSED_FOR_AUDIENCE,
+  OUTSIDE_PUBLIC_OPERATION,
   SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY,
   ordersOpenTo,
 } from "./order-opening.values.js";

@@ -4,6 +4,7 @@ import {
   FOUND_CACHE_CONTROL,
   MISSING_CACHE_CONTROL,
   onRequestGet,
+  REDIRECT_CACHE_CONTROL,
 } from '../../../../../functions/boutique/article/[sku]';
 import { ZONE_CLIENT_FRONT } from '@lfd/endpoints';
 import { escapeHtml, findPublicPiece, renderPieceHead } from './piece-page.render';
@@ -185,6 +186,52 @@ describe('GET /boutique/article/<sku>', () => {
 
     expect(response.status).toBe(404);
     expect(api.calls).toHaveLength(0);
+  });
+});
+
+describe('GET /boutique/article/<sku>, une opération seule pour les particuliers', () => {
+  /** Le catalogue réduit à la galette, et le réglage tel que `/order-opening` le rend. */
+  function useAlone(opening: () => Promise<Response>, ...items: readonly unknown[]): FakeApi {
+    const api = new FakeApi((url) =>
+      url.endsWith('/order-opening') ? opening() : json(catalogue(...items)),
+    );
+    useApi(api);
+    return api;
+  }
+
+  it('article absent : 302 vers la page de l’opération, gardée peu de temps, jamais 404', async () => {
+    useAlone(() => json({ b2cOperationKey: 'galette-2027' }), item('GAL-4'));
+
+    const response = await onRequestGet(context('/boutique/article/CROISSANT'));
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('/galette-des-rois');
+    expect(response.headers.get('cache-control')).toBe(REDIRECT_CACHE_CONTROL);
+  });
+
+  it('article de l’opération : sa fiche, sans lire le réglage', async () => {
+    const api = useAlone(() => json({ b2cOperationKey: 'galette-2027' }), item('GAL-4'));
+
+    expect((await onRequestGet(context('/boutique/article/GAL-4'))).status).toBe(200);
+    expect(api.calls).toHaveLength(1);
+  });
+
+  it('réglage illisible : l’index.html intact, en 200', async () => {
+    useAlone(() => Promise.resolve(new Response('', { status: 503 })), item('GAL-4'));
+
+    const response = await onRequestGet(context('/boutique/article/CROISSANT'));
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('opération masquée, plus rien de servi : page intacte, jamais 404', async () => {
+    useAlone(() => json({ b2cOperationKey: 'galette-2027' }));
+
+    const response = await onRequestGet(context('/boutique/article/CROISSANT'));
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).not.toContain('noindex');
   });
 });
 

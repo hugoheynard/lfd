@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AccountModule } from "../account/account.module.js";
+import { CatalogModule } from "../catalog/catalog.module.js";
 import { UpdateCustomerCancellationSettingsHandler } from "./application/commands/update-customer-cancellation-settings.handler.js";
 import { GetCustomerCancellationSettingsHandler } from "./application/queries/get-customer-cancellation-settings.handler.js";
 import { CustomerCancellationSettingsReader } from "./domain/ports/customer-cancellation-settings.reader.js";
@@ -10,7 +11,8 @@ import { PrismaCustomerCancellationSettingsReader } from "./infrastructure/prism
 import { PrismaCustomerCancellationSettingsRepository } from "./infrastructure/prisma-customer-cancellation-settings.repository.js";
 import { UpdateOrderOpeningHandler } from "./application/commands/update-order-opening.handler.js";
 import { GetOrderOpeningHandler } from "./application/queries/get-order-opening.handler.js";
-import { OrderOpeningReader } from "./domain/ports/order-opening.reader.js";
+import { ChosenOperationReader } from "./domain/ports/chosen-operation.reader.js";
+import { PublicOperationReader } from "./domain/ports/public-operation.reader.js";
 import { OrderOpeningRepository } from "./domain/ports/order-opening.repository.js";
 import { AdminOrderOpeningController } from "./http/admin-order-opening.controller.js";
 import { AdminOrderOpeningExemptionsController } from "./http/admin-order-opening-exemptions.controller.js";
@@ -24,7 +26,9 @@ import { PrismaActiveOrderOpeningExemptions } from "./infrastructure/prisma-acti
 import { PrismaOrderOpeningExemptionListReader } from "./infrastructure/prisma-order-opening-exemption-list.reader.js";
 import { PrismaOrderOpeningExemptionRepository } from "./infrastructure/prisma-order-opening-exemption.repository.js";
 import { OrderOpeningController } from "./http/order-opening.controller.js";
-import { PrismaOrderOpeningReader } from "./infrastructure/prisma-order-opening.reader.js";
+import { CatalogBackedChosenOperationReader } from "./infrastructure/catalog-backed-chosen-operation.reader.js";
+import { CatalogBackedPublicOperationReader } from "./infrastructure/catalog-backed-public-operation.reader.js";
+import { OrderOpeningInForceModule } from "./order-opening-in-force.module.js";
 import { PrismaOrderOpeningRepository } from "./infrastructure/prisma-order-opening.repository.js";
 
 /**
@@ -32,16 +36,18 @@ import { PrismaOrderOpeningRepository } from "./infrastructure/prisma-order-open
  * 2026-10-09). Doc : `documentation/commandes/passation/ouverture-de-la-boutique.md`.
  *
  * Importe `AccountModule` pour le seul `StaffDirectory` (l'auteur figé du geste).
- * Exporte le port de LECTURE seul : `orders` refuse une passation, il ne pose
- * jamais le réglage. Même chose, depuis le 2026-10-26, pour les exemptions à
- * la fermeture : `orders` lit les actives, il n'en accorde ni n'en retire.
+ * N'exporte que des LECTURES : `orders` refuse une passation, il ne pose jamais
+ * le réglage, n'accorde ni ne retire une exemption.
+ *
+ * Importe `CatalogModule` pour l'opération montrée seule aux particuliers :
+ * peut-on la choisir, et que vend-elle.
  *
  * Porte aussi, depuis le lot C6 (C6.5), le réglage « les particuliers peuvent
  * annuler eux-mêmes » : la même nature de réglage, le même écran, le même
  * droit. Même règle d'export : `orders` le lit, il ne le pose pas.
  */
 @Module({
-  imports: [AccountModule],
+  imports: [AccountModule, CatalogModule, OrderOpeningInForceModule],
   controllers: [
     OrderOpeningController,
     AdminOrderOpeningController,
@@ -49,7 +55,8 @@ import { PrismaOrderOpeningRepository } from "./infrastructure/prisma-order-open
     AdminOrderOpeningExemptionsController,
   ],
   providers: [
-    { provide: OrderOpeningReader, useClass: PrismaOrderOpeningReader },
+    { provide: ChosenOperationReader, useClass: CatalogBackedChosenOperationReader },
+    { provide: PublicOperationReader, useClass: CatalogBackedPublicOperationReader },
     { provide: OrderOpeningRepository, useClass: PrismaOrderOpeningRepository },
     GetOrderOpeningHandler,
     UpdateOrderOpeningHandler,
@@ -70,6 +77,11 @@ import { PrismaOrderOpeningRepository } from "./infrastructure/prisma-order-open
     WithdrawOrderOpeningExemptionHandler,
     ListOrderOpeningExemptionsHandler,
   ],
-  exports: [OrderOpeningReader, CustomerCancellationSettingsReader, ActiveOrderOpeningExemptions],
+  exports: [
+    OrderOpeningInForceModule,
+    PublicOperationReader,
+    CustomerCancellationSettingsReader,
+    ActiveOrderOpeningExemptions,
+  ],
 })
 export class OrderOpeningModule {}

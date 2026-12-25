@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, type Route } from '@angular/router';
 
 import { clientChrome, servedByClientShell } from './app';
+import { OrderOpeningStore } from './client/shop/order-opening.store';
 import { routes } from './app.routes';
 import { companyWorkspaceGuard } from './client/client-workspace.guard';
 import { ClientFeatureAccess } from './client/feature-access/client-feature-access.service';
@@ -108,6 +109,8 @@ describe('Le chrome de l’app', () => {
       ['/nouvelle-commande/reglement/cmd_1', '/reglement/cmd_1'],
       ['/commande/reglement/cmd_1', '/reglement/cmd_1'],
     ];
+    // Le réglage donné, jamais lu : une API locale ouverte ferait la réponse.
+    TestBed.inject(OrderOpeningStore).receive({ ordersOpenToB2b: true, ordersOpenToB2c: true });
     for (const [ancienne, cible] of anciennes) {
       expect(await at(ancienne), ancienne).toBe(true);
       expect(router.url, ancienne).toBe(cible);

@@ -5,6 +5,8 @@ import type { ClientCopy } from '../copy/client-copy.model';
 import { fill } from '../copy/client-copy.service';
 import { SHOP_TIME_ZONE } from '../shop-time-zone';
 
+export { GALETTE_PREFIX, GALETTE_SEGMENT, operationPath } from './operation-path';
+
 /**
  * **Les opérations datées, telles que la vitrine les montre** (D8 de
  * `documentation/operations-datees/architecture-operations-datees.md`).
@@ -30,28 +32,11 @@ export function operationKeyOf(shelfId: string): string | null {
     : null;
 }
 
-/** Les galettes des rois se reconnaissent à leur clé (`galette-2027`). */
-export const GALETTE_PREFIX = 'galette';
-
 /** Le dessin de la galette, tant qu'aucune photo n'est posée. */
 export const GALETTE_ART = 'operations/galette-des-rois.svg';
 
 /** Le dessin du cidre, tant qu'aucune photo n'est posée sur sa fiche. */
 export const CIDER_ART = 'operations/cidre.svg';
-
-/** L'adresse publique de la galette, la même chaque année (Hugo, 2026-12-25). */
-export const GALETTE_SEGMENT = 'galette-des-rois';
-
-/**
- * La page d'une opération : ses articles et son décompte (`operation-page/`).
- * La galette a son adresse à elle, celle des affiches.
- */
-export function operationPath(key: string): string {
-  if (key.startsWith(GALETTE_PREFIX)) {
-    return `/${GALETTE_SEGMENT}`;
-  }
-  return `/operation/${encodeURIComponent(key)}`;
-}
 
 /** Le texte dans la langue de l'interface, le français faute de mieux. */
 export function operationText(text: ShopOperationText, locale: LocaleCode): string {

@@ -302,6 +302,7 @@ export class OrderRevising {
         options.decidedAt,
       );
     }
+    await this.ensureAddedOnSale(order, content, author, options.decidedAt);
     const parties: OrderParties = {
       companyId: order.companyId,
       placedByUserId: order.placedByUserId,
@@ -385,6 +386,29 @@ export class OrderRevising {
       refusals: [...loaded.keptRefusals, ...notes.refusals],
       itemLimits,
     };
+  }
+
+  /**
+   * Les articles qu'un particulier AJOUTE sont de l'opération choisie pour eux,
+   * s'il y en a une. Ceux que la commande porte déjà ne se rejugent pas.
+   *
+   * L'AUTEUR, pas `rulesOf` : une demande du client se chiffre aux règles de
+   * l'équipe, qui, elle, n'est jamais retenue.
+   *
+   * @throws {OutsidePublicOperationError}
+   */
+  private async ensureAddedOnSale(
+    order: Pick<RevisableOrder, "companyId" | "lines">,
+    content: OrderContent,
+    author: RevisionActor,
+    decidedAt: Instant,
+  ): Promise<void> {
+    if (author.kind === "staff") {
+      return;
+    }
+    const placed = new Set(order.lines.map((line) => line.sku));
+    const added = content.lines.map((line) => line.sku).filter((sku) => !placed.has(sku));
+    await this.intake.ensureWithinPublicOperation(order.companyId, added, decidedAt);
   }
 
   /** La ligne offerte suit les articles qui y donnent droit ; sans elle, rien ne s'ajoute. */

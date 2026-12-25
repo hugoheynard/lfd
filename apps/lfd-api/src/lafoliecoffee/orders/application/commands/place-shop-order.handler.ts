@@ -152,6 +152,7 @@ export class PlaceShopOrderHandler implements ICommandHandler<
       { email: buyer.forRegistration().email },
       payload.salesTerms,
       payload.requestedDeliveryDate,
+      payload.lines.map((line) => line.sku),
     );
     // 🔴 **Inscrit AVANT la composition**, et ce n'est pas gratuit : un refus
     // levé plus bas — SKU inconnu, secteur non desservi, heure limite dépassée —

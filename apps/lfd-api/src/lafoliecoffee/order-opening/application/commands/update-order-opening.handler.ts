@@ -1,3 +1,4 @@
+import type { OrderOpeningPatch } from "@lfd/contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { AfterCommit } from "../../../../platform/database/after-commit.js";
@@ -7,11 +8,16 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { StaffDirectory } from "../../../account/domain/ports/staff-directory.js";
 import { authorOf } from "../../../feature-access/application/feature-access-author.js";
-import { OrderOpening } from "../../domain/order-opening.js";
+import { OrderOpening, type OrderOpeningState } from "../../domain/order-opening.js";
 import { OrderOpeningUpdatedEvent } from "../../domain/order-opening.events.js";
+import { ChosenOperationReader } from "../../domain/ports/chosen-operation.reader.js";
 import { OrderOpeningReader } from "../../domain/ports/order-opening.reader.js";
 import { OrderOpeningRepository } from "../../domain/ports/order-opening.repository.js";
+import type { ChosenOperation } from "../../domain/public-operation-choice.js";
 import { UpdateOrderOpeningCommand } from "./update-order-opening.command.js";
+
+/** Aucune opération connue : tout choix d'opération se refuse. */
+const NO_KNOWN_OPERATION: ChosenOperationReader = { find: () => Promise.resolve(null) };
 
 /**
  * Pose le réglage d'ouverture. L'état remplacé est relu DANS la transaction :
@@ -33,6 +39,8 @@ export class UpdateOrderOpeningHandler implements ICommandHandler<UpdateOrderOpe
     private readonly uow: UnitOfWork,
     private readonly afterCommit: AfterCommit,
     private readonly edge: PublicSettingsEdgeCache,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly operations: ChosenOperationReader = NO_KNOWN_OPERATION,
   ) {}
 
   async execute(command: UpdateOrderOpeningCommand): Promise<void> {
@@ -44,6 +52,7 @@ export class UpdateOrderOpeningHandler implements ICommandHandler<UpdateOrderOpe
         patch: command.patch,
         at: this.clock.now(),
         author,
+        operation: await this.chosenBy(command.patch, previous),
       });
       // Rejouer le geste (ou redire l'état courant) ne change rien : ni
       // écriture, ni fait au journal, ni purge des réglages publics.
@@ -54,5 +63,15 @@ export class UpdateOrderOpeningHandler implements ICommandHandler<UpdateOrderOpe
       await this.events.publishTraced(new OrderOpeningUpdatedEvent(next, previous));
       this.afterCommit.defer(() => this.edge.purge(), "order-opening.edge-purge");
     });
+  }
+
+  /** L'opération que le patch choisit, lue seulement si elle change ; `null` = inconnue, ou aucune. */
+  private chosenBy(
+    patch: OrderOpeningPatch,
+    current: OrderOpeningState,
+  ): Promise<ChosenOperation | null> {
+    return OrderOpening.choosesOperation(current, patch) && patch.b2cOperationKey !== null
+      ? this.operations.find(patch.b2cOperationKey)
+      : Promise.resolve(null);
   }
 }

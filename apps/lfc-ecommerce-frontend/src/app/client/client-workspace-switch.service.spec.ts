@@ -19,6 +19,12 @@ import {
 import { TOMMEUSES } from './mon-compte/account.fixture';
 
 describe('routeAfterSwitch — où l’on va après avoir changé d’espace', () => {
+  it('de la page d’une opération, entrer dans une société mène à son accueil', () => {
+    expect(routeAfterSwitch('/galette-des-rois', false)).toBe(COMPANY_HOME);
+    expect(routeAfterSwitch('/operation/paques?x=1', false)).toBe(COMPANY_HOME);
+    expect(routeAfterSwitch('/galette-des-rois', true)).toBe('/galette-des-rois');
+  });
+
   it('passe de l’accueil de la société à celui du perso', () => {
     expect(routeAfterSwitch(COMPANY_HOME, true)).toBe(PERSONAL_HOME);
   });

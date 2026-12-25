@@ -1,14 +1,24 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { ShelfChanges } from "../../shared/shelf-changes/domain/ports/shelf-changes.js";
+import { ALL_SHELVES } from "../../shared/shelf-changes/domain/shelf-change-scope.js";
 import type { OrderOpening } from "../domain/order-opening.js";
 import { OrderOpeningRepository } from "../domain/ports/order-opening.repository.js";
 import { ORDER_OPENING_KEY } from "./order-opening.key.js";
 
-/** Adaptateur Prisma de l'écriture du réglage : un `upsert` sur la clé naturelle. */
+/**
+ * Adaptateur Prisma de l'écriture du réglage : un `upsert` sur la clé naturelle.
+ *
+ * Signale tous les rayons : le choix « une opération seule » change ce que la
+ * boutique montre aux particuliers, et Workers Cache garderait l'ancienne vue.
+ */
 @Injectable()
 export class PrismaOrderOpeningRepository extends OrderOpeningRepository {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly shelves: ShelfChanges,
+  ) {
     super();
   }
 
@@ -18,6 +28,7 @@ export class PrismaOrderOpeningRepository extends OrderOpeningRepository {
       ordersOpenToB2c: settings.ordersOpenToB2c,
       firstServiceDayB2b: dateColumnOf(settings.firstServiceDayB2b),
       firstServiceDayB2c: dateColumnOf(settings.firstServiceDayB2c),
+      b2cOperationKey: settings.b2cOperationKey,
       updatedAt: settings.at,
       updatedByStaffId: settings.author.staffUserId,
       updatedByName: settings.author.name,
@@ -28,6 +39,7 @@ export class PrismaOrderOpeningRepository extends OrderOpeningRepository {
       create: { key: ORDER_OPENING_KEY, ...row },
       update: row,
     });
+    this.shelves.changed(ALL_SHELVES);
   }
 }
 

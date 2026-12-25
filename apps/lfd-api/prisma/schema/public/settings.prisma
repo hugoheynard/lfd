@@ -381,6 +381,11 @@ model OrderOpening {
   firstServiceDayB2b DateTime? @map("first_service_day_b2b") @db.Date
   firstServiceDayB2c DateTime? @map("first_service_day_b2c") @db.Date
 
+  /// La clé de l'opération datée montrée et vendue seule aux particuliers, ou
+  /// `NULL` : tout le catalogue. Sans clé étrangère : l'opération appartient au
+  /// catalogue, et une clé qui ne désigne plus rien ferme au lieu d'ouvrir.
+  b2cOperationKey String? @map("b2c_operation_key")
+
   /// Instant du geste, lu du `Clock`.
   updatedAt        DateTime @map("updated_at")
   /// Qui l'a posé, figé au geste : l'id de fiche staff, un nom et un rôle instantanés.

@@ -31,6 +31,7 @@ import {
   openingRule,
   type OpeningRule,
 } from '../order-opening-page/opening-rule';
+import { PublicOperationChoice } from '../public-operation-choice/public-operation-choice';
 
 /** Ce que la confirmation annonce de chaque bascule, par clientèle. */
 const EFFECTS: Readonly<
@@ -85,6 +86,7 @@ interface AudienceRow {
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
+    PublicOperationChoice,
     RouterLink,
   ],
   templateUrl: './order-opening-audiences-card.html',
@@ -135,6 +137,9 @@ export class OrderOpeningAudiencesCard {
     ];
   });
 
+  /** L'opération montrée seule aux particuliers ; absente ou `null` = tout le catalogue. */
+  protected readonly publicOperationKey = computed(() => this.settings().b2cOperationKey ?? null);
+
   /** Ce que la confirmation annonce : l'effet de la bascule proposée. */
   protected effect(row: AudienceRow): string {
     return row.open ? EFFECTS[row.audience].close : EFFECTS[row.audience].open;
@@ -178,6 +183,11 @@ export class OrderOpeningAudiencesCard {
     const patch: OrderOpeningPatch =
       row.audience === 'b2b' ? { ordersOpenToB2b: !row.open } : { ordersOpenToB2c: !row.open };
     await this.send(row.audience, patch);
+  }
+
+  /** Ne montre aux particuliers qu'une opération, ou de nouveau tout le catalogue (`null`). */
+  protected async choosePublicOperation(key: string | null): Promise<void> {
+    await this.send('b2c', { b2cOperationKey: key });
   }
 
   /** Envoie, relit et rend le réglage ; `false` sur refus, la raison dite. */

@@ -2800,6 +2800,13 @@
           "variables": ["count", "day", "items", "next"]
         },
         {
+          "key": "commandTerms.outsideOperation",
+          "fr": "La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau.",
+          "en": "The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again.",
+          "it": "Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo.",
+          "variables": []
+        },
+        {
           "key": "commandTerms.modeTitle",
           "fr": "Retrait ou coursier ?",
           "en": "Pickup or courier?",

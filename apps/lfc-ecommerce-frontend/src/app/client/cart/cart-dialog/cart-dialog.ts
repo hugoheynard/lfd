@@ -456,6 +456,12 @@ export class CartDialog {
     if (message === null) {
       return null;
     }
+    if (this.orders.refusedOutsideOperation()) {
+      // Le serveur écrit en français, et nomme l'article : ailleurs, nos mots.
+      return message !== '' && this.locale.current() === 'fr'
+        ? message
+        : this.termsCopy().outsideOperation;
+    }
     return message === '' ? this.t().cart.placeFailed : message;
   });
 

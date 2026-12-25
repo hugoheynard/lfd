@@ -17,6 +17,8 @@ import { ClientOrders } from '../../client-orders.service';
 import { OrderDoors } from '../../shop/order-doors';
 import { OrderAdmissionStore } from '../../shop/order-admission.store';
 import { OrderOpeningStore } from '../../shop/order-opening.store';
+import { ClientLocale } from '../../client-locale.service';
+import { COMMAND_TERMS_EN } from '../../copy/screens/command-terms.copy';
 import { hydrateWith, TEST_CATALOGUE } from '../../shop/shop-catalogue.fixture';
 import { ShopCatalogue } from '../../shop/shop-catalogue.store';
 import { FoldPanelRef } from 'fold-ng';
@@ -143,6 +145,8 @@ let invites: unknown[] = [];
 
 /** Le refus de passation que `ClientOrders` garde pour le panier — `''` = sans message sûr. */
 const refus = signal<string | null>(null);
+/** Ce refus dit-il qu'un article est hors de l'opération vendue seule ? */
+const horsOperation = signal(false);
 
 /** La commande déjà en vol que `ClientOrders` garde pour le panier (lot A5). */
 const enVol = signal<string | null>(null);
@@ -275,6 +279,7 @@ function boot({
         provide: ClientOrders,
         useValue: {
           refusal: refus,
+          refusedOutsideOperation: horsOperation,
           inFlight: enVol,
           totalChange: signal(null),
           dismissTotalChange: (): void => undefined,
@@ -339,6 +344,7 @@ function boot({
   invites = [];
   adresses = [];
   refus.set(null);
+  horsOperation.set(false);
   enVol.set(null);
   cotation.set('ready');
   hydrateWith(TestBed.inject(ShopCatalogue), TEST_CATALOGUE);
@@ -1101,6 +1107,21 @@ describe('le panier fait accepter les CGV', () => {
     expect(el(fixture).querySelector('[data-place-refused]')?.textContent?.trim()).toBe(
       FR.cart.placeFailed,
     );
+  });
+
+  it('un article hors de l’opération vendue seule : le serveur le nomme, nos mots sinon', () => {
+    const fixture = boot({ auth: RECONNU });
+    horsOperation.set(true);
+    refus.set('Retirez de votre commande : « Croissant ».');
+    fixture.detectChanges();
+    const said = (): string | undefined =>
+      el(fixture).querySelector('[data-place-refused]')?.textContent?.trim();
+    expect(said()).toBe('Retirez de votre commande : « Croissant ».');
+
+    TestBed.inject(ClientLocale).current.set('en');
+    fixture.detectChanges();
+    expect(said()).toBe(COMMAND_TERMS_EN.outsideOperation);
+    TestBed.inject(ClientLocale).current.set('fr');
   });
 
   /**

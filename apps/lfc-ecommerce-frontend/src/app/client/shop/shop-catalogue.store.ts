@@ -273,6 +273,15 @@ export class ShopCatalogue {
     if (this.clock.now().getTime() - photo.takenAt.getTime() < STALE_PHOTO_MS) {
       return;
     }
+    await this.reread();
+  }
+
+  /** Relit la photo sans regarder son âge : la passation vient de la contredire. */
+  async reread(): Promise<void> {
+    const key = this.key();
+    if (key === null || this.shown() === undefined) {
+      return;
+    }
     try {
       await this.keyed.read(key);
       this.settled(key);

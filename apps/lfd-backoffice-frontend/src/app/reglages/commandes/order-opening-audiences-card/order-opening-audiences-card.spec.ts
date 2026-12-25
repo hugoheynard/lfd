@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import type { OrderOpeningView } from '@lfd/contracts';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
@@ -6,6 +7,8 @@ import type { OrderOpeningPatch } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { CommerceOperationsService } from '../../../operations/commerce-operations.service';
+import { PublicOperationChoice } from '../public-operation-choice/public-operation-choice';
 import { OrderOpeningService } from '../order-opening.service';
 import { OrderOpeningAudiencesCard } from './order-opening-audiences-card';
 
@@ -53,6 +56,10 @@ class FakeOpening {
         patch.firstServiceDayB2c === undefined
           ? (this.current.firstServiceDayB2c ?? null)
           : patch.firstServiceDayB2c,
+      b2cOperationKey:
+        patch.b2cOperationKey === undefined
+          ? (this.current.b2cOperationKey ?? null)
+          : patch.b2cOperationKey,
       updatedAt: '2026-10-09T08:00:00.000Z',
       updatedBy: 'Hugo',
     };
@@ -76,6 +83,7 @@ function mount(
     providers: [
       provideRouter([]),
       { provide: OrderOpeningService, useValue: api },
+      { provide: CommerceOperationsService, useValue: { list: () => Promise.resolve([]) } },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
@@ -270,6 +278,46 @@ describe('OrderOpeningAudiencesCard', () => {
       await settle(fixture);
 
       expect(api.patches).toEqual([]);
+    });
+  });
+
+  describe('ce que voient les particuliers', () => {
+    const choice = (fixture: ComponentFixture<OrderOpeningAudiencesCard>): PublicOperationChoice =>
+      fixture.debugElement.query(By.directive(PublicOperationChoice))
+        .componentInstance as PublicOperationChoice;
+
+    it('ne se règle que sur la ligne des particuliers', () => {
+      const { fixture } = mount(new FakeOpening(OPEN));
+
+      expect(row(fixture, 'b2c').querySelector('app-public-operation-choice')).not.toBeNull();
+      expect(row(fixture, 'b2b').querySelector('app-public-operation-choice')).toBeNull();
+    });
+
+    it('envoie la seule clé choisie, relit et rend le réglage', async () => {
+      const api = new FakeOpening(OPEN);
+      const { fixture, emitted } = mount(api);
+
+      choice(fixture).chosen.emit('galette-2027');
+      await settle(fixture);
+      choice(fixture).chosen.emit(null);
+      await settle(fixture);
+
+      expect(api.patches).toEqual([{ b2cOperationKey: 'galette-2027' }, { b2cOperationKey: null }]);
+      expect(emitted.map((view) => view.b2cOperationKey)).toEqual(['galette-2027', null]);
+    });
+
+    it('montre tel quel le refus du serveur', async () => {
+      const api = new FakeOpening(OPEN);
+      api.refusal = { status: 409, error: { message: 'L’opération « Galette » est masquée.' } };
+      const { fixture, emitted } = mount(api);
+
+      choice(fixture).chosen.emit('galette-2027');
+      await settle(fixture);
+
+      expect(emitted).toEqual([]);
+      expect(host(fixture).querySelector('fold-callout[variant="alert"]')?.textContent).toContain(
+        'L’opération « Galette » est masquée.',
+      );
     });
   });
 });

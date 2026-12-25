@@ -165,7 +165,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     }
     // La boutique fermée à la clientèle, une journée avant son premier jour
     // commandable (2026-10-28), ou des CGV cochées qui ne sont plus
-    // en vigueur, refusent ici, avant tout calcul : la clé est rendue, et un
+    // en vigueur, un article hors de l'opération choisie pour les
+    // particuliers, refusent ici, avant tout calcul : la clé est rendue, et un
     // rejeu d'une commande déjà passée (plus haut) passe toujours — elle a été
     // prise quand la boutique était ouverte et ses CGV acceptées.
     await this.intake.admit(
@@ -173,6 +174,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
       { userId: command.actorUserId },
       payload.salesTerms,
       payload.requestedDeliveryDate,
+      payload.lines.map((line) => line.sku),
     );
 
     // Le bon se LIT ici, sans rien engager : sa valeur entre dans le total, donc

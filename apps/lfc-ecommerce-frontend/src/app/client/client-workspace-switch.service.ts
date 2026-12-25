@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ClientContext } from './client-context.service';
 import { ClientWorkspace } from './client-workspace.service';
 import { COMPANY_ONLY_ROUTES } from './nav/client-nav.service';
+import { isOperationUrl } from './shop/operation-path';
 
 /**
  * 🔴 LES DEUX ESPACES ONT LE MÊME ACCUEIL DEPUIS LE 2026-09-20, et c'est une
@@ -80,6 +81,9 @@ const ORDER_SCOPED_SCREENS: readonly RegExp[] = [
  *   `/nouvelle-commande` en perso ne serait pas l'équivalent ;
  * - depuis un **écran de société** en passant en perso, on va à l'accueil du
  *   perso : le menu le retire, et la garde le fermerait de toute façon ;
+ * - depuis la **page d'une opération** en entrant dans une société, on va à
+ *   l'accueil de la société : cette page peut être tout ce qu'un particulier
+ *   voit de la boutique, jamais ce qu'un pro doit y trouver ;
  * - partout ailleurs, on **reste**, et l'écran se reconstruit.
  *
  * La requête et le fragment sont gardés quand on reste, ignorés pour décider.
@@ -95,6 +99,9 @@ export function routeAfterSwitch(url: string, nowPersonal: boolean): string {
   // qu'elle pose. Les réduire à un seul parce qu'ils ont la même valeur ferait
   // de cette égalité une hypothèse silencieuse.
   if (path === COMPANY_HOME || path === PERSONAL_HOME) {
+    return home;
+  }
+  if (!nowPersonal && isOperationUrl(path)) {
     return home;
   }
   if (

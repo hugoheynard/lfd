@@ -44,7 +44,7 @@
       <a
         class="mark"
         [class.wide-only]="menuShown()"
-        routerLink="/bienvenue"
+        [routerLink]="home()"
         aria-hidden="true"
         tabindex="-1"
       >
@@ -66,7 +66,7 @@
          écrans continuent de l'alimenter pour personne. Signalé à Hugo le
          2026-09-20 ; le retrait des onze appels est un geste à part, pas un
          dommage collatéral de celui-ci. -->
-    <a class="brand" routerLink="/bienvenue">
+    <a class="brand" [routerLink]="home()">
       <span class="brand-name">La Folie Coffee</span>
       <span class="brand-kicker">{{ t().chrome.brandLine }}</span>
     </a>

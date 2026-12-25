@@ -83,6 +83,37 @@ flowchart LR
   réglage n'est pas lu, ou si sa lecture échoue, ou tant que la clientèle de
   la personne n'est pas connue, le bouton reste : le serveur garde la porte.
 
+## Ce que voient les particuliers : une opération seule
+
+Côté API, bâti le 2026-12-25
+([`plan-galette-des-rois-b2c.md`](../../operations-datees/plan-galette-des-rois-b2c.md),
+G1 à G3) ; la page de la boutique et l'écran de l'équipe sont à venir. Le même
+réglage porte `b2c_operation_key` : `NULL` = tout le catalogue ; une clé = les
+particuliers ne voient et ne commandent que les articles de cette opération.
+**Indépendant** d'« ouvert / fermé ».
+
+```mermaid
+flowchart LR
+  K["b2c_operation_key"] --> V["GET /shop/catalogue (public)<br/>GET /shop/catalogue/mine<br/>servi au public"]
+  K --> P["OrderIntake.admit<br/>409 hors de l'opération"]
+  K --> R["révision par le client<br/>articles ajoutés seulement"]
+  K -. "jamais" .-> X["rayon pro, saisie de l'équipe,<br/>réassort, site de l'agence"]
+```
+
+- **Poser une clé** inconnue, archivée, masquée ou réservée aux pros est refusé
+  en 409 (`order_opening.public_operation_{unknown,archived,hidden,pro_only}`).
+  Un patch qui ne nomme pas `b2cOperationKey` la garde ; `null` l'ôte.
+- **La vue** est réduite par `narrowedToOperation`, sur les routes de la boutique
+  seulement : l'opération, ses articles, aucun rayon. Écrire le réglage purge
+  tous les rayons.
+- **La passation** refuse en 409 `orders.outside_public_operation`, en nommant
+  les articles. Une exemption n'élargit pas le choix. La ligne offerte n'est pas
+  jugée.
+- **Il échoue fermé** : opération masquée, archivée ou terminée après coup, la
+  vue est vide et la commande refusée.
+- `GET /order-opening` sert `b2cOperationKey` seulement quand une clé est posée ;
+  absent = tout le catalogue.
+
 ## Les exemptions à la fermeture (décision de Hugo du 2026-10-26)
 
 Certains clients commandent **malgré** la fermeture de leur clientèle. Une
@@ -176,6 +207,7 @@ geste de l'un une réécriture de l'autre.
 | ----------------------------------------------------------- | ------------------------------- |
 | `key`                                                       | toujours `orders`               |
 | `orders_open_to_b2b`, `orders_open_to_b2c`                  | `BOOLEAN NOT NULL DEFAULT true` |
+| `b2c_operation_key`                                         | `TEXT NULL`, sans clé étrangère |
 | `updated_at`                                                | instant du geste, lu du `Clock` |
 | `updated_by_staff_id`, `updated_by_name`, `updated_by_role` | l'auteur, figé au geste         |
 

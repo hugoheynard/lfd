@@ -11,6 +11,7 @@ import { ClientShell } from './client/shell/client-shell';
 import { pageTitle } from './client/client-title.strategy';
 import { PRODUCT_SEGMENT } from '@lfd/shop-contracts/product-path';
 import { PIECE_SKU_PARAM } from './client/shop/piece-route';
+import { publicOperationGuard, rejudgeShop } from './client/shop/public-operation.guard';
 import { noProVisitGuard } from './client/shop/pro-visit.guard';
 import { settleGuard } from './client/commande/reglement-page/settle.guard';
 import { plannerOpenGuard } from './client/planner/planner-open.guard';
@@ -75,6 +76,8 @@ export const routes: Routes = [
         // depuis ici — sans quoi les deux sens du mot coexisteraient sans que
         // rien ne les départage.
         path: 'bienvenue',
+        // Une opération seule pour les particuliers : ils vont à sa page.
+        canActivate: [publicOperationGuard],
         data: pageTitle('welcome'),
         loadComponent: () =>
           import('./client/accueil-public/accueil-public').then((m) => m.AccueilPublic),
@@ -268,6 +271,8 @@ export const routes: Routes = [
         // la confirmation sont, eux, une commande en cours. La boutique était
         // la seule des quatre à ne pas l'être.
         path: 'boutique',
+        canActivate: [publicOperationGuard],
+        runGuardsAndResolvers: rejudgeShop,
         data: pageTitle('shop'),
         loadComponent: () => import('./client/shop/shop-page/shop-page').then((m) => m.ShopPage),
         // LA FICHE D'UN ARTICLE a son adresse, stable pour toujours (Hugo,

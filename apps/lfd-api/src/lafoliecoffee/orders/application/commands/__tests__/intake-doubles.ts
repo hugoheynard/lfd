@@ -12,6 +12,11 @@ import type { OrderOpeningExemption } from "../../../../order-opening/domain/ord
 import { ActiveOrderOpeningExemptions } from "../../../../order-opening/domain/ports/active-order-opening-exemptions.reader.js";
 import { OrderOpeningReader } from "../../../../order-opening/domain/ports/order-opening.reader.js";
 import {
+  NO_PUBLIC_OPERATION,
+  PublicOperationReader,
+  type PublicOperation,
+} from "../../../../order-opening/domain/ports/public-operation.reader.js";
+import {
   CompanyStatusReader,
   type OrderCompanyStatus,
 } from "../../../domain/ports/company-status.reader.js";
@@ -34,6 +39,25 @@ export class FixedOrderOpening extends OrderOpeningReader {
 
   current(): Promise<OrderOpeningView> {
     return Promise.resolve({ ...DEFAULT_ORDER_OPENING, ...this.opening });
+  }
+}
+
+/** L'opération montrée aux particuliers sous sa clé, et le nom des articles. */
+export class FixedPublicOperation extends PublicOperationReader {
+  constructor(
+    private readonly key: string,
+    private readonly operation: PublicOperation | null,
+    private readonly names: Readonly<Record<string, string>> = {},
+  ) {
+    super();
+  }
+
+  shownAt(key: string): Promise<PublicOperation | null> {
+    return Promise.resolve(key === this.key ? this.operation : null);
+  }
+
+  namesOf(): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(new Map(Object.entries(this.names)));
   }
 }
 
@@ -88,6 +112,8 @@ export function intakeAt(
   clock: Clock = new FixedClock(new Date(0)),
   // Chaque société paie seule et n'est pas maison, sauf payeurs décrits.
   payers: OrderPayerReader = ownPayers(),
+  // Aucune connue : une clé posée refuse donc tout à un particulier.
+  operations: PublicOperationReader = NO_PUBLIC_OPERATION,
 ): OrderIntake {
   return new OrderIntake(
     new FixedOrderOpening(opening),
@@ -97,5 +123,6 @@ export function intakeAt(
     salesTerms,
     clock,
     payers,
+    operations,
   );
 }

@@ -85,6 +85,15 @@
               </fold-inline-confirm>
             }
           </div>
+          @if (row.audience === 'b2c') {
+            <app-public-operation-choice
+              [operationKey]="publicOperationKey()"
+              [ordersOpen]="row.open"
+              [canWrite]="canWrite()"
+              [busy]="pending() !== null"
+              (chosen)="choosePublicOperation($event)"
+            />
+          }
         </li>
       }
     </ul>

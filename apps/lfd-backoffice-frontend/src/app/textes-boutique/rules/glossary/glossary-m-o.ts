@@ -171,4 +171,5 @@ export const GLOSSARY_M_O: Readonly<Record<string, string>> = {
   offMenuHidden: 'Carte d’un site — hors carte, masqué',
   offMenuLocked: 'Carte d’un site — hors carte, verrouillé',
   openMenu: 'Mes sites — régler la carte',
+  outsideOperation: 'Panier — article hors de l’opération vendue seule',
 };

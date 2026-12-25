@@ -1,6 +1,6 @@
 # Plan — la galette des rois, premier test des particuliers
 
-> 📐 **Doc-first, rien n'est bâti** (2026-12-25). Demande de Hugo du même jour :
+> 🟦 **Les trois lots sont bâtis sur `dev`** (2026-12-25), pas en production. Demande de Hugo du même jour :
 > profiter de la galette des rois pour tester la vente aux particuliers « sur ce
 > produit uniquement », masquer tout le reste de la boutique pour eux, et leur
 > donner une page opération « qui soit la seule visible ».
@@ -178,7 +178,7 @@ directement à ceux de l'opération.
 
 ### G4 — La page, et les renvois
 
-Route `/operation/:key`, chargée à la demande : image, nom, chapeau, les
+Route `/operation/:key`, et `/galette-des-rois` pour une clé `galette…`, chargée à la demande : image, nom, chapeau, les
 articles, la fiche, le panier, et l'offre du cidre (G6). `GET /order-opening` sert la clé.
 
 **Avant l'ouverture, la page se montre avec un compte à rebours** (demande de Hugo,
@@ -241,7 +241,7 @@ bâtie comme un outil réutilisable. Son plan :
 
 | Lot | Contenu                                                                    | Dépend de |
 | --- | -------------------------------------------------------------------------- | --------- |
-| 1   | API : migration, G1, G2, G3, contrats, e2e                                 | —         |
+| 1   | ✅ API : migration, G1, G2, G3, contrats, e2e (2026-12-25)                 | —         |
 | 2   | Boutique : page, garde, renvois, suggestions, textes en trois langues (G4) | 1         |
 | 3   | Back-office : le choix dans « Qui commande » (G5)                          | 1         |
 
@@ -256,6 +256,19 @@ panier commencé avant la clé est intact après. Clé `NULL` : les
 suites existantes passent sans modification.
 
 ## 4. La mise en route
+
+🔴 **Dans cet ordre** : l'API et les deux fronts en ligne d'abord, l'opération sans fin
+et l'offre cadeau ensuite. Un ancien écran ne sait lire ni l'une ni l'autre.
+
+**Les fiches du cidre et des prix** (Hugo, 2026-12-25) : galettes à 29 € (4 personnes)
+et 39 € (6 personnes), sans réduction, donc exclues de la promotion des clients
+connectés. Le cidre a **deux déclinaisons** : la bouteille vendue, dans la sélection de
+l'opération, et la bouteille offerte, masquée aux particuliers, que l'offre désigne.
+L'accroche et le nom affichés (« La Royale Folie », « Une famille, une fève, zéro
+pitié. ») sont ceux de l'opération, en trois langues.
+
+**Les droits** : accorder « Cadeaux de commande » à l'écran des rôles, avec la lecture
+du catalogue et des opérations.
 
 **Dès maintenant, sans attendre le code** — l'équipe :
 

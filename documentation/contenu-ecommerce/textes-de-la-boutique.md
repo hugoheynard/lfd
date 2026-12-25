@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2304 textes
+## Sommaire — 2305 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -21,7 +21,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Commander — l'écran d'entrée de la commande](#espace-commande) | `commande` | 39 |
 | [Rayon / boutique](#espace-shop) | `shop` | 94 |
 | [Rayon — la fiche produit](#espace-product) | `product` | 40 |
-| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 39 |
+| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 40 |
 | [Choix du jour — la première question d’une commande](#espace-daypicker) | `dayPicker` | 20 |
 | [Modifier — ce qu’on change d’une commande située](#espace-servicechange) | `serviceChange` | 9 |
 | [Choix du lieu — la maison](#espace-housepicker) | `housePicker` | 6 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2304** |
+| **Total** | | **2305** |
 
 ## Le parcours de commande
 
@@ -523,7 +523,7 @@ Source : `fr.ts · en.ts · it.ts` · 40 textes.
 
 ### Barre de commande — la maison et l’heure retenues — `commandTerms`
 
-Source : `screens/command-terms.copy.ts` · 39 textes.
+Source : `screens/command-terms.copy.ts` · 40 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -548,6 +548,7 @@ Source : `screens/command-terms.copy.ts` · 39 textes.
 | `commandTerms.itemTooLate` | {items} se commande trop tard pour {day} : possible à partir de {next}. Retirez-le du panier ou changez le jour. | {items} is ordered too late for {day}: available from {next}. Remove it from your basket or change the day. | Un articolo del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOther` | {items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour. | {items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day. | 2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOthers` | {count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour. | {count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day. | {count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{count}` `{day}` `{items}` `{next}` |
+| `commandTerms.outsideOperation` | La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau. | The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again. | Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo. |  |
 | `commandTerms.modeTitle` | Retrait ou coursier ? | Pickup or courier? | Ritiro o corriere? |  |
 | `commandTerms.close` | Fermer | Close | Chiudi |  |
 | `commandTerms.firstDayMoved` | Les retraits et livraisons commencent le {day} : votre panier a été déplacé à cette date. | Pickups and deliveries start on {day}: your basket has been moved to that date. | Ritiri e consegne iniziano {day}: il vostro carrello è stato spostato a questa data. | `{day}` |

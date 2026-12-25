@@ -16,6 +16,7 @@ import {
 // Par le sous-chemin sans zod : ce service est chargé au démarrage.
 import {
   ORDER_TOTAL_CHANGED,
+  OUTSIDE_PUBLIC_OPERATION,
   SALES_TERMS_OUTDATED,
   SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY,
 } from '@lfd/contracts/shop-values';
@@ -45,6 +46,7 @@ import { OrderAdmissionStore } from './shop/order-admission.store';
 import { ShelfStockToday } from './shop/shelf-stock-today.store';
 import { giftsIn } from './shop/gift-lines';
 import { ServicePoints } from './shop/pickup-points.store';
+import { ShopCatalogue } from './shop/shop-catalogue.store';
 import { clearLocal, isRecord, readLocal, readNumber, readString, writeLocal } from './local-store';
 import { isSoldByWeight, lineTermsOf, requestedLine, type SaleTerms } from './shop/sale-unit';
 
@@ -365,6 +367,7 @@ export class ClientOrders {
   private readonly firm = inject(ClientCompany);
   private readonly checkoutConsent = inject(CheckoutConsent);
   private readonly locale = inject(ClientLocale);
+  private readonly catalogue = inject(ShopCatalogue);
   private readonly admission = inject(OrderAdmissionStore);
   private readonly points = inject(ServicePoints);
   private readonly shelfStock = inject(ShelfStockToday);
@@ -378,6 +381,13 @@ export class ClientOrders {
    * voile sans être annoncé. Remis à `null` à chaque tentative.
    */
   private readonly lastRefusal = signal<string | null>(null);
+
+  /**
+   * Le dernier refus dit-il qu'un article est hors de l'opération vendue seule
+   * aux particuliers ? Le panier le dit alors dans sa langue.
+   */
+  private readonly outsideOperation = signal(false);
+  readonly refusedOutsideOperation = this.outsideOperation.asReadonly();
 
   /**
    * Le refus, ou le total refusé que le devis relu ne sait pas expliquer : le
@@ -941,6 +951,14 @@ export class ClientOrders {
       console.error('[commande] passation refusée', error);
     }
     this.lastRefusal.set(httpErrorMessage(error, ''));
+    const outside = httpErrorCode(error) === OUTSIDE_PUBLIC_OPERATION;
+    this.outsideOperation.set(outside);
+    if (outside) {
+      // Le choix de l'équipe a changé sous un panier ouvert : réglage et
+      // catalogue relus, le panier met de côté ce qui n'est plus en vente.
+      void this.admission.reload();
+      void this.catalogue.reread();
+    }
     // La journée précède le premier jour commandable (lot J4) : le message du
     // serveur nomme la date ; l'admission relue la pose, et le jour retenu y
     // est ramené.

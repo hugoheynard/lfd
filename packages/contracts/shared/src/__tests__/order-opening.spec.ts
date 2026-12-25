@@ -21,4 +21,13 @@ describe("l'ouverture de la boutique à la commande", () => {
     expect(orderOpeningPatchSchema.safeParse({}).success).toBe(false);
     expect(orderOpeningPatchSchema.safeParse({ ordersOpenToB2c: false }).success).toBe(true);
   });
+
+  it("admet une opération seule pour les particuliers, `null` pour l'ôter, et refuse une clé vide", () => {
+    const parsed = (b2cOperationKey: unknown) =>
+      orderOpeningPatchSchema.safeParse({ b2cOperationKey }).success;
+
+    expect(parsed("galette-2027")).toBe(true);
+    expect(parsed(null)).toBe(true);
+    expect(parsed("  ")).toBe(false);
+  });
 });

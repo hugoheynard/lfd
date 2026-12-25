@@ -3,7 +3,7 @@ import { addDays, localToInstant } from "@lfd/contracts";
 import type { PickupDayRange } from "./operation-days.js";
 import { OperationDayEndMissingError } from "./errors/catalog-operation-errors.js";
 import type { ShopAudience } from "./ports/catalog.reader.js";
-import type { SellableOperation } from "./ports/catalog-operations.reader.js";
+import type { OperationSelection, SellableOperation } from "./ports/catalog-operations.reader.js";
 
 /**
  * Pourquoi un article `operationOnly`, montré, ne se commande pas **là** :
@@ -128,7 +128,7 @@ export function orderablePickupRanges(
  * terminée.
  */
 export function operationStateAt(
-  operation: SellableOperation,
+  operation: OperationSelection,
   now: Date,
 ): "announced" | "open" | "closed" | null {
   if (!isVisibleAt(operation, now)) {
@@ -149,7 +149,7 @@ export function reachesAudience(
 }
 
 /** L'instant où la commande ouvre : `orderFrom`, ou l'annonce quand il n'y en a pas (D2). */
-export function opensAt(operation: SellableOperation): Date {
+export function opensAt(operation: OperationSelection): Date {
   return operation.orderFrom ?? operation.announceFrom;
 }
 
@@ -169,7 +169,7 @@ export function endOfDay(day: string): Date {
 }
 
 /** La commande est-elle close ? Jamais, pour une opération sans fin. */
-function isClosedAt(operation: SellableOperation, now: Date): boolean {
+function isClosedAt(operation: OperationSelection, now: Date): boolean {
   return operation.orderUntil !== null && now.getTime() >= operation.orderUntil.getTime();
 }
 
@@ -177,7 +177,7 @@ function isClosedAt(operation: SellableOperation, now: Date): boolean {
  * Fenêtre de visibilité : de l'annonce au lendemain du dernier jour de retrait,
  * exclu — ou sans borne haute, pour une opération sans fin.
  */
-function isVisibleAt(operation: SellableOperation, now: Date): boolean {
+function isVisibleAt(operation: OperationSelection, now: Date): boolean {
   return (
     operation.announceFrom.getTime() <= now.getTime() &&
     (operation.pickupUntil === null || now.getTime() < endOfDay(operation.pickupUntil).getTime())

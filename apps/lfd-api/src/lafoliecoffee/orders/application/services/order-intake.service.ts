@@ -4,6 +4,7 @@ import {
   ordersOpenTo,
   type AcceptedSalesTerms,
   type CustomerAudience,
+  type OrderOpeningView,
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
@@ -16,7 +17,12 @@ import {
 } from "../../../order-opening/domain/order-admission.js";
 import { ActiveOrderOpeningExemptions } from "../../../order-opening/domain/ports/active-order-opening-exemptions.reader.js";
 import { OrderOpeningReader } from "../../../order-opening/domain/ports/order-opening.reader.js";
+import {
+  NO_PUBLIC_OPERATION,
+  PublicOperationReader,
+} from "../../../order-opening/domain/ports/public-operation.reader.js";
 import { OrdersClosedForAudienceError } from "../../domain/errors/orders-closed-for-audience.error.js";
+import { OutsidePublicOperationError } from "../../domain/errors/outside-public-operation.error.js";
 import { ServiceDayBeforeFirstOrderableDayError } from "../../domain/errors/service-day-before-first-orderable-day.error.js";
 import { OrderPayerReader } from "../../domain/ports/order-payer.reader.js";
 import { orderPayerInHouseOf } from "../../domain/services/order-payer.js";
@@ -76,6 +82,8 @@ export class OrderIntake {
     private readonly salesTerms: OrderSalesTermsReader,
     private readonly clock: Clock,
     private readonly payers: OrderPayerReader,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly operations: PublicOperationReader = NO_PUBLIC_OPERATION,
   ) {}
 
   /**
@@ -92,8 +100,17 @@ export class OrderIntake {
    * de la clientèle (2026-10-28) — après l'ouverture : boutique fermée, c'est
    * la fermeture qu'on dit.
    *
+   * Puis, pour un particulier, les articles : seule l'opération choisie pour eux
+   * se commande, s'il y en a une. L'exemption n'y change rien — elle ouvre une
+   * boutique fermée, elle n'élargit pas ce qu'on y vend.
+   *
+   * `skus` : ce que le client DEMANDE — la ligne offerte n'en est pas. Omis, il
+   * est refusé dès qu'une opération est choisie : un appelant qui l'oublie ne
+   * vend pas le catalogue.
+   *
    * @throws {OrdersClosedForAudienceError} cf. {@link ensureOpenFor}.
    * @throws {ServiceDayBeforeFirstOrderableDayError} cf. {@link ensureServiceDayFor}.
+   * @throws {OutsidePublicOperationError} cf. {@link ensureWithinPublicOperation}.
    * @throws {SalesTermsOutdatedError} la case ne porte pas la version en vigueur.
    */
   async admit(
@@ -101,9 +118,12 @@ export class OrderIntake {
     buyer: IntakeBuyer,
     accepted: AcceptedSalesTerms | null,
     serviceDay: string | null,
+    skus: readonly string[] | null = null,
   ): Promise<void> {
-    const standing = await this.openStandingOf(companyId, buyer);
+    const opening = await this.opening.current();
+    const standing = await this.openStandingOf(companyId, buyer, opening);
     ensureDayAdmitted(standing, serviceDay);
+    await this.ensureWithin(opening, standing.audience, skus, this.clock.now());
     if (accepted === null && (await this.payerInHouse(companyId))) {
       return;
     }
@@ -133,7 +153,7 @@ export class OrderIntake {
    *   clientèle, et aucune exemption ne couvre ni la société ni l'adresse.
    */
   async ensureOpenFor(companyId: string | null, buyer: IntakeBuyer): Promise<void> {
-    await this.openStandingOf(companyId, buyer);
+    await this.openStandingOf(companyId, buyer, await this.opening.current());
   }
 
   /**
@@ -155,12 +175,57 @@ export class OrderIntake {
     ensureDayAdmitted(await this.standingFor(companyId, buyer, at), serviceDay);
   }
 
+  /**
+   * **Les articles seuls** — ce que la révision d'une commande par son client
+   * oppose aux lignes AJOUTÉES. Un pro n'est jamais concerné.
+   *
+   * @throws {OutsidePublicOperationError} un de ces articles n'est pas de
+   *   l'opération choisie pour les particuliers, ou elle n'est plus montrée.
+   */
+  async ensureWithinPublicOperation(
+    companyId: string | null,
+    skus: readonly string[],
+    at: Instant,
+  ): Promise<void> {
+    if (skus.length === 0) {
+      return;
+    }
+    const audience = await this.audiences.of(companyId);
+    if (audience === "b2c") {
+      await this.ensureWithin(await this.opening.current(), audience, skus, at);
+    }
+  }
+
+  /** Sans opération choisie, ou pour un pro : rien n'est lu. */
+  private async ensureWithin(
+    opening: OrderOpeningView,
+    audience: CustomerAudience,
+    skus: readonly string[] | null,
+    at: Instant,
+  ): Promise<void> {
+    const key = opening.b2cOperationKey ?? null;
+    if (key === null || audience === "b2b") {
+      return;
+    }
+    const operation = await this.operations.shownAt(key, at);
+    const outside = [...new Set(skus ?? [])].filter((sku) => operation?.skus.has(sku) !== true);
+    if (skus !== null && outside.length === 0) {
+      return;
+    }
+    const names = await this.operations.namesOf(outside);
+    throw new OutsidePublicOperationError(
+      outside.map((sku) => names.get(sku) ?? sku),
+      operation?.name ?? null,
+    );
+  }
+
   /** Ce que la porte sait de qui commande, si la boutique la prend ; sinon le refus. */
   private async openStandingOf(
     companyId: string | null,
     buyer: IntakeBuyer,
+    opening: OrderOpeningView,
   ): Promise<IntakeStanding> {
-    const standing = await this.standingFor(companyId, buyer);
+    const standing = await this.standingUnder(opening, companyId, buyer, this.clock.now());
     if (!standing.canOrder) {
       throw new OrdersClosedForAudienceError(standing.audience);
     }
@@ -183,8 +248,16 @@ export class OrderIntake {
     buyer: IntakeBuyer | null,
     at: Instant = this.clock.now(),
   ): Promise<IntakeStanding> {
+    return this.standingUnder(await this.opening.current(), companyId, buyer, at);
+  }
+
+  private async standingUnder(
+    opening: OrderOpeningView,
+    companyId: string | null,
+    buyer: IntakeBuyer | null,
+    at: Instant,
+  ): Promise<IntakeStanding> {
     const audience = await this.audiences.of(companyId);
-    const opening = await this.opening.current();
     const today = instantToLocal(at).day;
     const ordersOpen = ordersOpenTo(opening, audience);
     const first = firstServiceDayOfAudience(opening, audience);

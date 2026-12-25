@@ -11,12 +11,9 @@ import {
 import { filter, map } from 'rxjs';
 
 import { AuthFacade } from '../../auth/auth.facade';
+import { isProShopUrl } from './pro-shop-url';
 
-/** Le fragment que la landing `/pro` pose sur le lien vers la boutique. */
-export const PRO_VISIT_FRAGMENT = 'pro';
-
-/** Le premier segment de la boutique — la seule adresse où `#pro` vaut. */
-const SHOP_SEGMENT = 'boutique';
+export { PRO_VISIT_FRAGMENT } from './pro-shop-url';
 
 /**
  * **La visite pro** — un visiteur venu de la landing `/pro` (`/boutique#pro`)
@@ -56,11 +53,7 @@ export class ProVisit {
     { initialValue: this.router.url },
   );
 
-  private readonly onProShop = computed(() => {
-    const tree = this.router.parseUrl(this.url());
-    const first = tree.root.children['primary']?.segments[0]?.path;
-    return first === SHOP_SEGMENT && tree.fragment === PRO_VISIT_FRAGMENT;
-  });
+  private readonly onProShop = computed(() => isProShopUrl(this.router.parseUrl(this.url())));
 
   /** Vrai quand la boutique s'affiche en pro pour un visiteur non reconnu. */
   readonly active = computed(() => this.onProShop() && !this.auth.isAuthenticated());

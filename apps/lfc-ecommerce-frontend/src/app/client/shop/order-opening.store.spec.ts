@@ -68,4 +68,39 @@ describe('OrderOpeningStore', () => {
 
     expect(store.ordersOpen()).toBe(false);
   });
+
+  it('dit la page de l’opération seule à un particulier, jamais à un pro', () => {
+    const view = { ordersOpenToB2b: true, ordersOpenToB2c: true, b2cOperationKey: 'galette-2027' };
+    const b2c = setUp('b2c').store;
+    b2c.receive(view);
+    expect(b2c.publicOperationPath()).toBe('/galette-des-rois');
+
+    const b2b = setUp('b2b').store;
+    b2b.receive(view);
+    expect(b2b.b2cOperationKey()).toBe('galette-2027');
+    expect(b2b.publicOperationPath()).toBeNull();
+  });
+
+  it('réglage illisible : aucune opération seule, l’ancien accueil', async () => {
+    const { store, http } = setUp('b2c');
+    const reading = store.hydrate();
+    http
+      .expectOne((r) => r.url.endsWith('/order-opening'))
+      .flush('panne', { status: 503, statusText: 'Service Unavailable' });
+    await reading;
+
+    expect(store.publicOperationPath()).toBeNull();
+  });
+
+  it('qui demande pendant la lecture attend la même', async () => {
+    const { store, http } = setUp('b2c');
+    void store.hydrate();
+    const second = store.hydrate();
+    http
+      .expectOne((r) => r.url.endsWith('/order-opening'))
+      .flush({ ordersOpenToB2b: true, ordersOpenToB2c: true, b2cOperationKey: 'paques' });
+    await second;
+
+    expect(store.publicOperationPath()).toBe('/operation/paques');
+  });
 });
