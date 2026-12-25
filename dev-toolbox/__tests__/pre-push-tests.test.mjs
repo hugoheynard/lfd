@@ -66,3 +66,10 @@ test("aucune spec à deux crans : pas d'étape pour ce front", () => {
     [],
   );
 });
+
+test("une migration touchée : les déclencheurs des journaux, qui demandent la base", () => {
+  const plan = planTests(["apps/lfd-api/prisma/migrations/20261230110000_x/migration.sql"]);
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].needsDatabase, true);
+  assert.ok(plan[0].args.includes("test/versions.e2e-spec.ts"));
+});

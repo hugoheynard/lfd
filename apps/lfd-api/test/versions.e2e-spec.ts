@@ -58,7 +58,7 @@ const WATCHED: Readonly<Record<"company_change" | "order_change", readonly strin
     "support_requests",
     "users",
   ],
-  order_change: ["order_lines", "order_shortfall", "orders"],
+  order_change: ["order_gifts", "order_lines", "order_shortfall", "orders"],
 };
 
 /** Signature du jeton staff doublée : le jeton porteur EST le `sub`. */
