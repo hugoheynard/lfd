@@ -235,6 +235,42 @@ describe("une modification ne change jamais un prix convenu en silence", () => {
     expect(await frozen(orderId)).toEqual(before);
   });
 
+  // Le prix convenu est celui de la gagnante : ajouter des pièces ne rend ni la
+  // générale écartée, ni un cumul des deux.
+  it("une commande passée sous une promotion qui en remplace une autre garde son prix", async () => {
+    const decor = await scene();
+    const full = await place(decor, 1);
+    const before = (await frozen(full)).lines[0]?.unitPriceMillicents ?? 0;
+    await posePromotion(
+      staff(),
+      promotionTerms({
+        internalName: "Générale",
+        effect: { kind: "percent_off", value: 2_000 },
+        cumulative: true,
+      }),
+    );
+    await posePromotion(
+      staff(),
+      promotionTerms({
+        internalName: "Ciblée",
+        effect: { kind: "percent_off", value: 3_000 },
+        scope: onlyVariant(SKU),
+      }),
+    );
+    ctx.app.get(PricingMaterialsCache).invalidate();
+    const replaced = Math.round(before * 0.7);
+    const orderId = await place(decor, 2);
+    expect((await frozen(orderId)).lines).toMatchObject([
+      { quantity: 2, unitPriceMillicents: replaced },
+    ]);
+
+    await revise(orderId, content(decor.labo, 3)).expect(200);
+
+    expect((await frozen(orderId)).lines).toMatchObject([
+      { quantity: 3, unitPriceMillicents: replaced },
+    ]);
+  });
+
   it("la passation fige les termes de la remise de panier", async () => {
     const decor = await scene();
     await posePromotion(staff(), basketAt(decor.labo, 10));

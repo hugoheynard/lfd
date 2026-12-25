@@ -328,8 +328,9 @@ describe("l'offre « connectez-vous » ne dépasse pas ce que l'inscrit se voit 
   });
 
   // Au point LIGNE, deux non cumulables qui se croisent sont refusées à la pose
-  // (`OverlappingPromotionError`) : le cas qui reste est la cumulable, que la
-  // chaîne applique en entier — l'offre « −20 % » n'est pas rognée par la
+  // (`OverlappingPromotionError`), et une cumulable face à une non cumulable
+  // fait taire l'offre (`promotion-offers.spec.ts`) : le cas qui reste est
+  // celui de deux cumulables, que la chaîne applique en entier — l'offre « −20 % » n'est pas rognée par la
   // famille plus spécifique à −5 %.
   it("ligne : l'offre la plus forte n'est pas rognée par une cumulable de famille plus spécifique", () => {
     const promotions = [

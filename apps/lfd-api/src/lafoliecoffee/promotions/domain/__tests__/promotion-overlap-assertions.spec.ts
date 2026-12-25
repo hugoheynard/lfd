@@ -106,13 +106,24 @@ describe("assertNoOverlap — ce qui se dispute et ce qui ne se dispute pas", ()
     expect(() => assertNoOverlap(open, [later], ARTICLES)).toThrow(OverlappingPromotionError);
   });
 
-  it("deux cumulables ne se disputent rien ; une cumulable contre une non cumulable, si", () => {
+  // Le moteur garde le prix le plus bas entre la non cumulable et la chaîne.
+  it("à la ligne, une cumulable coexiste avec toute autre ; deux non cumulables, non", () => {
     const cumulative = (id: string) => rival(id, lineTerms({ cumulative: true }));
     expect(() => assertNoOverlap(cumulative("a"), [cumulative("b")], ARTICLES)).not.toThrow();
-    expect(() => assertNoOverlap(cumulative("a"), [rival("b")], ARTICLES)).toThrow(
+    expect(() => assertNoOverlap(cumulative("a"), [rival("b")], ARTICLES)).not.toThrow();
+    expect(() => assertNoOverlap(rival("b"), [cumulative("a")], ARTICLES)).not.toThrow();
+    expect(() => assertNoOverlap(rival("a"), [cumulative("c"), rival("b")], ARTICLES)).toThrow(
       OverlappingPromotionError,
     );
-    expect(() => assertNoOverlap(rival("b"), [cumulative("a")], ARTICLES)).toThrow(
+  });
+
+  it("au panier, une cumulable contre une non cumulable reste refusée, dans les deux sens", () => {
+    const cumulative = rival("a", basketTerms({ cumulative: true }));
+    const single = rival("b", basketTerms());
+    expect(() => assertNoOverlap(cumulative, [single], ARTICLES)).toThrow(
+      OverlappingPromotionError,
+    );
+    expect(() => assertNoOverlap(single, [cumulative], ARTICLES)).toThrow(
       OverlappingPromotionError,
     );
   });

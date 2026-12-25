@@ -4,7 +4,8 @@
  * 1. deux promotions « Cumulable » sur le même article se posent toutes deux
  *    (le refus de chevauchement ne s'applique pas entre elles) et se
  *    combinent l'une après l'autre au devis ;
- * 2. une non cumulable face à une cumulable reste refusée à la pose ;
+ * 2. au prix affiché, une non cumulable face à une cumulable se pose, et le
+ *    client paie le prix le plus bas ; deux non cumulables restent refusées ;
  * 3. « Cumulable » est admis sur une promotion de panier depuis M7 (§ 18.6),
  *    et deux cumulables de panier se posent ensemble ; une non cumulable de
  *    panier face à elles reste refusée.
@@ -86,13 +87,64 @@ describe("le cumul sur demande (§ 16)", () => {
     expect(stored.map((row) => row.cumulative)).toEqual([true, true]);
   });
 
-  it("refuse une non cumulable qui se dispute l'article avec une cumulable", async () => {
-    await posePromotion(staff(), promotionTerms({ internalName: "Cumul", cumulative: true }));
+  const general = (cumulative: boolean) =>
+    promotionTerms({
+      internalName: "Générale −20 %",
+      effect: { kind: "percent_off", value: 2_000 },
+      cumulative,
+    });
+  const targeted = (value: number, over: Partial<ReturnType<typeof promotionTerms>> = {}) =>
+    promotionTerms({
+      internalName: "Ciblée",
+      effect: { kind: "percent_off", value },
+      scope: onlyVariant(SKU),
+      ...over,
+    });
+
+  // La générale n'a pas à changer : la ciblée, décochée, la remplace.
+  it("une non cumulable plus forte remplace la cumulable générale : −30 %, pas −44 %", async () => {
+    const before = await unitPrice();
+    await posePromotion(staff(), general(true));
+    await posePromotion(staff(), targeted(3_000));
+
+    expect(await unitPrice()).toBe(percentOf(before, 70));
+  });
+
+  it("une non cumulable plus faible ne remonte pas le prix", async () => {
+    const before = await unitPrice();
+    await posePromotion(staff(), general(true));
+    await posePromotion(staff(), targeted(1_000));
+
+    expect(await unitPrice()).toBe(percentOf(before, 80));
+  });
+
+  it("une non cumulable se compare à toute la chaîne : −20 % puis −15 % bat −30 %", async () => {
+    const before = await unitPrice();
+    await posePromotion(staff(), general(true));
+    await posePromotion(staff(), targeted(1_500, { internalName: "Suite", cumulative: true }));
+    await posePromotion(staff(), targeted(3_000));
+
+    expect(await unitPrice()).toBe(percentOf(before, 68));
+  });
+
+  it("sous sa quantité minimum, la non cumulable laisse la générale", async () => {
+    const before = await unitPrice();
+    await posePromotion(staff(), general(true));
+    await posePromotion(
+      staff(),
+      targeted(3_000, { conditions: [{ kind: "min_quantity", value: 3 }] }),
+    );
+
+    expect(await unitPrice()).toBe(percentOf(before, 80));
+  });
+
+  it("refuse deux non cumulables qui se disputent l'article", async () => {
+    await posePromotion(staff(), general(false));
 
     const refused = await staff()
       .post("/admin/promotions")
       .set(INTENT_KEY, freshIntent())
-      .send(promotionTerms({ internalName: "Seule", scope: onlyVariant(SKU) }))
+      .send(targeted(3_000))
       .expect(409);
 
     expect(jsonBody<{ code: string }>(refused).code).toBe("promotions.overlapping");

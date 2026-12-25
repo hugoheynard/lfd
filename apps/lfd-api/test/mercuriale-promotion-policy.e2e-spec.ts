@@ -193,6 +193,28 @@ describe("au prix affiché", () => {
   });
 });
 
+describe("une promotion qui en remplace une autre", () => {
+  it("« Au choix » de la générale : la ciblée est scellée, le client garde la générale", async () => {
+    const general = await posePromotion(
+      staff(),
+      promotionTerms({
+        internalName: "Générale",
+        effect: { kind: "percent_off", value: 2_000 },
+        cumulative: true,
+      }),
+    );
+    await posePromotion(
+      staff(),
+      promotionTerms({ internalName: "Ciblée", effect: { kind: "percent_off", value: 3_000 } }),
+    );
+    await poseMercuriale({ mode: "selected", promotionIds: [general] });
+
+    const prices = await shelfPrices();
+    expect(prices.get(NEGOTIATED)).toBe(NEGOTIATED_MILLICENTS * 0.8);
+    expect(prices.get(FREE)).toBe(FREE_MILLICENTS * 0.7);
+  });
+});
+
 describe("au panier", () => {
   it("« Aucune » : la remise de panier exclut la ligne négociée de son assiette", async () => {
     await basketPromotion("Retrait");

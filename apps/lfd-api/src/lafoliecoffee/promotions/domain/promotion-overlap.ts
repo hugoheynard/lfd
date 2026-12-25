@@ -6,7 +6,7 @@ import {
 import type { PromotionCatalogueArticle } from "./ports/promotion-catalogue.reader.js";
 import { day } from "./promotion-act.js";
 import { weeklyHoursOf } from "./promotion-condition.js";
-import { applicationPointOf } from "./promotion-fulfillment.js";
+import { applicationPointOf, type PromotionApplicationPoint } from "./promotion-fulfillment.js";
 import { audienceSetsMeet, fulfillmentsMeet } from "./promotion-meeting.js";
 import { sharedArticleOf } from "./promotion-shared-article.js";
 import type { PromotionTerms, PromotionWindow } from "./promotion-terms.js";
@@ -37,13 +37,16 @@ export interface PromotionRival {
  * un article vendable couvert par les deux. Le message nomme l'autre
  * promotion, le public commun et le premier article commun, par ordre de nom.
  *
- * Depuis L8b, `{pros}` contre `{pros_active}` est REFUSÉ (accepté avant, les
- * rangs différant) : les deux visent les pros actifs.
+ * Deux publics se croisent dès qu'un acheteur est des deux : `{pros}` contre
+ * `{pros_active}` est refusé.
  *
- * Depuis L12 (§ 16), deux promotions **toutes deux cumulables** ne se
- * disputent rien : elles se combinent, l'une après l'autre. Le refus ne
- * s'applique plus entre elles — il reste entre une cumulable et une non
- * cumulable, et entre deux non cumulables.
+ * **Le cumul en dispense, selon le point** (`promotions.md`, § 2.5) :
+ * - deux cumulables s'enchaînent, à la ligne comme au panier ;
+ * - à la LIGNE, une cumulable et une non cumulable coexistent : le moteur
+ *   compare la non cumulable à toute la chaîne et garde le prix le plus bas
+ *   (`resolveCumulativeStage`) ;
+ * - deux non cumulables restent refusées : la plus précise gagnerait, même
+ *   moins avantageuse, sans que l'écran le dise.
  *
  * @throws {OverlappingPromotionError} un rival se dispute un article avec la candidate.
  */
@@ -83,7 +86,8 @@ export function overlapOf(
   rival: PromotionRival,
   articles: readonly PromotionCatalogueArticle[],
 ): PromotionOverlap | null {
-  if (candidate.terms.cumulative && rival.terms.cumulative) {
+  const point = applicationPointOf(candidate.terms.fulfillment);
+  if (cumulationSettles(candidate.terms, rival.terms, point)) {
     return null;
   }
   const crossing = rival.id === candidate.id ? null : crossingOf(candidate.terms, rival.terms);
@@ -94,7 +98,6 @@ export function overlapOf(
   if (period === null) {
     return null;
   }
-  const point = applicationPointOf(candidate.terms.fulfillment);
   // Deux livraisons offertes ne se disputent rien : la commande retient le
   // seuil le plus favorable (`frais-et-livraison-offerte.md`).
   if (point === "delivery_fee") {
@@ -102,6 +105,17 @@ export function overlapOf(
   }
   const witness = sharedArticleOf(candidate.terms, rival.terms, articles, point);
   return witness === null ? null : { crossing, period, witness };
+}
+
+/** La case « Cumulable » suffit-elle à départager ces deux promotions ? */
+function cumulationSettles(
+  left: PromotionTerms,
+  right: PromotionTerms,
+  point: PromotionApplicationPoint,
+): boolean {
+  return point === "line"
+    ? left.cumulative || right.cumulative
+    : left.cumulative && right.cumulative;
 }
 
 /**

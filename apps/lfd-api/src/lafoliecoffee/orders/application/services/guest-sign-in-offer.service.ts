@@ -63,10 +63,13 @@ export class GuestSignInOffer {
     }
     const quoted = resolved.map(({ line }) => line);
     const [line, basket] = await Promise.all([this.lines.live(), this.basket.live()]);
-    const promotions = [...line, ...basket].filter((promotion) =>
+    // Toutes partent au jugement : une promotion que l'invité a déjà peut
+    // faire taire l'offre (`signInOfferFor`).
+    const promotions = [...line, ...basket];
+    const reserved = promotions.some((promotion) =>
       promotion.audiences.some((audience) => audience.kind === "individuals_registered"),
     );
-    if (promotions.length === 0) {
+    if (!reserved) {
       return undefined;
     }
     const fulfillment = await this.fulfillmentFactOf(request.payload.fulfillment);

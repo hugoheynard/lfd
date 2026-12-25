@@ -191,7 +191,7 @@ describe("le refus de chevauchement (§ 13.2)", () => {
   });
 
   /** § 16 : deux cumulables se combinent, elles ne se disputent rien. */
-  it("laisse deux cumulables se recouvrir ; refuse une non cumulable face à une cumulable", async () => {
+  it("laisse une cumulable en recouvrir une autre, et une non cumulable ; refuse deux non cumulables", async () => {
     const s = writeScene(FROM);
     const pose = (terms: PromotionTerms) =>
       s.pose.execute(new PosePromotionCommand(terms, STAFF, randomUUID()));
@@ -199,10 +199,11 @@ describe("le refus de chevauchement (§ 13.2)", () => {
     await pose(lineTerms({ internalName: "Cumul B", cumulative: true }));
     expect(s.promotions.stored.size).toBe(2);
 
-    await expect(pose(lineTerms({ internalName: "Seule" }))).rejects.toThrow(
+    await pose(lineTerms({ internalName: "Seule" }));
+    await expect(pose(lineTerms({ internalName: "Seconde seule" }))).rejects.toThrow(
       OverlappingPromotionError,
     );
-    expect(s.promotions.stored.size).toBe(2);
+    expect(s.promotions.stored.size).toBe(3);
   });
 
   it("une rivale en pause garde sa place ; une archivée la rend", async () => {
