@@ -1,4 +1,9 @@
-import { type StandingRow, standingFromRow } from "../read-company-standing.js";
+import {
+  type OwnCompanyRow,
+  type StandingRow,
+  standingFromRow,
+  standingsAmongOwn,
+} from "../read-company-standing.js";
 
 const PRINCIPAL = {
   id: "co_principal",
@@ -86,5 +91,49 @@ describe("standingFromRow — la règle de R1 sur la ligne lue", () => {
         via: null,
       });
     });
+  });
+});
+
+describe("standingsAmongOwn — l'héritage lu dans les sociétés propres", () => {
+  const ACCEPTED = new Date(0);
+  const principal: OwnCompanyRow = {
+    role: "owner",
+    acceptedAt: ACCEPTED,
+    company: { ...PRINCIPAL, parentCompanyId: null },
+  };
+  const site: OwnCompanyRow = {
+    role: "orders",
+    acceptedAt: ACCEPTED,
+    company: {
+      id: "co_site",
+      status: "active",
+      archivedAt: null,
+      parentCompanyId: "co_principal",
+      enseigne: "Chalet",
+      raisonSociale: "CHALET SAS",
+    },
+  };
+
+  it("membre du site et de son principal : les deux rôles", () => {
+    const standings = standingsAmongOwn([site, principal]);
+    expect(standings.get("co_site")).toMatchObject({
+      own: "orders",
+      via: { companyId: "co_principal", role: "owner" },
+    });
+    expect(standings.get("co_principal")).toMatchObject({ own: "owner", via: null });
+  });
+
+  it("🔴 membre du site seul : rien du principal", () => {
+    expect(standingsAmongOwn([site]).get("co_site")).toMatchObject({ own: "orders", via: null });
+  });
+
+  it("🔴 invitation au principal non acceptée, ou principal suspendu : rien hérité", () => {
+    const invited = { ...principal, acceptedAt: null };
+    expect(standingsAmongOwn([site, invited]).get("co_site")).toMatchObject({ via: null });
+    const suspended: OwnCompanyRow = {
+      ...principal,
+      company: { ...principal.company, status: "suspended" },
+    };
+    expect(standingsAmongOwn([site, suspended]).get("co_site")).toMatchObject({ via: null });
   });
 });

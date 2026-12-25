@@ -96,6 +96,28 @@ describe('ClientCompany — facturation d’un site atteint', () => {
   });
 });
 
+/** Régression : le détenteur du principal, « commandes » dans un site, n'y voyait pas ses factures. */
+describe('ClientCompany — facturation d’une société propre', () => {
+  const ROLES = new Set(['owner', 'billing', 'admin'] as const);
+  const own = (rights: Partial<CompanyView>): ClientCompany =>
+    boot('ready', [{ ...company('active'), ...rights } as CompanyView]);
+
+  it('suit la réponse du serveur, pas le rôle', () => {
+    const reader = own({ role: 'orders', canReadBilling: true, canManageBank: false });
+    expect(reader.readsBilling(ROLES)).toBe(true);
+    expect(reader.managesBank()).toBe(false);
+    const heir = own({ role: 'admin', canReadBilling: true, canManageBank: false });
+    expect(heir.managesBank()).toBe(false);
+    expect(own({ role: 'orders', canReadBilling: false }).readsBilling(ROLES)).toBe(false);
+  });
+
+  it('retombe sur le rôle quand le serveur ne répond pas encore', () => {
+    expect(own({ role: 'admin' }).readsBilling(ROLES)).toBe(true);
+    expect(own({ role: 'admin' }).managesBank()).toBe(true);
+    expect(own({ role: 'orders' }).readsBilling(ROLES)).toBe(false);
+  });
+});
+
 /**
  * Lot d (2026-11-05) : la société suivait l'espace COURANT, qui vaut la cible
  * dès le départ d'une bascule ; elle suit désormais l'espace AFFICHÉ.

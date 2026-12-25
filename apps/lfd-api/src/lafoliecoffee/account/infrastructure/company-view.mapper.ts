@@ -92,8 +92,8 @@ export const COMPANY_VIEW_SELECT = {
 export type CompanyViewRow = Prisma.CompanyGetPayload<{ select: typeof COMPANY_VIEW_SELECT }>;
 
 /**
- * La ligne → la vue, avec le rôle que l'appelant a établi : celui de la
- * membership pour une société propre, le rôle EFFECTIF pour un site atteint.
+ * La ligne → la vue, avec le rôle EFFECTIF que l'appelant a établi, pour une
+ * société propre comme pour un site atteint.
  */
 export function toCompanyView(role: CustomerRole, company: CompanyViewRow): CompanyView {
   // Un site facturé chez son principal règle selon le crédit du principal :

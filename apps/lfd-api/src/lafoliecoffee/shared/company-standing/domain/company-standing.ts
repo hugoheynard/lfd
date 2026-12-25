@@ -59,7 +59,11 @@ const BILLING_HEIRS: ReadonlySet<StandingRole> = new Set<StandingRole>(["owner",
  * admettent (`invoice-access.ts`, `bank-account-access.ts`) —, et seulement
  * pour LIRE : les gestes sur le compte bancaire lisent la membership propre
  * (`prisma-bank-account-guard.reader.ts`). Seul un `owner` propre garde son
- * rôle ; sans héritier qui lit, la membership propre parle seule.
+ * rôle.
+ *
+ * Une personne AUSSI rattachée en direct au site n'y vaut jamais moins qu'au
+ * principal (décidé par Hugo le 2026-12-25) : l'`admin` du principal ajouté en
+ * `orders` à un site y lit la facturation, comme tout `admin` du site.
  */
 export function billingReadingRole(standing: CompanyStanding | null): StandingRole | null {
   if (standing === null) {
@@ -69,5 +73,28 @@ export function billingReadingRole(standing: CompanyStanding | null): StandingRo
   if (via !== null && BILLING_HEIRS.has(via) && standing.own !== "owner") {
     return "billing";
   }
-  return standing.own;
+  return standing.own === null ? null : standingRole(standing);
+}
+
+/** Les rôles que les murs de la facturation et du compte bancaire admettent. */
+const BILLING_ROLES: ReadonlySet<StandingRole> = new Set<StandingRole>([
+  "owner",
+  "admin",
+  "billing",
+]);
+
+/** La personne LIT-elle factures, impayés et compte bancaire ({@link billingReadingRole}) ? */
+export function readsBilling(standing: CompanyStanding | null): boolean {
+  const role = billingReadingRole(standing);
+  return role !== null && BILLING_ROLES.has(role);
+}
+
+/**
+ * La personne GÈRE-t-elle le compte bancaire et le mandat ? La membership
+ * propre seule en décide : l'héritage n'ouvre aucun geste sur le compte
+ * prélevé d'un site.
+ */
+export function managesBank(standing: CompanyStanding | null): boolean {
+  const own = standing?.own ?? null;
+  return own !== null && BILLING_ROLES.has(own);
 }

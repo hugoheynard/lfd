@@ -5,7 +5,15 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { openCompanyWhere } from "../../shared/company-standing/infrastructure/open-company.js";
 import { openingMembership } from "../../shared/company-standing/infrastructure/opening-membership.js";
-import { readReachableSites } from "../../shared/company-standing/infrastructure/read-company-standing.js";
+import {
+  managesBank,
+  readsBilling as standingReadsBilling,
+  standingRole,
+} from "../../shared/company-standing/domain/company-standing.js";
+import {
+  readReachableSites,
+  standingsAmongOwn,
+} from "../../shared/company-standing/infrastructure/read-company-standing.js";
 import {
   AccountReader,
   type CompanyView,
@@ -91,14 +99,31 @@ export class PrismaAccountReader extends AccountReader {
    * liste pas sa société (§8.1 bis, 2026-10-10), ni une société fermée —
    * supprimée ou résiliée (`openCompanyWhere`), comme le principal. Ordre :
    * ancienneté.
+   *
+   * Le rôle servi est le rôle EFFECTIF : une personne rattachée en direct à un
+   * site n'y vaut jamais moins qu'à son principal, plafonné à `admin` (décidé
+   * par Hugo le 2026-12-25) — la règle que tous les murs de l'API appliquent.
    */
   private async readCompanies(userId: string, now: Date): Promise<CompanyView[]> {
     const rows = await this.prisma.membership.findMany({
       where: { AND: [{ userId }, openingMembership(now), { company: openCompanyWhere() }] },
       orderBy: { createdAt: "asc" },
-      select: { role: true, company: { select: COMPANY_VIEW_SELECT } },
+      select: {
+        role: true,
+        acceptedAt: true,
+        company: { select: { ...COMPANY_VIEW_SELECT, archivedAt: true, parentCompanyId: true } },
+      },
     });
-    return Promise.all(rows.map(({ role, company }) => companyViewOf(role, company)));
+    const standings = standingsAmongOwn(rows);
+    return Promise.all(
+      rows.map(({ role, company }) => {
+        const standing = standings.get(company.id) ?? null;
+        return companyViewOf(standingRole(standing) ?? role, company, {
+          canReadBilling: standingReadsBilling(standing),
+          canManageBank: managesBank(standing),
+        });
+      }),
+    );
   }
 
   /**
@@ -125,7 +150,11 @@ export class PrismaAccountReader extends AccountReader {
           ? []
           : [
               {
-                company: await companyViewOf(role, company),
+                // L'héritage n'ouvre aucun geste sur le compte bancaire d'un site.
+                company: await companyViewOf(role, company, {
+                  canReadBilling: readsBilling,
+                  canManageBank: false,
+                }),
                 via: { companyId: via.companyId, name: via.name },
                 canReadBilling: readsBilling,
               },
@@ -140,6 +169,11 @@ export class PrismaAccountReader extends AccountReader {
 async function companyViewOf(
   role: Parameters<typeof toCompanyView>[0],
   company: CompanyViewRow,
+  billing: { readonly canReadBilling: boolean; readonly canManageBank: boolean },
 ): Promise<CompanyView> {
-  return { ...toCompanyView(role, company), accountSettlement: await accountSettlementOf(company) };
+  return {
+    ...toCompanyView(role, company),
+    ...billing,
+    accountSettlement: await accountSettlementOf(company),
+  };
 }
