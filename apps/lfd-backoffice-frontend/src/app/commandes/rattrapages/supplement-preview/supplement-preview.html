@@ -18,7 +18,16 @@
     [columns]="columns"
     [rows]="lines()"
     [rowKey]="lineKey"
-  />
+  >
+    <ng-template foldCell="article" let-row>
+      <span class="sp-article">
+        <span>{{ row.productName }}</span>
+        @if (row.gift) {
+          <fold-badge content="offert" variant="success" data-supplement-gift />
+        }
+      </span>
+    </ng-template>
+  </fold-data-table>
 
   <fold-field-list>
     @if (replayed(); as sentence) {

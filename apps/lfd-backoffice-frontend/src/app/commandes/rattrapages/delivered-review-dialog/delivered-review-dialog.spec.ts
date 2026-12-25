@@ -235,6 +235,28 @@ function withOfferedLeft(offered: number): DeliveredReviewPreviewView {
   return { ...POSSIBLE, figures: { ...POSSIBLE.figures, lines } };
 }
 
+/** Le même remplacement, dont 2 des 6 remplaçants remplacent des articles offerts. */
+function withOfferedReplacement(): DeliveredReviewPreviewView {
+  const line = {
+    sku: 'CER-1',
+    productName: 'Pain aux céréales',
+    saleUnit: 'piece',
+    quantity: 4,
+    unitPriceMillicents: 100_000,
+    vatRate: 5.5,
+    lineTotalCents: 400,
+  } as const;
+  return WITH_REPLACEMENT.kind !== 'possible'
+    ? WITH_REPLACEMENT
+    : {
+        ...WITH_REPLACEMENT,
+        supplementLines: [
+          line,
+          { ...line, quantity: 2, unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
+        ],
+      };
+}
+
 interface Setup {
   readonly state?: Partial<DeliveredReviewStateView>;
   readonly fourEyes?: boolean;
@@ -540,6 +562,17 @@ describe('DeliveredReviewDialog', () => {
       /^Croissant · 33 au lieu de 41, 7 remplacés par 6 pains aux céréales, 1 non livrés ?\+1,20\s€$/u,
     );
     expect(changes[1]).toMatch(/^Remise du client, recalculée sur le nouveau montant ?\+0,37\s€$/u);
+  });
+
+  it('la synthèse dit la part offerte d’un remplaçant, lue sur le complément', async () => {
+    const { page, flush } = await render({
+      draft: DRAFT,
+      preview: () => Promise.resolve(withOfferedReplacement()),
+    });
+    await flush();
+    expect(text(page, '[data-review-change]')).toContain(
+      'remplacés par 6 pains aux céréales (4 payés, 2 offerts)',
+    );
   });
 
   it('« Valider la correction » envoie le seen affiché, puis confirme ; la croix rend « appliquée »', async () => {

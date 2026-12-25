@@ -466,7 +466,7 @@ Source : `fr.ts · en.ts · it.ts` · 94 textes.
 | `shop.operationOrderUntilTime` | Commandez avant le {date} à {time} | Order before {date} at {time} | Ordinate entro il {date} alle {time} | `{date}` `{time}` |
 | `shop.operationPickupWindow` | Retrait {span} | Collection {span} | Ritiro {span} | `{span}` |
 | `shop.operationAwaitingProducts` | Les produits arrivent bientôt | Products are coming soon | I prodotti arrivano presto |  |
-| `shop.giftPerItem` | Offert pour chaque article de cette sélection : 1 × {name} | Free with each item in this selection: 1 × {name} | In omaggio per ogni articolo di questa selezione: 1 × {name} | `{name}` |
+| `shop.giftPerItem` | Offert pour chaque article qui y donne droit : 1 × {name} | Free with each qualifying item: 1 × {name} | In omaggio per ogni articolo che ne dà diritto: 1 × {name} | `{name}` |
 | `shop.giftPerPiece` | Offert pour chaque pièce : 1 × {name} | Free with each one: 1 × {name} | In omaggio per ogni pezzo: 1 × {name} | `{name}` |
 | `shop.giftPerOrder` | Offert avec votre commande : 1 × {name} | Free with your order: 1 × {name} | In omaggio con il tuo ordine: 1 × {name} | `{name}` |
 

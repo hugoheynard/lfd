@@ -82,6 +82,7 @@ import {
 import { withOfferedShares, type HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
 import { KeyedPreview } from '../keyed-preview';
+import { replacementSharesOf } from '../replacement-shares';
 import { ReviewGestureSession } from '../review-gesture-session';
 import { DeliveredReviewExtras } from '../delivered-review-extras/delivered-review-extras';
 import { DeliveredReviewLine } from '../delivered-review-line/delivered-review-line';
@@ -277,6 +278,10 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
       new Map<string, DeliveredReviewNoteLineFiguresView>(
         (this.figures()?.lines ?? []).map((line) => [line.sku, line]),
       ),
+  );
+  /** Les remplaçants en partie offerts, du même aperçu que les montants. */
+  protected readonly shares = computed(() =>
+    replacementSharesOf(this.shown()?.supplementLines ?? []),
   );
   protected readonly extraEffects = computed(() =>
     (this.figures()?.extras ?? []).map((extra) => extra.effectCents),

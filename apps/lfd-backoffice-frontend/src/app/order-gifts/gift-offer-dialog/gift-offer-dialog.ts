@@ -221,7 +221,7 @@ export class GiftOfferDialog implements OnInit {
   }
 }
 
-/** Le catalogue publié, masqués compris : l'article offert est justement masqué. */
+/** Tout le catalogue publié : l'article offert peut être vendu, ou masqué à une clientèle. */
 function productsOf(
   items: readonly Pick<CatalogAdminItemView, 'sku' | 'name' | 'categoryId'>[],
 ): readonly CatalogProduct[] {

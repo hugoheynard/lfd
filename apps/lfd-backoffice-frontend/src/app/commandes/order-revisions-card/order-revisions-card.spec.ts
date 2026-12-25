@@ -89,7 +89,7 @@ describe('revisionRowOf', () => {
               ...replaced,
               lines: replaced.lines.flatMap((line) => [
                 line,
-                { ...line, quantity: 3, unitPriceMillicents: 0, lineTotalCents: 0 },
+                { ...line, quantity: 3, unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
               ]),
             },
     };
@@ -105,6 +105,28 @@ describe('revisionRowOf', () => {
     );
     expect(said[0]).toContain('20,00');
     expect(said[1]).toBe('3 ×Croissantoffert');
+  });
+
+  it('un article seulement offert se dit « offert » ; un article à 0 € sans marque, à son prix', () => {
+    const replaced = BY_CUSTOMER.replaced;
+    const free = { unitPriceMillicents: 0, lineTotalCents: 0 } as const;
+    const rows = (gift: boolean) =>
+      revisionRowOf({
+        ...BY_CUSTOMER,
+        replaced:
+          replaced === null
+            ? null
+            : {
+                ...replaced,
+                lines: replaced.lines.map((line) => ({
+                  ...line,
+                  ...free,
+                  ...(gift ? { gift: true as const } : {}),
+                })),
+              },
+      }).replaced?.lines.map((row) => row.offered);
+    expect(rows(true)).toEqual([true]);
+    expect(rows(false)).toEqual([false]);
   });
 
   it('dit la version, l’auteur, l’écart et ce qui a changé', () => {

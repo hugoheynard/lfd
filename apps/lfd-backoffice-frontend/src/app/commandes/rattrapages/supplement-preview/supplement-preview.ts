@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
+import { articleKeyOf } from '@lfd/b2b-ui/order';
 import type { DeliveredSupplementLineView } from '@lfd/contracts';
 import {
+  FoldBadgeComponent,
+  FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldFieldComponent,
   FoldFieldListComponent,
@@ -20,7 +23,8 @@ import {
 import { euros } from '../../../comptabilite/invoice-dossier-format';
 
 const COLUMNS: readonly FoldTableColumn<DeliveredSupplementLineView>[] = [
-  { key: 'article', label: 'Article', value: (line) => line.productName },
+  // Rendu par le gabarit : le nom, et « offert » sur une ligne offerte.
+  { key: 'article', label: 'Article' },
   {
     key: 'quantity',
     label: 'Quantité',
@@ -42,12 +46,19 @@ const COLUMNS: readonly FoldTableColumn<DeliveredSupplementLineView>[] = [
  * `le-pointage-et-les-rattrapages.md`) — partagé par « Des articles en plus »
  * et « Un article remplacé » : le prix de la passation de l'origine, le jour
  * de l'origine, sans frais de port, ses lignes, les remises rejouées, la
- * remise de plafond d'un remplacement, et ses deux totaux.
+ * remise de plafond d'un remplacement, et ses deux totaux. Un article payé ET offert
+ * a deux lignes, l'offerte marquée.
  */
 @Component({
   selector: 'app-supplement-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldDataTableComponent, FoldFieldComponent, FoldFieldListComponent],
+  imports: [
+    FoldBadgeComponent,
+    FoldDataTableCellDirective,
+    FoldDataTableComponent,
+    FoldFieldComponent,
+    FoldFieldListComponent,
+  ],
   templateUrl: './supplement-preview.html',
   styleUrl: './supplement-preview.scss',
 })
@@ -72,7 +83,7 @@ export class SupplementPreview {
   readonly moneyless = input(false);
 
   protected readonly columns = COLUMNS;
-  protected readonly lineKey = (line: DeliveredSupplementLineView): string => line.sku;
+  protected readonly lineKey = (line: DeliveredSupplementLineView): string => articleKeyOf(line);
 
   protected readonly price = computed(() =>
     pricedAsOfSentence(this.pricedAsOf(), this.pricedToday()),

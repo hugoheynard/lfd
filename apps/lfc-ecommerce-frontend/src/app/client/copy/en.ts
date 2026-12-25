@@ -349,7 +349,7 @@ export const EN: ClientCopy = {
     operationOrderUntilTime: 'Order before {date} at {time}',
     operationPickupWindow: 'Collection {span}',
     operationAwaitingProducts: 'Products are coming soon',
-    giftPerItem: 'Free with each item in this selection: 1 × {name}',
+    giftPerItem: 'Free with each qualifying item: 1 × {name}',
     giftPerPiece: 'Free with each one: 1 × {name}',
     giftPerOrder: 'Free with your order: 1 × {name}',
   },

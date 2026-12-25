@@ -30,7 +30,16 @@ describe('les mots d’une offre cadeau', () => {
 
   it('fige dès la première commande, pas avant', () => {
     expect(frozenReason(NOTHING_GIVEN)).toBeNull();
-    expect(frozenReason({ engagedOrders: 1 })).toContain('1 commande porte déjà ce cadeau');
+    expect(frozenReason({ engagedOrders: 1, remainingOrders: 499 })).toContain(
+      '1 commande porte déjà ce cadeau',
+    );
+  });
+
+  it('figée, dit quoi faire : la pause, puis une nouvelle offre avec le reste', () => {
+    const said = frozenReason(giftOffer().tally) ?? '';
+    expect(said).toContain('mettez cette offre en pause, puis créez une nouvelle offre');
+    expect(said).toContain('avec le reste pour nombre de commandes : 363.');
+    expect(frozenReason({ engagedOrders: 500, remainingOrders: 0 })).toMatch(/nouvelle offre\.$/u);
   });
 
   it('nomme l’opération, ou garde sa clé quand elle ne se lit pas', () => {

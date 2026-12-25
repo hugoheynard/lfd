@@ -11,7 +11,7 @@ import { giftOffer, NOTHING_GIVEN } from '../gift-offer.testing';
 import { GiftOffersService } from '../gift-offers.service';
 import { GiftOfferDialog, type GiftOfferDialogData } from './gift-offer-dialog';
 
-const SOLD_ONLINE = '« Cidre » est en vente en ligne pour la clientèle de cette offre.';
+const NO_ELIGIBLE = 'Aucun article de l’opération « noel-2026 » ne donne droit à ce cadeau.';
 
 interface Setup {
   readonly data: GiftOfferDialogData;
@@ -27,8 +27,8 @@ async function open({ data, granted = ['lfc_catalog:read'], refuse = false }: Se
   const answer = async () => {
     if (refuse) {
       throw new HttpErrorResponse({
-        status: 409,
-        error: { code: 'order_gifts.article_sold_online', message: SOLD_ONLINE },
+        status: 400,
+        error: { code: 'order_gifts.no_eligible_article', message: NO_ELIGIBLE },
       });
     }
   };
@@ -44,7 +44,17 @@ async function open({ data, granted = ['lfc_catalog:read'], refuse = false }: Se
         useValue: {
           list: async () => {
             catalogueReads += 1;
-            return [{ sku: 'CIDRE-02', name: 'Cidre brut offert', categoryId: 'boissons' }];
+            return [
+              { sku: 'CIDRE-02', name: 'Cidre brut offert', categoryId: 'boissons' },
+              // Vendu en ligne, à tout le monde.
+              {
+                sku: 'CIDRE-01',
+                name: 'Cidre brut',
+                categoryId: 'boissons',
+                visibleToPro: true,
+                visibleToPublic: true,
+              },
+            ];
           },
         },
       },
@@ -101,10 +111,11 @@ function fill(dialog: GiftOfferDialog): void {
 }
 
 describe('GiftOfferDialog', () => {
-  it('dit d’avance la règle qui piège, et ce qui manque', async () => {
+  it('dit que l’article vendu s’offre aussi, et ce qui manque', async () => {
     const { root, dialog } = await open({ data: { offer: null, operations } });
-    expect(root.textContent).toContain("ne doit pas être vendu en ligne à la clientèle de l'offre");
+    expect(root.textContent).toContain('La même bouteille peut être vendue et offerte');
     expect(root.textContent).toContain('ne donne pas droit au cadeau');
+    expect(root.textContent).not.toContain('déclinaison');
     expect(root.textContent).toContain("Choisissez l'article offert.");
     expect(dialog['canSave']()).toBe(false);
     expect(root.querySelector('fold-danger-zone')).toBeNull();
@@ -140,7 +151,7 @@ describe('GiftOfferDialog', () => {
     fill(dialog);
     await dialog['submit']();
     await fixture.whenStable();
-    expect(root.textContent).toContain(SOLD_ONLINE);
+    expect(root.textContent).toContain(NO_ELIGIBLE);
     expect(closed).toEqual([]);
     await dialog['submit']();
     expect(keys).toHaveLength(2);
@@ -150,6 +161,7 @@ describe('GiftOfferDialog', () => {
   it('engagée : article et règle grisés, avec la raison, sans lire le catalogue', async () => {
     const { root, dialog, reads } = await open({ data: { offer: giftOffer(), operations } });
     expect(root.textContent).toContain('137 commandes portent déjà ce cadeau');
+    expect(root.textContent).toContain('mettez cette offre en pause');
     expect(root.querySelector('app-storefront-product-picker')).toBeNull();
     expect(root.querySelector<HTMLInputElement>('fold-input input')?.disabled).toBe(true);
     expect(dialog['fields'].rule().disabled()).toBe(true);
@@ -159,9 +171,15 @@ describe('GiftOfferDialog', () => {
 
   it('pas encore engagée : l’article et la règle se changent', async () => {
     const offer = giftOffer({ tally: NOTHING_GIVEN });
-    const { root, dialog } = await open({ data: { offer, operations } });
+    const { root, dialog, sent } = await open({ data: { offer, operations } });
     expect(root.querySelector('app-storefront-product-picker')).not.toBeNull();
     expect(dialog['fields'].rule().disabled()).toBe(false);
+    // L'article vendu est dans la liste, et son choix part au serveur.
+    expect(dialog['products']().map(({ sku }) => sku)).toEqual(['CIDRE-02', 'CIDRE-01']);
+    dialog['pick']('CIDRE-01');
+    expect(dialog['canSave']()).toBe(true);
+    await dialog['submit']();
+    expect(sent[0]).toMatchObject({ gesture: 'edit', payload: { itemSku: 'CIDRE-01' } });
   });
 
   it('Enregistrer ne s’ouvre que si quelque chose a changé', async () => {
@@ -183,7 +201,7 @@ describe('GiftOfferDialog', () => {
     const refused = await open({ data: { offer: giftOffer(), operations }, refuse: true });
     await refused.dialog['archive']();
     expect(refused.closed).toEqual([]);
-    expect(refused.dialog['archiveRefusal']()).toBe(SOLD_ONLINE);
+    expect(refused.dialog['archiveRefusal']()).toBe(NO_ELIGIBLE);
   });
 
   it('sans le droit de lire le catalogue ni les opérations, il le dit', async () => {

@@ -12,7 +12,7 @@ import { formatDay, parisInstant, parisMoment } from '../operations/operation-sc
  * jour et une heure par instant.
  *
  * Seule la FORME se lit ici : un champ manquant, une heure qui n'existe pas.
- * Les bornes, l'ordre des dates et l'article en vente sont jugés par le
+ * Les bornes, l'ordre des dates, l'article et l'opération sont jugés par le
  * serveur, dont le refus s'affiche tel quel.
  */
 export interface GiftOfferDraft {

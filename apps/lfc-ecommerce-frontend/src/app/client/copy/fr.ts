@@ -349,7 +349,7 @@ export const FR: ClientCopy = {
     operationOrderUntilTime: 'Commandez avant le {date} à {time}',
     operationPickupWindow: 'Retrait {span}',
     operationAwaitingProducts: 'Les produits arrivent bientôt',
-    giftPerItem: 'Offert pour chaque article de cette sélection : 1 × {name}',
+    giftPerItem: 'Offert pour chaque article qui y donne droit : 1 × {name}',
     giftPerPiece: 'Offert pour chaque pièce : 1 × {name}',
     giftPerOrder: 'Offert avec votre commande : 1 × {name}',
   },

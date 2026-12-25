@@ -144,6 +144,7 @@
               [row]="line.row"
               [catalog]="catalog()"
               [figures]="lineFigures().get(line.article.sku) ?? null"
+              [shares]="shares()"
               [disabled]="locked() !== null || saving()"
               [highlighted]="flashed() === line.article.sku"
               [refusal]="refused()"
@@ -260,7 +261,7 @@
           </div>
         }
         @if (figures(); as figures) {
-          <app-delivered-review-preview [figures]="figures" />
+          <app-delivered-review-preview [figures]="figures" [shares]="shares()" />
         } @else if (blocker()?.kind === 'nothing' && !gestures.held()) {
           <p class="drd-help" data-review-no-change>Aucun changement pour l’instant.</p>
         }
@@ -298,7 +299,7 @@
           <ng-container *ngTemplateOutlet="movedBefore" />
         }
         @if (figures(); as figures) {
-          <app-delivered-review-preview [figures]="figures" />
+          <app-delivered-review-preview [figures]="figures" [shares]="shares()" />
         }
         <ng-container *ngTemplateOutlet="abandonControl" />
       </div>

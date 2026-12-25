@@ -144,7 +144,7 @@ export class GiftOfferEngagedError extends BusinessError {
     super(
       "order_gifts.offer_engaged",
       `${String(engaged)} commandes portent déjà ce cadeau : l'article et la règle ne changent ` +
-        `plus. Archivez cette offre et créez-en une autre.`,
+        `plus. Mettez cette offre en pause, puis créez-en une autre avec les commandes restantes.`,
     );
   }
 }

@@ -35,6 +35,7 @@ import {
   type ReviewRowInput,
 } from '../delivered-review-input';
 import { addGesture } from '../delivered-review-gestures';
+import type { ReplacementShare } from '../replacement-shares';
 import { unitPriceLabel } from '../delivered-adjustment-wording';
 import {
   amountTone,
@@ -89,6 +90,8 @@ export class DeliveredReviewLine {
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
   /** Ce que l'aperçu serveur dit de la ligne ; `null` : pas encore d'aperçu. */
   readonly figures = input<DeliveredReviewNoteLineFiguresView | null>(null);
+  /** La part offerte des remplaçants, par référence. */
+  readonly shares = input<ReadonlyMap<string, ReplacementShare>>(new Map());
   /** Verrou du prix d'origine, ou envoi en cours. */
   readonly disabled = input(false);
   /** La recherche vient de mener ici : la ligne se surligne un instant. */
@@ -147,6 +150,11 @@ export class DeliveredReviewLine {
     }
     const label = unitPriceLabel(figures.unitPriceMillicents, figures.saleUnit);
     return figures.saleUnit === 'weight' ? label : `${label} pièce`;
+  });
+  /** La part offerte de SON remplaçant ; `null` : rien d'offert. */
+  protected readonly share = computed(() => {
+    const sku = this.figures()?.replacement?.sku;
+    return sku === undefined ? null : (this.shares().get(sku) ?? null);
   });
   protected readonly effectCents = computed(() => this.figures()?.effectCents ?? 0);
   protected readonly effect = computed(() => effectLabel(this.effectCents()));
