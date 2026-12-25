@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ScopeArticle } from '../catalogue-choices';
 import { draftOf, emptyDraft, termsOf, type PromotionDraft } from '../promotion-draft';
-import { draftSummary } from '../promotion-summary';
+import { draftBrief } from '../promotion-brief';
 import { promotionView } from '../promotion.testing';
 import {
   coveredCount,
@@ -92,9 +92,11 @@ describe('la portée rangée par famille', () => {
       ['N70-1'],
       ARTICLES,
     );
-    expect(draftSummary(draft, NAMES, new Map(), new Map(), ARTICLES)).toContain(
-      'sur tout sauf Chocolaterie (hors Noir 70 %)',
-    );
+    const names = { targets: NAMES, pickups: NAMES, zones: NAMES, companies: NAMES };
+    expect(draftBrief(draft, names, ARTICLES).rows).toContainEqual({
+      label: 'Sur quoi',
+      text: 'Tout sauf Chocolaterie (hors Noir 70 %)',
+    });
   });
 
   it('retirer une ligne emporte ses « Sauf », pas les règles à part', () => {

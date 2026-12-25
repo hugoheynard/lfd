@@ -10,6 +10,7 @@ import { PromotionsPage } from './promotions-page';
 
 async function render(list: () => Promise<PromotionListView>, pickupId?: string) {
   const asked: (string | null)[] = [];
+  let companiesRead = 0;
   TestBed.configureTestingModule({
     imports: [PromotionsPage],
     providers: [
@@ -25,6 +26,10 @@ async function render(list: () => Promise<PromotionListView>, pickupId?: string)
           },
           pickupNames: async () => new Map([['pk_coeur', 'Cœur de station']]),
           zoneNames: async () => new Map([['z_centre', 'Centre']]),
+          companyNames: async () => {
+            companiesRead += 1;
+            return new Map([['co_1', 'Hôtel Alpes']]);
+          },
         },
       },
     ],
@@ -35,7 +40,7 @@ async function render(list: () => Promise<PromotionListView>, pickupId?: string)
   }
   await fixture.whenStable();
   fixture.detectChanges();
-  return { root: fixture.nativeElement as HTMLElement, asked };
+  return { root: fixture.nativeElement as HTMLElement, asked, companiesRead: () => companiesRead };
 }
 
 const LEGACY: PromotionListView = {
@@ -59,7 +64,8 @@ describe('PromotionsPage', () => {
     expect(root.textContent).toContain('Croissants d’automne');
     expect(root.textContent).not.toContain('Noël');
     expect(root.textContent).toContain('Programmées');
-    expect(root.textContent).toContain('−20 % · Tout le monde · Tous les acheminements');
+    expect(root.querySelector('[data-brief-value]')?.textContent).toBe('−20 %');
+    expect(root.textContent).toContain('Tout le monde');
   });
 
   it('montre la description sous le nom, en une ligne ; sans description, rien', async () => {
@@ -75,6 +81,28 @@ describe('PromotionsPage', () => {
       'Pour écouler les croissants du mardi',
     ]);
     expect(lines[0]?.getAttribute('title')).toBe('Pour écouler les croissants du mardi');
+  });
+
+  it('dit les articles visés, et la case du cumul', async () => {
+    const { root } = await render(async () => ({
+      ...LEGACY,
+      promotions: [promotionView({ cumulative: true })],
+    }));
+    expect(root.textContent).toContain('Sur quoi');
+    expect(root.textContent).toContain('Croissant');
+    expect(root.textContent).toContain("S'ajoute aux autres");
+  });
+
+  it('nomme une société, et ne lit pas les comptes quand rien ne les nomme', async () => {
+    const targeted = await render(async () => ({
+      ...LEGACY,
+      promotions: [promotionView({ audiences: [{ kind: 'company', companyId: 'co_1' }] })],
+    }));
+    expect(targeted.root.textContent).toContain('Hôtel Alpes');
+    expect(targeted.root.textContent).not.toContain('co_1');
+    expect(targeted.companiesRead()).toBe(1);
+    TestBed.resetTestingModule();
+    expect((await render(async () => LEGACY)).companiesRead()).toBe(0);
   });
 
   it('se restreint au point demandé et le nomme', async () => {

@@ -19,8 +19,10 @@ import type {
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
+import { AdminCompaniesService } from '../comptes-clients/admin-companies.service';
 import { DeliveryZonesService } from '../b2b/reglages/delivery-zones.service';
 import { intentOptions } from '../shared/gesture-intents';
+import { companyChoicesOf } from './promotion-audience-tree/company-choices';
 
 /**
  * **Les promotions** — `/admin/promotions` (`documentation/promotions/promotions.md`, § 2.9, lots L7-L8). Lecture sous `b2b_pricing` OU `lfc_site_settings`.
@@ -33,6 +35,7 @@ import { intentOptions } from '../shared/gesture-intents';
 export class PromotionsService {
   private readonly http = inject(HttpClient);
   private readonly zones = inject(DeliveryZonesService);
+  private readonly companies = inject(AdminCompaniesService);
   private readonly base = `${B2B_API_BASE}/admin/promotions`;
 
   /** Toutes, archivées comprises ; `pickupId` restreint à celles de ce point. */
@@ -172,6 +175,19 @@ export class PromotionsService {
     try {
       const zones = await this.zones.list();
       return new Map(zones.map((zone) => [zone.id, zone.label]));
+    } catch {
+      return new Map();
+    }
+  }
+
+  /**
+   * Les noms des comptes clients. Au mieux : vide sans le droit de les lire,
+   * et l'écran compte alors les sociétés au lieu de les nommer.
+   */
+  async companyNames(): Promise<ReadonlyMap<string, string>> {
+    try {
+      const { options } = companyChoicesOf(await this.companies.list());
+      return new Map(options.map((option) => [option.value, option.label]));
     } catch {
       return new Map();
     }

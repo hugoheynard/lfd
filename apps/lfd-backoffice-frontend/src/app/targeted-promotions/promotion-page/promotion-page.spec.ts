@@ -80,6 +80,7 @@ async function render(setup: Setup = {}) {
             sent.revised.push({ id, terms, reason });
             await setup.revise?.();
           },
+          companyNames: async () => new Map([['co_1', 'Hôtel Alpes']]),
           pose: async (terms: PromotionTermsPayload) => {
             sent.posed.push(terms);
             return (await setup.pose?.()) ?? 'promo_neuve';
@@ -121,6 +122,9 @@ function type(root: HTMLElement, fixture: { detectChanges(): void }, from: strin
   field.dispatchEvent(new Event('input'));
   fixture.detectChanges();
 }
+
+/** La promotion en bref, à côté des cartes. */
+const brief = (root: HTMLElement) => root.querySelector('[data-brief]')?.textContent ?? '';
 
 const button = (root: HTMLElement, text: string) =>
   [...root.querySelectorAll('button')].find((entry) => entry.textContent?.trim() === text);
@@ -249,7 +253,8 @@ describe('PromotionPage', () => {
       const text = root.textContent ?? '';
       expect(text).toContain('Dans quelles zones de livraison ?');
       expect(text).toContain('Panier minimum (€ HT)');
-      expect(text).toContain('Livraison offerte pour tout le monde');
+      expect(brief(root)).toContain('Livraison offerte');
+      expect(brief(root)).toContain('Tout le monde');
       expect(text).not.toContain('Sur quels articles ?');
       expect(text).not.toContain("S'ajoute aux autres promotions");
       expect(text).not.toContain('Quantité minimum par article');
@@ -264,14 +269,14 @@ describe('PromotionPage', () => {
             effect: { kind: 'fixed_unit_price', value: 120_000 },
           }),
       });
-      const before = root.querySelector('fold-callout')?.textContent;
+      const before = root.querySelector('[data-brief]')?.textContent;
       typeChoice(root, 'Remise sur le panier')?.click();
       fixture.detectChanges();
-      expect(root.querySelector('fold-callout')?.textContent).not.toBe(before);
+      expect(root.querySelector('[data-brief]')?.textContent).not.toBe(before);
       expect(textInputs(root).some((field) => field.value === '1,2')).toBe(false);
       typeChoice(root, 'Baisser le prix des articles')?.click();
       fixture.detectChanges();
-      expect(root.querySelector('fold-callout')?.textContent).toBe(before);
+      expect(root.querySelector('[data-brief]')?.textContent).toBe(before);
       expect(textInputs(root).some((field) => field.value === '1,2')).toBe(true);
       // Revenue à l'identique : rien à enregistrer.
       expect(button(root, 'Enregistrer')?.disabled).toBe(true);
@@ -286,24 +291,24 @@ describe('PromotionPage', () => {
     });
   });
 
-  it('ouvre une promotion directement en champs, avec son résumé en une phrase', async () => {
+  it('ouvre une promotion directement en champs, avec la promotion en bref à côté', async () => {
     const { root } = await render();
     expect(textInputs(root).map((field) => field.value)).toContain('Croissants');
-    expect(root.textContent).toContain('−20 % pour tout le monde');
-    expect(root.textContent).toContain("quel que soit l'acheminement");
+    expect(brief(root)).toContain('−20 %');
+    expect(brief(root)).toContain('Tout le monde');
     expect(root.textContent).not.toContain('Modifier');
   });
 
   it('le résumé suit la saisie', async () => {
     const { root, fixture } = await render();
     type(root, fixture, '20', '15');
-    expect(root.textContent).toContain('−15 % pour tout le monde');
+    expect(root.textContent).toContain('−15 %');
   });
 
   it('depuis la fiche d’un site, pose au retrait à ce point', async () => {
     const { root } = await render({ inputs: { pickupId: 'pk_coeur' } });
     expect(root.textContent).toContain('Nouvelle promotion');
-    expect(root.textContent).toContain('au retrait à Cœur de station');
+    expect(root.textContent).toContain('Au retrait à Cœur de station');
     // Rien n'est saisi : la forme refuse, le bouton aussi.
     expect(button(root, 'Poser la promotion')?.disabled).toBe(true);
     expect(root.textContent).toContain('Donnez un nom interne');
@@ -348,7 +353,7 @@ describe('PromotionPage', () => {
       expect(checkbox(root, 'Retrait')?.checked).toBe(true);
       expect(checkbox(root, 'Livraison')?.checked).toBe(true);
       expect(root.textContent).toContain(
-        'au retrait à Cœur de station et Vieux comptoir et en livraison dans la zone Centre',
+        'Au retrait à Cœur de station et Vieux comptoir et en livraison dans la zone Centre',
       );
     });
 
@@ -440,7 +445,7 @@ describe('PromotionPage', () => {
         catalogue: () => Promise.reject(new Error('403')),
       });
       expect(root.textContent).toContain('Le catalogue publié ne se lit pas');
-      expect(root.textContent).toContain('seulement sur Croissant');
+      expect(root.textContent).toContain('Sur quoiCroissant');
     });
   });
 
@@ -581,7 +586,7 @@ describe('PromotionPage', () => {
       expect(textInputs(root).map((field) => field.value)).toEqual(
         expect.arrayContaining(['Croissants (copie à revoir)', '20', '−20 % sur le croissant']),
       );
-      expect(root.textContent).toContain('pour un public à choisir');
+      expect(root.textContent).toContain('Un public à choisir');
       expect(root.textContent).toContain('Cochez au moins un public');
       expect(button(root, 'Poser la promotion')?.disabled).toBe(true);
       // La relecture des décimales ne pose ni ne modifie rien : elle n’est pas comptée ici.
@@ -694,10 +699,39 @@ describe('PromotionPage', () => {
       expect(line?.textContent).toContain('Sauf — à réintégrer');
       expect(line?.textContent).toContain('Noir 70 %');
       expect(text).toContain('2 déclinaisons concernées sur 3');
-      expect(text).toContain('sur tout sauf Chocolaterie (hors Noir 70 % · N70-1)');
+      expect(text).toContain('Tout sauf Chocolaterie (hors Noir 70 % · N70-1)');
       expect(button(line as HTMLElement, 'Retirer')).toBeDefined();
       expect(root.querySelector('fold-listbox[label="Ajouter une famille"]')).not.toBeNull();
       expect(text).toContain('Articles à part');
+    });
+
+    describe('« Seulement… » : les articles d’abord', () => {
+      const only = (rules: PromotionView['scope']['rules']) =>
+        render({
+          catalogue: async () => PUBLISHED,
+          get: async () => promotionView({ scope: { mode: 'only', rules } }),
+        });
+
+      it('propose les articles avant les familles, sans liste d’exclus vide', async () => {
+        const { root } = await only([
+          { target: 'variant', targetId: 'N70-1', eligible: true, name: 'Noir 70 %' },
+        ]);
+        const text = root.textContent ?? '';
+        expect(text.indexOf('Choisir des articles')).toBeGreaterThan(-1);
+        expect(text.indexOf('Choisir des articles')).toBeLessThan(
+          text.indexOf('Ou des familles entières'),
+        );
+        expect(text).not.toContain('Articles à part');
+      });
+
+      it('montre un article exclu à part, quand la promotion en porte un', async () => {
+        const { root } = await only([
+          { target: 'category', targetId: 'c_choc', eligible: true, name: 'Chocolaterie' },
+          { target: 'variant', targetId: 'CR-1', eligible: false, name: 'Croissant' },
+        ]);
+        expect(root.textContent).toContain('Articles à part');
+        expect(root.textContent).toContain('Déclinaisons exclues');
+      });
     });
 
     it('en lecture seule, la ligne se lit sans geste', async () => {
@@ -796,7 +830,7 @@ describe('PromotionPage', () => {
       expect(box(root, '[data-hours-on]')?.checked).toBe(true);
       expect(box(root, '[data-day=tue]')?.checked).toBe(true);
       expect(box(root, '[data-day=mon]')?.checked).toBe(false);
-      expect(root.textContent).toContain('le mardi et le jeudi de 17 h à 19 h, à la commande');
+      expect(root.textContent).toContain('Le mardi et le jeudi de 17 h à 19 h, à la commande');
     });
 
     it('cocher l’option, une plage, « du lundi au vendredi » : le corps porte les heures', async () => {

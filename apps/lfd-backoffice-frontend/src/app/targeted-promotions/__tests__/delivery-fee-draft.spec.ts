@@ -8,8 +8,7 @@ import {
   termsOf,
   type PromotionDraft,
 } from '../promotion-draft';
-import { fulfillmentPhrase, summaryPhrase } from '../promotion-format';
-import { draftSummary } from '../promotion-summary';
+import { draftBrief, viewBrief } from '../promotion-brief';
 import { promotionView } from '../promotion.testing';
 
 /** La promotion « Livraison offerte » (`frais-et-livraison-offerte.md`). */
@@ -98,20 +97,22 @@ describe('la promotion « Livraison offerte »', () => {
     expect(termsOf(draftOf(view)).conditions).toEqual([{ kind: 'min_basket', cents: 4990 }]);
   });
 
-  it('se lit dans la liste : « Livraison offerte · dès 49,90 € HT »', () => {
+  it('se lit en bref : la remise, les zones et le panier minimum', () => {
     const zones = new Map([['z_centre', 'Centre']]);
-    expect(spaced(summaryPhrase(view, new Map(), zones))).toBe(
-      'Livraison offerte · dès 49,90 € HT · Tout le monde · Livraison · Centre',
-    );
-    expect(fulfillmentPhrase({ kind: 'delivery_fee', delivery: 'all' }, new Map())).toBe(
-      'Livraison · toutes les zones',
+    const brief = viewBrief(view, { pickups: new Map(), zones, companies: new Map() });
+    expect(brief.value).toBe('Livraison offerte');
+    expect(brief.rows.map((row) => row.label)).toEqual(['Pour qui', 'Où', 'Quand', 'Condition']);
+    expect(brief.rows.map((row) => spaced(row.text))).toEqual(
+      expect.arrayContaining(['Dans la zone Centre', 'Dès 49,90 € HT']),
     );
   });
 
-  it('se résume pendant la saisie', () => {
-    expect(spaced(draftSummary(onDelivery({ minBasket: '50' }), new Map(), new Map()))).toMatch(
-      /^Livraison offerte pour tout le monde, dès 50,00 € HT, dans toutes les zones de livraison/u,
-    );
-    expect(draftSummary(onDelivery(), new Map(), new Map())).toContain('quel que soit le panier');
+  it('sans panier minimum, le bref le dit pendant la saisie', () => {
+    const none = new Map<string, string>();
+    const names = { targets: none, pickups: none, zones: none, companies: none };
+    expect(draftBrief(onDelivery(), names).rows).toContainEqual({
+      label: 'Condition',
+      text: 'Quel que soit le panier',
+    });
   });
 });

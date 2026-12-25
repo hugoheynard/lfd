@@ -47,367 +47,276 @@
       </fold-empty-state>
     }
     @default {
-      <fold-callout appearance="inset" variant="info">{{ summary() }}</fold-callout>
+      <fold-aside-layout stackLeftFirst asideLeftLabel="La promotion en bref">
+        <fold-card asideLeft data-brief>
+          <app-promotion-brief-panel [brief]="brief()">
+            @if (brief().cumulative) {
+              <div>
+                <fold-badge content="S'ajoute aux autres" variant="neutral" radius="pill" />
+              </div>
+            }
+          </app-promotion-brief-panel>
+        </fold-card>
 
-      @if (copiedFrom(); as original) {
-        <fold-callout appearance="inset" variant="warning">
-          Copie de « {{ original }} », rien n'est posé tant que vous n'enregistrez pas. Choisissez
-          son public, puis relisez son nom et ce que lit le client.
-        </fold-callout>
-      }
-
-      @if (refusal(); as message) {
-        <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
-      } @else if (writable() && problem(); as message) {
-        <fold-callout appearance="inset" variant="neutral">{{ message }}</fold-callout>
-      }
-      @if (catalogueMissing()) {
-        <fold-callout appearance="inset" variant="alert">
-          Le catalogue publié ne se lit pas : les listes de la portée ne proposent que ce que la
-          promotion porte déjà.
-        </fold-callout>
-      }
-
-      <fold-card>
-        <div class="block">
-          <fold-element-title
-            variant="title"
-            title="Nom interne et description"
-            subtitle="Pour l'équipe seulement : le client ne la voit jamais."
-          />
-          <fold-input
-            label="Nom interne"
-            hint="Ce que l'équipe lit dans la liste et au journal."
-            [value]="draft().internalName"
-            [disabled]="readOnly()"
-            (valueChange)="edit({ internalName: $event })"
-          />
-          <fold-textarea
-            label="Description"
-            optional
-            hint="Pourquoi elle existe, avec qui elle a été décidée — 1 000 caractères au plus."
-            [rows]="3"
-            [value]="draft().description"
-            [disabled]="readOnly()"
-            (valueChange)="edit({ description: $event })"
-          />
-        </div>
-      </fold-card>
-
-      <fold-card>
-        <div class="block">
-          <fold-element-title
-            variant="title"
-            title="Quel genre de remise ?"
-            [subtitle]="typeHint()"
-          />
-          <fold-view-toggle
-            ariaLabel="Genre de remise"
-            activeStyle="accent"
-            [options]="typeOptions()"
-            [value]="draft().fulfillmentKind"
-            (valueChange)="setType($event)"
-          />
-        </div>
-      </fold-card>
-
-      <fold-card>
-        <div class="block">
-          <fold-element-title
-            variant="title"
-            title="Que reçoit le client (valeur de la réduction) ?"
-            [subtitle]="
-              onDeliveryFee()
-                ? 'Livraison offerte : le frais de livraison de la commande n\'est pas facturé.'
-                : atLine()
-                  ? 'Une baisse du prix de chaque article.'
-                  : 'Une remise sur son panier, une fois les articles chiffrés.'
-            "
-          />
-          @if (!onDeliveryFee()) {
-            <div class="pair">
-              <fold-listbox
-                label="Remise"
-                [hint]="effectHint()"
-                [options]="effectOptions()"
-                [value]="draft().effectKind"
-                [disabled]="readOnly()"
-                (selectionChange)="edit({ effectKind: $event })"
-              />
-              <fold-input
-                label="Valeur"
-                placeholder="20"
-                [value]="draft().effectValue"
-                [disabled]="readOnly()"
-                (valueChange)="edit({ effectValue: $event })"
-              />
-            </div>
-          }
-          @if (atLine()) {
-            <app-promotion-decimals-callout [decimals]="decimals()" />
-          }
-          <fold-input
-            label="Ce que le client lit"
-            hint="Sur la fiche produit et au panier, quand son public n'a pas son propre libellé."
-            [value]="draft().labelFr"
-            [disabled]="readOnly()"
-            (valueChange)="edit({ labelFr: $event })"
-          />
-          <div class="pair">
-            <fold-input
-              label="En anglais"
-              hint="Vide : le français."
-              [value]="draft().labelEn"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ labelEn: $event })"
-            />
-            <fold-input
-              label="En italien"
-              hint="Vide : le français."
-              [value]="draft().labelIt"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ labelIt: $event })"
-            />
-          </div>
-          @if (!atLine() && !onDeliveryFee()) {
-            <app-promotion-tile-text-fieldset
-              [text]="draft().tileText"
-              [preview]="tileTextPreview()"
-              [disabled]="readOnly()"
-              (textChange)="edit({ tileText: $event })"
-            />
-          }
-        </div>
-      </fold-card>
-
-      <fold-card>
-        <div class="block">
-          <fold-element-title variant="title" title="Quand, et à quelles conditions ?" />
-          <div class="pair">
-            <fold-date
-              label="À partir du"
-              [value]="draft().validFrom"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ validFrom: $event })"
-            />
-            <fold-date
-              label="Jusqu'au"
-              optional
-              hint="Vide : sans fin. Ce jour-là, elle ne s'applique plus."
-              [value]="draft().validTo"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ validTo: $event })"
-            />
-          </div>
-          @if (onDeliveryFee()) {
-            <fold-input
-              label="Panier minimum (€ HT)"
-              optional
-              hint="La livraison est offerte à partir de ce montant d'articles, hors taxes. Vide : toujours offerte."
-              placeholder="50"
-              [value]="draft().minBasket"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ minBasket: $event })"
-            />
-          } @else {
-            <fold-input
-              label="Quantité minimum par article"
-              hint="Le client la reçoit à partir de cette quantité sur la ligne. Vide : dès un."
-              [value]="draft().minQuantity"
-              [disabled]="readOnly()"
-              (valueChange)="edit({ minQuantity: $event })"
-            />
-          }
-          @if (!atLine()) {
-            <app-promotion-hours-fieldset
-              [hours]="draft().hours"
-              [disabled]="readOnly()"
-              (hoursChange)="edit({ hours: $event })"
-            />
-          }
-          <!-- Plus de case ici depuis le 2026-10-31 : c'est la mercuriale de
-               chaque client qui décide (plan-la-mercuriale-decide.md, § 7).
-               La page ne fait que le lire. -->
-          @if (accepting(); as accepting) {
-            <div class="negotiated" data-accepting>
-              <p class="negotiated-line">
-                Clients à tarif négocié :
-                <strong>{{ acceptingPhrase() }}</strong>
-              </p>
-              @if (accepting.mercuriales.length > 0) {
-                <ul class="negotiated-list">
-                  @for (mercuriale of accepting.mercuriales; track mercuriale.mercurialeId) {
-                    <li>
-                      <a [routerLink]="['/comptes-clients', mercuriale.companyId, 'tarifs']">{{
-                        mercuriale.label
-                      }}</a>
-                      · {{ mercuriale.mode === 'all' ? 'toutes les promotions' : 'au choix' }}
-                    </li>
-                  }
-                </ul>
-              }
-              <p class="negotiated-hint">Le réglage se fait sur la mercuriale de chaque client.</p>
-            </div>
-          } @else if (acceptingMissing()) {
-            <fold-callout variant="alert" data-accepting-missing>
-              Les mercuriales qui acceptent cette promotion n'ont pas pu être lues.
+        <div class="cards">
+          @if (copiedFrom(); as original) {
+            <fold-callout appearance="inset" variant="warning">
+              Copie de « {{ original }} », rien n'est posé tant que vous n'enregistrez pas.
+              Choisissez son public, puis relisez son nom et ce que lit le client.
             </fold-callout>
           }
-          @if (!onDeliveryFee()) {
-            <fold-checkbox
-              label="S'ajoute aux autres promotions"
-              [hint]="cumulativeHint()"
-              [checked]="draft().cumulative"
-              [disabled]="readOnly()"
-              (checkedChange)="edit({ cumulative: $event })"
-            />
-          }
-          @if (writable()) {
-            <fold-input
-              [label]="isNew() ? 'Motif de la pose' : 'Motif de la modification'"
-              hint="Pourquoi — il part au journal tarifaire avec l'enregistrement."
-              [value]="draft().reason"
-              (valueChange)="edit({ reason: $event })"
-            />
-          }
-        </div>
-      </fold-card>
 
-      <fold-card>
-        <div class="block">
-          <fold-element-title
-            variant="title"
-            title="Pour qui (définir l'audience) ?"
-            subtitle="Seuls les clients cochés la reçoivent ; les autres paient le prix habituel."
-          />
-          <app-promotion-audience-tree
-            [audiences]="draft().audiences"
-            [disabled]="readOnly()"
-            (audiencesChange)="setAudiences($event)"
-          >
-            <div individualsLabels class="pair">
-              <fold-input
-                label="Ce que lisent les particuliers"
-                hint="Vide : le libellé commun."
-                [value]="draft().individualsFr"
-                [disabled]="readOnly()"
-                (valueChange)="edit({ individualsFr: $event })"
+          @if (refusal(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+          } @else if (writable() && problem(); as message) {
+            <fold-callout appearance="inset" variant="neutral">{{ message }}</fold-callout>
+          }
+          @if (catalogueMissing()) {
+            <fold-callout appearance="inset" variant="alert">
+              Le catalogue publié ne se lit pas : les listes de la portée ne proposent que ce que la
+              promotion porte déjà.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="block">
+              <fold-element-title
+                variant="title"
+                title="Nom interne et description"
+                subtitle="Pour l'équipe seulement : le client ne la voit jamais."
               />
               <fold-input
-                label="En anglais"
-                [value]="draft().individualsEn"
+                label="Nom interne"
+                hint="Ce que l'équipe lit dans la liste et au journal."
+                [value]="draft().internalName"
                 [disabled]="readOnly()"
-                (valueChange)="edit({ individualsEn: $event })"
+                (valueChange)="edit({ internalName: $event })"
               />
-              <fold-input
-                label="En italien"
-                [value]="draft().individualsIt"
+              <fold-textarea
+                label="Description"
+                optional
+                hint="Pourquoi elle existe, avec qui elle a été décidée — 1 000 caractères au plus."
+                [rows]="3"
+                [value]="draft().description"
                 [disabled]="readOnly()"
-                (valueChange)="edit({ individualsIt: $event })"
+                (valueChange)="edit({ description: $event })"
               />
             </div>
-            <div prosLabels class="pair">
-              <fold-input
-                label="Ce que lisent les pros"
-                hint="Vide : le libellé commun."
-                [value]="draft().prosFr"
-                [disabled]="readOnly()"
-                (valueChange)="edit({ prosFr: $event })"
+          </fold-card>
+
+          <fold-card>
+            <div class="block">
+              <fold-element-title
+                variant="title"
+                title="Quel genre de remise ?"
+                [subtitle]="typeHint()"
               />
-              <fold-input
-                label="En anglais"
-                [value]="draft().prosEn"
-                [disabled]="readOnly()"
-                (valueChange)="edit({ prosEn: $event })"
-              />
-              <fold-input
-                label="En italien"
-                [value]="draft().prosIt"
-                [disabled]="readOnly()"
-                (valueChange)="edit({ prosIt: $event })"
+              <fold-view-toggle
+                ariaLabel="Genre de remise"
+                activeStyle="accent"
+                [options]="typeOptions()"
+                [value]="draft().fulfillmentKind"
+                (valueChange)="setType($event)"
               />
             </div>
-          </app-promotion-audience-tree>
-        </div>
-      </fold-card>
+          </fold-card>
 
-      @if (onDeliveryFee()) {
-        <fold-card>
-          <div class="block">
-            <fold-element-title
-              variant="title"
-              title="Dans quelles zones de livraison ?"
-              subtitle="Le retrait n'a pas de frais à offrir."
-            />
-            <div class="pair">
-              <fold-listbox
-                label="Zones de livraison"
-                [options]="deliveryReachOptions"
-                [value]="draft().delivery.all"
-                [disabled]="readOnly()"
-                (selectionChange)="setReach('delivery', { all: $event })"
+          <fold-card>
+            <div class="block">
+              <fold-element-title
+                variant="title"
+                title="Que reçoit le client (valeur de la réduction) ?"
+                [subtitle]="
+                  onDeliveryFee()
+                    ? 'Livraison offerte : le frais de livraison de la commande n\'est pas facturé.'
+                    : atLine()
+                      ? 'Une baisse du prix de chaque article.'
+                      : 'Une remise sur son panier, une fois les articles chiffrés.'
+                "
               />
-              @if (!draft().delivery.all) {
-                <fold-multiselect
-                  searchable
-                  label="Lesquelles"
-                  placeholder="Aucune"
-                  [options]="zoneOptions()"
-                  [value]="draft().delivery.ids"
+              @if (!onDeliveryFee()) {
+                <div class="pair">
+                  <fold-listbox
+                    label="Remise"
+                    [hint]="effectHint()"
+                    [options]="effectOptions()"
+                    [value]="draft().effectKind"
+                    [disabled]="readOnly()"
+                    (selectionChange)="edit({ effectKind: $event })"
+                  />
+                  <fold-input
+                    label="Valeur"
+                    placeholder="20"
+                    [value]="draft().effectValue"
+                    [disabled]="readOnly()"
+                    (valueChange)="edit({ effectValue: $event })"
+                  />
+                </div>
+              }
+              @if (atLine()) {
+                <app-promotion-decimals-callout [decimals]="decimals()" />
+              }
+              @if (!onDeliveryFee()) {
+                <fold-checkbox
+                  label="S'ajoute aux autres promotions"
+                  [hint]="cumulativeHint()"
+                  [checked]="draft().cumulative"
                   [disabled]="readOnly()"
-                  (valueChange)="setReach('delivery', { ids: $event })"
+                  (checkedChange)="edit({ cumulative: $event })"
+                />
+              }
+              <app-promotion-label-fieldset
+                label="Ce que le client lit"
+                hint="Sur la fiche produit et au panier, quand son public n'a pas son propre libellé."
+                [text]="{ fr: draft().labelFr, en: draft().labelEn, it: draft().labelIt }"
+                [disabled]="readOnly()"
+                (textChange)="edit({ labelFr: $event.fr, labelEn: $event.en, labelIt: $event.it })"
+              />
+              @if (!atLine() && !onDeliveryFee()) {
+                <app-promotion-tile-text-fieldset
+                  [text]="draft().tileText"
+                  [preview]="tileTextPreview()"
+                  [disabled]="readOnly()"
+                  (textChange)="edit({ tileText: $event })"
                 />
               }
             </div>
-          </div>
-        </fold-card>
-      } @else if (!atLine()) {
-        <fold-card>
-          <div class="block">
-            <fold-element-title
-              variant="title"
-              title="Sur quel mode d’acheminement et de consommation ?"
-            />
-            <div class="reach">
-              <fold-checkbox
-                label="Retrait"
-                hint="La remise s'applique quand le client vient chercher sa commande."
-                [checked]="draft().pickup.on"
-                [disabled]="readOnly()"
-                (checkedChange)="setReach('pickup', { on: $event })"
-              />
-              @if (draft().pickup.on) {
-                <div class="pair">
-                  <fold-listbox
-                    label="Points de retrait"
-                    [options]="pickupReachOptions"
-                    [value]="draft().pickup.all"
-                    [disabled]="readOnly()"
-                    (selectionChange)="setReach('pickup', { all: $event })"
-                  />
-                  @if (!draft().pickup.all) {
-                    <fold-multiselect
-                      searchable
-                      label="Lesquels"
-                      placeholder="Aucun"
-                      [options]="pickupOptions()"
-                      [value]="draft().pickup.ids"
-                      [disabled]="readOnly()"
-                      (valueChange)="setReach('pickup', { ids: $event })"
-                    />
+          </fold-card>
+
+          <fold-card>
+            <div class="block">
+              <fold-element-title variant="title" title="Quand, et à quelles conditions ?" />
+              <div class="pair">
+                <fold-date
+                  label="À partir du"
+                  [value]="draft().validFrom"
+                  [disabled]="readOnly()"
+                  (valueChange)="edit({ validFrom: $event })"
+                />
+                <fold-date
+                  label="Jusqu'au"
+                  optional
+                  hint="Vide : sans fin. Ce jour-là, elle ne s'applique plus."
+                  [value]="draft().validTo"
+                  [disabled]="readOnly()"
+                  (valueChange)="edit({ validTo: $event })"
+                />
+              </div>
+              @if (onDeliveryFee()) {
+                <fold-input
+                  label="Panier minimum (€ HT)"
+                  optional
+                  hint="La livraison est offerte à partir de ce montant d'articles, hors taxes. Vide : toujours offerte."
+                  placeholder="50"
+                  [value]="draft().minBasket"
+                  [disabled]="readOnly()"
+                  (valueChange)="edit({ minBasket: $event })"
+                />
+              } @else {
+                <fold-input
+                  label="Quantité minimum par article"
+                  hint="Le client la reçoit à partir de cette quantité sur la ligne. Vide : dès un."
+                  [value]="draft().minQuantity"
+                  [disabled]="readOnly()"
+                  (valueChange)="edit({ minQuantity: $event })"
+                />
+              }
+              @if (!atLine()) {
+                <app-promotion-hours-fieldset
+                  [hours]="draft().hours"
+                  [disabled]="readOnly()"
+                  (hoursChange)="edit({ hours: $event })"
+                />
+              }
+              <!-- La mercuriale de chaque client décide : la page ne fait que le lire. -->
+              @if (accepting(); as accepting) {
+                <div class="negotiated" data-accepting>
+                  <p class="negotiated-line">
+                    Clients à tarif négocié :
+                    <strong>{{ acceptingPhrase() }}</strong>
+                  </p>
+                  @if (accepting.mercuriales.length > 0) {
+                    <ul class="negotiated-list">
+                      @for (mercuriale of accepting.mercuriales; track mercuriale.mercurialeId) {
+                        <li>
+                          <a [routerLink]="['/comptes-clients', mercuriale.companyId, 'tarifs']">{{
+                            mercuriale.label
+                          }}</a>
+                          · {{ mercuriale.mode === 'all' ? 'toutes les promotions' : 'au choix' }}
+                        </li>
+                      }
+                    </ul>
                   }
+                  <p class="negotiated-hint">
+                    Le réglage se fait sur la mercuriale de chaque client.
+                  </p>
                 </div>
+              } @else if (acceptingMissing()) {
+                <fold-callout variant="alert" data-accepting-missing>
+                  Les mercuriales qui acceptent cette promotion n'ont pas pu être lues.
+                </fold-callout>
+              }
+              @if (writable()) {
+                <fold-input
+                  [label]="isNew() ? 'Motif de la pose' : 'Motif de la modification'"
+                  hint="Pourquoi — il part au journal tarifaire avec l'enregistrement."
+                  [value]="draft().reason"
+                  (valueChange)="edit({ reason: $event })"
+                />
               }
             </div>
-            <div class="reach">
-              <fold-checkbox
-                label="Livraison"
-                hint="La remise s'applique quand le client se fait livrer."
-                [checked]="draft().delivery.on"
-                [disabled]="readOnly()"
-                (checkedChange)="setReach('delivery', { on: $event })"
+          </fold-card>
+
+          <fold-card>
+            <div class="block">
+              <fold-element-title
+                variant="title"
+                title="Pour qui (définir l'audience) ?"
+                subtitle="Seuls les clients cochés la reçoivent ; les autres paient le prix habituel."
               />
-              @if (draft().delivery.on) {
+              <app-promotion-audience-tree
+                [audiences]="draft().audiences"
+                [disabled]="readOnly()"
+                (audiencesChange)="setAudiences($event)"
+              >
+                <app-promotion-label-fieldset
+                  individualsLabels
+                  label="Ce que lisent les particuliers"
+                  hint="Vide : le libellé commun."
+                  [text]="{
+                    fr: draft().individualsFr,
+                    en: draft().individualsEn,
+                    it: draft().individualsIt,
+                  }"
+                  [disabled]="readOnly()"
+                  (textChange)="
+                    edit({
+                      individualsFr: $event.fr,
+                      individualsEn: $event.en,
+                      individualsIt: $event.it,
+                    })
+                  "
+                />
+                <app-promotion-label-fieldset
+                  prosLabels
+                  label="Ce que lisent les pros"
+                  hint="Vide : le libellé commun."
+                  [text]="{ fr: draft().prosFr, en: draft().prosEn, it: draft().prosIt }"
+                  [disabled]="readOnly()"
+                  (textChange)="edit({ prosFr: $event.fr, prosEn: $event.en, prosIt: $event.it })"
+                />
+              </app-promotion-audience-tree>
+            </div>
+          </fold-card>
+
+          @if (onDeliveryFee()) {
+            <fold-card>
+              <div class="block">
+                <fold-element-title
+                  variant="title"
+                  title="Dans quelles zones de livraison ?"
+                  subtitle="Le retrait n'a pas de frais à offrir."
+                />
                 <div class="pair">
                   <fold-listbox
                     label="Zones de livraison"
@@ -428,163 +337,256 @@
                     />
                   }
                 </div>
-              }
-            </div>
-          </div>
-        </fold-card>
-      }
-
-      @if (!onDeliveryFee()) {
-        <fold-card>
-          <div class="block">
-            <fold-element-title
-              variant="title"
-              title="Sur quels articles ?"
-              [subtitle]="scopeSubtitle()"
-            />
-            <fold-listbox
-              label="Étendue"
-              [options]="scopeOptions"
-              [value]="draft().scopeMode"
-              [disabled]="readOnly()"
-              (selectionChange)="setScopeMode($event)"
-            />
-
-            @for (stray of strayFamilies(); track stray.rule.targetId) {
-              <fold-callout variant="alert">
-                {{ stray.message }}
-                @if (!readOnly()) {
-                  <button
-                    foldButton
-                    actions
-                    size="sm"
-                    emphasis="soft"
-                    type="button"
-                    (click)="removeRule(stray.rule)"
-                  >
-                    Retirer
-                  </button>
-                }
-              </fold-callout>
-            }
-
-            @for (line of familyLines(); track line.familyId) {
-              <fold-card surface="sunken" padding="sm">
+              </div>
+            </fold-card>
+          } @else if (!atLine()) {
+            <fold-card>
+              <div class="block">
+                <fold-element-title
+                  variant="title"
+                  title="Sur quel mode d’acheminement et de consommation ?"
+                />
                 <div class="reach">
+                  <fold-checkbox
+                    label="Retrait"
+                    hint="La remise s'applique quand le client vient chercher sa commande."
+                    [checked]="draft().pickup.on"
+                    [disabled]="readOnly()"
+                    (checkedChange)="setReach('pickup', { on: $event })"
+                  />
+                  @if (draft().pickup.on) {
+                    <div class="pair">
+                      <fold-listbox
+                        label="Points de retrait"
+                        [options]="pickupReachOptions"
+                        [value]="draft().pickup.all"
+                        [disabled]="readOnly()"
+                        (selectionChange)="setReach('pickup', { all: $event })"
+                      />
+                      @if (!draft().pickup.all) {
+                        <fold-multiselect
+                          searchable
+                          label="Lesquels"
+                          placeholder="Aucun"
+                          [options]="pickupOptions()"
+                          [value]="draft().pickup.ids"
+                          [disabled]="readOnly()"
+                          (valueChange)="setReach('pickup', { ids: $event })"
+                        />
+                      }
+                    </div>
+                  }
+                </div>
+                <div class="reach">
+                  <fold-checkbox
+                    label="Livraison"
+                    hint="La remise s'applique quand le client se fait livrer."
+                    [checked]="draft().delivery.on"
+                    [disabled]="readOnly()"
+                    (checkedChange)="setReach('delivery', { on: $event })"
+                  />
+                  @if (draft().delivery.on) {
+                    <div class="pair">
+                      <fold-listbox
+                        label="Zones de livraison"
+                        [options]="deliveryReachOptions"
+                        [value]="draft().delivery.all"
+                        [disabled]="readOnly()"
+                        (selectionChange)="setReach('delivery', { all: $event })"
+                      />
+                      @if (!draft().delivery.all) {
+                        <fold-multiselect
+                          searchable
+                          label="Lesquelles"
+                          placeholder="Aucune"
+                          [options]="zoneOptions()"
+                          [value]="draft().delivery.ids"
+                          [disabled]="readOnly()"
+                          (valueChange)="setReach('delivery', { ids: $event })"
+                        />
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </fold-card>
+          }
+
+          @if (!onDeliveryFee()) {
+            <fold-card>
+              <div class="block">
+                <fold-element-title
+                  variant="title"
+                  title="Sur quels articles ?"
+                  [subtitle]="scopeSubtitle()"
+                />
+                <fold-listbox
+                  label="Étendue"
+                  [options]="scopeOptions"
+                  [value]="draft().scopeMode"
+                  [disabled]="readOnly()"
+                  (selectionChange)="setScopeMode($event)"
+                />
+
+                @for (list of articleLists(); track list.label) {
+                  <fold-multiselect
+                    searchable
+                    [label]="list.label"
+                    hint="Un nom ou une référence. Aucune famille à choisir."
+                    placeholder="Aucun"
+                    [options]="list.options"
+                    [value]="list.value"
+                    [disabled]="readOnly()"
+                    (valueChange)="setApart(list.target, list.eligible, $event)"
+                  />
+                }
+                @if (onlySelection()) {
                   <fold-element-title
-                    variant="title"
-                    [title]="line.name"
-                    [subtitle]="line.subtitle"
-                  >
+                    variant="caps"
+                    title="Ou des familles entières"
+                    subtitle="Toute la famille, sauf ce que vous en retirez."
+                  />
+                }
+
+                @for (stray of strayFamilies(); track stray.rule.targetId) {
+                  <fold-callout variant="alert">
+                    {{ stray.message }}
                     @if (!readOnly()) {
                       <button
                         foldButton
-                        titleAction
+                        actions
                         size="sm"
                         emphasis="soft"
                         type="button"
-                        (click)="removeFamily(line.familyId)"
+                        (click)="removeRule(stray.rule)"
                       >
                         Retirer
                       </button>
                     }
-                  </fold-element-title>
-                  <fold-multiselect
-                    searchable
-                    [label]="line.exceptLabel"
-                    placeholder="Aucun"
-                    emptyText="Aucun article de cette famille au catalogue publié."
-                    [options]="line.options"
-                    [value]="line.value"
-                    [disabled]="readOnly()"
-                    (valueChange)="setExceptions(line.familyId, $event)"
-                  />
-                </div>
-              </fold-card>
-            }
-
-            @if (!readOnly() && addableFamilies().length > 0) {
-              <fold-listbox
-                label="Ajouter une famille"
-                placeholder="Choisir une famille"
-                [options]="addableFamilies()"
-                [(value)]="familyToAdd"
-                (selectionChange)="addFamily($event)"
-              />
-            }
-
-            <fold-element-title
-              variant="caps"
-              title="Articles à part"
-              subtitle="Hors des familles réglées ci-dessus."
-            />
-            @for (list of apartLists(); track list.label) {
-              <fold-multiselect
-                searchable
-                [label]="list.label"
-                placeholder="Aucune"
-                [options]="list.options"
-                [value]="list.value"
-                [disabled]="readOnly()"
-                (valueChange)="setApart(list.target, list.eligible, $event)"
-              />
-            }
-          </div>
-        </fold-card>
-      }
-
-      @if (promotion(); as promotion) {
-        <fold-card>
-          <div class="block">
-            <fold-element-title
-              variant="title"
-              title="Où en est-elle ?"
-              [subtitle]="
-                'Posée le ' + instant(promotion.createdAt) + (origin() ? ' — ' + origin() : '')
-              "
-            />
-            @if (promotion.archived; as archived) {
-              <fold-callout appearance="inset" variant="neutral">
-                Archivée le {{ instant(archived.at) }} — « {{ archived.reason }} ». Elle se lit,
-                elle ne s'applique plus.
-              </fold-callout>
-            } @else if (promotion.paused; as paused) {
-              <fold-callout appearance="inset" variant="warning">
-                En pause depuis le {{ instant(paused.at) }} : elle ne s'applique pas, et garde sa
-                place face aux autres promotions.
-              </fold-callout>
-            }
-            @if (canAct()) {
-              <fold-input
-                label="Motif du geste"
-                hint="Au journal tarifaire — obligatoire pour archiver. La pause garde sa place face aux autres promotions ; l'archivage est définitif."
-                [value]="reason()"
-                (valueChange)="reason.set($event)"
-              />
-              <div class="gestures">
-                @if (promotion.paused === null) {
-                  <button foldButton emphasis="outline" intent="neutral" (click)="pause()">
-                    Mettre en pause
-                  </button>
-                } @else {
-                  <button foldButton emphasis="outline" intent="neutral" (click)="resume()">
-                    Reprendre
-                  </button>
+                  </fold-callout>
                 }
-                <button
-                  foldButton
-                  emphasis="outline"
-                  intent="danger"
-                  [disabled]="reason().trim() === ''"
-                  (click)="archive()"
-                >
-                  Archiver
-                </button>
+
+                @for (line of familyLines(); track line.familyId) {
+                  <fold-card surface="sunken" padding="sm">
+                    <div class="reach">
+                      <fold-element-title
+                        variant="title"
+                        [title]="line.name"
+                        [subtitle]="line.subtitle"
+                      >
+                        @if (!readOnly()) {
+                          <button
+                            foldButton
+                            titleAction
+                            size="sm"
+                            emphasis="soft"
+                            type="button"
+                            (click)="removeFamily(line.familyId)"
+                          >
+                            Retirer
+                          </button>
+                        }
+                      </fold-element-title>
+                      <fold-multiselect
+                        searchable
+                        [label]="line.exceptLabel"
+                        placeholder="Aucun"
+                        emptyText="Aucun article de cette famille au catalogue publié."
+                        [options]="line.options"
+                        [value]="line.value"
+                        [disabled]="readOnly()"
+                        (valueChange)="setExceptions(line.familyId, $event)"
+                      />
+                    </div>
+                  </fold-card>
+                }
+
+                @if (!readOnly() && addableFamilies().length > 0) {
+                  <fold-listbox
+                    label="Ajouter une famille"
+                    placeholder="Choisir une famille"
+                    [options]="addableFamilies()"
+                    [(value)]="familyToAdd"
+                    (selectionChange)="addFamily($event)"
+                  />
+                }
+
+                @if (otherLists().length > 0) {
+                  <fold-element-title
+                    variant="caps"
+                    title="Articles à part"
+                    subtitle="Hors des familles réglées ci-dessus."
+                  />
+                  @for (list of otherLists(); track list.label) {
+                    <fold-multiselect
+                      searchable
+                      [label]="list.label"
+                      placeholder="Aucune"
+                      [options]="list.options"
+                      [value]="list.value"
+                      [disabled]="readOnly()"
+                      (valueChange)="setApart(list.target, list.eligible, $event)"
+                    />
+                  }
+                }
               </div>
-            }
-          </div>
-        </fold-card>
-      }
+            </fold-card>
+          }
+
+          @if (promotion(); as promotion) {
+            <fold-card>
+              <div class="block">
+                <fold-element-title
+                  variant="title"
+                  title="Où en est-elle ?"
+                  [subtitle]="
+                    'Posée le ' + instant(promotion.createdAt) + (origin() ? ' — ' + origin() : '')
+                  "
+                />
+                @if (promotion.archived; as archived) {
+                  <fold-callout appearance="inset" variant="neutral">
+                    Archivée le {{ instant(archived.at) }} — « {{ archived.reason }} ». Elle se lit,
+                    elle ne s'applique plus.
+                  </fold-callout>
+                } @else if (promotion.paused; as paused) {
+                  <fold-callout appearance="inset" variant="warning">
+                    En pause depuis le {{ instant(paused.at) }} : elle ne s'applique pas, et garde
+                    sa place face aux autres promotions.
+                  </fold-callout>
+                }
+                @if (canAct()) {
+                  <fold-input
+                    label="Motif du geste"
+                    hint="Au journal tarifaire — obligatoire pour archiver. La pause garde sa place face aux autres promotions ; l'archivage est définitif."
+                    [value]="reason()"
+                    (valueChange)="reason.set($event)"
+                  />
+                  <div class="gestures">
+                    @if (promotion.paused === null) {
+                      <button foldButton emphasis="outline" intent="neutral" (click)="pause()">
+                        Mettre en pause
+                      </button>
+                    } @else {
+                      <button foldButton emphasis="outline" intent="neutral" (click)="resume()">
+                        Reprendre
+                      </button>
+                    }
+                    <button
+                      foldButton
+                      emphasis="outline"
+                      intent="danger"
+                      [disabled]="reason().trim() === ''"
+                      (click)="archive()"
+                    >
+                      Archiver
+                    </button>
+                  </div>
+                }
+              </div>
+            </fold-card>
+          }
+        </div>
+      </fold-aside-layout>
     }
   }
 </fold-page-layout>

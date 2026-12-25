@@ -1,0 +1,11 @@
+<div class="brief">
+  <p class="value" data-brief-value>{{ brief().value }}</p>
+  <div class="content">
+    <ng-content />
+    <fold-field-list>
+      @for (row of brief().rows; track row.label) {
+        <fold-field [label]="row.label">{{ row.text }}</fold-field>
+      }
+    </fold-field-list>
+  </div>
+</div>

@@ -60,31 +60,35 @@
           } @else {
             <fold-card>
               <ul class="promotions">
-                @for (promotion of shown(); track promotion.id) {
+                @for (card of shown(); track card.promotion.id) {
                   <li class="promotion">
-                    <div class="promotion-head">
-                      <a
-                        class="promotion-name"
-                        [routerLink]="['/promotions-ciblees', promotion.id]"
-                      >
-                        {{ promotion.internalName }}
-                      </a>
-                      <fold-badge
-                        [content]="stateLabel(promotion)"
-                        [variant]="stateVariant(promotion)"
-                        radius="pill"
-                      />
-                      @if (promotion.legacySource !== null) {
-                        <fold-badge content="Reprise" variant="neutral" radius="pill" />
+                    <app-promotion-brief-panel [brief]="card.brief">
+                      <div class="promotion-head">
+                        <a
+                          class="promotion-name"
+                          [routerLink]="['/promotions-ciblees', card.promotion.id]"
+                        >
+                          {{ card.promotion.internalName }}
+                        </a>
+                        <fold-badge
+                          [content]="stateLabel(card.promotion)"
+                          [variant]="stateVariant(card.promotion)"
+                          radius="pill"
+                        />
+                        @if (card.brief.cumulative) {
+                          <fold-badge
+                            content="S'ajoute aux autres"
+                            variant="neutral"
+                            radius="pill"
+                          />
+                        }
+                      </div>
+                      @if (card.promotion.description; as description) {
+                        <p class="promotion-description" [title]="description">
+                          {{ description }}
+                        </p>
                       }
-                    </div>
-                    @if (promotion.description; as description) {
-                      <p class="promotion-description" [title]="description">
-                        {{ description }}
-                      </p>
-                    }
-                    <p class="promotion-summary">{{ summary(promotion) }}</p>
-                    <p class="promotion-window">{{ window(promotion) }}</p>
+                    </app-promotion-brief-panel>
                   </li>
                 }
               </ul>
