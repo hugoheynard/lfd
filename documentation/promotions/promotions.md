@@ -1149,9 +1149,11 @@ statique : elle demanderait un analyseur de types.
 
 ## Limites connues et reste à faire
 
-- **Bûches pros** (posée en production le 2026-12-25) : 12,5 % cochée, par-dessus
-  les 20 %, faute de pouvoir remplacer. Ce refus est levé en production (2026-12-25) :
-  elle peut passer à 30 % décochée, sur la fiche : même prix, une seule remise.
+- **Bûches pros** (en production depuis le 2026-12-25) : 30 % décochée, sur quatre
+  déclinaisons. Elle remplace les 20 % de la remise de base.
+- **Galettes et cidre** (2026-12-25) : exclus de la remise de base, donc plein tarif
+  pour les particuliers inscrits ; une promotion à part, décochée, rend 20 % aux pros.
+  Les deux réglages vont ensemble : retirer l'un sans l'autre change le prix des pros.
 - **L'offre de connexion se tait** quand l'invité a déjà, sur toutes les lignes
   touchées, un prix affiché qui lui fait concurrence (l'une cumulable, l'autre
   non) : `rivalledForGuest`, `domain/promotion-offers.ts`. Sous-annonce, jamais

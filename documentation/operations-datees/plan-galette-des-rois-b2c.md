@@ -257,6 +257,18 @@ suites existantes passent sans modification.
 
 ## 4. La mise en route
 
+**État en production (2026-12-25)** : l'opération `galette-2027`, l'offre du cidre et le
+choix « une opération seule » sont posés ; les commandes des particuliers sont encore
+fermées. Restent la date de départ comptable, les deux commandes d'essai et l'ouverture.
+
+- La page annonce l'ouverture d'après l'opération (26 décembre, 9 h), **pas** d'après
+  l'interrupteur des particuliers : fermé à cette heure, le décompte arrive à zéro sans
+  que rien ne se commande.
+- Le cidre est rangé dans « Boissons » : la page reconnaît un à-côté à son rayon, et le
+  montrerait comme une taille de galette dans le rayon des galettes.
+- La bouteille offerte est « Équipe seulement » **et** d'audience pro, avec un prix pro :
+  d'audience publique, l'offre ne la trouve pas.
+
 🔴 **Dans cet ordre** : l'API et les deux fronts en ligne d'abord, l'opération sans fin
 et l'offre cadeau ensuite. Un ancien écran ne sait lire ni l'une ni l'autre.
 
