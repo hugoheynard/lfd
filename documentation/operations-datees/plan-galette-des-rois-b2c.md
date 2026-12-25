@@ -62,9 +62,12 @@ est le choix « une opération seule » et la page.
 
 ## Ce que Hugo a à décider
 
-1. ~~**Les dates.**~~ **Décidé (Hugo, 2026-12-25) : début le 26, pas de fin.** Lu
-   comme le 26 décembre 2026, à confirmer. L'heure limite générale est la veille :
-   une commande du 26 se retire au plus tôt le 27.
+1. ~~**Les dates.**~~ **Décidé (Hugo, 2026-12-25) : premier jour de retrait le 26
+   décembre 2026, pas de fin.** La vente en ligne aux particuliers ouvre quand les lots
+   sont en production et essayés, donc après ; son premier retrait est alors le
+   lendemain de l'ouverture. D'ici là, les pros et la saisie de l'équipe peuvent prendre
+   la galette comme un article ordinaire, **sans** la case « vendu seulement pendant une
+   opération » : elle la rendrait introuvable tant que l'opération n'existe pas.
 2. **Les galettes** : parfums, tailles, prix TTC, allergènes, photo.
 3. ~~**Les pros aussi ?**~~ **Oui (Hugo, 2026-12-25).** La clientèle de l'opération est
    « pros et particuliers » : mêmes dates pour les deux. Les galettes ont donc un prix
