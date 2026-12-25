@@ -354,6 +354,7 @@ export const FR: ClientCopy = {
     favoriteRemove: 'Retirer des favoris',
     operationPickup: 'Retrait',
     operationPickupSpan: 'du {from} au {until}',
+    operationPickupOpen: 'à partir du {from}',
     operationPickupDay: 'le {day}',
     perPiece: '/ pièce',
     perKilogram: '/ kg',

@@ -35,7 +35,9 @@ class ListedOperations extends ReceivedOperationsReader {
 const DAY_MS = 86_400_000;
 
 /** Noël reçu ; l'horloge se pose RELATIVEMENT à ses dates, jamais au calendrier. */
-const NOEL = receivedNoel();
+/** La clôture de Noël, qui en a une. */
+const NOEL_ORDER_UNTIL = new Date("2026-12-21T11:00:00.000Z");
+const NOEL = { ...receivedNoel(), orderUntil: NOEL_ORDER_UNTIL };
 const DURING_ANNOUNCE = new Date(NOEL.announceFrom.getTime() + DAY_MS);
 
 /** Une ligne du catalogue ; `receivedAt` n'est jamais comparé à l'horloge. */
@@ -178,7 +180,7 @@ describe("GetStorefrontCatalogHandler", () => {
         state: "open",
         announceFrom: NOEL.announceFrom.toISOString(),
         orderFrom: NOEL.announceFrom.toISOString(),
-        orderUntil: NOEL.orderUntil.toISOString(),
+        orderUntil: NOEL_ORDER_UNTIL.toISOString(),
         pickupFrom: "2026-12-20",
         pickupUntil: "2026-12-24",
       },
@@ -198,7 +200,7 @@ describe("GetStorefrontCatalogHandler", () => {
   it("dit l'état de l'opération à l'horloge du serveur, et sa clôture", async () => {
     const hidden = received({ hidden: true });
     const before = new Date(NOEL.announceFrom.getTime() - DAY_MS);
-    const after = new Date(NOEL.orderUntil.getTime() + 30 * DAY_MS);
+    const after = new Date(NOEL_ORDER_UNTIL.getTime() + 30 * DAY_MS);
 
     const stateAt = async (operation: ReceivedOperation, now: Date) =>
       (await handlerOver([], [operation], now).execute()).operations[0];
@@ -207,7 +209,7 @@ describe("GetStorefrontCatalogHandler", () => {
     expect((await stateAt(received(), after))?.state).toBe("ended");
     expect(await stateAt(hidden, DURING_ANNOUNCE)).toMatchObject({
       state: "hidden",
-      orderUntil: NOEL.orderUntil.toISOString(),
+      orderUntil: NOEL_ORDER_UNTIL.toISOString(),
     });
   });
 });

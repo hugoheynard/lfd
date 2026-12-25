@@ -33,11 +33,13 @@ model CatalogOperation {
 
   announceFrom DateTime  @map("announce_from") @db.Timestamptz(3)
   orderFrom    DateTime? @map("order_from") @db.Timestamptz(3)
-  orderUntil   DateTime  @map("order_until") @db.Timestamptz(3)
+  /// `NULL` = sans fin, avec `pickup_until` : les deux, ou aucune (CHECK
+  /// `catalog_operations_ends_whole_or_never`).
+  orderUntil   DateTime? @map("order_until") @db.Timestamptz(3)
 
   /// Des JOURS, rangés en `DATE` : une commande porte un jour de retrait.
-  pickupFrom  DateTime @map("pickup_from") @db.Date
-  pickupUntil DateTime @map("pickup_until") @db.Date
+  pickupFrom  DateTime  @map("pickup_from") @db.Date
+  pickupUntil DateTime? @map("pickup_until") @db.Date
 
   /// La boutique dit l'HEURE de clôture (« avant le 21 décembre à 12:00 »),
   /// pas seulement le jour. Réglée par opération avec le calendrier, vraie à

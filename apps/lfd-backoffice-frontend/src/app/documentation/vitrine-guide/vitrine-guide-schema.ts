@@ -335,8 +335,8 @@ export const VITRINE_ENTITIES: readonly VitrineEntity[] = [
       {
         field: 'orderUntil',
         type: 'chaîne (instant ISO 8601)',
-        presence: ALWAYS,
-        description: 'Clôture des commandes.',
+        presence: NULLABLE,
+        description: 'Clôture des commandes ; null quand l’opération est sans fin.',
       },
       {
         field: 'pickupFrom',
@@ -347,8 +347,8 @@ export const VITRINE_ENTITIES: readonly VitrineEntity[] = [
       {
         field: 'pickupUntil',
         type: 'chaîne (AAAA-MM-JJ)',
-        presence: ALWAYS,
-        description: 'Dernier jour de retrait.',
+        presence: NULLABLE,
+        description: 'Dernier jour de retrait ; null quand l’opération est sans fin.',
       },
       {
         field: 'skus',

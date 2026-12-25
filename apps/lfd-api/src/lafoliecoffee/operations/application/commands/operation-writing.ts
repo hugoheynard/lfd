@@ -31,9 +31,9 @@ export function subjectOf(snapshot: OperationSnapshot): {
 export interface ScheduleText {
   readonly announceFrom: string;
   readonly orderFrom: string | null;
-  readonly orderUntil: string;
+  readonly orderUntil: string | null;
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
 }
 
 /**
@@ -47,9 +47,9 @@ export function scheduleText(schedule: OperationSchedule): ScheduleText {
   return {
     announceFrom: schedule.announceFrom.toISOString(),
     orderFrom: schedule.orderFrom === null ? null : schedule.orderFrom.toISOString(),
-    orderUntil: schedule.orderUntil.toISOString(),
+    orderUntil: schedule.orderUntil?.toISOString() ?? null,
     pickupFrom: schedule.pickupFrom.value,
-    pickupUntil: schedule.pickupUntil.value,
+    pickupUntil: schedule.pickupUntil?.value ?? null,
   };
 }
 

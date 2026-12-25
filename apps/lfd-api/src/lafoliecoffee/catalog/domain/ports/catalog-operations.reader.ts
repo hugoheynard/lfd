@@ -14,11 +14,11 @@ export interface SellableOperation {
   readonly announceFrom: Date;
   /** `null` = on commande dès l'annonce. */
   readonly orderFrom: Date | null;
-  /** La clôture EFFECTIVE : le plus tôt du référentiel et de la réception. */
-  readonly orderUntil: Date;
+  /** La clôture des commandes ; `null`, avec `pickupUntil` : une opération sans fin. */
+  readonly orderUntil: Date | null;
   /** Jours `AAAA-MM-JJ` ; leur traduction en instant passe par le fuseau de Paris. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
   /** La clientèle EFFECTIVE — jamais « personne », une telle opération n'est pas rendue. */
   readonly audience: CatalogOperationAudience;
   /** La sélection moins les articles retirés à la réception, dans l'ordre du rayon. */

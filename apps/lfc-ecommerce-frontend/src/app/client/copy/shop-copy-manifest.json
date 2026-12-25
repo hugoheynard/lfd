@@ -2087,6 +2087,13 @@
           "variables": ["from", "until"]
         },
         {
+          "key": "product.operationPickupOpen",
+          "fr": "à partir du {from}",
+          "en": "from {from}",
+          "it": "a partire dal {from}",
+          "variables": ["from"]
+        },
+        {
           "key": "product.operationPickupDay",
           "fr": "le {day}",
           "en": "on {day}",

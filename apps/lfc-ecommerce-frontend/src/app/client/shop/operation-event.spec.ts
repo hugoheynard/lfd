@@ -113,3 +113,17 @@ describe('datedEventOf — la carte', () => {
     expect(datedEventOf(op(), NOW, 'it', fr).title).toBe('Noël');
   });
 });
+
+describe('une opération sans fin', () => {
+  const endless = op({ key: 'galette', orderUntil: null, pickupUntil: null });
+
+  it('n’a pas de décompte, et dit le retrait « à partir du »', () => {
+    const event = datedEventOf(endless, NOW, 'fr', fr);
+    expect(event.countdown).toBeNull();
+    expect(event.dates.startsWith('Retrait à partir du ')).toBe(true);
+  });
+
+  it('passe après une opération ouverte qui ferme', () => {
+    expect(featuredOperation([endless, op({ key: 'noel' })])?.key).toBe('noel');
+  });
+});

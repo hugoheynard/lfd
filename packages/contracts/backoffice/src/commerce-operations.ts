@@ -56,14 +56,16 @@ const instantSchema = z.iso.datetime({ offset: true });
 
 /**
  * Les cinq dates (D2) : trois instants, deux JOURS de retrait `AAAA-MM-JJ`.
- * `orderFrom` à `null` = on commande dès l'annonce.
+ * `orderFrom` à `null` = on commande dès l'annonce. `orderUntil` et `pickupUntil`
+ * à `null`, ensemble = une opération sans fin ; l'une sans l'autre est refusée
+ * par l'agrégat.
  */
 export const commerceOperationScheduleSchema = z.strictObject({
   announceFrom: instantSchema,
   orderFrom: instantSchema.nullable(),
-  orderUntil: instantSchema,
+  orderUntil: instantSchema.nullable(),
   pickupFrom: z.string(),
-  pickupUntil: z.string(),
+  pickupUntil: z.string().nullable(),
 });
 
 /**
@@ -162,10 +164,11 @@ export interface CommerceOperationView {
   /** Instants ISO. `orderFrom` à `null` = on commande dès l'annonce. */
   readonly announceFrom: string;
   readonly orderFrom: string | null;
-  readonly orderUntil: string;
+  /** `null`, avec `pickupUntil` : sans fin. */
+  readonly orderUntil: string | null;
   /** Jours `AAAA-MM-JJ`. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
   /**
    * La boutique affiche l'HEURE de clôture (« avant le 21 décembre à 12:00 »),
    * pas seulement le jour. Vrai à la préparation ; réglé avec le calendrier.

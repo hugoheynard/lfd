@@ -18,7 +18,10 @@ function middayOf(day: string): number {
  * jour de Paris — un écart d'instants divisé par 24 h dirait « J‑0 » la veille
  * au soir d'une clôture à midi.
  */
-export function daysUntil(orderUntil: string, now: Date): number | null {
+export function daysUntil(orderUntil: string | null, now: Date): number | null {
+  if (orderUntil === null) {
+    return null;
+  }
   const until = new Date(orderUntil);
   if (Number.isNaN(until.getTime())) {
     return null;
@@ -32,6 +35,7 @@ export function daysUntil(orderUntil: string, now: Date): number | null {
  * `documentation/operations-datees/architecture-operations-datees.md`), quand la vitrine
  * n'en a saisi aucune : « Dès le 15 nov. » (annoncée), « J‑18 » (ouverte),
  * « Dernier jour » (ouverte, le jour de la clôture), « Commandes closes ».
+ * Ouverte et sans fin : aucune.
  *
  * `now` en paramètre : le libellé se lit à l'heure du navigateur — c'est un
  * LIBELLÉ, pas une décision de vente, et le serveur a déjà dit l'état.

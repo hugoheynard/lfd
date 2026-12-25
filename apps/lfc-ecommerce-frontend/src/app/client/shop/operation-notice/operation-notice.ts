@@ -50,7 +50,7 @@ export class OperationNotice {
     const locale = this.locale.current();
     const copy = this.t();
     const lines = [
-      orderUntilLine(operation, locale, copy),
+      ...orderUntilLines(operation, locale, copy),
       fill(copy.shop.operationPickupWindow, { span: pickupSpan(operation, locale, copy) }),
     ];
     // « Commandes à partir du… » n'a de sens qu'avant l'ouverture.
@@ -83,18 +83,25 @@ export class OperationNotice {
 /**
  * « Commandez avant le 21 déc. à 12:00 » quand l'opération montre son heure de
  * clôture ; le jour seul quand elle l'éteint, ou quand le champ est absent
- * (interrupteur fermé : la vitrine a toujours dit le jour seul).
+ * (interrupteur fermé : la vitrine a toujours dit le jour seul). Aucune ligne
+ * pour une opération sans fin.
  */
-function orderUntilLine(
+function orderUntilLines(
   operation: ShopOperationView,
   locale: LocaleCode,
   copy: ClientCopy,
-): string {
-  const date = shortDate(operation.orderUntil, locale);
-  return operation.showsOrderUntilTime === true
-    ? fill(copy.shop.operationOrderUntilTime, {
-        date,
-        time: shortTime(operation.orderUntil, locale),
-      })
-    : fill(copy.shop.operationOrderUntil, { date });
+): readonly string[] {
+  const { orderUntil } = operation;
+  if (orderUntil === null) {
+    return [];
+  }
+  const date = shortDate(orderUntil, locale);
+  const line =
+    operation.showsOrderUntilTime === true
+      ? fill(copy.shop.operationOrderUntilTime, {
+          date,
+          time: shortTime(orderUntil, locale),
+        })
+      : fill(copy.shop.operationOrderUntil, { date });
+  return [line];
 }

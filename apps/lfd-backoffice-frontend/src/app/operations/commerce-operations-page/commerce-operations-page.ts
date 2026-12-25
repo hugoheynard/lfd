@@ -85,7 +85,7 @@ export class CommerceOperationsPage {
   protected readonly announce = (view: CommerceOperationView): string =>
     formatInstant(view.announceFrom);
   protected readonly until = (view: CommerceOperationView): string =>
-    formatInstant(view.orderUntil);
+    view.orderUntil === null ? 'Sans fin' : formatInstant(view.orderUntil);
   protected readonly pickup = (view: CommerceOperationView): string =>
     pickupPhrase(view.pickupFrom, view.pickupUntil);
 

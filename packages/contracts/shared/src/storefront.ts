@@ -244,11 +244,11 @@ export interface PublicStorefrontOperationView {
   readonly state: ShopOperationState;
   /** Instant ISO d'ouverture de la commande (l'annonce quand le référentiel n'en fixe pas). */
   readonly orderFrom: string;
-  /** Instant ISO de clôture. */
-  readonly orderUntil: string;
+  /** Instant ISO de clôture ; `null`, avec `pickupUntil` : sans fin. */
+  readonly orderUntil: string | null;
   /** Jours `AAAA-MM-JJ`. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
 }
 
 /**
@@ -381,9 +381,9 @@ export const storefrontCatalogOperationSchema = z.object({
   state: z.enum(STOREFRONT_OPERATION_STATES),
   announceFrom: z.string(),
   orderFrom: z.string(),
-  orderUntil: z.string(),
+  orderUntil: z.string().nullable(),
   pickupFrom: z.string(),
-  pickupUntil: z.string(),
+  pickupUntil: z.string().nullable(),
 });
 export type StorefrontCatalogOperation = z.infer<typeof storefrontCatalogOperationSchema>;
 

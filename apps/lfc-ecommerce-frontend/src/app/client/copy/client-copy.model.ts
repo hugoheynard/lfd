@@ -694,6 +694,8 @@ export interface ClientCopy {
     readonly operationPickupSpan: string;
     /** `{day}` = l'unique jour de retrait. */
     readonly operationPickupDay: string;
+    /** Une opération sans dernier jour de retrait. `{from}`. */
+    readonly operationPickupOpen: string;
     readonly perPiece: string;
     /**
      * L'unité d'un prix au poids (plan `vente-au-poids.md`, P4) : la

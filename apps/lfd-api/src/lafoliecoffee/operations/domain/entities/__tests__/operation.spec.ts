@@ -101,7 +101,7 @@ describe("Operation — ce qui change, et qui l'a écrit", () => {
       image: null,
       lastWrite: LATER,
     });
-    expect(operation.snapshot().schedule.pickupUntil.value).toBe("2026-12-31");
+    expect(operation.snapshot().schedule.pickupUntil?.value).toBe("2026-12-31");
   });
 
   it("ne bouge pas — ni la date, ni l'auteur — quand un redatage est refusé", () => {

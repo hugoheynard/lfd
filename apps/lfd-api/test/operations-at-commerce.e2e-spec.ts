@@ -1,9 +1,11 @@
 import type { CommerceOperationView } from "@lfd/backoffice-contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { MediaStore } from "../src/platform/storage/media-store.js";
 import {
   bootstrapE2e,
+  daysAgo,
   E2E_STAFF_ID,
   E2E_STAFF_SUB,
   jsonBody,
@@ -107,6 +109,48 @@ describe("préparer au commerce", () => {
 
     expect(refused.body).toMatchObject({ code: "operations.pickup_window_inverted" });
     expect(await ctx.prisma.catalogOperation.count()).toBe(0);
+  });
+});
+
+/** Hugo, 2026-12-25 : une opération peut être sans fin. */
+describe("une opération sans fin", () => {
+  it("s'écrit, se relit ouverte, et reçoit une fin plus tard", async () => {
+    const body = noelBody({ announceFrom: daysAgo(400), orderUntil: null, pickupUntil: null });
+    await staff().post(OPERATIONS).send(body).expect(201);
+
+    expect(await row()).toMatchObject({ orderUntil: null, pickupUntil: null });
+    const view = jsonBody<CommerceOperationView>(
+      await staff().get(`${OPERATIONS}/noel-2026`).expect(200),
+    );
+    expect(view).toMatchObject({ state: "open", orderUntil: null, pickupUntil: null });
+    const shop = jsonBody<ShopCatalogueView>(await ctx.http().get("/shop/catalogue").expect(200));
+    expect(shop.operations).toMatchObject([
+      { key: "noel-2026", state: "open", orderUntil: null, pickupUntil: null },
+    ]);
+
+    const { announceFrom, orderFrom, pickupFrom } = body;
+    const { orderUntil, pickupUntil } = noelBody();
+    await staff()
+      .put(`${OPERATIONS}/noel-2026/schedule`)
+      .send({ announceFrom, orderFrom, orderUntil, pickupFrom, pickupUntil })
+      .expect(200);
+    expect((await row()).orderUntil?.toISOString()).toBe(orderUntil);
+  });
+
+  it("refuse une seule des deux dates de fin — l'agrégat, puis la base", async () => {
+    const refused = await staff()
+      .post(OPERATIONS)
+      .send(noelBody({ pickupUntil: null }))
+      .expect(400);
+    expect(refused.body).toMatchObject({ code: "operations.half_ended" });
+
+    await prepareNoel();
+    await expect(
+      ctx.prisma.catalogOperation.update({
+        where: { key: "noel-2026" },
+        data: { pickupUntil: null },
+      }),
+    ).rejects.toThrow("catalog_operations_ends_whole_or_never");
   });
 });
 

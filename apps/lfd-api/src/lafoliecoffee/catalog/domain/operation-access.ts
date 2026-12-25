@@ -137,7 +137,7 @@ export function operationStateAt(
   if (now.getTime() < opensAt(operation).getTime()) {
     return "announced";
   }
-  return now.getTime() < operation.orderUntil.getTime() ? "open" : "closed";
+  return isClosedAt(operation, now) ? "closed" : "open";
 }
 
 /** L'opération s'adresse-t-elle à cette clientèle ? */
@@ -165,11 +165,19 @@ export function endOfDay(day: string): Date {
   return instant;
 }
 
-/** Fenêtre de visibilité : de l'annonce au lendemain du dernier jour de retrait, exclu. */
+/** La commande est-elle close ? Jamais, pour une opération sans fin. */
+function isClosedAt(operation: SellableOperation, now: Date): boolean {
+  return operation.orderUntil !== null && now.getTime() >= operation.orderUntil.getTime();
+}
+
+/**
+ * Fenêtre de visibilité : de l'annonce au lendemain du dernier jour de retrait,
+ * exclu — ou sans borne haute, pour une opération sans fin.
+ */
 function isVisibleAt(operation: SellableOperation, now: Date): boolean {
   return (
     operation.announceFrom.getTime() <= now.getTime() &&
-    now.getTime() < endOfDay(operation.pickupUntil).getTime()
+    (operation.pickupUntil === null || now.getTime() < endOfDay(operation.pickupUntil).getTime())
   );
 }
 
@@ -194,7 +202,7 @@ function accessWithin(
   if (now.getTime() < opensAt(operation).getTime()) {
     return { status: "closed", reason: "not_yet_open", operation };
   }
-  if (now.getTime() >= operation.orderUntil.getTime()) {
+  if (isClosedAt(operation, now)) {
     return { status: "closed", reason: "closed", operation };
   }
   if (fulfillmentDate === undefined) {
@@ -204,10 +212,18 @@ function accessWithin(
     return { status: "closed", reason: "no_day", operation };
   }
   // L'ordre ISO des jours `AAAA-MM-JJ` est celui du calendrier.
-  if (fulfillmentDate < operation.pickupFrom || fulfillmentDate > operation.pickupUntil) {
+  if (
+    fulfillmentDate < operation.pickupFrom ||
+    (operation.pickupUntil !== null && fulfillmentDate > operation.pickupUntil)
+  ) {
     return { status: "closed", reason: "day_outside", operation };
   }
   return "orderable";
+}
+
+/** L'instant de clôture d'une opération close ; elle en a toujours un. */
+function closedAt(operation: SellableOperation): number {
+  return operation.orderUntil?.getTime() ?? Number.POSITIVE_INFINITY;
 }
 
 function rankOf(access: OperationAccess): number {
@@ -231,7 +247,7 @@ function isBetter(candidate: OperationAccess, current: OperationAccess): boolean
     return opensAt(candidate.operation).getTime() < opensAt(current.operation).getTime();
   }
   if (candidate.reason === "closed" && current.reason === "closed") {
-    return candidate.operation.orderUntil.getTime() > current.operation.orderUntil.getTime();
+    return closedAt(candidate.operation) > closedAt(current.operation);
   }
   return false;
 }

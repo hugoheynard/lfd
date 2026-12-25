@@ -82,8 +82,8 @@ const STATE_RANK: Readonly<Record<ShopOperationView['state'], number>> = {
   closed: 2,
 };
 
-/** L'instant qui compte pour l'état : la clôture d'une ouverte, l'ouverture d'une annoncée. */
-function deadlineOf(operation: ShopOperationView): string {
+/** L'instant qui compte pour l'état : la clôture d'une ouverte (`null` sans fin), l'ouverture d'une annoncée. */
+function deadlineOf(operation: ShopOperationView): string | null {
   return operation.state === 'announced' ? operation.orderFrom : operation.orderUntil;
 }
 
@@ -109,18 +109,26 @@ function precedes(a: ShopOperationView, b: ShopOperationView): boolean {
   if (rank !== 0) {
     return rank < 0;
   }
-  return Date.parse(deadlineOf(a)) < Date.parse(deadlineOf(b));
+  return deadlineRank(a) < deadlineRank(b);
+}
+
+/** L'échéance en nombre ; une opération sans fin passe après celles qui ferment. */
+function deadlineRank(operation: ShopOperationView): number {
+  const deadline = deadlineOf(operation);
+  return deadline === null ? Number.POSITIVE_INFINITY : Date.parse(deadline);
 }
 
 /**
  * Le décompte : jusqu'à la CLÔTURE d'une opération ouverte (« Dernier jour » le
- * jour même), jusqu'à l'OUVERTURE d'une annoncée ; rien pour une close.
+ * jour même), jusqu'à l'OUVERTURE d'une annoncée ; rien pour une close, ni
+ * pour une ouverte sans fin.
  */
 function countdownOf(operation: ShopOperationView, now: Date, copy: ClientCopy): string | null {
-  if (operation.state === 'closed') {
+  const deadline = deadlineOf(operation);
+  if (operation.state === 'closed' || deadline === null) {
     return null;
   }
-  const days = parisDaysUntil(deadlineOf(operation), now);
+  const days = parisDaysUntil(deadline, now);
   if (days === null) {
     return null;
   }

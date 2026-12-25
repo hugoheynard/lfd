@@ -129,7 +129,7 @@ export function recordOf(operation: Operation): OperationRecord {
       orderFrom: snapshot.schedule.orderFrom,
       orderUntil: snapshot.schedule.orderUntil,
       pickupFrom: snapshot.schedule.pickupFrom.value,
-      pickupUntil: snapshot.schedule.pickupUntil.value,
+      pickupUntil: snapshot.schedule.pickupUntil?.value ?? null,
     },
     showsOrderUntilTime: snapshot.showsOrderUntilTime,
     audience: snapshot.audience,

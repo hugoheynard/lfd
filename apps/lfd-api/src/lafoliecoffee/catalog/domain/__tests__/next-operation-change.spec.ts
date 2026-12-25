@@ -89,3 +89,11 @@ describe("nextOperationChange", () => {
     );
   });
 });
+
+describe("nextOperationChange — une opération sans fin", () => {
+  it("n'a plus d'instant à venir une fois ouverte", () => {
+    const endless = noel({ orderUntil: null, pickupUntil: null });
+    expect(nextOperationChange([endless], "pro", ANNOUNCE)).toEqual(ORDER_FROM);
+    expect(nextOperationChange([endless], "pro", ORDER_FROM)).toBeNull();
+  });
+});

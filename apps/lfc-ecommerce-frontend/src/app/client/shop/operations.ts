@@ -112,13 +112,16 @@ function shortDay(day: string, locale: LocaleCode, withMonth: boolean): string {
   }).format(date);
 }
 
-/** « du 20 au 24 déc. », « le 24 déc. » — le mois dit une fois quand il est le même. */
+/** « du 20 au 24 déc. », « le 24 déc. », « à partir du 26 déc. » (sans fin) — le mois dit une fois quand il est le même. */
 export function pickupSpan(
   operation: ShopOperationView,
   locale: LocaleCode,
   copy: ClientCopy,
 ): string {
   const { pickupFrom, pickupUntil } = operation;
+  if (pickupUntil === null) {
+    return fill(copy.product.operationPickupOpen, { from: shortDay(pickupFrom, locale, true) });
+  }
   if (pickupFrom === pickupUntil) {
     return fill(copy.product.operationPickupDay, { day: shortDay(pickupFrom, locale, true) });
   }

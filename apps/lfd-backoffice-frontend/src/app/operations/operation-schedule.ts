@@ -16,6 +16,8 @@ import type { RescheduleCommerceOperationPayload } from '@lfd/backoffice-contrac
  * du serveur se lit déjà en français.
  */
 export interface ScheduleDraft {
+  /** Sans fin : ni clôture ni dernier retrait — les trois champs de fin ne comptent plus. */
+  readonly endless: boolean;
   readonly announceDay: string;
   readonly announceTime: string;
   /** Vides tous les deux = on commande dès l'annonce (`orderFrom: null`). */
@@ -32,9 +34,10 @@ export interface ScheduleDraft {
 export interface ScheduleDates {
   readonly announceFrom: string;
   readonly orderFrom: string | null;
-  readonly orderUntil: string;
+  /** `null`, avec `pickupUntil` : sans fin. */
+  readonly orderUntil: string | null;
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
 }
 
 export type ScheduleReading =
@@ -43,6 +46,7 @@ export type ScheduleReading =
 
 /** Rien de saisi : aucune date n'est inventée, pas même une heure « raisonnable ». */
 export const EMPTY_SCHEDULE: ScheduleDraft = {
+  endless: false,
   announceDay: '',
   announceTime: '',
   orderFromDay: '',
@@ -72,17 +76,18 @@ export function parisMoment(iso: string): { readonly day: string; readonly time:
 /** Les champs d'une opération existante, relus en heure de Paris. */
 export function draftOf(dates: ScheduleDates): ScheduleDraft {
   const announce = parisMoment(dates.announceFrom);
-  const until = parisMoment(dates.orderUntil);
+  const until = dates.orderUntil === null ? null : parisMoment(dates.orderUntil);
   const from = dates.orderFrom === null ? null : parisMoment(dates.orderFrom);
   return {
+    endless: until === null,
     announceDay: announce.day,
     announceTime: announce.time,
     orderFromDay: from?.day ?? '',
     orderFromTime: from?.time ?? '',
-    orderUntilDay: until.day,
-    orderUntilTime: until.time,
+    orderUntilDay: until?.day ?? '',
+    orderUntilTime: until?.time ?? '',
     pickupFrom: dates.pickupFrom,
-    pickupUntil: dates.pickupUntil,
+    pickupUntil: dates.pickupUntil ?? '',
   };
 }
 
@@ -96,23 +101,41 @@ export function readSchedule(draft: ScheduleDraft): ScheduleReading {
   if (!orderFrom.ok) {
     return orderFrom;
   }
-  const until = instantField(draft.orderUntilDay, draft.orderUntilTime, 'la clôture des commandes');
-  if (!until.ok) {
-    return until;
+  const end = endFields(draft);
+  if (!end.ok) {
+    return end;
   }
-  if (draft.pickupFrom === '' || draft.pickupUntil === '') {
-    return { ok: false, problem: 'Renseignez le premier et le dernier jour de retrait.' };
+  if (draft.pickupFrom === '') {
+    return { ok: false, problem: 'Renseignez le premier jour de retrait.' };
   }
   return {
     ok: true,
     payload: {
       announceFrom: announce.iso,
       orderFrom: orderFrom.iso,
-      orderUntil: until.iso,
+      orderUntil: end.orderUntil,
       pickupFrom: draft.pickupFrom,
-      pickupUntil: draft.pickupUntil,
+      pickupUntil: end.pickupUntil,
     },
   };
+}
+
+type EndReading =
+  | { readonly ok: true; readonly orderUntil: string | null; readonly pickupUntil: string | null }
+  | { readonly ok: false; readonly problem: string };
+
+/** La clôture et le dernier retrait — ou aucun des deux, pour une opération sans fin. */
+function endFields(draft: ScheduleDraft): EndReading {
+  if (draft.endless) {
+    return { ok: true, orderUntil: null, pickupUntil: null };
+  }
+  const until = instantField(draft.orderUntilDay, draft.orderUntilTime, 'la clôture des commandes');
+  if (!until.ok) {
+    return until;
+  }
+  return draft.pickupUntil === ''
+    ? { ok: false, problem: 'Renseignez le dernier jour de retrait.' }
+    : { ok: true, orderUntil: until.iso, pickupUntil: draft.pickupUntil };
 }
 
 type FieldReading<T> =
@@ -199,16 +222,27 @@ export function cycleOf(dates: ScheduleDates): readonly CycleStep[] {
     dates.orderFrom === null ? "dès l'annonce" : `à partir du ${formatInstant(dates.orderFrom)}`;
   return [
     { label: 'Annonce', when: `à partir du ${formatInstant(dates.announceFrom)}` },
-    { label: 'Commandes', when: `${opens}, jusqu'au ${formatInstant(dates.orderUntil)}` },
+    { label: 'Commandes', when: `${opens}, ${closingPhrase(dates.orderUntil)}` },
     { label: 'Retrait', when: pickupPhrase(dates.pickupFrom, dates.pickupUntil) },
     {
       label: 'Fin',
-      when: `tout s'éteint le lendemain du dernier retrait, à minuit (heure de Paris)`,
+      when:
+        dates.pickupUntil === null
+          ? "aucune : l'opération reste ouverte jusqu'à ce que vous lui donniez une fin, la masquiez ou l'archiviez"
+          : `tout s'éteint le lendemain du dernier retrait, à minuit (heure de Paris)`,
     },
   ];
 }
 
-/** Le retrait sur un jour ou sur une plage. */
-export function pickupPhrase(from: string, until: string): string {
+/** « jusqu'au lun. 21 déc. 2026 à 12:00 », ou « sans date de clôture ». */
+export function closingPhrase(until: string | null): string {
+  return until === null ? 'sans date de clôture' : `jusqu'au ${formatInstant(until)}`;
+}
+
+/** Le retrait sur un jour, sur une plage, ou sans dernier jour. */
+export function pickupPhrase(from: string, until: string | null): string {
+  if (until === null) {
+    return `à partir du ${formatDay(from)}`;
+  }
   return from === until ? `le ${formatDay(from)}` : `du ${formatDay(from)} au ${formatDay(until)}`;
 }

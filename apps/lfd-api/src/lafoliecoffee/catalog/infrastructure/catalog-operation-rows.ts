@@ -18,9 +18,9 @@ export interface OperationRow {
   readonly imageFocalY: number | null;
   readonly announceFrom: Date;
   readonly orderFrom: Date | null;
-  readonly orderUntil: Date;
+  readonly orderUntil: Date | null;
   readonly pickupFrom: Date;
-  readonly pickupUntil: Date;
+  readonly pickupUntil: Date | null;
   readonly audience: string;
   readonly receivedAt: Date;
   readonly withdrawnAt: Date | null;
@@ -55,7 +55,7 @@ export function toOperationState(row: OperationRow): CatalogOperationState {
       orderFrom: row.orderFrom,
       orderUntil: row.orderUntil,
       pickupFrom: dayOf(row.pickupFrom),
-      pickupUntil: dayOf(row.pickupUntil),
+      pickupUntil: row.pickupUntil === null ? null : dayOf(row.pickupUntil),
       audience: catalogOperationAudience(row.audience),
       skus: row.items.map((item) => item.sku),
       receivedAt: row.receivedAt,

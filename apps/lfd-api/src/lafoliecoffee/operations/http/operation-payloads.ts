@@ -14,7 +14,7 @@ export function scheduleOf(
   return {
     announceFrom: new Date(payload.announceFrom),
     orderFrom: payload.orderFrom === null ? null : new Date(payload.orderFrom),
-    orderUntil: new Date(payload.orderUntil),
+    orderUntil: payload.orderUntil === null ? null : new Date(payload.orderUntil),
     pickupFrom: payload.pickupFrom,
     pickupUntil: payload.pickupUntil,
   };

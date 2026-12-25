@@ -221,3 +221,21 @@ describe("operationStateAt", () => {
     expect(operationStateAt(noel(), END)).toBeNull();
   });
 });
+
+describe("operationAccess — une opération sans fin", () => {
+  const endless = noel({ orderUntil: null, pickupUntil: null });
+  const LATER = new Date("2036-01-01T10:00:00.000Z");
+
+  it("ne se ferme ni ne s'éteint jamais seule", () => {
+    expect(operationStateAt(endless, at(ORDER_FROM, -1))).toBe("announced");
+    expect(operationStateAt(endless, LATER)).toBe("open");
+    expect(operationAccess(BUCHE, [endless], "public", LATER)).toBe("shown");
+  });
+
+  it("borne le retrait à son premier jour seulement", () => {
+    expect(operationAccess(BUCHE, [endless], "public", LATER, "2036-01-02")).toBe("orderable");
+    expect(operationAccess(BUCHE, [endless], "public", OPEN_NOW, "2026-12-19")).toMatchObject({
+      reason: "day_outside",
+    });
+  });
+});

@@ -74,13 +74,14 @@ export class CartFulfillmentDays {
   /**
    * Le plus petit dernier jour de retrait des opérations du panier — lu dans
    * `ShopCatalogueView.operations`. Une opération que le catalogue ne sert plus
-   * ne borne rien ici : le serveur, lui, la refusera en le disant.
+   * ne borne rien ici, une opération sans fin non plus : le serveur, lui, la refusera en le disant.
    */
   private readonly lastDay = computed(() => {
     const days = this.operationItems().flatMap((item) => {
       const key = item.operation?.key;
       const operation = key === undefined ? null : this.catalogue.operationOf(key);
-      return operation === null ? [] : [operation.pickupUntil];
+      const last = operation?.pickupUntil ?? null;
+      return last === null ? [] : [last];
     });
     // Des jours `AAAA-MM-JJ` se comparent comme des chaînes.
     return days.length === 0 ? null : days.reduce((a, b) => (b < a ? b : a));

@@ -29,10 +29,10 @@ export interface ShownOperation {
   readonly state: "announced" | "open" | "closed";
   /** L'ouverture de la commande — l'annonce quand le référentiel n'en fixe pas. */
   readonly orderFrom: Date;
-  readonly orderUntil: Date;
+  readonly orderUntil: Date | null;
   /** Jours `AAAA-MM-JJ`. */
   readonly pickupFrom: string;
-  readonly pickupUntil: string;
+  readonly pickupUntil: string | null;
 }
 
 /**
