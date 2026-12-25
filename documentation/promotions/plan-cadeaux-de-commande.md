@@ -12,14 +12,15 @@ L'équipe crée une **offre cadeau** : quel article, pour qui, sur quelle opéra
 pour combien de commandes. Le système compte. La prochaine fois, on en crée une
 autre, sans développement.
 
-| Champ    | Pour la galette                         |
-| -------- | --------------------------------------- |
-| Article  | le cidre, l'article normal du catalogue |
-| Combien  | **une bouteille par galette**           |
-| Seuil    | les 500 premières **commandes**         |
-| Pour qui | les particuliers, commande en ligne     |
-| Sur quoi | les articles de l'opération galette     |
-| Dates    | dès l'ouverture, sans fin               |
+| Champ              | Pour la galette                         |
+| ------------------ | --------------------------------------- |
+| Article            | le cidre, l'article normal du catalogue |
+| Combien            | **une bouteille par galette**           |
+| Seuil              | les 500 premières **commandes**         |
+| Maximum de cadeaux | facultatif : aucun pour la galette      |
+| Pour qui           | les particuliers, commande en ligne     |
+| Sur quoi           | les articles de l'opération galette     |
+| Dates              | dès l'ouverture, sans fin               |
 
 **Tant que le seuil n'est pas passé, l'article s'ajoute tout seul à la commande, prix
 offert** (Hugo, 2026-12-25). Il n'y a pas de fiche « Cidre offert » : c'est le cidre du
@@ -39,7 +40,9 @@ flowchart LR
 Le seuil passé, l'offre disparaît de la boutique.
 
 ⚠️ **Le seuil compte des commandes, pas des bouteilles** : 500 commandes de deux
-galettes font 1 000 bouteilles. L'équipe lit les deux nombres.
+galettes font 1 000 bouteilles. L'équipe lit les deux nombres,
+et peut poser un **maximum de cadeaux** (réglage facultatif, Hugo, 2026-12-25). Le premier
+des deux atteint ferme l'offre.
 
 ## Décidé par Hugo (2026-12-25)
 
@@ -73,7 +76,7 @@ sont pas concernés. Le ranger à un poste du fournil qui ne fabrique pas
 
 - **C1 — Un contexte à part, `lafoliecoffee/order-gifts/`**, qui tient les offres et
   leur compte.
-- **C2 — L'agrégat `GiftOffer`** : article, seuil en commandes, clientèle, opération,
+- **C2 — L'agrégat `GiftOffer`** : article, seuil en commandes, maximum de cadeaux facultatif, clientèle, opération,
   début, fin facultative, pause, archivage, et la règle de quantité : `per_item` (une
   pièce par article éligible, la galette) ou `per_order` (une par commande). L'article
   et la règle ne changent plus une fois l'offre engagée ; le seuil ne descend pas sous
@@ -86,6 +89,11 @@ sont pas concernés. Le ranger à un poste du fournil qui ne fabrique pas
 - **C4 — Le compte** est le nombre de commandes non `cancelled` qui portent une ligne de
   cette offre. Une annulation libère donc d'elle-même, quel que
   soit son chemin.
+- **C4 bis — Le maximum de cadeaux**, `max_gifts`, facultatif (`NULL` : aucun), compte les
+  pièces offertes des mêmes commandes, sous le même verrou. Une commande qui le
+  dépasserait reçoit ce qui reste ; s'il ne reste rien, l'offre est épuisée. Une
+  modification qui ajoute des galettes est bornée de même. Comme le seuil, il ne descend
+  pas sous l'engagé (409).
 - **C5 — À la composition**, la ligne s'ajoute **après** les prix, les promotions, les
   minimums, l'heure limite, les opérations datées et la limite aux articles d'une
   opération : ces gardes jugent ce que le client a demandé. Le stock du jour même ne la
