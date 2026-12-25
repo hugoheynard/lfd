@@ -15,6 +15,7 @@ import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js
 import { OutboxRelayTrigger } from "../src/platform/outbox/outbox-relay-trigger.js";
 import { anActiveFiche, relayAll, SILENT_TRIGGER, type Fiche } from "./catalog-facts-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { lightPublicShelf } from "./public-shelf-switch.js";
 
 const stubAdminVerifier = {
   verify: (token: string): Promise<{ subject: string; scopes: string[] }> =>
@@ -137,7 +138,7 @@ describe("GET /shop/featured — Workers Cache", () => {
   });
 
   it("drapeau allumé : public 30 s, étiqueté rayon-public — avec ou sans jeton", async () => {
-    publicShelf.enabled = true;
+    lightPublicShelf(ctx, publicShelf);
 
     const anonymous = await ctx.http().get("/shop/featured?audience=pro").expect(200);
     const withToken = await staff().get("/shop/featured?audience=pro").expect(200);
@@ -149,7 +150,7 @@ describe("GET /shop/featured — Workers Cache", () => {
   });
 
   it("drapeau allumé, un refus 400 reste privé", async () => {
-    publicShelf.enabled = true;
+    lightPublicShelf(ctx, publicShelf);
 
     const response = await ctx.http().get("/shop/featured?audience=public").expect(400);
 
