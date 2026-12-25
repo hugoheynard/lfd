@@ -97,6 +97,11 @@ function departed(quantity: number, unit: OrderSaleUnit): string {
   return `${saleQuantityLabel(quantity, unit)} parti${plural(quantity, unit)}`;
 }
 
+/** « 3 en cadeau » : la part d'une offre cadeau, que « 1 offert » — un geste — ne dit pas. */
+function giftedParts(offered: number | undefined): readonly string[] {
+  return offered === undefined || offered === 0 ? [] : [`${String(offered)} en cadeau`];
+}
+
 /**
  * « 50 partis : 30 au prix normal, 10 offerts, 10 à −50 % » : le découpage
  * que sert l'aperçu ; `null` sans geste.
@@ -112,6 +117,7 @@ export function departedSentence(figures: DeliveredReviewNoteLineFiguresView): s
       ? []
       : [`${saleQuantityLabel(orderPriceQuantity, saleUnit)} au prix normal`]),
     ...gestures.map((gesture) => gestureLabel(gesture, saleUnit)),
+    ...giftedParts(figures.offeredQuantity),
   ];
   return `${departed(figures.deliveredQuantity, saleUnit)} : ${parts.join(', ')}`;
 }
@@ -126,9 +132,10 @@ export function inPlaceSentence(
 ): string | null {
   return gestures.length === 0
     ? null
-    : `${departed(article.handedOver, article.saleUnit)}, dont ${gestures
-        .map((gesture) => gestureLabel(gesture, article.saleUnit))
-        .join(', ')}`;
+    : `${departed(article.handedOver, article.saleUnit)}, dont ${[
+        ...gestures.map((gesture) => gestureLabel(gesture, article.saleUnit)),
+        ...giftedParts(article.handedOverOffered),
+      ].join(', ')}`;
 }
 
 /** Ce que l'aperçu chiffre de ce geste, reconnu à ce qu'il dit ; `null` s'il ne l'a pas encore chiffré. */

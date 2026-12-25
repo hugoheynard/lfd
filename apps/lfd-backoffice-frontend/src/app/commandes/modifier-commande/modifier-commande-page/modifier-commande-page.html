@@ -90,6 +90,16 @@
                 </ul>
               }
 
+              @if (gifts().length > 0) {
+                <fold-callout appearance="inset" variant="info" data-order-gift>
+                  Offert avec la commande :
+                  @for (gift of gifts(); track gift.sku; let last = $last) {
+                    {{ gift.text }}{{ last ? '.' : ', ' }}
+                  }
+                  Le devis recalcule sa quantité ; ce qu’on ajoute ici se paie.
+                </fold-callout>
+              }
+
               <!-- Plan A2 : après l'arrêt, l'acheminement, la date et la note sont
                    verrouillés ; le serveur refuse de toute façon leur changement. -->
               <fieldset class="mc-locked" [disabled]="quantitiesOnly() !== null">

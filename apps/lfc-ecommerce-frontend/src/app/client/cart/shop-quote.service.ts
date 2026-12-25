@@ -334,12 +334,15 @@ export class ShopQuote {
   }
 
   /**
-   * Retire la ligne offerte du décompte affiché : la passation vient de dire
+   * Retire le cadeau du décompte affiché : la passation vient de dire
    * qu'elle ne tient plus. À 0 €, elle n'entre dans aucun montant — rien
    * d'autre ne bouge.
    */
   dropGift(): void {
-    this.view.update((view) => ({ ...view, lines: withoutGifts(view.lines) }));
+    this.view.update(({ gifts: _gifts, ...view }) => ({
+      ...view,
+      lines: withoutGifts(view.lines),
+    }));
   }
 
   constructor() {

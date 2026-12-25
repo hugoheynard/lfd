@@ -10,7 +10,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { orderOfferNatureLabel, type AdminOrderView } from '@lfd/contracts';
-import { OrderDetail, OrderDetailHead, type OrderSupplementOf } from '@lfd/b2b-ui/order';
+import {
+  linesWithGiftsOf,
+  OrderDetail,
+  OrderDetailHead,
+  type OrderSupplementOf,
+  paidLinesOf,
+} from '@lfd/b2b-ui/order';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -161,10 +167,16 @@ export class OrderViewComponent {
     limitOverrideBadges(this.order()?.itemLimitOverrides),
   );
 
+  /** Les lignes de la commande, le cadeau compris : ce que les cartes nomment. */
+  protected readonly lines = computed(() => {
+    const order = this.order();
+    return order === null ? [] : linesWithGiftsOf(order);
+  });
+
   /** La colonne « Parti » d'un départ décidé ; `null` — pas de colonne — sinon. */
   protected readonly departed = computed(() => {
     const order = this.order();
-    return order === null ? null : departedCells(order.shortfall, order.lines);
+    return order === null ? null : departedCells(order.shortfall, this.lines());
   });
 
   /** Les modifications et l'annulation, nommées, après la prise. */
@@ -209,13 +221,13 @@ export class OrderViewComponent {
    * Ouvre « pourquoi ce prix » dans un panneau latéral, au-dessus de la page.
    *
    * Il se dépliait sous l'historique, hors de vue au moment du clic (Hugo,
-   * 2026-10-12). Le SKU identifie la ligne : une commande ne porte jamais deux
-   * lignes du même article (la passation les fusionne). Le panneau se referme
+   * 2026-10-12). Le SKU identifie la ligne PAYÉE : la passation fusionne celles du
+   * même article, et un cadeau n'a pas de prix à expliquer. Le panneau se referme
    * seul — croix d'en-tête, croix du chemin, Échap.
    */
   protected explain(sku: string): void {
     const order = this.order();
-    const line = order?.lines.find((candidate) => candidate.sku === sku);
+    const line = paidLinesOf(order?.lines ?? []).find((candidate) => candidate.sku === sku);
     if (order === null || line === undefined) {
       return;
     }

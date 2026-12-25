@@ -5,6 +5,7 @@ import { fill } from '../copy/client-copy.service';
 import type { RevisionRefusalCopy } from '../copy/screens/orders.copy';
 import { formatCents } from '../format-money';
 import { unitPriceLabel } from '../mes-factures/invoice-format';
+import { withoutGifts } from '../shop/gift-lines';
 import { quantityLabel } from '../shop/sale-unit';
 
 /** Un prix unitaire dit : TTC pour un particulier, HT sinon ; au kilo pour une ligne au poids. */
@@ -34,8 +35,10 @@ export function refusalsBySku(
   const push = (sku: string, text: string): void => {
     said.set(sku, [...(said.get(sku) ?? []), text]);
   };
-  const units = new Map(quote.lines.map((line) => [line.sku, line.saleUnit] as const));
-  for (const line of quote.lines) {
+  // Un cadeau n'est jamais refusé : son article peut être payé à côté.
+  const lines = withoutGifts(quote.lines);
+  const units = new Map(lines.map((line) => [line.sku, line.saleUnit] as const));
+  for (const line of lines) {
     const refusal = line.refusal;
     if (refusal === null) {
       continue;

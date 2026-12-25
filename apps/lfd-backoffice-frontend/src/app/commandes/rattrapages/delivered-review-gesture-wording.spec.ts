@@ -118,6 +118,13 @@ describe('les mots des gestes commerciaux', () => {
     );
   });
 
+  it('dit la part d’une offre cadeau à côté des gestes, sans la confondre avec eux', () => {
+    expect(departedSentence({ ...FIGURES, offeredQuantity: 3 })).toMatch(/, 3 en cadeau$/u);
+    expect(
+      inPlaceSentence({ ...ARTICLES[1]!, handedOverOffered: 3 }, [{ ...offered, ...reason }]),
+    ).toBe('50 partis, dont 10 offerts, 3 en cadeau');
+  });
+
   it('nomme la commande à ramener et ses articles', () => {
     expect(movableOrderSentence(ORDER, ARTICLES)).toBe(
       '50 × Pain sandwich en geste commercial sur ORD-788',

@@ -172,6 +172,8 @@ describe('l’envoi des gestes du bon', () => {
     expect(offerKept({ ...once, delivered: 14 }).gestures.map(({ quantity }) => quantity)).toEqual([
       10, 10, 14,
     ]);
+    // Un geste ne porte pas sur les pièces d'une offre cadeau.
+    expect(offerKept(kept, 3).gestures[2]).toMatchObject({ quantity: 9, mode: 'offered' });
   });
 });
 

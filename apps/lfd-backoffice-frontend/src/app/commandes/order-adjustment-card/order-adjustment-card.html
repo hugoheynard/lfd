@@ -114,7 +114,7 @@
                 <span>{{ correction.reason }}</span>
                 @if (correction.articles?.length) {
                   <ul class="oac-list" aria-label="Articles corrigés" data-correction-articles>
-                    @for (article of correction.articles; track article.sku) {
+                    @for (article of correction.articles; track articleKeyOf(article)) {
                       <li>{{ correctedArticleLabel(article) }}</li>
                     }
                   </ul>

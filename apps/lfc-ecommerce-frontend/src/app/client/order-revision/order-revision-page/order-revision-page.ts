@@ -15,6 +15,7 @@ import type {
   CardComplementPaymentView,
   CustomerOrderDetailView,
   OrderRevisedResponse,
+  OrderRevisionQuoteView,
 } from '@lfd/contracts';
 import { instantToLocal } from '@lfd/contracts';
 // Par le sous-chemin sans zod, comme la passation (`ClientOrders`).
@@ -44,7 +45,7 @@ import { formatCents } from '../../format-money';
 import { serviceDayLabel } from '../../format-day';
 import { ClientBannerOutlet } from '../../nav/client-banner';
 import { ClientBannerBlock } from '../../nav/client-banner-block/client-banner-block';
-import { giftsIn } from '../../shop/gift-lines';
+import { orderGiftsOf, withoutGifts } from '../../shop/gift-lines';
 import { OrderDoors } from '../../shop/order-doors';
 import { ServicePoints } from '../../shop/pickup-points.store';
 import { ShopCatalogue } from '../../shop/shop-catalogue.store';
@@ -282,16 +283,15 @@ export class OrderRevisionPage {
     return state.kind === 'ready' ? contentOf(this.draft(), state.order) : null;
   });
 
-  /** Les articles de la boutique, à ajouter — au poids, avec leur pas et leur minimum (P5). */
+  /**
+   * Les articles de la boutique, à ajouter — au poids, avec leur pas et leur minimum (P5).
+   * Celui que la commande offre aussi : en acheter n'est pas toucher au cadeau.
+   */
   protected readonly addable = computed<readonly FoldSelectOption<AddedArticle>[]>(() =>
-    this.catalogue
-      .items()
-      // L'article offert n'a qu'une ligne : le serveur ignorerait celle-ci.
-      .filter((item) => item.sku !== this.placedGift()?.sku)
-      .map((item) => ({
-        value: addedArticleOf(item),
-        label: item.name,
-      })),
+    this.catalogue.items().map((item) => ({
+      value: addedArticleOf(item),
+      label: item.name,
+    })),
   );
 
   /** Le catalogue par SKU : le pas et le minimum d'une ligne au poids se lisent là. */
@@ -299,10 +299,15 @@ export class OrderRevisionPage {
     () => new Map(this.catalogue.items().map((item) => [item.sku, item] as const)),
   );
 
-  /** Le devis rendu, par SKU : le prix et le total de chaque ligne. */
+  /**
+   * Le devis rendu, par SKU : le prix et le total de chaque ligne PAYÉE. La ligne
+   * offerte du même article, à 0 €, prendrait sa place.
+   */
   private readonly quotedLines = computed(() => {
     const quote = this.quote();
-    return new Map(quote.kind === 'ready' ? quote.quote.lines.map((l) => [l.sku, l]) : []);
+    return new Map(
+      quote.kind === 'ready' ? withoutGifts(quote.quote.lines).map((l) => [l.sku, l]) : [],
+    );
   });
 
   /** Les refus du devis par SKU — prix qui changerait, article retiré, remise perdue (§ 10.4). */
@@ -331,7 +336,7 @@ export class OrderRevisionPage {
   /** La ligne offerte de la commande, telle qu'elle était. */
   private readonly placedGift = computed(() => {
     const state = this.state();
-    return state.kind === 'ready' ? (giftsIn(state.order.lines)[0] ?? null) : null;
+    return state.kind === 'ready' ? (orderGiftsOf(state.order)[0] ?? null) : null;
   });
 
   /**
@@ -344,19 +349,32 @@ export class OrderRevisionPage {
     if (placed === null) {
       return null;
     }
-    switch (this.quote().kind) {
+    const quote = this.quote();
+    switch (quote.kind) {
       case 'loading':
         return { name: placed.productName, quantity: null };
       case 'ready': {
-        const quoted = this.quotedLines().get(placed.sku);
-        return quoted === undefined
-          ? null
-          : { name: placed.productName, quantity: quoted.quantity };
+        const quantity = this.quotedGiftQuantity(quote.quote, placed.sku);
+        return quantity === null ? null : { name: placed.productName, quantity };
       }
       default:
         return { name: placed.productName, quantity: placed.quantity };
     }
   });
+
+  /**
+   * Les pièces offertes du devis, ou `null`. Un serveur qui ne marque pas encore le
+   * cadeau le rend en ligne ordinaire : elle se reconnaît à son article, que le
+   * brouillon ne demande pas.
+   */
+  private quotedGiftQuantity(quote: OrderRevisionQuoteView, sku: string): number | null {
+    const [offered] = orderGiftsOf(quote);
+    if (offered !== undefined) {
+      return offered.quantity;
+    }
+    const bought = this.draft().lines.some((line) => line.sku === sku);
+    return bought ? null : (this.quotedLines().get(sku)?.quantity ?? null);
+  }
 
   /** Le retrait ou la livraison retenus, dits ; `null` sans choix reconstitué. */
   protected readonly service = computed(() => {

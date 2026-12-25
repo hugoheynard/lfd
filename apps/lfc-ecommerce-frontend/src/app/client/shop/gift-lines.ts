@@ -16,3 +16,34 @@ export function withoutGifts<T extends MaybeGift>(lines: readonly T[]): readonly
 export function giftsIn<T extends MaybeGift>(lines: readonly T[]): readonly T[] {
   return lines.filter((line) => line.gift === true);
 }
+
+/** Un cadeau de devis : l'article et ses pièces. */
+interface QuotedGift {
+  readonly sku: string;
+  readonly quantity: number;
+}
+
+/** Un cadeau de commande, nommé. */
+interface OrderedGift extends QuotedGift {
+  readonly productName: string;
+}
+
+/**
+ * **Le cadeau d'un devis de panier** (`documentation/promotions/plan-une-seule-bouteille.md`,
+ * U4). `gifts` et la ligne marquée disent les MÊMES pièces : l'un ou l'autre, jamais
+ * les deux. La ligne ne se lit que faute de `gifts`, d'un serveur qui ne le sert pas.
+ */
+export function quotedGiftsOf(quote: {
+  readonly lines: readonly (QuotedGift & MaybeGift)[];
+  readonly gifts?: readonly QuotedGift[] | undefined;
+}): readonly QuotedGift[] {
+  return quote.gifts ?? giftsIn(quote.lines);
+}
+
+/** Le cadeau d'une commande ou de son devis de modification — cf. {@link quotedGiftsOf}. */
+export function orderGiftsOf(order: {
+  readonly lines: readonly (OrderedGift & MaybeGift)[];
+  readonly gifts?: readonly OrderedGift[] | undefined;
+}): readonly OrderedGift[] {
+  return order.gifts ?? giftsIn(order.lines);
+}

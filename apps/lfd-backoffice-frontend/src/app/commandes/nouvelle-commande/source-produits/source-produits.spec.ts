@@ -4,6 +4,7 @@ import type { CustomerShelfPriceView, CustomerShelfPricesView } from '@lfd/backo
 import { formatCents, formatMillicents } from '@lfd/b2b-ui/order';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { adminOrder } from '../../__tests__/admin-order-fixture';
 import { CartStore } from '../cart.store';
 import { SourceProduits, type ProposedLine } from './source-produits';
 
@@ -143,5 +144,38 @@ describe('la liste de la saisie au prix du client (plan liste au prix du client,
     fixture.detectChanges();
     expect(rowOf(fixture, 'Baguette').textContent).toContain(formatMillicents(70_000));
     expect(addButtonOf(rowOf(fixture, 'Absente'))).toBeNull();
+  });
+
+  it('« Ses commandes » ne reprend pas le cadeau, même du même article qu’un achat', () => {
+    const paid = {
+      sku: 'BAG',
+      productName: 'Baguette',
+      unitPriceMillicents: 95_000,
+      vatRate: 5.5,
+      quantity: 2,
+      saleUnit: 'piece' as const,
+      lineTotalCents: 190,
+      unitPriceTtcCents: null,
+      lineTotalTtcCents: null,
+      pricing: null,
+      allergens: null,
+    };
+    const { fixture } = mount(null);
+    fixture.componentRef.setInput(
+      'order',
+      adminOrder({
+        lines: [
+          paid,
+          { ...paid, unitPriceMillicents: 0, quantity: 3, lineTotalCents: 0, gift: true },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+    expect(
+      fixture.componentInstance['addableOrderLines']().map((line) => [
+        line.product.id,
+        line.quantity,
+      ]),
+    ).toEqual([['BAG', 2]]);
   });
 });

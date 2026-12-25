@@ -9,6 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { offeredShareLabel } from '@lfd/b2b-ui/order';
 import type {
   CatalogItemView,
   DeliveredReviewNoteLineFiguresView,
@@ -44,6 +45,10 @@ import {
 import { DeliveredReviewGestures } from '../delivered-review-gestures/delivered-review-gestures';
 import { DeliveredReviewReplacement } from '../delivered-review-replacement/delivered-review-replacement';
 
+function shareLabel(offered: number | undefined): string | null {
+  return offered === undefined ? null : offeredShareLabel(offered);
+}
+
 /**
  * **Une ligne commandée** de « Revoir le bon remis » (SPEC § 4, « Ligne
  * commandée ») : l'article et son prix, le commandé, le parti en − / +
@@ -55,7 +60,8 @@ import { DeliveredReviewReplacement } from '../delivered-review-replacement/deli
  * ou non ; reprise, la ligne dit dessous combien sont remplacés — le compte
  * du serveur, jamais une soustraction de l'écran. Quand une commande de geste
  * ramenée lui rend ses articles, « Parti » est celui du serveur et ne se saisit
- * pas.
+ * pas. Un article payé ET offert tient sur une ligne : ses quantités comptent tout,
+ * et disent « dont 3 offerts ».
  */
 @Component({
   selector: 'app-delivered-review-line',
@@ -112,6 +118,17 @@ export class DeliveredReviewLine {
   protected readonly delivered = computed(() => {
     const broughtBack = this.broughtBack();
     return broughtBack === null ? this.row().delivered : broughtBack.delivered;
+  });
+  /** « dont 3 offerts », sous le commandé d'un article payé ET offert ; `null` pour tout autre. */
+  protected readonly orderedOffered = computed(() => shareLabel(this.article().orderedOffered));
+  /** La part offerte du parti : celle de l'aperçu, celle du bon avant lui — jamais déduite ici. */
+  protected readonly departedOffered = computed(() => {
+    const figures = this.figures();
+    return figures === null
+      ? this.quantityChanged()
+        ? null
+        : shareLabel(this.article().handedOverOffered)
+      : shareLabel(figures.offeredQuantity);
   });
   protected readonly quantityChanged = computed(
     () => this.broughtBack() !== null || this.row().delivered !== this.article().handedOver,

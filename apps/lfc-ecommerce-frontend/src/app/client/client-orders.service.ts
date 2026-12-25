@@ -44,7 +44,7 @@ import { payerIsInHouse } from '../account/settles-on-account';
 import { OrderContextStore, type ServiceChoice } from './order-context.store';
 import { OrderAdmissionStore } from './shop/order-admission.store';
 import { ShelfStockToday } from './shop/shelf-stock-today.store';
-import { giftsIn } from './shop/gift-lines';
+import { quotedGiftsOf } from './shop/gift-lines';
 import { ServicePoints } from './shop/pickup-points.store';
 import { ShopCatalogue } from './shop/shop-catalogue.store';
 import { clearLocal, isRecord, readLocal, readNumber, readString, writeLocal } from './local-store';
@@ -1007,7 +1007,7 @@ export class ClientOrders {
    * un cadeau ; injoignable, le refus se dit avec la phrase du serveur.
    */
   private async giftRanOut(error: unknown, seen: ShopQuoteView): Promise<boolean> {
-    if (!isConflict(error) || giftsIn(seen.lines).length === 0) {
+    if (!isConflict(error) || quotedGiftsOf(seen).length === 0) {
       return false;
     }
     const contracts = await import('@lfd/contracts').catch(() => null);

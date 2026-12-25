@@ -510,4 +510,70 @@ describe('modifier une commande depuis le back-office', () => {
       expect(el.querySelector<HTMLFieldSetElement>('fieldset.mc-locked')?.disabled).toBe(false);
     });
   });
+
+  describe('le même article payé et offert', () => {
+    const gift = {
+      sku: 'BAG',
+      productName: 'Baguette',
+      quantity: 3,
+      vatRate: 5.5,
+      allergens: null,
+      unitValueMillicents: 95_000,
+      unitValueTtcCents: null,
+    };
+    const GIFTED = {
+      ...ORDER,
+      lines: [
+        ...ORDER.lines,
+        { ...ORDER.lines[0], unitPriceMillicents: 0, quantity: 3, gift: true },
+      ],
+      gifts: [gift],
+    };
+    const giftSaid = (fixture: ComponentFixture<ModifierCommandePage>): string =>
+      ((fixture.nativeElement as HTMLElement).querySelector('[data-order-gift]')?.textContent ?? '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+
+    it('le back-office ne renvoie pas le cadeau comme un achat', async () => {
+      const { page, fixture, quoteRevision, revise } = await mount(undefined, GIFTED);
+      expect((fixture.nativeElement as HTMLElement).querySelectorAll('.mc-line')).toHaveLength(1);
+      expect(giftSaid(fixture)).toContain('3 × Baguette');
+
+      await page['askQuote']();
+      await page['validate']();
+      const bought = [{ sku: 'BAG', quantity: 12 }];
+      expect(quoteRevision).toHaveBeenCalledWith(
+        'ord_1',
+        expect.objectContaining({ lines: bought }),
+      );
+      expect(revise).toHaveBeenCalledWith('ord_1', expect.objectContaining({ lines: bought }));
+    });
+
+    it('le devis dit le nouveau cadeau, ou qu’il n’y en a plus', async () => {
+      const { page, fixture } = await mount(undefined, GIFTED);
+      quoted = { ...QUOTE, gifts: [{ ...gift, quantity: 4 }] };
+      await page['askQuote']();
+      fixture.detectChanges();
+      expect(giftSaid(fixture)).toContain('4 × Baguette');
+
+      quoted = QUOTE;
+      await page['askQuote']();
+      fixture.detectChanges();
+      expect(giftSaid(fixture)).toBe('');
+    });
+
+    it('après l’arrêt du plan, le cadeau n’est pas un article retiré', async () => {
+      const { page } = await mount(undefined, {
+        ...GIFTED,
+        lines: [...GIFTED.lines, { ...ORDER.lines[0], sku: 'CID', gift: true }],
+        revisability: { revisable: true, quantitiesOnly: 'Les quantités seulement.' },
+      });
+      expect(page['blockers']()).toEqual([]);
+    });
+
+    it('sans cadeau, l’écran n’en parle pas', async () => {
+      const { fixture } = await mount();
+      expect(giftSaid(fixture)).toBe('');
+    });
+  });
 });

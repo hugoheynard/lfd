@@ -49,6 +49,32 @@ const TICKETED: CustomerOrderView = {
   ttcByRate: [{ rate: 5.5, htCents: 1_137, vatCents: 63, ttcCents: 1_200 }],
 };
 
+/** Le même article payé ET offert : 2 croissants payés, 3 offerts, servis des deux façons. */
+const SAME_ARTICLE: CustomerOrderView = {
+  ...TICKETED,
+  lines: [
+    ...TICKETED.lines.filter((line) => line.gift !== true),
+    { ...CIDER_LINE, sku: 'VIE-001', productName: 'Croissant', quantity: 3 },
+  ],
+  gifts: [
+    {
+      sku: 'VIE-001',
+      productName: 'Croissant',
+      quantity: 3,
+      vatRate: 5.5,
+      allergens: null,
+      unitValueMillicents: 568_500,
+      unitValueTtcCents: 600,
+    },
+  ],
+};
+
+/** La même, d'un serveur qui ne sert plus la ligne marquée. */
+const APART_ONLY: CustomerOrderView = {
+  ...SAME_ARTICLE,
+  lines: SAME_ARTICLE.lines.filter((line) => line.gift !== true),
+};
+
 const rowOf = (order: CustomerOrderView): HistoryOrder =>
   historyRowOf(order, '', { ...FR.orders, pickup: 'Retrait', delivery: 'Coursier' });
 
@@ -110,6 +136,26 @@ describe('une commande relue avec un cadeau', () => {
     );
     expect(ticketOf({ ...TICKETED, lines })).not.toBeNull();
   });
+
+  it.each([
+    ['avec la ligne marquée', SAME_ARTICLE],
+    ['sans elle', APART_ONLY],
+  ])(
+    'le même article payé et offert, %s : deux lignes, le cadeau une seule fois',
+    (_name, order) => {
+      const row = rowOf(order);
+      expect(row.pieces).toBe(2);
+      expect(row.gifts).toEqual([{ name: 'Croissant', quantity: 3 }]);
+
+      const ticket = ticketOf(order);
+      const rows = ticket === null ? [] : ticketRowsOf(ticket, FR.orders);
+      expect(rows.filter((one) => one.label.includes('Croissant'))).toEqual([
+        expect.objectContaining({ label: expect.stringContaining('2 × Croissant') as string }),
+        { label: '3 × Croissant', value: 'Offert' },
+      ]);
+      expect(ticket?.articlesCents).toBe(1_200);
+    },
+  );
 
   it('le détail le dit une fois : au ticket, ou dans les faits sans ticket', () => {
     const bare = detail(rowOf(GIFTED));

@@ -79,7 +79,7 @@ import {
   gestureOutcomeOf,
   type GestureOutcome,
 } from '../gesture-outcome';
-import type { HandedOverNote } from '../handed-over-note';
+import { withOfferedShares, type HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
 import { KeyedPreview } from '../keyed-preview';
 import { ReviewGestureSession } from '../review-gesture-session';
@@ -388,7 +388,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     try {
       const orderId = this.data().orderId;
       const [note, state] = await Promise.all([this.notes.read(orderId), this.api.state(orderId)]);
-      this.note.set(note);
+      this.note.set(withOfferedShares(note, state.lines));
       this.gestures.context.set(state);
       this.rows.set(initialRows(note.articles, state));
     } catch (caught) {

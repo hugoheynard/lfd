@@ -1,5 +1,5 @@
 import type { AdminOrderShortfall, OrderLineView, PackingAbandonedLine } from '@lfd/contracts';
-import type { DepartedCell } from '@lfd/b2b-ui/order';
+import { articleKeyOf, mixedSkusOf, type DepartedCell } from '@lfd/b2b-ui/order';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 /**
@@ -39,10 +39,14 @@ export function abandonedSentence(line: PackingAbandonedLine): string {
  * reste quand une part est restée. Un article de la commande absent de
  * `departing` n'est pas parti. `null` — pas de colonne — sans décision, ou
  * quand le serveur ne sert pas encore ce qui part.
+ *
+ * Un article payé ET offert a deux cases, à la clé de `articleKeyOf` : les payées
+ * partent d'abord, ce qui manque manque aux offertes
+ * (`documentation/promotions/plan-une-seule-bouteille.md`, U5).
  */
 export function departedCells(
   shortfall: AdminOrderShortfall | null,
-  lines: readonly Pick<OrderLineView, 'sku' | 'quantity' | 'saleUnit'>[],
+  lines: readonly Pick<OrderLineView, 'sku' | 'quantity' | 'saleUnit' | 'gift'>[],
 ): ReadonlyMap<string, DepartedCell> | null {
   const departing = shortfall?.decision?.departing;
   if (departing === undefined) {
@@ -52,19 +56,25 @@ export function departedCells(
   for (const line of departing) {
     departed.set(line.sku, (departed.get(line.sku) ?? 0) + line.quantity);
   }
-  const ordered = new Map<string, Pick<OrderLineView, 'quantity' | 'saleUnit'>>();
-  for (const line of lines) {
-    const seen = ordered.get(line.sku);
-    ordered.set(line.sku, {
+  const mixed = mixedSkusOf(lines);
+  const ordered = new Map<string, Pick<OrderLineView, 'sku' | 'quantity' | 'saleUnit'>>();
+  // Les payées d'abord : elles se servent les premières sur ce qui est parti.
+  for (const line of [...lines].sort((a, b) => Number(a.gift === true) - Number(b.gift === true))) {
+    const key = mixed.has(line.sku) ? articleKeyOf(line) : line.sku;
+    const seen = ordered.get(key);
+    ordered.set(key, {
+      sku: line.sku,
       quantity: (seen?.quantity ?? 0) + line.quantity,
       saleUnit: seen?.saleUnit ?? line.saleUnit,
     });
   }
   const cells = new Map<string, DepartedCell>();
-  for (const [sku, { quantity, saleUnit }] of ordered) {
-    const gone = departed.get(sku) ?? 0;
+  for (const [key, { sku, quantity, saleUnit }] of ordered) {
+    const available = departed.get(sku) ?? 0;
+    const gone = mixed.has(sku) ? Math.min(available, quantity) : available;
+    departed.set(sku, available - gone);
     const left = quantity - gone;
-    cells.set(sku, {
+    cells.set(key, {
       label: saleQuantityLabel(gone, saleUnit),
       remainder: left > 0 ? `${saleQuantityLabel(left, saleUnit)} en reliquat` : null,
     });

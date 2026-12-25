@@ -14,6 +14,24 @@ export function giftQuoteLine(quantity: number): ShopQuoteLineView {
   };
 }
 
+/** Un devis de croissants payés dont `gifts` autres sont offerts : le même article, deux fois. */
+export function quoteWithSameArticleOffered(quantity: number, gifts: number): ShopQuoteView {
+  const quote = quoteWithGifts(quantity, 0);
+  return {
+    ...quote,
+    lines: [...quote.lines, { ...giftQuoteLine(gifts), sku: 'VIE-001' }],
+    gifts: [
+      {
+        sku: 'VIE-001',
+        productName: 'Croissant',
+        quantity: gifts,
+        unitValueMillicents: 140_000,
+        unitValueTtcCents: 148,
+      },
+    ],
+  };
+}
+
 /** Un devis de croissants, avec `gifts` pièces offertes (aucune ligne à zéro). */
 export function quoteWithGifts(quantity: number, gifts: number): ShopQuoteView {
   return {

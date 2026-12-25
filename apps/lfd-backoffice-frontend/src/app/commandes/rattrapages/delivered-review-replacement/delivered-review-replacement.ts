@@ -227,7 +227,8 @@ export class DeliveredReviewReplacement {
 
   /** Les articles laissés au client deviennent un geste « offert » sur la ligne (Q4 du plan). */
   protected offerKept(): void {
-    this.rowChange.emit(offerKept);
+    const gifted = this.figures()?.offeredQuantity ?? this.article().handedOverOffered ?? 0;
+    this.rowChange.emit((row) => offerKept(row, gifted));
   }
 
   protected close(): void {

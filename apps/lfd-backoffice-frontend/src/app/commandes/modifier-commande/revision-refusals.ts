@@ -1,4 +1,4 @@
-import { formatCents, formatMillicents } from '@lfd/b2b-ui/order';
+import { formatCents, formatMillicents, paidLinesOf } from '@lfd/b2b-ui/order';
 import type { OrderRevisionQuoteView, OrderRevisionUnitPrice, OrderSaleUnit } from '@lfd/contracts';
 import { weightLabel } from '@lfd/money';
 
@@ -27,8 +27,10 @@ export function refusalsBySku(
   const push = (sku: string, text: string): void => {
     said.set(sku, [...(said.get(sku) ?? []), text]);
   };
-  const units = new Map(quote.lines.map((line) => [line.sku, line.saleUnit] as const));
-  for (const line of quote.lines) {
+  // Un cadeau n'est jamais refusé : son article peut être payé à côté.
+  const lines = paidLinesOf(quote.lines);
+  const units = new Map(lines.map((line) => [line.sku, line.saleUnit] as const));
+  for (const line of lines) {
     const refusal = line.refusal;
     if (refusal === null) {
       continue;

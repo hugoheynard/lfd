@@ -35,6 +35,7 @@ import { OrderContextStore } from '../../order-context.store';
 import { ClientCopyService, fill } from '../../copy/client-copy.service';
 import { VoucherChoice } from '../voucher-choice.service';
 import { SHOP_TIME_ZONE } from '../../shop-time-zone';
+import { withoutGifts } from '../../shop/gift-lines';
 import { ShopPriceBasis } from '../../shop/shop-price-basis.service';
 
 /**
@@ -152,7 +153,8 @@ export class CartSummary implements OnInit {
   protected readonly lineTotals = computed(
     () =>
       new Map(
-        this.totals().lines.map((line) => [
+        // Sans la ligne offerte : du même article, elle écraserait le payé à 0 €.
+        withoutGifts(this.totals().lines).map((line) => [
           line.sku,
           { ht: line.lineTotalCents, ttc: line.lineTotalTtcCents },
         ]),

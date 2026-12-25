@@ -9,6 +9,7 @@ import type {
 
 import { saleQuantityLabel } from '../catalog/sale-terms';
 import { formatCents, formatMillicents, orderHeaderTotal } from './order-format';
+import { articleKeyOf } from './order-gifts';
 import type { TotalRow } from './order-pricing';
 
 /** Points de base dans un pour cent. */
@@ -70,7 +71,7 @@ export function correctedArticleGestures(
 }
 
 /**
- * **Ce que la correction du livré EN VIGUEUR a changé**, par SKU : « 80
+ * **Ce que la correction du livré EN VIGUEUR a changé**, par `articleKeyOf` : « 80
  * commandés · 50 livrés » (« 1,25 kg commandés · 750 g livrés » au poids). Des
  * articles à geste commercial comptent livrés : « 50 commandés · 50 livrés,
  * dont 10 offerts, 10 à −50 % », « …, dont 50 en geste commercial, voir
@@ -89,7 +90,7 @@ export function correctedLineLabels(
     (current?.articles ?? []).map((article) => {
       const { delivered, mention } = correctedArticleGestures(article);
       return [
-        article.sku,
+        articleKeyOf(article),
         `${saleQuantityLabel(article.ordered, article.saleUnit)} commandés · ` +
           `${saleQuantityLabel(delivered, article.saleUnit)} livrés` +
           (mention === null ? '' : `, dont ${mention}`),

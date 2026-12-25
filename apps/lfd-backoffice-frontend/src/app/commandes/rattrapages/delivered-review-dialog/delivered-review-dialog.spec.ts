@@ -226,6 +226,15 @@ const STATE: DeliveredReviewStateView = {
   movableGestureOrders: [],
 };
 
+/** Le même aperçu, `offered` pièces offertes restant sur chaque article. */
+function withOfferedLeft(offered: number): DeliveredReviewPreviewView {
+  if (POSSIBLE.kind !== 'possible' || POSSIBLE.figures === undefined) {
+    return POSSIBLE;
+  }
+  const lines = POSSIBLE.figures.lines.map((line) => ({ ...line, offeredQuantity: offered }));
+  return { ...POSSIBLE, figures: { ...POSSIBLE.figures, lines } };
+}
+
 interface Setup {
   readonly state?: Partial<DeliveredReviewStateView>;
   readonly fourEyes?: boolean;
@@ -940,5 +949,35 @@ describe('DeliveredReviewDialog', () => {
       expect(page.querySelectorAll('[data-review-gesture-refused]')).toHaveLength(1);
       expect(text(page, '[data-review-simulation] [data-review-refused]')).toBe(message);
     });
+  });
+
+  it('le même article payé et offert : « 30 dont 3 offerts », puis la part de l’aperçu', async () => {
+    const { page, fixture, flush } = await render({
+      state: {
+        lines: [
+          {
+            sku: 'PAC-1',
+            productName: 'Pain au chocolat',
+            saleUnit: 'piece',
+            orderedQuantity: 30,
+            orderedOfferedQuantity: 3,
+            deliveredQuantity: 30,
+            offeredQuantity: 3,
+            unitPriceMillicents: 145_000,
+          },
+        ],
+      },
+      preview: () => Promise.resolve(withOfferedLeft(1)),
+    });
+    const line = (sku: string): string => `[data-review-line="${sku}"]`;
+    expect(text(page, `${line('PAC-1')} [data-review-ordered]`).trim()).toBe('30 dont 3 offerts');
+    expect(text(page, `${line('PAC-1')} [data-review-departed-offered]`)).toBe('dont 3 offerts');
+    // L'article seulement payé ne dit rien de plus.
+    expect(text(page, `${line('CRO-1')} [data-review-ordered]`).trim()).toBe('40');
+    expect(page.querySelector(`${line('CRO-1')} [data-review-departed-offered]`)).toBeNull();
+
+    await setDelivered(fixture, 1, 26);
+    await flush();
+    expect(text(page, `${line('PAC-1')} [data-review-departed-offered]`)).toBe('dont 1 offert');
   });
 });

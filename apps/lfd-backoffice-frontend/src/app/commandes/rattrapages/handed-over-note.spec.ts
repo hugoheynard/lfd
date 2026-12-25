@@ -2,7 +2,7 @@ import type { OrderLineView } from '@lfd/contracts';
 import type { AdminDeliveryNoteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { handedOverNoteOf } from './handed-over-note';
+import { handedOverNoteOf, withOfferedShares } from './handed-over-note';
 
 /**
  * Ce que les dialogues du livré pré-remplissent : chaque article de la
@@ -118,5 +118,41 @@ describe('handedOverNoteOf', () => {
       ],
     });
     expect(handedOverNoteOf([line()], [prepared, note()]).noteNumber).toBe('CMD-2026-0042-1');
+  });
+
+  it('un article payé et offert tient sur un article, qui dit sa part offerte', () => {
+    const read = handedOverNoteOf(
+      [line({ quantity: 2 }), line({ quantity: 3, gift: true })],
+      [note()],
+    );
+    expect(read.articles).toEqual([
+      {
+        sku: 'VIE-001-1',
+        productName: 'Croissant',
+        saleUnit: 'piece',
+        ordered: 5,
+        handedOver: 4,
+        orderedOffered: 3,
+      },
+    ]);
+
+    const served = withOfferedShares(read, [
+      {
+        sku: 'VIE-001-1',
+        productName: 'Croissant',
+        saleUnit: 'piece',
+        orderedQuantity: 5,
+        orderedOfferedQuantity: 3,
+        deliveredQuantity: 4,
+        offeredQuantity: 2,
+        unitPriceMillicents: 125_000,
+      },
+    ]);
+    expect(served.articles[0]).toMatchObject({ orderedOffered: 3, handedOverOffered: 2 });
+  });
+
+  it('un article seulement offert ne dit pas de part', () => {
+    const [article] = handedOverNoteOf([line({ gift: true })], [note()]).articles;
+    expect(article).not.toHaveProperty('orderedOffered');
   });
 });

@@ -27,7 +27,7 @@ import {
   type CatalogProduct,
   type CatalogShelf,
 } from '@lfd/b2b-ui/catalog';
-import { formatCents, formatMillicents, formatOrderDate } from '@lfd/b2b-ui/order';
+import { formatCents, formatMillicents, formatOrderDate, paidLinesOf } from '@lfd/b2b-ui/order';
 
 import type { CartStore } from '../cart.store';
 import { HistoriqueCommandes } from '../historique-commandes/historique-commandes';
@@ -215,12 +215,15 @@ export class SourceProduits {
     ),
   );
 
-  /** Les lignes de la commande choisie — avec LEURS quantités, c'est tout l'intérêt. */
+  /**
+   * Les lignes PAYÉES de la commande choisie — avec LEURS quantités, c'est tout
+   * l'intérêt. Son cadeau ne se reprend pas : ajouté, il deviendrait un achat.
+   */
   protected readonly orderLines = computed<readonly ProposedLine[]>(() => {
     const order = this.order();
     return order === null
       ? []
-      : order.lines.map((line) =>
+      : paidLinesOf(order.lines).map((line) =>
           fromOrderLine(line, this.bySku().get(line.sku), this.priceIndex()),
         );
   });

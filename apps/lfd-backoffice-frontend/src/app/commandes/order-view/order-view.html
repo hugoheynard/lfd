@@ -62,7 +62,7 @@
           @if (o.shortfall?.decision) {
             <app-order-departure-head
               [shortfall]="o.shortfall"
-              [lines]="o.lines"
+              [lines]="lines()"
               [backorder]="o.backorder ?? null"
             />
           }
@@ -139,7 +139,7 @@
             <app-order-shortfall-banner
               belowComposition
               [shortfall]="o.shortfall"
-              [lines]="o.lines"
+              [lines]="lines()"
               [settlement]="o.settlement"
               [increasePending]="o.cardIncrease !== null"
             />
@@ -148,7 +148,7 @@
               belowComposition
               [orderId]="o.id"
               [shortfall]="o.shortfall"
-              [lines]="o.lines"
+              [lines]="lines()"
               [settlement]="o.settlement"
               [increasePending]="o.cardIncrease !== null"
               (decided)="onShortfallDecided()"

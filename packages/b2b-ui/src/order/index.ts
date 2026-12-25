@@ -43,6 +43,14 @@ export {
   orderHeadAmounts,
 } from './order-corrections';
 export type { OrderHeadAmount } from './order-corrections';
+export {
+  articleKeyOf,
+  linesWithGiftsOf,
+  mixedSkusOf,
+  offeredShareLabel,
+  orderGiftsOf,
+  paidLinesOf,
+} from './order-gifts';
 export { entryPriceOf, orderTotalRows, priceStepLabels, wasFloored } from './order-pricing';
 export type { OrderTotalsSource, TotalRow } from './order-pricing';
 export { buildTimeline, canSettle, toTimelineNodes } from './order-timeline';

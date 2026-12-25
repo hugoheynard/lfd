@@ -1,5 +1,6 @@
 import { isExactWindow } from '@lfd/contracts';
 import {
+  articleKeyOf,
   formatCents,
   formatMillicents,
   formatOrderDate,
@@ -13,6 +14,8 @@ import { ORDER_REVISION_CHANGE } from '../../shared/journal/values/orders-values
 
 /** Une ligne de la composition remplacée, prête à lire. */
 export interface ReplacedLineRow {
+  /** Unique dans la version, même pour un article payé ET offert. */
+  readonly key: string;
   readonly sku: string;
   readonly name: string;
   /** Des pièces, ou des grammes au poids. */
@@ -21,6 +24,8 @@ export interface ReplacedLineRow {
   readonly quantityLabel: string;
   readonly unitPrice: string;
   readonly vat: string;
+  /** Les pièces offertes d'un article aussi payé : dites « offert », sans prix. */
+  readonly offered: boolean;
   readonly total: string;
 }
 
@@ -104,7 +109,8 @@ function replacedRowsOf(replaced: ReplacedCompositionView, basis: TotalsBasis): 
     route: routeOf(replaced),
     when: whenOf(replaced),
     note: replaced.note.trim() === '' ? null : replaced.note,
-    lines: replaced.lines.map((line) => ({
+    lines: replaced.lines.map((line, index) => ({
+      ...offeredMarkOf(replaced.lines, index),
       sku: line.sku,
       name: line.productName,
       quantity: line.quantity,
@@ -117,6 +123,24 @@ function replacedRowsOf(replaced: ReplacedCompositionView, basis: TotalsBasis): 
     // La composition remplacée est l'état « avant » : son total est celui de la base dite.
     total: `${formatCents(basis.label === 'HT' ? basis.before : replaced.totalCents)} ${basis.label}`,
   };
+}
+
+/**
+ * L'archive ne marque pas son cadeau : il se reconnaît à son article, déjà porté par une
+ * ligne payée, et à son prix nul — une commande n'a qu'une ligne payée par article. Un
+ * article SEULEMENT offert ne se distingue pas d'un article à 0 € : il se lit à son prix.
+ */
+function offeredMarkOf(
+  lines: ReplacedCompositionView['lines'],
+  index: number,
+): Pick<ReplacedLineRow, 'key' | 'offered'> {
+  const line = lines[index];
+  const offered =
+    line !== undefined &&
+    line.unitPriceMillicents === 0 &&
+    lines.slice(0, index).some((before) => before.sku === line.sku);
+  const sku = line?.sku ?? '';
+  return { key: articleKeyOf(offered ? { sku, gift: true } : { sku }), offered };
 }
 
 function routeOf(replaced: ReplacedCompositionView): string {
