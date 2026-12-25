@@ -66,8 +66,9 @@ est le choix « une opération seule » et la page.
    comme le 26 décembre 2026, à confirmer. L'heure limite générale est la veille :
    une commande du 26 se retire au plus tôt le 27.
 2. **Les galettes** : parfums, tailles, prix TTC, allergènes, photo.
-3. **Les pros aussi ?** Si oui, la clientèle de l'opération est « pros et
-   particuliers » ; sinon ils voient la galette nulle part.
+3. ~~**Les pros aussi ?**~~ **Oui (Hugo, 2026-12-25).** La clientèle de l'opération est
+   « pros et particuliers » : mêmes dates pour les deux. Les galettes ont donc un prix
+   pro et sont validées aussi pour les pros. L'offre du cidre reste aux particuliers.
 4. **Combien par jour ?** Rien ne plafonne un nombre de galettes, ni par jour ni
    par créneau. Proposition : pas de plafond pour ce test, le fournil suit les
    commandes, et on ferme les commandes des particuliers s'il sature.
@@ -259,7 +260,7 @@ suites existantes passent sans modification.
    limite de commande, « vendu seulement pendant une opération » **cochée** ;
 2. publier et valider pour les particuliers (Catalogue publié) ;
 3. préparer l'opération `galette-2027` : textes, image, sélection, clientèle
-   **particuliers**, annonce, ouverture des commandes le 26, premier jour de retrait, **Sans fin** ;
+   **pros et particuliers**, annonce, ouverture des commandes le 26, premier jour de retrait, **Sans fin** ;
 4. répartir les bouteilles entre les points.
 
 **Après le déploiement** — Hugo, dans l'ordre :
@@ -277,7 +278,8 @@ suites existantes passent sans modification.
      (contrôle encore ouvert dans
      [`todo-controles-en-production.md`](../payment/todo-controles-en-production.md), § 1) ;
    - la seconde, **gardée** : fiche du fournil, QR, retrait au comptoir, puis la vente dans le Récap des factures ;
-5. retirer l'exemption et remettre les vraies dates ;
+5. retirer l'exemption et remettre les vraies dates (pendant l'essai, l'opération
+   vise les particuliers seuls, sinon elle ouvrirait aux pros) ;
 6. ouvrir les commandes aux particuliers.
 
 **Freiner ou arrêter en urgence** : refermer les commandes aux particuliers. La page
