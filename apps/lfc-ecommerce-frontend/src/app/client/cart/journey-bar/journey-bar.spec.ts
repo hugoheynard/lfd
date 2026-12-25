@@ -3,9 +3,11 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { OrderContextStore } from '../../order-context.store';
+import { ClientAudience } from '../../client-audience.service';
 import { OrderDoors } from '../../shop/order-doors';
 import { ClientCart } from '../client-cart.service';
 import { JourneyBar } from './journey-bar';
@@ -28,6 +30,7 @@ function boot(): {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: OrderDoors, useValue: doors },
+      { provide: ClientAudience, useValue: { current: signal('b2c') } },
       { provide: Router, useValue: { navigateByUrl: navigate } },
       {
         provide: ClientCart,
@@ -54,12 +57,28 @@ describe('JourneyBar', () => {
     expect(doors.resume).toHaveBeenCalledOnce();
   });
 
-  it('« Régler » mène à la boutique, où le règlement s’enchaîne', () => {
+  // Régression : « Régler » menait à la boutique au lieu du panier (Hugo, 2026-12-25).
+  it('« Régler » ouvre le panier à confirmer, sur la page où l’on est', async () => {
     const { fixture, navigate } = boot();
+    TestBed.inject(OrderContextStore).choice.set({
+      mode: 'pickup',
+      place: 'Le Labo',
+      at: 'au Labo',
+      address: 'Val d’Isère',
+      pickupAddressId: 'pick_labo',
+      slot: '7 h – 8 h',
+      window: { start: '07:00', end: '08:00' },
+      date: '2099-01-06',
+    });
+    // jsdom n'a pas `matchMedia`, que le panier lit pour choisir son côté.
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const open = vi.spyOn(TestBed.inject(FoldPanelHostService), 'open');
     fixture.detectChanges();
 
     button(fixture)?.click();
 
-    expect(navigate).toHaveBeenCalledWith('/boutique');
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce(), { timeout: 5_000 });
+    expect(navigate).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
