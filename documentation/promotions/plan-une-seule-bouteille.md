@@ -1,8 +1,9 @@
 # Offrir un article qu'on vend aussi
 
-> 🟦 **Lot 1 bâti sur `dev`** (2026-12-25), pas en production : table, lectures, bon remis, vues,
-> reçu, facture et écrans. Reste le lot 2, qui active la bouteille unique. Demandé par Hugo le même
-> jour ; prolonge [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
+> 🟦 **Lot 1 en production depuis le 2026-12-25** (`1a6a9f9568`) ; **lot 2 bâti sur `dev`**. Restent le
+> retrait de la « bouteille offerte » (§ 5) et celui de l'ancienne ligne marquée (lot 3). Demandé par
+> Hugo le même jour ; prolonge
+> [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
 > demande aujourd'hui une seconde déclinaison, la « bouteille offerte ». Et l'offert
 > doit se lire **sur le reçu et sur la facture** (Hugo, le même jour).
 
@@ -289,3 +290,9 @@ l'offre peut s'arrêter à quelques commandes de 500.
 - Le stock du jour même ne juge pas un cadeau (C5) : partagé avec l'article vendu, il peut
   laisser vendre une bouteille promise en cadeau.
 - Un seul cadeau par commande, à la pièce : inchangé.
+- **L'export des ventes** ne montre pas un cadeau rangé à part ; un cadeau d'avant y paraît à 0 €, sans
+  marque. Le script du poste de la direction recopie une liste fixe de colonnes : les deux changent
+  ensemble. Les montants sont justes.
+- La valeur d'un cadeau est le tarif catalogue de la clientèle : un pro à prix négocié y lit le tarif
+  pro.
+- Une pièce offerte ne se remplace pas par un article au poids (`offered_by_weight`).
