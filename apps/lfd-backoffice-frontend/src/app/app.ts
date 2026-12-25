@@ -417,6 +417,7 @@ export class App {
       this.canSeeSettings() ||
       this.canSeeTargetedPromotions() ||
       this.canSeeCommerceOperations() ||
+      this.canSeeOrderGifts() ||
       this.canSeeLoyalty() ||
       this.canSeeSuggestions() ||
       this.canSeeBundles() ||
@@ -443,6 +444,10 @@ export class App {
   /** Les opérations tenues au commerce : leur droit à elles (`lfc_operations`, Q2). */
   protected readonly canSeeCommerceOperations = computed(() =>
     this.permissions.can('lfc_operations:read'),
+  );
+  /** Les cadeaux de commande : leur droit à eux (`lfc_order_gifts`). */
+  protected readonly canSeeOrderGifts = computed(() =>
+    this.permissions.can('lfc_order_gifts:read'),
   );
   /** La teinte de la section Gestion Boutique : une sarcelle fold. */
   protected readonly shopManagementTint = 'var(--fold-ref-teal-550)';

@@ -1,0 +1,75 @@
+<fold-page-layout icon="gift" title="Cadeaux de commande" separator>
+  <p description>
+    Un article offert aux premières commandes en ligne d'une opération. Il s'ajoute tout seul à la
+    commande, à 0 €, tant que le nombre de commandes n'est pas atteint. Une commande annulée rend sa
+    place.
+  </p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <button foldButton icon="plus" [disabled]="state() !== 'ready'" (click)="open(null)">
+        Nouvelle offre
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des offres cadeau…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les offres cadeau">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (live().length === 0 && archived().length === 0) {
+        <fold-empty-state
+          title="Aucune offre cadeau"
+          [subtitle]="
+            canWrite()
+              ? 'Créez-en une : un article, un nombre de commandes, une opération.'
+              : 'Personne n’en a encore créé.'
+          "
+        >
+          <fold-icon empty-icon name="gift" [size]="28" />
+        </fold-empty-state>
+      } @else {
+        @if (operations() === null) {
+          <fold-callout appearance="inset" variant="warning">
+            Le nom des opérations n'a pas pu être lu : leur clé s'affiche à la place. Il demande le
+            droit de lire les opérations.
+          </fold-callout>
+        }
+        @for (offer of live(); track offer.id) {
+          <app-gift-offer-card
+            [offer]="offer"
+            [operation]="operationOf(offer)"
+            [canWrite]="canWrite()"
+            [busy]="busy() === offer.id"
+            [refusal]="refusals().get(offer.id) ?? null"
+            (edited)="open(offer)"
+            (paused)="pause(offer)"
+            (resumed)="resume(offer)"
+          />
+        }
+        @if (archived().length > 0) {
+          <section class="archived">
+            <fold-element-title
+              variant="title"
+              title="Archivées"
+              subtitle="Elles ne servent plus. Les commandes servies gardent leur cadeau."
+            />
+            @for (offer of archived(); track offer.id) {
+              <app-gift-offer-card
+                [offer]="offer"
+                [operation]="operationOf(offer)"
+                [canWrite]="false"
+              />
+            }
+          </section>
+        }
+      }
+    }
+  }
+</fold-page-layout>

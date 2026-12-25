@@ -216,6 +216,16 @@ export const routes: Routes = [
       import('./targeted-promotions/promotion-page/promotion-page').then((m) => m.PromotionPage),
   },
   {
+    // LES CADEAUX DE COMMANDE — un article offert aux premières commandes d'une
+    // opération (`documentation/promotions/plan-cadeaux-de-commande.md`), sous
+    // LEUR droit (`lfc_order_gifts`) : une offre engage de la marchandise.
+    path: 'cadeaux-de-commande',
+    canActivate: [permissionGuard('lfc_order_gifts:read')],
+    title: 'Cadeaux de commande — LFC B2B admin',
+    loadComponent: () =>
+      import('./order-gifts/gift-offers-page/gift-offers-page').then((m) => m.GiftOffersPage),
+  },
+  {
     // **Les e-mails** — l'éditeur par blocs (plan-editeur-par-blocs.md, § 6,
     // S5a) : la liste, puis la page d'un e-mail. Premier niveau, au-dessus de
     // la Médiathèque comme au menu. `mail_templates:read` : le mur que les

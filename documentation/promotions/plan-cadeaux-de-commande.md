@@ -1,7 +1,7 @@
 # Plan — les cadeaux de commande
 
-> 📐 **Doc-first** (2026-12-25), construction commencée puis arrêtée pour cette
-> révision. Demande de Hugo : du cidre offert aux 500 premières commandes de galette,
+> 🟦 **Bâti sur `dev`** (2026-12-25), pas en production : l'API, la boutique et l'écran
+> `/cadeaux-de-commande`. Demande de Hugo : du cidre offert aux 500 premières commandes de galette,
 > compté **à la commande** et non sur un stock ; « on fait ça bien, c'est une action
 > récurrente ». Premier usage :
 > [`plan-galette-des-rois-b2c.md`](../operations-datees/plan-galette-des-rois-b2c.md).
@@ -124,7 +124,9 @@ Rien ne change tant qu'aucune offre n'est ouverte.
 
 - **Éligibilité** : offre ouverte à l'instant, clientèle de la commande, au moins un
   article de l'opération (`CatalogOperationsReader`). Une seule offre par commande : la
-  plus ancienne ouverte. L'article offert ne peut pas être un article de l'opération.
+  plus ancienne ouverte. L'article offert ne peut pas être un article de l'opération, et
+  une autre déclinaison du même produit n'y donne pas droit : acheter un cidre n'offre
+  pas de cidre.
 - 🔴 **L'article offert n'est pas vendu en ligne à la clientèle de l'offre** : l'offre
   refuse de s'ouvrir sinon, et une commande qui le contient déjà ne reçoit pas de ligne
   offerte. C'est ce qui rend « une ligne par article » tenable.
@@ -148,7 +150,7 @@ Rien ne change tant qu'aucune offre n'est ouverte.
 | Lot | Contenu                                                                    |
 | --- | -------------------------------------------------------------------------- |
 | 1   | API : offres, ligne offerte, compteur, révision, routes, journal (§ 2 bis) |
-| 2   | Boutique, documents et e-mail : l'offre et la mention « offert »           |
+| 2   | Boutique : l'offre et la mention « offert » (panier, confirmation, suivi)  |
 | 3   | Back-office : créer, suspendre, archiver, suivre                           |
 
 **Preuves attendues** : dix passations simultanées pour une place restante, une seule la
@@ -171,5 +173,5 @@ Contredite par `vitruve` le 2026-12-25 : l'article à son prix, avec une remise 
 « gift » qui l'annule. Elle permettait « Cidre × 5, dont 3 offerts », mais perdait un
 centime sur certains prix à 20 %, facturait une bouteille offerte partie en reliquat ou
 remboursait une bouteille payée sur un manquant, et gonflait le chiffre d'affaires du
-cidre. Vendre et offrir le même article dans une même commande en ligne demanderait de
-rouvrir ce sujet.
+cidre. Vendre et offrir du cidre dans une même commande passe par deux déclinaisons
+(§ 2 bis, éligibilité).

@@ -352,6 +352,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Écrites sous b2b_pricing seul : un seul endroit (promotions.md, § 2.15, 2026-10-31).
   'promotions-ciblees/nouvelle': 'b2b_pricing:write',
   'promotions-ciblees/:id': { anyOf: ['b2b_pricing:read', 'lfc_site_settings:read'] },
+  // Les cadeaux de commande, sous LEUR droit.
+  'cadeaux-de-commande': 'lfc_order_gifts:read',
 
   // **Vitrine** — hors de l'espace B2B, derrière SA ressource : sous `b2b`, le
   // mur `b2b_settings` l'aurait fermée à la communication, qui la compose
