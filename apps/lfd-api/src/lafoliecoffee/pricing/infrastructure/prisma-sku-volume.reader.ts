@@ -55,6 +55,8 @@ export class PrismaSkuVolumeReader extends SkuVolumeReader {
       by: ["sku"],
       where: {
         sku: { in: [...skus] },
+        // Offerte n'est pas vendue (`plan-cadeaux-de-commande.md`, C7).
+        giftOfferId: null,
         order: {
           status: { in: [...SOLD_STATUSES] },
           ...SOLD_ONCE,

@@ -179,6 +179,10 @@ enum StaffResource {
   /// `documentation/operations-datees/plan-l-operation-passe-au-commerce.md`,
   /// Q2). Accordée à l'écran.
   lfc_operations
+  /// LES CADEAUX DE COMMANDE — les offres, leur seuil, leur suivi
+  /// (`documentation/promotions/plan-cadeaux-de-commande.md`, C10). Accordée à
+  /// l'écran.
+  lfc_order_gifts
   /// LE RÉGLAGE DES COMMANDES — l'heure limite, son rattrapage, et
   /// l'annulation par le client (`documentation/commandes/passation/plan-reglages-commandes.md`).
   /// Ajoutée au lot S0 ; les routes la portent au lot O1. Accordée à l'écran.

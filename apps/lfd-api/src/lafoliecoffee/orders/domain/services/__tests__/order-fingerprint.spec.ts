@@ -64,3 +64,15 @@ describe("orderFingerprint — le total vu (plan total vu, T2)", () => {
     expect(orderFingerprint(seenAfter, null)).toBe(orderFingerprint(BASKET, null));
   });
 });
+
+describe("orderFingerprint — le cadeau attendu (plan des cadeaux de commande, C6)", () => {
+  /**
+   * Après `orders.gift_exhausted`, le client renvoie le même panier sans cadeau
+   * sous la même clé ; et une réponse perdue se rejoue après que l'offre a
+   * quitté l'écran. Dans les deux cas, c'est la même demande.
+   */
+  it("ne change pas l'empreinte", () => {
+    const expecting = { ...BASKET, expectedGiftOfferId: "01JOFFRE", expectedGiftQuantity: 3 };
+    expect(orderFingerprint(expecting, null)).toBe(orderFingerprint(BASKET, null));
+  });
+});

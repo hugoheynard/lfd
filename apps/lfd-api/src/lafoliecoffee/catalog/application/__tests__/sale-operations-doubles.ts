@@ -80,6 +80,10 @@ export class InMemoryCatalogOperations extends CatalogOperationsReader {
     return Promise.resolve(this.operations);
   }
 
+  sellableSelections(): Promise<readonly SellableOperation[]> {
+    return Promise.resolve(this.operations);
+  }
+
   operationOnlySkus(): Promise<ReadonlySet<string>> {
     return Promise.resolve(new Set(this.onlySkus));
   }

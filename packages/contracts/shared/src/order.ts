@@ -476,6 +476,35 @@ export const expectedTotalCentsSchema = z
 // Le code du refus vit sans zod, pour la boutique (`seen-total.values.ts`).
 export { ORDER_TOTAL_CHANGED } from "./seen-total.values.js";
 
+/** Borne d'un identifiant d'offre — un ULID en fait 26. */
+const GIFT_OFFER_ID_MAX_LENGTH = 64;
+
+/**
+ * **Le cadeau que le client a vu** en validant (identifiant de l'offre, lu sur
+ * `GET /shop/gifts`) — `documentation/promotions/plan-cadeaux-de-commande.md`, C6.
+ *
+ * Plus disponible, la passation refuse (409 `orders.gift_exhausted`) sans rien
+ * écrire. FACULTATIF : absent, un cadeau disponible s'ajoute quand même. Il
+ * n'entre PAS dans l'empreinte d'idempotence — le renvoi sans lui, après le
+ * refus, est la même demande.
+ */
+export const expectedGiftOfferIdSchema = z
+  .string("cadeau attendu : un identifiant d'offre")
+  .trim()
+  .min(1, "cadeau attendu : un identifiant d'offre")
+  .max(GIFT_OFFER_ID_MAX_LENGTH, "cadeau attendu : un identifiant d'offre");
+
+/**
+ * **Le nombre de pièces offertes que le client a vu**, avec
+ * {@link expectedGiftOfferIdSchema} : une offre au maximum de cadeaux presque
+ * atteint en donnerait moins (C4 bis), et la passation refuse alors (409) plutôt
+ * que de le taire. Sans l'offre attendue, il est ignoré.
+ */
+export const expectedGiftQuantitySchema = z
+  .number("cadeaux attendus : un nombre")
+  .int("cadeaux attendus : un nombre entier")
+  .positive("cadeaux attendus : au moins un");
+
 /**
  * **Comment le client veut régler.**
  *
@@ -554,6 +583,10 @@ export const placeOrderPayloadSchema = z
     salesTerms: acceptedSalesTermsSchema,
     /** Le TTC vu au panier. Cf. {@link expectedTotalCentsSchema}. */
     expectedTotalCents: expectedTotalCentsSchema,
+    /** Le cadeau vu au panier, ou absent. Cf. {@link expectedGiftOfferIdSchema}. */
+    expectedGiftOfferId: expectedGiftOfferIdSchema.optional(),
+    /** Le nombre de pièces offertes vu au panier. Cf. {@link expectedGiftQuantitySchema}. */
+    expectedGiftQuantity: expectedGiftQuantitySchema.optional(),
     /**
      * La case « recevoir les offres » de la société qui vend (plan de
      * désinscription, C2), montrée seulement si `GET /me/marketing` la dit
@@ -685,6 +718,12 @@ export interface OrderLineView {
    * qu'est toute commande d'avant elles.
    */
   readonly optionChoices?: readonly OrderLineOptionChoiceView[];
+  /**
+   * **Une ligne offerte**, ajoutée par une offre cadeau : à 0 €, dans aucun
+   * total ni taux (`plan-cadeaux-de-commande.md`, C3). Le serveur la recalcule
+   * à chaque modification ; ce qu'un écran en renvoie est ignoré. Absent sinon.
+   */
+  readonly gift?: true;
 }
 
 /** Une option figée d'une ligne : son groupe, son choix, leurs libellés d'alors, et combien. */
@@ -1253,6 +1292,8 @@ export interface CustomerOrderLineView {
    */
   readonly unitPriceTtcCents?: number | null;
   readonly lineTotalTtcCents?: number | null;
+  /** Cf. {@link OrderLineView.gift}. */
+  readonly gift?: true;
 }
 
 /**
@@ -1425,6 +1466,7 @@ export function toCustomerOrder(view: OrderView): CustomerOrderView {
             },
       allergens: line.allergens,
       ...(line.pickupDiscountEligible === false ? { pickupDiscountEligible: false as const } : {}),
+      ...(line.gift === true ? { gift: true as const } : {}),
       // Les options sont celles du client lui-même : elles sortent telles quelles.
       ...(line.optionChoices === undefined ? {} : { optionChoices: line.optionChoices }),
       // Les TTC scellés ne sortent que pour une commande composée en TTC.

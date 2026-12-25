@@ -123,6 +123,7 @@
   "packages/contracts/backoffice/src/folie-shop/supplier-return.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/vocabularies.ts": "backoffice",
+  "packages/contracts/backoffice/src/gift-offers.ts": "backoffice",
   "packages/contracts/backoffice/src/growth.ts": "backoffice",
   "packages/contracts/backoffice/src/holder-transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/in-house-payer.ts": "backoffice",
@@ -141,6 +142,7 @@
   "packages/contracts/backoffice/src/journal-facts/collection-test.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/collection.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/commerce-bundles.ts": "backoffice",
+  "packages/contracts/backoffice/src/journal-facts/commerce-gift-offers.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/commerce-made-to-order.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/commerce-operations.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/commerce-suggestions.ts": "backoffice",
@@ -353,6 +355,7 @@
   "packages/contracts/shared/src/order-delivery-vat.ts": "shared",
   "packages/contracts/shared/src/order-discount.ts": "shared",
   "packages/contracts/shared/src/order-free-delivery.ts": "shared",
+  "packages/contracts/shared/src/order-gift.values.ts": "shared",
   "packages/contracts/shared/src/order-handover.ts": "shared",
   "packages/contracts/shared/src/order-late-fee.ts": "shared",
   "packages/contracts/shared/src/order-opening.ts": "shared",
@@ -417,5 +420,6 @@
   "packages/contracts/shop/src/shelf-stock-today.ts": "shop",
   "packages/contracts/shop/src/shop-favorites.ts": "shop",
   "packages/contracts/shop/src/shop-featured.ts": "shop",
+  "packages/contracts/shop/src/shop-gifts.ts": "shop",
   "packages/contracts/shop/src/usual-suggestions.ts": "shop"
 }

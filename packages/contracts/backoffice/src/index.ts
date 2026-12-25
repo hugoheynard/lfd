@@ -2989,3 +2989,15 @@ export {
   type InitialCollectionMeansView,
   type PayerMeansToConfirm,
 } from "./initial-collection-means.js";
+export {
+  GIFT_OFFER_AUDIENCES,
+  GIFT_OFFER_RULES,
+  giftOfferPayloadSchema,
+  type GiftOfferAudience,
+  type GiftOfferCreated,
+  type GiftOfferPayload,
+  type GiftOfferRule,
+  type GiftOfferState,
+  type GiftOfferTally,
+  type GiftOfferView,
+} from "./gift-offers.js";

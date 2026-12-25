@@ -1,3 +1,4 @@
+import { withoutGifts } from "../value-objects/gift-line.js";
 import { saleQuantity, type SaleUnit } from "@lfd/money";
 
 import type { SameDayDoor } from "../../../order-cutoffs/domain/same-day-doors.js";
@@ -84,6 +85,8 @@ export interface ShelfClaimLine {
   readonly saleUnit: SaleUnit;
   /** Des pièces, ou des GRAMMES au poids (lot L2b-1). */
   readonly quantity: number;
+  /** Une ligne offerte, que la prise écarte. */
+  readonly giftOfferId?: string;
 }
 
 /** Ce qu'une commande sur stock prend à UNE vitrine, ce jour-là. */
@@ -124,7 +127,8 @@ export function shelfClaimOf(order: ShelfClaimSource, byStaff: boolean): ShelfCl
     serviceDay: order.requestedDeliveryDate.toISOString().slice(0, 10),
     siteId: order.shelfSiteId ?? order.pickupAddress?.siteId ?? null,
     byStaff,
-    lines: order.lines.map((line) => ({
+    // Une ligne offerte ne se juge pas sur la vitrine : pas de galette refusée faute de cidre.
+    lines: withoutGifts(order.lines).map((line) => ({
       sku: line.sku,
       productName: line.productName,
       saleUnit: line.saleUnit,
@@ -146,7 +150,8 @@ export function revisedShelfClaimOf(order: RevisableOrder): ShelfClaim | null {
     serviceDay: order.serviceDay,
     siteId: order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null,
     byStaff: order.entryOrigin !== null,
-    lines: order.lines.map((line) => ({
+    // Une ligne offerte ne se juge pas sur la vitrine : pas de galette refusée faute de cidre.
+    lines: withoutGifts(order.lines).map((line) => ({
       sku: line.sku,
       productName: line.productName,
       saleUnit: line.saleUnit,

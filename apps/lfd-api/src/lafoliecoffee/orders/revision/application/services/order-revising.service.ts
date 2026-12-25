@@ -1,3 +1,9 @@
+import {
+  giftLineIn,
+  withoutGifts,
+  type OrderGiftLine,
+} from "../../../domain/value-objects/gift-line.js";
+import { NO_ORDER_GIFTS, OrderGiftRevising } from "../../../domain/ports/order-gifts.js";
 import type { CustomerAudience } from "@lfd/contracts";
 import type { Instant } from "../../../../../platform/context/request-context.js";
 import { promotionBuyerKindOf } from "../../../domain/value-objects/order-promotion-buyer-kind.js";
@@ -48,7 +54,7 @@ import {
   type ComposedDraft,
   type RevisionPriceRefusal,
 } from "../../../application/services/order-composition.service.js";
-import type { OrderContent } from "../../../application/services/order-content.js";
+import { withoutArticle, type OrderContent } from "../../../application/services/order-content.js";
 import type { ExceededItemLimit } from "../../../../order-cutoffs/index.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderIntake } from "../../../application/services/order-intake.service.js";
@@ -104,6 +110,8 @@ export class OrderRevising {
     private readonly intake: OrderIntake,
     private readonly shelf: ShelfRevising,
     private readonly clock: Clock,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly gifts: OrderGiftRevising = NO_ORDER_GIFTS,
   ) {}
 
   /**
@@ -264,12 +272,18 @@ export class OrderRevising {
    * refusée est chiffrée à son prix figé. {@link compose} lève le premier.
    */
   async quote(
-    order: RevisableOrder,
-    content: OrderContent,
+    placed: RevisableOrder,
+    requested: OrderContent,
     author: RevisionActor,
     options: RevisionOptions,
   ): Promise<QuotedRevision> {
     const actor = options.rulesOf ?? author.kind;
+    // La ligne offerte de côté (`plan-cadeaux-de-commande.md`, C8) : ni relue au
+    // catalogue, ni retarifée, ni jugée par une garde. Ce que l'écran en renvoie
+    // est ignoré.
+    const gift = giftLineIn(placed.lines);
+    const order = { ...placed, lines: withoutGifts(placed.lines) };
+    const content = gift === null ? requested : withoutArticle(requested, gift.sku);
     // Avant toute composition : une livraison ferait chercher une zone et un
     // tarif pour une commande qui ne peut que se retirer. L'agrégat le
     // rejuge (`revisionOf`).
@@ -347,7 +361,13 @@ export class OrderRevising {
         lateFee: order.lateFeeAdjustment,
       }),
     );
-    const { revision, settlement } = recomposedOf(order, input, author, options);
+    // Contre la commande ENTIÈRE : son cadeau d'avant se compare à celui d'après.
+    const { revision, settlement } = recomposedOf(
+      placed,
+      { ...input, gift: await this.revisedGift(gift, order, content) },
+      author,
+      options,
+    );
     const itemLimits =
       fromShelf || actor === "customer"
         ? NO_STAFF_ITEM_LIMITS
@@ -365,6 +385,17 @@ export class OrderRevising {
       refusals: [...loaded.keptRefusals, ...notes.refusals],
       itemLimits,
     };
+  }
+
+  /** La ligne offerte suit les articles qui y donnent droit ; sans elle, rien ne s'ajoute. */
+  private revisedGift(
+    current: OrderGiftLine | null,
+    order: Pick<RevisableOrder, "lines">,
+    content: OrderContent,
+  ): Promise<OrderGiftLine | null> {
+    return current === null
+      ? Promise.resolve(null)
+      : this.gifts.revised({ current, before: order.lines, after: content.lines });
   }
 
   /**

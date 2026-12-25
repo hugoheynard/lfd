@@ -141,7 +141,10 @@ export function operationStateAt(
 }
 
 /** L'opération s'adresse-t-elle à cette clientèle ? */
-export function reachesAudience(operation: SellableOperation, audience: ShopAudience): boolean {
+export function reachesAudience(
+  operation: Pick<SellableOperation, "audience">,
+  audience: ShopAudience,
+): boolean {
   return REACHES[operation.audience].includes(audience);
 }
 

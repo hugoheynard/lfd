@@ -144,6 +144,11 @@ export interface ShopQuoteLineView {
    */
   readonly lineTotalTtcCents: number;
   readonly vatRatePercent: number;
+  /**
+   * La ligne qu'une offre cadeau ajoutera à la commande, à 0 € — le client ne
+   * l'a pas demandée (`plan-cadeaux-de-commande.md`). Absent sinon.
+   */
+  readonly gift?: true;
 }
 
 /** La TVA d'un taux, telle qu'une facture la porte. */

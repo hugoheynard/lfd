@@ -30,6 +30,9 @@ export interface SellableOperation {
   readonly showsOrderUntilTime?: boolean | undefined;
 }
 
+/** Une opération sans son image : ce qu'une règle juge, rien de ce qu'un écran montre. */
+export type OperationSelection = Omit<SellableOperation, "image">;
+
 /**
  * **Ce que ceux qui VENDENT lisent des opérations** (D5) — pour le lot 3 du
  * plan des opérations datées, qui en fera `operationAccess` (D4).
@@ -46,6 +49,12 @@ export interface SellableOperation {
 export abstract class CatalogOperationsReader {
   /** Les opérations appliquées, l'annonce la plus récente d'abord (D8). */
   abstract sellableOperations(): Promise<readonly SellableOperation[]>;
+
+  /**
+   * Les mêmes, sans leur image : son texte se lit à la médiathèque à chaque appel.
+   * Pour une règle jugée à chaque devis, qui n'en montre rien.
+   */
+  abstract sellableSelections(): Promise<readonly OperationSelection[]>;
 
   /** Les SKU en vente marqués « vendus seulement pendant une opération ». */
   abstract operationOnlySkus(): Promise<ReadonlySet<string>>;

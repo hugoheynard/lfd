@@ -27,6 +27,7 @@ const ORDER_LINE = {
   saleUnit: "piece",
   lineTotalCents: 300,
   pickupDiscountEligible: true,
+  giftOfferId: null,
   // Sans trace de prix : aucune remise de promotion à chiffrer (§ 18.6).
   basePriceMillicents: null,
   pricingSteps: null,
@@ -95,6 +96,34 @@ const PARTIAL_BILLABLE = {
 };
 
 describe("toBillableInvoiceOrder", () => {
+  it("une ligne offerte n'est pas facturée, ni depuis la commande ni depuis ses bons", () => {
+    const lines = [
+      ORDER_LINE,
+      { ...ORDER_LINE, sku: "CID", unitPriceMillicents: 0, lineTotalCents: 0, giftOfferId: "of_1" },
+    ];
+    const deliveryNotes = [
+      {
+        number: "BL-1042-1",
+        serviceDay: null,
+        discounts: [],
+        lines: [noteLine("CRO", 1), { ...noteLine("CID", 3), unitPriceMillicents: 0 }],
+      },
+    ];
+
+    const whole = toBillableInvoiceOrder(row({ lines }));
+    const partial = toBillableInvoiceOrder(
+      row({
+        ...PARTIAL_BILLABLE,
+        lines,
+        deliveryNotes,
+        shortfallDecisions: [{ id: "dec_1" }],
+      }),
+    );
+
+    expect(whole.lines).toHaveLength(1);
+    expect(partial.lines.map((line) => line.quantity)).toEqual([1]);
+  });
+
   it("deux envois remis, sans décision (plan E7 reliquat, L5b) : les lignes des BL, le reste à son jour", () => {
     const frozen = toBillableInvoiceOrder(
       row({

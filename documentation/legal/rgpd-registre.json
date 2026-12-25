@@ -2556,6 +2556,15 @@
       "information": false
     },
     {
+      "colonne": "public.order_gift_offers.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a créé l'offre cadeau (`created_by`) sur `order_gift_offers`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_late_fee.updated_by",
       "personne": "staff",
       "categorie": "auteur-geste",

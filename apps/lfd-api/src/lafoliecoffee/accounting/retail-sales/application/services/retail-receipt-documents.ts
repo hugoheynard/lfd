@@ -70,8 +70,16 @@ export class RetailReceiptDocuments {
     order: RetailOrder,
     owned: OwnedOrder,
   ): Promise<readonly DeliveredPaper[]> {
-    return billingSumsNotes(order.partial, order.notes)
-      ? this.notes.notesOf(owned)
+    const papers = billingSumsNotes(order.partial, order.notes)
+      ? await this.notes.notesOf(owned)
       : [clientSheetOf(owned.view, owned.billedCustomer, owned.buyerPhone, owned.revision)];
+    // Le reçu dit ce qui a été payé : la ligne offerte n'y est pas.
+    const gifts = new Set(owned.view.lines.filter((line) => line.gift).map((line) => line.sku));
+    return gifts.size === 0
+      ? papers
+      : papers.map((paper) => ({
+          ...paper,
+          lines: paper.lines.filter((line) => !gifts.has(line.sku)),
+        }));
   }
 }

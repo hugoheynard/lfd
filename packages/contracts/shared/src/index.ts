@@ -698,6 +698,8 @@ export {
   orderQuantitySchema,
   orderSaleUnitSchema,
   saleUnitOfLine,
+  expectedGiftOfferIdSchema,
+  expectedGiftQuantitySchema,
   expectedTotalCentsSchema,
   ORDER_TOTAL_CHANGED,
   idempotencyKeySchema,
@@ -2036,3 +2038,4 @@ export type {
 } from "./customer-cancellation.js";
 export { guestOrderAdmissionPayloadSchema, orderOpeningPatchSchema } from "./order-opening.js";
 export type { GuestOrderAdmissionPayload, OrderOpeningPatch } from "./order-opening.js";
+export { ORDER_GIFT_EXHAUSTED } from "./order-gift.values.js";

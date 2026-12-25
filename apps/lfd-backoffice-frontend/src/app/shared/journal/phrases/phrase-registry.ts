@@ -24,6 +24,7 @@ import { DELIVERY_SIMULATION_PHRASES } from './delivery-simulation-phrases';
 import { COLLECTION_BATCH_REJECTION_PHRASES } from './collection-batch-rejection-phrases';
 import { COLLECTION_RETURN_PHRASES } from './collection-return-phrases';
 import { COLLECTION_TEST_PHRASES } from './collection-test-phrases';
+import { GIFT_OFFER_PHRASES } from './gift-offer-phrases';
 import { HANDOVER_PROOF_PHRASES } from './handover-proof-phrases';
 import { INVOICE_CONVERSION_PHRASES } from './invoice-conversion-phrases';
 import { INVOICE_PHRASES } from './invoice-phrases';
@@ -91,7 +92,7 @@ import { TEAM_PHRASES } from './team-phrases';
  * | `referentialSettings` | `referential-settings-phrases.ts` | `values/referential-values.ts`   |
  * | `referentialProductOptions` | `referential-product-option-phrases.ts` | —                |
  * | `referentialOperations` | `operation-phrases.ts`          | `values/referential-values.ts`   |
- * | `commerce`            | `commerce-phrases.ts`, `storefront-phrases.ts`, `operation-phrases.ts` (`catalog_operation.*` sauf la surcharge), `bundle-phrases.ts` | `values/commerce-values.ts` |
+ * | `commerce`            | `commerce-phrases.ts`, `storefront-phrases.ts`, `operation-phrases.ts` (`catalog_operation.*` sauf la surcharge), `bundle-phrases.ts`, `gift-offer-phrases.ts` | `values/commerce-values.ts` |
  * | `accountsAndCarts`    | `accounts-phrases.ts`             | `values/accounts-values.ts`      |
  * | `ordersAndProduction` | `orders-phrases.ts`               | `values/orders-values.ts`        |
  * | `pricing`             | `pricing-phrases.ts`              | `values/pricing-values.ts`       |
@@ -202,6 +203,7 @@ export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
   ...STOREFRONT_PHRASES,
   ...SUGGESTION_PHRASES,
   ...BUNDLE_PHRASES,
+  ...GIFT_OFFER_PHRASES,
   ...ORDERS_PHRASES,
   ...DELIVERY_ROUND_PHRASES,
   ...DELIVERY_TRANSFER_PHRASES,

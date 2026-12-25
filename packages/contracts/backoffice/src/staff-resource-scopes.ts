@@ -257,6 +257,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Préparer une opération, la redater, changer sa clientèle, choisir ses articles, la masquer ou l'archiver — ce qui décide de ce que la boutique annonce et vend, et jusqu'à quand. L'écriture n'ouvre qu'à la bascule des opérations au commerce.",
   },
+  lfc_order_gifts: {
+    read: "Suivre les offres cadeau par l'API : combien de commandes les ont, payées ou non, combien il en reste, et combien de pièces. N'ouvre encore aucun écran.",
+    write:
+      "Créer une offre cadeau, changer son seuil, sa clientèle ou ses dates, la suspendre ou l'archiver — ce qui décide de ce que la boutique offre, et à combien de commandes. N'ouvre encore aucun écran.",
+  },
   lfc_site_settings: {
     read: "Voir les sites : adresse, rôles (remet des commandes, approvisionné sur place ou par transfert, expédie), couleurs de la logistique, mise en place du comptoir.",
     write: "Créer, modifier ou archiver un site, régler ses rôles et ses couleurs.",

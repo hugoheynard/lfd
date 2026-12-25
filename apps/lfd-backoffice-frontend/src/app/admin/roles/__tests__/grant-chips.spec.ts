@@ -172,8 +172,10 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/le-geste-commercial.md).
    * 96 le 2026-12-17 : `folie_event_programme` et `folie_event_settings`, la
    * billetterie Folie Event (folie-event/plan-e1.md, § 6).
+   * 97 le 2026-12-25 : `lfc_order_gifts`, les cadeaux de commande
+   * (promotions/plan-cadeaux-de-commande.md, C10).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(96);
+    expect(RESOURCE_COUNT).toBe(97);
   });
 });

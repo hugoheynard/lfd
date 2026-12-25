@@ -485,6 +485,13 @@ export const staffResourceSchema = z.enum([
    */
   "lfc_operations",
   /**
+   * **Les offres cadeau** — créer, modifier, suspendre, archiver une offre, et
+   * suivre les commandes qu'elle engage
+   * (`documentation/promotions/plan-cadeaux-de-commande.md`, C10). Un droit à
+   * lui : une offre engage de la marchandise, pas un prix. Accordée à l'écran.
+   */
+  "lfc_order_gifts",
+  /**
    * **Le réglage des commandes** — l'heure limite, son rattrapage, et
    * l'annulation par le client (`documentation/commandes/passation/plan-reglages-commandes.md`).
    * Ajoutée au lot S0 ; les routes passent dessous au lot O1. Accordée à
@@ -1093,6 +1100,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   lfc_site_settings: "Sites",
   lfc_legal: "Légal",
   lfc_operations: "Opérations datées",
+  lfc_order_gifts: "Cadeaux de commande",
   lfc_order_settings: "Heure limite et annulation des commandes",
   lfc_order_opening: "Ouverture des commandes",
   lfc_loyalty: "Fidélité",
@@ -1299,6 +1307,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // Graine seulement (2026-10-15, plan de l'opération au commerce, Q2) : en
     // production, accordée à l'écran.
     lfc_operations: "write",
+    // Graine seulement (plan des cadeaux de commande, C10) : en production,
+    // accordée à l'écran.
+    lfc_order_gifts: "write",
     // Graine seulement (2026-10-13, plan-reglages-commandes.md §3.5).
     lfc_order_opening: "write",
     // L'administrateur seul (Hugo, 2026-10-16) : la comptabilité ne garde pas

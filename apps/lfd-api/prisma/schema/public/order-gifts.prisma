@@ -1,0 +1,40 @@
+// Les offres cadeau —
+// `documentation/promotions/plan-cadeaux-de-commande.md`.
+//
+// Propriété du contexte `lafoliecoffee/order-gifts`. Le cadeau d'une commande est
+// une de ses lignes (`order_lines.gift_offer_id`) : aucune table ici. Ce que
+// Prisma ne sait pas écrire vit dans `20261230090100_les_cadeaux_de_commande`.
+
+/// Une offre cadeau : quel article, combien par commande, pour combien de
+/// commandes, à qui, sur quelle opération, quand. Jamais supprimée : on l'archive.
+model OrderGiftOffer {
+  /// Un ULID (`IdGenerator`).
+  id         String @id
+  /// L'article offert, un SKU du catalogue porté en texte.
+  itemSku    String @map("item_sku")
+  /// `per_item` | `per_order` — `CHECK` en base.
+  rule       String
+  /// Le seuil, en COMMANDES (CHECK > 0).
+  orderLimit Int    @map("order_limit")
+  /// Le maximum de PIÈCES offertes ; `null` = aucun (CHECK > 0 sinon).
+  maxGifts   Int?   @map("max_gifts")
+  /// `pro` | `public` | `both` — `CHECK` en base.
+  audience   String
+
+  /// L'opération dont les articles donnent droit au cadeau : sa clé, jamais une
+  /// clé étrangère.
+  operationKey String @map("operation_key")
+
+  startsAt   DateTime  @map("starts_at") @db.Timestamptz(3)
+  /// `null` = sans fin ; sinon après le début (CHECK).
+  endsAt     DateTime? @map("ends_at") @db.Timestamptz(3)
+  pausedAt   DateTime? @map("paused_at") @db.Timestamptz(3)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  /// Un `StaffUser.id`, jamais une clé étrangère.
+  createdBy String   @map("created_by")
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@map("order_gift_offers")
+  @@schema("public")
+}

@@ -131,6 +131,12 @@ export interface OrderLineSnapshot extends OrderLineInput {
   readonly madeToOrder: boolean | null;
   /** Requis ici : `[]` = aucune option, ce qu'est toute ligne d'avant elles. */
   readonly optionChoices: readonly OrderLineOptionChoice[];
+  /**
+   * L'offre cadeau qui a ajouté cette ligne, à 0 € ; absent pour une ligne que le
+   * client a demandée. Posé par `giftSnapshotOf` seulement : `OrderLine` ne
+   * connaît que des lignes chiffrées.
+   */
+  readonly giftOfferId?: string;
 }
 
 /**

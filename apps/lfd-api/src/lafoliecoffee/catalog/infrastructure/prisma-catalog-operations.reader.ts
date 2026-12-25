@@ -5,6 +5,7 @@ import { timeCatalogueRead } from "./catalogue-read-timing.js";
 import { OperationImageLibrary } from "../../operations/channels/media/operation-image-library.js";
 import {
   CatalogOperationsReader,
+  type OperationSelection,
   type SellableOperation,
 } from "../domain/ports/catalog-operations.reader.js";
 import { ITEMS_IN_ORDER } from "./catalog-operation-rows.js";
@@ -29,17 +30,24 @@ export class PrismaCatalogOperationsReader extends CatalogOperationsReader {
   }
 
   async sellableOperations(): Promise<readonly SellableOperation[]> {
-    const rows = await timeCatalogueRead(() =>
+    return withLibraryAlts(this.library, sellableOperationsOf(await this.heldRows()));
+  }
+
+  async sellableSelections(): Promise<readonly OperationSelection[]> {
+    return sellableOperationsOf(await this.heldRows());
+  }
+
+  operationOnlySkus(): Promise<ReadonlySet<string>> {
+    return operationOnlySkusOf(this.prisma);
+  }
+
+  private heldRows() {
+    return timeCatalogueRead(() =>
       this.prisma.catalogOperation.findMany({
         where: { withdrawnAt: null },
         include: ITEMS_IN_ORDER,
         orderBy: [{ announceFrom: "desc" }, { key: "asc" }],
       }),
     );
-    return withLibraryAlts(this.library, sellableOperationsOf(rows));
-  }
-
-  operationOnlySkus(): Promise<ReadonlySet<string>> {
-    return operationOnlySkusOf(this.prisma);
   }
 }

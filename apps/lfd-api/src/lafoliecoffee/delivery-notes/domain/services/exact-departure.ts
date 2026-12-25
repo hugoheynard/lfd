@@ -110,6 +110,21 @@ function rewritten(
   };
 }
 
+/**
+ * Les parts de taux, sans celle qu'une ligne offerte serait seule à porter : la
+ * commande ne l'a pas dans la sienne (`plan-cadeaux-de-commande.md`, C7), et un
+ * bon partiel ne peut pas en faire naître une.
+ */
+function chargedRates(
+  lines: readonly DeliveryNoteSourceLine[],
+  composition: TtcOrderComposition,
+): TtcOrderComposition["byRate"] {
+  const charged = new Set(
+    lines.filter((line) => line.unitPriceMillicents > 0).map((line) => line.vatRate),
+  );
+  return composition.byRate.filter((part) => part.ttcCents !== 0 || charged.has(part.vatRate));
+}
+
 function termsOf(
   input: ExactDepartureInput,
   lines: readonly DeliveryNoteSourceLine[],
@@ -133,7 +148,7 @@ function termsOf(
       discountCents: composition.pickupDiscount.ttcCents,
       voucherCents: composition.voucher.ttcCents,
       deliveryFeeCents: composition.deliveryFee.ttcCents,
-      byRate: composition.byRate.map((part) => ({
+      byRate: chargedRates(input.lines, composition).map((part) => ({
         rate: part.vatRate,
         htCents: part.htCents,
         vatCents: part.vatCents,

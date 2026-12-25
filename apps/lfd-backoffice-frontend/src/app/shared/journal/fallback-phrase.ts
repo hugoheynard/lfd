@@ -107,6 +107,7 @@ const SUBJECT_NOUNS: Readonly<Record<string, string>> = {
   mail_preference_search: 'la recherche par adresse des désinscriptions et accords',
   mercuriale: 'la mercuriale',
   operation: 'l’opération',
+  order_gift_offer: 'l’offre cadeau',
   order_cutoff: 'l’heure limite',
   order_cutoff_waiver: 'la dérogation d’heure limite',
   order_cutoff_settings: 'l’heure limite générale',

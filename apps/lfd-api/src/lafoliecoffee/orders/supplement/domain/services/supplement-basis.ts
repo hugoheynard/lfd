@@ -1,3 +1,4 @@
+import { withoutGifts } from "../../../domain/value-objects/gift-line.js";
 import type { SaleUnit } from "@lfd/money";
 
 import {
@@ -65,7 +66,9 @@ export function supplementReplayOf(
   origin: ReplayableOrder & { readonly lines: readonly OrderLineSnapshot[] },
 ): ReplayedFrom {
   return {
-    lines: origin.lines,
+    // Une pièce livrée en plus d'un cadeau n'est pas offerte : elle se chiffre
+    // comme un article absent de l'origine.
+    lines: withoutGifts(origin.lines),
     discounts: replayableDiscountsOf(origin).filter(isPercent),
   };
 }

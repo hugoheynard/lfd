@@ -47,6 +47,22 @@ describe("shelfClaimOf — le point de la prise", () => {
     expect(shelfClaimOf(source({ pickupAddress: null }), false)?.siteId).toBeNull();
   });
 
+  it("ne prend rien pour une ligne offerte", () => {
+    const [croissant] = source().lines;
+    const lines = [
+      { sku: "VIE-001", productName: "Croissant", saleUnit: "piece" as const, quantity: 3 },
+      {
+        sku: "CID-1",
+        productName: "Cidre",
+        saleUnit: "piece" as const,
+        quantity: 3,
+        giftOfferId: "offer_1",
+      },
+    ];
+
+    expect(shelfClaimOf(source({ lines }), false)?.lines).toEqual([croissant]);
+  });
+
   it("ne rend aucune prise pour une commande fabriquée", () => {
     expect(shelfClaimOf(source({ supply: "planned", shelfSiteId: null }), false)).toBeNull();
   });

@@ -107,6 +107,20 @@ describe("supplementReplayOf — la remise habituelle rejouée, comme le reliqua
     expect(replay.lines).toEqual([ORIGIN_LINE]);
   });
 
+  it("une pièce de plus d'un cadeau n'est pas offerte : sa ligne ne se rejoue pas", () => {
+    const replay = supplementReplayOf({
+      activeDiscounts: [],
+      discountPromotionId: null,
+      discountAdjustment: null,
+      discountLabel: null,
+      discountCents: 0,
+      discountTtcCents: null,
+      lines: [ORIGIN_LINE, { ...ORIGIN_LINE, sku: "CID", giftOfferId: "offer_1" }],
+    });
+
+    expect(replay.lines).toEqual([ORIGIN_LINE]);
+  });
+
   it("sans remise sur l'origine, rien à rejouer — et aucune promotion jugée à neuf", () => {
     const replay = supplementReplayOf({
       activeDiscounts: [],

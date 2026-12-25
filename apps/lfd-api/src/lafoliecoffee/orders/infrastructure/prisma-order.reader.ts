@@ -61,7 +61,10 @@ import {
 } from "./production-batch-sheet-extras.js";
 
 /** Une ligne de la vue, et ses options figées. */
-type ViewedLineRow = OrderLineRow & { readonly options: readonly OrderLineOptionRow[] };
+type ViewedLineRow = OrderLineRow & {
+  readonly options: readonly OrderLineOptionRow[];
+  readonly giftOfferId: string | null;
+};
 import {
   OrderReader,
   type OrderAuthor,
@@ -213,6 +216,8 @@ export const ORDER_SELECT = {
       pricingGesture: true,
       allergens: true,
       pickupDiscountEligible: true,
+      // La marque d'une ligne offerte (`plan-cadeaux-de-commande.md`, C3).
+      giftOfferId: true,
       // Les options figées de la ligne (`plan-options-de-commande.md`, § 3.3).
       options: ORDER_LINE_OPTIONS_SELECT,
     },
@@ -742,6 +747,7 @@ function toLineView(line: ViewedLineRow): OrderLineView {
     pricing: parseTrace(line),
     allergens: parseAllergens(line.allergens),
     ...(line.pickupDiscountEligible ? {} : { pickupDiscountEligible: false as const }),
+    ...(line.giftOfferId === null ? {} : { gift: true as const }),
     // Absentes sans option : la vue d'une commande sans option ne change pas.
     ...(line.options.length === 0
       ? {}

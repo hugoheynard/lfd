@@ -53,6 +53,12 @@ export interface OrderFingerprintMaterial {
  * client renvoie le MÊME panier avec le nouveau total sous la même clé ; s'il
  * entrait, ce renvoi serait pris pour une réutilisation de clé.
  *
+ * Le cadeau attendu (`expectedGiftOfferId`, `plan-cadeaux-de-commande.md`, C6)
+ * n'y entre pas, pour la même raison : après `orders.gift_exhausted`, le client
+ * renvoie le MÊME panier sans lui. Et une réponse perdue se rejoue : si l'offre a
+ * disparu de l'écran entre-temps, la clé doit rendre la commande déjà passée,
+ * pas un refus. Il ne change ni ce qu'on achète ni où ça va.
+ *
  * Les lignes sont **triées** avant hachage. Deux paniers identiques dont l'écran
  * a réordonné l'affichage sont le même panier ; les traiter comme deux
  * demandes différentes rendrait un refus à un client qui n'a rien changé.

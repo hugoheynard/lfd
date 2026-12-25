@@ -1,4 +1,9 @@
 import {
+  giftLineIn,
+  withoutGifts,
+  type OrderGiftLine,
+} from "../../domain/value-objects/gift-line.js";
+import {
   type SalesTermsDocument,
   type StaffEntryShortcut,
   type StaffOrderSupply,
@@ -42,7 +47,7 @@ import {
 } from "../../domain/value-objects/order-offer.js";
 import { warnBeyondCap } from "./basket-promotions.service.js";
 import { OrderComposition, pickupSiteOf } from "./order-composition.service.js";
-import type { OrderContent } from "./order-content.js";
+import { withoutArticle, type OrderContent } from "./order-content.js";
 import { OrderOperations } from "./order-operations.service.js";
 import { OrderPlanGate } from "./order-plan-gate.service.js";
 import { OrderLinePricing } from "./order-line-pricing.service.js";
@@ -216,7 +221,7 @@ export class OrderDrafting {
    */
   async draft(
     parties: OrderParties,
-    content: OrderContent,
+    requested: OrderContent,
     voucher: OrderVoucher | null,
     // La langue du CLIENT à la passation (lot A3) ; `null` pour la saisie du
     // staff et pour une boutique qui ne l'a pas envoyée.
@@ -231,6 +236,9 @@ export class OrderDrafting {
     entryOrigin: OrderEntryOrigin | null = null,
     policy: DraftPolicy = PLACEMENT_POLICY,
   ): Promise<DraftedOrder> {
+    // Le reliquat d'une ligne offerte repart offert : mis de côté ici, il ne se
+    // chiffre pas et ne prend pas une seconde place à l'offre (C9).
+    const { gift, content, replayed } = giftAsideOf(requested, policy.replayed);
     // 🔴 Le payeur se décide ICI, et en premier : c'est le seul chemin que les
     // trois portes de passation partagent (client, saisie staff, boutique), et
     // un refus — payeur suspendu, compte de groupe — ne doit rien coûter de
@@ -265,7 +273,7 @@ export class OrderDrafting {
     const loaded = await this.composition.load({
       content,
       parties,
-      revised: policy.replayed,
+      revised: replayed,
       caller,
       vatMethod,
       frozenDeliveryVatMode: null,
@@ -321,6 +329,7 @@ export class OrderDrafting {
         salesTerms: policy.salesTerms ?? (await this.salesTermsIn(salesTermsOf(loaded.audience))),
         locale,
         ...(offer === undefined ? {} : { offer }),
+        gift,
       },
       supply,
       entryOrigin,
@@ -472,4 +481,27 @@ function offerFor(
   requested: OrderOfferReason | undefined,
 ): OrderOfferReason | undefined {
   return payerInHouse ? IN_HOUSE_ORDER_REASON : requested;
+}
+
+/**
+ * La ligne offerte d'un reliquat, séparée de ce qui se chiffre. Une passation
+ * ordinaire ne rejoue rien : elle garde son contenu tel quel.
+ */
+function giftAsideOf(
+  content: OrderContent,
+  replayed: RevisedFrom | null,
+): {
+  readonly gift: OrderGiftLine | null;
+  readonly content: OrderContent;
+  readonly replayed: RevisedFrom | null;
+} {
+  const gift = replayed === null ? null : giftLineIn(replayed.lines);
+  if (replayed === null || gift === null) {
+    return { gift: null, content, replayed };
+  }
+  return {
+    gift,
+    content: withoutArticle(content, gift.sku),
+    replayed: { ...replayed, lines: withoutGifts(replayed.lines) },
+  };
 }

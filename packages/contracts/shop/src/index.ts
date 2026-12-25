@@ -125,3 +125,4 @@ export {
   type PlannerView,
   type PutPlannedColumnPayload,
 } from "./planner.js";
+export type { ShopGiftName, ShopGiftsView, ShopGiftView } from "./shop-gifts.js";

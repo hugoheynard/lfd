@@ -79,6 +79,8 @@ import {
 } from "../../cancellation/domain/services/customer-cancellation-window.js";
 import { offerMarkOf, settlementRegimeOf } from "../services/settlement-regime.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
+import { giftSnapshotOf, type OrderGiftLine } from "../value-objects/gift-line.js";
+import { GiftArticleAlreadyOrderedError } from "../errors/order-gift-errors.js";
 import {
   budgetCommitmentFor,
   type PayerCommitmentTerms,
@@ -166,6 +168,8 @@ export class Order {
   private deliveryOfferedValue = false;
   // Posé par `compose` quand la saisie a établi un public des promotions ; `null` sinon.
   private promotionBuyerKindValue: PromotionBuyerKind | null = null;
+  // À part des lignes chiffrées (`drafted.lines`) : aucun montant ne la voit.
+  private giftValue: OrderGiftLine | null = null;
   private constructor(
     private readonly companyId: string | null,
     private readonly billedCompanyIdValue: string | null,
@@ -363,6 +367,9 @@ export class Order {
       offer,
     );
     order.promotionBuyerKindValue = input.promotionBuyerKind ?? null;
+    if (input.gift != null) {
+      order.addGift(input.gift);
+    }
     return order;
   }
 
@@ -634,6 +641,25 @@ export class Order {
   }
 
   /**
+   * **Ajoute la ligne offerte** (`plan-cadeaux-de-commande.md`, C5), une fois la
+   * commande composée : les gardes et les montants ont jugé ce que le client a
+   * demandé, et rien de ce qu'il paie ne bouge.
+   *
+   * @throws {GiftArticleAlreadyOrderedError} l'article est déjà commandé.
+   */
+  addGift(gift: OrderGiftLine): void {
+    if (this.drafted.lines.some((line) => line.sku === gift.sku)) {
+      throw new GiftArticleAlreadyOrderedError(gift.sku);
+    }
+    this.giftValue = gift;
+  }
+
+  /** La ligne offerte, ou `null`. */
+  get gift(): OrderGiftLine | null {
+    return this.giftValue;
+  }
+
+  /**
    * **Le port offert** d'une commande issue d'un reliquat (`documentation/commandes/reliquat/reliquat.md`,
    * § 6.6, décisions 7, 14 et 16) : posé à la composition, retrait compris, et figé
    * — la base en refuse toute modification après la passation. La composition
@@ -836,7 +862,12 @@ export class Order {
       stripePaymentIntentId: this.payment.intentId,
       salesTerms: this.salesTerms,
       locale: this.locale?.code ?? null,
-      lines: this.drafted.lines.map((line) => line.toSnapshot()),
+      // La ligne offerte en DERNIER : les couvertures de remise citent les
+      // lignes chiffrées par leur rang.
+      lines: [
+        ...this.drafted.lines.map((line) => line.toSnapshot()),
+        ...(this.giftValue === null ? [] : [giftSnapshotOf(this.giftValue, this.clientele)]),
+      ],
     };
   }
 }

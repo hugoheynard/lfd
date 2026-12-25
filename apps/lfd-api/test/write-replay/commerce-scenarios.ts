@@ -2,13 +2,21 @@ import { createUser } from "../factories.js";
 import { openFeature } from "../feature-access-scene.js";
 import { publishSalesTerms } from "../recurring-scene.js";
 import { serviceDay } from "../e2e-harness.js";
+import { GIFT_OFFERS, giftDecor, offerBody } from "../order-gifts-scene.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import { companyWithOwner, pickupPoint } from "./seeds.js";
 
 const BUYER = "replay-buyer";
 
-/** Les créations de commande, d'abonnement, de société, et la fidélité. */
+/** Les créations de commande, d'abonnement, de société, d'offre cadeau, et la fidélité. */
 export const COMMERCE_SCENARIOS: ScenarioSet = {
+  [routeKey("lafoliecoffee/order-gifts/http/admin-gift-offers.controller.ts", "create")]: async ({
+    ctx,
+  }) => {
+    await giftDecor(ctx);
+    return { sub: STAFF, path: GIFT_OFFERS, body: { ...offerBody() } };
+  },
+
   [routeKey("lafoliecoffee/orders/http/admin-orders.controller.ts", "place")]: async ({ ctx }) => {
     const pickupId = await pickupPoint(ctx);
     const { companyId, ownerId } = await companyWithOwner(ctx, BUYER, true);

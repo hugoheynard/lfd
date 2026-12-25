@@ -249,8 +249,11 @@ describe("le rayon (M2) : le recalcul lit l'instantané", () => {
 });
 
 describe("la passation : hors de l'instantané, le relevé du 2026-11-05", () => {
-  /** Hors de la porte (elle relit pour ce qu'elle écrit, § 2.5) : inchangée. */
-  it("la passation d'un pro : CatalogItem ×5, OrderCutoff ×1, aucun numéro", async () => {
+  /**
+   * Hors de la porte (elle relit pour ce qu'elle écrit, § 2.5). Les opérations :
+   * un article du panier donne-t-il droit à un cadeau ?
+   */
+  it("la passation d'un pro : CatalogItem ×5, CatalogOperation ×1, OrderCutoff ×1, aucun numéro", async () => {
     const quoted = await agents()
       .as(BUYER_SUB, scene.pro.companyId)
       .post("/shop/quote/mine")
@@ -268,22 +271,22 @@ describe("la passation : hors de l'instantané, le relevé du 2026-11-05", () =>
             expectedTotalCents: totalCents,
             ...contentOf(scene, BASKET, "pro"),
           }),
-      unchanged({ items: 5, cutoffs: 1 }),
+      unchanged({ items: 5, operations: 1, cutoffs: 1 }),
     );
   });
 });
 
 describe("le budget de l'instantané (M1b) : devis et estimation", () => {
   /** À chaud : les numéros, et rien d'autre — un visiteur n'a pas de société. */
-  it("le devis anonyme : à chaud, 1 numéro ; à froid, + les articles", async () => {
+  it("le devis anonyme : à chaud, 1 numéro ; à froid, + les articles et les opérations", async () => {
     await expectReads(
       () => agents().anonymous().post("/shop/quote").send(shopQuoteBody(scene, BASKET)),
-      { cold: { versions: 1, items: 1 }, warm: { versions: 1 } },
+      { cold: { versions: 1, items: 1, operations: 1 }, warm: { versions: 1 } },
     );
   });
 
   /** À chaud : les numéros et les réservations de SA société. */
-  it("le devis pro : à chaud, 1 numéro + 1 réservations ; à froid, + articles et heure limite", async () => {
+  it("le devis pro : à chaud, 1 numéro + 1 réservations ; à froid, + articles, opérations et heure limite", async () => {
     await expectReads(
       () =>
         agents()
@@ -291,7 +294,7 @@ describe("le budget de l'instantané (M1b) : devis et estimation", () => {
           .post("/shop/quote/mine")
           .send(shopQuoteBody(scene, BASKET)),
       {
-        cold: { versions: 1, reservations: 1, items: 1, cutoffs: 1 },
+        cold: { versions: 1, reservations: 1, items: 1, operations: 1, cutoffs: 1 },
         warm: { versions: 1, reservations: 1 },
       },
     );
@@ -398,10 +401,10 @@ describe("la marque Server-Timing du catalogue", () => {
   }
 
   it("le devis anonyme, à chaud, porte catalogue et catalogue-reads = 1", async () => {
-    const response = await agents()
-      .anonymous()
-      .post("/shop/quote")
-      .send(shopQuoteBody(scene, BASKET));
+    const quote = () => agents().anonymous().post("/shop/quote").send(shopQuoteBody(scene, BASKET));
+    // Le premier chauffe : l'appel d'avant n'a pas chargé les opérations.
+    await quote();
+    const response = await quote();
     expect(response.status).toBeLessThan(300);
     const marks = catalogueMarksOf(response);
     expect(marks.reads).toBe("1");
