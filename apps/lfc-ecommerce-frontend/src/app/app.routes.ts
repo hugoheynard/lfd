@@ -80,6 +80,24 @@ export const routes: Routes = [
           import('./client/accueil-public/accueil-public').then((m) => m.AccueilPublic),
       },
       {
+        // LA PAGE D'UNE OPÉRATION (G4 de `plan-galette-des-rois-b2c.md`) : ses
+        // articles, son décompte. Sans garde : un visiteur y
+        // commande sans compte.
+        path: 'operation/:key',
+        data: pageTitle('operation'),
+        loadComponent: () =>
+          import('./client/operation-page/operation-page').then((m) => m.OperationPage),
+      },
+      {
+        // LA GALETTE DES ROIS (Hugo, 2026-12-25) : l'adresse des affiches. Elle
+        // montre l'opération `galette-*` du moment, la même page qu'au-dessus.
+        path: 'galette-des-rois',
+        data: { ...pageTitle('operation'), operationFamily: 'galette' },
+        loadComponent: () =>
+          import('./client/operation-page/operation-page').then((m) => m.OperationPage),
+      },
+      { path: 'galette', pathMatch: 'full', redirectTo: 'galette-des-rois' },
+      {
         // L'INSCRIPTION : trois champs, connexion par lien e-mail, rappel
         // commercial. Elle vivait sur `/bienvenue` et n'a pas changé d'un
         // caractère — seule son adresse dit maintenant ce qu'elle fait.

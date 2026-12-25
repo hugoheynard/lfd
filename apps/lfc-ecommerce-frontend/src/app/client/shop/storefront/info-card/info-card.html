@@ -25,7 +25,11 @@
       @if (lede(); as lede) {
         <p class="lede">{{ lede }}</p>
       }
-      @if (linkShelf(); as shelf) {
+      @if (linkOperation(); as path) {
+        <a foldButton class="open" size="sm" data-test="open-operation" [routerLink]="path">
+          {{ t().shop.openOperation }}
+        </a>
+      } @else if (linkShelf(); as shelf) {
         <button
           foldButton
           class="open"

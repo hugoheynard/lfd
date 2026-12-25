@@ -17,8 +17,7 @@ const EVENT: DatedEvent = {
     alt: 'Une bûche',
     position: '50% 50%',
   },
-  route: '/boutique',
-  queryParams: { rayon: 'op:noel' },
+  route: '/operation/noel',
 };
 
 function mount(event: DatedEvent = EVENT) {

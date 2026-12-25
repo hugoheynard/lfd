@@ -43,6 +43,8 @@
         <p class="made-to-order" data-made-to-order>{{ limit }}</p>
       }
 
+      <app-gift-notice [scope]="byWeight() ? 'line' : 'piece'" [skus]="[piece.sku]" />
+
       @if (facts().length > 0) {
         <dl class="facts">
           @for (fact of facts(); track fact.key) {

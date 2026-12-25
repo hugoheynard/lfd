@@ -174,6 +174,11 @@ export class OrderDetail {
       : ticketRowsOf(ticket, this.t().orders, this.locale.current());
   });
 
+  /** Les articles offerts : au ticket quand il s'affiche, sinon ici. */
+  protected readonly giftFacts = computed(() =>
+    this.ticketRows() === null ? (this.order().gifts ?? []) : [],
+  );
+
   /**
    * Une ligne par remise quand la commande en porte plusieurs (M7, option c
    * du 2026-10-31) — libellé figé dans la langue de l'écran, montant ; aucune

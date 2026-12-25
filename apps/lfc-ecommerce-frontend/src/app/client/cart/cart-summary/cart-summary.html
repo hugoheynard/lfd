@@ -20,6 +20,9 @@
           (optionChoicesChange)="cart.setOptions(line.product.sku, $event)"
         ></li>
       }
+      @if (gift.line(); as offered) {
+        <li app-cart-gift-line [gift]="offered" data-gift-line></li>
+      }
     </ul>
   }
 

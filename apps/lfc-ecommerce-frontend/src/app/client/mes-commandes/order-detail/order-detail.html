@@ -43,6 +43,13 @@
         <dd>{{ reference }}</dd>
       </div>
     }
+    <!-- Le cadeau de la commande, quand aucun ticket ne le liste. -->
+    @for (gift of giftFacts(); track gift.name) {
+      <div class="fact" data-gift>
+        <dt>{{ t().orders.giftOffered }}</dt>
+        <dd>{{ gift.quantity }} × {{ gift.name }}</dd>
+      </div>
+    }
     <!-- Ce que Stripe a rendu : lu sur le règlement, jamais sur le régime. -->
     @if (refundLabel(); as refund) {
       <div class="fact">

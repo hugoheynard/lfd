@@ -79,6 +79,7 @@ export const FR: ClientCopy = {
       siteMenu: 'Carte du site — La Folie Coffee',
       commonMenu: 'Carte commune des sites — La Folie Coffee',
       myMenu: 'Ma carte — La Folie Coffee',
+      operation: 'En ce moment — La Folie Coffee',
     },
   },
 
@@ -268,6 +269,7 @@ export const FR: ClientCopy = {
     emptyTitle: 'Rien sous ce nom.',
     emptyHint: 'Essayez « pain », « tarte », ou touchez un rayon.',
     openFeatureShelf: 'Ouvrir le rayon',
+    openOperation: 'Découvrir',
     slidePrevious: 'Contenu précédent',
     slideNext: 'Contenu suivant',
     slideGoTo: 'Contenu {n} sur {count}',
@@ -347,6 +349,9 @@ export const FR: ClientCopy = {
     operationOrderUntilTime: 'Commandez avant le {date} à {time}',
     operationPickupWindow: 'Retrait {span}',
     operationAwaitingProducts: 'Les produits arrivent bientôt',
+    giftPerItem: 'Offert pour chaque article de cette sélection : 1 × {name}',
+    giftPerPiece: 'Offert pour chaque pièce : 1 × {name}',
+    giftPerOrder: 'Offert avec votre commande : 1 × {name}',
   },
   product: {
     bestSeller: 'Incontournable',
@@ -534,6 +539,12 @@ export const FR: ClientCopy = {
     changeLinePrice: 'le prix de {name} a changé',
     changeVat: 'la TVA a changé',
     changeOther: 'les prix ont été mis à jour',
+    giftOffered: 'Offert',
+    giftUnnamed: 'Votre cadeau',
+    giftExhausted:
+      'Le cadeau de cette commande vient de s’épuiser. Rien n’a été enregistré ni débité : validez à nouveau pour commander sans lui.',
+    giftChanged:
+      'Le cadeau de cette commande a changé : {quantity} × {name}. Rien n’a été enregistré ni débité : validez à nouveau pour commander.',
   },
   qr: {
     close: 'Fermer',
@@ -603,6 +614,7 @@ export const FR: ClientCopy = {
     recapDelivery: 'Livraison',
     recapContent: 'Contenu',
     recapPieces: '{count} pièces',
+    recapGift: 'Offert',
     recapCommitment: 'Bon de commande',
     recapCommitmentNumber: 'engagement n° {number}',
     recapCommitmentService: 'service {code}',

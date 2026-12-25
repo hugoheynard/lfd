@@ -7,6 +7,7 @@ import type {
 
 import { serviceContentOf } from '../client-orders.service';
 import { formatHour } from '../format-hour';
+import { withoutGifts } from '../shop/gift-lines';
 import type { ServiceChoice } from '../order-context.store';
 
 /** Une ligne du brouillon : ce que le client veut, sans prix — le serveur chiffre. */
@@ -34,7 +35,9 @@ export interface RevisionDraft {
 }
 
 /**
- * Le brouillon de départ : la commande telle qu'elle est.
+ * Le brouillon de départ : la commande telle qu'elle est, sans sa ligne
+ * offerte — le serveur la recalcule, l'écran ne la renvoie pas
+ * (`documentation/promotions/plan-cadeaux-de-commande.md`, C8).
  *
  * Le point de retrait est celui que la commande porte (`pickupAddressId`, le
  * site figé à la passation) — plus aucun rapprochement par l'adresse. Une
@@ -47,7 +50,7 @@ export function draftOf(
   pickups: readonly AudiencePickupAddressView[],
 ): RevisionDraft {
   return {
-    lines: order.lines.map((line) => ({
+    lines: withoutGifts(order.lines).map((line) => ({
       sku: line.sku,
       name: line.productName,
       quantity: line.quantity,

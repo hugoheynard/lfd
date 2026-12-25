@@ -680,6 +680,302 @@
       "unrecorded": []
     },
     {
+      "space": "operationPage",
+      "title": "Page d’une opération (/operation/…)",
+      "source": "screens/operation-page.copy.ts",
+      "journey": true,
+      "entries": [
+        {
+          "key": "operationPage.proLead",
+          "fr": "Vous êtes professionnel ?",
+          "en": "Are you a business customer?",
+          "it": "Siete professionisti?",
+          "variables": []
+        },
+        {
+          "key": "operationPage.proSignIn",
+          "fr": "Se connecter",
+          "en": "Sign in",
+          "it": "Accedi",
+          "variables": []
+        },
+        {
+          "key": "operationPage.countdown.title",
+          "fr": "Ouverture des commandes dans",
+          "en": "Orders open in",
+          "it": "Gli ordini aprono tra",
+          "variables": []
+        },
+        {
+          "key": "operationPage.countdown.opensOn",
+          "fr": "Les commandes ouvrent le {date} à {time}.",
+          "en": "Orders open on {date} at {time}.",
+          "it": "Gli ordini aprono il {date} alle {time}.",
+          "variables": ["date", "time"]
+        },
+        {
+          "key": "operationPage.countdown.days",
+          "fr": "jours",
+          "en": "days",
+          "it": "giorni",
+          "variables": []
+        },
+        {
+          "key": "operationPage.countdown.hours",
+          "fr": "heures",
+          "en": "hours",
+          "it": "ore",
+          "variables": []
+        },
+        {
+          "key": "operationPage.countdown.minutes",
+          "fr": "minutes",
+          "en": "minutes",
+          "it": "minuti",
+          "variables": []
+        },
+        {
+          "key": "operationPage.countdown.seconds",
+          "fr": "secondes",
+          "en": "seconds",
+          "it": "secondi",
+          "variables": []
+        },
+        {
+          "key": "operationPage.chooseDay",
+          "fr": "Choisir mon jour de retrait",
+          "en": "Choose my pickup day",
+          "it": "Scegliere il giorno del ritiro",
+          "variables": []
+        },
+        {
+          "key": "operationPage.giftBand.title",
+          "fr": "La galette divise, le cidre réconcilie",
+          "en": "The galette divides, the cider reconciles",
+          "it": "La galette divide, il sidro riconcilia",
+          "variables": []
+        },
+        {
+          "key": "operationPage.giftBand.perItem",
+          "fr": "Une bouteille offerte par galette, aux {limit} premières commandes.",
+          "en": "One free bottle with each galette, for the first {limit} orders.",
+          "it": "Una bottiglia in omaggio per ogni galette, per i primi {limit} ordini.",
+          "variables": ["limit"]
+        },
+        {
+          "key": "operationPage.giftBand.perOrder",
+          "fr": "Une bouteille offerte par commande, aux {limit} premières commandes.",
+          "en": "One free bottle with each order, for the first {limit} orders.",
+          "it": "Una bottiglia in omaggio per ogni ordine, per i primi {limit} ordini.",
+          "variables": ["limit"]
+        },
+        {
+          "key": "operationPage.giftBand.terms",
+          "fr": "Offre réservée aux particuliers majeurs. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.",
+          "en": "Offer for private customers of legal drinking age. Alcohol abuse is dangerous for your health, drink in moderation.",
+          "it": "Offerta riservata ai privati maggiorenni. L’abuso di alcol è pericoloso per la salute, consumare con moderazione.",
+          "variables": []
+        },
+        {
+          "key": "operationPage.itemsTitle",
+          "fr": "Je choisis",
+          "en": "I choose",
+          "it": "Scelgo",
+          "variables": []
+        },
+        {
+          "key": "operationPage.galetteItemsTitle",
+          "fr": "Réserve ta galette",
+          "en": "Reserve your galette",
+          "it": "Prenota la tua galette",
+          "variables": []
+        },
+        {
+          "key": "operationPage.extras.title",
+          "fr": "Plus de cidre ?",
+          "en": "More cider?",
+          "it": "Altro sidro?",
+          "variables": []
+        },
+        {
+          "key": "operationPage.extras.add",
+          "fr": "Ajouter une bouteille",
+          "en": "Add a bottle",
+          "it": "Aggiungere una bottiglia",
+          "variables": []
+        },
+        {
+          "key": "operationPage.extras.more",
+          "fr": "Une bouteille de plus",
+          "en": "One more bottle",
+          "it": "Una bottiglia in più",
+          "variables": []
+        },
+        {
+          "key": "operationPage.extras.less",
+          "fr": "Une bouteille de moins",
+          "en": "One less bottle",
+          "it": "Una bottiglia in meno",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.cta",
+          "fr": "Je réserve ma galette",
+          "en": "I reserve my galette",
+          "it": "Prenoto la mia galette",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.lead",
+          "fr": "Pour quatre ou pour six ? Choisis la taille et la boutique où retirer ta commande.",
+          "en": "For four or for six? Pick the size and the shop where you will collect your order.",
+          "it": "Per quattro o per sei? Scegli la misura e il negozio dove ritirare il tuo ordine.",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.size",
+          "fr": "Mes galettes",
+          "en": "My galettes",
+          "it": "Le mie galette",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.more",
+          "fr": "Une galette de plus",
+          "en": "One more galette",
+          "it": "Una galette in più",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.less",
+          "fr": "Une galette de moins",
+          "en": "One less galette",
+          "it": "Una galette in meno",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.house",
+          "fr": "Je choisis mon retrait",
+          "en": "I choose my pickup",
+          "it": "Scelgo il ritiro",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.day",
+          "fr": "Date",
+          "en": "Date",
+          "it": "Data",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.slot",
+          "fr": "Créneau",
+          "en": "Time slot",
+          "it": "Fascia oraria",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.pick",
+          "fr": "Choisir",
+          "en": "Choose",
+          "it": "Scegliere",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.noSlot",
+          "fr": "Aucun créneau ce jour-là. Choisis une autre date.",
+          "en": "No slot that day. Pick another date.",
+          "it": "Nessuna fascia quel giorno. Scegli un’altra data.",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.timeLeft",
+          "fr": "Plus que {left} pour commander pour {day} !",
+          "en": "Only {left} left to order for {day}!",
+          "it": "Ancora {left} per ordinare per {day}!",
+          "variables": ["left", "day"]
+        },
+        {
+          "key": "operationPage.booking.orderBefore",
+          "fr": "Commande avant {time} pour {day}.",
+          "en": "Order before {time} for {day}.",
+          "it": "Ordina prima delle {time} per {day}.",
+          "variables": ["time", "day"]
+        },
+        {
+          "key": "operationPage.booking.details",
+          "fr": "Composition et allergènes",
+          "en": "Ingredients and allergens",
+          "it": "Ingredienti e allergeni",
+          "variables": []
+        },
+        {
+          "key": "operationPage.booking.gift",
+          "fr": "Offert : {count} × {gift}",
+          "en": "Free: {count} × {gift}",
+          "it": "In omaggio: {count} × {gift}",
+          "variables": ["count", "gift"]
+        },
+        {
+          "key": "operationPage.booking.submit",
+          "fr": "Continuer",
+          "en": "Continue",
+          "it": "Continua",
+          "variables": []
+        },
+        {
+          "key": "operationPage.pickup.title",
+          "fr": "À retirer dans nos boutiques",
+          "en": "Pick up at our shops",
+          "it": "Da ritirare nelle nostre botteghe",
+          "variables": []
+        },
+        {
+          "key": "operationPage.pickup.lead",
+          "fr": "Tu choisis la boutique et l’heure, on te la garde.",
+          "en": "You choose the shop and the time, we keep it for you.",
+          "it": "Scegliete la bottega e l’ora, noi ve la teniamo da parte.",
+          "variables": []
+        },
+        {
+          "key": "operationPage.missing.title",
+          "fr": "Rien à commander ici pour le moment",
+          "en": "Nothing to order here right now",
+          "it": "Per ora niente da ordinare qui",
+          "variables": []
+        },
+        {
+          "key": "operationPage.missing.subtitle",
+          "fr": "Cette opération est terminée, ou pas encore annoncée.",
+          "en": "This event is over, or not announced yet.",
+          "it": "L’iniziativa è terminata, o non ancora annunciata.",
+          "variables": []
+        },
+        {
+          "key": "operationPage.failed.title",
+          "fr": "La page n’a pas pu se charger",
+          "en": "The page could not load",
+          "it": "Impossibile caricare la pagina",
+          "variables": []
+        },
+        {
+          "key": "operationPage.failed.retry",
+          "fr": "Réessayer",
+          "en": "Try again",
+          "it": "Riprovare",
+          "variables": []
+        },
+        {
+          "key": "operationPage.loading",
+          "fr": "Chargement de l’opération…",
+          "en": "Loading the event…",
+          "it": "Caricamento dell’iniziativa…",
+          "variables": []
+        }
+      ],
+      "unrecorded": []
+    },
+    {
       "space": "hero",
       "title": "Accueil — l'en-tête de bienvenue",
       "source": "fr.ts · en.ts · it.ts",
@@ -1553,6 +1849,13 @@
           "variables": []
         },
         {
+          "key": "shop.openOperation",
+          "fr": "Découvrir",
+          "en": "Discover",
+          "it": "Scoprire",
+          "variables": []
+        },
+        {
           "key": "shop.slidePrevious",
           "fr": "Contenu précédent",
           "en": "Previous",
@@ -2041,6 +2344,27 @@
           "en": "Products are coming soon",
           "it": "I prodotti arrivano presto",
           "variables": []
+        },
+        {
+          "key": "shop.giftPerItem",
+          "fr": "Offert pour chaque article de cette sélection : 1 × {name}",
+          "en": "Free with each item in this selection: 1 × {name}",
+          "it": "In omaggio per ogni articolo di questa selezione: 1 × {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "shop.giftPerPiece",
+          "fr": "Offert pour chaque pièce : 1 × {name}",
+          "en": "Free with each one: 1 × {name}",
+          "it": "In omaggio per ogni pezzo: 1 × {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "shop.giftPerOrder",
+          "fr": "Offert avec votre commande : 1 × {name}",
+          "en": "Free with your order: 1 × {name}",
+          "it": "In omaggio con il tuo ordine: 1 × {name}",
+          "variables": ["name"]
         }
       ],
       "unrecorded": []
@@ -4616,6 +4940,34 @@
           "en": "prices have been updated",
           "it": "i prezzi sono stati aggiornati",
           "variables": []
+        },
+        {
+          "key": "cart.giftOffered",
+          "fr": "Offert",
+          "en": "Free",
+          "it": "In omaggio",
+          "variables": []
+        },
+        {
+          "key": "cart.giftUnnamed",
+          "fr": "Votre cadeau",
+          "en": "Your gift",
+          "it": "Il tuo omaggio",
+          "variables": []
+        },
+        {
+          "key": "cart.giftExhausted",
+          "fr": "Le cadeau de cette commande vient de s’épuiser. Rien n’a été enregistré ni débité : validez à nouveau pour commander sans lui.",
+          "en": "The gift for this order has just run out. Nothing has been saved or charged: confirm again to order without it.",
+          "it": "L’omaggio di questo ordine è appena terminato. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare senza.",
+          "variables": []
+        },
+        {
+          "key": "cart.giftChanged",
+          "fr": "Le cadeau de cette commande a changé : {quantity} × {name}. Rien n’a été enregistré ni débité : validez à nouveau pour commander.",
+          "en": "The gift for this order has changed: {quantity} × {name}. Nothing has been saved or charged: confirm again to order.",
+          "it": "L’omaggio di questo ordine è cambiato: {quantity} × {name}. Nulla è stato registrato né addebitato: conferma di nuovo per ordinare.",
+          "variables": ["quantity", "name"]
         }
       ],
       "unrecorded": []
@@ -4935,6 +5287,13 @@
           "en": "{count} items",
           "it": "{count} pezzi",
           "variables": ["count"]
+        },
+        {
+          "key": "done.recapGift",
+          "fr": "Offert",
+          "en": "Free",
+          "it": "In omaggio",
+          "variables": []
         },
         {
           "key": "done.recapCommitment",
@@ -5593,6 +5952,13 @@
           "fr": "Ma carte — La Folie Coffee",
           "en": "My menu — La Folie Coffee",
           "it": "La mia carta — La Folie Coffee",
+          "variables": []
+        },
+        {
+          "key": "chrome.pageTitles.operation",
+          "fr": "En ce moment — La Folie Coffee",
+          "en": "Right now — La Folie Coffee",
+          "it": "In questo momento — La Folie Coffee",
           "variables": []
         }
       ],
@@ -6529,6 +6895,13 @@
           "variables": []
         },
         {
+          "key": "orders.revision.giftFollows",
+          "fr": "offert — la quantité suit votre commande",
+          "en": "free — the quantity follows your order",
+          "it": "in omaggio — la quantità segue il tuo ordine",
+          "variables": []
+        },
+        {
           "key": "orders.revision.refusals.linePriceChanged",
           "fr": "Changer la quantité change son prix : {frozen} → {current} — gardez la quantité commandée, ou annulez et passez une nouvelle commande.",
           "en": "Changing the quantity changes its price: {frozen} → {current} — keep the ordered quantity, or cancel and place a new order.",
@@ -7046,6 +7419,27 @@
           "en": "{n} items",
           "it": "{n} art.",
           "variables": ["n"]
+        },
+        {
+          "key": "orders.piecesGiftOne",
+          "fr": "{n} art. + 1 offert",
+          "en": "{n} items + 1 free",
+          "it": "{n} art. + 1 in omaggio",
+          "variables": ["n"]
+        },
+        {
+          "key": "orders.piecesGiftMany",
+          "fr": "{n} art. + {gift} offerts",
+          "en": "{n} items + {gift} free",
+          "it": "{n} art. + {gift} in omaggio",
+          "variables": ["n", "gift"]
+        },
+        {
+          "key": "orders.giftOffered",
+          "fr": "Offert",
+          "en": "Free",
+          "it": "In omaggio",
+          "variables": []
         },
         {
           "key": "orders.modePickup",

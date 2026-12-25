@@ -1,0 +1,174 @@
+:host {
+  display: block;
+}
+
+.booking {
+  display: grid;
+  gap: var(--fold-space-3xl);
+  padding: var(--fold-space-5xl) var(--lfc-inset);
+  background: var(--lfc-ink-50);
+}
+
+.title,
+.lead,
+.legend,
+.summary p {
+  margin: 0;
+}
+
+.title,
+.summary-title {
+  font-family: var(--fold-font-label);
+  font-weight: var(--lfc-weight-black);
+  letter-spacing: var(--lfc-tracking-display);
+  line-height: var(--lfc-leading-display);
+}
+
+.title {
+  font-size: var(--lfc-text-screen);
+  text-transform: uppercase;
+}
+
+.lead {
+  max-width: 26em;
+  margin-top: var(--fold-space-xl);
+  font-size: var(--lfc-text-lede-tile);
+}
+
+/* La place de la photo ne bouge pas d'une taille à l'autre. */
+.photo {
+  display: block;
+  width: 100%;
+  margin-top: var(--fold-space-2xl);
+  aspect-ratio: 1;
+  border-radius: var(--lfc-radius-sheet);
+  background: var(--lfc-brand-blue);
+  object-fit: cover;
+}
+
+.drawn {
+  box-sizing: border-box;
+  padding: var(--fold-space-xl);
+  object-fit: contain;
+}
+
+.card {
+  display: grid;
+  gap: var(--fold-space-2xl);
+  padding: var(--fold-space-2xl);
+  border-radius: var(--lfc-radius-sheet);
+  background: var(--lfc-butter-100);
+  color: var(--lfc-brand-blue);
+}
+
+.field {
+  display: grid;
+  gap: var(--fold-space-md);
+  justify-items: start;
+}
+
+.legend {
+  font-weight: var(--lfc-weight-caps);
+}
+
+.sizes {
+  display: grid;
+  gap: var(--fold-space-sm);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  padding: var(--fold-space-md) var(--fold-space-lg);
+  border-radius: var(--lfc-radius-xl);
+  background: var(--lfc-paper-0);
+}
+
+.size-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--fold-space-lg);
+}
+
+.size-label {
+  font-weight: var(--lfc-weight-caps);
+}
+
+.details:focus-visible,
+.continue:focus-visible {
+  outline: 2px solid var(--lfc-brand-blue);
+  outline-offset: 3px;
+}
+
+.details {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-lg);
+  padding-top: var(--fold-space-xl);
+  border-top: 1px solid var(--lfc-gold-400);
+}
+
+.summary {
+  display: grid;
+  flex: 1 1 220px;
+  gap: var(--fold-space-xs);
+  min-width: 0;
+}
+
+.summary-title {
+  font-size: var(--fold-text-xl);
+}
+
+.summary-gift {
+  font-weight: var(--lfc-weight-caps);
+}
+
+.continue {
+  flex: 0 1 auto;
+  min-height: 52px;
+  padding: 0 var(--fold-space-2xl);
+  border: 0;
+  border-radius: var(--lfc-radius-xl);
+  background: var(--lfc-brand-blue);
+  color: var(--lfc-paper-0);
+  font: inherit;
+  font-weight: var(--lfc-weight-caps);
+  cursor: pointer;
+}
+
+.continue:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  .booking {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+
+  /* La carte descend au bas de la photo. */
+  .card {
+    align-content: space-between;
+  }
+}

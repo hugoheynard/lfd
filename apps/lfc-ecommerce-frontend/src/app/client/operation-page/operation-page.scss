@@ -1,0 +1,229 @@
+:host {
+  display: block;
+  background: var(--fold-color-bg-page);
+  color: var(--fold-color-text);
+}
+
+.hero,
+.band {
+  padding-inline: var(--lfc-inset);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: var(--fold-space-3xl);
+  padding-block: var(--fold-space-2xl) var(--fold-space-4xl);
+  background: var(--lfc-brand-blue);
+  color: var(--lfc-paper-0);
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-xl);
+  min-width: 0;
+}
+
+.kicker,
+.screen-title,
+.lede,
+.pro,
+.band-title,
+.houses-lead,
+.house-name {
+  margin: 0;
+}
+
+.kicker {
+  padding: 6px var(--fold-space-lg);
+  border-radius: var(--fold-radius-pill);
+  background: var(--lfc-paper-0);
+  color: var(--lfc-brand-blue);
+  font-size: var(--lfc-text-note);
+  font-weight: var(--lfc-weight-caps);
+}
+
+.screen-title,
+.band-title,
+.house-name {
+  font-family: var(--fold-font-label);
+  font-weight: var(--lfc-weight-black);
+  letter-spacing: var(--lfc-tracking-display);
+  line-height: var(--lfc-leading-display);
+  text-transform: uppercase;
+}
+
+.screen-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 30em;
+  color: var(--lfc-color-on-primary-lede);
+  font-size: var(--lfc-text-lede);
+  line-height: var(--lfc-leading-body);
+}
+
+/* Crème sur l'encre : un bouton fold primaire y serait bleu sur bleu. */
+.choose-day {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  min-height: 52px;
+  padding: 0 var(--fold-space-2xl);
+  border: 0;
+  border-radius: var(--lfc-radius-xl);
+  background: var(--lfc-butter-100);
+  color: var(--lfc-brand-blue);
+  font: inherit;
+  font-weight: var(--lfc-weight-caps);
+  cursor: pointer;
+}
+
+.pro {
+  color: var(--lfc-color-on-primary-lede);
+}
+
+.pro-sign-in {
+  min-height: 44px;
+  padding: 0 var(--fold-space-xs);
+  border: 0;
+  background: none;
+  color: var(--lfc-paper-0);
+  font: inherit;
+  font-weight: var(--lfc-weight-caps);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.choose-day:focus-visible,
+.pro-sign-in:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+}
+
+/* La photo en fond. Le texte tient sur le voile, jamais sur la photo : à gauche
+   il est presque opaque, à droite il laisse voir la galette. */
+.photographed {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(560px, 80vh);
+}
+
+.backdrop,
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.backdrop {
+  object-fit: cover;
+}
+
+.veil {
+  background: color-mix(in srgb, var(--lfc-brand-blue) 82%, transparent);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-2xl);
+  padding-block: var(--fold-space-5xl);
+}
+
+.notice {
+  display: block;
+  padding: var(--fold-space-lg) var(--lfc-inset);
+}
+
+.notice:empty {
+  display: none;
+}
+
+.band-title {
+  font-size: var(--lfc-text-screen);
+}
+
+.items {
+  background: var(--lfc-ink-50);
+}
+
+/* La place du jeu avant son arrivée : la page ne saute pas. */
+.houses-lead {
+  font-size: var(--lfc-text-lede-tile);
+}
+
+.house-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--fold-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  padding: var(--fold-space-2xl);
+  border-radius: var(--lfc-radius-sheet);
+  background: var(--lfc-ink-50);
+}
+
+.house-name {
+  font-size: var(--fold-text-xl);
+}
+
+@media (min-width: 900px) {
+  /* À droite seulement, fondue dans l'encre : une photo en hauteur étirée sur
+     toute la largeur ne montrerait plus son sujet. */
+  .photographed {
+    min-height: min(620px, 78vh);
+  }
+
+  .backdrop {
+    left: auto;
+    right: 0;
+    width: 56%;
+  }
+
+  .veil {
+    background: linear-gradient(
+      90deg,
+      var(--lfc-brand-blue) 44%,
+      color-mix(in srgb, var(--lfc-brand-blue) 72%, transparent) 60%,
+      color-mix(in srgb, var(--lfc-brand-blue) 34%, transparent) 100%
+    );
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Deux ou trois articles, pas un rayon : le titre à gauche, des cartes larges à droite. */
+  .items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    align-items: start;
+  }
+
+  .pieces {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--fold-space-xl);
+  }
+}

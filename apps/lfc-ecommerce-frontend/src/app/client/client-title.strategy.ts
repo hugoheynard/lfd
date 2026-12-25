@@ -105,6 +105,7 @@ const KEYS: Readonly<Record<PageTitleKey, true>> = {
   siteMenu: true,
   commonMenu: true,
   myMenu: true,
+  operation: true,
 };
 
 function isPageTitleKey(value: unknown): value is PageTitleKey {

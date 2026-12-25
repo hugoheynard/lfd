@@ -87,6 +87,14 @@ describe('ConfirmationPage — le récapitulatif selon le régime', () => {
     expect(el.textContent).not.toContain(FR.done.onAccount);
   });
 
+  it('un cadeau se dit « Offert », sans montant et hors du compte des pièces', () => {
+    const el = render(placed({ gifts: [{ name: 'Cidre', quantity: 3 }] }));
+
+    const gift = el.querySelector('[data-recap-gift]')?.textContent?.replace(/\s+/gu, ' ').trim();
+    expect(gift).toBe('Offert3 × Cidre');
+    expect(el.textContent).toContain('3 pièces');
+  });
+
   it('une commande d’avant F5, sans le drapeau, garde son TTC', () => {
     const el = render(placed());
 

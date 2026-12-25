@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.field {
+  display: grid;
+  gap: var(--fold-space-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--fold-space-md);
+  padding: 0;
+  font-weight: var(--lfc-weight-caps);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--fold-space-sm);
+  width: 100%;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fold-space-xs) var(--fold-space-md);
+  min-height: 52px;
+  padding: var(--fold-space-sm) var(--fold-space-md);
+  border: 2px solid var(--lfc-brand-blue);
+  border-radius: var(--lfc-radius-xl);
+  background: var(--lfc-paper-0);
+  font-weight: var(--lfc-weight-caps);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Le bouton radio reste là pour le clavier et les lecteurs d'écran. */
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  background: var(--lfc-brand-blue);
+  color: var(--lfc-paper-0);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--lfc-brand-blue);
+  outline-offset: 3px;
+}
+
+.when {
+  display: grid;
+  gap: var(--fold-space-md);
+}
+
+.none,
+.hurry {
+  margin: 0;
+}
+
+.hurry {
+  font-weight: var(--lfc-weight-caps);
+}
+
+@media (min-width: 600px) {
+  .when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

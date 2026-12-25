@@ -1,6 +1,6 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import type {
   CompanyStatus,
   CartAdjustment,
@@ -16,7 +16,7 @@ import {
   type DeliveryAvailabilityView,
 } from '@lfd/contracts/shop-values';
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthFacade } from '../../auth/auth.facade';
 import { ClientAudience } from '../client-audience.service';
@@ -609,6 +609,23 @@ describe('AccueilPublic — les trois états', () => {
 
     expect(fixture.componentInstance['reorderGone']()).toBe(1);
     expect(fixture.nativeElement.textContent).toContain('ne sont plus au rayon');
+  });
+
+  it('ne reprend pas l’article offert, et ne le compte pas disparu', async () => {
+    const fixture = await mount(
+      POINTS,
+      'perso',
+      [order({ lines: [line('galettes', 2, 'GAL'), { ...line('cidres', 2, 'CID'), gift: true }] })],
+      ['GAL', 'CID'],
+    );
+    expect(fixture.nativeElement.querySelector('.sub')?.textContent).not.toContain('cidres');
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const set = vi.spyOn(TestBed.inject(ClientCart), 'setQuantity');
+
+    await fixture.componentInstance['reorder']();
+
+    expect(set.mock.calls).toEqual([['GAL', 2]]);
+    expect(fixture.componentInstance['reorderGone']()).toBe(0);
   });
 
   /**

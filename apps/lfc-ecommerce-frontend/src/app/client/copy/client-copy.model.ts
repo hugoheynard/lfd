@@ -46,6 +46,8 @@ export interface PageTitles {
   readonly commonMenu: string;
   /** La carte de son site, lue par ses membres (`/ma-carte`). */
   readonly myMenu: string;
+  /** La page d'une opération (`/operation/:key`) — le nom de l'opération la remplace dès qu'il est lu. */
+  readonly operation: string;
 }
 
 /** La clé d'un titre d'onglet — ce qu'une route porte en `data.pageTitle`. */
@@ -487,6 +489,8 @@ export interface ClientCopy {
     readonly emptyHint: string;
     /** L'action de la tuile mise en avant dans la grille — elle mène au rayon de l'opération. */
     readonly openFeatureShelf: string;
+    /** Le lien d'une annonce vers la page de son opération. */
+    readonly openOperation: string;
     /** Les flèches d'une case de vitrine qui porte plusieurs contenus. */
     readonly slidePrevious: string;
     readonly slideNext: string;
@@ -676,6 +680,14 @@ export interface ClientCopy {
     readonly operationPickupWindow: string;
     /** Commandes ouvertes et rayon encore vide : l'encart le dit. */
     readonly operationAwaitingProducts: string;
+    /**
+     * L'offre cadeau (`plan-cadeaux-de-commande.md`), `{name}` l'article offert :
+     * dans l'encart d'une opération (un par article), sur la fiche d'un article
+     * qui y donne droit, et quand il y en a un seul par commande.
+     */
+    readonly giftPerItem: string;
+    readonly giftPerPiece: string;
+    readonly giftPerOrder: string;
   };
   readonly product: {
     /**
@@ -1110,6 +1122,14 @@ export interface ClientCopy {
     readonly changeVat: string;
     /** Aucun terme ne diffère, mais le total oui. */
     readonly changeOther: string;
+    /** La ligne offerte du panier, à la place d'un prix. */
+    readonly giftOffered: string;
+    /** Le nom de l'article offert quand la boutique ne le connaît pas encore. */
+    readonly giftUnnamed: string;
+    /** Le cadeau vient de s'épuiser à la passation (409, C6) : rien n'est écrit ni débité. */
+    readonly giftExhausted: string;
+    /** Le même refus quand il reste un cadeau, autre : `{quantity}` et `{name}`. */
+    readonly giftChanged: string;
   };
   /** L'écran du **QR de retrait** — celui que le client présente au comptoir. */
   readonly qr: {
@@ -1235,6 +1255,8 @@ export interface ClientCopy {
     readonly recapContent: string;
     /** `{count}` est remplacé par le nombre de pièces. */
     readonly recapPieces: string;
+    /** Ce que la commande porte d'offert. */
+    readonly recapGift: string;
     /** Le rappel du bon de commande d'un organisme public. */
     readonly recapCommitment: string;
     /** `{number}` : le numéro d'engagement. */

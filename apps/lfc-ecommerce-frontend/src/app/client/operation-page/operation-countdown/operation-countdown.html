@@ -1,0 +1,10 @@
+<p class="title" aria-hidden="true">{{ c().countdown.title }}</p>
+<div class="cells" aria-hidden="true">
+  @for (cell of cells(); track cell.id) {
+    <span class="cell">
+      <span class="value">{{ cell.value }}</span>
+      <span class="label">{{ cell.label }}</span>
+    </span>
+  }
+</div>
+<p class="opens-on">{{ opensOn() }}</p>

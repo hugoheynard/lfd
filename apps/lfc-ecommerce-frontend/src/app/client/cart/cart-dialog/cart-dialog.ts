@@ -22,6 +22,7 @@ import {
 } from 'fold-ng';
 
 import { SignInChoices } from '../../../login/sign-in-choices/sign-in-choices';
+import { GiftExhaustedCallout } from '../gift-exhausted-callout/gift-exhausted-callout';
 import { GuestIdentityForm, type GuestIdentity } from '../guest-identity-form/guest-identity-form';
 
 import type { OrderSettlement } from '@lfd/contracts';
@@ -113,6 +114,7 @@ const AFTER_SIGN_IN = '/boutique';
     FirstDayMovedCallout,
     FoldCalloutComponent,
     FoldCheckboxComponent,
+    GiftExhaustedCallout,
     GuestIdentityForm,
     MarketingConsentBox,
     RouterLink,

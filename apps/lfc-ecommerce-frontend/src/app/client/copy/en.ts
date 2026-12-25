@@ -85,6 +85,7 @@ export const EN: ClientCopy = {
       siteMenu: 'Site menu — La Folie Coffee',
       commonMenu: 'Shared site menu — La Folie Coffee',
       myMenu: 'My menu — La Folie Coffee',
+      operation: 'Right now — La Folie Coffee',
     },
   },
 
@@ -273,6 +274,7 @@ export const EN: ClientCopy = {
     emptyTitle: 'Nothing under that name.',
     emptyHint: 'Try “bread”, “tart”, or tap a shelf.',
     openFeatureShelf: 'Open the shelf',
+    openOperation: 'Discover',
     slidePrevious: 'Previous',
     slideNext: 'Next',
     slideGoTo: 'Item {n} of {count}',
@@ -347,6 +349,9 @@ export const EN: ClientCopy = {
     operationOrderUntilTime: 'Order before {date} at {time}',
     operationPickupWindow: 'Collection {span}',
     operationAwaitingProducts: 'Products are coming soon',
+    giftPerItem: 'Free with each item in this selection: 1 × {name}',
+    giftPerPiece: 'Free with each one: 1 × {name}',
+    giftPerOrder: 'Free with your order: 1 × {name}',
   },
   product: {
     bestSeller: 'Must-have',
@@ -532,6 +537,12 @@ export const EN: ClientCopy = {
     changeLinePrice: 'the price of {name} has changed',
     changeVat: 'the VAT has changed',
     changeOther: 'prices have been updated',
+    giftOffered: 'Free',
+    giftUnnamed: 'Your gift',
+    giftExhausted:
+      'The gift for this order has just run out. Nothing has been saved or charged: confirm again to order without it.',
+    giftChanged:
+      'The gift for this order has changed: {quantity} × {name}. Nothing has been saved or charged: confirm again to order.',
   },
   qr: {
     close: 'Close',
@@ -598,6 +609,7 @@ export const EN: ClientCopy = {
     recapDelivery: 'Delivery',
     recapContent: 'Contents',
     recapPieces: '{count} items',
+    recapGift: 'Free',
     recapCommitment: 'Purchase order',
     recapCommitmentNumber: 'commitment no. {number}',
     recapCommitmentService: 'service {code}',

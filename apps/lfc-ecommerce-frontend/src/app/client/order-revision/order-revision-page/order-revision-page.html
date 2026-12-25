@@ -67,6 +67,17 @@
                   }
                 </li>
               }
+              @if (gift(); as offered) {
+                <li class="line" data-gift-line>
+                  <span class="what">
+                    <span class="name">{{ offered.name }}</span>
+                    <span class="price">{{ c().giftFollows }}</span>
+                  </span>
+                  @if (offered.quantity !== null) {
+                    <span class="sum">× {{ offered.quantity }}</span>
+                  }
+                </li>
+              }
             </ul>
             <fold-combobox
               clearOnSelect

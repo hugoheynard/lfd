@@ -179,6 +179,9 @@
     <!-- Le total a changé depuis le devis du clic (plan total vu, T3) : un
        message, terme à terme, et le geste de confirmer ou de modifier. -->
     <app-total-changed-callout (confirm)="void proceed($event)" />
+    <!-- Le cadeau vient de s'épuiser : rien n'est parti, et rien ne repart seul.
+       Le bouton de règlement, dessous, est le second geste. -->
+    <app-gift-exhausted-callout />
     @if (inFlight(); as message) {
       <fold-callout variant="info" announce data-place-in-flight>{{ message }}</fold-callout>
     }

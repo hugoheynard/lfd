@@ -6,8 +6,7 @@ import { fill } from '../copy/client-copy.service';
 import { SHEET_WIDTHS, mediaSrcset, sizedMedia } from './media-source';
 import { SHOP_TIME_ZONE } from '../shop-time-zone';
 import { objectPositionOf } from './shelf-display';
-import { SHELF_PARAM } from './shelves';
-import { operationShelfId, operationText, pickupSpan, shortDate } from './operations';
+import { operationPath, operationText, pickupSpan, shortDate } from './operations';
 import { DECORATIVE_ALT, imageAlt } from './image-alt';
 import { HOUSE_MARK } from './house-mark/house-mark';
 
@@ -33,10 +32,8 @@ export interface DatedEvent {
   readonly teaser: string;
   /** La photo redimensionnée ; sans photo, le logo de la maison (Hugo, 2026-10-28). `null` reste lisible : la bannière garde alors son aplat. */
   readonly image: DatedEventImage | null;
-  /** Où mène la carte : la boutique… */
+  /** Où mène la carte : la page de l'opération (`/operation/<key>`). */
   readonly route: string;
-  /** …ouverte sur le rayon de l'opération (`?rayon=op:<key>`). */
-  readonly queryParams: Readonly<Record<string, string>>;
 }
 
 export interface DatedEventImage {
@@ -47,9 +44,6 @@ export interface DatedEventImage {
   /** `object-position` : le point focal lu au push (L10), le centre sans lui. */
   readonly position: string;
 }
-
-/** La boutique ; le rayon s'ouvre par `?rayon=` (cf. `shelf-address.ts`). */
-const SHOP_ROUTE = '/boutique';
 
 const DAY_MS = 86_400_000;
 
@@ -182,7 +176,6 @@ export function datedEventOf(
     dates: `${copy.product.operationPickup} ${pickupSpan(operation, locale, copy)}`,
     teaser: operation.lede === null ? '' : operationText(operation.lede, locale),
     image: imageOf(operation),
-    route: SHOP_ROUTE,
-    queryParams: { [SHELF_PARAM]: operationShelfId(operation.key) },
+    route: operationPath(operation.key),
   };
 }

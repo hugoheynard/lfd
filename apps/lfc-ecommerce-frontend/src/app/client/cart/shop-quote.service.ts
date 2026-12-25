@@ -33,6 +33,7 @@ import { ClientContext } from '../client-context.service';
 import { CartStore } from './cart.store';
 import { OrderContextStore } from '../order-context.store';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
+import { withoutGifts } from '../shop/gift-lines';
 import { isLocked } from '../shop/locked-item';
 import { lineTermsOf, requestedLine } from '../shop/sale-unit';
 import { LOYALTY_REFUSAL_PREFIX, VoucherChoice } from './voucher-choice.service';
@@ -330,6 +331,15 @@ export class ShopQuote {
    */
   refresh(): void {
     this.round.update((round) => round + 1);
+  }
+
+  /**
+   * Retire la ligne offerte du décompte affiché : la passation vient de dire
+   * qu'elle ne tient plus. À 0 €, elle n'entre dans aucun montant — rien
+   * d'autre ne bouge.
+   */
+  dropGift(): void {
+    this.view.update((view) => ({ ...view, lines: withoutGifts(view.lines) }));
   }
 
   constructor() {

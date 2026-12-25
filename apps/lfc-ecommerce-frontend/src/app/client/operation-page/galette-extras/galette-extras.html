@@ -1,0 +1,49 @@
+<section class="extras" aria-labelledby="extras-title">
+  <ul class="cards">
+    @for (card of cards(); track card.sku) {
+      <li class="card">
+        <div class="pitch">
+          @if ($first) {
+            <h2 class="title" id="extras-title">{{ c().extras.title }}</h2>
+          }
+          <div class="body">
+            <h3 class="name">{{ card.name }}</h3>
+            @if (card.note; as note) {
+              <p>{{ note }}</p>
+            }
+            <button class="details" type="button" (click)="details(card.sku)">
+              {{ c().booking.details }}
+            </button>
+            <div class="foot">
+              <strong class="price">{{ card.price }}</strong>
+              @if (open()) {
+                @if (card.quantity > 0) {
+                  <app-quantity-rail
+                    size="lg"
+                    [quantity]="card.quantity"
+                    [addLabel]="c().extras.more"
+                    [removeLabel]="c().extras.less"
+                    (added)="add(card.sku)"
+                    (removed)="remove(card.sku)"
+                  />
+                } @else {
+                  <button class="add" type="button" data-test="extras-add" (click)="add(card.sku)">
+                    {{ c().extras.add }}
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <img
+          class="photo"
+          [src]="card.src"
+          [attr.srcset]="card.srcset"
+          sizes="(min-width: 900px) 480px, 100vw"
+          alt=""
+          [style.object-position]="card.position"
+        />
+      </li>
+    }
+  </ul>
+</section>

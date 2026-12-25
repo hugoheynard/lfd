@@ -38,6 +38,7 @@ import {
   pickupAdjustmentFor,
   pickupOffer,
 } from '../shop/pickup-discount';
+import { withoutGifts } from '../shop/gift-lines';
 import { OrderDoors } from '../shop/order-doors';
 import { CartFulfillmentDays } from '../shop/cart-fulfillment-days.service';
 import { ServicePoints } from '../shop/pickup-points.store';
@@ -391,7 +392,7 @@ export class AccueilPublic {
     }
     const copy = this.c().shortcuts;
     const day = orderWeekday(order.placedAt, new Date(), this.locale.current());
-    const lines = orderLinesSummary(order.lines, (count) =>
+    const lines = orderLinesSummary(withoutGifts(order.lines), (count) =>
       fill(copy.againMore, { count: String(count) }),
     );
     const place = orderPlaceLabel(
@@ -825,11 +826,11 @@ export class AccueilPublic {
   }
 
   /**
-   * La carte d'opération mène au RAYON de l'opération (R13), comme la
-   * bannière : `browse()` ouvrait la boutique sur « Tout ».
+   * La carte d'opération mène à la PAGE de l'opération (`/operation/<key>`),
+   * comme la bannière.
    */
   protected openEvent(event: DatedEvent): void {
-    void this.router.navigate([event.route], { queryParams: event.queryParams });
+    void this.router.navigate([event.route]);
   }
 
   /** Le QR de retrait — le MÊME écran que depuis « Mes commandes ». */
@@ -871,7 +872,8 @@ export class AccueilPublic {
     await this.catalogue.hydrate();
     this.cart.clear();
     let gone = 0;
-    for (const line of order.lines) {
+    // Le cadeau ne se recommande pas : le serveur dira si une offre court encore.
+    for (const line of withoutGifts(order.lines)) {
       if (this.catalogue.itemOf(line.sku) === null) {
         gone += 1;
         continue;
