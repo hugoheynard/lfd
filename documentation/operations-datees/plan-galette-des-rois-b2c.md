@@ -1,6 +1,6 @@
 # Plan — la galette des rois, premier test des particuliers
 
-> 🟦 **Les trois lots sont bâtis sur `dev`** (2026-12-25), pas en production. Demande de Hugo du même jour :
+> ✅ **Les trois lots sont en production** (2026-12-25, `be60247378`) ; les réglages du § 4 restent à faire. Demande de Hugo du même jour :
 > profiter de la galette des rois pour tester la vente aux particuliers « sur ce
 > produit uniquement », masquer tout le reste de la boutique pour eux, et leur
 > donner une page opération « qui soit la seule visible ».

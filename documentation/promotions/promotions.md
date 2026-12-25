@@ -1150,7 +1150,7 @@ statique : elle demanderait un analyseur de types.
 ## Limites connues et reste à faire
 
 - **Bûches pros** (posée en production le 2026-12-25) : 12,5 % cochée, par-dessus
-  les 20 %, faute de pouvoir remplacer. Une fois ce refus levé en production,
+  les 20 %, faute de pouvoir remplacer. Ce refus est levé en production (2026-12-25) :
   elle peut passer à 30 % décochée, sur la fiche : même prix, une seule remise.
 - **L'offre de connexion se tait** quand l'invité a déjà, sur toutes les lignes
   touchées, un prix affiché qui lui fait concurrence (l'une cumulable, l'autre

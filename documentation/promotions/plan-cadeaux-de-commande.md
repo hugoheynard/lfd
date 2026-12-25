@@ -1,6 +1,6 @@
 # Plan — les cadeaux de commande
 
-> 🟦 **Bâti sur `dev`** (2026-12-25), pas en production : l'API, la boutique et l'écran
+> ✅ **En production** (2026-12-25, `be60247378`), aucune offre créée : l'API, la boutique et l'écran
 > `/cadeaux-de-commande`. Demande de Hugo : du cidre offert aux 500 premières commandes de galette,
 > compté **à la commande** et non sur un stock ; « on fait ça bien, c'est une action
 > récurrente ». Premier usage :
