@@ -12,7 +12,7 @@ import type {
 import { deliveredCorrectionOutcomeOf } from "../delivered-correction-outcome.js";
 import { reviewDepartingOf } from "../delivered-review-lines.js";
 import { departingSourceOf } from "../departing-source.js";
-import { ensureOfferedNotBilled, substitutionDepartingOf } from "../substitution-lines.js";
+import { substitutionDepartingOf } from "../substitution-lines.js";
 import { reviewNoteArticlesOf } from "../review-note-articles.js";
 import { departingGesture } from "./departing-gesture.fixture.js";
 
@@ -204,13 +204,24 @@ describe("un cidre remplacé", () => {
     expect(next.corrected).toEqual([{ sku: "CID", quantity: 3, offered: 2 }]);
   });
 
-  it("offert : son remplaçant ne se facture jamais au prix du remplaçant", () => {
+  it("les payés d'abord, puis les offerts : le remplacé dit sa part offerte", () => {
     const { lines } = substitutionDepartingOf(ORDER, handedOver(ORDER), [
       { replaced: { sku: "CID", quantity: 3 }, replacementSku: "JUS" },
     ]);
     expect(lines[0]?.replaced.offered).toBe(1);
-    expect(() => ensureOfferedNotBilled("ORD-548", lines, false)).toThrow("prix d'origine");
-    expect(() => ensureOfferedNotBilled("ORD-548", lines, true)).not.toThrow();
+  });
+});
+
+describe("un article seulement offert, remplacé", () => {
+  it("🔴 toutes ses pièces étaient offertes, marquées au bon ou non", () => {
+    const only = { ...ORDER, lines: [{ ...CIDER, sku: "GAL" }, GIVEN] };
+    const unmarked = only.lines.map(({ gift: _gift, ...line }) => line);
+    for (const lines of [only.lines, unmarked]) {
+      const { lines: replaced } = substitutionDepartingOf(only, handedOver({ ...only, lines }), [
+        { replaced: { sku: "CID", quantity: 2 }, replacementSku: "JUS" },
+      ]);
+      expect(replaced[0]?.replaced).toMatchObject({ quantity: 2, offered: 2 });
+    }
   });
 });
 

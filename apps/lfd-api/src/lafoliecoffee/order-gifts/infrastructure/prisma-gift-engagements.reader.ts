@@ -19,7 +19,8 @@ interface StandingRow extends GiftOfferStanding {
  * aucun des chemins qui écrivent `cancelled` ne connaît les cadeaux (C4).
  *
  * Une commande née d'un reliquat porte la ligne de son origine sans prendre une
- * seconde place (C9) : ses pièces sont déjà comptées sur elle.
+ * seconde place (C9) : ses pièces sont déjà comptées sur elle. Un complément qui remplace
+ * des pièces offertes non plus, pour la même raison.
  *
  * « Payée » : encaissée, remboursée sans être annulée, ou sans rien à payer.
  */
@@ -53,6 +54,8 @@ export class PrismaGiftEngagementsReader extends GiftEngagementsReader {
       WHERE o."status" <> 'cancelled'
         AND NOT EXISTS (
           SELECT 1 FROM "public"."backorder" b WHERE b."converted_order_id" = o."id")
+        AND NOT EXISTS (
+          SELECT 1 FROM "public"."order_supplement" s WHERE s."order_id" = o."id")
       GROUP BY g."offer_id"`;
     return new Map(rows.map(({ offerId, ...standing }) => [offerId, standing]));
   }

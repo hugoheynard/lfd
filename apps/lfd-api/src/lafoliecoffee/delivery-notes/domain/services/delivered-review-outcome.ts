@@ -23,6 +23,7 @@ import {
   type ReviewGesturesSeen,
 } from "./review-gestures-seen.js";
 import { ceiledOf, freedOf, keptOf, type DeliveredReviewSaid } from "./delivered-review-lines.js";
+import { withOfferedReplacements } from "./offered-replacements.js";
 import type { ReplacedArticle, SubstitutedLine } from "./substitution-lines.js";
 import { substitutionOutcomeOf, type SubstitutionSupplement } from "./substitution-outcome.js";
 
@@ -77,6 +78,11 @@ export interface DeliveredReviewInput<T extends DeliveryNoteSource> {
   readonly corrected: Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt"> | null;
   /** Les remplacements REPRIS, jugés ; un remplacement laissé n'en a pas : le bon le garde. */
   readonly lines: readonly SubstitutedLine[];
+  /**
+   * Les remplacements que `lines` ne porte pas — laissés, ou repris au prix du
+   * remplaçant : leur part offerte se met à part comme celle des autres. Absent : aucun.
+   */
+  readonly beside?: readonly SubstitutedLine[];
   /** Le complément préparé : remplaçants et articles en plus ; `null` : aucun. */
   readonly supplement: SubstitutionSupplement | null;
   /** Le second complément, les articles en plus seuls (`splitsSupplements`) ; `null` sinon. */
@@ -121,8 +127,9 @@ export interface DeliveredReviewOutcome<T extends DeliveryNoteSource> {
  * @throws les refus du remplacement (`substitutionOutcomeOf`) et du complément.
  */
 export function deliveredReviewOutcomeOf<T extends DeliveryNoteSource>(
-  input: DeliveredReviewInput<T>,
+  said: DeliveredReviewInput<T>,
 ): DeliveredReviewOutcome<T> {
+  const input = withOfferedBeside(said);
   const { correction, supplement, corrected } = input;
   if (input.lines.length > 0) {
     if (correction === null || supplement === null || corrected === null) {
@@ -153,6 +160,22 @@ export function deliveredReviewOutcomeOf<T extends DeliveryNoteSource>(
       replacementPricing: input.replacementPricing,
     },
   });
+}
+
+/** Les deux compléments, la part offerte des remplacements de `beside` mise à part. */
+function withOfferedBeside<T extends DeliveryNoteSource>(
+  input: DeliveredReviewInput<T>,
+): DeliveredReviewInput<T> {
+  const beside = input.beside ?? [];
+  const setAside = (supplement: SubstitutionSupplement | null) =>
+    supplement === null ? null : withOfferedReplacements(input.reference, beside, supplement);
+  return beside.length === 0
+    ? input
+    : {
+        ...input,
+        supplement: setAside(input.supplement),
+        extrasSupplement: setAside(input.extrasSupplement),
+      };
 }
 
 /** Les remplacements, mesurés sur le bon corrigé : la fonction pure du remplacement, avant = bon corrigé. */

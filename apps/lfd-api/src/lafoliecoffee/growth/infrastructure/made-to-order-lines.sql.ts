@@ -30,5 +30,6 @@ export function madeToOrderLinesFrom(
       AND "o"."status"::text IN (${Prisma.join([...REVENUE_ORDER_STATUSES])})
       AND "o"."payment_status"::text IN (${Prisma.join([...REVENUE_PAYMENT_STATUSES])})
       AND "o"."settlement_venue" IS NULL
-      AND "o"."offer_nature" IS NULL`;
+      AND "o"."offer_nature" IS NULL
+      AND "l"."gift_offer_id" IS NULL`;
 }

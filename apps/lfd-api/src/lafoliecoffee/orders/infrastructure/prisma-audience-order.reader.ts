@@ -236,7 +236,7 @@ function skuSql(withKeyed: Prisma.Sql): Prisma.Sql {
     SELECT "k"."key" AS "rawKey", "l"."sku" AS "sku", SUM("l"."line_total_cents")::int AS "revenueHtCents"
     FROM "keyed" "k"
     JOIN "order_lines" "l" ON "l"."order_id" = "k"."id"
-    WHERE "k"."key" IS NOT NULL
+    WHERE "k"."key" IS NOT NULL AND "l"."gift_offer_id" IS NULL
     GROUP BY 1, 2
     ORDER BY 1, 2`;
 }

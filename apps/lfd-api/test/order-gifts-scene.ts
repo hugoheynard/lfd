@@ -168,21 +168,55 @@ export async function order(
   });
 }
 
-/** Les lignes de la commande, `sku × quantité`, la ligne offerte marquée d'un `*`. */
+/**
+ * Les lignes de la commande, `sku × quantité`, le cadeau marqué d'un `*` sous l'une ou
+ * l'autre forme ; le payé d'un article avant son offert.
+ */
 export async function linesOf(ctx: E2eContext, orderId: string): Promise<readonly string[]> {
   const rows = await ctx.prisma.orderLine.findMany({
     where: { orderId },
     select: { sku: true, quantity: true, giftOfferId: true },
     orderBy: { sku: "asc" },
   });
-  return rows.map(
-    (row) => `${row.sku}×${String(row.quantity)}${row.giftOfferId === null ? "" : "*"}`,
-  );
+  const apart = await apartGiftOf(ctx, orderId);
+  const all = [
+    ...rows.map((row) => ({ ...row, gift: row.giftOfferId !== null })),
+    ...(apart === null ? [] : [{ ...apart, gift: true }]),
+  ];
+  return all
+    .sort((a, b) => (a.sku === b.sku ? 0 : a.sku < b.sku ? -1 : 1))
+    .map((row) => `${row.sku}×${String(row.quantity)}${row.gift ? "*" : ""}`);
 }
 
-/** Combien de commandes portent une ligne offerte, annulées comprises. */
-export function giftedOrders(ctx: E2eContext): Promise<number> {
-  return ctx.prisma.orderLine.count({ where: { giftOfferId: { not: null } } });
+/** Combien de commandes portent un cadeau, annulées comprises, sous les deux formes. */
+export async function giftedOrders(ctx: E2eContext): Promise<number> {
+  const among = await ctx.prisma.orderLine.count({ where: { giftOfferId: { not: null } } });
+  return among + (await ctx.prisma.orderGift.count());
+}
+
+/**
+ * **Une commande d'avant** : son cadeau, rangé à part par la passation, passe parmi ses
+ * lignes, marqué et sans valeur — ce qu'écrivait la passation avant `order_gifts`. Aucune
+ * route ne sait plus le faire, et la production en porte.
+ */
+export async function amongLines(ctx: E2eContext, orderId: string): Promise<void> {
+  const { offerId, allergens, ...gift } = await ctx.prisma.orderGift.delete({
+    where: { orderId },
+    omit: { valueMillicents: true, valueTtcCents: true },
+  });
+  const { companyId } = await ctx.prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+  const sealed = companyId === null ? 0 : null;
+  await ctx.prisma.orderLine.create({
+    data: {
+      ...gift,
+      ...(allergens === null ? {} : { allergens }),
+      giftOfferId: offerId,
+      unitPriceMillicents: 0,
+      lineTotalCents: 0,
+      unitPriceTtcCents: sealed,
+      lineTotalTtcCents: sealed,
+    },
+  });
 }
 
 export async function detailOf(
@@ -227,37 +261,52 @@ export async function moneyOf(ctx: E2eContext, orderId: string) {
   };
 }
 
+/** Le prix hors taxe d'un article change, pour les deux clientèles. */
+export async function repriced(ctx: E2eContext, sku: string, htMillicents: number): Promise<void> {
+  await ctx.prisma.catalogItem.update({
+    where: { sku },
+    data: {
+      priceMillicents: htMillicents,
+      publicByContext: { takeaway: { vatRatePercent: 10, htMillicents } },
+    },
+  });
+  ctx.app.get(PricingMaterialsCache).invalidate();
+}
+
 /** Un cadeau rangé à part de ce que le client paie. */
 export interface ApartGift {
   readonly offerId: string;
-  /** Un article que la commande porte déjà, payé. */
   readonly sku: string;
   readonly quantity: number;
 }
 
 /**
- * **La forme neuve du cadeau** (`plan-une-seule-bouteille.md`, U1) : une ligne
- * d'`order_gifts`, à la valeur de sa ligne payée. Écrite par Prisma, parce que la
- * passation range encore le cadeau parmi les lignes : elle écrira ceci au lot 2, et
- * cette fonction disparaîtra.
+ * Pose un cadeau à part sur une commande **semée**, que la passation n'a pas composée :
+ * les scènes de livraison et de correction, qui datent leurs commandes d'hier. Partout
+ * ailleurs, `order` l'écrit. À la valeur de la ligne payée ; sans valeur quand l'article
+ * n'est qu'offert.
  */
 export async function giveApart(ctx: E2eContext, orderId: string, gift: ApartGift): Promise<void> {
-  const paid = await ctx.prisma.orderLine.findUniqueOrThrow({
+  const paid = await ctx.prisma.orderLine.findUnique({
     where: { orderId_sku: { orderId, sku: gift.sku } },
   });
+  const item =
+    paid === null
+      ? await ctx.prisma.catalogItem.findUniqueOrThrow({ where: { sku: gift.sku } })
+      : null;
   await ctx.prisma.orderGift.create({
     data: {
       orderId,
       offerId: gift.offerId,
       sku: gift.sku,
-      productNameSnapshot: paid.productNameSnapshot,
-      vatRate: paid.vatRate,
+      productNameSnapshot: paid?.productNameSnapshot ?? item?.name ?? "",
+      vatRate: paid?.vatRate ?? item?.vatRatePercent ?? 0,
       quantity: gift.quantity,
-      productId: paid.productId,
-      categoryId: paid.categoryId,
-      madeToOrder: paid.madeToOrder,
-      valueMillicents: paid.unitPriceMillicents,
-      valueTtcCents: paid.unitPriceTtcCents,
+      productId: paid?.productId ?? item?.productId ?? null,
+      categoryId: paid?.categoryId ?? item?.categoryId ?? null,
+      madeToOrder: paid?.madeToOrder ?? null,
+      valueMillicents: paid?.unitPriceMillicents ?? null,
+      valueTtcCents: paid?.unitPriceTtcCents ?? null,
     },
   });
 }

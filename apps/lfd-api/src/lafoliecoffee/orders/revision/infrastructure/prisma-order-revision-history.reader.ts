@@ -33,6 +33,8 @@ const lineSchema = z.object({
   unitPriceMillicents: z.number().int(),
   vatRate: z.number(),
   lineTotalCents: z.number().int(),
+  // Un cadeau rangé parmi les lignes ; absente d'une composition archivée avant les cadeaux.
+  giftOfferId: z.string().nullish(),
 });
 
 const compositionSchema = z.object({
@@ -52,6 +54,7 @@ const compositionSchema = z.object({
   // Le cadeau rangé à part, absent d'une commande qui n'en a pas ou qui l'a parmi ses lignes.
   gift: z
     .object({
+      offerId: z.string(),
       sku: z.string(),
       productNameSnapshot: z.string(),
       quantity: z.number().int(),
@@ -148,6 +151,7 @@ function compositionOf(value: Prisma.JsonValue): ReplacedCompositionView | null 
       unitPriceMillicents: line.unitPriceMillicents,
       vatRate: line.vatRate,
       lineTotalCents: line.lineTotalCents,
+      ...(line.giftOfferId == null ? {} : { gift: true as const }),
     })),
   };
 }
@@ -156,7 +160,11 @@ function compositionOf(value: Prisma.JsonValue): ReplacedCompositionView | null 
 function archivedGiftOf(
   gift: z.infer<typeof compositionSchema>["gift"],
 ): readonly z.infer<typeof lineSchema>[] {
-  return gift === undefined
-    ? []
-    : [{ ...gift, saleUnit: "piece", unitPriceMillicents: 0, lineTotalCents: 0 }];
+  if (gift === undefined) {
+    return [];
+  }
+  const { offerId, ...line } = gift;
+  return [
+    { ...line, saleUnit: "piece", unitPriceMillicents: 0, lineTotalCents: 0, giftOfferId: offerId },
+  ];
 }

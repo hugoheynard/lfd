@@ -2,7 +2,7 @@ import type { OrderClientele } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { CatalogViewers } from "../../catalog/application/catalog-viewers.service.js";
-import { anonymousViewer, staffViewer } from "../../catalog/domain/catalog-viewer.js";
+import { staffViewer } from "../../catalog/domain/catalog-viewer.js";
 import { reachesAudience } from "../../catalog/domain/operation-access.js";
 import { CatalogOperationsReader } from "../../catalog/domain/ports/catalog-operations.reader.js";
 import {
@@ -97,10 +97,6 @@ export class CatalogBackedGiftArticlesReader extends GiftArticlesReader {
   async productsOf(skus: readonly string[]): Promise<ReadonlyMap<string, string>> {
     const known = await this.classifications.classify([...new Set(skus)]);
     return new Map([...known].map(([sku, { productId }]) => [sku, productId]));
-  }
-
-  async isSoldOnlineTo(sku: string, clientele: OrderClientele): Promise<boolean> {
-    return (await this.catalog.listByShopSkus([sku], anonymousViewer(clientele))).has(sku);
   }
 
   async servedAmong(

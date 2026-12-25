@@ -166,19 +166,20 @@ describe("la vie d'une offre", () => {
     });
   });
 
-  it("refuse un article vendu en ligne à la clientèle de l'offre, à l'ouverture comme à la reprise", async () => {
-    const create = (over: Parameters<typeof offerBody>[0]) =>
-      staff().post(GIFT_OFFERS).set(INTENT_KEY, freshIntent()).send(offerBody(over));
-
-    for (const audience of ["pro", "both"] as const) {
-      expect((await create({ audience }).expect(409)).body).toMatchObject({
-        code: "order_gifts.article_sold_online",
-      });
-    }
+  it("offre un article vendu en ligne ; refuse une opération où rien ne donne droit au cadeau", async () => {
+    await createOffer(ctx, { itemSku: OTHER, audience: "both" });
     const id = await createOffer(ctx);
     await staff().put(`${GIFT_OFFERS}/${id}/pause`).expect(204);
     await mask(ctx, "public", false);
-    await staff().put(`${GIFT_OFFERS}/${id}/resume`).expect(409);
+    await staff().put(`${GIFT_OFFERS}/${id}/resume`).expect(204);
+
+    // La galette offerte par une opération qui ne vend qu'elle : personne ne l'aurait.
+    const refused = await staff()
+      .post(GIFT_OFFERS)
+      .set(INTENT_KEY, freshIntent())
+      .send(offerBody({ itemSku: GALETTE }))
+      .expect(400);
+    expect(refused.body).toMatchObject({ code: "order_gifts.no_eligible_article" });
   });
 
   it("accepte un article « Équipe seulement », et le donne aux deux clientèles", async () => {
@@ -199,7 +200,6 @@ describe("la vie d'une offre", () => {
     for (const [over, code] of [
       [{ operationKey: "galete" }, "order_gifts.operation_unknown"],
       [{ itemSku: "CIDRE-INCONNU" }, "order_gifts.article_unknown"],
-      [{ itemSku: GALETTE }, "order_gifts.article_in_operation"],
       [{ endsAt: daysAgo(3) }, "order_gifts.window_invalid"],
     ] as const) {
       expect((await create(over).expect(400)).body).toMatchObject({ code });

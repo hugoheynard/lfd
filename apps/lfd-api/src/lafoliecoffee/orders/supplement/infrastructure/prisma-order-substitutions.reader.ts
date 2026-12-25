@@ -61,7 +61,10 @@ interface LinkRow {
     readonly replacementQuantity: number;
     readonly replacementSaleUnit: string;
   }[];
-  readonly order: { readonly lines: readonly NamedLine[] };
+  readonly order: {
+    readonly lines: readonly NamedLine[];
+    readonly gift: PreparedGiftRow | null;
+  };
   readonly originOrder: {
     readonly lines: readonly NamedLine[];
     readonly gift: PreparedGiftRow | null;
@@ -116,6 +119,8 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
           select: {
             orderNumber: true,
             lines: { select: ARTICLE_SELECT, orderBy: { id: "asc" } },
+            // Le remplaçant d'une pièce offerte n'est que là.
+            gift: PREPARED_GIFT_SELECT,
             deliveryNotes: { where: { rank: FIRST_NOTE_RANK }, select: { number: true } },
             discounts: {
               where: { kind: CEILING, archivedAt: null },
@@ -154,6 +159,7 @@ function ceilingCentsOf(discounts: readonly { readonly amountCents: number }[]):
 /** Les paires rangées, ou la paire que les colonnes du lien portent. */
 function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
   const origin = preparedLinesOf(row.originOrder.lines, preparedGiftOf(row.originOrder.gift));
+  const replacing = preparedLinesOf(row.order.lines, preparedGiftOf(row.order.gift));
   if (row.replacedPairs.length > 0) {
     return row.replacedPairs.map((pair) => ({
       replaced: namedArticleOf(
@@ -163,7 +169,7 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
         pair.replacedSaleUnit,
       ),
       replacement: namedArticleOf(
-        row.order.lines,
+        replacing,
         pair.replacementSku,
         pair.replacementQuantity,
         pair.replacementSaleUnit,
@@ -171,7 +177,7 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
     }));
   }
   const { replacedSku, replacedQuantity, replacedSaleUnit } = row;
-  const [replacement] = row.order.lines;
+  const [replacement] = replacing;
   if (
     replacedSku === null ||
     replacedQuantity === null ||
@@ -184,7 +190,7 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
     {
       replaced: namedArticleOf(origin, replacedSku, replacedQuantity, replacedSaleUnit),
       replacement: namedArticleOf(
-        row.order.lines,
+        replacing,
         replacement.sku,
         replacement.quantity,
         replacement.saleUnit,

@@ -59,6 +59,7 @@ export class PrismaSuggestedSkuSalesReader extends SuggestedSkuSalesReader {
         AND "o"."placed_by_staff_id" IS NULL
         AND "o"."from_subscription_id" IS NULL
         AND "l"."sku" IN (${Prisma.join([...skus])})
+        AND "l"."gift_offer_id" IS NULL
       GROUP BY 1, 2
       ORDER BY 1, 2`;
     return rows;

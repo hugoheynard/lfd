@@ -5,6 +5,7 @@ import { promotionBuyerKindOf } from "../../domain/value-objects/order-promotion
 import { offerMarkOf, settlementRegimeOf } from "../../domain/services/settlement-regime.js";
 import { BudgetCommitment } from "../../domain/value-objects/budget-commitment.js";
 import { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
+import { giftOf } from "../../domain/value-objects/gift-line.js";
 import { refundPositionOf } from "../../domain/value-objects/refund-position.js";
 import {
   REVISABLE_ORDER_SELECT,
@@ -64,6 +65,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
       return null;
     }
     const order = toRevisableOrder(row, UNREAD_REFUNDS);
+    const gift = giftOf(order);
     return {
       orderId: order.orderId,
       orderNumber: order.orderNumber,
@@ -110,6 +112,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
         discountTtcCents: order.discountTtcCents,
       },
       ...(order.offer === undefined ? {} : { offer: order.offer }),
+      ...(gift === null ? {} : { giftOfferId: gift.offerId }),
     };
   }
 }

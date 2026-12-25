@@ -9,7 +9,7 @@ import {
 } from "../domain/ports/product-companions.reader.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { productNameOf } from "./product-trend-name.sql.js";
-import { clienteleScope, revenueScope } from "./revenue-scope.sql.js";
+import { clienteleScope, revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /** Les commandes de la fenêtre, chacune disant si elle porte le produit : `"scoped"`. */
 function scoped(sku: string, span: DaySpan, clientele: BasketClientele | null): Prisma.Sql {
@@ -18,6 +18,7 @@ function scoped(sku: string, span: DaySpan, clientele: BasketClientele | null): 
       SELECT "o"."id", "o"."created_at", EXISTS (
         SELECT 1 FROM "order_lines" "x"
         WHERE "x"."order_id" = "o"."id" AND "x"."sku" = ${sku}
+          AND "x"."gift_offer_id" IS NULL
       ) AS "has"
       FROM "orders" "o"
       ${revenueScope(span)}
@@ -63,7 +64,7 @@ export class PrismaProductCompanionsReader extends ProductCompanionsReader {
         COUNT(DISTINCT "s"."id")::int AS "orders"
       FROM "scoped" "s"
       JOIN "order_lines" "l" ON "l"."order_id" = "s"."id"
-      WHERE "l"."sku" <> ${sku}
+      WHERE "l"."sku" <> ${sku} AND ${SOLD_LINE}
       GROUP BY 1
       HAVING bool_or("s"."has")
       ORDER BY "togetherOrders" DESC, "orders", 1

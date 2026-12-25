@@ -136,7 +136,12 @@ export class ShopCartQuoting {
     // rangement que le chargement vient de lire pour les mêmes lignes.
     const signInOffer = await this.signIn.offerFor(request, resolved, known);
     const gift = await this.gifts.propose(
-      { lines: kept, clientele: clienteleOf(request.companyId), at: this.clock.now() },
+      {
+        lines: kept,
+        clientele: clienteleOf(request.companyId),
+        companyId: request.companyId,
+        at: this.clock.now(),
+      },
       null,
     );
     const view: ShopQuoteView = {

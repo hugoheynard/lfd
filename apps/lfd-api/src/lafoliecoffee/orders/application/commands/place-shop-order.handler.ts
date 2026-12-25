@@ -188,7 +188,7 @@ export class PlaceShopOrderHandler implements ICommandHandler<
     // Le délai d'annulation du réglage d'AUJOURD'HUI, figé (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);
     // Après toutes les gardes : elles ont jugé ce que le client a demandé (C5).
-    await addProposedGift(this.gifts, order, payload, this.clock.now());
+    await addProposedGift(this.gifts, order, payload, { companyId: null, at: this.clock.now() });
     // Le total vu, avant le règlement : aucune intention sans commande (T2).
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
 

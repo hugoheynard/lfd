@@ -758,6 +758,14 @@
       "watch": ["apps/lfd-api/src/**"]
     },
     {
+      "name": "order-lines-paid-or-prepared",
+      "script": "dev-toolbox/gates/order-lines-paid-or-prepared.mjs",
+      "holds": "Toute lecture des lignes d'une commande lit aussi son cadeau (`order_gifts`), ou est inscrite au payé avec sa raison.",
+      "since": "2026-12-25",
+      "doc": "documentation/promotions/plan-une-seule-bouteille.md",
+      "watch": ["apps/lfd-api/src/**"]
+    },
+    {
       "name": "no-stale-commands",
       "script": "dev-toolbox/gates/no-stale-commands.mjs",
       "holds": "Aucune commande retirée du package.json racine n'est encore citée (`pnpm lint:x` → `pnpm gate x`, outils → `pnpm tool`).",

@@ -6,7 +6,10 @@ import {
   type ExpectedGift,
   type GiftedBasket,
 } from "../../../orders/domain/ports/order-gifts.js";
-import type { OrderGiftLine } from "../../../orders/domain/value-objects/gift-line.js";
+import type {
+  OrderGiftLine,
+  OrderGiftValue,
+} from "../../../orders/domain/value-objects/gift-line.js";
 import { NOTHING_ENGAGED, type GiftOffer } from "../../domain/entities/gift-offer.js";
 import {
   GiftArticlesReader,
@@ -16,6 +19,7 @@ import {
 } from "../../domain/ports/gift-articles.reader.js";
 import { GiftEngagementsReader } from "../../domain/ports/gift-engagements.reader.js";
 import { eligibleSkusOf } from "../../domain/services/eligible-skus.js";
+import { GiftValuesReader } from "../../domain/ports/gift-values.reader.js";
 import { GiftOfferRepository } from "../../domain/ports/gift-offer.repository.js";
 import { OpenGiftOffersReader } from "../../domain/ports/gift-offers.reader.js";
 
@@ -27,7 +31,7 @@ import { OpenGiftOffersReader } from "../../domain/ports/gift-offers.reader.js";
  *
  * Les opérations se lisent en mémoire, avec le catalogue. Un panier sans article
  * d'opération ne coûte donc aucune lecture de plus ; avec un, et sans offre
- * ouverte, une seule.
+ * ouverte, une seule. La valeur du cadeau ne se lit qu'une fois le cadeau trouvé.
  *
  * Aucune panne n'est avalée : une lecture qui échoue refuse la passation, plutôt
  * que de laisser croire qu'il n'y avait pas de cadeau.
@@ -40,6 +44,7 @@ export class OrderGiftHolding extends OrderGifts {
     private readonly engagements: GiftEngagementsReader,
     private readonly operations: GiftOperationsReader,
     private readonly articles: GiftArticlesReader,
+    private readonly values: GiftValuesReader,
   ) {
     super();
   }
@@ -107,19 +112,23 @@ export class OrderGiftHolding extends OrderGifts {
         ),
         standings.get(offer.id) ?? NOTHING_ENGAGED,
       );
-      // Un article sorti du catalogue, ou passé au poids, n'a plus rien à donner. Un
-      // article déjà au panier non plus : le cadeau s'écrit parmi les lignes, où la
-      // commande n'en a qu'une par article.
-      const ordered = basket.lines.some((line) => line.sku === offer.itemSku);
-      if (quantity > 0 && !ordered && article?.saleUnit === "piece") {
-        return giftLineOf(offer, article, quantity);
+      // Un article sorti du catalogue, ou passé au poids, n'a plus rien à donner.
+      if (quantity > 0 && article?.saleUnit === "piece") {
+        const value = await this.values.valueOf(article.sku, basket);
+        return giftLineOf(offer, article, quantity, value);
       }
     }
     return null;
   }
 }
 
-function giftLineOf(offer: GiftOffer, article: GiftArticle, quantity: number): OrderGiftLine {
+/** Rangée à part : l'article offert peut être aussi un article payé de la commande. */
+function giftLineOf(
+  offer: GiftOffer,
+  article: GiftArticle,
+  quantity: number,
+  value: OrderGiftValue | null,
+): OrderGiftLine {
   return {
     offerId: offer.id,
     sku: article.sku,
@@ -130,5 +139,7 @@ function giftLineOf(offer: GiftOffer, article: GiftArticle, quantity: number): O
     productId: article.productId,
     categoryId: article.categoryId,
     madeToOrder: article.madeToOrder,
+    apart: true,
+    ...(value === null ? {} : { value }),
   };
 }

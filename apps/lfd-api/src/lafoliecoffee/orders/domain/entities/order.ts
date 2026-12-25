@@ -245,8 +245,8 @@ export class Order {
    * au présent ; l'agrégat chiffre lui-même le panier chargé au jour de la
    * passation de l'origine. Puis les invariants du complément : le port offert
    * (aucun port facturé), le règlement différé, l'engagement budgétaire de
-   * l'origine, et un total strictement positif — à zéro, le régime serait
-   * « sans montant », jamais « au compte ».
+   * l'origine, et un total strictement positif — sauf quand il ne porte qu'un cadeau
+   * (`plan-une-seule-bouteille.md`) : une commande à zéro, au compte comme son origine.
    *
    * @throws {SupplementWithoutStaffError} @throws {SupplementWithoutDayError}
    * @throws {OfferedDeliveryChargedError} le panier facture un port.
@@ -257,7 +257,7 @@ export class Order {
     // Le complément d'un bon au compte est au compte, comme son origine.
     order.intendSettlement("account");
     order.deferPayment();
-    if (order.totalCents <= 0) {
+    if (order.totalCents <= 0 && !order.carriesOnlyGift) {
       throw new SupplementNothingToBillError();
     }
     return order;
@@ -285,10 +285,15 @@ export class Order {
   ): Order {
     const order = Order.composeSupplement({ ...supplementDraftOf(input, origin), offer }, origin);
     order.deferPayment();
-    if ((order.offerValue?.value.totalCents ?? 0) <= 0) {
+    if ((order.offerValue?.value.totalCents ?? 0) <= 0 && !order.carriesOnlyGift) {
       throw new OfferedSupplementWithoutValueError();
     }
     return order;
+  }
+
+  /** Rien de payé, un cadeau seul : il n'y a rien à facturer, et c'est ce qu'elle dit. */
+  private get carriesOnlyGift(): boolean {
+    return this.giftValue !== null && this.drafted.lines.length === 0;
   }
 
   /** La composition commune des deux compléments, jusqu'au port offert compris. */

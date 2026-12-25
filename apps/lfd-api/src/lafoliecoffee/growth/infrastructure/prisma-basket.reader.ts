@@ -15,7 +15,7 @@ import type {
 import { BasketReader } from "../domain/ports/basket.reader.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { clienteleScope, revenueScope } from "./revenue-scope.sql.js";
+import { clienteleScope, revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /** La taille d'un panier, de la plus grande à la plus petite : la première atteinte gagne. */
 const TIER = Prisma.sql`CASE ${Prisma.join(
@@ -57,7 +57,7 @@ function baskets(spans: readonly DaySpan[], clientele: BasketClientele | null): 
  */
 const LINES = Prisma.sql`
   FROM "baskets" "b"
-  JOIN "order_lines" "l" ON "l"."order_id" = "b"."id"
+  JOIN "order_lines" "l" ON "l"."order_id" = "b"."id" AND ${SOLD_LINE}
   JOIN (
     SELECT "t"."order_id", SUM("t"."line_total_cents") AS "cents"
     FROM "order_lines" "t"

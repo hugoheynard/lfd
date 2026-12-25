@@ -126,6 +126,21 @@ export function offeredAmong(
   return offered <= 0 ? {} : { offered };
 }
 
+/**
+ * La part offerte de `taken` pièces remplacées : toutes, d'un article que la commande
+ * n'a qu'offert ; sinon {@link offeredAmong}.
+ */
+export function replacedOfferedOf(
+  ordered: readonly SharedLine[],
+  line: DepartingQuantity,
+  taken: number,
+): { readonly offered?: number } {
+  const own = ordered.filter((one) => one.sku === line.sku);
+  return own.length > 0 && own.every((one) => one.gift === true)
+    ? { offered: taken }
+    : offeredAmong(line, taken);
+}
+
 /** Les pièces payées d'un livré : ce qu'un geste commercial peut porter. */
 export function paidIn(line: Pick<DepartingQuantity, "quantity" | "offered">): number {
   return line.quantity - (line.offered ?? 0);

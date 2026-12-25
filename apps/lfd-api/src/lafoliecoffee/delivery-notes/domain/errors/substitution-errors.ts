@@ -32,13 +32,11 @@ export type SubstitutionRefusal =
   | { readonly kind: "no_target" }
   | { readonly kind: "without_company" }
   | { readonly kind: "discounts_unsplit" }
-  /** Des pièces offertes par une offre cadeau : leur remplaçant ne se facture pas. */
+  /** Une pièce offerte par une offre cadeau, remplacée par un article au poids. */
   | {
-      readonly kind: "offered_replaced";
-      readonly product: string;
-      readonly offered: number;
-      /** Rien de payé n'est remplacé : le prix d'origine n'a rien à rendre. */
-      readonly nothingPaid: boolean;
+      readonly kind: "offered_by_weight";
+      readonly replaced: string;
+      readonly replacement: string;
     };
 
 /** Le geste de sortie d'un refus « au prix d'origine ». */
@@ -54,12 +52,8 @@ function refusalMessage(reference: string, refusal: SubstitutionRefusal): string
       return `La commande ${reference} n'est pas rattachée à une société : sa TVA se calcule sur le TTC, et le prix d'origine ne se tient pas exactement. ${OTHER_PRICING}`;
     case "discounts_unsplit":
       return `Les remises du bon de la commande ${reference} ne sont pas réparties par taux : on ne peut pas garantir que la facture reste la même au prix d'origine. ${OTHER_PRICING}`;
-    case "offered_replaced": {
-      const said = `${String(refusal.offered)} des articles « ${refusal.product} » remplacés sur la commande ${reference} étaient offerts : le client n'a pas à payer leur remplaçant.`;
-      return refusal.nothingPaid
-        ? `${said} Proposez « Corriger le livré », puis « Un article en plus » avec un geste commercial « offert ».`
-        : `${said} Choisissez « au prix d'origine » : il ne paiera que ce qu'il avait payé.`;
-    }
+    case "offered_by_weight":
+      return `« ${refusal.replaced} » était offert à la pièce sur la commande ${reference} : un article au poids (« ${refusal.replacement} ») ne peut pas le remplacer, sa part offerte ne se compterait pas. Choisissez un remplaçant vendu à la pièce, ou proposez « Corriger le livré ».`;
     case "replaced_not_on_note":
       if (refusal.cited > 1) {
         return `L'article ${refusal.sku} est remplacé sur ${String(refusal.cited)} lignes du remplacement de la commande ${reference} : gardez une seule ligne pour cet article, avec la quantité remplacée en tout.`;
@@ -142,6 +136,19 @@ export class SubstitutionPairsMisalignedError extends TechnicalError {
       "delivery_notes.substitution.pairs_misaligned",
       `Le remplacement de l'article ${sku} ne retrouve pas sa ligne dans la saisie : rien n'a été écrit. ` +
         "Signalez ce cas à l'équipe technique.",
+    );
+  }
+}
+
+/**
+ * Une pièce offerte est remplacée, et la commande d'origine ne dit pas sous quelle offre,
+ * ou en dit plusieurs : une commande n'a qu'un cadeau, l'atteindre est une panne.
+ */
+export class OfferedReplacementUnattachedError extends TechnicalError {
+  constructor(reference: string) {
+    super(
+      "delivery_notes.substitution.offered_unattached",
+      `Le remplacement d'un article offert sur la commande ${reference} ne retrouve pas son offre cadeau : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
     );
   }
 }

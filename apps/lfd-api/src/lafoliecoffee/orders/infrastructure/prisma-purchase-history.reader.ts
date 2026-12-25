@@ -53,6 +53,7 @@ export class PrismaPurchaseHistoryReader extends PurchaseHistoryReader {
           AND "o"."payment_status"::text IN (${Prisma.join([...USUALS_COUNTED_PAYMENT_STATUSES])})
           AND "o"."offer_nature" IS NULL
           AND "o"."from_subscription_id" IS NULL
+          AND "l"."gift_offer_id" IS NULL
       ) "t"
       GROUP BY "t"."sku"
       ORDER BY "t"."sku"`;

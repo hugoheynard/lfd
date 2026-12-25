@@ -3,7 +3,7 @@ import type { SaleUnit } from "@lfd/money";
 import type { SupplementDraftInput } from "../../../orders/domain/entities/order-supplement.js";
 import type { SupplementSubstitutionPair } from "../../../orders/supplement/domain/entities/supplement-link.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
-import { departedOf, offeredAmong, takenFrom } from "./offered-share.js";
+import { departedOf, replacedOfferedOf, takenFrom } from "./offered-share.js";
 import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note.js";
 import {
   SubstitutionPairsMisalignedError,
@@ -32,8 +32,8 @@ export interface ReplacedArticle {
   readonly saleUnit: SaleUnit;
   readonly vatRate: number;
   /**
-   * Les pièces remplacées qui étaient offertes, d'un article que le bon porte payé ET
-   * offert : les payées sont remplacées d'abord. Absent : aucune.
+   * Les pièces remplacées qui étaient offertes : les payées sont remplacées d'abord, et
+   * toutes le sont d'un article seulement offert. Absent : aucune.
    */
   readonly offered?: number;
 }
@@ -102,7 +102,7 @@ export function substitutionDepartingOf(
       quantity: request.quantity,
       saleUnit: line.saleUnit,
       vatRate: line.vatRate,
-      ...offeredAmong(onNote(request.sku), request.quantity),
+      ...replacedOfferedOf(order.lines, onNote(request.sku), request.quantity),
     };
     return { replaced, replacementSku };
   });
@@ -137,12 +137,16 @@ export function ensureDistinctReplacements(
  * Chaque remplaçant a le taux de SON remplacé, et aucun n'est un article
  * remplacé. Le complément est apparié ligne à ligne par son SKU.
  *
+ * Un remplaçant tout offert (absent de `billed`) garde son propre taux : rien n'y est
+ * taxé, et aucun prix ne se ramène à celui du remplacé.
+ *
  * @throws {SubstitutionRefusedError} `same_article`, `vat_rate_differs`, `replacement_twice`.
  */
 export function ensureReplacementsFit(
   reference: string,
   lines: readonly SubstitutedLine[],
   draft: SupplementDraftInput,
+  billed: SupplementDraftInput = draft,
 ): void {
   const priced = draft.pricing.context.lines;
   ensureDistinctReplacements(
@@ -151,15 +155,21 @@ export function ensureReplacementsFit(
     (sku) => priced.find((line) => line.sku === sku)?.productName ?? sku,
   );
   for (const line of priced) {
-    ensureLineFits(reference, lines, line);
+    ensureLineFits(reference, lines, line, isBilled(billed, line.sku));
   }
 }
 
-/** Une ligne du complément : pas un article remplacé, et au taux de son remplacé. */
+/** Le complément facture-t-il cet article ? Un remplaçant tout offert n'y a pas de ligne. */
+export function isBilled(draft: SupplementDraftInput, sku: string): boolean {
+  return draft.pricing.context.lines.some((line) => line.sku === sku);
+}
+
+/** Une ligne du complément : pas un article remplacé, et facturée, au taux de son remplacé. */
 function ensureLineFits(
   reference: string,
   lines: readonly SubstitutedLine[],
   priced: SupplementDraftInput["pricing"]["context"]["lines"][number],
+  billed: boolean,
 ): void {
   const twin = lines.find((line) => line.replaced.sku === priced.sku);
   if (twin !== undefined) {
@@ -169,7 +179,7 @@ function ensureLineFits(
     });
   }
   const own = lines.find((line) => line.replacementSku === priced.sku);
-  if (own !== undefined && priced.vatRate !== own.replaced.vatRate) {
+  if (billed && own !== undefined && priced.vatRate !== own.replaced.vatRate) {
     throw new SubstitutionRefusedError(reference, {
       kind: "vat_rate_differs",
       replaced: own.replaced.productName,
@@ -178,32 +188,6 @@ function ensureLineFits(
       replacementRate: priced.vatRate,
     });
   }
-}
-
-/**
- * **Le remplaçant d'une pièce offerte ne se facture pas**
- * (`documentation/promotions/plan-une-seule-bouteille.md`). Au prix d'origine, le
- * complément est ramené à ce que les pièces PAYÉES coûtaient : rien à refuser, sauf si
- * aucune n'est remplacée. Au prix du remplaçant, chaque pièce se facturerait.
- *
- * @throws {SubstitutionRefusedError} `offered_replaced`.
- */
-export function ensureOfferedNotBilled(
-  reference: string,
-  lines: readonly SubstitutedLine[],
-  broughtBackToOrigin: boolean,
-): void {
-  const giving = lines.find(({ replaced }) => (replaced.offered ?? 0) > 0);
-  const nothingPaid = lines.every(({ replaced }) => replaced.offered === replaced.quantity);
-  if (giving === undefined || (broughtBackToOrigin && !nothingPaid)) {
-    return;
-  }
-  throw new SubstitutionRefusedError(reference, {
-    kind: "offered_replaced",
-    product: giving.replaced.productName,
-    offered: giving.replaced.offered ?? 0,
-    nothingPaid,
-  });
 }
 
 /**

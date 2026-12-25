@@ -23,10 +23,10 @@ export async function addProposedGift(
   gifts: OrderGifts,
   order: Order,
   payload: GiftedPayload,
-  at: Date,
+  { companyId, at }: { readonly companyId: string | null; readonly at: Date },
 ): Promise<void> {
   const gift = await gifts.propose(
-    { lines: payload.lines, clientele: order.clientele, at },
+    { lines: payload.lines, clientele: order.clientele, companyId, at },
     expectedGiftOf(payload),
   );
   if (gift !== null) {

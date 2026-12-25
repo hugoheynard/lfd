@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../../platform/time/clock.js";
+import { preparedOfMarkedLines } from "../../../domain/services/prepared-lines.js";
 import { OrderRepository } from "../../../domain/ports/order.repository.js";
 import {
   SupplementLink,
@@ -83,7 +84,8 @@ export class DeliveredSupplementWriting {
         kind: link.state.kind,
         receivedOn: judged.receivedOn,
         pricedAsOf: judged.pricedAsOf,
-        lines: outcome.lines.map(({ sku, quantity }) => ({ sku, quantity })),
+        // Ce qui est parti, article par article : payé et offert ensemble.
+        lines: preparedOfMarkedLines(outcome.lines).map(({ sku, quantity }) => ({ sku, quantity })),
         totalHtCents: outcome.seen.totalHtCents,
         totalCents: outcome.seen.totalCents,
         reasonCode: request.reasonCode,

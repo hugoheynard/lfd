@@ -54,7 +54,9 @@ describe("GiftOffer — ouverte à qui, et quand", () => {
   it("à sa clientèle seulement ; `both` sert les deux", () => {
     expect(giftOffer({ audience: "public" }).isOpenTo("pro", NOW)).toBe(false);
     expect(giftOffer({ audience: "pro" }).isOpenTo("public", NOW)).toBe(false);
-    expect(giftOffer({ audience: "both" }).clienteles()).toEqual(["pro", "public"]);
+    for (const clientele of ["pro", "public"] as const) {
+      expect(giftOffer({ audience: "both" }).isOpenTo(clientele, NOW)).toBe(true);
+    }
   });
 });
 

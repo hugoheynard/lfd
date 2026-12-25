@@ -251,12 +251,14 @@ function extraOf(input: DeliveredReviewFiguresInput, sku: string): ReviewExtraFi
   };
 }
 
+/** L'article sur le complément : sa part payée et sa part offerte en une, au prix de la payée. */
 function supplementLineOf(input: DeliveredReviewFiguresInput, sku: string): SupplementLine {
-  const line = input.supplementLines.find((one) => one.sku === sku);
+  const own = input.supplementLines.filter((one) => one.sku === sku);
+  const line = own.find((one) => one.gift !== true) ?? own[0];
   if (line === undefined) {
     throw new DeliveredReviewUnpricedLineError(input.reference, sku);
   }
-  return line;
+  return { ...line, quantity: own.reduce((sum, one) => sum + one.quantity, 0) };
 }
 
 /**

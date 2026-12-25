@@ -7,6 +7,7 @@ import type {
   SupplementDraftInput,
   SupplementOrigin,
 } from "../../../domain/entities/order-supplement.js";
+import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 
 /** Une ligne du complément, au prix de la passation de l'origine. */
 export interface SupplementLine {
@@ -17,11 +18,13 @@ export interface SupplementLine {
   readonly unitPriceMillicents: number;
   readonly vatRate: number;
   readonly lineTotalCents: number;
+  /** Les pièces offertes, à 0 € : une ligne à part de celles que le client paie. */
+  readonly gift?: true;
 }
 
 /**
  * **Ce que l'auteur a vu** — les deux totaux du complément et le prix unitaire
- * de chaque article. Comparé avant toute écriture : une fenêtre de mercuriale
+ * de chaque article, 0 pour un article tout offert. Comparé avant toute écriture : une fenêtre de mercuriale
  * corrigée depuis, ou une origine qui a changé, refusent.
  */
 export interface SupplementSeen {
@@ -62,7 +65,7 @@ export function supplementOutcomeOf(
       ? Order.supplement(input, origin)
       : Order.offeredSupplement(input, origin, origin.offer);
   const amounts = order.amounts();
-  const lines = amounts.lines.map((line) => ({
+  const billed: readonly SupplementLine[] = amounts.lines.map((line) => ({
     sku: line.sku,
     productName: line.productName,
     saleUnit: line.saleUnit,
@@ -71,6 +74,8 @@ export function supplementOutcomeOf(
     vatRate: line.vatRate,
     lineTotalCents: line.lineTotalCents,
   }));
+  const offered = offeredLinesOf(order.gift);
+  const lines = [...billed, ...offered];
   return {
     order,
     lines,
@@ -78,9 +83,29 @@ export function supplementOutcomeOf(
     seen: {
       totalHtCents: orderPretaxCents(amounts),
       totalCents: amounts.totalCents,
-      unitPrices: lines.map(({ sku, unitPriceMillicents }) => ({ sku, unitPriceMillicents })),
+      // Un article payé et offert se dit à son prix ; tout offert, à 0.
+      unitPrices: lines
+        .filter((line) => line.gift !== true || !billed.some((one) => one.sku === line.sku))
+        .map(({ sku, unitPriceMillicents }) => ({ sku, unitPriceMillicents })),
     },
   };
+}
+
+function offeredLinesOf(gift: OrderGiftLine | null): readonly SupplementLine[] {
+  return gift === null
+    ? []
+    : [
+        {
+          sku: gift.sku,
+          productName: gift.productName,
+          saleUnit: "piece",
+          quantity: gift.quantity,
+          unitPriceMillicents: 0,
+          vatRate: gift.vatRate,
+          lineTotalCents: 0,
+          gift: true,
+        },
+      ];
 }
 
 /** Les deux totaux et chaque prix unitaire, article par article, quel que soit l'ordre. */

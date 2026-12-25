@@ -6,7 +6,10 @@
  * côtoient, donc le seul risque d'argent : perdue à l'aller ou au retour, la part
  * offerte ferait payer un cadeau au réalignement suivant.
  */
+import type { CreatedIdResponse, DeliveredCorrectionPreviewView } from "@lfd/contracts";
 import { CommandBus } from "@nestjs/cqrs";
+
+import { GiftEngagementsReader } from "../src/lafoliecoffee/order-gifts/domain/ports/gift-engagements.reader.js";
 
 import {
   type DeliveryNoteReconciliationReport,
@@ -18,15 +21,19 @@ import {
   DeferredTerm,
 } from "../src/platform/database/client/client.js";
 import { approve, BASE, CROISSANT, moneyOf, noteOf, team } from "./delivered-correction-scene.js";
-import { invoiceLinesOf, invoiceOf, reviewPreviewOf } from "./delivered-review-scene.js";
+import { invoiceLinesOf, invoiceOf, reviewed, reviewPreviewOf } from "./delivered-review-scene.js";
 import { gestureReviewed, gestureTeam } from "./gesture-team-scene.js";
+import { OrderSubstitutionsReader } from "../src/lafoliecoffee/orders/supplement/domain/ports/order-substitutions.reader.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
-import { bootstrapE2e, daysAgo, type E2eContext } from "./e2e-harness.js";
+import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
 import { handOver, type PlacedTestOrder } from "./order-factory.js";
-import { giveApart } from "./order-gifts-scene.js";
+import { amongLines, giveApart, linesOf } from "./order-gifts-scene.js";
+import { previewObserved } from "./order-observed-cancellation-scene.js";
 import { placeServedOrder } from "./served-order.js";
 import {
+  BAGUETTE_ARTISANE,
   PAIN_AU_CHOCOLAT,
   proposeSubstitution,
   substitutionPreviewOf,
@@ -47,8 +54,23 @@ beforeEach(async () => {
   await ctx.reset();
 });
 
-/** Au compte, servie hier et remise : 2 croissants payés, et 3 offerts si `offered`. */
-async function remitted(offered: boolean): Promise<PlacedTestOrder> {
+/** Ce qu'une commande de la scène porte du croissant. */
+interface Croissants {
+  readonly paid: number;
+  readonly offered: number;
+  /** Une commande d'avant : son cadeau est parmi ses lignes. Ne vaut que sans croissant payé. */
+  readonly among?: boolean;
+  /** Deux baguettes en plus : le bon ne se vide pas quand tous les croissants sont remplacés. */
+  readonly bread?: boolean;
+}
+
+/** Au compte, servie hier et remise. */
+async function served({
+  paid,
+  offered,
+  among = false,
+  bread = true,
+}: Croissants): Promise<PlacedTestOrder> {
   const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
   await ctx.prisma.company.update({
     where: { id: company.id },
@@ -60,10 +82,16 @@ async function remitted(offered: boolean): Promise<PlacedTestOrder> {
     buyerUserId: buyer.id,
     companyId: company.id,
     servedAt: new Date(daysAgo(1)),
-    lines: [{ sku: CROISSANT, quantity: 2 }],
+    lines: [
+      ...(paid > 0 ? [{ sku: CROISSANT, quantity: paid }] : []),
+      ...(bread ? [{ sku: BAGUETTE_ARTISANE, quantity: 2 }] : []),
+    ],
   });
-  if (offered) {
-    await giveApart(ctx, order.id, { offerId: "offer_1", sku: CROISSANT, quantity: 3 });
+  if (offered > 0) {
+    await giveApart(ctx, order.id, { offerId: "offer_1", sku: CROISSANT, quantity: offered });
+  }
+  if (among) {
+    await amongLines(ctx, order.id);
   }
   await ctx.prisma.orderCollection.create({
     data: {
@@ -76,6 +104,9 @@ async function remitted(offered: boolean): Promise<PlacedTestOrder> {
   await handOver(ctx, order);
   return order;
 }
+
+/** 2 croissants payés, et 3 offerts si `offered`. */
+const remitted = (offered: boolean) => served({ paid: 2, offered: offered ? 3 : 0, bread: false });
 
 /** Les lignes du bon : combien, facturées ou non, et leur marque. */
 async function lineShapes(orderId: string) {
@@ -191,15 +222,168 @@ it("🔴 deux payés et un offert remplacés au prix d'origine : le client paie 
   ).toEqual(before);
 });
 
-it("🔴 le remplaçant d'un offert ne se facture pas au prix du remplaçant : refusé, et dit pourquoi", async () => {
-  const { author } = await team(ctx);
-  const origin = await remitted(true);
+/** `replaced` croissants remplacés par `by` pains au chocolat, proposés puis validés. */
+async function replacedBy(
+  origin: PlacedTestOrder,
+  replaced: number,
+  by: number,
+  pricing: SubstitutionSeed["pricing"],
+  members?: Awaited<ReturnType<typeof team>>,
+) {
+  const { author, approver } = members ?? (await team(ctx));
+  const articles: SubstitutionSeed = {
+    replaced: { sku: CROISSANT, quantity: replaced },
+    replacement: { sku: PAIN_AU_CHOCOLAT, quantity: by },
+    pricing,
+  };
+  const preview = await substitutionPreviewOf(author.agent, origin.id, articles);
+  if (preview.kind !== "possible") {
+    throw new Error(`${preview.code} — ${preview.message}`);
+  }
+  const { proposalId } = await proposeSubstitution(author.agent, origin.id, articles);
+  const approval = await approve(ctx, approver.agent, proposalId);
+  return { preview, supplementId: String(approval.result["supplementOrderId"]), author, approver };
+}
 
-  const preview = await substitutionPreviewOf(author.agent, origin.id, painsFor(3, "replacement"));
+/** Les places prises à l'offre : un complément n'en prend pas. */
+const engagement = async () =>
+  (await ctx.app.get(GiftEngagementsReader, { strict: false }).standingsOf(["offer_1"])).get(
+    "offer_1",
+  );
 
-  expect(preview).toMatchObject({
-    kind: "refused",
-    code: "delivery_notes.substitution.offered_replaced",
+describe("ce qui remplace une pièce offerte est offert", () => {
+  it.each([
+    ["à part", false, "replacement"],
+    ["à part", false, "as_ordered"],
+    ["parmi les lignes", true, "replacement"],
+  ] as const)(
+    "🔴 3 offerts (%s) remplacés par 2 : rien à payer (prix : %s %s)",
+    async (_form, among, pricing) => {
+      const origin = await served({ paid: 0, offered: 3, among });
+      const before = await invoiceOf(ctx, origin.id, [origin.id]);
+      const engaged = await engagement();
+
+      const { preview, supplementId } = await replacedBy(origin, 3, 2, pricing);
+
+      expect(preview.supplementLines).toMatchObject([
+        { sku: PAIN_AU_CHOCOLAT, quantity: 2, unitPriceMillicents: 0, gift: true },
+      ]);
+      expect(preview.totalAfterCents).toBe(preview.seen.correction.billableBeforeCents);
+      expect(await linesOf(ctx, supplementId)).toEqual([`${PAIN_AU_CHOCOLAT}×2*`]);
+      expect(await lineShapes(supplementId)).toEqual([[2, false, true]]);
+      // Nommé sur les bons, alors qu'il n'est sur aucune ligne payée.
+      const [said] = await ctx.app
+        .get(OrderSubstitutionsReader, { strict: false })
+        .substitutionsOf([origin.id]);
+      expect(said?.pairs[0]?.replacement).toMatchObject({ quantity: 2 });
+      expect(said?.pairs[0]?.replacement.productName).not.toBe(PAIN_AU_CHOCOLAT);
+      expect((await moneyOf(ctx, supplementId)).billable).toBe(0);
+      // La facture : le même montant, et le remplaçant offert à sa valeur.
+      expect(await invoiceOf(ctx, origin.id, [origin.id, supplementId])).toEqual(before);
+      const offered = (await invoiceLinesOf(ctx, origin.id, [origin.id, supplementId])).filter(
+        (line) => line.gift === true && line.quantityThousandths > 0,
+      );
+      expect(offered).toMatchObject([
+        { quantityThousandths: 2_000, amountCents: 0, priceDiscount: { labels: ["Offert"] } },
+      ]);
+      expect(await engagement()).toEqual(engaged);
+      expect(engaged).toMatchObject({ orders: 1, gifts: 3 });
+      expect(await realigned()).toMatchObject(NOTHING_TO_REPAIR);
+    },
+  );
+
+  it("🔴 1 payé et 2 offerts remplacés par 4 : 2 se facturent, 2 sont offerts", async () => {
+    const origin = await served({ paid: 1, offered: 2 });
+
+    const members = await team(ctx);
+    const { preview, supplementId } = await replacedBy(origin, 3, 4, "replacement", members);
+
+    expect(preview.supplementLines.map((line) => [line.quantity, line.gift ?? false])).toEqual([
+      [2, false],
+      [2, true],
+    ]);
+    expect(await linesOf(ctx, supplementId)).toEqual([
+      `${PAIN_AU_CHOCOLAT}×2`,
+      `${PAIN_AU_CHOCOLAT}×2*`,
+    ]);
+    // Ce que deux pains coûtent, et rien de plus.
+    const alone = await served({ paid: 1, offered: 0 });
+    const twoPaid = await replacedBy(alone, 1, 2, "replacement", members);
+    expect((await moneyOf(ctx, supplementId)).billable).toBe(
+      (await moneyOf(ctx, twoPaid.supplementId)).billable,
+    );
+  });
+
+  it("1 payé et 2 offerts par 4, au prix d'origine : le client paie ce qu'il payait", async () => {
+    const origin = await served({ paid: 1, offered: 2 });
+    const before = await invoiceOf(ctx, origin.id, [origin.id]);
+    const { supplementId } = await replacedBy(origin, 3, 4, "as_ordered");
+    expect(await invoiceOf(ctx, origin.id, [origin.id, supplementId])).toEqual(before);
+  });
+
+  it("🔴 le complément tout offert se corrige : le cadeau baisse, rien n'est dû", async () => {
+    const origin = await served({ paid: 0, offered: 3 });
+    const { supplementId, author, approver } = await replacedBy(origin, 3, 2, "replacement");
+    const departing = [{ sku: PAIN_AU_CHOCOLAT, quantity: 1 }];
+    const url = `${BASE}/orders/${supplementId}/delivered-correction`;
+    const preview = jsonBody<DeliveredCorrectionPreviewView>(
+      await author.agent.post(`${url}/preview`).send({ departing }).expect(200),
+    );
+    if (preview.kind !== "correctable") {
+      throw new Error(`${preview.code} — ${preview.message}`);
+    }
+    const proposed = await author.agent
+      .post(`${url}/proposal`)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        departing,
+        reasonCode: "shortfall_not_declared",
+        reason: "",
+        seen: preview.seen,
+      })
+      .expect(201);
+    await approve(ctx, approver.agent, jsonBody<CreatedIdResponse>(proposed).id);
+
+    expect(await lineShapes(supplementId)).toEqual([[1, false, true]]);
+    expect((await moneyOf(ctx, supplementId)).billable).toBe(0);
+    expect(await realigned()).toMatchObject(NOTHING_TO_REPAIR);
+  });
+
+  it("le complément tout offert ne s'annule pas plus qu'un complément payé : il est remis", async () => {
+    const origin = await served({ paid: 0, offered: 3 });
+    const { supplementId } = await replacedBy(origin, 3, 2, "replacement");
+
+    expect(await previewObserved(ctx, supplementId, "other")).toMatchObject({
+      code: "orders.cancel.fulfilled",
+    });
+  });
+
+  it.each([
+    ["repris", false],
+    ["laissé au client", true],
+  ])("🔴 par la revue, un offert %s : son remplaçant est offert", async (_label, originalKept) => {
+    const members = await team(ctx);
+    const origin = await served({ paid: 0, offered: 3 });
+    const before = await invoiceOf(ctx, origin.id, [origin.id]);
+
+    const review = {
+      corrections: originalKept ? [] : [{ sku: CROISSANT, delivered: 1 }],
+      replacements: [
+        {
+          replacedSku: CROISSANT,
+          replacedQuantity: 2,
+          replacementSku: PAIN_AU_CHOCOLAT,
+          replacementQuantity: 2,
+          originalKept,
+        },
+      ],
+      extras: [],
+      replacementPricing: "replacement",
+    };
+    const supplementId = await reviewed(ctx, origin.id, members, review);
+
+    expect(await linesOf(ctx, supplementId)).toEqual([`${PAIN_AU_CHOCOLAT}×2*`]);
+    expect(await invoiceOf(ctx, origin.id, [origin.id, supplementId])).toEqual(before);
   });
 });
 

@@ -1,5 +1,6 @@
 import type { OrderClientele } from "@lfd/contracts";
 
+import type { OrderGiftValue } from "../../../../orders/domain/value-objects/gift-line.js";
 import { GiftOffer } from "../../../domain/entities/gift-offer.js";
 import {
   BREAD,
@@ -17,6 +18,7 @@ import {
   GiftEngagementsReader,
   type GiftOfferStanding,
 } from "../../../domain/ports/gift-engagements.reader.js";
+import { GiftValuesReader, type GiftedBuyer } from "../../../domain/ports/gift-values.reader.js";
 import { GiftOfferRepository } from "../../../domain/ports/gift-offer.repository.js";
 import {
   GiftOffersReader,
@@ -160,6 +162,20 @@ export function article(sku: string, over: Partial<GiftArticle> = {}): GiftArtic
   };
 }
 
+/** La valeur d'un cadeau, telle qu'on la lui dit ; garde les acheteurs demandés. */
+export class FixedGiftValues extends GiftValuesReader {
+  readonly buyers: (string | null)[] = [];
+
+  constructor(private readonly value: OrderGiftValue | null = null) {
+    super();
+  }
+
+  valueOf(_sku: string, { companyId }: GiftedBuyer): Promise<OrderGiftValue | null> {
+    this.buyers.push(companyId);
+    return Promise.resolve(this.value);
+  }
+}
+
 /** Le catalogue réduit à trois articles ; le cidre n'est servi à personne en ligne. */
 export class FixedGiftArticles extends GiftArticlesReader {
   constructor(
@@ -187,10 +203,6 @@ export class FixedGiftArticles extends GiftArticlesReader {
         ),
       ),
     );
-  }
-
-  isSoldOnlineTo(sku: string): Promise<boolean> {
-    return Promise.resolve(this.soldOnline.includes(sku));
   }
 
   servedAmong(skus: readonly string[]): Promise<ReadonlySet<string>> {

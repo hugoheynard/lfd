@@ -8,7 +8,7 @@ import type { ProductDayTally } from "../domain/product-trend/product-trend.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
 import { productNameOf } from "./product-trend-name.sql.js";
-import { clienteleScope, revenueScope } from "./revenue-scope.sql.js";
+import { clienteleScope, revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /** Les lignes d'un produit jour par jour, en `GROUP BY` côté base (index `order_lines(sku)`). */
 @Injectable()
@@ -38,6 +38,7 @@ export class PrismaProductTrendReader extends ProductTrendReader {
       ${revenueScope(span)}
         ${clienteleScope(clientele)}
         AND "l"."sku" = ${sku}
+        AND ${SOLD_LINE}
       GROUP BY 1
       ORDER BY 1`);
   }

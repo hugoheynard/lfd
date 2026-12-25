@@ -16,8 +16,8 @@ export class GiftArticleUnknownError extends DomainError {
     super(
       "order_gifts.article_unknown",
       `Aucun article en vente ne porte la référence « ${sku} » : ni la boutique, ni l'équipe ne ` +
-        `la voit. Vérifiez-la dans Catalogue publié ; pour l'offrir sans le vendre en ligne, ` +
-        `réglez-le sur « Équipe seulement » ou masquez-le à la seule clientèle de l'offre.`,
+        `la voit. Vérifiez-la dans Catalogue publié. Un article vendu en ligne s'offre aussi ; pour ` +
+        `l'offrir sans le vendre, réglez-le sur « Équipe seulement ».`,
     );
   }
 }
@@ -32,28 +32,17 @@ export class GiftArticleByWeightError extends DomainError {
   }
 }
 
-/** L'article offert ouvrirait droit à lui-même. 400. */
-export class GiftArticleInOperationError extends DomainError {
+/** Aucun article de l'opération ne donne droit au cadeau : personne ne l'obtiendrait. 400. */
+export class GiftOperationWithoutEligibleArticleError extends DomainError {
   constructor(
     name: string,
     readonly operationKey: string,
   ) {
     super(
-      "order_gifts.article_in_operation",
-      `« ${name} » fait partie de l'opération « ${operationKey} » : il ne peut pas être aussi le ` +
-        `cadeau qu'elle donne. Retirez-le de sa sélection, ou choisissez un autre article.`,
-    );
-  }
-}
-
-/** L'article se vend en ligne à la clientèle de l'offre. 409. */
-export class GiftArticleSoldOnlineError extends BusinessError {
-  constructor(name: string) {
-    super(
-      "order_gifts.article_sold_online",
-      `« ${name} » est en vente en ligne pour la clientèle de cette offre : une commande ne peut ` +
-        `pas porter le même article payé et offert. Masquez-le à cette clientèle dans Catalogue ` +
-        `publié, puis recommencez.`,
+      "order_gifts.no_eligible_article",
+      `Aucun article de l'opération « ${operationKey} » ne donne droit à ce cadeau : acheter ` +
+        `« ${name} », sous n'importe quelle déclinaison, n'en offre pas. Ajoutez un autre produit à ` +
+        `la sélection de l'opération, ou choisissez un autre article à offrir.`,
     );
   }
 }

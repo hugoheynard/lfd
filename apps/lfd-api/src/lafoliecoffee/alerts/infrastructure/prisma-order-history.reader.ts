@@ -64,17 +64,23 @@ export class PrismaAccountOrderHistoryReader extends AccountOrderHistoryReader {
     };
 
     const [recent, ever, previousOrderCount] = await Promise.all([
+      // Un cadeau n'a pas été commandé : il ne fait ni une quantité habituelle, ni un
+      // article déjà pris.
       // Les lignes récentes, triées : le découpage par SKU se fait en mémoire,
       // ce qui évite une requête par produit.
       this.prisma.orderLine.findMany({
-        where: { sku: { in: readSkus }, order: { ...walled, createdAt: { gte: since } } },
+        where: {
+          sku: { in: readSkus },
+          giftOfferId: null,
+          order: { ...walled, createdAt: { gte: since } },
+        },
         select: { sku: true, quantity: true, order: { select: { createdAt: true } } },
         orderBy: { order: { createdAt: "desc" } },
       }),
       // « Jamais commandé » ignore la fenêtre : un produit pris il y a trois ans
       // n'est pas un nouveau produit.
       this.prisma.orderLine.findMany({
-        where: { sku: { in: readSkus }, order: walled },
+        where: { sku: { in: readSkus }, giftOfferId: null, order: walled },
         select: { sku: true },
         distinct: ["sku"],
       }),

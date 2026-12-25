@@ -107,11 +107,6 @@ export class GiftOffer {
     return this.isRunning(at) && reaches(this.terms.audience, clientele);
   }
 
-  /** Les clientèles que l'offre atteint. */
-  clienteles(): readonly OrderClientele[] {
-    return (["pro", "public"] as const).filter((one) => reaches(this.terms.audience, one));
-  }
-
   /**
    * **Ce que ce panier recevrait** : la règle, ramenée à ce qui reste du maximum.
    * `0` quand il n'a aucun article éligible, ou que l'offre est épuisée.

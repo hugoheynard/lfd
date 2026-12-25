@@ -551,6 +551,7 @@
   "test/order-gifts-apart-transfer.e2e-spec.ts": 13201,
   "test/order-gifts-apart.e2e-spec.ts": 27644,
   "test/order-gifts-downstream.e2e-spec.ts": 60800,
+  "test/order-gifts-one-bottle.e2e-spec.ts": 16689,
   "test/order-gifts.e2e-spec.ts": 67100,
   "test/order-guest-cancel.e2e-spec.ts": 7054,
   "test/order-handover-proof.e2e-spec.ts": 6124,

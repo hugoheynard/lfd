@@ -43,6 +43,7 @@ import {
   customer,
   GALETTE,
   giftDecor,
+  amongLines,
   linesOf,
   OPERATION,
   order,
@@ -333,7 +334,7 @@ describe("la passation", () => {
 });
 
 describe("la modification par un particulier", () => {
-  it("garde ce qui était commandé, refuse un article ajouté, ignore le cadeau renvoyé", async () => {
+  it("garde ce qui était commandé, refuse un article ajouté, ignore le cadeau d'avant renvoyé", async () => {
     await createOffer(ctx);
     const buyer = await customer(ctx);
     // Commandée avant le choix : un article ordinaire y est déjà.
@@ -343,6 +344,7 @@ describe("la modification par un particulier", () => {
         { sku: "PAI-001-1", quantity: 2 },
       ],
     });
+    await amongLines(ctx, placed.id);
     await payByCard(ctx, placed);
     await showOnly(OPERATION);
     const revision = async (path: string, skus: readonly string[], status: number) =>

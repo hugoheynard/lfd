@@ -6,7 +6,7 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ProductClientsReader } from "../domain/ports/product-clients.reader.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { productNameOf } from "./product-trend-name.sql.js";
-import { CLIENT_KEY, clienteleScope, revenueScope } from "./revenue-scope.sql.js";
+import { CLIENT_KEY, clienteleScope, revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /**
  * Les clients d'un produit : la clé et le nom des meilleurs clients du
@@ -47,6 +47,7 @@ export class PrismaProductClientsReader extends ProductClientsReader {
       ${revenueScope(span)}
         ${clienteleScope(clientele)}
         AND "l"."sku" = ${sku}
+        AND ${SOLD_LINE}
       GROUP BY 1, 2, 3
       ORDER BY "revenueHtCents" DESC, 1
       LIMIT ${limit}`);

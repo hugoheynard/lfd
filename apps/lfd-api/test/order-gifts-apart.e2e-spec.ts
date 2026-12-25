@@ -3,8 +3,7 @@
  * offerts, rangés à part (`documentation/promotions/plan-une-seule-bouteille.md`).
  *
  * Le client paie 2 cidres et rien d'autre ; tout ce qui prépare la commande en compte 5.
- * L'offre cadeau est créée par sa route ; la ligne d'`order_gifts` est semée
- * ({@link giveApart}), la passation ne l'écrit pas encore.
+ * L'offre est créée par sa route, et la passation écrit le cadeau.
  */
 import { Buffer } from "node:buffer";
 
@@ -24,18 +23,18 @@ import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { handOver, pickupSite, type PlacedTestOrder } from "./order-factory.js";
 import {
   accountCustomer,
+  amongLines,
   apartGiftOf,
-  CIDER,
   createOffer,
   customer,
   detailOf,
   GALETTE,
   giftDecor,
-  giveApart,
   linesOf,
   moneyOf,
   offerView,
   order,
+  repriced,
   OTHER as COLA,
   staffOnly,
   type TestCustomer,
@@ -98,9 +97,8 @@ interface Gifted {
 /** Une commande de particulier payée : 3 galettes, 2 cidres payés, 3 offerts à part. */
 async function gifted(): Promise<Gifted> {
   const buyer = await customer(ctx);
+  const offerId = await createOffer(ctx, { itemSku: SHARED });
   const placed = await order(ctx, buyer.id, { lines: BASKET });
-  const offerId = await createOffer(ctx);
-  await giveApart(ctx, placed.id, { offerId, sku: SHARED, quantity: 3 });
   await pay(ctx, placed);
   return { placed, offerId, buyer };
 }
@@ -257,9 +255,12 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
     expect(await moneyOf(ctx, placed.id)).toEqual(await moneyOf(ctx, plain.id));
     await deliver(ctx, plain);
     await deliver(ctx, placed);
+    // Le prix du jour ne compte plus : la valeur est celle de la passation.
+    const label = await ciderLabel(placed);
+    await repriced(ctx, SHARED, 999_000);
 
     const text = await receiptOf(placed);
-    expect(offeredOn(text)).toEqual({ quantity: "3", value: await ciderLabel(placed) });
+    expect(offeredOn(text)).toEqual({ quantity: "3", value: label });
     // Tout ce qui suit les articles est celui de la commande sans cadeau.
     const foot = (said: string) => said.slice(said.lastIndexOf("Articles")).replace(/ORD\S*/u, "");
     expect(foot(text)).toContain("Total TTC");
@@ -319,7 +320,7 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
 
     const id = await converted(backorder.id);
 
-    expect(await linesOf(ctx, id)).toEqual([`${SHARED}×1`]);
+    expect(await linesOf(ctx, id)).toEqual([`${SHARED}×1`, `${SHARED}×3*`]);
     const origin = await apartGiftOf(ctx, placed.id);
     expect(await apartGiftOf(ctx, id)).toEqual(origin);
     const [cider] = before.lines.filter((line) => line.sku === SHARED);
@@ -348,7 +349,7 @@ describe("tout ce qui prépare en compte 5, le client en paie 2", () => {
 
     const id = await converted(backorderId);
 
-    expect(await linesOf(ctx, id)).toEqual([]);
+    expect(await linesOf(ctx, id)).toEqual([`${SHARED}×2*`]);
     expect(await apartGiftOf(ctx, id)).toMatchObject({ sku: SHARED, quantity: 2 });
     expect((await moneyOf(ctx, id)).totalCents).toBe(0);
     const { orderNumber } = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
@@ -385,14 +386,13 @@ describe("une modification", () => {
   async function proGifted() {
     await staffOnly(ctx);
     const buyer = await accountCustomer(ctx);
+    const offerId = await createOffer(ctx, { audience: "pro", itemSku: SHARED });
     const placed = await order(ctx, buyer.id, {
       companyId: buyer.companyId,
       settlement: "account",
       forDay: SERVICE_DAY,
       lines: BASKET,
     });
-    const offerId = await createOffer(ctx, { audience: "pro" });
-    await giveApart(ctx, placed.id, { offerId, sku: SHARED, quantity: 3 });
     return { placed, offerId };
   }
 
@@ -444,7 +444,7 @@ describe("une modification", () => {
       .send(await body(0, wanted))
       .expect(200);
 
-    expect(await linesOf(ctx, placed.id)).toEqual([`${GALETTE}×2`, `${SHARED}×4`]);
+    expect(await linesOf(ctx, placed.id)).toEqual([`${GALETTE}×2`, `${SHARED}×4`, `${SHARED}×2*`]);
     expect(await apartGiftOf(ctx, placed.id)).toMatchObject({ sku: SHARED, quantity: 2 });
     expect((await moneyOf(ctx, placed.id)).discountCents).toBe(discountCents * 2);
     expect((await offerView(ctx, offerId)).tally).toMatchObject({ engagedGifts: 2 });
@@ -509,14 +509,15 @@ describe("ce que lisent les écrans et les autres métiers", () => {
       [3, true],
     ]);
 
-    // La passation range encore le sien parmi les lignes : même vue, sans valeur inventée.
+    // Une commande d'avant : même vue, sans valeur inventée.
     const other = await customer(ctx);
     const before = await order(ctx, other.id);
-    expect(await linesOf(ctx, before.id)).toEqual([`${GALETTE}×3`, `${CIDER}×3*`]);
+    await amongLines(ctx, before.id);
+    expect(await linesOf(ctx, before.id)).toEqual([`${GALETTE}×3`, `${SHARED}×3*`]);
     expect(await apartGiftOf(ctx, before.id)).toBeNull();
     const legacy = await detailOf(ctx, other.sub, before.id);
     expect(legacy.gifts).toMatchObject([
-      { sku: CIDER, quantity: 3, unitValueMillicents: null, unitValueTtcCents: null },
+      { sku: SHARED, quantity: 3, unitValueMillicents: null, unitValueTtcCents: null },
     ]);
     expect(legacy.lines.filter((line) => line.gift === true)).toHaveLength(1);
   });

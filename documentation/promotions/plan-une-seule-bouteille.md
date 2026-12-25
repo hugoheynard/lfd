@@ -39,15 +39,12 @@ La facture dit la même chose hors taxe : prix d'origine, « Remise 100 % : offe
 - **Les commandes déjà passées** affichent « offert, 0 € », sans prix d'origine : il n'a pas
   été enregistré, et on ne l'invente pas.
 
-## À décider par Hugo
+## Décidé
 
-1. **Les offertes manquent d'abord** : proposé, parce que le client reçoit d'abord ce qu'il
-   a payé.
-2. **Le remplaçant d'un cadeau est offert** : proposé, le client n'a pas à payer un jus parce
-   que son cidre offert manquait.
-3. **L'offre de la galette** : la laisser finir avec sa bouteille à part, et commencer à la
-   prochaine offre. Proposé : la basculer en route crée un trou sans cadeau, un message
-   « votre cadeau a changé » aux paniers ouverts, et un compte des 500 inexact.
+1. **Les offertes manquent d'abord** : le client reçoit d'abord ce qu'il a payé.
+2. **Le remplaçant d'un cadeau est offert.**
+3. **La « bouteille offerte » disparaît du catalogue** (Hugo, 2026-12-25). L'offre de la galette passe
+   donc sur la bouteille vendue, dans l'ordre du § 5.
 
 **Au comptable** : la TVA des bouteilles offertes ([`tva-des-cadeaux.md`](tva-des-cadeaux.md)). Les
 afficher ne la tranche pas.
@@ -185,11 +182,20 @@ C'est le seul endroit où la ligne payée et la ligne offerte du même article s
 
 ### Le remplaçant d'une pièce offerte
 
-Le système ne facture jamais le remplaçant d'une bouteille offerte d'un article aussi payé : il
-**refuse** et dit le geste de sortie (`offered_replaced`) — au prix d'origine, ou « Corriger le
-livré » puis un article en plus avec un geste « offert ». Le porter offert de lui-même demande de
-dire où vit cette part offerte et si elle prend une place à l'offre : **à trancher avant le lot 2**.
-Le remplaçant d'un article **seulement** offert se facture encore à son prix.
+**Ce qui remplace une pièce offerte est offert** (lot 2). D'un article remplacé, `p` pièces étaient
+payées et `k` offertes ; il part `m` pièces de remplacement :
+
+- les payées d'abord : `min(m, p)` se facturent, au prix choisi comme aujourd'hui ;
+- puis les offertes, jusqu'à `k` ;
+- au-delà, le surplus se facture. 3 cidres offerts remplacés par 2 jus : 2 jus offerts. 1 payé et
+  2 offerts remplacés par 4 jus : 2 payés, 2 offerts.
+
+La part offerte vit dans l'`order_gifts` du **complément**, sous l'offre de l'origine, avec sa valeur :
+le bon, la facture et les ateliers la lisent déjà là. Une commande n'a qu'un cadeau, et un article ne
+se remplace qu'une fois par geste : une ligne suffit. Elle **ne prend pas de place à l'offre** : le
+compte des engagements écarte les compléments, comme il écarte les commandes nées d'un reliquat.
+La règle vaut aussi pour un article seulement offert, sous les deux formes. Le refus
+`offered_replaced` disparaît.
 
 ### Le reliquat et la modification
 
@@ -260,7 +266,25 @@ préparé ; le montant de la commande resterait juste.
 - un changement de prix après la commande ne change pas la valeur imprimée ;
 - une commande d'avant garde son total, et son reçu dit « offert » sans prix.
 
-## 5. Hors du plan
+## 5. Retirer la « bouteille offerte »
+
+Dans cet ordre, une fois le lot 2 en production :
+
+1. **Suspendre** l'offre actuelle et lire les commandes restantes. L'article d'une offre ne change
+   plus dès qu'une commande l'a reçue (`GiftOfferEngagedError`) : il faut une offre neuve. Si aucune
+   commande ne l'a encore reçue, il suffit de changer son article.
+2. **Créer** l'offre sur la bouteille vendue, avec ce reste pour seuil, puis l'essayer par une vraie
+   commande : reçu, bon et facture disent « offert ».
+3. **Attendre** que toute commande portant l'ancienne bouteille soit remise ou annulée, reliquats
+   compris.
+4. **Archiver** la déclinaison au référentiel, sans l'effacer : les commandes, bons et reçus passés
+   la citent.
+
+Entre 1 et 2, aucun cidre n'est offert, et un panier ouvert lit « votre cadeau a changé » : le faire
+boutique calme. Une commande de l'ancienne offre annulée ensuite libère sa place sur l'ancienne :
+l'offre peut s'arrêter à quelques commandes de 500.
+
+## 6. Hors du plan
 
 - Le stock du jour même ne juge pas un cadeau (C5) : partagé avec l'article vendu, il peut
   laisser vendre une bouteille promise en cadeau.

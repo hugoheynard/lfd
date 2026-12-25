@@ -7,8 +7,8 @@ import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-err
 import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
 import { deliveredQuantitiesOf } from "./delivered-correction-outcome.js";
 import type { SaidGesture } from "./delivered-review-gestures.js";
-import { reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
-import { offeredAmong, sharedOnNote, takenFrom } from "./offered-share.js";
+import { keptOf, reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
+import { replacedOfferedOf, sharedOnNote, takenFrom } from "./offered-share.js";
 import type { SubstitutedLine } from "./substitution-lines.js";
 
 export {
@@ -160,6 +160,8 @@ export interface ReviewDeparting {
    */
   readonly departing: readonly DepartingQuantity[] | null;
   readonly lines: readonly SubstitutedLine[];
+  /** Les remplacements laissés, jugés : le bon les garde, leur part offerte se lit ici. */
+  readonly kept: readonly SubstitutedLine[];
 }
 
 /** Ce que le bon dit livré, article par article, articles ramenés compris. */
@@ -196,7 +198,7 @@ export function reviewDepartingOf(
 ): ReviewDeparting {
   const corrects = request.corrections.length > 0 || broughtBack.length > 0;
   if (!corrects && request.replacements.length === 0) {
-    return { corrected: null, departing: null, lines: [] };
+    return { corrected: null, departing: null, lines: [], kept: [] };
   }
   const noteLines = note.toState().lines;
   const onNote = deliveredOnNoteOf(note, broughtBack);
@@ -216,17 +218,12 @@ export function reviewDepartingOf(
   // seuls les repris sont retirés du bon.
   const judged = request.replacements.map((replacement) => ({
     originalKept: replacement.originalKept,
-    line: substitutedLineOf(
-      order.orderNumber,
-      noteLines,
-      available,
-      request.replacements,
-      replacement,
-    ),
+    line: substitutedLineOf(order, noteLines, available, request.replacements, replacement),
   }));
   const lines = takenBackOf(judged).map(({ line }) => line);
+  const kept = keptOf(judged).map(({ line }) => line);
   if (!corrects && lines.length === 0) {
-    return { corrected: null, departing: null, lines: [] };
+    return { corrected: null, departing: null, lines: [], kept };
   }
   const asked = new Map(lines.map((line) => [line.replaced.sku, line.replaced.quantity]));
   return {
@@ -234,12 +231,13 @@ export function reviewDepartingOf(
     // Les payées d'abord, puis les offertes.
     departing: correctedAll.map((line) => takenFrom(line, asked.get(line.sku) ?? 0)),
     lines,
+    kept,
   };
 }
 
 /** Une ligne de remplacement jugée contre le livré corrigé. */
 function substitutedLineOf(
-  reference: string,
+  order: Pick<DeliveryNoteSource, "orderNumber" | "lines">,
   noteLines: ReturnType<DeliveryNote["toState"]>["lines"],
   available: ReadonlyMap<string, DepartingQuantity>,
   all: readonly ReviewReplacement[],
@@ -250,7 +248,7 @@ function substitutedLineOf(
   const delivered = available.get(request.sku) ?? { sku: request.sku, quantity: 0 };
   const corrected = delivered.quantity;
   if (line === undefined || cited > 1 || corrected < request.quantity) {
-    throw new SubstitutionRefusedError(reference, {
+    throw new SubstitutionRefusedError(order.orderNumber, {
       kind: "replaced_not_on_note",
       sku: line?.productName ?? request.sku,
       onNote: corrected,
@@ -265,7 +263,7 @@ function substitutedLineOf(
       quantity: request.quantity,
       saleUnit: line.saleUnit,
       vatRate: line.vatRate,
-      ...offeredAmong(delivered, request.quantity),
+      ...replacedOfferedOf(order.lines, delivered, request.quantity),
     },
     replacementSku: replacement.sku,
   };

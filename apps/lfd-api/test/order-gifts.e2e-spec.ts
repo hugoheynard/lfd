@@ -38,6 +38,7 @@ import { stubAdminVerifier } from "./operations-at-commerce-scene.js";
 import { payByCard, pickupSite, type PlacedTestOrder } from "./order-factory.js";
 import {
   accountCustomer,
+  amongLines,
   CIDER,
   createOffer,
   customer,
@@ -301,7 +302,6 @@ describe("acheter un cidre n'en donne pas", () => {
     await revise(0, [
       { sku: GALETTE, quantity: 1 },
       { sku: SOLD_CIDER, quantity: 4 },
-      { sku: CIDER, quantity: 2 },
     ]);
     expect(await linesOf(ctx, placed.id)).toContain(`${CIDER}×1*`);
 
@@ -416,7 +416,7 @@ describe("la course à la dernière place (C5, C6)", () => {
     const gifts = ctx.app.get(OrderGifts);
     const at = new Date(Date.now());
     const gift = await gifts.propose(
-      { lines: [{ sku: GALETTE, quantity: 1 }], clientele: "public", at },
+      { lines: [{ sku: GALETTE, quantity: 1 }], clientele: "public", companyId: null, at },
       null,
     );
     if (gift === null) {
@@ -551,8 +551,11 @@ describe("chaque chemin d'annulation rend la place, sans le savoir (C4)", () => 
 });
 
 describe("la modification (C8)", () => {
+  type Form = "à part" | "parmi les lignes";
+  const FORMS: readonly Form[] = ["à part", "parmi les lignes"];
+
   /** Une commande pro au compte, 3 galettes et 3 cidres : elle monte et descend librement. */
-  async function proOrder(over: Parameters<typeof createOffer>[1] = {}) {
+  async function proOrder(form: Form, over: Parameters<typeof createOffer>[1] = {}) {
     await staffOnly(ctx);
     const offerId = await createOffer(ctx, { audience: "pro", ...over });
     const buyer = await accountCustomer(ctx);
@@ -564,6 +567,9 @@ describe("la modification (C8)", () => {
         { sku: OTHER, quantity: 1 },
       ],
     });
+    if (form === "parmi les lignes") {
+      await amongLines(ctx, placed.id);
+    }
     expect(await linesOf(ctx, placed.id)).toEqual([`${GALETTE}×3`, `${OTHER}×1`, `${CIDER}×3*`]);
     return { offerId, buyer, placed };
   }
@@ -581,14 +587,13 @@ describe("la modification (C8)", () => {
       .send({ expectedRevision: revision, ...(await content(lines)) });
 
   /**
-   * Les écrans en ligne renvoient TOUTES les lignes de la commande, la ligne offerte
-   * comprise, à sa quantité d'avant ou à celle qu'on a tapée (`revision-draft.ts`
-   * des deux fronts) : elle est ignorée.
+   * Une commande d'avant : un écran peut renvoyer la ligne offerte avec les autres, à
+   * sa quantité ou à une autre. Elle est ignorée.
    */
   it.each(["client", "équipe"])(
     "%s : le cidre suit les galettes, quoi que l'écran en renvoie",
     async (who) => {
-      const { buyer, placed } = await proOrder();
+      const { buyer, placed } = await proOrder("parmi les lignes");
       const revise = who === "client" ? byCustomer(buyer.sub, placed.id) : byStaff(placed.id);
       const price = async () => (await moneyOf(ctx, placed.id)).totalCents;
 
@@ -633,10 +638,11 @@ describe("la modification (C8)", () => {
     },
   );
 
-  it("un particulier payé : le corps de son écran est admis, l'article masqué ne refuse rien", async () => {
+  it("un particulier payé, une commande d'avant : le corps de son écran est admis, l'article masqué ne refuse rien", async () => {
     await createOffer(ctx);
     const buyer = await customer(ctx);
     const placed = await order(ctx, buyer.id);
+    await amongLines(ctx, placed.id);
     await payByCard(ctx, placed);
     const { lines } = await detailOf(ctx, buyer.sub, placed.id);
     const sent = {
@@ -665,62 +671,68 @@ describe("la modification (C8)", () => {
     expect(await linesOf(ctx, placed.id)).toEqual([`${GALETTE}×2`, `${CIDER}×2*`]);
   });
 
-  it("une hausse est bornée par le maximum, et sa place ne dépend plus du seuil", async () => {
-    const { offerId, buyer, placed } = await proOrder({ orderLimit: 1, maxGifts: 4 });
-    const revise = byCustomer(buyer.sub, placed.id);
+  it.each(FORMS)(
+    "%s : une hausse est bornée par le maximum, sa place ne dépend plus du seuil",
+    async (form) => {
+      const { offerId, buyer, placed } = await proOrder(form, { orderLimit: 1, maxGifts: 4 });
+      const revise = byCustomer(buyer.sub, placed.id);
 
-    const up = await revise(0, [
-      { sku: GALETTE, quantity: 9 },
-      { sku: OTHER, quantity: 1 },
-    ]);
+      const up = await revise(0, [
+        { sku: GALETTE, quantity: 9 },
+        { sku: OTHER, quantity: 1 },
+      ]);
 
-    expect(up.status).toBe(200);
-    expect(await linesOf(ctx, placed.id)).toContain(`${CIDER}×4*`);
-    expect((await offerView(ctx, offerId)).tally).toMatchObject({
-      engagedOrders: 1,
-      engagedGifts: 4,
-      remainingGifts: 0,
-    });
-  });
+      expect(up.status).toBe(200);
+      expect(await linesOf(ctx, placed.id)).toContain(`${CIDER}×4*`);
+      expect((await offerView(ctx, offerId)).tally).toMatchObject({
+        engagedOrders: 1,
+        engagedGifts: 4,
+        remainingGifts: 0,
+      });
+    },
+  );
 
-  it("une hausse composée puis perdue sous le verrou : 409, la commande ne bouge pas", async () => {
-    const { offerId, buyer, placed } = await proOrder({ maxGifts: 6 });
-    const other = await accountCustomer(ctx);
-    const elsewhere = await order(ctx, other.id, {
-      companyId: other.companyId,
-      settlement: "account",
-      lines: [{ sku: OTHER, quantity: 1 }],
-    });
-    let open: () => void = () => undefined;
-    const opened = new Promise<void>((resolve) => {
-      open = resolve;
-    });
-    // L'offre tenue par une transaction qui donne les trois derniers cadeaux.
-    const taking = ctx.prisma.$transaction(
-      async (tx) => {
-        await tx.$queryRaw`
+  it.each(FORMS)(
+    "%s : une hausse composée puis perdue sous le verrou, 409, rien ne bouge",
+    async (form) => {
+      const { offerId, buyer, placed } = await proOrder(form, { maxGifts: 6 });
+      const other = await accountCustomer(ctx);
+      const elsewhere = await order(ctx, other.id, {
+        companyId: other.companyId,
+        settlement: "account",
+        lines: [{ sku: OTHER, quantity: 1 }],
+      });
+      let open: () => void = () => undefined;
+      const opened = new Promise<void>((resolve) => {
+        open = resolve;
+      });
+      // L'offre tenue par une transaction qui donne les trois derniers cadeaux.
+      const taking = ctx.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`
           SELECT "id" FROM "public"."order_gift_offers" WHERE "id" = ${offerId} FOR UPDATE`;
-        await opened;
-        await tx.orderLine.updateMany({
-          where: { orderId: elsewhere.id },
-          data: { giftOfferId: offerId, quantity: 3, unitPriceMillicents: 0, lineTotalCents: 0 },
-        });
-      },
-      { timeout: 60_000 },
-    );
-    const raising = byCustomer(buyer.sub, placed.id)(0, [
-      { sku: GALETTE, quantity: 6 },
-      { sku: OTHER, quantity: 1 },
-    ]).then((response) => response);
-    await untilBlocked(ctx, 1);
-    open();
-    await taking;
+          await opened;
+          await tx.orderLine.updateMany({
+            where: { orderId: elsewhere.id },
+            data: { giftOfferId: offerId, quantity: 3, unitPriceMillicents: 0, lineTotalCents: 0 },
+          });
+        },
+        { timeout: 60_000 },
+      );
+      const raising = byCustomer(buyer.sub, placed.id)(0, [
+        { sku: GALETTE, quantity: 6 },
+        { sku: OTHER, quantity: 1 },
+      ]).then((response) => response);
+      await untilBlocked(ctx, 1);
+      open();
+      await taking;
 
-    const refused = await raising;
-    expect(refused.status).toBe(409);
-    expect(codeOf(refused)).toBe(ORDER_GIFT_EXHAUSTED);
-    expect(await linesOf(ctx, placed.id)).toContain(`${CIDER}×3*`);
-  });
+      const refused = await raising;
+      expect(refused.status).toBe(409);
+      expect(codeOf(refused)).toBe(ORDER_GIFT_EXHAUSTED);
+      expect(await linesOf(ctx, placed.id)).toContain(`${CIDER}×3*`);
+    },
+  );
 });
 
 it("la base refuse une ligne offerte qui vaut quelque chose", async () => {
