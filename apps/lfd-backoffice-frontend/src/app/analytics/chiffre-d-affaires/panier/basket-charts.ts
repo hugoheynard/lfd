@@ -1,4 +1,9 @@
-import type { BasketFamily, BasketPeriod, BasketTrendView } from '@lfd/backoffice-contracts';
+import type {
+  BasketFamily,
+  BasketGrain,
+  BasketPeriod,
+  BasketTrendView,
+} from '@lfd/backoffice-contracts';
 import type { BarSeriesOption, EChartsOption, LineSeriesOption } from 'echarts';
 import { foldIsoWeek } from 'fold-ng';
 
@@ -33,8 +38,14 @@ const percentWords = (value: unknown): string =>
     ? `${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
     : '—';
 
+/** Ce que l’axe du temps lit d’une évolution. */
+interface TrendAxis {
+  readonly grain: BasketGrain;
+  readonly points: readonly { readonly from: string }[];
+}
+
 /** « 30/11 » et son numéro de semaine ; la dernière période, inachevée, le dit. */
-export function trendLabels({ points, grain }: BasketTrendView): string[] {
+export function trendLabels({ points, grain }: TrendAxis): string[] {
   const { labels } = bucketAxis(
     points.map((point) => point.from),
     grain,
@@ -238,7 +249,7 @@ export function basketFlowOption(
 }
 
 /** L'infobulle d'ECharts est du HTML, et un nom de famille se saisit à la main. */
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 

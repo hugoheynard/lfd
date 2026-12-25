@@ -742,6 +742,7 @@
   "test/principal-stamp.e2e-spec.ts": 5258,
   "test/prisma-connection-release.e2e-spec.ts": 3638,
   "test/product-audience.e2e-spec.ts": 3105,
+  "test/product-insights.e2e-spec.ts": 19000,
   "test/product-sales.e2e-spec.ts": 13475,
   "test/product-suggestions.e2e-spec.ts": 3347,
   "test/production-always-green.e2e-spec.ts": 9000,

@@ -1,0 +1,14 @@
+.cancel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.warning {
+  margin: 0;
+}
+
+// Sur un très petit téléphone, les deux boutons ne tiennent pas côte à côte.
+fold-panel-footer {
+  flex-wrap: wrap;
+}

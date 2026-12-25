@@ -1,0 +1,26 @@
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading message="Chargement des achats ensemble…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger les achats ensemble">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    <span class="note" data-companions-basis>{{ basis() }}</span>
+    <fold-data-table
+      narrowLayout="cards"
+      caption="Articles achetés dans les mêmes commandes"
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+      [empty]="empty"
+    >
+      <ng-template foldCell="name" let-row>{{ row.name }}</ng-template>
+      <ng-template foldCell="together" let-row>{{ row.together }}</ng-template>
+      <ng-template foldCell="share" let-row>{{ row.share }}</ng-template>
+      <ng-template foldCell="usual" let-row>{{ row.usual }}</ng-template>
+    </fold-data-table>
+  }
+}

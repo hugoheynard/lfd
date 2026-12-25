@@ -1,0 +1,43 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Qui achète quoi, et qui y revient ?"
+    subtitle="Une bulle par produit. Plus elle est grosse, plus il s’est vendu."
+  >
+    <fold-info
+      titleAction
+      label="Lire cette carte"
+      text="Vers la droite, plus de clients. Vers le haut, plus de clients qui en ont pris dans au moins deux commandes de la période. Les pointillés sont les moyennes. Sur un mois, peu de clients ont le temps d’en reprendre : 90 jours ou 12 mois se lisent mieux. Une société compte pour un client."
+    />
+  </fold-element-title>
+  @if (map(); as shown) {
+    <app-chart [option]="chart()" height="420px" (picked)="picked.emit($event)" data-chart="map" />
+    @if (dependent()) {
+      <span class="note">
+        Cerclé d’orange : un seul client fait plus de la moitié des ventes du produit.
+      </span>
+    }
+    <div class="groups">
+      @for (group of groups(); track group.segment) {
+        <div class="group" [attr.data-segment]="group.segment">
+          <fold-element-title
+            variant="caps"
+            [level]="3"
+            [title]="group.title"
+            [subtitle]="group.hint"
+          />
+          <app-product-links
+            [products]="group.products"
+            [limit]="5"
+            (picked)="picked.emit($event)"
+          />
+        </div>
+      }
+    </div>
+  } @else {
+    <fold-empty-state
+      title="Trop peu de produits vendus pour les comparer"
+      subtitle="Choisissez une période plus longue."
+    />
+  }
+</fold-card>

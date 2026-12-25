@@ -22,12 +22,17 @@ export class GetProductClientsHandler implements IQueryHandler<
     private readonly clock: Clock,
   ) {}
 
-  async execute({ sku, period, month }: GetProductClientsQuery): Promise<ProductClientsView> {
+  async execute({
+    sku,
+    period,
+    month,
+    clientele,
+  }: GetProductClientsQuery): Promise<ProductClientsView> {
     const today = instantToLocal(this.clock.now()).day;
     const { current } = revenuePeriodsOf(today, period, month);
     const [name, clients] = await Promise.all([
       this.reader.nameOf(sku),
-      this.reader.clients(sku, current, PRODUCT_CLIENTS_LIMIT),
+      this.reader.clients(sku, current, PRODUCT_CLIENTS_LIMIT, clientele),
     ]);
     if (name === null) {
       throw new UnknownProductSkuError(sku);

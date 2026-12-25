@@ -1,6 +1,22 @@
 <fold-panel-header [title]="title()" [subtitle]="subtitle()" />
 
 <div class="body">
+  @if (figures().length > 0) {
+    <dl class="figures" data-figures>
+      @for (figure of figures(); track figure.label) {
+        <div class="figure">
+          <dt class="figure-label">{{ figure.label }}</dt>
+          <dd class="figure-value">{{ figure.value }}</dd>
+          <dd class="figure-label">{{ figure.foot }}</dd>
+        </div>
+      }
+    </dl>
+  } @else if (unsold()) {
+    <span class="figure-label" data-unsold
+      >Aucune vente {{ data()?.span }}, ni sur la période précédente.</span
+    >
+  }
+
   <div class="section">
     <fold-element-title
       variant="title"
@@ -30,6 +46,22 @@
       }
     }
   </div>
+
+  @if (data(); as shown) {
+    <div class="section">
+      <fold-element-title
+        variant="title"
+        title="Achetés ensemble"
+        subtitle="Les articles des mêmes commandes. Une part bien plus forte qu’à l’habitude montre un vrai lien."
+      />
+      <app-product-companions
+        [sku]="shown.sku"
+        [period]="shown.period"
+        [month]="shown.month"
+        [clientele]="shown.clientele"
+      />
+    </div>
+  }
 
   <div class="section">
     <fold-element-title variant="title" title="Ses clients" [subtitle]="clientsSubtitle()" />

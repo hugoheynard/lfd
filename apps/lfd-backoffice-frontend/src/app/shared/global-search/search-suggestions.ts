@@ -1,5 +1,9 @@
 import { formatCents } from '@lfd/b2b-ui/order';
-import type { ClientSearchView, InvoiceSearchHit } from '@lfd/backoffice-contracts';
+import type {
+  ClientSearchView,
+  InvoiceSearchHit,
+  ProductSearchView,
+} from '@lfd/backoffice-contracts';
 import type { AdminOrderRow } from '@lfd/contracts';
 import type { CatalogueSearchView } from '@lfd/pim-contracts';
 import type { FoldIconName, FoldSelectOption } from 'fold-ng';
@@ -26,6 +30,8 @@ export interface SearchAnswers {
   readonly orders: readonly AdminOrderRow[] | null;
   readonly invoices: readonly InvoiceSearchHit[] | null;
   readonly catalogue: CatalogueSearchView | null;
+  /** Les produits dont on peut lire les ventes. */
+  readonly sales: ProductSearchView | null;
 }
 
 const NOWHERE = { commands: [], queryParams: {} } as const;
@@ -35,23 +41,31 @@ const FAILURES: Readonly<Record<keyof SearchAnswers, string>> = {
   orders: 'Les commandes n’ont pas pu être cherchées',
   invoices: 'Les factures n’ont pas pu être cherchées',
   catalogue: 'Les produits n’ont pas pu être cherchés',
+  sales: 'Les statistiques des produits n’ont pas pu être cherchées',
 };
-const SOURCES: readonly (keyof SearchAnswers)[] = ['clients', 'catalogue', 'invoices', 'orders'];
+const SOURCES: readonly (keyof SearchAnswers)[] = [
+  'clients',
+  'sales',
+  'catalogue',
+  'invoices',
+  'orders',
+];
 
 /**
  * Les propositions, dans l'ordre où on les cherche : d'abord la commande dont on
- * a tapé le numéro, puis les clients, leurs contacts, le catalogue, les factures,
+ * a tapé le numéro, puis les clients, leurs contacts, les ventes des produits, le catalogue, les factures,
  * et enfin les commandes trouvées autrement. Une lecture en échec se DIT : sans
  * cela, « pas de commande » se lirait comme une réponse.
  */
 export function suggestionsOf(query: string, answers: SearchAnswers): readonly SearchSuggestion[] {
-  const { clients, orders, invoices, catalogue } = answers;
+  const { clients, orders, invoices, catalogue, sales } = answers;
   const rows = orders ?? [];
   const byNumber = rows.filter((row) => namesOrder(row, query));
   const suggestions = [
     ...byNumber.map(orderSuggestion),
     ...(clients?.companies ?? []).map(companySuggestion),
     ...(clients?.contacts ?? []).map(contactSuggestion),
+    ...(sales?.products ?? []).map(salesSuggestion),
     ...(catalogue?.products ?? []).map(productSuggestion),
     ...(catalogue?.categories ?? []).map(categorySuggestion),
     ...(invoices ?? []).map(invoiceSuggestion),
@@ -127,6 +141,21 @@ function contactSuggestion(contact: ClientSearchView['contacts'][number]): Searc
         contact.name === '' ? contact.companyName : `${contact.companyName} · ${contact.email}`,
       commands: ['/comptes-clients', contact.companyId, 'informations'],
       queryParams: informationTabParams('users'),
+    },
+  };
+}
+
+/** Les ventes d'un produit ; sa fiche au référentiel est une autre proposition. */
+function salesSuggestion(product: ProductSearchView['products'][number]): SearchSuggestion {
+  return {
+    label: product.name,
+    value: {
+      key: `sales:${product.sku}`,
+      icon: 'stats',
+      kind: 'Statistiques',
+      detail: [product.sku, ...(product.served ? [] : ['hors catalogue'])].join(' · '),
+      commands: ['/analytics/produits'],
+      queryParams: { produit: product.sku },
     },
   };
 }

@@ -236,6 +236,7 @@
   "packages/contracts/backoffice/src/payment-link.ts": "backoffice",
   "packages/contracts/backoffice/src/period-quotes.ts": "backoffice",
   "packages/contracts/backoffice/src/price-grid.ts": "backoffice",
+  "packages/contracts/backoffice/src/product-insights.ts": "backoffice",
   "packages/contracts/backoffice/src/product-sales.ts": "backoffice",
   "packages/contracts/backoffice/src/product-trend.ts": "backoffice",
   "packages/contracts/backoffice/src/production-batch-shortcuts.ts": "backoffice",

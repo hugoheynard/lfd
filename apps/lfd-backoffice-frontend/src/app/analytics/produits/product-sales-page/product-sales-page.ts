@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   DEFAULT_REVENUE_PERIOD,
-  type ProductSalesRow,
+  type BasketClientele,
   type ProductSalesView,
   type RevenuePeriodKey,
 } from '@lfd/backoffice-contracts';
@@ -32,10 +34,20 @@ import {
   shiftMonth,
   type Delta,
 } from '../../chiffre-d-affaires/revenue-format';
+import {
+  ALL_CLIENTELES,
+  BASKET_CLIENTELE_OPTIONS,
+  basketClienteleOf,
+  familyColorsOf,
+} from '../../chiffre-d-affaires/panier/basket-format';
 import { DormantProductsCard } from '../dormant-products-card/dormant-products-card';
+import { ProductMapCard } from '../product-map-card/product-map-card';
+import { ProductMoversCard } from '../product-movers-card/product-movers-card';
 import { ProductPanel } from '../product-panel/product-panel';
-import { gapLabel, quantityLabel } from '../product-sales-format';
+import { ProductRankingCard } from '../product-ranking-card/product-ranking-card';
+import { gapLabel } from '../product-sales-format';
 import { ProductSalesService } from '../product-sales.service';
+import { ProductTrendCard } from '../product-trend-card/product-trend-card';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -50,22 +62,18 @@ interface FamilyRow {
   readonly delta: Delta;
 }
 
-interface ProductRow {
-  readonly sku: string;
-  readonly name: string;
-  readonly family: string;
-  readonly orders: string;
-  readonly quantity: string;
-  readonly revenue: string;
-  readonly delta: Delta;
-}
+/** L'adresse `?produit=SKU` ouvre un produit : la recherche de l'en-tête y mène. */
+export const PRODUCT_PARAM = 'produit';
+
+/** Un mois qui commence ne dit rien d'un produit : un lien s'ouvre sur 90 jours. */
+const LINKED_PERIOD: RevenuePeriodKey = '90';
 
 /** La clé d'une famille ; « Hors catalogue » n'a pas d'identifiant. */
 const OUT_OF_CATALOGUE = 'hors-catalogue';
 
 /**
  * **Analytics › Produits** — ce qui se vend, comment un produit évolue, et ce
- * qui dort au catalogue (`documentation/commandes/plan-analytics-produit.md`).
+ * qui dort au catalogue (`documentation/commandes/les-ventes-par-produit.md`).
  *
  * Les commandes comptées sont celles du chiffre d'affaires, sur les mêmes
  * périodes. Le chiffre d'un produit est le HT de ses lignes **avant** les
@@ -88,6 +96,10 @@ const OUT_OF_CATALOGUE = 'hors-catalogue';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldViewToggleComponent,
+    ProductMapCard,
+    ProductMoversCard,
+    ProductRankingCard,
+    ProductTrendCard,
   ],
   templateUrl: './product-sales-page.html',
   styleUrl: './product-sales-page.scss',
@@ -95,7 +107,12 @@ const OUT_OF_CATALOGUE = 'hors-catalogue';
 export class ProductSalesPage {
   private readonly api = inject(ProductSalesService);
   private readonly panels = inject(FoldPanelHostService);
+  private readonly router = inject(Router);
   private readonly narrow = narrowViewport();
+
+  protected readonly clienteleOptions = BASKET_CLIENTELE_OPTIONS;
+  protected readonly clientele = signal<BasketClientele | null>(null);
+  protected readonly clienteleValue = computed(() => this.clientele() ?? ALL_CLIENTELES);
 
   protected readonly periodOptions = REVENUE_PERIOD_OPTIONS;
   protected readonly period = signal<RevenuePeriodKey>(DEFAULT_REVENUE_PERIOD);
@@ -143,9 +160,7 @@ export class ProductSalesPage {
       delta: deltaOf(family.revenueHtCents, family.previousRevenueHtCents),
     })),
   );
-  protected readonly products = computed<readonly ProductRow[]>(() =>
-    (this.view()?.products ?? []).map(productRowOf),
-  );
+  protected readonly colors = computed(() => familyColorsOf(this.view()?.families ?? []));
 
   protected readonly familyColumns: readonly FoldTableColumn<FamilyRow>[] = [
     { key: 'name', label: 'Famille' },
@@ -153,37 +168,34 @@ export class ProductSalesPage {
     { key: 'revenue', label: 'HT', numeric: true },
     { key: 'delta', label: 'Évolution', numeric: true },
   ];
-  protected readonly productColumns: readonly FoldTableColumn<ProductRow>[] = [
-    { key: 'name', label: 'Produit' },
-    { key: 'family', label: 'Famille' },
-    { key: 'orders', label: 'Commandes', numeric: true },
-    { key: 'quantity', label: 'Quantité' },
-    { key: 'revenue', label: 'HT', numeric: true },
-    { key: 'delta', label: 'Évolution', numeric: true },
-  ];
   protected readonly familyKey = (row: FamilyRow): string => row.key;
-  protected readonly productKey = (row: ProductRow): string => row.sku;
   protected readonly familiesEmpty = { title: 'Aucune vente sur la période.' };
-  protected readonly productsEmpty = {
-    title: 'Aucun produit vendu sur la période.',
-    subtitle: 'Ni sur la période précédente.',
-  };
 
   constructor() {
-    void this.load();
+    const route = inject(ActivatedRoute);
+    if (!route.snapshot.queryParamMap.has(PRODUCT_PARAM)) {
+      void this.load();
+    }
+    route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const sku = params.get(PRODUCT_PARAM);
+      if (sku !== null) {
+        void this.openLinked(sku);
+      }
+    });
   }
 
   protected async load(): Promise<void> {
     const period = this.period();
     const month = period === 'month' ? this.month() : null;
+    const clientele = this.clientele();
     // Le classement affiché reste pendant qu'une autre période se charge.
     if (this.view() === null) {
       this.state.set('loading');
     }
     try {
-      const view = await this.api.read(period, month);
+      const view = await this.api.read(period, month, clientele);
       // Une autre période a été choisie entre-temps : sa réponse à elle fera foi.
-      if (this.stillWanted(period, month)) {
+      if (this.stillWanted(period, month, clientele)) {
         if (period === 'month' && month === null) {
           this.runningMonth.set(view.current.from.slice(0, MONTH_KEY_LENGTH));
         }
@@ -191,7 +203,7 @@ export class ProductSalesPage {
         this.state.set('ready');
       }
     } catch {
-      if (this.stillWanted(period, month)) {
+      if (this.stillWanted(period, month, clientele)) {
         this.view.set(null);
         this.state.set('error');
       }
@@ -222,34 +234,57 @@ export class ProductSalesPage {
     void this.load();
   }
 
-  /** Le panneau lit les clients sur la période que la page montre. */
-  protected openProduct(row: ProductRow): void {
+  protected chooseClientele(value: string): void {
+    const clientele = basketClienteleOf(value);
+    if (clientele !== this.clientele()) {
+      this.clientele.set(clientele);
+      void this.load();
+    }
+  }
+
+  /** Le panneau lit la période et la clientèle que la page montre. */
+  protected openProduct(sku: string): void {
     const period = this.period();
+    const view = this.view();
     this.panels.open(ProductPanel, {
       data: {
-        sku: row.sku,
-        name: row.name,
+        sku,
         period,
         month: period === 'month' ? this.month() : null,
+        clientele: this.clientele(),
         span: this.periodSpan(),
+        // Page en panne : le panneau ne dit pas « aucune vente », il se tait.
+        sales: view === null ? undefined : (view.products.find((row) => row.sku === sku) ?? null),
       },
       ...(this.narrow() ? { side: 'bottom' as const } : {}),
     });
   }
 
-  private stillWanted(period: RevenuePeriodKey, month: string | null): boolean {
-    return period === this.period() && (period !== 'month' || month === this.month());
+  /**
+   * Un produit demandé par l'adresse, toutes clientèles. Le paramètre est
+   * retiré aussitôt : le redemander depuis l'en-tête doit rouvrir le panneau.
+   */
+  private async openLinked(sku: string): Promise<void> {
+    this.period.set(LINKED_PERIOD);
+    this.clientele.set(null);
+    void this.router.navigate([], {
+      queryParams: { [PRODUCT_PARAM]: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    await this.load();
+    this.openProduct(sku);
   }
-}
 
-function productRowOf(product: ProductSalesRow): ProductRow {
-  return {
-    sku: product.sku,
-    name: product.name,
-    family: product.familyName,
-    orders: String(product.orders),
-    quantity: quantityLabel(product.pieces, product.weightGrams),
-    revenue: formatCents(product.revenueHtCents),
-    delta: deltaOf(product.revenueHtCents, product.previous.revenueHtCents),
-  };
+  private stillWanted(
+    period: RevenuePeriodKey,
+    month: string | null,
+    clientele: BasketClientele | null,
+  ): boolean {
+    return (
+      period === this.period() &&
+      clientele === this.clientele() &&
+      (period !== 'month' || month === this.month())
+    );
+  }
 }

@@ -1,0 +1,31 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-md);
+  margin-block: var(--fold-space-sm);
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-sub {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.delta {
+  &[data-tone='up'] {
+    color: var(--fold-color-success-text);
+  }
+
+  &[data-tone='down'] {
+    color: var(--fold-color-alert-text);
+  }
+}
+
+fold-select {
+  min-width: 13rem;
+}

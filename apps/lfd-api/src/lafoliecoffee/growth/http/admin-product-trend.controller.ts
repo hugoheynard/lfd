@@ -25,7 +25,7 @@ import { GetProductTrendQuery } from "../application/queries/get-product-trend.q
 /**
  * **Un produit dans le temps, ses clients, et ce qui dort au catalogue** —
  * sous `admin/growth/products`, `b2b_growth` comme toute l'analytics
- * (`documentation/commandes/plan-analytics-produit.md`, Q2 et Q3).
+ * (`documentation/commandes/les-ventes-par-produit.md`).
  */
 @Controller("admin/growth/products")
 @AdminSurface("b2b_growth")
@@ -51,7 +51,7 @@ export class AdminProductTrendController {
     @Query(new ZodQuery(productTrendQuerySchema)) query: ProductTrendQuery,
   ): Promise<ProductTrendView> {
     return this.queries.execute<GetProductTrendQuery, ProductTrendView>(
-      new GetProductTrendQuery(sku, query.grain ?? DEFAULT_REVENUE_GRAIN),
+      new GetProductTrendQuery(sku, query.grain ?? DEFAULT_REVENUE_GRAIN, query.clientele ?? null),
     );
   }
 
@@ -65,7 +65,12 @@ export class AdminProductTrendController {
     @Query(new ZodQuery(productClientsQuerySchema)) query: ProductClientsQuery,
   ): Promise<ProductClientsView> {
     return this.queries.execute<GetProductClientsQuery, ProductClientsView>(
-      new GetProductClientsQuery(sku, query.period ?? DEFAULT_REVENUE_PERIOD, query.month),
+      new GetProductClientsQuery(
+        sku,
+        query.period ?? DEFAULT_REVENUE_PERIOD,
+        query.month,
+        query.clientele ?? null,
+      ),
     );
   }
 }

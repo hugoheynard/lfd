@@ -1,0 +1,30 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Ce qui monte, ce qui baisse"
+    subtitle="L’écart de ventes HT avec la période précédente. Un produit s’ouvre d’un clic."
+  />
+  @if (movers().length > 0) {
+    <app-chart
+      [option]="chart()"
+      [height]="height()"
+      (picked)="picked.emit($event)"
+      data-chart="movers"
+    />
+  } @else {
+    <fold-empty-state title="Aucun écart entre les deux périodes" />
+  }
+  <div class="groups">
+    @for (group of groups(); track group.story) {
+      <div class="group" [attr.data-story]="group.story">
+        <fold-element-title
+          variant="caps"
+          [level]="3"
+          [title]="group.title"
+          [subtitle]="group.hint"
+        />
+        <app-product-links [products]="group.products" (picked)="picked.emit($event)" />
+      </div>
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,55 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="L’évolution des ventes"
+    [subtitle]="
+      family() === null
+        ? 'HT par famille. Choisissez une famille pour voir ses produits.'
+        : 'HT de ses produits. Un produit s’ouvre d’un clic.'
+    "
+  >
+    <fold-info
+      titleAction
+      label="Ce que montre l’évolution"
+      text="Les huit dernières semaines ou les douze derniers mois, quelle que soit la période choisie en haut de la page. La barre pâle est en cours. La famille est celle du catalogue d’aujourd’hui ; un produit qui n’y est plus est « Hors catalogue »."
+    />
+  </fold-element-title>
+  <div class="controls">
+    <fold-select
+      size="sm"
+      ariaLabel="Famille de l’évolution"
+      [value]="family() ?? all"
+      (valueChange)="chooseFamily($event)"
+      data-trend-family
+    >
+      <option [value]="all">Toutes les familles</option>
+      @for (option of families(); track option.key) {
+        <option [value]="option.key">{{ option.name }}</option>
+      }
+    </fold-select>
+    <fold-view-toggle
+      ariaLabel="Pas de temps de l’évolution"
+      size="sm"
+      [options]="grainOptions"
+      [value]="grain()"
+      (valueChange)="chooseGrain($event)"
+    />
+  </div>
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’évolution des ventes…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger l’évolution des ventes">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (chart(); as option) {
+        <app-chart [option]="option" height="340px" (picked)="pick($event)" data-chart="trend" />
+      } @else {
+        <fold-empty-state title="Aucune vente sur ces dates" />
+      }
+    }
+  }
+</fold-card>

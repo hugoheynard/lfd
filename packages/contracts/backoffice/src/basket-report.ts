@@ -23,7 +23,10 @@ import {
 export const BASKET_CLIENTELES = ["pro", "public"] as const;
 export type BasketClientele = (typeof BASKET_CLIENTELES)[number];
 
-const clienteleFilter = z.enum(BASKET_CLIENTELES, "clientèle attendue : pro ou public").optional();
+/** Absente, toutes les commandes. Partagé avec les ventes par produit. */
+export const clienteleFilter = z
+  .enum(BASKET_CLIENTELES, "clientèle attendue : pro ou public")
+  .optional();
 
 export const basketReportQuerySchema = z
   .strictObject({ ...revenueReportQuerySchema.shape, clientele: clienteleFilter })

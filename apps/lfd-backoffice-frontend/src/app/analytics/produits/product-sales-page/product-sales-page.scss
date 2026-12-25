@@ -6,6 +6,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--fold-space-md);
 }
@@ -35,16 +36,6 @@
 
 .total-note {
   color: var(--fold-color-text-muted);
-}
-
-.product {
-  display: flex;
-  flex-direction: column;
-}
-
-.product-sku {
-  color: var(--fold-color-text-muted);
-  font-size: var(--fold-text-sm);
 }
 
 .delta {

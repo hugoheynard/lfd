@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "include": [
+    "/chunk-*",
+    "/main-*",
+    "/styles-*",
+    "/polyfills-*",
+    "/worker-*",
+    "/media/*",
+    "/boutique/article/*",
+    "/confidentialite",
+    "/suppression-des-donnees"
+  ],
+  "exclude": []
+}

@@ -203,6 +203,7 @@
             <app-order-cancel
               asideBottom
               [orderId]="o.id"
+              [orderNumber]="o.orderNumber"
               [cancellability]="o.cancellability"
               [revisability]="o.revisability"
               (cancelled)="load()"

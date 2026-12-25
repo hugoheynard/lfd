@@ -1,0 +1,17 @@
+<ul class="links">
+  @for (product of shown(); track product.sku) {
+    <li>
+      <button
+        type="button"
+        class="link"
+        [attr.data-sku]="product.sku"
+        (click)="picked.emit(product.sku)"
+      >
+        {{ product.name }}
+      </button>
+    </li>
+  }
+  @if (hidden() > 0) {
+    <li>et {{ hidden() }} {{ hidden() === 1 ? 'autre' : 'autres' }}</li>
+  }
+</ul>

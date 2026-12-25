@@ -101,6 +101,12 @@ workflow se place dans le dossier de l'app).
 | `/suppression-des-donnees` | `functions/suppression-des-donnees.ts` | la même page (adresse donnée à Meta)                                                                                                                                                                                                                                                                             |
 | `/boutique/article/<sku>`  | `functions/boutique/article/[sku].ts`  | l'`index.html` avec titre, description, canonique et Open Graph de l'article ; 404 + `noindex` s'il est absent ; intact si l'API ne répond pas en 1,5 s (2026-10-23). Canonique et `og:url` sur `ZONE_CLIENT_FRONT` (`@lfd/endpoints`), jamais l'hôte de la requête : derrière la passerelle c'est `*.pages.dev` |
 
+🔴 **Une Function neuve s'ajoute à `public/_routes.json`** : Pages n'appelle les
+Functions que pour les adresses de cette liste, et ne dit rien d'une Function
+qui n'y est pas. Elle porte aussi les fichiers de build (`/chunk-*`, `/main-*`,
+`/media/*`…), que `functions/_middleware.ts` rend en 404 quand ils sont absents,
+au lieu d'`index.html` (cf. [`plan-nouvelle-version-des-fronts.md`](../../documentation/ci-cd/plan-nouvelle-version-des-fronts.md)).
+
 **Aucune variable d'environnement Pages à créer.** Les Functions lisent
 l'origine de l'API dans `src/app/auth/auth.env.generated.ts` (`apiBaseUrl`),
 que `pnpm config:auth` produit au build depuis la variable de dépôt

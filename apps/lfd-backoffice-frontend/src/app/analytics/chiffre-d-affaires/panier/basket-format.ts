@@ -56,7 +56,12 @@ export const TIER_COLORS: Readonly<Record<BasketTier, string>> = {
 
 export const TIERS = BASKET_TIERS;
 
-const FAMILY_COLORS = [
+/**
+ * Assez de teintes pour toutes les familles du catalogue : au-delà, elles se
+ * répètent, et deux familles voisines d'un empilement n'en feraient plus qu'une.
+ * Les plus franches d'abord.
+ */
+export const FAMILY_COLORS = [
   '#3b82f6',
   '#f59e0b',
   '#10b981',
@@ -68,6 +73,25 @@ const FAMILY_COLORS = [
   '#f97316',
   '#6366f1',
   '#14b8a6',
+  '#1e40af',
+  '#92400e',
+  '#065f46',
+  '#5b21b6',
+  '#991b1b',
+  '#155e75',
+  '#9d174d',
+  '#3f6212',
+  '#fdba74',
+  '#a5b4fc',
+  '#5eead4',
+  '#fcd34d',
+  '#93c5fd',
+  '#0ea5e9',
+  '#d946ef',
+  '#eab308',
+  '#7c2d12',
+  '#be185d',
+  '#0f766e',
 ] as const;
 const OUTSIDE_CATALOGUE = '#64748b';
 

@@ -87,6 +87,15 @@ describe('les diagrammes du panier moyen', () => {
     expect(basketFlowOption({ ...period, flows: [] }, VIEW.families, new Map())).toBeNull();
   });
 
+  /** Régression : 22 familles pour 11 teintes, deux des plus grosses sortaient pareilles. */
+  it('trente familles ont trente couleurs', () => {
+    const families = Array.from({ length: 30 }, (_, index) => ({
+      familyId: `f${String(index)}`,
+      name: `Famille ${String(index)}`,
+    }));
+    expect(new Set(familyColorsOf(families).values()).size).toBe(31);
+  });
+
   it('une catégorie garde sa couleur quel que soit l’ordre des ventes', () => {
     const other = { familyId: 'v', name: 'Viennoiseries' };
     const first = familyColorsOf([PAINS, other, OUTSIDE]);

@@ -1,3 +1,5 @@
+import type { BasketClientele } from "@lfd/backoffice-contracts";
+
 import type { ProductDayTally } from "../product-trend/product-trend.js";
 import type { DaySpan } from "../revenue/revenue-periods.js";
 
@@ -10,5 +12,9 @@ export abstract class ProductTrendReader {
   abstract nameOf(sku: string): Promise<string | null>;
 
   /** Une case par jour de passation ; un jour sans vente est absent. */
-  abstract dayTallies(sku: string, span: DaySpan): Promise<readonly ProductDayTally[]>;
+  abstract dayTallies(
+    sku: string,
+    span: DaySpan,
+    clientele: BasketClientele | null,
+  ): Promise<readonly ProductDayTally[]>;
 }

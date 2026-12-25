@@ -13,15 +13,12 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldDangerZoneComponent,
-  FoldInlineConfirmComponent,
-  FoldTextareaComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { OrderCancelDialog } from '../order-cancel-dialog/order-cancel-dialog';
 import { AdminOrdersService } from '../orders.service';
-
-/** La borne du motif — celle que le domaine refuse au-delà (`CancellationReason`). */
-export const CANCEL_REASON_MAX_LENGTH = 500;
 
 /**
  * Le seul refus dont le message serveur ne dit rien : `AppErrorFilter` masque
@@ -38,23 +35,19 @@ const NOT_RECORDED_SENTENCE =
  *
  * Absent sans `b2b_cancel_order:write`. Désactivé, avec la phrase du serveur
  * À L'ÉCRAN, quand la commande ne s'annule plus : un tooltip ne se lit pas au
- * téléphone. La confirmation est en ligne, et le motif s'ouvre avec elle.
+ * téléphone. Le bouton ouvre la confirmation au centre de l'écran, avec le motif
+ * (`OrderCancelDialog`).
  */
 @Component({
   selector: 'app-order-cancel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FoldButtonComponent,
-    FoldCalloutComponent,
-    FoldDangerZoneComponent,
-    FoldInlineConfirmComponent,
-    FoldTextareaComponent,
-  ],
+  imports: [FoldButtonComponent, FoldCalloutComponent, FoldDangerZoneComponent],
   templateUrl: './order-cancel.html',
   styleUrl: './order-cancel.scss',
 })
 export class OrderCancelComponent {
   readonly orderId = input.required<string>();
+  readonly orderNumber = input.required<string>();
   readonly cancellability = input.required<AdminOrderCancellability>();
 
   /**
@@ -67,9 +60,9 @@ export class OrderCancelComponent {
   readonly cancelled = output<void>();
 
   private readonly api = inject(AdminOrdersService);
+  private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
 
-  protected readonly maxLength = CANCEL_REASON_MAX_LENGTH;
   protected readonly allowed = computed(() => this.permissions.can('b2b_cancel_order:write'));
 
   /** La raison du serveur quand elle ne s'annule pas, sinon `null`. */
@@ -85,62 +78,45 @@ export class OrderCancelComponent {
     return why === null || revise.revisable || revise.reason !== why;
   });
 
-  /**
-   * Ce que l'annulation fera du bon de fidélité, dans les mots du serveur
-   * (plan, C3b.7) — montré sous la phrase de confirmation ; `null` sans bon.
-   */
-  protected readonly voucherSentence = computed(() => {
-    const c = this.cancellability();
-    return c.cancellable ? (c.voucher?.sentence ?? null) : null;
-  });
-
-  /**
-   * L'argent payé par carte qui sera rendu (plan, C4.9) — montré APRÈS la
-   * phrase du bon ; `null` hors commande payée par carte.
-   */
-  protected readonly refundSentence = computed(() => {
-    const c = this.cancellability();
-    return c.cancellable ? (c.refund?.sentence ?? null) : null;
-  });
-
-  protected readonly open = signal(false);
-  protected readonly reason = signal('');
-  protected readonly saving = signal(false);
+  /** Un refus arrivé après la fermeture de la fenêtre : il se dit ici, sinon il se perdrait. */
   protected readonly error = signal<string | null>(null);
-  /** Une confirmation tentée sans motif — le champ le dit alors. */
-  protected readonly attempted = signal(false);
 
-  private readonly trimmed = computed(() => this.reason().trim());
-  protected readonly tooLong = computed(() => this.trimmed().length > CANCEL_REASON_MAX_LENGTH);
-  protected readonly missing = computed(() => this.attempted() && this.trimmed() === '');
-
-  protected onOpenChange(open: boolean): void {
-    this.open.set(open);
-    if (!open) {
-      this.reason.set('');
-      this.attempted.set(false);
-    }
-  }
-
-  protected async confirm(): Promise<void> {
-    this.attempted.set(true);
-    if (this.trimmed() === '' || this.tooLong()) {
+  protected ask(): void {
+    const c = this.cancellability();
+    if (!c.cancellable) {
       return;
     }
-    this.saving.set(true);
     this.error.set(null);
+    let closed = false;
+    const ref = this.panels.open(OrderCancelDialog, {
+      data: {
+        orderNumber: this.orderNumber(),
+        voucherSentence: c.voucher?.sentence ?? null,
+        refundSentence: c.refund?.sentence ?? null,
+        cancel: async (reason: string) => {
+          const refusal = await this.cancel(reason);
+          if (closed) {
+            this.error.set(refusal);
+          }
+          return refusal;
+        },
+      },
+    });
+    void ref.closed.then(() => {
+      closed = true;
+    });
+  }
+
+  /** Annule ; rend la phrase du refus, ou `null` quand c'est enregistré. */
+  private async cancel(reason: string): Promise<string | null> {
     try {
-      await this.api.cancel(this.orderId(), { reason: this.trimmed() });
-      this.onOpenChange(false);
-      this.cancelled.emit();
+      await this.api.cancel(this.orderId(), { reason });
     } catch (caught) {
-      this.error.set(
-        httpErrorCode(caught) === NOT_RECORDED
-          ? NOT_RECORDED_SENTENCE
-          : httpErrorMessage(caught, "L'annulation n'a pas abouti. Réessayez."),
-      );
-    } finally {
-      this.saving.set(false);
+      return httpErrorCode(caught) === NOT_RECORDED
+        ? NOT_RECORDED_SENTENCE
+        : httpErrorMessage(caught, "L'annulation n'a pas abouti. Réessayez.");
     }
+    this.cancelled.emit();
+    return null;
   }
 }

@@ -1,19 +1,42 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import type { ProductSalesView, RevenuePeriodKey } from '@lfd/backoffice-contracts';
+import { provideRouter, Router } from '@angular/router';
+import type {
+  BasketClientele,
+  ProductSalesView,
+  RevenuePeriodKey,
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { DormantProductsCard } from '../dormant-products-card/dormant-products-card';
+import { ProductMapCard } from '../product-map-card/product-map-card';
+import { ProductMoversCard } from '../product-movers-card/product-movers-card';
 import { ProductSalesService } from '../product-sales.service';
+import { ProductTrendCard } from '../product-trend-card/product-trend-card';
 import { ProductSalesPage } from './product-sales-page';
 
 /** La liste « qui dort » a sa propre lecture, et sa propre suite. */
 @Component({ selector: 'app-dormant-products-card', template: '' })
 class DormantStub {}
 
+/** Les cartes à graphique ont leurs propres suites ; jsdom n'a pas de canvas. */
+@Component({ selector: 'app-product-movers-card', template: '' })
+class MoversStub {
+  readonly products = input<unknown>();
+}
+@Component({ selector: 'app-product-trend-card', template: '' })
+class TrendStub {
+  readonly clientele = input<unknown>();
+}
+@Component({ selector: 'app-product-map-card', template: '' })
+class MapStub {
+  readonly products = input<unknown>();
+  readonly colors = input<unknown>();
+}
+
 const NOTHING = { orders: 0, pieces: 0, weightGrams: 0, revenueHtCents: 0 };
+const CLIENTS = { clients: 2, returningClients: 1, topClientHtCents: 0, firstSale: false };
 
 function viewOf(period: RevenuePeriodKey): ProductSalesView {
   return {
@@ -30,6 +53,7 @@ function viewOf(period: RevenuePeriodKey): ProductSalesView {
         pieces: 12,
         weightGrams: 0,
         revenueHtCents: 12_000,
+        ...CLIENTS,
         previous: { ...NOTHING, orders: 2, pieces: 8, revenueHtCents: 8_000 },
       },
       {
@@ -41,6 +65,7 @@ function viewOf(period: RevenuePeriodKey): ProductSalesView {
         pieces: 2,
         weightGrams: 3_400,
         revenueHtCents: 3_000,
+        ...CLIENTS,
         previous: NOTHING,
       },
     ],
@@ -66,8 +91,14 @@ function viewOf(period: RevenuePeriodKey): ProductSalesView {
 class FakeApi {
   readonly asked: RevenuePeriodKey[] = [];
   readonly months: (string | null)[] = [];
+  readonly clienteles: (BasketClientele | null)[] = [];
   failing = false;
-  read(period: RevenuePeriodKey, month: string | null = null): Promise<ProductSalesView> {
+  read(
+    period: RevenuePeriodKey,
+    month: string | null = null,
+    clientele: BasketClientele | null = null,
+  ): Promise<ProductSalesView> {
+    this.clienteles.push(clientele);
     this.asked.push(period);
     this.months.push(month);
     return this.failing ? Promise.reject(new Error('panne')) : Promise.resolve(viewOf(period));
@@ -81,19 +112,22 @@ class FakePanels {
   }
 }
 
-async function render(api: FakeApi, panels = new FakePanels()) {
+async function render(api: FakeApi, panels = new FakePanels(), url = '/') {
   TestBed.configureTestingModule({
     imports: [ProductSalesPage],
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: '**', component: DormantStub }]),
       { provide: ProductSalesService, useValue: api },
       { provide: FoldPanelHostService, useValue: panels },
     ],
   });
   TestBed.overrideComponent(ProductSalesPage, {
-    remove: { imports: [DormantProductsCard] },
-    add: { imports: [DormantStub] },
+    remove: {
+      imports: [DormantProductsCard, ProductMoversCard, ProductTrendCard, ProductMapCard],
+    },
+    add: { imports: [DormantStub, MoversStub, TrendStub, MapStub] },
   });
+  await TestBed.inject(Router).navigateByUrl(url);
   const fixture = TestBed.createComponent(ProductSalesPage);
   await fixture.whenStable();
   fixture.detectChanges();
@@ -141,6 +175,45 @@ describe('ProductSalesPage', () => {
         }),
       }),
     ]);
+  });
+
+  it('un produit demandé par l’adresse s’ouvre sur 90 jours, et l’adresse se vide', async () => {
+    const api = new FakeApi();
+    const panels = new FakePanels();
+    await render(api, panels, '/?produit=CROI-01');
+    // Une seule lecture : pas de mois en cours lu pour rien.
+    expect(api.asked).toEqual(['90']);
+    expect(panels.opened).toEqual([
+      expect.objectContaining({
+        data: expect.objectContaining({
+          sku: 'CROI-01',
+          period: '90',
+          sales: expect.objectContaining({ name: 'Croissant' }),
+        }),
+      }),
+    ]);
+    const router = TestBed.inject(Router);
+    expect(router.url).toBe('/');
+
+    // Le redemander, page déjà ouverte, rouvre le panneau.
+    await router.navigateByUrl('/?produit=INCONNU');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(panels.opened).toHaveLength(2);
+    expect(panels.opened[1]).toMatchObject({ data: { sku: 'INCONNU', sales: null } });
+  });
+
+  it('filtre la clientèle, et le dit au panneau', async () => {
+    const api = new FakeApi();
+    const panels = new FakePanels();
+    const { fixture, host } = await render(api, panels);
+    [...host.querySelectorAll<HTMLElement>('[data-products-clientele] button')]
+      .find((button) => button.textContent?.includes('Particuliers'))
+      ?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(api.clienteles).toEqual([null, 'public']);
+    host.querySelector<HTMLElement>('app-product-ranking-card tbody tr')?.click();
+    expect(panels.opened[0]).toMatchObject({ data: { clientele: 'public' } });
   });
 
   it('remonte les mois', async () => {

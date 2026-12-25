@@ -1,0 +1,12 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  margin-block: var(--fold-space-sm);
+}
+
+fold-select {
+  min-width: 13rem;
+}
