@@ -122,6 +122,9 @@
                 <span class="label">
                   <span>{{ row.label }}</span>
                   <span class="muted">{{ row.sku }}</span>
+                  @if (row.mention; as mention) {
+                    <span class="muted" data-line-mention>{{ mention }}</span>
+                  }
                 </span>
               </ng-template>
               <ng-template foldCell="rate" let-row>{{ rate(row.vatRate) }}</ng-template>

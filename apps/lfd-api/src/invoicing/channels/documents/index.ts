@@ -35,6 +35,7 @@ export { addressCountryCode, buyerParty } from "../../documents/domain/services/
 export * from "../../documents/domain/services/invoice-pdf.js";
 export * from "../../documents/domain/services/invoice-pdf-sheet.js";
 export * from "../../documents/domain/services/invoice-pdf-lines.js";
+export { lineMentionsOf } from "../../documents/domain/services/invoice-line-allowance.js";
 export * from "../../documents/domain/services/invoice-pdf-summary.js";
 export * from "../../documents/domain/services/facturx-pdf-document.js";
 export { specimenInvoice } from "./specimen-invoice.js";

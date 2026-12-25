@@ -21,7 +21,7 @@ import {
 import type { OrderInvoicesReader } from "../domain/ports/order-invoices.reader.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import type { ChorusStandings } from "../../../invoicing/channels/readings/index.js";
-import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
+import { dueFactsOf, lineMentionsOf } from "../../../invoicing/channels/documents/index.js";
 import { periodLabelOf, periodMonthOf } from "../domain/services/invoicing-closures.js";
 import {
   effectiveDueOn,
@@ -242,6 +242,7 @@ function detailOf(
 /** Les lignes dans la forme du contrat — une référence d'article absente se sert vide. */
 function lineViewsOf(state: InvoiceState): IssuedInvoiceView["lines"] {
   return state.lines.map((line) => ({
+    ...mentionOf(lineMentionsOf(line)),
     sku: line.itemReference ?? "",
     label: line.label,
     unitCode: line.unitCode,
@@ -250,4 +251,9 @@ function lineViewsOf(state: InvoiceState): IssuedInvoiceView["lines"] {
     vatRate: line.vatRate,
     amountCents: line.amountCents,
   }));
+}
+
+/** Absente quand la facture ne dit rien de plus sous la ligne. */
+function mentionOf(mentions: readonly string[]): { readonly mention?: string } {
+  return mentions.length === 0 ? {} : { mention: mentions.join(" · ") };
 }

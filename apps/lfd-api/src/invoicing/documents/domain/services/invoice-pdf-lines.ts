@@ -5,7 +5,7 @@ import type {
 } from "../entities/invoice-document.types.js";
 import { type InvoiceSheet, LEFT, MM, MUTED, type TextStyle } from "./invoice-pdf-sheet.js";
 import { euros, quantityLabel, unitPrice, vatRateLabel } from "./invoice-pdf-wording.js";
-import { LINE_ROUNDING_LABEL, lineAllowanceNote } from "./invoice-line-allowance.js";
+import { LINE_ROUNDING_LABEL, lineMentionsOf } from "./invoice-line-allowance.js";
 
 /**
  * **Les lignes de la facture** (E3b) — une par produit, par prix et par taux
@@ -92,19 +92,11 @@ function drawHead(sheet: InvoiceSheet): void {
  */
 function detailOf(line: InvoiceDocumentLineV3): string {
   const reference = line.itemReference === undefined ? null : `Réf. ${line.itemReference}`;
-  const allowance = lineAllowanceNote(line);
-  const gross = line.grossUnitPriceMillicents;
-  const discount =
-    allowance === null || gross === undefined
-      ? null
-      : `Prix brut HT ${unitPrice(gross)} · ${allowance}`;
   const amount =
     line.lineAllowance === undefined
       ? null
       : `${line.lineAllowance.reason} : −${euros(line.lineAllowance.amountCents)}`;
-  // La note d'un groupe se dit une fois, sous sa dernière ligne (`printedGroupMention`).
-  const note = line.group === undefined ? (line.note ?? null) : null;
-  return [reference, discount, note, amount, roundingText(line)]
+  return [reference, ...lineMentionsOf(line), amount, roundingText(line)]
     .filter((part): part is string => part !== null)
     .join("\n");
 }

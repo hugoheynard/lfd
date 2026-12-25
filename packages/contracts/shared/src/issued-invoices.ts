@@ -102,6 +102,11 @@ export interface IssuedInvoiceLineView {
   readonly unitPriceMillicents: number;
   readonly vatRate: number;
   readonly amountCents: number;
+  /**
+   * Ce que la facture imprime sous la ligne : « Offert », ou le prix brut et sa remise.
+   * Absente : rien.
+   */
+  readonly mention?: string;
 }
 
 /** Un taux de la ventilation. */

@@ -62,3 +62,31 @@ describe('DossierInvoice — les promotions', () => {
     expect(render(dossier().invoice).querySelector('[data-price-discount]')).toBeNull();
   });
 });
+
+describe('DossierInvoice — le cadeau d’une commande', () => {
+  it('le dit « Offert », avec sa valeur quand elle est connue, à côté de la ligne payée', () => {
+    const base = dossier().invoice;
+    const [pain] = base.lines;
+    if (pain === undefined) {
+      throw new TypeError('la fixture du dossier porte une ligne de pain');
+    }
+    const offered: InvoiceDossierLineView = {
+      ...pain,
+      unitPriceMillicents: 0,
+      amountCents: 0,
+      gift: true,
+    };
+    const valued: InvoiceDossierLineView = {
+      ...offered,
+      priceDiscount: { grossUnitPriceMillicents: 1_100_000, labels: ['Offert'] },
+    };
+
+    const el = render({ ...base, lines: [pain, offered, valued] });
+    const said = [...el.querySelectorAll('[data-gift]')].map((one) => one.textContent ?? '');
+
+    expect(said).toHaveLength(2);
+    expect(said[0]).toBe('Offert');
+    expect(said[1]).toContain('11,00');
+    expect(el.querySelector('[data-price-discount]')).toBeNull();
+  });
+});

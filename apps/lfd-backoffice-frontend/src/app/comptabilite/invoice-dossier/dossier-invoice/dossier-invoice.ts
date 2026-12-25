@@ -53,7 +53,13 @@ export class DossierInvoice {
   ];
 
   protected readonly rowKey = (line: InvoiceDossierLineView): string =>
-    `${line.sku}|${line.unitCode}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}|${line.priceDiscount?.labels.join(',') ?? ''}`;
+    `${line.sku}|${line.unitCode}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}|${line.gift ? giftKey(line) : (line.priceDiscount?.labels.join(',') ?? '')}`;
+
+  /** « , prix brut HT 6,67 € » quand la commande a figé la valeur du cadeau. */
+  protected readonly giftValue = (line: InvoiceDossierLineView): string =>
+    line.priceDiscount === undefined
+      ? ''
+      : `, prix brut HT ${unitPrice(line.priceDiscount.grossUnitPriceMillicents)}`;
 
   protected readonly euros = euros;
   protected readonly unitPrice = unitPrice;
@@ -63,4 +69,9 @@ export class DossierInvoice {
   protected readonly period = linePeriod;
   protected readonly part = partLabel;
   protected readonly deliveryMode = deliveryModeLabel;
+}
+
+/** Deux cadeaux du même article, figés à deux valeurs, font deux lignes. */
+function giftKey(line: InvoiceDossierLineView): string {
+  return `gift:${String(line.priceDiscount?.grossUnitPriceMillicents ?? '')}`;
 }

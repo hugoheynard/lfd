@@ -62,13 +62,20 @@
     <section class="block">
       <h3 class="sub">{{ copy().lines }}</h3>
       <ul class="rows" data-invoice-lines>
-        @for (line of bill.lines; track line.sku + line.unitPriceMillicents + line.vatRate) {
+        @for (
+          line of bill.lines;
+          track line.sku + line.unitPriceMillicents + line.vatRate + line.mention
+        ) {
           <li class="row">
             <span class="label">{{ line.label }}</span>
             <span class="muted">
               {{ quantity(line) }} × {{ unitPrice(line.unitPriceMillicents) }} ·
               {{ vatRate(line.vatRate) }}
             </span>
+            @if (line.mention; as mention) {
+              <!-- Les mots de la facture, qui est en français dans les trois langues. -->
+              <span class="muted" lang="fr" data-line-mention>{{ mention }}</span>
+            }
             <span class="amount">{{ euros(line.amountCents) }}</span>
           </li>
         }
