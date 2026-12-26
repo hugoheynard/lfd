@@ -10,7 +10,8 @@
   gap: var(--fold-space-sm);
 }
 
-.empty {
+.empty,
+.hint {
   margin: 0;
 }
 

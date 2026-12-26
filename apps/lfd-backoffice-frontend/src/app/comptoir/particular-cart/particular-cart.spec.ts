@@ -110,6 +110,24 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     expect(el(fixture).textContent).toContain('Adresse de livraison à compléter');
   });
 
+  it('livraison fermée aux particuliers : le choix est grisé, et dit pourquoi', () => {
+    const { fixture } = offering();
+    fixture.componentInstance['onOffering'](true);
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-delivery-closed]')).toBeNull();
+
+    fixture.componentRef.setInput('deliveryClosedReason', 'Livraison fermée.');
+    fixture.detectChanges();
+
+    const delivery = [
+      ...el(fixture).querySelectorAll<HTMLButtonElement>('[data-offer-method] button'),
+    ].find((button) => button.textContent?.includes('Livraison'));
+    expect(delivery?.disabled).toBe(true);
+    expect(el(fixture).querySelector('[data-delivery-closed]')?.textContent).toContain(
+      'Livraison fermée.',
+    );
+  });
+
   it('montre la valeur offerte que le devis rend', () => {
     const { fixture, offer } = offering();
     offer.offering.set(true);

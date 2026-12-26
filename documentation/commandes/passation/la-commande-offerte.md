@@ -30,7 +30,8 @@ La comptabilité peut ainsi dire combien on a offert, à qui et pourquoi.
   e-mail, téléphone) **sans lui écrire** ; on passe ensuite la commande
   offerte sur ce compte ;
 - un **particulier** : dans la saisie du particulier, la case « Offrir cette
-  commande », en retrait ou en livraison à une adresse dictée.
+  commande », en retrait, ou en livraison à une adresse dictée si la livraison
+  est proposée aux particuliers (Réglages › Commandes › Qui commande).
 
 **Qui peut le faire :** seulement qui a le droit **« Offrir une commande »**
 (`b2b_offer_order`), accordé à l'écran des rôles. Pouvoir saisir une commande
@@ -251,7 +252,9 @@ il sert à la commerciale et au colisage.
   `particular-offer-draft.ts`, `offered-particular-orders.service.ts`. Avec
   `b2b_offer_order:write`, la case « Offrir cette commande » ouvre le motif
   (`OfferReasonFields`, partagé avec le panier pro) et le choix retrait ou
-  livraison à une adresse dictée (pays France). La validation passe sous la
+  livraison à une adresse dictée (pays France). « Livraison » est grisée, avec
+  sa raison, quand le réglage général la ferme aux particuliers ou n'a pas pu
+  être lu (`offerDeliveryClosedReasonOf`). La validation passe sous la
   clé d'intention du geste (`GestureIntents`).
 
 Tests de bout en bout : `apps/lfd-api/test/admin-place-order.e2e-spec.ts`,

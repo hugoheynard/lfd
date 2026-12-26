@@ -18,11 +18,14 @@
     <fold-view-toggle
       activeStyle="accent"
       ariaLabel="Mode d'acheminement"
-      [options]="methods"
+      [options]="methods()"
       [value]="draft.method()"
       (valueChange)="onMethod($event)"
       data-offer-method
     />
+    @if (deliveryClosedReason(); as reason) {
+      <p class="hint" data-delivery-closed>{{ reason }}</p>
+    }
   }
 }
 

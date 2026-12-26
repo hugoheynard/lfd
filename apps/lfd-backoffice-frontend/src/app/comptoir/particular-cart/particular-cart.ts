@@ -68,7 +68,8 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
  * des montants, le prix des lignes posé par le devis.
  *
  * Avec le droit d'offrir, « Offrir cette commande » ouvre le motif et le mode
- * d'acheminement — une offerte peut être livrée à une adresse dictée — et
+ * d'acheminement — une offerte peut être livrée à une adresse dictée, si la
+ * livraison est proposée aux particuliers — et
  * montre la valeur offerte que le devis rend (`la-commande-offerte.md`,
  * § 2.10). La page envoie alors la commande par la route offerte.
  */
@@ -107,6 +108,8 @@ export class ParticularCart {
   readonly submitting = input(false);
   /** L'offre en cours de saisie ; `null` sans le droit d'offrir. */
   readonly offer = input<ParticularOfferDraft | null>(null);
+  /** Pourquoi une offerte ne peut pas être livrée ; `null` quand elle le peut. */
+  readonly deliveryClosedReason = input<string | null>(null);
   /**
    * Le mode de règlement (`commande-particulier-reglee-en-boutique.md`, § 8.1) ;
    * `null` : la caisse de la boutique au retrait, sans choix à l'écran.
@@ -136,10 +139,15 @@ export class ParticularCart {
       ? SHOP_TILL_MENTION
       : settlementMentionOf(choice.mode, chosenAppNameOf(choice));
   });
-  protected readonly methods: readonly FoldViewToggleOption[] = [
+  protected readonly methods = computed<readonly FoldViewToggleOption[]>(() => [
     { value: 'pickup', icon: 'store', label: 'Retrait boutique' },
-    { value: 'delivery', icon: 'truck', label: 'Livraison' },
-  ];
+    {
+      value: 'delivery',
+      icon: 'truck',
+      label: 'Livraison',
+      disabled: this.deliveryClosedReason() !== null,
+    },
+  ]);
   protected readonly confirming = signal(false);
 
   protected readonly pickup = computed(

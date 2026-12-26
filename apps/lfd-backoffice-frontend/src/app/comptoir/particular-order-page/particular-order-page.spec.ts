@@ -1,6 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
+import {
+  DEFAULT_DELIVERY_AVAILABILITY,
+  NO_PICKUP_DISCOUNTS,
+  type CatalogItemView,
+  type DeliveryAvailabilityView,
+  type PickupAddressView,
+} from '@lfd/contracts';
 import {
   type AdminOrderEstimateView,
   type CounterParticularCard,
@@ -11,6 +17,7 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryAvailabilityService } from '../../b2b/reglages/delivery-availability.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
@@ -100,6 +107,8 @@ const SHELF: CustomerShelfPricesView = {
 function mount(
   granted: readonly StaffPermission[] = ['handover_counter:read'],
   shelfPrices: () => Promise<CustomerShelfPricesView> = () => Promise.resolve(SHELF),
+  readPublic: () => Promise<DeliveryAvailabilityView> = () =>
+    Promise.resolve(DEFAULT_DELIVERY_AVAILABILITY),
 ) {
   const place = vi.fn(() => Promise.resolve({ id: 'o1', orderNumber: 'CMD-1', totalCents: 528 }));
   const estimate = vi.fn(() => of(ESTIMATE));
@@ -124,6 +133,7 @@ function mount(
         provide: PickupAddressesService,
         useValue: { list: () => Promise.resolve([point('a'), point('b'), point('pro', false)]) },
       },
+      { provide: DeliveryAvailabilityService, useValue: { readPublic } },
       { provide: ThirdPartyAppsService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
@@ -252,6 +262,35 @@ describe('ParticularOrderPage — offrir la commande (O7c)', () => {
 
     expect(fixture.componentInstance['offer']()).toBeNull();
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-offering]')).toBeNull();
+  });
+
+  /**
+   * Régression : l'écran proposait de livrer une offerte sans lire le réglage
+   * général ; le refus n'arrivait qu'au devis (2026-12-26).
+   */
+  it('ne propose la livraison que si le réglage l’ouvre aux particuliers', async () => {
+    const rights = ['b2b_offer_order:write'] as const;
+    const closed = { ...DEFAULT_DELIVERY_AVAILABILITY, openToB2c: false };
+    const readPublic = vi.fn(() => Promise.resolve<DeliveryAvailabilityView>(closed));
+    const { fixture } = mount(rights, undefined, readPublic);
+    await settle(fixture);
+    const page = fixture.componentInstance;
+    expect(page['deliveryClosedReason']()).toContain('pas proposée aux particuliers');
+
+    // Rouverte entre deux clients : le suivant la retrouve.
+    readPublic.mockResolvedValue(DEFAULT_DELIVERY_AVAILABILITY);
+    page['next']();
+    await settle(fixture);
+    expect(page['deliveryClosedReason']()).toBeNull();
+  });
+
+  it('réglage illisible : la saisie s’ouvre, en retrait seulement', async () => {
+    const { fixture } = mount(['b2b_offer_order:write'], undefined, () =>
+      Promise.reject(new Error('503')),
+    );
+    await settle(fixture);
+    expect(fixture.componentInstance['state']()).toBe('ready');
+    expect(fixture.componentInstance['deliveryClosedReason']()).toContain('pas pu être lu');
   });
 
   it('avec le droit, offre par la route offerte : motif, total nul, valeur offerte', async () => {
