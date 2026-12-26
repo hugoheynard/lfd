@@ -399,26 +399,128 @@ même `folie_event_refunds` (rembourser, valider les demandes) et `folie_event_f
 (l'export fiscal, qui contient des noms), **sans les accorder**. Ne rien accorder avant
 la mise en service des remboursements ([`plan-e5.md`](../folie-event/plan-e5.md), § 9).
 
-## Revenir avant l'espace d'e-mails de Folie Event
+Quatre autres droits arrivent de même, **sans être accordés** : `seating_plans` (salles et plans
+de table), `seating_allergies` (les allergies des convives), `folie_event_messages` (écrire aux
+inscrits) et `folie_event_legal` (les textes légaux). **N'accorder `seating_allergies` à
+personne** avant l'avis d'un juriste.
 
-La migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit quatre
-contraintes du schéma `mail` à l'espace `folie_event` (billets, rappels, annulations ;
-[`plan-e2.md`](../folie-event/plan-e2.md), § 6 et § 10). Elle est additive, et elle ne se
-défait pas pour revenir en arrière.
+## Revenir avant Folie Events
 
-⚠️ **Le retour vers une version antérieure à E2.3 se fait après avoir vidé les demandes
-Folie Event en attente** : une demande `folie_event` encore à envoyer tomberait sur un code
-qui ne connaît pas cet espace, et la boîte d'envoi la relancerait sans fin. Avant le retour,
-couper l'envoi côté Folie Event (aucune inscription ni vente ouverte), attendre que ce
-compte soit nul, puis seulement revenir :
+**En clair.** On remet l'ancien code de l'API et on garde tout le reste : la base, les paquets
+partagés, les e-mails, le back-office. La boutique, le comptoir et la comptabilité retrouvent
+leur code d'avant ; les écrans de Folie Events répondent « introuvable ».
+
+🔴 **Jamais `git revert` de la fusion** : il ôterait les migrations du dépôt alors que la base
+les porte, et le contrôle de dérive arrêterait le déploiement.
+
+🔴 **Si l'API refuse de démarrer en citant `FOLIE_EVENT_…`, ne pas revenir** : la clé est mal
+formée, et l'ancien code tomberait pareil, sa configuration étant gardée. Ôter la clé de GitHub,
+puis du Worker (`wrangler secret delete`), puis déployer une image neuve.
+
+**1. Savoir si le retour est permis.** Lecture seule :
 
 ```sql
-SELECT count(*) FROM "mail"."mail_request"
- WHERE "brand" = 'folie_event' AND "status" IN ('requested', 'sending');
+SELECT count(*) FROM "folie_event"."ticket";
+SELECT "state", count(*) FROM "payment"."card_payment"
+ WHERE "subject_type" = 'folie_event_order' GROUP BY "state";
 ```
 
-S'il ne tombe pas à zéro (Resend refuse, domaine en panne), ne pas écrire à la main dans
-`mail_request` : décider avec Hugo de les laisser échouer par le bloc avant le retour.
+Zéro partout, ou seulement des billets d'essai de l'équipe : on peut revenir. **De vrais billets,
+ou un paiement `folie_event_order`, même en cours : corriger en avant.** L'ancien code ne saurait
+pas enregistrer l'achat, et la carte serait débitée sans billet.
+
+**2. Fermer ce qui est ouvert.** Suspendre chaque soirée au back-office. Si la porte ou le site
+sont en ligne, retirer leur route : Cloudflare › `lfd-gateway`. **Ne pas attendre les e-mails** :
+l'ancien code garde le bloc des e-mails et envoie ce qui reste.
+
+**3. Préparer le retour**, dans un dossier propre : l'outil refuse le moindre fichier non commité.
+`AVANT` est le commit de `main` juste avant la promotion, noté ce jour-là.
+
+```bash
+pnpm tool hotfix start retour-folie-events
+```
+
+```bash
+AVANT=<sha noté le jour de la promotion>
+```
+
+```bash
+git restore --source="$AVANT" --staged --worktree -- apps/lfd-api/src
+```
+
+```bash
+git restore --source=HEAD --staged --worktree -- apps/lfd-api/src/mail apps/lfd-api/src/platform/config apps/lfd-api/src/lafoliecoffee/growth/domain/activity-module.ts
+```
+
+**4. Contrôler que l'API compile.** Sans mémoire agrandie, `tsc` plante et fait croire à une erreur.
+
+```bash
+pnpm install && pnpm --filter lfd-api exec prisma generate
+```
+
+```bash
+pnpm exec turbo run build --filter='./packages/**'
+```
+
+```bash
+NODE_OPTIONS=--max-old-space-size=8192 pnpm --filter lfd-api exec tsc --noEmit
+```
+
+**5. Committer, puis déployer l'API seule**, sans attendre la CI :
+
+```bash
+git commit -m "fix(api): revenir avant Folie Events"
+```
+
+```bash
+pnpm tool hotfix deploy api
+```
+
+**Pourquoi ces chemins restent.** Le client Prisma, bâti sur la base d'aujourd'hui, connaît les
+nouveaux droits et la marque `folie_event` ; l'ancien code seul ne compile pas avec lui. Les
+paquets partagés, le bloc `mail`, sa configuration et la carte des modules du journal ne font
+qu'ajouter. Les garder évite aussi deux pannes : un rôle qui porte un droit inconnu se lirait
+« aucun droit », et une seule demande `folie_event` arrêterait la relance des e-mails de
+**toutes** les marques. Aucun droit n'est donc à retirer.
+
+**Ce qu'on verra, et qui n'est pas une panne**
+
+- Cinq balayages du Worker écrivent un 404 à chaque passage.
+- La carte « comptes de carte » d'une entité juridique ne répond plus.
+- 🔴 L'effacement des allergies s'arrête. Si des allergies ont été saisies, ne pas laisser durer.
+
+⚠️ La recette rend le `src` d'`AVANT` **entier** : tout ce qui est parti en production depuis,
+promotion ou hotfix, disparaît avec. Dans ce cas, corriger en avant.
+
+### Repartir en avant
+
+`main` contient toujours Folie Events, et la promotion de `dev` est bloquée par le hotfix.
+
+1. Corriger dans `dev`, avec un test sous `apps/lfd-api/` et la ligne
+   `Hotfix-Repris: retour-folie-events` dans le message.
+2. Promouvoir, puis lire la révision sur `/health`. 🔴 Une promotion qui ne touche ni
+   `apps/lfd-api/` ni `packages/` ne redéploie pas l'API : la production resterait sur l'ancien
+   code sans rien dire. Dans ce cas : `gh workflow run deploy_lfd_api.yml --ref main`.
+3. Pour changer une simple variable pendant le retour, déployer le retour lui-même :
+   `gh workflow run deploy_lfd_api.yml --ref hotfix-prod/retour-folie-events`.
+
+## Les e-mails de Folie Event encore à partir
+
+La migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit quatre contraintes du
+schéma `mail` à l'espace `folie_event`. Elle est additive et ne se défait pas.
+
+Pour savoir ce qui reste à partir, échecs relancés compris (dix essais, 23 heures) :
+
+```sql
+SELECT "status", count(*) FROM "mail"."mail_request"
+ WHERE "brand" = 'folie_event'
+   AND ("status" IN ('requested', 'sending')
+        OR ("status" = 'failed' AND "attempts" < 10
+            AND "first_attempt_at" >= now() - interval '23 hours'))
+ GROUP BY "status";
+```
+
+Ne rien écrire à la main dans `mail_request`.
 
 L'expéditeur `tickets@folie-events.com` se règle **à l'écran** (E-mails › Folie Event ›
 Identité d'envoi), jamais par une migration ; le domaine `folie-events.com` est vérifié chez

@@ -443,7 +443,7 @@ bout avec FE3 **et** la porte (E3).
   Transactionnel seulement (`MAIL_SENDER_NATURES`), sans origine de désinscription. La
   migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit les quatre
   contraintes (`NOT VALID` puis `VALIDATE`) ; la précaution du retour arrière est au
-  runbook (« Revenir avant l'espace d'e-mails de Folie Event »). Les e-mails sont rangés
+  runbook (« Revenir avant Folie Events »). Les e-mails sont rangés
   sous l'audience « client » de l'éditeur, famille « commande ».
 - **Un QR par billet** : la coquille `@lfd/mailer` gagne `images` (à la suite de
   `image`, même section), sans changer d'un octet le rendu des autres e-mails.

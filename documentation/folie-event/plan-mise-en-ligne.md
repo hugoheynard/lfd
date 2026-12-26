@@ -45,7 +45,7 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 
 | Fait                                                                                                                              | Où                                              | Conséquence                                                      |
 | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
-| La branche a 65 migrations que `dev` n'a pas (2026-12-25, plan de table compris) ; `dev` y est fusionné jusqu'à `7b774ec1f4`      | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne            |
+| La branche a 65 migrations que `dev` n'a pas (2026-12-25, plan de table compris) ; `dev` y est fusionné jusqu'à `7f4a179f44`      | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne            |
 | **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd` | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                    |
 | La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                        | `gateway/src/routes.ts`                         | une table par hôte                                               |
 | `wrangler` résout chaque liaison à la publication                                                                                 | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme            |
@@ -211,12 +211,13 @@ contredit par `vitruve`** : il touche à l'argent.
 | Le site ou la porte  | Cloudflare › `lfd-gateway` › retirer la route de l'hôte ; puis dans le code, sinon le prochain déploiement la remet | les données ; un téléphone ouvert scanne hors réseau, ses passages se déposent pendant sept jours                           |
 | Une mauvaise version | `git revert`, puis redéployer                                                                                       | la porte garde la version choisie jusqu'à « Mettre à jour » : un correctif n'arrive **pas** sur un téléphone en service     |
 | Trop d'inscriptions  | suspendre la soirée au back-office                                                                                  | les billets émis                                                                                                            |
-| L'API                | revenir au commit d'avant, runbook « Revenir avant l'espace d'e-mails de Folie Event » **d'abord**                  | les tables, additives. Après de vrais billets, **on corrige en avant** : revenir rendrait les billets invisibles à la porte |
+| L'API                | revenir au commit d'avant, runbook « Revenir avant Folie Events »                                                   | les tables, additives. Après de vrais billets, **on corrige en avant** : revenir rendrait les billets invisibles à la porte |
 
-⚠️ **Un simple `git revert` de la fusion ne se déploie pas.** Il ôterait les migrations du dépôt
-alors que la base les porte : le contrôle de dérive arrêterait le déploiement, en plein incident. Le
-retour annule le code et **garde `prisma/migrations` et `prisma/schema`**. Il s'essaie sur la copie du
-schéma avant l'étape 1, et sa recette va au runbook. Il n'est sûr qu'avant les premiers billets.
+⚠️ **Un simple `git revert` de la fusion ne se déploie pas** : il ôterait les migrations du dépôt
+alors que la base les porte, et le contrôle de dérive arrêterait le déploiement. Garder seulement
+`prisma/` ne suffit pas non plus : l'ancien code ne compile pas avec les nouveaux droits. La recette
+qui tient est au runbook, [« Revenir avant Folie Events »](../ops/runbook.md). Elle n'est sûre
+qu'avant les premiers billets.
 
 ⚠️ **Vider une variable dans GitHub ne l'ôte pas du Worker** : le déploiement saute les valeurs
 vides. Pour couper les liens du site ou retirer une clé mal formée : `wrangler secret delete`, puis
