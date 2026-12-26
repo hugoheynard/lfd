@@ -32,7 +32,11 @@ export function mandateIdOfColumn(column: string): string | null {
  * 🔴 Le déclencheur `invoice_monthly_outcome_final` refuse de toucher une
  * issue `issued` : un refus n'écrase donc qu'un refus (`outcome = blocked`
  * dans le `where`), et une émission qui croiserait une autre émission du
- * même payeur échouerait avec sa transaction — numéro compris.
+ * même payeur échoue sur la clé primaire avec sa transaction — numéro compris.
+ *
+ * L'issue émise s'écrit sans `upsert` : il viserait la clé primaire par la
+ * liste de ses colonnes, et le code en service n'émettrait plus rien le jour
+ * où une migration élargit cette clé.
  */
 @Injectable()
 export class PrismaMonthlyInvoiceOutcomes extends MonthlyInvoiceOutcomes {
@@ -42,14 +46,13 @@ export class PrismaMonthlyInvoiceOutcomes extends MonthlyInvoiceOutcomes {
 
   async recordIssued(key: MonthlyInvoiceOutcomeKey, invoiceId: string): Promise<void> {
     const columns = { ...this.columns(key), outcome: ISSUED_OUTCOME, invoiceId, message: null };
-    await this.prisma.invoiceMonthlyOutcome.upsert({
-      where: {
-        legalEntityId_periodClosesAt_payerCompanyId_mandateId_budgetCommitmentNumber_budgetCommitmentServiceCode:
-          this.id(key),
-      },
-      create: columns,
-      update: columns,
+    const { count } = await this.prisma.invoiceMonthlyOutcome.updateMany({
+      where: { ...this.id(key), outcome: BLOCKED_OUTCOME },
+      data: columns,
     });
+    if (count === 0) {
+      await this.prisma.invoiceMonthlyOutcome.create({ data: columns });
+    }
   }
 
   async recordBlocked(key: MonthlyInvoiceOutcomeKey, message: string): Promise<boolean> {
