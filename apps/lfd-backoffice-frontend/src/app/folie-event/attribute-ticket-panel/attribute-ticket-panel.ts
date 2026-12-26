@@ -5,7 +5,6 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
 } from '@angular/core';
 import type {
   AttributeFolieEventTicketPayload,
@@ -72,17 +71,33 @@ export class AttributeTicketPanel {
   private readonly renamed = computed(
     () => this.typed().name !== this.data().ticket.attendee?.name,
   );
+  private readonly changed = computed(
+    () => this.renamed() || this.typed().email !== this.data().ticket.attendee?.email,
+  );
   /** Deux « Marie » sont deux personnes : l'écran demande, il ne compare pas des noms. */
-  protected readonly asksWho = computed(() => {
-    const { attendee } = this.data().ticket;
-    const { name, email } = this.typed();
-    return attendee !== null && name !== '' && (this.renamed() || email !== attendee.email);
-  });
+  protected readonly asksWho = computed(
+    () => this.data().ticket.attendee !== null && this.typed().name !== '',
+  );
   protected readonly identities = computed<readonly { value: Identity; label: string }[]>(() => [
-    { value: 'same', label: this.renamed() ? 'Correction du nom' : 'Correction de l’e-mail' },
+    { value: 'same', label: this.sameLabel() },
     { value: 'other', label: 'Une autre personne vient' },
   ]);
-  readonly identity = signal<Identity | null>(null);
+  private readonly sameLabel = computed(() => {
+    if (!this.changed()) {
+      return 'La même personne, rien ne change';
+    }
+    return this.renamed() ? 'Correction du nom' : 'Correction de l’e-mail';
+  });
+  /** Rien d'écrit ne change : la même, sauf si on dit le contraire. Sinon, à dire. */
+  readonly identity = linkedSignal<boolean, Identity | null>({
+    source: this.changed,
+    computation: (changed, before) => {
+      if (before?.value === 'other') {
+        return 'other';
+      }
+      return changed ? null : 'same';
+    },
+  });
   readonly canSubmit = computed(
     () =>
       this.typed().name !== '' &&

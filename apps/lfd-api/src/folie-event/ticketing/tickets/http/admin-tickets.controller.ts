@@ -49,7 +49,7 @@ export class AdminTicketsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<AttributeTicketCommand, void>(
-      new AttributeTicketCommand(id, body.attendee, staffUserId, body.samePerson ?? false),
+      new AttributeTicketCommand(id, body.attendee, staffUserId, body.samePerson),
     );
   }
 }

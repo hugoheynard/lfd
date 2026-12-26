@@ -81,13 +81,13 @@ describe('qui vient avec ce billet', () => {
     expect(http.expectOne(ATTENDEE).request.body).toMatchObject({ name: 'Zoé', samePerson: false });
   });
 
-  it('un homonyme ne part pas : l’API y lirait la même personne', async () => {
+  it('un homonyme part comme une autre personne, et l’écran conseille une initiale', async () => {
     const { host, http, click, type } = open('Léo');
     await click('[data-someone-else]');
     await type('input', 'Léo ');
     expect(host.querySelector('[data-same-name]')).not.toBeNull();
     await click('[data-save-name]');
-    http.expectNone(ATTENDEE);
+    expect(http.expectOne(ATTENDEE).request.body).toMatchObject({ name: 'Léo', samePerson: false });
   });
 
   it('crée le lien, le jeton dans le fragment ; le refaire prévient d’abord', async () => {

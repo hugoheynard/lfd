@@ -70,7 +70,7 @@ export interface NameFolieEventGuestPayload {
   readonly name: string | null;
   /** `null` : pas d'adresse ; en corrigeant un nom, celle déjà donnée reste. */
   readonly email: string | null;
-  /** Une faute corrigée ; sinon une autre personne, et sa réponse est effacée. */
+  /** Une faute corrigée ; sinon une AUTRE personne, même du même nom : la réponse d'avant est effacée. */
   readonly samePerson: boolean;
 }
 

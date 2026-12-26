@@ -130,9 +130,10 @@ export interface OfferFolieEventTicketsPayload {
 export interface AttributeFolieEventTicketPayload {
   readonly attendee: FolieEventTicketAttendee | null;
   /**
-   * La MÊME personne, dont on corrige le nom ou l'adresse. Absent ou faux : une
-   * autre personne prend le billet, et ce que le plan de table savait de la
-   * précédente (ses allergies) ne vaut plus.
+   * Vrai : la MÊME personne, dont on corrige le nom ou l'adresse. Faux : une
+   * AUTRE prend le billet, même si elle s'écrit pareil, et ce que le plan de table
+   * savait de la précédente (ses allergies) ne vaut plus. Absent : un nom ou une
+   * adresse qui change est une autre personne, sinon rien ne bouge.
    */
   readonly samePerson?: boolean | undefined;
 }

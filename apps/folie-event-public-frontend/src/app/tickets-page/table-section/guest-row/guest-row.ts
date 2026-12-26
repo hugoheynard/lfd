@@ -67,15 +67,12 @@ export class GuestRow {
   /** Le jeton du lien qu'on vient de créer ; il ne se relit pas. */
   private readonly link = signal<string | null>(null);
 
-  /** Le même nom sans rien d'autre se lit comme la même personne : sa réponse resterait. */
+  /** Deux personnes du même nom : permis, mais la porte et la salle les confondraient. */
   protected readonly sameName = computed(
     () => this.mode() === 'someone-else' && tidy(this.name()) === this.guest().name,
   );
   protected readonly ready = computed(
-    () =>
-      tidy(this.name()) !== '' &&
-      (this.email().trim() === '' || this.email().includes('@')) &&
-      !this.sameName(),
+    () => tidy(this.name()) !== '' && (this.email().trim() === '' || this.email().includes('@')),
   );
   protected readonly message = computed(() => {
     const link = this.link();

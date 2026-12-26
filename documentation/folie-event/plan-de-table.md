@@ -453,12 +453,13 @@ Code : `apps/lfd-api/src/seating/service/`. Contrats :
   est prévenue en la saisissant, l'acheteur en donnant le nom.
 - 🔴 **« Aucune allergie » ne s'affiche en total que si tout le monde a répondu.**
 
+- 🔴 **Une autre personne du même nom se dit.** « Une autre personne vient » (`samePerson`
+  faux) avance le numéro de personne même si le nom et l'adresse sont identiques : la réponse
+  d'avant s'efface et l'ancien lien meurt. Sans cette précision, le même nom et la même adresse
+  sont la même personne, et un geste refait ne change rien.
+
 **Ce qui reste ouvert :**
 
-- 🔴 **Un homonyme sans adresse e-mail ne se distingue pas.** Réattribuer un billet de
-  « Marie », sans e-mail, à une autre « Marie », sans e-mail, est lu comme le même geste
-  refait : rien ne change, et la réponse reste. Il faut retirer l'attribution, puis
-  attribuer de nouveau.
 - **Le texte d'accord et les 30 jours** sont marqués « à valider par un juriste »
   (`service/domain/consent.ts`, `retention.ts`). Aucune allergie réelle avant.
 
@@ -515,9 +516,6 @@ Code : `apps/lfd-api/src/seating/{joining,guests,carry}/` et
 
 **Ce qui reste ouvert :**
 
-- 🔴 **Ouvrir un plan vide après un report rend l'ancien irrécupérable** : un plan ouvert
-  ne se reprend plus. Les réponses de l'ancienne date attendent alors pour rien, jusqu'à
-  30 jours après la nouvelle.
 - **Une demande en attente ne suit pas un report** : l'ami rentre le code.
 - **La note d'une célébration est dans la vue du plan**, que l'agent peut lire ; la fiche
   de service, elle, lui est fermée. À trancher.
@@ -541,8 +539,8 @@ Code : `apps/folie-event-public-frontend/src/app/{tickets-page/table-section,gue
   porte « Qui vient ? », « Inviter des amis », « Rejoindre des amis » et « On fête quelque
   chose ? ». La date limite passée, tout se lit et rien ne se change.
 - **Le nom d'abord, le lien ensuite** : un billet sans nom ne propose pas de lien, parce que
-  dire qui vient tue le lien déjà envoyé. Le même nom pour « une autre personne » est refusé
-  à l'écran, qui demande une initiale : l'API y lirait la même personne (§ 11 bis).
+  dire qui vient tue le lien déjà envoyé. Le même nom pour « une autre personne » est admis
+  à l'écran, qui conseille une initiale : à l'entrée, deux « Marie » se confondraient.
 - **Le code d'un ami** arrive par `/invitation#<code>`. La page l'explique et le garde le temps
   de l'onglet (`sessionStorage`) : il préremplit « Rejoindre des amis » dans ce même onglet, et
   n'est jamais envoyé sans un appui. Si les billets s'ouvrent dans un autre onglet, l'ami
@@ -555,12 +553,13 @@ Code : `apps/folie-event-public-frontend/src/app/{tickets-page/table-section,gue
 - **Éprouvé en local** par `trial:check`, contre une API d'essai où les allergies en ligne sont
   ouvertes ; ni contre la vraie API, ni sous WebKit.
 
+- **« A répondu pour le repas »** s'affiche sous chaque convive, jamais sa réponse, et seulement
+  quand les réponses en ligne sont ouvertes (`answersOpen`) : sinon l'acheteur relancerait un ami
+  qui ne peut pas répondre.
+- **Corriger un nom garde l'e-mail déjà donné** si le champ reste vide.
+
 **Ce que les contrats ne permettent pas encore :**
 
-- 🔴 **« A répondu » ne s'affiche pas** : `FolieEventTableView` ne dit pas si les réponses en ligne
-  sont ouvertes, et l'acheteur relancerait un ami qui ne peut pas répondre.
-- **Corriger un nom efface l'e-mail déjà donné** si on ne le redonne pas : la vue ne le rend pas.
-  L'écran le dit.
 - **Rien ne dit qu'un lien est déjà parti** : l'écran prévient donc à chaque création.
 - **Sans plan de table, « Qui vient ? » n'apparaît pas** : la vue des billets ne porte pas le nom
   attribué, alors que l'API accepte le geste pour toute soirée.
@@ -574,7 +573,7 @@ Code : `apps/folie-event-public-frontend/src/app/{tickets-page/table-section,gue
 | T2 ✅ | Glisser-déposer, tablées à la main, verrou sur une ou plusieurs tables                                                            | **placer une soirée**, demandes reçues par téléphone |
 | T3 ✅ | Allergies (la liste vient du bloc `allergens`, § 6) et célébrations saisies par l'équipe, fiche de service, effacement (§ 11 bis) | **servir un dîner**                                  |
 | T4 🟨 | Routes publiques : code et demandes, lien d'un convive, allergies                                                                 | brancher le site                                     |
-| T5 🟨 | Écrans du site public (§ 12), bâtis et éprouvés en local ; « a répondu » attend le contrat                                        | laisser les clients faire seuls                      |
+| T5 🟨 | Écrans du site public (§ 12), bâtis et éprouvés en local                                                                          | laisser les clients faire seuls                      |
 | T6 🟨 | Numéro de table au scan ; plan repris d'une date à l'autre d'un rendez-vous                                                       | accueillir plus vite                                 |
 
 T4 et T6 sont bâtis côté serveur (§ 11 ter). T0 à T2 n'attendent ni le site, ni le juriste. **T3 ne recueille aucune allergie

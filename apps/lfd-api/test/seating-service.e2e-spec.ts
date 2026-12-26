@@ -202,6 +202,17 @@ describe("une réponse est celle d'une personne", () => {
     expect(await kept()).toEqual([0, 0]);
   });
 
+  /** Régression : une autre « Marie » sans adresse gardait la réponse de la première. */
+  it("une autre personne du même nom, sans adresse, ne garde pas la réponse", async () => {
+    const unknown = { name: "Marie", email: null };
+    await attribute(guest, { attendee: unknown });
+    await declared(guest);
+    await attribute(guest, { attendee: unknown });
+    expect((await allergiesOf(guest))?.answer).toBe("declared");
+    await attribute(guest, { attendee: unknown, samePerson: false });
+    expect(await allergiesOf(guest)).toEqual({ ...UNANSWERED });
+  });
+
   it("un billet annulé disparaît de la fiche, et sa réponse de la base ; les autres restent", async () => {
     await declared(guest);
     await declared(other);

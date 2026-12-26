@@ -12,8 +12,8 @@ export class AttributeTicketCommand {
     /** Qui vient ; `null` retire l'attribution. */
     readonly attendee: { readonly name: string; readonly email: string | null } | null,
     readonly staffUserId: string,
-    /** On corrige le nom de la personne déjà attribuée. */
-    readonly samePerson = false,
+    /** `true` : on corrige son nom ; `false` : une autre personne, même du même nom. */
+    readonly samePerson?: boolean,
   ) {}
 }
 

@@ -99,6 +99,25 @@ describe("Ticket — le numéro de personne", () => {
     expect(rev(one)).toBe(3);
   });
 
+  /** Régression : une autre « Marie » sans adresse héritait des allergies de la première. */
+  it("une autre personne du même nom, sans adresse, avance le numéro et tue le lien", () => {
+    const one = ticket();
+    const unknown = () => TicketAttendee.of({ name: "Marie", email: null });
+    one.attributeTo(unknown());
+    one.renewGuestLink();
+    expect(one.attributeTo(unknown())).toBe(false);
+    expect(one.attributeTo(unknown(), false)).toBe(true);
+    expect(one.snapshot()).toMatchObject({
+      attendeeName: "Marie",
+      attendeeRev: 2,
+      guestLinkRev: 3,
+    });
+  });
+
+  it("« une autre personne » sans nom, sur un billet sans nom, ne change rien", () => {
+    expect(ticket().attributeTo(null, false)).toBe(false);
+  });
+
   it("ne bouge pas quand on corrige un nom", () => {
     const one = ticket();
     one.attributeTo(marie());

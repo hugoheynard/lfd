@@ -32,8 +32,9 @@
         [(value)]="name"
       />
       @if (sameName()) {
-        <fold-callout variant="warning" announce data-same-name>
-          C’est le même nom. Ajoutez une initiale, pour distinguer les deux personnes.
+        <fold-callout variant="info" announce data-same-name>
+          C’est le même nom. Si c’est bien une autre personne, une initiale aide à les distinguer à
+          l’entrée.
         </fold-callout>
       }
       <fold-input

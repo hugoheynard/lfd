@@ -63,8 +63,9 @@ describe('AttributeTicketPanel', () => {
 
   it('un nom changé demande si c’est la même personne, sans rien présumer', async () => {
     const { fixture, panel, root, attributeTicket } = await render({ name: 'Mari', email: null });
-    expect(root.querySelector('[data-identity]')).toBeNull();
+    expect(panel.identity()).toBe('same');
     panel.name.set('Marie');
+    expect(panel.identity()).toBeNull();
     await fixture.whenStable();
     expect(root.querySelector('[data-identity]')).not.toBeNull();
     await panel.submit();
@@ -78,6 +79,16 @@ describe('AttributeTicketPanel', () => {
       ['tk_1', { attendee, samePerson: true }],
       ['tk_1', { attendee, samePerson: false }],
     ]);
+  });
+
+  it('une autre personne du même nom, sans adresse, se dit sans rien retaper', async () => {
+    const { panel, attributeTicket } = await render({ name: 'Marie', email: null });
+    panel.identity.set('other');
+    await panel.submit();
+    expect(attributeTicket).toHaveBeenCalledExactlyOnceWith('tk_1', {
+      attendee: { name: 'Marie', email: null },
+      samePerson: false,
+    });
   });
 
   it('une adresse seule changée demande aussi : deux Marie sont deux personnes', async () => {

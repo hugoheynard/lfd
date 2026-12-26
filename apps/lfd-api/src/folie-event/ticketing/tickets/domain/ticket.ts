@@ -217,26 +217,31 @@ export class Ticket {
    * L'acheteur ne change pas : ce n'est pas une cession. Une autre personne : le
    * lien de convive de la précédente ne s'ouvre plus.
    *
-   * @param samePerson on corrige le nom de la personne déjà attribuée : le
-   *   numéro de personne n'avance pas.
+   * @param samePerson `true` : on corrige le nom de la personne déjà attribuée, le
+   *   numéro de personne n'avance pas. `false` : une autre personne vient, même si
+   *   elle s'écrit pareil. Absent : on ne l'a pas dit, le même nom et la même
+   *   adresse sont la même personne.
    * @returns `false` : c'était déjà cette personne, rien ne change.
    * @throws {TicketNotAttributableError} le billet est annulé ou entré.
    * @throws {TicketNotAttributedError} une correction, et personne à corriger.
    * @throws {InvalidTicketError} une correction sans nom.
    */
-  attributeTo(attendee: TicketAttendee | null, samePerson = false): boolean {
+  attributeTo(attendee: TicketAttendee | null, samePerson?: boolean): boolean {
     if (this.state.state !== "valid") {
       throw new TicketNotAttributableError(this.state.state);
     }
-    if (samePerson) {
+    if (samePerson === true) {
       this.assertCorrectable(attendee);
     }
     const attendeeName = attendee?.name ?? null;
     const attendeeEmail = attendee?.email ?? null;
-    if (attendeeName === this.state.attendeeName && attendeeEmail === this.state.attendeeEmail) {
+    const homonym = samePerson === false && attendee !== null;
+    const alike =
+      attendeeName === this.state.attendeeName && attendeeEmail === this.state.attendeeEmail;
+    if (alike && !homonym) {
       return false;
     }
-    const step = samePerson ? 0 : 1;
+    const step = samePerson === true ? 0 : 1;
     this.state = {
       ...this.state,
       attendeeName,
