@@ -678,6 +678,31 @@ describe('la correction d’un engagement budgétaire (order.budget_commitment_c
   });
 });
 
+describe('la facture à part d’une commande (order.invoice_separation_changed)', () => {
+  const changed = (separate: boolean): FactInput =>
+    fact({
+      type: 'order.invoice_separation_changed',
+      subjectType: 'user',
+      actorName: 'Système',
+      payload: {
+        subjectLabel: 'Hôtel des Alpes',
+        orderId: 'ord_1',
+        orderNumber: 'ORD-7',
+        changedBy: { id: 'stf_1', name: 'Cécile Martin' },
+        separate,
+      },
+    });
+
+  it('dit qui a choisi, et dans quel sens', () => {
+    expect(sentence(changed(true))).toBe(
+      'Cécile Martin a choisi de facturer à part la commande ORD-7 — Hôtel des Alpes',
+    );
+    expect(sentence(changed(false))).toBe(
+      'Cécile Martin a remis sur la facture habituelle la commande ORD-7 — Hôtel des Alpes',
+    );
+  });
+});
+
 /** Régression : l'historique d'une commande pro disait un total TTC sans le dire. */
 describe('la base des totaux dans l’historique d’une commande', () => {
   const placed = (extra: Record<string, unknown>): FactInput =>

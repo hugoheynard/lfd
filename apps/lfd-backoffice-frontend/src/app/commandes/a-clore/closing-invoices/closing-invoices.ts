@@ -158,7 +158,7 @@ export class ClosingInvoices {
     );
   }
 
-  /** La route émet toute la clôture ; on ne dit que ce qui est arrivé à ce client. */
+  /** La route émet toute la clôture ; on ne dit que ce qui est arrivé à cette facture. */
   protected async issue(line: ClosingInvoiceLine): Promise<void> {
     await this.gesture(
       line.key,
@@ -167,7 +167,7 @@ export class ClosingInvoices {
           legalEntityId: this.legalEntityId(),
           periodClosesAt: line.closesAt,
         });
-        const outcome = issueOutcomeFor(report, line.payerCompanyId);
+        const outcome = issueOutcomeFor(report, line.payerCompanyId, line.separateOrderId);
         if (outcome.issued) this.notify.success(outcome.text);
         else this.notify.refused(new Error(outcome.text), outcome.text);
       },

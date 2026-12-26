@@ -1,0 +1,63 @@
+@if (failed()) {
+  <fold-card data-order-invoice-separation>
+    <lfd-section-title cardHeader title="Facturation" />
+    <fold-callout variant="alert" data-invoice-separation-unread>
+      La facturation de cette commande n’a pas pu être lue : le choix n’est pas proposé.
+    </fold-callout>
+  </fold-card>
+} @else if (shown(); as view) {
+  <fold-card data-order-invoice-separation>
+    <lfd-section-title cardHeader title="Facturation">
+      @if (canChoose()) {
+        <button
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          [loading]="saving()"
+          data-invoice-separation-set
+          (click)="choose(view.separateOrder === null)"
+        >
+          {{
+            view.separateOrder === null ? 'Facturer à part' : 'Remettre sur la facture habituelle'
+          }}
+        </button>
+      }
+    </lfd-section-title>
+    @if (error(); as message) {
+      <fold-callout variant="alert" announce data-invoice-separation-error>{{
+        message
+      }}</fold-callout>
+    }
+    <fold-field-list>
+      <fold-field label="Facture">
+        <span data-invoice-separation-kind>
+          @if (view.separateOrder === null) {
+            Facture habituelle
+          } @else if (view.separateOrder.orderId === order().id) {
+            Facturée à part
+          } @else {
+            Avec la commande
+            <a
+              [routerLink]="['/commandes', view.separateOrder.orderId]"
+              data-invoice-separation-origin
+              >{{ view.separateOrder.orderNumber }}</a
+            >
+          }
+        </span>
+      </fold-field>
+      @if (view.invoiceNumber !== null) {
+        <fold-field label="Numéro">
+          <span data-invoice-separation-number>{{ view.invoiceNumber }}</span>
+        </fold-field>
+      } @else if (period(); as text) {
+        <fold-field label="Période prévue">
+          <span data-invoice-separation-period>{{ text }}</span>
+        </fold-field>
+      }
+    </fold-field-list>
+    @if (canWrite() && view.refusal !== null) {
+      <fold-callout variant="info" data-invoice-separation-refusal>{{ view.refusal }}</fold-callout>
+    }
+  </fold-card>
+}

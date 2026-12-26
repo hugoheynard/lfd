@@ -138,6 +138,12 @@ export class DraftStore {
    * conservé, comme l'engagement : elle ne voyage qu'avec la passation.
    */
   readonly externalOrderNumber = signal('');
+  /**
+   * « Facturer cette commande à part » : une décision de cette commande, non
+   * cochée au départ. Hors du brouillon conservé : elle ne voyage qu'avec la
+   * passation.
+   */
+  readonly separateInvoice = signal(false);
 
   /**
    * « Passer outre » la limite d'un produit (plan des dépassements, § 3.5) :
@@ -179,6 +185,12 @@ export class DraftStore {
     return this.commitmentNumberTyped() ? this.commitmentNumber() : proposed;
   }
 
+  /** Change le règlement : la facture à part se rechoisit, elle ne vaut qu'au compte. */
+  chooseSettlement(settlement: StaffSettlement): void {
+    this.settlement.set(settlement);
+    this.separateInvoice.set(false);
+  }
+
   /** Modifie un champ de l'adresse dictée. */
   patchAddress(patch: Partial<DraftAddress>): void {
     this.address.update((address) => ({ ...address, ...patch }));
@@ -214,7 +226,7 @@ export class DraftStore {
     this.window.set(snapshot.window);
     this.requestedDate.set(snapshot.requestedDate);
     this.note.set(snapshot.note);
-    this.settlement.set(snapshot.settlement);
+    this.chooseSettlement(snapshot.settlement);
     this.offerNature.set(snapshot.offerNature);
     this.offerNote.set(snapshot.offerNote);
     this.offerNotifiesCustomer.set(snapshot.offerNotifiesCustomer);

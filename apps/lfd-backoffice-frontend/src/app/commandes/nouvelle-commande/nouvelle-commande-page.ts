@@ -31,6 +31,7 @@ import {
   proposedCommitmentNumber,
 } from '../budget-commitment';
 import { externalOrderNumberPayloadOf } from '../external-order-number';
+import { separateInvoicePayloadOf } from '../separate-invoice';
 import {
   estimateKeyOf,
   estimatesOf,
@@ -701,7 +702,7 @@ export class NouvelleCommandePage {
       // compte s'il y a droit, le lien sinon. Un brouillon repris garde le sien.
       // Au comptoir, le lien n'est pas proposé (E4) : au compte, toujours. Un
       // organisme public non plus : au compte, toujours (plan clients publics, B5).
-      this.draft.settlement.set(
+      this.draft.chooseSettlement(
         company.settlesOnAccount ||
           company.payerIsPublic ||
           company.payerIsInHouse ||
@@ -1019,6 +1020,15 @@ export class NouvelleCommandePage {
           ...externalOrderNumberPayloadOf(
             this.externalOrderNumberAccepted(),
             this.draft.externalOrderNumber(),
+          ),
+          // La facture à part : à la passation seule, l'estimation n'en dépend pas.
+          ...separateInvoicePayloadOf(
+            {
+              settlement: draft.settlement,
+              payerIsInHouse: this.payerIsInHouse(),
+              onPeriodQuote: commitmentOnQuote(this.commitmentRequirements()),
+            },
+            this.draft.separateInvoice(),
           ),
           // Le motif d'un dépassement de limite de produit : à la passation
           // seule, comme l'engagement — l'estimation ne le lit pas.

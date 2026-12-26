@@ -40,6 +40,7 @@ import { OrderRevisionsCard } from '../order-revisions-card/order-revisions-card
 import { OrderDocumentsPanel } from '../order-documents-panel/order-documents-panel';
 import { OrderMailsStore } from '../order-mails.store';
 import { OrderBudgetCommitmentCard } from '../order-budget-commitment-card/order-budget-commitment-card';
+import { OrderInvoiceSeparationCard } from '../order-invoice-separation-card/order-invoice-separation-card';
 import { OrderExternalOrderNumberCard } from '../order-external-order-number-card/order-external-order-number-card';
 import { OrderThirdPartySettlementCard } from '../order-third-party-settlement-card/order-third-party-settlement-card';
 import { OrderRefundBanner } from '../order-refund-banner/order-refund-banner';
@@ -104,6 +105,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     OrderHistoryCard,
     OrderRevisionsCard,
     OrderBudgetCommitmentCard,
+    OrderInvoiceSeparationCard,
     OrderExternalOrderNumberCard,
     OrderThirdPartySettlementCard,
     OrderRefundBanner,

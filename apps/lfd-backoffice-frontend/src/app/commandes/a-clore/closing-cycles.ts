@@ -17,6 +17,7 @@ import {
   retainedSentence,
   settlementLine,
 } from '../../comptabilite/pointage-wording';
+import { separateOrderMention } from '../separate-invoice';
 import { matchesClient } from '../../comptabilite/rattrapages/client-search';
 
 /** Les clôtures lues : un mois en arrière pour les retenues, un mois et un jour devant pour la mensuelle. */
@@ -134,6 +135,10 @@ export interface ClosingInvoiceLine {
   readonly payerName: string;
   readonly tradeName: string | null;
   readonly settlement: string | null;
+  /** « À part : CMD-12 » ; `null` : la facture habituelle du client. */
+  readonly separate: string | null;
+  /** La commande facturée à part ; `undefined` : la facture habituelle. */
+  readonly separateOrderId: string | undefined;
   readonly period: string;
   readonly total: string;
   readonly progress: string;
@@ -209,12 +214,14 @@ export function invoiceLineOf(
   const validated = orders.filter((order) => order.validated).length;
   const cents = group.totalTtcCents ?? null;
   return {
-    key: `${group.payerCompanyId}|${group.mandateReference ?? ''}|${group.budgetCommitmentNumber ?? ''}|${String(index)}`,
+    key: `${group.payerCompanyId}|${group.mandateReference ?? ''}|${group.budgetCommitmentNumber ?? ''}|${group.separateOrder?.orderId ?? ''}|${String(index)}`,
     closesAt: closure.closesAt,
     payerCompanyId: group.payerCompanyId,
     payerName: group.payerName,
     tradeName: group.payerTradeName ?? null,
     settlement: settlementLine(group),
+    separate: separateOrderMention(group.separateOrder),
+    separateOrderId: group.separateOrder?.orderId,
     period: periodLabel(group.periodStartsAt, closure.closesAt),
     total: cents === null ? '—' : euros(cents),
     progress: `${String(validated)} / ${countOf(orders.length, 'bon pointé', 'bons pointés')}`,

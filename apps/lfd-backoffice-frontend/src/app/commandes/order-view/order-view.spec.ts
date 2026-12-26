@@ -107,6 +107,7 @@ const DETAIL = [
   'lfd-order-detail app-order-refunds-card[belowComposition]',
   'lfd-order-detail app-order-item-limit-overrides-card[belowLines]',
   'lfd-order-detail app-order-budget-commitment-card[belowComposition]',
+  'lfd-order-detail app-order-invoice-separation-card[belowComposition]',
   'lfd-order-detail app-order-cancel[asideBottom]',
 ];
 const DOCUMENTS = ['app-order-documents-panel'];
@@ -220,6 +221,7 @@ describe('OrderViewComponent — les onglets', () => {
       'app-order-refund-banner',
       'app-order-refunds-card',
       'app-order-budget-commitment-card',
+      'app-order-invoice-separation-card',
       'app-order-no-show',
     ]);
     // L'annulation n'est pas sous la composition : elle clôt le rail droit.

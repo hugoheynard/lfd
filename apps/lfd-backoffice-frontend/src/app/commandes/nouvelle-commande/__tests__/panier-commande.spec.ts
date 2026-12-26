@@ -686,3 +686,42 @@ describe('PanierCommande — la commande sur stock et le lien', () => {
     ).toBeNull();
   });
 });
+
+describe('PanierCommande — « Facturer cette commande à part »', () => {
+  const box = (host: HTMLElement): HTMLInputElement | null =>
+    host.querySelector<HTMLInputElement>('[data-separate-invoice] input');
+
+  it('au compte : la case, non cochée ; la cocher le note dans la saisie', () => {
+    const draft = readyDraft();
+    const { fixture, host } = mountFull(filledCart(), { draft });
+    expect(box(host)?.checked).toBe(false);
+
+    box(host)?.click();
+    fixture.detectChanges();
+    expect(draft.separateInvoice()).toBe(true);
+  });
+
+  it('changer de règlement la retire et la remet à faux', () => {
+    const draft = readyDraft();
+    draft.separateInvoice.set(true);
+    const { fixture, host } = mountFull(filledCart(), { draft });
+    const choose = (mode: string): void => {
+      const radio = host.querySelector<HTMLInputElement>(
+        `input[name="settlement"][value="${mode}"]`,
+      );
+      radio?.click();
+      fixture.detectChanges();
+    };
+
+    choose('link');
+    expect(box(host)).toBeNull();
+    choose('account');
+    expect(box(host)?.checked).toBe(false);
+    expect(draft.separateInvoice()).toBe(false);
+  });
+
+  it('absente pour un de nos restaurants', () => {
+    const { host } = mountFull(filledCart(), { draft: readyDraft(), payerIsInHouse: true });
+    expect(box(host)).toBeNull();
+  });
+});

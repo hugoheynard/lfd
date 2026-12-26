@@ -244,6 +244,19 @@ function orderBudgetCommitmentCorrected(fact: PhraseFact): Said {
   );
 }
 
+/** « Marie D. a choisi de facturer à part la commande ORD-7 », ou l'inverse. */
+function orderInvoiceSeparationChanged(fact: PhraseFact): Said {
+  const number = name(orDash(fact.payload['orderNumber']));
+  return staffGesture(
+    fact,
+    'changedBy',
+    fact.payload['separate'] === true
+      ? [text(' a choisi de facturer à part la commande '), number]
+      : [text(' a remis sur la facture habituelle la commande '), number],
+    ['orderNumber', 'separate'],
+  );
+}
+
 /** « PO-778 », ou « aucune » quand la commande n'en portait pas. */
 function externalNumberOf(raw: unknown): Segment[] {
   const number = optional(raw);
@@ -642,6 +655,7 @@ export const ORDERS_PHRASES = {
   'order.revised': orderRevised,
   'order.budget_commitment_corrected': orderBudgetCommitmentCorrected,
   'order.external_number_corrected': orderExternalNumberCorrected,
+  'order.invoice_separation_changed': orderInvoiceSeparationChanged,
   'order.offered': orderOffered,
   'order.offer_revalued': orderOfferRevalued,
   'order.shortfall_decided': orderShortfallDecided,

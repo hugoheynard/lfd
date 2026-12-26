@@ -19,6 +19,9 @@
       @if (invoice(row).settlement; as settlement) {
         <span class="ci-muted">{{ settlement }}</span>
       }
+      @if (invoice(row).separate; as separate) {
+        <span class="ci-muted" data-invoice-separate>{{ separate }}</span>
+      }
     </app-company-cell>
   </ng-template>
   <ng-template foldCell="period" let-row>{{ invoice(row).period }}</ng-template>

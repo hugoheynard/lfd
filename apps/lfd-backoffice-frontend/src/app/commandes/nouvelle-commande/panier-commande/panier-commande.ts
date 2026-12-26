@@ -18,6 +18,7 @@ import {
   FoldButtonIconComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
   FoldSelectComponent,
@@ -46,6 +47,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 
 import {
   budgetCommitmentGaps,
+  commitmentOnQuote,
   commitmentStandingOf,
   proposedCommitmentNumber,
 } from '../../budget-commitment';
@@ -54,6 +56,7 @@ import {
   EXTERNAL_ORDER_NUMBER_LABEL,
   externalOrderNumberLengthIssue,
 } from '../../external-order-number';
+import { SEPARATE_INVOICE_LABEL, separateInvoiceOffered } from '../../separate-invoice';
 import { BudgetCommitmentFields } from '../../budget-commitment-fields/budget-commitment-fields';
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';
@@ -130,6 +133,7 @@ const SPLIT_MIN_MEDIA = '(max-width: 767px)';
     FoldButtonIconComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldSelectComponent,
@@ -361,6 +365,16 @@ export class PanierCommande {
   protected readonly note = computed(() => this.draft().note());
   protected readonly settlement = computed(() => this.draft().settlement());
 
+  protected readonly separateInvoiceLabel = SEPARATE_INVOICE_LABEL;
+  /** La case « Facturer cette commande à part » a lieu d'être. */
+  protected readonly separateInvoiceOffered = computed(() =>
+    separateInvoiceOffered({
+      settlement: this.settlement(),
+      payerIsInHouse: this.payerIsInHouse(),
+      onPeriodQuote: commitmentOnQuote(this.commitmentRequirements()),
+    }),
+  );
+
   private readonly permissions = inject(PermissionsStore);
   /**
    * Offrir est un droit à part (`b2b_offer_order:write`) : saisir une commande
@@ -495,7 +509,7 @@ export class PanierCommande {
   }
 
   protected onSettlement(value: StaffSettlement): void {
-    this.draft().settlement.set(value);
+    this.draft().chooseSettlement(value);
     // Changer de mode de règlement rouvre la confirmation : c'est précisément la
     // décision qu'on demandait de confirmer.
     this.confirming.set(false);

@@ -108,6 +108,9 @@
         } @else if (settlement() === 'account') {
           Cette commande partira <strong>au compte</strong> et sera facturée sur la période en
           cours. Rien ne sera encaissé maintenant.
+          @if (separateInvoiceOffered() && draft().separateInvoice()) {
+            Elle aura <strong>sa propre facture</strong>.
+          }
           @if (payerIsPublic()) {
             La facture sera déposée sur Chorus Pro, réglée par virement.
           }
@@ -335,6 +338,13 @@
           [(notifyCustomer)]="draft().offerNotifiesCustomer"
         />
       }
+    }
+    @if (separateInvoiceOffered()) {
+      <fold-checkbox
+        [label]="separateInvoiceLabel"
+        [(checked)]="draft().separateInvoice"
+        data-separate-invoice
+      />
     }
   </div>
 </ng-template>

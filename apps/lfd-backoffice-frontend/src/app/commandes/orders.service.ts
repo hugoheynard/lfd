@@ -28,6 +28,7 @@ import type {
   MyExternalOrderNumberView,
   ReviewOrderPayload,
 } from '@lfd/contracts';
+import type { InvoiceSeparationView, SetInvoiceSeparationPayload } from '@lfd/backoffice-contracts';
 import type {
   ActivityEventView,
   AdminOrderEstimateView,
@@ -424,6 +425,29 @@ export class AdminOrdersService {
     await firstValueFrom(
       this.http.put<void>(
         `${B2B_API_BASE}/admin/orders/${encodeURIComponent(orderId)}/budget-commitment`,
+        payload,
+      ),
+    );
+  }
+
+  /** La facture que prendra la commande : l'habituelle du client, ou la sienne à part. */
+  async invoiceSeparation(orderId: string): Promise<InvoiceSeparationView> {
+    return firstValueFrom(
+      this.http.get<InvoiceSeparationView>(
+        `${B2B_API_BASE}/admin/orders/${encodeURIComponent(orderId)}/invoice-separation`,
+      ),
+    );
+  }
+
+  /**
+   * **Facture la commande à part**, ou la rend à la facture habituelle, tant
+   * qu'elle n'est pas facturée. Idempotent au serveur ; un refus (`409
+   * invoice_separation.*`) porte sa phrase.
+   */
+  async setInvoiceSeparation(orderId: string, payload: SetInvoiceSeparationPayload): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(
+        `${B2B_API_BASE}/admin/orders/${encodeURIComponent(orderId)}/invoice-separation`,
         payload,
       ),
     );
