@@ -11,10 +11,15 @@ import {
   FoldCheckboxComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
+  FoldInfoComponent,
   FoldLoadingStateComponent,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import {
+  COUNTER_ACCOUNT_HELP,
+  PROSPECT_HELP,
+} from '../../../comptoir/nouvelle-commande-pro/account-kinds-help';
 import { CounterOpeningsService } from '../counter-openings.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -41,6 +46,7 @@ const MODIFIED_AT = new Intl.DateTimeFormat('fr-FR', {
     FoldCheckboxComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
+    FoldInfoComponent,
     FoldLoadingStateComponent,
   ],
   templateUrl: './counter-openings-card.html',
@@ -50,6 +56,8 @@ export class CounterOpeningsCard {
   private readonly service = inject(CounterOpeningsService);
   private readonly permissions = inject(PermissionsStore);
 
+  protected readonly counterAccountHelp = COUNTER_ACCOUNT_HELP;
+  protected readonly prospectHelp = PROSPECT_HELP;
   protected readonly canWrite = computed(() => this.permissions.can('lfc_order_settings:write'));
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<CounterOpeningSettingsView | null>(null);

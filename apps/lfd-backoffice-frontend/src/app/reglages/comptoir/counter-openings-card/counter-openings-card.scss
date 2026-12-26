@@ -9,3 +9,11 @@
   color: var(--fold-color-text-muted);
   font-size: var(--fold-text-sm);
 }
+
+/* La case, et son aide au bout de la ligne. */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}

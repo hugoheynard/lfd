@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { companyDisplayName, type OrderDraftSummaryView } from '@lfd/contracts';
@@ -10,6 +11,7 @@ import {
   FoldCardComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldInfoComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
   FoldPanelHostService,
@@ -33,6 +35,7 @@ import { CounterOpeningsService } from '../../reglages/comptoir/counter-openings
 import { CounterCustomersService } from '../counter-customers.service';
 import { CounterDeliveryNoteService } from '../counter-delivery-note.service';
 import { matchesCounterSearch } from '../counter-customer-search';
+import { COUNTER_ACCOUNT_HELP, PROSPECT_HELP } from './account-kinds-help';
 import { draftBadgeLabel } from './draft-badge-label';
 import { CounterAccountPanel } from './counter-account-panel/counter-account-panel';
 import { ProspectPanel } from './prospect-panel/prospect-panel';
@@ -82,9 +85,11 @@ interface CompanyRow {
     FoldCardComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
+    FoldInfoComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldSearchComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './nouvelle-commande-pro-page.html',
   styleUrl: './nouvelle-commande-pro-page.scss',
@@ -122,6 +127,8 @@ export class NouvelleCommandeProPage {
   protected readonly canOpenCounterAccount = computed(
     () => this.mayOpenCounterAccount && this.openings()?.counterAccountsEnabled === true,
   );
+  protected readonly counterAccountHelp = COUNTER_ACCOUNT_HELP;
+  protected readonly prospectHelp = PROSPECT_HELP;
   /** D'où l'on vient (`?retour=`) : « Terminer » et le lien retour y ramènent. */
   readonly retour = input<string>();
   protected readonly backTarget = computed(() => returnTargetOf(this.retour()));

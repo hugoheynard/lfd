@@ -307,6 +307,11 @@ describe('NouvelleCommandeProPage — ce que les réglages laissent ouvrir', () 
     await fixture.whenStable();
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    // Chaque bouton montré a son aide, et une seule.
+    for (const name of ['counter-account', 'prospect']) {
+      const shown = host.querySelectorAll(`[data-${name}]`).length;
+      expect(host.querySelectorAll(`[data-${name}-help]`)).toHaveLength(shown);
+    }
     return {
       account: host.querySelector('[data-counter-account]') !== null,
       prospect: host.querySelector('[data-prospect]') !== null,

@@ -7,6 +7,10 @@ import type {
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import {
+  COUNTER_ACCOUNT_HELP,
+  PROSPECT_HELP,
+} from '../../../comptoir/nouvelle-commande-pro/account-kinds-help';
 import { CounterOpeningsService } from '../counter-openings.service';
 import { CounterOpeningsCard } from './counter-openings-card';
 
@@ -101,6 +105,19 @@ describe('CounterOpeningsCard', () => {
 
     expect(box(fixture, 'counter-accounts-enabled').checked).toBe(true);
     expect(text(fixture)).toContain("Le réglage n'a pas pu être enregistré.");
+  });
+
+  it('explique ce que sont un compte au comptoir et un prospect', async () => {
+    const { fixture } = await mount();
+    const host = fixture.nativeElement as HTMLElement;
+    for (const [name, help] of [
+      ['counter-account', COUNTER_ACCOUNT_HELP],
+      ['prospect', PROSPECT_HELP],
+    ] as const) {
+      const info = host.querySelector(`[data-${name}-help]`);
+      expect(info?.querySelector('button')?.getAttribute('aria-label')).toBe(help.label);
+      expect(info?.textContent).toContain(help.text);
+    }
   });
 
   it('se fige sans le droit d’écriture', async () => {

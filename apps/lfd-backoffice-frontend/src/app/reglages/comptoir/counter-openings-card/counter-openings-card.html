@@ -20,22 +20,32 @@
         <!-- Par l'identité de la vue : un refus en pose une neuve, et les cases
              recréées reviennent à l'état servi. -->
         @for (current of [view()]; track current) {
-          <fold-checkbox
-            label="Compte au comptoir"
-            hint="Un compte pro sans SIRET, qui commande au compte. Désactivé : on n'en ouvre plus, et ceux déjà ouverts commandent encore."
-            [checked]="current?.counterAccountsEnabled ?? false"
-            (checkedChange)="change({ counterAccountsEnabled: $event })"
-            [disabled]="!canWrite() || saving()"
-            data-counter-accounts-enabled
-          />
-          <fold-checkbox
-            label="Nouveau prospect"
-            hint="Une enseigne pas encore cliente, ouverte sans e-mail."
-            [checked]="current?.prospectsEnabled ?? false"
-            (checkedChange)="change({ prospectsEnabled: $event })"
-            [disabled]="!canWrite() || saving()"
-            data-prospects-enabled
-          />
+          <div class="choice">
+            <fold-checkbox
+              label="Compte au comptoir"
+              hint="Désactivé : on n'en ouvre plus, et ceux déjà ouverts commandent encore."
+              [checked]="current?.counterAccountsEnabled ?? false"
+              (checkedChange)="change({ counterAccountsEnabled: $event })"
+              [disabled]="!canWrite() || saving()"
+              data-counter-accounts-enabled
+            />
+            <fold-info
+              [label]="counterAccountHelp.label"
+              [text]="counterAccountHelp.text"
+              data-counter-account-help
+            />
+          </div>
+          <div class="choice">
+            <fold-checkbox
+              label="Nouveau prospect"
+              hint="Désactivé : le bouton disparaît de « Nouvelle commande pro »."
+              [checked]="current?.prospectsEnabled ?? false"
+              (checkedChange)="change({ prospectsEnabled: $event })"
+              [disabled]="!canWrite() || saving()"
+              data-prospects-enabled
+            />
+            <fold-info [label]="prospectHelp.label" [text]="prospectHelp.text" data-prospect-help />
+          </div>
         }
         <p class="text">{{ lastChange() }}</p>
 
