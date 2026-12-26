@@ -35,7 +35,8 @@ import type { Prisma } from "../../../platform/database/client/client.js";
  * `order_cutoff_settings` — relevé le 2026-11-06 depuis les appelants du devis
  * et de l'estimation, PAS depuis le lecteur des écrans (qui lit la ligne
  * entière) : `OrderPlanGate.ensureNotTooSoon` et `ShelfCircuit.refusalFor`
- * jugent `sameDayOpenTo` (jour même public, pro, pro en ligne) ;
+ * jugent `sameDayOpenTo` (jour même public, pro, pro en ligne), et
+ * `OrderPlanGate.ensureArticlesOpen` la sélection des particuliers ;
  * `staff-settlement-refusal.ts` (estimation pour un client) juge
  * `sameDayProWithoutCredit` par `ShelfCircuit.refusesWithoutCredit`. L'heure de
  * réassort n'y sert pas (réassort et plan du fournil seulement).
@@ -142,6 +143,9 @@ export const CATALOGUE_SNAPSHOT_COLUMNS = {
       "sameDayProAllowed",
       "sameDayProOnline",
       "sameDayProWithoutCredit",
+      "sameDayPublicSelectionOnly",
+      "sameDayPublicOperationKeys",
+      "sameDayPublicSkus",
     ],
   },
 } as const satisfies {

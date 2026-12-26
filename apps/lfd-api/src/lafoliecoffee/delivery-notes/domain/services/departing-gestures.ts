@@ -1,6 +1,7 @@
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { saleQuantityText } from "../../../orders/domain/services/order-sheet-pdf-format.js";
 import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
+import { paidIn } from "./offered-share.js";
 import type { DeliveryNoteSource } from "../entities/delivery-note.js";
 import {
   DeliveredBelowGesturesError,
@@ -49,7 +50,7 @@ export function gesturedBySku(
 /**
  * **L'invariant des gestes d'un bon** (`le-geste-commercial.md`, § 2.1) —
  * pur, une seule définition pour l'agrégat et pour l'aperçu : par article, la
- * somme des gestes ne dépasse pas le livré ; au plus
+ * somme des gestes ne dépasse pas le livré PAYÉ (`offered` exclu) ; au plus
  * {@link MAX_GESTURES_PER_ARTICLE} ; jamais deux fois le même (forme, valeur,
  * motif et son texte) ; chacun bien formé, à un prix plus bas que celui de la
  * commande.
@@ -88,7 +89,7 @@ export function ensureGesturesHold(
       throw refuse({ kind: "too_many", sku, max: MAX_GESTURES_PER_ARTICLE });
     }
   }
-  const delivered = new Map(departing.map(({ sku, quantity }) => [sku, quantity]));
+  const delivered = new Map(departing.map((line) => [line.sku, paidIn(line)]));
   for (const [sku, quantity] of gesturedBySku(gestures)) {
     const left = delivered.get(sku) ?? 0;
     if (quantity > left) {

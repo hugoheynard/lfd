@@ -37,7 +37,7 @@ Trois portes sur le même circuit :
 | Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »                         |
 | Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                                       |
 | Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait, ou livraison prise sur la vitrine du point de départ (créneau à venir) |
-| Sans stock   | jamais : toujours borné au reste                   | si le point « vend sans le stock reçu »        | si la vitrine source « vend sans le stock reçu » (Hugo, 2026-12-13)             |
+| Sans stock   | particulier : sur option, par point ; pro : jamais | si le point « vend sans le stock reçu »        | si la vitrine source « vend sans le stock reçu » (Hugo, 2026-12-13)             |
 
 Le retrait immédiat **n'est pas un type de commande** (Hugo, 2026-11-02) :
 c'est un raccourci qui pré-règle une `shelf` et pose
@@ -280,11 +280,21 @@ sequenceDiagram
   mais ne juge plus le reste dans `hold`, `holdRevision` ni `stockShortfallOf`
   (port `CounterImmediateWithoutStock`). La commande reste une `shelf` : son
   prélèvement est compté et le reste du jour peut devenir **négatif** (la
-  Supervision le montre). Une `shelf` passée en ligne par le client reste
-  toujours bornée. L'écran l'apprend par `immediateWithoutStock`, servi par la
+  Supervision le montre). Ce réglage n'ouvre rien à la vente en ligne, qui a
+  le sien (point suivant). L'écran l'apprend par `immediateWithoutStock`, servi par la
   vue de réception (comptoir) et par `GET /admin/orders/shelf-stock/:siteId`
   (commercial) : il propose alors tout le catalogue, sans borne au panier,
   avec un encadré qui le dit.
+- **Le particulier en ligne, sans le stock reçu, sur option** (décidé par Hugo
+  le 2026-12-26) : `counter_stock_settings.public_online_without_stock`, par
+  point, désactivé par défaut, réglé dans Réglages › Commandes › Qui commande.
+  Activé, `/fulfillment-days` propose aujourd'hui sans regarder le reste, la
+  passation et la révision ne l'opposent plus (`ShelfCircuit.sellsWithoutStock`),
+  et `/shelf-stock/today` rend `null` : rien ne borne les quantités. Le plan
+  arrêté, le réglage « jour même » des particuliers et le créneau restant
+  valent toujours. La vente reste comptée, le reste peut devenir négatif. Un
+  **pro en ligne** reste toujours borné. ⚠️ Un client peut payer un article que
+  le point n'a pas.
 - **Le règlement pré-rempli** par le **payeur** : `settlesOnAccount`
   (`lafoliecoffee/account/application/queries/get-counter-customer.handler.ts:72`), la
   règle du serveur (`order-settlement.ts:125`). Aucun défaut serveur : la
@@ -430,6 +440,11 @@ flowchart LR
   et la fiche disent « Plus que 3 aujourd'hui » / « Plus que 1,2 kg
   aujourd'hui », grisent « Épuisé pour aujourd'hui » ; le panier refuse
   au-delà du reste. Un refus `orders.shelf.*` relit les jours et le reste.
+- **La limite propre d'un article ne ferme pas aujourd'hui sur stock** :
+  `servedFromShelf` (`client/shop/service-day-notice.rules.ts`) reconnaît ce jour
+  à `orderUntil: null`. Le panier et la page d'une opération (`booking-pickup`)
+  n'y opposent aucune limite, comme la passation ; les jours suivants, qui se
+  fabriquent, la gardent.
 
 ## 10. Réglages, refus, lecteurs
 
@@ -440,23 +455,65 @@ Colonnes de `order_cutoff_settings` (migration `20261102200000_les_reglages_du_j
 carte `apps/lfd-backoffice-frontend/src/app/reglages/commandes/same-day-circuit-card/`,
 posée sur la page « Qui commande » (`reglages/commandes/ordering-grid-page/`) :
 
-| Colonne                       | Sens                                                                                           | Défaut   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
-| `same_day_public_allowed`     | les particuliers commandent pour aujourd'hui                                                   | `false`  |
-| `same_day_pro_allowed`        | les pros aussi — programmée par l'équipe sans l'option ; le « Retrait immédiat » ne le lit pas | `false`  |
-| `same_day_pro_online`         | un pro le fait aussi en ligne                                                                  | `false`  |
-| `same_day_pro_without_credit` | pro sans crédit au comptoir : `refuse` / `payment_link`                                        | `refuse` |
-| `shelf_hold_minutes`          | tenue du stock par un paiement en cours, bornée de 5 à 120                                     | 30       |
+| Colonne                                                  | Sens                                                                                           | Défaut   |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
+| `same_day_public_allowed`                                | les particuliers commandent pour aujourd'hui                                                   | `false`  |
+| `same_day_public_selection_only`                         | les particuliers en ligne ne commandent pour aujourd'hui que la sélection                      | `false`  |
+| `same_day_public_operation_keys`, `same_day_public_skus` | cette sélection : des opérations, des articles                                                 | vides    |
+| `same_day_pro_allowed`                                   | les pros aussi — programmée par l'équipe sans l'option ; le « Retrait immédiat » ne le lit pas | `false`  |
+| `same_day_pro_online`                                    | un pro le fait aussi en ligne                                                                  | `false`  |
+| `same_day_pro_without_credit`                            | pro sans crédit au comptoir : `refuse` / `payment_link`                                        | `refuse` |
+| `shelf_hold_minutes`                                     | tenue du stock par un paiement en cours, bornée de 5 à 120                                     | 30       |
 
 `same_day_allowed` est une **colonne morte** (tranché par Hugo le 2026-11-02) :
 elle reste en base, aucune décision ne la lit
 ([`reglages-generaux.md`](reglages-generaux.md) §1, §4).
+
+### La sélection du jour même des particuliers
+
+Décidé par Hugo le 2026-12-26. « Particuliers : commander pour aujourd'hui »
+vaut pour tout ce qu'ils peuvent commander, ou **seulement pour une sélection** :
+des opérations, des articles désignés un par un, ou les deux.
+
+- **Une opération choisie suit sa propre liste d'articles**, et n'ouvre
+  aujourd'hui que tant qu'elle prend des commandes et que c'est un de ses jours
+  de retrait. Finie, ses articles en sortent d'eux-mêmes, sauf ceux désignés un
+  par un.
+- **Hors sélection**, un article reste en vente à partir de demain. S'il est au
+  panier, toute la commande passe à demain, et la boutique nomme l'article.
+- **La vente en ligne sans le stock reçu** (⑧) ne vaut donc, pour aujourd'hui,
+  que pour la sélection.
+- **Les pros et l'équipe** ne la lisent pas.
+
+```mermaid
+flowchart LR
+  P["Panier d'un particulier, pour aujourd'hui"] --> O{"Jour même ouvert ?"}
+  O -- non --> D["À partir de demain"]
+  O -- oui --> S{"Tous les articles<br/>dans la sélection ?"}
+  S -- non --> D
+  S -- "oui, ou pas de sélection" --> R["Suite : plan, créneau, stock ou ⑧"]
+```
+
+Une seule réponse, `SameDayArticles.openTo`
+(`lafoliecoffee/order-cutoffs/application/same-day-articles.service.ts`), lue par :
+
+| Lecteur                                      | Ce qu'il en fait                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /fulfillment-days`                      | repousse la journée et rend `notToday`, les SKU en cause, seulement si aujourd'hui aurait été servi sans eux |
+| `GET /shelf-stock/today`                     | tait un article hors sélection ; sous ⑧ la réponse reste `null`, et c'est la journée qui repousse le panier  |
+| la passation (`OrderDrafting.ensureCircuit`) | refuse, que la commande soit fabriquée ou prise sur la vitrine                                               |
+| la révision par le client                    | juge les seuls articles ajoutés, ou tous si la journée devient aujourd'hui                                   |
+
+Une sélection vide est refusée, comme un ajout que les particuliers ne peuvent
+pas acheter (`KnownSameDaySelection`). Un article disparu depuis du catalogue
+n'empêche pas de modifier le reste.
 
 ### Refus nommés
 
 | Code                                  | Statut | Cas                                                                           |
 | ------------------------------------- | ------ | ----------------------------------------------------------------------------- |
 | `orders.same_day_closed`              | 409    | la clientèle n'a pas le jour même                                             |
+| `orders.same_day_article_closed`      | 409    | un article du particulier est hors de la sélection du jour même               |
 | `orders.shelf.no_pickup_left`         | 409    | plus de créneau aujourd'hui au point                                          |
 | `orders.shelf.stock_short`            | 409    | la vitrine ne couvre pas (passation ou hausse en révision)                    |
 | `orders.shelf.slot_past`              | 409    | le commercial pose un créneau déjà fini, ou une révision y déplace le retrait |
@@ -471,6 +528,7 @@ elle reste en base, aucune décision ne la lit
 
 Définis dans `lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts`,
 `shelf-order-errors.ts`, `same-day-order-closed.error.ts`,
+`same-day-article-closed.error.ts`,
 `lafoliecoffee/resupply/domain/resupply-receipt-errors.ts:183` et
 `lafoliecoffee/delivery-notes/domain/errors/delivery-note-errors.ts:219-234`.
 

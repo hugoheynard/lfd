@@ -18,6 +18,7 @@ import { orderPretaxCents } from "@lfd/money";
 import type { Prisma } from "../../../../platform/database/client/client.js";
 import type { RevisableOrder } from "../domain/entities/order-revision.js";
 import type { OrderSalesTerms } from "../../domain/entities/order-shapes.js";
+import type { OrderGiftLine } from "../../domain/value-objects/gift-line.js";
 import type { OrderLineSnapshot } from "../../domain/value-objects/order-line.js";
 import type { RefundPosition } from "../../domain/value-objects/refund-position.js";
 import type {
@@ -36,6 +37,11 @@ import {
   type RevisableOrderDiscountRow,
 } from "./revisable-discounts.columns.js";
 import { fixedCustomerCancellationOf } from "../../cancellation/infrastructure/customer-cancellation.columns.js";
+import {
+  giftOfRow,
+  ORDER_GIFT_SELECT,
+  type OrderGiftRow,
+} from "../../infrastructure/order-gift.columns.js";
 import { fulfillmentOf } from "../../infrastructure/order-fulfillment.parse.js";
 import { vatMethodOf } from "../../infrastructure/order-money-columns.js";
 import {
@@ -156,6 +162,8 @@ export const REVISABLE_ORDER_SELECT = {
   // Un départ décidé sur UN envoi suffit à figer la commande (plan E7 reliquat, LB).
   shortfallDecisions: { select: { id: true }, take: 1 },
   lines: { select: REVISABLE_LINE_SELECT, orderBy: { sku: "asc" } },
+  // Le cadeau rangé à part : la révision le réécrit au même endroit.
+  gift: ORDER_GIFT_SELECT,
   // Les remises ACTIVES, par rang, avec leurs termes figés : ce que la
   // révision rejoue (plan des remises acquises, § 10.2) et l'« avant » de L9.
   discounts: REVISABLE_ORDER_DISCOUNTS_SELECT,
@@ -233,6 +241,7 @@ export interface RevisableOrderRow {
   readonly customerCancellationHoursBefore: number | null;
   readonly shortfallDecisions: readonly { readonly id: string }[];
   readonly lines: readonly RevisableLineRow[];
+  readonly gift?: OrderGiftRow | null;
   readonly discounts: readonly RevisableOrderDiscountRow[];
 }
 
@@ -289,6 +298,7 @@ export function toRevisableOrder(row: RevisableOrderRow, refunds: RefundPosition
     agreed: fulfillmentOf(row.fulfillment),
     note: row.note,
     lines: row.lines.map(revisableLineSnapshotOf),
+    ...giftFieldOf(row.gift ?? null),
     lateFeeAdjustment: lateFeeOf(row.lateFeeAdjustment),
     discountPromotionId: row.discountPromotionId,
     discountAdjustment:
@@ -345,6 +355,12 @@ export function revisableLineSnapshotOf(line: RevisableLineRow): OrderLineSnapsh
     optionChoices: optionChoicesOf(line.options),
     ...(line.giftOfferId == null ? {} : { giftOfferId: line.giftOfferId }),
   };
+}
+
+/** Le cadeau rangé à part, étalé : absent sans lui (`exactOptionalPropertyTypes`). */
+export function giftFieldOf(row: OrderGiftRow | null): { readonly gift?: OrderGiftLine } {
+  const gift = giftOfRow(row);
+  return gift === null ? {} : { gift };
 }
 
 function lateFeeOf(value: Prisma.JsonValue | null): LateFeeAdjustment | null {

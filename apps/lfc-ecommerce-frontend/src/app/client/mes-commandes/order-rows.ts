@@ -8,7 +8,7 @@ import type { CompanyOrderAuthorView, CompanyOrderSiteView } from '@lfd/shop-con
 import { isSettled } from '@lfd/contracts/shop-values';
 
 import { formatWindow } from '../format-hour';
-import { giftsIn, withoutGifts } from '../shop/gift-lines';
+import { orderGiftsOf, withoutGifts } from '../shop/gift-lines';
 import { discountLinesOf, type HistoryDiscountLine } from './order-discount-lines';
 import { ticketOf, type OrderTicket } from './order-ticket';
 
@@ -516,9 +516,9 @@ function pickupDiscountOf(order: RowSource): { pickupDiscount?: HistoryPickupDis
 }
 
 function giftsFieldOf(order: RowSource): { gifts?: readonly HistoryGift[] } {
-  const gifts = giftsIn(order.lines).map((line) => ({
-    name: line.productName,
-    quantity: line.quantity,
+  const gifts = orderGiftsOf(order).map((gift) => ({
+    name: gift.productName,
+    quantity: gift.quantity,
   }));
   return gifts.length === 0 ? {} : { gifts };
 }

@@ -9,6 +9,8 @@ import {
 import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { orderLocaleOf } from "./order-locale-column.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
 
 /**
@@ -37,7 +39,8 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
           where: { rank: FIRST_SHIPMENT_RANK },
           select: { lines: true, decision: { select: { customerNotifiedAt: true } } },
         },
-        lines: { select: { sku: true, productNameSnapshot: true, saleUnit: true } },
+        lines: { select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true } },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
     const shortfall = row?.shortfalls[0];
@@ -48,6 +51,7 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
     if (decision === null || lines === null) {
       return null;
     }
+    const prepared = preparedLinesOf(row.lines, preparedGiftOf(row.gift));
     return {
       reference: row.orderNumber,
       locale: orderLocaleOf(row.locale),
@@ -60,9 +64,9 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
       ),
       notified: decision.customerNotifiedAt !== null,
       lines: shortfallLinesOf(lines),
-      names: new Map(row.lines.map((line) => [line.sku, line.productNameSnapshot])),
+      names: new Map(prepared.map((line) => [line.sku, line.productNameSnapshot])),
       units: new Map(
-        row.lines.map((line) => [line.sku, orderLineSaleUnitOf(line.sku, line.saleUnit)]),
+        prepared.map((line) => [line.sku, orderLineSaleUnitOf(line.sku, line.saleUnit)]),
       ),
     };
   }

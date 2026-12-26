@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { DeliveredReviewFiguresView } from '@lfd/contracts';
 
+import type { ReplacementShare } from '../replacement-shares';
 import { amountTone, changeLabel, effectLabel, type AmountTone } from '../delivered-review-wording';
 
 /** Une ligne de la synthèse : ce qui change, son montant signé, son ton. */
@@ -26,6 +27,8 @@ interface ChangeRow {
 })
 export class DeliveredReviewPreview {
   readonly figures = input.required<DeliveredReviewFiguresView>();
+  /** La part offerte des remplaçants, par référence ; vide quand rien n'est offert. */
+  readonly shares = input<ReadonlyMap<string, ReplacementShare>>(new Map());
 
   /** « Gestes commerciaux » : la somme du serveur ; `null` quand ils ne changent rien. */
   protected readonly gestures = computed(() => {
@@ -38,7 +41,7 @@ export class DeliveredReviewPreview {
   protected readonly rows = computed<readonly ChangeRow[]>(() =>
     this.figures().changes.map((change, index) => ({
       key: `${change.kind}-${String(index)}`,
-      label: changeLabel(change),
+      label: changeLabel(change, this.shares()),
       amount: effectLabel(change.amountCents),
       tone: amountTone(change.amountCents),
     })),

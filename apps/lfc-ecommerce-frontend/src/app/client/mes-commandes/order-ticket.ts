@@ -6,6 +6,8 @@ import type {
   OrderSaleUnit,
 } from '@lfd/contracts';
 
+import { orderGiftsOf, withoutGifts } from '../shop/gift-lines';
+
 /**
  * **Le ticket d'une commande composée en TTC** — celle d'un particulier (plan
  * `documentation/pricing/centime-et-tva/le-ttc-fait-foi.md`, lot C3). Ses lignes à
@@ -79,11 +81,9 @@ export function ticketOf(order: CustomerOrderView): OrderTicket | null {
     return null;
   }
   const lines: OrderTicketLine[] = [];
-  for (const line of order.lines) {
-    // Une ligne offerte vaut 0 : un TTC absent n'y manque pas.
-    const free = line.gift === true ? 0 : null;
-    const unit = line.unitPriceTtcCents ?? free;
-    const total = line.lineTotalTtcCents ?? free;
+  for (const line of withoutGifts(order.lines)) {
+    const unit = line.unitPriceTtcCents ?? null;
+    const total = line.lineTotalTtcCents ?? null;
     if (unit === null || total === null) {
       return null;
     }
@@ -94,7 +94,17 @@ export function ticketOf(order: CustomerOrderView): OrderTicket | null {
       unitTtcCents: unit,
       lineTtcCents: total,
       ...(line.optionChoices === undefined ? {} : { optionChoices: line.optionChoices }),
-      ...(line.gift === true ? { gift: true as const } : {}),
+    });
+  }
+  // Le cadeau vaut 0 : aucun TTC scellé ne lui manque.
+  for (const gift of orderGiftsOf(order)) {
+    lines.push({
+      name: gift.productName,
+      quantity: gift.quantity,
+      saleUnit: 'piece',
+      unitTtcCents: 0,
+      lineTtcCents: 0,
+      gift: true,
     });
   }
   return {

@@ -78,6 +78,7 @@ describe("un article d'origine laissé au client", () => {
       corrected: null,
       departing: null,
       lines: [],
+      kept: [expect.objectContaining({ replacementSku: KEPT.replacement.sku })],
     });
   });
 

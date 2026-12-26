@@ -10,6 +10,7 @@ import {
   type FulfillmentMethod,
   type LateFeeAdjustment,
   lateFeeAdjustmentSchema,
+  type OrderClientele,
   type OrderLineView,
   type OrderStatus,
   type OrderView,
@@ -43,6 +44,18 @@ import {
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
 import { type NamedAccount, subAccountNameOf } from "../domain/services/sub-account-name.js";
 import { billedCustomerOf } from "./order-sheet-customer.js";
+import { orderGiftsOf } from "../application/services/order-gift-view.js";
+import { clienteleOf } from "../domain/entities/order-fulfillment.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import type { OrderGiftLine } from "../domain/value-objects/gift-line.js";
+import {
+  giftOfRow,
+  ORDER_GIFT_SELECT,
+  PREPARED_GIFT_SELECT,
+  preparedGiftOf,
+  type OrderGiftRow,
+  type PreparedGiftRow,
+} from "./order-gift.columns.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import {
   ORDER_LINE_OPTIONS_SELECT,
@@ -142,6 +155,8 @@ export interface OrderRow extends FreeDeliveryRow {
   readonly handedOverAt: Date | null;
   readonly createdAt: Date;
   readonly lines: readonly ViewedLineRow[];
+  /** Le cadeau rangé à part ; absent ou `null` : aucun, ou une ligne marquée de `lines`. */
+  readonly gift?: OrderGiftRow | null;
   /** Les remises de panier actives, dans l'ordre des rangs (lot M6). */
   readonly discounts: readonly OrderDiscountAmountRow[];
   readonly offerNature: string | null;
@@ -222,6 +237,7 @@ export const ORDER_SELECT = {
       options: ORDER_LINE_OPTIONS_SELECT,
     },
   },
+  gift: ORDER_GIFT_SELECT,
   // Les remises de panier actives (lot M6), lues avec leur repli sur les colonnes.
   discounts: ORDER_DISCOUNT_AMOUNTS_SELECT,
   // Les remboursements ne sont plus une relation (plan M2, lot P1.c) : ils se
@@ -383,6 +399,7 @@ export class PrismaOrderReader extends OrderReader {
         company: { select: { raisonSociale: true } },
         placedBy: { select: { email: true, firstName: true, lastName: true } },
         lines: { select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true } },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
     if (row === null) {
@@ -397,7 +414,7 @@ export class PrismaOrderReader extends OrderReader {
       status: row.status,
       readyAt: row.readyAt,
       readyBy: row.readyBy,
-      lines: row.lines.map((line) => ({
+      lines: preparedLinesOf(row.lines, preparedGiftOf(row.gift)).map((line) => ({
         sku: line.sku,
         productName: line.productNameSnapshot,
         quantity: line.quantity,
@@ -467,6 +484,7 @@ export class PrismaOrderReader extends OrderReader {
         },
         placedBy: { select: { email: true, firstName: true, lastName: true, phone: true } },
         lines: { select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true } },
+        gift: PREPARED_GIFT_SELECT,
         // Le téléphone, le règlement et la clientèle du tableau des retraits.
         ...PRODUCTION_BATCH_SHEET_EXTRAS_SELECT,
       },
@@ -517,7 +535,7 @@ export class PrismaOrderReader extends OrderReader {
       issuedAt: (row.revisedAt ?? row.createdAt).toISOString(),
       revision: row.revision,
       externalOrderNumber: row.externalOrderNumber,
-      lines: row.lines.map((line) => ({
+      lines: preparedLinesOf(row.lines, preparedGiftOf(row.gift)).map((line) => ({
         sku: line.sku,
         productName: line.productNameSnapshot,
         quantity: line.quantity,
@@ -558,6 +576,7 @@ interface ProductionRow extends ProductionBatchSheetExtrasRow {
     readonly quantity: number;
     readonly saleUnit: string;
   }[];
+  readonly gift: PreparedGiftRow | null;
 }
 
 /** Les deux jointures qui suffisent à nommer un client — rien de plus. */
@@ -675,7 +694,7 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
     placedByStaffId: row.placedByStaffId,
     recurringDeltas: parseDeltas(row.recurringDeltas),
     placedAt: row.createdAt.toISOString(),
-    lines: row.lines.map(toLineView),
+    ...linesAndGiftsOf(row),
     handoverToken: row.handoverToken,
     confirmedAt: row.confirmedAt === null ? null : row.confirmedAt.toISOString(),
     readyAt: row.readyAt === null ? null : row.readyAt.toISOString(),
@@ -731,6 +750,42 @@ function parseDeliveryVatMode(value: string | null): DeliveryVatMode | null {
 /** Snapshot JSON → écarts vs gabarit récurrent, ou `null`. */
 function parseDeltas(value: Prisma.JsonValue | null): RecurringDeltas | null {
   return value === null ? null : recurringDeltasSchema.parse(value);
+}
+
+/**
+ * Les lignes et le cadeau. Rangé à part ou parmi les lignes, le cadeau se sert pareil :
+ * une ligne marquée dans `lines`, et `gifts`.
+ */
+function linesAndGiftsOf(row: OrderRow): Pick<OrderView, "lines" | "gifts"> {
+  const lines = row.lines.map(toLineView);
+  const apart = giftOfRow(row.gift ?? null);
+  if (apart !== null) {
+    return {
+      lines: [...lines, giftLineViewOf(apart, clienteleOf(row.companyId))],
+      ...orderGiftsOf(apart),
+    };
+  }
+  // Parmi les lignes, la valeur n'a jamais été enregistrée : `gifts` la dit `null`.
+  return { lines, ...orderGiftsOf(lines.find((line) => line.gift === true) ?? null) };
+}
+
+/** La ligne marquée d'un cadeau rangé à part : à 0 €, taxe comprise aussi pour un particulier. */
+function giftLineViewOf(gift: OrderGiftLine, clientele: OrderClientele): OrderLineView {
+  const sealed = clientele === "public" ? 0 : null;
+  return {
+    sku: gift.sku,
+    productName: gift.productName,
+    unitPriceMillicents: 0,
+    vatRate: gift.vatRate,
+    quantity: gift.quantity,
+    saleUnit: "piece",
+    lineTotalCents: 0,
+    unitPriceTtcCents: sealed,
+    lineTotalTtcCents: sealed,
+    pricing: null,
+    allergens: gift.allergens,
+    gift: true,
+  };
 }
 
 function toLineView(line: ViewedLineRow): OrderLineView {

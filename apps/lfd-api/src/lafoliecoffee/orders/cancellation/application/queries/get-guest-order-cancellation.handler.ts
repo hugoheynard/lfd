@@ -10,6 +10,7 @@ import { GuestCancellationLinkNotFoundError } from "../../domain/errors/customer
 import type { CustomerCancellationSubject } from "../../domain/ports/customer-cancellation-subject.reader.js";
 import { OrderReader } from "../../../domain/ports/order.reader.js";
 import { OrderRecipientReader } from "../../../domain/ports/order-recipient.reader.js";
+import { preparedOfMarkedLines } from "../../../domain/services/prepared-lines.js";
 import { CustomerCancellability } from "../services/customer-cancellability.js";
 import { GuestCancellationLinkResolver } from "../services/guest-cancellation-link.resolver.js";
 import { GetGuestOrderCancellationQuery } from "./get-guest-order-cancellation.query.js";
@@ -72,7 +73,7 @@ function guestViewOf(
       view.fulfillmentMethod === "pickup"
         ? { method: "pickup", pickupLabel: nonEmpty(view.pickupAddress?.label) }
         : { method: "delivery", city: nonEmpty(view.deliveryAddress?.ville) },
-    lines: view.lines.map((line) => ({
+    lines: preparedOfMarkedLines(view.lines).map((line) => ({
       name: line.productName,
       quantity: line.quantity,
       saleUnit: line.saleUnit,

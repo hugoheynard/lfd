@@ -1,5 +1,6 @@
 import { isExactWindow } from '@lfd/contracts';
 import {
+  articleKeyOf,
   formatCents,
   formatMillicents,
   formatOrderDate,
@@ -13,6 +14,8 @@ import { ORDER_REVISION_CHANGE } from '../../shared/journal/values/orders-values
 
 /** Une ligne de la composition remplacée, prête à lire. */
 export interface ReplacedLineRow {
+  /** Unique dans la version, même pour un article payé ET offert. */
+  readonly key: string;
   readonly sku: string;
   readonly name: string;
   /** Des pièces, ou des grammes au poids. */
@@ -21,6 +24,8 @@ export interface ReplacedLineRow {
   readonly quantityLabel: string;
   readonly unitPrice: string;
   readonly vat: string;
+  /** Le cadeau d'une offre : dit « offert », sans prix. */
+  readonly offered: boolean;
   readonly total: string;
 }
 
@@ -105,6 +110,8 @@ function replacedRowsOf(replaced: ReplacedCompositionView, basis: TotalsBasis): 
     when: whenOf(replaced),
     note: replaced.note.trim() === '' ? null : replaced.note,
     lines: replaced.lines.map((line) => ({
+      key: articleKeyOf(line),
+      offered: line.gift === true,
       sku: line.sku,
       name: line.productName,
       quantity: line.quantity,

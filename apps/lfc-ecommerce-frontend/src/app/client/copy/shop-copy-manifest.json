@@ -889,6 +889,13 @@
           "variables": []
         },
         {
+          "key": "operationPage.booking.pickupToday",
+          "fr": "Retrait possible aujourd’hui",
+          "en": "Pickup available today",
+          "it": "Ritiro possibile oggi",
+          "variables": []
+        },
+        {
           "key": "operationPage.booking.timeLeft",
           "fr": "Plus que {left} pour commander pour {day} !",
           "en": "Only {left} left to order for {day}!",
@@ -2347,9 +2354,9 @@
         },
         {
           "key": "shop.giftPerItem",
-          "fr": "Offert pour chaque article de cette sélection : 1 × {name}",
-          "en": "Free with each item in this selection: 1 × {name}",
-          "it": "In omaggio per ogni articolo di questa selezione: 1 × {name}",
+          "fr": "Offert pour chaque article qui y donne droit : 1 × {name}",
+          "en": "Free with each qualifying item: 1 × {name}",
+          "it": "In omaggio per ogni articolo che ne dà diritto: 1 × {name}",
           "variables": ["name"]
         },
         {
@@ -2798,6 +2805,20 @@
           "en": "{count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day.",
           "it": "{count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.",
           "variables": ["count", "day", "items", "next"]
+        },
+        {
+          "key": "commandTerms.itemNotToday",
+          "fr": "{items} ne se commande pas pour aujourd’hui : possible à partir de {next}. Retirez-le du panier pour garder aujourd’hui.",
+          "en": "{items} cannot be ordered for today: available from {next}. Remove it from your basket to keep today.",
+          "it": "{items} non si ordina per oggi: possibile da {next}. Toglietelo dal carrello per mantenere oggi.",
+          "variables": ["items", "next"]
+        },
+        {
+          "key": "commandTerms.itemsNotToday",
+          "fr": "{items} ne se commandent pas pour aujourd’hui : possibles à partir de {next}. Retirez-les du panier pour garder aujourd’hui.",
+          "en": "{items} cannot be ordered for today: available from {next}. Remove them from your basket to keep today.",
+          "it": "{items} non si ordinano per oggi: possibili da {next}. Toglieteli dal carrello per mantenere oggi.",
+          "variables": ["items", "next"]
         },
         {
           "key": "commandTerms.outsideOperation",

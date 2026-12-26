@@ -77,6 +77,12 @@ export interface DeliveryNoteLineState {
   readonly optionChoices?: readonly DeliveryNoteLineOption[];
   /** Le geste commercial qui fait son prix unitaire. Absent : le prix de la commande. */
   readonly gesture?: DeliveryNoteLineGesture;
+  /**
+   * Offerte par une offre cadeau. Un article payé et offert a deux lignes, que cette
+   * marque seule distingue. Absent : écrite avant la marque, on ne sait pas — ce n'est
+   * pas « payée ».
+   */
+  readonly gift?: boolean;
 }
 
 /** Une ligne telle que la commande la donne : l'éligibilité y est toujours connue. */
@@ -95,6 +101,11 @@ export function sameLineGesture(
     a?.chainUnitMillicents === b?.chainUnitMillicents &&
     a?.reasonCode === b?.reasonCode
   );
+}
+
+/** La même nature, payée ou offerte ? Une ligne d'avant la marque ne contredit personne. */
+export function sameGiftMark(a: boolean | undefined, b: boolean | undefined): boolean {
+  return a === undefined || b === undefined || a === b;
 }
 
 /** Une ligne valide — immuable, auto-validée. */
@@ -165,6 +176,9 @@ function refusalOf(line: DeliveryNoteLineState): string | null {
   const integral = (value: number): boolean => Number.isSafeInteger(value);
   if (!amounts.every(integral) || !optional.every((v) => v === null || integral(v))) {
     return "montant non entier";
+  }
+  if (line.gift === true && (line.unitPriceMillicents !== 0 || line.lineTotalCents !== 0)) {
+    return "une ligne offerte vaut 0 €";
   }
   return null;
 }

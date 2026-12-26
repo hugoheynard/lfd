@@ -28,6 +28,7 @@ import {
   type ReviewRowInput,
 } from '../delivered-review-input';
 import { offerKept } from '../delivered-review-gestures';
+import { shareLabelOf, type ReplacementShare } from '../replacement-shares';
 import { SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
 import {
   amountTone,
@@ -70,7 +71,8 @@ const CLOSED: ReplacementInput = {
  * lu sur le serveur, qui le déduit de « Parti » — et à quel prix facturer
  * les remplaçants ; le détail chiffré ; « Ce n'était pas
  * un remplacement ». Laissés au client, les originaux peuvent être offerts :
- * le bouton ajoute un geste « offert » à la ligne. Les montants des cartes et du détail sont ceux de
+ * le bouton ajoute un geste « offert » à la ligne. Ce qui remplace un article offert est
+ * offert : le bloc le dit, et ne demande aucun prix quand rien ne se paie. Les montants des cartes et du détail sont ceux de
  * l'aperçu serveur.
  */
 @Component({
@@ -95,6 +97,8 @@ export class DeliveredReviewReplacement {
   readonly article = input.required<HandedOverArticle>();
   readonly row = input.required<ReviewRowInput>();
   readonly figures = input<DeliveredReviewNoteLineFiguresView | null>(null);
+  /** La part offerte du remplaçant, lue à l'aperçu ; `null` : tout se facture. */
+  readonly share = input<ReplacementShare | null>(null);
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
   readonly disabled = input(false);
   /** Le refus de l'aperçu, redit ici à côté de la saisie à corriger. */
@@ -147,10 +151,20 @@ export class DeliveredReviewReplacement {
   protected readonly keptQuestion = computed(
     () => `Les ${this.originals()} commandés sont-ils chez le client ?`,
   );
-  protected readonly priceQuestion = computed(
-    () =>
-      `À quel prix facturer les ${quantityOf(this.replacement().replacementQuantity ?? 0, this.replacementName())} ?`,
+  protected readonly priceQuestion = computed(() =>
+    this.share() === null
+      ? `À quel prix facturer les ${quantityOf(this.replacement().replacementQuantity ?? 0, this.replacementName())} ?`
+      : 'À quel prix facturer la part payée ?',
   );
+  /** « 1 payé, 2 offerts : … » ; `null` quand le remplaçant n'a rien d'offert. */
+  protected readonly shareSentence = computed(() => {
+    const share = this.share();
+    return share === null
+      ? null
+      : `${shareLabelOf(share)} : ce qui remplace un article offert est offert.`;
+  });
+  /** Un remplaçant tout offert n'a pas de prix à choisir. */
+  protected readonly asksPrice = computed(() => this.share()?.paid !== 0);
   private readonly prices = computed(() => this.figures()?.replacement ?? null);
   protected readonly asOrderedTitle = computed(() => {
     const prices = this.prices();
@@ -175,7 +189,7 @@ export class DeliveredReviewReplacement {
       return [];
     }
     return figures.ledger.flatMap((entry) => {
-      const label = ledgerEntryLabel(entry, figures);
+      const label = ledgerEntryLabel(entry, figures, this.share());
       return label === null
         ? []
         : [{ label, amount: effectLabel(entry.amountCents), tone: amountTone(entry.amountCents) }];
@@ -227,7 +241,8 @@ export class DeliveredReviewReplacement {
 
   /** Les articles laissés au client deviennent un geste « offert » sur la ligne (Q4 du plan). */
   protected offerKept(): void {
-    this.rowChange.emit(offerKept);
+    const gifted = this.figures()?.offeredQuantity ?? this.article().handedOverOffered ?? 0;
+    this.rowChange.emit((row) => offerKept(row, gifted));
   }
 
   protected close(): void {

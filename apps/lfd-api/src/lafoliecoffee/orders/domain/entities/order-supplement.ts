@@ -2,6 +2,7 @@ import type { OrderFulfillment as AgreedFulfillment } from "@lfd/contracts";
 
 import type { BudgetCommitment } from "../value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
+import type { OrderGiftLine } from "../value-objects/gift-line.js";
 import type { OrderOfferReason } from "../value-objects/order-offer.js";
 import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
@@ -41,6 +42,11 @@ export interface SupplementOrigin {
    * prévenir.
    */
   readonly offer?: OrderOfferReason;
+  /**
+   * L'offre du cadeau de l'origine, sous l'une ou l'autre forme ; absente sans cadeau.
+   * Le remplaçant d'une pièce offerte s'écrit sous elle.
+   */
+  readonly giftOfferId?: string;
 }
 
 /** Ce que le complément tient de son geste : qui l'a constaté, et le panier chiffré. */
@@ -49,6 +55,11 @@ export interface SupplementDraftInput {
   readonly placedByStaffId: string;
   /** Le panier chargé au jour de la passation de l'origine (`PricingContext.loadAsPlacedOn`). */
   readonly pricing: OrderPricingRequest;
+  /**
+   * Ce qui remplace des pièces offertes : le cadeau du complément, sans prix. Il ne
+   * prend pas de place à l'offre. Absent : tout se facture.
+   */
+  readonly gift?: OrderGiftLine;
 }
 
 /**
@@ -81,5 +92,6 @@ export function supplementDraftOf(
     salesTerms: origin.salesTerms,
     locale: null,
     pricing: input.pricing,
+    gift: input.gift ?? null,
   };
 }

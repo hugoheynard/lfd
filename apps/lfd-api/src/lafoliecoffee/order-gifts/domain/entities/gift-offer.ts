@@ -107,24 +107,19 @@ export class GiftOffer {
     return this.isRunning(at) && reaches(this.terms.audience, clientele);
   }
 
-  /** Les clientèles que l'offre atteint. */
-  clienteles(): readonly OrderClientele[] {
-    return (["pro", "public"] as const).filter((one) => reaches(this.terms.audience, one));
-  }
-
   /**
    * **Ce que ce panier recevrait** : la règle, ramenée à ce qui reste du maximum.
    * `0` quand il n'a aucun article éligible, ou que l'offre est épuisée.
    *
-   * Un panier qui porte déjà l'article offert ne reçoit rien : une commande n'a
-   * qu'une ligne par article.
+   * Le panier peut porter l'article offert, payé : il n'en ouvre pas le droit
+   * (`eligibleSkusOf`), et ne le ferme pas.
    */
   quantityFor(
     lines: readonly CountedLine[],
     eligible: readonly string[],
     engaged: GiftEngagement,
   ): number {
-    if (engaged.orders >= this.terms.orderLimit || lines.some((l) => l.sku === this.itemSku)) {
+    if (engaged.orders >= this.terms.orderLimit) {
       return 0;
     }
     const wanted = giftsFor(this.terms.rule, eligiblePiecesIn(lines, eligible));

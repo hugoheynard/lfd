@@ -3,6 +3,7 @@ import type { SaleUnit } from "@lfd/money";
 import type { SupplementDraftInput } from "../../../orders/domain/entities/order-supplement.js";
 import type { SupplementSubstitutionPair } from "../../../orders/supplement/domain/entities/supplement-link.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+import { departedOf, replacedOfferedOf, takenFrom } from "./offered-share.js";
 import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note.js";
 import {
   SubstitutionPairsMisalignedError,
@@ -30,6 +31,11 @@ export interface ReplacedArticle {
   readonly quantity: number;
   readonly saleUnit: SaleUnit;
   readonly vatRate: number;
+  /**
+   * Les pièces remplacées qui étaient offertes : les payées sont remplacées d'abord, et
+   * toutes le sont d'un article seulement offert. Absent : aucune.
+   */
+  readonly offered?: number;
 }
 
 /** Une ligne saisie : l'article remplacé, et le SKU de son remplaçant. */
@@ -73,13 +79,13 @@ export function substitutionDepartingOf(
   readonly lines: readonly SubstitutedLine[];
 } {
   const noteLines = note.toState().lines;
-  const onNote = (sku: string): number =>
-    noteLines.filter((line) => line.sku === sku).reduce((sum, line) => sum + line.quantity, 0);
+  const departed = new Map(departedOf(noteLines).map((line) => [line.sku, line]));
+  const onNote = (sku: string): DepartingQuantity => departed.get(sku) ?? { sku, quantity: 0 };
   const asked = new Map<string, number>();
   const judged = lines.map(({ replaced: request, replacementSku }): SubstitutedLine => {
     const line = noteLines.find((candidate) => candidate.sku === request.sku);
     const cited = lines.filter((other) => other.replaced.sku === request.sku).length;
-    const available = onNote(request.sku);
+    const available = onNote(request.sku).quantity;
     if (line === undefined || cited > 1 || available < request.quantity) {
       throw new SubstitutionRefusedError(order.orderNumber, {
         kind: "replaced_not_on_note",
@@ -96,12 +102,13 @@ export function substitutionDepartingOf(
       quantity: request.quantity,
       saleUnit: line.saleUnit,
       vatRate: line.vatRate,
+      ...replacedOfferedOf(order.lines, onNote(request.sku), request.quantity),
     };
     return { replaced, replacementSku };
   });
   const skus = [...new Set(order.lines.map((ordered) => ordered.sku))];
   return {
-    departing: skus.map((sku) => ({ sku, quantity: onNote(sku) - (asked.get(sku) ?? 0) })),
+    departing: skus.map((sku) => takenFrom(onNote(sku), asked.get(sku) ?? 0)),
     lines: judged,
   };
 }
@@ -130,12 +137,16 @@ export function ensureDistinctReplacements(
  * Chaque remplaçant a le taux de SON remplacé, et aucun n'est un article
  * remplacé. Le complément est apparié ligne à ligne par son SKU.
  *
+ * Un remplaçant tout offert (absent de `billed`) garde son propre taux : rien n'y est
+ * taxé, et aucun prix ne se ramène à celui du remplacé.
+ *
  * @throws {SubstitutionRefusedError} `same_article`, `vat_rate_differs`, `replacement_twice`.
  */
 export function ensureReplacementsFit(
   reference: string,
   lines: readonly SubstitutedLine[],
   draft: SupplementDraftInput,
+  billed: SupplementDraftInput = draft,
 ): void {
   const priced = draft.pricing.context.lines;
   ensureDistinctReplacements(
@@ -144,15 +155,21 @@ export function ensureReplacementsFit(
     (sku) => priced.find((line) => line.sku === sku)?.productName ?? sku,
   );
   for (const line of priced) {
-    ensureLineFits(reference, lines, line);
+    ensureLineFits(reference, lines, line, isBilled(billed, line.sku));
   }
 }
 
-/** Une ligne du complément : pas un article remplacé, et au taux de son remplacé. */
+/** Le complément facture-t-il cet article ? Un remplaçant tout offert n'y a pas de ligne. */
+export function isBilled(draft: SupplementDraftInput, sku: string): boolean {
+  return draft.pricing.context.lines.some((line) => line.sku === sku);
+}
+
+/** Une ligne du complément : pas un article remplacé, et facturée, au taux de son remplacé. */
 function ensureLineFits(
   reference: string,
   lines: readonly SubstitutedLine[],
   priced: SupplementDraftInput["pricing"]["context"]["lines"][number],
+  billed: boolean,
 ): void {
   const twin = lines.find((line) => line.replaced.sku === priced.sku);
   if (twin !== undefined) {
@@ -162,7 +179,7 @@ function ensureLineFits(
     });
   }
   const own = lines.find((line) => line.replacementSku === priced.sku);
-  if (own !== undefined && priced.vatRate !== own.replaced.vatRate) {
+  if (billed && own !== undefined && priced.vatRate !== own.replaced.vatRate) {
     throw new SubstitutionRefusedError(reference, {
       kind: "vat_rate_differs",
       replaced: own.replaced.productName,

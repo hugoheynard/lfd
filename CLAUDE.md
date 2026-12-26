@@ -1128,6 +1128,10 @@ documentation : un plan fini devient une doc d'état au présent.
   2026-12-05). Avant de pousser `dev` : le pre-push juge les portes, les
   typechecks et les tests que le diff touche. Un push qui embarque les commits
   d'une autre session en cours se signale à Hugo avant de partir.
+- **Un hotfix se reprend dans `dev`** (décidé par Hugo le 2026-12-26) :
+  `pnpm tool hotfix` déploie sans CI, puis la promotion de `dev` est refusée tant
+  qu'un commit portant `Hotfix-Repris: <sujet>` et un test n'y est pas. Il ne
+  bloque jamais un autre hotfix ([`documentation/ops/hotfix.md`](documentation/ops/hotfix.md)).
 - Lint sur les fichiers modifiés **avant** de committer.
 
 ---
@@ -1294,7 +1298,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 102 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 103 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>

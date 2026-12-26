@@ -52,6 +52,9 @@ describe('delivered-adjustment-wording', () => {
     expect(quantityFieldLabel('Croissant', 'piece')).toBe('Croissant');
     expect(quantityFieldLabel('Saumon fumé', 'weight')).toBe('Saumon fumé, en grammes');
     expect(deliveredFieldHint(5, 4, 'piece')).toBe('Commandé : 5 — sur le bon remis : 4');
+    expect(deliveredFieldHint(5, 4, 'piece', 3)).toBe(
+      'Commandé : 5 dont 3 offerts — sur le bon remis : 4',
+    );
     expect(deliveredFieldHint(500, 250, 'weight')).toContain('250 g');
   });
 

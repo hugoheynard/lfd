@@ -2,6 +2,8 @@ import type { PaymentStatus } from "@lfd/contracts";
 
 import type { ProductionLineOption } from "../../../../../production/channels/commerce/index.js";
 import type { RevisionChange } from "../entities/order-revision.js";
+import { preparedLinesOf } from "../../../domain/services/prepared-lines.js";
+import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import { productionOptionsOf } from "../../../domain/services/production-line-options.js";
 import type { OrderLineOptionChoice } from "../../../domain/value-objects/order-line-options.js";
 import { isOfferRegime, settlementRegimeOf } from "../../../domain/services/settlement-regime.js";
@@ -51,30 +53,41 @@ export function quantitiesAfterArrestAllowed(
   );
 }
 
+/** Une ligne de la composition révisée. */
+interface RevisedLine {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly optionChoices: readonly OrderLineOptionChoice[];
+}
+
 /** Ce que la règle lit d'une révision : ses changements et sa composition (un `OrderRevisionToSave`). */
 export interface QuantitiesRevision {
   readonly changes: readonly RevisionChange[];
   readonly state: {
-    readonly lines: readonly {
-      readonly sku: string;
-      readonly quantity: number;
-      readonly optionChoices: readonly OrderLineOptionChoice[];
-    }[];
+    readonly lines: readonly RevisedLine[];
+    /** Le cadeau rangé à part ; absent : aucun, ou une ligne de `lines`. */
+    readonly gift?: Pick<OrderGiftLine, "sku" | "quantity">;
   };
 }
 
 /**
  * La révision ne change QUE des quantités : le seul changement est `lines`,
  * mêmes articles, chacun au moins 1. La clé (jour, commande, article) du
- * colisage ne bouge donc jamais (§ 7, B1).
+ * colisage ne bouge donc jamais (§ 7, B1). Le cadeau rangé à part suit la même
+ * règle : il ne peut ni apparaître ni disparaître.
  *
  * @param previous les lignes de la commande avant la révision.
+ * @param previousGift son cadeau rangé à part, s'il y en a un.
  */
 export function isQuantitiesOnly(
   previous: readonly { readonly sku: string }[],
   revision: QuantitiesRevision,
+  previousGift?: { readonly sku: string },
 ): boolean {
-  if (!revision.changes.every((change) => change === "lines")) {
+  if (
+    !revision.changes.every((change) => change === "lines") ||
+    previousGift?.sku !== revision.state.gift?.sku
+  ) {
     return false;
   }
   const before = new Set(previous.map((line) => line.sku));
@@ -88,12 +101,15 @@ export function isQuantitiesOnly(
 
 /**
  * La composition révisée, telle que les ateliers la reçoivent : un article,
- * son dû, et ses options à jour. Changer les options d'une commande inscrite
+ * son dû, cadeau compris (`preparedLinesOf`), et ses options à jour. Changer les options d'une commande inscrite
  * est permis comme changer une quantité (décision du 2026-11-27,
  * `plan-options-de-commande.md`, § 4) : elles prennent ce même chemin.
  */
 export function revisedQuantitiesOf(revision: QuantitiesRevision): readonly RevisedWorkshopLine[] {
-  return revision.state.lines.map((line) => ({
+  const { lines, gift } = revision.state;
+  const offered: RevisedLine | null =
+    gift === undefined ? null : { sku: gift.sku, quantity: gift.quantity, optionChoices: [] };
+  return preparedLinesOf(lines, offered).map((line) => ({
     sku: line.sku,
     quantity: line.quantity,
     options: productionOptionsOf(line.optionChoices),

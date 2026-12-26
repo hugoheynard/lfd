@@ -10,6 +10,7 @@ import {
   type SupervisedShortfallLine,
 } from "../domain/ports/day-supervision.reader.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesByOrder } from "./prepared-lines.query.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { settlementWhere } from "./plan-filter.js";
@@ -93,23 +94,21 @@ export class PrismaDaySupervisionReader extends DaySupervisionReader {
   private async productNames(
     orderIds: readonly string[],
   ): Promise<ReadonlyMap<string, ReadonlyMap<string, NamedArticle>>> {
-    if (orderIds.length === 0) {
-      return new Map();
-    }
-    const lines = await this.prisma.orderLine.findMany({
-      where: { orderId: { in: [...orderIds] } },
-      select: { orderId: true, sku: true, productNameSnapshot: true, saleUnit: true },
-    });
-    const byOrder = new Map<string, Map<string, NamedArticle>>();
-    for (const line of lines) {
-      const names = byOrder.get(line.orderId) ?? new Map<string, NamedArticle>();
-      names.set(line.sku, {
-        name: line.productNameSnapshot,
-        saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
-      });
-      byOrder.set(line.orderId, names);
-    }
-    return byOrder;
+    const prepared = await preparedLinesByOrder(this.prisma, orderIds);
+    return new Map(
+      [...prepared].map(([orderId, lines]) => [
+        orderId,
+        new Map(
+          lines.map((line) => [
+            line.sku,
+            {
+              name: line.productNameSnapshot,
+              saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
+            },
+          ]),
+        ),
+      ]),
+    );
   }
 
   countUndated(): Promise<number> {

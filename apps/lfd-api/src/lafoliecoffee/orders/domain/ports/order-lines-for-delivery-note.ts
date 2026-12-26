@@ -19,6 +19,11 @@ export interface DeliveryNoteOrderLine {
   readonly pickupDiscountEligible: boolean;
   /** Les options figées de la ligne (« dont 2 tranchés ») ; absent ou `[]` = aucune. */
   readonly optionChoices?: readonly OrderLineOptionChoice[];
+  /**
+   * Offerte par une offre cadeau. Un article payé ET offert a deux lignes ; elles
+   * ne s'additionnent jamais.
+   */
+  readonly gift?: boolean;
 }
 
 /** Une valeur JSON écrite sur la commande, transmise sans être lue. */

@@ -2,6 +2,7 @@ import type { AdminOrderEstimatePayload, AdminPlaceOrderPayload } from "@lfd/con
 
 import type { PromotionBuyerKind } from "../../../promotions/domain/promotion-targeting.js";
 import type { DraftPolicy } from "../../application/services/order-drafting.service.js";
+import type { OrderGiftLine } from "../../domain/value-objects/gift-line.js";
 import type { RevisedFrom } from "../../revision/application/services/revised-line-pricing.js";
 import type { Backorder } from "../domain/entities/backorder.js";
 import {
@@ -18,6 +19,7 @@ import {
   backorderOptionChoicesOf,
   type OriginOptionedLine,
 } from "../domain/services/backorder-option-choices.js";
+import { sharedRemainderOf } from "../domain/services/backorder-gift-share.js";
 import { backorderReplayOf } from "../domain/services/backorder-replay.js";
 
 /**
@@ -133,12 +135,16 @@ export function backorderPricingFrom(
  * grammes au poids), son unité, et les options de la ligne d'origine
  * plafonnées à ce qui reste (`backorderOptionChoicesOf`). Une ligne sans
  * option n'écrit pas le champ : l'intention d'avant les options est la même.
+ *
+ * `gift` : le cadeau que l'origine range à part. Sa part du reste n'est pas une
+ * demande du client ; `backorderReplayOf` la porte.
  */
 export function backorderLinesOf(
-  backorder: Backorder,
+  backorder: Pick<Backorder, "lines">,
   origin: readonly OriginOptionedLine[],
+  gift?: OrderGiftLine,
 ): readonly BackorderEntryLine[] {
-  return backorder.lines.map((line) => {
+  return sharedRemainderOf(backorder.lines, gift ?? null).paid.map((line) => {
     const optionChoices = backorderOptionChoicesOf(origin, line);
     return {
       sku: line.sku,
@@ -166,10 +172,11 @@ export function backorderEntryOf<T extends object>(
   companyId: string,
   body: T,
   origin: readonly OriginOptionedLine[],
+  gift?: OrderGiftLine,
 ): T & Pick<AdminPlaceOrderPayload & AdminOrderEstimatePayload, "companyId" | "lines"> {
   return {
     ...body,
     companyId,
-    lines: [...backorderLinesOf(backorder, origin)],
+    lines: [...backorderLinesOf(backorder, origin, gift)],
   };
 }

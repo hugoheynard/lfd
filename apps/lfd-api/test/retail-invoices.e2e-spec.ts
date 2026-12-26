@@ -21,6 +21,7 @@ import { OneOffBuyerSearch } from "../src/lafoliecoffee/accounting/manual-invoic
 import { ConvertLoyaltyPointsCommand } from "../src/lafoliecoffee/loyalty/application/commands/convert-loyalty-points.command.js";
 import { CardRefunds } from "../src/payment/channels/requests/index.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";
+import { StaffAccessResolver } from "../src/platform/auth/staff-access.resolver.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
@@ -581,6 +582,9 @@ describe("qui la lit", () => {
       where: { auth0Id: STAFF },
       data: { role: "communication" },
     });
+    // Écrit en base sans passer par le geste du back-office, qui oublie les accès gardés :
+    // la notification de la base peut arriver après la première requête.
+    ctx.app.get(StaffAccessResolver).forgetAll();
     await staff().get(route(order.id)).expect(403);
     await establish(order.id).expect(403);
     await staff()

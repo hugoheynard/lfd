@@ -2,6 +2,7 @@ import type { InvoiceVatBreakdown } from "@lfd/money";
 
 import type { InvoiceDocumentLine } from "../../../../invoicing/channels/documents/index.js";
 import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
+import { GIFT_LINE_LABEL } from "./invoice-gift-line.js";
 import {
   substitutionCeilingCentsOf,
   substitutionLineNote,
@@ -20,20 +21,27 @@ import {
  *   (BT-148 brut, motifs = les noms des promotions) ;
  * - le complément d'un remplacement devient un groupe, la phrase imprimée
  *   sous sa dernière ligne et la note BT-127 de chacune — le montant de la
- *   remise de plafond LU dans la ventilation figée, jamais recalculé.
+ *   remise de plafond LU dans la ventilation figée, jamais recalculé ;
+ * - un cadeau dont la valeur n'a pas été enregistrée dit « Offert » en note :
+ *   sans prix brut, il n'y a pas de remise à écrire.
  *
  * Pur. Le devis de période l'appelle aussi : il imprime ses lignes par le
  * même tableau que la facture qu'il annonce.
  */
 export function invoiceDocumentLinesOf(
-  lines: readonly InvoiceLineInput[],
+  lines: readonly BilledLineInput[],
   vat: Pick<InvoiceVatBreakdown, "categories">,
 ): InvoiceDocumentLine[] {
   return lines.map((line) => documentLineOf(line, vat));
 }
 
+/** Une ligne à composer, et si elle est le cadeau d'une commande. */
+export interface BilledLineInput extends InvoiceLineInput {
+  readonly gift?: true;
+}
+
 function documentLineOf(
-  line: InvoiceLineInput,
+  line: BilledLineInput,
   vat: Pick<InvoiceVatBreakdown, "categories">,
 ): InvoiceDocumentLine {
   const { priceDiscount, substitution } = line;
@@ -56,6 +64,7 @@ function documentLineOf(
           grossUnitPriceMillicents: priceDiscount.grossUnitPriceMillicents,
           allowanceReasons: [...priceDiscount.labels],
         }),
+    ...(line.gift === true && priceDiscount === undefined ? { note: GIFT_LINE_LABEL } : {}),
     ...(substitution === undefined
       ? {}
       : {

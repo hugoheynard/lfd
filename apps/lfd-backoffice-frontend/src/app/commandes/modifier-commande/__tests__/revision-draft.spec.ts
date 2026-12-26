@@ -42,6 +42,21 @@ const pickups = (): readonly Pick<PickupAddressView, 'id' | 'ligne1' | 'codePost
 const book = (): readonly Pick<DeliveryAddressView, 'id' | 'ligne1' | 'codePostal'>[] => [BOOK];
 
 describe('la commande passée, remise dans la forme de la saisie', () => {
+  it('écarte la ligne offerte, même du même article qu’une ligne payée', () => {
+    const paid = {
+      sku: 'CID',
+      productName: 'Cidre doux',
+      unitPriceMillicents: 667_000,
+      quantity: 2,
+      saleUnit: 'piece' as const,
+    };
+    const offered = { ...paid, unitPriceMillicents: 0, quantity: 3, gift: true as const };
+    expect(revisionCartOf({ lines: [paid, offered] })).toEqual([
+      { sku: 'CID', name: 'Cidre doux', unitPriceMillicents: 667_000, quantity: 2 },
+    ]);
+    expect(revisionCartOf({ lines: [offered] })).toEqual([]);
+  });
+
   it('garde les lignes à leur prix figé', () => {
     const lines = revisionCartOf({
       lines: [

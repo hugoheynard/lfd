@@ -29,6 +29,12 @@ export interface ShelfStockTodayLineView {
  */
 export type ShelfStockTodayView = readonly ShelfStockTodayLineView[];
 
+/**
+ * Ce que la route rend : le reste, ou `null` quand aujourd'hui se vend à cet
+ * appelant SANS vérifier le stock reçu, rien ne bornant alors ses quantités.
+ */
+export type ShelfStockTodayAnswer = ShelfStockTodayView | null;
+
 /** Borne d'un identifiant de point dans une URL — un ULID en fait 26. */
 const PICKUP_ADDRESS_ID_MAX = 64;
 

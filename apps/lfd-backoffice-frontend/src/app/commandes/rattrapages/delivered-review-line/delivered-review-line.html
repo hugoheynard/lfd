@@ -5,7 +5,12 @@
       <span class="drl-unit">{{ unitLabel() }}</span>
     }
   </div>
-  <span class="drl-ordered drl-col-ordered">{{ article().ordered }}</span>
+  <div class="drl-ordered drl-col-ordered" data-review-ordered>
+    {{ article().ordered }}
+    @if (orderedOffered(); as share) {
+      <span class="drl-replaced" data-review-ordered-offered>{{ share }}</span>
+    }
+  </div>
   <div class="drl-parti">
     <fold-number-input
       class="drl-stepper"
@@ -23,6 +28,9 @@
       (valueChange)="setDelivered($event)"
       data-review-delivered
     />
+    @if (departedOffered(); as share) {
+      <span class="drl-replaced" data-review-departed-offered>{{ share }}</span>
+    }
     @if (broughtBack() !== null) {
       <span class="drl-replaced" data-review-brought-back>livré rendu</span>
     }
@@ -107,6 +115,7 @@
       [article]="article()"
       [row]="row()"
       [figures]="figures()"
+      [share]="share()"
       [catalog]="catalog()"
       [disabled]="disabled()"
       [refusal]="refusal()"

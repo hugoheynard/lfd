@@ -132,16 +132,23 @@ export function frozenDiscountAmountsOf(
 export interface CoverableLine {
   readonly sku: string;
   readonly pickupDiscountEligible: boolean;
+  /** Offerte par une offre cadeau : aucune remise ne la couvre. */
+  readonly gift?: boolean;
 }
 
-/** Les indices des lignes que la remise couvre, dans l'ordre des lignes. */
+/**
+ * Les indices des lignes que la remise couvre, dans l'ordre des lignes. Un article
+ * payé et offert n'y est couvert que pour sa part payée.
+ */
 export function coveredLinesOf(
   discount: FrozenBasketDiscount,
   lines: readonly CoverableLine[],
 ): readonly number[] {
   const skus = discount.coveredSkus === null ? null : new Set(discount.coveredSkus);
   return lines.flatMap((line, index) =>
-    (skus === null ? line.pickupDiscountEligible : skus.has(line.sku)) ? [index] : [],
+    line.gift !== true && (skus === null ? line.pickupDiscountEligible : skus.has(line.sku))
+      ? [index]
+      : [],
   );
 }
 

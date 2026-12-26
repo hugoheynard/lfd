@@ -79,7 +79,11 @@ import {
 } from "../../cancellation/domain/services/customer-cancellation-window.js";
 import { offerMarkOf, settlementRegimeOf } from "../services/settlement-regime.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
-import { giftSnapshotOf, type OrderGiftLine } from "../value-objects/gift-line.js";
+import {
+  ensureGiftQuantity,
+  giftSnapshotOf,
+  type OrderGiftLine,
+} from "../value-objects/gift-line.js";
 import { GiftArticleAlreadyOrderedError } from "../errors/order-gift-errors.js";
 import {
   budgetCommitmentFor,
@@ -241,8 +245,8 @@ export class Order {
    * au présent ; l'agrégat chiffre lui-même le panier chargé au jour de la
    * passation de l'origine. Puis les invariants du complément : le port offert
    * (aucun port facturé), le règlement différé, l'engagement budgétaire de
-   * l'origine, et un total strictement positif — à zéro, le régime serait
-   * « sans montant », jamais « au compte ».
+   * l'origine, et un total strictement positif — sauf quand il ne porte qu'un cadeau
+   * (`plan-une-seule-bouteille.md`) : une commande à zéro, au compte comme son origine.
    *
    * @throws {SupplementWithoutStaffError} @throws {SupplementWithoutDayError}
    * @throws {OfferedDeliveryChargedError} le panier facture un port.
@@ -253,7 +257,7 @@ export class Order {
     // Le complément d'un bon au compte est au compte, comme son origine.
     order.intendSettlement("account");
     order.deferPayment();
-    if (order.totalCents <= 0) {
+    if (order.totalCents <= 0 && !order.carriesOnlyGift) {
       throw new SupplementNothingToBillError();
     }
     return order;
@@ -281,10 +285,15 @@ export class Order {
   ): Order {
     const order = Order.composeSupplement({ ...supplementDraftOf(input, origin), offer }, origin);
     order.deferPayment();
-    if ((order.offerValue?.value.totalCents ?? 0) <= 0) {
+    if ((order.offerValue?.value.totalCents ?? 0) <= 0 && !order.carriesOnlyGift) {
       throw new OfferedSupplementWithoutValueError();
     }
     return order;
+  }
+
+  /** Rien de payé, un cadeau seul : il n'y a rien à facturer, et c'est ce qu'elle dit. */
+  private get carriesOnlyGift(): boolean {
+    return this.giftValue !== null && this.drafted.lines.length === 0;
   }
 
   /** La composition commune des deux compléments, jusqu'au port offert compris. */
@@ -554,6 +563,7 @@ export class Order {
   get shelfClaim(): ShelfClaim | null {
     return shelfClaimOf(
       {
+        companyId: this.companyId,
         supply: this.supplyMark.supply,
         shelfSiteId: this.supplyMark.shelfSiteId,
         requestedDeliveryDate: this.requestedDeliveryDate,
@@ -645,10 +655,18 @@ export class Order {
    * commande composée : les gardes et les montants ont jugé ce que le client a
    * demandé, et rien de ce qu'il paie ne bouge.
    *
-   * @throws {GiftArticleAlreadyOrderedError} l'article est déjà commandé.
+   * Rangée à part, elle peut offrir un article que le client paie aussi, à la pièce
+   * (`plan-une-seule-bouteille.md`, § 3). Rangée parmi les lignes, jamais : une
+   * commande n'y a qu'une ligne par article.
+   *
+   * @throws {InvalidOrderLineError} une quantité qui n'est pas un entier positif.
+   * @throws {GiftArticleAlreadyOrderedError} l'article est commandé, et le cadeau ne
+   *   peut pas s'y ajouter.
    */
   addGift(gift: OrderGiftLine): void {
-    if (this.drafted.lines.some((line) => line.sku === gift.sku)) {
+    ensureGiftQuantity(gift);
+    const ordered = this.drafted.lines.find((line) => line.sku === gift.sku);
+    if (ordered !== undefined && (gift.apart !== true || ordered.saleUnit === "weight")) {
       throw new GiftArticleAlreadyOrderedError(gift.sku);
     }
     this.giftValue = gift;
@@ -862,13 +880,23 @@ export class Order {
       stripePaymentIntentId: this.payment.intentId,
       salesTerms: this.salesTerms,
       locale: this.locale?.code ?? null,
-      // La ligne offerte en DERNIER : les couvertures de remise citent les
-      // lignes chiffrées par leur rang.
-      lines: [
-        ...this.drafted.lines.map((line) => line.toSnapshot()),
-        ...(this.giftValue === null ? [] : [giftSnapshotOf(this.giftValue, this.clientele)]),
-      ],
+      ...this.writtenLines(),
     };
+  }
+
+  /**
+   * Les lignes et le cadeau, chacun où il s'écrit. Parmi les lignes, l'offerte est
+   * en DERNIER : les couvertures de remise citent les lignes chiffrées par leur rang.
+   */
+  private writtenLines(): Pick<OrderToPlace, "lines" | "gift"> {
+    const gift = this.giftValue;
+    const lines = this.drafted.lines.map((line) => line.toSnapshot());
+    if (gift === null) {
+      return { lines };
+    }
+    return gift.apart === true
+      ? { lines, gift }
+      : { lines: [...lines, giftSnapshotOf(gift, this.clientele)] };
   }
 }
 

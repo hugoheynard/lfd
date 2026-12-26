@@ -25,6 +25,7 @@ export class SettingsSameDayOrderReader extends SameDayOrderReader {
       sameDayProOnline: current.sameDayProOnline,
       sameDayProWithoutCredit: current.sameDayProWithoutCredit,
       shelfHoldMinutes: current.shelfHoldMinutes,
+      sameDayPublicSelection: current.sameDayPublicSelection ?? null,
     };
   }
 }

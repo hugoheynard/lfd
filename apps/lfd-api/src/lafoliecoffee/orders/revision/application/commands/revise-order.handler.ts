@@ -180,7 +180,7 @@ function ensureWithinScope(
   revision: OrderRevisionToSave,
   scope: RevisionScope,
 ): void {
-  if (scope === "quantities" && !isQuantitiesOnly(order.lines, revision)) {
+  if (scope === "quantities" && !isQuantitiesOnly(order.lines, revision, order.gift)) {
     throw new QuantitiesOnlyAfterArrestError(order.orderId);
   }
 }

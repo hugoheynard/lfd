@@ -94,16 +94,28 @@ export function windowPhrase(offer: Pick<GiftOfferView, 'startsAt' | 'endsAt'>):
     : `Du ${start} au ${formatInstant(offer.endsAt)}`;
 }
 
-/** Pourquoi l'article et la règle sont figés ; `null` tant qu'aucune commande n'a l'offre. */
-export function frozenReason(tally: Pick<GiftOfferTally, 'engagedOrders'>): string | null {
+/**
+ * Pourquoi l'article et la règle sont figés, et quoi faire à la place ; `null` tant
+ * qu'aucune commande n'a l'offre. Le reste annoncé est celui du serveur.
+ */
+export function frozenReason(
+  tally: Pick<GiftOfferTally, 'engagedOrders' | 'remainingOrders'>,
+): string | null {
   if (tally.engagedOrders === 0) {
     return null;
   }
   const who = counted(tally.engagedOrders, 'commande porte', 'commandes portent');
   return (
     `${who} déjà ce cadeau : l'article et la règle ne changent plus. ` +
-    'Pour en changer, archivez cette offre et créez-en une autre.'
+    `Pour en changer, mettez cette offre en pause, puis créez une nouvelle offre${restPhrase(tally.remainingOrders)}.`
   );
+}
+
+/** « , avec le reste pour nombre de commandes : 363 » ; rien quand il n'en reste pas. */
+function restPhrase(remaining: number): string {
+  return remaining > 0
+    ? `, avec le reste pour nombre de commandes : ${COUNT.format(remaining)}`
+    : '';
 }
 
 /**

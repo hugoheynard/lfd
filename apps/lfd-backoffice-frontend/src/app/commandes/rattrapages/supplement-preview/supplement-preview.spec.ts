@@ -14,8 +14,11 @@ import { SupplementPreview } from './supplement-preview';
  * plafond, et les deux totaux. Des instants seulement affichés : aucun n'est
  * comparé à l'horloge.
  */
-function render(discountCents: number, ceilingCents: number): HTMLElement {
-  const preview = possibleSupplement();
+function render(
+  discountCents: number,
+  ceilingCents: number,
+  preview = possibleSupplement(),
+): HTMLElement {
   if (preview.kind !== 'possible') {
     throw new Error('aperçu attendu');
   }
@@ -51,6 +54,38 @@ describe('SupplementPreview', () => {
     );
     expect(page.querySelector('[data-supplement-discount]')).toBeNull();
     expect(page.querySelector('[data-supplement-ceiling]')).toBeNull();
+  });
+
+  it('1 payé, 2 offerts : deux lignes du même article, l’offerte marquée', () => {
+    const line = {
+      sku: 'JUS-1',
+      productName: 'Jus de pomme',
+      saleUnit: 'piece',
+      quantity: 1,
+      unitPriceMillicents: 400_000,
+      vatRate: 5.5,
+      lineTotalCents: 400,
+    } as const;
+    const page = render(
+      0,
+      0,
+      possibleSupplement({
+        lines: [
+          line,
+          { ...line, quantity: 2, unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
+        ],
+      }),
+    );
+    const rows = [...page.querySelectorAll('tbody tr')];
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.querySelector('[data-supplement-gift]') !== null)).toEqual([
+      false,
+      true,
+    ]);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('Jus de pomme'),
+      expect.stringContaining('offert'),
+    ]);
   });
 
   it('sépare le plafond des remises rejouées', () => {

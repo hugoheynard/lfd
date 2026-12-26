@@ -92,13 +92,14 @@
               </tr>
             </thead>
             <tbody>
-              @for (line of o.lines; track line.sku) {
+              @for (row of lines(); track row.key) {
+                @let line = row.line;
                 <tr>
                   <td class="od-col-sku">{{ line.sku }}</td>
                   <td class="od-col-qty">{{ quantityOf(line) }}</td>
                   @if (departed(); as cells) {
-                    @let cell = cells.get(line.sku);
-                    <td class="od-col-qty" [attr.data-departed]="line.sku">
+                    @let cell = cells.get(row.said);
+                    <td class="od-col-qty" [attr.data-departed]="row.said">
                       {{ cell?.label ?? '0' }}
                       @if (cell?.remainder; as rest) {
                         <span class="od-muted od-remainder" data-departed-remainder>{{
@@ -114,17 +115,21 @@
                     <div class="od-article">
                       <span class="od-article-name" data-article-name>
                         <span class="od-line-name">{{ line.productName }}</span>
-                        @if (isAdded(line)) {
-                          <span class="od-pill od-pill--add">ajout</span>
-                        }
-                        @if (lineBadges().get(line.sku); as mark) {
-                          <fold-badge variant="warning" [content]="mark" data-line-badge />
+                        @if (line.gift) {
+                          <fold-badge variant="success" content="offert" data-line-gift />
+                        } @else {
+                          @if (isAdded(line)) {
+                            <span class="od-pill od-pill--add">ajout</span>
+                          }
+                          @if (lineBadges().get(line.sku); as mark) {
+                            <fold-badge variant="warning" [content]="mark" data-line-badge />
+                          }
                         }
                       </span>
                       <!-- Le SKU sous le nom quand sa colonne a cédé la place (colonne étroite). -->
                       <span class="od-article-sku" data-article-sku>{{ line.sku }}</span>
-                      @if (correctedLines().get(line.sku); as corrected) {
-                        <span class="od-article-option" [attr.data-line-corrected]="line.sku">{{
+                      @if (correctedLines().get(row.said); as corrected) {
+                        <span class="od-article-option" [attr.data-line-corrected]="row.said">{{
                           corrected
                         }}</span>
                       }
@@ -155,7 +160,7 @@
                          s'atteindre au clavier et s'annoncer, ce qu'un `<tr>` ne
                          fait pas. Absent côté client, où la trace ne descend
                          plus. -->
-                      @if (selectableLines() && priced()) {
+                      @if (selectableLines() && priced() && !line.gift) {
                         <button
                           type="button"
                           class="od-why"

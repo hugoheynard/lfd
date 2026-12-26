@@ -86,6 +86,10 @@
   </div>
 }
 
+@if (shareSentence(); as sentence) {
+  <p class="drr-missing" data-review-replacement-share>{{ sentence }}</p>
+}
+
 @if (!replacement().originalKept) {
   @if (missingSentence(); as sentence) {
     <p class="drr-missing" data-review-missing>{{ sentence }}</p>
@@ -113,21 +117,23 @@
   @if (refusal(); as message) {
     <fold-callout variant="alert" data-review-missing-refused>{{ message }}</fold-callout>
   }
-  <p class="drr-question" [id]="priceQuestionId">{{ priceQuestion() }}</p>
-  <fold-choice-group
-    [labelledBy]="priceQuestionId"
-    [disabled]="disabled()"
-    [value]="replacement().pricing"
-    (valueChange)="setPricing($event)"
-    data-review-pricing
-  >
-    <fold-choice-card value="as_ordered" [description]="asOrderedDescription()">
-      <span slot="title" class="drr-amount">{{ asOrderedTitle() }}</span>
-    </fold-choice-card>
-    <fold-choice-card value="replacement" [description]="atReplacementDescription()">
-      <span slot="title" class="drr-amount">{{ atReplacementTitle() }}</span>
-    </fold-choice-card>
-  </fold-choice-group>
+  @if (asksPrice()) {
+    <p class="drr-question" [id]="priceQuestionId">{{ priceQuestion() }}</p>
+    <fold-choice-group
+      [labelledBy]="priceQuestionId"
+      [disabled]="disabled()"
+      [value]="replacement().pricing"
+      (valueChange)="setPricing($event)"
+      data-review-pricing
+    >
+      <fold-choice-card value="as_ordered" [description]="asOrderedDescription()">
+        <span slot="title" class="drr-amount">{{ asOrderedTitle() }}</span>
+      </fold-choice-card>
+      <fold-choice-card value="replacement" [description]="atReplacementDescription()">
+        <span slot="title" class="drr-amount">{{ atReplacementTitle() }}</span>
+      </fold-choice-card>
+    </fold-choice-group>
+  }
 }
 
 @if (ledger().length > 0) {

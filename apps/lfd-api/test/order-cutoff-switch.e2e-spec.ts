@@ -91,6 +91,7 @@ const staff = () => ctx.asSub(STAFF);
 /** Les réglages du circuit du jour J (lot L3) quand personne ne les a posés : fermé. */
 const JOUR_J_CLOSED = {
   sameDayPublicAllowed: false,
+  sameDayPublicSelection: null,
   sameDayProAllowed: false,
   sameDayProOnline: false,
   sameDayProWithoutCredit: "refuse",
@@ -310,6 +311,7 @@ describe("les réglages du circuit du jour J (L3, en vigueur depuis L4)", () => 
     expect(view).toMatchObject({
       sameDayAllowed: false,
       sameDayPublicAllowed: true,
+      sameDayPublicSelection: null,
       sameDayProAllowed: true,
       sameDayProOnline: true,
       sameDayProWithoutCredit: "payment_link",

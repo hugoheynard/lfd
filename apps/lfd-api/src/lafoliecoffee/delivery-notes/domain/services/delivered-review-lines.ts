@@ -7,7 +7,8 @@ import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-err
 import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
 import { deliveredQuantitiesOf } from "./delivered-correction-outcome.js";
 import type { SaidGesture } from "./delivered-review-gestures.js";
-import { reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
+import { keptOf, reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
+import { replacedOfferedOf, sharedOnNote, takenFrom } from "./offered-share.js";
 import type { SubstitutedLine } from "./substitution-lines.js";
 
 export {
@@ -159,6 +160,8 @@ export interface ReviewDeparting {
    */
   readonly departing: readonly DepartingQuantity[] | null;
   readonly lines: readonly SubstitutedLine[];
+  /** Les remplacements laissés, jugés : le bon les garde, leur part offerte se lit ici. */
+  readonly kept: readonly SubstitutedLine[];
 }
 
 /** Ce que le bon dit livré, article par article, articles ramenés compris. */
@@ -195,60 +198,57 @@ export function reviewDepartingOf(
 ): ReviewDeparting {
   const corrects = request.corrections.length > 0 || broughtBack.length > 0;
   if (!corrects && request.replacements.length === 0) {
-    return { corrected: null, departing: null, lines: [] };
+    return { corrected: null, departing: null, lines: [], kept: [] };
   }
   const noteLines = note.toState().lines;
   const onNote = deliveredOnNoteOf(note, broughtBack);
+  const sharedOn = (sku: string, quantity: number) =>
+    sharedOnNote(order.lines, noteLines, [{ sku, quantity }]);
   const said = new Map(request.corrections.map((line) => [line.sku, line.delivered]));
   const skus = [...new Set(order.lines.map((ordered) => ordered.sku))];
   const correctedAll = deliveredQuantitiesOf(order, [
-    ...skus.map((sku) => ({ sku, quantity: said.get(sku) ?? onNote.get(sku) ?? 0 })),
+    ...skus.flatMap((sku) => sharedOn(sku, said.get(sku) ?? onNote.get(sku) ?? 0)),
     // Un SKU corrigé hors commande : `deliveredQuantitiesOf` le refuse en le nommant.
     ...request.corrections
       .filter((line) => !skus.includes(line.sku))
       .map((line) => ({ sku: line.sku, quantity: line.delivered })),
   ]);
-  const available = new Map(correctedAll.map((line) => [line.sku, line.quantity]));
+  const available = new Map(correctedAll.map((line) => [line.sku, line]));
   // Chaque remplacement se juge contre le livré corrigé, laissé ou repris ;
   // seuls les repris sont retirés du bon.
   const judged = request.replacements.map((replacement) => ({
     originalKept: replacement.originalKept,
-    line: substitutedLineOf(
-      order.orderNumber,
-      noteLines,
-      available,
-      request.replacements,
-      replacement,
-    ),
+    line: substitutedLineOf(order, noteLines, available, request.replacements, replacement),
   }));
   const lines = takenBackOf(judged).map(({ line }) => line);
+  const kept = keptOf(judged).map(({ line }) => line);
   if (!corrects && lines.length === 0) {
-    return { corrected: null, departing: null, lines: [] };
+    return { corrected: null, departing: null, lines: [], kept };
   }
   const asked = new Map(lines.map((line) => [line.replaced.sku, line.replaced.quantity]));
   return {
     corrected: corrects ? correctedAll : null,
-    departing: correctedAll.map(({ sku, quantity }) => ({
-      sku,
-      quantity: quantity - (asked.get(sku) ?? 0),
-    })),
+    // Les payées d'abord, puis les offertes.
+    departing: correctedAll.map((line) => takenFrom(line, asked.get(line.sku) ?? 0)),
     lines,
+    kept,
   };
 }
 
 /** Une ligne de remplacement jugée contre le livré corrigé. */
 function substitutedLineOf(
-  reference: string,
+  order: Pick<DeliveryNoteSource, "orderNumber" | "lines">,
   noteLines: ReturnType<DeliveryNote["toState"]>["lines"],
-  available: ReadonlyMap<string, number>,
+  available: ReadonlyMap<string, DepartingQuantity>,
   all: readonly ReviewReplacement[],
   { replaced: request, replacement }: ReviewReplacement,
 ): SubstitutedLine {
   const line = noteLines.find((candidate) => candidate.sku === request.sku);
   const cited = all.filter((other) => other.replaced.sku === request.sku).length;
-  const corrected = available.get(request.sku) ?? 0;
+  const delivered = available.get(request.sku) ?? { sku: request.sku, quantity: 0 };
+  const corrected = delivered.quantity;
   if (line === undefined || cited > 1 || corrected < request.quantity) {
-    throw new SubstitutionRefusedError(reference, {
+    throw new SubstitutionRefusedError(order.orderNumber, {
       kind: "replaced_not_on_note",
       sku: line?.productName ?? request.sku,
       onNote: corrected,
@@ -263,6 +263,7 @@ function substitutedLineOf(
       quantity: request.quantity,
       saleUnit: line.saleUnit,
       vatRate: line.vatRate,
+      ...replacedOfferedOf(order.lines, delivered, request.quantity),
     },
     replacementSku: replacement.sku,
   };

@@ -142,6 +142,28 @@ describe('le circuit du jour J (order_cutoff_settings.updated)', () => {
     expect(renderFact(input).detail).toEqual([]);
   });
 
+  it('dit la sélection du jour même, posée puis levée', () => {
+    const selection = { operationKeys: ['galette-2027'], skus: ['PAI-001-1'] };
+    const posed = updated({
+      ...CLOSED,
+      sameDayPublicSelection: selection,
+      previous: { ...CLOSED, sameDayPublicSelection: null },
+    });
+    expect(sentence(posed)).toBe(
+      'Colette Martin a limité ce que les particuliers commandent pour aujourd’hui à « galette-2027 », « PAI-001-1 »',
+    );
+    expect(renderFact(posed).detail).toEqual([]);
+    expect(
+      sentence(
+        updated({
+          ...CLOSED,
+          sameDayPublicSelection: null,
+          previous: { ...CLOSED, sameDayPublicSelection: selection },
+        }),
+      ),
+    ).toBe('Colette Martin a rouvert aux particuliers tout le catalogue pour aujourd’hui');
+  });
+
   it('dit la fermeture aux pros en ligne', () => {
     expect(sentence(updated({ ...CLOSED, previous: { ...CLOSED, sameDayProOnline: true } }))).toBe(
       'Colette Martin a fermé aux pros la commande en ligne pour aujourd’hui',

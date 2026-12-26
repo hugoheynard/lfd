@@ -104,6 +104,51 @@ describe('les mots de « Revoir le bon remis »', () => {
     ).toBe('25 baguettes tradition, au prix des pains au chocolat');
   });
 
+  it('un remplaçant en partie offert dit ce qui se paie, et tout offert, aucun prix', () => {
+    const original = { productName: 'Cidre brut', saleUnit: 'piece' as const };
+    const entry = {
+      kind: 'replacement',
+      sku: 'JUS',
+      productName: 'Jus de pomme',
+      saleUnit: 'piece',
+      quantity: 3,
+      unitPriceMillicents: 400_000,
+      originalKept: false,
+      pricing: 'replacement',
+      amountCents: 400,
+    } as const;
+    expect(ledgerEntryLabel(entry, original, { paid: 1, offered: 2 })).toMatch(
+      /^3 jus de pomme \(1 payé, 2 offerts\) à 4,00\s€$/u,
+    );
+    expect(
+      ledgerEntryLabel(
+        { ...entry, quantity: 2, unitPriceMillicents: 0, amountCents: 0 },
+        original,
+        { paid: 0, offered: 2 },
+      ),
+    ).toBe('2 jus de pomme (2 offerts)');
+    expect(
+      changeLabel(
+        {
+          kind: 'replacement',
+          sku: 'CID',
+          productName: 'Cidre brut',
+          replacedQuantity: 3,
+          orderedQuantity: 3,
+          deliveredQuantity: 0,
+          missingQuantity: 3,
+          unreplacedQuantity: 0,
+          originalKept: false,
+          replacementSku: 'JUS',
+          replacementName: 'Jus de pomme',
+          replacementQuantity: 3,
+          amountCents: -400,
+        },
+        new Map([['JUS', { paid: 1, offered: 2 }]]),
+      ),
+    ).toBe('Cidre brut · 0 au lieu de 3, 3 remplacés par 3 jus de pomme (1 payé, 2 offerts)');
+  });
+
   it('les motifs se rangent en cinq groupes', () => {
     expect(DELIVERED_REVIEW_REASON_GROUPED_OPTIONS.map((group) => group.label)).toEqual([
       'Qualité',

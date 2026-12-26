@@ -1,6 +1,7 @@
 import type { CustomerAudience } from "@lfd/contracts";
 import { deliveryOpenTo, type DeliveryAvailabilityView } from "@lfd/contracts";
 import { ordersOpenTo, type OrderOpeningView } from "@lfd/contracts";
+import type { SameDayPublicSelection } from "./order-cutoff-settings.js";
 import type { DiscountAudiences } from "@lfd/contracts";
 import { pickupOpenTo } from "@lfd/contracts";
 import {
@@ -79,6 +80,7 @@ export type OrderingGridReason =
       readonly closedLabels: readonly string[];
     }
   | { readonly kind: "same_day"; readonly effect: OrderingGridEffect; readonly door: SameDayDoor }
+  | { readonly kind: "same_day_selection"; readonly effect: "conditions" }
   | { readonly kind: "shop_till_pickup_only"; readonly effect: "closes" }
   | { readonly kind: "offered_may_deliver"; readonly effect: "conditions" }
   | { readonly kind: "no_shelf_for_particular"; readonly effect: "closes" }
@@ -86,6 +88,12 @@ export type OrderingGridReason =
   | { readonly kind: "shelf_staff"; readonly effect: "conditions" }
   | {
       readonly kind: "counter_without_stock";
+      readonly effect: "conditions";
+      readonly open: number;
+      readonly total: number;
+    }
+  | {
+      readonly kind: "online_without_stock";
       readonly effect: "conditions";
       readonly open: number;
       readonly total: number;
@@ -108,6 +116,8 @@ export interface OrderingGridPoint {
   readonly pickupAudiences?: DiscountAudiences | undefined;
   /** ⑧ : la saisie de l'équipe vend sans le stock reçu ; `null` : non lu pour ce point. */
   readonly immediateWithoutStock: boolean | null;
+  /** ⑧ en ligne : les particuliers commandent pour aujourd'hui sans le stock reçu ; `null` : non lu. */
+  readonly publicOnlineWithoutStock?: boolean | null;
 }
 
 /**
@@ -167,7 +177,12 @@ export interface OrderingGridInputs {
     "ordersOpenToB2b" | "ordersOpenToB2c" | "firstServiceDayB2b" | "firstServiceDayB2c"
   > | null;
   readonly delivery: Pick<DeliveryAvailabilityView, "openToB2b" | "openToB2c"> | null;
-  readonly sameDay: SameDayDoorSettings | null;
+  readonly sameDay:
+    | (SameDayDoorSettings & {
+        /** Les particuliers en ligne ne commandent pour aujourd'hui que cette sélection. */
+        readonly sameDayPublicSelection?: SameDayPublicSelection | null;
+      })
+    | null;
   readonly points: readonly OrderingGridPoint[] | null;
   /** Le point regardé ; `null` : tous les points. */
   readonly pointId: string | null;
@@ -291,6 +306,7 @@ function shelfReasons(
         ...sameDayReasons(traits.door, inputs),
         pickup,
         { kind: "shelf_online", effect: "conditions" },
+        ...onlineWithoutStock(traits.door, inputs),
       ];
     case "pro_commercial":
     case "pro_counter":
@@ -386,8 +402,12 @@ function sameDayReasons(
   if (inputs.sameDay === null) {
     return [{ kind: "unread", effect: "closes", setting: "same_day" }];
   }
+  const open = sameDayOpenTo(inputs.sameDay, door);
+  const limited =
+    open && door === "public_online" && (inputs.sameDay.sameDayPublicSelection ?? null) !== null;
   return [
-    { kind: "same_day", effect: sameDayOpenTo(inputs.sameDay, door) ? "opens" : "closes", door },
+    { kind: "same_day", effect: open ? "opens" : "closes", door },
+    ...(limited ? [{ kind: "same_day_selection", effect: "conditions" } as const] : []),
   ];
 }
 
@@ -401,6 +421,18 @@ function withoutStock(inputs: OrderingGridInputs): readonly OrderingGridReason[]
   return open === 0
     ? []
     : [{ kind: "counter_without_stock", effect: "conditions", open, total: points.length }];
+}
+
+/** ⑧ en ligne n'élargit que la commande d'un particulier : un pro reste jugé sur le stock. */
+function onlineWithoutStock(
+  door: SameDayDoor,
+  inputs: OrderingGridInputs,
+): readonly OrderingGridReason[] {
+  const points = door === "public_online" ? pointsInScope(inputs) : null;
+  const open = (points ?? []).filter((point) => point.publicOnlineWithoutStock === true).length;
+  return points === null || open === 0
+    ? []
+    : [{ kind: "online_without_stock", effect: "conditions", open, total: points.length }];
 }
 
 /** Chaque échéance se passe comme si le pro commandait en ligne, sans dérogation. */

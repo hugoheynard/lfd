@@ -25,6 +25,13 @@ export function revenueScope(span: DaySpan): Prisma.Sql {
       AND "o"."offer_nature" IS NULL`;
 }
 
+/**
+ * **Une ligne vendue**, sur `"order_lines" "l"` : un cadeau rangé parmi les lignes d'une
+ * commande d'avant n'est pas une vente (`plan-une-seule-bouteille.md`). Le cadeau rangé
+ * à part n'est pas dans la table : rien à écarter.
+ */
+export const SOLD_LINE = Prisma.sql`"l"."gift_offer_id" IS NULL`;
+
 /** Une clientèle seule, à la suite de `revenueScope` ; `null` : toutes. */
 export function clienteleScope(clientele: BasketClientele | null): Prisma.Sql {
   return clientele === null ? Prisma.empty : Prisma.sql`AND "o"."clientele"::text = ${clientele}`;

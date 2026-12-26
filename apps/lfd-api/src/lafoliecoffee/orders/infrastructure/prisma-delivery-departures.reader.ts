@@ -30,6 +30,7 @@ export class PrismaDeliveryDeparturesReader extends DeliveryDeparturesReader {
         id: true,
         ...DEPARTURE_SELECT,
         lines: { ...DEPARTURE_SELECT.lines, orderBy: { id: "asc" } },
+        gift: DEPARTURE_SELECT.gift,
       },
     });
     return new Map(rows.map((row): [string, DeliveryDeparture] => [row.id, toDeparture(row)]));

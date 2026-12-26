@@ -5,7 +5,7 @@ import {
   quantityText,
   unitPrice,
 } from "../../../../orders/domain/services/order-sheet-pdf-format.js";
-import type { ReceiptMovement, RetailReceipt } from "./retail-receipt.js";
+import type { OfferedValue, ReceiptMovement, RetailReceipt } from "./retail-receipt.js";
 
 /**
  * **Les textes du reçu**, ligne par ligne — sans dessin : le détail se lit en
@@ -37,18 +37,37 @@ export function conventionOf(receipt: RetailReceipt): string {
 export function articlesOf({ lines, pretax }: RetailReceipt): readonly ArticleText[] {
   if (pretax !== undefined) {
     return pretax.lines.map((line) => ({
-      productName: line.productName,
+      productName: productText(line),
       quantity: quantityText(line),
-      unit: unitPrice(line.unitPriceMillicents) + perUnitSuffix(line),
+      unit:
+        line.offered === undefined
+          ? unitPrice(line.unitPriceMillicents) + perUnitSuffix(line)
+          : valueText(line.offered.millicents, unitPrice),
       total: money(line.totalHtCents),
     }));
   }
   return lines.map((line) => ({
-    productName: line.productName,
+    productName: productText(line),
     quantity: quantityText(line),
-    unit: money(line.unitPriceTtcCents) + perUnitSuffix(line),
+    unit:
+      line.offered === undefined
+        ? money(line.unitPriceTtcCents) + perUnitSuffix(line)
+        : valueText(line.offered.ttcCents, money),
     total: money(line.totalTtcCents),
   }));
+}
+
+/** « Cidre doux — offert » pour un cadeau. */
+function productText(line: {
+  readonly productName: string;
+  readonly offered?: OfferedValue;
+}): string {
+  return line.offered === undefined ? line.productName : `${line.productName} — offert`;
+}
+
+/** « valeur 8,00 € » : jamais un prix payé. Rien quand elle n'a pas été enregistrée. */
+function valueText(value: number | null, format: (value: number) => string): string {
+  return value === null ? "" : `valeur ${format(value)}`;
 }
 
 function movementLine(movement: ReceiptMovement): TotalLine {

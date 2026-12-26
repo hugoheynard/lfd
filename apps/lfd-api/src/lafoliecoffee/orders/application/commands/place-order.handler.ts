@@ -214,7 +214,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // rappelé : figé avant l'écriture (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);
     // Après toutes les gardes : elles ont jugé ce que le client a demandé (C5).
-    await addProposedGift(this.gifts, order, payload, this.clock.now());
+    await addProposedGift(this.gifts, order, payload, { companyId, at: this.clock.now() });
     // Le total vu, avant le règlement : aucune intention sans commande (T2).
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
 

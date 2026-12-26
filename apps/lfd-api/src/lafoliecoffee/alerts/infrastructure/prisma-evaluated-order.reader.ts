@@ -27,7 +27,11 @@ export class PrismaEvaluatedOrderReader extends EvaluatedOrderReader {
         createdAt: true,
         companyId: true,
         company: { select: { status: true, raisonSociale: true } },
-        lines: { select: { sku: true, productNameSnapshot: true, quantity: true } },
+        // Ce que le client a commandé : un cadeau n'est pas une quantité à surveiller.
+        lines: {
+          where: { giftOfferId: null },
+          select: { sku: true, productNameSnapshot: true, quantity: true },
+        },
       },
     });
     if (row === null) {

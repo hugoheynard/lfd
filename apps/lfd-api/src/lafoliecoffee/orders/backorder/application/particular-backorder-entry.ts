@@ -10,6 +10,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import { OfferedOrderWithoutOfferError } from "../../domain/errors/order-offer-errors.js";
+import type { OrderGiftLine } from "../../domain/value-objects/gift-line.js";
 import type { Backorder } from "../domain/entities/backorder.js";
 import {
   BackorderNotFoundError,
@@ -61,12 +62,13 @@ export function particularBackorderQuoteEntryOf(
   backorder: Backorder,
   body: AdminBackorderParticularQuotePayload,
   origin: readonly OriginOptionedLine[],
+  gift?: OrderGiftLine,
 ): ParticularBackorderQuoteEntry {
   const { venue, offer, buyerUserId, ...content } = body;
   const payload = {
     ...content,
     buyerUserId: buyerUserId ?? backorder.buyerUserId,
-    lines: [...backorderLinesOf(backorder, origin)],
+    lines: [...backorderLinesOf(backorder, origin, gift)],
   };
   if (venue === "shop_till") {
     return { venue, payload };
@@ -84,9 +86,10 @@ export function particularBackorderConvertEntryOf(
   backorder: Backorder,
   body: AdminBackorderParticularConvertPayload,
   origin: readonly OriginOptionedLine[],
+  gift?: OrderGiftLine,
 ): ParticularBackorderConvertEntry {
   const { expectedTotalCents, ...quoted } = body;
-  const entry = particularBackorderQuoteEntryOf(backorder, quoted, origin);
+  const entry = particularBackorderQuoteEntryOf(backorder, quoted, origin, gift);
   if (entry.venue === "shop_till") {
     return { venue: entry.venue, payload: { ...entry.payload, expectedTotalCents } };
   }

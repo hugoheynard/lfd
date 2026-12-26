@@ -20,6 +20,7 @@ import {
   INVOICE_NOTE_DISCOUNTS_SELECT,
   invoiceBasketDiscountsOf,
 } from "./invoice-basket-discounts.columns.js";
+import { deliveredGiftLineOf, isDeliveredGift } from "./invoice-gift-lines.js";
 import {
   priceDiscountOfNoteLine,
   priceTraceOfNoteLine,
@@ -93,6 +94,7 @@ export const BILLABLE_INVOICE_ORDER_SELECT = {
           lineTotalCents: true,
           pickupDiscountEligible: true,
           gesture: true,
+          gift: true,
         },
       },
     },
@@ -122,6 +124,7 @@ const DAY_LENGTH = 10;
  *   la règle de `OrderBilling`) ; celles de la commande sinon — un BL complet est leur
  *   recopie (invariant 3 du plan-cadre des BL), et un bon d'avant les BL n'en
  *   a pas.
+ * - **Cadeau** : celui des BL remis dès qu'il y en a, à la quantité partie.
  *
  * @throws {UnsettledPartialOrderError} une commande décidée sans montants facturables.
  */
@@ -139,7 +142,12 @@ export function toBillableInvoiceOrder(row: BillableInvoiceOrderRow): FrozenInvo
   // les six autres ; le repli ne sert qu'au typage.
   return warnedOfBasketDiscountFallback({
     ...ordered,
-    lines: fromNotes ? row.deliveryNotes.flatMap((note) => noteLinesOf(row, note)) : ordered.lines,
+    lines: fromNotes
+      ? row.deliveryNotes.flatMap((note) => [
+          ...paidNoteLinesOf(row, note),
+          ...giftNoteLinesOf(row, note),
+        ])
+      : withDeliveredGift(row, ordered.lines),
     discountCents: row.billableDiscountCents ?? ordered.discountCents,
     // Ce qui est facturé est ce qui est parti : les parts des bons remis
     // quand ils en portent, celles de la commande sinon (lot M5).
@@ -163,20 +171,46 @@ export function handedOverNoteNumbersOf(row: {
   return row.deliveryNotes.map((note) => note.number);
 }
 
+/** Les lignes de la commande, son cadeau à la quantité remise dès qu'un bon la dit. */
+function withDeliveredGift(
+  row: BillableInvoiceOrderRow,
+  lines: readonly FrozenInvoiceLine[],
+): readonly FrozenInvoiceLine[] {
+  return row.deliveryNotes.length === 0
+    ? lines
+    : [
+        ...lines.filter((line) => line.gift !== true),
+        ...row.deliveryNotes.flatMap((note) => giftNoteLinesOf(row, note)),
+      ];
+}
+
+/** Le jour d'un reste, `undefined` au rang 1. */
+function noteDayOf(note: NoteRow): string | undefined {
+  return note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
+}
+
+/** Le cadeau d'un BL remis ; la requête a déjà écarté une ligne livrée à zéro. */
+function giftNoteLinesOf(
+  row: BillableInvoiceOrderRow,
+  note: NoteRow,
+): readonly FrozenInvoiceLine[] {
+  return note.lines
+    .filter((line) => isDeliveredGift(row, line))
+    .map((line) => deliveredGiftLineOf(row, line, noteDayOf(note)));
+}
+
 /**
- * Les lignes d'un BL remis ; celles d'un reste portent son jour
+ * Les lignes payées d'un BL remis ; celles d'un reste portent son jour
  * (`service_day`, nul au rang 1). Le geste commercial se lit sur la ligne du
  * bon d'abord : sa promotion est celle de la ligne de commande au prix d'AVANT
  * le geste, que la ligne du bon fige.
  */
-function noteLinesOf(row: BillableInvoiceOrderRow, note: NoteRow): readonly FrozenInvoiceLine[] {
-  const day = note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
-  // Le bon porte la ligne offerte, livrée comme une autre ; la facture, non. La
-  // marque est sur la ligne de commande, unique par article.
-  const gifts = new Set(
-    row.lines.filter((line) => line.giftOfferId !== null).map((line) => line.sku),
-  );
-  const billed = note.lines.filter((line) => !gifts.has(line.sku));
+function paidNoteLinesOf(
+  row: BillableInvoiceOrderRow,
+  note: NoteRow,
+): readonly FrozenInvoiceLine[] {
+  const day = noteDayOf(note);
+  const billed = note.lines.filter((line) => !isDeliveredGift(row, line));
   return billed.map((line) => {
     const gesture = lineGestureOf(line.gesture);
     const priceDiscount =

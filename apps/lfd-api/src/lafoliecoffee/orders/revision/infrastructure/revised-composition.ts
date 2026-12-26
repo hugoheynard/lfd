@@ -1,4 +1,5 @@
 import type { Prisma } from "../../../../platform/database/client/client.js";
+import { ORDER_GIFT_SELECT } from "../../infrastructure/order-gift.columns.js";
 
 /** Les colonnes de `orders` qu'une révision réécrit — celles que l'historique garde. */
 const REVISED_COLUMNS = {
@@ -59,6 +60,8 @@ const REVISED_COLUMNS = {
     },
     orderBy: { sku: "asc" },
   },
+  // Le cadeau rangé à part, que la révision remplace avec les lignes.
+  gift: ORDER_GIFT_SELECT,
 } as const;
 
 /**
@@ -78,12 +81,14 @@ export async function revisedCompositionOf(
     where: { id: orderId },
     select: REVISED_COLUMNS,
   });
-  const { lines, requestedDeliveryDate, revisedAt, ...columns } = row;
+  const { lines, gift, requestedDeliveryDate, revisedAt, ...columns } = row;
   return {
     ...columns,
     requestedDeliveryDate:
       requestedDeliveryDate === null ? null : requestedDeliveryDate.toISOString().slice(0, 10),
     revisedAt: revisedAt === null ? null : revisedAt.toISOString(),
     lines: lines.map((line) => ({ ...line, vatRate: line.vatRate.toNumber() })),
+    // Absent sans cadeau à part : l'archive d'une telle commande ne change pas de forme.
+    ...(gift === null ? {} : { gift: { ...gift, vatRate: gift.vatRate.toNumber() } }),
   };
 }

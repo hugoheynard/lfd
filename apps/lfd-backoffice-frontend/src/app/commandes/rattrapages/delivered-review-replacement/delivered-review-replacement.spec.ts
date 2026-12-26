@@ -5,6 +5,7 @@ import { FoldChoiceGroupComponent, FoldNumberInputComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import type { ReviewRowInput } from '../delivered-review-input';
+import type { ReplacementShare } from '../replacement-shares';
 import { DeliveredReviewReplacement } from './delivered-review-replacement';
 
 /**
@@ -71,6 +72,7 @@ function render(
   row: ReviewRowInput,
   figures: DeliveredReviewNoteLineFiguresView = FIGURES,
   refusal: string | null = null,
+  share: ReplacementShare | null = null,
 ) {
   const fixture = TestBed.createComponent(DeliveredReviewReplacement);
   fixture.componentRef.setInput('article', {
@@ -83,6 +85,7 @@ function render(
   fixture.componentRef.setInput('row', row);
   fixture.componentRef.setInput('figures', figures);
   fixture.componentRef.setInput('refusal', refusal);
+  fixture.componentRef.setInput('share', share);
   fixture.componentRef.setInput('catalog', []);
   fixture.detectChanges();
   const emitted: ReviewRowInput[] = [];
@@ -137,6 +140,24 @@ describe('DeliveredReviewReplacement', () => {
     fixture.detectChanges();
     expect(emitted.at(-1)?.replacement?.replacedQuantity).toBe(12);
     expect(page.querySelector('[data-review-unreplaced]')).not.toBeNull();
+  });
+
+  it('un remplaçant en partie offert : « 1 payé, 2 offerts », et le prix de la part payée', () => {
+    const { page, text } = render(ROW, FIGURES, null, { paid: 1, offered: 2 });
+    expect(page.querySelector('[data-review-replacement-share]')?.textContent).toBe(
+      '1 payé, 2 offerts : ce qui remplace un article offert est offert.',
+    );
+    expect(text).toContain('À quel prix facturer la part payée ?');
+    expect(page.querySelector('[data-review-pricing]')).not.toBeNull();
+  });
+
+  it('un remplaçant tout offert ne demande aucun prix ; sans cadeau, aucune phrase', () => {
+    const { page } = render(ROW, FIGURES, null, { paid: 0, offered: 2 });
+    expect(page.querySelector('[data-review-pricing]')).toBeNull();
+    expect(page.querySelector('[data-review-replacement-share]')?.textContent).toContain(
+      '2 offerts',
+    );
+    expect(render(ROW).page.querySelector('[data-review-replacement-share]')).toBeNull();
   });
 
   it('écrit les manquants du serveur, même quand la saisie en dirait d’autres', () => {

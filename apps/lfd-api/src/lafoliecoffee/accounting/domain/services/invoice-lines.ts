@@ -9,17 +9,13 @@ import {
   invoiceUnitCodeOf,
   type InvoiceUnitCode,
 } from "../../../../invoicing/channels/body/index.js";
-import {
-  supplementPhrase,
-  substitutionPhrase,
-} from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
-import { gesturePhrase } from "../../../orders/supplement/domain/services/gesture-wording.js";
 import type {
   FrozenInvoiceLine,
   FrozenInvoiceOrder,
   InvoiceLine,
   InvoiceLineSubstitution,
 } from "./invoice-dossier.types.js";
+import { lineSubstitutionOf } from "./invoice-line-substitution.js";
 import {
   priceDiscountKey,
   type InvoicePriceDiscount,
@@ -82,6 +78,9 @@ import {
  * Un geste commercial porté par le bon même se dit LIGNE par ligne : la clé
  * prend alors le numéro de la commande, et ses articles au prix normal, sans
  * phrase, se regroupent comme les autres.
+ *
+ * Le cadeau d'une commande fait sa propre ligne, après la payée du même article :
+ * ni une payée tombée à 0 €, ni un geste « offert » ne s'y fondent.
  */
 
 /**
@@ -106,6 +105,7 @@ interface LineAccumulator {
   readonly saleUnit: SaleUnit;
   readonly priceDiscount: InvoicePriceDiscount | undefined;
   readonly substitution: InvoiceLineSubstitution | undefined;
+  readonly gift: boolean;
   /** La quantité dans l'unité de vente (pièces, grammes) — pour rejouer `lineTotalCents`. */
   saleAmount: number;
   quantityThousandths: number;
@@ -140,7 +140,7 @@ export function aggregateInvoiceLines(
       const vatRate = normalizedVatRate(line.vatRate, order.reference);
       const eligible = line.pickupDiscountEligible ?? true;
       const substitution = lineSubstitutionOf(order, line);
-      const key = `${line.sku}|${line.saleUnit}|${String(line.unitPriceMillicents)}|${String(vatRate)}|${String(eligible)}|${priceDiscountKey(line.priceDiscount)}|${substitution?.supplementReference ?? "-"}`;
+      const key = `${line.sku}|${line.saleUnit}|${String(line.unitPriceMillicents)}|${String(vatRate)}|${String(eligible)}|${priceDiscountKey(line.priceDiscount)}|${substitution?.supplementReference ?? "-"}|${line.gift === true ? "gift" : "-"}`;
       const opened = { vatRate, eligible, substitution };
       const group = byKey.get(key) ?? {
         merged: openAccumulator(line, opened),
@@ -171,39 +171,17 @@ function assertOneUnit(
   line: FrozenInvoiceLine,
   orderReference: string,
 ): void {
+  // Un cadeau se compte en pièces et vaut 0 € : il ne retient pas la facture d'un
+  // article vendu au poids.
+  if (line.gift === true) {
+    return;
+  }
   const known = unitOfSku.get(line.sku);
   if (known === undefined) {
     unitOfSku.set(line.sku, line.saleUnit);
   } else if (known !== line.saleUnit) {
     throw new InvoiceDossierMixedSaleUnitError(line.sku, orderReference);
   }
-}
-
-/** Ce que la ligne d'un complément, ou à geste, dit d'elle ; `undefined` sinon. */
-function lineSubstitutionOf(
-  order: FrozenInvoiceOrder,
-  line: FrozenInvoiceLine,
-): InvoiceLineSubstitution | undefined {
-  const { substitution, supplementOf } = order;
-  const gestureOn = line.gestureOn ?? order.gestureOn;
-  if (substitution !== undefined) {
-    return {
-      supplementReference: order.reference,
-      phrase: substitutionPhrase(substitution.replaced, substitution.originReference),
-    };
-  }
-  if (gestureOn !== undefined) {
-    return {
-      supplementReference: order.reference,
-      phrase: gesturePhrase(gestureOn.originReference),
-    };
-  }
-  return supplementOf === undefined
-    ? undefined
-    : {
-        supplementReference: order.reference,
-        phrase: supplementPhrase(supplementOf.originReference),
-      };
 }
 
 interface OpenedKey {
@@ -225,6 +203,7 @@ function openAccumulator(
     saleUnit: line.saleUnit,
     priceDiscount: line.priceDiscount,
     substitution,
+    gift: line.gift === true,
     saleAmount: 0,
     quantityThousandths: 0,
     ordersLineTotalCents: 0,
@@ -277,6 +256,7 @@ function closeAccumulator(acc: LineAccumulator): InvoiceLine {
     ...(acc.eligible ? {} : { pickupDiscountEligible: false as const }),
     ...(acc.priceDiscount === undefined ? {} : { priceDiscount: acc.priceDiscount }),
     ...(acc.substitution === undefined ? {} : { substitution: acc.substitution }),
+    ...(acc.gift ? { gift: true as const } : {}),
   };
 }
 
@@ -290,6 +270,10 @@ function compareLines(left: LineAccumulator, right: LineAccumulator): number {
   }
   if (left.sku !== right.sku) {
     return left.sku < right.sku ? -1 : 1;
+  }
+  // Le cadeau après la payée, que son prix nul ferait passer devant.
+  if (left.gift !== right.gift) {
+    return Number(left.gift) - Number(right.gift);
   }
   if (left.unitPriceMillicents !== right.unitPriceMillicents) {
     return left.unitPriceMillicents - right.unitPriceMillicents;

@@ -18,6 +18,11 @@ export interface DepartingQuantity {
   readonly sku: string;
   readonly quantity: number;
   /**
+   * Les pièces offertes par une offre cadeau, comprises dans `quantity`, d'un article
+   * que la commande porte payé ET offert. Absent : les payées sont servies d'abord.
+   */
+  readonly offered?: number;
+  /**
    * Les options des pièces qui ne partent PAS, dites par le coliseur : le bon
    * les retire, le reliquat les reprend. Absent : la règle d'office (« sans »
    * d'abord).

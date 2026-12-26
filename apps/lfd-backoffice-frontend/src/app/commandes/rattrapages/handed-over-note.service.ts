@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { linesWithGiftsOf } from '@lfd/b2b-ui/order';
 
 import { DeliveryNotesService } from '../delivery-notes.service';
 import { AdminOrdersService } from '../orders.service';
@@ -22,6 +23,6 @@ export class HandedOverNoteService {
       this.orders.byId(orderId),
       this.notes.ofOrder(orderId),
     ]);
-    return handedOverNoteOf(order.lines, notes);
+    return handedOverNoteOf(linesWithGiftsOf(order), notes);
   }
 }

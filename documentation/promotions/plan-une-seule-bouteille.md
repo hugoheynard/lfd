@@ -1,6 +1,8 @@
 # Offrir un article qu'on vend aussi
 
-> 📐 **Plan, rien n'est bâti** (demandé par Hugo le 2026-12-25). Il prolonge
+> ✅ **Lots 1 et 2 en production** (`1a6a9f9568` le 2026-12-25, `9f507eb3fe` le 2026-12-26). Restent le
+> retrait de la « bouteille offerte » (§ 5) et celui de l'ancienne ligne marquée (lot 3). Demandé par
+> Hugo le même jour ; prolonge
 > [`plan-cadeaux-de-commande.md`](plan-cadeaux-de-commande.md) : offrir du cidre
 > demande aujourd'hui une seconde déclinaison, la « bouteille offerte ». Et l'offert
 > doit se lire **sur le reçu et sur la facture** (Hugo, le même jour).
@@ -38,17 +40,15 @@ La facture dit la même chose hors taxe : prix d'origine, « Remise 100 % : offe
 - **Les commandes déjà passées** affichent « offert, 0 € », sans prix d'origine : il n'a pas
   été enregistré, et on ne l'invente pas.
 
-## À décider par Hugo
+## Décidé
 
-1. **Les offertes manquent d'abord** : proposé, parce que le client reçoit d'abord ce qu'il
-   a payé.
-2. **Le remplaçant d'un cadeau est offert** : proposé, le client n'a pas à payer un jus parce
-   que son cidre offert manquait.
-3. **L'offre de la galette** : la laisser finir avec sa bouteille à part, et commencer à la
-   prochaine offre. Proposé : la basculer en route crée un trou sans cadeau, un message
-   « votre cadeau a changé » aux paniers ouverts, et un compte des 500 inexact.
+1. **Les offertes manquent d'abord** : le client reçoit d'abord ce qu'il a payé.
+2. **Le remplaçant d'un cadeau est offert.**
+3. **La « bouteille offerte » disparaît du catalogue** (Hugo, 2026-12-25). L'offre de la galette passe
+   donc sur la bouteille vendue, dans l'ordre du § 5.
 
-**Au comptable** : le traitement de TVA des bouteilles offertes. Les afficher ne le tranche pas.
+**Au comptable** : la TVA des bouteilles offertes ([`tva-des-cadeaux.md`](tva-des-cadeaux.md)). Les
+afficher ne la tranche pas.
 
 # Partie 2 — Technique
 
@@ -131,6 +131,9 @@ note dit « Remise 100 % : offert » (`priceDiscountNote`).
   cidre offert à 20 % donnent « 20 % : base 0, TVA 0 ». La norme veut une catégorie par taux
   de ligne ; c'est donc attendu. À éprouver avec le validateur Factur-X avant la mise en ligne.
 - Le montant, la correspondance avec les bons et les avoirs ne bougent pas : la ligne vaut 0.
+- **Le devis de période** imprime la ligne offerte comme la facture qu'il annonce, mais son
+  empreinte l'ignore (`period-quote-fingerprint.ts`) : un devis en attente ne se périme pas.
+  Revers admis : un cadeau livré en moins après le devis ne le périme pas non plus.
 
 ### Le reçu
 
@@ -178,12 +181,31 @@ C'est le seul endroit où la ligne payée et la ligne offerte du même article s
   les pièces d'un article au prix de sa première ligne ; `admin-order-adjustments-view.ts` dirait
   « commandé 2, livré 5 ». Payé et offert s'y comptent à part.
 
+### Le remplaçant d'une pièce offerte
+
+**Ce qui remplace une pièce offerte est offert** (lot 2). D'un article remplacé, `p` pièces étaient
+payées et `k` offertes ; il part `m` pièces de remplacement :
+
+- les payées d'abord : `min(m, p)` se facturent, au prix choisi comme aujourd'hui ;
+- puis les offertes, jusqu'à `k` ;
+- au-delà, le surplus se facture. 3 cidres offerts remplacés par 2 jus : 2 jus offerts. 1 payé et
+  2 offerts remplacés par 4 jus : 2 payés, 2 offerts.
+
+La part offerte vit dans l'`order_gifts` du **complément**, sous l'offre de l'origine, avec sa valeur :
+le bon, la facture et les ateliers la lisent déjà là. Une commande n'a qu'un cadeau, et un article ne
+se remplace qu'une fois par geste : une ligne suffit. Elle **ne prend pas de place à l'offre** : le
+compte des engagements écarte les compléments, comme il écarte les commandes nées d'un reliquat.
+La règle vaut aussi pour un article seulement offert, sous les deux formes. Le refus
+`offered_replaced` disparaît.
+
 ### Le reliquat et la modification
 
-- **Reliquat** : part offerte du reste = offerts à l'origine − offerts partis. La commande née du
+- **Reliquat** : il naît d'un départ incomplet, où les payées partent d'abord. La part offerte du
+  reste vaut donc `min(reste, offerts à l'origine)` (`backorder-gift-share.ts`). La commande née du
   reliquat porte son propre cadeau, qui ne prend pas de seconde place (C9). Un reliquat tout
   offert n'a **aucune** ligne payée : le contrôle des bons (`reconcile-delivery-notes.handler.ts`)
   et la modification doivent l'admettre ou le refuser en le disant.
+- Une commande née d'un reliquat écrit dans la table dès le lot 1, si son origine avait cette forme.
 - **Modification** : le cadeau se recalcule comme aujourd'hui (C8). `withoutArticle` ne
   s'applique plus qu'aux commandes d'avant. L'archive d'une révision (`revisedCompositionOf`)
   garde le cadeau remplacé.
@@ -216,7 +238,7 @@ existants sur `gift_offer_id` restent tant qu'il en existe.
 | Lot | Contenu                                                                                                                                          | Déploiement |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | 1   | Table, colonne du bon, toutes les lectures, les fronts ; une modification sait réécrire un cadeau de l'une ou l'autre forme ; `addGift` assoupli | premier     |
-| 2   | La passation écrit dans la table ; les refus de l'offre levés                                                                                    | second      |
+| 2   | La passation écrit dans la table ; la garde d'`OrderGiftHolding` contre l'article déjà au panier tombe ; les refus de l'offre levés              | second      |
 | 3   | Les vues cessent de servir la ligne marquée `gift`                                                                                               | plus tard   |
 
 🔴 **Entre les lots 1 et 2, laisser recharger les écrans du back-office.** Un onglet ouvert depuis
@@ -245,8 +267,32 @@ préparé ; le montant de la commande resterait juste.
 - un changement de prix après la commande ne change pas la valeur imprimée ;
 - une commande d'avant garde son total, et son reçu dit « offert » sans prix.
 
-## 5. Hors du plan
+## 5. Retirer la « bouteille offerte »
+
+Dans cet ordre, une fois le lot 2 en production :
+
+1. **Suspendre** l'offre actuelle et lire les commandes restantes. L'article d'une offre ne change
+   plus dès qu'une commande l'a reçue (`GiftOfferEngagedError`) : il faut une offre neuve. Si aucune
+   commande ne l'a encore reçue, il suffit de changer son article.
+2. **Créer** l'offre sur la bouteille vendue, avec ce reste pour seuil, puis l'essayer par une vraie
+   commande : reçu, bon et facture disent « offert ».
+3. **Attendre** que toute commande portant l'ancienne bouteille soit remise ou annulée, reliquats
+   compris.
+4. **Archiver** la déclinaison au référentiel, sans l'effacer : les commandes, bons et reçus passés
+   la citent.
+
+Entre 1 et 2, aucun cidre n'est offert, et un panier ouvert lit « votre cadeau a changé » : le faire
+boutique calme. Une commande de l'ancienne offre annulée ensuite libère sa place sur l'ancienne :
+l'offre peut s'arrêter à quelques commandes de 500.
+
+## 6. Hors du plan
 
 - Le stock du jour même ne juge pas un cadeau (C5) : partagé avec l'article vendu, il peut
   laisser vendre une bouteille promise en cadeau.
 - Un seul cadeau par commande, à la pièce : inchangé.
+- **L'export des ventes** ne montre pas un cadeau rangé à part ; un cadeau d'avant y paraît à 0 €, sans
+  marque. Le script du poste de la direction recopie une liste fixe de colonnes : les deux changent
+  ensemble. Les montants sont justes.
+- La valeur d'un cadeau est le tarif catalogue de la clientèle : un pro à prix négocié y lit le tarif
+  pro.
+- Une pièce offerte ne se remplace pas par un article au poids (`offered_by_weight`).

@@ -271,7 +271,12 @@ export class DeliveredCorrectionDialog
   }
 
   protected hintOf(article: HandedOverArticle): string {
-    return deliveredFieldHint(article.ordered, article.handedOver, article.saleUnit);
+    return deliveredFieldHint(
+      article.ordered,
+      article.handedOver,
+      article.saleUnit,
+      article.orderedOffered,
+    );
   }
 
   protected errorsOf(sku: string): FieldErrors {

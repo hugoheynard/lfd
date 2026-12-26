@@ -354,7 +354,7 @@ export const IT: ClientCopy = {
     operationOrderUntilTime: 'Ordinate entro il {date} alle {time}',
     operationPickupWindow: 'Ritiro {span}',
     operationAwaitingProducts: 'I prodotti arrivano presto',
-    giftPerItem: 'In omaggio per ogni articolo di questa selezione: 1 × {name}',
+    giftPerItem: 'In omaggio per ogni articolo che ne dà diritto: 1 × {name}',
     giftPerPiece: 'In omaggio per ogni pezzo: 1 × {name}',
     giftPerOrder: 'In omaggio con il tuo ordine: 1 × {name}',
   },

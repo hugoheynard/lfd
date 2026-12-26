@@ -90,6 +90,14 @@ export interface CommandTermsCopy {
   /** La même chose, `{count}` articles nommés (trois ou plus). */
   readonly itemTooLateOthers: string;
   /**
+   * Un article du panier ne se commande pas pour aujourd'hui, alors que le
+   * reste le pourrait : `{items}` nommé entre guillemets, `{next}` le premier
+   * jour possible pour tout le panier.
+   */
+  readonly itemNotToday: string;
+  /** La même chose, plusieurs articles nommés. */
+  readonly itemsNotToday: string;
+  /**
    * La boutique ne vend aux particuliers qu'une opération, et la commande
    * portait un autre article (409). Il reste au panier, mis de côté.
    */
@@ -164,6 +172,10 @@ export const COMMAND_TERMS_FR: CommandTermsCopy = {
     '{items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour.',
   itemTooLateOthers:
     '{count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour.',
+  itemNotToday:
+    '{items} ne se commande pas pour aujourd’hui : possible à partir de {next}. Retirez-le du panier pour garder aujourd’hui.',
+  itemsNotToday:
+    '{items} ne se commandent pas pour aujourd’hui : possibles à partir de {next}. Retirez-les du panier pour garder aujourd’hui.',
   outsideOperation:
     'La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau.',
   modeTitle: 'Retrait ou coursier ?',
@@ -212,6 +224,10 @@ export const COMMAND_TERMS_EN: CommandTermsCopy = {
     '{items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day.',
   itemTooLateOthers:
     '{count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day.',
+  itemNotToday:
+    '{items} cannot be ordered for today: available from {next}. Remove it from your basket to keep today.',
+  itemsNotToday:
+    '{items} cannot be ordered for today: available from {next}. Remove them from your basket to keep today.',
   outsideOperation:
     'The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again.',
   modeTitle: 'Pickup or courier?',
@@ -258,6 +274,10 @@ export const COMMAND_TERMS_IT: CommandTermsCopy = {
   itemTooLateOther: '2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.',
   itemTooLateOthers:
     '{count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.',
+  itemNotToday:
+    '{items} non si ordina per oggi: possibile da {next}. Toglietelo dal carrello per mantenere oggi.',
+  itemsNotToday:
+    '{items} non si ordinano per oggi: possibili da {next}. Toglieteli dal carrello per mantenere oggi.',
   outsideOperation:
     'Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo.',
   modeTitle: 'Ritiro o corriere?',

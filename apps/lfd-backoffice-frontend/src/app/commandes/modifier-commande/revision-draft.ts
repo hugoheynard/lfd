@@ -7,6 +7,8 @@ import type {
   PickupAddressView,
 } from '@lfd/contracts';
 
+import { paidLinesOf } from '@lfd/b2b-ui/order';
+
 import type { FulfillmentChoice } from '../nouvelle-commande/acheminement-commande/acheminement-commande';
 import { requestedLineOf, type CartLine } from '../nouvelle-commande/cart.store';
 import { saleTermsOf } from '../nouvelle-commande/draft-payload';
@@ -32,9 +34,12 @@ function sameStreet(
 }
 
 /**
- * Les lignes de la commande, **à leur prix figé** : c'est celui qu'une ligne
+ * Les lignes PAYÉES de la commande, **à leur prix figé** : c'est celui qu'une ligne
  * déjà présente garde (R3). Les lignes ajoutées prendront le prix du jour, que
  * seul le devis dit.
+ *
+ * La ligne offerte n'entre pas au panier : renvoyée, elle serait un achat. Le serveur
+ * recalcule le cadeau (`documentation/promotions/plan-une-seule-bouteille.md`, U4).
  *
  * L'unité est celle FIGÉE sur la ligne (P5) ; le pas et le minimum d'un
  * article au poids viennent du catalogue du jour — sans lui, le stepper
@@ -44,13 +49,13 @@ export function revisionCartOf(
   order: {
     readonly lines: readonly Pick<
       OrderView['lines'][number],
-      'sku' | 'productName' | 'unitPriceMillicents' | 'quantity' | 'saleUnit'
+      'sku' | 'productName' | 'unitPriceMillicents' | 'quantity' | 'saleUnit' | 'gift'
     >[];
   },
   catalogue: readonly CatalogItemView[] = [],
 ): readonly CartLine[] {
   const bySku = new Map(catalogue.map((item) => [item.sku, item] as const));
-  return order.lines.map((line) => {
+  return paidLinesOf(order.lines).map((line) => {
     const item = bySku.get(line.sku);
     const base = {
       sku: line.sku,

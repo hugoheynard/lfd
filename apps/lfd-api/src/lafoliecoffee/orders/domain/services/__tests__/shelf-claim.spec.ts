@@ -21,6 +21,7 @@ import { revisedShelfClaimOf, shelfClaimOf, type ShelfClaimSource } from "../she
 const SHELF: OrderSupplyDecision = { supply: "shelf", today: DAY, entryShortcut: null };
 
 const source = (over: Partial<ShelfClaimSource> = {}): ShelfClaimSource => ({
+  companyId: null,
   supply: "shelf",
   shelfSiteId: null,
   requestedDeliveryDate: new Date(`${DAY}T00:00:00.000Z`),

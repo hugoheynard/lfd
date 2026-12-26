@@ -3,7 +3,7 @@ import type { ShopGiftView } from '@lfd/shop-contracts';
 
 import { ClientLocale } from '../client-locale.service';
 import { ClientCopyService } from '../copy/client-copy.service';
-import { giftsIn } from '../shop/gift-lines';
+import { quotedGiftsOf } from '../shop/gift-lines';
 import { operationText } from '../shop/operations';
 import { ShopGifts } from '../shop/shop-gifts.store';
 import { ClientCart } from './client-cart.service';
@@ -42,7 +42,7 @@ export class CartGift {
   private readonly locale = inject(ClientLocale);
 
   private readonly quoted = computed(() =>
-    this.cart.isEmpty() ? null : (giftsIn(this.cart.totals().lines)[0] ?? null),
+    this.cart.isEmpty() ? null : (quotedGiftsOf(this.cart.totals())[0] ?? null),
   );
 
   /** L'offre du devis : le même article offert, et un article du panier qui y donne droit. */

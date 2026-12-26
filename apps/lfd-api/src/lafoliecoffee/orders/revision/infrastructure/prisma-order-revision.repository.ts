@@ -17,6 +17,7 @@ import {
   orderDiscountsWriteOf,
   writeCoverage,
 } from "../../infrastructure/order-discounts.data.js";
+import { giftDataOf } from "../../infrastructure/order-gift.columns.js";
 import { ttcTermsColumnsOf } from "../../infrastructure/order-money-columns.js";
 import { offerColumnsOf } from "../../infrastructure/order-offer.columns.js";
 import { OrderCardRefundReadings } from "../../infrastructure/order-card-refund-readings.js";
@@ -122,9 +123,13 @@ export class PrismaOrderRevisionRepository extends OrderRevisionRepository {
       where: { orderId: revision.orderId, archivedAt: null },
       data: { archivedAt: at },
     });
+    // Le cadeau à part, remplacé comme les lignes : retiré, puis réécrit s'il en
+    // reste un. L'agrégat dit où — parmi les lignes, `state.gift` est absent.
+    await tx.orderGift.deleteMany({ where: { orderId: revision.orderId } });
     await tx.order.update({
       where: { id: revision.orderId },
       data: {
+        ...(state.gift === undefined ? {} : { gift: { create: giftDataOf(state.gift) } }),
         lines: { deleteMany: {}, create: lines.create },
         discounts: { create: discounts.create },
       },

@@ -19,6 +19,7 @@ import {
   type NoteGesturePriceProblem,
 } from "../errors/note-gesture-errors.js";
 import { gesturedBySku, wordingOf } from "./departing-gestures.js";
+import { paidIn } from "./offered-share.js";
 
 /**
  * **Les gestes commerciaux d'une revue du bon remis, en pur**
@@ -196,7 +197,8 @@ function namedRefusalOf(
 /**
  * Les gestes dits tiennent dans ce qui reste parti après la revue — le livré
  * corrigé, moins les remplacés repris. Un original laissé au client reste
- * parti, et se donne comme les autres.
+ * parti, et se donne comme les autres. Une pièce offerte par une offre cadeau ne porte
+ * pas de geste.
  *
  * @throws {DeliveredReviewInputInvalidError} plus d'articles que ce qui reste parti.
  */
@@ -206,7 +208,7 @@ export function ensureGesturesFit(
   gestures: readonly Pick<SaidGesture, "sku" | "quantity">[],
 ): void {
   const { nameOf, quantityOf } = wordingOf(order);
-  const left = new Map(departing.map(({ sku, quantity }) => [sku, quantity]));
+  const left = new Map(departing.map((line) => [line.sku, paidIn(line)]));
   for (const [sku, quantity] of gesturedBySku(gestures)) {
     const delivered = left.get(sku) ?? 0;
     if (quantity > delivered) {

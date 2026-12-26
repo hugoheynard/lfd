@@ -13,6 +13,8 @@ export interface ShelfTodayQuestion {
   readonly siteIds: readonly string[];
   /** Les SKU du panier ; vide = aucun panier. */
   readonly cartSkus: readonly string[];
+  /** Les SKU ouverts aujourd'hui à cette porte ; `null` : tous. Juge un point SANS panier. */
+  readonly openSkus: ReadonlySet<string> | null;
 }
 
 /**

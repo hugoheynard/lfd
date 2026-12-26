@@ -12,7 +12,13 @@ import type {
 } from "../domain/product-sales/product-sales-report.js";
 import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { CLIENT_KEY, clienteleScope, GOODS_HT, revenueScope } from "./revenue-scope.sql.js";
+import {
+  CLIENT_KEY,
+  clienteleScope,
+  GOODS_HT,
+  revenueScope,
+  SOLD_LINE,
+} from "./revenue-scope.sql.js";
 
 /** Avant toute commande : la borne basse de « déjà vendu ». */
 const BEFORE_ANY_ORDER = "2000-01-01";
@@ -68,6 +74,7 @@ export class PrismaProductSalesReader extends ProductSalesReader {
       LEFT JOIN "catalog_categories" "cc" ON "cc"."id" = "ci"."category_id"
       ${bothPeriods(periods)}
       ${clienteleScope(clientele)}
+        AND ${SOLD_LINE}
       GROUP BY 1, 2, 4, 5`);
   }
 
@@ -99,6 +106,7 @@ export class PrismaProductSalesReader extends ProductSalesReader {
         JOIN "orders" "o" ON "o"."id" = "l"."order_id"
         ${revenueScope(span)}
         ${clienteleScope(clientele)}
+          AND ${SOLD_LINE}
         GROUP BY 1, 2
       ) "buyers"
       GROUP BY 1`);
@@ -110,7 +118,8 @@ export class PrismaProductSalesReader extends ProductSalesReader {
       FROM "order_lines" "l"
       JOIN "orders" "o" ON "o"."id" = "l"."order_id"
       ${revenueScope({ from: BEFORE_ANY_ORDER, to: addDays(day, -1) })}
-      ${clienteleScope(clientele)}`);
+      ${clienteleScope(clientele)}
+        AND ${SOLD_LINE}`);
     return rows.map((row) => row.sku);
   }
 }

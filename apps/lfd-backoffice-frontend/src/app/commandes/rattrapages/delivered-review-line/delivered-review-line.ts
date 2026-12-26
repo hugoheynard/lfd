@@ -9,6 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { offeredShareLabel } from '@lfd/b2b-ui/order';
 import type {
   CatalogItemView,
   DeliveredReviewNoteLineFiguresView,
@@ -34,6 +35,7 @@ import {
   type ReviewRowInput,
 } from '../delivered-review-input';
 import { addGesture } from '../delivered-review-gestures';
+import type { ReplacementShare } from '../replacement-shares';
 import { unitPriceLabel } from '../delivered-adjustment-wording';
 import {
   amountTone,
@@ -43,6 +45,10 @@ import {
 } from '../delivered-review-wording';
 import { DeliveredReviewGestures } from '../delivered-review-gestures/delivered-review-gestures';
 import { DeliveredReviewReplacement } from '../delivered-review-replacement/delivered-review-replacement';
+
+function shareLabel(offered: number | undefined): string | null {
+  return offered === undefined ? null : offeredShareLabel(offered);
+}
 
 /**
  * **Une ligne commandée** de « Revoir le bon remis » (SPEC § 4, « Ligne
@@ -55,7 +61,8 @@ import { DeliveredReviewReplacement } from '../delivered-review-replacement/deli
  * ou non ; reprise, la ligne dit dessous combien sont remplacés — le compte
  * du serveur, jamais une soustraction de l'écran. Quand une commande de geste
  * ramenée lui rend ses articles, « Parti » est celui du serveur et ne se saisit
- * pas.
+ * pas. Un article payé ET offert tient sur une ligne : ses quantités comptent tout,
+ * et disent « dont 3 offerts ».
  */
 @Component({
   selector: 'app-delivered-review-line',
@@ -83,6 +90,8 @@ export class DeliveredReviewLine {
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
   /** Ce que l'aperçu serveur dit de la ligne ; `null` : pas encore d'aperçu. */
   readonly figures = input<DeliveredReviewNoteLineFiguresView | null>(null);
+  /** La part offerte des remplaçants, par référence. */
+  readonly shares = input<ReadonlyMap<string, ReplacementShare>>(new Map());
   /** Verrou du prix d'origine, ou envoi en cours. */
   readonly disabled = input(false);
   /** La recherche vient de mener ici : la ligne se surligne un instant. */
@@ -113,6 +122,17 @@ export class DeliveredReviewLine {
     const broughtBack = this.broughtBack();
     return broughtBack === null ? this.row().delivered : broughtBack.delivered;
   });
+  /** « dont 3 offerts », sous le commandé d'un article payé ET offert ; `null` pour tout autre. */
+  protected readonly orderedOffered = computed(() => shareLabel(this.article().orderedOffered));
+  /** La part offerte du parti : celle de l'aperçu, celle du bon avant lui — jamais déduite ici. */
+  protected readonly departedOffered = computed(() => {
+    const figures = this.figures();
+    return figures === null
+      ? this.quantityChanged()
+        ? null
+        : shareLabel(this.article().handedOverOffered)
+      : shareLabel(figures.offeredQuantity);
+  });
   protected readonly quantityChanged = computed(
     () => this.broughtBack() !== null || this.row().delivered !== this.article().handedOver,
   );
@@ -130,6 +150,11 @@ export class DeliveredReviewLine {
     }
     const label = unitPriceLabel(figures.unitPriceMillicents, figures.saleUnit);
     return figures.saleUnit === 'weight' ? label : `${label} pièce`;
+  });
+  /** La part offerte de SON remplaçant ; `null` : rien d'offert. */
+  protected readonly share = computed(() => {
+    const sku = this.figures()?.replacement?.sku;
+    return sku === undefined ? null : (this.shares().get(sku) ?? null);
   });
   protected readonly effectCents = computed(() => this.figures()?.effectCents ?? 0);
   protected readonly effect = computed(() => effectLabel(this.effectCents()));

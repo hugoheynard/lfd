@@ -14,10 +14,9 @@ import {
 } from "../../../domain/entities/__tests__/gift-offer.fixture.js";
 import {
   GiftArticleByWeightError,
-  GiftArticleInOperationError,
-  GiftArticleSoldOnlineError,
   GiftArticleUnknownError,
   GiftOfferNotFoundError,
+  GiftOperationWithoutEligibleArticleError,
   UnknownGiftOperationError,
 } from "../../../domain/errors/gift-offer-errors.js";
 import {
@@ -111,22 +110,25 @@ describe("CreateGiftOfferHandler", () => {
       GiftArticleByWeightError,
     ],
     [
-      "un article vendu en ligne à la clientèle de l'offre",
-      new FixedGiftArticles(undefined, [CIDER]),
-      new FixedGiftOperations(),
-      GiftArticleSoldOnlineError,
-    ],
-    [
       "une opération retirée",
       new FixedGiftArticles(),
       new FixedGiftOperations([GALETTE], true),
       UnknownGiftOperationError,
     ],
     [
-      "un article de l'opération même",
+      "une opération qui ne vend que des déclinaisons du produit offert",
+      new FixedGiftArticles([
+        article(CIDER, { productId: "p_cidre" }),
+        article("CID-MAGNUM", { productId: "p_cidre" }),
+      ]),
+      new FixedGiftOperations([CIDER, "CID-MAGNUM"]),
+      GiftOperationWithoutEligibleArticleError,
+    ],
+    [
+      "une opération sans article",
       new FixedGiftArticles(),
-      new FixedGiftOperations([GALETTE, CIDER]),
-      GiftArticleInOperationError,
+      new FixedGiftOperations([]),
+      GiftOperationWithoutEligibleArticleError,
     ],
   ])("refuse %s, sans rien écrire", async (_label, articles, operations, error) => {
     const { offers, create, facts } = scene(articles, operations);
@@ -137,6 +139,20 @@ describe("CreateGiftOfferHandler", () => {
     expect(offers.rows.size).toBe(1);
     expect(facts()).toEqual([]);
   });
+});
+
+it("offre un article vendu en ligne, et même dans l'opération, si un autre y donne droit", async () => {
+  const { offers, create } = scene(
+    new FixedGiftArticles(
+      [article(CIDER, { productId: "p_cidre" }), article(GALETTE, { productId: "p_galette" })],
+      [GALETTE, CIDER],
+    ),
+    new FixedGiftOperations([GALETTE, CIDER]),
+  );
+
+  await create.execute(new CreateGiftOfferCommand(terms(), "staff_7", "key"));
+
+  expect(offers.rows.size).toBe(2);
 });
 
 describe("EditGiftOfferHandler", () => {
@@ -195,14 +211,14 @@ describe("suspendre, reprendre et archiver", () => {
     ]);
   });
 
-  it("ne reprend pas une offre dont l'article est revenu en vente en ligne", async () => {
-    const { offers, check, events, uow } = scene(new FixedGiftArticles(undefined, [CIDER]));
+  it("ne reprend pas une offre dont l'opération n'a plus d'article qui y donne droit", async () => {
+    const { offers, check, events, uow } = scene(undefined, new FixedGiftOperations([]));
     offers.stored("offer_1").pause(NOW);
 
     await expect(
       new ResumeGiftOfferHandler(offers, check, events, uow).execute(
         new ResumeGiftOfferCommand("offer_1"),
       ),
-    ).rejects.toThrow(GiftArticleSoldOnlineError);
+    ).rejects.toThrow(GiftOperationWithoutEligibleArticleError);
   });
 });

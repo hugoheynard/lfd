@@ -1,5 +1,6 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
+import { offeredField, offeredRead } from "../../orders/infrastructure/offered-share.json.js";
 import type { DepartingQuantity } from "../../orders/domain/entities/shortfall-decision.js";
 
 /** La colonne `departing` d'une correction n'a pas la forme que l'adaptateur écrit. */
@@ -13,7 +14,7 @@ export class CorrectedDepartingUnreadableError extends TechnicalError {
   }
 }
 
-/** Relit `[{ sku, quantity }]`. @throws {CorrectedDepartingUnreadableError} */
+/** Relit `[{ sku, quantity, offered? }]`. @throws {CorrectedDepartingUnreadableError} */
 export function correctedDepartingOf(
   orderId: string,
   value: Prisma.JsonValue,
@@ -29,11 +30,19 @@ export function correctedDepartingOf(
     if (typeof sku !== "string" || typeof quantity !== "number" || !Number.isInteger(quantity)) {
       throw new CorrectedDepartingUnreadableError(orderId);
     }
-    return { sku, quantity };
+    const offered = offeredRead(entry["offered"], quantity);
+    if (offered === null) {
+      throw new CorrectedDepartingUnreadableError(orderId);
+    }
+    return { sku, quantity, ...offered };
   });
 }
 
-/** `[{ sku, quantity }]`, tel que la colonne le garde. */
+/** `[{ sku, quantity, offered? }]`, tel que la colonne le garde. */
 export function departingColumnOf(departing: readonly DepartingQuantity[]): Prisma.InputJsonValue {
-  return departing.map(({ sku, quantity }) => ({ sku, quantity }));
+  return departing.map(({ sku, quantity, offered }) => ({
+    sku,
+    quantity,
+    ...offeredField(offered),
+  }));
 }

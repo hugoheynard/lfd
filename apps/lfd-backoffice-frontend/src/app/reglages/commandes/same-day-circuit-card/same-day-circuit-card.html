@@ -25,6 +25,24 @@
             [disabled]="!canWrite() || pending()"
             data-same-day-public
           />
+          @if (current.sameDayPublicAllowed) {
+            <fold-listbox
+              label="Ce que les particuliers peuvent commander pour aujourd’hui"
+              hint="Hors sélection, un article reste en vente à partir de demain. S’il est dans le panier, toute la commande passe à demain."
+              [options]="publicScopeOptions"
+              [value]="publicScope()"
+              (selectionChange)="setPublicScope($event)"
+              [disabled]="!canWrite() || pending()"
+              data-same-day-public-scope
+            />
+            @if (current.sameDayPublicSelection; as selection) {
+              <app-same-day-selection
+                [selection]="selection"
+                [editable]="canWrite() && !pending()"
+                (changed)="set('sameDayPublicSelection', $event)"
+              />
+            }
+          }
           <fold-checkbox
             label="Pros : commander pour aujourd’hui"
             hint="Une commande programmée pour aujourd’hui, saisie par l’équipe. Le « Retrait immédiat » du comptoir reste toujours ouvert."

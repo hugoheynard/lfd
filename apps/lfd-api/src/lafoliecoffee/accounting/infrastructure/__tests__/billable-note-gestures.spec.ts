@@ -32,6 +32,7 @@ function part(unit: number, quantity: number, gesture: Prisma.JsonValue = null):
     lineTotalCents: totalOf(unit, quantity),
     pickupDiscountEligible: true,
     gesture,
+    gift: null,
   };
 }
 
@@ -59,6 +60,7 @@ function row(lines: NoteLineRow[] = LINES): BillableInvoiceOrderRow {
     discountLabel: null,
     discounts: [],
     supplementOf: null,
+    gift: null,
     voucherDiscountCents: 0,
     deliveryFeeCents: 0,
     deliveryVatMode: null,

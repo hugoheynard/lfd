@@ -173,6 +173,31 @@ describe('FactureEmisePage', () => {
     expect(page.querySelector('a[href="/comptes-clients/co_1/facturation"]')).not.toBeNull();
   });
 
+  it('une ligne offerte dit sa mention, comme le PDF ; les autres ne disent rien de plus', async () => {
+    const base = issuedInvoice();
+    const [pain] = base.lines;
+    if (pain === undefined) {
+      throw new TypeError('la fixture porte une ligne de pain');
+    }
+    const free = { ...pain, unitPriceMillicents: 0, amountCents: 0 };
+    const page = host(
+      await render(() =>
+        Promise.resolve({
+          ...base,
+          lines: [
+            pain,
+            { ...free, mention: 'Offert' },
+            { ...free, mention: 'Geste commercial offert' },
+          ],
+        }),
+      ),
+    );
+
+    expect([...page.querySelectorAll('[data-line-mention]')].map((one) => one.textContent)).toEqual(
+      ['Offert', 'Geste commercial offert'],
+    );
+  });
+
   it('une facture carte se dit acquittée, au jour du paiement (E5a)', async () => {
     const page = host(
       await render(() =>

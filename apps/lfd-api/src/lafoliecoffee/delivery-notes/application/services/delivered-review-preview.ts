@@ -72,6 +72,7 @@ function figuresOf(judged: JudgedReview): DeliveredReviewFigures | null {
     reference: judged.noteNumber,
     request: judged.review,
     ordered: judged.ordered,
+    orderedShares: judged.orderedShares,
     noteLines: judged.noteLines,
     supplementLines: supplementLinesOf(judged),
     gestures: { before, after, movedLines: moved.flatMap((order) => order.lines) },

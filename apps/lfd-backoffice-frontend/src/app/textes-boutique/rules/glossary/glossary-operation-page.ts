@@ -16,6 +16,7 @@ export const GLOSSARY_OPERATION_PAGE: Readonly<Record<string, string>> = {
   add: 'Bouton pour ajouter',
   pick: 'Liste vide',
   noSlot: 'Aucun créneau',
+  pickupToday: 'Retrait possible aujourd’hui',
   timeLeft: 'Temps restant pour commander',
   orderBefore: 'Heure limite pour commander',
   submit: 'Bouton pour continuer',

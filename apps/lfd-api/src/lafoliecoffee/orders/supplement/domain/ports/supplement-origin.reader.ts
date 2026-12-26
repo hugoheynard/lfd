@@ -67,6 +67,8 @@ export interface SupplementOriginRecord {
   readonly discounts: ReplayableOrder;
   /** Le motif de son offre, si elle est offerte ou interne ; absent sinon. */
   readonly offer?: OrderOfferReason;
+  /** L'offre de son cadeau, sous l'une ou l'autre forme ; absente sans cadeau. */
+  readonly giftOfferId?: string;
 }
 
 /**

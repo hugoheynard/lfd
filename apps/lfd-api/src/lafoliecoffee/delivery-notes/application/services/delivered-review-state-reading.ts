@@ -11,6 +11,7 @@ import {
   type ReviewMovableOrder,
 } from "../../domain/ports/delivered-review-state.reader.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
+import { mixedSharesOf } from "../../domain/services/offered-share.js";
 import { recopiedGesturesOf } from "../../domain/services/moved-gestures.js";
 import { reviewNoteArticlesOf } from "../../domain/services/review-note-articles.js";
 import { DeliveredCorrectionJudge } from "./delivered-correction-judge.js";
@@ -54,9 +55,10 @@ export class DeliveredReviewStateReading extends DeliveredReviewStateReader {
 
 /** Le commandé de chaque article du bon, toutes ses lignes sommées. */
 function linesOf(
-  ordered: readonly { readonly sku: string; readonly quantity: number }[],
+  ordered: readonly { readonly sku: string; readonly quantity: number; readonly gift?: boolean }[],
   note: DeliveryNoteState,
 ): DeliveredReviewState["lines"] {
+  const orderedShares = mixedSharesOf(ordered);
   return reviewNoteArticlesOf(note.lines).map((article) => ({
     sku: article.sku,
     productName: article.productName,
@@ -66,6 +68,12 @@ function linesOf(
       .reduce((sum, line) => sum + line.quantity, 0),
     deliveredQuantity: article.quantity,
     unitPriceMillicents: article.unitPriceMillicents,
+    ...(article.offeredQuantity === undefined
+      ? {}
+      : {
+          offeredQuantity: article.offeredQuantity,
+          orderedOfferedQuantity: orderedShares.get(article.sku)?.offered ?? 0,
+        }),
   }));
 }
 

@@ -297,10 +297,13 @@ model BakehouseResupplyDraft {
 /// réécrite, jamais supprimée.
 model CounterStockSetting {
   /// Le point de retrait (`site.id`), sans clé étrangère.
-  siteId                String  @id @map("site_id")
-  stockTracking         Boolean @default(false) @map("stock_tracking")
+  siteId                   String  @id @map("site_id")
+  stockTracking            Boolean @default(false) @map("stock_tracking")
   /// Le « Retrait immédiat » du comptoir passe sans vérifier le stock reçu.
-  immediateWithoutStock Boolean @default(false) @map("immediate_without_stock")
+  immediateWithoutStock    Boolean @default(false) @map("immediate_without_stock")
+  /// Un particulier commande en ligne pour aujourd'hui sans que le stock reçu
+  /// soit vérifié (décidé par Hugo le 2026-12-26).
+  publicOnlineWithoutStock Boolean @default(false) @map("public_online_without_stock")
 
   /// La dernière modification : instant du `Clock`, auteur figé.
   updatedAt        DateTime @map("updated_at")

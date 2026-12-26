@@ -73,6 +73,7 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   },
   // Les lignes partent en cascade avec leur commande.
   { table: "public.order_lines", purgedIn: COMMERCE, referencedBy: [] },
+  { table: "public.order_gifts", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_idempotency", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_item_limit_overrides", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_reviews", purgedIn: COMMERCE, referencedBy: [] },

@@ -12,7 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatCents } from '@lfd/b2b-ui/order';
+import { formatCents, orderGiftsOf, paidLinesOf } from '@lfd/b2b-ui/order';
 import {
   CONTACT_BOUNDS,
   ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
@@ -147,6 +147,12 @@ export class OrderChangeDetails {
       ? CLOSED_LINE_BLOCKER
       : itemLimitReasonBlockerOf(this.asksReason(), this.overriding(), this.itemLimitReason()),
   );
+  /** Les lignes demandées, payées ; le cadeau recalculé se lit après elles. */
+  protected readonly paidLines = computed(() => paidLinesOf(this.ready()?.lines ?? []));
+  protected readonly gifts = computed(() => {
+    const view = this.ready();
+    return view === null ? [] : orderGiftsOf(view);
+  });
   protected readonly difference = computed(() => {
     const cents = this.ready()?.differenceCents ?? 0;
     return cents === 0 ? 'Aucun' : `${cents > 0 ? '+' : '−'} ${formatCents(Math.abs(cents))}`;

@@ -14,6 +14,8 @@ export interface GiftedBasketLine {
 export interface GiftedBasket {
   readonly lines: readonly GiftedBasketLine[];
   readonly clientele: OrderClientele;
+  /** La société qui commande ; `null` : un particulier. */
+  readonly companyId: string | null;
   readonly at: Date;
 }
 
@@ -29,8 +31,8 @@ export interface ExpectedGift {
  * (`documentation/promotions/plan-cadeaux-de-commande.md`, C5, C6).
  *
  * Déclaré par la commande, implémenté par `order-gifts/`, relié par un module
- * `@Global` d'`appBootstrap/` — comme `LoyaltyVoucherRedemption`. Aucun montant
- * n'en sort : un cadeau vaut 0 €.
+ * `@Global` d'`appBootstrap/` — comme `LoyaltyVoucherRedemption`. Le seul montant qui
+ * en sort est ce que le cadeau aurait coûté : dit sur les papiers, compté nulle part.
  */
 export abstract class OrderGifts {
   /**

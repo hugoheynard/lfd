@@ -45,17 +45,17 @@ lu », jamais « fermé ».
 
 **Les réglages**, numérotés partout de la même façon :
 
-| #   | Réglage                                                  | Où il se règle               |
-| --- | -------------------------------------------------------- | ---------------------------- |
-| ①   | La boutique ouverte aux pros, aux particuliers           | ici                          |
-| ①   | Ce que voient les particuliers : tout, ou une opération  | ici                          |
-| ②   | Le premier jour commandable, par clientèle               | ici                          |
-| ③   | Les exemptions à la fermeture (une société, une adresse) | Commandes › Ouverture        |
-| ④   | La livraison proposée aux pros, aux particuliers         | ici                          |
-| ⑤   | Le retrait d'un point, par clientèle                     | la page du site (montré ici) |
-| ⑥   | Le jour même : particuliers, pros, pros en ligne aussi   | ici                          |
-| ⑦   | Le pro sans crédit sur la vitrine ; la tenue d'un lien   | ici                          |
-| ⑧   | Vendre au comptoir sans le stock reçu, par point         | ici                          |
+| #   | Réglage                                                                         | Où il se règle               |
+| --- | ------------------------------------------------------------------------------- | ---------------------------- |
+| ①   | La boutique ouverte aux pros, aux particuliers                                  | ici                          |
+| ①   | Ce que voient les particuliers : tout, ou une opération                         | ici                          |
+| ②   | Le premier jour commandable, par clientèle                                      | ici                          |
+| ③   | Les exemptions à la fermeture (une société, une adresse)                        | Commandes › Ouverture        |
+| ④   | La livraison proposée aux pros, aux particuliers                                | ici                          |
+| ⑤   | Le retrait d'un point, par clientèle                                            | la page du site (montré ici) |
+| ⑥   | Le jour même : particuliers (tout, ou une sélection), pros, pros en ligne aussi | ici                          |
+| ⑦   | Le pro sans crédit sur la vitrine ; la tenue d'un lien                          | ici                          |
+| ⑧   | Vendre au comptoir sans le stock reçu, par point                                | ici                          |
 
 **Voir pour un client** : on choisit une société ou un particulier, et la
 grille se recalcule pour lui — ses seules colonnes, sa clientèle, son
@@ -104,6 +104,9 @@ Les règles que la grille applique, ouvertes dans le code le 2026-11-29 :
 - **⑥ par porte** : `sameDayDoorOf` range toute saisie de l'équipe à la porte
   `counter`, société ou non, donc ⑥ « pros » — y compris la commande du jour
   à produire d'un particulier noté par l'équipe (`OrderDrafting.ensureDayOpen`).
+- **⑥ limité à une sélection** (décidé par Hugo le 2026-12-26) : les cases
+  d'aujourd'hui des particuliers en ligne restent sous condition et le disent
+  ([`jour-meme-sur-stock.md`](../../limites-de-commande/jour-meme-sur-stock.md), § 10).
 - **La vitrine de l'équipe ne dépend d'aucun réglage du jour même** : le
   Retrait boutique sur stock du commercial et le Retrait immédiat du comptoir
   restent sous condition (stock reçu, créneau à venir) ; ⑧ n'élargit que le

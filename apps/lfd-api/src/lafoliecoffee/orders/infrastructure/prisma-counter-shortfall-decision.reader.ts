@@ -6,6 +6,8 @@ import {
   type DecidedShortfall,
 } from "../domain/ports/counter-shortfall-decision.reader.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "./order-gift.columns.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
 import { departingOf } from "./prisma-shortfall-decision.reader.js";
 
@@ -31,7 +33,12 @@ export class PrismaCounterShortfallDecisionReader extends CounterShortfallDecisi
         departing: true,
         shortfall: { select: { lines: true } },
         order: {
-          select: { lines: { select: { sku: true, saleUnit: true, productNameSnapshot: true } } },
+          select: {
+            lines: {
+              select: { sku: true, saleUnit: true, productNameSnapshot: true, quantity: true },
+            },
+            gift: PREPARED_GIFT_SELECT,
+          },
         },
       },
     });
@@ -39,7 +46,12 @@ export class PrismaCounterShortfallDecisionReader extends CounterShortfallDecisi
       return null;
     }
     const departing = new Map(departingOf(orderId, row.departing).map((l) => [l.sku, l.quantity]));
-    const orderLines = new Map(row.order.lines.map((line) => [line.sku, line]));
+    const orderLines = new Map(
+      preparedLinesOf(row.order.lines, preparedGiftOf(row.order.gift)).map((line) => [
+        line.sku,
+        line,
+      ]),
+    );
     const signal = row.shortfall.lines === null ? [] : shortfallLinesOf(row.shortfall.lines);
     return {
       decidedAt: row.decidedAt,

@@ -10,6 +10,7 @@ import {
   type OrderCutoffSettingsPatch,
   type OrderCutoffSettingsView,
   type SameDayProWithoutCredit,
+  type SameDayPublicSelection,
   SHELF_HOLD_MINUTES_MAX,
   SHELF_HOLD_MINUTES_MIN,
 } from '@lfd/backoffice-contracts';
@@ -28,12 +29,15 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
+import { SameDaySelection } from '../same-day-selection/same-day-selection';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 /** Le brouillon de la carte ; la durée vaut `null` quand le champ est vidé. */
 interface CircuitDraft {
   readonly sameDayPublicAllowed: boolean;
+  /** Ce que les particuliers commandent pour aujourd'hui ; `null` : tout. */
+  readonly sameDayPublicSelection: SameDayPublicSelection | null;
   readonly sameDayProAllowed: boolean;
   readonly sameDayProOnline: boolean;
   readonly sameDayProWithoutCredit: SameDayProWithoutCredit;
@@ -48,6 +52,15 @@ const DRAFT_KEYS = [
   'sameDayProWithoutCredit',
   'shelfHoldMinutes',
 ] as const satisfies readonly (keyof CircuitDraft)[];
+
+/** Ce que les particuliers peuvent commander pour aujourd'hui. */
+type PublicScope = 'everything' | 'selection';
+const PUBLIC_SCOPE_OPTIONS = [
+  { value: 'everything', label: 'Tout ce qu’ils peuvent commander' },
+  { value: 'selection', label: 'Seulement une sélection' },
+] as const satisfies readonly { value: PublicScope; label: string }[];
+
+const EMPTY_SELECTION: SameDayPublicSelection = { operationKeys: [], skus: [] };
 
 /** Ce que devient, au comptoir, la commande du jour d'un pro sans crédit au compte. */
 const WITHOUT_CREDIT_OPTIONS = [
@@ -80,6 +93,7 @@ const WITHOUT_CREDIT_OPTIONS = [
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldNumberInputComponent,
+    SameDaySelection,
   ],
   templateUrl: './same-day-circuit-card.html',
   styleUrl: './same-day-circuit-card.scss',
@@ -94,6 +108,7 @@ export class SameDayCircuitCard {
    */
   readonly saved = output<OrderCutoffSettingsView>();
 
+  protected readonly publicScopeOptions = PUBLIC_SCOPE_OPTIONS;
   protected readonly withoutCreditOptions = WITHOUT_CREDIT_OPTIONS;
   protected readonly holdMin = SHELF_HOLD_MINUTES_MIN;
   protected readonly holdMax = SHELF_HOLD_MINUTES_MAX;
@@ -114,12 +129,20 @@ export class SameDayCircuitCard {
     }
     const differs = (key: (typeof DRAFT_KEYS)[number]): boolean =>
       draft[key] !== null && draft[key] !== served[key];
-    if (!DRAFT_KEYS.some(differs)) {
+    const selection = draft.sameDayPublicSelection;
+    const selectionDiffers = !sameSelection(selection, served.sameDayPublicSelection ?? null);
+    if (!DRAFT_KEYS.some(differs) && !selectionDiffers) {
       return null;
     }
     const hold = draft.shelfHoldMinutes;
     return {
       ...(differs('sameDayPublicAllowed') && { sameDayPublicAllowed: draft.sameDayPublicAllowed }),
+      ...(selectionDiffers && {
+        sameDayPublicSelection:
+          selection === null
+            ? null
+            : { operationKeys: [...selection.operationKeys], skus: [...selection.skus] },
+      }),
       ...(differs('sameDayProAllowed') && { sameDayProAllowed: draft.sameDayProAllowed }),
       ...(differs('sameDayProOnline') && { sameDayProOnline: draft.sameDayProOnline }),
       ...(differs('sameDayProWithoutCredit') && {
@@ -129,10 +152,16 @@ export class SameDayCircuitCard {
     };
   });
 
-  /** Un champ de durée vidé ne s'enregistre pas : le serveur exige un entier. */
-  protected readonly canSave = computed(
-    () => this.patch() !== null && this.draft()?.shelfHoldMinutes !== null && !this.pending(),
-  );
+  /** Une durée vidée ou une sélection vide ne s'enregistre pas : le serveur la refuse. */
+  protected readonly canSave = computed(() => {
+    const draft = this.draft();
+    return (
+      this.patch() !== null &&
+      draft?.shelfHoldMinutes !== null &&
+      !isEmpty(draft?.sameDayPublicSelection ?? null) &&
+      !this.pending()
+    );
+  });
 
   constructor() {
     void this.load();
@@ -154,6 +183,18 @@ export class SameDayCircuitCard {
     if (draft !== null) {
       this.draft.set({ ...draft, [key]: value });
     }
+  }
+
+  protected readonly publicScope = computed<PublicScope>(() =>
+    (this.draft()?.sameDayPublicSelection ?? null) === null ? 'everything' : 'selection',
+  );
+
+  /** Tout, ou une sélection : revenir à la sélection rend celle qui est enregistrée. */
+  protected setPublicScope(scope: PublicScope): void {
+    this.set(
+      'sameDayPublicSelection',
+      scope === 'everything' ? null : (this.settings()?.sameDayPublicSelection ?? EMPTY_SELECTION),
+    );
   }
 
   /** Revient au réglage servi. */
@@ -191,10 +232,30 @@ export class SameDayCircuitCard {
     this.settings.set(view);
     this.draft.set({
       sameDayPublicAllowed: view.sameDayPublicAllowed,
+      sameDayPublicSelection: view.sameDayPublicSelection ?? null,
       sameDayProAllowed: view.sameDayProAllowed,
       sameDayProOnline: view.sameDayProOnline,
       sameDayProWithoutCredit: view.sameDayProWithoutCredit,
       shelfHoldMinutes: view.shelfHoldMinutes,
     });
   }
+}
+
+function isEmpty(selection: SameDayPublicSelection | null): boolean {
+  return selection !== null && selection.operationKeys.length === 0 && selection.skus.length === 0;
+}
+
+function sameSelection(
+  a: SameDayPublicSelection | null,
+  b: SameDayPublicSelection | null,
+): boolean {
+  if (a === null || b === null) {
+    return a === b;
+  }
+  return sameSet(a.operationKeys, b.operationKeys) && sameSet(a.skus, b.skus);
+}
+
+/** Une sélection n'a pas d'ordre. */
+function sameSet(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value) => b.includes(value));
 }

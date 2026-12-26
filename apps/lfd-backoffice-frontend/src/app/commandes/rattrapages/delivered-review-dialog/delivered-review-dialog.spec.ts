@@ -226,6 +226,37 @@ const STATE: DeliveredReviewStateView = {
   movableGestureOrders: [],
 };
 
+/** Le même aperçu, `offered` pièces offertes restant sur chaque article. */
+function withOfferedLeft(offered: number): DeliveredReviewPreviewView {
+  if (POSSIBLE.kind !== 'possible' || POSSIBLE.figures === undefined) {
+    return POSSIBLE;
+  }
+  const lines = POSSIBLE.figures.lines.map((line) => ({ ...line, offeredQuantity: offered }));
+  return { ...POSSIBLE, figures: { ...POSSIBLE.figures, lines } };
+}
+
+/** Le même remplacement, dont 2 des 6 remplaçants remplacent des articles offerts. */
+function withOfferedReplacement(): DeliveredReviewPreviewView {
+  const line = {
+    sku: 'CER-1',
+    productName: 'Pain aux céréales',
+    saleUnit: 'piece',
+    quantity: 4,
+    unitPriceMillicents: 100_000,
+    vatRate: 5.5,
+    lineTotalCents: 400,
+  } as const;
+  return WITH_REPLACEMENT.kind !== 'possible'
+    ? WITH_REPLACEMENT
+    : {
+        ...WITH_REPLACEMENT,
+        supplementLines: [
+          line,
+          { ...line, quantity: 2, unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
+        ],
+      };
+}
+
 interface Setup {
   readonly state?: Partial<DeliveredReviewStateView>;
   readonly fourEyes?: boolean;
@@ -531,6 +562,17 @@ describe('DeliveredReviewDialog', () => {
       /^Croissant · 33 au lieu de 41, 7 remplacés par 6 pains aux céréales, 1 non livrés ?\+1,20\s€$/u,
     );
     expect(changes[1]).toMatch(/^Remise du client, recalculée sur le nouveau montant ?\+0,37\s€$/u);
+  });
+
+  it('la synthèse dit la part offerte d’un remplaçant, lue sur le complément', async () => {
+    const { page, flush } = await render({
+      draft: DRAFT,
+      preview: () => Promise.resolve(withOfferedReplacement()),
+    });
+    await flush();
+    expect(text(page, '[data-review-change]')).toContain(
+      'remplacés par 6 pains aux céréales (4 payés, 2 offerts)',
+    );
   });
 
   it('« Valider la correction » envoie le seen affiché, puis confirme ; la croix rend « appliquée »', async () => {
@@ -940,5 +982,35 @@ describe('DeliveredReviewDialog', () => {
       expect(page.querySelectorAll('[data-review-gesture-refused]')).toHaveLength(1);
       expect(text(page, '[data-review-simulation] [data-review-refused]')).toBe(message);
     });
+  });
+
+  it('le même article payé et offert : « 30 dont 3 offerts », puis la part de l’aperçu', async () => {
+    const { page, fixture, flush } = await render({
+      state: {
+        lines: [
+          {
+            sku: 'PAC-1',
+            productName: 'Pain au chocolat',
+            saleUnit: 'piece',
+            orderedQuantity: 30,
+            orderedOfferedQuantity: 3,
+            deliveredQuantity: 30,
+            offeredQuantity: 3,
+            unitPriceMillicents: 145_000,
+          },
+        ],
+      },
+      preview: () => Promise.resolve(withOfferedLeft(1)),
+    });
+    const line = (sku: string): string => `[data-review-line="${sku}"]`;
+    expect(text(page, `${line('PAC-1')} [data-review-ordered]`).trim()).toBe('30 dont 3 offerts');
+    expect(text(page, `${line('PAC-1')} [data-review-departed-offered]`)).toBe('dont 3 offerts');
+    // L'article seulement payé ne dit rien de plus.
+    expect(text(page, `${line('CRO-1')} [data-review-ordered]`).trim()).toBe('40');
+    expect(page.querySelector(`${line('CRO-1')} [data-review-departed-offered]`)).toBeNull();
+
+    await setDelivered(fixture, 1, 26);
+    await flush();
+    expect(text(page, `${line('PAC-1')} [data-review-departed-offered]`)).toBe('dont 1 offert');
   });
 });

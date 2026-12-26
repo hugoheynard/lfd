@@ -6,7 +6,7 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { ServedProductTally } from "../domain/dormant/dormant-products.js";
 import { DormantProductsReader } from "../domain/ports/dormant-products.reader.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { revenueScope } from "./revenue-scope.sql.js";
+import { revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /**
  * Le premier jour où l'on cherche une commande : avant l'ouverture du commerce,
@@ -41,6 +41,7 @@ export class PrismaDormantProductsReader extends DormantProductsReader {
         JOIN "orders" "o" ON "o"."id" = "l"."order_id"
         ${revenueScope({ from: BEFORE_ANY_ORDER, to: today })}
           AND "l"."sku" = "ci"."sku"
+          AND ${SOLD_LINE}
       ) "last" ON TRUE
       WHERE "ci"."withdrawn_at" IS NULL
         AND "ci"."operation_only" = false`);

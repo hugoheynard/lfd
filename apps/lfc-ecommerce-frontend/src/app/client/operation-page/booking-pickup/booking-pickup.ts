@@ -18,6 +18,8 @@ import {
   type CartItemLimit,
   decideDayNotice,
   firstPossibleDay,
+  servedFromShelf,
+  withinItemLimits,
 } from '../../shop/service-day-notice.rules';
 import { ShopClock } from '../../shop/shop-clock';
 
@@ -84,8 +86,29 @@ export class BookingPickup {
     () => this.points.days().find((view) => view.pickupAddressId === this.houseId()) ?? null,
   );
 
+  /** Aujourd'hui, pris sur la vitrine de ce point : la limite des galettes n'y vaut pas. */
+  private readonly shelfDay = computed<string | null>(() => {
+    const served = this.served();
+    const day = served?.date ?? null;
+    return day !== null &&
+      day >= this.from() &&
+      servedFromShelf(day, served?.orderUntil ?? null, this.clock.now())
+      ? day
+      : null;
+  });
+
+  /** « Retrait possible aujourd'hui », sauf si ses créneaux, une fois lus, sont tous passés. */
+  protected readonly today = computed(() => {
+    const shelf = this.shelfDay();
+    return shelf !== null && !(this.day() === shelf && this.noSlot());
+  });
+
   /** Le premier jour où une galette se commande encore, à ce point. */
   private readonly firstDay = computed<string | null>(() => {
+    const shelf = this.shelfDay();
+    if (shelf !== null) {
+      return shelf;
+    }
     const served = this.served()?.date ?? null;
     if (served === null) {
       return null;
@@ -130,9 +153,14 @@ export class BookingPickup {
     if (first === null) {
       return [];
     }
+    const shelf = this.shelfDay();
+    const now = this.clock.now();
     const ends = [this.points.lastDay(), this.until()].filter((day) => day !== null);
     return Array.from({ length: LISTED_DAYS }, (_unused, index) => addDays(first, index)).filter(
-      (day) => ends.every((end) => day <= end),
+      (day) =>
+        ends.every((end) => day <= end) &&
+        // Aujourd'hui en vitrine n'ouvre pas demain, qui se fabrique.
+        (day === shelf || withinItemLimits(day, this.limits(), now)),
     );
   });
 

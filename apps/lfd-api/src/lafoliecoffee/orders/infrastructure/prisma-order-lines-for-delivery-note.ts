@@ -7,6 +7,7 @@ import {
   type DeliveryNoteOrder,
 } from "../domain/ports/order-lines-for-delivery-note.js";
 import {
+  DELIVERY_NOTE_GIFT_SELECT,
   DELIVERY_NOTE_LINE_SELECT,
   DELIVERY_NOTE_TERMS_SELECT,
   toDeliveryNoteOrder,
@@ -30,7 +31,11 @@ export class PrismaOrderLinesForDeliveryNote extends OrderLinesForDeliveryNote {
     const rows = await this.prisma.order.findMany({
       where: { id: { in: [...orderIds] }, status: OrderStatus.confirmed, confirmedAt: closedAt },
       orderBy: { id: "asc" },
-      select: { ...DELIVERY_NOTE_TERMS_SELECT, lines: DELIVERY_NOTE_LINE_SELECT },
+      select: {
+        ...DELIVERY_NOTE_TERMS_SELECT,
+        lines: DELIVERY_NOTE_LINE_SELECT,
+        gift: DELIVERY_NOTE_GIFT_SELECT,
+      },
     });
     return rows.map(toDeliveryNoteOrder);
   }

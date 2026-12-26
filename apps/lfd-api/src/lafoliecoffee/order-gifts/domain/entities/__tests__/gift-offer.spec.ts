@@ -54,7 +54,9 @@ describe("GiftOffer — ouverte à qui, et quand", () => {
   it("à sa clientèle seulement ; `both` sert les deux", () => {
     expect(giftOffer({ audience: "public" }).isOpenTo("pro", NOW)).toBe(false);
     expect(giftOffer({ audience: "pro" }).isOpenTo("public", NOW)).toBe(false);
-    expect(giftOffer({ audience: "both" }).clienteles()).toEqual(["pro", "public"]);
+    for (const clientele of ["pro", "public"] as const) {
+      expect(giftOffer({ audience: "both" }).isOpenTo(clientele, NOW)).toBe(true);
+    }
   });
 });
 
@@ -72,9 +74,16 @@ describe("GiftOffer — ce qu'un panier reçoit", () => {
     expect(giftOffer().quantityFor(weighed, ELIGIBLE, NOTHING_ENGAGED)).toBe(1);
   });
 
-  it("rien sans article éligible, ni quand l'article offert est déjà commandé", () => {
+  it("rien sans article éligible : l'article offert, payé, n'y donne pas droit", () => {
     expect(giftOffer().quantityFor([line(BREAD, 1)], ELIGIBLE, NOTHING_ENGAGED)).toBe(0);
-    expect(giftOffer().quantityFor([...basket, line(CIDER, 1)], ELIGIBLE, NOTHING_ENGAGED)).toBe(0);
+    expect(giftOffer().quantityFor([line(CIDER, 4)], ELIGIBLE, NOTHING_ENGAGED)).toBe(0);
+  });
+
+  it("l'article offert, payé dans le même panier, n'en retire rien", () => {
+    const wanted = giftOffer().quantityFor(basket, ELIGIBLE, NOTHING_ENGAGED);
+    expect(giftOffer().quantityFor([...basket, line(CIDER, 2)], ELIGIBLE, NOTHING_ENGAGED)).toBe(
+      wanted,
+    );
   });
 
   it("rien une fois le seuil atteint ; il compte des commandes, pas des pièces", () => {

@@ -7,7 +7,7 @@ import { ProductSalesTrendReader } from "../domain/ports/product-sales-trend.rea
 import type { ProductSpanTally } from "../domain/product-sales/product-sales-trend.js";
 import type { DaySpan } from "../domain/revenue/revenue-periods.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
-import { clienteleScope, revenueScope } from "./revenue-scope.sql.js";
+import { clienteleScope, revenueScope, SOLD_LINE } from "./revenue-scope.sql.js";
 
 /** Une requête pour toute la fenêtre : la base additionne, aucune ligne n'est chargée. */
 @Injectable()
@@ -42,6 +42,7 @@ export class PrismaProductSalesTrendReader extends ProductSalesTrendReader {
       LEFT JOIN "catalog_categories" "cc" ON "cc"."id" = "ci"."category_id"
       ${revenueScope({ from: first.from, to: last.to })}
       ${clienteleScope(clientele)}
+        AND ${SOLD_LINE}
       GROUP BY 1, 2, 4, 5`);
   }
 }

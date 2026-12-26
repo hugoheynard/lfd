@@ -27,7 +27,7 @@ function said(
 describe('GiftNotice — l’annonce d’un cadeau', () => {
   it('un par article : dans la sélection, et sur la fiche', () => {
     expect(said([CIDER], 'selection')).toBe(
-      'Offert pour chaque article de cette sélection : 1 × Cidre',
+      'Offert pour chaque article qui y donne droit : 1 × Cidre',
     );
     expect(said([CIDER], 'piece')).toBe('Offert pour chaque pièce : 1 × Cidre');
   });

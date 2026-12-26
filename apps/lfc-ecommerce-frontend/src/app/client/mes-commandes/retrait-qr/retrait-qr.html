@@ -42,7 +42,7 @@
     <fold-disclosure class="contents">
       <span summary>{{ t().qr.contents }}</span>
       <ul class="lines">
-        @for (line of lines(); track line.sku) {
+        @for (line of lines(); track line.key) {
           <li>
             <span class="qty">{{ line.shownQuantity }}</span> {{ line.productName }}
             @if (line.gift) {

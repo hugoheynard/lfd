@@ -381,6 +381,8 @@ export interface OrderToPlace {
   /** La langue de la passation (cf. {@link DraftOrderInput.locale}). */
   readonly locale: ContentLocale | null;
   readonly lines: readonly OrderLineSnapshot[];
+  /** Le cadeau rangé à part (`order_gifts`) ; absent : aucun, ou une ligne marquée de `lines`. */
+  readonly gift?: OrderGiftLine;
 }
 
 /**

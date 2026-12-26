@@ -33,6 +33,8 @@ const lineSchema = z.object({
   unitPriceMillicents: z.number().int(),
   vatRate: z.number(),
   lineTotalCents: z.number().int(),
+  // Un cadeau rangé parmi les lignes ; absente d'une composition archivée avant les cadeaux.
+  giftOfferId: z.string().nullish(),
 });
 
 const compositionSchema = z.object({
@@ -49,6 +51,16 @@ const compositionSchema = z.object({
   vatCents: z.number().int(),
   totalCents: z.number().int(),
   lines: z.array(lineSchema),
+  // Le cadeau rangé à part, absent d'une commande qui n'en a pas ou qui l'a parmi ses lignes.
+  gift: z
+    .object({
+      offerId: z.string(),
+      sku: z.string(),
+      productNameSnapshot: z.string(),
+      quantity: z.number().int(),
+      vatRate: z.number(),
+    })
+    .optional(),
 });
 
 const KNOWN_CHANGES: ReadonlySet<string> = new Set(ORDER_REVISION_CHANGES);
@@ -131,7 +143,7 @@ function compositionOf(value: Prisma.JsonValue): ReplacedCompositionView | null 
     deliveryFeeCents: composition.deliveryFeeCents,
     vatCents: composition.vatCents,
     totalCents: composition.totalCents,
-    lines: composition.lines.map((line) => ({
+    lines: [...composition.lines, ...archivedGiftOf(composition.gift)].map((line) => ({
       sku: line.sku,
       productName: line.productNameSnapshot,
       quantity: line.quantity,
@@ -139,6 +151,20 @@ function compositionOf(value: Prisma.JsonValue): ReplacedCompositionView | null 
       unitPriceMillicents: line.unitPriceMillicents,
       vatRate: line.vatRate,
       lineTotalCents: line.lineTotalCents,
+      ...(line.giftOfferId == null ? {} : { gift: true as const }),
     })),
   };
+}
+
+/** Le cadeau à part, en ligne à 0 € : comme s'il avait été rangé parmi les lignes. */
+function archivedGiftOf(
+  gift: z.infer<typeof compositionSchema>["gift"],
+): readonly z.infer<typeof lineSchema>[] {
+  if (gift === undefined) {
+    return [];
+  }
+  const { offerId, ...line } = gift;
+  return [
+    { ...line, saleUnit: "piece", unitPriceMillicents: 0, lineTotalCents: 0, giftOfferId: offerId },
+  ];
 }

@@ -39,6 +39,8 @@ export const GLOSSARY_I_L: Readonly<Record<string, string>> = {
   issuedOn: 'Émise le',
   issuer_missing: 'Manque — coordonnées du créancier',
   items: 'Éléments',
+  itemNotToday: 'Jour même — un article du panier n’y est pas ouvert',
+  itemsNotToday: 'Jour même — plusieurs articles du panier n’y sont pas ouverts',
   itemTooLate: 'Limite d’un article — trop tard pour le jour, possible à partir de…',
   itemTooLateOther: 'Limite d’un article — trop tard, avec un autre article',
   itemTooLateOthers: 'Limite d’un article — trop tard, avec plusieurs autres articles',

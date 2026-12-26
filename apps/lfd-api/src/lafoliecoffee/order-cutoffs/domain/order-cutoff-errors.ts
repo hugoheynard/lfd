@@ -78,3 +78,27 @@ export class InvalidShelfHoldMinutesError extends DomainError {
     );
   }
 }
+
+/** Une sélection du jour même qui ne désigne rien (Hugo, 2026-12-26). */
+export class EmptySameDaySelectionError extends DomainError {
+  constructor() {
+    super(
+      "order_cutoff_settings.empty_same_day_selection",
+      "La sélection du jour même est vide : choisissez au moins une opération ou un article. Pour ne rien vendre aujourd'hui aux particuliers, décochez « Particuliers : commander pour aujourd'hui ».",
+    );
+  }
+}
+
+/** Une sélection du jour même nomme ce que les particuliers ne peuvent pas acheter. */
+export class UnknownSameDaySelectionError extends BusinessError {
+  constructor(
+    readonly operationKeys: readonly string[],
+    readonly skus: readonly string[],
+  ) {
+    const named = [...operationKeys, ...skus].map((value) => `« ${value} »`).join(", ");
+    super(
+      "order_cutoff_settings.unknown_same_day_selection",
+      `Les particuliers ne peuvent pas acheter ${named} : l'opération est inconnue, archivée ou réservée aux pros, ou l'article n'est pas à leur catalogue. Retirez-le de la sélection du jour même, puis enregistrez.`,
+    );
+  }
+}

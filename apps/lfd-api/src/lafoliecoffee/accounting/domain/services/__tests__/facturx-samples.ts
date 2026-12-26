@@ -26,6 +26,7 @@ import { referenceSamples } from "./facturx-reference-samples.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 import { periodSamples } from "./facturx-period-samples.js";
 import { gestureInvoice } from "./facturx-gesture-sample.js";
+import { giftAloneAtItsRate, giftBesideGesture } from "./facturx-gift-sample.js";
 
 /**
  * **Les pièces témoins de la validation Factur-X** : une par forme que
@@ -378,6 +379,8 @@ export function facturXSamples(): readonly FacturXSample[] {
     { name: "promotion-dans-le-prix", invoice: promotionInDisplayedPrice() },
     { name: "livraison-offerte", invoice: freeDelivery() },
     { name: "geste-commercial", invoice: gestureInvoice() },
+    { name: "cadeau-seul-a-son-taux", invoice: giftAloneAtItsRate() },
+    { name: "cadeau-et-geste-offert", invoice: giftBesideGesture() },
     ...referenceSamples(),
     ...periodSamples(),
   ];

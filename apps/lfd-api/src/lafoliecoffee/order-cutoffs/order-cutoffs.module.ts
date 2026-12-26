@@ -5,6 +5,8 @@ import { CatalogModule } from "../catalog/catalog.module.js";
 import { PickupAddressesModule } from "../pickup-addresses/pickup-addresses.module.js";
 import { GetOrderCutoffSettingsHandler } from "./application/get-order-cutoff-settings.handler.js";
 import { ListFulfillmentDaysHandler } from "./application/list-fulfillment-days.handler.js";
+import { KnownSameDaySelection } from "./application/known-same-day-selection.service.js";
+import { SameDayArticles } from "./application/same-day-articles.service.js";
 import { UpdateOrderCutoffSettingsHandler } from "./application/update-order-cutoff-settings.handler.js";
 import { DefineGeneralOrderCutoffHandler } from "./application/define-general-order-cutoff.handler.js";
 import { GetGeneralOrderCutoffHandler } from "./application/get-general-order-cutoff.handler.js";
@@ -71,6 +73,9 @@ import { CatalogItemOrderLimitsReader } from "./infrastructure/deadline/catalog-
     { provide: OrderCutoffSettingsRepository, useClass: PrismaOrderCutoffSettingsRepository },
     GetOrderCutoffSettingsHandler,
     UpdateOrderCutoffSettingsHandler,
+    KnownSameDaySelection,
+    // La sélection du jour même : la passation et la vitrine la lisent aussi.
+    SameDayArticles,
     // Le verdict de l'heure limite : ici, et pas dans `OrderCutoffsInForceModule`,
     // que le catalogue importe — y lire le catalogue fermerait un cycle.
     { provide: ItemOrderLimitsReader, useClass: CatalogItemOrderLimitsReader },
@@ -78,6 +83,6 @@ import { CatalogItemOrderLimitsReader } from "./infrastructure/deadline/catalog-
   ],
   // Les règles en vigueur vivent dans leur module (cf. `OrderCutoffsInForceModule`) ;
   // réexportées pour que les lecteurs d'avant n'aient rien à changer.
-  exports: [OrderCutoffsInForceModule, OrderDeadline],
+  exports: [OrderCutoffsInForceModule, OrderDeadline, SameDayArticles],
 })
 export class OrderCutoffsModule {}

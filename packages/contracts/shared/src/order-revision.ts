@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { CardCollection } from "./card-collection.js";
 import type { DiscountLabelView } from "./discount-label.js";
+import type { QuotedGiftView } from "./order-gift.view.js";
 import type { OrderRevisionChange, OrderRevisionQuoteSettlement } from "./order-revision.values.js";
 import {
   deliveryAddressIssue,
@@ -95,6 +96,8 @@ export interface OrderRevisionQuoteLineView {
    * montre jamais un prix substitué. La modification, elle, refuse (409).
    */
   readonly refusal: OrderRevisionLineRefusal | null;
+  /** Cf. {@link OrderLineView.gift}. */
+  readonly gift?: true;
 }
 
 /** Un prix unitaire comparé : le figé à la commande, ou celui du moment. */
@@ -141,6 +144,8 @@ export interface OrderRevisionDiscountRefusal {
 export interface OrderRevisionQuoteView {
   readonly revision: number;
   readonly lines: readonly OrderRevisionQuoteLineView[];
+  /** Le cadeau de la commande modifiée, à part de `lines` ; absent sans cadeau. */
+  readonly gifts?: readonly QuotedGiftView[];
   readonly subtotalCents: number;
   readonly discountCents: number;
   readonly deliveryFeeCents: number;

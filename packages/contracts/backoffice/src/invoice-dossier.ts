@@ -78,6 +78,8 @@ export interface InvoiceDossierLineView {
   readonly ordersLineTotalCents: number;
   readonly firstDeliveryDate: string | null;
   readonly lastDeliveryDate: string | null;
+  /** Le cadeau de commandes, à 0 € : la facture le dit « Offert ». Absent : une ligne payée. */
+  readonly gift?: true;
 }
 
 /** La part d'une remise ou d'un frais sur un taux. `key` nomme sa nature. */

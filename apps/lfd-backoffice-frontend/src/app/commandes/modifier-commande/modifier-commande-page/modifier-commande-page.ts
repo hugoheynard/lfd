@@ -29,7 +29,7 @@ import {
 } from '@lfd/contracts';
 import { type CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { CartRow } from '@lfd/b2b-ui/cart';
-import { formatCents } from '@lfd/b2b-ui/order';
+import { formatCents, orderGiftsOf, paidLinesOf } from '@lfd/b2b-ui/order';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBackLinkComponent,
@@ -173,10 +173,10 @@ export class ModifierCommandePage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly order = signal<AdminOrderView | null>(null);
   protected readonly customer = signal<OrderEntryCustomer | null>(null);
-  /** La quantité de chaque article dans la commande d'origine — le repère des planchers. */
+  /** La quantité PAYÉE de chaque article dans la commande d'origine — le repère des planchers. */
   private readonly originalQuantities = computed(() => {
     const totals = new Map<string, number>();
-    for (const line of this.order()?.lines ?? []) {
+    for (const line of paidLinesOf(this.order()?.lines ?? [])) {
       totals.set(line.sku, (totals.get(line.sku) ?? 0) + line.quantity);
     }
     return totals;
@@ -404,6 +404,20 @@ export class ModifierCommandePage {
     })),
   );
 
+  /**
+   * Le cadeau, à lire : celui du devis quand il est à jour — absent s'il est perdu —,
+   * celui de la commande sinon. Il n'est ni au panier, ni dans ce qui est envoyé.
+   */
+  protected readonly gifts = computed(() => {
+    const source = this.quote() ?? this.order();
+    return source === null
+      ? []
+      : orderGiftsOf(source).map((gift) => ({
+          sku: gift.sku,
+          text: `${String(gift.quantity)} × ${gift.productName}`,
+        }));
+  });
+
   /** « + 4,20 € » / « − 3,10 € » / « aucun » — le signe est le sujet. */
   protected readonly difference = computed(() => {
     const cents = this.quote()?.differenceCents ?? 0;
@@ -417,7 +431,7 @@ export class ModifierCommandePage {
 
   /** Les articles ajoutés ou retirés par rapport à la commande, nommés. */
   private articlesChanged(): readonly string[] {
-    const before = this.order()?.lines ?? [];
+    const before = paidLinesOf(this.order()?.lines ?? []);
     const now = this.cart.lines();
     const kept = new Set(now.map((line) => line.sku));
     const known = new Set(before.map((line) => line.sku));

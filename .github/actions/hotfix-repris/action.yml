@@ -1,0 +1,27 @@
+name: Exiger la reprise des hotfix
+description: >
+  Refuse de déployer un commit qui n'a pas repris proprement un hotfix parti en
+  production : il l'effacerait, ou le garderait sans test.
+
+# Le hook pre-push pose la même question avant la promotion ; ici elle ne se
+# contourne pas par `--no-verify`. Un hotfix (tag `hotfix-prod/…`) n'y est pas
+# soumis : un hotfix ouvert ne bloque jamais le suivant.
+
+runs:
+  using: composite
+  steps:
+    - if: ${{ !startsWith(github.ref, 'refs/tags/hotfix-prod/') }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Le checkout ne rapporte qu'un commit : l'historique ne se charge que
+        # s'il y a une dette à y chercher.
+        tags=$(git ls-remote --refs --tags origin 'refs/tags/hotfix-prod/*')
+        if [ -z "$tags" ]; then
+          echo "Aucun hotfix parti en production."
+          exit 0
+        fi
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          git fetch --quiet --unshallow --filter=blob:none origin "$GITHUB_SHA"
+        fi
+        node dev-toolbox/hotfix/hotfix.mjs check HEAD

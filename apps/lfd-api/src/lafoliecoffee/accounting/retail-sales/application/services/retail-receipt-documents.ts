@@ -14,7 +14,11 @@ import type { RetailSale } from "../../domain/entities/retail-sale.js";
 import { RetailReceiptSellerUnknownError } from "../../domain/errors/retail-receipt-errors.js";
 import { RetailOrderReader } from "../../domain/ports/retail-order.reader.js";
 import { deliveredRatesOf, type RetailOrder } from "../../domain/services/retail-order.js";
-import { type DeliveredPaper, retailReceiptOf } from "../../domain/services/retail-receipt.js";
+import {
+  type DeliveredPaper,
+  type OfferedValue,
+  retailReceiptOf,
+} from "../../domain/services/retail-receipt.js";
 import { renderRetailReceiptPdf } from "../../domain/services/retail-receipt-pdf.js";
 
 /** Un reçu rendu, et le nom proposé au téléchargement. */
@@ -65,21 +69,63 @@ export class RetailReceiptDocuments {
     };
   }
 
-  /** Le livré, lu là où la vente l'a lu : la commande, ou la somme de ses bons remis. */
+  /**
+   * Le livré, lu là où la vente l'a lu : la commande, ou la somme de ses bons remis.
+   * Le cadeau y est marqué, à la quantité partie et à la valeur que la commande a figée.
+   */
   private async papersOf(
     order: RetailOrder,
     owned: OwnedOrder,
   ): Promise<readonly DeliveredPaper[]> {
-    const papers = billingSumsNotes(order.partial, order.notes)
-      ? await this.notes.notesOf(owned)
-      : [clientSheetOf(owned.view, owned.billedCustomer, owned.buyerPhone, owned.revision)];
-    // Le reçu dit ce qui a été payé : la ligne offerte n'y est pas.
-    const gifts = new Set(owned.view.lines.filter((line) => line.gift).map((line) => line.sku));
-    return gifts.size === 0
-      ? papers
-      : papers.map((paper) => ({
-          ...paper,
-          lines: paper.lines.filter((line) => !gifts.has(line.sku)),
-        }));
+    const { view } = owned;
+    if (!billingSumsNotes(order.partial, order.notes)) {
+      const paid = { ...view, lines: view.lines.filter((line) => line.gift !== true) };
+      const sheet = clientSheetOf(paid, owned.billedCustomer, owned.buyerPhone, owned.revision);
+      const gifts = view.lines.filter((line) => line.gift === true);
+      return [
+        {
+          ...sheet,
+          lines: [
+            ...sheet.lines,
+            ...gifts.map((line) => ({
+              sku: line.sku,
+              productName: line.productName,
+              quantity: line.quantity,
+              unitPriceTtcCents: line.unitPriceTtcCents,
+              lineTotalTtcCents: line.lineTotalTtcCents,
+              unitPriceMillicents: line.unitPriceMillicents,
+              lineTotalCents: line.lineTotalCents,
+              offered: offeredValueOf(view, line.sku),
+            })),
+          ],
+        },
+      ];
+    }
+    const onlyOffered = onlyOfferedSkusOf(view);
+    return (await this.notes.notesOf(owned)).map((note) => ({
+      ...note,
+      lines: note.lines.map((line) =>
+        (line.gift ?? onlyOffered.has(line.sku))
+          ? { ...line, offered: offeredValueOf(view, line.sku) }
+          : line,
+      ),
+    }));
   }
+}
+
+/** Un bon d'avant la marque se replie sur les articles que la commande n'a qu'offerts. */
+function onlyOfferedSkusOf({ lines }: OwnedOrder["view"]): ReadonlySet<string> {
+  const paid = new Set(lines.filter((line) => line.gift !== true).map((line) => line.sku));
+  return new Set(
+    lines.filter((line) => line.gift === true && !paid.has(line.sku)).map((line) => line.sku),
+  );
+}
+
+/** La valeur figée avec la commande ; une commande d'avant n'en a pas. */
+function offeredValueOf({ gifts = [] }: OwnedOrder["view"], sku: string): OfferedValue {
+  const gift = gifts.find((one) => one.sku === sku);
+  return {
+    ttcCents: gift?.unitValueTtcCents ?? null,
+    millicents: gift?.unitValueMillicents ?? null,
+  };
 }

@@ -16,6 +16,7 @@ import {
   FixedEngagements,
   FixedGiftArticles,
   FixedGiftOperations,
+  FixedGiftValues,
   InMemoryGiftOffers,
   OpenOffers,
 } from "./gift-doubles.js";
@@ -23,6 +24,7 @@ import {
 const BASKET: GiftedBasket = {
   lines: [line(GALETTE, 3), line(BREAD, 1)],
   clientele: "public",
+  companyId: null,
   at: NOW,
 };
 
@@ -32,6 +34,7 @@ function scene(
     readonly counts?: Readonly<Record<string, readonly [number, number]>>;
     readonly articles?: FixedGiftArticles;
     readonly open?: OpenGiftOffersReader;
+    readonly values?: FixedGiftValues;
   } = {},
 ) {
   const trace: string[] = [];
@@ -42,6 +45,7 @@ function scene(
     new FixedEngagements(options.counts, trace),
     new FixedGiftOperations(),
     options.articles ?? new FixedGiftArticles(),
+    options.values ?? new FixedGiftValues(),
   );
   return { holding, offers, trace };
 }
@@ -78,6 +82,7 @@ describe("OrderGiftHolding.propose", () => {
       productId: null,
       categoryId: null,
       madeToOrder: null,
+      apart: true,
     });
   });
 
@@ -96,6 +101,27 @@ describe("OrderGiftHolding.propose", () => {
     ]) {
       expect(await scene([giftOffer()], { articles }).holding.propose(BASKET, null)).toBeNull();
     }
+  });
+
+  it("l'article offert déjà au panier, payé, ne change rien au cadeau", async () => {
+    const lines = [...BASKET.lines, { sku: CIDER, quantity: 2 }];
+    expect(await scene([giftOffer()]).holding.propose({ ...BASKET, lines }, null)).toMatchObject({
+      sku: CIDER,
+      quantity: 3,
+      apart: true,
+    });
+  });
+
+  it("porte la valeur chiffrée pour cet acheteur, et ne la lit pas sans cadeau", async () => {
+    const values = new FixedGiftValues({ millicents: 666_667, ttcCents: 800 });
+    const { holding } = scene([giftOffer()], { values });
+
+    expect(await holding.propose({ ...BASKET, lines: [line(BREAD, 1)] }, null)).toBeNull();
+    expect(values.buyers).toEqual([]);
+    expect(await holding.propose({ ...BASKET, companyId: "co_1" }, null)).toMatchObject({
+      value: { millicents: 666_667, ttcCents: 800 },
+    });
+    expect(values.buyers).toEqual(["co_1"]);
   });
 
   it("une panne de lecture remonte : elle n'est pas prise pour « aucune offre »", async () => {

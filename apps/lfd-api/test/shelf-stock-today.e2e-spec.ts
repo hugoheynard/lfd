@@ -226,6 +226,23 @@ describe("le reste d'aujourd'hui servi à la boutique (L7b)", () => {
     expect(await anonymous("pro")).toEqual(FULL_SHELF);
   });
 
+  it("vente en ligne sans stock : rien ne borne le particulier, le pro garde son reste", async () => {
+    await openSameDay();
+    await closeToday();
+    await staff()
+      .put(`/admin/counter-settings/${siteId}`)
+      .send({ stockTracking: false, immediateWithoutStock: false, publicOnlineWithoutStock: true })
+      .expect(204);
+
+    const answer = await ctx
+      .http()
+      .get("/shelf-stock/today")
+      .query({ pickupAddressId: siteId, audience: "public" })
+      .expect(200);
+    expect(["", "null"]).toContain(answer.text);
+    expect(await anonymous("pro")).toEqual(FULL_SHELF);
+  });
+
   it("refuse une lecture sans point", async () => {
     await ctx.http().get("/shelf-stock/today").expect(400);
   });

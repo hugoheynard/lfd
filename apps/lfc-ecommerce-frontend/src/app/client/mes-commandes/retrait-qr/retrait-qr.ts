@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CustomerOrderView } from '@lfd/contracts';
+import type { CustomerOrderView, OrderSaleUnit } from '@lfd/contracts';
 import { isSettled } from '@lfd/contracts/shop-values';
 import { FoldButtonComponent, FoldDisclosureComponent, FoldLoadingStateComponent } from 'fold-ng';
 import { QrCode } from '@lfd/b2b-ui/order';
@@ -17,7 +17,40 @@ import { QrCode } from '@lfd/b2b-ui/order';
 import { ClientCopyService, fill } from '../../copy/client-copy.service';
 import { ClientOrderHistory } from '../client-order-history.service';
 import { handoverUrlOf, shareOrderQr } from './qr-share';
+import { orderGiftsOf, withoutGifts } from '../../shop/gift-lines';
 import { quantityLabel } from '../../shop/sale-unit';
+
+/** Une ligne du contenu, payée ou offerte. */
+interface ContentLine {
+  readonly sku: string;
+  readonly productName: string;
+  readonly quantity: number;
+  readonly saleUnit: OrderSaleUnit;
+  readonly gift: boolean;
+}
+
+/** Ce que le client vient chercher : ses articles, puis son cadeau. */
+function contentLinesOf(order: CustomerOrderView | null): readonly ContentLine[] {
+  if (order === null) {
+    return [];
+  }
+  return [
+    ...withoutGifts(order.lines).map(({ sku, productName, quantity, saleUnit }) => ({
+      sku,
+      productName,
+      quantity,
+      saleUnit,
+      gift: false,
+    })),
+    ...orderGiftsOf(order).map(({ sku, productName, quantity }) => ({
+      sku,
+      productName,
+      quantity,
+      saleUnit: 'piece' as const,
+      gift: true,
+    })),
+  ];
+}
 
 /** L'écran ne peut être que dans un de ces états, et il n'en montre qu'un. */
 type Phase = 'loading' | 'ready' | 'none';
@@ -131,8 +164,10 @@ export class RetraitQr {
 
   /** Ce que la commande contient, pour « Voir le contenu de ma commande ». */
   protected readonly lines = computed(() =>
-    (this.order()?.lines ?? []).map((line) => ({
+    contentLinesOf(this.order()).map((line) => ({
       ...line,
+      // Le même article peut être payé ET offert : sa référence ne suffit pas.
+      key: line.gift ? `${line.sku}:gift` : line.sku,
       // « 3 × », ou « 500 g » au poids (P4 de `vente-au-poids.md`).
       shownQuantity:
         line.saleUnit === 'weight'

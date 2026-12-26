@@ -56,6 +56,12 @@ export interface FrozenInvoiceLine {
    */
   readonly gestureOn?: { readonly originReference: string };
   /**
+   * Le cadeau de la commande, remis avec elle (`invoice-gift-line.ts`) : 0 €, à la
+   * quantité livrée. Il n'entre dans aucun partage de remise ni de port. Absent : une
+   * ligne payée, même tombée à 0 €.
+   */
+  readonly gift?: true;
+  /**
    * Le chemin du prix, lu dans la trace figée : le prix catalogue, puis chaque
    * étage qui l'a changé (mercuriale, volume, promotion, geste). Absent quand
    * la trace manque ou ne se lit pas. Ne sert qu'à l'export des lignes : la
@@ -198,6 +204,8 @@ export interface InvoiceLine {
   readonly priceDiscount?: InvoicePriceDiscount;
   /** Le complément de remplacement dont la ligne vient — il fait partie de la clé. */
   readonly substitution?: InvoiceLineSubstitution;
+  /** Le cadeau de commandes ({@link FrozenInvoiceLine.gift}) — il fait partie de la clé. */
+  readonly gift?: true;
 }
 
 /**

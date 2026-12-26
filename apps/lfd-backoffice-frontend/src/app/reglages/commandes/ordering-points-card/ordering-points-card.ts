@@ -10,6 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { pickupOpenTo } from '@lfd/contracts';
 import {
+  type CounterSettingsPayload,
   type CounterSettingsView,
   type CounterSiteSettingsView,
   type SiteView,
@@ -48,8 +49,9 @@ export interface PointRow {
  * ⑤ y est EN LECTURE, avec un lien vers la page du site : il s'enregistre
  * avec tous les rôles du site, et ne déménage pas (décision du 2026-11-29).
  * ⑧ s'y règle, et nulle part ailleurs : `PUT /admin/counter-settings/:siteId`,
- * qui pose les DEUX réglages du point — le suivi du stock repart tel qu'il
- * est lu. Après un envoi accepté, la carte relit et rend le réglage
+ * qui pose les réglages du point ; le suivi du stock repart tel qu'il est lu.
+ * ⑧ a deux cases : la saisie de l'équipe, et la commande en ligne d'un
+ * particulier pour aujourd'hui. Après un envoi accepté, la carte relit et rend le réglage
  * (`changed`) ; un refus se dit et la case revient à l'état servi.
  */
 @Component({
@@ -125,7 +127,14 @@ export class OrderingPointsCard {
           { key: 'pickupB2c', label: 'Retrait particuliers ⑤', align: 'center' as const },
         ]),
     ...(this.showCounter()
-      ? [{ key: 'immediate', label: 'Vente sans stock ⑧', align: 'center' as const }]
+      ? [
+          { key: 'immediate', label: 'Équipe sans stock ⑧', align: 'center' as const },
+          {
+            key: 'publicOnline',
+            label: 'Particuliers en ligne sans stock ⑧',
+            align: 'center' as const,
+          },
+        ]
       : []),
   ]);
 
@@ -137,8 +146,16 @@ export class OrderingPointsCard {
 
   protected readonly rowKey = (row: PointRow): string => `${row.id}:${String(this.revision())}`;
 
-  /** Pose ⑧ d'un point avec le suivi lu, relit et rend le réglage. */
-  protected async setImmediate(row: PointRow, immediateWithoutStock: boolean): Promise<void> {
+  protected setImmediate(row: PointRow, immediateWithoutStock: boolean): Promise<void> {
+    return this.save(row, { immediateWithoutStock });
+  }
+
+  protected setPublicOnline(row: PointRow, publicOnlineWithoutStock: boolean): Promise<void> {
+    return this.save(row, { publicOnlineWithoutStock });
+  }
+
+  /** Pose un des deux ⑧ d'un point, les autres réglages tels que lus, puis relit. */
+  private async save(row: PointRow, change: Partial<CounterSettingsPayload>): Promise<void> {
     const served = row.counter;
     if (served === null || this.saving() !== null) {
       return;
@@ -148,7 +165,8 @@ export class OrderingPointsCard {
     try {
       await this.service.setSettings(row.id, {
         stockTracking: served.stockTracking,
-        immediateWithoutStock,
+        immediateWithoutStock: served.immediateWithoutStock,
+        ...change,
       });
       this.changed.emit(await this.service.read());
     } catch (error) {

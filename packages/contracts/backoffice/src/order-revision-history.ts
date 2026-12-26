@@ -61,6 +61,11 @@ export interface ReplacedLineView {
   readonly vatRate: number;
   /** Total HT de la ligne, en centimes. */
   readonly lineTotalCents: number;
+  /**
+   * Le cadeau d'une offre, à 0 €. Un article payé et offert a deux lignes. Absent : le
+   * client l'avait commandée.
+   */
+  readonly gift?: true;
 }
 
 /** La commande telle qu'elle était avant la modification : lignes, montants, acheminement. */

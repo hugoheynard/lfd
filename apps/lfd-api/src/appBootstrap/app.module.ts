@@ -80,6 +80,7 @@ import { DeliveryTransferCounterModule } from "./wiring/delivery/delivery-transf
 import { DebtorMandateModule } from "./wiring/lafoliecoffee/debtor-mandate.module.js";
 import { LoyaltyVoucherModule } from "./wiring/lafoliecoffee/loyalty-voucher.module.js";
 import { OrderGiftsWiringModule } from "./wiring/lafoliecoffee/order-gifts.module.js";
+import { GiftValuesModule } from "./wiring/lafoliecoffee/gift-values.module.js";
 import { PromotionFulfillmentTargetsModule } from "./wiring/lafoliecoffee/promotion-fulfillment-targets.module.js";
 import { AccountOrderEngagementModule } from "./wiring/lafoliecoffee/account-order-engagement.module.js";
 import { DeliveryNotePlanningModule } from "./wiring/packing/delivery-note-planning.module.js";
@@ -374,6 +375,8 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     LoyaltyVoucherModule,
     // Les cadeaux de commande : les offres, et ce que la commande leur demande.
     OrderGiftsWiringModule,
+    // Ce qu'un cadeau aurait coûté, que la commande dit aux cadeaux.
+    GiftValuesModule,
     PromotionFulfillmentTargetsModule,
     AccountOrderEngagementModule,
     // La commande et son bon de livraison (plan E1).

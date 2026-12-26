@@ -14,6 +14,7 @@ import {
 import type { FoldSelectOptionGroup } from 'fold-ng';
 
 import { signedEuros } from '../../comptabilite/invoice-dossier-format';
+import { shareLabelOf, type ReplacementShare } from './replacement-shares';
 
 /**
  * **Les mots de « Revoir le bon remis »**, mot pour mot
@@ -84,10 +85,25 @@ export function unitPriceShort(unitPriceMillicents: number): string {
   return formatMillicents(unitPriceMillicents);
 }
 
-/** Une ligne du détail chiffré d'un remplacement ; `null` pour l'écart de quantité (dit ailleurs). */
+/** « 3 jus de pomme », puis « (1 payé, 2 offerts) » quand une part est offerte. */
+function sharedQuantityOf(
+  quantity: number,
+  name: string,
+  unit: OrderSaleUnit,
+  share: ReplacementShare | null,
+): string {
+  const said = quantityOf(quantity, name, unit);
+  return share === null ? said : `${said} (${shareLabelOf(share)})`;
+}
+
+/**
+ * Une ligne du détail chiffré d'un remplacement ; `null` pour l'écart de quantité (dit
+ * ailleurs). `share` : la part offerte du remplaçant ; son prix ne se dit que s'il se paie.
+ */
 export function ledgerEntryLabel(
   entry: DeliveredReviewLedgerEntryView,
   original: { readonly productName: string; readonly saleUnit: OrderSaleUnit },
+  share: ReplacementShare | null = null,
 ): string | null {
   switch (entry.kind) {
     case 'quantity':
@@ -95,9 +111,17 @@ export function ledgerEntryLabel(
     case 'not_invoiced':
       return `${quantityOf(entry.quantity, original.productName, original.saleUnit)} non facturés`;
     case 'replacement': {
-      const replacements = quantityOf(entry.quantity, entry.productName, entry.saleUnit);
+      const replacements = sharedQuantityOf(
+        entry.quantity,
+        entry.productName,
+        entry.saleUnit,
+        share,
+      );
       if (entry.originalKept) {
         return `${replacements} en plus des ${pluralName(original.productName)}`;
+      }
+      if (share?.paid === 0) {
+        return replacements;
       }
       return entry.pricing === 'as_ordered'
         ? `${replacements}, au prix des ${pluralName(original.productName)}`
@@ -110,13 +134,21 @@ function shown(quantity: number | undefined): string {
   return quantity === undefined ? '—' : String(quantity);
 }
 
-/** Une ligne de la synthèse « Ce que paiera le client ». */
-export function changeLabel(change: DeliveredReviewChangeView): string {
+/** Une ligne de la synthèse « Ce que paiera le client » ; `shares` : les remplaçants en partie offerts. */
+export function changeLabel(
+  change: DeliveredReviewChangeView,
+  shares: ReadonlyMap<string, ReplacementShare> = new Map(),
+): string {
   switch (change.kind) {
     case 'quantity':
       return `${change.productName} · ${String(change.quantityAfter)} au lieu de ${String(change.quantityBefore)}`;
     case 'replacement': {
-      const replacements = quantityOf(change.replacementQuantity, change.replacementName);
+      const replacements = sharedQuantityOf(
+        change.replacementQuantity,
+        change.replacementName,
+        'piece',
+        shares.get(change.replacementSku) ?? null,
+      );
       if (change.originalKept) {
         return `${replacements}, ${pluralName(change.productName)} gardés`;
       }

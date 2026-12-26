@@ -11,7 +11,7 @@
  */
 
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
-import { formatMillicents, formatVatPercent } from '@lfd/b2b-ui/order';
+import { formatMillicents, formatVatPercent, offeredShareLabel } from '@lfd/b2b-ui/order';
 import {
   DELIVERED_CORRECTION_REASON_CODES,
   DELIVERED_CORRECTION_REASON_LABELS,
@@ -100,14 +100,19 @@ export function quantityFieldLabel(productName: string, unit: OrderSaleUnit): st
   return unit === 'weight' ? `${productName}, en grammes` : productName;
 }
 
-/** « Commandé : 5 — sur le bon remis : 4 » : ce qui borne et pré-remplit la saisie. */
+/**
+ * « Commandé : 5 — sur le bon remis : 4 » : ce qui borne et pré-remplit la saisie.
+ * « 5 dont 3 offerts » pour un article payé ET offert.
+ */
 export function deliveredFieldHint(
   ordered: number,
   handedOver: number,
   unit: OrderSaleUnit,
+  orderedOffered?: number,
 ): string {
+  const share = orderedOffered === undefined ? '' : ` ${offeredShareLabel(orderedOffered)}`;
   return (
-    `Commandé : ${saleQuantityLabel(ordered, unit)} — sur le bon remis : ` +
+    `Commandé : ${saleQuantityLabel(ordered, unit)}${share} — sur le bon remis : ` +
     saleQuantityLabel(handedOver, unit)
   );
 }

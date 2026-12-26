@@ -10,6 +10,8 @@ import {
   type DeliveredReviewRequest,
   type ReviewReplacement,
 } from "./delivered-review-lines.js";
+import type { ArticleShare } from "./offered-share.js";
+import { deliveredShareOf, paidAfter, shareOnNote } from "./review-offered-share.js";
 import { reviewNoteArticlesOf, type ReviewNoteArticle } from "./review-note-articles.js";
 import type {
   DeliveredReviewFigures,
@@ -32,6 +34,8 @@ export interface DeliveredReviewFiguresInput {
   readonly request: DeliveredReviewRequest;
   /** Le commandé de chaque article, toutes lignes sommées. */
   readonly ordered: ReadonlyMap<string, number>;
+  /** Le partage commandé des articles payés ET offerts (`mixedSharesOf`) ; absent : aucun. */
+  readonly orderedShares?: ReadonlyMap<string, ArticleShare>;
   /** Les lignes du bon remis avant la revue, dans son ordre. */
   readonly noteLines: readonly DeliveryNoteLineState[];
   /** Les lignes des compléments composés, à leur prix de la passation. */
@@ -110,17 +114,23 @@ function identityOf(article: ReviewNoteArticle) {
  * Les articles sous un geste que la revue ne change pas gardent leur prix
  * figé : l'écart ne se compte que sur les autres. Quand les gestes changent,
  * l'écart se compte au prix de la commande, et le geste porte le reste.
+ *
+ * Les quantités dites sont celles de l'article ; les montants ne comptent que ses
+ * pièces PAYÉES ({@link deliveredShareOf}).
  */
 function noteLineOf(
   input: DeliveredReviewFiguresInput,
   line: ReviewNoteArticle,
 ): ReviewNoteLineFigures {
-  const gestures = lineGesturesOf(input.gestures, line);
-  const totalOf = (quantity: number) =>
-    priced(line.unitPriceMillicents, quantity - gestures.steadyQuantity, line.saleUnit);
+  const onNote = shareOnNote(line);
+  // Les gestes ne portent que sur le payé.
+  const gestures = lineGesturesOf(input.gestures, { ...line, quantity: onNote.paid });
+  const totalOf = (paid: number) =>
+    priced(line.unitPriceMillicents, paid - gestures.steadyQuantity, line.saleUnit);
   const delivered =
     input.request.corrections.find((one) => one.sku === line.sku)?.delivered ??
     line.quantity + gestures.broughtBack;
+  const left = deliveredShareOf(line, input.orderedShares, delivered);
   const ledger: ReviewLedgerEntry[] = [];
   if (delivered !== line.quantity) {
     ledger.push({
@@ -128,7 +138,7 @@ function noteLineOf(
       quantityBefore: line.quantity,
       quantityAfter: delivered,
       amountCents:
-        totalOf(delivered) - (gestures.changed ? totalOf(line.quantity) : line.atOrderPriceCents),
+        totalOf(left.paid) - (gestures.changed ? totalOf(onNote.paid) : line.atOrderPriceCents),
     });
   }
   const replacement = input.request.replacements.find((one) => one.replaced.sku === line.sku);
@@ -138,7 +148,7 @@ function noteLineOf(
       : replacementPricesOf(
           input,
           replacement,
-          totalOf(delivered) - totalOf(delivered - replacement.replaced.quantity),
+          totalOf(left.paid) - totalOf(paidAfter(left, replacement.replaced.quantity)),
         );
   if (replacement !== undefined && prices !== null) {
     const pricing = pricingOfReplacement(replacement, input.request.replacementPricing);
@@ -155,12 +165,14 @@ function noteLineOf(
   const ordered = input.ordered.get(line.sku) ?? line.quantity;
   const missing = Math.max(ordered - (delivered - replaced), 0);
   // Ce que le bon gagne ou perd au prix de la commande, remplaçants exclus.
-  const atOrderPriceCents = totalOf(delivered - replaced) - totalOf(line.quantity);
-  const gestured = gestures.figuresOn(delivered - replaced, atOrderPriceCents);
+  const paid = paidAfter(left, replaced);
+  const atOrderPriceCents = totalOf(paid) - totalOf(onNote.paid);
+  const gestured = gestures.figuresOn(paid, atOrderPriceCents);
   return {
     ...identityOf(line),
     orderedQuantity: ordered,
     deliveredQuantity: delivered - replaced,
+    ...(line.offeredQuantity === undefined ? {} : { offeredQuantity: delivered - replaced - paid }),
     missingQuantity: missing,
     replacedQuantity: replaced,
     unreplacedQuantity: missing - replaced,
@@ -239,12 +251,14 @@ function extraOf(input: DeliveredReviewFiguresInput, sku: string): ReviewExtraFi
   };
 }
 
+/** L'article sur le complément : sa part payée et sa part offerte en une, au prix de la payée. */
 function supplementLineOf(input: DeliveredReviewFiguresInput, sku: string): SupplementLine {
-  const line = input.supplementLines.find((one) => one.sku === sku);
+  const own = input.supplementLines.filter((one) => one.sku === sku);
+  const line = own.find((one) => one.gift !== true) ?? own[0];
   if (line === undefined) {
     throw new DeliveredReviewUnpricedLineError(input.reference, sku);
   }
-  return line;
+  return { ...line, quantity: own.reduce((sum, one) => sum + one.quantity, 0) };
 }
 
 /**

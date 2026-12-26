@@ -74,7 +74,12 @@ export class DeliveredCorrection {
     live?.replaceAt(record.recordedAt);
     return new DeliveredCorrection({
       ...record,
-      departing: record.departing.map(({ sku, quantity }) => ({ sku, quantity })),
+      // La part offerte avec la quantité : sans elle, le bon réaligné facturerait un cadeau.
+      departing: record.departing.map(({ sku, quantity, offered }) => ({
+        sku,
+        quantity,
+        ...(offered === undefined ? {} : { offered }),
+      })),
       gestures: [...gestures]
         .sort((left, right) => left.rank - right.rank)
         .map((gesture) => ({ ...gesture })),

@@ -396,6 +396,33 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     expect(items[1]).toMatch(/^Comté : 1,25\skg → 750\sg$/u);
   });
 
+  it('le même article payé et offert, corrigé des deux côtés : deux entrées distinctes', () => {
+    const paid = {
+      sku: 'CID',
+      productName: 'Cidre doux',
+      saleUnit: 'piece' as const,
+      ordered: 2,
+      delivered: 1,
+    };
+    const el = mount({
+      role: 'origin',
+      supplements: [],
+      corrections: [
+        {
+          recordedAt: '2026-11-30T12:00:00.000Z',
+          reason: 'Autre — réalité',
+          current: true,
+          supplementOrderId: null,
+          approval: null,
+          articles: [paid, { ...paid, ordered: 3, delivered: 0, gift: true }],
+        },
+      ],
+    });
+    expect(
+      [...el.querySelectorAll('[data-correction-articles] li')].map((li) => squash(li.textContent)),
+    ).toEqual(['Cidre doux : 2 → 1', 'Cidre doux (offert) : 3 → 0']);
+  });
+
   it('une correction sans articles servis ne montre pas de liste', () => {
     const el = mount({
       role: 'origin',

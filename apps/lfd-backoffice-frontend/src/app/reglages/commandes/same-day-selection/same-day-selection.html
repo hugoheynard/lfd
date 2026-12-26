@@ -1,0 +1,107 @@
+<div class="selection">
+  <section class="group" data-same-day-operations>
+    <h3 class="group-title">Opérations</h3>
+    @if (chosenOperations().length > 0) {
+      <ul class="items">
+        @for (row of chosenOperations(); track row.key) {
+          <li class="item">
+            <span class="item-name">{{ row.name ?? row.key }}</span>
+            @if (editable()) {
+              <fold-button-icon
+                icon="close"
+                size="sm"
+                [tooltip]="'Retirer ' + (row.name ?? row.key)"
+                (clicked)="removeOperation(row.key)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="none">Aucune opération choisie.</p>
+    }
+    @if (editable()) {
+      @switch (operationsState()) {
+        @case ('loading') {
+          <fold-loading message="Lecture…" />
+        }
+        @case ('error') {
+          <fold-callout appearance="inset" variant="alert">
+            Les opérations n’ont pas pu être lues : aucune ne peut être ajoutée.
+            <button actions foldButton size="sm" emphasis="outline" (click)="loadOperations()">
+              Réessayer
+            </button>
+          </fold-callout>
+        }
+        @case ('forbidden') {
+          <fold-callout appearance="inset" variant="warning"
+            >Ajouter une opération demande aussi le droit de lire les opérations.</fold-callout
+          >
+        }
+        @case ('ready') {
+          @if (operationOptions().length > 0) {
+            <fold-listbox
+              size="sm"
+              label="Ajouter une opération"
+              placeholder="Choisir une opération"
+              hint="Tous ses articles, tant qu’elle prend des commandes pour aujourd’hui."
+              [options]="operationOptions()"
+              [value]="null"
+              (selectionChange)="addOperation($event)"
+            />
+          }
+        }
+      }
+    }
+  </section>
+  <section class="group" data-same-day-products>
+    <h3 class="group-title">Articles, un par un</h3>
+    @if (chosenProducts().length > 0) {
+      <ul class="items">
+        @for (row of chosenProducts(); track row.key) {
+          <li class="item">
+            <span class="item-name">{{ row.name ?? row.key }}</span>
+            @if (editable()) {
+              <fold-button-icon
+                icon="close"
+                size="sm"
+                [tooltip]="'Retirer ' + (row.name ?? row.key)"
+                (clicked)="removeProduct(row.key)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="none">Aucun article ajouté.</p>
+    }
+    @if (editable()) {
+      @switch (productsState()) {
+        @case ('loading') {
+          <fold-loading message="Lecture…" />
+        }
+        @case ('error') {
+          <fold-callout appearance="inset" variant="alert">
+            Le catalogue n’a pas pu être lu : aucun article ne peut être ajouté.
+            <button actions foldButton size="sm" emphasis="outline" (click)="loadProducts()">
+              Réessayer
+            </button>
+          </fold-callout>
+        }
+        @case ('forbidden') {
+          <fold-callout appearance="inset" variant="warning"
+            >Ajouter un article demande aussi le droit de lire le catalogue publié.</fold-callout
+          >
+        }
+        @case ('ready') {
+          <app-storefront-product-picker [products]="products()" (picked)="addProduct($event)" />
+        }
+      }
+    }
+  </section>
+  @if (empty()) {
+    <fold-callout appearance="inset" variant="warning" data-same-day-selection-empty>
+      Choisissez au moins une opération ou un article pour enregistrer.
+    </fold-callout>
+  }
+</div>

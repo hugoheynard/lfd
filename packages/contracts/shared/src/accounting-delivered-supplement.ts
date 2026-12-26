@@ -61,7 +61,7 @@ export type SupplementLinesPayload = z.infer<typeof supplementLinesSchema>;
 
 /**
  * **Ce que l'auteur a vu** : les deux totaux du complément, en centimes, et le
- * prix unitaire de chaque article, en millicentimes. Le geste exige de les
+ * prix unitaire de chaque article, en millicentimes, 0 pour un article tout offert. Le geste exige de les
  * retrouver avant d'écrire : une fenêtre de mercuriale corrigée après coup,
  * ou une origine qui a changé, refusent.
  */
@@ -94,6 +94,11 @@ export interface DeliveredSupplementLineView {
   readonly unitPriceMillicents: number;
   readonly vatRate: number;
   readonly lineTotalCents: number;
+  /**
+   * Des pièces offertes, à 0 € : elles remplacent des pièces offertes. Un article payé et
+   * offert a deux lignes. Absent : le client paie.
+   */
+  readonly gift?: true;
 }
 
 /** Ce que vaut un complément offert ou interne, TTC en centimes. */

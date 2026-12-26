@@ -100,6 +100,13 @@ const orderCutoffSettingsState = () => ({
   // Optionnelle : les faits écrits avant le 2026-11-03 ne la portent pas.
   lateToleranceMinutes: minutes().optional(),
   sameDayPublicAllowed: z.boolean(),
+  // Optionnelle : les faits écrits avant le 2026-12-26 ne la portent pas.
+  sameDayPublicSelection: payload({
+    operationKeys: z.array(z.string()),
+    skus: z.array(z.string()),
+  })
+    .nullable()
+    .optional(),
   sameDayProAllowed: z.boolean(),
   sameDayProOnline: z.boolean(),
   sameDayProWithoutCredit: z.enum(["refuse", "payment_link"]),

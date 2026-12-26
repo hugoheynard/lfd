@@ -47,6 +47,8 @@ function noteLine(sku: string, quantity: number, saleUnit = "piece") {
     lineTotalCents: quantity * 100,
     pickupDiscountEligible: null,
     gesture: null,
+    // Un bon d'avant la marque : la facture se replie sur la ligne de commande.
+    gift: null,
   };
 }
 
@@ -70,6 +72,7 @@ function row(overrides: Partial<BillableInvoiceOrderRow> = {}): BillableInvoiceO
     vatShares: [{ rate: 5.5, amountCents: 17 }],
     vatCents: 17,
     totalCents: 317,
+    gift: null,
     lines: [ORDER_LINE],
     billableDiscountCents: null,
     billableVoucherDiscountCents: null,
@@ -96,32 +99,113 @@ const PARTIAL_BILLABLE = {
 };
 
 describe("toBillableInvoiceOrder", () => {
-  it("une ligne offerte n'est pas facturée, ni depuis la commande ni depuis ses bons", () => {
+  const VALUED_GIFT = {
+    sku: "CRO",
+    productNameSnapshot: "Croissant",
+    vatRate: new Prisma.Decimal("5.50"),
+    quantity: 3,
+    valueMillicents: 110_000,
+  };
+  const said = (billed: ReturnType<typeof toBillableInvoiceOrder>) =>
+    billed.lines.map((line) => [line.sku, line.quantity, line.lineTotalCents, line.gift ?? false]);
+
+  /** Un bon remis : ses lignes payées, puis une ligne offerte. */
+  function noteOf(paid: number, offered: number, gift: boolean | null, sku = "CRO") {
+    const free = { ...noteLine(sku, offered), unitPriceMillicents: 0, lineTotalCents: 0, gift };
+    return {
+      number: "BL-1042-1",
+      serviceDay: null,
+      discounts: [],
+      lines: [{ ...noteLine("CRO", paid), gift: gift === null ? null : false }, free],
+    };
+  }
+
+  it("🔴 2 payés et 2 offerts partis sur 3 : la marque les sépare, la valeur vient de la commande", () => {
+    const billed = toBillableInvoiceOrder(
+      row({
+        ...PARTIAL_BILLABLE,
+        gift: VALUED_GIFT,
+        deliveryNotes: [noteOf(2, 2, true)],
+        shortfallDecisions: [{ id: "dec_1" }],
+      }),
+    );
+
+    expect(said(billed)).toEqual([
+      ["CRO", 2, 200, false],
+      ["CRO", 2, 0, true],
+    ]);
+    expect(billed.lines[1]?.priceDiscount).toEqual({
+      grossUnitPriceMillicents: 110_000,
+      labels: ["Offert"],
+    });
+  });
+
+  it("un seul bon complet : les payées de la commande, le cadeau à la quantité du bon", () => {
+    const settled = { ...PARTIAL_BILLABLE, billableTotalCents: 317, gift: VALUED_GIFT };
+
+    expect(
+      said(toBillableInvoiceOrder(row({ ...settled, deliveryNotes: [noteOf(3, 1, true)] }))),
+    ).toEqual([
+      ["CRO", 3, 300, false],
+      ["CRO", 1, 0, true],
+    ]);
+    // Livré à zéro : la requête l'a écarté du bon, la facture ne le dit pas.
+    const [paidLine] = noteOf(3, 1, true).lines;
+    const none = { ...noteOf(3, 1, true), lines: paidLine === undefined ? [] : [paidLine] };
+    expect(said(toBillableInvoiceOrder(row({ ...settled, deliveryNotes: [none] })))).toEqual([
+      ["CRO", 3, 300, false],
+    ]);
+  });
+
+  it("une commande d'avant : « offert » sans valeur, reconnu sur un bon sans marque", () => {
     const lines = [
       ORDER_LINE,
       { ...ORDER_LINE, sku: "CID", unitPriceMillicents: 0, lineTotalCents: 0, giftOfferId: "of_1" },
     ];
-    const deliveryNotes = [
-      {
-        number: "BL-1042-1",
-        serviceDay: null,
-        discounts: [],
-        lines: [noteLine("CRO", 1), { ...noteLine("CID", 3), unitPriceMillicents: 0 }],
-      },
-    ];
-
     const whole = toBillableInvoiceOrder(row({ lines }));
     const partial = toBillableInvoiceOrder(
       row({
         ...PARTIAL_BILLABLE,
         lines,
-        deliveryNotes,
+        deliveryNotes: [noteOf(1, 2, null, "CID")],
         shortfallDecisions: [{ id: "dec_1" }],
       }),
     );
 
-    expect(whole.lines).toHaveLength(1);
-    expect(partial.lines.map((line) => line.quantity)).toEqual([1]);
+    expect(said(whole)).toEqual([
+      ["CRO", 3, 300, false],
+      ["CID", 3, 0, true],
+    ]);
+    expect(said(partial)).toEqual([
+      ["CRO", 1, 100, false],
+      ["CID", 2, 0, true],
+    ]);
+    for (const billed of [whole, partial]) {
+      expect(billed.lines[1]).not.toHaveProperty("priceDiscount");
+    }
+  });
+
+  it("un cadeau parti dans un second envoi porte le jour de cet envoi", () => {
+    const second = {
+      ...noteOf(1, 3, true),
+      number: "BL-1042-2",
+      serviceDay: new Date("2026-10-23T00:00:00.000Z"),
+    };
+    const billed = toBillableInvoiceOrder(
+      row({
+        ...PARTIAL_BILLABLE,
+        gift: VALUED_GIFT,
+        deliveryNotes: [
+          { number: "BL-1042-1", serviceDay: null, discounts: [], lines: [noteLine("CRO", 2)] },
+          second,
+        ],
+      }),
+    );
+
+    expect(billed.lines.find((line) => line.gift === true)).toMatchObject({
+      quantity: 3,
+      deliveryDate: "2026-10-23",
+    });
   });
 
   it("deux envois remis, sans décision (plan E7 reliquat, L5b) : les lignes des BL, le reste à son jour", () => {

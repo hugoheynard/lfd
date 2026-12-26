@@ -20,7 +20,10 @@
  *   constructeur refuse un `--include` qui ne trouve rien ;
  * - **budget de lectures du devis** : l'e2e `pricing-budget` quand le
  *   chiffrage ou le catalogue bouge, si le Postgres de dev tourne et
- *   qu'aucune autre chaîne e2e n'y est déjà (deux chaînes l'ont fait tomber).
+ *   qu'aucune autre chaîne e2e n'y est déjà (deux chaînes l'ont fait tomber) ;
+ * - **déclencheurs des journaux** : l'e2e `versions` quand une migration bouge,
+ *   aux mêmes conditions. Une table qui gagne un déclencheur `record_*_change`
+ *   s'inscrit dans sa liste, et rien d'autre ne le dit avant la CI.
  *
  * Ce qu'il ne fait pas : le build AOT, les e2e complètes, les tests de
  * `packages/` (un contrat changé y passe par les typechecks du hook). La CI
@@ -44,6 +47,7 @@ const BUDGET_TRIGGERS = [
   /^apps\/lfd-api\/src\/lafoliecoffee\/pricing\//u,
   /^apps\/lfd-api\/src\/lafoliecoffee\/catalog\//u,
 ];
+const MIGRATION = /^apps\/lfd-api\/prisma\/migrations\/.+\.sql$/u;
 const JEST_ENV = {
   NODE_OPTIONS: "--experimental-vm-modules --max-old-space-size=6144",
   NODE_ENV: "test",
@@ -70,6 +74,18 @@ function specDir(front, dir, hasSpecs) {
     current = dirname(current);
   }
   return null;
+}
+
+/** Une e2e, une seule, sur la base jetable. */
+function databaseStep(label, spec) {
+  return {
+    label,
+    cwd: API,
+    program: "pnpm",
+    args: ["exec", "jest", "-c", "jest.e2e.cjs", "--runInBand", "--forceExit", spec],
+    env: { ...JEST_ENV, NODE_OPTIONS: "--experimental-vm-modules --max-old-space-size=2048" },
+    needsDatabase: true,
+  };
 }
 
 /**
@@ -120,22 +136,17 @@ export function planTests(changed, hasSpecs = hasSpecsOnDisk) {
   }
 
   if (files.some((path) => BUDGET_TRIGGERS.some((trigger) => trigger.test(path)))) {
-    plan.push({
-      label: "budget de lectures du devis (e2e pricing-budget)",
-      cwd: API,
-      program: "pnpm",
-      args: [
-        "exec",
-        "jest",
-        "-c",
-        "jest.e2e.cjs",
-        "--runInBand",
-        "--forceExit",
+    plan.push(
+      databaseStep(
+        "budget de lectures du devis (e2e pricing-budget)",
         "test/pricing-budget.e2e-spec.ts",
-      ],
-      env: { ...JEST_ENV, NODE_OPTIONS: "--experimental-vm-modules --max-old-space-size=2048" },
-      needsDatabase: true,
-    });
+      ),
+    );
+  }
+  if (files.some((path) => MIGRATION.test(path))) {
+    plan.push(
+      databaseStep("déclencheurs des journaux (e2e versions)", "test/versions.e2e-spec.ts"),
+    );
   }
   return plan;
 }

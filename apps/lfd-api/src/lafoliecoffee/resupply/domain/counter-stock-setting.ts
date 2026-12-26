@@ -12,6 +12,9 @@ export const STOCK_TRACKING_BY_DEFAULT = false;
  */
 export const IMMEDIATE_WITHOUT_STOCK_BY_DEFAULT = false;
 
+/** La vente en ligne aux particuliers est bornée par le stock reçu, sauf réglage contraire. */
+export const PUBLIC_ONLINE_WITHOUT_STOCK_BY_DEFAULT = false;
+
 /**
  * **Le réglage du comptoir d'un point**, tel qu'il a été posé. Aucune règle
  * ne refuse son écriture : c'est une configuration, pas un agrégat
@@ -21,5 +24,6 @@ export interface CounterStockSetting {
   readonly siteId: string;
   readonly stockTracking: boolean;
   readonly immediateWithoutStock: boolean;
+  readonly publicOnlineWithoutStock: boolean;
   readonly updated: ResupplyTrace;
 }

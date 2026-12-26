@@ -8,6 +8,12 @@ export interface DeliveredReviewStateLineView {
   readonly saleUnit: SaleUnit;
   /** Des grammes pour un article au poids, comme le livré. */
   readonly orderedQuantity: number;
+  /**
+   * Un article payé ET offert : ses pièces offertes, comprises dans `orderedQuantity`
+   * et dans `deliveredQuantity`. Absents sinon.
+   */
+  readonly orderedOfferedQuantity?: number;
+  readonly offeredQuantity?: number;
   /** Tout le livré, articles à geste compris. */
   readonly deliveredQuantity: number;
   /** Le prix de la commande, HT, en millicentimes — jamais celui d'un geste. */

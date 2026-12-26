@@ -108,8 +108,9 @@ export class FactureEmisePage {
     { key: 'amount', label: 'Montant HT', numeric: true },
   ];
 
+  /** La mention distingue un cadeau d'un geste offert : même article, même prix nul. */
   protected readonly rowKey = (line: IssuedInvoiceLineView): string =>
-    `${line.sku}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}`;
+    `${line.sku}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}|${line.mention ?? ''}`;
 
   protected readonly euros = euros;
   protected readonly day = day;

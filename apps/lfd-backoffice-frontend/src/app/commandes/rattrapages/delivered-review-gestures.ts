@@ -265,14 +265,16 @@ export function withGestureMode(gesture: GestureInput, mode: OneOffGestureMode):
  * « Offrir l'article laissé » : un geste « offert » pour les articles laissés
  * au client — le parti de la ligne. Redemandé, il remet à ce nombre le geste
  * « offert » déjà ajouté, sans en empiler un second. Le motif reste à choisir.
+ * `gifted` : les pièces déjà offertes par une offre cadeau, qu'un geste ne porte pas.
  */
-export function offerKept(row: ReviewRowInput): ReviewRowInput {
+export function offerKept(row: ReviewRowInput, gifted = 0): ReviewRowInput {
+  const kept = row.delivered === null ? null : Math.max(row.delivered - gifted, 0);
   const known = row.gestures.find(
     (gesture) => gesture.origin.kind === 'added' && gesture.mode === 'offered',
   );
   return known === undefined
-    ? { ...row, gestures: [...row.gestures, added(row, row.delivered)] }
-    : changeGesture(row, known.key, (gesture) => ({ ...gesture, quantity: row.delivered }));
+    ? { ...row, gestures: [...row.gestures, added(row, kept)] }
+    : changeGesture(row, known.key, (gesture) => ({ ...gesture, quantity: kept }));
 }
 
 // ── Les commandes de geste ramenées ───────────────────────────────────────

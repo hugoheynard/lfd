@@ -18,6 +18,7 @@ import { OrderCutoffsInForce } from "../domain/order-cutoffs-in-force.js";
 import { sameDayDoorOf, type SameDayDoor, sameDayOpenTo } from "../domain/same-day-doors.js";
 import { ShelfTodaySites } from "../domain/shelf-today-sites.js";
 import type { ShopAudience } from "../../catalog/domain/ports/catalog.reader.js";
+import { notOpenToday, SameDayArticles } from "./same-day-articles.service.js";
 import {
   type FulfillmentDaysCaller,
   ListFulfillmentDaysQuery,
@@ -68,6 +69,11 @@ import {
  * reconnu vient de SA société (`sameDayDoorOf`, comme la passation), jamais
  * de l'audience annoncée — un pro qui annonçait `public` lisait le réglage
  * des particuliers. Seul l'anonyme dit son audience.
+ *
+ * La sélection du jour même (décidé par Hugo le 2026-12-26) : un panier d'un
+ * particulier qui porte un article hors sélection ne se voit pas proposer
+ * aujourd'hui, et la réponse nomme ces articles (`notToday`) — seulement là où
+ * aujourd'hui aurait été rendu sans eux.
  */
 @QueryHandler(ListFulfillmentDaysQuery)
 export class ListFulfillmentDaysHandler implements IQueryHandler<
@@ -82,6 +88,7 @@ export class ListFulfillmentDaysHandler implements IQueryHandler<
     private readonly plans: ClosedPlansReader,
     private readonly settings: OrderCutoffSettingsReader,
     private readonly shelf: ShelfTodaySites,
+    private readonly articles: SameDayArticles,
   ) {}
 
   async execute(query: ListFulfillmentDaysQuery): Promise<readonly FulfillmentDayView[]> {
@@ -98,7 +105,10 @@ export class ListFulfillmentDaysHandler implements IQueryHandler<
     ]);
     // Aujourd'hui n'est proposé que si le réglage l'ouvre à cette clientèle
     // (§8.3, par clientèle depuis L4) ; plan arrêté, seulement sur la vitrine.
-    const sameDayOpen = sameDayOpenTo(settings, door);
+    const openSkus = await this.articles.openTo(door, settings.sameDayPublicSelection, now);
+    const notToday = notOpenToday(openSkus, query.cartSkus);
+    // Une sélection dont plus rien ne se vend aujourd'hui ferme aujourd'hui.
+    const sameDayOpen = sameDayOpenTo(settings, door) && openSkus?.size !== 0;
     const unavailable = new Set(sameDayOpen ? closed : [...closed, today]);
     const shelfSites =
       sameDayOpen && closed.includes(today)
@@ -107,19 +117,26 @@ export class ListFulfillmentDaysHandler implements IQueryHandler<
             door,
             siteIds: points.map((point) => point.id),
             cartSkus: query.cartSkus,
+            openSkus,
           })
         : new Set<string>();
+    const withoutToday = new Set([...unavailable, today]);
     // `orderUntil` : la limite ANNONCÉE de la journée rendue (2026-10-21), grâce
     // non comprise — la boutique prévient avant le « trop tard ».
-    const dayOf = (pickupAddressId: string | null): FulfillmentDayView => {
+    const dayOf = (pickupAddressId: string | null, withToday: boolean): FulfillmentDayView => {
       // Sur la vitrine : aujourd'hui, si le panier n'est pas tenu à d'autres jours.
-      if (pickupAddressId !== null && shelfSites.has(pickupAddressId)) {
+      if (withToday && pickupAddressId !== null && shelfSites.has(pickupAddressId)) {
         if (firstPickupDay(today, windows) === today) {
           return { pickupAddressId, date: today, orderUntil: null };
         }
       }
       const date = firstPickupDay(
-        nextFulfillmentDay(rules, now, NEXT_FULFILLMENT_HORIZON_DAYS, unavailable),
+        nextFulfillmentDay(
+          rules,
+          now,
+          NEXT_FULFILLMENT_HORIZON_DAYS,
+          withToday ? unavailable : withoutToday,
+        ),
         windows,
       );
       return {
@@ -128,10 +145,18 @@ export class ListFulfillmentDaysHandler implements IQueryHandler<
         orderUntil: announcedOrderUntil(rules, date),
       };
     };
+    // Aujourd'hui serait rendu, mais un article du panier n'y est pas ouvert :
+    // la journée suivante, avec les articles qui la repoussent.
+    const servedDayOf = (pickupAddressId: string | null): FulfillmentDayView => {
+      const served = dayOf(pickupAddressId, true);
+      return notToday.length === 0 || served.date !== today
+        ? served
+        : { ...dayOf(pickupAddressId, false), notToday };
+    };
     // Le défaut EN TÊTE et toujours présent : c'est la journée de la livraison,
     // qui ne vise aucun point. Une réponse qui ne listerait que les points
     // laisserait le chemin livraison sans date, donc à réinventer côté écran.
-    return [dayOf(null), ...points.map((point) => dayOf(point.id))];
+    return [servedDayOf(null), ...points.map((point) => servedDayOf(point.id))];
   }
 }
 

@@ -62,6 +62,22 @@ describe('InvoiceDialog', () => {
     expect(el.querySelector('[data-invoice-pdf]')).toBeNull();
   });
 
+  it('une ligne offerte dit sa mention, comme le PDF', async () => {
+    const [line] = SEPTEMBER_DETAIL.lines;
+    if (line === undefined) {
+      throw new TypeError('la fixture porte une ligne');
+    }
+    const el = await render(() =>
+      Promise.resolve({
+        ...SEPTEMBER_DETAIL,
+        lines: [line, { ...line, unitPriceMillicents: 0, amountCents: 0, mention: 'Offert' }],
+      }),
+    );
+
+    const said = [...el.querySelectorAll('[data-line-mention]')].map((one) => one.textContent);
+    expect(said).toEqual(['Offert']);
+  });
+
   it('une facture carte se dit acquittée, au jour du paiement (E5a)', async () => {
     const el = await render(() =>
       Promise.resolve({ ...SEPTEMBER_DETAIL, mandateReference: null, paidOn: '2026-09-28' }),

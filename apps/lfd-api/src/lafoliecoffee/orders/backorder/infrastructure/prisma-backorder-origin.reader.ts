@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { preparedLinesOf } from "../../domain/services/prepared-lines.js";
+import { PREPARED_GIFT_SELECT, preparedGiftOf } from "../../infrastructure/order-gift.columns.js";
 import {
   BackorderOriginReader,
   type BackorderOrigin,
@@ -23,11 +25,17 @@ export class PrismaBackorderOriginReader extends BackorderOriginReader {
         companyId: true,
         placedByUserId: true,
         lines: { select: { sku: true, quantity: true, saleUnit: true } },
+        gift: PREPARED_GIFT_SELECT,
       },
     });
     if (row === null) {
       return null;
     }
-    return { companyId: row.companyId, buyerUserId: row.placedByUserId, lines: row.lines };
+    return {
+      companyId: row.companyId,
+      buyerUserId: row.placedByUserId,
+      // Le préparé : le reste d'un article compte ses pièces offertes.
+      lines: preparedLinesOf(row.lines, preparedGiftOf(row.gift)),
+    };
   }
 }

@@ -8,7 +8,12 @@ import {
 } from "../../../../production/channels/commerce/index.js";
 import type { Instant } from "../../../../platform/context/request-context.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import {
+  notOpenToday,
+  SameDayArticles,
+} from "../../../order-cutoffs/application/same-day-articles.service.js";
 import { type SameDayDoor, sameDayOpenTo } from "../../../order-cutoffs/domain/same-day-doors.js";
+import { SameDayArticleClosedError } from "../../domain/errors/same-day-article-closed.error.js";
 import { SameDayOrderClosedError } from "../../domain/errors/same-day-order-closed.error.js";
 import { SameDayOrderReader } from "../../domain/ports/same-day-order.reader.js";
 
@@ -38,6 +43,7 @@ export class OrderPlanGate {
     private readonly desk: PlanAdmissionDesk,
     private readonly sameDay: SameDayOrderReader,
     private readonly clock: Clock,
+    private readonly articles: SameDayArticles,
   ) {}
 
   /**
@@ -55,6 +61,39 @@ export class OrderPlanGate {
     if (!sameDayOpenTo(await this.sameDay.settings(), door)) {
       throw new SameDayOrderClosedError(day);
     }
+  }
+
+  /**
+   * **Ces articles se commandent-ils pour ce jour, à cette porte ?** — la
+   * sélection du jour même des particuliers (décidé par Hugo le 2026-12-26),
+   * que la commande soit fabriquée ou prise sur la vitrine. À partir de demain,
+   * rien n'est borné. À appeler APRÈS avoir chargé le panier : un article
+   * inconnu se refuse pour ce qu'il est.
+   *
+   * @throws {SameDayArticleClosedError} un article est hors de la sélection.
+   */
+  async ensureArticlesOpen(
+    day: string | null,
+    door: SameDayDoor,
+    at: Instant,
+    skus: readonly string[],
+  ): Promise<void> {
+    if (day === null || day > instantToLocal(at).day || skus.length === 0) {
+      return;
+    }
+    const closed = notOpenToday(await this.articlesOpenTo(door, at), skus);
+    if (closed.length > 0) {
+      throw new SameDayArticleClosedError(await this.articles.namesOf(closed));
+    }
+  }
+
+  /** Les SKU ouverts à cette porte pour le jour de `at` ; `null` : tous. */
+  async articlesOpenTo(door: SameDayDoor, at: Instant): Promise<ReadonlySet<string> | null> {
+    if (door !== "public_online") {
+      return null;
+    }
+    const { sameDayPublicSelection } = await this.sameDay.settings();
+    return this.articles.openTo(door, sameDayPublicSelection, at);
   }
 
   /** La journée de Paris, à l'horloge du serveur. */

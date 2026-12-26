@@ -11,6 +11,7 @@ import { OrderDeliveryVatReader } from "../../domain/ports/order-delivery-vat.re
 import { OrderLineClassificationReader } from "../../domain/ports/order-line-classification.reader.js";
 import { OrderPayerReader } from "../../domain/ports/order-payer.reader.js";
 import { clienteleOf } from "../../domain/entities/order-fulfillment.js";
+import { quotedGiftsOf } from "./order-gift-view.js";
 import { NO_ORDER_GIFTS, OrderGifts } from "../../domain/ports/order-gifts.js";
 import { orderPayerInHouseOf } from "../../domain/services/order-payer.js";
 import {
@@ -135,12 +136,18 @@ export class ShopCartQuoting {
     // rangement que le chargement vient de lire pour les mêmes lignes.
     const signInOffer = await this.signIn.offerFor(request, resolved, known);
     const gift = await this.gifts.propose(
-      { lines: kept, clientele: clienteleOf(request.companyId), at: this.clock.now() },
+      {
+        lines: kept,
+        clientele: clienteleOf(request.companyId),
+        companyId: request.companyId,
+        at: this.clock.now(),
+      },
       null,
     );
     const view: ShopQuoteView = {
       ...quoted.view,
       ...(gift === null ? {} : { lines: [...quoted.view.lines, giftQuoteLineOf(gift)] }),
+      ...quotedGiftsOf(gift),
       ...(removed.length === 0
         ? {}
         : { removedLines: removed.map((line) => ({ ...line, reason: "sale_unit_changed" })) }),

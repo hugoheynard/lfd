@@ -395,6 +395,7 @@ describe("ShelfCircuit.holdRevision — verrou, hausses, site", () => {
     serviceDay: TODAY,
     siteId,
     byStaff: false,
+    particular: false,
     lines: [{ sku: "VIE-001-1", productName: "Croissant", saleUnit: "piece" as const, quantity }],
   });
 
@@ -442,10 +443,11 @@ describe("ShelfCircuit.hold — une commande sur stock sans site", () => {
 
 describe("ShelfCircuit — la saisie de l'équipe sans le stock reçu (Réglages › Comptoir)", () => {
   const counterOrder = (quantity: number) => shelfOrder(quantity, SHELF_TODAY, SITE, "counter");
-  const counterClaim = (quantity: number, byStaff = true) => ({
+  const counterClaim = (quantity: number, byStaff = true, particular = false) => ({
     serviceDay: TODAY,
     siteId: SITE,
     byStaff,
+    particular,
     lines: [{ sku: "VIE-001-1", productName: "Croissant", saleUnit: "piece" as const, quantity }],
   });
 
@@ -468,6 +470,19 @@ describe("ShelfCircuit — la saisie de l'équipe sans le stock reçu (Réglages
     const stock = new FixedShelfStock().set(TODAY, SITE, CROISSANTS(1));
     const circuit = shelfCircuitOf(gateOf(), { stock, withoutStockAt: [SITE] });
     await expect(circuit.hold(shelfOrder(2))).rejects.toBeInstanceOf(ShelfStockShortError);
+  });
+
+  it("un particulier en ligne passe au-delà du reste quand son point le permet, pas un pro", async () => {
+    const stock = new FixedShelfStock().set(TODAY, SITE, CROISSANTS(0));
+    const circuit = shelfCircuitOf(gateOf(), { stock, publicOnlineWithoutStockAt: [SITE] });
+    const online = (quantity: number, particular: boolean) =>
+      counterClaim(quantity, false, particular);
+    await expect(circuit.holdRevision(online(1, true), online(9, true))).resolves.toBeUndefined();
+    await expect(circuit.holdRevision(online(1, false), online(9, false))).rejects.toBeInstanceOf(
+      ShelfStockShortError,
+    );
+    // Les deux réglages ne se mélangent pas : celui-ci n'ouvre rien à l'équipe.
+    await expect(circuit.hold(counterOrder(1))).rejects.toBeInstanceOf(ShelfStockShortError);
   });
 
   it("l'estimation de la saisie ne signale aucun manque quand le comptoir passe sans stock", async () => {

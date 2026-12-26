@@ -6,12 +6,13 @@ import {
 } from "../../../delivery/channels/commerce/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesByOrder, type PreparedLineRow } from "./prepared-lines.query.js";
 
 /**
  * **Les lignes d'une commande, relayées au colisage** — l'adaptateur de
  * `DeliveryOrderLinesReader` (plan de tournée, lot 4 bis, L4b-C4).
  *
- * Le SKU, le nom figé et la quantité ; **aucun montant**. Lu par identifiant
+ * Le SKU, le nom figé et la quantité, cadeau compris ; **aucun montant**. Lu par identifiant
  * de commande pour le personnel du fournil (surface d'administration), comme
  * `PrismaDeliveryOrdersReader.byIds` : aucun mur de société à poser.
  */
@@ -22,46 +23,18 @@ export class PrismaDeliveryOrderLinesReader extends DeliveryOrderLinesReader {
   }
 
   async linesOf(orderId: string): Promise<readonly DeliveryOrderLine[]> {
-    const rows = await this.prisma.orderLine.findMany({
-      where: { orderId },
-      orderBy: { id: "asc" },
-      select: LINE_SELECT,
-    });
-    return rows.map(toLine);
+    return (await this.linesOfMany([orderId])).get(orderId) ?? [];
   }
 
   async linesOfMany(
     orderIds: readonly string[],
   ): Promise<ReadonlyMap<string, readonly DeliveryOrderLine[]>> {
-    if (orderIds.length === 0) {
-      return new Map();
-    }
-    const rows = await this.prisma.orderLine.findMany({
-      where: { orderId: { in: [...orderIds] } },
-      orderBy: { id: "asc" },
-      select: { orderId: true, ...LINE_SELECT },
-    });
-    const byOrder = new Map<string, DeliveryOrderLine[]>();
-    for (const row of rows) {
-      byOrder.set(row.orderId, [...(byOrder.get(row.orderId) ?? []), toLine(row)]);
-    }
-    return byOrder;
+    const prepared = await preparedLinesByOrder(this.prisma, orderIds);
+    return new Map([...prepared].map(([orderId, lines]) => [orderId, lines.map(toLine)]));
   }
 }
 
-const LINE_SELECT = {
-  sku: true,
-  productNameSnapshot: true,
-  quantity: true,
-  saleUnit: true,
-} as const;
-
-function toLine(row: {
-  readonly sku: string;
-  readonly productNameSnapshot: string;
-  readonly quantity: number;
-  readonly saleUnit: string;
-}): DeliveryOrderLine {
+function toLine(row: PreparedLineRow): DeliveryOrderLine {
   return {
     sku: row.sku,
     name: row.productNameSnapshot,

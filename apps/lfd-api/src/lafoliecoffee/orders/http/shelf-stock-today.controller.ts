@@ -1,4 +1,4 @@
-import { shelfStockTodayPickupSchema, type ShelfStockTodayView } from "@lfd/shop-contracts";
+import { shelfStockTodayPickupSchema, type ShelfStockTodayAnswer } from "@lfd/shop-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
@@ -32,8 +32,8 @@ export class ShelfStockTodayController {
   read(
     @Query("pickupAddressId", new ZodQuery(shelfStockTodayPickupSchema)) pickupAddressId: string,
     @Query("audience", new ZodQuery(audienceQuerySchema)) audience: "pro" | "public" | undefined,
-  ): Promise<ShelfStockTodayView> {
-    return this.queries.execute<GetShelfStockTodayQuery, ShelfStockTodayView>(
+  ): Promise<ShelfStockTodayAnswer> {
+    return this.queries.execute<GetShelfStockTodayQuery, ShelfStockTodayAnswer>(
       new GetShelfStockTodayQuery(pickupAddressId, {
         kind: "anonymous",
         audience: audience ?? "public",

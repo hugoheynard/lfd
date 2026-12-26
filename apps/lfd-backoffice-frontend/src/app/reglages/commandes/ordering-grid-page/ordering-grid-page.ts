@@ -136,6 +136,8 @@ export class OrderingGridPage {
       pickupAudiences: site.pickupAudiences,
       immediateWithoutStock:
         counter?.sites.find((line) => line.siteId === site.id)?.immediateWithoutStock ?? null,
+      publicOnlineWithoutStock:
+        counter?.sites.find((line) => line.siteId === site.id)?.publicOnlineWithoutStock ?? null,
     }));
   });
 

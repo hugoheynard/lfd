@@ -191,7 +191,7 @@ describe("l'ordre du calcul — la correction d'abord, le remplacement mesuré s
       corrections: [],
       replacements: [],
     });
-    expect(departing).toEqual({ corrected: null, departing: null, lines: [] });
+    expect(departing).toEqual({ corrected: null, departing: null, lines: [], kept: [] });
   });
 
   it("un livré corrigé seul : le bon change, pas de complément", () => {

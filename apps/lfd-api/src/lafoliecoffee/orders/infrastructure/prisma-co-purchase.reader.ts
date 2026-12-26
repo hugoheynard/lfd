@@ -59,6 +59,7 @@ export class PrismaCoPurchaseReader extends CoPurchaseReader {
         FROM "order_lines" "l"
         JOIN "orders" "o" ON "o"."id" = "l"."order_id"
         WHERE "l"."sku" IN (${anchors})
+          AND "l"."gift_offer_id" IS NULL
           AND "o"."created_at" >= ${ask.since}::date - 1
           AND ${LOCAL_AT}::date >= ${ask.since}::date
           AND "o"."status"::text NOT IN (${Prisma.join([...BOUGHT_WITH_EXCLUDED_ORDER_STATUSES])})
@@ -72,6 +73,7 @@ export class PrismaCoPurchaseReader extends CoPurchaseReader {
         FROM "order_lines" "l"
         WHERE "l"."order_id" IN (SELECT "id" FROM "anchored")
           AND "l"."sku" NOT IN (${anchors})
+          AND "l"."gift_offer_id" IS NULL
       )
       SELECT
         "a"."sku" AS "anchorSku",

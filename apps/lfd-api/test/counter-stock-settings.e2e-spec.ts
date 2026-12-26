@@ -128,6 +128,7 @@ describe("le réglage", () => {
       siteLabel: "Val Village",
       stockTracking: false,
       immediateWithoutStock: false,
+      publicOnlineWithoutStock: false,
       updatedAt: null,
       updatedBy: null,
     });
@@ -141,6 +142,20 @@ describe("le réglage", () => {
     await setTracking(siteId, false).expect(204);
     await expect(settingsOf(siteId)).resolves.toMatchObject({ stockTracking: false });
     expect(await ctx.prisma.counterStockSetting.count()).toBe(1);
+  });
+
+  it("un envoi sans la vente en ligne laisse ce réglage tel qu'il est", async () => {
+    const siteId = await seedSite("Val Village");
+    await admin()
+      .put(`/admin/counter-settings/${siteId}`)
+      .send({ stockTracking: false, immediateWithoutStock: false, publicOnlineWithoutStock: true })
+      .expect(204);
+    await setTracking(siteId, true).expect(204);
+
+    await expect(settingsOf(siteId)).resolves.toMatchObject({
+      stockTracking: true,
+      publicOnlineWithoutStock: true,
+    });
   });
 
   it("la vue du comptoir dit si le point suit son stock", async () => {

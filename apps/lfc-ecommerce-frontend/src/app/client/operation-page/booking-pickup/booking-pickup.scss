@@ -79,11 +79,13 @@ legend {
 }
 
 .none,
-.hurry {
+.hurry,
+.today {
   margin: 0;
 }
 
-.hurry {
+.hurry,
+.today {
   font-weight: var(--lfc-weight-caps);
 }
 

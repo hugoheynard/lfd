@@ -375,4 +375,40 @@ describe('OrderChangeDetails', () => {
       'Trop tard.',
     );
   });
+
+  it('le même article payé et offert : deux lignes, l’offerte sans prix', async () => {
+    const [paid] = QUOTE.lines;
+    const { fixture } = await mount(DETAILS, {
+      quote: () =>
+        Promise.resolve({
+          ...QUOTE,
+          lines: QUOTE.lines.flatMap((line) => [
+            line,
+            {
+              ...line,
+              quantity: 5,
+              unitPriceMillicents: 0,
+              lineTotalCents: 0,
+              gift: true as const,
+            },
+          ]),
+          gifts: [
+            {
+              sku: paid?.sku ?? '',
+              productName: 'Pain de campagne',
+              quantity: 5,
+              unitValueMillicents: 400_000,
+              unitValueTtcCents: null,
+            },
+          ],
+        }),
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    const said = (selector: string): readonly string[] =>
+      [...host.querySelectorAll(selector)].map((line) =>
+        (line.textContent ?? '').replace(/\s+/gu, ' ').trim(),
+      );
+    expect(said('[data-line]')).toEqual([expect.stringContaining('3 × Pain de campagne — 12,00')]);
+    expect(said('[data-gift-line]')).toEqual(['5 × Pain de campagne — offert']);
+  });
 });

@@ -12,7 +12,8 @@ import type { SameDayCircuitSettings } from "../../../domain/ports/same-day-orde
 import {
   FixedClosedPlans,
   FixedSameDay,
-  gateOf,
+  GATE_NOW,
+  RecordingAdmissionDesk,
 } from "../../../application/commands/__tests__/plan-doubles.js";
 import {
   FixedShelfStock,
@@ -20,12 +21,15 @@ import {
   shelfCircuitOf,
   siteDay,
 } from "../../../application/services/__tests__/shelf-circuit-doubles.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { sameDayArticlesOver } from "../../../../order-cutoffs/application/__tests__/same-day-articles-doubles.js";
+import { OrderPlanGate } from "../../services/order-plan-gate.service.js";
 import { GetShelfStockTodayHandler } from "../get-shelf-stock-today.handler.js";
 import { GetShelfStockTodayQuery, type ShelfStockCaller } from "../get-shelf-stock-today.query.js";
 
 /**
  * Le reste d'aujourd'hui servi à la boutique (plan du jour J, lot L7b). La
- * porte du plan de `gateOf` est le 1er janvier 2026 à midi, Paris : `TODAY`
+ * porte du plan est le 1er janvier 2026 à midi, Paris : `TODAY`
  * n'est comparé qu'à cette horloge figée (exception étroite du CLAUDE.md §5).
  */
 
@@ -80,9 +84,14 @@ class ViewerCatalog extends ProductCatalogReader {
 interface Setup {
   readonly closed?: readonly string[];
   readonly sameDay?: boolean | Partial<SameDayCircuitSettings>;
+  readonly publicOnlineWithoutStockAt?: readonly string[];
 }
 
-function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
+function handlerOf({
+  closed = [TODAY],
+  sameDay = true,
+  publicOnlineWithoutStockAt = [],
+}: Setup = {}) {
   const lines = [
     {
       sku: "VIE-001",
@@ -120,7 +129,13 @@ function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
     article("PAI-010", { saleUnit: "weight", weightMinGrams: 250, weightStepGrams: 50 }),
     // SUR-001 : sur mesure non attribué, que le catalogue de l'appelant tait.
   ]);
-  const plans = gateOf(new FixedClosedPlans(closed));
+  const plans = new OrderPlanGate(
+    new FixedClosedPlans(closed),
+    new RecordingAdmissionDesk(),
+    new FixedSameDay(sameDay),
+    new FixedClock(GATE_NOW),
+    sameDayArticlesOver(),
+  );
   const circuit = shelfCircuitOf(plans, {
     sameDay: new FixedSameDay(sameDay),
     sites: new FixedSiteDays(
@@ -136,6 +151,7 @@ function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
       ]),
     ),
     stock,
+    publicOnlineWithoutStockAt,
   });
   const handler = new GetShelfStockTodayHandler(
     plans,
@@ -143,6 +159,7 @@ function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
     stock,
     catalog,
     new CatalogViewers(new InMemoryServedCompanies()),
+    new FixedClock(GATE_NOW),
   );
   const read = (caller: ShelfStockCaller, site = SITE) =>
     handler.execute(new GetShelfStockTodayQuery(site, caller));
@@ -160,6 +177,29 @@ describe("GetShelfStockTodayHandler — la vitrine d'aujourd'hui pour la boutiqu
       { sku: "VIE-001", saleUnit: "piece", left: 3 },
       { sku: "PAI-010", saleUnit: "weight", left: 1200 },
     ]);
+  });
+
+  it("vente en ligne sans stock : aucune borne au particulier, le reste au pro", async () => {
+    const { read } = handlerOf({ publicOnlineWithoutStockAt: [SITE, SITE_OVER] });
+
+    expect(await read(PUBLIC)).toBeNull();
+    expect(await read(PRO_ANONYMOUS)).toHaveLength(2);
+    // Plus de créneau : l'option n'ouvre pas un point fini pour la journée.
+    expect(await read(PUBLIC, SITE_OVER)).toEqual([]);
+  });
+
+  it("sélection du jour même : le particulier n'y voit qu'elle, le pro voit tout", async () => {
+    const { read } = handlerOf({
+      sameDay: {
+        sameDayPublicAllowed: true,
+        sameDayProAllowed: true,
+        sameDayProOnline: true,
+        sameDayPublicSelection: { operationKeys: [], skus: ["VIE-001"] },
+      },
+    });
+
+    expect((await read(PUBLIC))?.map((line) => line.sku)).toEqual(["VIE-001"]);
+    expect(await read(PRO_ANONYMOUS)).toHaveLength(2);
   });
 
   it("plan d'aujourd'hui non arrêté : vide, aujourd'hui se fabrique encore", async () => {

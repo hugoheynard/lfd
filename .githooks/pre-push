@@ -136,6 +136,8 @@ printf '%s\n' "$CHANGED" | node dev-toolbox/pre-push-tests.mjs
 fi
 
 if [ -z "$promotion" ]; then
+  # Un rappel, jamais un refus : la dette se rembourse justement en poussant dev.
+  node dev-toolbox/hotfix/hotfix.mjs check "$last_local_sha" >&2 || true
   exit 0
 fi
 
@@ -162,6 +164,11 @@ if [ "$promotion" != "$published_dev" ]; then
   echo "  sur dev d'abord — sinon l'avance rapide est impossible." >&2
   exit 1
 fi
+
+# Un hotfix parti en production se reprend dans `dev` avant toute promotion
+# (décidé par Hugo le 2026-12-26). Les déploiements posent la même question.
+echo "→ hotfix à reprendre ?"
+node dev-toolbox/hotfix/hotfix.mjs check "$promotion"
 
 if ! command -v gh > /dev/null 2>&1; then
   echo "  gh absent — impossible de vérifier. On laisse passer." >&2

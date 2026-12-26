@@ -23,6 +23,7 @@ import {
   priceDiscountOfOrderLine,
   priceTraceOfOrderLine,
 } from "./invoice-line-price-discount.columns.js";
+import { INVOICE_GIFT_SELECT, orderedGiftLinesOf } from "./invoice-gift-lines.js";
 import { invoiceLineSaleUnitOf } from "./invoice-sale-unit.column.js";
 
 /** Le jour `AAAA-MM-JJ` d'une colonne `@db.Date`, lue à minuit UTC. */
@@ -54,6 +55,7 @@ export const FROZEN_INVOICE_ORDER_SELECT = {
   // Le complément : ce qu'il remplace, ou l'origine d'un article en plus, que
   // la facture nomme sous ses lignes (`plan-prix-du-remplacement.md`, § 2.3 bis).
   supplementOf: SUBSTITUTION_OF_SUPPLEMENT_SELECT,
+  gift: INVOICE_GIFT_SELECT,
   lines: {
     orderBy: { id: "asc" },
     select: {
@@ -84,11 +86,12 @@ export function toFrozenInvoiceOrder(row: FrozenInvoiceOrderRow): FrozenInvoiceO
 export function frozenInvoiceOrderOf(row: FrozenInvoiceOrderRow): FrozenInvoiceOrder {
   return {
     ...frozenInvoiceOrderWithoutLinesOf(row),
-    // Une ligne offerte n'est pas facturée : à 0 €, elle ajouterait un taux vide
-    // à la ventilation (`plan-cadeaux-de-commande.md`, C7).
-    lines: row.lines
-      .filter((line) => line.giftOfferId === null)
-      .map((line) => frozenLineOf(row.orderNumber, line)),
+    lines: [
+      ...row.lines
+        .filter((line) => line.giftOfferId === null)
+        .map((line) => frozenLineOf(row.orderNumber, line)),
+      ...orderedGiftLinesOf(row),
+    ],
   };
 }
 

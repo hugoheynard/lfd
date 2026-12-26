@@ -50,6 +50,7 @@ import {
 import { QrCode } from '../qr-code/qr-code';
 import { saleQuantityLabel } from '../../catalog/sale-terms';
 import { billedTotalRow, correctedLineLabels } from '../order-corrections';
+import { articleKeyOf, linesWithGiftsOf, mixedSkusOf } from '../order-gifts';
 
 /**
  * Un document rattaché à une commande (bon de livraison, facture…).
@@ -396,7 +397,22 @@ export class OrderDetail {
    */
   readonly billable = input<AdminOrderBillable | null>(null);
 
-  /** « 80 commandés · 50 livrés », par SKU — vide hors du staff. */
+  /**
+   * Les lignes de la composition, l'offerte comprise. `said` est la clé de ce qu'on dit
+   * d'une ligne (corrigé, parti) : la marque du cadeau n'y entre que si l'article est
+   * aussi payé, seul cas où deux lignes portent la même référence.
+   */
+  protected readonly lines = computed(() => {
+    const lines = linesWithGiftsOf(this.order());
+    const mixed = mixedSkusOf(lines);
+    return lines.map((line) => ({
+      line,
+      key: articleKeyOf(line),
+      said: mixed.has(line.sku) ? articleKeyOf(line) : line.sku,
+    }));
+  });
+
+  /** « 80 commandés · 50 livrés », par article (`articleKeyOf`) — vide hors du staff. */
   protected readonly correctedLines = computed<ReadonlyMap<string, string>>(() =>
     this.audience() === 'staff' ? correctedLineLabels(this.adjustments()) : new Map(),
   );

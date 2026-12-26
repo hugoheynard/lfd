@@ -756,6 +756,7 @@ export type {
   OrderSettlement,
   OrderOrigin,
   OrderLineView,
+  OrderGiftView,
   OrderLineOptionChoiceView,
   OrderSaleUnit,
   OrderView,
@@ -2039,4 +2040,5 @@ export type {
 } from "./customer-cancellation.js";
 export { guestOrderAdmissionPayloadSchema, orderOpeningPatchSchema } from "./order-opening.js";
 export type { GuestOrderAdmissionPayload, OrderOpeningPatch } from "./order-opening.js";
+export type { QuotedGiftView } from "./order-gift.view.js";
 export { ORDER_GIFT_EXHAUSTED } from "./order-gift.values.js";

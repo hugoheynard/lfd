@@ -15,6 +15,7 @@ import type {
 
 import { orderDiscountLinesOf } from "./order-sheet-discount-lines.js";
 import { frozenPickupDiscountBaseOf } from "./pickup-discount-base.js";
+import { preparedOfMarkedLines } from "./prepared-lines.js";
 
 /**
  * **La projection d'une commande en bon de commande**, par audience.
@@ -293,7 +294,8 @@ export function atelierSheetOf(
     ...commonOf(order, stamp),
     audience: "atelier",
     customer,
-    lines: order.lines.map(atelierLineOf),
+    // Le préparé : l'atelier compte un article, payé ou offert.
+    lines: preparedOfMarkedLines(order.lines).map(atelierLineOf),
   };
 }
 

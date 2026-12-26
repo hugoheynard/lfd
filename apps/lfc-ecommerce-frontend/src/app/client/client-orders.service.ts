@@ -44,7 +44,7 @@ import { payerIsInHouse } from '../account/settles-on-account';
 import { OrderContextStore, type ServiceChoice } from './order-context.store';
 import { OrderAdmissionStore } from './shop/order-admission.store';
 import { ShelfStockToday } from './shop/shelf-stock-today.store';
-import { giftsIn } from './shop/gift-lines';
+import { quotedGiftsOf } from './shop/gift-lines';
 import { ServicePoints } from './shop/pickup-points.store';
 import { ShopCatalogue } from './shop/shop-catalogue.store';
 import { clearLocal, isRecord, readLocal, readNumber, readString, writeLocal } from './local-store';
@@ -266,17 +266,21 @@ const KEY_REUSED = 'orders.idempotency.reused';
 
 /**
  * Les refus du circuit du jour J (`orders.shelf.*` : plus de créneau, reste
- * insuffisant ; `orders.same_day_closed` : clientèle fermée) — codes de
+ * insuffisant ; `orders.same_day_closed` : clientèle fermée ;
+ * `orders.same_day_article_closed` : article hors de la sélection du jour) — codes de
  * `apps/lfd-api/src/lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts` et
  * `same-day-order-closed.error.ts`, qu'aucun sous-chemin sans zod de
  * `@lfd/contracts` n'exporte (vérifié le 2026-11-02). Leurs messages sont
  * écrits pour le client et se montrent tels quels.
  */
 const SHELF_REFUSAL_PREFIX = 'orders.shelf.';
-const SAME_DAY_CLOSED = 'orders.same_day_closed';
+const SAME_DAY_REFUSALS: readonly (string | null)[] = [
+  'orders.same_day_closed',
+  'orders.same_day_article_closed',
+];
 
 function isShelfRefusal(code: string | null): boolean {
-  return code === SAME_DAY_CLOSED || code?.startsWith(SHELF_REFUSAL_PREFIX) === true;
+  return SAME_DAY_REFUSALS.includes(code) || code?.startsWith(SHELF_REFUSAL_PREFIX) === true;
 }
 
 function parseOrders(raw: unknown): readonly PlacedOrder[] | null {
@@ -1007,7 +1011,7 @@ export class ClientOrders {
    * un cadeau ; injoignable, le refus se dit avec la phrase du serveur.
    */
   private async giftRanOut(error: unknown, seen: ShopQuoteView): Promise<boolean> {
-    if (!isConflict(error) || giftsIn(seen.lines).length === 0) {
+    if (!isConflict(error) || quotedGiftsOf(seen).length === 0) {
       return false;
     }
     const contracts = await import('@lfd/contracts').catch(() => null);

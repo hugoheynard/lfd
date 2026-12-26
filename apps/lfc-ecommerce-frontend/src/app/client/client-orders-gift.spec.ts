@@ -12,7 +12,7 @@ import {
 } from '@lfd/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { quoteWithGifts } from './cart/cart-gift.fixture';
+import { quoteWithGifts, quoteWithSameArticleOffered } from './cart/cart-gift.fixture';
 import { CartGift } from './cart/cart-gift.service';
 import { ClientCart } from './cart/client-cart.service';
 import { loyaltyDouble, provideLoyalty } from './client-loyalty.fixture';
@@ -35,10 +35,10 @@ const PATHS: readonly (readonly [string, () => Promise<PlacedOrder | null>])[] =
   ['sans compte', () => TestBed.inject(ClientOrders).placeAsGuest(GUEST)],
 ];
 
-async function boot(gifts: number) {
+async function boot(gifts: number, quoted = quoteWithGifts(2, gifts), offers = [CIDER]) {
   localStorage.clear();
   TestBed.resetTestingModule();
-  const { double, provider } = provideGifts([CIDER]);
+  const { double, provider } = provideGifts(offers);
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
@@ -62,16 +62,20 @@ async function boot(gifts: number) {
   });
   TestBed.inject(ClientCart).setQuantity('VIE-001', 2);
   const http = TestBed.inject(HttpTestingController);
-  await requoted(http, gifts);
+  await requoted(http, gifts, quoted);
   return { http, double, cart: TestBed.inject(ClientCart), gift: TestBed.inject(CartGift) };
 }
 
 /** Attend le devis que l'écran redemande, et y répond. */
-async function requoted(http: HttpTestingController, gifts: number): Promise<void> {
+async function requoted(
+  http: HttpTestingController,
+  gifts: number,
+  quoted = quoteWithGifts(2, gifts),
+): Promise<void> {
   TestBed.inject(ClientOrders);
   TestBed.tick();
   const asked = await vi.waitUntil(() => http.match(QUOTE).at(-1), { timeout: 3_000 });
-  asked.flush(quoteWithGifts(2, gifts));
+  asked.flush(quoted);
   TestBed.tick();
 }
 
@@ -106,6 +110,22 @@ describe.each(PATHS)('passer commande %s, avec un cadeau', (_name, place) => {
     });
     expect(placed?.pieces).toBe(2);
     expect(placed?.gifts).toEqual([{ name: 'Cidre', quantity: 2 }]);
+  });
+
+  it('le même article payé et offert : n’envoie que le payé, confirme l’offert à part', async () => {
+    const offer = { ...CIDER, item: { ...CIDER.item, sku: 'VIE-001', name: { fr: 'Croissant' } } };
+    const { http } = await boot(3, quoteWithSameArticleOffered(2, 3), [offer]);
+    const placing = place();
+    const request = await sent(http);
+    request.flush({ id: 'ord_1', orderNumber: 'CMD-0007' });
+    const placed = await placing;
+
+    expect(bodyOf(request)).toMatchObject({
+      expectedGiftQuantity: 3,
+      lines: [{ sku: 'VIE-001', quantity: 2 }],
+    });
+    expect(placed?.pieces).toBe(2);
+    expect(placed?.gifts).toEqual([{ name: 'Croissant', quantity: 3 }]);
   });
 
   it('sans cadeau au devis, n’en parle pas', async () => {

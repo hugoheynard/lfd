@@ -78,6 +78,57 @@ async function boot(
 const el = (f: ComponentFixture<OrderRevisionsCard>) => f.nativeElement as HTMLElement;
 
 describe('revisionRowOf', () => {
+  it('le même article payé et offert : deux lignes, l’offerte dite « offert »', async () => {
+    const replaced = BY_CUSTOMER.replaced;
+    const entry: OrderRevisionEntryView = {
+      ...BY_CUSTOMER,
+      replaced:
+        replaced === null
+          ? null
+          : {
+              ...replaced,
+              lines: replaced.lines.flatMap((line) => [
+                line,
+                { ...line, quantity: 3, unitPriceMillicents: 0, lineTotalCents: 0, gift: true },
+              ]),
+            },
+    };
+    const rows = revisionRowOf(entry).replaced?.lines ?? [];
+    expect(rows.map((row) => [row.key, row.offered])).toEqual([
+      ['VIE-001', false],
+      ['VIE-001:gift', true],
+    ]);
+
+    const card = el(await boot(() => Promise.resolve([entry])));
+    const said = [...card.querySelectorAll('[data-order-revision-line]')].map((line) =>
+      (line.textContent ?? '').replace(/\s+/gu, ' ').trim(),
+    );
+    expect(said[0]).toContain('20,00');
+    expect(said[1]).toBe('3 ×Croissantoffert');
+  });
+
+  it('un article seulement offert se dit « offert » ; un article à 0 € sans marque, à son prix', () => {
+    const replaced = BY_CUSTOMER.replaced;
+    const free = { unitPriceMillicents: 0, lineTotalCents: 0 } as const;
+    const rows = (gift: boolean) =>
+      revisionRowOf({
+        ...BY_CUSTOMER,
+        replaced:
+          replaced === null
+            ? null
+            : {
+                ...replaced,
+                lines: replaced.lines.map((line) => ({
+                  ...line,
+                  ...free,
+                  ...(gift ? { gift: true as const } : {}),
+                })),
+              },
+      }).replaced?.lines.map((row) => row.offered);
+    expect(rows(true)).toEqual([true]);
+    expect(rows(false)).toEqual([false]);
+  });
+
   it('dit la version, l’auteur, l’écart et ce qui a changé', () => {
     const row = revisionRowOf(BY_CUSTOMER);
     expect(row.title).toBe('Version d’origine');

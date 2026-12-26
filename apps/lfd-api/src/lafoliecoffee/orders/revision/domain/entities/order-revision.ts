@@ -28,6 +28,7 @@ import { settlementRegimeOf } from "../../../domain/services/settlement-regime.j
 import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import { ensureShopTillStaysPickup } from "../services/shop-till-revision.js";
+import { markedLinesOf, type OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 import type { PromotionBuyerKind } from "../../../../promotions/domain/promotion-targeting.js";
 import type { OrderBuyerKind } from "../../../domain/value-objects/order-buyer-kind.js";
@@ -122,6 +123,8 @@ export interface RevisableOrder {
   readonly agreed: AgreedFulfillment;
   readonly note: string;
   readonly lines: readonly OrderLineSnapshot[];
+  /** Le cadeau rangé à part ; absent : aucun, ou une ligne marquée de `lines`. */
+  readonly gift?: OrderGiftLine;
   /**
    * Le mode de TVA du port figé à la passation (V3), repris par la révision ;
    * `null` sur une commande d'avant le réglage — la révision lit alors le
@@ -355,7 +358,7 @@ function ensureVoucherCovered(order: RevisableOrder, state: OrderToPlace): void 
 function changesOf(order: RevisableOrder, state: OrderToPlace): RevisionChange[] {
   const before = order.fulfillment;
   const candidates: readonly (readonly [RevisionChange, boolean])[] = [
-    ["lines", !sameValue(linesKey(order.lines), linesKey(state.lines))],
+    ["lines", !sameValue(linesKey(markedLinesOf(order)), linesKey(markedLinesOf(state)))],
     ["date", order.serviceDay !== dayOf(state.requestedDeliveryDate)],
     ["method", before.method !== state.fulfillmentMethod],
     [
@@ -371,11 +374,11 @@ function changesOf(order: RevisableOrder, state: OrderToPlace): RevisionChange[]
   return candidates.filter(([, changed]) => changed).map(([change]) => change);
 }
 
-/** Les lignes comparables : SKU et quantité, dans un ordre stable. */
 /**
  * La composition comparée : SKU, quantité, et options (« dont 2 tranchés ») —
  * changer les seules options d'une ligne est un changement des lignes
- * (`plan-options-de-commande.md`, § 3.3).
+ * (`plan-options-de-commande.md`, § 3.3). Un article payé et offert y a deux
+ * entrées, la payée d'abord des deux côtés : le tri est stable.
  */
 function linesKey(lines: readonly Pick<OrderLineSnapshot, "sku" | "quantity" | "optionChoices">[]) {
   return lines

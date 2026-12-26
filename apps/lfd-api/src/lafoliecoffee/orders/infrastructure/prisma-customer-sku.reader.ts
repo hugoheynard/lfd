@@ -46,7 +46,7 @@ export class PrismaCustomerSkuReader extends CustomerSkuReader {
 
   async byCompany(companyId: string): Promise<readonly CustomerSkuTally[]> {
     const rows = await this.prisma.orderLine.findMany({
-      where: { order: { companyId, createdAt: { gte: this.windowStart() } } },
+      where: { giftOfferId: null, order: { companyId, createdAt: { gte: this.windowStart() } } },
       select: {
         sku: true,
         productNameSnapshot: true,

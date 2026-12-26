@@ -5,6 +5,7 @@ import {
   type MovedToNoteRow,
 } from "../supplement/infrastructure/moved-gesture-order.js";
 import {
+  DELIVERY_NOTE_GIFT_SELECT,
   DELIVERY_NOTE_LINE_SELECT,
   DELIVERY_NOTE_TERMS_SELECT,
   toDeliveryNoteOrder,
@@ -25,6 +26,7 @@ export const DELIVERY_NOTE_PROGRESS_SELECT = {
   receivedOn: true,
   ...DELIVERY_NOTE_TERMS_SELECT,
   lines: DELIVERY_NOTE_LINE_SELECT,
+  gift: DELIVERY_NOTE_GIFT_SELECT,
 } as const;
 
 interface ProgressRow extends DeliveryNoteOrderRow, MovedToNoteRow {

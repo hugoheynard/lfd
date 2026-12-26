@@ -28,7 +28,9 @@
               >vendu aussi sous «&nbsp;{{ row.otherLabels.join(' », « ') }}&nbsp;»</span
             >
           }
-          @if (row.priceDiscount; as promo) {
+          @if (row.gift) {
+            <span class="muted" data-gift>Offert{{ giftValue(row) }}</span>
+          } @else if (row.priceDiscount; as promo) {
             <!-- Comme la facture émise : le brut avant la promotion, et ses noms. -->
             <span class="muted" data-price-discount
               >Prix brut HT {{ unitPrice(promo.grossUnitPriceMillicents) }} · promotion

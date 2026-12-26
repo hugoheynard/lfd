@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2305 textes
+## Sommaire — 2308 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -13,7 +13,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | **Parcours de commande** | | |
 | [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 65 |
 | [Accueil pro public — le professionnel sans compte (/pro)](#espace-prolanding) | `proLanding` | 30 |
-| [Page d’une opération (/operation/…)](#espace-operationpage) | `operationPage` | 41 |
+| [Page d’une opération (/operation/…)](#espace-operationpage) | `operationPage` | 42 |
 | [Accueil — l'en-tête de bienvenue](#espace-hero) | `hero` | 4 |
 | [Accueil — les portes d'entrée](#espace-doors) | `doors` | 28 |
 | [Accueil — la carte d'événement](#espace-event) | `event` | 5 |
@@ -21,7 +21,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Commander — l'écran d'entrée de la commande](#espace-commande) | `commande` | 39 |
 | [Rayon / boutique](#espace-shop) | `shop` | 94 |
 | [Rayon — la fiche produit](#espace-product) | `product` | 40 |
-| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 40 |
+| [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 42 |
 | [Choix du jour — la première question d’une commande](#espace-daypicker) | `dayPicker` | 20 |
 | [Modifier — ce qu’on change d’une commande située](#espace-servicechange) | `serviceChange` | 9 |
 | [Choix du lieu — la maison](#espace-housepicker) | `housePicker` | 6 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2305** |
+| **Total** | | **2308** |
 
 ## Le parcours de commande
 
@@ -176,7 +176,7 @@ Source : `screens/pro-landing.copy.ts` · 30 textes.
 
 ### Page d’une opération (/operation/…) — `operationPage`
 
-Source : `screens/operation-page.copy.ts` · 41 textes.
+Source : `screens/operation-page.copy.ts` · 42 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -209,6 +209,7 @@ Source : `screens/operation-page.copy.ts` · 41 textes.
 | `operationPage.booking.slot` | Créneau | Time slot | Fascia oraria |  |
 | `operationPage.booking.pick` | Choisir | Choose | Scegliere |  |
 | `operationPage.booking.noSlot` | Aucun créneau ce jour-là. Choisis une autre date. | No slot that day. Pick another date. | Nessuna fascia quel giorno. Scegli un’altra data. |  |
+| `operationPage.booking.pickupToday` | Retrait possible aujourd’hui | Pickup available today | Ritiro possibile oggi |  |
 | `operationPage.booking.timeLeft` | Plus que {left} pour commander pour {day} ! | Only {left} left to order for {day}! | Ancora {left} per ordinare per {day}! | `{left}` `{day}` |
 | `operationPage.booking.orderBefore` | Commande avant {time} pour {day}. | Order before {time} for {day}. | Ordina prima delle {time} per {day}. | `{time}` `{day}` |
 | `operationPage.booking.details` | Composition et allergènes | Ingredients and allergens | Ingredienti e allergeni |  |
@@ -466,7 +467,7 @@ Source : `fr.ts · en.ts · it.ts` · 94 textes.
 | `shop.operationOrderUntilTime` | Commandez avant le {date} à {time} | Order before {date} at {time} | Ordinate entro il {date} alle {time} | `{date}` `{time}` |
 | `shop.operationPickupWindow` | Retrait {span} | Collection {span} | Ritiro {span} | `{span}` |
 | `shop.operationAwaitingProducts` | Les produits arrivent bientôt | Products are coming soon | I prodotti arrivano presto |  |
-| `shop.giftPerItem` | Offert pour chaque article de cette sélection : 1 × {name} | Free with each item in this selection: 1 × {name} | In omaggio per ogni articolo di questa selezione: 1 × {name} | `{name}` |
+| `shop.giftPerItem` | Offert pour chaque article qui y donne droit : 1 × {name} | Free with each qualifying item: 1 × {name} | In omaggio per ogni articolo che ne dà diritto: 1 × {name} | `{name}` |
 | `shop.giftPerPiece` | Offert pour chaque pièce : 1 × {name} | Free with each one: 1 × {name} | In omaggio per ogni pezzo: 1 × {name} | `{name}` |
 | `shop.giftPerOrder` | Offert avec votre commande : 1 × {name} | Free with your order: 1 × {name} | In omaggio con il tuo ordine: 1 × {name} | `{name}` |
 
@@ -523,7 +524,7 @@ Source : `fr.ts · en.ts · it.ts` · 40 textes.
 
 ### Barre de commande — la maison et l’heure retenues — `commandTerms`
 
-Source : `screens/command-terms.copy.ts` · 40 textes.
+Source : `screens/command-terms.copy.ts` · 42 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -548,6 +549,8 @@ Source : `screens/command-terms.copy.ts` · 40 textes.
 | `commandTerms.itemTooLate` | {items} se commande trop tard pour {day} : possible à partir de {next}. Retirez-le du panier ou changez le jour. | {items} is ordered too late for {day}: available from {next}. Remove it from your basket or change the day. | Un articolo del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOther` | {items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour. | {items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day. | 2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{items}` `{day}` `{next}` |
 | `commandTerms.itemTooLateOthers` | {count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour. | {count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day. | {count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}. | `{count}` `{day}` `{items}` `{next}` |
+| `commandTerms.itemNotToday` | {items} ne se commande pas pour aujourd’hui : possible à partir de {next}. Retirez-le du panier pour garder aujourd’hui. | {items} cannot be ordered for today: available from {next}. Remove it from your basket to keep today. | {items} non si ordina per oggi: possibile da {next}. Toglietelo dal carrello per mantenere oggi. | `{items}` `{next}` |
+| `commandTerms.itemsNotToday` | {items} ne se commandent pas pour aujourd’hui : possibles à partir de {next}. Retirez-les du panier pour garder aujourd’hui. | {items} cannot be ordered for today: available from {next}. Remove them from your basket to keep today. | {items} non si ordinano per oggi: possibili da {next}. Toglieteli dal carrello per mantenere oggi. | `{items}` `{next}` |
 | `commandTerms.outsideOperation` | La boutique en ligne ne vend en ce moment que les articles de l’opération en cours. Les autres sont mis de côté : vérifiez votre panier, puis réglez à nouveau. | The online shop is currently selling only the items of the special event. The others have been set aside: check your basket, then pay again. | Al momento il negozio online vende solo gli articoli dell’operazione in corso. Gli altri sono stati messi da parte: controllate il vostro carrello, poi pagate di nuovo. |  |
 | `commandTerms.modeTitle` | Retrait ou coursier ? | Pickup or courier? | Ritiro o corriere? |  |
 | `commandTerms.close` | Fermer | Close | Chiudi |  |

@@ -284,3 +284,47 @@ describe("deliveredReviewFiguresOf — les chiffres HT de la revue", () => {
     ).toThrow(DeliveredReviewUnpricedLineError);
   });
 });
+
+const CROISSANT_CENTS = 34;
+
+/** Payé et offert (`plan-une-seule-bouteille.md`, § 3) : les montants ne comptent que le payé. */
+describe("un article payé et offert", () => {
+  const PAID = { ...CROISSANTS, quantity: 2, lineTotalCents: 2 * CROISSANT_CENTS, gift: false };
+  const GIVEN = {
+    ...CROISSANTS,
+    quantity: 3,
+    unitPriceMillicents: 0,
+    lineTotalCents: 0,
+    gift: true,
+  };
+  const mixed = (request: Partial<DeliveredReviewRequest>) =>
+    figuresOf({
+      request: { ...EMPTY, ...request },
+      ordered: new Map([["CRO", 5]]),
+      orderedShares: new Map([["CRO", { paid: 2, offered: 3 }]]),
+      noteLines: [PAID, GIVEN],
+    }).lines[0];
+
+  it("🔴 un manque parmi les offerts ne vaut rien ; au-delà, il vaut le payé", () => {
+    expect(mixed({ corrections: [{ sku: "CRO", delivered: 3 }] })).toMatchObject({
+      orderedQuantity: 5,
+      deliveredQuantity: 3,
+      offeredQuantity: 1,
+      effectCents: 0,
+    });
+    expect(mixed({ corrections: [{ sku: "CRO", delivered: 1 }] })).toMatchObject({
+      offeredQuantity: 0,
+      effectCents: -CROISSANT_CENTS,
+    });
+  });
+
+  it("intact : 2 au prix de la commande, 3 offerts", () => {
+    expect(mixed({})).toMatchObject({
+      deliveredQuantity: 5,
+      offeredQuantity: 3,
+      orderPriceQuantity: 2,
+      orderPriceCents: 2 * CROISSANT_CENTS,
+      effectCents: 0,
+    });
+  });
+});

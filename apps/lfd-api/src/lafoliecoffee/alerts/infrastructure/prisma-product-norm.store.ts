@@ -41,6 +41,7 @@ export class PrismaProductNormStore extends ProductNormStore {
       JOIN "orders" o ON o."id" = ol."order_id"
       WHERE o."status" <> 'cancelled'
         AND o."created_at" >= ${since}
+        AND ol."gift_offer_id" IS NULL
       GROUP BY ol."sku"
     `;
     return rows.map((row) => ({

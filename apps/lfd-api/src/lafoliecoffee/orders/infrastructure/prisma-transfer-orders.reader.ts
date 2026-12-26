@@ -10,6 +10,7 @@ import {
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { notFromStock } from "./plan-filter.js";
+import { preparedLinesByOrder } from "./prepared-lines.query.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 
 /** Ce qui n'est pas (ou plus) une commande : un brouillon, une annulée. */
@@ -68,8 +69,9 @@ export class PrismaTransferOrdersReader extends TransferOrdersReader {
 /**
  * **Le contenu des commandes d'un transfert** — l'adaptateur de
  * `TransferOrderContentsReader` (décision de Hugo du 2026-10-13, le
- * manifeste). Le SKU, le nom figé, la quantité ; **aucun montant**. Une
- * lecture pour tout le lot.
+ * manifeste). Le SKU, le nom figé, la quantité, UNE ligne par article, cadeau
+ * compris : le manifeste n'en garde pas deux. **Aucun montant**. Une lecture pour
+ * tout le lot.
  */
 @Injectable()
 export class PrismaTransferOrderContentsReader extends TransferOrderContentsReader {
@@ -80,32 +82,19 @@ export class PrismaTransferOrderContentsReader extends TransferOrderContentsRead
   async contentsOf(
     orderIds: readonly string[],
   ): Promise<ReadonlyMap<string, readonly DeliveryOrderLine[]>> {
-    if (orderIds.length === 0) {
-      return new Map();
-    }
-    const rows = await this.prisma.orderLine.findMany({
-      // Ni au manifeste : la marchandise d'une commande sur stock ne voyage pas.
-      where: { orderId: { in: [...orderIds] }, order: notFromStock() },
-      orderBy: [{ orderId: "asc" }, { id: "asc" }],
-      select: {
-        orderId: true,
-        sku: true,
-        productNameSnapshot: true,
-        quantity: true,
-        saleUnit: true,
-      },
-    });
-    const byOrder = new Map<string, DeliveryOrderLine[]>();
-    for (const row of rows) {
-      const line: DeliveryOrderLine = {
-        sku: row.sku,
-        name: row.productNameSnapshot,
-        quantity: row.quantity,
-        saleUnit: orderLineSaleUnitOf(row.sku, row.saleUnit),
-      };
-      byOrder.set(row.orderId, [...(byOrder.get(row.orderId) ?? []), line]);
-    }
-    return byOrder;
+    // Ni au manifeste : la marchandise d'une commande sur stock ne voyage pas.
+    const prepared = await preparedLinesByOrder(this.prisma, orderIds, notFromStock());
+    return new Map(
+      [...prepared].map(([orderId, lines]) => [
+        orderId,
+        lines.map((line) => ({
+          sku: line.sku,
+          name: line.productNameSnapshot,
+          quantity: line.quantity,
+          saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
+        })),
+      ]),
+    );
   }
 
   async categoriesOf(

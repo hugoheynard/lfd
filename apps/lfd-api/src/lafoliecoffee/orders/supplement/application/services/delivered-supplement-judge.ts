@@ -260,6 +260,7 @@ function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
     externalOrderNumber: record.externalOrderNumber,
     // Offerte ou interne, l'origine passe son offre au complément.
     ...(record.offer === undefined ? {} : { offer: record.offer }),
+    ...(record.giftOfferId === undefined ? {} : { giftOfferId: record.giftOfferId }),
   };
 }
 

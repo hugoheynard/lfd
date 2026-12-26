@@ -13,6 +13,12 @@ import type { OrderSupply } from "../domain/value-objects/order-supply.js";
 import { collectsAtHandover } from "../domain/value-objects/settlement-venue.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
+import { preparedLinesOf } from "../domain/services/prepared-lines.js";
+import {
+  PREPARED_GIFT_SELECT,
+  preparedGiftOf,
+  type PreparedGiftRow,
+} from "./order-gift.columns.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import { OUTSIDE_SETTLEMENT_SELECT, outsideSettlementOf } from "./outside-settlement.view.js";
 import { abandonedOf, decisionMarkOf } from "./prisma-shortfall-aftermath.reader.js";
@@ -152,6 +158,7 @@ const AFTER_THE_FACT: OrderSupply = "after_the_fact";
  */
 export const DEPARTURE_SELECT = {
   lines: { select: { sku: true, productNameSnapshot: true, quantity: true, saleUnit: true } },
+  gift: PREPARED_GIFT_SELECT,
   // Le manque de la commande — son rang 1 — et sa décision : les lignes de
   // la commande sont celles du rang 1 (plan E7 reliquat, LB). Ce qui part
   // d'un reste se lit sur son BL (L8).
@@ -329,6 +336,7 @@ interface DepartingRow {
     readonly quantity: number;
     readonly saleUnit: string;
   }[];
+  readonly gift: PreparedGiftRow | null;
   /** Le manque du rang 1, s'il en a un (au plus une ligne). */
   readonly shortfalls: readonly {
     readonly lines: Prisma.JsonValue | null;
@@ -358,7 +366,7 @@ export function departureOf(row: DepartingRow): {
    */
   readonly remainder: "abandoned" | null;
 } {
-  const named = row.lines.map((line) => ({
+  const named = preparedLinesOf(row.lines, preparedGiftOf(row.gift)).map((line) => ({
     sku: line.sku,
     productName: line.productNameSnapshot,
     quantity: line.quantity,

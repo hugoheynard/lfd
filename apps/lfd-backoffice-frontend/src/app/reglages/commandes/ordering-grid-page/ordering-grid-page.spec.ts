@@ -77,6 +77,7 @@ const COUNTER: CounterSettingsView = {
       siteLabel: 'Centre',
       stockTracking: true,
       immediateWithoutStock: false,
+      publicOnlineWithoutStock: false,
       updatedAt: null,
       updatedBy: null,
     },
@@ -85,6 +86,7 @@ const COUNTER: CounterSettingsView = {
       siteLabel: 'Atelier',
       stockTracking: false,
       immediateWithoutStock: false,
+      publicOnlineWithoutStock: false,
       updatedAt: null,
       updatedBy: null,
     },
@@ -227,7 +229,14 @@ async function mount(
           setSettings: (siteId: string, payload: CounterSettingsPayload) =>
             f.counter.write({ siteId, payload }, (current) => ({
               sites: current.sites.map((line) =>
-                line.siteId === siteId ? { ...line, ...payload } : line,
+                line.siteId === siteId
+                  ? {
+                      ...line,
+                      ...payload,
+                      publicOnlineWithoutStock:
+                        payload.publicOnlineWithoutStock ?? line.publicOnlineWithoutStock,
+                    }
+                  : line,
               ),
             })),
         },
@@ -385,7 +394,8 @@ describe('OrderingGridPage — chaque bloc sous son droit', () => {
     const points = host(fixture).querySelector('[data-ordering-points]');
 
     expect(host(fixture).querySelector('[data-point-choice]')).toBeNull();
-    expect(points?.textContent).toContain('Vente sans stock ⑧');
+    expect(points?.textContent).toContain('Équipe sans stock ⑧');
+    expect(points?.textContent).toContain('Particuliers en ligne sans stock ⑧');
     expect(points?.textContent).not.toContain('Retrait pros ⑤');
   });
 
@@ -448,6 +458,28 @@ describe('OrderingGridPage — les interrupteurs', () => {
       { siteId: 'centre', payload: { stockTracking: true, immediateWithoutStock: true } },
     ]);
     expect(cellText(fixture, 'today_shelf:pro_counter')).toContain('⑧');
+  });
+
+  it('⑧ en ligne se pose seul, sans toucher à celui de l’équipe', async () => {
+    const f = fakes();
+    const fixture = await mount(f);
+
+    host(fixture)
+      .querySelector<HTMLInputElement>('[data-public-online-without-stock="centre"] input')
+      ?.click();
+    await settle(fixture);
+
+    expect(f.counter.writes).toEqual([
+      {
+        siteId: 'centre',
+        payload: {
+          stockTracking: true,
+          immediateWithoutStock: false,
+          publicOnlineWithoutStock: true,
+        },
+      },
+    ]);
+    expect(cellText(fixture, 'today_shelf:pro_counter')).not.toContain('⑧');
   });
 
   it('⑤ reste en lecture, avec un lien vers la page du site', async () => {

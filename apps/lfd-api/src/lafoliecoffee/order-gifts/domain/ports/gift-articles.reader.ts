@@ -44,7 +44,7 @@ export interface GiftArticle {
   readonly madeToOrder: boolean | null;
 }
 
-/** **Le catalogue, vu par une offre.** Aucun prix n'en sort : un cadeau n'en a pas. */
+/** **Le catalogue, vu par une offre.** Aucun prix n'en sort : `GiftValuesReader` dit celui de l'acheteur. */
 export abstract class GiftArticlesReader {
   /**
    * Les articles, lus comme l'équipe les voit : masqués à une clientèle ou
@@ -54,9 +54,6 @@ export abstract class GiftArticlesReader {
 
   /** Le produit dont chaque article est une déclinaison ; un article retiré est absent. */
   abstract productsOf(skus: readonly string[]): Promise<ReadonlyMap<string, string>>;
-
-  /** L'article se vend-il en ligne à cette clientèle, à tout le monde ? */
-  abstract isSoldOnlineTo(sku: string, clientele: OrderClientele): Promise<boolean>;
 
   /** Parmi ces articles, ceux servis à cet acheteur ; `companyId` à `null` : le public. */
   abstract servedAmong(

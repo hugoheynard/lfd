@@ -105,9 +105,11 @@ sont pas concernés. Le ranger à un poste du fournil qui ne fabrique pas
   l'écriture : 409 `orders.gift_exhausted`, rien n'est écrit, l'intention Stripe est
   rendue. Le client repasse, sans cadeau. `expectedGiftOfferId`, facultatif, couvre
   l'écart entre l'affichage et la composition.
-- **C7 — Ce que paie le client ne bouge pas** : total, TVA par taux, reçu et facture
-  identiques avec et sans cadeau. Aucun taux à 0 € ne s'ajoute à la ventilation. Aucun
-  effet sur un seuil, un palier, un minimum ou les points de fidélité.
+- **C7 — Ce que paie le client ne bouge pas** : total et TVA par taux identiques avec et
+  sans cadeau. Aucun effet sur un seuil, un palier, un minimum ou les points de fidélité.
+  Le reçu et la facture disent la ligne offerte, à 0 €
+  ([`plan-une-seule-bouteille.md`](plan-une-seule-bouteille.md), U7) ; la facture gagne le
+  taux du cadeau, à base 0.
 - **C8 — Une modification** met la ligne offerte de côté, révise le reste, puis la
   recalcule : elle suit les galettes, en plus comme en moins, et part avec la dernière.
   Elle n'est ni relue au catalogue ni retarifée. Ce que le client ou l'équipe renvoie
@@ -124,16 +126,16 @@ Rien ne change tant qu'aucune offre n'est ouverte.
 
 - **Éligibilité** : offre ouverte à l'instant, clientèle de la commande, au moins un
   article de l'opération (`CatalogOperationsReader`). Une seule offre par commande : la
-  plus ancienne ouverte. L'article offert ne peut pas être un article de l'opération, et
-  une autre déclinaison du même produit n'y donne pas droit : acheter un cidre n'offre
-  pas de cidre.
-- 🔴 **L'article offert n'est pas vendu en ligne à la clientèle de l'offre** : l'offre
-  refuse de s'ouvrir sinon, et une commande qui le contient déjà ne reçoit pas de ligne
-  offerte. C'est ce qui rend « une ligne par article » tenable.
+  plus ancienne ouverte. Aucune déclinaison du produit offert n'y donne droit : acheter un
+  cidre n'offre pas de cidre. Une opération dont aucun article ne donne droit au cadeau est
+  refusée à la création.
+- **L'article offert peut être vendu en ligne, et commandé dans le même panier** : son cadeau se
+  range à part de ce que le client paie, à sa valeur du jour de la commande
+  ([`plan-une-seule-bouteille.md`](plan-une-seule-bouteille.md)).
 - **Port déclaré par la commande** (`OrderGifts`, dans ses ports), implémenté par
   `order-gifts/`, relié par un module global d'`appBootstrap/`.
 - **L'article offert** est lu en lecteur d'équipe, puisqu'il est masqué : son nom et sa
-  TVA viennent du catalogue, son prix n'est pas lu. Vendu à la pièce seulement.
+  TVA viennent du catalogue. Sa valeur est lue pour l'acheteur, et tue s'il ne peut pas l'acheter. Vendu à la pièce seulement.
 - **Lectures** : `GET /shop/gifts` (publique, clientèle `public`) et
   `GET /shop/gifts/mine` rendent les offres encore disponibles. Le nombre restant n'est
   servi qu'à l'équipe. Elles portent le nom et l'image de l'article, que le rayon ne sert pas. Le
