@@ -96,10 +96,16 @@ export interface ShelfClaim {
   /**
    * Saisie par l'équipe — au comptoir ou par le commercial : seule une telle
    * commande peut passer sans le stock reçu, si son point le permet
-   * (Réglages › Comptoir, décidé par Hugo le 2026-12-13). Une commande en
-   * ligne du client est toujours jugée sur le stock.
+   * (Réglages › Comptoir, décidé par Hugo le 2026-12-13). La commande en
+   * ligne a son propre réglage, cf. {@link particular}.
    */
   readonly byStaff: boolean;
+  /**
+   * L'acheteur est un particulier (aucune société). En ligne, il peut passer
+   * sans le stock reçu si son point le permet (décidé par Hugo le 2026-12-26) ;
+   * un pro en ligne est toujours jugé sur le stock.
+   */
+  readonly particular: boolean;
   readonly lines: readonly ShelfClaimLine[];
 }
 
@@ -110,7 +116,7 @@ export interface ShelfClaim {
 export type ShelfClaimSource = Pick<
   OrderToPlace,
   "supply" | "shelfSiteId" | "requestedDeliveryDate" | "pickupAddress"
-> & { readonly lines: readonly ShelfClaimLine[] };
+> & { readonly companyId: string | null; readonly lines: readonly ShelfClaimLine[] };
 
 /**
  * La prise d'une commande composée, ou `null` si elle est fabriquée
@@ -127,6 +133,7 @@ export function shelfClaimOf(order: ShelfClaimSource, byStaff: boolean): ShelfCl
     serviceDay: order.requestedDeliveryDate.toISOString().slice(0, 10),
     siteId: order.shelfSiteId ?? order.pickupAddress?.siteId ?? null,
     byStaff,
+    particular: order.companyId === null,
     // Une ligne offerte ne se juge pas sur la vitrine : pas de galette refusée faute de cidre.
     lines: withoutGifts(order.lines).map((line) => ({
       sku: line.sku,
@@ -150,6 +157,7 @@ export function revisedShelfClaimOf(order: RevisableOrder): ShelfClaim | null {
     serviceDay: order.serviceDay,
     siteId: order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null,
     byStaff: order.entryOrigin !== null,
+    particular: order.companyId === null,
     // Une ligne offerte ne se juge pas sur la vitrine : pas de galette refusée faute de cidre.
     lines: withoutGifts(order.lines).map((line) => ({
       sku: line.sku,

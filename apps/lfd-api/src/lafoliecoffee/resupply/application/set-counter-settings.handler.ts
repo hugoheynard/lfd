@@ -9,7 +9,7 @@ import { traceOf } from "./resupply-receipt-trace.js";
 import { SetCounterSettingsCommand } from "./set-counter-settings.command.js";
 
 /**
- * **Règle le comptoir d'un point** — le suivi du stock et le retrait immédiat sans stock. Un point inconnu ou archivé est
+ * **Règle le comptoir d'un point** — le suivi du stock et les deux ventes sans stock. Un point inconnu ou archivé est
  * refusé (404) ; sinon le réglage est posé, auteur et instant compris. Ni
  * les alertes ouvertes, ni le stock du jour, ni la réception n'en changent.
  */
@@ -30,6 +30,7 @@ export class SetCounterSettingsHandler implements ICommandHandler<SetCounterSett
       siteId: command.siteId,
       stockTracking: command.stockTracking,
       immediateWithoutStock: command.immediateWithoutStock,
+      publicOnlineWithoutStock: command.publicOnlineWithoutStock,
       updated: await traceOf(this.staff, this.clock, command.staffUserId),
     });
   }

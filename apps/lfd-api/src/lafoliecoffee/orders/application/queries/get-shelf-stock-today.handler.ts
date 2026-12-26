@@ -1,5 +1,5 @@
 import { isOrderable } from "../../../catalog/domain/orderable.js";
-import type { ShelfStockTodayView } from "@lfd/shop-contracts";
+import type { ShelfStockTodayAnswer } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
@@ -25,6 +25,9 @@ import { GetShelfStockTodayQuery, type ShelfStockCaller } from "./get-shelf-stoc
  *    CET appelant (`servedToViewer` : sur mesure non attribué et réservés à
  *    d'autres absents) et à leur unité de vente.
  *
+ * Un point qui vend à cette porte sans le stock reçu rend `null` : rien ne
+ * borne les quantités, comme à la passation.
+ *
  * Chaque refus rend une liste VIDE plutôt qu'une erreur : la boutique lit
  * la vitrine, elle n'y passe pas commande. La porte vient de la société,
  * comme à la passation (`sameDayDoorOf`) ; le catalogue, de `CatalogViewers`.
@@ -33,7 +36,7 @@ import { GetShelfStockTodayQuery, type ShelfStockCaller } from "./get-shelf-stoc
 @QueryHandler(GetShelfStockTodayQuery)
 export class GetShelfStockTodayHandler implements IQueryHandler<
   GetShelfStockTodayQuery,
-  ShelfStockTodayView
+  ShelfStockTodayAnswer
 > {
   constructor(
     private readonly plans: OrderPlanGate,
@@ -43,14 +46,18 @@ export class GetShelfStockTodayHandler implements IQueryHandler<
     private readonly viewers: CatalogViewers,
   ) {}
 
-  async execute(query: GetShelfStockTodayQuery): Promise<ShelfStockTodayView> {
+  async execute(query: GetShelfStockTodayQuery): Promise<ShelfStockTodayAnswer> {
     const today = this.plans.today();
     if (!(await this.plans.isClosed(today))) {
       return [];
     }
-    const refusal = await this.circuit.refusalFor(doorOf(query.caller), query.pickupAddressId);
+    const door = doorOf(query.caller);
+    const refusal = await this.circuit.refusalFor(door, query.pickupAddressId);
     if (refusal !== null) {
       return [];
+    }
+    if (await this.circuit.sellsWithoutStock(door, query.pickupAddressId)) {
+      return null;
     }
     const stock = await this.stock.at(query.pickupAddressId, today);
     const skus = stock.filter((line) => line.estimatedStock > 0).map((line) => line.sku);

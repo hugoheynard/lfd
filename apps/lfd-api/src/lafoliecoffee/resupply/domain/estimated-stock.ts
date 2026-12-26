@@ -34,9 +34,9 @@ export interface EstimatedStockLine {
  *   le fournil les a cuites pour elles, elles ne sont pas dans la vitrine.
  * - Un article pris sans avoir été reçu apparaît quand même, reçu 0 et reste
  *   NÉGATIF : une vente au-delà du stock est un fait à montrer, pas à taire.
- *   Un seul chemin le produit (vérifié le 2026-11-25) : le « Retrait
- *   immédiat » d'un point réglé sans le stock reçu (`ShelfCircuit`,
- *   `CounterImmediateWithoutStock`). Ailleurs, la passation refuse au-delà du
+ *   Un seul chemin le produit (vérifié le 2026-12-26) : une commande sur stock
+ *   à un point réglé sans le stock reçu, pour l'équipe ou pour les
+ *   particuliers en ligne (`ShelfCircuit`, `CounterImmediateWithoutStock`). Ailleurs, la passation refuse au-delà du
  *   reste (`ShelfStockShortError`) et la baisse d'un reçu est refusée quand
  *   elle creuse un reste négatif (`ReceivedStockLowering`).
  *

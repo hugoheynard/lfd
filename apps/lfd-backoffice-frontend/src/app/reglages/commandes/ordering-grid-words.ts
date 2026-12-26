@@ -134,6 +134,7 @@ function marksOf(reason: OrderingGridReason): readonly string[] {
       return ['⑤'];
     case 'same_day':
       return ['⑥'];
+    case 'online_without_stock':
     case 'counter_without_stock':
       return ['⑧'];
     case 'until_deadline':
@@ -194,6 +195,8 @@ export function reasonPhrase(
       return 'il faut un plan du jour arrêté, un créneau restant et du stock reçu';
     case 'shelf_staff':
       return 'toujours ouvert à l’équipe, sur le stock reçu du point';
+    case 'online_without_stock':
+      return `${String(reason.open)} ${plural(reason.open, 'point', 'points')} sur ${String(reason.total)} ${plural(reason.open, 'vend', 'vendent')} en ligne sans le stock reçu (⑧)`;
     case 'counter_without_stock':
       return reason.total === 1
         ? 'le point vend aussi sans le stock reçu (⑧)'

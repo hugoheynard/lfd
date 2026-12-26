@@ -92,6 +92,8 @@ export interface ShelfCircuitDoubles {
   readonly now?: Date;
   /** Les points dont le comptoir passe sans le stock reçu ; aucun par défaut. */
   readonly withoutStockAt?: readonly string[];
+  /** Les points qui vendent aux particuliers en ligne sans le stock reçu ; aucun par défaut. */
+  readonly publicOnlineWithoutStockAt?: readonly string[];
   /** Le point de départ des tournées ; aucun par défaut. */
   readonly departureSiteId?: string | null;
 }
@@ -113,7 +115,7 @@ export function shelfCircuitOf(
     doubles.lock ?? new RecordingShelfStockLock(),
     doubles.stock ?? new FixedShelfStock(),
     new FixedClock(doubles.now ?? GATE_NOW),
-    new FixedImmediateWithoutStock(doubles.withoutStockAt),
+    new FixedImmediateWithoutStock(doubles.withoutStockAt, doubles.publicOnlineWithoutStockAt),
     new FixedDeparture(doubles.departureSiteId ?? null),
   );
 }

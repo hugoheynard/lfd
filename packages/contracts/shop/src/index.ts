@@ -86,7 +86,11 @@ export {
 /** L'adresse d'une fiche article — partagée par la boutique et le flux de la vitrine. */
 export { PRODUCT_SEGMENT, productPath, productUrl, SHOP_PATH } from "./product-path.js";
 export { shelfStockTodayPickupSchema } from "./shelf-stock-today.js";
-export type { ShelfStockTodayLineView, ShelfStockTodayView } from "./shelf-stock-today.js";
+export type {
+  ShelfStockTodayAnswer,
+  ShelfStockTodayLineView,
+  ShelfStockTodayView,
+} from "./shelf-stock-today.js";
 export {
   PAY_LINK_TOKEN_LENGTH,
   payLinkTokenPayloadSchema,

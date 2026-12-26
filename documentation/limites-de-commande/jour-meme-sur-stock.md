@@ -37,7 +37,7 @@ Trois portes sur le même circuit :
 | Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »                         |
 | Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                                       |
 | Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait, ou livraison prise sur la vitrine du point de départ (créneau à venir) |
-| Sans stock   | jamais : toujours borné au reste                   | si le point « vend sans le stock reçu »        | si la vitrine source « vend sans le stock reçu » (Hugo, 2026-12-13)             |
+| Sans stock   | particulier : sur option, par point ; pro : jamais | si le point « vend sans le stock reçu »        | si la vitrine source « vend sans le stock reçu » (Hugo, 2026-12-13)             |
 
 Le retrait immédiat **n'est pas un type de commande** (Hugo, 2026-11-02) :
 c'est un raccourci qui pré-règle une `shelf` et pose
@@ -280,11 +280,21 @@ sequenceDiagram
   mais ne juge plus le reste dans `hold`, `holdRevision` ni `stockShortfallOf`
   (port `CounterImmediateWithoutStock`). La commande reste une `shelf` : son
   prélèvement est compté et le reste du jour peut devenir **négatif** (la
-  Supervision le montre). Une `shelf` passée en ligne par le client reste
-  toujours bornée. L'écran l'apprend par `immediateWithoutStock`, servi par la
+  Supervision le montre). Ce réglage n'ouvre rien à la vente en ligne, qui a
+  le sien (point suivant). L'écran l'apprend par `immediateWithoutStock`, servi par la
   vue de réception (comptoir) et par `GET /admin/orders/shelf-stock/:siteId`
   (commercial) : il propose alors tout le catalogue, sans borne au panier,
   avec un encadré qui le dit.
+- **Le particulier en ligne, sans le stock reçu, sur option** (décidé par Hugo
+  le 2026-12-26) : `counter_stock_settings.public_online_without_stock`, par
+  point, désactivé par défaut, réglé dans Réglages › Commandes › Qui commande.
+  Activé, `/fulfillment-days` propose aujourd'hui sans regarder le reste, la
+  passation et la révision ne l'opposent plus (`ShelfCircuit.sellsWithoutStock`),
+  et `/shelf-stock/today` rend `null` : rien ne borne les quantités. Le plan
+  arrêté, le réglage « jour même » des particuliers et le créneau restant
+  valent toujours. La vente reste comptée, le reste peut devenir négatif. Un
+  **pro en ligne** reste toujours borné. ⚠️ Un client peut payer un article que
+  le point n'a pas.
 - **Le règlement pré-rempli** par le **payeur** : `settlesOnAccount`
   (`lafoliecoffee/account/application/queries/get-counter-customer.handler.ts:72`), la
   règle du serveur (`order-settlement.ts:125`). Aucun défaut serveur : la
@@ -430,6 +440,11 @@ flowchart LR
   et la fiche disent « Plus que 3 aujourd'hui » / « Plus que 1,2 kg
   aujourd'hui », grisent « Épuisé pour aujourd'hui » ; le panier refuse
   au-delà du reste. Un refus `orders.shelf.*` relit les jours et le reste.
+- **La limite propre d'un article ne ferme pas aujourd'hui sur stock** :
+  `servedFromShelf` (`client/shop/service-day-notice.rules.ts`) reconnaît ce jour
+  à `orderUntil: null`. Le panier et la page d'une opération (`booking-pickup`)
+  n'y opposent aucune limite, comme la passation ; les jours suivants, qui se
+  fabriquent, la gardent.
 
 ## 10. Réglages, refus, lecteurs
 

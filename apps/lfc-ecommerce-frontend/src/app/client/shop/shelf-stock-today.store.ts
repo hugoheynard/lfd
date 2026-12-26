@@ -3,7 +3,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 // Un TYPE seulement : la boutique ne prend aucune valeur du baril au démarrage
 // (budget `cloudflare`).
 import type { OrderSaleUnit } from '@lfd/contracts';
-import type { ShelfStockTodayView } from '@lfd/shop-contracts';
+import type { ShelfStockTodayAnswer } from '@lfd/shop-contracts';
 import { WORKSPACE_HEADER } from '@lfd/contracts/workspace';
 import { firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -123,7 +123,7 @@ export class ShelfStockToday {
     { equal: sameTarget },
   );
 
-  private readonly aheadReads = new AheadReads<ShelfStockTodayView>();
+  private readonly aheadReads = new AheadReads<ShelfStockTodayAnswer>();
 
   private targetFor(reader: string | null): ShelfTarget | null {
     const service = this.order.choice() ?? this.order.draft();
@@ -206,12 +206,17 @@ export class ShelfStockToday {
     try {
       const view = await (this.aheadReads.take(key) ?? this.request(target));
       if (this.askedFor === key) {
-        this.served.set({
-          key,
-          lines: new Map(
-            view.map((line) => [line.sku, { saleUnit: line.saleUnit, left: line.left }]),
-          ),
-        });
+        // `null` : le point vend sans vérifier son stock, rien ne contraint.
+        this.served.set(
+          view === null
+            ? null
+            : {
+                key,
+                lines: new Map(
+                  view.map((line) => [line.sku, { saleUnit: line.saleUnit, left: line.left }]),
+                ),
+              },
+        );
       }
     } catch {
       // Sans réponse, rien ne contraint : la passation reste juge.
@@ -221,12 +226,12 @@ export class ShelfStockToday {
     }
   }
 
-  private request(target: ShelfTarget): Promise<ShelfStockTodayView> {
+  private request(target: ShelfTarget): Promise<ShelfStockTodayAnswer> {
     const base = AUTH_CONFIG.apiBaseUrl;
     const point = encodeURIComponent(target.pickupAddressId);
     if (target.reader === VISITOR) {
       return firstValueFrom(
-        this.http.get<ShelfStockTodayView>(
+        this.http.get<ShelfStockTodayAnswer>(
           `${base}/shelf-stock/today?pickupAddressId=${point}&audience=${target.audience}`,
         ),
       );
@@ -238,7 +243,7 @@ export class ShelfStockToday {
         .accessToken$()
         .pipe(
           switchMap((token) =>
-            this.http.get<ShelfStockTodayView>(
+            this.http.get<ShelfStockTodayAnswer>(
               `${base}/shelf-stock/today/mine?pickupAddressId=${point}`,
               { headers: { Authorization: `Bearer ${token}`, [WORKSPACE_HEADER]: target.reader } },
             ),

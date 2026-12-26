@@ -51,6 +51,7 @@ export class AdminCounterSettingsController {
         body.stockTracking,
         body.immediateWithoutStock,
         staffUserId,
+        body.publicOnlineWithoutStock,
       ),
     );
   }

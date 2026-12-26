@@ -80,9 +80,14 @@ class ViewerCatalog extends ProductCatalogReader {
 interface Setup {
   readonly closed?: readonly string[];
   readonly sameDay?: boolean | Partial<SameDayCircuitSettings>;
+  readonly publicOnlineWithoutStockAt?: readonly string[];
 }
 
-function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
+function handlerOf({
+  closed = [TODAY],
+  sameDay = true,
+  publicOnlineWithoutStockAt = [],
+}: Setup = {}) {
   const lines = [
     {
       sku: "VIE-001",
@@ -136,6 +141,7 @@ function handlerOf({ closed = [TODAY], sameDay = true }: Setup = {}) {
       ]),
     ),
     stock,
+    publicOnlineWithoutStockAt,
   });
   const handler = new GetShelfStockTodayHandler(
     plans,
@@ -160,6 +166,15 @@ describe("GetShelfStockTodayHandler — la vitrine d'aujourd'hui pour la boutiqu
       { sku: "VIE-001", saleUnit: "piece", left: 3 },
       { sku: "PAI-010", saleUnit: "weight", left: 1200 },
     ]);
+  });
+
+  it("vente en ligne sans stock : aucune borne au particulier, le reste au pro", async () => {
+    const { read } = handlerOf({ publicOnlineWithoutStockAt: [SITE, SITE_OVER] });
+
+    expect(await read(PUBLIC)).toBeNull();
+    expect(await read(PRO_ANONYMOUS)).toHaveLength(2);
+    // Plus de créneau : l'option n'ouvre pas un point fini pour la journée.
+    expect(await read(PUBLIC, SITE_OVER)).toEqual([]);
   });
 
   it("plan d'aujourd'hui non arrêté : vide, aujourd'hui se fabrique encore", async () => {

@@ -5,15 +5,24 @@ import {
   type CounterStockSetting,
 } from "../../domain/counter-stock-setting.js";
 import { CounterStockSettingsReader } from "../../domain/counter-stock-settings.reader.js";
-import { CounterStockSettingsWriter } from "../../domain/counter-stock-settings.writer.js";
+import {
+  type CounterStockSettingWrite,
+  CounterStockSettingsWriter,
+} from "../../domain/counter-stock-settings.writer.js";
 import { CounterStockTracking } from "../../domain/counter-stock-tracking.js";
 
 /** Les réglages posés, en mémoire : une ligne par point, réécrite à chaque `put`. */
 export class InMemoryCounterStockSettings extends CounterStockSettingsWriter {
   readonly rows = new Map<string, CounterStockSetting>();
 
-  put(setting: CounterStockSetting): Promise<void> {
-    this.rows.set(setting.siteId, setting);
+  put(setting: CounterStockSettingWrite): Promise<void> {
+    this.rows.set(setting.siteId, {
+      ...setting,
+      publicOnlineWithoutStock:
+        setting.publicOnlineWithoutStock ??
+        this.rows.get(setting.siteId)?.publicOnlineWithoutStock ??
+        false,
+    });
     return Promise.resolve();
   }
 }
@@ -64,10 +73,17 @@ export class FixedCounterSites extends CounterSites {
   }
 }
 
-/** Le retrait immédiat sans stock, permis sur une liste fixe de points ; aucun par défaut. */
+/** La vente sans stock, permise par porte sur une liste fixe de points ; aucun par défaut. */
 export class FixedImmediateWithoutStock extends CounterImmediateWithoutStock {
-  constructor(private readonly sites: readonly string[] = []) {
+  constructor(
+    private readonly sites: readonly string[] = [],
+    private readonly publicOnlineSites: readonly string[] = [],
+  ) {
     super();
+  }
+
+  allowsPublicOnlineAt(siteId: string): Promise<boolean> {
+    return Promise.resolve(this.publicOnlineSites.includes(siteId));
   }
 
   allowsAt(siteId: string): Promise<boolean> {

@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { CounterStockSetting } from "../domain/counter-stock-setting.js";
-import { CounterStockSettingsWriter } from "../domain/counter-stock-settings.writer.js";
+import {
+  type CounterStockSettingWrite,
+  CounterStockSettingsWriter,
+} from "../domain/counter-stock-settings.writer.js";
 
 /**
  * Pose le réglage d'un point (`counter_stock_settings`) : une ligne par
@@ -14,10 +16,13 @@ export class PrismaCounterStockSettingsWriter extends CounterStockSettingsWriter
     super();
   }
 
-  async put(setting: CounterStockSetting): Promise<void> {
+  async put(setting: CounterStockSettingWrite): Promise<void> {
     const columns = {
       stockTracking: setting.stockTracking,
       immediateWithoutStock: setting.immediateWithoutStock,
+      ...(setting.publicOnlineWithoutStock === undefined
+        ? {}
+        : { publicOnlineWithoutStock: setting.publicOnlineWithoutStock }),
       updatedAt: setting.updated.at,
       updatedByStaffId: setting.updated.author.staffUserId,
       updatedByName: setting.updated.author.name,

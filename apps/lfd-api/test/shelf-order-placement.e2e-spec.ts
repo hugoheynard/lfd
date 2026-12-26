@@ -279,6 +279,26 @@ describe("la passation sur stock (L4) — les refus", () => {
     expect(await ctx.prisma.order.count()).toBe(before);
   });
 
+  it("vente en ligne sans stock : aujourd'hui se propose et se commande sans reçu", async () => {
+    await staff()
+      .put(`/admin/counter-settings/${siteId}`)
+      .send({ stockTracking: false, immediateWithoutStock: false, publicOnlineWithoutStock: true })
+      .expect(204);
+
+    const days = jsonBody<readonly FulfillmentDayView[]>(
+      await ctx.http().get("/fulfillment-days").query({ skus: BREAD }).expect(200),
+    );
+    expect(days.find((entry) => entry.pickupAddressId === siteId)?.date).toBe(day);
+
+    const orderId = await placeShop([
+      { sku: CROISSANT, quantity: RECEIVED + 2 },
+      { sku: BREAD, quantity: 1 },
+    ]);
+    expect(await supplyOf(orderId)).toBe("shelf");
+    // La vente reste comptée : le reste dit ce qui manque.
+    expect(await croissantsLeft()).toBe(-2);
+  });
+
   it("plus de créneau aujourd'hui au point : refusé", async () => {
     clock.set(todayAt("18:30"));
 

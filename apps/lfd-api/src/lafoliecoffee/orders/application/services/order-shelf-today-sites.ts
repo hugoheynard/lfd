@@ -7,6 +7,7 @@ import {
   ShelfTodaySites,
 } from "../../../order-cutoffs/domain/shelf-today-sites.js";
 import { DayShelfStock } from "../../../resupply/application/day-shelf-stock.js";
+import { CounterImmediateWithoutStock } from "../../../resupply/domain/counter-immediate-without-stock.js";
 import { SiteDaySettingsReader } from "../../domain/ports/site-day-settings.reader.js";
 import { pickupLeftToday } from "../../domain/services/shelf-circuit.js";
 
@@ -22,6 +23,7 @@ export class OrderShelfTodaySites extends ShelfTodaySites {
     private readonly sites: SiteDaySettingsReader,
     private readonly stock: DayShelfStock,
     private readonly clock: Clock,
+    private readonly withoutStock: CounterImmediateWithoutStock,
   ) {
     super();
   }
@@ -39,8 +41,18 @@ export class OrderShelfTodaySites extends ShelfTodaySites {
     return selling;
   }
 
-  /** Tout le panier a un reste positif — ou, sans panier, au moins un article. */
+  /**
+   * Tout le panier a un reste positif — ou, sans panier, au moins un article.
+   * Un point qui vend aux particuliers en ligne sans le stock reçu n'est pas
+   * jugé sur son reste : la passation ne l'oppose pas non plus.
+   */
   private async stocks(siteId: string, question: ShelfTodayQuestion): Promise<boolean> {
+    if (
+      question.door === "public_online" &&
+      (await this.withoutStock.allowsPublicOnlineAt(siteId))
+    ) {
+      return true;
+    }
     const left = (await this.stock.at(siteId, question.day)).filter(
       (line) => line.estimatedStock > 0,
     );

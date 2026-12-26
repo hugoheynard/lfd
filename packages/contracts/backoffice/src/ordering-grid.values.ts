@@ -90,6 +90,12 @@ export type OrderingGridReason =
       readonly open: number;
       readonly total: number;
     }
+  | {
+      readonly kind: "online_without_stock";
+      readonly effect: "conditions";
+      readonly open: number;
+      readonly total: number;
+    }
   | { readonly kind: "until_deadline"; readonly effect: "conditions" }
   | { readonly kind: "recurring_unattended"; readonly effect: "opens" }
   | { readonly kind: "exemption"; readonly effect: "opens" }
@@ -108,6 +114,8 @@ export interface OrderingGridPoint {
   readonly pickupAudiences?: DiscountAudiences | undefined;
   /** ⑧ : la saisie de l'équipe vend sans le stock reçu ; `null` : non lu pour ce point. */
   readonly immediateWithoutStock: boolean | null;
+  /** ⑧ en ligne : les particuliers commandent pour aujourd'hui sans le stock reçu ; `null` : non lu. */
+  readonly publicOnlineWithoutStock?: boolean | null;
 }
 
 /**
@@ -291,6 +299,7 @@ function shelfReasons(
         ...sameDayReasons(traits.door, inputs),
         pickup,
         { kind: "shelf_online", effect: "conditions" },
+        ...onlineWithoutStock(traits.door, inputs),
       ];
     case "pro_commercial":
     case "pro_counter":
@@ -401,6 +410,18 @@ function withoutStock(inputs: OrderingGridInputs): readonly OrderingGridReason[]
   return open === 0
     ? []
     : [{ kind: "counter_without_stock", effect: "conditions", open, total: points.length }];
+}
+
+/** ⑧ en ligne n'élargit que la commande d'un particulier : un pro reste jugé sur le stock. */
+function onlineWithoutStock(
+  door: SameDayDoor,
+  inputs: OrderingGridInputs,
+): readonly OrderingGridReason[] {
+  const points = door === "public_online" ? pointsInScope(inputs) : null;
+  const open = (points ?? []).filter((point) => point.publicOnlineWithoutStock === true).length;
+  return points === null || open === 0
+    ? []
+    : [{ kind: "online_without_stock", effect: "conditions", open, total: points.length }];
 }
 
 /** Chaque échéance se passe comme si le pro commandait en ligne, sans dérogation. */

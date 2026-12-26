@@ -240,18 +240,33 @@ export class ShelfCircuit {
   }
 
   /**
-   * **La saisie de l'équipe passe-t-elle sans le stock reçu ?** (Réglages ›
-   * Comptoir) — une commande prise au comptoir ou par le commercial (décidé
-   * par Hugo le 2026-12-13), sur un point qui le permet ; la commande en
-   * ligne du client est toujours jugée sur le stock.
+   * **Cette porte vend-elle sans vérifier le stock reçu, à ce point ?** Deux
+   * réglages : l'équipe, au comptoir ou par le commercial (décidé par Hugo le
+   * 2026-12-13), et les particuliers en ligne (2026-12-26). Un pro en ligne est
+   * toujours jugé sur le stock.
+   */
+  async sellsWithoutStock(door: SameDayDoor, siteId: string): Promise<boolean> {
+    switch (door) {
+      case "counter":
+        return this.withoutStock.allowsAt(siteId);
+      case "public_online":
+        return this.withoutStock.allowsPublicOnlineAt(siteId);
+      case "pro_online":
+        return false;
+    }
+  }
+
+  /**
+   * La même question, pour une prise.
    * Le verrou reste pris par l'appelant et le prélèvement reste compté : le
    * reste du jour peut devenir négatif, et la Supervision le montre.
    */
   private async passesWithoutStock(claim: ShelfClaim): Promise<boolean> {
-    if (!claim.byStaff || claim.siteId === null) {
+    if (claim.siteId === null) {
       return false;
     }
-    return this.withoutStock.allowsAt(claim.siteId);
+    const online = claim.particular ? "public_online" : "pro_online";
+    return this.sellsWithoutStock(claim.byStaff ? "counter" : online, claim.siteId);
   }
 
   /**

@@ -25,6 +25,7 @@ export class PrismaCounterStockSettingsReader extends CounterStockSettingsReader
           siteId: row.siteId,
           stockTracking: row.stockTracking,
           immediateWithoutStock: row.immediateWithoutStock,
+          publicOnlineWithoutStock: row.publicOnlineWithoutStock,
           updated: {
             at: row.updatedAt,
             author: {

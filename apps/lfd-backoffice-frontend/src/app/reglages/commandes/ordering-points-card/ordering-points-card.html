@@ -3,7 +3,7 @@
     cardHeader
     variant="title"
     title="Par point ⑤ ⑧"
-    subtitle="Le retrait se règle avec les rôles du site ; la vente sans le stock reçu — Retrait immédiat du comptoir et commande sur stock du commercial — se règle ici. Les heures et les créneaux restent sur la page de chaque point."
+    subtitle="Le retrait se règle avec les rôles du site ; la vente du jour sans vérifier le stock reçu se règle ici, pour l’équipe et pour les particuliers en ligne. En ligne, un client peut alors payer un article que le point n’a pas. Les heures et les créneaux restent sur la page de chaque point."
   />
 
   @if (failure(); as message) {
@@ -48,6 +48,19 @@
         />
       } @else {
         <fold-badge variant="warning" content="non lu" [attr.data-immediate-unread]="row.id" />
+      }
+    </ng-template>
+    <ng-template foldCell="publicOnline" let-row>
+      @if (row.counter; as served) {
+        <fold-checkbox
+          [ariaLabel]="'Particuliers en ligne sans le stock reçu — ' + row.label"
+          [checked]="served.publicOnlineWithoutStock"
+          (checkedChange)="setPublicOnline(row, $event)"
+          [disabled]="!canWriteCounter() || saving() !== null"
+          [attr.data-public-online-without-stock]="row.id"
+        />
+      } @else {
+        <fold-badge variant="warning" content="non lu" [attr.data-public-online-unread]="row.id" />
       }
     </ng-template>
   </fold-data-table>

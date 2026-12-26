@@ -563,6 +563,7 @@ export class Order {
   get shelfClaim(): ShelfClaim | null {
     return shelfClaimOf(
       {
+        companyId: this.companyId,
         supply: this.supplyMark.supply,
         shelfSiteId: this.supplyMark.shelfSiteId,
         requestedDeliveryDate: this.requestedDeliveryDate,

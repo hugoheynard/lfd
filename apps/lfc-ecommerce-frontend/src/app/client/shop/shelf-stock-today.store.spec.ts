@@ -108,6 +108,14 @@ describe('ShelfStockToday — le reste d’aujourd’hui au point choisi (L7)', 
     request.flush([]);
   });
 
+  it('un point qui vend sans vérifier son stock ne borne aucun article', async () => {
+    setUp(pickup(TODAY), VISITOR);
+    http.expectOne(() => true).flush(null);
+    await Promise.resolve();
+
+    expect(store.stateOf('croissant')).toBeNull();
+  });
+
   it('relit après un refus, et oublie le reste quand le jour change', async () => {
     setUp(pickup(TODAY), VISITOR);
     http.expectOne(() => true).flush(VIEW);

@@ -4,6 +4,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { CounterSites } from "../domain/counter-sites.js";
 import {
   IMMEDIATE_WITHOUT_STOCK_BY_DEFAULT,
+  PUBLIC_ONLINE_WITHOUT_STOCK_BY_DEFAULT,
   STOCK_TRACKING_BY_DEFAULT,
 } from "../domain/counter-stock-setting.js";
 import { CounterStockSettingsReader } from "../domain/counter-stock-settings.reader.js";
@@ -35,6 +36,8 @@ export class GetCounterSettingsHandler implements IQueryHandler<
           stockTracking: setting?.stockTracking ?? STOCK_TRACKING_BY_DEFAULT,
           immediateWithoutStock:
             setting?.immediateWithoutStock ?? IMMEDIATE_WITHOUT_STOCK_BY_DEFAULT,
+          publicOnlineWithoutStock:
+            setting?.publicOnlineWithoutStock ?? PUBLIC_ONLINE_WITHOUT_STOCK_BY_DEFAULT,
           updatedAt: setting?.updated.at.toISOString() ?? null,
           updatedBy: setting?.updated.author.name ?? null,
         };

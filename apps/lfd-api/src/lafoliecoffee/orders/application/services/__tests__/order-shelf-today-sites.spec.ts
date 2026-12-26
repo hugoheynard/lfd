@@ -1,4 +1,5 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { FixedImmediateWithoutStock } from "../../../../resupply/application/__tests__/counter-settings-doubles.js";
 import { GATE_NOW } from "../../commands/__tests__/plan-doubles.js";
 import { OrderShelfTodaySites } from "../order-shelf-today-sites.js";
 import { FixedShelfStock, FixedSiteDays, siteDay } from "./shelf-circuit-doubles.js";
@@ -26,7 +27,10 @@ function croissants(left: number) {
   ];
 }
 
-function sitesWith(stock: FixedShelfStock): OrderShelfTodaySites {
+function sitesWith(
+  stock: FixedShelfStock,
+  publicWithoutStockAt: readonly string[] = [],
+): OrderShelfTodaySites {
   return new OrderShelfTodaySites(
     new FixedSiteDays(
       new Map([
@@ -37,6 +41,7 @@ function sitesWith(stock: FixedShelfStock): OrderShelfTodaySites {
     ),
     stock,
     new FixedClock(GATE_NOW),
+    new FixedImmediateWithoutStock([], publicWithoutStockAt),
   );
 }
 
@@ -78,6 +83,17 @@ describe("OrderShelfTodaySites", () => {
       door: "public_online",
       siteIds: ["a", "c"],
       cartSkus: [],
+    });
+
+    expect([...selling]).toEqual(["a"]);
+  });
+
+  it("sans le stock reçu : le point réglé ainsi se propose, tant qu'il a un créneau", async () => {
+    const selling = await sitesWith(new FixedShelfStock(), ["a", "b"]).sellingToday({
+      day: TODAY,
+      door: "public_online",
+      siteIds: ["a", "b", "c"],
+      cartSkus: ["VIE-001-1"],
     });
 
     expect([...selling]).toEqual(["a"]);
