@@ -344,6 +344,32 @@ describe('FloorDesigner', () => {
     });
   });
 
+  it('un bar rond se pose rond, et le reste quand on change sa largeur', async () => {
+    const { fixture, root, designer, decorChanged } = await decorating([]);
+    decorChanged.mockImplementation(({ blocks }) =>
+      fixture.componentRef.setInput('blocks', blocks),
+    );
+    click(root, '[data-element="roundbar"] button');
+    designer.selectBlock(1);
+    await fixture.whenStable();
+    const width = pick(root, '[data-block-width] input') as HTMLInputElement;
+    width.value = '4';
+    width.dispatchEvent(new Event('input', { bubbles: true }));
+    width.dispatchEvent(new Event('change', { bubbles: true }));
+    width.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+    expect(decorChanged).toHaveBeenLastCalledWith({
+      blocks: [expect.objectContaining({ kind: 'bar', widthCm: 400, lengthCm: 250 })],
+    });
+    const outline = decorChanged.mock.lastCall?.[0].blocks[0].outline ?? [];
+    expect(outline.map(({ xCm, yCm }: Record<string, number>) => [xCm, yCm])).toEqual([
+      [0, -125],
+      [200, 0],
+      [0, 125],
+      [-200, 0],
+    ]);
+  });
+
   it('la texture choisie remplit le bloc ; une zone naît hachurée', async () => {
     const { fixture, root } = await withBar();
     expect(root.querySelector('[data-block="1"] .texture')).toBeNull();

@@ -29,6 +29,7 @@ import {
 } from "./block-outline";
 import { bentSide, recentred, scaledNodes, sideMiddle } from "./free-outline";
 import { type LayoutWarning, withChairs } from "./room-draft";
+import { roundNodes, type RoundShape, roundShapeOf } from "./round-shapes";
 
 export const BLOCK_LABELS: Readonly<Record<SeatingBlockKind, string>> = {
   bar: "Bar",
@@ -72,6 +73,27 @@ const NEW_BLOCKS: Readonly<Record<SeatingBlockKind, FloorSize>> = {
   zone: { widthCm: 300, lengthCm: 200 },
   closed: { widthCm: 300, lengthCm: 300 },
 };
+/** Une scène a son nom : son genre, « Meuble », ne le dirait pas. */
+export const ROUND_BLOCKS = {
+  roundbar: { name: "", kind: "bar", shape: "round", size: { widthCm: 250, lengthCm: 250 } },
+  halfstage: {
+    name: "Scène",
+    kind: "furniture",
+    shape: "half",
+    size: { widthCm: 400, lengthCm: 200 },
+  },
+  roundzone: { name: "", kind: "zone", shape: "round", size: { widthCm: 400, lengthCm: 400 } },
+} as const satisfies Readonly<
+  Record<
+    string,
+    {
+      readonly name: string;
+      readonly kind: SeatingBlockKind;
+      readonly shape: RoundShape;
+      readonly size: FloorSize;
+    }
+  >
+>;
 /** La branche d'un L ou d'un U neuf. */
 export const NEW_ARM: SeatingBlockArm = {
   lengthCm: 200,
@@ -178,6 +200,11 @@ export function sized(block: SeatingBlock, widthCm: number, lengthCm: number): S
   if (block.outline.length === 0) {
     return fittedArms({ ...block, widthCm, lengthCm });
   }
+  // Un rond se redessine : l'étirer d'arrondi en arrondi finirait par le déformer.
+  const round = roundShapeOf(block.outline, block);
+  if (round !== null) {
+    return { ...block, widthCm, lengthCm, outline: roundNodes(round, { widthCm, lengthCm }) };
+  }
   const outline = scaledNodes(block.outline, widthCm / block.widthCm, lengthCm / block.lengthCm);
   return { ...block, widthCm, lengthCm, outline };
 }
@@ -204,6 +231,24 @@ export function outlined(
 /** Le même dessin, dont chaque point et chaque côté se tire. */
 export function freed(block: SeatingBlock): SeatingBlock {
   return outlined(block, nodesOf(block));
+}
+
+/** Le bloc, à la même place et aux mêmes dimensions, en rond ou en demi-rond. */
+export function rounded(block: SeatingBlock, shape: RoundShape): SeatingBlock {
+  return { ...block, leftArm: null, rightArm: null, outline: roundNodes(shape, block) };
+}
+
+/** Ce qui se pose rond d'emblée ; le reste s'arrondit dans ses réglages. */
+export function newRound(
+  { name, kind, shape, size }: (typeof ROUND_BLOCKS)[keyof typeof ROUND_BLOCKS],
+  at: FloorPoint,
+  room: FloorSize,
+  blocks: readonly SeatingBlock[],
+): SeatingBlock {
+  const widthCm = Math.min(size.widthCm, room.widthCm);
+  const lengthCm = Math.min(size.lengthCm, room.lengthCm);
+  const drawn = { ...newBlock(kind, at, room, blocks), name, widthCm, lengthCm };
+  return movedBlock(rounded(drawn, shape), at, [], room, 0).block;
 }
 
 /** Un bar en arc : la forme courbe la plus demandée, prête à reprendre. */

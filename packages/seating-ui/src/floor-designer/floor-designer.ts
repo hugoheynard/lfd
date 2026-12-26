@@ -40,6 +40,8 @@ import {
   outlined,
   movedBlock,
   newBlock,
+  newRound,
+  ROUND_BLOCKS,
   solidFootprints,
 } from "../model/blocks";
 import { withoutNode } from "../model/free-outline";
@@ -453,6 +455,10 @@ export class FloorDesigner {
         return newBlock("bar", at, room, blocks, ["right"]);
       case "curve":
         return curvedBar(at, room, blocks);
+      case "roundbar":
+      case "halfstage":
+      case "roundzone":
+        return newRound(ROUND_BLOCKS[element], at, room, blocks);
       case "ushape":
         return newBlock("bar", at, room, blocks, ["left", "right"]);
       default:

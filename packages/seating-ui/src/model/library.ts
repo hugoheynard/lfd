@@ -25,11 +25,22 @@ export const FLOOR_ELEMENTS = [
   { key: "ell", label: "Bar en L", icon: "M-45 12H45V72H15V42H-45Z" },
   { key: "ushape", label: "Bar en U", icon: "M-45 12H45V72H18V38H-18V72H-45Z" },
   { key: "curve", label: "Bar courbe", icon: "M-45 70V46Q0 -14 45 46V70Q0 14 -45 70Z" },
+  {
+    key: "roundbar",
+    label: "Bar rond",
+    icon: "M-34 40A34 34 0 1 1 34 40A34 34 0 1 1 -34 40ZM-22 40A22 22 0 1 1 22 40A22 22 0 1 1 -22 40Z",
+  },
   { key: "furniture", label: "Meuble", icon: "M-32 14H32V66H-32ZM0 14V66" },
+  { key: "halfstage", label: "Scène en demi-rond", icon: "M-45 62A45 45 0 0 1 45 62Z" },
   {
     key: "zone",
     label: "Zone libre",
     icon: "M-42 8H42V72H-42ZM-42 40L-10 8M-42 72L22 8M-10 72L42 20M22 72L42 52",
+  },
+  {
+    key: "roundzone",
+    label: "Zone libre ronde",
+    icon: "M-34 40A34 34 0 1 1 34 40A34 34 0 1 1 -34 40ZM-24 64L24 16M-34 42L-2 10M2 70L34 38",
   },
   {
     key: "closed",

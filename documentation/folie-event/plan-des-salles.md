@@ -1,6 +1,6 @@
 # Folie Event — des salles décorées, reliées, et tout au glisser
 
-> 🟨 **Bâti en partie** (2026-12-23) : S0, S1, S2a et S3 ; le reste est un plan. Demandé par Hugo le même jour. Il complète
+> ✅ **Bâti** (2026-12-26) : S0 à S3, essayé en local sous Chromium, pas déployé. Demandé par Hugo le même jour. Il complète
 > [`plan-de-table.md`](plan-de-table.md), qui décrit ce qui existe : une salle est un
 > rectangle décoré. Ses tables sont dans ses **mises en place**
 > ([`plan-mises-en-place.md`](plan-mises-en-place.md)). Une soirée part de la copie d'une salle et
@@ -138,6 +138,10 @@ Il se présente comme un logiciel de dessin (demandé par Hugo le 2026-12-23) : 
   les réglages, ouvre n'importe quel bloc en points. Un carré déplace un point, un petit rond
   courbe un côté, les poignées de Bézier affinent, un double clic sur un côté ajoute un point.
   Les alertes suivent la vraie courbe. Le serveur garde de 3 à 60 points par bloc.
+- **Rond, ovale ou demi-rond** : dans « Forme », pour tout bloc. « Bar rond », « Scène en
+  demi-rond » et « Zone libre ronde » se glissent tout faits. Redimensionné, il reste rond ;
+  un point repris à la main en fait un contour libre. C'est un contour comme un autre pour le
+  serveur (`packages/seating-ui/src/model/round-shapes.ts`) : ni champ, ni migration.
 - **Zone non concernée** (demandé par Hugo le 2026-12-23) : grise et maillée. À la différence
   d'une zone à garder libre, personne n'y va ; une table dedans se signale.
 - **Texture** : uni, points, barres, hachures ou quadrillage, au choix pour chaque bloc. Une zone
@@ -200,12 +204,12 @@ Code : `seating/plan/domain/entities/plan-floor.ts` (les règles),
 À venir : déplacement du plan à la main.
 
 Code : `seating/shared/domain/{doors,partitions,blocks}.ts` (les règles), `packages/seating-ui/src/` :
-`model/{doors,partitions,blocks,free-outline,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
+`model/{doors,partitions,blocks,free-outline,round-shapes,alignment}.ts`, `floor-doors/`, `floor-partitions/`, `floor-blocks/`, `floor-guides/`, `element-library/`, `model/draft-history.ts`.
 
 | Lot | Contenu                                                                                  | Migration                                        |
 | --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | S0  | ✅ bâti (2026-12-23) : l'espace, sa jauge, le choix d'un événement                       | additive                                         |
 | S2a | ✅ bâti (2026-12-23) : portes, cloisons, bars, meubles, zones, la bibliothèque à glisser | additive                                         |
 | S1  | ✅ bâti (2026-12-23) : glisser une table depuis la bibliothèque                          | non                                              |
-| S2b | le reste du décor : formes rondes                                                        | additive                                         |
+| S2b | ✅ bâti (2026-12-26) : formes rondes, ovales et demi-rondes                              | non                                              |
 | S3  | ✅ bâti (2026-12-23) : plusieurs espaces dans une soirée, glissés, avec passages         | cinq colonnes remplacées, avant tout déploiement |
