@@ -117,6 +117,21 @@ peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
    schéma de production, retour compris (§ 5). Plusieurs portent une date antérieure à la dernière
    migration de `dev`, et passeront donc après elle.
 
+**Essayé le 2026-12-26**, `dev` fusionné jusqu'à `7f4a179f44`, qui est aussi la production :
+
+| Essai                                                   | Résultat                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Les 65 migrations, lues par `lecteur-de-migrations`     | aucune ne réécrit ni ne supprime une donnée existante ; aucun droit accordé |
+| Appliquées à une copie d'une base de démonstration      | 2 secondes ; les 512 tables déjà là, ligne pour ligne, sont inchangées      |
+| Le retour (runbook, « Revenir avant Folie Events »)     | l'ancien code compile et passe 453 e2e sur la base migrée                   |
+| Les écrans du back-office, sur un vrai serveur          | 24 écrans ouverts sans erreur, dont 3 aussi en taille téléphone             |
+| La porte et le site, par leur essai (`trial/check.mjs`) | tout passe                                                                  |
+
+⚠️ Pas essayé : une copie de la **vraie** base (taille, transactions en cours), l'image déployée, un
+vrai téléphone. Les migrations du courrier prennent un verrou court sans délai maximal : promouvoir à
+une heure creuse. **Cet essai vaut pour ce point de `dev`** : s'il avance encore, refusionner, et
+refaire le retour si `apps/lfd-api` a bougé.
+
 **Les gestes de la dernière promotion**
 
 1. **Hugo** : ôter `FOLIE_EVENT_SITE_URL` de GitHub ; poser `FOLIE_EVENT_ACCESS_KEY` et
