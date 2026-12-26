@@ -15,8 +15,11 @@ import {
   withoutCancelled,
   withoutChangedContent,
   withoutMovedCommitments,
+  withoutMovedSeparations,
 } from "../domain/services/invoice-group-under-lock.js";
 import type { PayerInvoicePlan } from "../domain/services/monthly-invoicing.js";
+import type { PayerCommitmentSheet } from "../domain/services/public-commitment-blocker.js";
+import { separationIsNeutral } from "../domain/services/separate-invoices.js";
 
 /** Ce que la relecture d'un groupe sous verrou lit. */
 export interface LiveGroupReaders {
@@ -40,18 +43,23 @@ const logger = new Logger("LiveInvoiceGroup");
 
 /**
  * **Le groupe d'une clôture sous le verrou de ses lignes `orders`**, moins
- * ses annulées, moins les bons dont l'engagement a été corrigé (C5.3, E4″) et
- * moins ceux dont le contenu facturable a changé depuis la préparation — ils
+ * ses annulées, moins les bons dont l'engagement a été corrigé (C5.3, E4″),
+ * moins ceux mis à part ou rendus à la facture habituelle, et moins ceux dont
+ * le contenu facturable a changé depuis la préparation — ils
  * repartent à la prochaine émission —, ses bons portant la référence du client relue
  * (§ 5), marqués de ce que le pointage en dit maintenant et des propositions
  * qui les retiennent ; `null` s'il est vide. La facture et le devis rangé à
  * la clôture le relisent de la même façon. La correction du livré, celle de
- * l'engagement, celle de la référence et le pointage prennent le même verrou : ils passent avant
- * (le bon sort d'ici, change de référence ou de marque) ou attendent la pièce.
+ * l'engagement, celle de la référence, la mise à part et le pointage prennent le même verrou :
+ * ils passent avant (le bon sort d'ici, change de référence ou de marque) ou attendent la pièce.
+ *
+ * @param sheets les fiches des payeurs publics lues à la préparation : la
+ *   marque « à part » se compare neutralisée comme elle a été rangée.
  */
 export async function liveGroupUnderLock(
   readers: LiveGroupReaders,
   planned: PayerInvoicePlan,
+  sheets: ReadonlyMap<string, PayerCommitmentSheet>,
 ): Promise<PayerInvoicePlan | null> {
   const ids = groupOrderIds(planned);
   await readers.rows.lockAll(ids);
@@ -65,11 +73,14 @@ export async function liveGroupUnderLock(
   if (committed === null) {
     return null;
   }
-  const kept = withoutChangedContent(
-    committed,
-    await readers.contents.liveOrdersOf(groupOrderIds(committed)),
-  );
-  warnOfChangedContent(committed, kept);
+  const current = await readers.contents.liveOrdersOf(groupOrderIds(committed));
+  const neutral = separationIsNeutral(committed.payerId, sheets);
+  const separated = withoutMovedSeparations(committed, current, neutral);
+  if (separated === null) {
+    return null;
+  }
+  const kept = withoutChangedContent(separated, current);
+  warnOfChangedContent(separated, kept);
   if (kept === null) {
     return null;
   }

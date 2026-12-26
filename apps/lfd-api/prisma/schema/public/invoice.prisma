@@ -280,8 +280,11 @@ model InvoiceMonthlyOutcome {
   budgetCommitmentNumber      String    @default("") @map("budget_commitment_number")
   /// Le code service de la facture (P2) ; `""` = aucun.
   budgetCommitmentServiceCode String    @default("") @map("budget_commitment_service_code")
+  /// La commande que la facture porte à part (`orders.separate_invoice_order_id`) ;
+  /// `""` = la facture habituelle du client — clé primaire, donc jamais NULL.
+  separateOrderId             String    @default("") @map("separate_order_id")
 
-  @@id([legalEntityId, periodClosesAt, payerCompanyId, mandateId, budgetCommitmentNumber, budgetCommitmentServiceCode])
+  @@id([legalEntityId, periodClosesAt, payerCompanyId, mandateId, budgetCommitmentNumber, budgetCommitmentServiceCode, separateOrderId])
   @@map("invoice_monthly_outcome")
   @@schema("public")
 }

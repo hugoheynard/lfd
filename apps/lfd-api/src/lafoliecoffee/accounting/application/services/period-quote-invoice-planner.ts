@@ -19,6 +19,7 @@ import {
   type InvoiceableOrder,
   type PayerInvoicePlan,
 } from "../../domain/services/monthly-invoicing.js";
+import { withoutSeparations } from "../../domain/services/separate-invoices.js";
 import { closureIssuance, readIssuingParties } from "../closure-issuance.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
 import type { Issuance } from "../monthly-invoice-issuance.js";
@@ -70,7 +71,9 @@ export class PeriodQuoteInvoicePlanner {
     const { creditors, issuers, reader, buyers, mandates, means, requirements } = this;
     const parties = await readIssuingParties({ creditors, issuers }, legalEntityId);
     const follows = await reader.billingFollowsOf(unique(orders.map((order) => order.companyId)));
-    const payers = ordersByPayer(orders, follows);
+    // Un devis fait une seule facture : la marque « à part » n'y vaut rien,
+    // même si le payeur a quitté le devis de période depuis.
+    const payers = ordersByPayer(orders, follows).map(withoutSeparations);
     const period: BillingCycle = { startsAt: quote.periodStartsAt, closesAt: quote.periodClosesAt };
     const calendar = await readInvoicingCalendar(
       { modeDates: this.modeDates, payerModes: this.payerModes },

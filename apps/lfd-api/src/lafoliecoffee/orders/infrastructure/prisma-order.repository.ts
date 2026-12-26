@@ -245,6 +245,9 @@ export class PrismaOrderRepository extends OrderRepository {
             budgetCommitmentServiceCode: state.budgetCommitmentServiceCode,
             // La référence de commande donnée par le client (§ 2) ; NULL sinon.
             externalOrderNumber: state.externalOrderNumber,
+            // La facture à part reprise d'une commande d'origine ; la sienne propre, plus bas.
+            separateInvoiceOrderId:
+              state.separateInvoice?.kind === "with" ? state.separateInvoice.orderId : null,
             lines: { create: lines.create },
             // Le cadeau à part d'un reliquat dont l'origine l'avait ainsi rangé.
             ...(state.gift === undefined ? {} : { gift: { create: giftDataOf(state.gift) } }),
@@ -252,6 +255,13 @@ export class PrismaOrderRepository extends OrderRepository {
           },
           select: { id: true, orderNumber: true },
         });
+        if (state.separateInvoice?.kind === "own") {
+          // La marque est son propre identifiant, que l'écriture vient de donner.
+          await tx.order.update({
+            where: { id: placed.id },
+            data: { separateInvoiceOrderId: placed.id },
+          });
+        }
         await writeCoverage(tx, discounts.coverage);
         return placed;
       })

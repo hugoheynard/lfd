@@ -258,6 +258,10 @@ function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
     budgetCommitment: record.budgetCommitment,
     // Le complément range sous le même bon du client, sans rejuger le réglage (§ 2).
     externalOrderNumber: record.externalOrderNumber,
+    // La facture à part de l'origine est aussi celle du complément.
+    ...(record.separateInvoiceOrderId === undefined
+      ? {}
+      : { separateInvoiceOrderId: record.separateInvoiceOrderId }),
     // Offerte ou interne, l'origine passe son offre au complément.
     ...(record.offer === undefined ? {} : { offer: record.offer }),
     ...(record.giftOfferId === undefined ? {} : { giftOfferId: record.giftOfferId }),

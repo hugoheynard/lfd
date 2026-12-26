@@ -250,6 +250,13 @@ export type {
   DeclareNeverSentPayload,
   SettleOrderOtherwisePayload,
 } from "./collection-batch.js";
+export {
+  INVOICE_SEPARATION_ERRORS,
+  setInvoiceSeparationPayloadSchema,
+  type InvoiceSeparationView,
+  type SeparateOrderView,
+  type SetInvoiceSeparationPayload,
+} from "./invoice-separation.js";
 export type {
   IssueMonthlyInvoicesPayload,
   MonthlyInvoiceAutopilotOutcomeView,

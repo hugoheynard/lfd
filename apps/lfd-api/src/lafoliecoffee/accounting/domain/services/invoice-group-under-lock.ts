@@ -60,6 +60,34 @@ export function withoutMovedCommitments(
 }
 
 /**
+ * **Le groupe d'une facture, moins les bons dont la marque « à part » a
+ * changé**, relu sous le même verrou : un bon mis à part ou rendu à la facture
+ * habituelle depuis la préparation sort de cette facture et part avec la
+ * sienne à l'émission suivante. `neutral` : le payeur est sur devis de
+ * période, ses marques ne valent rien et n'en font sortir aucun. Un bon absent
+ * de `current` est gardé, comme ailleurs. `null` : plus aucun bon.
+ */
+export function withoutMovedSeparations(
+  group: PayerInvoicePlan,
+  current: readonly InvoiceableOrder[],
+  neutral: boolean,
+): PayerInvoicePlan | null {
+  const byId = new Map(current.map((order) => [order.orderId, order]));
+  const stays = (order: InvoiceableOrder): boolean => {
+    const now = byId.get(order.orderId);
+    return (
+      now === undefined || (neutral ? undefined : now.separateOrderId) === group.separateOrderId
+    );
+  };
+  const billable = group.billable.filter(stays);
+  const unbillable = group.unbillable.filter(stays);
+  if (billable.length === 0 && unbillable.length === 0) {
+    return null;
+  }
+  return { ...group, billable, unbillable };
+}
+
+/**
  * **Le groupe d'une facture, moins les bons dont le contenu a changé**, relu
  * sous le même verrou que les annulations : un livré corrigé, un geste posé,
  * retiré ou ramené entre la préparation et l'émission sort le bon de cette

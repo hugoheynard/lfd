@@ -1,4 +1,5 @@
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
+import type { SeparateOrder } from "../../../domain/services/separate-invoices.js";
 import type { InvoicingProgress } from "../../../domain/services/pending-order-cycle.js";
 import type { InvoiceBudgetCommitment } from "../../../../../invoicing/channels/body/index.js";
 
@@ -7,6 +8,8 @@ export interface ClosureOrder {
   readonly order: InvoiceableOrder;
   /** `AAAA-MM-JJ` ; `null` : remis, pas soldé. */
   readonly settledOn: string | null;
+  /** La commande qui donne sa facture à part au bon, nommée ; absente : la facture habituelle. */
+  readonly separateOrder?: SeparateOrder;
 }
 
 /** L'issue rangée d'une facture d'une clôture (`invoice_monthly_outcome`). */
@@ -17,6 +20,8 @@ export interface ClosureOutcome {
   readonly payerName: string;
   readonly mandateId: string | null;
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  /** La commande que cette facture porte à part ; absente : la facture habituelle. */
+  readonly separateOrder?: SeparateOrder;
   readonly outcome: "issued" | "blocked";
   /** Le refus en clair, pour `blocked`. */
   readonly message: string | null;

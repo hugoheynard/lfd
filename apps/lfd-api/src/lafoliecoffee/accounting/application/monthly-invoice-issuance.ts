@@ -22,6 +22,7 @@ import {
   invoicePaymentMeansOf,
   type PayerInvoicePlan,
 } from "../domain/services/monthly-invoicing.js";
+import type { SeparateOrder } from "../domain/services/separate-invoices.js";
 import type { MonthlyContext } from "./monthly-invoice-support.js";
 
 /**
@@ -62,8 +63,16 @@ export type PayerIssue =
       readonly payerCompanyId: string;
       readonly number: string;
       readonly issuedOn: string;
+      /** La commande que la facture porte à part ; absente : la facture habituelle. */
+      readonly separateOrderId?: string;
     }
-  | { readonly kind: "blocked"; readonly payerCompanyId: string; readonly message: string }
+  | {
+      readonly kind: "blocked";
+      readonly payerCompanyId: string;
+      readonly message: string;
+      /** Comme pour une facture émise. */
+      readonly separateOrderId?: string;
+    }
   /** Le groupe est rangé dans un devis de période (P2 bis) : pas de facture. */
   | { readonly kind: "quoted"; readonly payerCompanyId: string; readonly number: string }
   /**
@@ -184,9 +193,24 @@ export function outcomeKey(payer: PayerInvoicePlan, issuance: Issuance): Monthly
     mandateId: payer.mandate?.mandateId ?? null,
     mandateReference: payer.mandate?.reference ?? null,
     budgetCommitment: payer.budgetCommitment,
+    ...separateOrderIdField(payer),
     unbillableOrders: payer.unbillable.map((order) => order.orderNumber),
     at: issuance.at,
   };
+}
+
+/** Le champ `separateOrderId`, absent pour la facture habituelle. */
+export function separateOrderIdField(of: { readonly separateOrderId?: string }): {
+  readonly separateOrderId?: string;
+} {
+  return of.separateOrderId === undefined ? {} : { separateOrderId: of.separateOrderId };
+}
+
+/** Les commandes à part que ces issues portent — celles que le rapport doit nommer. */
+export function separateOrderIdsOf(issues: readonly PayerIssue[]): readonly string[] {
+  return issues.flatMap((issue) =>
+    issue.kind === "issued" || issue.kind === "blocked" ? (issue.separateOrderId ?? []) : [],
+  );
 }
 
 export function report(
@@ -195,19 +219,41 @@ export function report(
   alreadyInvoiced: number,
   invoices: readonly PayerInvoicePlan[],
   cardGrouped: readonly CardGroupedIssue[],
+  separateOrders: ReadonlyMap<string, SeparateOrder>,
 ): MonthlyInvoiceReport {
+  const separateOrderField = ({
+    separateOrderId: orderId,
+  }: {
+    readonly separateOrderId?: string;
+  }): { readonly separateOrder?: SeparateOrder } =>
+    orderId === undefined
+      ? {}
+      : { separateOrder: separateOrders.get(orderId) ?? { orderId, orderNumber: orderId } };
   return {
     periodClosesAt: issuance.period.closesAt.toISOString(),
     periodStartsAt: issuance.period.startsAt.toISOString(),
     periodLabel: issuance.periodLabel,
     issued: issues.flatMap((issue) =>
       issue.kind === "issued"
-        ? [{ payerCompanyId: issue.payerCompanyId, number: issue.number, issuedOn: issue.issuedOn }]
+        ? [
+            {
+              payerCompanyId: issue.payerCompanyId,
+              number: issue.number,
+              issuedOn: issue.issuedOn,
+              ...separateOrderField(issue),
+            },
+          ]
         : [],
     ),
     blocked: issues.flatMap((issue) =>
       issue.kind === "blocked"
-        ? [{ payerCompanyId: issue.payerCompanyId, message: issue.message }]
+        ? [
+            {
+              payerCompanyId: issue.payerCompanyId,
+              message: issue.message,
+              ...separateOrderField(issue),
+            },
+          ]
         : [],
     ),
     alreadyInvoiced,

@@ -34,6 +34,7 @@ export const INVOICEABLE_ORDER_SELECT = {
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
   externalOrderNumber: true,
+  separateInvoiceOrderId: true,
 } as const satisfies Prisma.OrderSelect;
 
 type InvoiceableOrderRow = Prisma.OrderGetPayload<{ select: typeof INVOICEABLE_ORDER_SELECT }>;
@@ -57,6 +58,9 @@ export function toInvoiceableOrder(
       order.budgetCommitmentNumber,
       order.budgetCommitmentServiceCode,
     ),
+    ...(order.separateInvoiceOrderId === null
+      ? {}
+      : { separateOrderId: order.separateInvoiceOrderId }),
     ...(order.externalOrderNumber === null
       ? {}
       : { externalOrderNumber: order.externalOrderNumber }),

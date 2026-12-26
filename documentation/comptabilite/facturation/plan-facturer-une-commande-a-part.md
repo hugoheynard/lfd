@@ -1,9 +1,12 @@
 # Plan — facturer une commande à part
 
-> **Plan, doc-first**, écrit le 2026-12-26. Rien n'est bâti. Touche
-> **l'argent** et la clé d'une table de facturation en production : contredit
-> par `vitruve` le 2026-12-26 (trois BLOQUANTS, cinq SÉRIEUX), corrigé ici ; le
-> § 8 dit ce qui a changé.
+> 🟦 **Lots 0 et 1 bâtis sur `dev` le 2026-12-26**, pas en production. Les lots
+> 2 et 3 (espace client) sont à détailler. Contredit par `vitruve` avant d'être
+> bâti ; le § 8 dit ce que cela a changé, le § 9 ce que le bâti a tranché.
+>
+> 🔴 **Deux mises en production** : le lot 0 (`f184027496`) seul, vérifié en
+> ligne, puis le lot 1 et sa migration `20261230170000`. Jamais ensemble
+> (§ 4.1).
 
 ## 1. En simple
 
@@ -63,7 +66,7 @@ Racine : `apps/lfd-api/src/lafoliecoffee/`.
    est engagé. Deux commandes marquées ne se regroupent pas.
 5. **Le reliquat** transformé en commande reprend la marque de son origine : à
    la même clôture, même facture ; à une clôture suivante, la sienne.
-   ⚠️ Proposé, à confirmer par Hugo.
+   Décidé par Hugo le 2026-12-26.
 6. **Quand** : la clôture qui suit son solde. Si la facture est déjà passée à
    cette clôture, la suivante (§ 4.2).
 7. **Site facturé au principal** : la facture va au principal.
@@ -115,8 +118,8 @@ client. On corrige alors en avançant.
 - **Refus périmés** : `stillCarried` et `resumedGroup` jugent sur la facture qui
   porte réellement la commande. Le refus d'une marque retirée ou d'une commande
   annulée ne s'affiche plus.
-- **Dossier de facturation** : `invoice-dossier-support.ts` simule une seule
-  facture pour tout le cycle ; il doit simuler une facture par clé.
+- **Dossier de facturation : pas bâti.** `invoice-dossier-support.ts` simule une
+  seule facture pour tout le cycle (§ 9).
 - Suivent aussi la clé : issues, tableau de clôture, lignes « factures à venir ».
 
 ### 4.3 Écrans du back-office
@@ -174,3 +177,28 @@ site facturé au principal.
   ouvre le geste.
 - **Limite connue** : sous un mandat ponctuel, une facture séparée bloquée puis
   émise après le dépôt du lot trouve son mandat déjà consommé.
+
+## 9. Ce que le bâti a tranché (2026-12-26)
+
+- **Clôture passée** : lue sur la dernière clôture où la facture est passée,
+  comme la prévision (`closureHasPassed`, `pending-order-cycle.ts`). Une émission
+  interrompue puis reprise laisse les factures à part restantes à la clôture
+  suivante.
+- **Reliquat converti** : il suit son origine s'il partage sa facture et qu'il
+  est libre. Déjà facturé, en devis ou mis à part pour lui-même, il garde la
+  sienne et ne bloque pas le geste.
+- **Payeur sur devis** : mettre à part est refusé, rendre à la facture
+  habituelle reste permis.
+- **L'historique de la commande** dit qui a choisi, et dans quel sens
+  (`order.invoice_separation_changed`).
+
+**Reste à faire**
+
+- **Le dossier de facturation** d'un client qui a une commande à part montre une
+  seule facture ; sa TVA peut différer d'un centime des vraies. Le corriger
+  demande une liste de factures dans le contrat, l'écran et les CSV.
+- **Course connue** : une origine marquée pendant la conversion de son reliquat
+  peut laisser celui-ci sur la facture habituelle. La fiche du reliquat le
+  corrige.
+- **Brouillon de saisie** : le choix n'est pas conservé, comme l'engagement et la
+  référence du client.

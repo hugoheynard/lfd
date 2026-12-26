@@ -455,6 +455,11 @@ model Order {
   /// recopiée sur ses papiers ; NULL = aucune. 1 à 50 caractères, rognée
   /// (CHECK `orders_external_order_number_shape`). N'entre dans aucune clé.
   externalOrderNumber         String? @map("external_order_number")
+  /// La commande qui donne sa facture à part à celle-ci : la sienne propre pour
+  /// une commande mise à part, l'origine pour ses compléments et son reliquat ;
+  /// NULL = la facture habituelle du client. Un identifiant recopié, sans clé
+  /// étrangère. `plan-facturer-une-commande-a-part.md`, § 4.1.
+  separateInvoiceOrderId      String? @map("separate_invoice_order_id")
 
   // Origine récurrente : le panier (`recurring.basket`, identifiant opaque) qui
   // a produit cette commande, le jour de l'échéance servie, et l'écart avec son

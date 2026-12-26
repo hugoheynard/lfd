@@ -47,6 +47,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountCents: true,
         discountTtcCents: true,
         externalOrderNumber: true,
+        separateInvoiceOrderId: true,
         buyerKind: true,
         promotionBuyerKind: true,
         lines: { select: REVISABLE_LINE_SELECT, orderBy: { sku: "asc" } },
@@ -75,6 +76,9 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountTtcCents: row.discountTtcCents,
       },
       externalOrderNumber: ExternalOrderNumber.stored(row.externalOrderNumber),
+      ...(row.separateInvoiceOrderId === null
+        ? {}
+        : { separateInvoiceOrderId: row.separateInvoiceOrderId }),
       promotionBuyerKind: promotionBuyerKindOf({
         buyerKind: buyerKindOf(row.id, row.buyerKind),
         promotionBuyerKind: promotionBuyerKindColumnOf(row.id, row.promotionBuyerKind),

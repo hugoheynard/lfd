@@ -275,6 +275,8 @@ export const adminPlaceOrderPayloadSchema = z
     // l'entrée partagée : un reliquat reprend celle de sa commande d'origine,
     // l'estimation ne la lit pas.
     externalOrderNumber: z.string("référence de commande : un texte").optional(),
+    /** « Facturer à part » dès la saisie ; absent : la facture habituelle du client. */
+    separateInvoice: z.boolean("facturer à part : oui ou non").optional(),
     // La commande planifiée manquée que cette saisie reprend
     // (`plan-reprise-commande-sans-creneau.md`, § 3.3) : la colonne devient
     // commandée avec elle, dans sa transaction. Absente : une saisie ordinaire.

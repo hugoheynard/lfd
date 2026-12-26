@@ -1,3 +1,4 @@
+import type { SeparateOrderView } from "./invoice-separation.js";
 import type { ClosureBalanceView } from "./closure-balance.js";
 import type { PointageOrderBlockerCode } from "./accounting-pointage.js";
 import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
@@ -72,6 +73,8 @@ export interface ClosureInvoiceRowView {
   readonly payment?: ClosureInvoicePaymentView | null;
   /** Le numéro d'engagement d'une facture à venir (organisme public) ; `null` sans. Absent d'avant ce champ. */
   readonly commitmentNumber?: string | null;
+  /** La commande que cette facture porte à part ; absent : la facture habituelle du client. */
+  readonly separateOrder?: SeparateOrderView;
   /** Le numéro de la facture ou du devis ; `null` à venir. */
   readonly number: string | null;
   readonly orderBlockers: readonly PointageOrderBlockerCode[];

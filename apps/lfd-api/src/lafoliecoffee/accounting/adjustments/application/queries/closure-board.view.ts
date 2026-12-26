@@ -52,6 +52,7 @@ export function groupViewOf(group: BoardGroup): PointageClosureGroupView {
     collectionMeans: group.collectionMeans,
     mandateReference: group.mandateReference,
     budgetCommitmentNumber: group.budgetCommitmentNumber,
+    ...(group.separateOrder === undefined ? {} : { separateOrder: { ...group.separateOrder } }),
     periodStartsAt: group.period.startsAt.toISOString(),
     orderCount: group.orders.length,
     toPointCount: group.toPointCount,

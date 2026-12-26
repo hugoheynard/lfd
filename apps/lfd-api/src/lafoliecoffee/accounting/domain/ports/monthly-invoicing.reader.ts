@@ -1,4 +1,5 @@
 import type { InvoiceableOrder } from "../services/monthly-invoicing.js";
+import type { ClosureStanding, SeparateOrder } from "../services/separate-invoices.js";
 import type { CollectionFormName } from "../value-objects/collection-form.js";
 import type { BillingFollow } from "./statement-billing.reader.js";
 
@@ -43,10 +44,22 @@ export abstract class MonthlyInvoicingReader extends BillingFollowsReader {
   /**
    * Les factures déjà émises par l'entité pour la période qui se clôt à
    * `periodClosesAt`, en clés `invoiceGroupKey` (payeur × mandat effectif ×
-   * engagement, E4b et P2).
+   * engagement × commande à part, E4b et P2).
    */
   abstract invoicedGroups(
     legalEntityId: string,
     periodClosesAt: Date,
   ): Promise<ReadonlySet<string>>;
+
+  /**
+   * Où en est la clôture qu'on tente (`invoicesLeavingAt`) : la dernière où la
+   * facture est passée, et les commandes à part dont le refus y est rangé. À
+   * lire avant d'écrire la première issue de ce passage.
+   */
+  abstract closureStanding(legalEntityId: string, periodClosesAt: Date): Promise<ClosureStanding>;
+
+  /** Les commandes facturées à part, nommées pour le rapport d'émission — par identifiant. */
+  abstract separateOrdersOf(
+    orderIds: readonly string[],
+  ): Promise<ReadonlyMap<string, SeparateOrder>>;
 }

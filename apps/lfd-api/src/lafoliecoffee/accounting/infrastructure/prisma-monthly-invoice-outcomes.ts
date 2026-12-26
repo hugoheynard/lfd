@@ -25,8 +25,16 @@ export function mandateIdOfColumn(column: string): string | null {
   return column === NO_MANDATE_COLUMN ? null : column;
 }
 
+/** `separate_order_id`, dans la clé aussi : la chaîne vide dit « la facture habituelle ». */
+export const NO_SEPARATE_ORDER_COLUMN = "";
+
+/** Le champ `separateOrderId` d'une issue relue, absent pour la facture habituelle. */
+export function separateOrderFieldOf(column: string): { readonly separateOrderId?: string } {
+  return column === NO_SEPARATE_ORDER_COLUMN ? {} : { separateOrderId: column };
+}
+
 /**
- * L'issue par payeur, par mandat (E4b) et par engagement (P2), dans
+ * L'issue par payeur, par mandat (E4b), par engagement (P2) et par commande à part, dans
  * `public.invoice_monthly_outcome`.
  *
  * 🔴 Le déclencheur `invoice_monthly_outcome_final` refuse de toucher une
@@ -80,6 +88,7 @@ export class PrismaMonthlyInvoiceOutcomes extends MonthlyInvoiceOutcomes {
       payerCompanyId: key.payerCompanyId,
       mandateId: mandateColumnOf(key.mandateId),
       ...budgetCommitmentColumnsOf(key.budgetCommitment),
+      separateOrderId: key.separateOrderId ?? NO_SEPARATE_ORDER_COLUMN,
     };
   }
 

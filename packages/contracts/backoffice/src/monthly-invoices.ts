@@ -1,3 +1,4 @@
+import type { SeparateOrderView } from "./invoice-separation.js";
 import type { BudgetCommitmentView } from "@lfd/contracts";
 import type { ChorusDepositStatusView } from "@lfd/contracts";
 import type { CollectionBatchStatusView } from "./collection-batch.js";
@@ -38,6 +39,8 @@ export interface MonthlyInvoiceView {
    * engagement) ; absent pour toute facture sans engagement.
    */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /** La commande que cette facture porte à part ; absent : la facture habituelle du client. */
+  readonly separateOrder?: SeparateOrderView;
   /**
    * L'état Chorus d'une facture d'organisme public et son échéance effective
    * (plan `plan-clients-publics-chorus.md`, T3′) ; absent pour toute autre.
@@ -66,6 +69,8 @@ export interface MonthlyInvoiceSignalView {
   readonly mandateReference: string | null;
   /** L'engagement de la facture qui n'est pas partie ; absent sans engagement. */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /** La commande que cette facture porte à part ; absent : la facture habituelle du client. */
+  readonly separateOrder?: SeparateOrderView;
   /** Le refus, en clair — il nomme le geste de sortie. */
   readonly message: string;
   readonly unbillableOrders: readonly string[];
@@ -193,8 +198,15 @@ export interface MonthlyInvoiceReportView {
     readonly number: string;
     /** Après la veille de la clôture : émise en retard, ce jour-là. */
     readonly issuedOn: string;
+    /** La commande que cette facture porte à part ; absent : la facture habituelle. */
+    readonly separateOrder?: SeparateOrderView;
   }[];
-  readonly blocked: readonly { readonly payerCompanyId: string; readonly message: string }[];
+  readonly blocked: readonly {
+    readonly payerCompanyId: string;
+    readonly message: string;
+    /** La commande que cette facture porte à part ; absent : la facture habituelle. */
+    readonly separateOrder?: SeparateOrderView;
+  }[];
   readonly alreadyInvoiced: number;
   readonly unbillableOrders: number;
   /** Devis de période rangés par ce passage (P2 bis) ; absent d'une réponse d'avant. */

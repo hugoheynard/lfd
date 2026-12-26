@@ -11,6 +11,7 @@ import type {
   InvoiceableOrder,
   PayerInvoicePlan,
 } from "../../../domain/services/monthly-invoicing.js";
+import type { SeparateOrder } from "../../../domain/services/separate-invoices.js";
 import { pointageGapsOf } from "./pointage-gaps.js";
 
 /** Un bon d'une facture de la vue : le bon, son jour de solde, ses écarts. */
@@ -36,6 +37,8 @@ export interface BoardGroup {
   readonly collectionMeans: CollectionMeans | null;
   readonly mandateReference: string | null;
   readonly budgetCommitmentNumber: string | null;
+  /** La commande que cette facture porte à part ; absente : la facture habituelle. */
+  readonly separateOrder?: SeparateOrder;
   readonly period: BillingCycle;
   readonly orders: readonly BoardOrder[];
   readonly toPointCount: number;
@@ -52,6 +55,8 @@ export interface BoardGroup {
 /** Ce qu'il faut, en plus du groupe, pour le juger. */
 export interface GroupJudgement {
   readonly payerName: string;
+  /** La commande à part du groupe, nommée ; absente : la facture habituelle. */
+  readonly separateOrder?: SeparateOrder;
   readonly collectionMeans: CollectionMeans;
   readonly period: BillingCycle;
   readonly settledOn: ReadonlyMap<string, string | null>;
@@ -140,6 +145,7 @@ function groupFrame(
   | "collectionMeans"
   | "mandateReference"
   | "budgetCommitmentNumber"
+  | "separateOrder"
   | "period"
   | "orders"
   | "toPointCount"
@@ -153,6 +159,7 @@ function groupFrame(
     collectionMeans: judgement.collectionMeans,
     mandateReference: group.mandate?.reference ?? null,
     budgetCommitmentNumber: blankToNull(group.budgetCommitment?.number ?? ""),
+    ...(judgement.separateOrder === undefined ? {} : { separateOrder: judgement.separateOrder }),
     period: judgement.period,
     orders: orders.map((order) => ({
       order,

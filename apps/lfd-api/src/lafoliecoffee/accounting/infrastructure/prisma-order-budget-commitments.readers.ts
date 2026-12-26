@@ -51,37 +51,43 @@ export class PrismaPayerCommitmentRequirementsReader extends PayerCommitmentRequ
     super();
   }
 
-  async requirementsOf(
-    payerIds: readonly string[],
-  ): Promise<ReadonlyMap<string, PayerCommitmentSheet>> {
-    const rows = await this.prisma.companyChorusRouting.findMany({
-      where: { companyId: { in: [...payerIds] } },
-      select: {
-        companyId: true,
-        commitmentRequired: true,
-        serviceCodeRequired: true,
-        commitmentTiming: true,
-        company: { select: { formeJuridique: true } },
-      },
-    });
-    return new Map(
-      rows.flatMap((row) => {
-        const form = toLegalForm(row.company.formeJuridique);
-        return form !== null && isPublicLegalForm(form)
-          ? [
-              [
-                row.companyId,
-                {
-                  commitmentRequired: row.commitmentRequired,
-                  serviceCodeRequired: row.serviceCodeRequired,
-                  timing: timingOf(row.commitmentTiming),
-                },
-              ] as const,
-            ]
-          : [];
-      }),
-    );
+  requirementsOf(payerIds: readonly string[]): Promise<ReadonlyMap<string, PayerCommitmentSheet>> {
+    return payerCommitmentSheetsOf(this.prisma, payerIds);
   }
+}
+
+/** La lecture même du port, pour un adaptateur voisin qui juge aussi le devis de période. */
+export async function payerCommitmentSheetsOf(
+  prisma: PrismaService,
+  payerIds: readonly string[],
+): Promise<ReadonlyMap<string, PayerCommitmentSheet>> {
+  const rows = await prisma.companyChorusRouting.findMany({
+    where: { companyId: { in: [...payerIds] } },
+    select: {
+      companyId: true,
+      commitmentRequired: true,
+      serviceCodeRequired: true,
+      commitmentTiming: true,
+      company: { select: { formeJuridique: true } },
+    },
+  });
+  return new Map(
+    rows.flatMap((row) => {
+      const form = toLegalForm(row.company.formeJuridique);
+      return form !== null && isPublicLegalForm(form)
+        ? [
+            [
+              row.companyId,
+              {
+                commitmentRequired: row.commitmentRequired,
+                serviceCodeRequired: row.serviceCodeRequired,
+                timing: timingOf(row.commitmentTiming),
+              },
+            ] as const,
+          ]
+        : [];
+    }),
+  );
 }
 
 /** @throws {UnknownCommitmentTimingError} une valeur que le CHECK de la base aurait dû refuser. */

@@ -37,6 +37,7 @@ import {
   invoiceGroupKey,
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
+import type { ClosureStanding, SeparateOrder } from "../../../domain/services/separate-invoices.js";
 import type { CollectionFormName } from "../../../domain/value-objects/collection-form.js";
 
 /**
@@ -94,12 +95,44 @@ export class FakeMonthlyReader extends MonthlyInvoicingReader {
               row.key.periodClosesAt.getTime() === periodClosesAt.getTime() &&
               row.invoiceId !== null,
           )
-          .map((row) =>
-            invoiceGroupKey(row.key.payerCompanyId, row.key.mandateId, row.key.budgetCommitment),
-          ),
+          .map((row) => outcomeGroupKey(row.key)),
       ),
     );
   }
+  /** Les issues écrites jusqu'ici, comme la base les rendrait. */
+  closureStanding(_legalEntityId: string, closesAt: Date): Promise<ClosureStanding> {
+    const rows = [...this.outcomes.rows.values()];
+    const passed = rows.map((row) => row.key.periodClosesAt.getTime());
+    return Promise.resolve({
+      closesAt,
+      lastRunClosure: passed.length === 0 ? null : new Date(Math.max(...passed)),
+      blockedSeparateOrders: new Set(
+        rows.flatMap((row) =>
+          row.invoiceId === null && row.key.periodClosesAt.getTime() === closesAt.getTime()
+            ? (row.key.separateOrderId ?? [])
+            : [],
+        ),
+      ),
+    });
+  }
+  separateOrdersOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, SeparateOrder>> {
+    return Promise.resolve(
+      new Map(
+        this.orders
+          .filter((order) => orderIds.includes(order.orderId))
+          .map(({ orderId, orderNumber }) => [orderId, { orderId, orderNumber }]),
+      ),
+    );
+  }
+}
+
+function outcomeGroupKey(key: MonthlyInvoiceOutcomeKey): string {
+  return invoiceGroupKey(
+    key.payerCompanyId,
+    key.mandateId,
+    key.budgetCommitment,
+    key.separateOrderId,
+  );
 }
 
 export interface OutcomeRow {
@@ -111,7 +144,7 @@ export interface OutcomeRow {
 export class MemoryOutcomes extends MonthlyInvoiceOutcomes {
   readonly rows = new Map<string, OutcomeRow>();
   recordIssued(key: MonthlyInvoiceOutcomeKey, invoiceId: string): Promise<void> {
-    this.rows.set(invoiceGroupKey(key.payerCompanyId, key.mandateId, key.budgetCommitment), {
+    this.rows.set(outcomeGroupKey(key), {
       key,
       invoiceId,
       message: null,
@@ -119,7 +152,7 @@ export class MemoryOutcomes extends MonthlyInvoiceOutcomes {
     return Promise.resolve();
   }
   recordBlocked(key: MonthlyInvoiceOutcomeKey, message: string): Promise<boolean> {
-    const group = invoiceGroupKey(key.payerCompanyId, key.mandateId, key.budgetCommitment);
+    const group = outcomeGroupKey(key);
     const known = this.rows.get(group);
     if (known !== undefined && (known.invoiceId !== null || known.message === message)) {
       return Promise.resolve(false);

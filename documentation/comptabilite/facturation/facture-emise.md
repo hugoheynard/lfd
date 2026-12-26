@@ -37,7 +37,8 @@ dans [`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md).
 - **Unité** : une pièce (`H87`) partout tant qu'aucun produit ne se vend au
   poids variable ; la ligne porte déjà son code d'unité et une quantité qui
   admet des décimales (Q5).
-- **Une facture par (payeur légal, mandat effectif)**, émise à **23h55** (Paris).
+- **Une facture par (payeur légal, mandat effectif, engagement budgétaire, commande
+  facturée à part — [`plan-facturer-une-commande-a-part.md`](plan-facturer-une-commande-a-part.md))**, émise à **23h55** (Paris).
 
 > 🔴 **L'émission automatique est un réglage par entité émettrice, éteint par
 > défaut** (`entity_invoicing_settings` ; facture au bouton décidée par Hugo le

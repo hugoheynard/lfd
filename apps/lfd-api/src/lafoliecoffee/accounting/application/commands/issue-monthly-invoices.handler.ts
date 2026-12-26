@@ -51,6 +51,10 @@ import {
   type PayerInvoicePlan,
 } from "../../domain/services/monthly-invoicing.js";
 import {
+  invoicesLeavingAt,
+  withNeutralSeparations,
+} from "../../domain/services/separate-invoices.js";
+import {
   splitForPeriodQuotes,
   type PeriodQuoteSplit,
 } from "../../domain/services/period-quote-split.js";
@@ -59,6 +63,8 @@ import {
   outcomeKey,
   payerPeriodLabelOf,
   report,
+  separateOrderIdField,
+  separateOrderIdsOf,
   type Issuance,
   type PayerIssue,
 } from "../monthly-invoice-issuance.js";
@@ -114,6 +120,9 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   groupe (`order_not_pointed`), avant tout devis, relu sous le verrou
  *   (`le-pointage-et-les-rattrapages.md`) ; de même un bon qu'un
  *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29) ;
+ * - une commande facturée à part fait sa propre facture, avec ses compléments ;
+ *   à une clôture déjà passée, elle attend la suivante, sauf si son refus y est
+ *   rangé (`invoicesLeavingAt`) ;
  * - un payeur maison (un de nos restaurants) n'est ni facturé ni signalé, et
  *   le tableau du pointage ne le range pas non plus ;
  * - interrupteur de l'émission automatique coupé : l'e-mail de la facture est
@@ -197,7 +206,10 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
       closesAt,
       at,
     );
-    return report(issuance, issues, invoiced.size, plan.toIssue, cardGrouped);
+    const separateIds = separateOrderIdsOf(issues);
+    const separateOrders =
+      separateIds.length === 0 ? new Map() : await this.reader.separateOrdersOf(separateIds);
+    return report(issuance, issues, invoiced.size, plan.toIssue, cardGrouped, separateOrders);
   }
 
   /** Tout ce qu'on lit avant la première facture — une fois pour tous les payeurs. */
@@ -223,6 +235,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     );
     const follows = await this.reader.billingFollowsOf(unique(orders.map((o) => o.companyId)));
     const invoiced = await this.reader.invoicedGroups(legalEntityId, closesAt);
+    const standing = await this.reader.closureStanding(legalEntityId, closesAt);
     const byPayer = ordersByPayer(orders, follows);
     const inHouse = await this.inHouse.inHouseAmong(byPayer.map((payer) => payer.payerId));
     // Seuls les payeurs qui closent ici : les bons des autres attendent leur
@@ -246,9 +259,16 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
       follows,
     );
     const { context } = issuance;
-    const { invoices } = planMonthlyInvoices(payers, { legalEntityId, ...context }, invoiced);
+    const { invoices } = planMonthlyInvoices(
+      withNeutralSeparations(payers, context.commitmentRequirements),
+      { legalEntityId, ...context },
+      invoiced,
+    );
     // Après le plan : les groupes n'existent qu'une fois faits (v5 B4).
-    const plan = splitForPeriodQuotes(invoices, context.commitmentRequirements);
+    const plan = splitForPeriodQuotes(
+      invoicesLeavingAt(invoices, standing),
+      context.commitmentRequirements,
+    );
     return { plan, invoiced, issuance };
   }
 
@@ -281,6 +301,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
         const payer = await liveGroupUnderLock(
           { rows, cancelled, commitments, contents, externalNumbers, pointage, proposals },
           planned,
+          issuance.context.commitmentRequirements,
         );
         if (payer === null) {
           return { kind: "void", payerCompanyId: payerId };
@@ -305,6 +326,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           payerCompanyId: payerId,
           number: invoice.number,
           issuedOn: issuance.issuedOn,
+          ...separateOrderIdField(key),
         };
       });
     } catch (error) {
@@ -348,7 +370,12 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
         ),
       );
     });
-    return { kind: "blocked", payerCompanyId: key.payerCompanyId, message };
+    return {
+      kind: "blocked",
+      payerCompanyId: key.payerCompanyId,
+      message,
+      ...separateOrderIdField(key),
+    };
   }
 }
 

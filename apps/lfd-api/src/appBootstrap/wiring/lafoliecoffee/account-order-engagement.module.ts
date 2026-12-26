@@ -4,6 +4,7 @@ import { AccountingModule } from "../../../lafoliecoffee/accounting/accounting.m
 import { AccountOrderEngaging } from "../../../lafoliecoffee/accounting/application/services/account-order-engaging.js";
 import { AccountOrderRevaluing } from "../../../lafoliecoffee/accounting/application/services/account-order-revaluing.js";
 import { AccountOrderSettling } from "../../../lafoliecoffee/accounting/application/services/account-order-settling.js";
+import { EXPECTED_INVOICE_PERIOD_PROVIDERS } from "../../../lafoliecoffee/accounting/expected-invoice-period.providers.js";
 import { PrismaClientRetailSaleReader } from "../../../lafoliecoffee/accounting/retail-sales/infrastructure/prisma-client-retail-sale.reader.js";
 import { PrismaOrderRetailSaleReader } from "../../../lafoliecoffee/accounting/retail-sales/infrastructure/prisma-order-retail-sale.reader.js";
 import {
@@ -13,6 +14,7 @@ import {
 import { AccountOrderRevaluation } from "../../../lafoliecoffee/orders/domain/ports/account-order-revaluation.js";
 import { AccountOrderSettlement } from "../../../lafoliecoffee/orders/domain/ports/account-order-settlement.js";
 import { ClientOrderReceiptReader } from "../../../lafoliecoffee/orders/domain/ports/client-order-receipt.reader.js";
+import { ExpectedInvoicePeriodReader } from "../../../lafoliecoffee/orders/domain/ports/expected-invoice-period.reader.js";
 import { OrderRetailSaleReader } from "../../../lafoliecoffee/orders/domain/ports/order-retail-sale.reader.js";
 
 /**
@@ -34,6 +36,7 @@ import { OrderRetailSaleReader } from "../../../lafoliecoffee/orders/domain/port
  *
  * Un cinquième dit si la commande d'un particulier a sa vente enregistrée :
  * son solde est alors gelé. Un sixième dit au client si sa commande a un reçu.
+ * Un septième dit à l'équipe la période de la facture qui prendra la commande.
  *
  * `@Global` pour la même raison que `LoyaltyVoucherModule` : le consommateur
  * est `orders`, et le câblage ne vit dans aucun des deux modules.
@@ -51,6 +54,7 @@ import { OrderRetailSaleReader } from "../../../lafoliecoffee/orders/domain/port
     { provide: AccountOrderSettlement, useExisting: AccountOrderSettling },
     { provide: OrderRetailSaleReader, useExisting: PrismaOrderRetailSaleReader },
     { provide: ClientOrderReceiptReader, useExisting: PrismaClientRetailSaleReader },
+    ...EXPECTED_INVOICE_PERIOD_PROVIDERS,
   ],
   exports: [
     AccountOrderEngagement,
@@ -59,6 +63,7 @@ import { OrderRetailSaleReader } from "../../../lafoliecoffee/orders/domain/port
     AccountOrderSettlement,
     OrderRetailSaleReader,
     ClientOrderReceiptReader,
+    ExpectedInvoicePeriodReader,
   ],
 })
 export class AccountOrderEngagementModule {}

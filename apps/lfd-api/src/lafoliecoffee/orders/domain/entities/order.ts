@@ -104,6 +104,11 @@ import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 import type { ThirdPartySettlement } from "../value-objects/third-party-settlement.js";
 import { ShopTillOrderShapeError } from "../errors/shop-till-order-errors.js";
 import {
+  InvoiceSeparationPayerOnQuoteError,
+  SeparateInvoiceAtEntryRefusedError,
+} from "../errors/invoice-separation-errors.js";
+import type { SeparateInvoiceMark } from "./order-shapes.js";
+import {
   OfferedDeliveryChargedError,
   OfferedDeliveryTooLateError,
 } from "../errors/offered-delivery-errors.js";
@@ -163,6 +168,7 @@ export class Order {
   private customerCancellableUntil: Date | null = null;
   private budgetCommitment: BudgetCommitment | null = null;
   private externalOrderNumberValue: ExternalOrderNumber | null = null;
+  private separateInvoiceMark: SeparateInvoiceMark | null = null;
   // Posés par `settleOutsideUs` seulement, à la passation ; `null` sinon.
   private settlementVenueValue: SettlementVenue | null = null;
   private thirdPartyValue: ThirdPartySettlement | null = null;
@@ -314,6 +320,7 @@ export class Order {
     );
     order.budgetCommitment = origin.budgetCommitment;
     order.externalOrderNumberValue = origin.externalOrderNumber;
+    order.shareSeparateInvoice(origin.separateInvoiceOrderId ?? null);
     order.offerDelivery();
     return order;
   }
@@ -614,6 +621,44 @@ export class Order {
     return this.externalOrderNumberValue;
   }
 
+  /**
+   * **« Facturer à part »**, demandé à la PASSATION : la commande fera sa
+   * propre facture à la clôture de son payeur. Les refus sont ceux du geste
+   * sur une commande passée (`OrderInvoiceSeparation`).
+   *
+   * @param onAccount le règlement choisi est au compte.
+   * @throws {SeparateInvoiceAtEntryRefusedError} pas au compte d'une société, ou payeur maison.
+   * @throws {InvoiceSeparationPayerOnQuoteError} le payeur est sur devis de période.
+   */
+  separateInvoice(onAccount: boolean, terms: PayerCommitmentTerms): void {
+    if (this.isInHouse) {
+      throw new SeparateInvoiceAtEntryRefusedError("in_house");
+    }
+    if (!onAccount || this.companyId === null) {
+      throw new SeparateInvoiceAtEntryRefusedError("not_on_account");
+    }
+    if (terms.kind === "public" && terms.timing === "on_period_quote") {
+      throw new InvoiceSeparationPayerOnQuoteError();
+    }
+    this.separateInvoiceMark = { kind: "own" };
+  }
+
+  /**
+   * **La facture à part de l'origine**, reprise par la commande née de son
+   * reliquat : à la même clôture elles font une facture, à une clôture suivante
+   * le reliquat fait la sienne. Réglée autrement qu'au compte, elle n'a pas de
+   * facture de période : rien n'est repris.
+   */
+  inheritSeparateInvoice(originMark: string | null, onAccount: boolean): void {
+    if (onAccount && this.offerValue === null) {
+      this.shareSeparateInvoice(originMark);
+    }
+  }
+
+  private shareSeparateInvoice(originMark: string | null): void {
+    this.separateInvoiceMark = originMark === null ? null : { kind: "with", orderId: originMark };
+  }
+
   /** Règlement **carte** : rattache l'intention Stripe. Refuse un total nul. */
   payByCard(paymentIntentId: string): void {
     if (this.drafted.totalCents <= 0) {
@@ -825,6 +870,7 @@ export class Order {
       budgetCommitmentNumber: nullIfEmpty(this.budgetCommitment?.number),
       budgetCommitmentServiceCode: nullIfEmpty(this.budgetCommitment?.serviceCode),
       externalOrderNumber: this.externalOrderNumberValue?.value ?? null,
+      ...(this.separateInvoiceMark === null ? {} : { separateInvoice: this.separateInvoiceMark }),
       principalSeesAmount: this.principal?.seesAmount ?? null,
       clientele: this.clientele,
       placedByUserId: this.placedByUserId,
