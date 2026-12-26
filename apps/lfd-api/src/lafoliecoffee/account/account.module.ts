@@ -96,6 +96,17 @@ import { PrismaCounterCustomerReader } from "./infrastructure/prisma-counter-cus
 import { AdminCounterCustomersController } from "./http/admin-counter-customers.controller.js";
 import { AdminCounterParticularsController } from "./http/admin-counter-particulars.controller.js";
 import { AdminCounterAccountsController } from "./http/admin-counter-accounts.controller.js";
+import { AdminCounterOpeningsController } from "./http/admin-counter-openings.controller.js";
+import { AdminCounterOpeningSettingsController } from "./http/admin-counter-opening-settings.controller.js";
+import { SetCounterOpeningSettingsHandler } from "./application/commands/set-counter-opening-settings.handler.js";
+import { GetCounterOpeningSettingsHandler } from "./application/queries/get-counter-opening-settings.handler.js";
+import { GetCounterOpeningsHandler } from "./application/queries/get-counter-openings.handler.js";
+import { CounterOpeningSettingsReader } from "./domain/ports/counter-opening-settings.reader.js";
+import { CounterOpeningSettingsRepository } from "./domain/ports/counter-opening-settings.repository.js";
+import {
+  PrismaCounterOpeningSettingsReader,
+  PrismaCounterOpeningSettingsRepository,
+} from "./infrastructure/prisma-counter-opening-settings.js";
 import { OpenCounterAccountHandler } from "./application/commands/open-counter-account.handler.js";
 import { CounterOpeningAttestations } from "./domain/ports/counter-opening-attestations.js";
 import { PrismaCounterOpeningAttestations } from "./infrastructure/prisma-counter-opening-attestations.js";
@@ -404,6 +415,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminCounterCustomersController,
     AdminCounterParticularsController,
     AdminCounterAccountsController,
+    AdminCounterOpeningsController,
+    AdminCounterOpeningSettingsController,
     AdminCounterOpenedAccountsController,
     AdminCompanyMembersController,
     AdminCompanyContactsController,
@@ -575,6 +588,11 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     RegisterCounterParticularHandler,
     AddCounterParticularEmailHandler,
     OpenCounterAccountHandler,
+    SetCounterOpeningSettingsHandler,
+    GetCounterOpeningSettingsHandler,
+    GetCounterOpeningsHandler,
+    { provide: CounterOpeningSettingsReader, useClass: PrismaCounterOpeningSettingsReader },
+    { provide: CounterOpeningSettingsRepository, useClass: PrismaCounterOpeningSettingsRepository },
     ListCounterOpenedAccountsHandler,
     ConvertCounterAccountHandler,
     GetCounterCustomerHandler,

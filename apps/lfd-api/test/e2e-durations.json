@@ -207,6 +207,7 @@
   "test/counter-incomplete-handover.e2e-spec.ts": 8289,
   "test/counter-opened-account-orders.e2e-spec.ts": 8000,
   "test/counter-opened-accounts.e2e-spec.ts": 8000,
+  "test/counter-openings.e2e-spec.ts": 19000,
   "test/counter-packing-sheet.e2e-spec.ts": 2364,
   "test/counter-particular-no-show.e2e-spec.ts": 6000,
   "test/counter-particular-order-readers.e2e-spec.ts": 6000,

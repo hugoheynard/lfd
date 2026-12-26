@@ -57,7 +57,24 @@
     </div>
   }
 
-  @if (canOpenCounterAccount) {
+  @if (openingsUnread()) {
+    <fold-callout variant="warning" data-openings-unread>
+      Impossible de savoir si l’ouverture d’un compte est activée. Vous pouvez commander pour un
+      compte existant.
+      <button
+        actions
+        foldButton
+        size="sm"
+        emphasis="outline"
+        type="button"
+        (click)="loadOpenings()"
+      >
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+
+  @if (canOpenCounterAccount()) {
     <!-- Un client pro en face, sans compte : il s'ouvre ici, sans SIRET
          (plan-comptes-du-comptoir.md, § 3). -->
     <div class="row" data-counter-account>
@@ -67,7 +84,7 @@
     </div>
   }
 
-  @if (canOpenProspect) {
+  @if (canOpenProspect()) {
     <!-- Une enseigne qui n'est pas encore cliente (une dégustation) : son
          compte s'ouvre sans e-mail, puis sa saisie. Au téléphone, le bouton
          flotte en bas, sous le pouce (Hugo, 2026-11-28). -->

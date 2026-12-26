@@ -10,6 +10,7 @@ import { StaffDirectory, type StaffIdentity } from "../../../domain/ports/staff-
 import type { ContactSnapshot } from "../../../domain/value-objects/contact-details.js";
 import { OpenCounterAccountCommand } from "../open-counter-account.command.js";
 import { OpenCounterAccountHandler } from "../open-counter-account.handler.js";
+import { FixedOpeningSettings } from "./counter-opening-settings-doubles.js";
 import { InMemoryCompanies } from "./member-acts-doubles.js";
 
 // Comparée à rien d'autre qu'elle-même : la trace la recopie.
@@ -48,6 +49,7 @@ describe("l'acheteur d'un compte ouvert au comptoir (K5, § 3.1)", () => {
       inMemoryIntents(),
       new DirectUnitOfWork(),
       new FixedClock(NOW),
+      new FixedOpeningSettings(),
     );
 
     await handler.execute(

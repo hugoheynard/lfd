@@ -17,3 +17,20 @@ model CounterAccountSettings {
   @@map("counter_account_settings")
   @@schema("public")
 }
+
+/// **Ce que le comptoir peut ouvrir** (`plan-comptes-du-comptoir.md`, § 3.8) :
+/// « Compte au comptoir » et « Nouveau prospect ». Une ligne au plus, clé
+/// `counter` (CHECK) ; **ligne absente = les deux ouverts**.
+model CounterOpeningSettings {
+  /// Toujours `counter` : il n'y a qu'un réglage.
+  key                    String  @id
+  counterAccountsEnabled Boolean @map("counter_accounts_enabled")
+  prospectsEnabled       Boolean @map("prospects_enabled")
+
+  /// Instant du dernier geste, et qui l'a fait.
+  updatedAt        DateTime @map("updated_at")
+  updatedByStaffId String   @map("updated_by_staff_id")
+
+  @@map("counter_opening_settings")
+  @@schema("public")
+}

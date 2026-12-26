@@ -1,0 +1,48 @@
+<fold-card data-counter-openings>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Ouvrir un compte depuis la prise de commande"
+    subtitle="Les deux boutons de « Nouvelle commande pro ». Désactivé, le bouton disparaît pour tout le monde ; activé, il reste réservé à qui en a le droit."
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du réglage…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le réglage">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      <div class="body">
+        <!-- Par l'identité de la vue : un refus en pose une neuve, et les cases
+             recréées reviennent à l'état servi. -->
+        @for (current of [view()]; track current) {
+          <fold-checkbox
+            label="Compte au comptoir"
+            hint="Un compte pro sans SIRET, qui commande au compte. Désactivé : on n'en ouvre plus, et ceux déjà ouverts commandent encore."
+            [checked]="current?.counterAccountsEnabled ?? false"
+            (checkedChange)="change({ counterAccountsEnabled: $event })"
+            [disabled]="!canWrite() || saving()"
+            data-counter-accounts-enabled
+          />
+          <fold-checkbox
+            label="Nouveau prospect"
+            hint="Une enseigne pas encore cliente, ouverte sans e-mail."
+            [checked]="current?.prospectsEnabled ?? false"
+            (checkedChange)="change({ prospectsEnabled: $event })"
+            [disabled]="!canWrite() || saving()"
+            data-prospects-enabled
+          />
+        }
+        <p class="text">{{ lastChange() }}</p>
+
+        @if (failure(); as message) {
+          <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+        }
+      </div>
+    }
+  }
+</fold-card>

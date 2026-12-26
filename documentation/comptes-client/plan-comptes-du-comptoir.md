@@ -212,6 +212,26 @@ compte, et l'agent du comptoir n'a pas le droit de la fiche
   aucun reliquat (`BackorderOpening`), et transformer ou estimer un reliquat
   lui est refusé (`orders.counter.account_no_backorder`).
 
+### 3.8 Activer ou désactiver l'ouverture (Hugo, 2026-12-26)
+
+Dans Réglages › Comptoir (la page « Suivi du stock »), deux interrupteurs,
+communs à tous les points et **activés tant que personne n'a rien réglé** :
+
+- **« Compte au comptoir »** : désactivé, le bouton disparaît et le serveur
+  refuse l'ouverture (`account.counter_account.opening_disabled`, 409). Les
+  comptes déjà ouverts commandent encore au compte.
+- **« Nouveau prospect »** : désactivé, le bouton disparaît de « Nouvelle
+  commande pro ». L'écran seul le tient : la route est celle de toute création
+  de société (`POST /admin/companies`), dont se servent aussi la fiche client
+  et les événements.
+
+Activé, un bouton reste réservé à qui en a le droit. Le réglage vit dans
+`counter_opening_settings` (une ligne, absente = les deux activés) ; il se
+pose par `PUT /admin/counter-opening-settings` (`lfc_order_settings:write`,
+auteur gardé) et se lit au comptoir par `GET /admin/counter/openings`
+(`b2b_counter:read`). S'il ne se lit pas, l'écran ne propose aucune ouverture
+et le dit.
+
 ## 4. La page « Comptes du comptoir » (D4)
 
 Dans l'espace commerce du back-office : une table, une ligne par société
