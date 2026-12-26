@@ -105,6 +105,9 @@ export function decideDayNotice(input: DayNoticeInput): DayNotice {
   if (held !== null && held < first) {
     return { kind: 'slipped', held, first };
   }
+  if (servedFromShelf(first, input.firstOrderUntil, input.now) && (held ?? first) === first) {
+    return null;
+  }
   const tomorrow = addDays(instantToLocal(input.now).day, 1);
   if (first > tomorrow) {
     if (held === null) {
@@ -127,6 +130,25 @@ export function decideDayNotice(input: DayNoticeInput): DayNotice {
   const deciding = decidingLimit(first, input.firstOrderUntil, input.cartLimits);
   const notice = deadlineNotice(first, deciding.until, input.now);
   return notice === null || deciding.item === null ? notice : { ...notice, item: deciding.item };
+}
+
+/**
+ * **Ce jour se prend-il sur la vitrine ?** Aujourd'hui, servi SANS heure limite :
+ * c'est ainsi que `/fulfillment-days` annonce un panier couvert par le stock du
+ * point. Rien n'est à fabriquer, et la passation n'oppose alors aucune limite,
+ * pas même celle d'un article.
+ */
+export function servedFromShelf(day: string, orderUntil: string | null, now: Date): boolean {
+  return orderUntil === null && day === instantToLocal(now).day;
+}
+
+/** Ce jour tient-il encore dans la limite propre de chacun de ces articles ? */
+export function withinItemLimits(
+  day: string,
+  limits: readonly CartItemLimit[],
+  now: Date,
+): boolean {
+  return limits.every(({ limit }) => firstPossibleDay(limit, day, now) === day);
 }
 
 /**

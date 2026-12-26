@@ -50,6 +50,8 @@ export interface OperationPageCopy {
     readonly slot: string;
     readonly pick: string;
     readonly noSlot: string;
+    /** Le point choisi vend encore aujourd'hui sur sa vitrine. */
+    readonly pickupToday: string;
     /** `{left}` la durée, `{day}` « demain ». */
     readonly timeLeft: string;
     /** Plus de six heures devant soi : `{time}` l'heure limite, `{day}`. */
@@ -106,6 +108,7 @@ export const OPERATION_PAGE_FR: OperationPageCopy = {
     slot: 'Créneau',
     pick: 'Choisir',
     noSlot: 'Aucun créneau ce jour-là. Choisis une autre date.',
+    pickupToday: 'Retrait possible aujourd’hui',
     timeLeft: 'Plus que {left} pour commander pour {day} !',
     orderBefore: 'Commande avant {time} pour {day}.',
     details: 'Composition et allergènes',
@@ -165,6 +168,7 @@ export const OPERATION_PAGE_EN: OperationPageCopy = {
     slot: 'Time slot',
     pick: 'Choose',
     noSlot: 'No slot that day. Pick another date.',
+    pickupToday: 'Pickup available today',
     timeLeft: 'Only {left} left to order for {day}!',
     orderBefore: 'Order before {time} for {day}.',
     details: 'Ingredients and allergens',
@@ -224,6 +228,7 @@ export const OPERATION_PAGE_IT: OperationPageCopy = {
     slot: 'Fascia oraria',
     pick: 'Scegliere',
     noSlot: 'Nessuna fascia quel giorno. Scegli un’altra data.',
+    pickupToday: 'Ritiro possibile oggi',
     timeLeft: 'Ancora {left} per ordinare per {day}!',
     orderBefore: 'Ordina prima delle {time} per {day}.',
     details: 'Ingredienti e allergeni',

@@ -49,6 +49,7 @@ const doors = {
 async function mount(
   until: string | null = null,
   from = '2030-01-06',
+  served = { date: '2030-01-04', orderUntil: '2030-01-03T17:00:00.000Z' as string | null },
 ): Promise<ComponentFixture<BookingPickup>> {
   TestBed.configureTestingModule({
     imports: [BookingPickup],
@@ -60,8 +61,7 @@ async function mount(
           days: signal(
             POINTS.map((point) => ({
               pickupAddressId: point.id,
-              date: '2030-01-04',
-              orderUntil: '2030-01-03T17:00:00.000Z',
+              ...served,
             })),
           ),
           lastDay: signal(null),
@@ -150,6 +150,46 @@ describe('BookingPickup', () => {
     await fixture.whenStable();
     expect(line(fixture)).toBeNull();
     expect(listbox(fixture, 'day').options()?.[0]).toMatchObject({ value: '2030-01-05' });
+  });
+
+  /** Régression : la limite propre des galettes cachait aujourd'hui, servi sur la vitrine. */
+  it('propose aujourd’hui sur stock malgré la limite des galettes, sans rouvrir demain', async () => {
+    const fixture = await mount(null, '2030-01-01', { date: '2030-01-03', orderUntil: null });
+    fixture.componentRef.setInput('limits', [
+      { name: 'Galette', limit: { daysBefore: 1, time: '14:00' } },
+    ]);
+    await fixture.whenStable();
+    const days = listbox(fixture, 'day').options();
+    expect(days?.slice(0, 2)).toMatchObject([{ value: '2030-01-03' }, { value: '2030-01-05' }]);
+    const line = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-test="booking-today"]');
+    expect(line()?.textContent).toBe('Retrait possible aujourd’hui');
+    await pick(fixture, 'day', '2030-01-03');
+    expect(listbox(fixture, 'day').value()).toBe('2030-01-03');
+  });
+
+  it('aujourd’hui à fabriquer reste tenu par la limite des galettes', async () => {
+    const fixture = await mount(null, '2030-01-01', {
+      date: '2030-01-03',
+      orderUntil: '2030-01-03T17:00:00.000Z',
+    });
+    fixture.componentRef.setInput('limits', [
+      { name: 'Galette', limit: { daysBefore: 1, time: '14:00' } },
+    ]);
+    await fixture.whenStable();
+    expect(listbox(fixture, 'day').options()?.[0]).toMatchObject({ value: '2030-01-05' });
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-test="booking-today"]'),
+    ).toBeNull();
+  });
+
+  it('se tait sur aujourd’hui quand son dernier créneau est passé', async () => {
+    slots.mockResolvedValue([slot('08:00', false)]);
+    const fixture = await mount(null, '2030-01-01', { date: '2030-01-03', orderUntil: null });
+    await pick(fixture, 'day', '2030-01-03');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-test="booking-today"]'),
+    ).toBeNull();
   });
 
   it('dit qu’un jour n’a plus de créneau', async () => {

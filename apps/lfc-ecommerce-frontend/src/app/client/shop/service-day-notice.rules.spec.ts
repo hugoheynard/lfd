@@ -290,6 +290,29 @@ describe('decideDayNotice — un article déjà trop tard', () => {
   });
 });
 
+describe('decideDayNotice — aujourd’hui, sur la vitrine', () => {
+  const cartLimits = [{ name: 'Galette', limit: { daysBefore: 1, time: '14:00' } }];
+  const shelf = { first: TUESDAY, firstOrderUntil: null, cartLimits };
+
+  /** Régression : le panier refusait de régler une galette en stock pour aujourd'hui. */
+  it('la limite propre d’un article ne ferme pas aujourd’hui', () => {
+    expect(decideDayNotice(input({ ...shelf, held: TUESDAY }))).toBeNull();
+    expect(decideDayNotice(input({ ...shelf, held: null }))).toBeNull();
+  });
+
+  it('demain, choisi, reste tenu par la limite de l’article', () => {
+    expect(decideDayNotice(input({ ...shelf, held: WEDNESDAY }))).toMatchObject({
+      kind: 'itemTooLate',
+      next: THURSDAY,
+    });
+  });
+
+  it('aujourd’hui avec une heure limite se fabrique : la limite de l’article vaut', () => {
+    const planned = { ...shelf, firstOrderUntil: '2026-10-20T16:00:00.000Z' };
+    expect(decideDayNotice(input({ ...planned, held: TUESDAY }))?.kind).toBe('itemTooLate');
+  });
+});
+
 describe('dayNoLongerPossible et offersDayChange', () => {
   const D = '2026-10-22';
   const N = '2026-10-23';

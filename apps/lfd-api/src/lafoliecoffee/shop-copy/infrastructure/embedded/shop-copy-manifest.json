@@ -889,6 +889,13 @@
           "variables": []
         },
         {
+          "key": "operationPage.booking.pickupToday",
+          "fr": "Retrait possible aujourd’hui",
+          "en": "Pickup available today",
+          "it": "Ritiro possibile oggi",
+          "variables": []
+        },
+        {
           "key": "operationPage.booking.timeLeft",
           "fr": "Plus que {left} pour commander pour {day} !",
           "en": "Only {left} left to order for {day}!",

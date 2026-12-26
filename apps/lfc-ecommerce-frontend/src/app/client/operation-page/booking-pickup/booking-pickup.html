@@ -17,6 +17,9 @@
       }
     </div>
     @if (open()) {
+      @if (today()) {
+        <p class="today" data-test="booking-today">{{ c().booking.pickupToday }}</p>
+      }
       <div class="when">
         <fold-listbox
           data-test="booking-day"

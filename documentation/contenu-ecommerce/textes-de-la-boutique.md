@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2305 textes
+## Sommaire — 2306 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -13,7 +13,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | **Parcours de commande** | | |
 | [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 65 |
 | [Accueil pro public — le professionnel sans compte (/pro)](#espace-prolanding) | `proLanding` | 30 |
-| [Page d’une opération (/operation/…)](#espace-operationpage) | `operationPage` | 41 |
+| [Page d’une opération (/operation/…)](#espace-operationpage) | `operationPage` | 42 |
 | [Accueil — l'en-tête de bienvenue](#espace-hero) | `hero` | 4 |
 | [Accueil — les portes d'entrée](#espace-doors) | `doors` | 28 |
 | [Accueil — la carte d'événement](#espace-event) | `event` | 5 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2305** |
+| **Total** | | **2306** |
 
 ## Le parcours de commande
 
@@ -176,7 +176,7 @@ Source : `screens/pro-landing.copy.ts` · 30 textes.
 
 ### Page d’une opération (/operation/…) — `operationPage`
 
-Source : `screens/operation-page.copy.ts` · 41 textes.
+Source : `screens/operation-page.copy.ts` · 42 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -209,6 +209,7 @@ Source : `screens/operation-page.copy.ts` · 41 textes.
 | `operationPage.booking.slot` | Créneau | Time slot | Fascia oraria |  |
 | `operationPage.booking.pick` | Choisir | Choose | Scegliere |  |
 | `operationPage.booking.noSlot` | Aucun créneau ce jour-là. Choisis une autre date. | No slot that day. Pick another date. | Nessuna fascia quel giorno. Scegli un’altra data. |  |
+| `operationPage.booking.pickupToday` | Retrait possible aujourd’hui | Pickup available today | Ritiro possibile oggi |  |
 | `operationPage.booking.timeLeft` | Plus que {left} pour commander pour {day} ! | Only {left} left to order for {day}! | Ancora {left} per ordinare per {day}! | `{left}` `{day}` |
 | `operationPage.booking.orderBefore` | Commande avant {time} pour {day}. | Order before {time} for {day}. | Ordina prima delle {time} per {day}. | `{time}` `{day}` |
 | `operationPage.booking.details` | Composition et allergènes | Ingredients and allergens | Ingredienti e allergeni |  |
