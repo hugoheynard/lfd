@@ -48,6 +48,12 @@ export interface OrderCutoffSettingsView {
    * jusque-là, seul `sameDayAllowed` décide.
    */
   readonly sameDayPublicAllowed: boolean;
+  /**
+   * **Ce que les particuliers peuvent commander pour aujourd'hui, en ligne**
+   * (décidé par Hugo le 2026-12-26) : une sélection, ou `null` — tout ce qu'ils
+   * peuvent commander. Absente d'une API d'avant ce réglage : se lit `null`.
+   */
+  readonly sameDayPublicSelection?: SameDayPublicSelection | null;
   /** Les pros peuvent-ils commander pour aujourd'hui (au comptoir). Aucun effet avant L4. */
   readonly sameDayProAllowed: boolean;
   /** Un pro peut-il aussi commander pour aujourd'hui en ligne, hors comptoir (Q6). Aucun effet avant L4. */
@@ -65,6 +71,20 @@ export interface OrderCutoffSettingsView {
   /** Le nom de qui l'a posé, figé au geste ; `null` tant que personne n'a rien réglé. */
   readonly updatedBy: string | null;
 }
+
+/**
+ * La sélection du jour même : les articles des opérations choisies, tant
+ * qu'elles prennent des commandes pour aujourd'hui, et des articles désignés un
+ * par un. Jamais vide : le domaine refuse une sélection sans rien.
+ */
+export interface SameDayPublicSelection {
+  readonly operationKeys: readonly string[];
+  /** Les SKU de vente, tels que le panier les porte. */
+  readonly skus: readonly string[];
+}
+
+/** Au-delà, une sélection n'en est plus une : « tout le catalogue » dit la même chose. */
+export const SAME_DAY_SELECTION_MAX = 200;
 
 /** L'heure du réassort tant que personne ne l'a posée : la veille, 20 h (Hugo, 2026-10-21). */
 export const DEFAULT_RESUPPLY_CUTOFF_TIME = "20:00";
@@ -103,6 +123,7 @@ export const DEFAULT_ORDER_CUTOFF_SETTINGS: OrderCutoffSettingsView = {
   delayWarningDelayMinutes: 0,
   lateToleranceMinutes: DEFAULT_LATE_TOLERANCE_MINUTES,
   sameDayPublicAllowed: false,
+  sameDayPublicSelection: null,
   sameDayProAllowed: false,
   sameDayProOnline: false,
   sameDayProWithoutCredit: "refuse",
@@ -134,6 +155,14 @@ export const orderCutoffSettingsPatchSchema = z
     lateToleranceMinutes: z.number().int("nombre entier de minutes attendu").optional(),
     // Le circuit du jour J (lot L3, 2026-11-02).
     sameDayPublicAllowed: z.boolean().optional(),
+    // `null` : tout le catalogue. La FORME ; « jamais vide » et « connu » sont au domaine.
+    sameDayPublicSelection: z
+      .strictObject({
+        operationKeys: z.array(z.string().trim().min(1)).max(SAME_DAY_SELECTION_MAX),
+        skus: z.array(z.string().trim().min(1)).max(SAME_DAY_SELECTION_MAX),
+      })
+      .nullable()
+      .optional(),
     sameDayProAllowed: z.boolean().optional(),
     sameDayProOnline: z.boolean().optional(),
     sameDayProWithoutCredit: z.enum(SAME_DAY_PRO_WITHOUT_CREDIT).optional(),

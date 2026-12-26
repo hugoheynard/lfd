@@ -305,6 +305,16 @@ export class OrderRevising {
       );
     }
     await this.ensureAddedOnSale(order, content, author, options.decidedAt);
+    // Une journée inchangée ne rejuge que les AJOUTS : un article sorti de la
+    // sélection du jour même depuis la passation reste modifiable.
+    await this.plans.ensureArticlesOpen(
+      content.requestedDeliveryDate,
+      sameDayDoorOf(order.companyId, actor === "staff"),
+      options.decidedAt,
+      content.requestedDeliveryDate === order.serviceDay
+        ? addedSkus(order, content)
+        : content.lines.map((line) => line.sku),
+    );
     const parties: OrderParties = {
       companyId: order.companyId,
       placedByUserId: order.placedByUserId,
@@ -408,9 +418,11 @@ export class OrderRevising {
     if (author.kind === "staff") {
       return;
     }
-    const placed = new Set(order.lines.map((line) => line.sku));
-    const added = content.lines.map((line) => line.sku).filter((sku) => !placed.has(sku));
-    await this.intake.ensureWithinPublicOperation(order.companyId, added, decidedAt);
+    await this.intake.ensureWithinPublicOperation(
+      order.companyId,
+      addedSkus(order, content),
+      decidedAt,
+    );
   }
 
   /** La ligne offerte suit les articles qui y donnent droit ; sans elle, rien ne s'ajoute. */
@@ -667,4 +679,10 @@ function recomposedOf(
     return Order.reviseWithComplement(order, input, author.kind);
   }
   return Order.revise(order, input, author.kind);
+}
+
+/** Les articles que la révision ajoute, absents de la commande telle que passée. */
+function addedSkus(order: Pick<RevisableOrder, "lines">, content: OrderContent): readonly string[] {
+  const placed = new Set(order.lines.map((line) => line.sku));
+  return content.lines.map((line) => line.sku).filter((sku) => !placed.has(sku));
 }

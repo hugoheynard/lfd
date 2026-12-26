@@ -36,6 +36,18 @@ export interface DayNoticeInput {
    * panier suit la règle générale.
    */
   readonly cartLimits: readonly CartItemLimit[];
+  /**
+   * Les articles du panier qui ne se commandent pas pour aujourd'hui, quand
+   * sans eux aujourd'hui serait servi (`FulfillmentDayView.notToday`).
+   */
+  readonly notToday?: NotTodayItems;
+}
+
+/** Ce qui repousse le panier à partir de demain. */
+export interface NotTodayItems {
+  readonly names: readonly string[];
+  /** Le panier porte aussi un article qu'on peut avoir aujourd'hui. */
+  readonly mixed: boolean;
 }
 
 /** Un article du panier qui porte sa propre limite. */
@@ -52,6 +64,12 @@ export interface CartItemLimit {
 export type DayNotice =
   /** Le jour gardé n'est plus demandable : la limite est passée pendant la saisie. */
   | { readonly kind: 'slipped'; readonly held: string; readonly first: string }
+  /**
+   * Des articles du panier ne se commandent pas pour aujourd'hui. Dit quand
+   * aujourd'hui était choisi, ou quand rien ne l'est et que le reste du panier
+   * pouvait partir aujourd'hui ; jamais à qui a choisi un autre jour.
+   */
+  | { readonly kind: 'notToday'; readonly items: readonly string[]; readonly first: string }
   /** Le panier porte une opération : c'est elle qui repousse le jour, pas la limite. */
   | { readonly kind: 'operation'; readonly first: string }
   /**
@@ -100,6 +118,15 @@ export function decideDayNotice(input: DayNoticeInput): DayNotice {
   const { first, held } = input;
   if (first === null) {
     return null;
+  }
+  const today = instantToLocal(input.now).day;
+  const { notToday } = input;
+  if (
+    notToday !== undefined &&
+    notToday.names.length > 0 &&
+    (held === today || (held === null && notToday.mixed))
+  ) {
+    return { kind: 'notToday', items: notToday.names, first };
   }
   // Des jours `AAAA-MM-JJ` se comparent comme des chaînes.
   if (held !== null && held < first) {
@@ -275,8 +302,8 @@ export function limitHasPassed(orderUntil: string | null, now: Date): boolean {
 }
 
 /**
- * **Le jour retenu n'est plus possible** : la passation le refuserait
- * (`orders.cutoff.past`). Deux cas seulement — le jour choisi a glissé derrière
+ * **Le jour retenu n'est plus possible** : la passation le refuserait.
+ * Trois cas seulement — un article ne se commande pas pour aujourd'hui (`notToday`), le jour choisi a glissé derrière
  * l'heure limite (`slipped`), ou la limite PROPRE d'un article du panier est
  * passée pour ce jour choisi (`itemTooLate`). Sans choix (`held` à `null`), rien
  * n'est « plus possible » : il n'y a encore rien à corriger (2026-10-26).
@@ -285,7 +312,7 @@ export function dayNoLongerPossible(notice: DayNotice, held: string | null): boo
   if (notice === null || held === null) {
     return false;
   }
-  return notice.kind === 'slipped' || notice.kind === 'itemTooLate';
+  return notice.kind === 'slipped' || notice.kind === 'itemTooLate' || notice.kind === 'notToday';
 }
 
 /**

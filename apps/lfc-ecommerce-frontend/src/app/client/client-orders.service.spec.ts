@@ -384,6 +384,7 @@ describe('passer commande', () => {
   it.each([
     ['orders.shelf.stock_short', "« Croissant » n'est plus en vitrine à ce point aujourd'hui."],
     ['orders.shelf.no_pickup_left', "Le point n'a plus de créneau de retrait aujourd'hui."],
+    ['orders.same_day_article_closed', '« Croissant » ne se commande pas pour aujourd’hui.'],
     ['orders.same_day_closed', 'Les commandes pour le jour même ne sont pas ouvertes.'],
   ])('au refus %s : dit le message du serveur et relit les jours', async (code, message) => {
     const http = boot();

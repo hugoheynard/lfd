@@ -57,6 +57,7 @@ describe("OrderShelfTodaySites", () => {
       door: "public_online",
       siteIds: ["a", "b", "c"],
       cartSkus: ["VIE-001-1"],
+      openSkus: null,
     });
 
     expect([...selling]).toEqual(["a"]);
@@ -70,6 +71,7 @@ describe("OrderShelfTodaySites", () => {
       door: "public_online",
       siteIds: ["a"],
       cartSkus: ["VIE-001-1", "PAT-002-1"],
+      openSkus: null,
     });
 
     expect(selling.size).toBe(0);
@@ -83,9 +85,25 @@ describe("OrderShelfTodaySites", () => {
       door: "public_online",
       siteIds: ["a", "c"],
       cartSkus: [],
+      openSkus: null,
     });
 
     expect([...selling]).toEqual(["a"]);
+  });
+
+  it("sans panier : le stock d'un article hors sélection n'ouvre pas aujourd'hui", async () => {
+    const stock = new FixedShelfStock().set(TODAY, "a", croissants(1));
+    const ask = (openSkus: ReadonlySet<string>) =>
+      sitesWith(stock).sellingToday({
+        day: TODAY,
+        door: "public_online",
+        siteIds: ["a"],
+        cartSkus: [],
+        openSkus,
+      });
+
+    expect((await ask(new Set(["GAL-001-1"]))).size).toBe(0);
+    expect((await ask(new Set(["VIE-001-1"]))).size).toBe(1);
   });
 
   it("sans le stock reçu : le point réglé ainsi se propose, tant qu'il a un créneau", async () => {
@@ -94,6 +112,7 @@ describe("OrderShelfTodaySites", () => {
       door: "public_online",
       siteIds: ["a", "b", "c"],
       cartSkus: ["VIE-001-1"],
+      openSkus: null,
     });
 
     expect([...selling]).toEqual(["a"]);
@@ -107,6 +126,7 @@ describe("OrderShelfTodaySites", () => {
       door: "pro_online",
       siteIds: ["a"],
       cartSkus: [],
+      openSkus: null,
     });
 
     expect(selling.size).toBe(0);

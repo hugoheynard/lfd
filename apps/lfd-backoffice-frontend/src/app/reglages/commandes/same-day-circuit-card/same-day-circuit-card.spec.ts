@@ -8,6 +8,9 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { CatalogueService } from '../../../b2b/catalogue/catalogue.service';
+import { commerceOperation } from '../../../operations/commerce-operation.testing';
+import { CommerceOperationsService } from '../../../operations/commerce-operations.service';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { SameDayCircuitCard } from './same-day-circuit-card';
 
@@ -55,6 +58,25 @@ async function mount(
     providers: [
       { provide: OrderCutoffSettingsService, useValue: api },
       {
+        provide: CommerceOperationsService,
+        useValue: {
+          list: () =>
+            Promise.resolve([
+              commerceOperation({
+                key: 'galette-2027',
+                name: { fr: 'Galette des rois' },
+                state: 'open',
+              }),
+            ]),
+        },
+      },
+      {
+        provide: CatalogueService,
+        useValue: {
+          list: () => Promise.resolve([{ sku: 'PAI-001-1', name: 'Baguette', categoryId: 'pain' }]),
+        },
+      },
+      {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
       },
@@ -80,6 +102,7 @@ describe('SameDayCircuitCard', () => {
     expect(text).not.toContain('ne prennent pas encore effet');
     expect(fixture.componentInstance['draft']()).toEqual({
       sameDayPublicAllowed: false,
+      sameDayPublicSelection: null,
       sameDayProAllowed: false,
       sameDayProOnline: false,
       sameDayProWithoutCredit: 'refuse',
@@ -141,5 +164,80 @@ describe('SameDayCircuitCard', () => {
     const fixture = await mount(new FakeSettings(new Error('panne')));
 
     expect(element(fixture).textContent).toContain('Impossible de charger les réglages du jour J');
+  });
+});
+
+describe('SameDayCircuitCard — la sélection des particuliers', () => {
+  const OPEN = { ...DEFAULT_ORDER_CUTOFF_SETTINGS, sameDayPublicAllowed: true };
+  const READ: readonly StaffPermission[] = [
+    'lfc_order_settings:write',
+    'lfc_operations:read',
+    'lfc_catalog:read',
+  ];
+  const settle = async (fixture: ComponentFixture<SameDayCircuitCard>): Promise<void> => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  it('ne se propose que si les particuliers ont aujourd’hui', async () => {
+    const closed = await mount(new FakeSettings(DEFAULT_ORDER_CUTOFF_SETTINGS));
+    expect(element(closed).querySelector('[data-same-day-public-scope]')).toBeNull();
+    const open = await mount(new FakeSettings(OPEN));
+    expect(element(open).querySelector('[data-same-day-public-scope]')).not.toBeNull();
+    expect(element(open).querySelector('app-same-day-selection')).toBeNull();
+  });
+
+  it('vide, ne s’enregistre pas ; avec une opération et un article, n’envoie qu’elle', async () => {
+    const api = new FakeSettings(OPEN);
+    const fixture = await mount(api, READ);
+    const card = fixture.componentInstance;
+
+    card['setPublicScope']('selection');
+    await settle(fixture);
+    expect(card['canSave']()).toBe(false);
+    expect(element(fixture).querySelector('[data-same-day-selection-empty]')).not.toBeNull();
+
+    card['set']('sameDayPublicSelection', { operationKeys: ['galette-2027'], skus: ['PAI-001-1'] });
+    await settle(fixture);
+    const text = element(fixture).textContent ?? '';
+    expect(text).toContain('Galette des rois');
+    expect(text).toContain('Baguette');
+
+    await card['save']();
+    expect(api.patches).toEqual([
+      { sameDayPublicSelection: { operationKeys: ['galette-2027'], skus: ['PAI-001-1'] } },
+    ]);
+  });
+
+  it('retirer la dernière ligne vide la sélection sans revenir à tout', async () => {
+    const fixture = await mount(
+      new FakeSettings({
+        ...OPEN,
+        sameDayPublicSelection: { operationKeys: [], skus: ['PAI-001-1'] },
+      }),
+      READ,
+    );
+    await settle(fixture);
+    element(fixture)
+      .querySelector<HTMLButtonElement>('[data-same-day-products] .item button')
+      ?.click();
+    await settle(fixture);
+    expect(fixture.componentInstance['draft']()?.sameDayPublicSelection).toEqual({
+      operationKeys: [],
+      skus: [],
+    });
+    expect(fixture.componentInstance['canSave']()).toBe(false);
+  });
+
+  it('revient à tout le catalogue', async () => {
+    const api = new FakeSettings({
+      ...OPEN,
+      sameDayPublicSelection: { operationKeys: ['galette-2027'], skus: [] },
+    });
+    const fixture = await mount(api, READ);
+    fixture.componentInstance['setPublicScope']('everything');
+    await fixture.componentInstance['save']();
+    expect(api.patches).toEqual([{ sameDayPublicSelection: null }]);
   });
 });

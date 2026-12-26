@@ -455,23 +455,65 @@ Colonnes de `order_cutoff_settings` (migration `20261102200000_les_reglages_du_j
 carte `apps/lfd-backoffice-frontend/src/app/reglages/commandes/same-day-circuit-card/`,
 posée sur la page « Qui commande » (`reglages/commandes/ordering-grid-page/`) :
 
-| Colonne                       | Sens                                                                                           | Défaut   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
-| `same_day_public_allowed`     | les particuliers commandent pour aujourd'hui                                                   | `false`  |
-| `same_day_pro_allowed`        | les pros aussi — programmée par l'équipe sans l'option ; le « Retrait immédiat » ne le lit pas | `false`  |
-| `same_day_pro_online`         | un pro le fait aussi en ligne                                                                  | `false`  |
-| `same_day_pro_without_credit` | pro sans crédit au comptoir : `refuse` / `payment_link`                                        | `refuse` |
-| `shelf_hold_minutes`          | tenue du stock par un paiement en cours, bornée de 5 à 120                                     | 30       |
+| Colonne                                                  | Sens                                                                                           | Défaut   |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
+| `same_day_public_allowed`                                | les particuliers commandent pour aujourd'hui                                                   | `false`  |
+| `same_day_public_selection_only`                         | les particuliers en ligne ne commandent pour aujourd'hui que la sélection                      | `false`  |
+| `same_day_public_operation_keys`, `same_day_public_skus` | cette sélection : des opérations, des articles                                                 | vides    |
+| `same_day_pro_allowed`                                   | les pros aussi — programmée par l'équipe sans l'option ; le « Retrait immédiat » ne le lit pas | `false`  |
+| `same_day_pro_online`                                    | un pro le fait aussi en ligne                                                                  | `false`  |
+| `same_day_pro_without_credit`                            | pro sans crédit au comptoir : `refuse` / `payment_link`                                        | `refuse` |
+| `shelf_hold_minutes`                                     | tenue du stock par un paiement en cours, bornée de 5 à 120                                     | 30       |
 
 `same_day_allowed` est une **colonne morte** (tranché par Hugo le 2026-11-02) :
 elle reste en base, aucune décision ne la lit
 ([`reglages-generaux.md`](reglages-generaux.md) §1, §4).
+
+### La sélection du jour même des particuliers
+
+Décidé par Hugo le 2026-12-26. « Particuliers : commander pour aujourd'hui »
+vaut pour tout ce qu'ils peuvent commander, ou **seulement pour une sélection** :
+des opérations, des articles désignés un par un, ou les deux.
+
+- **Une opération choisie suit sa propre liste d'articles**, et n'ouvre
+  aujourd'hui que tant qu'elle prend des commandes et que c'est un de ses jours
+  de retrait. Finie, ses articles en sortent d'eux-mêmes, sauf ceux désignés un
+  par un.
+- **Hors sélection**, un article reste en vente à partir de demain. S'il est au
+  panier, toute la commande passe à demain, et la boutique nomme l'article.
+- **La vente en ligne sans le stock reçu** (⑧) ne vaut donc, pour aujourd'hui,
+  que pour la sélection.
+- **Les pros et l'équipe** ne la lisent pas.
+
+```mermaid
+flowchart LR
+  P["Panier d'un particulier, pour aujourd'hui"] --> O{"Jour même ouvert ?"}
+  O -- non --> D["À partir de demain"]
+  O -- oui --> S{"Tous les articles<br/>dans la sélection ?"}
+  S -- non --> D
+  S -- "oui, ou pas de sélection" --> R["Suite : plan, créneau, stock ou ⑧"]
+```
+
+Une seule réponse, `SameDayArticles.openTo`
+(`lafoliecoffee/order-cutoffs/application/same-day-articles.service.ts`), lue par :
+
+| Lecteur                                      | Ce qu'il en fait                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /fulfillment-days`                      | repousse la journée et rend `notToday`, les SKU en cause, seulement si aujourd'hui aurait été servi sans eux |
+| `GET /shelf-stock/today`                     | tait un article hors sélection ; sous ⑧ la réponse reste `null`, et c'est la journée qui repousse le panier  |
+| la passation (`OrderDrafting.ensureCircuit`) | refuse, que la commande soit fabriquée ou prise sur la vitrine                                               |
+| la révision par le client                    | juge les seuls articles ajoutés, ou tous si la journée devient aujourd'hui                                   |
+
+Une sélection vide est refusée, comme un ajout que les particuliers ne peuvent
+pas acheter (`KnownSameDaySelection`). Un article disparu depuis du catalogue
+n'empêche pas de modifier le reste.
 
 ### Refus nommés
 
 | Code                                  | Statut | Cas                                                                           |
 | ------------------------------------- | ------ | ----------------------------------------------------------------------------- |
 | `orders.same_day_closed`              | 409    | la clientèle n'a pas le jour même                                             |
+| `orders.same_day_article_closed`      | 409    | un article du particulier est hors de la sélection du jour même               |
 | `orders.shelf.no_pickup_left`         | 409    | plus de créneau aujourd'hui au point                                          |
 | `orders.shelf.stock_short`            | 409    | la vitrine ne couvre pas (passation ou hausse en révision)                    |
 | `orders.shelf.slot_past`              | 409    | le commercial pose un créneau déjà fini, ou une révision y déplace le retrait |
@@ -486,6 +528,7 @@ elle reste en base, aucune décision ne la lit
 
 Définis dans `lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts`,
 `shelf-order-errors.ts`, `same-day-order-closed.error.ts`,
+`same-day-article-closed.error.ts`,
 `lafoliecoffee/resupply/domain/resupply-receipt-errors.ts:183` et
 `lafoliecoffee/delivery-notes/domain/errors/delivery-note-errors.ts:219-234`.
 

@@ -29,6 +29,9 @@ export class PrismaOrderCutoffSettingsReader extends OrderCutoffSettingsReader {
         delayWarningDelayMinutes: true,
         lateToleranceMinutes: true,
         sameDayPublicAllowed: true,
+        sameDayPublicSelectionOnly: true,
+        sameDayPublicOperationKeys: true,
+        sameDayPublicSkus: true,
         sameDayProAllowed: true,
         sameDayProOnline: true,
         sameDayProWithoutCredit: true,
@@ -47,6 +50,9 @@ export class PrismaOrderCutoffSettingsReader extends OrderCutoffSettingsReader {
       delayWarningDelayMinutes: row.delayWarningDelayMinutes,
       lateToleranceMinutes: row.lateToleranceMinutes,
       sameDayPublicAllowed: row.sameDayPublicAllowed,
+      sameDayPublicSelection: row.sameDayPublicSelectionOnly
+        ? { operationKeys: row.sameDayPublicOperationKeys, skus: row.sameDayPublicSkus }
+        : null,
       sameDayProAllowed: row.sameDayProAllowed,
       sameDayProOnline: row.sameDayProOnline,
       sameDayProWithoutCredit: row.sameDayProWithoutCredit,

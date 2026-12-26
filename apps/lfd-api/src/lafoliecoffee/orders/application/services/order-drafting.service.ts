@@ -365,6 +365,8 @@ export class OrderDrafting {
    * son point la limitent à la place, et, saisie par le commercial, un
    * créneau qui n'est pas encore fini. Rend ce que la commande doit à son
    * retard : la dérogation à dépenser et son prix.
+   *
+   * Des deux côtés, d'abord : les articles ouverts aujourd'hui aux particuliers.
    */
   private async ensureCircuit(
     supply: OrderSupplyDecision,
@@ -374,6 +376,12 @@ export class OrderDrafting {
     policy: DraftPolicy,
     entryOrigin: OrderEntryOrigin | null,
   ): Promise<DeadlineAdmission> {
+    await this.plans.ensureArticlesOpen(
+      content.requestedDeliveryDate,
+      sameDayDoorOf(parties.companyId, parties.placedByStaffId !== null),
+      this.clock.now(),
+      content.lines.map((line) => line.sku),
+    );
     if (supply.supply === "planned") {
       return this.ensureNotTooLate(content, parties, policy);
     }

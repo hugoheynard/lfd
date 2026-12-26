@@ -343,3 +343,25 @@ describe('dayNoLongerPossible et offersDayChange', () => {
     expect(dayNoLongerPossible(null, D)).toBe(false);
   });
 });
+
+/** La sélection du jour même des particuliers (Hugo, 2026-12-26). */
+describe('decideDayNotice — un article qui ne se commande pas pour aujourd’hui', () => {
+  const notToday = { names: ['Croissant'], mixed: true };
+
+  it('aujourd’hui choisi : nomme l’article et retient le règlement', () => {
+    const notice = decideDayNotice(input({ held: TUESDAY, notToday }));
+    expect(notice).toEqual({ kind: 'notToday', items: ['Croissant'], first: WEDNESDAY });
+    expect(dayNoLongerPossible(notice, TUESDAY)).toBe(true);
+  });
+
+  it('rien de choisi : le dit d’un panier mixte seulement', () => {
+    expect(decideDayNotice(input({ held: null, notToday }))?.kind).toBe('notToday');
+    expect(
+      decideDayNotice(input({ held: null, notToday: { ...notToday, mixed: false } }))?.kind,
+    ).toBe('calm');
+  });
+
+  it('un autre jour choisi : n’en parle pas', () => {
+    expect(decideDayNotice(input({ held: WEDNESDAY, notToday }))?.kind).toBe('calm');
+  });
+});

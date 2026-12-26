@@ -57,7 +57,8 @@ export class OrderShelfTodaySites extends ShelfTodaySites {
       (line) => line.estimatedStock > 0,
     );
     if (question.cartSkus.length === 0) {
-      return left.length > 0;
+      const { openSkus } = question;
+      return left.some((line) => openSkus === null || openSkus.has(line.sku));
     }
     return question.cartSkus.every((sku) => left.some((line) => line.sku === sku));
   }

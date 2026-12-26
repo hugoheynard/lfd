@@ -347,6 +347,12 @@ export interface FulfillmentDayView {
    * porter sa propre limite, et la passation reste seule à refuser.
    */
   readonly orderUntil: string | null;
+  /**
+   * Les SKU du panier qui repoussent la journée : sans eux, aujourd'hui serait
+   * rendu. Présent seulement dans ce cas (la sélection du jour même des
+   * particuliers, `limites-de-commande/jour-meme-sur-stock.md`).
+   */
+  readonly notToday?: readonly string[];
 }
 
 /**

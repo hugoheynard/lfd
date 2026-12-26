@@ -299,6 +299,35 @@ describe("la passation sur stock (L4) — les refus", () => {
     expect(await croissantsLeft()).toBe(-2);
   });
 
+  it("sélection du jour même : l'article hors sélection repousse le panier et se refuse", async () => {
+    await openSameDay({ sameDayPublicSelection: { operationKeys: [], skus: [CROISSANT] } });
+    // Sans le stock reçu : seule la sélection peut encore repousser le pain.
+    await staff()
+      .put(`/admin/counter-settings/${siteId}`)
+      .send({ stockTracking: false, immediateWithoutStock: false, publicOnlineWithoutStock: true })
+      .expect(204);
+    const daysFor = async (skus: string) =>
+      jsonBody<readonly FulfillmentDayView[]>(
+        await ctx.http().get("/fulfillment-days").query({ skus }).expect(200),
+      ).find((entry) => entry.pickupAddressId === siteId);
+
+    expect((await daysFor(CROISSANT))?.date).toBe(day);
+    const mixed = await daysFor(`${CROISSANT},${BREAD}`);
+    expect(mixed?.date).not.toBe(day);
+    expect(mixed?.notToday).toEqual([BREAD]);
+
+    await placeShop([{ sku: CROISSANT, quantity: 1 }]);
+    await expect(
+      placeShop([
+        { sku: CROISSANT, quantity: 1 },
+        { sku: BREAD, quantity: 1 },
+      ]),
+    ).rejects.toMatchObject({ code: "orders.same_day_article_closed" });
+
+    await openSameDay({ sameDayPublicSelection: null });
+    expect((await daysFor(CROISSANT))?.date).toBe(day);
+  });
+
   it("plus de créneau aujourd'hui au point : refusé", async () => {
     clock.set(todayAt("18:30"));
 

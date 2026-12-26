@@ -1,4 +1,4 @@
-import type { SameDayProWithoutCredit } from "@lfd/backoffice-contracts";
+import type { SameDayProWithoutCredit, SameDayPublicSelection } from "@lfd/backoffice-contracts";
 
 import type { SameDayDoorSettings } from "../../../order-cutoffs/domain/same-day-doors.js";
 
@@ -11,6 +11,8 @@ import type { SameDayDoorSettings } from "../../../order-cutoffs/domain/same-day
 export interface SameDayCircuitSettings extends SameDayDoorSettings {
   readonly sameDayProWithoutCredit: SameDayProWithoutCredit;
   readonly shelfHoldMinutes: number;
+  /** Ce que les particuliers en ligne commandent pour aujourd'hui ; `null` : tout. */
+  readonly sameDayPublicSelection: SameDayPublicSelection | null;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface SameDayCircuitSettings extends SameDayDoorSettings {
  * `documentation/commandes/passation/plan-reglages-commandes.md` §8.3) n'est
  * plus lu — colonne morte, gardée en base.
  *
- * Port étroit (ISP) : la passation ne lit que ces cinq réglages.
+ * Port étroit (ISP) : la passation ne lit que ces réglages.
  */
 export abstract class SameDayOrderReader {
   abstract settings(): Promise<SameDayCircuitSettings>;

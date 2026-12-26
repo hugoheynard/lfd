@@ -43,6 +43,7 @@ function stateOf(state: OrderCutoffSettingsState): OrderCutoffSettingsState {
     delayWarningDelayMinutes: state.delayWarningDelayMinutes,
     lateToleranceMinutes: state.lateToleranceMinutes,
     sameDayPublicAllowed: state.sameDayPublicAllowed,
+    sameDayPublicSelection: state.sameDayPublicSelection ?? null,
     sameDayProAllowed: state.sameDayProAllowed,
     sameDayProOnline: state.sameDayProOnline,
     sameDayProWithoutCredit: state.sameDayProWithoutCredit,

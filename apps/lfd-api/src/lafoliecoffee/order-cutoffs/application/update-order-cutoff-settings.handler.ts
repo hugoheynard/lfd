@@ -9,6 +9,7 @@ import { OrderCutoffSettings } from "../domain/order-cutoff-settings.js";
 import { OrderCutoffSettingsUpdatedEvent } from "../domain/order-cutoff-settings.events.js";
 import { OrderCutoffSettingsReader } from "../domain/order-cutoff-settings.reader.js";
 import { OrderCutoffSettingsRepository } from "../domain/order-cutoff-settings.repository.js";
+import { KnownSameDaySelection } from "./known-same-day-selection.service.js";
 import { UpdateOrderCutoffSettingsCommand } from "./update-order-cutoff-settings.command.js";
 
 /**
@@ -32,6 +33,7 @@ export class UpdateOrderCutoffSettingsHandler implements ICommandHandler<
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
+    private readonly known: KnownSameDaySelection,
   ) {}
 
   async execute(command: UpdateOrderCutoffSettingsCommand): Promise<void> {
@@ -47,6 +49,10 @@ export class UpdateOrderCutoffSettingsHandler implements ICommandHandler<
       if (next.sameAs(previous)) {
         return;
       }
+      await this.known.ensureAdded(
+        next.sameDayPublicSelection,
+        previous.sameDayPublicSelection ?? null,
+      );
       await this.settings.put(next);
       await this.events.publishTraced(new OrderCutoffSettingsUpdatedEvent(next, previous));
     });

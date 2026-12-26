@@ -2,6 +2,7 @@ import { isOrderable } from "../../../catalog/domain/orderable.js";
 import type { ShelfStockTodayAnswer } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { Clock } from "../../../../platform/time/clock.js";
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
 import { anonymousViewer, type CatalogViewer } from "../../../catalog/domain/catalog-viewer.js";
 import { ProductCatalogReader } from "../../../catalog/domain/ports/product-catalog.reader.js";
@@ -25,8 +26,12 @@ import { GetShelfStockTodayQuery, type ShelfStockCaller } from "./get-shelf-stoc
  *    CET appelant (`servedToViewer` : sur mesure non attribué et réservés à
  *    d'autres absents) et à leur unité de vente.
  *
+ * Un article hors de la sélection du jour même des particuliers est absent,
+ * comme un article épuisé.
+ *
  * Un point qui vend à cette porte sans le stock reçu rend `null` : rien ne
- * borne les quantités, comme à la passation.
+ * borne les quantités, comme à la passation. Un article hors sélection n'y est
+ * donc pas dit ici : c'est `/fulfillment-days` qui repousse le panier.
  *
  * Chaque refus rend une liste VIDE plutôt qu'une erreur : la boutique lit
  * la vitrine, elle n'y passe pas commande. La porte vient de la société,
@@ -44,6 +49,7 @@ export class GetShelfStockTodayHandler implements IQueryHandler<
     private readonly stock: DayShelfStock,
     private readonly catalog: ProductCatalogReader,
     private readonly viewers: CatalogViewers,
+    private readonly clock: Clock,
   ) {}
 
   async execute(query: GetShelfStockTodayQuery): Promise<ShelfStockTodayAnswer> {
@@ -56,11 +62,17 @@ export class GetShelfStockTodayHandler implements IQueryHandler<
     if (refusal !== null) {
       return [];
     }
+    const open = await this.plans.articlesOpenTo(door, this.clock.now());
+    if (open?.size === 0) {
+      return [];
+    }
     if (await this.circuit.sellsWithoutStock(door, query.pickupAddressId)) {
       return null;
     }
     const stock = await this.stock.at(query.pickupAddressId, today);
-    const skus = stock.filter((line) => line.estimatedStock > 0).map((line) => line.sku);
+    const skus = stock
+      .filter((line) => line.estimatedStock > 0 && (open === null || open.has(line.sku)))
+      .map((line) => line.sku);
     if (skus.length === 0) {
       return [];
     }

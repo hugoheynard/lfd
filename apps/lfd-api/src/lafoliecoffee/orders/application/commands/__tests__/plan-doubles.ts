@@ -9,6 +9,7 @@ import {
   type SameDayCircuitSettings,
   SameDayOrderReader,
 } from "../../../domain/ports/same-day-order.reader.js";
+import { sameDayArticlesOver } from "../../../../order-cutoffs/application/__tests__/same-day-articles-doubles.js";
 import { OrderPlanGate } from "../../services/order-plan-gate.service.js";
 
 /**
@@ -66,6 +67,7 @@ export class FixedSameDay extends SameDayOrderReader {
       sameDayProOnline: all,
       sameDayProWithoutCredit: "refuse",
       shelfHoldMinutes: 30,
+      sameDayPublicSelection: null,
       ...(typeof value === "boolean" ? {} : value),
     };
   }
@@ -88,7 +90,13 @@ export function gateOf(
   desk: PlanAdmissionDesk = new RecordingAdmissionDesk(),
   sameDayAllowed = false,
 ): OrderPlanGate {
-  return new OrderPlanGate(plans, desk, new FixedSameDay(sameDayAllowed), new FixedClock(GATE_NOW));
+  return new OrderPlanGate(
+    plans,
+    desk,
+    new FixedSameDay(sameDayAllowed),
+    new FixedClock(GATE_NOW),
+    sameDayArticlesOver(),
+  );
 }
 
 /** Aucune journée arrêtée : la porte du plan laisse tout passer. */

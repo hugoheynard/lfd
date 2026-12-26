@@ -15,6 +15,7 @@ import {
   dayNoLongerPossible,
   decideDayNotice,
   type DayNotice,
+  type NotTodayItems,
   limitHasPassed,
   offersDayChange,
 } from './service-day-notice.rules';
@@ -78,6 +79,19 @@ export class ServiceDayNotice {
       );
   });
 
+  /** Ce que le serveur dit repousser le panier, nommé comme la boutique le montre. */
+  private readonly notToday = computed<NotTodayItems>(() => {
+    const skus = this.points.dayFor(this.point())?.notToday ?? [];
+    const quantities = this.cart.quantities();
+    const items = this.catalogue
+      .items()
+      .filter((item) => (quantities[item.sku] ?? 0) > 0 && !isLocked(item));
+    return {
+      names: items.filter((item) => skus.includes(item.sku)).map((item) => item.name),
+      mixed: items.some((item) => !skus.includes(item.sku)),
+    };
+  });
+
   private readonly decision = computed<DayNotice>(() => {
     const service = this.order.choice();
     const now = this.clock.now();
@@ -90,6 +104,7 @@ export class ServiceDayNotice {
       firstOrderUntil: day?.orderUntil ?? null,
       byOperation: this.points.daysScopedToCart(),
       cartLimits: this.cartLimits(),
+      notToday: this.notToday(),
     });
   });
 
@@ -144,6 +159,11 @@ export class ServiceDayNotice {
     switch (notice.kind) {
       case 'slipped':
         return fill(copy.slipped, { day: day(notice.held), next: day(notice.first) });
+      case 'notToday':
+        return fill(notice.items.length === 1 ? copy.itemNotToday : copy.itemsNotToday, {
+          items: notice.items.map((name) => `« ${name} »`).join(', '),
+          next: day(notice.first),
+        });
       case 'operation':
         return fill(copy.operationPickupFrom, { day: day(notice.first) });
       case 'countdown':

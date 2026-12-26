@@ -103,6 +103,14 @@ function circuitChanges(fact: PhraseFact): string[] {
       said.push(switched.after ? on : off);
     }
   }
+  const selection = selectionChange(fact);
+  if (selection !== null && selection.before !== selection.after) {
+    said.push(
+      selection.after === null
+        ? 'a rouvert aux particuliers tout le catalogue pour aujourd’hui'
+        : `a limité ce que les particuliers commandent pour aujourd’hui à ${selection.after}`,
+    );
+  }
   const credit = stringChange(fact, 'sameDayProWithoutCredit');
   const creditSaid = credit === null ? undefined : WITHOUT_CREDIT[credit.after];
   if (credit !== null && credit.before !== credit.after && creditSaid !== undefined) {
@@ -113,6 +121,26 @@ function circuitChanges(fact: PhraseFact): string[] {
     said.push(`a réglé à ${String(hold.after)} min la tenue du stock par un paiement en cours`);
   }
   return said;
+}
+
+/** La sélection du jour même, en clés ; `null` : tout le catalogue. */
+function selectionWords(value: unknown): string | null {
+  const selection = recordOf(value);
+  const named = ['operationKeys', 'skus'].flatMap((key) => {
+    const list = selection?.[key];
+    return Array.isArray(list) ? list.filter((item) => typeof item === 'string') : [];
+  });
+  return named.length === 0 ? null : named.map((name) => `« ${name} »`).join(', ');
+}
+
+/** L'avant et l'après de la sélection, ou `null` (ligne d'avant le 2026-12-26). */
+function selectionChange(fact: PhraseFact): { before: string | null; after: string | null } | null {
+  return fact.payload['sameDayPublicSelection'] === undefined
+    ? null
+    : {
+        before: selectionWords(recordOf(fact.payload['previous'])?.['sameDayPublicSelection']),
+        after: selectionWords(fact.payload['sameDayPublicSelection']),
+      };
 }
 
 /** L'avant et l'après d'une clé texte, ou `null` si la charge ne les porte pas. */
@@ -128,7 +156,8 @@ function circuitKeys(fact: PhraseFact): string[] {
   const credit =
     stringChange(fact, 'sameDayProWithoutCredit') === null ? [] : ['sameDayProWithoutCredit'];
   const hold = minutesChange(fact, 'shelfHoldMinutes') === null ? [] : ['shelfHoldMinutes'];
-  return [...switches, ...credit, ...hold];
+  const selection = selectionChange(fact) === null ? [] : ['sameDayPublicSelection'];
+  return [...switches, ...selection, ...credit, ...hold];
 }
 
 /** Les délais des deux relances d'un retrait en retard (2026-10-25), et le nom de leur geste. */

@@ -267,6 +267,22 @@ describe("orderingGridOf — un réglage non lu ne se dit jamais fermé", () => 
     }
   });
 
+  it("la sélection du jour même restreint les particuliers en ligne, eux seuls", () => {
+    const limited = grid({
+      sameDay: {
+        sameDayPublicAllowed: true,
+        sameDayProAllowed: true,
+        sameDayProOnline: true,
+        sameDayPublicSelection: { operationKeys: ["galette"], skus: [] },
+      },
+    });
+    const kinds = (column: "particular_online" | "pro_online") =>
+      limited.today_shelf[column].reasons.map((reason) => reason.kind);
+    expect(kinds("particular_online")).toContain("same_day_selection");
+    expect(kinds("pro_online")).not.toContain("same_day_selection");
+    expect(limited.today_made.particular_online.state).toBe("conditional");
+  });
+
   it("le jour même non lu rend « non lu » à la commande du jour, pas à la vitrine de l'équipe", () => {
     const unread = grid({ sameDay: null });
 

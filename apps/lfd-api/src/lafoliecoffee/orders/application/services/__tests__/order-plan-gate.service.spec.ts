@@ -7,6 +7,8 @@ import {
   gateOf,
   RecordingAdmissionDesk,
 } from "../../commands/__tests__/plan-doubles.js";
+import { sameDayArticlesOver } from "../../../../order-cutoffs/application/__tests__/same-day-articles-doubles.js";
+import { catalogItem } from "../../../../catalog/application/__tests__/sale-operations-doubles.js";
 import { OrderPlanGate } from "../order-plan-gate.service.js";
 
 /**
@@ -92,6 +94,7 @@ describe("OrderPlanGate — le jour même, par clientèle (L4)", () => {
       new RecordingAdmissionDesk(),
       sameDay,
       new FixedClock(GATE_NOW),
+      sameDayArticlesOver([], [catalogItem("VIE-001", { name: "Croissant" })]),
     );
   }
 
@@ -114,6 +117,25 @@ describe("OrderPlanGate — le jour même, par clientèle (L4)", () => {
     await expect(gate.ensureNotTooSoon(TODAY, "pro_online", GATE_NOW)).rejects.toBeInstanceOf(
       SameDayOrderClosedError,
     );
+  });
+
+  it("sélection : refuse l'article qui n'en est pas, pour aujourd'hui et en ligne seulement", async () => {
+    const gate = gateWith(
+      new FixedSameDay({
+        sameDayPublicAllowed: true,
+        sameDayPublicSelection: { operationKeys: [], skus: ["GAL-001-1"] },
+      }),
+    );
+    const ask = (day: string, door: "public_online" | "counter", skus: readonly string[]) =>
+      gate.ensureArticlesOpen(day, door, GATE_NOW, skus);
+
+    await expect(ask(TODAY, "public_online", ["GAL-001-1", "VIE-001-1"])).rejects.toMatchObject({
+      code: "orders.same_day_article_closed",
+      articles: ["Croissant"],
+    });
+    await expect(ask(TODAY, "public_online", ["GAL-001-1"])).resolves.toBeUndefined();
+    await expect(ask("2026-01-02", "public_online", ["VIE-001-1"])).resolves.toBeUndefined();
+    await expect(ask(TODAY, "counter", ["VIE-001-1"])).resolves.toBeUndefined();
   });
 
   it("dit aujourd'hui à l'heure de Paris du serveur", () => {

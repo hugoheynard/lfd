@@ -1,5 +1,6 @@
 import {
   type SameDayProWithoutCredit,
+  type SameDayPublicSelection,
   SHELF_HOLD_MINUTES_MAX,
   SHELF_HOLD_MINUTES_MIN,
 } from "@lfd/backoffice-contracts";
@@ -9,6 +10,7 @@ import {
   InvalidLateToleranceError,
   InvalidNudgeDelayError,
   InvalidResupplyCutoffTimeError,
+  EmptySameDaySelectionError,
   InvalidShelfHoldMinutesError,
 } from "./order-cutoff-errors.js";
 
@@ -49,6 +51,7 @@ export class OrderCutoffSettings implements OrderCutoffSettingsState {
   readonly delayWarningDelayMinutes: number;
   readonly lateToleranceMinutes: number;
   readonly sameDayPublicAllowed: boolean;
+  readonly sameDayPublicSelection: SameDayPublicSelection | null;
   readonly sameDayProAllowed: boolean;
   readonly sameDayProOnline: boolean;
   readonly sameDayProWithoutCredit: SameDayProWithoutCredit;
@@ -65,6 +68,7 @@ export class OrderCutoffSettings implements OrderCutoffSettingsState {
     this.delayWarningDelayMinutes = state.delayWarningDelayMinutes;
     this.lateToleranceMinutes = state.lateToleranceMinutes;
     this.sameDayPublicAllowed = state.sameDayPublicAllowed;
+    this.sameDayPublicSelection = state.sameDayPublicSelection ?? null;
     this.sameDayProAllowed = state.sameDayProAllowed;
     this.sameDayProOnline = state.sameDayProOnline;
     this.sameDayProWithoutCredit = state.sameDayProWithoutCredit;
@@ -79,6 +83,7 @@ export class OrderCutoffSettings implements OrderCutoffSettingsState {
    * @throws {InvalidResupplyCutoffTimeError} l'heure du réassort n'existe pas.
    * @throws {InvalidNudgeDelayError} un délai de relance n'est pas un entier ≥ 0.
    * @throws {InvalidLateToleranceError} la tolérance de retard n'est pas un entier ≥ 0.
+   * @throws {EmptySameDaySelectionError} une sélection du jour même sans rien.
    * @throws {InvalidShelfHoldMinutesError} la tenue du stock sort de ses bornes.
    */
   static pose(input: {
@@ -105,6 +110,10 @@ export class OrderCutoffSettings implements OrderCutoffSettingsState {
         patch.lateToleranceMinutes ?? current.lateToleranceMinutes,
       ),
       sameDayPublicAllowed: patch.sameDayPublicAllowed ?? current.sameDayPublicAllowed,
+      sameDayPublicSelection:
+        patch.sameDayPublicSelection === undefined
+          ? (current.sameDayPublicSelection ?? null)
+          : sameDaySelection(patch.sameDayPublicSelection),
       sameDayProAllowed: patch.sameDayProAllowed ?? current.sameDayProAllowed,
       sameDayProOnline: patch.sameDayProOnline ?? current.sameDayProOnline,
       sameDayProWithoutCredit: patch.sameDayProWithoutCredit ?? current.sameDayProWithoutCredit,
@@ -115,7 +124,10 @@ export class OrderCutoffSettings implements OrderCutoffSettingsState {
 
   /** Le geste ne change rien à l'état courant. */
   sameAs(current: OrderCutoffSettingsState): boolean {
-    return STATE_KEYS.every((key) => this[key] === current[key]);
+    return (
+      STATE_KEYS.every((key) => this[key] === current[key]) &&
+      sameSelection(this.sameDayPublicSelection, current.sameDayPublicSelection ?? null)
+    );
   }
 }
 
@@ -140,6 +152,8 @@ export interface OrderCutoffSettingsState {
    * paiement en cours. Rien ne les lit avant le lot L4.
    */
   readonly sameDayPublicAllowed: boolean;
+  /** Ce que les particuliers commandent pour aujourd'hui ; `null` ou absente : tout. */
+  readonly sameDayPublicSelection?: SameDayPublicSelection | null;
   readonly sameDayProAllowed: boolean;
   readonly sameDayProOnline: boolean;
   readonly sameDayProWithoutCredit: SameDayProWithoutCredit;
@@ -164,6 +178,37 @@ const STATE_KEYS = [
   "sameDayProWithoutCredit",
   "shelfHoldMinutes",
 ] as const satisfies readonly (keyof OrderCutoffSettingsState)[];
+
+/**
+ * La sélection posée : sans doublon, triée, jamais vide. Vide, elle fermerait
+ * le jour même sans que l'interrupteur le dise.
+ */
+function sameDaySelection(selection: SameDayPublicSelection | null): SameDayPublicSelection | null {
+  if (selection === null) {
+    return null;
+  }
+  const operationKeys = [...new Set(selection.operationKeys)].sort();
+  const skus = [...new Set(selection.skus)].sort();
+  if (operationKeys.length === 0 && skus.length === 0) {
+    throw new EmptySameDaySelectionError();
+  }
+  return { operationKeys, skus };
+}
+
+function sameSelection(
+  a: SameDayPublicSelection | null,
+  b: SameDayPublicSelection | null,
+): boolean {
+  if (a === null || b === null) {
+    return a === b;
+  }
+  return sameList(a.operationKeys, b.operationKeys) && sameList(a.skus, b.skus);
+}
+
+/** Le même ensemble : une sélection n'a pas d'ordre. */
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value) => b.includes(value));
+}
 
 /** La tenue du stock : un nombre entier de minutes, dans ses bornes (lot L3). */
 function shelfHold(minutes: number): number {

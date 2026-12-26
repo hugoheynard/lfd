@@ -266,17 +266,21 @@ const KEY_REUSED = 'orders.idempotency.reused';
 
 /**
  * Les refus du circuit du jour J (`orders.shelf.*` : plus de créneau, reste
- * insuffisant ; `orders.same_day_closed` : clientèle fermée) — codes de
+ * insuffisant ; `orders.same_day_closed` : clientèle fermée ;
+ * `orders.same_day_article_closed` : article hors de la sélection du jour) — codes de
  * `apps/lfd-api/src/lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts` et
  * `same-day-order-closed.error.ts`, qu'aucun sous-chemin sans zod de
  * `@lfd/contracts` n'exporte (vérifié le 2026-11-02). Leurs messages sont
  * écrits pour le client et se montrent tels quels.
  */
 const SHELF_REFUSAL_PREFIX = 'orders.shelf.';
-const SAME_DAY_CLOSED = 'orders.same_day_closed';
+const SAME_DAY_REFUSALS: readonly (string | null)[] = [
+  'orders.same_day_closed',
+  'orders.same_day_article_closed',
+];
 
 function isShelfRefusal(code: string | null): boolean {
-  return code === SAME_DAY_CLOSED || code?.startsWith(SHELF_REFUSAL_PREFIX) === true;
+  return SAME_DAY_REFUSALS.includes(code) || code?.startsWith(SHELF_REFUSAL_PREFIX) === true;
 }
 
 function parseOrders(raw: unknown): readonly PlacedOrder[] | null {

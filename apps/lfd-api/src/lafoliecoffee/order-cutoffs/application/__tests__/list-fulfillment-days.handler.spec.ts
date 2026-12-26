@@ -52,6 +52,7 @@ class FixedShelfSites extends ShelfTodaySites {
     return Promise.resolve(new Set(this.selling.filter((id) => question.siteIds.includes(id))));
   }
 }
+import { sameDayArticlesOver } from "./same-day-articles-doubles.js";
 import { ListFulfillmentDaysHandler } from "../list-fulfillment-days.handler.js";
 import { anonymousCaller, ListFulfillmentDaysQuery } from "../list-fulfillment-days.query.js";
 
@@ -148,6 +149,7 @@ function handler(
     // Le jour même OUVERT par défaut ici : ces cas parlent d'autre chose.
     new SameDay(over.sameDayAllowed ?? true),
     over.shelf ?? new FixedShelfSites(),
+    sameDayArticlesOver(operations),
   );
 }
 
@@ -326,7 +328,13 @@ describe("ListFulfillmentDaysHandler — aujourd'hui sur la vitrine (L4)", () =>
       { pickupAddressId: "labo", date: TOMORROW, orderUntil: null },
     ]);
     expect(shelf.asked).toEqual([
-      { day: TODAY, door: "public_online", siteIds: ["village", "labo"], cartSkus: ["VIE-001-1"] },
+      {
+        day: TODAY,
+        door: "public_online",
+        siteIds: ["village", "labo"],
+        cartSkus: ["VIE-001-1"],
+        openSkus: null,
+      },
     ]);
   });
 
@@ -408,5 +416,79 @@ describe("ListFulfillmentDaysHandler — aujourd'hui sur la vitrine (L4)", () =>
 
     expect(days.map((day) => day.date)).toEqual([TOMORROW, TODAY]);
     expect(shelf.asked.map((question) => question.door)).toEqual(["pro_online"]);
+  });
+});
+
+/**
+ * La sélection du jour même des particuliers (Hugo, 2026-12-26). `NOW` : le
+ * 1er décembre, 11 h à Paris ; aucun plan arrêté.
+ */
+describe("ListFulfillmentDaysHandler — la sélection du jour même", () => {
+  const TODAY = "2026-12-01";
+  const TOMORROW = "2026-12-02";
+  const GALETTE: SellableOperation = {
+    ...NOEL,
+    key: "galette",
+    pickupFrom: TODAY,
+    pickupUntil: "2026-12-10",
+    skus: ["GAL-001-1"],
+  };
+  const only = (over: Partial<OrderCutoffSettingsView> = {}) => ({
+    sameDayPublicAllowed: true,
+    sameDayProAllowed: true,
+    sameDayProOnline: true,
+    sameDayPublicSelection: { operationKeys: ["galette"], skus: ["PAI-001-1"] },
+    ...over,
+  });
+  const read = (skus: readonly string[], audience: "public" | "pro" = "public", op = GALETTE) =>
+    handler([op], { sameDayAllowed: only() }).execute(
+      new ListFulfillmentDaysQuery(skus, anonymousCaller(audience)),
+    );
+
+  it("l'article de l'opération et l'article désigné ont aujourd'hui", async () => {
+    expect(await read(["GAL-001-1", "PAI-001-1"])).toEqual([
+      { pickupAddressId: null, date: TODAY, orderUntil: null },
+    ]);
+  });
+
+  it("un article hors sélection repousse tout le panier, et se nomme", async () => {
+    expect(await read(["GAL-001-1", "VIE-001-1"])).toEqual([
+      { pickupAddressId: null, date: TOMORROW, orderUntil: null, notToday: ["VIE-001-1"] },
+    ]);
+  });
+
+  it("ne borne pas un pro", async () => {
+    expect((await read(["VIE-001-1"], "pro"))[0]?.date).toBe(TODAY);
+  });
+
+  it("une opération close n'ouvre plus aujourd'hui à ses articles", async () => {
+    const closed = { ...GALETTE, orderUntil: new Date(NOW.getTime() - 1) };
+    expect((await read(["GAL-001-1"], "public", closed))[0]).toMatchObject({
+      date: TOMORROW,
+      notToday: ["GAL-001-1"],
+    });
+  });
+
+  it("une sélection dont plus rien ne se vend ferme aujourd'hui, même sans panier", async () => {
+    const days = await handler([], {
+      sameDayAllowed: only({ sameDayPublicSelection: { operationKeys: ["galette"], skus: [] } }),
+    }).execute(new ListFulfillmentDaysQuery([], anonymousCaller("public")));
+    expect(days).toEqual([{ pickupAddressId: null, date: TOMORROW, orderUntil: null }]);
+  });
+
+  it("sur la vitrine : le point repousse aussi, et nomme l'article", async () => {
+    const point = { id: "site_1" } as PickupAddressView;
+    const shelf = new FixedShelfSites(["site_1"]);
+    const days = await handler([GALETTE], {
+      sameDayAllowed: only(),
+      points: [point],
+      shelf,
+      plans: new FixedClosedPlans([TODAY]),
+    }).execute(new ListFulfillmentDaysQuery(["VIE-001-1"], anonymousCaller("public")));
+    // La livraison n'aurait pas eu aujourd'hui : rien à expliquer.
+    expect(days).toEqual([
+      { pickupAddressId: null, date: TOMORROW, orderUntil: null },
+      { pickupAddressId: "site_1", date: TOMORROW, orderUntil: null, notToday: ["VIE-001-1"] },
+    ]);
   });
 });

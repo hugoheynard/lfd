@@ -19,6 +19,15 @@ import type { OrderCutoffSettings } from "../../domain/order-cutoff-settings.js"
 import { OrderCutoffSettingsReader } from "../../domain/order-cutoff-settings.reader.js";
 import { OrderCutoffSettingsRepository } from "../../domain/order-cutoff-settings.repository.js";
 import { GetOrderCutoffSettingsHandler } from "../get-order-cutoff-settings.handler.js";
+import {
+  catalogItem,
+  DefaultsCatalog,
+} from "../../../catalog/application/__tests__/sale-operations-doubles.js";
+import {
+  type ReceivedOperation,
+  ReceivedOperationsReader,
+} from "../../../catalog/domain/ports/received-operations.reader.js";
+import { KnownSameDaySelection } from "../known-same-day-selection.service.js";
 import { UpdateOrderCutoffSettingsCommand } from "../update-order-cutoff-settings.command.js";
 import { UpdateOrderCutoffSettingsHandler } from "../update-order-cutoff-settings.handler.js";
 
@@ -62,11 +71,44 @@ const SAME_DAY_OPEN: OrderCutoffSettingsView = {
 /** Les réglages du circuit du jour J (lot L3), tels qu'une ligne neuve les porte. */
 const JOUR_J_CLOSED = {
   sameDayPublicAllowed: false,
+  sameDayPublicSelection: null,
   sameDayProAllowed: false,
   sameDayProOnline: false,
   sameDayProWithoutCredit: "refuse",
   shelfHoldMinutes: 30,
 } as const;
+
+/** Au catalogue des particuliers : l'opération « galette » et le pain. */
+function knownSelection(): KnownSameDaySelection {
+  class Received extends ReceivedOperationsReader {
+    list(): Promise<readonly ReceivedOperation[]> {
+      const of = (key: string, audience: "public" | "pro", withdrawnAt: Date | null = null) => ({
+        received: {
+          key,
+          name: { fr: key },
+          lede: null,
+          image: null,
+          announceFrom: AT,
+          orderFrom: null,
+          orderUntil: null,
+          pickupFrom: "2026-12-20",
+          pickupUntil: null,
+          audience,
+          skus: [],
+          receivedAt: AT,
+        },
+        withdrawnAt,
+        hidden: false,
+      });
+      return Promise.resolve([
+        of("galette", "public"),
+        of("salon-pro", "pro"),
+        of("noel", "public", AT),
+      ]);
+    }
+  }
+  return new KnownSameDaySelection(new Received(), new DefaultsCatalog([catalogItem("PAI-001")]));
+}
 
 function handler(
   current: OrderCutoffSettingsView,
@@ -81,6 +123,7 @@ function handler(
     new FixedClock(AT),
     events,
     new DirectUnitOfWork(),
+    knownSelection(),
   );
 }
 
@@ -342,5 +385,68 @@ describe("GetOrderCutoffSettingsHandler", () => {
     await expect(
       new GetOrderCutoffSettingsHandler(new Current(DEFAULT_ORDER_CUTOFF_SETTINGS)).execute(),
     ).resolves.toEqual(DEFAULT_ORDER_CUTOFF_SETTINGS);
+  });
+});
+
+describe("UpdateOrderCutoffSettingsHandler — la sélection du jour même", () => {
+  const pose = async (
+    sameDayPublicSelection: { operationKeys: string[]; skus: string[] } | null,
+    current: OrderCutoffSettingsView = SAME_DAY_OPEN,
+  ) => {
+    const written = new Written();
+    const events = new RecordingPublisher();
+    await handler(current, written, events).execute(
+      new UpdateOrderCutoffSettingsCommand({ sameDayPublicSelection }, "staff_agent"),
+    );
+    return { written, events };
+  };
+
+  it("la pose sans doublon, et la journalise avec l'ancienne", async () => {
+    const { written, events } = await pose({
+      operationKeys: ["galette", "galette"],
+      skus: ["PAI-001-1"],
+    });
+    const selection = { operationKeys: ["galette"], skus: ["PAI-001-1"] };
+    expect(written.puts[0]?.sameDayPublicSelection).toEqual(selection);
+    expect(events.traced[0]?.journalFact().payload).toMatchObject({
+      sameDayPublicSelection: selection,
+      previous: { sameDayPublicSelection: null },
+    });
+  });
+
+  it("refuse une sélection vide", async () => {
+    await expect(pose({ operationKeys: [], skus: [] })).rejects.toMatchObject({
+      code: "order_cutoff_settings.empty_same_day_selection",
+    });
+  });
+
+  it.each([
+    ["inconnue", { operationKeys: ["paques"], skus: [] }],
+    ["réservée aux pros", { operationKeys: ["salon-pro"], skus: [] }],
+    ["archivée", { operationKeys: ["noel"], skus: [] }],
+    ["un article hors catalogue", { operationKeys: [], skus: ["XXX-001-1"] }],
+  ])("refuse un ajout que les particuliers n'achètent pas : %s", async (_, selection) => {
+    await expect(pose(selection)).rejects.toMatchObject({
+      code: "order_cutoff_settings.unknown_same_day_selection",
+    });
+  });
+
+  it("un article disparu du catalogue ne bloque pas le reste, et l'ordre ne compte pas", async () => {
+    const current = {
+      ...SAME_DAY_OPEN,
+      sameDayPublicSelection: { operationKeys: ["noel"], skus: ["XXX-001-1"] },
+    };
+    const kept = await pose({ operationKeys: ["noel", "galette"], skus: ["XXX-001-1"] }, current);
+    expect(kept.written.puts).toHaveLength(1);
+    const same = await pose({ operationKeys: ["noel"], skus: ["XXX-001-1"] }, current);
+    expect(same.written.puts).toHaveLength(0);
+  });
+
+  it("revient à tout le catalogue", async () => {
+    const { written } = await pose(null, {
+      ...SAME_DAY_OPEN,
+      sameDayPublicSelection: { operationKeys: ["galette"], skus: [] },
+    });
+    expect(written.puts[0]?.sameDayPublicSelection).toBeNull();
   });
 });

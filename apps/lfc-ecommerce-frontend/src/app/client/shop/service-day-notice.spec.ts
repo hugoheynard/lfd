@@ -218,3 +218,37 @@ describe('ServiceDayNotice — l’heure limite annoncée', () => {
     expect(notice.message()).toBeNull();
   });
 });
+
+describe('ServiceDayNotice — un article hors de la sélection du jour même', () => {
+  it('le nomme, avec le jour possible, et retient le règlement', () => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const [item] = TEST_CATALOGUE.items;
+    if (item === undefined) {
+      throw new Error('Le catalogue de test est vide.');
+    }
+    TestBed.inject(ShopCatalogue).receive(TEST_CATALOGUE);
+    TestBed.inject(CartStore).setQuantity(item.sku, 1);
+    TestBed.inject(ServicePoints).receive(
+      [],
+      [],
+      [
+        {
+          pickupAddressId: null,
+          date: addDays(TODAY, 1),
+          orderUntil: null,
+          notToday: [item.sku],
+        },
+      ],
+    );
+    TestBed.inject(OrderContextStore).choice.set(delivery(TODAY));
+    const notice = TestBed.inject(ServiceDayNotice);
+
+    expect(notice.message()).toContain(`« ${item.name} » ne se commande pas pour aujourd’hui`);
+    expect(notice.message()).toContain('demain');
+    expect(notice.dayUnavailable()).toBe(true);
+  });
+});

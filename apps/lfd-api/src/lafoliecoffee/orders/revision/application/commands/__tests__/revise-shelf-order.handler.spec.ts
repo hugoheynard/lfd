@@ -21,6 +21,7 @@ import {
   siteDay,
 } from "../../../../application/services/__tests__/shelf-circuit-doubles.js";
 import { revisionBlockReasonOf } from "../../../domain/services/order-revisability.js";
+import { sameDayArticlesOver } from "../../../../../order-cutoffs/application/__tests__/same-day-articles-doubles.js";
 import { OrderPlanGate } from "../../../../application/services/order-plan-gate.service.js";
 import type { ReviseOrderCommand } from "../revise-order.command.js";
 import type { SeenRevision } from "./revision-seen.js";
@@ -75,6 +76,7 @@ function shelfMount(scene: ShelfScene = {}) {
     admission,
     new FixedSameDay(scene.sameDay ?? true),
     new FixedClock(now),
+    sameDayArticlesOver(),
   );
   const lock = new RecordingShelfStockLock();
   const stock = new FixedShelfStock().set(DAY, LABO_POINT.id, [

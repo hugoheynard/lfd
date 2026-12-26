@@ -133,6 +133,7 @@ function marksOf(reason: OrderingGridReason): readonly string[] {
     case 'pickup_points':
       return ['⑤'];
     case 'same_day':
+    case 'same_day_selection':
       return ['⑥'];
     case 'online_without_stock':
     case 'counter_without_stock':
@@ -185,6 +186,8 @@ export function reasonPhrase(
       return pickupPhrase(reason, people);
     case 'same_day':
       return sameDayPhrase(reason.door, reason.effect);
+    case 'same_day_selection':
+      return 'pour les opérations et les articles choisis seulement (⑥)';
     case 'shop_till_pickup_only':
       return 'la commande d’un particulier notée par l’équipe se retire à la boutique, elle ne se livre pas';
     case 'offered_may_deliver':

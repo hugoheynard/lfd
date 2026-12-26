@@ -1446,6 +1446,7 @@ export {
   DEFAULT_SHELF_HOLD_MINUTES,
   orderCutoffSettingsPatchSchema,
   SAME_DAY_PRO_WITHOUT_CREDIT,
+  SAME_DAY_SELECTION_MAX,
   SHELF_HOLD_MINUTES_MAX,
   SHELF_HOLD_MINUTES_MIN,
 } from "./order-cutoff-settings.js";
@@ -1454,6 +1455,7 @@ export type {
   OrderCutoffSettingsPatch,
   OrderCutoffSettingsView,
   SameDayProWithoutCredit,
+  SameDayPublicSelection,
 } from "./order-cutoff-settings.js";
 export {
   correctReceiptLineSchema,
