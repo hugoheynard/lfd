@@ -26,6 +26,7 @@ import {
   type DossierStopFact,
 } from "../domain/services/invoice-dossier-history.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
+import { billedDossiersOf, type BilledDossier } from "../domain/services/invoice-dossier-bills.js";
 import type {
   FrozenInvoiceOrder,
   InvoiceDossier,
@@ -59,6 +60,9 @@ export interface BuiltInvoiceDossier {
   readonly records: readonly DossierOrderRecord[];
   /** Références des bons facturés sans aucun fait de retrait (§3.3, Q1). */
   readonly neverHandedOver: readonly string[];
+  /** Une par facture réelle du cycle ; vide sans bon. */
+  readonly invoices: readonly BilledDossier[];
+  /** Tous les bons en une seule facture : ce que lit encore un écran d'avant `invoices`. */
   readonly dossier: InvoiceDossier;
   readonly calendar: DossierCalendarNotes;
 }
@@ -100,6 +104,7 @@ export async function buildInvoiceDossier(
     orders,
     records,
     neverHandedOver: neverHandedOver(records),
+    invoices: billedDossiersOf(entries),
     dossier: simulateInvoiceDossier(orders),
     calendar: dossierCalendarNotes(orders, cycle),
   };

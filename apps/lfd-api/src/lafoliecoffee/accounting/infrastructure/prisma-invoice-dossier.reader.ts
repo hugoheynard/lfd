@@ -17,6 +17,7 @@ import {
   cycleOrderWhere,
   isCancelledAfterInvoicing,
 } from "./cycle-order-membership.js";
+import { dossierBillsOf } from "./dossier-bills.reading.js";
 import {
   BILLABLE_INVOICE_ORDER_SELECT,
   toBillableInvoiceOrder,
@@ -60,9 +61,14 @@ export class PrismaInvoiceDossierReader extends InvoiceDossierReader {
       orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }],
       select: DOSSIER_ORDER_SELECT,
     });
-    return rows.map((row) =>
-      toDossierOrder(row, isCancelledAfterInvoicing(membership, row.id, row.status)),
-    );
+    const bills = await dossierBillsOf(this.prisma, this.headers, rows, new Set(membership.quoted));
+    return rows.map((row) => {
+      const bill = bills.get(row.id);
+      return {
+        ...toDossierOrder(row, isCancelledAfterInvoicing(membership, row.id, row.status)),
+        ...(bill === undefined ? {} : { bill }),
+      };
+    });
   }
 }
 
@@ -75,6 +81,9 @@ const DOSSIER_ORDER_SELECT = {
   companyId: true,
   billedCompanyId: true,
   status: true,
+  budgetCommitmentNumber: true,
+  budgetCommitmentServiceCode: true,
+  separateInvoiceOrderId: true,
 } satisfies Prisma.OrderSelect;
 
 type DossierOrderRow = Prisma.OrderGetPayload<{ select: typeof DOSSIER_ORDER_SELECT }>;

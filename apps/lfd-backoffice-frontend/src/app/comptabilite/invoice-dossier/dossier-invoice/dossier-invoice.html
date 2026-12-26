@@ -5,7 +5,7 @@
     cardHeader
     variant="title"
     icon="receipt"
-    title="La facture"
+    [title]="title()"
     subtitle="Une ligne par produit et par prix : montant HT = arrondi(quantité × prix unitaire), une seule fois, sur tous les bons."
   />
 
@@ -47,8 +47,8 @@
     </fold-data-table>
 
     <div class="columns">
-      <section class="sheet" aria-labelledby="dossier-extras">
-        <h3 id="dossier-extras" class="sheet-title">Remises et frais</h3>
+      <section class="sheet" [attr.aria-labelledby]="ids + '-extras'">
+        <h3 [id]="ids + '-extras'" class="sheet-title">Remises et frais</h3>
         <dl class="calc">
           <dt>Marchandises HT (Σ des lignes)</dt>
           <dd>{{ euros(vat.goodsHtCents) }}</dd>
@@ -77,8 +77,8 @@
         </p>
       </section>
 
-      <section class="sheet" aria-labelledby="dossier-totals">
-        <h3 id="dossier-totals" class="sheet-title">Totaux</h3>
+      <section class="sheet" [attr.aria-labelledby]="ids + '-totals'">
+        <h3 [id]="ids + '-totals'" class="sheet-title">Totaux</h3>
         <dl class="calc">
           <dt>Total HT</dt>
           <dd>{{ euros(vat.taxableBaseCents) }}</dd>
@@ -90,8 +90,8 @@
       </section>
     </div>
 
-    <section class="vat" aria-labelledby="dossier-vat">
-      <h3 id="dossier-vat" class="sheet-title">Ventilation par taux</h3>
+    <section class="vat" [attr.aria-labelledby]="ids + '-vat'">
+      <h3 [id]="ids + '-vat'" class="sheet-title">Ventilation par taux</h3>
       <p class="note">
         Les remises sont réparties sur les taux au prorata des marchandises, au centime, aux plus
         forts restes. La TVA d’un taux se calcule sur sa base imposable arrondie, puis s’arrondit au

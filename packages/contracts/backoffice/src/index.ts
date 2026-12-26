@@ -379,6 +379,7 @@ export type {
   InvoiceDossierVatCategoryView,
   InvoiceDossierVatPartView,
   InvoiceDossierVatView,
+  InvoiceDossierBillView,
   InvoiceDossierView,
   InvoiceIssuanceBlockerView,
   InvoiceUnitCodeView,

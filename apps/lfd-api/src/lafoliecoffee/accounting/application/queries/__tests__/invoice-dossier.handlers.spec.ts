@@ -288,6 +288,39 @@ describe("GetInvoiceDossierHandler", () => {
     expect(view.threeGapInvariantHolds).toBe(true);
   });
 
+  /** Régression : une seule simulation du cycle annonçait 2,11 €, le total d'aucune facture. */
+  it("fait une facture par facture réelle, chacune avec sa TVA, et leur somme", async () => {
+    const separateOrder = { orderId: "id-ORD-1", orderNumber: "ORD-1" };
+    const reader = new RecordingDossiers("Maison mère", [
+      {
+        ...entry("c1", bon("ORD-1", "2026-09-14")),
+        bill: { key: "invoice:2", number: "FA-2", commitmentNumber: null, separateOrder },
+      },
+      {
+        ...entry("c1", bon("ORD-2", "2026-09-15")),
+        bill: { key: "invoice:1", number: "FA-1", commitmentNumber: null },
+      },
+    ]);
+    const view = await getHandler(reader).execute(
+      new GetInvoiceDossierQuery("c1", SEPTEMBER_CLOSES_AT),
+    );
+
+    expect(view.invoice.totalCents).toBe(211);
+    expect(
+      view.invoices?.map((bill) => [
+        bill.number,
+        bill.separateOrder,
+        bill.orderReferences,
+        bill.invoice.totalCents,
+        bill.differenceCents,
+      ]),
+    ).toEqual([
+      ["FA-1", undefined, ["ORD-2"], 106, 0],
+      ["FA-2", separateOrder, ["ORD-1"], 106, 0],
+    ]);
+    expect(view.invoicesTotalCents).toBe(212);
+  });
+
   it("garde au dossier le bon annulé après facturation, marqué", async () => {
     const reader = new RecordingDossiers("Maison mère", [
       entry("c1", bon("ORD-1", "2026-09-14")),

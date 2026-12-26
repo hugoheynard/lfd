@@ -32,10 +32,10 @@ interface SheetRenderer {
 
 /** Une sortie, un rendu : une sortie de plus est une entrée de plus, pas une branche. */
 const SHEETS: Readonly<Record<InvoiceDossierSheet, SheetRenderer>> = {
-  invoice: { prefix: "FACTURE-SIMULEE", render: (built, h) => invoiceCsv(built.dossier, h) },
+  invoice: { prefix: "FACTURE-SIMULEE", render: (built, h) => invoiceCsv(built, h) },
   orders: { prefix: "BONS", render: (built, h) => ordersCsv(built.records, built.calendar, h) },
   lines: { prefix: "LIGNES-DES-BONS", render: (built, h) => orderLinesCsv(built.records, h) },
-  gaps: { prefix: "ECARTS", render: (built, h) => gapsCsv(built.dossier, h) },
+  gaps: { prefix: "ECARTS", render: (built, h) => gapsCsv(built, h) },
 };
 
 /**

@@ -13,6 +13,7 @@
  */
 import type {
   ClosureInvoicesTableView,
+  InvoiceDossierView,
   MonthlyInvoiceReportView,
   MonthlyInvoicesView,
 } from "@lfd/backoffice-contracts";
@@ -154,6 +155,20 @@ describe("à la clôture", () => {
       expect.arrayContaining([undefined, named(marked)]),
     );
 
+    const dossierOf = async () =>
+      jsonBody<InvoiceDossierView>(
+        await staff()
+          .get(
+            `/admin/accounting/invoice-dossiers/companies/${companyId}?periodClosesAt=${closesAt.toISOString()}`,
+          )
+          .expect(200),
+      );
+    const upcomingBills = (await dossierOf()).invoices ?? [];
+    expect(upcomingBills.map((bill) => [bill.number, bill.separateOrder])).toEqual([
+      [null, undefined],
+      [null, named(marked)],
+    ]);
+
     // Émet, prépare le lot du 1er et le dépose.
     await depositedLine(entityId);
 
@@ -163,6 +178,19 @@ describe("à la clôture", () => {
     ]);
     const lines = await ctx.prisma.collectionBatchLine.findMany();
     const invoices = await ctx.prisma.invoice.findMany();
+    // Le dossier du comptable : les mêmes factures, au même total que les pièces.
+    const issuedBills = (await dossierOf()).invoices ?? [];
+    expect(issuedBills.map((bill) => [bill.separateOrder, bill.orderReferences.length])).toEqual([
+      [undefined, 2],
+      [named(marked), 1],
+    ]);
+    const totals = new Map(invoices.map((invoice) => [invoice.number, invoice.totalTtcCents]));
+    expect(issuedBills.map((bill) => bill.invoice.totalCents)).toEqual(
+      issuedBills.map((bill) => totals.get(bill.number ?? "")),
+    );
+    expect(upcomingBills.map((bill) => bill.invoice.totalCents)).toEqual(
+      issuedBills.map((bill) => bill.invoice.totalCents),
+    );
     expect(lines).toHaveLength(1);
     expect(lines[0]?.amountCents).toBe(
       invoices.reduce((sum, invoice) => sum + invoice.totalTtcCents, 0),

@@ -1,4 +1,5 @@
 import type { BillingCycle } from "../services/billing-cycle.js";
+import type { DossierBill } from "../services/invoice-dossier-bills.js";
 import type { DossierOrderPlace, FrozenInvoiceOrder } from "../services/invoice-dossier.types.js";
 
 /** Un bon du dossier, avec ce qu'il faut pour savoir qui le paie. */
@@ -21,6 +22,8 @@ export interface InvoiceDossierOrder {
    * Le retrait d'un complément est celui de son origine.
    */
   readonly deliveredWithOrderId: string | null;
+  /** La facture qui le porte ou le portera ; absente : l'habituelle, à venir. */
+  readonly bill?: DossierBill;
 }
 
 /**

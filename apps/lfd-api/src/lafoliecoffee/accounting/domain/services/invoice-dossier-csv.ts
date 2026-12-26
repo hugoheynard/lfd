@@ -1,6 +1,7 @@
 import { CSV_BOM, CSV_SEPARATOR, csvEuros, csvQuoted } from "../../../../platform/csv/csv-cells.js";
 import { rateLabel, STATEMENT_SCOPE } from "./cycle-statement-csv.js";
 import type { DossierCalendarNotes } from "./invoice-dossier-calendar.js";
+import { billLabel, type BilledDossier } from "./invoice-dossier-bills.js";
 import { historyCell, placeCell } from "./invoice-dossier-history-cells.js";
 import { neverHandedOver, type DossierOrderRecord } from "./invoice-dossier-history.js";
 import type { FrozenInvoiceOrder, InvoiceDossier } from "./invoice-dossier.types.js";
@@ -23,9 +24,47 @@ export interface InvoiceDossierCsvHeading {
  * sont celles du relevé (`csv-cells.ts`) pour s'ouvrir pareil chez le même
  * comptable.
  */
-export function invoiceCsv(dossier: InvoiceDossier, heading: InvoiceDossierCsvHeading): string {
-  const { invoice } = dossier;
-  const rows = [
+export function invoiceCsv(built: DossierInvoices, heading: InvoiceDossierCsvHeading): string {
+  const rows = perInvoice(built, invoiceRows);
+  return file(headingRows("Facture simulée", heading), [...rows, ...grandTotalRows(built)]);
+}
+
+/** Ce que lisent les exports de factures : une par facture réelle, et l'ensemble sans bon. */
+export interface DossierInvoices {
+  readonly invoices: readonly BilledDossier[];
+  readonly dossier: InvoiceDossier;
+}
+
+/**
+ * Une facture : son contenu seul. Plusieurs : chacune sous son nom et ses bons,
+ * l'une après l'autre.
+ */
+function perInvoice(
+  { invoices, dossier }: DossierInvoices,
+  render: (dossier: InvoiceDossier) => readonly string[],
+): readonly string[] {
+  if (invoices.length <= 1) {
+    return render(invoices[0]?.dossier ?? dossier);
+  }
+  return invoices.flatMap(({ bill, orderReferences, dossier: own }) => [
+    csvQuoted(billLabel(bill)),
+    csvQuoted(`Bons : ${orderReferences.join(", ")}`),
+    ...render(own),
+    "",
+  ]);
+}
+
+/** La somme des factures — rien pour une seule, dont le total est déjà dit. */
+function grandTotalRows({ invoices }: DossierInvoices): readonly string[] {
+  if (invoices.length <= 1) {
+    return [];
+  }
+  const total = invoices.reduce((sum, { dossier }) => sum + dossier.invoice.totalCents, 0);
+  return [labelled(`Total TTC des ${String(invoices.length)} factures (€)`, total)];
+}
+
+function invoiceRows({ invoice }: InvoiceDossier): readonly string[] {
+  return [
     row([
       "SKU",
       "Libellé",
@@ -72,7 +111,6 @@ export function invoiceCsv(dossier: InvoiceDossier, heading: InvoiceDossierCsvHe
     labelled("TVA (€)", invoice.vat.vatCents),
     labelled("Total TTC (€)", invoice.totalCents),
   ];
-  return file(headingRows("Facture simulée", heading), rows);
 }
 
 /** Une ligne par bon, montants tels que figés, son lieu, sa frise, et ce que le calendrier en dit. */
@@ -127,9 +165,13 @@ export function ordersCsv(
 }
 
 /** Les écarts, terme par terme, et leur somme. */
-export function gapsCsv(dossier: InvoiceDossier, heading: InvoiceDossierCsvHeading): string {
+export function gapsCsv(built: DossierInvoices, heading: InvoiceDossierCsvHeading): string {
+  return file(headingRows("Écarts facture / bons", heading), perInvoice(built, gapRows));
+}
+
+function gapRows(dossier: InvoiceDossier): readonly string[] {
   const { gaps } = dossier;
-  const rows = [
+  return [
     row(["Écart", "Détail", "Facture (€)", "Bons (€)", "Écart (€)"]),
     ...gaps.vatRounding.map((gap) =>
       [
@@ -165,7 +207,6 @@ export function gapsCsv(dossier: InvoiceDossier, heading: InvoiceDossierCsvHeadi
       csvEuros(gaps.totalCents),
     ].join(CSV_SEPARATOR),
   ];
-  return file(headingRows("Écarts facture / bons", heading), rows);
 }
 
 const DELIVERY_MODE_LABEL = {

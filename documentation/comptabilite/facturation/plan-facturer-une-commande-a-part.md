@@ -118,8 +118,8 @@ client. On corrige alors en avançant.
 - **Refus périmés** : `stillCarried` et `resumedGroup` jugent sur la facture qui
   porte réellement la commande. Le refus d'une marque retirée ou d'une commande
   annulée ne s'affiche plus.
-- **Dossier de facturation : pas bâti.** `invoice-dossier-support.ts` simule une
-  seule facture pour tout le cycle (§ 9).
+- **Dossier de facturation** : une simulation par facture réelle
+  ([`simulateur-dossier-de-facturation.md`](simulateur-dossier-de-facturation.md), § 0).
 - Suivent aussi la clé : issues, tableau de clôture, lignes « factures à venir ».
 
 ### 4.3 Écrans du back-office
@@ -194,9 +194,6 @@ site facturé au principal.
 
 **Reste à faire**
 
-- **Le dossier de facturation** d'un client qui a une commande à part montre une
-  seule facture ; sa TVA peut différer d'un centime des vraies. Le corriger
-  demande une liste de factures dans le contrat, l'écran et les CSV.
 - **Course connue** : une origine marquée pendant la conversion de son reliquat
   peut laisser celui-ci sur la facture habituelle. La fiche du reliquat le
   corrige.

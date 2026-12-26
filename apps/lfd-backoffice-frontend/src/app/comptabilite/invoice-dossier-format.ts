@@ -1,5 +1,6 @@
 import type {
   InvoiceDeliveryVatModeView,
+  InvoiceDossierBillView,
   InvoiceDossierHistoryEventView,
   InvoiceDossierLineView,
   InvoiceDossierOrderView,
@@ -202,4 +203,13 @@ export function countOrders(count: number): string {
 /** Les lignes d'un écart qui portent quelque chose : un écart nul n'explique rien. */
 export function nonZero<T extends { readonly gapCents: number }>(rows: readonly T[]): readonly T[] {
   return rows.filter((row) => row.gapCents !== 0);
+}
+
+/** « Facture FA-1 — à part : CMD-7 (1 bon) » : ce qui distingue une facture des autres. */
+export function billTitle(bill: InvoiceDossierBillView): string {
+  const name = bill.number === null ? 'Facture à venir' : `Facture ${bill.number}`;
+  const nature =
+    bill.separateOrder === undefined ? 'habituelle' : `à part : ${bill.separateOrder.orderNumber}`;
+  const commitment = bill.commitmentNumber === null ? '' : ` — engagement ${bill.commitmentNumber}`;
+  return `${name} — ${nature}${commitment} (${countOrders(bill.orderReferences.length)})`;
 }

@@ -1,4 +1,5 @@
 import type { StatementCycleView } from "./cycle-statement.js";
+import type { SeparateOrderView } from "./invoice-separation.js";
 import type { OrderSaleUnit, VatShareView } from "@lfd/contracts";
 
 /**
@@ -254,6 +255,29 @@ export interface InvoiceDossierGapsView {
   readonly totalCents: number;
 }
 
+/**
+ * **Une des factures du cycle**, avec ses seuls bons : un payeur en a plusieurs
+ * quand une commande est facturée à part, ou sous deux engagements.
+ */
+export interface InvoiceDossierBillView {
+  /** Unique dans le dossier. */
+  readonly key: string;
+  /** Le numéro de la facture émise ; `null` : elle est à venir. */
+  readonly number: string | null;
+  /** La commande qu'elle porte à part ; absent : la facture habituelle du client. */
+  readonly separateOrder?: SeparateOrderView;
+  /** Le numéro d'engagement d'une facture à venir (organisme public) ; `null` sans. */
+  readonly commitmentNumber: string | null;
+  /** Les numéros de ses bons. */
+  readonly orderReferences: readonly string[];
+  readonly invoice: InvoiceDossierInvoiceView;
+  readonly ordersTotalCents: number;
+  /** Total de cette facture − Σ de ses bons. */
+  readonly differenceCents: number;
+  readonly gaps: InvoiceDossierGapsView;
+  readonly inconsistentOrders: readonly InvoiceDossierInconsistentOrderView[];
+}
+
 /** Le dossier d'un payeur pour un cycle. */
 export interface InvoiceDossierView {
   readonly companyId: string;
@@ -263,6 +287,19 @@ export interface InvoiceDossierView {
   readonly scope: string;
   /** Références des bons facturés sans AUCUN fait de retrait — à voir en premier. */
   readonly neverHandedOver: readonly string[];
+  /**
+   * Les factures du cycle, l'habituelle d'abord : chacune calcule sa TVA. Vide
+   * sans bon ; absent d'une réponse d'avant ce champ.
+   */
+  readonly invoices?: readonly InvoiceDossierBillView[];
+  /** Σ TTC des {@link invoices} ; absent d'une réponse d'avant ce champ. */
+  readonly invoicesTotalCents?: number;
+  /**
+   * Tous les bons en UNE facture, comme si le payeur n'en avait qu'une.
+   *
+   * @deprecated lire {@link invoices} ; servi pour un écran d'avant ce champ,
+   *   comme `differenceCents` et `gaps`.
+   */
   readonly invoice: InvoiceDossierInvoiceView;
   readonly orders: readonly InvoiceDossierOrderView[];
   readonly ordersTotalCents: number;

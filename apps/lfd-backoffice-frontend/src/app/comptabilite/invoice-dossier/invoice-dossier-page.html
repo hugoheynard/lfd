@@ -105,8 +105,23 @@
           </fold-empty-state>
         } @else {
           <app-dossier-alerts [dossier]="dossier" />
-          <app-dossier-invoice [invoice]="dossier.invoice" />
-          <app-dossier-gaps [dossier]="dossier" />
+          @if (severalBills(); as bills) {
+            <fold-callout variant="info" data-dossier-several-invoices>
+              <strong>{{ bills.length }} factures sur ce cycle</strong> — chacune calcule sa TVA sur
+              ses propres bons. Total&nbsp;: {{ euros(dossier.invoicesTotalCents ?? 0) }} TTC.
+            </fold-callout>
+            @for (bill of bills; track bill.key) {
+              <app-dossier-invoice
+                [invoice]="bill.invoice"
+                [title]="billTitle(bill)"
+                data-dossier-bill
+              />
+              <app-dossier-gaps [dossier]="bill" [title]="'Les écarts — ' + billTitle(bill)" />
+            }
+          } @else {
+            <app-dossier-invoice [invoice]="dossier.invoice" />
+            <app-dossier-gaps [dossier]="dossier" />
+          }
           <app-dossier-orders [dossier]="dossier" />
         }
       }
