@@ -35,11 +35,13 @@ le SHA de `dev`, et les déploiements retrouvent son run de CI par ce SHA
 - côté serveur, un commit qui atteindrait `main` sans être passé par `dev` n'a
   aucun run de CI : l'attente des déploiements échoue, et rien ne part.
 
-Si `main` porte un jour un commit que `dev` n'a pas (un correctif posé en
-urgence), l'avance rapide devient impossible : **réaligner `dev` d'abord**, par
-`git merge --ff-only origin/main` sur `dev`, puis `git push origin dev`. C'est ce
-qui a été fait une fois le 2026-09-25, après la dernière promotion par fusion
-(`5b4193b52`).
+**Un correctif qui ne peut pas attendre la CI** : `pnpm tool hotfix`, décrit dans
+[`hotfix.md`](hotfix.md). Il ne touche pas `main`, et bloque la promotion tant
+que le sujet n'est pas repris dans `dev`.
+
+Si `main` porte un jour un commit que `dev` n'a pas, l'avance rapide devient
+impossible : **réaligner `dev` d'abord**, par `git merge --ff-only origin/main`
+sur `dev`, puis `git push origin dev`.
 
 ⚠️ La CI de `dev` annule un run en cours quand un nouveau commit arrive
 (`cancel-in-progress`). On promeut donc le dernier `dev` publié, celui dont la

@@ -92,6 +92,11 @@
       "does": "Nettoie les sorties de build de toutes les apps et paquets."
     },
     {
+      "name": "hotfix",
+      "run": "node dev-toolbox/hotfix/hotfix.mjs",
+      "does": "Met un correctif urgent en production sans attendre la CI, puis bloque la promotion de dev tant que le sujet n'y est pas repris avec un test. start <sujet> | deploy [api|gateway|backoffice|boutique] | status. Cf. documentation/ops/hotfix.md."
+    },
+    {
       "name": "ci:failures",
       "run": "node dev-toolbox/ci/ci-failures.mjs",
       "does": "Les N derniers runs de CI en échec (10 par défaut) : le job et l'étape tombés, et les lignes qui disent l'erreur — pour se demander, à chacun, quelle porte ou quel test au pre-push l'aurait vu."
