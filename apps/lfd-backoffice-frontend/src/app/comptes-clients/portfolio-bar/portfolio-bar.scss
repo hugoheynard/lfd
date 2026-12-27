@@ -65,6 +65,22 @@
   line-height: 1;
 }
 
+.pb-sub {
+  margin: var(--fold-space-xs) 0 0;
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--fold-color-text-muted);
+}
+
+/* Les sous-comptes restent collés au nombre qu'ils complètent ; c'est la note
+   qui descend s'aligner sur celles des tuiles voisines. */
+.pb-tile:has(.pb-sub) {
+  grid-template-rows: auto auto 1fr;
+}
+.pb-tile:has(.pb-sub) .pb-note {
+  align-self: end;
+}
+
 .pb-note {
   margin: var(--fold-space-sm) 0 0;
   font-size: var(--fold-text-xs);
@@ -165,6 +181,12 @@
   .pb-value {
     margin-top: 0.2rem;
     font-size: 1.35rem;
+  }
+
+  .pb-sub {
+    margin-top: 0.2rem;
+    font-size: 10px;
+    line-height: 1.3;
   }
 
   /* Les phrases sortent, la version télégraphiée entre. */

@@ -342,7 +342,9 @@ function holder(): CompanyContactView {
 /** L'état du portefeuille, dans sa forme complète (`PortfolioMetricsView`). */
 const PORTFOLIO = {
   activeCompanies: 12,
+  activeSubAccounts: 5,
   activatedLast30d: 3,
+  activatedSubAccountsLast30d: 1,
   pulse: { growing: 4, flat: 6, shrinking: 2 },
   failedPayments: 0,
 };

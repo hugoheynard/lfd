@@ -17,6 +17,28 @@ export interface AccountRevenueWindows {
 }
 
 /**
+ * Réunit le chiffre d'affaires des sous-comptes sous leur compte principal (pur).
+ *
+ * Un groupe est UN client : si un de ses sites baisse pendant qu'un autre monte
+ * d'autant, le client est stable. Le rattachement est celui d'aujourd'hui, pour
+ * les deux fenêtres : un site rattaché entre-temps ne fabrique pas une hausse.
+ *
+ * @param revenue le CA par société, en centimes.
+ * @param principals le compte principal de chaque sous-compte.
+ */
+export function revenueByAccount(
+  revenue: ReadonlyMap<string, number>,
+  principals: ReadonlyMap<string, string>,
+): Map<string, number> {
+  const accounts = new Map<string, number>();
+  for (const [companyId, cents] of revenue) {
+    const accountId = principals.get(companyId) ?? companyId;
+    accounts.set(accountId, (accounts.get(accountId) ?? 0) + cents);
+  }
+  return accounts;
+}
+
+/**
  * Range chaque compte selon **sa propre** variation (pur).
  *
  * Un compte qui n'a rien pesé sur aucune des deux fenêtres est **écarté** : il
