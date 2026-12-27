@@ -264,6 +264,17 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         body: { wishIds: wishes.map(({ id }) => id) },
       };
     },
+  // Les clés survivent à la remise à zéro : la clé des liens, dont la neuve n'attend
+  // pas, laisse la base prête pour un second passage.
+  [routeKey("folie-event/ticketing/keys/http/admin-ticketing-keys.controller.ts", "rotate")]: () =>
+    Promise.resolve({ sub: STAFF, path: `${ROOT}/ticketing-keys/access_link/rotate` }),
+  [routeKey("folie-event/ticketing/keys/http/admin-ticketing-keys.controller.ts", "withdraw")]:
+    async ({ ctx }) => {
+      const { id } = await ctx.prisma.folieEventTicketingKey.findFirstOrThrow({
+        where: { purpose: "access_link", withdrawnAt: null },
+      });
+      return { sub: STAFF, path: `${ROOT}/ticketing-keys/${id}/withdraw` };
+    },
   // Rejoué, un second fichier n'est pas généré, et le premier n'est pas refusé.
   [routeKey("folie-event/ticketing/ledger/http/admin-ledger.controller.ts", "generate")]: async ({
     ctx,

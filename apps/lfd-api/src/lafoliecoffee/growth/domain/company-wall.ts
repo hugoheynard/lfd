@@ -22,6 +22,16 @@ export interface CompanyWall {
 export const WALLED_PREFIXES: readonly string[] = ["folie_event_"];
 
 /**
+ * Les faits d'une famille murée qui n'appartiennent à AUCUNE société : une clé
+ * des billets les sert toutes. Sans cette liste, le mur les cacherait à tous.
+ * Des types exacts, jamais un préfixe : un fait neuf reste caché d'office.
+ */
+export const UNWALLED_TYPES: readonly string[] = [
+  "folie_event_ticketing_key.rotated",
+  "folie_event_ticketing_key.withdrawn",
+];
+
+/**
  * Ce qui borne TOUTE lecture du journal, posé par le serveur : une tranche
  * fermée de types, ou le journal entier derrière le mur. Aucune valeur ne dit
  * « tout, sans mur » : l'oublier ne compile pas.

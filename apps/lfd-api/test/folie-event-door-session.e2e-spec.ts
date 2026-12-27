@@ -228,8 +228,9 @@ describe("Folie Events — ce qui a changé depuis le curseur", () => {
     const event = await published();
     const first = await registered(event, "Ana Lopez");
     const { token } = await doorToken(event.sessionId);
-    const { cursor } = await loaded(token);
+    const { cursor, verificationKeys, withdrawnKids } = await loaded(token);
     expect(await changes(token, cursor)).toEqual({
+      keys: { verificationKeys, withdrawnKids },
       ticketTypes: [],
       tickets: [],
       passages: [],

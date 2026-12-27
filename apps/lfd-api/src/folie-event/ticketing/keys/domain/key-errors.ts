@@ -18,6 +18,20 @@ export class TicketingKeysMissingError extends TechnicalError {
   }
 }
 
+/**
+ * Le geste est en base, mais ce serveur signe et vérifie encore comme avant : la
+ * relecture a échoué. Recommencer relit, sans refaire le geste.
+ */
+export class TicketingKeysNotAppliedError extends TechnicalError {
+  constructor(cause: unknown) {
+    super(
+      "folie_event.ticketing_key.not_applied",
+      "C'est enregistré, mais pas encore appliqué : le serveur n'a pas pu relire les clés. Recommencez : rien ne sera fait deux fois.",
+      cause,
+    );
+  }
+}
+
 /** Deux clés en attente ne diraient plus laquelle servira. */
 export class TicketingKeyAlreadyWaitingError extends BusinessError {
   constructor(readonly signsFrom: Date) {

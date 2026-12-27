@@ -1,13 +1,13 @@
 /**
- * E2E des **clés de la billetterie** (`plan-cles-des-billets.md`, lot K1) :
+ * E2E des **clés de la billetterie** (`plan-cles-des-billets.md`, § 4) :
  * créées par le serveur, une par usage même à deux ; un seul trousseau dans
  * l'application ; sans clé utilisable, aucun paiement ne naît, et un paiement
  * confirmé attend son rejeu ; une clé retirée ne sert plus au report d'une
  * séance, mais marque encore entré le billet d'un passage déposé.
  *
- * Les gestes « changer » et « retirer » passent par l'agrégat et son dépôt :
- * leurs routes sont le lot K2. Seule cette suite vide `ticketing_key`, que le
- * harnais garde d'un test à l'autre.
+ * Les gestes de l'équipe ont leur suite, `folie-event-ticketing-key-gestures`.
+ * Ces deux suites seules vident `ticketing_key`, que le harnais garde d'un test
+ * à l'autre.
  */
 import { randomBytes } from "node:crypto";
 
@@ -17,8 +17,6 @@ import { ModulesContainer } from "@nestjs/core";
 import { FirstTicketingKeys } from "../src/folie-event/ticketing/keys/application/first-ticketing-keys.js";
 import { AccessTokens } from "../src/folie-event/ticketing/keys/domain/access-tokens.js";
 import { TicketingKeysMissingError } from "../src/folie-event/ticketing/keys/domain/key-errors.js";
-import { TicketingKeyMaker } from "../src/folie-event/ticketing/keys/domain/ports/ticketing-key-maker.js";
-import { TicketingKeyRingRepository } from "../src/folie-event/ticketing/keys/domain/ports/ticketing-key-ring.repository.js";
 import { TicketingKeysUpkeep } from "../src/folie-event/ticketing/keys/domain/ports/ticketing-keys-upkeep.js";
 import { TicketSigner } from "../src/folie-event/ticketing/keys/domain/ticket-signer.js";
 import {
@@ -27,7 +25,6 @@ import {
 } from "../src/folie-event/ticketing/keys/domain/ticketing-key.js";
 import { TicketingKeyring } from "../src/folie-event/ticketing/keys/infrastructure/ticketing-keyring.js";
 import { AesGcmFieldCipher } from "../src/platform/crypto/aes-gcm-field-cipher.js";
-import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { cardPaid, cardProvidersOverride } from "./card-payments.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -98,17 +95,14 @@ async function keyOf(purpose: TicketingKeyPurpose): Promise<string> {
   return row.id;
 }
 
-/** Retire la clé qui sert, comme le fera la route de K2 : agrégat, dépôt, relecture. */
+/** Retire la clé qui sert, par la route de l'équipe : la réponse attend qu'elle ne serve plus. */
 async function withdrawn(purpose: TicketingKeyPurpose): Promise<string> {
   const id = await keyOf(purpose);
-  const rings = ctx.app.get(TicketingKeyRingRepository, { strict: false });
-  const maker = ctx.app.get(TicketingKeyMaker, { strict: false });
-  await ctx.app.get(UnitOfWork, { strict: false }).run(async () => {
-    const ring = await rings.loadForUpdate(purpose);
-    ring.withdraw(id, maker, { at: new Date(), by: BY });
-    await rings.save(ring);
-  });
-  await upkeep().refresh();
+  await ctx
+    .asSub(BY)
+    .post(`${EVENT_ROOT}/ticketing-keys/${id}/withdraw`)
+    .set(INTENT_KEY, freshIntent())
+    .expect(204);
   return id;
 }
 

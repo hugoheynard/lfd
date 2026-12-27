@@ -1,8 +1,8 @@
 import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
-import type { Noun, Phrase } from '../phrase';
+import { byActor, inUnit, type Noun, type Phrase, type Segment, text } from '../phrase';
 
-import { onSubject, onSubjectChanges } from './referential-support';
+import { onSubject, onSubjectChanges, theSubject } from './referential-support';
 
 /**
  * **Folie Event** (`documentation/folie-event/plan-e1.md`). La phrase nomme le
@@ -23,6 +23,40 @@ const DOOR_ACCESS: Noun = { the: "l'accès de porte", a: 'un accès de porte' };
 const PURCHASE: Noun = { the: 'la commande de', a: 'une commande' };
 const PROMO_CODE: Noun = { the: 'le code promo', a: 'un code promo' };
 
+/** Une clé des billets, citée par le début de son numéro. */
+const TICKETING_KEY: Noun = { the: 'la clé', a: 'une clé' };
+
+/** Ce que signe la clé, après « clé ». */
+function signedBy(purpose: unknown): Segment {
+  return text(purpose === 'access_link' ? ' des liens envoyés par e-mail' : ' du QR des billets');
+}
+
+const ticketingKeyRotated: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a changé la clé'),
+      signedBy(fact.payload['purpose']),
+      text(' : '),
+      ...theSubject(fact, TICKETING_KEY),
+      text(' sert à partir du '),
+      inUnit('instant', fact.payload['signsFrom']),
+    ],
+    ['subjectLabel', 'purpose', 'signsFrom'],
+  );
+
+const ticketingKeyWithdrawn: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a retiré '),
+      ...theSubject(fact, TICKETING_KEY),
+      signedBy(fact.payload['purpose']),
+      ...(fact.payload['replaced'] === true ? [text(', remplacée aussitôt par une neuve')] : []),
+    ],
+    ['subjectLabel', 'purpose', 'replaced'],
+  );
+
 export const FOLIE_EVENT_PHRASES = {
   'folie_event_company_access.granted': onSubject('a ouvert une société de Folie Events', MANAGER),
   'folie_event_company_access.revoked': onSubject('a retiré une société de Folie Events', MANAGER),
@@ -32,6 +66,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_venue.restored': onSubject('a remis en service', VENUE),
   'folie_event_legal_text.written': onSubject('a corrigé le brouillon de', LEGAL_TEXT),
   'folie_event_legal_text.published': onSubject('a publié', LEGAL_TEXT),
+  'folie_event_ticketing_key.rotated': ticketingKeyRotated,
+  'folie_event_ticketing_key.withdrawn': ticketingKeyWithdrawn,
   'folie_event_theme.declared': onSubject('a créé', THEME),
   'folie_event_theme.details_changed': onSubjectChanges(THEME),
   'folie_event_theme.archived': onSubject('a archivé', THEME),

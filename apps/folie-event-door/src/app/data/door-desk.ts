@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type {
   FolieEventDoorChangesView,
+  FolieEventDoorKeysView,
   FolieEventDoorOpenedView,
   FolieEventDoorPassageResult,
   FolieEventDoorSentPassage,
@@ -19,7 +20,7 @@ import {
   NAMED_PARTS,
   NOTHING_KEPT,
 } from './door-store';
-import { accessIdOf, isWaiting, type KeptAccess, type KeptPassage } from './kept';
+import { accessIdOf, isWaiting, type KeptAccess, type KeptPassage, type KeptSession } from './kept';
 import { plusPassages, presenceOf } from './presence';
 
 /** Le curseur d'un téléphone qui n'a encore rien lu. */
@@ -167,8 +168,9 @@ export class DoorDesk {
         outcome: outcomes.get(passage.clientId) ?? passage.outcome,
         seen: passage.seen || back.has(passage.clientId),
       }));
+    const keys = newKeys(session, changes.keys);
     // Rien n'a bougé : une lecture toutes les 30 s n'écrit pas sur le téléphone.
-    if (touched.length === 0 && changes.cursor === access.cursor) {
+    if (touched.length === 0 && keys === null && changes.cursor === access.cursor) {
       return;
     }
     const moved = { ...access, cursor: changes.cursor, clockOffset: this.clock.offset() };
@@ -184,6 +186,7 @@ export class DoorDesk {
       access: moved,
       session: {
         ...session,
+        ...keys,
         ticketTypes: [...types.values()],
         presence: plusPassages(session.presence, changes.passages),
       },
@@ -229,7 +232,8 @@ export class DoorDesk {
 }
 
 function sessionChange(access: KeptAccess, view: FolieEventDoorSessionView): KeptChange {
-  const { session, doors, verificationKeys, ticketTypes, tickets, presence, cursor } = view;
+  const { session, doors, verificationKeys, withdrawnKids, ticketTypes } = view;
+  const { tickets, presence, cursor } = view;
   const { ticketEntries, walkIns, exits } = presence;
   return {
     access: { ...access, cursor },
@@ -237,11 +241,35 @@ function sessionChange(access: KeptAccess, view: FolieEventDoorSessionView): Kep
       session,
       doors,
       verificationKeys,
+      withdrawnKids,
       ticketTypes,
       presence: { ticketEntries, walkIns, exits },
     },
     tickets,
   };
+}
+
+/**
+ * Les clés à garder à la place des nôtres ; `null` : les mêmes, ou le serveur ne
+ * les dit pas. Un retrait n'avance pas le curseur : il se voit ici, ou pas du tout.
+ */
+function newKeys(
+  held: KeptSession | null,
+  received: FolieEventDoorKeysView | null | undefined,
+): FolieEventDoorKeysView | null {
+  if (held === null || !received) {
+    return null;
+  }
+  const { verificationKeys, withdrawnKids } = received;
+  return fingerprint(held) === fingerprint(received) ? null : { verificationKeys, withdrawnKids };
+}
+
+function fingerprint({
+  verificationKeys,
+  withdrawnKids,
+}: Pick<KeptSession, 'verificationKeys' | 'withdrawnKids'>): string {
+  const keys = verificationKeys.map(({ kid, spki }) => `${kid} ${spki}`).sort();
+  return JSON.stringify([keys, [...(withdrawnKids ?? [])].sort()]);
 }
 
 function leaving({ access }: Kept, state: 'over' | 'cut'): KeptChange {

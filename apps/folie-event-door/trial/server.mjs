@@ -12,12 +12,16 @@ const HOP_HEADERS = ['connection', 'content-encoding', 'content-length', 'transf
 const HOUR_MS = 3_600_000;
 
 export function trialDoor() {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  /** `k0` : la clé d'avant, celle qu'un essai retire. */
+  const pairs = new Map(['k0', 'k1'].map((kid) => [kid, generateKeyPairSync('ed25519')]));
   const state = {
     tickets: new Map(),
     passages: new Map(),
     log: [],
     posts: 0,
+    /** Combien de fois la liste entière a été chargée. */
+    loads: 0,
+    withdrawnKids: [],
     endsAt: Date.now() + HOUR_MS,
     revoked: false,
     loseNext: false,
@@ -25,8 +29,18 @@ export function trialDoor() {
     label: 'Porte A',
   };
   const touch = (row) => state.log.push(row);
-  const qrOf = (id) => {
-    const payload = `k1.${id}`;
+  const keys = () => ({
+    verificationKeys: [...pairs]
+      .filter(([kid]) => !state.withdrawnKids.includes(kid))
+      .map(([kid, { publicKey }]) => ({
+        kid,
+        spki: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
+      })),
+    withdrawnKids: [...state.withdrawnKids],
+  });
+  const qrOf = (id, kid = 'k1') => {
+    const payload = `${kid}.${id}`;
+    const { privateKey } = pairs.get(kid);
     return `${payload}.${sign(null, Buffer.from(payload), privateKey).toString('base64url')}`;
   };
   const add = (id, holderName, over = {}) => {
@@ -51,6 +65,7 @@ export function trialDoor() {
   const since = (from) => {
     const page = state.log.slice(Number(from));
     return {
+      keys: keys(),
       ticketTypes: [],
       tickets: page.filter((row) => 'holderName' in row),
       passages: page.filter((row) => 'clientId' in row),
@@ -61,7 +76,10 @@ export function trialDoor() {
   const ticketOf = (qr) => {
     const [kid, id, proof] = qr.split('.');
     const signed = Buffer.from(`${kid}.${id}`);
-    return verify(null, signed, publicKey, Buffer.from(proof ?? '', 'base64url')) ? id : null;
+    // Une clé retirée compte encore ici : la personne est déjà entrée.
+    const pair = pairs.get(kid);
+    const given = Buffer.from(proof ?? '', 'base64url');
+    return pair !== undefined && verify(null, signed, pair.publicKey, given) ? id : null;
   };
   const record = (passage) => {
     const known = state.passages.get(passage.clientId);
@@ -127,6 +145,7 @@ export function trialDoor() {
       const results = body.passages.map(record);
       const changes = over
         ? {
+            keys: null,
             ticketTypes: [],
             tickets: [],
             passages: [],
@@ -140,6 +159,7 @@ export function trialDoor() {
     if (path === '/changes') return { status: 200, body: since(query.get('since')) };
     if (path === '/tables') return { status: 200, body: { seats: state.seats } };
     if (path === '/session') {
+      state.loads += 1;
       const count = (kind) => [...state.passages.values()].filter((p) => p.kind === kind).length;
       return {
         status: 200,
@@ -158,12 +178,7 @@ export function trialDoor() {
           ],
           ticketTypes: [{ id: 'std', name: { fr: 'Entrée' } }],
           tickets: [...state.tickets.values()],
-          verificationKeys: [
-            {
-              kid: 'k1',
-              spki: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
-            },
-          ],
+          ...keys(),
           presence: {
             ticketEntries: count('ticket_entry'),
             walkIns: count('walk_in'),
@@ -206,7 +221,14 @@ export async function serve(files, door, port = 0) {
       return;
     }
     // Un renvoi se relaie tel quel : c'est au navigateur de le suivre.
-    const served = await fetch(files + url.pathname + url.search, { redirect: 'manual' });
+    const served = await fetch(files + url.pathname + url.search, { redirect: 'manual' }).catch(
+      () => null,
+    );
+    if (served === null) {
+      // Le serveur de fichiers s'est fermé sous la demande : une coupure, comme en ligne.
+      request.socket.destroy();
+      return;
+    }
     const headers = Object.fromEntries(served.headers);
     for (const name of HOP_HEADERS) delete headers[name];
     response.writeHead(served.status, headers);

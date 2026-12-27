@@ -3,7 +3,12 @@ import type { ActivityQuery } from "@lfd/backoffice-contracts";
 import { Prisma } from "../../../platform/database/client/client.js";
 import { prefixesOf } from "../domain/activity-module.js";
 import type { ActivitySlice } from "../domain/activity-slice.js";
-import { WALLED_PREFIXES, type CompanyWall, type JournalBounds } from "../domain/company-wall.js";
+import {
+  UNWALLED_TYPES,
+  WALLED_PREFIXES,
+  type CompanyWall,
+  type JournalBounds,
+} from "../domain/company-wall.js";
 
 /**
  * Les filtres du journal, en **SQL** — un fragment par filtre, joints par `AND`.
@@ -68,16 +73,17 @@ function boundsClause(bounds: JournalBounds | null): Prisma.Sql | null {
 /**
  * Le mur entre sociétés : un fait d'une famille murée ne passe que si SA
  * société est visible. Sans société dans la charge, `->>` rend `NULL`, et la
- * ligne reste dehors.
+ * ligne reste dehors, sauf un type qui n'est à aucune société.
  */
 function wallClause({ visibleCompanyIds }: CompanyWall): Prisma.Sql {
   const walled = Prisma.join(
     WALLED_PREFIXES.map((prefix) => Prisma.sql`starts_with(type, ${prefix})`),
     " OR ",
   );
+  const shared = Prisma.sql`type IN (${Prisma.join([...UNWALLED_TYPES])})`;
   return visibleCompanyIds.length === 0
-    ? Prisma.sql`NOT (${walled})`
-    : Prisma.sql`(NOT (${walled}) OR payload->>'legalEntityId' IN (${Prisma.join([...visibleCompanyIds])}))`;
+    ? Prisma.sql`(NOT (${walled}) OR ${shared})`
+    : Prisma.sql`(NOT (${walled}) OR ${shared} OR payload->>'legalEntityId' IN (${Prisma.join([...visibleCompanyIds])}))`;
 }
 
 /**

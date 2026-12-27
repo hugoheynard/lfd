@@ -105,12 +105,19 @@ export class Door {
     if (ticket === null) {
       return this.judged({ by: 'other_code' });
     }
-    const designate = async (): Promise<Designated> => ({
-      by: 'qr',
-      qr: ticket.qr,
-      ticketId: ticket.ticketId,
-      signature: await this.verifier.check(ticket, this.desk.session()?.verificationKeys ?? []),
-    });
+    const designate = async (): Promise<Designated> => {
+      const session = this.desk.session();
+      return {
+        by: 'qr',
+        qr: ticket.qr,
+        ticketId: ticket.ticketId,
+        signature: await this.verifier.check(
+          ticket,
+          session?.verificationKeys ?? [],
+          session?.withdrawnKids,
+        ),
+      };
+    };
     const verdict = this.judged(await designate());
     const what = worthRefreshing(verdict);
     return what !== null && (await this.sync.refresh(what))

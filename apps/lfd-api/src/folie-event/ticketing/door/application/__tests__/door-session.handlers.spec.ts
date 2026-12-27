@@ -96,6 +96,9 @@ class Keys extends TicketVerificationKeys {
     }
     return this.keys;
   }
+  withdrawnKids(): readonly string[] {
+    return ["k0"];
+  }
 }
 
 const KEYS = [{ kid: "k1", spki: "AAAA" }];
@@ -135,6 +138,7 @@ describe("charger la séance sur le téléphone", () => {
         { id: "t2", state: "cancelled", ticketTypeId: "vip" },
       ],
       verificationKeys: KEYS,
+      withdrawnKids: ["k0"],
       // Plus de sorties que d'entrées : zéro présent, et le compte négatif se signale.
       presence: { ticketEntries: 3, walkIns: 1, exits: 6, present: 0, negative: true },
       cursor: "42",
@@ -197,11 +201,12 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
       cursor: 7n,
       complete: true,
     });
-    const view = await new ListDoorChangesHandler(changes).execute(
+    const view = await new ListDoorChangesHandler(changes, new Keys(KEYS)).execute(
       new ListDoorChangesQuery(SCOPE, 5n),
     );
     expect(changes.asked).toEqual([{ scope: SCOPE, since: 5n, limit: DOOR_CHANGES_PAGE }]);
     expect(view).toEqual({
+      keys: { verificationKeys: KEYS, withdrawnKids: ["k0"] },
       ticketTypes: [{ id: "standard", name: { fr: "Entrée" } }],
       tickets: [
         {
@@ -232,6 +237,30 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
       cursor: "7",
       complete: true,
     });
+  });
+});
+
+describe("les clés du QR, avec les changements", () => {
+  const nothing: DoorChanges = { tickets: [], passages: [], cursor: 7n, complete: true };
+
+  it("pas chargées : `null`, et les changements arrivent quand même", async () => {
+    const view = await new ListDoorChangesHandler(new Changes(nothing), new Keys(null)).execute(
+      new ListDoorChangesQuery(SCOPE, 5n),
+    );
+    expect(view).toMatchObject({ keys: null, cursor: "7" });
+  });
+
+  it("une autre panne ne se déguise pas en clés absentes", async () => {
+    class Broken extends Keys {
+      override publicKeys(): readonly TicketVerificationKey[] {
+        throw new RangeError("autre chose");
+      }
+    }
+    await expect(
+      new ListDoorChangesHandler(new Changes(nothing), new Broken(KEYS)).execute(
+        new ListDoorChangesQuery(SCOPE, 5n),
+      ),
+    ).rejects.toThrow(RangeError);
   });
 });
 

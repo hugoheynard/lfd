@@ -386,6 +386,7 @@
   "test/folie-event-sibil.e2e-spec.ts": 15000,
   "test/folie-event-spaces.e2e-spec.ts": 20000,
   "test/folie-event-ticket-attendee.e2e-spec.ts": 17003,
+  "test/folie-event-ticketing-key-gestures.e2e-spec.ts": 15000,
   "test/folie-event-ticketing-keys.e2e-spec.ts": 24364,
   "test/folie-event-tickets.e2e-spec.ts": 12340,
   "test/folie-event-transfers.e2e-spec.ts": 25544,

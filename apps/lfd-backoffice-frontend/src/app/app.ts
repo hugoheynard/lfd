@@ -400,6 +400,11 @@ export class App {
     this.permissions.can('folie_event_fiscal:read'),
   );
 
+  /** Les clés des billets de Folie Event : un droit à part, car en retirer une annule des billets. */
+  protected readonly canSeeFolieEventKeys = computed(() =>
+    this.permissions.can('folie_event_keys:read'),
+  );
+
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
@@ -792,7 +797,10 @@ export class App {
     if (this.canSeeFolieEventLegal()) {
       return '/folie-event/legal';
     }
-    return this.canSeeFolieEventJournal() ? '/folie-event/journal' : null;
+    if (this.canSeeFolieEventJournal()) {
+      return '/folie-event/journal';
+    }
+    return this.canSeeFolieEventKeys() ? '/folie-event/cles' : null;
   }
 
   /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */

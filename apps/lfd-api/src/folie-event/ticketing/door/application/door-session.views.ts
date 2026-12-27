@@ -1,6 +1,7 @@
 import type {
   FolieEventDoorChangesView,
   FolieEventDoorFoundTicketView,
+  FolieEventDoorKeysView,
   FolieEventDoorPassagesView,
   FolieEventDoorPassageView,
   FolieEventDoorSessionView,
@@ -9,6 +10,7 @@ import type {
   FolieEventDoorTicketView,
 } from "@lfd/folie-event-contracts";
 
+import type { TicketVerificationKeys } from "../../keys/domain/ticket-verification-keys.js";
 import type {
   DoorCursor,
   DoorPassageChange,
@@ -20,6 +22,7 @@ import type {
 export type {
   FolieEventDoorChangesView,
   FolieEventDoorFoundTicketView,
+  FolieEventDoorKeysView,
   FolieEventDoorPassagesView,
   FolieEventDoorPassageView,
   FolieEventDoorSessionView,
@@ -45,9 +48,25 @@ export function doorTicketView(ticket: DoorTicket): FolieEventDoorTicketView {
   };
 }
 
-/** Rien à apprendre au téléphone, qui garde son curseur. */
+/**
+ * Les clés que le téléphone garde à la place des siennes.
+ *
+ * @throws {TicketingKeysMissingError} elles ne sont pas chargées.
+ */
+export function doorKeysView(keys: TicketVerificationKeys): FolieEventDoorKeysView {
+  return { verificationKeys: keys.publicKeys(), withdrawnKids: keys.withdrawnKids() };
+}
+
+/** Rien à apprendre au téléphone, qui garde son curseur et ses clés. */
 export function noDoorChanges(since: DoorCursor): FolieEventDoorChangesView {
-  return { ticketTypes: [], tickets: [], passages: [], cursor: since.toString(), complete: true };
+  return {
+    keys: null,
+    ticketTypes: [],
+    tickets: [],
+    passages: [],
+    cursor: since.toString(),
+    complete: true,
+  };
 }
 
 /** Un passage tel qu'une autre porte l'apprend. */

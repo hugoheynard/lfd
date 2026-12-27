@@ -367,6 +367,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_event_door_access.",
     // Les textes légaux du site : écrits, puis publiés.
     "folie_event_legal_text.",
+    // Les clés qui signent les billets et les liens : changées, retirées.
+    "folie_event_ticketing_key.",
     // Le plan de table (`folie-event/plan-de-table.md`) : un système à part, rangé
     // sous sa première application tant qu'il n'en a qu'une.
     "seating_room.",

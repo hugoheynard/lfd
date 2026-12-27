@@ -12,6 +12,10 @@ export const TICKETING_KEY_PURPOSES: readonly TicketingKeyPurpose[] = ["ticket_q
  */
 export type TicketingKeyCondition = "readable" | "unreadable" | "incoherent";
 
+/** Ce que fait une clé à un instant donné, tel que l'équipe le lit. */
+export type TicketingKeyState =
+  "signing" | "waiting" | "recognized" | "unreadable" | "incoherent" | "withdrawn";
+
 /** Une clé telle que l'anneau la juge : jamais son secret, ouvert ou scellé. */
 export interface TicketingKey {
   /** Le `kid` du QR. */
@@ -27,6 +31,13 @@ export interface TicketingKey {
 export interface TicketingKeyWithdrawal {
   readonly at: Date;
   readonly by: string;
+}
+
+/** Ce qu'un écran ou un journal montre d'un `kid` : de quoi reconnaître la clé. */
+const MARK_LENGTH = 8;
+
+export function keyMark(id: string): string {
+  return id.slice(0, MARK_LENGTH);
 }
 
 /** Une clé qui vient d'être fabriquée, son secret déjà scellé. */

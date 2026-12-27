@@ -1,0 +1,39 @@
+<fold-panel-header
+  title="Retirer la clé"
+  [subtitle]="words().title + ' · n° ' + data().number"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="withdraw-key" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="alert">
+      C’est définitif. À faire seulement si la clé a été volée, ou vue par quelqu’un. Par simple
+      précaution, choisissez plutôt « Changer la clé ».
+    </fold-callout>
+    <ul class="consequences" data-consequences>
+      @for (consequence of words().withdrawal; track consequence) {
+        <li>{{ consequence }}</li>
+      }
+    </ul>
+    <fold-input
+      [label]="'Recopiez ' + word + ' pour confirmer'"
+      required
+      autocomplete="off"
+      [(value)]="typed"
+    />
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Garder la clé
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="withdraw-key"
+    intent="danger"
+    [disabled]="!canSubmit()"
+    data-submit
+  >
+    Retirer la clé
+  </button>
+</fold-panel-footer>

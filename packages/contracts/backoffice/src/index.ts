@@ -3112,6 +3112,13 @@ export type {
   WriteFolieEventLegalTextPayload,
 } from "./folie-event/legal.js";
 export type {
+  FolieEventTicketingKeyPurpose,
+  FolieEventTicketingKeyRingView,
+  FolieEventTicketingKeyState,
+  FolieEventTicketingKeysView,
+  FolieEventTicketingKeyView,
+} from "./folie-event/ticketing-keys.js";
+export type {
   ChooseFolieEventSpacesPayload,
   FolieEventSpaceChoiceView,
   FolieEventSpaceClashView,

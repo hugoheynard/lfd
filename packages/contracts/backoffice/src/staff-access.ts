@@ -989,6 +989,12 @@ export const staffResourceSchema = z.enum([
   // Les CGV, CGU et autres textes légaux de Folie Events (`legal/les-textes-legaux.md`).
   "folie_event_legal",
   /**
+   * **Les clés des billets** (`documentation/folie-event/plan-cles-des-billets.md`,
+   * § 5) : à part des réglages, parce que retirer une clé annule les QR ou les
+   * liens de toutes les sociétés. Ajoutée sans être accordée : elle s'accorde à l'écran.
+   */
+  "folie_event_keys",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1201,6 +1207,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   seating_allergies: "Plan de table — Allergies",
   folie_event_messages: "Folie Events — Messages aux inscrits",
   folie_event_legal: "Folie Events — Textes légaux",
+  folie_event_keys: "Folie Events — Clés des billets",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1372,6 +1379,7 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // production, accordée à l'écran.
     folie_event_messages: "write",
     folie_event_legal: "write",
+    folie_event_keys: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

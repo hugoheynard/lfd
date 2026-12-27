@@ -6,7 +6,7 @@ import { opened, ServerDouble, ticket } from './__tests__/door-fixture';
 import { Door } from './door';
 import { DoorApi } from './door-api';
 import { DoorDesk } from './door-desk';
-import { type KeptChange, MemoryDoorStore, NOTHING_KEPT } from './door-store';
+import { type Kept, type KeptChange, MemoryDoorStore, NOTHING_KEPT } from './door-store';
 import { BATCH_MAX, DoorSync, READ_EVERY_MS, SEND_EVERY_MS } from './door-sync';
 
 const MINUTE_MS = 60_000;
@@ -341,6 +341,84 @@ describe('ce que le téléphone garde', () => {
     const access = { ...opened(MINUTE_MS), accessId: 'a', state: 'open', cursor: '0' } as const;
     const desk = TestBed.inject(DoorDesk);
     expect(desk.isOver({ ...access, clockOffset: 0 })).toBe(false);
+  });
+});
+
+describe('les clés des billets', () => {
+  const KEY = { kid: 'k1', spki: 'AAAA' };
+  const NEXT = { kid: 'k2', spki: 'BBBB' };
+  const KEYS = { verificationKeys: [KEY], withdrawnKids: [] };
+  const OLD_QR = 'k1.t1.AAAA';
+
+  function withKeys(): ServerDouble {
+    const server = new ServerDouble([ticket('t1')]);
+    server.keys = KEYS;
+    return server;
+  }
+
+  it('un retrait arrive avec les changements, sans que rien d’autre ait bougé', async () => {
+    const server = withKeys();
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    expect(it.desk.session()).toMatchObject(KEYS);
+    server.keys = { verificationKeys: [NEXT], withdrawnKids: ['k1'] };
+    await later(READ_EVERY_MS);
+    expect(it.desk.session()).toMatchObject(server.keys);
+    expect((await store.load()).session).toMatchObject(server.keys);
+    // Un scan refuse, et ne recharge pas la liste à chaque fois.
+    const { loads } = server;
+    expect((await it.door.read(OLD_QR)).kind).toBe('withdrawn');
+    expect((await it.door.read(OLD_QR)).kind).toBe('withdrawn');
+    expect(server.loads).toBe(loads);
+    await enter(it, 't1');
+  });
+
+  it('un envoi de passage les apporte aussi', async () => {
+    const server = withKeys();
+    const it = await atTheDoor(server);
+    server.keys = { verificationKeys: [], withdrawnKids: ['k1'] };
+    await it.door.count('walk_in');
+    await later(SEND_EVERY_MS);
+    expect(it.desk.session()?.withdrawnKids).toEqual(['k1']);
+  });
+
+  it('un serveur qui ne sait pas les dire laisse au téléphone les siennes', async () => {
+    const server = withKeys();
+    const it = await atTheDoor(server);
+    server.keysUnread = true;
+    server.change(ticket('t2'));
+    await later(READ_EVERY_MS);
+    expect(it.desk.tickets().size).toBe(2);
+    expect(it.desk.session()).toMatchObject(KEYS);
+  });
+
+  it('les mêmes clés, relues, n’écrivent rien sur le téléphone', async () => {
+    const server = withKeys();
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    const write = vi.spyOn(store, 'write');
+    server.keys = { verificationKeys: [{ ...KEY }], withdrawnKids: [] };
+    await it.sync.refresh('changes', null);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('une séance gardée avant ces champs s’ouvre, puis les apprend', async () => {
+    const server = withKeys();
+    const store = new StoreDouble();
+    await atTheDoor(server, store);
+    const kept = await store.load();
+    if (kept.session === null) {
+      throw new Error('Une séance est attendue.');
+    }
+    const older: Kept = { ...kept, session: { ...kept.session, withdrawnKids: undefined } };
+    TestBed.resetTestingModule();
+    server.failures.push('unreachable');
+    const it = await phone(server, new StoreDouble(older));
+    await enter(it, 't1');
+    expect((await it.door.read(OLD_QR)).kind).not.toBe('withdrawn');
+    server.keys = { verificationKeys: [], withdrawnKids: ['k1'] };
+    await later(MINUTE_MS);
+    expect((await it.door.read(OLD_QR)).kind).toBe('withdrawn');
   });
 });
 

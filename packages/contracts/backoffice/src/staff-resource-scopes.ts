@@ -543,6 +543,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Écrire et publier les CGV de ses sociétés : une version publiée ne se reprend pas, et les acheteurs l'acceptent. Les CGU, la confidentialité et les mentions légales, communes au site, demandent en plus de gérer toutes les sociétés.",
   },
+  folie_event_keys: {
+    read: "Voir les clés qui signent les billets et les liens de Folie Events : leur date, leur auteur et leur état, jamais leur contenu.",
+    write:
+      "Changer une clé, ou la retirer si elle a été volée. Retirer annule tous les QR, ou tous les liens, qu'elle a signés, pour toutes les sociétés : il faut ensuite renvoyer les billets.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

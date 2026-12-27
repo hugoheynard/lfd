@@ -19,6 +19,7 @@ export type VerdictKind =
   | 'not_a_ticket'
   | 'unverifiable'
   | 'forged'
+  | 'withdrawn'
   | 'not_listed'
   | 'cancelled'
   | 'given'
@@ -64,9 +65,12 @@ export function judge(designated: Designated, known: Known): Verdict {
     ticket,
     earlier,
   });
-  if (designated.by === 'qr' && designated.signature === 'forged') {
-    // Un faux ne montre pas le nom du billet qu'il imite.
-    return { kind: 'forged', designated, ticket: null, earlier: null };
+  if (
+    designated.by === 'qr' &&
+    (designated.signature === 'forged' || designated.signature === 'withdrawn')
+  ) {
+    // Un faux ne montre pas le nom du billet qu'il imite, et une clé volée en signe de parfaits.
+    return { kind: designated.signature, designated, ticket: null, earlier: null };
   }
   if (designated.by === 'qr' && designated.signature !== 'genuine') {
     return verdict('unverifiable');

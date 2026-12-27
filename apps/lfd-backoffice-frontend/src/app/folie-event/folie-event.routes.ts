@@ -11,6 +11,7 @@ const SEATING_READ = permissionGuard('seating_plans:read');
 const SEATING_WRITE = permissionGuard('seating_plans:write');
 const FISCAL_READ = permissionGuard('folie_event_fiscal:read');
 const LEGAL_READ = permissionGuard('folie_event_legal:read');
+const KEYS_READ = permissionGuard('folie_event_keys:read');
 
 /**
  * Les routes de l'espace **Folie Events** — la billetterie
@@ -211,7 +212,14 @@ export const folieEventRoutes: Routes = [
     loadComponent: () => import('./legal-text-page/legal-text-page').then((m) => m.LegalTextPage),
   },
   {
-    // `?societe=` arrive dans l'`input()` du même nom.
+    path: 'cles',
+    canActivate: [KEYS_READ],
+    title: 'Clés des billets — Folie Events',
+    loadComponent: () =>
+      import('./ticketing-keys-page/ticketing-keys-page').then((m) => m.TicketingKeysPage),
+  },
+  {
+    // `?societe= arrive dans l'`input()` du même nom.
     path: 'journal',
     canActivate: [FISCAL_READ],
     title: 'Journal des ventes — Folie Events',

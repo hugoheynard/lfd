@@ -74,6 +74,12 @@ describe('judge', () => {
     expect(see(qr('ok', 'forged'))).toMatchObject({ kind: 'forged', ticket: null });
   });
 
+  it('une clé retirée : le billet se renvoie, sans dire à qui il est', () => {
+    expect(see(qr('ok', 'withdrawn'))).toMatchObject({ kind: 'withdrawn', ticket: null });
+    // La recherche par le nom, elle, fait toujours entrer.
+    expect(see({ by: 'search', ticketId: 'ok' }).kind).toBe('enter');
+  });
+
   it('une signature qu’on ne peut pas contrôler n’entre jamais au vert', () => {
     expect(see(qr('ok', 'unsupported')).kind).toBe('unverifiable');
     expect(see(qr('ok', 'unknown_key')).kind).toBe('unverifiable');
@@ -83,6 +89,7 @@ describe('judge', () => {
     expect(worthRefreshing(see(qr('nowhere')))).toBe('changes');
     expect(worthRefreshing(see(qr('ok', 'unknown_key')))).toBe('full');
     expect(worthRefreshing(see(qr('ok', 'unsupported')))).toBeNull();
+    expect(worthRefreshing(see(qr('ok', 'withdrawn')))).toBeNull();
     expect(worthRefreshing(see(qr('cancelled')))).toBeNull();
     expect(worthRefreshing(see({ by: 'other_code' }))).toBeNull();
   });

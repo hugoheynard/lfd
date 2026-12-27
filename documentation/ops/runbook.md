@@ -399,9 +399,10 @@ même `folie_event_refunds` (rembourser, valider les demandes) et `folie_event_f
 (l'export fiscal, qui contient des noms), **sans les accorder**. Ne rien accorder avant
 la mise en service des remboursements ([`plan-e5.md`](../folie-event/plan-e5.md), § 9).
 
-Quatre autres droits arrivent de même, **sans être accordés** : `seating_plans` (salles et plans
+Cinq autres droits arrivent de même, **sans être accordés** : `seating_plans` (salles et plans
 de table), `seating_allergies` (les allergies des convives), `folie_event_messages` (écrire aux
-inscrits) et `folie_event_legal` (les textes légaux). **N'accorder `seating_allergies` à
+inscrits), `folie_event_legal` (les textes légaux) et `folie_event_keys` (changer ou retirer les
+clés des billets : en retirer une annule les QR ou les liens de toutes les sociétés). **N'accorder `seating_allergies` à
 personne** avant l'avis d'un juriste.
 
 ## Revenir avant Folie Events

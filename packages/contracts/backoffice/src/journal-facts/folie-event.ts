@@ -103,6 +103,16 @@ const onDay = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
  */
 const offerReason = () => z.enum(["artist", "press", "partner", "commercial", "other"]);
 
+/** Une clé des billets, commune à toutes les sociétés : son usage ; son repère est le début de son numéro. */
+const onKey = (extra: Readonly<Record<string, z.ZodType>>) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      purpose: z.enum(["ticket_qr", "access_link"]),
+      ...extra,
+    }),
+  );
+
 export const FOLIE_EVENT_FACTS = {
   "folie_event_company_access.granted": onAccess(),
   "folie_event_company_access.revoked": onAccess(),
@@ -115,6 +125,9 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_legal_text.written": onRecord({ articles: count() }),
   /** Une version publiée ne change plus. */
   "folie_event_legal_text.published": onRecord({ number: count() }),
+  "folie_event_ticketing_key.rotated": onKey({ signsFrom: instant() }),
+  /** `replaced` : il ne restait aucune clé utilisable, une neuve signe aussitôt. */
+  "folie_event_ticketing_key.withdrawn": onKey({ replaced: z.boolean() }),
   "folie_event_theme.declared": onRecord(),
   "folie_event_theme.details_changed": onRecord({
     changes: changes({

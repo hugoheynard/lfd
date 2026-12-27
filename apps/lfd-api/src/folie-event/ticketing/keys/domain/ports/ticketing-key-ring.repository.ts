@@ -9,6 +9,9 @@ export abstract class TicketingKeyRingRepository {
    */
   abstract loadForUpdate(purpose: TicketingKeyPurpose): Promise<TicketingKeyRing>;
 
+  /** De même, l'anneau qui tient cette clé ; `null` : aucune clé sous cet identifiant. */
+  abstract loadHoldingForUpdate(keyId: string): Promise<TicketingKeyRing | null>;
+
   /** Insère les clés neuves, écrit les retraits. Aucune ligne ne s'efface. */
   abstract save(ring: TicketingKeyRing): Promise<void>;
 }

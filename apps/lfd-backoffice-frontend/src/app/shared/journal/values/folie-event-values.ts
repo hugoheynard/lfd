@@ -54,6 +54,12 @@ export const RESALE_OPENING = domain('ouverture de la revente', {
   always: 'Toujours',
 });
 
+/** Ce que signe une clé des billets (`folie_event_ticketing_key.*`). */
+export const TICKETING_KEY_PURPOSE = domain('usage d’une clé des billets', {
+  ticket_qr: 'Le QR des billets',
+  access_link: 'Les liens envoyés par e-mail',
+});
+
 export const FOLIE_EVENT_VALUES: ValueFamily = {
   enums: [
     TICKET_OFFER_REASON,
@@ -63,5 +69,6 @@ export const FOLIE_EVENT_VALUES: ValueFamily = {
     REFUND_SCOPE,
     RESALE_PRICE,
     RESALE_OPENING,
+    TICKETING_KEY_PURPOSE,
   ],
 };

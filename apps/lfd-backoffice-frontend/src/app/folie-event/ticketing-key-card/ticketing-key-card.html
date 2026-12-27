@@ -1,0 +1,114 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" [title]="words().title" [subtitle]="words().subtitle" />
+
+    @if (!ring().canSign) {
+      <fold-callout variant="alert" announce data-stopped>
+        <div class="content">
+          <strong>Les ventes et les inscriptions sont arrêtées : aucune clé ne peut signer.</strong>
+          <span>
+            Vérifiez d’abord la clé de chiffrement du serveur. Si sa valeur est fausse, la corriger
+            suffit et rien n’est perdu. Sinon, créez une clé neuve.
+          </span>
+        </div>
+        @if (canWrite()) {
+          <button
+            actions
+            foldButton
+            type="button"
+            [loading]="gesture.busy()"
+            (click)="rotate()"
+            data-create
+          >
+            Créer une clé neuve
+          </button>
+        }
+      </fold-callout>
+    }
+
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>
+        {{ message }}
+        @if (unsure(); as attempted) {
+          <button
+            actions
+            foldButton
+            type="button"
+            emphasis="outline"
+            (click)="attempt(attempted)"
+            data-again
+          >
+            Recommencer
+          </button>
+        }
+      </fold-callout>
+    }
+
+    <ul class="keys">
+      @for (row of rows(); track row.key.id) {
+        <li class="key" [attr.data-key]="row.key.state">
+          <div class="about">
+            <p class="state">
+              <fold-badge [content]="row.state.label" [variant]="row.state.variant" />
+              @if (row.state.detail; as detail) {
+                <span data-detail>{{ detail }}</span>
+              }
+            </p>
+            <p class="note">{{ row.created }} · n° {{ row.number }}</p>
+          </div>
+          @if (canWrite() && row.key.withdrawn === null) {
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              intent="danger"
+              [attr.aria-label]="'Retirer la clé n° ' + row.number"
+              [disabled]="gesture.busy()"
+              (click)="withdraw(row.key)"
+              data-withdraw
+            >
+              Retirer la clé
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (canWrite() && ring().canSign) {
+      <div class="change">
+        @if (blocked(); as reason) {
+          <p class="note" [id]="blockedId()" data-blocked>{{ reason }}</p>
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            disabled
+            [attr.aria-describedby]="blockedId()"
+            data-rotate
+          >
+            Changer la clé
+          </button>
+        } @else {
+          <fold-inline-confirm
+            intent="primary"
+            [message]="words().rotation"
+            [labels]="{ confirm: 'Changer la clé', cancel: 'Garder celle-ci' }"
+            [loading]="gesture.busy()"
+            (confirmed)="rotate()"
+          >
+            <button
+              foldButton
+              type="button"
+              emphasis="outline"
+              [disabled]="gesture.busy()"
+              data-rotate
+            >
+              Changer la clé
+            </button>
+          </fold-inline-confirm>
+        }
+      </div>
+    }
+  </div>
+</fold-card>

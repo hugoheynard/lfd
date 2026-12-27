@@ -104,6 +104,7 @@
   "packages/contracts/backoffice/src/folie-event/resales.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/sales.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/spaces.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/ticketing-keys.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/ticketing.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/article-label.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/catalogue-text.ts": "backoffice",

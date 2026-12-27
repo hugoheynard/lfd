@@ -8,14 +8,13 @@ import { TicketingKeysMissingError } from "../domain/key-errors.js";
 import type { IssuingKeys } from "../domain/ports/issuing-keys.js";
 import type { TicketingKeysUpkeep } from "../domain/ports/ticketing-keys-upkeep.js";
 import type { TicketingKeyRing } from "../domain/ticketing-key-ring.js";
+import { keyMark } from "../domain/ticketing-key.js";
 import type { AccessLinkKeys, TicketQrKeys } from "./key-material.js";
 import type { OpenedTicketingKeys } from "./sealed-ticketing-key.js";
 import { TicketingKeySource } from "./ticketing-key-source.js";
 
 /** Un faux QR ne doit pas coûter une lecture à chaque passage. */
 const UNKNOWN_KID_REREAD_MS = 10_000;
-/** Ce qu'un journal montre d'un `kid`. */
-const KID_SHOWN = 8;
 
 /**
  * **Le trousseau** (`plan-cles-des-billets.md`, § 4) : les clés ouvertes, en
@@ -50,6 +49,12 @@ export class TicketingKeyring
   verifyingQrKeys(): ReadonlyMap<string, KeyObject> {
     const { ring, publicKeys } = present(this.opened).ticketQr;
     return someOf(ring.verifyingKeys(), publicKeys);
+  }
+
+  withdrawnQrKids(): readonly string[] {
+    return present(this.opened)
+      .ticketQr.ring.withdrawnKeys()
+      .map(({ id }) => id);
   }
 
   async depositQrKeys(kids: readonly string[]): Promise<ReadonlyMap<string, KeyObject>> {
@@ -162,8 +167,8 @@ function faultsOf(ring: TicketingKeyRing): readonly string[] {
     .filter(({ condition }) => condition !== "readable")
     .map(({ id, condition }) =>
       condition === "unreadable"
-        ? `${ring.purpose} ${id.slice(0, KID_SHOWN)}… ne s'ouvre pas (FIELD_ENCRYPTION_KEY a-t-elle changé ?).`
-        : `${ring.purpose} ${id.slice(0, KID_SHOWN)}… ne correspond pas à sa ligne : elle ne sert plus.`,
+        ? `${ring.purpose} ${keyMark(id)}… ne s'ouvre pas (FIELD_ENCRYPTION_KEY a-t-elle changé ?).`
+        : `${ring.purpose} ${keyMark(id)}… ne correspond pas à sa ligne : elle ne sert plus.`,
     );
   return ring.isEmpty || ring.openingKeys().length > 0
     ? damaged

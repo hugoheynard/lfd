@@ -1,5 +1,6 @@
 import type {
   FolieEventDoorChangesView,
+  FolieEventDoorKeysView,
   FolieEventDoorOpenedView,
   FolieEventDoorPassagesPayload,
   FolieEventDoorPassagesView,
@@ -46,7 +47,7 @@ export function opened(endsInMs = HOUR_MS): FolieEventDoorOpenedView {
   };
 }
 
-const NO_CHANGES = { ticketTypes: [], tickets: [], passages: [] };
+const NO_CHANGES = { keys: null, ticketTypes: [], tickets: [], passages: [] };
 
 /**
  * **Le serveur de la porte, en mémoire**, avec ce qui compte pour l'écran : un
@@ -68,6 +69,12 @@ export class ServerDouble {
   readonly poison = new Set<string>();
   /** Le serveur ne comprend aucun envoi. */
   deaf = false;
+  /** Les clés des billets. */
+  keys: FolieEventDoorKeysView = { verificationKeys: [], withdrawnKids: [] };
+  /** Le serveur ne sait pas dire ses clés : les changements en portent `null`. */
+  keysUnread = false;
+  /** Combien de fois la liste entière a été chargée. */
+  loads = 0;
   /** Une page de changements, au plus. */
   page = 500;
   private readonly log: (FolieEventDoorTicketView | FolieEventDoorPassageView)[] = [];
@@ -93,6 +100,7 @@ export class ServerDouble {
 
   session = (): Promise<FolieEventDoorSessionView> =>
     this.reading(() => {
+      this.loads += 1;
       const count = (kind: string) => this.passages.filter((p) => p.kind === kind).length;
       const counts = {
         ticketEntries: count('ticket_entry'),
@@ -114,7 +122,7 @@ export class ServerDouble {
         ],
         ticketTypes: [{ id: 'standard', name: { fr: 'Entrée' } }],
         tickets: [...this.tickets.values()],
-        verificationKeys: [],
+        ...this.keys,
         presence: { ...counts, present: 0, negative: false, overMaximum: false },
         cursor: String(this.log.length),
       };
@@ -183,6 +191,7 @@ export class ServerDouble {
     const from = Number(since);
     const page = this.log.slice(from, from + this.page);
     return {
+      keys: this.keysUnread ? null : this.keys,
       ticketTypes: [],
       tickets: page.flatMap((row) => ('holderName' in row ? [row] : [])),
       passages: page.flatMap((row) => ('clientId' in row ? [row] : [])),

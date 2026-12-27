@@ -383,6 +383,10 @@ enum StaffResource {
   folie_event_messages
   /// Les textes légaux de Folie Events (`legal/les-textes-legaux.md`).
   folie_event_legal
+  /// Les clés qui signent les billets et les liens de Folie Events
+  /// (`folie-event/plan-cles-des-billets.md`, § 5) : en retirer une annule ceux de
+  /// toutes les sociétés. Accordée à l'écran.
+  folie_event_keys
 
   @@schema("public")
 }

@@ -15,6 +15,9 @@ export abstract class TicketQrKeys {
    */
   abstract verifyingQrKeys(): ReadonlyMap<string, KeyObject>;
 
+  /** @throws {TicketingKeysMissingError} rien n'est chargé. */
+  abstract withdrawnQrKids(): readonly string[];
+
   /**
    * Celles qui jugent un passage déposé, retirées comprises ; un `kid` inconnu
    * parmi ceux donnés fait d'abord relire la base.

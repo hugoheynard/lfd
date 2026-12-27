@@ -32,6 +32,8 @@ export interface KeptSession extends Pick<
   FolieEventDoorSessionView,
   'session' | 'doors' | 'verificationKeys'
 > {
+  /** Les clés retirées ; absent d'une séance gardée par une version qui ne les lisait pas. */
+  readonly withdrawnKids?: readonly string[] | undefined;
   readonly ticketTypes: readonly FolieEventDoorTicketTypeView[];
   /** Le compteur du serveur **au curseur de l'accès**. */
   readonly presence: PresenceCounts;

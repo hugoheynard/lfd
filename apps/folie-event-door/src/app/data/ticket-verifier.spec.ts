@@ -46,6 +46,18 @@ describe('la signature d’un billet', () => {
     expect(await check(await signed('k2.01ABC'))).toBe('unknown_key');
   });
 
+  it('une clé déjà servie puis retirée ne reconnaît plus rien', async () => {
+    const verifier = new TicketVerifier();
+    const ours = ticketQrOf(await signed('k1.01ABC'));
+    if (ours === null) {
+      throw new Error('Un billet est attendu.');
+    }
+    expect(await verifier.check(ours, known)).toBe('genuine');
+    expect(await verifier.check(ours, known, ['k1'])).toBe('withdrawn');
+    expect(await verifier.check(ours, [], ['k1'])).toBe('withdrawn');
+    expect(await verifier.check(ours, [])).toBe('unknown_key');
+  });
+
   it.each([
     'https://folie-events.com/evenements/annees-80',
     '4006381333931',

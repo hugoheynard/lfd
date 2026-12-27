@@ -70,6 +70,25 @@ describe("la clé qui signe", () => {
   });
 });
 
+describe("l'état d'une clé", () => {
+  it("« elle signe » suit la clé qui signe, repli compris ; le reste se lit sur la clé", () => {
+    const keys = [
+      key("vieille", { signsFrom: after(-48) }),
+      key("sert"),
+      key("attend", { signsFrom: after(48) }),
+      key("illisible", { condition: "unreadable" }),
+      key("incoherente", { condition: "incoherent" }),
+      key("retiree", { condition: "unreadable", withdrawal: { at: NOW, by: BY } }),
+    ];
+    const states = (at: Date) => keys.map((one) => ring(keys).stateOf(one, at));
+    const rest = ["unreadable", "incoherent", "withdrawn"];
+    expect(states(NOW)).toEqual(["recognized", "signing", "waiting", ...rest]);
+    expect(states(after(48))).toEqual(["recognized", "recognized", "signing", ...rest]);
+    const alone = key("k1", { signsFrom: after(48) });
+    expect(ring([alone]).stateOf(alone, NOW)).toBe("signing");
+  });
+});
+
 describe("les clés qui vérifient", () => {
   it("la porte reçoit l'illisible et celle qui attend ; le dépôt accepte aussi la retirée", () => {
     const keys = ring([
@@ -82,6 +101,12 @@ describe("les clés qui vérifient", () => {
     expect(ids(keys.verifyingKeys())).toEqual(["vieille", "illisible", "attend"]);
     expect(ids(keys.depositKeys())).toEqual(["vieille", "illisible", "retiree", "attend"]);
     expect(ids(keys.openingKeys())).toEqual(["vieille", "attend"]);
+    expect(ids(keys.withdrawnKeys())).toEqual(["retiree"]);
+    expect(["retiree", "vieille", "inconnue"].map((id) => keys.hasWithdrawn(id))).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 });
 
@@ -127,6 +152,15 @@ describe("changer la clé", () => {
     expect(again).toThrow(TicketingKeyAlreadyWaitingError);
     expect(again).toThrow(/20 mars 2026.*12:00/u);
     expect(keys.toInsert()).toEqual([]);
+  });
+
+  it("la précédente retirée, celle qui attendait signe déjà : elle n'empêche pas de changer", () => {
+    const keys = ring([
+      key("volee", { withdrawal: { at: NOW, by: BY } }),
+      key("relais", { signsFrom: after(24) }),
+    ]);
+    expect(keys.rotate(new Maker(), { at: NOW, by: BY }).id).toBe("new1");
+    expect(keys.signingKey(NOW)?.id).toBe("relais");
   });
 
   it("aucune lisible : la neuve du QR sert aussitôt, même si une illisible attendait", () => {

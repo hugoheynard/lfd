@@ -71,6 +71,12 @@ export function verdictText({ kind, earlier }: Verdict): VerdictText {
       };
     case 'forged':
       return { title: 'Faux billet', detail: 'Ce QR ne vient pas de nous.' };
+    case 'withdrawn':
+      return {
+        title: 'Billet à faire renvoyer',
+        detail:
+          'Ce QR n’est plus accepté. Cherchez la personne par son nom, et faites-lui renvoyer son billet.',
+      };
     case 'unverifiable':
       return {
         title: 'À vérifier',

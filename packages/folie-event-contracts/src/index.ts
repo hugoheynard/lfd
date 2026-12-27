@@ -79,6 +79,7 @@ export {
 } from "./door.js";
 export type {
   FolieEventDoorChangesView,
+  FolieEventDoorKeysView,
   FolieEventDoorCursor,
   FolieEventDoorFoundTicketView,
   FolieEventDoorOpenedView,

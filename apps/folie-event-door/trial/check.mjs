@@ -269,6 +269,7 @@ async function withCamera(files) {
   const door = trialDoor();
   door.add('t1', 'Ana Lopez');
   door.add('t2', 'Bruno Martin', { state: 'cancelled', given: true });
+  door.add('t3', 'Chloé Durand');
   const forged = door.qrOf('t1').replace('t1', 't9');
   const film = join(work, 'camera.y4m');
   writeCamera(film, [
@@ -280,6 +281,8 @@ async function withCamera(files) {
     { text: door.qrOf('t2'), seconds: 3 },
     { text: null, seconds: 3 },
     { text: door.qrOf('t7'), seconds: 3 },
+    { text: null, seconds: 3 },
+    { text: door.qrOf('t3', 'k0'), seconds: 3 },
     { text: null, seconds: 3 },
     { text: 'https://exemple.test', seconds: 3 },
     { text: null, seconds: 3 },
@@ -296,13 +299,15 @@ async function withCamera(files) {
     permissions: ['camera'],
   });
   await openDoor(page);
+  // Retirée après le chargement : le téléphone l'apprend en envoyant le premier passage.
+  door.state.withdrawnKids.push('k0');
   await page.locator('[data-start]').click();
   check('la caméra lit', await seen(page, '[data-camera-reading]'));
   const verdicts = [];
   // Chaque verdict est relevé quand il paraît ; les rouges se ferment comme à la porte.
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + 75_000;
   let last = null;
-  while (Date.now() < deadline && new Set(verdicts).size < 6) {
+  while (Date.now() < deadline && new Set(verdicts).size < 7) {
     const kind = await page
       .locator('[data-verdict]')
       .getAttribute('data-verdict', { timeout: 300 })
@@ -316,9 +321,17 @@ async function withCamera(files) {
     }
     if (kind === null) last = null;
   }
-  const expected = ['enter', 'forged', 'given', 'not_listed', 'not_a_ticket', 'already_in'];
+  const expected = [
+    'enter',
+    'forged',
+    'given',
+    'not_listed',
+    'withdrawn',
+    'not_a_ticket',
+    'already_in',
+  ];
   check(
-    'chaque QR rend son verdict : valide, faux, donné, hors liste, autre code, puis déjà entré',
+    'chaque QR rend son verdict : valide, faux, donné, hors liste, clé retirée, autre code, puis déjà entré',
     expected.every((kind) => verdicts.includes(kind)),
     verdicts.join(', '),
   );
@@ -327,6 +340,7 @@ async function withCamera(files) {
     verdicts[verdicts.indexOf('enter') + 1] !== 'already_in',
     verdicts.join(', '),
   );
+  check('une clé retirée ne fait pas recharger la liste', door.state.loads === 1);
   check('seul le billet valide est entré', await until(() => door.state.passages.size === 1));
   check('aucune erreur en console', errors.length === 0, errors.join(' | '));
   await context.close();

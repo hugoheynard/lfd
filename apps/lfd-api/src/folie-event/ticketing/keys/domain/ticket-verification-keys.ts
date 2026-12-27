@@ -13,4 +13,12 @@ export interface TicketVerificationKey {
 export abstract class TicketVerificationKeys {
   /** @throws {TicketingKeysMissingError} les clés ne sont pas posées. */
   abstract publicKeys(): readonly TicketVerificationKey[];
+
+  /**
+   * Les `kid` retirés : le téléphone refuse leurs QR sans les prendre pour une
+   * clé qu'il n'a pas encore reçue.
+   *
+   * @throws {TicketingKeysMissingError} les clés ne sont pas chargées.
+   */
+  abstract withdrawnKids(): readonly string[];
 }

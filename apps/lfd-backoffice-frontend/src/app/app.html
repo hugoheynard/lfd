@@ -701,6 +701,18 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+        @if (canSeeFolieEventKeys()) {
+          <a
+            fold-menu-item
+            icon="lock"
+            label="Clés des billets"
+            routerLink="/folie-event/cles"
+            routerLinkActive
+            #feKeysRla="routerLinkActive"
+            [active]="feKeysRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
       }
 
       <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
@@ -1722,6 +1734,18 @@
             routerLinkActive
             #feJournalTile="routerLinkActive"
             [active]="feJournalTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventKeys()) {
+          <a
+            fold-nav-tile
+            icon="lock"
+            label="Clés des billets"
+            routerLink="/folie-event/cles"
+            routerLinkActive
+            #feKeysTile="routerLinkActive"
+            [active]="feKeysTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

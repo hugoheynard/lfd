@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { FieldCipher } from "../../../../platform/crypto/field-cipher.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { TicketingKeyRingRepository } from "../domain/ports/ticketing-key-ring.repository.js";
+import { TicketingKeyRingsReader } from "../domain/ports/ticketing-key-rings.reader.js";
 import type { TicketingKeyRing } from "../domain/ticketing-key-ring.js";
 import type { TicketingKeyPurpose } from "../domain/ticketing-key.js";
 import { openKeys, type OpenedTicketingKeys } from "./sealed-ticketing-key.js";
@@ -20,6 +21,19 @@ export class PrismaTicketingKeySource extends TicketingKeySource {
   async readAll(): Promise<OpenedTicketingKeys> {
     const rows = await this.prisma.folieEventTicketingKey.findMany({ orderBy: { id: "asc" } });
     return openKeys(this.cipher, rows);
+  }
+}
+
+/** Les anneaux seuls : ce que la même lecture ouvre d'autre n'en sort pas. */
+@Injectable()
+export class StoredTicketingKeyRings extends TicketingKeyRingsReader {
+  constructor(private readonly source: TicketingKeySource) {
+    super();
+  }
+
+  async all(): Promise<readonly TicketingKeyRing[]> {
+    const { ticketQr, accessLink } = await this.source.readAll();
+    return [ticketQr.ring, accessLink.ring];
   }
 }
 
@@ -42,6 +56,15 @@ export class PrismaTicketingKeyRingRepository extends TicketingKeyRingRepository
     });
     const { ticketQr, accessLink } = openKeys(this.cipher, rows);
     return purpose === "ticket_qr" ? ticketQr.ring : accessLink.ring;
+  }
+
+  /** L'usage d'une clé ne change jamais : il se lit avant le verrou. */
+  async loadHoldingForUpdate(keyId: string): Promise<TicketingKeyRing | null> {
+    const row = await this.prisma.folieEventTicketingKey.findUnique({
+      where: { id: keyId },
+      select: { purpose: true },
+    });
+    return row === null ? null : this.loadForUpdate(row.purpose);
   }
 
   async save(ring: TicketingKeyRing): Promise<void> {

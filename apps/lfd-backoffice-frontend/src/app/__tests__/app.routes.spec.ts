@@ -282,6 +282,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-event/legal/cgv/:companyId': 'folie_event_legal:read',
   'folie-event/legal/site/:kind': 'folie_event_legal:read',
   'folie-event/journal': 'folie_event_fiscal:read',
+  'folie-event/cles': 'folie_event_keys:read',
 
   // **Folie Shop** — l'espace de la seconde application (folie-shop/le-catalogue.md,
   // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.

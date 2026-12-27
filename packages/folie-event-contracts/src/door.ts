@@ -134,12 +134,24 @@ export interface FolieEventDoorSessionView {
   readonly tickets: readonly FolieEventDoorTicketView[];
   /** Les clés publiques qui vérifient les QR, par `kid` ; DER SPKI en base64. */
   readonly verificationKeys: readonly { readonly kid: string; readonly spki: string }[];
+  /** Les clés retirées : un QR qu'elles ont signé n'est plus accepté, le billet se renvoie. */
+  readonly withdrawnKids: readonly string[];
   readonly presence: FolieEventDoorPresenceView;
   readonly cursor: FolieEventDoorCursor;
 }
 
+/** Les clés des billets, à garder sur le téléphone à la place des précédentes. */
+export interface FolieEventDoorKeysView {
+  /** Les clés publiques qui vérifient les QR, par `kid` ; DER SPKI en base64. */
+  readonly verificationKeys: readonly { readonly kid: string; readonly spki: string }[];
+  /** Les clés retirées : un QR qu'elles ont signé n'est plus accepté, le billet se renvoie. */
+  readonly withdrawnKids: readonly string[];
+}
+
 /** Ce qui a changé depuis un curseur. */
 export interface FolieEventDoorChangesView {
+  /** Toutes, à chaque lecture ; `null` : le serveur ne peut pas les dire, le téléphone garde les siennes. */
+  readonly keys: FolieEventDoorKeysView | null;
   readonly ticketTypes: readonly FolieEventDoorTicketTypeView[];
   readonly tickets: readonly FolieEventDoorTicketView[];
   readonly passages: readonly FolieEventDoorPassageView[];

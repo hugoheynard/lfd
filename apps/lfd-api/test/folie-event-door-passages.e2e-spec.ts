@@ -239,8 +239,9 @@ describe("Folie Events — le mur de la porte", () => {
       ["admitted", false],
       ["walk_in", true],
     ]);
-    // Déposer ne donne rien à lire : ni billet, ni nom, même depuis le premier curseur.
+    // Déposer ne donne rien à lire : ni clé, ni billet, ni nom, même depuis le premier curseur.
     expect(view.changes).toEqual({
+      keys: null,
       ticketTypes: [],
       tickets: [],
       passages: [],

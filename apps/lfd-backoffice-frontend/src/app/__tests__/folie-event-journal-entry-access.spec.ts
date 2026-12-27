@@ -22,6 +22,7 @@ import { PushNotificationsService } from '../shared/push/push-notifications.serv
 class Blank {}
 
 const LINK = '/folie-event/journal';
+const KEYS_LINK = '/folie-event/cles';
 
 function configureApp(granted: readonly StaffPermission[]): void {
   TestBed.resetTestingModule();
@@ -77,7 +78,10 @@ async function railLabels(granted: readonly StaffPermission[]): Promise<(string 
 }
 
 /** Les tuiles du lanceur mobile, launcher ouvert sur un écran étroit. */
-async function tileLabels(granted: readonly StaffPermission[]): Promise<(string | null)[]> {
+async function tileLabels(
+  granted: readonly StaffPermission[],
+  link = LINK,
+): Promise<(string | null)[]> {
   const original = window.matchMedia;
   window.matchMedia = (media: string): MediaQueryList =>
     Object.assign(new EventTarget(), {
@@ -98,7 +102,7 @@ async function tileLabels(granted: readonly StaffPermission[]): Promise<(string 
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     return [...root.querySelectorAll('a[fold-nav-tile]')]
-      .filter((tile) => tile.getAttribute('href') === LINK)
+      .filter((tile) => tile.getAttribute('href') === link)
       .map((tile) => tile.getAttribute('label'));
   } finally {
     window.matchMedia = original;
@@ -141,5 +145,30 @@ describe("App — l'entrée Journal des ventes de Folie Events", () => {
     TestBed.createComponent(App);
     const spaces = TestBed.inject(AppSpaceStore).openSpaces();
     expect(spaces.map(({ entry }) => entry)).toEqual([LINK]);
+  });
+});
+
+/** Un droit à part (`folie-event/plan-cles-des-billets.md`, § 5) : aucun autre ne l'ouvre. */
+describe("App — l'entrée Clés des billets de Folie Events", () => {
+  it('paraît au rail et aux tuiles sous son seul droit', async () => {
+    expect(await railLabels(['folie_event_keys:read'])).toContain('Clés des billets');
+    expect(await tileLabels(['folie_event_keys:read'], KEYS_LINK)).toEqual(['Clés des billets']);
+  });
+
+  it('reste fermée à qui ne tient que les autres droits de l’espace', async () => {
+    const others: readonly StaffPermission[] = [
+      'folie_event_programme:read',
+      'folie_event_settings:write',
+      'folie_event_legal:write',
+    ];
+    expect(await railLabels(others)).not.toContain('Clés des billets');
+    expect(await tileLabels(others, KEYS_LINK)).toEqual([]);
+  });
+
+  it('ouvre l’espace sur les clés à qui ne tient que ce droit', () => {
+    configureApp(['folie_event_keys:read']);
+    TestBed.createComponent(App);
+    const spaces = TestBed.inject(AppSpaceStore).openSpaces();
+    expect(spaces.map(({ entry }) => entry)).toEqual([KEYS_LINK]);
   });
 });

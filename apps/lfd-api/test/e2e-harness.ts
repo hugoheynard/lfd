@@ -730,7 +730,7 @@ const PRESERVED_TABLES = [
   "accounting_activity_accounts",
   // Les clés de la billetterie, créées au démarrage de l'application : vidées,
   // le trousseau en mémoire signerait sous des clés que la base ne connaît plus.
-  // Seule `folie-event-ticketing-keys.e2e-spec.ts` les vide.
+  // Seules les suites `folie-event-ticketing-key*` les vident.
   "ticketing_key",
 ] as const;
 

@@ -17,4 +17,8 @@ export class Ed25519VerificationKeys extends TicketVerificationKeys {
   publicKeys(): readonly TicketVerificationKey[] {
     return [...this.keys.verifyingQrKeys()].map(([kid, key]) => ({ kid, spki: spkiOf(key) }));
   }
+
+  withdrawnKids(): readonly string[] {
+    return this.keys.withdrawnQrKids();
+  }
 }

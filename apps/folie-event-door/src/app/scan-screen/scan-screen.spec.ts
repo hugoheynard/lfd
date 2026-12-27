@@ -1,5 +1,6 @@
 import { Component, output } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ServerDouble, ticket } from '../data/__tests__/door-fixture';
@@ -93,6 +94,21 @@ describe('l’écran de scan', () => {
     await click('[data-force]');
     expect(TestBed.inject(DoorDesk).passages()).toMatchObject([{ ticketId: 't2', forced: true }]);
     expect(find('[data-counted]')?.textContent).toContain('Entrée comptée');
+  });
+
+  it('un QR d’une clé retirée se dit à renvoyer, et la personne entre par son nom', async () => {
+    server.keys = { verificationKeys: [], withdrawnKids: ['old'] };
+    await TestBed.inject(Door).loadList();
+    const camera = fixture.debugElement.query(By.directive(CameraDouble));
+    camera.triggerEventHandler('scanned', 'old.t1.AAAA');
+    await expect.poll(() => find('[data-verdict="withdrawn"]')).not.toBeNull();
+    const said = find('[data-verdict="withdrawn"]')?.textContent;
+    expect(said).toContain('Billet à faire renvoyer');
+    expect(said).not.toContain('Ana Lopez');
+    await click('[data-dismiss]');
+    await search('zoe');
+    await click('[data-found]');
+    expect(find('[data-verdict="enter"]')?.textContent).toContain('Zoé Petit');
   });
 
   it('compte une entrée sans billet et une sortie', async () => {

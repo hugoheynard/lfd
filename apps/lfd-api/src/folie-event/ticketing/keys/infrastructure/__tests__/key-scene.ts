@@ -65,6 +65,11 @@ export class KeyTable extends TicketingKeyRingRepository {
     return Promise.resolve(purpose === "ticket_qr" ? opened.ticketQr.ring : opened.accessLink.ring);
   }
 
+  loadHoldingForUpdate(keyId: string): Promise<TicketingKeyRing | null> {
+    const row = this.rows.find(({ id }) => id === keyId);
+    return row === undefined ? Promise.resolve(null) : this.loadForUpdate(row.purpose);
+  }
+
   save(ring: TicketingKeyRing): Promise<void> {
     const added = ring.toInsert().map(({ key, made }) => ({
       ...key,
@@ -130,6 +135,7 @@ export function keyScene() {
     vault,
     table,
     source,
+    maker,
     keyring,
     signer: new Ed25519TicketSigner(keyring),
     published: new Ed25519VerificationKeys(keyring),

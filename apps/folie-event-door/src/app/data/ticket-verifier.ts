@@ -2,8 +2,12 @@ import { Injectable } from '@angular/core';
 
 import type { TicketQr } from './qr-token';
 
-/** `unknown_key` : la liste est plus ancienne que la clé ; `unsupported` : navigateur trop ancien. */
-export type SignatureCheck = 'genuine' | 'forged' | 'unknown_key' | 'unsupported';
+/**
+ * `withdrawn` : sa clé est retirée, plus rien de ce qu'elle a signé ne compte ;
+ * `unknown_key` : la liste est plus ancienne que la clé ; `unsupported` :
+ * navigateur trop ancien.
+ */
+export type SignatureCheck = 'genuine' | 'forged' | 'withdrawn' | 'unknown_key' | 'unsupported';
 
 const ALGORITHM = 'Ed25519';
 
@@ -13,6 +17,7 @@ const ALGORITHM = 'Ed25519';
  */
 @Injectable({ providedIn: 'root' })
 export class TicketVerifier {
+  /** Par contenu, jamais par numéro : `check` décide d'abord si la clé compte encore. */
   private readonly keys = new Map<string, CryptoKey>();
 
   /** Ce navigateur sait-il vérifier un billet ? À demander avant la soirée. */
@@ -28,7 +33,11 @@ export class TicketVerifier {
   async check(
     { kid, ticketId, signature }: TicketQr,
     keys: readonly { readonly kid: string; readonly spki: string }[],
+    withdrawnKids: readonly string[] = [],
   ): Promise<SignatureCheck> {
+    if (withdrawnKids.includes(kid)) {
+      return 'withdrawn';
+    }
     const known = keys.find((key) => key.kid === kid);
     if (known === undefined) {
       return 'unknown_key';

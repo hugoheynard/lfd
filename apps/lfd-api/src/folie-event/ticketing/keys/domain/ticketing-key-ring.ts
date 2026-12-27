@@ -4,7 +4,12 @@ import {
   TicketingKeyNotFoundError,
 } from "./key-errors.js";
 import type { TicketingKeyMaker } from "./ports/ticketing-key-maker.js";
-import type { MadeTicketingKey, TicketingKey, TicketingKeyPurpose } from "./ticketing-key.js";
+import type {
+  MadeTicketingKey,
+  TicketingKey,
+  TicketingKeyPurpose,
+  TicketingKeyState,
+} from "./ticketing-key.js";
 
 /**
  * L'attente d'une clé de QR neuve : un téléphone de la porte garde les clés
@@ -76,6 +81,20 @@ export class TicketingKeyRing {
     return started.at(-1) ?? usable[0] ?? null;
   }
 
+  /** Ce que fait cette clé : « elle signe » vient de {@link signingKey}, et de rien d'autre. */
+  stateOf({ id, withdrawal, condition, signsFrom }: TicketingKey, at: Date): TicketingKeyState {
+    if (withdrawal !== null) {
+      return "withdrawn";
+    }
+    if (condition !== "readable") {
+      return condition;
+    }
+    if (this.signingKey(at)?.id === id) {
+      return "signing";
+    }
+    return signsFrom > at ? "waiting" : "recognized";
+  }
+
   /** Celles qui ouvrent un lien : leur secret est nécessaire. */
   openingKeys(): readonly TicketingKey[] {
     return this.keys.filter(isUsable);
@@ -89,6 +108,15 @@ export class TicketingKeyRing {
   /** Celles qui vérifient un QR déposé par la porte : les retirées en plus, la personne est entrée. */
   depositKeys(): readonly TicketingKey[] {
     return this.keys.filter(({ condition }) => condition !== "incoherent");
+  }
+
+  /** Celles que la porte refuse, quel que soit l'état de leur contenu. */
+  withdrawnKeys(): readonly TicketingKey[] {
+    return this.keys.filter(({ withdrawal }) => withdrawal !== null);
+  }
+
+  hasWithdrawn(id: string): boolean {
+    return this.withdrawnKeys().some((key) => key.id === id);
   }
 
   /**
@@ -110,17 +138,20 @@ export class TicketingKeyRing {
    * Change la clé : la neuve attend pour le QR, sert aussitôt pour les liens ou
    * si aucune n'est lisible. L'ancienne vérifie toujours.
    *
+   * @returns la neuve.
    * @throws {TicketingKeyAlreadyWaitingError} une clé neuve attend déjà son heure.
    */
-  rotate(maker: TicketingKeyMaker, { at, by }: TicketingKeyGesture): void {
+  rotate(maker: TicketingKeyMaker, { at, by }: TicketingKeyGesture): TicketingKey {
     const usable = this.openingKeys();
-    const waiting = usable.find(({ signsFrom }) => signsFrom > at);
+    // Celle qui signe déjà avant son heure, faute d'une autre, n'attend plus rien.
+    const signing = this.signingKey(at);
+    const waiting = usable.find(({ id, signsFrom }) => signsFrom > at && id !== signing?.id);
     if (waiting !== undefined) {
       throw new TicketingKeyAlreadyWaitingError(waiting.signsFrom);
     }
     const waits = this.purpose === "ticket_qr" && usable.length > 0;
     const signsFrom = waits ? new Date(at.getTime() + QR_KEY_DELAY_MS) : at;
-    this.add(maker, { signsFrom, at, by });
+    return this.add(maker, { signsFrom, at, by });
   }
 
   /**
@@ -152,7 +183,7 @@ export class TicketingKeyRing {
       at,
       by,
     }: { readonly signsFrom: Date; readonly at: Date; readonly by: string | null },
-  ): void {
+  ): TicketingKey {
     const made = maker.make(this.purpose);
     const key: TicketingKey = {
       id: made.id,
@@ -164,6 +195,7 @@ export class TicketingKeyRing {
     };
     this.keys = [...this.keys, key];
     this.added.push({ key, made });
+    return key;
   }
 }
 

@@ -8,6 +8,7 @@ import { doorPresenceOf } from "../domain/door-presence.js";
 import { DoorAccessReader } from "../domain/ports/door-access.reader.js";
 import { DoorRosterReader } from "../domain/ports/door-roster.reader.js";
 import {
+  doorKeysView,
   doorTicketTypeView,
   doorTicketView,
   type FolieEventDoorSessionView,
@@ -19,8 +20,8 @@ export class LoadDoorSessionQuery {
 
 /**
  * **Charger la séance sur le téléphone** (`plan-e3.md`, § 7.2) : la séance,
- * ses portes, ses tarifs, ses billets (sans e-mail), les clés publiques, le
- * curseur d'où demander les changements, et le compteur de présence (§ 6.5).
+ * ses portes, ses tarifs, ses billets (sans e-mail), les clés publiques et
+ * les clés retirées, le curseur d'où demander les changements, et le compteur de présence (§ 6.5).
  *
  * Les tarifs sont ceux que portent les billets, sous le nom qu'ils copient :
  * c'est ce que le téléphone a à afficher, et la billetterie n'entre pas dans
@@ -43,7 +44,7 @@ export class LoadDoorSessionHandler implements IQueryHandler<
    * @throws {DoorSessionNotFoundError} la séance a été retirée de son événement.
    */
   async execute({ scope }: LoadDoorSessionQuery): Promise<FolieEventDoorSessionView> {
-    const verificationKeys = this.keys.publicKeys();
+    const keys = doorKeysView(this.keys);
     const session = await this.sessions.of(scope.sessionId, [scope.legalEntityId]);
     if (session === null) {
       throw new DoorSessionNotFoundError();
@@ -65,7 +66,7 @@ export class LoadDoorSessionHandler implements IQueryHandler<
       }),
       ticketTypes: ticketTypesOf(tickets).map(doorTicketTypeView),
       tickets: tickets.map(doorTicketView),
-      verificationKeys: [...verificationKeys],
+      ...keys,
       presence: doorPresenceOf(presence, session.maxAttendance),
       cursor: cursor.toString(),
     };

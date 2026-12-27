@@ -49,6 +49,7 @@ import { ListEventGuestsHandler } from "./guests/application/list-event-guests.j
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
 import { PrismaGuestListReader } from "./guests/infrastructure/prisma-guest-list.reader.js";
+import { AdminTicketingKeysController } from "./keys/http/admin-ticketing-keys.controller.js";
 import { TicketingKeysModule } from "./keys/ticketing-keys.module.js";
 import { GetOfferReportHandler } from "./offers/application/get-offer-report.js";
 import { OfferTicketsHandler } from "./offers/application/offer-tickets.js";
@@ -176,6 +177,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ...INVITATION_CONTROLLERS,
     AdminDoorAccessesController,
     PublicDoorController,
+    AdminTicketingKeysController,
     PublicSelectionsController,
     SelectionSweepController,
     ...PURCHASE_CONTROLLERS,
