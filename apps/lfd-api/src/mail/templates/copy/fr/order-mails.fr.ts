@@ -42,6 +42,7 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
     totalPretax: "Porté à votre compte, HT",
     recapTaxLater: "TVA et TTC",
     recapTaxLaterValue: "sur la facture du mois",
+    recapTaxOnOwnInvoice: "sur sa propre facture",
     qrTitle: "Votre code de retrait",
     qrLine: "Présentez ce code au comptoir. C'est le scan de l'équipe qui atteste le retrait.",
     cta: "Voir ma commande",

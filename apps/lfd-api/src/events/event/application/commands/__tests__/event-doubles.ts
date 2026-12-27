@@ -1,4 +1,4 @@
-import type { EventDetailView, EventSummaryView } from "@lfd/backoffice-contracts";
+import type { EventSummaryView } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
@@ -8,7 +8,11 @@ import type { StoredDocument } from "../../../../../platform/storage/document-st
 import { ProductionDocumentStore } from "../../../../../platform/storage/production-document-store.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { Event } from "../../../domain/entities/event.js";
-import { EventReader, type EventWindow } from "../../../domain/ports/event.reader.js";
+import {
+  EventReader,
+  type EventRecord,
+  type EventWindow,
+} from "../../../domain/ports/event.reader.js";
 import { EventRepository } from "../../../domain/ports/event.repository.js";
 import { AT } from "../../../domain/entities/__tests__/event-fixtures.js";
 
@@ -69,7 +73,9 @@ export class RecordingEventReader extends EventReader {
 
   constructor(
     private readonly rows: readonly EventSummaryView[] = [],
-    private readonly details: ReadonlyMap<string, EventDetailView> = new Map(),
+    private readonly details: ReadonlyMap<string, EventRecord> = new Map(),
+    /** Devis → le nom de l'événement qui le porte. */
+    private readonly quoted: ReadonlyMap<string, string> = new Map(),
   ) {
     super();
   }
@@ -79,8 +85,12 @@ export class RecordingEventReader extends EventReader {
     return Promise.resolve(this.rows);
   }
 
-  detail(eventId: string): Promise<EventDetailView | null> {
+  detail(eventId: string): Promise<EventRecord | null> {
     return Promise.resolve(this.details.get(eventId) ?? null);
+  }
+
+  nameOfEventQuoted(quoteId: string): Promise<string | null> {
+    return Promise.resolve(this.quoted.get(quoteId) ?? null);
   }
 }
 

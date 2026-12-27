@@ -1,0 +1,101 @@
+<fold-page-layout icon="clock" title="Heures et régularité">
+  <p description>Quand les clients pros commandent, et lesquels ont un rythme.</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des heures de commande…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les heures de commande">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="sections">
+        <div class="filters">
+          <fold-listbox
+            size="sm"
+            label="Activité"
+            [options]="activities()"
+            [value]="activity()"
+            (selectionChange)="chooseActivity($event)"
+          />
+          <fold-view-toggle
+            ariaLabel="Période"
+            size="sm"
+            [options]="periodOptions"
+            [value]="filters().period"
+            (valueChange)="choosePeriod($event)"
+          />
+          <fold-view-toggle
+            ariaLabel="Qui a passé la commande"
+            size="sm"
+            [options]="sourceOptions"
+            [value]="filters().source"
+            (valueChange)="chooseSource($event)"
+          />
+        </div>
+
+        @if (view(); as current) {
+          @if (current.orders === 0) {
+            <fold-empty-state
+              title="Aucune commande pour ces filtres"
+              subtitle="Élargissez la période, ou ajoutez la saisie de l’équipe."
+            />
+          } @else {
+            <fold-card>
+              <fold-element-title
+                variant="title"
+                title="À quel moment ils commandent"
+                [subtitle]="span()"
+              >
+                <fold-info
+                  titleAction
+                  label="Ce que compte la grille"
+                  text="Les commandes des sociétés, au moment où elles ont été passées. N’y sont pas : les annulées, les cartes non encaissées, les offertes, les compléments constatés après coup, les particuliers, et les commandes nées d’un panier récurrent ou planifié, dont l’heure est celle de la machine."
+                />
+              </fold-element-title>
+              <app-order-hours-heatmap [cells]="current.cells" />
+            </fold-card>
+
+            <fold-card>
+              <fold-element-title
+                variant="title"
+                title="Qui est régulier"
+                subtitle="100 : il commande chaque semaine les mêmes jours. 50 : une fois sur deux."
+              >
+                <fold-info
+                  titleAction
+                  label="Comment se calcule la régularité"
+                  text="On cherche les jours de la semaine qui résument le mieux ses commandes. Le score est le nombre de rendez-vous tenus, sur les rendez-vous attendus plus les commandes hors habitude, depuis sa première commande de la période. Il faut au moins quatre semaines et quatre jours de commande."
+                />
+              </fold-element-title>
+              <fold-data-table
+                narrowLayout="cards"
+                caption="Clients par régularité"
+                hover
+                clickable
+                [columns]="columns"
+                [rows]="clients()"
+                [rowKey]="rowKey"
+                [sort]="sort()"
+                (sortChange)="sortBy($event)"
+                (rowClick)="open($event)"
+              >
+                <ng-template foldCell="name" let-row>
+                  <span class="name">{{ row.name }}</span>
+                  @if (row.nafCode) {
+                    <span class="naf">NAF {{ row.nafCode }}</span>
+                  }
+                </ng-template>
+                <ng-template foldCell="score" let-row>
+                  <span class="score" data-score>{{ row.score ?? '—' }}</span>
+                </ng-template>
+              </fold-data-table>
+            </fold-card>
+          }
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

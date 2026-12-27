@@ -1,3 +1,4 @@
+import { FixedAwaitingPlans } from "../../commands/__tests__/plan-doubles.js";
 import { addDays, localToInstant, type OrderCutoffView } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -74,7 +75,11 @@ const CATALOG = new InMemoryProductCatalog([
 /** Aucune limite de produit passée ni fermée. */
 const NO_ITEM_LIMIT = { exceeded: [], closedByItemLimit: [] };
 
-function notice(rules: readonly OrderCutoffView[], now: Date): OrderCutoffNotice {
+function notice(
+  rules: readonly OrderCutoffView[],
+  now: Date,
+  awaiting = new FixedAwaitingPlans(),
+): OrderCutoffNotice {
   return new OrderCutoffNotice(
     deadlineOf({
       cutoffs: new Rules(rules),
@@ -83,6 +88,7 @@ function notice(rules: readonly OrderCutoffView[], now: Date): OrderCutoffNotice
       lateFees: NO_FEE,
     }),
     new FixedClock(now),
+    awaiting,
   );
 }
 
@@ -195,6 +201,60 @@ describe("OrderCutoffNotice — le signal d'heure limite du devis", () => {
         { sku: "PASSABLE", exceedable: false },
         { sku: "EARLY", exceedable: false },
       ]);
+    });
+  });
+
+  describe("le plan attend d'être arrêté à la main", () => {
+    const PAST = at(TODAY, "19:00");
+    const ask = (
+      awaiting: FixedAwaitingPlans,
+      reader: "customer" | "staff",
+      skus: readonly string[] = ["PLAIN"],
+      exceed = false,
+      now = PAST,
+    ) =>
+      notice([general("18:00")], now, awaiting).forDay(skus, TOMORROW, "planned", exceed, reader);
+
+    it("l'équipe lit « ouvert », et pourquoi", async () => {
+      expect(await ask(new FixedAwaitingPlans([TOMORROW]), "staff")).toEqual({
+        status: "open",
+        until: null,
+        ...NO_ITEM_LIMIT,
+        awaitingPlanArrest: true,
+      });
+    });
+
+    it("le client lit « fermé », sans que la question soit même posée", async () => {
+      const awaiting = new FixedAwaitingPlans([TOMORROW]);
+
+      expect(await ask(awaiting, "customer")).toEqual({
+        status: "closed",
+        until: null,
+        ...NO_ITEM_LIMIT,
+      });
+      expect(awaiting.asked).toEqual([]);
+    });
+
+    it("à l'heure, l'équipe ne coûte aucune question et ne lit rien du fournil", async () => {
+      const awaiting = new FixedAwaitingPlans([TOMORROW]);
+      const view = await ask(awaiting, "staff", ["PLAIN"], false, at(TODAY, "10:00"));
+
+      expect(view).not.toHaveProperty("awaitingPlanArrest");
+      expect(awaiting.asked).toEqual([]);
+    });
+
+    it("un article fermé par sa propre limite ferme encore, sans promettre le contraire", async () => {
+      const view = await ask(new FixedAwaitingPlans([TOMORROW]), "staff", ["PLAIN", "EARLY"]);
+
+      expect(view.status).toBe("closed");
+      expect(view).not.toHaveProperty("awaitingPlanArrest");
+    });
+
+    it("annonce la limite dépassée comme avant l'heure, avec le droit", async () => {
+      const view = await ask(new FixedAwaitingPlans([TOMORROW]), "staff", ["PASSABLE"], true);
+
+      expect(view).toMatchObject({ status: "open", awaitingPlanArrest: true });
+      expect(view.exceeded.map((limit) => limit.sku)).toEqual(["PASSABLE"]);
     });
   });
 });

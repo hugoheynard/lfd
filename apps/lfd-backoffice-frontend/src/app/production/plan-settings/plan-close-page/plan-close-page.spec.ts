@@ -3,10 +3,12 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import type { ProductionSettingsView } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { FoldPanelHostService } from 'fold-ng';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { ProductionSettingsService } from '../../production-settings.service';
+import { PlanArrestDialog } from './plan-arrest-dialog/plan-arrest-dialog';
 import { automaticCloseLabel, PlanClosePage } from './plan-close-page';
 
 const FAR_DAY = '2999-12-25';
@@ -19,6 +21,11 @@ interface Wire {
 }
 
 let wire: Wire;
+
+/** Le dialogue, enregistré aussitôt ouvert. */
+const openPanel = vi.fn(() => ({ closed: Promise.resolve(true) }));
+
+beforeEach(() => openPanel.mockClear());
 
 function refusal(message: string): HttpErrorResponse {
   return new HttpErrorResponse({ status: 409, error: { code: 'x', message } });
@@ -56,6 +63,7 @@ async function boot(canWrite = true): Promise<ComponentFixture<PlanClosePage>> {
         } satisfies Partial<Record<keyof ProductionSettingsService, unknown>>,
       },
       provideRouter([]),
+      { provide: FoldPanelHostService, useValue: { open: openPanel } },
       {
         provide: PermissionsStore,
         useValue: {
@@ -94,23 +102,86 @@ function click(fixture: ComponentFixture<PlanClosePage>, selector: string): void
 const has = (fixture: ComponentFixture<PlanClosePage>, selector: string): boolean =>
   fixture.nativeElement.querySelector(selector) !== null;
 
-/** Depuis le 2026-10-21 (`arret-du-plan.md` §5) : l'arrêt se lit, il ne se règle plus ici. */
-describe('Production › Réglages — l’arrêt du plan, en lecture', () => {
+const textOf = (fixture: ComponentFixture<PlanClosePage>, selector: string): string =>
+  (fixture.nativeElement.querySelector(selector) as HTMLElement | null)?.textContent
+    ?.replace(/\s+/gu, ' ')
+    .trim() ?? '';
+
+async function reread(
+  fixture: ComponentFixture<PlanClosePage>,
+  change: Partial<ProductionSettingsView>,
+): Promise<void> {
+  wire.view = { ...wire.view, ...change };
+  await fixture.componentInstance['settings'].reload();
+  fixture.detectChanges();
+}
+
+describe('Production › Réglages — qui arrête le plan', () => {
+  it('sans réglage lu, dit automatique et propose de modifier', async () => {
+    const fixture = await boot();
+    expect(textOf(fixture, '[data-arrest-row]')).toContain('Automatique, à l’heure limite');
+    expect(has(fixture, '[data-fallback-row]')).toBe(false);
+    expect(has(fixture, '[data-edit-arrest]')).toBe(true);
+  });
+
+  it('en manuel, dit le secours et ne parle plus d’arrêt automatique', async () => {
+    const fixture = await boot();
+    await reread(fixture, {
+      planArrest: { mode: 'manual', fallback: { daysBefore: 0, time: '04:00' } },
+    });
+    expect(textOf(fixture, '[data-arrest-row]')).toContain('Manuel, par une personne');
+    expect(textOf(fixture, '[data-fallback-row]')).toContain('Le jour même à 4 h');
+    expect(textOf(fixture, '[data-manual-close]')).toContain('la veille, 23 h');
+    expect(has(fixture, '[data-automatic-close]')).toBe(false);
+  });
+
+  it('un secours réglé avant l’heure d’arrêt se lit à l’heure d’arrêt', async () => {
+    const fixture = await boot();
+    await reread(fixture, {
+      planArrest: { mode: 'manual', fallback: { daysBefore: 1, time: '20:00' } },
+    });
+    expect(textOf(fixture, '[data-fallback-row]')).toContain('La veille à 23 h');
+    expect(textOf(fixture, '[data-fallback-row]')).toContain('Réglé la veille à 20 h');
+  });
+
+  it('sans heure limite, ne propose pas le manuel et dit pourquoi', async () => {
+    const fixture = await boot();
+    await reread(fixture, { automaticClose: null });
+    expect(has(fixture, '[data-edit-arrest]')).toBe(false);
+    expect(textOf(fixture, '[data-no-cutoff]')).toContain('l’arrêt manuel ne peut pas être choisi');
+  });
+
+  it('relit les réglages après un enregistrement', async () => {
+    const fixture = await boot();
+    wire.view = {
+      ...wire.view,
+      planArrest: { mode: 'manual', fallback: { daysBefore: 0, time: '04:00' } },
+    };
+    click(fixture, '[data-edit-arrest]');
+    await settle(fixture);
+
+    expect(openPanel).toHaveBeenCalledWith(PlanArrestDialog, {
+      data: { arrest: { mode: 'automatic' }, planStop: { daysBefore: 1, time: '23:00' } },
+    });
+    expect(textOf(fixture, '[data-arrest-row]')).toContain('Manuel');
+  });
+});
+
+describe('Production › Réglages — l’heure d’arrêt, en lecture', () => {
   it('dit l’arrêt automatique à l’heure limite, avec le lien pour la régler', async () => {
     const fixture = await boot();
     const callout = fixture.nativeElement.querySelector('[data-automatic-close]') as HTMLElement;
 
     expect(callout.textContent).toContain(
-      'Arrêt automatique à l’heure limite : la veille, 23 h (rattrapage compris)',
+      'Arrêt automatique : la veille, 23 h (rattrapage compris)',
     );
     const link = callout.querySelector('a') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/reglages/commandes/heure-limite');
   });
 
-  it('ne propose plus ni mode, ni heure, ni enregistrement', async () => {
+  it('ne règle pas l’heure d’arrêt ici : ni heure, ni enregistrement sur la page', async () => {
     const fixture = await boot();
 
-    expect(has(fixture, '[data-mode]')).toBe(false);
     expect(has(fixture, '[data-close-at]')).toBe(false);
     expect(has(fixture, '[data-alert-at]')).toBe(false);
     expect(has(fixture, '[data-save-close]')).toBe(false);
@@ -168,5 +239,6 @@ describe('Production › Réglages — sans droit d’écriture', () => {
     expect(has(fixture, '[data-closed-day]')).toBe(true);
     expect(has(fixture, '[data-remove-day]')).toBe(false);
     expect(has(fixture, '[data-add-day]')).toBe(false);
+    expect(has(fixture, '[data-edit-arrest]')).toBe(false);
   });
 });

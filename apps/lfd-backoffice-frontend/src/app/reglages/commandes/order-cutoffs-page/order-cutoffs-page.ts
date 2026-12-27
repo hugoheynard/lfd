@@ -1,52 +1,62 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { OrderCutoffView } from '@lfd/contracts';
 import {
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
+  FoldNavLayoutComponent,
   FoldPageLayoutComponent,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
+  type FoldTabItem,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { ProductionSettingsService } from '../../../production/production-settings.service';
 import { CutoffWaiversCard } from '../cutoff-waivers-card/cutoff-waivers-card';
-import { GRACE_CHOICES } from '../cutoffs-section/cutoff-format';
+import { planStopSentence } from '../cutoffs-section/cutoff-format';
 import { CutoffsSection } from '../cutoffs-section/cutoffs-section';
 import { CustomerNudgeDelaysCard } from '../customer-nudge-delays-card/customer-nudge-delays-card';
 import { ResupplyCutoffCard } from '../resupply-cutoff-card/resupply-cutoff-card';
+import { SettingRow } from '../setting-row/setting-row';
+import { planConsequenceOf, type KnownArrestMode } from './plan-consequence';
+import { GraceCard } from '../grace-card/grace-card';
 import { LateFeeSummaryCard } from '../late-fee-summary-card/late-fee-summary-card';
 
+type CutoffsTab = 'limits' | 'catch-up';
+
+const TABS: readonly FoldTabItem<CutoffsTab>[] = [
+  { key: 'limits', label: 'Heures limites' },
+  { key: 'catch-up', label: 'Rattrapage' },
+];
+
+/** L'adresse de l'onglet, `?onglet=rattrapage` : l'ancienne page de la surtaxe y mène. */
+const CATCH_UP_PARAM = 'rattrapage';
+
 /**
- * **Heure limite de commande** — Réglages › Commandes
- * (`documentation/commandes/passation/plan-reglages-commandes.md` §3.2, lots O1b et O1c).
+ * **Heure limite et rattrapage** — Réglages › Commandes, en deux onglets
+ * (décidé par Hugo le 2026-12-26) :
  *
- * Trois blocs, dans cet ordre : l'heure limite générale, pour tout le monde,
- * qui déclenche l'arrêt du plan de production pour le lendemain (Hugo,
- * 2026-10-21 — `fournil/arret-du-plan.md` §5), ses
- * dérogations, et le renvoi vers la limite par produit, au référentiel. La
- * carte « Clientèle particulière — à venir » est retirée le même jour : le
- * modèle (schéma des réglages §0) n'a plus de limite par clientèle.
+ * - **Heures limites** : la règle générale, l'heure du réassort, le renvoi vers
+ *   la limite par article, les relances d'un retrait en retard ;
+ * - **Rattrapage** : combien de temps on rattrape, qui passe, à quel prix.
  *
- * Chaque bloc suit son droit : la page s'ouvre sous `lfc_order_settings:read`,
- * les dérogations sous `b2b_order_waivers:read` (la règle et l'exception ne
- * sont pas le même droit), le renvoi sous `pim_catalog:read`. Le renvoi n'est
- * qu'un LIEN : rien de l'échelle du référentiel ne se lit ni ne s'édite d'ici.
- *
- * Depuis le 2026-10-25, une carte de plus sous le réassort : les délais des
- * deux relances d'un retrait en retard (« Rappel au client », « Avertir le
- * client »), comptés depuis la fin du créneau — même réglage, même droit.
- *
- * L'interrupteur de l'heure limite générale est retiré (2026-10-21), et le
- * jour même a sa page (Réglages › Commandes › Jour même).
- *
- * ## La section « Rattrapage » (Hugo, 2026-10-21)
- *
- * Le rattrapage avait trois morceaux dans trois écrans (point 2 de
- * `limites-de-commande/schema-des-reglages.md`) : sa durée, les dérogations
- * qui ne valent que pendant lui, et ce qu'elles coûtent. Ils se lisent ici
- * ensemble, sous l'heure, chacun sous son droit : la durée avec la règle
- * (`lfc_order_settings`), les dérogations sous `b2b_order_waivers`, la
- * surtaxe EN LECTURE sous `b2b_late_fee` — elle se règle en Comptabilité.
+ * Chaque bloc garde son droit : les heures et la durée sous
+ * `lfc_order_settings`, les dérogations sous `b2b_order_waivers`, la surtaxe
+ * sous `b2b_late_fee`. Qui ne tient que ce dernier ouvre la page sur le seul
+ * rattrapage, sans onglets.
  */
 @Component({
   selector: 'app-order-cutoffs-page',
@@ -56,35 +66,96 @@ import { LateFeeSummaryCard } from '../late-fee-summary-card/late-fee-summary-ca
     CustomerNudgeDelaysCard,
     CutoffWaiversCard,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
+    FoldNavLayoutComponent,
     FoldPageLayoutComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
+    GraceCard,
     LateFeeSummaryCard,
+    NgTemplateOutlet,
     ResupplyCutoffCard,
     RouterLink,
+    SettingRow,
   ],
   templateUrl: './order-cutoffs-page.html',
   styleUrl: './order-cutoffs-page.scss',
 })
 export class OrderCutoffsPage {
   private readonly permissions = inject(PermissionsStore);
+  private readonly production = inject(ProductionSettingsService);
 
+  /** Le paramètre `onglet` de l'adresse. */
+  readonly onglet = input<string>();
+
+  private readonly hours = viewChild(CutoffsSection);
+
+  protected readonly seesLimits = computed(() => this.permissions.can('lfc_order_settings:read'));
   protected readonly seesWaivers = computed(() => this.permissions.can('b2b_order_waivers:read'));
   protected readonly seesCatalogue = computed(() => this.permissions.can('pim_catalog:read'));
 
-  /** La règle générale telle que la section de l'heure l'a lue ; `undefined` avant. */
-  protected readonly general = signal<OrderCutoffView | null | undefined>(undefined);
+  protected readonly tabs = TABS;
+  protected readonly tab = linkedSignal<CutoffsTab>(() =>
+    this.seesLimits() && this.onglet() !== CATCH_UP_PARAM ? 'limits' : 'catch-up',
+  );
 
-  /** La durée du rattrapage en clair, ou `null` tant que l'heure n'est pas lue. */
-  protected readonly graceDuration = computed(() => {
+  /** La règle générale telle que sa carte l'a lue ; `undefined` avant. */
+  protected readonly general = signal<OrderCutoffView | null | undefined>(undefined);
+  protected readonly resupplyTime = signal<string | null>(null);
+
+  /** Qui arrête le plan ; `undefined` tant que la lecture est en vol. */
+  private readonly arrestMode = signal<KnownArrestMode | undefined>(undefined);
+
+  /**
+   * Ce que l'heure d'arrêt fait au plan, au-dessus des deux heures dont elle
+   * dépend. `null` tant qu'il manque une heure ou le mode, plutôt qu'une phrase
+   * fausse.
+   */
+  protected readonly planConsequence = computed(() => {
+    const rule = this.general() ?? null;
+    const resupply = this.resupplyTime();
+    const mode = this.arrestMode();
+    return rule === null || resupply === null || mode === undefined
+      ? null
+      : planConsequenceOf(planStopSentence(rule, resupply), mode);
+  });
+
+  constructor() {
+    void this.readArrestMode();
+  }
+
+  /** Pourquoi aucune dérogation ne peut servir : elle n'ouvre que le rattrapage. */
+  protected readonly waiversBlocked = computed(() => {
     const rule = this.general();
-    if (rule === undefined) {
+    if (rule === undefined || (rule !== null && rule.graceMinutes > 0)) {
       return null;
     }
-    if (rule === null) {
-      return "Aucun — l'heure limite générale n'est pas posée.";
-    }
-    const choice = GRACE_CHOICES.find((option) => option.value === rule.graceMinutes);
-    return choice?.label ?? `${rule.graceMinutes} minutes`;
+    return rule === null
+      ? "L'heure limite générale n'est pas posée : il n'y a rien à rattraper, une dérogation ne sert à rien."
+      : 'Le rattrapage est à « Aucun » : aucune dérogation ne peut servir. Choisissez une durée ci-dessous.';
   });
+
+  /**
+   * Le mode est un réglage du fournil, sous son propre droit : sans lui, rien
+   * n'est demandé, et la phrase reste vraie dans les deux modes. Une lecture
+   * ratée se dit de même.
+   */
+  private async readArrestMode(): Promise<void> {
+    if (!this.seesLimits() || !this.permissions.can('production_settings:read')) {
+      this.arrestMode.set('unknown');
+      return;
+    }
+    try {
+      const settings = await this.production.settings();
+      this.arrestMode.set(settings.planArrest?.mode ?? 'automatic');
+    } catch {
+      this.arrestMode.set('unknown');
+    }
+  }
+
+  protected reloadRule(): void {
+    void this.hours()?.load();
+  }
 }

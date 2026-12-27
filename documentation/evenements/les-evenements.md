@@ -1,16 +1,19 @@
 # Les événements et leurs fiches de fonction
 
 > ✅ **Doc d'état. En production depuis le 2026-11-25.** Mise en service :
-> accorder la ressource `events` à l'écran `/admin/staff-roles`.
+> accorder la ressource `events` à l'écran `/admin/staff-roles`. Les
+> événements de plusieurs jours, le client (§ 7), les commandes (§ 8), le devis
+> et la procédure (§ 9) sont
+> 🟨 **en chantier** depuis le 2026-12-26, non déployés.
 
 # Partie 1 — En simple
 
-La production a un circuit parallèle : pour un **événement** (une journée
-d'event), une **fiche de fonction** décrit le déroulé de la journée et ce qu'il
+La production a un circuit parallèle : pour un **événement** (un ou plusieurs
+jours d'event), une **fiche de fonction** décrit le déroulé de la journée et ce qu'il
 faut produire. Le back-office a :
 
 1. une entrée **Événements** dans le menu principal : la table des événements
-   et un bouton « Créer un événement » qui ouvre un popover (nom + date) ;
+   et un bouton « Créer un événement » qui ouvre un popover (nom, premier et dernier jour) ;
 2. une page **détail** d'un événement où l'on dépose, remplace et retire ses
    fiches de fonction (en PDF) ;
 3. ces fiches **imprimées avec le dossier de production du jour** de
@@ -18,8 +21,10 @@ faut produire. Le back-office a :
 
 ```mermaid
 flowchart LR
-  E[Événement : nom, date, applications] --> F[Fiches de fonction en PDF]
-  F --> D[Dossier de production du jour de la date]
+  E["Événement : nom, jours, client, règlement"] --> C["Commandes<br/>autant qu'il en faut"]
+  C --> Q["Un devis libre<br/>puis une seule facture"]
+  E --> F["Fiches de fonction en PDF<br/>chacune pour un jour"]
+  F --> D["Dossier de production de ce jour"]
 ```
 
 Les événements sont transverses : ils vivent **dans leur propre bloc et leur
@@ -27,10 +32,19 @@ propre schéma**, et chaque événement **dit quelles applications il concerne**
 — aujourd'hui `lafoliecoffee` seule.
 
 Une fiche se dépose en **PDF** (Excel → « Exporter en PDF ») : décidé par
-Hugo le 2026-11-24. Un événement dure **un seul jour**, et ses fiches sont
-pour **le jour même** (Hugo, 2026-11-24). Si quelqu'un dépose une version plus
-récente d'une fiche, c'est elle qui part dans le dossier suivant (Hugo,
-2026-11-24).
+Hugo le 2026-11-24. Un événement dure **un ou plusieurs jours** (Hugo,
+2026-12-26), et chaque fiche vaut pour **un** de ces jours. Si quelqu'un dépose
+une version plus récente d'une fiche, c'est elle qui part dans le dossier suivant
+(Hugo, 2026-11-24).
+
+Un événement a **un seul client et un seul règlement**, et autant de commandes
+qu'il faut : un petit-déjeuner livré à l'hôtel le mardi, un brunch retiré en
+boutique le mercredi, deux remises le même jour au même endroit. Si deux clients
+paient, on crée deux événements.
+
+La page se suit **comme une procédure**, en cinq étapes (Hugo, 2026-12-26) :
+l'événement (interne ou pour un client), le client et ses conditions, les
+commandes, les fiches de fonction, le devis et la facturation.
 
 # Partie 2 — Technique
 
@@ -55,11 +69,16 @@ et son handler dans deux fichiers, `application/commands/`,
 
 Tables (`apps/lfd-api/prisma/schema/events.prisma`) :
 
-| Table                   | Colonnes                                                                                                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `events.event`          | `id`, `name`, `event_date` (`date`), `applications` (`text[]`, `CHECK` sur les valeurs connues, non vide), `archived_at`, `created_by`, `created_at`, `updated_at`              |
-| `events.function_sheet` | `id`, `event_id` (FK interne au schéma), `file_name`, `storage_key`, `content_type`, `size_bytes`, `position`, `replaces_sheet_id`, `uploaded_by`, `uploaded_at`, `archived_at` |
+| Table                      | Colonnes                                                                                                                                                                                                                                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events.event`             | `id`, `name`, `event_date` (`date`, le premier jour), `end_date` (`date`, le dernier ; nul pour un seul jour), `kind` (`internal`, `customer`, ou nul), `quote_id` (le devis rattaché, unique), `applications` (`text[]`, `CHECK` sur les valeurs connues, non vide), `archived_at`, `created_by`, `created_at`, `updated_at` |
+| `events.function_sheet`    | `id`, `event_id` (FK interne au schéma), `file_name`, `storage_key`, `content_type`, `size_bytes`, `position`, `service_day` (nul : le premier jour), `replaces_sheet_id`, `uploaded_by`, `uploaded_at`, `archived_at`                                                                                                        |
+| `events.event_order_terms` | le client et le règlement, une ligne au plus par événement (§ 7)                                                                                                                                                                                                                                                              |
+| `events.event_order`       | les commandes (§ 8)                                                                                                                                                                                                                                                                                                           |
 
+- **`end_date` et `service_day` nuls** veulent dire « un seul jour » et « le
+  premier jour ». Les lignes d'avant n'ont donc rien à réécrire, et le code
+  d'avant peut encore déplacer un événement d'un jour : ses fiches le suivent.
 - **`applications`** : un `text[]` plutôt qu'une table, il n'y a rien à dire
   d'une application ici que son nom. L'écran ne les choisit pas : la création
   pose toutes celles connues, soit `lafoliecoffee`.
@@ -73,19 +92,31 @@ archived_at IS NULL`, posé en SQL.
 
 ## 2. L'agrégat `Event`
 
-`apps/lfd-api/src/events/event/domain/entities/event.ts` porte l'événement
-**et** ses fiches (`function-sheet.ts` à côté n'est pas un agrégat de plus) :
+`apps/lfd-api/src/events/event/domain/entities/event.ts` porte l'événement,
+ses fiches et ses commandes (`function-sheet-book.ts` et `event-order-book.ts` à
+côté ne sont pas des agrégats de plus) :
 
-| Geste                     | Ce que l'agrégat refuse                                                        |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `Event.declare(…)`        | un nom vide, une date invalide, une liste d'applications vide ou inconnue      |
-| `rename`, `reschedule`    | un événement archivé (`EventArchivedError`, 409)                               |
-| `archive`                 | rien : rejouable                                                               |
-| `depositSheet`            | un événement archivé (le PDF est vérifié avant, par son value object)          |
-| `replaceSheet(id, dépôt)` | un événement archivé, une fiche inconnue ou déjà retirée                       |
-| `archiveSheet`            | un événement archivé, une fiche inconnue ; une fiche déjà retirée ne bouge pas |
+| Geste                                     | Ce que l'agrégat refuse                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Event.declare(…)`                        | un nom vide, une date invalide, un dernier jour avant le premier, une liste d'applications vide ou inconnue |
+| `rename`                                  | un événement archivé (`EventArchivedError`, 409)                                                            |
+| `reschedule`                              | un événement archivé ; des dates qui laisseraient dehors une commande ou une fiche                          |
+| `archive`                                 | rien : rejouable                                                                                            |
+| `depositSheet`                            | un événement archivé, un jour hors de l'événement (le PDF est vérifié avant, par son value object)          |
+| `replaceSheet(id, dépôt)`                 | un événement archivé, une fiche inconnue ou déjà retirée                                                    |
+| `setSheetDay`                             | un événement archivé, une fiche inconnue ou retirée, un jour hors de l'événement                            |
+| `archiveSheet`                            | un événement archivé, une fiche inconnue ; une fiche déjà retirée ne bouge pas                              |
+| `setOrderTerms`                           | un événement archivé (§ 7)                                                                                  |
+| `addOrder`, `reviseOrder`, `archiveOrder` | § 8                                                                                                         |
 
-`replaceSheet` archive l'ancienne fiche et donne **son rang** à la nouvelle,
+**Changer les jours** (`reschedule`) suit une règle :
+
+- **la durée ne change pas** : l'événement se déplace, ses commandes et ses
+  fiches se décalent d'autant. Envoyer le premier jour seul fait cela ;
+- **la durée change** : chacune garde son jour. Si l'une resterait dehors, le
+  geste se refuse en la nommant (`EventPeriodLeavesOutError`, 409).
+
+`replaceSheet` archive l'ancienne fiche et donne **son rang et son jour** à la nouvelle,
 qui porte `replaces_sheet_id`. Un dépôt qui n'est pas un PDF, ou trop lourd, est refusé
 par le value object de la fiche, avec le geste de sortie : « Exportez la fiche en PDF depuis Excel »
 (`FunctionSheetNotPdfError`, `domain/errors/event-errors.ts`).
@@ -115,13 +146,14 @@ renommer, déplacer, archiver, déposer, remplacer, retirer.
 | Route                                                         | Ce qu'elle fait                                                                                  |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `GET /admin/events`                                           | la table : à venir du plus proche au plus lointain, puis passés du plus récent ; archivés exclus |
-| `POST /admin/events`                                          | `{ name, date }` → id (`@IntentKey`)                                                             |
+| `POST /admin/events`                                          | `{ name, date, endDate? }` → id (`@IntentKey`)                                                   |
 | `GET /admin/events/:id`                                       | le détail et ses fiches                                                                          |
-| `PATCH /admin/events/:id`                                     | nom, date                                                                                        |
+| `PATCH /admin/events/:id`                                     | nom, premier jour, dernier jour                                                                  |
 | `DELETE /admin/events/:id`                                    | archive l'événement (pas d'effacement), rejouable                                                |
-| `POST /admin/events/:id/function-sheets`                      | dépôt d'un PDF (multipart, `@IntentKey`), rangé au stockage                                      |
+| `POST /admin/events/:id/function-sheets`                      | dépôt d'un PDF (multipart, champ `day` facultatif, `@IntentKey`), rangé au stockage              |
 | `POST /admin/events/:id/function-sheets/:sheetId/replacement` | dépôt d'une version plus récente (multipart, `@IntentKey`)                                       |
 | `GET /admin/events/:id/function-sheets/:sheetId`              | sert le fichier                                                                                  |
+| `PATCH /admin/events/:id/function-sheets/:sheetId`            | change le jour de la fiche                                                                       |
 | `DELETE /admin/events/:id/function-sheets/:sheetId`           | archive la fiche                                                                                 |
 
 Contrôleurs : `events/event/http/admin-events.controller.ts`,
@@ -130,6 +162,7 @@ Contrat : `packages/contracts/backoffice/src/admin-events.ts`.
 
 ## 5. L'impression dans le dossier du jour
 
+- Une fiche s'imprime avec le dossier de **son** jour, et celui-là seulement.
 - La fenêtre d'impression du dossier a une partie **Fiches de fonction**,
   cochée par défaut quand le jour a un événement.
 - Le dossier est un PDF tiré par le serveur ; les fiches y sont **ajoutées à
@@ -148,16 +181,140 @@ Contrat : `packages/contracts/backoffice/src/admin-events.ts`.
 ## 6. Le back-office
 
 `apps/lfd-backoffice-frontend/src/app/evenements/` — entrée de menu
-**Événements** (`/evenements`), à côté de la production :
+**Événements** (`/evenements`), sous Commercial dans le menu principal :
 
-- `events-page/` : table fold (nom, date, applications, nombre de fiches) ;
-  « Créer un événement » ouvre un popover (nom, date) puis mène au détail ;
-- `event-page/` : nom et date modifiables, archivage ;
+- `events-page/` : table fold (nom, jours, applications, nombre de commandes et
+  de fiches) ; « Créer un événement » ouvre un popover (nom, jours) puis mène au détail ;
+- `event-page/` : les onglets, le nom et les jours modifiables, l'archivage ;
+- `event-client-card/`, `event-orders-card/`, `event-order-panel/` : le client et
+  les commandes (§ 7 et § 8) ;
 - `function-sheets-card/` : liste des fiches (télécharger, remplacer,
   retirer), zone de dépôt.
 
+## 7. Le client et le règlement
+
+> 🟨 **En chantier depuis le 2026-12-26**, non déployé. Demandé par Hugo le
+> 2026-12-26 : partir de l'événement pour intégrer ses commandes au plan.
+
+L'événement dit **pour qui** il est et **comment** il se règle, une fois pour
+toutes ses commandes.
+
+```mermaid
+flowchart LR
+  L["Client de la liste"] --> T["Client et règlement"]
+  N["Nouveau client<br/>(compte en attente)"] --> T
+  T --> R["Virement · lien · au compte · interne<br/>acompte facultatif"]
+  T --> C["Commandes : jour, heure, retrait ou livraison"]
+```
+
+- **L'agrégat** : `Event` porte un `EventOrderTerms` facultatif, posé d'un bloc
+  par `setOrderTerms` ; un événement archivé le refuse.
+- **La table** `events.event_order_terms`, une ligne au plus par événement
+  (clé `event_id`, FK interne), sans clé étrangère vers le commerce : le client
+  et l'acheteur sont des identifiants opaques, leurs noms sont figés à
+  l'enregistrement.
+- **Le canal** `events/channels/commerce/`, DÉCLARÉ par `events` et implémenté
+  par le commerce : `EventCustomers` (le client servi, ses acheteurs, ce que
+  son payeur permet) et `EventPickupPoints` (le nom d'un point, pour § 8).
+  `events → lafoliecoffee` reste interdit ; `lafoliecoffee → events` ne passe
+  que par ce canal.
+- **La règle de règlement** est celle de la passation, lue et non réécrite :
+  un payeur maison est `in_house` et rien d'autre ; `account` demande un
+  crédit ; un payeur public ne règle pas par lien. La passation la rejugera.
+- **Le virement et l'acompte** (Hugo, 2026-12-26) : `transfer` est ouvert à
+  tout client, sans crédit accordé. Avec `transfer` ou `link`, un acompte
+  facultatif se convient : une somme fixe (centimes TTC) ou un pourcentage
+  entier du total TTC de l'événement. Il est **noté, pas encaissé** : aucune
+  facture d'acompte n'est émise.
+- **Un nouveau client** s'ouvre par un formulaire propre à l'événement, en
+  compte **en attente**, sans crédit et sans e-mail (`b2b_companies:write`).
+  Le canal sert donc les comptes actifs, ouverts au comptoir et en attente.
+- **La route** `PUT /admin/events/:id/order-terms`, sous `events:write`,
+  remplace l'ensemble.
+- **La liste des clients** reprend celle du comptoir, sous son droit
+  (`b2b_counter:read`) : `events` n'ouvre pas l'annuaire des clients.
+
+## 8. Les commandes
+
+> 🟨 **En chantier depuis le 2026-12-26**, non déployé. Rien ne part encore au
+> fournil : chaque commande prépare une vraie commande liée.
+
+Une commande de l'événement dit **ce qu'on remet, un jour, à un endroit**. Il y
+en a autant qu'il faut, le même jour et au même endroit compris. Chacune a un
+nom, un de ses jours, une heure souhaitée facultative, un retrait à un point ou
+une livraison à une adresse.
+
+- **La table** `events.event_order`, plusieurs lignes par événement. Le point est
+  un identifiant opaque dont le nom est figé. Les `CHECK` tiennent l'un ou
+  l'autre acheminement, le format de l'heure et la présence du nom.
+- **Ce que l'agrégat refuse** : une commande sans client enregistré (les points
+  et les adresses proposés sont les siens), un jour hors de l'événement, un
+  événement archivé. Une commande retirée s'archive et ne se modifie plus.
+- **Changer de client** garde les commandes et leurs adresses ; l'écran dit de
+  les vérifier.
+- **L'écriture** : le dépôt charge l'événement sous le verrou de sa ligne et
+  n'écrit que les commandes touchées. Deux ajouts simultanés passent tous deux.
+- **Les routes**, sous `events:write` : `POST /admin/events/:id/orders`
+  (`@IntentKey`), `PUT` et `DELETE /admin/events/:id/orders/:orderId`. La liste
+  est servie avec le détail de l'événement, par jour puis par heure.
+- **L'écran** : une table à l'étape 3, avec Modifier,
+  Dupliquer et Retirer. Ajouter ou modifier lit le client avec le droit du
+  comptoir ; sans lui, on peut seulement retirer.
+
+## 9. La procédure, le type et le devis
+
+> 🟨 **En chantier depuis le 2026-12-26**, non déployé.
+
+```mermaid
+flowchart LR
+  A["1. Événement<br/>interne ou client, jours"] --> B["2. Client et conditions"]
+  B --> C["3. Commandes"]
+  C --> D["4. Fiches de fonction"]
+  D --> F["5. Devis et facturation"]
+```
+
+- **L'état d'une étape se lit**, il ne se coche pas : `event-steps.ts` le déduit de
+  ce qui est enregistré. Aucune étape n'est fermée ; les commandes et le devis
+  disent qu'ils attendent le client. Sans `?onglet=`, la page s'ouvre sur la
+  première étape à remplir. La zone de danger est un onglet à part.
+- **Le type** (`event.kind`) : `internal`, pour une de nos maisons et sans
+  facture, ou `customer`. Nul sur les événements d'avant, et tant que personne ne
+  l'a dit. `EventPurpose` tient l'accord avec le client : interne veut une maison
+  (`in_house`), « pour un client » n'en veut pas. Changer de type n'efface pas le
+  client : l'étape 2 redevient à remplir.
+- **Le devis** (`event.quote_id`) est un **devis libre** de la comptabilité
+  ([`plan-facture-libre.md`](../comptabilite/facturation/plan-facture-libre.md)),
+  qui couvre toutes les commandes et devient **une seule facture**. Ses lignes sont
+  libres : un produit hors catalogue y entre.
+- **Le canal** : `EventQuotes`, déclaré par `events`, implémenté par la
+  comptabilité (`ManualQuoteEventQuotes`). Il rend le numéro et l'état, **sans
+  montant** : le montant se lit sur le devis, sous `manual_invoices`.
+- **Ce qui se refuse** : un devis au nom d'un autre client, déjà rattaché
+  ailleurs, ou sur un événement interne ; changer de client ou passer en interne
+  avec un devis rattaché. La base tient l'unicité et l'interne sans devis.
+- **La route** `PUT /admin/events/:id/quote` (`{ quoteId }`, nul pour détacher),
+  sous `events:write`. Le type passe par `PATCH /admin/events/:id`.
+- **Créer le devis** ouvre la saisie du devis libre
+  (`/finance/devis/nouveau?evenement=…`), préremplie : le client, les jours, un
+  groupe par commande. Enregistrer le rattache et revient à l'étape 5. Cela
+  demande `manual_invoices:write` et `company_finance:read`. Un devis s'envoie et
+  se facture depuis sa propre page.
+- **Le lien de paiement** n'existe pas sur un devis libre : un événement réglé par
+  lien y est annoncé en virement.
+
 ## Reste à faire
 
-- Un événement sur **plusieurs jours** (Hugo, 2026-11-24 : « pour l'instant on
-  fait simple »). Le passage à une date de début et de fin reste additif :
-  `event_date` deviendrait le premier jour.
+- **Les produits et l'envoi en production** : saisir les produits de chaque
+  commande, puis en faire une vraie commande liée, qui suit le plan, le colisage
+  et la livraison comme les autres. Chaque commande s'envoie séparément. L'heure
+  souhaitée y devient un créneau de retrait ou de livraison.
+- **Ne pas facturer deux fois** : le jour où une commande de l'événement devient une
+  vraie commande, elle ne doit pas être facturée en plus du devis.
+- **Encaisser l'acompte** : la facture d'acompte, l'exigibilité de sa TVA et sa
+  déduction de la facture finale attendent l'avis du cabinet
+  ([`../payment/feuille-de-route.md`](../payment/feuille-de-route.md)). Il porte
+  sur le total de toutes les commandes.
+- **La commande réglée par virement** : la passation de l'équipe ne connaît
+  que `account`, `link` et `offered` ; le virement s'y ajoute au lot des produits.
+- **Un particulier comme client** de l'événement : seuls les comptes pro se
+  choisissent.

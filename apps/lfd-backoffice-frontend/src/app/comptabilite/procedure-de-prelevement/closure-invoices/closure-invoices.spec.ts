@@ -295,3 +295,23 @@ describe('lineOf — la retenue de l’e-mail (plan § 14.5)', () => {
     expect(lineOf(ISSUED)).toMatchObject({ statusLabel: 'Émise', statusVariant: 'success' });
   });
 });
+
+describe('ClosureInvoices — une commande facturée à part', () => {
+  it('deux factures d’un même client : la seconde nomme sa commande', async () => {
+    const world = await boot(() =>
+      Promise.resolve({
+        rows: [
+          TO_ISSUE,
+          {
+            ...TO_ISSUE,
+            key: 'upcoming:c_port:::o9',
+            separateOrder: { orderId: 'o9', orderNumber: 'CMD-9' },
+          },
+        ],
+      }),
+    );
+
+    expect(texts(world, '[data-invoice-trade-name]')).toEqual(['Le Port', 'Le Port']);
+    expect(texts(world, '[data-invoice-separate]')).toEqual(['À part : CMD-9']);
+  });
+});

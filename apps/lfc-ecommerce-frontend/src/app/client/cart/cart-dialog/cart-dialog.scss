@@ -24,6 +24,12 @@
   padding: var(--fold-space-md) var(--fold-space-lg) var(--fold-space-xl);
 }
 
+/* Un bloc qui n'a rien à dire reste dans la page : sans ceci, l'écart de la
+   colonne compterait pour lui, et creuserait un vide au-dessus du suivant. */
+.page > :empty {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .page {
     width: min(640px, 100%);

@@ -16,6 +16,7 @@ import { PeriodQuoteCommitmentModule } from "./wiring/lafoliecoffee/period-quote
 import { QuoteMercurialeModule } from "./wiring/lafoliecoffee/quote-mercuriale.module.js";
 import { PayerCommitmentRequirementsModule } from "./wiring/lafoliecoffee/payer-commitment-requirements.module.js";
 import { ExternalOrderNumberPolicyModule } from "./wiring/lafoliecoffee/external-order-number-policy.module.js";
+import { SeparateInvoiceChoicePolicyModule } from "./wiring/lafoliecoffee/separate-invoice-choice-policy.module.js";
 import { AlertsModule } from "../lafoliecoffee/alerts/alerts.module.js";
 import { ClientNotesModule } from "../lafoliecoffee/client-notes/client-notes.module.js";
 import { SubAccountNoticesModule } from "../lafoliecoffee/sub-account-notices/sub-account-notices.module.js";
@@ -144,6 +145,7 @@ import { StaffAuthorsModule } from "../staff/directory/staff-authors.module.js";
 import { RecurringModule } from "../recurring/recurring.module.js";
 import { RecurringFeedModule } from "./wiring/recurring/recurring-feed.module.js";
 import { EventsBlockModule } from "../events/events.module.js";
+import { EventsCommerceFeedModule } from "./wiring/events/events-commerce-feed.module.js";
 import { EventsFeedModule } from "./wiring/production/events-feed.module.js";
 import { AuthModule } from "../platform/auth/auth.module.js";
 import { AppConfigModule } from "../platform/config/config.module.js";
@@ -399,6 +401,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     PeriodQuoteCommitmentModule,
     PayerCommitmentRequirementsModule,
     ExternalOrderNumberPolicyModule,
+    SeparateInvoiceChoicePolicyModule,
     OrderPricingModule,
     // La façade de lecture du prix. Après Orders, dont elle emprunte la recette.
     PricerModule,
@@ -408,6 +411,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // Les événements et leurs fiches de fonction — un bloc à part, transverse.
     EventsBlockModule,
     EventsFeedModule,
+    EventsCommerceFeedModule,
     // Croissance (cross-domain) : journal d'événements, consommé par les émetteurs.
     GrowthModule,
     // Alertes de compte client : surveille un compte DÉJÀ client (produit inédit,

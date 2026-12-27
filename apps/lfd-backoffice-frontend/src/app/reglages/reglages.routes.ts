@@ -67,18 +67,14 @@ export const reglagesRoutes: Routes = [
       { path: 'retraits-livraisons', redirectTo: '/reglages/sites' },
 
       // L'ancienne adresse de la surtaxe de retard.
-      { path: 'surtaxe-de-retard', redirectTo: '/reglages/commandes/surtaxe-de-retard' },
       {
-        // Ce qu'une dérogation coûte, à côté de l'heure limite (décidé par
-        // Hugo le 2026-12-15), sous son propre droit : ni `lfc_order_settings`,
-        // ni `b2b_accounting`. Enregistrer demande `b2b_late_fee:write`.
+        path: 'surtaxe-de-retard',
+        redirectTo: '/reglages/commandes/heure-limite?onglet=rattrapage',
+      },
+      // Elle se règle avec le rattrapage (décidé par Hugo le 2026-12-26).
+      {
         path: 'commandes/surtaxe-de-retard',
-        canActivate: [permissionGuard('b2b_late_fee:read')],
-        title: 'Surtaxe de retard — LFC B2B admin',
-        loadComponent: () =>
-          import('../comptabilite/order-late-fee/order-late-fee-page').then(
-            (m) => m.OrderLateFeePage,
-          ),
+        redirectTo: '/reglages/commandes/heure-limite?onglet=rattrapage',
       },
 
       // Partis le 2026-10-10 (Hugo) : la facturation explique, elle va à la
@@ -134,19 +130,17 @@ export const reglagesRoutes: Routes = [
             (m) => m.OrderingGridPage,
           ),
       },
+      // L'ouverture et ses exemptions sont un onglet de « Qui commande » ;
+      // l'ancienne adresse y mène.
       {
         path: 'commandes/ouverture',
-        canActivate: [permissionGuard('lfc_order_opening:read')],
-        title: 'Ouverture du e-commerce — LFC B2B admin',
-        loadComponent: () =>
-          import('./commandes/order-opening-page/order-opening-page').then(
-            (m) => m.OrderOpeningPage,
-          ),
+        redirectTo: '/reglages/commandes/qui-commande?onglet=ouverture',
       },
       {
+        // Deux droits l'ouvrent : la surtaxe a le sien, et la page ne montre que ce qu'il couvre.
         path: 'commandes/heure-limite',
-        canActivate: [permissionGuard('lfc_order_settings:read')],
-        title: 'Heure limite de commande — LFC B2B admin',
+        canActivate: [anyPermissionGuard('lfc_order_settings:read', 'b2b_late_fee:read')],
+        title: 'Heure limite et rattrapage — LFC B2B admin',
         loadComponent: () =>
           import('./commandes/order-cutoffs-page/order-cutoffs-page').then(
             (m) => m.OrderCutoffsPage,
@@ -154,7 +148,10 @@ export const reglagesRoutes: Routes = [
       },
       // Le jour même se règle dans « Qui commande », son seul endroit
       // (`qui-commande.md`, § 3) ; l'ancienne adresse y mène.
-      { path: 'commandes/jour-meme', redirectTo: '/reglages/commandes/qui-commande' },
+      {
+        path: 'commandes/jour-meme',
+        redirectTo: '/reglages/commandes/qui-commande?onglet=livraison',
+      },
       {
         // Où le contrôle qualité se rend (Hugo, 2026-10-26,
         // `le-controle-qualite.md` D10) : même droit que les voisins.

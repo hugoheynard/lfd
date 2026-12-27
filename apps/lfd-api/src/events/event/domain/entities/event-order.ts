@@ -1,0 +1,96 @@
+import { InvalidEventOrderError } from "../errors/event-order-errors.js";
+import type { EventDate } from "../value-objects/event-date.js";
+import { checkedFulfillment, type EventFulfillment } from "../value-objects/event-fulfillment.js";
+
+/** Au-delà, un nom ne tient plus dans une ligne de liste. */
+export const EVENT_ORDER_NAME_MAX_LENGTH = 120;
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
+
+/** Ce qui se saisit d'une commande, d'un bloc. */
+export interface EventOrderDetails {
+  readonly name: string;
+  readonly day: EventDate;
+  /** `HH:MM`, l'heure de Paris souhaitée ; `null` tant qu'elle n'est pas connue. */
+  readonly time: string | null;
+  readonly fulfillment: EventFulfillment;
+}
+
+/** L'état d'une commande, tel que la base le garde. */
+export interface EventOrderState extends EventOrderDetails {
+  readonly id: string;
+  readonly createdBy: string;
+  readonly createdAt: Date;
+  readonly updatedBy: string;
+  readonly updatedAt: Date;
+  readonly archivedAt: Date | null;
+}
+
+/**
+ * **Une commande de l'événement** : ce qu'on remet, un jour, à un endroit. Une
+ * entité de l'agrégat `Event`, pas un agrégat de plus : son jour est borné par
+ * ceux de l'événement. Elle ne se supprime pas, elle s'archive.
+ */
+export class EventOrder {
+  private constructor(private state: EventOrderState) {}
+
+  /** @throws {InvalidEventOrderError} le nom, l'heure ou l'acheminement ne tient pas. */
+  static rehydrate(state: EventOrderState): EventOrder {
+    return new EventOrder({ ...state, ...checkedDetails(state) });
+  }
+
+  get id(): string {
+    return this.state.id;
+  }
+
+  get day(): EventDate {
+    return this.state.day;
+  }
+
+  get name(): string {
+    return this.state.name;
+  }
+
+  get isActive(): boolean {
+    return this.state.archivedAt === null;
+  }
+
+  /** Tout ce qui se garde. */
+  get snapshot(): EventOrderState {
+    return this.state;
+  }
+
+  revise(details: EventOrderDetails, by: string, at: Date): void {
+    this.state = { ...this.state, ...checkedDetails(details), updatedBy: by, updatedAt: at };
+  }
+
+  /** Suit un événement déplacé ; ce n'est pas un geste sur la commande, l'auteur reste. */
+  shift(days: number): void {
+    this.state = { ...this.state, day: this.state.day.plusDays(days) };
+  }
+
+  archive(by: string, at: Date): void {
+    this.state = { ...this.state, archivedAt: at, updatedBy: by, updatedAt: at };
+  }
+}
+
+function checkedDetails(details: EventOrderDetails): EventOrderDetails {
+  const name = details.name.trim();
+  if (name === "") {
+    throw new InvalidEventOrderError("elle n'a pas de nom — par exemple « Cocktail du soir »");
+  }
+  if (name.length > EVENT_ORDER_NAME_MAX_LENGTH) {
+    throw new InvalidEventOrderError(
+      `son nom dépasse ${String(EVENT_ORDER_NAME_MAX_LENGTH)} caractères — raccourcissez-le`,
+    );
+  }
+  if (details.time !== null && !TIME.test(details.time)) {
+    throw new InvalidEventOrderError(`l'heure « ${details.time} » n'est pas au format HH:MM`);
+  }
+  return {
+    name,
+    day: details.day,
+    time: details.time,
+    fulfillment: checkedFulfillment(details.fulfillment),
+  };
+}

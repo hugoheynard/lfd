@@ -7,6 +7,7 @@ import { ProductionDay } from "../../../../day/domain/entities/production-day.js
 import { PlanClosedBeforeOrderCutoffError } from "../../../../day/index.js";
 import { ServiceDay } from "../../../../day/index.js";
 import { CloseProductionDayCommand } from "../../commands/close-production-day.command.js";
+import { ArrestSetting } from "../../__tests__/plan-arrest-setting-doubles.js";
 import { admissionOf } from "../../__tests__/plan-intake-doubles.js";
 import { FixedStatus } from "../../../../day/application/__tests__/day-status-doubles.js";
 import { SilentSweeper } from "../../../../channels/commerce/__tests__/day-orders-doubles.js";
@@ -103,5 +104,26 @@ describe("la décision reprise sous le verrou", () => {
     expect(() => {
       admission.refuseUnderLock(DAY, admitted);
     }).not.toThrow();
+  });
+});
+
+describe("le refus d'un arrêt anticipé, en mode manuel", () => {
+  it("dit « peut être arrêté à partir de », pas « s'arrête tout seul »", async () => {
+    const admission = admissionOf({
+      days: new SavedDays(ProductionDay.open(DAY)),
+      clock: new FixedClock(NOW),
+      cutoffs: LATE_CUTOFF(),
+      arrest: ArrestSetting.manual({ daysBefore: 0, time: "04:00" }),
+    });
+
+    const refusal = admission.beforeLock(
+      DAY,
+      new CloseProductionDayCommand(DAY.value, "manual", "staff-1"),
+    );
+
+    await expect(refusal).rejects.toThrow(PlanClosedBeforeOrderCutoffError);
+    await expect(refusal).rejects.toThrow(
+      "Le plan du mardi 8 septembre peut être arrêté à partir de l'heure limite générale, rattrapage compris : le lundi 7 septembre à 23:00.",
+    );
   });
 });

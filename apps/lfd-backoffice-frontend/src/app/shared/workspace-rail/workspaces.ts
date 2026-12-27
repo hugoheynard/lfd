@@ -110,6 +110,15 @@ export const COMMERCIAL_VIEWS: readonly CommercialView[] = [
       'Les comptes pro ouverts au comptoir : ce qu’ils doivent, ce qui manque, et leur conversion.',
   },
   {
+    key: 'relances',
+    label: 'Relances',
+    link: '/commercial/relances',
+    icon: 'phone',
+    needs: 'b2b_companies:read',
+    description:
+      'Les clients sans commande pour demain ou qui n’ont jamais commandé, les appels passés, et les commandes qui ont suivi.',
+  },
+  {
     key: 'synthese-du-jour',
     label: 'Synthèse du jour',
     link: '/commercial/synthese-du-jour',
@@ -404,29 +413,13 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     ],
   },
   {
-    key: 'commandes-ouverture',
-    label: 'Ouverture du e-commerce',
-    link: '/reglages/commandes/ouverture',
-    icon: 'store',
-    section: 'Commandes',
-    needs: 'lfc_order_opening:read',
-  },
-  {
     key: 'commandes-heure-limite',
-    label: 'Heure limite de commande',
+    label: 'Heure limite et rattrapage',
     link: '/reglages/commandes/heure-limite',
     icon: 'clock',
     section: 'Commandes',
-    needs: 'lfc_order_settings:read',
-  },
-  {
-    // Son propre droit : qui règle la surtaxe n'ouvre pas forcément l'heure limite.
-    key: 'commandes-surtaxe-de-retard',
-    label: 'Surtaxe de retard',
-    link: '/reglages/commandes/surtaxe-de-retard',
-    icon: 'clock',
-    section: 'Commandes',
-    needs: 'b2b_late_fee:read',
+    // La surtaxe s'y règle, sous son propre droit : il suffit à ouvrir la page.
+    needsAny: ['lfc_order_settings:read', 'b2b_late_fee:read'],
   },
   {
     // Où le contrôle qualité se rend (Hugo, 2026-10-26, `le-controle-qualite.md` D10).
@@ -1009,6 +1002,13 @@ export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
     label: 'Adoption marketplace',
     link: '/analytics/adoption-marketplace',
     icon: 'store',
+    needs: 'b2b_growth:read',
+  },
+  {
+    key: 'heures-et-regularite',
+    label: 'Heures et régularité',
+    link: '/analytics/heures-et-regularite',
+    icon: 'clock',
     needs: 'b2b_growth:read',
   },
   {

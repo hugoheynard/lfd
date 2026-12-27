@@ -13,6 +13,7 @@ import {
   InvoiceSettlementFactsReader,
   type InvoiceCollectionFacts,
 } from "../../../domain/ports/invoice-settlement-facts.reader.js";
+import { SeparateInvoiceOrdersReader } from "../../../domain/ports/separate-invoice-orders.reader.js";
 import { InvoiceTransferSettlementReader } from "../../../domain/ports/invoice-transfer-settlement.reader.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
 import type { ChorusDepositStanding } from "../../../../../invoicing/channels/documents/index.js";
@@ -75,6 +76,20 @@ export class FixedInvoicePeriods extends InvoicePeriodsReader {
   periodsOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, BillingCycle>> {
     return Promise.resolve(
       new Map([...this.periods].filter(([invoiceId]) => invoiceIds.includes(invoiceId))),
+    );
+  }
+}
+
+/** Le numéro de la commande de chaque facture à part ; aucune par défaut. Retient les lectures. */
+export class FixedSeparateOrders extends SeparateInvoiceOrdersReader {
+  readonly calls: (readonly string[])[] = [];
+  constructor(private readonly numbers: ReadonlyMap<string, string> = new Map()) {
+    super();
+  }
+  orderNumbersOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    this.calls.push([...invoiceIds]);
+    return Promise.resolve(
+      new Map([...this.numbers].filter(([invoiceId]) => invoiceIds.includes(invoiceId))),
     );
   }
 }

@@ -23,6 +23,7 @@ import { DELIVERED_CORRECTION_FACTS } from "./delivered-corrections.js";
 import { ORDER_GESTURE_FACTS, ORDER_SUPPLEMENT_FACTS } from "./order-supplements.js";
 import { ORDER_BUDGET_COMMITMENT_FACTS } from "./order-budget-commitments.js";
 import { ORDER_EXTERNAL_NUMBER_FACTS } from "./order-external-numbers.js";
+import { ORDER_INVOICE_SEPARATION_FACTS } from "./order-invoice-separations.js";
 import { ORDER_OFFER_FACTS } from "./order-offers.js";
 import { AFTER_CLOSE_WITHDRAWAL_FACTS } from "./after-close-withdrawals.js";
 import { AFTER_CLOSE_REVISION_FACTS } from "./after-close-revisions.js";
@@ -869,6 +870,7 @@ export const ORDERS_PRODUCTION_FACTS = {
   /** **L'engagement budgétaire corrigé** (P2, E3′) — même famille. */
   ...ORDER_BUDGET_COMMITMENT_FACTS,
   ...ORDER_EXTERNAL_NUMBER_FACTS,
+  ...ORDER_INVOICE_SEPARATION_FACTS,
   ...ORDER_OFFER_FACTS,
   /** **Retirée après l'arrêt du plan** (plan A1, lot A1.3) — même famille. */
   ...AFTER_CLOSE_WITHDRAWAL_FACTS,

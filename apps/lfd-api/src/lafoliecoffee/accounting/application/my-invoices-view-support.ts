@@ -4,6 +4,7 @@ import type { MyIssuedInvoicesView, MyIssuedInvoiceView } from "@lfd/shop-contra
 import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceSettlementFactsReader } from "../domain/ports/invoice-settlement-facts.reader.js";
+import type { SeparateInvoiceOrdersReader } from "../domain/ports/separate-invoice-orders.reader.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { ChorusStandings } from "../../../invoicing/channels/readings/index.js";
 import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
@@ -18,7 +19,7 @@ import {
 import { summaryOf } from "./issued-invoice-view-support.js";
 import type { InvoiceCardLinks } from "./services/invoice-card-links.js";
 
-/** Les deux ports de lecture qu'une page « Mes factures » appelle, en plus du mur. */
+/** Les ports de lecture qu'une page « Mes factures » appelle, en plus du mur. */
 export interface MyInvoicesReaders {
   readonly periods: InvoicePeriodsReader;
   readonly settlements: InvoiceSettlementFactsReader;
@@ -26,6 +27,8 @@ export interface MyInvoicesReaders {
   readonly chorus: ChorusStandings;
   /** Les factures à payer par carte : réglées par leur lien, et l'adresse du lien vivant. */
   readonly cardLinks: InvoiceCardLinks;
+  /** La commande de chaque facture à part : deux factures d'une période se distinguent. */
+  readonly separateOrders: SeparateInvoiceOrdersReader;
 }
 
 type Entry = LedgerEntry & { readonly view: MyIssuedInvoiceView };
@@ -45,17 +48,19 @@ export async function myInvoicesViewOf(
   today: string,
 ): Promise<MyIssuedInvoicesView> {
   const ids = visible.map((invoice) => invoice.id);
-  const [periods, facts, standings, cardLinks] = await Promise.all([
+  const [periods, facts, standings, cardLinks, separateOrders] = await Promise.all([
     readers.periods.periodsOf(ids),
     readers.settlements.factsOf(ids),
     readers.chorus.of(ids),
     readers.cardLinks.of(visible),
+    readers.separateOrders.orderNumbersOf(ids),
   ]);
   const entries = visible.map((invoice): Entry => {
     const state = invoice.toState();
     const known = facts.get(invoice.id);
     const standing = standings.get(invoice.id) ?? null;
     const cardLink = cardLinks.get(invoice.id);
+    const separateOrderNumber = separateOrders.get(invoice.id);
     const settlement = settlementOf({
       isCreditNote: invoice.isCreditNote,
       nothingDue: invoice.isNothingDue,
@@ -78,6 +83,7 @@ export async function myInvoicesViewOf(
       view: {
         ...clientSummaryOf(invoice, periods.get(invoice.id) ?? null, standing, []),
         settlement,
+        ...(separateOrderNumber === undefined ? {} : { separateOrderNumber }),
         payByCardUrl: cardLink?.payUrl ?? null,
       },
     };

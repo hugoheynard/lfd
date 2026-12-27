@@ -143,7 +143,10 @@ export const comptabiliteRoutes: Routes = [
       // Hugo) pour Gestion Boutique : `/limites-de-prix`.
       // La surtaxe et la planche se règlent et se regardent dans les Réglages
       // (décidé par Hugo le 2026-12-15) ; la surtaxe y garde son droit.
-      { path: 'surtaxe-de-retard', redirectTo: '/reglages/commandes/surtaxe-de-retard' },
+      {
+        path: 'surtaxe-de-retard',
+        redirectTo: '/reglages/commandes/heure-limite?onglet=rattrapage',
+      },
       { path: 'planche-des-documents', redirectTo: '/reglages/comptabilite/documents' },
       {
         // Le dossier de facturation SIMULÉ d'un payeur pour un cycle : la

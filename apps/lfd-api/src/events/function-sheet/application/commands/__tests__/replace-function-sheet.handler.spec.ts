@@ -23,7 +23,13 @@ const NEWER_BYTES = Buffer.from("%PDF-1.7\n%v2\n", "latin1");
 
 function setup(events = new InMemoryEventRepository()) {
   const event = declaredEvent();
-  event.depositSheet({ sheetId: "s1", pdf: pdf("a.pdf"), uploadedBy: "staff_2", at: AT });
+  event.depositSheet({
+    sheetId: "s1",
+    pdf: pdf("a.pdf"),
+    day: null,
+    uploadedBy: "staff_2",
+    at: AT,
+  });
   events.saved.set(event.id, event);
   const store = new InMemoryProductionStore();
   const { clock, ids, uow, intents } = ambient();

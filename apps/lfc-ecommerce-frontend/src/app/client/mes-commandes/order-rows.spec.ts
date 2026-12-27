@@ -72,6 +72,14 @@ describe('les lignes de l’écran des commandes', () => {
     expect('budgetCommitment' in historyRowOf(ORDER, '', COPY)).toBe(false);
   });
 
+  it('porte la commande facturée à part quand il y en a une, et rien sinon', () => {
+    const separateInvoice = { orderNumber: 'CMD-12' };
+    expect(historyRowOf({ ...ORDER, separateInvoice }, '', COPY).separateInvoice).toEqual(
+      separateInvoice,
+    );
+    expect('separateInvoice' in historyRowOf(ORDER, '', COPY)).toBe(false);
+  });
+
   it('compte les PIÈCES, pas les lignes', () => {
     expect(historyRowOf(ORDER, 'Les Tommeuses', COPY).pieces).toBe(7);
   });

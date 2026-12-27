@@ -55,7 +55,7 @@ import { PlaceOfferedParticularOrderHandler } from "../place-offered-particular-
 import { FixedDeliveryVat } from "./fixed-delivery-vat.js";
 import { FixedSalesTerms } from "./fixed-sales-terms.js";
 import { ownPayers } from "./payer-doubles.js";
-import { openPlanGate } from "./plan-doubles.js";
+import { openPlanGate, FixedAwaitingPlans } from "./plan-doubles.js";
 import { RecordingDurable } from "./durable-doubles.js";
 import { UnboundedNegotiatedScope } from "../../services/__tests__/negotiated-scope.doubles.js";
 import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
@@ -278,6 +278,7 @@ export function counterScene(
   const cutoffNotice = new OrderCutoffNotice(
     deadlineOf({ cutoffs: { list: () => Promise.resolve([]) }, catalog }),
     new FixedClock(PRICED_AT),
+    new FixedAwaitingPlans(),
   );
   const estimator = new EstimateParticularOrderAtCounterHandler(
     particulars,

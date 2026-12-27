@@ -30,6 +30,7 @@
     "ProductionResupplyLine": "day",
     "ProductionReturnRequest": "day",
     "ProductionDossierCopySettings": "plan",
+    "ProductionPlanArrestSetting": "plan",
     "ProductionSettings": "plan",
     "ProductionTrackingSettings": "atelier",
     "ProductionTrancheSettings": "day",

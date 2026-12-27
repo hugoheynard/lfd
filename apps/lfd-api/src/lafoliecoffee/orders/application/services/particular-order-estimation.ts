@@ -41,6 +41,7 @@ export async function estimateParticularOrder(
     content.requestedDeliveryDate,
     PLANNED_SUPPLY.supply,
     false,
+    "staff",
   );
   if (!("order" in drafted)) {
     return { amounts: null, cutoff, refusal: drafted, warnings: [] };

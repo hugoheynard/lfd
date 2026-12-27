@@ -56,6 +56,8 @@ export interface SupplementOriginRecord {
   readonly budgetCommitment: BudgetCommitment | null;
   /** La référence de commande du client, `null` sans référence. */
   readonly externalOrderNumber: ExternalOrderNumber | null;
+  /** La commande dont la facture à part la porte ; absente : la facture habituelle. */
+  readonly separateInvoiceOrderId?: string;
   /** `null` : une commande d'avant le mode figé. */
   readonly deliveryVatMode: DeliveryVatMode | null;
   /** Le barème de livraison figé, sa zone étant `fulfillment.deliveryZoneId`. */

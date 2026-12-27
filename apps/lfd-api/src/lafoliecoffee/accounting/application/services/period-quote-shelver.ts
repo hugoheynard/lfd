@@ -69,6 +69,7 @@ export class PeriodQuoteShelver {
       const group = await liveGroupUnderLock(
         { rows, cancelled, commitments, contents, externalNumbers, pointage, proposals },
         planned,
+        issuance.context.commitmentRequirements,
       );
       if (group === null || group.billable.length === 0) {
         return { kind: "void", payerCompanyId: payerId };

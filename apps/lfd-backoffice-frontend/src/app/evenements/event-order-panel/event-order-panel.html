@@ -1,0 +1,103 @@
+<fold-panel-header [title]="heading()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  @if (customer() !== null) {
+    <div class="fields">
+      <fold-input
+        label="Nom"
+        placeholder="Cocktail du soir"
+        required
+        [value]="draft().name"
+        (valueChange)="patch({ name: $event })"
+        data-order-name
+      />
+      <fold-listbox
+        label="Jour"
+        required
+        [options]="dayOptions()"
+        [value]="draft().day || null"
+        (selectionChange)="patch({ day: $event })"
+        data-order-day
+      />
+      <fold-time
+        label="Heure souhaitée"
+        optional
+        optionalLabel="facultatif"
+        [step]="60"
+        [value]="draft().time"
+        (valueChange)="patch({ time: $event })"
+        data-order-time
+      />
+      <fold-view-toggle
+        ariaLabel="Acheminement"
+        [options]="methods"
+        [value]="draft().method ?? ''"
+        (valueChange)="chooseMethod($event)"
+        data-method
+      />
+      @if (draft().method === 'pickup') {
+        @if (pickupOptions().length === 0) {
+          <fold-callout variant="warning" data-no-pickup>
+            Aucun point de retrait n’est ouvert à ce client : choisissez la livraison.
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Point de retrait"
+            required
+            placeholder="Où le client retire-t-il ?"
+            [options]="pickupOptions()"
+            [value]="draft().pickupAddressId || null"
+            (selectionChange)="patch({ pickupAddressId: $event })"
+            data-pickup
+          />
+        }
+      } @else if (draft().method === 'delivery') {
+        <fold-listbox
+          label="Adresse de livraison"
+          required
+          placeholder="Où livre-t-on ?"
+          [options]="addressOptions()"
+          [value]="draft().addressId || null"
+          (selectionChange)="patch({ addressId: $event })"
+          data-address
+        />
+        @if (typing()) {
+          <lfd-address-form
+            [value]="typedPostal()"
+            (valueChange)="typeAddress($event)"
+            data-typed-address
+          />
+        }
+      }
+      @if (missing(); as left) {
+        <p class="muted" data-missing>Il reste à remplir : {{ left }}.</p>
+      }
+      @if (refusal(); as message) {
+        <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      }
+    </div>
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire le client" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else {
+    <fold-loading message="Chargement du client…" />
+  }
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    intent="primary"
+    type="button"
+    [disabled]="payload() === null"
+    [loading]="saving()"
+    (click)="submit()"
+    data-order-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

@@ -35,9 +35,8 @@ function outcomeOf(value: string): AutoCloseOutcome {
 }
 
 /**
- * Ce que le tour lit : l'arrêt de la journée, que le noyau répond
- * (`ProductionDayStatusReader`, `closed_at` seul par la clé), et la trace de
- * sa tentative.
+ * Ce que le tour lit : l'arrêt et la réouverture de la journée, que le noyau
+ * répond (l'en-tête seul, par la clé), et la trace de sa tentative.
  */
 @Injectable()
 export class PrismaAutoCloseRoundReader extends AutoCloseRoundReader {
@@ -50,6 +49,10 @@ export class PrismaAutoCloseRoundReader extends AutoCloseRoundReader {
 
   isPlanClosed(day: ServiceDay): Promise<boolean> {
     return this.status.isClosed(day);
+  }
+
+  lastReopenedAt(day: ServiceDay): Promise<Date | null> {
+    return this.status.lastReopenedAt(day);
   }
 
   async attemptOf(day: ServiceDay): Promise<AttemptTrace | null> {
@@ -99,6 +102,17 @@ export class PrismaAutoCloseAttempts extends AutoCloseAttempts {
     const { count } = await this.prisma.productionAutoCloseAttempt.createMany({
       data: [{ serviceDay: day.value, attemptedAt: at, outcome: pending }],
       skipDuplicates: true,
+    });
+    return count > 0;
+  }
+
+  /** Le `WHERE` décide : la seconde instance trouve `pending` et ne prend rien. */
+  async reclaimEmpty(day: ServiceDay, before: Date, at: Date): Promise<boolean> {
+    const empty: AutoCloseOutcome = "empty";
+    const pending: AutoCloseOutcome = "pending";
+    const { count } = await this.prisma.productionAutoCloseAttempt.updateMany({
+      where: { serviceDay: day.value, outcome: empty, attemptedAt: { lt: before } },
+      data: { outcome: pending, attemptedAt: at, failure: null, settledAt: null },
     });
     return count > 0;
   }

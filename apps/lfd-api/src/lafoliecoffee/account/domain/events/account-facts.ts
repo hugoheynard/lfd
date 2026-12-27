@@ -59,6 +59,8 @@ export const ACCOUNT_FACTS = {
   chorusServiceRecorded: "company.chorus_service_recorded",
   /** L'équipe règle « Ce client donne une référence de commande », pour la société et ses sites. */
   externalOrderNumberSet: "company.external_order_number_set",
+  /** L'équipe ouvre ou ferme « Ce client peut demander une facture à part ». */
+  separateInvoiceChoiceSet: "company.separate_invoice_choice_set",
   /** Un agent accorde (ou retire) des délais de paiement. */
   paymentTermsGranted: "company.payment_terms_granted",
   /** Un agent suspend, réactive ou résilie le compte. */
@@ -77,6 +79,8 @@ export const ACCOUNT_FACTS = {
   unarchived: "company.unarchived",
   /** Un membre de l'équipe a noté un échange avec la société — suivi commercial. */
   companyContacted: "company.contacted",
+  /** Un contact noté par erreur est annulé : il ne compte plus. */
+  companyContactWithdrawn: "company.contact_withdrawn",
   /** Le commercial qui suit la fiche change : confié, réattribué ou retiré. */
   companyFollowerChanged: "company.follower_changed",
   /** Sous-comptes (sous-comptes, S1) : le lien vers un principal est posé. */

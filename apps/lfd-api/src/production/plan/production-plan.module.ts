@@ -75,6 +75,14 @@ import {
   PrismaDossierCopySettingsReader,
   PrismaDossierCopySettingsRepository,
 } from "./infrastructure/prisma-dossier-copy-settings.js";
+import { ManualPlanAwaitingArrestReader } from "./application/services/manual-plan-awaiting-arrest.reader.js";
+import { PlanArrestSettingReader } from "./domain/ports/plan-arrest-setting.reader.js";
+import { PlanArrestSettingRepository } from "./domain/ports/plan-arrest-setting.repository.js";
+import {
+  PrismaPlanArrestSettingReader,
+  PrismaPlanArrestSettingRepository,
+} from "./infrastructure/prisma-plan-arrest-setting.js";
+import { SetPlanArrestHandler } from "./application/commands/set-plan-arrest.handler.js";
 import { SetDossierCopiesHandler } from "./application/commands/set-dossier-copies.handler.js";
 import { AdminDayPapersSpecimensController } from "./http/admin-day-papers-specimens.controller.js";
 import { AutoCloseController } from "./http/auto-close.controller.js";
@@ -192,6 +200,11 @@ import { PrismaProductionSettingsReader } from "./infrastructure/prisma-producti
     { provide: DossierCopySettingsReader, useClass: PrismaDossierCopySettingsReader },
     { provide: DossierCopySettingsRepository, useClass: PrismaDossierCopySettingsRepository },
     SetDossierCopiesHandler,
+    // Qui arrête le plan, et ce que le commerce en demande.
+    { provide: PlanArrestSettingReader, useClass: PrismaPlanArrestSettingReader },
+    { provide: PlanArrestSettingRepository, useClass: PrismaPlanArrestSettingRepository },
+    SetPlanArrestHandler,
+    ManualPlanAwaitingArrestReader,
     // Les destinataires du dossier du jour ; les fiches du personnel se
     // relisent par les ports de lecture de l'annuaire, globaux.
     AddStaffDossierRecipientHandler,
@@ -230,6 +243,7 @@ import { PrismaProductionSettingsReader } from "./infrastructure/prisma-producti
   exports: [
     // Ce que la racine de composition relie aux autres blocs.
     ProductionPlanAdmissionDesk,
+    ManualPlanAwaitingArrestReader,
     // Et au noyau, qui ne peut pas importer le plan.
     ArchivedPlanVersionPaper,
   ],
@@ -241,4 +255,4 @@ export class ProductionPlanModule {}
  * (`appBootstrap/`) relie à un port d'un autre bloc : elle les prend ici,
  * jamais dans l'intérieur du métier.
  */
-export { ArchivedPlanVersionPaper, ProductionPlanAdmissionDesk };
+export { ArchivedPlanVersionPaper, ManualPlanAwaitingArrestReader, ProductionPlanAdmissionDesk };

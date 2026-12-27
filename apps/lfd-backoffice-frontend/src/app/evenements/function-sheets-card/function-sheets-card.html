@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Fiches de fonction"
-      subtitle="Le déroulé de la journée et ce qu’il faut produire, dans l’ordre de dépôt."
+      subtitle="Le déroulé et ce qu’il faut produire, dans l’ordre de dépôt."
     />
 
     @if (sheets().length === 0) {
@@ -18,10 +18,25 @@
         caption="Fiches de fonction"
         narrowLayout="cards"
         zebra
-        [columns]="columns"
+        [columns]="columns()"
         [rows]="sheets()"
         [rowKey]="rowKey"
       >
+        <ng-template foldCell="day" let-row>
+          @if (canWrite()) {
+            <fold-listbox
+              size="sm"
+              [ariaLabel]="'Jour de ' + row.fileName"
+              [options]="dayOptions()"
+              [value]="row.day"
+              [disabled]="pending() === row.id"
+              (selectionChange)="moveTo(row, $event)"
+              data-sheet-day
+            />
+          } @else {
+            {{ dayLabel(row.day) }}
+          }
+        </ng-template>
         <ng-template foldCell="actions" let-row>
           <div class="row-actions">
             <button
@@ -73,6 +88,16 @@
             Annuler
           </button>
         </fold-callout>
+      }
+      @if (severalDays() && replacing() === null) {
+        <fold-listbox
+          label="Jour de la fiche à déposer"
+          hint="Elle s’imprimera avec le dossier de production de ce jour."
+          [options]="dayOptions()"
+          [value]="depositDay()"
+          (selectionChange)="depositDay.set($event)"
+          data-deposit-day
+        />
       }
       <fold-file-dropzone
         [label]="

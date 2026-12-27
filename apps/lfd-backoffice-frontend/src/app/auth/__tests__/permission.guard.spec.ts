@@ -72,7 +72,7 @@ describe('permissionGuard — redirige plutôt que de bloquer', () => {
     ['handover_counter:read', '/comptoir/retrait'],
     // Réglages › Commandes (plan-reglages-commandes.md §3.3).
     ['lfc_order_settings:read', '/reglages/commandes/heure-limite'],
-    ['lfc_order_opening:read', '/reglages/commandes/ouverture'],
+    ['lfc_order_opening:read', '/reglages/commandes/qui-commande'],
     // Réglages › Légal (plan des CGV, C0′).
     ['lfc_legal:read', '/reglages/legal/cgv'],
     // L'éditeur d'e-mails et la médiathèque (2026-11-07).

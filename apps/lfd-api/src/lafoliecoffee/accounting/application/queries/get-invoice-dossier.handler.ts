@@ -1,4 +1,5 @@
 import type {
+  InvoiceDossierBillView,
   InvoiceDossierHistoryEventView,
   InvoiceDossierOrderView,
   InvoiceDossierView,
@@ -18,6 +19,7 @@ import {
   type InvoiceIssuanceBlocker,
 } from "../../domain/services/invoice-issuance-blockers.js";
 import { StatementBillingReader } from "../../domain/ports/statement-billing.reader.js";
+import type { BilledDossier } from "../../domain/services/invoice-dossier-bills.js";
 import { STATEMENT_SCOPE } from "../../domain/services/cycle-statement-csv.js";
 import type {
   DossierHistoryEvent,
@@ -90,6 +92,11 @@ function toView(
     companyName: built.companyName,
     cycle: statementCycleView(built.period),
     scope: STATEMENT_SCOPE,
+    invoices: built.invoices.map(toBillView),
+    invoicesTotalCents: built.invoices.reduce(
+      (total, { dossier: { invoice } }) => total + invoice.totalCents,
+      0,
+    ),
     invoice: dossier.invoice,
     neverHandedOver: built.neverHandedOver,
     orders: built.records.map(toOrderView),
@@ -101,6 +108,21 @@ function toView(
     outsidePeriodOrders: built.calendar.outsidePeriod,
     ordersWithoutDate: built.calendar.withoutDate,
     issuanceBlockers,
+  };
+}
+
+function toBillView({ bill, orderReferences, dossier }: BilledDossier): InvoiceDossierBillView {
+  return {
+    key: bill.key,
+    number: bill.number,
+    ...(bill.separateOrder === undefined ? {} : { separateOrder: bill.separateOrder }),
+    commitmentNumber: bill.commitmentNumber,
+    orderReferences,
+    invoice: dossier.invoice,
+    ordersTotalCents: dossier.ordersTotalCents,
+    differenceCents: dossier.differenceCents,
+    gaps: dossier.gaps,
+    inconsistentOrders: dossier.inconsistentOrders,
   };
 }
 

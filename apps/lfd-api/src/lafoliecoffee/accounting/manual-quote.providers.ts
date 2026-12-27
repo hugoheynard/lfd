@@ -26,6 +26,7 @@ import {
 } from "./manual-invoicing/domain/ports/manual-quote.repository.js";
 import { AdminManualQuotesController } from "./manual-invoicing/http/admin-manual-quotes.controller.js";
 import { PrismaManualQuoteNumbering } from "./manual-invoicing/infrastructure/prisma-manual-quote-numbering.js";
+import { ManualQuoteEventQuotes } from "./manual-invoicing/infrastructure/manual-quote-event-quotes.js";
 import {
   PrismaManualQuoteRepository,
   PrismaManualQuotesReader,
@@ -39,6 +40,7 @@ export const MANUAL_QUOTE_PROVIDERS: readonly Provider[] = [
   { provide: ManualQuoteRepository, useClass: PrismaManualQuoteRepository },
   { provide: ManualQuotesReader, useClass: PrismaManualQuotesReader },
   { provide: ManualQuoteNumbering, useClass: PrismaManualQuoteNumbering },
+  ManualQuoteEventQuotes,
   ManualQuoteDrafting,
   ManualQuoteOpening,
   ManualQuoteAddressees,

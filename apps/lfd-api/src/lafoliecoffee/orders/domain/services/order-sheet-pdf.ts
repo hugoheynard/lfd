@@ -32,7 +32,7 @@ import {
 import {
   PICKUP_DISCOUNT_EXCLUDED_NOTE,
   unbilledNoteOf,
-  PRETAX_ONLY_NOTE,
+  pretaxNoteOf,
   totalRows,
 } from "./order-sheet-pdf-totals.js";
 import { orderDocumentFileName } from "@lfd/contracts";
@@ -353,7 +353,7 @@ function totals(doc: Doc, sheet: ClientSheet, handoverUrl: string, top: number):
     y = Math.max(y + 5 * MM, labelBottom + 0.5 * MM);
   }
   if (sheet.variant === "pro" && sheet.money.settlement === "account") {
-    put(doc, PRETAX_ONLY_NOTE, blockLeft, y, { size: 9 });
+    put(doc, pretaxNoteOf(sheet.money), blockLeft, y, { size: 9 });
     y += 5 * MM;
   }
   const unbilled = unbilledNoteOf(sheet.money.settlement);

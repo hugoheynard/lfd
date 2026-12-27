@@ -99,3 +99,21 @@ describe('les factures d’un cycle', () => {
     expect(invoiceLines(cycle, 'montagne')).toHaveLength(0);
   });
 });
+
+describe('une commande facturée à part', () => {
+  it('se distingue de la facture habituelle du même client, sous une clé à elle', () => {
+    const lines = invoiceLines(
+      cycleOf({
+        groups: [
+          groupOf(),
+          groupOf({ separateOrder: { orderId: 'o9', orderNumber: 'CMD-9' } }),
+          groupOf({ separateOrder: { orderId: 'o8', orderNumber: 'CMD-8' } }),
+        ],
+      }),
+      '',
+    );
+
+    expect(lines.map((line) => line.separate)).toEqual([null, 'À part : CMD-9', 'À part : CMD-8']);
+    expect(new Set(lines.map((line) => line.key)).size).toBe(3);
+  });
+});

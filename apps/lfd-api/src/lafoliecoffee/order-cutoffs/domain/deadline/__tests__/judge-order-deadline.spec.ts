@@ -53,6 +53,7 @@ function judge(
     waiver: over.waiver ?? null,
     exceedItemLimits: over.exceedItemLimits ?? false,
     itemLimitFloor: over.itemLimitFloor ?? "general_rule_open",
+    generalRule: over.generalRule,
   });
 }
 
@@ -333,5 +334,45 @@ describe("la règle générale seule, pour la relance", () => {
 
   it("reste ouverte sans règle", () => {
     expect(generalRuleStatus([], DAY, new Date("2026-08-12T23:00:00.000Z"))).toBe("open");
+  });
+});
+
+describe("la règle générale levée — le plan attend d'être arrêté à la main", () => {
+  const AFTER_GENERAL = "2026-08-11T17:00:00.000Z";
+  const IN_GRACE = "2026-08-11T16:10:00.000Z";
+
+  it("ne ferme plus rien, et ne donne ni rattrapage ni dérogation", () => {
+    for (const at of [IN_GRACE, AFTER_GENERAL]) {
+      expect(judge({ at, generalRule: "lifted", waiver: { id: "w_1" } })).toMatchObject({
+        kind: "open",
+        source: "none",
+      });
+    }
+  });
+
+  it("absente ou « opposed », elle reste opposée", () => {
+    expect(judge({ at: AFTER_GENERAL }).kind).toBe("closed");
+    expect(judge({ at: AFTER_GENERAL, generalRule: "opposed" }).kind).toBe("closed");
+  });
+
+  it("laisse la limite propre d'un article opposée", () => {
+    const verdict = judge({
+      at: AFTER_GENERAL,
+      generalRule: "lifted",
+      lines: [{ sku: "LEVAIN", limit: TWO_DAYS_NOON }],
+      exceedItemLimits: true,
+    });
+    expect(verdict).toMatchObject({ kind: "closed", source: "item_limit" });
+  });
+
+  it("ce qui se dépassait avant l'heure se dépasse après, plancher posé compris", () => {
+    const lines = [{ sku: "LEVAIN", limit: PASSABLE }];
+    const after = { at: AFTER_GENERAL, generalRule: "lifted" as const, lines };
+
+    const passed = judge({ ...after, exceedItemLimits: true });
+    expect(passed.kind).toBe("open");
+    expect(passed.exceeded.map((limit) => limit.sku)).toEqual(["LEVAIN"]);
+    expect(judge(after).kind).toBe("closed");
+    expect(judge({ ...after, exceedItemLimits: true, generalRules: [] }).kind).toBe("closed");
   });
 });

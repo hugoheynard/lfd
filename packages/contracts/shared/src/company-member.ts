@@ -107,7 +107,16 @@ export interface CompanyContactView {
   readonly emailVerified: boolean;
 }
 
-/** Une personne rattachée à une société, telle que les écrans la lisent. */
+/**
+ * Le compte principal dont une personne tient sa place dans un sous-compte :
+ * elle y est rattachée, pas au sous-compte.
+ */
+export interface MemberViaView {
+  readonly companyId: string;
+  readonly name: string;
+}
+
+/** Une personne qui a sa place dans une société, telle que les écrans la lisent. */
 export interface CompanyMemberView {
   readonly userId: string;
   readonly email: string;
@@ -116,8 +125,10 @@ export interface CompanyMemberView {
   readonly phone: string;
   readonly role: CompanyMemberRole;
   readonly status: CompanyMemberStatus;
-  /** Quand le rattachement a été créé (ISO-8601). */
+  /** Quand le rattachement a été créé (ISO-8601) — au principal, pour qui en hérite. */
   readonly joinedAt: string;
+  /** Présent pour qui hérite du compte principal ; `role` est alors le rôle hérité. */
+  readonly via?: MemberViaView | undefined;
 }
 
 /**

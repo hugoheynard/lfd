@@ -20,6 +20,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { CounterAccountCeilingCard } from '../counter-account-ceiling-card/counter-account-ceiling-card';
+import { CounterOpeningsCard } from '../counter-openings-card/counter-openings-card';
 import { CounterSettingsService } from '../counter-settings.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -49,6 +50,7 @@ const MODIFIED_AT = new Intl.DateTimeFormat('fr-FR', {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CounterAccountCeilingCard,
+    CounterOpeningsCard,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,

@@ -9,13 +9,26 @@
         <span class="pb-lbl-short">Actifs</span>
       </p>
       <p class="pb-value">{{ m.activeCompanies }}</p>
+      <!-- Un sous-compte est un site d'un client, pas un client de plus : il se
+           compte à part, jamais dans le grand chiffre. -->
+      <p class="pb-sub">
+        {{ m.activeSubAccounts }} sous-compte{{ m.activeSubAccounts > 1 ? 's' : '' }}
+      </p>
       <!-- La croissance se lit par rapport au stock : « +3 » seul ne dit pas si
            c'est beaucoup. -->
       <p class="pb-note">
         @if (m.activatedLast30d > 0) {
-          <span class="pb-up">+{{ m.activatedLast30d }}</span> entrés sur 30 jours
+          <span class="pb-up">+{{ m.activatedLast30d }}</span> compte{{
+            m.activatedLast30d > 1 ? 's' : ''
+          }}
+          sur 30 jours
         } @else {
-          Aucune entrée sur 30 jours
+          Aucun nouveau compte sur 30 jours
+        }
+        @if (m.activatedSubAccountsLast30d > 0) {
+          · +{{ m.activatedSubAccountsLast30d }} sous-compte{{
+            m.activatedSubAccountsLast30d > 1 ? 's' : ''
+          }}
         }
       </p>
       <!-- La même chose, télégraphiée, quand la ligne fait 100 px de large. -->
@@ -56,7 +69,7 @@
       </div>
       <p class="pb-note">
         30 jours contre les 30 précédents · {{ measured() }} compte{{ measured() > 1 ? 's' : '' }}
-        ayant commandé
+        ayant commandé, sous-comptes compris
       </p>
       <p class="pb-delta">30j vs 30j</p>
     </article>

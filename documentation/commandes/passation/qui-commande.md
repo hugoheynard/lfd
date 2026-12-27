@@ -1,9 +1,9 @@
 # Qui commande, et sous quelle forme
 
-> **Doc d'état, 2026-11-29.** La page Réglages › Commandes › Qui commande,
-> bâtie le 2026-11-29 (demande de Hugo du même jour : « centraliser en une
+> **Doc d'état, 2026-12-26.** La page Réglages › Commandes › Qui commande,
+> demandée par Hugo le 2026-11-29 ( « centraliser en une
 > page les réglages de quelle audience et staff peuvent commander sous quelle
-> forme »). Ce qui reste à faire est au § 8. Maquette d'exemple :
+> forme »), rangée en onglets, l'ouverture comprise, le 2026-12-26. Ce qui reste à faire est au § 8. Maquette d'exemple :
 > [`maquettes/qui-commande.html`](maquettes/qui-commande.html), qui s'ouvre
 > d'un double-clic (ses cases sont inventées, elle n'est pas en fold).
 
@@ -16,17 +16,14 @@ code applique sans réglage. Une seule page répond désormais, d'un coup d'œil
 ```mermaid
 flowchart TB
   subgraph page["Réglages › Commandes › Qui commande"]
-    P["Le point<br/>tous les points, ou un seul"]
-    V["Voir pour un client<br/>une société ou un particulier"]
-    G["La grille<br/>5 saisies × 5 formes<br/>ouvert, sous condition, fermé,<br/>règle du code, non lu"]
-    I["Les interrupteurs<br/>leur SEUL endroit"]
-    T["L'équipe<br/>qui a le droit de quel geste"]
-    R["Les règles du code<br/>en lecture"]
+    G["Onglet Grille<br/>le point, un client,<br/>5 saisies × 5 formes"]
+    O["Onglet Ouverture<br/>pros, particuliers, premier jour,<br/>exemptions"]
+    L["Onglet Livraison et jour même<br/>livraison, aujourd'hui,<br/>par point"]
+    T["Onglet Équipe et règles<br/>en lecture"]
   end
-  P --> G
-  V -->|"ce que le serveur sait du client"| G
-  I -->|"la grille se recalcule"| G
-  D["Les pages de détail<br/>exemptions, zones, heures,<br/>suivi du stock"] -.->|"une ligne d'état<br/>et un renvoi"| I
+  O -->|"la grille se recalcule"| G
+  L -->|"la grille se recalcule"| G
+  D["Les pages de détail<br/>zones, heures,<br/>suivi du stock"] -.->|"une ligne d'état<br/>et un renvoi"| L
 ```
 
 **La grille** croise qui saisit, pour quelle clientèle, et sous quelle forme :
@@ -50,7 +47,7 @@ lu », jamais « fermé ».
 | ①   | La boutique ouverte aux pros, aux particuliers                                  | ici                          |
 | ①   | Ce que voient les particuliers : tout, ou une opération                         | ici                          |
 | ②   | Le premier jour commandable, par clientèle                                      | ici                          |
-| ③   | Les exemptions à la fermeture (une société, une adresse)                        | Commandes › Ouverture        |
+| ③   | Les exemptions à la fermeture (une société, une adresse)                        | ici                          |
 | ④   | La livraison proposée aux pros, aux particuliers                                | ici                          |
 | ⑤   | Le retrait d'un point, par clientèle                                            | la page du site (montré ici) |
 | ⑥   | Le jour même : particuliers (tout, ou une sélection), pros, pros en ligne aussi | ici                          |
@@ -123,7 +120,14 @@ Les règles que la grille applique, ouvertes dans le code le 2026-11-29 :
   sous `anyPermissionGuard` : l'un de `lfc_order_opening:read`,
   `lfc_order_settings:read`, `delivery_availability:read`,
   `lfc_site_settings:read`. `/reglages/commandes` y mène ;
-  `/reglages/commandes/jour-meme` y redirige.
+  `/reglages/commandes/ouverture` et `/reglages/commandes/jour-meme` y
+  redirigent, chacune sur son onglet.
+- **Quatre onglets** (décidé par Hugo le 2026-12-26), ouverts par
+  `?onglet=ouverture`, `livraison` ou `equipe` ; sans paramètre, ou sans le
+  droit de l'onglet demandé, la grille. « Ouverture » demande
+  `lfc_order_opening:read` ; « Livraison et jour même », la lecture de l'un de
+  ses blocs. La grille est masquée et non démontée : le client regardé survit
+  au changement d'onglet.
 - Première entrée de la section « Commandes » du rail
   (`shared/workspace-rail/workspaces.ts`). `WorkspaceView.needsAny` dit
   « l'un de ces droits » à côté de `needs` (tous). Les tuiles du menu mobile
@@ -136,17 +140,23 @@ Les règles que la grille applique, ouvertes dans le code le 2026-11-29 :
   le choix du point : un `fold-view-toggle` sur les sites `pickup` non
   archivés.
 
-## 3. Les interrupteurs, à un seul endroit
+## 3. Les réglages, à un seul endroit
 
 Un interrupteur vit à **un** endroit : le garder sur sa page et l'ajouter ici
 ferait revenir la question que la page éteint, « où je règle ça ? ».
 
-| Bloc sur la page                        | Ce qu'il règle                                        | Droit d'écriture              | Route                                 |
-| --------------------------------------- | ----------------------------------------------------- | ----------------------------- | ------------------------------------- |
-| `order-opening-audiences-card/`         | ① et ②, avec confirmation avant de fermer             | `lfc_order_opening:write`     | `PATCH /admin/order-opening`          |
-| `b2b/reglages/delivery-audiences-card/` | ④                                                     | `delivery_availability:write` | `PATCH /admin/delivery-availability`  |
-| `same-day-circuit-card/`                | ⑥ et ⑦                                                | `lfc_order_settings:write`    | `PATCH /admin/order-cutoff-settings`  |
-| `ordering-points-card/`                 | ⑧ par point ; ⑤ en lecture, avec un lien vers le site | `lfc_order_settings:write`    | `PUT /admin/counter-settings/:siteId` |
+| Bloc sur la page                        | Ce qu'il règle                                                 | Droit d'écriture              | Route                                 |
+| --------------------------------------- | -------------------------------------------------------------- | ----------------------------- | ------------------------------------- |
+| `order-opening-audiences-card/`         | ① et ② : une carte par clientèle, confirmation avant de fermer | `lfc_order_opening:write`     | `PATCH /admin/order-opening`          |
+| `order-opening-exemptions-card/`        | ③ : ajouter dans un panneau, retirer après confirmation        | `lfc_order_opening:write`     | `/admin/order-opening/exemptions`     |
+| `b2b/reglages/delivery-audiences-card/` | ④, avec confirmation avant de fermer                           | `delivery_availability:write` | `PATCH /admin/delivery-availability`  |
+| `same-day-circuit-card/`                | ⑥ et ⑦                                                         | `lfc_order_settings:write`    | `PATCH /admin/order-cutoff-settings`  |
+| `ordering-points-card/`                 | ⑧ par point ; ⑤ en lecture, avec un lien vers le site          | `lfc_order_settings:write`    | `PUT /admin/counter-settings/:siteId` |
+
+Une carte **dit** ses réglages, une ligne chacun (`setting-row/`), et les change
+par un dialogue centré ou une confirmation. En tête de l'onglet « Ouverture »,
+l'encadré de fermeture (`closure-notice.ts`, décidé par Hugo le 2026-10-26) dit
+à qui la boutique est fermée et combien d'exemptions jouent.
 
 Après un geste accepté, le réglage relu remplace celui de la page et la grille
 se recalcule ; un refus s'affiche sans rien appliquer.
@@ -158,8 +168,6 @@ obligerait à renvoyer le formulaire entier du site.
 Les pages de détail gardent ce qui ne tient pas dans une grille, et une ligne
 d'état qui renvoie ici :
 
-- **Commandes › Ouverture** (`order-opening-page/`) : l'état de chaque
-  clientèle, l'encadré de fermeture, les exemptions ③.
 - **Livraison** (`delivery-availability-page/`) : le mode de fenêtre, les
   marges, les zones.
 - **Comptoir › Suivi du stock** (`counter-settings-page/`) : le suivi du
@@ -269,11 +277,7 @@ serveur.
   l'écran. Chacun demande une lecture publiée par son propriétaire (le carnet
   d'adresses du compte, les zones, le catalogue).
 - **Les numéros d'une case ne sont pas des liens** vers leur interrupteur.
-- **La carte du jour même lit son réglage elle-même** : avec la lecture de la
-  page, deux `GET /admin/order-cutoff-settings` à l'ouverture.
 - **L'e2e de l'accord grille ↔ passation ne joue qu'une case** ; la table de
   cas tient les autres.
 - **`fold-data-table` parle anglais** dans ses textes d'interface : l'app ne
   fournit pas `provideFoldDataTableLabels`, pour aucun de ses tableaux.
-- **La page n'a pas été vue à l'écran** à son bâti (le back-office demande la
-  connexion du staff) : ses specs, son typecheck et son build AOT sont verts.

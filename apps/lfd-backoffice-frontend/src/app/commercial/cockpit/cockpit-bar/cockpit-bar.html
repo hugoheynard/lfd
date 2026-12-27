@@ -18,10 +18,11 @@
       <p class="cb-value">{{ p.activeCompanies }}</p>
       <p class="cb-note">
         @if (p.activatedLast30d > 0) {
-          <span class="cb-up">+{{ p.activatedLast30d }}</span> entrés sur 30 jours
+          <span class="cb-up">+{{ p.activatedLast30d }}</span> sur 30 jours
         } @else {
-          Aucune entrée sur 30 jours
+          Aucun nouveau client sur 30 jours
         }
+        · {{ p.activeSubAccounts }} sous-compte{{ p.activeSubAccounts > 1 ? 's' : '' }} en plus
       </p>
     } @else {
       <!-- Un tiret, pas un zéro : « zéro client actif » serait une nouvelle, et

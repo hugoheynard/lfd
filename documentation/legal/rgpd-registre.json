@@ -1033,6 +1033,60 @@
       "information": false
     },
     {
+      "colonne": "events.event_order_terms.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a posé en dernier le client et le règlement d'un événement (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order_terms.buyer_user_id",
+      "personne": "client",
+      "categorie": "pseudonyme",
+      "finalite": "L'identifiant opaque de l'acheteur : au nom de qui la commande de l'événement se passera (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order_terms.buyer_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de l'acheteur, figé à l'enregistrement (son e-mail quand il n'a pas de nom) : dire pour qui est l'événement (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.delivery_address",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'adresse où livrer une commande de l'événement, qui peut être celle d'une personne : préparer sa livraison (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ajouté une commande d'un événement (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a modifié en dernier une commande d'un événement (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",
@@ -1298,6 +1352,24 @@
       "personne": "staff",
       "categorie": "auteur-geste",
       "finalite": "Tracer quel membre du staff a fait le geste (`reopened_by`) sur `production_day`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "production.production_plan_arrest_setting.updated_by_name",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Nom figé de l'auteur d'un geste sur `production_plan_arrest_setting`, lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "production.production_plan_arrest_setting.updated_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`updated_by_staff_id`) sur `production_plan_arrest_setting`.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -2230,6 +2302,33 @@
       "information": false
     },
     {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_name",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Nom figé de l'agent qui a ouvert ou fermé « ce client peut demander une facture à part », lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_role",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Fonction figée de l'agent qui a ouvert ou fermé « ce client peut demander une facture à part », lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ouvert ou fermé « ce client peut demander une facture à part » (`recorded_by_staff_id`) sur `company_separate_invoice_choice`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.companies.declared_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
@@ -2765,6 +2864,15 @@
       "personne": "staff",
       "categorie": "auteur-geste",
       "finalite": "Tracer quel membre du staff a fait le geste (`updated_by_staff_id`) sur `counter_account_settings`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.counter_opening_settings.updated_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`updated_by_staff_id`) sur `counter_opening_settings`.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

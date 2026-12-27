@@ -1,6 +1,7 @@
 import type {
   AdminOrderEstimatePayload,
   FulfillmentMethod,
+  OrderQuoteCutoffView,
   PickupAddressView,
   StaffSettlement,
 } from '@lfd/contracts';
@@ -288,7 +289,28 @@ export function refusalViewOf(code: string): EstimateRefusalView {
  */
 const GRACE_REFUSAL = 'orders.cutoff.grace';
 
-/** Le refus de l'estimation retient-il la validation ? */
+/** L'équipe saisit après l'heure limite, parce que le plan attend d'être arrêté. */
+export const AWAITING_PLAN_ARREST =
+  'L’heure limite est passée. La commande entre au plan du fournil tant qu’il n’est pas arrêté.';
+
+/** Ce que l'arrêt fera d'un lien de paiement resté impayé. */
+export const LINK_CANCELLED_AT_ARREST =
+  'Le lien de paiement sera annulé s’il n’est pas réglé à l’arrêt du plan.';
+
+/**
+ * La note d'une saisie faite pendant que le plan attend, ou `null`. Le serveur
+ * le dit (`awaitingPlanArrest`) ; l'écran n'y ajoute que le sort du lien.
+ */
+export function planArrestNoteOf(
+  cutoff: OrderQuoteCutoffView | null,
+  paysByLink: boolean,
+): string | null {
+  if (cutoff?.awaitingPlanArrest !== true) {
+    return null;
+  }
+  return paysByLink ? `${AWAITING_PLAN_ARREST} ${LINK_CANCELLED_AT_ARREST}` : AWAITING_PLAN_ARREST;
+}
+
 /** Le code d'une estimation qui n'a pas pu se faire : le serveur a refusé ou n'a pas répondu. */
 export const ESTIMATE_FAILED = 'orders.estimate.failed';
 
@@ -310,6 +332,7 @@ export function failedEstimateOf(error: unknown): AdminOrderEstimateView {
   };
 }
 
+/** Le refus de l'estimation retient-il la validation ? */
 export function isBlockingRefusal(refusal: AdminOrderEstimateNotice): boolean {
   return refusal.code !== GRACE_REFUSAL;
 }

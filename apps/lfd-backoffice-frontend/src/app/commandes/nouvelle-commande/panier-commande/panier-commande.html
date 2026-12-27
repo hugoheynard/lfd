@@ -77,6 +77,10 @@
     </fold-callout>
   }
 
+  @if (planArrestNote(); as note) {
+    <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
+  }
+
   <!-- Ce que la passation jugera sous verrou : dit, la validation reste possible. -->
   @for (warning of warnings(); track warning) {
     <fold-callout variant="info">{{ warning }}</fold-callout>
@@ -108,6 +112,9 @@
         } @else if (settlement() === 'account') {
           Cette commande partira <strong>au compte</strong> et sera facturée sur la période en
           cours. Rien ne sera encaissé maintenant.
+          @if (separateInvoiceOffered() && draft().separateInvoice()) {
+            Elle aura <strong>sa propre facture</strong>.
+          }
           @if (payerIsPublic()) {
             La facture sera déposée sur Chorus Pro, réglée par virement.
           }
@@ -335,6 +342,13 @@
           [(notifyCustomer)]="draft().offerNotifiesCustomer"
         />
       }
+    }
+    @if (separateInvoiceOffered()) {
+      <fold-checkbox
+        [label]="separateInvoiceLabel"
+        [(checked)]="draft().separateInvoice"
+        data-separate-invoice
+      />
     }
   </div>
 </ng-template>

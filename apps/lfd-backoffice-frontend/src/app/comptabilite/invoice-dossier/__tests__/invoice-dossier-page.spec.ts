@@ -175,6 +175,51 @@ describe("l'écran du dossier de facturation", () => {
     expect(page['dossier']()).toBeNull();
   });
 
+  it('montre chaque facture du cycle sous son nom ; une seule reste sans nom', async () => {
+    const whole = dossier();
+    const bill = {
+      number: null,
+      commitmentNumber: null,
+      orderReferences: ['CMD-1'],
+      invoice: whole.invoice,
+      ordersTotalCents: 391,
+      differenceCents: -1,
+      gaps: whole.gaps,
+      inconsistentOrders: [],
+    };
+    const separateOrder = { orderId: 'o2', orderNumber: 'CMD-2' };
+    const several = dossier({
+      invoices: [
+        { ...bill, key: 'a' },
+        { ...bill, key: 'b', orderReferences: ['CMD-2'], separateOrder },
+      ],
+      invoicesTotalCents: 780,
+    });
+    const rendered = async (view: InvoiceDossierView): Promise<HTMLElement> => {
+      TestBed.resetTestingModule();
+      await mount(view, { societe: 'c1', periode: OCTOBER });
+      const fixture = TestBed.createComponent(InvoiceDossierPage);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('app-dossier-gaps')).not.toBeNull();
+      });
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    const two = await rendered(several);
+    expect(two.querySelector('[data-dossier-several-invoices]')?.textContent).toContain('7,80');
+    const titles = [...two.querySelectorAll('[data-dossier-bill]')].map((el) => el.textContent);
+    expect(titles[0]).toContain('Facture à venir — habituelle (1 bon)');
+    expect(titles[1]).toContain('Facture à venir — à part : CMD-2 (1 bon)');
+    const ids = [...two.querySelectorAll('[id^="dossier-invoice-"]')].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    const one = await rendered(dossier({ invoices: [{ ...bill, key: 'a' }] }));
+    expect(one.querySelectorAll('app-dossier-invoice')).toHaveLength(1);
+    expect(one.querySelector('[data-dossier-several-invoices]')).toBeNull();
+    expect(one.querySelector('app-dossier-invoice')?.textContent).toContain('La facture');
+  });
+
   it('range 404, 409 et le reste dans trois états distincts', () => {
     expect(stateOfFailure(httpError(404, 'introuvable'))).toBe('not-found');
     expect(stateOfFailure(httpError(409, 'bon'))).toBe('conflict');

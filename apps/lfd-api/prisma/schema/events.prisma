@@ -9,14 +9,23 @@
 //
 // Ce que Prisma ne sait pas dire vit dans le `migration.sql`
 // (`20261125100000_le_bloc_des_evenements`) : les `CHECK` de forme ; et
-// l'unicité partielle du rang (`20261125110000_la_version_plus_recente_d_une_fiche`).
+// l'unicité partielle du rang (`20261125110000_la_version_plus_recente_d_une_fiche`) ;
+// la forme de l'acompte (`20261230140000_le_client_d_un_evenement`), de
+// l'acheminement et de la période (`20261230150000_les_commandes_d_un_evenement`).
 
-/// **Un événement** : une journée d'event, qui dit quelles applications il
+/// **Un événement** : un ou plusieurs jours d'event, qui dit quelles applications il
 /// concerne. Ne se supprime pas : il s'archive.
 model Event {
   id           String    @id
   name         String
+  /// Le premier jour.
   eventDate    DateTime  @map("event_date") @db.Date
+  /// Le dernier jour, compris ; nul pour un événement d'un seul jour.
+  endDate      DateTime? @map("end_date") @db.Date
+  /// `internal` ou `customer` (CHECK en base) ; nul tant que personne ne l'a dit.
+  kind         String?
+  /// Le devis libre rattaché — OPAQUE (comptabilité) ; aucun pour un interne (CHECK).
+  quoteId      String?   @unique @map("quote_id")
   /// Les applications concernées — non vide, valeurs connues (CHECK en base).
   applications String[]
   archivedAt   DateTime? @map("archived_at") @db.Timestamptz(6)
@@ -25,6 +34,8 @@ model Event {
   updatedAt    DateTime  @map("updated_at") @db.Timestamptz(6)
 
   functionSheets FunctionSheet[]
+  orderTerms     EventOrderTerms?
+  orders         EventOrder[]
 
   @@index([eventDate])
   @@map("event")
@@ -45,6 +56,8 @@ model FunctionSheet {
   /// Le rang dans l'événement : un dépôt prend le plus haut + 1, archivées
   /// comprises ; un remplacement prend celui de la fiche remplacée.
   position        Int
+  /// Le jour du dossier où elle s'imprime ; nul = le premier jour de l'événement.
+  serviceDay      DateTime?      @map("service_day") @db.Date
   uploadedBy      String         @map("uploaded_by")
   uploadedAt      DateTime       @map("uploaded_at") @db.Timestamptz(6)
   archivedAt      DateTime?      @map("archived_at") @db.Timestamptz(6)
@@ -53,8 +66,62 @@ model FunctionSheet {
   replaces        FunctionSheet? @relation("FunctionSheetReplacement", fields: [replacesSheetId], references: [id], onDelete: Restrict)
   replacedBy      FunctionSheet? @relation("FunctionSheetReplacement")
 
+  @@index([serviceDay])
   /// Le rang est unique parmi les fiches EN VIGUEUR seulement : index partiel
   /// `function_sheet_active_position_key` posé en SQL, que Prisma ne sait pas décrire.
   @@map("function_sheet")
+  @@schema("events")
+}
+
+/// **Le client et le règlement** d'un événement, communs à ses commandes : une
+/// ligne au plus. Le client et l'acheteur sont des identifiants opaques du
+/// commerce, sans clé étrangère ; leurs noms sont figés à l'enregistrement.
+model EventOrderTerms {
+  eventId            String   @id @map("event_id")
+  event              Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  companyId          String   @map("company_id")
+  companyName        String   @map("company_name")
+  buyerUserId        String   @map("buyer_user_id")
+  buyerName          String   @map("buyer_name")
+  /// `account`, `link`, `transfer` ou `in_house` (CHECK en base).
+  settlement         String
+  /// L'acompte convenu, noté seulement : `amount` (centimes TTC) ou `percent`
+  /// (1 à 100), avec `transfer` ou `link` ; tout nul sans acompte (CHECK en base).
+  depositKind        String?  @map("deposit_kind")
+  depositAmountCents Int?     @map("deposit_amount_cents")
+  depositPercent     Int?     @map("deposit_percent")
+  updatedBy          String   @map("updated_by")
+  updatedAt          DateTime @map("updated_at") @db.Timestamptz(6)
+
+  @@map("event_order_terms")
+  @@schema("events")
+}
+
+/// **Une commande d'un événement** : ce qu'on remet, un jour, à un endroit. Ne
+/// se supprime pas : elle s'archive. Le point est un identifiant opaque du
+/// commerce, son nom est figé à l'enregistrement.
+model EventOrder {
+  id              String    @id
+  eventId         String    @map("event_id")
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  name            String
+  serviceDay      DateTime  @map("service_day") @db.Date
+  /// `HH:MM`, l'heure de Paris souhaitée ; nulle tant qu'elle n'est pas connue.
+  serviceTime     String?   @map("service_time")
+  /// `pickup` ou `delivery` (CHECK en base).
+  method          String
+  /// Le point et son nom : présents pour un retrait, nuls sinon (CHECK en base).
+  pickupAddressId String?   @map("pickup_address_id")
+  pickupName      String?   @map("pickup_name")
+  /// L'adresse : présente pour une livraison, nulle sinon (CHECK en base).
+  deliveryAddress Json?     @map("delivery_address")
+  createdBy       String    @map("created_by")
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(6)
+  updatedBy       String    @map("updated_by")
+  updatedAt       DateTime  @map("updated_at") @db.Timestamptz(6)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(6)
+
+  @@index([eventId])
+  @@map("event_order")
   @@schema("events")
 }

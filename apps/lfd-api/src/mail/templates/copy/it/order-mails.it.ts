@@ -37,6 +37,7 @@ export const ORDER_MAILS_IT: OrderMailsCopy = {
     totalPretax: "Addebitato sul suo conto, IVA esclusa",
     recapTaxLater: "IVA e totale IVA inclusa",
     recapTaxLaterValue: "sulla fattura del mese",
+    recapTaxOnOwnInvoice: "sulla propria fattura",
     qrTitle: "Il suo codice di ritiro",
     qrLine: "Mostri questo codice al banco. È la scansione del team che attesta la consegna.",
     cta: "Vedere il mio ordine",

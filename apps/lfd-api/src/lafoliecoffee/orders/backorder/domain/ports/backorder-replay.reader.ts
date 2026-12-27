@@ -23,6 +23,11 @@ export interface BackorderOriginReplay {
    */
   readonly externalOrderNumber: ExternalOrderNumber | null;
   /**
+   * La commande dont la facture à part porte l'origine : la commande née du
+   * reliquat reprend la même marque. Absente : la facture habituelle.
+   */
+  readonly separateInvoiceOrderId?: string;
+  /**
    * Le public des promotions de l'origine (`promotionBuyerKindOf`) : le
    * reliquat le prolonge, jamais le réglage du jour (§ 7, S3 du plan des
    * fiches du comptoir).

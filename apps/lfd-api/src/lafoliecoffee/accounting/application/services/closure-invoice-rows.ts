@@ -78,6 +78,7 @@ function issuedRow(
         ? null
         : { means: invoice.collectionMeans, mandateReference: invoice.mandateReference },
     commitmentNumber: null,
+    ...(invoice.separateOrder === undefined ? {} : { separateOrder: invoice.separateOrder }),
     number: invoice.number,
     notice: invoice.notice ?? null,
     ...NO_BLOCKERS,
@@ -113,7 +114,7 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
   const { billable, htCents, vatCents, ttcCents } = upcomingInvoiceOf(group);
   const retained = group.verdict === "retained";
   return {
-    key: `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`,
+    key: upcomingKeyOf(group),
     payerCompanyId: group.payerId,
     ...namesOf(group.payerId, group.payerName, input.names),
     ...dayOf(group, input),
@@ -131,12 +132,19 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
             mandateReference: group.mandateReference,
           },
     commitmentNumber: group.budgetCommitmentNumber,
+    ...(group.separateOrder === undefined ? {} : { separateOrder: { ...group.separateOrder } }),
     number: null,
     notice: null,
     orderBlockers: [...group.orderBlockers],
     payerBlockers: group.payerBlockers.map(({ code, message }) => ({ code, message })),
     retainedMessage: group.retainedMessage,
   };
+}
+
+/** La clé d'une facture à venir : ce qui la distingue des autres du même payeur. */
+function upcomingKeyOf(group: BoardGroup): string {
+  const usual = `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`;
+  return group.separateOrder === undefined ? usual : `${usual}:${group.separateOrder.orderId}`;
 }
 
 /**

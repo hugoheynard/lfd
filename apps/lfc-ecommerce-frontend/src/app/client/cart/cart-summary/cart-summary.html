@@ -131,7 +131,7 @@
 
   <!-- Au compte, le HT seul : la mention dit où sont la TVA et le TTC (F5). -->
   @if (onAccount()) {
-    <p class="points">{{ t().cart.pretaxNote }}</p>
+    <p class="points">{{ pretaxNote() }}</p>
   }
 
   <!-- Le renvoi de la marque `*`, une fois, et seulement si une ligne montrée la porte. -->

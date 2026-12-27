@@ -14,7 +14,12 @@ import {
 import { originReplay } from "../../../backorder/application/__tests__/backorder-conversion-doubles.js";
 import { backorderReplayOf } from "../../../backorder/domain/services/backorder-replay.js";
 import { BackorderLine } from "../../../backorder/domain/value-objects/backorder-line.js";
-import { PLACEMENT_POLICY, type DraftPolicy } from "../order-drafting.service.js";
+import { FixedAwaitingPlans } from "../../commands/__tests__/plan-doubles.js";
+import {
+  PLACEMENT_POLICY,
+  RECURRING_OCCURRENCE_POLICY,
+  type DraftPolicy,
+} from "../order-drafting.service.js";
 import type { OrderParties } from "../order-parties.js";
 
 /**
@@ -64,11 +69,12 @@ const BACKORDER_POLICY: DraftPolicy = backorderPolicyOf(
 
 async function drafted(
   policy: DraftPolicy,
-  options: { readonly late?: boolean; readonly waiver?: boolean; readonly lateFee?: boolean },
+  options: Parameters<typeof draftingIn>[0],
   over: Partial<AdminOrderEstimatePayload> = {},
+  parties: OrderParties = PARTIES,
 ) {
   return draftingIn(options).draft(
-    PARTIES,
+    parties,
     content(over),
     null,
     null,
@@ -197,5 +203,46 @@ describe("OrderDrafting — surtaxe : les deux réglages de la politique", () =>
 
     expect(waiverUsed).toBe("w_1");
     expect(order.amounts().lateFeeCents).toBe(0);
+  });
+});
+
+describe("OrderDrafting — le plan attend d'être arrêté à la main", () => {
+  const day = content().requestedDeliveryDate ?? "";
+  const late = () => ({ late: true, awaiting: new FixedAwaitingPlans([day]) });
+
+  it("la saisie de l'équipe entre, sans dérogation dépensée ni surtaxe", async () => {
+    const { order, waiverUsed } = await drafted(PLACEMENT_POLICY, {
+      ...late(),
+      waiver: true,
+      lateFee: true,
+    });
+
+    expect(waiverUsed).toBeNull();
+    expect(order.amounts().lateFeeCents).toBe(0);
+  });
+
+  it("le client reste refusé, sans que la question soit posée", async () => {
+    const options = late();
+
+    await expect(
+      drafted(PLACEMENT_POLICY, options, {}, { ...PARTIES, placedByStaffId: null }),
+    ).rejects.toBeInstanceOf(OrderCutoffGraceError);
+    expect(options.awaiting.asked).toEqual([]);
+  });
+
+  it("l'échéance d'un panier récurrent reste refusée, même signée", async () => {
+    const options = late();
+
+    await expect(drafted(RECURRING_OCCURRENCE_POLICY, options)).rejects.toBeInstanceOf(
+      OrderCutoffGraceError,
+    );
+    expect(options.awaiting.asked).toEqual([]);
+  });
+
+  it("à l'heure, aucune question de plus", async () => {
+    const awaiting = new FixedAwaitingPlans([day]);
+    await drafted(PLACEMENT_POLICY, { awaiting });
+
+    expect(awaiting.asked).toEqual([]);
   });
 });

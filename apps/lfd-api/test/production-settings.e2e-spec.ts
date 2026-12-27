@@ -109,6 +109,8 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         crates: 1,
         pickupTable: 1,
       },
+      // Personne ne l'a réglé : le plan s'arrête tout seul.
+      planArrest: { mode: "automatic" },
     });
   });
 

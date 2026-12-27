@@ -1,4 +1,5 @@
 import { jsonBody, serviceDay, type E2eContext } from "../e2e-harness.js";
+import { seedCustomer } from "../events-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ReplayFile, type ScenarioSet } from "./scenario.js";
 import { PDF } from "./seeds.js";
@@ -13,7 +14,7 @@ const SHEET: ReplayFile = {
   contentType: "application/pdf",
 };
 
-/** Les événements et leurs fiches de fonction : créer, déposer, remplacer. */
+/** Les événements et leurs fiches de fonction : créer, commander, déposer, remplacer. */
 export const EVENTS_SCENARIOS: ScenarioSet = {
   [routeKey(`${EVENT_HTTP}/admin-events.controller.ts`, "create")]: () =>
     Promise.resolve({
@@ -21,6 +22,36 @@ export const EVENTS_SCENARIOS: ScenarioSet = {
       path: "/admin/events",
       body: { name: "Salon du rejeu", date: serviceDay(10) },
     }),
+
+  [routeKey(`${EVENT_HTTP}/admin-event-orders.controller.ts`, "add")]: async ({ ctx }) => {
+    const eventId = await createEvent(ctx);
+    const customer = await seedCustomer(ctx);
+    await ctx
+      .asSub(STAFF)
+      .put(`/admin/events/${eventId}/order-terms`)
+      .send({ ...customer, settlement: "transfer", deposit: null })
+      .expect(204);
+    return {
+      sub: STAFF,
+      path: `/admin/events/${eventId}/orders`,
+      body: {
+        name: "Cocktail",
+        day: serviceDay(10),
+        time: "18:00",
+        fulfillment: {
+          method: "delivery",
+          address: {
+            label: "",
+            ligne1: "12 rue des Pistes",
+            ligne2: "",
+            codePostal: "73150",
+            ville: "Val d'Isère",
+            pays: "France",
+          },
+        },
+      },
+    };
+  },
 
   [routeKey(`${SHEET_HTTP}/admin-event-function-sheets.controller.ts`, "deposit")]: async ({
     ctx,

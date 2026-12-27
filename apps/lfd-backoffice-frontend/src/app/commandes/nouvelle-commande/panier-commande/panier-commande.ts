@@ -18,6 +18,7 @@ import {
   FoldButtonIconComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
   FoldSelectComponent,
@@ -46,6 +47,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 
 import {
   budgetCommitmentGaps,
+  commitmentOnQuote,
   commitmentStandingOf,
   proposedCommitmentNumber,
 } from '../../budget-commitment';
@@ -54,6 +56,7 @@ import {
   EXTERNAL_ORDER_NUMBER_LABEL,
   externalOrderNumberLengthIssue,
 } from '../../external-order-number';
+import { SEPARATE_INVOICE_LABEL, separateInvoiceOffered } from '../../separate-invoice';
 import { BudgetCommitmentFields } from '../../budget-commitment-fields/budget-commitment-fields';
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';
@@ -64,7 +67,9 @@ import {
   estimateRowsOf,
   estimateSummary,
   isBlockingRefusal,
+  planArrestNoteOf,
 } from '../order-estimate';
+import { buyerName } from '../buyer-name';
 import type { OrderEntryBuyer } from '../order-entry-customer';
 import {
   AcheminementCommande,
@@ -130,6 +135,7 @@ const SPLIT_MIN_MEDIA = '(max-width: 767px)';
     FoldButtonIconComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldSelectComponent,
@@ -285,6 +291,13 @@ export class PanierCommande {
     const soft = refusal !== null && !isBlockingRefusal(refusal) ? [refusal] : [];
     return [...soft, ...estimate.warnings].map((notice) => notice.message);
   });
+  /** L'heure limite est passée et le plan attend : ce que devient la commande. */
+  protected readonly planArrestNote = computed(() =>
+    planArrestNoteOf(
+      this.estimate()?.cutoff ?? null,
+      this.settlement() === 'link' && !this.payerIsPublic() && !this.payerIsInHouse(),
+    ),
+  );
   /** Le point du comptoir quand le « Retrait immédiat » est proposé — relayé à l'acheminement. */
   readonly counterPlaceId = input<string | null>(null);
   /**
@@ -360,6 +373,16 @@ export class PanierCommande {
   protected readonly requestedDate = computed(() => this.draft().requestedDate());
   protected readonly note = computed(() => this.draft().note());
   protected readonly settlement = computed(() => this.draft().settlement());
+
+  protected readonly separateInvoiceLabel = SEPARATE_INVOICE_LABEL;
+  /** La case « Facturer cette commande à part » a lieu d'être. */
+  protected readonly separateInvoiceOffered = computed(() =>
+    separateInvoiceOffered({
+      settlement: this.settlement(),
+      payerIsInHouse: this.payerIsInHouse(),
+      onPeriodQuote: commitmentOnQuote(this.commitmentRequirements()),
+    }),
+  );
 
   private readonly permissions = inject(PermissionsStore);
   /**
@@ -495,7 +518,7 @@ export class PanierCommande {
   }
 
   protected onSettlement(value: StaffSettlement): void {
-    this.draft().settlement.set(value);
+    this.draft().chooseSettlement(value);
     // Changer de mode de règlement rouvre la confirmation : c'est précisément la
     // décision qu'on demandait de confirmer.
     this.confirming.set(false);
@@ -520,9 +543,5 @@ export class PanierCommande {
     this.place.emit(draft);
   }
 
-  /** Le nom d'une personne, ou son adresse quand elle n'en a pas encore. */
-  protected nameOf(member: OrderEntryBuyer): string {
-    const name = `${member.firstName} ${member.lastName}`.trim();
-    return name === '' ? member.email : name;
-  }
+  protected readonly nameOf = buyerName;
 }

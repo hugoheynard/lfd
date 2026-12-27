@@ -23,6 +23,19 @@ flowchart LR
   F --> X["Écran, 3 CSV<br/>facture émise (E4)"]
 ```
 
+## 0. Une ou plusieurs factures
+
+Le dossier fait **une simulation par facture réelle** (`billedDossiersOf`,
+`invoice-dossier-bills.ts`) : un client en reçoit plusieurs quand une commande
+est facturée à part ou sous deux engagements, et chacune arrondit sa TVA sur ses
+seuls bons. L'écran et les CSV « facture » et « écarts » les donnent l'une après
+l'autre, l'habituelle d'abord, avec leur somme.
+
+- **Facture émise** : la pièce fait foi, son numéro est affiché.
+- **Facture à venir** : la commande à part et l'engagement, comme à l'émission.
+- **Limite** : deux mandats chez un même payeur se lisent en une facture tant
+  qu'elle n'est pas émise.
+
 ## 1. La facture
 
 - **Une ligne par produit, par prix et par taux** (D2) : clé `(sku,

@@ -109,6 +109,8 @@ export interface AccountInvoicesCopy {
   readonly period: string;
   /** `{number}` : la facture qu'un avoir corrige. */
   readonly corrects: string;
+  /** `{number}` : la commande que cette facture porte à part des autres. */
+  readonly separateOrder: string;
   readonly open: string;
   readonly close: string;
   readonly detailLoading: string;
@@ -231,6 +233,7 @@ export const ACCOUNT_INVOICES_FR: AccountInvoicesCopy = {
   chorusPending: 'en cours de dépôt sur Chorus',
   period: 'commandes de {period}',
   corrects: 'corrige la facture {number}',
+  separateOrder: 'Commande {number}, facturée à part',
   open: 'Voir',
   close: 'Fermer',
   detailLoading: 'Lecture de la facture…',
@@ -341,6 +344,7 @@ export const ACCOUNT_INVOICES_EN: AccountInvoicesCopy = {
   chorusPending: 'being filed on Chorus',
   period: 'orders of {period}',
   corrects: 'corrects invoice {number}',
+  separateOrder: 'Order {number}, invoiced separately',
   open: 'View',
   close: 'Close',
   detailLoading: 'Loading the invoice…',
@@ -452,6 +456,7 @@ export const ACCOUNT_INVOICES_IT: AccountInvoicesCopy = {
   chorusPending: 'in corso di deposito su Chorus',
   period: 'ordini di {period}',
   corrects: 'rettifica la fattura {number}',
+  separateOrder: 'Ordine {number}, fatturato a parte',
   open: 'Apri',
   close: 'Chiudi',
   detailLoading: 'Lettura della fattura…',

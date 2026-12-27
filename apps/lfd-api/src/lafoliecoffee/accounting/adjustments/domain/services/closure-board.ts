@@ -1,5 +1,4 @@
 import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
-import { instantToLocal } from "@lfd/contracts";
 
 import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
 import { billedPayerOf } from "../../../domain/services/billed-payer.js";
@@ -12,6 +11,7 @@ import type { InvoicingCalendar } from "../../../domain/services/invoicing-calen
 import { invoicingMomentOf } from "../../../domain/services/invoicing-closures.js";
 import {
   invoiceGroupKey,
+  invoiceKeyOf,
   ordersByPayer,
   planMonthlyInvoices,
   type MandateContext,
@@ -25,9 +25,12 @@ import {
   type InvoicingProgress,
 } from "../../../domain/services/pending-order-cycle.js";
 import { splitForPeriodQuotes } from "../../../domain/services/period-quote-split.js";
+import {
+  withNeutralSeparations,
+  type SeparateOrder,
+} from "../../../domain/services/separate-invoices.js";
 import type { PayerCommitmentSheet } from "../../../domain/services/public-commitment-blocker.js";
 import type { BillingMode } from "../../../domain/value-objects/billing-mode.js";
-import type { InvoiceBudgetCommitment } from "../../../../../invoicing/channels/body/index.js";
 import type { ClosureOrder, ClosureOutcome } from "../ports/closure-board.reader.js";
 import {
   pendingGroup,
@@ -35,6 +38,7 @@ import {
   type BoardGroup,
   type GroupJudgement,
 } from "./closure-board-group.js";
+import { resumedGroups } from "./closure-board-resumed.js";
 import { nextPayerClosure } from "./closure-window.js";
 
 /** Le contexte d'une clôture : ce qui range les bons d'un payeur en factures, et ses noms. */
@@ -77,12 +81,14 @@ export interface BoardClosure {
  *
  * - **Les bons à venir** : chaque bon de l'assiette va au cycle dont la
  *   facture le prendra (`pendingOrderIsInCycle`, la règle du relevé et du
- *   dossier), puis les bons d'une clôture se découpent par payeur, mandat et
- *   engagement (`planMonthlyInvoices`), et le devis de période se juge après
+ *   dossier), puis les bons d'une clôture se découpent par payeur, mandat,
+ *   engagement et commande à part (`planMonthlyInvoices`), et le devis de période se juge après
  *   le pointage (`splitForPeriodQuotes`).
  * - **Les clôtures passées retenues** : une issue `blocked` rangée. Tant que
  *   des bons du payeur d'avant cette clôture ne sont pas facturés, elle reste
- *   « retenue » ; sinon « reprise », le jour où une facture les a pris.
+ *   « retenue » ; sinon « reprise », le jour où une facture les a pris. Le
+ *   refus d'une commande à part ne se dit « repris » que par la facture qui
+ *   la porte à part (`resumedGroups`).
  *
  * Pur : tout ce qu'il faut est dans `facts`.
  */
@@ -115,10 +121,7 @@ function markedOrders(facts: BoardFacts): readonly ClosureOrder[] {
     ),
     facts.pendingProposals,
   );
-  return marked.map((order, index) => ({
-    order,
-    settledOn: facts.orders[index]?.settledOn ?? null,
-  }));
+  return facts.orders.map((row, index) => ({ ...row, order: marked[index] ?? row.order }));
 }
 
 function pendingGroups(
@@ -152,21 +155,24 @@ function pendingGroups(
   const context = facts.contextAt(closesAt);
   const issued = issuedKeysAt(facts.outcomes, closesAt);
   const { invoices } = planMonthlyInvoices(
-    ordersByPayer(
-      pending.map((row) => row.order),
-      follows,
+    withNeutralSeparations(
+      ordersByPayer(
+        pending.map((row) => row.order),
+        follows,
+      ),
+      context.commitmentRequirements,
     ),
     context,
     issued,
   );
   const quoted = new Set(
-    splitForPeriodQuotes(invoices, context.commitmentRequirements).toQuote.map(keyOf),
+    splitForPeriodQuotes(invoices, context.commitmentRequirements).toQuote.map(invoiceKeyOf),
   );
   const settledOn = settledOnOf(orders);
   return invoices.map((group) =>
     pendingGroup(group, {
       ...judgementOf(facts, context, group, closesAt, settledOn),
-      periodQuote: quoted.has(keyOf(group)),
+      periodQuote: quoted.has(invoiceKeyOf(group)),
     }),
   );
 }
@@ -190,53 +196,28 @@ function pastRetainedGroups(
   const before = orders.filter((row) => (row.settledOn ?? row.order.receivedOn ?? day) < day);
   const context = facts.contextAt(closesAt);
   const { invoices } = planMonthlyInvoices(
-    ordersByPayer(
-      before.map((row) => row.order),
-      facts.follows,
+    withNeutralSeparations(
+      ordersByPayer(
+        before.map((row) => row.order),
+        facts.follows,
+      ),
+      context.commitmentRequirements,
     ),
     context,
     new Set(),
   );
-  const remaining = new Map(invoices.map((group) => [keyOf(group), group]));
+  const remaining = new Map(invoices.map((group) => [invoiceKeyOf(group), group]));
   const settledOn = settledOnOf(orders);
-  return blocked.map((outcome) => {
-    const key = invoiceGroupKey(outcome.payerId, outcome.mandateId, outcome.budgetCommitment);
-    const group = remaining.get(key);
+  return blocked.flatMap((outcome) => {
+    const group = remaining.get(outcomeKeyOf(outcome));
     if (group !== undefined) {
       const judgement = judgementOf(facts, context, group, closesAt, settledOn);
-      return retainedGroup(group, { ...judgement, payerName: outcome.payerName }, outcome.message);
+      return [
+        retainedGroup(group, { ...judgement, payerName: outcome.payerName }, outcome.message),
+      ];
     }
-    return resumedGroup(facts, outcome);
+    return resumedGroups(outcome, facts);
   });
-}
-
-/** Retenue à sa clôture, ses bons facturés depuis : « reprise le … ». */
-function resumedGroup(facts: BoardFacts, outcome: ClosureOutcome): BoardGroup {
-  const later = facts.outcomes
-    .filter(
-      (other) =>
-        other.outcome === "issued" &&
-        other.payerId === outcome.payerId &&
-        other.closesAt.getTime() > outcome.closesAt.getTime(),
-    )
-    .map((other) => other.recordedAt.getTime());
-  return {
-    payerId: outcome.payerId,
-    payerName: outcome.payerName,
-    collectionMeans: null,
-    mandateReference: null,
-    budgetCommitmentNumber: commitmentNumberOf(outcome.budgetCommitment),
-    period: facts.calendar.payerPeriodOf(outcome.payerId, outcome.closesAt),
-    orders: [],
-    toPointCount: 0,
-    verdict: "resumed",
-    orderBlockers: [],
-    payerBlockers: [],
-    periodQuote: false,
-    retainedUntil: null,
-    resumedOn: later.length === 0 ? null : instantToLocal(new Date(Math.min(...later))).day,
-    retainedMessage: outcome.message,
-  };
 }
 
 function judgementOf(
@@ -247,8 +228,10 @@ function judgementOf(
   settledOn: ReadonlyMap<string, string | null>,
 ): GroupJudgement {
   const next = nextPayerClosure(facts.calendar, group.payerId, closesAt);
+  const separateOrder = separateOrderOf(facts, group);
   return {
     payerName: context.names.get(group.payerId) ?? group.payerId,
+    ...(separateOrder === undefined ? {} : { separateOrder }),
     // Celui que la facture figera, pas celui de la période : ils diffèrent pour
     // un payeur sans mandat passé au virement depuis.
     collectionMeans: group.means,
@@ -268,21 +251,30 @@ function issuedKeysAt(outcomes: readonly ClosureOutcome[], closesAt: Date): Read
         (outcome) =>
           outcome.outcome === "issued" && outcome.closesAt.getTime() === closesAt.getTime(),
       )
-      .map((outcome) =>
-        invoiceGroupKey(outcome.payerId, outcome.mandateId, outcome.budgetCommitment),
-      ),
+      .map(outcomeKeyOf),
   );
+}
+
+/** La clé de la facture d'une issue rangée. */
+function outcomeKeyOf(outcome: ClosureOutcome): string {
+  return invoiceGroupKey(
+    outcome.payerId,
+    outcome.mandateId,
+    outcome.budgetCommitment,
+    outcome.separateOrder?.orderId,
+  );
+}
+
+/** La commande à part d'un groupe, nommée par l'un de ses bons. */
+function separateOrderOf(
+  facts: BoardFacts,
+  { separateOrderId }: PayerInvoicePlan,
+): SeparateOrder | undefined {
+  return separateOrderId === undefined
+    ? undefined
+    : facts.orders.find((row) => row.separateOrder?.orderId === separateOrderId)?.separateOrder;
 }
 
 function settledOnOf(orders: readonly ClosureOrder[]): ReadonlyMap<string, string | null> {
   return new Map(orders.map((row) => [row.order.orderId, row.settledOn]));
-}
-
-function keyOf(group: Pick<PayerInvoicePlan, "payerId" | "mandate" | "budgetCommitment">): string {
-  return invoiceGroupKey(group.payerId, group.mandate?.mandateId ?? null, group.budgetCommitment);
-}
-
-function commitmentNumberOf(commitment: InvoiceBudgetCommitment | null): string | null {
-  const number = commitment?.number ?? "";
-  return number === "" ? null : number;
 }

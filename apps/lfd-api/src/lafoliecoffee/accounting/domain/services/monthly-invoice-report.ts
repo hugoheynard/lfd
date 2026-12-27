@@ -1,3 +1,5 @@
+import type { SeparateOrder } from "./separate-invoices.js";
+
 /**
  * Ce qu'un passage de la facture du mois a fait (E4) — la réponse du bouton
  * et ce que l'automatisme range. Ce qui est SIGNALÉ est aussi rangé en base
@@ -15,8 +17,15 @@ export interface MonthlyInvoiceReport {
     readonly payerCompanyId: string;
     readonly number: string;
     readonly issuedOn: string;
+    /** La commande que cette facture porte à part ; absente : la facture habituelle. */
+    readonly separateOrder?: SeparateOrder;
   }[];
-  readonly blocked: readonly { readonly payerCompanyId: string; readonly message: string }[];
+  readonly blocked: readonly {
+    readonly payerCompanyId: string;
+    readonly message: string;
+    /** Comme pour une facture émise. */
+    readonly separateOrder?: SeparateOrder;
+  }[];
   /** Payeurs déjà facturés pour cette période avant ce passage, laissés tels quels. */
   readonly alreadyInvoiced: number;
   /** Bons signalés non facturables, tous payeurs confondus. */

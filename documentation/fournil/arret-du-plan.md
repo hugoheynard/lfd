@@ -1,7 +1,7 @@
 # L'arrêt du plan de production
 
 Ce que l'arrêt fait aux commandes (jour plus proposé, client refusé, équipe
-reçue hors plan), avec les autres limites de commande :
+refusée elle aussi une fois l'heure limite passée), avec les autres limites de commande :
 [`../limites-de-commande/README.md`](../limites-de-commande/README.md). Le
 contexte qui le porte : [`architecture-contexte-production.md`](architecture-contexte-production.md).
 
@@ -12,16 +12,27 @@ Tant qu'un plan n'est pas arrêté, rien ne part en fournée : pas de compte à
 produire, pas de liste à coliser, pas de tournée composée, pas de dossier du
 jour.
 
-- Le plan du jour J s'arrête **tout seul**, à la plus tardive de deux heures :
-  la fin du rattrapage de l'heure limite générale pour J (« la veille, 23 h »
-  - rattrapage) et l'**heure du réassort** (« la veille, 20:00 » par défaut).
-    Les deux se règlent dans Réglages › Commandes › Heure limite.
-- Un arrêt à la main **avant** cette heure est refusé ; après (un arrêt
-  automatique qui a échoué), il reste possible.
+- L'heure d'arrêt du plan du jour J est la plus tardive de deux heures : la fin
+  du rattrapage de l'heure limite générale pour J (« la veille, 23 h » et son
+  rattrapage) et l'**heure du réassort** (« la veille, 20:00 » par défaut). Les
+  deux se règlent dans Réglages › Commandes › Heure limite.
+- **Automatique** (sans réglage) : le plan s'arrête tout seul à cette heure.
+  **Manuel** : une personne l'arrête à partir de cette heure, et l'arrêt de
+  secours le fait à sa place si elle oublie. Le choix est dans Production ›
+  Arrêt du plan.
+- Un arrêt à la main **avant** cette heure est refusé dans les deux modes.
 - Une journée arrêtée par erreur se **rouvre** depuis le Prod manager, tant
   que rien n'a commencé en aval.
 - Une commande arrivée après l'arrêt n'est pas perdue : « Reprendre le
   tirage » (le retirage, sur la fiche d'atelier) l'ajoute.
+
+|                              | Automatique                                    | Manuel                                                          |
+| ---------------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
+| À l'heure d'arrêt            | le plan s'arrête seul                          | la cloche sonne : « le plan attend d'être arrêté »              |
+| Client, après l'heure limite | refusé                                         | refusé                                                          |
+| Équipe, après l'heure limite | refusée, sauf dérogation pendant le rattrapage | reçue dans le plan, sans surtaxe, jusqu'à l'arrêt ou au secours |
+| Liste à coliser, tournées    | à l'heure d'arrêt                              | à l'arrêt                                                       |
+| Personne n'a arrêté          | sans objet                                     | l'arrêt de secours, puis une cloche                             |
 
 ```mermaid
 sequenceDiagram
@@ -53,9 +64,9 @@ sequenceDiagram
 ### L'heure de l'arrêt
 
 `PlanStopRules` (`apps/lfd-api/src/production/plan/application/services/plan-stop-rules.ts`)
-est le seul lecteur de la règle, pour ses quatre usages : le tour
-automatique, le refus d'un arrêt anticipé, le prévisionnel et la page
-Production › Réglages. Il lit l'heure limite générale
+est le seul lecteur de la règle : le tour, le refus d'un arrêt anticipé, le
+prévisionnel, la page Production › Arrêt du plan et la saisie de l'équipe en
+manuel. Il lit l'heure limite générale
 (`channels/commerce/order-cutoff-rules.reader.ts`) et l'heure du réassort
 (`ResupplyCutoffTimeReader`). L'instant d'arrêt : `planClosesAt`
 (`day/domain/services/latest-order-cutoff.ts`) ; le refus anticipé :
@@ -68,19 +79,18 @@ Un arrêt à la main avant l'heure est refusé en 409,
 rattrapage compris : le lundi 7 septembre à 23:00. … Pour figer le plan plus
 tôt, avancez l'heure limite dans Réglages › Commandes › Heure limite. » Une
 journée déjà arrêtée se réannonce sans ce contrôle — à condition de l'être
-encore sous le verrou : rouverte entre-temps, elle le repasse. Sans heure
-limite posée, rien n'arrête le plan tout seul et l'arrêt à la main reste
-ouvert.
+encore sous le verrou : rouverte entre-temps, elle le repasse. En manuel, il dit « peut être
+arrêté à partir de ». Sans heure limite posée, rien n'arrête le plan tout seul et
+l'arrêt à la main reste ouvert.
 
 ### Une seule heure (décidé par Hugo le 2026-10-21)
 
-« Manuel / automatique n'a plus de sens : on reste sur l'heure limite générale,
-et elle déclenche tout. » Ce qui en découle :
+L'heure limite générale déclenche l'arrêt, dans les deux modes : le mode dit
+seulement **qui** arrête.
 
-- **Pas de mode d'arrêt.** Le plan de J s'arrête seul à la **fin du
-  rattrapage** de l'heure limite générale pour J, pas à l'heure limite nue :
-  une commande passée dans le rattrapage avec dérogation n'arrive jamais sur
-  un plan figé. L'heure du réassort peut seulement la repousser.
+- **L'heure d'arrêt est la fin du rattrapage**, pas l'heure limite nue : une
+  commande passée dans le rattrapage avec dérogation n'arrive jamais sur un plan
+  figé. L'heure du réassort peut seulement la repousser.
 - **Un arrêt anticipé est refusé**, jamais accepté avec un avertissement :
   pour figer plus tôt, on avance l'heure limite, et le refus le dit.
 - **L'heure limite n'a pas d'interrupteur** : une heure limite qu'on coupe ne
@@ -92,8 +102,43 @@ et elle déclenche tout. » Ce qui en découle :
 - **L'écran de l'heure limite dit la conséquence** : « Heure limite générale —
   arrêt du plan de production pour le lendemain » ; passé cette heure, la
   boutique ne prend plus de commande pour le lendemain et le plan se fige.
-- Aucune migration : `production_settings.close_mode`, `close_at`, `alert_at`
-  restent en base, ni lus ni écrits.
+- `production_settings.close_mode`, `close_at`, `alert_at` restent en base, ni lus
+  ni écrits : `close_mode` peut porter un vieux « manual », qu'il ne faut pas
+  relire.
+
+### Automatique ou manuel (décidé par Hugo le 2026-12-27)
+
+`PlanArrestSetting` (`plan/domain/entities/plan-arrest-setting.ts`), une ligne au
+plus dans `production.production_plan_arrest_setting`. **Sans ligne :
+automatique.** `PUT admin/production/settings/plan-arrest`, sous
+`production_settings` ; arrêter le plan reste sous `production_count_stop`.
+
+- **Le secours est obligatoire en manuel, sans valeur proposée** : un jour (« la
+  veille » ou « le jour même ») et une heure. Le type, l'agrégat et une contrainte
+  en base le tiennent. Repasser en automatique l'oublie.
+- **Pas de manuel sans heure limite générale** (409,
+  `production.plan_arrest.no_general_cutoff`) : ni cloche ni secours.
+- **L'heure du secours** (`planFallbackAt`, son seul calcul) est la plus tardive
+  de l'heure posée et de l'heure d'arrêt : repousser l'heure limite le repousse,
+  jamais d'un jour. Une heure sautée au passage à l'heure d'été se lit une heure
+  plus tard.
+- **Le manuel posé après l'heure du secours** ne le fait pas sonner pour la
+  journée en cours (`isArmedFor`) : une cloche demande d'arrêter à la main.
+- **De retour en automatique après l'heure**, le tour suivant arrête le plan du
+  lendemain. Après minuit, celui du jour reste à arrêter à la main.
+
+**La saisie de l'équipe.** En manuel, elle entre au plan jusqu'à l'arrêt ou au
+secours, sans dérogation dépensée ni surtaxe, rattrapage compris, et même si le
+« jour même » lui est fermé. Le fournil répond par
+`channels/commerce/plan-awaiting-arrest.reader.ts` (`acceptsStaffEntry`) ; le
+commerce ne demande que si l'heure limite ou le « jour même » retient la saisie
+(`orders/application/services/pending-arrest-deadline.ts`). La limite propre d'un
+article reste opposée. Jamais un client, ni l'échéance d'un panier récurrent.
+L'estimation porte alors `awaitingPlanArrest`, et l'écran prévient qu'un lien de
+paiement non réglé est annulé à l'arrêt.
+
+**Le réassort garde son heure** dans les deux modes : passé celle-ci, il est
+refusé même si le plan est encore ouvert.
 
 ### Le handler, étape par étape
 
@@ -117,7 +162,8 @@ et elle déclenche tout. » Ce qui en découle :
    les retraits de l'annulation staff. La passation, la révision et l'envoi
    d'un réassort prennent ce verrou par leur guichet (`PlanAdmissionDesk`,
    `ResupplyPlanGate`) : admis avant l'arrêt, figé ; arrivé après, refusé
-   « plan arrêté » (ou reçu « hors plan » si l'équipe le saisit).
+   « plan arrêté » (ou reçu « hors plan » si l'équipe l'avait composé avant
+   l'arrêt ; composé après l'heure limite, il est refusé).
 4. **Figer** — commandes (`production_order`, avec la copie de l'en-tête du
    bon), réassorts (`production_resupply`), et le compte à produire = commandes
    - réassorts. `packing_owner = packing`.
@@ -194,7 +240,7 @@ tournées au dépôt. Les réassorts figés redeviennent annulables.
 **Pas défait** : les tournées elles-mêmes, les transferts internes, le dossier
 déjà envoyé, les fournées annulées, le drapeau « reçue hors plan », la
 tentative d'arrêt automatique du jour — une journée rouverte s'arrête à la
-main.
+main, et ni le tour ni le secours ne la reprennent.
 
 Chaque abonné ne défait que si la journée est **toujours ouverte**, lu par
 `ArrestedPlanHold` sous le verrou partagé jusqu'à son `COMMIT` (e2e
@@ -220,19 +266,31 @@ alertes `plan-arrest-bell.ts`.
 | l'arrêt d'aujourd'hui tombe aujourd'hui (rattrapage après minuit)                    | même tentative (`todayOutcome`)                                                                              |
 | le plan d'aujourd'hui n'est pas arrêté, porte des commandes, et son heure est passée | alerte « Le plan d'aujourd'hui n'a pas été arrêté » ; jamais arrêté d'office : la fournée est déjà au four   |
 
+En manuel (`domain/services/manual-arrest.ts`), pour demain comme pour
+aujourd'hui :
+
+| Situation                                                | Ce qui se passe                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| l'heure est passée, des commandes ou réassorts attendent | alerte « Le plan du … attend d'être arrêté » ; aucune tentative prise           |
+| l'heure du secours est passée                            | une tentative ; une tentative vide d'avant le secours se reprend                |
+| … elle arrête                                            | alerte « … a été arrêté par le secours »                                        |
+| … la journée est vide                                    | alerte « Rien à arrêter » ; une commande arrivée ensuite ne la fait pas arrêter |
+| … la journée a été rouverte                              | jamais reprise : une alerte par réouverture                                     |
+| … le mode manuel a été posé après cette heure            | pas d'arrêt : une alerte demande de l'arrêter à la main                         |
+
 Les alertes vont à la cloche et en push, aux personnes qui ont
 `production_count_stop`, une par type et par journée, et ouvrent le
 prévisionnel.
 
-### Production › Réglages
+### Production › Arrêt du plan
 
-La page (`production/production-settings-page/`) affiche en lecture l'heure
-d'arrêt automatique, avec un lien vers Réglages › Commandes
+La page (`production/plan-settings/plan-close-page/`) dit qui arrête le plan et
+quand le secours sonnera vraiment, « Modifier » ouvrant un dialogue. L'heure
+d'arrêt s'y lit seulement, avec un lien vers Réglages › Commandes
 (`GET admin/production/settings` rend `automaticClose: { daysBefore, time }`,
-ou `null`). Elle tient aussi le **calendrier des jours fermés** du fournil
+ou `null`, et `planArrest`). Elle tient aussi le **calendrier des jours fermés** du fournil
 (`production_closed_day`, `POST|DELETE admin/production/settings/closed-days`) :
-la veille d'un jour fermé, ni arrêt ni alerte. Les colonnes
-`production_settings.close_mode`, `close_at`, `alert_at` ne sont plus lues.
+la veille d'un jour fermé, ni arrêt ni alerte.
 
 ### Au prévisionnel
 
@@ -247,9 +305,10 @@ L'état de chaque colonne vient du serveur (`domain/services/forecast-day-state.
 | jour fermé                      | hachures, « Fournil fermé »                       |
 
 Un bandeau rouge, sur toutes les semaines, dit que le plan d'aujourd'hui n'est
-pas arrêté (« Arrêter le plan du … maintenant ») ; le bouton du soir dit
-« Arrêt automatique lundi à 23:00 » (désactivé, `closesAt` de la colonne),
-puis « Arrêter le plan du <lendemain> » une fois l'heure passée. Les deux
+pas arrêté ; le bouton du soir n'apparaît qu'une fois l'heure passée. En manuel,
+la colonne porte `manualArrest` : avant l'heure, une ligne dit à partir de quand
+le plan s'arrête à la main ; ensuite « À arrêter », sans rouge, avec l'heure du
+secours. La journée ne passe en retard qu'après lui. Les deux
 boutons suivent `production_count_stop:write` ; sans ce droit, le bandeau
 reste sans bouton. La page se relit toutes les 60 secondes. Le reste de
 l'écran : [`le-previsionnel.md`](le-previsionnel.md).
@@ -259,7 +318,7 @@ l'écran : [`le-previsionnel.md`](le-previsionnel.md).
 | Droit                   | Ce qu'il donne                                                                                                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `production_count_stop` | arrêter et rouvrir le plan ; recevoir les alertes                                                                                                                        |
-| `production_settings`   | lire l'arrêt automatique ; tenir les jours fermés                                                                                                                        |
+| `production_settings`   | choisir qui arrête le plan et l'heure du secours ; tenir les jours fermés                                                                                                |
 | `production_plan`       | lire le plan. Son `write` ne donne rien : [`../droits-et-permissions/todo-ressources-en-lecture-seule.md`](../droits-et-permissions/todo-ressources-en-lecture-seule.md) |
 
 Les ressources s'accordent à l'écran (`/admin/staff-roles`), jamais par

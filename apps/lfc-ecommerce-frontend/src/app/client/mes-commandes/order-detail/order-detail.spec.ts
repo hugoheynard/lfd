@@ -104,6 +104,28 @@ describe('OrderDetail', () => {
     expect(el().textContent).toContain(FR.orders.payAccountNote);
   });
 
+  it('une commande facturée à part le dit, au lieu de la facture du mois', () => {
+    fixture.componentRef.setInput('order', {
+      ...ROWS[0],
+      separateInvoice: { orderNumber: 'CMD-0007' },
+    });
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Au compte · sur sa propre facture, avec la TVA et le TTC');
+    expect(el().textContent).not.toContain(FR.orders.payAccountNote);
+  });
+
+  it('son complément nomme la commande dont la facture le porte', () => {
+    fixture.componentRef.setInput('order', {
+      ...ROWS[0],
+      separateInvoice: { orderNumber: 'CMD-0003' },
+    });
+    fixture.detectChanges();
+    expect(el().textContent).toContain(
+      'sur la facture de la commande CMD-0003, avec la TVA et le TTC',
+    );
+    expect(el().textContent).not.toContain(FR.orders.payAccountNote);
+  });
+
   it('ne parle de remboursement que lorsqu’il y en a un', () => {
     expect(el().querySelector('[data-refund]')).toBeNull();
 

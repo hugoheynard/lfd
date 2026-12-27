@@ -1,5 +1,5 @@
 <fold-page-layout title="Arrêt du plan" icon="clock">
-  <p description>Quand le plan du lendemain s’arrête, et les jours où le fournil ne produit pas.</p>
+  <p description>Qui arrête le plan du lendemain, et les jours où le fournil ne produit pas.</p>
 
   @switch (settings.state().status) {
     @case ('loading') {
@@ -14,33 +14,78 @@
     }
     @case ('ready') {
       <div class="cards">
-        <fold-card data-close-settings>
+        <fold-card separators="header" data-close-settings>
+          <fold-element-title
+            cardHeader
+            variant="title"
+            title="Arrêt du plan"
+            subtitle="Une fois arrêté, le plan part au fournil, au colisage et en livraison."
+          />
           <div class="stack">
-            <fold-element-title
-              variant="title"
-              title="Arrêt du plan"
-              subtitle="Le plan du lendemain s’arrête tout seul à l’heure limite générale de commande."
-            />
+            <div class="rows">
+              <app-setting-row
+                label="Qui arrête le plan"
+                [value]="manual() ? 'Manuel, par une personne' : 'Automatique, à l’heure limite'"
+                data-arrest-row
+              >
+                @if (canEditArrest()) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    icon="edit"
+                    aria-label="Modifier qui arrête le plan"
+                    (click)="editArrest()"
+                    data-edit-arrest
+                  >
+                    Modifier
+                  </button>
+                }
+              </app-setting-row>
+              @if (fallback(); as rescue) {
+                <app-setting-row
+                  label="Arrêt de secours"
+                  [value]="rescue.value"
+                  [hint]="rescue.hint"
+                  data-fallback-row
+                />
+              }
+            </div>
 
             @if (automaticClose(); as when) {
-              <fold-callout variant="info" data-automatic-close>
-                Arrêt automatique à l’heure limite : {{ when }} — se règle dans
-                <a routerLink="/reglages/commandes/heure-limite"
-                  >Réglages › Commandes › Heure limite</a
-                >.
-              </fold-callout>
+              @if (manual()) {
+                <fold-callout variant="info" data-manual-close>
+                  Le plan peut être arrêté à la main dès : {{ when }}. C’est la plus tardive de
+                  l’heure limite générale et de l’heure du réassort, réglées dans
+                  <a routerLink="/reglages/commandes/heure-limite"
+                    >Réglages › Commandes › Heure limite</a
+                  >. À cette heure, la cloche prévient que le plan attend.
+                </fold-callout>
+              } @else {
+                <fold-callout variant="info" data-automatic-close>
+                  Arrêt automatique : {{ when }}. C’est la plus tardive de l’heure limite générale
+                  et de l’heure du réassort, réglées dans
+                  <a routerLink="/reglages/commandes/heure-limite"
+                    >Réglages › Commandes › Heure limite</a
+                  >.
+                </fold-callout>
+              }
             } @else {
               <fold-callout variant="warning" data-no-cutoff>
-                Aucune heure limite générale n’est posée : rien n’arrête le plan tout seul. Elle se
-                pose dans
+                Aucune heure limite générale n’est posée : rien n’arrête le plan tout seul, et
+                l’arrêt manuel ne peut pas être choisi, car il n’y aurait ni alerte ni arrêt de
+                secours. Elle se pose dans
                 <a routerLink="/reglages/commandes/heure-limite"
                   >Réglages › Commandes › Heure limite</a
                 >.
               </fold-callout>
             }
             <p class="note">
-              Avant cette heure, un arrêt à la main est refusé : les clients peuvent encore
-              commander. Un plan arrêté se rouvre depuis le
+              @if (automaticClose() !== null) {
+                Avant cette heure, un arrêt à la main est refusé : les clients peuvent encore
+                commander.
+              }
+              Un plan arrêté se rouvre depuis le
               <a routerLink="/prod-manager">Prod manager</a>, tant que rien n’a commencé.
             </p>
           </div>

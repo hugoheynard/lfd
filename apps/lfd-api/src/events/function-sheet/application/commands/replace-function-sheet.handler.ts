@@ -77,6 +77,7 @@ export class ReplaceFunctionSheetHandler implements ICommandHandler<
     const sheet = event.replaceSheet(command.replacedSheetId, {
       sheetId: this.ids.next(),
       pdf,
+      day: null,
       uploadedBy: command.staffUserId,
       at: this.clock.now(),
     });

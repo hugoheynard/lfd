@@ -9,13 +9,19 @@ import { FunctionSheetsCard } from './function-sheets-card';
 const SHEET: FunctionSheetView = {
   id: 'fs_1',
   fileName: 'deroule.pdf',
+  day: '2026-12-12',
   sizeBytes: 320_000,
   uploadedBy: 'stf_1',
   uploadedAt: '2026-11-24T09:00:00.000Z',
 };
 
-async function render(sheets: readonly FunctionSheetView[], canWrite = true) {
-  const deposited: { file: File; key: string }[] = [];
+async function render(
+  sheets: readonly FunctionSheetView[],
+  canWrite = true,
+  days: readonly string[] = ['2026-12-12'],
+) {
+  const deposited: { file: File; day: string | null; key: string }[] = [];
+  const moved: { sheetId: string; day: string }[] = [];
   const archived: string[] = [];
   const replaced: { sheetId: string; file: File; key: string }[] = [];
   const refusals: (string | undefined)[] = [];
@@ -35,8 +41,8 @@ async function render(sheets: readonly FunctionSheetView[], canWrite = true) {
       {
         provide: EventsService,
         useValue: {
-          depositSheet: async (_eventId: string, file: File, key: string) => {
-            deposited.push({ file, key });
+          depositSheet: async (_eventId: string, file: File, day: string | null, key: string) => {
+            deposited.push({ file, day, key });
             return { id: 'fs_2' };
           },
           archiveSheet: async (_eventId: string, sheetId: string) => {
@@ -46,10 +52,13 @@ async function render(sheets: readonly FunctionSheetView[], canWrite = true) {
             replaced.push({ sheetId, file, key });
             return { id: 'fs_3' };
           },
+          setSheetDay: async (_eventId: string, sheetId: string, day: string) => {
+            moved.push({ sheetId, day });
+          },
           sheetFile: async () => new Blob(['%PDF']),
         } satisfies Pick<
           EventsService,
-          'depositSheet' | 'replaceSheet' | 'archiveSheet' | 'sheetFile'
+          'depositSheet' | 'replaceSheet' | 'archiveSheet' | 'setSheetDay' | 'sheetFile'
         >,
       },
     ],
@@ -57,6 +66,7 @@ async function render(sheets: readonly FunctionSheetView[], canWrite = true) {
   const fixture = TestBed.createComponent(FunctionSheetsCard);
   fixture.componentRef.setInput('eventId', 'evt_1');
   fixture.componentRef.setInput('sheets', sheets);
+  fixture.componentRef.setInput('days', days);
   fixture.componentRef.setInput('canWrite', canWrite);
   let changed = 0;
   fixture.componentInstance.changed.subscribe(() => {
@@ -68,6 +78,7 @@ async function render(sheets: readonly FunctionSheetView[], canWrite = true) {
     root: fixture.nativeElement as HTMLElement,
     card: fixture.componentInstance,
     deposited,
+    moved,
     archived,
     replaced,
     refusals,
@@ -93,6 +104,7 @@ describe('FunctionSheetsCard', () => {
     await card.picked([new File(['%PDF'], 'fiche.pdf', { type: 'application/pdf' })]);
     expect(deposited).toHaveLength(1);
     expect(deposited[0]?.key).toMatch(/.+/u);
+    expect(deposited[0]?.day).toBeNull();
     expect(changed()).toBe(1);
   });
 
@@ -108,6 +120,25 @@ describe('FunctionSheetsCard', () => {
     await card.archive(SHEET);
     expect(archived).toEqual(['fs_1']);
     expect(changed()).toBe(1);
+  });
+
+  it('sur plusieurs jours, dit celui du dépôt et laisse changer celui d’une fiche', async () => {
+    const days = ['2026-12-12', '2026-12-13'];
+    const { card, root, deposited, moved, changed } = await render([SHEET], true, days);
+    expect(root.querySelector('[data-deposit-day]')).not.toBeNull();
+    card.depositDay.set('2026-12-13');
+    await card.picked([new File(['%PDF'], 'fiche.pdf', { type: 'application/pdf' })]);
+    expect(deposited[0]?.day).toBe('2026-12-13');
+    await card.moveTo(SHEET, '2026-12-12');
+    await card.moveTo(SHEET, '2026-12-13');
+    expect(moved).toEqual([{ sheetId: 'fs_1', day: '2026-12-13' }]);
+    expect(changed()).toBe(2);
+  });
+
+  it('sur un seul jour, n’en parle pas', async () => {
+    const { root } = await render([SHEET]);
+    expect(root.querySelector('[data-deposit-day]')).toBeNull();
+    expect(root.querySelector('[data-sheet-day]')).toBeNull();
   });
 
   it('remplace la fiche choisie : le dépôt suivant part en remplacement', async () => {

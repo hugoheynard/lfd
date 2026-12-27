@@ -642,7 +642,8 @@ export interface MarketAdoptionView {
 
 /**
  * Le **pouls du portefeuille** : chaque compte comparé à **lui-même**, 30 jours
- * contre les 30 précédents.
+ * contre les 30 précédents. Un compte pèse avec ses sous-comptes : un groupe y
+ * figure une fois, sur le CA de tous ses sites.
  *
  * Trois nombres plutôt qu'une flèche globale : un portefeuille peut afficher un
  * CA en hausse et pourtant perdre la moitié de ses comptes, si un gros client
@@ -664,10 +665,20 @@ export interface PortfolioPulse {
  * quatre chiffres, avant la liste.
  */
 export interface PortfolioMetricsView {
-  /** Comptes en statut `active` — le portefeuille réellement servi. */
+  /**
+   * Comptes en statut `active`, **hors sous-comptes** : le nombre de clients
+   * servis. Un groupe de dix sites y compte pour un.
+   */
   readonly activeCompanies: number;
-  /** Combien y sont entrés sur 30 jours (date d'activation, pas de création). */
+  /** Sous-comptes en statut `active` — les sites rattachés à un compte. */
+  readonly activeSubAccounts: number;
+  /**
+   * Combien de comptes, hors sous-comptes, sont entrés sur 30 jours (date
+   * d'activation, pas de création).
+   */
   readonly activatedLast30d: number;
+  /** Combien de sous-comptes sont entrés sur 30 jours. */
+  readonly activatedSubAccountsLast30d: number;
   readonly pulse: PortfolioPulse;
   /**
    * Encaissements **en échec** restant à traiter — la commande est passée,

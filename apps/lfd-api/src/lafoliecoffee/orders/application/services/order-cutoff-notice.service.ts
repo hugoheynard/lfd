@@ -6,9 +6,18 @@ import type {
 } from "@lfd/contracts";
 
 import { Clock } from "../../../../platform/time/clock.js";
-import { OrderDeadline, type OrderDeadlineVerdict } from "../../../order-cutoffs/index.js";
+import { PlanAwaitingArrestReader } from "../../../../production/channels/commerce/index.js";
+import {
+  OrderDeadline,
+  type OrderDeadlineQuestion,
+  type OrderDeadlineVerdict,
+} from "../../../order-cutoffs/index.js";
 import type { OrderSupplyDecision } from "../../domain/value-objects/order-supply.js";
 import { exceededViewOf } from "./exceeded-limit-view.js";
+import { type PendingArrestVerdict, verdictWhileArrestPending } from "./pending-arrest-deadline.js";
+
+/** À qui l'avis s'adresse : le devis du client, ou une saisie de l'équipe. */
+export type CutoffNoticeReader = "customer" | "staff";
 
 /** Ce qu'une commande sur stock lit de l'heure limite : rien ne la ferme (lot L4). */
 const SHELF_NOTICE: OrderQuoteCutoffView = {
@@ -34,12 +43,17 @@ const SHELF_NOTICE: OrderQuoteCutoffView = {
  * Il dit aussi, pour l'équipe qui en a le droit, les limites de produit que
  * la saisie passerait, et pour chaque ligne fermée par sa propre limite si
  * elle peut la passer — le verdict le juge, l'avis le traduit.
+ *
+ * À l'équipe seulement, il dit qu'une saisie passe après l'heure parce que le
+ * plan attend d'être arrêté à la main (`awaitingPlanArrest`). Le devis du
+ * client n'en sait rien : l'heure limite le ferme dans les deux modes.
  */
 @Injectable()
 export class OrderCutoffNotice {
   constructor(
     private readonly deadline: OrderDeadline,
     private readonly clock: Clock,
+    private readonly arrests: PlanAwaitingArrestReader,
   ) {}
 
   async forDay(
@@ -49,11 +63,13 @@ export class OrderCutoffNotice {
     supply: OrderSupplyDecision["supply"],
     // Le droit de passer outre la limite d'un produit ; faux pour le client.
     exceedItemLimits: boolean,
+    // Pour qui l'avis parle. Le client est le défaut : un oubli ne lui dit rien du fournil.
+    reader: CutoffNoticeReader = "customer",
   ): Promise<OrderQuoteCutoffView> {
     if (supply === "shelf") {
       return SHELF_NOTICE;
     }
-    const verdict = await this.deadline.verdict({
+    const { verdict, openedByPendingArrest } = await this.verdictFor(reader, {
       skus,
       serviceDay: fulfillmentDate,
       at: this.clock.now(),
@@ -72,12 +88,31 @@ export class OrderCutoffNotice {
     };
     switch (verdict.kind) {
       case "open":
-        return { status: "open", until: verdict.limit?.toISOString() ?? null, ...items };
+        return {
+          status: "open",
+          until: verdict.limit?.toISOString() ?? null,
+          ...items,
+          ...(openedByPendingArrest ? { awaitingPlanArrest: true } : {}),
+        };
       case "grace":
         return { status: "grace", until: verdict.graceEnd?.toISOString() ?? null, ...items };
       case "closed":
         return { status: "closed", until: null, ...items };
     }
+  }
+
+  private async verdictFor(
+    reader: CutoffNoticeReader,
+    question: OrderDeadlineQuestion,
+  ): Promise<PendingArrestVerdict> {
+    if (reader === "customer") {
+      return { verdict: await this.deadline.verdict(question), openedByPendingArrest: false };
+    }
+    return verdictWhileArrestPending(
+      this.deadline,
+      (day) => this.arrests.awaitsManualArrest(day),
+      question,
+    );
   }
 }
 

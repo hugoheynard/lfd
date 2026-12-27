@@ -109,6 +109,20 @@ describe("le courriel « votre facture »", () => {
     expect(rendered.html).not.toContain("IBAN");
   });
 
+  it.each([
+    ["fr", "Cette facture concerne la commande CMD-12, facturée à part."],
+    ["en", "This invoice is for order CMD-12, invoiced separately."],
+    ["it", "Questa fattura riguarda l'ordine CMD-12, fatturato a parte."],
+  ] as const)("une facture à part nomme sa commande (%s)", (locale, sentence) => {
+    const text = render({ locale, separateOrderNumber: "CMD-12" }).text ?? "";
+
+    expect(text.replace(/\s+/gu, " ")).toContain(sentence);
+  });
+
+  it("une facture habituelle, ou une demande rangée sans la donnée, n'en dit rien", () => {
+    expect(render().text).not.toContain("à part");
+  });
+
   it("dit ses mots dans la langue demandée — les valeurs restent celles reçues (suite (c))", () => {
     const english = render({ locale: "en" });
     const italian = render({ locale: "it" });

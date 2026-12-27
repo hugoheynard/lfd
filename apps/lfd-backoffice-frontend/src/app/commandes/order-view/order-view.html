@@ -194,6 +194,9 @@
             <!-- L'engagement budgétaire d'un organisme public (plan clients publics,
                E3′) : rien pour un payeur privé sans engagement. -->
             <app-order-budget-commitment-card belowComposition [order]="o" (corrected)="load()" />
+            <!-- La facture que prendra la commande : l'habituelle, ou la sienne à part.
+               Rien hors d'une facture de période. -->
+            <app-order-invoice-separation-card belowComposition [order]="o" (changed)="load()" />
             <!-- À régler en boutique : « Le client n'est pas venu », puis « Prévenir
                le client » (§ 5 bis). Rien pour une autre commande. -->
             <app-order-no-show belowComposition [order]="o" (changed)="load()" />

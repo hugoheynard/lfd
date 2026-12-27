@@ -97,12 +97,19 @@ export function pendingDayIsInCycle(
     return natural;
   }
   const { lastRunClosure } = progress;
-  if (lastRunClosure !== null && cycle.closesAt.getTime() <= lastRunClosure.getTime()) {
+  if (closureHasPassed(cycle.closesAt, lastRunClosure)) {
     return false;
   }
-  return (
-    natural || (lastRunClosure !== null && cycle.startsAt.getTime() <= lastRunClosure.getTime())
-  );
+  return natural || closureHasPassed(cycle.startsAt, lastRunClosure);
+}
+
+/**
+ * **La facture est-elle déjà passée à cette clôture ?** — la règle que la
+ * prévision et l'émission d'une facture à part partagent
+ * (`separate-invoices.ts`) : ce qui arrive après attend la clôture suivante.
+ */
+export function closureHasPassed(closesAt: Date, lastRunClosure: Date | null): boolean {
+  return lastRunClosure !== null && closesAt.getTime() <= lastRunClosure.getTime();
 }
 
 /**

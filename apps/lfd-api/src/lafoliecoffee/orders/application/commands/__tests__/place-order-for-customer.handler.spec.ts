@@ -91,6 +91,7 @@ import {
   gateOf,
   openPlanGate,
   RecordingAdmissionDesk,
+  FixedAwaitingPlans,
 } from "./plan-doubles.js";
 import { OrderLinePricing } from "../../services/order-line-pricing.service.js";
 import { Pricer } from "../../../../pricing/application/pricer.js";
@@ -1381,6 +1382,7 @@ describe("EstimateOrderForCustomerHandler", () => {
           catalog: options.catalog ?? catalog,
         }),
         new FixedClock(PRICED_AT),
+        new FixedAwaitingPlans(),
       ),
     );
   }

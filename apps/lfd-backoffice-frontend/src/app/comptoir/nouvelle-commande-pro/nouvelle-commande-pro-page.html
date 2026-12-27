@@ -57,17 +57,40 @@
     </div>
   }
 
-  @if (canOpenCounterAccount) {
+  @if (openingsUnread()) {
+    <fold-callout variant="warning" data-openings-unread>
+      Impossible de savoir si l’ouverture d’un compte est activée. Vous pouvez commander pour un
+      compte existant.
+      <button
+        actions
+        foldButton
+        size="sm"
+        emphasis="outline"
+        type="button"
+        (click)="loadOpenings()"
+      >
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+
+  @if (canOpenCounterAccount()) {
     <!-- Un client pro en face, sans compte : il s'ouvre ici, sans SIRET
          (plan-comptes-du-comptoir.md, § 3). -->
     <div class="row" data-counter-account>
       <button foldButton emphasis="outline" type="button" (click)="openCounterAccount()">
         Compte au comptoir
       </button>
+      <fold-info
+        placement="bottom-start"
+        [label]="counterAccountHelp.label"
+        [text]="counterAccountHelp.text"
+        data-counter-account-help
+      />
     </div>
   }
 
-  @if (canOpenProspect) {
+  @if (canOpenProspect()) {
     <!-- Une enseigne qui n'est pas encore cliente (une dégustation) : son
          compte s'ouvre sans e-mail, puis sa saisie. Au téléphone, le bouton
          flotte en bas, sous le pouce (Hugo, 2026-11-28). -->
@@ -83,7 +106,25 @@
       >
         Nouveau prospect
       </button>
+      @if (!narrow()) {
+        <ng-container [ngTemplateOutlet]="prospectInfo" />
+      }
     </div>
+    @if (narrow()) {
+      <!-- Le bouton flotte : son aide reste dans la page, avec ses mots. -->
+      <div class="row">
+        <span class="picker-hint">{{ prospectHelp.label }}</span>
+        <ng-container [ngTemplateOutlet]="prospectInfo" />
+      </div>
+    }
+    <ng-template #prospectInfo>
+      <fold-info
+        placement="bottom-start"
+        [label]="prospectHelp.label"
+        [text]="prospectHelp.text"
+        data-prospect-help
+      />
+    </ng-template>
   }
 
   @switch (state()) {

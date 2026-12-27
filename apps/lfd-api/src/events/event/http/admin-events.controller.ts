@@ -8,6 +8,10 @@ import {
   listEventsQuerySchema,
   type ReviseEventPayload,
   reviseEventPayloadSchema,
+  type SetEventOrderTermsPayload,
+  setEventOrderTermsPayloadSchema,
+  type SetEventQuotePayload,
+  setEventQuotePayloadSchema,
 } from "@lfd/backoffice-contracts";
 import {
   Body,
@@ -19,6 +23,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
@@ -31,6 +36,8 @@ import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.j
 import { ArchiveEventCommand } from "../application/commands/archive-event.command.js";
 import { DeclareEventCommand } from "../application/commands/declare-event.command.js";
 import { ReviseEventCommand } from "../application/commands/revise-event.command.js";
+import { SetEventOrderTermsCommand } from "../application/commands/set-event-order-terms.command.js";
+import { SetEventQuoteCommand } from "../application/commands/set-event-quote.command.js";
 import { GetEventQuery } from "../application/queries/get-event.query.js";
 import { ListEventsQuery } from "../application/queries/list-events.query.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
@@ -68,21 +75,27 @@ export class AdminEventsController {
     @IntentKey() intentKey: string,
   ): Promise<EventCreated> {
     const id = await this.commands.execute<DeclareEventCommand, string>(
-      new DeclareEventCommand(payload.name, payload.date, staffUserId, intentKey),
+      new DeclareEventCommand(
+        payload.name,
+        payload.date,
+        payload.endDate ?? null,
+        staffUserId,
+        intentKey,
+      ),
     );
     return { id };
   }
 
-  /** Le détail et ses fiches en vigueur. */
+  /** Le détail, ses commandes et ses fiches en vigueur. */
   @Get(":id")
-  @AgentRead("Un événement et ses fiches de fonction")
+  @AgentRead("Un événement, ses commandes et ses fiches de fonction")
   detail(@Param("id") id: string): Promise<EventDetailView> {
     return this.queries.execute<GetEventQuery, EventDetailView>(new GetEventQuery(id));
   }
 
   @Patch(":id")
   @Idempotent(
-    "par nature : la requête pose un nom et une date absolus ; rejouée, elle réécrit les mêmes valeurs",
+    "par nature : la requête pose un nom, un type et des dates absolus ; rejouée, elle réécrit les mêmes valeurs",
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async revise(
@@ -90,7 +103,49 @@ export class AdminEventsController {
     @Body(new ZodBody(reviseEventPayloadSchema)) payload: ReviseEventPayload,
   ): Promise<void> {
     await this.commands.execute<ReviseEventCommand, void>(
-      new ReviseEventCommand(id, payload.name ?? null, payload.date ?? null),
+      new ReviseEventCommand(
+        id,
+        payload.name ?? null,
+        payload.date ?? null,
+        payload.endDate ?? null,
+        payload.kind ?? null,
+      ),
+    );
+  }
+
+  /** Pose le client et le règlement ; l'ensemble remplace le précédent. */
+  @Put(":id/order-terms")
+  @Idempotent(
+    "par nature : la requête pose l'ensemble des termes ; rejouée, elle réécrit les mêmes valeurs",
+  )
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setOrderTerms(
+    @Param("id") id: string,
+    @Body(new ZodBody(setEventOrderTermsPayloadSchema)) payload: SetEventOrderTermsPayload,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetEventOrderTermsCommand, void>(
+      new SetEventOrderTermsCommand(
+        id,
+        payload.companyId,
+        payload.buyerUserId,
+        payload.settlement,
+        payload.deposit,
+        staffUserId,
+      ),
+    );
+  }
+
+  /** Rattache le devis libre qui couvre l'événement ; `null` le détache. */
+  @Put(":id/quote")
+  @Idempotent("par nature : la requête pose un devis absolu ; rejouée, elle réécrit le même")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setQuote(
+    @Param("id") id: string,
+    @Body(new ZodBody(setEventQuotePayloadSchema)) payload: SetEventQuotePayload,
+  ): Promise<void> {
+    await this.commands.execute<SetEventQuoteCommand, void>(
+      new SetEventQuoteCommand(id, payload.quoteId),
     );
   }
 

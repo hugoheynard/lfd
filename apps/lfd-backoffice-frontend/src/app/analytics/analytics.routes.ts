@@ -47,6 +47,16 @@ export const analyticsRoutes: Routes = [
           ),
       },
       {
+        // Quand les clients commandent, et qui a un rythme
+        // (`documentation/commandes/heures-et-regularite.md`).
+        path: 'heures-et-regularite',
+        title: 'Heures et régularité — LFC B2B admin',
+        loadComponent: () =>
+          import('./heures-et-regularite/order-rhythm-page/order-rhythm-page').then(
+            (m) => m.OrderRhythmPage,
+          ),
+      },
+      {
         path: 'croissance',
         title: 'Croissance — LFC B2B admin',
         loadComponent: () => import('./croissance/croissance-page').then((m) => m.CroissancePage),

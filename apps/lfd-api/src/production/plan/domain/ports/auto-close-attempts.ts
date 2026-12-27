@@ -26,6 +26,13 @@ export abstract class AutoCloseAttempts {
   abstract claim(day: ServiceDay, at: Date): Promise<boolean>;
 
   /**
+   * Reprend pour l'arrêt de secours une tentative qui n'avait rien trouvé :
+   * seule une issue `empty` prise avant `before` se reprend, et une seule
+   * instance l'obtient. `false` : il n'y avait rien à reprendre.
+   */
+  abstract reclaimEmpty(day: ServiceDay, before: Date, at: Date): Promise<boolean>;
+
+  /**
    * Écrit l'issue — **une issue, une fois** : seule une tentative encore
    * `pending` est réglée. Une tentative déjà réglée reste telle quelle, sans
    * erreur : un rejeu ne réécrit pas ce qui a été annoncé (la cloche est déjà

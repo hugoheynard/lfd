@@ -1,25 +1,8 @@
+/* La ligne est seule dans son hôte : c'est lui qui la sépare de la précédente. */
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-sm);
-}
-
-.choice {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: var(--fold-space-sm);
-}
-
-.list {
-  flex: 1;
-}
-
-.current,
-.muted {
-  margin: 0;
-}
-
-.muted {
-  color: var(--fold-color-text-muted);
+  gap: var(--fold-space-md);
+  padding-top: var(--fold-space-md);
+  border-top: 1px solid var(--fold-color-border-subtle);
 }

@@ -19,7 +19,8 @@ import {
 /**
  * Ce que le complément lit de son origine : la lecture d'une révision — son
  * identité figée, ses lignes, ses remises à rejouer —, plus la passation, la
- * remise, le solde, l'engagement budgétaire et la référence du client.
+ * remise, le solde, l'engagement budgétaire, la facture à part et la référence
+ * du client.
  */
 const SUPPLEMENT_ORIGIN_SELECT = {
   ...REVISABLE_ORDER_SELECT,
@@ -31,6 +32,7 @@ const SUPPLEMENT_ORIGIN_SELECT = {
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
   externalOrderNumber: true,
+  separateInvoiceOrderId: true,
 } as const;
 
 /**
@@ -99,6 +101,9 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
         row.budgetCommitmentServiceCode,
       ),
       externalOrderNumber: ExternalOrderNumber.stored(row.externalOrderNumber),
+      ...(row.separateInvoiceOrderId === null
+        ? {}
+        : { separateInvoiceOrderId: row.separateInvoiceOrderId }),
       deliveryVatMode: order.deliveryVatMode,
       deliveryFeeAdjustment: order.deliveryFeeAdjustment,
       freeDeliveryThresholdCents: order.freeDeliveryThresholdCents,

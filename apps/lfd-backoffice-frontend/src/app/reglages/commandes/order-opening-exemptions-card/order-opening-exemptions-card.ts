@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
 import {
-  FoldBadgeComponent,
   FoldButtonComponent,
   FoldCardComponent,
-  FoldDangerZoneComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldInlineConfirmComponent,
   FoldPanelHostService,
 } from 'fold-ng';
 
@@ -15,27 +14,28 @@ import { NotifyService } from '../../../notify.service';
 import { factWhen } from '../../../shared/journal/units';
 import { GrantExemptionPanel } from '../grant-exemption-panel/grant-exemption-panel';
 import { OrderOpeningExemptionsService } from '../order-opening-exemptions.service';
+import { SettingRow } from '../setting-row/setting-row';
 
 /**
- * **Les exemptions à la fermeture** (décision de Hugo du 2026-10-26) — sous
- * les interrupteurs de « Ouverture du e-commerce ». La liste est tenue par la
- * page, qui en compte les actives dans son encadré ; la carte ajoute (panneau)
- * et retire (zone de danger), puis demande à la page de relire.
+ * **Les exemptions à la fermeture** (décision de Hugo du 2026-10-26) — dans
+ * l'onglet « Ouverture » de « Qui commande ». La liste est tenue par la page,
+ * qui en compte les actives dans son encadré ; la carte ajoute (panneau) et
+ * retire (après confirmation), puis demande à la page de relire.
  */
 @Component({
   selector: 'app-order-opening-exemptions-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FoldBadgeComponent,
     FoldButtonComponent,
     FoldCardComponent,
-    FoldDangerZoneComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
+    FoldInlineConfirmComponent,
+    SettingRow,
   ],
   templateUrl: './order-opening-exemptions-card.html',
-  styleUrl: './order-opening-exemptions-card.scss',
+  styles: ':host { display: block; }',
 })
 export class OrderOpeningExemptionsCard {
   private readonly api = inject(OrderOpeningExemptionsService);

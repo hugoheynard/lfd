@@ -5,7 +5,10 @@ import { RecordingPublisher } from "../../../../../platform/events/__tests__/rec
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { Company } from "../../../domain/entities/company.js";
-import { CounterAccountUnreachableError } from "../../../domain/errors/counter-account-errors.js";
+import {
+  CounterAccountOpeningDisabledError,
+  CounterAccountUnreachableError,
+} from "../../../domain/errors/counter-account-errors.js";
 import { CompanyDeclaredEvent } from "../../../domain/events/company-declared.event.js";
 import { CounterOpeningAttestations } from "../../../domain/ports/counter-opening-attestations.js";
 import {
@@ -16,6 +19,7 @@ import { StaffDirectory, type StaffIdentity } from "../../../domain/ports/staff-
 import type { IdentityAttestation } from "../../../domain/value-objects/identity-attestation.js";
 import { OpenCounterAccountCommand } from "../open-counter-account.command.js";
 import { OpenCounterAccountHandler } from "../open-counter-account.handler.js";
+import { FixedOpeningSettings } from "./counter-opening-settings-doubles.js";
 import { InMemoryCompanies } from "./member-acts-doubles.js";
 
 const NOW = new Date("2026-08-07T09:00:00.000Z");
@@ -73,7 +77,7 @@ class KnownStaff extends StaffDirectory {
   }
 }
 
-function world() {
+function world(settings = new FixedOpeningSettings()) {
   const log: string[] = [];
   const companies = new DeclaringCompanies(log);
   const attestations = new RecordingAttestations(log);
@@ -88,6 +92,7 @@ function world() {
     inMemoryIntents(),
     new DirectUnitOfWork(),
     new FixedClock(NOW),
+    settings,
   );
   return { handler, log, companies, attestations, payers, events };
 }
@@ -139,6 +144,16 @@ describe("ouvrir un compte au comptoir (K2)", () => {
     expect(again).toBe("cmp_counter");
     expect(w.log).toEqual(["company", "attestation", "transfer"]);
     expect(w.events.published).toHaveLength(1);
+  });
+
+  it("refuse l'ouverture quand le réglage la désactive, sans rien écrire", async () => {
+    const w = world(new FixedOpeningSettings({ counterAccountsEnabled: false }));
+
+    await expect(w.handler.execute(command(true))).rejects.toBeInstanceOf(
+      CounterAccountOpeningDisabledError,
+    );
+    expect(w.log).toEqual([]);
+    expect(w.events.published).toEqual([]);
   });
 
   it("refuse un contact sans téléphone, sans rien écrire", async () => {

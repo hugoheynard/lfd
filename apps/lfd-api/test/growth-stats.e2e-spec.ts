@@ -155,7 +155,9 @@ describe("l'état du portefeuille", () => {
 
   async function portfolio(): Promise<{
     activeCompanies: number;
+    activeSubAccounts: number;
     activatedLast30d: number;
+    activatedSubAccountsLast30d: number;
     failedPayments: number;
     pulse: { growing: number; flat: number; shrinking: number };
   }> {
@@ -207,6 +209,61 @@ describe("l'état du portefeuille", () => {
     expect(view.activatedLast30d).toBe(1);
   });
 
+  /** Régression : un sous-compte actif comptait comme un client de plus. */
+  it("compte les sous-comptes à part des comptes", async () => {
+    const identity = {
+      formeJuridique: "SAS",
+      contactPrenom: "A",
+      contactNom: "A",
+      contactEmail: "a@test.fr",
+      status: "active" as const,
+    };
+    const group = await ctx.prisma.company.create({
+      data: {
+        ...identity,
+        reference: "C-G",
+        raisonSociale: "Groupe",
+        siret: "77777777700077",
+        activatedAt: new Date(Date.now() - 365 * DAY_MS),
+      },
+    });
+    await ctx.prisma.company.createMany({
+      data: [
+        {
+          ...identity,
+          reference: "C-S1",
+          raisonSociale: "Site récent",
+          siret: "77777777700085",
+          parentCompanyId: group.id,
+          activatedAt: new Date(Date.now() - 5 * DAY_MS),
+        },
+        {
+          ...identity,
+          reference: "C-S2",
+          raisonSociale: "Site ancien",
+          siret: "77777777700093",
+          parentCompanyId: group.id,
+          activatedAt: new Date(Date.now() - 365 * DAY_MS),
+        },
+        {
+          ...identity,
+          reference: "C-S3",
+          raisonSociale: "Site en attente",
+          siret: "77777777700101",
+          parentCompanyId: group.id,
+          status: "pending",
+        },
+      ],
+    });
+
+    expect(await portfolio()).toMatchObject({
+      activeCompanies: 1,
+      activeSubAccounts: 2,
+      activatedLast30d: 0,
+      activatedSubAccountsLast30d: 1,
+    });
+  });
+
   it("classe chaque compte sur sa propre variation de CA", async () => {
     const up = await ctx.prisma.company.create({
       data: {
@@ -243,6 +300,13 @@ describe("l'état du portefeuille", () => {
     const view = await portfolio();
 
     expect(view.pulse).toEqual({ growing: 1, flat: 0, shrinking: 1 });
+
+    // Rattachés au même groupe, 30 pièces puis 20 : un seul client, en baisse.
+    await ctx.prisma.company.update({
+      where: { id: up.id },
+      data: { parentCompanyId: down.id },
+    });
+    expect((await portfolio()).pulse).toEqual({ growing: 0, flat: 0, shrinking: 1 });
   });
 
   it("compte les encaissements en échec, commande par commande", async () => {

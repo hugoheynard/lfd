@@ -22,6 +22,9 @@
           @if (row.secondaryName !== null) {
             <span data-invoice-legal-name>{{ row.secondaryName }}</span>
           }
+          @if (row.separate !== null) {
+            <span class="ci-muted" data-invoice-separate>{{ row.separate }}</span>
+          }
         </span>
       </ng-template>
       <ng-template foldCell="payment" let-row>

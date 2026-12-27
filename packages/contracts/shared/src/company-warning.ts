@@ -49,5 +49,12 @@ export const companyWarningSchema = z.object({
    * pas de date) : la carte se tait alors, plutôt que d'inventer un compteur.
    */
   since: z.string().nullable(),
+  /**
+   * Sur `mandat_absent` seulement : personne n'a encore choisi comment ce client
+   * règle son compte. Le geste est alors de choisir le moyen, pas de saisir un
+   * RIB — qui ne servira que si c'est le prélèvement. Absent : le moyen est
+   * choisi, ou le motif est un autre.
+   */
+  meansToChoose: z.literal(true).optional(),
 });
 export type CompanyWarning = z.infer<typeof companyWarningSchema>;

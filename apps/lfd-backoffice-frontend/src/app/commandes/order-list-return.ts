@@ -11,11 +11,17 @@
  */
 export const FROM_ORDER_LIST = 'fromOrderList';
 
-/** Vrai si cet état de navigation vient de la liste des commandes. */
-export function cameFromOrderList(state: unknown): boolean {
+/** La même clé, posée par Commercial › Relances. */
+export const FROM_REMINDERS = 'fromReminders';
+
+/** Le nom du retour par l'historique ; `null` : ouverte autrement, retour à la liste nue. */
+export function historyBackLabel(state: unknown): string | null {
+  if (cameFrom(state, FROM_ORDER_LIST)) return 'Toutes les commandes';
+  return cameFrom(state, FROM_REMINDERS) ? 'Relances' : null;
+}
+
+function cameFrom(state: unknown, key: string): boolean {
   return (
-    typeof state === 'object' &&
-    state !== null &&
-    (state as Record<string, unknown>)[FROM_ORDER_LIST] === true
+    typeof state === 'object' && state !== null && (state as Record<string, unknown>)[key] === true
   );
 }

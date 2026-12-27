@@ -22,6 +22,8 @@ export interface WarningInput {
    * virement chez toutes les entités : ni RIB ni mandat ne lui servent.
    */
   readonly collectsByTransfer: boolean;
+  /** Quelqu'un a choisi comment le payeur règle son compte, programmé compris. */
+  readonly meansChosen: boolean;
   /**
    * Il suit `billing` d'un principal : c'est le principal qui est facturé, et
    * lui qui porte le crédit, le mandat et le moyen d'encaissement.
@@ -110,7 +112,12 @@ export function companyWarnings(company: WarningInput, now: Date): readonly Comp
     !company.hasActiveMandate &&
     !company.collectsByTransfer
   ) {
-    found.push({ kind: "mandat_absent", since: null });
+    // Sans moyen choisi, ce n'est pas un RIB qui manque : c'est la décision.
+    found.push({
+      kind: "mandat_absent",
+      since: null,
+      ...(company.meansChosen ? {} : { meansToChoose: true as const }),
+    });
   }
 
   if (company.status === "pending") {

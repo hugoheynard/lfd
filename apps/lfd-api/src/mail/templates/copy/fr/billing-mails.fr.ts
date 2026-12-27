@@ -15,6 +15,7 @@ export const BILLING_MAILS_FR: BillingMailsCopy = {
     intro:
       "{seller} a émis la facture {number} adressée à {buyer}{period}, d'un montant de {total} TTC.",
     periodClause: " pour les commandes {period}",
+    separateOrderNote: "Cette facture concerne la commande {ref}, facturée à part.",
     attachedNote:
       "Elle est jointe à ce message au format PDF Factur-X : votre logiciel comptable peut en lire les données.",
     invoiceLabel: "Facture",

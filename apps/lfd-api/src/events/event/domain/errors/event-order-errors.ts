@@ -1,0 +1,57 @@
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../platform/shared/errors/app-error.js";
+
+export class InvalidEventOrderError extends DomainError {
+  constructor(readonly reason: string) {
+    super("events.order.invalid", `Commande de l'événement refusée : ${reason}`);
+  }
+}
+
+/** Les points et les adresses proposés sont ceux du client : il se choisit d'abord. */
+export class EventCustomerMissingError extends BusinessError {
+  constructor(readonly eventName: string) {
+    super(
+      "events.order.customer_missing",
+      `L'événement « ${eventName} » n'a pas encore de client : enregistrez le client et le ` +
+        "règlement, puis ajoutez ses commandes.",
+    );
+  }
+}
+
+/** Une commande se remet un des jours de l'événement. */
+export class EventOrderDayOutsideError extends BusinessError {
+  constructor(
+    readonly day: string,
+    readonly start: string,
+    readonly end: string,
+  ) {
+    super(
+      "events.order.day_outside",
+      `Le ${day} n'est pas un jour de l'événement (du ${start} au ${end}) : choisissez un de ses ` +
+        "jours, ou changez d'abord les dates de l'événement.",
+    );
+  }
+}
+
+export class EventOrderNotFoundError extends ResourceNotFoundError {
+  constructor(readonly orderId: string) {
+    super(
+      "events.order.not_found",
+      `Aucune commande « ${orderId} » en vigueur sur cet événement : elle a peut-être été retirée, rechargez la page.`,
+    );
+  }
+}
+
+/** Le point n'existe pas, est archivé, ou ne remet pas de commandes. */
+export class EventPickupPointNotFoundError extends ResourceNotFoundError {
+  constructor(readonly pickupAddressId: string) {
+    super(
+      "events.order.pickup_point_not_found",
+      "Ce point de retrait est introuvable ou ne remet plus de commandes : rechargez la page et " +
+        "choisissez-en un autre.",
+    );
+  }
+}

@@ -173,6 +173,8 @@ describe("SiteResupply — l'origine (R1d)", () => {
     // Lot R3a : le refus parle au fournil, et nomme son recours.
     expect(() => send([line("CRO", 1)], DEADLINE)).toThrow(BakehouseResupplyAfterStopError);
     expect(() => send([line("CRO", 1)], DEADLINE)).toThrow(/hors plan/u);
+    // L'heure est passée, le plan n'est pas arrêté : le message ne dit pas qu'il l'est.
+    expect(() => send([line("CRO", 1)], DEADLINE)).toThrow(/^L'heure du réassort .* est passée/u);
     expect(send([line("CRO", 1)], null).serviceDay).toBe("2026-01-03");
   });
 
@@ -211,6 +213,7 @@ describe("SiteResupply — le plan du fournil arrêté (lot R3a)", () => {
         planStopped: true,
       });
     expect(send).toThrow(BakehouseResupplyAfterStopError);
+    expect(send).toThrow(/^Le plan du .* est arrêté/u);
   });
 
   it("figé dans un plan arrêté, « pour demain » ne s'annule plus ; rouvert, si", () => {

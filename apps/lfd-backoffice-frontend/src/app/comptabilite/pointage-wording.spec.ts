@@ -133,3 +133,44 @@ describe('pointage-wording', () => {
     ]);
   });
 });
+
+describe('issueOutcomeFor — la facture habituelle et une commande à part', () => {
+  const separateOrder = { orderId: 'o9', orderNumber: 'CMD-9' };
+  const base = {
+    periodClosesAt: CLOSES_AT,
+    periodStartsAt: '2026-10-31T23:00:00.000Z',
+    periodLabel: 'du 1er au 29 novembre 2026',
+    alreadyInvoiced: 0,
+    unbillableOrders: 0,
+  };
+  const issued = { payerCompanyId: 'co_1', number: 'FA-1', issuedOn: '2026-11-29' };
+  const blocked = { payerCompanyId: 'co_1', message: 'SIREN manquant.' };
+  const done = { issued: true, text: 'Facture FA-1 émise.' };
+  const refused = { issued: false, text: 'SIREN manquant.' };
+
+  it('habituelle émise, à part bloquée : chaque ligne dit la sienne', () => {
+    const report: MonthlyInvoiceReportView = {
+      ...base,
+      issued: [issued],
+      blocked: [{ ...blocked, separateOrder }],
+    };
+    expect(issueOutcomeFor(report, 'co_1')).toEqual(done);
+    expect(issueOutcomeFor(report, 'co_1', 'o9')).toEqual(refused);
+  });
+
+  it('à part émise, habituelle bloquée : l’inverse', () => {
+    const report: MonthlyInvoiceReportView = {
+      ...base,
+      issued: [{ ...issued, separateOrder }],
+      blocked: [blocked],
+    };
+    expect(issueOutcomeFor(report, 'co_1')).toEqual(refused);
+    expect(issueOutcomeFor(report, 'co_1', 'o9')).toEqual(done);
+  });
+
+  it('absente du rapport : aucune facture émise, même si l’autre est partie', () => {
+    const report: MonthlyInvoiceReportView = { ...base, issued: [issued], blocked: [] };
+    expect(issueOutcomeFor(report, 'co_1', 'o9')).toMatchObject({ issued: false });
+    expect(issueOutcomeFor(report, 'co_1', 'o9').text).toContain('Aucune facture');
+  });
+});

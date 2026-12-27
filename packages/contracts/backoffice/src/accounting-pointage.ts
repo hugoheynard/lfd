@@ -1,3 +1,4 @@
+import type { SeparateOrderView } from "./invoice-separation.js";
 import { z } from "zod";
 
 import type { AdjustmentDraftGesture } from "@lfd/contracts";
@@ -131,6 +132,8 @@ export interface PointageClosureGroupView {
   readonly mandateReference: string | null;
   /** Le numéro d'engagement du groupe (organisme public) ; `null` : aucun. */
   readonly budgetCommitmentNumber: string | null;
+  /** La commande que cette facture porte à part ; absent : la facture habituelle du client. */
+  readonly separateOrder?: SeparateOrderView;
   /** ISO — le début de la période du payeur close ici. */
   readonly periodStartsAt: string;
   /**

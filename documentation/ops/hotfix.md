@@ -1,7 +1,8 @@
 # Hotfix — corriger la production sans attendre la CI
 
 🟦 **Sur `dev` au 2026-12-26, jamais joué en production.** La commande et le
-blocage n'existent sur `main` qu'après la prochaine promotion.
+blocage n'existent sur `main` qu'après la prochaine promotion ; d'ici là, voir
+[« Tant que la commande n'est pas promue »](#tant-que-la-commande-nest-pas-promue).
 
 ## En deux mots
 
@@ -17,6 +18,17 @@ flowchart LR
     T -->|"bloque"| M["promotion dev vers main"]
     R["reprise dans dev, avec un test"] -->|"débloque"| M
 ```
+
+## Ce qu'on gagne, ce qu'on perd
+
+La CI de `dev` prend souvent une vingtaine de minutes. Sans elle, un front est en
+ligne en 2 minutes environ, l'API en 10 (mesuré sur les déploiements du
+2026-12-25).
+
+**Aucun test ni aucune porte ne tourne.** Il reste le typecheck et le build pour
+les fronts, le typecheck pour la passerelle, la construction de l'image pour
+l'API, puis le contrôle que la nouvelle version répond, **après** la mise en
+ligne.
 
 ## Les gestes
 
@@ -63,8 +75,12 @@ correction : cela reste au relecteur.
 
 ## Les cas particuliers
 
-- **Le déploiement échoue** : la commande donne la ligne pour le relancer et,
-  si rien n'est arrivé en production, celle qui retire le tag. Retirer le tag
+- **Le déploiement échoue** : les applications suivantes ne partent pas, et
+  `hotfix deploy` ne se rejoue pas (le sujet est « déjà parti »). Relancer
+  l'application tombée avec la ligne affichée, attendre qu'elle soit verte, puis
+  lancer de même chacune des suivantes :
+  `gh workflow run <workflow> --ref hotfix-prod/<sujet>`. La commande donne
+  aussi, si rien n'est arrivé en production, la ligne qui retire le tag. Retirer le tag
   d'un hotfix **en ligne** lève le blocage, et la promotion suivante efface le
   correctif.
 - **Relancer un déploiement tant qu'un hotfix est ouvert** (une variable
@@ -72,6 +88,28 @@ correction : cela reste au relecteur.
   `--ref hotfix-prod/<sujet>`.
 - **La carte** (`deploy_lfd_route_planner`) et l'aperçu des textes sont hors du
   dispositif : ni cible, ni blocage.
+
+## Tant que la commande n'est pas promue
+
+Une branche partie de `main` ne porte pas encore `pnpm tool hotfix`. Le geste se
+fait à la main, l'API avant les fronts :
+
+```bash
+git fetch origin && git switch -c hotfix/panier-vide origin/main
+```
+
+Corriger, committer, puis :
+
+```bash
+git push --no-verify -u origin hotfix/panier-vide
+```
+
+```bash
+gh workflow run deploy_lfc_boutique.yml --ref hotfix/panier-vide
+```
+
+⚠️ Rien n'oblige alors à reprendre le sujet, et rien ne refuse une migration : la
+promotion suivante efface le correctif s'il n'est pas dans `dev`.
 
 ## Comment c'est tenu
 

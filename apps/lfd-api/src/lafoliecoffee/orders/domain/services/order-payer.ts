@@ -37,6 +37,24 @@ export function orderPayerOf(standing: OrderPayerStanding | null): string | null
 }
 
 /**
+ * Le même payeur pour une lecture d'affichage : `null` aussi quand la passation
+ * refuserait la société ({@link orderPayerOf}).
+ */
+export function orderPayerOrNull(standing: OrderPayerStanding | null): string | null {
+  try {
+    return orderPayerOf(standing);
+  } catch (error) {
+    if (
+      error instanceof GroupAccountOrderRefusedError ||
+      error instanceof OrderPayerNotActiveError
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
  * **Le payeur décidé est-il un de nos restaurants ?** — sur la même lecture
  * que {@link orderPayerOf}, à appeler après lui : le principal suivi en
  * `billing`, sinon la société elle-même. Sans société, personne.

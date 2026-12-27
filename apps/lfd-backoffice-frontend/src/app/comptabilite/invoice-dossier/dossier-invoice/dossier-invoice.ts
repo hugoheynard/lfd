@@ -18,6 +18,8 @@ import {
 } from '../../invoice-dossier-format';
 import { quantityLabel } from '../../issued-invoice-format';
 
+let nextId = 0;
+
 /**
  * **La facture, calculée en une fois** (plan, § 3.1) : une ligne par produit
  * et par prix, les remises par nature, la livraison par mode, la surtaxe ;
@@ -42,6 +44,11 @@ import { quantityLabel } from '../../issued-invoice-format';
 })
 export class DossierInvoice {
   readonly invoice = input.required<InvoiceDossierInvoiceView>();
+  /** Le nom de la facture, quand l'écran en montre plusieurs. */
+  readonly title = input('La facture');
+
+  /** Propre à chaque instance : un dossier peut montrer plusieurs factures. */
+  protected readonly ids = `dossier-invoice-${String(nextId++)}`;
 
   protected readonly columns: readonly FoldTableColumn[] = [
     { key: 'label', label: 'Produit' },

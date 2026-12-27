@@ -6,6 +6,11 @@
 > Ce plan garde l'écran Réglages › Commandes, ses droits et l'historique des
 > décisions ; O2 / Q9 restent ouverts.
 
+> 📁 **2026-12-26** : l'écran « Ouverture du e-commerce » est devenu l'onglet
+> « Ouverture » de « Qui commande », décrit au présent dans
+> [`qui-commande.md`](qui-commande.md). Les adresses et la page
+> `OrderOpeningPage` citées plus bas sont celles d'avant.
+
 **Statut** : 🔨 O0, O1a, O1b et O1c **bâtis le 2026-10-13, non commités**
 (§4) ; O3 **bâti le 2026-10-14, non commité** (§8.2) ; O2 reste à trancher. Écrit le 2026-10-13, contredit par
 `vitruve` le même jour (§7), **Q1, Q3, Q4, Q5 et la carte B2C tranchées par
@@ -249,7 +254,7 @@ Trois blocs, dans cet ordre :
    n'est qu'un **affichage** : rien de l'échelle ne se lit ni ne s'édite
    depuis le commerce (vitruve, mineur).
 
-**JSDoc des trois pages** (vitruve, mineur) : `order-opening-page.ts`,
+**JSDoc des trois pages** (vitruve, mineur) : la page de l’ouverture,
 `customer-cancellation-page.ts` et `cutoffs-section.ts` écrivent
 qu'enregistrer exige `b2b_settings:write` (vérifié le 2026-10-13) ; chacune
 est corrigée dans O1b avec le droit qu'elle suit désormais.

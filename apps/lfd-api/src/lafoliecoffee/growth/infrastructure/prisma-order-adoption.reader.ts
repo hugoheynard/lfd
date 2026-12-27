@@ -12,10 +12,11 @@ import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.
 import { REVENUE_PAYMENT_STATUSES } from "../domain/revenue-scope.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
 
-const BY_TEAM = Prisma.sql`"o"."placed_by_staff_id" IS NOT NULL`;
+/** Saisie par l'équipe. */
+export const ADOPTION_BY_TEAM = Prisma.sql`"o"."placed_by_staff_id" IS NOT NULL`;
 
 /** La saisie humaine l'emporte sur la provenance, comme dans `orderOriginOf`. */
-const AUTOMATIC = Prisma.sql`("o"."placed_by_staff_id" IS NULL
+export const ADOPTION_AUTOMATIC = Prisma.sql`("o"."placed_by_staff_id" IS NULL
   AND ("o"."from_subscription_id" IS NOT NULL OR "o"."from_planned_column_id" IS NOT NULL))`;
 
 /**
@@ -29,17 +30,18 @@ const HORIZON = Prisma.sql`CASE
   ELSE 'in_advance' END`;
 
 const COUNTS = Prisma.sql`COUNT(*)::int AS "orders",
-        (COUNT(*) FILTER (WHERE ${BY_TEAM}))::int AS "teamOrders",
-        (COUNT(*) FILTER (WHERE NOT (${BY_TEAM}) AND NOT ${AUTOMATIC}))::int AS "clientOrders",
-        (COUNT(*) FILTER (WHERE ${AUTOMATIC}))::int AS "automaticOrders"`;
+        (COUNT(*) FILTER (WHERE ${ADOPTION_BY_TEAM}))::int AS "teamOrders",
+        (COUNT(*) FILTER (WHERE NOT (${ADOPTION_BY_TEAM}) AND NOT ${ADOPTION_AUTOMATIC}))::int AS "clientOrders",
+        (COUNT(*) FILTER (WHERE ${ADOPTION_AUTOMATIC}))::int AS "automaticOrders"`;
 
 /** Le périmètre, écrit une fois : les chiffres, l'évolution et les comptes parlent des mêmes commandes. */
-const COUNTED = Prisma.sql`"o"."status"::text IN (${Prisma.join([...ADOPTION_ORDER_STATUSES])})
+export const ADOPTION_COUNTED = Prisma.sql`"o"."status"::text IN (${Prisma.join([...ADOPTION_ORDER_STATUSES])})
         AND "o"."payment_status"::text IN (${Prisma.join([...REVENUE_PAYMENT_STATUSES])})
         AND "o"."supply"::text <> 'after_the_fact'
         AND "o"."offer_nature" IS NULL`;
 
-function within(span: DaySpan): Prisma.Sql {
+/** Les jours de passation à Paris de `span` ; la borne brute, plus large d'un jour, garde l'index. */
+export function placedWithin(span: DaySpan): Prisma.Sql {
   return Prisma.sql`"o"."created_at" >= ${span.from}::date - 1
         AND "o"."created_at" < ${span.to}::date + 2
         AND ${LOCAL_PLACED_AT}::date BETWEEN ${span.from}::date AND ${span.to}::date`;
@@ -69,7 +71,7 @@ export class PrismaOrderAdoptionReader extends OrderAdoptionReader {
         AND "o"."created_at" < ${current.to}::date + 2
         AND (${LOCAL_PLACED_AT}::date BETWEEN ${current.from}::date AND ${current.to}::date
           OR ${LOCAL_PLACED_AT}::date BETWEEN ${previous.from}::date AND ${previous.to}::date)
-        AND ${COUNTED}
+        AND ${ADOPTION_COUNTED}
       GROUP BY 1, 2
       ORDER BY 1, 2`);
   }
@@ -81,7 +83,7 @@ export class PrismaOrderAdoptionReader extends OrderAdoptionReader {
         ${HORIZON} AS "horizon",
         ${COUNTS}
       FROM "orders" "o"
-      WHERE ${within(span)} AND ${COUNTED}
+      WHERE ${placedWithin(span)} AND ${ADOPTION_COUNTED}
       GROUP BY 1, 2
       ORDER BY 1, 2`);
   }
@@ -106,11 +108,11 @@ export class PrismaOrderAdoptionReader extends OrderAdoptionReader {
               THEN btrim("u"."first_name" || ' ' || "u"."last_name")
               ELSE COALESCE(NULLIF(btrim("c"."enseigne"), ''), "c"."raison_sociale") END) AS "name",
             COUNT(*)::int AS "orders",
-            (COUNT(*) FILTER (WHERE ${BY_TEAM}))::int AS "teamOrders"
+            (COUNT(*) FILTER (WHERE ${ADOPTION_BY_TEAM}))::int AS "teamOrders"
           FROM "orders" "o"
           LEFT JOIN "companies" "c" ON "c"."id" = "o"."company_id"
           JOIN "users" "u" ON "u"."id" = "o"."placed_by_user_id"
-          WHERE ${within(span)} AND ${COUNTED}
+          WHERE ${placedWithin(span)} AND ${ADOPTION_COUNTED}
           GROUP BY 1, 2, 3
         ) "tallied"
         WHERE "teamOrders" > 0

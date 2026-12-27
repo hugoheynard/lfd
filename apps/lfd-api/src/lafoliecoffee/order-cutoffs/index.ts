@@ -40,5 +40,6 @@ export {
 export type {
   DeadlineFacts,
   DeadlineLine,
+  GeneralRuleStance,
   ItemLimitFloor,
 } from "./domain/deadline/judge-order-deadline.js";

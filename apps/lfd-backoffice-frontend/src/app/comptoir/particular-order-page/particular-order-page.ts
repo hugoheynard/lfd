@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
-import type { CatalogItemView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
+import type {
+  CatalogItemView,
+  DeliveryAvailabilityView,
+  FulfillmentWindow,
+  PickupAddressView,
+} from '@lfd/contracts';
 import type {
   CounterParticularCard,
   CounterParticularPlacedOrderResponse,
@@ -22,6 +27,7 @@ import {
 import { tap } from 'rxjs';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryAvailabilityService } from '../../b2b/reglages/delivery-availability.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
@@ -43,6 +49,7 @@ import { OfferedParticularOrdersService } from '../offered-particular-orders.ser
 import { ParticularCart } from '../particular-cart/particular-cart';
 import {
   offerChoiceOf,
+  offerDeliveryClosedReasonOf,
   particularEstimateBodyOf,
   ParticularOfferDraft,
   type ParticularEstimateBody,
@@ -117,6 +124,7 @@ export class ParticularOrderPage {
   private readonly permissions = inject(PermissionsStore);
   private readonly catalogService = inject(AdminCatalogService);
   private readonly pickupsService = inject(PickupAddressesService);
+  private readonly availabilityApi = inject(DeliveryAvailabilityService);
   private readonly router = inject(Router);
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
   readonly retour = input<string>();
@@ -130,6 +138,11 @@ export class ParticularOrderPage {
     this.permissions.can('b2b_offer_order:write') ? this.offerDraft : null,
   );
   private readonly offerDraft = new ParticularOfferDraft();
+  /** Le réglage général de la livraison ; `null` tant qu'il n'est pas lu. */
+  private readonly deliveryAvailability = signal<DeliveryAvailabilityView | null>(null);
+  protected readonly deliveryClosedReason = computed(() =>
+    offerDeliveryClosedReasonOf(this.deliveryAvailability()),
+  );
   /** Le mode de règlement : à la caisse au retrait par défaut. */
   protected readonly settlementDraft = new ParticularSettlementDraft();
   protected readonly contactLineOf = contactLineOf;
@@ -209,6 +222,7 @@ export class ParticularOrderPage {
         this.catalogService.list(),
         this.api.shelfPrices(),
         this.pickupsService.list(),
+        this.loadDeliveryAvailability(),
       ]);
       const open = particularPickupsOf(points);
       this.catalogue.set(particularShelfOf(catalogue, prices));
@@ -221,6 +235,22 @@ export class ParticularOrderPage {
       this.state.set('ready');
     } catch {
       this.state.set('error');
+    }
+  }
+
+  /**
+   * Le réglage de la livraison, par la route publique : le comptoir n'a pas le
+   * droit de lire les réglages. Il ne sert qu'à offrir : sans ce droit, rien
+   * n'est lu, et un échec n'empêche pas la saisie.
+   */
+  private async loadDeliveryAvailability(): Promise<void> {
+    if (this.offer() === null) {
+      return;
+    }
+    try {
+      this.deliveryAvailability.set(await this.availabilityApi.readPublic());
+    } catch {
+      this.deliveryAvailability.set(null);
     }
   }
 
@@ -319,5 +349,7 @@ export class ParticularOrderPage {
     this.window.set(null);
     this.note.set('');
     this.requestedDate.set(tomorrowIso());
+    // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
+    void this.loadDeliveryAvailability();
   }
 }

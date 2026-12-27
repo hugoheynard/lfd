@@ -113,6 +113,11 @@ pas l'avertissement. Le moyen se lit par lot avec la règle de la
 comptabilité (`transfer-payers.projection.ts`, `collectionMeansAt`) ; une
 entité où rien n'a changé le prélève, d'où ce choix prudent.
 
+Tant que **personne n'a choisi le moyen**, `mandat_absent` porte
+`meansToChoose: true` : la fiche et la galerie disent alors « Moyen de paiement
+à choisir », et ne réclament ni RIB ni mandat, qui ne servent qu'au
+prélèvement. La ligne de la fiche ouvre le panneau du premier choix.
+
 Un **site facturé chez son principal** (suivi `billing` ouvert) ne reçoit
 jamais `mandat_absent` : le principal est le payeur, il porte crédit, mandat
 et moyen, et c'est sur sa propre ligne que le manque apparaît — une fois,

@@ -70,6 +70,12 @@ export interface InvoiceableOrder {
    */
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /**
+   * La commande dont la facture à part porte celle-ci — elle-même, ou son
+   * origine ; absente : la facture habituelle du client. Elle entre dans la
+   * clé de la facture (`separate-invoices.ts`).
+   */
+  readonly separateOrderId?: string;
+  /**
    * La référence de commande donnée par le client ; absente quand le bon n'en
    * porte pas. Relue sous le verrou du groupe (§ 5) : c'est la valeur relue
    * que la facture fige. Elle n'entre dans aucune clé.
@@ -102,8 +108,8 @@ export interface PayerOrders {
 
 /**
  * **UNE facture du mois** : un payeur légal, un mandat effectif (ou aucun),
- * un engagement budgétaire (ou aucun, P2), et les bons qui tombent dessus
- * (E4b, option b).
+ * un engagement budgétaire (ou aucun, P2), une commande à part (ou aucune),
+ * et les bons qui tombent dessus (E4b, option b).
  */
 export interface PayerInvoicePlan {
   readonly payerId: string;
@@ -117,6 +123,8 @@ export interface PayerInvoicePlan {
   readonly mandate: CollectionMandate | null;
   /** L'engagement de tous ses bons (P2) ; `null` : aucun. */
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  /** La commande que cette facture porte à part ; absente : la facture habituelle. */
+  readonly separateOrderId?: string;
   /** Les bons à facturer, dans l'ordre reçu (date de passation). */
   readonly billable: readonly InvoiceableOrder[];
   /** Les bons qu'on ne sait pas facturer : signalés, laissés hors de la facture. */
@@ -150,10 +158,37 @@ export type MandateContext = Pick<
 /**
  * La clé d'une facture dans sa période (clôture) : le payeur, le mandat
  * effectif (`null` = aucun), le numéro d'engagement et le code service (P2,
- * E4′ — `null` = aucun). C'est elle qui dit « déjà facturé ». Un payeur privé
- * n'a jamais d'engagement : il garde le découpage par (payeur, mandat).
+ * E4′ — `null` = aucun), la commande facturée à part (`undefined` = aucune).
+ * C'est elle qui dit « déjà facturé ». Un payeur privé n'a jamais d'engagement :
+ * il garde le découpage par (payeur, mandat).
  */
 export function invoiceGroupKey(
+  payerId: string,
+  mandateId: string | null,
+  commitment: InvoiceBudgetCommitment | null,
+  separateOrderId?: string,
+): string {
+  const usual = usualInvoiceKey(payerId, mandateId, commitment);
+  // Un objet, là où l'engagement est un tableau : les deux ne se confondent pas.
+  return separateOrderId === undefined ? usual : `${usual}|${JSON.stringify({ separateOrderId })}`;
+}
+
+/** La clé d'un groupe déjà fait — ou d'une issue qui en porte les mêmes éléments. */
+export function invoiceKeyOf(
+  group: Pick<PayerInvoicePlan, "payerId" | "budgetCommitment" | "separateOrderId"> & {
+    readonly mandate: Pick<CollectionMandate, "mandateId"> | null;
+  },
+): string {
+  return invoiceGroupKey(
+    group.payerId,
+    group.mandate?.mandateId ?? null,
+    group.budgetCommitment,
+    group.separateOrderId,
+  );
+}
+
+/** La clé de la facture habituelle : le payeur, le mandat, l'engagement. */
+function usualInvoiceKey(
   payerId: string,
   mandateId: string | null,
   commitment: InvoiceBudgetCommitment | null,
@@ -212,11 +247,7 @@ export function planMonthlyInvoices(
   const skipped = new Set<string>();
   for (const payer of payers) {
     for (const group of byInvoiceKey(payer, context)) {
-      const key = invoiceGroupKey(
-        group.payerId,
-        group.mandate?.mandateId ?? null,
-        group.budgetCommitment,
-      );
+      const key = invoiceKeyOf(group);
       if (alreadyInvoiced.has(key)) {
         skipped.add(key);
       } else {
@@ -228,8 +259,8 @@ export function planMonthlyInvoices(
 }
 
 /**
- * Les bons d'un payeur rangés par mandat effectif et par engagement (P2),
- * dans l'ordre du premier bon. Au virement, `effectiveMandateOf` rend `null`
+ * Les bons d'un payeur rangés par mandat effectif, par engagement (P2) et par
+ * commande à part, dans l'ordre du premier bon. Au virement, `effectiveMandateOf` rend `null`
  * pour tous ; sans engagement (tout payeur privé), un seul groupe par mandat.
  */
 function byInvoiceKey(payer: PayerOrders, context: MandateContext): readonly PayerInvoicePlan[] {
@@ -238,15 +269,27 @@ function byInvoiceKey(payer: PayerOrders, context: MandateContext): readonly Pay
     {
       mandate: CollectionMandate | null;
       budgetCommitment: InvoiceBudgetCommitment | null;
+      separateOrderId?: string;
       billable: InvoiceableOrder[];
       unbillable: InvoiceableOrder[];
     }
   >();
   for (const order of payer.orders) {
     const mandate = effectiveMandateOf(order, context);
-    const { budgetCommitment } = order;
-    const key = invoiceGroupKey(payer.payerId, mandate?.mandateId ?? null, budgetCommitment);
-    const group = groups.get(key) ?? { mandate, budgetCommitment, billable: [], unbillable: [] };
+    const { budgetCommitment, separateOrderId } = order;
+    const key = invoiceGroupKey(
+      payer.payerId,
+      mandate?.mandateId ?? null,
+      budgetCommitment,
+      separateOrderId,
+    );
+    const group = groups.get(key) ?? {
+      mandate,
+      budgetCommitment,
+      ...(separateOrderId === undefined ? {} : { separateOrderId }),
+      billable: [],
+      unbillable: [],
+    };
     const held = order.settlement === "awaiting_remainder";
     (!held && isBillable(order.frozen) ? group.billable : group.unbillable).push(order);
     groups.set(key, group);

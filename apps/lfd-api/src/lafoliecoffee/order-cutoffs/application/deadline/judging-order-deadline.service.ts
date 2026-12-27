@@ -60,6 +60,7 @@ export class JudgingOrderDeadline extends OrderDeadline {
       waiver,
       exceedItemLimits: question.asker.exceedItemLimits,
       itemLimitFloor: question.asker.itemLimitFloor,
+      generalRule: question.asker.generalRule,
     });
     if (verdict.kind !== "grace" || verdict.waiver === null) {
       return verdict;

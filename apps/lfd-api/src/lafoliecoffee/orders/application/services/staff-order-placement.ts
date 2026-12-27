@@ -35,6 +35,7 @@ import { paymentUrlFor } from "../../domain/services/payment-link.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
 import type { PlaceOrderForCustomerResult } from "../commands/place-order-for-customer.command.js";
 import { commitOrderBudget } from "./order-budget-commitment.js";
+import { takeInvoiceSeparation } from "./order-invoice-separation.js";
 import { takeExternalOrderNumber } from "./order-external-order-number.js";
 import { orderCardLabel, orderCardPayer } from "./order-card-label.js";
 import { ORDER_CARD_SUBJECT_TYPE, orderCardSubject, orderCardTag } from "./order-card-subject.js";
@@ -87,11 +88,16 @@ export interface StaffPlacementRequest {
   /** Son droit `b2b_counter_accounts:write` : régler au compte d'un compte du comptoir. */
   readonly chargesCounterAccounts?: boolean;
   /**
-   * La référence de commande reprise de la commande d'origine (§ 2 — le
-   * reliquat transformé), sans rejuger le réglage. Absente : la saisie
+   * Ce qui est repris de la commande d'origine (§ 2 — le reliquat
+   * transformé) : sa référence de commande, sans rejuger le réglage, et sa
+   * facture à part. Absent : la saisie
    * ordinaire, dont la référence se juge contre le réglage (§ 2).
    */
-  readonly inherited?: { readonly externalOrderNumber: ExternalOrderNumber | null };
+  readonly inherited?: {
+    readonly externalOrderNumber: ExternalOrderNumber | null;
+    /** La commande dont la facture à part porte l'origine ; absente : la facture habituelle. */
+    readonly separateInvoiceOrderId?: string;
+  };
   /**
    * La commande planifiée manquée que la saisie reprend
    * (`plan-reprise-commande-sans-creneau.md`, § 3.3) : sa provenance, et la
@@ -134,7 +140,7 @@ interface DeadlineDebts {
  * total vu, sur le chemin qu'on teste le moins.
  *
  * Dans l'ordre : la composition ({@link prepareStaffOrder}), le motif d'une
- * limite passée, l'engagement budgétaire, le total vu, le règlement (le lien
+ * limite passée, l'engagement budgétaire, la facture à part, le total vu, le règlement (le lien
  * part au prestataire HORS transaction), puis la transaction — la journée
  * tenue, la commande, la dérogation consommée, les limites consignées, la
  * carte rattachée, les faits, la clé scellée — et le fait de domaine.
@@ -178,7 +184,13 @@ export class StaffOrderPlacement {
       );
     } else {
       order.inheritExternalOrderNumber(request.inherited.externalOrderNumber);
+      order.inheritSeparateInvoice(
+        request.inherited.separateInvoiceOrderId ?? null,
+        payload.settlement === "account",
+      );
     }
+    // « Facturer à part » : ses refus précèdent le règlement et le lien.
+    await takeInvoiceSeparation(order, payload, this.ports.commitments);
     // Le total que l'estimation a montré, avant le règlement (T2) : un refus ici
     // précède celui du compte sans crédit et ne crée aucun lien.
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);

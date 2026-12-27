@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { MyIssuedInvoicesView } from '@lfd/shop-contracts';
+import type { MyIssuedInvoiceView, MyIssuedInvoicesView } from '@lfd/shop-contracts';
 import { FoldDataTableComponent, FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
 import { afterEach, vi } from 'vitest';
 
@@ -19,7 +19,13 @@ import {
   TOMMEUSES,
 } from '../../mon-compte/account.fixture';
 import { InvoiceDialog } from '../invoice-dialog/invoice-dialog';
-import { AUGUST_REJECTED, CREDIT_NOTE, OCTOBER_CARD_OVERDUE, SEPTEMBER } from '../invoice.fixture';
+import {
+  AUGUST_REJECTED,
+  CREDIT_NOTE,
+  OCTOBER_CARD_OVERDUE,
+  SEPTEMBER,
+  SEPTEMBER_SEPARATE,
+} from '../invoice.fixture';
 import { InvoicesPage } from './invoices-page';
 
 const COPY = FR.account.invoices;
@@ -217,6 +223,25 @@ describe('InvoicesPage', () => {
 
     el.querySelector<HTMLButtonElement>('[data-open="inv_card"]')?.click();
     expect(openedPanel()?.data).toMatchObject({ payByCardUrl: 'https://pay.example/p/inv_card' });
+  });
+
+  it('une facture à part dit sa commande sous le numéro, dans sa case et dans le dialogue', async () => {
+    answer = () => Promise.resolve({ ...VIEW, invoices: [SEPTEMBER_SEPARATE, SEPTEMBER] });
+    vi.stubGlobal('matchMedia', matchMediaAt(false));
+    const el = await render();
+
+    expect(text(el, '[data-separate-order="inv_part"]')).toBe('Commande CMD-12, facturée à part');
+    expect(el.querySelectorAll('[data-separate-order]')).toHaveLength(1);
+    const table = fixture.debugElement.query(By.directive(FoldDataTableComponent))
+      .componentInstance as FoldDataTableComponent<MyIssuedInvoiceView>;
+    const labelOf = table.selectionLabel();
+    expect(labelOf?.(SEPTEMBER_SEPARATE)).toBe(
+      'Sélectionner FA-LFD-2026-000008 — Commande CMD-12, facturée à part',
+    );
+    expect(labelOf?.(SEPTEMBER)).toBe('Sélectionner FA-LFD-2026-000007');
+
+    el.querySelector<HTMLButtonElement>('[data-open="inv_part"]')?.click();
+    expect(openedPanel()?.data).toMatchObject({ separateOrderNumber: 'CMD-12' });
   });
 
   it('télécharge tout l’affiché en un zip nommé par le serveur', async () => {

@@ -43,7 +43,36 @@ export interface ProductionSettingsView {
    * TYPE pour les fixtures ; le serveur l'émet toujours.
    */
   readonly dossierCopies?: ProductionDossierCopyCounts;
+  /**
+   * Qui arrête le plan. Absent (serveur d'avant le réglage) vaut
+   * `automatic`.
+   */
+  readonly planArrest?: ProductionPlanArrestView;
 }
+
+/** Le secours nomme son jour : la veille de la journée servie, ou le jour même. */
+export const PLAN_ARREST_FALLBACK_DAYS_BEFORE = [1, 0] as const;
+export type PlanArrestFallbackDaysBefore = (typeof PLAN_ARREST_FALLBACK_DAYS_BEFORE)[number];
+
+/**
+ * **L'arrêt de secours** du mode manuel : `daysBefore` jours avant la journée
+ * servie (`1` la veille, `0` le jour même), à `time` (`HH:MM`, Paris). Il ne
+ * sonne jamais avant l'heure d'arrêt du plan : la plus tardive l'emporte.
+ */
+export interface ProductionPlanArrestFallback {
+  readonly daysBefore: PlanArrestFallbackDaysBefore;
+  readonly time: string;
+}
+
+/**
+ * **Qui arrête le plan** (`documentation/fournil/arret-du-plan.md`) :
+ * `automatic`, il s'arrête seul à l'heure limite ; `manual`, une personne
+ * l'arrête, et le secours le fait à sa place si elle oublie. Le mode manuel
+ * sans secours n'existe pas dans le type.
+ */
+export type ProductionPlanArrestView =
+  | { readonly mode: "automatic" }
+  | { readonly mode: "manual"; readonly fallback: ProductionPlanArrestFallback };
 
 /** Le plafond d'exemplaires d'une partie du dossier. */
 export const MAX_DOSSIER_COPIES = 5;
@@ -322,6 +351,23 @@ export const productionTranchesPayloadSchema = z
   })
   .strict();
 export type ProductionTranchesPayload = z.infer<typeof productionTranchesPayloadSchema>;
+
+/** `PUT /admin/production/settings/plan-arrest` : le manuel exige son secours. */
+export const productionPlanArrestPayloadSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("automatic") }).strict(),
+  z
+    .object({
+      mode: z.literal("manual"),
+      fallback: z
+        .object({
+          daysBefore: z.union([z.literal(1), z.literal(0)]),
+          time: payloadClockTime(),
+        })
+        .strict(),
+    })
+    .strict(),
+]);
+export type ProductionPlanArrestPayload = z.infer<typeof productionPlanArrestPayloadSchema>;
 
 const copyCount = z
   .number()

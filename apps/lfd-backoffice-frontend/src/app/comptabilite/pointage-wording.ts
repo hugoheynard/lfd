@@ -182,21 +182,30 @@ export function holdSentence(hold: PointageHoldView): string {
   );
 }
 
-/** Ce que le bouton « Émettre » a fait pour CE client, dans le passage de toute la clôture. */
+/** Ce que le bouton « Émettre » a fait pour CETTE facture, dans le passage de toute la clôture. */
 export interface IssueOutcome {
   readonly issued: boolean;
   readonly text: string;
 }
 
 /**
- * La réponse de l'émission, lue pour un client : la route émet la clôture
- * entière, et rend ce qu'elle a fait de chaque payeur.
+ * La réponse de l'émission, lue pour une facture : la route émet la clôture
+ * entière, et un client peut y avoir sa facture habituelle et des commandes à
+ * part. Le succès de l'une ne dit rien de l'autre.
+ *
+ * @param separateOrderId la commande facturée à part ; absente : la facture habituelle.
  */
 export function issueOutcomeFor(
   report: MonthlyInvoiceReportView,
   payerCompanyId: string,
+  separateOrderId?: string,
 ): IssueOutcome {
-  const issued = report.issued.filter((invoice) => invoice.payerCompanyId === payerCompanyId);
+  const isThisInvoice = (entry: {
+    readonly payerCompanyId: string;
+    readonly separateOrder?: { readonly orderId: string };
+  }): boolean =>
+    entry.payerCompanyId === payerCompanyId && entry.separateOrder?.orderId === separateOrderId;
+  const issued = report.issued.filter(isThisInvoice);
   if (issued.length > 0) {
     const numbers = issued.map((invoice) => invoice.number).join(', ');
     return {
@@ -204,7 +213,7 @@ export function issueOutcomeFor(
       text: issued.length > 1 ? `Factures ${numbers} émises.` : `Facture ${numbers} émise.`,
     };
   }
-  const blocked = report.blocked.find((refusal) => refusal.payerCompanyId === payerCompanyId);
+  const blocked = report.blocked.find(isThisInvoice);
   if (blocked !== undefined) {
     return { issued: false, text: blocked.message };
   }

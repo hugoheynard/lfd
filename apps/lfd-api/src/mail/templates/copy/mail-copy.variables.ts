@@ -76,6 +76,7 @@ const DECLARED_VARIABLES = {
     subject: ["title", "seller"],
     intro: ["seller", "number", "buyer", "period", "total"],
     periodClause: ["period"],
+    separateOrderNote: ["ref"],
     bankTransfer: ["due", "number"],
     publicDue: ["days"],
     publicBankTransfer: ["number"],

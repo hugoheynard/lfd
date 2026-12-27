@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { DeliveryAvailabilityView } from '@lfd/contracts';
+import type { DeliveryAvailabilityView, OrderQuoteCutoffView } from '@lfd/contracts';
 import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -305,6 +305,37 @@ describe('PanierCommande — l’estimation (lot P2)', () => {
       'Reste en vitrine',
     );
     expect(validate(host)).toBeDefined();
+  });
+
+  describe('l’heure limite passée, le plan pas encore arrêté', () => {
+    const CUTOFF: OrderQuoteCutoffView = {
+      status: 'open',
+      until: null,
+      exceeded: [],
+      closedByItemLimit: [],
+    };
+    const awaiting = { ...ESTIMATE, cutoff: { ...CUTOFF, awaitingPlanArrest: true as const } };
+    const noteOf = (host: HTMLElement): string =>
+      squash(host.querySelector('[data-plan-arrest-note]')?.textContent);
+
+    it('au compte, dit que la commande entre au plan', () => {
+      const host = mount2({ estimate: awaiting, draft: draftSettled('account') });
+      expect(noteOf(host)).toContain('entre au plan du fournil tant qu’il n’est pas arrêté');
+      expect(noteOf(host)).not.toContain('lien de paiement');
+    });
+
+    it('au lien, dit aussi qu’il sera annulé s’il n’est pas réglé à l’arrêt', () => {
+      const host = mount2({ estimate: awaiting, draft: draftSettled('link') });
+      expect(noteOf(host)).toContain('annulé s’il n’est pas réglé à l’arrêt du plan');
+    });
+
+    it('sans ce signal du serveur, ne dit rien', () => {
+      const host = mount2({
+        estimate: { ...ESTIMATE, cutoff: CUTOFF },
+        draft: draftSettled('link'),
+      });
+      expect(noteOf(host)).toBe('');
+    });
   });
 
   /** Plan total vu, T3 (Hugo, 2026-11-03) : pas de validation sur une estimation en vol. */
@@ -684,5 +715,44 @@ describe('PanierCommande — la commande sur stock et le lien', () => {
         '[data-shelf-link-hold]',
       ),
     ).toBeNull();
+  });
+});
+
+describe('PanierCommande — « Facturer cette commande à part »', () => {
+  const box = (host: HTMLElement): HTMLInputElement | null =>
+    host.querySelector<HTMLInputElement>('[data-separate-invoice] input');
+
+  it('au compte : la case, non cochée ; la cocher le note dans la saisie', () => {
+    const draft = readyDraft();
+    const { fixture, host } = mountFull(filledCart(), { draft });
+    expect(box(host)?.checked).toBe(false);
+
+    box(host)?.click();
+    fixture.detectChanges();
+    expect(draft.separateInvoice()).toBe(true);
+  });
+
+  it('changer de règlement la retire et la remet à faux', () => {
+    const draft = readyDraft();
+    draft.separateInvoice.set(true);
+    const { fixture, host } = mountFull(filledCart(), { draft });
+    const choose = (mode: string): void => {
+      const radio = host.querySelector<HTMLInputElement>(
+        `input[name="settlement"][value="${mode}"]`,
+      );
+      radio?.click();
+      fixture.detectChanges();
+    };
+
+    choose('link');
+    expect(box(host)).toBeNull();
+    choose('account');
+    expect(box(host)?.checked).toBe(false);
+    expect(draft.separateInvoice()).toBe(false);
+  });
+
+  it('absente pour un de nos restaurants', () => {
+    const { host } = mountFull(filledCart(), { draft: readyDraft(), payerIsInHouse: true });
+    expect(box(host)).toBeNull();
   });
 });

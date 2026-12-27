@@ -1,6 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import type {
+  ProductionForecastManualArrest,
   ProductionForecastView,
   ProductionPlanClosure,
   StaffPermission,
@@ -54,6 +55,7 @@ function day(
     readonly orderCount?: number;
     readonly resupplyUnits?: number;
     readonly closesAt?: string | null;
+    readonly manualArrest?: ProductionForecastManualArrest;
   } = {},
 ): ProductionForecastView['days'][number] {
   return {
@@ -65,6 +67,7 @@ function day(
     state: options.closed === true ? 'closed' : 'open',
     // Sans heure limite posée par défaut : rien n'arrête le plan seul, le bouton reste ouvert.
     closesAt: options.closesAt ?? null,
+    ...(options.manualArrest === undefined ? {} : { manualArrest: options.manualArrest }),
   };
 }
 
@@ -598,6 +601,81 @@ describe('le prévisionnel — arrêter le plan', () => {
       expect(el.querySelector('[data-auto-close-ahead]')).toBeNull();
       expect(arrestText(el)).toContain(dayMonthOf(1));
       expect(arrestText(el)).not.toContain('avant');
+    });
+  });
+
+  /** Une personne arrête, le secours rattrape l'oubli. */
+  describe('le plan qui s’arrête à la main', () => {
+    const HOUR = 60 * 60 * 1000;
+    const at = (hours: number): string => new Date(Date.now() + hours * HOUR).toISOString();
+    const statusOf = (el: HTMLElement): string =>
+      el.querySelector('[data-manual-arrest]')?.textContent?.trim() ?? '';
+
+    it('avant l’heure, dit à partir de quand, sans bouton', async () => {
+      const el = await render(
+        forecast([
+          day(dayIn(0), { closed: true }),
+          day(dayIn(1), {
+            closesAt: at(3),
+            manualArrest: { awaiting: false, fallbackAt: at(9) },
+          }),
+        ]),
+      );
+
+      expect(statusOf(el)).toMatch(/^À arrêter à la main, à partir de /u);
+      expect(el.querySelector('button.pv-arrest')).toBeNull();
+    });
+
+    it('l’heure passée, propose l’arrêt et dit le secours, même sans le droit d’arrêter', async () => {
+      const waiting = forecast([
+        day(dayIn(0), { closed: true }),
+        day(dayIn(1), { closesAt: at(-1), manualArrest: { awaiting: true, fallbackAt: at(5) } }),
+      ]);
+      const el = await render(waiting);
+      expect(statusOf(el)).toMatch(/^À arrêter\. Arrêt de secours /u);
+      expect(el.querySelector('button.pv-arrest')).not.toBeNull();
+
+      TestBed.resetTestingModule();
+      const reader = await render(waiting, []);
+      expect(statusOf(reader)).toMatch(/^À arrêter\./u);
+      expect(reader.querySelector('button.pv-arrest')).toBeNull();
+    });
+
+    it('après minuit, le plan du jour qui attend se dit sans alerte, avec son geste', async () => {
+      const el = await render(
+        forecast([
+          day(dayIn(0), { closesAt: at(-3), manualArrest: { awaiting: true, fallbackAt: at(2) } }),
+        ]),
+      );
+      const band = el.querySelector('.pv-catch-up');
+
+      expect(band?.textContent).toContain('est à arrêter');
+      expect(band?.textContent).toContain('Arrêt de secours');
+      expect(band?.textContent).not.toContain('n’a pas été arrêtée hier soir');
+      expect(band?.querySelector('button')?.textContent?.trim()).toBe(
+        'Arrêter la fournée de ce matin',
+      );
+    });
+
+    it('le secours passé, l’oubli redevient une alerte', async () => {
+      const el = await render(
+        forecast([
+          day(dayIn(0), {
+            closesAt: at(-9),
+            manualArrest: { awaiting: false, fallbackAt: at(-2) },
+          }),
+        ]),
+      );
+
+      expect(el.querySelector('.pv-catch-up')?.textContent).toContain(
+        'n’a pas été arrêtée hier soir',
+      );
+    });
+
+    it('en automatique, n’ajoute aucune phrase', async () => {
+      const el = await render(forecast([day(dayIn(1), { closesAt: at(3) })]));
+
+      expect(el.querySelector('[data-manual-arrest]')).toBeNull();
     });
   });
 });

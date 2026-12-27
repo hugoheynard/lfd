@@ -1,6 +1,9 @@
 import type { OrderCutoffStatus } from "@lfd/contracts";
 
-import type { ItemLimitFloor } from "../../domain/deadline/judge-order-deadline.js";
+import type {
+  GeneralRuleStance,
+  ItemLimitFloor,
+} from "../../domain/deadline/judge-order-deadline.js";
 import type { OrderDeadlineVerdict } from "../../domain/deadline/order-deadline-verdict.js";
 import type { DeadlineAudience } from "../../domain/deadline/ports/deadline-sources.js";
 
@@ -24,6 +27,13 @@ export interface OrderDeadlineAsker {
   readonly exceedItemLimits: boolean;
   /** Le plancher d'un dépassement selon le geste (cf. `DeadlineFacts.itemLimitFloor`). */
   readonly itemLimitFloor: ItemLimitFloor;
+  /**
+   * La règle générale lui est-elle opposée ? `lifted` : la saisie de l'équipe
+   * pendant que le plan attend d'être arrêté à la main (cf.
+   * `DeadlineFacts.generalRule`). Absent : opposée — personne n'en est levé
+   * par oubli.
+   */
+  readonly generalRule?: GeneralRuleStance | undefined;
 }
 
 /** Ce qu'on demande au délai de commande. */

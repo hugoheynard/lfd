@@ -83,7 +83,7 @@ function assertBeforeStop(
   const limit = deadline === null ? null : instantToLocal(deadline);
   const label = limit === null ? "inconnue" : `la veille à ${limit.time}`;
   if (origin === "bakehouse") {
-    throw new BakehouseResupplyAfterStopError(serviceDay, label);
+    throw new BakehouseResupplyAfterStopError(serviceDay, label, planStopped);
   }
   if (late) {
     throw new ResupplyPastCutoffError(serviceDay, label);

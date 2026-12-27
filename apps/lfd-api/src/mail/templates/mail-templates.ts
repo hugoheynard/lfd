@@ -184,7 +184,8 @@ function ticketTotalRows(
  * **Le pied d'un pro au compte : le HT seul**, et où trouver le reste (F5,
  * plan `bons-et-facture-concordants`). Le HT est celui que le serveur a
  * calculé sur la feuille (`SheetMoney.pretaxCents`, plan L6) : lu, pas refait. Aucun chiffre de TVA ni
- * de TTC : la facture du mois les calcule une fois, sur tous les bons.
+ * de TTC : la facture du mois les calcule une fois, sur tous les bons — ou la
+ * facture de la commande seule, quand elle est facturée à part.
  */
 function pretaxTotalRows(sheet: ClientSheet, locale: ContentLocale): readonly LayoutRow[] {
   const copy = mailCopyOf(locale)["customer.order-placed"];
@@ -194,7 +195,11 @@ function pretaxTotalRows(sheet: ClientSheet, locale: ContentLocale): readonly La
       value: money(sheet.money.pretaxCents, locale),
       strong: true,
     },
-    { label: copy.recapTaxLater, value: copy.recapTaxLaterValue },
+    {
+      label: copy.recapTaxLater,
+      value:
+        sheet.money.separateInvoice === true ? copy.recapTaxOnOwnInvoice : copy.recapTaxLaterValue,
+    },
   ];
 }
 

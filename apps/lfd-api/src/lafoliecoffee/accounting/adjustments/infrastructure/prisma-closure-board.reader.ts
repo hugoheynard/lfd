@@ -13,12 +13,15 @@ import {
   BLOCKED_OUTCOME,
   ISSUED_OUTCOME,
   mandateIdOfColumn,
+  separateOrderFieldOf,
 } from "../../infrastructure/prisma-monthly-invoice-outcomes.js";
 import {
   ClosureBoardReader,
   type ClosureOrder,
   type ClosureOutcome,
 } from "../domain/ports/closure-board.reader.js";
+import type { SeparateOrder } from "../../domain/services/separate-invoices.js";
+import { separateOrdersNamed } from "../../infrastructure/separate-orders-named.js";
 import type { PointableOrdersReader } from "../domain/ports/pointable-orders.reader.js";
 
 /**
@@ -34,7 +37,12 @@ export class PrismaClosureBoardReader extends ClosureBoardReader implements Poin
   }
 
   async ordersBetween(from: Date, to: Date): Promise<readonly ClosureOrder[]> {
-    return readInvoicingBase(this.prisma, from, to);
+    const base = await readInvoicingBase(this.prisma, from, to);
+    const named = await separateOrdersNamed(
+      this.prisma,
+      base.flatMap((row) => row.order.separateOrderId ?? []),
+    );
+    return base.map((row) => ({ ...row, ...namedField(row.order.separateOrderId, named) }));
   }
 
   progress(): Promise<InvoicingProgress> {
@@ -56,12 +64,18 @@ export class PrismaClosureBoardReader extends ClosureBoardReader implements Poin
         mandateId: true,
         budgetCommitmentNumber: true,
         budgetCommitmentServiceCode: true,
+        separateOrderId: true,
         outcome: true,
         message: true,
         recordedAt: true,
       },
     });
+    const named = await separateOrdersNamed(
+      this.prisma,
+      rows.flatMap((row) => separateOrderFieldOf(row.separateOrderId).separateOrderId ?? []),
+    );
     return rows.map((row) => ({
+      ...namedField(separateOrderFieldOf(row.separateOrderId).separateOrderId, named),
       closesAt: row.periodClosesAt,
       payerId: row.payerCompanyId,
       payerName: row.payerName,
@@ -80,4 +94,14 @@ export class PrismaClosureBoardReader extends ClosureBoardReader implements Poin
     const base = await readInvoicingBaseAmong(this.prisma, orderIds);
     return base.map((row) => row.order);
   }
+}
+
+/** La commande à part, nommée ; une commande que la base ne connaît plus garde son identifiant. */
+function namedField(
+  orderId: string | undefined,
+  named: ReadonlyMap<string, SeparateOrder>,
+): { readonly separateOrder?: SeparateOrder } {
+  return orderId === undefined
+    ? {}
+    : { separateOrder: named.get(orderId) ?? { orderId, orderNumber: orderId } };
 }

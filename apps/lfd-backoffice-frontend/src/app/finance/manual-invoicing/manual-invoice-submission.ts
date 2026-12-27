@@ -4,6 +4,7 @@ import type { IssueManualInvoicePayload, ManualQuotePayload } from '@lfd/backoff
 
 import { httpErrorMessage } from '@lfd/endpoints';
 
+import { EventsService } from '../../evenements/events.service';
 import { NotifyService } from '../../notify.service';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { ManualInvoicesService } from './manual-invoices.service';
@@ -20,6 +21,7 @@ import { ManualQuotesService } from './manual-quotes.service';
 export class ManualInvoiceSubmission {
   private readonly api = inject(ManualInvoicesService);
   private readonly quotesApi = inject(ManualQuotesService);
+  private readonly events = inject(EventsService);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   private readonly intents = new GestureIntents();
@@ -54,6 +56,22 @@ export class ManualInvoiceSubmission {
       this.intents.done(subject);
       this.notify.success('Devis enregistré.');
       await this.router.navigate(['/finance/devis', id]);
+    });
+  }
+
+  /**
+   * Crée le devis d'un événement, le lui rattache, puis revient à l'événement.
+   * La clé n'est close qu'une fois les deux faits : après un rattachement
+   * refusé, « Enregistrer » retrouve le même devis au lieu d'en créer un second.
+   */
+  async saveEventQuote(eventId: string, payload: ManualQuotePayload): Promise<void> {
+    const subject = `event:${eventId}:${JSON.stringify(payload)}`;
+    await this.run("Le devis de l'événement n'a pas pu être enregistré.", async () => {
+      const id = await this.quotesApi.create(payload, this.intents.keyFor(subject));
+      await this.events.setQuote(eventId, id);
+      this.intents.done(subject);
+      this.notify.success("Devis enregistré et rattaché à l'événement.");
+      await this.router.navigate(['/evenements', eventId], { queryParams: { onglet: 'devis' } });
     });
   }
 

@@ -82,6 +82,7 @@ import { SiteNameCard } from '../site-name-card/site-name-card';
 import { ChorusRoutingCard } from '../chorus-routing-card/chorus-routing-card';
 import { ChorusServiceCard } from '../chorus-service-card/chorus-service-card';
 import { ExternalOrderNumberCard } from '../external-order-number-card/external-order-number-card';
+import { SeparateInvoiceChoiceCard } from '../separate-invoice-choice-card/separate-invoice-choice-card';
 import { SitePaymentNote } from '../site-payment-note/site-payment-note';
 import { GroupAccountCard } from '../group-account-card/group-account-card';
 import { InHousePayerCard } from '../in-house-payer-card/in-house-payer-card';
@@ -153,6 +154,7 @@ const PHONE_QUERY = '(max-width: 768px)';
     ChorusRoutingCard,
     ChorusServiceCard,
     ExternalOrderNumberCard,
+    SeparateInvoiceChoiceCard,
     CompanyReferenceCard,
     CompanyIdentityCard,
     CompanyIdentityFields,
@@ -435,6 +437,10 @@ export class InformationsPage {
     const tab = tabOfStep(key);
     if (tab !== null && tab !== this.activeTab()) {
       await this.tabState.choose(tab);
+    }
+    if (key === 'means') {
+      afterNextRender(() => void this.payment()?.openGrant(), { injector: this.injector });
+      return;
     }
     if (key === 'bank_account' || key === 'mandate') {
       afterNextRender(() => this.payment()?.reveal(key), { injector: this.injector });

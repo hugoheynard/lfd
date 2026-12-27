@@ -13,7 +13,11 @@ import {
   type Phrase,
   type Segment,
 } from '../phrase';
-import { PRODUCTION_CLOSE_MODE, PRODUCTION_TRACKING_LEVEL } from '../values/orders-values';
+import {
+  PLAN_ARREST_MODE,
+  PRODUCTION_CLOSE_MODE,
+  PRODUCTION_TRACKING_LEVEL,
+} from '../values/orders-values';
 
 /**
  * **Les réglages du fournil** (plan `documentation/fournil/arret-du-plan.md`,
@@ -38,6 +42,21 @@ function closeTerms(raw: unknown): Segment[] {
     hours.push(text(', arrêt à '), inUnit('clockTime', settings['closeAt']));
   }
   return [valueIn(PRODUCTION_CLOSE_MODE, settings['mode'], { inSentence: true }), ...hours];
+}
+
+/** « automatique », « manuel, arrêt de secours le jour même à 04:00 ». */
+function planArrestTerms(raw: unknown): Segment[] {
+  const arrest = recordOf(raw);
+  if (arrest === null) {
+    return [text('les valeurs par défaut')];
+  }
+  const mode = valueIn(PLAN_ARREST_MODE, arrest['mode'], { inSentence: true });
+  const fallback = recordOf(arrest['fallback']);
+  if (fallback === null) {
+    return [mode];
+  }
+  const day = fallback['daysBefore'] === 0 ? 'le jour même' : 'la veille';
+  return [mode, text(`, arrêt de secours ${day} à `), inUnit('clockTime', fallback['time'])];
 }
 
 /**
@@ -385,6 +404,17 @@ export const PRODUCTION_SETTINGS_PHRASES = {
         ...trackingTerms(fact.payload['previous']),
       ],
       ['level', 'marginMinutes', 'previous'],
+    ),
+  'production_plan_arrest_setting.updated': (fact) =>
+    byActor(
+      fact,
+      [
+        text('a réglé l’arrêt du plan : '),
+        ...planArrestTerms(fact.payload['arrest']),
+        text(' ; c’était '),
+        ...planArrestTerms(fact.payload['previous']),
+      ],
+      ['arrest', 'previous'],
     ),
   'production_settings.close_changed': (fact) =>
     byActor(

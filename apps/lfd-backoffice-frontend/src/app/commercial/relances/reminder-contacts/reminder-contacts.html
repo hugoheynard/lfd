@@ -1,0 +1,19 @@
+<ul class="contacts">
+  @for (person of contacts(); track person.contactId) {
+    <li class="person" data-person>
+      <span class="name">{{ person.name }}</span>
+      <span>{{ roleLabel(person.role) }}</span>
+      <span class="muted">{{ person.fonction }}</span>
+      @if (person.phone) {
+        <a [href]="'tel:' + person.phone">{{ person.phone }}</a>
+      } @else {
+        <span class="muted">Pas de téléphone</span>
+      }
+      @if (person.email) {
+        <a class="email" [href]="'mailto:' + person.email">{{ person.email }}</a>
+      }
+    </li>
+  } @empty {
+    <li class="muted">Aucun contact sur la fiche de ce client.</li>
+  }
+</ul>

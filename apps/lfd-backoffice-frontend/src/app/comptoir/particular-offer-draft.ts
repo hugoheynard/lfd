@@ -1,5 +1,11 @@
 import { signal } from '@angular/core';
-import type { FulfillmentMethod, OrderLineInput, OrderOfferNature } from '@lfd/contracts';
+import {
+  deliveryOpenTo,
+  type DeliveryAvailabilityView,
+  type FulfillmentMethod,
+  type OrderLineInput,
+  type OrderOfferNature,
+} from '@lfd/contracts';
 import type {
   AdminOrderEstimateNotice,
   CounterParticularOrderEstimatePayload,
@@ -25,6 +31,23 @@ import {
  */
 
 const TIME_HHMM = /^([01]\d|2[0-3]):[0-5]\d$/u;
+
+/**
+ * Pourquoi une offerte ne peut pas être livrée, en clair — `null` quand elle
+ * le peut. Le réglage général des particuliers en décide, comme au serveur
+ * (`CartAdjustments.deliveryRoute`). Un réglage non lu (`null`) ne propose pas
+ * la livraison, et se dit tel : jamais « fermée », qu'on n'en sait rien.
+ */
+export function offerDeliveryClosedReasonOf(
+  settings: Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c'> | null,
+): string | null {
+  if (settings === null) {
+    return 'Le réglage de la livraison n’a pas pu être lu : seul le retrait est proposé. Rechargez la page pour réessayer.';
+  }
+  return deliveryOpenTo(settings, 'b2c')
+    ? null
+    : 'La livraison n’est pas proposée aux particuliers (Réglages › Commandes › Qui commande).';
+}
 
 /** L'adresse dictée : rue, code postal, ville — le pays est la France. */
 export interface DictatedAddress {

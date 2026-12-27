@@ -1,0 +1,34 @@
+<fold-panel-header title="Rattrapage après l'heure" [subtitle]="subtitle()" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-select
+      label="Durée"
+      [value]="graceMinutes().toString()"
+      (valueChange)="onGrace($event)"
+      data-grace-choice
+    >
+      @for (choice of choices(); track choice.value) {
+        <option [value]="choice.value">{{ choice.label }}</option>
+      }
+    </fold-select>
+
+    <fold-callout variant="info" data-grace-recap>{{ recap() }}</fold-callout>
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

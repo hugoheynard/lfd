@@ -325,6 +325,8 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // Le rangement du fournil (Réglages › Production, 2026-10-30) : un réglage unique.
   ProductionDisplaySettings: "production",
   ProductionDossierCopySettings: "production",
+  // Qui arrête le plan, et le secours du mode manuel : un réglage unique.
+  ProductionPlanArrestSetting: "production",
   // Les raccourcis du fournil (Réglages › Production, 2026-10-28) : un réglage par produit.
   ProductionBatchShortcut: "production",
   // Les postes du fournil et le poste de chaque produit (Réglages › Production, 2026-11-16).
@@ -502,6 +504,9 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventSelection: "folie_event",
   FolieEventTicketOffer: "folie_event",
   FolieEventTicketTypePriceStep: "folie_event",
+  FolieEventTicketingKey: "folie_event",
+  EventOrderTerms: "events",
+  EventOrder: "events",
   // Le catalogue de la Folie Shop, dans son bloc `src/folie-shop/`.
   FolieShopCategory: "folie_shop",
   FolieShopCategorySlug: "folie_shop",

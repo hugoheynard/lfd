@@ -302,9 +302,10 @@ export class App {
 
   /**
    * Les Événements — SON droit, celui que les routes serveur opposent
-   * (`@AdminSurface("events")`) et que garde `/evenements`. Rangés sous Prod
-   * manager : leurs fiches sortent avec le dossier de production du jour. Le
-   * même `computed` tient le rail et la tuile.
+   * (`@AdminSurface("events")`) et que garde `/evenements`. Une entrée à eux
+   * sous le Commercial (Hugo, 2026-12-26), hors de son espace : celui-ci exige
+   * `b2b_companies:read`, que la communication n'a pas forcément. Le même
+   * `computed` tient le rail et la tuile.
    */
   protected readonly canSeeEvents = computed(() => this.permissions.can('events:read'));
 
@@ -314,7 +315,6 @@ export class App {
     () =>
       this.canSeeSupervision() ||
       this.canSeeProdManager() ||
-      this.canSeeEvents() ||
       this.canSeeTourManager() ||
       this.canSeeBakehouse() ||
       this.canSeePacking() ||
@@ -573,6 +573,7 @@ export class App {
       this.canSeeCommercial() ||
       this.canSeeOrders() ||
       this.canSeeUnroutedColumns() ||
+      this.canSeeEvents() ||
       this.canSeeOperationsApps() ||
       this.canSeePim() ||
       this.canSeeAllergenMatrix() ||

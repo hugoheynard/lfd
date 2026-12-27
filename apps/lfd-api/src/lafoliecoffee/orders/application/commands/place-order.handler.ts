@@ -39,6 +39,11 @@ import {
   NO_EXTERNAL_ORDER_NUMBER,
 } from "../../domain/ports/external-order-number-policy.js";
 import { takeExternalOrderNumber } from "../services/order-external-order-number.js";
+import {
+  NO_SEPARATE_INVOICE_CHOICE,
+  SeparateInvoiceChoicePolicy,
+} from "../../domain/ports/separate-invoice-choice-policy.js";
+import { takeSeparateInvoiceChoice } from "../services/separate-invoice-choice.js";
 import { addProposedGift } from "../services/order-gift-composing.js";
 import { OrderIntake } from "../services/order-intake.service.js";
 import { OrderCardRetrieval } from "../../domain/ports/order-card-payments.js";
@@ -93,6 +98,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
     private readonly externalOrderNumbers: ExternalOrderNumberPolicy = NO_EXTERNAL_ORDER_NUMBER,
     private readonly gifts: OrderGifts = NO_ORDER_GIFTS,
+    private readonly separateChoices: SeparateInvoiceChoicePolicy = NO_SEPARATE_INVOICE_CHOICE,
   ) {}
 
   /**
@@ -210,6 +216,11 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
       payload.externalOrderNumber,
       this.externalOrderNumbers,
     );
+    // « Facturer cette commande à part » : refusé ici, avant toute intention.
+    await takeSeparateInvoiceChoice(order, payload, {
+      choices: this.separateChoices,
+      requirements: this.commitments,
+    });
     // Le délai d'annulation du réglage d'AUJOURD'HUI, celui que les CGV ont
     // rappelé : figé avant l'écriture (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);
@@ -254,7 +265,12 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // Décidé par `settleOrder` juste au-dessus, et persisté : l'agrégat le rend.
     const settlement = order.settlementRegime;
     if (intent === null) {
-      return { id: placed.id, orderNumber: placed.orderNumber, settlement };
+      return {
+        id: placed.id,
+        orderNumber: placed.orderNumber,
+        settlement,
+        ...(order.isInvoicedSeparately ? { separateInvoice: true } : {}),
+      };
     }
     return {
       id: placed.id,
@@ -369,7 +385,12 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     }
     const { view, stripePaymentIntentId } = found;
     if (view.paymentStatus !== "pending" || stripePaymentIntentId === null) {
-      return { id: view.id, orderNumber: view.orderNumber, settlement: view.settlement };
+      return {
+        id: view.id,
+        orderNumber: view.orderNumber,
+        settlement: view.settlement,
+        ...(view.separateInvoice === undefined ? {} : { separateInvoice: true }),
+      };
     }
     const intent = await this.cards.retrieveFirst(view.id);
     return {

@@ -230,6 +230,8 @@ describe("POST /me/orders/:id/change-request — le client demande", () => {
       await buyer().get(`/me/orders/${s.orderId}/change-request`).expect(200),
     );
     expect(status.request).toMatchObject({ id, status: "pending", refusalReason: null });
+    // Régression : l'e-mail part en travail de fond ; lu sans l'attendre, le test tombait par hasard en CI.
+    await ctx.drain();
     expect(sentMails.map((m) => m.template)).toContain("staff.customer-request");
   });
 

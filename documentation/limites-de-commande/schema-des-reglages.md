@@ -44,7 +44,7 @@ flowchart TB
   subgraph E4["Opérations datées"]
     R6["⑥ Fenêtre d'opération<br/>commande du … au …"]
   end
-  subgraph E5["Réglages › Surtaxe de retard<br/>droit b2b_late_fee"]
+  subgraph E5["Réglages › Commandes › Rattrapage<br/>droit b2b_late_fee"]
     R8["⑧ Surtaxe de retard<br/>montant + taux de TVA,<br/>ajoutée quand une dérogation sert"]
   end
 ```
@@ -88,11 +88,9 @@ Chaque point est un fait du code, avec l'exemple qui le rend concret.
    l'écran de ①, avec un droit à elle ; ce qu'elle coûte (⑧, la surtaxe) se
    règle en Comptabilité, sous un troisième droit. Aucun écran ne montre le
    rattrapage qui s'appliquera vraiment à un panier, ni ce qu'il coûtera.
-   _Fait le 2026-10-21 :_ la page de l'heure limite a une section
-   « Rattrapage » sous l'heure — sa durée, les dérogations (`b2b_order_waivers`)
-   et la surtaxe **en lecture** (`b2b_late_fee:read`, lien « Modifier dans
-   Comptabilité » sous `b2b_late_fee:write`) ; l'écran de Comptabilité renvoie
-   à cette page ([`reglages-generaux.md`](reglages-generaux.md) §3).
+   _Fait :_ l'onglet « Rattrapage » de la page de l'heure limite réunit la durée,
+   les dérogations (`b2b_order_waivers`) et la surtaxe (`b2b_late_fee`)
+   ([`reglages-generaux.md`](reglages-generaux.md) §3).
 3. **L'échelle de ④ hérite CHAMP PAR CHAMP.** Une famille peut fixer les jours,
    le produit l'heure, la déclinaison le rattrapage : la limite d'une
    déclinaison est un assemblage de trois rangs. _Exemple : « 2 jours » (famille)
@@ -167,8 +165,9 @@ admin/orders/quote`) : il prend `requestedDeliveryDate` (facultatif) et
   cette décision depuis le même jour (`keepOrderable` faisait encore primer
   la limite d'article).
 - ✅ **Le rattrapage réuni** — tranché par Hugo le 2026-10-21, **bâti le
-  2026-10-21** : une section « Rattrapage » sur la page de l'heure limite
-  (point 2) ; la surtaxe s'y lit, elle se règle en Comptabilité.
+  2026-10-21** : la durée, les dérogations et la surtaxe se
+  règlent dans l'onglet « Rattrapage » de la page de l'heure limite (décidé par
+  Hugo le 2026-12-26).
 - **Un écran de lecture unique** : pour un produit, un point et un jour, « la
   limite qui s'applique, et pourquoi ».
 

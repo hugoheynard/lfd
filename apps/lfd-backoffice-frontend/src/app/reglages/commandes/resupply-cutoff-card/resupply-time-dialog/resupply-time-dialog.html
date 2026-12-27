@@ -1,0 +1,45 @@
+<fold-panel-header
+  title="Heure limite du réassort"
+  subtitle="Pour le réassort commandé « Pour demain »"
+/>
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <!-- `<input type="time">` en natif : Signal Forms ne couvre pas les heures. -->
+    <label class="time">
+      <span class="time-label">La veille, à</span>
+      <input
+        type="time"
+        [value]="time()"
+        (change)="onTime($event)"
+        required
+        data-resupply-cutoff-time
+      />
+    </label>
+    @if (timeIsValid()) {
+      <fold-callout variant="info">
+        Passé la veille à {{ time() }}, le réassort « Pour demain » est refusé. Le plan du fournil
+        ne s'arrête pas avant la plus tardive de cette heure et de l'heure limite générale,
+        rattrapage compris.
+      </fold-callout>
+    } @else {
+      <fold-callout variant="alert">Renseignez une heure au format HH:MM.</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,36 @@
+<fold-panel-header title="Ce que voient les particuliers" [subtitle]="subtitle()" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-listbox
+      label="Dans la boutique"
+      placeholder="Choisir une opération, ou tout le catalogue"
+      [hint]="sideArticleHint"
+      [options]="options()"
+      [value]="choice()"
+      (selectionChange)="choice.set($event)"
+    />
+    @if (changes()) {
+      <fold-callout [variant]="warns() ? 'warning' : 'info'" data-operation-effect>
+        {{ effect() }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [intent]="warns() ? 'warning' : 'primary'"
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

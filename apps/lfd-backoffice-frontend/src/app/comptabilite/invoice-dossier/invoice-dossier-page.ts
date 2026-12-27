@@ -6,6 +6,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldCardComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
@@ -22,6 +23,7 @@ import { cycleLabel } from '../../fiche-client/facturation/cycle-statement-label
 import { CycleStatementService } from '../../fiche-client/facturation/cycle-statement.service';
 import { DirectDebitBlocksService } from '../direct-debit-blocks.service';
 import { type InvoiceDossierSheet, InvoiceDossierService } from '../invoice-dossier.service';
+import { billTitle, euros } from '../invoice-dossier-format';
 import { DossierAlerts } from './dossier-alerts/dossier-alerts';
 import { DossierGaps } from './dossier-gaps/dossier-gaps';
 import { DossierInvoice } from './dossier-invoice/dossier-invoice';
@@ -66,6 +68,7 @@ const SHEETS: readonly { readonly sheet: InvoiceDossierSheet; readonly label: st
     DossierInvoice,
     DossierOrders,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldCardComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
@@ -98,6 +101,13 @@ export class InvoiceDossierPage {
   /** Le message du serveur sur un 409 — il nomme le bon, on l'affiche tel quel. */
   protected readonly conflict = signal('');
   protected readonly dossier = signal<InvoiceDossierView | null>(null);
+  /** Les factures du cycle quand il y en a plusieurs ; `null` : une seule, montrée sans nom. */
+  protected readonly severalBills = computed(() => {
+    const bills = this.dossier()?.invoices ?? [];
+    return bills.length > 1 ? bills : null;
+  });
+  protected readonly billTitle = billTitle;
+  protected readonly euros = euros;
   protected readonly exporting = signal<InvoiceDossierSheet | null>(null);
 
   protected readonly companyChoices = computed<FoldSelectOption<string>[]>(() =>

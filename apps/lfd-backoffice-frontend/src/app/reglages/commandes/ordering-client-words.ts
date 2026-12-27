@@ -1,6 +1,6 @@
 import type { ClientOrderingFactsView } from '@lfd/backoffice-contracts';
 
-import { frenchDay } from './order-opening-page/opening-rule';
+import { frenchDay } from './opening-rule';
 
 /** Une ligne de l'encadré : ce qu'elle dit, et une clé stable pour l'écran et les tests. */
 export interface ClientFact {

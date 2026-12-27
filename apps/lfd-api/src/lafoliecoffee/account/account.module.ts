@@ -92,10 +92,22 @@ import { AdminDirectDebitBlocksController } from "./http/admin-direct-debit-bloc
 import { ListCounterCustomersHandler } from "./application/queries/list-counter-customers.handler.js";
 import { GetCounterCustomerHandler } from "./application/queries/get-counter-customer.handler.js";
 import { CounterCustomerReader } from "./domain/ports/counter-customer.reader.js";
+import { AccountEventCustomers } from "./infrastructure/account-event-customers.js";
 import { PrismaCounterCustomerReader } from "./infrastructure/prisma-counter-customer.reader.js";
 import { AdminCounterCustomersController } from "./http/admin-counter-customers.controller.js";
 import { AdminCounterParticularsController } from "./http/admin-counter-particulars.controller.js";
 import { AdminCounterAccountsController } from "./http/admin-counter-accounts.controller.js";
+import { AdminCounterOpeningsController } from "./http/admin-counter-openings.controller.js";
+import { AdminCounterOpeningSettingsController } from "./http/admin-counter-opening-settings.controller.js";
+import { SetCounterOpeningSettingsHandler } from "./application/commands/set-counter-opening-settings.handler.js";
+import { GetCounterOpeningSettingsHandler } from "./application/queries/get-counter-opening-settings.handler.js";
+import { GetCounterOpeningsHandler } from "./application/queries/get-counter-openings.handler.js";
+import { CounterOpeningSettingsReader } from "./domain/ports/counter-opening-settings.reader.js";
+import { CounterOpeningSettingsRepository } from "./domain/ports/counter-opening-settings.repository.js";
+import {
+  PrismaCounterOpeningSettingsReader,
+  PrismaCounterOpeningSettingsRepository,
+} from "./infrastructure/prisma-counter-opening-settings.js";
 import { OpenCounterAccountHandler } from "./application/commands/open-counter-account.handler.js";
 import { CounterOpeningAttestations } from "./domain/ports/counter-opening-attestations.js";
 import { PrismaCounterOpeningAttestations } from "./infrastructure/prisma-counter-opening-attestations.js";
@@ -162,7 +174,10 @@ import { EstablishmentDirectory } from "./domain/ports/establishment-directory.j
 import { OnCompanyDeclaredResolveNaf } from "./application/handlers/on-company-declared-resolve-naf.handler.js";
 import { RechercheEntreprisesEstablishmentDirectory } from "./infrastructure/recherche-entreprises-establishment.directory.js";
 import { MembershipReader } from "./domain/ports/membership.reader.js";
+import { SiteHeirsReader } from "./domain/ports/site-heirs.reader.js";
 import { CompanyNameReader } from "./domain/ports/company-name.reader.js";
+import { NotedContactReader } from "./domain/ports/noted-contact.reader.js";
+import { PrismaNotedContactReader } from "./infrastructure/prisma-noted-contact.reader.js";
 import { CompanySalesIdentityReader } from "./domain/ports/company-sales-identity.reader.js";
 import { PrismaCompanySalesIdentityReader } from "./infrastructure/prisma-company-sales-identity.reader.js";
 import { PrismaCompanyNameReader } from "./infrastructure/prisma-company-name.reader.js";
@@ -199,9 +214,11 @@ import { StaffBlockDirectory } from "./infrastructure/staff-block-directory.js";
 import { StaffDirectory } from "./domain/ports/staff-directory.js";
 import { CertifyKbisHandler } from "./application/commands/certify-kbis.handler.js";
 import { NoteCompanyContactHandler } from "./application/commands/note-company-contact.handler.js";
+import { WithdrawCompanyContactHandler } from "./application/commands/withdraw-company-contact.handler.js";
 import { AssignCompanyFollowerHandler } from "./application/commands/assign-company-follower.handler.js";
 import { RevokeKbisCertificationHandler } from "./application/commands/revoke-kbis-certification.handler.js";
 import { PrismaMembershipReader } from "./infrastructure/prisma-membership.reader.js";
+import { PrismaSiteHeirsReader } from "./infrastructure/prisma-site-heirs.reader.js";
 import { PrismaNavPreferencesRepository } from "./infrastructure/prisma-nav-preferences.repository.js";
 import { PrismaUserProfileRepository } from "./infrastructure/prisma-user-profile.repository.js";
 import { PrismaSupportRequestRepository } from "./infrastructure/prisma-support-request.repository.js";
@@ -270,6 +287,10 @@ import {
   EXTERNAL_ORDER_NUMBER_CONTROLLERS,
   EXTERNAL_ORDER_NUMBER_PROVIDERS,
 } from "./external-order-number.providers.js";
+import {
+  SEPARATE_INVOICE_CHOICE_CONTROLLERS,
+  SEPARATE_INVOICE_CHOICE_PROVIDERS,
+} from "./separate-invoice-choice.providers.js";
 import { AdminCompanyChorusServiceController } from "./http/admin-company-chorus-service.controller.js";
 import { RecordChorusServiceHandler } from "./application/commands/record-chorus-service.handler.js";
 import { ChorusServiceRepository } from "./domain/ports/chorus-service.repository.js";
@@ -404,6 +425,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminCounterCustomersController,
     AdminCounterParticularsController,
     AdminCounterAccountsController,
+    AdminCounterOpeningsController,
+    AdminCounterOpeningSettingsController,
     AdminCounterOpenedAccountsController,
     AdminCompanyMembersController,
     AdminCompanyContactsController,
@@ -425,9 +448,11 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CompanySitesMenuController,
     AdminCompanySitesMenuController,
     ...EXTERNAL_ORDER_NUMBER_CONTROLLERS,
+    ...SEPARATE_INVOICE_CHOICE_CONTROLLERS,
   ],
   providers: [
     ...EXTERNAL_ORDER_NUMBER_PROVIDERS,
+    ...SEPARATE_INVOICE_CHOICE_PROVIDERS,
     CompaniesVersionSource,
     PruneCompanyChangesHandler,
     { provide: CompanyChangeVersionReader, useClass: PrismaCompanyChangeVersionReader },
@@ -488,6 +513,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountJournalNames,
     CommerceDeliveryAddressPointCorrector,
     { provide: CompanyMemberReader, useClass: PrismaCompanyMemberReader },
+    { provide: SiteHeirsReader, useClass: PrismaSiteHeirsReader },
     { provide: CompanyMemberRepository, useClass: PrismaCompanyMemberRepository },
     GetMyAccountHandler,
     UpdatePrimaryContactHandler,
@@ -543,6 +569,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     RecordChorusRoutingHandler,
     RecordChorusServiceHandler,
     NoteCompanyContactHandler,
+    WithdrawCompanyContactHandler,
+    { provide: NotedContactReader, useClass: PrismaNotedContactReader },
     AssignCompanyFollowerHandler,
     RevokeKbisCertificationHandler,
     UpdateIdentityByStaffHandler,
@@ -575,6 +603,11 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     RegisterCounterParticularHandler,
     AddCounterParticularEmailHandler,
     OpenCounterAccountHandler,
+    SetCounterOpeningSettingsHandler,
+    GetCounterOpeningSettingsHandler,
+    GetCounterOpeningsHandler,
+    { provide: CounterOpeningSettingsReader, useClass: PrismaCounterOpeningSettingsReader },
+    { provide: CounterOpeningSettingsRepository, useClass: PrismaCounterOpeningSettingsRepository },
     ListCounterOpenedAccountsHandler,
     ConvertCounterAccountHandler,
     GetCounterCustomerHandler,
@@ -585,6 +618,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AdminCompanyReader, useClass: PrismaAdminCompanyReader },
     { provide: DirectDebitBlockReader, useClass: PrismaDirectDebitBlockReader },
     { provide: CounterCustomerReader, useClass: PrismaCounterCustomerReader },
+    AccountEventCustomers,
     { provide: ClientFinder, useClass: PrismaClientFinder },
     { provide: ParticularFinder, useClass: PrismaParticularFinder },
     { provide: ParticularRegistry, useClass: PrismaParticularRegistry },
@@ -735,6 +769,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `StaffDirectory` : l'accès aux fonctionnalités fige l'auteur d'un écart par
   // le même port que la certification d'un KBIS (2026-09-14).
   exports: [
+    // Le client d'un événement, relié par `appBootstrap/wiring/events/`.
+    AccountEventCustomers,
     // Le numéro des comptes clients, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CompaniesVersionSource,
     SiteGesturePublisher,

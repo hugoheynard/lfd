@@ -1,4 +1,4 @@
-import { classifyPulse } from "../portfolio-pulse.js";
+import { classifyPulse, revenueByAccount } from "../portfolio-pulse.js";
 
 describe("classifyPulse", () => {
   it("range chaque compte sur SA propre variation", () => {
@@ -44,5 +44,33 @@ describe("classifyPulse", () => {
     ]);
 
     expect(pulse).toEqual({ growing: 1, flat: 2, shrinking: 1 });
+  });
+});
+
+describe("revenueByAccount", () => {
+  it("réunit un compte et ses sous-comptes, et laisse les autres seuls", () => {
+    const accounts = revenueByAccount(
+      new Map([
+        ["group", 1_000],
+        ["site-a", 2_000],
+        ["site-b", 3_000],
+        ["alone", 500],
+      ]),
+      new Map([
+        ["site-a", "group"],
+        ["site-b", "group"],
+      ]),
+    );
+
+    expect([...accounts]).toEqual([
+      ["group", 6_000],
+      ["alone", 500],
+    ]);
+  });
+
+  it("compte le groupe même quand seul un sous-compte a commandé", () => {
+    const accounts = revenueByAccount(new Map([["site", 700]]), new Map([["site", "group"]]));
+
+    expect([...accounts]).toEqual([["group", 700]]);
   });
 });

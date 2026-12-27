@@ -26,6 +26,8 @@ export interface InvoiceIssuedCopy {
   readonly intro: string;
   /** `{period}` — « pour les commandes du 5 au 11 octobre 2026 », précédée d’une espace. */
   readonly periodClause: string;
+  /** `{ref}` — le numéro de la commande qui a sa propre facture ; tue pour toute autre facture. */
+  readonly separateOrderNote: string;
   readonly attachedNote: string;
   readonly invoiceLabel: string;
   readonly dateLabel: string;

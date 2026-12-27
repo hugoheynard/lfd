@@ -231,13 +231,12 @@ elles restent ouvertes aux professionnels ».
   codes de refus.
 - `packages/contracts/shared/src/order-opening{,.values}.ts` — vues, défaut,
   `ordersOpenTo`, code du refus (sans zod pour la boutique, par `shop-values`).
-- Back-office : les interrupteurs des deux clientèles et leurs dates se
-  règlent sur la page « Qui commande » (`reglages/commandes/ordering-grid-page/`,
-  carte `order-opening-audiences-card/`). `reglages/commandes/order-opening-page/`
-  (Réglages › Commandes › Ouverture du e-commerce, `/reglages/commandes/ouverture`,
-  sous `lfc_order_opening`) garde l'état de chaque clientèle en lecture,
-  l'encadré (`closure-notice.ts`), `order-opening-exemptions-card/` et
-  `grant-exemption-panel/`.
+- Back-office : l'onglet « Ouverture » de « Qui commande »
+  (`reglages/commandes/ordering-grid-page/`, `?onglet=ouverture`, sous
+  `lfc_order_opening`) : `order-opening-audiences-card/` pour les deux
+  clientèles et leurs dates, `order-opening-exemptions-card/` et
+  `grant-exemption-panel/` pour les exemptions, l'encadré
+  (`closure-notice.ts`). `/reglages/commandes/ouverture` y redirige.
 - `apps/lfd-api/src/lafoliecoffee/orders/http/order-admission.controller.ts` et
   `application/queries/get-{my,guest}-order-admission.*` — « puis-je
   commander ? » (2026-10-26).

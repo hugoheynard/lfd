@@ -1,0 +1,32 @@
+<fold-panel-header [title]="data().title" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-number-input
+      [label]="data().field"
+      [hint]="data().hint"
+      [value]="minutes()"
+      (valueChange)="minutes.set($event)"
+      [min]="0"
+      integer
+      [disabled]="saving()"
+      data-delay-minutes
+    />
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

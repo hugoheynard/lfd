@@ -137,14 +137,27 @@ commande sans société n'a pas de dérogation possible.
 Une dérogation utilisée déclenche la **surtaxe de retard** : §8 de
 [`architecture-heure-limite-de-commande.md`](architecture-heure-limite-de-commande.md).
 
-**À l'écran (2026-10-21)** : la page de l'heure limite a, sous l'heure, une
-section « Rattrapage » qui réunit la durée (réglée avec l'heure, sous
-`lfc_order_settings`), les dérogations (`cutoff-waivers-card`, sous
-`b2b_order_waivers:read`) et la surtaxe **en lecture**
-(`late-fee-summary-card` : montant et taux sous `b2b_late_fee:read` — sans ce
-droit la carte le dit et ne lit rien ; lien « Modifier »
-sous `b2b_late_fee:write`). La surtaxe se règle sur la page voisine
-(`/reglages/commandes/surtaxe-de-retard`), qui renvoie à celle-ci.
+**À l'écran** (décidé par Hugo le 2026-12-26) : la page « Heure limite et
+rattrapage » a deux onglets.
+
+- **Heures limites**, sous `lfc_order_settings` : en tête, l'instant où le plan
+  du fournil se fige (`planStopSentence`) ; dessous, côte à côte, les deux
+  heures dont il dépend, la générale et celle du réassort. Suivent le renvoi au
+  référentiel et les relances d'un retrait en retard.
+- **Rattrapage** (`?onglet=rattrapage`) : la durée (`grace-card`,
+  `lfc_order_settings`), les dérogations (`cutoff-waivers-card`,
+  `b2b_order_waivers:read`) et la surtaxe (`late-fee-summary-card`,
+  `b2b_late_fee`, réglée dans `LateFeeDialog`). Durée à « Aucun » ou heure non
+  posée : l'onglet avertit qu'aucune dérogation ne peut servir.
+
+La page s'ouvre avec `lfc_order_settings:read` **ou** `b2b_late_fee:read` ; avec
+le seul second, elle ne montre que la surtaxe, sans onglets. L'ancienne adresse
+`/reglages/commandes/surtaxe-de-retard` redirige.
+
+Toutes les cartes ont la même forme : une ligne par réglage (`SettingRow` :
+libellé, valeur en vigueur, effet), et la saisie dans un dialogue centré.
+L'heure et la durée sont deux colonnes d'une règle que la route écrit entière :
+chaque dialogue relit en base celle qu'il ne règle pas juste avant d'écrire.
 
 **Le devis du comptoir** (`POST admin/orders/quote`, 2026-10-21) signale
 l'heure limite du jour visé quand on lui donne `requestedDeliveryDate` :
@@ -177,7 +190,8 @@ ligne, « pros » **et** « en ligne » ; l'équipe (comptoir, Commercial) suit
 à cette clientèle, et toute passation qui vise une journée non postérieure à
 aujourd'hui est refusée (`orders.same_day_closed`). Exception inchangée :
 l'équipe sur un plan arrêté, saisie **fabriquée**, est reçue hors plan sans que
-ce réglage s'y oppose.
+ce réglage s'y oppose ; en arrêt manuel, il ne lui est pas opposé non plus tant
+que le plan attend ([`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md)).
 
 Plan d'aujourd'hui **arrêté**, un client n'est plus refusé : sa commande est
 prise sur la vitrine de son point (`supply = shelf`), sans heure limite —
@@ -191,8 +205,7 @@ Une journée dont le plan du fournil est arrêté n'est plus proposée
 l'équipe est reçue, marquée `placed_off_plan`. Depuis le 2026-10-21, le plan
 s'arrête tout seul à la **plus tardive** de la fin du rattrapage de la règle
 générale et de l'heure du réassort (lot R3a, même jour) — l'écran de
-l'heure limite le dit (« Heure limite générale — arrêt du plan de production
-pour le lendemain »). Voir [`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md).
+l'heure limite dit cet instant. Voir [`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md).
 
 ## 6. `/fulfillment-days` et ce que la boutique en dit
 

@@ -110,6 +110,15 @@ function pickupLabelOf(order: OrderView): string | null {
   return label === "" ? null : label;
 }
 
+/**
+ * La commande qui fait SA facture. Un complément suit celle de son origine : le
+ * papier ne la dirait pas « sa propre facture ». La vue tait déjà la marque d'un
+ * payeur sur devis de période (`OrderSeparateInvoiceReadings`).
+ */
+function ownInvoiceOf(order: OrderView): Pick<SheetMoney, "separateInvoice"> {
+  return order.separateInvoice?.orderNumber === order.orderNumber ? { separateInvoice: true } : {};
+}
+
 /** Les montants figés, recopiés — jamais recalculés. */
 function moneyOf(order: OrderView): SheetMoney {
   return {
@@ -132,6 +141,7 @@ function moneyOf(order: OrderView): SheetMoney {
     // Calculé UNE fois par le lecteur (`settlementRegimeOf`), et relu ici :
     // la fiche, la vue et les écrans disent le même régime (F5).
     settlement: order.settlement,
+    ...ownInvoiceOf(order),
     // Recalculé depuis les lignes FIGÉES plutôt que recopié de la vue (lot C).
     ...frozenPickupDiscountBaseOf(order),
     ...(order.ttcTerms === undefined ? {} : { ttcTerms: order.ttcTerms }),

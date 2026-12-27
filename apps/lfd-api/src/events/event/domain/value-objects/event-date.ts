@@ -1,5 +1,8 @@
 import { InvalidEventDateError } from "../errors/event-errors.js";
 
+/** À minuit UTC, tous les jours durent autant : l'heure d'été n'y passe pas. */
+const MS_PER_DAY = 86_400_000;
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 
 /**
@@ -45,5 +48,19 @@ export class EventDate {
 
   equals(other: EventDate): boolean {
     return this.value === other.value;
+  }
+
+  /** `AAAA-MM-JJ` se compare comme il se lit. */
+  isBefore(other: EventDate): boolean {
+    return this.value < other.value;
+  }
+
+  plusDays(days: number): EventDate {
+    return EventDate.fromUtcDate(new Date(this.toUtcDate().getTime() + days * MS_PER_DAY));
+  }
+
+  /** Les jours du calendrier de `other` à celui-ci ; négatif s'il est avant. */
+  daysSince(other: EventDate): number {
+    return (this.toUtcDate().getTime() - other.toUtcDate().getTime()) / MS_PER_DAY;
   }
 }

@@ -1,0 +1,106 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Devis et facturation"
+      subtitle="Un seul devis pour toutes les commandes de l’événement, qui devient une seule facture."
+    />
+
+    @if (internal()) {
+      <fold-callout variant="info" data-internal>
+        Événement interne : il n’y a ni devis ni facture.
+      </fold-callout>
+    } @else if (terms() === null) {
+      <fold-empty-state
+        title="Pas encore de client"
+        subtitle="Le devis est au nom du client : enregistrez-le à l’étape 2."
+        data-no-customer
+      />
+    } @else {
+      <fold-field-list data-conditions>
+        <fold-field label="Règlement convenu">{{ settlement() }}</fold-field>
+        @if (deposit(); as agreed) {
+          <fold-field label="Acompte convenu, noté et non encaissé">{{ agreed }}</fold-field>
+        }
+        @if (quote(); as current) {
+          <fold-field label="Devis">
+            <span data-quote>{{ current.number }} · {{ stateLabels[current.state] }}</span>
+          </fold-field>
+        }
+      </fold-field-list>
+
+      @if (quote(); as current) {
+        <fold-callout
+          [variant]="current.state === 'invoiced' ? 'success' : 'info'"
+          data-next-gesture
+        >
+          {{ nextGesture[current.state] }}
+        </fold-callout>
+        <div class="row">
+          @if (canRead()) {
+            <a foldButton [routerLink]="['/finance/devis', current.id]" data-open-quote>
+              Ouvrir le devis
+            </a>
+          }
+          @if (canWrite() && current.state !== 'invoiced') {
+            <fold-inline-confirm
+              intent="danger"
+              message="Détacher ce devis de l’événement ? Le devis lui-même reste en comptabilité."
+              [labels]="{ confirm: 'Détacher' }"
+              [loading]="saving()"
+              (confirmed)="detach()"
+              data-detach
+            >
+              <button foldButton emphasis="outline" intent="danger" type="button">Détacher</button>
+            </fold-inline-confirm>
+          }
+        </div>
+      } @else if (!canWrite()) {
+        <p class="muted" data-none>Aucun devis n’est rattaché.</p>
+      } @else {
+        @if (canCreate()) {
+          <div class="row">
+            <a
+              foldButton
+              intent="primary"
+              icon="plus"
+              routerLink="/finance/devis/nouveau"
+              [queryParams]="{ evenement: eventId() }"
+              data-create-quote
+            >
+              Créer le devis
+            </a>
+          </div>
+        } @else {
+          <fold-callout variant="warning" data-missing-right>
+            Créer le devis demande le droit d’écriture « Factures libres » et la lecture de la
+            finance des clients. Demandez-le à la comptabilité, ou à un administrateur.
+          </fold-callout>
+        }
+        @if (options().length > 0) {
+          <fold-listbox
+            label="Ou rattacher un devis déjà fait pour ce client"
+            placeholder="Choisir un devis"
+            [options]="options()"
+            [value]="chosen()"
+            (selectionChange)="chosen.set($event)"
+            data-attach
+          />
+          <div class="row">
+            <button
+              foldButton
+              emphasis="outline"
+              type="button"
+              [disabled]="chosen() === null"
+              [loading]="saving()"
+              (click)="attach()"
+              data-attach-save
+            >
+              Rattacher
+            </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</fold-card>

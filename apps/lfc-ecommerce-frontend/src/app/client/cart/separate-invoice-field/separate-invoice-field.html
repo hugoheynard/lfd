@@ -1,0 +1,9 @@
+@if (separate.accepted()) {
+  <fold-checkbox
+    data-separate-invoice
+    [label]="t().cart.separateInvoice"
+    [hint]="t().cart.separateInvoiceHint"
+    [checked]="separate.chosen()"
+    (checkedChange)="separate.choose($event)"
+  />
+}

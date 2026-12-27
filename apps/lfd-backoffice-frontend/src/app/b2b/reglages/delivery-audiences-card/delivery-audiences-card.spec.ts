@@ -8,9 +8,8 @@ import { DeliveryAvailabilityService } from '../delivery-availability.service';
 import { DeliveryAudiencesCard } from './delivery-audiences-card';
 
 /**
- * **④ sur « Qui commande »** — venue de la page des zones : les cases posent
- * un brouillon, seul « Enregistrer » écrit, retirer la livraison à une
- * clientèle s'annonce avant, et le réglage relu remonte à la page.
+ * **④ sur « Qui commande »** — chaque bascule se confirme, et la
+ * confirmation dit ce qu'elle retire ; le réglage relu remonte à la page.
  */
 
 const OPEN: DeliveryAvailabilityView = {
@@ -81,75 +80,90 @@ function mount(
 const host = (fixture: ComponentFixture<DeliveryAudiencesCard>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
 
-const saveButton = (fixture: ComponentFixture<DeliveryAudiencesCard>): HTMLButtonElement | null =>
-  host(fixture).querySelector<HTMLButtonElement>('[data-delivery-audiences-save]');
+const row = (fixture: ComponentFixture<DeliveryAudiencesCard>, audience: string): HTMLElement => {
+  const found = host(fixture).querySelector<HTMLElement>(`[data-delivery="${audience}"]`);
+  if (found === null) {
+    throw new Error(`Pas de ligne ${audience}.`);
+  }
+  return found;
+};
+
+/** Ouvre la confirmation d'une ligne, et rend son bouton de confirmation. */
+function propose(
+  fixture: ComponentFixture<DeliveryAudiencesCard>,
+  audience: string,
+): HTMLButtonElement {
+  row(fixture, audience).querySelector<HTMLButtonElement>('button')?.click();
+  fixture.detectChanges();
+  const confirm = row(fixture, audience).querySelector<HTMLButtonElement>('[role="group"] button');
+  if (confirm === null) {
+    throw new Error('Pas de confirmation ouverte.');
+  }
+  return confirm;
+}
+
+async function settle(fixture: ComponentFixture<DeliveryAudiencesCard>): Promise<void> {
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
 
 describe('DeliveryAudiencesCard', () => {
-  it('ne dit rien de fermé, et n’a rien à enregistrer, quand rien ne change', () => {
-    const { fixture } = mount(new FakeSettings(OPEN));
-
-    expect(host(fixture).textContent).not.toContain('ne peuvent plus choisir la livraison');
-    expect(host(fixture).querySelector('[data-delivery-closing]')).toBeNull();
-    expect(saveButton(fixture)?.disabled).toBe(true);
-  });
-
-  it('écrit en clair ce qu’une case décochée retire', () => {
+  it('dit l’état de chaque clientèle, et ce qu’une fermeture retire', () => {
     const served = { ...OPEN, openToB2c: false };
     const { fixture } = mount(new FakeSettings(served), served);
 
-    expect(host(fixture).textContent).toContain(
+    expect(row(fixture, 'b2b').textContent).toContain('Proposée');
+    expect(row(fixture, 'b2b').textContent).not.toContain('ne peuvent plus');
+    expect(row(fixture, 'b2c').textContent).toContain('Fermée');
+    expect(row(fixture, 'b2c').textContent).toContain(
       'Les particuliers ne peuvent plus choisir la livraison.',
     );
   });
 
-  it('🔴 décocher n’écrit rien, et avertit AVANT d’enregistrer', () => {
+  it('🔴 le premier clic n’écrit rien, et dit ce que fermer retire', () => {
     const api = new FakeSettings(OPEN);
     const { fixture } = mount(api);
 
-    fixture.componentInstance['set']('b2c', false);
-    fixture.detectChanges();
+    propose(fixture, 'b2c');
 
     expect(api.patches).toEqual([]);
-    expect(host(fixture).querySelector('[data-delivery-closing]')?.textContent).toContain(
-      'retire la livraison aux particuliers',
+    expect(row(fixture, 'b2c').textContent).toContain(
+      'La livraison ne sera plus proposée aux particuliers.',
     );
-    expect(saveButton(fixture)?.disabled).toBe(false);
+    expect(row(fixture, 'b2c').textContent).toContain('même saisie par l’équipe');
   });
 
-  it('enregistre la seule case changée, relit et rend le réglage', async () => {
+  it('confirmée, n’envoie que cette clientèle, relit et rend le réglage', async () => {
     const api = new FakeSettings(OPEN);
     const { fixture, emitted } = mount(api);
 
-    fixture.componentInstance['set']('b2b', false);
-    await fixture.componentInstance['save']();
-    fixture.detectChanges();
+    propose(fixture, 'b2b').click();
+    await settle(fixture);
 
     expect(api.patches).toEqual([{ openToB2b: false }]);
     expect(emitted.map((view) => view.openToB2b)).toEqual([false]);
-    expect(host(fixture).querySelector('[data-delivery-closing]')).toBeNull();
-    expect(saveButton(fixture)?.disabled).toBe(true);
+    expect(row(fixture, 'b2b').textContent).toContain('Rouvrir');
   });
 
-  it('un refus garde le brouillon, ne rend rien, et le dit', async () => {
+  it('un refus ne rend rien, garde l’état servi, et le dit', async () => {
     const api = new FakeSettings(OPEN);
     api.refusal = { status: 403, error: { message: 'Droit insuffisant.' } };
     const { fixture, emitted } = mount(api);
 
-    fixture.componentInstance['set']('b2c', false);
-    await fixture.componentInstance['save']();
-    fixture.detectChanges();
+    propose(fixture, 'b2c').click();
+    await settle(fixture);
 
     expect(emitted).toEqual([]);
-    expect(fixture.componentInstance['draft']()).toEqual({ openToB2b: true, openToB2c: false });
+    expect(row(fixture, 'b2c').textContent).toContain('Proposée');
     expect(host(fixture).querySelector('fold-callout[variant="alert"]')?.textContent).toContain(
       'Droit insuffisant.',
     );
   });
 
-  it('en lecture seule, montre les cases figées, sans « Enregistrer »', () => {
+  it('en lecture seule, dit l’état sans aucun geste', () => {
     const { fixture } = mount(new FakeSettings(OPEN), OPEN, ['delivery_availability:read']);
 
-    expect(saveButton(fixture)).toBeNull();
-    expect(host(fixture).textContent).not.toContain('Enregistrer');
+    expect(row(fixture, 'b2b').textContent).toContain('Proposée');
+    expect(host(fixture).querySelector('button')).toBeNull();
   });
 });

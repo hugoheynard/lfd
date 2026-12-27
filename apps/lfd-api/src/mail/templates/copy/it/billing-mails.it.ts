@@ -10,6 +10,7 @@ export const BILLING_MAILS_IT: BillingMailsCopy = {
     intro:
       "{seller} ha emesso la fattura {number} intestata a {buyer}{period}, per un importo di {total} IVA inclusa.",
     periodClause: " per gli ordini {period}",
+    separateOrderNote: "Questa fattura riguarda l'ordine {ref}, fatturato a parte.",
     attachedNote:
       "È allegata a questo messaggio in formato PDF Factur-X: il suo software di contabilità può leggerne i dati.",
     invoiceLabel: "Fattura",

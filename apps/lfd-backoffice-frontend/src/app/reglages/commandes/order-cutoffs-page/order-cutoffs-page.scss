@@ -1,16 +1,19 @@
 .blocks {
+  /* Des titres de carte dans la police du texte : une page de réglages reste sobre. */
+  --fold-font-label: var(--fold-font-sans);
+
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-lg);
 }
 
-.grace {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fold-space-md);
+.blocks[hidden] {
+  display: none;
 }
 
-.duration {
-  margin: 0;
-  font-weight: 600;
+/* Les deux heures dont la plus tardive fixe l'arrêt du plan : côte à côte dès que la place le permet. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--fold-space-lg);
 }

@@ -5,6 +5,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { CompanyInvoicesReader } from "../../domain/ports/company-invoices.reader.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceSettlementFactsReader } from "../../domain/ports/invoice-settlement-facts.reader.js";
+import { SeparateInvoiceOrdersReader } from "../../domain/ports/separate-invoice-orders.reader.js";
 import { UnpaidAccessReader } from "../../domain/ports/unpaid-access.reader.js";
 import { parisDayOf } from "../../domain/services/collection-test-file.js";
 import { ensureInvoiceAccess } from "../../domain/services/invoice-access.js";
@@ -34,6 +35,7 @@ export class ListMyCompanyInvoicesHandler implements IQueryHandler<
     private readonly settlements: InvoiceSettlementFactsReader,
     private readonly clock: Clock,
     private readonly cardLinks: InvoiceCardLinks,
+    private readonly separateOrders: SeparateInvoiceOrdersReader,
   ) {}
 
   async execute(query: ListMyCompanyInvoicesQuery): Promise<MyIssuedInvoicesView> {
@@ -47,6 +49,7 @@ export class ListMyCompanyInvoicesHandler implements IQueryHandler<
         chorus: this.chorus,
         settlements: this.settlements,
         cardLinks: this.cardLinks,
+        separateOrders: this.separateOrders,
       },
       await this.invoices.visibleTo(query.companyId),
       query.filter,

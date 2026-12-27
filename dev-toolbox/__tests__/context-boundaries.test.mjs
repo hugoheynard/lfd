@@ -127,3 +127,14 @@ test("folie-event n'atteint que le socle et la plateforme, et seule la racine l'
     assert.equal(judgeImport(from, "../folie-event/x.js").kind, "forbidden", from);
   }
 });
+
+test("le commerce atteint events par son canal commerce seulement, et jamais l'inverse", () => {
+  const from = "lafoliecoffee/account/infrastructure/x.ts";
+  assert.equal(judgeImport(from, "../../../events/channels/commerce/index.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../events/channels/production/x.js").kind, "off-surface");
+  assert.equal(judgeImport(from, "../../../events/event/domain/x.js").kind, "off-surface");
+  assert.equal(
+    judgeImport("events/event/x.ts", "../../lafoliecoffee/account/x.js").kind,
+    "forbidden",
+  );
+});

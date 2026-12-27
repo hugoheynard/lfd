@@ -16,8 +16,10 @@ const WEDDING: EventSummaryView = {
   id: 'evt_1',
   name: 'Mariage Durand',
   date: '2026-12-12',
+  endDate: '2026-12-12',
   applications: ['lafoliecoffee'],
   functionSheetCount: 2,
+  orderCount: 3,
 };
 
 interface Rendered {
@@ -69,7 +71,7 @@ async function render(
 /** Le geste « Créer », sans passer par le DOM du popover (projeté hors du composant). */
 function createWith(page: EventsPage, name: string, date: string): Promise<void> {
   page.draftName.set(name);
-  page.draftDate.set(date);
+  page.chooseStart(date);
   return page.create();
 }
 
@@ -102,6 +104,22 @@ describe('EventsPage', () => {
     expect(created[0]?.payload).toEqual({ name: 'Gala', date: '2026-12-31' });
     expect(created[0]?.key).toMatch(/.+/u);
     expect(navigate).toHaveBeenCalledWith(['/evenements', 'evt_new']);
+  });
+
+  it('envoie le dernier jour d’un événement de plusieurs jours, et refuse l’ordre inverse', async () => {
+    const { page, created } = await render(async () => []);
+    page.chooseStart('2026-12-30');
+    page.draftEndDate.set('2026-12-29');
+    page.draftName.set('Gala');
+    await page.create();
+    expect(created).toHaveLength(0);
+    page.draftEndDate.set('2026-12-31');
+    await page.create();
+    expect(created[0]?.payload).toEqual({
+      name: 'Gala',
+      date: '2026-12-30',
+      endDate: '2026-12-31',
+    });
   });
 
   it('n’envoie rien sans nom', async () => {

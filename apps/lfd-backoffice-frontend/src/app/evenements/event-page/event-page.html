@@ -18,64 +18,194 @@
         <div class="sections">
           @if (archived()) {
             <fold-callout variant="info" data-archived>
-              Cet événement est archivé : son nom, sa date et ses fiches ne changent plus.
+              Cet événement est archivé : son nom, ses jours, ses commandes et ses fiches ne
+              changent plus.
             </fold-callout>
           }
 
-          <fold-card>
-            <div class="identity">
-              <fold-element-title variant="title" title="Nom et date" />
-              <fold-input
-                label="Nom"
-                required
-                [value]="draftName()"
-                [readOnly]="!editable()"
-                (valueChange)="draftName.set($event)"
-                data-event-name
+          <fold-nav-layout>
+            <fold-tabs
+              tabNav
+              #bar="foldTabs"
+              size="compact"
+              activeStyle="fill"
+              background="surface"
+              [tabs]="tabs()"
+              [activeKey]="tab()"
+              (activeKeyChange)="selectTab($event)"
+              data-event-tabs
+            />
+
+            @if (progress(); as line) {
+              <p class="progress" data-progress>{{ line }}</p>
+            }
+
+            <fold-tab-panel [tabs]="bar" key="evenement">
+              <fold-card>
+                <div class="identity">
+                  <fold-element-title variant="title" title="Événement" />
+                  <fold-input
+                    label="Nom"
+                    required
+                    [value]="draftName()"
+                    [readOnly]="!editable()"
+                    (valueChange)="draftName.set($event)"
+                    data-event-name
+                  />
+                  @if (editable()) {
+                    <fold-view-toggle
+                      ariaLabel="Pour qui est l’événement"
+                      [options]="kinds"
+                      [value]="draftKind() ?? ''"
+                      (valueChange)="chooseKind($event)"
+                      data-event-kind
+                    />
+                  } @else if (draftKind(); as kind) {
+                    <p class="hint">{{ kind === 'internal' ? 'Interne' : 'Pour un client' }}</p>
+                  }
+                  <p class="hint" data-kind-hint>
+                    @switch (draftKind()) {
+                      @case ('internal') {
+                        Pour une de nos maisons : rien ne sera facturé.
+                      }
+                      @case ('customer') {
+                        Un client extérieur, avec un devis puis une facture.
+                      }
+                      @default {
+                        Dites si l’événement est interne ou pour un client.
+                      }
+                    }
+                  </p>
+                  <fold-date
+                    label="Premier jour"
+                    required
+                    hint="Le changer déplace l’événement, avec ses commandes et ses fiches."
+                    [value]="draftDate()"
+                    [readOnly]="!editable()"
+                    (valueChange)="chooseStart($event)"
+                    data-event-date
+                  />
+                  <fold-date
+                    label="Dernier jour"
+                    required
+                    hint="Le même jour pour un événement d’une journée."
+                    [min]="draftDate()"
+                    [value]="draftEndDate()"
+                    [readOnly]="!editable()"
+                    (valueChange)="draftEndDate.set($event)"
+                    data-event-end-date
+                  />
+                  @if (reversed()) {
+                    <fold-callout variant="warning" data-reversed>
+                      Le dernier jour est avant le premier.
+                    </fold-callout>
+                  }
+                  @if (editable()) {
+                    <div class="actions">
+                      <button
+                        foldButton
+                        intent="primary"
+                        [disabled]="revision() === null"
+                        [loading]="saving()"
+                        (click)="save()"
+                        data-event-save
+                      >
+                        Enregistrer
+                      </button>
+                    </div>
+                  }
+                </div>
+              </fold-card>
+            </fold-tab-panel>
+
+            <fold-tab-panel [tabs]="bar" key="client">
+              @if (opened().has('client')) {
+                <app-event-client-card
+                  [eventId]="current.id"
+                  [kind]="facts()?.kind ?? null"
+                  [terms]="orderTerms()"
+                  [orderCount]="orders().length"
+                  [canWrite]="editable()"
+                  (changed)="refresh()"
+                />
+              }
+            </fold-tab-panel>
+
+            <fold-tab-panel [tabs]="bar" key="commandes">
+              <app-event-orders-card
+                [eventId]="current.id"
+                [companyId]="orderTerms()?.companyId ?? null"
+                [days]="days()"
+                [orders]="orders()"
+                [canWrite]="editable()"
+                (changed)="refresh()"
               />
-              <fold-date
-                label="Date"
-                required
-                hint="Les fiches de fonction sortent avec le dossier de production de ce jour."
-                [value]="draftDate()"
-                [readOnly]="!editable()"
-                (valueChange)="draftDate.set($event)"
-                data-event-date
+            </fold-tab-panel>
+
+            <fold-tab-panel [tabs]="bar" key="fiches">
+              <app-function-sheets-card
+                [eventId]="current.id"
+                [sheets]="current.functionSheets"
+                [days]="days()"
+                [canWrite]="editable()"
+                (changed)="refresh()"
               />
-              @if (editable()) {
-                <div class="actions">
+            </fold-tab-panel>
+
+            <fold-tab-panel [tabs]="bar" key="devis">
+              @if (opened().has('devis')) {
+                <app-event-quote-card
+                  [eventId]="current.id"
+                  [kind]="facts()?.kind ?? null"
+                  [terms]="orderTerms()"
+                  [quote]="facts()?.quote ?? null"
+                  [canWrite]="editable()"
+                  (changed)="refresh()"
+                />
+              }
+            </fold-tab-panel>
+
+            @if (editable()) {
+              <fold-tab-panel [tabs]="bar" key="danger">
+                <fold-danger-zone
+                  appearance="section"
+                  title="Archiver cet événement"
+                  actionLabel="Archiver"
+                  message="L’événement sort de la table et ses fiches ne sortent plus avec le dossier du jour. Rien n’est effacé."
+                  (confirmed)="archive()"
+                  data-event-archive
+                />
+              </fold-tab-panel>
+            }
+            @if (step() !== null) {
+              <div class="steps">
+                @if (previous(); as target) {
                   <button
                     foldButton
-                    intent="primary"
-                    [disabled]="revision() === null"
-                    [loading]="saving()"
-                    (click)="save()"
-                    data-event-save
+                    emphasis="outline"
+                    intent="neutral"
+                    type="button"
+                    (click)="selectTab(target)"
+                    data-previous
                   >
-                    Enregistrer
+                    Précédent : {{ labelOf(target) }}
                   </button>
-                </div>
-              }
-            </div>
-          </fold-card>
-
-          <app-function-sheets-card
-            [eventId]="current.id"
-            [sheets]="current.functionSheets"
-            [canWrite]="editable()"
-            (changed)="refresh()"
-          />
-
-          @if (editable()) {
-            <fold-danger-zone
-              appearance="section"
-              title="Archiver cet événement"
-              actionLabel="Archiver"
-              message="L’événement sort de la table et ses fiches ne sortent plus avec le dossier du jour. Rien n’est effacé."
-              (confirmed)="archive()"
-              data-event-archive
-            />
-          }
+                }
+                @if (next(); as target) {
+                  <button
+                    foldButton
+                    emphasis="outline"
+                    type="button"
+                    class="next"
+                    (click)="selectTab(target)"
+                    data-next
+                  >
+                    Suivant : {{ labelOf(target) }}
+                  </button>
+                }
+              </div>
+            }
+          </fold-nav-layout>
         </div>
       }
     }

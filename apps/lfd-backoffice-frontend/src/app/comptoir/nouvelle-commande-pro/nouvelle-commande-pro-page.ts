@@ -1,7 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { companyDisplayName, type OrderDraftSummaryView } from '@lfd/contracts';
-import { type CounterCustomerCard } from '@lfd/backoffice-contracts';
+import { type CounterCustomerCard, type CounterOpeningsView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,
@@ -10,6 +11,7 @@ import {
   FoldCardComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldInfoComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
   FoldPanelHostService,
@@ -29,9 +31,11 @@ import {
 } from '../../commandes/nouvelle-commande/order-entry-return';
 import { OrderDraftsService } from '../../commandes/order-drafts.service';
 import { NotifyService } from '../../notify.service';
+import { CounterOpeningsService } from '../../reglages/comptoir/counter-openings.service';
 import { CounterCustomersService } from '../counter-customers.service';
 import { CounterDeliveryNoteService } from '../counter-delivery-note.service';
 import { matchesCounterSearch } from '../counter-customer-search';
+import { COUNTER_ACCOUNT_HELP, PROSPECT_HELP } from './account-kinds-help';
 import { draftBadgeLabel } from './draft-badge-label';
 import { CounterAccountPanel } from './counter-account-panel/counter-account-panel';
 import { ProspectPanel } from './prospect-panel/prospect-panel';
@@ -81,9 +85,11 @@ interface CompanyRow {
     FoldCardComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
+    FoldInfoComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldSearchComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './nouvelle-commande-pro-page.html',
   styleUrl: './nouvelle-commande-pro-page.scss',
@@ -96,18 +102,33 @@ export class NouvelleCommandeProPage {
   private readonly drafts = inject(OrderDraftsService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly openingsApi = inject(CounterOpeningsService);
+  /** Ce que les réglages du comptoir laissent ouvrir ; `null` tant que ce n'est pas lu. */
+  private readonly openings = signal<CounterOpeningsView | null>(null);
+  /** Le réglage n'a pas pu être lu : la page le dit, et ne propose aucune ouverture. */
+  protected readonly openingsUnread = signal(false);
   /**
    * « Nouveau prospect » : ouvrir un compte ET y commander — les deux droits.
    * Le vendeur du comptoir, qui n'a pas la fiche client, ne le voit pas.
+   * Désactivable dans Réglages › Comptoir.
    */
-  protected readonly canOpenProspect =
+  private readonly mayOpenProspect =
     this.permissions.can('b2b_companies:write') && this.permissions.can('b2b_place_order:write');
+  protected readonly canOpenProspect = computed(
+    () => this.mayOpenProspect && this.openings()?.prospectsEnabled === true,
+  );
   /**
    * « Compte au comptoir » : un compte au comptoir, sans SIRET
    * (`plan-comptes-du-comptoir.md`, § 3.4) — le droit qui couvre l'ouverture
    * ET la commande au compte pour lui.
+   * Désactivable dans Réglages › Comptoir ; le serveur refuse alors aussi.
    */
-  protected readonly canOpenCounterAccount = this.permissions.can('b2b_counter_accounts:write');
+  private readonly mayOpenCounterAccount = this.permissions.can('b2b_counter_accounts:write');
+  protected readonly canOpenCounterAccount = computed(
+    () => this.mayOpenCounterAccount && this.openings()?.counterAccountsEnabled === true,
+  );
+  protected readonly counterAccountHelp = COUNTER_ACCOUNT_HELP;
+  protected readonly prospectHelp = PROSPECT_HELP;
   /** D'où l'on vient (`?retour=`) : « Terminer » et le lien retour y ramènent. */
   readonly retour = input<string>();
   protected readonly backTarget = computed(() => returnTargetOf(this.retour()));
@@ -152,12 +173,27 @@ export class NouvelleCommandeProPage {
     this.state.set('loading');
     // En parallèle de la liste, et sans jamais la retenir.
     void this.loadDrafts();
+    void this.loadOpenings();
     try {
       // Le serveur ne rend que les sociétés actives : aucun filtre à refaire ici.
       this.active.set(await this.customers.list());
       this.state.set('ready');
     } catch {
       this.state.set('error');
+    }
+  }
+
+  /** Lu seulement pour qui a le droit d'ouvrir : les autres n'ont aucun bouton à montrer. */
+  protected async loadOpenings(): Promise<void> {
+    if (!this.mayOpenProspect && !this.mayOpenCounterAccount) {
+      return;
+    }
+    this.openingsUnread.set(false);
+    try {
+      this.openings.set(await this.openingsApi.current());
+    } catch {
+      this.openings.set(null);
+      this.openingsUnread.set(true);
     }
   }
 

@@ -1,4 +1,5 @@
 import type { StaffPermission } from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -25,12 +26,17 @@ const FORECAST_LINK = "/production/previsionnel";
  * alerte manuelle partie avant un passage en automatique), et l'idempotence
  * avalerait alors l'alerte qui compte ; et le geste diffère — ici, on ne sait
  * pas jusqu'où la tentative morte est allée.
+ *
+ * `awaitingArrest` a la sienne pour la même raison : sur la clé de
+ * `notArrested`, elle avalerait l'échec du secours, la même nuit.
  */
 export const PLAN_ARREST_NOTICES = {
   nothingToArrest: "production.plan_nothing_to_arrest",
   notArrested: "production.plan_not_arrested",
   todayNotArrested: "production.plan_today_not_arrested",
   autoCloseStalled: "production.plan_auto_close_stalled",
+  awaitingArrest: "production.plan_awaiting_arrest",
+  fallbackArrested: "production.plan_fallback_arrested",
   dossierNotSent: "production.dossier_not_sent",
   dossierNotPrepared: "production.dossier_not_prepared",
 } as const;
@@ -73,6 +79,52 @@ export class PlanArrestBell {
       subject: `Le plan du ${label} n'est pas arrêté`,
       body,
     });
+  }
+
+  /** Mode manuel : l'heure est passée, le plan attend une personne jusqu'au secours. */
+  async awaitingArrest(day: ServiceDay, fallbackAt: Date, at: Date): Promise<void> {
+    const label = frenchDayLabel(day.value);
+    await this.ring(PLAN_ARREST_NOTICES.awaitingArrest, day, at, {
+      subject: `Le plan du ${label} attend d'être arrêté`,
+      body: `L'heure limite est passée : les clients ne commandent plus pour le ${label}. Arrêtez le plan depuis le prévisionnel. Sans arrêt de votre part, il s'arrêtera tout seul le ${momentLabel(fallbackAt)}.`,
+    });
+  }
+
+  /** Mode manuel : personne n'a arrêté, le secours l'a fait. */
+  async fallbackArrested(day: ServiceDay, at: Date): Promise<void> {
+    const label = frenchDayLabel(day.value);
+    await this.ring(PLAN_ARREST_NOTICES.fallbackArrested, day, at, {
+      subject: `Le plan du ${label} a été arrêté par le secours`,
+      body: `Personne n'avait arrêté le plan du ${label} : l'arrêt de secours l'a fait. Le fournil, le colisage et la livraison ont leur liste. Une commande oubliée s'ajoute par « Reprendre le tirage », sur la fiche d'atelier.`,
+    });
+  }
+
+  /** Mode manuel posé après l'heure du secours : il ne sonnera pas pour cette journée. */
+  async fallbackMissed(day: ServiceDay, at: Date): Promise<void> {
+    const label = frenchDayLabel(day.value);
+    await this.ring(PLAN_ARREST_NOTICES.notArrested, day, at, {
+      subject: `Le plan du ${label} n'est pas arrêté`,
+      body: `L'arrêt manuel a été choisi après l'heure de l'arrêt de secours : il ne se déclenchera pas pour le ${label}. Arrêtez le plan à la main depuis le prévisionnel.`,
+    });
+  }
+
+  /**
+   * Mode manuel : une journée rouverte est restée ouverte après l'heure du
+   * secours, qui ne la reprend pas. Une alerte par RÉOUVERTURE : la clé porte
+   * son instant.
+   */
+  async reopenedNotArrested(day: ServiceDay, reopenedAt: Date, at: Date): Promise<void> {
+    const label = frenchDayLabel(day.value);
+    await this.ring(
+      PLAN_ARREST_NOTICES.notArrested,
+      day,
+      at,
+      {
+        subject: `Le plan du ${label}, rouvert, n'est pas arrêté`,
+        body: `Le plan du ${label} a été rouvert et l'heure de l'arrêt de secours est passée. Le secours ne reprend pas une journée rouverte : arrêtez-la à la main depuis le prévisionnel.`,
+      },
+      reopenedAt.toISOString(),
+    );
   }
 
   /** L'arrêt automatique est resté en suspens plus de quinze minutes (Q8). */
@@ -164,4 +216,10 @@ export class PlanArrestBell {
       },
     ]);
   }
+}
+
+/** « lundi 7 septembre à 23:00 », à l'heure de la maison. */
+function momentLabel(at: Date): string {
+  const local = instantToLocal(at);
+  return `${frenchDayLabel(local.day)} à ${local.time}`;
 }

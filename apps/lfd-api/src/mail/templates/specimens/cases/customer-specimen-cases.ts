@@ -169,6 +169,12 @@ export const CUSTOMER_CASE_TABLES: Pick<
           publicPaymentDeadlineDays: 30,
         }),
       ),
+      variantCase(
+        "customer.invoice-issued",
+        "separateOrder",
+        "Commande facturée à part",
+        (data) => ({ ...data, separateOrderNumber: `${SPECIMEN_MARK}-0001` }),
+      ),
       variantCase("customer.invoice-issued", "cardLink", "Facture à payer par carte", (data) => ({
         ...data,
         paymentMeans: null,

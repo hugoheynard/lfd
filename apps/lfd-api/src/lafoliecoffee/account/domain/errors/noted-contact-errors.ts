@@ -1,4 +1,7 @@
-import { DomainError } from "../../../../platform/shared/errors/app-error.js";
+import {
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Le jour d'un contact noté n'est pas un jour du calendrier (400) — un
@@ -35,6 +38,16 @@ export class NotedContactNoteTooLongError extends DomainError {
     super(
       "account.noted_contact.note_too_long",
       `La note d'un contact tient en ${maxLength} caractères au plus. Raccourcissez-la : le détail d'un échange a sa place dans les notes du commercial.`,
+    );
+  }
+}
+
+/** Le contact à annuler n'est pas noté sur cette société (404). */
+export class NotedContactNotFoundError extends ResourceNotFoundError {
+  constructor(readonly contactId: string) {
+    super(
+      "account.noted_contact.not_found",
+      "Ce contact n'est pas noté sur ce client. Rechargez la page pour voir ses contacts.",
     );
   }
 }

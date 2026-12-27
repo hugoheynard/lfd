@@ -14,6 +14,7 @@ import {
   FixedSameDay,
   GATE_NOW,
   RecordingAdmissionDesk,
+  FixedAwaitingPlans,
 } from "../../../application/commands/__tests__/plan-doubles.js";
 import {
   FixedShelfStock,
@@ -135,6 +136,7 @@ function handlerOf({
     new FixedSameDay(sameDay),
     new FixedClock(GATE_NOW),
     sameDayArticlesOver(),
+    new FixedAwaitingPlans(),
   );
   const circuit = shelfCircuitOf(plans, {
     sameDay: new FixedSameDay(sameDay),

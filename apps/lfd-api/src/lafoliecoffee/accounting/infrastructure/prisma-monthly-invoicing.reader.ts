@@ -7,7 +7,16 @@ import { invoiceGroupKey, type InvoiceableOrder } from "../domain/services/month
 import type { CollectionFormName } from "../domain/value-objects/collection-form.js";
 import { budgetCommitmentOf } from "../../../invoicing/channels/body/index.js";
 import { readInvoicingBase } from "./invoicing-base.reading.js";
-import { ISSUED_OUTCOME, mandateIdOfColumn } from "./prisma-monthly-invoice-outcomes.js";
+import type { ClosureStanding, SeparateOrder } from "../domain/services/separate-invoices.js";
+import { invoicingProgress } from "./cycle-order-membership.js";
+import { separateOrdersNamed } from "./separate-orders-named.js";
+import {
+  BLOCKED_OUTCOME,
+  ISSUED_OUTCOME,
+  mandateIdOfColumn,
+  NO_SEPARATE_ORDER_COLUMN,
+  separateOrderFieldOf,
+} from "./prisma-monthly-invoice-outcomes.js";
 
 /**
  * Ce que lit la facture du mois (E4). L'assiette est `readInvoicingBase`,
@@ -81,6 +90,7 @@ export class PrismaMonthlyInvoicingReader extends MonthlyInvoicingReader {
         mandateId: true,
         budgetCommitmentNumber: true,
         budgetCommitmentServiceCode: true,
+        separateOrderId: true,
       },
     });
     return new Set(
@@ -89,8 +99,33 @@ export class PrismaMonthlyInvoicingReader extends MonthlyInvoicingReader {
           row.payerCompanyId,
           mandateIdOfColumn(row.mandateId),
           budgetCommitmentOf(row.budgetCommitmentNumber, row.budgetCommitmentServiceCode),
+          separateOrderFieldOf(row.separateOrderId).separateOrderId,
         ),
       ),
     );
+  }
+
+  separateOrdersOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, SeparateOrder>> {
+    return separateOrdersNamed(this.prisma, orderIds);
+  }
+
+  async closureStanding(legalEntityId: string, periodClosesAt: Date): Promise<ClosureStanding> {
+    const [progress, blocked] = await Promise.all([
+      invoicingProgress(this.prisma),
+      this.prisma.invoiceMonthlyOutcome.findMany({
+        where: {
+          legalEntityId,
+          periodClosesAt,
+          outcome: BLOCKED_OUTCOME,
+          separateOrderId: { not: NO_SEPARATE_ORDER_COLUMN },
+        },
+        select: { separateOrderId: true },
+      }),
+    ]);
+    return {
+      closesAt: periodClosesAt,
+      lastRunClosure: progress.lastRunClosure,
+      blockedSeparateOrders: new Set(blocked.map((row) => row.separateOrderId)),
+    };
   }
 }

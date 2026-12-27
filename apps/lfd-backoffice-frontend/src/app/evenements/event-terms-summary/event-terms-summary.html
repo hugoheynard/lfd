@@ -1,0 +1,17 @@
+@if (terms(); as recorded) {
+  <fold-field-list data-terms-summary>
+    <fold-field label="Client">{{ recorded.companyName }}</fold-field>
+    <fold-field label="Interlocuteur">{{ recorded.buyerName }}</fold-field>
+    <fold-field label="Règlement">{{ settlement() }}</fold-field>
+    @if (deposit(); as agreed) {
+      <fold-field label="Acompte, noté et non encaissé">{{ agreed }}</fold-field>
+    }
+  </fold-field-list>
+} @else {
+  <fold-empty-state
+    title="Aucun client enregistré"
+    subtitle="Le client et le règlement de cet événement ne sont pas renseignés."
+  >
+    <fold-icon empty-icon name="customer-account" />
+  </fold-empty-state>
+}

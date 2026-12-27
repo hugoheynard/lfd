@@ -1,7 +1,7 @@
 <fold-page-layout icon="planning" title="Événements" separator>
   <p description>
-    Les journées d’événement et leurs fiches de fonction, imprimées avec le dossier de production du
-    jour.
+    Les événements, leurs commandes et leurs fiches de fonction, imprimées avec le dossier de
+    production du jour.
   </p>
 
   @if (canWrite()) {
@@ -27,11 +27,20 @@
             data-create-name
           />
           <fold-date
-            label="Date"
+            label="Premier jour"
             required
             [value]="draftDate()"
-            (valueChange)="draftDate.set($event)"
+            (valueChange)="chooseStart($event)"
             data-create-date
+          />
+          <fold-date
+            label="Dernier jour"
+            required
+            hint="Le même jour pour un événement d’une journée."
+            [min]="draftDate()"
+            [value]="draftEndDate()"
+            (valueChange)="draftEndDate.set($event)"
+            data-create-end-date
           />
           <button
             foldButton

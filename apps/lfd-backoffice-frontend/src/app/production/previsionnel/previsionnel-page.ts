@@ -39,7 +39,7 @@ import { forecastRayons, totalOfRayons } from './previsionnel-matrix';
 import { WorkstationsService } from '../workstations.service';
 import { rememberDay, rememberedDay } from './phone-memory';
 import { phoneMedia } from './forecast-table/forecast-phone';
-import { autoCloseAheadLabel } from './auto-close-label';
+import { autoCloseAheadLabel, fallbackMoment, manualArrestLabel } from './auto-close-label';
 import {
   DAY_FOOT_ROWS,
   FORECAST_DAYS,
@@ -348,6 +348,17 @@ export class PrevisionnelPage {
     return autoCloseAheadLabel(day?.closesAt ?? null, this.now());
   });
 
+  /**
+   * En mode manuel, où en est la journée que le bouton vise : à partir de quand
+   * elle s'arrête à la main, puis qu'elle attend, et l'heure du secours. Une
+   * information, montrée à tout lecteur du plan ; `null` en automatique.
+   */
+  protected readonly manualArrest = computed(() => {
+    const target = this.dayToArrest();
+    const day = this.aheadDays().find((candidate) => candidate.date === target?.date);
+    return day === undefined ? null : manualArrestLabel(day, this.now());
+  });
+
   /** « la fournée de demain (commandes du mar. 3 nov.) » — cf. `batch-wording.ts`. */
   protected batchLabel(day: {
     readonly date: string;
@@ -401,12 +412,29 @@ export class PrevisionnelPage {
     forecastHeaders([...this.aheadDays()], null, this.today),
   );
 
+  private readonly todayRead = computed(() =>
+    this.aheadDays().find((candidate) => candidate.date === this.today),
+  );
+
+  /** Le plan d'aujourd'hui attend une personne, et le secours est à venir : pas un oubli. */
+  protected readonly todayAwaits = computed(
+    () => this.todayRead()?.manualArrest?.awaiting === true,
+  );
+
+  /** L'heure du secours du plan d'aujourd'hui, « mardi à 05:00 ». */
+  protected readonly todayFallback = computed(() => {
+    const day = this.todayRead();
+    return day === undefined ? null : fallbackMoment(day);
+  });
+
   protected readonly dayToCatchUp = computed(() => {
-    const day = this.aheadDays().find((candidate) => candidate.date === this.today);
+    const day = this.todayRead();
     if (
       day === undefined ||
       day.date !== this.today ||
       day.closed ||
+      // En manuel, avant l'heure : rien n'est oublié, et l'arrêt serait refusé.
+      (!this.todayAwaits() && manualArrestLabel(day, this.now()) !== null) ||
       (day.orderCount === 0 && day.resupplyUnits === 0)
     ) {
       return undefined;

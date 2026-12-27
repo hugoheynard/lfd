@@ -1,19 +1,28 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { clockTimeSchema } from '@lfd/contracts';
-import { type OrderCutoffSettingsView } from '@lfd/backoffice-contracts';
-import { httpErrorMessage } from '@lfd/endpoints';
 import {
-  FoldBadgeComponent,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
+import type { OrderCutoffSettingsView } from '@lfd/backoffice-contracts';
+import {
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
+import { SettingRow } from '../setting-row/setting-row';
+import {
+  ResupplyTimeDialog,
+  type ResupplyTimeDialogData,
+} from './resupply-time-dialog/resupply-time-dialog';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -32,13 +41,12 @@ type LoadState = 'loading' | 'ready' | 'error';
   selector: 'app-resupply-cutoff-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FoldBadgeComponent,
     FoldButtonComponent,
-    FoldCalloutComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
+    SettingRow,
   ],
   templateUrl: './resupply-cutoff-card.html',
   styleUrl: './resupply-cutoff-card.scss',
@@ -46,21 +54,15 @@ type LoadState = 'loading' | 'ready' | 'error';
 export class ResupplyCutoffCard {
   private readonly service = inject(OrderCutoffSettingsService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly panelHost = inject(FoldPanelHostService);
 
   protected readonly canWrite = computed(() => this.permissions.can('lfc_order_settings:write'));
   protected readonly state = signal<LoadState>('loading');
   protected readonly settings = signal<OrderCutoffSettingsView | null>(null);
-  protected readonly pending = signal(false);
-  protected readonly failure = signal<string | null>(null);
-  /** L'heure saisie, `null` tant qu'on n'a pas touché au champ. */
-  protected readonly draft = signal<string | null>(null);
-
   protected readonly current = computed(() => this.settings()?.resupplyCutoffTime ?? '');
-  protected readonly time = computed(() => this.draft() ?? this.current());
-  protected readonly timeIsValid = computed(() => clockTimeSchema.safeParse(this.time()).success);
-  protected readonly canSave = computed(
-    () => this.timeIsValid() && this.time() !== this.current() && !this.pending(),
-  );
+
+  /** L'heure en vigueur, à chaque lecture : la page en déduit l'arrêt du plan. */
+  readonly timeLoaded = output<string>();
 
   constructor() {
     void this.load();
@@ -69,32 +71,21 @@ export class ResupplyCutoffCard {
   protected async load(): Promise<void> {
     this.state.set('loading');
     try {
-      this.settings.set(await this.service.read());
+      const settings = await this.service.read();
+      this.settings.set(settings);
+      this.timeLoaded.emit(settings.resupplyCutoffTime);
       this.state.set('ready');
     } catch {
       this.state.set('error');
     }
   }
 
-  protected onTime(event: Event): void {
-    this.draft.set((event.target as HTMLInputElement).value);
-  }
-
-  /** Enregistre l'heure, puis relit. Un refus laisse l'heure servie, avec la raison. */
-  protected async save(): Promise<void> {
-    if (!this.canSave()) {
-      return;
-    }
-    this.pending.set(true);
-    this.failure.set(null);
-    try {
-      await this.service.update({ resupplyCutoffTime: this.time() });
-      this.settings.set(await this.service.read());
-      this.draft.set(null);
-    } catch (error) {
-      this.failure.set(httpErrorMessage(error, "L'heure n'a pas pu être enregistrée."));
-    } finally {
-      this.pending.set(false);
-    }
+  protected edit(): void {
+    const data: ResupplyTimeDialogData = { time: this.current() };
+    void this.panelHost.open(ResupplyTimeDialog, { data }).closed.then((saved) => {
+      if (saved === true) {
+        void this.load();
+      }
+    });
   }
 }

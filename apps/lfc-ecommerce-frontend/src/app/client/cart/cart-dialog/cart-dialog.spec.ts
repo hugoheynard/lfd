@@ -30,6 +30,7 @@ import { SalesTermsConsent } from '../sales-terms-consent.service';
 import { ShopQuote, type QuoteStatus } from '../shop-quote.service';
 import type { ShopQuoteView } from '@lfd/contracts';
 import { ClientBudgetCommitment } from '../budget-commitment.service';
+import { ClientSeparateInvoice } from '../separate-invoice.service';
 import { CartDialog } from './cart-dialog';
 
 const AU_LABO: ServiceChoice = {
@@ -111,6 +112,8 @@ interface Monde {
   readonly dayGone?: boolean;
   /** Ce qui manque au bon de commande d'un organisme public (plan clients publics, § 6 quater). */
   readonly commitmentGap?: 'number' | 'serviceCode' | null;
+  /** La société peut demander une facture à part ; absent = non. */
+  readonly separate?: boolean;
 }
 
 /**
@@ -132,6 +135,19 @@ function consentDouble(published: boolean, outdated: boolean) {
       checked.set(on);
     },
   };
+}
+
+/** La facture à part, doublée : sa logique propre a sa suite. */
+function separateDouble(accepted: boolean) {
+  const chosen = signal(false);
+  return {
+    accepted: signal(accepted),
+    chosen,
+    ensure: (): void => undefined,
+    choose: (on: boolean): void => {
+      chosen.set(on);
+    },
+  } satisfies Pick<ClientSeparateInvoice, 'accepted' | 'chosen' | 'ensure' | 'choose'>;
 }
 
 /** Les adresses d'invité que l'écran a soumises à la question de l'exemption. */
@@ -209,6 +225,7 @@ function boot({
   cgvOutdated = false,
   dayGone = false,
   commitmentGap = null,
+  separate = false,
 }: Monde = {}): ComponentFixture<CartDialog> {
   localStorage.clear();
   TestBed.resetTestingModule();
@@ -238,6 +255,7 @@ function boot({
           setServiceCode: (): void => undefined,
         },
       },
+      { provide: ClientSeparateInvoice, useValue: separateDouble(separate) },
       { provide: SalesTermsConsent, useValue: consentDouble(cgv, cgvOutdated) },
       {
         provide: OrderAdmissionStore,
@@ -1177,5 +1195,76 @@ describe('le panier attend son devis avant de laisser valider', () => {
     bouton(fixture)?.click();
     await fixture.whenStable();
     expect(regle).toEqual([null]);
+  });
+});
+
+describe('le panier propose la facture à part', () => {
+  const PRO = { auth: RECONNU, granted: ['monthly'] } as const;
+  const laCase = (fixture: ComponentFixture<CartDialog>): HTMLInputElement | null =>
+    el(fixture).querySelector('[data-separate-invoice] input');
+  const cocher = (fixture: ComponentFixture<CartDialog>): void => {
+    laCase(fixture)?.click();
+    fixture.detectChanges();
+  };
+  const boutons = (fixture: ComponentFixture<CartDialog>): HTMLButtonElement[] => [
+    ...el(fixture).querySelectorAll<HTMLButtonElement>('.settle .pay'),
+  ];
+
+  it('à une société qui règle au compte et qui peut la demander, non cochée', () => {
+    const fixture = boot({ ...PRO, separate: true });
+
+    expect(laCase(fixture)?.checked).toBe(false);
+    expect(note(fixture)?.textContent?.trim()).toBe('');
+  });
+
+  it.each([
+    ['le serveur ne l’accepte pas', { ...PRO }],
+    ['le compte n’est pas proposé', { ...PRO, blocked: true, separate: true }],
+    ['la commande est interne', { ...PRO, inHousePayer: true, separate: true }],
+    ['le panier est vide', { ...PRO, panier: false, separate: true }],
+    [
+      'la boutique est fermée',
+      { ...PRO, separate: true, opening: { ordersOpenToB2b: false, ordersOpenToB2c: false } },
+    ],
+  ] satisfies [string, Monde][])('pas de case quand %s', (_cas, monde) => {
+    expect(laCase(boot(monde))).toBeNull();
+  });
+
+  it('cochée : dit près des deux boutons que la carte ne l’applique pas, sans bloquer', () => {
+    const fixture = boot({ ...PRO, separate: true });
+    cocher(fixture);
+
+    expect(note(fixture)?.textContent?.trim()).toBe(FR.cart.payHintSeparateInvoice);
+    expect(boutons(fixture).map((b) => b.disabled)).toEqual([false, false]);
+    expect(boutons(fixture).map((b) => b.getAttribute('aria-describedby'))).toEqual([
+      note(fixture)?.id,
+      note(fixture)?.id,
+    ]);
+  });
+
+  it('cochée : plus rien au panier ne parle de la facture du mois, sauf l’aide de la case', () => {
+    const fixture = boot({ ...PRO, separate: true });
+    cocher(fixture);
+
+    expect(el(fixture).textContent).toContain(FR.cart.pretaxNoteSeparate);
+    expect(el(fixture).textContent).not.toContain(FR.cart.pretaxNote);
+    expect(el(fixture).textContent).not.toContain(FR.cart.payHintAccountPickup);
+  });
+
+  it('décochée : les textes ordinaires reviennent', () => {
+    const fixture = boot({ ...PRO, separate: true });
+    cocher(fixture);
+    cocher(fixture);
+
+    expect(el(fixture).textContent).toContain(FR.cart.pretaxNote);
+    expect(el(fixture).textContent).toContain(FR.cart.payHintAccountPickup);
+    expect(note(fixture)?.textContent?.trim()).toBe('');
+  });
+
+  it('un organisme public, sans carte, garde sa phrase Chorus', () => {
+    const fixture = boot({ ...PRO, publicPayer: true, separate: true });
+    cocher(fixture);
+
+    expect(note(fixture)?.textContent?.trim()).toBe(FR.cart.payHintPublic);
   });
 });

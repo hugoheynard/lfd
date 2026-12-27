@@ -10,6 +10,7 @@ export const BILLING_MAILS_EN: BillingMailsCopy = {
     intro:
       "{seller} has issued invoice {number} addressed to {buyer}{period}, for {total} including VAT.",
     periodClause: " for the orders {period}",
+    separateOrderNote: "This invoice is for order {ref}, invoiced separately.",
     attachedNote:
       "It is attached to this message as a Factur-X PDF: your accounting software can read its data.",
     invoiceLabel: "Invoice",

@@ -242,6 +242,14 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       ),
     }),
   ),
+  /**
+   * L'équipe ouvre ou ferme « Ce client peut demander une facture à part »
+   * (`plan-facturer-une-commande-a-part.md`, § 4.5). Le sujet est la société
+   * réglée.
+   */
+  "company.separate_invoice_choice_set": fact(
+    payload({ subjectLabel: subjectLabel(), enabled: z.boolean() }),
+  ),
   "company.identity_corrected": labelled({
     raisonSociale: z.string(),
     formeJuridique: z.string(),
@@ -308,6 +316,18 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       mode: companyContactModeSchema,
       date: day(),
       note: z.string().min(1).optional(),
+    }),
+  ),
+  /**
+   * Un contact noté par erreur est annulé : il ne compte plus nulle part. Le
+   * fait d'origine reste au journal ; `notedContactId` le désigne.
+   */
+  "company.contact_withdrawn": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      notedContactId: z.string().min(1),
+      mode: companyContactModeSchema,
+      date: day(),
     }),
   ),
   /**

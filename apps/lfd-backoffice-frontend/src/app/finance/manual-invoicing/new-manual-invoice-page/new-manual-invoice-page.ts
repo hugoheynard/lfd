@@ -24,6 +24,8 @@ import {
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { EventsService } from '../../../evenements/events.service';
+import { eventQuotePrefill, type EventQuotePrefill } from '../event-quote-prefill';
 import { ManualInvoiceAdjustments } from '../manual-invoice-adjustments/manual-invoice-adjustments';
 import {
   ManualInvoiceBuyer,
@@ -109,7 +111,11 @@ export class NewManualInvoicePage {
   /** Le brouillon de devis à modifier (`/finance/devis/:id/modifier`) ; absent : une saisie neuve. */
   readonly id = input<string | undefined>(undefined);
 
+  /** `?evenement=` : le devis de cet événement, prérempli de ses commandes, puis rattaché. */
+  readonly evenement = input<string | undefined>(undefined);
+
   private readonly api = inject(ManualInvoicesService);
+  private readonly events = inject(EventsService);
   private readonly quotesApi = inject(ManualQuotesService);
   private readonly permissions = inject(PermissionsStore);
   private readonly submission = new ManualInvoiceSubmission();
@@ -155,6 +161,8 @@ export class NewManualInvoicePage {
         : 'Modifier le devis'
       : 'Nouvelle facture libre',
   );
+  /** L'événement dont on fait le devis ; `null` pour une saisie ordinaire. */
+  protected readonly forEvent = signal<EventQuotePrefill | null>(null);
   /** Le ponctuel du brouillon ouvert, nommé d'emblée dans la liste des acheteurs. */
   protected readonly knownOneOff = signal<KnownOneOffBuyer | null>(null);
 
@@ -239,13 +247,14 @@ export class NewManualInvoicePage {
         this.applyQuote(quoteFieldsOf(quote.payload));
         this.knownOneOff.set(knownOneOffOf(quote));
       }
+      await this.prefillFromEvent();
       if (this.legalEntityId() === null) {
         this.legalEntityId.set(soleEntityId);
       }
       if (this.activityId() === null) {
         this.activityId.set(soleActivityId);
       }
-      if (this.canCompanies() && this.id() === undefined) {
+      if (this.canCompanies() && this.id() === undefined && this.forEvent() === null) {
         this.buyer.update((buyer) => ({ ...buyer, mode: 'company' }));
       }
       this.loadState.set('ready');
@@ -263,7 +272,13 @@ export class NewManualInvoicePage {
       return;
     }
     if (this.isQuote()) {
-      await this.submission.saveQuote(this.id(), quotePayloadOf(issue.value, this.validUntil()));
+      const payload = quotePayloadOf(issue.value, this.validUntil());
+      const eventId = this.evenement();
+      if (eventId !== undefined && this.forEvent() !== null) {
+        await this.submission.saveEventQuote(eventId, payload);
+      } else {
+        await this.submission.saveQuote(this.id(), payload);
+      }
       return;
     }
     await this.submission.issueInvoice(issue.value);
@@ -272,8 +287,26 @@ export class NewManualInvoicePage {
   /** Le moyen par défaut de l'entité choisie, sauf sur un brouillon rouvert. */
   private async applySettings(legalEntityId: string): Promise<void> {
     const choice = await this.entitySettings.read(legalEntityId, () => this.legalEntityId());
-    if (choice !== null && this.id() === undefined) {
+    if (choice !== null && this.id() === undefined && this.forEvent() === null) {
       this.paymentChoice.set(choice);
+    }
+  }
+
+  /** Un événement sans client, ou interne, ne préremplit rien : la saisie reste ordinaire. */
+  private async prefillFromEvent(): Promise<void> {
+    const eventId = this.evenement();
+    if (!this.isQuote() || this.id() !== undefined || eventId === undefined) {
+      return;
+    }
+    const prefill = eventQuotePrefill(await this.events.detail(eventId));
+    this.forEvent.set(prefill);
+    if (prefill !== null) {
+      this.buyer.set(prefill.buyer);
+      this.entries.set(prefill.entries);
+      this.paymentChoice.set(prefill.paymentChoice);
+      this.deliveredOn.set(prefill.deliveredOn);
+      this.deliveredUntil.set(prefill.deliveredUntil);
+      this.deliveryAddress.set(prefill.deliveryAddress);
     }
   }
 

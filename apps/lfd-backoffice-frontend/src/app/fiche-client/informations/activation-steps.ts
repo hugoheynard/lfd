@@ -28,6 +28,12 @@ export type StepKey =
    */
   | 'kbis_verify'
   /**
+   * Le **moyen de paiement** d'un client au compte, tant que personne ne l'a
+   * choisi. Il passe avant le RIB et le mandat, qui ne servent qu'au
+   * prélèvement. Jamais bloquant, comme eux.
+   */
+  | 'means'
+  /**
    * Le **RIB** puis le **mandat SEPA**, réclamés seulement quand un règlement
    * différé est accordé : c'est là qu'on prélèvera. Jamais bloquants — la
    * porte d'activation ne les connaît pas (`activation-gate.ts`), et l'écran
@@ -105,6 +111,12 @@ const STEP_TEXTS: Readonly<Record<StepKey, Omit<ActivationStep, 'key' | 'blockin
     detail:
       "Un organisme public est facturé par Chorus Pro : relevez dans l'annuaire ce qu'il exige sur ses factures (engagement, code service).",
     cta: 'Relever la fiche Chorus',
+  },
+  means: {
+    title: 'Moyen de paiement à choisir',
+    detail:
+      'Le paiement au compte est accordé, mais personne n’a dit comment ce client règle : prélèvement, virement ou carte par lien.',
+    cta: 'Choisir le moyen',
   },
   bank_account: {
     title: 'RIB du client',
@@ -231,7 +243,8 @@ export function activationSteps(company: AdminCompanyDetail | null): readonly Ac
 }
 
 /**
- * Le RIB, puis le mandat — **un geste à la fois**, comme détenteur puis
+ * Le moyen de paiement tant qu'il n'est pas choisi ; ensuite, au prélèvement, le
+ * RIB, puis le mandat — **un geste à la fois**, comme détenteur puis
  * téléphone : la frappe d'un mandat exige le RIB (`mint-blockers.ts`), le
  * réclamer avant serait demander ce qu'on ne peut pas encore produire.
  *
@@ -240,11 +253,12 @@ export function activationSteps(company: AdminCompanyDetail | null): readonly Ac
  * son principal, n'a pas la section où se saisissent RIB et mandat.
  */
 function debitSteps(company: AdminCompanyDetail): readonly ActivationStep[] {
-  const mandateMissing = company.warnings.some((warning) => warning.kind === 'mandat_absent');
-  if (!mandateMissing || followsBilling(company)) {
+  const missing = company.warnings.find((warning) => warning.kind === 'mandat_absent');
+  if (missing === undefined || followsBilling(company)) {
     return [];
   }
-  const key: StepKey = company.hasBankAccount ? 'mandate' : 'bank_account';
+  const debitKey: StepKey = company.hasBankAccount ? 'mandate' : 'bank_account';
+  const key: StepKey = missing.meansToChoose === true ? 'means' : debitKey;
   return [{ key, ...STEP_TEXTS[key], blocking: false }];
 }
 

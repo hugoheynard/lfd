@@ -608,6 +608,13 @@ export const placeOrderPayloadSchema = z
      * `correctExternalOrderNumberPayloadSchema`.
      */
     externalOrderNumber: z.string("référence de commande : un texte").optional(),
+    /**
+     * « Facturer cette commande à part », ou absent. Demande `settlement:
+     * "account"` écrit avec lui, et le choix ouvert pour le payeur
+     * (`GET /me/separate-invoice`). Hors de l'empreinte d'idempotence : la
+     * réponse dit ce que la commande porte.
+     */
+    separateInvoice: z.boolean("facturer à part : oui ou non").optional(),
     ...orderContentShape,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
@@ -986,6 +993,12 @@ export interface OrderView {
    * commande n'en porte pas.
    */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande dont la facture à part porte celle-ci : elle-même, ou celle
+   * dont elle est le complément ou le reliquat. Absente : la facture habituelle
+   * du client. Ne dit ni montant ni numéro de facture.
+   */
+  readonly separateInvoice?: { readonly orderNumber: string };
   /** Sous-total marchandises **HT**, en centimes. */
   readonly subtotalCents: number;
   /** Remise (retrait) déduite du sous-total, en centimes. `0` si aucune. */
@@ -1400,6 +1413,12 @@ export interface CustomerOrderView {
   readonly budgetCommitment?: BudgetCommitmentView;
   /** Sa référence de commande, qu'il relit et corrige ; absente quand la commande n'en porte pas. */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande dont la facture à part porte celle-ci : elle-même, ou celle
+   * dont elle est le complément ou le reliquat. Absente : la facture habituelle
+   * du client. Ne dit ni montant ni numéro de facture.
+   */
+  readonly separateInvoice?: { readonly orderNumber: string };
 }
 
 /**
@@ -1501,6 +1520,7 @@ export function toCustomerOrder(view: OrderView): CustomerOrderView {
     ...(view.externalOrderNumber === undefined
       ? {}
       : { externalOrderNumber: view.externalOrderNumber }),
+    ...(view.separateInvoice === undefined ? {} : { separateInvoice: view.separateInvoice }),
   };
 }
 
@@ -1535,6 +1555,8 @@ export interface PlacedOrderResponse {
    * 2026-10-09) : son absence se lit « pas au compte ».
    */
   readonly settlement?: SettlementRegime;
+  /** La commande aura sa propre facture — lu sur la commande écrite, rejeu compris ; absent sinon. */
+  readonly separateInvoice?: true;
   /**
    * Les points que cette commande AURAIT rapportés avec un compte — servi
    * seulement par la route sans compte (`POST /shop/orders`), absent de
@@ -1792,6 +1814,12 @@ export interface OrderQuoteCutoffView {
    * commande plus pour ce jour ».
    */
   readonly closedByItemLimit: readonly OrderQuoteItemLimitLineView[];
+  /**
+   * La saisie de l'ÉQUIPE passe après l'heure limite parce que le plan attend
+   * d'être arrêté à la main : l'écran dit qu'elle entre au plan, et qu'un
+   * lien de paiement non réglé sera annulé à l'arrêt. Jamais servi au client.
+   */
+  readonly awaitingPlanArrest?: true;
 }
 
 /** Une limite de produit que la saisie passerait. */

@@ -121,7 +121,11 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
         id: "body",
         texts: [
           ...texts("greeting", "intro"),
-          ...variants({ periodClause: "Facture d'une période", attachedNote: "PDF joint" }),
+          ...variants({
+            periodClause: "Facture d'une période",
+            separateOrderNote: "Commande facturée à part",
+            attachedNote: "PDF joint",
+          }),
         ],
       },
       {

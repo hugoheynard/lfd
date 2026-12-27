@@ -13,6 +13,7 @@ import {
 } from "../../domain/value-objects/event-applications.js";
 import { EventDate } from "../../domain/value-objects/event-date.js";
 import { EventName } from "../../domain/value-objects/event-name.js";
+import { EventPeriod } from "../../domain/value-objects/event-period.js";
 import { DeclareEventCommand } from "./declare-event.command.js";
 
 /**
@@ -40,7 +41,7 @@ export class DeclareEventHandler implements ICommandHandler<DeclareEventCommand,
         actorId: command.staffUserId,
         key: command.intentKey,
         gesture: "events.event.declare",
-        subject: intentSubject("event", command.name, command.date),
+        subject: intentSubject("event", command.name, command.date, command.endDate ?? ""),
       },
       CREATED_ID_REPLAY,
       (seal) => this.declare(command, seal),
@@ -51,10 +52,14 @@ export class DeclareEventHandler implements ICommandHandler<DeclareEventCommand,
     command: DeclareEventCommand,
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
+    const start = EventDate.fromString(command.date);
     const event = Event.declare({
       id: this.ids.next(),
       name: EventName.of(command.name),
-      date: EventDate.fromString(command.date),
+      period: EventPeriod.of(
+        start,
+        command.endDate === null ? start : EventDate.fromString(command.endDate),
+      ),
       applications: EventApplications.of(EVENT_APPLICATIONS),
       createdBy: command.staffUserId,
       at: this.clock.now(),

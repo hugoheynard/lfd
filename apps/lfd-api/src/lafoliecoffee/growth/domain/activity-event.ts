@@ -100,6 +100,12 @@ export const ACTIVITY_TYPES = {
    */
   orderBudgetCommitmentCorrected: "order.budget_commitment_corrected",
   /**
+   * L'équipe a **mis une commande à part** sur sa propre facture, ou l'a rendue
+   * à la facture habituelle (`plan-facturer-une-commande-a-part.md`). Un fait
+   * de cycle de vie : aucun score ne le lit.
+   */
+  orderInvoiceSeparationChanged: "order.invoice_separation_changed",
+  /**
    * L'équipe ou le client a **corrigé la référence de commande du client**
    * (`reference-de-commande-du-client.md`, § 3) : les papiers et la
    * facture reprendront la nouvelle. Un fait de cycle de vie : aucun score ne

@@ -1,0 +1,63 @@
+<fold-panel-header title="Qui arrête le plan" subtitle="Le plan de la journée du lendemain" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-listbox
+      label="Arrêt du plan"
+      [options]="modeOptions()"
+      [value]="mode()"
+      (selectionChange)="mode.set($event)"
+      [disabled]="saving()"
+      data-arrest-mode
+    />
+
+    @if (mode() === 'manual') {
+      <fold-listbox
+        label="Jour de l’arrêt de secours"
+        placeholder="Choisir le jour"
+        hint="Par rapport à la journée servie."
+        required
+        [options]="dayOptions"
+        [value]="fallbackDay()"
+        (selectionChange)="fallbackDay.set($event)"
+        [errors]="dayErrors()"
+        [touched]="attempted()"
+        [disabled]="saving()"
+        data-fallback-day
+      />
+      <fold-time
+        label="Heure de l’arrêt de secours"
+        hint="Si personne n’a arrêté le plan, il s’arrête seul à cette heure."
+        required
+        [value]="fallbackTime()"
+        (valueChange)="fallbackTime.set($event)"
+        [errors]="timeErrors()"
+        [touched]="attempted()"
+        [disabled]="saving()"
+        data-fallback-time
+      />
+    }
+
+    @if (effect(); as said) {
+      <fold-callout [variant]="said.warns ? 'warning' : 'info'" announce data-arrest-effect>
+        {{ said.text }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

@@ -1,17 +1,17 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import type { OrderLateFeeView } from '@lfd/contracts';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { LateFeeDialog } from '../../../comptabilite/order-late-fee/late-fee-dialog';
 import { OrderLateFeeService } from '../../../comptabilite/order-late-fee/order-late-fee.service';
 import { LateFeeSummaryCard } from './late-fee-summary-card';
 
-/**
- * La surtaxe **en lecture** sur la page de l'heure limite (Hugo, 2026-10-21) :
- * elle garde son droit, `b2b_late_fee`, et se règle en Comptabilité.
- */
+/** La surtaxe dans l'onglet « Rattrapage » : son droit à elle, `b2b_late_fee`, et son dialogue. */
+const open = vi.fn(() => ({ closed: Promise.resolve(false) }));
+
 async function mount(
   permissions: readonly StaffPermission[],
   setting: OrderLateFeeView,
@@ -21,7 +21,7 @@ async function mount(
   TestBed.configureTestingModule({
     imports: [LateFeeSummaryCard],
     providers: [
-      provideRouter([]),
+      { provide: FoldPanelHostService, useValue: { open } },
       {
         provide: OrderLateFeeService,
         useValue: {
@@ -75,10 +75,10 @@ describe('LateFeeSummaryCard', () => {
     expect(root(fixture).querySelector('[data-late-fee-none]')).not.toBeNull();
   });
 
-  it('renvoie à la Comptabilité sous `b2b_late_fee:write`', async () => {
+  it('ouvre son dialogue sous `b2b_late_fee:write`', async () => {
     const { fixture } = await mount(['b2b_late_fee:read', 'b2b_late_fee:write'], FEE);
+    root(fixture).querySelector<HTMLButtonElement>('[data-late-fee-edit]')?.click();
 
-    const link = root(fixture).querySelector('[data-late-fee-edit]');
-    expect(link?.getAttribute('href')).toBe('/reglages/commandes/surtaxe-de-retard');
+    expect(open).toHaveBeenCalledWith(LateFeeDialog);
   });
 });

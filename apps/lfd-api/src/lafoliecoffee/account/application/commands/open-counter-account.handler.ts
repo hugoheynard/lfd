@@ -8,7 +8,9 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { Company } from "../../domain/entities/company.js";
 import { CompanyDeclaredEvent } from "../../domain/events/company-declared.event.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
+import { CounterAccountOpeningDisabledError } from "../../domain/errors/counter-account-errors.js";
 import { CounterOpeningAttestations } from "../../domain/ports/counter-opening-attestations.js";
+import { CounterOpeningSettingsReader } from "../../domain/ports/counter-opening-settings.reader.js";
 import { CounterPayerOpening } from "../../domain/ports/counter-payer-opening.js";
 import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { CompanyOpening } from "../../domain/value-objects/company-opening.js";
@@ -40,6 +42,10 @@ const NEW_COUNTER_ACCOUNT_TARGET = "new-counter-account";
  * comme pour l'ouverture par le commercial, et le virement posé l'est par la
  * comptabilité dans la transaction (`payer_collection_means.changed`).
  *
+ * **Désactivable** dans les réglages du comptoir (§ 3.8) : jugé au premier
+ * passage seulement, un rejeu rend le compte déjà ouvert.
+ *
+ * @throws {CounterAccountOpeningDisabledError} l'ouverture est désactivée.
  * @throws {CounterAccountUnreachableError} le contact n'a pas de téléphone.
  * @throws {InvalidCompanyIdentityError} le nom d'usage est vide.
  */
@@ -57,6 +63,7 @@ export class OpenCounterAccountHandler implements ICommandHandler<
     private readonly intents: OncePerIntent,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly settings: CounterOpeningSettingsReader,
   ) {}
 
   async execute(command: OpenCounterAccountCommand): Promise<string> {
@@ -84,6 +91,9 @@ export class OpenCounterAccountHandler implements ICommandHandler<
       CREATED_ID_REPLAY,
       (seal) =>
         this.uow.run(async () => {
+          if (!(await this.settings.current()).counterAccountsEnabled) {
+            throw new CounterAccountOpeningDisabledError();
+          }
           const id = await this.companies.declareUnowned(company);
           await this.attestations.record(id, attestation, contactSnapshotOf(contact));
           await this.payers.open({ id, name: company.displayName() }, at, command.staffUserId);

@@ -14,6 +14,16 @@ export class CounterAccountUnreachableError extends DomainError {
   }
 }
 
+/** L'ouverture de comptes au comptoir est désactivée dans les réglages (§ 3.8). */
+export class CounterAccountOpeningDisabledError extends BusinessError {
+  constructor() {
+    super(
+      "account.counter_account.opening_disabled",
+      "L'ouverture de comptes au comptoir est désactivée. Elle se réactive dans Réglages › Comptoir ; en attendant, orientez le client vers le service commercial.",
+    );
+  }
+}
+
 /**
  * Un compte ouvert au comptoir n'a pas de membre : le client n'a pas d'espace
  * avant que le commerce l'ait converti.

@@ -10,6 +10,8 @@ import { commercialTimeline } from "../domain/services/commercial-timeline.js";
 import { averageTicket, spendTrend, trendWindows } from "../domain/services/customer-stats.js";
 import { activationCarrierOf } from "./activation-carrier.projection.js";
 import { companyStatusOf } from "./company-status.js";
+import { ACCOUNT_FACTS } from "../domain/events/account-facts.js";
+import { withoutWithdrawnContacts } from "../domain/services/withdrawn-contacts.js";
 import { holderEmailOf, OWNER_ACCOUNT_EMAIL } from "./holder-email.projection.js";
 
 /**
@@ -103,7 +105,8 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
           where: {
             subjectType: "company",
             subjectId: companyId,
-            type: { in: [...COMMERCIAL_TIMELINE_TYPES] },
+            // Les annulations se lisent pour écarter les contacts qu'elles visent.
+            type: { in: [...COMMERCIAL_TIMELINE_TYPES, ACCOUNT_FACTS.companyContactWithdrawn] },
           },
           orderBy: { occurredAt: "desc" },
           take: TIMELINE_ENTRIES,
@@ -141,7 +144,7 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
       },
       recentOrders: recentOrders.map(toOrderLine),
       timeline: commercialTimeline(
-        timeline.map(({ payload, ...entry }) => ({
+        withoutWithdrawnContacts(timeline).map(({ payload, ...entry }) => ({
           ...entry,
           carriedBy: activationCarrierOf(entry.type, payload),
         })),

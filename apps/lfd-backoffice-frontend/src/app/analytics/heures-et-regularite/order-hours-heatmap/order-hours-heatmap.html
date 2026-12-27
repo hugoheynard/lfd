@@ -1,0 +1,35 @@
+<!-- Le tableau peut dépasser l'écran d'un téléphone : il défile, au clavier aussi. -->
+<div class="scroll" tabindex="0" role="region" aria-label="Commandes par jour et par heure">
+  <table>
+    <caption class="sr-only">
+      Nombre de commandes par jour de la semaine et par heure de Paris
+    </caption>
+    <thead>
+      <tr>
+        <td></td>
+        @for (hour of grid().hours; track hour) {
+          <th scope="col">{{ hour }} h</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of grid().rows; track row.day) {
+        <tr>
+          <th scope="row">{{ row.day }}</th>
+          @for (cell of row.cells; track cell.hour) {
+            <td class="cell" [attr.data-level]="cell.level" [title]="cell.label">
+              <span class="sr-only">{{ cell.orders }}</span>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<p class="legend" aria-hidden="true">
+  Aucune
+  @for (level of levels; track level) {
+    <span class="cell swatch" [attr.data-level]="level"></span>
+  }
+  {{ grid().peak?.orders }} au plus
+</p>

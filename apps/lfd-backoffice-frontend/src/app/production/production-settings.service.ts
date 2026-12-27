@@ -8,6 +8,7 @@ import type {
   ProductionClosedDayPayload,
   ProductionDisplayPayload,
   ProductionDossierCopiesPayload,
+  ProductionPlanArrestPayload,
   ProductionSettingsView,
   ProductionTrackingPayload,
   ProductionTrackingView,
@@ -22,10 +23,10 @@ const SETTINGS = `${B2B_API_BASE}/admin/production/settings`;
 const RECIPIENTS = `${SETTINGS}/dossier-recipients`;
 
 /**
- * **Les réglages du fournil** — l'arrêt du plan en lecture et les jours fermés
- * (plan `documentation/fournil/arret-du-plan.md`), sous
- * `production_settings`. L'arrêt ne se règle plus ici depuis le 2026-10-21 :
- * il suit l'heure limite générale.
+ * **Les réglages du fournil** — qui arrête le plan et les jours fermés
+ * (`documentation/fournil/arret-du-plan.md`), sous `production_settings`.
+ * L'heure d'arrêt, elle, suit l'heure limite générale : elle se lit ici, et se
+ * règle dans Réglages › Commandes.
  *
  * Aucun état : l'écran relit après chaque écriture. Les refus remontent tels
  * quels.
@@ -48,6 +49,11 @@ export class ProductionSettingsService {
     await firstValueFrom(
       this.http.put<void>(`${SETTINGS}/tracking`, payload, intentOptions(intentKey)),
     );
+  }
+
+  /** Qui arrête le plan : seul à l'heure limite, ou une personne avec un secours. */
+  async savePlanArrest(payload: ProductionPlanArrestPayload): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${SETTINGS}/plan-arrest`, payload));
   }
 
   async addClosedDay(date: string): Promise<void> {

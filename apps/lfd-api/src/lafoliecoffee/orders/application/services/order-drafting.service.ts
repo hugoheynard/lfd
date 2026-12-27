@@ -30,7 +30,11 @@ import { orderPayerInHouseOf, orderPayerOf } from "../../domain/services/order-p
 import { orderPrincipalOf } from "../../domain/services/order-principal.js";
 import type { OrderEntryOrigin } from "../../domain/value-objects/order-supply.js";
 import { ensureShelfSlotAhead } from "../../domain/services/shelf-slot.js";
-import { OrderDeadline, type ExceededItemLimit } from "../../../order-cutoffs/index.js";
+import {
+  OrderDeadline,
+  type ExceededItemLimit,
+  type OrderDeadlineQuestion,
+} from "../../../order-cutoffs/index.js";
 import {
   admitWithinDeadline,
   NOTHING_OWED,
@@ -45,6 +49,7 @@ import { warnBeyondCap } from "./basket-promotions.service.js";
 import { OrderComposition, pickupSiteOf } from "./order-composition.service.js";
 import { withoutWrittenGift, type OrderContent } from "./order-content.js";
 import { OrderOperations } from "./order-operations.service.js";
+import { verdictWhileArrestPending } from "./pending-arrest-deadline.js";
 import { OrderPlanGate } from "./order-plan-gate.service.js";
 import { OrderLinePricing } from "./order-line-pricing.service.js";
 import type { OrderParties } from "./order-parties.js";
@@ -100,6 +105,12 @@ export interface DraftPolicy {
    * d'une fiche l'établit elle-même.
    */
   readonly promotionBuyerKind?: PromotionBuyerKind;
+  /**
+   * `opposed` : l'heure limite générale est opposée même pendant que le plan
+   * attend d'être arrêté à la main. Absent : elle est alors levée pour une
+   * saisie signée par l'équipe, et pour elle seule.
+   */
+  readonly pendingArrest?: "opposed";
 }
 
 /** La passation d'une personne : la dérogation se dépense, le créneau se juge. */
@@ -114,7 +125,8 @@ export const PLACEMENT_POLICY: DraftPolicy = {
 /**
  * L'échéance d'un panier récurrent, passée sans personne devant l'écran :
  * aucune dérogation dépensée (donc aucun frais de retard), et le créneau du
- * panier honoré tel qu'il a été choisi ({@link SUBSCRIPTION_WINDOW}). La
+ * panier honoré tel qu'il a été choisi ({@link SUBSCRIPTION_WINDOW}). L'heure
+ * limite lui est opposée, plan en attente d'arrêt ou non. La
  * passation y ajoute les CGV que le panier applique au jour servi.
  */
 export const RECURRING_OCCURRENCE_POLICY: DraftPolicy = {
@@ -123,6 +135,7 @@ export const RECURRING_OCCURRENCE_POLICY: DraftPolicy = {
   offeredDelivery: false,
   replayed: null,
   windowRequester: SUBSCRIPTION_WINDOW,
+  pendingArrest: "opposed",
 };
 
 /**
@@ -262,7 +275,7 @@ export class OrderDrafting {
     // saisie de l'équipe passe, et sera reçue « hors plan » (§8.3). Une
     // commande sur stock n'entre jamais au plan : elle n'a pas à l'attendre.
     if (supply.supply === "planned") {
-      await this.ensureDayOpen(content.requestedDeliveryDate, parties);
+      await this.ensureDayOpen(content.requestedDeliveryDate, parties, policy);
     }
     // Le chargement (§ 2.4, étape 4) : ses refus de lecture se lèvent ici.
     const vatMethod = placementVatMethodOf(parties.companyId);
@@ -342,19 +355,26 @@ export class OrderDrafting {
    * Le premier jour qu'on peut demander, selon les réglages seuls (§8.3) : le
    * plan arrêté refuse le client ; le réglage « jour même » refuse aujourd'hui
    * à tous — sauf à l'équipe sur un plan arrêté, qui reçoit « hors plan » : la
-   * marchandise est déjà en fabrication, et le retirage décidera.
+   * marchandise est déjà en fabrication, et le retirage décidera —, ou sur un
+   * plan qui attend d'être arrêté à la main.
    */
-  private async ensureDayOpen(day: string | null, parties: OrderParties): Promise<void> {
+  private async ensureDayOpen(
+    day: string | null,
+    parties: OrderParties,
+    policy: DraftPolicy,
+  ): Promise<void> {
     const closed = await this.plans.isClosed(day);
     if (closed && parties.placedByStaffId === null) {
       throw new ProductionPlanClosedError(day ?? "");
     }
-    if (!closed) {
-      await this.plans.ensureNotTooSoon(
-        day,
-        sameDayDoorOf(parties.companyId, parties.placedByStaffId !== null),
-        this.clock.now(),
-      );
+    if (closed) {
+      return;
+    }
+    const door = sameDayDoorOf(parties.companyId, parties.placedByStaffId !== null);
+    if (entersWhileArrestPending(parties, policy)) {
+      await this.plans.ensureStaffNotTooSoon(day, door, this.clock.now());
+    } else {
+      await this.plans.ensureNotTooSoon(day, door, this.clock.now());
     }
   }
 
@@ -426,6 +446,10 @@ export class OrderDrafting {
    * société et son prix, quand la politique de la porte permet de la dépenser
    * (jamais pour l'échéance d'un panier récurrent).
    *
+   * Une saisie de l'équipe sur un plan qui attend d'être arrêté à la main passe
+   * l'heure limite générale sans rien devoir : ni dérogation, ni surtaxe. La
+   * limite propre d'un article reste opposée.
+   *
    * La limite d'un article se lit en clientèle `pro` : la saisie par l'équipe
    * exige une société (cf. `place-order-for-customer`), et c'est la lecture
    * que toutes les passations font aujourd'hui.
@@ -442,7 +466,7 @@ export class OrderDrafting {
     if (day === null) {
       return NOTHING_OWED;
     }
-    const verdict = await this.deadline.verdict({
+    const question: OrderDeadlineQuestion = {
       skus: content.lines.map((line) => line.sku),
       serviceDay: day,
       // La passation juge à l'horloge (plan S2, R6).
@@ -455,7 +479,15 @@ export class OrderDrafting {
         // La saisie : la règle générale est opposée, un dépassement ne la franchit pas.
         itemLimitFloor: "general_rule_open",
       },
-    });
+    };
+    if (!entersWhileArrestPending(parties, policy)) {
+      return admitWithinDeadline(await this.deadline.verdict(question), day);
+    }
+    const { verdict } = await verdictWhileArrestPending(
+      this.deadline,
+      (awaited) => this.plans.awaitsManualArrest(awaited),
+      question,
+    );
     return admitWithinDeadline(verdict, day);
   }
 
@@ -471,6 +503,11 @@ export class OrderDrafting {
   private async salesTermsIn(document: SalesTermsDocument): Promise<OrderSalesTerms> {
     return { document, ...(await this.salesTerms.inForce(document)) };
   }
+}
+
+/** Une saisie que l'attente d'un arrêt à la main peut laisser entrer : signée par l'équipe. */
+function entersWhileArrestPending(parties: OrderParties, policy: DraftPolicy): boolean {
+  return parties.placedByStaffId !== null && policy.pendingArrest !== "opposed";
 }
 
 /**

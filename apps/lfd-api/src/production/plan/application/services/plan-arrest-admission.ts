@@ -5,6 +5,11 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { PendingSettlementSweeper } from "../../../channels/commerce/pending-settlement.sweeper.js";
 import { AUTOMATIC_SIGNER, type PlanSigner, staffSigner } from "../../../day/index.js";
 import { ProductionDayStatusReader } from "../../../day/index.js";
+import {
+  type PlanArrestChoice,
+  PlanArrestSetting,
+} from "../../domain/entities/plan-arrest-setting.js";
+import { PlanArrestSettingReader } from "../../domain/ports/plan-arrest-setting.reader.js";
 import { refuseCloseBeforeCutoff } from "../../domain/services/early-close.js";
 import { type PlanStop, planStopOf } from "../../../day/index.js";
 import type { ServiceDay } from "../../../day/index.js";
@@ -17,6 +22,8 @@ export interface PlanArrestAdmitted {
   readonly signer: PlanSigner | null;
   /** L'arrêt du plan pour ce jour (heure limite et sa cause), `null` sans règle. */
   readonly stop: PlanStop | null;
+  /** Qui arrête le plan : le refus d'un arrêt anticipé le dit. */
+  readonly mode: PlanArrestChoice["mode"];
 }
 
 /**
@@ -41,6 +48,7 @@ export class PlanArrestAdmission {
     private readonly settlements: PendingSettlementSweeper,
     private readonly authors: StaffAuthorDirectory,
     private readonly clock: Clock,
+    private readonly arrest: PlanArrestSettingReader,
   ) {}
 
   /**
@@ -56,11 +64,12 @@ export class PlanArrestAdmission {
     command: CloseProductionDayCommand,
   ): Promise<PlanArrestAdmitted> {
     const stop = planStopOf(await this.stopRules.rules(), day.value);
+    const { mode } = ((await this.arrest.current()) ?? PlanArrestSetting.defaults()).choice;
     if (!(await this.status.isClosed(day))) {
-      refuseCloseBeforeCutoff(day.value, stop, this.clock.now());
+      refuseCloseBeforeCutoff(day.value, stop, this.clock.now(), mode);
     }
     await this.settlements.sweep(day);
-    return { signer: await this.signerOf(command), stop };
+    return { signer: await this.signerOf(command), stop, mode };
   }
 
   /**
@@ -69,7 +78,7 @@ export class PlanArrestAdmission {
    * @throws {PlanClosedBeforeOrderCutoffError} l'arrêt précède l'heure limite.
    */
   refuseUnderLock(day: ServiceDay, admitted: PlanArrestAdmitted): void {
-    refuseCloseBeforeCutoff(day.value, admitted.stop, this.clock.now());
+    refuseCloseBeforeCutoff(day.value, admitted.stop, this.clock.now(), admitted.mode);
   }
 
   /**

@@ -186,3 +186,29 @@ describe('la plage du prévisionnel', () => {
     ]);
   });
 });
+
+describe('un plan qui s’arrête à la main', () => {
+  const day = {
+    date: '2026-09-04',
+    totalUnits: 200,
+    orderCount: 9,
+    resupplyUnits: 0,
+    closed: false,
+    state: 'overdue',
+    closesAt: '2026-09-03T21:00:00.000Z',
+  } as const;
+  const headerOf = (awaiting: boolean) =>
+    forecastHeaders(
+      [{ ...day, manualArrest: { awaiting, fallbackAt: '2026-09-04T03:00:00.000Z' } }],
+      null,
+      '2026-09-03',
+    )[0];
+
+  it('entre l’heure et le secours : « À arrêter », sans rouge', () => {
+    expect(headerOf(true)).toMatchObject({ stateLabel: 'À arrêter', tone: null });
+  });
+
+  it('après le secours : en retard, en alerte', () => {
+    expect(headerOf(false)).toMatchObject({ stateLabel: 'Plan non arrêté', tone: 'overdue' });
+  });
+});

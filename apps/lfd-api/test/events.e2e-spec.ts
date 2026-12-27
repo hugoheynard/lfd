@@ -104,9 +104,14 @@ describe("l'événement", () => {
       id,
       name: "Salon du chocolat",
       date,
+      endDate: date,
       applications: ["lafoliecoffee"],
       archivedAt: null,
       functionSheets: [],
+      orderTerms: null,
+      orders: [],
+      kind: null,
+      quote: null,
     });
   });
 

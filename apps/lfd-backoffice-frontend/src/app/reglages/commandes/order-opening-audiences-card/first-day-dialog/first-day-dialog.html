@@ -1,0 +1,46 @@
+<fold-panel-header title="Retraits et livraisons à partir du" [subtitle]="subtitle()" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-date
+      label="Premier jour servi"
+      hint="Les commandes client pour une journée antérieure sont refusées, sauf exemption. L’équipe n’y est pas soumise."
+      [value]="day() ?? ''"
+      (valueChange)="day.set($event)"
+    />
+    @if (data().firstDay !== null) {
+      <div>
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          [disabled]="day() === null"
+          (click)="day.set(null)"
+          data-no-first-day
+        >
+          Retirer la date
+        </button>
+      </div>
+    }
+    @if (recap(); as sentence) {
+      <fold-callout variant="info" data-first-day-recap>{{ sentence }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

@@ -248,6 +248,20 @@ describe('le prélèvement se prépare quand un règlement différé est accord�
     warnings: [{ kind: 'mandat_absent', since: null }],
   } as Partial<AdminCompanyDetail>;
 
+  /** Régression : un moyen jamais choisi faisait réclamer un RIB, puis un mandat. */
+  it.each([false, true])('réclame d’abord le moyen, RIB enregistré : %s', (hasBankAccount) => {
+    const steps = activationSteps(
+      withGate(COMPLETE, {
+        ...MANDATE_MISSING,
+        hasBankAccount,
+        warnings: [{ kind: 'mandat_absent', since: null, meansToChoose: true }],
+      }),
+    );
+    expect(steps.map((step) => [step.key, step.title, step.blocking])).toEqual([
+      ['means', 'Moyen de paiement à choisir', false],
+    ]);
+  });
+
   it('réclame le RIB seul tant qu’il manque', () => {
     const steps = activationSteps(withGate(COMPLETE, MANDATE_MISSING));
     expect(steps.map((step) => [step.key, step.title, step.blocking])).toEqual([

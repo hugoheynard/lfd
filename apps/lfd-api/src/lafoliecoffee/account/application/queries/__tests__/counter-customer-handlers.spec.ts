@@ -11,6 +11,7 @@ import {
 } from "../../../domain/ports/company-member.repository.js";
 import { CompanyFollowsReader } from "../../../domain/ports/company-follows.reader.js";
 import { CompanyRepository } from "../../../domain/ports/company.repository.js";
+import { SiteHeirsReader, type SiteHeirRecord } from "../../../domain/ports/site-heirs.reader.js";
 import { FollowPeriod } from "../../../domain/value-objects/follow-period.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { CounterCustomerReader } from "../../../domain/ports/counter-customer.reader.js";
@@ -150,6 +151,15 @@ class FixedMembers extends CompanyMemberReader {
   }
 }
 
+class FixedHeirs extends SiteHeirsReader {
+  constructor(private readonly records: readonly SiteHeirRecord[]) {
+    super();
+  }
+  heirsOf(): Promise<readonly SiteHeirRecord[]> {
+    return Promise.resolve(this.records);
+  }
+}
+
 /** Le principal que `c1` suit en `billing` depuis hier, ou aucun. */
 class FixedBillingFollow extends CompanyFollowsReader {
   constructor(private readonly parentId: string | null) {
@@ -172,6 +182,7 @@ function detail(
   members: readonly CompanyMemberRecord[] = [],
   payer: Company | null = null,
   inHouse: KnownInHousePayers = new KnownInHousePayers(),
+  heirs: readonly SiteHeirRecord[] = [],
 ): { handler: GetCounterCustomerHandler; companies: StoredCompanies } {
   const companies = new StoredCompanies(
     stored,
@@ -185,6 +196,7 @@ function detail(
     new FixedBillingFollow(payer === null ? null : "p1"),
     new FixedClock(JOINED_AT),
     inHouse,
+    new FixedHeirs(heirs),
   );
   return { handler, companies };
 }
@@ -229,6 +241,32 @@ describe("GetCounterCustomerHandler", () => {
     });
     // Une lecture ne sauve rien.
     expect(companies.saved).toBe(0);
+  });
+
+  /** Régression : un site sans membre à lui n'avait personne à qui porter la commande. */
+  it("propose les personnes du compte principal, une seule fois chacune", async () => {
+    const via = { companyId: "p1", name: "Le Groupe" };
+    const { handler } = detail(
+      CARD,
+      company({}),
+      [member("u_direct", "active"), member("u_invite", "invited")],
+      null,
+      new KnownInHousePayers(),
+      [
+        { ...member("u_direct", "active"), via },
+        { ...member("u_invite", "active"), via },
+        { ...member("u_patronne", "active"), role: "admin", via },
+      ],
+    );
+
+    const { buyers } = await handler.execute(new GetCounterCustomerQuery("c1"));
+
+    expect(buyers.map((buyer) => [buyer.userId, buyer.via?.name])).toEqual([
+      ["u_direct", undefined],
+      ["u_invite", "Le Groupe"],
+      ["u_patronne", "Le Groupe"],
+    ]);
+    expect(Object.keys(buyers[2] ?? {})).not.toContain("phone");
   });
 
   it("ne livre ni le crédit, ni le blocage, ni le téléphone d'un acheteur", async () => {
@@ -320,6 +358,7 @@ describe("GetCounterCustomerHandler", () => {
       new FixedBillingFollow(null),
       new FixedClock(JOINED_AT),
       new KnownInHousePayers(),
+      new FixedHeirs([]),
     );
 
     expect((await handler.execute(new GetCounterCustomerQuery("c1"))).settlesOnAccount).toBe(true);

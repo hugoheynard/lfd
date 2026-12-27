@@ -233,8 +233,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
       'lfc_site_settings:read',
     ],
   },
-  'reglages/commandes/ouverture': 'lfc_order_opening:read',
-  'reglages/commandes/heure-limite': 'lfc_order_settings:read',
+  'reglages/commandes/heure-limite': { anyOf: ['lfc_order_settings:read', 'b2b_late_fee:read'] },
   'reglages/commandes/controle-qualite': 'lfc_order_settings:read',
   'reglages/commandes/annulation': 'lfc_order_settings:read',
   'reglages/commandes/applications-tierces': 'lfc_order_settings:read',
@@ -588,7 +587,6 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Réglages › Comptabilité : le droit de la comptabilité, comme la route d'API.
   'reglages/comptabilite/facturation-automatique': 'b2b_accounting:read',
   'reglages/comptabilite/documents': 'b2b_accounting:read',
-  'reglages/commandes/surtaxe-de-retard': 'b2b_late_fee:read',
   // Un QR de sa propre origine et un mode d'emploi : rien à garder.
   'app-mobile': OPEN,
   // 🔴 **L'outillage de développement**, et son absence de garde est le point.
@@ -620,6 +618,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'commercial/cockpit': 'b2b_growth:read',
   // La synthèse du jour lit les commandes, sous le droit de leur route serveur.
   'commercial/synthese-du-jour': 'b2b_orders:read',
+  // Les relances lisent les fiches, et l'appel s'y note sous le même droit.
+  'commercial/relances': 'b2b_companies:read',
   'commercial/prospects': 'b2b_growth:read',
   // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',
@@ -627,6 +627,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Les ventes par produit (les-ventes-par-produit.md).
   'analytics/produits': null,
   'analytics/adoption-marketplace': null,
+  // Les heures de commande et la régularité (heures-et-regularite.md).
+  'analytics/heures-et-regularite': null,
   'analytics/croissance': null,
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).
   'analytics/audiences': null,
@@ -790,13 +792,16 @@ describe("l'arbre de routes du back-office", () => {
       ['tarification/frise', '/promotions/frise'],
       ['tarification/simulateur', '/promotions/simulateur'],
       ['retraits-livraisons', '/reglages/sites'],
-      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
+      ['surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
+      ['commandes/surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
       // Les deux derniers écrans, partis le 2026-10-10.
       ['facturation', '/documentation/facturation'],
       // L'entrée de la section Réglages › Commandes : « Qui commande ».
       ['commandes', '/reglages/commandes/qui-commande'],
+      // L'ouverture est un onglet de « Qui commande ».
+      ['commandes/ouverture', '/reglages/commandes/qui-commande?onglet=ouverture'],
       // Le jour même s'y règle : l'ancienne adresse y mène.
-      ['commandes/jour-meme', '/reglages/commandes/qui-commande'],
+      ['commandes/jour-meme', '/reglages/commandes/qui-commande?onglet=livraison'],
       // Réglages › Production (2026-10-13) : l'entrée de la section.
       ['production', '/reglages/production/fournil'],
       // Les adresses d'avant les onglets du Plan de production.
@@ -990,7 +995,7 @@ describe("l'arbre de routes du back-office", () => {
     );
     expect(moved).toMatchObject({
       '': '/reglages/commandes/heure-limite',
-      'ouverture-boutique': '/reglages/commandes/ouverture',
+      'ouverture-boutique': '/reglages/commandes/qui-commande?onglet=ouverture',
       'heures-limites': '/reglages/commandes/heure-limite',
       commandes: '/reglages/commandes/annulation',
     });
@@ -1038,7 +1043,7 @@ describe("l'arbre de routes du back-office", () => {
     expect(moved).toEqual([
       ['', 'procedure-de-prelevement'],
       ['tableau-de-bord', '/comptabilite/procedure-de-prelevement'],
-      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
+      ['surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
       ['planche-des-documents', '/reglages/comptabilite/documents'],
     ]);
     const paths = (comptabilite?.children ?? []).map((child) => child.path);

@@ -21,6 +21,18 @@ export class InvalidEventDateError extends DomainError {
   }
 }
 
+export class EventPeriodReversedError extends DomainError {
+  constructor(
+    readonly start: string,
+    readonly end: string,
+  ) {
+    super(
+      "events.period.reversed",
+      `Le dernier jour de l'événement (${end}) est avant le premier (${start}) : corrigez l'une des deux dates.`,
+    );
+  }
+}
+
 export class InvalidEventApplicationsError extends DomainError {
   constructor(readonly reason: string) {
     super("events.applications.invalid", `Applications de l'événement refusées : ${reason}`);
@@ -70,6 +82,32 @@ export class EventArchivedError extends BusinessError {
       "events.archived",
       `L'événement « ${eventName} » est archivé : on n'y dépose plus de fiche et on ne le ` +
         "modifie plus. Créez un nouvel événement si la journée a lieu.",
+    );
+  }
+}
+
+/** Des dates nouvelles qui changent la durée laisseraient des commandes ou des fiches dehors. */
+export class EventPeriodLeavesOutError extends BusinessError {
+  constructor(readonly leftOut: readonly string[]) {
+    super(
+      "events.period.leaves_out",
+      `Ces dates laissent hors de l'événement : ${leftOut.join(", ")}. Changez d'abord leur jour ` +
+        "ou retirez-les ; ou déplacez l'événement sans changer sa durée : tout se décale avec lui.",
+    );
+  }
+}
+
+/** Une fiche s'imprime avec le dossier d'un des jours de l'événement. */
+export class FunctionSheetDayOutsideError extends BusinessError {
+  constructor(
+    readonly day: string,
+    readonly start: string,
+    readonly end: string,
+  ) {
+    super(
+      "events.function_sheet.day_outside",
+      `Le ${day} n'est pas un jour de l'événement (du ${start} au ${end}) : choisissez un de ses ` +
+        "jours, ou changez d'abord les dates de l'événement.",
     );
   }
 }

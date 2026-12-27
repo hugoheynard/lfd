@@ -27,6 +27,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { separateOrderMention } from '../../../commandes/separate-invoice';
 import { CollectionProcedureService } from '../../collection-procedure.service';
 import { euros } from '../../invoice-dossier-format';
 import { ClosureBalance } from '../closure-balance/closure-balance';
@@ -69,6 +70,8 @@ export interface ClosureInvoiceLine extends ClientNames {
   readonly statusLabel: string;
   readonly statusVariant: (typeof STATUS_VARIANTS)[keyof typeof STATUS_VARIANTS];
   readonly number: string | null;
+  /** « À part : CMD-12 » ; `null` : la facture habituelle du client. */
+  readonly separate: string | null;
   readonly reasons: readonly string[];
 }
 
@@ -99,6 +102,7 @@ export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
     statusLabel: badge.label,
     statusVariant: badge.variant,
     number: row.number,
+    separate: separateOrderMention(row.separateOrder),
     reasons: reasonsOf(row),
   };
 }

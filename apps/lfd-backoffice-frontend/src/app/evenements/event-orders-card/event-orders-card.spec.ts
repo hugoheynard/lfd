@@ -1,0 +1,137 @@
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import type { EventOrderView, StaffPermission } from '@lfd/backoffice-contracts';
+import { FoldInlineConfirmComponent, FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it } from 'vitest';
+
+import { PermissionsStore } from '../../auth/permissions.store';
+import { NotifyService } from '../../notify.service';
+import type { EventOrderPanelData } from '../event-order-panel/event-order-panel';
+import { EventsService } from '../events.service';
+import { EventOrdersCard } from './event-orders-card';
+
+const DAYS = ['2026-12-12', '2026-12-13'];
+const COCKTAIL: EventOrderView = {
+  id: 'ord_1',
+  name: 'Cocktail',
+  day: '2026-12-12',
+  time: '18:30',
+  fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
+};
+
+async function render(
+  options: {
+    orders?: readonly EventOrderView[];
+    companyId?: string | null;
+    canWrite?: boolean;
+    granted?: readonly StaffPermission[];
+    saved?: boolean;
+  } = {},
+) {
+  const opened: EventOrderPanelData[] = [];
+  const archived: string[] = [];
+  const granted = options.granted ?? ['b2b_counter:read'];
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
+      { provide: NotifyService, useValue: { success: () => {}, refused: () => {} } },
+      {
+        provide: EventsService,
+        useValue: {
+          archiveOrder: async (_eventId: string, orderId: string) => {
+            archived.push(orderId);
+          },
+        } satisfies Pick<EventsService, 'archiveOrder'>,
+      },
+      {
+        provide: FoldPanelHostService,
+        useValue: {
+          open: (_panel: unknown, config: { data: EventOrderPanelData }) => {
+            opened.push(config.data);
+            return { closed: Promise.resolve(options.saved === false ? undefined : true) };
+          },
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(EventOrdersCard);
+  fixture.componentRef.setInput('eventId', 'evt_1');
+  fixture.componentRef.setInput(
+    'companyId',
+    options.companyId === undefined ? 'cmp_1' : options.companyId,
+  );
+  fixture.componentRef.setInput('days', DAYS);
+  fixture.componentRef.setInput('orders', options.orders ?? [COCKTAIL]);
+  fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
+  let changed = 0;
+  fixture.componentInstance.changed.subscribe(() => {
+    changed += 1;
+  });
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  return {
+    fixture,
+    root,
+    opened,
+    archived,
+    changed: () => changed,
+    click: async (selector: string): Promise<void> => {
+      root.querySelector<HTMLElement>(selector)?.click();
+      await fixture.whenStable();
+    },
+  };
+}
+
+describe('EventOrdersCard', () => {
+  it('dit ce qu’on remet, quand et où', async () => {
+    const { root } = await render({ orders: [COCKTAIL, { ...COCKTAIL, id: 'b', time: null }] });
+    expect(root.textContent).toContain('samedi 12 décembre 2026');
+    expect(root.textContent).toContain('18 h 30');
+    expect(root.textContent).toContain('Retrait, Labo');
+    expect(root.textContent).toContain('À préciser');
+  });
+
+  it('sans client enregistré, dit par quoi commencer et n’ajoute rien', async () => {
+    const { root } = await render({ orders: [], companyId: null });
+    expect(root.textContent).toContain('Enregistrez d’abord le client');
+    expect(root.querySelector('[data-order-add]')).toBeNull();
+  });
+
+  it('ajoute, modifie et duplique ; la page ne se relit que si le panneau a enregistré', async () => {
+    const view = await render();
+    await view.click('[data-order-add]');
+    await view.click('[data-order-revise]');
+    await view.click('[data-order-duplicate]');
+    const common = { eventId: 'evt_1', companyId: 'cmp_1', days: DAYS };
+    expect(view.opened).toEqual([
+      { ...common, orderId: null, source: null },
+      { ...common, orderId: 'ord_1', source: COCKTAIL },
+      { ...common, orderId: null, source: COCKTAIL },
+    ]);
+    expect(view.changed()).toBe(3);
+
+    const closed = await render({ saved: false });
+    await closed.click('[data-order-add]');
+    expect(closed.changed()).toBe(0);
+  });
+
+  it('retire après confirmation, puis prévient la page', async () => {
+    const view = await render();
+    view.fixture.debugElement
+      .query(By.directive(FoldInlineConfirmComponent))
+      .triggerEventHandler('confirmed');
+    await view.fixture.whenStable();
+    expect(view.archived).toEqual(['ord_1']);
+    expect(view.changed()).toBe(1);
+  });
+
+  it('en lecture seule, aucun geste ; sans le droit du comptoir, le retrait seulement', async () => {
+    const reader = await render({ canWrite: false });
+    expect(reader.root.querySelector('button')).toBeNull();
+    const writer = await render({ granted: [] });
+    expect(writer.root.querySelector('[data-order-add], [data-order-revise]')).toBeNull();
+    expect(writer.root.querySelector('[data-order-archive]')).not.toBeNull();
+  });
+});

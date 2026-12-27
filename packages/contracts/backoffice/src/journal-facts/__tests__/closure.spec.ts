@@ -59,6 +59,8 @@ const UNNAMED_SUBJECTS: Readonly<Record<string, string>> = {
     "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_dossier_copy_settings.updated":
     "réglage unique : son sujet n'a pas d'autre nom que son type",
+  "production_plan_arrest_setting.updated":
+    "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_display_settings.updated":
     "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_tracking_settings.updated":
@@ -209,6 +211,9 @@ const BARE_REFS: Readonly<Record<string, string>> = {
   "order.budget_commitment_corrected:correctedBy":
     "une fiche staff que l'annuaire ne nomme pas se cite par son id",
   // La référence de commande donnée par le client, corrigée (`reference-de-commande-du-client.md`, § 3).
+  "order.invoice_separation_changed:orderId": "voisine son nom figé (`orderNumber`)",
+  "order.invoice_separation_changed:changedBy":
+    "une fiche staff que l'annuaire ne nomme pas se cite par son id",
   "order.external_number_corrected:orderId": "voisine son nom figé (`orderNumber`)",
   "order.external_number_corrected:correctedBy":
     "une fiche staff que l'annuaire ne nomme pas se cite par son id",

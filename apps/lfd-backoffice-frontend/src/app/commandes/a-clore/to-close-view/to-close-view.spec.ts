@@ -1,6 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { PointageClosureView, StaffPermission } from '@lfd/backoffice-contracts';
+import type {
+  MonthlyInvoiceReportView,
+  PointageClosureView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
@@ -20,11 +24,14 @@ const ALL: readonly StaffPermission[] = [
 interface Scene {
   closures: readonly PointageClosureView[];
   readonly permissions?: readonly StaffPermission[];
+  /** Les refus de l'émission, à côté de la facture habituelle émise. */
+  readonly blocked?: MonthlyInvoiceReportView['blocked'];
 }
 
 async function render(scene: Scene) {
   const points: { closesAt: string; companyId: string; orderIds: readonly string[] }[] = [];
   const issued: unknown[] = [];
+  const said: string[] = [];
   let reads = 0;
   TestBed.configureTestingModule({
     imports: [ToCloseView],
@@ -82,12 +89,19 @@ async function render(scene: Scene) {
             issued.push(payload);
             return Promise.resolve({
               issued: [{ payerCompanyId: 'co_1', number: 'FA-1', issuedOn: '2026-12-02' }],
-              blocked: [],
+              blocked: scene.blocked ?? [],
             });
           },
         },
       },
-      { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
+      {
+        provide: NotifyService,
+        useValue: {
+          success: (text: string) => said.push(`émise : ${text}`),
+          refused: (_error: unknown, text: string) => said.push(`refusée : ${text}`),
+          error: () => undefined,
+        },
+      },
       {
         provide: PermissionsStore,
         useValue: {
@@ -98,7 +112,7 @@ async function render(scene: Scene) {
   });
   const fixture = TestBed.createComponent(ToCloseView);
   await settle(fixture);
-  return { fixture, points, issued, reads: () => reads };
+  return { fixture, points, issued, said, reads: () => reads };
 }
 
 async function settle(fixture: ComponentFixture<ToCloseView>): Promise<void> {
@@ -171,5 +185,44 @@ describe('Commandes › À pointer', () => {
     await settle(fixture);
 
     expect(issued).toEqual([{ legalEntityId: 'le1', periodClosesAt: cycleOf().closesAt }]);
+  });
+
+  it('une commande facturée à part a sa ligne, qui nomme la commande', async () => {
+    const { fixture } = await render({
+      closures: [
+        cycleOf({
+          groups: [
+            groupOf(),
+            groupOf({
+              orders: [orderOf('o9')],
+              separateOrder: { orderId: 'o9', orderNumber: 'CMD-9' },
+            }),
+          ],
+        }),
+      ],
+    });
+
+    expect(host(fixture).querySelectorAll('[data-invoice-total]')).toHaveLength(2);
+    const mentions = [...host(fixture).querySelectorAll('[data-invoice-separate]')];
+    expect(mentions.map((node) => node.textContent)).toEqual(['À part : CMD-9']);
+  });
+
+  it('« Émettre » dit l’issue de SA facture, pas celle de l’autre du même client', async () => {
+    const separateOrder = { orderId: 'o9', orderNumber: 'CMD-9' };
+    const ready = { toPointCount: 0, orders: [orderOf('a', VALIDATED)] };
+    const { fixture, said } = await render({
+      closures: [
+        cycleOf({ passed: true, groups: [groupOf(ready), groupOf({ ...ready, separateOrder })] }),
+      ],
+      blocked: [{ payerCompanyId: 'co_1', message: 'SIREN manquant.', separateOrder }],
+    });
+    for (const rank of [0, 1]) {
+      host(fixture).querySelectorAll<HTMLButtonElement>('[data-issue-invoice]')[rank]?.click();
+      await settle(fixture);
+      // Le bouton suivant ne se rouvre qu'une fois le cycle relu.
+      await settle(fixture);
+    }
+
+    expect(said).toEqual(['émise : Facture FA-1 émise.', 'refusée : SIREN manquant.']);
   });
 });

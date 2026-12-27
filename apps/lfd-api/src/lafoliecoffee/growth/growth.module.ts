@@ -3,6 +3,14 @@ import { Module } from "@nestjs/common";
 import { ActivityFamiliesModule } from "../activity-families/index.js";
 import { PricingModule } from "../pricing/pricing.module.js";
 import { AdminNewAccountsController } from "./http/admin-new-accounts.controller.js";
+import { AdminOrderRhythmController } from "./http/admin-order-rhythm.controller.js";
+import { GetOrderRhythmHandler } from "./application/queries/get-order-rhythm.handler.js";
+import { OrderRhythmTallyReader } from "./domain/ports/order-rhythm-tally.reader.js";
+import { PrismaOrderRhythmTallyReader } from "./infrastructure/prisma-order-rhythm-tally.reader.js";
+import { AdminOrderRemindersController } from "./http/admin-order-reminders.controller.js";
+import { GetOrderRemindersHandler } from "./application/queries/get-order-reminders.handler.js";
+import { OrderRemindersReader } from "./domain/ports/order-reminders.reader.js";
+import { PrismaOrderRemindersReader } from "./infrastructure/prisma-order-reminders.reader.js";
 import { GetNewAccountsReadinessHandler } from "./application/queries/get-new-accounts-readiness.handler.js";
 import { LiveMercurialeCompanies } from "./domain/ports/live-mercuriale-companies.js";
 import { PricingLiveMercurialeCompanies } from "./infrastructure/pricing-live-mercuriale-companies.js";
@@ -37,6 +45,7 @@ import { OnOrderRevised } from "./application/handlers/on-order-revised.handler.
 import { OnOrderShortfallDecided } from "./application/handlers/on-order-shortfall-decided.handler.js";
 import { OnPackingShortfallReportedActivity } from "./application/handlers/on-packing-shortfall-reported.handler.js";
 import { OnOrderBudgetCommitmentCorrected } from "./application/handlers/on-order-budget-commitment-corrected.handler.js";
+import { OnOrderInvoiceSeparationChanged } from "./application/handlers/on-order-invoice-separation-changed.handler.js";
 import { OnOrderExternalNumberCorrected } from "./application/handlers/on-order-external-number-corrected.handler.js";
 import { OnOrderOffered } from "./application/handlers/on-order-offered.handler.js";
 import { OnOrderOfferRevalued } from "./application/handlers/on-order-offer-revalued.handler.js";
@@ -213,6 +222,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   imports: [ActivityFamiliesModule, CompanySnapshotModule, PricingModule],
   controllers: [
     AdminNewAccountsController,
+    AdminOrderRemindersController,
+    AdminOrderRhythmController,
     AdminProspectsController,
     AdminActivationsController,
     AdminSalesOversightController,
@@ -259,6 +270,10 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: ActivationReader, useClass: PrismaActivationReader },
     { provide: SalesSheetReader, useClass: PrismaSalesSheetReader },
     GetNewAccountsReadinessHandler,
+    { provide: OrderRemindersReader, useClass: PrismaOrderRemindersReader },
+    GetOrderRemindersHandler,
+    { provide: OrderRhythmTallyReader, useClass: PrismaOrderRhythmTallyReader },
+    GetOrderRhythmHandler,
     { provide: LiveMercurialeCompanies, useClass: PricingLiveMercurialeCompanies },
     { provide: SalesDayReader, useClass: PrismaSalesDayReader },
     GetSalesOversightHandler,
@@ -349,6 +364,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     OnOrderShortfallDecided,
     OnPackingShortfallReportedActivity,
     OnOrderBudgetCommitmentCorrected,
+    OnOrderInvoiceSeparationChanged,
     OnOrderExternalNumberCorrected,
     OnOrderOffered,
     OnOrderOfferRevalued,

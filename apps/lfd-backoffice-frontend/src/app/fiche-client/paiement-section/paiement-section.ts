@@ -308,8 +308,11 @@ export class PaiementSection {
       : { label: 'À compléter', variant: 'warning' };
   });
 
-  /** Accorder, ou confirmer le moyen : le même panneau, rien de coché. */
-  protected async openGrant(): Promise<void> {
+  /**
+   * Accorder, ou confirmer le moyen : le même panneau, rien de coché. Ouvert
+   * aussi par la ligne « Moyen de paiement à choisir » de l'encart.
+   */
+  async openGrant(): Promise<void> {
     const id = this.companyId();
     if (id === null) {
       return;

@@ -6,10 +6,9 @@ import type { AutoCloseOutcome } from "../ports/auto-close-attempts.js";
  * **Le tour de l'arrêt du plan** — ce que le passage du cron (toutes les cinq
  * minutes) décide pour une journée (plan `documentation/fournil/arret-du-plan.md`).
  *
- * Depuis le 2026-10-21, il n'y a plus de mode : le plan d'une journée s'arrête
- * TOUJOURS seul, à la fin du rattrapage de l'heure limite générale pour elle
- * (`planClosesAt`, `fournil/arret-du-plan.md` §5). Plus
- * d'heure d'arrêt à part, plus d'alerte du soir.
+ * En mode automatique, le plan d'une journée s'arrête seul, à la fin du
+ * rattrapage de l'heure limite générale pour elle (`planClosesAt`). Le mode
+ * manuel a son pas à lui, `manualCloseStep` (`manual-arrest.ts`).
  *
  * Pur : l'instant d'arrêt et l'état des journées arrivent lus.
  */
@@ -22,6 +21,12 @@ export interface PendingDayState {
   readonly isPlanClosed: boolean;
   /** La tentative automatique tracée pour cette journée (B2), ou `null`. */
   readonly attempt: AttemptTrace | null;
+  /**
+   * La dernière réouverture de la journée, ou `null`. Une journée rouverte
+   * s'arrête à la main : arrêtée à la main, elle n'a pas de tentative, et le
+   * tour la refermerait dans les cinq minutes.
+   */
+  readonly reopenedAt: Date | null;
 }
 
 /** Une tentative d'arrêt automatique telle que la trace la garde. */
@@ -61,7 +66,7 @@ export function attemptNeedsHand(attempt: AttemptTrace, now: Date): boolean {
  */
 export type CloseStep = "nothing" | "attempt_close" | "alert_stalled";
 
-/** Le pas du tour pour une journée, à l'instant `now`. */
+/** Le pas du tour en mode automatique (`manualCloseStep` pour le mode manuel). */
 export function closeStep(closesAt: Date | null, now: Date, day: PendingDayState): CloseStep {
   if (day.isClosedDay || day.isPlanClosed) {
     return "nothing";
@@ -69,7 +74,9 @@ export function closeStep(closesAt: Date | null, now: Date, day: PendingDayState
   if (day.attempt !== null && attemptStalled(day.attempt, now)) {
     return "alert_stalled";
   }
-  return day.attempt === null && closeDue(closesAt, now) ? "attempt_close" : "nothing";
+  return day.attempt === null && day.reopenedAt === null && closeDue(closesAt, now)
+    ? "attempt_close"
+    : "nothing";
 }
 
 /**

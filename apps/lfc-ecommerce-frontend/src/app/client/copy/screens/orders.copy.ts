@@ -601,6 +601,10 @@ export interface OrdersCopy {
    * la facture de mars » — un mois écrit en dur, faux onze mois sur douze.
    */
   readonly payAccountNote: string;
+  /** La même note, pour une commande au compte qui a sa propre facture. */
+  readonly payAccountSeparateNote: string;
+  /** Pour son complément ou son reliquat ; `{number}` : la commande facturée à part. */
+  readonly payAccountSeparateWithNote: string;
   /** Après le montant d'une commande au compte : il est hors taxe (F5). */
   readonly totalPretax: string;
   readonly payCardNote: string;
@@ -837,6 +841,8 @@ export const ORDERS_FR: OrdersCopy = {
   payDue: 'À régler',
   payRefused: 'Paiement refusé',
   payAccountNote: 'portée à la facture du mois, avec la TVA et le TTC',
+  payAccountSeparateNote: 'sur sa propre facture, avec la TVA et le TTC',
+  payAccountSeparateWithNote: 'sur la facture de la commande {number}, avec la TVA et le TTC',
   totalPretax: 'HT',
   payCardNote: 'réglée à la commande',
   payDueNote: 'le paiement par carte n’a pas abouti',
@@ -1016,6 +1022,8 @@ export const ORDERS_EN: OrdersCopy = {
   payDue: 'To pay',
   payRefused: 'Payment declined',
   payAccountNote: 'carried to the monthly invoice, with VAT and the total incl. VAT',
+  payAccountSeparateNote: 'on its own invoice, with VAT and the total incl. VAT',
+  payAccountSeparateWithNote: 'on the invoice for order {number}, with VAT and the total incl. VAT',
   totalPretax: 'excl. VAT',
   payCardNote: 'paid at checkout',
   payDueNote: 'the card payment did not go through',
@@ -1195,6 +1203,8 @@ export const ORDERS_IT: OrdersCopy = {
   payDue: 'Da pagare',
   payRefused: 'Pagamento rifiutato',
   payAccountNote: 'riportato sulla fattura del mese, con IVA e totale IVA inclusa',
+  payAccountSeparateNote: 'su una fattura a parte, con IVA e totale IVA inclusa',
+  payAccountSeparateWithNote: 'sulla fattura dell’ordine {number}, con IVA e totale IVA inclusa',
   totalPretax: 'IVA escl.',
   payCardNote: 'pagato all’ordine',
   payDueNote: 'il pagamento con carta non è andato a buon fine',

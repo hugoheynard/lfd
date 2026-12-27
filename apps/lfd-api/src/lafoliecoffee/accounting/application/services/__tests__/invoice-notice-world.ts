@@ -25,6 +25,7 @@ import { linkOrders, MemoryInvoiceOrderIds } from "./invoice-issuer-doubles.js";
 import {
   FixedInvoicePeriods,
   FixedPayerContacts,
+  FixedSeparateOrders,
   MemoryInvoiceById,
   SEPTEMBER_2026,
 } from "./issued-invoice-doubles.js";
@@ -64,7 +65,13 @@ const ONE_CONTACT: PayerNoticeContacts = {
  * Une facture émise, l'envoi RÉEL de « Votre facture » sur des ports doublés,
  * et la table des retenues en mémoire — pour les abonnés et gestes du § 14.
  */
-export function noticeWorld(options: { readonly contacts?: PayerNoticeContacts } = {}) {
+export function noticeWorld(
+  options: {
+    readonly contacts?: PayerNoticeContacts;
+    /** Le numéro de la commande que la facture porte à part ; absente : l'habituelle. */
+    readonly separateOrderNumber?: string;
+  } = {},
+) {
   const invoice = linkOrders(Invoice.issue(issueInput()), ["o_1"]);
   const uow = new OpenableUnitOfWork();
   const mails = new RecordingMail(uow);
@@ -99,6 +106,13 @@ export function noticeWorld(options: { readonly contacts?: PayerNoticeContacts }
     uow,
     mails,
     new RecordingInvoicePayLinks(),
+    new FixedSeparateOrders(
+      new Map(
+        options.separateOrderNumber === undefined
+          ? []
+          : [[invoice.id, options.separateOrderNumber]],
+      ),
+    ),
   );
   const holds = new MemoryInvoiceNoticeHolds();
   const documents = new RecordingDocuments();

@@ -263,6 +263,14 @@ export interface DraftOrderInput {
   readonly gift?: OrderGiftLine | null;
 }
 
+/**
+ * **La commande qui donne sa facture à part** : elle-même (`own` — son
+ * identifiant naît à l'écriture), ou la commande d'origine dont elle partage la
+ * facture. Changée ensuite par son propre geste (`OrderInvoiceSeparation`).
+ */
+export type SeparateInvoiceMark =
+  { readonly kind: "own" } | { readonly kind: "with"; readonly orderId: string };
+
 /** État de la commande sérialisé pour la persistance — aucun type Prisma ici. */
 export interface OrderToPlace {
   readonly companyId: string | null;
@@ -283,6 +291,8 @@ export interface OrderToPlace {
    * propre geste (`OrderExternalOrderNumber`).
    */
   readonly externalOrderNumber: string | null;
+  /** Sa facture à part ({@link SeparateInvoiceMark}) ; absente : la facture habituelle du client. */
+  readonly separateInvoice?: SeparateInvoiceMark;
   /** `null` sans principal ; sinon s'il voit le montant (Q1). */
   readonly principalSeesAmount: boolean | null;
   /** Qui commande, déduit par l'agrégat — cf. `clienteleOf` dans `order-fulfillment.ts`. */

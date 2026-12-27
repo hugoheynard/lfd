@@ -17,6 +17,8 @@
 
 .row {
   display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
 }
 
 /* L'URL se lit entière et se sélectionne à la main si le presse-papiers refuse. */

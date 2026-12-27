@@ -79,6 +79,16 @@ describe('la galerie d’avertissements', () => {
     expect(cards[0]?.age).toBe('');
   });
 
+  it('demande de choisir le moyen, et non un mandat, tant que personne ne l’a choisi', () => {
+    const [card] = warningCards(
+      [company({ warnings: [{ kind: 'mandat_absent', since: null, meansToChoose: true }] })],
+      NOW,
+    );
+
+    expect(card?.title).toBe('Moyen de paiement à choisir');
+    expect(card?.detail).not.toContain('mandat');
+  });
+
   it('nomme la société comme le commercial la reconnaît', () => {
     // L'enseigne d'abord ; la raison sociale seulement à défaut.
     const sansEnseigne = warningCards(

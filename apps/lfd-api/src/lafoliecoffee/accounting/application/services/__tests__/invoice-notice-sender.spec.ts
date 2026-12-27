@@ -27,6 +27,7 @@ import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,
   FixedPayerContacts,
+  FixedSeparateOrders,
   MemoryInvoiceById,
 } from "./issued-invoice-doubles.js";
 import { RecordingInvoicePayLinks } from "./invoice-pay-link-doubles.js";
@@ -86,6 +87,7 @@ function setup(
     readonly documented?: boolean;
     readonly transfer?: boolean;
     readonly card?: boolean;
+    readonly separateOrderNumber?: string;
   } = {},
 ) {
   const invoice = monthly(options.transfer === true, options.card === true);
@@ -135,6 +137,13 @@ function setup(
     uow,
     mails,
     payLinks,
+    new FixedSeparateOrders(
+      new Map(
+        options.separateOrderNumber === undefined
+          ? []
+          : [[invoice.id, options.separateOrderNumber]],
+      ),
+    ),
   );
   return { sender, mails, events, sites, invoice, payLinks };
 }
@@ -171,6 +180,24 @@ describe("« Votre facture » est demandée à l'émission (E6, Q3 ; S2d)", () =
     await h.sender.send(h.invoice.id, null);
 
     expect(h.mails.queued[0]?.data).toMatchObject({ payByCardUrl: opened.url });
+  });
+
+  it("une facture à part : la demande et le renvoi portent le numéro de sa commande", async () => {
+    const h = setup({ separateOrderNumber: "CMD-12" });
+
+    await h.sender.send(h.invoice.id, null);
+    await h.sender.resend(h.invoice.id, null, "resend_1");
+
+    expect(h.mails.queued[0]?.data).toMatchObject({ separateOrderNumber: "CMD-12" });
+    expect(h.mails.awaitedReceipt[0]?.data).toMatchObject({ separateOrderNumber: "CMD-12" });
+  });
+
+  it("une facture habituelle : la demande ne porte pas le champ", async () => {
+    const h = setup();
+
+    await h.sender.send(h.invoice.id, null);
+
+    expect(h.mails.queued[0]?.data).not.toHaveProperty("separateOrderNumber");
   });
 
   it("au prélèvement : aucune adresse de paiement par carte", async () => {

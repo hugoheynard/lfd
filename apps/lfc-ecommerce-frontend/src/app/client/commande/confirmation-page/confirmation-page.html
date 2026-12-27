@@ -100,7 +100,7 @@
     </dl>
     <!-- Au compte, le HT seul : la mention dit où sont la TVA et le TTC (F5). -->
     @if (onAccount()) {
-      <p class="pretax-note">{{ t().cart.pretaxNote }}</p>
+      <p class="pretax-note">{{ pretaxNote() }}</p>
     }
 
     <div class="actions">

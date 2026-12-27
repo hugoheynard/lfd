@@ -25,14 +25,16 @@ export interface MonthlyInvoiceOutcomeKey {
    * Avec le payeur, la clôture et le mandat, la clé de l'issue.
    */
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  /** La commande que la facture porte à part, dans la clé aussi ; absente : la facture habituelle. */
+  readonly separateOrderId?: string;
   /** Les références des bons signalés non facturables. */
   readonly unbillableOrders: readonly string[];
   readonly at: Date;
 }
 
 /**
- * **L'issue de la facture du mois, par payeur, mandat et engagement** (lots E4, E4b, P2) : émise ou
- * signalée. Rien n'est avalé — un refus est RANGÉ, l'écran le lit.
+ * **L'issue de la facture du mois, par payeur, mandat, engagement et commande
+ * à part** : émise ou signalée. Rien n'est avalé — un refus est RANGÉ, l'écran le lit.
  *
  * La base tient qu'une issue émise ne redevient jamais signalée
  * (`invoice_monthly_outcome_final`) : un rejeu ne défait rien.

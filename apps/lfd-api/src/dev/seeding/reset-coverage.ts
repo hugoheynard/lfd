@@ -38,6 +38,7 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
       "public.company_collection_form",
       "public.company_external_order_number",
       "public.company_follows",
+      "public.company_separate_invoice_choice",
       "public.in_house_recap",
       "public.in_house_recap_run",
       "public.loyalty_ledger_entries",
@@ -59,6 +60,7 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
   { table: "public.company_collection_form", referencedBy: [] },
   { table: "public.company_external_order_number", referencedBy: [] },
   { table: "public.company_follows", referencedBy: [] },
+  { table: "public.company_separate_invoice_choice", referencedBy: [] },
   {
     table: "public.delivery_note",
     referencedBy: [

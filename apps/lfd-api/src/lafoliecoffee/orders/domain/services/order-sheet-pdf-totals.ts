@@ -41,6 +41,14 @@ export interface TotalRow {
  */
 export const PRETAX_ONLY_NOTE = "TVA et TTC sur la facture du mois.";
 
+/** La même mention, d'une commande au compte qui a sa propre facture. */
+export const OWN_INVOICE_PRETAX_NOTE = "TVA et TTC sur sa propre facture.";
+
+/** Où le client lira la TVA et le TTC de son bon au compte. */
+export function pretaxNoteOf(totals: Pick<SheetMoney, "separateInvoice">): string {
+  return totals.separateInvoice === true ? OWN_INVOICE_PRETAX_NOTE : PRETAX_ONLY_NOTE;
+}
+
 /**
  * La mention d'une commande offerte par l'équipe, sous ses totaux nuls : rien
  * n'est dû, et aucune facture ne viendra (`la-commande-offerte.md`).

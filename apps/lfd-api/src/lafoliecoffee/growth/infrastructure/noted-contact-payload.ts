@@ -1,15 +1,17 @@
 import { companyContactModeSchema, type CompanyContactMode } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
-/** La charge d'un fait `company.contacted` : le mode et le jour noté de l'échange. */
+/** La charge d'un fait `company.contacted` : le mode, le jour de l'échange et sa note. */
 const notedContactPayloadSchema = z.object({
   mode: companyContactModeSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  note: z.string().optional(),
 });
 
 export interface NotedContactPayload {
   readonly mode: CompanyContactMode;
   readonly date: string;
+  readonly note?: string | undefined;
 }
 
 /**

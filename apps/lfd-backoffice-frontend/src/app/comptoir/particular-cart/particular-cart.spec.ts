@@ -70,6 +70,21 @@ describe('ParticularCart — le panier du particulier', () => {
     el(fixture).querySelector<HTMLButtonElement>('[data-confirm]')?.click();
     expect(placed).toBe(1);
   });
+
+  it('dit que la commande entre au plan quand il attend d’être arrêté', () => {
+    const fixture = mount();
+    const estimate = (cutoff: object) => ({ amounts: null, cutoff, refusal: null, warnings: [] });
+    const open = { status: 'open', until: null, exceeded: [], closedByItemLimit: [] };
+    fixture.componentRef.setInput('estimate', estimate(open));
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-plan-arrest-note]')).toBeNull();
+
+    fixture.componentRef.setInput('estimate', estimate({ ...open, awaitingPlanArrest: true }));
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-plan-arrest-note]')?.textContent).toContain(
+      'La commande entre au plan',
+    );
+  });
 });
 
 describe('ParticularCart — offrir la commande (O7c)', () => {
@@ -108,6 +123,24 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     expect(el(fixture).querySelector('app-particular-delivery-fields')).not.toBeNull();
     expect(el(fixture).querySelector('[data-pickup]')).toBeNull();
     expect(el(fixture).textContent).toContain('Adresse de livraison à compléter');
+  });
+
+  it('livraison fermée aux particuliers : le choix est grisé, et dit pourquoi', () => {
+    const { fixture } = offering();
+    fixture.componentInstance['onOffering'](true);
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-delivery-closed]')).toBeNull();
+
+    fixture.componentRef.setInput('deliveryClosedReason', 'Livraison fermée.');
+    fixture.detectChanges();
+
+    const delivery = [
+      ...el(fixture).querySelectorAll<HTMLButtonElement>('[data-offer-method] button'),
+    ].find((button) => button.textContent?.includes('Livraison'));
+    expect(delivery?.disabled).toBe(true);
+    expect(el(fixture).querySelector('[data-delivery-closed]')?.textContent).toContain(
+      'Livraison fermée.',
+    );
   });
 
   it('montre la valeur offerte que le devis rend', () => {

@@ -13,6 +13,7 @@ function company(over: Partial<WarningInput> = {}): WarningInput {
     hasGrantedTerms: false,
     hasActiveMandate: false,
     collectsByTransfer: false,
+    meansChosen: true,
     billedByParent: false,
     kbisUploadedAt: null,
     kbisCertifiedAt: null,
@@ -33,6 +34,13 @@ describe("les avertissements d'un dossier", () => {
     const found = companyWarnings(company({ hasGrantedTerms: true }), NOW);
 
     expect(found).toEqual([{ kind: "mandat_absent", since: null }]);
+  });
+
+  /** Régression : sans moyen choisi, la fiche réclamait un RIB et un mandat. */
+  it("dit que le moyen reste à choisir quand personne ne l'a fait", () => {
+    const found = companyWarnings(company({ hasGrantedTerms: true, meansChosen: false }), NOW);
+
+    expect(found).toEqual([{ kind: "mandat_absent", since: null, meansToChoose: true }]);
   });
 
   it("se tait quand le mandat existe", () => {
