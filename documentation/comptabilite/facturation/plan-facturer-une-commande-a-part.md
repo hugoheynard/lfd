@@ -184,10 +184,58 @@ une commande ordinaire ou un payeur sur devis ; un client d'une autre société 
 la voit pas ; deux factures d'une période se distinguent ; l'e-mail d'une facture
 habituelle ne change pas.
 
-### 4.5 Espace client — lot 3, le choix
+### 4.5 Espace client — lot 3, le choix au panier
 
-À détailler. Le client choisit au panier et sur sa commande, si l'équipe l'a
-ouvert sur sa fiche. Mur `company_id` dans la requête du verrou.
+Le client demande lui-même une facture à part **en commandant**, si l'équipe l'a
+ouvert pour lui. Demandé par Hugo le 2026-12-27.
+
+**Une commande déjà passée ne se change que par l'équipe.** Le mur juge la
+société d'aujourd'hui, le payeur est figé à la passation : un site qui a changé
+de principal découperait les factures de l'ancien. Un client pourrait aussi
+repousser son échéance en mettant à part une commande dont la clôture est passée.
+L'équipe a déjà le geste.
+
+**Le réglage : « Ce client peut demander une facture à part »**
+
+- Fermé pour tous au départ. L'équipe l'ouvre sur la fiche du **payeur** (droit
+  `b2b_companies:write`) ; chaque changement est journalisé.
+- Il se lit sur le payeur que la passation retiendrait : c'est lui qui reçoit les
+  factures. Ouvert sur un principal, il vaut pour les sites qu'il paie.
+- L'ouvrir sur un site payé par son principal est refusé, principal nommé. **Le
+  fermer est toujours permis** : une ligne ouverte avant un rattachement ne doit
+  pas se réveiller sans qu'on puisse l'éteindre.
+- Refermé, les commandes déjà à part le restent.
+
+**Au panier**
+
+- La case « Facturer cette commande à part », non cochée, quand `GET
+me/separate-invoice` répond `accepted`. Faux aussi pour un payeur suspendu,
+  maison ou sur devis de période : une case montrée n'est pas refusée ensuite.
+- Le champ ne part qu'avec le bouton « au compte ». Le serveur exige
+  `settlement: "account"` écrit avec lui, et juge **avant** `settleOrder`, qui
+  crée l'intention de paiement.
+- Le refus est rédigé pour le client, sans un mot de nos réglages internes.
+- **Hors de l'empreinte d'idempotence**, comme la référence : dedans, un essai
+  repris passerait une seconde commande. `PlacedOrderResponse.separateInvoice`
+  dit ce que la base porte, rejeu compris, et la confirmation n'affiche que lui.
+- La confirmation, l'e-mail de commande **et le bon de commande joint** disent
+  « sur sa propre facture ». Le bon de livraison ne change pas (§ 9).
+
+**Serveur**
+
+- Table neuve `company_separate_invoice_choice` (société, ouvert, qui, quand),
+  additive, sans droit accordé à un rôle.
+- `GET|PUT admin/companies/:companyId/separate-invoice-choice` ;
+  `GET me/separate-invoice`.
+- Fait journalisé `company.separate_invoice_choice_set`.
+
+**Assumé** : rien ne borne le nombre de factures à part d'une clôture ; le réglage
+se referme. **Hors du lot** : les paniers récurrents.
+
+**Tests** : fermé par défaut, refusé même en appelant l'API ; ouvert sur le
+principal, valable pour son site ; un site à sa propre facturation n'en profite
+pas ; carte ou règlement non dit, refusés sans intention de paiement ; devis,
+maison ; rejeu ; fermeture sur un site rattaché ; e-mail et bon joint d'accord.
 
 ## 5. Lots
 
