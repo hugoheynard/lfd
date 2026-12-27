@@ -593,6 +593,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Les ventes par produit (les-ventes-par-produit.md).
   'analytics/produits': null,
   'analytics/adoption-marketplace': null,
+  // Les heures de commande et la régularité (heures-et-regularite.md).
+  'analytics/heures-et-regularite': null,
   'analytics/croissance': null,
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).
   'analytics/audiences': null,

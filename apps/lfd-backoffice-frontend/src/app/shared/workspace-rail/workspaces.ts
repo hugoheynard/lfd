@@ -1005,6 +1005,13 @@ export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_growth:read',
   },
   {
+    key: 'heures-et-regularite',
+    label: 'Heures et régularité',
+    link: '/analytics/heures-et-regularite',
+    icon: 'clock',
+    needs: 'b2b_growth:read',
+  },
+  {
     key: 'croissance',
     label: 'Croissance',
     link: '/analytics/croissance',

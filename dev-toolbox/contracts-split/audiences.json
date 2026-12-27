@@ -215,6 +215,7 @@
   "packages/contracts/backoffice/src/order-packing.ts": "backoffice",
   "packages/contracts/backoffice/src/order-reminders.ts": "backoffice",
   "packages/contracts/backoffice/src/order-revision-history.ts": "backoffice",
+  "packages/contracts/backoffice/src/order-rhythm.ts": "backoffice",
   "packages/contracts/backoffice/src/ordering-grid.values.ts": "backoffice",
   "packages/contracts/backoffice/src/outbox-dead-letters.ts": "backoffice",
   "packages/contracts/backoffice/src/packing-bag-labels.ts": "backoffice",

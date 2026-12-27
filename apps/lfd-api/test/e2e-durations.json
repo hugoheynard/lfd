@@ -50,6 +50,7 @@
   "test/admin-order-drafts.e2e-spec.ts": 3982,
   "test/admin-order-history.e2e-spec.ts": 3207,
   "test/admin-order-reminders.e2e-spec.ts": 19597,
+  "test/admin-order-rhythm.e2e-spec.ts": 36186,
   "test/admin-orders-list.e2e-spec.ts": 9471,
   "test/admin-orders-off-plan-retaken.e2e-spec.ts": 8000,
   "test/admin-orders.e2e-spec.ts": 4579,
