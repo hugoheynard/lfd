@@ -1,6 +1,6 @@
 # Les clés des billets, créées par le serveur
 
-> 🟨 **Plan, 2026-12-26. K1 et K2 sont bâtis (2026-12-27), rien n'est déployé.** À faire avant la mise en ligne
+> 🟨 **Plan, 2026-12-26. K1 à K3 sont bâtis (2026-12-27), rien n'est déployé.** À faire avant la mise en ligne
 > ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md), étape 1) : aucune clé n'est posée, aucun vrai
 > billet n'existe, il n'y a donc rien à reprendre. Contredit par `vitruve` le 2026-12-26 : ses onze
 > objections, dont trois bloquantes, sont dans le texte.

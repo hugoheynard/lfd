@@ -45,7 +45,7 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 
 | Fait                                                                                                                              | Où                                              | Conséquence                                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| La branche a 65 migrations que `dev` n'a pas (2026-12-25, plan de table compris) ; `dev` y est fusionné jusqu'à `7f4a179f44`      | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne                                                        |
+| La branche a 67 migrations que `dev` n'a pas (2026-12-27, clés des billets comprises) ; `dev` y est fusionné jusqu'à `b4f10ecaee` | `git diff`, `git merge-tree`                    | une nouvelle fusion de `dev` précède la mise en ligne                                                        |
 | **Aucune route publique de Folie Event n'a d'interrupteur** : déployer l'API les rend joignables par `lafoliecoffee.info/api/lfd` | `@Controller("public…")`, `@Controller("door")` | la passerelle les ferme **avant** l'API (§ 2)                                                                |
 | La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                        | `gateway/src/routes.ts`                         | une table par hôte                                                                                           |
 | `wrangler` résout chaque liaison à la publication                                                                                 | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme                                                        |
@@ -127,12 +127,20 @@ peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
 | Les écrans du back-office, sur un vrai serveur          | 24 écrans ouverts sans erreur, dont 3 aussi en taille téléphone             |
 | La porte et le site, par leur essai (`trial/check.mjs`) | tout passe                                                                  |
 
+**Refait le 2026-12-27**, `dev` fusionné jusqu'à `b4f10ecaee`, avec les clés des billets : deux migrations
+de plus (67), additives. Sur la base neuve ainsi migrée, l'ancien code (`dev`) passe 997 e2e sur 1 000 ; les trois
+autres comptent les e-mails et les contraintes, que le retour garde exprès. Les migrations n'ont pas été
+rejouées sur une base remplie, ni les écrans rouverts sur un vrai serveur.
+
 ⚠️ Pas essayé : une copie de la **vraie** base (taille, transactions en cours), l'image déployée, un
 vrai téléphone. Les migrations du courrier prennent un verrou court sans délai maximal : promouvoir à
 une heure creuse. **Cet essai vaut pour ce point de `dev`** : s'il avance encore, refusionner, et
 refaire le retour si `apps/lfd-api` a bougé.
 
 **Les gestes de la dernière promotion**
+
+🔴 **Folie Events part seul** : promouvoir d'abord ce que `dev` porte déjà, vérifier, puis fusionner la
+branche et promouvoir de nouveau. Partis ensemble, le retour ne compile pas (essayé le 2026-12-27).
 
 1. Sauvegarder la base, puis promouvoir : l'API avec ses migrations, le back-office ensuite.
 2. Vérifier : `/health` à la bonne révision ; le serveur a créé ses deux clés de billets

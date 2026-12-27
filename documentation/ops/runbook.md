@@ -436,6 +436,11 @@ l'ancien code garde le bloc des e-mails et envoie ce qui reste.
 **3. Préparer le retour**, dans un dossier propre : l'outil refuse le moindre fichier non commité.
 `AVANT` est le commit de `main` juste avant la promotion, noté ce jour-là.
 
+🔴 **Cette recette suppose que Folie Events est parti SEUL.** Si d'autres nouveautés de `dev` sont
+parties dans la même promotion, l'ancien code ne compile pas avec les paquets partagés d'aujourd'hui
+(essayé le 2026-12-27). D'où l'ordre : promouvoir d'abord ce que `dev` porte déjà, vérifier, et
+seulement ensuite fusionner Folie Events et le promouvoir.
+
 ```bash
 pnpm tool hotfix start retour-folie-events
 ```
