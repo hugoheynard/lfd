@@ -123,6 +123,9 @@ Rien ne se déclenche : les variables ne sont lues qu'au build.
 gh workflow run deploy_lfd_api.yml --ref main
 ```
 
+Refusé tant qu'un hotfix n'est pas repris : `main` l'effacerait. Viser alors son
+tag, `--ref hotfix-prod/<sujet>` ([`hotfix.md`](hotfix.md)).
+
 **Contrôle** — pour un front, lire la valeur **dans le bundle servi**, pas dans
 la configuration :
 
