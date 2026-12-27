@@ -3,6 +3,7 @@ import type {
   AudienceContactSettingsView,
   FeatureLevelsView,
   MyExternalOrderNumberView,
+  MySeparateInvoiceView,
   MyMarketingPreferencesView,
   PlacedOrderResponse,
   PublicStorefrontPageView,
@@ -239,6 +240,12 @@ export const DEMO_ROUTES: readonly DemoRoute[] = [
     pattern: /^\/me\/external-order-number$/u,
     serves: 'aucune référence de commande : le panier ne montre pas le champ',
     answer: () => ok({ accepted: false } satisfies MyExternalOrderNumberView),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/me\/separate-invoice$/u,
+    serves: 'aucune facture à part : le panier ne montre pas la case',
+    answer: () => ok({ accepted: false } satisfies MySeparateInvoiceView),
   },
   {
     method: 'GET',
