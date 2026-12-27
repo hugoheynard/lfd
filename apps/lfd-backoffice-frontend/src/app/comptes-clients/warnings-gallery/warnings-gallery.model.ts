@@ -55,6 +55,13 @@ const TEXTS: Readonly<
   },
 };
 
+/** `mandat_absent` quand le moyen n'est pas choisi : rien ne dit encore qu'on prélèvera. */
+const MEANS_TO_CHOOSE = {
+  title: 'Moyen de paiement à choisir',
+  detail: 'Un règlement différé est accordé, mais personne n’a dit comment ce client règle.',
+  tone: 'alert',
+} as const;
+
 /**
  * Les cartes à afficher, dans l'ordre où elles arrivent.
  *
@@ -73,7 +80,7 @@ export function warningCards(
 }
 
 function toCard(company: AdminCompany, warning: CompanyWarning, now: Date): WarningCard {
-  const texts = TEXTS[warning.kind];
+  const texts = warning.meansToChoose === true ? MEANS_TO_CHOOSE : TEXTS[warning.kind];
   return {
     key: `${company.id}:${warning.kind}`,
     companyId: company.id,

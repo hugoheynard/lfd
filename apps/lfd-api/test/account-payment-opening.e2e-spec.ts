@@ -115,6 +115,25 @@ describe("accorder le paiement au compte avec un moyen", () => {
     ).toBe(1);
   });
 
+  it("signale le moyen à choisir sur la fiche, puis le mandat une fois le prélèvement choisi", async () => {
+    await declare();
+    const payer = await createCompany(ctx.prisma, { status: "active" });
+    await ctx.prisma.company.update({
+      where: { id: payer.id },
+      data: { grantedTerms: ["monthly"] },
+    });
+    const missing = async (): Promise<unknown> =>
+      jsonBody<{ warnings: { kind: string }[] }>(
+        await ctx.asSub(SALES).get(`/admin/companies/${payer.id}`).expect(200),
+      ).warnings.find((warning) => warning.kind === "mandat_absent");
+
+    expect(await missing()).toEqual({ kind: "mandat_absent", since: null, meansToChoose: true });
+    await ctx.asSub(SALES).put(initialRoute(payer.id)).send({ means: "sepa_debit" }).expect(204);
+    expect(await missing()).toEqual({ kind: "mandat_absent", since: null });
+    await ctx.asSub(SALES).put(initialRoute(payer.id)).send({ means: "card_link" }).expect(204);
+    expect(await missing()).toBeUndefined();
+  });
+
   it("refuse un nouvel accord sans moyen (400), et n'accorde rien", async () => {
     await declare();
     const payer = await createCompany(ctx.prisma, { status: "active" });

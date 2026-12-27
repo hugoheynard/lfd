@@ -436,6 +436,10 @@ export class InformationsPage {
     if (tab !== null && tab !== this.activeTab()) {
       await this.tabState.choose(tab);
     }
+    if (key === 'means') {
+      afterNextRender(() => void this.payment()?.openGrant(), { injector: this.injector });
+      return;
+    }
     if (key === 'bank_account' || key === 'mandate') {
       afterNextRender(() => this.payment()?.reveal(key), { injector: this.injector });
       return;

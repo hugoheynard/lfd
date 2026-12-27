@@ -44,6 +44,7 @@ const TAB_BY_STEP: Readonly<Record<StepKey, InformationTab>> = {
   telephone: 'users',
   delivery: 'delivery',
   billing: 'billing',
+  means: 'billing',
   bank_account: 'billing',
   mandate: 'billing',
 };

@@ -7,6 +7,14 @@ import {
 import { isSelfPaidMeans } from "../../accounting/domain/value-objects/collection-means.js";
 import { payerMeansEntryOf } from "../../accounting/infrastructure/collection-means.mapper.js";
 
+/** Ce que les moyens d'encaissement disent d'un lot de payeurs. */
+export interface PayersMeans {
+  /** Aucun ne demande de mandat : virement, ou carte sur le lien de la facture. */
+  readonly selfPaid: ReadonlySet<string>;
+  /** Un moyen est choisi chez une entité au moins, programmé compris. */
+  readonly chosen: ReadonlySet<string>;
+}
+
 /**
  * **Les payeurs qui règlent par virement — ou par carte sur le lien de chaque
  * facture — à `now`**, parmi `payerIds` : aucun ne demande de mandat. Deux
@@ -21,15 +29,18 @@ import { payerMeansEntryOf } from "../../accounting/infrastructure/collection-me
  * une entité où il n'a jamais rien changé le prélève. Le crédit accordé
  * (`granted_terms`) n'est pas rangé par entité, d'où ce choix prudent : on
  * préfère un avertissement de trop à un prélèvement sans mandat.
+ *
+ * `chosen` se lit comme la carte « Moyen de paiement » de la fiche, qui dit
+ * « Moyen non choisi » quand aucune entité n'en porte.
  */
-export async function transferPayersAmong(
+export async function payersMeansAmong(
   prisma: PrismaService,
   entityIds: EntityIds,
   payerIds: readonly string[],
   now: Date,
-): Promise<ReadonlySet<string>> {
+): Promise<PayersMeans> {
   if (payerIds.length === 0) {
-    return new Set();
+    return { selfPaid: new Set(), chosen: new Set() };
   }
   const [entities, rows] = await Promise.all([
     entityIds.all(),
@@ -37,8 +48,11 @@ export async function transferPayersAmong(
       where: { payerCompanyId: { in: [...new Set(payerIds)] } },
     }),
   ]);
+  const chosen = new Set(
+    rows.filter((row) => row.cancelledAt === null).map((row) => row.payerCompanyId),
+  );
   if (entities.length === 0) {
-    return new Set();
+    return { selfPaid: new Set(), chosen };
   }
   const byKey = new Map<string, PayerMeansEntry[]>();
   for (const row of rows) {
@@ -46,13 +60,14 @@ export async function transferPayersAmong(
     byKey.set(key, [...(byKey.get(key) ?? []), payerMeansEntryOf(row)]);
   }
   const payers = new Set(rows.map((row) => row.payerCompanyId));
-  return new Set(
+  const selfPaid = new Set(
     [...payers].filter((payerId) =>
       entities.every((entityId) =>
         isSelfPaidMeans(collectionMeansAt(byKey.get(`${payerId}|${entityId}`) ?? [], now).means),
       ),
     ),
   );
+  return { selfPaid, chosen };
 }
 
 /**

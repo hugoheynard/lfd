@@ -5,7 +5,11 @@ import type { EntityIds } from "../../../legal-entities/channels/readings/entity
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { awaitingQuotesSinceAmong } from "./awaiting-period-quotes.projection.js";
 import { billingCarriedAt } from "./company-hierarchy.projection.js";
-import { transferPayersAmong, warningPayerOf } from "./transfer-payers.projection.js";
+import {
+  payersMeansAmong,
+  warningPayerOf,
+  type PayersMeans,
+} from "./transfer-payers.projection.js";
 
 /**
  * Les colonnes que le calcul des avertissements lit, et elles seules.
@@ -51,11 +55,11 @@ type WarningRow = Prisma.CompanyGetPayload<{ select: typeof WARNING_SELECT }>;
 
 /**
  * Ce que le calcul lit hors de la ligne société, une fois pour tout le lot :
- * les payeurs au virement (`transferPayersAmong`) et, par payeur, son plus
+ * les moyens des payeurs (`payersMeansAmong`) et, par payeur, son plus
  * ancien devis de période en attente (`awaitingQuotesSinceAmong`).
  */
 export interface WarningLedger {
-  readonly transferPayers: ReadonlySet<string>;
+  readonly means: PayersMeans;
   readonly awaitingQuotes: ReadonlyMap<string, Date>;
 }
 
@@ -66,14 +70,14 @@ export async function warningLedgerOf(
   rows: readonly WarningRow[],
   now: Date,
 ): Promise<WarningLedger> {
-  const [transferPayers, awaitingQuotes] = await Promise.all([
-    transferPayersAmong(prisma, entityIds, warningPayersOf(rows, now), now),
+  const [means, awaitingQuotes] = await Promise.all([
+    payersMeansAmong(prisma, entityIds, warningPayersOf(rows, now), now),
     awaitingQuotesSinceAmong(
       prisma,
       rows.map((row) => row.id),
     ),
   ]);
-  return { transferPayers, awaitingQuotes };
+  return { means, awaitingQuotes };
 }
 
 /** Traduit une ligne société en l'entrée pure du calcul des avertissements. */
@@ -94,7 +98,8 @@ export function warningInputOf(
     hasBillingAddress: company.addresses.length > 0,
     hasGrantedTerms: company.grantedTerms.length > 0,
     hasActiveMandate: company.mandates.length > 0,
-    collectsByTransfer: ledger.transferPayers.has(payer),
+    collectsByTransfer: ledger.means.selfPaid.has(payer),
+    meansChosen: ledger.means.chosen.has(payer),
     billedByParent: payer !== company.id,
     kbisUploadedAt: company.kbisUploadedAt,
     kbisCertifiedAt: company.kbisCertifiedAt,
@@ -105,7 +110,7 @@ export function warningInputOf(
   };
 }
 
-/** Les payeurs d'un lot de lignes, pour `transferPayersAmong`. */
+/** Les payeurs d'un lot de lignes, pour `payersMeansAmong`. */
 export function warningPayersOf(rows: readonly WarningRow[], now: Date): readonly string[] {
   return rows.map((row) => warningPayerOf(row.id, row.follows, now));
 }
