@@ -70,6 +70,7 @@ jobs:
       gateway: ${{ steps.scope.outputs.gateway }}
       route_planner: ${{ steps.scope.outputs.route_planner }}
       facturx: ${{ steps.scope.outputs.facturx }}
+      would_skip: ${{ steps.observe.outputs.would_skip }}
     steps:
       # `fetch-depth: 0` — sans l'historique, aucune base n'est résoluble et le
       # script rendrait « tout » à chaque fois. Le filtrage serait inerte, et
@@ -107,6 +108,18 @@ jobs:
             base="$(node dev-toolbox/ci/last-green-base.mjs "${{ github.repository }}" "${{ github.ref_name }}")"
           fi
           node dev-toolbox/ci/affected.mjs "$base" >> "$GITHUB_OUTPUT"
+
+      # Observation seule : ce qui serait sauté si chaque domaine se comparait à
+      # SON dernier vert (documentation/ci-cd/plan-ci-garde-le-vert.md). Ne
+      # change aucun job, et ne peut ni faire échouer ni retarder la CI.
+      - name: Observer la base par domaine
+        id: observe
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node dev-toolbox/ci/area-bases.mjs "${{ github.repository }}" "${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
 
   # ── Les gates du dépôt ──────────────────────────────────────────────────────
   # Vingt et une portes qui balaient TOUT le dépôt, et non l'app d'à côté.
@@ -865,6 +878,28 @@ jobs:
       ]
     if: always()
     steps:
+      # L'écart qui compte : un domaine que la base par domaine aurait sauté, et
+      # qui est rouge ici. Un avertissement, jamais un échec.
+      - name: Comparer à la base par domaine
+        continue-on-error: true
+        env:
+          WOULD_SKIP: ${{ needs.changes.outputs.would_skip }}
+          API: ${{ needs.b2b-lint.result }} ${{ needs.b2b-typecheck.result }} ${{ needs.b2b-unit.result }} ${{ needs.b2b-backend.result }}
+          PACKAGES: ${{ needs.packages.result }}
+          FRONT_ADMIN: ${{ needs.front-admin-static.result }} ${{ needs.front-admin-build.result }} ${{ needs.front-admin-tests.result }} ${{ needs.front-admin-visual.result }}
+          FRONT_PLATFORM: ${{ needs.front-platform-build.result }} ${{ needs.front-platform-tests.result }} ${{ needs.front-platform-a11y.result }}
+          GATEWAY: ${{ needs.gateway.result }}
+          ROUTE_PLANNER: ${{ needs.route-planner.result }}
+          FACTURX: ${{ needs.facturx-mustang.result }}
+        run: |
+          echo "Domaines que la base par domaine aurait sautés : ${WOULD_SKIP:-aucun}"
+          for area in ${WOULD_SKIP//,/ }; do
+            results="${area^^}"
+            case " ${!results} " in
+              *" failure "*) echo "::warning::Base par domaine : « $area » aurait été sauté, et il est rouge." ;;
+            esac
+          done
+
       # `skipped` VAUT vert, et c'est la seule chose que le filtrage a changé
       # ici : un job hors périmètre n'a rien à prouver. Mais lui seul —
       # `cancelled`, `failure` et tout état inconnu restent rouges, sinon un job

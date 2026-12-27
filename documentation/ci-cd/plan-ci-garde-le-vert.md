@@ -1,6 +1,6 @@
 # Plan — la CI garde ce qui est déjà vert
 
-> 📝 **Plan du 2026-12-27, rien de bâti.** Demandé par Hugo : « pourquoi relancer
+> 🟦 **C1 et C2 bâtis le 2026-12-27 : la CI affiche, elle ne saute rien de plus. C3 reste à décider.** Demandé par Hugo : « pourquoi relancer
 > toute la CI au lieu de reprendre le lot cassé et la suite ».
 
 ## 1. En simple
@@ -63,8 +63,13 @@ le dernier run entièrement vert.
 | C2  | Le job « Périmètre » **affiche** ce qu'il ferait, et lance comme aujourd'hui        |
 | C3  | Après une semaine sans écart injustifié, il décide                                  |
 
-- Un test compare la table « domaine → jobs » à `ci.yml` : un job ajouté sans y
-  être rangé fait échouer la CI.
+- `dev-toolbox/ci/area-bases.mjs` lit les jobs de chaque domaine dans `ci.yml` : pas
+  de table recopiée. Une condition de périmètre illisible, et tout se lancerait.
+- Le job « Périmètre » affiche la base de chaque domaine ; `ci-gate` avertit quand un
+  domaine qui aurait été sauté est rouge. **C'est cet avertissement qu'on lit avant C3.**
+  Un test instable le déclenche aussi : chaque cas se regarde.
+- **Rejoué le 2026-12-27** sur le correctif des captures (`b57b1dd345`) : seul le
+  back-office se serait lancé.
 - Retour arrière : une ligne, revenir à la base unique.
 
 ## 5. Ce que ça ne règle pas

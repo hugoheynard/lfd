@@ -38,6 +38,7 @@
  * de l'assistant, portes, outils locaux — décidé par Hugo le 2026-12-06).
  */
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 import { rootFileRelaunchesAll } from "./root-scope.mjs";
 
@@ -97,7 +98,8 @@ function affectedPackages(base) {
   return Array.isArray(parsed.packages) ? parsed.packages : null;
 }
 
-function decide(base) {
+/** Les domaines à lancer depuis cette base, et pourquoi. */
+export function decide(base) {
   if (!base) {
     return { areas: ALL, why: "aucune base de comparaison" };
   }
@@ -130,9 +132,11 @@ function decide(base) {
   return { areas, why: `paquets en aval : ${packages.join(", ") || "aucun"}` };
 }
 
-const { areas, why } = decide(process.argv[2]);
-console.error(`Périmètre : ${why}`);
-for (const [key, value] of Object.entries(areas)) {
-  console.error(`  ${key.padEnd(15)} ${value ? "→ à lancer" : "→ sauté"}`);
-  console.log(`${key}=${value}`);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { areas, why } = decide(process.argv[2]);
+  console.error(`Périmètre : ${why}`);
+  for (const [key, value] of Object.entries(areas)) {
+    console.error(`  ${key.padEnd(15)} ${value ? "→ à lancer" : "→ sauté"}`);
+    console.log(`${key}=${value}`);
+  }
 }
