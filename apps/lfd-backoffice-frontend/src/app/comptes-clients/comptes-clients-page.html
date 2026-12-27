@@ -88,11 +88,8 @@
       />
     </div>
 
-    @if (searching() && state() === 'ready') {
-      <p class="result-count sec-hint">
-        {{ filtered().length }} résultat{{ filtered().length > 1 ? 's' : '' }} pour «
-        {{ search() }} »
-      </p>
+    @if (state() === 'ready' && resultSummary(); as summary) {
+      <p class="result-count" role="status" data-result-count>{{ summary }}</p>
     }
 
     @if (filter() === 'self_signup') {
@@ -111,7 +108,6 @@
          libellé/valeur — sept lignes par compte, et le nom perdu au milieu. -->
       <fold-data-table
         caption="Comptes clients B2B"
-        toolbarSurface="accent"
         narrowLayout="cards"
         rowCardChrome="none"
         hover
@@ -124,13 +120,6 @@
         [empty]="emptyState()"
         (rowClick)="open($event)"
       >
-        <!-- La barre de titre de la table, projetée dans sa surface accent. Variante
-           `bar` : UNE ligne, c'est un filet d'en-tête, pas une section. Le compte
-           tient dans le libellé plutôt que dans un sous-titre — il n'aurait pas
-           mérité une seconde ligne, mais il mérite d'être là : c'est le seul
-           chiffre de l'écran que le filtre fait bouger. -->
-        <fold-element-title foldToolbar variant="bar" [title]="tableTitle()" />
-
         <!-- Du TEXTE, plus un lien : c'est la ligne entière qui ouvre la fiche
            depuis le 2026-09-12. Garder l'ancre ici obligerait à viser huit
            caractères pour faire ce qu'un clic n'importe où sur la ligne fait,
@@ -140,44 +129,77 @@
         </ng-template>
 
         <ng-template foldCell="raisonSociale" let-row>
-          <app-company-cell
-            [tradeName]="displayName(row)"
-            [legalName]="row.raisonSociale"
-            [companyId]="row.id"
-          >
-            <span class="raison-badges">
-              <!-- La pastille mène DIRECTEMENT à l'onglet Alertes : sans ça, la
+          <div class="tree" [class.nested]="isNested(row)" [class.context]="isContextOnly(row)">
+            <!-- La même place sur chaque ligne, flèche ou pas : les enseignes
+                 s'alignent, et seul le retrait dit la hiérarchie. -->
+            <span class="tree-slot">
+              @if (isFoldable(row)) {
+                <button
+                  type="button"
+                  class="tree-toggle"
+                  [attr.aria-expanded]="!isCollapsed(row)"
+                  [attr.aria-label]="toggleLabel(row)"
+                  [title]="toggleLabel(row)"
+                  (click)="$event.stopPropagation(); toggleGroup(row)"
+                  data-tree-toggle
+                >
+                  <fold-icon
+                    [name]="isCollapsed(row) ? 'chevron-right' : 'chevron-down'"
+                    size="sm"
+                  />
+                </button>
+              }
+            </span>
+            <app-company-cell
+              class="tree-company"
+              [tradeName]="displayName(row)"
+              [legalName]="row.raisonSociale"
+              [companyId]="row.id"
+            >
+              <span class="raison-badges">
+                <!-- La pastille mène DIRECTEMENT à l'onglet Alertes : sans ça, la
                seule chose actionnable de la ligne demanderait deux clics et de
                savoir où regarder. -->
-              @if (pendingAlertsOf(row); as pending) {
-                <!-- 🔴 `stopPropagation` : fold n'exclut pas les contrôles internes
+                @if (pendingAlertsOf(row); as pending) {
+                  <!-- 🔴 `stopPropagation` : fold n'exclut pas les contrôles internes
                  du clic de ligne (il ne le fait qu'au clavier). Sans ça, le clic
                  remonterait et la ligne ouvrirait la vue d'ensemble PAR-DESSUS
                  les alertes — la pastille deviendrait inatteignable. -->
-                <a
-                  class="alert-pill"
-                  [routerLink]="['/comptes-clients', row.id, 'alertes']"
-                  [title]="pending + ' alerte' + (pending > 1 ? 's' : '') + ' en attente'"
-                  (click)="$event.stopPropagation()"
-                >
-                  <fold-badge variant="warning" [content]="pending + ' à voir'" />
-                </a>
-              }
-              <!-- Le principal, s'il y en a un : un sous-compte reste une ligne à
-               part entière (R9), et ce badge mène à la fiche de son principal. -->
-              @if (row.parent; as parent) {
-                <app-sub-account-badge [parent]="parent" />
-              }
-              <!-- Un principal le dit, avec son nombre de sous-comptes. -->
-              @if (subAccountsOf(row); as count) {
-                <fold-badge
-                  variant="info"
-                  [content]="count + ' sous-compte' + (count > 1 ? 's' : '')"
-                  data-sub-account-count
-                />
-              }
-            </span>
-          </app-company-cell>
+                  <a
+                    class="alert-pill"
+                    [routerLink]="['/comptes-clients', row.id, 'alertes']"
+                    [title]="pending + ' alerte' + (pending > 1 ? 's' : '') + ' en attente'"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <fold-badge variant="warning" [content]="pending + ' à voir'" />
+                  </a>
+                }
+                <!-- Le principal, quand la ligne n'est pas déjà rangée dessous : ce
+               badge mène à sa fiche. -->
+                @if (!isNested(row) && row.parent; as parent) {
+                  <app-sub-account-badge [parent]="parent" />
+                }
+                <!-- Un principal le dit, avec son nombre de sous-comptes. -->
+                @if (subAccountsOf(row); as count) {
+                  <fold-badge
+                    variant="info"
+                    [content]="count + ' sous-compte' + (count > 1 ? 's' : '')"
+                    data-sub-account-count
+                  />
+                }
+                @if (hiddenAlertsOf(row); as hidden) {
+                  <fold-badge
+                    variant="warning"
+                    [content]="hidden + ' à voir dans ses sous-comptes'"
+                    data-hidden-alerts
+                  />
+                }
+                @if (isContextOnly(row)) {
+                  <span class="context-note" data-context-only>Hors filtre</span>
+                }
+              </span>
+            </app-company-cell>
+          </div>
         </ng-template>
 
         <ng-template foldCell="siret" let-row>
@@ -232,6 +254,8 @@
              navigation vers la même fiche. -->
           <a
             class="rc"
+            [class.nested]="isNested(row)"
+            [class.context]="isContextOnly(row)"
             [routerLink]="['/comptes-clients', row.id]"
             (click)="$event.stopPropagation()"
           >
@@ -267,7 +291,7 @@
 
           <!-- Hors du lien, comme les alertes : le principal est une AUTRE
              destination que la fiche de la carte. -->
-          @if (row.parent; as parent) {
+          @if (!isNested(row) && row.parent; as parent) {
             <span class="rc-parent">
               <app-sub-account-badge [parent]="parent" />
             </span>
@@ -278,6 +302,28 @@
                 variant="info"
                 [content]="count + ' sous-compte' + (count > 1 ? 's' : '')"
               />
+              @if (hiddenAlertsOf(row); as hidden) {
+                <fold-badge
+                  variant="warning"
+                  [content]="hidden + ' à voir dans ses sous-comptes'"
+                />
+              }
+              @if (isContextOnly(row)) {
+                <span class="context-note">Hors filtre</span>
+              }
+              @if (isFoldable(row)) {
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  [attr.aria-expanded]="!isCollapsed(row)"
+                  [attr.aria-label]="toggleLabel(row)"
+                  (click)="$event.stopPropagation(); toggleGroup(row)"
+                >
+                  {{ isCollapsed(row) ? 'Afficher' : 'Masquer' }}
+                </button>
+              }
             </span>
           }
 
@@ -300,13 +346,13 @@
       </fold-data-table>
 
       <!-- Contrôlé de bout en bout : la tranche vient de `paged()`, et le
-         paginator ne compte QUE ce que le filtre a laissé passer. -->
-      @if (filtered().length > pageSize()) {
+         paginator compte les CLIENTS que le filtre a laissés passer. -->
+      @if (groups().length > pageSize()) {
         <fold-paginator
           class="pager"
           [currentPage]="clampedPage()"
           [pageSize]="pageSize()"
-          [totalItems]="filtered().length"
+          [totalItems]="groups().length"
           [pageSizeOptions]="pageSizes"
           [labels]="paginatorLabels"
           (pageChange)="page.set($event)"

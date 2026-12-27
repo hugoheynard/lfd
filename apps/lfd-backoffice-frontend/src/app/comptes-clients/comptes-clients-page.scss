@@ -96,6 +96,68 @@
   white-space: nowrap;
 }
 
+/* ── La hiérarchie, dans la colonne Société ── */
+.tree {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.tree-company {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-slot {
+  flex: none;
+  inline-size: 1.5rem;
+}
+
+/* Le coude part du principal : il dit « sous », là où un retrait seul se
+   confondrait avec un nom mal aligné. */
+.tree.nested .tree-slot {
+  align-self: flex-start;
+  block-size: 0.75rem;
+  inline-size: 1.25rem;
+  margin-inline-start: 2.5rem;
+  border-inline-start: 1px solid var(--fold-color-border);
+  border-block-end: 1px solid var(--fold-color-border);
+}
+
+.tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fold-radius-md);
+  background: none;
+  color: var(--fold-color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fold-color-text);
+    background: var(--fold-color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Un principal hors filtre s'efface sans disparaître ; le mot le dit aussi. */
+.context {
+  color: var(--fold-color-text-muted);
+}
+
+.context-note {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-xs);
+}
+
 /* Les pastilles (alertes, sous-comptes) sous les deux lignes du nom. */
 .raison-badges {
   display: inline-flex;
@@ -153,14 +215,8 @@
 
 .result-count {
   margin: calc(-1 * var(--fold-space-md)) 0 0;
-}
-
-/* Le titre est projeté DANS la barre accent de la table : il en prend toute la
-   largeur, et son encre est déjà inversée par `[data-surface="accent"]`. */
-fold-element-title[foldToolbar] {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
 }
 
 /* ── Carte mobile (`mobileLayout="custom"`) ──
@@ -172,6 +228,11 @@ fold-element-title[foldToolbar] {
   padding: var(--fold-space-md);
   color: inherit;
   text-decoration: none;
+}
+
+.rc.nested {
+  margin-inline-start: var(--fold-space-lg);
+  border-inline-start: 2px solid var(--fold-color-border);
 }
 
 .rc:focus-visible {
@@ -231,7 +292,10 @@ fold-element-title[foldToolbar] {
 /* La pastille d'alertes vit HORS du lien de fiche (pas de lien imbriqué) : elle
    reprend donc sa propre marge, sous la carte. */
 .rc-parent {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
   padding: 0 var(--fold-space-md) var(--fold-space-sm);
 }
 

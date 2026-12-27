@@ -15,8 +15,8 @@ import {
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDataTableRowCardDirective,
-  FoldElementTitleComponent,
   FoldEmptyStateComponent,
+  FoldIconComponent,
   FoldPaginatorComponent,
   FoldSearchComponent,
   FoldStatusBadgeComponent,
@@ -48,21 +48,22 @@ import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { informationTabParams } from '../fiche-client/informations/information-tabs';
 import { matchesCompanySearch } from './company-search';
+import { companyGroups, flatGroups, type CompanyGroup } from './company-tree';
 import { companyDisplayName } from '@lfd/contracts';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-/** Combien de comptes par page par défaut — la première option du sélecteur. */
+/** Combien de clients par page par défaut — la première option du sélecteur. */
 const PAGE_SIZES: readonly number[] = [25, 50, 100];
 
 /** Le paginator parle anglais par défaut ; cet écran, non. */
 const PAGINATOR_LABELS: FoldPaginatorLabels = {
-  pageSize: 'Comptes par page',
+  pageSize: 'Clients par page',
   perPage: 'par page',
-  nav: 'Pagination des comptes',
+  nav: 'Pagination des clients',
   previous: 'Page précédente',
   next: 'Page suivante',
-  empty: 'Aucun compte',
+  empty: 'Aucun client',
   page: (page) => `Page ${page}`,
   range: (start, end, total) => `${start}–${end} sur ${total}`,
 };
@@ -134,7 +135,6 @@ const SEARCH_PARAM = 'q';
     KbisCell,
     SiretCell,
     FoldDataTableRowCardDirective,
-    FoldElementTitleComponent,
     FoldSearchComponent,
     FoldStatusBadgeComponent,
     FoldViewToggleComponent,
@@ -144,6 +144,7 @@ const SEARCH_PARAM = 'q';
     SelfSignupPipeline,
     RouterLink,
     FoldEmptyStateComponent,
+    FoldIconComponent,
   ],
   templateUrl: './comptes-clients-page.html',
   styleUrl: './comptes-clients-page.scss',
@@ -226,8 +227,10 @@ export class ComptesClientsPage {
 
   /** Colonnes de la data-table — chaque `key` a son `<ng-template foldCell>`. */
   protected readonly columns: readonly FoldTableColumn[] = [
-    { key: 'reference', label: 'Référence', width: '8rem' },
+    // La société d'abord : la table se range par enseigne, et c'est elle qui
+    // porte le retrait des sous-comptes.
     { key: 'raisonSociale', label: 'Société' },
+    { key: 'reference', label: 'Référence', width: '8rem' },
     { key: 'siret', label: 'SIRET', width: '11rem' },
     { key: 'status', label: 'Statut', width: '8rem' },
     { key: 'kbis', label: 'KBIS', width: '7rem' },
@@ -336,16 +339,84 @@ export class ComptesClientsPage {
   });
 
   /**
-   * La tranche affichée. La pagination porte sur le résultat **filtré** : le
-   * paginator doit compter ce que l'écran montre, sinon « 1–25 sur 340 » se lit
-   * sur une liste qui en contient douze.
+   * Les clients à montrer, par ordre alphabétique d'enseigne, chacun avec ses
+   * sous-comptes. « Sous-comptes » demande une liste de sites : elle reste à
+   * plat, chaque ligne nommant son principal.
    */
-  protected readonly paged = computed<readonly AdminCompany[]>(() => {
-    const rows = this.filtered();
+  protected readonly groups = computed<readonly CompanyGroup[]>(() =>
+    this.hierarchy() === 'sub'
+      ? flatGroups(this.filtered())
+      : companyGroups(this.filtered(), this.companies()),
+  );
+
+  /** Les principaux repliés à la main ; vide : tout est déplié (décidé par Hugo le 2026-12-27). */
+  private readonly collapsed = signal<ReadonlySet<string>>(new Set());
+
+  /** Filtrer ou chercher ouvre tout : un résultat caché dans un groupe replié se croirait absent. */
+  private readonly narrowed = computed(() => this.searching() || this.filter() !== 'all');
+
+  private readonly pagedGroups = computed<readonly CompanyGroup[]>(() => {
     const size = this.pageSize();
     const start = (this.clampedPage() - 1) * size;
-    return rows.slice(start, start + size);
+    return this.groups().slice(start, start + size);
   });
+
+  /**
+   * Les lignes affichées. La pagination compte des CLIENTS, dans le résultat
+   * filtré : un groupe tient entier sur sa page, quitte à l'allonger.
+   */
+  protected readonly paged = computed<readonly AdminCompany[]>(() =>
+    this.pagedGroups().flatMap((group) =>
+      this.isCollapsed(group.company) ? [group.company] : [group.company, ...group.subAccounts],
+    ),
+  );
+
+  private readonly groupsById = computed(
+    () => new Map(this.pagedGroups().map((group) => [group.company.id, group])),
+  );
+
+  /** Rangé sous son principal, donc en retrait. */
+  protected isNested(company: AdminCompany): boolean {
+    return company.parent !== null && !this.groupsById().has(company.id);
+  }
+
+  /** Un principal hors du filtre, montré pour situer ses sous-comptes. */
+  protected isContextOnly(company: AdminCompany): boolean {
+    return this.groupsById().get(company.id)?.contextOnly === true;
+  }
+
+  /** Porte-t-il des lignes à replier ? Pas sous un filtre, qui garde tout ouvert. */
+  protected isFoldable(company: AdminCompany): boolean {
+    return !this.narrowed() && (this.groupsById().get(company.id)?.subAccounts.length ?? 0) > 0;
+  }
+
+  protected isCollapsed(company: AdminCompany): boolean {
+    return !this.narrowed() && this.collapsed().has(company.id);
+  }
+
+  protected toggleGroup(company: AdminCompany): void {
+    this.collapsed.update((current) => {
+      const next = new Set(current);
+      if (!next.delete(company.id)) {
+        next.add(company.id);
+      }
+      return next;
+    });
+  }
+
+  protected toggleLabel(company: AdminCompany): string {
+    const verb = this.isCollapsed(company) ? 'Afficher' : 'Masquer';
+    return `${verb} les sous-comptes de ${this.displayName(company)}`;
+  }
+
+  /** Les alertes que cache un groupe replié — `0` quand ses lignes les montrent. */
+  protected hiddenAlertsOf(company: AdminCompany): number {
+    if (!this.isCollapsed(company)) {
+      return 0;
+    }
+    const hidden = this.groupsById().get(company.id)?.subAccounts ?? [];
+    return hidden.reduce((total, site) => total + this.pendingAlertsOf(site), 0);
+  }
 
   /**
    * La page réellement rendue. Filtrer réduit la liste sous la page courante :
@@ -353,7 +424,7 @@ export class ComptesClientsPage {
    * que le contenu est plus haut.
    */
   protected readonly clampedPage = computed(() => {
-    const pages = Math.max(1, Math.ceil(this.filtered().length / this.pageSize()));
+    const pages = Math.max(1, Math.ceil(this.groups().length / this.pageSize()));
     return Math.min(this.page(), pages);
   });
 
@@ -361,14 +432,22 @@ export class ComptesClientsPage {
   protected readonly searching = computed(() => this.search() !== '');
 
   /**
-   * Le libellé du filet d'en-tête de la table — nom **et** compte sur la même
-   * ligne. Le chiffre est celui d'**après filtre** : c'est le seul de l'écran
-   * que le segment actif fait bouger, et celui qu'on cherche des yeux. Le total
-   * ne dirait rien du tri en cours.
+   * Combien de comptes le filtre ou la recherche a retenus, les sous-comptes à
+   * part : un site n'est pas un client de plus. `null` sans filtre — l'état du
+   * portefeuille, en tête, le dit déjà.
    */
-  protected readonly tableTitle = computed(() => {
-    const count = this.filtered().length;
-    return count === 1 ? 'Comptes clients · 1' : `Comptes clients · ${count}`;
+  protected readonly resultSummary = computed<string | null>(() => {
+    const whole = this.filter() === 'all' || this.filter() === 'self_signup';
+    if (whole && this.hierarchy() === 'all' && !this.searching()) {
+      return null;
+    }
+    const subs = this.filtered().filter((company) => company.parent !== null).length;
+    const accounts = this.filtered().length - subs;
+    const parts = [
+      ...(accounts > 0 || subs === 0 ? [`${accounts} compte${accounts > 1 ? 's' : ''}`] : []),
+      ...(subs > 0 ? [`${subs} sous-compte${subs > 1 ? 's' : ''}`] : []),
+    ].join(' · ');
+    return this.searching() ? `${parts} pour « ${this.search()} »` : parts;
   });
 
   /** Message d'état vide, contextualisé au segment actif — ou à la recherche. */

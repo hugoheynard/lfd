@@ -312,4 +312,62 @@ describe('ComptesClientsPage', () => {
     page['onFilterChange']('suspended');
     expect(page['emptyState']().title).toContain('Suspendu');
   });
+
+  describe('range les sous-comptes sous leur principal', () => {
+    const named = (id: string, enseigne: string, parent: string | null = null): AdminCompany => ({
+      ...makeCompany(id, 'active'),
+      enseigne,
+      parent: parent === null ? null : { id: parent, enseigne: 'Groupe' },
+    });
+    const GROUPED = [
+      named('z', 'Zinc'),
+      named('g', 'Groupe'),
+      named('g2', 'Port', 'g'),
+      named('g1', 'Gare', 'g'),
+      named('e', 'Épicerie'),
+    ];
+    const ids = (page: ComptesClientsPage): readonly string[] => page['paged']().map((c) => c.id);
+
+    it('par enseigne, dépliés d’office, et repliables', async () => {
+      const page = await setup(GROUPED, Promise.resolve({ g1: 2 }));
+      const group = GROUPED[1] as AdminCompany;
+      expect(ids(page)).toEqual(['e', 'g', 'g1', 'g2', 'z']);
+      expect(page['isNested'](GROUPED[2] as AdminCompany)).toBe(true);
+      expect(page['resultSummary']()).toBeNull();
+      expect(page['hiddenAlertsOf'](group)).toBe(0);
+
+      page['toggleGroup'](group);
+      expect(ids(page)).toEqual(['e', 'g', 'z']);
+      expect(page['hiddenAlertsOf'](group)).toBe(2);
+    });
+
+    it('rouvre un groupe replié quand on cherche, le principal en contexte non compté', async () => {
+      const page = await setup([...GROUPED.slice(0, 2), named('x', 'Quai', 'g')]);
+      page['toggleGroup'](GROUPED[1] as AdminCompany);
+      page['onSearchChange']('quai');
+
+      expect(ids(page)).toEqual(['g', 'x']);
+      expect(page['isContextOnly'](GROUPED[1] as AdminCompany)).toBe(true);
+      expect(page['resultSummary']()).toBe('1 sous-compte pour « quai »');
+      page['onSearchChange']('');
+      page['onFilterChange']('active');
+      expect(page['resultSummary']()).toBe('2 comptes · 1 sous-compte');
+      expect(page['isFoldable'](GROUPED[1] as AdminCompany)).toBe(false);
+    });
+
+    it('ne coupe pas un groupe entre deux pages', async () => {
+      const page = await setup(GROUPED);
+      page['pageSize'].set(2);
+      expect(ids(page)).toEqual(['e', 'g', 'g1', 'g2']);
+      page['page'].set(2);
+      expect(ids(page)).toEqual(['z']);
+    });
+
+    it('reste à plat sous « Sous-comptes »', async () => {
+      const page = await setup(GROUPED);
+      page['onHierarchyChange']('sub');
+      expect(ids(page)).toEqual(['g1', 'g2']);
+      expect(page['isNested'](GROUPED[2] as AdminCompany)).toBe(false);
+    });
+  });
 });
