@@ -267,6 +267,8 @@ migration.
 
 ## Reste à faire
 
+- Un interrupteur automatique / manuel, demandé par Hugo le 2026-12-26 :
+  [`plan-arret-manuel.md`](plan-arret-manuel.md).
 - Dans la course « arrêt anticipé contre réouverture », le balayage des
   règlements a déjà tourné quand le refus tombe sous le verrou : il a tranché
   les règlements d'une journée qu'on croyait arrêtée.
