@@ -8,11 +8,11 @@
   -->
   <fold-page-section bleed class="cp-masthead" foldSurface="chrome" data-masthead>
     <div class="cp-masthead-stack">
-      <!-- Venue de la liste : le retour remonte l'historique, donc retrouve
+      <!-- Venue de la liste ou des Relances : le retour remonte l'historique, donc retrouve
            l'adresse et ses filtres. Ouverte autrement (lien partagé, un autre
            écran) : la liste nue. `fold-back-link` ne porte pas de queryParams. -->
-      @if (fromList) {
-        <fold-back-link icon="arrow-back" label="Toutes les commandes" data-back />
+      @if (backLabel; as label) {
+        <fold-back-link icon="arrow-back" [label]="label" data-back />
       } @else {
         <fold-back-link
           icon="arrow-back"

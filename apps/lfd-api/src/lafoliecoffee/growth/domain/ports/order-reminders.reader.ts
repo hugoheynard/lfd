@@ -1,5 +1,5 @@
-import type { CompanyContactMode } from "@lfd/backoffice-contracts";
-import type { CompanyStatus, OrderOrigin } from "@lfd/contracts";
+import type { CompanyContactMode, ReminderPersonView } from "@lfd/backoffice-contracts";
+import type { CompanyMemberRole, CompanyStatus, OrderOrigin } from "@lfd/contracts";
 
 /** Un compte à qui l'on peut demander une commande. */
 export interface RemindableCompany {
@@ -10,10 +10,14 @@ export interface RemindableCompany {
   readonly parent: { readonly id: string; readonly name: string } | null;
   readonly contactName: string;
   readonly contactPhone: string;
+  readonly contactRole: CompanyMemberRole | null;
+  /** Le détenteur en tête, puis le carnet. */
+  readonly contacts: readonly ReminderPersonView[];
 }
 
 /** Un contact noté, tel que le journal l'a écrit. */
 export interface NotedReminder {
+  readonly contactId: string;
   readonly companyId: string;
   /** L'instant où il a été noté. */
   readonly notedAt: Date;
@@ -22,6 +26,23 @@ export interface NotedReminder {
   readonly mode: CompanyContactMode;
   readonly by: string | null;
   readonly note: string | null;
+}
+
+/** La dernière commande vivante d'un compte. */
+export interface LastOrder {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  readonly placedAt: Date;
+  /** Le HT commandé ; `null` : commande interne, sans montant à montrer. */
+  readonly pretaxCents: number | null;
+}
+
+/** Les commandes vivantes d'un jour de service. */
+export interface DayOrders {
+  /** Combien par compte ; absent : aucune. */
+  readonly byCompany: ReadonlyMap<string, number>;
+  /** Toutes, particuliers compris. */
+  readonly total: number;
 }
 
 /** Une commande vivante passée après un contact. */
@@ -46,10 +67,10 @@ export abstract class OrderRemindersReader {
   /** Tous les comptes, sous-comptes compris, sauf supprimés et résiliés. */
   abstract companies(): Promise<readonly RemindableCompany[]>;
   /** La dernière commande vivante de chaque compte qui en a une. */
-  abstract lastOrders(): Promise<ReadonlyMap<string, Date>>;
-  /** Les comptes qui ont une commande vivante pour `day`. */
-  abstract orderedFor(day: string): Promise<ReadonlySet<string>>;
-  /** Les contacts notés depuis `since`. */
+  abstract lastOrders(): Promise<ReadonlyMap<string, LastOrder>>;
+  /** Les commandes vivantes pour `day`. */
+  abstract ordersFor(day: string): Promise<DayOrders>;
+  /** Les contacts notés depuis `since`, sans ceux annulés. */
   abstract contactsSince(since: Date): Promise<readonly NotedReminder[]>;
   /**
    * Les commandes vivantes passées par chaque compte après l'instant donné. Un

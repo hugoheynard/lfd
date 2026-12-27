@@ -1,9 +1,11 @@
-import type { CompanyStatus, OrderOrigin } from "@lfd/contracts";
+import type { CompanyMemberRole, CompanyStatus, OrderOrigin } from "@lfd/contracts";
 
 import type { CompanyContactMode } from "./company-contact-note.js";
 
 /** Le dernier contact noté avec un client, tel que la liste des relances le lit. */
 export interface OrderReminderContactView {
+  /** Le fait noté au journal : ce que l'annulation désigne. */
+  readonly contactId: string;
   /**
    * L'instant à partir duquel une commande compte comme venue après le
    * contact : celui de la note, ou le début du jour dit si elle a été notée
@@ -43,6 +45,26 @@ export interface ExpectedOrderView {
   readonly reason: string | null;
 }
 
+/** La dernière commande d'un compte, avec de quoi l'ouvrir. */
+export interface ReminderLastOrderView {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  /** Le total HT commandé, en centimes ; `null` : commande interne, sans montant. */
+  readonly pretaxCents: number | null;
+}
+
+/** Quelqu'un à joindre chez le client. */
+export interface ReminderPersonView {
+  /** `null` : le détenteur, qui n'est pas une ligne du carnet. */
+  readonly contactId: string | null;
+  readonly name: string;
+  /** `null` : rôle à préciser. */
+  readonly role: CompanyMemberRole | null;
+  readonly fonction: string;
+  readonly email: string;
+  readonly phone: string;
+}
+
 /** Un client ou un sous-compte, et où il en est de ses commandes. */
 export interface OrderReminderRowView {
   readonly companyId: string;
@@ -54,10 +76,18 @@ export interface OrderReminderRowView {
   readonly contactName: string;
   /** Vide : aucun numéro sur la fiche. */
   readonly contactPhone: string;
+  /** Le rôle de la personne à appeler ; `null` : la fiche n'a pas de détenteur. */
+  readonly contactRole: CompanyMemberRole | null;
+  /** Tous ses contacts, le détenteur en tête. */
+  readonly contacts: readonly ReminderPersonView[];
   /** L'instant de sa dernière commande ; `null` : il n'a jamais commandé. */
   readonly lastOrderAt: string | null;
+  /** `null` : il n'a jamais commandé. */
+  readonly lastOrder: ReminderLastOrderView | null;
   /** Il a une commande vivante pour le jour demandé. */
   readonly orderedForDay: boolean;
+  /** Combien il en a pour ce jour. */
+  readonly ordersForDay: number;
   /** `null` : rien d'attendu, ou il a déjà une commande pour ce jour. */
   readonly expectedOrder: ExpectedOrderView | null;
   /** `null` : aucun contact noté dans la fenêtre. */
@@ -77,5 +107,10 @@ export interface OrderRemindersView {
   readonly today: string;
   /** Sur combien de jours les contacts sont relus. */
   readonly contactWindowDays: number;
+  /**
+   * Toutes les commandes vivantes du jour, particuliers et comptes fermés
+   * compris : le nombre que montre la liste des commandes.
+   */
+  readonly ordersForDay: number;
   readonly rows: readonly OrderReminderRowView[];
 }

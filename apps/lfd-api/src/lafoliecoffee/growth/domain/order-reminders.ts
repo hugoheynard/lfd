@@ -3,6 +3,8 @@ import type { ExpectedOrderView, OrderReminderRowView } from "@lfd/backoffice-co
 
 import type { ExpectedOrder } from "../../../recurring/channels/commerce/index.js";
 import type {
+  DayOrders,
+  LastOrder,
   NotedReminder,
   OrderSinceContact,
   RemindableCompany,
@@ -50,8 +52,8 @@ export function lastReminders(
 
 /** Ce que la liste sait des commandes et des contacts, tous comptes réunis. */
 export interface ReminderFacts {
-  readonly lastOrders: ReadonlyMap<string, Date>;
-  readonly orderedFor: ReadonlySet<string>;
+  readonly lastOrders: ReadonlyMap<string, LastOrder>;
+  readonly dayOrders: DayOrders;
   readonly expected: readonly ExpectedOrder[];
   readonly contacts: ReadonlyMap<string, DatedReminder>;
   readonly ordersSince: readonly OrderSinceContact[];
@@ -71,17 +73,27 @@ export function orderReminderRows(
   return companies.map((company) => {
     const contact = facts.contacts.get(company.companyId);
     const order = first.get(company.companyId);
+    const last = facts.lastOrders.get(company.companyId);
+    const ordersForDay = facts.dayOrders.byCompany.get(company.companyId) ?? 0;
     return {
       ...company,
-      lastOrderAt: facts.lastOrders.get(company.companyId)?.toISOString() ?? null,
-      orderedForDay: facts.orderedFor.has(company.companyId),
-      expectedOrder: facts.orderedFor.has(company.companyId)
-        ? null
-        : (expected.get(company.companyId) ?? null),
+      lastOrderAt: last?.placedAt.toISOString() ?? null,
+      lastOrder:
+        last === undefined
+          ? null
+          : {
+              orderId: last.orderId,
+              orderNumber: last.orderNumber,
+              pretaxCents: last.pretaxCents,
+            },
+      orderedForDay: ordersForDay > 0,
+      ordersForDay,
+      expectedOrder: ordersForDay > 0 ? null : (expected.get(company.companyId) ?? null),
       lastContact:
         contact === undefined
           ? null
           : {
+              contactId: contact.contactId,
               at: contact.at.toISOString(),
               day: contact.day,
               mode: contact.mode,

@@ -3,6 +3,10 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ACCOUNT_FACTS } from "../../account/domain/events/account-facts.js";
+import {
+  NOTED_CONTACT_FACTS,
+  withoutWithdrawnContacts,
+} from "../../account/domain/services/withdrawn-contacts.js";
 import { SalesDayReader, type SalesDayScope } from "../domain/ports/sales-day.reader.js";
 import { contactModeOfAppointment, type ParisDay } from "../domain/sales-today.js";
 import { notedContactOf } from "./noted-contact-payload.js";
@@ -46,17 +50,23 @@ export class PrismaSalesDayReader extends SalesDayReader {
   }
 
   async contactsOn(scope: SalesDayScope, day: ParisDay): Promise<readonly CompanyContactMode[]> {
-    const [noted, honored] = await Promise.all([
+    const [journal, honored] = await Promise.all([
       // Un contact daté de ce jour est forcément noté ce jour ou après (jamais
       // dans le futur) : la borne basse sur `occurred_at` ne perd rien.
       this.prisma.activityEvent.findMany({
         where: {
-          type: ACCOUNT_FACTS.companyContacted,
+          type: { in: [...NOTED_CONTACT_FACTS] },
           subjectType: COMPANY_SUBJECT,
           occurredAt: { gte: day.start },
-          ...(scope.actor === undefined ? {} : { actorId: scope.actor }),
+          // Un collègue peut annuler la note d'un autre : l'annulation se lit
+          // quel que soit son auteur.
+          ...(scope.actor === undefined
+            ? {}
+            : {
+                OR: [{ actorId: scope.actor }, { type: ACCOUNT_FACTS.companyContactWithdrawn }],
+              }),
         },
-        select: { subjectId: true, payload: true },
+        select: { id: true, type: true, subjectId: true, payload: true },
       }),
       this.prisma.appointment.findMany({
         where: {
@@ -67,6 +77,7 @@ export class PrismaSalesDayReader extends SalesDayReader {
         select: { subjectId: true, channel: true },
       }),
     ]);
+    const noted = withoutWithdrawnContacts(journal);
     const companies = await this.touched(
       scope,
       [...noted, ...honored].map((row) => row.subjectId),

@@ -1,6 +1,7 @@
 import type { ExpectedOrder } from "../../../../recurring/channels/commerce/index.js";
 import { lastReminders, orderReminderRows, reminderInstant } from "../order-reminders.js";
 import type {
+  LastOrder,
   NotedReminder,
   OrderSinceContact,
   RemindableCompany,
@@ -14,10 +15,13 @@ const COMPANY: RemindableCompany = {
   parent: null,
   contactName: "Camille Durand",
   contactPhone: "0600000000",
+  contactRole: "owner",
+  contacts: [],
 };
 
 function noted(over: Partial<NotedReminder> = {}): NotedReminder {
   return {
+    contactId: "fact_1",
     companyId: "co_1",
     notedAt: new Date("2030-01-15T14:00:00.000Z"),
     day: "2030-01-15",
@@ -74,8 +78,8 @@ describe("lastReminders", () => {
 
 describe("orderReminderRows", () => {
   const facts = {
-    lastOrders: new Map<string, Date>(),
-    orderedFor: new Set<string>(),
+    lastOrders: new Map<string, LastOrder>(),
+    dayOrders: { byCompany: new Map<string, number>(), total: 0 },
     expected: [] as ExpectedOrder[],
     contacts: lastReminders([noted()]),
     ordersSince: [] as OrderSinceContact[],
@@ -87,6 +91,23 @@ describe("orderReminderRows", () => {
       orderedForDay: false,
       lastContact: { by: "Alix", mode: "phone" },
       orderAfterContact: null,
+    });
+  });
+
+  it("rend la dernière commande, et compte celles du jour", () => {
+    const placedAt = new Date("2030-01-14T09:00:00.000Z");
+    const rows = orderReminderRows([COMPANY], {
+      ...facts,
+      lastOrders: new Map([
+        ["co_1", { orderId: "o_9", orderNumber: "ORD-9", placedAt, pretaxCents: 12_345 }],
+      ]),
+      dayOrders: { byCompany: new Map([["co_1", 2]]), total: 5 },
+    });
+    expect(rows[0]).toMatchObject({
+      lastOrderAt: placedAt.toISOString(),
+      lastOrder: { orderId: "o_9", orderNumber: "ORD-9", pretaxCents: 12_345 },
+      orderedForDay: true,
+      ordersForDay: 2,
     });
   });
 
@@ -147,7 +168,7 @@ describe("orderReminderRows", () => {
     it("se tait quand le client a déjà sa commande du jour", () => {
       const rows = orderReminderRows([COMPANY], {
         ...facts,
-        orderedFor: new Set(["co_1"]),
+        dayOrders: { byCompany: new Map([["co_1", 1]]), total: 1 },
         expected: [planned],
       });
       expect(rows[0]?.expectedOrder).toBeNull();

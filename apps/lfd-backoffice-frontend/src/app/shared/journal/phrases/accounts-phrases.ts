@@ -967,19 +967,26 @@ function companyExemption(verb: string, link: string): Phrase {
  * « … a noté un contact (Téléphone) le 14 novembre 2026 avec le client « X » ».
  * La note reste au détail : une phrase ne cite pas un texte libre.
  */
-const companyContacted: Phrase = (fact) =>
-  byActor(
-    fact,
-    [
-      text('a noté un contact ('),
-      valueIn(COMPANY_CONTACT_MODE, fact.payload['mode']),
-      text(') le '),
-      inUnit('day', fact.payload['date']),
-      text(' avec '),
-      ...client(fact, 'the'),
-    ],
-    ['subjectLabel', 'mode', 'date'],
-  );
+const companyContacted = contactPhrase('a noté un contact (', ') le ');
+
+/** « … a annulé un contact (Téléphone) du 14 novembre 2026 … » : il ne compte plus. */
+const companyContactWithdrawn = contactPhrase('a annulé un contact (', ') du ');
+
+function contactPhrase(verb: string, link: string): Phrase {
+  return (fact) =>
+    byActor(
+      fact,
+      [
+        text(verb),
+        valueIn(COMPANY_CONTACT_MODE, fact.payload['mode']),
+        text(link),
+        inUnit('day', fact.payload['date']),
+        text(' avec '),
+        ...client(fact, 'the'),
+      ],
+      ['subjectLabel', 'mode', 'date'],
+    );
+}
 
 /**
  * « … a confié le client « X » à Lou Martin (suivi jusque-là par Ana Martin) »,
@@ -1054,6 +1061,7 @@ export const ACCOUNTS_PHRASES = {
   'company.archived': companyArchived,
   'company.unarchived': onClient('a restauré le compte supprimé ', 'of'),
   'company.contacted': companyContacted,
+  'company.contact_withdrawn': companyContactWithdrawn,
   'company.follower_changed': companyFollowerChanged,
   'company.billing_address_saved': billingAddressSaved,
   'company.delivery_address_added': onDeliveryAddress('a ajouté', 'to'),

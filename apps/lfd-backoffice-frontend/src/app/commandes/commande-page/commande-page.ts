@@ -10,7 +10,7 @@ import {
   FoldTabsComponent,
 } from 'fold-ng';
 
-import { cameFromOrderList } from '../order-list-return';
+import { historyBackLabel } from '../order-list-return';
 import { OrderMasthead } from '../order-masthead/order-masthead';
 import { OrderReviseAction } from '../order-revise-action/order-revise-action';
 import { ORDER_VIEW_TABS, injectOrderViewTab } from '../order-view-tabs';
@@ -27,7 +27,8 @@ import { OrderViewComponent } from '../order-view/order-view';
  * d'entreprise, donc pas de fiche où les loger.
  *
  * Son retour mène à la liste de toutes les commandes (`/commandes`, lot C2), en
- * gardant ses filtres quand on en vient — cf. `order-list-return.ts`. Il menait
+ * gardant ses filtres quand on en vient, ou aux Relances quand on vient
+ * d'elles — cf. `order-list-return.ts`. Il menait
  * aux comptes clients, ce qui n'avait de sens que tant que la liste n'existait
  * pas.
  */
@@ -56,7 +57,7 @@ export class AdminCommandePage {
    * Lu une fois, à l'ouverture : l'état de la navigation en cours, ou celui de
    * l'historique quand la page est rechargée (le navigateur le garde).
    */
-  protected readonly fromList = cameFromOrderList(
+  protected readonly backLabel = historyBackLabel(
     inject(Router).currentNavigation()?.extras.state ?? inject(Location).getState(),
   );
 

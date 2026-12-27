@@ -1,11 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import type { OrderReminderRowView, OrderRemindersView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
+import { FROM_REMINDERS } from '../../../commandes/order-list-return';
 import { NotifyService } from '../../../notify.service';
 import { shiftDay } from '../../../production/previsionnel/previsionnel-range';
 import { parisToday } from '../../../shared/paris-today';
@@ -25,8 +26,12 @@ function row(over: Partial<OrderReminderRowView> = {}): OrderReminderRowView {
     parent: null,
     contactName: 'Camille Durand',
     contactPhone: '0611223344',
+    contactRole: null,
+    contacts: [],
     lastOrderAt: null,
+    lastOrder: null,
     orderedForDay: false,
+    ordersForDay: 0,
     expectedOrder: null,
     lastContact: null,
     orderAfterContact: null,
@@ -35,6 +40,7 @@ function row(over: Partial<OrderReminderRowView> = {}): OrderReminderRowView {
 }
 
 const CALLED = {
+  contactId: 'fact_1',
   at: `${TODAY}T10:00:00.000Z`,
   day: TODAY,
   mode: 'phone',
@@ -56,14 +62,15 @@ async function setup(first: readonly OrderReminderRowView[], canWrite = true) {
   let rows = first;
   let watched: VersionWatch | null = null;
   const read = vi.fn((date: string): Promise<OrderRemindersView> =>
-    Promise.resolve({ date, today: TODAY, contactWindowDays: 14, rows }),
+    Promise.resolve({ date, today: TODAY, contactWindowDays: 14, ordersForDay: 0, rows }),
   );
   const noteContact = vi.fn(() => Promise.resolve());
+  const withdrawContact = vi.fn(() => Promise.resolve());
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: OrderRemindersService, useValue: { read } },
-      { provide: AdminCompaniesService, useValue: { noteContact } },
+      { provide: AdminCompaniesService, useValue: { noteContact, withdrawContact } },
       { provide: NotifyService, useValue: { success: vi.fn(), error: vi.fn() } },
       { provide: FoldPanelHostService, useValue: { open: vi.fn() } },
       {
@@ -82,6 +89,7 @@ async function setup(first: readonly OrderReminderRowView[], canWrite = true) {
     fixture,
     read,
     noteContact,
+    withdrawContact,
     /** Le serveur dit autre chose, et le veilleur s'en aperçoit. */
     async moved(next: readonly OrderReminderRowView[]) {
       rows = next;
@@ -168,6 +176,60 @@ describe('Relances', () => {
 
     await show(page.fixture, 'Commandé après contact');
     expect(text(page.fixture)).toContain('Commandé par le client');
+  });
+
+  it('annule un contact noté par erreur, et rend le bouton', async () => {
+    const page = await setup([row({ lastContact: CALLED })]);
+    page.become([row()]);
+    const host = page.fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLElement>('[data-withdraw] button')?.click();
+    await settle(page.fixture);
+    const confirm = [...document.querySelectorAll('button')].find((candidate) =>
+      candidate.textContent?.includes('Annuler ce contact'),
+    );
+    confirm?.click();
+    await vi.waitFor(() => expect(page.read).toHaveBeenCalledTimes(2));
+    await settle(page.fixture);
+
+    expect(page.withdrawContact).toHaveBeenCalledWith('co_1', 'fact_1');
+    expect(button(page.fixture, 'data-called')).not.toBeNull();
+    expect(button(page.fixture, 'data-withdraw')).toBeNull();
+  });
+
+  it('montre le HT de la dernière commande, et l’ouvre en disant d’où l’on vient', async () => {
+    const { fixture } = await setup([
+      row({
+        lastOrderAt: `${TODAY}T08:00:00.000Z`,
+        lastOrder: { orderId: 'o_9', orderNumber: 'ORD-9', pretaxCents: 12_345 },
+      }),
+    ]);
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('[data-last-order]');
+    expect(cell?.textContent).toMatch(/ORD-9\s*· 123,45\s€ HT/u);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    cell?.querySelector('a')?.click();
+    expect(navigate.mock.calls[0]?.[1]).toMatchObject({ state: { [FROM_REMINDERS]: true } });
+  });
+
+  it('déplie tous les contacts du client avec leur rôle', async () => {
+    const person = { fonction: '', email: 'x@lfc.test', phone: '0600000001' };
+    const { fixture } = await setup([
+      row({
+        contactRole: 'owner',
+        contacts: [
+          { ...person, contactId: null, name: 'Camille Durand', role: 'owner' },
+          { ...person, contactId: 'c_2', name: 'Lou Martin', role: 'orders' },
+          { ...person, contactId: 'c_3', name: 'Alex Petit', role: null },
+        ],
+      }),
+    ]);
+    expect(text(fixture)).toContain('Détenteur du compte');
+    expect(text(fixture)).not.toContain('Lou Martin');
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('button[aria-label="Voir tous les contacts"]')
+      ?.click();
+    await settle(fixture);
+    expect(text(fixture)).toMatch(/Lou Martin\s*Commandes/u);
+    expect(text(fixture)).toMatch(/Alex Petit\s*Rôle à préciser/u);
   });
 
   it('dit quand c’est l’équipe qui a pris la commande', async () => {

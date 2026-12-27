@@ -1,7 +1,19 @@
-import type { ExpectedOrderView, OrderReminderRowView } from '@lfd/backoffice-contracts';
+import type {
+  ExpectedOrderView,
+  OrderReminderRowView,
+  OrderRemindersView,
+} from '@lfd/backoffice-contracts';
+import { COMPANY_ROLE_LABELS, type CompanyMemberRole } from '@lfd/contracts';
 
 /** Les coupes de la liste, dans l'ordre où on la travaille. */
-export const REMINDER_FILTERS = ['missing', 'never', 'contacted', 'converted', 'all'] as const;
+export const REMINDER_FILTERS = [
+  'missing',
+  'ordered',
+  'never',
+  'contacted',
+  'converted',
+  'all',
+] as const;
 export type ReminderFilter = (typeof REMINDER_FILTERS)[number];
 
 /** Le client répond-il à cette coupe ? `today` est le jour du serveur. */
@@ -13,6 +25,8 @@ export function matchesFilter(
   switch (filter) {
     case 'missing':
       return !row.orderedForDay;
+    case 'ordered':
+      return row.orderedForDay;
     case 'never':
       return row.lastOrderAt === null;
     case 'contacted':
@@ -56,6 +70,30 @@ export function byGroup(a: OrderReminderRowView, b: OrderReminderRowView): numbe
     Number(a.parent !== null) - Number(b.parent !== null) ||
     BY_NAME.compare(a.name, b.name)
   );
+}
+
+/**
+ * « 37 commandes pour demain, de 35 clients » : la liste compte des clients,
+ * Commandes compte des commandes. Ce qui n'a pas de ligne ici se dit à part.
+ */
+export function dayOrdersSentence(view: OrderRemindersView, dayName: string): string {
+  const total = view.ordersForDay;
+  if (total === 0) return `Aucune commande pour ${dayName}`;
+  const clients = view.rows.filter((row) => row.orderedForDay).length;
+  const elsewhere = total - view.rows.reduce((sum, row) => sum + row.ordersForDay, 0);
+  const sentence = `${counted(total, 'commande')} pour ${dayName}, de ${counted(clients, 'client')}`;
+  return elsewhere > 0
+    ? `${sentence}, dont ${elsewhere} de particuliers ou de comptes fermés`
+    : sentence;
+}
+
+function counted(count: number, noun: string): string {
+  return `${count} ${noun}${count > 1 ? 's' : ''}`;
+}
+
+/** Le rôle en clair ; `null` manque sur la fiche, et se dit. */
+export function contactRoleLabel(role: CompanyMemberRole | null): string {
+  return role === null ? 'Rôle à préciser' : COMPANY_ROLE_LABELS[role];
 }
 
 /** Qui a passé la commande qui suit le contact ; sans contact, l'écran ne le demande pas. */

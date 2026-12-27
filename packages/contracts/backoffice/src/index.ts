@@ -2457,6 +2457,7 @@ export type {
   OrderAfterContactView,
   OrderReminderContactView,
   OrderReminderRowView,
+  ReminderPersonView,
   OrderRemindersView,
 } from "./order-reminders.js";
 

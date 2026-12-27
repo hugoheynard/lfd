@@ -319,6 +319,18 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
     }),
   ),
   /**
+   * Un contact noté par erreur est annulé : il ne compte plus nulle part. Le
+   * fait d'origine reste au journal ; `notedContactId` le désigne.
+   */
+  "company.contact_withdrawn": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      notedContactId: z.string().min(1),
+      mode: companyContactModeSchema,
+      date: day(),
+    }),
+  ),
+  /**
    * Le commercial qui suit la fiche change (suivi commercial, § 3.1) : avant
    * et après, chacun cité sous son nom du moment, `null` quand personne ne la
    * suivait ou ne la suit plus. Celui qui décide est l'acteur de la ligne.

@@ -79,6 +79,8 @@ export const ACCOUNT_FACTS = {
   unarchived: "company.unarchived",
   /** Un membre de l'équipe a noté un échange avec la société — suivi commercial. */
   companyContacted: "company.contacted",
+  /** Un contact noté par erreur est annulé : il ne compte plus. */
+  companyContactWithdrawn: "company.contact_withdrawn",
   /** Le commercial qui suit la fiche change : confié, réattribué ou retiré. */
   companyFollowerChanged: "company.follower_changed",
   /** Sous-comptes (sous-comptes, S1) : le lien vers un principal est posé. */

@@ -176,6 +176,8 @@ import { RechercheEntreprisesEstablishmentDirectory } from "./infrastructure/rec
 import { MembershipReader } from "./domain/ports/membership.reader.js";
 import { SiteHeirsReader } from "./domain/ports/site-heirs.reader.js";
 import { CompanyNameReader } from "./domain/ports/company-name.reader.js";
+import { NotedContactReader } from "./domain/ports/noted-contact.reader.js";
+import { PrismaNotedContactReader } from "./infrastructure/prisma-noted-contact.reader.js";
 import { CompanySalesIdentityReader } from "./domain/ports/company-sales-identity.reader.js";
 import { PrismaCompanySalesIdentityReader } from "./infrastructure/prisma-company-sales-identity.reader.js";
 import { PrismaCompanyNameReader } from "./infrastructure/prisma-company-name.reader.js";
@@ -212,6 +214,7 @@ import { StaffBlockDirectory } from "./infrastructure/staff-block-directory.js";
 import { StaffDirectory } from "./domain/ports/staff-directory.js";
 import { CertifyKbisHandler } from "./application/commands/certify-kbis.handler.js";
 import { NoteCompanyContactHandler } from "./application/commands/note-company-contact.handler.js";
+import { WithdrawCompanyContactHandler } from "./application/commands/withdraw-company-contact.handler.js";
 import { AssignCompanyFollowerHandler } from "./application/commands/assign-company-follower.handler.js";
 import { RevokeKbisCertificationHandler } from "./application/commands/revoke-kbis-certification.handler.js";
 import { PrismaMembershipReader } from "./infrastructure/prisma-membership.reader.js";
@@ -566,6 +569,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     RecordChorusRoutingHandler,
     RecordChorusServiceHandler,
     NoteCompanyContactHandler,
+    WithdrawCompanyContactHandler,
+    { provide: NotedContactReader, useClass: PrismaNotedContactReader },
     AssignCompanyFollowerHandler,
     RevokeKbisCertificationHandler,
     UpdateIdentityByStaffHandler,

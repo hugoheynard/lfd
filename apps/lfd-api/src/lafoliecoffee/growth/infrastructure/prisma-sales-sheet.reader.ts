@@ -5,6 +5,10 @@ import { EntitiesInService } from "../../../legal-entities/channels/readings/ent
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { ACCOUNT_FACTS } from "../../account/domain/events/account-facts.js";
+import {
+  NOTED_CONTACT_FACTS,
+  withoutWithdrawnContacts,
+} from "../../account/domain/services/withdrawn-contacts.js";
 import { SalesOversightTooLargeError } from "../domain/errors/sales-oversight-errors.js";
 import { SalesSheetReader, type SalesSheetScope } from "../domain/ports/sales-sheet.reader.js";
 import type { SalesSheetFacts } from "../domain/sales-oversight.js";
@@ -128,11 +132,11 @@ export class PrismaSalesSheetReader extends SalesSheetReader {
       }),
       this.prisma.activityEvent.findMany({
         where: {
-          type: ACCOUNT_FACTS.companyContacted,
+          type: { in: [...NOTED_CONTACT_FACTS] },
           subjectType: COMPANY_SUBJECT,
           subjectId: companyId,
         },
-        select: { subjectId: true, payload: true },
+        select: { id: true, type: true, subjectId: true, payload: true },
       }),
       this.prisma.appointment.findMany({
         where: { status: HONORED, subjectType: COMPANY_SUBJECT, subjectId: companyId },
@@ -148,7 +152,10 @@ export class PrismaSalesSheetReader extends SalesSheetReader {
       }),
     ]);
     const contactDays = [
-      ...noted.map((row) => ({ id: row.subjectId, day: notedContactOf(row.payload)?.date })),
+      ...withoutWithdrawnContacts(noted).map((row) => ({
+        id: row.subjectId,
+        day: notedContactOf(row.payload)?.date,
+      })),
       ...honored.map((row) => ({ id: row.subjectId, day: instantToLocal(row.startAt).day })),
     ];
     return {

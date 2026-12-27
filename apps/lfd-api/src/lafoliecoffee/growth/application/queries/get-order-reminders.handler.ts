@@ -15,7 +15,7 @@ import { GetOrderRemindersQuery } from "./get-order-reminders.query.js";
 const DAY_MS = 86_400_000;
 
 /**
- * Sept requêtes au plus, quel que soit le nombre de clients : les comptes,
+ * Sept requêtes au plus, quel que soit le nombre de clients : les comptes et leurs contacts,
  * leurs dernières commandes, celles du jour visé, celles que les
  * récurrences attendent (deux requêtes), les contacts récents, puis
  * les commandes passées depuis ces contacts.
@@ -34,10 +34,10 @@ export class GetOrderRemindersHandler implements IQueryHandler<
   async execute(query: GetOrderRemindersQuery): Promise<OrderRemindersView> {
     const now = this.clock.now();
     const since = new Date(now.getTime() - REMINDER_CONTACT_WINDOW_DAYS * DAY_MS);
-    const [companies, lastOrders, orderedFor, expected, noted] = await Promise.all([
+    const [companies, lastOrders, dayOrders, expected, noted] = await Promise.all([
       this.reader.companies(),
       this.reader.lastOrders(),
-      this.reader.orderedFor(query.day),
+      this.reader.ordersFor(query.day),
       this.expectedOrders.forDay(query.day),
       this.reader.contactsSince(since),
     ]);
@@ -52,9 +52,10 @@ export class GetOrderRemindersHandler implements IQueryHandler<
       date: query.day,
       today: parisDayOf(now).day,
       contactWindowDays: REMINDER_CONTACT_WINDOW_DAYS,
+      ordersForDay: dayOrders.total,
       rows: orderReminderRows(companies, {
         lastOrders,
-        orderedFor,
+        dayOrders,
         expected,
         contacts,
         ordersSince,

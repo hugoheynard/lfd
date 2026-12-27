@@ -1,18 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { OrderReminderRowView, OrderRemindersView } from '@lfd/backoffice-contracts';
+import { formatCents, IN_HOUSE_AMOUNT_WORD } from '@lfd/b2b-ui/order';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldButtonIconComponent,
   FoldCalloutComponent,
+  FoldDataTableRowDetailDirective,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDateComponent,
   FoldEmptyStateComponent,
+  FoldInlineConfirmComponent,
   FoldPaginatorComponent,
   FoldPanelHostService,
   FoldSearchComponent,
   FoldViewToggleComponent,
+  type FoldDataTableLabels,
   type FoldPaginatorLabels,
   type FoldTableColumn,
   type FoldTableEmpty,
@@ -20,6 +25,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { FROM_REMINDERS } from '../../../commandes/order-list-return';
 import { dialogSide } from '../../../b2b/reglages/delivery-zones-section/delivery-audiences';
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { STATUS_LABELS } from '../../../comptes-clients/admin-company';
@@ -35,6 +41,8 @@ import { watchGlobalSubjects } from '../../../shared/version/watch-global-subjec
 import {
   byGroup,
   contactedToday,
+  contactRoleLabel,
+  dayOrdersSentence,
   expectedOrderBadge,
   matchesFilter,
   matchesSearch,
@@ -46,8 +54,10 @@ import {
   type ReminderFilter,
 } from '../order-reminders.model';
 import { OrderRemindersService } from '../order-reminders.service';
+import { ReminderContacts } from '../reminder-contacts/reminder-contacts';
 
 const PAGE_SIZE = 50;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 const PAGINATOR_LABELS: FoldPaginatorLabels = {
   pageSize: 'Clients par page',
@@ -69,6 +79,9 @@ type LoadState = 'loading' | 'error' | 'ready';
  *
  * La liste se relit dès qu'une commande bouge (`orders-all`) : un client qui
  * vient de commander quitte la coupe « sans commande » sans qu'on recharge.
+ *
+ * Le jour, le filtre, la recherche et la page vivent dans l'adresse : le retour
+ * depuis une commande retrouve la liste telle qu'on l'a laissée.
  */
 @Component({
   selector: 'app-relances-page',
@@ -76,7 +89,10 @@ type LoadState = 'loading' | 'error' | 'ready';
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldButtonIconComponent,
     FoldCalloutComponent,
+    FoldDataTableRowDetailDirective,
+    FoldInlineConfirmComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldDateComponent,
@@ -84,6 +100,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldPaginatorComponent,
     FoldSearchComponent,
     FoldViewToggleComponent,
+    ReminderContacts,
     RouterLink,
   ],
   templateUrl: './relances-page.html',
@@ -96,10 +113,12 @@ export class RelancesPage {
   private readonly panelHost = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly opened = this.route.snapshot.queryParamMap;
   private readonly intents = new GestureIntents();
 
   /** Le jour choisi ; `null` = demain, qui suit le calendrier d'un écran resté ouvert. */
-  private readonly chosenDay = signal<string | null>(null);
+  private readonly chosenDay = signal<string | null>(dayParam(this.opened.get('date')));
   protected readonly day = signal(this.wantedDay());
   protected readonly state = signal<LoadState>('loading');
   /** Une relecture de fond a échoué : la liste affichée n'est plus à jour. */
@@ -107,15 +126,24 @@ export class RelancesPage {
   private readonly view = signal<OrderRemindersView | null>(null);
   private sequence = 0;
 
-  protected readonly filter = signal<ReminderFilter>('missing');
-  protected readonly search = signal('');
-  protected readonly page = signal(1);
+  protected readonly filter = signal<ReminderFilter>(
+    REMINDER_FILTERS.find((known) => known === this.opened.get('view')) ?? 'missing',
+  );
+  protected readonly search = signal(this.opened.get('q') ?? '');
+  protected readonly page = signal(Math.max(1, Math.trunc(Number(this.opened.get('page'))) || 1));
   /** Les clients dont le contact est en train de s'écrire. */
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly paginatorLabels = PAGINATOR_LABELS;
   protected readonly canNote = computed(() => this.permissions.can('b2b_companies:write'));
+  protected readonly canReadOrders = computed(() => this.permissions.can('b2b_orders:read'));
+  /** Dit à la commande ouverte que son retour ramène ici. */
+  protected readonly fromReminders = { [FROM_REMINDERS]: true };
+  protected readonly tableLabels: Partial<FoldDataTableLabels> = {
+    expandRow: 'Voir tous les contacts',
+    collapseRow: 'Masquer les contacts',
+  };
   private readonly today = computed(() => this.view()?.today ?? parisToday());
 
   /** « demain » quand c'est demain, sinon le jour en clair. */
@@ -123,12 +151,21 @@ export class RelancesPage {
     this.day() === shiftDay(this.today(), 1) ? 'demain' : shortDay(this.day()),
   );
 
+  /** Les commandes du jour, et de combien de clients. */
+  protected readonly dayOrders = computed(() => {
+    const view = this.view();
+    return view === null || this.state() !== 'ready'
+      ? null
+      : dayOrdersSentence(view, this.dayName());
+  });
+
   private readonly searched = computed(() =>
     (this.view()?.rows ?? []).filter((row) => matchesSearch(row, this.search())),
   );
   protected readonly filters = computed<readonly FoldViewToggleOption[]>(() => {
     const labels: Readonly<Record<ReminderFilter, string>> = {
       missing: `Sans commande pour ${this.dayName()}`,
+      ordered: `Commandé pour ${this.dayName()}`,
       never: 'Jamais commandé',
       contacted: 'Contactés aujourd’hui',
       converted: 'Commandé après contact',
@@ -153,7 +190,7 @@ export class RelancesPage {
     { key: 'phone', label: 'À appeler', width: '9rem' },
     { key: 'situation', label: 'Commande', width: '12rem' },
     { key: 'contact', label: 'Contact et suite', width: '14rem' },
-    ...(this.canNote() ? [{ key: 'actions', label: 'Signaler', width: '11rem' }] : []),
+    ...(this.canNote() ? [{ key: 'actions', label: 'Signaler', width: '13rem' }] : []),
   ]);
   protected readonly rowKey = (row: OrderReminderRowView): string => row.companyId;
   protected readonly empty: FoldTableEmpty = {
@@ -205,6 +242,7 @@ export class RelancesPage {
   protected setDay(day: string): void {
     this.chosenDay.set(day === '' ? null : day);
     this.page.set(1);
+    this.keepInAddress();
     void this.load();
   }
 
@@ -213,29 +251,74 @@ export class RelancesPage {
     if (filter === undefined) return;
     this.filter.set(filter);
     this.page.set(1);
+    this.keepInAddress();
   }
 
   protected setSearch(value: string): void {
     this.search.set(value);
     this.page.set(1);
+    this.keepInAddress();
+  }
+
+  protected setPage(page: number): void {
+    this.page.set(page);
+    this.keepInAddress();
+  }
+
+  /** Une valeur par défaut n'encombre pas l'adresse. */
+  private keepInAddress(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        date: this.chosenDay(),
+        view: this.filter() === 'missing' ? null : this.filter(),
+        q: this.search() || null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+      replaceUrl: true,
+    });
   }
 
   /** L'appel se signale en un clic : téléphone, aujourd'hui, sans note. */
-  protected async called(row: OrderReminderRowView): Promise<void> {
+  protected called(row: OrderReminderRowView): Promise<void> {
     const id = row.companyId;
+    return this.whilePending(id, async () => {
+      try {
+        await this.companies.noteContact(
+          id,
+          { mode: 'phone', date: parisToday() },
+          this.intents.keyFor(id),
+        );
+        this.intents.done(id);
+        this.notify.success(`Appel noté pour ${row.name}.`);
+        await this.refresh();
+      } catch (error) {
+        this.notify.error(error, `L’appel à ${row.name} n’a pas été noté.`);
+      }
+    });
+  }
+
+  /** Un clic de trop : le contact ne compte plus, et le précédent revient. */
+  protected withdraw(row: OrderReminderRowView): Promise<void> {
+    const contact = row.lastContact;
+    if (contact === null) return Promise.resolve();
+    return this.whilePending(row.companyId, async () => {
+      try {
+        await this.companies.withdrawContact(row.companyId, contact.contactId);
+        this.notify.success(`Contact avec ${row.name} annulé.`);
+        await this.refresh();
+      } catch (error) {
+        this.notify.error(error, `Le contact avec ${row.name} n’a pas été annulé.`);
+      }
+    });
+  }
+
+  /** Un seul geste à la fois par client. */
+  private async whilePending(id: string, gesture: () => Promise<void>): Promise<void> {
     if (this.pending().has(id)) return;
     this.pending.update((ids) => new Set([...ids, id]));
     try {
-      await this.companies.noteContact(
-        id,
-        { mode: 'phone', date: parisToday() },
-        this.intents.keyFor(id),
-      );
-      this.intents.done(id);
-      this.notify.success(`Appel noté pour ${row.name}.`);
-      await this.refresh();
-    } catch (error) {
-      this.notify.error(error, `L’appel à ${row.name} n’a pas été noté.`);
+      await gesture();
     } finally {
       this.pending.update((ids) => new Set([...ids].filter((other) => other !== id)));
     }
@@ -269,9 +352,24 @@ export class RelancesPage {
     const when = this.isContactedToday(row) ? 'aujourd’hui' : shortDay(contact.day);
     return `${CONTACT_MODE_LABELS[contact.mode]}, ${when}`;
   }
+  protected orderedLabel(row: OrderReminderRowView): string {
+    const label = `Commandé pour ${this.dayName()}`;
+    return row.ordersForDay > 1 ? `${label} · ${row.ordersForDay} commandes` : label;
+  }
+  /** Le HT commandé ; « Interne » pour un de nos restaurants, dont aucun prix ne se montre. */
+  protected amountLabel(row: OrderReminderRowView): string {
+    const cents = row.lastOrder?.pretaxCents ?? null;
+    return cents === null ? IN_HOUSE_AMOUNT_WORD : `${formatCents(cents)} HT`;
+  }
+  protected readonly roleLabel = contactRoleLabel;
   protected readonly expectedOrderBadge = expectedOrderBadge;
   protected readonly orderedByLabel = orderedByLabel;
   protected readonly parisDate = parisDate;
   protected readonly parisMoment = parisMoment;
   protected readonly shortDay = shortDay;
+}
+
+/** Un jour lisible dans l'adresse, sinon le défaut. */
+function dayParam(raw: string | null): string | null {
+  return raw !== null && DAY_PATTERN.test(raw) ? raw : null;
 }

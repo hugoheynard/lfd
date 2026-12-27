@@ -246,6 +246,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   // L'annulation constatée : la cause, et la feuille d'une commande qui ne
   // partira jamais (`order.cancelled`, `packing_sheet.withdrawn`).
   observedCause: 'Cause constatée',
+  notedContactId: 'Contact annulé',
   orderId: 'Commande',
   orderNumber: 'Numéro de commande',
   orderUntil: 'Clôture des commandes',

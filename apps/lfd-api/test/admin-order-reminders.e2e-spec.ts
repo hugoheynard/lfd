@@ -193,6 +193,65 @@ describe("GET /admin/order-reminders", () => {
     });
   });
 
+  it("annule un contact noté par erreur : le précédent revient, le suivi ne le compte plus", async () => {
+    const company = await createCompany(ctx.prisma);
+    await call(company.id);
+    const kept = (await rowOf(company.id)).lastContact?.contactId;
+    await call(company.id);
+    const mistaken = (await rowOf(company.id)).lastContact?.contactId ?? "";
+    expect(mistaken).not.toBe(kept);
+
+    const withdraw = (companyId: string, contactId: string) =>
+      ctx.asSub(E2E_STAFF_SUB).delete(`/admin/companies/${companyId}/noted-contacts/${contactId}`);
+    await withdraw(company.id, mistaken).expect(204);
+    await withdraw(company.id, mistaken).expect(204);
+
+    expect((await rowOf(company.id)).lastContact?.contactId).toBe(kept);
+    const facts = await ctx.prisma.activityEvent.count({
+      where: { subjectId: company.id, type: "company.contact_withdrawn" },
+    });
+    expect(facts).toBe(1);
+
+    const other = await createCompany(ctx.prisma);
+    await withdraw(other.id, kept ?? "").expect(404);
+
+    await withdraw(company.id, kept ?? "").expect(204);
+    expect((await rowOf(company.id)).lastContact).toBeNull();
+  });
+
+  it("rend la dernière commande et son HT, et compte les commandes du jour, pas les clients", async () => {
+    const company = await createCompany(ctx.prisma);
+    await ordered(company.id, { placedAt: daysAgo(2) });
+    const last = await ordered(company.id, { placedAt: daysAgo(1) });
+    await ordered(company.id, { status: "cancelled" });
+
+    const row = await rowOf(company.id);
+    expect(row.lastOrder).toMatchObject({ orderId: last, pretaxCents: 1_000 });
+    expect(row.ordersForDay).toBe(2);
+    expect((await read()).ordersForDay).toBe(2);
+  });
+
+  it("rend le détenteur en tête, puis les autres contacts avec leur rôle", async () => {
+    const company = await createCompany(ctx.prisma);
+    await ctx.prisma.companyContact.create({
+      data: {
+        companyId: company.id,
+        prenom: "Lou",
+        nom: "Martin",
+        email: "lou@lfc.test",
+        telephone: "0600000001",
+        role: "orders",
+      },
+    });
+
+    const row = await rowOf(company.id);
+    expect(row.contactRole).toBe("owner");
+    expect(row.contacts).toMatchObject([
+      { contactId: null, role: "owner" },
+      { name: "Lou Martin", role: "orders", phone: "0600000001" },
+    ]);
+  });
+
   it("range un sous-compte sous son principal, et écarte les comptes résiliés", async () => {
     const parent = await createCompany(ctx.prisma, { raisonSociale: "Groupe" });
     const site = await createCompany(ctx.prisma, { raisonSociale: "Site" });

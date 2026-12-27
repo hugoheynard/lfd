@@ -2,14 +2,16 @@ import {
   noteCompanyContactPayloadSchema,
   type NoteCompanyContactPayload,
 } from "@lfd/backoffice-contracts";
-import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { NoteCompanyContactCommand } from "../application/commands/note-company-contact.command.js";
+import { WithdrawCompanyContactCommand } from "../application/commands/withdraw-company-contact.command.js";
 
 /**
  * **Noter un contact** sur la fiche d'une société, côté staff : l'échange
@@ -42,6 +44,19 @@ export class AdminCompanyNotedContactsController {
         staffUserId,
         intentKey,
       ),
+    );
+  }
+
+  /** Annule un contact noté par erreur : il ne compte plus nulle part. */
+  @Delete("noted-contacts/:contactId")
+  @Idempotent("rejouée, le contact est déjà annulé : rien n'est écrit")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async withdraw(
+    @Param("companyId") companyId: string,
+    @Param("contactId") contactId: string,
+  ): Promise<void> {
+    await this.commands.execute<WithdrawCompanyContactCommand, void>(
+      new WithdrawCompanyContactCommand(companyId, contactId),
     );
   }
 }

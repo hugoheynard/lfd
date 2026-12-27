@@ -2,6 +2,8 @@ import { ExpectedOrders } from "../../../../../recurring/channels/commerce/index
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   OrderRemindersReader,
+  type DayOrders,
+  type LastOrder,
   type NotedReminder,
   type OrderSinceContact,
   type RemindableCompany,
@@ -21,12 +23,12 @@ class FakeReader extends OrderRemindersReader {
   companies(): Promise<readonly RemindableCompany[]> {
     return Promise.resolve([]);
   }
-  lastOrders(): Promise<ReadonlyMap<string, Date>> {
+  lastOrders(): Promise<ReadonlyMap<string, LastOrder>> {
     return Promise.resolve(new Map());
   }
-  orderedFor(day: string): Promise<ReadonlySet<string>> {
+  ordersFor(day: string): Promise<DayOrders> {
     this.askedDays.push(day);
-    return Promise.resolve(new Set());
+    return Promise.resolve({ byCompany: new Map(), total: 3 });
   }
   contactsSince(since: Date): Promise<readonly NotedReminder[]> {
     this.contactsFrom = since;
@@ -55,6 +57,7 @@ describe("GetOrderRemindersHandler", () => {
     );
     expect(reader.askedDays).toEqual(["2030-01-17"]);
     expect(expected.askedDays).toEqual(["2030-01-17"]);
+    expect(view.ordersForDay).toBe(3);
     expect(view.today).toBe("2030-01-16");
     expect(reader.contactsFrom?.toISOString()).toBe("2030-01-01T23:30:00.000Z");
   });
@@ -70,7 +73,15 @@ describe("GetOrderRemindersHandler", () => {
   it("cherche les commandes de chaque client depuis son dernier contact", async () => {
     const notedAt = new Date("2030-01-15T14:00:00.000Z");
     const reader = new FakeReader([
-      { companyId: "co_1", notedAt, day: "2030-01-15", mode: "phone", by: null, note: null },
+      {
+        contactId: "fact_1",
+        companyId: "co_1",
+        notedAt,
+        day: "2030-01-15",
+        mode: "phone",
+        by: null,
+        note: null,
+      },
     ]);
     await new GetOrderRemindersHandler(reader, new NothingExpected(), new FixedClock(NOW)).execute(
       new GetOrderRemindersQuery("2030-01-17"),

@@ -1,7 +1,7 @@
 import type { OrderReminderRowView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { byGroup, matchesSearch } from './order-reminders.model';
+import { byGroup, dayOrdersSentence, matchesSearch } from './order-reminders.model';
 
 function row(over: Partial<OrderReminderRowView>): OrderReminderRowView {
   return {
@@ -12,8 +12,12 @@ function row(over: Partial<OrderReminderRowView>): OrderReminderRowView {
     parent: null,
     contactName: '',
     contactPhone: '',
+    contactRole: null,
+    contacts: [],
     lastOrderAt: null,
+    lastOrder: null,
     orderedForDay: false,
+    ordersForDay: 0,
     expectedOrder: null,
     lastContact: null,
     orderAfterContact: null,
@@ -36,6 +40,21 @@ describe('la liste des relances', () => {
       'Alpage',
       'Zinc',
     ]);
+  });
+
+  it('compte les commandes du jour à part des clients, et dit celles sans ligne ici', () => {
+    const rows = [
+      row({ orderedForDay: true, ordersForDay: 2 }),
+      row({ companyId: 'b', orderedForDay: true, ordersForDay: 1 }),
+      row({ companyId: 'c' }),
+    ];
+    const view = { date: '', today: '', contactWindowDays: 14, rows };
+    expect(dayOrdersSentence({ ...view, ordersForDay: 3 }, 'demain')).toBe(
+      '3 commandes pour demain, de 2 clients',
+    );
+    expect(dayOrdersSentence({ ...view, ordersForDay: 4 }, 'demain')).toBe(
+      '4 commandes pour demain, de 2 clients, dont 1 de particuliers ou de comptes fermés',
+    );
   });
 
   it('trouve un client sans ses accents, et un sous-compte par son principal', () => {

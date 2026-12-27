@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { FoldBackLinkComponent, FoldPageLayoutComponent, FoldTabsComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import { FROM_ORDER_LIST } from '../../order-list-return';
+import { FROM_ORDER_LIST, FROM_REMINDERS } from '../../order-list-return';
 import { AdminCommandePage } from '../commande-page';
 
 /**
@@ -74,6 +74,17 @@ describe('AdminCommandePage — le retour vers la liste', () => {
     }
     expect(TestBed.inject(Location).path()).toBe('/commandes?clientele=pro&method=delivery');
     expect(TestBed.inject(Router).url).toBe('/commandes?clientele=pro&method=delivery');
+  });
+
+  it('venue des Relances, son retour y ramène', async () => {
+    const h = await harness();
+    await h.navigateByUrl('/commandes');
+    await TestBed.inject(Router).navigate(['/commandes', 'o_1'], {
+      state: { [FROM_REMINDERS]: true },
+    });
+    h.detectChanges();
+    expect(back(h).querySelector('button')).not.toBeNull();
+    expect(back(h).textContent).toContain('Relances');
   });
 
   it('ouverte par un lien direct, elle mène à la liste des commandes', async () => {

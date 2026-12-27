@@ -255,6 +255,15 @@ export class AdminCompaniesService {
     );
   }
 
+  /** **Annule un contact** noté par erreur : il ne compte plus nulle part. */
+  async withdrawContact(companyId: string, contactId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete<void>(
+        `${B2B_API_BASE}/admin/companies/${companyId}/noted-contacts/${contactId}`,
+      ),
+    );
+  }
+
   /** Édite le **détenteur** du compte (contact principal, aplati sur la société). */
   async updatePrimaryContact(
     companyId: string,
