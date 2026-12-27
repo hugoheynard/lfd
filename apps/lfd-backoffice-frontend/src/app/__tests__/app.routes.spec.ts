@@ -232,7 +232,6 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
       'lfc_site_settings:read',
     ],
   },
-  'reglages/commandes/ouverture': 'lfc_order_opening:read',
   'reglages/commandes/heure-limite': { anyOf: ['lfc_order_settings:read', 'b2b_late_fee:read'] },
   'reglages/commandes/controle-qualite': 'lfc_order_settings:read',
   'reglages/commandes/annulation': 'lfc_order_settings:read',
@@ -760,8 +759,10 @@ describe("l'arbre de routes du back-office", () => {
       ['facturation', '/documentation/facturation'],
       // L'entrée de la section Réglages › Commandes : « Qui commande ».
       ['commandes', '/reglages/commandes/qui-commande'],
+      // L'ouverture est un onglet de « Qui commande ».
+      ['commandes/ouverture', '/reglages/commandes/qui-commande?onglet=ouverture'],
       // Le jour même s'y règle : l'ancienne adresse y mène.
-      ['commandes/jour-meme', '/reglages/commandes/qui-commande'],
+      ['commandes/jour-meme', '/reglages/commandes/qui-commande?onglet=livraison'],
       // Réglages › Production (2026-10-13) : l'entrée de la section.
       ['production', '/reglages/production/fournil'],
       // Les adresses d'avant les onglets du Plan de production.
@@ -955,7 +956,7 @@ describe("l'arbre de routes du back-office", () => {
     );
     expect(moved).toMatchObject({
       '': '/reglages/commandes/heure-limite',
-      'ouverture-boutique': '/reglages/commandes/ouverture',
+      'ouverture-boutique': '/reglages/commandes/qui-commande?onglet=ouverture',
       'heures-limites': '/reglages/commandes/heure-limite',
       commandes: '/reglages/commandes/annulation',
     });

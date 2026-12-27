@@ -323,8 +323,8 @@ Deux surfaces de commande vivent sous les réglages de la plateforme :
 | `GET/PATCH /admin/customer-cancellation`                                | `lfc_order_settings` — l'annulation par le client                |
 | `GET /admin/order-cutoff-waivers`                                       | `b2b_order_waivers:read` — les dérogations d'actualité           |
 
-**Back-office** : Réglages › Commandes — `/reglages/commandes/ouverture`
-(`lfc_order_opening:read`), `/heure-limite` et `/annulation`
+**Back-office** : Réglages › Commandes — `/reglages/commandes/qui-commande`, onglet
+« Ouverture » (`lfc_order_opening:read`), `/heure-limite` et `/annulation`
 (`lfc_order_settings:read`) depuis le 2026-10-13
 ([`../commandes/passation/plan-reglages-commandes.md`](../commandes/passation/plan-reglages-commandes.md)) ;
 les anciennes adresses sous `/b2b/reglages/` redirigent. Voir

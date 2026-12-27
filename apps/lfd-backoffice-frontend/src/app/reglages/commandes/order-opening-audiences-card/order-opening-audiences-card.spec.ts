@@ -1,21 +1,22 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
 import type { OrderOpeningView } from '@lfd/contracts';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
 import type { OrderOpeningPatch } from '@lfd/contracts';
-import { describe, expect, it } from 'vitest';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { CommerceOperationsService } from '../../../operations/commerce-operations.service';
 import { PublicOperationChoice } from '../public-operation-choice/public-operation-choice';
 import { OrderOpeningService } from '../order-opening.service';
+import { FirstDayDialog } from './first-day-dialog/first-day-dialog';
 import { OrderOpeningAudiencesCard } from './order-opening-audiences-card';
 
 /**
- * **① ② sur « Qui commande »** — les interrupteurs de l'ouverture, venus de
- * la page Ouverture : chaque geste passe par une confirmation qui dit son
- * effet, puis la carte relit et rend le réglage à la page.
+ * **① ② sur « Qui commande »** — fermer ou rouvrir passe par une
+ * confirmation qui dit son effet, la date par son dialogue ; le réglage relu
+ * remonte à la page.
  */
 
 const OPEN: OrderOpeningView = {
@@ -70,19 +71,22 @@ class FakeOpening {
 interface Mounted {
   readonly fixture: ComponentFixture<OrderOpeningAudiencesCard>;
   readonly emitted: OrderOpeningView[];
+  readonly open: ReturnType<typeof vi.fn>;
 }
 
 function mount(
   api: FakeOpening,
   settings: OrderOpeningView = OPEN,
   permissions: readonly StaffPermission[] = ['lfc_order_opening:read', 'lfc_order_opening:write'],
+  dialogResult?: OrderOpeningView,
 ): Mounted {
+  const open = vi.fn(() => ({ closed: Promise.resolve(dialogResult) }));
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [OrderOpeningAudiencesCard],
     providers: [
-      provideRouter([]),
       { provide: OrderOpeningService, useValue: api },
+      { provide: FoldPanelHostService, useValue: { open } },
       { provide: CommerceOperationsService, useValue: { list: () => Promise.resolve([]) } },
       {
         provide: PermissionsStore,
@@ -101,7 +105,7 @@ function mount(
     fixture.componentRef.setInput('settings', view);
   });
   fixture.detectChanges();
-  return { fixture, emitted };
+  return { fixture, emitted, open };
 }
 
 const host = (fixture: ComponentFixture<OrderOpeningAudiencesCard>): HTMLElement =>
@@ -111,9 +115,9 @@ const row = (
   fixture: ComponentFixture<OrderOpeningAudiencesCard>,
   audience: string,
 ): HTMLElement => {
-  const found = host(fixture).querySelector<HTMLElement>(`li[data-audience="${audience}"]`);
+  const found = host(fixture).querySelector<HTMLElement>(`[data-audience="${audience}"]`);
   if (found === null) {
-    throw new Error(`Pas de ligne ${audience}.`);
+    throw new Error(`Pas de carte ${audience}.`);
   }
   return found;
 };
@@ -140,40 +144,26 @@ const confirmButtons = (
   return { confirm, cancel };
 };
 
-const dateInput = (
-  fixture: ComponentFixture<OrderOpeningAudiencesCard>,
-  audience: string,
-): HTMLInputElement => {
-  const input = row(fixture, audience).querySelector<HTMLInputElement>('fold-date input');
-  if (input === null) {
-    throw new Error('Pas de champ date.');
-  }
-  return input;
-};
-
 async function settle(fixture: ComponentFixture<OrderOpeningAudiencesCard>): Promise<void> {
   await fixture.whenStable();
   fixture.detectChanges();
 }
 
 describe('OrderOpeningAudiencesCard', () => {
-  it('montre les deux clientèles, leur phrase, et mène aux exemptions', () => {
+  it('montre les deux clientèles, et leur phrase', () => {
     const { fixture } = mount(new FakeOpening(OPEN));
 
     expect(row(fixture, 'b2b').textContent).toContain(
       'Ouverte : les pros commandent pour n’importe quel jour servi.',
     );
     expect(row(fixture, 'b2c').textContent).toContain('Particuliers');
-    const link = host(fixture).querySelector('a[href="/reglages/commandes/ouverture"]');
-    expect(link?.textContent).toContain('Exemptions ③');
   });
 
   it('sans `lfc_order_opening:write`, montre l’état sans aucun geste', () => {
     const { fixture } = mount(new FakeOpening(OPEN), OPEN, ['lfc_order_opening:read']);
 
     expect(host(fixture).querySelector('fold-inline-confirm')).toBeNull();
-    expect(host(fixture).querySelector('li button')).toBeNull();
-    expect(dateInput(fixture, 'b2b').readOnly).toBe(true);
+    expect(host(fixture).querySelector('button')).toBeNull();
   });
 
   it("n'écrit rien au premier clic : la confirmation dit d'abord l'effet", () => {
@@ -220,104 +210,49 @@ describe('OrderOpeningAudiencesCard', () => {
     expect(row(fixture, 'b2b').textContent).toContain('Ouverte');
   });
 
-  describe('le premier jour commandable', () => {
-    it('envoie la date à « Enregistrer », après confirmation, puis vide la saisie', async () => {
-      const api = new FakeOpening(OPEN);
-      const { fixture, emitted } = mount(api);
-      const input = dateInput(fixture, 'b2b');
+  describe('le premier jour servi', () => {
+    const SERVED = { ...OPEN, firstServiceDayB2b: '2026-11-02' };
+    const firstDay = (fixture: ComponentFixture<OrderOpeningAudiencesCard>, audience: string) =>
+      row(fixture, audience).querySelector<HTMLElement>('[data-first-day]');
 
-      expect(buttonIn(row(fixture, 'b2b'), 'Enregistrer').disabled).toBe(true);
-      input.value = '2026-11-02';
-      input.dispatchEvent(new Event('input'));
-      input.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
+    it('se lit sur chaque carte, « Aucune date » quand rien ne restreint', () => {
+      const { fixture } = mount(new FakeOpening(SERVED), SERVED);
 
-      buttonIn(row(fixture, 'b2b'), 'Enregistrer').click();
-      fixture.detectChanges();
-      expect(api.patches).toEqual([]);
-      expect(row(fixture, 'b2b').textContent).toContain(
-        'Les pros pourront commander dès maintenant, mais seulement pour un retrait ou une livraison à partir du lundi 2 novembre.',
-      );
-
-      confirmButtons(row(fixture, 'b2b')).confirm.click();
-      await settle(fixture);
-
-      expect(api.patches).toEqual([{ firstServiceDayB2b: '2026-11-02' }]);
-      expect(emitted.at(-1)?.firstServiceDayB2b).toBe('2026-11-02');
-      expect(dateInput(fixture, 'b2b').value).toBe('2026-11-02');
-      expect(buttonIn(row(fixture, 'b2b'), 'Enregistrer').disabled).toBe(true);
+      expect(firstDay(fixture, 'b2b')?.textContent).toContain('lundi 2 novembre');
+      expect(firstDay(fixture, 'b2c')?.textContent).toContain('Aucune date');
     });
 
-    it('vide la date par « Aucune », après confirmation', async () => {
-      const served = { ...OPEN, firstServiceDayB2c: '2026-10-30' };
-      const api = new FakeOpening(served);
-      const { fixture } = mount(api, served);
+    it('s’ouvre dans son dialogue, et rend à la page ce qu’il a relu', async () => {
+      const { fixture, emitted, open } = mount(new FakeOpening(OPEN), OPEN, undefined, SERVED);
 
-      expect(buttonIn(row(fixture, 'b2b'), 'Aucune').disabled).toBe(true);
-      buttonIn(row(fixture, 'b2c'), 'Aucune').click();
-      fixture.detectChanges();
-      confirmButtons(row(fixture, 'b2c')).confirm.click();
+      row(fixture, 'b2b').querySelector<HTMLButtonElement>('[data-edit-first-day]')?.click();
       await settle(fixture);
 
-      expect(api.patches).toEqual([{ firstServiceDayB2c: null }]);
-      expect(dateInput(fixture, 'b2c').value).toBe('');
+      expect(open).toHaveBeenCalledWith(FirstDayDialog, {
+        data: { audience: 'b2b', firstDay: null, today: TODAY },
+      });
+      expect(emitted).toEqual([SERVED]);
     });
 
-    it('annuler la confirmation n’envoie rien', async () => {
-      const api = new FakeOpening(OPEN);
-      const { fixture } = mount(api);
-      const input = dateInput(fixture, 'b2c');
-      input.value = '2026-11-02';
-      input.dispatchEvent(new Event('input'));
-      input.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
+    it('un dialogue annulé ne rend rien', async () => {
+      const { fixture, emitted } = mount(new FakeOpening(OPEN));
 
-      buttonIn(row(fixture, 'b2c'), 'Enregistrer').click();
-      fixture.detectChanges();
-      confirmButtons(row(fixture, 'b2c')).cancel.click();
-      await settle(fixture);
-
-      expect(api.patches).toEqual([]);
-    });
-  });
-
-  describe('ce que voient les particuliers', () => {
-    const choice = (fixture: ComponentFixture<OrderOpeningAudiencesCard>): PublicOperationChoice =>
-      fixture.debugElement.query(By.directive(PublicOperationChoice))
-        .componentInstance as PublicOperationChoice;
-
-    it('ne se règle que sur la ligne des particuliers', () => {
-      const { fixture } = mount(new FakeOpening(OPEN));
-
-      expect(row(fixture, 'b2c').querySelector('app-public-operation-choice')).not.toBeNull();
-      expect(row(fixture, 'b2b').querySelector('app-public-operation-choice')).toBeNull();
-    });
-
-    it('envoie la seule clé choisie, relit et rend le réglage', async () => {
-      const api = new FakeOpening(OPEN);
-      const { fixture, emitted } = mount(api);
-
-      choice(fixture).chosen.emit('galette-2027');
-      await settle(fixture);
-      choice(fixture).chosen.emit(null);
-      await settle(fixture);
-
-      expect(api.patches).toEqual([{ b2cOperationKey: 'galette-2027' }, { b2cOperationKey: null }]);
-      expect(emitted.map((view) => view.b2cOperationKey)).toEqual(['galette-2027', null]);
-    });
-
-    it('montre tel quel le refus du serveur', async () => {
-      const api = new FakeOpening(OPEN);
-      api.refusal = { status: 409, error: { message: 'L’opération « Galette » est masquée.' } };
-      const { fixture, emitted } = mount(api);
-
-      choice(fixture).chosen.emit('galette-2027');
+      row(fixture, 'b2c').querySelector<HTMLButtonElement>('[data-edit-first-day]')?.click();
       await settle(fixture);
 
       expect(emitted).toEqual([]);
-      expect(host(fixture).querySelector('fold-callout[variant="alert"]')?.textContent).toContain(
-        'L’opération « Galette » est masquée.',
-      );
     });
+  });
+
+  it('ce que voient les particuliers ne se règle que sur leur carte, et remonte', () => {
+    const { fixture, emitted } = mount(new FakeOpening(OPEN));
+    expect(row(fixture, 'b2b').querySelector('app-public-operation-choice')).toBeNull();
+    const choice = fixture.debugElement.query(By.directive(PublicOperationChoice))
+      .componentInstance as PublicOperationChoice;
+    const view = { ...OPEN, b2cOperationKey: 'galette-2027' };
+
+    choice.changed.emit(view);
+
+    expect(emitted).toEqual([view]);
   });
 });

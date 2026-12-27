@@ -1,120 +1,45 @@
-<fold-card data-same-day-circuit>
+<fold-card separators="header" data-same-day-circuit>
   <fold-element-title
     cardHeader
     variant="title"
-    title="Commander pour aujourd’hui, sur le stock de la vitrine"
-    subtitle="Qui peut commander pour aujourd’hui, et comment, dans ce qui est en vitrine."
+    title="Commander pour aujourd’hui"
+    subtitle="Sur le stock de la vitrine. Le « Retrait immédiat » du comptoir reste toujours ouvert."
+  >
+    @if (canWrite()) {
+      <button
+        titleAction
+        foldButton
+        size="sm"
+        emphasis="outline"
+        icon="edit"
+        aria-label="Modifier les réglages du jour même"
+        (click)="edit()"
+        data-edit-same-day
+      >
+        Modifier
+      </button>
+    }
+  </fold-element-title>
+
+  <app-setting-row
+    label="Particuliers ⑥"
+    [value]="publicLabel()"
+    [hint]="
+      settings().sameDayPublicAllowed && settings().sameDayPublicSelection
+        ? 'Hors sélection, un article reste en vente à partir de demain.'
+        : null
+    "
+    data-same-day-public-row
   />
-
-  @switch (state()) {
-    @case ('loading') {
-      <fold-loading message="Chargement des réglages du jour J…" />
-    }
-    @case ('error') {
-      <fold-empty-state tone="alert" title="Impossible de charger les réglages du jour J">
-        <button foldButton (click)="load()">Réessayer</button>
-      </fold-empty-state>
-    }
-    @case ('ready') {
-      @if (draft(); as current) {
-        <div class="form">
-          <fold-checkbox
-            label="Particuliers : commander pour aujourd’hui"
-            [checked]="current.sameDayPublicAllowed"
-            (checkedChange)="set('sameDayPublicAllowed', $event)"
-            [disabled]="!canWrite() || pending()"
-            data-same-day-public
-          />
-          @if (current.sameDayPublicAllowed) {
-            <fold-listbox
-              label="Ce que les particuliers peuvent commander pour aujourd’hui"
-              hint="Hors sélection, un article reste en vente à partir de demain. S’il est dans le panier, toute la commande passe à demain."
-              [options]="publicScopeOptions"
-              [value]="publicScope()"
-              (selectionChange)="setPublicScope($event)"
-              [disabled]="!canWrite() || pending()"
-              data-same-day-public-scope
-            />
-            @if (current.sameDayPublicSelection; as selection) {
-              <app-same-day-selection
-                [selection]="selection"
-                [editable]="canWrite() && !pending()"
-                (changed)="set('sameDayPublicSelection', $event)"
-              />
-            }
-          }
-          <fold-checkbox
-            label="Pros : commander pour aujourd’hui"
-            hint="Une commande programmée pour aujourd’hui, saisie par l’équipe. Le « Retrait immédiat » du comptoir reste toujours ouvert."
-            [checked]="current.sameDayProAllowed"
-            (checkedChange)="set('sameDayProAllowed', $event)"
-            [disabled]="!canWrite() || pending()"
-            data-same-day-pro
-          />
-          <fold-checkbox
-            label="Pros en ligne (hors comptoir)"
-            hint="Un pro peut aussi commander pour aujourd’hui depuis la boutique en ligne."
-            [checked]="current.sameDayProOnline"
-            (checkedChange)="set('sameDayProOnline', $event)"
-            [disabled]="!canWrite() || pending()"
-            data-same-day-pro-online
-          />
-          <fold-listbox
-            label="Pro sans crédit au compte, au comptoir"
-            [options]="withoutCreditOptions"
-            [value]="current.sameDayProWithoutCredit"
-            (selectionChange)="set('sameDayProWithoutCredit', $event)"
-            [disabled]="!canWrite() || pending()"
-            data-same-day-pro-without-credit
-          />
-          <fold-number-input
-            label="Un paiement en cours garde le stock pendant … minutes"
-            [hint]="
-              'De ' +
-              holdMin +
-              ' à ' +
-              holdMax +
-              ' minutes. Passé ce délai, un paiement abandonné rend la quantité à la vitrine.'
-            "
-            [value]="current.shelfHoldMinutes"
-            (valueChange)="set('shelfHoldMinutes', $event)"
-            [min]="holdMin"
-            [max]="holdMax"
-            integer
-            [readOnly]="!canWrite()"
-            [disabled]="pending()"
-            data-shelf-hold-minutes
-          />
-
-          @if (failure(); as message) {
-            <fold-callout variant="alert" announce>{{ message }}</fold-callout>
-          }
-
-          @if (canWrite()) {
-            <div class="actions">
-              <button
-                foldButton
-                emphasis="outline"
-                size="sm"
-                [disabled]="patch() === null || pending()"
-                (click)="reset()"
-              >
-                Annuler
-              </button>
-              <button
-                foldButton
-                size="sm"
-                [disabled]="!canSave()"
-                [loading]="pending()"
-                (click)="save()"
-                data-same-day-circuit-save
-              >
-                Enregistrer
-              </button>
-            </div>
-          }
-        </div>
-      }
-    }
-  }
+  <app-setting-row
+    label="Pros, commande programmée saisie par l’équipe ⑥"
+    [value]="settings().sameDayProAllowed ? 'Oui' : 'Non'"
+  />
+  <app-setting-row label="Pros en ligne ⑥" [value]="settings().sameDayProOnline ? 'Oui' : 'Non'" />
+  <app-setting-row label="Pro sans crédit au compte, au comptoir ⑦" [value]="withoutCredit()" />
+  <app-setting-row
+    label="Stock gardé pendant un paiement ⑦"
+    [value]="settings().shelfHoldMinutes + ' minutes'"
+    hint="Passé ce délai, un paiement abandonné rend la quantité à la vitrine."
+  />
 </fold-card>

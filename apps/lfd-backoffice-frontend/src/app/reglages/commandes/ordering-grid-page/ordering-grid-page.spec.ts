@@ -7,12 +7,16 @@ import type {
   CounterSettingsView,
   DeliveryAvailabilityPatch,
   OrderCutoffSettingsView,
+  OrderOpeningExemptionView,
   SiteView,
   StaffPermission,
   StaffRoleView,
 } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it, vi } from 'vitest';
 
+import { NotifyService } from '../../../notify.service';
+import { CommerceOperationsService } from '../../../operations/commerce-operations.service';
 import { StaffRolesService } from '../../../admin/roles/staff-roles.service';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { DeliveryAvailabilityService } from '../../../b2b/reglages/delivery-availability.service';
@@ -30,7 +34,7 @@ import { OrderingGridPage } from './ordering-grid-page';
 /**
  * **« Qui commande »** (`qui-commande.md`, § 2 et § 3) : la page
  * lit les réglages permis, calcule la grille par `orderingGridOf`, dit « non
- * lu » d'un réglage manquant, et porte les interrupteurs — un geste appelle la
+ * lu » d'un réglage manquant, et range les réglages en onglets — un geste appelle la
  * route existante, puis la grille se recalcule ; un refus ne change rien.
  */
 
@@ -126,6 +130,7 @@ interface Fakes {
   readonly sameDay: Fake<OrderCutoffSettingsView>;
   readonly sites: Fake<readonly SiteView[]>;
   readonly counter: Fake<CounterSettingsView>;
+  readonly exemptions: Fake<readonly OrderOpeningExemptionView[]>;
 }
 
 function fakes(): Fakes {
@@ -142,6 +147,7 @@ function fakes(): Fakes {
     } as OrderCutoffSettingsView),
     sites: new Fake(SITES),
     counter: new Fake(COUNTER),
+    exemptions: new Fake<readonly OrderOpeningExemptionView[]>([]),
   };
 }
 
@@ -185,6 +191,7 @@ const ROLE: StaffRoleView = {
 async function mount(
   f: Fakes,
   granted: readonly StaffPermission[] = EVERYTHING,
+  onglet?: string,
 ): Promise<ComponentFixture<OrderingGridPage>> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -200,7 +207,9 @@ async function mount(
             f.opening.write(patch, (current) => ({ ...current, ...patch })),
         },
       },
-      { provide: OrderOpeningExemptionsService, useValue: { list: () => Promise.resolve([]) } },
+      { provide: OrderOpeningExemptionsService, useValue: { list: () => f.exemptions.read() } },
+      { provide: CommerceOperationsService, useValue: { list: () => Promise.resolve([]) } },
+      { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
       {
         provide: DeliveryAvailabilityService,
         useValue: {
@@ -251,6 +260,7 @@ async function mount(
     ],
   });
   const fixture = TestBed.createComponent(OrderingGridPage);
+  fixture.componentRef.setInput('onglet', onglet);
   await settle(fixture);
   return fixture;
 }
@@ -266,6 +276,32 @@ async function settle(fixture: ComponentFixture<OrderingGridPage>): Promise<void
 
 const host = (fixture: ComponentFixture<OrderingGridPage>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
+
+/** Les onglets montrés, dans l'ordre. */
+const tabs = (fixture: ComponentFixture<OrderingGridPage>): string[] =>
+  [...host(fixture).querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim() ?? '');
+
+/** Va à un onglet par son nom. */
+async function openTab(fixture: ComponentFixture<OrderingGridPage>, label: string): Promise<void> {
+  const tab = [...host(fixture).querySelectorAll<HTMLElement>('[role="tab"]')].find(
+    (entry) => entry.textContent?.trim() === label,
+  );
+  if (tab === undefined) {
+    throw new Error(`Pas d'onglet « ${label} ».`);
+  }
+  tab.click();
+  await settle(fixture);
+}
+
+/** Clique la bascule de la livraison aux particuliers, puis la confirme. */
+async function toggleDelivery(fixture: ComponentFixture<OrderingGridPage>): Promise<void> {
+  host(fixture).querySelector<HTMLButtonElement>('[data-delivery="b2c"] button')?.click();
+  fixture.detectChanges();
+  host(fixture)
+    .querySelector<HTMLButtonElement>('[data-delivery="b2c"] [role="group"] button')
+    ?.click();
+  await settle(fixture);
+}
 
 /** Le libellé d'état d'une case de la grille, tel qu'il s'affiche. */
 const cellText = (fixture: ComponentFixture<OrderingGridPage>, key: string): string =>
@@ -347,6 +383,7 @@ describe('OrderingGridPage — non lu, jamais fermé', () => {
     expect(cellText(fixture, 'scheduled_delivery:pro_online')).toContain('non lu');
     expect(cellText(fixture, 'scheduled_delivery:pro_online')).not.toContain('fermé');
     expect(host(fixture).querySelector('[data-unread]')?.textContent).toContain('la livraison');
+    await openTab(fixture, 'Livraison et jour même');
     expect(host(fixture).querySelector('app-delivery-audiences-card')).toBeNull();
   });
 
@@ -360,36 +397,58 @@ describe('OrderingGridPage — non lu, jamais fermé', () => {
 });
 
 describe('OrderingGridPage — chaque bloc sous son droit', () => {
-  it('montre tous les blocs à qui a tous les droits', async () => {
-    const fixture = await mount(fakes());
-    const page = host(fixture);
+  it.each([
+    [undefined, ['app-ordering-grid-card']],
+    ['ouverture', ['app-order-opening-audiences-card', 'app-order-opening-exemptions-card']],
+    [
+      'livraison',
+      ['app-delivery-audiences-card', 'app-same-day-circuit-card', 'app-ordering-points-card'],
+    ],
+    ['equipe', ['app-ordering-team-card', 'app-ordering-code-rules-card']],
+  ])('`?onglet=%s` ouvre ses blocs', async (onglet, selectors) => {
+    const page = host(await mount(fakes(), EVERYTHING, onglet));
 
-    expect(page.querySelector('app-order-opening-audiences-card')).not.toBeNull();
-    expect(page.querySelector('app-delivery-audiences-card')).not.toBeNull();
-    expect(page.querySelector('app-same-day-circuit-card')).not.toBeNull();
-    expect(page.querySelector('app-ordering-points-card')).not.toBeNull();
-    expect(page.querySelector('app-ordering-team-card')).not.toBeNull();
-    expect(page.querySelector('[data-ordering-team]')?.textContent).toContain('Commercial');
-    expect(page.querySelector('app-ordering-code-rules-card')).not.toBeNull();
+    for (const selector of selectors) {
+      expect(page.querySelector(selector)).not.toBeNull();
+    }
+    expect(page.querySelector<HTMLElement>('[data-grid-tab]')?.hidden).toBe(onglet !== undefined);
   });
 
-  it.each<[StaffPermission, string]>([
-    ['lfc_order_opening:read', 'app-order-opening-audiences-card'],
-    ['delivery_availability:read', 'app-delivery-audiences-card'],
-    ['lfc_order_settings:read', 'app-same-day-circuit-card'],
-    ['staff_access:read', 'app-ordering-team-card'],
-  ])('sans %s, pas de %s', async (missing, selector) => {
+  it.each<[StaffPermission, string, string]>([
+    ['delivery_availability:read', 'livraison', 'app-delivery-audiences-card'],
+    ['lfc_order_settings:read', 'livraison', 'app-same-day-circuit-card'],
+    ['staff_access:read', 'equipe', 'app-ordering-team-card'],
+  ])('sans %s, `%s` n’a pas de %s', async (missing, onglet, selector) => {
     const fixture = await mount(
       fakes(),
       EVERYTHING.filter((permission) => !permission.startsWith(missing.split(':')[0] ?? '')),
+      onglet,
     );
     expect(host(fixture).querySelector(selector)).toBeNull();
+  });
+
+  it('🔴 sans le droit de l’ouverture, ni onglet ni bloc, même par l’adresse', async () => {
+    const fixture = await mount(
+      fakes(),
+      EVERYTHING.filter((permission) => !permission.startsWith('lfc_order_opening')),
+      'ouverture',
+    );
+
+    expect(tabs(fixture)).toEqual(['Grille', 'Livraison et jour même', 'Équipe et règles']);
+    expect(host(fixture).querySelector('[data-opening-tab]')).toBeNull();
+    expect(host(fixture).querySelector<HTMLElement>('[data-grid-tab]')?.hidden).toBe(false);
+  });
+
+  it('avec le seul droit de l’ouverture, pas d’onglet de la livraison', async () => {
+    const fixture = await mount(fakes(), ['lfc_order_opening:read']);
+    expect(tabs(fixture)).toEqual(['Grille', 'Ouverture', 'Équipe et règles']);
   });
 
   it('sans le droit des sites, le tableau par point ne garde que ⑧, sans choix du point', async () => {
     const fixture = await mount(
       fakes(),
       EVERYTHING.filter((permission) => !permission.startsWith('lfc_site_settings')),
+      'livraison',
     );
     const points = host(fixture).querySelector('[data-ordering-points]');
 
@@ -403,6 +462,7 @@ describe('OrderingGridPage — chaque bloc sous son droit', () => {
     const fixture = await mount(
       fakes(),
       EVERYTHING.filter((permission) => !permission.startsWith('lfc_order_settings')),
+      'livraison',
     );
     const points = host(fixture).querySelector('[data-ordering-points]');
 
@@ -414,13 +474,10 @@ describe('OrderingGridPage — chaque bloc sous son droit', () => {
 describe('OrderingGridPage — les interrupteurs', () => {
   it('un geste appelle la route existante, puis la grille se recalcule', async () => {
     const f = fakes();
-    const fixture = await mount(f);
+    const fixture = await mount(f, EVERYTHING, 'livraison');
     expect(cellText(fixture, 'scheduled_delivery:particular_online')).toContain('ouvert');
 
-    host(fixture).querySelector<HTMLInputElement>('[data-delivery-b2c] input')?.click();
-    fixture.detectChanges();
-    host(fixture).querySelector<HTMLButtonElement>('[data-delivery-audiences-save]')?.click();
-    await settle(fixture);
+    await toggleDelivery(fixture);
 
     expect(f.delivery.writes).toEqual([{ openToB2c: false }]);
     expect(cellText(fixture, 'scheduled_delivery:particular_online')).toContain('fermé');
@@ -429,12 +486,9 @@ describe('OrderingGridPage — les interrupteurs', () => {
   it('🔴 un refus du serveur se dit, et la grille ne change pas', async () => {
     const f = fakes();
     f.delivery.refusal = { status: 409, error: { message: 'Refusé par le serveur.' } };
-    const fixture = await mount(f);
+    const fixture = await mount(f, EVERYTHING, 'livraison');
 
-    host(fixture).querySelector<HTMLInputElement>('[data-delivery-b2c] input')?.click();
-    fixture.detectChanges();
-    host(fixture).querySelector<HTMLButtonElement>('[data-delivery-audiences-save]')?.click();
-    await settle(fixture);
+    await toggleDelivery(fixture);
 
     expect(f.delivery.writes).toEqual([{ openToB2c: false }]);
     expect(
@@ -446,7 +500,7 @@ describe('OrderingGridPage — les interrupteurs', () => {
 
   it('⑧ se pose par la route du comptoir, avec le suivi lu, puis la case du comptoir le dit', async () => {
     const f = fakes();
-    const fixture = await mount(f);
+    const fixture = await mount(f, EVERYTHING, 'livraison');
     expect(cellText(fixture, 'today_shelf:pro_counter')).not.toContain('⑧');
 
     host(fixture)
@@ -462,7 +516,7 @@ describe('OrderingGridPage — les interrupteurs', () => {
 
   it('⑧ en ligne se pose seul, sans toucher à celui de l’équipe', async () => {
     const f = fakes();
-    const fixture = await mount(f);
+    const fixture = await mount(f, EVERYTHING, 'livraison');
 
     host(fixture)
       .querySelector<HTMLInputElement>('[data-public-online-without-stock="centre"] input')
@@ -483,7 +537,7 @@ describe('OrderingGridPage — les interrupteurs', () => {
   });
 
   it('⑤ reste en lecture, avec un lien vers la page du site', async () => {
-    const fixture = await mount(fakes());
+    const fixture = await mount(fakes(), EVERYTHING, 'livraison');
     const points = host(fixture).querySelector('[data-ordering-points]');
 
     expect(points?.querySelector('[data-pickup-b2c="atelier"]')?.textContent).toContain('fermé');
@@ -493,16 +547,73 @@ describe('OrderingGridPage — les interrupteurs', () => {
 
   it('le jour même relu après un enregistrement recalcule la grille', async () => {
     const f = fakes();
-    const fixture = await mount(f);
+    const fixture = await mount(f, EVERYTHING, 'livraison');
     expect(cellText(fixture, 'today_made:particular_online')).toContain('sous condition');
 
-    host(fixture).querySelector<HTMLInputElement>('[data-same-day-public] input')?.click();
-    fixture.detectChanges();
-    host(fixture).querySelector<HTMLButtonElement>('[data-same-day-circuit-save]')?.click();
+    const view = { ...(await f.sameDay.read()), sameDayPublicAllowed: false };
+    vi.spyOn(TestBed.inject(FoldPanelHostService), 'open').mockReturnValue({
+      closed: Promise.resolve(view),
+    } as ReturnType<FoldPanelHostService['open']>);
+    host(fixture).querySelector<HTMLButtonElement>('[data-edit-same-day]')?.click();
     await settle(fixture);
 
-    expect(f.sameDay.writes).toEqual([{ sameDayPublicAllowed: false }]);
     expect(cellText(fixture, 'today_made:particular_online')).toContain('fermé');
+  });
+});
+
+describe('OrderingGridPage — l’ouverture', () => {
+  const PAUL: OrderOpeningExemptionView = {
+    id: 'ex_1',
+    kind: 'company',
+    companyId: 'c1',
+    label: 'Chez Paul',
+    grantedAt: '2026-10-26T08:00:00.000Z',
+    grantedBy: 'Colette Martin',
+  };
+
+  it('ne dit rien en tête quand tout est ouvert', async () => {
+    const fixture = await mount(fakes(), EVERYTHING, 'ouverture');
+    expect(host(fixture).querySelector('[data-closure-notice]')).toBeNull();
+  });
+
+  it('dit à qui la boutique est fermée, et compte les exemptions relues', async () => {
+    const f = fakes();
+    f.opening.current = { ...OPENING, ordersOpenToB2b: false };
+    const fixture = await mount(f, EVERYTHING, 'ouverture');
+    const notice = (): string =>
+      host(fixture).querySelector('[data-closure-notice]')?.textContent ?? '';
+    expect(notice()).toContain('La boutique est fermée aux pros');
+    expect(notice()).toContain('Aucune exemption active');
+
+    f.exemptions.current = [PAUL];
+    await fixture.componentInstance['reloadExemptions']();
+    await settle(fixture);
+
+    expect(notice()).toContain('1 exemption active');
+    expect(host(fixture).querySelector('[data-exemption="ex_1"]')).not.toBeNull();
+  });
+
+  it('🔴 exemptions non lues : ne prétend pas qu’il n’y en a aucune', async () => {
+    const f = fakes();
+    f.opening.current = { ...OPENING, ordersOpenToB2b: false };
+    f.exemptions.current = new Error('panne');
+    const fixture = await mount(f, EVERYTHING, 'ouverture');
+
+    expect(host(fixture).querySelector('[data-unread]')?.textContent).toContain('les exemptions');
+    expect(host(fixture).querySelector('[data-closure-notice]')).toBeNull();
+    expect(host(fixture).textContent).not.toContain('Aucune exemption');
+  });
+
+  it('un échec de relecture garde la liste affichée', async () => {
+    const f = fakes();
+    f.exemptions.current = [PAUL];
+    const fixture = await mount(f, EVERYTHING, 'ouverture');
+
+    f.exemptions.current = new Error('panne');
+    await fixture.componentInstance['reloadExemptions']();
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('[data-exemption="ex_1"]')).not.toBeNull();
   });
 });
 
@@ -551,6 +662,18 @@ describe('OrderingGridPage — voir pour un client', () => {
     expect(host(fixture).querySelector('[data-ordering-grid]')?.textContent).toContain(
       'pour Marie D.',
     );
+  });
+
+  it('le client choisi survit au changement d’onglet', async () => {
+    const fixture = await mount(fakes(), WITH_COMPANIES);
+    await clientCard(fixture)['pickParticular'](MARIE);
+    await settle(fixture);
+
+    await openTab(fixture, 'Équipe et règles');
+    await openTab(fixture, 'Grille');
+
+    expect(host(fixture).querySelector('[data-client-name]')?.textContent).toContain('Marie D.');
+    expect(cellText(fixture, 'scheduled_pickup:pro_online')).toBe('—');
   });
 
   it('l’effacer rend la grille de principe', async () => {

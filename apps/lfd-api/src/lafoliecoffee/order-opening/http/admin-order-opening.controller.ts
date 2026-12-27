@@ -13,7 +13,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * Réglage **staff** de l'ouverture du e-commerce (« Réglages › Commandes ›
- * Ouverture du e-commerce »). Sous sa propre ressource, `lfc_order_opening`,
+ * Qui commande », onglet « Ouverture »). Sous sa propre ressource, `lfc_order_opening`,
  * depuis le 2026-10-13 (Hugo, Q5 de
  * `documentation/commandes/passation/plan-reglages-commandes.md`) : c'est
  * l'interrupteur qui ferme toute prise de commande d'une clientèle, il ne se

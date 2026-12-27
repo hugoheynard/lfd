@@ -130,14 +130,11 @@ export const reglagesRoutes: Routes = [
             (m) => m.OrderingGridPage,
           ),
       },
+      // L'ouverture et ses exemptions sont un onglet de « Qui commande » ;
+      // l'ancienne adresse y mène.
       {
         path: 'commandes/ouverture',
-        canActivate: [permissionGuard('lfc_order_opening:read')],
-        title: 'Ouverture du e-commerce — LFC B2B admin',
-        loadComponent: () =>
-          import('./commandes/order-opening-page/order-opening-page').then(
-            (m) => m.OrderOpeningPage,
-          ),
+        redirectTo: '/reglages/commandes/qui-commande?onglet=ouverture',
       },
       {
         // Deux droits l'ouvrent : la surtaxe a le sien, et la page ne montre que ce qu'il couvre.
@@ -151,7 +148,10 @@ export const reglagesRoutes: Routes = [
       },
       // Le jour même se règle dans « Qui commande », son seul endroit
       // (`qui-commande.md`, § 3) ; l'ancienne adresse y mène.
-      { path: 'commandes/jour-meme', redirectTo: '/reglages/commandes/qui-commande' },
+      {
+        path: 'commandes/jour-meme',
+        redirectTo: '/reglages/commandes/qui-commande?onglet=livraison',
+      },
       {
         // Où le contrôle qualité se rend (Hugo, 2026-10-26,
         // `le-controle-qualite.md` D10) : même droit que les voisins.

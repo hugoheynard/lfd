@@ -123,7 +123,7 @@ export const b2bRoutes: Routes = [
           {
             path: 'ouverture-boutique',
             pathMatch: 'full',
-            redirectTo: '/reglages/commandes/ouverture',
+            redirectTo: '/reglages/commandes/qui-commande?onglet=ouverture',
           },
           {
             path: 'commandes',

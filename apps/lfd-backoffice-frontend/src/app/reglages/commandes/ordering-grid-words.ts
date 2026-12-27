@@ -11,7 +11,7 @@ import type {
   SameDayDoor,
 } from '@lfd/backoffice-contracts';
 
-import { frenchDay } from './order-opening-page/opening-rule';
+import { frenchDay } from './opening-rule';
 
 /**
  * **La grille « Qui commande », en mots** — ce que l'écran dit des cases que

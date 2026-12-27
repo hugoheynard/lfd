@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { type DeliveryAvailabilityView, type OrderOpeningView } from '@lfd/contracts';
 import {
   orderingGridOf,
@@ -13,20 +21,26 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldLoadingStateComponent,
+  FoldNavLayoutComponent,
   FoldPageLayoutComponent,
-  FoldPageSectionComponent,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
   FoldViewToggleComponent,
+  type FoldTabItem,
   type FoldViewToggleOption,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { DeliveryAudiencesCard } from '../../../b2b/reglages/delivery-audiences-card/delivery-audiences-card';
 import { DeliveryAvailabilityService } from '../../../b2b/reglages/delivery-availability.service';
+import { NotifyService } from '../../../notify.service';
 import { parisToday } from '../../../shared/paris-today';
 import { CounterSettingsService } from '../../comptoir/counter-settings.service';
 import { SitesService } from '../../sites/sites.service';
+import { closureNotice, type ClosureNotice } from '../closure-notice';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { OrderOpeningAudiencesCard } from '../order-opening-audiences-card/order-opening-audiences-card';
+import { OrderOpeningExemptionsCard } from '../order-opening-exemptions-card/order-opening-exemptions-card';
 import { OrderOpeningExemptionsService } from '../order-opening-exemptions.service';
 import { OrderOpeningService } from '../order-opening.service';
 import {
@@ -44,6 +58,15 @@ type LoadState = 'loading' | 'ready';
 /** La valeur du choix « Tous les points ». */
 const ALL_POINTS = 'all';
 
+type OrderingTab = 'grid' | 'opening' | 'delivery' | 'team';
+
+/** Le paramètre `onglet` de l'adresse : l'ancienne page de l'ouverture y mène. */
+const TAB_PARAMS: Readonly<Record<string, OrderingTab>> = {
+  ouverture: 'opening',
+  livraison: 'delivery',
+  equipe: 'team',
+};
+
 /**
  * **Qui commande, et comment** — Réglages › Commandes
  * (`documentation/commandes/passation/qui-commande.md`).
@@ -55,9 +78,11 @@ const ALL_POINTS = 'all';
  *
  * - Un réglage non lu — droit absent ou échec — entre à `null` : ses cases
  *   disent « non lu », jamais « fermé » (le vide qui ment).
- * - Chaque bloc ne s'affiche qu'à qui a son droit de lecture, et ne se règle
- *   qu'à qui a l'écriture (chaque carte le lit elle-même).
- * - Les interrupteurs simples (① ② ④ ⑥ ⑦ ⑧) n'existent plus qu'ici (§ 3.4) ;
+ * - Quatre onglets (décidé par Hugo le 2026-12-26) : la grille, l'ouverture
+ *   avec ses exemptions, la livraison et le jour même, l'équipe et les règles.
+ *   Un onglet ou un bloc ne s'affiche qu'à qui a son droit de lecture, et ne se
+ *   règle qu'à qui a l'écriture.
+ * - Les réglages ① ② ③ ④ ⑥ ⑦ ⑧ n'existent qu'ici (§ 3) ;
  *   après un envoi accepté, la carte relit son réglage et le rend, et la
  *   grille se recalcule. Un refus reste dans la carte et ne change rien.
  */
@@ -69,10 +94,13 @@ const ALL_POINTS = 'all';
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldLoadingStateComponent,
+    FoldNavLayoutComponent,
     FoldPageLayoutComponent,
-    FoldPageSectionComponent,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
     FoldViewToggleComponent,
     OrderOpeningAudiencesCard,
+    OrderOpeningExemptionsCard,
     OrderingClientCard,
     OrderingCodeRulesCard,
     OrderingGridCard,
@@ -81,6 +109,7 @@ const ALL_POINTS = 'all';
     SameDayCircuitCard,
   ],
   templateUrl: './ordering-grid-page.html',
+  styleUrl: './ordering-grid-page.scss',
 })
 export class OrderingGridPage {
   private readonly permissions = inject(PermissionsStore);
@@ -90,9 +119,16 @@ export class OrderingGridPage {
   private readonly sameDayApi = inject(OrderCutoffSettingsService);
   private readonly sitesApi = inject(SitesService);
   private readonly counterApi = inject(CounterSettingsService);
+  private readonly notify = inject(NotifyService);
+
+  /** Le paramètre `onglet` de l'adresse. */
+  readonly onglet = input<string>();
 
   protected readonly canReadOpening = computed(() =>
     this.permissions.can('lfc_order_opening:read'),
+  );
+  protected readonly canWriteOpening = computed(() =>
+    this.permissions.can('lfc_order_opening:write'),
   );
   protected readonly canReadSettings = computed(() =>
     this.permissions.can('lfc_order_settings:read'),
@@ -104,6 +140,21 @@ export class OrderingGridPage {
   protected readonly canReadRoles = computed(() => this.permissions.can('staff_access:read'));
   /** « Voir pour un client » : sous le droit de la fiche client, comme sa route. */
   protected readonly canReadCompanies = computed(() => this.permissions.can('b2b_companies:read'));
+
+  /** Les onglets dont on lit au moins un bloc ; la grille et les règles se lisent toujours. */
+  protected readonly tabs = computed<readonly FoldTabItem<OrderingTab>[]>(() => [
+    { key: 'grid', label: 'Grille' },
+    ...(this.canReadOpening() ? [{ key: 'opening' as const, label: 'Ouverture' }] : []),
+    ...(this.canReadDelivery() || this.canReadSettings() || this.canReadSites()
+      ? [{ key: 'delivery' as const, label: 'Livraison et jour même' }]
+      : []),
+    { key: 'team', label: 'Équipe et règles' },
+  ]);
+  /** L'onglet demandé par l'adresse, s'il est permis ; sinon la grille. */
+  protected readonly tab = linkedSignal<OrderingTab>(() => {
+    const asked = TAB_PARAMS[this.onglet() ?? ''];
+    return this.tabs().find(({ key }) => key === asked)?.key ?? 'grid';
+  });
 
   /** Le jour à Paris : un premier jour commandable passé ne restreint plus rien. */
   protected readonly today = signal(parisToday());
@@ -169,6 +220,18 @@ export class OrderingGridPage {
     return chosen === null ? where : `${where}, pour ${chosen.label}`;
   });
 
+  /**
+   * À qui la boutique est fermée ; `null` quand tout est ouvert. Sans la liste
+   * des exemptions, rien ne se dit : l'encadré les compte.
+   */
+  protected readonly notice = computed<ClosureNotice | null>(() => {
+    const opening = this.opening();
+    const exemptions = this.exemptions();
+    return opening === null || exemptions === null
+      ? null
+      : closureNotice(opening, exemptions.length);
+  });
+
   /** Les réglages qu'on a le droit de lire, et qui n'ont pas pu l'être. */
   protected readonly unread = computed<readonly string[]>(() => {
     if (this.state() !== 'ready') {
@@ -199,6 +262,18 @@ export class OrderingGridPage {
       this.read(this.canReadSettings(), () => this.counterApi.read(), this.counter),
     ]);
     this.state.set('ready');
+  }
+
+  /** Après un ajout ou un retrait. Le geste a abouti : un échec de relecture garde l'ancienne liste. */
+  protected async reloadExemptions(): Promise<void> {
+    try {
+      this.exemptions.set(await this.exemptionsApi.list());
+    } catch (error) {
+      this.notify.error(
+        error,
+        'La liste des exemptions n’a pas pu être relue : rechargez la page.',
+      );
+    }
   }
 
   protected choosePoint(value: string): void {

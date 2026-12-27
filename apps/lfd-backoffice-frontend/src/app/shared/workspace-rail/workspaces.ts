@@ -404,14 +404,6 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     ],
   },
   {
-    key: 'commandes-ouverture',
-    label: 'Ouverture du e-commerce',
-    link: '/reglages/commandes/ouverture',
-    icon: 'store',
-    section: 'Commandes',
-    needs: 'lfc_order_opening:read',
-  },
-  {
     key: 'commandes-heure-limite',
     label: 'Heure limite et rattrapage',
     link: '/reglages/commandes/heure-limite',

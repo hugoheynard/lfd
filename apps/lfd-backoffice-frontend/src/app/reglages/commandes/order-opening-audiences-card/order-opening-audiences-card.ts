@@ -7,7 +7,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { CustomerAudience, OrderOpeningView } from '@lfd/contracts';
 import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
 import type { OrderOpeningPatch } from '@lfd/contracts';
@@ -17,21 +16,23 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-  FoldDateComponent,
   FoldElementTitleComponent,
   FoldInlineConfirmComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { OrderOpeningService } from '../order-opening.service';
 import {
   AUDIENCE_TITLES,
-  firstDayEffect,
+  frenchDay,
   OPENING_BADGES,
   openingRule,
   type OpeningRule,
-} from '../order-opening-page/opening-rule';
+} from '../opening-rule';
 import { PublicOperationChoice } from '../public-operation-choice/public-operation-choice';
+import { SettingRow } from '../setting-row/setting-row';
+import { FirstDayDialog, type FirstDayDialogData } from './first-day-dialog/first-day-dialog';
 
 /** Ce que la confirmation annonce de chaque bascule, par clientèle. */
 const EFFECTS: Readonly<
@@ -49,10 +50,6 @@ const EFFECTS: Readonly<
   },
 };
 
-/** Ce que dit le champ date, sous chaque clientèle (commandes/passation/ouverture-de-la-boutique.md). */
-export const FIRST_DAY_HINT =
-  'Les commandes client pour une journée antérieure sont refusées, sauf exemption ; l’équipe n’y est pas soumise.';
-
 /** Une ligne de la carte : une clientèle, son état servi, et ce que la bascule ferait. */
 interface AudienceRow {
   readonly audience: CustomerAudience;
@@ -64,16 +61,15 @@ interface AudienceRow {
 }
 
 /**
- * **① ② — la boutique ouverte, et à partir de quel jour, par clientèle**.
- * Les interrupteurs de l'ouverture n'existent plus qu'ici, posés sur « Qui
- * commande » (`documentation/commandes/passation/qui-commande.md`,
- * § 3.4) ; la page Ouverture garde les exemptions (③) et dit l'état.
+ * **① ② — la boutique ouverte, et à partir de quel jour, par clientèle** : une
+ * carte par clientèle, dans l'onglet « Ouverture » de « Qui commande », leur
+ * seul endroit (`documentation/commandes/passation/qui-commande.md`, § 3).
  *
- * Sous `lfc_order_opening` : la lecture montre, l'écriture bascule. Chaque
- * geste passe par une confirmation qui dit son effet — un clic de travers
- * fermerait la boutique à toute une clientèle. Après un envoi accepté, la
- * carte relit le réglage et le rend (`changed`) : la page le tient, la grille
- * se recalcule. Un refus reste dans la carte et ne change rien.
+ * Sous `lfc_order_opening` : la lecture montre, l'écriture bascule. Fermer ou
+ * rouvrir passe par une confirmation qui dit son effet — un clic de travers
+ * fermerait la boutique à toute une clientèle ; la date se pose dans son
+ * dialogue. Après un envoi accepté, le réglage relu remonte (`changed`) : la
+ * page le tient, la grille se recalcule. Un refus ne change rien.
  */
 @Component({
   selector: 'app-order-opening-audiences-card',
@@ -83,11 +79,10 @@ interface AudienceRow {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
-    FoldDateComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
     PublicOperationChoice,
-    RouterLink,
+    SettingRow,
   ],
   templateUrl: './order-opening-audiences-card.html',
   styleUrl: './order-opening-audiences-card.scss',
@@ -95,6 +90,7 @@ interface AudienceRow {
 export class OrderOpeningAudiencesCard {
   private readonly service = inject(OrderOpeningService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly panelHost = inject(FoldPanelHostService);
 
   /** Le réglage tel que le serveur le tient. */
   readonly settings = input.required<OrderOpeningView>();
@@ -107,15 +103,12 @@ export class OrderOpeningAudiencesCard {
 
   /** `PATCH /admin/order-opening` exige `lfc_order_opening:write`. */
   protected readonly canWrite = computed(() => this.permissions.can('lfc_order_opening:write'));
-  protected readonly firstDayHint = FIRST_DAY_HINT;
   protected readonly badges = OPENING_BADGES;
 
   /** La clientèle dont l'envoi est en vol ; `null` au repos. */
   protected readonly pending = signal<CustomerAudience | null>(null);
   /** Le dernier refus, en clair ; `null` quand le dernier envoi a abouti. */
   protected readonly failure = signal<string | null>(null);
-  /** La date en cours de saisie, par clientèle ; absente = celle servie. */
-  protected readonly drafts = signal<Readonly<Partial<Record<CustomerAudience, string>>>>({});
 
   protected readonly rows = computed<readonly AudienceRow[]>(() => {
     const view = this.settings();
@@ -145,67 +138,42 @@ export class OrderOpeningAudiencesCard {
     return row.open ? EFFECTS[row.audience].close : EFFECTS[row.audience].open;
   }
 
-  /** Ce que la confirmation de la date annonce : poser la saisie, ou vider (`null`). */
-  protected dayEffect(row: AudienceRow, day: string | null): string {
-    return firstDayEffect(row.audience, day, this.today());
+  protected firstDayLabel(row: AudienceRow): string {
+    return row.firstDay === null ? 'Aucune date' : frenchDay(row.firstDay);
   }
 
-  /** La valeur du champ : la saisie en cours, sinon la date servie (vide = aucune). */
-  protected draftOf(row: AudienceRow): string {
-    return this.drafts()[row.audience] ?? row.firstDay ?? '';
+  /** Pose ou retire le premier jour servi d'une clientèle, dans son dialogue. */
+  protected editFirstDay(row: AudienceRow): void {
+    const data: FirstDayDialogData = {
+      audience: row.audience,
+      firstDay: row.firstDay,
+      today: this.today(),
+    };
+    void this.panelHost
+      .open<FirstDayDialogData, OrderOpeningView>(FirstDayDialog, { data })
+      .closed.then((view) => {
+        if (view !== undefined) {
+          this.changed.emit(view);
+        }
+      });
   }
 
-  protected setDraft(row: AudienceRow, value: string): void {
-    this.drafts.update((drafts) => ({ ...drafts, [row.audience]: value }));
-  }
-
-  /** Une saisie complète et différente de la date servie. */
-  protected canSaveDay(row: AudienceRow): boolean {
-    const draft = this.draftOf(row);
-    return draft !== '' && draft !== row.firstDay;
-  }
-
-  /** Pose (ou vide, `null`) le premier jour commandable d'une clientèle. */
-  protected async saveFirstDay(row: AudienceRow, day: string | null): Promise<void> {
-    const patch: OrderOpeningPatch =
-      row.audience === 'b2b' ? { firstServiceDayB2b: day } : { firstServiceDayB2c: day };
-    if (await this.send(row.audience, patch)) {
-      this.drafts.update((drafts) =>
-        Object.fromEntries(
-          Object.entries(drafts).filter(([audience]) => audience !== row.audience),
-        ),
-      );
-    }
-  }
-
-  /** Bascule une clientèle. */
+  /** Bascule une clientèle, relit et rend le réglage ; un refus se dit sous les cartes. */
   protected async toggle(row: AudienceRow): Promise<void> {
+    if (this.pending() !== null) {
+      return;
+    }
     const patch: OrderOpeningPatch =
       row.audience === 'b2b' ? { ordersOpenToB2b: !row.open } : { ordersOpenToB2c: !row.open };
-    await this.send(row.audience, patch);
-  }
-
-  /** Ne montre aux particuliers qu'une opération, ou de nouveau tout le catalogue (`null`). */
-  protected async choosePublicOperation(key: string | null): Promise<void> {
-    await this.send('b2c', { b2cOperationKey: key });
-  }
-
-  /** Envoie, relit et rend le réglage ; `false` sur refus, la raison dite. */
-  private async send(audience: CustomerAudience, patch: OrderOpeningPatch): Promise<boolean> {
-    if (this.pending() !== null) {
-      return false;
-    }
-    this.pending.set(audience);
+    this.pending.set(row.audience);
     this.failure.set(null);
     try {
       await this.service.update(patch);
       this.changed.emit(await this.service.read());
-      return true;
     } catch (error) {
       this.failure.set(
         httpErrorMessage(error, "L'ouverture de la boutique n'a pas pu être enregistrée."),
       );
-      return false;
     } finally {
       this.pending.set(null);
     }
