@@ -874,6 +874,8 @@ export interface ClientCopy {
     readonly totalPretax: string;
     /** Sous ce total : où sont la TVA et le TTC. */
     readonly pretaxNote: string;
+    /** La même mention, pour une commande facturée à part. */
+    readonly pretaxNoteSeparate: string;
     /**
      * La ligne du coursier quand le devis dit la livraison offerte
      * (`freeDelivery.status === 'offered'`) : SANS montant (Hugo, 2026-11-05).
@@ -938,6 +940,8 @@ export interface ClientCopy {
     readonly payHintDelivery: string;
     readonly payHintAccountPickup: string;
     readonly payHintAccountDelivery: string;
+    /** La case « facturer à part » est cochée : elle ne vaut qu'au compte. */
+    readonly payHintSeparateInvoice: string;
     /**
      * Sous le bouton, quand le mode est choisi mais pas le créneau (un choix
      * posé avant le 2026-10-14) : pas de commande sans créneau, et la phrase
@@ -1039,6 +1043,9 @@ export interface ClientCopy {
     readonly externalOrderNumberOptional: string;
     /** Sous le champ et le bouton : la référence dépasse la borne. */
     readonly externalOrderNumberTooLong: string;
+    /** La case qui demande une facture pour cette commande seule, et son aide. */
+    readonly separateInvoice: string;
+    readonly separateInvoiceHint: string;
     /**
      * Le mot du client sur sa commande, au panier, facultatif : l'équipe le
      * lit sur la commande et la feuille de tournée.

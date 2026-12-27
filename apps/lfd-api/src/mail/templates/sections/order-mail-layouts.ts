@@ -85,6 +85,7 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
             totalPretax: "Commande au compte : le total HT",
             recapTaxLater: "Commande au compte : la TVA plus tard",
             recapTaxLaterValue: "Commande au compte : ce qu'on lit en face",
+            recapTaxOnOwnInvoice: "Commande facturée à part : ce qu'on lit en face",
           }),
         ],
       },

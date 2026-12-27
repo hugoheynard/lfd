@@ -655,6 +655,11 @@ export class Order {
     }
   }
 
+  /** Elle fera sa propre facture à la clôture de son payeur. */
+  get isInvoicedSeparately(): boolean {
+    return this.separateInvoiceMark?.kind === "own";
+  }
+
   private shareSeparateInvoice(originMark: string | null): void {
     this.separateInvoiceMark = originMark === null ? null : { kind: "with", orderId: originMark };
   }

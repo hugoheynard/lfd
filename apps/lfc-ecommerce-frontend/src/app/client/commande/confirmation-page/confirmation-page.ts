@@ -231,6 +231,12 @@ export class ConfirmationPage {
    */
   protected readonly onAccount = computed(() => this.order()?.onAccount === true);
 
+  /** La mention sous le HT : sa propre facture seulement si le serveur l'a écrit. */
+  protected readonly pretaxNote = computed(() => {
+    const c = this.t().cart;
+    return this.order()?.separateInvoice === true ? c.pretaxNoteSeparate : c.pretaxNote;
+  });
+
   /** Une commande interne d'un de nos restaurants : aucun montant à régler. */
   protected readonly inHouse = computed(() => this.order()?.inHouse === true);
 

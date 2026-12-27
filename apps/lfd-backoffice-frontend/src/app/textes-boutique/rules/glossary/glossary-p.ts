@@ -116,6 +116,7 @@ export const GLOSSARY_P: Readonly<Record<string, string>> = {
   prefSaveFailed: 'Préférence non enregistrée',
   preferences: 'Préférences',
   pretaxNote: 'Mention HT — note',
+  pretaxNoteSeparate: 'Mention HT — note, commande facturée à part',
   priceHt: 'Prix HT',
   priceStruck: 'Prix barré — ancien et nouveau, lecteur d’écran',
   priceTtc: 'Prix TTC',
@@ -160,6 +161,7 @@ export const GLOSSARY_P: Readonly<Record<string, string>> = {
   payHintDelivery: 'Comment on règle — livraison',
   payHintAccountPickup: 'Comment on règle — au compte, retrait',
   payHintAccountDelivery: 'Comment on règle — au compte, livraison',
+  payHintSeparateInvoice: 'Comment on règle — facture à part cochée',
   pickupSingle: 'Porte du retrait — une seule maison',
   previousMonth: 'Calendrier — mois précédent',
 };

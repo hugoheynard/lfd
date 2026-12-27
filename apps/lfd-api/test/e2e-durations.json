@@ -832,6 +832,7 @@
   "test/sales-export-refunds.e2e-spec.ts": 11055,
   "test/sales-export-route.e2e-spec.ts": 12286,
   "test/schema.e2e-spec.ts": 3674,
+  "test/separate-invoice-choice.e2e-spec.ts": 36994,
   "test/separate-invoice.e2e-spec.ts": 26805,
   "test/served-company-status.e2e-spec.ts": 5427,
   "test/shelf-delivery-departure.e2e-spec.ts": 4000,

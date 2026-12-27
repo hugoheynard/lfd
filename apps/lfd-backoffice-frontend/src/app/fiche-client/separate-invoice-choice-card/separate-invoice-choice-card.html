@@ -1,0 +1,69 @@
+<fold-card data-separate-invoice-choice-card>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    icon="receipt"
+    title="Facture à part"
+    subtitle="Permet au client de demander, au panier, une facture séparée pour une commande au compte."
+  />
+
+  <div class="body">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-separate-invoice-choice-refusal>{{
+        message
+      }}</fold-callout>
+    }
+
+    @if (view(); as v) {
+      @if (v.payer; as payer) {
+        <p class="line" data-separate-invoice-choice-payer>
+          {{ payer.name }} paie les factures de ce client. Le choix s'ouvre sur
+          <a
+            [routerLink]="['/comptes-clients', payer.companyId, 'informations']"
+            [queryParams]="billingTab"
+            >la fiche de {{ payer.name }}</a
+          >.
+        </p>
+        @if (v.enabled) {
+          <p class="line" data-separate-invoice-choice-state>
+            Un réglage est resté ouvert ici. Il est sans effet tant que {{ payer.name }} paie.
+          </p>
+        }
+      } @else {
+        <p class="line" data-separate-invoice-choice-state>
+          @if (v.enabled) {
+            <strong>Ouvert</strong>, y compris pour les sites dont ce client paie les factures.
+          } @else {
+            <strong>Fermé</strong> : seule l'équipe peut mettre une commande à part.
+          }
+        </p>
+      }
+
+      @if (canChange()) {
+        <div class="actions">
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            [loading]="saving()"
+            [disabled]="saving()"
+            (click)="toggle()"
+            data-separate-invoice-choice-toggle
+          >
+            {{ v.enabled ? 'Fermer ce choix' : 'Ouvrir ce choix' }}
+          </button>
+        </div>
+      }
+
+      @if (recordedLine(); as line) {
+        <p class="recorded" data-separate-invoice-choice-recorded>{{ line }}</p>
+      }
+    } @else if (state() === 'error') {
+      <fold-empty-state tone="alert" title="Impossible de lire le réglage de la facture à part">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else {
+      <fold-loading message="Lecture du réglage de la facture à part…" />
+    }
+  </div>
+</fold-card>

@@ -284,6 +284,10 @@ import {
   EXTERNAL_ORDER_NUMBER_CONTROLLERS,
   EXTERNAL_ORDER_NUMBER_PROVIDERS,
 } from "./external-order-number.providers.js";
+import {
+  SEPARATE_INVOICE_CHOICE_CONTROLLERS,
+  SEPARATE_INVOICE_CHOICE_PROVIDERS,
+} from "./separate-invoice-choice.providers.js";
 import { AdminCompanyChorusServiceController } from "./http/admin-company-chorus-service.controller.js";
 import { RecordChorusServiceHandler } from "./application/commands/record-chorus-service.handler.js";
 import { ChorusServiceRepository } from "./domain/ports/chorus-service.repository.js";
@@ -441,9 +445,11 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CompanySitesMenuController,
     AdminCompanySitesMenuController,
     ...EXTERNAL_ORDER_NUMBER_CONTROLLERS,
+    ...SEPARATE_INVOICE_CHOICE_CONTROLLERS,
   ],
   providers: [
     ...EXTERNAL_ORDER_NUMBER_PROVIDERS,
+    ...SEPARATE_INVOICE_CHOICE_PROVIDERS,
     CompaniesVersionSource,
     PruneCompanyChangesHandler,
     { provide: CompanyChangeVersionReader, useClass: PrismaCompanyChangeVersionReader },

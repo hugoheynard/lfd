@@ -37,6 +37,7 @@ export const ORDER_MAILS_EN: OrderMailsCopy = {
     totalPretax: "Charged to your account, excl. VAT",
     recapTaxLater: "VAT and total incl. VAT",
     recapTaxLaterValue: "on the monthly invoice",
+    recapTaxOnOwnInvoice: "on its own invoice",
     qrTitle: "Your pickup code",
     qrLine: "Show this code at the counter. The team's scan is what records the handover.",
     cta: "View my order",

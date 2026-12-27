@@ -32,6 +32,10 @@ import { HeldOrderPayment } from './held-order-payment.service';
 import { ClientBudgetCommitment } from './cart/budget-commitment.service';
 import { OrderNote } from './cart/order-note.service';
 import { ClientExternalOrderNumber } from './cart/external-order-number.service';
+import {
+  ClientSeparateInvoice,
+  SEPARATE_INVOICE_NOT_ACCEPTED,
+} from './cart/separate-invoice.service';
 import { CartGift, type CartGiftLine, type ExpectedGiftFields } from './cart/cart-gift.service';
 import { ClientCart } from './cart/client-cart.service';
 import { SalesTermsConsent } from './cart/sales-terms-consent.service';
@@ -155,6 +159,11 @@ export interface PlacedOrder {
    * passation : rappelée à la confirmation. Absente sans référence.
    */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande aura sa propre facture : ce que le SERVEUR rend, jamais la case
+   * du panier, qu'un rejeu peut contredire. Absente : la facture habituelle.
+   */
+  readonly separateInvoice?: true;
 }
 
 /**
@@ -365,6 +374,7 @@ export class ClientOrders {
   private readonly voucher = inject(VoucherChoice);
   private readonly commitment = inject(ClientBudgetCommitment);
   private readonly reference = inject(ClientExternalOrderNumber);
+  private readonly separateInvoice = inject(ClientSeparateInvoice);
   private readonly note = inject(OrderNote);
   /** La case des CGV du panier : sa version part avec la commande, son refus la renouvelle. */
   private readonly salesTerms = inject(SalesTermsConsent);
@@ -517,9 +527,12 @@ export class ClientOrders {
     // La référence de commande du client, capturée au clic comme l'engagement :
     // vide pour une société qui n'en donne pas.
     const reference = this.reference.payloadFor(workspace);
+    // La facture à part, capturée de même : seulement avec le règlement au compte.
+    const separate = this.separateInvoice.payloadFor(workspace, settlement);
     const placed = await this.send(service, lines, settlement, workspace, voucherId, seen, {
       ...commitment,
       ...reference,
+      ...separate,
       ...expectedGift,
     });
     if (placed === null) {
@@ -553,9 +566,11 @@ export class ClientOrders {
       inHouse: placed.settlement === 'in_house',
       ...shownCommitmentOf(commitment.budgetCommitment),
       ...reference,
+      ...(placed.separateInvoice === true ? { separateInvoice: true as const } : {}),
     };
     this.commitment.forget(workspace);
     this.reference.forget(workspace);
+    this.separateInvoice.forget(workspace);
     this.note.forget();
     this.intent.set(payment === null ? null : { orderId: placed.id, payment });
     // La tentative est close : la commande suivante en ouvrira une autre. Gardée
@@ -870,6 +885,7 @@ export class ClientOrders {
     extras: {
       readonly budgetCommitment?: BudgetCommitmentView;
       readonly externalOrderNumber?: string;
+      readonly separateInvoice?: true;
     } & ExpectedGiftFields,
   ): Promise<PlacedOrderResponse | null> {
     if (!this.auth.isAuthenticated()) {
@@ -895,8 +911,8 @@ export class ClientOrders {
       ...(voucherId === null ? {} : { voucherId }),
       // Le TTC du devis affiché : la passation refuse un autre total (T3).
       expectedTotalCents: seen.totalCents,
-      // L'engagement d'un organisme public, et la référence de commande d'une
-      // société qui en donne ; omis sinon.
+      // L'engagement d'un organisme public, la référence de commande d'une
+      // société qui en donne, la facture à part demandée ; omis sinon.
       ...extras,
     };
     try {
@@ -934,6 +950,11 @@ export class ClientOrders {
       // `NotifyService.error` filtre déjà l'enveloppe : le message du serveur
       // quand il est sûr, ce repli sinon. Jamais un détail interne.
       this.refuse(error);
+      if (httpErrorCode(error) === SEPARATE_INVOICE_NOT_ACCEPTED) {
+        // La clé de tentative est GARDÉE : le choix est hors de l'empreinte
+        // d'idempotence, l'envoi suivant reste la même commande.
+        this.separateInvoice.refused(workspace);
+      }
       if (voucherId !== null && httpErrorCode(error)?.startsWith(LOYALTY_REFUSAL_PREFIX) === true) {
         // Le bon est refusé (expiré, déjà utilisé, pris par un autre onglet) :
         // le message du serveur est dit, le choix revient à « aucun », la liste

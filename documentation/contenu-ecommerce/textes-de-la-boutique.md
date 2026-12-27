@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2311 textes
+## Sommaire — 2315 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -32,7 +32,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 134 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 138 |
 | [Règlement](#espace-pay) | `pay` | 21 |
 | [Confirmation](#espace-done) | `done` | 35 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2311** |
+| **Total** | | **2315** |
 
 ## Le parcours de commande
 
@@ -814,7 +814,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 134 textes.
+Source : `fr.ts · en.ts · it.ts` · 138 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -847,6 +847,7 @@ Source : `fr.ts · en.ts · it.ts` · 134 textes.
 | `cart.total` | Total TTC | Total incl. VAT | Totale IVA incl. |  |
 | `cart.totalPretax` | Total HT | Total excl. VAT | Totale IVA escl. |  |
 | `cart.pretaxNote` | TVA et TTC sur la facture du mois | VAT and total incl. VAT on the monthly invoice | IVA e totale IVA inclusa sulla fattura del mese |  |
+| `cart.pretaxNoteSeparate` | TVA et TTC sur sa propre facture | VAT and total incl. VAT on its own invoice | IVA e totale IVA inclusa su una fattura a parte |  |
 | `cart.courierOffered` | Coursier offert | Courier on us | Corriere offerto |  |
 | `cart.freeDeliveryShort` | Plus que {amount} HT pour la livraison offerte | Only {amount} excl. VAT more for free delivery | Ancora {amount} IVA esclusa per la consegna gratuita | `{amount}` |
 | `cart.freeDeliveryShortTtc` | Plus qu’environ {amount} pour la livraison offerte | About {amount} more for free delivery | Ancora circa {amount} per la consegna gratuita | `{amount}` |
@@ -872,6 +873,7 @@ Source : `fr.ts · en.ts · it.ts` · 134 textes.
 | `cart.payHintDelivery` | Paiement en ligne. Le coursier vous remet la commande, rien à régler à la livraison. | Paid online. The courier hands you the order, nothing to settle on delivery. | Pagamento online. Il corriere le consegna l'ordine, nulla da saldare alla consegna. |  |
 | `cart.payHintAccountPickup` | Au compte : sur la facture du mois. En direct : paiement en ligne, et votre QR au comptoir — rien à régler sur place. | On account: on the monthly invoice. Direct: paid online, then your QR at the counter — nothing to settle there. | Sul conto: nella fattura del mese. Diretto: pagamento online, poi il QR al banco — nulla da saldare sul posto. |  |
 | `cart.payHintAccountDelivery` | Au compte : sur la facture du mois. En direct : paiement en ligne — rien à régler à la livraison. | On account: on the monthly invoice. Direct: paid online — nothing to settle on delivery. | Sul conto: nella fattura del mese. Diretto: pagamento online — nulla da saldare alla consegna. |  |
+| `cart.payHintSeparateInvoice` | Au compte : sur sa propre facture. En direct : paiement en ligne, sans facture à part. | On account: on its own invoice. Direct: paid online, without a separate invoice. | Sul conto: su una fattura a parte. Diretto: pagamento online, senza fattura a parte. |  |
 | `cart.slotMissing` | Choisissez un créneau pour régler : touchez « Modifier » et choisissez l’heure. | Choose a time slot to pay: tap “Change” and pick the time. | Scelga una fascia oraria per pagare: tocchi « Modifica » e scelga l’orario. |  |
 | `cart.ordersClosed` | Les commandes sont fermées pour le moment. | Orders are closed for the moment. | Gli ordini sono chiusi per il momento. |  |
 | `cart.ordersClosedHint` | Le catalogue reste consultable, et votre panier est gardé. | You can still browse the catalogue, and your basket is kept. | Il catalogo resta consultabile e il carrello viene conservato. |  |
@@ -904,6 +906,8 @@ Source : `fr.ts · en.ts · it.ts` · 134 textes.
 | `cart.externalOrderNumberHint` | Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture. | The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice. | Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura. |  |
 | `cart.externalOrderNumberOptional` | facultatif | optional | facoltativo |  |
 | `cart.externalOrderNumberTooLong` | Votre référence de commande tient en 50 caractères au plus. | Your order reference is 50 characters at most. | Il vostro riferimento d’ordine ha al massimo 50 caratteri. |  |
+| `cart.separateInvoice` | Facturer cette commande à part | Invoice this order separately | Fatturare questo ordine a parte |  |
+| `cart.separateInvoiceHint` | Elle aura sa propre facture, à part de celle du mois. | It gets its own invoice, apart from the monthly one. | Avrà la propria fattura, separata da quella del mese. |  |
 | `cart.orderNote` | Un mot pour nous | A note for us | Una nota per noi |  |
 | `cart.orderNoteHint` | Une précision pour l’équipe : la porte, l’heure, la découpe… | Anything the team should know: the door, the time, the slicing… | Una precisazione per il team: la porta, l’orario, il taglio… |  |
 | `cart.orderNoteOptional` | facultatif | optional | facoltativo |  |

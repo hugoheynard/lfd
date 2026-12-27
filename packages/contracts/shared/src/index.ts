@@ -322,6 +322,13 @@ export type {
   ExternalOrderNumberSiteView,
   MyExternalOrderNumberView,
 } from "./external-order-number.js";
+export {
+  SEPARATE_INVOICE_CHOICE_ERRORS,
+  setSeparateInvoiceChoicePayloadSchema,
+  type MySeparateInvoiceView,
+  type SeparateInvoiceChoiceView,
+  type SetSeparateInvoiceChoicePayload,
+} from "./separate-invoice-choice.js";
 export { CHORUS_SERVICE_ERRORS, chorusServicePayloadSchema } from "./chorus-service.js";
 export type {
   ChorusServicePayload,

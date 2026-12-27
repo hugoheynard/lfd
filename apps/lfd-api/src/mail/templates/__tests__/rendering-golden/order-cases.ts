@@ -79,6 +79,10 @@ const DELIVERY = sheet({
   },
 });
 const ACCOUNT = sheet({ money: { ...PAID.money, settlement: "account" } });
+/** La même, facturée à part. */
+const OWN_INVOICE = sheet({
+  money: { ...PAID.money, settlement: "account", separateInvoice: true },
+});
 const FREE = sheet({ requestedFor: null, money: { ...PAID.money, settlement: "free" } });
 /** Un pro qui a donné la référence de son bon (plan du numéro de commande externe, § 4). */
 const ACCOUNT_WITH_REFERENCE = sheet({
@@ -167,6 +171,15 @@ export const ORDER_CASES: Pick<
     },
     accountWithReference: {
       sheet: ACCOUNT_WITH_REFERENCE,
+      handoverToken: "tok_abc",
+      orderUrl: "https://shop.lfc.test/c/1",
+      manageUrl: "",
+      handoverUrl: HANDOVER,
+      document: null,
+      locale: "fr",
+    },
+    ownInvoice: {
+      sheet: OWN_INVOICE,
       handoverToken: "tok_abc",
       orderUrl: "https://shop.lfc.test/c/1",
       manageUrl: "",

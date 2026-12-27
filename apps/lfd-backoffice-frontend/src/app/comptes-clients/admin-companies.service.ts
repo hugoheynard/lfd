@@ -35,6 +35,8 @@ import type {
   InitialPayerBillingModePayload,
   InitialPayerBillingModeView,
   InviteCompanyMemberPayload,
+  SeparateInvoiceChoiceView,
+  SetSeparateInvoiceChoicePayload,
   UpdateIdentityPayload,
 } from '@lfd/contracts';
 import type {
@@ -400,6 +402,35 @@ export class AdminCompaniesService {
     await firstValueFrom(
       this.http.put<void>(
         `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/external-order-number`,
+        payload,
+      ),
+    );
+  }
+
+  /**
+   * **« Ce client peut demander une facture à part »** : le réglage de la
+   * société, et le principal sur la fiche duquel il s'ouvre quand c'est lui qui
+   * paie. `404` pour une société inconnue.
+   */
+  separateInvoiceChoice(companyId: string): Promise<SeparateInvoiceChoiceView> {
+    return firstValueFrom(
+      this.http.get<SeparateInvoiceChoiceView>(
+        `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/separate-invoice-choice`,
+      ),
+    );
+  }
+
+  /**
+   * Ouvre ou ferme le choix. Sans clé d'intention : le geste pose un état, le
+   * rejouer ne change rien au serveur.
+   */
+  async setSeparateInvoiceChoice(
+    companyId: string,
+    payload: SetSeparateInvoiceChoicePayload,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(
+        `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/separate-invoice-choice`,
         payload,
       ),
     );

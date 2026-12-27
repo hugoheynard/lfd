@@ -776,6 +776,27 @@ const externalOrderNumberSet: Phrase = (fact) => {
   );
 };
 
+/**
+ * « Colette M. a permis au client « Café des Halles » de demander une facture à
+ * part au panier » — ou « a retiré au client … la demande de facture à part ».
+ */
+const separateInvoiceChoiceSet: Phrase = (fact) => {
+  const enabled = fact.payload['enabled'] === true;
+  return byActor(
+    fact,
+    [
+      text(enabled ? 'a permis ' : 'a retiré '),
+      ...client(fact, 'to'),
+      text(
+        enabled
+          ? ' de demander une facture à part au panier'
+          : ' la demande de facture à part au panier',
+      ),
+    ],
+    ['subjectLabel', 'enabled'],
+  );
+};
+
 const clientNoteEdited: Phrase = (fact) => {
   const known = labelIn(CLIENT_NOTE_ACTION, fact.payload['action']) !== null;
   return byActor(
@@ -1021,6 +1042,7 @@ export const ACCOUNTS_PHRASES = {
   'company.chorus_routing_recorded': onClient('a relevé la fiche Chorus Pro ', 'of'),
   'company.chorus_service_recorded': onClient('a posé le service Chorus ', 'of'),
   'company.external_order_number_set': externalOrderNumberSet,
+  'company.separate_invoice_choice_set': separateInvoiceChoiceSet,
   'company.identity_edited': identityEdited,
   'company.payment_terms_granted': paymentTermsGranted,
   'company.payment_term_requested': paymentTermRequested,

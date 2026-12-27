@@ -16,6 +16,7 @@ import { PeriodQuoteCommitmentModule } from "./wiring/lafoliecoffee/period-quote
 import { QuoteMercurialeModule } from "./wiring/lafoliecoffee/quote-mercuriale.module.js";
 import { PayerCommitmentRequirementsModule } from "./wiring/lafoliecoffee/payer-commitment-requirements.module.js";
 import { ExternalOrderNumberPolicyModule } from "./wiring/lafoliecoffee/external-order-number-policy.module.js";
+import { SeparateInvoiceChoicePolicyModule } from "./wiring/lafoliecoffee/separate-invoice-choice-policy.module.js";
 import { AlertsModule } from "../lafoliecoffee/alerts/alerts.module.js";
 import { ClientNotesModule } from "../lafoliecoffee/client-notes/client-notes.module.js";
 import { SubAccountNoticesModule } from "../lafoliecoffee/sub-account-notices/sub-account-notices.module.js";
@@ -377,6 +378,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     PeriodQuoteCommitmentModule,
     PayerCommitmentRequirementsModule,
     ExternalOrderNumberPolicyModule,
+    SeparateInvoiceChoicePolicyModule,
     OrderPricingModule,
     // La façade de lecture du prix. Après Orders, dont elle emprunte la recette.
     PricerModule,

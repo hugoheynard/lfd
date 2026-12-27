@@ -395,6 +395,7 @@
   "packages/contracts/shared/src/public-pickup-slots.ts": "shared",
   "packages/contracts/shared/src/sales-terms-acceptance.values.ts": "shared",
   "packages/contracts/shared/src/seen-total.values.ts": "shared",
+  "packages/contracts/shared/src/separate-invoice-choice.ts": "shared",
   "packages/contracts/shared/src/shop-cart.ts": "shared",
   "packages/contracts/shared/src/shop-catalogue.ts": "shared",
   "packages/contracts/shared/src/shop-copy-preview.ts": "shared",

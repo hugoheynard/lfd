@@ -1,8 +1,8 @@
 # Plan — facturer une commande à part
 
 > ✅ **Lots 0 et 1 en production le 2026-12-27** (`f184027496`, puis
-> `b57b1dd345`, vérifiés en ligne). 🟦 **Lot 2 bâti sur `dev` le 2026-12-27.** Le
-> lot 3 (le choix par le client) est à détailler. Contredit par `vitruve` avant
+> `b57b1dd345`, vérifiés en ligne). 🟦 **Lots 2 et 3 bâtis sur
+> `dev` le 2026-12-27.** Contredit par `vitruve` avant
 > d'être bâti ; le § 8 dit ce que cela a changé, le § 9 ce que le bâti a tranché.
 >
 > 🔴 **Après la première facture à part émise, l'API ne revient plus à un code
@@ -298,8 +298,10 @@ maison ; rejeu ; fermeture sur un site rattaché ; e-mail et bon joint d'accord.
   corrige.
 - **Brouillon de saisie** : le choix n'est pas conservé, comme l'engagement et la
   référence du client.
-- **Papiers** : le bon de commande et le bon de livraison gardent « TVA et TTC
-  sur la facture du mois », même pour une commande à part : ils peuvent être
-  émis avant que l'équipe la mette à part.
+- **Papiers** : le bon de commande dit « sur sa propre facture » quand la commande
+  est à part dès sa passation. Un bon déjà rangé, le bon d'un complément et le
+  bon de livraison gardent « la facture du mois ».
 - **Payeur passé au devis de période après l'émission** : sa commande ne dit plus
   la mention, « Mes factures » la garde.
+- **Le réglage du lot 3** ne rafraîchit pas seul une fiche client déjà ouverte
+  ailleurs : elle se recharge.

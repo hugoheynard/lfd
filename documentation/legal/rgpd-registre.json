@@ -1899,6 +1899,33 @@
       "information": false
     },
     {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_name",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Nom figé de l'agent qui a ouvert ou fermé « ce client peut demander une facture à part », lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_role",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Fonction figée de l'agent qui a ouvert ou fermé « ce client peut demander une facture à part », lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_separate_invoice_choice.recorded_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ouvert ou fermé « ce client peut demander une facture à part » (`recorded_by_staff_id`) sur `company_separate_invoice_choice`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.companies.declared_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

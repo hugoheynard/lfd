@@ -608,6 +608,13 @@ export const placeOrderPayloadSchema = z
      * `correctExternalOrderNumberPayloadSchema`.
      */
     externalOrderNumber: z.string("référence de commande : un texte").optional(),
+    /**
+     * « Facturer cette commande à part », ou absent. Demande `settlement:
+     * "account"` écrit avec lui, et le choix ouvert pour le payeur
+     * (`GET /me/separate-invoice`). Hors de l'empreinte d'idempotence : la
+     * réponse dit ce que la commande porte.
+     */
+    separateInvoice: z.boolean("facturer à part : oui ou non").optional(),
     ...orderContentShape,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
@@ -1548,6 +1555,8 @@ export interface PlacedOrderResponse {
    * 2026-10-09) : son absence se lit « pas au compte ».
    */
   readonly settlement?: SettlementRegime;
+  /** La commande aura sa propre facture — lu sur la commande écrite, rejeu compris ; absent sinon. */
+  readonly separateInvoice?: true;
   /**
    * Les points que cette commande AURAIT rapportés avec un compte — servi
    * seulement par la route sans compte (`POST /shop/orders`), absent de

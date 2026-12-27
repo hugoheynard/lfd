@@ -216,6 +216,8 @@ export const sheetMoneySchema = z.object({
   totalCents: z.number().int(),
   currency: z.string().min(1),
   settlement: settlementRegimeSchema,
+  /** La commande a sa propre facture ; absente : la facture habituelle, ou une feuille d'avant ce champ. */
+  separateInvoice: z.literal(true).optional(),
   /** Cf. {@link SheetMoney.pickupDiscountBase} — absente d'une feuille sans exclusion. */
   pickupDiscountBase: z
     .object({
@@ -296,6 +298,8 @@ export interface SheetMoney {
   readonly currency: string;
   /** Le régime de règlement — figé à la passation, cf. `settlementRegimeSchema`. */
   readonly settlement: SettlementRegime;
+  /** La commande a sa propre facture : le pied de la feuille la cite au lieu de celle du mois. */
+  readonly separateInvoice?: true | undefined;
   /**
    * L'assiette de la remise de retrait, **lue sur les lignes figées** de la
    * commande — présente seulement quand une remise s'applique et qu'une ligne

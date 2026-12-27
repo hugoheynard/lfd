@@ -242,6 +242,14 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       ),
     }),
   ),
+  /**
+   * L'équipe ouvre ou ferme « Ce client peut demander une facture à part »
+   * (`plan-facturer-une-commande-a-part.md`, § 4.5). Le sujet est la société
+   * réglée.
+   */
+  "company.separate_invoice_choice_set": fact(
+    payload({ subjectLabel: subjectLabel(), enabled: z.boolean() }),
+  ),
   "company.identity_corrected": labelled({
     raisonSociale: z.string(),
     formeJuridique: z.string(),

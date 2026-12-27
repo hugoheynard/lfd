@@ -398,6 +398,12 @@
                   />
                 }
 
+                <!-- Après le mode de facturation et le paiement : le choix ne vaut que
+                     pour une commande au compte, à la clôture de ce mode. -->
+                @if (fiche.company(); as c) {
+                  <app-separate-invoice-choice-card [companyId]="c.id" [canManage]="canManage()" />
+                }
+
                 <!-- Le service Chorus d'une société qui commande, avec sa facturation :
                      un organisme public, ou un site — l'unité sous le SIRET de son
                      principal — dont le payeur est public (le serveur le dit). -->

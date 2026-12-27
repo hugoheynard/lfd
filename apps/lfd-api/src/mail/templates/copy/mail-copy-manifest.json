@@ -206,6 +206,11 @@
         "required": [],
         "fr": "sur la facture du mois"
       },
+      "recapTaxOnOwnInvoice": {
+        "variables": [],
+        "required": [],
+        "fr": "sur sa propre facture"
+      },
       "qrTitle": {
         "variables": [],
         "required": [],

@@ -425,6 +425,7 @@ export const EN: ClientCopy = {
     total: 'Total incl. VAT',
     totalPretax: 'Total excl. VAT',
     pretaxNote: 'VAT and total incl. VAT on the monthly invoice',
+    pretaxNoteSeparate: 'VAT and total incl. VAT on its own invoice',
     courierOffered: 'Courier on us',
     freeDeliveryShort: 'Only {amount} excl. VAT more for free delivery',
     freeDeliveryShortTtc: 'About {amount} more for free delivery',
@@ -454,6 +455,8 @@ export const EN: ClientCopy = {
       'On account: on the monthly invoice. Direct: paid online, then your QR at the counter — nothing to settle there.',
     payHintAccountDelivery:
       'On account: on the monthly invoice. Direct: paid online — nothing to settle on delivery.',
+    payHintSeparateInvoice:
+      'On account: on its own invoice. Direct: paid online, without a separate invoice.',
     slotMissing: 'Choose a time slot to pay: tap “Change” and pick the time.',
     ordersClosed: 'Orders are closed for the moment.',
     ordersClosedHint: 'You can still browse the catalogue, and your basket is kept.',
@@ -492,6 +495,8 @@ export const EN: ClientCopy = {
       'The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice.',
     externalOrderNumberOptional: 'optional',
     externalOrderNumberTooLong: 'Your order reference is 50 characters at most.',
+    separateInvoice: 'Invoice this order separately',
+    separateInvoiceHint: 'It gets its own invoice, apart from the monthly one.',
     orderNote: 'A note for us',
     orderNoteHint: 'Anything the team should know: the door, the time, the slicing…',
     orderNoteOptional: 'optional',

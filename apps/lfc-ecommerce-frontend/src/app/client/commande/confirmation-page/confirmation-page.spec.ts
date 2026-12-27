@@ -77,6 +77,12 @@ describe('ConfirmationPage — le récapitulatif selon le régime', () => {
     expect(el.textContent).not.toContain(formatCents(1055));
   });
 
+  it('au compte et facturée à part : la mention dit sa propre facture', () => {
+    const el = render(placed({ onAccount: true, separateInvoice: true }));
+
+    expect(el.querySelector('.pretax-note')?.textContent?.trim()).toBe(FR.cart.pretaxNoteSeparate);
+  });
+
   it('🔴 une commande interne : aucun montant à régler, ni TVA, et le titre le dit', () => {
     const el = render(placed({ inHouse: true }));
 

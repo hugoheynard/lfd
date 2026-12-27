@@ -100,6 +100,8 @@ export interface OrderPlacedCopy {
   /** La ligne qui dit où sont la TVA et le TTC : libellé, puis valeur. */
   readonly recapTaxLater: string;
   readonly recapTaxLaterValue: string;
+  /** La même valeur, pour une commande qui a sa propre facture. */
+  readonly recapTaxOnOwnInvoice: string;
   /**
    * Le bloc du QR de retrait. Il est **dans le corps** et non en pièce jointe :
    * c'est la seule chose qu'on vient chercher debout devant un comptoir, et un

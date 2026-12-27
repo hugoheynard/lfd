@@ -53,6 +53,8 @@ import { BudgetCommitmentFields } from '../budget-commitment-fields/budget-commi
 import { ClientBudgetCommitment } from '../budget-commitment.service';
 import { ExternalOrderNumberField } from '../external-order-number-field/external-order-number-field';
 import { ClientExternalOrderNumber } from '../external-order-number.service';
+import { SeparateInvoiceField } from '../separate-invoice-field/separate-invoice-field';
+import { ClientSeparateInvoice } from '../separate-invoice.service';
 import { OrderNoteField } from '../order-note-field/order-note-field';
 import { OrderNote } from '../order-note.service';
 import { SalesTermsConsent } from '../sales-terms-consent.service';
@@ -106,6 +108,7 @@ const AFTER_SIGN_IN = '/boutique';
   imports: [
     BudgetCommitmentFields,
     ExternalOrderNumberField,
+    SeparateInvoiceField,
     OrderNoteField,
     EndedDiscountsCallout,
     RemovedLinesCallout,
@@ -270,6 +273,23 @@ export class CartDialog {
     () => this.firm.company() !== null && !this.cart.isEmpty(),
   );
   private readonly reference = inject(ClientExternalOrderNumber);
+  /**
+   * **La facture à part** se propose là où le règlement au compte se propose ;
+   * la case ne paraît que si le serveur l'accepte pour cette société.
+   */
+  protected readonly separateInvoiceAsked = computed(
+    () =>
+      this.mayUseAccount() && !this.inHousePayer() && !this.ordersClosed() && !this.cart.isEmpty(),
+  );
+  private readonly separateInvoice = inject(ClientSeparateInvoice);
+
+  /**
+   * La case est cochée et la carte reste proposée : comment on règle se dit
+   * alors à côté des deux boutons, parce que le choix ne vaut que pour l'un.
+   */
+  protected readonly separateInvoiceNoted = computed(
+    () => this.separateInvoiceAsked() && !this.publicPayer() && this.separateInvoice.chosen(),
+  );
   private readonly note = inject(OrderNote);
 
   protected readonly t = inject(ClientCopyService).t;
@@ -415,6 +435,9 @@ export class CartDialog {
     if (this.publicPayer()) {
       return c.payHintPublic;
     }
+    if (this.separateInvoiceNoted()) {
+      return c.payHintSeparateInvoice;
+    }
     if (this.mayUseAccount()) {
       return delivery ? c.payHintAccountDelivery : c.payHintAccountPickup;
     }
@@ -429,6 +452,11 @@ export class CartDialog {
   /** Le nom du lien des CGV : son texte, puis « nouvel onglet » (RGAA 13.2). */
   protected readonly termsLinkName = computed(() =>
     fill(this.t().nav.newTab, { name: this.t().cart.salesTermsLink }),
+  );
+
+  /** La ligne sous les deux boutons les décrit : un manque, ou la portée de la facture à part. */
+  protected readonly settleDescribedBy = computed(() =>
+    this.payNoteIsReason() || this.separateInvoiceNoted() ? this.payNoteId : null,
   );
 
   /** L'identifiant de la note, que le bouton cite dans `aria-describedby`. */

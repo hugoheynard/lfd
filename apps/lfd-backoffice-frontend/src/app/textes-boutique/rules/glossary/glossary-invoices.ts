@@ -1,5 +1,6 @@
 /**
- * Les segments des textes de « Mes factures » (espace `account.invoices`).
+ * Les segments des textes de « Mes factures » (espace `account.invoices`), et
+ * de la facture à part demandée au panier.
  * Placé AVANT les autres dans le glossaire : un segment déjà connu ailleurs
  * garde son libellé.
  */
@@ -54,6 +55,8 @@ export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   noStatus: 'Sans statut',
   download: 'Télécharger',
   separateOrder: 'Commande facturée à part',
+  separateInvoice: 'Panier — case « facturer à part »',
+  separateInvoiceHint: 'Panier — aide de la case « facturer à part »',
   selectRow: 'Case de sélection d’une ligne',
   selectAll: 'Tout sélectionner',
   downloadSelection: 'Télécharger la sélection',

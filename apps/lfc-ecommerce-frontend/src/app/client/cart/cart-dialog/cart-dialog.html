@@ -108,6 +108,10 @@
     @if (referenceAsked()) {
       <app-external-order-number-field />
     }
+    <!-- La facture à part : la case ne vaut que pour le règlement au compte. -->
+    @if (separateInvoiceAsked()) {
+      <app-separate-invoice-field />
+    }
     <!-- Le mot du client sur sa commande, facultatif : l'équipe le lit sur la
          commande, les bons et la feuille de tournée. -->
     @if (!cart.isEmpty()) {
@@ -115,7 +119,7 @@
     }
 
     <app-cart-summary>
-      @if (!ordersClosed() && !payNoteIsReason()) {
+      @if (!ordersClosed() && !payNoteIsReason() && !separateInvoiceNoted()) {
         <p summaryNote class="pay-hint">{{ payNote() }}</p>
       }
     </app-cart-summary>
@@ -241,7 +245,7 @@
           class="pay"
           type="button"
           [disabled]="payBlocked()"
-          [attr.aria-describedby]="payNoteIsReason() ? payNoteId : null"
+          [attr.aria-describedby]="settleDescribedBy()"
           (click)="void proceedOnAccount()"
         >
           {{ t().cart.settleAccount }}
@@ -250,7 +254,7 @@
           class="pay is-quiet"
           type="button"
           [disabled]="payBlocked()"
-          [attr.aria-describedby]="payNoteIsReason() ? payNoteId : null"
+          [attr.aria-describedby]="settleDescribedBy()"
           (click)="void proceedByCard()"
         >
           {{ t().cart.settleCard }}
@@ -292,8 +296,14 @@
         [attr.data-pay-blocked]="payNoteIsReason() ? '' : null"
         [attr.data-slot-missing]="slotMissing() ? '' : null"
       >
-        <!-- Un organisme public lit toujours comment il règle : il n'a pas le choix. -->
-        @if (payNoteIsReason() || inHousePayer() || (publicPayer() && mayUseAccount())) {
+        <!-- Un organisme public lit toujours comment il règle : il n'a pas le choix.
+           Facture à part cochée : la carte ne l'applique pas, on le lit ici. -->
+        @if (
+          payNoteIsReason() ||
+          inHousePayer() ||
+          (publicPayer() && mayUseAccount()) ||
+          separateInvoiceNoted()
+        ) {
           {{ payNote() }}
         }
       </p>

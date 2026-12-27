@@ -17,6 +17,9 @@
     },
     "accountWithReference": {
       "textSha256": "70deda8e51978750e99487cc0669326e0a9dc069213f4b4674b9cfaecb878f6e"
+    },
+    "ownInvoice": {
+      "textSha256": "85b8bb67ab6f054acc95bb23ebb033779eb4929809558c841b1735f15e6649d5"
     }
   },
   "customer.order-ready": {

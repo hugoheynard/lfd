@@ -44,4 +44,6 @@ export interface PlaceOrderResult {
   readonly payment?: OrderPaymentIntent;
   /** Le régime de la commande passée — la confirmation en dépend (F5). */
   readonly settlement: SettlementRegime;
+  /** La commande écrite aura sa propre facture, rejeu compris ; absent sinon. */
+  readonly separateInvoice?: true;
 }

@@ -290,6 +290,27 @@ describe('la référence de commande d’un client', () => {
   });
 });
 
+describe('la facture à part demandée au panier', () => {
+  it('dit l’ouverture et la fermeture, sans rien laisser au détail', () => {
+    const opened = company('company.separate_invoice_choice_set', {
+      subjectLabel: CAFE,
+      enabled: true,
+    });
+    const closed = company('company.separate_invoice_choice_set', {
+      subjectLabel: CAFE,
+      enabled: false,
+    });
+
+    expect(sentence(opened)).toBe(
+      'Colette Martin a permis au client « Café des Halles » de demander une facture à part au panier',
+    );
+    expect(sentence(closed)).toBe(
+      'Colette Martin a retiré au client « Café des Halles » la demande de facture à part au panier',
+    );
+    expect([...labels(opened), ...labels(closed)]).toEqual([]);
+  });
+});
+
 describe('les adresses d’un client', () => {
   it('dit l’adresse de facturation par sa ville', () => {
     expect(

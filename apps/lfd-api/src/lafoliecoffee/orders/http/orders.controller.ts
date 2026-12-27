@@ -93,10 +93,14 @@ export class OrdersController {
     // `payment` n'est présent que si une carte est requise (pas d'entreprise, ou
     // entreprise non active / per_order) ; on ne l'ajoute que dans ce cas
     // (exactOptionalPropertyTypes).
-    const { id, orderNumber, settlement } = placed;
-    return placed.payment === undefined
-      ? { id, orderNumber, settlement }
-      : { id, orderNumber, settlement, payment: placed.payment };
+    const { id, orderNumber, settlement, separateInvoice } = placed;
+    return {
+      id,
+      orderNumber,
+      settlement,
+      ...(separateInvoice === undefined ? {} : { separateInvoice }),
+      ...(placed.payment === undefined ? {} : { payment: placed.payment }),
+    };
   }
 
   /**

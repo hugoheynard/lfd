@@ -430,6 +430,7 @@ export const IT: ClientCopy = {
     total: 'Totale IVA incl.',
     totalPretax: 'Totale IVA escl.',
     pretaxNote: 'IVA e totale IVA inclusa sulla fattura del mese',
+    pretaxNoteSeparate: 'IVA e totale IVA inclusa su una fattura a parte',
     courierOffered: 'Corriere offerto',
     freeDeliveryShort: 'Ancora {amount} IVA esclusa per la consegna gratuita',
     freeDeliveryShortTtc: 'Ancora circa {amount} per la consegna gratuita',
@@ -459,6 +460,8 @@ export const IT: ClientCopy = {
       'Sul conto: nella fattura del mese. Diretto: pagamento online, poi il QR al banco — nulla da saldare sul posto.',
     payHintAccountDelivery:
       'Sul conto: nella fattura del mese. Diretto: pagamento online — nulla da saldare alla consegna.',
+    payHintSeparateInvoice:
+      'Sul conto: su una fattura a parte. Diretto: pagamento online, senza fattura a parte.',
     slotMissing: 'Scelga una fascia oraria per pagare: tocchi « Modifica » e scelga l’orario.',
     ordersClosed: 'Gli ordini sono chiusi per il momento.',
     ordersClosedHint: 'Il catalogo resta consultabile e il carrello viene conservato.',
@@ -497,6 +500,8 @@ export const IT: ClientCopy = {
       'Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura.',
     externalOrderNumberOptional: 'facoltativo',
     externalOrderNumberTooLong: 'Il vostro riferimento d’ordine ha al massimo 50 caratteri.',
+    separateInvoice: 'Fatturare questo ordine a parte',
+    separateInvoiceHint: 'Avrà la propria fattura, separata da quella del mese.',
     orderNote: 'Una nota per noi',
     orderNoteHint: 'Una precisazione per il team: la porta, l’orario, il taglio…',
     orderNoteOptional: 'facoltativo',

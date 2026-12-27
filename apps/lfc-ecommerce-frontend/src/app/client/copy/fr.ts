@@ -425,6 +425,7 @@ export const FR: ClientCopy = {
     total: 'Total TTC',
     totalPretax: 'Total HT',
     pretaxNote: 'TVA et TTC sur la facture du mois',
+    pretaxNoteSeparate: 'TVA et TTC sur sa propre facture',
     courierOffered: 'Coursier offert',
     freeDeliveryShort: 'Plus que {amount} HT pour la livraison offerte',
     freeDeliveryShortTtc: 'Plus qu’environ {amount} pour la livraison offerte',
@@ -454,6 +455,8 @@ export const FR: ClientCopy = {
       'Au compte : sur la facture du mois. En direct : paiement en ligne, et votre QR au comptoir — rien à régler sur place.',
     payHintAccountDelivery:
       'Au compte : sur la facture du mois. En direct : paiement en ligne — rien à régler à la livraison.',
+    payHintSeparateInvoice:
+      'Au compte : sur sa propre facture. En direct : paiement en ligne, sans facture à part.',
     slotMissing: 'Choisissez un créneau pour régler : touchez « Modifier » et choisissez l’heure.',
     ordersClosed: 'Les commandes sont fermées pour le moment.',
     ordersClosedHint: 'Le catalogue reste consultable, et votre panier est gardé.',
@@ -493,6 +496,8 @@ export const FR: ClientCopy = {
       'Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture.',
     externalOrderNumberOptional: 'facultatif',
     externalOrderNumberTooLong: 'Votre référence de commande tient en 50 caractères au plus.',
+    separateInvoice: 'Facturer cette commande à part',
+    separateInvoiceHint: 'Elle aura sa propre facture, à part de celle du mois.',
     orderNote: 'Un mot pour nous',
     orderNoteHint: 'Une précision pour l’équipe : la porte, l’heure, la découpe…',
     orderNoteOptional: 'facultatif',

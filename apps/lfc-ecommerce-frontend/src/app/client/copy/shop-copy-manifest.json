@@ -4263,6 +4263,13 @@
           "variables": []
         },
         {
+          "key": "cart.pretaxNoteSeparate",
+          "fr": "TVA et TTC sur sa propre facture",
+          "en": "VAT and total incl. VAT on its own invoice",
+          "it": "IVA e totale IVA inclusa su una fattura a parte",
+          "variables": []
+        },
+        {
           "key": "cart.courierOffered",
           "fr": "Coursier offert",
           "en": "Courier on us",
@@ -4435,6 +4442,13 @@
           "fr": "Au compte : sur la facture du mois. En direct : paiement en ligne — rien à régler à la livraison.",
           "en": "On account: on the monthly invoice. Direct: paid online — nothing to settle on delivery.",
           "it": "Sul conto: nella fattura del mese. Diretto: pagamento online — nulla da saldare alla consegna.",
+          "variables": []
+        },
+        {
+          "key": "cart.payHintSeparateInvoice",
+          "fr": "Au compte : sur sa propre facture. En direct : paiement en ligne, sans facture à part.",
+          "en": "On account: on its own invoice. Direct: paid online, without a separate invoice.",
+          "it": "Sul conto: su una fattura a parte. Diretto: pagamento online, senza fattura a parte.",
           "variables": []
         },
         {
@@ -4659,6 +4673,20 @@
           "fr": "Votre référence de commande tient en 50 caractères au plus.",
           "en": "Your order reference is 50 characters at most.",
           "it": "Il vostro riferimento d’ordine ha al massimo 50 caratteri.",
+          "variables": []
+        },
+        {
+          "key": "cart.separateInvoice",
+          "fr": "Facturer cette commande à part",
+          "en": "Invoice this order separately",
+          "it": "Fatturare questo ordine a parte",
+          "variables": []
+        },
+        {
+          "key": "cart.separateInvoiceHint",
+          "fr": "Elle aura sa propre facture, à part de celle du mois.",
+          "en": "It gets its own invoice, apart from the monthly one.",
+          "it": "Avrà la propria fattura, separata da quella del mese.",
           "variables": []
         },
         {

@@ -23,6 +23,7 @@ import { CartProductLine } from '../cart-product-line/cart-product-line';
 import { ShopOptionGroups } from '../../shop/shop-option-groups.store';
 import { StaffCartSuggestion } from '../staff-cart-suggestion.service';
 import { StaffSuggestionCard } from '../../suggestions/staff-suggestion-card/staff-suggestion-card';
+import { ClientSeparateInvoice } from '../separate-invoice.service';
 import { ClientCart } from '../client-cart.service';
 import { shownCartTotalCents } from '../shown-cart-total';
 import { ServicePoints } from '../../shop/pickup-points.store';
@@ -111,6 +112,13 @@ export class CartSummary implements OnInit {
   protected readonly totalPending = computed(() => this.cart.pricing() === 'loading');
 
   protected readonly onAccount = computed(() => settlesOnAccount(this.firm.company()));
+
+  private readonly separateInvoice = inject(ClientSeparateInvoice);
+  /** Où sont la TVA et le TTC : la mention suit la case « facturer à part ». */
+  protected readonly pretaxNote = computed(() => {
+    const c = this.t().cart;
+    return this.separateInvoice.chosen() ? c.pretaxNoteSeparate : c.pretaxNote;
+  });
 
   /**
    * Un de nos restaurants : **aucun montant** au panier (Hugo, 2026-11-27) —
