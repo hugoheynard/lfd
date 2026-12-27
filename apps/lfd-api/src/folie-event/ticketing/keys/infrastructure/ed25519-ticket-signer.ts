@@ -1,51 +1,29 @@
-import { sign, verify } from "node:crypto";
+import { Injectable } from "@nestjs/common";
 
-import type { FolieEventTicketKeys } from "../../../../platform/config/folie-event-keys.js";
-import { TicketingKeysMissingError } from "../domain/key-errors.js";
 import { TicketSigner } from "../domain/ticket-signer.js";
-
-const SEPARATOR = ".";
+import { signQr, verifiedTicket } from "./ed25519-qr.js";
+import { TicketQrKeys } from "./key-material.js";
 
 /**
- * Le QR en Ed25519 : `<kid>.<billet>.<signature base64url de « kid.billet »>`.
- * Ed25519 est déterministe : signer deux fois le même billet sous la même clé
- * rend le même jeton, donc rien n'est à garder en base.
+ * Le QR en Ed25519. Déterministe : signer deux fois le même billet sous la même
+ * clé rend le même jeton, donc rien n'est à garder en base.
  */
+@Injectable()
 export class Ed25519TicketSigner extends TicketSigner {
-  constructor(private readonly keys: FolieEventTicketKeys | null) {
+  constructor(private readonly keys: TicketQrKeys) {
     super();
   }
 
   assertReady(): void {
-    this.requireKeys();
+    this.keys.signingQrKey();
   }
 
   sign(ticketId: string): string {
-    const { signingKid, privateKey } = this.requireKeys();
-    const payload = `${signingKid}${SEPARATOR}${ticketId}`;
-    const signature = sign(null, Buffer.from(payload, "utf8"), privateKey);
-    return `${payload}${SEPARATOR}${signature.toString("base64url")}`;
+    const { kid, privateKey } = this.keys.signingQrKey();
+    return signQr(kid, privateKey, ticketId);
   }
 
   verify(token: string): string | null {
-    const { publicKeys } = this.requireKeys();
-    const parts = token.split(SEPARATOR);
-    const [kid, ticketId, signature] = parts;
-    if (parts.length !== 3 || kid === undefined || ticketId === undefined || !signature) {
-      return null;
-    }
-    const key = publicKeys.get(kid);
-    if (key === undefined || ticketId === "") {
-      return null;
-    }
-    const payload = Buffer.from(`${kid}${SEPARATOR}${ticketId}`, "utf8");
-    return verify(null, payload, key, Buffer.from(signature, "base64url")) ? ticketId : null;
-  }
-
-  private requireKeys(): FolieEventTicketKeys {
-    if (this.keys === null) {
-      throw new TicketingKeysMissingError();
-    }
-    return this.keys;
+    return verifiedTicket(token, this.keys.verifyingQrKeys());
   }
 }

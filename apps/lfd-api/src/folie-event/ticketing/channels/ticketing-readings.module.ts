@@ -9,6 +9,7 @@ import {
   TicketsOfCancelledEvent,
   TicketsOfRescheduledSession,
 } from "../../programme/channels/index.js";
+import { TicketingKeysModule } from "../keys/ticketing-keys.module.js";
 import { TICKET_MAIL_PROVIDERS } from "../mails/mail-providers.js";
 import { PaidEventCancellationDesk } from "../refunds/application/paid-event-cancellation.js";
 import { UnpaidEventTickets } from "../refunds/application/unpaid-event-tickets.js";
@@ -52,9 +53,11 @@ import { TakenSeats } from "./taken-seats.js";
  *
  * La jauge, les annonces de revente, les billets, leurs codes et leurs e-mails y sont branchés pour
  * l'annulation et le report seulement, sans être exportés : des adaptateurs sans état, que le module de
- * la billetterie branche aussi pour ses propres gestes.
+ * la billetterie branche aussi pour ses propres gestes. Le trousseau des clés, lui, a un état : il vient
+ * de `TicketingKeysModule`, partagé, et ressort d'ici pour l'intercepteur des routes du programme qui signent.
  */
 @Module({
+  imports: [TicketingKeysModule],
   providers: [
     { provide: EventMessageRepository, useClass: PrismaEventMessageRepository },
     { provide: OfferLinkRepository, useClass: PrismaOfferLinkRepository },
@@ -77,6 +80,7 @@ import { TakenSeats } from "./taken-seats.js";
     ...TICKET_MAIL_PROVIDERS,
   ],
   exports: [
+    TicketingKeysModule,
     TakenSeats,
     SoldTickets,
     ResaleTicketsOnSale,

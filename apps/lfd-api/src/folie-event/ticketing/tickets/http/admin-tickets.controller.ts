@@ -1,10 +1,20 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { cancelTicketSchema, type CancelTicketBody } from "../../offers/http/offer-payloads.js";
 import { AttributeTicketCommand } from "../application/attribute-ticket.js";
 import { CancelTicketByTeamCommand } from "../application/cancel-ticket-by-team.js";
@@ -17,6 +27,7 @@ import { attributeTicketSchema, type AttributeTicketBody } from "./attendee-payl
  */
 @Controller("admin/tickets")
 @AdminSurface("folie_event_guests")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminTicketsController {
   constructor(private readonly commands: CommandBus) {}
 

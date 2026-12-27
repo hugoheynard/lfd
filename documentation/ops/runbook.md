@@ -413,10 +413,6 @@ leur code d'avant ; les écrans de Folie Events répondent « introuvable ».
 🔴 **Jamais `git revert` de la fusion** : il ôterait les migrations du dépôt alors que la base
 les porte, et le contrôle de dérive arrêterait le déploiement.
 
-🔴 **Si l'API refuse de démarrer en citant `FOLIE_EVENT_…`, ne pas revenir** : la clé est mal
-formée, et l'ancien code tomberait pareil, sa configuration étant gardée. Ôter la clé de GitHub,
-puis du Worker (`wrangler secret delete`), puis déployer une image neuve.
-
 **1. Savoir si le retour est permis.** Lecture seule :
 
 ```sql
@@ -2290,32 +2286,22 @@ La latence seule ne prouve rien : c'est `instances` qui donne l'emplacement.
 
 ## Les clés de la billetterie de Folie Event
 
-Deux secrets sur le Worker de l'API, **puis** une image neuve (relancer le même
-commit ne redémarre pas le container) :
+**Rien à poser.** Le serveur crée les deux clés (le QR des billets, les liens envoyés par
+e-mail) à son premier démarrage, et les range dans `folie_event.ticketing_key`, scellées sous
+`FIELD_ENCRYPTION_KEY`. Le détail :
+[`plan-cles-des-billets.md`](../folie-event/plan-cles-des-billets.md).
 
-- `FOLIE_EVENT_ACCESS_KEY` — la clé du HMAC des liens « mes billets » :
-  `openssl rand -base64 32`.
-- `FOLIE_EVENT_TICKET_KEYS` — les clés Ed25519 qui signent le QR, en JSON :
-  `[{"kid":"k1","privateKey":"<PKCS#8 DER base64>","publicKey":"<SPKI DER base64>"}]`.
-  Une seule porte sa partie privée.
+**Si la billetterie répond 503** (« Les clés de la billetterie sont momentanément
+indisponibles »), le reste de l'API fonctionne. Chercher dans le journal :
 
-Absentes, l'API démarre : s'inscrire, « mes billets » et « rendre un billet »
-répondent 503, et le bulletin de démarrage le dit (capacité dégradée
-« Inscriptions de Folie Event »). Mal formées, l'API refuse de démarrer : un
-retour arrière se fait alors en retirant la valeur fautive.
+| Ce que dit le journal                                | Ce qui se passe, et le geste                                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « n'ont pas pu être relues »                         | la base n'a pas répondu ; chaque requête réessaie, et le balayage toutes les cinq minutes. Rien à faire sur les clés                                                                        |
+| « ne s'ouvre pas (FIELD_ENCRYPTION_KEY…) »           | la clé du coffre n'est plus celle qui a scellé. **Remettre la bonne valeur** : tout resert, liens et QR compris. Les coordonnées bancaires sont illisibles aussi tant que ce n'est pas fait |
+| « ne correspond pas à sa ligne : elle ne sert plus » | la ligne a été modifiée à la main dans la base. Chercher qui l'a écrite                                                                                                                     |
 
-- **Changer la clé de signature** : ajouter la nouvelle avec sa partie privée,
-  retirer la partie privée de l'ancienne en gardant sa partie publique. Ne
-  jamais retirer une clé publique qui vérifie encore un billet d'une séance à
-  venir.
-- **Une clé privée volée** : la retirer **entièrement**. ⚠️ Tous les billets
-  qu'elle a signés deviennent alors invalides à la porte, légitimes compris,
-  jusqu'à leur réémission — un geste du back-office qui n'existe qu'à partir
-  du lot E3. Avant E3, il n'y a pas de porte, donc rien à refuser ; mais il
-  faut savoir qu'on le déclenche.
-- **La clé du HMAC volée** : en poser une neuve. Tous les liens d'accès déjà
-  envoyés cessent de marcher ; « retrouver mes billets » (lot E2.3) en
-  renverra de neufs.
+🔴 **Ne jamais effacer une ligne de cette table pour « débloquer »** : le serveur créerait une clé
+neuve, et tous les QR ou tous les liens déjà envoyés cesseraient de marcher.
 
 ## Symptômes fréquents
 

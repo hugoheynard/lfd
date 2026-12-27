@@ -1,3 +1,4 @@
+import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
 import { PaySelectionCommand } from "../pay-selection.js";
 import { orderSubject } from "../purchase-subject.js";
 import { LOCKED_EVENT } from "./purchase-doubles.js";
@@ -71,6 +72,24 @@ describe("FolieEventOrderSettlement.onPaid (plan-e4 § 5.3)", () => {
     scene.locks.event = { ...LOCKED_EVENT, cancelled: true };
     await scene.settlement.onPaid(subject, "pay", 3000, "first");
     expect(scene.mail.queued).toEqual([]);
+  });
+
+  it("sans clé, l'encaissement échoue avant toute écriture ; rejoué clé revenue, il émet", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    scene.keys.ready = false;
+    const from = scene.log.length;
+
+    await expect(scene.settlement.onPaid(subject, "pay", 3000, "first")).rejects.toBeInstanceOf(
+      TicketingKeysMissingError,
+    );
+    expect(scene.log.slice(from).filter((step) => step.includes("écrite"))).toEqual([]);
+    expect(scene.tickets.rows).toHaveLength(0);
+    expect(scene.purchaseOf(opened.id).state).toBe("open");
+
+    scene.keys.ready = true;
+    expect(await scene.settlement.onPaid(subject, "pay", 3000, "first")).toBe("applied");
+    expect(scene.tickets.rows).toHaveLength(2);
   });
 
   it("refuse un complément : une commande n'a qu'un paiement", async () => {

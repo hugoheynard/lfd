@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
@@ -6,6 +16,7 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { PreviewRefundQuery } from "../application/preview-refund.js";
 import { RefundPurchaseCommand } from "../application/refund-purchase.js";
 import type {
@@ -28,6 +39,7 @@ import {
  */
 @Controller("admin")
 @AdminSurface("folie_event_refunds")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminPurchaseRefundsController {
   constructor(
     private readonly commands: CommandBus,

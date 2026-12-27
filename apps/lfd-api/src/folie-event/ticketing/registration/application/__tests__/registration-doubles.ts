@@ -7,6 +7,9 @@ import {
 } from "../../../../programme/channels/index.js";
 import { AccessTokens, type TicketHolder } from "../../../keys/domain/access-tokens.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
+import { DepositedTickets } from "../../../keys/domain/ports/deposited-tickets.js";
+import type { IssuingKeys } from "../../../keys/domain/ports/issuing-keys.js";
+import { TicketingKeysUpkeep } from "../../../keys/domain/ports/ticketing-keys-upkeep.js";
 import { TicketSigner } from "../../../keys/domain/ticket-signer.js";
 import { SeatStock } from "../../../seats/domain/ports/seat-stock.js";
 import type { SeatClaim, SeatReturn } from "../../../seats/domain/seat-claim.js";
@@ -135,6 +138,30 @@ export class Signer extends TicketSigner {
   }
   verify(token: string): string | null {
     return token.startsWith("qr:") ? token.slice("qr:".length) : null;
+  }
+}
+
+/** Ce que la porte dépose : `qr:<billet>` désigne son billet, le reste rien. */
+export class Deposited extends DepositedTickets {
+  designatedBy(qrs: readonly string[]): Promise<ReadonlyMap<string, string | null>> {
+    const signer = new Signer();
+    return Promise.resolve(new Map(qrs.map((qr) => [qr, signer.verify(qr)])));
+  }
+}
+
+/** Le trousseau vu de l'application : prêt ou non, et ce qu'on lui a demandé. */
+export class Upkeep extends TicketingKeysUpkeep implements IssuingKeys {
+  ready = true;
+  refreshed = 0;
+  retryIfMissing(): Promise<void> {
+    return Promise.resolve();
+  }
+  refresh(): Promise<void> {
+    this.refreshed += 1;
+    return this.ready ? Promise.resolve() : Promise.reject(new TicketingKeysMissingError());
+  }
+  assertReady(): Promise<void> {
+    return this.ready ? Promise.resolve() : Promise.reject(new TicketingKeysMissingError());
   }
 }
 

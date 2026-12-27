@@ -1,10 +1,19 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { RetryCancellationRefundCommand } from "../application/retry-cancellation-refund.js";
 import type {
   FolieEventCancellationPreviewView,
@@ -21,6 +30,7 @@ import { TrackEventRefundsQuery } from "../application/track-event-refunds.js";
  */
 @Controller("admin")
 @AdminSurface("folie_event_refunds")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminEventCancellationController {
   constructor(
     private readonly queries: QueryBus,

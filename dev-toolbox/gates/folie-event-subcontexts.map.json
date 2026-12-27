@@ -50,6 +50,7 @@
     "FolieEventEventMessage": "ticketing",
     "FolieEventEventMessageRecipient": "ticketing",
     "FolieEventOfferLink": "ticketing",
-    "FolieEventOfferLinkClaim": "ticketing"
+    "FolieEventOfferLinkClaim": "ticketing",
+    "FolieEventTicketingKey": "ticketing"
   }
 }

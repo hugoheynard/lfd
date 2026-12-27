@@ -7,6 +7,7 @@ import {
   NoCardAccountForEventError,
   PurchaseWithoutPriceError,
 } from "../../domain/purchase-errors.js";
+import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
 import { PaySelectionCommand } from "../pay-selection.js";
 import { LOCKED_EVENT } from "./purchase-doubles.js";
 import { purchaseScene } from "./purchase-scene.js";
@@ -82,6 +83,20 @@ describe("PaySelectionHandler (plan-e4 § 5.3)", () => {
     scene.cards.attachFails = null;
     await scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret));
     expect(scene.purchaseOf(opened.id).cardPaymentId).toBe("pay_pi_2");
+  });
+
+  it("sans clé pour signer les billets, rien ne se prépare : personne n'est débité", async () => {
+    const scene = purchaseScene(undefined, { signerReady: false });
+    const opened = await scene.holding(2);
+    const from = scene.log.length;
+
+    await expect(
+      scene.payer.execute(new PaySelectionCommand(opened.id, opened.secret)),
+    ).rejects.toBeInstanceOf(TicketingKeysMissingError);
+
+    expect(since(scene.log, from)).toEqual([]);
+    expect([...scene.purchases.rows.values()]).toEqual([]);
+    expect(scene.selections.rows.get(opened.id)?.state).toBe("open");
   });
 
   it("n'est permis qu'avant l'échéance", async () => {

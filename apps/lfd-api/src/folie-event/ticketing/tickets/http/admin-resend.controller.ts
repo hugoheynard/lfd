@@ -1,9 +1,10 @@
-import { Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Controller, HttpCode, HttpStatus, Param, Post, UseInterceptors } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { ResendTicketsCommand } from "../application/resend-tickets.js";
 
 /**
@@ -13,6 +14,7 @@ import { ResendTicketsCommand } from "../application/resend-tickets.js";
  */
 @Controller("admin")
 @AdminSurface("folie_event_guests")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminResendTicketsController {
   constructor(private readonly commands: CommandBus) {}
 

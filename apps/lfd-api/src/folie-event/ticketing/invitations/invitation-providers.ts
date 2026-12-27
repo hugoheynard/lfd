@@ -1,6 +1,5 @@
 import type { Provider, Type } from "@nestjs/common";
 
-import { AppConfig } from "../../../platform/config/app-config.js";
 import { AcceptInvitationHandler } from "./application/accept-invitation.js";
 import { CloseOfferLinkHandler } from "./application/close-offer-link.js";
 import { GetInvitationHandler } from "./application/get-invitation.js";
@@ -25,11 +24,7 @@ export const INVITATION_CONTROLLERS: readonly Type[] = [
 ];
 
 export const INVITATION_PROVIDERS: readonly Provider[] = [
-  {
-    provide: OfferLinkTokens,
-    useFactory: (config: AppConfig) => new HmacOfferLinkTokens(config.folieEventAccessKey()),
-    inject: [AppConfig],
-  },
+  { provide: OfferLinkTokens, useClass: HmacOfferLinkTokens },
   { provide: OfferLinkRepository, useClass: PrismaOfferLinkRepository },
   { provide: OfferLinksReader, useClass: PrismaOfferLinksReader },
   InvitationLinks,

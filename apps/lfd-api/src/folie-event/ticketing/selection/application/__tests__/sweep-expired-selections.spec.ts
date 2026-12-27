@@ -26,6 +26,26 @@ describe("SweepExpiredSelectionsHandler et ReleaseHoldHandler", () => {
     expect(scene.stock.taken).toBe(0);
   });
 
+  it("relit d'abord les clés de la billetterie, et rend les places même si elles manquent", async () => {
+    const scene = selectionScene();
+    const opened = await scene.opener.execute(
+      new OpenSelectionCommand(
+        "annees-80",
+        { email: "a@example.fr", name: "A", language: "fr" },
+        "ip",
+        newSecret(),
+      ),
+    );
+    await scene.holder.execute(
+      new HoldSeatsCommand(opened.id, opened.secret, "s1", [{ ticketTypeId: "t1", count: 3 }]),
+    );
+    scene.keys.ready = false;
+    scene.advance(10);
+    expect(await scene.sweeper.execute()).toEqual({ expired: 1, abandoned: 0, settled: 0 });
+    expect(scene.keys.refreshed).toBe(1);
+    expect(scene.stock.taken).toBe(0);
+  });
+
   it("retirer une ligne rend ses places une seule fois", async () => {
     const scene = selectionScene();
     const opened = await scene.opener.execute(

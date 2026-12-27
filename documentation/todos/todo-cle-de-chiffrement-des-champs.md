@@ -16,6 +16,9 @@ ferait, et elle rendrait illisibles, le temps de remettre la bonne valeur :
 - les IBAN des clients et les preuves de mandat (PDF), scellés sous elle
   (`platform/crypto/aes-gcm-field-cipher.ts` refuse d'ouvrir une valeur dont
   l'empreinte n'est pas celle de la clé) ;
+- les clés de la billetterie (`folie_event.ticketing_key.secret_sealed`) : à resceller
+  avec le reste. Les QR déjà envoyés se vérifient quand même, les liens non, et la
+  billetterie ne signe plus ([`plan-cles-des-billets.md`](../folie-event/plan-cles-des-billets.md)) ;
 - les liens déjà envoyés qui reposent sur une clé **dérivée** d'elle (HKDF) :
   annulation des invités, désinscription, et les autres usages listés dans
   `apps/lfd-api/src/platform/config/app-config.ts`.

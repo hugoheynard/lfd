@@ -18,7 +18,7 @@ flowchart LR
 
 | Étape              | Ce qui s'ouvre                                        | Ce qu'il faut avant                                                                      |
 | ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| 1. L'équipe        | les écrans, à qui reçoit le droit ; rien au public    | rejoindre `dev`, une sauvegarde de la base, les clés des billets                         |
+| 1. L'équipe        | les écrans, à qui reçoit le droit ; rien au public    | rejoindre `dev`, une sauvegarde de la base                                               |
 | 2. La porte        | l'application de scan, vide tant qu'on n'a pas de QR  | l'adresse `porte.folie-events.com`                                                       |
 | 3. Le site gratuit | les pages des soirées, l'inscription, « mes billets » | une page d'accueil, les mentions légales, la confidentialité, une protection anti-robots |
 | 4. La vente        | l'achat par carte, la revente                         | les conditions de vente, le compte Stripe de la société, l'avis de l'expert-comptable    |
@@ -50,7 +50,7 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 | La passerelle ne connaît qu'un hôte, `lafoliecoffee.info`, et ses préfixes                                                        | `gateway/src/routes.ts`                         | une table par hôte                                                                                           |
 | `wrangler` résout chaque liaison à la publication                                                                                 | `gateway/wrangler.toml`                         | un Worker se déploie avant la passerelle qui le nomme                                                        |
 | `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                           | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX                                                          |
-| Les clés des billets sont absentes de GitHub ; `FOLIE_EVENT_SITE_URL` **y est déjà**                                              | `gh secret list`, `gh variable list`            | elle y reste (décidé par Hugo le 2026-12-26) : d'ici l'étape 3, les liens des e-mails mènent à un site fermé |
+| Les clés des billets se créent toutes seules (`plan-cles-des-billets.md`) ; `FOLIE_EVENT_SITE_URL` **est déjà dans GitHub**       | `gh secret list`, `gh variable list`            | elle y reste (décidé par Hugo le 2026-12-26) : d'ici l'étape 3, les liens des e-mails mènent à un site fermé |
 | Un seul compte de carte, `lfc-stripe`                                                                                             | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                                                                 |
 | Pas de page d'accueil ni de pages légales : `/` répond 404                                                                        | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                                                                      |
 | La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort                                                         |
@@ -134,14 +134,12 @@ refaire le retour si `apps/lfd-api` a bougé.
 
 **Les gestes de la dernière promotion**
 
-1. **Hugo** : poser `FOLIE_EVENT_ACCESS_KEY` et
-   `FOLIE_EVENT_TICKET_KEYS` (runbook, « Les clés de la billetterie »). Mal formées, l'API **refuse
-   de démarrer** : les faire lire en local par le même code avant de les poser.
-2. Sauvegarder la base, puis promouvoir : l'API avec ses migrations, le back-office ensuite.
-3. Vérifier : `/health` à la bonne révision ; le bulletin de démarrage dit la billetterie prête ; la
+1. Sauvegarder la base, puis promouvoir : l'API avec ses migrations, le back-office ensuite.
+2. Vérifier : `/health` à la bonne révision ; le serveur a créé ses deux clés de billets
+   (`SELECT "purpose", "created_at" FROM "folie_event"."ticketing_key"` rend deux lignes) ; la
    fermeture tient toujours ; les écrans existants marchent. Les balayages de Folie Event et du plan
    de table tournent dès ce moment ; sans donnée, ils n'envoient rien.
-4. **Hugo** : accorder les droits, rôle par rôle, **sauf `payment_accounts`**. La société, puis l'expéditeur
+3. **Hugo** : accorder les droits, rôle par rôle, **sauf `payment_accounts`**. La société, puis l'expéditeur
    `tickets@folie-events.com` dans E-mails › Folie Event.
 
 ### Étape 2 — La porte et l'essai de nuit
@@ -235,8 +233,7 @@ qui tient est au runbook, [« Revenir avant Folie Events »](../ops/runbook.md).
 qu'avant les premiers billets.
 
 ⚠️ **Vider une variable dans GitHub ne l'ôte pas du Worker** : le déploiement saute les valeurs
-vides. Pour couper les liens du site ou retirer une clé mal formée : `wrangler secret delete`, puis
-une image neuve.
+vides. Pour couper les liens du site : `wrangler secret delete`, puis une image neuve.
 
 ## 6. Un second compte Stripe
 

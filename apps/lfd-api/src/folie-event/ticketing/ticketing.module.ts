@@ -1,7 +1,6 @@
 import { DASHBOARD_CONTROLLERS, DASHBOARD_PROVIDERS } from "./dashboard/dashboard-providers.js";
 import { Module } from "@nestjs/common";
 
-import { AppConfig } from "../../platform/config/app-config.js";
 import { ProgrammeReadingsModule } from "../programme/channels/programme-readings.module.js";
 import { RecordDoorPassagesHandler } from "./door/application/record-door-passages.js";
 import { DoorPassageLedger } from "./door/domain/ports/door-passage-ledger.js";
@@ -50,8 +49,7 @@ import { ListEventGuestsHandler } from "./guests/application/list-event-guests.j
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
 import { PrismaGuestListReader } from "./guests/infrastructure/prisma-guest-list.reader.js";
-import { TicketVerificationKeys } from "./keys/domain/ticket-verification-keys.js";
-import { Ed25519VerificationKeys } from "./keys/infrastructure/ed25519-verification-keys.js";
+import { TicketingKeysModule } from "./keys/ticketing-keys.module.js";
 import { GetOfferReportHandler } from "./offers/application/get-offer-report.js";
 import { OfferTicketsHandler } from "./offers/application/offer-tickets.js";
 import { SeatedOffer } from "./offers/application/seated-offer.js";
@@ -161,12 +159,12 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
  * derrière le droit de la porte côté équipe, derrière un jeton d'appareil
  * côté téléphone.
  *
- * Les clés (lien d'accès, QR) se lisent dans `AppConfig` au démarrage ;
- * absentes, les adaptateurs refusent chaque usage et les routes publiques
- * répondent 503.
+ * Les clés (liens, QR) sont créées par le serveur et tenues en mémoire par
+ * `TicketingKeysModule` (`plan-cles-des-billets.md`) ; absentes, les adaptateurs
+ * refusent chaque usage et les routes qui signent répondent 503.
  */
 @Module({
-  imports: [ProgrammeReadingsModule],
+  imports: [ProgrammeReadingsModule, TicketingKeysModule],
   controllers: [
     PublicRegistrationsController,
     PublicTicketsController,
@@ -222,11 +220,6 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: DoorTicketTallyReader, useClass: PrismaDoorTicketTallyReader },
     { provide: DoorFlaggedPassagesReader, useClass: PrismaDoorFlaggedPassagesReader },
     { provide: TicketEntries, useClass: PrismaTicketEntries },
-    {
-      provide: TicketVerificationKeys,
-      useFactory: (config: AppConfig) => new Ed25519VerificationKeys(config.folieEventTicketKeys()),
-      inject: [AppConfig],
-    },
     SeatedRegistration,
     RegisterHandler,
     ListMyTicketsHandler,

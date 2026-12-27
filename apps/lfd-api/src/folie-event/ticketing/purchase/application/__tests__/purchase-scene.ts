@@ -73,7 +73,10 @@ export const PAID_SESSION: Partial<OpenSession> = {
  * gestionnaires de la commande, les ports doublés à la main. Une seule jauge
  * (`stock.taken`) : la prise, le retour et la reprise comptent au même endroit.
  */
-export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
+export function purchaseScene(
+  open: Partial<OpenSession> = PAID_SESSION,
+  { signerReady = true }: { readonly signerReady?: boolean } = {},
+) {
   const scene = selectionScene(open);
   const { log, clock, stock, selections, purchases, purchaseRows, locks, cards, unitOfWork } =
     scene;
@@ -95,6 +98,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     new FixedIdGenerator("tk"),
     new HoldersFromTickets(tickets),
     mails,
+    scene.keys,
   );
   const refusal = new PurchaseRefusal(stock, selections, purchases, bell);
   const late = new LatePayment(paid, issuer, refusal, purchases, selections, bell);
@@ -171,6 +175,8 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     purchaseRows,
     start,
     cards,
+    new Keys(),
+    new Signer(signerReady),
     clock,
   );
 

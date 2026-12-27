@@ -1,15 +1,55 @@
-import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
+import {
+  BusinessError,
+  ResourceNotFoundError,
+  TechnicalError,
+} from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les clés de la billetterie ne sont pas posées : rien n'est écrit, et la
- * route publique (inscription, billets, porte) répond 503 en le disant
- * (`plan-e2.md`, § 10). L'équipe technique pose `FOLIE_EVENT_ACCESS_KEY` et `FOLIE_EVENT_TICKET_KEYS`, puis redéploie.
+ * Aucune clé de la billetterie ne peut signer : la base n'a pas répondu, ou
+ * aucune clé rangée ne s'ouvre (`plan-cles-des-billets.md`, § 4). Rien n'est
+ * écrit, et la route répond 503 en le disant.
  */
 export class TicketingKeysMissingError extends TechnicalError {
   constructor() {
     super(
       "folie_event.ticketing.keys_missing",
-      "La billetterie n'est pas encore configurée : inscriptions, billets et porte sont momentanément indisponibles. Réessayez plus tard ; l'équipe technique est prévenue par le bulletin de démarrage.",
+      "Les clés de la billetterie sont momentanément indisponibles : inscriptions, achats, billets et porte sont suspendus, et rien n'a été enregistré. Réessayez dans quelques minutes ; si cela dure, prévenez l'équipe technique.",
     );
   }
+}
+
+/** Deux clés en attente ne diraient plus laquelle servira. */
+export class TicketingKeyAlreadyWaitingError extends BusinessError {
+  constructor(readonly signsFrom: Date) {
+    super(
+      "folie_event.ticketing_key.already_waiting",
+      `Une clé neuve attend déjà : elle servira le ${parisDateTime(signsFrom)}. Attendez cette date avant de changer de nouveau, ou retirez-la.`,
+    );
+  }
+}
+
+export class TicketingKeyAlreadyWithdrawnError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.ticketing_key.already_withdrawn",
+      "Cette clé est déjà retirée, et une clé retirée ne revient pas. Rechargez l'écran pour voir celle qui sert.",
+    );
+  }
+}
+
+export class TicketingKeyNotFoundError extends ResourceNotFoundError {
+  constructor(id: string) {
+    super(
+      "folie_event.ticketing_key.not_found",
+      `Aucune clé de la billetterie ne porte l'identifiant « ${id} ». Rechargez l'écran.`,
+    );
+  }
+}
+
+function parisDateTime(at: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Europe/Paris",
+  }).format(at);
 }

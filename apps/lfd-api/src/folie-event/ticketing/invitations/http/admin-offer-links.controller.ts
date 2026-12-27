@@ -3,7 +3,16 @@ import type {
   FolieEventOfferLinkView,
   StaffPermission,
 } from "@lfd/backoffice-contracts";
-import { Body, Controller, Get, Header, HttpCode, Param, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  Post,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
@@ -12,6 +21,7 @@ import { StaffPermissions, StaffUserId } from "../../../../platform/auth/staff.d
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { CloseOfferLinkCommand } from "../application/close-offer-link.js";
 import { ListOfferLinksQuery } from "../application/list-offer-links.js";
 import { OpenOfferLinkCommand } from "../application/open-offer-link.js";
@@ -24,6 +34,7 @@ import { offerLinkSchema, type OfferLinkBody } from "./offer-link-payloads.js";
  */
 @Controller("admin")
 @AdminSurface("folie_event_guests")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminOfferLinksController {
   constructor(
     private readonly commands: CommandBus,

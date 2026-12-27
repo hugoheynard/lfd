@@ -9,6 +9,7 @@ import {
   Published,
   Sessions,
   Stock,
+  Upkeep,
 } from "../../../registration/application/__tests__/registration-doubles.js";
 import { RecordingFunnelTally } from "../../../funnel/application/__tests__/funnel-doubles.js";
 import { PaymentAbandonment } from "../../../purchase/application/payment-abandonment.js";
@@ -106,7 +107,8 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     tally,
     unitOfWork,
   );
-  const sweeper = new SweepExpiredSelectionsHandler(due, expiry, abandonment, clock);
+  const keys = new Upkeep();
+  const sweeper = new SweepExpiredSelectionsHandler(due, expiry, abandonment, keys, clock);
   const advance = (minutes: number) => {
     clock.set(new Date(clock.now().getTime() + minutes * MINUTE));
   };
@@ -129,6 +131,7 @@ export function selectionScene(open: Partial<OpenSession> = {}) {
     holder,
     releaser,
     sweeper,
+    keys,
     tally,
   };
 }

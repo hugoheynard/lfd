@@ -3,6 +3,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { CardPayments } from "../../../../payment/channels/requests/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { AccessTokens } from "../../keys/domain/access-tokens.js";
+import { TicketSigner } from "../../keys/domain/ticket-signer.js";
 import { SelectionReader } from "../../selection/domain/ports/selection.reader.js";
 import { SelectionSecrets } from "../../selection/domain/ports/selection-secrets.js";
 import { assertSecretOpens } from "../../selection/application/selection-support.js";
@@ -55,10 +57,13 @@ export class PaySelectionHandler implements ICommandHandler<
     private readonly purchases: PurchaseReader,
     private readonly start: PurchasePaymentStart,
     private readonly cards: CardPayments,
+    private readonly tokens: AccessTokens,
+    private readonly signer: TicketSigner,
     private readonly clock: Clock,
   ) {}
 
   /**
+   * @throws {TicketingKeysMissingError} les clés manquent : rien n'est lu ni écrit.
    * @throws {SelectionNotFoundError} le secret n'ouvre pas la sélection.
    * @throws {SelectionExpiredError} l'échéance est passée, ou le paiement a été abandonné.
    * @throws {PurchaseAlreadyPaidError} la commande est déjà payée.
@@ -66,6 +71,9 @@ export class PaySelectionHandler implements ICommandHandler<
    * @throws {CardAccountNotReadyForEventError} le compte de l'événement n'est pas prêt.
    */
   async execute({ selectionId, secret }: PaySelectionCommand): Promise<FolieEventPaymentStartView> {
+    // On ne débite personne sans pouvoir faire son billet, un paiement déjà engagé compris.
+    this.tokens.assertReady();
+    this.signer.assertReady();
     const seen = assertSecretOpens(this.secrets, await this.selections.byId(selectionId), secret);
     const existing = await this.purchases.ofSelection(selectionId);
     if (existing !== null && existing.cardPaymentId !== null) {

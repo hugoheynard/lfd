@@ -1,9 +1,10 @@
-import { Controller, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Controller, HttpCode, Post, UseGuards, UseInterceptors } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { Public } from "../../../../platform/auth/public.decorator.js";
 import { RecomputeGuard } from "../../../../platform/auth/recompute.guard.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import {
   SendRemindersCommand,
   type FolieEventReminderSweepReport,
@@ -31,6 +32,7 @@ export interface FolieEventReminderSweepView extends FolieEventReminderSweepRepo
 @Controller("admin/reminders/sweep")
 @Public()
 @UseGuards(RecomputeGuard)
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class ReminderSweepController {
   constructor(private readonly commands: CommandBus) {}
 

@@ -728,6 +728,10 @@ const PRESERVED_TABLES = [
   // TRUNCATE : vidés, ils ne reviendraient plus. Une suite n'y écrit pas.
   "accounting_activity",
   "accounting_activity_accounts",
+  // Les clés de la billetterie, créées au démarrage de l'application : vidées,
+  // le trousseau en mémoire signerait sous des clés que la base ne connaît plus.
+  // Seule `folie-event-ticketing-keys.e2e-spec.ts` les vide.
+  "ticketing_key",
 ] as const;
 
 /**

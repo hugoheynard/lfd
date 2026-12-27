@@ -1,13 +1,10 @@
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
-import { HmacAccessTokens } from "../../../keys/infrastructure/hmac-access-tokens.js";
+import { keyScene, readyKeyScene } from "../../../keys/infrastructure/__tests__/key-scene.js";
 import { HmacOfferLinkTokens } from "../hmac-offer-link-tokens.js";
 
-const KEY = Buffer.alloc(32, 7);
-
 describe("le jeton d'une invitation", () => {
-  const tokens = new HmacOfferLinkTokens(KEY);
-
-  it("ouvre son lien, et rien d'un caractère changé", () => {
+  it("ouvre son lien, et rien d'un caractère changé", async () => {
+    const tokens = new HmacOfferLinkTokens((await readyKeyScene()).keyring);
     const token = tokens.issue("l1");
     expect(tokens.open(token)).toBe("l1");
     expect(tokens.open(token.replace("l1", "l2"))).toBeNull();
@@ -17,13 +14,26 @@ describe("le jeton d'une invitation", () => {
     }
   });
 
-  it("n'ouvre pas « mes billets », ni l'inverse", () => {
-    const access = new HmacAccessTokens(KEY);
+  it("n'ouvre pas « mes billets », ni l'inverse", async () => {
+    const { keyring, access } = await readyKeyScene();
+    const tokens = new HmacOfferLinkTokens(keyring);
     expect(access.open(tokens.issue("l1"))).toBeNull();
     expect(tokens.open(access.issue({ kind: "offer", id: "l1" }))).toBeNull();
   });
 
+  it("s'ouvre encore après un changement de clé, plus après son retrait", async () => {
+    const { keyring, rotate, withdraw, kidOf } = await readyKeyScene();
+    const tokens = new HmacOfferLinkTokens(keyring);
+    const old = kidOf("access_link");
+    const sent = tokens.issue("l1");
+    await rotate("access_link");
+    expect(tokens.open(sent)).toBe("l1");
+    await withdraw("access_link", old);
+    expect(tokens.open(sent)).toBeNull();
+  });
+
   it("sans clé, le dit au lieu de signer", () => {
-    expect(() => new HmacOfferLinkTokens(null).issue("l1")).toThrow(TicketingKeysMissingError);
+    const tokens = new HmacOfferLinkTokens(keyScene().keyring);
+    expect(() => tokens.issue("l1")).toThrow(TicketingKeysMissingError);
   });
 });

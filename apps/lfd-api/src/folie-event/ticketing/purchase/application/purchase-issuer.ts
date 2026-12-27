@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { OpenSessions, type OpenSession } from "../../../programme/channels/index.js";
+import { IssuingKeys } from "../../keys/domain/ports/issuing-keys.js";
 import { TicketIssuerUnknownError } from "../../registration/domain/registration-errors.js";
 import { PaidSeats } from "../../seats/domain/ports/paid-seats.js";
 import type { SeatHold } from "../../selection/domain/seat-hold.js";
@@ -41,11 +42,14 @@ export class PurchaseIssuer {
     private readonly ids: IdGenerator,
     private readonly holders: HolderTicketsReader,
     private readonly mails: FolieEventMails,
+    private readonly keys: IssuingKeys,
   ) {}
 
   /**
    * @returns `null` : une séance ou un tarif n'est plus au programme, aucun billet ne s'émet.
    * @throws {TicketIssuerUnknownError} la société n'a plus de nom à imprimer.
+   * @throws {TicketingKeysMissingError} pas de clé, même après relecture : le
+   * paiement échoue en entier, et le rejeu du prestataire le reprend.
    */
   async prepare(
     purchase: PurchaseSnapshot,
@@ -60,6 +64,7 @@ export class PurchaseIssuer {
     if (missingSessions(holds, sessions)) {
       return null;
     }
+    await this.keys.assertReady();
     const names = await this.names.namesOf([purchase.legalEntityId]);
     const legalEntityName = names.get(purchase.legalEntityId);
     if (legalEntityName === undefined) {

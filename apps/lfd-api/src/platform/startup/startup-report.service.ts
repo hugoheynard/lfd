@@ -128,8 +128,6 @@ export class StartupReport implements OnApplicationBootstrap {
       hasShelfCache: this.config.shopShelfCacheUrl() !== null,
       hasDayVersionsCache: this.config.dayVersionsCacheUrl() !== null,
       hasFolieEventSiteUrl: this.config.folieEventSiteUrl() !== null,
-      hasFolieEventKeys:
-        this.config.folieEventAccessKey() !== null && this.config.folieEventTicketKeys() !== null,
     };
   }
 }

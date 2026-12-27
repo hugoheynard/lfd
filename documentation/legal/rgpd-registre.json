@@ -925,6 +925,24 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticketing_key.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a changé une clé de la billetterie de Folie Event ; vide quand le serveur l'a créée (`folie_event.ticketing_key`, documentation/folie-event/plan-cles-des-billets.md, § 2). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticketing_key.withdrawn_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a retiré une clé de la billetterie de Folie Event, ce qui annule les billets ou les liens qu'elle a signés (`folie_event.ticketing_key`, documentation/folie-event/plan-cles-des-billets.md, § 2). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_event.promo_code.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

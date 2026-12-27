@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, UseInterceptors } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
@@ -6,6 +6,7 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { GetOfferReportQuery } from "../application/get-offer-report.js";
 import { OfferTicketsCommand } from "../application/offer-tickets.js";
 import type {
@@ -21,6 +22,7 @@ import { offerTicketsSchema, type OfferTicketsBody } from "./offer-payloads.js";
  */
 @Controller("admin/events")
 @AdminSurface("folie_event_guests")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminOfferedTicketsController {
   constructor(
     private readonly commands: CommandBus,

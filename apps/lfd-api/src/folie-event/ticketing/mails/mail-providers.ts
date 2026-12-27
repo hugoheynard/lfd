@@ -1,10 +1,5 @@
 import type { Provider, Type } from "@nestjs/common";
 
-import { AppConfig } from "../../../platform/config/app-config.js";
-import { AccessTokens } from "../keys/domain/access-tokens.js";
-import { TicketSigner } from "../keys/domain/ticket-signer.js";
-import { Ed25519TicketSigner } from "../keys/infrastructure/ed25519-ticket-signer.js";
-import { HmacAccessTokens } from "../keys/infrastructure/hmac-access-tokens.js";
 import { DueRemindersReader } from "../registration/domain/ports/registration.repository.js";
 import { SendRemindersHandler } from "../registration/application/send-reminders.js";
 import { ReminderSweepController } from "../registration/http/reminder-sweep.controller.js";
@@ -41,23 +36,13 @@ export const MAIL_CONTROLLERS: readonly Type[] = [
 ];
 
 /**
- * Ce qu'il faut pour écrire « vos billets » et leurs suites : les clés (le
- * lien d'accès, le QR), lues dans `AppConfig` au démarrage, le site, les
+ * Ce qu'il faut pour écrire « vos billets » et leurs suites : le site, les
  * billets d'un détenteur. Des adaptateurs sans état, branchés par le module
  * de la billetterie ET par celui que le programme importe pour l'annulation
- * d'une soirée (`TicketingReadingsModule`).
+ * d'une soirée (`TicketingReadingsModule`). Les clés, elles, ont un état : les
+ * deux modules importent `TicketingKeysModule`, qui en tient un seul trousseau.
  */
 export const TICKET_MAIL_PROVIDERS: readonly Provider[] = [
-  {
-    provide: AccessTokens,
-    useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
-    inject: [AppConfig],
-  },
-  {
-    provide: TicketSigner,
-    useFactory: (config: AppConfig) => new Ed25519TicketSigner(config.folieEventTicketKeys()),
-    inject: [AppConfig],
-  },
   { provide: FolieEventSite, useClass: ConfigFolieEventSite },
   { provide: HolderTicketsReader, useClass: PrismaHolderTicketsReader },
   TicketLinks,

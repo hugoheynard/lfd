@@ -16,6 +16,7 @@ import {
   Post,
   Put,
   Req,
+  UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
@@ -24,6 +25,7 @@ import { Public } from "../../../../platform/auth/public.decorator.js";
 import { resolveClientIp } from "../../../../platform/security/client-ip.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { HoldResaleTicketsCommand } from "../../resale/application/hold-resale-tickets.js";
 import { AcceptTermsCommand } from "../application/accept-terms.js";
 import { ApplyPromoCodeCommand } from "../application/apply-promo-code.js";
@@ -84,6 +86,7 @@ function secretOf(header: string | undefined): string | null {
  */
 @Controller("public/selections")
 @Public()
+@UseInterceptors(TicketingKeysMissingInterceptor)
 @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
 export class PublicSelectionsController {
   constructor(

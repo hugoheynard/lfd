@@ -1,7 +1,8 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { Injectable } from "@nestjs/common";
 
 import { AccessTokens, type TicketHolder, type TicketHolderKind } from "../domain/access-tokens.js";
-import { TicketingKeysMissingError } from "../domain/key-errors.js";
+import { AccessLinkKeys } from "./key-material.js";
+import { macOf, sameMac } from "./link-mac.js";
 
 const SEPARATOR = ".";
 
@@ -16,45 +17,30 @@ const PREFIXES: Readonly<Record<Exclude<TicketHolderKind, "registration">, strin
   transfer: "t-",
 };
 
-/**
- * Le lien d'accès en HMAC-SHA256, sous `FOLIE_EVENT_ACCESS_KEY`. Construit par
- * une fabrique du module à partir d'`AppConfig` : `null`, chaque usage lève
- * {@link TicketingKeysMissingError}.
- */
+/** Le lien d'accès en HMAC-SHA256, sous la clé des liens. */
+@Injectable()
 export class HmacAccessTokens extends AccessTokens {
-  constructor(private readonly key: Buffer | null) {
+  constructor(private readonly keys: AccessLinkKeys) {
     super();
   }
 
   assertReady(): void {
-    this.requireKey();
+    this.keys.signingLinkKey();
   }
 
   issue(holder: TicketHolder): string {
-    return `${bodyOf(holder)}${SEPARATOR}${macOf(this.requireKey(), holder)}`;
+    return `${bodyOf(holder)}${SEPARATOR}${signatureOf(this.keys.signingLinkKey(), holder)}`;
   }
 
   open(token: string): TicketHolder | null {
-    const key = this.requireKey();
+    const keys = this.keys.openingLinkKeys();
     const cut = token.lastIndexOf(SEPARATOR);
-    if (cut <= 0) {
-      return null;
-    }
-    const holder = holderOf(token.slice(0, cut));
+    const holder = cut <= 0 ? null : holderOf(token.slice(0, cut));
     if (holder === null) {
       return null;
     }
-    const given = Buffer.from(token.slice(cut + 1), "utf8");
-    const expected = Buffer.from(macOf(key, holder), "utf8");
-    // Temps constant : la comparaison ne dit pas jusqu'où un faux jeton est juste.
-    return given.length === expected.length && timingSafeEqual(given, expected) ? holder : null;
-  }
-
-  private requireKey(): Buffer {
-    if (this.key === null) {
-      throw new TicketingKeysMissingError();
-    }
-    return this.key;
+    const mac = token.slice(cut + 1);
+    return keys.some((key) => sameMac(mac, signatureOf(key, holder))) ? holder : null;
   }
 }
 
@@ -73,7 +59,6 @@ function holderOf(body: string): TicketHolder | null {
 }
 
 /** Une inscription signe son identifiant seul ; les autres, leur genre avec. */
-function macOf(key: Buffer, holder: TicketHolder): string {
-  const signed = holder.kind === "registration" ? holder.id : `${holder.kind}:${holder.id}`;
-  return createHmac("sha256", key).update(signed, "utf8").digest("base64url");
+function signatureOf(key: Buffer, holder: TicketHolder): string {
+  return macOf(key, holder.kind === "registration" ? holder.id : `${holder.kind}:${holder.id}`);
 }

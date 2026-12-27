@@ -1,6 +1,6 @@
 # Les clés des billets, créées par le serveur
 
-> 📝 **Plan, 2026-12-26. Rien n'est bâti.** À faire avant la mise en ligne
+> 🟨 **Plan, 2026-12-26. K1 est bâti (2026-12-27), rien n'est déployé.** À faire avant la mise en ligne
 > ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md), étape 1) : aucune clé n'est posée, aucun vrai
 > billet n'existe, il n'y a donc rien à reprendre. Contredit par `vitruve` le 2026-12-26 : ses onze
 > objections, dont trois bloquantes, sont dans le texte.
@@ -143,7 +143,7 @@ exemplaires, et un report de séance enverrait des QR signés d'une clé retiré
   arrive. 🔴 Une panne ici n'empêche jamais l'API de démarrer : la boutique ne dépend pas de la
   billetterie. Tout ce qui signe hors d'une route publique trouve donc ses clés prêtes.
 - **Si ce premier essai a échoué**, l'intercepteur réessaie avant de répondre, et couvre désormais aussi
-  les achats, les sélections et les routes de l'équipe ; le balayage des sélections réessaie d'abord.
+  les achats, les sélections et les routes de l'équipe, dont trois du programme (annuler, reporter) ; le balayage des sélections réessaie d'abord.
   Toujours sans clé : 503, sans rien écrire.
 - 🔴 **On ne débite personne sans pouvoir faire son billet** : `PaySelectionHandler` appelle
   `assertReady()` avant de créer le paiement, comme l'inscription le fait déjà. Un paiement confirmé
@@ -200,16 +200,9 @@ Les deux `POST` portent l'identifiant de la demande : rejouée, elle relit les c
 
 ## 6. Ce qui disparaît
 
-`FOLIE_EVENT_TICKET_KEYS` et `FOLIE_EVENT_ACCESS_KEY` étaient absentes de GitHub au 2026-12-24
-(`plan-mise-en-ligne.md`, § 1) : **le revérifier au début de K1**, puis les retirer **en un seul
-commit**, que la porte `runtime-keys` confronte :
-
-- `platform/config/folie-event-keys.ts` et ses tests, `app-config.ts`, `container/worker.ts`,
-  `deploy_lfd_api.yml`, `capability-audit.ts`, `startup-report.service.ts`, `test/setup-env.ts`,
-  `.env.example` ;
-- `secrets-et-variables.md`, la section du runbook **et** son paragraphe « Si l'API refuse de démarrer en
-  citant `FOLIE_EVENT_…` », le geste 1 de `plan-mise-en-ligne.md` ;
-- le message de `key-errors.ts`, qui renvoie au bulletin de démarrage.
+Les deux variables d'environnement `FOLIE_EVENT_TICKET_KEYS` et `FOLIE_EVENT_ACCESS_KEY` sont retirées
+du code, du Worker, du déploiement, de l'audit de démarrage et des docs. Elles n'ont jamais été posées
+dans GitHub (revérifié le 2026-12-27).
 
 L'API ne peut donc plus refuser de démarrer à cause d'une clé de billet mal formée.
 `FOLIE_EVENT_SITE_URL` reste.
@@ -228,8 +221,8 @@ ligne : `ticketing_key.secret_sealed` est à resceller avec le reste.
 
 - **Domaine** : une seule clé en attente ; retirer celle qui signe, avec une suivante lisible ou non ; la
   bascule à l'heure dite ; une requête arrivée avant la création.
-- **Adaptateurs** : un QR et les trois jetons signés avant un changement s'ouvrent après ; refusés après
-  un retrait ; un scellé déplacé d'une ligne à l'autre est refusé ; clé du coffre changée : le QR se
+- **Adaptateurs** : un QR et les trois jetons signés avant un changement s'ouvrent après ; après un
+  retrait, un lien est refusé, et un QR n'est plus accepté qu'au dépôt des passages (§ 5) ; un scellé déplacé d'une ligne à l'autre est refusé ; clé du coffre changée : le QR se
   vérifie toujours, rien ne se crée ; clé du coffre remise : tout resert.
 - **e2e** : première création, deux créations simultanées n'en laissent qu'une par usage ; droit exigé ;
   aucun secret dans les réponses ; base en panne au chargement : 503 sur la billetterie, `/health` et la

@@ -1,6 +1,6 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Signer } from "../../../registration/application/__tests__/registration-doubles.js";
+import { Deposited } from "../../../registration/application/__tests__/registration-doubles.js";
 import { TicketEntries } from "../../../tickets/domain/ports/ticket-entries.js";
 import { Ticket } from "../../../tickets/domain/ticket.js";
 import type { DoorDepositor, DoorPassage, PresenceDelta } from "../../domain/door-passage.js";
@@ -109,7 +109,7 @@ function scene(
   const ledger = new Ledger(log);
   const entries = new Entries(log, tickets);
   const handler = new RecordDoorPassagesHandler(
-    new Signer(),
+    new Deposited(),
     ledger,
     entries,
     new DirectUnitOfWork(),
@@ -252,7 +252,7 @@ describe("RecordDoorPassagesHandler — les frontières du lot", () => {
     await send([{ clientId: "c1", deviceAt: DURING, kind: "walk_in" }]);
     // Un autre accès, mêmes `client_id` : la clé est (accès, client), pas le client seul.
     const other = new RecordDoorPassagesHandler(
-      new Signer(),
+      new Deposited(),
       ledger,
       new Entries([], []),
       new DirectUnitOfWork(),

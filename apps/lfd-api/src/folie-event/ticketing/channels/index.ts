@@ -13,3 +13,10 @@ export type { SeatsTaken } from "./taken-seats.js";
 export { SoldTickets } from "./sold-tickets.js";
 export { ResaleTicketsOnSale } from "./resale-tickets.js";
 export type { ResaleTickets, ResaleTypeOnSale } from "./resale-tickets.js";
+
+/**
+ * ## Ce qu'une route du programme qui fait signer des billets doit porter
+ *
+ * Annuler ou reporter une soirée réécrit à ses inscrits : sans clé, 503.
+ */
+export { TicketingKeysMissingInterceptor } from "../keys/http/keys-missing.interceptor.js";

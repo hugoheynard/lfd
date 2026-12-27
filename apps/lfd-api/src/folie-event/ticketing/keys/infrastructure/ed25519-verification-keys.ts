@@ -1,23 +1,20 @@
-import type { FolieEventTicketKeys } from "../../../../platform/config/folie-event-keys.js";
-import { TicketingKeysMissingError } from "../domain/key-errors.js";
+import { Injectable } from "@nestjs/common";
+
 import {
   TicketVerificationKeys,
   type TicketVerificationKey,
 } from "../domain/ticket-verification-keys.js";
+import { TicketQrKeys } from "./key-material.js";
+import { spkiOf } from "./sealed-ticketing-key.js";
 
-/** Les parties publiques de `FOLIE_EVENT_TICKET_KEYS`, exportées en SPKI. */
+/** Les parties publiques du trousseau, exportées en SPKI. */
+@Injectable()
 export class Ed25519VerificationKeys extends TicketVerificationKeys {
-  constructor(private readonly keys: FolieEventTicketKeys | null) {
+  constructor(private readonly keys: TicketQrKeys) {
     super();
   }
 
   publicKeys(): readonly TicketVerificationKey[] {
-    if (this.keys === null) {
-      throw new TicketingKeysMissingError();
-    }
-    return [...this.keys.publicKeys].map(([kid, key]) => ({
-      kid,
-      spki: key.export({ format: "der", type: "spki" }).toString("base64"),
-    }));
+    return [...this.keys.verifyingQrKeys()].map(([kid, key]) => ({ kid, spki: spkiOf(key) }));
   }
 }

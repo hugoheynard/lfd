@@ -3,7 +3,16 @@ import type {
   FolieEventMessageAudienceView,
   FolieEventSentMessageView,
 } from "@lfd/backoffice-contracts";
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
@@ -11,6 +20,7 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { GetMessageAudienceQuery } from "../application/get-message-audience.js";
 import { ListEventMessagesQuery } from "../application/list-event-messages.js";
 import { SendEventMessageCommand } from "../application/send-event-message.js";
@@ -29,6 +39,7 @@ import {
  */
 @Controller("admin/events")
 @AdminSurface("folie_event_messages")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminEventMessagesController {
   constructor(
     private readonly commands: CommandBus,

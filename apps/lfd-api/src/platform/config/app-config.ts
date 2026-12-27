@@ -7,11 +7,6 @@ import type { NetworkCallMode } from "../database/network-call-mode.js";
 import type { PurgeMode } from "../retention/purge-mode.js";
 import { normalizeBootstrapEmail } from "./bootstrap-admin-email.js";
 import { CARD_ACCOUNTS, type CardAccountName, type CardAccountSecrets } from "./card-accounts.js";
-import {
-  parseFolieEventAccessKey,
-  parseFolieEventTicketKeys,
-  type FolieEventTicketKeys,
-} from "./folie-event-keys.js";
 import { PAY_LINK_ORIGINS, type PayLinkOrigin } from "./pay-link-origins.js";
 import {
   type RoutePlannerEndpoint,
@@ -117,8 +112,6 @@ export class AppConfig {
   private readonly listenUrl: string | null;
   private readonly fieldKey: Buffer;
   private readonly fieldKeyIsConfigured: boolean;
-  private readonly folieEventAccessKeyValue: Buffer | null;
-  private readonly folieEventTicketKeysValue: FolieEventTicketKeys | null;
 
   constructor() {
     this.database = postgresUrl(required("DATABASE_LFD_URL"));
@@ -171,12 +164,6 @@ export class AppConfig {
     const configuredFieldKey = optionalFieldEncryptionKey();
     this.fieldKeyIsConfigured = configuredFieldKey !== null;
     this.fieldKey = resolveFieldEncryptionKey(configuredFieldKey, this.production);
-    this.folieEventAccessKeyValue = parseFolieEventAccessKey(
-      optionalString("FOLIE_EVENT_ACCESS_KEY"),
-    );
-    this.folieEventTicketKeysValue = parseFolieEventTicketKeys(
-      optionalString("FOLIE_EVENT_TICKET_KEYS"),
-    );
   }
 
   /**
@@ -622,25 +609,12 @@ export class AppConfig {
   }
 
   /**
-   * La clé du HMAC des liens d'accès aux billets de Folie Event, ou `null` —
-   * alors l'inscription et « mes billets » répondent 503.
-   */
-  folieEventAccessKey(): Buffer | null {
-    return this.folieEventAccessKeyValue;
-  }
-
-  /**
    * L'adresse du site public de Folie Event (`https://folie-events.com`), ou
    * `null` — alors les e-mails des billets partent sans le lien « mes
    * billets » : le QR de chaque billet y est quand même.
    */
   folieEventSiteUrl(): string | null {
     return this.folieEventSiteUrlValue;
-  }
-
-  /** Les clés Ed25519 du QR des billets de Folie Event, ou `null` (même conséquence). */
-  folieEventTicketKeys(): FolieEventTicketKeys | null {
-    return this.folieEventTicketKeysValue;
   }
 
   /** La paire VAPID, ou `null` — alors aucune notification n'est poussée. */

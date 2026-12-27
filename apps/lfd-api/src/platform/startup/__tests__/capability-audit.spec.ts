@@ -30,7 +30,6 @@ const ALL_PRESENT: CapabilitySnapshot = {
   hasShelfCache: true,
   hasDayVersionsCache: true,
   hasStampListener: true,
-  hasFolieEventKeys: true,
   hasFolieEventSiteUrl: true,
 };
 

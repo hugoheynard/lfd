@@ -199,9 +199,9 @@ Un agrégat `Ticket`, un par place.
 - **Le QR porte un jeton signé** : l'identifiant du billet et l'identifiant de la clé,
   signés en Ed25519. Ni nom, ni e-mail, ni séance en clair. La porte, en E3, vérifiera la
   signature avec la clé publique, sans réseau (`concept.md`, § 10).
-- **Les clés vivent dans la configuration** : `FOLIE_EVENT_TICKET_KEYS`, une liste
-  `[{ kid, privateKey? , publicKey }]`, lue et validée par `AppConfig`. La clé qui signe
-  est la seule qui porte sa partie privée ; les autres ne servent qu'à vérifier.
+- **Les clés sont créées par le serveur** et rangées scellées en base
+  ([`plan-cles-des-billets.md`](plan-cles-des-billets.md)). Une seule signe ; les autres
+  ne servent qu'à vérifier.
   Changer de clé ne rend pas faux les billets déjà émis (§ 10). La porte recevra les
   clés publiques avec la liste des billets (E3).
 - **Rien ne s'efface.** Un billet annulé garde sa ligne, son motif et sa date.
@@ -363,16 +363,10 @@ billet que le fisc demande (§ 5.6) n'en contiennent pas.
 ## 10. Le déploiement et le runbook
 
 1. **E2.0 seul** : la ressource `folie_event_guests`, sans l'accorder.
-2. **Avant E2.2** : deux secrets sur le Worker de l'API, **puis** une image neuve
-   (relancer le même commit ne redémarre pas le container) :
-   - `FOLIE_EVENT_TICKET_KEYS` (§ 5.4) ;
-   - `FOLIE_EVENT_ACCESS_KEY`, la clé du HMAC des liens (§ 5.2).
-3. **Sans eux, l'API démarre quand même** : une API qui ne démarre pas sans secret
-   rendrait le retour arrière impossible. `AppConfig` lit chaque variable en
-   facultative ; présente et mal formée, elle refuse de démarrer. Absente, `/health` la
-   déclare dans ses capacités dégradées, comme les autres (`capabilities.degraded`), et
-   **l'inscription répond 503** en le disant, sans rien écrire. Les deux s'inscrivent à la
-   porte `runtime-keys`, qui tient la liste des variables transmises au déploiement.
+2. **Les clés** (§ 5.2 et § 5.4) : rien à poser, le serveur les crée à son premier démarrage
+   ([`plan-cles-des-billets.md`](plan-cles-des-billets.md)).
+3. **Sans clé utilisable, l'API démarre et sert quand même** ; les routes qui signent
+   répondent 503 en le disant, sans rien écrire.
 4. **Avant le premier billet en production** : l'espace d'e-mails Folie Event et son
    domaine vérifiés chez Resend, suivi des clics coupé.
 
@@ -385,17 +379,7 @@ sur un code qui ne connaît pas cet espace : **le retour vers une version antér
 E2.3 se fait après avoir vidé les demandes Folie Event en attente**, ou en les marquant
 échouées. Cette phrase va au runbook, et `lecteur-de-migrations` relit la migration.
 
-À écrire au runbook, au bâti d'E2.2 :
-
-- **Changer la clé de signature** : ajouter la nouvelle avec sa partie privée, retirer
-  la partie privée de l'ancienne en gardant sa partie publique. Ne jamais retirer une clé
-  publique qui vérifie encore un billet d'une séance à venir.
-- **Une clé privée volée** : la retirer **entièrement**. ⚠️ Tous les billets qu'elle a
-  signés deviennent alors invalides à la porte, légitimes compris, jusqu'à leur
-  réémission : un geste du back-office qui n'existe qu'à partir d'E3. Avant E3, il n'y a
-  pas de porte, donc rien à refuser ; mais il faut savoir qu'on le déclenche.
-- **La clé du HMAC volée** : en poser une neuve. Tous les liens d'accès déjà envoyés
-  cessent de marcher ; « retrouver mes billets » en renvoie de neufs.
+Changer une clé, ou en retirer une volée : [`plan-cles-des-billets.md`](plan-cles-des-billets.md), § 5.
 
 ## 11. Les tests
 

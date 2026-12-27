@@ -1,41 +1,34 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { Injectable } from "@nestjs/common";
 
 import { GuestLinkTokens, type GuestLink } from "../domain/guest-link-tokens.js";
-import { TicketingKeysMissingError } from "../domain/key-errors.js";
+import { AccessLinkKeys } from "./key-material.js";
+import { derivedKey, macOf, sameMac } from "./link-mac.js";
 
 /** Ce que cette clé dérivée signe, et rien d'autre. Le changer tue tous les liens envoyés. */
 const PURPOSE = "folie-event/guest-link/v1";
 const SHAPE = /^([^.]+)\.(\d{1,9})\.([^.]+)$/u;
 
-/** `<billet>.<numéro>.<HMAC-SHA256>`, sous une clé tirée de `FOLIE_EVENT_ACCESS_KEY`. */
+/** `<billet>.<numéro>.<HMAC-SHA256>`, sous une clé tirée de celle des liens. */
+@Injectable()
 export class HmacGuestLinkTokens extends GuestLinkTokens {
-  private readonly key: Buffer | null;
-
-  constructor(accessKey: Buffer | null) {
+  constructor(private readonly keys: AccessLinkKeys) {
     super();
-    this.key =
-      accessKey === null ? null : createHmac("sha256", accessKey).update(PURPOSE, "utf8").digest();
   }
 
   issue(link: GuestLink): string {
-    return `${bodyOf(link)}.${this.macOf(link)}`;
+    return `${bodyOf(link)}.${signatureOf(this.keys.signingLinkKey(), link)}`;
   }
 
   open(token: string): GuestLink | null {
-    const [, ticketId, rev, mac] = SHAPE.exec(token) ?? [];
-    const link = { ticketId: ticketId ?? "", rev: Number(rev ?? "0") };
-    const given = Buffer.from(mac ?? "", "utf8");
-    const expected = Buffer.from(this.macOf(link), "utf8");
-    // Temps constant : la comparaison ne dit pas jusqu'où un faux jeton est juste.
-    return given.length === expected.length && timingSafeEqual(given, expected) ? link : null;
+    const keys = this.keys.openingLinkKeys();
+    const [, ticketId = "", rev = "0", mac = ""] = SHAPE.exec(token) ?? [];
+    const link = { ticketId, rev: Number(rev) };
+    return keys.some((key) => sameMac(mac, signatureOf(key, link))) ? link : null;
   }
+}
 
-  private macOf(link: GuestLink): string {
-    if (this.key === null) {
-      throw new TicketingKeysMissingError();
-    }
-    return createHmac("sha256", this.key).update(bodyOf(link), "utf8").digest("base64url");
-  }
+function signatureOf(key: Buffer, link: GuestLink): string {
+  return macOf(derivedKey(key, PURPOSE), bodyOf(link));
 }
 
 function bodyOf({ ticketId, rev }: GuestLink): string {

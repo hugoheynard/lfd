@@ -1,13 +1,11 @@
 /**
- * E2E de **la billetterie sans ses clés** (`plan-e2.md`, § 10) : l'API
- * démarre, et s'inscrire, voir ses billets ou en rendre un répondent 503 en le
- * disant, sans rien écrire. Les deux ports sont construits comme l'API les
- * construirait sans `FOLIE_EVENT_ACCESS_KEY` ni `FOLIE_EVENT_TICKET_KEYS`.
+ * E2E de **la billetterie dont les clés ne se chargent pas**
+ * (`plan-cles-des-billets.md`, § 4) : l'API démarre, la boutique répond, et
+ * s'inscrire, voir ses billets ou en rendre un répondent 503 en le disant, sans
+ * rien écrire. Seule la lecture des clés est en panne, comme si la base n'avait
+ * pas répondu à elle ; tout le reste est vrai.
  */
-import { AccessTokens } from "../src/folie-event/ticketing/keys/domain/access-tokens.js";
-import { TicketSigner } from "../src/folie-event/ticketing/keys/domain/ticket-signer.js";
-import { Ed25519TicketSigner } from "../src/folie-event/ticketing/keys/infrastructure/ed25519-ticket-signer.js";
-import { HmacAccessTokens } from "../src/folie-event/ticketing/keys/infrastructure/hmac-access-tokens.js";
+import { TicketingKeySource } from "../src/folie-event/ticketing/keys/infrastructure/ticketing-key-source.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { body, giveBack, myTickets, register } from "./folie-event-registration-scene.js";
@@ -20,8 +18,10 @@ beforeAll(async () => {
   ctx = await bootstrapE2e({
     overrides: [
       ADMIN_VERIFIER_OVERRIDE,
-      { token: AccessTokens, value: new HmacAccessTokens(null) },
-      { token: TicketSigner, value: new Ed25519TicketSigner(null) },
+      {
+        token: TicketingKeySource,
+        value: { readAll: () => Promise.reject(new Error("la base ne répond pas (e2e)")) },
+      },
     ],
   });
 });
@@ -38,12 +38,15 @@ describe("Folie Events — la billetterie sans ses clés", () => {
 
     const refused = await register(ctx, event.slug, body(event)).expect(503);
     expect(refused.body).toMatchObject({ code: "folie_event.ticketing.keys_missing" });
-    expect(jsonBody<{ message: string }>(refused).message).toMatch(/pas encore configurée/u);
+    expect(jsonBody<{ message: string }>(refused).message).toMatch(
+      /momentanément indisponibles.*rien n'a été enregistré/u,
+    );
     await myTickets(ctx, "r1.x").expect(503);
     await giveBack(ctx, "r1.x", "tk1").expect(503);
 
     expect(await ctx.prisma.folieEventRegistration.count()).toBe(0);
     expect(await takenInBase(ctx, event.sessionId)).toBe(0);
     await ctx.http().get("/health").expect(200);
+    await ctx.http().get("/shop/catalogue").expect(200);
   });
 });

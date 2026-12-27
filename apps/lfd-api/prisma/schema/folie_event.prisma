@@ -1450,3 +1450,34 @@ model FolieEventOfferLinkClaim {
   @@map("offer_link_claim")
   @@schema("folie_event")
 }
+
+/// Ce qu'une clé de la billetterie signe : le QR d'un billet, ou les liens envoyés par e-mail.
+enum FolieEventTicketingKeyPurpose {
+  ticket_qr
+  access_link
+
+  @@map("ticketing_key_purpose")
+  @@schema("folie_event")
+}
+
+/// Une clé de la billetterie (`documentation/folie-event/plan-cles-des-billets.md`, § 2),
+/// créée par le serveur. Retirée, elle garde sa ligne et ne revient pas.
+model FolieEventTicketingKey {
+  /// Le `kid` que porte le QR.
+  id           String                        @id
+  purpose      FolieEventTicketingKeyPurpose
+  /// `{ purpose, kid, secret }` scellé (`FieldCipher`, `FIELD_ENCRYPTION_KEY`) : jamais dans une réponse ni un journal.
+  secretSealed String                        @map("secret_sealed")
+  /// La clé publique (SPKI, base64) ; obligatoire pour le QR, absente sinon (en SQL).
+  publicSpki   String?                       @map("public_spki")
+  signsFrom    DateTime                      @map("signs_from") @db.Timestamptz(3)
+  createdAt    DateTime                      @map("created_at") @db.Timestamptz(3)
+  /// La fiche staff de qui l'a changée ; absente : créée par le serveur.
+  createdBy    String?                       @map("created_by")
+  /// Posés ensemble (en SQL).
+  withdrawnAt  DateTime?                     @map("withdrawn_at") @db.Timestamptz(3)
+  withdrawnBy  String?                       @map("withdrawn_by")
+
+  @@map("ticketing_key")
+  @@schema("folie_event")
+}

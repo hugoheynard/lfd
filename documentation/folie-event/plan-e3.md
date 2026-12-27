@@ -83,7 +83,7 @@ Vérifié dans le dépôt le 2026-12-18 :
 | Le billet a `state` en `valid` / `cancelled`, tenu par la contrainte `ticket_state`         | migration `20261228110000_les_inscriptions_de_folie_event`        |
 | Le jeton d'inscription passe par l'en-tête `x-folie-event-access-token`                     | `ticketing/tickets/http/public-tickets.controller.ts`             |
 | La passerelle ne route encore **aucune** route de Folie Event                               | `gateway/src` : aucune occurrence ; c'est le travail de FE1 à FE4 |
-| Les QR sont `<kid>.<billet>.<signature>` en Ed25519 sous `FOLIE_EVENT_TICKET_KEYS`          | `ticketing/keys/`                                                 |
+| Les QR sont `<kid>.<billet>.<signature>` en Ed25519, sous les clés du serveur               | `ticketing/keys/`                                                 |
 | Le mur entre sociétés se pose par `CompanyWalls` (`programme/channels/`) et `CompanyScopes` | `programme/access/domain/ports/company-scopes.ts`                 |
 | Un débit par adresse existe déjà pour l'inscription                                         | `registration-address-throttle.guard.ts`                          |
 

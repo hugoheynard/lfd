@@ -1,8 +1,5 @@
 import type { Provider, Type } from "@nestjs/common";
 
-import { AppConfig } from "../../../platform/config/app-config.js";
-import { GuestLinkTokens } from "../keys/domain/guest-link-tokens.js";
-import { HmacGuestLinkTokens } from "../keys/infrastructure/hmac-guest-link-tokens.js";
 import { AnswerAllergiesHandler } from "./application/answer-allergies.js";
 import { BuyerTickets } from "./application/buyer-tickets.js";
 import { BuyerVisits } from "./application/buyer-visits.js";
@@ -37,11 +34,6 @@ export const SEATING_CONTROLLERS: readonly Type[] = [PublicTableController, Publ
 export const SEATING_PROVIDERS: readonly Provider[] = [
   { provide: SeatableTickets, useClass: PrismaSeatableTickets },
   { provide: TicketReplacements, useClass: PrismaTicketReplacements },
-  {
-    provide: GuestLinkTokens,
-    useFactory: (config: AppConfig) => new HmacGuestLinkTokens(config.folieEventAccessKey()),
-    inject: [AppConfig],
-  },
   FolieEventSeatingApplication,
   PublicClientGuard,
   BuyerVisits,

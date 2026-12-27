@@ -2,7 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import { TicketSigner } from "../../keys/domain/ticket-signer.js";
+import { DepositedTickets } from "../../keys/domain/ports/deposited-tickets.js";
 import { TicketEntries } from "../../tickets/domain/ports/ticket-entries.js";
 import type { Ticket } from "../../tickets/domain/ticket.js";
 import {
@@ -47,7 +47,8 @@ export interface DoorPassageResult {
 /**
  * **Les passages d'un téléphone** (`plan-e3.md`, § 2 et § 7.2). Un passage est
  * un fait : il est toujours enregistré, puis classé. Un passage déjà reçu
- * rend son premier classement et ne compte pas deux fois.
+ * rend son premier classement et ne compte pas deux fois. Le QR d'une clé
+ * retirée désigne encore son billet : la personne est entrée.
  *
  * L'ordre des verrous : le téléphone (un lot à la fois), les billets dans
  * l'ordre de leur identifiant, le compteur, puis la ligne du curseur, prise au
@@ -63,19 +64,20 @@ export class RecordDoorPassagesHandler implements ICommandHandler<
   readonly DoorPassageResult[]
 > {
   constructor(
-    private readonly signer: TicketSigner,
+    private readonly deposited: DepositedTickets,
     private readonly ledger: DoorPassageLedger,
     private readonly entries: TicketEntries,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
   ) {}
 
-  /** @throws {TicketingKeysMissingError} un QR à vérifier, et les clés ne sont pas posées. */
+  /** @throws {TicketingKeysMissingError} un QR à vérifier, et les clés ne sont pas chargées. */
   async execute({
     depositor,
     passages,
   }: RecordDoorPassagesCommand): Promise<readonly DoorPassageResult[]> {
-    const reported = uniqueByClient(passages.map((passage) => this.reportedOf(passage)));
+    const designated = await this.deposited.designatedBy(passages.flatMap(qrOf));
+    const reported = uniqueByClient(passages.map((passage) => reportedOf(passage, designated)));
     const at = this.clock.now();
     const kept = await this.unitOfWork.run(async () => {
       await this.ledger.serialize(depositor.accessId);
@@ -119,18 +121,25 @@ export class RecordDoorPassagesHandler implements ICommandHandler<
     await this.entries.saveEntries(locked.filter(({ id }) => admitted.has(id)));
     return recorded;
   }
+}
 
-  private reportedOf(passage: SentPassage): ReportedPassage {
-    const { clientId, deviceAt } = passage;
-    if (passage.kind !== "ticket_entry") {
-      return { clientId, deviceAt, kind: passage.kind };
-    }
-    const ticket: DesignatedTicket =
-      "qr" in passage.ticket
-        ? { by: "qr", ticketId: this.signer.verify(passage.ticket.qr) }
-        : { by: "id", ticketId: passage.ticket.ticketId };
-    return { clientId, deviceAt, kind: "ticket_entry", ticket };
+function qrOf(passage: SentPassage): readonly string[] {
+  return passage.kind === "ticket_entry" && "qr" in passage.ticket ? [passage.ticket.qr] : [];
+}
+
+function reportedOf(
+  passage: SentPassage,
+  designated: ReadonlyMap<string, string | null>,
+): ReportedPassage {
+  const { clientId, deviceAt } = passage;
+  if (passage.kind !== "ticket_entry") {
+    return { clientId, deviceAt, kind: passage.kind };
   }
+  const ticket: DesignatedTicket =
+    "qr" in passage.ticket
+      ? { by: "qr", ticketId: designated.get(passage.ticket.qr) ?? null }
+      : { by: "id", ticketId: passage.ticket.ticketId };
+  return { clientId, deviceAt, kind: "ticket_entry", ticket };
 }
 
 /** Un identifiant du téléphone envoyé deux fois dans le même lot : le premier fait foi. */

@@ -11,6 +11,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
@@ -18,6 +19,7 @@ import { Throttle } from "@nestjs/throttler";
 import { GetCardPublishableKeyQuery } from "../../../../payment/channels/requests/index.js";
 import { Public } from "../../../../platform/auth/public.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
 import { OpenPurchaseQuery, type OpenedPurchase } from "../application/open-purchase.js";
 import { PaySelectionCommand } from "../application/pay-selection.js";
 
@@ -47,6 +49,7 @@ export interface FolieEventCardKeyView {
  */
 @Controller("public")
 @Public()
+@UseInterceptors(TicketingKeysMissingInterceptor)
 @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
 export class PublicPurchasesController {
   constructor(

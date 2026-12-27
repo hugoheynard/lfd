@@ -1,10 +1,19 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../../ticketing/channels/index.js";
 import { CancelPaidEventCommand } from "../application/cancel-paid-event.js";
 import { cancelPaidEventSchema, type CancelPaidEventBody } from "./paid-cancellation-payloads.js";
 
@@ -16,6 +25,7 @@ import { cancelPaidEventSchema, type CancelPaidEventBody } from "./paid-cancella
  */
 @Controller("admin/events")
 @AdminSurface("folie_event_refunds")
+@UseInterceptors(TicketingKeysMissingInterceptor)
 export class AdminPaidCancellationController {
   constructor(private readonly commands: CommandBus) {}
 
