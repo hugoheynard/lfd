@@ -173,6 +173,7 @@ import { EstablishmentDirectory } from "./domain/ports/establishment-directory.j
 import { OnCompanyDeclaredResolveNaf } from "./application/handlers/on-company-declared-resolve-naf.handler.js";
 import { RechercheEntreprisesEstablishmentDirectory } from "./infrastructure/recherche-entreprises-establishment.directory.js";
 import { MembershipReader } from "./domain/ports/membership.reader.js";
+import { SiteHeirsReader } from "./domain/ports/site-heirs.reader.js";
 import { CompanyNameReader } from "./domain/ports/company-name.reader.js";
 import { CompanySalesIdentityReader } from "./domain/ports/company-sales-identity.reader.js";
 import { PrismaCompanySalesIdentityReader } from "./infrastructure/prisma-company-sales-identity.reader.js";
@@ -213,6 +214,7 @@ import { NoteCompanyContactHandler } from "./application/commands/note-company-c
 import { AssignCompanyFollowerHandler } from "./application/commands/assign-company-follower.handler.js";
 import { RevokeKbisCertificationHandler } from "./application/commands/revoke-kbis-certification.handler.js";
 import { PrismaMembershipReader } from "./infrastructure/prisma-membership.reader.js";
+import { PrismaSiteHeirsReader } from "./infrastructure/prisma-site-heirs.reader.js";
 import { PrismaNavPreferencesRepository } from "./infrastructure/prisma-nav-preferences.repository.js";
 import { PrismaUserProfileRepository } from "./infrastructure/prisma-user-profile.repository.js";
 import { PrismaSupportRequestRepository } from "./infrastructure/prisma-support-request.repository.js";
@@ -501,6 +503,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountJournalNames,
     CommerceDeliveryAddressPointCorrector,
     { provide: CompanyMemberReader, useClass: PrismaCompanyMemberReader },
+    { provide: SiteHeirsReader, useClass: PrismaSiteHeirsReader },
     { provide: CompanyMemberRepository, useClass: PrismaCompanyMemberRepository },
     GetMyAccountHandler,
     UpdatePrimaryContactHandler,

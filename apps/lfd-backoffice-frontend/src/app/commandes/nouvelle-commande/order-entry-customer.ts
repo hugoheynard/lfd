@@ -11,7 +11,7 @@ import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 /** Un acheteur : la personne au nom de qui l'on commande — ni statut ni téléphone. */
 export type OrderEntryBuyer = Pick<
   CompanyMemberView,
-  'userId' | 'firstName' | 'lastName' | 'email' | 'role'
+  'userId' | 'firstName' | 'lastName' | 'email' | 'role' | 'via'
 >;
 
 /**
@@ -81,7 +81,7 @@ export function customerFromAdminCompany(
     payerIsPublic: company.chorusServicePayerIsPublic,
     payerIsInHouse: company.payerIsInHouse ?? false,
     addresses: company.addresses.deliveries,
-    // Toute personne rattachée peut porter une commande de l'équipe, invitation
+    // Toute personne rattachée, au site ou à son principal, peut porter une commande de l'équipe, invitation
     // acceptée ou non (décidé par Hugo le 2026-11-23) ; seul un compte
     // désactivé ne porte plus rien, et le serveur le refuserait.
     buyers: members.filter((member) => member.status !== 'disabled'),

@@ -147,7 +147,7 @@ export function membersText(members: readonly CompanyMemberView[]): string {
     `${members.length} membre(s) :`,
     ...members.map(
       (member) =>
-        `- ${member.firstName} ${member.lastName} — ${member.email} · rôle ${member.role} · ${member.status} · depuis ${day(member.joinedAt)}`,
+        `- ${member.firstName} ${member.lastName} — ${member.email} · rôle ${member.role} · ${member.status} · depuis ${day(member.joinedAt)}${member.via === undefined ? '' : ` · via ${member.via.name}`}`,
     ),
   ].join('\n');
 }

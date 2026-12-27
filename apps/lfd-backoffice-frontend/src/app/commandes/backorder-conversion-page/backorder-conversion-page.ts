@@ -53,6 +53,7 @@ import {
   AcheminementCommande,
   type FulfillmentChoice,
 } from '../nouvelle-commande/acheminement-commande/acheminement-commande';
+import { buyerName } from '../nouvelle-commande/buyer-name';
 import { buyerOf, composedDraftOf } from '../nouvelle-commande/draft-payload';
 import { DraftStore } from '../nouvelle-commande/draft.store';
 import { MontantsPanier } from '../nouvelle-commande/montants-panier/montants-panier';
@@ -157,7 +158,7 @@ export class BackorderConversionPage {
   /** L'interlocuteur retenu : celui d'origine tant qu'il a accès, puis le défaut. */
   protected readonly buyer = computed(() => buyerOf(this.draft.buyerUserId(), this.buyers()));
   protected readonly buyerOptions = computed<FoldSelectItem<string>[]>(() =>
-    this.buyers().map((member) => ({ value: member.userId, label: nameOf(member) })),
+    this.buyers().map((member) => ({ value: member.userId, label: buyerName(member) })),
   );
   /**
    * L'acheteur d'origine n'a plus d'accès au compte : le serveur le
@@ -423,10 +424,4 @@ export class BackorderConversionPage {
       // Le refus vient d'être dit ; l'estimation affichée reste.
     }
   }
-}
-
-/** Le nom d'une personne, ou son adresse quand elle n'en a pas encore. */
-function nameOf(member: OrderEntryBuyer): string {
-  const name = `${member.firstName} ${member.lastName}`.trim();
-  return name === '' ? member.email : name;
 }

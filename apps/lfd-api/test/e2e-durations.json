@@ -859,6 +859,7 @@
   "test/shortfall-decision.e2e-spec.ts": 10710,
   "test/shortfall-letter.e2e-spec.ts": 5258,
   "test/site-deadlines.e2e-spec.ts": 3036,
+  "test/site-order-bearers.e2e-spec.ts": 21482,
   "test/site-orders-from-principal.e2e-spec.ts": 11401,
   "test/site-resupply-draft.e2e-spec.ts": 4621,
   "test/site-resupply.e2e-spec.ts": 6470,

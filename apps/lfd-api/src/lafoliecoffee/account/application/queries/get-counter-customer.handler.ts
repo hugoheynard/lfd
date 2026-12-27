@@ -13,6 +13,8 @@ import { CompanyFollowsReader } from "../../domain/ports/company-follows.reader.
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { CounterCustomerReader } from "../../domain/ports/counter-customer.reader.js";
 import { InHousePayerReader } from "../../domain/ports/in-house-payer.reader.js";
+import { SiteHeirsReader, type SiteHeirRecord } from "../../domain/ports/site-heirs.reader.js";
+import { withSiteHeirs } from "../services/with-site-heirs.js";
 import { GetCounterCustomerQuery } from "./get-counter-customer.query.js";
 
 /**
@@ -48,6 +50,7 @@ export class GetCounterCustomerHandler implements IQueryHandler<
     private readonly follows: CompanyFollowsReader,
     private readonly clock: Clock,
     private readonly inHouse: InHousePayerReader,
+    private readonly heirs: SiteHeirsReader,
   ) {}
 
   async execute(query: GetCounterCustomerQuery): Promise<CounterCustomerView> {
@@ -60,9 +63,10 @@ export class GetCounterCustomerHandler implements IQueryHandler<
     if (card === null || company === null || !servedAtCounter(company.status)) {
       throw new CounterCustomerNotFoundError(query.companyId);
     }
-    const [addresses, members, payer] = await Promise.all([
+    const [addresses, members, heirs, payer] = await Promise.all([
       this.addresses.read(query.companyId),
       this.members.listOf(query.companyId),
+      this.heirs.heirsOf(query.companyId),
       this.payerOf(company, query.companyId),
     ]);
     const payerId = payer?.id ?? null;
@@ -78,7 +82,11 @@ export class GetCounterCustomerHandler implements IQueryHandler<
       payerIsInHouse,
       deliveryAddresses: [...addresses.deliveries],
       buyers: [
-        ...members.filter((member) => member.status === "active").map(toBuyer),
+        // Les personnes du principal portent aussi les commandes de ses sites.
+        ...withSiteHeirs(
+          members.filter((member) => member.status === "active"),
+          heirs,
+        ).map(toBuyer),
         // L'acheteur d'un compte ouvert au comptoir : sans rattachement (§ 3.1).
         ...(card.openingBuyer === undefined ? [] : [card.openingBuyer]),
       ],
@@ -104,12 +112,13 @@ function servedAtCounter(status: Company["status"]): boolean {
 }
 
 /** Un membre actif, sans téléphone ni date d'entrée : de quoi le choisir. */
-function toBuyer(member: CompanyMemberRecord): CounterCustomerBuyer {
+function toBuyer(member: CompanyMemberRecord | SiteHeirRecord): CounterCustomerBuyer {
   return {
     userId: member.userId,
     firstName: member.firstName,
     lastName: member.lastName,
     email: member.email,
     role: member.role,
+    ...("via" in member ? { via: member.via } : {}),
   };
 }

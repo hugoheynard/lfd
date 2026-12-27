@@ -68,6 +68,17 @@ rattachement garde son prix sans rien déclarer.
   2026-10-23) refuse toute lecture de rôle d'une personne dans une société hors
   de cette requête, en nommant la requête à utiliser.
 
+### La saisie par l'équipe
+
+`GET /admin/companies/:companyId/members` et le client du Comptoir
+(`GET /admin/counter/customers/:companyId`) rendent aussi les personnes du
+principal, avec `via` (le principal) et leur rôle hérité : la passation les
+accepte au nom du site, la liste « Commande portée par » les propose donc.
+`readSiteHeirs` (`company-standing/infrastructure/read-site-heirs.ts`) les lit
+par la même règle, `standingFromRow` ; un compte désactivé n'y est pas. Qui est
+aussi rattaché en direct n'apparaît qu'une fois. Preuve :
+`apps/lfd-api/test/site-order-bearers.e2e-spec.ts`.
+
 ### Le `Principal` et la société servie
 
 - `Principal.reachableCompanyIds` (`apps/lfd-api/src/platform/auth/principal.ts`)

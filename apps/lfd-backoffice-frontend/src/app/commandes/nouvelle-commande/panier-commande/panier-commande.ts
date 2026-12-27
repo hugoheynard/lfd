@@ -68,6 +68,7 @@ import {
   estimateSummary,
   isBlockingRefusal,
 } from '../order-estimate';
+import { buyerName } from '../buyer-name';
 import type { OrderEntryBuyer } from '../order-entry-customer';
 import {
   AcheminementCommande,
@@ -534,9 +535,5 @@ export class PanierCommande {
     this.place.emit(draft);
   }
 
-  /** Le nom d'une personne, ou son adresse quand elle n'en a pas encore. */
-  protected nameOf(member: OrderEntryBuyer): string {
-    const name = `${member.firstName} ${member.lastName}`.trim();
-    return name === '' ? member.email : name;
-  }
+  protected readonly nameOf = buyerName;
 }

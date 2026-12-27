@@ -29,13 +29,17 @@ export const counterCustomerCardSchema = z.object({
 });
 export type CounterCustomerCard = z.infer<typeof counterCustomerCardSchema>;
 
-/** Un **acheteur** : un membre actif de la société, au nom de qui commander. */
+/**
+ * Un **acheteur** : une personne active de la société, ou de son compte
+ * principal (`via`), au nom de qui commander.
+ */
 export const counterCustomerBuyerSchema = z.object({
   userId: z.string().min(1),
   firstName: z.string(),
   lastName: z.string(),
   email: z.string(),
   role: companyMemberRoleSchema,
+  via: z.object({ companyId: z.string().min(1), name: z.string() }).optional(),
 });
 export type CounterCustomerBuyer = z.infer<typeof counterCustomerBuyerSchema>;
 

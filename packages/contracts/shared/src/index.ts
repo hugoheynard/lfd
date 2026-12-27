@@ -344,6 +344,7 @@ export type {
   CompanyContactView,
   CompanyMemberStatus,
   CompanyMemberView,
+  MemberViaView,
   CompanyMemberInvitedView,
   InviteCompanyMemberPayload,
   AccountHolderPayload,
