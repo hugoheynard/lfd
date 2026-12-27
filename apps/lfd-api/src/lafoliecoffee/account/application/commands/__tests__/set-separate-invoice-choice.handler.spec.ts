@@ -32,7 +32,7 @@ class MemoryChoices extends SeparateInvoiceChoiceRepository {
     return Promise.resolve(
       payer === undefined || company === undefined
         ? null
-        : SeparateInvoiceChoice.of({ company, enabled: this.enabled, payer }),
+        : SeparateInvoiceChoice.of({ company, enabled: this.enabled, payer, inHouse: false }),
     );
   }
 

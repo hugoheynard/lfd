@@ -180,6 +180,7 @@ describe("le réglage, sur la fiche du payeur", () => {
       companyId: principalId,
       enabled: false,
       payer: null,
+      inHouse: false,
       recordedBy: null,
       recordedAt: null,
     });
@@ -216,6 +217,26 @@ describe("le réglage, sur la fiche du payeur", () => {
       name: "Groupe des Chalets",
     });
     expect(await ctx.prisma.companySeparateInvoiceChoice.count()).toBe(0);
+  });
+
+  it("un de nos restaurants : l'ouvrir est refusé ; resté ouvert, il ne sert plus et se referme", async () => {
+    await setChoice(lonerId, true).expect(204);
+    await staff()
+      .put(`/admin/companies/${lonerId}/in-house`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ inHouse: true })
+      .expect(204);
+
+    expect(await accepted(LONER)).toBe(false);
+    expect(await readChoice(lonerId)).toMatchObject({ enabled: true, inHouse: true });
+    await setChoice(lonerId, false).expect(204);
+
+    const refusal = jsonBody<{ code: string; message: string }>(
+      await setChoice(lonerId, true).expect(409),
+    );
+    expect(refusal.code).toBe(SEPARATE_INVOICE_CHOICE_ERRORS.inHouse);
+    expect(refusal.message).toContain("un de nos restaurants");
+    expect((await readChoice(lonerId)).enabled).toBe(false);
   });
 
   it("ouvert avant un rattachement : il ne sert plus, et se referme", async () => {

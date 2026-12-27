@@ -1,4 +1,7 @@
-import { SeparateInvoiceChoicePaidByPrincipalError } from "../errors/separate-invoice-choice-errors.js";
+import {
+  SeparateInvoiceChoiceInHouseError,
+  SeparateInvoiceChoicePaidByPrincipalError,
+} from "../errors/separate-invoice-choice-errors.js";
 import type { NamedRef } from "../events/journal-names.js";
 
 /** L'état que l'adaptateur relit : la société, son réglage, et qui paie ses factures. */
@@ -8,6 +11,8 @@ export interface SeparateInvoiceChoiceState {
   readonly enabled: boolean;
   /** Le principal qui paie ses factures aujourd'hui ; `null` : elle paie les siennes. */
   readonly payer: NamedRef | null;
+  /** Un de nos restaurants : ses commandes sont internes, sans facture. */
+  readonly inHouse: boolean;
 }
 
 /** L'agent qui règle, figé sur la ligne écrite. */
@@ -30,7 +35,8 @@ export interface SeparateInvoiceChoiceChange {
  * départ, lu sur le PAYEUR par la passation.
  *
  * L'agrégat porte la règle qui peut refuser : il ne s'ouvre pas sur un site
- * payé par son principal, où il ne serait jamais lu. Le fermer est toujours
+ * payé par son principal ni sur un de nos restaurants, où il serait sans
+ * effet. Le fermer est toujours
  * permis : une ligne ouverte avant un rattachement doit pouvoir s'éteindre,
  * sans quoi elle se réveillerait au détachement.
  */
@@ -58,11 +64,15 @@ export class SeparateInvoiceChoice {
    * @returns `false` : il est déjà dans l'état demandé, rien à écrire.
    * @throws {SeparateInvoiceChoicePaidByPrincipalError} l'ouvrir sur un site
    *   payé par son principal.
+   * @throws {SeparateInvoiceChoiceInHouseError} l'ouvrir sur un de nos restaurants.
    */
   set(enabled: boolean, at: Date, recorder: SeparateInvoiceChoiceRecorder): boolean {
-    const { company, payer } = this.state;
+    const { company, inHouse, payer } = this.state;
     if (enabled && payer !== null) {
       throw new SeparateInvoiceChoicePaidByPrincipalError(company.name, payer.name);
+    }
+    if (enabled && inHouse) {
+      throw new SeparateInvoiceChoiceInHouseError(company.name);
     }
     if (enabled === this.state.enabled) {
       return false;

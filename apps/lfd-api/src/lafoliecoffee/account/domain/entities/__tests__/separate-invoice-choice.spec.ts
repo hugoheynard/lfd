@@ -1,4 +1,7 @@
-import { SeparateInvoiceChoicePaidByPrincipalError } from "../../errors/separate-invoice-choice-errors.js";
+import {
+  SeparateInvoiceChoiceInHouseError,
+  SeparateInvoiceChoicePaidByPrincipalError,
+} from "../../errors/separate-invoice-choice-errors.js";
 import {
   SeparateInvoiceChoice,
   type SeparateInvoiceChoiceState,
@@ -14,6 +17,7 @@ function choice(over: Partial<SeparateInvoiceChoiceState> = {}): SeparateInvoice
     company: { id: "co_1", name: "Chalet A" },
     enabled: false,
     payer: null,
+    inHouse: false,
     ...over,
   });
 }
@@ -45,6 +49,20 @@ describe("SeparateInvoiceChoice", () => {
     const site = choice({ enabled: true, payer: PRINCIPAL });
 
     expect(() => site.set(true, NOW, CAMILLE)).toThrow(SeparateInvoiceChoicePaidByPrincipalError);
+  });
+
+  it("refuse de s'ouvrir sur un de nos restaurants, et le nomme", () => {
+    const ours = choice({ inHouse: true });
+
+    expect(() => ours.set(true, NOW, CAMILLE)).toThrow(SeparateInvoiceChoiceInHouseError);
+    expect(() => ours.set(true, NOW, CAMILLE)).toThrow(/Chalet A est un de nos restaurants/u);
+    expect(ours.change).toBeNull();
+  });
+
+  it("resté ouvert sur un de nos restaurants, il se ferme", () => {
+    const ours = choice({ enabled: true, inHouse: true });
+
+    expect(ours.set(false, NOW, CAMILLE)).toBe(true);
   });
 
   it.each([true, false])("déjà à %s : rien à écrire", (enabled) => {

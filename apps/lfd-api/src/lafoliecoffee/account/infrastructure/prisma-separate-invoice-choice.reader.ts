@@ -20,11 +20,12 @@ export class PrismaSeparateInvoiceChoiceReader extends SeparateInvoiceChoiceRead
     if (rows === null) {
       return null;
     }
-    const { choice, payer } = rows;
+    const { choice, inHouse, payer } = rows;
     return {
       companyId,
       enabled: choice?.enabled ?? false,
       payer: payer === null ? null : { companyId: payer.id, name: payer.name },
+      inHouse,
       recordedBy:
         choice === null ? null : { name: choice.recordedByName, role: choice.recordedByRole },
       recordedAt: choice?.recordedAt.toISOString() ?? null,

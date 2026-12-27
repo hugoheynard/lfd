@@ -304,3 +304,6 @@ maison ; rejeu ; fermeture sur un site rattaché ; e-mail et bon joint d'accord.
   la mention, « Mes factures » la garde.
 - **Le réglage du lot 3** ne rafraîchit pas seul une fiche client déjà ouverte
   ailleurs : elle se recharge.
+- **Un de nos restaurants** commande en interne et sans facture : le choix ne
+  s'ouvre pas sur sa fiche (`409` `separate_invoice.in_house`), et la carte le dit.
+  Un réglage resté ouvert se ferme toujours.

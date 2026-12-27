@@ -29,6 +29,16 @@
             Un réglage est resté ouvert ici. Il est sans effet tant que {{ payer.name }} paie.
           </p>
         }
+      } @else if (v.inHouse) {
+        <p class="line" data-separate-invoice-choice-in-house>
+          C'est un de nos restaurants : ses commandes sont internes et sans facture, il n'y a rien à
+          facturer à part.
+        </p>
+        @if (v.enabled) {
+          <p class="line" data-separate-invoice-choice-state>
+            Un réglage est resté ouvert ici. Il est sans effet.
+          </p>
+        }
       } @else {
         <p class="line" data-separate-invoice-choice-state>
           @if (v.enabled) {

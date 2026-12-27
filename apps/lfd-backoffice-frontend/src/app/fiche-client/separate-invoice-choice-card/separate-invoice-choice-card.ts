@@ -25,7 +25,8 @@ type LoadState = 'loading' | 'ready' | 'error';
  * Le choix s'ouvre sur la fiche de celui qui reçoit les factures. Sur une
  * société payée par son principal, la carte renvoie à lui ; elle garde la seule
  * fermeture d'un réglage resté ouvert, pour qu'il ne reprenne pas effet le jour
- * où la société paie de nouveau les siennes.
+ * où la société paie de nouveau les siennes. De même pour un de nos restaurants,
+ * qui commande sans facture.
  */
 @Component({
   selector: 'app-separate-invoice-choice-card',
@@ -55,10 +56,12 @@ export class SeparateInvoiceChoiceCard {
   protected readonly saving = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
-  /** Fermer se peut toujours ; ouvrir, seulement sur qui paie ses factures. */
+  /** Fermer se peut toujours ; ouvrir, seulement sur qui reçoit et paie ses factures. */
   protected readonly canChange = computed(() => {
     const view = this.view();
-    return this.canManage() && view !== null && (view.enabled || view.payer === null);
+    return (
+      this.canManage() && view !== null && (view.enabled || (view.payer === null && !view.inHouse))
+    );
   });
 
   /** « Réglé le 01/12/2026 par Camille Rousseau (commercial). » — vide, jamais réglé. */

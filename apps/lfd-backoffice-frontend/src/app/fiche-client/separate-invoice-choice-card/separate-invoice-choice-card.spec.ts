@@ -15,6 +15,7 @@ const CLOSED: SeparateInvoiceChoiceView = {
   companyId: 'cmp_hip',
   enabled: false,
   payer: null,
+  inHouse: false,
   recordedBy: null,
   recordedAt: null,
 };
@@ -136,6 +137,25 @@ describe('SeparateInvoiceChoiceCard', () => {
 
     expect(part(fixture, 'state')?.textContent).toContain('resté ouvert');
     expect(button(fixture)?.textContent).toContain('Fermer ce choix');
+    await click(fixture);
+
+    expect(api.sent).toEqual([{ enabled: false }]);
+    expect(button(fixture)).toBeNull();
+  });
+
+  it('un de nos restaurants : la carte dit pourquoi, sans ouverture', async () => {
+    const fixture = await mount(new FakeCompanies({ ...CLOSED, inHouse: true }));
+
+    expect(part(fixture, 'in-house')?.textContent).toContain('un de nos restaurants');
+    expect(part(fixture, 'state')).toBeNull();
+    expect(button(fixture)).toBeNull();
+  });
+
+  it('un de nos restaurants, resté ouvert : seule la fermeture', async () => {
+    const api = new FakeCompanies({ ...OPEN, inHouse: true });
+    const fixture = await mount(api);
+
+    expect(part(fixture, 'state')?.textContent).toContain('sans effet');
     await click(fixture);
 
     expect(api.sent).toEqual([{ enabled: false }]);

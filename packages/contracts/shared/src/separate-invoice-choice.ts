@@ -30,6 +30,11 @@ export interface SeparateInvoiceChoiceView {
    * s'ouvre. `null` : elle paie les siennes.
    */
   readonly payer: { readonly companyId: string; readonly name: string } | null;
+  /**
+   * Un de nos restaurants, qui commande en interne et sans facture : le choix ne
+   * s'ouvre pas, un réglage resté ouvert est sans effet.
+   */
+  readonly inHouse: boolean;
   /** L'agent du dernier réglage, figé ce jour-là ; `null` : jamais réglé. */
   readonly recordedBy: StaffActorView | null;
   /** ISO ; `null` : jamais réglé. */
@@ -44,4 +49,6 @@ export const SEPARATE_INVOICE_CHOICE_ERRORS = {
   accountRequired: "separate_invoice.account_required",
   /** 409 — fiche : la société est payée par son principal, le choix s'ouvre sur lui. */
   paidByPrincipal: "separate_invoice.paid_by_principal",
+  /** 409 — fiche : un de nos restaurants commande sans facture, rien à séparer. */
+  inHouse: "separate_invoice.in_house",
 } as const;

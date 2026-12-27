@@ -17,6 +17,7 @@ import { SetSeparateInvoiceChoiceCommand } from "./set-separate-invoice-choice.c
  * @throws {CompanyNotFoundError} la société n'existe pas.
  * @throws {SeparateInvoiceChoicePaidByPrincipalError} l'ouvrir sur un site payé
  *   par son principal.
+ * @throws {SeparateInvoiceChoiceInHouseError} l'ouvrir sur un de nos restaurants.
  */
 @CommandHandler(SetSeparateInvoiceChoiceCommand)
 export class SetSeparateInvoiceChoiceHandler implements ICommandHandler<

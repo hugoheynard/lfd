@@ -17,6 +17,8 @@ interface ChoiceRow {
 export interface SeparateInvoiceChoiceRows {
   readonly company: NamedRef;
   readonly payer: NamedRef | null;
+  /** Elle est aujourd'hui un de nos restaurants. */
+  readonly inHouse: boolean;
   readonly choice: ChoiceRow | null;
 }
 
@@ -37,6 +39,7 @@ export async function readSeparateInvoiceChoiceRows(
       separateInvoiceChoice: {
         select: { enabled: true, recordedAt: true, recordedByName: true, recordedByRole: true },
       },
+      inHouse: { where: { withdrawnAt: null }, select: { id: true }, take: 1 },
       follows: {
         where: {
           aspect: "billing",
@@ -55,6 +58,7 @@ export async function readSeparateInvoiceChoiceRows(
   return {
     company: namedOf(company),
     payer: payer === undefined ? null : namedOf(payer),
+    inHouse: company.inHouse.length > 0,
     choice: company.separateInvoiceChoice,
   };
 }

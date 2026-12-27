@@ -23,6 +23,7 @@ export class PrismaSeparateInvoiceChoiceRepository extends SeparateInvoiceChoice
           company: rows.company,
           enabled: rows.choice?.enabled ?? false,
           payer: rows.payer,
+          inHouse: rows.inHouse,
         });
   }
 

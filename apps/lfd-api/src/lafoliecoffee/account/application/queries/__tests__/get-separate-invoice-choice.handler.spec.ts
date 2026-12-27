@@ -10,6 +10,7 @@ const VIEW: SeparateInvoiceChoiceView = {
   companyId: "co_1",
   enabled: false,
   payer: null,
+  inHouse: false,
   recordedBy: null,
   recordedAt: null,
 };

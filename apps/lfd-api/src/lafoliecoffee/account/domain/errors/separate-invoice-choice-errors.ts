@@ -17,3 +17,17 @@ export class SeparateInvoiceChoicePaidByPrincipalError extends BusinessError {
     );
   }
 }
+
+/**
+ * **Le choix ouvert sur un de nos restaurants** (409) : ses commandes sont
+ * internes et sans facture, la case ne paraîtrait jamais à son panier.
+ */
+export class SeparateInvoiceChoiceInHouseError extends BusinessError {
+  constructor(companyName: string) {
+    super(
+      SEPARATE_INVOICE_CHOICE_ERRORS.inHouse,
+      `${companyName} est un de nos restaurants : ses commandes sont internes et sans facture, ` +
+        "il n'y a donc rien à facturer à part. Rien n'est enregistré.",
+    );
+  }
+}

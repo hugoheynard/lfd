@@ -40,6 +40,7 @@ export class AdminCompanySeparateInvoiceChoiceController {
   /**
    * Ouvre ou ferme le choix ; `204`. `409` `separate_invoice.paid_by_principal` :
    * l'ouvrir sur un site payé par son principal, qui est nommé.
+   * `409` `separate_invoice.in_house` : l'ouvrir sur un de nos restaurants.
    */
   @Put(":companyId/separate-invoice-choice")
   @HttpCode(HttpStatus.NO_CONTENT)
