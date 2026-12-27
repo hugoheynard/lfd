@@ -6,11 +6,12 @@ import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { EventDate } from "../../domain/value-objects/event-date.js";
 import { EventName } from "../../domain/value-objects/event-name.js";
+import { EventPeriod } from "../../domain/value-objects/event-period.js";
 import { ReviseEventCommand } from "./revise-event.command.js";
 
 /**
- * **Renommer ou déplacer un événement.** Les deux valeurs sont validées avant
- * toute écriture : un nom refusé ne laisse pas passer la date seule.
+ * **Renommer, typer ou déplacer un événement.** Tout est validé avant toute écriture :
+ * un nom refusé ne laisse pas passer les jours seuls.
  *
  * @sans-journal le bloc des événements n'a pas de journal : un événement ne
  * porte ni argent ni accès, et sa date se relit sur la ligne.
@@ -25,7 +26,8 @@ export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, v
 
   async execute(command: ReviseEventCommand): Promise<void> {
     const name = command.name === null ? null : EventName.of(command.name);
-    const date = command.date === null ? null : EventDate.fromString(command.date);
+    const start = command.date === null ? null : EventDate.fromString(command.date);
+    const end = command.endDate === null ? null : EventDate.fromString(command.endDate);
     const at = this.clock.now();
     await this.uow.run(async () => {
       const event = await this.events.load(command.eventId);
@@ -35,10 +37,23 @@ export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, v
       if (name !== null) {
         event.rename(name, at);
       }
-      if (date !== null) {
-        event.reschedule(date, at);
+      if (command.kind !== null) {
+        event.setKind(command.kind, at);
       }
+      event.reschedule(revisedPeriod(event.period, start, end), at);
       await this.events.save(event);
     });
   }
+}
+
+/** Les jours demandés ; un premier jour changé seul déplace l'événement sans l'allonger. */
+function revisedPeriod(
+  current: EventPeriod,
+  start: EventDate | null,
+  end: EventDate | null,
+): EventPeriod {
+  if (end === null) {
+    return start === null ? current : current.startingOn(start);
+  }
+  return EventPeriod.of(start ?? current.start, end);
 }

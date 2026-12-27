@@ -1,0 +1,155 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      [title]="title()"
+      subtitle="Communs à toutes les commandes de l’événement."
+    />
+
+    @if (!editing()) {
+      @if (missingRight()) {
+        <fold-callout variant="warning" data-missing-right>
+          Choisir le client demande le droit de lecture « Comptoir » (b2b_counter:read), que vous
+          n’avez pas. Il s’accorde dans les rôles de l’équipe.
+        </fold-callout>
+      }
+      <app-event-terms-summary [terms]="terms()" />
+    } @else if (picking()) {
+      <fold-fieldset legend="Client" legendVariant="heading">
+        @if (requested() !== null) {
+          <div class="row">
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              type="button"
+              (click)="picking.set(false)"
+              data-keep-customer
+            >
+              Garder le client actuel
+            </button>
+          </div>
+        }
+        <app-event-customer-picker (picked)="pick($event)" />
+      </fold-fieldset>
+    } @else if (customer(); as current) {
+      <fold-fieldset legend="Client" legendVariant="heading">
+        <div class="customer" data-current-customer>
+          <strong>{{ current.displayName }}</strong>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            size="sm"
+            type="button"
+            (click)="picking.set(true)"
+            data-change-customer
+          >
+            Changer de client
+          </button>
+        </div>
+        @if (mismatch(); as reason) {
+          <fold-callout variant="warning" data-kind-mismatch>{{ reason }}</fold-callout>
+        }
+        @if (staleOrders()) {
+          <fold-callout variant="warning" data-stale-orders>
+            Les commandes déjà saisies gardent leurs points de retrait et leurs adresses :
+            vérifiez-les après avoir enregistré ce nouveau client.
+          </fold-callout>
+        }
+        @if (current.status === 'pending') {
+          <fold-callout variant="info" data-pending>
+            Ce compte est en attente : le commercial doit le valider.
+          </fold-callout>
+        }
+        @if (replacedBuyer(); as name) {
+          <fold-callout variant="warning" data-replaced-buyer>
+            {{ name }}, enregistré comme interlocuteur, n’est plus proposé pour ce client : vérifiez
+            le choix, puis enregistrez.
+          </fold-callout>
+        }
+        @if (buyerOptions().length === 0) {
+          <fold-callout variant="warning" data-no-buyer>
+            Ce client n’a aucun interlocuteur actif : ajoutez-en un sur sa fiche, puis revenez.
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Interlocuteur"
+            required
+            [options]="buyerOptions()"
+            [value]="draft().buyerUserId"
+            (selectionChange)="patch({ buyerUserId: $event })"
+            data-buyer
+          />
+        }
+      </fold-fieldset>
+
+      <fold-fieldset legend="Règlement" legendVariant="heading">
+        @if (current.payerIsInHouse) {
+          <fold-callout variant="info" data-in-house>
+            Ce client est une de nos maisons : la commande est interne et ne sera pas facturée.
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Mode de règlement"
+            required
+            placeholder="Comment l’événement se règle-t-il ?"
+            [options]="settlements()"
+            [value]="draft().settlement"
+            (selectionChange)="chooseSettlement($event)"
+            data-settlement
+          />
+          @for (reason of settlementRefusals(); track reason) {
+            <p class="muted" data-settlement-refusal>{{ reason }}</p>
+          }
+          @if (depositOffered()) {
+            <app-event-deposit-field
+              [value]="draft().deposit"
+              (valueChange)="patch({ deposit: $event })"
+            />
+          }
+        }
+      </fold-fieldset>
+
+      <div class="actions">
+        @if (missing(); as left) {
+          <p class="muted" data-missing>Il reste à choisir : {{ left }}.</p>
+        }
+        <button
+          foldButton
+          intent="primary"
+          type="button"
+          [disabled]="!savable()"
+          [loading]="saving()"
+          (click)="save()"
+          data-terms-save
+        >
+          Enregistrer
+        </button>
+      </div>
+    } @else if (loadError(); as message) {
+      @if (unreadable()) {
+        <app-event-terms-summary [terms]="terms()" />
+        <fold-callout variant="info" data-unreadable>
+          Ce client ne peut pas être relu ici ({{ message }}) : voici ce qui est enregistré.
+        </fold-callout>
+      } @else {
+        <fold-empty-state tone="alert" title="Impossible de lire ce client" [subtitle]="message" />
+      }
+      <div class="row">
+        <button foldButton type="button" (click)="retry()">Réessayer</button>
+        <button
+          foldButton
+          emphasis="outline"
+          type="button"
+          (click)="picking.set(true)"
+          data-change-customer
+        >
+          Choisir un autre client
+        </button>
+      </div>
+    } @else {
+      <fold-loading message="Chargement du client…" />
+    }
+  </div>
+</fold-card>

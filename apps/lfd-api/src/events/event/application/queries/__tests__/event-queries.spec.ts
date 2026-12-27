@@ -1,8 +1,9 @@
-import type { EventDetailView } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { EventNotFoundError } from "../../../domain/errors/event-errors.js";
+import type { EventRecord } from "../../../domain/ports/event.reader.js";
+import { KnownQuotes } from "../../commands/__tests__/commerce-doubles.js";
 import { RecordingEventReader } from "../../commands/__tests__/event-doubles.js";
 import { GetEventHandler } from "../get-event.handler.js";
 import { GetEventQuery } from "../get-event.query.js";
@@ -26,25 +27,35 @@ describe("ListEventsHandler", () => {
 });
 
 describe("GetEventHandler", () => {
-  const detail: EventDetailView = {
+  const record: EventRecord = {
     id: "evt_1",
     name: "Salon",
     date: "2026-12-05",
+    endDate: "2026-12-05",
     applications: ["lafoliecoffee"],
     archivedAt: null,
     functionSheets: [],
+    orderTerms: null,
+    orders: [],
+    kind: "customer",
+    quoteId: "q_1",
   };
 
-  it("rend le détail", async () => {
-    const reader = new RecordingEventReader([], new Map([["evt_1", detail]]));
-    await expect(new GetEventHandler(reader).execute(new GetEventQuery("evt_1"))).resolves.toBe(
-      detail,
-    );
+  it("rend le détail, et l'état du devis lu en comptabilité, sans son client", async () => {
+    const reader = new RecordingEventReader([], new Map([["evt_1", record]]));
+    const quote = { id: "q_1", number: "DV-1", state: "sent" } as const;
+    const quotes = new KnownQuotes([{ ...quote, companyId: "c_1" }]);
+    const { quoteId: _quoteId, ...detail } = record;
+    await expect(
+      new GetEventHandler(reader, quotes).execute(new GetEventQuery("evt_1")),
+    ).resolves.toEqual({ ...detail, quote });
   });
 
   it("404 sur un événement inconnu", async () => {
     await expect(
-      new GetEventHandler(new RecordingEventReader()).execute(new GetEventQuery("absent")),
+      new GetEventHandler(new RecordingEventReader(), new KnownQuotes()).execute(
+        new GetEventQuery("absent"),
+      ),
     ).rejects.toThrow(EventNotFoundError);
   });
 });

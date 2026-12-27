@@ -1,8 +1,8 @@
 import { EventArchivedError, FunctionSheetNotFoundError } from "../../errors/event-errors.js";
-import { EventDate } from "../../value-objects/event-date.js";
 import { EventName } from "../../value-objects/event-name.js";
+import { EventPurpose } from "../../value-objects/event-purpose.js";
 import { Event } from "../event.js";
-import { AT, declaredEvent, LATER, pdf } from "./event-fixtures.js";
+import { AT, day, declaredEvent, LATER, pdf, period } from "./event-fixtures.js";
 
 describe("Event.declare", () => {
   it("sort en vigueur, sans fiche, avec son auteur et ses applications", () => {
@@ -19,9 +19,9 @@ describe("Event.rename / reschedule", () => {
   it("change le nom et la date, et marque l'heure du geste", () => {
     const event = declaredEvent();
     event.rename(EventName.of("Mariage Dupont"), LATER);
-    event.reschedule(EventDate.fromString("2026-12-06"), LATER);
+    event.reschedule(period("2026-12-06"), LATER);
     expect(event.name.value).toBe("Mariage Dupont");
-    expect(event.date.value).toBe("2026-12-06");
+    expect(event.period.start.value).toBe("2026-12-06");
     expect(event.updatedAt).toBe(LATER);
   });
 
@@ -29,9 +29,7 @@ describe("Event.rename / reschedule", () => {
     const event = declaredEvent();
     event.archive(LATER);
     expect(() => event.rename(EventName.of("Autre"), LATER)).toThrow(EventArchivedError);
-    expect(() => event.reschedule(EventDate.fromString("2026-12-07"), LATER)).toThrow(
-      EventArchivedError,
-    );
+    expect(() => event.reschedule(period("2026-12-07"), LATER)).toThrow(EventArchivedError);
   });
 });
 
@@ -50,12 +48,14 @@ describe("Event.depositSheet", () => {
     const first = event.depositSheet({
       sheetId: "s1",
       pdf: pdf("a.pdf"),
+      day: null,
       uploadedBy: "staff_2",
       at: AT,
     });
     const second = event.depositSheet({
       sheetId: "s2",
       pdf: pdf("b.pdf"),
+      day: null,
       uploadedBy: "staff_2",
       at: LATER,
     });
@@ -74,18 +74,25 @@ describe("Event.depositSheet", () => {
     const event = declaredEvent();
     event.archive(AT);
     expect(() =>
-      event.depositSheet({ sheetId: "s1", pdf: pdf(), uploadedBy: "staff_2", at: LATER }),
+      event.depositSheet({
+        sheetId: "s1",
+        pdf: pdf(),
+        day: null,
+        uploadedBy: "staff_2",
+        at: LATER,
+      }),
     ).toThrow(EventArchivedError);
     expect(event.sheets).toEqual([]);
   });
 
   it("ne réattribue jamais le rang d'une fiche retirée", () => {
     const event = declaredEvent();
-    event.depositSheet({ sheetId: "s1", pdf: pdf(), uploadedBy: "staff_2", at: AT });
+    event.depositSheet({ sheetId: "s1", pdf: pdf(), day: null, uploadedBy: "staff_2", at: AT });
     event.archiveSheet("s1", AT);
     const next = event.depositSheet({
       sheetId: "s2",
       pdf: pdf(),
+      day: null,
       uploadedBy: "staff_2",
       at: LATER,
     });
@@ -96,7 +103,7 @@ describe("Event.depositSheet", () => {
 describe("Event.archiveSheet", () => {
   it("retire la fiche des fiches en vigueur sans l'effacer, et rejoué ne change rien", () => {
     const event = declaredEvent();
-    event.depositSheet({ sheetId: "s1", pdf: pdf(), uploadedBy: "staff_2", at: AT });
+    event.depositSheet({ sheetId: "s1", pdf: pdf(), day: null, uploadedBy: "staff_2", at: AT });
     event.archiveSheet("s1", AT);
     event.archiveSheet("s1", LATER);
     expect(event.activeSheets).toEqual([]);
@@ -109,7 +116,7 @@ describe("Event.archiveSheet", () => {
 
   it("refuse le retrait sur un événement archivé", () => {
     const event = declaredEvent();
-    event.depositSheet({ sheetId: "s1", pdf: pdf(), uploadedBy: "staff_2", at: AT });
+    event.depositSheet({ sheetId: "s1", pdf: pdf(), day: null, uploadedBy: "staff_2", at: AT });
     event.archive(AT);
     expect(() => event.archiveSheet("s1", LATER)).toThrow(EventArchivedError);
   });
@@ -125,6 +132,7 @@ describe("Event.rehydrate", () => {
       contentType: "application/pdf",
       sizeBytes: 10,
       position,
+      day: day("2026-12-05"),
       uploadedBy: "staff_2",
       uploadedAt: AT,
       archivedAt: null,
@@ -133,13 +141,16 @@ describe("Event.rehydrate", () => {
     const event = Event.rehydrate({
       id: source.id,
       name: source.name,
-      date: source.date,
+      period: source.period,
       applications: source.applications,
       archivedAt: null,
       createdBy: "staff_1",
       createdAt: AT,
       updatedAt: AT,
       sheets: [sheet("b", 1), sheet("a", 0)],
+      orderTerms: null,
+      orders: [],
+      purpose: EventPurpose.unknown,
     });
     expect(event.sheets.map((s) => s.id)).toEqual(["a", "b"]);
   });

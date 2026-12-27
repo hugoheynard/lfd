@@ -11,6 +11,7 @@ import type { Event } from "../../../event/domain/entities/event.js";
 import type { FunctionSheet } from "../../../event/domain/entities/function-sheet.js";
 import { EventNotFoundError } from "../../../event/domain/errors/event-errors.js";
 import { EventRepository } from "../../../event/domain/ports/event.repository.js";
+import { EventDate } from "../../../event/domain/value-objects/event-date.js";
 import { FunctionSheetPdf } from "../../../event/domain/value-objects/function-sheet-pdf.js";
 import { DepositFunctionSheetCommand } from "./deposit-function-sheet.command.js";
 
@@ -53,7 +54,7 @@ export class DepositFunctionSheetHandler implements ICommandHandler<
         actorId: command.staffUserId,
         key: command.intentKey,
         gesture: "events.function_sheet.deposit",
-        subject: intentSubject("function-sheet", command.eventId, command.bytes),
+        subject: intentSubject("function-sheet", command.eventId, command.day ?? "", command.bytes),
       },
       CREATED_ID_REPLAY,
       (seal) => this.deposit(command, seal),
@@ -73,6 +74,7 @@ export class DepositFunctionSheetHandler implements ICommandHandler<
     const sheet = event.depositSheet({
       sheetId: this.ids.next(),
       pdf,
+      day: command.day === null ? null : EventDate.fromString(command.day),
       uploadedBy: command.staffUserId,
       at: this.clock.now(),
     });

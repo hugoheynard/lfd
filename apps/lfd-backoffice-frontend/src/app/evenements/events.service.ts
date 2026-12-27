@@ -1,13 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
+  EVENT_FUNCTION_SHEET_DAY_FIELD,
   EVENT_FUNCTION_SHEET_FIELD,
   type CreateEventPayload,
   type EventCreated,
   type EventDetailView,
+  type EventOrderCreated,
+  type EventOrderPayload,
   type EventSummaryView,
   type FunctionSheetUploaded,
   type ReviseEventPayload,
+  type SetEventOrderTermsPayload,
+  type SetEventQuotePayload,
+  type SetFunctionSheetDayPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -22,6 +28,10 @@ function eventPath(eventId: string): string {
 
 function sheetPath(eventId: string, sheetId: string): string {
   return `${eventPath(eventId)}/function-sheets/${encodeURIComponent(sheetId)}`;
+}
+
+function orderPath(eventId: string, orderId: string): string {
+  return `${eventPath(eventId)}/orders/${encodeURIComponent(orderId)}`;
 }
 
 /**
@@ -53,13 +63,52 @@ export class EventsService {
     await firstValueFrom(this.http.patch<void>(eventPath(eventId), payload));
   }
 
-  /** Déposer UNE fiche en PDF — sous la clé du dépôt. */
+  /** Le client et le règlement : remplace l'ensemble, un refus remonte tel quel. */
+  async setOrderTerms(eventId: string, payload: SetEventOrderTermsPayload): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${eventPath(eventId)}/order-terms`, payload));
+  }
+
+  /** Rattache le devis libre qui couvre l'événement ; `null` le détache. */
+  async setQuote(eventId: string, quoteId: string | null): Promise<void> {
+    const payload: SetEventQuotePayload = { quoteId };
+    await firstValueFrom(this.http.put<void>(`${eventPath(eventId)}/quote`, payload));
+  }
+
+  /** Ajouter une commande — sous la clé du geste : un double clic n'en crée qu'une. */
+  async addOrder(
+    eventId: string,
+    payload: EventOrderPayload,
+    intentKey: string,
+  ): Promise<EventOrderCreated> {
+    return firstValueFrom(
+      this.http.post<EventOrderCreated>(
+        `${eventPath(eventId)}/orders`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  async reviseOrder(eventId: string, orderId: string, payload: EventOrderPayload): Promise<void> {
+    await firstValueFrom(this.http.put<void>(orderPath(eventId, orderId), payload));
+  }
+
+  /** Retire la commande — elle est archivée, pas effacée. */
+  async archiveOrder(eventId: string, orderId: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(orderPath(eventId, orderId)));
+  }
+
+  /** Déposer UNE fiche en PDF — sous la clé du dépôt ; `null` : le premier jour. */
   async depositSheet(
     eventId: string,
     file: File,
+    day: string | null,
     intentKey: string,
   ): Promise<FunctionSheetUploaded> {
     const form = new FormData();
+    if (day !== null) {
+      form.append(EVENT_FUNCTION_SHEET_DAY_FIELD, day);
+    }
     form.append(EVENT_FUNCTION_SHEET_FIELD, file, file.name);
     return firstValueFrom(
       this.http.post<FunctionSheetUploaded>(
@@ -99,6 +148,12 @@ export class EventsService {
   /** La fiche, servie en pièce jointe : lue en blob, le jeton part avec la requête. */
   async sheetFile(eventId: string, sheetId: string): Promise<Blob> {
     return firstValueFrom(this.http.get(sheetPath(eventId, sheetId), { responseType: 'blob' }));
+  }
+
+  /** Change le jour du dossier où la fiche s'imprime. */
+  async setSheetDay(eventId: string, sheetId: string, day: string): Promise<void> {
+    const payload: SetFunctionSheetDayPayload = { day };
+    await firstValueFrom(this.http.patch<void>(sheetPath(eventId, sheetId), payload));
   }
 
   /** Retire la fiche — elle est archivée, pas effacée. */

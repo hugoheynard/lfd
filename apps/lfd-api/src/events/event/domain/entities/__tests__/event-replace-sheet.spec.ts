@@ -7,14 +7,27 @@ import { AT, declaredEvent, LATER, pdf } from "./event-fixtures.js";
 
 function withTwoSheets() {
   const event = declaredEvent();
-  event.depositSheet({ sheetId: "s1", pdf: pdf("a.pdf"), uploadedBy: "staff_2", at: AT });
-  event.depositSheet({ sheetId: "s2", pdf: pdf("b.pdf"), uploadedBy: "staff_2", at: AT });
+  event.depositSheet({
+    sheetId: "s1",
+    pdf: pdf("a.pdf"),
+    day: null,
+    uploadedBy: "staff_2",
+    at: AT,
+  });
+  event.depositSheet({
+    sheetId: "s2",
+    pdf: pdf("b.pdf"),
+    day: null,
+    uploadedBy: "staff_2",
+    at: AT,
+  });
   return event;
 }
 
 const newer = (sheetId = "s3") => ({
   sheetId,
   pdf: pdf("a-v2.pdf"),
+  day: null,
   uploadedBy: "staff_3",
   at: LATER,
 });
@@ -40,6 +53,7 @@ describe("Event.replaceSheet", () => {
     const fresh = event.depositSheet({
       sheetId: "s4",
       pdf: pdf(),
+      day: null,
       uploadedBy: "staff_2",
       at: LATER,
     });

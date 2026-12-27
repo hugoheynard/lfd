@@ -20,18 +20,25 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { parisToday } from '../../shared/paris-today';
-import { applicationsLabel, eventDayLabel } from '../event-format';
+import { applicationsLabel, eventPeriodLabel, movedEnd } from '../event-format';
 import { EventsService } from '../events.service';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
 const COLUMNS: readonly FoldTableColumn<EventSummaryView>[] = [
   { key: 'name', label: 'Nom', value: (row) => row.name },
-  { key: 'date', label: 'Date', value: (row) => eventDayLabel(row.date) },
+  { key: 'date', label: 'Date', value: eventPeriodLabel },
   {
     key: 'applications',
     label: 'Applications',
     value: (row) => applicationsLabel(row.applications),
+  },
+  {
+    key: 'orders',
+    label: 'Commandes',
+    numeric: true,
+    // Un serveur d'avant ne les compte pas.
+    value: (row) => row.orderCount ?? 0,
   },
   { key: 'sheets', label: 'Fiches', numeric: true, value: (row) => row.functionSheetCount },
 ];
@@ -41,7 +48,7 @@ const CREATE_SUBJECT = 'create-event';
 
 /**
  * **Les événements** (`documentation/evenements/les-evenements.md`, § 4) — la
- * table, et « Créer un événement » dans un popover (nom + date) qui mène au
+ * table, et « Créer un événement » dans un popover (nom et jours) qui mène au
  * détail une fois créé.
  */
 @Component({
@@ -81,9 +88,14 @@ export class EventsPage {
   /** Le popover — publics pour que la spec joue le geste sans le DOM projeté. */
   readonly draftName = signal('');
   readonly draftDate = signal(parisToday());
+  readonly draftEndDate = signal(this.draftDate());
   protected readonly creating = signal(false);
   protected readonly canCreate = computed(
-    () => this.draftName().trim() !== '' && this.draftDate() !== '' && !this.creating(),
+    () =>
+      this.draftName().trim() !== '' &&
+      this.draftDate() !== '' &&
+      this.draftEndDate() >= this.draftDate() &&
+      !this.creating(),
   );
 
   constructor() {
@@ -100,6 +112,12 @@ export class EventsPage {
     }
   }
 
+  /** Le dernier jour suit le premier : un événement d'un jour le reste sans second geste. */
+  chooseStart(day: string): void {
+    this.draftEndDate.update((end) => movedEnd(end, this.draftDate(), day));
+    this.draftDate.set(day);
+  }
+
   protected open(row: EventSummaryView): void {
     void this.router.navigate(['/evenements', row.id]);
   }
@@ -111,7 +129,11 @@ export class EventsPage {
     this.creating.set(true);
     try {
       const created = await this.api.create(
-        { name: this.draftName().trim(), date: this.draftDate() },
+        {
+          name: this.draftName().trim(),
+          date: this.draftDate(),
+          ...(this.draftEndDate() === this.draftDate() ? {} : { endDate: this.draftEndDate() }),
+        },
         this.intents.keyFor(CREATE_SUBJECT),
       );
       this.intents.done(CREATE_SUBJECT);

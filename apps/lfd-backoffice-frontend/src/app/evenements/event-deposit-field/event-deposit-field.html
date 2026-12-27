@@ -1,0 +1,37 @@
+<fold-view-toggle
+  ariaLabel="Acompte"
+  size="sm"
+  [options]="kinds"
+  [value]="value().kind"
+  (valueChange)="chooseKind($event)"
+  data-deposit-kind
+/>
+@if (value().kind === 'amount') {
+  <fold-input
+    label="Somme en euros TTC"
+    required
+    placeholder="150,00"
+    [value]="value().amount"
+    (valueChange)="type({ amount: $event })"
+    data-deposit-amount
+  />
+} @else if (value().kind === 'percent') {
+  <fold-input
+    label="Pourcentage du total TTC"
+    required
+    placeholder="30"
+    [value]="value().percent"
+    (valueChange)="type({ percent: $event })"
+    data-deposit-percent
+  />
+}
+@if (value().kind !== 'none' && unreadable()) {
+  <p class="muted" role="status" data-deposit-issue>
+    @if (value().kind === 'amount') {
+      Indiquez une somme en euros, au centime près.
+    } @else {
+      Indiquez un pourcentage entier, de 1 à 100.
+    }
+  </p>
+}
+<p class="muted">L’acompte est noté sur l’événement : rien n’est encaissé ni facturé ici.</p>

@@ -1,0 +1,94 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Commandes"
+      subtitle="Autant qu’il en faut, le même jour et au même endroit compris. Rien ne part encore en production."
+    />
+
+    @if (orders().length === 0) {
+      <fold-empty-state
+        title="Aucune commande"
+        [subtitle]="
+          companyId() === null
+            ? 'Enregistrez d’abord le client : ses points de retrait et ses adresses seront proposés.'
+            : 'Ajoutez une commande pour chaque remise : un petit-déjeuner, un cocktail, un brunch…'
+        "
+      >
+        <fold-icon empty-icon name="planning" [size]="28" />
+      </fold-empty-state>
+    } @else {
+      <fold-data-table
+        caption="Commandes de l’événement"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="orders()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <div class="row-actions">
+            @if (canEdit()) {
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                type="button"
+                [attr.aria-label]="'Modifier ' + row.name"
+                (click)="revise(row)"
+                data-order-revise
+              >
+                Modifier
+              </button>
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                type="button"
+                [attr.aria-label]="'Dupliquer ' + row.name"
+                (click)="duplicate(row)"
+                data-order-duplicate
+              >
+                Dupliquer
+              </button>
+            }
+            <fold-inline-confirm
+              intent="danger"
+              message="Retirer cette commande de l’événement ?"
+              [labels]="{ confirm: 'Retirer' }"
+              [loading]="pending() === row.id"
+              (confirmed)="archive(row)"
+              data-order-archive
+            >
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="danger"
+                type="button"
+                [attr.aria-label]="'Retirer ' + row.name"
+              >
+                Retirer
+              </button>
+            </fold-inline-confirm>
+          </div>
+        </ng-template>
+      </fold-data-table>
+    }
+
+    @if (canEdit()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          icon="plus"
+          type="button"
+          (click)="add()"
+          data-order-add
+        >
+          Ajouter une commande
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,67 @@
+@if (canCreate()) {
+  <div class="row">
+    <button
+      foldButton
+      emphasis="outline"
+      icon="plus"
+      type="button"
+      (click)="createCustomer()"
+      data-new-customer
+    >
+      Nouveau client
+    </button>
+  </div>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading message="Chargement des clients…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger la liste des clients">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    @if (cards().length === 0) {
+      <fold-empty-state
+        title="Aucun compte pro actif"
+        subtitle="Un compte doit être actif pour être le client d’un événement."
+      >
+        <fold-icon empty-icon name="customer-account" />
+      </fold-empty-state>
+    } @else {
+      <fold-search
+        placeholder="Raison sociale, enseigne, référence, SIRET…"
+        ariaLabel="Chercher un client"
+        [resultCount]="matches().length"
+        [resultLabel]="matches().length === 1 ? 'client' : 'clients'"
+        (searchChange)="query.set($event)"
+      />
+      @for (row of rows(); track row.id) {
+        <fold-card
+          interactive
+          padding="sm"
+          [ariaLabel]="'Choisir ' + row.name"
+          (activated)="picked.emit(row.id)"
+          data-customer
+        >
+          <div class="customer">
+            <strong>{{ row.name }}</strong>
+            <span class="muted">{{ row.detail }}</span>
+          </div>
+        </fold-card>
+      } @empty {
+        <fold-empty-state
+          title="Aucun client ne correspond"
+          subtitle="Essayez la raison sociale, l’enseigne, la référence ou le SIRET. Seuls les comptes pro actifs sont proposés."
+        >
+          <fold-icon empty-icon name="search" />
+        </fold-empty-state>
+      }
+      @if (hidden() > 0) {
+        <p class="muted" data-more>{{ hidden() }} de plus : précisez la recherche pour les voir.</p>
+      }
+    }
+  }
+}

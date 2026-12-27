@@ -1,11 +1,19 @@
-import type { FunctionSheetUploaded } from "@lfd/backoffice-contracts";
 import {
+  type DepositFunctionSheetFields,
+  depositFunctionSheetFieldsSchema,
+  type FunctionSheetUploaded,
+  type SetFunctionSheetDayPayload,
+  setFunctionSheetDayPayloadSchema,
+} from "@lfd/backoffice-contracts";
+import {
+  Body,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Res,
   StreamableFile,
@@ -20,9 +28,11 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ArchiveFunctionSheetCommand } from "../application/commands/archive-function-sheet.command.js";
 import { DepositFunctionSheetCommand } from "../application/commands/deposit-function-sheet.command.js";
 import { ReplaceFunctionSheetCommand } from "../application/commands/replace-function-sheet.command.js";
+import { SetFunctionSheetDayCommand } from "../application/commands/set-function-sheet-day.command.js";
 import type { FunctionSheetFile } from "../application/queries/get-function-sheet-file.handler.js";
 import { GetFunctionSheetFileQuery } from "../application/queries/get-function-sheet-file.query.js";
 import { functionSheetUpload, type UploadedFunctionSheet } from "./function-sheet-http.js";
@@ -43,13 +53,17 @@ export class AdminEventFunctionSheetsController {
     private readonly queries: QueryBus,
   ) {}
 
-  /** Déposer UNE fiche en PDF — une clé d'intention par dépôt. */
+  /**
+   * Déposer UNE fiche en PDF — une clé d'intention par dépôt. Le champ `day` dit
+   * le jour où elle s'imprime ; sans lui, le premier de l'événement.
+   */
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(functionSheetUpload())
   async deposit(
     @Param("eventId") eventId: string,
     @UploadedFile() file: UploadedFunctionSheet | undefined,
+    @Body(new ZodBody(depositFunctionSheetFieldsSchema)) fields: DepositFunctionSheetFields,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
   ): Promise<FunctionSheetUploaded> {
@@ -59,6 +73,7 @@ export class AdminEventFunctionSheetsController {
         file?.buffer ?? null,
         file?.originalname ?? "",
         file?.mimetype ?? "",
+        fields.day ?? null,
         staffUserId,
         intentKey,
       ),
@@ -114,6 +129,20 @@ export class AdminEventFunctionSheetsController {
       contentDispositionAttachment(sanitiseFileName(sheet.fileName, FALLBACK_DOWNLOAD_NAME)),
     );
     return new StreamableFile(sheet.bytes);
+  }
+
+  /** Change le jour où la fiche s'imprime. */
+  @Patch(":sheetId")
+  @Idempotent("par nature : la requête pose un jour absolu ; rejouée, elle réécrit le même")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setDay(
+    @Param("eventId") eventId: string,
+    @Param("sheetId") sheetId: string,
+    @Body(new ZodBody(setFunctionSheetDayPayloadSchema)) payload: SetFunctionSheetDayPayload,
+  ): Promise<void> {
+    await this.commands.execute<SetFunctionSheetDayCommand, void>(
+      new SetFunctionSheetDayCommand(eventId, sheetId, payload.day),
+    );
   }
 
   @Delete(":sheetId")

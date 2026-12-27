@@ -35,7 +35,7 @@ function depositCommand(
   type = "application/pdf",
   key = "k1",
 ) {
-  return new DepositFunctionSheetCommand(eventId, bytes, "deroule.pdf", type, "staff_2", key);
+  return new DepositFunctionSheetCommand(eventId, bytes, "deroule.pdf", type, null, "staff_2", key);
 }
 
 describe("DepositFunctionSheetHandler", () => {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import type {
   EventDetailView,
@@ -10,20 +11,27 @@ import { describe, expect, it, vi } from 'vitest';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { EventsService } from '../events.service';
+import { FunctionSheetsCard } from '../function-sheets-card/function-sheets-card';
 import { EventPage } from './event-page';
 
 const EVENT: EventDetailView = {
   id: 'evt_1',
   name: 'Mariage Durand',
   date: '2026-12-12',
+  endDate: '2026-12-12',
   applications: ['lafoliecoffee'],
   archivedAt: null,
   functionSheets: [],
+  orderTerms: null,
+  orders: [],
+  kind: 'customer',
+  quote: null,
 };
 
 async function render(
   event: EventDetailView,
   granted: readonly StaffPermission[] = ['events:read', 'events:write'],
+  onglet = 'evenement',
 ) {
   const revised: ReviseEventPayload[] = [];
   const archived: string[] = [];
@@ -52,6 +60,7 @@ async function render(
   });
   const fixture = TestBed.createComponent(EventPage);
   fixture.componentRef.setInput('id', event.id);
+  fixture.componentRef.setInput('onglet', onglet);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -64,7 +73,96 @@ async function render(
   };
 }
 
+function tabNames(root: HTMLElement): string[] {
+  return [...root.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent.trim());
+}
+
+async function openTab(rendered: Awaited<ReturnType<typeof render>>, name: string): Promise<void> {
+  const tab = [...rendered.root.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+    (entry) => entry.textContent.trim() === name,
+  );
+  tab?.click();
+  await rendered.fixture.whenStable();
+  rendered.fixture.detectChanges();
+}
+
+function visiblePanel(root: HTMLElement): HTMLElement | null {
+  return root.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
+}
+
 describe('EventPage', () => {
+  it('range l’événement en cinq étapes, l’archivage à part, en dernier', async () => {
+    const rendered = await render(EVENT);
+    expect(tabNames(rendered.root)).toEqual([
+      '1. Événement',
+      '2. Client et conditions',
+      '3. Commandes',
+      '4. Fiches de fonction',
+      '5. Devis et facturation',
+      'Zone de danger',
+    ]);
+    expect(visiblePanel(rendered.root)?.querySelector('[data-event-save]')).not.toBeNull();
+    await openTab(rendered, 'Zone de danger');
+    expect(visiblePanel(rendered.root)?.querySelector('[data-event-archive]')).not.toBeNull();
+  });
+
+  it('ouvre l’onglet que dit l’adresse, et l’y écrit', async () => {
+    const rendered = await render(EVENT);
+    rendered.fixture.componentRef.setInput('onglet', 'fiches');
+    rendered.fixture.detectChanges();
+    expect(visiblePanel(rendered.root)?.querySelector('app-function-sheets-card')).not.toBeNull();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await openTab(rendered, '2. Client et conditions');
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { onglet: 'client' } }),
+    );
+  });
+
+  it('sans zone de danger pour qui n’écrit pas, ni sur un événement archivé', async () => {
+    expect(tabNames((await render(EVENT, ['events:read'])).root)).not.toContain('Zone de danger');
+    const archived = { ...EVENT, archivedAt: '2026-11-20T10:00:00.000Z' };
+    expect(tabNames((await render(archived)).root)).not.toContain('Zone de danger');
+  });
+
+  it('garde le nom en cours de saisie d’un onglet à l’autre, et quand une fiche est déposée', async () => {
+    const rendered = await render(EVENT);
+    rendered.page.draftName.set('Mariage Dupont');
+    await openTab(rendered, '4. Fiches de fonction');
+    rendered.fixture.debugElement
+      .query(By.directive(FunctionSheetsCard))
+      .triggerEventHandler('changed');
+    await rendered.fixture.whenStable();
+    await openTab(rendered, '1. Événement');
+    expect(rendered.page.draftName()).toBe('Mariage Dupont');
+  });
+
+  it('garde le bloc client monté quand on le quitte, et ne le monte qu’à l’ouverture', async () => {
+    const rendered = await render(EVENT);
+    expect(rendered.root.querySelector('app-event-client-card')).toBeNull();
+    await openTab(rendered, '2. Client et conditions');
+    const card = rendered.root.querySelector('app-event-client-card');
+    expect(card).not.toBeNull();
+    await openTab(rendered, '1. Événement');
+    expect(rendered.root.querySelector('app-event-client-card')).toBe(card);
+  });
+
+  it('lit comme « rien d’enregistré » un serveur qui n’envoie pas encore le bloc', async () => {
+    const {
+      orderTerms: _terms,
+      orders: _orders,
+      endDate: _end,
+      kind: _kind,
+      quote: _quote,
+      ...older
+    } = EVENT;
+    const rendered = await render(older as EventDetailView);
+    await openTab(rendered, '2. Client et conditions');
+    expect(rendered.root.textContent).toContain('Aucun client enregistré');
+    expect(rendered.root.textContent).toContain('Aucune commande');
+    expect(rendered.page.draftEndDate()).toBe('2026-12-12');
+  });
+
   it('montre le nom, la date et les fiches, et n’enregistre rien tant que rien ne change', async () => {
     const { root } = await render(EVENT);
     expect(root.textContent).toContain('Mariage Durand');
@@ -75,11 +173,60 @@ describe('EventPage', () => {
 
   it('n’envoie que ce qui a changé', async () => {
     const { fixture, root, page, revised } = await render(EVENT);
-    page.draftDate.set('2026-12-13');
+    page.draftEndDate.set('2026-12-13');
     fixture.detectChanges();
     root.querySelector<HTMLButtonElement>('[data-event-save]')?.click();
     await fixture.whenStable();
-    expect(revised).toEqual([{ date: '2026-12-13' }]);
+    expect(revised).toEqual([{ endDate: '2026-12-13' }]);
+  });
+
+  it('s’ouvre sur la première étape à remplir, et y reste après un enregistrement', async () => {
+    const rendered = await render(EVENT, undefined, '');
+    expect(rendered.root.querySelector('[data-progress]')?.textContent).toContain('Étape 2 sur 5');
+    const fresh = await render({ ...EVENT, kind: null }, undefined, '');
+    expect(fresh.root.querySelector('[data-progress]')?.textContent).toContain(
+      'Étape 1 sur 5 · à remplir',
+    );
+  });
+
+  it('mène d’une étape à l’autre, sans suite après la dernière', async () => {
+    const rendered = await render(EVENT);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(rendered.root.querySelector('[data-previous]')).toBeNull();
+    for (let step = 2; step <= 5; step += 1) {
+      rendered.root.querySelector<HTMLElement>('[data-next]')?.click();
+      await rendered.fixture.whenStable();
+      rendered.fixture.detectChanges();
+      expect(rendered.root.querySelector('[data-progress]')?.textContent).toContain(
+        `Étape ${String(step)} sur 5`,
+      );
+    }
+    expect(rendered.root.querySelector('[data-next]')).toBeNull();
+    expect(rendered.root.querySelector('[data-previous]')?.textContent).toContain('Fiches');
+  });
+
+  it('enregistre le type, interne ou pour un client', async () => {
+    const { fixture, root, page, revised } = await render({ ...EVENT, kind: null });
+    expect(root.querySelector<HTMLButtonElement>('[data-event-save]')?.disabled).toBe(true);
+    page.draftKind.set('internal');
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-event-save]')?.click();
+    await fixture.whenStable();
+    expect(revised).toEqual([{ kind: 'internal' }]);
+  });
+
+  it('changer le premier jour garde la durée', async () => {
+    const { page } = await render({ ...EVENT, endDate: '2026-12-14' });
+    page.chooseStart('2026-12-30');
+    expect(page.draftEndDate()).toBe('2027-01-01');
+  });
+
+  it('n’enregistre pas un dernier jour avant le premier', async () => {
+    const { fixture, root, page } = await render(EVENT);
+    page.draftEndDate.set('2026-12-11');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-reversed]')).not.toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('[data-event-save]')?.disabled).toBe(true);
   });
 
   it('un événement archivé ne se modifie plus', async () => {

@@ -1,10 +1,21 @@
 <fold-page-layout [title]="pageTitle()" separator>
-  <fold-back-link
-    pageEyebrow
-    icon="arrow-back"
-    [label]="isQuote() ? 'Devis' : 'Factures libres'"
-    [routerLink]="isQuote() ? '/finance/devis' : '/finance/factures-libres'"
-  />
+  @if (forEvent(); as event) {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      [label]="event.eventName"
+      [routerLink]="['/evenements', evenement()]"
+      [queryParams]="{ onglet: 'devis' }"
+      data-back-to-event
+    />
+  } @else {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      [label]="isQuote() ? 'Devis' : 'Factures libres'"
+      [routerLink]="isQuote() ? '/finance/devis' : '/finance/factures-libres'"
+    />
+  }
   <p description>
     @if (isQuote()) {
       Un devis saisi comme une facture libre, avec sa validité. Ses montants, calculés par le
@@ -30,6 +41,12 @@
     }
     @case ('ready') {
       <div class="nmi-stack">
+        @if (forEvent(); as event) {
+          <fold-callout variant="info" data-for-event>
+            Le devis de l’événement « {{ event.eventName }} », pour {{ event.customerName }} : un
+            groupe par commande, à remplir. Il sera rattaché à l’événement à l’enregistrement.
+          </fold-callout>
+        }
         <fold-card>
           <fold-element-title variant="title" title="Qui facture, à qui" />
           <div class="nmi-section">

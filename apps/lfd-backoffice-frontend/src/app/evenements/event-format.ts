@@ -19,6 +19,44 @@ export function eventDayLabel(day: string): string {
   );
 }
 
+/** Un jour seul, ou « Du … au … » ; un serveur d'avant n'envoie pas de dernier jour. */
+export function eventPeriodLabel(event: {
+  readonly date: string;
+  readonly endDate?: string | undefined;
+}): string {
+  const end = event.endDate ?? event.date;
+  return end === event.date
+    ? eventDayLabel(event.date)
+    : `Du ${eventDayLabel(event.date)} au ${eventDayLabel(end)}`;
+}
+
+/** Les jours de l'événement, un par un, bornes comprises. */
+export function eventDays(start: string, end: string): readonly string[] {
+  const days: string[] = [];
+  for (let day = start; day <= end; day = plusDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+/**
+ * Le dernier jour, quand le premier passe de `from` à `to` : la durée est
+ * gardée. Une date vidée en cours de frappe ne bouge rien.
+ */
+export function movedEnd(end: string, from: string, to: string): string {
+  return end === '' || from === '' || to === '' ? end : plusDays(end, daysBetween(from, to));
+}
+
+const MS_PER_DAY = 86_400_000;
+
+function plusDays(day: string, count: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + count * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+function daysBetween(from: string, to: string): number {
+  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY;
+}
+
 /** ISO 8601 → « 24/11/2026 14:05 », à l'heure de Paris. */
 export function stampLabel(iso: string): string {
   return new Intl.DateTimeFormat('fr-FR', {

@@ -435,6 +435,8 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // Les événements et leurs fiches de fonction, dans leur bloc `src/events/`.
   Event: "events",
   FunctionSheet: "events",
+  EventOrderTerms: "events",
+  EventOrder: "events",
   // Le catalogue de la Folie Shop, dans son bloc `src/folie-shop/`.
   FolieShopCategory: "folie_shop",
   FolieShopCategorySlug: "folie_shop",

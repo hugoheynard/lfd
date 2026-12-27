@@ -39,24 +39,9 @@
       <!-- L'ESPACE LA FOLIE COFFEE — l'application : ce qu'on vend, fabrique,
            livre, et sa comptabilité client. -->
       @if (space() === 'lfc') {
-        @if (canSeeCommercial()) {
-          <a
-            fold-menu-item
-            icon="calendar"
-            label="Commercial"
-            [badge]="companyBadge()"
-            badgeTone="accent"
-            routerLink="/commercial"
-            routerLinkActive
-            #commercialRla="routerLinkActive"
-            [active]="commercialRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        }
-
         @if (canSeeOrders()) {
           <!-- COMMANDES — toutes, pro et particuliers (Hugo, 2026-10-12 : « dans le
-             primary menu »). La même entrée est aux tuiles plus bas. -->
+             primary menu »), en tête (Hugo, 2026-12-26). La même entrée est aux tuiles plus bas. -->
           <a
             fold-menu-item
             icon="shopping-cart"
@@ -89,6 +74,38 @@
             routerLinkActive
             #unroutedRla="routerLinkActive"
             [active]="unroutedRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+
+        @if (canSeeCommercial()) {
+          <a
+            fold-menu-item
+            icon="calendar"
+            label="Commercial"
+            [badge]="companyBadge()"
+            badgeTone="accent"
+            routerLink="/commercial"
+            routerLinkActive
+            #commercialRla="routerLinkActive"
+            [active]="commercialRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+
+        @if (canSeeEvents()) {
+          <!-- ÉVÉNEMENTS — sous le Commercial (Hugo, 2026-12-26) : on y choisit un
+             client et un règlement. Une entrée à elle, sous son propre droit : la
+             communication n'a pas forcément les comptes clients. La même entrée
+             est aux tuiles plus bas. -->
+          <a
+            fold-menu-item
+            icon="planning"
+            label="Événements"
+            routerLink="/evenements"
+            routerLinkActive
+            #eventsRla="routerLinkActive"
+            [active]="eventsRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -135,22 +152,6 @@
                 routerLinkActive
                 #prodManagerRla="routerLinkActive"
                 [active]="prodManagerRla.isActive"
-                (click)="mobileNavOpen.set(false)"
-              ></a>
-            }
-
-            @if (canSeeEvents()) {
-              <!-- ÉVÉNEMENTS — les journées d'événement et leurs fiches de fonction,
-               à côté de la production (evenements/les-evenements.md). La même
-               entrée existe aux tuiles. -->
-              <a
-                fold-menu-item
-                icon="planning"
-                label="Événements"
-                routerLink="/evenements"
-                routerLinkActive
-                #eventsRla="routerLinkActive"
-                [active]="eventsRla.isActive"
                 (click)="mobileNavOpen.set(false)"
               ></a>
             }
@@ -1014,29 +1015,6 @@
         <app-space-switcher class="launcher-space-switcher" (chosen)="mobileNavOpen.set(false)" />
       }
       @if (space() === 'lfc') {
-        @if (canSeeCommercial()) {
-          <fold-nav-group
-            icon="calendar"
-            label="Commercial"
-            [badge]="companyBadge()"
-            badgeTone="accent"
-            [entryCountLabel]="entriesLabel"
-          >
-            @for (view of commercialViews(); track view.key) {
-              <a
-                fold-nav-tile
-                [icon]="view.icon"
-                [label]="view.label"
-                [badge]="view.badge"
-                [routerLink]="view.link"
-                routerLinkActive
-                #rla="routerLinkActive"
-                [active]="rla.isActive"
-                (click)="mobileNavOpen.set(false)"
-              ></a>
-            }
-          </fold-nav-group>
-        }
         @if (canSeeOrders()) {
           <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
           <a
@@ -1074,6 +1052,44 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+
+        @if (canSeeCommercial()) {
+          <fold-nav-group
+            icon="calendar"
+            label="Commercial"
+            [badge]="companyBadge()"
+            badgeTone="accent"
+            [entryCountLabel]="entriesLabel"
+          >
+            @for (view of commercialViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
+        @if (canSeeEvents()) {
+          <!-- La MÊME entrée qu'au rail, sous le Commercial. -->
+          <a
+            fold-nav-tile
+            icon="planning"
+            label="Événements"
+            routerLink="/evenements"
+            routerLinkActive
+            #eventsTile="routerLinkActive"
+            [active]="eventsTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+
         @if (canSeeOperationsApps()) {
           <!-- La MÊME section qu'au rail, même teinte (fold 0.33). -->
           <fold-nav-section label="App exploitation" icon="wrench" [color]="operationsTint">
@@ -1100,19 +1116,6 @@
                 routerLinkActive
                 #prodManagerTile="routerLinkActive"
                 [active]="prodManagerTile.isActive"
-                (click)="mobileNavOpen.set(false)"
-              ></a>
-            }
-            @if (canSeeEvents()) {
-              <!-- La MÊME entrée qu'au rail, sous Prod manager. -->
-              <a
-                fold-nav-tile
-                icon="planning"
-                label="Événements"
-                routerLink="/evenements"
-                routerLinkActive
-                #eventsTile="routerLinkActive"
-                [active]="eventsTile.isActive"
                 (click)="mobileNavOpen.set(false)"
               ></a>
             }

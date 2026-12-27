@@ -110,6 +110,7 @@ import { OrderCollectionRepository } from "./domain/ports/order-collection.repos
 import { OrderNumbersReader } from "./domain/ports/order-numbers.reader.js";
 import { RecordedClosureReader } from "./domain/ports/recorded-closure.reader.js";
 import { AdminCollectionBatchesController } from "./http/admin-collection-batches.controller.js";
+import { ManualQuoteEventQuotes } from "./manual-invoicing/infrastructure/manual-quote-event-quotes.js";
 import { AdminMandateBankExportsController } from "./http/admin-mandate-bank-exports.controller.js";
 import { CollectionAutopilotController } from "./http/collection-autopilot.controller.js";
 import { InvoiceAutopilotController } from "./http/invoice-autopilot.controller.js";
@@ -494,6 +495,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // Le devis en attente d'une commande, que la correction d'engagement lit
     // (`appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts`, QD2).
     PrismaQuotedOrdersReader,
+    // Le devis libre rattaché à un événement, pour son canal
+    // (`appBootstrap/wiring/events/events-commerce-feed.module.ts`).
+    ManualQuoteEventQuotes,
   ],
 })
 export class AccountingModule {}

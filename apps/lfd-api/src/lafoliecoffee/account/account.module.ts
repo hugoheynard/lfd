@@ -92,6 +92,7 @@ import { AdminDirectDebitBlocksController } from "./http/admin-direct-debit-bloc
 import { ListCounterCustomersHandler } from "./application/queries/list-counter-customers.handler.js";
 import { GetCounterCustomerHandler } from "./application/queries/get-counter-customer.handler.js";
 import { CounterCustomerReader } from "./domain/ports/counter-customer.reader.js";
+import { AccountEventCustomers } from "./infrastructure/account-event-customers.js";
 import { PrismaCounterCustomerReader } from "./infrastructure/prisma-counter-customer.reader.js";
 import { AdminCounterCustomersController } from "./http/admin-counter-customers.controller.js";
 import { AdminCounterParticularsController } from "./http/admin-counter-particulars.controller.js";
@@ -606,6 +607,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AdminCompanyReader, useClass: PrismaAdminCompanyReader },
     { provide: DirectDebitBlockReader, useClass: PrismaDirectDebitBlockReader },
     { provide: CounterCustomerReader, useClass: PrismaCounterCustomerReader },
+    AccountEventCustomers,
     { provide: ClientFinder, useClass: PrismaClientFinder },
     { provide: ParticularFinder, useClass: PrismaParticularFinder },
     { provide: ParticularRegistry, useClass: PrismaParticularRegistry },
@@ -756,6 +758,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `StaffDirectory` : l'accès aux fonctionnalités fige l'auteur d'un écart par
   // le même port que la certification d'un KBIS (2026-09-14).
   exports: [
+    // Le client d'un événement, relié par `appBootstrap/wiring/events/`.
+    AccountEventCustomers,
     // Le numéro des comptes clients, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CompaniesVersionSource,
     SiteGesturePublisher,

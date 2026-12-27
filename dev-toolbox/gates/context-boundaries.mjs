@@ -120,8 +120,9 @@ const BLOCK_OF = {
   recurring: "recurring",
   // ▸ LES ÉVÉNEMENTS (`documentation/evenements/les-evenements.md`). Son
   //   schéma `events`, sans clé étrangère qui sort. Transverse aux
-  //   applications : il n'importe que le socle et la plateforme, et seule la
-  //   racine l'importe.
+  //   applications : il n'importe que le socle, la plateforme et un canal du
+  //   fournil. Il DÉCLARE `channels/commerce/`, que le commerce implémente ;
+  //   `events → lafoliecoffee` reste INTERDIT.
   events: "events",
   // ▸ LA SOCIÉTÉ QUI VEND ET ENCAISSE
   //   (`documentation/comptabilite/facturation/plan-legal-entities.md`, § 2.1).
@@ -240,6 +241,9 @@ const ALLOWED = {
     "legal-entities",
     // La facture : par son canal SEULEMENT.
     "invoicing",
+    // Le commerce implémente ce que les événements déclarent : par leur
+    // canal SEULEMENT.
+    "events",
   ]),
   production: new Set(["staff", "platform", "mail"]),
   // `delivery` depuis le 2026-10-01 (a-la-porte.md, BQ) : le retrait
@@ -486,6 +490,11 @@ const PORT_SURFACE = {
   // (`evenements/les-evenements.md`). `production → events` reste INTERDIT :
   // le fournil ne sait pas qui lui fournit des fiches.
   "events→production": "production/channels/events/",
+  // Le commerce implémente ce que les ÉVÉNEMENTS déclarent : le client servi
+  // et ce que son payeur permet, le nom d'un point de retrait
+  // (`evenements/les-evenements.md`, § 7). `events → lafoliecoffee` reste
+  // INTERDIT.
+  "lafoliecoffee→events": "events/channels/commerce/",
   // Le commerce lit la société (identité, compte créancier) et pose le gel du
   // titulaire par ce que `legal-entities` déclare ET implémente
   // (`plan-legal-entities.md`, § 2.1). `legal-entities → lafoliecoffee` reste

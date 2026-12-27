@@ -1,0 +1,203 @@
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { AddressForm } from '@lfd/b2b-ui/address';
+import type { EventOrderPayload, EventOrderView } from '@lfd/backoffice-contracts';
+import { FoldListboxComponent, FoldPanelRef } from 'fold-ng';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
+import { EventCustomersService, type EventCustomer } from '../event-customers.service';
+import { EventsService } from '../events.service';
+import { EventOrderPanel, type EventOrderPanelData } from './event-order-panel';
+
+const CUSTOMER: EventCustomer = {
+  id: 'cmp_1',
+  displayName: 'SAS Périn',
+  preferredPickupId: null,
+  status: 'active',
+  settlesOnAccount: true,
+  payerIsPublic: false,
+  payerIsInHouse: false,
+  addresses: [],
+  buyers: [],
+};
+const HALL = {
+  label: '',
+  ligne1: '1 rue des Lilas',
+  ligne2: '',
+  codePostal: '75011',
+  ville: 'Paris',
+  pays: 'France',
+};
+const DINNER: EventOrderView = {
+  id: 'ord_1',
+  name: 'Dîner',
+  day: '2026-12-13',
+  time: '20:00',
+  fulfillment: { method: 'delivery', address: HALL },
+};
+const NEW: EventOrderPanelData = {
+  eventId: 'evt_1',
+  companyId: 'cmp_1',
+  days: ['2026-12-12', '2026-12-13'],
+  orderId: null,
+  source: null,
+};
+
+let added: { payload: EventOrderPayload; key: string }[];
+let revised: { orderId: string; payload: EventOrderPayload }[];
+let closed: unknown[];
+let failSave: Error | null;
+
+beforeEach(() => {
+  added = [];
+  revised = [];
+  closed = [];
+  failSave = null;
+});
+
+async function render(data: EventOrderPanelData, customer: EventCustomer | undefined = CUSTOMER) {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: FoldPanelRef, useValue: { close: (result?: unknown) => closed.push(result) } },
+      {
+        provide: EventCustomersService,
+        useValue: { read: async () => customer } satisfies Pick<EventCustomersService, 'read'>,
+      },
+      {
+        provide: PickupAddressesService,
+        useValue: { listFor: async () => [{ id: 'labo', label: 'Labo', ville: 'Paris' }] },
+      },
+      {
+        provide: EventsService,
+        useValue: {
+          addOrder: async (_id: string, payload: EventOrderPayload, key: string) => {
+            added.push({ payload, key });
+            if (failSave !== null) throw failSave;
+            return { id: 'ord_new' };
+          },
+          reviseOrder: async (_id: string, orderId: string, payload: EventOrderPayload) => {
+            revised.push({ orderId, payload });
+          },
+        } satisfies Pick<EventsService, 'addOrder' | 'reviseOrder'>,
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(EventOrderPanel);
+  fixture.componentRef.setInput('data', data);
+  const root = fixture.nativeElement as HTMLElement;
+  const settle = async (): Promise<void> => {
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  await settle();
+  const submit = () => root.querySelector<HTMLButtonElement>('[data-order-submit]');
+  return {
+    fixture,
+    root,
+    settle,
+    submit,
+    save: async (): Promise<void> => {
+      submit()?.click();
+      await settle();
+    },
+    name: async (value: string): Promise<void> => {
+      const field = root.querySelector<HTMLInputElement>('[data-order-name] input');
+      if (field === null) throw new Error('champ absent');
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    },
+    method: async (label: string): Promise<void> => {
+      const radios = [...root.querySelectorAll<HTMLElement>('[data-method] [role="radio"]')];
+      radios.find((entry) => entry.textContent.includes(label))?.click();
+      await settle();
+    },
+    choose: async (selector: string, value: string): Promise<void> => {
+      const box = fixture.debugElement.query(By.css(selector));
+      (box.componentInstance as FoldListboxComponent<string>).selectionChange.emit(value);
+      await settle();
+    },
+  };
+}
+
+describe('EventOrderPanel', () => {
+  it('ajoute un retrait, le premier jour par défaut et sans heure', async () => {
+    const view = await render(NEW);
+    expect(view.submit()?.disabled).toBe(true);
+    expect(view.root.querySelector('[data-missing]')?.textContent).toContain(
+      'le nom, l’acheminement',
+    );
+    await view.name(' Cocktail ');
+    await view.method('Retrait');
+    await view.choose('[data-pickup]', 'labo');
+    await view.save();
+    expect(added.map(({ payload }) => payload)).toEqual([
+      {
+        name: 'Cocktail',
+        day: '2026-12-12',
+        time: null,
+        fulfillment: { method: 'pickup', pickupAddressId: 'labo' },
+      },
+    ]);
+    expect(closed).toEqual([true]);
+  });
+
+  it('livre à une adresse saisie quand le carnet est vide', async () => {
+    const view = await render(NEW);
+    await view.name('Cocktail');
+    await view.method('Livraison');
+    expect(view.submit()?.disabled).toBe(true);
+    const form = view.fixture.debugElement.query(By.directive(AddressForm))
+      .componentInstance as AddressForm;
+    form.value.set({
+      ...form.value(),
+      line1: '1 rue des Lilas',
+      postalCode: '75011',
+      city: 'Paris',
+    });
+    await view.settle();
+    await view.save();
+    expect(added[0]?.payload.fulfillment).toEqual({ method: 'delivery', address: HALL });
+  });
+
+  it('modifie la commande préremplie, sans en créer une', async () => {
+    const view = await render({ ...NEW, orderId: 'ord_1', source: DINNER });
+    await view.choose('[data-order-day]', '2026-12-12');
+    await view.save();
+    const { id: _id, ...dinner } = DINNER;
+    expect(revised).toEqual([{ orderId: 'ord_1', payload: { ...dinner, day: '2026-12-12' } }]);
+    expect(added).toEqual([]);
+  });
+
+  it('dupliquée, elle s’ajoute comme une nouvelle', async () => {
+    const view = await render({ ...NEW, source: DINNER });
+    await view.save();
+    expect(added[0]?.payload.name).toBe('Dîner');
+    expect(revised).toEqual([]);
+  });
+
+  it('un refus s’affiche, la saisie reste, et le même envoi garde sa clé', async () => {
+    const view = await render({ ...NEW, source: DINNER });
+    failSave = new Error('refusé');
+    await view.save();
+    expect(view.root.querySelector('[data-refusal]')).not.toBeNull();
+    expect(closed).toEqual([]);
+    failSave = null;
+    await view.save();
+    expect(added[1]?.key).toBe(added[0]?.key);
+    expect(closed).toEqual([true]);
+  });
+
+  it('un point fermé depuis redevient à choisir', async () => {
+    const source: EventOrderView = {
+      ...DINNER,
+      fulfillment: { method: 'pickup', pickupAddressId: 'ferme', pickupName: 'Fermé' },
+    };
+    const view = await render({ ...NEW, orderId: 'ord_1', source });
+    expect(view.root.querySelector('[data-missing]')?.textContent).toContain('le point de retrait');
+  });
+});

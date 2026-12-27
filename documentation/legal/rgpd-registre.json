@@ -675,6 +675,60 @@
       "information": false
     },
     {
+      "colonne": "events.event_order_terms.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a posé en dernier le client et le règlement d'un événement (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order_terms.buyer_user_id",
+      "personne": "client",
+      "categorie": "pseudonyme",
+      "finalite": "L'identifiant opaque de l'acheteur : au nom de qui la commande de l'événement se passera (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order_terms.buyer_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de l'acheteur, figé à l'enregistrement (son e-mail quand il n'a pas de nom) : dire pour qui est l'événement (`evenements/les-evenements.md`, § 7).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.delivery_address",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'adresse où livrer une commande de l'événement, qui peut être celle d'une personne : préparer sa livraison (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ajouté une commande d'un événement (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_order.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a modifié en dernier une commande d'un événement (`evenements/les-evenements.md`, § 8).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

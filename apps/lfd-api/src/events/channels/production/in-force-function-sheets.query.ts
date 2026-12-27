@@ -5,7 +5,7 @@ import { EventDate } from "../../event/domain/value-objects/event-date.js";
 /** L'application que le fournil sert : seuls ses événements entrent au dossier. */
 const PRODUCTION_APPLICATION: EventApplication = "lafoliecoffee";
 
-/** Une fiche en vigueur d'un événement du jour, avec ce qu'il faut pour la lire. */
+/** Une fiche en vigueur pour ce jour, avec ce qu'il faut pour la lire. */
 export interface InForceSheetRow {
   readonly eventId: string;
   readonly eventName: string;
@@ -15,17 +15,20 @@ export interface InForceSheetRow {
 }
 
 /**
- * Les fiches **en vigueur** des événements non archivés de ce jour qui
- * concernent la Folie Coffee : événements par création, fiches par rang.
+ * Les fiches **en vigueur** pour ce jour des événements non archivés qui
+ * concernent la Folie Coffee. Une fiche sans jour en base est du premier jour de
+ * son événement : événements par création, fiches par rang.
  * Une seule requête, partagée par les deux lectures du canal.
  */
 export async function inForceSheetsOn(
   prisma: PrismaService,
   serviceDay: string,
 ): Promise<readonly InForceSheetRow[]> {
+  const day = EventDate.fromString(serviceDay).toUtcDate();
+  const ofThatDay = [{ serviceDay: day }, { serviceDay: null, event: { eventDate: day } }];
   const events = await prisma.event.findMany({
     where: {
-      eventDate: EventDate.fromString(serviceDay).toUtcDate(),
+      functionSheets: { some: { archivedAt: null, OR: ofThatDay } },
       archivedAt: null,
       applications: { has: PRODUCTION_APPLICATION },
     },
@@ -34,7 +37,7 @@ export async function inForceSheetsOn(
       id: true,
       name: true,
       functionSheets: {
-        where: { archivedAt: null },
+        where: { archivedAt: null, OR: ofThatDay },
         orderBy: { position: "asc" },
         select: { id: true, fileName: true, storageKey: true },
       },

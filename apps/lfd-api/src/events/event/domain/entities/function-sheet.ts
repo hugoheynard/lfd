@@ -1,3 +1,5 @@
+import type { EventDate } from "../value-objects/event-date.js";
+
 /** L'état d'une fiche de fonction, tel que la base le garde. */
 export interface FunctionSheetState {
   readonly id: string;
@@ -6,6 +8,8 @@ export interface FunctionSheetState {
   readonly contentType: string;
   readonly sizeBytes: number;
   readonly position: number;
+  /** Le jour du dossier de production où elle s'imprime. */
+  readonly day: EventDate;
   readonly uploadedBy: string;
   readonly uploadedAt: Date;
   readonly archivedAt: Date | null;
@@ -23,10 +27,11 @@ export class FunctionSheet {
   private constructor(
     private readonly state: FunctionSheetState,
     private archived: Date | null,
+    private currentDay: EventDate,
   ) {}
 
   static rehydrate(state: FunctionSheetState): FunctionSheet {
-    return new FunctionSheet(state, state.archivedAt);
+    return new FunctionSheet(state, state.archivedAt, state.day);
   }
 
   /** La clé au stockage du fournil, composée d'identifiants vérifiés — jamais du client. */
@@ -56,6 +61,15 @@ export class FunctionSheet {
 
   get position(): number {
     return this.state.position;
+  }
+
+  get day(): EventDate {
+    return this.currentDay;
+  }
+
+  /** L'événement a déjà vérifié que c'est un de ses jours. */
+  moveTo(day: EventDate): void {
+    this.currentDay = day;
   }
 
   get uploadedBy(): string {
