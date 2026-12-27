@@ -3,6 +3,10 @@ import { Module } from "@nestjs/common";
 import { ActivityFamiliesModule } from "../activity-families/index.js";
 import { PricingModule } from "../pricing/pricing.module.js";
 import { AdminNewAccountsController } from "./http/admin-new-accounts.controller.js";
+import { AdminOrderRemindersController } from "./http/admin-order-reminders.controller.js";
+import { GetOrderRemindersHandler } from "./application/queries/get-order-reminders.handler.js";
+import { OrderRemindersReader } from "./domain/ports/order-reminders.reader.js";
+import { PrismaOrderRemindersReader } from "./infrastructure/prisma-order-reminders.reader.js";
 import { GetNewAccountsReadinessHandler } from "./application/queries/get-new-accounts-readiness.handler.js";
 import { LiveMercurialeCompanies } from "./domain/ports/live-mercuriale-companies.js";
 import { PricingLiveMercurialeCompanies } from "./infrastructure/pricing-live-mercuriale-companies.js";
@@ -214,6 +218,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   imports: [ActivityFamiliesModule, CompanySnapshotModule, PricingModule],
   controllers: [
     AdminNewAccountsController,
+    AdminOrderRemindersController,
     AdminProspectsController,
     AdminActivationsController,
     AdminSalesOversightController,
@@ -260,6 +265,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: ActivationReader, useClass: PrismaActivationReader },
     { provide: SalesSheetReader, useClass: PrismaSalesSheetReader },
     GetNewAccountsReadinessHandler,
+    { provide: OrderRemindersReader, useClass: PrismaOrderRemindersReader },
+    GetOrderRemindersHandler,
     { provide: LiveMercurialeCompanies, useClass: PricingLiveMercurialeCompanies },
     { provide: SalesDayReader, useClass: PrismaSalesDayReader },
     GetSalesOversightHandler,

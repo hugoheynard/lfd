@@ -74,6 +74,12 @@ export {
 } from "./occurrence-facts.js";
 /** Ce que le bloc sait répondre (déclaré et implémenté par lui) : */
 export { RecurringBasketCounts } from "./recurring-basket-counts.js";
+export {
+  type ExpectedOrder,
+  ExpectedOrders,
+  type ExpectedOrderSource,
+  type ExpectedOrderState,
+} from "./expected-orders.js";
 export { RecurringSkuUsage } from "./recurring-sku-usage.js";
 export { type PlannedQuantity, PlannedQuantitiesReader } from "./planned-quantities.js";
 export { type UnroutedMissedColumn, UnroutedMissedColumns } from "./unrouted-missed-columns.js";

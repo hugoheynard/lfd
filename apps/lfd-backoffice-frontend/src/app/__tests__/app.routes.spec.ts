@@ -584,6 +584,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'commercial/cockpit': 'b2b_growth:read',
   // La synthèse du jour lit les commandes, sous le droit de leur route serveur.
   'commercial/synthese-du-jour': 'b2b_orders:read',
+  // Les relances lisent les fiches, et l'appel s'y note sous le même droit.
+  'commercial/relances': 'b2b_companies:read',
   'commercial/prospects': 'b2b_growth:read',
   // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',

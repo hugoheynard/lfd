@@ -1,0 +1,168 @@
+<section class="page">
+  <div class="toolbar">
+    <fold-date label="Commande pour le" [value]="day()" (valueChange)="setDay($event)" />
+    <fold-search
+      class="search"
+      size="sm"
+      placeholder="Client, référence, téléphone…"
+      [value]="search()"
+      (searchChange)="setSearch($event)"
+    />
+  </div>
+
+  @if (state() === 'error') {
+    <fold-empty-state tone="alert" title="Impossible de lire les relances">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else {
+    <fold-view-toggle
+      class="filters"
+      ariaLabel="Filtrer les clients à relancer"
+      [options]="filters()"
+      [value]="filter()"
+      (valueChange)="setFilter($event)"
+    />
+
+    @if (stale()) {
+      <fold-callout variant="warning" data-stale>
+        La liste n’a pas pu être relue : une commande récente peut manquer.
+      </fold-callout>
+    }
+
+    <div class="grid">
+      <fold-data-table
+        caption="Clients et sous-comptes à relancer"
+        narrowLayout="cards"
+        hover
+        clickable
+        [columns]="columns()"
+        [rows]="paged()"
+        [rowKey]="rowKey"
+        [loading]="state() === 'loading'"
+        [empty]="empty"
+        (rowClick)="open($event)"
+      >
+        <ng-template foldCell="company" let-row>
+          <span class="company" [class.nested]="row.parent">
+            <span class="primary">{{ row.name }}</span>
+            <span class="secondary">
+              {{ row.reference }}
+              @if (row.parent; as parent) {
+                · sous-compte de {{ parent.name }}
+              }
+            </span>
+            @if (row.status !== 'active') {
+              <fold-badge
+                [variant]="row.status === 'suspended' ? 'alert' : 'info'"
+                [content]="statusLabel(row)"
+              />
+            }
+          </span>
+        </ng-template>
+
+        <ng-template foldCell="phone" let-row>
+          <span class="line">{{ row.contactName }}</span>
+          @if (row.contactPhone) {
+            <a
+              class="line"
+              [href]="'tel:' + row.contactPhone"
+              (click)="$event.stopPropagation()"
+              data-phone
+              >{{ row.contactPhone }}</a
+            >
+          } @else {
+            <span class="secondary">Pas de téléphone</span>
+          }
+        </ng-template>
+
+        <ng-template foldCell="situation" let-row>
+          @if (row.orderedForDay) {
+            <fold-badge variant="success" [content]="'Commandé pour ' + dayName()" />
+          } @else if (row.lastOrderAt === null) {
+            <fold-badge variant="alert" content="Jamais commandé" />
+          } @else {
+            <fold-badge variant="warning" [content]="'Rien pour ' + dayName()" />
+          }
+          @if (row.expectedOrder; as expected) {
+            @let badge = expectedOrderBadge(expected);
+            <fold-badge [variant]="badge.variant" [content]="badge.label" data-expected />
+            @if (expected.reason; as reason) {
+              <span class="secondary">{{ reason }}</span>
+            }
+          }
+          @if (row.lastOrderAt; as last) {
+            <span class="secondary">Dernière passée le {{ parisDate(last) }}</span>
+          }
+        </ng-template>
+
+        <ng-template foldCell="contact" let-row>
+          <span class="line" data-contact>{{ contactLabel(row) }}</span>
+          @if (row.lastContact?.by; as by) {
+            <span class="secondary">par {{ by }}</span>
+          }
+          @if (row.lastContact?.note; as note) {
+            <span class="secondary">{{ note }}</span>
+          }
+          @if (row.lastContact) {
+            <span class="line" [class.done]="row.orderAfterContact" data-result>{{
+              orderedByLabel(row)
+            }}</span>
+          }
+          @if (row.orderAfterContact; as order) {
+            <span class="secondary">
+              <a [routerLink]="['/commandes', order.orderId]" (click)="$event.stopPropagation()">{{
+                order.orderNumber
+              }}</a>
+              · {{ parisMoment(order.placedAt) }}
+              @if (order.serviceDay; as serviceDay) {
+                · pour {{ shortDay(serviceDay) }}
+              }
+            </span>
+          }
+        </ng-template>
+
+        <ng-template foldCell="actions" let-row>
+          <!-- La ligne entière ouvre la fiche : ces gestes ne doivent pas y mener. -->
+          <span class="actions">
+            @if (!isContactedToday(row)) {
+              <button
+                foldButton
+                size="sm"
+                icon="phone"
+                [loading]="pending().has(row.companyId)"
+                [disabled]="pending().has(row.companyId)"
+                [attr.aria-label]="'Noter un appel à ' + row.name"
+                (click)="$event.stopPropagation(); called(row)"
+                data-called
+              >
+                Appelé
+              </button>
+            }
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              intent="neutral"
+              [attr.aria-label]="'Noter un autre contact avec ' + row.name"
+              (click)="$event.stopPropagation(); noteOther(row)"
+              data-other
+            >
+              Autre…
+            </button>
+          </span>
+        </ng-template>
+      </fold-data-table>
+    </div>
+
+    @if (rows().length > pageSize) {
+      <fold-paginator
+        [currentPage]="currentPage()"
+        [pageSize]="pageSize"
+        [totalItems]="rows().length"
+        [pageSizeOptions]="[]"
+        [labels]="paginatorLabels"
+        (pageChange)="page.set($event)"
+      />
+    }
+  }
+</section>

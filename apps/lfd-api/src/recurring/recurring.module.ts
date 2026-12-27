@@ -19,6 +19,8 @@ import { PrismaBasketReader } from "./basket/infrastructure/prisma-basket.reader
 import { PrismaBasketRepository } from "./basket/infrastructure/prisma-basket.repository.js";
 import { PrismaRecurringBasketCounts } from "./basket/infrastructure/prisma-recurring-basket-counts.js";
 import { PrismaRecurringSkuUsage } from "./basket/infrastructure/prisma-recurring-sku-usage.js";
+import { ExpectedOrders } from "./channels/commerce/expected-orders.js";
+import { PrismaExpectedOrders } from "./occurrence/infrastructure/prisma-expected-orders.js";
 import { RecurringBasketCounts } from "./channels/commerce/recurring-basket-counts.js";
 import { RecurringSkuUsage } from "./channels/commerce/recurring-sku-usage.js";
 import { PlannedQuantitiesReader } from "./channels/commerce/planned-quantities.js";
@@ -129,6 +131,7 @@ import {
     { provide: OccurrenceRepository, useClass: PrismaOccurrenceRepository },
     { provide: BasketsBehindPlan, useClass: PrismaBasketsBehindPlan },
     { provide: RecurringBasketCounts, useClass: PrismaRecurringBasketCounts },
+    { provide: ExpectedOrders, useClass: PrismaExpectedOrders },
     { provide: RecurringSkuUsage, useClass: PrismaRecurringSkuUsage },
     { provide: PlannedQuantitiesReader, useClass: PrismaPlannedQuantitiesReader },
     // La reprise d'une commande planifiée manquée sans mode ni heure, par l'équipe.
@@ -136,6 +139,7 @@ import {
     { provide: PlannedColumnRecovery, useClass: RepositoryPlannedColumnRecovery },
   ],
   exports: [
+    ExpectedOrders,
     RecurringBasketCounts,
     RecurringSkuUsage,
     PlannedQuantitiesReader,

@@ -1,0 +1,81 @@
+import type { CompanyStatus, OrderOrigin } from "@lfd/contracts";
+
+import type { CompanyContactMode } from "./company-contact-note.js";
+
+/** Le dernier contact noté avec un client, tel que la liste des relances le lit. */
+export interface OrderReminderContactView {
+  /**
+   * L'instant à partir duquel une commande compte comme venue après le
+   * contact : celui de la note, ou le début du jour dit si elle a été notée
+   * après coup.
+   */
+  readonly at: string;
+  /** Le jour de l'échange, `AAAA-MM-JJ`. */
+  readonly day: string;
+  readonly mode: CompanyContactMode;
+  /** Qui l'a noté, sous son nom du moment ; `null` si le journal ne le sait pas. */
+  readonly by: string | null;
+  readonly note: string | null;
+}
+
+/** La première commande passée après le dernier contact, encore vivante. */
+export interface OrderAfterContactView {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  readonly placedAt: string;
+  /** Le jour servi, `AAAA-MM-JJ` ; `null` si la commande n'en porte pas. */
+  readonly serviceDay: string | null;
+  /** Par l'équipe (`back_office`), par le client, ou par son panier récurrent. */
+  readonly origin: OrderOrigin;
+}
+
+/**
+ * Une commande attendue pour le jour, pas encore passée : par un panier
+ * récurrent (`basket`) ou par le planificateur du client (`planner`).
+ *
+ * `expected` se passera d'elle-même ; `incomplete` attend que le client choisisse
+ * son mode et son heure ; `refused` et `missed` n'ont pas donné de commande.
+ */
+export interface ExpectedOrderView {
+  readonly source: "basket" | "planner";
+  readonly state: "expected" | "incomplete" | "refused" | "missed";
+  /** La phrase du refus ; `null` sans refus. */
+  readonly reason: string | null;
+}
+
+/** Un client ou un sous-compte, et où il en est de ses commandes. */
+export interface OrderReminderRowView {
+  readonly companyId: string;
+  readonly reference: string;
+  readonly name: string;
+  readonly status: CompanyStatus;
+  /** Le compte principal d'un sous-compte. */
+  readonly parent: { readonly id: string; readonly name: string } | null;
+  readonly contactName: string;
+  /** Vide : aucun numéro sur la fiche. */
+  readonly contactPhone: string;
+  /** L'instant de sa dernière commande ; `null` : il n'a jamais commandé. */
+  readonly lastOrderAt: string | null;
+  /** Il a une commande vivante pour le jour demandé. */
+  readonly orderedForDay: boolean;
+  /** `null` : rien d'attendu, ou il a déjà une commande pour ce jour. */
+  readonly expectedOrder: ExpectedOrderView | null;
+  /** `null` : aucun contact noté dans la fenêtre. */
+  readonly lastContact: OrderReminderContactView | null;
+  /** `null` : rien commandé depuis le dernier contact, ou pas de contact. */
+  readonly orderAfterContact: OrderAfterContactView | null;
+}
+
+/**
+ * `GET /admin/order-reminders?date=` — tous les clients et sous-comptes, qui a
+ * commandé pour ce jour, qui l'équipe a contacté, et ce qui en est sorti.
+ */
+export interface OrderRemindersView {
+  /** Le jour de service visé, `AAAA-MM-JJ`. */
+  readonly date: string;
+  /** Aujourd'hui à Paris, à l'horloge du serveur. */
+  readonly today: string;
+  /** Sur combien de jours les contacts sont relus. */
+  readonly contactWindowDays: number;
+  readonly rows: readonly OrderReminderRowView[];
+}

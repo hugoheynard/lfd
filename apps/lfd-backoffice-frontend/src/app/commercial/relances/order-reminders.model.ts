@@ -1,0 +1,126 @@
+import type { ExpectedOrderView, OrderReminderRowView } from '@lfd/backoffice-contracts';
+
+/** Les coupes de la liste, dans l'ordre où on la travaille. */
+export const REMINDER_FILTERS = ['missing', 'never', 'contacted', 'converted', 'all'] as const;
+export type ReminderFilter = (typeof REMINDER_FILTERS)[number];
+
+/** Le client répond-il à cette coupe ? `today` est le jour du serveur. */
+export function matchesFilter(
+  row: OrderReminderRowView,
+  filter: ReminderFilter,
+  today: string,
+): boolean {
+  switch (filter) {
+    case 'missing':
+      return !row.orderedForDay;
+    case 'never':
+      return row.lastOrderAt === null;
+    case 'contacted':
+      return contactedToday(row, today);
+    case 'converted':
+      return row.orderAfterContact !== null;
+    case 'all':
+      return true;
+  }
+}
+
+export function contactedToday(row: OrderReminderRowView, today: string): boolean {
+  return row.lastContact?.day === today;
+}
+
+/** Sans accents ni casse : « épicerie » se trouve en tapant « epicerie ». */
+function folded(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+export function matchesSearch(row: OrderReminderRowView, search: string): boolean {
+  const wanted = folded(search.trim());
+  return (
+    wanted === '' ||
+    [row.name, row.reference, row.parent?.name ?? '', row.contactName, row.contactPhone].some(
+      (text) => folded(text).includes(wanted),
+    )
+  );
+}
+
+const BY_NAME = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+
+/** Par enseigne, chaque sous-compte juste après son principal. */
+export function byGroup(a: OrderReminderRowView, b: OrderReminderRowView): number {
+  return (
+    BY_NAME.compare(a.parent?.name ?? a.name, b.parent?.name ?? b.name) ||
+    BY_NAME.compare(a.parent?.id ?? a.companyId, b.parent?.id ?? b.companyId) ||
+    Number(a.parent !== null) - Number(b.parent !== null) ||
+    BY_NAME.compare(a.name, b.name)
+  );
+}
+
+/** Qui a passé la commande qui suit le contact ; sans contact, l'écran ne le demande pas. */
+export function orderedByLabel(row: OrderReminderRowView): string {
+  switch (row.orderAfterContact?.origin) {
+    case 'self_service':
+      return 'Commandé par le client';
+    case 'back_office':
+      return 'Commandé par l’équipe';
+    case 'recurring':
+      return 'Commandé par son panier récurrent';
+    case undefined:
+      return 'Pas de commande depuis';
+  }
+}
+
+/** Ce que l'écran dit d'une commande attendue, et si elle demande un geste. */
+export function expectedOrderBadge(order: ExpectedOrderView): {
+  readonly label: string;
+  readonly variant: 'info' | 'alert';
+} {
+  const name = order.source === 'basket' ? 'Récurrence' : 'Commande planifiée';
+  switch (order.state) {
+    case 'expected':
+      return { label: `${name} prévue`, variant: 'info' };
+    case 'incomplete':
+      return { label: `${name} sans mode ni heure`, variant: 'alert' };
+    case 'refused':
+      return { label: `${name} refusée`, variant: 'alert' };
+    case 'missed':
+      return { label: `${name} manquée`, variant: 'alert' };
+  }
+}
+
+const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const PARIS_DATE = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Europe/Paris',
+});
+const PARIS_MOMENT = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Paris',
+});
+
+/** `lun. 28 déc.` — un jour de service, sans heure. */
+export function shortDay(day: string): string {
+  return SHORT_DAY.format(new Date(`${day}T00:00:00.000Z`));
+}
+
+/** `27 déc. 2026` — l'instant, au calendrier de Paris. */
+export function parisDate(instant: string): string {
+  return PARIS_DATE.format(new Date(instant));
+}
+
+/** `27 déc., 14:05` — l'instant, à l'heure de Paris. */
+export function parisMoment(instant: string): string {
+  return PARIS_MOMENT.format(new Date(instant));
+}

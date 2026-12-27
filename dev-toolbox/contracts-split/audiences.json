@@ -213,6 +213,7 @@
   "packages/contracts/backoffice/src/order-handover-proof.ts": "backoffice",
   "packages/contracts/backoffice/src/order-opening-exemptions.ts": "backoffice",
   "packages/contracts/backoffice/src/order-packing.ts": "backoffice",
+  "packages/contracts/backoffice/src/order-reminders.ts": "backoffice",
   "packages/contracts/backoffice/src/order-revision-history.ts": "backoffice",
   "packages/contracts/backoffice/src/ordering-grid.values.ts": "backoffice",
   "packages/contracts/backoffice/src/outbox-dead-letters.ts": "backoffice",

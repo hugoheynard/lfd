@@ -75,6 +75,15 @@ export const commercialRoutes: Routes = [
           import('./synthese-du-jour/synthese-page/synthese-page').then((m) => m.SynthesePage),
       },
       {
+        // Qui appeler pour demain, et ce que l'appel a donné. Même droit que la
+        // route serveur, et que « Noter un contact ».
+        path: 'relances',
+        canActivate: [permissionGuard('b2b_companies:read')],
+        title: 'Relances — LFC B2B admin',
+        loadComponent: () =>
+          import('./relances/relances-page/relances-page').then((m) => m.RelancesPage),
+      },
+      {
         // La page de la cheffe des commerciaux : un tableau de toutes les
         // fiches principales, par niveau de travail. Même droit que la route
         // serveur (`b2b_sales_oversight`).
