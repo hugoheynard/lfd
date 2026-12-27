@@ -18,7 +18,7 @@ import { orderOriginOf } from "../../orders/domain/services/order-origin.js";
 import {
   OrderRemindersReader,
   type DayOrders,
-  type LastOrder,
+  type LastOrders,
   type NotedReminder,
   type OrderSinceContact,
   type RemindableCompany,
@@ -32,6 +32,11 @@ const NOT_LIVE = ["draft", "cancelled"] as const;
 
 function liveOrders(): Prisma.OrderWhereInput {
   return { status: { notIn: [...NOT_LIVE] } };
+}
+
+/** Offerte par l'équipe : du démarchage. Une commande interne n'en est pas une. */
+function isOffered(offerNature: string | null): boolean {
+  return offerNature !== null && offerNature !== IN_HOUSE_OFFER_NATURE;
 }
 
 /** Une ligne de {@link PrismaOrderRemindersReader.lastOrders}, telle que le SQL la nomme. */
@@ -105,12 +110,12 @@ export class PrismaOrderRemindersReader extends OrderRemindersReader {
   }
 
   /**
-   * `DISTINCT ON` : la base rend une ligne par compte, là où le `distinct` de
-   * Prisma lirait toutes les commandes pour n'en garder qu'une.
+   * `DISTINCT ON` : la base rend deux lignes au plus par compte, là où le
+   * `distinct` de Prisma lirait toutes les commandes pour les écarter ensuite.
    */
-  async lastOrders(): Promise<ReadonlyMap<string, LastOrder>> {
+  async lastOrders(): Promise<LastOrders> {
     const rows = await this.prisma.$queryRaw<LastOrderRow[]>(Prisma.sql`
-      SELECT DISTINCT ON ("o"."company_id")
+      SELECT DISTINCT ON ("o"."company_id", "kind"."offered")
         "o"."company_id" AS "companyId",
         "o"."id" AS "orderId",
         "o"."order_number" AS "orderNumber",
@@ -122,36 +127,52 @@ export class PrismaOrderRemindersReader extends OrderRemindersReader {
         "o"."late_fee_cents" AS "lateFeeCents",
         "o"."offer_nature" AS "offerNature"
       FROM "orders" "o"
+      CROSS JOIN LATERAL (
+        SELECT COALESCE("o"."offer_nature" <> ${IN_HOUSE_OFFER_NATURE}, false) AS "offered"
+      ) "kind"
       WHERE "o"."company_id" IS NOT NULL
         AND "o"."status"::text NOT IN (${Prisma.join([...NOT_LIVE])})
-      ORDER BY "o"."company_id", "o"."created_at" DESC, "o"."id" DESC`);
-    return new Map(
-      rows.map((row) => [
-        row.companyId,
-        {
-          orderId: row.orderId,
-          orderNumber: row.orderNumber,
-          placedAt: row.placedAt,
-          pretaxCents: row.offerNature === IN_HOUSE_OFFER_NATURE ? null : orderPretaxCents(row),
-        },
-      ]),
-    );
+      ORDER BY "o"."company_id", "kind"."offered", "o"."created_at" DESC, "o"."id" DESC`);
+    return {
+      ordered: new Map(
+        rows
+          .filter((row) => !isOffered(row.offerNature))
+          .map((row) => [
+            row.companyId,
+            {
+              orderId: row.orderId,
+              orderNumber: row.orderNumber,
+              placedAt: row.placedAt,
+              pretaxCents: row.offerNature === null ? orderPretaxCents(row) : null,
+            },
+          ]),
+      ),
+      offered: new Map(
+        rows
+          .filter((row) => isOffered(row.offerNature))
+          .map((row) => [row.companyId, row.placedAt]),
+      ),
+    };
   }
 
   async ordersFor(day: string): Promise<DayOrders> {
     const rows = await this.prisma.order.groupBy({
-      by: ["companyId"],
+      by: ["companyId", "offerNature"],
       where: { ...liveOrders(), requestedDeliveryDate: new Date(`${day}T00:00:00.000Z`) },
       _count: { _all: true },
     });
-    return {
-      byCompany: new Map(
-        rows.flatMap((row) =>
-          row.companyId === null ? [] : [[row.companyId, row._count._all] as const],
-        ),
-      ),
-      total: rows.reduce((sum, row) => sum + row._count._all, 0),
-    };
+    const byCompany = new Map<string, number>();
+    let total = 0;
+    let offered = 0;
+    for (const { companyId, offerNature, _count } of rows) {
+      total += _count._all;
+      if (isOffered(offerNature)) {
+        offered += _count._all;
+      } else if (companyId !== null) {
+        byCompany.set(companyId, (byCompany.get(companyId) ?? 0) + _count._all);
+      }
+    }
+    return { byCompany, total, offered };
   }
 
   async contactsSince(since: Date): Promise<readonly NotedReminder[]> {
@@ -193,7 +214,10 @@ export class PrismaOrderRemindersReader extends OrderRemindersReader {
       where: {
         ...liveOrders(),
         supply: { not: "after_the_fact" },
-        OR: [...since].map(([companyId, at]) => ({ companyId, createdAt: { gt: at } })),
+        AND: [
+          { OR: [{ offerNature: null }, { offerNature: IN_HOUSE_OFFER_NATURE }] },
+          { OR: [...since].map(([companyId, at]) => ({ companyId, createdAt: { gt: at } })) },
+        ],
       },
       select: {
         id: true,

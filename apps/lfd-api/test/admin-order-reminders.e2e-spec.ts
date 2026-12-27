@@ -79,6 +79,7 @@ async function ordered(
     readonly placedAt?: string;
     readonly byStaff?: boolean;
     readonly status?: "placed" | "cancelled";
+    readonly offer?: "tasting" | "in_house";
   } = {},
 ): Promise<string> {
   orderSeq += 1;
@@ -95,6 +96,7 @@ async function ordered(
       subtotalCents: 1_000,
       vatCents: 55,
       totalCents: 1_055,
+      ...(over.offer === undefined ? {} : offeredAs(over.offer)),
       status: over.status ?? "placed",
       paymentStatus: "not_required",
       fulfillment: LATEST_DELIVERY_FULFILLMENT,
@@ -102,6 +104,21 @@ async function ordered(
     },
   });
   return order.id;
+}
+
+/** Une commande offerte : total nul, sa valeur gardée à part (`orders_offer_together`). */
+function offeredAs(offerNature: "tasting" | "in_house") {
+  return {
+    offerNature,
+    offerNote: "Dégustation",
+    offerNotifiesCustomer: false,
+    offeredTotalCents: 1_055,
+    offeredVatCents: 55,
+    offeredVatShares: [],
+    subtotalCents: 0,
+    vatCents: 0,
+    totalCents: 0,
+  };
 }
 
 /**
@@ -229,6 +246,30 @@ describe("GET /admin/order-reminders", () => {
     expect(row.lastOrder).toMatchObject({ orderId: last, pretaxCents: 1_000 });
     expect(row.ordersForDay).toBe(2);
     expect((await read()).ordersForDay).toBe(2);
+  });
+
+  it("tient une commande offerte pour du démarchage, pas une commande interne", async () => {
+    const courted = await createCompany(ctx.prisma);
+    const inHouse = await createCompany(ctx.prisma);
+    await call(courted.id);
+    await ordered(courted.id, { offer: "tasting", byStaff: true });
+    await ordered(inHouse.id, { offer: "in_house" });
+
+    const row = await rowOf(courted.id);
+    expect(row).toMatchObject({
+      lastOrderAt: null,
+      lastOrder: null,
+      orderedForDay: false,
+      ordersForDay: 0,
+      orderAfterContact: null,
+    });
+    expect(row.lastOfferedAt).not.toBeNull();
+    expect(await rowOf(inHouse.id)).toMatchObject({
+      orderedForDay: true,
+      lastOfferedAt: null,
+      lastOrder: { pretaxCents: null },
+    });
+    expect(await read()).toMatchObject({ ordersForDay: 2, offeredOrdersForDay: 1 });
   });
 
   it("rend le détenteur en tête, puis les autres contacts avec leur rôle", async () => {

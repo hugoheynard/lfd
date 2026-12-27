@@ -15,6 +15,7 @@ function row(over: Partial<OrderReminderRowView>): OrderReminderRowView {
     contactRole: null,
     contacts: [],
     lastOrderAt: null,
+    lastOfferedAt: null,
     lastOrder: null,
     orderedForDay: false,
     ordersForDay: 0,
@@ -48,12 +49,12 @@ describe('la liste des relances', () => {
       row({ companyId: 'b', orderedForDay: true, ordersForDay: 1 }),
       row({ companyId: 'c' }),
     ];
-    const view = { date: '', today: '', contactWindowDays: 14, rows };
+    const view = { date: '', today: '', contactWindowDays: 14, offeredOrdersForDay: 0, rows };
     expect(dayOrdersSentence({ ...view, ordersForDay: 3 }, 'demain')).toBe(
-      '3 commandes pour demain, de 2 clients',
+      '3 commandes pour demain : 2 clients',
     );
-    expect(dayOrdersSentence({ ...view, ordersForDay: 4 }, 'demain')).toBe(
-      '4 commandes pour demain, de 2 clients, dont 1 de particuliers ou de comptes fermés',
+    expect(dayOrdersSentence({ ...view, ordersForDay: 5, offeredOrdersForDay: 1 }, 'demain')).toBe(
+      '5 commandes pour demain : 2 clients, 1 offerte, 1 de particuliers ou de comptes fermés',
     );
   });
 

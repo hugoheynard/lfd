@@ -4,7 +4,7 @@ import type { ExpectedOrderView, OrderReminderRowView } from "@lfd/backoffice-co
 import type { ExpectedOrder } from "../../../recurring/channels/commerce/index.js";
 import type {
   DayOrders,
-  LastOrder,
+  LastOrders,
   NotedReminder,
   OrderSinceContact,
   RemindableCompany,
@@ -52,7 +52,7 @@ export function lastReminders(
 
 /** Ce que la liste sait des commandes et des contacts, tous comptes réunis. */
 export interface ReminderFacts {
-  readonly lastOrders: ReadonlyMap<string, LastOrder>;
+  readonly lastOrders: LastOrders;
   readonly dayOrders: DayOrders;
   readonly expected: readonly ExpectedOrder[];
   readonly contacts: ReadonlyMap<string, DatedReminder>;
@@ -73,11 +73,12 @@ export function orderReminderRows(
   return companies.map((company) => {
     const contact = facts.contacts.get(company.companyId);
     const order = first.get(company.companyId);
-    const last = facts.lastOrders.get(company.companyId);
+    const last = facts.lastOrders.ordered.get(company.companyId);
     const ordersForDay = facts.dayOrders.byCompany.get(company.companyId) ?? 0;
     return {
       ...company,
       lastOrderAt: last?.placedAt.toISOString() ?? null,
+      lastOfferedAt: facts.lastOrders.offered.get(company.companyId)?.toISOString() ?? null,
       lastOrder:
         last === undefined
           ? null

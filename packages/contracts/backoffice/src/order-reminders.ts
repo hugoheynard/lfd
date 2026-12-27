@@ -82,9 +82,14 @@ export interface OrderReminderRowView {
   readonly contacts: readonly ReminderPersonView[];
   /** L'instant de sa dernière commande ; `null` : il n'a jamais commandé. */
   readonly lastOrderAt: string | null;
+  /**
+   * L'instant de la dernière commande que l'équipe lui a OFFERTE. Une offre est
+   * du démarchage : elle ne compte dans aucun autre champ de la ligne.
+   */
+  readonly lastOfferedAt: string | null;
   /** `null` : il n'a jamais commandé. */
   readonly lastOrder: ReminderLastOrderView | null;
-  /** Il a une commande vivante pour le jour demandé. */
+  /** Il a une commande vivante, non offerte, pour le jour demandé. */
   readonly orderedForDay: boolean;
   /** Combien il en a pour ce jour. */
   readonly ordersForDay: number;
@@ -108,9 +113,11 @@ export interface OrderRemindersView {
   /** Sur combien de jours les contacts sont relus. */
   readonly contactWindowDays: number;
   /**
-   * Toutes les commandes vivantes du jour, particuliers et comptes fermés
+   * Toutes les commandes vivantes du jour, offertes, particuliers et comptes fermés
    * compris : le nombre que montre la liste des commandes.
    */
   readonly ordersForDay: number;
+  /** Celles d'entre elles qui sont offertes. */
+  readonly offeredOrdersForDay: number;
   readonly rows: readonly OrderReminderRowView[];
 }

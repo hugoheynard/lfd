@@ -29,6 +29,7 @@ function row(over: Partial<OrderReminderRowView> = {}): OrderReminderRowView {
     contactRole: null,
     contacts: [],
     lastOrderAt: null,
+    lastOfferedAt: null,
     lastOrder: null,
     orderedForDay: false,
     ordersForDay: 0,
@@ -62,7 +63,14 @@ async function setup(first: readonly OrderReminderRowView[], canWrite = true) {
   let rows = first;
   let watched: VersionWatch | null = null;
   const read = vi.fn((date: string): Promise<OrderRemindersView> =>
-    Promise.resolve({ date, today: TODAY, contactWindowDays: 14, ordersForDay: 0, rows }),
+    Promise.resolve({
+      date,
+      today: TODAY,
+      contactWindowDays: 14,
+      ordersForDay: 0,
+      offeredOrdersForDay: 0,
+      rows,
+    }),
   );
   const noteContact = vi.fn(() => Promise.resolve());
   const withdrawContact = vi.fn(() => Promise.resolve());
@@ -230,6 +238,33 @@ describe('Relances', () => {
     await settle(fixture);
     expect(text(fixture)).toMatch(/Lou Martin\s*Commandes/u);
     expect(text(fixture)).toMatch(/Alex Petit\s*Rôle à préciser/u);
+  });
+
+  it('garde « Jamais commandé » à un client démarché, et dit l’offre', async () => {
+    const { fixture } = await setup([row({ lastOfferedAt: `${TODAY}T08:00:00.000Z` })]);
+    expect(text(fixture)).toContain('Jamais commandé');
+    expect(text(fixture)).toContain('Commande offerte le');
+  });
+
+  it('masque les clients jamais commandé, chiffres compris, sauf dans leur propre filtre', async () => {
+    const { fixture } = await setup([
+      row(),
+      row({ companyId: 'co_2', name: 'Bistro Habitué', lastOrderAt: `${TODAY}T08:00:00.000Z` }),
+    ]);
+    expect(text(fixture)).toContain('Sans commande pour demain · 2');
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLInputElement>('[data-hide-never] input')
+      ?.click();
+    await settle(fixture);
+    expect(text(fixture)).toContain('Sans commande pour demain · 1');
+    expect(text(fixture)).toContain('Tous · 1');
+    expect(text(fixture)).toContain('Bistro Habitué');
+    expect(text(fixture)).not.toContain('Chalet Sharpei');
+
+    await show(fixture, 'Jamais commandé');
+    expect(text(fixture)).toContain('Jamais commandé · 1');
+    expect(text(fixture)).toContain('Chalet Sharpei');
   });
 
   it('dit quand c’est l’équipe qui a pris la commande', async () => {

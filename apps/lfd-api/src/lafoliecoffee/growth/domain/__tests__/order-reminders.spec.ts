@@ -1,7 +1,7 @@
 import type { ExpectedOrder } from "../../../../recurring/channels/commerce/index.js";
 import { lastReminders, orderReminderRows, reminderInstant } from "../order-reminders.js";
 import type {
-  LastOrder,
+  LastOrders,
   NotedReminder,
   OrderSinceContact,
   RemindableCompany,
@@ -78,8 +78,8 @@ describe("lastReminders", () => {
 
 describe("orderReminderRows", () => {
   const facts = {
-    lastOrders: new Map<string, LastOrder>(),
-    dayOrders: { byCompany: new Map<string, number>(), total: 0 },
+    lastOrders: { ordered: new Map(), offered: new Map() } as LastOrders,
+    dayOrders: { byCompany: new Map<string, number>(), total: 0, offered: 0 },
     expected: [] as ExpectedOrder[],
     contacts: lastReminders([noted()]),
     ordersSince: [] as OrderSinceContact[],
@@ -98,10 +98,13 @@ describe("orderReminderRows", () => {
     const placedAt = new Date("2030-01-14T09:00:00.000Z");
     const rows = orderReminderRows([COMPANY], {
       ...facts,
-      lastOrders: new Map([
-        ["co_1", { orderId: "o_9", orderNumber: "ORD-9", placedAt, pretaxCents: 12_345 }],
-      ]),
-      dayOrders: { byCompany: new Map([["co_1", 2]]), total: 5 },
+      lastOrders: {
+        ordered: new Map([
+          ["co_1", { orderId: "o_9", orderNumber: "ORD-9", placedAt, pretaxCents: 12_345 }],
+        ]),
+        offered: new Map(),
+      },
+      dayOrders: { byCompany: new Map([["co_1", 2]]), total: 5, offered: 0 },
     });
     expect(rows[0]).toMatchObject({
       lastOrderAt: placedAt.toISOString(),
@@ -168,7 +171,7 @@ describe("orderReminderRows", () => {
     it("se tait quand le client a déjà sa commande du jour", () => {
       const rows = orderReminderRows([COMPANY], {
         ...facts,
-        dayOrders: { byCompany: new Map([["co_1", 1]]), total: 1 },
+        dayOrders: { byCompany: new Map([["co_1", 1]]), total: 1, offered: 0 },
         expected: [planned],
       });
       expect(rows[0]?.expectedOrder).toBeNull();

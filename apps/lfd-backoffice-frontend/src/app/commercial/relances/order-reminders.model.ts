@@ -38,6 +38,14 @@ export function matchesFilter(
   }
 }
 
+/**
+ * « Masquer jamais commandé » retire ces clients de toutes les coupes, chiffres
+ * compris — sauf de la leur, où l'on vient justement les chercher.
+ */
+export function keptWhenHidingNever(row: OrderReminderRowView, filter: ReminderFilter): boolean {
+  return filter === 'never' || row.lastOrderAt !== null;
+}
+
 export function contactedToday(row: OrderReminderRowView, today: string): boolean {
   return row.lastContact?.day === today;
 }
@@ -73,18 +81,21 @@ export function byGroup(a: OrderReminderRowView, b: OrderReminderRowView): numbe
 }
 
 /**
- * « 37 commandes pour demain, de 35 clients » : la liste compte des clients,
+ * « 37 commandes pour demain : 35 clients, 1 offerte » : la liste compte des clients,
  * Commandes compte des commandes. Ce qui n'a pas de ligne ici se dit à part.
  */
 export function dayOrdersSentence(view: OrderRemindersView, dayName: string): string {
   const total = view.ordersForDay;
   if (total === 0) return `Aucune commande pour ${dayName}`;
   const clients = view.rows.filter((row) => row.orderedForDay).length;
-  const elsewhere = total - view.rows.reduce((sum, row) => sum + row.ordersForDay, 0);
-  const sentence = `${counted(total, 'commande')} pour ${dayName}, de ${counted(clients, 'client')}`;
-  return elsewhere > 0
-    ? `${sentence}, dont ${elsewhere} de particuliers ou de comptes fermés`
-    : sentence;
+  const offered = view.offeredOrdersForDay;
+  const elsewhere = total - offered - view.rows.reduce((sum, row) => sum + row.ordersForDay, 0);
+  const apart = [
+    ...(offered > 0 ? [counted(offered, 'offerte')] : []),
+    ...(elsewhere > 0 ? [`${elsewhere} de particuliers ou de comptes fermés`] : []),
+  ];
+  const sentence = `${counted(total, 'commande')} pour ${dayName} : ${counted(clients, 'client')}`;
+  return [sentence, ...apart].join(', ');
 }
 
 function counted(count: number, noun: string): string {

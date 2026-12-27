@@ -23,6 +23,13 @@
       (valueChange)="setFilter($event)"
     />
 
+    <fold-checkbox
+      label="Masquer jamais commandé"
+      [checked]="hideNever()"
+      (checkedChange)="setHideNever($event)"
+      data-hide-never
+    />
+
     @if (stale()) {
       <fold-callout variant="warning" data-stale>
         La liste n’a pas pu être relue : une commande récente peut manquer.
@@ -100,6 +107,9 @@
           }
           @if (row.lastOrderAt; as last) {
             <span class="secondary">Dernière passée le {{ parisDate(last) }}</span>
+          }
+          @if (row.lastOfferedAt; as offered) {
+            <span class="secondary" data-offered>Commande offerte le {{ parisDate(offered) }}</span>
           }
           @if (row.lastOrder; as order) {
             <span class="secondary" data-last-order>

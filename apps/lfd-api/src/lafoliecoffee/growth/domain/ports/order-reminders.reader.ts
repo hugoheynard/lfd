@@ -37,12 +37,24 @@ export interface LastOrder {
   readonly pretaxCents: number | null;
 }
 
+/**
+ * Les dernières commandes de chaque compte. Une commande offerte par l'équipe
+ * est du démarchage, pas une commande du client (décidé par Hugo le
+ * 2026-12-27) ; une commande interne d'un de nos restaurants, elle, en est une.
+ */
+export interface LastOrders {
+  readonly ordered: ReadonlyMap<string, LastOrder>;
+  /** L'instant de la dernière commande offerte. */
+  readonly offered: ReadonlyMap<string, Date>;
+}
+
 /** Les commandes vivantes d'un jour de service. */
 export interface DayOrders {
-  /** Combien par compte ; absent : aucune. */
+  /** Combien par compte, sans les offertes ; absent : aucune. */
   readonly byCompany: ReadonlyMap<string, number>;
-  /** Toutes, particuliers compris. */
+  /** Toutes, offertes et particuliers compris. */
   readonly total: number;
+  readonly offered: number;
 }
 
 /** Une commande vivante passée après un contact. */
@@ -66,14 +78,14 @@ export interface OrderSinceContact {
 export abstract class OrderRemindersReader {
   /** Tous les comptes, sous-comptes compris, sauf supprimés et résiliés. */
   abstract companies(): Promise<readonly RemindableCompany[]>;
-  /** La dernière commande vivante de chaque compte qui en a une. */
-  abstract lastOrders(): Promise<ReadonlyMap<string, LastOrder>>;
+  /** La dernière commande vivante de chaque compte, et la dernière offerte. */
+  abstract lastOrders(): Promise<LastOrders>;
   /** Les commandes vivantes pour `day`. */
   abstract ordersFor(day: string): Promise<DayOrders>;
   /** Les contacts notés depuis `since`, sans ceux annulés. */
   abstract contactsSince(since: Date): Promise<readonly NotedReminder[]>;
   /**
-   * Les commandes vivantes passées par chaque compte après l'instant donné. Un
+   * Les commandes vivantes, non offertes, passées par chaque compte après l'instant donné. Un
    * complément constaté après coup n'en est pas une : l'équipe y corrige une
    * commande déjà servie.
    */

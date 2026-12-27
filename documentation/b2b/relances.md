@@ -32,6 +32,13 @@ La liste compte des **clients**, l'écran Commandes compte des **commandes** : u
 client qui en passe deux n'a qu'une ligne ici. La phrase au-dessus de la table
 donne les deux nombres.
 
+« Masquer jamais commandé » retire ces clients de toutes les listes et de leurs
+chiffres, sauf du filtre « Jamais commandé ».
+
+Une commande **offerte** par l'équipe est du démarchage (décidé par Hugo le
+2026-12-27) : un client qui n'a reçu que des offres reste « Jamais commandé »,
+avec la date de l'offre. Une commande interne d'un de nos restaurants compte.
+
 ```mermaid
 flowchart LR
   A[Sans commande pour demain] -->|J'ai contacté ce client| B[Contacté aujourd'hui]
@@ -51,7 +58,8 @@ flowchart LR
 - **Lecture** : `GET /admin/order-reminders?date=AAAA-MM-JJ`, dans
   `apps/lfd-api/src/lafoliecoffee/growth/`. Sept requêtes au plus, quel que soit
   le nombre de clients. Les comptes supprimés et résiliés n'y sont pas.
-- **« A commandé »** : une commande ni brouillon ni annulée, réglée ou non. Si la
+- **« A commandé »** : une commande ni brouillon, ni annulée, ni offerte, réglée ou
+  non. Si la
   commande qui suivait l'appel est annulée, le client redevient « sans commande ».
 - **La dernière commande** : la plus récente, avec le « Total HT » de sa page
   (`orderPretaxCents`), le commandé et non le facturé. Une commande interne n'a

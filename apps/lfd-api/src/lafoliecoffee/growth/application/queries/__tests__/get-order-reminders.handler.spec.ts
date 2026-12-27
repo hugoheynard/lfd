@@ -3,7 +3,7 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   OrderRemindersReader,
   type DayOrders,
-  type LastOrder,
+  type LastOrders,
   type NotedReminder,
   type OrderSinceContact,
   type RemindableCompany,
@@ -23,12 +23,12 @@ class FakeReader extends OrderRemindersReader {
   companies(): Promise<readonly RemindableCompany[]> {
     return Promise.resolve([]);
   }
-  lastOrders(): Promise<ReadonlyMap<string, LastOrder>> {
-    return Promise.resolve(new Map());
+  lastOrders(): Promise<LastOrders> {
+    return Promise.resolve({ ordered: new Map(), offered: new Map() });
   }
   ordersFor(day: string): Promise<DayOrders> {
     this.askedDays.push(day);
-    return Promise.resolve({ byCompany: new Map(), total: 3 });
+    return Promise.resolve({ byCompany: new Map(), total: 3, offered: 1 });
   }
   contactsSince(since: Date): Promise<readonly NotedReminder[]> {
     this.contactsFrom = since;
@@ -58,6 +58,7 @@ describe("GetOrderRemindersHandler", () => {
     expect(reader.askedDays).toEqual(["2030-01-17"]);
     expect(expected.askedDays).toEqual(["2030-01-17"]);
     expect(view.ordersForDay).toBe(3);
+    expect(view.offeredOrdersForDay).toBe(1);
     expect(view.today).toBe("2030-01-16");
     expect(reader.contactsFrom?.toISOString()).toBe("2030-01-01T23:30:00.000Z");
   });

@@ -7,6 +7,7 @@ import {
   FoldButtonComponent,
   FoldButtonIconComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
   FoldDataTableRowDetailDirective,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
@@ -44,6 +45,7 @@ import {
   contactRoleLabel,
   dayOrdersSentence,
   expectedOrderBadge,
+  keptWhenHidingNever,
   matchesFilter,
   matchesSearch,
   orderedByLabel,
@@ -91,6 +93,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldButtonComponent,
     FoldButtonIconComponent,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
     FoldDataTableRowDetailDirective,
     FoldInlineConfirmComponent,
     FoldDataTableCellDirective,
@@ -130,6 +133,7 @@ export class RelancesPage {
     REMINDER_FILTERS.find((known) => known === this.opened.get('view')) ?? 'missing',
   );
   protected readonly search = signal(this.opened.get('q') ?? '');
+  protected readonly hideNever = signal(this.opened.get('hideNever') === '1');
   protected readonly page = signal(Math.max(1, Math.trunc(Number(this.opened.get('page'))) || 1));
   /** Les clients dont le contact est en train de s'écrire. */
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
@@ -236,7 +240,11 @@ export class RelancesPage {
   }
 
   private rowsOf(filter: ReminderFilter): readonly OrderReminderRowView[] {
-    return this.searched().filter((row) => matchesFilter(row, filter, this.today()));
+    return this.searched().filter(
+      (row) =>
+        matchesFilter(row, filter, this.today()) &&
+        (!this.hideNever() || keptWhenHidingNever(row, filter)),
+    );
   }
 
   protected setDay(day: string): void {
@@ -260,6 +268,12 @@ export class RelancesPage {
     this.keepInAddress();
   }
 
+  protected setHideNever(hidden: boolean): void {
+    this.hideNever.set(hidden);
+    this.page.set(1);
+    this.keepInAddress();
+  }
+
   protected setPage(page: number): void {
     this.page.set(page);
     this.keepInAddress();
@@ -273,6 +287,7 @@ export class RelancesPage {
         date: this.chosenDay(),
         view: this.filter() === 'missing' ? null : this.filter(),
         q: this.search() || null,
+        hideNever: this.hideNever() ? 1 : null,
         page: this.page() > 1 ? this.page() : null,
       },
       replaceUrl: true,

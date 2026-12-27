@@ -53,6 +53,7 @@ export class GetOrderRemindersHandler implements IQueryHandler<
       today: parisDayOf(now).day,
       contactWindowDays: REMINDER_CONTACT_WINDOW_DAYS,
       ordersForDay: dayOrders.total,
+      offeredOrdersForDay: dayOrders.offered,
       rows: orderReminderRows(companies, {
         lastOrders,
         dayOrders,
