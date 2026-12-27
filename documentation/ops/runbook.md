@@ -2304,6 +2304,23 @@ indisponibles »), le reste de l'API fonctionne. Chercher dans le journal :
 🔴 **Ne jamais effacer une ligne de cette table pour « débloquer »** : le serveur créerait une clé
 neuve, et tous les QR ou tous les liens déjà envoyés cesseraient de marcher.
 
+**Changer ou retirer une clé** se fait à l'écran : Folie Events › Clés des billets, avec le droit
+`folie_event_keys`.
+
+| Cas                                     | Geste                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Par précaution                          | **Changer la clé.** Rien ne casse. Celle du QR sert 48 heures plus tard, celle des liens aussitôt                                                                   |
+| Une clé a été volée, ou vue             | **Retirer la clé**, puis renvoyer les billets ou les liens qu'elle a signés, ceux des dernières 24 heures compris : des e-mails en route portent encore l'ancien QR |
+| « Enregistré, pas encore appliqué »     | **Recommencer.** La base porte le geste, mais ce serveur se sert encore de l'ancienne clé ; il la relit de lui-même toutes les cinq minutes                         |
+| La clé du coffre est perdue pour de bon | **Créer une clé neuve**, dans l'alerte de l'écran. Les QR déjà envoyés se vérifient toujours ; les liens sont à renvoyer                                            |
+
+**Retirer pendant une soirée** : les téléphones connectés l'apprennent à leur prochaine lecture,
+toutes les 30 secondes environ ; ils affichent alors « Billet à faire renvoyer », et la personne se
+retrouve par son nom. Un téléphone sans réseau accepte l'ancienne clé jusqu'à son retour. Les
+personnes déjà entrées restent comptées.
+
+🔴 **Ne pas retirer une clé pendant un déploiement** : l'instance qui s'éteint peut encore s'en servir.
+
 ## Symptômes fréquents
 
 | Ce qu'on voit                                                                           | Cause probable                                                                                                                                                              |

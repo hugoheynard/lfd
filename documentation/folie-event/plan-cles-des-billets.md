@@ -1,6 +1,6 @@
 # Les clés des billets, créées par le serveur
 
-> 🟨 **Plan, 2026-12-26. K1 est bâti (2026-12-27), rien n'est déployé.** À faire avant la mise en ligne
+> 🟨 **Plan, 2026-12-26. K1 et K2 sont bâtis (2026-12-27), rien n'est déployé.** À faire avant la mise en ligne
 > ([`plan-mise-en-ligne.md`](plan-mise-en-ligne.md), étape 1) : aucune clé n'est posée, aucun vrai
 > billet n'existe, il n'y a donc rien à reprendre. Contredit par `vitruve` le 2026-12-26 : ses onze
 > objections, dont trois bloquantes, sont dans le texte.
@@ -188,7 +188,9 @@ Les deux `POST` portent l'identifiant de la demande : rejouée, elle relit les c
 
 - Un droit neuf, `folie_event_keys`, ajouté **sans être accordé**. Les clés servent toutes les sociétés :
   le mur par société ne s'y applique pas, d'où le droit à part.
-- Deux faits au journal, `folie_event.ticketing_key.rotated` et `.withdrawn` : auteur, usage, `kid`.
+- Deux faits au journal, `folie_event_ticketing_key.rotated` et `.withdrawn` : auteur, usage, début du
+  `kid`. Une clé n'est à aucune société : ces deux types, et eux seuls, passent le mur du journal
+  (`company-wall.ts`), qui les cacherait à tous.
 - **Retirer demande de recopier un mot**, après lecture des conséquences : pour le QR, « tous les billets
   signés par cette clé seront refusés à l'entrée » ; pour les liens, les trois sortes de liens meurent.
 - ⚠️ **Les e-mails déjà demandés gardent l'ancien QR** et peuvent repartir jusqu'à 23 heures après. Après un
@@ -196,7 +198,7 @@ Les deux `POST` portent l'identifiant de la demande : rejouée, elle relit les c
 - Le renvoi reste celui d'aujourd'hui, inscrit par inscrit. Un renvoi à toute une soirée n'existe pas :
   hors de ce plan, à bâtir si le cas se présente.
 
-Écran : une carte dans les réglages de Folie Events, visible avec le droit seul.
+Écran : la page « Clés des billets » (`/folie-event/cles`), visible avec le droit seul.
 
 ## 6. Ce qui disparaît
 
